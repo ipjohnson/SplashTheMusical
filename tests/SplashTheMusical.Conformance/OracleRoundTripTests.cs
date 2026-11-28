@@ -60,13 +60,14 @@ public class OracleRoundTripTests
 			Write(Path.Combine(folder, OracleRoundTrip.CorpusFolder), "flowchart/unread", null);
 			Write(Path.Combine(folder, OracleRoundTrip.RandomFolder), "flowchart/0001", "accept\tyes\n");
 			Write(Path.Combine(folder, OracleRoundTrip.RandomFolder), "flowchart/0002", "# error Lexical error\naccept\tno\n");
+			File.WriteAllText(Path.Combine(folder, OracleRoundTrip.RandomFolder, OracleRoundTrip.SeedFile), "42\n");
 
 			var problems = OracleRoundTrip.Problems(corpus, folder);
 
 			Verify(string.Join("\n", problems) == "corpus/flowchart/other: mermaid.js reads the written text differently\n  expected node\tA\tA\trect\n    actual node\tA\tB\trect\n"
 				+ "corpus/flowchart/refused: mermaid.js refused the written text: Parse error\n"
 				+ "corpus/flowchart/unread: the oracle wrote no facts\n"
-				+ "random/flowchart/0002: mermaid.js refused the written text: Lexical error", $"was {string.Join("\n", problems)}");
+				+ "random/flowchart/0002 (STM_ORACLE_SEED=42): mermaid.js refused the written text: Lexical error", $"was {string.Join("\n", problems)}");
 		}
 		finally
 		{

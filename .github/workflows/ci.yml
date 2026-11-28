@@ -342,13 +342,15 @@ jobs:
 
       # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js
       # must read STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample
-      # of random documents of each generator.
+      # of random documents of each generator. The random documents come from OracleSampleTests.DefaultSeed, so each run
+      # tests the same ones. mise run oracle-explore tries other seeds.
       - name: Write STM's text of every accepted case and of random documents
         env:
           STM_ROUNDTRIP_DIR: ${{ github.workspace }}/.artifacts/roundtrip
         run: |
           dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/WritesTheCasesWhenAsked"
           dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/*"
+          echo "The random documents are those of STM_ORACLE_SEED=$(cat .artifacts/roundtrip/random/seed.txt)."
 
       - name: Run the oracle on STM's text
         run: node tools/oracle/facts.mjs .artifacts/roundtrip .artifacts/roundtrip > .artifacts/roundtrip-oracle.log

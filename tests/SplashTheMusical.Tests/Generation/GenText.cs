@@ -105,7 +105,11 @@ public static class GenText
 	/// <summary><paramref name="text"/> without the characters of <paramref name="removed"/>, or <c>x</c> when nothing is left.</summary>
 	public static string Without(string text, string removed) => Trim(string.Concat(text.Where(c => !removed.Contains(c))));
 
-	/// <summary>The text with the whitespace removed wherever only whitespace stands between two HTML line breaks.</summary>
+	/// <summary>
+	/// The text with the whitespace removed wherever only whitespace stands between two HTML line breaks. mermaid.js
+	/// 12.3.0's renderer refuses such a line with <c>svg element not in render tree</c> in some sequence, C4 and class
+	/// labels, and their generators name them.
+	/// </summary>
 	public static string WithoutBlankBreaks(string text)
 	{
 		var result = new System.Text.StringBuilder(text.Length);

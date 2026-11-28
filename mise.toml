@@ -169,6 +169,13 @@ run = [
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/ComparesTheFactsWhenAsked"',
 ]
 
+[tasks.oracle-explore]
+description = "Write random documents of every generator with another seed than CI's, run the oracle on them, and list the ones mermaid.js refuses in .artifacts/oracle-explore/report.md"
+usage = '''
+arg "[seed]" help="The seed. Empty means the current time" default=""
+'''
+run = 'bash tools/oracle/roundtrip-explore.sh ${usage_seed}'
+
 [tasks.fuzz-crash]
 description = "Feed mutated corpus sources to STM's parser and renderer under ResourceLimits.Default, and fail on a crash or a missed deadline"
 usage = '''

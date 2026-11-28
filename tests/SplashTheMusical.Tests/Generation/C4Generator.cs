@@ -19,7 +19,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <para>
 /// mermaid.js also fails to draw a relation whose end is no element or boundary, and recurses for ever on a boundary
 /// inside one of its own alias, so each relation's ends are aliases the diagram defines, and each boundary's alias is
-/// its own. It fails as well on a relation text with only whitespace between two HTML line breaks, such as
+/// its own. It fails as well on a relation or boundary text with only whitespace between two HTML line breaks, such as
 /// <c>&lt;br&gt; &lt;br/&gt;</c>, so that whitespace goes.
 /// </para>
 /// </remarks>
@@ -127,7 +127,30 @@ public static class C4Generator
 		}
 
 		Connect(document.Statements, defined);
+		WithoutBlankBreaksInBoundaries(document.Statements);
 		return document;
+	}
+
+	/// <summary>
+	/// Takes the whitespace between two HTML line breaks out of each argument of a boundary, whose label and type
+	/// mermaid.js's renderer refuses with it, as it does a relation's text. It draws it in an element.
+	/// </summary>
+	private static void WithoutBlankBreaksInBoundaries(List<C4Statement> statements)
+	{
+		foreach (var statement in statements)
+		{
+			if (statement is C4Boundary boundary)
+			{
+				for (var i = 0; i < boundary.Arguments.Count; i++)
+				{
+					var argument = boundary.Arguments[i];
+					var value = GenText.WithoutBlankBreaks(argument.Value);
+					boundary.Arguments[i] = argument.Name is null ? new C4Argument(value) : new C4Argument(argument.Name, value);
+				}
+
+				WithoutBlankBreaksInBoundaries(boundary.Statements);
+			}
+		}
 	}
 
 	private static void Define(List<C4Statement> statements, List<string> defined, ref int boundaries)
