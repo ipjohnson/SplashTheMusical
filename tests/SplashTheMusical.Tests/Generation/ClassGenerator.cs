@@ -66,10 +66,16 @@ public static class ClassGenerator
 
 	private static readonly Gen<ClassRelationEnd> End = Gen.Enum<ClassRelationEnd>();
 
+	/// <summary>
+	/// A class's label: <see cref="Quoted"/> without a blank line between HTML line breaks, which mermaid.js's renderer
+	/// refuses in a class label but draws in a note or a namespace label.
+	/// </summary>
+	private static readonly Gen<string> ClassLabel = Quoted.Select(GenText.WithoutBlankBreakLines);
+
 	private static readonly Gen<ClassStatement> Definition =
 		Gen.Select(
 			Name,
-			Quoted.OrNull(),
+			ClassLabel.OrNull(),
 			Gen.Frequency(
 				(2, Gen.Const(((string?)null, (string?)null))),
 				(1, Gen.OneOf(Words).Select(c => ((string?)c, (string?)null))),

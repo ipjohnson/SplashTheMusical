@@ -126,7 +126,36 @@ public static class C4Generator
 		}
 
 		Connect(document.Statements, defined);
+		WithoutBlankBreakLines(document.Statements);
 		return document;
+	}
+
+	/// <summary>
+	/// Takes the blank lines between HTML line breaks out of each argument of a relation or a boundary, which
+	/// mermaid.js's renderer refuses. It draws them in an element.
+	/// </summary>
+	private static void WithoutBlankBreakLines(List<C4Statement> statements)
+	{
+		foreach (var statement in statements)
+		{
+			if (statement is C4Boundary or C4Relation)
+			{
+				for (var i = 0; i < statement.Arguments.Count; i++)
+				{
+					var argument = statement.Arguments[i];
+					var value = GenText.WithoutBlankBreakLines(argument.Value);
+					if (value != argument.Value)
+					{
+						statement.Arguments[i] = argument.Name is { } name ? new C4Argument(name, value) : new C4Argument(value);
+					}
+				}
+			}
+
+			if (statement is C4Boundary boundary)
+			{
+				WithoutBlankBreakLines(boundary.Statements);
+			}
+		}
 	}
 
 	private static void Define(List<C4Statement> statements, List<string> defined, ref int boundaries)

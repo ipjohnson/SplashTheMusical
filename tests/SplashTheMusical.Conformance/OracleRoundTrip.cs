@@ -22,6 +22,9 @@ public static class OracleRoundTrip
 
 	public const string OriginalFolder = "original";
 
+	/// <summary>The file of <see cref="RandomFolder"/> that holds the seed <c>OracleSampleTests</c> wrote the random documents with.</summary>
+	public const string SeedFile = "seed.txt";
+
 	/// <summary>Empties <c>&lt;folder&gt;/corpus</c> and <c>&lt;folder&gt;/original</c>, then writes STM's text of each case to the first.</summary>
 	/// <returns>The number of cases written.</returns>
 	public static int WriteCases(string corpus, string folder)
@@ -136,6 +139,8 @@ public static class OracleRoundTrip
 		}
 
 		var random = Path.Combine(folder, RandomFolder);
+		var seedFile = Path.Combine(random, SeedFile);
+		var seed = File.Exists(seedFile) ? $" (STM_ORACLE_SEED={File.ReadAllText(seedFile).Trim()})" : "";
 		foreach (var name in Directory.Exists(random) ? CorpusCheck.Cases(random) : [])
 		{
 			if (!File.Exists(Path.Combine(random, name + ".facts.txt")))
@@ -144,7 +149,7 @@ public static class OracleRoundTrip
 			}
 			else if (OracleFiles.Read(random, name) is { Accepted: false } refused)
 			{
-				problems.Add($"{RandomFolder}/{Key(name)}: mermaid.js refused the written text: {refused.Error}");
+				problems.Add($"{RandomFolder}/{Key(name)}{seed}: mermaid.js refused the written text: {refused.Error}");
 			}
 		}
 

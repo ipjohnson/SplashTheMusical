@@ -102,6 +102,50 @@ public static class GenText
 		}
 	}
 
+	/// <summary>
+	/// The text with the spaces, tabs and line feeds removed from each line between two HTML line breaks that holds
+	/// nothing else, so <c>x&lt;br&gt; &lt;br&gt;y</c> becomes <c>x&lt;br&gt;&lt;br&gt;y</c>. mermaid.js 12.3.0's renderer refuses
+	/// such a line in some sequence, C4 and class labels with <c>svg element not in render tree</c>, and their
+	/// generators name them. An empty line, a line of no-break spaces and a blank first or last line draw.
+	/// </summary>
+	public static string WithoutBlankBreakLines(string text)
+	{
+		var builder = new System.Text.StringBuilder(text.Length);
+		var at = 0;
+		var afterBreak = false;
+		while (at < text.Length)
+		{
+			var span = text.AsSpan(at);
+			var breakLength = span.StartsWith("<br>", StringComparison.Ordinal) ? 4 : span.StartsWith("<br/>", StringComparison.Ordinal) ? 5 : 0;
+			if (breakLength > 0)
+			{
+				builder.Append(span[..breakLength]);
+				at += breakLength;
+				afterBreak = true;
+				continue;
+			}
+
+			var blank = 0;
+			while (blank < span.Length && span[blank] is ' ' or '\t' or '\n' or '\r')
+			{
+				blank++;
+			}
+
+			var rest = span[blank..];
+			if (afterBreak && blank > 0 && (rest.StartsWith("<br>", StringComparison.Ordinal) || rest.StartsWith("<br/>", StringComparison.Ordinal)))
+			{
+				at += blank;
+				continue;
+			}
+
+			builder.Append(span[..Math.Max(blank, 1)]);
+			at += Math.Max(blank, 1);
+			afterBreak = false;
+		}
+
+		return builder.ToString();
+	}
+
 	/// <summary><paramref name="text"/> without the characters of <paramref name="removed"/>, or <c>x</c> when nothing is left.</summary>
 	public static string Without(string text, string removed) => Trim(string.Concat(text.Where(c => !removed.Contains(c))));
 

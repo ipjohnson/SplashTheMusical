@@ -20,6 +20,7 @@ mise run ci       # what CI runs: build, test and the formatting check
 mise run oracle   # mermaid.js facts for tools/oracle/cases, written to .artifacts/oracle
 mise run oracle-test
 mise run oracle-roundtrip  # fail when mermaid.js reads STM's written text of a corpus case differently, or refuses a random document
+mise run oracle-explore [seed]  # the random documents of another seed through the oracle, refusals listed in .artifacts/oracle-explore/report.md
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
@@ -198,7 +199,16 @@ compares the written text's facts, boxes and SVG with the case's. `DocumentGener
 `RoundTripPropertyTests.EveryCoreModuleHasAGenerator` fails when a module has none. `mise run oracle-roundtrip`, which
 CI's `l4` job runs, has the oracle read STM's text of every accepted case and 100 random documents per generator. A
 written case whose facts differ from the committed ones is compared with the oracle's facts of the original case on the
-same machine, so fonts that wrap differently off macOS do not fail it.
+same machine, so fonts that wrap differently off macOS do not fail it. `OracleSampleTests` writes the random documents
+with the seed in `STM_ORACLE_SEED`, and with `OracleSampleTests.DefaultSeed` when it is not set, so every run on a
+commit writes the same documents. The set changes only when a generator or a writer changes, and that pull request's
+`l4` job shows whether mermaid.js accepts it. The job prints the seed, and a refused random document's problem line
+names it, so `STM_ORACLE_SEED=<seed> mise run oracle-roundtrip` writes the same documents again.
+`mise run oracle-explore [seed]` runs `tools/oracle/roundtrip-explore.sh`, which writes the random documents of another
+seed, the current time by default, has the oracle read them and lists the refused ones in
+`.artifacts/oracle-explore/report.md` without failing. mermaid.js 12.3.0's renderer refuses some labels that hold a
+line of only spaces or tabs between two HTML line breaks, so the sequence, C4 and class generators leave those lines
+out through `GenText.WithoutBlankBreakLines`.
 
 The fuzzing of the plan's section 7 is in `tests/SplashTheMusical.Conformance/Fuzzing`, and `FuzzRunTests` runs it when
 its environment variables are set. `CrashFuzzer` feeds sources `Mutator` makes from the corpus to the parser and the

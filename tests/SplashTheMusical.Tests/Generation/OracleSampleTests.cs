@@ -9,9 +9,18 @@ namespace SplashTheMusical.Tests.Generation;
 /// <see cref="DocumentGenerators"/> to <c>&lt;folder&gt;/random/&lt;generator&gt;</c>. The oracle must accept every
 /// one, which <c>OracleRoundTripTests</c> in the conformance project checks. Otherwise it writes nothing.
 /// </summary>
+/// <remarks>
+/// The documents depend only on the seed, the generators and the writers. <see cref="SeedVariable"/> sets the seed,
+/// and it is <see cref="DefaultSeed"/> otherwise, so CI tests the same documents until a change to a generator or a
+/// writer changes them. The scheduled <c>oracle-explore</c> workflow runs other seeds.
+/// </remarks>
 public class OracleSampleTests
 {
 	public const string FolderVariable = "STM_ROUNDTRIP_DIR";
+
+	public const string SeedVariable = "STM_ORACLE_SEED";
+
+	public const ulong DefaultSeed = 1;
 
 	public const int Count = 100;
 
@@ -23,6 +32,8 @@ public class OracleSampleTests
 			return;
 		}
 
+		var seed = Seed(Environment.GetEnvironmentVariable(SeedVariable));
+		Console.WriteLine($"random documents with {SeedVariable}={seed}");
 		var random = Path.Combine(folder, "random");
 		if (Directory.Exists(random))
 		{
@@ -32,8 +43,7 @@ public class OracleSampleTests
 		foreach (var generator in DocumentGenerators.All)
 		{
 			var target = Directory.CreateDirectory(Path.Combine(random, generator.Name)).FullName;
-			var texts = new List<string>();
-			generator.Documents.Sample(d => texts.Add(Mermaid.Default.Write(d)), iter: Count, threads: 1);
+			var texts = Texts(generator, seed);
 			for (var i = 0; i < texts.Count; i++)
 			{
 				File.WriteAllText(Path.Combine(target, $"{generator.Name}-{i:D4}.mmd"), texts[i]);
@@ -41,5 +51,45 @@ public class OracleSampleTests
 
 			Directory.GetFiles(target, "*.mmd").Should().HaveCount(Count);
 		}
+
+		File.WriteAllText(Path.Combine(random, "seed.txt"), $"{seed}\n");
+	}
+
+	[Test]
+	public void TheSameSeedWritesTheSameDocuments()
+	{
+		foreach (var generator in DocumentGenerators.All)
+		{
+			Texts(generator, 7).Should().Equal(Texts(generator, 7), generator.Name);
+			Texts(generator, 7).Should().NotEqual(Texts(generator, 8), generator.Name);
+		}
+	}
+
+	[Test]
+	public void ReadsTheSeed()
+	{
+		Seed(null).Should().Be(DefaultSeed);
+		Seed("").Should().Be(DefaultSeed);
+		Seed(" 46157044208 ").Should().Be(46157044208UL);
+		FluentActions.Invoking(() => Seed("x1")).Should().Throw<ArgumentException>().WithMessage($"*{SeedVariable}*");
+	}
+
+	/// <summary>The seed <paramref name="value"/> gives, or <see cref="DefaultSeed"/> when it is empty.</summary>
+	public static ulong Seed(string? value) =>
+		string.IsNullOrWhiteSpace(value) ? DefaultSeed
+		: ulong.TryParse(value.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var seed) ? seed
+		: throw new ArgumentException($"{SeedVariable} is '{value}', which is not a whole number.", nameof(value));
+
+	/// <summary>The written text of the first <see cref="Count"/> documents of <paramref name="generator"/> with <paramref name="seed"/>.</summary>
+	private static List<string> Texts(DocumentGenerator generator, ulong seed)
+	{
+		var pcg = new PCG(0, seed);
+		var texts = new List<string>(Count);
+		for (var i = 0; i < Count; i++)
+		{
+			texts.Add(Mermaid.Default.Write(generator.Documents.Generate(pcg, null, out _)));
+		}
+
+		return texts;
 	}
 }
