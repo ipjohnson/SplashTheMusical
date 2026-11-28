@@ -187,12 +187,13 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   against the oracle's `type` fact of every accepted case.
 - **Public API.** `mise run api` rewrites `docs/api/SplashTheMusical.txt` after the type adds public types.
 - **Benchmarks.** `corpus/benchmarks/cases.txt` already names a small, a medium and a large case of every type. Add
-  the type's corpus folder to `StmBenchmarks.Measured` in `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs`, and
-  commit `docs/benchmarks/stm.md` and `docs/benchmarks/mermaider-baseline.md` from the `benchmarks` artifact of the pull
-  request's CI run. A developer's machine runs other work while it measures, so `mise run bench` is only for a local
-  look. `BudgetTests` fails when a parse row is slower or allocates
-  more than the type's row in `docs/benchmarks/mermaider-baseline.md`. Layout, render and write are measured but not
-  gated. Flowchart's render is over Mermaider's (#158).
+  the type's corpus folder to `StmBenchmarks.Measured` in `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs`. Do not
+  commit `docs/benchmarks/stm.md` or `docs/benchmarks/mermaider-baseline.md` in the type's pull request. A step's branch
+  has no CI run until it is published, so the rows are committed afterwards from the `benchmarks` artifact of a CI run
+  that measures the type. A developer's machine runs other work while it measures, so `mise run bench` is only for a
+  local look. `BudgetTests` fails when a parse row is slower or allocates more than the type's row in
+  `docs/benchmarks/mermaider-baseline.md`. Mermaider has parse rows only for flowchart and state, so no other type has a
+  parse budget. Layout, render and write are measured but not gated. Flowchart's render is over Mermaider's (#158).
 - **Size.** Code in the core grows `SplashTheMusical.dll`. CI writes its size and the AOT `stm`'s to the job summary
   of each build runner and checks neither, and `mise run size` prints them.
 - **AOT.** `mise run conformance-aot` runs the conformance tests under JIT and native AOT and fails when the results
@@ -209,7 +210,7 @@ A type is three steps, each its own pull request, as the state Task files them (
 2. **Layout and renderer, to L2.** Layout data, measuring, the layout step, the renderer and the styles, and the
    facts and boxes in `StmFactsProvider`. Done when every L2 difference is in the ledger.
 3. **Parity closeout: L3 and L4.** Fix what the boxes and rasters show, set the tolerances, rewrite the ledger and
-   `corpus/l4/<type>.txt`, commit the benchmarks and check native AOT. Done when the definition of done below holds.
+   `corpus/l4/<type>.txt`, add the type to the benchmarks and check native AOT. Done when the definition of done below holds.
 
 Flowchart took six steps (#136 to #141), because it also built the shape library, the styling and the label measuring
 every later type reuses. A type that needs a new shared part adds a step for it before step 2.
@@ -229,7 +230,7 @@ flowchart.
 - 10,000 random <type> documents round trip in the default test run, and mermaid.js accepts a sample of them.
 - The shape library has one entry per shape the <type> diagram draws from the oracle's shape table, and a test fails when one is missing.
 - The <type> cases pass on the native AOT conformance runner.
-- Benchmarks for a small, a medium and a large <type> are committed, and parse time and allocation are no worse than the Mermaider baseline.
+- The benchmark run measures a small, a medium and a large <type>, and where Mermaider has a <type> parse row, parse time and allocation are no worse than it.
 - The <type> parser uses no `Regex` and allocates only the model, which an allocation test shows.
 ```
 
@@ -244,7 +245,7 @@ How each line is checked, and how flowchart met it:
 | Random documents | `RoundTripPropertyTests`, and the oracle round trip's random sample | `FlowchartGenerator`, with every shape and edge type, which `FlowchartGeneratorTests` shows |
 | Shape library | `ShapeTests` in `tests/SplashTheMusical.Conformance/ShapeTests.cs` | Every shape of `corpus/shapes.txt`. A type that draws no node shapes marks this line not applicable |
 | Native AOT | CI's AOT runner and `mise run conformance-aot` | Same results under JIT and AOT |
-| Benchmarks | `docs/benchmarks/stm.md` and `BudgetTests` | Small, medium and large parse rows under the Mermaider baseline |
+| Benchmarks | `StmBenchmarks.Measured`, `docs/benchmarks/stm.md` after the merge, and `BudgetTests` | Small, medium and large parse rows under the Mermaider baseline |
 | No regex, model only | `AssemblyReferenceTests` and the type's allocation test | `FlowchartAllocationTests` |
 
 ## Shared files
