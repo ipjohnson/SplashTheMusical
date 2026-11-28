@@ -31,7 +31,8 @@ public static class FuzzTypes
 
 	/// <summary>
 	/// The path in mermaid-js/mermaid of the grammar the type's parser implements: the first <c>// Upstream grammar:</c>
-	/// line of the sources in <c>src/SplashTheMusical/Diagrams/&lt;Type&gt;</c>, or null when it has none.
+	/// line of the sources in <c>src/SplashTheMusical/Diagrams/&lt;Type&gt;</c>, or null when it has none or names a file
+	/// that is not a jison or langium grammar, such as ZenUML's <c>parser.ts</c>.
 	/// </summary>
 	public static string? GrammarPath(string repositoryRoot, string folder)
 	{
@@ -51,7 +52,8 @@ public static class FuzzTypes
 					break;
 				}
 
-				return line[GrammarHeader.Length..].Trim();
+				var path = line[GrammarHeader.Length..].Trim();
+				return Path.GetExtension(path) is ".jison" or ".langium" ? path : null;
 			}
 		}
 
