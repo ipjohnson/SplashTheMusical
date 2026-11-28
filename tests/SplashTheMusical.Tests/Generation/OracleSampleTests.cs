@@ -12,7 +12,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// <remarks>
 /// The documents depend only on the seed, the generators and the writers. <see cref="SeedVariable"/> sets the seed,
 /// and it is <see cref="DefaultSeed"/> otherwise, so CI tests the same documents until a change to a generator or a
-/// writer changes them. The scheduled <c>oracle-explore</c> workflow runs other seeds.
+/// writer changes them. <c>mise run oracle-explore</c>, which runs <c>tools/oracle/roundtrip-explore.sh</c>, tries other
+/// seeds.
 /// </remarks>
 public class OracleSampleTests
 {
