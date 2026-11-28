@@ -219,7 +219,7 @@ names it, so `STM_ORACLE_SEED=<seed> mise run oracle-roundtrip` writes the same 
 seed, the current time by default, has the oracle read them and lists the refused ones in
 `.artifacts/oracle-explore/report.md` without failing. mermaid.js 12.3.0's renderer refuses some labels that hold a
 line of only spaces or tabs between two HTML line breaks, so the sequence, C4 and class generators leave those lines
-out through `GenText.WithoutBlankBreakLines`.
+out through `GenText.WithoutBlankBreaks`.
 
 The fuzzing of the plan's section 7 is in `tests/SplashTheMusical.Conformance/Fuzzing`, and `FuzzRunTests` runs it when
 its environment variables are set. `CrashFuzzer` feeds sources `Mutator` makes from the corpus to the parser and the

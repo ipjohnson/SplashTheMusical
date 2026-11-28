@@ -127,34 +127,28 @@ public static class C4Generator
 		}
 
 		Connect(document.Statements, defined);
-		WithoutBlankBreakLines(document.Statements);
+		WithoutBlankBreaksInBoundaries(document.Statements);
 		return document;
 	}
 
 	/// <summary>
-	/// Takes the blank lines between HTML line breaks out of each argument of a relation or a boundary, which
-	/// mermaid.js's renderer refuses. It draws them in an element.
+	/// Takes the whitespace between two HTML line breaks out of each argument of a boundary, whose label and type
+	/// mermaid.js's renderer refuses with it, as it does a relation's text. It draws it in an element.
 	/// </summary>
-	private static void WithoutBlankBreakLines(List<C4Statement> statements)
+	private static void WithoutBlankBreaksInBoundaries(List<C4Statement> statements)
 	{
 		foreach (var statement in statements)
 		{
-			if (statement is C4Boundary or C4Relation)
-			{
-				for (var i = 0; i < statement.Arguments.Count; i++)
-				{
-					var argument = statement.Arguments[i];
-					var value = GenText.WithoutBlankBreakLines(argument.Value);
-					if (value != argument.Value)
-					{
-						statement.Arguments[i] = argument.Name is { } name ? new C4Argument(name, value) : new C4Argument(value);
-					}
-				}
-			}
-
 			if (statement is C4Boundary boundary)
 			{
-				WithoutBlankBreakLines(boundary.Statements);
+				for (var i = 0; i < boundary.Arguments.Count; i++)
+				{
+					var argument = boundary.Arguments[i];
+					var value = GenText.WithoutBlankBreaks(argument.Value);
+					boundary.Arguments[i] = argument.Name is null ? new C4Argument(value) : new C4Argument(argument.Name, value);
+				}
+
+				WithoutBlankBreaksInBoundaries(boundary.Statements);
 			}
 		}
 	}
@@ -186,6 +180,13 @@ public static class C4Generator
 			}
 			else if (statement is C4Relation relation)
 			{
+				for (var i = 0; i < relation.Arguments.Count; i++)
+				{
+					var argument = relation.Arguments[i];
+					var value = GenText.WithoutBlankBreaks(argument.Value);
+					relation.Arguments[i] = argument.Name is null ? new C4Argument(value) : new C4Argument(argument.Name, value);
+				}
+
 				var from = relation.Kind == C4RelationKind.RelIndex ? 1 : 0;
 				for (var end = from; end < from + 2; end++)
 				{

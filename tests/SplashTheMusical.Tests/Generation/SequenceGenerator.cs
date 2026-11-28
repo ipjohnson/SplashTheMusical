@@ -55,10 +55,10 @@ public static class SequenceGenerator
 	private static readonly Gen<string> Title = GenText.Line.Select(WithoutBareHashes);
 
 	/// <summary>
-	/// <see cref="Title"/> without a blank line between two HTML line breaks, which mermaid.js's renderer refuses in a
+	/// <see cref="Title"/> without whitespace between two HTML line breaks, which mermaid.js's renderer refuses in a
 	/// participant, box, message, note or block label but draws in the title.
 	/// </summary>
-	private static readonly Gen<string> Text = Title.Select(GenText.WithoutBlankBreakLines);
+	private static readonly Gen<string> Text = Title.Select(GenText.WithoutBlankBreaks);
 
 	private static readonly Gen<string> BlockText = Text.Select(t => t.Replace('\t', ' '));
 
@@ -92,7 +92,7 @@ public static class SequenceGenerator
 	private static readonly Gen<SequenceStatement> Box =
 		Gen.Select(
 			Gen.OneOf(Colors),
-			Text.Select(t => GenText.WithoutBlankBreakLines(GenText.Without(t, ")"))).OrNull(),
+			Text.Select(t => GenText.WithoutBlankBreaks(GenText.Without(t, ")"))).OrNull(),
 			Wrap,
 			BoxMember.List[0, 3],
 			(color, title, wrap, members) => (SequenceStatement)new SequenceBox { Color = color, Title = title, Wrap = wrap, Statements = members });

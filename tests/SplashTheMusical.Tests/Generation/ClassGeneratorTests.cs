@@ -88,7 +88,7 @@ public class ClassGeneratorTests
 	{
 		foreach (var label in Statements.Value.OfType<ClassDefinition>().Select(d => d.Label).OfType<string>())
 		{
-			label.Should().Be(GenText.WithoutBlankBreakLines(label), "mermaid.js fails to draw the class");
+			label.Should().Be(GenText.WithoutBlankBreaks(label), "mermaid.js fails to draw the class");
 		}
 	}
 

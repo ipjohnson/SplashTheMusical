@@ -21,6 +21,7 @@ public class OracleSampleTests
 
 	public const string SeedVariable = "STM_ORACLE_SEED";
 
+	/// <summary>The seed without <see cref="SeedVariable"/>, so a pull request fails only on what it changes.</summary>
 	public const ulong DefaultSeed = 1;
 
 	public const int Count = 100;
@@ -84,7 +85,7 @@ public class OracleSampleTests
 	/// <summary>The written text of the first <see cref="Count"/> documents of <paramref name="generator"/> with <paramref name="seed"/>.</summary>
 	private static List<string> Texts(DocumentGenerator generator, ulong seed)
 	{
-		var pcg = new PCG(0, seed);
+		var pcg = new PCG(1, seed);
 		var texts = new List<string>(Count);
 		for (var i = 0; i < Count; i++)
 		{
