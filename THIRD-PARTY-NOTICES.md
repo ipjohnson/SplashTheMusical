@@ -316,6 +316,10 @@ model of `actorBands.ts`. `SequenceRenderer.cs` ports the drawing of `draw` and 
 drop shadow functions of `svgDraw.js`, and of `drawRect` and `drawBackgroundRect` in
 `packages/mermaid/src/diagrams/common/svgDrawCommon.ts`. `SequenceStyles.cs` ports the rules of `styles.js` and the
 palette colours of `paletteColor` in `svgDraw.js`.
+`src/SplashTheMusical/Diagrams/Pie` ports `packages/parser/src/language/pie`: the grammar of `pie.langium` and its
+token builder, and the actions of `packages/mermaid/src/diagrams/pie/pieDb.ts`. `src/SplashTheMusical/Parsing/CommonTerminals.cs`
+ports the terminals of `packages/parser/src/language/common/common.langium` and its value converter, and langium's
+`convertString` from [eclipse-langium/langium](https://github.com/eclipse-langium/langium), which is MIT licensed.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 
