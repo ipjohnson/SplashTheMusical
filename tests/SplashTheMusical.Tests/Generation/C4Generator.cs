@@ -19,7 +19,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// <para>
 /// mermaid.js also fails to draw a relation whose end is no element or boundary, and recurses for ever on a boundary
 /// inside one of its own alias, so each relation's ends are aliases the diagram defines, and each boundary's alias is
-/// its own.
+/// its own. It fails as well on a relation or boundary text with only whitespace between two HTML line breaks, such as
+/// <c>&lt;br&gt; &lt;br/&gt;</c>, so that whitespace goes.
 /// </para>
 /// </remarks>
 public static class C4Generator
