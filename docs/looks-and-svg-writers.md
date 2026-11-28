@@ -34,9 +34,9 @@ writes mermaid.js's scoped stylesheet.
 
 ## What flutter_svg 2.3.0 draws
 
-The probe drew STM's SVG of three diagrams through `flutter_svg` 2.3.0, which uses `vector_graphics_compiler` 1.3.3: a
-flowchart with `classDef`, `linkStyle`, a thick and a dotted edge, the state diagram of ipjohnson/SplashTheMusical#269
-and `corpus/sequence/docs-sequenceDiagram-001`. It loaded each with `vg.loadPicture(SvgStringLoader(...))` in a
+The probe of `tools/flutter-svg-probe` drew STM's SVG of three diagrams through `flutter_svg` 2.3.0, which uses
+`vector_graphics_compiler` 1.3.3: a flowchart with `classDef`, `linkStyle`, a thick and a dotted edge, the state
+diagram of ipjohnson/SplashTheMusical#269 and `corpus/sequence/docs-sequenceDiagram-001`. It loaded each with `vg.loadPicture(SvgStringLoader(...))` in a
 `flutter test` and wrote the picture as a PNG. Each diagram was drawn twice: as STM writes it, and flattened. The
 flattened SVG came from a script that loads STM's SVG in Chromium, reads the computed style of every shape and text,
 writes it back as attributes, draws each marker as a `g` of its shapes at the path's end, and removes `style`,
@@ -200,8 +200,8 @@ The attribute mode writes no `filter` element and no `filter` attribute, so a di
   CI's `l4` job runs it.
 - **Unit tests** for selector matching, specificity, marker transforms and baseline folding, with expected values
   taken from Chromium's computed styles and `getPointAtLength`.
-- **`flutter_svg` itself.** The probe becomes `tools/flutter-svg-probe`: the Dart test, and a script that fails when
-  `flutter_svg` prints `unhandled element` for an attribute output. [Decision 5](#decisions) covers CI.
+- **`flutter_svg` itself.** The probe is in `tools/flutter-svg-probe`. It gets a script that draws attribute outputs
+  and fails when `flutter_svg` prints `unhandled element` for one. [Decision 5](#decisions) covers CI.
 - `SvgSanitizer.SanitizeRendererOutput` returns both outputs unchanged, as `SvgDocuments` checks today.
 
 ## The look
@@ -277,7 +277,7 @@ Each row is one pull request, in order.
 
 | Step | Pull request | Done when |
 |---:|---|---|
-| 1 | `tools/flutter-svg-probe` and the attribute lists in `SvgValues` | The probe draws a corpus case's SVG through `flutter_svg` and fails on `unhandled element` |
+| 1 | The probe's script and the attribute lists in `SvgValues` | The script draws a corpus case's SVG through `flutter_svg` and fails on `unhandled element` |
 | 2 | `SvgOutput`, and styles in the attribute mode | The same-picture score is 0.99 or more on the corpus cases without markers or baseline attributes |
 | 3 | Arrowheads | The same on the cases with markers |
 | 4 | Text baselines and the one font family | The same on every accepted corpus case. The probe prints no `unhandled element` for 20 cases of each type |
