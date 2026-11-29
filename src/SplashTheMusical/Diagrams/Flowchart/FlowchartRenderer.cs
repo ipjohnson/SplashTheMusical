@@ -321,13 +321,25 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", "label");
 		svg.WriteAttribute("data-id", edge.Id);
 		svg.WriteAttribute("transform", Translate(-label.Width / 2, -label.Height / 2));
-		if (style.EdgeLabelBackground is { } background)
+		if (style.EdgeLabelBackground is { Html: true } html)
+		{
+			var box = "M0,0H" + N(label.Width) + "V" + N(label.Height) + "H0Z";
+			for (var layer = 0; layer < html.Layers; layer++)
+			{
+				svg.StartElement("path");
+				svg.WriteAttribute("class", "labelBkg");
+				svg.WriteAttribute("d", box);
+				Paint(svg, "fill", html.Paint);
+				svg.EndElement();
+			}
+		}
+		else if (style.EdgeLabelBackground is { } background)
 		{
 			svg.StartElement("rect");
 			svg.WriteAttribute("class", "background");
 			svg.WriteAttribute("width", label.Width);
 			svg.WriteAttribute("height", label.Height);
-			Paint(svg, "fill", background);
+			Paint(svg, "fill", background.Paint);
 			svg.EndElement();
 		}
 

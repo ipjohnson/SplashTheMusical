@@ -5,12 +5,36 @@ The documentation site, built with VitePress and published to GitHub Pages by `.
 ```bash
 mise run site-dev        # serve the site at http://localhost:5173/SplashTheMusical/
 mise run site-build      # build it into site/.vitepress/dist
+mise run site-playground # publish STM for the browser into site/public/playground
 mise run site-snapshot   # add a snapshot of the local L4 rasters to site/public/data
 ```
 
 `scripts/prepare.mjs` writes `parity.md` before each build. `tools/site/parity.mjs` builds it from the README and the
 per-type reports of `docs/parity`, and adds their rows up in a totals row. No committed file holds the totals, so
 branches that change different types do not conflict. The compare section has one page per file of `corpus/l4`.
+
+## Playground
+
+`playground.md` is a page where a visitor types a source and STM and mermaid.js each draw it. STM runs in the browser:
+`wasm/SplashTheMusical.Playground.csproj` is a `browser-wasm` project that exports `Playground.Render` to JavaScript,
+and `scripts/playground.mjs` publishes it and copies its `_framework` folder to `public/playground`, which git ignores.
+`mise run site-build` and the site workflow run the script before each build, and `mise run site-dev` runs it when the
+folder is missing. The project needs no workload.
+
+`public/playground/worker.js` loads STM in a worker, so a long render does not block the page, and the page stops a
+render that takes over 10 seconds and starts the worker again. `Playground.vue` in the theme is the page.
+`PlaygroundSvg.vue` shows each drawing in a shadow root and sizes it from its `viewBox`, so the two renderers' ids and
+stylesheets stay apart and drawings of one `viewBox` cover each other in the overlay.
+
+mermaid.js is the `mermaid` package of `package.json`, pinned to the oracle's version. `tools/site/playground.test.mjs`
+fails when the two differ, and `tools/upstream/bump.sh` moves both. The script also copies the oracle's Liberation Sans
+to `public/playground/fonts`. The page loads it and draws both renderers' text in it, as the oracle's page does,
+because STM's width tables are that font's.
+
+The page's address holds the source: `#z=` is the source deflated and base64url encoded, `#s=` is it without
+compression, and `#case=<hash>` reads a source of the comparison data, which a comparison case's "Open in the
+playground" button links to. "Report a difference" opens the comparison issue form with the case `playground`, which
+`tools/site/label-issue.mjs` gives no type label because it names no corpus case.
 
 ## Comparison data
 

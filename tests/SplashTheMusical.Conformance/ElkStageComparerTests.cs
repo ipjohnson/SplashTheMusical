@@ -26,62 +26,59 @@ public class ElkStageComparerTests
 		"section\tAC\tAC_s0\t40,30\t110,70\t40,50 75,50 110,50\tA\tC",
 	];
 
-	private static readonly Lazy<List<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)>> Corpus =
+	internal static readonly Lazy<List<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)>> Corpus =
 		new(() => [.. ElkStageComparer.Cases(CorpusCheck.CorpusRoot)]);
 
-	private static readonly Lazy<List<ElkStageOutcome>> SpikeOutcomes = new(() => ElkStageComparer.Run(Corpus.Value, ElkStageSpikes.Entries));
+	/// <summary>The spikes, then the engine's stages: the entries of <c>docs/layered-layout/stages</c>.</summary>
+	internal static readonly ElkStageEntry[] Entries = [.. ElkStageSpikes.Entries, .. ElkEngineEntries.Entries];
+
+	internal static readonly Lazy<List<ElkStageOutcome>> Outcomes = new(() => ElkStageComparer.Run(Corpus.Value, Entries));
 
 	private static ElkStageCase Case() => new("", "test/case", ElkRecords.Parse(Lines, "test")[0]);
 
 	[Test]
-	public void TheCommittedStagesFileIsTheComparersScore()
+	public void EachCommittedStagesFileIsTheComparersScore()
 	{
-		var rules = ElkStageSpikes.Rules(Corpus.Value.SelectMany(c => c.Calls));
-		var stages = ElkStageComparer.Render(
-			SpikeOutcomes.Value,
-			ElkStageSpikes.Entries,
-			rules,
+		var files = ElkStageComparer.Files(
+			Corpus.Value,
+			Outcomes.Value,
+			Entries,
 			CorpusCheck.PinnedMermaid(),
 			ElkInputTests.Outcomes.Value,
-			ElkInputComparer.HandDrawnCount(CorpusCheck.CorpusRoot));
+			CorpusCheck.CorpusRoot);
 		if (Environment.GetEnvironmentVariable(ElkStageComparer.WriteVariable) is { Length: > 0 })
 		{
-			File.WriteAllText(ElkStageComparer.FilePath, stages);
+			ElkStageComparer.Write(ElkStageComparer.Folder, files);
 		}
 
-		var committed = File.Exists(ElkStageComparer.FilePath) ? File.ReadAllText(ElkStageComparer.FilePath) : "";
-		LineAssert.Equal(committed.Split('\n'), stages.Split('\n'), "mise run stages rewrites docs/layered-layout/stages.md");
+		LineAssert.Equal(ElkStageComparer.Committed(ElkStageComparer.Folder), files.Keys, "mise run stages writes one file per type in docs/layered-layout/stages");
+		foreach (var (name, text) in files)
+		{
+			var path = Path.Combine(ElkStageComparer.Folder, name);
+			var committed = File.Exists(path) ? File.ReadAllText(path) : "";
+			LineAssert.Equal(committed.Split('\n'), text.Split('\n'), $"mise run stages rewrites docs/layered-layout/stages/{name}");
+		}
 	}
 
 	[Test]
-	public void TheSpikeSharesAreTheDesignsAppendix()
+	public void TheDesignsAppendixNamesEverySpike()
 	{
 		var design = File.ReadAllText(Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "design.md"));
-		var appendix = design[design.IndexOf("## Appendix: spike shares by type", StringComparison.Ordinal)..]
+		var appendix = design[design.IndexOf("## Appendix: spikes", StringComparison.Ordinal)..]
 			.Split('\n')
 			.Where(l => l.StartsWith("| S", StringComparison.Ordinal) && l.Length > 3 && char.IsAsciiDigit(l[3]))
 			.ToList();
-		var problems = new List<string>();
-		foreach (var entry in ElkStageSpikes.Entries)
-		{
-			var scored = SpikeOutcomes.Value.Where(o => o.Entry == entry && o.Passed is not null).ToList();
-			var cells = ElkStageComparer.Types.Select(t => ElkStageComparer.Cell([.. scored.Where(o => o.Type == t)])).Append(ElkStageComparer.Cell(scored));
-			var row = $"| {entry.Stage} {entry.Name} | {string.Join(" | ", cells)} |";
-			if (!appendix.Contains(row))
-			{
-				problems.Add(row);
-			}
-		}
-
-		Verify(() => appendix.Count == ElkStageSpikes.Entries.Length);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		LineAssert.Equal(appendix, ElkStageSpikes.Entries.Select(e => $"| {e.Stage} | {e.Name} |"), "the design's appendix lists ElkStageSpikes.Entries in order");
 	}
 
 	[Test]
-	public void EveryMeasureHasASpike()
+	public void EveryStageMeasureHasASpike()
 	{
-		var missing = ElkStageComparer.Measures.Where(m => !ElkStageSpikes.Entries.Any(e => e.Stage == m.Id)).Select(m => m.Id).ToList();
-		var unknown = ElkStageSpikes.Entries.Where(e => !ElkStageComparer.Measures.Any(m => m.Id == e.Stage)).Select(e => e.Stage).ToList();
+		var missing = ElkStageComparer.Measures
+			.Where(m => m.Id != ElkStageComparer.WholeEngine && !ElkStageSpikes.Entries.Any(e => e.Stage == m.Id))
+			.Select(m => m.Id)
+			.ToList();
+		var unknown = Entries.Where(e => !ElkStageComparer.Measures.Any(m => m.Id == e.Stage)).Select(e => e.Stage).ToList();
 		Verify(!missing.Any() && !unknown.Any(), $"{string.Join(' ', missing.Concat(unknown))}");
 	}
 
@@ -106,6 +103,7 @@ public class ElkStageComparerTests
 					("S8", ElkStageComparer.Labels(c, c.CentreLabels)),
 					("S9", ElkStageComparer.Clusters(c, c.Elk.Boxes)),
 					("S0", ElkStageComparer.Components(c, c.ElkComponents ?? [])),
+					(ElkStageComparer.WholeEngine, ElkStageComparer.Whole(c, c.Elk)),
 				};
 				failures.AddRange(results.Where(r => r.Passed == false).Select(r => $"{name}: {r.Stage}"));
 			}

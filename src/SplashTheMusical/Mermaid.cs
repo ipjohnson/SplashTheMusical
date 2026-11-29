@@ -9,11 +9,14 @@ using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
+using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Parsing;
@@ -90,6 +93,9 @@ public sealed class Mermaid : IMermaid
 			new SequenceModule(),
 			new ZenUmlModule(),
 			new PieModule(),
+			new XyChartModule(),
+			new GanttModule(),
+			new QuadrantModule(),
 		]);
 
 	/// <summary>An instance with the default options, <see cref="CoreModules"/> and the default extension points.</summary>
@@ -278,7 +284,7 @@ public sealed class Mermaid : IMermaid
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output);
+		var svg = new SvgWriter(output, options?.Output ?? _options.Output);
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width);

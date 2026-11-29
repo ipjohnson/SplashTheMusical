@@ -650,7 +650,8 @@ folder. The folder holds two files per case, in the case's subfolder:
 | `<name>.png` | mermaid.js's raster of the case |
 | `<name>.key` | One line: the raster key, the SHA-256 of the case's oracle SVG, and the raster's width and height, separated by tabs |
 
-The raster key is the SHA-256 of the Chromium version, `raster.mjs` and the bundled fonts. A run reuses a raster only
+The raster key is the SHA-256 of the Chromium version, `raster.mjs`, `l4-page.mjs`, which holds the page, the raster
+and the score, and the bundled fonts. A run reuses a raster only
 when both hashes in its key file match. Otherwise it draws the raster again and overwrites the files. After the run it
 deletes the files of every case that is no longer in the corpus or that mermaid.js now refuses. The run still fails
 when mermaid.js accepts a case and the oracle SVG folder has no SVG for it, whatever the raster folder holds. The last
@@ -681,3 +682,33 @@ Filling the folder draws mermaid.js's raster of every accepted case, including t
 hit draws none. That makes a miss that redraws every raster slower than a run without the folder. It is the one-time
 cost of a new oracle version. While STM drew no corpus case, the raster step of such a miss took 21m29s on CI, against
 8m12s without the folder.
+
+## The same picture
+
+`same-picture.mjs` is the same-picture test of [the SVG writers' design](../../docs/looks-and-svg-writers.md). It draws
+STM's stylesheet output and its attribute output, `SvgOutput.Attributes`, of each accepted corpus case on the page of
+`raster.mjs`, and scores them with the same SSIM. A case fails under 0.99.
+
+```bash
+mise run same-picture [cases]   # writes both outputs of every case first
+node tools/oracle/same-picture.mjs <corpus> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir>
+```
+
+The attribute output draws no shadow and no animation, so every element of the stylesheet output gets `filter: none`
+and `animation: none` as inline `!important` styles before it is drawn. Until the design's steps 3 and 4 draw markers
+as shapes and fold baselines into `y`, a case is scored only when its stylesheet output has no `marker-start`,
+`marker-mid` or `marker-end`, no `dominant-baseline` or `alignment-baseline` and no `dy` in `em`. With
+`STM_SAME_PICTURE_ALL=1` the other cases are scored too and reported as `report`, without failing the run. With
+`STM_RASTER_CASES` only the named cases are scored, and each is drawn side by side.
+
+`<out-dir>/scores.txt` holds a comment line, then the case, its outcome and its score, or why it was not scored. Each
+failing case's two rasters are drawn side by side in `<out-dir>/<name>.png`, the stylesheet output on the left.
+
+## The cascade fixture
+
+`cascade-fixture.mjs` writes Chromium's computed styles of the cases in
+`tests/SplashTheMusical.Tests/Fixtures/Cascade/cases.txt` to `computed.txt` beside it, which `AttributeOutputTests`
+compares the attribute output's cascade with. `mise run cascade-fixture` runs it. Each case is drawn as the stylesheet
+output draws it, with its rules scoped under the SVG's id. A value is written in the attribute output's terms: a
+colour as `#rrggbb` with its alpha times the opacity property, a length as a number of pixels, and the dash array with
+its offset after a `|`.

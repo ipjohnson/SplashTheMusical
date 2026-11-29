@@ -188,7 +188,7 @@ internal sealed class ElkStageCase
 /// The stage measures of <c>docs/layered-layout/design.md</c>, section "How a stage is measured". Each measure scores
 /// one stage's output alone, with the stages before it held still at ELK's recorded result through
 /// <see cref="ElkStageCase"/>, and returns null on an ELK call it does not apply to. <see cref="Run"/> scores entries on
-/// every recording, and <see cref="Render"/> writes <c>docs/layered-layout/stages.md</c>.
+/// every recording, and <see cref="Render"/> writes a type's file of <c>docs/layered-layout/stages</c>.
 /// </summary>
 internal static class ElkStageComparer
 {
@@ -198,7 +198,8 @@ internal static class ElkStageComparer
 	/// <summary>How far a route end may be from ELK's across the layout direction.</summary>
 	public const double PortTolerance = 0.5;
 
-	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow", "usecase"];
+	/// <summary>The <see cref="ElkStageMeasure.Id"/> of the whole engine's measure, which no spike scores.</summary>
+	public const string WholeEngine = "E";
 
 	public static readonly ElkStageMeasure[] Measures =
 	[
@@ -224,9 +225,12 @@ internal static class ElkStageComparer
 			"every cluster's box overlaps ELK's by 80% of the larger box", "the calls with a cluster"),
 		new("S0", "Components", "Same component order", "ELK's boxes",
 			"the root's connected components follow each other across the layout direction in ELK's order", "the calls whose root has two components or more"),
+		new(WholeEngine, "Whole engine", "All four", "nothing",
+			"the comparer's same layers, same order, boxes and canvas and same bends all pass", "the calls the entry lays out"),
 	];
 
-	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "stages.md");
+	/// <summary>The folder of the stage files: a README and <c>&lt;type&gt;.md</c> for each type with a recording.</summary>
+	public static string Folder => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "stages");
 
 	/// <summary>S1: whether <paramref name="reversed"/> holds exactly the edges ELK reversed.</summary>
 	public static bool? CycleBreaking(ElkStageCase c, IReadOnlySet<string> reversed) =>
@@ -296,6 +300,9 @@ internal static class ElkStageComparer
 		return c.Graph.Clusters.All(id => !c.Elk.Boxes.TryGetValue(id, out var expected)
 			|| (boxes.TryGetValue(id, out var box) && ElkLayoutComparer.Overlap(expected, box) >= ElkLayoutComparer.MinOverlap));
 	}
+
+	/// <summary>The whole engine: whether <paramref name="layout"/> passes all four of the comparer's measures.</summary>
+	public static bool Whole(ElkStageCase c, CandidateLayout layout) => ElkLayoutComparer.Score(c.Graph, c.Elk, layout).All;
 
 	/// <summary>
 	/// S0: whether <paramref name="order"/>, the root's components in the stage's order across the layout direction, is
@@ -370,51 +377,116 @@ internal static class ElkStageComparer
 	/// <summary>The entry of the input match, which <see cref="ElkInputComparer"/> scores rather than a stage measure.</summary>
 	public static readonly ElkStageEntry InputEntry = new("In", "FlowchartElk input", _ => null);
 
-	/// <param name="input">The outcome of each recording of <see cref="ElkInputComparer"/>.</param>
-	/// <param name="handDrawn">How many recordings of the five types <see cref="ElkInputComparer"/> leaves out for the hand-drawn look.</param>
-	public static string Render(IReadOnlyList<ElkStageOutcome> outcomes, IReadOnlyList<ElkStageEntry> entries, string rules, string mermaid, IReadOnlyList<ElkInputOutcome> input, int handDrawn)
+	/// <summary>
+	/// The files of <see cref="Folder"/> by name: the README, and <c>&lt;type&gt;.md</c> for each type with a recording,
+	/// with the rules read from that type's calls.
+	/// </summary>
+	public static SortedDictionary<string, string> Files(
+		IReadOnlyList<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)> cases,
+		IReadOnlyList<ElkStageOutcome> outcomes,
+		IReadOnlyList<ElkStageEntry> entries,
+		string mermaid,
+		IReadOnlyList<ElkInputOutcome> input,
+		string corpus)
+	{
+		var files = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["README.md"] = RenderReadme() };
+		foreach (var type in cases.Select(c => c.Type).Distinct(StringComparer.Ordinal))
+		{
+			var rules = ElkStageSpikes.Rules(cases.Where(c => c.Type == type).SelectMany(c => c.Calls));
+			files[type + ".md"] = Render(
+				type,
+				[.. outcomes.Where(o => o.Type == type)],
+				entries,
+				rules,
+				mermaid,
+				[.. input.Where(o => o.Type == type)],
+				ElkInputComparer.HandDrawnCount(corpus, type));
+		}
+
+		return files;
+	}
+
+	/// <summary>Replaces the <c>.md</c> files of <paramref name="folder"/> with <paramref name="files"/>.</summary>
+	public static void Write(string folder, IReadOnlyDictionary<string, string> files)
+	{
+		Directory.CreateDirectory(folder);
+		foreach (var path in Directory.GetFiles(folder, "*.md"))
+		{
+			File.Delete(path);
+		}
+
+		foreach (var (name, text) in files)
+		{
+			File.WriteAllText(Path.Combine(folder, name), text);
+		}
+	}
+
+	/// <summary>The names of the committed <c>.md</c> files of <paramref name="folder"/>, in ordinal order.</summary>
+	public static List<string> Committed(string folder) =>
+		Directory.Exists(folder) ? [.. Directory.GetFiles(folder, "*.md").Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal)] : [];
+
+	/// <summary>The README of <see cref="Folder"/>: what each measure holds still, when a call passes and what it applies to.</summary>
+	public static string RenderReadme()
+	{
+		var text = new StringBuilder();
+		text.Append("# Layered layout stages\n\n");
+		text.Append("Each stage of [the design](../design.md) scored alone on the corpus cases with an `.elk.txt` recording, one file per\n");
+		text.Append("type, so branches that change different types do not change the same file. `ElkStageComparer` in\n");
+		text.Append("`tests/SplashTheMusical.Conformance` holds the measures of the design's section \"How a stage is measured\". Each\n");
+		text.Append("measure gives the stage what the stages before it would give, taken from ELK's recorded result, and scores the\n");
+		text.Append("stage's output on one measure. `mise run stages` writes these files, and `ElkStageComparerTests` fails when one is\n");
+		text.Append("out of date. `mise run stage-totals` adds the types up.\n\n");
+		text.Append("An entry is one way of doing a stage. The spikes of the design, in `ElkStageSpikes`, are the first entries. Each\n");
+		text.Append("rollout step adds its engine stage as an entry. A case passes when every ELK call it records that the measure\n");
+		text.Append("applies to passes. A case is nested when one of its calls has a cluster. A cell gives the share of the type's cases\n");
+		text.Append("the entry applies to, and n/a when it applies to none.\n\n");
+		text.Append("## In ELK input\n\n");
+		text.Append("Same input. `FlowchartElk` builds the graph mermaid.js gives ELK, from the module's layout data, and `ElkInputComparer`\n");
+		text.Append("compares it with the recording's input lines: each node with its parent and size, each option of a node and an edge\n");
+		text.Append("label in key order, each label with its text and size, and each edge with its ends, in the recorded order. Sizes\n");
+		text.Append(CultureInfo.InvariantCulture, $"compare within {ElkInputComparer.Tolerance.ToString(CultureInfo.InvariantCulture)}. A case passes when its input is the same. Hand-drawn recordings are left out,\n");
+		text.Append("because mermaid.js sizes their nodes from roughjs's random strokes. `Fixtures/elk-inputs.txt` lists each case that\n");
+		text.Append(CultureInfo.InvariantCulture, $"differs under its issue. The measure applies to {string.Join(", ", ElkInputComparer.Types)}.\n");
+		foreach (var measure in Measures)
+		{
+			text.Append(CultureInfo.InvariantCulture, $"\n## {measure.Id} {measure.Stage}\n\n");
+			text.Append(CultureInfo.InvariantCulture, $"{measure.Measure}. The stage is given {measure.HeldStill}. A call passes when {measure.Passes}. The measure applies to {measure.AppliesTo}.\n");
+		}
+
+		return text.ToString();
+	}
+
+	/// <summary>The file of one type: each entry's share of the type's cases, all, flat and nested, then the rules read from its recordings.</summary>
+	/// <param name="outcomes">The outcomes of the type's cases.</param>
+	/// <param name="input">The outcome of each of the type's recordings of <see cref="ElkInputComparer"/>.</param>
+	/// <param name="handDrawn">How many of the type's recordings <see cref="ElkInputComparer"/> leaves out for the hand-drawn look.</param>
+	public static string Render(string type, IReadOnlyList<ElkStageOutcome> outcomes, IReadOnlyList<ElkStageEntry> entries, string rules, string mermaid, IReadOnlyList<ElkInputOutcome> input, int handDrawn)
 	{
 		var inputScored = input.Select(o => new ElkStageOutcome(o.Case, o.Type, o.Nested, InputEntry, o.Same)).ToList();
 		var cases = outcomes.Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
 		var nestedCases = outcomes.Where(o => o.Nested).Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
 		var text = new StringBuilder();
-		text.Append("# Layered layout stages\n\n");
-		text.Append(CultureInfo.InvariantCulture, $"Each stage of [the design](design.md) scored alone on the {Count(cases)} corpus cases with an `.elk.txt` recording of\n");
-		text.Append(CultureInfo.InvariantCulture, $"mermaid.js {mermaid}, {Count(nestedCases)} of them nested. `ElkStageComparer` in `tests/SplashTheMusical.Conformance` holds the\n");
-		text.Append("measures of the design's section \"How a stage is measured\". Each measure gives the stage what the stages before it\n");
-		text.Append("would give, taken from ELK's recorded result, and scores the stage's output on one measure. `mise run stages` writes\n");
-		text.Append("this file, and `ElkStageComparerTests` fails when it is out of date.\n\n");
-		text.Append("An entry is one way of doing a stage. The spikes of the design, in `ElkStageSpikes`, are the first entries. Each\n");
-		text.Append("rollout step adds its engine stage as an entry. A case passes when every ELK call it records that the measure\n");
-		text.Append("applies to passes. A case is nested when one of its calls has a cluster. A cell gives the share of the type's cases\n");
-		text.Append("the entry applies to, and n/a when it applies to none.\n\n");
+		text.Append(CultureInfo.InvariantCulture, $"# Layered layout stages: {type}\n\n");
+		text.Append(CultureInfo.InvariantCulture, $"Each stage of [the design](../design.md) scored alone on the {Count(cases)} {type} cases with an `.elk.txt` recording of\n");
+		text.Append(CultureInfo.InvariantCulture, $"mermaid.js {mermaid}, {Count(nestedCases)} of them nested. [README.md](README.md) gives each measure. `mise run stages`\n");
+		text.Append("writes this file.");
+		if (ElkInputComparer.Types.Contains(type))
+		{
+			text.Append(CultureInfo.InvariantCulture, $" The input match leaves out the type's {Count(handDrawn)} hand-drawn recordings.\n\n");
+		}
+		else
+		{
+			text.Append(" The type has no module, so the input match does not apply.\n\n");
+		}
 
-		text.Append("## Summary\n\n");
-		text.Append("| # | Stage | Measure | Entry | Cases | Share | Flat | Nested |\n|---|---|---|---|---:|---:|---:|---:|\n");
-		text.Append(CultureInfo.InvariantCulture, $"| In | ELK input | Same input | {InputEntry.Name} | {Count(inputScored.Count)} | {Share(inputScored)} | {Share([.. inputScored.Where(o => !o.Nested)])} | {Share([.. inputScored.Where(o => o.Nested)])} |\n");
+		text.Append("| # | Stage | Measure | Entry | All | Flat | Nested |\n|---|---|---|---|---:|---:|---:|\n");
+		AppendRow(text, "In", "ELK input", "Same input", InputEntry.Name, inputScored);
 		foreach (var measure in Measures)
 		{
 			foreach (var entry in entries.Where(e => e.Stage == measure.Id))
 			{
-				var scored = outcomes.Where(o => o.Entry == entry && o.Passed is not null).ToList();
-				text.Append(CultureInfo.InvariantCulture, $"| {measure.Id} | {measure.Stage} | {measure.Measure} | {entry.Name} | {Count(scored.Count)} | {Share(scored)} | {Share([.. scored.Where(o => !o.Nested)])} | {Share([.. scored.Where(o => o.Nested)])} |\n");
+				AppendRow(text, measure.Id, measure.Stage, measure.Measure, entry.Name, [.. outcomes.Where(o => o.Entry == entry && o.Passed is not null)]);
 			}
-		}
-
-		text.Append("\n## In ELK input\n\n");
-		text.Append("Same input. `FlowchartElk` builds the graph mermaid.js gives ELK, from the module's layout data, and `ElkInputComparer`\n");
-		text.Append("compares it with the recording's input lines: each node with its parent and size, each option of a node and an edge\n");
-		text.Append("label in key order, each label with its text and size, and each edge with its ends, in the recorded order. Sizes\n");
-		text.Append(CultureInfo.InvariantCulture, $"compare within {ElkInputComparer.Tolerance.ToString(CultureInfo.InvariantCulture)}. A case passes when its input is the same. The {Count(handDrawn)} hand-drawn recordings of the five types\n");
-		text.Append("are left out, because mermaid.js sizes their nodes from roughjs's random strokes. `Fixtures/elk-inputs.txt` lists\n");
-		text.Append("each case that differs under its issue. Agentflow and usecase have no module yet.\n\n");
-		AppendTable(text, [InputEntry], inputScored);
-
-		foreach (var measure in Measures)
-		{
-			text.Append(CultureInfo.InvariantCulture, $"\n## {measure.Id} {measure.Stage}\n\n");
-			text.Append(CultureInfo.InvariantCulture, $"{measure.Measure}. The stage is given {measure.HeldStill}. A call passes when {measure.Passes}. The measure applies to {measure.AppliesTo}.\n\n");
-			AppendTable(text, [.. entries.Where(e => e.Stage == measure.Id)], outcomes);
 		}
 
 		text.Append('\n');
@@ -422,37 +494,11 @@ internal static class ElkStageComparer
 		return text.ToString();
 	}
 
-	/// <summary>A table of each entry's share by type, with a row for all cases, the flat ones and the nested ones.</summary>
-	private static void AppendTable(StringBuilder text, IReadOnlyList<ElkStageEntry> entries, IReadOnlyList<ElkStageOutcome> outcomes)
-	{
-		text.Append("| Entry | Cases |");
-		foreach (var type in Types)
-		{
-			text.Append(CultureInfo.InvariantCulture, $" {type} |");
-		}
+	private static void AppendRow(StringBuilder text, string id, string stage, string measure, string entry, IReadOnlyList<ElkStageOutcome> scored) =>
+		text.Append(CultureInfo.InvariantCulture, $"| {id} | {stage} | {measure} | {entry} | {Cell(scored)} | {Cell([.. scored.Where(o => !o.Nested)])} | {Cell([.. scored.Where(o => o.Nested)])} |\n");
 
-		text.Append(" all |\n|---|---|");
-		text.Append(string.Concat(Enumerable.Repeat("---:|", Types.Length + 1)));
-		text.Append('\n');
-		foreach (var entry in entries)
-		{
-			var scored = outcomes.Where(o => o.Entry == entry && o.Passed is not null).ToList();
-			foreach (var (label, nested) in new[] { ("all", (bool?)null), ("flat", false), ("nested", true) })
-			{
-				var part = scored.Where(o => nested is null || o.Nested == nested).ToList();
-				text.Append(CultureInfo.InvariantCulture, $"| {(nested is null ? entry.Name : "")} | {label} |");
-				foreach (var type in Types)
-				{
-					text.Append(CultureInfo.InvariantCulture, $" {Cell([.. part.Where(o => o.Type == type)])} |");
-				}
-
-				text.Append(CultureInfo.InvariantCulture, $" {Cell(part)} |\n");
-			}
-		}
-	}
-
-	/// <summary>A share with its counts, as the design's appendix writes it: <c>95.7% (89 of 93)</c>.</summary>
-	public static string Cell(IReadOnlyList<ElkStageOutcome> scored) =>
+	/// <summary>A share with its counts: <c>95.7% (89 of 93)</c>.</summary>
+	private static string Cell(IReadOnlyList<ElkStageOutcome> scored) =>
 		scored.Count == 0 ? "n/a" : string.Create(CultureInfo.InvariantCulture, $"{Share(scored)} ({scored.Count(o => o.Passed == true)} of {scored.Count})");
 
 	private static string Share(IReadOnlyList<ElkStageOutcome> scored) =>

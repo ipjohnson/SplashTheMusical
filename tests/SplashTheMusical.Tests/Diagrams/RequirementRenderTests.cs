@@ -188,7 +188,7 @@ public class RequirementRenderTests
 			"class=\"divider\"",
 			"stroke-width=\"1.3\"",
 			"edge-pattern-dashed relationshipLine",
-			"class=\"background\"",
+			"class=\"labelBkg\"",
 			"fill=\"rgba(232,232,232, 0.8)\"",
 			"text-anchor=\"start\"",
 			"class=\"requirementDiagramTitleText\"",

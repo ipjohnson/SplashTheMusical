@@ -1,7 +1,5 @@
 using AwesomeAssertions;
-using DependencyModules.Runtime;
 using Microsoft.Extensions.DependencyInjection;
-using SplashTheMusical.DependencyModule;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Tests.Rendering;
@@ -11,12 +9,12 @@ using static SplashTheMusical.Tests.MermaidTests;
 
 namespace SplashTheMusical.Tests;
 
-public class DependencyModuleTests
+public class ServicesTests
 {
 	[Test]
-	public void AddModuleRegistersAMermaidThatRendersADiagram()
+	public void AddSplashTheMusicalRegistersAMermaidThatRendersADiagram()
 	{
-		using var provider = Build(services => services.AddModule<SplashTheMusicalModule>());
+		using var provider = Build(services => services.AddSplashTheMusical());
 
 		var mermaid = provider.GetRequiredService<IMermaid>();
 
@@ -33,47 +31,39 @@ public class DependencyModuleTests
 	}
 
 	[Test]
-	public void AddSplashTheMusicalRegistersAMermaidThatRendersADiagram()
-	{
-		using var provider = Build(services => services.AddSplashTheMusical());
-
-		SvgDocuments.Checked(provider.GetRequiredService<IMermaid>().RenderSvg("info")).Should().Be(Mermaid.Default.RenderSvg("info"));
-	}
-
-	[Test]
-	public void LoadingTheModuleAgainAddsNoRegistrations()
+	public void AddingSplashTheMusicalAgainAddsNoRegistrations()
 	{
 		var services = new ServiceCollection();
-		services.AddModule<SplashTheMusicalModule>();
+		services.AddSplashTheMusical();
 		var count = services.Count;
 
-		services.AddModule<SplashTheMusicalModule>();
 		services.AddSplashTheMusical();
 
 		services.Count.Should().Be(count);
 	}
 
 	[Test]
-	public void AMeasurerRegisteredBeforeTheModuleReplacesTheDefault()
+	public void AMeasurerRegisteredBeforeSplashTheMusicalReplacesTheDefault()
 	{
 		var measurer = new FixedMeasurer(123);
 		using var provider = Build(services => services
 			.AddSingleton<ITextMeasurer>(measurer)
 			.AddSingleton<IDiagramModule>(new BoxModule())
-			.AddModule<SplashTheMusicalModule>());
+			.AddSplashTheMusical());
 
 		provider.GetServices<ITextMeasurer>().Should().ContainSingle().Which.Should().BeSameAs(measurer);
 		AssertBoxIsMeasuredBy(provider, measurer);
 	}
 
 	[Test]
-	public void AMeasurerRegisteredAfterTheModuleReplacesTheDefault()
+	public void AMeasurerRegisteredAfterSplashTheMusicalReplacesTheDefault()
 	{
 		var measurer = new FixedMeasurer(123);
-		using var provider = Build(services => services
-			.AddModule<SplashTheMusicalModule>()
-			.AddSingleton<IDiagramModule>(new BoxModule())
-			.AddSingleton<ITextMeasurer>(measurer));
+		using var provider = Build(services =>
+		{
+			services.AddSplashTheMusical();
+			services.AddSingleton<IDiagramModule>(new BoxModule()).AddSingleton<ITextMeasurer>(measurer);
+		});
 
 		AssertBoxIsMeasuredBy(provider, measurer);
 	}
@@ -82,7 +72,11 @@ public class DependencyModuleTests
 	public void AHostDiagramModuleIsAddedToTheCoreModules()
 	{
 		var box = new BoxModule();
-		using var provider = Build(services => services.AddSplashTheMusical().AddSingleton<IDiagramModule>(box));
+		using var provider = Build(services =>
+		{
+			services.AddSplashTheMusical();
+			services.AddSingleton<IDiagramModule>(box);
+		});
 
 		var mermaid = provider.GetRequiredService<IMermaid>();
 
@@ -93,12 +87,16 @@ public class DependencyModuleTests
 	}
 
 	[Test]
-	public void OptionsStepsRunInOrderBeforeAndAfterTheModule()
+	public void OptionsStepsRunInOrderBeforeAndAfterSplashTheMusical()
 	{
-		using var provider = Build(services => services
-			.ConfigureMermaid(options => options with { LockedKeys = ["theme"] })
-			.AddSplashTheMusical(options => options with { Limits = options.Limits with { MaxInputLength = 4 } })
-			.ConfigureMermaid(options => options with { LockedKeys = [.. options.LockedKeys!, "fontSize"] }));
+		using var provider = Build(services =>
+		{
+			services
+				.ConfigureMermaid(options => options with { LockedKeys = ["theme"] })
+				.ConfigureMermaid(options => options with { Limits = options.Limits with { MaxInputLength = 4 } })
+				.AddSplashTheMusical();
+			services.ConfigureMermaid(options => options with { LockedKeys = [.. options.LockedKeys!, "fontSize"] });
+		});
 
 		var options = provider.GetRequiredService<MermaidOptions>();
 		options.LockedKeys.Should().Equal("theme", "fontSize");
@@ -110,19 +108,22 @@ public class DependencyModuleTests
 	public void AHostMermaidOptionsReplacesTheSteps()
 	{
 		var host = new MermaidOptions { LockedKeys = ["theme"] };
-		using var provider = Build(services => services
-			.AddSplashTheMusical(options => options with { LockedKeys = [] })
-			.AddSingleton(host));
+		using var provider = Build(services =>
+		{
+			services.ConfigureMermaid(options => options with { LockedKeys = [] }).AddSplashTheMusical();
+			services.AddSingleton(host);
+		});
 
 		provider.GetRequiredService<MermaidOptions>().Should().BeSameAs(host);
 	}
 
 	[Test]
-	public void TheCoreProjectHasNoPackageReference()
+	public void TheCoreProjectReferencesOnlyTheDependencyInjectionAbstractions()
 	{
-		var project = File.ReadAllText(Path.Combine(Repository(), "src", "SplashTheMusical", "SplashTheMusical.csproj"));
+		var project = File.ReadAllLines(Path.Combine(Repository(), "src", "SplashTheMusical", "SplashTheMusical.csproj"));
 
-		project.Should().NotContain("PackageReference");
+		project.Where(line => line.Contains("PackageReference", StringComparison.Ordinal)).Select(line => line.Trim())
+			.Should().Equal("<PackageReference Include=\"Microsoft.Extensions.DependencyInjection.Abstractions\" />");
 	}
 
 	private static void AssertBoxIsMeasuredBy(ServiceProvider provider, FixedMeasurer measurer)

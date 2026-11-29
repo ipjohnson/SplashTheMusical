@@ -13,14 +13,16 @@ public class FlowchartRoundTripTests
 		var problems = new List<string>();
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
 		{
-			if (!OracleFiles.Read(CorpusCheck.CorpusRoot, name).Accepted)
+			var oracle = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
+			if (!oracle.Accepted || !oracle.Facts.Any(f => f.StartsWith("type\tflowchart", StringComparison.Ordinal)))
 			{
 				continue;
 			}
 
 			var source = CorpusComparison.Source(CorpusCheck.CorpusRoot, name);
-			if (!Mermaid.Default.TryParse(source, out var parsed, out _) || parsed is not FlowchartDocument document)
+			if (!Mermaid.Default.TryParse(source, out var parsed, out var parseDiagnostics) || parsed is not FlowchartDocument document)
 			{
+				problems.Add($"{name}: mermaid.js accepts it as a flowchart, stm does not: {string.Join("; ", parseDiagnostics)}");
 				continue;
 			}
 
@@ -42,7 +44,7 @@ public class FlowchartRoundTripTests
 		}
 
 		Verify(!problems.Any(), $"{string.Join("\n\n", problems)}");
-		Verify(() => checkedCases == 874);
+		Verify(() => checkedCases > 0);
 	}
 }
 

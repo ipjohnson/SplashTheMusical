@@ -4,10 +4,14 @@ namespace SplashTheMusical.Tests;
 
 public class AssemblyReferenceTests
 {
-	/// <summary>The core draws flowcharts with the dagre port, curves and markers of the layout project, and nothing else.</summary>
+	/// <summary>
+	/// The core draws flowcharts with the dagre port, curves and markers of the layout project, and <c>Services</c>
+	/// registers it through the DI abstractions.
+	/// </summary>
 	[Test]
-	public void CoreReferencesOnlyTheRuntimeAndTheLayoutProject() =>
-		ReferencedAssemblies("SplashTheMusical").Should().OnlyContain(name => IsRuntimeAssembly(name) || name == "SplashTheMusical.Layout");
+	public void CoreReferencesOnlyTheRuntimeTheLayoutProjectAndTheDependencyInjectionAbstractions() =>
+		ReferencedAssemblies("SplashTheMusical").Should().OnlyContain(name =>
+			IsRuntimeAssembly(name) || name == "SplashTheMusical.Layout" || name == "Microsoft.Extensions.DependencyInjection.Abstractions");
 
 	[Test]
 	public void LayoutReferencesOnlyTheRuntime() =>

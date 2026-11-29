@@ -7,7 +7,9 @@ public class StmSvgsTests
 		public string Name => "pie-only";
 
 		public CaseFacts Facts(string source) =>
-			source.StartsWith("pie", StringComparison.Ordinal) ? new CaseFacts(true, null, [], [], Svg: "<svg/>") : CaseFacts.Refused("no");
+			source.StartsWith("pie", StringComparison.Ordinal) ? new CaseFacts(true, null, [], [], Svg: "<svg/>")
+			: source.StartsWith("gantt", StringComparison.Ordinal) ? new CaseFacts(true, null, [], [])
+			: CaseFacts.Refused("no");
 	}
 
 	[Test]
@@ -20,16 +22,20 @@ public class StmSvgsTests
 			var folder = Path.Combine(root, "svg");
 			Directory.CreateDirectory(Path.Combine(corpus, "pie"));
 			Directory.CreateDirectory(Path.Combine(corpus, "xychart"));
+			Directory.CreateDirectory(Path.Combine(corpus, "gantt"));
 			File.WriteAllText(Path.Combine(corpus, "pie", "a.mmd"), "pie\n");
 			File.WriteAllText(Path.Combine(corpus, "xychart", "a.mmd"), "xychart\n");
+			File.WriteAllText(Path.Combine(corpus, "gantt", "a.mmd"), "gantt\n");
 			Directory.CreateDirectory(Path.Combine(folder, "old"));
 			File.WriteAllText(Path.Combine(folder, "old", "left-over.svg"), "<svg/>");
 
-			var written = StmSvgs.Write(corpus, new PieOnly(), folder);
+			var result = StmSvgs.Write(corpus, new PieOnly(), folder);
 
-			Verify(() => written == 1);
+			Verify(() => result.Written == 1);
+			Verify(() => string.Join(",", result.AcceptedWithoutSvg) == "gantt/a");
 			Verify(() => File.ReadAllText(Path.Combine(folder, "pie", "a.svg")) == "<svg/>");
 			Verify(!(File.Exists(Path.Combine(folder, "xychart", "a.svg"))));
+			Verify(!(File.Exists(Path.Combine(folder, "gantt", "a.svg"))));
 			Verify(!(Directory.Exists(Path.Combine(folder, "old"))));
 		}
 		finally
@@ -38,7 +44,10 @@ public class StmSvgsTests
 		}
 	}
 
-	/// <summary><c>mise run stm-svg</c> runs this with <see cref="StmSvgs.FolderVariable"/> set. Otherwise it writes nothing.</summary>
+	/// <summary>
+	/// <c>mise run stm-svg</c> and <c>mise run same-picture</c> run this with <see cref="StmSvgs.FolderVariable"/> set.
+	/// Otherwise it writes nothing.
+	/// </summary>
 	[Test]
 	public void WritesStmsSvgsWhenAsked()
 	{
@@ -47,8 +56,27 @@ public class StmSvgsTests
 			return;
 		}
 
-		var written = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmFactsProvider(), folder);
+		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmFactsProvider(), folder);
 
-		Verify(() => written == 2834);
+		Verify(() => result.Written > 0);
+		Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
+	}
+
+	/// <summary>
+	/// <c>mise run stm-attribute-svg</c> runs this with <see cref="StmSvgs.AttributeFolderVariable"/> set. Otherwise it
+	/// writes nothing. STM draws every case in the attribute output that it draws in the stylesheet output.
+	/// </summary>
+	[Test]
+	public void WritesTheAttributeOutputWhenAsked()
+	{
+		if (Environment.GetEnvironmentVariable(StmSvgs.AttributeFolderVariable) is not { Length: > 0 } folder)
+		{
+			return;
+		}
+
+		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.AttributeOutput(), folder);
+
+		Verify(() => result.Written > 0);
+		Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
 	}
 }

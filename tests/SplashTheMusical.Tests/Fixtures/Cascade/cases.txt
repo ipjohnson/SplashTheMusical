@@ -1,0 +1,187 @@
+# The cascade cases of AttributeOutputTests. tools/oracle/cascade-fixture.mjs writes Chromium's computed style of every
+# element with an id to computed.txt. Refresh it with: mise run cascade-fixture
+#
+# A case is a "case" line, "rule" lines and one "svg" line. A rule is a selector list, then its declarations after a
+# colon, separated by semicolons, each with an optional !important. & is the SVG itself. The svg line holds the root's
+# children. Each selector is scoped under the SVG's id, as SvgWriter.StyleText scopes it.
+
+case specificity-class-over-type
+rule .a rect: fill: #ff0000
+rule rect: fill: #0000ff
+svg <g class="a"><rect id="r" width="10" height="10"/></g>
+
+case specificity-id-over-class
+rule #r: fill: #00ff00
+rule .a .b: fill: #ff0000
+svg <g class="a"><rect id="r" class="b" width="10" height="10"/></g>
+
+case specificity-attribute-counts-as-class
+rule [data-x="1"].a rect: stroke: #ff0000
+rule .a rect: stroke: #0000ff
+svg <g class="a" data-x="1"><rect id="r" width="10" height="10"/></g>
+
+case order-later-rule-wins
+rule .a: fill: #ff0000
+rule .b: fill: #0000ff
+svg <rect id="r" class="a b" width="10" height="10"/>
+
+case order-later-declaration-wins
+rule .a: fill: #ff0000; fill: #00ff00
+svg <rect id="r" class="a" width="10" height="10"/>
+
+case important-beats-specificity
+rule .a: fill: #ff0000 !important
+rule #r.a: fill: #0000ff
+svg <rect id="r" class="a" width="10" height="10"/>
+
+case important-later-wins
+rule .a: stroke: #ff0000 !important
+rule .a: stroke: #0000ff !important
+svg <rect id="r" class="a" width="10" height="10"/>
+
+case presentation-attribute-ranks-below-rules
+rule rect: fill: #ff0000
+svg <rect id="r" fill="#00ff00" stroke="#0000ff" width="10" height="10"/>
+
+case root-rule
+rule &: fill: #333333; font-size: 20px
+rule svg: fill: #ff0000
+svg <text id="t" x="1" y="10">a</text>
+
+case descendant-combinator
+rule .a .b: fill: #ff0000
+svg <g class="a"><g><rect id="r1" class="b" width="1" height="1"/></g></g><rect id="r2" class="b" width="1" height="1"/>
+
+case child-combinator
+rule .a>.b: fill: #ff0000
+svg <g class="a"><rect id="r1" class="b" width="1" height="1"/><g><rect id="r2" class="b" width="1" height="1"/></g></g>
+
+case adjacent-sibling-combinator
+rule .a+.b: fill: #ff0000
+svg <g><rect class="a" width="1" height="1"/><rect id="r1" class="b" width="1" height="1"/><rect id="r2" class="b" width="1" height="1"/></g>
+
+case general-sibling-combinator
+rule .a~.b: fill: #ff0000
+svg <g><rect id="r0" class="b" width="1" height="1"/><rect class="a" width="1" height="1"/><circle r="1"/><rect id="r1" class="b" width="1" height="1"/></g>
+
+case sibling-of-ancestor
+rule .a~g .b: stroke: #ff0000
+svg <g class="a"/><g><g><rect id="r1" class="b" width="1" height="1"/></g></g>
+
+case universal-child
+rule .a>*: fill: #ff0000
+svg <g class="a"><rect id="r1" width="1" height="1"/><g><rect id="r2" width="1" height="1"/></g></g>
+
+case attribute-present
+rule [data-x] rect: fill: #ff0000
+svg <g data-x="anything"><rect id="r1" width="1" height="1"/></g><g><rect id="r2" width="1" height="1"/></g>
+
+case attribute-equals
+rule [data-look="neo"] rect: fill: #ff0000
+svg <g data-look="neo"><rect id="r1" width="1" height="1"/></g><g data-look="classic"><rect id="r2" width="1" height="1"/></g>
+
+case attribute-ends-with
+rule [id$="end"]: fill: #ff0000
+svg <rect id="the-end" width="1" height="1"/><rect id="ends" width="1" height="1"/>
+
+case not
+rule .a:not(.b): fill: #ff0000
+svg <rect id="r1" class="a" width="1" height="1"/><rect id="r2" class="a b" width="1" height="1"/>
+
+case not-specificity
+rule rect:not(#x): fill: #ff0000
+rule .a rect: fill: #0000ff
+svg <g class="a"><rect id="r" width="1" height="1"/></g>
+
+case nth-of-type
+rule rect:nth-of-type(2n+1): fill: #ff0000
+rule rect:nth-of-type(2): stroke: #0000ff
+svg <g><circle r="1"/><rect id="r1" width="1" height="1"/><rect id="r2" width="1" height="1"/><circle r="1"/><rect id="r3" width="1" height="1"/></g>
+
+case nth-of-type-negative
+rule rect:nth-of-type(-n+2): fill: #ff0000
+svg <g><rect id="r1" width="1" height="1"/><rect id="r2" width="1" height="1"/><rect id="r3" width="1" height="1"/></g>
+
+case first-of-type
+rule .lane path:first-of-type: stroke: #ff0000
+svg <g class="lane"><rect width="1" height="1"/><path id="p1" d="M0 0L1 1"/><path id="p2" d="M0 0L1 1"/></g>
+
+case root-pseudo-class-matches-nothing
+rule :root: fill: #ff0000
+rule :root rect: stroke: #ff0000
+svg <rect id="r" width="1" height="1"/>
+
+case inherited-from-group
+rule .a: fill: #ff0000; stroke-width: 3px; font-size: 20px
+svg <g class="a"><g><rect id="r" width="1" height="1"/><text id="t" x="0" y="0">a</text></g></g>
+
+case rgba-alpha-to-opacity
+rule .a: fill: rgba(255, 0, 0, 0.5); stroke: hsla(240, 100%, 50%, 0.25); fill-opacity: 0.5
+svg <g class="a"><rect id="r1" width="1" height="1"/><rect id="r2" fill="#00ff00" width="1" height="1"/></g>
+
+case hsl-colour
+rule .a: fill: hsl(-120, 50%, 40%)
+svg <rect id="r" class="a" width="1" height="1"/>
+
+case current-color
+rule .a: color: #00ff00
+rule .a path: fill: currentColor
+svg <g class="a"><path id="p" d="M0 0L1 1"/></g>
+
+case color-attribute-and-current-color
+rule .icon path: fill: currentColor
+svg <g class="icon" color="#123456"><path id="p" d="M0 0L1 1"/></g>
+
+case inherit-keyword
+rule .a: stroke: #ff0000
+rule .b: stroke: inherit
+svg <g class="a"><rect id="r" class="b" stroke="#0000ff" width="1" height="1"/></g>
+
+case revert-keyword
+rule .a: stroke: #ff0000; stroke-width: 4px
+rule .b: stroke: revert; stroke-width: revert
+svg <g class="a"><path id="p" class="b" stroke="#0000ff" stroke-width="1" d="M0 0L1 1"/></g>
+
+case initial-keyword
+rule .a: fill: #ff0000
+rule .b: fill: initial
+svg <g class="a"><rect id="r" class="b" width="1" height="1"/></g>
+
+case em-font-size
+rule .a: font-size: 20px
+rule .b: font-size: 0.75em
+rule .c: font-size: 50%
+svg <g class="a"><text id="t1" class="b" x="0" y="0">a</text><text id="t2" class="c" x="0" y="0">a</text></g>
+
+case bolder-font-weight
+rule .a: font-weight: bolder
+svg <g font-weight="bold"><text id="t1" class="a" x="0" y="0">a</text></g><text id="t2" class="a" x="0" y="0">a</text>
+
+case stroke-width-units
+rule .a: stroke-width: 2px
+rule .b: stroke-width: 1.5
+rule .c: stroke-width: 0.5em
+svg <g font-size="10"><path id="p1" class="a" d="M0 0L1 1"/><path id="p2" class="b" d="M0 0L1 1"/><path id="p3" class="c" d="M0 0L1 1"/></g>
+
+case dash-offset
+rule .a: stroke-dasharray: 9,5 !important; stroke-dashoffset: 900
+rule .b: stroke-dasharray: 3
+svg <path id="p1" class="a" stroke-dasharray="1" d="M0 0L1 1"/><path id="p2" class="b" d="M0 0L1 1"/><line id="l1" stroke-dasharray="5,5" stroke-dashoffset="5" x1="0" y1="0" x2="1" y2="1"/>
+
+case opacity-and-display
+rule .a: opacity: 0.5
+rule .b: display: none
+svg <g class="a"><rect id="r1" width="1" height="1"/></g><rect id="r2" class="b" width="1" height="1"/>
+
+case text-anchor-inherited
+rule .label text: text-anchor: middle
+svg <g class="label"><text id="t" x="0" y="0"><tspan id="s">a</tspan></text></g>
+
+case gradient-reference
+rule .a: fill: url(#c-gradient)
+svg <defs><linearGradient id="c-gradient"><stop offset="0" stop-color="#ff0000"/></linearGradient></defs><rect id="r" class="a" width="1" height="1"/>
+
+case style-element-is-a-sibling
+rule style+g rect: fill: #ff0000
+rule desc~g rect: stroke: #ff0000
+svg <g><rect id="r" width="1" height="1"/></g>
