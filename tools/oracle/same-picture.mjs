@@ -4,9 +4,9 @@
 //
 //   node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir>
 //
-// Until steps 3 and 4 of the design draw markers and fold baselines, a case is in scope only when its stylesheet output
-// has no marker-start, marker-mid or marker-end, no dominant-baseline or alignment-baseline and no dy in em. With
-// STM_SAME_PICTURE_ALL=1 the other cases are scored too, and reported without failing the run.
+// Until step 4 of the design folds baselines, a case is in scope only when its stylesheet output has no
+// dominant-baseline or alignment-baseline and no dy in em. With STM_SAME_PICTURE_ALL=1 the other cases are scored too,
+// and reported without failing the run.
 //
 // <out-dir>/scores.txt gets each case's outcome and score, and <out-dir>/<case>.png the two rasters side by side of
 // each failing case. With STM_RASTER_CASES, a comma-separated list of case names, only those cases are scored, in scope
@@ -34,10 +34,9 @@ const threshold = 0.99
 
 // Why a stylesheet output is out of this step's scope, or undefined when it is in.
 const outOfScope = svg =>
-	/ marker-(start|mid|end)="/.test(svg) ? 'marker'
-		: / (dominant|alignment)-baseline="/.test(svg) ? 'baseline'
-			: / dy="[^"]*em"/.test(svg) ? 'dy in em'
-				: undefined
+	/ (dominant|alignment)-baseline="/.test(svg) ? 'baseline'
+		: / dy="[^"]*em"/.test(svg) ? 'dy in em'
+			: undefined
 
 const filesUnder = dir =>
 	fs.existsSync(dir)
