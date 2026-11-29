@@ -117,6 +117,12 @@ internal static class StateLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.State,
+
+			// An HTML label's span and p have the .edgeLabel background, and an SVG label's rect the .edgeLabel .label rect fill.
+			EdgeLabelBackground = EdgeLabelBackground.Of(
+				Theme(config, "edgeLabelBackground"),
+				Theme(config, "labelBackgroundColor") ?? Theme(config, "edgeLabelBackground"),
+				measure.EdgeHtmlLabels),
 		};
 		return new StateLayout(
 			width,

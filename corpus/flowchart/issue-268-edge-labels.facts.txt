@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a1794f229121625
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B	S	none	arrow	solid	Encoding.UTF8.GetString
+edge	F	B	none	arrow	solid	Seek, ReadExactly
+edge	J	R	none	arrow	solid
+edge	L	J	none	arrow	solid	Reverse, Parse
+edge	S	L	none	arrow	solid	Split on newlines
+node	B	byte[] 256 KB	rect
+node	F	stdout of one run	rect
+node	J	the result line JsonDocument	rect
+node	L	a string per line about 512 KB	rect
+node	R	the reply text a few KB	rect
+node	S	one string 512 KB	rect
+type	flowchart-v2

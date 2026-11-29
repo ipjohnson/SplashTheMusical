@@ -28,6 +28,7 @@ public class CancellationTests
 		["zenuml"] = "zenuml\n  A->B: hi\n",
 		["pie"] = "pie\n  \"a\" : 1\n",
 		["xychart"] = "xychart\n  line [1, 2]\n",
+		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
 	};
 
 	private static object? Sink;
@@ -79,6 +80,25 @@ public class CancellationTests
 		var options = new ParseOptions { Limits = Limits(clock) };
 
 		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(LongFlowchart(), options, source.Token));
+
+		Verify(() => thrown.CancellationToken == source.Token);
+		Verify(() => clock.Calls == 50);
+	}
+
+	[Test]
+	public void ATokenCancelledPartWayThroughALongGanttChartStopsTheParseAtTheNextStatement()
+	{
+		var chart = new StringBuilder("gantt\n  dateFormat YYYY-MM-DD\n  first :t0, 2024-01-01, 1d\n");
+		for (var i = 1; i < Statements; i++)
+		{
+			chart.Append("  task ").Append(i).Append(" :1d\n");
+		}
+
+		using var source = new CancellationTokenSource();
+		var clock = new CancellingClock(source, cancelAt: 50);
+		var options = new ParseOptions { Limits = Limits(clock) };
+
+		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(chart.ToString(), options, source.Token));
 
 		Verify(() => thrown.CancellationToken == source.Token);
 		Verify(() => clock.Calls == 50);

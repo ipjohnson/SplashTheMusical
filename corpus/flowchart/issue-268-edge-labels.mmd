@@ -1,0 +1,8 @@
+flowchart LR
+    F["stdout of one run"] -->|"Seek, ReadExactly"| B["byte#91;#93;<br/>256 KB"]
+    B -->|"Encoding.UTF8.GetString"| S["one string<br/>512 KB"]
+    S -->|"Split on newlines"| L["a string per line<br/>about 512 KB"]
+    L -->|"Reverse, Parse"| J["the result line<br/>JsonDocument"]
+    J --> R["the reply text<br/>a few KB"]
+    classDef dropped stroke-dasharray: 5 5
+    class B,S,L dropped
