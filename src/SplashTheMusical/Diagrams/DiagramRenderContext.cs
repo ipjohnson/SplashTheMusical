@@ -53,7 +53,11 @@ public sealed class DiagramRenderContext
 		AllowRemoteImages = allowRemoteImages;
 		_diagnostics = diagnostics;
 		Checkpoint = checkpoint;
+		Now = limits.TimeProvider.GetUtcNow();
 	}
+
+	/// <inheritdoc cref="RenderOptions.Now"/>
+	public DateTimeOffset Now { get; init; }
 
 	/// <inheritdoc cref="MermaidOptions.AllowRemoteImages"/>
 	public bool AllowRemoteImages { get; }

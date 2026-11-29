@@ -1,6 +1,7 @@
 using System.Globalization;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -14,6 +15,9 @@ internal static class GanttFacts
 {
 	/// <summary>The oracle page's <c>Date.now()</c>.</summary>
 	public static readonly double OracleNow = JsDate.Utc(2000, 0, 1);
+
+	/// <summary><see cref="OracleNow"/> as the render's time.</summary>
+	public static readonly DateTimeOffset OracleDay = new(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
 	private static readonly string[] Tags = ["done", "active", "crit", "milestone"];
 
@@ -49,6 +53,132 @@ internal static class GanttFacts
 
 		ErFacts.Labels(facts, shown, svg);
 	}
+
+	/// <summary>
+	/// The extractor's gantt boxes from the layout: the title, found as the first text that shows it, each section's
+	/// title, found among the <c>text.sectionTitle</c>s no earlier lookup took, and each task's bar and text, the first
+	/// with the task's id, named <c>section / task</c>. The tasks come in the db's order, which the extractor reads from a
+	/// db the renderer has not sorted. The canvas is the viewBox.
+	/// </summary>
+	public static string Boxes(List<string> boxes, GanttDocument document, GanttLayout layout, ITextMeasurer measurer)
+	{
+		var drawing = layout.Drawing;
+		var db = GanttDb.Resolve(document, OracleNow);
+		var names = new Dictionary<string, int>(StringComparer.Ordinal);
+		void Add(string kind, string name, GanttBox? found)
+		{
+			if (found is not { } box || (box.Width == 0 && box.Height == 0))
+			{
+				return;
+			}
+
+			var key = kind + "\t" + Norm(name);
+			var n = names.GetValueOrDefault(key) + 1;
+			names[key] = n;
+			boxes.Add(StmFactsProvider.Box(kind, n > 1 ? $"{Norm(name)} #{n}" : Norm(name), box.X, box.Y, box.Width, box.Height));
+		}
+
+		var texts = DrawnTexts(drawing, measurer);
+		var taken = new HashSet<int>();
+		GanttBox? ByText(string label, bool sectionTitle)
+		{
+			var want = Key(label);
+			if (want.Length == 0)
+			{
+				return null;
+			}
+
+			for (var i = 0; i < texts.Count; i++)
+			{
+				if ((!sectionTitle || texts[i].SectionTitle) && !taken.Contains(i) && Key(texts[i].Text) == want)
+				{
+					_ = taken.Add(i);
+					return texts[i].Box;
+				}
+			}
+
+			return null;
+		}
+
+		if (db.Title.Length > 0)
+		{
+			Add("title", Decode(db.Title), ByText(Decode(db.Title), sectionTitle: false));
+		}
+
+		foreach (var section in db.Sections)
+		{
+			Add("section", Decode(section), ByText(Decode(section), sectionTitle: true));
+		}
+
+		foreach (var task in db.Tasks)
+		{
+			var id = "mermaid-" + (task.Id ?? "undefined");
+			var first = drawing.Bars.First(b => b.Id == id);
+			var name = $"{Decode(task.Section)} / {Decode(task.Name)}";
+			Add("task", name, BarBox(first));
+			Add("task-text", name, first.Text.Box);
+		}
+
+		return string.Join('\t', "canvas", "0", "0", StmFactsProvider.Number(layout.ViewBox!.Value.Width), StmFactsProvider.Number(layout.ViewBox.Value.Height));
+	}
+
+	/// <summary>The texts of the drawing in document order, with whether each is a section title, and their boxes.</summary>
+	private static List<(string Text, bool SectionTitle, GanttBox Box)> DrawnTexts(GanttDrawing drawing, ITextMeasurer measurer)
+	{
+		var texts = new List<(string Text, bool SectionTitle, GanttBox Box)>();
+		foreach (var axis in drawing.TopAxis is { } top ? new[] { drawing.BottomAxis, top } : [drawing.BottomAxis])
+		{
+			foreach (var tick in axis.Ticks)
+			{
+				var metrics = measurer.Measure(Norm(tick.Label), new FontSpec("sans-serif", 10));
+				var ascent = Math.Round(metrics.Ascent, MidpointRounding.AwayFromZero);
+				var baseline = axis.TranslateY + (axis.Top ? -3 : 3 + 10);
+				texts.Add((tick.Label, false, new GanttBox(axis.TranslateX + tick.X - (metrics.Width / 2), baseline - ascent, metrics.Width, ascent + Math.Round(metrics.Descent, MidpointRounding.AwayFromZero))));
+			}
+		}
+
+		foreach (var bar in drawing.Bars)
+		{
+			texts.Add((bar.Text.Text, false, bar.Text.Box));
+		}
+
+		foreach (var title in drawing.SectionTitles)
+		{
+			texts.Add((string.Concat(title.Rows), true, title.Box));
+		}
+
+		texts.Add((drawing.Title.Text, false, drawing.Title.Box));
+		return texts;
+	}
+
+	/// <summary>The bar's box, and a milestone's once it is turned 45 degrees and scaled by 0.8 about its center.</summary>
+	private static GanttBox BarBox(GanttBar bar)
+	{
+		if (!bar.Task.Milestone)
+		{
+			return new GanttBox(bar.X, bar.Y, bar.Width, bar.Height);
+		}
+
+		var half = 0.8 * (bar.Width + bar.Height) / 2 * Math.Sqrt(0.5);
+		return new GanttBox(bar.CenterX - half, bar.CenterY - half, 2 * half, 2 * half);
+	}
+
+	/// <summary>The extractor's <c>key</c>: letters and digits, case-folded.</summary>
+	private static string Key(string text)
+	{
+		var builder = new System.Text.StringBuilder(text.Length);
+		foreach (var rune in Norm(text).ToLowerInvariant().EnumerateRunes())
+		{
+			if (System.Text.Rune.IsLetter(rune) || System.Text.Rune.IsNumber(rune))
+			{
+				builder.Append(rune.ToString());
+			}
+		}
+
+		return builder.ToString();
+	}
+
+	private static string Norm(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
 	/// <summary><c>/^task\d+$/</c>.</summary>
 	private static bool IsGeneratedId(string id) =>
