@@ -13,15 +13,14 @@ public class ElkInputTests
 {
 	/// <summary>
 	/// Rollout step 2's targets of docs/layered-layout/design.md: the share of each type's compared recordings whose
-	/// input must equal mermaid.js's. ER's target is 95%, and it is held at the 281 of 306 it reaches. Each of its 25
-	/// cases that differ is a label size of #152, #190 or #191, which the ER dagre inputs list too, or a label text.
+	/// input must equal mermaid.js's.
 	/// </summary>
 	private static readonly Dictionary<string, double> Targets = new(StringComparer.Ordinal)
 	{
 		["flowchart"] = 0.95,
 		["state"] = 0.90,
 		["class"] = 0.95,
-		["er"] = 281.0 / 306,
+		["er"] = 0.95,
 		["requirement"] = 0.95,
 	};
 
@@ -50,7 +49,7 @@ public class ElkInputTests
 		{
 			if (outcome.Same)
 			{
-				if (listed.TryGetValue(outcome.Case, out var issue))
+				if (listed.Remove(outcome.Case, out var issue))
 				{
 					same.Add(outcome.Case + ", listed under " + issue + ", no longer differs");
 				}

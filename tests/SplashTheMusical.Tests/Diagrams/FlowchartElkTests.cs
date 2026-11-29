@@ -186,6 +186,41 @@ public class FlowchartElkTests
 	}
 
 	[Test]
+	public void ALabelsTextIsTheDbsSanitizedText()
+	{
+		Verify(() => FlowchartElk.LabelText("") == "");
+		Verify(() => FlowchartElk.LabelText("plain > text") == "plain > text");
+		Verify(() => FlowchartElk.LabelText("if n < 0") == "if n &lt; 0");
+		Verify(() => FlowchartElk.LabelText("<**1**1") == "&lt;**1**1");
+		Verify(() => FlowchartElk.LabelText("a<br/>b<br />c<BR\t/>d</br>e<br>f") == "a<br>b<br>c<br>d<br>e<br>f");
+		Verify(() => FlowchartElk.LabelText("<b>bold</b>") == "<b>bold</b>");
+		Verify(() => FlowchartElk.LabelText("test({ foo#colon; 'far' })") == "test({ fooﬂ°colon¶ß 'far' })");
+		Verify(() => FlowchartElk.LabelText("#9829; and # alone;") == "ﬂ°°9829¶ß and # alone;");
+	}
+
+	[Test]
+	public void AnEdgeLabelsLineBreaksAreLineFeeds()
+	{
+		Verify(() => FlowchartElk.EdgeLabelText("has<br />one<br/>two") == "has\none\ntwo");
+		Verify(() => FlowchartElk.LineBreaksToLineFeeds("x < y<br>z") == "x < y\nz");
+		Verify(() => FlowchartElk.LineBreaksToLineFeeds("<bra>") == "<bra>");
+
+		var edge = new FlowEdge { Id = "e", Start = "A", End = "B", Label = "if n < 0<br/>then" };
+		var label = Build([Node("A"), Node("B")], [edge]).Edges.Single().Labels[0];
+		Verify(() => label.Text == "if n &lt; 0\nthen");
+		Verify(() => edge.Label == "if n < 0<br/>then");
+	}
+
+	[Test]
+	public void TheLabelFontSizeIsTheLastPixelSizeOfTheStyles()
+	{
+		Verify(() => FlowchartStyles.LabelFontSize([], []) == null);
+		Verify(() => FlowchartStyles.LabelFontSize(["font-size:20px"], ["fill:#f9f", " font-size: 24px", "font-weight:bold"]) == 24);
+		Verify(() => FlowchartStyles.LabelFontSize(["font-size:1.5em"], []) == null);
+		Verify(() => FlowchartStyles.LabelFontSize(["font-size:0px"], []) == null);
+	}
+
+	[Test]
 	public void TheInputLeavesTheLayoutDataUnmeasured()
 	{
 		var node = Node("A");

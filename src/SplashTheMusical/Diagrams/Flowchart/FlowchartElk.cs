@@ -134,8 +134,18 @@ internal sealed class FlowchartElk
 	{
 		var nodes = layoutNodes.Select(node => node.Clone()).ToList();
 		var edges = layoutEdges.Select(edge => edge.Clone()).ToList();
+
+		// applyElkEdgeRenderData, before the measuring. createText decodes the db's placeholders and entities, so the
+		// label is measured from the source's text, and ELK gets the db's text.
+		var texts = new Dictionary<FlowEdge, string>(ReferenceEqualityComparer.Instance);
+		foreach (var edge in edges)
+		{
+			texts[edge] = EdgeLabelText(edge.Label);
+			edge.Label = LineBreaksToLineFeeds(edge.Label);
+		}
+
 		Measure(nodes, edges, direction);
-		return Build(nodes, edges, direction, config, Algorithm(config.Layout));
+		return Build(nodes, edges, texts, direction, config, Algorithm(config.Layout));
 	}
 
 	// createGraphWithElements
@@ -179,6 +189,127 @@ internal sealed class FlowchartElk
 				.Select(terminal => (terminal.Key, TerminalSize(terminal.Text)))
 				.ToList();
 		}
+	}
+
+	/// <summary>
+	/// The text mermaid.js's db holds for a label: <c>encodeEntities</c> turns <c>#name;</c> into a placeholder before the
+	/// parse, and <c>sanitizeText</c> writes the label through DOMPurify, which writes each line break as <c>&lt;br&gt;</c>
+	/// and a <c>&lt;</c> outside a tag as <c>&amp;lt;</c>.
+	/// </summary>
+	internal static string LabelText(string text)
+	{
+		if (text.Length == 0 || (text.IndexOfAny(['#', '<']) < 0))
+		{
+			return text;
+		}
+
+		var output = new System.Text.StringBuilder(text.Length + 8);
+		var i = 0;
+		while (i < text.Length)
+		{
+			var c = text[i];
+			if (c == '#' && Entity(text, i) is { } end)
+			{
+				var inner = text.AsSpan(i + 1, end - i - 1);
+				output.Append(inner.ContainsAnyExcept("0123456789") ? "ﬂ°" : "ﬂ°°").Append(inner).Append("¶ß");
+				i = end + 1;
+			}
+			else if (c == '<' && LineBreak(text, i) is { } breakEnd)
+			{
+				output.Append("<br>");
+				i = breakEnd;
+			}
+			else if (c == '<' && i + 1 < text.Length && (char.IsAsciiLetter(text[i + 1]) || text[i + 1] is '/' or '!' or '?') && text.IndexOf('>', i + 1) is var close and > 0)
+			{
+				output.Append(text, i, close + 1 - i);
+				i = close + 1;
+			}
+			else if (c == '<')
+			{
+				output.Append("&lt;");
+				i++;
+			}
+			else
+			{
+				output.Append(c);
+				i++;
+			}
+		}
+
+		return output.ToString();
+	}
+
+	/// <summary>
+	/// An edge label's text as <c>buildEdgeData</c> gives it: the db's text with each line break of
+	/// <c>lineBreakRegex</c> as a line feed.
+	/// </summary>
+	internal static string EdgeLabelText(string text) => LineBreaksToLineFeeds(LabelText(text));
+
+	/// <summary><c>label.replace(lineBreakRegex, '\n')</c>.</summary>
+	internal static string LineBreaksToLineFeeds(string text)
+	{
+		if (!text.Contains('<', StringComparison.Ordinal))
+		{
+			return text;
+		}
+
+		var output = new System.Text.StringBuilder(text.Length);
+		var i = 0;
+		while (i < text.Length)
+		{
+			if (text[i] == '<' && LineBreak(text, i) is { } end)
+			{
+				output.Append('\n');
+				i = end;
+			}
+			else
+			{
+				output.Append(text[i]);
+				i++;
+			}
+		}
+
+		return output.ToString();
+	}
+
+	/// <summary>The index of the <c>;</c> that ends <c>#\w+;</c> at <paramref name="start"/>, or null.</summary>
+	private static int? Entity(string text, int start)
+	{
+		var i = start + 1;
+		while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] == '_'))
+		{
+			i++;
+		}
+
+		return i > start + 1 && i < text.Length && text[i] == ';' ? i : null;
+	}
+
+	/// <summary>The index after <c>&lt;/?br\s*/?&gt;</c> at <paramref name="start"/>, case-insensitive, or null.</summary>
+	private static int? LineBreak(string text, int start)
+	{
+		var i = start + 1;
+		if (i < text.Length && text[i] == '/')
+		{
+			i++;
+		}
+
+		if (i + 1 >= text.Length || char.ToLowerInvariant(text[i]) != 'b' || char.ToLowerInvariant(text[i + 1]) != 'r')
+		{
+			return null;
+		}
+
+		i += 2;
+		while (i < text.Length && char.IsWhiteSpace(text[i]))
+		{
+			i++;
+		}
+
+		if (i < text.Length && text[i] == '/')
+		{
+			i++;
+		}
+
+		return i < text.Length && text[i] == '>' ? i + 1 : null;
 	}
 
 	/// <summary><c>hasEdgeLabel</c>.</summary>
@@ -245,14 +376,15 @@ internal sealed class FlowchartElk
 
 	// buildElkGraphFromLayoutData
 
-	private ElkGraph Build(List<FlowNode> nodes, List<FlowEdge> edges, string direction, MermaidConfig config, string algorithm)
+	/// <param name="texts">The text ELK gets for each edge's label.</param>
+	private static ElkGraph Build(List<FlowNode> nodes, List<FlowEdge> edges, Dictionary<FlowEdge, string> texts, string direction, MermaidConfig config, string algorithm)
 	{
 		var elk = config.Elk;
 		var graph = new ElkGraph { Root = CreateRoot(elk, algorithm) };
 		graph.Root.LayoutOptions!["elk.direction"] = ElkDirection(direction);
 		AddSubGraphs(nodes, graph);
 		AddVertices(nodes, graph.Root, graph, null);
-		AddEdges(edges, graph, algorithm);
+		AddEdges(edges, texts, graph, algorithm);
 		ConfigureSubgraphNodes(nodes, graph, elk, algorithm);
 		ConfigureCrossHierarchyEdges(graph);
 		if (elk.OrientFeedbackEdges != false)
@@ -346,12 +478,12 @@ internal sealed class FlowchartElk
 	}
 
 	/// <summary><c>addEdgesToElkGraph</c>, with <c>terminalElkLabels</c> when the algorithm is layered.</summary>
-	private static void AddEdges(List<FlowEdge> edges, ElkGraph graph, string algorithm)
+	private static void AddEdges(List<FlowEdge> edges, Dictionary<FlowEdge, string> texts, ElkGraph graph, string algorithm)
 	{
 		foreach (var edge in edges)
 		{
 			var elkEdge = new ElkGraphEdge { Edge = edge, Source = edge.Start, Target = edge.End };
-			elkEdge.Labels.Add(new ElkGraphLabel(edge.Label, edge.Width, edge.Height, CenterLabelOptions));
+			elkEdge.Labels.Add(new ElkGraphLabel(texts[edge], edge.Width, edge.Height, CenterLabelOptions));
 			if (algorithm == "elk.layered")
 			{
 				foreach (var (key, size) in edge.TerminalLabelSizes)
@@ -367,7 +499,7 @@ internal sealed class FlowchartElk
 						_ => edge.EndLabelRight,
 					};
 					elkEdge.Labels.Add(new ElkGraphLabel(
-						text ?? "",
+						LabelText(text ?? ""),
 						size.Width + (2 * pad),
 						size.Height + (2 * pad),
 						atStart ? TailLabelOptions : HeadLabelOptions,
@@ -395,7 +527,7 @@ internal sealed class FlowchartElk
 
 			var source = node.Node!;
 			var (labelWidth, labelHeight) = LabelData(source);
-			node.Labels.Add(new ElkGraphLabel(source.Label, labelWidth, labelHeight, []));
+			node.Labels.Add(new ElkGraphLabel(LabelText(source.Label), labelWidth, labelHeight, []));
 			node.LayoutOptions = SubgraphOptions(source, labelWidth, elk, algorithm);
 			node.Width = null;
 			node.Height = null;
