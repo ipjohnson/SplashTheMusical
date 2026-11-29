@@ -40,6 +40,56 @@ internal static class PieFacts
 		ErFacts.Labels(facts, shown, svg);
 	}
 
+	/// <summary>
+	/// The extractor's boxes over <see cref="PieLayout"/>: the title, then for each section the legend entry whose text is
+	/// the label, or the label and its value, and the first slice not yet taken whose fill is the swatch's. A section
+	/// with no such entry has no boxes, and one whose slice is not drawn may take a later slice of the same colour, as the
+	/// extractor does. The canvas is the viewBox.
+	/// </summary>
+	public static string Boxes(List<string> boxes, PieDocument document, PieLayout layout)
+	{
+		var names = new Dictionary<string, int>(StringComparer.Ordinal);
+		if (document.DiagramTitle is { Length: > 0 } title && layout.TitleBox is { } titleBox)
+		{
+			Add(boxes, names, "title", Decode(title), titleBox);
+		}
+
+		var takenLegends = new HashSet<PieLegendDrawing>();
+		var takenSlices = new HashSet<PieSliceDrawing>();
+		foreach (var (label, value) in PieLayoutStep.Sections(document))
+		{
+			var name = Decode(label);
+			var legend = layout.Legend.FirstOrDefault(g => !takenLegends.Contains(g) && (Text(g.Text) == name || Text(g.Text) == $"{name} [{JsNumber.ToString(value)}]"));
+			if (legend is null)
+			{
+				continue;
+			}
+
+			takenLegends.Add(legend);
+			Add(boxes, names, "legend", name, legend.Box);
+			var slice = layout.Slices.FirstOrDefault(s => !takenSlices.Contains(s) && string.Equals(s.Fill, legend.Color, StringComparison.OrdinalIgnoreCase));
+			if (slice is not null)
+			{
+				takenSlices.Add(slice);
+				Add(boxes, names, "slice", name, slice.Box);
+			}
+		}
+
+		var viewBox = layout.ViewBox!.Value;
+		return string.Join('\t', "canvas", StmFactsProvider.Number(viewBox.X), StmFactsProvider.Number(viewBox.Y), StmFactsProvider.Number(viewBox.Width), StmFactsProvider.Number(viewBox.Height));
+	}
+
+	private static void Add(List<string> boxes, Dictionary<string, int> names, string kind, string name, PieBox box)
+	{
+		var key = kind + "\t" + name;
+		var n = names.GetValueOrDefault(key) + 1;
+		names[key] = n;
+		boxes.Add(StmFactsProvider.Box(kind, n > 1 ? $"{name} #{n}" : name, box.X, box.Y, box.Width, box.Height));
+	}
+
+	/// <summary>The extractor's <c>text</c> of an element: its text with each run of space one space and the ends trimmed.</summary>
+	private static string Text(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
 	/// <summary>The extractor's <c>num</c>: <c>String(Math.round(v * 1000) / 1000)</c>.</summary>
 	private static string Number(double value) => JsNumber.ToString(JsMath.Round(value * 1000) / 1000);
 

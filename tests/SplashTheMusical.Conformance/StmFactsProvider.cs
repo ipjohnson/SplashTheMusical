@@ -141,6 +141,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PieDocument pie)
 		{
 			PieFacts.Add(facts, pie, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = PieFacts.Boxes(boxes, pie, new PieModule().Layout(pie, context));
 		}
 		else if (document is XyChartDocument xyChart)
 		{
