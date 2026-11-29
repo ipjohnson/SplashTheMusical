@@ -80,6 +80,9 @@ internal sealed class FlowchartFont(ITextMeasurer measurer, string family, doubl
 
 	public double Size { get; } = size;
 
+	/// <summary>The checkpoint of the render, which the wrapping checks before each word and each split of a line.</summary>
+	public Checkpoint Checkpoint { get; init; }
+
 	public double Width(LabelRun run) =>
 		Measurer.Measure(run.Text, new FontSpec(Family, Size, run.Bold ? 700 : 400, run.Italic ? FontStyle.Italic : FontStyle.Normal)).Width;
 
@@ -164,6 +167,8 @@ internal static class FlowchartLabelText
 			var minContent = 0.0;
 			foreach (var line in lines)
 			{
+				font.Checkpoint.Check();
+
 				// Unwrapped, the space after a leading icon is at the start of the line, where white space collapses away.
 				var lineWidth = 2 * inset;
 				for (var i = 0; i < line.Count; i++)
@@ -321,6 +326,7 @@ internal static class FlowchartLabelText
 		var current = new List<LabelRun>();
 		while (words.First is { } node)
 		{
+			font.Checkpoint.Check();
 			var next = node.Value;
 			words.RemoveFirst();
 			var candidate = new List<LabelRun>(current) { next };
@@ -363,6 +369,7 @@ internal static class FlowchartLabelText
 		var enumerator = System.Globalization.StringInfo.GetTextElementEnumerator(word.Text);
 		while (enumerator.MoveNext())
 		{
+			font.Checkpoint.Check();
 			var end = enumerator.ElementIndex + enumerator.GetTextElement().Length;
 			if (font.Width(word with { Text = word.Text[..end] }) > width)
 			{
@@ -406,6 +413,7 @@ internal static class FlowchartLabelText
 		var current = new List<LabelRun>();
 		foreach (var word in Words(line, font))
 		{
+			font.Checkpoint.Check();
 			var candidate = new List<LabelRun>(current);
 			Append(candidate, word.Runs, word.Spaced && current.Count > 0);
 			if (current.Count > 0 && LineWidth(candidate, font) + word.Trailing > width)

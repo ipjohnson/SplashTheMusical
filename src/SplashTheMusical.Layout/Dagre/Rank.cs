@@ -33,6 +33,7 @@ internal static class Rank
 
 		double Dfs(int v)
 		{
+			g.Check.Tick();
 			var label = g.Node(v);
 			if (!visited.Add(v))
 			{

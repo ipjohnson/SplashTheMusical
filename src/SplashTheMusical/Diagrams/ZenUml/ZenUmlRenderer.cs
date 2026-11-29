@@ -20,7 +20,8 @@ internal static class ZenUmlRenderer
 	private const double TextPadX = 4;
 	private const string ArrowPath = "M1 1.25 L6.15 4.5 L1 7.75";
 
-	public static void Render(ZenUmlLayout layout, SvgWriter svg)
+	/// <summary>Writes the layout. The checkpoint is checked before each group, lifeline, participant, occurrence, message, fragment, divider and comment.</summary>
+	public static void Render(ZenUmlLayout layout, SvgWriter svg, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -40,17 +41,20 @@ internal static class ZenUmlRenderer
 		svg.WriteAttribute("transform", "translate(" + N(layout.ContentX) + ", " + N(layout.ContentY) + ")");
 		foreach (var group in layout.Groups)
 		{
+			checkpoint.Check();
 			Group(svg, group);
 		}
 
 		foreach (var lifeline in layout.Lifelines)
 		{
+			checkpoint.Check();
 			Lifeline(svg, lifeline);
 		}
 
 		var created = new HashSet<string>(layout.Creations.Select(c => c.Participant.Name), StringComparer.Ordinal);
 		foreach (var p in layout.Participants)
 		{
+			checkpoint.Check();
 			if (!created.Contains(p.Name))
 			{
 				Participant(svg, p);
@@ -59,6 +63,7 @@ internal static class ZenUmlRenderer
 
 		foreach (var o in layout.Occurrences)
 		{
+			checkpoint.Check();
 			svg.StartElement("rect");
 			svg.WriteAttribute("x", o.X + 1);
 			svg.WriteAttribute("y", o.Y + 1);
@@ -72,6 +77,7 @@ internal static class ZenUmlRenderer
 
 		foreach (var p in layout.Participants)
 		{
+			checkpoint.Check();
 			if (created.Contains(p.Name))
 			{
 				Participant(svg, p);
@@ -80,36 +86,43 @@ internal static class ZenUmlRenderer
 
 		foreach (var m in layout.Messages)
 		{
+			checkpoint.Check();
 			Message(svg, m);
 		}
 
 		foreach (var s in layout.SelfCalls)
 		{
+			checkpoint.Check();
 			SelfCall(svg, s);
 		}
 
 		foreach (var c in layout.Creations)
 		{
+			checkpoint.Check();
 			Creation(svg, c);
 		}
 
 		foreach (var r in layout.Returns)
 		{
+			checkpoint.Check();
 			Return(svg, r);
 		}
 
 		foreach (var f in layout.Fragments)
 		{
+			checkpoint.Check();
 			Fragment(svg, f);
 		}
 
 		foreach (var d in layout.Dividers)
 		{
+			checkpoint.Check();
 			Divider(svg, d);
 		}
 
 		foreach (var c in layout.Comments)
 		{
+			checkpoint.Check();
 			Comment(svg, c);
 		}
 

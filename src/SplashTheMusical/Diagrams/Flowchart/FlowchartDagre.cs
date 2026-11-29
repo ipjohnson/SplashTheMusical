@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/index.js
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js
+using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Layout.Paths;
@@ -20,6 +21,7 @@ internal sealed class FlowchartDagre
 	private readonly OrderedDictionary<string, ClusterInfo> _clusterDb = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<string>> _descendants = new(StringComparer.Ordinal);
 	private readonly FlowchartMeasure _measure;
+	private readonly LayoutCheck _check;
 	private readonly bool _mergeSelfLoops;
 	private readonly double _titleTopMargin;
 	private readonly double _titleTotalMargin;
@@ -34,9 +36,11 @@ internal sealed class FlowchartDagre
 	/// <summary>The detector id of the entity relationship diagram, which the same renderer draws.</summary>
 	public const string ErDiagramType = "er";
 
-	public FlowchartDagre(FlowchartMeasure measure, string diagramType, double titleTopMargin, double titleBottomMargin)
+	/// <param name="check">The check of the render, from <see cref="DiagramRenderContext.LayoutCheck"/>, which every dagre layout and loop over the graph ticks.</param>
+	public FlowchartDagre(FlowchartMeasure measure, string diagramType, double titleTopMargin, double titleBottomMargin, LayoutCheck check)
 	{
 		_measure = measure;
+		_check = check;
 		// shouldMergeSelfLoopSegments: flowchart-v2, stateDiagram, classDiagram and er among the types STM draws, not flowchart-elk.
 		_mergeSelfLoops = diagramType is FlowchartModule.FlowchartV2 or StateDiagramType or ClassDiagramType or ErDiagramType;
 		_titleTopMargin = titleTopMargin;
@@ -79,8 +83,10 @@ internal sealed class FlowchartDagre
 	{
 		var graph = new FlowGraph { RankDir = direction, NodeSep = nodeSpacing, RankSep = rankSpacing };
 		var g = graph.G;
+		g.Check = _check;
 		foreach (var node in nodes)
 		{
+			g.Check.Tick();
 			var v = g.SetNode(node.Id, node.Clone());
 			if (!string.IsNullOrEmpty(node.ParentId))
 			{
@@ -90,6 +96,7 @@ internal sealed class FlowchartDagre
 
 		foreach (var edge in edges)
 		{
+			g.Check.Tick();
 			if (edge.Start == edge.End)
 			{
 				AddSelfLoop(g, edge);
@@ -230,6 +237,7 @@ internal sealed class FlowchartDagre
 		var count = 0;
 		foreach (var e in edges)
 		{
+			g.Check.Tick();
 			var v = g.Name(g.EdgeV(e));
 			var w = g.Name(g.EdgeW(e));
 			if (v != id1 && w != id1)
@@ -241,6 +249,7 @@ internal sealed class FlowchartDagre
 			var pw = w;
 			foreach (var f in edges)
 			{
+				g.Check.Tick();
 				var fv = g.Name(g.EdgeV(f));
 				var fw = g.Name(g.EdgeW(f));
 				if ((fv == id2 || fw == id2) && fv == pv && fw == pw)
@@ -291,6 +300,7 @@ internal sealed class FlowchartDagre
 		var g = graph.G;
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (g.HasChildren(v))
 			{
 				var id = g.Name(v);
@@ -301,6 +311,7 @@ internal sealed class FlowchartDagre
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (!g.HasChildren(v))
 			{
 				continue;
@@ -309,6 +320,7 @@ internal sealed class FlowchartDagre
 			var id = g.Name(v);
 			foreach (var e in g.Edges())
 			{
+				g.Check.Tick();
 				var d1 = IsDescendant(g.Name(g.EdgeV(e)), id);
 				var d2 = IsDescendant(g.Name(g.EdgeW(e)), id);
 				if (d1 ^ d2)
@@ -331,6 +343,7 @@ internal sealed class FlowchartDagre
 			var hasDirectOutgoingEdge = false;
 			foreach (var e in g.Edges())
 			{
+				g.Check.Tick();
 				hasDirectOutgoingEdge |= g.Name(g.EdgeV(e)) == id;
 			}
 
@@ -343,6 +356,7 @@ internal sealed class FlowchartDagre
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			var ev = g.Name(g.EdgeV(e));
 			var ew = g.Name(g.EdgeW(e));
@@ -393,6 +407,7 @@ internal sealed class FlowchartDagre
 		var hasChildren = false;
 		foreach (var node in nodes)
 		{
+			g.Check.Tick();
 			hasChildren |= HasChildren(g, node);
 		}
 
@@ -403,6 +418,7 @@ internal sealed class FlowchartDagre
 
 		foreach (var node in nodes)
 		{
+			g.Check.Tick();
 			if (!_clusterDb.TryGetValue(node, out var cluster) || cluster.ExternalConnections || !HasChildren(g, node))
 			{
 				continue;
@@ -415,12 +431,14 @@ internal sealed class FlowchartDagre
 			}
 
 			var clusterGraph = new FlowGraph { RankDir = dir, NodeSep = 50, RankSep = 50 };
+			clusterGraph.G.Check = _check;
 			Copy(node, graph, clusterGraph, node);
 			_ = g.SetNode(node, new FlowNode { Id = node, ClusterNode = true, ClusterData = cluster.ClusterData, Graph = clusterGraph });
 		}
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (g.NodeOrDefault(v) is { ClusterNode: true, Graph: { } inner })
 			{
 				Extractor(inner, depth + 1);
@@ -441,6 +459,7 @@ internal sealed class FlowchartDagre
 
 		foreach (var node in nodes)
 		{
+			g.Check.Tick();
 			var v = g.NodeHandle(node);
 			if (v < 0)
 			{
@@ -536,6 +555,7 @@ internal sealed class FlowchartDagre
 		var g = graph.G;
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (!g.HasNode(v))
 			{
 				continue;
@@ -573,18 +593,21 @@ internal sealed class FlowchartDagre
 			}
 			else
 			{
+				g.Check.Now();
 				_measure.Node(node, graph.RankDir);
 			}
 		}
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (_mergeSelfLoops && edge.SelfLoopOrder >= 0 && edge.SelfLoopOrder != 1)
 			{
 				continue;
 			}
 
+			g.Check.Now();
 			_measure.Edge(edge);
 		}
 	}
@@ -602,6 +625,7 @@ internal sealed class FlowchartDagre
 		var nodes = new List<DagreNodeInput>(g.NodeCount);
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var parent = g.Parent(v);
 			var node = g.NodeOrDefault(v);
 			nodes.Add(new DagreNodeInput(g.Name(v), parent == DagreGraph.Root ? null : g.Name(parent), node?.Width ?? 0, node?.Height ?? 0));
@@ -610,6 +634,7 @@ internal sealed class FlowchartDagre
 		var edges = new List<DagreEdgeInput>(g.EdgeCount);
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			edges.Add(new DagreEdgeInput(g.Name(g.EdgeV(e)), g.Name(g.EdgeW(e)), g.EdgeName(e), edge.MinLen, 1, edge.Width, edge.Height, 10, edge.LabelPos));
 		}
@@ -619,10 +644,11 @@ internal sealed class FlowchartDagre
 			nodes,
 			edges);
 		_inputs.Add((Height(graph), input));
-		var laid = DagreLayout.Run(input);
+		var laid = DagreLayout.Run(input, _check);
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (g.NodeOrDefault(v) is not { } node)
 			{
 				continue;
@@ -640,6 +666,7 @@ internal sealed class FlowchartDagre
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			var le = laid.FindEdge(laid.NodeHandle(g.Name(g.EdgeV(e))), laid.NodeHandle(g.Name(g.EdgeW(e))), g.EdgeName(e));
 			if (le < 0)
@@ -665,6 +692,7 @@ internal sealed class FlowchartDagre
 		var height = 0;
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (g.NodeOrDefault(v) is { ClusterNode: true, Graph: { } inner })
 			{
 				height = Math.Max(height, Height(inner) + 1);
@@ -680,6 +708,7 @@ internal sealed class FlowchartDagre
 		var drawing = new FlowchartDrawing();
 		foreach (var name in SortNodesByHierarchy(g))
 		{
+			g.Check.Tick();
 			var v = g.NodeHandle(name);
 			if (g.NodeOrDefault(v) is not { } node)
 			{
@@ -745,6 +774,7 @@ internal sealed class FlowchartDagre
 		var offset = _titleTotalMargin / 2;
 		foreach (var (edge, start, end) in EdgesToRender(graph, offset))
 		{
+			g.Check.Now();
 			if (edge.Points is { } points)
 			{
 				for (var i = 0; i < points.Count; i++)
@@ -763,6 +793,7 @@ internal sealed class FlowchartDagre
 		{
 			foreach (var v in g.Nodes())
 			{
+				g.Check.Tick();
 				if (g.NodeOrDefault(v) is { IsGroup: true } n)
 				{
 					diff = n.Diff;
@@ -893,6 +924,7 @@ internal sealed class FlowchartDagre
 		var result = new List<(FlowEdge, string, string)>();
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			var start = g.Name(g.EdgeV(e));
 			var end = g.Name(g.EdgeW(e));

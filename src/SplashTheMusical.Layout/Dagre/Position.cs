@@ -16,6 +16,7 @@ internal static class Position
 		{
 			foreach (var v in layer)
 			{
+				g.Check.Tick();
 				g.Node(v).X = xs[v];
 			}
 		}
@@ -34,6 +35,7 @@ internal static class Position
 			var maxHeight = double.NaN;
 			foreach (var v in layer)
 			{
+				g.Check.Tick();
 				var height = g.Node(v).Height;
 				if (double.IsNaN(maxHeight) || height > maxHeight)
 				{

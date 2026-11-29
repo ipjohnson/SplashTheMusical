@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 
 namespace SplashTheMusical.Benchmarks;
@@ -36,10 +37,10 @@ internal static class DagreGraphs
 		return new DagreInput(new DagreOptions(RankDir: "TB", NodeSep: 50, RankSep: 50, MarginX: 8, MarginY: 8), nodeInputs, edges);
 	}
 
-	/// <summary>Runs every phase of dagre's layout on the input.</summary>
-	public static LayoutGraph Layout(DagreInput input)
+	/// <summary>Runs every phase of dagre's layout on the input, ticking the check when there is one.</summary>
+	public static LayoutGraph Layout(DagreInput input, LayoutCheck? check = null)
 	{
-		var g = DagreLayout.BuildLayoutGraph(input);
+		var g = DagreLayout.BuildLayoutGraph(input, check: check);
 		DagreLayout.RunRankPhases(g);
 		DagreLayout.RunOrderPhases(g);
 		DagreLayout.RunPositionPhases(g);

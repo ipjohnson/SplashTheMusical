@@ -201,7 +201,7 @@ internal static class ErBox
 		// labelHelper's label takes the font-size of the entity's style and classDef. Their font-weight does not show:
 		// the text's tspan sets its own.
 		var font = FlowchartStyles.LabelFontSize(node.CssCompiledStyles, node.CssStyles) is { } size
-			? new FlowchartFont(measure.Font.Measurer, measure.Font.Family, size)
+			? new FlowchartFont(measure.Font.Measurer, measure.Font.Family, size) { Checkpoint = measure.Font.Checkpoint }
 			: null;
 		var label = measure.Text(node.Label, node.LabelType, minimum > 0 ? minimum : measure.WrappingWidth, html, font);
 		var w = Math.Max(label.Width + (padding * 2), minimum);

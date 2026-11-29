@@ -11,6 +11,7 @@ internal static class Normalize
 		g.Label.DummyChains.Clear();
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			NormalizeEdge(g, e);
 		}
 	}
@@ -35,6 +36,7 @@ internal static class Normalize
 		var i = 0;
 		for (++vRank; vRank < wRank; ++i, ++vRank)
 		{
+			g.Check.Tick();
 			edgeLabel.Points = [];
 			var attrs = new LayoutNode { EdgeLabel = edgeLabel, EdgeObj = e, Rank = vRank };
 			var dummy = Util.AddDummyNode(g, "edge", attrs, "_d");
@@ -73,6 +75,7 @@ internal static class Normalize
 			g.SetEdge(g.EdgeV(e), g.EdgeW(e), origLabel, g.EdgeName(e));
 			while (node.Dummy is not null)
 			{
+				g.Check.Tick();
 				var w = g.Successors(v)[0];
 				g.RemoveNode(v);
 				origLabel.Points!.Add((node.X, node.Y));

@@ -28,18 +28,21 @@ internal static class SequenceRenderer
 	private const string NoteStroke = "#666";
 	private const string ZeroWidthSpace = "​";
 
-	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId)
+	/// <summary>Writes the layout. The checkpoint is checked before each box, background, actor, message, note, activation and block.</summary>
+	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		var neo = layout.Look == "neo";
 		for (var i = layout.Boxes.Count - 1; i >= 0; i--)
 		{
+			checkpoint.Check();
 			WriteBox(svg, layout.Boxes[i], layout.Conf);
 		}
 
 		for (var i = layout.Backgrounds.Count - 1; i >= 0; i--)
 		{
+			checkpoint.Check();
 			var background = layout.Backgrounds[i];
 			WriteRect(svg, background.Rect, background.Fill ?? layout.RectFill, null, "rect", null);
 		}
@@ -47,6 +50,7 @@ internal static class SequenceRenderer
 		var last = layout.Actors.Count - 1;
 		for (var i = last; i >= 0; i--)
 		{
+			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
 				WriteActorGroup(svg, layout, layout.Actors[i], bottom, i, last, footer: true, svgId);
@@ -55,23 +59,27 @@ internal static class SequenceRenderer
 
 		for (var i = last; i >= 0; i--)
 		{
+			checkpoint.Check();
 			WriteActorGroup(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, last, footer: false, svgId);
 		}
 
 		WriteMarkers(svg, svgId, neo, layout.Theme);
-		WriteMessageItems(svg, layout, neo);
+		WriteMessageItems(svg, layout, neo, checkpoint);
 		for (var i = 0; i <= last; i++)
 		{
+			checkpoint.Check();
 			WriteFigure(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, footer: false, svgId);
 		}
 
 		foreach (var message in layout.Messages)
 		{
+			checkpoint.Check();
 			WriteMessage(svg, message, layout.Conf, svgId);
 		}
 
 		for (var i = 0; i <= last; i++)
 		{
+			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
 				WriteFigure(svg, layout, layout.Actors[i], bottom, last, footer: true, svgId);
@@ -92,7 +100,7 @@ internal static class SequenceRenderer
 	/// The notes, activations and blocks, each where the message loop of <c>draw</c> appends it: a note and a block at
 	/// the message that draws them, and an activation's group at the message that starts it.
 	/// </summary>
-	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo)
+	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo, Checkpoint checkpoint)
 	{
 		var items = new List<(int Id, object Item)>(layout.Notes.Count + layout.Activations.Count + layout.Blocks.Count);
 		items.AddRange(layout.Notes.Select(n => (n.Id, (object)n)));
@@ -100,6 +108,7 @@ internal static class SequenceRenderer
 		items.AddRange(layout.Blocks.Select(b => (b.Id, (object)b)));
 		foreach (var (_, item) in items.OrderBy(i => i.Id))
 		{
+			checkpoint.Check();
 			switch (item)
 			{
 				case SequenceNotePlace note:

@@ -8,7 +8,8 @@ internal static class DagreLayout
 	/// out. Nodes and edges are added in the input's order. A node's parent is added when the node is, so a parent
 	/// listed after its child comes right after the child.
 	/// </summary>
-	public static LayoutGraph BuildLayoutGraph(DagreInput input, UniqueIds? ids = null)
+	/// <param name="check">The check every phase ticks, which the graphs derived from this one share.</param>
+	public static LayoutGraph BuildLayoutGraph(DagreInput input, UniqueIds? ids = null, LayoutCheck? check = null)
 	{
 		var options = input.Options;
 		var label = new GraphLabel
@@ -23,16 +24,19 @@ internal static class DagreLayout
 			Acyclicer = options.Acyclicer,
 			Ranker = options.Ranker,
 		};
-		var g = new LayoutGraph(label, ids ?? new UniqueIds());
+		var g = new LayoutGraph(label, ids ?? new UniqueIds()) { Check = check ?? LayoutCheck.None };
+		g.Check.Now();
 
 		foreach (var node in input.Nodes)
 		{
+			g.Check.Tick();
 			var v = g.SetNode(node.Id, new LayoutNode { Width = node.Width, Height = node.Height });
 			g.SetParent(v, node.Parent is null ? Graph<LayoutNode, LayoutEdge>.Root : g.EnsureNode(node.Parent));
 		}
 
 		foreach (var edge in input.Edges)
 		{
+			g.Check.Tick();
 			g.SetEdge(g.EnsureNode(edge.V), g.EnsureNode(edge.W), new LayoutEdge
 			{
 				MinLen = edge.MinLen,
@@ -48,9 +52,9 @@ internal static class DagreLayout
 	}
 
 	/// <summary>dagre's <c>layout</c> without <c>updateInputGraph</c>: the laid out graph, whose nodes and edges have the input's names.</summary>
-	public static LayoutGraph Run(DagreInput input)
+	public static LayoutGraph Run(DagreInput input, LayoutCheck? check = null)
 	{
-		var g = BuildLayoutGraph(input);
+		var g = BuildLayoutGraph(input, check: check);
 		RunRankPhases(g);
 		RunOrderPhases(g);
 		RunPositionPhases(g);
@@ -60,17 +64,22 @@ internal static class DagreLayout
 	/// <summary>The phases of dagre's <c>runLayout</c> up to <c>normalize.run</c>, which leave each node its rank.</summary>
 	public static void RunRankPhases(LayoutGraph g)
 	{
+		var check = g.Check;
 		MakeSpaceForEdgeLabels(g);
 		RemoveSelfEdges(g);
 		Acyclic.Run(g);
+		check.Now();
 		NestingGraph.Run(g);
+		check.Now();
 		Rank.Run(Util.AsNonCompoundGraph(g));
+		check.Now();
 		InjectEdgeLabelProxies(g);
 		Util.RemoveEmptyRanks(g);
 		NestingGraph.Cleanup(g);
 		Util.NormalizeRanks(g);
 		AssignRankMinMax(g);
 		RemoveEdgeLabelProxies(g);
+		check.Now();
 	}
 
 	/// <summary>
@@ -79,10 +88,14 @@ internal static class DagreLayout
 	/// </summary>
 	public static void RunOrderPhases(LayoutGraph g)
 	{
+		var check = g.Check;
 		Normalize.Run(g);
 		ParentDummyChains.Run(g);
 		BorderSegments.Add(g);
+		check.NodesAfterNormalize(g.NodeCount);
+		check.Now();
 		Order.Run(g);
+		check.Now();
 	}
 
 	/// <summary>
@@ -91,9 +104,12 @@ internal static class DagreLayout
 	/// </summary>
 	public static void RunPositionPhases(LayoutGraph g)
 	{
+		var check = g.Check;
 		InsertSelfEdges(g);
 		CoordinateSystem.Adjust(g);
+		check.Now();
 		Position.Run(g);
+		check.Now();
 		PositionSelfEdges(g);
 		RemoveBorderNodes(g);
 		Normalize.Undo(g);
@@ -103,6 +119,7 @@ internal static class DagreLayout
 		AssignNodeIntersects(g);
 		ReversePointsForReversedEdges(g);
 		Acyclic.Undo(g);
+		check.Now();
 	}
 
 	/// <summary>
@@ -116,6 +133,7 @@ internal static class DagreLayout
 		graph.RankSep /= 2;
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			edge.MinLen *= 2;
 			if (!string.Equals(edge.LabelPos, "c", StringComparison.OrdinalIgnoreCase))
@@ -136,6 +154,7 @@ internal static class DagreLayout
 	{
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var v = g.EdgeV(e);
 			if (v == g.EdgeW(e))
 			{
@@ -154,6 +173,7 @@ internal static class DagreLayout
 	{
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (IsTruthy(edge.Width) && IsTruthy(edge.Height))
 			{
@@ -170,6 +190,7 @@ internal static class DagreLayout
 		var maxRank = 0.0;
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			if (node.BorderTop >= 0)
 			{
@@ -188,6 +209,7 @@ internal static class DagreLayout
 	{
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			if (node.Dummy == "edge-proxy")
 			{
@@ -208,6 +230,7 @@ internal static class DagreLayout
 			var orderShift = 0;
 			for (var i = 0; i < layer.Length; i++)
 			{
+				g.Check.Tick();
 				if (layer[i] < 0)
 				{
 					continue;
@@ -241,6 +264,7 @@ internal static class DagreLayout
 	{
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			if (node.Dummy != "selfedge")
 			{
@@ -274,6 +298,7 @@ internal static class DagreLayout
 	{
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (!g.HasChildren(v))
 			{
 				continue;
@@ -293,6 +318,7 @@ internal static class DagreLayout
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (g.Node(v).Dummy == "border")
 			{
 				g.RemoveNode(v);
@@ -305,6 +331,7 @@ internal static class DagreLayout
 	{
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (!edge.HasPosition)
 			{
@@ -349,12 +376,14 @@ internal static class DagreLayout
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			GetExtremes(node.X, node.Y, node.Width, node.Height);
 		}
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (edge.HasPosition)
 			{
@@ -367,6 +396,7 @@ internal static class DagreLayout
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			node.X -= minX;
 			node.Y -= minY;
@@ -374,6 +404,7 @@ internal static class DagreLayout
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (edge.Points is { } points)
 			{
@@ -399,6 +430,7 @@ internal static class DagreLayout
 	{
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			var nodeV = g.Node(g.EdgeV(e));
 			var nodeW = g.Node(g.EdgeW(e));
@@ -426,6 +458,7 @@ internal static class DagreLayout
 	{
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (edge.Reversed)
 			{

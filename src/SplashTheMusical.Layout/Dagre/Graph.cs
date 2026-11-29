@@ -63,6 +63,9 @@ internal class Graph<TNode, TEdge>
 		}
 	}
 
+	/// <summary>The check of the layout this graph is part of. A graph derived from another takes the other's.</summary>
+	public LayoutCheck Check { get; set; } = LayoutCheck.None;
+
 	public bool IsDirected { get; }
 
 	public bool IsMultigraph { get; }

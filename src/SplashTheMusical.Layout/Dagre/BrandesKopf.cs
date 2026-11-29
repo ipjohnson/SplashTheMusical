@@ -32,6 +32,7 @@ internal static class BrandesKopf
 			var adjusted = up ? layering : [.. layering.Reverse()];
 			for (var horiz = 0; horiz < 2; horiz++)
 			{
+				g.Check.Now();
 				var right = horiz == 1;
 				if (right)
 				{
@@ -52,8 +53,10 @@ internal static class BrandesKopf
 			}
 		}
 
+		g.Check.Now();
 		var smallestWidth = FindSmallestWidthAlignment(g, layering, xss);
 		AlignCoordinates(layering, xss, smallestWidth);
+		g.Check.Now();
 		return Balance(layering, xss, g.Label.Align, size);
 	}
 
@@ -72,6 +75,7 @@ internal static class BrandesKopf
 			var lastNode = layer.Length > 0 ? layer[^1] : -1;
 			for (var i = 0; i < layer.Length; i++)
 			{
+				g.Check.Tick();
 				var v = layer[i];
 				var w = FindOtherInnerSegmentNode(g, v);
 				var k1 = w >= 0 ? g.Node(w).Order : prevLayer.Length;
@@ -79,6 +83,7 @@ internal static class BrandesKopf
 				{
 					for (var j = scanPos; j <= i; j++)
 					{
+						g.Check.Tick();
 						var scanNode = layer[j];
 						foreach (var u in g.Predecessors(scanNode))
 						{
@@ -113,6 +118,7 @@ internal static class BrandesKopf
 			var southPos = 0;
 			for (var southLookahead = 0; southLookahead < south.Length; southLookahead++)
 			{
+				g.Check.Tick();
 				var v = south[southLookahead];
 				if (g.Node(v).Dummy == "border")
 				{
@@ -135,6 +141,7 @@ internal static class BrandesKopf
 	{
 		for (var i = southPos; i < southEnd; i++)
 		{
+			g.Check.Tick();
 			var v = south[i];
 			if (g.Node(v).Dummy is null)
 			{
@@ -203,6 +210,7 @@ internal static class BrandesKopf
 			var prevIdx = -1;
 			foreach (var v in layer)
 			{
+				g.Check.Tick();
 				var ws = up ? g.Predecessors(v) : g.Successors(v);
 				if (ws.Length == 0)
 				{
@@ -241,6 +249,7 @@ internal static class BrandesKopf
 			var u = -1;
 			foreach (var v in layer)
 			{
+				g.Check.Tick();
 				var vRoot = root[v];
 				blocks.SetNode(vRoot);
 				if (u >= 0)
@@ -258,6 +267,7 @@ internal static class BrandesKopf
 
 		blocks.Iterate(forward: false, elem =>
 		{
+			g.Check.Tick();
 			var acc = 0.0;
 			foreach (var (from, weight) in blocks.In(elem))
 			{
@@ -269,6 +279,7 @@ internal static class BrandesKopf
 
 		blocks.Iterate(forward: true, elem =>
 		{
+			g.Check.Tick();
 			var min = double.PositiveInfinity;
 			foreach (var (to, weight) in blocks.Out(elem))
 			{
@@ -306,6 +317,7 @@ internal static class BrandesKopf
 			{
 				foreach (var v in layer)
 				{
+					g.Check.Tick();
 					var halfWidth = g.Node(v).Width / 2;
 					max = Math.Max(xss[a][v] + halfWidth, max);
 					min = Math.Min(xss[a][v] - halfWidth, min);

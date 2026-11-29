@@ -24,7 +24,7 @@ internal sealed record C4LabelSection(string Class, FlowchartLabelBox Box, FontS
 /// its size, as <c>labelHelper</c> places an HTML label, so the box is given as an HTML one to the shapes, which then
 /// centre it the same way.
 /// </remarks>
-internal sealed class C4ShapeLabel(ITextMeasurer measurer, IReadOnlyList<C4SectionText> sections, double padding, bool wrap, double wrappingWidth)
+internal sealed class C4ShapeLabel(ITextMeasurer measurer, IReadOnlyList<C4SectionText> sections, double padding, bool wrap, double wrappingWidth, Checkpoint checkpoint)
 	: IShapeLabelMeasurer
 {
 	private const double SectionGap = 3;
@@ -43,7 +43,7 @@ internal sealed class C4ShapeLabel(ITextMeasurer measurer, IReadOnlyList<C4Secti
 		foreach (var section in sections)
 		{
 			var lines = FlowchartLabels.SvgLines(section.Text, FlowchartLabelType.Text);
-			var font = new FlowchartFont(measurer, section.Font.Family, section.Font.Size);
+			var font = new FlowchartFont(measurer, section.Font.Family, section.Font.Size) { Checkpoint = checkpoint };
 			var box = FlowchartLabelText.MeasureSvg(lines, font, limit, 0, false);
 			if (section.Font.Weight >= 600)
 			{

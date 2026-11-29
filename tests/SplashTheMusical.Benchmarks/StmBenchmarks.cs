@@ -34,14 +34,16 @@ public class StmBenchmarks
 		new("write", Measured, source => Mermaid.Default.Parse(source), document => Mermaid.Default.Write((MermaidDocument)document)),
 	];
 
-	/// <summary>Parses the source and resolves its config, as <c>Mermaid.RenderSvg</c> does before it calls the module's layout.</summary>
+	/// <summary>
+	/// Parses the source and resolves its config, as <c>Mermaid.RenderSvg</c> does before it calls the module's layout.
+	/// Each layout gets a context of its own, as each render does, because the context starts the render's deadline.
+	/// </summary>
 	private static Func<DiagramLayout> PrepareLayout(string source)
 	{
 		var document = Mermaid.Default.Parse(source);
 		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Default);
-		return () => module.Layout(document, context);
+		return () => module.Layout(document, new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Default));
 	}
 
 	private StmStage _stage = null!;

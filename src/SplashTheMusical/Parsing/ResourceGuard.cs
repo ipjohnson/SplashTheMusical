@@ -78,7 +78,7 @@ internal struct ResourceGuard
 		}
 	}
 
-	public static void NodesAfterLayout(int count, ResourceLimits limits)
+	public static void NodesAfterLayout(long count, ResourceLimits limits)
 	{
 		if (count > limits.MaxNodesAfterLayout)
 		{

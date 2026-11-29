@@ -22,14 +22,16 @@ internal static class Util
 	/// <summary>A graph with only simple edges. A multi-edge's weights are summed and its largest minlen kept.</summary>
 	public static LayoutGraph Simplify(LayoutGraph g)
 	{
-		var simplified = new LayoutGraph(g.Label, g.Ids, multigraph: false, compound: false);
+		var simplified = new LayoutGraph(g.Label, g.Ids, multigraph: false, compound: false) { Check = g.Check };
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			simplified.SetNode(g.Name(v), g.Node(v));
 		}
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var v = simplified.NodeHandle(g.Name(g.EdgeV(e)));
 			var w = simplified.NodeHandle(g.Name(g.EdgeW(e)));
 			var existing = simplified.FindEdge(v, w);
@@ -49,9 +51,10 @@ internal static class Util
 	/// <summary>The graph without its cluster nodes, sharing the labels of the nodes and edges.</summary>
 	public static LayoutGraph AsNonCompoundGraph(LayoutGraph g)
 	{
-		var simplified = new LayoutGraph(g.Label, g.Ids, multigraph: g.IsMultigraph, compound: false);
+		var simplified = new LayoutGraph(g.Label, g.Ids, multigraph: g.IsMultigraph, compound: false) { Check = g.Check };
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			if (!g.HasChildren(v))
 			{
 				simplified.SetNode(g.Name(v), g.Node(v));
@@ -60,6 +63,7 @@ internal static class Util
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var v = simplified.NodeHandle(g.Name(g.EdgeV(e)));
 			var w = simplified.NodeHandle(g.Name(g.EdgeW(e)));
 			if (v < 0 || w < 0)
@@ -80,6 +84,7 @@ internal static class Util
 		var min = MinRank(g, nodes);
 		foreach (var v in nodes)
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			if (node.HasRank)
 			{
@@ -109,6 +114,7 @@ internal static class Util
 		var layers = new List<int>?[length];
 		foreach (var v in nodes)
 		{
+			g.Check.Tick();
 			var rank = g.Node(v).Rank - offset;
 			if (IsArrayIndex(rank))
 			{
@@ -120,6 +126,7 @@ internal static class Util
 		var nodeRankFactor = g.Label.NodeRankFactor;
 		for (var i = 0; i < layers.Length; i++)
 		{
+			g.Check.Tick();
 			var vs = layers[i];
 			if (vs is null && i % nodeRankFactor != 0)
 			{
@@ -141,6 +148,7 @@ internal static class Util
 		var max = double.NaN;
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var rank = g.Node(v).Rank;
 			if (!double.IsNaN(rank) && (double.IsNaN(max) || rank > max))
 			{
@@ -204,6 +212,7 @@ internal static class Util
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			if (!node.HasRank)
 			{

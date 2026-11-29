@@ -25,6 +25,7 @@ internal static class NestingGraph
 		// Multiplies minlen by nodeSep to align nodes on non-border ranks.
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			g.Edge(e).MinLen *= nodeSep;
 		}
 
@@ -32,6 +33,7 @@ internal static class NestingGraph
 		double weight = 0;
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			weight += g.Edge(e).Weight;
 		}
 
@@ -51,6 +53,7 @@ internal static class NestingGraph
 		g.Label.NestingRoot = -1;
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			if (g.Edge(e).NestingEdge)
 			{
 				g.RemoveEdge(e);
@@ -60,6 +63,7 @@ internal static class NestingGraph
 
 	private static void Dfs(LayoutGraph g, int root, int nodeSep, double weight, int height, Dictionary<int, int> depths, int v)
 	{
+		g.Check.Tick();
 		var children = g.Children(v);
 		if (children.Length == 0)
 		{
@@ -106,6 +110,7 @@ internal static class NestingGraph
 
 		void Dfs(int v, int depth)
 		{
+			g.Check.Tick();
 			foreach (var child in g.Children(v))
 			{
 				Dfs(child, depth + 1);
