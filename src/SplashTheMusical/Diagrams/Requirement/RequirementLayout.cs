@@ -119,9 +119,10 @@ internal static class RequirementLayoutStep
 			Markers = MarkerDiagram.Requirement,
 
 			// An HTML label's div has the .labelBkg background, and an SVG label's rect the .edgeLabel .label rect fill.
-			EdgeLabelBackground = measure.EdgeHtmlLabels
-				? Theme(config, "requirementEdgeLabelBackground") ?? Theme(config, "edgeLabelBackground")
-				: Theme(config, "edgeLabelBackground"),
+			EdgeLabelBackground = EdgeLabelBackground.Of(
+				Theme(config, "requirementEdgeLabelBackground") ?? Theme(config, "edgeLabelBackground"),
+				Theme(config, "edgeLabelBackground"),
+				measure.EdgeHtmlLabels),
 		};
 		return new RequirementLayout(
 			width,

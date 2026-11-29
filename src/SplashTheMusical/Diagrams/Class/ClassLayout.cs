@@ -123,6 +123,10 @@ internal static class ClassLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.Class,
+
+			// An HTML label's div and span have the .labelBkg and .edgeLabel .label span background, and an SVG label's rect
+			// the .edgeLabel .label rect fill.
+			EdgeLabelBackground = EdgeLabelBackground.Of(Theme(config, "mainBkg"), Theme(config, "mainBkg"), measure.EdgeHtmlLabels),
 		};
 		return new ClassLayout(
 			width,

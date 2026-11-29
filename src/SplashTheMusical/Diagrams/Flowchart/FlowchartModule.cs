@@ -105,6 +105,9 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 			measure.Font.Size)
 		{
 			Theme = config.Theme,
+
+			// An HTML label's span and p have the .edgeLabel background, and an SVG label's rect the .edgeLabel rect fill.
+			EdgeLabelBackground = EdgeLabelBackground.Of(Theme(config, "edgeLabelBackground"), Theme(config, "edgeLabelBackground"), measure.EdgeHtmlLabels),
 			Gradient = config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables["useGradient"] is { } useGradient
 				&& Parsing.PreambleParser.IsTruthy(useGradient)
 				? (Theme(config, "gradientStart"), Theme(config, "gradientStop"))
