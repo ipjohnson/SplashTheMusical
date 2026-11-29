@@ -181,7 +181,9 @@ narrower than the boxes STM sized for them.
 AgentDriver bundles Liberation Sans, which is under the SIL Open Font License 1.1 in `tools/oracle/fonts/LICENSE`, and
 registers it under the family `SvgOutput.FontFamily` names. A host that draws in another font builds an
 `ITextMeasurer` for that font with `FontFileTextMeasurer.FromBytes` or `FromStreams`, from the bytes of one font file
-per face, and gives the same family name to the output. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
+per face, and names the same family in the config's `fontFamily`. With `SvgOutput.Attributes`, the stylesheet's
+`font-family` rules then write that family on the `svg` and on each label's `g`, which its `text` inherits, as the
+README shows. Step 4 moves the family to `SvgOutput.FontFamily` and writes it on every `text`. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
 or the `kern` table, and the line box of `hhea` or `OS/2`, so TrueType and CFF fonts both work. A variable font is
 measured at its default instance. It reads the x-height of `OS/2` too, which step 4 gives `TextMetrics`. Built from the
 Liberation Sans files, it measures what `FontTableTextMeasurer` measures.

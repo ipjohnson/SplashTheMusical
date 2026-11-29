@@ -174,11 +174,26 @@ public class FontFileTextMeasurerTests
 	{
 		var faces = new[] { "Regular", "Bold" }.Select(FranklinFile).Select(File.ReadAllBytes);
 		var measurer = FontFileTextMeasurer.FromBytes("Libre Franklin", faces);
-		var mermaid = new Mermaid(new MermaidOptions { SiteConfig = MermaidValue.FromEntries(new() { ["fontFamily"] = MermaidValue.FromString("Libre Franklin") }) }, textMeasurer: measurer);
+		var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes, SiteConfig = MermaidValue.FromEntries(new() { ["fontFamily"] = MermaidValue.FromString("Libre Franklin") }) }, textMeasurer: measurer);
 
-		var svg = SvgDocuments.Checked(mermaid.RenderSvg("flowchart LR\n  A[Internationalization] --> B[Typography]\n"));
-		Verify(() => svg.Contains("font-family:Libre Franklin", StringComparison.Ordinal), $"{svg}");
-		Verify(() => svg != Mermaid.Default.RenderSvg("flowchart LR\n  A[Internationalization] --> B[Typography]\n"));
+		const string source = "flowchart LR\n  A[Internationalization] -->|go| B[Typography]\n";
+		var svg = SvgDocuments.Checked(mermaid.RenderSvg(source));
+		var document = System.Xml.Linq.XDocument.Parse(svg);
+		var texts = document.Descendants().Where(element => element.Name.LocalName == "text").ToList();
+		var families = document.Descendants().Select(element => (string?)element.Attribute("font-family")).OfType<string>().Distinct().ToList();
+
+		Verify(() => !svg.Contains("<style", StringComparison.Ordinal), $"{svg}");
+		Verify(() => texts.Count == 3, $"{svg}");
+		Verify(families.SequenceEqual(["Libre Franklin"]), $"{string.Join(", ", families)}");
+		foreach (var text in texts)
+		{
+			// A text takes the font-family of the nearest element that writes one, as a CSS property inherits.
+			var family = text.AncestorsAndSelf().Select(element => (string?)element.Attribute("font-family")).FirstOrDefault(value => value is not null);
+			Verify(family == "Libre Franklin", $"{text}");
+		}
+
+		var unmeasured = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes, SiteConfig = MermaidValue.FromEntries(new() { ["fontFamily"] = MermaidValue.FromString("Libre Franklin") }) }).RenderSvg(source);
+		Verify(() => svg != unmeasured);
 	}
 
 	[Test]
