@@ -315,5 +315,5 @@ The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 The diagrams in AgentDriver's own documents are sequence diagrams, flowcharts, state diagrams, an ER diagram and a
 class diagram. STM draws all five types.
 
-One thing is not decided here, because it cannot be undone: publishing 0.0.2-alpha to nuget.org
+One thing is not decided here, because it cannot be undone: publishing 0.1.0-alpha to nuget.org
 (ipjohnson/SplashTheMusical#267). nuget.org refuses a version it has, so the owner pushes the tag.
