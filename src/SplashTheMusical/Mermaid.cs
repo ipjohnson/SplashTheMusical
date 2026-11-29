@@ -10,6 +10,7 @@ using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
@@ -89,6 +90,7 @@ public sealed class Mermaid : IMermaid
 			new C4Module(),
 			new SequenceModule(),
 			new ZenUmlModule(),
+			new PieModule(),
 			new QuadrantModule(),
 		]);
 
