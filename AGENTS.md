@@ -34,6 +34,9 @@ mise run stage-totals      # the stage scores of docs/layered-layout/stages adde
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
+mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
+mise run same-picture [cases]  # fail when STM's attribute output of a case in scope draws other than its stylesheet output in Chromium
+mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
@@ -44,6 +47,7 @@ mise run bench-budget      # fail when STM's parse rows are slower or allocate m
 mise run bench-mermaider   # rewrite docs/benchmarks/mermaider-baseline.md, the budget STM is held to
 mise run bench-dagre       # rewrite docs/benchmarks/dagre.md, the dagre port on graphs of 10, 100 and 1,000 nodes
 mise run size              # print the sizes of SplashTheMusical.dll and the AOT stm
+mise run site-playground   # publish site/wasm, STM for the browser, into site/public/playground for the site's playground page
 mise run pack              # pack the src projects to .artifacts/package, then publish and run the sample with AOT from them
 mise run upstream-generate <checkout>          # rewrite src/SplashTheMusical/Config/Generated from mermaid's config schema
 mise run upstream-generate <checkout> --check  # fail when the generated files differ from the committed ones
@@ -67,7 +71,7 @@ pre-release and posts the report to the issue "mermaid.js pre-release canary". `
 versions, and `node --test tools/upstream/versions.test.mjs` tests it. [docs/upstream-updates.md](docs/upstream-updates.md)
 describes the process.
 
-`SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.DependencyModule` ship as packages, at the
+`SplashTheMusical` and `SplashTheMusical.Layout` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
 packs them and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from them alone and runs. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
@@ -78,7 +82,7 @@ because nuget.org refuses a version it has.
 when it differs from the oracle's lock file. Run it after a mermaid upgrade.
 
 The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses its arguments by hand. CI publishes it,
-the DependencyModule sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
+the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
 Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
 `STM_RESULTS_FILE` names, and CI fails when the two differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
@@ -121,6 +125,15 @@ and `SvgValues.WriterAttributes`, which are subsets of `SvgSanitizer`'s lists, a
 the sanitizer's grammar. A test that writes a document goes through `tests/SplashTheMusical.Tests/Rendering/SvgDocuments.cs`,
 which fails unless `SvgSanitizer.SanitizeRendererOutput` returns the output unchanged. The writer's lists are built from
 `SvgValues.Elements` and `SvgValues.Attributes`, so a renderer that needs a new element or attribute adds it there.
+
+`MermaidOptions.Output` and `RenderOptions.Output` choose the `SvgOutput`. `SvgOutput.Stylesheet`, the default, is
+mermaid.js's stylesheet. In `SvgOutput.Attributes`, which [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
+designs for flutter_svg, `SvgWriter` writes no `style` element. It holds each start tag until its first child, text or
+end, and `AttributeStyles` matches the element against the `CssRule`s with `CompiledSelector` and writes what the
+cascade gives as presentation attributes. That mode throws outside `SvgValues.AttributeOutputElements` and
+`AttributeOutputAttributes`, writes no `filter`, and writes a nested `svg` as a clipped `g`. `AttributeOutputTests`
+compares the cascade with Chromium's computed styles in `tests/SplashTheMusical.Tests/Fixtures/Cascade`, and
+`mise run same-picture` compares the two outputs' rasters.
 
 The core reads XML only with `SvgMarkup` in `src/SplashTheMusical/Rendering`, which `SvgSanitizer` and `IconContent`
 share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the core uses neither. `SvgMarkup`
@@ -194,6 +207,14 @@ from the scores, and when the design's appendix does not list `ElkStageSpikes.En
 `tools/layered-layout/stage-totals.mjs`, which adds the types up. The probe graphs the design learned rules
 from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 
+The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a `LayeredInput` and returns a
+`LayeredLayout`, or throws `LayeredException`. Each stage is a static class that reads and writes a `LayeredGraph`.
+`ConnectedComponents` is S0, and `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge
+until the rollout steps add the stages it needs. `ElkLayeredInput` in `tests/SplashTheMusical.Conformance` builds the
+input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
+comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
+reached, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
+
 `FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
 a module's layout data as `createGraphWithElements` does, with group labels unwrapped, and builds the `ElkGraph`
 mermaid.js gives ELK. The flowchart, state, class, ER and requirement layouts give it through their `ElkInput`
@@ -263,6 +284,10 @@ CI's `l4` job runs `raster.mjs` with `STM_RASTER_DIR` and uploads the rasters an
 "Report a difference" button opens `.github/ISSUE_TEMPLATE/comparison.yml` filled in, and
 `.github/workflows/comparison-issue.yml` labels the issue `comparison:<type>` and starts its title with the case.
 
+The site's playground page draws a source with STM and with mermaid.js in the browser. `site/wasm` is STM as a
+`browser-wasm` project, which `mise run site-playground` publishes into `site/public/playground`. The site's `mermaid`
+package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails when they differ.
+
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
 
 Without mise:
@@ -280,11 +305,11 @@ Build output goes to `.artifacts/`.
 
 | Project | Purpose |
 |---|---|
-| `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers. No package dependencies. |
+| `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
-| `src/SplashTheMusical.DependencyModule` | Registers STM in DI: `SplashTheMusicalModule` and `AddSplashTheMusical`. Registration only. |
-| `samples/SplashTheMusical.Sample` | A host that uses the module. CI publishes it with native AOT and runs it. |
+| `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical`. CI publishes it with native AOT and runs it. |
+| `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |
@@ -295,7 +320,9 @@ Build output goes to `.artifacts/`.
 
 These come from sections 3 and 6 of the plan. The build and the tests enforce what they can.
 
-- The core has no package dependencies. `src/SplashTheMusical/SplashTheMusical.csproj` has no `PackageReference`.
+- The core's only package dependency is `Microsoft.Extensions.DependencyInjection.Abstractions`, at the lowest
+  version that serves `net10.0`. `ServicesTests` fails on any other `PackageReference` in
+  `src/SplashTheMusical/SplashTheMusical.csproj`.
 - The layout project does not reference the core.
 - Every project under `src` sets `IsAotCompatible` to `true` through `Directory.Build.props`. Trim, AOT and
   single-file warnings are errors.

@@ -28,6 +28,9 @@ public sealed record MermaidOptions
 	/// </summary>
 	public bool AllowRemoteImages { get; init; }
 
+	/// <summary>How the SVG holds its styles. Default: <see cref="SvgOutput.Stylesheet"/>, mermaid.js's stylesheet.</summary>
+	public SvgOutput Output { get; init; } = SvgOutput.Stylesheet;
+
 	public static MermaidOptions Default { get; } = new();
 }
 
@@ -50,6 +53,9 @@ public sealed record RenderOptions
 
 	/// <inheritdoc cref="MermaidOptions.AllowRemoteImages"/>
 	public bool? AllowRemoteImages { get; init; }
+
+	/// <inheritdoc cref="MermaidOptions.Output"/>
+	public SvgOutput? Output { get; init; }
 
 	/// <summary>
 	/// The collection the render adds its warnings to, such as an icon no pack has or an image it does not draw.

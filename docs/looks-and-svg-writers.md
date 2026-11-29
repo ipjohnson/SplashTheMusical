@@ -1,7 +1,7 @@
 # Looks and SVG writers
 
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
-reverse. No code of it exists yet.
+reverse. Steps 1 and 2 of its [rollout](#rollout) are built: the probe's check and the attribute output's styles.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -290,8 +290,9 @@ after step 5, in the mermaid.js look.
 
 ## What is not proven
 
-- The probe resolved styles with Chromium, not with `SvgWriter`. That the writer can match every rule rests on the
-  closed grammar of `CssSelector.Parse`.
+- The probe resolved styles with Chromium. `SvgWriter` now resolves them itself, and its cascade is compared with
+  Chromium's computed styles on the cases of `tests/SplashTheMusical.Tests/Fixtures/Cascade`, not on every rule of the
+  corpus. The same-picture run covers the corpus's rules.
 - Baseline folding is not built. The sequence diagram of the probe shows the offsets it has to remove.
 - The probe drew three diagrams. Step 4 draws 20 of each type.
 - No run compared a Flutter app's picture with Chromium's pixel by pixel. The same-picture test compares the two

@@ -1,0 +1,791 @@
+using System.Globalization;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical.Rendering;
+
+/// <summary>
+/// The styles of the attribute output. It holds a document's rules, matches each element against them, resolves the
+/// cascade as CSS does, and gives the attributes that draw the element as the stylesheet would.
+/// </summary>
+/// <remarks>
+/// <c>!important</c> wins, then the higher specificity, then the later rule and declaration. A presentation attribute
+/// the renderer wrote ranks below every rule. The inherited values a viewer derives from the attributes are tracked
+/// per element, so a colour's alpha, a <c>currentColor</c>, an <c>em</c> or a <c>bolder</c> is written as the value
+/// it computes to, and a <c>stroke-dashoffset</c> is folded into the dash array.
+/// </remarks>
+internal sealed class AttributeStyles
+{
+	private const int PropertyCount = (int)Property.StopOpacity + 1;
+
+	private static readonly ComputedStyle Initial = new();
+
+	private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, List<Candidate>> _byType = new(StringComparer.Ordinal);
+	private readonly List<Candidate> _universal = [];
+	private readonly List<Candidate> _root = [];
+	private readonly long[] _keys = new long[PropertyCount];
+	private readonly string?[] _values = new string?[PropertyCount];
+	private readonly string?[] _outputs = new string?[PropertyCount];
+	private string _svgId = string.Empty;
+
+	private enum Property
+	{
+		Fill,
+		FillOpacity,
+		Stroke,
+		StrokeOpacity,
+		StrokeWidth,
+		StrokeDasharray,
+		StrokeDashoffset,
+		StrokeLinecap,
+		StrokeLinejoin,
+		StrokeMiterlimit,
+		FillRule,
+		Opacity,
+		FontFamily,
+		FontSize,
+		FontWeight,
+		FontStyle,
+		TextAnchor,
+		TextDecoration,
+		Display,
+		Visibility,
+		Color,
+		StopColor,
+		StopOpacity,
+	}
+
+	/// <summary>Drops the rules of the last document.</summary>
+	public void Reset()
+	{
+		_byId.Clear();
+		_byClass.Clear();
+		_byType.Clear();
+		_universal.Clear();
+		_root.Clear();
+		_svgId = string.Empty;
+	}
+
+	/// <summary>
+	/// Reads the style rules once. Each selector goes to a list by the id, first class or type of its last compound, so
+	/// an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> is not kept.
+	/// </summary>
+	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
+	public void SetRules(string svgId, IEnumerable<CssRule> rules)
+	{
+		Reset();
+		_svgId = svgId;
+		var order = 0;
+		foreach (var rule in rules)
+		{
+			if (rule is not CssStyleRule style)
+			{
+				continue;
+			}
+
+			order++;
+			if (style.Declarations.Count == 0)
+			{
+				continue;
+			}
+
+			foreach (var selector in style.Selectors)
+			{
+				var compiled = CompiledSelector.Compile(selector);
+				var candidate = new Candidate(compiled, style, order);
+				if (compiled.Subject is not { } subject)
+				{
+					_root.Add(candidate);
+				}
+				else if (subject.Never)
+				{
+					continue;
+				}
+				else if (subject.Ids.Length > 0)
+				{
+					Add(_byId, subject.Ids[0], candidate);
+				}
+				else if (subject.Classes.Length > 0)
+				{
+					Add(_byClass, subject.Classes[0], candidate);
+				}
+				else if (subject.Type is { } type)
+				{
+					Add(_byType, type, candidate);
+				}
+				else
+				{
+					_universal.Add(candidate);
+				}
+			}
+		}
+
+		static void Add(Dictionary<string, List<Candidate>> lists, string key, Candidate candidate)
+		{
+			if (!lists.TryGetValue(key, out var list))
+			{
+				lists[key] = list = [];
+			}
+
+			list.Add(candidate);
+		}
+	}
+
+	/// <summary>
+	/// Resolves <paramref name="element"/>, whose parent is resolved, and adds the attributes to write to
+	/// <paramref name="output"/>: the renderer's own, with each styled one replaced by the value the cascade gives, then
+	/// the styles the renderer did not write.
+	/// </summary>
+	/// <param name="clip">
+	/// For an <c>svg</c> inside the root with a width and height, the box of its viewport in its content's coordinates,
+	/// which a viewer clips the content to. Otherwise <c>null</c>.
+	/// </param>
+	/// <returns>The name to write, <c>g</c> for an <c>svg</c> inside the root.</returns>
+	public string Resolve(CssElement element, List<KeyValuePair<string, string>> output, out ViewportClip? clip)
+	{
+		clip = null;
+		Cascade(element);
+		var parent = element.Parent?.Style ?? Initial;
+		var style = Compute(parent);
+		element.Style = style;
+		Outputs(parent, style);
+		var nested = element.Parent is not null && element.Name == "svg";
+		foreach (var (name, value) in element.Attributes)
+		{
+			if (PropertyOf(name) is { } property)
+			{
+				TakeOutput(output, property);
+			}
+			else if (name is "filter" || (nested && name is "x" or "y" or "width" or "height" or "viewBox" or "preserveAspectRatio" or "transform"))
+			{
+				// No filter is written, by decision 2 of docs/looks-and-svg-writers.md. A nested svg's viewport becomes a
+				// transform, because flutter_svg draws a nested svg as nothing.
+			}
+			else
+			{
+				output.Add(new(name, value));
+			}
+		}
+
+		for (var i = 0; i < PropertyCount; i++)
+		{
+			TakeOutput(output, (Property)i);
+		}
+
+		if (nested)
+		{
+			var transform = Viewport(element, out clip);
+			if (transform is not null)
+			{
+				output.Add(new("transform", transform));
+			}
+		}
+
+		return nested ? "g" : element.Name;
+	}
+
+	private void TakeOutput(List<KeyValuePair<string, string>> output, Property property)
+	{
+		// stroke-dashoffset is folded into stroke-dasharray, and the attribute output writes no color or font-style.
+		var text = property is Property.StrokeDashoffset or Property.Color or Property.FontStyle ? null : _outputs[(int)property];
+		if (text is not null)
+		{
+			output.Add(new(AttributeName(property), text));
+			_outputs[(int)property] = null;
+		}
+	}
+
+	private void Cascade(CssElement element)
+	{
+		Array.Fill(_keys, long.MinValue);
+		Array.Clear(_values);
+		foreach (var (name, value) in element.Attributes)
+		{
+			if (PropertyOf(name) is { } property)
+			{
+				_keys[(int)property] = -1;
+				_values[(int)property] = value;
+			}
+		}
+
+		if (element.Parent is null)
+		{
+			Apply(_root, element);
+			return;
+		}
+
+		if (element.Id is { } id && _byId.TryGetValue(id, out var byId))
+		{
+			Apply(byId, element);
+		}
+
+		foreach (var name in element.Classes)
+		{
+			if (_byClass.TryGetValue(name, out var byClass))
+			{
+				Apply(byClass, element);
+			}
+		}
+
+		if (_byType.TryGetValue(element.Name, out var byType))
+		{
+			Apply(byType, element);
+		}
+
+		Apply(_universal, element);
+	}
+
+	private void Apply(List<Candidate> candidates, CssElement element)
+	{
+		foreach (var candidate in candidates)
+		{
+			if (!candidate.Selector.Matches(element))
+			{
+				continue;
+			}
+
+			var declarations = candidate.Rule.Declarations;
+			for (var i = 0; i < declarations.Count; i++)
+			{
+				var declaration = declarations[i];
+				if (PropertyOf(declaration.Property) is not { } property)
+				{
+					continue;
+				}
+
+				var key = (declaration.Important ? 1L << 56 : 0) | ((long)candidate.Selector.Specificity << 32) | ((long)candidate.Order << 12) | (uint)Math.Min(i, 4095);
+				if (key > _keys[(int)property])
+				{
+					_keys[(int)property] = key;
+					_values[(int)property] = declaration.ReferenceSuffix is null
+						? declaration.Value
+						: string.Concat(declaration.Value, "url(#", _svgId, declaration.ReferenceSuffix, ")", declaration.After);
+				}
+			}
+		}
+	}
+
+	private string? Value(Property property) => _values[(int)property];
+
+	// Whether the cascade set the property to something other than inherit, unset or revert, which leave it to the
+	// parent as the viewer inherits it.
+	private bool Specified(Property property) => Value(property) is { } value && !Inherits(value);
+
+	private ComputedStyle Compute(ComputedStyle parent)
+	{
+		var style = parent.Copy();
+		if (Specified(Property.Color))
+		{
+			var value = Value(Property.Color)!;
+			style.Color = IsInitial(value) ? Rgba.Black
+				: value.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) ? parent.Color
+				: Rgba.TryParse(value, out var color) ? color : parent.Color;
+		}
+
+		if (Specified(Property.FontSize))
+		{
+			var value = Value(Property.FontSize)!;
+			style.FontSize = IsInitial(value) ? 16 : FontSize(value, parent.FontSize) ?? parent.FontSize;
+		}
+
+		if (Specified(Property.FontWeight))
+		{
+			var value = Value(Property.FontWeight)!;
+			style.FontWeight = IsInitial(value) ? 400 : FontWeight(value, parent.FontWeight) ?? parent.FontWeight;
+		}
+
+		if (Specified(Property.Fill))
+		{
+			var value = Value(Property.Fill)!;
+			style.Fill = IsInitial(value) ? Paint.Black : Paint.Parse(value, style.Color);
+		}
+
+		if (Specified(Property.Stroke))
+		{
+			var value = Value(Property.Stroke)!;
+			style.Stroke = IsInitial(value) ? Paint.None : Paint.Parse(value, style.Color);
+		}
+
+		if (Specified(Property.FillOpacity))
+		{
+			var value = Value(Property.FillOpacity)!;
+			style.FillOpacity = IsInitial(value) ? 1 : Alpha(value) ?? parent.FillOpacity;
+		}
+
+		if (Specified(Property.StrokeOpacity))
+		{
+			var value = Value(Property.StrokeOpacity)!;
+			style.StrokeOpacity = IsInitial(value) ? 1 : Alpha(value) ?? parent.StrokeOpacity;
+		}
+
+		if (Specified(Property.StrokeDasharray))
+		{
+			var value = Value(Property.StrokeDasharray)!;
+			string? raw = null;
+			style.Dashes = IsInitial(value) ? null : Dashes(value, style.FontSize, out raw);
+			style.DashText = raw;
+		}
+
+		if (Specified(Property.StrokeDashoffset))
+		{
+			var value = Value(Property.StrokeDashoffset)!;
+			style.DashOffset = IsInitial(value) ? 0 : Length(value, style.FontSize) ?? parent.DashOffset;
+		}
+
+		style.WrittenFill = style.Fill.Text;
+		style.WrittenFillOpacity = CssText.Number(style.FillOpacity * style.Fill.Alpha);
+		style.WrittenStroke = style.Stroke.Text;
+		style.WrittenStrokeOpacity = CssText.Number(style.StrokeOpacity * style.Stroke.Alpha);
+		style.WrittenDashes = style.DashText ?? FoldDashes(style.Dashes, style.DashOffset);
+		style.WrittenFontSize = CssText.Number(style.FontSize);
+		style.WrittenFontWeight = CssText.Number(style.FontWeight);
+		return style;
+	}
+
+	// Each inherited value is written where the cascade set it, and where what the viewer would inherit differs from it.
+	private void Outputs(ComputedStyle parent, ComputedStyle style)
+	{
+		Array.Clear(_outputs);
+		Derived(Property.Fill, Specified(Property.Fill), style.WrittenFill, parent.WrittenFill);
+		Derived(Property.FillOpacity, Specified(Property.FillOpacity), style.WrittenFillOpacity, parent.WrittenFillOpacity);
+		Derived(Property.Stroke, Specified(Property.Stroke), style.WrittenStroke, parent.WrittenStroke);
+		Derived(Property.StrokeOpacity, Specified(Property.StrokeOpacity), style.WrittenStrokeOpacity, parent.WrittenStrokeOpacity);
+		Derived(Property.StrokeDasharray, Specified(Property.StrokeDasharray) || Specified(Property.StrokeDashoffset), style.WrittenDashes, parent.WrittenDashes);
+		Derived(Property.FontSize, Specified(Property.FontSize), style.WrittenFontSize, parent.WrittenFontSize);
+		if (Specified(Property.FontWeight) || style.WrittenFontWeight != parent.WrittenFontWeight)
+		{
+			_outputs[(int)Property.FontWeight] = Value(Property.FontWeight) is "normal" or "bold" ? Value(Property.FontWeight) : style.WrittenFontWeight;
+		}
+
+		Simple(Property.StrokeWidth, "1", value => Length(value, style.FontSize) is { } width ? CssText.Number(width) : value);
+		Simple(Property.StrokeLinecap, "butt", value => value);
+		Simple(Property.StrokeLinejoin, "miter", value => value);
+		Simple(Property.StrokeMiterlimit, "4", value => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
+		Simple(Property.FillRule, "nonzero", value => value);
+		Simple(Property.Opacity, "1", value => Alpha(value) is { } number ? CssText.Number(number) : value);
+		Simple(Property.FontFamily, null, value => value);
+		Simple(Property.TextAnchor, "start", value => value);
+		Simple(Property.TextDecoration, "none", value => value);
+		Simple(Property.Display, "inline", value => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
+		Simple(Property.Visibility, "visible", value => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
+
+		// stop-color and stop-opacity are not inherited, so an alpha goes to stop-opacity on the same element.
+		var stopColor = Specified(Property.StopColor) ? Paint.Parse(IsInitial(Value(Property.StopColor)!) ? "#000000" : Value(Property.StopColor)!, style.Color) : (Paint?)null;
+		var stopOpacity = Specified(Property.StopOpacity) && !IsInitial(Value(Property.StopOpacity)!) ? Alpha(Value(Property.StopOpacity)!) ?? 1 : 1;
+		if (stopColor is { } stop)
+		{
+			_outputs[(int)Property.StopColor] = stop.Text;
+		}
+
+		if (Specified(Property.StopOpacity) || stopColor is { Alpha: < 1 })
+		{
+			_outputs[(int)Property.StopOpacity] = CssText.Number(stopOpacity * (stopColor?.Alpha ?? 1));
+		}
+
+		void Derived(Property property, bool specified, string written, string inherited)
+		{
+			if (specified || written != inherited)
+			{
+				_outputs[(int)property] = written;
+			}
+		}
+
+		void Simple(Property property, string? initial, Func<string, string> convert)
+		{
+			if (Specified(property))
+			{
+				var value = Value(property)!;
+				_outputs[(int)property] = IsInitial(value) ? initial : convert(value);
+			}
+		}
+	}
+
+	// The transform that puts a nested svg's viewBox in its viewport, as preserveAspectRatio says, and the viewport in
+	// the content's coordinates.
+	private static string? Viewport(CssElement element, out ViewportClip? clip)
+	{
+		clip = null;
+		var x = Number(element.Attribute("x")) ?? 0;
+		var y = Number(element.Attribute("y")) ?? 0;
+		var width = Number(element.Attribute("width"));
+		var height = Number(element.Attribute("height"));
+		var parts = new List<string>();
+		if (element.Attribute("transform") is { } own)
+		{
+			parts.Add(own);
+		}
+
+		var box = element.Attribute("viewBox")?.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
+		if (box is { Length: 4 } && width is { } w && height is { } h
+			&& Number(box[0]) is { } bx && Number(box[1]) is { } by && Number(box[2]) is { } bw and > 0 && Number(box[3]) is { } bh and > 0)
+		{
+			var aspect = (element.Attribute("preserveAspectRatio") ?? "xMidYMid meet").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			double sx = w / bw, sy = h / bh, tx = 0, ty = 0;
+			if (aspect.Length > 0 && aspect[0].Length == 8)
+			{
+				sx = sy = aspect.Length > 1 && aspect[1] == "slice" ? Math.Max(sx, sy) : Math.Min(sx, sy);
+				tx = Align(aspect[0].AsSpan(0, 4), w - (bw * sx));
+				ty = Align(aspect[0].AsSpan(4), h - (bh * sy));
+			}
+
+			parts.Add(FormattableString.Invariant($"translate({JsNumber.ToString(x + tx - (bx * sx))}, {JsNumber.ToString(y + ty - (by * sy))}) scale({JsNumber.ToString(sx)}, {JsNumber.ToString(sy)})"));
+			clip = new(bx - (tx / sx), by - (ty / sy), w / sx, h / sy);
+		}
+		else
+		{
+			if (x != 0 || y != 0)
+			{
+				parts.Add(FormattableString.Invariant($"translate({JsNumber.ToString(x)}, {JsNumber.ToString(y)})"));
+			}
+
+			if (width is { } w2 && height is { } h2)
+			{
+				clip = new(0, 0, w2, h2);
+			}
+		}
+
+		return parts.Count == 0 ? null : string.Join(' ', parts);
+
+		static double Align(ReadOnlySpan<char> align, double space) =>
+			align.EndsWith("Mid", StringComparison.OrdinalIgnoreCase) ? space / 2 : align.EndsWith("Max", StringComparison.OrdinalIgnoreCase) ? space : 0;
+	}
+
+	private static bool Inherits(string value) =>
+		value.Equals("inherit", StringComparison.OrdinalIgnoreCase) || value.Equals("unset", StringComparison.OrdinalIgnoreCase)
+		|| value.Equals("revert", StringComparison.OrdinalIgnoreCase);
+
+	private static bool IsInitial(string value) => value.Equals("initial", StringComparison.OrdinalIgnoreCase);
+
+	private static double? Number(string? text) =>
+		text is not null && double.TryParse(text.AsSpan().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number : null;
+
+	// A number, or a percentage of 1.
+	private static double? Alpha(string value, bool clamp = true)
+	{
+		var text = value.AsSpan().Trim();
+		var percent = text.EndsWith('%');
+		if (!double.TryParse(percent ? text[..^1] : text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || !double.IsFinite(number))
+		{
+			return null;
+		}
+
+		number = percent ? number / 100 : number;
+		return clamp ? Math.Clamp(number, 0, 1) : number;
+	}
+
+	/// <summary>A length in pixels: a plain number, or one in an absolute unit, <c>em</c> or <c>rem</c>.</summary>
+	internal static double? Length(string value, double fontSize)
+	{
+		var text = value.AsSpan().Trim();
+		var end = text.Length;
+		while (end > 0 && char.IsAsciiLetter(text[end - 1]))
+		{
+			end--;
+		}
+
+		if (!double.TryParse(text[..end], NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || !double.IsFinite(number))
+		{
+			return null;
+		}
+
+		var unit = text[end..].ToString().ToLowerInvariant();
+		return unit switch
+		{
+			"" or "px" => number,
+			"em" => number * fontSize,
+			"rem" => number * 16,
+			"pt" => number * 96 / 72,
+			"pc" => number * 16,
+			"in" => number * 96,
+			"cm" => number * 96 / 2.54,
+			"mm" => number * 96 / 25.4,
+			"q" => number * 96 / 101.6,
+			_ => null,
+		};
+	}
+
+	private static double? FontSize(string value, double parent) => value.Trim().ToLowerInvariant() switch
+	{
+		"xx-small" => 9,
+		"x-small" => 10,
+		"small" => 13,
+		"medium" => 16,
+		"large" => 18,
+		"x-large" => 24,
+		"xx-large" => 32,
+		"xxx-large" => 48,
+		"smaller" => parent / 1.2,
+		"larger" => parent * 1.2,
+		var text when text.EndsWith('%') => Alpha(text, clamp: false) is { } share ? share * parent : null,
+		var text => Length(text, parent),
+	};
+
+	// CSS Fonts 4's table of bolder and lighter.
+	private static double? FontWeight(string value, double parent) => value.Trim().ToLowerInvariant() switch
+	{
+		"normal" => 400,
+		"bold" => 700,
+		"bolder" => parent < 350 ? 400 : parent < 550 ? 700 : 900,
+		"lighter" => parent < 550 ? 100 : parent < 750 ? 400 : 700,
+		var text => Number(text) is { } number and >= 1 and <= 1000 ? number : null,
+	};
+
+	// The lengths of a dash array, repeated to an even count, or null for none. A value with a length this does not
+	// convert, such as a percentage, is kept as text in raw.
+	private static double[]? Dashes(string value, double fontSize, out string? raw)
+	{
+		raw = null;
+		if (value.Trim().Equals("none", StringComparison.OrdinalIgnoreCase))
+		{
+			return null;
+		}
+
+		var parts = value.Split([' ', ',', '\t', '\n', '\r', '\f'], StringSplitOptions.RemoveEmptyEntries);
+		var dashes = new double[parts.Length % 2 == 0 ? parts.Length : parts.Length * 2];
+		for (var i = 0; i < parts.Length; i++)
+		{
+			if (Length(parts[i], fontSize) is not { } length || length < 0)
+			{
+				raw = value;
+				return null;
+			}
+
+			dashes[i] = length;
+			if (dashes.Length > parts.Length)
+			{
+				dashes[i + parts.Length] = length;
+			}
+		}
+
+		return parts.Length == 0 || dashes.Sum() == 0 ? null : dashes;
+	}
+
+	/// <summary>
+	/// The dash array that draws <paramref name="dashes"/> started at <paramref name="offset"/>, as one starting at 0.
+	/// It is <c>none</c> when every gap is 0, because flutter_svg cannot draw some of those.
+	/// </summary>
+	internal static string FoldDashes(double[]? dashes, double offset)
+	{
+		if (dashes is null)
+		{
+			return "none";
+		}
+
+		var gaps = false;
+		for (var i = 1; i < dashes.Length; i += 2)
+		{
+			gaps |= dashes[i] > 0;
+		}
+
+		if (!gaps)
+		{
+			return "none";
+		}
+
+		var total = dashes.Sum();
+		var start = ((offset % total) + total) % total;
+		var lengths = new List<double>(dashes.Length + 2);
+		if (start == 0)
+		{
+			lengths.AddRange(dashes);
+		}
+		else
+		{
+			var at = 0;
+			var before = 0.0;
+			while (before + dashes[at] <= start)
+			{
+				before += dashes[at++];
+			}
+
+			// A pattern that starts inside a gap starts with an empty dash, and one that starts inside a dash ends with
+			// that dash's first part and an empty gap.
+			var into = start - before;
+			if (at % 2 == 1)
+			{
+				lengths.Add(0);
+			}
+
+			lengths.Add(dashes[at] - into);
+			for (var i = 1; i < dashes.Length; i++)
+			{
+				lengths.Add(dashes[(at + i) % dashes.Length]);
+			}
+
+			lengths.Add(into);
+			if (at % 2 == 0)
+			{
+				lengths.Add(0);
+			}
+		}
+
+		return string.Join(',', lengths.Select(CssText.Number));
+	}
+
+	private static Property? PropertyOf(string name) => name switch
+	{
+		"fill" => Property.Fill,
+		"fill-opacity" => Property.FillOpacity,
+		"stroke" => Property.Stroke,
+		"stroke-opacity" => Property.StrokeOpacity,
+		"stroke-width" => Property.StrokeWidth,
+		"stroke-dasharray" => Property.StrokeDasharray,
+		"stroke-dashoffset" => Property.StrokeDashoffset,
+		"stroke-linecap" => Property.StrokeLinecap,
+		"stroke-linejoin" => Property.StrokeLinejoin,
+		"stroke-miterlimit" => Property.StrokeMiterlimit,
+		"fill-rule" => Property.FillRule,
+		"opacity" => Property.Opacity,
+		"font-family" => Property.FontFamily,
+		"font-size" => Property.FontSize,
+		"font-weight" => Property.FontWeight,
+		"font-style" => Property.FontStyle,
+		"text-anchor" => Property.TextAnchor,
+		"text-decoration" => Property.TextDecoration,
+		"display" => Property.Display,
+		"visibility" => Property.Visibility,
+		"color" => Property.Color,
+		"stop-color" => Property.StopColor,
+		"stop-opacity" => Property.StopOpacity,
+		_ => null,
+	};
+
+	private static string AttributeName(Property property) => property switch
+	{
+		Property.Fill => "fill",
+		Property.FillOpacity => "fill-opacity",
+		Property.Stroke => "stroke",
+		Property.StrokeOpacity => "stroke-opacity",
+		Property.StrokeWidth => "stroke-width",
+		Property.StrokeDasharray => "stroke-dasharray",
+		Property.StrokeDashoffset => "stroke-dashoffset",
+		Property.StrokeLinecap => "stroke-linecap",
+		Property.StrokeLinejoin => "stroke-linejoin",
+		Property.StrokeMiterlimit => "stroke-miterlimit",
+		Property.FillRule => "fill-rule",
+		Property.Opacity => "opacity",
+		Property.FontFamily => "font-family",
+		Property.FontSize => "font-size",
+		Property.FontWeight => "font-weight",
+		Property.FontStyle => "font-style",
+		Property.TextAnchor => "text-anchor",
+		Property.TextDecoration => "text-decoration",
+		Property.Display => "display",
+		Property.Visibility => "visibility",
+		Property.Color => "color",
+		Property.StopColor => "stop-color",
+		_ => "stop-opacity",
+	};
+
+	private readonly record struct Candidate(CompiledSelector Selector, CssStyleRule Rule, int Order);
+}
+
+/// <summary>A nested <c>svg</c>'s viewport in the coordinates of its content.</summary>
+internal readonly record struct ViewportClip(double X, double Y, double Width, double Height);
+
+/// <summary>A colour's channels, from 0 to 255, and its alpha.</summary>
+internal readonly record struct Rgba(double R, double G, double B, double A)
+{
+	public static Rgba Black { get; } = new(0, 0, 0, 1);
+
+	public static bool TryParse(string text, out Rgba color)
+	{
+		var ok = Khroma.TryRgba(text.Trim(), out var r, out var g, out var b, out var a);
+		color = new(r, g, b, a);
+		return ok;
+	}
+
+	/// <summary><c>#rrggbb</c>, without the alpha.</summary>
+	public string Hex() => string.Create(CultureInfo.InvariantCulture, $"#{Channel(R):x2}{Channel(G):x2}{Channel(B):x2}");
+
+	private static int Channel(double value) => (int)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), 0, 255);
+}
+
+/// <summary>A computed <c>fill</c> or <c>stroke</c>, as the attribute output writes it.</summary>
+internal readonly record struct Paint(string Text, double Alpha)
+{
+	public static Paint None { get; } = new("none", 1);
+
+	public static Paint Black { get; } = new("#000000", 1);
+
+	/// <summary>
+	/// <c>none</c> and a <c>url()</c> as they are, <c>currentColor</c> as <paramref name="color"/>, and a colour khroma
+	/// reads as hex with its alpha apart. Any other value is kept as it is.
+	/// </summary>
+	public static Paint Parse(string value, Rgba color)
+	{
+		var text = value.Trim();
+		if (text.Equals("none", StringComparison.OrdinalIgnoreCase))
+		{
+			return None;
+		}
+
+		if (text.StartsWith("url(", StringComparison.Ordinal))
+		{
+			return new(text, 1);
+		}
+
+		var rgba = text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) ? color : Rgba.TryParse(text, out var parsed) ? parsed : (Rgba?)null;
+		return rgba is { } c ? new(c.Hex(), Math.Clamp(c.A, 0, 1)) : new(text, 1);
+	}
+}
+
+/// <summary>The inherited values of an element that the attribute output derives attributes from.</summary>
+internal sealed class ComputedStyle
+{
+	public Paint Fill { get; set; } = Paint.Black;
+
+	public Paint Stroke { get; set; } = Paint.None;
+
+	public double FillOpacity { get; set; } = 1;
+
+	public double StrokeOpacity { get; set; } = 1;
+
+	public double[]? Dashes { get; set; }
+
+	public string? DashText { get; set; }
+
+	public double DashOffset { get; set; }
+
+	public double FontSize { get; set; } = 16;
+
+	public double FontWeight { get; set; } = 400;
+
+	public Rgba Color { get; set; } = Rgba.Black;
+
+	public string WrittenFill { get; set; } = "#000000";
+
+	public string WrittenFillOpacity { get; set; } = "1";
+
+	public string WrittenStroke { get; set; } = "none";
+
+	public string WrittenStrokeOpacity { get; set; } = "1";
+
+	public string WrittenDashes { get; set; } = "none";
+
+	public string WrittenFontSize { get; set; } = "16";
+
+	public string WrittenFontWeight { get; set; } = "400";
+
+	public ComputedStyle Copy() => new()
+	{
+		Fill = Fill,
+		Stroke = Stroke,
+		FillOpacity = FillOpacity,
+		StrokeOpacity = StrokeOpacity,
+		Dashes = Dashes,
+		DashText = DashText,
+		DashOffset = DashOffset,
+		FontSize = FontSize,
+		FontWeight = FontWeight,
+		Color = Color,
+		WrittenFill = WrittenFill,
+		WrittenFillOpacity = WrittenFillOpacity,
+		WrittenStroke = WrittenStroke,
+		WrittenStrokeOpacity = WrittenStrokeOpacity,
+		WrittenDashes = WrittenDashes,
+		WrittenFontSize = WrittenFontSize,
+		WrittenFontWeight = WrittenFontWeight,
+	};
+}
