@@ -6,6 +6,7 @@ using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
@@ -138,6 +139,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PieDocument pie)
 		{
 			PieFacts.Add(facts, pie, svg);
+		}
+		else if (document is GanttDocument gantt)
+		{
+			GanttFacts.Add(facts, gantt, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
