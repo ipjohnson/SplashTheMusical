@@ -201,6 +201,19 @@ internal static class FlowchartLabels
 		}
 	}
 
+	/// <summary>The text after <see cref="Sanitize(ReadOnlySpan{char}, StringBuilder)"/>.</summary>
+	public static string Sanitized(string text)
+	{
+		if (!text.Contains('<', StringComparison.Ordinal))
+		{
+			return text;
+		}
+
+		var output = new StringBuilder(text.Length);
+		Sanitize(text, output);
+		return output.ToString();
+	}
+
 	/// <summary>
 	/// DOMPurify's sanitize: a text without <c>&lt;</c> is returned as it is. Any other text is parsed as HTML and
 	/// written back. Character references are decoded, and

@@ -30,3 +30,19 @@ measures, every 1,024 iterations of the dagre port's loops over the graph, befor
 each element a renderer draws. `RenderSvg` of a source gives the parse and the render one deadline.
 `MaxNodesAfterLayout` counts the nodes of the dagre layouts with the dummy nodes of long edges, and is checked before
 the ordering phase.
+
+## Labels in your own font
+
+STM sizes every label box with the widths of Liberation Sans, the font mermaid.js's test browser draws in. A host that
+draws the SVG in another font builds a measurer from that font's files, one file per face. It names the family in the
+config's `fontFamily`, which the attribute output writes as `font-family` on the SVG and on each label:
+
+```csharp
+var faces = new[] { "IBMPlexSans-Regular.ttf", "IBMPlexSans-Bold.ttf" }.Select(File.ReadAllBytes);
+var measurer = FontFileTextMeasurer.FromBytes("IBM Plex Sans", faces);
+var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes, SiteConfig = MermaidValue.FromEntries(new() { ["fontFamily"] = MermaidValue.FromString("IBM Plex Sans") }) }, textMeasurer: measurer);
+```
+
+`FontFileTextMeasurer.FromStreams` reads streams instead. STM opens no file and downloads nothing. A file that is not a
+TrueType or OpenType font, or is truncated or corrupted, throws `InvalidDataException`. A variable font is measured at
+its default instance.
