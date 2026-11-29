@@ -389,6 +389,8 @@ palette colours of `paletteColor` in `svgDraw.js`.
 `src/SplashTheMusical/Diagrams/XyChart` ports `packages/mermaid/src/diagrams/xychart`: the lexer and grammar of
 `parser/xychart.jison`, the data of `xychartDb.ts` and the check of `xychartRenderer.ts`'s `draw` on a chart with no
 plot.
+`XyChartLayout.cs` and `XyChartDrawnAxis.cs` port the components and the orchestrator of `chartBuilder`, and
+`XyChartRenderer.cs` the drawing of `xychartRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Gantt` ports `packages/mermaid/src/diagrams/gantt`: the lexer and grammar of
 `parser/gantt.jison` and the actions, `getTasks`, `compileTasks`, `getStartDate`, `getEndDate`, `parseDuration`,
 `checkTaskDates`, `fixTaskDates` and `isInvalidDate` of `ganttDb.js`.
@@ -464,6 +466,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## d3-scale and d3-array
+
+`src/SplashTheMusical/Diagrams/XyChart/XyChartScales.cs` ports the linear and band scales of
+[d3/d3-scale](https://github.com/d3/d3-scale) 4.0.3 and the `ticks` of [d3/d3-array](https://github.com/d3/d3-array)
+3.2.5.
+
+```
+Copyright 2010-2026 Mike Bostock (d3-scale)
+Copyright 2010-2026 Mike Bostock (d3-array)
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
 ```
 
 ## Libre Franklin
