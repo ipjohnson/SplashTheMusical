@@ -6,9 +6,10 @@ namespace SplashTheMusical.Diagrams.Pie;
 
 /// <summary>The pie chart's styles: the rules of <c>getStyles</c> in <c>pieStyles.ts</c>, filled from the theme variables.</summary>
 /// <remarks>
-/// <c>scale</c> and <c>transition-duration</c> are outside the allowlist of <see cref="CssDeclaration"/>, so the
-/// highlight rules keep only their <c>opacity</c>. <see cref="PieRenderer"/> gives a highlighted slice the scale as a
-/// <c>transform</c>, which a hovered slice does not get. A declaration whose theme variable is missing or outside
+/// <c>scale</c> is outside the allowlist of <see cref="CssDeclaration"/>, so the <c>highlighted</c> rule keeps only its
+/// <c>opacity</c>, and <see cref="PieRenderer"/> gives a highlighted slice the scale as a <c>transform</c>. The
+/// <c>.pieCircle.highlightedOnHover:hover</c> rule is left out, because the attribute output matches no
+/// <c>:hover</c>, so a hovered slice keeps its class and changes nothing. A declaration whose theme variable is missing or outside
 /// <see cref="CssDeclaration"/>'s grammar is left out, as mermaid.js's stylis drops an empty one.
 /// </remarks>
 internal static class PieStyles
@@ -24,7 +25,6 @@ internal static class PieStyles
 		[
 			Rule(".pieCircle", Theme("stroke", "pieStrokeColor"), Theme("stroke-width", "pieStrokeWidth"), Theme("opacity", "pieOpacity")),
 			Rule(".pieCircle.highlighted", Fixed("opacity", "1")),
-			Rule(".pieCircle.highlightedOnHover:hover", Fixed("opacity", "1")),
 			Rule(".pieOuterCircle", Theme("stroke", "pieOuterStrokeColor"), Theme("stroke-width", "pieOuterStrokeWidth"), Fixed("fill", "none")),
 			Rule(".pieTitleText", Fixed("text-anchor", "middle"), Theme("font-size", "pieTitleTextSize"), Theme("fill", "pieTitleTextColor"), Theme("font-family", "fontFamily")),
 			Rule(".slice", Theme("font-family", "fontFamily"), Theme("fill", "pieSectionTextColor"), Theme("font-size", "pieSectionTextSize")),
