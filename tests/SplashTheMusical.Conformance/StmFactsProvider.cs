@@ -147,7 +147,9 @@ public sealed class StmFactsProvider : IFactsProvider
 		}
 		else if (document is XyChartDocument xyChart)
 		{
-			XyChartFacts.Add(facts, xyChart, config);
+			XyChartFacts.Add(facts, xyChart, config, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = XyChartFacts.Boxes(boxes, xyChart, new XyChartModule().Layout(xyChart, context), config, TextMeasurer.Default);
 		}
 		else if (document is GanttDocument gantt)
 		{

@@ -66,7 +66,11 @@ public static class MermaidText
 	/// hyphenates a word wider than that with <see cref="BreakString"/>. A label that already holds a <c>br</c> tag is
 	/// returned as it is.
 	/// </summary>
-	public static string WrapLabel(string label, double maxWidth, in FontSpec font, ITextMeasurer? measurer = null, string joinWith = LineBreak)
+	public static string WrapLabel(string label, double maxWidth, in FontSpec font, ITextMeasurer? measurer = null, string joinWith = LineBreak) =>
+		WrapLabel(label, maxWidth, font, measurer, default, joinWith);
+
+	/// <summary><see cref="WrapLabel(string, double, in FontSpec, ITextMeasurer?, string)"/>, checking the checkpoint before each word and each character it hyphenates.</summary>
+	internal static string WrapLabel(string label, double maxWidth, in FontSpec font, ITextMeasurer? measurer, Checkpoint checkpoint, string joinWith = LineBreak)
 	{
 		if (label.Length == 0 || HasBreaks(label))
 		{
@@ -78,11 +82,12 @@ public static class MermaidText
 		var nextLine = "";
 		foreach (var word in words)
 		{
+			checkpoint.Check();
 			var wordLength = CalculateTextWidth(word + " ", font, measurer);
 			var nextLineLength = CalculateTextWidth(nextLine, font, measurer);
 			if (wordLength > maxWidth)
 			{
-				var (hyphenated, remaining) = BreakString(word, maxWidth, font, measurer);
+				var (hyphenated, remaining) = BreakString(word, maxWidth, font, measurer, "-", checkpoint);
 				completed.Add(nextLine);
 				completed.AddRange(hyphenated);
 				nextLine = remaining;
@@ -113,13 +118,22 @@ public static class MermaidText
 		in FontSpec font,
 		ITextMeasurer? measurer = null,
 		string hyphen = "-"
-	)
+	) => BreakString(word, maxWidth, font, measurer, hyphen, default);
+
+	private static (List<string> HyphenatedStrings, string RemainingWord) BreakString(
+		string word,
+		double maxWidth,
+		in FontSpec font,
+		ITextMeasurer? measurer,
+		string hyphen,
+		Checkpoint checkpoint)
 	{
 		var lines = new List<string>();
 		var current = new StringBuilder();
 		var end = 0;
 		foreach (var character in word.EnumerateRunes())
 		{
+			checkpoint.Check();
 			current.Append(word.AsSpan(end, character.Utf16SequenceLength));
 			end += character.Utf16SequenceLength;
 			var nextLine = current.ToString();

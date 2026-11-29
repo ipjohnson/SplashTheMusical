@@ -19,12 +19,14 @@ namespace SplashTheMusical.Diagrams.C4;
 /// </remarks>
 internal static class C4Renderer
 {
-	public static void Render(C4Layout layout, SvgWriter svg, string svgId)
+	/// <summary>Writes the layout. The checkpoint is checked before each shape, boundary and relationship.</summary>
+	public static void Render(C4Layout layout, SvgWriter svg, string svgId, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		foreach (var drawing in layout.Drawings)
 		{
+			checkpoint.Check();
 			switch (drawing)
 			{
 				case C4ShapeDrawing shape:
@@ -40,6 +42,7 @@ internal static class C4Renderer
 		svg.StartElement("g");
 		foreach (var rel in layout.Rels)
 		{
+			checkpoint.Check();
 			WriteRel(svg, rel, svgId);
 		}
 

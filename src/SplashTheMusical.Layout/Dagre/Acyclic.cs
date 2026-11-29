@@ -8,6 +8,7 @@ internal static class Acyclic
 		var fas = g.Label.Acyclicer == "greedy" ? GreedyFas.Find(g) : DfsFas(g);
 		foreach (var e in fas)
 		{
+			g.Check.Tick();
 			var label = g.Edge(e);
 			g.RemoveEdge(e);
 			label.ForwardName = g.EdgeName(e);
@@ -20,6 +21,7 @@ internal static class Acyclic
 	{
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var label = g.Edge(e);
 			if (label.Reversed)
 			{
@@ -49,6 +51,7 @@ internal static class Acyclic
 			stack.Add(v);
 			foreach (var e in g.OutEdges(v))
 			{
+				g.Check.Tick();
 				var w = g.EdgeW(e);
 				if (stack.Contains(w))
 				{

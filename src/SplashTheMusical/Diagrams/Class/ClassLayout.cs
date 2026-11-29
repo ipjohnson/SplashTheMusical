@@ -79,7 +79,7 @@ internal static class ClassLayoutStep
 		var state = config.State;
 		var flowchart = config.Flowchart;
 		var (measure, data, nodes, edges) = Data(document, context);
-		var dagre = new FlowchartDagre(measure, FlowchartDagre.ClassDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
+		var dagre = new FlowchartDagre(measure, FlowchartDagre.ClassDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
 		FlowchartDrawing root;
 		try
 		{
@@ -148,7 +148,7 @@ internal static class ClassLayoutStep
 	private static (FlowchartMeasure Measure, ClassData Data, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(ClassDocument document, DiagramRenderContext context)
 	{
 		var config = context.Config;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null));
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null), context.Checkpoint);
 		var data = ClassData.From(document);
 		var (nodes, edges) = Get(data, config, measure.Look);
 		return (measure, data, nodes, edges);

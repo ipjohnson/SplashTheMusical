@@ -48,6 +48,7 @@ internal static class GreedyFas
 			{
 				for (var i = buckets.Length - 2; i > 0; --i)
 				{
+					g.Check.Tick();
 					entry = buckets[i].Dequeue();
 					if (entry is not null)
 					{
@@ -63,6 +64,7 @@ internal static class GreedyFas
 
 	private static void RemoveNode(Graph<Entry, Weight> g, Bucket[] buckets, int zeroIdx, Entry entry, List<(int V, int W)>? results)
 	{
+		g.Check.Tick();
 		foreach (var edge in g.InEdges(entry.Handle))
 		{
 			var weight = g.Edge(edge).Value;
@@ -85,12 +87,13 @@ internal static class GreedyFas
 
 	private static (Graph<Entry, Weight> Graph, Bucket[] Buckets, int ZeroIdx) BuildState(LayoutGraph g)
 	{
-		var fasGraph = new Graph<Entry, Weight>();
+		var fasGraph = new Graph<Entry, Weight> { Check = g.Check };
 		double maxIn = 0;
 		double maxOut = 0;
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var entry = new Entry(v);
 			entry.Handle = fasGraph.SetNode(g.Name(v), entry);
 		}
@@ -98,6 +101,7 @@ internal static class GreedyFas
 		// Sums the weights of a pair's multi-edges into one edge of fasGraph.
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var v = fasGraph.NodeHandle(g.Name(g.EdgeV(e)));
 			var w = fasGraph.NodeHandle(g.Name(g.EdgeW(e)));
 			var existing = fasGraph.FindEdge(v, w);

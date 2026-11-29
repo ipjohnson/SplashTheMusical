@@ -33,6 +33,6 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	public override void Render(SequenceDocument document, SequenceLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		SequenceRenderer.Render(layout, svg, context.SvgId);
+		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint);
 	}
 }

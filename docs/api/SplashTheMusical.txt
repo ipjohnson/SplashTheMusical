@@ -1938,7 +1938,6 @@ public sealed class XyChartDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class XyChartLayout : DiagramLayout
-  public XyChartLayout()
 public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
   public XyChartModule()
   public override XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

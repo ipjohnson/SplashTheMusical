@@ -10,6 +10,7 @@ internal static class BorderSegments
 	{
 		void Dfs(int v)
 		{
+			g.Check.Tick();
 			foreach (var child in g.Children(v))
 			{
 				Dfs(child);
@@ -23,6 +24,7 @@ internal static class BorderSegments
 				node.BorderRight = new int[length];
 				for (var i = 0; i < length; i++)
 				{
+					g.Check.Tick();
 					AddBorderNode(g, "borderLeft", "_bl", v, node.BorderLeft, i, node.MinRank + i);
 					AddBorderNode(g, "borderRight", "_br", v, node.BorderRight, i, node.MinRank + i);
 				}

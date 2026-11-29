@@ -20,6 +20,7 @@ internal static class FeasibleTree
 			var delta = t.Contains(g.EdgeV(edge)) ? Rank.Slack(g, edge) : -Rank.Slack(g, edge);
 			foreach (var v in t.Graph.Nodes())
 			{
+				g.Check.Tick();
 				g.Node(t.Graph.Node(v).G).Rank += delta;
 			}
 		}
@@ -43,6 +44,7 @@ internal static class FeasibleTree
 
 			foreach (var e in g.NodeEdges(v))
 			{
+				g.Check.Tick();
 				var edgeV = g.EdgeV(e);
 				var w = v == edgeV ? g.EdgeW(e) : edgeV;
 				var slack = Rank.Slack(g, e);
@@ -57,6 +59,7 @@ internal static class FeasibleTree
 
 		foreach (var v in t.Graph.Nodes())
 		{
+			g.Check.Tick();
 			Dfs(t.Graph.Node(v).G);
 		}
 
@@ -94,6 +97,7 @@ internal static class FeasibleTree
 		var bestSlack = double.NaN;
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			if (t.Contains(g.EdgeV(e)) != t.Contains(g.EdgeW(e)))
 			{
 				var slack = Rank.Slack(g, e);
@@ -121,11 +125,12 @@ internal sealed class SpanningTree
 	public SpanningTree(LayoutGraph g)
 	{
 		_g = g;
+		Graph = new(directed: false) { Check = g.Check };
 		_handles = new int[g.NodeHandleCount];
 		Array.Fill(_handles, -1);
 	}
 
-	public Graph<TreeNode, TreeEdge> Graph { get; } = new(directed: false);
+	public Graph<TreeNode, TreeEdge> Graph { get; }
 
 	/// <summary>The tree's nodes by their lim, which <see cref="NetworkSimplex.InitLowLimValues"/> sets.</summary>
 	public int[] ByLim { get; set; } = [];

@@ -45,7 +45,15 @@ internal sealed class FlowchartMeasure
 	/// The <c>wrappingWidth</c> and <c>minWidth</c> the diagram's <c>getData</c> gives its nodes, or <c>null</c> for
 	/// <c>flowchart.wrappingWidth</c> and <c>flowchart.minNodeWidth</c>.
 	/// </param>
-	public FlowchartMeasure(MermaidConfig config, string svgId, string diagramType, ITextMeasurer measurer, IReadOnlyList<FlowchartClass>? classes = null, (double? WrappingWidth, double? MinNodeWidth)? nodeLabels = null)
+	/// <param name="checkpoint">The checkpoint of the render, which <see cref="Font"/> carries to the label wrapping.</param>
+	public FlowchartMeasure(
+		MermaidConfig config,
+		string svgId,
+		string diagramType,
+		ITextMeasurer measurer,
+		IReadOnlyList<FlowchartClass>? classes = null,
+		(double? WrappingWidth, double? MinNodeWidth)? nodeLabels = null,
+		Checkpoint checkpoint = default)
 	{
 		foreach (var definition in classes ?? [])
 		{
@@ -69,7 +77,7 @@ internal sealed class FlowchartMeasure
 		Padding = Truthy(config.Flowchart.Padding) ? config.Flowchart.Padding!.Value : 8;
 		var family = ThemeString(config, "fontFamily") ?? config.FontFamily ?? "\"trebuchet ms\", verdana, arial, sans-serif";
 		var size = ParseFontSize(ThemeString(config, "fontSize")) ?? config.FontSize ?? 16;
-		Font = new FlowchartFont(measurer, family.TrimEnd(';'), size);
+		Font = new FlowchartFont(measurer, family.TrimEnd(';'), size) { Checkpoint = checkpoint };
 		_themeRadius = ParseFontSize(ThemeString(config, "radius"));
 		_colors = new ShapeColors(ThemeString(config, "lineColor"), ThemeString(config, "mainBkg"), ThemeString(config, "nodeBorder"), ThemeString(config, "stateBorder"));
 		ColorSlots = FlowchartStyles.IsColorTheme(config) ? FlowchartStyles.PaletteLength(config) : 0;
@@ -257,7 +265,7 @@ internal sealed class FlowchartMeasure
 	/// <summary>Sizes the edge's label, which dagre makes room for. An SVG label has a background 2 wider on each side.</summary>
 	public void Edge(FlowEdge edge)
 	{
-		var font = EdgeLabelFontSize is { } size ? new FlowchartFont(Font.Measurer, Font.Family, size) : Font;
+		var font = EdgeLabelFontSize is { } size ? new FlowchartFont(Font.Measurer, Font.Family, size) { Checkpoint = Font.Checkpoint } : Font;
 		var box = EdgeHtmlLabels
 			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(edge.Label, edge.LabelType, true, _markdownAutoWrap), font, DefaultWrapWidth, 0, true)
 			: FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(edge.Label, edge.LabelType), font, DefaultWrapWidth, 0, edge.Label.Length > 0);
