@@ -2,7 +2,7 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// STM draws every corpus case it draws in the stylesheet output in <see cref="SvgOutput.Attributes"/> too, and the
-/// sanitizer keeps that output unchanged. It has no style element and no filter.
+/// sanitizer keeps that output unchanged. It has no style element, no filter, no marker and no marker attribute.
 /// </summary>
 public class AttributeOutputCorpusTests
 {
@@ -48,6 +48,11 @@ public class AttributeOutputCorpusTests
 			if (svg.Contains("<style", StringComparison.Ordinal) || svg.Contains("<filter", StringComparison.Ordinal) || svg.Contains(" filter=", StringComparison.Ordinal))
 			{
 				problems.Add($"{name}: it has a style element or a filter");
+			}
+
+			if (svg.Contains("<marker", StringComparison.Ordinal) || svg.Contains(" marker-", StringComparison.Ordinal))
+			{
+				problems.Add($"{name}: it has a marker element or a marker attribute");
 			}
 		}
 

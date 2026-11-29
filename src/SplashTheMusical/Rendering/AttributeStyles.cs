@@ -19,6 +19,26 @@ internal sealed class AttributeStyles
 
 	private static readonly ComputedStyle Initial = new();
 
+	// The inherited properties whose written value is the value the cascade gives, as Outputs converts it.
+	private static readonly Property[] InheritedSimple =
+	[
+		Property.StrokeWidth, Property.StrokeLinecap, Property.StrokeLinejoin, Property.StrokeMiterlimit, Property.FillRule,
+		Property.FontFamily, Property.TextAnchor, Property.Visibility,
+	];
+
+	// Every inherited property the attribute output writes.
+	private static readonly Property[] Inherited =
+	[
+		Property.Fill, Property.FillOpacity, Property.Stroke, Property.StrokeOpacity, Property.StrokeDasharray, Property.FontSize,
+		Property.FontWeight, .. InheritedSimple,
+	];
+
+	// The marker attributes, which the attribute output does not write: SvgWriter draws the markers instead.
+	private static readonly HashSet<string> MarkerAttributes = new(StringComparer.Ordinal)
+	{
+		"marker-start", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient",
+	};
+
 	private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<Candidate>> _byType = new(StringComparer.Ordinal);
@@ -29,7 +49,7 @@ internal sealed class AttributeStyles
 	private readonly string?[] _outputs = new string?[PropertyCount];
 	private string _svgId = string.Empty;
 
-	private enum Property
+	internal enum Property
 	{
 		Fill,
 		FillOpacity,
@@ -157,7 +177,7 @@ internal sealed class AttributeStyles
 			{
 				TakeOutput(output, property);
 			}
-			else if (name is "filter" || (nested && name is "x" or "y" or "width" or "height" or "viewBox" or "preserveAspectRatio" or "transform"))
+			else if (name is "filter" || MarkerAttributes.Contains(name) || (nested && name is "x" or "y" or "width" or "height" or "viewBox" or "preserveAspectRatio" or "transform"))
 			{
 				// No filter is written, by decision 2 of docs/looks-and-svg-writers.md. A nested svg's viewport becomes a
 				// transform, because flutter_svg draws a nested svg as nothing.
@@ -183,6 +203,22 @@ internal sealed class AttributeStyles
 		}
 
 		return nested ? "g" : element.Name;
+	}
+
+	/// <summary>
+	/// Adds the attributes that give an element drawn under <paramref name="context"/> the inherited values of
+	/// <paramref name="style"/>: each one whose written value differs. A marker's shapes are drawn this way, because
+	/// they inherit from the marker and not from the element that names it.
+	/// </summary>
+	public static void Restore(ComputedStyle style, ComputedStyle context, List<KeyValuePair<string, string>> output)
+	{
+		foreach (var property in Inherited)
+		{
+			if (style.Written(property) is { } value && value != context.Written(property))
+			{
+				output.Add(new(AttributeName(property), value));
+			}
+		}
 	}
 
 	private void TakeOutput(List<KeyValuePair<string, string>> output, Property property)
@@ -369,6 +405,13 @@ internal sealed class AttributeStyles
 		Simple(Property.TextDecoration, "none", value => value);
 		Simple(Property.Display, "inline", value => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
 		Simple(Property.Visibility, "visible", value => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
+		foreach (var property in InheritedSimple)
+		{
+			if (Specified(property))
+			{
+				style.SetWritten(property, _outputs[(int)property]);
+			}
+		}
 
 		// stop-color and stop-opacity are not inherited, so an alpha goes to stop-opacity on the same element.
 		var stopColor = Specified(Property.StopColor) ? Paint.Parse(IsInitial(Value(Property.StopColor)!) ? "#000000" : Value(Property.StopColor)!, style.Color) : (Paint?)null;
@@ -768,8 +811,86 @@ internal sealed class ComputedStyle
 
 	public string WrittenFontWeight { get; set; } = "400";
 
+	public string? WrittenStrokeWidth { get; set; } = "1";
+
+	public string? WrittenLinecap { get; set; } = "butt";
+
+	public string? WrittenLinejoin { get; set; } = "miter";
+
+	public string? WrittenMiterlimit { get; set; } = "4";
+
+	public string? WrittenFillRule { get; set; } = "nonzero";
+
+	public string? WrittenFontFamily { get; set; }
+
+	public string? WrittenTextAnchor { get; set; } = "start";
+
+	public string? WrittenVisibility { get; set; } = "visible";
+
+	/// <summary>The value a viewer derives for an inherited property, as the attribute output writes it.</summary>
+	public string? Written(AttributeStyles.Property property) => property switch
+	{
+		AttributeStyles.Property.Fill => WrittenFill,
+		AttributeStyles.Property.FillOpacity => WrittenFillOpacity,
+		AttributeStyles.Property.Stroke => WrittenStroke,
+		AttributeStyles.Property.StrokeOpacity => WrittenStrokeOpacity,
+		AttributeStyles.Property.StrokeDasharray => WrittenDashes,
+		AttributeStyles.Property.FontSize => WrittenFontSize,
+		AttributeStyles.Property.FontWeight => WrittenFontWeight,
+		AttributeStyles.Property.StrokeWidth => WrittenStrokeWidth,
+		AttributeStyles.Property.StrokeLinecap => WrittenLinecap,
+		AttributeStyles.Property.StrokeLinejoin => WrittenLinejoin,
+		AttributeStyles.Property.StrokeMiterlimit => WrittenMiterlimit,
+		AttributeStyles.Property.FillRule => WrittenFillRule,
+		AttributeStyles.Property.FontFamily => WrittenFontFamily,
+		AttributeStyles.Property.TextAnchor => WrittenTextAnchor,
+		AttributeStyles.Property.Visibility => WrittenVisibility,
+		_ => throw new ArgumentOutOfRangeException(nameof(property), property, "Not an inherited property the attribute output tracks."),
+	};
+
+	public void SetWritten(AttributeStyles.Property property, string? value)
+	{
+		switch (property)
+		{
+			case AttributeStyles.Property.StrokeWidth:
+				WrittenStrokeWidth = value;
+				break;
+			case AttributeStyles.Property.StrokeLinecap:
+				WrittenLinecap = value;
+				break;
+			case AttributeStyles.Property.StrokeLinejoin:
+				WrittenLinejoin = value;
+				break;
+			case AttributeStyles.Property.StrokeMiterlimit:
+				WrittenMiterlimit = value;
+				break;
+			case AttributeStyles.Property.FillRule:
+				WrittenFillRule = value;
+				break;
+			case AttributeStyles.Property.FontFamily:
+				WrittenFontFamily = value;
+				break;
+			case AttributeStyles.Property.TextAnchor:
+				WrittenTextAnchor = value;
+				break;
+			case AttributeStyles.Property.Visibility:
+				WrittenVisibility = value;
+				break;
+			default:
+				throw new ArgumentOutOfRangeException(nameof(property), property, "Not a property whose written value is set as it is.");
+		}
+	}
+
 	public ComputedStyle Copy() => new()
 	{
+		WrittenStrokeWidth = WrittenStrokeWidth,
+		WrittenLinecap = WrittenLinecap,
+		WrittenLinejoin = WrittenLinejoin,
+		WrittenMiterlimit = WrittenMiterlimit,
+		WrittenFillRule = WrittenFillRule,
+		WrittenFontFamily = WrittenFontFamily,
+		WrittenTextAnchor = WrittenTextAnchor,
+		WrittenVisibility = WrittenVisibility,
 		Fill = Fill,
 		Stroke = Stroke,
 		FillOpacity = FillOpacity,

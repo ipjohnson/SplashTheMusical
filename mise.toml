@@ -156,7 +156,7 @@ env = { STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheAttributeOutputWhenAsked"'
 
 [tasks.same-picture]
-description = "Rasterize STM's stylesheet output and attribute output of each corpus case in Chromium, and fail when a case without markers or baseline attributes scores under 0.99"
+description = "Rasterize STM's stylesheet output and attribute output of each corpus case in Chromium, and fail when a case without baseline attributes scores under 0.99"
 usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic. Each is drawn side by side whatever its score" default=""'
 env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg" }
 run = [
@@ -170,6 +170,13 @@ description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.tx
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   "node tools/oracle/cascade-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Cascade/cases.txt tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt",
+]
+
+[tasks.marker-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases MarkerTests checks"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/marker-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Markers/cases.txt tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt",
 ]
 
 [tasks.raster]

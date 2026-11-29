@@ -695,9 +695,9 @@ node tools/oracle/same-picture.mjs <corpus> <stylesheet-svg-dir> <attribute-svg-
 ```
 
 The attribute output draws no shadow and no animation, so every element of the stylesheet output gets `filter: none`
-and `animation: none` as inline `!important` styles before it is drawn. Until the design's steps 3 and 4 draw markers
-as shapes and fold baselines into `y`, a case is scored only when its stylesheet output has no `marker-start`,
-`marker-mid` or `marker-end`, no `dominant-baseline` or `alignment-baseline` and no `dy` in `em`. With
+and `animation: none` as inline `!important` styles before it is drawn. Until the design's step 4 folds baselines into
+`y`, a case is scored only when its stylesheet output has no `dominant-baseline` or `alignment-baseline` and no `dy`
+in `em`. With
 `STM_SAME_PICTURE_ALL=1` the other cases are scored too and reported as `report`, without failing the run. With
 `STM_RASTER_CASES` only the named cases are scored, and each is drawn side by side.
 
@@ -712,3 +712,10 @@ compares the attribute output's cascade with. `mise run cascade-fixture` runs it
 output draws it, with its rules scoped under the SVG's id. A value is written in the attribute output's terms: a
 colour as `#rrggbb` with its alpha times the opacity property, a length as a number of pixels, and the dash array with
 its offset after a `|`.
+
+## The marker fixture
+
+`marker-fixture.mjs` writes Chromium's ends of the elements in `tests/SplashTheMusical.Tests/Fixtures/Markers/cases.txt`
+to `ends.txt` beside it, which `MarkerTests` compares `MarkerEnds` with. `mise run marker-fixture` runs it. A line holds
+the case, `start` or `end`, the point `getPointAtLength` gives at that end, and the direction in degrees of the chord of
+length 0.05 into that end. `getPointAtLength` works in single precision, so a shorter chord gives a noisier angle.
