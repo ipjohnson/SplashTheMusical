@@ -26,6 +26,7 @@ public static class DocumentGenerators
 		new("pie", PieGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("xychart", XyChartGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("gantt", GanttGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("quadrant", QuadrantGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 
 	/// <summary>The names of <see cref="All"/>, for TUnit's <c>MethodDataSource</c>.</summary>

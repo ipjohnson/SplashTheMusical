@@ -1541,6 +1541,57 @@ public sealed class PieSection
   public double Value { get; set; }
   public string Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.Quadrant
+public sealed class QuadrantAxis : QuadrantStatement
+  public QuadrantAxis(QuadrantAxisKind axis, string start)
+  public QuadrantAxisKind Axis { get; }
+  public bool Arrow { get; init; }
+  public string Start { get; }
+  public string? End { get; init; }
+public enum QuadrantAxisKind : int
+  X = 0
+  Y = 1
+public sealed class QuadrantBuilder
+  public QuadrantBuilder Point(string text, double x, double y, params string[] styles)
+  public QuadrantBuilder Point(string text, string? className, double x, double y, params string[] styles)
+  public QuadrantBuilder Quadrant(int quadrant, string text)
+  public QuadrantBuilder XAxis(string left, string? right = null)
+  public QuadrantBuilder YAxis(string bottom, string? top = null)
+  public QuadrantBuilder(string? title = null)
+  public QuadrantDocument Build()
+public sealed class QuadrantClassDef : QuadrantStatement
+  public List<string> Styles { get; }
+  public QuadrantClassDef(string name, List<string> styles)
+  public string Name { get; }
+public sealed class QuadrantDocument : MermaidDocument
+  public List<QuadrantStatement> Statements { get; init; }
+  public QuadrantDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class QuadrantLabel : QuadrantStatement
+  public QuadrantLabel(int quadrant, string text)
+  public int Quadrant { get; }
+  public string Text { get; }
+public sealed class QuadrantLayout : DiagramLayout
+  public QuadrantLayout()
+public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
+  public QuadrantModule()
+  public override QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override QuadrantLayout Layout(QuadrantDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(QuadrantDocument document, StringBuilder output)
+public sealed class QuadrantPoint : QuadrantStatement
+  public List<string> Styles { get; init; }
+  public QuadrantPoint(string text, string x, string y)
+  public string Text { get; }
+  public string X { get; }
+  public string Y { get; }
+  public string? ClassName { get; init; }
+public abstract class QuadrantStatement
+  protected QuadrantStatement()
+
 namespace SplashTheMusical.Diagrams.Requirement
 public sealed class RequirementBuilder
   public RequirementBuilder Element(string name, string? type = null, string? docRef = null)

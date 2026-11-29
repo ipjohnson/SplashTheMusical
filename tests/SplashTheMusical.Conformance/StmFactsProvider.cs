@@ -10,6 +10,7 @@ using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
+using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
@@ -148,6 +149,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is GanttDocument gantt)
 		{
 			GanttFacts.Add(facts, gantt, svg);
+		}
+		else if (document is QuadrantDocument quadrant)
+		{
+			QuadrantFacts.Add(facts, quadrant, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
