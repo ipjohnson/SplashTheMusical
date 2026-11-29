@@ -39,7 +39,7 @@ block/e2e-block-nightly-check-block-types-3-stadium	fail
 block/e2e-block-nightly-check-block-types-4-lean-right-lean-left-trapezoid-and-inv-trapezoid	pass
 block/e2e-block-nightly-check-composite-block-with-a-set-width-f-should-use-the-available-space	pass
 block/e2e-block-nightly-check-edge-without-arrow-syntax-should-render-with-no-arrowheads	pass
-block/e2e-block-nightly-check-edges-should-handle-labels	fail
+block/e2e-block-nightly-check-edges-should-handle-labels	pass
 block/e2e-block-nightly-check-should-align-block-widths-and-handle-columns-statement-in-sub-blocks	pass
 block/e2e-block-nightly-check-should-align-block-widths-and-handle-columns-statements-in-deeper-sub-blocks-then-1-level	pass
 block/e2e-block-nightly-check-should-calculate-the-block-widths	pass
@@ -103,7 +103,7 @@ block/parser-block-004	pass
 block/parser-block-005	pass
 block/parser-block-006	pass
 block/parser-block-007	pass
-block/parser-block-008	fail
+block/parser-block-008	pass
 block/parser-block-009	pass
 block/parser-block-010	pass
 block/parser-block-011	pass
