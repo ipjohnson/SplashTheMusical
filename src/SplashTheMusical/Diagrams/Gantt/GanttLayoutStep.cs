@@ -35,7 +35,15 @@ internal static class GanttLayoutStep
 		var now = LocalTime(context.Now);
 		var db = GanttDb.ResolveOrRefuse(document, now);
 		var step = new Step(document, db, config, context, now);
-		return step.Run();
+		try
+		{
+			return step.Run();
+		}
+		catch (GanttScriptException e)
+		{
+			// drawExcludeDays formats each day in the dateFormat, which throws on a token whose dayjs plugin mermaid does not load.
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
+		}
 	}
 
 	/// <summary>The wall-clock time of <paramref name="now"/> in its offset, which <see cref="JsDate"/> reads as local time.</summary>

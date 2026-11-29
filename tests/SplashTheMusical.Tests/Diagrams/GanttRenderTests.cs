@@ -119,6 +119,22 @@ public class GanttRenderTests
 		Verify(() => Count(excluded, "class=\"exclude-range\"") >= 2);
 	}
 
+	[Test]
+	public void AnExcludedDayInAFormatDayjsCannotWriteRefusesTheChart()
+	{
+		// mermaid.js's drawExcludeDays formats each day in the dateFormat, and dayjs throws on its w token.
+		const string Source = """
+			gantt
+			  dateFormat  YYYY-MM-DD HH:with:ss
+			  excludes    weekends
+			  weekend friday
+			  section     Section
+			  A task      :a1, 2025-07-04 20:30:30, 2025-07-08 10:30:30
+			  Another task:after a1, 20h
+			""";
+		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(Source, new RenderOptions { Now = Day }));
+	}
+
 	private static string Render(string source, DateTimeOffset? now = null) =>
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Now = now ?? Day }));
 
