@@ -22,9 +22,9 @@ public class CorpusTests
 		var corpus = Directory.CreateTempSubdirectory("stm-corpus-").FullName;
 		try
 		{
-			var accepted = Copy(corpus, Path.Combine("pie", "docs-pie-001"));
-			var refused = Copy(corpus, Path.Combine("pie", "parser-pie-010"));
-			var untouched = Copy(corpus, Path.Combine("flowchart", "docs-flowchart-001"));
+			var accepted = Copy(corpus, "pie/docs-pie-001");
+			var refused = Copy(corpus, "pie/parser-pie-010");
+			var untouched = Copy(corpus, "flowchart/docs-flowchart-001");
 			var corpusProblems = CorpusCheck.Problems(corpus, CorpusCheck.PinnedMermaid());
 			Verify(corpusProblems.Count == 0, $"{string.Join('\n', corpusProblems)}");
 
