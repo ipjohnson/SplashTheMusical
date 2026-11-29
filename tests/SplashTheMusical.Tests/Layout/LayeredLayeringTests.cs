@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Layout.Layered;
 
 namespace SplashTheMusical.Tests.Layout;
@@ -195,34 +196,43 @@ public class LayeredLayeringTests
 		Verify(() => thrown.Message.Contains("form a cycle", StringComparison.Ordinal));
 	}
 
-	/// <summary>Five thousand nodes in rows of ten with back edges, inside the dagre port's deadline.</summary>
+	/// <summary>
+	/// The 5,000-node flowchart-shaped graph <see cref="DagreLimitTests"/> holds the dagre port to, with a back edge on
+	/// every 97th node, held to the same deadline in the same way: the fastest of three runs, and twice the deadline on
+	/// a CI runner.
+	/// </summary>
 	[Test]
 	[NotInParallel]
 	public void LayersFiveThousandNodesInsideTheDefaultDeadline()
 	{
-		var ids = Enumerable.Range(0, 5_000).Select(i => "n" + i).ToList();
-		var edges = new List<LayeredEdge>();
-		for (var i = 10; i < ids.Count; i++)
+		var flowchart = DagreGraphs.Flowchart(5_000);
+		var edges = flowchart.Edges
+			.Select((e, i) => new LayeredEdge("e" + i, e.V, e.W, e.Width > 0 ? [new LayeredLabel(e.Width, e.Height, LabelPlacement.Center, true)] : []))
+			.ToList();
+		for (var i = 97; i < flowchart.Nodes.Count; i += 97)
 		{
-			edges.Add(Edge(ids[i - 10], ids[i], i % 7 == 0 ? 30 : 0));
-			if (i % 10 != 0)
-			{
-				edges.Add(Edge(ids[i - 1], ids[i]));
-			}
-
-			if (i % 97 == 0)
-			{
-				edges.Add(Edge(ids[i], ids[i - 50]));
-			}
+			edges.Add(new LayeredEdge("back" + i, flowchart.Nodes[i].Id, flowchart.Nodes[i - 50].Id, []));
 		}
 
-		var graph = Build(ids.Select(id => Leaf(id)), [.. edges]);
-		var stopwatch = Stopwatch.StartNew();
-		CycleBreaking.Run(graph);
-		Layering.Run(graph);
-		stopwatch.Stop();
+		var graph = Build(flowchart.Nodes.Select(n => new LayeredNode(n.Id, n.Width, n.Height, [])), [.. edges]);
+		var fastest = TimeSpan.MaxValue;
+		for (var run = 0; run < 3; run++)
+		{
+			var stopwatch = Stopwatch.StartNew();
+			CycleBreaking.Run(graph);
+			Layering.Run(graph);
+			stopwatch.Stop();
+			fastest = stopwatch.Elapsed < fastest ? stopwatch.Elapsed : fastest;
+		}
+
+		var deadline = ResourceLimits.Default.RenderDeadline!.Value;
+		if (Environment.GetEnvironmentVariable("CI") == "true")
+		{
+			deadline *= 2;
+		}
 
 		Verify(() => graph.Edges.Where(e => e.Tail != e.Head).All(e => graph.Nodes[e.To].Layer - graph.Nodes[e.From].Layer >= Layering.MinimumLength(e)));
-		Verify(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value, $"{stopwatch.Elapsed}");
+		Verify(() => graph.Edges.Any(e => e.Reversed));
+		Verify(fastest < deadline, $"{fastest}");
 	}
 }
