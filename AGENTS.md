@@ -29,7 +29,7 @@ mise run baseline          # rewrite docs/layered-layout/baseline.md, the dagre 
 mise run elk-survey        # rewrite docs/layered-layout/corpus-survey.md, the ELK options and graph features of the .elk.txt files
 mise run elk-probe [options] <graph file>  # the pinned elkjs's layout of a graph file in the .elk.txt format; --help names the stage pins
 mise run elk-diff [graphs] [seed]          # seeded random graphs through ELK and the dagre port, smallest differing graphs in .artifacts/elk-diff
-mise run elk-spikes        # the stage spikes of docs/layered-layout/design.md on the recordings, in .artifacts/elk-spikes
+mise run stages            # rewrite docs/layered-layout/stages.md, each stage measure of docs/layered-layout/design.md on the recordings
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
@@ -182,9 +182,12 @@ runs, sends seeded random graphs from `ElkDifferential.Generate` to the probe th
 dagre port, scores them with `ElkLayoutComparer`, and shrinks each graph they differ on with `Minimizer.DeltaDebug`.
 
 [docs/layered-layout/design.md](docs/layered-layout/design.md) is the engine's design: its stages, each stage's
-measure, floor and target, and the rollout steps. `ElkStageSpikes` holds its spikes, which score each stage's approach
-with the stages before it taken from ELK's recorded result. `ElkStageSpikeTests.RunsWhenAsked`, which `mise run
-elk-spikes` runs, writes their shares to `.artifacts/elk-spikes/report.md`. The probe graphs the design learned rules
+measure, floor and target, and the rollout steps. `ElkStageComparer` in `tests/SplashTheMusical.Conformance` holds one
+measure per stage. A measure builds the stage's input from ELK's recorded result through `ElkStageCase`, so the stages
+before it are held still, and scores the stage's output alone. An `ElkStageEntry` is one approach to a stage.
+`ElkStageSpikes.Entries` holds the design's spikes, and each rollout step adds its engine stage as an entry.
+`ElkStageComparerTests` fails when `docs/layered-layout/stages.md`, which `mise run stages` rewrites, differs from the
+entries' scores, and when a spike's shares differ from the design's appendix. The probe graphs the design learned rules
 from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for

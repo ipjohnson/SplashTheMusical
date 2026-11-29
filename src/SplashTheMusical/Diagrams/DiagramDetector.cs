@@ -104,6 +104,7 @@ internal static class DiagramDetector
 			'w' or 'W' when PrefixIgnoreCase(text, "wardley-beta") => "wardley",
 			'c' when Prefix(text, "cynefin-beta") && EndsOrSpace(body, start + "cynefin-beta".Length, colon: true) => "cynefin",
 			'u' when Prefix(text, "usecase-beta") && EndsOrSpace(body, start + "usecase-beta".Length, colon: false) => "usecase",
+			'z' when Prefix(text, "zenuml") => "zenuml",
 			_ => null,
 		};
 	}
