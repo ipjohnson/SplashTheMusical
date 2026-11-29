@@ -90,7 +90,7 @@ internal static class CorpusCheck
 
 		foreach (var file in Directory.EnumerateFiles(corpus, "*.txt", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
 		{
-			var relative = Path.GetRelativePath(corpus, file);
+			var relative = Path.GetRelativePath(corpus, file).Replace('\\', '/');
 			var suffix = new[] { Facts, Boxes, Dagre }.FirstOrDefault(s => relative.EndsWith(s, StringComparison.Ordinal));
 			if (suffix is not null && !known.Contains(relative[..^suffix.Length]))
 			{
