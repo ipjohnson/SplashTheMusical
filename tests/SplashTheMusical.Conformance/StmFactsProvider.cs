@@ -31,6 +31,9 @@ public sealed class StmFactsProvider : IFactsProvider
 		["securityLevel"] = MermaidValue.FromString("strict"),
 	});
 
+	/// <summary>The oracle page's clock, which stops at 2000-01-01 in UTC.</summary>
+	private static readonly RenderOptions OracleRender = new() { Now = GanttFacts.OracleDay };
+
 	private static readonly Mermaid DefaultStm = new(new MermaidOptions { SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
 	private readonly Mermaid _stm;
@@ -54,7 +57,7 @@ public sealed class StmFactsProvider : IFactsProvider
 		string svg;
 		try
 		{
-			svg = _stm.RenderSvg(document);
+			svg = _stm.RenderSvg(document, OracleRender);
 		}
 		catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
 		{
@@ -143,6 +146,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is GanttDocument gantt)
 		{
 			GanttFacts.Add(facts, gantt, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { Now = GanttFacts.OracleDay };
+			canvas = GanttFacts.Boxes(boxes, gantt, new GanttModule().Layout(gantt, context), TextMeasurer.Default);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

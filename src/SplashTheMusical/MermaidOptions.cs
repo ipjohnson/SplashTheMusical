@@ -52,6 +52,13 @@ public sealed record RenderOptions
 	public bool? AllowRemoteImages { get; init; }
 
 	/// <summary>
+	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
+	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
+	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.
+	/// </summary>
+	public DateTimeOffset? Now { get; init; }
+
+	/// <summary>
 	/// The collection the render adds its warnings to, such as an icon no pack has or an image it does not draw.
 	/// Default: none, and the warnings are dropped.
 	/// </summary>
