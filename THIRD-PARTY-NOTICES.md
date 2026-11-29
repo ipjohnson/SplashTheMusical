@@ -351,7 +351,13 @@ THE SOFTWARE.
 participants of `ToCollector.js` and `OrderedParticipants.ts`, the senders and receivers of `Owner.js`, `From.ts`,
 `Origin.js` and `RetContext.js`, the labels of `SignatureText.ts`, the message count of `MessageCollector.ts`, the
 statements of `src/svg/walkStatements.ts`, the comment text of `src/components/Comment/Comment.ts`, and the groups of
-`buildGroups` in `src/svg/buildParticipantGeometry.ts`.
+`buildGroups` in `src/svg/buildParticipantGeometry.ts`. Its layout and renderer port `renderToSvg`: the positions of
+`src/positioning/Coordinates.ts`, `src/positioning/david/DavidEisenstat.ts`, `src/positioning/VerticalCoordinates.ts`,
+the statement view models of `src/positioning/vertical/vm`, `src/positioning/FrameBorder.ts` and
+`src/parser/FrameBuilder.ts`, the geometry of `src/svg/buildGeometry.ts`, `src/svg/buildStatementGeometry.ts`,
+`src/svg/buildFragmentGeometry.ts`, `src/svg/buildParticipantGeometry.ts` and `src/svg/computeReturnDebt.ts`, the
+drawing and styles of `src/svg/renderToSvg.ts` and `src/svg/components`, and the icons of `src/svg/icons.ts`,
+`src/assets/actor.svg` and `src/assets/Robustness_Diagram_*.svg`.
 
 ```
 MIT License
