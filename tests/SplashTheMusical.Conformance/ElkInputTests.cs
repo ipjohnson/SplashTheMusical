@@ -25,7 +25,7 @@ public class ElkInputTests
 	};
 
 	/// <summary>The 1,998 recordings of the five types less the 172 hand-drawn ones.</summary>
-	private const int ComparedCases = 1826;
+	private const int ComparedCases = 1827;
 
 	internal static readonly Lazy<List<ElkInputOutcome>> Outcomes = new(() => ElkInputComparer.Run(CorpusCheck.CorpusRoot));
 
