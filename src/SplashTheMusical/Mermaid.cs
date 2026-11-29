@@ -14,6 +14,7 @@ using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.XyChart;
+using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -87,6 +88,7 @@ public sealed class Mermaid : IMermaid
 			new BlockModule(),
 			new C4Module(),
 			new SequenceModule(),
+			new ZenUmlModule(),
 			new XyChartModule(),
 		]);
 

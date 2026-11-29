@@ -22,6 +22,7 @@ public static class DocumentGenerators
 		new("block", BlockGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("c4", C4Generator.Document.Select(d => (MermaidDocument)d)),
 		new("sequence", SequenceGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("zenuml", ZenUmlGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("xychart", XyChartGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 
