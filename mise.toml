@@ -127,9 +127,13 @@ run = [
 ]
 
 [tasks.stages]
-description = "Write docs/layered-layout/stages.md, every stage measure of docs/layered-layout/design.md on the recordings"
+description = "Write docs/layered-layout/stages/<type>.md, every stage measure of docs/layered-layout/design.md on each type's recordings"
 env = { STM_WRITE_STAGES = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/TheCommittedStagesFileIsTheComparersScore"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/EachCommittedStagesFileIsTheComparersScore"'
+
+[tasks.stage-totals]
+description = "Print the stage table of docs/layered-layout/stages added up over every type"
+run = "node tools/layered-layout/stage-totals.mjs docs/layered-layout/stages"
 
 [tasks.elk-survey]
 description = "Write docs/layered-layout/corpus-survey.md from the committed .elk.txt files"

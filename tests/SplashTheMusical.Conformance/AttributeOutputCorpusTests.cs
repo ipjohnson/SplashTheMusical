@@ -10,14 +10,17 @@ public class AttributeOutputCorpusTests
 	public void EveryCaseDrawsInTheAttributeOutput()
 	{
 		var provider = new StmSvgs.AttributeOutput();
+		var stylesheet = new StmFactsProvider();
 		var problems = new List<string>();
 		var drawn = 0;
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
 		{
+			var source = CorpusComparison.Source(CorpusCheck.CorpusRoot, name);
+			var drawsWithStylesheet = stylesheet.Facts(source).Svg is not null;
 			string? svg;
 			try
 			{
-				svg = provider.Facts(CorpusComparison.Source(CorpusCheck.CorpusRoot, name)).Svg;
+				svg = provider.Facts(source).Svg;
 			}
 			catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException)
 			{
@@ -27,6 +30,11 @@ public class AttributeOutputCorpusTests
 
 			if (svg is null)
 			{
+				if (drawsWithStylesheet)
+				{
+					problems.Add($"{name}: drawn in the stylesheet output and not in the attribute output");
+				}
+
 				continue;
 			}
 
@@ -43,7 +51,7 @@ public class AttributeOutputCorpusTests
 			}
 		}
 
-		Verify(() => drawn == 2919);
+		Verify(() => drawn > 0);
 		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
 	}
 }
