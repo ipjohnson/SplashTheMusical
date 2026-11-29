@@ -71,7 +71,7 @@ pre-release and posts the report to the issue "mermaid.js pre-release canary". `
 versions, and `node --test tools/upstream/versions.test.mjs` tests it. [docs/upstream-updates.md](docs/upstream-updates.md)
 describes the process.
 
-`SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.DependencyModule` ship as packages, at the
+`SplashTheMusical` and `SplashTheMusical.Layout` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
 packs them and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from them alone and runs. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
@@ -82,7 +82,7 @@ because nuget.org refuses a version it has.
 when it differs from the oracle's lock file. Run it after a mermaid upgrade.
 
 The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses its arguments by hand. CI publishes it,
-the DependencyModule sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
+the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
 Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
 `STM_RESULTS_FILE` names, and CI fails when the two differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
@@ -297,11 +297,10 @@ Build output goes to `.artifacts/`.
 
 | Project | Purpose |
 |---|---|
-| `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers. No package dependencies. |
+| `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
-| `src/SplashTheMusical.DependencyModule` | Registers STM in DI: `SplashTheMusicalModule` and `AddSplashTheMusical`. Registration only. |
-| `samples/SplashTheMusical.Sample` | A host that uses the module. CI publishes it with native AOT and runs it. |
+| `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical`. CI publishes it with native AOT and runs it. |
 | `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
@@ -313,7 +312,9 @@ Build output goes to `.artifacts/`.
 
 These come from sections 3 and 6 of the plan. The build and the tests enforce what they can.
 
-- The core has no package dependencies. `src/SplashTheMusical/SplashTheMusical.csproj` has no `PackageReference`.
+- The core's only package dependency is `Microsoft.Extensions.DependencyInjection.Abstractions`, at the lowest
+  version that serves `net10.0`. `ServicesTests` fails on any other `PackageReference` in
+  `src/SplashTheMusical/SplashTheMusical.csproj`.
 - The layout project does not reference the core.
 - Every project under `src` sets `IsAotCompatible` to `true` through `Directory.Build.props`. Trim, AOT and
   single-file warnings are errors.

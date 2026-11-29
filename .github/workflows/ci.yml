@@ -64,11 +64,11 @@ jobs:
           "$stm" version | tee .artifacts/stm-version.txt
           grep -qx "mermaid.js $mermaid" .artifacts/stm-version.txt
 
-      - name: Publish the DependencyModule sample with native AOT
+      - name: Publish the sample with native AOT
         run: dotnet publish samples/SplashTheMusical.Sample -warnaserror -o .artifacts/sample-aot
 
       # It exits with 1 unless IMermaid resolves from the container and renders a diagram.
-      - name: Run the native DependencyModule sample
+      - name: Run the native sample
         shell: bash
         run: ./.artifacts/sample-aot/SplashTheMusical.Sample > /dev/null
 
