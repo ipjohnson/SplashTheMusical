@@ -16,6 +16,9 @@
   <Folder Name="/samples/">
     <Project Path="samples/SplashTheMusical.Sample/SplashTheMusical.Sample.csproj" />
   </Folder>
+  <Folder Name="/site/">
+    <Project Path="site/wasm/SplashTheMusical.Playground.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SplashTheMusical.Tests/SplashTheMusical.Tests.csproj" />
     <Project Path="tests/SplashTheMusical.Conformance/SplashTheMusical.Conformance.csproj" />

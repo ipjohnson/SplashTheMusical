@@ -54,6 +54,7 @@ cp -R corpus "$work/before/corpus"
 conformance "$work/before"
 
 npm install --prefix tools/oracle --save-exact --no-audit --no-fund "mermaid@$version"
+npm install --prefix site --save-dev --save-exact --no-audit --no-fund "mermaid@$version"
 node tools/corpus/corpus.mjs "$work/mermaid@$version"
 node tools/oracle/facts.mjs corpus corpus .artifacts/corpus/svg
 node tools/oracle/colors.mjs corpus/colors.txt

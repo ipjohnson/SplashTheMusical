@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { withBase } from 'vitepress'
 import { load, imageUrl, sourceUrl, typeUrl, issueUrl, formatScore, repository } from './data.js'
 
 const name = ref('')
@@ -60,6 +61,7 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 		</p>
 		<div class="compare-actions">
 			<a class="compare-button brand" :href="report" target="_blank" rel="noopener">Report a difference</a>
+			<a v-if="entry.source" class="compare-button" :href="withBase('/playground#case=' + entry.source)">Open in the playground</a>
 			<a v-if="openIssues.length" class="compare-button" :href="searchUrl" target="_blank" rel="noopener">
 				{{ openIssues.length }} open {{ openIssues.length === 1 ? 'issue' : 'issues' }}
 			</a>

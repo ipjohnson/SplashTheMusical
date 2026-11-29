@@ -2,7 +2,9 @@ import DefaultTheme from 'vitepress/theme'
 import CompareOverview from './CompareOverview.vue'
 import CompareType from './CompareType.vue'
 import CompareCase from './CompareCase.vue'
+import Playground from './Playground.vue'
 import './compare.css'
+import './playground.css'
 import './home.css'
 
 export default {
@@ -11,5 +13,6 @@ export default {
 		app.component('CompareOverview', CompareOverview)
 		app.component('CompareType', CompareType)
 		app.component('CompareCase', CompareCase)
+		app.component('Playground', Playground)
 	},
 }

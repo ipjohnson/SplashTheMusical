@@ -6,11 +6,13 @@
   "type": "module",
   "scripts": {
     "prepare-pages": "node scripts/prepare.mjs",
+    "playground": "node scripts/playground.mjs",
     "dev": "node scripts/prepare.mjs && vitepress dev",
     "build": "node scripts/prepare.mjs && vitepress build",
     "preview": "vitepress preview"
   },
   "devDependencies": {
+    "mermaid": "12.3.0",
     "vitepress": "1.6.4"
   }
 }

@@ -1,6 +1,9 @@
+import fs from 'node:fs'
 import { defineConfig } from 'vitepress'
 
 const repository = 'https://github.com/ipjohnson/SplashTheMusical'
+// The mermaid.js the playground page draws with, which package.json pins to the oracle's.
+const mermaid = JSON.parse(fs.readFileSync(new URL('../node_modules/mermaid/package.json', import.meta.url), 'utf8'))
 
 export default defineConfig({
 	title: 'SplashTheMusical',
@@ -9,9 +12,11 @@ export default defineConfig({
 	cleanUrls: true,
 	lastUpdated: false,
 	srcExclude: ['README.md'],
+	vite: { define: { __MERMAID_VERSION__: JSON.stringify(mermaid.version) } },
 	themeConfig: {
 		nav: [
 			{ text: 'Guide', link: '/guide/getting-started' },
+			{ text: 'Playground', link: '/playground' },
 			{ text: 'Comparison', link: '/compare/' },
 			{ text: 'Parity report', link: '/parity' },
 		],
@@ -22,6 +27,6 @@ export default defineConfig({
 		},
 		socialLinks: [{ icon: 'github', link: repository }],
 		search: { provider: 'local' },
-		footer: { message: 'Released under the MIT License.' },
+		footer: { message: `Released under the MIT License. The source is on <a href="${repository}">GitHub</a>.` },
 	},
 })

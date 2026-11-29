@@ -46,7 +46,8 @@ SOFTWARE.
 `tools/oracle/fonts` holds the four Liberation Sans 2.1.5 faces from
 [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts). They are under the SIL Open
 Font License 1.1, whose full text is in `tools/oracle/fonts/LICENSE`. The advance widths and kerning in
-`src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them.
+`src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them. The documentation site serves the four
+faces with that license file, for its playground page.
 
 ```
 Digitized data copyright (c) 2010 Google Corporation
