@@ -11,7 +11,6 @@ public sealed class DiagramRenderContext
 {
 	private readonly IReadOnlyList<ILayoutEngine> _layoutEngines;
 	private readonly ICollection<MermaidDiagnostic>? _diagnostics;
-	private long _nodesAfterLayout;
 
 	/// <param name="cancellationToken">The token that stops the layout and the drawing. <see cref="ResourceLimits.RenderDeadline"/> starts here.</param>
 	public DiagramRenderContext(
@@ -81,18 +80,21 @@ public sealed class DiagramRenderContext
 	internal Checkpoint Checkpoint { get; }
 
 	/// <summary>
-	/// A check for the dagre port that checks <see cref="Checkpoint"/>, and holds the nodes of every dagre graph of this
-	/// render, with the dummy and border nodes the port adds, to <see cref="ResourceLimits.MaxNodesAfterLayout"/>.
+	/// A check for the dagre port that checks <see cref="Checkpoint"/>, and holds the nodes of every dagre graph it
+	/// serves, with the dummy and border nodes the port adds, to <see cref="ResourceLimits.MaxNodesAfterLayout"/>. A
+	/// module's layout takes one for all the dagre graphs of the diagram.
 	/// </summary>
 	internal LayoutCheck LayoutCheck()
 	{
 		var checkpoint = Checkpoint;
+		var limits = Limits;
+		var nodes = 0L;
 		return new LayoutCheck(
 			checkpoint.IsActive ? () => checkpoint.Check() : null,
 			count =>
 			{
-				_nodesAfterLayout += count;
-				ResourceGuard.NodesAfterLayout(_nodesAfterLayout, Limits);
+				nodes += count;
+				ResourceGuard.NodesAfterLayout(nodes, limits);
 			});
 	}
 
