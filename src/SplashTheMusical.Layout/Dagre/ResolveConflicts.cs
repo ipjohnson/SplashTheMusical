@@ -33,6 +33,7 @@ internal static class ResolveConflicts
 		var keys = new List<(long ArrayIndex, Resolved Entry)>(entries.Count);
 		for (var i = 0; i < entries.Count; i++)
 		{
+			g.Check.Tick();
 			var entry = entries[i];
 			var name = g.Name(entry.V);
 			var tmp = new Resolved([entry.V], i);
@@ -48,6 +49,7 @@ internal static class ResolveConflicts
 
 		foreach (var e in cg.Edges())
 		{
+			g.Check.Tick();
 			if (mappedEntries.TryGetValue(cg.Name(cg.EdgeV(e)), out var entryV)
 				&& mappedEntries.TryGetValue(cg.Name(cg.EdgeW(e)), out var entryW))
 			{
@@ -74,14 +76,15 @@ internal static class ResolveConflicts
 			}
 		}
 
-		return DoResolveConflicts(sourceSet);
+		return DoResolveConflicts(sourceSet, g.Check);
 	}
 
-	private static List<Resolved> DoResolveConflicts(List<Resolved> sourceSet)
+	private static List<Resolved> DoResolveConflicts(List<Resolved> sourceSet, LayoutCheck check)
 	{
 		var entries = new List<Resolved>();
 		while (sourceSet.Count > 0)
 		{
+			check.Tick();
 			var entry = sourceSet[^1];
 			sourceSet.RemoveAt(sourceSet.Count - 1);
 			entries.Add(entry);

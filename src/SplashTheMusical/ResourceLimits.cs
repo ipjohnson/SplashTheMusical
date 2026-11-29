@@ -21,7 +21,11 @@ public sealed record ResourceLimits
 	/// <summary>The most parsed elements, such as nodes and edges, in a diagram. Default: 5,000.</summary>
 	public int MaxElements { get; init; } = 5_000;
 
-	/// <summary>The most nodes after layout adds the virtual nodes of long edges. Default: 20,000.</summary>
+	/// <summary>
+	/// The most nodes of the dagre layouts of one render, with the dummy nodes of long edges and the border nodes of
+	/// clusters the layout adds, summed over the graph and its extracted subgraphs. It is checked before each graph's
+	/// ordering phase. Default: 20,000.
+	/// </summary>
 	public int MaxNodesAfterLayout { get; init; } = 20_000;
 
 	/// <summary>The deepest nesting a parser or a tree renderer follows. Default: 64.</summary>
@@ -31,8 +35,12 @@ public sealed record ResourceLimits
 	public int MaxOutputLength { get; init; } = 8 * 1024 * 1024;
 
 	/// <summary>
-	/// The time budget for parsing, layout and rendering. It is cooperative: the parser checks it once per statement.
-	/// <c>null</c> turns it off. Default: 5 seconds.
+	/// The time budget for parsing, layout and rendering. It is cooperative and checked wherever the call's
+	/// <see cref="CancellationToken"/> is: once per parsed statement, front matter entry and directive, before each node
+	/// and edge a layout measures, every 1,024 iterations of the dagre port's loops over the graph, before each word a
+	/// label wraps at, and before each element a renderer draws. <c>RenderSvg</c> of a source gives the parse and the
+	/// render one budget. A call past it throws <see cref="MermaidResourceLimitException"/>. <c>null</c> turns it off.
+	/// Default: 5 seconds.
 	/// </summary>
 	public TimeSpan? RenderDeadline { get; init; } = TimeSpan.FromSeconds(5);
 

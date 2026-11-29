@@ -211,6 +211,7 @@ internal sealed class C4LayoutStep
 
 	private readonly C4Db _db;
 	private readonly MermaidConfig _config;
+	private readonly Checkpoint _checkpoint;
 	private readonly MermaidValue _c4;
 	private readonly ITextMeasurer _measurer;
 	private readonly double _marginX;
@@ -237,6 +238,7 @@ internal sealed class C4LayoutStep
 	{
 		_db = db;
 		_config = context.Config;
+		_checkpoint = context.Checkpoint;
 		var c4 = _config.C4;
 		_c4 = c4.ToValue();
 		_measurer = context.TextMeasurer;
@@ -307,6 +309,7 @@ internal sealed class C4LayoutStep
 		var currentBounds = new Bounds { WidthLimit = parentBounds.WidthLimit / Math.Min(_db.BoundaryInRow, currentBoundaries.Count) };
 		for (var i = 0; i < currentBoundaries.Count; i++)
 		{
+			_checkpoint.Check();
 			var boundary = currentBoundaries[i];
 			var y = 0.0;
 			if (Truthy(boundary["sprite"]))
@@ -389,6 +392,7 @@ internal sealed class C4LayoutStep
 		var built = new List<(C4DbItem Item, Built Node)>(shapes.Count);
 		foreach (var shape in shapes)
 		{
+			_checkpoint.Check();
 			built.Add((shape, Build(shape)));
 		}
 
@@ -400,6 +404,7 @@ internal sealed class C4LayoutStep
 
 		for (var i = 0; i < built.Count; i++)
 		{
+			_checkpoint.Check();
 			var (item, node) = built[i];
 			var drawing = new C4ShapeDrawing
 			{
@@ -449,7 +454,7 @@ internal sealed class C4LayoutStep
 		Add("c4-type", Stereotype(type, Text(shape, "techn")), elementFont with { Size = elementFont.Size * 0.75 });
 		Add("c4-descr", Text(shape, "descr"), elementFont with { Size = elementFont.Size * 0.82 });
 
-		var label = new C4ShapeLabel(_measurer, sections, _shapePadding, _c4Wrap, _config.Flowchart.WrappingWidth ?? 200);
+		var label = new C4ShapeLabel(_measurer, sections, _shapePadding, _c4Wrap, _config.Flowchart.WrappingWidth ?? 200, _checkpoint);
 		var node = new ShapeNode { Label = label, Look = _look, Padding = _shapePadding, Width = _elementWidth, HtmlLabels = false };
 		var geometry = NodeShapes.Find(shapeName)!.Draw(node);
 		if (shapeName == "rounded")
@@ -592,6 +597,7 @@ internal sealed class C4LayoutStep
 		var i = 0;
 		foreach (var rel in _db.Rels)
 		{
+			_checkpoint.Check();
 			i++;
 			var labelText = Text(rel, "label") ?? "";
 			if (_db.Kind == C4DiagramKind.Dynamic)
@@ -708,7 +714,7 @@ internal sealed class C4LayoutStep
 		Measured measured;
 		if (wrap)
 		{
-			var wrapped = MermaidText.WrapLabel(text, limit, font, _measurer);
+			var wrapped = MermaidText.WrapLabel(text, limit, font, _measurer, _checkpoint);
 			measured = new Measured(wrapped, limit, TextHeight(wrapped, font));
 		}
 		else

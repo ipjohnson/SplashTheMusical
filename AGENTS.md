@@ -37,6 +37,7 @@ mise run raster            # L4: rasterize both SVGs of every corpus case and re
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case in scope draws other than its stylesheet output in Chromium
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
+mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
@@ -136,9 +137,13 @@ mermaid.js's stylesheet. In `SvgOutput.Attributes`, which [docs/looks-and-svg-wr
 designs for flutter_svg, `SvgWriter` writes no `style` element. It holds each start tag until its first child, text or
 end, and `AttributeStyles` matches the element against the `CssRule`s with `CompiledSelector` and writes what the
 cascade gives as presentation attributes. That mode throws outside `SvgValues.AttributeOutputElements` and
-`AttributeOutputAttributes`, writes no `filter`, and writes a nested `svg` as a clipped `g`. `AttributeOutputTests`
-compares the cascade with Chromium's computed styles in `tests/SplashTheMusical.Tests/Fixtures/Cascade`, and
-`mise run same-picture` compares the two outputs' rasters.
+`AttributeOutputAttributes`, writes no `filter`, and writes a nested `svg` as a clipped `g`. It writes no `marker`:
+it keeps each one as a `RecordedMarker`, and after a `path`, `line` or `polyline` with `marker-start` or `marker-end`
+writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to the marker's viewport. It refuses
+`marker-mid`. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
+`tests/SplashTheMusical.Tests/Fixtures/Cascade`, `MarkerTests` compares the ends with Chromium's in
+`Fixtures/Markers`, which `mise run marker-fixture` rewrites, and `mise run same-picture` compares the two outputs'
+rasters.
 
 The core reads XML only with `SvgMarkup` in `src/SplashTheMusical/Rendering`, which `SvgSanitizer` and `IconContent`
 share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the core uses neither. `SvgMarkup`
@@ -214,8 +219,10 @@ from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 
 The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a `LayeredInput` and returns a
 `LayeredLayout`, or throws `LayeredException`. Each stage is a static class that reads and writes a `LayeredGraph`.
-`ConnectedComponents` is S0, and `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge
-until the rollout steps add the stages it needs. `ElkLayeredInput` in `tests/SplashTheMusical.Conformance` builds the
+`ConnectedComponents` is S0, `CycleBreaking` S1 and `Layering` S2, which ranks with the dagre port's `NetworkSimplex`.
+`EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge until the rollout steps add the
+stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf until S9 gives border
+points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2. `ElkLayeredInput` in `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
 reached, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.

@@ -34,12 +34,14 @@ internal static class CoordinateSystem
 	{
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			(node.Width, node.Height) = (node.Height, node.Width);
 		}
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			(edge.Width, edge.Height) = (edge.Height, edge.Width);
 		}
@@ -49,12 +51,14 @@ internal static class CoordinateSystem
 	{
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			node.Y = -node.Y;
 		}
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (edge.Points is { } points)
 			{
@@ -75,12 +79,14 @@ internal static class CoordinateSystem
 	{
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			(node.X, node.Y) = (node.Y, node.X);
 		}
 
 		foreach (var e in g.Edges())
 		{
+			g.Check.Tick();
 			var edge = g.Edge(e);
 			if (edge.Points is { } points)
 			{

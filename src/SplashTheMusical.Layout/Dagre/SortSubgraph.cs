@@ -43,6 +43,7 @@ internal static class SortSubgraph
 		var barycenters = Barycenters(g, movable);
 		foreach (var entry in barycenters)
 		{
+			g.Check.Tick();
 			if (g.HasChildren(entry.V))
 			{
 				var subgraphResult = Run(g, entry.V, cg, biasRight);
@@ -91,6 +92,7 @@ internal static class SortSubgraph
 		var result = new List<Entry>(movable.Length);
 		foreach (var v in movable)
 		{
+			g.Check.Tick();
 			var entry = new Entry(v);
 			var inV = g.InEdges(v);
 			if (inV.Length > 0)

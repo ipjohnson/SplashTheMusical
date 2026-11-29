@@ -33,6 +33,7 @@ internal sealed class SequenceLayoutStep
 	private readonly List<SequenceBackgroundPlace> _backgrounds = [];
 	private readonly List<SequenceActivationPlace> _drawnActivations = [];
 	private readonly SequencePalette _palette;
+	private readonly Checkpoint _checkpoint;
 
 	/// <summary>The <c>actorIndexMap</c> of <c>draw</c>: each drawn participant's place in the actor keys.</summary>
 	private readonly Dictionary<string, int> _actorIndex = new(StringComparer.Ordinal);
@@ -42,11 +43,12 @@ internal sealed class SequenceLayoutStep
 	private double? _stopY;
 	private double _verticalPos;
 
-	private SequenceLayoutStep(SequenceConf conf, ITextMeasurer measurer, SequencePalette palette)
+	private SequenceLayoutStep(SequenceConf conf, ITextMeasurer measurer, SequencePalette palette, Checkpoint checkpoint)
 	{
 		_conf = conf;
 		_measurer = measurer;
 		_palette = palette;
+		_checkpoint = checkpoint;
 	}
 
 	public static SequenceLayout Run(SequenceDocument document, DiagramRenderContext context)
@@ -54,7 +56,7 @@ internal sealed class SequenceLayoutStep
 		var config = context.Config;
 		var db = SequenceDb.From(document, config.Wrap ?? config.Sequence.Wrap ?? false);
 		var title = document.DiagramTitle ?? document.Title;
-		return new SequenceLayoutStep(SequenceConf.From(config), context.TextMeasurer, new SequencePalette(config))
+		return new SequenceLayoutStep(SequenceConf.From(config), context.TextMeasurer, new SequencePalette(config), context.Checkpoint)
 			.Draw(db, string.IsNullOrEmpty(title) ? null : title, config);
 	}
 
@@ -63,6 +65,7 @@ internal sealed class SequenceLayoutStep
 		var conf = _conf;
 		foreach (var actor in db.Actors)
 		{
+			_checkpoint.Check();
 			_actors[actor.Name] = new ActorModel(actor);
 		}
 
@@ -126,6 +129,7 @@ internal sealed class SequenceLayoutStep
 		var index = 0;
 		foreach (var message in messages)
 		{
+			_checkpoint.Check();
 			var msg = message.Source;
 			var type = msg.Type;
 			switch (type)
@@ -215,6 +219,7 @@ internal sealed class SequenceLayoutStep
 			Bump(conf.BoxMargin * 2);
 			foreach (var key in actorKeys)
 			{
+				_checkpoint.Check();
 				var actor = _actors[key];
 				actor.StopY ??= _verticalPos;
 				var drawing = DrawActor(actor, footer: true);
@@ -248,6 +253,7 @@ internal sealed class SequenceLayoutStep
 		var messagePlaces = new List<SequenceMessagePlace>();
 		foreach (var message in messages)
 		{
+			_checkpoint.Check();
 			if (message.LineY is { } lineY)
 			{
 				messagePlaces.Add(PlaceMessage(message, lineY));
@@ -376,7 +382,7 @@ internal sealed class SequenceLayoutStep
 		var heightAdjust = postMargin;
 		if (message.Text.Length > 0 && loopWidths.TryGetValue(message.Source.Id, out var loop))
 		{
-			message.Text = MermaidText.WrapLabel($"[{message.Text}]", loop.Width - (2 * conf.WrapPadding), conf.MessageFont, _measurer);
+			message.Text = MermaidText.WrapLabel($"[{message.Text}]", loop.Width - (2 * conf.WrapPadding), conf.MessageFont, _measurer, _checkpoint);
 			var dims = Dimensions(message.Text, conf.MessageFont);
 			heightAdjust = postMargin + Math.Max(dims.Height, conf.LabelBoxHeight);
 		}
@@ -648,6 +654,7 @@ internal sealed class SequenceLayoutStep
 		var maxHeight = 0.0;
 		foreach (var key in actorKeys)
 		{
+			_checkpoint.Check();
 			var actor = _actors[key];
 			var links = actor.Source.Links;
 			if (links.Count == 0)
@@ -683,6 +690,7 @@ internal sealed class SequenceLayoutStep
 
 		foreach (var message in messages)
 		{
+			_checkpoint.Check();
 			var msg = message.Source;
 			if (msg.To is null || msg.From is null || !_actors.TryGetValue(msg.To, out var actor) || !_actors.ContainsKey(msg.From))
 			{
@@ -702,7 +710,7 @@ internal sealed class SequenceLayoutStep
 			var isNote = msg.Placement is not null;
 			var font = isNote ? conf.NoteFont : conf.MessageFont;
 			var text = message.Text;
-			var wrapped = msg.Wrap ? MermaidText.WrapLabel(text, conf.Width - (2 * conf.WrapPadding), font, _measurer) : text;
+			var wrapped = msg.Wrap ? MermaidText.WrapLabel(text, conf.Width - (2 * conf.WrapPadding), font, _measurer, _checkpoint) : text;
 			var messageWidth = Dimensions(wrapped, font).Width + (2 * conf.WrapPadding);
 			if (!isNote && msg.From == actor.NextActor)
 			{
@@ -751,7 +759,7 @@ internal sealed class SequenceLayoutStep
 		{
 			if (actor.Wrap)
 			{
-				actor.Description = MermaidText.WrapLabel(actor.Description, conf.Width - (2 * conf.WrapPadding), conf.ActorFont, _measurer);
+				actor.Description = MermaidText.WrapLabel(actor.Description, conf.Width - (2 * conf.WrapPadding), conf.ActorFont, _measurer, _checkpoint);
 			}
 
 			var dims = Dimensions(actor.Description, conf.ActorFont);
@@ -787,7 +795,7 @@ internal sealed class SequenceLayoutStep
 			totalWidth -= 2 * conf.BoxTextMargin;
 			if (box.Wrap && box.Name is not null)
 			{
-				box.Name = MermaidText.WrapLabel(box.Name, totalWidth - (2 * conf.WrapPadding), conf.MessageFont, _measurer);
+				box.Name = MermaidText.WrapLabel(box.Name, totalWidth - (2 * conf.WrapPadding), conf.MessageFont, _measurer, _checkpoint);
 			}
 
 			var dims = Dimensions(box.Name ?? "", conf.MessageFont);
@@ -822,6 +830,7 @@ internal sealed class SequenceLayoutStep
 		var maxHeight = 0.0;
 		foreach (var key in actorKeys)
 		{
+			_checkpoint.Check();
 			var actor = _actors[key];
 			var box = actor.Box;
 			if (prevBox is not null && prevBox != box)
@@ -880,6 +889,7 @@ internal sealed class SequenceLayoutStep
 		var stack = new List<LoopWidth>();
 		foreach (var message in messages)
 		{
+			_checkpoint.Check();
 			var msg = message.Source;
 			switch (msg.Type)
 			{
@@ -984,7 +994,7 @@ internal sealed class SequenceLayoutStep
 		var text = message.Text;
 		var font = conf.NoteFont;
 		var shouldWrap = msg.Wrap && text.Length > 0;
-		var dims = Dimensions(shouldWrap ? MermaidText.WrapLabel(text, conf.Width, font, _measurer) : text, font);
+		var dims = Dimensions(shouldWrap ? MermaidText.WrapLabel(text, conf.Width, font, _measurer, _checkpoint) : text, font);
 		var note = new NoteModel
 		{
 			Width = shouldWrap ? conf.Width : Math.Max(conf.Width, dims.Width + (2 * conf.NoteMargin)),
@@ -1007,7 +1017,7 @@ internal sealed class SequenceLayoutStep
 		}
 		else if (msg.To == msg.From)
 		{
-			dims = Dimensions(shouldWrap ? MermaidText.WrapLabel(text, Math.Max(conf.Width, from.Width), font, _measurer) : text, font);
+			dims = Dimensions(shouldWrap ? MermaidText.WrapLabel(text, Math.Max(conf.Width, from.Width), font, _measurer, _checkpoint) : text, font);
 			note.Width = shouldWrap
 				? Math.Max(conf.Width, from.Width)
 				: Math.Max(Math.Max(from.Width, conf.Width), dims.Width + (2 * conf.NoteMargin));
@@ -1023,7 +1033,7 @@ internal sealed class SequenceLayoutStep
 
 		if (shouldWrap)
 		{
-			note.Message = MermaidText.WrapLabel(text, note.Width - (2 * conf.WrapPadding), font, _measurer);
+			note.Message = MermaidText.WrapLabel(text, note.Width - (2 * conf.WrapPadding), font, _measurer, _checkpoint);
 		}
 
 		return note;
@@ -1104,7 +1114,7 @@ internal sealed class SequenceLayoutStep
 		var boundedWidth = Math.Abs(startX - stopX);
 		if (msg.Wrap && message.Text.Length > 0)
 		{
-			message.Text = MermaidText.WrapLabel(message.Text, Math.Max(boundedWidth + (2 * conf.WrapPadding), conf.Width), conf.MessageFont, _measurer);
+			message.Text = MermaidText.WrapLabel(message.Text, Math.Max(boundedWidth + (2 * conf.WrapPadding), conf.Width), conf.MessageFont, _measurer, _checkpoint);
 		}
 
 		var textWidth = msg.Wrap ? 0 : Dimensions(message.Text, conf.MessageFont).Width + (2 * conf.WrapPadding);

@@ -24,6 +24,12 @@ namespace SplashTheMusical.Rendering;
 /// and refuses an element or attribute outside <see cref="SvgValues.AttributeOutputElements"/> and
 /// <see cref="SvgValues.AttributeOutputAttributes"/>.
 /// </para>
+/// <para>
+/// It writes no <c>marker</c> either. It keeps each marker's children as the cascade styles them, and after a
+/// <c>path</c>, <c>line</c> or <c>polyline</c> with <c>marker-start</c> or <c>marker-end</c> writes a <c>g</c> of them
+/// at that end, turned, scaled and clipped as a browser draws the marker. It refuses <c>marker-mid</c>, and a marker
+/// that follows an element that names it.
+/// </para>
 /// </remarks>
 public sealed class SvgWriter
 {
@@ -31,12 +37,14 @@ public sealed class SvgWriter
 
 	private static readonly SearchValues<char> AttributeEscapes = SearchValues.Create(Escapes("&<>\"\t\n\r"));
 
-	// Written as they are in the attribute output until steps 3 and 4 of docs/looks-and-svg-writers.md draw markers as
-	// shapes and fold the baseline attributes and a dy in em into y.
-	private static readonly FrozenSet<string> PendingAttributes = FrozenSet.Create(
+	// Written as they are in the attribute output until step 4 of docs/looks-and-svg-writers.md folds the baseline
+	// attributes and a dy in em into y.
+	private static readonly FrozenSet<string> PendingAttributes = FrozenSet.Create(StringComparer.Ordinal, "dominant-baseline", "alignment-baseline");
+
+	// Read by the attribute output, which draws each marker's shapes at the ends that name it, and not written.
+	private static readonly FrozenSet<string> MarkerAttributes = FrozenSet.Create(
 		StringComparer.Ordinal,
-		"marker-start", "marker-mid", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient", "dominant-baseline",
-		"alignment-baseline");
+		"marker-start", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient");
 
 	// Taken by the cascade and not written as they are: filter by decision 2, font-style because flutter_svg draws it
 	// upright, color as the colour of each currentColor, and stroke-dashoffset folded into stroke-dasharray.
@@ -461,8 +469,13 @@ public sealed class SvgWriter
 		_attributes[_attributeCount++] = name;
 		if (_output is AttributeOutput styles)
 		{
+			if (name == "marker-mid")
+			{
+				throw new ArgumentException("The attribute output does not draw marker-mid.", nameof(name));
+			}
+
 			if (styles.SkipDepth < 0 && !SvgValues.AttributeOutputAttributes.Contains(name) && !SvgValues.IsDataOrAriaName(name)
-				&& !PendingAttributes.Contains(name) && !ResolvedAttributes.Contains(name))
+				&& !PendingAttributes.Contains(name) && !ResolvedAttributes.Contains(name) && !MarkerAttributes.Contains(name))
 			{
 				throw new ArgumentException($"'{name}' is not an attribute of the attribute output.", nameof(name));
 			}
@@ -504,6 +517,8 @@ public sealed class SvgWriter
 			styles.SkipDepth = -1;
 			styles.ClipCount = 0;
 			styles.Styles.Reset();
+			styles.Markers.Clear();
+			styles.Unresolved.Clear();
 		}
 
 		// The root's start tag waits through title and desc for the rules, because the root rule styles the root.
@@ -526,6 +541,10 @@ public sealed class SvgWriter
 		{
 			styles.SkipDepth = _depth;
 		}
+		else if (styles.SkipDepth < 0 && name == "marker" && styles.RecordingDepth >= 0)
+		{
+			throw new InvalidOperationException("The attribute output does not draw a marker inside a marker.");
+		}
 		else if (styles.SkipDepth < 0 && name != "marker" && !SvgValues.AttributeOutputElements.Contains(name))
 		{
 			throw new ArgumentException($"<{name}> is not an element of the attribute output.", nameof(name));
@@ -540,9 +559,11 @@ public sealed class SvgWriter
 		{
 			Array.Resize(ref styles.Nodes, _depth * 2);
 			Array.Resize(ref styles.OutputNames, _depth * 2);
+			Array.Resize(ref styles.Uses, _depth * 2);
 		}
 
 		styles.Nodes[_depth] = new CssElement(name, _depth == 0 ? null : styles.Nodes[_depth - 1]);
+		styles.Uses[_depth] = null;
 		_elements[_depth++] = name;
 		_startTagOpen = true;
 		_attributeCount = 0;
@@ -561,11 +582,24 @@ public sealed class SvgWriter
 			_startTagOpen = false;
 			WriteStyledStartTag(styles, depth, selfClosing: true);
 		}
-		else if (styles.SkipDepth < 0)
+		else if (styles.SkipDepth < 0 && styles.RecordingDepth != depth)
 		{
 			_output.Write("</"u8);
 			WriteAscii(styles.OutputNames[depth]);
 			_output.Write(">"u8);
+		}
+
+		if (styles.RecordingDepth == depth)
+		{
+			styles.Target = styles.RecordingTarget!;
+			styles.RecordingTarget = null;
+			styles.RecordingDepth = -1;
+		}
+		else if (styles.Uses[depth] is { } use)
+		{
+			styles.Uses[depth] = null;
+			WriteMarkerShapes(styles, use, atStart: true);
+			WriteMarkerShapes(styles, use, atStart: false);
 		}
 
 		styles.Nodes[depth].End();
@@ -591,6 +625,23 @@ public sealed class SvgWriter
 		resolved.Clear();
 		var name = styles.Styles.Resolve(node, resolved, out var clip);
 		styles.OutputNames[depth] = name;
+		if (name == "marker")
+		{
+			// The marker's children are written to the marker, and drawn where a path names it.
+			var marker = RecordedMarker.Read(node);
+			if (styles.Unresolved.Contains(marker.Id))
+			{
+				throw new InvalidOperationException($"The marker '{marker.Id}' follows an element that names it, so the attribute output cannot draw it there.");
+			}
+
+			styles.Markers.TryAdd(marker.Id, marker);
+			styles.RecordingDepth = depth;
+			styles.RecordingTarget = styles.Target;
+			styles.Target = marker.Content;
+			return;
+		}
+
+		styles.Uses[depth] = ReadMarkerUse(styles, node, resolved);
 		if (clip is { } box)
 		{
 			// A nested svg clips its content to its viewport, and the g written in its place does that with a clipPath.
@@ -625,6 +676,110 @@ public sealed class SvgWriter
 		}
 
 		_output.Write(selfClosing ? "/>"u8 : ">"u8);
+	}
+
+	// The ends of a path, line or polyline with marker-start or marker-end, whose markers are drawn after it ends.
+	private static MarkerUse? ReadMarkerUse(AttributeOutput styles, CssElement node, List<KeyValuePair<string, string>> resolved)
+	{
+		var start = MarkerId(node.Attribute("marker-start"));
+		var end = MarkerId(node.Attribute("marker-end"));
+		if (start is null && end is null)
+		{
+			return null;
+		}
+
+		MarkerEnds? ends = node.Name switch
+		{
+			"path" => node.Attribute("d") is { } d ? MarkerEnds.Path(d) : null,
+			"line" => MarkerEnds.Line(Coordinate(node, "x1"), Coordinate(node, "y1"), Coordinate(node, "x2"), Coordinate(node, "y2")),
+			"polyline" => node.Attribute("points") is { } points ? MarkerEnds.Polyline(points) : null,
+			_ => throw new InvalidOperationException($"The attribute output draws the markers of a path, line or polyline, not of <{node.Name}>."),
+		};
+		string? opacity = null;
+		foreach (var (attribute, value) in resolved)
+		{
+			if (attribute == "display" && value == "none")
+			{
+				return null;
+			}
+
+			if (attribute == "opacity")
+			{
+				opacity = value;
+			}
+		}
+
+		foreach (var id in (ReadOnlySpan<string?>)[start, end])
+		{
+			if (id is not null && !styles.Markers.ContainsKey(id))
+			{
+				styles.Unresolved.Add(id);
+			}
+		}
+
+		var width = node.Style!.WrittenStrokeWidth ?? "1";
+		if (!double.TryParse(width, NumberStyles.Float, CultureInfo.InvariantCulture, out var strokeWidth))
+		{
+			throw new InvalidOperationException($"The attribute output cannot scale a marker by the stroke-width '{width}'.");
+		}
+
+		return ends is { } found
+			? new MarkerUse(start, end, found, strokeWidth, node.Attribute("transform"), opacity, node.Parent!.Style!)
+			: null;
+
+		static string? MarkerId(string? reference) =>
+			reference is not null && reference.StartsWith("url(#", StringComparison.Ordinal) && reference.EndsWith(')') ? reference[5..^1] : null;
+
+		static double Coordinate(CssElement node, string name) =>
+			double.TryParse(node.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value) ? value : 0;
+	}
+
+	// Draws the marker an end names as a g of its shapes, clipped to its viewport as a browser clips a marker. A marker
+	// that no recorded marker has draws nothing.
+	private void WriteMarkerShapes(AttributeOutput styles, MarkerUse use, bool atStart)
+	{
+		if ((atStart ? use.Start : use.End) is not { } id || !styles.Markers.TryGetValue(id, out var marker) || marker.Content.WrittenCount == 0)
+		{
+			return;
+		}
+
+		if (marker.Transform(use.Ends, atStart, use.StrokeWidth, use.Transform) is not { } transform)
+		{
+			return;
+		}
+
+		var clipId = string.Create(CultureInfo.InvariantCulture, $"{_rootId}-marker-clip-{++styles.ClipCount}");
+		_output.Write("<clipPath"u8);
+		WriteRawAttribute("id", clipId);
+		_output.Write("><rect"u8);
+		WriteRawAttribute("x", JsNumber.ToString(marker.Clip.X));
+		WriteRawAttribute("y", JsNumber.ToString(marker.Clip.Y));
+		WriteRawAttribute("width", JsNumber.ToString(marker.Clip.Width));
+		WriteRawAttribute("height", JsNumber.ToString(marker.Clip.Height));
+		_output.Write("/></clipPath><g"u8);
+		var attributes = styles.Resolved;
+		attributes.Clear();
+		attributes.Add(new("transform", transform));
+		attributes.Add(new("clip-path", "url(#" + clipId + ")"));
+		if (use.Opacity is { } opacity)
+		{
+			attributes.Add(new("opacity", opacity));
+		}
+
+		AttributeStyles.Restore(marker.Style, use.Context, attributes);
+		foreach (var (attribute, value) in attributes)
+		{
+			if (!SvgValues.IsAllowedValue(attribute, value))
+			{
+				throw new InvalidOperationException($"The attribute output gave '{attribute}' a value SvgWriter does not write.");
+			}
+
+			WriteRawAttribute(attribute, value);
+		}
+
+		_output.Write(">"u8);
+		_output.Write(marker.Content.WrittenSpan);
+		_output.Write("</g>"u8);
 	}
 
 	// Writes the root's start tag, then the title and desc written while it waited.
@@ -740,17 +895,23 @@ public sealed class SvgWriter
 		return builder.Append('￾').Append('￿').ToString();
 	}
 
-	// The attribute output: the writer's output, which writes to the document, or to Waiting while the root's start tag
-	// waits through title and desc for the rules. It holds the cascade, the elements and output names by depth, and the
-	// depth of the filter whose content it skips.
+	// The attribute output: the writer's output, which writes to the document, to Waiting while the root's start tag
+	// waits through title and desc for the rules, or to a marker's content while it is recorded. It holds the cascade,
+	// the elements, output names and marker ends by depth, the recorded markers, the ids named before any marker had
+	// them, and the depth of the filter whose content it skips.
 	private sealed class AttributeOutput(IBufferWriter<byte> document) : IBufferWriter<byte>
 	{
 		public readonly AttributeStyles Styles = new();
 		public readonly IBufferWriter<byte> Document = document;
 		public readonly List<KeyValuePair<string, string>> Resolved = [];
+		public readonly Dictionary<string, RecordedMarker> Markers = new(StringComparer.Ordinal);
+		public readonly HashSet<string> Unresolved = new(StringComparer.Ordinal);
 		public IBufferWriter<byte> Target = document;
+		public IBufferWriter<byte>? RecordingTarget;
+		public int RecordingDepth = -1;
 		public CssElement[] Nodes = new CssElement[16];
 		public string[] OutputNames = new string[16];
+		public MarkerUse?[] Uses = new MarkerUse?[16];
 		public int SkipDepth = -1;
 		public int ClipCount;
 		public bool RootWaiting;
@@ -762,4 +923,7 @@ public sealed class SvgWriter
 
 		public Span<byte> GetSpan(int sizeHint = 0) => Target.GetSpan(sizeHint);
 	}
+
+	// The markers an element names, its ends, and what its markers take from it and from its parent.
+	private sealed record MarkerUse(string? Start, string? End, MarkerEnds Ends, double StrokeWidth, string? Transform, string? Opacity, ComputedStyle Context);
 }

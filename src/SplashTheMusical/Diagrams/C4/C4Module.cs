@@ -51,6 +51,6 @@ public sealed class C4Module : DiagramModule<C4Document, C4Layout>
 	public override void Render(C4Document document, C4Layout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		C4Renderer.Render(layout, svg, context.SvgId);
+		C4Renderer.Render(layout, svg, context.SvgId, context.Checkpoint);
 	}
 }

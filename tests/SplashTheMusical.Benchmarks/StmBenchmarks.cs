@@ -17,7 +17,7 @@ public sealed record StmStage(string Name, IReadOnlySet<string> Types, Func<stri
 public class StmBenchmarks
 {
 	/// <summary>The corpus folders of the diagram types that have stages. A diagram type adds its folder when it lands.</summary>
-	public static readonly IReadOnlySet<string> Measured = new HashSet<string>(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence", "quadrant-chart" };
+	public static readonly IReadOnlySet<string> Measured = new HashSet<string>(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence", "zenuml", "quadrant-chart" };
 
 	private static readonly RenderOptions AttributeOutput = new() { Output = SvgOutput.Attributes };
 
@@ -34,14 +34,16 @@ public class StmBenchmarks
 		new("write", Measured, source => Mermaid.Default.Parse(source), document => Mermaid.Default.Write((MermaidDocument)document)),
 	];
 
-	/// <summary>Parses the source and resolves its config, as <c>Mermaid.RenderSvg</c> does before it calls the module's layout.</summary>
+	/// <summary>
+	/// Parses the source and resolves its config, as <c>Mermaid.RenderSvg</c> does before it calls the module's layout.
+	/// Each layout gets a context of its own, as each render does, because the context starts the render's deadline.
+	/// </summary>
 	private static Func<DiagramLayout> PrepareLayout(string source)
 	{
 		var document = Mermaid.Default.Parse(source);
 		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Default);
-		return () => module.Layout(document, context);
+		return () => module.Layout(document, new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Default));
 	}
 
 	private StmStage _stage = null!;

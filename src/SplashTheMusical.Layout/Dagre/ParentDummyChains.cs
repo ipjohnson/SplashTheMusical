@@ -23,6 +23,7 @@ internal static class ParentDummyChains
 
 			while (v != end)
 			{
+				g.Check.Tick();
 				node = g.Node(v);
 
 				if (ascending)
@@ -88,6 +89,7 @@ internal static class ParentDummyChains
 
 		void Dfs(int v)
 		{
+			g.Check.Tick();
 			var low = lim;
 			foreach (var child in g.Children(v))
 			{

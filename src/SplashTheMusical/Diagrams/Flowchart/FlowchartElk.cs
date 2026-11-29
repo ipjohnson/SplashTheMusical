@@ -344,7 +344,7 @@ internal sealed class FlowchartElk
 	/// <summary><c>createLabel</c>'s box of a terminal label, in the <c>.edgeTerminals</c> font size.</summary>
 	private (double Width, double Height) TerminalSize(string text)
 	{
-		var font = new FlowchartFont(_measure.Font.Measurer, _measure.Font.Family, TerminalFontSize);
+		var font = new FlowchartFont(_measure.Font.Measurer, _measure.Font.Family, TerminalFontSize) { Checkpoint = _measure.Font.Checkpoint };
 		var html = _measure.EdgeHtmlLabels;
 		var box = html
 			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(text, FlowchartLabelType.String, true, _measure.MarkdownAutoWrap), font, double.PositiveInfinity, 0, true)
