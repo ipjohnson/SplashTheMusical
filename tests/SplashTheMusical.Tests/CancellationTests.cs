@@ -25,6 +25,7 @@ public class CancellationTests
 		["block"] = "block\n  a b\n",
 		["c4"] = "C4Context\n  Person(a, \"A\")\n",
 		["sequence"] = "sequenceDiagram\n  A->>B: hi\n",
+		["zenuml"] = "zenuml\n  A->B: hi\n",
 	};
 
 	private static object? Sink;
