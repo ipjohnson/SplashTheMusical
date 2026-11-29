@@ -1,0 +1,462 @@
+using System.Globalization;
+using System.Text;
+
+namespace SplashTheMusical.Conformance;
+
+/// <summary>A stage of <c>docs/layered-layout/design.md</c> and the measure that scores it alone.</summary>
+/// <param name="Id">The stage's number in the design, such as <c>S1</c>.</param>
+/// <param name="HeldStill">What the measure gives the stage from ELK's recorded result.</param>
+/// <param name="Passes">When a recorded ELK call passes the measure.</param>
+/// <param name="AppliesTo">The ELK calls the measure applies to.</param>
+internal sealed record ElkStageMeasure(string Id, string Stage, string Measure, string HeldStill, string Passes, string AppliesTo);
+
+/// <summary>
+/// One way of doing a stage, scored by the stage's measure: a spike of the design, or a stage of the engine.
+/// </summary>
+/// <param name="Stage">The <see cref="ElkStageMeasure.Id"/> of the stage.</param>
+/// <param name="Score">
+/// Runs the approach on one ELK call and scores its output with the stage's measure in <see cref="ElkStageComparer"/>.
+/// Null when the measure does not apply to the call, or when the approach cannot run with the earlier stages held still.
+/// </param>
+internal sealed record ElkStageEntry(string Stage, string Name, Func<ElkStageCase, bool?> Score);
+
+/// <summary>An entry's outcome on one corpus case, over every ELK call the case records: null when it applies to none.</summary>
+internal sealed record ElkStageOutcome(string Case, string Type, bool Nested, ElkStageEntry Entry, bool? Passed);
+
+/// <summary>
+/// One recorded ELK call with what a stage measure holds still: ELK's layers and order, read as
+/// <see cref="ElkLayoutComparer"/> reads them, ELK's orientation of each edge, its node boxes, routes and label boxes.
+/// </summary>
+internal sealed class ElkStageCase
+{
+	public ElkStageCase(string corpus, string name, ElkRecord record)
+	{
+		Corpus = corpus;
+		Name = name;
+		Record = record;
+		Graph = new ElkInputGraph(record.Input);
+		Elk = ElkLayoutComparer.ElkLayout(record, Graph);
+		Layers = ElkLayoutComparer.Layers(Graph, Elk);
+		var layerOf = new Dictionary<string, int>(StringComparer.Ordinal);
+		for (var i = 0; i < Layers.Count; i++)
+		{
+			foreach (var id in Layers[i])
+			{
+				layerOf[id] = i;
+			}
+		}
+
+		LayerOf = layerOf;
+		Model = Graph.Leaves.Select((id, i) => (id, i)).ToDictionary(p => p.id, p => p.i, StringComparer.Ordinal);
+		Edges = [.. Graph.Edges.Where(e => e.Source != e.Target && layerOf.ContainsKey(e.Source) && layerOf.ContainsKey(e.Target))];
+		Oriented = [.. Edges
+			.Where(e => layerOf[e.Source] != layerOf[e.Target])
+			.Select(e => layerOf[e.Source] < layerOf[e.Target] ? (e.Id, e.Source, e.Target) : (e.Id, e.Target, e.Source))];
+		ElkReversed = Edges
+			.Where(e => layerOf[e.Source] != layerOf[e.Target])
+			.ToDictionary(e => e.Id, e => layerOf[e.Target] < layerOf[e.Source], StringComparer.Ordinal);
+		PortEdges = [.. Edges.Select((e, i) => (Index: i, Edge: e)).Where(p =>
+			p.Edge.SourceCluster is null
+			&& p.Edge.TargetCluster is null
+			&& layerOf[p.Edge.Source] != layerOf[p.Edge.Target]
+			&& Elk.Edges.TryGetValue(p.Edge.Id, out var points)
+			&& points.Count >= 2)];
+		CentreLabels = ReadCentreLabels();
+		Components = ReadComponents();
+		ElkComponents = Components is { } components
+			? [.. components
+				.OrderBy(k => k.Min(id => Horizontal ? Elk.Boxes[id].Y : Elk.Boxes[id].X))
+				.ThenBy(k => k.Min(id => Horizontal ? Elk.Boxes[id].X : Elk.Boxes[id].Y))]
+			: null;
+	}
+
+	public string Corpus { get; }
+
+	/// <summary>The case's path in <c>corpus/</c>, without its extension.</summary>
+	public string Name { get; }
+
+	public ElkRecord Record { get; }
+
+	public ElkInputGraph Graph { get; }
+
+	/// <summary>ELK's result, with every box and route in the root's coordinates.</summary>
+	public CandidateLayout Elk { get; }
+
+	public IReadOnlyList<IReadOnlyList<string>> Layers { get; }
+
+	public IReadOnlyDictionary<string, int> LayerOf { get; }
+
+	/// <summary>Each leaf's index in the input order.</summary>
+	public IReadOnlyDictionary<string, int> Model { get; }
+
+	/// <summary>The edges between two leaves of ELK's layers that are not self loops, in input order.</summary>
+	public IReadOnlyList<ElkInputEdge> Edges { get; }
+
+	/// <summary>Each edge of <see cref="Edges"/> whose ends ELK put in different layers, from its earlier end to its later one.</summary>
+	public IReadOnlyList<(string Id, string V, string W)> Oriented { get; }
+
+	/// <summary>Whether ELK reversed each edge whose ends are in different layers: its target is in an earlier layer.</summary>
+	public IReadOnlyDictionary<string, bool> ElkReversed { get; }
+
+	/// <summary>The edges between leaves of different layers with an ELK route, with their index in <see cref="Edges"/>.</summary>
+	public IReadOnlyList<(int Index, ElkInputEdge Edge)> PortEdges { get; }
+
+	/// <summary>ELK's box of each sized centre label of an edge that is not a self loop, in the root's coordinates.</summary>
+	public IReadOnlyDictionary<string, LayoutBox> CentreLabels { get; }
+
+	/// <summary>The root's connected components in model order, or null when it has fewer than two.</summary>
+	public IReadOnlyList<IReadOnlyList<string>>? Components { get; }
+
+	/// <summary><see cref="Components"/> in ELK's order across the layout direction.</summary>
+	public IReadOnlyList<IReadOnlyList<string>>? ElkComponents { get; }
+
+	public bool Horizontal => Graph.Direction is "RIGHT" or "LEFT";
+
+	/// <summary>A point's coordinate across the layout direction.</summary>
+	public double Across((double X, double Y) point) => Horizontal ? point.Y : point.X;
+
+	/// <summary>A point's coordinate along the layout direction.</summary>
+	public double Along((double X, double Y) point) => Horizontal ? point.X : point.Y;
+
+	/// <summary>The id of the root's child that holds <paramref name="id"/>.</summary>
+	public string TopOf(string id)
+	{
+		while (Graph.Parents.TryGetValue(id, out var parent) && parent != Graph.Root)
+		{
+			id = parent;
+		}
+
+		return id;
+	}
+
+	private Dictionary<string, LayoutBox> ReadCentreLabels()
+	{
+		var placements = Record.Output.Labels.Where(l => l.OwnerKind == "edge" && l.Index == 0).ToDictionary(l => l.Owner, StringComparer.Ordinal);
+		var centre = Record.Input.Options
+			.Where(o => o.OwnerKind == "edge-label" && o.Key == "edgeLabels.placement" && o.Value == "CENTER" && o.LabelIndex == 0)
+			.Select(o => o.Owner)
+			.ToHashSet(StringComparer.Ordinal);
+		var places = Record.Output.Places.ToDictionary(p => p.Id, StringComparer.Ordinal);
+		var labels = new Dictionary<string, LayoutBox>(StringComparer.Ordinal);
+		foreach (var edge in Graph.Edges)
+		{
+			if (edge.LabelWidth <= 0 || edge.Source == edge.Target || !centre.Contains(edge.Id) || !placements.TryGetValue(edge.Id, out var placed) || !Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
+			{
+				continue;
+			}
+
+			var route = Record.Output.Routes.First(r => r.Id == edge.Id);
+			var offset = route.ElkContainer is { } container && places.ContainsKey(container) ? Origin(places, container) : (0, 0);
+			labels[edge.Id] = new LayoutBox(placed.X + offset.X, placed.Y + offset.Y, placed.Width, placed.Height);
+		}
+
+		return labels;
+	}
+
+	private List<IReadOnlyList<string>>? ReadComponents()
+	{
+		var top = Graph.Children[Graph.Root];
+		if (top.Count < 2)
+		{
+			return null;
+		}
+
+		var parentOf = top.ToDictionary(id => id, id => id, StringComparer.Ordinal);
+		string Find(string id) => parentOf[id] == id ? id : parentOf[id] = Find(parentOf[id]);
+		foreach (var edge in Graph.Edges)
+		{
+			var (a, b) = (Find(TopOf(edge.Source)), Find(TopOf(edge.Target)));
+			if (a != b)
+			{
+				parentOf[a] = b;
+			}
+		}
+
+		var components = top.GroupBy(Find, StringComparer.Ordinal).Select(g => (IReadOnlyList<string>)[.. g]).ToList();
+		return components.Count < 2 || components.Any(c => c.Any(id => !Elk.Boxes.ContainsKey(id))) ? null : components;
+	}
+
+	private static (double X, double Y) Origin(Dictionary<string, ElkPlace> places, string id)
+	{
+		var place = places[id];
+		var parent = place.Parent is { } p && places.ContainsKey(p) ? Origin(places, p) : (0, 0);
+		return (parent.X + place.X, parent.Y + place.Y);
+	}
+}
+
+/// <summary>
+/// The stage measures of <c>docs/layered-layout/design.md</c>, section "How a stage is measured". Each measure scores
+/// one stage's output alone, with the stages before it held still at ELK's recorded result through
+/// <see cref="ElkStageCase"/>, and returns null on an ELK call it does not apply to. <see cref="Run"/> scores entries on
+/// every recording, and <see cref="Render"/> writes <c>docs/layered-layout/stages.md</c>.
+/// </summary>
+internal static class ElkStageComparer
+{
+	/// <summary>The environment variable that rewrites the committed stages file when it is set to any value.</summary>
+	public const string WriteVariable = "STM_WRITE_STAGES";
+
+	/// <summary>How far a route end may be from ELK's across the layout direction.</summary>
+	public const double PortTolerance = 0.5;
+
+	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow", "usecase"];
+
+	public static readonly ElkStageMeasure[] Measures =
+	[
+		new("S1", "Cycle breaking", "Same reversed edges", "the leaves and the edges between them in input order",
+			"the stage reverses an edge whose ends ELK put in different layers if and only if ELK put its target in the earlier layer",
+			"the calls where ELK or the stage reverses an edge"),
+		new("S2", "Layering", "Same layers", "ELK's orientation of every edge whose ends are in different layers, and the node sizes",
+			"every leaf is in ELK's layer", "the calls with more than one layer"),
+		new("S3", "Ordering", "Same order", "ELK's layers",
+			"the leaves of each layer are in ELK's order", "the calls where a layer holds two leaves or more"),
+		new("S4", "Ports", "Same route ends", "ELK's node boxes and layers",
+			"every end on a leaf of a route between leaves of different layers is within 0.5 of ELK's across the layout direction",
+			"the calls with such a route"),
+		new("S5", "Node placement", "Boxes and canvas", "ELK's layers and order",
+			"the comparer's boxes and canvas measure passes", "the calls with a leaf"),
+		new("S6", "Edge routing", "Same bends", "ELK's node boxes and route ends",
+			"every route that is not a self loop has as many bends as ELK's", "the calls with such a route"),
+		new("S7", "Self loops", "Same self-loop bends", "ELK's node boxes",
+			"every self loop has as many bends as ELK's", "the calls with a routed self loop"),
+		new("S8", "Labels", "Label boxes", "ELK's routes",
+			"every sized centre label's box overlaps ELK's by 80% of the larger box", "the calls with a sized centre label on an edge that is not a self loop"),
+		new("S9", "Nested graphs", "Cluster boxes", "ELK's boxes of each cluster's children",
+			"every cluster's box overlaps ELK's by 80% of the larger box", "the calls with a cluster"),
+		new("S0", "Components", "Same component order", "ELK's boxes",
+			"the root's connected components follow each other across the layout direction in ELK's order", "the calls whose root has two components or more"),
+	];
+
+	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "stages.md");
+
+	/// <summary>S1: whether <paramref name="reversed"/> holds exactly the edges ELK reversed.</summary>
+	public static bool? CycleBreaking(ElkStageCase c, IReadOnlySet<string> reversed) =>
+		c.ElkReversed.Values.Any(r => r) || reversed.Count > 0 ? c.ElkReversed.All(p => p.Value == reversed.Contains(p.Key)) : null;
+
+	/// <summary>S2: whether <paramref name="layers"/>, the leaves of each layer, put every leaf in ELK's layer.</summary>
+	public static bool? Layering(ElkStageCase c, IReadOnlyList<IReadOnlyList<string>> layers) =>
+		c.Layers.Count < 2 ? null : ElkLayoutComparer.Score(c.Graph, c.Elk, new CandidateLayout(0, 0, c.Elk.Boxes, c.Elk.Edges, layers)).SameLayers;
+
+	/// <summary>S3: whether <paramref name="layers"/>, ELK's layers in the stage's order, are in ELK's order.</summary>
+	public static bool? Ordering(ElkStageCase c, IReadOnlyList<IReadOnlyList<string>> layers) =>
+		!c.Layers.Any(l => l.Count > 1) ? null : ElkLayoutComparer.Score(c.Graph, c.Elk, new CandidateLayout(0, 0, c.Elk.Boxes, c.Elk.Edges, layers)).SameOrder;
+
+	/// <summary>S4: whether each route's ends, across the layout direction, are within <see cref="PortTolerance"/> of ELK's.</summary>
+	public static bool? Ports(ElkStageCase c, IReadOnlyDictionary<string, (double Start, double End)> ends)
+	{
+		if (c.PortEdges.Count == 0)
+		{
+			return null;
+		}
+
+		foreach (var (_, edge) in c.PortEdges)
+		{
+			var points = c.Elk.Edges[edge.Id];
+			if (!ends.TryGetValue(edge.Id, out var end)
+				|| Math.Abs(end.Start - c.Across(points[0])) > PortTolerance
+				|| Math.Abs(end.End - c.Across(points[^1])) > PortTolerance)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/// <summary>S5: the comparer's boxes and canvas measure.</summary>
+	public static bool? Placement(ElkStageCase c, CandidateLayout layout) =>
+		c.Graph.Leaves.Count == 0 ? null : ElkLayoutComparer.Score(c.Graph, c.Elk, layout).BoxesOverlap;
+
+	/// <summary>S6: whether every route that is not a self loop has as many bends as ELK's.</summary>
+	public static bool? Routing(ElkStageCase c, IReadOnlyDictionary<string, IReadOnlyList<(double X, double Y)>> routes) =>
+		SameBends(c, routes, selfLoops: false);
+
+	/// <summary>S7: whether every self loop has as many bends as ELK's.</summary>
+	public static bool? SelfLoops(ElkStageCase c, IReadOnlyDictionary<string, IReadOnlyList<(double X, double Y)>> routes) =>
+		SameBends(c, routes, selfLoops: true);
+
+	/// <summary>S8: whether the box of every centre label of <see cref="ElkStageCase.CentreLabels"/> overlaps ELK's.</summary>
+	public static bool? Labels(ElkStageCase c, IReadOnlyDictionary<string, LayoutBox> labels)
+	{
+		if (c.CentreLabels.Count == 0)
+		{
+			return null;
+		}
+
+		return c.CentreLabels.All(p => labels.TryGetValue(p.Key, out var box) && ElkLayoutComparer.Overlap(p.Value, box) >= ElkLayoutComparer.MinOverlap);
+	}
+
+	/// <summary>S9: whether the box of every cluster ELK placed overlaps ELK's.</summary>
+	public static bool? Clusters(ElkStageCase c, IReadOnlyDictionary<string, LayoutBox> boxes)
+	{
+		if (c.Graph.Clusters.Count == 0)
+		{
+			return null;
+		}
+
+		return c.Graph.Clusters.All(id => !c.Elk.Boxes.TryGetValue(id, out var expected)
+			|| (boxes.TryGetValue(id, out var box) && ElkLayoutComparer.Overlap(expected, box) >= ElkLayoutComparer.MinOverlap));
+	}
+
+	/// <summary>
+	/// S0: whether <paramref name="order"/>, the root's components in the stage's order across the layout direction, is
+	/// ELK's order. A component is compared by its set of the root's children.
+	/// </summary>
+	public static bool? Components(ElkStageCase c, IReadOnlyList<IReadOnlyList<string>> order)
+	{
+		if (c.ElkComponents is not { } elk)
+		{
+			return null;
+		}
+
+		static string Key(IEnumerable<string> component) => string.Join('\n', component.Order(StringComparer.Ordinal));
+		return elk.Select(Key).SequenceEqual(order.Select(Key), StringComparer.Ordinal);
+	}
+
+	private static bool? SameBends(ElkStageCase c, IReadOnlyDictionary<string, IReadOnlyList<(double X, double Y)>> routes, bool selfLoops)
+	{
+		bool? result = null;
+		foreach (var edge in c.Graph.Edges)
+		{
+			if ((edge.Source == edge.Target) != selfLoops || !c.Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
+			{
+				continue;
+			}
+
+			result = (result ?? true) && routes.TryGetValue(edge.Id, out var route) && ElkLayoutComparer.Bends(route) == ElkLayoutComparer.Bends(points);
+		}
+
+		return result;
+	}
+
+	/// <summary>Every recorded ELK call of the corpus, by case in ordinal order of the files.</summary>
+	public static IEnumerable<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)> Cases(string corpus)
+	{
+		foreach (var file in ElkRecords.Files(corpus))
+		{
+			var name = file[..^".elk.txt".Length];
+			var type = file[..file.IndexOf('/', StringComparison.Ordinal)];
+			yield return (name, type, [.. ElkRecords.Read(Path.Combine(corpus, file)).Select(r => new ElkStageCase(corpus, name, r))]);
+		}
+	}
+
+	/// <summary>
+	/// Each entry's outcome on every case. A case passes when every call the entry applies to passes, and is nested when
+	/// any of its calls has a cluster.
+	/// </summary>
+	public static List<ElkStageOutcome> Run(IEnumerable<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)> cases, IReadOnlyList<ElkStageEntry> entries)
+	{
+		var outcomes = new List<ElkStageOutcome>();
+		foreach (var (name, type, calls) in cases)
+		{
+			var nested = calls.Any(c => c.Graph.Clusters.Count > 0);
+			foreach (var entry in entries)
+			{
+				bool? passed = null;
+				foreach (var call in calls)
+				{
+					if (entry.Score(call) is { } p)
+					{
+						passed = (passed ?? true) && p;
+					}
+				}
+
+				outcomes.Add(new ElkStageOutcome(name, type, nested, entry, passed));
+			}
+		}
+
+		return outcomes;
+	}
+
+	/// <summary>The entry of the input match, which <see cref="ElkInputComparer"/> scores rather than a stage measure.</summary>
+	public static readonly ElkStageEntry InputEntry = new("In", "FlowchartElk input", _ => null);
+
+	/// <param name="input">The outcome of each recording of <see cref="ElkInputComparer"/>.</param>
+	/// <param name="handDrawn">How many recordings of the five types <see cref="ElkInputComparer"/> leaves out for the hand-drawn look.</param>
+	public static string Render(IReadOnlyList<ElkStageOutcome> outcomes, IReadOnlyList<ElkStageEntry> entries, string rules, string mermaid, IReadOnlyList<ElkInputOutcome> input, int handDrawn)
+	{
+		var inputScored = input.Select(o => new ElkStageOutcome(o.Case, o.Type, o.Nested, InputEntry, o.Same)).ToList();
+		var cases = outcomes.Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
+		var nestedCases = outcomes.Where(o => o.Nested).Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
+		var text = new StringBuilder();
+		text.Append("# Layered layout stages\n\n");
+		text.Append(CultureInfo.InvariantCulture, $"Each stage of [the design](design.md) scored alone on the {Count(cases)} corpus cases with an `.elk.txt` recording of\n");
+		text.Append(CultureInfo.InvariantCulture, $"mermaid.js {mermaid}, {Count(nestedCases)} of them nested. `ElkStageComparer` in `tests/SplashTheMusical.Conformance` holds the\n");
+		text.Append("measures of the design's section \"How a stage is measured\". Each measure gives the stage what the stages before it\n");
+		text.Append("would give, taken from ELK's recorded result, and scores the stage's output on one measure. `mise run stages` writes\n");
+		text.Append("this file, and `ElkStageComparerTests` fails when it is out of date.\n\n");
+		text.Append("An entry is one way of doing a stage. The spikes of the design, in `ElkStageSpikes`, are the first entries. Each\n");
+		text.Append("rollout step adds its engine stage as an entry. A case passes when every ELK call it records that the measure\n");
+		text.Append("applies to passes. A case is nested when one of its calls has a cluster. A cell gives the share of the type's cases\n");
+		text.Append("the entry applies to, and n/a when it applies to none.\n\n");
+
+		text.Append("## Summary\n\n");
+		text.Append("| # | Stage | Measure | Entry | Cases | Share | Flat | Nested |\n|---|---|---|---|---:|---:|---:|---:|\n");
+		text.Append(CultureInfo.InvariantCulture, $"| In | ELK input | Same input | {InputEntry.Name} | {Count(inputScored.Count)} | {Share(inputScored)} | {Share([.. inputScored.Where(o => !o.Nested)])} | {Share([.. inputScored.Where(o => o.Nested)])} |\n");
+		foreach (var measure in Measures)
+		{
+			foreach (var entry in entries.Where(e => e.Stage == measure.Id))
+			{
+				var scored = outcomes.Where(o => o.Entry == entry && o.Passed is not null).ToList();
+				text.Append(CultureInfo.InvariantCulture, $"| {measure.Id} | {measure.Stage} | {measure.Measure} | {entry.Name} | {Count(scored.Count)} | {Share(scored)} | {Share([.. scored.Where(o => !o.Nested)])} | {Share([.. scored.Where(o => o.Nested)])} |\n");
+			}
+		}
+
+		text.Append("\n## In ELK input\n\n");
+		text.Append("Same input. `FlowchartElk` builds the graph mermaid.js gives ELK, from the module's layout data, and `ElkInputComparer`\n");
+		text.Append("compares it with the recording's input lines: each node with its parent and size, each option of a node and an edge\n");
+		text.Append("label in key order, each label with its text and size, and each edge with its ends, in the recorded order. Sizes\n");
+		text.Append(CultureInfo.InvariantCulture, $"compare within {ElkInputComparer.Tolerance.ToString(CultureInfo.InvariantCulture)}. A case passes when its input is the same. The {Count(handDrawn)} hand-drawn recordings of the five types\n");
+		text.Append("are left out, because mermaid.js sizes their nodes from roughjs's random strokes. `Fixtures/elk-inputs.txt` lists\n");
+		text.Append("each case that differs under its issue. Agentflow and usecase have no module yet.\n\n");
+		AppendTable(text, [InputEntry], inputScored);
+
+		foreach (var measure in Measures)
+		{
+			text.Append(CultureInfo.InvariantCulture, $"\n## {measure.Id} {measure.Stage}\n\n");
+			text.Append(CultureInfo.InvariantCulture, $"{measure.Measure}. The stage is given {measure.HeldStill}. A call passes when {measure.Passes}. The measure applies to {measure.AppliesTo}.\n\n");
+			AppendTable(text, [.. entries.Where(e => e.Stage == measure.Id)], outcomes);
+		}
+
+		text.Append('\n');
+		text.Append(rules);
+		return text.ToString();
+	}
+
+	/// <summary>A table of each entry's share by type, with a row for all cases, the flat ones and the nested ones.</summary>
+	private static void AppendTable(StringBuilder text, IReadOnlyList<ElkStageEntry> entries, IReadOnlyList<ElkStageOutcome> outcomes)
+	{
+		text.Append("| Entry | Cases |");
+		foreach (var type in Types)
+		{
+			text.Append(CultureInfo.InvariantCulture, $" {type} |");
+		}
+
+		text.Append(" all |\n|---|---|");
+		text.Append(string.Concat(Enumerable.Repeat("---:|", Types.Length + 1)));
+		text.Append('\n');
+		foreach (var entry in entries)
+		{
+			var scored = outcomes.Where(o => o.Entry == entry && o.Passed is not null).ToList();
+			foreach (var (label, nested) in new[] { ("all", (bool?)null), ("flat", false), ("nested", true) })
+			{
+				var part = scored.Where(o => nested is null || o.Nested == nested).ToList();
+				text.Append(CultureInfo.InvariantCulture, $"| {(nested is null ? entry.Name : "")} | {label} |");
+				foreach (var type in Types)
+				{
+					text.Append(CultureInfo.InvariantCulture, $" {Cell([.. part.Where(o => o.Type == type)])} |");
+				}
+
+				text.Append(CultureInfo.InvariantCulture, $" {Cell(part)} |\n");
+			}
+		}
+	}
+
+	/// <summary>A share with its counts, as the design's appendix writes it: <c>95.7% (89 of 93)</c>.</summary>
+	public static string Cell(IReadOnlyList<ElkStageOutcome> scored) =>
+		scored.Count == 0 ? "n/a" : string.Create(CultureInfo.InvariantCulture, $"{Share(scored)} ({scored.Count(o => o.Passed == true)} of {scored.Count})");
+
+	private static string Share(IReadOnlyList<ElkStageOutcome> scored) =>
+		scored.Count == 0 ? "n/a" : string.Create(CultureInfo.InvariantCulture, $"{100.0 * scored.Count(o => o.Passed == true) / scored.Count:0.0}%");
+
+	private static string Count(int value) => value.ToString("#,0", CultureInfo.InvariantCulture);
+}

@@ -1,0 +1,173 @@
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.ZenUml;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Tests.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Tests.Diagrams;
+
+/// <summary>
+/// The ZenUML layout and renderer: the parts <c>composeSvg</c> of @zenuml/core draws, the positions of
+/// <c>Coordinates</c> and <c>VerticalCoordinates</c>, and <c>find_optimal</c>. Every document goes through
+/// <see cref="SvgDocuments.Checked"/>.
+/// </summary>
+public class ZenUmlRenderTests
+{
+	private const string EveryPart = """
+		zenuml
+		  title Every part
+		  @Actor Customer
+		  <<Repo>> [db] Store as "The Store" #ffeecc
+		  @Boundary Gate
+		  @Control Brain
+		  @Entity Thing
+		  @Database Db
+		  group Backend { Api Worker }
+		  // a **comment**
+		  Customer->Api.call(x) {
+		    w = new Worker(x)
+		    self()
+		    Api->Api: note
+		    r = Store.load()
+		    if(r) {
+		      return r
+		    } else if (s) {
+		      @return
+		      Api->Customer: early
+		    } else {
+		      Api->Db: fail
+		    }
+		    try {
+		      Worker->Gate: go
+		    } catch(Error e) {
+		      Worker-->Api: oops
+		    } finally {
+		      Brain->Thing: done
+		    }
+		  }
+		  == Phase two ==
+		  while(more) { Customer->Api: again }
+		  opt(maybe) { Api->Db: maybe }
+		  par { Api->Gate: a
+		    Api->Brain: b }
+		  critical(lock) { Api->Thing: c }
+		  section(s1) { Api->Store: d }
+		  ref(Other, Api, Db)
+		""";
+
+	[Test]
+	public void EveryPartIsDrawnAndPassesTheSanitizer()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(EveryPart));
+
+		foreach (var part in new[]
+		{
+			"class=\"frame-border-outer\"", "class=\"frame-title\"", "class=\"participant-group\"", "class=\"lifeline\"",
+			"class=\"participant\"", "class=\"occurrence\"", "class=\"message\"",
+			"class=\"message self-call\"", "class=\"creation\"", "class=\"return\"", "class=\"fragment fragment-alt\"",
+			"class=\"fragment fragment-tcf\"", "class=\"fragment fragment-loop\"", "class=\"fragment fragment-opt\"",
+			"class=\"fragment fragment-par\"", "class=\"fragment fragment-critical\"", "class=\"fragment fragment-section\"",
+			"class=\"fragment fragment-ref\"", "class=\"divider\"", "class=\"comment-text\"", "class=\"seq-number\"",
+			"class=\"stereotype-label\"", "class=\"participant-icon\"", "class=\"fragment-separator\"",
+		})
+		{
+			Verify(svg.Contains(part, StringComparison.Ordinal), $"{part}");
+		}
+
+		Verify(() => svg.Contains(">The Store<", StringComparison.Ordinal) && svg.Contains(">«Repo»<", StringComparison.Ordinal));
+		Verify(() => svg.Contains(">Phase two<", StringComparison.Ordinal));
+		Verify(() => svg.Contains("fill:#ffeecc", StringComparison.Ordinal), $"the participant's colour is a rule of its class");
+	}
+
+	[Test]
+	public void ParticipantsAndMessagesAreWhereRenderToSvgPutsThem()
+	{
+		var layout = Layout("""
+			zenuml
+			    title Demo
+			    Alice->John: Hello John, how are you?
+			    John->Alice: Great!
+			    Alice->John: See you later!
+			""");
+
+		// Liberation Sans: the message's width of 176 plus the arrow head and occurrence widths sets John's gap.
+		Verify(() => layout.Participants.Count == 2 && layout.Participants[0].X == 50 && layout.Participants[1].X == 251);
+		Verify(() => layout.Participants[0].Y == 28 && layout.Participants[0].Width == 80);
+		Verify(() => layout.Messages.Count == 3 && layout.Messages[0].Y == 87.5 && layout.Messages[1].Y == 119.5 && layout.Messages[2].Y == 151.5);
+		Verify(() => layout.ViewBox == new SvgViewBox(0, 0, 323, 243) && layout.Height is null);
+		Verify(() => layout.Boxes[0] == new ZenUmlBox("title", "Demo", new ZenUmlRect(5, 8.25, 44.453125, 17)));
+	}
+
+	[Test]
+	public void AnEmptyDiagramDrawsTheStarterAlone()
+	{
+		var layout = Layout("zenuml\n");
+
+		Verify(() => layout.Participants.Count == 1 && layout.Participants[0].IsStarter && layout.Participants[0].Width == 80);
+		Verify(() => layout.Messages.Count == 0 && layout.Fragments.Count == 0);
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("zenuml\n"));
+		Verify(() => svg.Contains("class=\"participant participant-starter\"", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public void UseMaxWidthFalseGivesTheHeight()
+	{
+		var layout = Layout("%%{init: {\"sequence\": {\"useMaxWidth\": false}}}%%\nzenuml\nA->B: hi\n");
+
+		Verify(() => layout.Height == layout.ViewBox!.Value.Height);
+	}
+
+	[Test]
+	public void ACreatedParticipantStartsAtItsCreation()
+	{
+		var layout = Layout("zenuml\nnew A1\nnew A2(with, parameters)\n");
+
+		Verify(() => layout.Creations.Count == 2 && layout.Participants[1].Y == 72 && layout.Participants[2].Y == 150);
+		Verify(() => layout.Creations[1].Message.Label == "«with,parameters»");
+	}
+
+	[Test]
+	public void NestedFragmentsWidenTheFrame()
+	{
+		var flat = Layout("zenuml\nA->B: x\nif(c) { A->B: y }\n");
+		var nested = Layout("zenuml\nA->B: x\nif(c) { while(d) { A->B: y } }\n");
+
+		Verify(() => flat.ContentX == 21 && nested.ContentX == 31);
+		Verify(() => nested.Fragments.Count == 2 && nested.Fragments[1].X == nested.Fragments[0].X + 10);
+	}
+
+	[Test]
+	public void FindOptimalSpreadsTheSlackOverTheGaps()
+	{
+		// Three participants 100 apart, and a message between the outer two that needs 300.
+		var matrix = new double[3, 3];
+		matrix[0, 1] = 100;
+		matrix[1, 2] = 100;
+		matrix[0, 2] = 300;
+
+		var positions = ZenUmlLayoutStep.FindOptimal(matrix, 3);
+
+		Verify(() => positions[0] == 0 && positions[1] == 150 && positions[2] == 300);
+	}
+
+	[Test]
+	public void FindOptimalKeepsAGapThatIsWideEnough()
+	{
+		var matrix = new double[3, 3];
+		matrix[0, 1] = 250;
+		matrix[1, 2] = 100;
+		matrix[0, 2] = 300;
+
+		var positions = ZenUmlLayoutStep.FindOptimal(matrix, 3);
+
+		Verify(() => positions[1] == 250 && positions[2] == 350);
+	}
+
+	private static ZenUmlLayout Layout(string source)
+	{
+		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		var config = SplashTheMusical.Config.MermaidConfig.Resolve(null, document!, "zenuml");
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		return new ZenUmlModule().Layout((ZenUmlDocument)document!, context);
+	}
+}

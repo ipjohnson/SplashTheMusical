@@ -109,7 +109,12 @@ public class GrammarTests
 		var stm = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default });
 		foreach (var type in FuzzTypes.Folders(CorpusCheck.CorpusRoot))
 		{
-			var grammar = FuzzTypes.ReadGrammar(checkout, FuzzTypes.GrammarPath(CorpusCheck.RepositoryRoot, type)!);
+			if (FuzzTypes.GrammarPath(CorpusCheck.RepositoryRoot, type) is not { } path)
+			{
+				continue;
+			}
+
+			var grammar = FuzzTypes.ReadGrammar(checkout, path);
 			var accepted = Enumerable.Range(0, 300).Count(i => stm.TryParse(grammar.Sentence(FuzzRandom.For(1, i)), out _, out _));
 			Console.WriteLine($"{type}: STM accepts {accepted} of 300 sentences");
 
@@ -124,6 +129,8 @@ public class GrammarTests
 
 		Verify(() => FuzzTypes.GrammarPath(root, "flowchart") == "packages/mermaid/src/diagrams/flowchart/parser/flow.jison");
 		Verify(() => FuzzTypes.GrammarPath(root, "info") == "packages/parser/src/language/info/info.langium");
-		Verify(() => FuzzTypes.GrammarPath(root, "pie") is null);
+		Verify(() => FuzzTypes.GrammarPath(root, "gantt") == "packages/mermaid/src/diagrams/gantt/parser/gantt.jison");
+		Verify(() => FuzzTypes.GrammarPath(root, "journey") is null);
+		Verify(() => FuzzTypes.GrammarPath(root, "zenuml") is null);
 	}
 }

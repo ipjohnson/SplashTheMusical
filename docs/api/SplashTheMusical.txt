@@ -6,25 +6,25 @@ public enum DiagnosticSeverity : int
   Info = 2
   Warning = 1
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
-  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null)
+  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidParser
-  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null)
-  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null)
+  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
+  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidRenderer
-  public string RenderSvg(MermaidDocument document, RenderOptions? options = null)
-  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null)
+  public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null)
-  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null)
-  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null)
+  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
+  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
-  public string RenderSvg(MermaidDocument document, RenderOptions? options = null)
-  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null)
+  public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)
-  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null)
+  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public static class MermaidCompatibility
   public const string MermaidJsVersion = "12.3.0"
 public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>
@@ -919,7 +919,8 @@ public abstract class DiagramModule<TDocument, TLayout> : IDiagramModule
   public abstract void Render(TDocument document, TLayout layout, SvgWriter svg, DiagramRenderContext context)
   public abstract void Write(TDocument document, StringBuilder output)
 public sealed class DiagramParseContext
-  public DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics)
+  public CancellationToken CancellationToken { get; }
+  public DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics, CancellationToken cancellationToken = default)
   public IReadOnlyList<MermaidDiagnostic> Diagnostics { get; }
   public ResourceLimits Limits { get; }
   public int BodyStart { get; }
@@ -927,7 +928,8 @@ public sealed class DiagramParseContext
   public void Add(MermaidDiagnostic diagnostic)
   public void AddError(string message, int line, int column)
 public sealed class DiagramRenderContext
-  public DiagramRenderContext(MermaidConfig config, string svgId, ITextMeasurer textMeasurer, IIconProvider icons, IReadOnlyList<ILayoutEngine> layoutEngines, ResourceLimits limits, bool allowRemoteImages = false, ICollection<MermaidDiagnostic>? diagnostics = null)
+  public CancellationToken CancellationToken { get; }
+  public DiagramRenderContext(MermaidConfig config, string svgId, ITextMeasurer textMeasurer, IIconProvider icons, IReadOnlyList<ILayoutEngine> layoutEngines, ResourceLimits limits, bool allowRemoteImages = false, ICollection<MermaidDiagnostic>? diagnostics = null, CancellationToken cancellationToken = default)
   public IIconProvider Icons { get; }
   public ILayoutEngine? LayoutEngine(string name)
   public ITextMeasurer TextMeasurer { get; }
@@ -945,7 +947,7 @@ public interface IDiagramModule
   public void Write(MermaidDocument document, StringBuilder output)
 public interface ILayoutEngine
   public string Name { get; }
-  public void Layout(LayoutGraph graph)
+  public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 public sealed class LayoutEdge
   public LayoutEdge()
   public List<LayoutPoint> Points { get; init; }
@@ -1434,6 +1436,54 @@ public sealed class FlowchartSubgraph
   public string Title { get; set; }
   public string? Direction { get; set; }
 
+namespace SplashTheMusical.Diagrams.Gantt
+public sealed class GanttBuilder
+  public GanttBuilder DateFormat(string format)
+  public GanttBuilder Section(string name)
+  public GanttBuilder Task(string name, string? start, string end, string? id = null, string? tags = null)
+  public GanttBuilder Title(string title)
+  public GanttBuilder()
+  public GanttDocument Build()
+public sealed class GanttClick : GanttStatement
+  public GanttClick(string ids)
+  public string Ids { get; }
+  public string? Callback { get; init; }
+  public string? CallbackArguments { get; init; }
+  public string? Href { get; init; }
+public sealed class GanttDocument : MermaidDocument
+  public DayOfWeek? Weekday { get; set; }
+  public DayOfWeek? WeekendStart { get; set; }
+  public GanttDocument()
+  public List<GanttStatement> Statements { get; init; }
+  public List<string> Excludes { get; init; }
+  public List<string> Includes { get; init; }
+  public bool InclusiveEndDates { get; set; }
+  public override string DiagramType { get; }
+  public string? AxisFormat { get; set; }
+  public string? DateFormat { get; set; }
+  public string? DiagramTitle { get; set; }
+  public string? TickInterval { get; set; }
+  public string? TodayMarker { get; set; }
+public sealed class GanttLayout : DiagramLayout
+  public GanttLayout()
+public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
+  public GanttModule()
+  public override GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override GanttLayout Layout(GanttDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(GanttDocument document, GanttLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(GanttDocument document, StringBuilder output)
+public sealed class GanttSection : GanttStatement
+  public GanttSection(string name)
+  public string Name { get; }
+public abstract class GanttStatement
+  protected GanttStatement()
+public sealed class GanttTask : GanttStatement
+  public GanttTask(string name, string data)
+  public string Data { get; }
+  public string Name { get; }
+
 namespace SplashTheMusical.Diagrams.Info
 public sealed class InfoDocument : MermaidDocument
   public InfoDocument()
@@ -1454,6 +1504,33 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
   public override string DiagramType { get; }
   public override void Render(InfoDocument document, InfoLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(InfoDocument document, StringBuilder output)
+
+namespace SplashTheMusical.Diagrams.Pie
+public sealed class PieBuilder
+  public PieBuilder Section(string label, double value)
+  public PieBuilder ShowData()
+  public PieBuilder(string? title = null)
+  public PieDocument Build()
+public sealed class PieDocument : MermaidDocument
+  public List<PieSection> Sections { get; init; }
+  public PieDocument()
+  public bool ShowData { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class PieLayout : DiagramLayout
+  public PieLayout()
+public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
+  public PieModule()
+  public override PieDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override PieLayout Layout(PieDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(PieDocument document, PieLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(PieDocument document, StringBuilder output)
+public sealed class PieSection
+  public PieSection(string label, double value)
+  public double Value { get; set; }
+  public string Label { get; set; }
 
 namespace SplashTheMusical.Diagrams.Requirement
 public sealed class RequirementBuilder
@@ -1773,6 +1850,123 @@ public sealed class StateTransition : StateStatement
   public StateRef To { get; }
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
+
+namespace SplashTheMusical.Diagrams.ZenUml
+public sealed class ZenUmlAlt : ZenUmlStatement
+  public List<ZenUmlBranch> ElseIfs { get; init; }
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlAlt()
+  public ZenUmlBranch? Else { get; init; }
+  public string? Condition { get; init; }
+public sealed class ZenUmlAssignment
+  public ZenUmlAssignment(string assignee)
+  public string Assignee { get; }
+  public string? Type { get; init; }
+public sealed class ZenUmlAsyncMessage : ZenUmlStatement
+  public ZenUmlAsyncMessage()
+  public bool Reply { get; init; }
+  public string? Content { get; init; }
+  public string? From { get; init; }
+  public string? FromEmoji { get; init; }
+  public string? To { get; init; }
+  public string? ToEmoji { get; init; }
+public sealed class ZenUmlBranch
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlBranch()
+  public string? Condition { get; init; }
+public sealed class ZenUmlBuilder
+  public ZenUmlBuilder Call(string? from, string to, string signature)
+  public ZenUmlBuilder Divider(string text)
+  public ZenUmlBuilder Message(string from, string to, string text)
+  public ZenUmlBuilder Participant(string name, string? type = null, string? label = null, string? color = null)
+  public ZenUmlBuilder Return(string expression)
+  public ZenUmlBuilder Title(string title)
+  public ZenUmlBuilder()
+  public ZenUmlDocument Build()
+public sealed class ZenUmlCreation : ZenUmlStatement
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlAssignment? Assignment { get; init; }
+  public ZenUmlCreation()
+  public string? Constructor { get; init; }
+  public string? Parameters { get; init; }
+public abstract class ZenUmlDeclaration
+  protected ZenUmlDeclaration()
+public sealed class ZenUmlDivider : ZenUmlStatement
+  public ZenUmlDivider(string text)
+  public string Text { get; }
+public sealed class ZenUmlDocument : MermaidDocument
+  public List<ZenUmlDeclaration> Declarations { get; init; }
+  public List<ZenUmlStatement> Statements { get; init; }
+  public ZenUmlDocument()
+  public ZenUmlStarter? Starter { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class ZenUmlFragment : ZenUmlStatement
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlFragment(ZenUmlFragmentKind kind)
+  public ZenUmlFragmentKind Kind { get; }
+  public string? Condition { get; init; }
+public enum ZenUmlFragmentKind : int
+  Critical = 3
+  Loop = 0
+  Opt = 1
+  Par = 2
+  Section = 4
+public sealed class ZenUmlGroup : ZenUmlDeclaration
+  public List<ZenUmlParticipant>? Participants { get; init; }
+  public ZenUmlGroup()
+  public string? Name { get; init; }
+public sealed class ZenUmlLayout : DiagramLayout
+public sealed class ZenUmlMessage : ZenUmlStatement
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlAssignment? Assignment { get; init; }
+  public ZenUmlMessage()
+  public string? From { get; init; }
+  public string? FromEmoji { get; init; }
+  public string? Signature { get; init; }
+  public string? To { get; init; }
+  public string? ToEmoji { get; init; }
+public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
+  public ZenUmlModule()
+  public override ZenUmlDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override ZenUmlLayout Layout(ZenUmlDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(ZenUmlDocument document, ZenUmlLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(ZenUmlDocument document, StringBuilder output)
+public sealed class ZenUmlParticipant : ZenUmlDeclaration
+  public ZenUmlParticipant(string? name)
+  public string? Color { get; init; }
+  public string? Emoji { get; init; }
+  public string? Label { get; init; }
+  public string? Name { get; }
+  public string? Stereotype { get; init; }
+  public string? Type { get; init; }
+  public string? Width { get; init; }
+public sealed class ZenUmlRef : ZenUmlStatement
+  public ZenUmlRef(string text)
+  public string Text { get; }
+public sealed class ZenUmlReturn : ZenUmlStatement
+  public ZenUmlReturn()
+  public string? Expression { get; init; }
+public sealed class ZenUmlReturnMessage : ZenUmlStatement
+  public ZenUmlReturnMessage(string from)
+  public string From { get; }
+  public string? Content { get; init; }
+  public string? FromEmoji { get; init; }
+  public string? To { get; init; }
+  public string? ToEmoji { get; init; }
+public sealed class ZenUmlStarter
+  public ZenUmlStarter()
+  public string? Name { get; init; }
+public abstract class ZenUmlStatement
+  protected ZenUmlStatement()
+  public string? Comment { get; init; }
+public sealed class ZenUmlTry : ZenUmlStatement
+  public List<ZenUmlBranch> Catches { get; init; }
+  public List<ZenUmlStatement> Statements { get; init; }
+  public List<ZenUmlStatement>? Finally { get; init; }
+  public ZenUmlTry()
 
 namespace SplashTheMusical.Icons
 public interface IIconProvider

@@ -198,7 +198,12 @@ internal static class ErBox
 		var minimum = MermaidText.CalculateTextWidth(node.Label, settings.ConfigFont, measure.Font.Measurer) + (padding * 2) < settings.MinEntityWidth
 			? settings.MinEntityWidth
 			: 0;
-		var label = measure.Text(node.Label, node.LabelType, minimum > 0 ? minimum : measure.WrappingWidth, html);
+		// labelHelper's label takes the font-size of the entity's style and classDef. Their font-weight does not show:
+		// the text's tspan sets its own.
+		var font = FlowchartStyles.LabelFontSize(node.CssCompiledStyles, node.CssStyles) is { } size
+			? new FlowchartFont(measure.Font.Measurer, measure.Font.Family, size)
+			: null;
+		var label = measure.Text(node.Label, node.LabelType, minimum > 0 ? minimum : measure.WrappingWidth, html, font);
 		var w = Math.Max(label.Width + (padding * 2), minimum);
 		var h = label.Height + (paddingY * 2);
 		var x = -w / 2;

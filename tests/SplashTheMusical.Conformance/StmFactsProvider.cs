@@ -6,11 +6,14 @@ using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
 
@@ -126,6 +129,20 @@ public sealed class StmFactsProvider : IFactsProvider
 			SequenceFacts.Add(facts, sequence);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = SequenceFacts.Boxes(boxes, new SequenceModule().Layout(sequence, context));
+		}
+		else if (document is ZenUmlDocument zenUml)
+		{
+			ZenUmlFacts.Add(facts, zenUml, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = ZenUmlFacts.Boxes(boxes, new ZenUmlModule().Layout(zenUml, context));
+		}
+		else if (document is PieDocument pie)
+		{
+			PieFacts.Add(facts, pie, svg);
+		}
+		else if (document is GanttDocument gantt)
+		{
+			GanttFacts.Add(facts, gantt, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

@@ -360,6 +360,7 @@ e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L3
 e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	L3
 e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	L3
 e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	L3
+issue-268-edge-labels	L3
 mermaider-agentdriver-issue-2014-1	L3
 mermaider-agentdriver-ledger-1	L3
 mermaider-agentdriver-ledger-8	L3

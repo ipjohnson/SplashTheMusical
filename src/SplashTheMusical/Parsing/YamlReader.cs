@@ -38,32 +38,43 @@ internal ref struct YamlReader
 	private readonly int _maxDepth;
 	private readonly int _firstLine;
 	private readonly int _firstColumn;
+	private readonly Checkpoint _checkpoint;
 	private SourceCursor _cursor;
 	private bool _failed;
 
-	private YamlReader(ReadOnlySpan<char> source, List<MermaidDiagnostic> diagnostics, int maxDepth, int firstLine, int firstColumn)
+	private YamlReader(
+		ReadOnlySpan<char> source,
+		List<MermaidDiagnostic> diagnostics,
+		int maxDepth,
+		int firstLine,
+		int firstColumn,
+		Checkpoint checkpoint)
 	{
 		_cursor = new SourceCursor(source);
 		_diagnostics = diagnostics;
 		_maxDepth = maxDepth;
 		_firstLine = firstLine;
 		_firstColumn = firstColumn;
+		_checkpoint = checkpoint;
 	}
 
 	/// <summary>
 	/// Reads one YAML document. An empty document is <see cref="MermaidValue.Null"/>. On an error the result is
 	/// <c>null</c> and <paramref name="diagnostics"/> holds the error. <paramref name="firstLine"/> and
 	/// <paramref name="firstColumn"/> are the position of <paramref name="source"/> in the diagram, for the diagnostics.
+	/// <paramref name="checkpoint"/> is checked before each entry of a collection.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The collections nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
+	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
 	public static MermaidValue? Read(
 		ReadOnlySpan<char> source,
 		List<MermaidDiagnostic> diagnostics,
 		ResourceLimits? limits = null,
 		int firstLine = 1,
-		int firstColumn = 1)
+		int firstColumn = 1,
+		Checkpoint checkpoint = default)
 	{
-		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn);
+		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn, checkpoint);
 		return reader.ReadDocument();
 	}
 
@@ -120,6 +131,7 @@ internal ref struct YamlReader
 		var items = new List<MermaidValue>();
 		while (true)
 		{
+			CheckEntry();
 			_cursor.Advance(1);
 			var item = ParseEntryValue(indent, sameIndentSequence: false, compact: true, depth + 1);
 			if (item is null)
@@ -154,6 +166,7 @@ internal ref struct YamlReader
 		var entries = new OrderedDictionary<string, MermaidValue>();
 		while (true)
 		{
+			CheckEntry();
 			var (line, column) = Position();
 			var key = ReadMappingKey();
 			if (key is null)
@@ -344,6 +357,7 @@ internal ref struct YamlReader
 		_cursor.Advance(1);
 		while (true)
 		{
+			CheckEntry();
 			SkipFlowSpace();
 			if (_cursor.IsAtEnd)
 			{
@@ -895,6 +909,12 @@ internal ref struct YamlReader
 
 	private readonly (int Line, int Column) Position() =>
 		(_cursor.Line + _firstLine - 1, _cursor.Line == 1 ? _cursor.Column + _firstColumn - 1 : _cursor.Column);
+
+	private readonly void CheckEntry()
+	{
+		var (line, column) = Position();
+		_checkpoint.Check(line, column);
+	}
 
 	private readonly void Enter(int depth)
 	{
