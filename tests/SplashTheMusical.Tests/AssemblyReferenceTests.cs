@@ -11,7 +11,7 @@ public class AssemblyReferenceTests
 	[Test]
 	public void CoreReferencesOnlyTheRuntimeTheLayoutProjectAndTheDependencyInjectionAbstractions() =>
 		ReferencedAssemblies("SplashTheMusical").Should().OnlyContain(name =>
-			IsRuntimeAssembly(name) || name is "SplashTheMusical.Layout" or "Microsoft.Extensions.DependencyInjection.Abstractions");
+			IsRuntimeAssembly(name) || name == "SplashTheMusical.Layout" || name == "Microsoft.Extensions.DependencyInjection.Abstractions");
 
 	[Test]
 	public void LayoutReferencesOnlyTheRuntime() =>
