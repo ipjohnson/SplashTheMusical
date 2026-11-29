@@ -34,6 +34,9 @@ mise run stage-totals      # the stage scores of docs/layered-layout/stages adde
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
+mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
+mise run same-picture [cases]  # fail when STM's attribute output of a case in scope draws other than its stylesheet output in Chromium
+mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
@@ -122,6 +125,15 @@ and `SvgValues.WriterAttributes`, which are subsets of `SvgSanitizer`'s lists, a
 the sanitizer's grammar. A test that writes a document goes through `tests/SplashTheMusical.Tests/Rendering/SvgDocuments.cs`,
 which fails unless `SvgSanitizer.SanitizeRendererOutput` returns the output unchanged. The writer's lists are built from
 `SvgValues.Elements` and `SvgValues.Attributes`, so a renderer that needs a new element or attribute adds it there.
+
+`MermaidOptions.Output` and `RenderOptions.Output` choose the `SvgOutput`. `SvgOutput.Stylesheet`, the default, is
+mermaid.js's stylesheet. In `SvgOutput.Attributes`, which [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
+designs for flutter_svg, `SvgWriter` writes no `style` element. It holds each start tag until its first child, text or
+end, and `AttributeStyles` matches the element against the `CssRule`s with `CompiledSelector` and writes what the
+cascade gives as presentation attributes. That mode throws outside `SvgValues.AttributeOutputElements` and
+`AttributeOutputAttributes`, writes no `filter`, and writes a nested `svg` as a clipped `g`. `AttributeOutputTests`
+compares the cascade with Chromium's computed styles in `tests/SplashTheMusical.Tests/Fixtures/Cascade`, and
+`mise run same-picture` compares the two outputs' rasters.
 
 The core reads XML only with `SvgMarkup` in `src/SplashTheMusical/Rendering`, which `SvgSanitizer` and `IconContent`
 share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the core uses neither. `SvgMarkup`

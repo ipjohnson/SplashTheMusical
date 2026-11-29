@@ -19,15 +19,18 @@ public class StmBenchmarks
 	/// <summary>The corpus folders of the diagram types that have stages. A diagram type adds its folder when it lands.</summary>
 	public static readonly IReadOnlySet<string> Measured = new HashSet<string>(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence" };
 
+	private static readonly RenderOptions AttributeOutput = new() { Output = SvgOutput.Attributes };
+
 	/// <summary>
 	/// The stages. <c>render</c> starts from the source, as Mermaider's <c>render</c> does, so it is parse, layout and render
-	/// together.
+	/// together. <c>render-attributes</c> is <c>render</c> in <see cref="SvgOutput.Attributes"/>.
 	/// </summary>
 	public static readonly StmStage[] Stages =
 	[
 		new("parse", Measured, source => source, source => Mermaid.Default.Parse((string)source)),
 		new("layout", Measured, PrepareLayout, layout => ((Func<DiagramLayout>)layout)()),
 		new("render", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source)),
+		new("render-attributes", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source, AttributeOutput)),
 		new("write", Measured, source => Mermaid.Default.Parse(source), document => Mermaid.Default.Write((MermaidDocument)document)),
 	];
 
