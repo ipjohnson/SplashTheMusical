@@ -8,6 +8,7 @@ using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
@@ -126,6 +127,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			SequenceFacts.Add(facts, sequence);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = SequenceFacts.Boxes(boxes, new SequenceModule().Layout(sequence, context));
+		}
+		else if (document is QuadrantDocument quadrant)
+		{
+			QuadrantFacts.Add(facts, quadrant, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
