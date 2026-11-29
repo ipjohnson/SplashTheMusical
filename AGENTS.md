@@ -44,6 +44,7 @@ mise run bench-budget      # fail when STM's parse rows are slower or allocate m
 mise run bench-mermaider   # rewrite docs/benchmarks/mermaider-baseline.md, the budget STM is held to
 mise run bench-dagre       # rewrite docs/benchmarks/dagre.md, the dagre port on graphs of 10, 100 and 1,000 nodes
 mise run size              # print the sizes of SplashTheMusical.dll and the AOT stm
+mise run site-playground   # publish site/wasm, STM for the browser, into site/public/playground for the site's playground page
 mise run pack              # pack the src projects to .artifacts/package, then publish and run the sample with AOT from them
 mise run upstream-generate <checkout>          # rewrite src/SplashTheMusical/Config/Generated from mermaid's config schema
 mise run upstream-generate <checkout> --check  # fail when the generated files differ from the committed ones
@@ -263,6 +264,10 @@ CI's `l4` job runs `raster.mjs` with `STM_RASTER_DIR` and uploads the rasters an
 "Report a difference" button opens `.github/ISSUE_TEMPLATE/comparison.yml` filled in, and
 `.github/workflows/comparison-issue.yml` labels the issue `comparison:<type>` and starts its title with the case.
 
+The site's playground page draws a source with STM and with mermaid.js in the browser. `site/wasm` is STM as a
+`browser-wasm` project, which `mise run site-playground` publishes into `site/public/playground`. The site's `mermaid`
+package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails when they differ.
+
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
 
 Without mise:
@@ -285,6 +290,7 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `src/SplashTheMusical.DependencyModule` | Registers STM in DI: `SplashTheMusicalModule` and `AddSplashTheMusical`. Registration only. |
 | `samples/SplashTheMusical.Sample` | A host that uses the module. CI publishes it with native AOT and runs it. |
+| `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |
