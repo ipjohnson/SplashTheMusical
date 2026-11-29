@@ -11,7 +11,7 @@ public class ZenUmlFactsTests
 	{
 		var problems = new List<string>();
 		var provider = new StmFactsProvider();
-		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.StartsWith("zenuml/", StringComparison.Ordinal)).ToList();
+		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.Split('/', '\\')[0] == "zenuml").ToList();
 		Verify(() => cases.Count >= 30);
 		foreach (var name in cases)
 		{
