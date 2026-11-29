@@ -31,6 +31,7 @@ mise run elk-probe [options] <graph file>  # the pinned elkjs's layout of a grap
 mise run elk-diff [graphs] [seed]          # seeded random graphs through ELK and the dagre port, smallest differing graphs in .artifacts/elk-diff
 mise run elk-spikes        # the stage spikes of docs/layered-layout/design.md on the recordings, in .artifacts/elk-spikes
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
+mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash

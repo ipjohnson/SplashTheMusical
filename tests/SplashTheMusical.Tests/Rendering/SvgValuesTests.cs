@@ -1,0 +1,41 @@
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Tests.Rendering;
+
+public class SvgValuesTests
+{
+	[Test]
+	public void TheAttributeOutputElementsAreWriterElements()
+	{
+		var outside = SvgValues.AttributeOutputElements.Where(e => !SvgValues.WriterElements.Contains(e)).ToList();
+		Verify(outside.Count == 0, $"{string.Join(", ", outside)}");
+	}
+
+	[Test]
+	public void TheAttributeOutputAttributesAreWriterAttributes()
+	{
+		var outside = SvgValues.AttributeOutputAttributes.Where(a => !SvgValues.WriterAttributes.Contains(a)).ToList();
+		Verify(outside.Count == 0, $"{string.Join(", ", outside)}");
+	}
+
+	[Test]
+	[Arguments("style")]
+	[Arguments("marker")]
+	[Arguments("filter")]
+	[Arguments("feDropShadow")]
+	[Arguments("image")]
+	public void TheAttributeOutputLeavesOutWhatFlutterSvgDiscards(string element) =>
+		Verify(() => !SvgValues.AttributeOutputElements.Contains(element));
+
+	[Test]
+	[Arguments("dominant-baseline")]
+	[Arguments("alignment-baseline")]
+	[Arguments("marker-start")]
+	[Arguments("marker-mid")]
+	[Arguments("marker-end")]
+	[Arguments("filter")]
+	[Arguments("font-style")]
+	[Arguments("color")]
+	public void TheAttributeOutputLeavesOutWhatFlutterSvgIgnores(string attribute) =>
+		Verify(() => !SvgValues.AttributeOutputAttributes.Contains(attribute));
+}
