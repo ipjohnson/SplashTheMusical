@@ -267,9 +267,19 @@ internal sealed class ZenUmlData
 	/// </summary>
 	private void CollectExpression(string? expression)
 	{
+		foreach (var name in ExpressionParticipants(expression))
+		{
+			Add(name);
+		}
+	}
+
+	/// <summary>The names <see cref="CollectExpression"/> adds, in order.</summary>
+	internal static List<string> ExpressionParticipants(string? expression)
+	{
+		var names = new List<string>();
 		if (expression is null)
 		{
-			return;
+			return names;
 		}
 
 		var tokens = new PooledList<ZenUmlToken>(16);
@@ -300,7 +310,7 @@ internal sealed class ZenUmlData
 					if (next.Kind == ZenUmlTokenKind.Dot || previous?.Kind == ZenUmlTokenKind.New)
 					{
 						var text = expression.AsSpan(token.Start, token.Length);
-						Add(token.Kind is ZenUmlTokenKind.Id or ZenUmlTokenKind.DigitLeadingName ? text.ToString() : ZenUmlText.Format(text));
+						names.Add(token.Kind is ZenUmlTokenKind.Id or ZenUmlTokenKind.DigitLeadingName ? text.ToString() : ZenUmlText.Format(text));
 					}
 				}
 
@@ -311,6 +321,8 @@ internal sealed class ZenUmlData
 		{
 			tokens.Dispose();
 		}
+
+		return names;
 	}
 
 	/// <summary>
@@ -722,7 +734,7 @@ internal sealed class ZenUmlData
 	}
 
 	/// <summary>The names of <c>ref(…)</c>, each as its token's text.</summary>
-	private static List<string> RefNames(string text)
+	internal static List<string> RefNames(string text)
 	{
 		var names = new List<string>();
 		var tokens = new PooledList<ZenUmlToken>(8);
