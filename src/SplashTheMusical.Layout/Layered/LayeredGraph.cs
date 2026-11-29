@@ -25,6 +25,35 @@ internal sealed class LayeredGraph
 
 	public int IndexOf(string id) => _index[id];
 
+	/// <summary>Whether the node is a leaf: a node other than the root without children.</summary>
+	public bool IsLeaf(int node) => node != Root && Nodes[node].Children.Count == 0;
+
+	/// <summary>
+	/// The leaf that stands for <paramref name="node"/> as the end of an edge in the layering: the node itself when it
+	/// is a leaf, else its first child that is a leaf, or the same of its first child when it has none. S9 of the design
+	/// replaces this with the points where an edge crosses a container's border.
+	/// </summary>
+	public int LeafOf(int node)
+	{
+		while (Nodes[node].Children.Count > 0)
+		{
+			var children = Nodes[node].Children;
+			var next = children[0];
+			foreach (var child in children)
+			{
+				if (Nodes[child].Children.Count == 0)
+				{
+					next = child;
+					break;
+				}
+			}
+
+			node = next;
+		}
+
+		return node;
+	}
+
 	/// <summary>
 	/// Builds the graph of <paramref name="input"/>, or throws <see cref="LayeredException"/> when a node id repeats, a
 	/// node appears twice in the tree, which a cycle of containment also does, a node with children has no graph
@@ -90,7 +119,14 @@ internal sealed class LayeredGraph
 			edges.Add(new LayeredGraphEdge(edge.Id, source, target, edge.Labels));
 		}
 
-		return new LayeredGraph(nodes, edges, index);
+		var graph = new LayeredGraph(nodes, edges, index);
+		foreach (var edge in edges)
+		{
+			edge.Tail = graph.LeafOf(edge.Source);
+			edge.Head = graph.LeafOf(edge.Target);
+		}
+
+		return graph;
 	}
 
 	/// <summary>
@@ -186,6 +222,21 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, IReadO
 	public int Target { get; } = target;
 
 	public IReadOnlyList<LayeredLabel> Labels { get; } = labels;
+
+	/// <summary>The leaf that stands for <see cref="Source"/> in the layering, from <see cref="LayeredGraph.LeafOf"/>.</summary>
+	public int Tail { get; set; } = source;
+
+	/// <summary>The leaf that stands for <see cref="Target"/> in the layering.</summary>
+	public int Head { get; set; } = target;
+
+	/// <summary>Whether <see cref="CycleBreaking"/> turned the edge, so that it runs from its target to its source.</summary>
+	public bool Reversed { get; set; }
+
+	/// <summary>The leaf the edge leaves in the layering once cycles are broken: its head's when it is reversed.</summary>
+	public int From => Reversed ? Head : Tail;
+
+	/// <summary>The leaf the edge enters in the layering once cycles are broken.</summary>
+	public int To => Reversed ? Tail : Head;
 
 	/// <summary>The edge's route once a stage has routed it.</summary>
 	public LayeredRoute? Route { get; set; }

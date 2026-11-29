@@ -52,9 +52,7 @@ internal sealed class ElkStageCase
 		Oriented = [.. Edges
 			.Where(e => layerOf[e.Source] != layerOf[e.Target])
 			.Select(e => layerOf[e.Source] < layerOf[e.Target] ? (e.Id, e.Source, e.Target) : (e.Id, e.Target, e.Source))];
-		ElkReversed = Edges
-			.Where(e => layerOf[e.Source] != layerOf[e.Target])
-			.ToDictionary(e => e.Id, e => layerOf[e.Target] < layerOf[e.Source], StringComparer.Ordinal);
+		ElkReversed = ReadReversed(layerOf);
 		PortEdges = [.. Edges.Select((e, i) => (Index: i, Edge: e)).Where(p =>
 			p.Edge.SourceCluster is null
 			&& p.Edge.TargetCluster is null
@@ -95,7 +93,10 @@ internal sealed class ElkStageCase
 	/// <summary>Each edge of <see cref="Edges"/> whose ends ELK put in different layers, from its earlier end to its later one.</summary>
 	public IReadOnlyList<(string Id, string V, string W)> Oriented { get; }
 
-	/// <summary>Whether ELK reversed each edge whose ends are in different layers: its target is in an earlier layer.</summary>
+	/// <summary>
+	/// Whether ELK reversed each edge whose ends are in different layers: its target is in an earlier layer of the graph
+	/// laid out on its own that holds both ends.
+	/// </summary>
 	public IReadOnlyDictionary<string, bool> ElkReversed { get; }
 
 	/// <summary>The edges between leaves of different layers with an ELK route, with their index in <see cref="Edges"/>.</summary>
@@ -127,6 +128,74 @@ internal sealed class ElkStageCase
 		}
 
 		return id;
+	}
+
+	/// <summary>
+	/// Whether ELK reversed each edge of <see cref="Edges"/>, read along the direction of the innermost graph laid out on
+	/// its own, the root or a <c>SEPARATE_CHILDREN</c> container, that holds both its ends. In the root's direction that
+	/// is the layers of <see cref="Layers"/>. In a container laid out in another direction it is whether the target's box
+	/// ends before the source's starts along that direction, so an edge of a container laid out <c>LEFT</c> in a root laid out <c>RIGHT</c> is not
+	/// read as reversed.
+	/// </summary>
+	private Dictionary<string, bool> ReadReversed(Dictionary<string, int> layerOf)
+	{
+		var options = Record.Input.Options.Where(o => o.OwnerKind == "node" && !o.IsProperty).ToLookup(o => o.Owner, StringComparer.Ordinal);
+		string? Option(string node, string key) => options[node].FirstOrDefault(o => o.Key == key)?.Value;
+		List<string> Runs(string id)
+		{
+			var runs = new List<string>();
+			while (Graph.Parents.TryGetValue(id, out var parent))
+			{
+				id = parent;
+				if (id == Graph.Root || Option(id, "elk.hierarchyHandling") == "SEPARATE_CHILDREN")
+				{
+					runs.Add(id);
+				}
+			}
+
+			return runs;
+		}
+
+		var reversed = new Dictionary<string, bool>(StringComparer.Ordinal);
+		foreach (var edge in Edges)
+		{
+			var targetRuns = Runs(edge.Target);
+			var run = Runs(edge.Source).First(targetRuns.Contains);
+			var direction = run == Graph.Root ? Graph.Direction : Option(run, "elk.direction") ?? Graph.Direction;
+			if (direction == Graph.Direction)
+			{
+				if (layerOf[edge.Source] != layerOf[edge.Target])
+				{
+					reversed[edge.Id] = layerOf[edge.Target] < layerOf[edge.Source];
+				}
+
+				continue;
+			}
+
+			(double Start, double End) Along(string id)
+			{
+				var box = Elk.Boxes[id];
+				return direction switch
+				{
+					"UP" => (-(box.Y + box.Height), -box.Y),
+					"RIGHT" => (box.X, box.X + box.Width),
+					"LEFT" => (-(box.X + box.Width), -box.X),
+					_ => (box.Y, box.Y + box.Height),
+				};
+			}
+
+			var (source, target) = (Along(edge.Source), Along(edge.Target));
+			if (source.End <= target.Start + 0.01)
+			{
+				reversed[edge.Id] = false;
+			}
+			else if (target.End <= source.Start + 0.01)
+			{
+				reversed[edge.Id] = true;
+			}
+		}
+
+		return reversed;
 	}
 
 	private Dictionary<string, LayoutBox> ReadCentreLabels()
@@ -204,7 +273,7 @@ internal static class ElkStageComparer
 	public static readonly ElkStageMeasure[] Measures =
 	[
 		new("S1", "Cycle breaking", "Same reversed edges", "the leaves and the edges between them in input order",
-			"the stage reverses an edge whose ends ELK put in different layers if and only if ELK put its target in the earlier layer",
+			"the stage reverses an edge whose ends ELK put in different layers if and only if ELK put its target in the earlier layer, read along the direction of the innermost graph laid out on its own that holds both ends",
 			"the calls where ELK or the stage reverses an edge"),
 		new("S2", "Layering", "Same layers", "ELK's orientation of every edge whose ends are in different layers, and the node sizes",
 			"every leaf is in ELK's layer", "the calls with more than one layer"),
