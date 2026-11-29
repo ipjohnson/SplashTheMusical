@@ -61,6 +61,18 @@ public class StmCommandTests
 	}
 
 	[Test]
+	public void TheAttributesOptionWritesTheAttributeOutput()
+	{
+		const string Source = "flowchart LR\n  A --> B\n";
+		var (code, stdout, stderr) = Run(Source, "render", "--attributes");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be(Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Attributes }) + "\n");
+		stdout.Should().NotContain("<style");
+	}
+
+	[Test]
 	public void AnUnknownThemeIsRefused()
 	{
 		var (code, stdout, stderr) = Run("info", "render", "--theme", "plaid");
@@ -122,6 +134,8 @@ public class StmCommandTests
 	[Arguments(new[] { "render", "-o" }, "stm: -o needs a value\n")]
 	[Arguments(new[] { "render", "--theme", "dark", "--theme", "dark" }, "stm: --theme is given twice\n")]
 	[Arguments(new[] { "parse", "--theme", "dark" }, "stm: parse has no option --theme\n")]
+	[Arguments(new[] { "format", "--attributes" }, "stm: format has no option --attributes\n")]
+	[Arguments(new[] { "render", "--attributes", "--attributes" }, "stm: --attributes is given twice\n")]
 	[Arguments(new[] { "format", "a.mmd", "b.mmd" }, "stm: format takes one input\n")]
 	[Arguments(new[] { "version", "x" }, "stm: version takes no arguments\n")]
 	public void AUsageErrorPrintsTheUsage(string[] args, string message)

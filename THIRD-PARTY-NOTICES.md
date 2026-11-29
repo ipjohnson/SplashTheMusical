@@ -46,7 +46,8 @@ SOFTWARE.
 `tools/oracle/fonts` holds the four Liberation Sans 2.1.5 faces from
 [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts). They are under the SIL Open
 Font License 1.1, whose full text is in `tools/oracle/fonts/LICENSE`. The advance widths and kerning in
-`src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them.
+`src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them. The documentation site serves the four
+faces with that license file, for its playground page.
 
 ```
 Digitized data copyright (c) 2010 Google Corporation
@@ -385,6 +386,9 @@ model of `actorBands.ts`. `SequenceRenderer.cs` ports the drawing of `draw` and 
 drop shadow functions of `svgDraw.js`, and of `drawRect` and `drawBackgroundRect` in
 `packages/mermaid/src/diagrams/common/svgDrawCommon.ts`. `SequenceStyles.cs` ports the rules of `styles.js` and the
 palette colours of `paletteColor` in `svgDraw.js`.
+`src/SplashTheMusical/Diagrams/XyChart` ports `packages/mermaid/src/diagrams/xychart`: the lexer and grammar of
+`parser/xychart.jison`, the data of `xychartDb.ts` and the check of `xychartRenderer.ts`'s `draw` on a chart with no
+plot.
 `src/SplashTheMusical/Diagrams/Gantt` ports `packages/mermaid/src/diagrams/gantt`: the lexer and grammar of
 `parser/gantt.jison` and the actions, `getTasks`, `compileTasks`, `getStartDate`, `getEndDate`, `parseDuration`,
 `checkTaskDates`, `fixTaskDates` and `isInvalidDate` of `ganttDb.js`.
