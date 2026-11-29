@@ -1869,7 +1869,6 @@ public sealed class ZenUmlGroup : ZenUmlDeclaration
   public ZenUmlGroup()
   public string? Name { get; init; }
 public sealed class ZenUmlLayout : DiagramLayout
-  public ZenUmlLayout()
 public sealed class ZenUmlMessage : ZenUmlStatement
   public List<ZenUmlStatement>? Statements { get; init; }
   public ZenUmlAssignment? Assignment { get; init; }
