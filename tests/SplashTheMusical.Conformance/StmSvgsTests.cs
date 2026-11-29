@@ -52,7 +52,7 @@ public class StmSvgsTests
 
 		var written = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmFactsProvider(), folder);
 
-		Verify(() => written == 2918);
+		Verify(() => written == 2919);
 	}
 
 	/// <summary>
@@ -69,6 +69,6 @@ public class StmSvgsTests
 
 		var written = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.AttributeOutput(), folder);
 
-		Verify(() => written == 2918);
+		Verify(() => written == 2919);
 	}
 }
