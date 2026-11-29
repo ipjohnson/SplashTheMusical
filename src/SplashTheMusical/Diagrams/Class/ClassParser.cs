@@ -49,7 +49,7 @@ internal ref struct ClassParser
 		_text = text;
 		_tokens = tokens;
 		_document = document;
-		_guard = ResourceGuard.Start(text, context.Limits);
+		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
 	}
 

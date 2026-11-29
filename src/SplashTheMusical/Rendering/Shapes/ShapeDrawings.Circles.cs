@@ -44,8 +44,10 @@ internal static partial class ShapeDrawings
 	public static ShapeGeometry StateEnd(ShapeNode node)
 	{
 		var width = StateSize(node.Width, node.Height);
-		var outer = Circle(0, 0, width / 2, rough: true);
-		var inner = Circle(0, 0, width * 5 / 14 / 2, rough: true);
+		var colors = node.Colors;
+		var innerColor = colors.StateBorder ?? colors.NodeBorder;
+		var outer = Circle(0, 0, width / 2, rough: true) with { Attributes = Paints(colors.MainBackground, colors.LineColor, "2") };
+		var inner = Circle(0, 0, width * 5 / 14 / 2, rough: true) with { Attributes = Paints(innerColor, innerColor, "2") };
 		var group = Group(node.IsHandDrawn ? null : "outer-path", outer, inner);
 		return Finish(group, null, default, ShapeIntersect.CircleOfWidth);
 	}
@@ -75,14 +77,38 @@ internal static partial class ShapeDrawings
 
 	/// <summary>
 	/// The fork bar. mermaid.js grows the node by half of <c>state.padding</c> after drawing it, but
-	/// <c>insertMeasuredNode</c> then sizes the node by its group, which drops that growth.
+	/// <c>insertMeasuredNode</c> then sizes the node by its group, which drops that growth. roughjs draws the rectangle
+	/// as paths, so the bar is a path, which the stylesheet's <c>.node rect</c> rule does not repaint.
 	/// </summary>
 	public static ShapeGeometry ForkJoin(ShapeNode node)
 	{
 		var upright = node.Direction is "LR" or "RL";
 		var width = Math.Max(upright ? 10 : 70, node.Width ?? 0);
 		var height = Math.Max(upright ? 70 : 10, node.Height ?? 0);
-		return Finish(Rect(-width / 2, -height / 2, width, height, null, rough: true), null, default, ShapeIntersect.Rect);
+		var x = -width / 2;
+		var y = -height / 2;
+		ShapePoint[] corners = [new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)];
+		var lineColor = node.Colors.LineColor;
+		var bar = RoughPath(ShapePaths.FromPoints(corners)) with { Attributes = Paints(lineColor, lineColor, "1.3") };
+		return Finish(bar, null, default, ShapeIntersect.Rect);
+	}
+
+	/// <summary>The <c>fill</c>, <c>stroke</c> and <c>stroke-width</c> a shape gives roughjs, each left out when it is null.</summary>
+	private static KeyValuePair<string, string>[] Paints(string? fill, string? stroke, string strokeWidth)
+	{
+		var paints = new List<KeyValuePair<string, string>>(3);
+		if (fill is not null)
+		{
+			paints.Add(new("fill", fill));
+		}
+
+		if (stroke is not null)
+		{
+			paints.Add(new("stroke", stroke));
+		}
+
+		paints.Add(new("stroke-width", strokeWidth));
+		return [.. paints];
 	}
 
 	public static ShapeGeometry Anchor(ShapeNode node)

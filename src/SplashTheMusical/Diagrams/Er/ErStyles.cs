@@ -19,6 +19,21 @@ internal static class ErStyles
 {
 	private static readonly string[] ColorThemes = ["redux-color", "redux-dark-color"];
 
+	/// <summary>
+	/// The theme variable of the <c>.edgeLabel</c> background: <c>erEdgeLabelBackground</c> in a colour theme that sets
+	/// it, and <c>edgeLabelBackground</c> otherwise.
+	/// </summary>
+	public static string EdgeLabelBackgroundName(MermaidConfig config)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		return Array.IndexOf(ColorThemes, config.Theme) >= 0
+			&& config.ThemeVariables is { Kind: MermaidValueKind.Mapping } options
+			&& options["erEdgeLabelBackground"] is { } background
+			&& PreambleParser.IsTruthy(background)
+			? "erEdgeLabelBackground"
+			: "edgeLabelBackground";
+	}
+
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's <c>theme</c> and <c>look</c>.</summary>
 	public static List<CssRule> Rules(MermaidConfig config)
 	{
@@ -31,8 +46,8 @@ internal static class ErStyles
 		CssDeclaration? Fixed(string property, string value, bool important = false) => CssDeclaration.FromTheme(property, value, important);
 		var neo = config.Look == "neo";
 		CssDeclaration? Width() => neo ? CssDeclaration.FromTheme("stroke-width", Option("strokeWidth")) : Fixed("stroke-width", "1px");
-		var colorTheme = Array.IndexOf(ColorThemes, config.Theme) >= 0 && Option("erEdgeLabelBackground") is { } erBackground && PreambleParser.IsTruthy(erBackground);
-		CssDeclaration? EdgeBackground(string property) => colorTheme ? Theme(property, "erEdgeLabelBackground") : Theme(property, "edgeLabelBackground");
+		var colorTheme = EdgeLabelBackgroundName(config) == "erEdgeLabelBackground";
+		CssDeclaration? EdgeBackground(string property) => Theme(property, EdgeLabelBackgroundName(config));
 
 		var rules = new List<CssRule>();
 		AddColorSlots(rules, config, Option("borderColorArray"), Option("bkgColorArray"));

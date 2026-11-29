@@ -163,7 +163,7 @@ public class StateDagreInputTests
 	}
 
 	/// <summary>The length of the <c>id-&lt;letters and digits&gt;-&lt;digits&gt;</c> the id starts with, when the id ends there or a <c>_</c> follows, or -1.</summary>
-	private static int GeneratedEnd(string id)
+	internal static int GeneratedEnd(string id)
 	{
 		if (!id.StartsWith("id-", StringComparison.Ordinal))
 		{

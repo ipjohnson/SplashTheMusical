@@ -24,6 +24,7 @@ public static class DocumentGenerators
 		new("sequence", SequenceGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("zenuml", ZenUmlGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("pie", PieGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("gantt", GanttGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("quadrant", QuadrantGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 

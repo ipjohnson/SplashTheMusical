@@ -45,6 +45,27 @@ internal static class SvgValues
 	/// <summary>The attributes <see cref="SvgWriter.WriteAttribute(string, string)"/> writes: the sanitizer's, less <c>xmlns</c>, which the writer adds to the root itself.</summary>
 	public static readonly FrozenSet<string> WriterAttributes = FrozenSet.Create(StringComparer.Ordinal, [.. Attributes.Where(a => a != "xmlns")]);
 
+	/// <summary>
+	/// The elements of the attribute output: those of <see cref="WriterElements"/> that flutter_svg 2.3.0 draws as
+	/// Chromium does. <c>svg</c> is drawn only as the root. tools/flutter-svg-probe/README.md holds the probe's results.
+	/// </summary>
+	public static readonly FrozenSet<string> AttributeOutputElements = FrozenSet.Create(
+		StringComparer.Ordinal,
+		"svg", "g", "defs", "title", "desc", "rect", "circle", "ellipse", "polygon", "polyline", "line", "path", "text", "tspan", "clipPath", "mask",
+		"linearGradient", "radialGradient", "stop");
+
+	/// <summary>
+	/// The attributes of the attribute output: those of <see cref="WriterAttributes"/> that flutter_svg 2.3.0 draws as
+	/// Chromium does, for the values tools/flutter-svg-probe/README.md gives. <c>dx</c> and <c>dy</c> are drawn only as
+	/// plain numbers.
+	/// </summary>
+	public static readonly FrozenSet<string> AttributeOutputAttributes = FrozenSet.Create(
+		StringComparer.Ordinal,
+		"id", "class", "transform", "role", "viewBox", "preserveAspectRatio", "width", "height", "x", "y", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2",
+		"y2", "points", "d", "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
+		"stroke-opacity", "fill-opacity", "fill-rule", "opacity", "font-family", "font-size", "font-weight", "text-anchor", "text-decoration", "dx", "dy",
+		"offset", "stop-color", "stop-opacity", "gradientUnits", "display", "visibility");
+
 	private static readonly FrozenSet<string> PaintAttributes = FrozenSet.Create(StringComparer.Ordinal, "color", "fill", "stroke", "stop-color", "flood-color");
 
 	private static readonly FrozenSet<string> ReferenceAttributes = FrozenSet.Create(StringComparer.Ordinal, "marker-start", "marker-mid", "marker-end", "filter");

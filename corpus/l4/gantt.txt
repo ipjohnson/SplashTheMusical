@@ -5,7 +5,7 @@ gantt/docs-gantt-003	fail
 gantt/docs-gantt-004	fail
 gantt/docs-gantt-005	fail
 gantt/docs-gantt-006	fail
-gantt/docs-gantt-007	fail
+gantt/docs-gantt-007	pass
 gantt/docs-gantt-008	fail
 gantt/docs-gantt-009	fail
 gantt/docs-gantt-010	fail
@@ -65,13 +65,13 @@ gantt/e2e-gantt-visual-check-redux-theme	fail
 gantt/mermaider-gantt-milestones	fail
 gantt/mermaider-gantt-multi-after	fail
 gantt/mermaider-gantt-shipping	fail
-gantt/parser-gantt-001	fail
-gantt/parser-gantt-002	fail
+gantt/parser-gantt-001	pass
+gantt/parser-gantt-002	pass
 gantt/parser-gantt-003	fail
-gantt/parser-gantt-004	fail
-gantt/parser-gantt-005	fail
+gantt/parser-gantt-004	pass
+gantt/parser-gantt-005	pass
 gantt/parser-gantt-006	fail
-gantt/parser-gantt-007	fail
+gantt/parser-gantt-007	pass
 gantt/parser-gantt-008	fail
 gantt/parser-gantt-009	fail
 gantt/parser-gantt-010	fail

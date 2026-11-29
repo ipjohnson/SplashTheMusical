@@ -78,9 +78,7 @@ internal static class ClassLayoutStep
 		var config = context.Config;
 		var state = config.State;
 		var flowchart = config.Flowchart;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (flowchart.WrappingWidth, null));
-		var data = ClassData.From(document);
-		var (nodes, edges) = Get(data, config, measure.Look);
+		var (measure, data, nodes, edges) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, FlowchartDagre.ClassDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
 		FlowchartDrawing root;
 		try
@@ -123,6 +121,10 @@ internal static class ClassLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.Class,
+
+			// An HTML label's div and span have the .labelBkg and .edgeLabel .label span background, and an SVG label's rect
+			// the .edgeLabel .label rect fill.
+			EdgeLabelBackground = EdgeLabelBackground.Of(Theme(config, "mainBkg"), Theme(config, "mainBkg"), measure.EdgeHtmlLabels),
 		};
 		return new ClassLayout(
 			width,
@@ -134,6 +136,22 @@ internal static class ClassLayoutStep
 			dagre.Inputs,
 			ClassStyles.Rules(config, context.SvgId),
 			ClassStyles.Classes(data));
+	}
+
+	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>
+	internal static ElkGraph ElkInput(ClassDocument document, DiagramRenderContext context)
+	{
+		var (measure, data, nodes, edges) = Data(document, context);
+		return new FlowchartElk(measure).Input(nodes, edges, data.Direction, context.Config);
+	}
+
+	private static (FlowchartMeasure Measure, ClassData Data, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(ClassDocument document, DiagramRenderContext context)
+	{
+		var config = context.Config;
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null));
+		var data = ClassData.From(document);
+		var (nodes, edges) = Get(data, config, measure.Look);
+		return (measure, data, nodes, edges);
 	}
 
 	/// <summary>
@@ -262,6 +280,8 @@ internal static class ClassLayoutStep
 				Curve = config.Flowchart.Curve,
 				Classes = "relation",
 				Pattern = relation.Line == ClassLineStyle.Dotted ? "dashed" : "solid",
+				StartLabelRight = relation.Title1 == "none" ? "" : relation.Title1,
+				EndLabelLeft = relation.Title2 == "none" ? "" : relation.Title2,
 			});
 		}
 

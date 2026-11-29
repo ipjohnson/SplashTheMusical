@@ -9,6 +9,7 @@ using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
@@ -91,29 +92,31 @@ public sealed class Mermaid : IMermaid
 			new SequenceModule(),
 			new ZenUmlModule(),
 			new PieModule(),
+			new GanttModule(),
 			new QuadrantModule(),
 		]);
 
 	/// <summary>An instance with the default options, <see cref="CoreModules"/> and the default extension points.</summary>
 	public static Mermaid Default { get; } = new();
 
-	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null)
+	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
-		return TryParseCore(source, options, diagnostics) ?? throw new MermaidParseException(diagnostics);
+		return TryParseCore(source, options, diagnostics, cancellationToken) ?? throw new MermaidParseException(diagnostics);
 	}
 
 	public bool TryParse(
 		ReadOnlySpan<char> source,
 		out MermaidDocument? document,
 		out IReadOnlyList<MermaidDiagnostic> diagnostics,
-		ParseOptions? options = null)
+		ParseOptions? options = null,
+		CancellationToken cancellationToken = default)
 	{
 		var list = new List<MermaidDiagnostic>();
 		diagnostics = list;
 		try
 		{
-			document = TryParseCore(source, options, list);
+			document = TryParseCore(source, options, list, cancellationToken);
 		}
 		catch (MermaidParseException exception)
 		{
@@ -124,23 +127,30 @@ public sealed class Mermaid : IMermaid
 		return document is not null;
 	}
 
-	public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null) =>
-		RenderSvg(Parse(source, options?.Limits is { } limits ? new ParseOptions { Limits = limits } : null), options);
+	public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default) =>
+		RenderSvg(
+			Parse(source, options?.Limits is { } limits ? new ParseOptions { Limits = limits } : null, cancellationToken),
+			options,
+			cancellationToken);
 
-	public string RenderSvg(MermaidDocument document, RenderOptions? options = null)
+	public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		using var buffer = new PooledBufferWriter();
-		var limits = Render(document, buffer, options);
+		var limits = Render(document, buffer, options, cancellationToken);
 		var svg = Encoding.UTF8.GetString(buffer.WrittenSpan);
 		ResourceGuard.OutputLength(svg.Length, limits);
 		return svg;
 	}
 
-	public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null)
+	public void RenderSvg(
+		MermaidDocument document,
+		IBufferWriter<byte> utf8Destination,
+		RenderOptions? options = null,
+		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(utf8Destination);
 		var counter = new CountingBufferWriter(utf8Destination);
-		var limits = Render(document, counter, options);
+		var limits = Render(document, counter, options, cancellationToken);
 		ResourceGuard.OutputLength(counter.Written, limits);
 	}
 
@@ -178,12 +188,17 @@ public sealed class Mermaid : IMermaid
 		return null;
 	}
 
-	private MermaidDocument? TryParseCore(ReadOnlySpan<char> source, ParseOptions? options, List<MermaidDiagnostic> diagnostics)
+	private MermaidDocument? TryParseCore(
+		ReadOnlySpan<char> source,
+		ParseOptions? options,
+		List<MermaidDiagnostic> diagnostics,
+		CancellationToken cancellationToken)
 	{
 		var limits = options?.Limits ?? _options.Limits;
-		ResourceGuard.Start(source, limits);
+		var checkpoint = Checkpoint.Start(limits, cancellationToken);
+		ResourceGuard.Start(source, limits, checkpoint);
 		var preamble = new PreambleDocument();
-		if (!PreambleParser.TryParse(source, preamble, diagnostics, limits, out var bodyStart))
+		if (!PreambleParser.TryParse(source, preamble, diagnostics, limits, out var bodyStart, checkpoint))
 		{
 			return null;
 		}
@@ -213,7 +228,8 @@ public sealed class Mermaid : IMermaid
 			return null;
 		}
 
-		var document = module.Parse(source, new DiagramParseContext(type, keyword, limits, diagnostics));
+		checkpoint.Check();
+		var document = module.Parse(source, new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint));
 		if (document is null)
 		{
 			if (!diagnostics.Exists(d => d.Severity == DiagnosticSeverity.Error))
@@ -235,11 +251,13 @@ public sealed class Mermaid : IMermaid
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
-	private ResourceLimits Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options)
+	private ResourceLimits Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
 		var limits = options?.Limits ?? _options.Limits;
+		var checkpoint = Checkpoint.Start(limits, cancellationToken);
+		checkpoint.Check();
 		var id = options?.SvgId ?? DefaultSvgId;
 		if (!CssText.IsIdentifier(id))
 		{
@@ -248,7 +266,7 @@ public sealed class Mermaid : IMermaid
 
 		var site = options?.SiteConfig is { } siteConfig ? WithLockedKeys(siteConfig, _options.LockedKeys) : _siteConfig;
 		var config = MermaidConfig.Resolve(site, document, document.DiagramType, _themes);
-		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics);
+		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint);
 		var layout = module.Layout(document, context);
 
 		var svg = new SvgWriter(output);

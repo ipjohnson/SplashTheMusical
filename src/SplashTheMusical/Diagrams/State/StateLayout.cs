@@ -74,9 +74,7 @@ internal static class StateLayoutStep
 		var config = context.Config;
 		var state = config.State;
 		var flowchart = config.Flowchart;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.StateDiagramType, context.TextMeasurer, null, (state.WrappingWidth, state.MinNodeWidth));
-		var data = StateData.From(document, measure.Look);
-		var (nodes, edges) = Get(data, flowchart.Padding, flowchart.Curve);
+		var (measure, data, nodes, edges) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, FlowchartDagre.StateDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
 		FlowchartDrawing root;
 		try
@@ -119,6 +117,12 @@ internal static class StateLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.State,
+
+			// An HTML label's span and p have the .edgeLabel background, and an SVG label's rect the .edgeLabel .label rect fill.
+			EdgeLabelBackground = EdgeLabelBackground.Of(
+				Theme(config, "edgeLabelBackground"),
+				Theme(config, "labelBackgroundColor") ?? Theme(config, "edgeLabelBackground"),
+				measure.EdgeHtmlLabels),
 		};
 		return new StateLayout(
 			width,
@@ -136,6 +140,23 @@ internal static class StateLayoutStep
 	/// The nodes and edges of <see cref="StateData"/> as the renderer's layout data. <c>insertNode</c> draws a state's
 	/// <c>rect</c>, which has <c>rx</c> and <c>ry</c>, as <c>roundedRect</c>. A note takes <c>flowchart.padding</c>.
 	/// </summary>
+	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>
+	internal static ElkGraph ElkInput(StateDocument document, DiagramRenderContext context)
+	{
+		var (measure, data, nodes, edges) = Data(document, context);
+		return new FlowchartElk(measure).Input(nodes, edges, data.RootDirection, context.Config);
+	}
+
+	private static (FlowchartMeasure Measure, StateData Data, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(StateDocument document, DiagramRenderContext context)
+	{
+		var config = context.Config;
+		var state = config.State;
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.StateDiagramType, context.TextMeasurer, null, (state.WrappingWidth, state.MinNodeWidth));
+		var data = StateData.From(document, measure.Look);
+		var (nodes, edges) = Get(data, config.Flowchart.Padding, config.Flowchart.Curve);
+		return (measure, data, nodes, edges);
+	}
+
 	private static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(StateData data, double? flowchartPadding, string? curve)
 	{
 		var nodes = new List<FlowNode>(data.Nodes.Count);
@@ -147,14 +168,16 @@ internal static class StateLayoutStep
 				IsGroup = node.IsGroup,
 				Label = node.Label[0],
 				Description = [.. node.Label.Skip(1)],
-				LabelType = FlowchartLabelType.Markdown,
+				// A note's group gets no labelType and no dir. Its note's edge crosses its border, so dagre never
+				// lays it out on its own.
+				LabelType = node.Shape == "noteGroup" ? FlowchartLabelType.String : FlowchartLabelType.Markdown,
 				ParentId = node.ParentId,
 				Shape = node.Shape switch
 				{
 					null or "rect" => "roundedRect",
 					var shape => shape,
 				},
-				Dir = node.IsGroup ? node.Direction ?? "TB" : null,
+				Dir = node.IsGroup && node.Shape != "noteGroup" ? node.Direction ?? "TB" : null,
 				Padding = node.Padding ?? flowchartPadding ?? 0,
 				DomId = node.DomId,
 				Classes = node.CssClasses,
