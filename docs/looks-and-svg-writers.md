@@ -1,0 +1,319 @@
+# Looks and SVG writers
+
+The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
+reverse. No code of it exists yet.
+
+AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
+(ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
+writes mermaid.js's scoped stylesheet.
+
+## What a host gets
+
+- A host names a look for a `Mermaid` instance or for one render. The diagram's colours, stroke widths, corner radius,
+  fonts, spacing and shadows follow the look. No diagram module is edited to add a look.
+- A host chooses how the SVG is written. The stylesheet output is today's output, byte for byte. The attribute output
+  holds no `style`, `marker` or `filter` element, no animation and no baseline attribute. `flutter_svg` draws it as
+  Chromium draws the stylesheet output, shadows aside.
+- With no choice made, a host gets the mermaid.js look in the stylesheet output. The corpus, the ledgers and
+  `docs/parity` do not change.
+- A diagram type added later gets both outputs and every look without code of its own.
+
+## Decision summary
+
+| Question | Decision |
+|---|---|
+| Where the SVG writer seam goes | Inside `SvgWriter`, which every module already writes through |
+| How the attribute output gets its styles | `SvgWriter` matches each element it writes against the typed `CssRule` list and writes the winning declarations as presentation attributes |
+| How arrowheads are drawn without `marker` | `SvgWriter` keeps each `marker` it is handed and draws its shapes at the end of each path that names it |
+| How text is placed without baseline attributes | `SvgWriter` folds `dominant-baseline`, `alignment-baseline` and `dy` into `y` |
+| Where the look seam goes | In front of `MermaidConfig.Resolve` and `MermaidStylesheet.Build`, which every module already reads from |
+| A scene type that modules hand over | None. The elements a module writes, with their classes, are the scene |
+| Moving the modules one at a time | Not needed. No module changes for either seam |
+| The font AgentDriver draws with | Liberation Sans, the font STM measures with, bundled in the app |
+| Whether AgentDriver waits for the layered engine of ipjohnson/SplashTheMusical#25 | No. It moves to STM on the dagre layouts |
+
+## What flutter_svg 2.3.0 draws
+
+The probe of `tools/flutter-svg-probe` drew STM's SVG of three diagrams through `flutter_svg` 2.3.0, which uses
+`vector_graphics_compiler` 1.3.3: a flowchart with `classDef`, `linkStyle`, a thick and a dotted edge, the state
+diagram of ipjohnson/SplashTheMusical#269 and `corpus/sequence/docs-sequenceDiagram-001`. It loaded each with `vg.loadPicture(SvgStringLoader(...))` in a
+`flutter test` and wrote the picture as a PNG. Each diagram was drawn twice: as STM writes it, and flattened. The
+flattened SVG came from a script that loads STM's SVG in Chromium, reads the computed style of every shape and text,
+writes it back as attributes, draws each marker as a `g` of its shapes at the path's end, and removes `style`,
+`filter` and `marker`.
+
+| What STM writes | What flutter_svg does | What is lost |
+|---|---|---|
+| `style` with the scoped stylesheet | Discards the element. Its parser has no entry for it and prints `unhandled element <style/>` | `classDef`, `style` and `linkStyle` colours, 2 px outlines, the stroke of every sequence message line, actor colours |
+| `marker` and `marker-end` | Discards the element and ignores the attribute | Every arrowhead |
+| `filter` with `feDropShadow` | Discards the element | Shadows |
+| `dominant-baseline`, `alignment-baseline` | Ignores them and draws the text on its alphabetic baseline | Text with `central`, `middle` or `hanging` sits higher than Chromium draws it |
+| `dy` in `em`, such as `dy="1em"` | Ignores it, on `text` and on `tspan`. A `dy` that is a plain number is applied | Sequence message text is one line too high |
+| `text-anchor`, `tspan` with `x` and `y`, `transform`, `rx`, `stroke-dasharray`, `rgb()` | Drawn as Chromium draws them | Nothing |
+
+The flattened flowchart and state diagram came out as Chromium draws STM's SVG, without the shadows. The flattened
+sequence diagram had its colours, lines and arrowheads, with the text offsets of the table, because the script left the
+baseline attributes and `dy` in place. A fourth SVG, of one line of text per attribute beside a rule at its `y`, gave
+the two text rows of the table.
+
+The probe did not run a Flutter app, and it drew text in Arial. It did not cover icons, images, gradients or the
+`handDrawn` look.
+
+## Where the seams go
+
+`Mermaid.Render` does this for every diagram type:
+
+1. `MermaidConfig.Resolve` layers mermaid's default config, the site config, the front matter and the directives, and
+   computes the theme variables through `IThemeProvider`.
+2. The module's `Layout` measures and places the diagram. It reads spacing, fonts and theme variables from the config.
+3. `MermaidStylesheet.Build` makes the stylesheet from the theme variables, the module's `DiagramRules` and the
+   diagram's `classDef` classes. The layout's `ElementRules` follow.
+4. `SvgWriter.WriteStyle` writes it, and the module's `Render` writes the elements through the same `SvgWriter`.
+
+Two rules of the repository make the seams cheap:
+
+- A renderer writes SVG only through `SvgWriter`, which throws on an element or attribute outside its lists.
+- A stylesheet is built only from typed `CssRule`s. `CssSelector.Parse` accepts a closed grammar, and
+  `CssDeclaration` accepts only allowlisted properties and values.
+
+So the writer already sees every element with its name, id, classes and attributes, and it already holds every rule as
+data. It has what a browser uses to style the document. The look is everything that feeds steps 1 and 3.
+
+ipjohnson/SplashTheMusical#265 proposed a scene that each module hands over, and moving the modules to it one at a
+time. This design reaches the issue's four outcomes without it. `FlowchartRenderer`, `SequenceRenderer` and
+`C4Renderer` stay as they are, and a scene would have to carry classes and a cascade anyway, because `classDef`
+exists only as rules. The cost of this choice is under [What a look cannot do](#what-a-look-cannot-do).
+
+## The SVG writer
+
+### Choosing it
+
+`MermaidOptions` and `RenderOptions` get an `Output` property. The names below are proposals, and the API review of
+ipjohnson/SplashTheMusical#65 can change them.
+
+```csharp
+public sealed record SvgOutput
+{
+	/// Today's output: the scoped stylesheet, markers and filters.
+	public static SvgOutput Stylesheet { get; }
+
+	/// Presentation attributes only, for renderers without CSS, such as flutter_svg.
+	public static SvgOutput Attributes { get; }
+
+	/// The one family the attribute output writes as font-family. Default: Liberation Sans.
+	public string FontFamily { get; init; }
+}
+```
+
+`SvgWriter` is public and sealed, and a host's own module calls it too. It stays one class with the same methods. The
+output is a mode `Mermaid.Render` gives it, so a host's module gets the attribute output without a change.
+
+### Styles
+
+In the attribute mode `WriteStyle` keeps the rules and writes nothing. The writer keeps, for each open element, its
+name, id, classes and attributes, and for each parent the elements already written in it, which `+`, `~` and
+`:nth-of-type()` need. A start tag is held until its first child, its text or its end, because attributes arrive after
+`StartElement`.
+
+When a start tag is complete, the writer finds the rules whose selector matches the element and applies them as CSS
+does:
+
+- A declaration with `!important` wins over one without. Then the higher specificity wins, then the later rule.
+- A presentation attribute the module wrote ranks below every rule, so a rule's declaration replaces it.
+- A declaration on a `g` is written on the `g`. The viewer inherits it, as it inherits a CSS property.
+- The root rule, whose selector is the SVG's id alone, goes on the `svg` element.
+
+Each winning declaration becomes one attribute:
+
+| Declaration | Attribute |
+|---|---|
+| `fill`, `stroke` | The colour as hex. An alpha goes to `fill-opacity` or `stroke-opacity` |
+| `stroke-width`, `font-size` | The number without `px` |
+| `stroke-dasharray`, `stroke-linecap`, `stroke-linejoin`, `opacity`, `fill-opacity`, `stroke-opacity`, `font-weight`, `font-style`, `text-anchor` | As written |
+| `font-family` | `SvgOutput.FontFamily` |
+| `filter`, `animation`, `background-color`, `color`, `text-align` and the other properties of HTML labels | Not written |
+
+A `CssKeyframesRule` is not written. A rule that matches only HTML elements, such as `.edgeLabel p`, matches nothing,
+because STM draws labels as SVG text.
+
+Colours are written as hex because the theme variables hold forms such as `hsl(-120, 0%, 80%)`, which the probe did
+not test in `flutter_svg`. STM already has the conversion in its port of khroma.
+
+### Arrowheads
+
+In the attribute mode the writer records each `marker` element and its children instead of writing them. The rules
+match the recorded children as they match any element, so a marker's colours resolve the same way.
+
+When a `path`, `line` or `polyline` has `marker-start` or `marker-end`, the writer writes a `g` after it with the
+marker's shapes. The transform puts the marker's `refX`, `refY` point on the end of the path:
+
+```text
+translate(end) rotate(angle) scale(k) translate(-refX, -refY)
+```
+
+`k` is the smaller of `markerWidth / viewBox.width` and `markerHeight / viewBox.height`, times the stroke width unless
+`markerUnits` is `userSpaceOnUse`. The angle follows `orient`: the direction of the path at its end for `auto`, turned
+round at the start for `auto-start-reverse`, or the number given.
+
+The end point and direction come from the element's own attributes. For a `path` the writer reads the `d` it was
+given. STM's paths come from `PathWriter` and the renderers, so the reader handles the commands they write and throws
+on any other, as the writer throws on an unknown element. No renderer writes `marker-mid` today, and the attribute
+mode refuses it.
+
+### Text
+
+`flutter_svg` ignores both baseline attributes and a `dy` in `em`. In the attribute mode the writer moves `y`
+instead, and writes none of the three:
+
+- `dy` in `em` is the element's font size times the number. A `dy` on a `tspan` moves that line and the ones after it,
+  as SVG says.
+- `dominant-baseline: central` moves the baseline down by half of ascent minus descent. `ITextMeasurer` gives both in
+  `TextMetrics`.
+- `dominant-baseline: middle` moves it down by half the x-height. `TextMetrics` has no x-height today.
+  [Decision 4](#decisions) covers it.
+
+### Fonts
+
+STM measures every label with `FontTableTextMeasurer`, whose tables are Liberation Sans. The oracle's Chromium draws
+in Liberation Sans too, whatever family the theme names. A viewer that draws in another font draws labels wider or
+narrower than the boxes STM sized for them.
+
+AgentDriver bundles Liberation Sans, which is under the SIL Open Font License 1.1 in `tools/oracle/fonts/LICENSE`, and
+registers it under the family `SvgOutput.FontFamily` names. A host that draws in another font gives STM an
+`ITextMeasurer` for that font instead.
+
+Flutter takes one family name. A CSS list such as `"trebuchet ms", verdana, arial, sans-serif`, which the sequence
+renderer writes today, is not a Flutter family. The attribute mode therefore writes the one family on every `text`.
+
+### Shadows
+
+The attribute mode writes no `filter` element and no `filter` attribute, so a diagram has no shadow there.
+[Decision 2](#decisions) covers drawing one another way.
+
+### Tests
+
+- **Allowlist.** `SvgValues` gets the lists of the attribute output: the elements and attributes `flutter_svg` 2.3.0
+  draws. In the attribute mode `SvgWriter` throws outside them, as it throws outside `WriterElements` today. A test
+  writes every accepted corpus case in the attribute mode.
+- **Same picture.** `tools/oracle/raster.mjs` rasterizes the stylesheet output and the attribute output of every
+  accepted corpus case in Chromium, with `filter: none` on the first, and scores them as L4 does. The floor is 0.99.
+  CI's `l4` job runs it.
+- **Unit tests** for selector matching, specificity, marker transforms and baseline folding, with expected values
+  taken from Chromium's computed styles and `getPointAtLength`.
+- **`flutter_svg` itself.** The probe is in `tools/flutter-svg-probe`. It gets a script that draws attribute outputs
+  and fails when `flutter_svg` prints `unhandled element` for one. [Decision 5](#decisions) covers CI.
+- `SvgSanitizer.SanitizeRendererOutput` returns both outputs unchanged, as `SvgDocuments` checks today.
+
+## The look
+
+mermaid's config already has a `look` key, with `classic`, `neo` and `handDrawn`, and a `theme` key. A look in this
+design is the component that sets both, with everything else that decides how a diagram is drawn. It is named
+`IDiagramLook` so it does not read as the config key.
+
+### What a look supplies
+
+| Part | What it controls | Where it goes |
+|---|---|---|
+| Config defaults | `theme`, `look`, `themeVariables`, `fontFamily`, and spacing such as `flowchart.nodeSpacing` and `flowchart.rankSpacing` | `MermaidConfig.Resolve`, between mermaid's default config and the site config |
+| Theme | Colours, and the variables `radius`, `strokeWidth` and `dropShadow`, which the themes of `src/SplashTheMusical/Themes` already compute | `IThemeProvider`, under the name the config defaults give |
+| Rules | The stylesheet of a diagram type | In place of, or after, `MermaidStylesheet.Build` and the module's `DiagramRules` |
+| Classes | Styles for class names a diagram uses without a `classDef`, such as `idle`, `active`, `done` and `blocked` | With the diagram's own classes in `MermaidStylesheet.AddUserRules`. A `classDef` of the same name wins |
+| Options | What a renderer or a layout does that no rule can express | `DiagramRenderContext.Look`, as typed values |
+
+The front matter and directives of a diagram still override the look's config defaults. A host that does not want
+that sets `MermaidOptions.LockedKeys`, as it does today.
+
+A module reads the config, the theme variables and the options. It never reads the look's name. A look that wants
+wider spacing sets `flowchart.rankSpacing` in its config defaults, and `FlowchartModule` reads the value as it reads a
+site config's.
+
+### Options
+
+Two options are known now. Each is off in the mermaid.js look, so the corpus does not change.
+
+- **Opaque edge labels.** `FlowchartRenderer.WriteEdgeLabel` already draws a `rect` behind a label when
+  `FlowchartStyle.EdgeLabelBackground` is set. ipjohnson/SplashTheMusical#268 turns it on where mermaid.js draws a
+  background. The option makes the `rect` opaque in a look that asks for it.
+- **Separate edge labels.** mermaid.js's dagre layout puts a self-loop's label on another edge's label, and STM's port
+  does the same (ipjohnson/SplashTheMusical#269). The option makes `FlowchartDagre` move a label that overlaps
+  another.
+
+### Choosing a look
+
+```csharp
+public interface IDiagramLook
+{
+	string Name { get; }
+	// The parts of the table above.
+}
+```
+
+`Mermaid` takes the looks it knows as a constructor argument, as it takes `IThemeProvider` and `ILayoutEngine`s.
+`MermaidOptions.Look` and `RenderOptions.Look` name one. The default is the mermaid.js look, which is today's code
+behind the interface.
+
+`CssRule`, `CssSelector` and `CssDeclaration` are internal. A look in the core, such as the ones
+ipjohnson/SplashTheMusical#266 adds, supplies rules. A look a host writes supplies config defaults, a theme, classes
+and options, whose values go through the same checks as a site config and a `classDef`.
+[Decision 3](#decisions) covers making the rule types public.
+
+### What a look cannot do
+
+A look does not change the outline of a shape, the route of an edge or the shape of an arrowhead, beyond what the
+config, the theme variables and the options control. If a look of ipjohnson/SplashTheMusical#266 needs one of them, it
+becomes a named option, and the renderer that draws it reads the option.
+
+### Layout engines
+
+ipjohnson/SplashTheMusical#265 says layout stays swappable through `ILayoutEngine`. No core module calls
+`DiagramRenderContext.LayoutEngine` today, so it is not swappable now. Open question 3 of
+[layered-layout/design.md](layered-layout/design.md) recommends that the layered engine does not implement
+`ILayoutEngine` yet, because `LayoutGraph` has no clusters, labels or routes. This design leaves that as it is. A look
+reaches the layout through spacing in the config and through options.
+
+## Rollout
+
+Each row is one pull request, in order.
+
+| Step | Pull request | Done when |
+|---:|---|---|
+| 1 | The probe's script and the attribute lists in `SvgValues` | The script draws a corpus case's SVG through `flutter_svg` and fails on `unhandled element` |
+| 2 | `SvgOutput`, and styles in the attribute mode | The same-picture score is 0.99 or more on the corpus cases without markers or baseline attributes |
+| 3 | Arrowheads | The same on the cases with markers |
+| 4 | Text baselines and the one font family | The same on every accepted corpus case. The probe prints no `unhandled element` for 20 cases of each type |
+| 5 | The same-picture run in CI's `l4` job, and the README | CI fails when an attribute output scores under 0.99 |
+| 6 | `IDiagramLook`, with the mermaid.js look as the default | `mise run stm-svg` writes the same bytes for every corpus case before and after |
+| 7 | The two options, and `docs/adding-a-diagram-type.md` | A test look turns each option on, and the mermaid.js look's output is unchanged |
+
+ipjohnson/SplashTheMusical#266 then adds looks. It depends on step 7. AgentDriver can move to the attribute output
+after step 5, in the mermaid.js look.
+
+## What is not proven
+
+- The probe resolved styles with Chromium, not with `SvgWriter`. That the writer can match every rule rests on the
+  closed grammar of `CssSelector.Parse`.
+- Baseline folding is not built. The sequence diagram of the probe shows the offsets it has to remove.
+- The probe drew three diagrams. Step 4 draws 20 of each type.
+- No run compared a Flutter app's picture with Chromium's pixel by pixel. The same-picture test compares the two
+  outputs in Chromium, and the allowlist holds the attribute output to what `flutter_svg` draws.
+
+## Decisions
+
+Each was an open question of this design. Each can be reversed, at the cost its row gives, so none waits for a review.
+The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
+
+| # | Question | Decision | What it costs to reverse |
+|---:|---|---|---|
+| 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages are alpha until ipjohnson/SplashTheMusical#65 |
+| 2 | Shadows in the attribute output | None | Nothing. A shadow drawn as an offset copy of the shape can be added later as a look option, off by default |
+| 3 | Rules in a host's look | `CssRule`, `CssSelector` and `CssDeclaration` stay internal | Nothing. Making them public later adds API and breaks no host. The other order would break hosts |
+| 4 | The x-height for `dominant-baseline: middle` | `TextMetrics` gets an `XHeight` property that defaults to 0, and the generated font tables give it. At 0 the writer takes half the font size | Nothing for a host's `ITextMeasurer`, which compiles unchanged. Removing the property later is a break |
+| 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
+| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark` | Nothing until a look ships. ipjohnson/SplashTheMusical#266 can choose one look with two palettes instead |
+| 7 | Whether AgentDriver waits for the layered engine | No. It moves to STM on the dagre port's layouts, with the separate edge labels option | Nothing. When the engine draws a type, a host that wants the old layout sets `layout: dagre` in its site config |
+
+The diagrams in AgentDriver's own documents are sequence diagrams, flowcharts, state diagrams, an ER diagram and a
+class diagram. STM draws all five types.
+
+One thing is not decided here, because it cannot be undone: publishing 0.1.0-alpha to nuget.org
+(ipjohnson/SplashTheMusical#267). nuget.org refuses a version it has, so the owner pushes the tag.
