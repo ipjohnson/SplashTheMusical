@@ -137,6 +137,28 @@ internal static class FlowchartStyles
 	}
 
 	/// <summary>
+	/// The <c>font-size</c> in pixels that <see cref="NodeStyles"/> gives the label, the last value of the compiled
+	/// styles and then the node's own, or null when there is none or it is not a size in <c>px</c>.
+	/// </summary>
+	public static double? LabelFontSize(IReadOnlyList<string> compiled, IReadOnlyList<string> own)
+	{
+		string? size = null;
+		foreach (var style in compiled.Concat(own))
+		{
+			var parts = style.Split(':');
+			if (parts[0].Trim() == "font-size")
+			{
+				size = parts.Length > 1 ? parts[1].Trim() : null;
+			}
+		}
+
+		return size is { Length: > 2 } && size.EndsWith("px", StringComparison.Ordinal)
+			&& double.TryParse(size.AsSpan(0, size.Length - 2), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var px) && px > 0
+			? px
+			: null;
+	}
+
+	/// <summary>
 	/// <c>styles2String</c>: the compiled styles, then the node's own, then the label style, keyed by property in the
 	/// order each first appears, each kept with its last value. Label properties go to the label's style and the rest to
 	/// the node's, each with <c>!important</c>, joined by <c>;</c>.

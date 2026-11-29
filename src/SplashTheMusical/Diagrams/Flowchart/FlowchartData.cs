@@ -140,7 +140,22 @@ internal sealed class FlowEdge
 	/// <summary><c>pattern</c>: <c>dashed</c> for a state note's edge, or <c>null</c> for the stroke's pattern.</summary>
 	public string? Pattern { get; init; }
 
+	/// <summary><c>startLabelLeft</c>, a terminal label by the edge's start.</summary>
+	public string? StartLabelLeft { get; init; }
+
+	/// <summary><c>startLabelRight</c>, such as a class relation's first cardinality.</summary>
+	public string? StartLabelRight { get; init; }
+
+	/// <summary><c>endLabelLeft</c>, such as a class relation's second cardinality.</summary>
+	public string? EndLabelLeft { get; init; }
+
+	/// <summary><c>endLabelRight</c>.</summary>
+	public string? EndLabelRight { get; init; }
+
 	// Measured and laid out.
+
+	/// <summary><c>terminalLabelSizes</c>: the box of each terminal label <c>insertEdgeLabel</c> measured, in its order.</summary>
+	public IReadOnlyList<(string Key, (double Width, double Height) Size)> TerminalLabelSizes { get; set; } = [];
 
 	public double Width { get; set; }
 

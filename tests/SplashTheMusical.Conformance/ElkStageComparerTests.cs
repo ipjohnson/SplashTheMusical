@@ -37,7 +37,13 @@ public class ElkStageComparerTests
 	public void TheCommittedStagesFileIsTheComparersScore()
 	{
 		var rules = ElkStageSpikes.Rules(Corpus.Value.SelectMany(c => c.Calls));
-		var stages = ElkStageComparer.Render(SpikeOutcomes.Value, ElkStageSpikes.Entries, rules, CorpusCheck.PinnedMermaid());
+		var stages = ElkStageComparer.Render(
+			SpikeOutcomes.Value,
+			ElkStageSpikes.Entries,
+			rules,
+			CorpusCheck.PinnedMermaid(),
+			ElkInputTests.Outcomes.Value,
+			ElkInputComparer.HandDrawnCount(CorpusCheck.CorpusRoot));
 		if (Environment.GetEnvironmentVariable(ElkStageComparer.WriteVariable) is { Length: > 0 })
 		{
 			File.WriteAllText(ElkStageComparer.FilePath, stages);

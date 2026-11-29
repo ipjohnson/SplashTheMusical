@@ -292,6 +292,10 @@ and `getLineFunctionsWithOffset` in `packages/mermaid/src/utils/lineWithOffset.t
 layout and drawing port `getData` in `flowDb.ts`, `flowRenderer-v3-unified.ts`, the dagre renderer and
 `mermaid-graphlib.js` of `packages/mermaid/src/rendering-util/layout-algorithms/dagre`, and the clusters, edges,
 edge labels and `createText` of `packages/mermaid/src/rendering-util`.
+`Diagrams/Flowchart/FlowchartElk.cs` ports `buildElkGraphFromLayoutData` and the functions it calls in
+`packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts`, with `subgraphFeedbackEdges.ts`,
+`nestedEdgeOrder.ts` and `find-common-ancestor.ts` of that folder, and the measuring of `createGraphWithElements` in
+`rendering-util/createGraph.ts`.
 `src/SplashTheMusical/Rendering/Shapes` ports the node shapes of `packages/mermaid/src/rendering-util/rendering-elements/shapes`
 and the intersections of `rendering-elements/intersect`.
 `src/SplashTheMusical/Diagrams/Requirement` ports `packages/mermaid/src/diagrams/requirement`: the grammar of

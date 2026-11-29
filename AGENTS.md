@@ -191,6 +191,14 @@ before it are held still, and scores the stage's output alone. An `ElkStageEntry
 entries' scores, and when a spike's shares differ from the design's appendix. The probe graphs the design learned rules
 from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 
+`FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
+a module's layout data as `createGraphWithElements` does, with group labels unwrapped, and builds the `ElkGraph`
+mermaid.js gives ELK. The flowchart, state, class, ER and requirement layouts give it through their `ElkInput`
+methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
+recording but the hand-drawn ones. `ElkInputTests` fails when a case differs that `Fixtures/elk-inputs.txt` does not
+list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
+the first row of `docs/layered-layout/stages.md`.
+
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`
