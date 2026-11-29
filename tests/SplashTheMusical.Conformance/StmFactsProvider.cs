@@ -13,6 +13,7 @@ using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
@@ -139,6 +140,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PieDocument pie)
 		{
 			PieFacts.Add(facts, pie, svg);
+		}
+		else if (document is XyChartDocument xyChart)
+		{
+			XyChartFacts.Add(facts, xyChart, config);
 		}
 		else if (document is GanttDocument gantt)
 		{
