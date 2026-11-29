@@ -86,11 +86,12 @@ internal static class BlockLayoutStep
 		var nodePadding = config.Block.Padding ?? 0;
 
 		// getNodeFromBlock gives a block no minimum width and wraps its label at its width, or not at all before it has one.
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, nodeLabels: (double.PositiveInfinity, 0));
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, nodeLabels: (double.PositiveInfinity, 0), checkpoint: context.Checkpoint);
 		var blocks = PreOrder(db.Blocks);
 
 		foreach (var block in blocks)
 		{
+			context.Checkpoint.Check();
 			if (block.Type == "group")
 			{
 				continue;
@@ -104,13 +105,15 @@ internal static class BlockLayoutStep
 			}
 		}
 
-		SetBlockSizes(db.Root, 0, 0, padding);
-		LayoutBlocks(db.Root, padding);
+		var checkpoint = context.Checkpoint;
+		SetBlockSizes(db.Root, 0, 0, padding, checkpoint);
+		LayoutBlocks(db.Root, padding, checkpoint);
 
 		var drawing = new FlowchartDrawing();
 		var drawn = new Dictionary<BlockDbBlock, FlowNode>(ReferenceEqualityComparer.Instance);
 		foreach (var block in blocks)
 		{
+			checkpoint.Check();
 			if (db.Block(block.Id) is not { Type: not "space" })
 			{
 				continue;
@@ -141,9 +144,10 @@ internal static class BlockLayoutStep
 		}
 
 		var flowchart = config.Flowchart;
-		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
+		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
 		for (var i = 0; i < db.Edges.Count; i++)
 		{
+			checkpoint.Check();
 			var edge = db.Edges[i];
 			if (string.IsNullOrEmpty(edge.Start) || string.IsNullOrEmpty(edge.End)
 				|| db.Block(edge.Start) is not { Size: { } start } startBlock
@@ -310,8 +314,9 @@ internal static class BlockLayoutStep
 	/// gives it takes that size and shares it out among its children, and one narrower than its own width grows its
 	/// children to fill it.
 	/// </summary>
-	internal static void SetBlockSizes(BlockDbBlock block, double siblingWidth, double siblingHeight, double padding)
+	internal static void SetBlockSizes(BlockDbBlock block, double siblingWidth, double siblingHeight, double padding, Checkpoint checkpoint)
 	{
+		checkpoint.Check();
 		if (!Truthy(block.Size?.Width))
 		{
 			block.Size = new BlockSize(siblingWidth, siblingHeight);
@@ -324,7 +329,7 @@ internal static class BlockLayoutStep
 
 		foreach (var child in children)
 		{
-			SetBlockSizes(child, 0, 0, padding);
+			SetBlockSizes(child, 0, 0, padding, checkpoint);
 		}
 
 		var (maxWidth, maxHeight) = MaxChildSize(children);
@@ -342,7 +347,7 @@ internal static class BlockLayoutStep
 
 		foreach (var child in children)
 		{
-			SetBlockSizes(child, maxWidth, maxHeight, padding);
+			SetBlockSizes(child, maxWidth, maxHeight, padding, checkpoint);
 		}
 
 		var columns = block.Columns ?? -1;
@@ -435,8 +440,9 @@ internal static class BlockLayoutStep
 	/// end of a row fills only the rest of it. A parent centred on x 0 starts its rows at <c>-padding</c>, because
 	/// mermaid.js reads its x of 0 as no x.
 	/// </summary>
-	internal static void LayoutBlocks(BlockDbBlock block, double padding)
+	internal static void LayoutBlocks(BlockDbBlock block, double padding, Checkpoint checkpoint)
 	{
+		checkpoint.Check();
 		var columns = block.Columns ?? -1;
 		if (block.Children is not { Count: > 0 } children)
 		{
@@ -497,7 +503,7 @@ internal static class BlockLayoutStep
 
 			if (child.Children is not null)
 			{
-				LayoutBlocks(child, padding);
+				LayoutBlocks(child, padding, checkpoint);
 			}
 
 			position += Filled(child, columns, position);

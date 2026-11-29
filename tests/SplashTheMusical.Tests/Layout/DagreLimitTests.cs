@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using AwesomeAssertions;
 using SplashTheMusical.Benchmarks;
+using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 
 namespace SplashTheMusical.Tests.Layout;
@@ -24,13 +25,21 @@ public class DagreLimitTests
 	public void LaysOutFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		var input = DagreGraphs.Flowchart(5_000);
+		using var source = new CancellationTokenSource();
+		var token = source.Token;
+		var checks = 0;
+		var check = new LayoutCheck(() =>
+		{
+			checks++;
+			token.ThrowIfCancellationRequested();
+		});
 
 		var fastest = TimeSpan.MaxValue;
 		LayoutGraph? g = null;
 		for (var run = 0; run < Runs; run++)
 		{
 			var stopwatch = Stopwatch.StartNew();
-			g = DagreGraphs.Layout(input);
+			g = DagreGraphs.Layout(input, check);
 			stopwatch.Stop();
 			if (stopwatch.Elapsed < fastest)
 			{
@@ -56,5 +65,6 @@ public class DagreLimitTests
 		}
 
 		Verify(placed == 5_000);
+		Verify(checks > Runs * 100);
 	}
 }

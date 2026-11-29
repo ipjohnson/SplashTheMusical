@@ -26,5 +26,5 @@ public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
 	public override ZenUmlLayout Layout(ZenUmlDocument document, DiagramRenderContext context) => ZenUmlLayoutStep.Run(document, context);
 
 	public override void Render(ZenUmlDocument document, ZenUmlLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-		ZenUmlRenderer.Render(layout, svg);
+		ZenUmlRenderer.Render(layout, svg, context.Checkpoint);
 }

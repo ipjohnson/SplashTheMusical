@@ -34,6 +34,7 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 
 		foreach (var v in g.Nodes())
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			var low = Math.Max(0, Math.Ceiling(node.MinRank));
 			var high = Math.Min(maxRank, Math.Floor(node.MaxRank));
@@ -63,9 +64,10 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 		while (g.HasNode(rootName));
 
 		// The rank's nodes, about as many neighbors on the next rank, and the root.
-		var result = new LayerGraph(rootName, (2 * nodes.Count) + 1);
+		var result = new LayerGraph(rootName, (2 * nodes.Count) + 1) { Check = g.Check };
 		foreach (var v in nodes)
 		{
+			g.Check.Tick();
 			var node = g.Node(v);
 			var lv = result.Ensure(g, g.Name(v));
 			var parent = g.Parent(v);
@@ -74,6 +76,7 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 			// This assumes we have only short edges, as dagre does.
 			foreach (var e in inEdges ? g.InEdges(v) : g.OutEdges(v))
 			{
+				g.Check.Tick();
 				var u = g.EdgeV(e) == v ? g.EdgeW(e) : g.EdgeV(e);
 				var lu = result.Ensure(g, g.Name(u));
 				var existing = result.FindEdge(lu, lv);

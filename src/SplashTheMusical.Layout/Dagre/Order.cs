@@ -36,6 +36,7 @@ internal static class Order
 
 		for (int i = 0, lastBest = 0; lastBest < 4; ++i, ++lastBest)
 		{
+			g.Check.Now();
 			SweepLayerGraphs(i % 2 == 1 ? downLayerGraphs : upLayerGraphs, i % 4 >= 2);
 
 			layering = Util.BuildLayerMatrix(g);
@@ -88,6 +89,7 @@ internal static class Order
 				return;
 			}
 
+			g.Check.Tick();
 			layers[(int)g.Node(v).Rank].Add(v);
 			foreach (var w in g.Successors(v))
 			{
@@ -138,6 +140,7 @@ internal static class Order
 		var entries = new List<(int Pos, double Weight)>();
 		foreach (var v in northLayer)
 		{
+			g.Check.Tick();
 			entries.Clear();
 			foreach (var e in g.OutEdges(v))
 			{
@@ -164,6 +167,7 @@ internal static class Order
 		double cc = 0;
 		foreach (var (pos, weight) in southEntries)
 		{
+			g.Check.Tick();
 			var index = pos + firstIndex;
 			tree[index] += weight;
 			double weightSum = 0;
@@ -189,6 +193,7 @@ internal static class Order
 		var cg = new ConstraintGraph();
 		foreach (var lg in layerGraphs)
 		{
+			lg.Check.Tick();
 			var root = lg.RootNode;
 			if (root < 0)
 			{
@@ -198,6 +203,7 @@ internal static class Order
 			var sorted = SortSubgraph.Run(lg, root, cg, biasRight);
 			for (var i = 0; i < sorted.Vs.Count; i++)
 			{
+				lg.Check.Tick();
 				lg.Node(sorted.Vs[i]).Shared!.Order = i;
 			}
 
@@ -213,6 +219,7 @@ internal static class Order
 
 		foreach (var v in vs)
 		{
+			g.Check.Tick();
 			var child = g.Parent(v);
 			while (child != Graph<LayerNode, LayerEdge>.Root)
 			{
@@ -246,6 +253,7 @@ internal static class Order
 		{
 			for (var i = 0; i < layer.Length; i++)
 			{
+				g.Check.Tick();
 				g.Node(layer[i]).Order = i;
 			}
 		}

@@ -19,6 +19,7 @@ internal static class NetworkSimplex
 		int e;
 		while ((e = LeaveEdge(t.Graph)) >= 0)
 		{
+			g.Check.Tick();
 			var f = EnterEdge(t, g, e);
 			ExchangeEdges(t, g, e, f);
 		}
@@ -30,6 +31,7 @@ internal static class NetworkSimplex
 		var vs = Traverse(tree, tree.Nodes(), postorder: true);
 		for (var i = 0; i < vs.Count - 1; i++)
 		{
+			g.Check.Tick();
 			var child = vs[i];
 			var parent = tree.Node(child).Parent;
 			tree.Edge(tree.FindEdge(child, parent)).CutValue = CalcCutValue(t, g, child);
@@ -56,6 +58,7 @@ internal static class NetworkSimplex
 		var cutValue = g.Edge(graphEdge).Weight;
 		foreach (var e in g.NodeEdges(gChild))
 		{
+			g.Check.Tick();
 			var isOutEdge = g.EdgeV(e) == gChild;
 			var other = isOutEdge ? g.EdgeW(e) : g.EdgeV(e);
 			if (other != gParent)
@@ -92,6 +95,7 @@ internal static class NetworkSimplex
 	{
 		var tree = t.Graph;
 		var low = nextLim;
+		tree.Check.Tick();
 		foreach (var w in tree.Neighbors(v))
 		{
 			if (w != parent)
@@ -113,6 +117,7 @@ internal static class NetworkSimplex
 	{
 		foreach (var e in tree.Edges())
 		{
+			tree.Check.Tick();
 			if (tree.Edge(e).CutValue < 0)
 			{
 				return e;
@@ -151,6 +156,7 @@ internal static class NetworkSimplex
 		var bestSlack = double.NaN;
 		foreach (var candidate in g.Edges())
 		{
+			g.Check.Tick();
 			if (flip == IsDescendant(tree.Node(t.Of(g.EdgeV(candidate))), tailLabel)
 				&& flip != IsDescendant(tree.Node(t.Of(g.EdgeW(candidate))), tailLabel))
 			{
@@ -197,12 +203,14 @@ internal static class NetworkSimplex
 		var delta = IsDescendant(tree.Node(tail), childLabel) ? slack : -slack;
 		for (var lim = childLabel.Low; lim <= childLabel.Lim; lim++)
 		{
+			g.Check.Tick();
 			g.Node(tree.Node(t.ByLim[lim]).G).Rank += delta;
 		}
 
 		var ancestor = tail;
 		while (!IsDescendant(tree.Node(head), tree.Node(ancestor)))
 		{
+			g.Check.Tick();
 			ancestor = tree.Node(ancestor).Parent;
 		}
 
@@ -216,6 +224,7 @@ internal static class NetworkSimplex
 		{
 			for (var v = start; v != ancestor; v = tree.Node(v).Parent)
 			{
+				g.Check.Tick();
 				tree.Edge(tree.FindEdge(v, tree.Node(v).Parent)).CutValue = CalcCutValue(t, g, v);
 			}
 		}
@@ -237,6 +246,7 @@ internal static class NetworkSimplex
 				return;
 			}
 
+			tree.Check.Tick();
 			if (!postorder)
 			{
 				acc.Add(v);

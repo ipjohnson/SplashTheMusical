@@ -72,7 +72,7 @@ internal static class ErLayoutStep
 		var er = config.Er;
 		var flowchart = config.Flowchart;
 		var (measure, db, nodes, edges) = Data(document, context);
-		var dagre = new FlowchartDagre(measure, FlowchartDagre.ErDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
+		var dagre = new FlowchartDagre(measure, FlowchartDagre.ErDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
 		return Finish(document, context, measure, db, dagre, nodes, edges);
 	}
 
@@ -87,7 +87,7 @@ internal static class ErLayoutStep
 	{
 		var config = context.Config;
 		var er = config.Er;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ErDiagramType, context.TextMeasurer)
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ErDiagramType, context.TextMeasurer, checkpoint: context.Checkpoint)
 		{
 			ErBox = new ErBoxSettings(
 				er.DiagramPadding ?? 10,

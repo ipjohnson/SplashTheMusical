@@ -56,7 +56,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var config = context.Config;
 		var flowchart = config.Flowchart;
 		var (measure, nodes, edges, direction) = Data(document, context);
-		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
+		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
 		FlowchartDrawing root;
 		try
 		{
@@ -120,7 +120,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		FlowchartRenderer.Render(layout, svg, context.SvgId, new FlowchartPictures(context));
+		FlowchartRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context));
 	}
 
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>
@@ -139,7 +139,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		var config = context.Config;
 		var flowchart = config.Flowchart;
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes);
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes, checkpoint: context.Checkpoint);
 		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve);
 		var direction = Direction(document.Direction);
 		if (flowchart.InheritDir == true)

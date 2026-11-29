@@ -97,8 +97,14 @@ public sealed class Mermaid : IMermaid
 
 	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
 	{
+		var limits = options?.Limits ?? _options.Limits;
+		return Parse(source, limits, Checkpoint.Start(limits, cancellationToken));
+	}
+
+	private MermaidDocument Parse(ReadOnlySpan<char> source, ResourceLimits limits, Checkpoint checkpoint)
+	{
 		var diagnostics = new List<MermaidDiagnostic>();
-		return TryParseCore(source, options, diagnostics, cancellationToken) ?? throw new MermaidParseException(diagnostics);
+		return TryParseCore(source, limits, diagnostics, checkpoint) ?? throw new MermaidParseException(diagnostics);
 	}
 
 	public bool TryParse(
@@ -112,7 +118,8 @@ public sealed class Mermaid : IMermaid
 		diagnostics = list;
 		try
 		{
-			document = TryParseCore(source, options, list, cancellationToken);
+			var limits = options?.Limits ?? _options.Limits;
+			document = TryParseCore(source, limits, list, Checkpoint.Start(limits, cancellationToken));
 		}
 		catch (MermaidParseException exception)
 		{
@@ -123,16 +130,24 @@ public sealed class Mermaid : IMermaid
 		return document is not null;
 	}
 
-	public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default) =>
-		RenderSvg(
-			Parse(source, options?.Limits is { } limits ? new ParseOptions { Limits = limits } : null, cancellationToken),
-			options,
-			cancellationToken);
+	/// <remarks>The parse and the render share one <see cref="ResourceLimits.RenderDeadline"/>.</remarks>
+	public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
+	{
+		var limits = options?.Limits ?? _options.Limits;
+		var checkpoint = Checkpoint.Start(limits, cancellationToken);
+		return RenderSvg(Parse(source, limits, checkpoint), options, limits, checkpoint);
+	}
 
 	public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
 	{
+		var limits = options?.Limits ?? _options.Limits;
+		return RenderSvg(document, options, limits, Checkpoint.Start(limits, cancellationToken));
+	}
+
+	private string RenderSvg(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
+	{
 		using var buffer = new PooledBufferWriter();
-		var limits = Render(document, buffer, options, cancellationToken);
+		Render(document, buffer, options, limits, checkpoint);
 		var svg = Encoding.UTF8.GetString(buffer.WrittenSpan);
 		ResourceGuard.OutputLength(svg.Length, limits);
 		return svg;
@@ -146,7 +161,8 @@ public sealed class Mermaid : IMermaid
 	{
 		ArgumentNullException.ThrowIfNull(utf8Destination);
 		var counter = new CountingBufferWriter(utf8Destination);
-		var limits = Render(document, counter, options, cancellationToken);
+		var limits = options?.Limits ?? _options.Limits;
+		Render(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken));
 		ResourceGuard.OutputLength(counter.Written, limits);
 	}
 
@@ -186,12 +202,10 @@ public sealed class Mermaid : IMermaid
 
 	private MermaidDocument? TryParseCore(
 		ReadOnlySpan<char> source,
-		ParseOptions? options,
+		ResourceLimits limits,
 		List<MermaidDiagnostic> diagnostics,
-		CancellationToken cancellationToken)
+		Checkpoint checkpoint)
 	{
-		var limits = options?.Limits ?? _options.Limits;
-		var checkpoint = Checkpoint.Start(limits, cancellationToken);
 		ResourceGuard.Start(source, limits, checkpoint);
 		var preamble = new PreambleDocument();
 		if (!PreambleParser.TryParse(source, preamble, diagnostics, limits, out var bodyStart, checkpoint))
@@ -247,12 +261,10 @@ public sealed class Mermaid : IMermaid
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
-	private ResourceLimits Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, CancellationToken cancellationToken)
+	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
-		var limits = options?.Limits ?? _options.Limits;
-		var checkpoint = Checkpoint.Start(limits, cancellationToken);
 		checkpoint.Check();
 		var id = options?.SvgId ?? DefaultSvgId;
 		if (!CssText.IsIdentifier(id))
@@ -264,6 +276,7 @@ public sealed class Mermaid : IMermaid
 		var config = MermaidConfig.Resolve(site, document, document.DiagramType, _themes);
 		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint);
 		var layout = module.Layout(document, context);
+		checkpoint.Check();
 
 		var svg = new SvgWriter(output);
 		svg.StartElement("svg");
@@ -298,14 +311,14 @@ public sealed class Mermaid : IMermaid
 		svg.WriteStyle(stylesheet);
 		svg.StartElement("g");
 		svg.EndElement();
+		checkpoint.Check();
 		module.Render(document, layout, svg, context);
+		checkpoint.Check();
 		svg.EndElement();
 		if (!svg.IsComplete)
 		{
 			throw new InvalidOperationException($"The {document.DiagramType} module left an element open.");
 		}
-
-		return limits;
 	}
 
 	private static void WriteTextElement(SvgWriter svg, string name, string id, string? text)

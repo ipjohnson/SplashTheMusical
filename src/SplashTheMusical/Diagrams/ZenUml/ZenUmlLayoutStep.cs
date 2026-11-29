@@ -55,6 +55,7 @@ internal sealed class ZenUmlLayoutStep
 	private readonly ZenUmlDocument _document;
 	private readonly ZenUmlData _data;
 	private readonly ITextMeasurer _measurer;
+	private readonly Checkpoint _checkpoint;
 	private readonly string? _starter;
 	private readonly Dictionary<ZenUmlStatement, ZenUmlDataStatement> _drawn = new(ReferenceEqualityComparer.Instance);
 	private readonly Dictionary<ZenUmlStatement, (double Top, double Height)> _coordinates = new(ReferenceEqualityComparer.Instance);
@@ -66,10 +67,11 @@ internal sealed class ZenUmlLayoutStep
 	private readonly List<CssRule> _elementRules = [];
 	private double[] _positions = [];
 
-	private ZenUmlLayoutStep(ZenUmlDocument document, ITextMeasurer measurer)
+	private ZenUmlLayoutStep(ZenUmlDocument document, ITextMeasurer measurer, Checkpoint checkpoint)
 	{
 		_document = document;
 		_measurer = measurer;
+		_checkpoint = checkpoint;
 		_data = ZenUmlData.From(document);
 		_starter = _data.Starter;
 		_ordered = _data.Participants;
@@ -80,6 +82,7 @@ internal sealed class ZenUmlLayoutStep
 
 		foreach (var statement in _data.Statements)
 		{
+			checkpoint.Check();
 			_drawn.TryAdd(statement.Statement, statement);
 		}
 	}
@@ -140,7 +143,7 @@ internal sealed class ZenUmlLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return new ZenUmlLayoutStep(document, context.TextMeasurer).Layout(context.Config);
+		return new ZenUmlLayoutStep(document, context.TextMeasurer, context.Checkpoint).Layout(context.Config);
 	}
 
 	private Scope Root => new(null, _starter, false);
@@ -360,6 +363,7 @@ internal sealed class ZenUmlLayoutStep
 
 		foreach (var message in _messages)
 		{
+			_checkpoint.Check();
 			var from = message.From ?? Starter;
 			if (message.To is null || !_index.TryGetValue(from, out var indexFrom) || !_index.TryGetValue(message.To, out var indexTo))
 			{
@@ -485,6 +489,7 @@ internal sealed class ZenUmlLayoutStep
 		var extra = 0.0;
 		foreach (var m in messages)
 		{
+			_checkpoint.Check();
 			if (m.From == m.To)
 			{
 				extra = Math.Max(extra, MessageWidth(m) - Distance(m.From ?? Starter, rightParticipant) - Half(rightParticipant));
@@ -546,6 +551,7 @@ internal sealed class ZenUmlLayoutStep
 	{
 		foreach (var statement in statements ?? [])
 		{
+			_checkpoint.Check();
 			CollectMessages(statement, scope, into);
 		}
 	}
@@ -714,6 +720,7 @@ internal sealed class ZenUmlLayoutStep
 	{
 		foreach (var statement in statements ?? [])
 		{
+			_checkpoint.Check();
 			if (IsFragment(statement))
 			{
 				return FrameOf(statement, scope);
@@ -748,6 +755,7 @@ internal sealed class ZenUmlLayoutStep
 	{
 		foreach (var statement in statements ?? [])
 		{
+			_checkpoint.Check();
 			if (IsFragment(statement))
 			{
 				into.Add(FrameOf(statement, scope));
@@ -981,6 +989,7 @@ internal sealed class ZenUmlLayoutStep
 		var index = 0;
 		foreach (var statement in statements ?? [])
 		{
+			_checkpoint.Check();
 			index++;
 			var ordinal = (indexOffset + index).ToString(System.Globalization.CultureInfo.InvariantCulture);
 			var number = parentNumber.Length > 0 ? parentNumber + "." + ordinal : ordinal;
@@ -1290,6 +1299,7 @@ internal sealed class ZenUmlLayoutStep
 		var result = new List<ZenUmlParticipantGeometry>(_ordered.Count);
 		foreach (var m in _ordered)
 		{
+			_checkpoint.Check();
 			var isStarter = m.Name == Starter;
 			double width;
 			double? textWidth = null;
@@ -1417,6 +1427,7 @@ internal sealed class ZenUmlLayoutStep
 		var blockChildCount = new Dictionary<string, int>(StringComparer.Ordinal);
 		foreach (var s in statements)
 		{
+			_checkpoint.Check();
 			var lastDot = s.Number.LastIndexOf('.');
 			var parent = lastDot >= 0 ? s.Number[..lastDot] : "";
 			var ordinal = int.Parse(s.Number.AsSpan(lastDot + 1), System.Globalization.CultureInfo.InvariantCulture);

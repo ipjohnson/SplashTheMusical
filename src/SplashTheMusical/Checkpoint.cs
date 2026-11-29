@@ -23,6 +23,9 @@ internal readonly struct Checkpoint
 
 	public CancellationToken CancellationToken { get; }
 
+	/// <summary>Whether <see cref="Check"/> can throw: the token can be cancelled or the deadline is on.</summary>
+	public bool IsActive => CancellationToken.CanBeCanceled || _clock is not null;
+
 	public static Checkpoint Start(ResourceLimits limits, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(limits);

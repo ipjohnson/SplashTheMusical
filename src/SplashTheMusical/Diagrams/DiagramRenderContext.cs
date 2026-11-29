@@ -1,5 +1,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout;
+using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams;
@@ -9,6 +11,7 @@ public sealed class DiagramRenderContext
 {
 	private readonly IReadOnlyList<ILayoutEngine> _layoutEngines;
 	private readonly ICollection<MermaidDiagnostic>? _diagnostics;
+	private long _nodesAfterLayout;
 
 	/// <param name="cancellationToken">The token that stops the layout and the drawing. <see cref="ResourceLimits.RenderDeadline"/> starts here.</param>
 	public DiagramRenderContext(
@@ -76,6 +79,22 @@ public sealed class DiagramRenderContext
 
 	/// <summary>The token and the deadline of the call.</summary>
 	internal Checkpoint Checkpoint { get; }
+
+	/// <summary>
+	/// A check for the dagre port that checks <see cref="Checkpoint"/>, and holds the nodes of every dagre graph of this
+	/// render, with the dummy and border nodes the port adds, to <see cref="ResourceLimits.MaxNodesAfterLayout"/>.
+	/// </summary>
+	internal LayoutCheck LayoutCheck()
+	{
+		var checkpoint = Checkpoint;
+		return new LayoutCheck(
+			checkpoint.IsActive ? () => checkpoint.Check() : null,
+			count =>
+			{
+				_nodesAfterLayout += count;
+				ResourceGuard.NodesAfterLayout(_nodesAfterLayout, Limits);
+			});
+	}
 
 	/// <summary>The engine that answers to the <c>layout</c> name, or <c>null</c> when none does.</summary>
 	public ILayoutEngine? LayoutEngine(string name)

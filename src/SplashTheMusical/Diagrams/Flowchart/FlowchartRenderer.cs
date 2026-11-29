@@ -19,14 +19,18 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </remarks>
 internal static class FlowchartRenderer
 {
-	public static void Render(FlowchartLayout layout, SvgWriter svg, string svgId, FlowchartPictures? pictures = null) => Render(layout.Root, layout.Title, layout.Style, svg, svgId, pictures);
+	public static void Render(FlowchartLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null) =>
+		Render(layout.Root, layout.Title, layout.Style, svg, svgId, checkpoint, pictures);
 
-	/// <summary>Writes the drawing of mermaid.js's dagre renderer for any diagram type it draws, such as a state diagram.</summary>
-	public static void Render(FlowchartDrawing root, FlowchartTitle? title, FlowchartStyle style, SvgWriter svg, string svgId, FlowchartPictures? pictures = null)
+	/// <summary>
+	/// Writes the drawing of mermaid.js's dagre renderer for any diagram type it draws, such as a state diagram. The
+	/// checkpoint is checked before each cluster, edge, edge label and node.
+	/// </summary>
+	public static void Render(FlowchartDrawing root, FlowchartTitle? title, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null)
 	{
 		svg.StartElement("g");
 		WriteMarkers(svg, svgId, style, ColoredMarkers(root));
-		WriteRoot(svg, root, svgId, style, pictures);
+		WriteRoot(svg, root, svgId, style, pictures, checkpoint);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style);
 		if (title is not null)
@@ -230,7 +234,7 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures)
+	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "root");
@@ -239,6 +243,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", "clusters");
 		foreach (var cluster in drawing.Clusters)
 		{
+			checkpoint.Check();
 			WriteCluster(svg, cluster, svgId, style);
 		}
 
@@ -248,6 +253,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", "edgePaths");
 		foreach (var edge in drawing.Edges)
 		{
+			checkpoint.Check();
 			WriteEdge(svg, edge, svgId, style);
 		}
 
@@ -257,6 +263,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", "edgeLabels");
 		foreach (var edge in drawing.Edges)
 		{
+			checkpoint.Check();
 			WriteEdgeLabel(svg, edge, style);
 		}
 
@@ -266,7 +273,8 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", "nodes");
 		foreach (var node in drawing.Nodes)
 		{
-			WriteNode(svg, node, svgId, style, pictures);
+			checkpoint.Check();
+			WriteNode(svg, node, svgId, style, pictures, checkpoint);
 		}
 
 		svg.EndElement();
@@ -277,7 +285,7 @@ internal static class FlowchartRenderer
 	/// Writes the drawing as <c>blockRenderer.ts</c> builds its DOM: the edge markers, then a <c>g.block</c> of the
 	/// nodes, followed by each edge's path and label, so edges are drawn over the blocks.
 	/// </summary>
-	public static void RenderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, string svgId)
+	public static void RenderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint)
 	{
 		WriteLookDefs(svg, svgId, style);
 		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing));
@@ -285,11 +293,13 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", "block");
 		foreach (var node in drawing.Nodes)
 		{
-			WriteNode(svg, node, svgId, style, null);
+			checkpoint.Check();
+			WriteNode(svg, node, svgId, style, null, checkpoint);
 		}
 
 		foreach (var edge in drawing.Edges)
 		{
+			checkpoint.Check();
 			WriteEdge(svg, edge, svgId, style);
 			WriteEdgeLabel(svg, edge, style);
 		}
@@ -466,7 +476,7 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures)
+	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint)
 	{
 		if (node.Subgraph is { } subgraph)
 		{
@@ -474,7 +484,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("class", "root");
 			svg.WriteAttribute("id", svgId + "-" + node.DomId);
 			svg.WriteAttribute("transform", Translate(node.X, node.Y));
-			WriteRoot(svg, subgraph, svgId, style, pictures);
+			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint);
 			svg.EndElement();
 			return;
 		}
