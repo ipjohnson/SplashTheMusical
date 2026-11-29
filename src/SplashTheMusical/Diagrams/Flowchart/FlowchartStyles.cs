@@ -137,11 +137,6 @@ internal static class FlowchartStyles
 	}
 
 	/// <summary>
-	/// <c>styles2String</c>: the compiled styles, then the node's own, then the label style, keyed by property in the
-	/// order each first appears, each kept with its last value. Label properties go to the label's style and the rest to
-	/// the node's, each with <c>!important</c>, joined by <c>;</c>.
-	/// </summary>
-	/// <summary>
 	/// The <c>font-size</c> in pixels that <see cref="NodeStyles"/> gives the label, the last value of the compiled
 	/// styles and then the node's own, or null when there is none or it is not a size in <c>px</c>.
 	/// </summary>
@@ -163,6 +158,11 @@ internal static class FlowchartStyles
 			: null;
 	}
 
+	/// <summary>
+	/// <c>styles2String</c>: the compiled styles, then the node's own, then the label style, keyed by property in the
+	/// order each first appears, each kept with its last value. Label properties go to the label's style and the rest to
+	/// the node's, each with <c>!important</c>, joined by <c>;</c>.
+	/// </summary>
 	public static (string NodeStyles, string LabelStyles) NodeStyles(IReadOnlyList<string> compiled, IReadOnlyList<string> own)
 	{
 		ArgumentNullException.ThrowIfNull(compiled);
