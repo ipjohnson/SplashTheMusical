@@ -1,7 +1,7 @@
 # Getting started
 
-STM renders a Mermaid source to SVG through `IMermaid`. `Mermaid.Default` is a ready instance, and the
-`SplashTheMusical.DependencyModule` package registers one in a service collection.
+STM renders a Mermaid source to SVG through `IMermaid`. `Mermaid.Default` is a ready instance, and
+`services.AddSplashTheMusical()` registers one in a service collection.
 
 ## Render through dependency injection
 

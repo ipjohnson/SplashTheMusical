@@ -1,0 +1,76 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical;
+
+/// <summary>Registers STM in a service collection and configures its options.</summary>
+public static class Services
+{
+	/// <summary>
+	/// Registers <see cref="IMermaid"/>, its three services and its extension points as singletons. Every registration
+	/// is a <c>TryAdd</c>, so a host's own registration wins whether it comes before or after this call, and a second call
+	/// adds nothing.
+	/// </summary>
+	/// <remarks>
+	/// The <see cref="Mermaid"/> instance takes <see cref="MermaidOptions"/>, <see cref="ITextMeasurer"/>,
+	/// <see cref="IIconProvider"/> and <see cref="IThemeProvider"/> from the container, every <see cref="ILayoutEngine"/>,
+	/// and every <see cref="IDiagramModule"/> besides <see cref="Mermaid.CoreModules"/>.
+	/// </remarks>
+	public static void AddSplashTheMusical(this IServiceCollection collection)
+	{
+		ArgumentNullException.ThrowIfNull(collection);
+		collection.TryAddSingleton<MermaidOptions>(CreateOptions);
+		collection.TryAddSingleton<ITextMeasurer>(TextMeasurer.Default);
+		collection.TryAddSingleton<IIconProvider>(IconRegistry.Default);
+		collection.TryAddSingleton<IThemeProvider>(MermaidThemes.Default);
+		// TryAddEnumerable keeps one registration per implementation type, and two core modules share FlowchartModule.
+		foreach (var module in Mermaid.CoreModules)
+		{
+			if (!collection.Any(descriptor => descriptor.ServiceType == typeof(IDiagramModule) && ReferenceEquals(descriptor.ImplementationInstance, module)))
+			{
+				collection.Add(ServiceDescriptor.Singleton<IDiagramModule>(module));
+			}
+		}
+
+		collection.TryAddSingleton<IMermaid>(CreateMermaid);
+		collection.TryAddSingleton<IMermaidParser>(provider => provider.GetRequiredService<IMermaid>());
+		collection.TryAddSingleton<IMermaidRenderer>(provider => provider.GetRequiredService<IMermaid>());
+		collection.TryAddSingleton<IMermaidWriter>(provider => provider.GetRequiredService<IMermaid>());
+	}
+
+	/// <summary>
+	/// Adds a step to the <see cref="MermaidOptions"/> <see cref="AddSplashTheMusical"/> registers. The steps run in the
+	/// order they were added, from <see cref="MermaidOptions.Default"/>, and may be added before or after it. A
+	/// <see cref="MermaidOptions"/> the host registers itself replaces them.
+	/// </summary>
+	/// <param name="configure">Returns the options from the options so far, such as <c>options => options with { ... }</c>.</param>
+	public static IServiceCollection ConfigureMermaid(this IServiceCollection collection, Func<MermaidOptions, MermaidOptions> configure)
+	{
+		ArgumentNullException.ThrowIfNull(collection);
+		ArgumentNullException.ThrowIfNull(configure);
+		return collection.AddSingleton(new MermaidOptionsConfiguration(configure));
+	}
+
+	private static MermaidOptions CreateOptions(IServiceProvider provider) =>
+		provider.GetServices<MermaidOptionsConfiguration>().Aggregate(MermaidOptions.Default, (options, configuration) => configuration.Apply(options));
+
+	private static Mermaid CreateMermaid(IServiceProvider provider) =>
+		new(
+			provider.GetRequiredService<MermaidOptions>(),
+			provider.GetServices<IDiagramModule>().Where(module => !Mermaid.CoreModules.Contains(module)),
+			provider.GetRequiredService<ITextMeasurer>(),
+			provider.GetRequiredService<IIconProvider>(),
+			provider.GetServices<ILayoutEngine>(),
+			provider.GetRequiredService<IThemeProvider>());
+}
+
+/// <summary>A step <see cref="Services.ConfigureMermaid"/> adds.</summary>
+internal sealed class MermaidOptionsConfiguration(Func<MermaidOptions, MermaidOptions> configure)
+{
+	public MermaidOptions Apply(MermaidOptions options) =>
+		configure(options) ?? throw new InvalidOperationException("A ConfigureMermaid step returned null.");
+}

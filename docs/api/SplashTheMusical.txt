@@ -119,6 +119,9 @@ public sealed record ResourceLimits : IEquatable<ResourceLimits>
 public enum SanitizeMode : int
   Block = 1
   Strip = 0
+public static class Services
+  public static IServiceCollection ConfigureMermaid(IServiceCollection collection, Func<MermaidOptions, MermaidOptions> configure)
+  public static void AddSplashTheMusical(IServiceCollection collection)
 public sealed record SvgSanitizeResult : IEquatable<SvgSanitizeResult>
   public SvgSanitizeResult()
   public required IReadOnlyList<SvgViolation> Violations { get; init; }
