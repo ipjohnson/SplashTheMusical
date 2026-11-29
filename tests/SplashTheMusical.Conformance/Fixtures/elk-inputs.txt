@@ -1,0 +1,78 @@
+# The flowchart, state, class, ER and requirement cases whose ELK input differs from the input mermaid.js gave ELK, in
+# corpus/<type>/*.elk.txt, as ElkInputComparer compares them. ElkInputTests fails when another case differs and when a
+# listed case no longer does. A line without a leading '#' and without a space is a case under the issue line above it.
+# Hand-drawn cases are not compared.
+bug #25 container algorithms elk.box and elk.rectpacking, which the design leaves out
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm
+bug #25 node size, as flowchart-dagre-inputs.txt lists it
+flowchart/e2e-flowchart-pr-check-8368-elk-label-parallel-edge
+bug #25 label text: STM gives a label the source's text, where mermaid.js gives the text sanitizeText serializes, such as &lt; for < and <br> for <br/>. The sizes are the same, and ELK reads the text only to skip an empty label
+class/parser-classdiagram-084
+class/parser-classdiagram-085
+class/parser-classdiagram-093
+er/e2e-er-diagram-nightly-check-should-render-relationship-labels-with-line-breaks
+er/e2e-er-diagram-visual-check-relationship-labels-with-line-breaks-elk-layout
+flowchart/e2e-flowchart-nightly-check-v2-03-should-render-raw-strings
+flowchart/e2e-flowchart-nightly-check-v2-04-should-render-raw-strings-with-htmllabels-false
+flowchart/e2e-flowchart-visual-check-17-render-multiline-texts
+flowchart/e2e-flowchart-visual-check-26-set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-enabled
+flowchart/e2e-flowchart-visual-check-27-set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-disabled
+flowchart/e2e-flowchart-visual-check-5824-should-be-able-to-render-string-and-markdown-labels
+state/docs-stateDiagram-014
+state/e2e-state-diagram-nightly-check-should-handle-multiline-notes-with-different-line-breaks
+state/e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-with-new-lines
+state/e2e-state-diagram-pr-check-should-render-a-state-with-a-note-together-with-another-state
+state/e2e-state-diagram-v2-nightly-check-v2-should-handle-multiline-notes-with-different-line-breaks
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-diagram-and-set-the-correct-length-of-the-labels
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-with-a-note-together-with-another-state
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines
+state/e2e-state-diagram-v2-pr-check-v2-states-can-have-a-class-applied
+state/mermaider-spec-state-choice-pseudostate
+state/mermaider-state-choice
+state/parser-statediagram-023
+state/parser-statediagram-024
+state/parser-statediagram-v2-023
+state/parser-statediagram-v2-024
+bug #63
+flowchart/e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels
+flowchart/e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet
+flowchart/e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols
+flowchart/e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text
+bug #140
+flowchart/e2e-flowchart-visual-check-65-3-bigger-font-from-classes
+bug #152
+class/e2e-class-diagram-nightly-check-0-should-render-a-simple-class-diagram
+er/e2e-er-diagram-visual-check-entities-with-comments-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-comments-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-keys-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-keys-without-htmllabels-elk-layout
+flowchart/e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directions
+flowchart/e2e-flowchart-visual-check-sub-graphs-and-markdown-strings-2
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout
+bug #166
+state/mermaider-rfc-migration-lifecycle
+bug #187
+class/parser-classdiagram-016
+bug #190
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-class-statement-default
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-class-statement-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-class-statement-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-class-statement-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-style-statement-default
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-style-statement-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-style-statement-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-styles-applied-from-style-statement-without-htmllabels-elk-layout
+bug #191
+er/docs-entityRelationshipDiagram-005
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-elk-layout
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout

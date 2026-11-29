@@ -367,8 +367,14 @@ internal static class ElkStageComparer
 		return outcomes;
 	}
 
-	public static string Render(IReadOnlyList<ElkStageOutcome> outcomes, IReadOnlyList<ElkStageEntry> entries, string rules, string mermaid)
+	/// <summary>The entry of the input match, which <see cref="ElkInputComparer"/> scores rather than a stage measure.</summary>
+	public static readonly ElkStageEntry InputEntry = new("In", "FlowchartElk input", _ => null);
+
+	/// <param name="input">The outcome of each recording of <see cref="ElkInputComparer"/>.</param>
+	/// <param name="handDrawn">How many recordings of the five types <see cref="ElkInputComparer"/> leaves out for the hand-drawn look.</param>
+	public static string Render(IReadOnlyList<ElkStageOutcome> outcomes, IReadOnlyList<ElkStageEntry> entries, string rules, string mermaid, IReadOnlyList<ElkInputOutcome> input, int handDrawn)
 	{
+		var inputScored = input.Select(o => new ElkStageOutcome(o.Case, o.Type, o.Nested, InputEntry, o.Same)).ToList();
 		var cases = outcomes.Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
 		var nestedCases = outcomes.Where(o => o.Nested).Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
 		var text = new StringBuilder();
@@ -385,6 +391,7 @@ internal static class ElkStageComparer
 
 		text.Append("## Summary\n\n");
 		text.Append("| # | Stage | Measure | Entry | Cases | Share | Flat | Nested |\n|---|---|---|---|---:|---:|---:|---:|\n");
+		text.Append(CultureInfo.InvariantCulture, $"| In | ELK input | Same input | {InputEntry.Name} | {Count(inputScored.Count)} | {Share(inputScored)} | {Share([.. inputScored.Where(o => !o.Nested)])} | {Share([.. inputScored.Where(o => o.Nested)])} |\n");
 		foreach (var measure in Measures)
 		{
 			foreach (var entry in entries.Where(e => e.Stage == measure.Id))
@@ -394,39 +401,54 @@ internal static class ElkStageComparer
 			}
 		}
 
+		text.Append("\n## In ELK input\n\n");
+		text.Append("Same input. `FlowchartElk` builds the graph mermaid.js gives ELK, from the module's layout data, and `ElkInputComparer`\n");
+		text.Append("compares it with the recording's input lines: each node with its parent and size, each option of a node and an edge\n");
+		text.Append("label in key order, each label with its text and size, and each edge with its ends, in the recorded order. Sizes\n");
+		text.Append(CultureInfo.InvariantCulture, $"compare within {ElkInputComparer.Tolerance.ToString(CultureInfo.InvariantCulture)}. A case passes when its input is the same. The {Count(handDrawn)} hand-drawn recordings of the five types\n");
+		text.Append("are left out, because mermaid.js sizes their nodes from roughjs's random strokes. `Fixtures/elk-inputs.txt` lists\n");
+		text.Append("each case that differs under its issue. Agentflow and usecase have no module yet.\n\n");
+		AppendTable(text, [InputEntry], inputScored);
+
 		foreach (var measure in Measures)
 		{
 			text.Append(CultureInfo.InvariantCulture, $"\n## {measure.Id} {measure.Stage}\n\n");
 			text.Append(CultureInfo.InvariantCulture, $"{measure.Measure}. The stage is given {measure.HeldStill}. A call passes when {measure.Passes}. The measure applies to {measure.AppliesTo}.\n\n");
-			text.Append("| Entry | Cases |");
-			foreach (var type in Types)
-			{
-				text.Append(CultureInfo.InvariantCulture, $" {type} |");
-			}
-
-			text.Append(" all |\n|---|---|");
-			text.Append(string.Concat(Enumerable.Repeat("---:|", Types.Length + 1)));
-			text.Append('\n');
-			foreach (var entry in entries.Where(e => e.Stage == measure.Id))
-			{
-				var scored = outcomes.Where(o => o.Entry == entry && o.Passed is not null).ToList();
-				foreach (var (label, nested) in new[] { ("all", (bool?)null), ("flat", false), ("nested", true) })
-				{
-					var part = scored.Where(o => nested is null || o.Nested == nested).ToList();
-					text.Append(CultureInfo.InvariantCulture, $"| {(nested is null ? entry.Name : "")} | {label} |");
-					foreach (var type in Types)
-					{
-						text.Append(CultureInfo.InvariantCulture, $" {Cell([.. part.Where(o => o.Type == type)])} |");
-					}
-
-					text.Append(CultureInfo.InvariantCulture, $" {Cell(part)} |\n");
-				}
-			}
+			AppendTable(text, [.. entries.Where(e => e.Stage == measure.Id)], outcomes);
 		}
 
 		text.Append('\n');
 		text.Append(rules);
 		return text.ToString();
+	}
+
+	/// <summary>A table of each entry's share by type, with a row for all cases, the flat ones and the nested ones.</summary>
+	private static void AppendTable(StringBuilder text, IReadOnlyList<ElkStageEntry> entries, IReadOnlyList<ElkStageOutcome> outcomes)
+	{
+		text.Append("| Entry | Cases |");
+		foreach (var type in Types)
+		{
+			text.Append(CultureInfo.InvariantCulture, $" {type} |");
+		}
+
+		text.Append(" all |\n|---|---|");
+		text.Append(string.Concat(Enumerable.Repeat("---:|", Types.Length + 1)));
+		text.Append('\n');
+		foreach (var entry in entries)
+		{
+			var scored = outcomes.Where(o => o.Entry == entry && o.Passed is not null).ToList();
+			foreach (var (label, nested) in new[] { ("all", (bool?)null), ("flat", false), ("nested", true) })
+			{
+				var part = scored.Where(o => nested is null || o.Nested == nested).ToList();
+				text.Append(CultureInfo.InvariantCulture, $"| {(nested is null ? entry.Name : "")} | {label} |");
+				foreach (var type in Types)
+				{
+					text.Append(CultureInfo.InvariantCulture, $" {Cell([.. part.Where(o => o.Type == type)])} |");
+				}
+
+				text.Append(CultureInfo.InvariantCulture, $" {Cell(part)} |\n");
+			}
+		}
 	}
 
 	/// <summary>A share with its counts, as the design's appendix writes it: <c>95.7% (89 of 93)</c>.</summary>
