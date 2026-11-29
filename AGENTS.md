@@ -29,7 +29,8 @@ mise run baseline          # rewrite docs/layered-layout/baseline.md, the dagre 
 mise run elk-survey        # rewrite docs/layered-layout/corpus-survey.md, the ELK options and graph features of the .elk.txt files
 mise run elk-probe [options] <graph file>  # the pinned elkjs's layout of a graph file in the .elk.txt format; --help names the stage pins
 mise run elk-diff [graphs] [seed]          # seeded random graphs through ELK and the dagre port, smallest differing graphs in .artifacts/elk-diff
-mise run stages            # rewrite docs/layered-layout/stages.md, each stage measure of docs/layered-layout/design.md on the recordings
+mise run stages            # rewrite docs/layered-layout/stages/<type>.md, each stage measure of docs/layered-layout/design.md on the type's recordings
+mise run stage-totals      # the stage scores of docs/layered-layout/stages added up over every type
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
@@ -187,8 +188,10 @@ measure, floor and target, and the rollout steps. `ElkStageComparer` in `tests/S
 measure per stage. A measure builds the stage's input from ELK's recorded result through `ElkStageCase`, so the stages
 before it are held still, and scores the stage's output alone. An `ElkStageEntry` is one approach to a stage.
 `ElkStageSpikes.Entries` holds the design's spikes, and each rollout step adds its engine stage as an entry.
-`ElkStageComparerTests` fails when `docs/layered-layout/stages.md`, which `mise run stages` rewrites, differs from the
-entries' scores, and when a spike's shares differ from the design's appendix. The probe graphs the design learned rules
+`mise run stages` writes `docs/layered-layout/stages/<type>.md`, the entries' scores on that type's recordings, and no
+totals, so branches that work on different types do not conflict. `ElkStageComparerTests` fails when a file differs
+from the scores, and when the design's appendix does not list `ElkStageSpikes.Entries`. `mise run stage-totals` runs
+`tools/layered-layout/stage-totals.mjs`, which adds the types up. The probe graphs the design learned rules
 from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 
 `FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
@@ -197,7 +200,7 @@ mermaid.js gives ELK. The flowchart, state, class, ER and requirement layouts gi
 methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
 recording but the hand-drawn ones. `ElkInputTests` fails when a case differs that `Fixtures/elk-inputs.txt` does not
 list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
-the first row of `docs/layered-layout/stages.md`.
+the first row of each file of `docs/layered-layout/stages`.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
