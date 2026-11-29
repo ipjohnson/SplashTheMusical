@@ -244,7 +244,7 @@ jobs:
         run: npm ci --prefix tools/oracle --no-audit --no-fund
 
       - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, the stage totals and the site's scripts
-        run: node --test tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/layered-layout/stage-totals.test.mjs
+        run: node --test tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
 
       - name: Write STM's SVGs
         env:

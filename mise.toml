@@ -236,6 +236,7 @@ run = [
 description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
+  "test -d site/public/playground/_framework || npm run playground --prefix site",
   "npm run dev --prefix site",
 ]
 
@@ -243,12 +244,17 @@ run = [
 description = "Build the documentation site into site/.vitepress/dist"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
+  "npm run playground --prefix site",
   "npm run build --prefix site",
 ]
 
+[tasks.site-playground]
+description = "Publish site/wasm, STM for the browser, into site/public/playground with the oracle's font, for the playground page"
+run = "npm run playground --prefix site"
+
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, and the playground's mermaid version"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs"
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"
