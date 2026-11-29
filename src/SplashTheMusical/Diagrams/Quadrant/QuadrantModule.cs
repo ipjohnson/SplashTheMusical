@@ -5,8 +5,9 @@ namespace SplashTheMusical.Diagrams.Quadrant;
 
 /// <summary>
 /// The quadrant chart of <c>packages/mermaid/src/diagrams/quadrant-chart</c>: the detector <c>/^\s*quadrantChart/</c>
-/// of <c>quadrantDetector.ts</c>, the parser of <see cref="QuadrantParser"/> and the writer of
-/// <see cref="QuadrantWriter"/>. It lays out and draws nothing yet.
+/// of <c>quadrantDetector.ts</c>, the parser of <see cref="QuadrantParser"/>, the writer of
+/// <see cref="QuadrantWriter"/>, the layout of <see cref="QuadrantLayoutStep"/> and the renderer of
+/// <see cref="QuadrantRenderer"/>. A quadrant chart has no styles of its own.
 /// </summary>
 public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
 {
@@ -24,12 +25,10 @@ public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLay
 
 	public override QuadrantLayout Layout(QuadrantDocument document, DiagramRenderContext context)
 	{
-		ArgumentNullException.ThrowIfNull(document);
-		return new QuadrantLayout();
+		ArgumentNullException.ThrowIfNull(context);
+		return QuadrantLayoutStep.Run(document, context.Config);
 	}
 
-	public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+		QuadrantRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of a quadrant chart. It has no parts yet.</summary>
-public sealed class QuadrantLayout() : DiagramLayout(0, 0);

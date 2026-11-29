@@ -1573,7 +1573,6 @@ public sealed class QuadrantLabel : QuadrantStatement
   public int Quadrant { get; }
   public string Text { get; }
 public sealed class QuadrantLayout : DiagramLayout
-  public QuadrantLayout()
 public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
   public QuadrantModule()
   public override QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

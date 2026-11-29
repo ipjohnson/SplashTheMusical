@@ -153,6 +153,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is QuadrantDocument quadrant)
 		{
 			QuadrantFacts.Add(facts, quadrant, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
