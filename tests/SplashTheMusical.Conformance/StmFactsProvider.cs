@@ -11,6 +11,7 @@ using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
 
@@ -126,6 +127,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			SequenceFacts.Add(facts, sequence);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = SequenceFacts.Boxes(boxes, new SequenceModule().Layout(sequence, context));
+		}
+		else if (document is XyChartDocument xyChart)
+		{
+			XyChartFacts.Add(facts, xyChart, config);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

@@ -1774,6 +1774,63 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.XyChart
+public sealed class XyChartAxis : XyChartStatement
+  public List<string>? Categories { get; set; }
+  public XyChartAxis(XyChartAxisKind axis)
+  public XyChartAxisKind Axis { get; }
+  public XyChartRange? Range { get; set; }
+  public string? Title { get; set; }
+public enum XyChartAxisKind : int
+  X = 0
+  Y = 1
+public sealed class XyChartBuilder
+  public XyChartBuilder Bar(string? title, params double[] values)
+  public XyChartBuilder Line(string? title, params double[] values)
+  public XyChartBuilder XAxis(string? title, params string[] categories)
+  public XyChartBuilder XAxisRange(string? title, double min, double max)
+  public XyChartBuilder YAxis(string title)
+  public XyChartBuilder YAxis(string? title, double min, double max)
+  public XyChartBuilder(string? title = null, XyChartOrientation? orientation = null)
+  public XyChartDocument Build()
+public sealed class XyChartDocument : MermaidDocument
+  public List<XyChartStatement> Statements { get; init; }
+  public XyChartDocument()
+  public XyChartOrientation? Orientation { get; set; }
+  public bool Beta { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class XyChartLayout : DiagramLayout
+  public XyChartLayout()
+public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
+  public XyChartModule()
+  public override XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override XyChartLayout Layout(XyChartDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(XyChartDocument document, StringBuilder output)
+public enum XyChartOrientation : int
+  Horizontal = 1
+  Vertical = 0
+public sealed class XyChartPlot : XyChartStatement
+  public List<XyChartPoint> Points { get; init; }
+  public XyChartPlot(XyChartPlotKind kind)
+  public XyChartPlotKind Kind { get; }
+  public string? Title { get; set; }
+public enum XyChartPlotKind : int
+  Bar = 1
+  Line = 0
+public readonly record struct XyChartPoint : IEquatable<XyChartPoint>
+  public XyChartPoint(double Value, string? Label = null)
+  public double Value { get; init; }
+  public string? Label { get; init; }
+public readonly record struct XyChartRange : IEquatable<XyChartRange>
+  public XyChartRange(double Min, double Max)
+  public double Max { get; init; }
+  public double Min { get; init; }
+public abstract class XyChartStatement
+
 namespace SplashTheMusical.Icons
 public interface IIconProvider
   public MermaidIcon? GetIcon(string name)
