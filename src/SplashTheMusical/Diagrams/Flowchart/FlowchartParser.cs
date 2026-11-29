@@ -80,7 +80,7 @@ internal ref struct FlowchartParser
 		_tokens = tokens;
 		_context = context;
 		_document = document;
-		_guard = ResourceGuard.Start(text, context.Limits);
+		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
 	}
 
@@ -1449,7 +1449,7 @@ internal ref struct FlowchartParser
 		}
 
 		var diagnostics = new List<MermaidDiagnostic>();
-		value = YamlReader.Read(yaml, diagnostics, _context.Limits);
+		value = YamlReader.Read(yaml, diagnostics, _context.Limits, checkpoint: _guard.Checkpoint);
 		if (value is null)
 		{
 			var message = diagnostics.Count > 0 ? diagnostics[0].Message : "The @{ } block is not valid YAML.";

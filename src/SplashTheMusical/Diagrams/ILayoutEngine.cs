@@ -11,7 +11,12 @@ public interface ILayoutEngine
 	string Name { get; }
 
 	/// <summary>Places the nodes of <paramref name="graph"/> and routes its edges, writing the positions into it.</summary>
-	void Layout(LayoutGraph graph);
+	/// <param name="graph">The graph to lay out.</param>
+	/// <param name="cancellationToken">
+	/// The token of the render, <see cref="DiagramRenderContext.CancellationToken"/>. The engine throws
+	/// <see cref="OperationCanceledException"/> when it is cancelled.
+	/// </param>
+	void Layout(LayoutGraph graph, CancellationToken cancellationToken = default);
 }
 
 /// <summary>A graph for an <see cref="ILayoutEngine"/>. Nodes are referred to by their index in <see cref="Nodes"/>.</summary>

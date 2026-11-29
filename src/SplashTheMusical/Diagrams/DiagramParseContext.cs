@@ -9,7 +9,18 @@ public sealed class DiagramParseContext
 	/// <param name="bodyStart">The offset of the diagram's first keyword in the source.</param>
 	/// <param name="limits">The limits of the parse.</param>
 	/// <param name="diagnostics">The list the parse adds its diagnostics to.</param>
-	public DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics)
+	/// <param name="cancellationToken">The token that stops the parse. <see cref="ResourceLimits.RenderDeadline"/> starts here.</param>
+	public DiagramParseContext(
+		string diagramType,
+		int bodyStart,
+		ResourceLimits limits,
+		List<MermaidDiagnostic> diagnostics,
+		CancellationToken cancellationToken = default)
+		: this(diagramType, bodyStart, limits, diagnostics, SplashTheMusical.Checkpoint.Start(limits, cancellationToken))
+	{
+	}
+
+	internal DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(diagramType);
 		ArgumentNullException.ThrowIfNull(limits);
@@ -18,6 +29,7 @@ public sealed class DiagramParseContext
 		BodyStart = bodyStart;
 		Limits = limits;
 		_diagnostics = diagnostics;
+		Checkpoint = checkpoint;
 	}
 
 	/// <summary>The id of the detector that picked the module.</summary>
@@ -30,6 +42,15 @@ public sealed class DiagramParseContext
 	public int BodyStart { get; }
 
 	public ResourceLimits Limits { get; }
+
+	/// <summary>
+	/// The token of the call. A parser stops with <see cref="OperationCanceledException"/> at its next statement once it
+	/// is cancelled.
+	/// </summary>
+	public CancellationToken CancellationToken => Checkpoint.CancellationToken;
+
+	/// <summary>The token and the deadline of the call, which a core parser checks once per statement.</summary>
+	internal Checkpoint Checkpoint { get; }
 
 	public IReadOnlyList<MermaidDiagnostic> Diagnostics => _diagnostics;
 

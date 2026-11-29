@@ -1,0 +1,293 @@
+using System.Buffers;
+using System.Text;
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Tests;
+
+public class CancellationTests
+{
+	private const int Statements = 2_000;
+
+	/// <summary>A small diagram of each core module's type, by <see cref="IDiagramModule.DiagramType"/>.</summary>
+	private static readonly Dictionary<string, string> Sources = new(StringComparer.Ordinal)
+	{
+		["info"] = "info\n",
+		["flowchart-v2"] = "flowchart TD\n  A --> B\n",
+		["flowchart-elk"] = "flowchart-elk TD\n  A --> B\n",
+		["stateDiagram"] = "stateDiagram-v2\n  [*] --> A\n",
+		["classDiagram"] = "classDiagram\n  A <|-- B\n",
+		["er"] = "erDiagram\n  A ||--o{ B : has\n",
+		["requirement"] = "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
+		["block"] = "block\n  a b\n",
+		["c4"] = "C4Context\n  Person(a, \"A\")\n",
+		["sequence"] = "sequenceDiagram\n  A->>B: hi\n",
+		["zenuml"] = "zenuml\n  A->B: hi\n",
+		["pie"] = "pie\n  \"A\" : 1\n",
+	};
+
+	private static object? Sink;
+
+	[Test]
+	public void EveryCoreModuleHasASource()
+	{
+		var types = string.Join(',', Mermaid.CoreModules.Select(m => m.DiagramType).Order(StringComparer.Ordinal));
+		var sources = string.Join(',', Sources.Keys.Order(StringComparer.Ordinal));
+
+		Verify(() => types == sources);
+		foreach (var (type, source) in Sources)
+		{
+			Verify(() => Mermaid.Default.Parse(source).DiagramType == type);
+		}
+	}
+
+	[Test]
+	public void ATokenCancelledBeforeTheCallThrowsFromEveryEntryPointOfEachCoreModule()
+	{
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		var token = cancelled.Token;
+		IMermaid mermaid = Mermaid.Default;
+		foreach (var source in Sources.Values)
+		{
+			var document = mermaid.Parse(source);
+			Action[] calls =
+			[
+				() => mermaid.Parse(source, cancellationToken: token),
+				() => mermaid.TryParse(source, out _, out _, cancellationToken: token),
+				() => mermaid.RenderSvg(source, cancellationToken: token),
+				() => mermaid.RenderSvg(document, cancellationToken: token),
+				() => mermaid.RenderSvg(document, new ArrayBufferWriter<byte>(), cancellationToken: token),
+			];
+			foreach (var call in calls)
+			{
+				var thrown = Throws<OperationCanceledException>(call);
+				Verify(() => thrown.CancellationToken == token);
+			}
+		}
+	}
+
+	[Test]
+	public void ATokenCancelledPartWayThroughALongFlowchartStopsTheParseAtTheNextStatement()
+	{
+		using var source = new CancellationTokenSource();
+		var clock = new CancellingClock(source, cancelAt: 50);
+		var options = new ParseOptions { Limits = Limits(clock) };
+
+		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(LongFlowchart(), options, source.Token));
+
+		Verify(() => thrown.CancellationToken == source.Token);
+		Verify(() => clock.Calls == 50);
+	}
+
+	[Test]
+	public void TheClockOfTheLongFlowchartIsReadOncePerStatement()
+	{
+		var clock = new CancellingClock(null, cancelAt: 0);
+
+		var document = Mermaid.Default.Parse(LongFlowchart(), new ParseOptions { Limits = Limits(clock) });
+
+		Verify(() => document.DiagramType == "flowchart-v2");
+		Verify(() => clock.Calls > Statements);
+	}
+
+	[Test]
+	public void TryParseLetsACancellationThroughInsteadOfReportingADiagnostic()
+	{
+		using var source = new CancellationTokenSource();
+		var clock = new CancellingClock(source, cancelAt: 50);
+		var options = new ParseOptions { Limits = Limits(clock) };
+		IReadOnlyList<MermaidDiagnostic>? diagnostics = null;
+
+		var thrown = Throws<OperationCanceledException>(
+			() => Mermaid.Default.TryParse(LongFlowchart(), out _, out diagnostics, options, source.Token));
+
+		Verify(() => thrown.CancellationToken == source.Token);
+		Verify(!diagnostics!.Any(), $"{string.Join('\n', diagnostics!)}");
+		Verify(() => clock.Calls == 50);
+	}
+
+	[Test]
+	public void ATokenCancelledInTheFrontMatterStopsTheYaml()
+	{
+		var yaml = new StringBuilder("---\nconfig:\n");
+		for (var i = 0; i < 100; i++)
+		{
+			yaml.Append("  key").Append(i).Append(": ").Append(i).Append('\n');
+		}
+
+		yaml.Append("---\ninfo\n");
+		using var source = new CancellationTokenSource();
+		var clock = new CancellingClock(source, cancelAt: 20);
+
+		var thrown = Throws<OperationCanceledException>(
+			() => Mermaid.Default.Parse(yaml.ToString(), new ParseOptions { Limits = Limits(clock) }, source.Token));
+
+		Verify(() => thrown.CancellationToken == source.Token);
+		Verify(() => clock.Calls == 20);
+	}
+
+	[Test]
+	public void ATokenCancelledBetweenDirectivesStopsThePreamble()
+	{
+		var directives = new StringBuilder();
+		for (var i = 0; i < 100; i++)
+		{
+			directives.Append("%%{init: {}}%%\n");
+		}
+
+		directives.Append("info\n");
+		using var source = new CancellationTokenSource();
+		var clock = new CancellingClock(source, cancelAt: 20);
+
+		Throws<OperationCanceledException>(
+			() => Mermaid.Default.Parse(directives.ToString(), new ParseOptions { Limits = Limits(clock) }, source.Token));
+
+		Verify(() => clock.Calls == 20);
+	}
+
+	[Test]
+	public void APassedDeadlineStillThrowsTheResourceLimitAndACancellationComesFirst()
+	{
+		var limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(10), TimeProvider = new SteppingClock() };
+
+		var exceeded = Throws<MermaidResourceLimitException>(() => Mermaid.Default.Parse(LongFlowchart(), new ParseOptions { Limits = limits }));
+		Verify(() => exceeded.LimitName == nameof(ResourceLimits.RenderDeadline));
+		var parsed = Mermaid.Default.TryParse(LongFlowchart(), out _, out var diagnostics, new ParseOptions { Limits = limits });
+		Verify(() => !parsed);
+		Verify(() => diagnostics.Single().Message.Contains(nameof(ResourceLimits.RenderDeadline), StringComparison.Ordinal));
+
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		Throws<OperationCanceledException>(() => Mermaid.Default.Parse(LongFlowchart(), new ParseOptions { Limits = limits }, cancelled.Token));
+	}
+
+	[Test]
+	public void AnAddedModuleReadsTheTokenFromItsContexts()
+	{
+		var module = new RecordingModule();
+		var mermaid = new Mermaid(modules: [module]);
+		using var source = new CancellationTokenSource();
+
+		mermaid.RenderSvg("recorded", cancellationToken: source.Token);
+
+		Verify(() => module.ParseToken == source.Token);
+		Verify(() => module.LayoutToken == source.Token);
+		Verify(() => module.RenderToken == source.Token);
+	}
+
+	[Test]
+	public void TheContextsHandTheTokenTheyAreMadeWith()
+	{
+		using var source = new CancellationTokenSource();
+		var document = Mermaid.Default.Parse("info");
+		var parse = new DiagramParseContext("info", 0, ResourceLimits.Default, [], source.Token);
+		var render = new DiagramRenderContext(
+			MermaidConfig.Resolve(null, document, document.DiagramType),
+			"mermaid",
+			TextMeasurer.Default,
+			IconRegistry.Default,
+			[],
+			ResourceLimits.Default,
+			cancellationToken: source.Token);
+
+		Verify(() => parse.CancellationToken == source.Token);
+		Verify(() => render.CancellationToken == source.Token);
+		Verify(() => new DiagramParseContext("info", 0, ResourceLimits.Default, []).CancellationToken == CancellationToken.None);
+	}
+
+	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
+	[Test]
+	[NotInParallel]
+	public void ALiveTokenAllocatesNothingMoreThanTheDefault()
+	{
+		const string source = "flowchart LR\n  subgraph S [Group]\n    A[Start] -->|go| B\n  end\n";
+		using var live = new CancellationTokenSource();
+		var token = live.Token;
+
+		var withDefault = Allocations.Measure(() => Sink = Mermaid.Default.Parse(source));
+		var withToken = Allocations.Measure(() => Sink = Mermaid.Default.Parse(source, cancellationToken: token));
+
+		Verify(() => withToken == withDefault);
+	}
+
+	private static ResourceLimits Limits(TimeProvider clock) =>
+		ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromHours(1), TimeProvider = clock };
+
+	private static string LongFlowchart()
+	{
+		var source = new StringBuilder("flowchart TD\n");
+		for (var i = 0; i < Statements; i++)
+		{
+			source.Append("  A").Append(i).Append(" --> B").Append(i).Append('\n');
+		}
+
+		return source.ToString();
+	}
+
+	/// <summary>Counts the reads of the clock, one per check of the deadline, and cancels the source on the given read.</summary>
+	private sealed class CancellingClock(CancellationTokenSource? source, int cancelAt) : TimeProvider
+	{
+		public int Calls { get; private set; }
+
+		public override long GetTimestamp()
+		{
+			Calls++;
+			if (Calls == cancelAt)
+			{
+				source!.Cancel();
+			}
+
+			return 0;
+		}
+	}
+
+	/// <summary>A clock that moves one second on each read.</summary>
+	private sealed class SteppingClock : TimeProvider
+	{
+		private long _now;
+
+		public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+		public override long GetTimestamp() => _now += TimeSpan.TicksPerSecond;
+	}
+
+	private sealed class RecordedDocument : MermaidDocument
+	{
+		public override string DiagramType => "recorded";
+	}
+
+	/// <summary>A host's module that records the token of each context it gets.</summary>
+	private sealed class RecordingModule : DiagramModule<RecordedDocument, DiagramLayout>
+	{
+		public CancellationToken ParseToken { get; private set; }
+
+		public CancellationToken LayoutToken { get; private set; }
+
+		public CancellationToken RenderToken { get; private set; }
+
+		public override string DiagramType => "recorded";
+
+		public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("recorded", StringComparison.Ordinal);
+
+		public override RecordedDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+		{
+			ParseToken = context.CancellationToken;
+			return new RecordedDocument();
+		}
+
+		public override void Write(RecordedDocument document, StringBuilder output) => output.Append("recorded\n");
+
+		public override DiagramLayout Layout(RecordedDocument document, DiagramRenderContext context)
+		{
+			LayoutToken = context.CancellationToken;
+			return new DiagramLayout(10, 10);
+		}
+
+		public override void Render(RecordedDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+			RenderToken = context.CancellationToken;
+	}
+}

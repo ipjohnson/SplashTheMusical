@@ -9,3 +9,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+# The versions AgentDriver's ui/pubspec.lock resolves with flutter_svg 2.3.0. Without them pub takes the newest
+# vector_graphics_compiler, which draws text differently.
+dependency_overrides:
+  vector_graphics: 1.2.3
+  vector_graphics_codec: 1.1.13
+  vector_graphics_compiler: 1.3.0

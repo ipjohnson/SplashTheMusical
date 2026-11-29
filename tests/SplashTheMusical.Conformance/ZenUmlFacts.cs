@@ -95,6 +95,26 @@ internal static class ZenUmlFacts
 		ErFacts.Labels(facts, shown, svg);
 	}
 
+	/// <summary>
+	/// The extractor's boxes over <see cref="ZenUmlLayout.Boxes"/>: the title, the participants, the groups, the
+	/// messages named by their ends and the fragments named by kind and condition, with " #2" and on for a name used
+	/// again, and the viewBox as the canvas.
+	/// </summary>
+	public static string Boxes(List<string> boxes, ZenUmlLayout layout)
+	{
+		var names = new Dictionary<string, int>(StringComparer.Ordinal);
+		foreach (var box in layout.Boxes)
+		{
+			var key = box.Kind + "\t" + Norm(box.Name);
+			var n = names.GetValueOrDefault(key) + 1;
+			names[key] = n;
+			boxes.Add(StmFactsProvider.Box(box.Kind, n > 1 ? $"{Norm(box.Name)} #{n}" : box.Name, box.Rect.X, box.Rect.Y, box.Rect.Width, box.Rect.Height));
+		}
+
+		var viewBox = layout.ViewBox!.Value;
+		return string.Join('\t', "canvas", StmFactsProvider.Number(viewBox.X), StmFactsProvider.Number(viewBox.Y), StmFactsProvider.Number(viewBox.Width), StmFactsProvider.Number(viewBox.Height));
+	}
+
 	private static void Message(List<string> facts, List<string> shown, string kind, string from, string to, string label)
 	{
 		facts.Add(ConfigLines.Line("message", kind, from, to, Norm(label)));
