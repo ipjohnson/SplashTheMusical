@@ -6,6 +6,7 @@ using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Requirement;
@@ -126,6 +127,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			SequenceFacts.Add(facts, sequence);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = SequenceFacts.Boxes(boxes, new SequenceModule().Layout(sequence, context));
+		}
+		else if (document is GanttDocument gantt)
+		{
+			GanttFacts.Add(facts, gantt, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

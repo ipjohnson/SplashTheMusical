@@ -1434,6 +1434,54 @@ public sealed class FlowchartSubgraph
   public string Title { get; set; }
   public string? Direction { get; set; }
 
+namespace SplashTheMusical.Diagrams.Gantt
+public sealed class GanttBuilder
+  public GanttBuilder DateFormat(string format)
+  public GanttBuilder Section(string name)
+  public GanttBuilder Task(string name, string? start, string end, string? id = null, string? tags = null)
+  public GanttBuilder Title(string title)
+  public GanttBuilder()
+  public GanttDocument Build()
+public sealed class GanttClick : GanttStatement
+  public GanttClick(string ids)
+  public string Ids { get; }
+  public string? Callback { get; init; }
+  public string? CallbackArguments { get; init; }
+  public string? Href { get; init; }
+public sealed class GanttDocument : MermaidDocument
+  public DayOfWeek? Weekday { get; set; }
+  public DayOfWeek? WeekendStart { get; set; }
+  public GanttDocument()
+  public List<GanttStatement> Statements { get; init; }
+  public List<string> Excludes { get; init; }
+  public List<string> Includes { get; init; }
+  public bool InclusiveEndDates { get; set; }
+  public override string DiagramType { get; }
+  public string? AxisFormat { get; set; }
+  public string? DateFormat { get; set; }
+  public string? DiagramTitle { get; set; }
+  public string? TickInterval { get; set; }
+  public string? TodayMarker { get; set; }
+public sealed class GanttLayout : DiagramLayout
+  public GanttLayout()
+public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
+  public GanttModule()
+  public override GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override GanttLayout Layout(GanttDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(GanttDocument document, GanttLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(GanttDocument document, StringBuilder output)
+public sealed class GanttSection : GanttStatement
+  public GanttSection(string name)
+  public string Name { get; }
+public abstract class GanttStatement
+  protected GanttStatement()
+public sealed class GanttTask : GanttStatement
+  public GanttTask(string name, string data)
+  public string Data { get; }
+  public string Name { get; }
+
 namespace SplashTheMusical.Diagrams.Info
 public sealed class InfoDocument : MermaidDocument
   public InfoDocument()
