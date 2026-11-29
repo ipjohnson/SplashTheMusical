@@ -1573,7 +1573,6 @@ public sealed class QuadrantLabel : QuadrantStatement
   public int Quadrant { get; }
   public string Text { get; }
 public sealed class QuadrantLayout : DiagramLayout
-  public QuadrantLayout()
 public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
   public QuadrantModule()
   public override QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2130,6 +2129,11 @@ public sealed class SvgWriter
   public void WriteText(ReadOnlySpan<char> text)
 
 namespace SplashTheMusical.Text
+public sealed class FontFileTextMeasurer : ITextMeasurer
+  public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
+  public static FontFileTextMeasurer FromBytes(string family, params IEnumerable<byte[]> fontFiles)
+  public static FontFileTextMeasurer FromStreams(string family, params IEnumerable<Stream> fontFiles)
+  public string Family { get; }
 public readonly record struct FontSpec : IEquatable<FontSpec>
   public FontSpec(string Family, double Size, int Weight = 400, FontStyle Style = 0)
   public FontStyle Style { get; init; }

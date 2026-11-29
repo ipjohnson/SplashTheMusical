@@ -54,6 +54,36 @@ public class TextMeasurementTests
 		Verify(!misses.Any(), $"{string.Join("\n", misses)}");
 	}
 
+	/// <summary>A host's measurer built from the files the default tables are generated from measures what the default measures.</summary>
+	[Test]
+	public void AMeasurerOfTheLiberationSansFilesGivesTheDefaultMetrics()
+	{
+		var fonts = Path.Combine(CorpusCheck.RepositoryRoot, "tools", "oracle", "fonts");
+		var measurer = FontFileTextMeasurer.FromBytes(
+			"Liberation Sans",
+			[.. new[] { "Regular", "Bold", "Italic", "BoldItalic" }.Select(face => File.ReadAllBytes(Path.Combine(fonts, $"LiberationSans-{face}.ttf")))]);
+		var sample = SequenceLabels().Concat(GanttLabels()).ToList();
+		var misses = new List<string>();
+		foreach (var label in sample)
+		{
+			foreach (var style in new[] { FontStyle.Normal, FontStyle.Italic })
+			{
+				var font = new FontSpec(Family, label.Size, label.Weight, style);
+				var expected = TextMeasurer.Default.Measure(label.Text, font);
+				var measured = measurer.Measure(label.Text, font);
+				if (Math.Abs(measured.Width - expected.Width) > 0.01
+					|| Math.Abs(measured.Ascent - expected.Ascent) > 0.01
+					|| Math.Abs(measured.Descent - expected.Descent) > 0.01)
+				{
+					misses.Add($"{label.Case}: \"{label.Text}\" {style} is {measured}, the default's {expected}");
+				}
+			}
+		}
+
+		Verify(() => sample.Count >= MinimumSample);
+		Verify(!misses.Any(), $"{string.Join("\n", misses)}");
+	}
+
 	/// <summary>The message texts whose box the facts name without doubt: the only message between its two actors.</summary>
 	private static IEnumerable<Label> SequenceLabels()
 	{

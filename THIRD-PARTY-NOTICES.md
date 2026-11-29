@@ -398,6 +398,9 @@ plot.
 token builder, and the actions of `packages/mermaid/src/diagrams/pie/pieDb.ts`. `src/SplashTheMusical/Parsing/CommonTerminals.cs`
 ports the terminals of `packages/parser/src/language/common/common.langium` and its value converter, and langium's
 `convertString` from [eclipse-langium/langium](https://github.com/eclipse-langium/langium), which is MIT licensed.
+`src/SplashTheMusical/Diagrams/Quadrant` ports `packages/mermaid/src/diagrams/quadrant-chart`: the lexer and grammar of
+`parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
+drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 
@@ -486,4 +489,13 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+## Libre Franklin
+
+`tests/SplashTheMusical.Tests/Fixtures/fonts` holds the regular and bold faces of Libre Franklin 1.002 by Impallari
+Type, from [fonts.google.com](https://fonts.google.com/specimen/Libre+Franklin), for the tests of
+`FontFileTextMeasurer`. They are under the SIL Open Font License 1.1, whose full text is in
+`tests/SplashTheMusical.Tests/Fixtures/fonts/LICENSE`.
+
+```
+Copyright (c) 2015, Impallari Type (www.impallari.com)
 ```

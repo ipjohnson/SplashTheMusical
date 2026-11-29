@@ -90,7 +90,12 @@ which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unle
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
 `src/SplashTheMusical/Text/Generated/FontTables.g.cs`, which only `upstream-fonts` writes. `FontTableWriter.Families`
 lists the families and their aliases. `TextMeasurementTests` compares the measured widths with the oracle's label
-boxes, and `FontTableTextMeasurerTests` fails when the generator's output differs from the committed tables.
+boxes, and `FontTableTextMeasurerTests` fails when the generator's output differs from the committed tables. A host
+that draws in its own font builds a `FontFileTextMeasurer` from the bytes of its font files. It and the generator read
+fonts with `OpenTypeFont` in `src/SplashTheMusical/Text`, whose `FontData` throws `InvalidDataException` on a read past
+a table's end. `TextMeasurementTests` holds it, built from the Liberation Sans files, to the default measurer's metrics,
+and `FontFileTextMeasurerTests` measures Libre Franklin, from `tests/SplashTheMusical.Tests/Fixtures/fonts`, and reads
+truncated and corrupted fonts.
 
 `upstream-generate` takes a checkout of mermaid-js/mermaid at the tag of the mermaid `tools/oracle` pins. `ConfigSource`
 finds the schema in packages/mermaid/src/schemas for mermaid 12 and in packages/core/schema for a mermaid-js/mermaid-v13
