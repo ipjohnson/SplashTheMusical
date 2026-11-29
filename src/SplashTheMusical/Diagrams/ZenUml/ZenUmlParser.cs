@@ -67,7 +67,7 @@ internal ref struct ZenUmlParser
 		_text = text;
 		_all = all;
 		_document = document;
-		_guard = ResourceGuard.Start(text, context.Limits);
+		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
 		_visible = new PooledList<int>(all.Length);
 		for (var i = 0; i < all.Length; i++)

@@ -6,25 +6,25 @@ public enum DiagnosticSeverity : int
   Info = 2
   Warning = 1
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
-  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null)
+  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidParser
-  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null)
-  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null)
+  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
+  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidRenderer
-  public string RenderSvg(MermaidDocument document, RenderOptions? options = null)
-  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null)
+  public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null)
-  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null)
-  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null)
+  public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
+  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
-  public string RenderSvg(MermaidDocument document, RenderOptions? options = null)
-  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null)
+  public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)
-  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null)
+  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public static class MermaidCompatibility
   public const string MermaidJsVersion = "12.3.0"
 public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>
@@ -919,7 +919,8 @@ public abstract class DiagramModule<TDocument, TLayout> : IDiagramModule
   public abstract void Render(TDocument document, TLayout layout, SvgWriter svg, DiagramRenderContext context)
   public abstract void Write(TDocument document, StringBuilder output)
 public sealed class DiagramParseContext
-  public DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics)
+  public CancellationToken CancellationToken { get; }
+  public DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics, CancellationToken cancellationToken = default)
   public IReadOnlyList<MermaidDiagnostic> Diagnostics { get; }
   public ResourceLimits Limits { get; }
   public int BodyStart { get; }
@@ -927,7 +928,8 @@ public sealed class DiagramParseContext
   public void Add(MermaidDiagnostic diagnostic)
   public void AddError(string message, int line, int column)
 public sealed class DiagramRenderContext
-  public DiagramRenderContext(MermaidConfig config, string svgId, ITextMeasurer textMeasurer, IIconProvider icons, IReadOnlyList<ILayoutEngine> layoutEngines, ResourceLimits limits, bool allowRemoteImages = false, ICollection<MermaidDiagnostic>? diagnostics = null)
+  public CancellationToken CancellationToken { get; }
+  public DiagramRenderContext(MermaidConfig config, string svgId, ITextMeasurer textMeasurer, IIconProvider icons, IReadOnlyList<ILayoutEngine> layoutEngines, ResourceLimits limits, bool allowRemoteImages = false, ICollection<MermaidDiagnostic>? diagnostics = null, CancellationToken cancellationToken = default)
   public IIconProvider Icons { get; }
   public ILayoutEngine? LayoutEngine(string name)
   public ITextMeasurer TextMeasurer { get; }
@@ -945,7 +947,7 @@ public interface IDiagramModule
   public void Write(MermaidDocument document, StringBuilder output)
 public interface ILayoutEngine
   public string Name { get; }
-  public void Layout(LayoutGraph graph)
+  public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 public sealed class LayoutEdge
   public LayoutEdge()
   public List<LayoutPoint> Points { get; init; }
