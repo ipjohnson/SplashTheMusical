@@ -38,7 +38,10 @@ public class StmSvgsTests
 		}
 	}
 
-	/// <summary><c>mise run stm-svg</c> runs this with <see cref="StmSvgs.FolderVariable"/> set. Otherwise it writes nothing.</summary>
+	/// <summary>
+	/// <c>mise run stm-svg</c> and <c>mise run same-picture</c> run this with <see cref="StmSvgs.FolderVariable"/> set.
+	/// Otherwise it writes nothing.
+	/// </summary>
 	[Test]
 	public void WritesStmsSvgsWhenAsked()
 	{
@@ -48,6 +51,23 @@ public class StmSvgsTests
 		}
 
 		var written = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmFactsProvider(), folder);
+
+		Verify(() => written == 2834);
+	}
+
+	/// <summary>
+	/// <c>mise run stm-attribute-svg</c> runs this with <see cref="StmSvgs.AttributeFolderVariable"/> set. Otherwise it
+	/// writes nothing. STM draws every case in the attribute output that it draws in the stylesheet output.
+	/// </summary>
+	[Test]
+	public void WritesTheAttributeOutputWhenAsked()
+	{
+		if (Environment.GetEnvironmentVariable(StmSvgs.AttributeFolderVariable) is not { Length: > 0 } folder)
+		{
+			return;
+		}
+
+		var written = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.AttributeOutput(), folder);
 
 		Verify(() => written == 2834);
 	}

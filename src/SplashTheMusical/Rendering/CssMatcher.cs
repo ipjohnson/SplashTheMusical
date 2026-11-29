@@ -1,0 +1,474 @@
+using System.Globalization;
+
+namespace SplashTheMusical.Rendering;
+
+/// <summary>
+/// An element of the document <see cref="SvgWriter"/> writes in the attribute output, as a selector sees it: its name,
+/// the attributes the renderer wrote, its parent and its place among its siblings.
+/// </summary>
+internal sealed class CssElement
+{
+	private static readonly string[] NoClasses = [];
+
+	private static readonly char[] Whitespace = [' ', '\t', '\n', '\r', '\f'];
+
+	private List<CssElement>? _children;
+	private string[] _classes = NoClasses;
+
+	public CssElement(string name, CssElement? parent)
+	{
+		Name = name;
+		Parent = parent;
+		if (parent is null)
+		{
+			TypeIndex = 1;
+			return;
+		}
+
+		var siblings = parent._children ??= [];
+		Index = siblings.Count;
+		TypeIndex = 1;
+		for (var i = siblings.Count - 1; i >= 0; i--)
+		{
+			if (string.Equals(siblings[i].Name, name, StringComparison.Ordinal))
+			{
+				TypeIndex = siblings[i].TypeIndex + 1;
+				break;
+			}
+		}
+
+		siblings.Add(this);
+	}
+
+	public string Name { get; }
+
+	public CssElement? Parent { get; }
+
+	/// <summary>The element's place among its parent's children, from 0.</summary>
+	public int Index { get; }
+
+	/// <summary>The element's place among its parent's children of the same name, from 1, as <c>:nth-of-type()</c> counts.</summary>
+	public int TypeIndex { get; }
+
+	/// <summary>The attributes the renderer wrote, in order.</summary>
+	public List<KeyValuePair<string, string>> Attributes { get; } = [];
+
+	public string? Id { get; private set; }
+
+	public ReadOnlySpan<string> Classes => _classes;
+
+	/// <summary>The values <see cref="AttributeStyles"/> computed for the element, which its children inherit.</summary>
+	public ComputedStyle? Style { get; set; }
+
+	/// <summary>The sibling before this one, or <c>null</c>.</summary>
+	public CssElement? PreviousSibling(int steps = 1) =>
+		Parent is { } parent && Index - steps >= 0 ? parent._children![Index - steps] : null;
+
+	public string? Attribute(string name)
+	{
+		foreach (var (key, value) in Attributes)
+		{
+			if (string.Equals(key, name, StringComparison.Ordinal))
+			{
+				return value;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>Reads the id and classes once the start tag is complete.</summary>
+	public void Complete()
+	{
+		Id = Attribute("id");
+		if (Attribute("class") is { } classes)
+		{
+			_classes = classes.Split(Whitespace, StringSplitOptions.RemoveEmptyEntries);
+		}
+	}
+
+	/// <summary>
+	/// Drops the children once the element ends. A selector of a later element reaches only that element's ancestors and
+	/// their earlier siblings, never the children of an element that ended.
+	/// </summary>
+	public void End() => _children = null;
+}
+
+/// <summary>One compound selector: a type or <c>*</c>, ids, classes, attribute tests and pseudo-classes.</summary>
+internal sealed class CssCompound
+{
+	public string? Type { get; init; }
+
+	public string[] Ids { get; init; } = [];
+
+	public string[] Classes { get; init; } = [];
+
+	/// <summary><c>[name]</c> has a <c>null</c> value, <c>[name="value"]</c> an <c>=</c> operator and <c>[name$="value"]</c> a <c>$</c>.</summary>
+	public (string Name, char Operator, string? Value)[] Attributes { get; init; } = [];
+
+	public CssCompound[] Negations { get; init; } = [];
+
+	/// <summary>The <c>a</c> and <c>b</c> of each <c>:nth-of-type(an+b)</c>, with <c>:first-of-type</c> as <c>(0, 1)</c>.</summary>
+	public (int A, int B)[] NthOfType { get; init; } = [];
+
+	/// <summary>
+	/// Whether the compound holds <c>:root</c>. Every selector is scoped under the SVG's id, so <c>:root</c> names an
+	/// element that is no descendant of the SVG, and the compound matches nothing.
+	/// </summary>
+	public bool Never { get; init; }
+
+	/// <summary>Ids, then classes, attribute tests and pseudo-classes, then types, each in 8 bits.</summary>
+	public int Specificity
+	{
+		get
+		{
+			var specificity = (Ids.Length << 16) + ((Classes.Length + Attributes.Length + NthOfType.Length + (Never ? 1 : 0)) << 8) + (Type is null ? 0 : 1);
+			foreach (var negation in Negations)
+			{
+				specificity += negation.Specificity;
+			}
+
+			return specificity;
+		}
+	}
+
+	public bool Matches(CssElement element)
+	{
+		if (Never || (Type is not null && !string.Equals(Type, element.Name, StringComparison.Ordinal)))
+		{
+			return false;
+		}
+
+		foreach (var id in Ids)
+		{
+			if (!string.Equals(id, element.Id, StringComparison.Ordinal))
+			{
+				return false;
+			}
+		}
+
+		foreach (var name in Classes)
+		{
+			if (!element.Classes.Contains(name))
+			{
+				return false;
+			}
+		}
+
+		foreach (var (name, op, value) in Attributes)
+		{
+			var actual = element.Attribute(name);
+			if (actual is null
+				|| (op == '=' && !string.Equals(actual, value, StringComparison.Ordinal))
+				|| (op == '$' && (value!.Length == 0 || !actual.EndsWith(value, StringComparison.Ordinal))))
+			{
+				return false;
+			}
+		}
+
+		foreach (var (a, b) in NthOfType)
+		{
+			var offset = element.TypeIndex - b;
+			if (a == 0 ? offset != 0 : offset % a != 0 || offset / a < 0)
+			{
+				return false;
+			}
+		}
+
+		foreach (var negation in Negations)
+		{
+			if (negation.Matches(element))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+}
+
+/// <summary>
+/// A <see cref="CssSelector"/> read once for matching, as mermaid's <c>compileCSS</c> scopes it: under the SVG's id, or
+/// the SVG itself for <see cref="CssSelector.Root"/>.
+/// </summary>
+internal sealed class CompiledSelector
+{
+	private const int IdSpecificity = 1 << 16;
+
+	private CompiledSelector(CssCompound[] compounds, char[] combinators, bool isRoot)
+	{
+		Compounds = compounds;
+		Combinators = combinators;
+		IsRoot = isRoot;
+		var specificity = IdSpecificity;
+		foreach (var compound in compounds)
+		{
+			specificity += compound.Specificity;
+		}
+
+		Specificity = specificity;
+	}
+
+	/// <summary>The compounds from left to right.</summary>
+	public CssCompound[] Compounds { get; }
+
+	/// <summary>The combinator between each compound and the next: <c>' '</c>, <c>'&gt;'</c>, <c>'+'</c> or <c>'~'</c>.</summary>
+	public char[] Combinators { get; }
+
+	public bool IsRoot { get; }
+
+	/// <summary>The specificity with the SVG's id, packed as <see cref="CssCompound.Specificity"/> packs it.</summary>
+	public int Specificity { get; }
+
+	/// <summary>The compound the matched element itself must match.</summary>
+	public CssCompound? Subject => IsRoot ? null : Compounds[^1];
+
+	/// <summary>
+	/// Reads <paramref name="selector"/> in the grammar of <see cref="CssSelector.Parse"/>. Of the pseudo-classes, it
+	/// takes <c>:not()</c> of a compound, <c>:nth-of-type()</c>, <c>:first-of-type</c> and <c>:root</c>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The selector holds a pseudo-class or a form outside that grammar.</exception>
+	public static CompiledSelector Compile(CssSelector selector)
+	{
+		if (selector.IsRoot)
+		{
+			return new([], [], true);
+		}
+
+		var text = selector.Text;
+		var compounds = new List<CssCompound>();
+		var combinators = new List<char>();
+		var at = 0;
+		while (true)
+		{
+			compounds.Add(ReadCompound(text, ref at, negated: false));
+			var spaces = at;
+			SkipSpaces(text, ref at);
+			if (at == text.Length)
+			{
+				break;
+			}
+
+			var combinator = text[at] is '>' or '+' or '~' ? text[at++] : at > spaces ? ' ' : throw Unsupported(text);
+			SkipSpaces(text, ref at);
+			combinators.Add(combinator);
+		}
+
+		return new([.. compounds], [.. combinators], false);
+	}
+
+	/// <summary>Whether the selector matches <paramref name="element"/>.</summary>
+	public bool Matches(CssElement element) =>
+		IsRoot ? element.Parent is null : Matches(Compounds.Length - 1, element);
+
+	// Each element a compound matches is a descendant of the SVG, so none is the root.
+	private bool Matches(int index, CssElement element)
+	{
+		if (element.Parent is null || !Compounds[index].Matches(element))
+		{
+			return false;
+		}
+
+		if (index == 0)
+		{
+			return true;
+		}
+
+		switch (Combinators[index - 1])
+		{
+			case '>':
+				return element.Parent is { } parent && Matches(index - 1, parent);
+			case '+':
+				return element.PreviousSibling() is { } previous && Matches(index - 1, previous);
+			case '~':
+				for (var steps = 1; element.PreviousSibling(steps) is { } sibling; steps++)
+				{
+					if (Matches(index - 1, sibling))
+					{
+						return true;
+					}
+				}
+
+				return false;
+			default:
+				for (var ancestor = element.Parent; ancestor is not null; ancestor = ancestor.Parent)
+				{
+					if (Matches(index - 1, ancestor))
+					{
+						return true;
+					}
+				}
+
+				return false;
+		}
+	}
+
+	private static CssCompound ReadCompound(string text, ref int at, bool negated)
+	{
+		string? type = null;
+		List<string>? ids = null;
+		List<string>? classes = null;
+		List<(string, char, string?)>? attributes = null;
+		List<CssCompound>? negations = null;
+		List<(int, int)>? nth = null;
+		var never = false;
+		var start = at;
+		if (at < text.Length && text[at] == '*')
+		{
+			at++;
+		}
+		else if (at < text.Length && CssText.IsNameChar(text[at]))
+		{
+			type = ReadName(text, ref at);
+		}
+
+		while (at < text.Length)
+		{
+			var c = text[at];
+			if (c == '.')
+			{
+				at++;
+				(classes ??= []).Add(ReadName(text, ref at));
+			}
+			else if (c == '#')
+			{
+				at++;
+				(ids ??= []).Add(ReadName(text, ref at));
+			}
+			else if (c == '[' && !negated)
+			{
+				var end = text.IndexOf(']', at);
+				(attributes ??= []).Add(ReadAttribute(text.AsSpan(at + 1, end - at - 1)));
+				at = end + 1;
+			}
+			else if (c == ':' && !negated)
+			{
+				at++;
+				var name = ReadName(text, ref at);
+				if (name == "root")
+				{
+					never = true;
+				}
+				else if (name == "first-of-type")
+				{
+					(nth ??= []).Add((0, 1));
+				}
+				else if (name is "not" or "nth-of-type" && at < text.Length && text[at] == '(')
+				{
+					var end = text.IndexOf(')', at);
+					var argument = text[(at + 1)..end];
+					if (name == "not")
+					{
+						var inner = 0;
+						var negation = ReadCompound(argument, ref inner, negated: true);
+						if (inner != argument.Length)
+						{
+							throw Unsupported(text);
+						}
+
+						(negations ??= []).Add(negation);
+					}
+					else
+					{
+						(nth ??= []).Add(ReadNth(argument) ?? throw Unsupported(text));
+					}
+
+					at = end + 1;
+				}
+				else
+				{
+					throw Unsupported(text);
+				}
+			}
+			else
+			{
+				break;
+			}
+		}
+
+		if (at == start)
+		{
+			throw Unsupported(text);
+		}
+
+		return new CssCompound
+		{
+			Type = type,
+			Ids = ids is null ? [] : [.. ids],
+			Classes = classes is null ? [] : [.. classes],
+			Attributes = attributes is null ? [] : [.. attributes],
+			Negations = negations is null ? [] : [.. negations],
+			NthOfType = nth is null ? [] : [.. nth],
+			Never = never,
+		};
+	}
+
+	private static string ReadName(string text, ref int at)
+	{
+		var start = at;
+		while (at < text.Length && CssText.IsNameChar(text[at]))
+		{
+			at++;
+		}
+
+		return at > start ? text[start..at] : throw Unsupported(text);
+	}
+
+	// name, name="value" or name$="value", which CssSelector.Parse has checked.
+	private static (string, char, string?) ReadAttribute(ReadOnlySpan<char> attribute)
+	{
+		var equals = attribute.IndexOf('=');
+		if (equals < 0)
+		{
+			return (attribute.ToString(), '\0', null);
+		}
+
+		var suffix = equals > 0 && attribute[equals - 1] == '$';
+		var name = attribute[..(suffix ? equals - 1 : equals)];
+		return (name.ToString(), suffix ? '$' : '=', attribute[(equals + 2)..^1].ToString());
+	}
+
+	// an+b, n, -n+b, +n, b and their signed forms.
+	private static (int, int)? ReadNth(string argument)
+	{
+		var n = argument.IndexOf('n', StringComparison.Ordinal);
+		if (n < 0)
+		{
+			return int.TryParse(argument, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var only) ? (0, only) : null;
+		}
+
+		var before = argument[..n];
+		var after = argument[(n + 1)..];
+		int a;
+		if (before is "" or "+")
+		{
+			a = 1;
+		}
+		else if (before == "-")
+		{
+			a = -1;
+		}
+		else if (!int.TryParse(before, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out a))
+		{
+			return null;
+		}
+
+		if (after.Length == 0)
+		{
+			return (a, 0);
+		}
+
+		return after[0] is '+' or '-' && int.TryParse(after, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var b) ? (a, b) : null;
+	}
+
+	private static void SkipSpaces(string text, ref int at)
+	{
+		while (at < text.Length && CssText.IsWhitespace(text[at]))
+		{
+			at++;
+		}
+	}
+
+	private static ArgumentException Unsupported(string text) =>
+		new($"'{text}' holds a selector the attribute output does not match.", nameof(text));
+}

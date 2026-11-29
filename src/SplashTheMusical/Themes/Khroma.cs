@@ -61,6 +61,26 @@ internal static class Khroma
 
 	public static bool IsDark(string color) => !(Luminance(color) >= .5);
 
+	/// <summary>
+	/// The red, green and blue channels, from 0 to 255, and the alpha of a colour khroma reads. CSS's <c>cyan</c>, which
+	/// khroma's table spells <c>cyanaqua</c>, is read too.
+	/// </summary>
+	public static bool TryRgba(string color, out double r, out double g, out double b, out double a)
+	{
+		if (!(Hex(color, out var channels) || Rgb(color, out channels) || Hsl(color, out channels) || Keyword(color, out channels)
+			|| (color.Equals("cyan", StringComparison.OrdinalIgnoreCase) && Hex("#00ffff", out channels))))
+		{
+			r = g = b = a = 0;
+			return false;
+		}
+
+		r = channels.Get(Channel.R);
+		g = channels.Get(Channel.G);
+		b = channels.Get(Channel.B);
+		a = channels.Get(Channel.A);
+		return true;
+	}
+
 	public static string Rgba(string color, double alpha)
 	{
 		var channels = Parse(color);
