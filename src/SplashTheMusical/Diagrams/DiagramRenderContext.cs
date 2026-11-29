@@ -10,6 +10,7 @@ public sealed class DiagramRenderContext
 	private readonly IReadOnlyList<ILayoutEngine> _layoutEngines;
 	private readonly ICollection<MermaidDiagnostic>? _diagnostics;
 
+	/// <param name="cancellationToken">The token that stops the layout and the drawing. <see cref="ResourceLimits.RenderDeadline"/> starts here.</param>
 	public DiagramRenderContext(
 		MermaidConfig config,
 		string svgId,
@@ -18,7 +19,22 @@ public sealed class DiagramRenderContext
 		IReadOnlyList<ILayoutEngine> layoutEngines,
 		ResourceLimits limits,
 		bool allowRemoteImages = false,
-		ICollection<MermaidDiagnostic>? diagnostics = null)
+		ICollection<MermaidDiagnostic>? diagnostics = null,
+		CancellationToken cancellationToken = default)
+		: this(config, svgId, textMeasurer, icons, layoutEngines, limits, allowRemoteImages, diagnostics, SplashTheMusical.Checkpoint.Start(limits, cancellationToken))
+	{
+	}
+
+	internal DiagramRenderContext(
+		MermaidConfig config,
+		string svgId,
+		ITextMeasurer textMeasurer,
+		IIconProvider icons,
+		IReadOnlyList<ILayoutEngine> layoutEngines,
+		ResourceLimits limits,
+		bool allowRemoteImages,
+		ICollection<MermaidDiagnostic>? diagnostics,
+		Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(config);
 		ArgumentNullException.ThrowIfNull(svgId);
@@ -34,6 +50,7 @@ public sealed class DiagramRenderContext
 		Limits = limits;
 		AllowRemoteImages = allowRemoteImages;
 		_diagnostics = diagnostics;
+		Checkpoint = checkpoint;
 	}
 
 	/// <inheritdoc cref="MermaidOptions.AllowRemoteImages"/>
@@ -53,6 +70,12 @@ public sealed class DiagramRenderContext
 	public IIconProvider Icons { get; }
 
 	public ResourceLimits Limits { get; }
+
+	/// <summary>The token of the call. A module passes it to the <see cref="ILayoutEngine"/> it calls.</summary>
+	public CancellationToken CancellationToken => Checkpoint.CancellationToken;
+
+	/// <summary>The token and the deadline of the call.</summary>
+	internal Checkpoint Checkpoint { get; }
 
 	/// <summary>The engine that answers to the <c>layout</c> name, or <c>null</c> when none does.</summary>
 	public ILayoutEngine? LayoutEngine(string name)

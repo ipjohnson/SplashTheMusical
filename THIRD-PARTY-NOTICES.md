@@ -357,6 +357,10 @@ and `getLineFunctionsWithOffset` in `packages/mermaid/src/utils/lineWithOffset.t
 layout and drawing port `getData` in `flowDb.ts`, `flowRenderer-v3-unified.ts`, the dagre renderer and
 `mermaid-graphlib.js` of `packages/mermaid/src/rendering-util/layout-algorithms/dagre`, and the clusters, edges,
 edge labels and `createText` of `packages/mermaid/src/rendering-util`.
+`Diagrams/Flowchart/FlowchartElk.cs` ports `buildElkGraphFromLayoutData` and the functions it calls in
+`packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts`, with `subgraphFeedbackEdges.ts`,
+`nestedEdgeOrder.ts` and `find-common-ancestor.ts` of that folder, and the measuring of `createGraphWithElements` in
+`rendering-util/createGraph.ts`.
 `src/SplashTheMusical/Rendering/Shapes` ports the node shapes of `packages/mermaid/src/rendering-util/rendering-elements/shapes`
 and the intersections of `rendering-elements/intersect`.
 `src/SplashTheMusical/Diagrams/Requirement` ports `packages/mermaid/src/diagrams/requirement`: the grammar of
@@ -384,6 +388,10 @@ palette colours of `paletteColor` in `svgDraw.js`.
 `src/SplashTheMusical/Diagrams/Gantt` ports `packages/mermaid/src/diagrams/gantt`: the lexer and grammar of
 `parser/gantt.jison` and the actions, `getTasks`, `compileTasks`, `getStartDate`, `getEndDate`, `parseDuration`,
 `checkTaskDates`, `fixTaskDates` and `isInvalidDate` of `ganttDb.js`.
+`src/SplashTheMusical/Diagrams/Pie` ports `packages/parser/src/language/pie`: the grammar of `pie.langium` and its
+token builder, and the actions of `packages/mermaid/src/diagrams/pie/pieDb.ts`. `src/SplashTheMusical/Parsing/CommonTerminals.cs`
+ports the terminals of `packages/parser/src/language/common/common.langium` and its value converter, and langium's
+`convertString` from [eclipse-langium/langium](https://github.com/eclipse-langium/langium), which is MIT licensed.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 
@@ -419,7 +427,13 @@ THE SOFTWARE.
 participants of `ToCollector.js` and `OrderedParticipants.ts`, the senders and receivers of `Owner.js`, `From.ts`,
 `Origin.js` and `RetContext.js`, the labels of `SignatureText.ts`, the message count of `MessageCollector.ts`, the
 statements of `src/svg/walkStatements.ts`, the comment text of `src/components/Comment/Comment.ts`, and the groups of
-`buildGroups` in `src/svg/buildParticipantGeometry.ts`.
+`buildGroups` in `src/svg/buildParticipantGeometry.ts`. Its layout and renderer port `renderToSvg`: the positions of
+`src/positioning/Coordinates.ts`, `src/positioning/david/DavidEisenstat.ts`, `src/positioning/VerticalCoordinates.ts`,
+the statement view models of `src/positioning/vertical/vm`, `src/positioning/FrameBorder.ts` and
+`src/parser/FrameBuilder.ts`, the geometry of `src/svg/buildGeometry.ts`, `src/svg/buildStatementGeometry.ts`,
+`src/svg/buildFragmentGeometry.ts`, `src/svg/buildParticipantGeometry.ts` and `src/svg/computeReturnDebt.ts`, the
+drawing and styles of `src/svg/renderToSvg.ts` and `src/svg/components`, and the icons of `src/svg/icons.ts`,
+`src/assets/actor.svg` and `src/assets/Robustness_Diagram_*.svg`.
 
 ```
 MIT License

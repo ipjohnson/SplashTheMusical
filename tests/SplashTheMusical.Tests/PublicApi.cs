@@ -224,7 +224,13 @@ internal static class PublicApi
 		}
 
 		var text = $"{modifier}{TypeName(type, Nullability(parameter))} {parameter.Name}";
-		return parameter.HasDefaultValue ? text + " = " + Literal(parameter.RawDefaultValue) : text;
+		if (!parameter.HasDefaultValue)
+		{
+			return text;
+		}
+
+		var isDefaultStruct = parameter.RawDefaultValue is null && type.IsValueType && Nullable.GetUnderlyingType(type) is null;
+		return text + " = " + (isDefaultStruct ? "default" : Literal(parameter.RawDefaultValue));
 	}
 
 	private static NullabilityInfo? Nullability(ParameterInfo parameter)

@@ -1,0 +1,44 @@
+# The flowchart, state, class, ER and requirement cases whose ELK input differs from the input mermaid.js gave ELK, in
+# corpus/<type>/*.elk.txt, as ElkInputComparer compares them. ElkInputTests fails when another case differs and when a
+# listed case no longer does. A line without a leading '#' and without a space is a case under the issue line above it.
+# Hand-drawn cases are not compared.
+bug #25 container algorithms elk.box and elk.rectpacking, which the design leaves out
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm
+bug #25 node size, as flowchart-dagre-inputs.txt lists it
+flowchart/e2e-flowchart-pr-check-8368-elk-label-parallel-edge
+bug #63
+flowchart/e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels
+flowchart/e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet
+flowchart/e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols
+flowchart/e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text
+bug #140
+flowchart/e2e-flowchart-visual-check-65-3-bigger-font-from-classes
+bug #152
+class/e2e-class-diagram-nightly-check-0-should-render-a-simple-class-diagram
+er/e2e-er-diagram-visual-check-entities-with-comments-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-comments-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-entities-with-keys-without-htmllabels-default
+er/e2e-er-diagram-visual-check-entities-with-keys-without-htmllabels-elk-layout
+flowchart/e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directions
+flowchart/e2e-flowchart-visual-check-sub-graphs-and-markdown-strings-2
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout
+bug #166
+state/e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-with-new-lines
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines
+state/mermaider-rfc-migration-lifecycle
+bug #187
+class/parser-classdiagram-016
+bug #191
+er/docs-entityRelationshipDiagram-005
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-elk-layout
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout
