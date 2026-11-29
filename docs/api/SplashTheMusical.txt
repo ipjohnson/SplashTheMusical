@@ -53,6 +53,7 @@ public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public MermaidOptions()
   public MermaidValue? SiteConfig { get; init; }
   public ResourceLimits Limits { get; init; }
+  public SvgOutput Output { get; init; }
   public bool AllowRemoteImages { get; init; }
   public static MermaidOptions Default { get; }
 public class MermaidParseException : Exception
@@ -101,6 +102,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()
   public ResourceLimits? Limits { get; init; }
+  public SvgOutput? Output { get; init; }
   public bool? AllowRemoteImages { get; init; }
   public string? SvgId { get; init; }
 public sealed record ResourceLimits : IEquatable<ResourceLimits>
@@ -119,6 +121,13 @@ public sealed record ResourceLimits : IEquatable<ResourceLimits>
 public enum SanitizeMode : int
   Block = 1
   Strip = 0
+public static class Services
+  public static IServiceCollection ConfigureMermaid(IServiceCollection collection, Func<MermaidOptions, MermaidOptions> configure)
+  public static void AddSplashTheMusical(IServiceCollection collection)
+public sealed record SvgOutput : IEquatable<SvgOutput>
+  public override string ToString()
+  public static SvgOutput Attributes { get; }
+  public static SvgOutput Stylesheet { get; }
 public sealed record SvgSanitizeResult : IEquatable<SvgSanitizeResult>
   public SvgSanitizeResult()
   public required IReadOnlyList<SvgViolation> Violations { get; init; }

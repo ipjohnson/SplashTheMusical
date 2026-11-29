@@ -51,7 +51,7 @@ where `flutter_svg` does not.
 
 | Element | flutter_svg 2.3.0 | In | The attribute output instead |
 |---|---|---|---|
-| `svg` | The root is drawn, and the picture's size is the `viewBox`. A nested `svg`, as an icon node writes it, draws nothing | Yes | Writes no nested `svg`. An icon's content goes in a `g` whose `transform` maps its `viewBox` |
+| `svg` | The root is drawn, and the picture's size is the `viewBox`. A nested `svg`, as an icon node writes it, draws nothing | Yes | Writes no nested `svg`. An icon's content goes in a `g` whose `transform` maps its `viewBox`, clipped to its viewport by a `clipPath` |
 | `g` | Drawn, with its paint and font attributes inherited | Yes | |
 | `defs` | Drawn as Chromium does: its children only where referenced | Yes | |
 | `title`, `desc` | Not drawn, without a warning | Yes | |
@@ -60,7 +60,7 @@ where `flutter_svg` does not.
 | `path` | Drawn, with `M L C Q A Z H V` absolute and relative | Yes | |
 | `text`, `tspan` | Drawn, `tspan` with `x` and `y` | Yes | |
 | `linearGradient`, `radialGradient`, `stop` | Drawn, with `gradientUnits` | Yes | |
-| `clipPath`, `mask` | Drawn when referenced by `clip-path` and `mask`, which are not in `WriterAttributes` | Yes | |
+| `clipPath`, `mask` | Drawn when referenced by `clip-path` and `mask`. `mask` is not in `WriterAttributes` | Yes | |
 | `style` | Discarded: `unhandled element <style/>` | No | Writes each rule's winning declarations as attributes |
 | `marker` | Discarded: `unhandled element <marker/>` | No | Draws the marker's shapes in a `g` at the path's end |
 | `filter`, `feDropShadow`, `feGaussianBlur`, `feOffset`, `feBlend`, `feFlood`, `feComposite`, `feMerge`, `feMergeNode`, `feColorMatrix`, `feMorphology` | Discarded: `unhandled element <filter/>` | No | No shadow |
@@ -90,6 +90,7 @@ where `flutter_svg` does not.
 | `text-decoration` | Drawn: `underline`, `line-through`, `overline` | Yes | |
 | `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds a `dy` in `em` into `y` |
 | `display`, `visibility` | Drawn: `display="none"` on a shape or a `g`, `visibility="hidden"` | Yes | |
+| `clip-path` | Drawn, as a reference to a `clipPath` of the same document | Yes | Written only to clip a nested `svg`'s content |
 | `offset`, `stop-color`, `stop-opacity`, `gradientUnits` | Drawn | Yes | |
 | `font-style` | Ignored: `italic` is drawn upright. `vector_graphics_compiler` 1.3.0 does not read it | No | Not written, so an italic label draws upright |
 | `dominant-baseline`, `alignment-baseline` | Ignored: the text sits on its alphabetic baseline | No | Folds the shift into `y` |

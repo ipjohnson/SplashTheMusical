@@ -12,11 +12,17 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
+      text: Try it in your browser
+      link: /playground
+    - theme: alt
       text: Compare with mermaid.js
       link: /compare/
     - theme: alt
       text: Parity report
       link: /parity
+    - theme: alt
+      text: View on GitHub
+      link: https://github.com/ipjohnson/SplashTheMusical
 features:
   - title: Measured against mermaid.js
     details: Every corpus case is parsed, laid out and drawn by both mermaid.js and STM, and the results are compared at five levels.
