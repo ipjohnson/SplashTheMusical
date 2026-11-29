@@ -1,0 +1,14 @@
+flowchart LR
+    A["queued"] -->|"picked up"| B["running"]
+    B ==>|"passes"| C["merged"]
+    B -.->|"fails"| D["blocked"]
+    D --> A
+    classDef idle fill:#eceff4,stroke:#7b8794,color:#1f2933
+    classDef active fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef blocked fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    class A idle
+    class B active
+    class C done
+    class D blocked
+    linkStyle 3 stroke:#dc2626,stroke-width:2px

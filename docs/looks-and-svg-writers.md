@@ -1,6 +1,7 @@
 # Looks and SVG writers
 
-The design for ipjohnson/SplashTheMusical#265. It is for review. No code of it exists yet.
+The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
+reverse. No code of it exists yet.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -29,12 +30,13 @@ writes mermaid.js's scoped stylesheet.
 | A scene type that modules hand over | None. The elements a module writes, with their classes, are the scene |
 | Moving the modules one at a time | Not needed. No module changes for either seam |
 | The font AgentDriver draws with | Liberation Sans, the font STM measures with, bundled in the app |
+| Whether AgentDriver waits for the layered engine of ipjohnson/SplashTheMusical#25 | No. It moves to STM on the dagre layouts |
 
 ## What flutter_svg 2.3.0 draws
 
-The probe drew STM's SVG of three diagrams through `flutter_svg` 2.3.0, which uses `vector_graphics_compiler` 1.3.3: a
-flowchart with `classDef`, `linkStyle`, a thick and a dotted edge, the state diagram of ipjohnson/SplashTheMusical#269
-and `corpus/sequence/docs-sequenceDiagram-001`. It loaded each with `vg.loadPicture(SvgStringLoader(...))` in a
+The probe of `tools/flutter-svg-probe` drew STM's SVG of three diagrams through `flutter_svg` 2.3.0, which uses
+`vector_graphics_compiler` 1.3.3: a flowchart with `classDef`, `linkStyle`, a thick and a dotted edge, the state
+diagram of ipjohnson/SplashTheMusical#269 and `corpus/sequence/docs-sequenceDiagram-001`. It loaded each with `vg.loadPicture(SvgStringLoader(...))` in a
 `flutter test` and wrote the picture as a PNG. Each diagram was drawn twice: as STM writes it, and flattened. The
 flattened SVG came from a script that loads STM's SVG in Chromium, reads the computed style of every shape and text,
 writes it back as attributes, draws each marker as a `g` of its shapes at the path's end, and removes `style`,
@@ -168,7 +170,7 @@ instead, and writes none of the three:
 - `dominant-baseline: central` moves the baseline down by half of ascent minus descent. `ITextMeasurer` gives both in
   `TextMetrics`.
 - `dominant-baseline: middle` moves it down by half the x-height. `TextMetrics` has no x-height today.
-  [Open question 4](#open-questions) covers it.
+  [Decision 4](#decisions) covers it.
 
 ### Fonts
 
@@ -186,7 +188,7 @@ renderer writes today, is not a Flutter family. The attribute mode therefore wri
 ### Shadows
 
 The attribute mode writes no `filter` element and no `filter` attribute, so a diagram has no shadow there.
-[Open question 2](#open-questions) covers drawing one another way.
+[Decision 2](#decisions) covers drawing one another way.
 
 ### Tests
 
@@ -198,8 +200,8 @@ The attribute mode writes no `filter` element and no `filter` attribute, so a di
   CI's `l4` job runs it.
 - **Unit tests** for selector matching, specificity, marker transforms and baseline folding, with expected values
   taken from Chromium's computed styles and `getPointAtLength`.
-- **`flutter_svg` itself.** The probe becomes `tools/flutter-svg-probe`: the Dart test, and a script that fails when
-  `flutter_svg` prints `unhandled element` for an attribute output. [Open question 5](#open-questions) covers CI.
+- **`flutter_svg` itself.** The probe is in `tools/flutter-svg-probe`. It gets a script that draws attribute outputs
+  and fails when `flutter_svg` prints `unhandled element` for one. [Decision 5](#decisions) covers CI.
 - `SvgSanitizer.SanitizeRendererOutput` returns both outputs unchanged, as `SvgDocuments` checks today.
 
 ## The look
@@ -253,7 +255,7 @@ behind the interface.
 `CssRule`, `CssSelector` and `CssDeclaration` are internal. A look in the core, such as the ones
 ipjohnson/SplashTheMusical#266 adds, supplies rules. A look a host writes supplies config defaults, a theme, classes
 and options, whose values go through the same checks as a site config and a `classDef`.
-[Open question 3](#open-questions) covers making the rule types public.
+[Decision 3](#decisions) covers making the rule types public.
 
 ### What a look cannot do
 
@@ -275,7 +277,7 @@ Each row is one pull request, in order.
 
 | Step | Pull request | Done when |
 |---:|---|---|
-| 1 | `tools/flutter-svg-probe` and the attribute lists in `SvgValues` | The probe draws a corpus case's SVG through `flutter_svg` and fails on `unhandled element` |
+| 1 | The probe's script and the attribute lists in `SvgValues` | The script draws a corpus case's SVG through `flutter_svg` and fails on `unhandled element` |
 | 2 | `SvgOutput`, and styles in the attribute mode | The same-picture score is 0.99 or more on the corpus cases without markers or baseline attributes |
 | 3 | Arrowheads | The same on the cases with markers |
 | 4 | Text baselines and the one font family | The same on every accepted corpus case. The probe prints no `unhandled element` for 20 cases of each type |
@@ -295,19 +297,23 @@ after step 5, in the mermaid.js look.
 - No run compared a Flutter app's picture with Chromium's pixel by pixel. The same-picture test compares the two
   outputs in Chromium, and the allowlist holds the attribute output to what `flutter_svg` draws.
 
-## Open questions
+## Decisions
 
-Each needs the owner's decision. The recommendation comes first.
+Each was an open question of this design. Each can be reversed, at the cost its row gives, so none waits for a review.
+The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 
-1. **The names.** Recommended: `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look` and `MermaidOptions.Output`, settled
-   in the API review of ipjohnson/SplashTheMusical#65.
-2. **Shadows in the attribute output.** Recommended: none in the first version. The other choice is a copy of the
-   shape, offset and filled with the shadow colour, behind it, which `flutter_svg` draws but which has a hard edge.
-3. **Rules in a host's look.** Recommended: keep `CssRule` internal until a host asks. Making it public adds the
-   selector and declaration types to the API of ipjohnson/SplashTheMusical#65.
-4. **The x-height for `dominant-baseline: middle`.** Recommended: add it to the generated font tables and to
-   `TextMetrics`. The other choice is half the font size times a constant, which is wrong for a host's own font.
-5. **The probe in CI.** Recommended: a weekly workflow, as `upstream-canary.yml` is, because it needs the Flutter SDK
-   and `flutter_svg` changes rarely. The other choice is a job on every pull request.
-6. **Looks for light and dark.** Recommended: two looks, such as `calm` and `calm-dark`, as mermaid has `neo` and
-   `neo-dark` themes. ipjohnson/SplashTheMusical#266 decides.
+| # | Question | Decision | What it costs to reverse |
+|---:|---|---|---|
+| 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages are alpha until ipjohnson/SplashTheMusical#65 |
+| 2 | Shadows in the attribute output | None | Nothing. A shadow drawn as an offset copy of the shape can be added later as a look option, off by default |
+| 3 | Rules in a host's look | `CssRule`, `CssSelector` and `CssDeclaration` stay internal | Nothing. Making them public later adds API and breaks no host. The other order would break hosts |
+| 4 | The x-height for `dominant-baseline: middle` | `TextMetrics` gets an `XHeight` property that defaults to 0, and the generated font tables give it. At 0 the writer takes half the font size | Nothing for a host's `ITextMeasurer`, which compiles unchanged. Removing the property later is a break |
+| 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
+| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark` | Nothing until a look ships. ipjohnson/SplashTheMusical#266 can choose one look with two palettes instead |
+| 7 | Whether AgentDriver waits for the layered engine | No. It moves to STM on the dagre port's layouts, with the separate edge labels option | Nothing. When the engine draws a type, a host that wants the old layout sets `layout: dagre` in its site config |
+
+The diagrams in AgentDriver's own documents are sequence diagrams, flowcharts, state diagrams, an ER diagram and a
+class diagram. STM draws all five types.
+
+One thing is not decided here, because it cannot be undone: publishing 0.1.0-alpha to nuget.org
+(ipjohnson/SplashTheMusical#267). nuget.org refuses a version it has, so the owner pushes the tag.
