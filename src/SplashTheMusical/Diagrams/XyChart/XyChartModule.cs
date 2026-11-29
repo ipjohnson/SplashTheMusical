@@ -5,8 +5,9 @@ namespace SplashTheMusical.Diagrams.XyChart;
 
 /// <summary>
 /// The XY chart of <c>packages/mermaid/src/diagrams/xychart</c>: the detector <c>/^\s*xychart(-beta)?/</c> of
-/// <c>xychartDetector.ts</c>, the parser of <see cref="XyChartParser"/> and the writer of <see cref="XyChartWriter"/>.
-/// The layout and the renderer draw nothing yet.
+/// <c>xychartDetector.ts</c>, the parser of <see cref="XyChartParser"/>, the writer of <see cref="XyChartWriter"/>, the
+/// layout of <see cref="XyChartLayoutStep"/> and the renderer of <see cref="XyChartRenderer"/>. An XY chart has no
+/// styles of its own.
 /// </summary>
 public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
 {
@@ -27,21 +28,20 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 
 	/// <summary>
 	/// Fails where <c>xychartRenderer.ts</c>'s <c>draw</c> fails: on a chart with no plot, whose first plot's
-	/// <c>data</c> it reads before it builds the chart.
+	/// <c>data</c> it reads before it builds the chart, and on a data label whose value the first plot lacks.
 	/// </summary>
 	public override XyChartLayout Layout(XyChartDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
 		if (!document.Statements.Exists(s => s is XyChartPlot))
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, NoPlotMessage, 0, 0));
 		}
 
-		return new XyChartLayout();
+		return XyChartLayoutStep.Run(document, context.Config, context.TextMeasurer);
 	}
 
-	public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+		XyChartRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of an XY chart. It has no parts yet.</summary>
-public sealed class XyChartLayout() : DiagramLayout(0, 0);
