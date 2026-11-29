@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.Pie;
 
 /// <summary>
 /// The pie chart of <c>packages/mermaid/src/diagrams/pie</c>: the detector <c>/^\s*pie/</c> of <c>pieDetector.ts</c>,
-/// the parser of <see cref="PieParser"/> and the writer of <see cref="PieWriter"/>. The layout and the renderer draw
-/// nothing yet.
+/// the parser of <see cref="PieParser"/> and the writer of <see cref="PieWriter"/>, the layout of
+/// <see cref="PieLayoutStep"/> and the renderer of <see cref="PieRenderer"/>, which port <c>pieRenderer.ts</c>.
 /// </summary>
 public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
 {
@@ -22,10 +22,7 @@ public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
 
 	public override void Write(PieDocument document, StringBuilder output) => PieWriter.Write(document, output);
 
-	public override PieLayout Layout(PieDocument document, DiagramRenderContext context) => new();
+	public override PieLayout Layout(PieDocument document, DiagramRenderContext context) => PieLayoutStep.Run(document, context);
 
-	public override void Render(PieDocument document, PieLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(PieDocument document, PieLayout layout, SvgWriter svg, DiagramRenderContext context) => PieRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of a pie chart. It has no parts yet.</summary>
-public sealed class PieLayout() : DiagramLayout(0, 0);
