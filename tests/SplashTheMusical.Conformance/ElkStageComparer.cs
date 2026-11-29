@@ -200,6 +200,9 @@ internal static class ElkStageComparer
 
 	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow", "usecase"];
 
+	/// <summary>The <see cref="ElkStageMeasure.Id"/> of the whole engine's measure, which no spike scores.</summary>
+	public const string WholeEngine = "E";
+
 	public static readonly ElkStageMeasure[] Measures =
 	[
 		new("S1", "Cycle breaking", "Same reversed edges", "the leaves and the edges between them in input order",
@@ -224,6 +227,8 @@ internal static class ElkStageComparer
 			"every cluster's box overlaps ELK's by 80% of the larger box", "the calls with a cluster"),
 		new("S0", "Components", "Same component order", "ELK's boxes",
 			"the root's connected components follow each other across the layout direction in ELK's order", "the calls whose root has two components or more"),
+		new(WholeEngine, "Whole engine", "All four", "nothing",
+			"the comparer's same layers, same order, boxes and canvas and same bends all pass", "the calls the entry lays out"),
 	];
 
 	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "stages.md");
@@ -296,6 +301,9 @@ internal static class ElkStageComparer
 		return c.Graph.Clusters.All(id => !c.Elk.Boxes.TryGetValue(id, out var expected)
 			|| (boxes.TryGetValue(id, out var box) && ElkLayoutComparer.Overlap(expected, box) >= ElkLayoutComparer.MinOverlap));
 	}
+
+	/// <summary>The whole engine: whether <paramref name="layout"/> passes all four of the comparer's measures.</summary>
+	public static bool Whole(ElkStageCase c, CandidateLayout layout) => ElkLayoutComparer.Score(c.Graph, c.Elk, layout).All;
 
 	/// <summary>
 	/// S0: whether <paramref name="order"/>, the root's components in the stage's order across the layout direction, is
