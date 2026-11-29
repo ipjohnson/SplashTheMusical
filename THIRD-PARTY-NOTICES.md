@@ -46,7 +46,8 @@ SOFTWARE.
 `tools/oracle/fonts` holds the four Liberation Sans 2.1.5 faces from
 [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts). They are under the SIL Open
 Font License 1.1, whose full text is in `tools/oracle/fonts/LICENSE`. The advance widths and kerning in
-`src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them.
+`src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them. The documentation site serves the four
+faces with that license file, for its playground page.
 
 ```
 Digitized data copyright (c) 2010 Google Corporation
@@ -385,6 +386,9 @@ model of `actorBands.ts`. `SequenceRenderer.cs` ports the drawing of `draw` and 
 drop shadow functions of `svgDraw.js`, and of `drawRect` and `drawBackgroundRect` in
 `packages/mermaid/src/diagrams/common/svgDrawCommon.ts`. `SequenceStyles.cs` ports the rules of `styles.js` and the
 palette colours of `paletteColor` in `svgDraw.js`.
+`src/SplashTheMusical/Diagrams/XyChart` ports `packages/mermaid/src/diagrams/xychart`: the lexer and grammar of
+`parser/xychart.jison`, the data of `xychartDb.ts` and the check of `xychartRenderer.ts`'s `draw` on a chart with no
+plot.
 `src/SplashTheMusical/Diagrams/Gantt` ports `packages/mermaid/src/diagrams/gantt`: the lexer and grammar of
 `parser/gantt.jison` and the actions, `getTasks`, `compileTasks`, `getStartDate`, `getEndDate`, `parseDuration`,
 `checkTaskDates`, `fixTaskDates` and `isInvalidDate` of `ganttDb.js`.
@@ -392,6 +396,9 @@ palette colours of `paletteColor` in `svgDraw.js`.
 token builder, and the actions of `packages/mermaid/src/diagrams/pie/pieDb.ts`. `src/SplashTheMusical/Parsing/CommonTerminals.cs`
 ports the terminals of `packages/parser/src/language/common/common.langium` and its value converter, and langium's
 `convertString` from [eclipse-langium/langium](https://github.com/eclipse-langium/langium), which is MIT licensed.
+`src/SplashTheMusical/Diagrams/Quadrant` ports `packages/mermaid/src/diagrams/quadrant-chart`: the lexer and grammar of
+`parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
+drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 
@@ -457,4 +464,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## Libre Franklin
+
+`tests/SplashTheMusical.Tests/Fixtures/fonts` holds the regular and bold faces of Libre Franklin 1.002 by Impallari
+Type, from [fonts.google.com](https://fonts.google.com/specimen/Libre+Franklin), for the tests of
+`FontFileTextMeasurer`. They are under the SIL Open Font License 1.1, whose full text is in
+`tests/SplashTheMusical.Tests/Fixtures/fonts/LICENSE`.
+
+```
+Copyright (c) 2015, Impallari Type (www.impallari.com)
 ```

@@ -27,7 +27,9 @@ public class CancellationTests
 		["sequence"] = "sequenceDiagram\n  A->>B: hi\n",
 		["zenuml"] = "zenuml\n  A->B: hi\n",
 		["pie"] = "pie\n  \"a\" : 1\n",
+		["xychart"] = "xychart\n  line [1, 2]\n",
 		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
+		["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
 	};
 
 	private static object? Sink;

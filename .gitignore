@@ -28,3 +28,7 @@ BenchmarkDotNet.Artifacts/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# The playground page: STM published for the browser and the oracle font, written by site/scripts/playground.mjs
+site/public/playground/_framework/
+site/public/playground/fonts/

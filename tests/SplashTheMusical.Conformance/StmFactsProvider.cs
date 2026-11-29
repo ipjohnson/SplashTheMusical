@@ -10,9 +10,11 @@ using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
+using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
@@ -140,9 +142,19 @@ public sealed class StmFactsProvider : IFactsProvider
 		{
 			PieFacts.Add(facts, pie, svg);
 		}
+		else if (document is XyChartDocument xyChart)
+		{
+			XyChartFacts.Add(facts, xyChart, config);
+		}
 		else if (document is GanttDocument gantt)
 		{
 			GanttFacts.Add(facts, gantt, svg);
+		}
+		else if (document is QuadrantDocument quadrant)
+		{
+			QuadrantFacts.Add(facts, quadrant, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

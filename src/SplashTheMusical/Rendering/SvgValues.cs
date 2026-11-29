@@ -37,7 +37,7 @@ internal static class SvgValues
 		"marker-start", "marker-mid", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient", "offset", "stop-color", "stop-opacity",
 		"gradientUnits", "gradientTransform", "spreadMethod", "fx", "fy", "fr", "in", "in2", "result", "stdDeviation", "dx", "dy", "mode",
 		"flood-color", "flood-opacity", "operator", "k1", "k2", "k3", "k4", "type", "values", "filterUnits", "primitiveUnits", "clipPathUnits",
-		"maskUnits", "maskContentUnits", "display", "visibility", "patternUnits", "patternContentUnits", "patternTransform", "filter");
+		"maskUnits", "maskContentUnits", "display", "visibility", "patternUnits", "patternContentUnits", "patternTransform", "filter", "clip-path");
 
 	/// <summary>The elements <see cref="SvgWriter.StartElement"/> writes: the sanitizer's, less <c>image</c>.</summary>
 	public static readonly FrozenSet<string> WriterElements = FrozenSet.Create(StringComparer.Ordinal, [.. Elements.Where(e => e != "image")]);
@@ -57,18 +57,19 @@ internal static class SvgValues
 	/// <summary>
 	/// The attributes of the attribute output: those of <see cref="WriterAttributes"/> that flutter_svg 2.3.0 draws as
 	/// Chromium does, for the values tools/flutter-svg-probe/README.md gives. <c>dx</c> and <c>dy</c> are drawn only as
-	/// plain numbers.
+	/// plain numbers. <c>clip-path</c> clips a nested <c>svg</c>'s content to its viewport, which the attribute output
+	/// writes as a <c>g</c>.
 	/// </summary>
 	public static readonly FrozenSet<string> AttributeOutputAttributes = FrozenSet.Create(
 		StringComparer.Ordinal,
 		"id", "class", "transform", "role", "viewBox", "preserveAspectRatio", "width", "height", "x", "y", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2",
 		"y2", "points", "d", "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
 		"stroke-opacity", "fill-opacity", "fill-rule", "opacity", "font-family", "font-size", "font-weight", "text-anchor", "text-decoration", "dx", "dy",
-		"offset", "stop-color", "stop-opacity", "gradientUnits", "display", "visibility");
+		"offset", "stop-color", "stop-opacity", "gradientUnits", "display", "visibility", "clip-path");
 
 	private static readonly FrozenSet<string> PaintAttributes = FrozenSet.Create(StringComparer.Ordinal, "color", "fill", "stroke", "stop-color", "flood-color");
 
-	private static readonly FrozenSet<string> ReferenceAttributes = FrozenSet.Create(StringComparer.Ordinal, "marker-start", "marker-mid", "marker-end", "filter");
+	private static readonly FrozenSet<string> ReferenceAttributes = FrozenSet.Create(StringComparer.Ordinal, "marker-start", "marker-mid", "marker-end", "filter", "clip-path");
 
 	private static readonly FrozenSet<string> ColorFunctions = FrozenSet.Create(
 		StringComparer.OrdinalIgnoreCase, "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color");

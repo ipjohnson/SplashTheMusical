@@ -1,0 +1,401 @@
+using System.Buffers;
+using System.Globalization;
+using System.Xml.Linq;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Tests.Rendering;
+
+/// <summary>
+/// <see cref="SvgOutput.Attributes"/>: the selector matching and cascade of <see cref="AttributeStyles"/> against
+/// Chromium's computed styles in Fixtures/Cascade, and what <see cref="SvgWriter"/> writes and refuses in that mode.
+/// </summary>
+public class AttributeOutputTests
+{
+	private static readonly string CascadeFolder = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Cascade");
+
+	private static readonly Dictionary<string, string> Initial = new(StringComparer.Ordinal)
+	{
+		["fill"] = "#000000",
+		["fill-opacity"] = "1",
+		["stroke"] = "none",
+		["stroke-opacity"] = "1",
+		["stroke-width"] = "1",
+		["stroke-dasharray"] = "none",
+		["font-size"] = "16",
+		["font-weight"] = "400",
+		["opacity"] = "1",
+		["display"] = "inline",
+		["text-anchor"] = "start",
+	};
+
+	private sealed record CascadeCase(string Name, List<CssRule> Rules, string Markup);
+
+	[Test]
+	public void TheCascadeGivesChromiumsComputedStyles()
+	{
+		var cases = ReadCases().ToDictionary(c => c.Name, StringComparer.Ordinal);
+		var documents = new Dictionary<string, XDocument>(StringComparer.Ordinal);
+		var problems = new List<string>();
+		var checkedValues = 0;
+		foreach (var line in File.ReadLines(Path.Combine(CascadeFolder, "computed.txt")).Where(l => !l.StartsWith('#')))
+		{
+			var parts = line.Split('\t');
+			var (name, id, property, expected) = (parts[0], parts[1], parts[2], parts[3]);
+			if (!documents.TryGetValue(name, out var document))
+			{
+				documents[name] = document = XDocument.Parse(Render(cases[name]));
+			}
+
+			var element = document.Descendants().Single(e => (string?)e.Attribute("id") == id);
+			var actual = Effective(element, property);
+			if (!Same(property, expected, actual))
+			{
+				problems.Add($"{name} #{id} {property}: Chromium {expected}, attribute output {actual}");
+			}
+
+			checkedValues++;
+		}
+
+		Verify(() => checkedValues > 600);
+		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	public void EveryCascadeCaseHasComputedStyles()
+	{
+		var computed = File.ReadLines(Path.Combine(CascadeFolder, "computed.txt")).Where(l => !l.StartsWith('#')).Select(l => l.Split('\t')[0]).ToHashSet();
+		var missing = ReadCases().Select(c => c.Name).Where(n => !computed.Contains(n)).ToList();
+		Verify(missing.Count == 0, $"Run mise run cascade-fixture: {string.Join(", ", missing)}");
+	}
+
+	[Test]
+	[Arguments("rect", 0x000001)]
+	[Arguments(".a", 0x000100)]
+	[Arguments("#x", 0x010000)]
+	[Arguments("g.a>rect", 0x000102)]
+	[Arguments("[data-look=\"neo\"].node rect", 0x000201)]
+	[Arguments("rect:not(#x)", 0x010001)]
+	[Arguments("path:first-of-type", 0x000101)]
+	[Arguments("rect:nth-of-type(2n+1)", 0x000101)]
+	[Arguments(".a+.b~*", 0x000200)]
+	public void SpecificityCountsIdsClassesAndTypes(string selector, int specificity) =>
+		Verify(() => CompiledSelector.Compile(CssSelector.Parse(selector)).Specificity == specificity + 0x010000);
+
+	[Test]
+	public void TheRootSelectorMatchesOnlyTheSvg()
+	{
+		var root = new CssElement("svg", null);
+		var child = new CssElement("svg", root);
+		var selector = CompiledSelector.Compile(CssSelector.Root);
+		Verify(() => selector.Matches(root));
+		Verify(() => !selector.Matches(child));
+		Verify(() => CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(child));
+		Verify(() => !CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(root));
+	}
+
+	[Test]
+	[Arguments(".a:hover")]
+	[Arguments("rect:first-child")]
+	[Arguments("rect:nth-of-type(odd)")]
+	[Arguments("rect:last-of-type")]
+	public void ASelectorOutsideTheGrammarThrows(string selector) =>
+		Throws<ArgumentException>(() => CompiledSelector.Compile(CssSelector.Parse(selector)));
+
+	[Test]
+	[Arguments("9,5", 0, "9,5")]
+	[Arguments("9,5", 900, "5,5,4,0")]
+	[Arguments("5,5", 5, "0,5,5,0")]
+	[Arguments("5,5", -3, "0,3,5,2")]
+	[Arguments("3,3", 7, "2,3,1,0")]
+	[Arguments("1,0", 0, "none")]
+	[Arguments("0,0", 0, "none")]
+	public void ADashOffsetFoldsIntoTheDashArray(string dashes, double offset, string expected) =>
+		Verify(() => AttributeStyles.FoldDashes(dashes.Split(',').Select(d => double.Parse(d, CultureInfo.InvariantCulture)).ToArray(), offset) == expected);
+
+	[Test]
+	public void TheAttributeOutputHasNoStyleElementAndPutsTheRootRuleOnTheSvg()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.StartElement("title");
+			writer.WriteText("Title");
+			writer.EndElement();
+			writer.StartElement("desc");
+			writer.WriteText("Description");
+			writer.EndElement();
+			writer.WriteStyle([new CssStyleRule(CssSelector.Root, CssDeclaration.FromTheme("fill", "#333"), CssDeclaration.FromTheme("font-size", "16px"))]);
+			writer.StartElement("g");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\" fill=\"#333333\" font-size=\"16\"><title>Title</title><desc>Description</desc><g/></svg>");
+	}
+
+	[Test]
+	public void TheAttributeOutputWritesNoFilterAndNoAnimation()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.WriteStyle([
+				new CssStyleRule(
+					CssSelector.Parse(".edge"),
+					CssDeclaration.FromTheme("animation", "dash 20s linear infinite"),
+					CssDeclaration.FromTheme("filter", "drop-shadow(1px 1px 1px #000)"),
+					CssDeclaration.FromTheme("stroke", "#ff0000")),
+				new CssKeyframesRule("dash", ("to", [CssDeclaration.FromTheme("stroke-dashoffset", "0")])),
+			]);
+			writer.StartElement("defs");
+			writer.StartElement("filter");
+			writer.WriteAttribute("id", "m-drop-shadow");
+			writer.StartElement("feDropShadow");
+			writer.WriteAttribute("dx", "4");
+			writer.WriteAttribute("flood-color", "#000000");
+			writer.EndElement();
+			writer.EndElement();
+			writer.EndElement();
+			writer.StartElement("path");
+			writer.WriteAttribute("class", "edge");
+			writer.WriteAttribute("filter", "url(#m-drop-shadow)");
+			writer.WriteAttribute("font-style", "italic");
+			writer.WriteAttribute("d", "M0 0L1 1");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><defs></defs><path class=\"edge\" d=\"M0 0L1 1\" stroke=\"#ff0000\"/></svg>");
+	}
+
+	[Test]
+	public void ANestedSvgIsAGroupClippedToItsViewport()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.StartElement("g");
+			writer.WriteAttribute("color", "#123456");
+			writer.StartElement("svg");
+			writer.WriteAttribute("width", "48");
+			writer.WriteAttribute("height", "24");
+			writer.WriteAttribute("viewBox", "0 0 80 80");
+			writer.StartElement("path");
+			writer.WriteAttribute("fill", "currentColor");
+			writer.WriteAttribute("d", "M0 0L80 80");
+			writer.EndElement();
+			writer.EndElement();
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g><clipPath id=\"m-viewport-1\"><rect x=\"-40\" y=\"0\" width=\"160\" height=\"80\"/></clipPath>"
+			+ "<g transform=\"translate(12, 0) scale(0.3, 0.3)\" clip-path=\"url(#m-viewport-1)\"><path fill=\"#123456\" d=\"M0 0L80 80\"/></g></g></svg>");
+	}
+
+	[Test]
+	[Arguments("letter-spacing")]
+	[Arguments("paint-order")]
+	[Arguments("baseline-shift")]
+	[Arguments("word-spacing")]
+	[Arguments("clip-rule")]
+	[Arguments("gradientTransform")]
+	public void AnAttributeOutsideTheAttributeOutputThrows(string name)
+	{
+		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		writer.StartElement("svg");
+
+		Throws<ArgumentException>(() => writer.WriteAttribute(name, "1"));
+	}
+
+	[Test]
+	[Arguments("feDropShadow")]
+	[Arguments("feGaussianBlur")]
+	public void AFilterPrimitiveOutsideAFilterThrows(string name)
+	{
+		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		writer.StartElement("svg");
+
+		Throws<ArgumentException>(() => writer.StartElement(name));
+	}
+
+	[Test]
+	public void MarkersAndBaselinesAreWrittenAsTheyAreUntilLaterSteps()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.StartElement("marker");
+			writer.WriteAttribute("id", "m-end");
+			writer.WriteAttribute("refX", "5");
+			writer.EndElement();
+			writer.StartElement("text");
+			writer.WriteAttribute("dominant-baseline", "central");
+			writer.WriteAttribute("dy", "1em");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><marker id=\"m-end\" refX=\"5\"/><text dominant-baseline=\"central\" dy=\"1em\"/></svg>");
+	}
+
+	[Test]
+	public void AFlowchartWithClassDefAndLinkStyleHasItsColoursAsAttributes()
+	{
+		const string Source = "flowchart LR\n  A[Start] --> B[Stop]\n  classDef hot fill:#f96,stroke:#333,stroke-width:4px\n  class A hot\n  linkStyle 0 stroke:#ff3,stroke-width:4px\n";
+		var stylesheet = Mermaid.Default.RenderSvg(Source);
+		var attributes = Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Attributes });
+		var instance = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes }).RenderSvg(Source);
+
+		Verify(stylesheet.Contains("<style>", StringComparison.Ordinal));
+		Verify(!attributes.Contains("<style", StringComparison.Ordinal));
+		Verify(() => instance == attributes);
+		Verify(() => SvgDocuments.Checked(attributes) == attributes);
+		var document = XDocument.Parse(attributes);
+		var node = document.Descendants().First(e => ((string?)e.Attribute("class"))?.Split(' ').Contains("hot") == true);
+		var shape = node.Elements().First(e => e.Name.LocalName is "rect" or "path" or "polygon");
+		Verify(() => Effective(shape, "fill") == "#ff9966");
+		Verify(() => Effective(shape, "stroke") == "#333333");
+		Verify(() => Effective(shape, "stroke-width") == "4");
+		var edge = document.Descendants().Single(e => e.Name.LocalName == "path" && ((string?)e.Attribute("data-edge")) == "true");
+		Verify(() => Effective(edge, "stroke") == "#ffff33");
+		Verify(() => Effective(edge, "stroke-width") == "4");
+	}
+
+	[Test]
+	public void TheStylesheetOutputIsTheDefault()
+	{
+		Verify(() => MermaidOptions.Default.Output == SvgOutput.Stylesheet);
+		Verify(() => new RenderOptions().Output == null);
+		Verify(() => SvgOutput.Attributes.ToString() == "Attributes");
+		const string Source = "flowchart LR\n  A --> B\n";
+		Verify(() => Mermaid.Default.RenderSvg(Source) == Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Stylesheet }));
+	}
+
+	private static IEnumerable<CascadeCase> ReadCases()
+	{
+		CascadeCase? current = null;
+		foreach (var line in File.ReadLines(Path.Combine(CascadeFolder, "cases.txt")))
+		{
+			if (line.StartsWith("case ", StringComparison.Ordinal))
+			{
+				if (current is not null)
+				{
+					yield return current;
+				}
+
+				current = new CascadeCase(line[5..].Trim(), [], "");
+			}
+			else if (line.StartsWith("rule ", StringComparison.Ordinal))
+			{
+				var colon = line.IndexOf(": ", StringComparison.Ordinal);
+				var selectors = line[5..colon].Split(',').Select(s => s.Trim() == "&" ? CssSelector.Root : CssSelector.Parse(s.Trim())).ToList();
+				var declarations = line[(colon + 2)..].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Declaration).ToArray();
+				current!.Rules.Add(new CssStyleRule(selectors, declarations));
+			}
+			else if (line.StartsWith("svg ", StringComparison.Ordinal))
+			{
+				current = current! with { Markup = line[4..] };
+			}
+		}
+
+		if (current is not null)
+		{
+			yield return current;
+		}
+	}
+
+	private static CssDeclaration? Declaration(string text)
+	{
+		var colon = text.IndexOf(':', StringComparison.Ordinal);
+		var property = text[..colon].Trim();
+		var value = text[(colon + 1)..].Trim();
+		var important = value.EndsWith("!important", StringComparison.Ordinal);
+		value = important ? value[..^"!important".Length].Trim() : value;
+		var declaration = value.StartsWith("url(#c", StringComparison.Ordinal)
+			? CssDeclaration.WithReference(property, "", value[6..^1], "")
+			: CssDeclaration.FromTheme(property, value, important);
+		return declaration ?? throw new InvalidOperationException($"'{text}' is not a declaration CssDeclaration takes.");
+	}
+
+	private static string Render(CascadeCase c) => SvgDocuments.WriteAttributes(writer =>
+	{
+		writer.StartElement("svg");
+		writer.WriteAttribute("id", "c");
+		writer.WriteAttribute("viewBox", "0 0 100 100");
+		writer.WriteStyle(c.Rules);
+		foreach (var node in XElement.Parse("<svg>" + c.Markup + "</svg>").Nodes())
+		{
+			Replay(writer, node);
+		}
+
+		writer.EndElement();
+	});
+
+	private static void Replay(SvgWriter writer, XNode node)
+	{
+		if (node is XText text)
+		{
+			writer.WriteText(text.Value);
+			return;
+		}
+
+		var element = (XElement)node;
+		writer.StartElement(element.Name.LocalName);
+		foreach (var attribute in element.Attributes())
+		{
+			writer.WriteAttribute(attribute.Name.LocalName, attribute.Value);
+		}
+
+		foreach (var child in element.Nodes())
+		{
+			Replay(writer, child);
+		}
+
+		writer.EndElement();
+	}
+
+	// The value a viewer without CSS takes for the property: the element's attribute, an ancestor's for an inherited
+	// property, or the initial value.
+	private static string Effective(XElement element, string property)
+	{
+		var inherited = property is not ("opacity" or "display");
+		for (var e = element; e is not null; e = inherited ? e.Parent : null)
+		{
+			if (e.Attribute(property) is { } attribute)
+			{
+				return attribute.Value;
+			}
+		}
+
+		return Initial[property];
+	}
+
+	private static bool Same(string property, string expected, string actual)
+	{
+		switch (property)
+		{
+			case "fill-opacity" or "stroke-opacity" or "stroke-width" or "font-size" or "opacity":
+				return Math.Abs(double.Parse(expected, CultureInfo.InvariantCulture) - double.Parse(actual, CultureInfo.InvariantCulture)) < 0.001;
+			case "font-weight":
+				return expected == (actual switch { "normal" => "400", "bold" => "700", _ => actual });
+			case "stroke-dasharray":
+				var bar = expected.IndexOf('|', StringComparison.Ordinal);
+				var dashes = expected[..bar] == "none" ? null : expected[..bar].Split(',').Select(d => double.Parse(d, CultureInfo.InvariantCulture)).ToArray();
+				if (dashes is { Length: > 0 } && dashes.Length % 2 == 1)
+				{
+					dashes = [.. dashes, .. dashes];
+				}
+
+				return AttributeStyles.FoldDashes(dashes, double.Parse(expected[(bar + 1)..], CultureInfo.InvariantCulture)) == actual;
+			case "display":
+				return expected == (actual == "none" ? "none" : "inline");
+			default:
+				return expected == actual;
+		}
+	}
+}
