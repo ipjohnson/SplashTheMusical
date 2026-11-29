@@ -32,6 +32,9 @@ internal sealed class ShapeNode
 	/// <summary><c>themeVariables.radius</c>, the rounded rect's corner radius.</summary>
 	public double? ThemeRadius { get; init; }
 
+	/// <summary>The theme variables the state end and the fork bar give roughjs as their fill and stroke.</summary>
+	public ShapeColors Colors { get; init; }
+
 	/// <summary>Whether labels are HTML: <c>node.useHtmlLabels</c> or the effective <c>htmlLabels</c>.</summary>
 	public bool HtmlLabels { get; init; } = true;
 
@@ -69,3 +72,6 @@ internal sealed class ShapeNode
 
 	internal bool IsHandDrawn => Look == ShapeLook.HandDrawn;
 }
+
+/// <summary>The theme variables <c>lineColor</c>, <c>mainBkg</c>, <c>nodeBorder</c> and <c>stateBorder</c>. A null one is unset.</summary>
+internal readonly record struct ShapeColors(string? LineColor, string? MainBackground, string? NodeBorder, string? StateBorder);

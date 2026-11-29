@@ -35,6 +35,7 @@ internal sealed class FlowchartMeasure
 	private readonly double _imageSize;
 	private readonly double _minNodeWidth;
 	private readonly double? _themeRadius;
+	private readonly ShapeColors _colors;
 	private readonly bool _flowchartHtmlLabels;
 	private readonly bool _markdownAutoWrap;
 
@@ -70,6 +71,7 @@ internal sealed class FlowchartMeasure
 		var size = ParseFontSize(ThemeString(config, "fontSize")) ?? config.FontSize ?? 16;
 		Font = new FlowchartFont(measurer, family.TrimEnd(';'), size);
 		_themeRadius = ParseFontSize(ThemeString(config, "radius"));
+		_colors = new ShapeColors(ThemeString(config, "lineColor"), ThemeString(config, "mainBkg"), ThemeString(config, "nodeBorder"), ThemeString(config, "stateBorder"));
 		ColorSlots = FlowchartStyles.IsColorTheme(config) ? FlowchartStyles.PaletteLength(config) : 0;
 	}
 
@@ -192,6 +194,7 @@ internal sealed class FlowchartMeasure
 			Padding = node.Padding,
 			Direction = direction,
 			ThemeRadius = _themeRadius,
+			Colors = _colors,
 			HtmlLabels = NodeHtmlLabels,
 			FlowchartHtmlLabels = _flowchartHtmlLabels,
 		});
