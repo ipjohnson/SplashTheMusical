@@ -126,11 +126,22 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <summary>The marker sets <c>insertMarkers</c> writes: the diagram's <c>data4Layout.markers</c>.</summary>
 	public Layout.Markers.MarkerDiagram Markers { get; init; } = Layout.Markers.MarkerDiagram.Flowchart;
 
-	/// <summary>
-	/// The paint of a <c>rect</c> behind each edge label, as the requirement diagram's <c>.labelBkg</c> rule fills the
-	/// label's box, or <c>null</c> for no background.
-	/// </summary>
-	public string? EdgeLabelBackground { get; init; }
+	/// <summary>The box behind each edge label, or <c>null</c> for no background.</summary>
+	public EdgeLabelBackground? EdgeLabelBackground { get; init; }
+}
+
+/// <summary>
+/// The box mermaid.js paints behind an edge label. An HTML label's <c>div.labelBkg</c> and <c>span.edgeLabel</c> are
+/// painted by <c>background-color</c> rules, which no <c>opacity</c> rule reaches, so with <paramref name="Html"/> the
+/// box is <paramref name="Layers"/> <c>path</c>s, one per element mermaid.js paints, which the stylesheet's
+/// <c>.edgeLabel rect</c> rules do not match. An SVG label's box is mermaid.js's <c>rect.background</c>, which those
+/// rules style as they do mermaid.js's.
+/// </summary>
+internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
+{
+	/// <summary>The background of a label mode, or <c>null</c> when the paint is.</summary>
+	public static EdgeLabelBackground? Of(string? html, string? svg, bool htmlLabels, int htmlLayers = 1) =>
+		(htmlLabels ? html : svg) is { } paint ? new EdgeLabelBackground(paint, htmlLabels, htmlLabels ? htmlLayers : 1) : null;
 }
 
 /// <summary><c>insertTitle</c>'s text: the front matter title, centred over the drawing, with the diagram's title class.</summary>

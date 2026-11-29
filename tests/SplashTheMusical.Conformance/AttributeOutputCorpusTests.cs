@@ -43,7 +43,7 @@ public class AttributeOutputCorpusTests
 			}
 		}
 
-		Verify(() => drawn == 2834);
+		Verify(() => drawn == 2918);
 		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
 	}
 }
