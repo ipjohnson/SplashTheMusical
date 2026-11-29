@@ -462,3 +462,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Libre Franklin
+
+`tests/SplashTheMusical.Tests/Fixtures/fonts` holds the regular and bold faces of Libre Franklin 1.002 by Impallari
+Type, from [fonts.google.com](https://fonts.google.com/specimen/Libre+Franklin), for the tests of
+`FontFileTextMeasurer`. They are under the SIL Open Font License 1.1, whose full text is in
+`tests/SplashTheMusical.Tests/Fixtures/fonts/LICENSE`.
+
+```
+Copyright (c) 2015, Impallari Type (www.impallari.com)
+```
