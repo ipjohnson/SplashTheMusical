@@ -3,15 +3,14 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- src/SplashTheMusical.DependencyModule -->
-    <PackageVersion Include="DependencyModules.Runtime" Version="1.7.0" />
-    <PackageVersion Include="DependencyModules.SourceGenerator" Version="1.7.0" />
+    <!-- src/SplashTheMusical, the only package of the core. A host's container may be of this version or later. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
     <!-- The container of the tests and the sample -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(StmFromPackages)' == 'true'">
     <!-- The sample, built from the packages of this commit -->
-    <PackageVersion Include="SplashTheMusical.DependencyModule" Version="$(Version)" />
+    <PackageVersion Include="SplashTheMusical" Version="$(Version)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Test dependencies -->

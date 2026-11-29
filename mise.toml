@@ -127,9 +127,13 @@ run = [
 ]
 
 [tasks.stages]
-description = "Write docs/layered-layout/stages.md, every stage measure of docs/layered-layout/design.md on the recordings"
+description = "Write docs/layered-layout/stages/<type>.md, every stage measure of docs/layered-layout/design.md on each type's recordings"
 env = { STM_WRITE_STAGES = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/TheCommittedStagesFileIsTheComparersScore"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/EachCommittedStagesFileIsTheComparersScore"'
+
+[tasks.stage-totals]
+description = "Print the stage table of docs/layered-layout/stages added up over every type"
+run = "node tools/layered-layout/stage-totals.mjs docs/layered-layout/stages"
 
 [tasks.elk-survey]
 description = "Write docs/layered-layout/corpus-survey.md from the committed .elk.txt files"
@@ -145,6 +149,28 @@ run = 'dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/
 description = "Write the SVG STM draws for each corpus case to .artifacts/stm/svg"
 env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"'
+
+[tasks.stm-attribute-svg]
+description = "Write the SVG STM draws for each corpus case in the attribute output, SvgOutput.Attributes, to .artifacts/stm/attribute-svg"
+env = { STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg" }
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheAttributeOutputWhenAsked"'
+
+[tasks.same-picture]
+description = "Rasterize STM's stylesheet output and attribute output of each corpus case in Chromium, and fail when a case without markers or baseline attributes scores under 0.99"
+usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic. Each is drawn side by side whatever its score" default=""'
+env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg" }
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"',
+  'STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_SVG_DIR" "$STM_ATTRIBUTE_SVG_DIR" .artifacts/same-picture',
+]
+
+[tasks.cascade-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases AttributeOutputTests checks"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/cascade-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Cascade/cases.txt tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt",
+]
 
 [tasks.raster]
 description = "Rasterize mermaid.js's and STM's SVG of every corpus case, write corpus/l4/<type>.txt and the side-by-side images of failing cases"
@@ -232,6 +258,7 @@ run = [
 description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
+  "test -d site/public/playground/_framework || npm run playground --prefix site",
   "npm run dev --prefix site",
 ]
 
@@ -239,12 +266,17 @@ run = [
 description = "Build the documentation site into site/.vitepress/dist"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
+  "npm run playground --prefix site",
   "npm run build --prefix site",
 ]
 
+[tasks.site-playground]
+description = "Publish site/wasm, STM for the browser, into site/public/playground with the oracle's font, for the playground page"
+run = "npm run playground --prefix site"
+
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, and the playground's mermaid version"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs"
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"

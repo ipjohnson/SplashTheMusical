@@ -9,6 +9,20 @@ internal static class SvgDocuments
 {
 	public static string Write(Action<SvgWriter> write) => Checked(SvgWriter.Write(write, static (writer, write) => write(writer)));
 
+	/// <summary>Writes a document in <see cref="SvgOutput.Attributes"/>.</summary>
+	public static string WriteAttributes(Action<SvgWriter> write)
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+		var writer = new SvgWriter(buffer, SvgOutput.Attributes);
+		write(writer);
+		if (!writer.IsComplete)
+		{
+			throw new InvalidOperationException("The document has an element that was not ended.");
+		}
+
+		return Checked(Encoding.UTF8.GetString(buffer.WrittenSpan));
+	}
+
 	public static byte[] WriteBytes(Action<SvgWriter> write)
 	{
 		var buffer = new ArrayBufferWriter<byte>();

@@ -1,0 +1,57 @@
+namespace SplashTheMusical.Conformance;
+
+/// <summary>
+/// STM draws every corpus case it draws in the stylesheet output in <see cref="SvgOutput.Attributes"/> too, and the
+/// sanitizer keeps that output unchanged. It has no style element and no filter.
+/// </summary>
+public class AttributeOutputCorpusTests
+{
+	[Test]
+	public void EveryCaseDrawsInTheAttributeOutput()
+	{
+		var provider = new StmSvgs.AttributeOutput();
+		var stylesheet = new StmFactsProvider();
+		var problems = new List<string>();
+		var drawn = 0;
+		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
+		{
+			var source = CorpusComparison.Source(CorpusCheck.CorpusRoot, name);
+			var drawsWithStylesheet = stylesheet.Facts(source).Svg is not null;
+			string? svg;
+			try
+			{
+				svg = provider.Facts(source).Svg;
+			}
+			catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException)
+			{
+				problems.Add($"{name}: {e.Message}");
+				continue;
+			}
+
+			if (svg is null)
+			{
+				if (drawsWithStylesheet)
+				{
+					problems.Add($"{name}: drawn in the stylesheet output and not in the attribute output");
+				}
+
+				continue;
+			}
+
+			drawn++;
+			var sanitized = SvgSanitizer.SanitizeRendererOutput(svg);
+			if (sanitized.HasViolations || !ReferenceEquals(sanitized.Svg, svg))
+			{
+				problems.Add($"{name}: the sanitizer changed it ({string.Join(", ", sanitized.Violations)})");
+			}
+
+			if (svg.Contains("<style", StringComparison.Ordinal) || svg.Contains("<filter", StringComparison.Ordinal) || svg.Contains(" filter=", StringComparison.Ordinal))
+			{
+				problems.Add($"{name}: it has a style element or a filter");
+			}
+		}
+
+		Verify(() => drawn > 0);
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+	}
+}

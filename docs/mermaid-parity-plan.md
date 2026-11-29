@@ -13,7 +13,8 @@ The requirements, as given:
 1. A fully functioning C# implementation of the mermaid renderer.
 2. 100% native AOT compatible, and fast.
 3. A small, friendly set of classes that work well with dependency injection.
-4. A separate DependencyModule project that registers the library in DI.
+4. Registration of the library in DI, usable from any container. The requirement first asked for a separate
+   DependencyModule project. On 2026-11-29 the registration moved into the core as `Services.AddSplashTheMusical`.
 5. A process that keeps STM current with the latest mermaid.js.
 6. Three capabilities on one model: parse `.mmd`, render it, and generate `.mmd`.
 
@@ -117,7 +118,6 @@ the renderer draws it. Parse, render and generate therefore share one model and 
 src/
   SplashTheMusical/                    core: model, parsers, writers, config, themes, renderers
   SplashTheMusical.Layout/             graph layout engines, with no knowledge of Mermaid
-  SplashTheMusical.DependencyModule/   DI registration
   SplashTheMusical.Cli/                `stm` command, published with native AOT
 tools/
   oracle/                              Node: pinned mermaid.js, facts, boxes and raster extraction
@@ -129,7 +129,7 @@ tests/
 corpus/                                .mmd cases and committed oracle output
 ```
 
-The core has no package dependencies. Only `SplashTheMusical.DependencyModule` references DI packages.
+The core's only package dependency is `Microsoft.Extensions.DependencyInjection.Abstractions`.
 
 ### Document model
 
@@ -315,90 +315,36 @@ Rules for the API:
 - Exceptions follow Mermaider's shape: `MermaidParseException`, with `MermaidResourceLimitException` derived from it.
 - The public API is tracked by an API diff in CI, as Mermaider does.
 
-## 5. The DependencyModule project
+## 5. Dependency injection
 
-`SplashTheMusical.DependencyModule` registers the library and holds no logic. The facts below were read from
-ipjohnson/DependencyModules at `v1.7.0` and checked with a native AOT sample.
+`SplashTheMusical.Services` in the core registers the library and holds no logic. Its only package is
+`Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0, so a host on any container built on those abstractions
+can call it. A DependencyModules host imports it with `[ImportServices(typeof(SplashTheMusical.Services))]`.
 
-### Packages and names
+Until 2026-11-29 the registration was a DependencyModules 1.7.0 module in a separate `SplashTheMusical.DependencyModule`
+package. It moved into the core so that a host needs neither DependencyModules nor a second package.
 
-| Item | Value |
-|---|---|
-| Runtime package | `DependencyModules.Runtime` 1.7.0. It has the attributes, the interfaces and `AddModule`. It targets `net8.0` and `net10.0` and sets `IsAotCompatible` |
-| Generator package | `DependencyModules.SourceGenerator` 1.7.0. It runs only at compile time, and the project references it with `PrivateAssets="all"` |
-| Module attribute | `[DependencyModule]` in `DependencyModules.Runtime.Attributes`, on a `partial` class at namespace level |
-| Registration hook | `IServiceCollectionConfiguration.ConfigureServices(IServiceCollection)` in `DependencyModules.Runtime.Interfaces`. It runs after the module's generated registrations |
-| Load method | `services.AddModule<T>()` in `DependencyModules.Runtime`. `T` needs a parameterless constructor |
-| Generated attribute | `[SplashTheMusicalModule]`. Another module puts it on its class to depend on this one |
+### Registration
 
-The generator also writes `PopulateServiceCollection`, an `Equals` that compares only the module type, and the
-attribute's `GetModule`, which calls `new SplashTheMusicalModule()`. None of it uses reflection.
+`Services.AddSplashTheMusical(this IServiceCollection)` calls `TryAddSingleton` for `MermaidOptions`,
+`ITextMeasurer`, `IIconProvider`, `IThemeProvider`, `IMermaid`, `IMermaidParser`, `IMermaidRenderer` and
+`IMermaidWriter`, and adds each instance of `Mermaid.CoreModules` that is not registered yet. The three services
+resolve to the `IMermaid` instance. A factory builds `Mermaid`, so no constructor is chosen by reflection. It passes
+every `ILayoutEngine` in the container, and every `IDiagramModule` that is not one of `Mermaid.CoreModules`, because
+`Mermaid` adds the core modules itself. Every registration is a `TryAdd`, so a second call adds nothing.
 
-### Registering types from another assembly
-
-The service attributes (`[SingletonService]`, `[ScopedService]`, `[TransientService]`, `[CrossWireService]`) register
-only classes in the module's own project. The core has no attributes, so the module needs another route. There are
-three, and all three passed in the AOT sample:
-
-1. **Code in `ConfigureServices`.** The module implements `IServiceCollectionConfiguration` and calls `TryAddSingleton`
-   and `TryAddEnumerable` for each core type. Every type is named in one place.
-2. **A convention over the core assembly.** The module implements `IConventionModule` and writes
-   `conventions.RegisterAll<IDiagramModule>().InAssemblyOf<FlowchartModule>().Using(RegistrationType.TryEnumerable).AsSingleton()`.
-   The generator reads the statement at compile time and writes one registration per public class it finds.
-3. **Static factory methods in the module project.** Each method returns a core type and carries
-   `[SingletonService(Using = RegistrationType.Try)]`. This needs one method per service.
-
-STM uses option 1. AGENTS.md requires diagram modules to be listed explicitly, which rules out option 2 for
-`IDiagramModule`. A convention would also register any public implementation added to the core later, including
-ones not meant for DI. Option 3 spreads the registration type across attributes and adds a method per service.
+Each type is named in the method, because AGENTS.md requires diagram modules to be listed explicitly. A host's
+`ITextMeasurer` wins whether it is registered before or after the call: before through `TryAdd`, after because
+`GetService` gives the last registration. `ServicesTests` checks both orders.
 
 `MermaidOptions` is an immutable record with `init` properties, so an `Action<MermaidOptions>` cannot change it, and
 `IOptions<MermaidOptions>` does not fit. A configure step is a `Func<MermaidOptions, MermaidOptions>` that a host writes
-with `with`. `services.ConfigureMermaid(...)` registers one step, and `AddSplashTheMusical(...)` registers its argument
-as one. The module registers `MermaidOptions` as a singleton that runs every step in registration order from
-`MermaidOptions.Default`, so a step may come before or after the module. A host that registers its own
-`MermaidOptions` replaces the steps. I rejected a module constructor parameter. `GenerateUseMethod` does turn it into a
-working `AddX(Action<MermaidOptions>)` method, but the module then has no parameterless constructor, so `AddModule<T>()`
-fails, and the generated attribute cannot carry a delegate.
+with `with`. `services.ConfigureMermaid(...)` registers one step. `MermaidOptions` is a singleton that runs every step
+in registration order from `MermaidOptions.Default`, so a step may come before or after `AddSplashTheMusical`. A host
+that registers its own `MermaidOptions` replaces the steps.
 
-### The module
-
-`src/SplashTheMusical.DependencyModule/SplashTheMusicalModule.cs` is the module. Its `ConfigureServices` calls
-`TryAddSingleton` for `MermaidOptions`, `ITextMeasurer`, `IIconProvider`, `IThemeProvider`, `IMermaid`,
-`IMermaidParser`, `IMermaidRenderer` and `IMermaidWriter`, and `TryAddEnumerable` for each instance of
-`Mermaid.CoreModules`. The three services resolve to the `IMermaid` instance. A factory builds `Mermaid`, so no
-constructor is chosen by reflection. It passes every `ILayoutEngine` in the container, and every `IDiagramModule`
-that is not one of `Mermaid.CoreModules`, because `Mermaid` adds the core modules itself.
-
-A host's `ITextMeasurer` registered after the module wins too, because `GetService` gives the last registration.
-`DependencyModuleTests` checks both orders.
-
-`samples/SplashTheMusical.Sample` is a host that loads the module and renders `info`. CI publishes it with native AOT
-and runs it.
-
-### Behaviour the spike's sample checked
-
-The spike of #3 compiled a stand-in core assembly with no reference to DependencyModules. Its sample was a console app with `PublishAot`. It ran ten checks under JIT and again as the native binary, and all
-passed. The `dotnet publish` output had zero warnings.
-
-| Check | Result |
-|---|---|
-| Default registration | `IMermaid` resolves with the default options, `DefaultTextMeasurer` and both diagram modules |
-| Lifetime | `IMermaid` resolves to the same instance twice |
-| Host registers `ITextMeasurer` before the module | The host's measurer wins and there is one registration, because of `TryAdd` |
-| Host replaces `ITextMeasurer` after the module | `services.Replace(...)` leaves one registration, and `Mermaid` gets the host's measurer |
-| Module added three times, by `AddModule` twice and `AddSplashTheMusical` once | Two diagram modules and one `IMermaid` registration. Each `AddModule` call loads the module again, so `TryAdd` is what prevents duplicates |
-| Host adds an `IDiagramModule` | `Mermaid` gets the host's module and both core modules |
-| `AddSplashTheMusical(o => o.Theme = "dark")` | `Mermaid` sees `dark` |
-| `services.Configure<MermaidOptions>(...)` after the module | `Mermaid` sees the configured value |
-| Convention with `InAssemblyOf<FlowchartModule>()` | Registers both core diagram modules |
-| Host module with `[SplashTheMusicalModule]` | Loading the host module loads this one |
-
-The spike used `IOptions<MermaidOptions>` and an `Action<MermaidOptions>` against a stand-in whose options were
-mutable. The real `MermaidOptions` is immutable, so the project uses the configure steps described above.
-
-The generator package reached the spike's console app through the project reference. The project sets
-`PrivateAssets="all"` on it, so a host that writes its own `[DependencyModule]` references the generator itself.
+`samples/SplashTheMusical.Sample` is a host that calls `AddSplashTheMusical` and renders `info`. CI publishes it with
+native AOT and runs it.
 
 ## 6. AOT, performance and size
 
@@ -531,7 +477,7 @@ Estimate for STM at 1.0, in lines of C#:
 | Renderers, shapes and looks | 25,000 to 30,000 | Mermaider's renderers are 16,800 lines without mermaid's shape set or looks |
 | Layout assembly | 35,000 to 45,000 | The ports below come to 33,500 lines of source code. `Sugiyama` and the per-type arithmetic layouts come on top |
 | Text tables, icons, limits, sanitizer | about 4,000 plus data | |
-| DependencyModule and CLI | under 1,000 | |
+| DI registration and CLI | under 1,000 | |
 | **Product code** | **105,000 to 140,000** | Mermaid's own source is 117,000 lines |
 | Tests and harness | 30,000 to 40,000, plus about 3,000 lines of Node | |
 | Corpus | 4,400 cases today, with two committed oracle files per case | |
@@ -700,7 +646,7 @@ Each phase ends when its exit criteria hold on JIT and on native AOT.
 | Phase | Work | Exit criteria |
 |---|---|---|
 | 0. Harness | Repository, build, CI. Oracle, corpus, comparer, ledger and report. A stub STM that refuses everything | The report runs in CI and shows 0%. The oracle output is reproducible |
-| 1. Core | Lexing helpers, `MermaidDocument`, config, front matter, directives, themes, text measurement, `SvgWriter`, the three services, the DependencyModule project, the CLI, AOT and benchmark gates | Theme and config tests pass against the oracle dumps. An empty diagram renders through DI on native AOT |
+| 1. Core | Lexing helpers, `MermaidDocument`, config, front matter, directives, themes, text measurement, `SvgWriter`, the three services, the DI registration, the CLI, AOT and benchmark gates | Theme and config tests pass against the oracle dumps. An empty diagram renders through DI on native AOT |
 | 2. Flowchart | Flowchart end to end, with the dagre port, all shapes, subgraphs, Markdown strings and styling | Flowchart meets the definition of done of [adding-a-diagram-type.md](adding-a-diagram-type.md): L0 at 100%, every L1 to L3 difference in the ledger with an issue, L4 outcomes committed, and the round-trip tests pass. This phase proves the design |
 | 3. Graph types | State, class, ER, requirement, block, C4 | Each type meets its targets |
 | 4. Sequence types | Sequence and ZenUML | Each type meets its targets |
@@ -735,8 +681,8 @@ lists the files parallel types share.
    `ParseOptions.Lenient` mode could keep that behaviour.
 4. **Math.** KaTeX labels need a math typesetter. The options are to leave them out, to draw the source text, or to
    add a typesetter as a separate package.
-5. **DependencyModule.** Settled. The module is built on DependencyModules 1.7.0, and section 5 has the confirmed
-   names.
+5. **Dependency injection.** Settled on 2026-11-29. `Services.AddSplashTheMusical` in the core registers the library,
+   as section 5 describes.
 6. **Target frameworks.** This plan targets `net10.0` only.
 7. **Names.** Package ids, the root namespace and the CLI command name are placeholders here.
 8. **Default layout.** Settled on 2026-11-20. At 12.3.0 the top-level `layout` default is `elk`, so flowchart, class,

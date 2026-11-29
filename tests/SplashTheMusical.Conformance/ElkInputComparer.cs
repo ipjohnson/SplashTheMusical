@@ -61,10 +61,10 @@ internal static class ElkInputComparer
 		return outcomes;
 	}
 
-	/// <summary>How many recordings of the five types <see cref="Run"/> leaves out for the hand-drawn look.</summary>
-	public static int HandDrawnCount(string corpus) =>
+	/// <summary>How many recordings of <paramref name="type"/> <see cref="Run"/> leaves out for the hand-drawn look.</summary>
+	public static int HandDrawnCount(string corpus, string type) =>
 		ElkRecords.Files(corpus)
-			.Where(file => Types.Contains(file[..file.IndexOf('/', StringComparison.Ordinal)]))
+			.Where(file => Types.Contains(type) && file.StartsWith(type + "/", StringComparison.Ordinal))
 			.Count(file => IsHandDrawn(corpus, file[..^".elk.txt".Length]));
 
 	/// <summary>

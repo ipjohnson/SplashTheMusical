@@ -12,14 +12,16 @@ public class StateRoundTripTests
 		var problems = new List<string>();
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
 		{
-			if (!OracleFiles.Read(CorpusCheck.CorpusRoot, name).Accepted)
+			var oracle = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
+			if (!oracle.Accepted || !oracle.Facts.Contains("type\tstateDiagram"))
 			{
 				continue;
 			}
 
 			var source = CorpusComparison.Source(CorpusCheck.CorpusRoot, name);
-			if (!Mermaid.Default.TryParse(source, out var parsed, out _) || parsed is not StateDocument document)
+			if (!Mermaid.Default.TryParse(source, out var parsed, out var parseDiagnostics) || parsed is not StateDocument document)
 			{
+				problems.Add($"{name}: mermaid.js accepts it as a state diagram, stm does not: {string.Join("; ", parseDiagnostics)}");
 				continue;
 			}
 
@@ -41,7 +43,7 @@ public class StateRoundTripTests
 		}
 
 		Verify(!problems.Any(), $"{string.Join("\n\n", problems)}");
-		Verify(() => checkedCases == 285);
+		Verify(() => checkedCases > 0);
 	}
 }
 

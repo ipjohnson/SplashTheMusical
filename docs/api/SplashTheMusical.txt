@@ -53,6 +53,7 @@ public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public MermaidOptions()
   public MermaidValue? SiteConfig { get; init; }
   public ResourceLimits Limits { get; init; }
+  public SvgOutput Output { get; init; }
   public bool AllowRemoteImages { get; init; }
   public static MermaidOptions Default { get; }
 public class MermaidParseException : Exception
@@ -102,6 +103,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()
   public ResourceLimits? Limits { get; init; }
+  public SvgOutput? Output { get; init; }
   public bool? AllowRemoteImages { get; init; }
   public string? SvgId { get; init; }
 public sealed record ResourceLimits : IEquatable<ResourceLimits>
@@ -120,6 +122,13 @@ public sealed record ResourceLimits : IEquatable<ResourceLimits>
 public enum SanitizeMode : int
   Block = 1
   Strip = 0
+public static class Services
+  public static IServiceCollection ConfigureMermaid(IServiceCollection collection, Func<MermaidOptions, MermaidOptions> configure)
+  public static void AddSplashTheMusical(IServiceCollection collection)
+public sealed record SvgOutput : IEquatable<SvgOutput>
+  public override string ToString()
+  public static SvgOutput Attributes { get; }
+  public static SvgOutput Stylesheet { get; }
 public sealed record SvgSanitizeResult : IEquatable<SvgSanitizeResult>
   public SvgSanitizeResult()
   public required IReadOnlyList<SvgViolation> Violations { get; init; }
@@ -1533,6 +1542,56 @@ public sealed class PieSection
   public double Value { get; set; }
   public string Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.Quadrant
+public sealed class QuadrantAxis : QuadrantStatement
+  public QuadrantAxis(QuadrantAxisKind axis, string start)
+  public QuadrantAxisKind Axis { get; }
+  public bool Arrow { get; init; }
+  public string Start { get; }
+  public string? End { get; init; }
+public enum QuadrantAxisKind : int
+  X = 0
+  Y = 1
+public sealed class QuadrantBuilder
+  public QuadrantBuilder Point(string text, double x, double y, params string[] styles)
+  public QuadrantBuilder Point(string text, string? className, double x, double y, params string[] styles)
+  public QuadrantBuilder Quadrant(int quadrant, string text)
+  public QuadrantBuilder XAxis(string left, string? right = null)
+  public QuadrantBuilder YAxis(string bottom, string? top = null)
+  public QuadrantBuilder(string? title = null)
+  public QuadrantDocument Build()
+public sealed class QuadrantClassDef : QuadrantStatement
+  public List<string> Styles { get; }
+  public QuadrantClassDef(string name, List<string> styles)
+  public string Name { get; }
+public sealed class QuadrantDocument : MermaidDocument
+  public List<QuadrantStatement> Statements { get; init; }
+  public QuadrantDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class QuadrantLabel : QuadrantStatement
+  public QuadrantLabel(int quadrant, string text)
+  public int Quadrant { get; }
+  public string Text { get; }
+public sealed class QuadrantLayout : DiagramLayout
+public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
+  public QuadrantModule()
+  public override QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override QuadrantLayout Layout(QuadrantDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(QuadrantDocument document, StringBuilder output)
+public sealed class QuadrantPoint : QuadrantStatement
+  public List<string> Styles { get; init; }
+  public QuadrantPoint(string text, string x, string y)
+  public string Text { get; }
+  public string X { get; }
+  public string Y { get; }
+  public string? ClassName { get; init; }
+public abstract class QuadrantStatement
+  protected QuadrantStatement()
+
 namespace SplashTheMusical.Diagrams.Requirement
 public sealed class RequirementBuilder
   public RequirementBuilder Element(string name, string? type = null, string? docRef = null)
@@ -1852,6 +1911,63 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.XyChart
+public sealed class XyChartAxis : XyChartStatement
+  public List<string>? Categories { get; set; }
+  public XyChartAxis(XyChartAxisKind axis)
+  public XyChartAxisKind Axis { get; }
+  public XyChartRange? Range { get; set; }
+  public string? Title { get; set; }
+public enum XyChartAxisKind : int
+  X = 0
+  Y = 1
+public sealed class XyChartBuilder
+  public XyChartBuilder Bar(string? title, params double[] values)
+  public XyChartBuilder Line(string? title, params double[] values)
+  public XyChartBuilder XAxis(string? title, params string[] categories)
+  public XyChartBuilder XAxisRange(string? title, double min, double max)
+  public XyChartBuilder YAxis(string title)
+  public XyChartBuilder YAxis(string? title, double min, double max)
+  public XyChartBuilder(string? title = null, XyChartOrientation? orientation = null)
+  public XyChartDocument Build()
+public sealed class XyChartDocument : MermaidDocument
+  public List<XyChartStatement> Statements { get; init; }
+  public XyChartDocument()
+  public XyChartOrientation? Orientation { get; set; }
+  public bool Beta { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class XyChartLayout : DiagramLayout
+  public XyChartLayout()
+public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
+  public XyChartModule()
+  public override XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override XyChartLayout Layout(XyChartDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(XyChartDocument document, StringBuilder output)
+public enum XyChartOrientation : int
+  Horizontal = 1
+  Vertical = 0
+public sealed class XyChartPlot : XyChartStatement
+  public List<XyChartPoint> Points { get; init; }
+  public XyChartPlot(XyChartPlotKind kind)
+  public XyChartPlotKind Kind { get; }
+  public string? Title { get; set; }
+public enum XyChartPlotKind : int
+  Bar = 1
+  Line = 0
+public readonly record struct XyChartPoint : IEquatable<XyChartPoint>
+  public XyChartPoint(double Value, string? Label = null)
+  public double Value { get; init; }
+  public string? Label { get; init; }
+public readonly record struct XyChartRange : IEquatable<XyChartRange>
+  public XyChartRange(double Min, double Max)
+  public double Max { get; init; }
+  public double Min { get; init; }
+public abstract class XyChartStatement
+
 namespace SplashTheMusical.Diagrams.ZenUml
 public sealed class ZenUmlAlt : ZenUmlStatement
   public List<ZenUmlBranch> ElseIfs { get; init; }
@@ -2015,6 +2131,11 @@ public sealed class SvgWriter
   public void WriteText(ReadOnlySpan<char> text)
 
 namespace SplashTheMusical.Text
+public sealed class FontFileTextMeasurer : ITextMeasurer
+  public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
+  public static FontFileTextMeasurer FromBytes(string family, params IEnumerable<byte[]> fontFiles)
+  public static FontFileTextMeasurer FromStreams(string family, params IEnumerable<Stream> fontFiles)
+  public string Family { get; }
 public readonly record struct FontSpec : IEquatable<FontSpec>
   public FontSpec(string Family, double Size, int Weight = 400, FontStyle Style = 0)
   public FontStyle Style { get; init; }

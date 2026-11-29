@@ -1,4 +1,6 @@
 using System.Buffers;
+using System.Collections.Frozen;
+using System.Globalization;
 using System.Text;
 
 namespace SplashTheMusical.Rendering;
@@ -11,8 +13,17 @@ namespace SplashTheMusical.Rendering;
 /// rule, leave the SVG's scope or load a resource. Numbers are written as JavaScript writes them, whatever the culture.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The writer writes one <c>svg</c> document at a time. Once the root element ends it can start the next. Writing to a
 /// buffer with room for the output allocates nothing, except for <see cref="WriteStyle"/>.
+/// </para>
+/// <para>
+/// In <see cref="SvgOutput.Attributes"/>, which <see cref="Mermaid"/> gives it, the writer writes no stylesheet. It
+/// holds each start tag until its first child, its text or its end, matches the element against the rules
+/// <see cref="WriteStyle"/> was given, and writes the styles as presentation attributes. It writes no <c>filter</c>
+/// and refuses an element or attribute outside <see cref="SvgValues.AttributeOutputElements"/> and
+/// <see cref="SvgValues.AttributeOutputAttributes"/>.
+/// </para>
 /// </remarks>
 public sealed class SvgWriter
 {
@@ -20,6 +31,19 @@ public sealed class SvgWriter
 
 	private static readonly SearchValues<char> AttributeEscapes = SearchValues.Create(Escapes("&<>\"\t\n\r"));
 
+	// Written as they are in the attribute output until steps 3 and 4 of docs/looks-and-svg-writers.md draw markers as
+	// shapes and fold the baseline attributes and a dy in em into y.
+	private static readonly FrozenSet<string> PendingAttributes = FrozenSet.Create(
+		StringComparer.Ordinal,
+		"marker-start", "marker-mid", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient", "dominant-baseline",
+		"alignment-baseline");
+
+	// Taken by the cascade and not written as they are: filter by decision 2, font-style because flutter_svg draws it
+	// upright, color as the colour of each currentColor, and stroke-dashoffset folded into stroke-dasharray.
+	private static readonly FrozenSet<string> ResolvedAttributes = FrozenSet.Create(StringComparer.Ordinal, "filter", "font-style", "color", "stroke-dashoffset");
+
+	// In the attribute output, an AttributeOutput that holds the mode's state, so the stylesheet output's writer has no
+	// field more than it had.
 	private readonly IBufferWriter<byte> _output;
 	private string[] _elements = new string[16];
 	private string[] _attributes = new string[16];
@@ -33,6 +57,16 @@ public sealed class SvgWriter
 	{
 		ArgumentNullException.ThrowIfNull(output);
 		_output = output;
+	}
+
+	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput)
+		: this(output)
+	{
+		ArgumentNullException.ThrowIfNull(svgOutput);
+		if (svgOutput.PresentationAttributes)
+		{
+			_output = new AttributeOutput(output);
+		}
 	}
 
 	/// <summary>Whether every element the writer started has ended.</summary>
@@ -77,6 +111,12 @@ public sealed class SvgWriter
 		if (_depth > 0 && _elements[_depth - 1] is "title" or "desc")
 		{
 			throw new InvalidOperationException($"<{_elements[_depth - 1]}> holds only text.");
+		}
+
+		if (_output is AttributeOutput styles)
+		{
+			StartStyledElement(styles, name);
+			return;
 		}
 
 		CloseStartTag();
@@ -152,6 +192,12 @@ public sealed class SvgWriter
 			throw new ArgumentException("The image is not a data URI the sanitizer keeps, or an allowed remote URL.", nameof(href));
 		}
 
+		if (_output is AttributeOutput styles)
+		{
+			WriteStyledImage(styles, href, width, height, transform);
+			return;
+		}
+
 		CloseStartTag();
 		_output.Write("<image href=\""u8);
 		WriteEscaped(href, AttributeEscapes);
@@ -216,6 +262,22 @@ public sealed class SvgWriter
 			throw new InvalidOperationException("Text must be inside an element.");
 		}
 
+		if (_output is AttributeOutput styles)
+		{
+			if (_depth == 1)
+			{
+				ReleaseRoot(styles);
+			}
+
+			CloseStartTag();
+			if (styles.SkipDepth < 0)
+			{
+				WriteEscaped(text, TextEscapes);
+			}
+
+			return;
+		}
+
 		CloseStartTag();
 		WriteEscaped(text, TextEscapes);
 	}
@@ -227,6 +289,12 @@ public sealed class SvgWriter
 		if (_depth == 0)
 		{
 			throw new InvalidOperationException("No element is open.");
+		}
+
+		if (_output is AttributeOutput styles)
+		{
+			EndStyledElement(styles);
+			return;
 		}
 
 		var name = _elements[--_depth];
@@ -267,6 +335,22 @@ public sealed class SvgWriter
 		if (_styleWritten)
 		{
 			throw new InvalidOperationException("The document already has a style element.");
+		}
+
+		if (_output is AttributeOutput styles)
+		{
+			if (!CssText.IsIdentifier(_rootId))
+			{
+				throw new ArgumentException($"'{_rootId}' is not a CSS identifier.", nameof(rules));
+			}
+
+			// The style element is in the stylesheet output's document, so it is a sibling for the selectors.
+			styles.Styles.SetRules(_rootId, rules);
+			new CssElement("style", styles.Nodes[0]).End();
+			_styleWritten = true;
+			ReleaseRoot(styles);
+			CloseStartTag();
+			return;
 		}
 
 		var text = StyleText(_rootId, rules);
@@ -375,6 +459,18 @@ public sealed class SvgWriter
 		}
 
 		_attributes[_attributeCount++] = name;
+		if (_output is AttributeOutput styles)
+		{
+			if (styles.SkipDepth < 0 && !SvgValues.AttributeOutputAttributes.Contains(name) && !SvgValues.IsDataOrAriaName(name)
+				&& !PendingAttributes.Contains(name) && !ResolvedAttributes.Contains(name))
+			{
+				throw new ArgumentException($"'{name}' is not an attribute of the attribute output.", nameof(name));
+			}
+
+			styles.Nodes[_depth - 1].Attributes.Add(new(name, value.ToString()));
+			return _depth == 1 && name == "id";
+		}
+
 		_output.Write(" "u8);
 		WriteAscii(name);
 		_output.Write("=\""u8);
@@ -387,9 +483,195 @@ public sealed class SvgWriter
 	{
 		if (_startTagOpen)
 		{
-			_output.Write(">"u8);
 			_startTagOpen = false;
+			if (_output is AttributeOutput styles)
+			{
+				WriteStyledStartTag(styles, _depth - 1, selfClosing: false);
+			}
+			else
+			{
+				_output.Write(">"u8);
+			}
 		}
+	}
+
+	private void StartStyledElement(AttributeOutput styles, string name)
+	{
+		if (_depth == 0)
+		{
+			_rootId = null;
+			_styleWritten = false;
+			styles.SkipDepth = -1;
+			styles.ClipCount = 0;
+			styles.Styles.Reset();
+		}
+
+		// The root's start tag waits through title and desc for the rules, because the root rule styles the root.
+		if (_depth == 1 && !_styleWritten && name is "title" or "desc")
+		{
+			if (_startTagOpen)
+			{
+				_startTagOpen = false;
+				styles.RootWaiting = true;
+				styles.Target = styles.Waiting ??= new ArrayBufferWriter<byte>();
+			}
+		}
+		else
+		{
+			ReleaseRoot(styles);
+			CloseStartTag();
+		}
+
+		if (styles.SkipDepth < 0 && name == "filter")
+		{
+			styles.SkipDepth = _depth;
+		}
+		else if (styles.SkipDepth < 0 && name != "marker" && !SvgValues.AttributeOutputElements.Contains(name))
+		{
+			throw new ArgumentException($"<{name}> is not an element of the attribute output.", nameof(name));
+		}
+
+		if (_depth == _elements.Length)
+		{
+			Array.Resize(ref _elements, _depth * 2);
+		}
+
+		if (_depth == styles.Nodes.Length)
+		{
+			Array.Resize(ref styles.Nodes, _depth * 2);
+			Array.Resize(ref styles.OutputNames, _depth * 2);
+		}
+
+		styles.Nodes[_depth] = new CssElement(name, _depth == 0 ? null : styles.Nodes[_depth - 1]);
+		_elements[_depth++] = name;
+		_startTagOpen = true;
+		_attributeCount = 0;
+	}
+
+	private void EndStyledElement(AttributeOutput styles)
+	{
+		if (_depth == 1)
+		{
+			ReleaseRoot(styles);
+		}
+
+		var depth = _depth - 1;
+		if (_startTagOpen)
+		{
+			_startTagOpen = false;
+			WriteStyledStartTag(styles, depth, selfClosing: true);
+		}
+		else if (styles.SkipDepth < 0)
+		{
+			_output.Write("</"u8);
+			WriteAscii(styles.OutputNames[depth]);
+			_output.Write(">"u8);
+		}
+
+		styles.Nodes[depth].End();
+		_depth = depth;
+		if (styles.SkipDepth == depth)
+		{
+			styles.SkipDepth = -1;
+		}
+	}
+
+	// Matches the element at depth against the rules and writes its start tag with the attributes the cascade gives. An
+	// element inside a skipped filter is matched by nothing and written as nothing, but stays a sibling for selectors.
+	private void WriteStyledStartTag(AttributeOutput styles, int depth, bool selfClosing)
+	{
+		var node = styles.Nodes[depth];
+		node.Complete();
+		if (styles.SkipDepth >= 0)
+		{
+			return;
+		}
+
+		var resolved = styles.Resolved;
+		resolved.Clear();
+		var name = styles.Styles.Resolve(node, resolved, out var clip);
+		styles.OutputNames[depth] = name;
+		if (clip is { } box)
+		{
+			// A nested svg clips its content to its viewport, and the g written in its place does that with a clipPath.
+			var id = string.Create(CultureInfo.InvariantCulture, $"{_rootId}-viewport-{++styles.ClipCount}");
+			_output.Write("<clipPath"u8);
+			WriteRawAttribute("id", id);
+			_output.Write("><rect"u8);
+			WriteRawAttribute("x", JsNumber.ToString(box.X));
+			WriteRawAttribute("y", JsNumber.ToString(box.Y));
+			WriteRawAttribute("width", JsNumber.ToString(box.Width));
+			WriteRawAttribute("height", JsNumber.ToString(box.Height));
+			_output.Write("/></clipPath>"u8);
+			resolved.Add(new("clip-path", "url(#" + id + ")"));
+		}
+
+		_output.Write("<"u8);
+		WriteAscii(name);
+		if (depth == 0)
+		{
+			_output.Write(" xmlns=\"http://www.w3.org/2000/svg\""u8);
+		}
+
+		foreach (var (attribute, value) in resolved)
+		{
+			// The cascade writes only values of the allowlists' grammars. This holds it to them.
+			if (!SvgValues.IsAllowedValue(attribute, value))
+			{
+				throw new InvalidOperationException($"The attribute output gave '{attribute}' a value SvgWriter does not write.");
+			}
+
+			WriteRawAttribute(attribute, value);
+		}
+
+		_output.Write(selfClosing ? "/>"u8 : ">"u8);
+	}
+
+	// Writes the root's start tag, then the title and desc written while it waited.
+	private void ReleaseRoot(AttributeOutput styles)
+	{
+		if (!styles.RootWaiting)
+		{
+			return;
+		}
+
+		styles.RootWaiting = false;
+		styles.Target = styles.Document;
+		WriteStyledStartTag(styles, 0, selfClosing: false);
+		styles.Document.Write(styles.Waiting!.WrittenSpan);
+		styles.Waiting.Clear();
+	}
+
+	private void WriteStyledImage(AttributeOutput styles, string href, double width, double height, string transform)
+	{
+		ReleaseRoot(styles);
+		CloseStartTag();
+		var image = new CssElement("image", styles.Nodes[_depth - 1]);
+		image.Complete();
+		image.End();
+		if (styles.SkipDepth >= 0)
+		{
+			return;
+		}
+
+		// flutter_svg draws a PNG image. An SVG image is written as it is until the attribute output draws it from its
+		// content.
+		_output.Write("<image"u8);
+		WriteRawAttribute("href", href);
+		WriteRawAttribute("width", JsNumber.ToString(width));
+		WriteRawAttribute("height", JsNumber.ToString(height));
+		WriteRawAttribute("preserveAspectRatio", "none");
+		WriteRawAttribute("transform", transform);
+		_output.Write("/>"u8);
+	}
+
+	private void WriteRawAttribute(string name, string value)
+	{
+		_output.Write(" "u8);
+		WriteAscii(name);
+		_output.Write("=\""u8);
+		WriteEscaped(value, AttributeEscapes);
+		_output.Write("\""u8);
 	}
 
 	// Names come from the allowlists, so every character is ASCII.
@@ -456,5 +738,28 @@ public sealed class SvgWriter
 		}
 
 		return builder.Append('￾').Append('￿').ToString();
+	}
+
+	// The attribute output: the writer's output, which writes to the document, or to Waiting while the root's start tag
+	// waits through title and desc for the rules. It holds the cascade, the elements and output names by depth, and the
+	// depth of the filter whose content it skips.
+	private sealed class AttributeOutput(IBufferWriter<byte> document) : IBufferWriter<byte>
+	{
+		public readonly AttributeStyles Styles = new();
+		public readonly IBufferWriter<byte> Document = document;
+		public readonly List<KeyValuePair<string, string>> Resolved = [];
+		public IBufferWriter<byte> Target = document;
+		public CssElement[] Nodes = new CssElement[16];
+		public string[] OutputNames = new string[16];
+		public int SkipDepth = -1;
+		public int ClipCount;
+		public bool RootWaiting;
+		public ArrayBufferWriter<byte>? Waiting;
+
+		public void Advance(int count) => Target.Advance(count);
+
+		public Memory<byte> GetMemory(int sizeHint = 0) => Target.GetMemory(sizeHint);
+
+		public Span<byte> GetSpan(int sizeHint = 0) => Target.GetSpan(sizeHint);
 	}
 }

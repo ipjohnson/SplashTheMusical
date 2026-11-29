@@ -1,10 +1,8 @@
-using DependencyModules.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical;
-using SplashTheMusical.DependencyModule;
 
 var services = new ServiceCollection();
-services.AddModule<SplashTheMusicalModule>();
+services.AddSplashTheMusical();
 using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
 var svg = provider.GetRequiredService<IMermaid>().RenderSvg("info");
