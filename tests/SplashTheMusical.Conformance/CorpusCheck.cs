@@ -37,11 +37,14 @@ internal static class CorpusCheck
 		return json.RootElement.GetProperty("devDependencies").GetProperty("mermaid").GetString()!;
 	}
 
-	/// <summary>Every case of a corpus folder, as a path relative to it without the .mmd extension.</summary>
+	/// <summary>
+	/// Every case of a corpus folder, as a path relative to it without the .mmd extension, with <c>/</c> between folders on
+	/// every platform.
+	/// </summary>
 	public static IReadOnlyList<string> Cases(string corpus) =>
 		[.. Directory
 			.EnumerateFiles(corpus, "*.mmd", SearchOption.AllDirectories)
-			.Select(f => Path.GetRelativePath(corpus, f)[..^".mmd".Length])
+			.Select(f => Path.GetRelativePath(corpus, f)[..^".mmd".Length].Replace('\\', '/'))
 			.Order(StringComparer.Ordinal)];
 
 	/// <summary>The first 16 hex digits of the SHA-256 of a case's text with CRLF folded to LF, as the oracle writes it.</summary>
