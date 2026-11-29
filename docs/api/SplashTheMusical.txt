@@ -1801,6 +1801,124 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.ZenUml
+public sealed class ZenUmlAlt : ZenUmlStatement
+  public List<ZenUmlBranch> ElseIfs { get; init; }
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlAlt()
+  public ZenUmlBranch? Else { get; init; }
+  public string? Condition { get; init; }
+public sealed class ZenUmlAssignment
+  public ZenUmlAssignment(string assignee)
+  public string Assignee { get; }
+  public string? Type { get; init; }
+public sealed class ZenUmlAsyncMessage : ZenUmlStatement
+  public ZenUmlAsyncMessage()
+  public bool Reply { get; init; }
+  public string? Content { get; init; }
+  public string? From { get; init; }
+  public string? FromEmoji { get; init; }
+  public string? To { get; init; }
+  public string? ToEmoji { get; init; }
+public sealed class ZenUmlBranch
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlBranch()
+  public string? Condition { get; init; }
+public sealed class ZenUmlBuilder
+  public ZenUmlBuilder Call(string? from, string to, string signature)
+  public ZenUmlBuilder Divider(string text)
+  public ZenUmlBuilder Message(string from, string to, string text)
+  public ZenUmlBuilder Participant(string name, string? type = null, string? label = null, string? color = null)
+  public ZenUmlBuilder Return(string expression)
+  public ZenUmlBuilder Title(string title)
+  public ZenUmlBuilder()
+  public ZenUmlDocument Build()
+public sealed class ZenUmlCreation : ZenUmlStatement
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlAssignment? Assignment { get; init; }
+  public ZenUmlCreation()
+  public string? Constructor { get; init; }
+  public string? Parameters { get; init; }
+public abstract class ZenUmlDeclaration
+  protected ZenUmlDeclaration()
+public sealed class ZenUmlDivider : ZenUmlStatement
+  public ZenUmlDivider(string text)
+  public string Text { get; }
+public sealed class ZenUmlDocument : MermaidDocument
+  public List<ZenUmlDeclaration> Declarations { get; init; }
+  public List<ZenUmlStatement> Statements { get; init; }
+  public ZenUmlDocument()
+  public ZenUmlStarter? Starter { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class ZenUmlFragment : ZenUmlStatement
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlFragment(ZenUmlFragmentKind kind)
+  public ZenUmlFragmentKind Kind { get; }
+  public string? Condition { get; init; }
+public enum ZenUmlFragmentKind : int
+  Critical = 3
+  Loop = 0
+  Opt = 1
+  Par = 2
+  Section = 4
+public sealed class ZenUmlGroup : ZenUmlDeclaration
+  public List<ZenUmlParticipant>? Participants { get; init; }
+  public ZenUmlGroup()
+  public string? Name { get; init; }
+public sealed class ZenUmlLayout : DiagramLayout
+  public ZenUmlLayout()
+public sealed class ZenUmlMessage : ZenUmlStatement
+  public List<ZenUmlStatement>? Statements { get; init; }
+  public ZenUmlAssignment? Assignment { get; init; }
+  public ZenUmlMessage()
+  public string? From { get; init; }
+  public string? FromEmoji { get; init; }
+  public string? Signature { get; init; }
+  public string? To { get; init; }
+  public string? ToEmoji { get; init; }
+public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
+  public ZenUmlModule()
+  public override ZenUmlDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override ZenUmlLayout Layout(ZenUmlDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(ZenUmlDocument document, ZenUmlLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(ZenUmlDocument document, StringBuilder output)
+public sealed class ZenUmlParticipant : ZenUmlDeclaration
+  public ZenUmlParticipant(string? name)
+  public string? Color { get; init; }
+  public string? Emoji { get; init; }
+  public string? Label { get; init; }
+  public string? Name { get; }
+  public string? Stereotype { get; init; }
+  public string? Type { get; init; }
+  public string? Width { get; init; }
+public sealed class ZenUmlRef : ZenUmlStatement
+  public ZenUmlRef(string text)
+  public string Text { get; }
+public sealed class ZenUmlReturn : ZenUmlStatement
+  public ZenUmlReturn()
+  public string? Expression { get; init; }
+public sealed class ZenUmlReturnMessage : ZenUmlStatement
+  public ZenUmlReturnMessage(string from)
+  public string From { get; }
+  public string? Content { get; init; }
+  public string? FromEmoji { get; init; }
+  public string? To { get; init; }
+  public string? ToEmoji { get; init; }
+public sealed class ZenUmlStarter
+  public ZenUmlStarter()
+  public string? Name { get; init; }
+public abstract class ZenUmlStatement
+  protected ZenUmlStatement()
+  public string? Comment { get; init; }
+public sealed class ZenUmlTry : ZenUmlStatement
+  public List<ZenUmlBranch> Catches { get; init; }
+  public List<ZenUmlStatement> Statements { get; init; }
+  public List<ZenUmlStatement>? Finally { get; init; }
+  public ZenUmlTry()
+
 namespace SplashTheMusical.Icons
 public interface IIconProvider
   public MermaidIcon? GetIcon(string name)
