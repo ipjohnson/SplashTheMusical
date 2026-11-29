@@ -139,6 +139,26 @@ public class StateRenderTests
 		}
 	}
 
+	[Test]
+	[Arguments("neo", null, "#ffffff", "#000000", "#28253D")]
+	[Arguments("classic", "default", "#ECECFF", "#333333", "#9370DB")]
+	[Arguments("neo", "redux-dark", "#111113", "#cccccc", "#FFFFFF")]
+	public void TheEndStateIsARingWithAFilledDot(string look, string? theme, string ring, string lineColor, string dot)
+	{
+		// The fills and strokes mermaid.js gives roughjs, as in corpus/state's oracle SVGs of these looks and themes.
+		var themeLine = theme is null ? "" : $"  theme: {theme}\n";
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
+			$"---\nconfig:\n  look: {look}\n{themeLine}---\nstateDiagram-v2\n  [*] --> Running\n  state f <<fork>>\n  Running --> f\n  f --> [*]\n"));
+
+		Verify(svg.Contains(
+			$"<g class=\"outer-path\"><circle cx=\"0\" cy=\"0\" r=\"7\" fill=\"{ring}\" stroke=\"{lineColor}\" stroke-width=\"2\"/>"
+				+ $"<circle cx=\"0\" cy=\"0\" r=\"2.5\" fill=\"{dot}\" stroke=\"{dot}\" stroke-width=\"2\"/></g>",
+			StringComparison.Ordinal));
+		Verify(svg.Contains(
+			$"<path d=\"M-35,-5 L35,-5 L35,5 L-35,5 Z\" fill=\"{lineColor}\" stroke=\"{lineColor}\" stroke-width=\"1.3\"/>",
+			StringComparison.Ordinal), $"the fork bar is filled with lineColor");
+	}
+
 	private static StateLayout Layout(string source)
 	{
 		var document = (StateDocument)Mermaid.Default.Parse(source);

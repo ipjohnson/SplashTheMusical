@@ -157,6 +157,14 @@ usage = 'arg "<cases>" help="Comma-separated case names, such as flowchart/basic
 depends = ["stm-svg", "corpus-oracle"]
 run = 'STM_RASTER_CASES="${usage_cases}" node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg .artifacts/screenshots/l4 .artifacts/screenshots .artifacts/corpus/raster'
 
+[tasks.flutter-probe]
+description = "Draw a folder of SVG files through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
+usage = '''
+arg "<svg>" help="Folder of .svg files"
+arg "[png]" help="Folder the PNGs flutter_svg draws go to" default=".artifacts/flutter-probe/png"
+'''
+run = 'bash tools/flutter-svg-probe/check.sh "${usage_svg}" "${usage_png}"'
+
 [tasks.oracle-roundtrip]
 description = "Write STM's text of every accepted corpus case and of random documents, run the oracle on it, and fail when mermaid.js reads a case differently or refuses one"
 env = { STM_ROUNDTRIP_DIR = "{{config_root}}/.artifacts/roundtrip" }

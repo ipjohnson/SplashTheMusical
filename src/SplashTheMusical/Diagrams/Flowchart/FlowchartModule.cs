@@ -55,14 +55,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(context);
 		var config = context.Config;
 		var flowchart = config.Flowchart;
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes);
-		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve);
-		var direction = Direction(document.Direction);
-		if (flowchart.InheritDir == true)
-		{
-			nodes = [.. nodes.Select(n => n.IsGroup && n.Dir is null ? WithDir(n, direction) : n)];
-		}
-
+		var (measure, nodes, edges, direction) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
 		FlowchartDrawing root;
 		try
@@ -137,6 +130,29 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	private const double TitleFontSize = 18;
 
 	/// <summary><c>FlowDB.setDirection</c> has made <c>TD</c> into <c>TB</c>, which dagre reads as it reads <c>TB</c>.</summary>
+	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>
+	internal ElkGraph ElkInput(FlowchartDocument document, DiagramRenderContext context)
+	{
+		var (measure, nodes, edges, direction) = Data(document, context);
+		return new FlowchartElk(measure).Input(nodes, edges, direction, context.Config);
+	}
+
+	/// <summary><c>FlowDB.getData</c>'s nodes and edges, with the measure the layouts size them with.</summary>
+	private (FlowchartMeasure Measure, List<FlowNode> Nodes, List<FlowEdge> Edges, string Direction) Data(FlowchartDocument document, DiagramRenderContext context)
+	{
+		var config = context.Config;
+		var flowchart = config.Flowchart;
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes);
+		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve);
+		var direction = Direction(document.Direction);
+		if (flowchart.InheritDir == true)
+		{
+			nodes = [.. nodes.Select(n => n.IsGroup && n.Dir is null ? WithDir(n, direction) : n)];
+		}
+
+		return (measure, nodes, edges, direction);
+	}
+
 	private static string Direction(string direction) => direction == "TD" ? "TB" : direction;
 
 	private static double Spacing(double? value) => Truthy(value) ? value!.Value : 50;

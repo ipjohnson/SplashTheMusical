@@ -17,22 +17,26 @@ internal static class PreambleParser
 	/// Reads the front matter and every directive of <paramref name="source"/> into <paramref name="document"/>. Returns
 	/// <c>false</c> when the front matter is not valid YAML, which mermaid.js refuses, with the error in
 	/// <paramref name="diagnostics"/>. <paramref name="bodyStart"/> is the offset of the first character after the front
-	/// matter and the blank lines, comments and directives that follow it.
+	/// matter and the blank lines, comments and directives that follow it. <paramref name="checkpoint"/> is checked at
+	/// the start, in the front matter and before each directive.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The front matter or a directive nests deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
+	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
 	public static bool TryParse(
 		ReadOnlySpan<char> source,
 		MermaidDocument document,
 		List<MermaidDiagnostic> diagnostics,
 		ResourceLimits limits,
-		out int bodyStart)
+		out int bodyStart,
+		Checkpoint checkpoint = default)
 	{
 		bodyStart = 0;
+		checkpoint.Check();
 		var cursor = new SourceCursor(source);
 		if (MatchFrontMatter(source, out var indentLength, out var yamlStart, out var yamlEnd, out var length))
 		{
 			cursor.Advance(yamlStart);
-			if (!ReadFrontMatter(source[yamlStart..yamlEnd], source[..indentLength], document, diagnostics, limits, cursor.Line))
+			if (!ReadFrontMatter(source[yamlStart..yamlEnd], source[..indentLength], document, diagnostics, limits, cursor.Line, checkpoint))
 			{
 				return false;
 			}
@@ -40,8 +44,8 @@ internal static class PreambleParser
 			cursor.Advance(length - yamlStart);
 		}
 
-		bodyStart = SkipToBody(ref cursor, document, diagnostics, limits);
-		ReadDirectives(ref cursor, document, diagnostics, limits);
+		bodyStart = SkipToBody(ref cursor, document, diagnostics, limits, checkpoint);
+		ReadDirectives(ref cursor, document, diagnostics, limits, checkpoint);
 		return true;
 	}
 
@@ -159,11 +163,12 @@ internal static class PreambleParser
 		MermaidDocument document,
 		List<MermaidDiagnostic> diagnostics,
 		ResourceLimits limits,
-		int firstLine)
+		int firstLine,
+		Checkpoint checkpoint)
 	{
 		var value = indent.IsEmpty
-			? YamlReader.Read(yaml, diagnostics, limits, firstLine)
-			: YamlReader.Read(Unindent(yaml, indent), diagnostics, limits, firstLine);
+			? YamlReader.Read(yaml, diagnostics, limits, firstLine, checkpoint: checkpoint)
+			: YamlReader.Read(Unindent(yaml, indent), diagnostics, limits, firstLine, checkpoint: checkpoint);
 		if (value is null)
 		{
 			return false;
@@ -219,7 +224,8 @@ internal static class PreambleParser
 		ref SourceCursor cursor,
 		MermaidDocument document,
 		List<MermaidDiagnostic> diagnostics,
-		ResourceLimits limits)
+		ResourceLimits limits,
+		Checkpoint checkpoint)
 	{
 		while (true)
 		{
@@ -236,6 +242,7 @@ internal static class PreambleParser
 				return cursor.Position;
 			}
 
+			checkpoint.Check(cursor.Line, cursor.Column);
 			if (cursor.Peek(2) == '{')
 			{
 				var start = cursor.Position;
@@ -258,7 +265,8 @@ internal static class PreambleParser
 		ref SourceCursor cursor,
 		MermaidDocument document,
 		List<MermaidDiagnostic> diagnostics,
-		ResourceLimits limits)
+		ResourceLimits limits,
+		Checkpoint checkpoint)
 	{
 		while (true)
 		{
@@ -269,6 +277,7 @@ internal static class PreambleParser
 			}
 
 			cursor.Advance(next);
+			checkpoint.Check(cursor.Line, cursor.Column);
 			if (DirectiveReader.TryRead(ref cursor, diagnostics, limits, out var directive))
 			{
 				document.Directives.Add(directive!);

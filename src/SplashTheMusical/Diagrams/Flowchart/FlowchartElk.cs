@@ -1,0 +1,949 @@
+// Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts
+// Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/subgraphFeedbackEdges.ts
+// Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/nestedEdgeOrder.ts
+// Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/find-common-ancestor.ts
+// Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
+// Upstream: packages/mermaid/src/rendering-util/createGraph.ts
+using SplashTheMusical.Config;
+
+namespace SplashTheMusical.Diagrams.Flowchart;
+
+/// <summary>A node of the graph mermaid.js gives ELK: a leaf with its size, or a container with its children.</summary>
+internal sealed class ElkGraphNode
+{
+	public required string Id { get; init; }
+
+	/// <summary>The id of the parent in the graph, or null for the root.</summary>
+	public string? Parent { get; init; }
+
+	/// <summary>The layout data's node, or null for the root.</summary>
+	public FlowNode? Node { get; init; }
+
+	public double? Width { get; set; }
+
+	public double? Height { get; set; }
+
+	/// <summary><c>layoutOptions</c> in key order. A null value is a key mermaid.js set to <c>undefined</c>, which ELK never sees.</summary>
+	public OrderedDictionary<string, string?>? LayoutOptions { get; set; }
+
+	public List<ElkGraphLabel> Labels { get; } = [];
+
+	/// <summary>The children, or null for a leaf.</summary>
+	public List<ElkGraphNode>? Children { get; set; }
+}
+
+/// <summary>An edge of the graph mermaid.js gives ELK. Every edge is held by the root.</summary>
+internal sealed class ElkGraphEdge
+{
+	public required FlowEdge Edge { get; init; }
+
+	public string Id => Edge.Id;
+
+	public required string Source { get; set; }
+
+	public required string Target { get; set; }
+
+	public List<ElkGraphLabel> Labels { get; } = [];
+
+	/// <summary><c>layoutReversed</c>: <c>reverseSubgraphFeedbackEdges</c> swapped the ends, which the output step swaps back.</summary>
+	public bool LayoutReversed { get; set; }
+}
+
+/// <param name="Terminal">The terminal label's key, <c>startLeft</c>, <c>startRight</c>, <c>endLeft</c> or <c>endRight</c>, or null for the centre label.</param>
+internal sealed record ElkGraphLabel(string Text, double Width, double Height, IReadOnlyList<KeyValuePair<string, string>> LayoutOptions, string? Terminal = null);
+
+/// <summary>The graph <c>buildElkGraphFromLayoutData</c> builds, with its <c>nodeDb</c>.</summary>
+internal sealed class ElkGraph
+{
+	public required ElkGraphNode Root { get; init; }
+
+	public List<ElkGraphEdge> Edges { get; set; } = [];
+
+	/// <summary><c>nodeDb</c>: every node of the graph but the root, by id.</summary>
+	public Dictionary<string, ElkGraphNode> Nodes { get; } = new(StringComparer.Ordinal);
+
+	/// <summary><c>parentLookupDb.parentById</c>: the group of each node a group holds.</summary>
+	public Dictionary<string, string> ParentById { get; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>
+/// mermaid.js 12.3.0's ELK renderer for the types that draw with flowchart's renderer: the measuring of
+/// <c>defaultMeasureLayout</c> with <c>unwrapGroupLabels</c>, and <c>buildElkGraphFromLayoutData</c>, which builds the
+/// graph mermaid.js gives ELK from the layout data.
+/// </summary>
+internal sealed class FlowchartElk
+{
+	private const string RootId = "root";
+
+	/// <summary><c>PORTS_SURROUNDING</c>: a margin of 12 at the ends of every side.</summary>
+	private const string PortsSurrounding = "[top=12,left=12,bottom=12,right=12]";
+
+	/// <summary><c>SUBGRAPH_PADDING</c> as an ELK padding.</summary>
+	private const string SubgraphPadding = "[top=24,left=24,bottom=24,right=24]";
+
+	/// <summary><c>TERMINAL_LABEL_MARKER_CLEARANCE</c>: half the width of the relation markers.</summary>
+	private const double TerminalLabelMarkerClearance = 6;
+
+	/// <summary>The font size of the <c>.edgeTerminals</c> rule, which a terminal label is measured in.</summary>
+	private const double TerminalFontSize = 11;
+
+	private static readonly KeyValuePair<string, string>[] CenterLabelOptions =
+	[
+		new("edgeLabels.inline", "true"),
+		new("edgeLabels.placement", "CENTER"),
+	];
+
+	private static readonly KeyValuePair<string, string>[] TailLabelOptions = [new("edgeLabels.placement", "TAIL")];
+
+	private static readonly KeyValuePair<string, string>[] HeadLabelOptions = [new("edgeLabels.placement", "HEAD")];
+
+	private readonly FlowchartMeasure _measure;
+
+	public FlowchartElk(FlowchartMeasure measure) => _measure = measure;
+
+	/// <summary><c>ELK_PRESETS</c>.</summary>
+	private sealed record Preset(string Layering, string Placement, string ContainerPlacement, string Alignment, string CycleBreaking);
+
+	private static readonly Preset DefaultPreset = new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "BALANCED", "DEPTH_FIRST");
+
+	/// <summary><c>resolveElkPreset</c>: the named preset, or <c>default</c> for an unknown name.</summary>
+	private static Preset ResolvePreset(string? name) => name switch
+	{
+		"legacy" => new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "NONE", "GREEDY"),
+		"modelOrder" => new("NETWORK_SIMPLEX", "NETWORK_SIMPLEX", "BRANDES_KOEPF", "NONE", "GREEDY_MODEL_ORDER"),
+		"depthFirst" => new("NETWORK_SIMPLEX", "NETWORK_SIMPLEX", "BRANDES_KOEPF", "NONE", "DEPTH_FIRST"),
+		_ => DefaultPreset,
+	};
+
+	/// <summary>
+	/// The ELK algorithm of a <c>layout</c> name, as <c>render.ts</c> registers the layouts: <c>elk</c> is
+	/// <c>elk.layered</c>, and the names of <c>ELK_ALGORITHMS</c> are their own algorithm.
+	/// </summary>
+	public static string Algorithm(string? layout) => layout switch
+	{
+		"elk.stress" or "elk.force" or "elk.mrtree" or "elk.sporeOverlap" or "elk.box" or "elk.rectpacking" => layout,
+		_ => "elk.layered",
+	};
+
+	/// <summary>
+	/// Measures the nodes and edges as <c>createGraphWithElements</c> does, with group labels unwrapped, and builds the
+	/// graph mermaid.js gives ELK.
+	/// </summary>
+	/// <param name="direction">The layout data's <c>direction</c>, such as <c>TB</c>.</param>
+	public ElkGraph Input(IReadOnlyList<FlowNode> layoutNodes, IReadOnlyList<FlowEdge> layoutEdges, string direction, MermaidConfig config)
+	{
+		var nodes = layoutNodes.Select(node => node.Clone()).ToList();
+		var edges = layoutEdges.Select(edge => edge.Clone()).ToList();
+
+		// applyElkEdgeRenderData, before the measuring. createText decodes the db's placeholders and entities, so the
+		// label is measured from the source's text, and ELK gets the db's text.
+		var texts = new Dictionary<FlowEdge, string>(ReferenceEqualityComparer.Instance);
+		foreach (var edge in edges)
+		{
+			texts[edge] = EdgeLabelText(edge.Label);
+			edge.Label = LineBreaksToLineFeeds(edge.Label);
+		}
+
+		Measure(nodes, edges, direction);
+		return Build(nodes, edges, texts, direction, config, Algorithm(config.Layout));
+	}
+
+	// createGraphWithElements
+
+	private void Measure(List<FlowNode> nodes, List<FlowEdge> edges, string direction)
+	{
+		var byId = new Dictionary<string, FlowNode>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			byId.TryAdd(node.Id, node);
+		}
+
+		foreach (var node in nodes)
+		{
+			if (node.IsGroup)
+			{
+				// measureGroupLabel, unwrapped unless the label is Markdown.
+				node.LabelBox = node.Label.Length == 0
+					? null
+					: _measure.Text(
+						node.Label,
+						node.LabelType,
+						node.LabelType == FlowchartLabelType.Markdown ? _measure.WrappingWidth : double.PositiveInfinity,
+						_measure.NodeHtmlLabels);
+			}
+			else
+			{
+				_measure.Node(node, NodeDirection(node, byId, direction));
+			}
+		}
+
+		foreach (var edge in edges)
+		{
+			if (!HasEdgeLabel(edge))
+			{
+				continue;
+			}
+
+			_measure.Edge(edge);
+			edge.TerminalLabelSizes = TerminalLabels(edge)
+				.Select(terminal => (terminal.Key, TerminalSize(terminal.Text)))
+				.ToList();
+		}
+	}
+
+	/// <summary>
+	/// The text mermaid.js's db holds for a label: <c>encodeEntities</c> turns <c>#name;</c> into a placeholder before the
+	/// parse, and <c>sanitizeText</c> writes the label through DOMPurify, which writes each line break as <c>&lt;br&gt;</c>
+	/// and a <c>&lt;</c> outside a tag as <c>&amp;lt;</c>.
+	/// </summary>
+	internal static string LabelText(string text)
+	{
+		if (text.Length == 0 || (text.IndexOfAny(['#', '<']) < 0))
+		{
+			return text;
+		}
+
+		var output = new System.Text.StringBuilder(text.Length + 8);
+		var i = 0;
+		while (i < text.Length)
+		{
+			var c = text[i];
+			if (c == '#' && Entity(text, i) is { } end)
+			{
+				var inner = text.AsSpan(i + 1, end - i - 1);
+				output.Append(inner.ContainsAnyExcept("0123456789") ? "ﬂ°" : "ﬂ°°").Append(inner).Append("¶ß");
+				i = end + 1;
+			}
+			else if (c == '<' && LineBreak(text, i) is { } breakEnd)
+			{
+				output.Append("<br>");
+				i = breakEnd;
+			}
+			else if (c == '<' && i + 1 < text.Length && (char.IsAsciiLetter(text[i + 1]) || text[i + 1] is '/' or '!' or '?') && text.IndexOf('>', i + 1) is var close and > 0)
+			{
+				output.Append(text, i, close + 1 - i);
+				i = close + 1;
+			}
+			else if (c == '<')
+			{
+				output.Append("&lt;");
+				i++;
+			}
+			else
+			{
+				output.Append(c);
+				i++;
+			}
+		}
+
+		return output.ToString();
+	}
+
+	/// <summary>
+	/// An edge label's text as <c>buildEdgeData</c> gives it: the db's text with each line break of
+	/// <c>lineBreakRegex</c> as a line feed.
+	/// </summary>
+	internal static string EdgeLabelText(string text) => LineBreaksToLineFeeds(LabelText(text));
+
+	/// <summary><c>label.replace(lineBreakRegex, '\n')</c>.</summary>
+	internal static string LineBreaksToLineFeeds(string text)
+	{
+		if (!text.Contains('<', StringComparison.Ordinal))
+		{
+			return text;
+		}
+
+		var output = new System.Text.StringBuilder(text.Length);
+		var i = 0;
+		while (i < text.Length)
+		{
+			if (text[i] == '<' && LineBreak(text, i) is { } end)
+			{
+				output.Append('\n');
+				i = end;
+			}
+			else
+			{
+				output.Append(text[i]);
+				i++;
+			}
+		}
+
+		return output.ToString();
+	}
+
+	/// <summary>The index of the <c>;</c> that ends <c>#\w+;</c> at <paramref name="start"/>, or null.</summary>
+	private static int? Entity(string text, int start)
+	{
+		var i = start + 1;
+		while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] == '_'))
+		{
+			i++;
+		}
+
+		return i > start + 1 && i < text.Length && text[i] == ';' ? i : null;
+	}
+
+	/// <summary>The index after <c>&lt;/?br\s*/?&gt;</c> at <paramref name="start"/>, case-insensitive, or null.</summary>
+	private static int? LineBreak(string text, int start)
+	{
+		var i = start + 1;
+		if (i < text.Length && text[i] == '/')
+		{
+			i++;
+		}
+
+		if (i + 1 >= text.Length || char.ToLowerInvariant(text[i]) != 'b' || char.ToLowerInvariant(text[i + 1]) != 'r')
+		{
+			return null;
+		}
+
+		i += 2;
+		while (i < text.Length && char.IsWhiteSpace(text[i]))
+		{
+			i++;
+		}
+
+		if (i < text.Length && text[i] == '/')
+		{
+			i++;
+		}
+
+		return i < text.Length && text[i] == '>' ? i + 1 : null;
+	}
+
+	/// <summary><c>hasEdgeLabel</c>.</summary>
+	private static bool HasEdgeLabel(FlowEdge edge) =>
+		edge.Label.Length > 0 || !string.IsNullOrEmpty(edge.StartLabelLeft) || !string.IsNullOrEmpty(edge.StartLabelRight)
+		|| !string.IsNullOrEmpty(edge.EndLabelLeft) || !string.IsNullOrEmpty(edge.EndLabelRight);
+
+	/// <summary>The terminal labels <c>insertEdgeLabel</c> draws, in its order.</summary>
+	private static IEnumerable<(string Key, string Text)> TerminalLabels(FlowEdge edge)
+	{
+		if (!string.IsNullOrEmpty(edge.StartLabelLeft))
+		{
+			yield return ("startLeft", edge.StartLabelLeft);
+		}
+
+		if (!string.IsNullOrEmpty(edge.StartLabelRight))
+		{
+			yield return ("startRight", edge.StartLabelRight);
+		}
+
+		if (!string.IsNullOrEmpty(edge.EndLabelLeft))
+		{
+			yield return ("endLeft", edge.EndLabelLeft);
+		}
+
+		if (!string.IsNullOrEmpty(edge.EndLabelRight))
+		{
+			yield return ("endRight", edge.EndLabelRight);
+		}
+	}
+
+	/// <summary><c>createLabel</c>'s box of a terminal label, in the <c>.edgeTerminals</c> font size.</summary>
+	private (double Width, double Height) TerminalSize(string text)
+	{
+		var font = new FlowchartFont(_measure.Font.Measurer, _measure.Font.Family, TerminalFontSize);
+		var html = _measure.EdgeHtmlLabels;
+		var box = html
+			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(text, FlowchartLabelType.String, true, _measure.MarkdownAutoWrap), font, double.PositiveInfinity, 0, true)
+			: FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(text, FlowchartLabelType.String), font, double.PositiveInfinity, 0, false);
+		return (box.Width, box.Height);
+	}
+
+	/// <summary><c>resolveNodeDir</c>: the <c>dir</c> of the nearest group that sets one, or the diagram's direction.</summary>
+	private static string NodeDirection(FlowNode node, Dictionary<string, FlowNode> byId, string direction)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		for (var current = node; current is not null;)
+		{
+			if (!string.IsNullOrEmpty(current.Dir))
+			{
+				return current.Dir;
+			}
+
+			if (string.IsNullOrEmpty(current.ParentId) || !seen.Add(current.ParentId))
+			{
+				break;
+			}
+
+			current = byId.GetValueOrDefault(current.ParentId);
+		}
+
+		return direction;
+	}
+
+	// buildElkGraphFromLayoutData
+
+	/// <param name="texts">The text ELK gets for each edge's label.</param>
+	private static ElkGraph Build(List<FlowNode> nodes, List<FlowEdge> edges, Dictionary<FlowEdge, string> texts, string direction, MermaidConfig config, string algorithm)
+	{
+		var elk = config.Elk;
+		var graph = new ElkGraph { Root = CreateRoot(elk, algorithm) };
+		graph.Root.LayoutOptions!["elk.direction"] = ElkDirection(direction);
+		AddSubGraphs(nodes, graph);
+		AddVertices(nodes, graph.Root, graph, null);
+		AddEdges(edges, texts, graph, algorithm);
+		ConfigureSubgraphNodes(nodes, graph, elk, algorithm);
+		ConfigureCrossHierarchyEdges(graph);
+		if (elk.OrientFeedbackEdges != false)
+		{
+			ReverseSubgraphFeedbackEdges(graph);
+		}
+
+		OrderEdgesByNesting(graph);
+		if (elk.KeepEntryNodeOnTop == true)
+		{
+			ApplyCyclicEntryConstraint(nodes, edges, graph);
+		}
+
+		return graph;
+	}
+
+	/// <summary><c>dir2ElkDirection</c>.</summary>
+	public static string ElkDirection(string? direction) => direction switch
+	{
+		"LR" => "RIGHT",
+		"RL" => "LEFT",
+		"BT" => "UP",
+		_ => "DOWN",
+	};
+
+	/// <summary><c>createRootElkGraph</c>, without the rectpacking options, which the graphs STM lays out do not ask for.</summary>
+	private static ElkGraphNode CreateRoot(ElkConfig elk, string algorithm)
+	{
+		var preset = ResolvePreset(elk.Preset);
+		var options = new OrderedDictionary<string, string?>(StringComparer.Ordinal)
+		{
+			["elk.hierarchyHandling"] = "INCLUDE_CHILDREN",
+			["elk.algorithm"] = algorithm,
+			["elk.layered.nodePlacement.strategy"] = elk.NodePlacementStrategy ?? preset.Placement,
+			["elk.layered.nodePlacement.bk.fixedAlignment"] = elk.NodePlacementAlignment ?? preset.Alignment,
+			["elk.layered.mergeEdges"] = Bool(elk.MergeEdges),
+			["elk.direction"] = "DOWN",
+			["spacing.baseValue"] = "40",
+			["elk.layered.crossingMinimization.forceNodeModelOrder"] = Bool(elk.ForceNodeModelOrder),
+			["elk.layered.considerModelOrder.strategy"] = elk.ConsiderModelOrder,
+			["elk.layered.unnecessaryBendpoints"] = "true",
+			["elk.layered.cycleBreaking.strategy"] = elk.CycleBreakingStrategy ?? preset.CycleBreaking,
+			["elk.layered.layering.strategy"] = elk.LayeringStrategy ?? preset.Layering,
+			["elk.layered.layering.coffmanGraham.layerBound"] = elk.LayeringLayerBound is { } bound ? JsNumber.ToString(bound) : null,
+			["elk.layered.wrapping.multiEdge.improveCuts"] = "true",
+			["elk.layered.wrapping.multiEdge.improveWrappedEdges"] = "true",
+			["elk.layered.edgeRouting.selfLoopDistribution"] = "EQUALLY",
+			["elk.layered.mergeHierarchyEdges"] = "true",
+			["elk.spacing.portsSurrounding"] = PortsSurrounding,
+		};
+		return new ElkGraphNode { Id = RootId, LayoutOptions = options, Children = [] };
+	}
+
+	private static string? Bool(bool? value) => value is { } b ? (b ? "true" : "false") : null;
+
+	private static string? ParentOf(FlowNode node) => string.IsNullOrEmpty(node.ParentId) ? null : node.ParentId;
+
+	/// <summary><c>addSubGraphs</c>: the parent of each node a group holds.</summary>
+	private static void AddSubGraphs(List<FlowNode> nodes, ElkGraph graph)
+	{
+		foreach (var subgraph in nodes.Where(node => node.IsGroup))
+		{
+			foreach (var node in nodes.Where(node => ParentOf(node) == subgraph.Id))
+			{
+				graph.ParentById[node.Id] = subgraph.Id;
+			}
+		}
+	}
+
+	/// <summary><c>addVertices</c> and <c>addVertex</c>: the nodes whose parent is <paramref name="parentId"/>, each with its children.</summary>
+	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId)
+	{
+		foreach (var node in nodes.Where(node => ParentOf(node) == parentId))
+		{
+			var child = new ElkGraphNode
+			{
+				Id = node.Id,
+				Parent = parent.Id,
+				Node = node,
+				Width = node.IsGroup ? null : node.Width,
+				Height = node.IsGroup ? null : node.Height,
+				Children = node.IsGroup ? [] : null,
+			};
+			parent.Children!.Add(child);
+			graph.Nodes[node.Id] = child;
+			if (node.IsGroup)
+			{
+				AddVertices(nodes, child, graph, node.Id);
+			}
+		}
+	}
+
+	/// <summary><c>addEdgesToElkGraph</c>, with <c>terminalElkLabels</c> when the algorithm is layered.</summary>
+	private static void AddEdges(List<FlowEdge> edges, Dictionary<FlowEdge, string> texts, ElkGraph graph, string algorithm)
+	{
+		foreach (var edge in edges)
+		{
+			var elkEdge = new ElkGraphEdge { Edge = edge, Source = edge.Start, Target = edge.End };
+			elkEdge.Labels.Add(new ElkGraphLabel(texts[edge], edge.Width, edge.Height, CenterLabelOptions));
+			if (algorithm == "elk.layered")
+			{
+				foreach (var (key, size) in edge.TerminalLabelSizes)
+				{
+					var atStart = key.StartsWith("start", StringComparison.Ordinal);
+					var marker = atStart ? edge.ArrowTypeStart : edge.ArrowTypeEnd;
+					var pad = !string.IsNullOrEmpty(marker) && marker != "none" ? TerminalLabelMarkerClearance : 0;
+					var text = key switch
+					{
+						"startLeft" => edge.StartLabelLeft,
+						"startRight" => edge.StartLabelRight,
+						"endLeft" => edge.EndLabelLeft,
+						_ => edge.EndLabelRight,
+					};
+					elkEdge.Labels.Add(new ElkGraphLabel(
+						LabelText(text ?? ""),
+						size.Width + (2 * pad),
+						size.Height + (2 * pad),
+						atStart ? TailLabelOptions : HeadLabelOptions,
+						key));
+				}
+			}
+
+			graph.Edges.Add(elkEdge);
+		}
+	}
+
+	/// <summary><c>clusterPaintsTitle</c>: every cluster shape but <c>noteGroup</c> and <c>divider</c>.</summary>
+	private static bool PaintsTitle(string? shape) => shape is not ("noteGroup" or "divider");
+
+	/// <summary><c>configureSubgraphNodes</c>: each group that holds a node gets its label and container options.</summary>
+	private static void ConfigureSubgraphNodes(List<FlowNode> nodes, ElkGraph graph, ElkConfig elk, string algorithm)
+	{
+		var parents = new HashSet<string>(graph.ParentById.Values, StringComparer.Ordinal);
+		foreach (var n in nodes)
+		{
+			if (!graph.Nodes.TryGetValue(n.Id, out var node) || !parents.Contains(node.Id))
+			{
+				continue;
+			}
+
+			var source = node.Node!;
+			var (labelWidth, labelHeight) = LabelData(source);
+			node.Labels.Add(new ElkGraphLabel(LabelText(source.Label), labelWidth, labelHeight, []));
+			node.LayoutOptions = SubgraphOptions(source, labelWidth, elk, algorithm);
+			node.Width = null;
+			node.Height = null;
+		}
+	}
+
+	/// <summary><c>getMeasuredLabelData</c>: the label's box, 2 shorter.</summary>
+	private static (double Width, double Height) LabelData(FlowNode node) =>
+		node.LabelBox is { } box ? (box.Width, Math.Max(0, box.Height - 2)) : (0, 0);
+
+	/// <summary><c>buildSubgraphLayoutOptions</c> for a group without a container algorithm of its own.</summary>
+	private static OrderedDictionary<string, string?> SubgraphOptions(FlowNode node, double labelWidth, ElkConfig elk, string algorithm)
+	{
+		var preset = ResolvePreset(elk.Preset);
+		var options = new OrderedDictionary<string, string?>(StringComparer.Ordinal);
+		if (PaintsTitle(node.Shape))
+		{
+			options["nodeSize.constraints"] = "[MINIMUM_SIZE, NODE_LABELS]";
+			options["nodeSize.minimum"] = "(" + JsNumber.ToString(labelWidth + node.Padding) + ", 0)";
+		}
+
+		options["spacing.baseValue"] = "24";
+		options["elk.layered.spacing.edgeNodeBetweenLayers"] = "30";
+		options["elk.spacing.edgeEdge"] = "20";
+		options["spacing.nodeNode"] = "50";
+		options["elk.padding"] = SubgraphPadding;
+		options["nodeLabels.placement"] = "[H_CENTER V_TOP, INSIDE]";
+		options["elk.layered.mergeEdges"] = Bool(elk.MergeEdges);
+		options["elk.layered.nodePlacement.bk.fixedAlignment"] = elk.NodePlacementAlignment ?? preset.Alignment;
+		options["elk.layered.nodePlacement.strategy"] = elk.NodePlacementStrategy ?? preset.ContainerPlacement;
+		options["elk.layered.cycleBreaking.strategy"] = elk.CycleBreakingStrategy ?? preset.CycleBreaking;
+		options["elk.layered.nodePlacement.networkSimplex.nodeFlexibility"] = "PORT_POSITION";
+		options["elk.spacing.portsSurrounding"] = PortsSurrounding;
+		if (!string.IsNullOrEmpty(node.Dir))
+		{
+			options["elk.algorithm"] = algorithm;
+			options["elk.direction"] = ElkDirection(node.Dir);
+			options["elk.hierarchyHandling"] = "SEPARATE_CHILDREN";
+		}
+
+		return options;
+	}
+
+	/// <summary><c>configureCrossHierarchyEdges</c>: both ends of an edge between parents, and their groups up to the common one, include their children.</summary>
+	private static void ConfigureCrossHierarchyEdges(ElkGraph graph)
+	{
+		foreach (var edge in graph.Edges)
+		{
+			if (graph.Nodes.TryGetValue(edge.Source, out var source) && graph.Nodes.TryGetValue(edge.Target, out var target)
+				&& ParentOf(source.Node!) != ParentOf(target.Node!))
+			{
+				var ancestor = CommonAncestor(edge.Source, edge.Target, graph.ParentById);
+				SetIncludeChildrenPolicy(graph, edge.Source, ancestor);
+				SetIncludeChildrenPolicy(graph, edge.Target, ancestor);
+			}
+		}
+	}
+
+	/// <summary><c>setIncludeChildrenPolicy</c>.</summary>
+	private static void SetIncludeChildrenPolicy(ElkGraph graph, string nodeId, string ancestorId)
+	{
+		while (graph.Nodes.TryGetValue(nodeId, out var node))
+		{
+			node.LayoutOptions ??= new(StringComparer.Ordinal);
+			node.LayoutOptions["elk.hierarchyHandling"] = "INCLUDE_CHILDREN";
+			if (node.Id == ancestorId || ParentOf(node.Node!) is not { } parent)
+			{
+				return;
+			}
+
+			nodeId = parent;
+		}
+	}
+
+	/// <summary><c>findCommonAncestor</c>.</summary>
+	private static string CommonAncestor(string id1, string id2, Dictionary<string, string> parentById)
+	{
+		if (id1 == id2)
+		{
+			return parentById.GetValueOrDefault(id1) is { Length: > 0 } parent ? parent : RootId;
+		}
+
+		var visited = new HashSet<string>(StringComparer.Ordinal);
+		for (var current = id1; !string.IsNullOrEmpty(current); current = parentById.GetValueOrDefault(current))
+		{
+			visited.Add(current);
+			if (current == id2)
+			{
+				return current;
+			}
+		}
+
+		for (var current = id2; !string.IsNullOrEmpty(current); current = parentById.GetValueOrDefault(current))
+		{
+			if (visited.Contains(current))
+			{
+				return current;
+			}
+		}
+
+		return RootId;
+	}
+
+	/// <summary><c>childOnPath</c>: the ancestor of <paramref name="id"/> that <paramref name="ancestorId"/> holds directly, or the node itself.</summary>
+	private static string ChildOnPath(string id, string ancestorId, Dictionary<string, string> parentById)
+	{
+		var current = id;
+		while ((parentById.GetValueOrDefault(current) ?? RootId) != ancestorId)
+		{
+			current = parentById[current];
+		}
+
+		return current;
+	}
+
+	/// <summary>
+	/// <c>reverseSubgraphFeedbackEdges</c> with <c>findSubgraphFeedbackEdges</c>: an edge a depth-first search finds
+	/// closing a cycle on the graph of its lowest common group, with the groups below collapsed, is reversed when one
+	/// of its ends is in a collapsed group.
+	/// </summary>
+	private static void ReverseSubgraphFeedbackEdges(ElkGraph graph)
+	{
+		var edges = graph.Edges;
+		var parentById = graph.ParentById;
+		var flags = new bool[edges.Count];
+		var levels = new Dictionary<string, List<(int Index, string From, string To, bool Collapsed)>>(StringComparer.Ordinal);
+		var levelOrder = new List<string>();
+		for (var index = 0; index < edges.Count; index++)
+		{
+			var (source, target) = (edges[index].Source, edges[index].Target);
+			if (source == target)
+			{
+				continue;
+			}
+
+			var ancestor = CommonAncestor(source, target, parentById);
+			if (ancestor == source || ancestor == target)
+			{
+				continue;
+			}
+
+			var from = ChildOnPath(source, ancestor, parentById);
+			var to = ChildOnPath(target, ancestor, parentById);
+			if (!levels.TryGetValue(ancestor, out var level))
+			{
+				level = [];
+				levels.Add(ancestor, level);
+				levelOrder.Add(ancestor);
+			}
+
+			level.Add((index, from, to, from != source || to != target));
+		}
+
+		foreach (var name in levelOrder)
+		{
+			var level = levels[name];
+			var successors = new Dictionary<string, List<(int Index, string From, string To, bool Collapsed)>>(StringComparer.Ordinal);
+			var order = new List<string>();
+			var inDegree = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var edge in level)
+			{
+				foreach (var node in (string[])[edge.From, edge.To])
+				{
+					if (!successors.ContainsKey(node))
+					{
+						successors.Add(node, []);
+						order.Add(node);
+						inDegree.Add(node, 0);
+					}
+				}
+
+				successors[edge.From].Add(edge);
+				inDegree[edge.To]++;
+			}
+
+			const int OnStack = 1;
+			const int Done = 2;
+			var state = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var root in order.Where(node => inDegree[node] == 0).Concat(order))
+			{
+				if (state.ContainsKey(root))
+				{
+					continue;
+				}
+
+				state[root] = OnStack;
+				var stack = new List<(string Node, int Next)> { (root, 0) };
+				while (stack.Count > 0)
+				{
+					var (node, next) = stack[^1];
+					var outgoing = successors[node];
+					if (next >= outgoing.Count)
+					{
+						state[node] = Done;
+						stack.RemoveAt(stack.Count - 1);
+						continue;
+					}
+
+					stack[^1] = (node, next + 1);
+					var edge = outgoing[next];
+					if (!state.TryGetValue(edge.To, out var seen))
+					{
+						state[edge.To] = OnStack;
+						stack.Add((edge.To, 0));
+					}
+					else if (seen == OnStack)
+					{
+						flags[edge.Index] = edge.Collapsed;
+					}
+				}
+			}
+		}
+
+		for (var index = 0; index < edges.Count; index++)
+		{
+			if (flags[index])
+			{
+				var edge = edges[index];
+				(edge.Source, edge.Target) = (edge.Target, edge.Source);
+				edge.LayoutReversed = true;
+			}
+		}
+	}
+
+	/// <summary><c>isInside</c>: whether <paramref name="id"/> is in the group <paramref name="ancestorId"/> at any depth.</summary>
+	private static bool IsInside(string id, string ancestorId, Dictionary<string, string> parentById)
+	{
+		for (var current = parentById.GetValueOrDefault(id); current is not null; current = parentById.GetValueOrDefault(current))
+		{
+			if (current == ancestorId)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// <c>orderEdgesByNesting</c> with <c>orderNestedEdgeEnds</c>: an edge moves in front of the first earlier edge that
+	/// leaves the group around its source for the same target, or enters the group around its target from the same
+	/// source.
+	/// </summary>
+	private static void OrderEdgesByNesting(ElkGraph graph)
+	{
+		var edges = graph.Edges;
+		var parentById = graph.ParentById;
+		var order = Enumerable.Range(0, edges.Count).ToList();
+		for (var index = 0; index < edges.Count; index++)
+		{
+			var (source, target) = (edges[index].Source, edges[index].Target);
+			var from = order.IndexOf(index);
+			var to = -1;
+			for (var position = 0; position < from; position++)
+			{
+				var earlier = edges[order[position]];
+				if ((earlier.Target == target && IsInside(source, earlier.Source, parentById))
+					|| (earlier.Source == source && IsInside(target, earlier.Target, parentById)))
+				{
+					to = position;
+					break;
+				}
+			}
+
+			if (to != -1)
+			{
+				order.RemoveAt(from);
+				order.Insert(to, index);
+			}
+		}
+
+		graph.Edges = [.. order.Select(index => edges[index])];
+	}
+
+	/// <summary><c>applyCyclicEntryConstraint</c> with <c>findCyclicEntryNodes</c>: the entry of each component without a source takes the first layer.</summary>
+	private static void ApplyCyclicEntryConstraint(List<FlowNode> nodes, List<FlowEdge> edges, ElkGraph graph)
+	{
+		foreach (var id in CyclicEntryNodes(nodes, edges))
+		{
+			if (graph.Nodes.TryGetValue(id, out var node))
+			{
+				node.LayoutOptions ??= new(StringComparer.Ordinal);
+				node.LayoutOptions["elk.layered.layering.layerConstraint"] = "FIRST";
+			}
+		}
+	}
+
+	/// <summary><c>findCyclicEntryNodes</c>.</summary>
+	internal static List<string> CyclicEntryNodes(List<FlowNode> nodes, List<FlowEdge> edges)
+	{
+		var entries = new List<string>();
+		var groups = new List<List<string>>();
+		var groupOf = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			var key = ParentOf(node) ?? "\0";
+			if (!groupOf.TryGetValue(key, out var group))
+			{
+				group = [];
+				groupOf.Add(key, group);
+				groups.Add(group);
+			}
+
+			group.Add(node.Id);
+		}
+
+		foreach (var ids in groups)
+		{
+			var idSet = new HashSet<string>(ids, StringComparer.Ordinal);
+			var inDegree = ids.Distinct(StringComparer.Ordinal).ToDictionary(id => id, _ => 0, StringComparer.Ordinal);
+			var neighbors = inDegree.Keys.ToDictionary(id => id, _ => new List<string>(), StringComparer.Ordinal);
+			var internalEdges = new List<(string Source, string Target)>();
+			foreach (var edge in edges)
+			{
+				var (source, target) = (edge.Start, edge.End);
+				if (source.Length == 0 || target.Length == 0 || source == target || !idSet.Contains(source) || !idSet.Contains(target))
+				{
+					continue;
+				}
+
+				inDegree[target]++;
+				neighbors[source].Add(target);
+				neighbors[target].Add(source);
+				internalEdges.Add((source, target));
+			}
+
+			var component = new Dictionary<string, int>(StringComparer.Ordinal);
+			var componentCount = 0;
+			foreach (var id in ids)
+			{
+				if (component.ContainsKey(id))
+				{
+					continue;
+				}
+
+				var stack = new Stack<string>();
+				stack.Push(id);
+				component[id] = componentCount;
+				while (stack.Count > 0)
+				{
+					foreach (var next in neighbors[stack.Pop()])
+					{
+						if (component.TryAdd(next, componentCount))
+						{
+							stack.Push(next);
+						}
+					}
+				}
+
+				componentCount++;
+			}
+
+			var hasSource = new bool[componentCount];
+			foreach (var id in ids)
+			{
+				if (inDegree[id] == 0)
+				{
+					hasSource[component[id]] = true;
+				}
+			}
+
+			if (Array.TrueForAll(hasSource, has => has))
+			{
+				continue;
+			}
+
+			var forward = inDegree.Keys.ToDictionary(id => id, _ => new List<string>(), StringComparer.Ordinal);
+			var residual = inDegree.Keys.ToDictionary(id => id, _ => 0, StringComparer.Ordinal);
+			foreach (var (source, target) in internalEdges)
+			{
+				if (Reaches(forward, target, source))
+				{
+					continue;
+				}
+
+				forward[source].Add(target);
+				residual[target]++;
+			}
+
+			var nominated = new bool[componentCount];
+			foreach (var id in ids)
+			{
+				var c = component[id];
+				if (!hasSource[c] && !nominated[c] && residual[id] == 0)
+				{
+					entries.Add(id);
+					nominated[c] = true;
+				}
+			}
+		}
+
+		return [.. entries.Distinct(StringComparer.Ordinal)];
+	}
+
+	private static bool Reaches(Dictionary<string, List<string>> forward, string from, string to)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal) { from };
+		var stack = new Stack<string>();
+		stack.Push(from);
+		while (stack.Count > 0)
+		{
+			var current = stack.Pop();
+			if (current == to)
+			{
+				return true;
+			}
+
+			foreach (var next in forward[current])
+			{
+				if (seen.Add(next))
+				{
+					stack.Push(next);
+				}
+			}
+		}
+
+		return false;
+	}
+}

@@ -71,6 +71,22 @@ internal static class ErLayoutStep
 		var config = context.Config;
 		var er = config.Er;
 		var flowchart = config.Flowchart;
+		var (measure, db, nodes, edges) = Data(document, context);
+		var dagre = new FlowchartDagre(measure, FlowchartDagre.ErDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
+		return Finish(document, context, measure, db, dagre, nodes, edges);
+	}
+
+	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>
+	internal static ElkGraph ElkInput(ErDocument document, DiagramRenderContext context)
+	{
+		var (measure, db, nodes, edges) = Data(document, context);
+		return new FlowchartElk(measure).Input(nodes, edges, db.Direction, context.Config);
+	}
+
+	private static (FlowchartMeasure Measure, ErDb Db, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(ErDocument document, DiagramRenderContext context)
+	{
+		var config = context.Config;
+		var er = config.Er;
 		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ErDiagramType, context.TextMeasurer)
 		{
 			ErBox = new ErBoxSettings(
@@ -86,7 +102,13 @@ internal static class ErLayoutStep
 		};
 		var db = ErDb.From(document);
 		var (nodes, edges) = ErData.Get(db);
-		var dagre = new FlowchartDagre(measure, FlowchartDagre.ErDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
+		return (measure, db, nodes, edges);
+	}
+
+	private static ErLayout Finish(ErDocument document, DiagramRenderContext context, FlowchartMeasure measure, ErDb db, FlowchartDagre dagre, List<FlowNode> nodes, List<FlowEdge> edges)
+	{
+		var config = context.Config;
+		var er = config.Er;
 		FlowchartDrawing root;
 		try
 		{

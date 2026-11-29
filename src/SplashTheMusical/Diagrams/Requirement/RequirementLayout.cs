@@ -66,15 +66,29 @@ internal static class RequirementLayoutStep
 
 	private const double ViewPadding = 8;
 
+	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>
+	internal static ElkGraph ElkInput(RequirementDocument document, DiagramRenderContext context)
+	{
+		var (measure, db, nodes, edges) = Data(document, context);
+		return new FlowchartElk(measure).Input(nodes, edges, db.Direction, context.Config);
+	}
+
+	private static (FlowchartMeasure Measure, RequirementDb Db, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(RequirementDocument document, DiagramRenderContext context)
+	{
+		var config = context.Config;
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer);
+		var db = RequirementDb.From(document);
+		var configFont = new FontSpec((config.FontFamily ?? "Arial").TrimEnd(';'), config.FontSize ?? 12);
+		var (nodes, edges) = RequirementData.Get(db, config.Flowchart.Curve, configFont);
+		return (measure, db, nodes, edges);
+	}
+
 	public static RequirementLayout Run(RequirementDocument document, DiagramRenderContext context)
 	{
 		var config = context.Config;
 		var state = config.State;
 		var flowchart = config.Flowchart;
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer);
-		var db = RequirementDb.From(document);
-		var configFont = new FontSpec((config.FontFamily ?? "Arial").TrimEnd(';'), config.FontSize ?? 12);
-		var (nodes, edges) = RequirementData.Get(db, flowchart.Curve, configFont);
+		var (measure, db, nodes, edges) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0);
 		FlowchartDrawing root;
 		try
