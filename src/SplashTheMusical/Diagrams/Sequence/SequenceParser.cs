@@ -71,7 +71,7 @@ internal ref struct SequenceParser
 		_tokens = tokens;
 		_document = document;
 		_context = context;
-		_guard = ResourceGuard.Start(text, context.Limits);
+		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
 		_currentBox = -1;
 		_lastCreated = -1;
@@ -805,7 +805,7 @@ internal ref struct SequenceParser
 			}
 
 			var diagnostics = new List<MermaidDiagnostic>();
-			if (YamlReader.Read(yaml.AsSpan(), diagnostics, _context.Limits) is null)
+			if (YamlReader.Read(yaml.AsSpan(), diagnostics, _context.Limits, checkpoint: _guard.Checkpoint) is null)
 			{
 				_dbError ??= diagnostics.Count > 0 ? diagnostics[0].Message : "The @{ } block is not valid YAML.";
 			}
