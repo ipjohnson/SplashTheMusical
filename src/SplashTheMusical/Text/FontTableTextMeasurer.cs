@@ -1,4 +1,4 @@
-using System.Text;
+using System.Globalization;
 
 namespace SplashTheMusical.Text;
 
@@ -33,12 +33,12 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 			previous = '\0';
 			if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
 			{
-				units += Fallback(char.ConvertToUtf32(c, text[i + 1]), face);
+				units += Fallback(char.ConvertToUtf32(c, text[i + 1]), face.UnitsPerEm, face.FallbackAdvance);
 				i++;
 			}
 			else
 			{
-				units += Fallback(c, face);
+				units += Fallback(c, face.UnitsPerEm, face.FallbackAdvance);
 			}
 		}
 
@@ -71,19 +71,19 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 		return 0;
 	}
 
-	private static int Fallback(int codePoint, FontFace face)
+	/// <summary>The width, in design units, of a character the face does not map. A lone surrogate is as wide as a letter.</summary>
+	internal static int Fallback(int codePoint, int unitsPerEm, int letterAdvance)
 	{
-		var rune = new Rune(codePoint);
-		switch (Rune.GetUnicodeCategory(rune))
+		switch (CharUnicodeInfo.GetUnicodeCategory(codePoint))
 		{
-			case System.Globalization.UnicodeCategory.NonSpacingMark:
-			case System.Globalization.UnicodeCategory.EnclosingMark:
-			case System.Globalization.UnicodeCategory.Format:
-			case System.Globalization.UnicodeCategory.Control:
+			case UnicodeCategory.NonSpacingMark:
+			case UnicodeCategory.EnclosingMark:
+			case UnicodeCategory.Format:
+			case UnicodeCategory.Control:
 				return 0;
 		}
 
-		return IsWide(codePoint) ? face.UnitsPerEm : face.FallbackAdvance;
+		return IsWide(codePoint) ? unitsPerEm : letterAdvance;
 	}
 
 	/// <summary>True for the East Asian wide and fullwidth blocks and the emoji blocks.</summary>

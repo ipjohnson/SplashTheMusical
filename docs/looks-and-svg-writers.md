@@ -179,8 +179,12 @@ in Liberation Sans too, whatever family the theme names. A viewer that draws in 
 narrower than the boxes STM sized for them.
 
 AgentDriver bundles Liberation Sans, which is under the SIL Open Font License 1.1 in `tools/oracle/fonts/LICENSE`, and
-registers it under the family `SvgOutput.FontFamily` names. A host that draws in another font gives STM an
-`ITextMeasurer` for that font instead.
+registers it under the family `SvgOutput.FontFamily` names. A host that draws in another font builds an
+`ITextMeasurer` for that font with `FontFileTextMeasurer.FromBytes` or `FromStreams`, from the bytes of one font file
+per face, and gives the same family name to the output. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
+or the `kern` table, and the line box of `hhea` or `OS/2`, so TrueType and CFF fonts both work. A variable font is
+measured at its default instance. It reads the x-height of `OS/2` too, which step 4 gives `TextMetrics`. Built from the
+Liberation Sans files, it measures what `FontTableTextMeasurer` measures.
 
 Flutter takes one family name. A CSS list such as `"trebuchet ms", verdana, arial, sans-serif`, which the sequence
 renderer writes today, is not a Flutter family. The attribute mode therefore writes the one family on every `text`.

@@ -5,6 +5,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
+    <InternalsVisibleTo Include="SplashTheMusical.Upstream" />
   </ItemGroup>
   <ItemGroup>
     <!-- The flowchart renderer lays out with the dagre port and draws edges with its curves and markers. -->
