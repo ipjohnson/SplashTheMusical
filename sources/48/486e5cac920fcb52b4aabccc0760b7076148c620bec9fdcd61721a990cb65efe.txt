@@ -1,0 +1,6 @@
+---
+config:
+  htmlLabels: false
+---
+flowchart
+A["`**italic*`"]-->B["label"]
