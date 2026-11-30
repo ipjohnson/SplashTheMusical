@@ -139,14 +139,40 @@ the ordering phase. A crash fuzzer runs 100,000 mutated sources per diagram type
 ## SVG for viewers without CSS
 
 mermaid.js styles its SVG with a `style` element, which viewers such as flutter_svg ignore. `SvgOutput.Attributes`
-resolves the stylesheet and writes the result as presentation attributes, and draws markers as shapes. It writes no
-`dominant-baseline`, `alignment-baseline` or `dy` on text, which flutter_svg ignores, and moves each line's `y` to the
-baseline Chromium draws it on. Every `text` names the one family of `SvgOutput.FontFamily`, Liberation Sans by default.
-Tests compare that cascade, those markers and those baselines with Chromium's.
+writes SVG that such a viewer draws as a browser draws the default output. Choose it for an instance, or for one render:
 
 ```csharp
 var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
+
+// Or keep the default and choose it per call.
+string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes });
 ```
+
+`stm render --attributes` does the same on the command line. The default stays `SvgOutput.Stylesheet`, mermaid.js's
+own output with its scoped stylesheet.
+
+The attribute output resolves the stylesheet and writes the result as presentation attributes on each element. It
+leaves out what flutter_svg 2.3.0 does not draw:
+
+- No `style` element and no `style` attribute.
+- No `marker` element and no `marker-start` or `marker-end`. Each arrowhead is drawn as a `g` of shapes at the end of
+  its line.
+- No `filter`, and so no drop shadows.
+- No animation, so an animated edge is drawn still.
+- No `dominant-baseline`, `alignment-baseline` or `dy` on text. Each line's `y` is moved to the baseline Chromium draws
+  it on.
+- No `font-style`, because flutter_svg draws italic upright (#322).
+
+Every `text` names the one family of `SvgOutput.FontFamily`, Liberation Sans by default, because STM sized every label
+for that font. Bundle the four Liberation Sans faces of [tools/oracle/fonts](tools/oracle/fonts) in your app under that
+family name. They are under the SIL Open Font License 1.1, in [tools/oracle/fonts/LICENSE](tools/oracle/fonts/LICENSE),
+which lets you bundle them with the license text. To draw in another font, give STM an `ITextMeasurer` for it instead,
+as [Labels in your own font](#labels-in-your-own-font) shows.
+
+CI rasterizes both outputs of every accepted corpus case in Chromium and fails a pull request when an attribute output
+scores under 0.99 against its stylesheet output, shadows and animation aside. The cases that cannot reach it are listed
+with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 267
+corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 
 ## Styles and the style cache
 

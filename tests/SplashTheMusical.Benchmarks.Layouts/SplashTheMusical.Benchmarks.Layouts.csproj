@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The graphs the layout benchmarks lay out, shared by the BenchmarkDotNet project and by the paired program that times
+    the layered engine against the dagre port under JIT and native AOT.
+  -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Benchmarks" />
+    <InternalsVisibleTo Include="SplashTheMusical.Benchmarks.Paired" />
+    <InternalsVisibleTo Include="SplashTheMusical.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../SplashTheMusical.Conformance/DagreRecords.cs" Link="Recorded/DagreRecords.cs" />
+    <Compile Include="../SplashTheMusical.Conformance/ElkRecords.cs" Link="Recorded/ElkRecords.cs" />
+    <Compile Include="../SplashTheMusical.Conformance/ElkInputGraph.cs" Link="Recorded/ElkInputGraph.cs" />
+    <Compile Include="../SplashTheMusical.Conformance/ElkLayeredInput.cs" Link="Recorded/ElkLayeredInput.cs" />
+    <Compile Include="../SplashTheMusical.Conformance/ElkLayoutComparer.cs" Link="Recorded/ElkLayoutComparer.cs" />
+    <Compile Include="../SplashTheMusical.Conformance/RecordFields.cs" Link="Recorded/RecordFields.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
+  </ItemGroup>
+</Project>

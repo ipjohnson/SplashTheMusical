@@ -22,6 +22,7 @@
     <Project Path="tests/SplashTheMusical.Tests/SplashTheMusical.Tests.csproj" />
     <Project Path="tests/SplashTheMusical.Conformance/SplashTheMusical.Conformance.csproj" />
     <Project Path="tests/SplashTheMusical.Benchmarks/SplashTheMusical.Benchmarks.csproj" />
+    <Project Path="tests/SplashTheMusical.Benchmarks.Layouts/SplashTheMusical.Benchmarks.Layouts.csproj" />
     <Project Path="tests/SplashTheMusical.Benchmarks.Paired/SplashTheMusical.Benchmarks.Paired.csproj" />
   </Folder>
   <Folder Name="/tools/">

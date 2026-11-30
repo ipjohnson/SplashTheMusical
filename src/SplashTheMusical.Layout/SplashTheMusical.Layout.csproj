@@ -7,5 +7,7 @@
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Benchmarks" />
+    <InternalsVisibleTo Include="SplashTheMusical.Benchmarks.Layouts" />
+    <InternalsVisibleTo Include="SplashTheMusical.Benchmarks.Paired" />
   </ItemGroup>
 </Project>

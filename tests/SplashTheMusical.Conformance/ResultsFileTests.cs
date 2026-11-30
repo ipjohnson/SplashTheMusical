@@ -26,4 +26,17 @@ public class ResultsFileTests
 			""
 		);
 	}
+
+	[Test]
+	public void EachAttributeOutputIsALineWithItsHashOrOutcome()
+	{
+		var text = ResultsFile.AttributeText([("pie\\b", "not drawn"), ("pie/a", ResultsFile.SvgOutcome("<svg/>"))]);
+
+		LineAssert.Equal(
+			text.Split('\n'),
+			"pie/a\tsvg\td4dc56669143034f31aa309635d4113d9ad76a02b1739da22c965ed2049be9e6",
+			"pie/b\tnot drawn",
+			""
+		);
+	}
 }
