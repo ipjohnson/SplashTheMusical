@@ -68,10 +68,10 @@ internal static class SugiyamaOnElkInput
 	/// The mermaider commit that the <c>Sugiyama</c> package of <see cref="PackageVersion"/> was built from, as its nuspec
 	/// names it. It is in nullean/mermaider and in the ipjohnson/mermaider fork.
 	/// </summary>
-	public const string Commit = "d35b8836d585efb13f8caa17b082510e17626502";
+	public const string Commit = "e228887cbe5d48f8e5297cf824a927ef95abce88";
 
 	/// <summary>The version of the <c>Sugiyama</c> package in <c>Directory.Packages.props</c>.</summary>
-	public const string PackageVersion = "0.17.0";
+	public const string PackageVersion = "0.18.0";
 
 	public static CandidateLayout Layout(ElkInputGraph graph, string type)
 	{

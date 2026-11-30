@@ -7,6 +7,9 @@ updates:
     cooldown:
       default-days: 7
     labels: [dependencies]
+    # The core pins the lowest version of this package that serves net10.0.
+    ignore:
+      - dependency-name: Microsoft.Extensions.DependencyInjection.Abstractions
     groups:
       nuget:
         patterns: ["*"]
