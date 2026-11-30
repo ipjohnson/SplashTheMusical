@@ -13,6 +13,7 @@ internal static class ElkEngineEntries
 	[
 		new("S1", "engine: depth first, sources first", c => ElkStageComparer.CycleBreaking(c, Reversed(c))),
 		new("S2", "engine: network simplex, a centre label takes a layer, balanced", c => ElkStageComparer.Layering(c, Layers(c))),
+		new("S3", "engine: barycenter sweeps down and up, model order ties", c => ElkStageComparer.Ordering(c, Order(c))),
 		new("S0", "engine: least source first", c => ElkStageComparer.Components(c, Components(c))),
 		new(ElkStageComparer.WholeEngine, "engine: graphs without edges", c => c.Record.Input.Edges.Count > 0 ? null : ElkStageComparer.Whole(c, Layout(c))),
 	];
@@ -51,6 +52,38 @@ internal static class ElkEngineEntries
 			.GroupBy(i => graph.Nodes[i].Layer)
 			.OrderBy(g => g.Key)
 			.Select(g => (IReadOnlyList<string>)[.. g.Select(i => graph.Nodes[i].Id)])];
+	}
+
+	/// <summary>
+	/// ELK's layers in the order <see cref="Ordering"/> gives them, with ELK's layer of each leaf and ELK's orientation
+	/// of each edge whose ends ELK put in different layers. The other edges are left out.
+	/// </summary>
+	private static List<IReadOnlyList<string>> Order(ElkStageCase c)
+	{
+		if (!c.Layers.Any(l => l.Count > 1))
+		{
+			return [];
+		}
+
+		var earlier = c.Oriented.ToDictionary(e => e.Id, e => e.V, StringComparer.Ordinal);
+		var input = ElkLayeredInput.From(c.Record.Input);
+		input = input with { Edges = [.. input.Edges.Where(e => earlier.ContainsKey(e.Id))] };
+		var graph = LayeredGraph.Build(input);
+		foreach (var edge in graph.Edges)
+		{
+			edge.Reversed = graph.Nodes[edge.Tail].Id != earlier[edge.Id];
+		}
+
+		for (var i = 0; i < graph.Nodes.Count; i++)
+		{
+			if (graph.IsLeaf(i))
+			{
+				graph.Nodes[i].Layer = c.LayerOf.TryGetValue(graph.Nodes[i].Id, out var layer) ? layer : 0;
+			}
+		}
+
+		Ordering.Run(graph);
+		return [.. graph.Layers.Select(l => (IReadOnlyList<string>)[.. l.Where(v => !graph.IsDummy(v)).Select(v => graph.Nodes[v].Id)])];
 	}
 
 	/// <summary>The root's components in the order <see cref="ConnectedComponents"/> gives them, as ids of the root's children.</summary>

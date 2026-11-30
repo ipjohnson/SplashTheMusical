@@ -29,20 +29,24 @@ namespace SplashTheMusical;
 
 /// <summary>
 /// Parses, writes and draws Mermaid diagrams with a fixed set of diagram modules and extension points. An instance
-/// holds no state that a call changes, so one instance serves any number of threads.
+/// holds no state that a call changes besides its <see cref="IMermaidStyleCache"/>, which serves many threads at once,
+/// so one instance serves any number of threads.
 /// </summary>
 public sealed class Mermaid : IMermaid
 {
 	private const string DefaultSvgId = "mermaid";
 
+	private static readonly Func<MermaidStyleKey, MermaidStyles> CreateStyles = MermaidStyles.Resolve;
+
 	private readonly MermaidOptions _options;
-	private readonly MermaidValue? _siteConfig;
+	private readonly ConfigSite _site;
 	private readonly FrozenDictionary<string, IDiagramModule> _modules;
 	private readonly IDiagramModule[] _addedModules;
 	private readonly ITextMeasurer _textMeasurer;
 	private readonly IIconProvider _icons;
 	private readonly IReadOnlyList<ILayoutEngine> _layoutEngines;
 	private readonly IThemeProvider _themes;
+	private readonly IMermaidStyleCache _styleCache;
 
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
@@ -52,16 +56,20 @@ public sealed class Mermaid : IMermaid
 	/// <param name="icons">The icons diagrams can name. Default: <see cref="IconRegistry.Default"/>.</param>
 	/// <param name="layoutEngines">The graph layouts a <c>layout</c> config can name. Default: none.</param>
 	/// <param name="themes">The themes a <c>theme</c> config can name. Default: <see cref="MermaidThemes.Default"/>.</param>
+	/// <param name="styleCache">
+	/// Keeps the styles of the renders, which may be shared with other instances. Default: a
+	/// <see cref="MermaidStyleCache"/> of this instance's own.
+	/// </param>
 	public Mermaid(
 		MermaidOptions? options = null,
 		IEnumerable<IDiagramModule>? modules = null,
 		ITextMeasurer? textMeasurer = null,
 		IIconProvider? icons = null,
 		IEnumerable<ILayoutEngine>? layoutEngines = null,
-		IThemeProvider? themes = null)
+		IThemeProvider? themes = null,
+		IMermaidStyleCache? styleCache = null)
 	{
 		_options = options ?? MermaidOptions.Default;
-		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		_addedModules = modules is null ? [] : [.. modules];
 		var byType = new Dictionary<string, IDiagramModule>(StringComparer.Ordinal);
 		foreach (var module in CoreModules.Concat(_addedModules))
@@ -75,6 +83,8 @@ public sealed class Mermaid : IMermaid
 		_icons = icons ?? IconRegistry.Default;
 		_layoutEngines = layoutEngines is null ? [] : Array.AsReadOnly([.. layoutEngines]);
 		_themes = themes ?? MermaidThemes.Default;
+		_site = new ConfigSite(WithLockedKeys(_options.SiteConfig, _options.LockedKeys), _themes);
+		_styleCache = styleCache ?? new MermaidStyleCache();
 	}
 
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
@@ -278,16 +288,16 @@ public sealed class Mermaid : IMermaid
 			throw new ArgumentException($"The SVG id '{id}' is not a CSS identifier.", nameof(options));
 		}
 
-		var site = options?.SiteConfig is { } siteConfig ? WithLockedKeys(siteConfig, _options.LockedKeys) : _siteConfig;
-		var config = MermaidConfig.Resolve(site, document, document.DiagramType, _themes);
-		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
+		var styles = Styles(StyleKey(document, options), options);
+		var config = styles.Config;
+		var context = new DiagramRenderContext(styles, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
 		{
 			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output, options?.Output ?? _options.Output);
+		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer);
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width);
@@ -343,10 +353,43 @@ public sealed class Mermaid : IMermaid
 		svg.EndElement();
 	}
 
-	private IDiagramModule ModuleFor(MermaidDocument document) =>
-		_modules.TryGetValue(document.DiagramType, out var module)
+	public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ModuleFor(document.DiagramType);
+		return Styles(StyleKey(document, options), options);
+	}
+
+	public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(diagramType);
+		ModuleFor(diagramType);
+		return Styles(StyleKey(diagramType, PreambleConfig.None, options), options);
+	}
+
+	private MermaidStyleKey StyleKey(MermaidDocument document, RenderOptions? options) =>
+		StyleKey(document.DiagramType, PreambleConfig.Resolve(document, document.DiagramType), options);
+
+	/// <summary>
+	/// The key of a render. A site config of the call gets its own <see cref="ConfigSite"/>, so a call that passes a new
+	/// one hashes it and, unless an equal key is cached, initializes it.
+	/// </summary>
+	private MermaidStyleKey StyleKey(string diagramType, MermaidValue documentConfig, RenderOptions? options)
+	{
+		var site = options?.SiteConfig is { } siteConfig ? new ConfigSite(WithLockedKeys(siteConfig, _options.LockedKeys), _themes) : _site;
+		return new MermaidStyleKey(diagramType, site, documentConfig, !ReferenceEquals(site, _site) || documentConfig.Entries.Count > 0);
+	}
+
+	/// <summary>The styles the options pass in when their key is <paramref name="key"/>, or the cache's.</summary>
+	private MermaidStyles Styles(MermaidStyleKey key, RenderOptions? options) =>
+		options?.Styles is { } given && given.Key.Equals(key) ? given : _styleCache.GetOrAdd(key, CreateStyles);
+
+	private IDiagramModule ModuleFor(MermaidDocument document) => ModuleFor(document.DiagramType);
+
+	private IDiagramModule ModuleFor(string diagramType) =>
+		_modules.TryGetValue(diagramType, out var module)
 			? module
-			: throw new NotSupportedException($"No diagram module handles the {document.DiagramType} diagram.");
+			: throw new NotSupportedException($"No diagram module handles the {diagramType} diagram.");
 
 	/// <summary>The site config with <c>secure</c> set to <paramref name="lockedKeys"/>, when that is not <c>null</c>.</summary>
 	private static MermaidValue? WithLockedKeys(MermaidValue? siteConfig, IReadOnlyList<string>? lockedKeys)

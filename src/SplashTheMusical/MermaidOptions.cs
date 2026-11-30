@@ -69,6 +69,13 @@ public sealed record RenderOptions
 	/// Default: none, and the warnings are dropped.
 	/// </summary>
 	public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
+
+	/// <summary>
+	/// Styles the host resolved earlier with <see cref="IMermaidRenderer.ResolveStyles(MermaidDocument, RenderOptions?)"/>.
+	/// The render uses them without asking the style cache when their <see cref="MermaidStyles.Key"/> equals the
+	/// document's, and asks the cache when it does not. Default: none.
+	/// </summary>
+	public MermaidStyles? Styles { get; init; }
 }
 
 /// <summary>The options of one write of <c>.mmd</c> text.</summary>

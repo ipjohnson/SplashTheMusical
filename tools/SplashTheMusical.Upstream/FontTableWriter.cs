@@ -98,6 +98,7 @@ public static class FontTableWriter
 					Number(font.UnitsPerEm),
 					Number(font.Ascender),
 					Number(font.Descender),
+					Number(font.XHeight),
 					Number(fallback),
 					Array($"RangeStarts{face}", "UInt16", starts.SelectMany(value => Bytes((ushort)value))),
 					Array($"RangeEnds{face}", "UInt16", ends.SelectMany(value => Bytes((ushort)value))),

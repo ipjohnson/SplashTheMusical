@@ -2,7 +2,7 @@
 
 Generated with the built-in image generation tool. All six original PNG concepts are preserved here, with their exact prompts below.
 
-The **classic poster** is used in the root README. The **purple NuGet icon** is embedded by the source projects' package metadata; packaging remains disabled by default until the release setup enables it.
+The **classic poster** is used in the root README. The **purple NuGet icon** is the packages' icon. The packages carry `06-nuget-purple-256.png`, the same picture at 256 by 256 pixels, because nuget.org shows an icon at 128 by 128 pixels and the full-size PNG made up most of each package.
 
 Select any preview to open the full-size PNG.
 

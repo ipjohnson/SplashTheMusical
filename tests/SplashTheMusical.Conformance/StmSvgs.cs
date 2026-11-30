@@ -29,6 +29,10 @@ public static class StmSvgs
 			Output = SvgOutput.Attributes,
 		});
 
+		// The oracle page's clock, as StmFactsProvider renders the stylesheet output, so a gantt chart's today marker and
+		// axis are the same in both outputs.
+		private static readonly RenderOptions OracleRender = new() { Now = GanttFacts.OracleDay };
+
 		public string Name => "stm-attributes";
 
 		public CaseFacts Facts(string source)
@@ -40,7 +44,7 @@ public static class StmSvgs
 
 			try
 			{
-				return new CaseFacts(true, null, [], [], Svg: Stm.RenderSvg(document!));
+				return new CaseFacts(true, null, [], [], Svg: Stm.RenderSvg(document!, OracleRender));
 			}
 			catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
 			{
