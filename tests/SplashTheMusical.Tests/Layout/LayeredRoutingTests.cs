@@ -1,0 +1,141 @@
+using SplashTheMusical.Layout.Layered;
+
+namespace SplashTheMusical.Tests.Layout;
+
+/// <summary>
+/// The layered engine's S4 ports and S6 routing after the stages before them. Each expectation is ELK's route of the
+/// same graph, from a layout of the probe file <c>routing.txt</c> or <c>order-tie.txt</c> in
+/// <c>tests/SplashTheMusical.Conformance/Fixtures/elk-probes</c>, which <c>mise run elk-probe</c> prints.
+/// </summary>
+public class LayeredRoutingTests
+{
+	private static LayeredNode Node(string id, double width = 60, double height = 40) => new(id, width, height, []);
+
+	private static LayeredEdge Edge(string id, string source, string target, params LayeredLabel[] labels) =>
+		new(id, source, target, labels);
+
+	/// <summary>
+	/// Lays the nodes and edges out under a root with mermaid's spacing base of 40 and gives each edge's route, rounded
+	/// to 0.01. When <paramref name="order"/> is given, each layer is put in the order of its ids first, which is ELK's
+	/// order where the engine's ordering differs from it.
+	/// </summary>
+	private static string Route(LayeredDirection direction, LayeredNode[] nodes, LayeredEdge[] edges, string[]? order = null)
+	{
+		var root = new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40));
+		var graph = LayeredGraph.Build(new LayeredInput(root, edges));
+		CycleBreaking.Run(graph);
+		Layering.Run(graph);
+		Ordering.Run(graph);
+		if (order is not null)
+		{
+			foreach (var layer in graph.Layers)
+			{
+				layer.Sort((a, b) => Array.IndexOf(order, graph.Nodes[a].Id).CompareTo(Array.IndexOf(order, graph.Nodes[b].Id)));
+			}
+		}
+
+		Routing.Run(graph, Placement.Run(graph));
+		return string.Join("; ", graph.Edges.Select(e => $"{e.Id} {string.Join(" ", e.Route!.Points.Select(p => $"{Round(p.X)},{Round(p.Y)}"))}"));
+	}
+
+	private static string Route(LayeredNode[] nodes, params LayeredEdge[] edges) => Route(LayeredDirection.Down, nodes, edges);
+
+	private static string Round(double value) => Math.Round(value, 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+	private static Routing.Jog Jog(int link, double start, double end) => new(link, start, end);
+
+	[Test]
+	public void GivesTwoJogsWhoseRunsDoNotOverlapOneTrack()
+	{
+		// order-tie.txt, layout 2, whose second layer ELK orders b, c.
+		var routes = Route(LayeredDirection.Down, [Node("a"), Node("c"), Node("b")], [Edge("e0", "a", "b"), Edge("e1", "a", "c")], ["a", "b", "c"]);
+
+		Verify(() => routes == "e0 85.33,52 85.33,72 42,72 42,92; e1 98.67,52 98.67,72 142,72 142,92");
+	}
+
+	[Test]
+	public void RunsStraightThroughACentreLabelNarrowerThanThePortInset()
+	{
+		// routing.txt, layout 1.
+		var routes = Route([Node("a"), Node("b")], Edge("e0", "a", "b", new LayeredLabel(10, 18, LabelPlacement.Center, true)));
+
+		Verify(() => routes == "e0 42,52 42,150");
+	}
+
+	[Test]
+	public void StartsAReversedEdgeAtItsSource()
+	{
+		// routing.txt, layout 2.
+		var routes = Route([Node("a"), Node("b", 100)], Edge("e0", "a", "b"), Edge("e1", "b", "a"));
+
+		Verify(() => routes == "e0 55.33,52 55.33,72 48.67,72 48.67,92; e1 75.33,92 75.33,72 68.67,72 68.67,52");
+	}
+
+	[Test]
+	public void MirrorsTheRoutesOfAGraphLaidOutUp()
+	{
+		// routing.txt, layout 3, whose second layer ELK orders b, c.
+		var routes = Route(LayeredDirection.Up, [Node("a"), Node("c"), Node("b")], [Edge("e0", "a", "b"), Edge("e1", "a", "c")], ["a", "b", "c"]);
+
+		Verify(() => routes == "e0 85.33,92 85.33,72 42,72 42,52; e1 98.67,92 98.67,72 142,72 142,52");
+	}
+
+	[Test]
+	public void SplitsTheLaterOfTwoJogsThatWouldRunAlongEachOther()
+	{
+		// routing.txt, layout 4, whose second layer ELK orders d, c.
+		var routes = Route(
+			LayeredDirection.Down,
+			[Node("a"), Node("b"), Node("c"), Node("d")],
+			[Edge("e1", "b", "d"), Edge("e0", "a", "c"), Edge("e2", "a", "d"), Edge("e3", "b", "c")],
+			["a", "b", "d", "c"]);
+
+		Verify(() => routes == "e1 135.33,52 135.33,72 92,72 92,112 48.67,112 48.67,132; e0 48.67,52 48.67,92 135.33,92 135.33,132; e2 35.33,52 35.33,132; e3 148.67,52 148.67,132");
+	}
+
+	[Test]
+	public void SplitsTheJogFromTheLaterNodeWhateverTheEdgeOrder()
+	{
+		// routing.txt, layout 5: b to c is split though a to d comes first in model order.
+		var routes = Route([Node("a", 152, 45), Node("b", 152, 45), Node("c", 152, 45), Node("d", 152, 45)], Edge("e0", "a", "c"), Edge("e1", "a", "d"), Edge("e2", "b", "c"), Edge("e3", "b", "d"));
+
+		Verify(() => routes == "e0 66,57 66,137; e1 110,57 110,97 258,97 258,137; e2 258,57 258,77 184,77 184,117 110,117 110,137; e3 302,57 302,137");
+	}
+
+	[Test]
+	public void PutsTheJogThatCrossesFewerEndsFirst()
+	{
+		// The first jog's end is inside the second's run, and the second's start inside the first's: with the first on
+		// the earlier track both cross, and with the second there neither does.
+		var plan = Routing.Tracks([Jog(0, 40, 228), Jog(1, 168, 230)], 20);
+
+		Verify(() => plan.Count == 2 && plan.Track[0] == 1 && plan.Track[1] == 0);
+	}
+
+	[Test]
+	public void PutsTheLaterJogFirstOnATie()
+	{
+		// state/docs-stateDiagram-001: each order crosses one end, and ELK puts edge5, the later jog, on the earlier track.
+		var plan = Routing.Tracks([Jog(0, 12, 73), Jog(1, 101, 71)], 20);
+
+		Verify(() => plan.Count == 2 && plan.Track[0] == 1 && plan.Track[1] == 0 && plan.Split.All(s => s < 0));
+	}
+
+	[Test]
+	public void GivesJogsWhoseRunsDoNotOverlapOneTrack()
+	{
+		var plan = Routing.Tracks([Jog(0, 85, 42), Jog(1, 99, 142)], 20);
+
+		Verify(() => plan.Count == 1 && plan.Track.All(t => t == 0));
+	}
+
+	[Test]
+	public void KeepsTwoJogsWhoseRunsAreHalfTheEdgeSpacingApartUnsplit()
+	{
+		// state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-theme: edge7 and edge2 would run 17.4 and
+		// 7.7 apart, and ELK routes both on one track each, edge7 first.
+		var plan = Routing.Tracks([Jog(0, 180.6, 257), Jog(1, 239.6, 188.33)], 20);
+
+		Verify(() => plan.Count == 2 && plan.Track[0] == 0 && plan.Track[1] == 1 && plan.Split.All(s => s < 0));
+	}
+}

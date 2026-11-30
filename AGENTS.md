@@ -33,13 +33,14 @@ mise run stages            # rewrite docs/layered-layout/stages/<type>.md, each 
 mise run stage-totals      # the stage scores of docs/layered-layout/stages added up over every type
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
+mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
-mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
+mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results or attribute outputs differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
 mise run fuzz-add [finds]             # add finds of fuzz-diff to the corpus with their oracle files
@@ -86,7 +87,8 @@ when it differs from the oracle's lock file. Run it after a mermaid upgrade.
 The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses its arguments by hand. CI publishes it,
 the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
 Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
-`STM_RESULTS_FILE` names, and CI fails when the two differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
+`STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
+file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
@@ -154,6 +156,17 @@ Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise
 outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases.txt` names 20 accepted cases of each type STM
 draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
 
+CI holds the attribute output to the stylesheet output. Its `l4` job writes both outputs of every corpus case and runs
+`tools/oracle/same-picture.mjs`, which fails on an accepted case that scores under 0.99. A case that cannot reach it
+is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The weekly
+`.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
+attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
+`tools/flutter-svg-probe/corpus.sh`, and fails on `unhandled element`, a warning or a file it cannot draw.
+`tools/flutter-svg-probe/pubspec.yaml` pins flutter_svg and the `vector_graphics` packages to AgentDriver's versions,
+and dependabot proposes their bumps. The README's "SVG for viewers without CSS" and `site/guide/attribute-output.md`
+tell a host how to choose the attribute output and which font to bundle.
+
 The core reads XML only with `SvgMarkup` in `src/SplashTheMusical/Rendering`, which `SvgSanitizer` and `IconContent`
 share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the core uses neither. `SvgMarkup`
 accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can still read its output with `XDocument`.
@@ -161,8 +174,9 @@ accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can 
 `tests/SplashTheMusical.Tests/Allocations.cs` asserts the exact bytes one call allocates.
 
 `StmBenchmarks.Stages` measures parse, layout, render and write on the benchmark cases of the types in
-`StmBenchmarks.Measured`, and `mise run bench` writes them. `docs/benchmarks/stm.md` holds the committed run.
-`mise run bench-select` picks the cases with `BenchmarkSet.Select`. Where a type has one, it picks cases Mermaider draws:
+`StmBenchmarks.Measured`, and `mise run bench` writes them. `render-attributes` is `render` in the attribute output,
+and `write-svg` and `write-svg-attributes` measure only the SVG writing of a laid-out diagram in each output.
+`docs/benchmarks/stm.md` holds the committed run. `mise run bench-select` picks the cases with `BenchmarkSet.Select`. Where a type has one, it picks cases Mermaider draws:
 `MermaiderDrawing` requires that Mermaider renders the case and, for a measured type, that the `text` elements of its SVG
 hold every word of the labels STM's document model has for the diagram. Mermaider has no row of a case it does not draw,
 so STM's rows of that case are held only to `docs/benchmarks/stm.md`. `MermaiderDrawingTests` fails when a case with a
@@ -259,12 +273,16 @@ The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a
 `ConnectedComponents` is S0, `CycleBreaking` S1 and `Layering` S2, which ranks with the dagre port's `NetworkSimplex`.
 `Ordering` is S3. It gives each long edge a dummy per layer it crosses in `LayeredGraph.Dummies`, and fills
 `LayeredGraph.Layers` with barycenter sweeps and the bilayer crossing count of Barth, Jünger and Mutzel.
-`Placement` is S5. It places the layers' vertices across the layout direction with balanced Brandes–Köpf on the edges'
-ends, and along it with gaps that grow by the tracks of jogging edges and by head and tail labels.
+`Ports` is S4. It spreads the ends of the edges on each side of a node in the order of their other ends, and
+`Placement.Vertices` calls it. `Placement` is S5. It places the layers' vertices across the layout direction with
+balanced Brandes–Köpf on the edges' ends, and along it with gaps that grow by the tracks of jogging edges and by head
+and tail labels. It returns a `Placement.Geometry`, which `Routing`, S6, routes the edges through: straight where the
+ends line up, else across on a track of the gap, with the tracks of `Routing.Tracks` after Sander (2003).
 `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge until the rollout steps add the
 stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf until S9 gives border
 points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2,
-`LayeredOrderingTests` those of S3 and `LayeredPlacementTests` those of S5. `ElkLayeredInput` in
+`LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5 and `LayeredRoutingTests` those of S4 and S6.
+`ElkLayeredInput` in
 `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
@@ -319,8 +337,12 @@ render deadline. CI's `crash-fuzz` job runs 100,000 sources per type with seed 1
 otherwise, and a find is reproducible with `mise run fuzz-crash 100000 <seed>`. `DifferentialRunner` sends mutated
 sources and sentences of the pinned tag's grammars to `tools/oracle/serve.mjs` and to STM, and `Minimizer` shrinks each
 source they differ on. `tools/fuzz/differential.sh` runs it, and `.github/workflows/fuzz-differential.yml` runs that
-daily on macOS and opens an issue with the finds, or says in the run's summary that it found none. `tools/oracle/add.mjs`
-adds a find to the corpus. `BrokenRuleReplayTests` replays a recorded run against a flowchart parser with the thick link
+daily on macOS, or says in the run's summary that it found none. `tools/oracle/add.mjs` adds a find to the corpus.
+`tools/fuzz/add-finds.sh` runs it on a run's finds, lists each new difference under `bug #286` and rewrites the files
+the new cases change. The workflow runs it and opens one pull request from `fuzz/main` through `tools/fuzz/pull-request.sh`,
+or adds the finds to that pull request while it is open. It pushes with the secret `FUZZ_PR_TOKEN`, so that CI runs on
+the pull request, and otherwise with `GITHUB_TOKEN` and a `workflow_dispatch` of `ci.yml`. `corpus/ledger/README.md`
+says how the entries move from `bug #286` to an issue per cause. `BrokenRuleReplayTests` replays a recorded run against a flowchart parser with the thick link
 rule broken. Its fixture is re-recorded with `STM_FUZZ_RECORD=1` when the mutator, the minimizer or the flowchart corpus
 changes the run's sources.
 

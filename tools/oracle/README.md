@@ -68,9 +68,12 @@ A run writes `report.md`, each minimized find as `finds/<type>/<name>.mmd` and t
 dagre and ELK files, skips one whose text is already a case of its type, and rewrites the corpus counts. Fix the difference or
 list it in the type's ledger, then run `mise run raster`.
 
-`.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds
-opens an issue with the report and the commands that download its `fuzz-differential` artifact and add the finds. A run
-without finds says so in its summary.
+`.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds adds
+them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and rewrites
+`corpus/l4`, `docs/parity` and the layered layout reports, and opens one pull request with them through
+`tools/fuzz/pull-request.sh`. A run without finds says so in its summary. The workflow's header comment describes its
+jobs and the token it needs, and [corpus/ledger/README.md](../../corpus/ledger/README.md#differential-fuzz-finds) the
+triage of the entries.
 
 ## What it pins
 
@@ -698,9 +701,10 @@ node tools/oracle/same-picture.mjs <corpus> <stylesheet-svg-dir> <attribute-svg-
 
 The attribute output draws no shadow and no animation, so every element of the stylesheet output gets `filter: none`
 and `animation: none` as inline `!important` styles before it is drawn. `same-picture-exceptions.txt` lists each case
-that scores under 0.99 with its cause, and such a case is reported as `listed`. The run fails on a case under 0.99 the
-list does not name, and on a listed case that scores 0.99 or more, which is reported as `stale`. With
-`STM_RASTER_CASES` only the named cases are scored, and each is drawn side by side.
+that scores under 0.99 with its cause and its issue, and such a case is reported as `listed`. The run fails on a line
+without a cause or an issue, on a case under 0.99 the list does not name, and on a listed case that scores 0.99 or
+more, which is reported as `stale`. CI's `l4` job runs it on every accepted case. With `STM_RASTER_CASES` only the
+named cases are scored, and each is drawn side by side.
 
 `<out-dir>/scores.txt` holds a comment line, then the case, its outcome, its score and the listed cause, or `not
 drawn`. The two rasters of each case under 0.99 are drawn side by side in `<out-dir>/<name>.png`, the stylesheet

@@ -14,7 +14,9 @@ internal static class ElkEngineEntries
 		new("S1", "engine: depth first, sources first", c => ElkStageComparer.CycleBreaking(c, Reversed(c))),
 		new("S2", "engine: network simplex, a centre label takes a layer, balanced", c => ElkStageComparer.Layering(c, Layers(c))),
 		new("S3", "engine: barycenter sweeps down and up, model order ties", c => ElkStageComparer.Ordering(c, Order(c))),
+		new("S4", "engine: ends spread on a side in the order of their other ends", c => ElkStageComparer.Ports(c, PortEnds(c))),
 		new("S5", "engine: balanced Brandes–Köpf on ports, a track per jog", c => c.Graph.Leaves.Count == 0 ? null : ElkStageComparer.Placement(c, Placed(c))),
+		new("S6", "engine: orthogonal, a track per overlapping jog", c => ElkStageComparer.Routing(c, Routes(c))),
 		new("S0", "engine: least source first", c => ElkStageComparer.Components(c, Components(c))),
 		new(ElkStageComparer.WholeEngine, "engine: graphs without edges", c => c.Record.Input.Edges.Count > 0 ? null : ElkStageComparer.Whole(c, Layout(c))),
 	];
@@ -93,8 +95,136 @@ internal static class ElkEngineEntries
 	/// dummies, and each layer is then put in ELK's order: a leaf by the centre of ELK's box across the layout direction,
 	/// a dummy by where ELK's route crosses the middle of the layer. An edge between leaves of one layer and a self loop
 	/// are kept, because they join components. Any other edge, such as one that ends on a container, is left out.
+	/// <see cref="Routing"/> then routes the edges on the placed boxes.
 	/// </summary>
 	internal static CandidateLayout Placed(ElkStageCase c)
+	{
+		var graph = Held(c);
+		Routing.Run(graph, Placement.Run(graph));
+		return ElkLayeredInput.Candidate(c.Record.Input, graph.ToLayout());
+	}
+
+	/// <summary>
+	/// The route ends <see cref="Ports"/> gives on the leaves of <see cref="ElkStageCase.PortEdges"/>, with ELK's layers
+	/// and order as <see cref="Placed"/> holds them and ELK's node boxes: an end is the centre of ELK's box across the
+	/// layout direction and the port's offset from it.
+	/// </summary>
+	private static Dictionary<string, (double Start, double End)> PortEnds(ElkStageCase c)
+	{
+		var graph = Held(c);
+		var vertices = new Placement.Vertices(graph, c.Horizontal);
+		var starts = new Dictionary<string, double>(StringComparer.Ordinal);
+		var ends = new Dictionary<string, double>(StringComparer.Ordinal);
+		double Centre(int node)
+		{
+			var box = c.Elk.Boxes[graph.Nodes[node].Id];
+			return c.Across((box.X + (box.Width / 2), box.Y + (box.Height / 2)));
+		}
+
+		foreach (var link in vertices.Links)
+		{
+			var edge = graph.Edges[link.Edge];
+			if (!graph.IsDummy(link.Upper))
+			{
+				(edge.Reversed ? ends : starts)[edge.Id] = Centre(link.Upper) + link.UpperOffset;
+			}
+
+			if (!graph.IsDummy(link.Lower))
+			{
+				(edge.Reversed ? starts : ends)[edge.Id] = Centre(link.Lower) + link.LowerOffset;
+			}
+		}
+
+		return starts.Where(p => ends.ContainsKey(p.Key)).ToDictionary(p => p.Key, p => (p.Value, ends[p.Key]), StringComparer.Ordinal);
+	}
+
+	/// <summary>
+	/// What <see cref="Routing"/> is given with the stages before it held still: ELK's layers and order as
+	/// <see cref="Placed"/> holds them, ELK's node boxes and route ends, and each dummy where ELK's route crosses the
+	/// middle of its layer. Along the layout direction a vertex starts where ELK's box does, a dummy in the middle of its
+	/// layer, and a gap runs from the end of a layer's boxes to the start of the next one's. A graph laid out up or left
+	/// is mirrored along the layout direction, which keeps every bend.
+	/// </summary>
+	private static (LayeredGraph Graph, Placement.Geometry Geometry) HeldGeometry(ElkStageCase c)
+	{
+		var graph = Held(c);
+		var vertices = new Placement.Vertices(graph, c.Horizontal);
+		var (_, middles) = LabelledLayers(c);
+		var sign = c.Graph.Direction is "UP" or "LEFT" ? -1 : 1;
+		var centre = new double[vertices.Count];
+		var along = new double[vertices.Count];
+		var layers = graph.Layers.Where(l => l.Count > 0).ToList();
+		foreach (var layer in graph.Layers)
+		{
+			foreach (var v in layer)
+			{
+				if (!graph.IsDummy(v))
+				{
+					var box = c.Elk.Boxes[graph.Nodes[v].Id];
+					centre[v] = c.Across((box.X + (box.Width / 2), box.Y + (box.Height / 2)));
+					along[v] = sign > 0 ? c.Along((box.X, box.Y)) : -c.Along((box.X + box.Width, box.Y + box.Height));
+					continue;
+				}
+
+				var dummy = graph.Dummies[v - graph.Nodes.Count];
+				var middle = sign * middles[dummy.Layer];
+				along[v] = middle - (vertices.Along[v] / 2);
+				centre[v] = c.Elk.Edges.TryGetValue(dummy.Edge.Id, out var points) && Crossing(c, points, middles[dummy.Layer]) is { } across ? across : double.NaN;
+			}
+		}
+
+		foreach (var link in vertices.Links)
+		{
+			var edge = graph.Edges[link.Edge];
+			if (!c.Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
+			{
+				continue;
+			}
+
+			var (source, target) = (c.Across(points[0]), c.Across(points[^1]));
+			if (!graph.IsDummy(link.Upper))
+			{
+				link.UpperOffset = (edge.Reversed ? target : source) - centre[link.Upper];
+			}
+
+			if (!graph.IsDummy(link.Lower))
+			{
+				link.LowerOffset = (edge.Reversed ? source : target) - centre[link.Lower];
+			}
+		}
+
+		var gaps = new (double Start, double End)[Math.Max(0, layers.Count - 1)];
+		for (var i = 0; i + 1 < layers.Count; i++)
+		{
+			gaps[i] = (layers[i].Max(v => along[v] + vertices.Along[v]), layers[i + 1].Min(v => along[v]));
+		}
+
+		var options = graph.Nodes[LayeredGraph.Root].Options!;
+		var geometry = new Placement.Geometry(
+			vertices,
+			layers,
+			centre,
+			along,
+			gaps,
+			new Placement.Spacing(options),
+			c.Horizontal ? LayeredDirection.Right : LayeredDirection.Down,
+			new LayeredPadding(0, 0, 0, 0),
+			0);
+		return (graph, geometry);
+	}
+
+	/// <summary>The routes <see cref="Routing"/> gives on the geometry of <see cref="HeldGeometry"/>.</summary>
+	private static Dictionary<string, IReadOnlyList<(double X, double Y)>> Routes(ElkStageCase c)
+	{
+		var (graph, geometry) = HeldGeometry(c);
+		Routing.Run(graph, geometry);
+		return graph.Edges
+			.Where(e => e.Route is not null)
+			.ToDictionary(e => e.Id, e => (IReadOnlyList<(double X, double Y)>)[.. e.Route!.Points.Select(p => (p.X, p.Y))], StringComparer.Ordinal);
+	}
+
+	/// <summary>The graph of <see cref="Placed"/> with ELK's layers and order, before placement.</summary>
+	private static LayeredGraph Held(ElkStageCase c)
 	{
 		var earlier = c.Oriented.ToDictionary(e => e.Id, e => e.V, StringComparer.Ordinal);
 		var flat = c.Edges.Where(e => c.LayerOf[e.Source] == c.LayerOf[e.Target]).Select(e => e.Id)
@@ -148,8 +278,7 @@ internal static class ElkEngineEntries
 			}
 		}
 
-		Placement.Run(graph);
-		return ElkLayeredInput.Candidate(c.Record.Input, graph.ToLayout());
+		return graph;
 	}
 
 	/// <summary>
