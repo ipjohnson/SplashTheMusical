@@ -178,6 +178,11 @@ public class YamlReaderTests
 	public void ATopLevelScalarIsItsValue() => Json("hello world").Should().Be("\"hello world\"");
 
 	[Test]
+	[Arguments("|\n  a", "\"a\\n\"")]
+	[Arguments(">-\n  \n", "\"\"")]
+	public void ATopLevelBlockScalarIsReadWhenIndented(string yaml, string json) => Json(yaml).Should().Be(json);
+
+	[Test]
 	public void CrlfLineBreaksAreRead() => Json("a: 1\r\nb:\r\n  - x\r\n").Should().Be("""{"a":1,"b":["x"]}""");
 
 	[Test]
@@ -219,6 +224,10 @@ public class YamlReaderTests
 	[Arguments("- a\nb: 1", "Unexpected content after the document.", 2, 1)]
 	[Arguments("a: @b", "A plain scalar cannot start with '@'.", 1, 4)]
 	[Arguments("a: `b", "A plain scalar cannot start with '`'.", 1, 4)]
+	[Arguments(">-\nx", "Missing indentation for block scalar.", 2, 1)]
+	[Arguments("|\n\nx", "Missing indentation for block scalar.", 3, 1)]
+	[Arguments(">-", "Missing indentation for block scalar.", 1, 3)]
+	[Arguments(">-\n", "Missing indentation for block scalar.", 2, 1)]
 	public void InvalidYamlIsAnError(string yaml, string message, int line, int column) =>
 		Error(yaml).Should().Be(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column));
 

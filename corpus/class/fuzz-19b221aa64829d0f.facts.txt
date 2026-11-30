@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 19b221aa64829d0f
+accept	yes
+annotation	_P	«-»
+class	-	-
+class	_P	_P
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+namespace	-	-.
+namespace	-.	-..
+namespace	-..	-..._g:a
+namespace	-..._g:a	-..._g:a.51,-..._g:a.ax
+namespace	-..._g:a.51	_P
+namespace	-..._g:a.ax	-..._g:a.ax.41
+namespace	-..._g:a.ax.41	-..._g:a.ax.41.-
+namespace	-..._g:a.ax.41.-	-..._g:a.ax.41.-.5_-
+namespace	-..._g:a.ax.41.-.5_-	-
+type	classDiagram

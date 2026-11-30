@@ -62,14 +62,18 @@ public class ElkInputTests
 		Verify(!stale.Any(), $"{string.Join("\n", stale)}");
 	}
 
-	/// <summary>Each type reaches its target, so the list cannot grow past it. A type with no recording has a share of 0.</summary>
+	/// <summary>
+	/// Each type reaches its target, so the list cannot grow past it. A type with no recording has a share of 0. The
+	/// share leaves out the differential fuzzer's finds, which are kept because STM differs on them.
+	/// <see cref="StmBuildsTheInputMermaidGaveElk"/> still requires each of them that differs to be listed.
+	/// </summary>
 	[Test]
 	public void EachTypeReachesItsTarget()
 	{
 		var problems = new List<string>();
 		foreach (var (type, target) in Targets)
 		{
-			var cases = Outcomes.Value.Where(o => o.Type == type).ToList();
+			var cases = Outcomes.Value.Where(o => o.Type == type && !o.Case.Contains("/fuzz-", StringComparison.Ordinal)).ToList();
 			var share = cases.Count == 0 ? 0 : (double)cases.Count(o => o.Same) / cases.Count;
 			if (share < target)
 			{

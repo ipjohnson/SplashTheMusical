@@ -73,6 +73,13 @@ internal static class ElkRecords
 
 	public static List<ElkRecord> Read(string path) => Parse(File.ReadLines(path), path);
 
+	/// <summary>
+	/// The calls of a file a layered layout can take. A call with two nodes of one id is left out: mermaid.js gives ELK a
+	/// namespace and a class of one id as two nodes, the class a child of the namespace (#347).
+	/// </summary>
+	public static List<ElkRecord> ReadLayered(string path) =>
+		[.. Read(path).Where(r => r.Input.Nodes.DistinctBy(n => n.Id, StringComparer.Ordinal).Count() == r.Input.Nodes.Count)];
+
 	/// <summary>The calls of a file's lines. <paramref name="name"/> names the file in a <see cref="FormatException"/>.</summary>
 	public static List<ElkRecord> Parse(IEnumerable<string> lines, string name)
 	{
