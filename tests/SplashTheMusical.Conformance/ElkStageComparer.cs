@@ -443,7 +443,10 @@ internal static class ElkStageComparer
 		{
 			var name = file[..^".elk.txt".Length];
 			var type = file[..file.IndexOf('/', StringComparison.Ordinal)];
-			yield return (name, type, [.. ElkRecords.Read(Path.Combine(corpus, file)).Select(r => new ElkStageCase(corpus, name, r))]);
+			if (ElkRecords.ReadLayered(Path.Combine(corpus, file)) is { Count: > 0 } records)
+			{
+				yield return (name, type, [.. records.Select(r => new ElkStageCase(corpus, name, r))]);
+			}
 		}
 	}
 

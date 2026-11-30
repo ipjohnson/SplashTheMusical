@@ -29,7 +29,10 @@ internal static class ElkBaseline
 		{
 			var name = file[..^".elk.txt".Length];
 			var type = file[..file.IndexOf('/', StringComparison.Ordinal)];
-			scores.Add(Score(name, type, ElkRecords.Read(Path.Combine(corpus, file)), layout));
+			if (ElkRecords.ReadLayered(Path.Combine(corpus, file)) is { Count: > 0 } records)
+			{
+				scores.Add(Score(name, type, records, layout));
+			}
 		}
 
 		return scores;
