@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 19b221aa64829d0f
+box	class	-	509.34	552	28.672	81
+box	class	_P	422	280	44.234	102
+box	namespace	-	0	0	4.672	21
+box	namespace	-.	108.203	24	454.031	566
+box	namespace	-..	132.203	48	406.031	518
+box	namespace	-..._g:a	156.203	72	358.031	470
+box	namespace	-..._g:a.51	398	232	92.234	174
+box	namespace	-..._g:a.ax	180.203	120	167.797	398
+box	namespace	-..._g:a.ax.41	204.203	168	119.797	326
+box	namespace	-..._g:a.ax.41.-	228.203	216	71.797	254
+box	namespace	-..._g:a.ax.41.-.5_-	252.203	264	23.797	182
+canvas	-8	-8	578.234	649
+font	Liberation Sans	36

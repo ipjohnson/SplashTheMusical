@@ -55,14 +55,14 @@ internal static class ElkSurvey
 
 	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "corpus-survey.md");
 
-	/// <summary>Every case of the corpus that has an ELK file, in ordinal order.</summary>
+	/// <summary>Every case of the corpus that has an ELK file with a call a layered layout can take, in ordinal order.</summary>
 	public static IReadOnlyList<ElkSurveyCase> Read(string corpus) =>
 		[.. ElkRecords.Files(corpus).Select(file =>
 		{
 			var name = file[..^".elk.txt".Length];
 			var slash = name.IndexOf('/', StringComparison.Ordinal);
-			return new ElkSurveyCase(name, slash < 0 ? "" : name[..slash], ElkRecords.Read(Path.Combine(corpus, file)));
-		})];
+			return new ElkSurveyCase(name, slash < 0 ? "" : name[..slash], ElkRecords.ReadLayered(Path.Combine(corpus, file)));
+		}).Where(c => c.Records.Count > 0)];
 
 	public static ElkCaseShape Shape(IReadOnlyList<ElkRecord> records)
 	{
