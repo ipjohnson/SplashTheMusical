@@ -29,12 +29,13 @@ public static class LedgerFolder
 	/// <summary>
 	/// The cases, as <c>type/name</c> with <c>/</c>, that the committed ledgers list at <paramref name="level"/> under a
 	/// bug with an issue other than #13. A test that holds every case to a fact of that level leaves them to
-	/// <see cref="LedgerTests"/>, which fails when one of them changes.
+	/// <see cref="LedgerTests"/>, which fails when one of them changes. <paramref name="folder"/> is the ledger folder,
+	/// <see cref="Root"/> by default.
 	/// </summary>
-	public static IReadOnlySet<string> ListedBugs(Level level)
+	public static IReadOnlySet<string> ListedBugs(Level level, string? folder = null)
 	{
 		var problems = new List<string>();
-		var cases = Read(Root, problems)
+		var cases = Read(folder ?? Root, problems)
 			.SelectMany(l => l.Entries
 				.Where(e => e.Level == level && e.Category == LedgerCategory.Bug && e.Issue is not (null or "#13"))
 				.Select(e => l.Type + "/" + e.Case))

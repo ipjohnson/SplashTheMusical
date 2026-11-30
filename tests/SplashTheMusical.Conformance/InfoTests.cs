@@ -9,7 +9,7 @@ public class InfoTests
 		var failures = new List<string>();
 		var cases = CorpusCheck.Cases(corpus).Where(name => name.StartsWith("info", StringComparison.Ordinal) && name[4] is '/' or '\\').ToList();
 		var levels = new[] { Level.L0, Level.L1, Level.L2 };
-		var listed = levels.ToDictionary(l => l, LedgerFolder.ListedBugs);
+		var listed = levels.ToDictionary(l => l, l => LedgerFolder.ListedBugs(l));
 		foreach (var name in cases)
 		{
 			var result = CorpusComparison.Run(corpus, name, new StmFactsProvider());
