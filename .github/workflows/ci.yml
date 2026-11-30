@@ -287,6 +287,12 @@ jobs:
           STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
         run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
 
+      # The flowcharts in a look of the tests, which mermaid.js does not have, so they are no corpus cases.
+      - name: Write STM's SVGs of the test look's flowcharts
+        env:
+          STM_LOOK_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/look
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"
+
       - name: Upload the SVGs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -366,6 +372,13 @@ jobs:
       - name: Fail when an attribute output draws other than its stylesheet output
         run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
 
+      # The same test on the test look's flowcharts, with no exceptions. mise run same-picture-looks runs it locally. It
+      # keeps no cache, because a cache run prunes the entries of the cases it did not draw.
+      - name: Fail when an attribute output of a look draws other than its stylesheet output
+        env:
+          SAME_PICTURE_CACHE: ""
+        run: node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks /dev/null
+
       # The steps below run when the same-picture test fails, so a failing check on main still leaves the cache and the
       # comparison artifact.
       - name: Save the oracle and raster cache
@@ -433,6 +446,7 @@ jobs:
           path: |
             .artifacts/raster
             .artifacts/same-picture
+            .artifacts/same-picture-looks
             .artifacts/corpus-oracle.log
           if-no-files-found: ignore
           retention-days: 7

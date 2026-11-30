@@ -174,6 +174,31 @@ scores under 0.99 against its stylesheet output, shadows and animation aside. Th
 with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 267
 corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 
+## Looks
+
+A look decides how every diagram is drawn: config defaults such as the theme, the font family and the spacing, themes
+of its own, styles for class names a diagram uses without a `classDef`, and options. A host implements `IDiagramLook`,
+gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or `RenderOptions.Look`. With none named, a
+diagram is drawn in `MermaidJsLook`, mermaid.js's look, as it is without looks.
+
+```csharp
+sealed class CalmLook : IDiagramLook
+{
+	public string Name => "calm";
+
+	// Under the site config, the front matter and the directives, which override it unless LockedKeys locks a key.
+	public MermaidValue? ConfigDefaults { get; } = /* theme, fontFamily, flowchart.rankSpacing, ... */;
+
+	public IReadOnlyList<LookClass> Classes { get; } = [new LookClass("done", ["fill:#2e7d32", "stroke:#1b5e20"])];
+}
+
+var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new CalmLook()]);
+```
+
+A `classDef done` in a diagram wins over the look's class `done`. With dependency injection, every `IDiagramLook` the
+container holds is given to the `Mermaid` it registers. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
+is the design.
+
 ## Styles and the style cache
 
 A render resolves the config and the theme of its diagram type, which costs more than drawing a small diagram. Each
