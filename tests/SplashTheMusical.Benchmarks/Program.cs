@@ -14,6 +14,7 @@ return args switch
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
 	["layered", .. var rest] => Layered(Option(rest, "--out") ?? "docs/benchmarks/layered.md", Jobs(rest)),
 	["layered-budget", .. var rest] => LayeredBudgetRun(Jobs(rest), rest.Contains("--bytes-only")),
+	["layered-handles"] => LayeredHandles.Print(Console.Out),
 	_ => Usage(),
 };
 
@@ -51,6 +52,7 @@ static int Usage()
 		  layered-budget [--jobs JIT,AOT] [--bytes-only]
 		                                            exit 1 when the layered engine allocates more or takes longer than the dagre port
 		                                            on a case both lay out, or worse than its row of docs/benchmarks/layered-over-budget.txt
+		  layered-handles                           print the bytes of the layered engine's string-keyed index and output against arrays by handle
 		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;

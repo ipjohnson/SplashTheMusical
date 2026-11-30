@@ -48,6 +48,8 @@ mise run bench-compare     # fail when a run is more than 10% worse than docs/be
 mise run bench-budget      # fail when STM's parse rows are slower or allocate more than docs/benchmarks/mermaider-baseline.md
 mise run bench-mermaider   # rewrite docs/benchmarks/mermaider-baseline.md, the budget STM is held to
 mise run bench-dagre       # rewrite docs/benchmarks/dagre.md, the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes
+mise run bench-layered     # rewrite docs/benchmarks/layered.md, the layered engine and each of its stages beside the dagre port
+mise run layered-budget [--bytes-only]  # fail when the layered engine takes longer or allocates more than the dagre port on a graph both lay out
 mise run size              # print the sizes of SplashTheMusical.dll and the AOT stm
 mise run site-playground   # publish site/wasm, STM for the browser, into site/public/playground for the site's playground page
 mise run pack              # pack the src projects to .artifacts/package, then publish and run the sample with AOT from them
@@ -203,7 +205,7 @@ dagre-d3-es's own output.
 `JsSort` reproduces V8's `Array.prototype.sort`, which dagre's `sort` relies on when a barycenter is NaN.
 Where dagre redoes work the port only updates, as in `NetworkSimplex.ExchangeEdges`, `FeasibleTree.TightTree` and
 `LayerGraph.NodesByRank`, the port gives the same values, and the replay tests hold it to that. `DagreGraphs` in
-`tests/SplashTheMusical.Benchmarks` makes seeded flowchart-shaped graphs of any size. `DagreLimitTests` lays out one of
+`tests/SplashTheMusical.Benchmarks.Layouts` makes seeded flowchart-shaped graphs of any size. `DagreLimitTests` lays out one of
 5,000 nodes inside `ResourceLimits.Default.RenderDeadline`, `DagreBenchmarks` measures 2 to 5, 10, 100 and 1,000 nodes, with new buffers and with a reused `DagreScratch`, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre-layout <nodes>` prints the time of each
 phase group and a checksum of the positions, so two builds can be compared on graphs the corpus lacks.
@@ -269,6 +271,19 @@ points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds th
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
 reached, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
+
+`LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from
+`DagreScratch.Layered`, and `Layering` its network simplex graph from the scratch, so a render's pooled scratch serves
+both engines. `LayeredScratchTests` requires the same values to the bit with new buffers and with a shared scratch.
+`tests/SplashTheMusical.Benchmarks.Layouts` holds the graphs both engines are measured on: `LayoutCases` gives each
+`DagreGraphs` graph, its nodes without edges, and the recorded dagre and ELK inputs of the benchmark set's three
+flowcharts, and `LayeredStages` runs each stage alone on the graph the stages before it left. A rollout step adds its
+stage there. `mise run bench-layered` writes `docs/benchmarks/layered.md`, and gives the engine's whole layout a row
+only on a case it lays out. `mise run layered-budget` holds the engine to the dagre port on every such case, by exact
+bytes and by the median ratio of the paired program's `layout` mode, which times both in alternating rounds as
+`PairedTiming` does. A row of `docs/benchmarks/layered-over-budget.txt` is held to its limit instead, and fails once it
+is within the budget. CI's `layered-budget` job counts the bytes on every pull request, and the `benchmarks` job also
+holds the time. `LayeredBudgetTests` covers the rules, and the cost section of `docs/layered-layout/design.md` sets them.
 
 `FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
 a module's layout data as `createGraphWithElements` does, with group labels unwrapped, and builds the `ElkGraph`
