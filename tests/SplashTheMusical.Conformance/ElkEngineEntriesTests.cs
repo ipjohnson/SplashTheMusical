@@ -46,6 +46,18 @@ public class ElkEngineEntriesTests
 	}
 
 	[Test]
+	public void PlacementOfFlatGraphsReachesStepSixsTargets()
+	{
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.90, ["state"] = 0.80, ["class"] = 0.90, ["er"] = 0.85, ["requirement"] = 0.85 };
+		var flat = Scored("S5").Where(o => !o.Nested).ToList();
+		foreach (var type in FiveTypes)
+		{
+			var part = flat.Where(o => o.Type == type).ToList();
+			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");
