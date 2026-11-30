@@ -50,7 +50,7 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 	/// </summary>
 	/// <param name="holdsText">Whether text, rather than a child or the element's end, follows the start tag.</param>
 	/// <exception cref="InvalidOperationException">A <c>y</c> or <c>dy</c> is a list or not a length.</exception>
-	public void Place(CssElement element, List<KeyValuePair<string, string>> output, bool holdsText)
+	public void Place(CssElement element, ResolvedAttributes output, bool holdsText)
 	{
 		var isText = element.Name == "text";
 		if (isText)
@@ -68,7 +68,7 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 
 		_pendingY = ownY ?? _pendingY;
 		_pendingDy = ownDy ?? _pendingDy;
-		output.RemoveAll(static a => a.Key is "y" or "dy" or "font-family");
+		output.Remove("y", "dy", "font-family");
 
 		var position = _placed ? _y : (_pendingY ?? _y) + (_pendingDy ?? 0);
 		var shift = Shift(element);
@@ -81,23 +81,22 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 			(_y, _pendingY, _pendingDy, _placed) = (position, null, null, true);
 		}
 
-		if (isText || ownY is not null || ownDy is not null || element.Attribute("x") is not null || y != _written)
+		if (isText || ownY is not null || ownDy is not null || element.HasAttribute("x") || y != _written)
 		{
-			output.Add(new("y", JsNumber.ToString(Math.Round(y, 4))));
+			output.AddNumber("y", Math.Round(y, 4));
 			_written = y;
 		}
 
 		if (isText)
 		{
-			output.Add(new("font-family", fontFamily));
+			output.Add("font-family", fontFamily);
 		}
 	}
 
 	/// <summary>How far below the alphabetic baseline Chromium draws <paramref name="element"/>'s baseline.</summary>
 	internal double Shift(CssElement element)
 	{
-		var baseline = element.Attribute("alignment-baseline") is { } alignment && !IsAuto(alignment) ? alignment : Dominant(element);
-		if (baseline is null)
+		if (!(element.TryAttribute("alignment-baseline", out var baseline) && !IsAuto(baseline)) && !Dominant(element, out baseline))
 		{
 			return 0;
 		}
@@ -107,42 +106,47 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 		var ascent = Math.Floor(metrics.Ascent + 0.5);
 		var descent = Math.Floor(metrics.Descent + 0.5);
 		var xHeight = metrics.XHeight > 0 ? metrics.XHeight : style.FontSize / 2;
-		return baseline.Trim().ToLowerInvariant() switch
-		{
-			"text-before-edge" or "before-edge" => ascent,
-			"hanging" => 0.8 * ascent,
-			"central" => (ascent - descent) / 2,
-			"mathematical" => ascent / 2,
-			"middle" => xHeight / 2,
-			"ideographic" or "text-after-edge" or "after-edge" => -descent,
-			_ => 0,
-		};
+		var name = baseline.Trim();
+		return Is(name, "text-before-edge") || Is(name, "before-edge") ? ascent
+			: Is(name, "hanging") ? 0.8 * ascent
+			: Is(name, "central") ? (ascent - descent) / 2
+			: Is(name, "mathematical") ? ascent / 2
+			: Is(name, "middle") ? xHeight / 2
+			: Is(name, "ideographic") || Is(name, "text-after-edge") || Is(name, "after-edge") ? -descent
+			: 0;
 	}
 
-	private static string? Dominant(CssElement element)
+	private static bool Dominant(CssElement element, out ReadOnlySpan<char> baseline)
 	{
 		for (var e = element; e is not null; e = e.Parent)
 		{
-			if (e.Attribute("dominant-baseline") is { } value && !value.Trim().Equals("inherit", StringComparison.OrdinalIgnoreCase))
+			if (e.TryAttribute("dominant-baseline", out var value) && !value.Trim().Equals("inherit", StringComparison.OrdinalIgnoreCase))
 			{
-				return value;
+				baseline = value;
+				return true;
 			}
 		}
 
-		return null;
+		baseline = default;
+		return false;
 	}
 
-	private static bool IsAuto(string value) =>
-		value.Trim().ToLowerInvariant() is "auto" or "baseline" or "inherit" or "";
+	private static bool IsAuto(ReadOnlySpan<char> value)
+	{
+		var name = value.Trim();
+		return name.IsEmpty || Is(name, "auto") || Is(name, "baseline") || Is(name, "inherit");
+	}
+
+	private static bool Is(ReadOnlySpan<char> value, string name) => value.Equals(name, StringComparison.OrdinalIgnoreCase);
 
 	private static double? Coordinate(CssElement element, string name, double fontSize)
 	{
-		if (element.Attribute(name) is not { } text)
+		if (!element.TryAttribute(name, out var text))
 		{
 			return null;
 		}
 
-		if (text.AsSpan().Trim().ContainsAny(" ,\t\n\r"))
+		if (text.Trim().ContainsAny(" ,\t\n\r"))
 		{
 			throw new InvalidOperationException($"The attribute output places text by one {name}, not the list '{text}'.");
 		}

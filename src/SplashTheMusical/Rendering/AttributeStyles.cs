@@ -51,11 +51,19 @@ internal sealed class AttributeStyles
 	/// <inheritdoc cref="TypeOrder"/>
 	internal const int OwnOrder = 4 << 16;
 
+	// Each cache holds results of pure functions of its key, kept from one render to the next by the RenderScratch that
+	// holds this instance, and emptied when it grows past this many entries.
+	private const int MaxCached = 4096;
+
 	private CompiledRules[] _shared = [];
 	private CompiledRules _own = CompiledRules.Empty;
 	private readonly long[] _keys = new long[PropertyCount];
 	private readonly string?[] _values = new string?[PropertyCount];
 	private readonly string?[] _outputs = new string?[PropertyCount];
+	private readonly Dictionary<string, string> _strings = new(StringComparer.Ordinal);
+	private readonly Dictionary<double, string> _numbers = [];
+	private readonly Dictionary<string, Paint> _paints = new(StringComparer.Ordinal);
+	private readonly Dictionary<CssDeclaration, string> _references = new(ReferenceEqualityComparer.Instance);
 	private string _svgId = string.Empty;
 
 	internal enum Property
@@ -91,6 +99,19 @@ internal sealed class AttributeStyles
 		_shared = [];
 		_own = CompiledRules.Empty;
 		_svgId = string.Empty;
+		_references.Clear();
+		Bound(_strings);
+		Bound(_numbers);
+		Bound(_paints);
+
+		static void Bound<TKey, TValue>(Dictionary<TKey, TValue> cache)
+			where TKey : notnull
+		{
+			if (cache.Count > MaxCached)
+			{
+				cache.Clear();
+			}
+		}
 	}
 
 	/// <summary>Reads the document's style rules, as <see cref="CompiledRules.Compile"/> does.</summary>
@@ -98,6 +119,7 @@ internal sealed class AttributeStyles
 	public void SetRules(string svgId, IEnumerable<CssRule> rules)
 	{
 		_svgId = svgId;
+		_references.Clear();
 		_shared = [];
 		_own = CompiledRules.Compile(rules);
 	}
@@ -110,6 +132,7 @@ internal sealed class AttributeStyles
 	public void SetRules(string svgId, CompiledRules[] shared, IEnumerable<CssRule> rules)
 	{
 		_svgId = svgId;
+		_references.Clear();
 		_shared = shared;
 		_own = rules is IReadOnlyCollection<CssRule> { Count: 0 } ? CompiledRules.Empty : CompiledRules.Compile(rules, OwnOrder);
 	}
@@ -128,8 +151,13 @@ internal sealed class AttributeStyles
 		private readonly List<Candidate> _universal = [];
 		private readonly List<Candidate> _root = [];
 
+		private readonly Dictionary<string, List<Candidate>>.AlternateLookup<ReadOnlySpan<char>> _byIdSpan;
+		private readonly Dictionary<string, List<Candidate>>.AlternateLookup<ReadOnlySpan<char>> _byClassSpan;
+
 		private CompiledRules()
 		{
+			_byIdSpan = _byId.GetAlternateLookup<ReadOnlySpan<char>>();
+			_byClassSpan = _byClass.GetAlternateLookup<ReadOnlySpan<char>>();
 		}
 
 		public static CompiledRules Empty { get; } = new();
@@ -155,9 +183,9 @@ internal sealed class AttributeStyles
 				return;
 			}
 
-			if (element.Id is { } id)
+			if (element.HasId)
 			{
-				if (_byId.TryGetValue(id, out var byId))
+				if (_byId.Count > 0 && _byIdSpan.TryGetValue(element.Id, out var byId))
 				{
 					styles.Apply(byId, element);
 				}
@@ -168,11 +196,14 @@ internal sealed class AttributeStyles
 				}
 			}
 
-			foreach (var name in element.Classes)
+			if (_byClass.Count > 0)
 			{
-				if (_byClass.TryGetValue(name, out var byClass))
+				for (var i = 0; i < element.ClassCount; i++)
 				{
-					styles.Apply(byClass, element);
+					if (_byClassSpan.TryGetValue(element.Class(i), out var byClass))
+					{
+						styles.Apply(byClass, element);
+					}
 				}
 			}
 
@@ -258,17 +289,19 @@ internal sealed class AttributeStyles
 	/// which a viewer clips the content to. Otherwise <c>null</c>.
 	/// </param>
 	/// <returns>The name to write, <c>g</c> for an <c>svg</c> inside the root.</returns>
-	public string Resolve(CssElement element, List<KeyValuePair<string, string>> output, out ViewportClip? clip)
+	public string Resolve(CssElement element, ResolvedAttributes output, out ViewportClip? clip)
 	{
 		clip = null;
 		Cascade(element);
 		var parent = element.Parent?.Style ?? Initial;
-		var style = Compute(parent);
+		var style = Compute(parent, element.Document);
 		element.Style = style;
+		element.OwnsStyle = !ReferenceEquals(style, parent);
 		Outputs(parent, style);
 		var nested = element.Parent is not null && element.Name == "svg";
-		foreach (var (name, value) in element.Attributes)
+		for (var i = 0; i < element.AttributeCount; i++)
 		{
+			var name = element.AttributeName(i);
 			if (PropertyOf(name) is { } property)
 			{
 				TakeOutput(output, property);
@@ -280,7 +313,7 @@ internal sealed class AttributeStyles
 			}
 			else
 			{
-				output.Add(new(name, value));
+				output.Add(name, element.AttributeRange(i));
 			}
 		}
 
@@ -294,7 +327,7 @@ internal sealed class AttributeStyles
 			var transform = Viewport(element, out clip);
 			if (transform is not null)
 			{
-				output.Add(new("transform", transform));
+				output.Add("transform", transform);
 			}
 		}
 
@@ -306,25 +339,25 @@ internal sealed class AttributeStyles
 	/// <paramref name="style"/>: each one whose written value differs. A marker's shapes are drawn this way, because
 	/// they inherit from the marker and not from the element that names it.
 	/// </summary>
-	public static void Restore(ComputedStyle style, ComputedStyle context, List<KeyValuePair<string, string>> output)
+	public static void Restore(ComputedStyle style, ComputedStyle context, ResolvedAttributes output)
 	{
 		foreach (var property in Inherited)
 		{
 			if (style.Written(property) is { } value && value != context.Written(property))
 			{
-				output.Add(new(AttributeName(property), value));
+				output.Add(AttributeName(property), value);
 			}
 		}
 	}
 
-	private void TakeOutput(List<KeyValuePair<string, string>> output, Property property)
+	private void TakeOutput(ResolvedAttributes output, Property property)
 	{
 		// stroke-dashoffset is folded into stroke-dasharray, the attribute output writes no color or font-style, and
 		// SvgWriter writes the one font-family on each text.
 		var text = property is Property.StrokeDashoffset or Property.Color or Property.FontStyle or Property.FontFamily ? null : _outputs[(int)property];
 		if (text is not null)
 		{
-			output.Add(new(AttributeName(property), text));
+			output.Add(AttributeName(property), text);
 			_outputs[(int)property] = null;
 		}
 	}
@@ -333,12 +366,16 @@ internal sealed class AttributeStyles
 	{
 		Array.Fill(_keys, long.MinValue);
 		Array.Clear(_values);
-		foreach (var (name, value) in element.Attributes)
+		for (var i = 0; i < element.AttributeCount; i++)
 		{
-			if (PropertyOf(name) is { } property && IsValid(property, value))
+			if (PropertyOf(element.AttributeName(i)) is { } property)
 			{
-				_keys[(int)property] = -1;
-				_values[(int)property] = value;
+				var value = Intern(element.AttributeValue(i));
+				if (IsValid(property, value))
+				{
+					_keys[(int)property] = -1;
+					_values[(int)property] = value;
+				}
 			}
 		}
 
@@ -372,12 +409,62 @@ internal sealed class AttributeStyles
 				if (key > _keys[(int)property])
 				{
 					_keys[(int)property] = key;
-					_values[(int)property] = declaration.ReferenceSuffix is null
-						? declaration.Value
-						: string.Concat(declaration.Value, "url(#", _svgId, declaration.ReferenceSuffix, ")", declaration.After);
+					_values[(int)property] = declaration.ReferenceSuffix is null ? declaration.Value : Reference(declaration);
 				}
 			}
 		}
+	}
+
+	private string Intern(ReadOnlySpan<char> text)
+	{
+		var lookup = _strings.GetAlternateLookup<ReadOnlySpan<char>>();
+		if (!lookup.TryGetValue(text, out var value))
+		{
+			value = text.ToString();
+			_strings[value] = value;
+		}
+
+		return value;
+	}
+
+	private string Reference(CssDeclaration declaration)
+	{
+		if (!_references.TryGetValue(declaration, out var value))
+		{
+			value = string.Concat(declaration.Value, "url(#", _svgId, declaration.ReferenceSuffix, ")", declaration.After);
+			_references[declaration] = value;
+		}
+
+		return value;
+	}
+
+	/// <summary><see cref="CssText.Number"/>, kept for the next element that writes the same number.</summary>
+	private string Number(double value)
+	{
+		if (!_numbers.TryGetValue(value, out var text))
+		{
+			text = CssText.Number(value);
+			_numbers[value] = text;
+		}
+
+		return text;
+	}
+
+	/// <summary><see cref="Paint.Parse"/>, kept for the next element with the same value when it does not name the current colour.</summary>
+	private Paint ParsePaint(string value, Rgba color)
+	{
+		if (_paints.TryGetValue(value, out var paint))
+		{
+			return paint;
+		}
+
+		paint = Paint.Parse(value, color);
+		if (!value.Contains("currentcolor", StringComparison.OrdinalIgnoreCase))
+		{
+			_paints[value] = paint;
+		}
+
+		return paint;
 	}
 
 	private string? Value(Property property) => _values[(int)property];
@@ -386,7 +473,7 @@ internal sealed class AttributeStyles
 	// parent as the viewer inherits it.
 	private bool Specified(Property property) => Value(property) is { } value && !Inherits(value);
 
-	private ComputedStyle Compute(ComputedStyle parent)
+	private ComputedStyle Compute(ComputedStyle parent, CssDocument document)
 	{
 		// An element the cascade gives nothing inherits every value, so it shares its parent's style, which nothing
 		// changes once computed.
@@ -395,7 +482,7 @@ internal sealed class AttributeStyles
 			return parent;
 		}
 
-		var style = parent.Copy();
+		var style = document.Copy(parent);
 		if (Specified(Property.Color))
 		{
 			var value = Value(Property.Color)!;
@@ -419,13 +506,13 @@ internal sealed class AttributeStyles
 		if (Specified(Property.Fill))
 		{
 			var value = Value(Property.Fill)!;
-			style.Fill = IsInitial(value) ? Paint.Black : Paint.Parse(value, style.Color);
+			style.Fill = IsInitial(value) ? Paint.Black : ParsePaint(value, style.Color);
 		}
 
 		if (Specified(Property.Stroke))
 		{
 			var value = Value(Property.Stroke)!;
-			style.Stroke = IsInitial(value) ? Paint.None : Paint.Parse(value, style.Color);
+			style.Stroke = IsInitial(value) ? Paint.None : ParsePaint(value, style.Color);
 		}
 
 		if (Specified(Property.FillOpacity))
@@ -458,13 +545,13 @@ internal sealed class AttributeStyles
 		style.WrittenFill = style.Fill.Text;
 		if (style.FillOpacity * style.Fill.Alpha != parent.FillOpacity * parent.Fill.Alpha)
 		{
-			style.WrittenFillOpacity = CssText.Number(style.FillOpacity * style.Fill.Alpha);
+			style.WrittenFillOpacity = Number(style.FillOpacity * style.Fill.Alpha);
 		}
 
 		style.WrittenStroke = style.Stroke.Text;
 		if (style.StrokeOpacity * style.Stroke.Alpha != parent.StrokeOpacity * parent.Stroke.Alpha)
 		{
-			style.WrittenStrokeOpacity = CssText.Number(style.StrokeOpacity * style.Stroke.Alpha);
+			style.WrittenStrokeOpacity = Number(style.StrokeOpacity * style.Stroke.Alpha);
 		}
 
 		if (style.DashText is not null || !ReferenceEquals(style.Dashes, parent.Dashes) || style.DashOffset != parent.DashOffset || parent.DashText is not null)
@@ -474,12 +561,12 @@ internal sealed class AttributeStyles
 
 		if (style.FontSize != parent.FontSize)
 		{
-			style.WrittenFontSize = CssText.Number(style.FontSize);
+			style.WrittenFontSize = Number(style.FontSize);
 		}
 
 		if (style.FontWeight != parent.FontWeight)
 		{
-			style.WrittenFontWeight = CssText.Number(style.FontWeight);
+			style.WrittenFontWeight = Number(style.FontWeight);
 		}
 
 		return style;
@@ -513,16 +600,16 @@ internal sealed class AttributeStyles
 			_outputs[(int)Property.FontWeight] = Value(Property.FontWeight) is "normal" or "bold" ? Value(Property.FontWeight) : style.WrittenFontWeight;
 		}
 
-		Simple(Property.StrokeWidth, "1", static (value, fontSize) => Length(value, fontSize) is { } width ? CssText.Number(width) : value, style.FontSize);
-		Simple(Property.StrokeLinecap, "butt", static (value, _) => value);
-		Simple(Property.StrokeLinejoin, "miter", static (value, _) => value);
-		Simple(Property.StrokeMiterlimit, "4", static (value, _) => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
-		Simple(Property.FillRule, "nonzero", static (value, _) => value);
-		Simple(Property.Opacity, "1", static (value, _) => Alpha(value) is { } number ? CssText.Number(number) : value);
-		Simple(Property.TextAnchor, "start", static (value, _) => value);
-		Simple(Property.TextDecoration, "none", static (value, _) => value);
-		Simple(Property.Display, "inline", static (value, _) => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
-		Simple(Property.Visibility, "visible", static (value, _) => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
+		Simple(Property.StrokeWidth, "1", static (styles, value, fontSize) => Length(value, fontSize) is { } width ? styles.Number(width) : value, style.FontSize);
+		Simple(Property.StrokeLinecap, "butt", static (_, value, _) => value);
+		Simple(Property.StrokeLinejoin, "miter", static (_, value, _) => value);
+		Simple(Property.StrokeMiterlimit, "4", static (styles, value, _) => Alpha(value, clamp: false) is { } number ? styles.Number(number) : value);
+		Simple(Property.FillRule, "nonzero", static (_, value, _) => value);
+		Simple(Property.Opacity, "1", static (styles, value, _) => Alpha(value) is { } number ? styles.Number(number) : value);
+		Simple(Property.TextAnchor, "start", static (_, value, _) => value);
+		Simple(Property.TextDecoration, "none", static (_, value, _) => value);
+		Simple(Property.Display, "inline", static (_, value, _) => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
+		Simple(Property.Visibility, "visible", static (_, value, _) => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
 		foreach (var property in InheritedSimple)
 		{
 			if (Specified(property))
@@ -532,7 +619,7 @@ internal sealed class AttributeStyles
 		}
 
 		// stop-color and stop-opacity are not inherited, so an alpha goes to stop-opacity on the same element.
-		var stopColor = Specified(Property.StopColor) ? Paint.Parse(IsInitial(Value(Property.StopColor)!) ? "#000000" : Value(Property.StopColor)!, style.Color) : (Paint?)null;
+		var stopColor = Specified(Property.StopColor) ? ParsePaint(IsInitial(Value(Property.StopColor)!) ? "#000000" : Value(Property.StopColor)!, style.Color) : (Paint?)null;
 		var stopOpacity = Specified(Property.StopOpacity) && !IsInitial(Value(Property.StopOpacity)!) ? Alpha(Value(Property.StopOpacity)!) ?? 1 : 1;
 		if (stopColor is { } stop)
 		{
@@ -541,7 +628,7 @@ internal sealed class AttributeStyles
 
 		if (Specified(Property.StopOpacity) || stopColor is { Alpha: < 1 })
 		{
-			_outputs[(int)Property.StopOpacity] = CssText.Number(stopOpacity * (stopColor?.Alpha ?? 1));
+			_outputs[(int)Property.StopOpacity] = Number(stopOpacity * (stopColor?.Alpha ?? 1));
 		}
 
 		void Derived(Property property, bool specified, string written, string inherited)
@@ -552,12 +639,12 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		void Simple(Property property, string? initial, Func<string, double, string> convert, double fontSize = 0)
+		void Simple(Property property, string? initial, Func<AttributeStyles, string, double, string> convert, double fontSize = 0)
 		{
 			if (Specified(property))
 			{
 				var value = Value(property)!;
-				_outputs[(int)property] = IsInitial(value) ? initial : convert(value, fontSize);
+				_outputs[(int)property] = IsInitial(value) ? initial : convert(this, value, fontSize);
 			}
 		}
 	}
@@ -567,21 +654,21 @@ internal sealed class AttributeStyles
 	private static string? Viewport(CssElement element, out ViewportClip? clip)
 	{
 		clip = null;
-		var x = Number(element.Attribute("x")) ?? 0;
-		var y = Number(element.Attribute("y")) ?? 0;
-		var width = Number(element.Attribute("width"));
-		var height = Number(element.Attribute("height"));
+		var x = ParseNumber(element.AttributeText("x")) ?? 0;
+		var y = ParseNumber(element.AttributeText("y")) ?? 0;
+		var width = ParseNumber(element.AttributeText("width"));
+		var height = ParseNumber(element.AttributeText("height"));
 		var parts = new List<string>();
-		if (element.Attribute("transform") is { } own)
+		if (element.AttributeText("transform") is { } own)
 		{
 			parts.Add(own);
 		}
 
-		var box = element.Attribute("viewBox")?.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
+		var box = element.AttributeText("viewBox")?.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
 		if (box is { Length: 4 } && width is { } w && height is { } h
-			&& Number(box[0]) is { } bx && Number(box[1]) is { } by && Number(box[2]) is { } bw and > 0 && Number(box[3]) is { } bh and > 0)
+			&& ParseNumber(box[0]) is { } bx && ParseNumber(box[1]) is { } by && ParseNumber(box[2]) is { } bw and > 0 && ParseNumber(box[3]) is { } bh and > 0)
 		{
-			var aspect = (element.Attribute("preserveAspectRatio") ?? "xMidYMid meet").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			var aspect = (element.AttributeText("preserveAspectRatio") ?? "xMidYMid meet").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 			double sx = w / bw, sy = h / bh, tx = 0, ty = 0;
 			if (aspect.Length > 0 && aspect[0].Length == 8)
 			{
@@ -633,7 +720,7 @@ internal sealed class AttributeStyles
 
 	private static bool IsInitial(string value) => value.Equals("initial", StringComparison.OrdinalIgnoreCase);
 
-	private static double? Number(string? text) =>
+	private static double? ParseNumber(string? text) =>
 		text is not null && double.TryParse(text.AsSpan().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number : null;
 
 	// A number, or a percentage of 1.
@@ -651,9 +738,9 @@ internal sealed class AttributeStyles
 	}
 
 	/// <summary>A length in pixels: a plain number, or one in an absolute unit, <c>em</c> or <c>rem</c>.</summary>
-	internal static double? Length(string value, double fontSize)
+	internal static double? Length(ReadOnlySpan<char> value, double fontSize)
 	{
-		var text = value.AsSpan().Trim();
+		var text = value.Trim();
 		var end = text.Length;
 		while (end > 0 && char.IsAsciiLetter(text[end - 1]))
 		{
@@ -665,20 +752,19 @@ internal sealed class AttributeStyles
 			return null;
 		}
 
-		var unit = text[end..].ToString().ToLowerInvariant();
-		return unit switch
-		{
-			"" or "px" => number,
-			"em" => number * fontSize,
-			"rem" => number * 16,
-			"pt" => number * 96 / 72,
-			"pc" => number * 16,
-			"in" => number * 96,
-			"cm" => number * 96 / 2.54,
-			"mm" => number * 96 / 25.4,
-			"q" => number * 96 / 101.6,
-			_ => null,
-		};
+		var unit = text[end..];
+		return unit.IsEmpty || Is(unit, "px") ? number
+			: Is(unit, "em") ? number * fontSize
+			: Is(unit, "rem") ? number * 16
+			: Is(unit, "pt") ? number * 96 / 72
+			: Is(unit, "pc") ? number * 16
+			: Is(unit, "in") ? number * 96
+			: Is(unit, "cm") ? number * 96 / 2.54
+			: Is(unit, "mm") ? number * 96 / 25.4
+			: Is(unit, "q") ? number * 96 / 101.6
+			: null;
+
+		static bool Is(ReadOnlySpan<char> unit, string name) => unit.Equals(name, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static double? FontSize(string value, double parent) => value.Trim().ToLowerInvariant() switch
@@ -704,7 +790,7 @@ internal sealed class AttributeStyles
 		"bold" => 700,
 		"bolder" => parent < 350 ? 400 : parent < 550 ? 700 : 900,
 		"lighter" => parent < 550 ? 100 : parent < 750 ? 400 : 700,
-		var text => Number(text) is { } number and >= 1 and <= 1000 ? number : null,
+		var text => ParseNumber(text) is { } number and >= 1 and <= 1000 ? number : null,
 	};
 
 	// The lengths of a dash array, repeated to an even count, or null for none. A value with a length this does not
@@ -1008,31 +1094,32 @@ internal sealed class ComputedStyle
 		}
 	}
 
-	public ComputedStyle Copy() => new()
+	/// <summary>Takes every value of <paramref name="style"/>.</summary>
+	public void CopyFrom(ComputedStyle style)
 	{
-		WrittenStrokeWidth = WrittenStrokeWidth,
-		WrittenLinecap = WrittenLinecap,
-		WrittenLinejoin = WrittenLinejoin,
-		WrittenMiterlimit = WrittenMiterlimit,
-		WrittenFillRule = WrittenFillRule,
-		WrittenTextAnchor = WrittenTextAnchor,
-		WrittenVisibility = WrittenVisibility,
-		Fill = Fill,
-		Stroke = Stroke,
-		FillOpacity = FillOpacity,
-		StrokeOpacity = StrokeOpacity,
-		Dashes = Dashes,
-		DashText = DashText,
-		DashOffset = DashOffset,
-		FontSize = FontSize,
-		FontWeight = FontWeight,
-		Color = Color,
-		WrittenFill = WrittenFill,
-		WrittenFillOpacity = WrittenFillOpacity,
-		WrittenStroke = WrittenStroke,
-		WrittenStrokeOpacity = WrittenStrokeOpacity,
-		WrittenDashes = WrittenDashes,
-		WrittenFontSize = WrittenFontSize,
-		WrittenFontWeight = WrittenFontWeight,
-	};
+		WrittenStrokeWidth = style.WrittenStrokeWidth;
+		WrittenLinecap = style.WrittenLinecap;
+		WrittenLinejoin = style.WrittenLinejoin;
+		WrittenMiterlimit = style.WrittenMiterlimit;
+		WrittenFillRule = style.WrittenFillRule;
+		WrittenTextAnchor = style.WrittenTextAnchor;
+		WrittenVisibility = style.WrittenVisibility;
+		Fill = style.Fill;
+		Stroke = style.Stroke;
+		FillOpacity = style.FillOpacity;
+		StrokeOpacity = style.StrokeOpacity;
+		Dashes = style.Dashes;
+		DashText = style.DashText;
+		DashOffset = style.DashOffset;
+		FontSize = style.FontSize;
+		FontWeight = style.FontWeight;
+		Color = style.Color;
+		WrittenFill = style.WrittenFill;
+		WrittenFillOpacity = style.WrittenFillOpacity;
+		WrittenStroke = style.WrittenStroke;
+		WrittenStrokeOpacity = style.WrittenStrokeOpacity;
+		WrittenDashes = style.WrittenDashes;
+		WrittenFontSize = style.WrittenFontSize;
+		WrittenFontWeight = style.WrittenFontWeight;
+	}
 }

@@ -52,11 +52,11 @@ internal sealed class RecordedMarker
 	{
 		var width = Length(marker, "markerWidth") ?? DefaultSize;
 		var height = Length(marker, "markerHeight") ?? DefaultSize;
-		var orient = marker.Attribute("orient")?.Trim();
-		var units = marker.Attribute("markerUnits")?.Trim();
+		var orient = marker.AttributeText("orient")?.Trim();
+		var units = marker.AttributeText("markerUnits")?.Trim();
 		double sx = 1, sy = 1, tx = 0, ty = 0, bx = 0, by = 0;
 		var drawn = width > 0 && height > 0;
-		if (marker.Attribute("viewBox") is { } viewBox)
+		if (marker.AttributeText("viewBox") is { } viewBox)
 		{
 			var box = viewBox.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
 			if (box.Length != 4 || Number(box[0]) is not { } x || Number(box[1]) is not { } y || Number(box[2]) is not { } w || Number(box[3]) is not { } h)
@@ -69,7 +69,7 @@ internal sealed class RecordedMarker
 			{
 				(bx, by) = (x, y);
 				(sx, sy) = (width / w, height / h);
-				var aspect = (marker.Attribute("preserveAspectRatio") ?? "xMidYMid meet").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+				var aspect = (marker.AttributeText("preserveAspectRatio") ?? "xMidYMid meet").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 				if (aspect.Length > 0 && aspect[0].Length == 8)
 				{
 					sx = sy = aspect.Length > 1 && aspect[1] == "slice" ? Math.Max(sx, sy) : Math.Min(sx, sy);
@@ -78,12 +78,12 @@ internal sealed class RecordedMarker
 				}
 				else if (aspect is not ["none"])
 				{
-					throw new FormatException($"The marker's preserveAspectRatio '{marker.Attribute("preserveAspectRatio")}' is not one a browser reads.");
+					throw new FormatException($"The marker's preserveAspectRatio '{marker.AttributeText("preserveAspectRatio")}' is not one a browser reads.");
 				}
 			}
 		}
 
-		return new RecordedMarker(marker.Id ?? string.Empty, marker.Style!)
+		return new RecordedMarker(marker.Id.ToString(), marker.Style!)
 		{
 			RefX = Length(marker, "refX") ?? 0,
 			RefY = Length(marker, "refY") ?? 0,
@@ -104,13 +104,13 @@ internal sealed class RecordedMarker
 	/// as <c>orient</c> says and scaled to the viewport, and by <paramref name="strokeWidth"/> unless the marker is in
 	/// user space. It follows <paramref name="elementTransform"/>, the transform of the element that names the marker.
 	/// </summary>
-	/// <returns>The transform, or <c>null</c> when the marker draws nothing there.</returns>
-	public string? Transform(MarkerEnds ends, bool atStart, double strokeWidth, string? elementTransform)
+	/// <returns>Whether the marker draws there. When it does, the transform is added to <paramref name="into"/>.</returns>
+	public bool AppendTransform(CssDocument into, MarkerEnds ends, bool atStart, double strokeWidth, string? elementTransform)
 	{
 		var k = UserSpace ? 1 : strokeWidth;
 		if (ScaleX == 0 || ScaleY == 0 || k <= 0)
 		{
-			return null;
+			return false;
 		}
 
 		var angle = Orient switch
@@ -119,11 +119,34 @@ internal sealed class RecordedMarker
 			"auto-start-reverse" => atStart ? ends.StartAngle + 180 : ends.EndAngle,
 			_ => Angle,
 		};
-		var x = atStart ? ends.StartX : ends.EndX;
-		var y = atStart ? ends.StartY : ends.EndY;
-		var scale = ScaleX == ScaleY ? N(k * ScaleX) : N(k * ScaleX) + ", " + N(k * ScaleY);
-		var own = elementTransform is null ? "" : elementTransform + " ";
-		return $"{own}translate({N(x)}, {N(y)}) rotate({N(angle)}) scale({scale}) translate({N(-RefX)}, {N(-RefY)})";
+		if (elementTransform is not null)
+		{
+			into.Append(elementTransform);
+			into.Append(" ");
+		}
+
+		into.Append("translate(");
+		N(atStart ? ends.StartX : ends.EndX);
+		into.Append(", ");
+		N(atStart ? ends.StartY : ends.EndY);
+		into.Append(") rotate(");
+		N(angle);
+		into.Append(") scale(");
+		N(k * ScaleX);
+		if (ScaleX != ScaleY)
+		{
+			into.Append(", ");
+			N(k * ScaleY);
+		}
+
+		into.Append(") translate(");
+		N(-RefX);
+		into.Append(", ");
+		N(-RefY);
+		into.Append(")");
+		return true;
+
+		void N(double value) => into.AppendNumber(value == 0 ? 0 : value);
 	}
 
 	/// <summary>The angle of a fixed <c>orient</c>: a number of degrees, with or without a unit.</summary>
@@ -142,7 +165,7 @@ internal sealed class RecordedMarker
 
 	private static double? Length(CssElement marker, string name)
 	{
-		if (marker.Attribute(name) is not { } text)
+		if (marker.AttributeText(name) is not { } text)
 		{
 			return null;
 		}
@@ -154,6 +177,4 @@ internal sealed class RecordedMarker
 
 	private static double? Number(string text) =>
 		double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number : null;
-
-	private static string N(double value) => JsNumber.ToString(value == 0 ? 0 : value);
 }
