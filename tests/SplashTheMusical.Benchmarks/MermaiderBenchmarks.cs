@@ -13,9 +13,13 @@ public class MermaiderBenchmarks
 	private Func<string, object> _stage = null!;
 	private string _source = "";
 
-	/// <summary>Each case and stage Mermaider runs without an exception, as <c>case/stage</c>.</summary>
+	/// <summary>
+	/// Each stage Mermaider runs without an exception on a case it draws, as <see cref="MermaiderDrawing"/> decides, as
+	/// <c>case/stage</c>. A case Mermaider does not draw has no row, so STM's rows of it are held only to their own numbers.
+	/// </summary>
 	public static IEnumerable<string> Cases() =>
 		from c in BenchmarkSet.Selected()
+		where MermaiderDrawing.Draws(c.Source)
 		from stage in new[] { "parse", "render" }
 		where BenchmarkSet.Measures(c.Id + "/" + stage) && Runs(stage, c.Source)
 		select c.Id + "/" + stage;
