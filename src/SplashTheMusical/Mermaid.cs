@@ -280,7 +280,10 @@ public sealed class Mermaid : IMermaid
 
 		var site = options?.SiteConfig is { } siteConfig ? WithLockedKeys(siteConfig, _options.LockedKeys) : _siteConfig;
 		var config = MermaidConfig.Resolve(site, document, document.DiagramType, _themes);
-		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint);
+		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
+		{
+			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
+		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 

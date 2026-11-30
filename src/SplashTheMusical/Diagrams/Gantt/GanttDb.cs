@@ -517,8 +517,8 @@ internal sealed class GanttDb
 		task.RenderEndTime = renderEnd;
 	}
 
-	/// <summary><c>isInvalidDate</c>.</summary>
-	private bool IsInvalidDate(double date)
+	/// <summary><c>isInvalidDate</c>: whether the excludes leave the day out and the includes do not keep it.</summary>
+	public bool IsInvalidDate(double date)
 	{
 		var formatted = GanttDayjs.Format(date, StateLexer.Trim(_dateFormat).ToString());
 		var dateOnly = GanttDayjs.Format(date, "YYYY-MM-DD");
