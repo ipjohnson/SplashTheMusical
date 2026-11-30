@@ -21,13 +21,16 @@ const types = [
 ]
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'stm-oracle-'))
-const run = (dir, casesDir, out) =>
-	spawnSync(process.execPath, [path.join(dir, 'facts.mjs'), casesDir, path.join(out, 'facts'), path.join(out, 'svg')], { encoding: 'utf8' })
+const run = (dir, casesDir, out, pages) =>
+	spawnSync(process.execPath, [path.join(dir, 'facts.mjs'), casesDir, path.join(out, 'facts'), path.join(out, 'svg')], {
+		encoding: 'utf8',
+		env: pages ? { ...process.env, ORACLE_PAGES: String(pages) } : process.env,
+	})
 
 // A copy of the runner whose lock file or extractor can be changed, sharing the real node_modules and fonts.
 function copyOfRunner({ pinMermaid, extract } = {}) {
 	const dir = temp()
-	for (const f of ['facts.mjs', 'pinned.mjs', 'dumps.mjs', 'package.json']) fs.copyFileSync(path.join(root, f), path.join(dir, f))
+	for (const f of ['facts.mjs', 'oracle.mjs', 'case-cache.mjs', 'pinned.mjs', 'dumps.mjs', 'package.json']) fs.copyFileSync(path.join(root, f), path.join(dir, f))
 	fs.writeFileSync(path.join(dir, 'extract.mjs'), extract ?? fs.readFileSync(path.join(root, 'extract.mjs'), 'utf8'))
 	const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'))
 	if (pinMermaid) lock.packages['node_modules/mermaid'].version = pinMermaid
@@ -83,17 +86,16 @@ const boxed = {
 
 const accepted = dir => fs.readdirSync(dir).filter(f => f.endsWith('.facts.txt') && /^accept\tyes$/m.test(fs.readFileSync(path.join(dir, f), 'utf8')))
 
-// Two runs over the cases, shared by the tests that read their output.
-const first = temp(), second = temp()
+// Two runs over the cases on one page, shared by the tests that read their output, and a run on three pages.
+const first = temp(), second = temp(), pooled = temp()
 before(() => {
-	for (const out of [first, second]) {
-		const result = run(root, cases, out)
+	for (const [out, pages] of [[first, 1], [second, 1], [pooled, 3]]) {
+		const result = run(root, cases, out, pages)
 		assert.equal(result.status, 0, result.stderr)
 	}
 })
 after(() => {
-	fs.rmSync(first, { recursive: true, force: true })
-	fs.rmSync(second, { recursive: true, force: true })
+	for (const out of [first, second, pooled]) fs.rmSync(out, { recursive: true, force: true })
 })
 
 // The cases whose types are rendered again with `layout: dagre`.
@@ -102,7 +104,7 @@ const dagreCases = ['classDiagram', 'er', 'flowchart-v2', 'stateDiagram']
 const elkCases = ['agentflow', 'classDiagram', 'er', 'flowchart-elk', 'flowchart-v2', 'requirement', 'stateDiagram', 'usecase']
 const dumpFiles = ['config.txt', 'shapes.txt', 'styles.txt', 'themes.txt']
 
-test('two runs write a facts file per case, a boxes file per accepted case, the dagre, ELK and global dumps, cover every diagram type and write identical files', () => {
+test('two runs write a facts file per case, a boxes file per accepted case, the dagre, ELK and global dumps, cover every diagram type and write identical files, also on three pages', () => {
 	const names = fs.readdirSync(cases).filter(f => f.endsWith('.mmd')).map(f => f.slice(0, -4) + '.facts.txt').sort()
 	const boxes = accepted(path.join(first, 'facts')).map(f => f.replace('.facts.txt', '.boxes.txt'))
 	assert.equal(boxes.length, names.length - 1)
@@ -115,6 +117,12 @@ test('two runs write a facts file per case, a boxes file per accepted case, the 
 		for (const f of files)
 			assert.ok(fs.readFileSync(path.join(first, dir, f)).equals(fs.readFileSync(path.join(second, dir, f))), `${dir}/${f} differs between runs`)
 	}
+	// mermaid numbers class node ids with a counter that runs on across a page's cases, so only the facts folder is the
+	// same whichever page draws a case.
+	const facts = fs.readdirSync(path.join(first, 'facts')).sort()
+	assert.deepEqual(fs.readdirSync(path.join(pooled, 'facts')).sort(), facts)
+	for (const f of facts)
+		assert.ok(fs.readFileSync(path.join(first, 'facts', f)).equals(fs.readFileSync(path.join(pooled, 'facts', f))), `facts/${f} differs on three pages`)
 	const seen = new Set()
 	for (const f of names)
 		for (const line of fs.readFileSync(path.join(first, 'facts', f), 'utf8').split('\n'))
@@ -184,8 +192,8 @@ test('the style dump has a stylesheet for each theme and the classes of each cla
 	const rows = lines(path.join(first, 'facts', 'styles.txt'))
 	assert.equal(rows[0], '# mermaid.js stylesheets. Refresh with: mise run oracle')
 	const styles = rows.filter(l => l.startsWith('style\t')).map(l => l.split('\t'))
-	assert.equal(styles.length, 13)
-	assert.equal(rows.filter(l => l.startsWith('source\t')).length, 13)
+	assert.equal(styles.length, 26)
+	assert.equal(rows.filter(l => l.startsWith('source\t')).length, 26)
 	for (const [, name, css] of styles) assert.ok(css.startsWith('#styles{font-family:'), name)
 	assert.ok(rows.includes('class\tclassdef-html\t00\thex\t["fill:#f9f","stroke:#333","stroke-width:4px"]\t[]'))
 	assert.ok(styles.find(s => s[1] === 'classdef-svg')[2].includes('#styles .hex rect{fill:rgb(255, 153, 255)!important;'))

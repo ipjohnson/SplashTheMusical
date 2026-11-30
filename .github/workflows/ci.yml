@@ -7,8 +7,8 @@ on:
   push:
     branches:
       - main
-  # The l4 job of this run skips its cache. A runner image can change the fonts Chromium falls back to without changing
-  # the cache key.
+  # The l4, same-picture and oracle-roundtrip jobs of this run skip their caches. A runner image can change the fonts
+  # Chromium falls back to without changing the cache key.
   schedule:
     - cron: "17 5 * * 1"
   # fuzz-differential.yml starts CI this way on the branch of its pull request when it opens it with GITHUB_TOKEN.
@@ -55,7 +55,9 @@ jobs:
           STM_ATTRIBUTE_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/jit-attributes.txt
         run: dotnet test --solution SplashTheMusical.slnx --no-build
 
+      # Formatting and ILC's refusal of reflection do not depend on the OS, so only Linux checks them.
       - name: Check formatting
+        if: matrix.os == 'ubuntu-latest'
         run: dotnet format SplashTheMusical.slnx --verify-no-changes --no-restore
 
       # -warnaserror fails each publish on any warning, MSBuild's included. Trim, AOT and ILC warnings are errors anyway.
@@ -111,6 +113,7 @@ jobs:
       # ReflectionProbe.cs makes a reflection call, and the analyzers are off, so only ILC can refuse it. The publish
       # has its own artifacts path, so it shares no native object file with the publish above.
       - name: Fail unless ILC refuses a reflection call
+        if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           if dotnet publish src/SplashTheMusical.Cli -p:StmReflectionProbe=true --artifacts-path .artifacts/probe > .artifacts/probe.log 2>&1; then
@@ -263,13 +266,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # L4 of the parity plan, the check that the committed oracle output is what the pinned mermaid.js writes, the
-  # same-picture test of the attribute output, and the oracle round trip. It runs on macOS because the committed boxes files name the macOS fonts Chromium falls back to
-  # for emoji and CJK text.
-  l4:
-    name: l4 and oracle freshness
-    runs-on: macos-latest
-    timeout-minutes: 120
+  # STM's SVGs of every corpus case in the stylesheet output and the attribute output, written once on Linux for the l4 and
+  # same-picture jobs, so the macOS job needs no .NET.
+  stm-svg:
+    name: STM's corpus SVGs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -279,6 +281,40 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Write STM's SVGs in the stylesheet output and the attribute output
+        env:
+          STM_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/svg
+          STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
+
+      - name: Upload the SVGs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stm-svg
+          path: .artifacts/stm
+          if-no-files-found: error
+          retention-days: 1
+
+  # L4 of the parity plan and the check that the committed oracle output is what the pinned mermaid.js writes. It runs on
+  # macOS because the committed boxes files name the macOS fonts Chromium falls back to for emoji and CJK text.
+  #
+  # The cache holds each case's oracle output, mermaid.js's raster and STM's raster and score, each under the hash of the
+  # inputs it was made from, so a run redraws only the cases whose inputs changed. Only a push to main saves it, and every
+  # run restores the newest. The weekly scheduled run skips it, because a runner image can change the fonts Chromium falls
+  # back to without changing ImageOS.
+  l4:
+    name: l4 and oracle freshness
+    needs: stm-svg
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env:
+      ORACLE_CASE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/oracle-corpus', github.workspace) || '' }}
+      STM_RASTER_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/stm-raster', github.workspace) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22.23"
@@ -286,48 +322,49 @@ jobs:
       - name: Install the oracle
         run: npm ci --prefix tools/oracle --no-audit --no-fund
 
-      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, the stage totals and the site's scripts
-        run: node --test tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
+      - name: Download STM's SVGs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stm-svg
+          path: .artifacts/stm
 
-      - name: Write STM's SVGs in the stylesheet output and the attribute output
-        env:
-          STM_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/svg
-          STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
+      # ImageOS, such as macos15, names the runner image, whose fallback fonts the results depend on.
+      - name: Name the runner image of the cache
+        id: image
+        run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
 
-      # mermaid.js's SVGs and rasters depend on the pinned packages, the oracle scripts, the bundled fonts, the corpus
-      # sources and the runner's fallback fonts. ImageOS, such as macos15, stands for the last.
-      - name: Name the cache of mermaid.js's SVGs and rasters
-        id: oracle-key
-        run: |
-          prefix="l4-oracle-${RUNNER_OS}-${RUNNER_ARCH}-${ImageOS}-"
-          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
-          echo "key=${prefix}${{ hashFiles('tools/oracle/package-lock.json', 'tools/oracle/*.mjs', 'tools/oracle/fonts/**', 'corpus/**/*.mmd', 'corpus/config.txt') }}" >> "$GITHUB_OUTPUT"
-
-      # A partial match restores rasters that raster.mjs checks against each SVG's hash before it reuses them.
-      - name: Restore mermaid.js's SVGs and rasters
-        id: oracle-cache
+      - name: Restore the oracle and raster cache
         if: github.event_name != 'schedule'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            .artifacts/corpus/svg
+            .artifacts/cache
             .artifacts/corpus/raster
-          key: ${{ steps.oracle-key.outputs.key }}
-          restore-keys: ${{ steps.oracle-key.outputs.prefix }}
+          key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+          restore-keys: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-
 
       - name: Rewrite the oracle output of the corpus and write mermaid.js's SVGs
-        if: steps.oracle-cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p .artifacts
           node tools/oracle/facts.mjs corpus corpus .artifacts/corpus/svg > .artifacts/corpus-oracle.log
+          tail -2 .artifacts/corpus-oracle.log
 
-      # The scheduled run saves no cache, so it draws only the rasters it scores, as a run without the folder does.
+      # The scheduled run has no raster folder, so it draws only the rasters it scores.
       - name: Rasterize and score both SVGs of every case
         env:
           ORACLE_RASTER_DIR: ${{ github.event_name != 'schedule' && '.artifacts/corpus/raster' || '' }}
           STM_RASTER_DIR: ${{ github.event_name == 'push' && '.artifacts/stm/raster' || '' }}
         run: node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4 .artifacts/raster ${ORACLE_RASTER_DIR:+"$ORACLE_RASTER_DIR"}
+
+      # Saved before the checks below, so a failing check on main still leaves the results for the next run.
+      - name: Save the oracle and raster cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .artifacts/cache
+            .artifacts/corpus/raster
+          key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
 
       # .github/workflows/site.yml adds these rasters and scores to the site's comparison data as a snapshot of this
       # commit, also when a later step of this job fails.
@@ -344,8 +381,7 @@ jobs:
           retention-days: 7
 
       # The oracle output is every facts, boxes, dagre and ELK file of corpus/, so a committed .elk.txt that differs from
-      # what the pinned mermaid.js writes, a missing one and a stale one all fail here. On a cache hit facts.mjs did not
-      # run, so this checks only corpus/l4; the cache key holds every input of facts.mjs.
+      # what the pinned mermaid.js writes, a missing one and a stale one all fail here.
       - name: Fail when the committed oracle output or corpus/l4 is stale
         run: |
           changed=$(git status --porcelain -- corpus)
@@ -375,51 +411,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: Save mermaid.js's SVGs and rasters
-        if: github.event_name != 'schedule' && steps.oracle-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            .artifacts/corpus/svg
-            .artifacts/corpus/raster
-          key: ${{ steps.oracle-key.outputs.key }}
-
-      # The same-picture test of docs/looks-and-svg-writers.md, which mise run same-picture runs locally: STM's
-      # attribute output of every accepted case must draw in Chromium as its stylesheet output does, shadows and
-      # animation aside, with an SSIM of 0.99 or more. tools/oracle/same-picture-exceptions.txt names the cases that
-      # cannot, each with its cause and issue, and a named case at or over the floor fails too.
-      - name: Fail when an attribute output draws other than its stylesheet output
-        run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
-
-      # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js
-      # must read STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample
-      # of random documents of each generator. The random documents come from OracleSampleTests.DefaultSeed, so each run
-      # tests the same ones. mise run oracle-explore tries other seeds.
-      - name: Write STM's text of every accepted case and of random documents
-        env:
-          STM_ROUNDTRIP_DIR: ${{ github.workspace }}/.artifacts/roundtrip
-        run: |
-          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/WritesTheCasesWhenAsked"
-          dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/*"
-          echo "The random documents are those of STM_ORACLE_SEED=$(cat .artifacts/roundtrip/random/seed.txt)."
-
-      - name: Run the oracle on STM's text
-        run: node tools/oracle/facts.mjs .artifacts/roundtrip .artifacts/roundtrip > .artifacts/roundtrip-oracle.log
-
-      # A written case whose facts differ from the committed ones is compared with the oracle's facts of its original on
-      # this runner, so the round trip does not depend on the runner's fonts.
-      - name: Run the oracle on the original of each case that reads differently
-        env:
-          STM_ROUNDTRIP_DIR: ${{ github.workspace }}/.artifacts/roundtrip
-        run: |
-          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/CopiesTheDifferingOriginalsWhenAsked"
-          node tools/oracle/facts.mjs .artifacts/roundtrip/original .artifacts/roundtrip/original >> .artifacts/roundtrip-oracle.log
-
-      - name: Fail when mermaid.js reads STM's text differently from the case or refuses it
-        env:
-          STM_ROUNDTRIP_DIR: ${{ github.workspace }}/.artifacts/roundtrip
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/ComparesTheFactsWhenAsked"
-
       # The artifact only helps a reader, so a full storage quota does not fail the job.
       - name: Upload the scores and the side-by-side images of failing cases
         if: always()
@@ -429,8 +420,160 @@ jobs:
           name: l4-raster
           path: |
             .artifacts/raster
-            .artifacts/same-picture
             .artifacts/corpus-oracle.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The same-picture test of docs/looks-and-svg-writers.md, which mise run same-picture runs locally: STM's attribute
+  # output of every accepted case must draw in Chromium as its stylesheet output does, shadows and animation aside, with an
+  # SSIM of 0.99 or more. tools/oracle/same-picture-exceptions.txt names the cases that cannot, each with its cause and
+  # issue, and a named case at or over the floor fails too. Both pictures are STM's and are drawn on the same machine, so
+  # it runs on Linux. Its cache of scores follows the l4 job's rules.
+  same-picture:
+    name: same picture
+    needs: stm-svg
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SAME_PICTURE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/same-picture', github.workspace) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23"
+
+      - name: Install the oracle
+        run: npm ci --prefix tools/oracle --no-audit --no-fund
+
+      # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
+      - name: Let Chromium start its sandbox
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, L4's scores and caches, the stage totals and the site's scripts
+        run: node --test tools/oracle/raster.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
+
+      - name: Download STM's SVGs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stm-svg
+          path: .artifacts/stm
+
+      # ImageOS, such as macos15, names the runner image, whose fallback fonts the results depend on.
+      - name: Name the runner image of the cache
+        id: image
+        run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the same-picture cache
+        if: github.event_name != 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .artifacts/cache
+          key: same-picture-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+          restore-keys: same-picture-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-
+
+      - name: Fail when an attribute output draws other than its stylesheet output
+        run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
+
+      - name: Save the same-picture cache
+        if: always() && github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .artifacts/cache
+          key: same-picture-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+
+      - name: Upload the scores and the side-by-side images of failing cases
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: same-picture
+          path: .artifacts/same-picture
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js must read
+  # STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample of random
+  # documents of each generator. The random documents come from OracleSampleTests.DefaultSeed, so each run tests the same
+  # ones. mise run oracle-explore tries other seeds. A written case whose facts differ from the committed ones is compared
+  # with the oracle's facts of its original on this runner, so the round trip does not depend on the runner's fonts and
+  # runs on Linux. Its cache of the oracle's facts follows the l4 job's rules.
+  oracle-roundtrip:
+    name: oracle round trip
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      STM_ROUNDTRIP_DIR: ${{ github.workspace }}/.artifacts/roundtrip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23"
+
+      - name: Install the oracle
+        run: npm ci --prefix tools/oracle --no-audit --no-fund
+
+      # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
+      - name: Let Chromium start its sandbox
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Write STM's text of every accepted case and of random documents
+        run: |
+          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/WritesTheCasesWhenAsked"
+          dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/*"
+          echo "The random documents are those of STM_ORACLE_SEED=$(cat .artifacts/roundtrip/random/seed.txt)."
+
+      # ImageOS, such as macos15, names the runner image, whose fallback fonts the results depend on.
+      - name: Name the runner image of the cache
+        id: image
+        run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the round trip cache
+        if: github.event_name != 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .artifacts/cache
+          key: oracle-roundtrip-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+          restore-keys: oracle-roundtrip-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-
+
+      - name: Run the oracle on STM's text
+        env:
+          ORACLE_CASE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/oracle-roundtrip', github.workspace) || '' }}
+        run: |
+          node tools/oracle/facts.mjs .artifacts/roundtrip .artifacts/roundtrip > .artifacts/roundtrip-oracle.log
+          tail -2 .artifacts/roundtrip-oracle.log
+
+      - name: Save the round trip cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .artifacts/cache
+          key: oracle-roundtrip-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+
+      - name: Run the oracle on the original of each case that reads differently
+        run: |
+          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/CopiesTheDifferingOriginalsWhenAsked"
+          node tools/oracle/facts.mjs .artifacts/roundtrip/original .artifacts/roundtrip/original >> .artifacts/roundtrip-oracle.log
+
+      - name: Fail when mermaid.js reads STM's text differently from the case or refuses it
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/ComparesTheFactsWhenAsked"
+
+      - name: Upload the written text and the oracle's log
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oracle-roundtrip
+          path: |
             .artifacts/roundtrip
             .artifacts/roundtrip-oracle.log
           if-no-files-found: ignore

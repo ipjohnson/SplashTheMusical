@@ -15,7 +15,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkPinned } from './pinned.mjs'
-import { openPage } from './l4-page.mjs'
+import { caseCache, pageCount, pool, sha256 } from './case-cache.mjs'
+import { openPage, pageFiles } from './l4-page.mjs'
 
 const [, , corpusDir, stylesheetDir, attributeDir, outDir] = process.argv
 if (!corpusDir || !stylesheetDir || !attributeDir || !outDir) {
@@ -73,36 +74,54 @@ if (unknown.length) {
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })
-const { browser, stageOf, rasterize, similarity, sideBySide } = await openPage({ fullSize: true })
+const pages = await Promise.all(Array.from({ length: pageCount() }, () => openPage({ fullSize: true })))
+const pageKey = sha256(await pages[0].browser.version(), fs.readFileSync(fileURLToPath(import.meta.url)), ...pageFiles())
+const cache = caseCache(process.env.SAME_PICTURE_CACHE)
+const names = wanted.size ? corpusNames.filter(n => wanted.has(n)) : corpusNames.filter(accepted)
+const results = await pool(names, pages, async (name, page) => {
+	const stylesheet = readSvg(stylesheetDir, name)
+	const attributes = readSvg(attributeDir, name)
+	if (stylesheet === undefined || attributes === undefined) return { name, outcome: 'not drawn' }
+	// A score is reused while both SVGs, Chromium, this script and the bundled fonts are unchanged. A case under the floor
+	// is drawn again for its image.
+	const key = sha256(pageKey, sha256(stylesheet), sha256(attributes))
+	let score = cache.get(name, key)
+	let drawn
+	if (score === undefined || score < threshold || wanted.size) {
+		const { width, height } = await page.stageOf(stylesheet)
+		const before = await page.rasterize(stylesheet, width, height, { still: true })
+		const after = await page.rasterize(attributes, width, height)
+		score = await page.similarity(before, after)
+		cache.set(name, key, score)
+		drawn = { before, after, width, height }
+	}
+	const listed = exceptions.has(name)
+	const outcome = score >= threshold ? (listed ? 'stale' : 'pass') : listed ? 'listed' : 'fail'
+	if (score < threshold || wanted.size) {
+		await page.sideBySide(outDir, name, [['stylesheet', drawn.before], ['attributes', drawn.after]], drawn.width, drawn.height, `similarity ${score.toFixed(4)}, threshold ${threshold}`)
+	}
+	return { name, outcome, score, listed }
+})
+await Promise.all(pages.map(p => p.browser.close()))
+const pruned = wanted.size ? 0 : cache.prune()
+
 const lines = []
 const failures = []
 const counts = { pass: 0, fail: 0, listed: 0, stale: 0, 'not drawn': 0 }
-for (const name of wanted.size ? corpusNames.filter(n => wanted.has(n)) : corpusNames.filter(accepted)) {
-	const stylesheet = readSvg(stylesheetDir, name)
-	const attributes = readSvg(attributeDir, name)
-	if (stylesheet === undefined || attributes === undefined) {
-		counts['not drawn']++
+for (const { name, outcome, score, listed } of results) {
+	counts[outcome]++
+	if (outcome === 'not drawn') {
 		lines.push(`${name}\tnot drawn`)
 		continue
 	}
-	const { width, height } = await stageOf(stylesheet)
-	const before = await rasterize(stylesheet, width, height, { still: true })
-	const after = await rasterize(attributes, width, height)
-	const score = await similarity(before, after)
-	const listed = exceptions.has(name)
-	const outcome = score >= threshold ? (listed ? 'stale' : 'pass') : listed ? 'listed' : 'fail'
-	counts[outcome]++
 	lines.push([name, outcome, score.toFixed(4), listed ? exceptions.get(name) : ''].join('\t').replace(/\t+$/, ''))
 	if (outcome === 'fail') failures.push(`${name}\t${score.toFixed(4)}`)
 	if (outcome === 'stale') failures.push(`${name}\t${score.toFixed(4)}\tlisted in same-picture-exceptions.txt, but at or over the floor`)
-	if (score < threshold || wanted.size) {
-		await sideBySide(outDir, name, [['stylesheet', before], ['attributes', after]], width, height, `similarity ${score.toFixed(4)}, threshold ${threshold}`)
-	}
 }
-await browser.close()
 
 fs.writeFileSync(path.join(outDir, 'scores.txt'), ['# Same-picture scores. Written by tools/oracle/same-picture.mjs', ...lines].join('\n') + '\n')
 console.log(Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + `. Scores in ${path.join(outDir, 'scores.txt')}`)
+if (process.env.SAME_PICTURE_CACHE) console.log(`scores: ${cache.hits} reused, ${cache.misses} drawn, ${pruned} deleted`)
 if (failures.length) {
 	console.error(`same-picture: ${failures.length} cases fail:\n${failures.join('\n')}`)
 	process.exit(1)

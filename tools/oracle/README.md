@@ -662,29 +662,48 @@ line of the output counts the rasters read, the rasters drawn and the files dele
 
 The fonts Chromium falls back to for glyphs the bundled font lacks are not in the key.
 
-### The CI job
+### The per-case caches
 
-The `l4` job of `.github/workflows/ci.yml` runs on macOS. It runs on macOS because the committed boxes files name the
-macOS fonts Chromium falls back to for emoji and CJK text. It caches `.artifacts/corpus/svg` and the oracle raster
-folder, `.artifacts/corpus/raster`, with `actions/cache`. The key is the runner's OS, architecture and image OS, such as
-`macos15`, and a hash of `package-lock.json`, the oracle scripts, `fonts/`, the corpus's `.mmd` files and
-`corpus/config.txt`.
+`case-cache.mjs` holds the caches `facts.mjs`, `raster.mjs` and `same-picture.mjs` share. Each keeps one JSON entry per
+case in a folder, under the hash of every input the entry was made from, and reuses it only while that hash is
+unchanged. An entry of a case a full run did not touch is deleted.
 
-On an exact hit the job skips `facts.mjs`. On a miss it restores the newest cache with the same OS, architecture and
-image OS, if any, and rewrites the corpus's oracle output and mermaid.js's SVGs with `facts.mjs`. `raster.mjs` then
-redraws only the rasters whose SVG changed. A miss saves the new cache when the job passes.
+| Variable | Script | Entry | Key |
+|---|---|---|---|
+| `ORACLE_CASE_CACHE` | `facts.mjs` | the case's facts, boxes, dagre, ELK and SVG text | `package-lock.json`, the oracle's scripts, `fonts/`, the source and the file name |
+| `STM_RASTER_CACHE` | `raster.mjs` | STM's raster and its score | the raster key, both SVGs and the stage |
+| `SAME_PICTURE_CACHE` | `same-picture.mjs` | the score | Chromium's version, `same-picture.mjs`, `l4-page.mjs`, `fonts/` and both SVGs |
 
-The job then runs `raster.mjs` and uploads the scores and images as the `l4-raster` artifact. It fails when any file
-under `corpus/` then differs from the commit. On a miss that catches oracle output that the pinned mermaid.js no
-longer writes. On every run it catches a file of `corpus/l4` that STM's SVGs no longer give.
+The file name is in the oracle's key because it seeds the page's `Math.random`. The fonts Chromium falls back to are in
+no key, so a cache must not move between runner images. The mise tasks keep the caches in `.artifacts/cache`.
 
-A weekly scheduled run of the workflow skips the cache and runs the whole job, so a runner image update that changes
-the fallback fonts shows up within a week. It saves no cache, so it runs `raster.mjs` without the oracle raster folder.
+The three scripts draw on one page per core, or on `ORACLE_PAGES` pages. A case's facts, boxes, dagre and ELK files are
+the same whichever page draws it and whatever it drew before. mermaid.js's SVG is not: mermaid numbers the ids of
+class nodes with a counter that runs on across the cases of a page. The ids do not change the picture.
 
-Filling the folder draws mermaid.js's raster of every accepted case, including the cases STM does not draw yet, so a
-hit draws none. That makes a miss that redraws every raster slower than a run without the folder. It is the one-time
-cost of a new oracle version. While STM drew no corpus case, the raster step of such a miss took 21m29s on CI, against
-8m12s without the folder.
+### The CI jobs
+
+The `stm-svg` job of `.github/workflows/ci.yml` writes STM's SVGs of every case in both outputs on Linux and uploads
+them as the `stm-svg` artifact.
+
+The `l4` job runs on macOS, because the committed boxes files name the macOS fonts Chromium falls back to for emoji
+and CJK text. It downloads the `stm-svg` artifact, runs `facts.mjs` on the corpus with `ORACLE_CASE_CACHE` and
+`raster.mjs` with the oracle raster folder and `STM_RASTER_CACHE`, and uploads the scores and images as the
+`l4-raster` artifact. It fails when any file under `corpus/` then differs from the commit, which catches oracle output
+that the pinned mermaid.js no longer writes and a file of `corpus/l4` that STM's SVGs no longer give.
+
+The `same-picture` job runs `same-picture.mjs` on Linux with `SAME_PICTURE_CACHE`, because both of its pictures are
+STM's and are drawn on the same machine. The `oracle-roundtrip` job runs the oracle round trip on Linux with
+`ORACLE_CASE_CACHE`, because a case whose facts differ from the committed ones is compared with the oracle's facts of
+its original on the same runner.
+
+Each job restores the newest cache of its runner's OS, architecture and image OS, such as `macos15`, and a push to main
+saves a new one. A weekly scheduled run of the workflow skips the caches, so a runner image update that changes the
+fallback fonts shows up within a week. It runs `raster.mjs` without the oracle raster folder.
+
+Filling the oracle raster folder draws mermaid.js's raster of every accepted case, including the cases STM does not
+draw yet. That makes a run that redraws every raster slower than a run without the folder. It is the one-time cost of a
+new oracle version.
 
 ## The same picture
 
@@ -703,7 +722,7 @@ The attribute output draws no shadow and no animation, so every element of the s
 and `animation: none` as inline `!important` styles before it is drawn. `same-picture-exceptions.txt` lists each case
 that scores under 0.99 with its cause and its issue, and such a case is reported as `listed`. The run fails on a line
 without a cause or an issue, on a case under 0.99 the list does not name, and on a listed case that scores 0.99 or
-more, which is reported as `stale`. CI's `l4` job runs it on every accepted case. With `STM_RASTER_CASES` only the
+more, which is reported as `stale`. CI's `same-picture` job runs it on every accepted case. With `STM_RASTER_CASES` only the
 named cases are scored, and each is drawn side by side.
 
 `<out-dir>/scores.txt` holds a comment line, then the case, its outcome, its score and the listed cause, or `not

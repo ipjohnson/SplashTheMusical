@@ -1,5 +1,5 @@
 # The accepted corpus cases whose attribute output scores under 0.99 in tools/oracle/same-picture.mjs, each with
-# its cause and its issue. A line is the case, a tab, the cause, a tab and the issue as #<number>. CI's l4 job fails on
+# its cause and its issue. A line is the case, a tab, the cause, a tab and the issue as #<number>. CI's same-picture job fails on
 # a case under 0.99 this file does not name, and on a case it names that scores 0.99 or more.
 #
 # Each of these draws italic text. The attribute output writes no font-style, because flutter_svg 2.3.0 draws italic
