@@ -28,9 +28,11 @@ internal sealed class FlowchartDagre
 	private readonly double _titleTopMargin;
 	private readonly double _titleTotalMargin;
 	private readonly List<(int Height, DagreInput Input)> _inputs = [];
-	private readonly DagreScratch _scratch;
-	private readonly StringBuilder _path;
 	private readonly bool _recordInputs;
+
+	// The render's buffers, or buffers of this instance's own, made at their first use.
+	private DagreScratch? _scratch;
+	private StringBuilder? _path;
 
 	/// <summary>The detector id of the state diagram, which the same renderer draws.</summary>
 	public const string StateDiagramType = "stateDiagram";
@@ -50,8 +52,8 @@ internal sealed class FlowchartDagre
 	{
 		_measure = measure;
 		_check = context.LayoutCheck();
-		_scratch = context.Scratch?.Dagre ?? new DagreScratch();
-		_path = context.Scratch?.Path ?? new StringBuilder();
+		_scratch = context.Scratch?.Dagre;
+		_path = context.Scratch?.Path;
 		_recordInputs = context.RecordDagreInputs;
 		// shouldMergeSelfLoopSegments: flowchart-v2, stateDiagram, classDiagram and er among the types STM draws, not flowchart-elk.
 		_mergeSelfLoops = diagramType is FlowchartModule.FlowchartV2 or StateDiagramType or ClassDiagramType or ErDiagramType;
@@ -642,7 +644,7 @@ internal sealed class FlowchartDagre
 		var options = new DagreOptions(RankDir: graph.RankDir, NodeSep: graph.NodeSep, RankSep: graph.RankSep, MarginX: graph.MarginX, MarginY: graph.MarginY);
 		var recordedNodes = _recordInputs ? new List<DagreNodeInput>(g.NodeCount) : null;
 		var recordedEdges = _recordInputs ? new List<DagreEdgeInput>(g.EdgeCount) : null;
-		var laid = DagreLayout.StartLayoutGraph(options, check: _check, scratch: _scratch);
+		var laid = DagreLayout.StartLayoutGraph(options, check: _check, scratch: _scratch ??= new DagreScratch());
 
 		// A node's parent may come after it, and dagre adds the parent then, so a handle is final once its node is added.
 		var handles = new int[g.NodeHandleCount];
@@ -1167,7 +1169,7 @@ internal sealed class FlowchartDagre
 		var data = "";
 		if (points.Count > 0)
 		{
-			_path.Clear();
+			_path ??= new StringBuilder();
 			EdgePath.Write(CollectionsMarshal.AsSpan(points), curve, edge.ArrowTypeStart, edge.ArrowTypeEnd, _path);
 			data = _path.ToString();
 			_path.Clear();
