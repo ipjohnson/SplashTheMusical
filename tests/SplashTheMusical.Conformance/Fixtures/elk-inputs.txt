@@ -36,6 +36,9 @@ class/fuzz-65ae97014bbd3f29
 class/fuzz-741df04e5d01b413
 class/fuzz-a7ee25bc2bfd04e8
 class/parser-classdiagram-016
+flowchart/fuzz-774f1754aad38777
+flowchart/fuzz-c047b169946c460b
+flowchart/fuzz-e5897e81ba9048ac
 bug #191
 er/docs-entityRelationshipDiagram-005
 er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-default
@@ -46,8 +49,16 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout
-bug #337
-class/fuzz-667f8d9fa2db3605
+bug #341
+flowchart/fuzz-ebc305608a6e2123
+bug #342
+flowchart/fuzz-14d2d530062261f9
+flowchart/fuzz-28704b78ae672aa4
+flowchart/fuzz-31a7740dfdb3acb8
+flowchart/fuzz-773a730b60ccee16
+flowchart/fuzz-7c6bf18b31bb8551
+flowchart/fuzz-9ff2cf73b3e1d0b4
+flowchart/fuzz-d6d581ceedc0b888
 bug #347
 class/fuzz-123fb30a7756c89b
 class/fuzz-19b221aa64829d0f

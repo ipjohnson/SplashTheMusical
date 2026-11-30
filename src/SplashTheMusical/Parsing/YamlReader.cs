@@ -84,7 +84,9 @@ internal ref struct YamlReader
 
 	private MermaidValue? ReadDocument()
 	{
-		if (!SkipBlankLines())
+		// js-yaml refuses a tab in the indentation only before the entry of a block mapping or sequence, so a document
+		// that is a scalar or a flow collection may have one.
+		if (!SkipBlankLines(allowTab: true))
 		{
 			return _failed ? null : MermaidValue.Null;
 		}
@@ -92,6 +94,11 @@ internal ref struct YamlReader
 		if (Current == '%' && _cursor.Column == 1)
 		{
 			return Fail("YAML directives are not supported.");
+		}
+
+		if (IndentHoldsATab() && (IsSequenceEntry() || IsMappingEntry()))
+		{
+			return Fail("Tabs cannot be used for indentation.");
 		}
 
 		var value = ParseBlockNode(-1, 0);
@@ -458,6 +465,9 @@ internal ref struct YamlReader
 			case '?' when IsSpaceOrEnd(_cursor.Peek(1)):
 				Fail("Complex mapping keys are not supported.");
 				return null;
+			case ':' when !IsPlainStart(_cursor.Remaining, flow: true):
+				// js-yaml reads a missing key as null, which JavaScript converts to the key "null".
+				return "null";
 		}
 
 		if (!IsPlainStart(_cursor.Remaining, flow: true))
@@ -816,9 +826,10 @@ internal ref struct YamlReader
 
 	/// <summary>
 	/// Skips blank lines and comment lines from the start of a line. It stops at the first character of the next line
-	/// with content and returns <c>true</c>, or at the end and returns <c>false</c>.
+	/// with content and returns <c>true</c>, or at the end and returns <c>false</c>. With <paramref name="allowTab"/>, a
+	/// tab before the content is left for the caller to judge.
 	/// </summary>
-	private bool SkipBlankLines()
+	private bool SkipBlankLines(bool allowTab = false)
 	{
 		while (!_cursor.IsAtEnd)
 		{
@@ -839,7 +850,7 @@ internal ref struct YamlReader
 				return false;
 			}
 
-			if (_cursor.Source[lineStart.._cursor.Position].Contains('\t'))
+			if (!allowTab && _cursor.Source[lineStart.._cursor.Position].Contains('\t'))
 			{
 				Fail("Tabs cannot be used for indentation.");
 				return false;
@@ -849,6 +860,13 @@ internal ref struct YamlReader
 		}
 
 		return false;
+	}
+
+	private readonly bool IndentHoldsATab()
+	{
+		var before = _cursor.Source[.._cursor.Position];
+		var lineStart = before.LastIndexOfAny(LineBreaks) + 1;
+		return before[lineStart..].Contains('\t');
 	}
 
 	/// <summary>Skips spaces, tabs, line breaks and comments inside a flow collection.</summary>

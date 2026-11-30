@@ -74,6 +74,17 @@ public class YamlReaderTests
 		Json("a: [\n  x, # first\n  y,\n]\nb: { k: v,\n  n }").Should().Be("""{"a":["x","y"],"b":{"k":"v","n":null}}""");
 
 	[Test]
+	[Arguments("  \tdiamond", "\"diamond\"")]
+	[Arguments("\n\t[a, b]", """["a","b"]""")]
+	public void ATabMayIndentADocumentThatIsNotABlockCollection(string yaml, string json) => Json(yaml).Should().Be(json);
+
+	[Test]
+	[Arguments("{:}", """{"null":null}""")]
+	[Arguments("{\n:\n}", """{"null":null}""")]
+	[Arguments("{: a, b: c}", """{"null":"a","b":"c"}""")]
+	public void AFlowMappingKeyThatIsMissingIsNull(string yaml, string json) => Json(yaml).Should().Be(json);
+
+	[Test]
 	public void AFlowPlainScalarMayHoldAColonWithoutASpace() =>
 		Json("[http://a.b, a:b]").Should().Be("""["http://a.b","a:b"]""");
 
@@ -195,6 +206,8 @@ public class YamlReaderTests
 	[Arguments("a: 1\na: 2", "Duplicate mapping key 'a'.", 2, 1)]
 	[Arguments("{a: 1, a: 2}", "Duplicate mapping key 'a'.", 1, 8)]
 	[Arguments("a:\n\tb: 1", "Tabs cannot be used for indentation.", 2, 2)]
+	[Arguments(" \ta: 1", "Tabs cannot be used for indentation.", 1, 3)]
+	[Arguments("\n\t- a", "Tabs cannot be used for indentation.", 2, 2)]
 	[Arguments("a: [1, 2", "The flow collection has no closing ']'.", 1, 4)]
 	[Arguments("a: {b: 1", "The flow collection has no closing '}'.", 1, 4)]
 	[Arguments("a: [\"1\" 2]", "Expected ',' or ']'.", 1, 9)]

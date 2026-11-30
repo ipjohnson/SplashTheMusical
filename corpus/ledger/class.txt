@@ -143,6 +143,7 @@ fuzz-21afb6d6987d8a0b	L3
 fuzz-3dbbd9b961186c27	L3
 fuzz-5a7f71bf82b2b02d	L3
 fuzz-65ae97014bbd3f29	L3
+fuzz-667f8d9fa2db3605	L3
 fuzz-6e9ce76ea2fddc7a	L3
 fuzz-741df04e5d01b413	L3
 fuzz-90190dfec573d601	L3
@@ -249,11 +250,6 @@ fuzz-65ae97014bbd3f29	L1
 fuzz-741df04e5d01b413	L1
 fuzz-a301189b8bcc078b	L1
 fuzz-a7ee25bc2bfd04e8	L1
-bug #337
-fuzz-667f8d9fa2db3605	L0
-fuzz-667f8d9fa2db3605	L1
-fuzz-667f8d9fa2db3605	L2
-fuzz-667f8d9fa2db3605	L3
 bug #347
 fuzz-123fb30a7756c89b	L0
 fuzz-123fb30a7756c89b	L1

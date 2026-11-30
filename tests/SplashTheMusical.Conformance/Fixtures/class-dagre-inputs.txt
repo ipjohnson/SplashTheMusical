@@ -12,8 +12,6 @@ fuzz-65ae97014bbd3f29
 fuzz-741df04e5d01b413
 fuzz-a7ee25bc2bfd04e8
 parser-classdiagram-016
-bug #337
-fuzz-667f8d9fa2db3605
 bug #349
 fuzz-1a93c1d943238082
 fuzz-3dbbd9b961186c27
