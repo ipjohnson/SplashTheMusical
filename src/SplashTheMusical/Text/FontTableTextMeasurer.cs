@@ -43,7 +43,7 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 		}
 
 		var scale = font.Size / face.UnitsPerEm;
-		return new TextMetrics(units * scale, face.Ascender * scale, -face.Descender * scale);
+		return new TextMetrics(units * scale, face.Ascender * scale, -face.Descender * scale) { XHeight = face.XHeight * scale };
 	}
 
 	/// <summary>The index of the face of <see cref="FontTables.Face"/> that draws <paramref name="font"/>.</summary>

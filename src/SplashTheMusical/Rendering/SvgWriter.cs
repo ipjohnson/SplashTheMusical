@@ -1,7 +1,7 @@
 using System.Buffers;
-using System.Collections.Frozen;
 using System.Globalization;
 using System.Text;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Rendering;
 
@@ -30,25 +30,17 @@ namespace SplashTheMusical.Rendering;
 /// at that end, turned, scaled and clipped as a browser draws the marker. It refuses <c>marker-mid</c>, and a marker
 /// that follows an element that names it.
 /// </para>
+/// <para>
+/// It writes no <c>dominant-baseline</c>, <c>alignment-baseline</c> or <c>dy</c> on text. <see cref="TextPlacement"/>
+/// moves each <c>text</c> and <c>tspan</c> to the <c>y</c> of its alphabetic baseline, with the metrics of the render's
+/// <see cref="ITextMeasurer"/>, and gives each <c>text</c> the one family <see cref="SvgOutput.FontFamily"/> names.
+/// </para>
 /// </remarks>
 public sealed class SvgWriter
 {
 	private static readonly SearchValues<char> TextEscapes = SearchValues.Create(Escapes("&<>\r"));
 
 	private static readonly SearchValues<char> AttributeEscapes = SearchValues.Create(Escapes("&<>\"\t\n\r"));
-
-	// Written as they are in the attribute output until step 4 of docs/looks-and-svg-writers.md folds the baseline
-	// attributes and a dy in em into y.
-	private static readonly FrozenSet<string> PendingAttributes = FrozenSet.Create(StringComparer.Ordinal, "dominant-baseline", "alignment-baseline");
-
-	// Read by the attribute output, which draws each marker's shapes at the ends that name it, and not written.
-	private static readonly FrozenSet<string> MarkerAttributes = FrozenSet.Create(
-		StringComparer.Ordinal,
-		"marker-start", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient");
-
-	// Taken by the cascade and not written as they are: filter by decision 2, font-style because flutter_svg draws it
-	// upright, color as the colour of each currentColor, and stroke-dashoffset folded into stroke-dasharray.
-	private static readonly FrozenSet<string> ResolvedAttributes = FrozenSet.Create(StringComparer.Ordinal, "filter", "font-style", "color", "stroke-dashoffset");
 
 	// In the attribute output, an AttributeOutput that holds the mode's state, so the stylesheet output's writer has no
 	// field more than it had.
@@ -67,13 +59,14 @@ public sealed class SvgWriter
 		_output = output;
 	}
 
-	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput)
+	/// <param name="measurer">The measurer of the render, whose metrics place text in the attribute output. The default measurer when null.</param>
+	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null)
 		: this(output)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
 		if (svgOutput.PresentationAttributes)
 		{
-			_output = new AttributeOutput(output);
+			_output = new AttributeOutput(output, new TextPlacement(measurer ?? TextMeasurer.Default, svgOutput.FontFamily));
 		}
 	}
 
@@ -277,7 +270,9 @@ public sealed class SvgWriter
 				ReleaseRoot(styles);
 			}
 
+			styles.HoldsText = !text.IsEmpty;
 			CloseStartTag();
+			styles.HoldsText = false;
 			if (styles.SkipDepth < 0)
 			{
 				WriteEscaped(text, TextEscapes);
@@ -475,7 +470,7 @@ public sealed class SvgWriter
 			}
 
 			if (styles.SkipDepth < 0 && !SvgValues.AttributeOutputAttributes.Contains(name) && !SvgValues.IsDataOrAriaName(name)
-				&& !PendingAttributes.Contains(name) && !ResolvedAttributes.Contains(name) && !MarkerAttributes.Contains(name))
+				&& !SvgValues.AttributeOutputFoldedAttributes.Contains(name))
 			{
 				throw new ArgumentException($"'{name}' is not an attribute of the attribute output.", nameof(name));
 			}
@@ -545,7 +540,7 @@ public sealed class SvgWriter
 		{
 			throw new InvalidOperationException("The attribute output does not draw a marker inside a marker.");
 		}
-		else if (styles.SkipDepth < 0 && name != "marker" && !SvgValues.AttributeOutputElements.Contains(name))
+		else if (styles.SkipDepth < 0 && !SvgValues.AttributeOutputElements.Contains(name) && !SvgValues.AttributeOutputFoldedElements.Contains(name))
 		{
 			throw new ArgumentException($"<{name}> is not an element of the attribute output.", nameof(name));
 		}
@@ -582,7 +577,7 @@ public sealed class SvgWriter
 			_startTagOpen = false;
 			WriteStyledStartTag(styles, depth, selfClosing: true);
 		}
-		else if (styles.SkipDepth < 0 && styles.RecordingDepth != depth)
+		else if (styles.SkipDepth < 0 && styles.RecordingDepth != depth && styles.OutputNames[depth].Length > 0)
 		{
 			_output.Write("</"u8);
 			WriteAscii(styles.OutputNames[depth]);
@@ -642,6 +637,26 @@ public sealed class SvgWriter
 		}
 
 		styles.Uses[depth] = ReadMarkerUse(styles, node, resolved);
+		if (name is "text" or "tspan")
+		{
+			styles.Text.Place(node, resolved, styles.HoldsText);
+			if (name == "tspan" && depth > 0 && styles.OutputNames[depth - 1] is "tspan" or "")
+			{
+				// flutter_svg applies the transforms twice to a tspan inside a tspan, so one that draws nothing of its own is
+				// written as its text alone.
+				foreach (var (attribute, _) in resolved)
+				{
+					if (attribute is not ("class" or "id") && !SvgValues.IsDataOrAriaName(attribute))
+					{
+						throw new InvalidOperationException($"The attribute output cannot draw a tspan with '{attribute}' inside a tspan.");
+					}
+				}
+
+				styles.OutputNames[depth] = "";
+				return;
+			}
+		}
+
 		if (clip is { } box)
 		{
 			// A nested svg clips its content to its viewport, and the g written in its place does that with a clipPath.
@@ -666,7 +681,12 @@ public sealed class SvgWriter
 
 		foreach (var (attribute, value) in resolved)
 		{
-			// The cascade writes only values of the allowlists' grammars. This holds it to them.
+			// The cascade writes only the attribute output's names and values of the allowlists' grammars. This holds it to them.
+			if (!SvgValues.AttributeOutputAttributes.Contains(attribute) && !SvgValues.IsDataOrAriaName(attribute))
+			{
+				throw new InvalidOperationException($"The attribute output would write '{attribute}', which flutter_svg does not draw.");
+			}
+
 			if (!SvgValues.IsAllowedValue(attribute, value))
 			{
 				throw new InvalidOperationException($"The attribute output gave '{attribute}' a value SvgWriter does not write.");
@@ -899,9 +919,10 @@ public sealed class SvgWriter
 	// waits through title and desc for the rules, or to a marker's content while it is recorded. It holds the cascade,
 	// the elements, output names and marker ends by depth, the recorded markers, the ids named before any marker had
 	// them, and the depth of the filter whose content it skips.
-	private sealed class AttributeOutput(IBufferWriter<byte> document) : IBufferWriter<byte>
+	private sealed class AttributeOutput(IBufferWriter<byte> document, TextPlacement text) : IBufferWriter<byte>
 	{
 		public readonly AttributeStyles Styles = new();
+		public readonly TextPlacement Text = text;
 		public readonly IBufferWriter<byte> Document = document;
 		public readonly List<KeyValuePair<string, string>> Resolved = [];
 		public readonly Dictionary<string, RecordedMarker> Markers = new(StringComparer.Ordinal);
@@ -913,6 +934,7 @@ public sealed class SvgWriter
 		public string[] OutputNames = new string[16];
 		public MarkerUse?[] Uses = new MarkerUse?[16];
 		public int SkipDepth = -1;
+		public bool HoldsText;
 		public int ClipCount;
 		public bool RootWaiting;
 		public ArrayBufferWriter<byte>? Waiting;

@@ -287,7 +287,7 @@ public sealed class Mermaid : IMermaid
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output, options?.Output ?? _options.Output);
+		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer);
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width);

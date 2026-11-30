@@ -107,14 +107,7 @@ public sealed class FontFileTextMeasurer : ITextMeasurer
 		}
 
 		var scale = font.Size / face.UnitsPerEm;
-		return new TextMetrics(units * scale, face.Ascent * scale, face.Descent * scale);
-	}
-
-	/// <summary>The x-height of the face that draws <paramref name="font"/>, in pixels, or 0 when its font gives none.</summary>
-	internal double XHeight(in FontSpec font)
-	{
-		var face = _faces[FaceIndex(font.Weight, font.Style)];
-		return face.XHeight * font.Size / face.UnitsPerEm;
+		return new TextMetrics(units * scale, face.Ascent * scale, face.Descent * scale) { XHeight = face.XHeight * scale };
 	}
 
 	/// <summary>

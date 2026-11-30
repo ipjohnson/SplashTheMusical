@@ -53,12 +53,13 @@ public class FontFileTextMeasurerTests
 			Verify(() => Math.Abs(measured.Width - expected.Width) <= 1e-9, $"{text}: {measured} and {expected}");
 			Verify(() => Math.Abs(measured.Ascent - expected.Ascent) <= 1e-9, $"{text}: {measured} and {expected}");
 			Verify(() => Math.Abs(measured.Descent - expected.Descent) <= 1e-9, $"{text}: {measured} and {expected}");
+			Verify(() => Math.Abs(measured.XHeight - expected.XHeight) <= 1e-9, $"{text}: {measured} and {expected}");
 		}
 	}
 
 	[Test]
 	public void ReadsTheXHeightOfOs2() =>
-		Verify(Math.Abs(Liberation.Value.XHeight(new FontSpec(MermaidFamily, 16)) - (1082.0 / 2048 * 16)) <= 1e-9);
+		Verify(Math.Abs(Liberation.Value.Measure("x", new FontSpec(MermaidFamily, 16)).XHeight - (1082.0 / 2048 * 16)) <= 1e-9);
 
 	[Test]
 	public void AStreamGivesWhatItsBytesGive()
