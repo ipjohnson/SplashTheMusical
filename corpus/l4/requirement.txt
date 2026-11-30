@@ -180,6 +180,9 @@ requirement/e2e-requirement-pr-check-sample	fail
 requirement/e2e-requirement-pr-check-should-render-a-basic-requirement-diagram-with-relationship-in-classic-look-and-default-theme	fail
 requirement/e2e-requirement-visual-check-with-a-theme-default	n/a
 requirement/e2e-requirement-visual-check-with-a-title-default	n/a
+requirement/fuzz-22285d3f46ca7040	n/a
+requirement/fuzz-37fda3345e9a56aa	fail
+requirement/fuzz-6dc9de90c46b613b	pass
 requirement/mermaider-requirement-kinds	n/a
 requirement/mermaider-requirement-long-text	n/a
 requirement/mermaider-requirement-relations	n/a
