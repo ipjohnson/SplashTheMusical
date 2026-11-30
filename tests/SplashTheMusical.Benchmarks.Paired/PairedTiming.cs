@@ -20,16 +20,18 @@ public static class PairedTiming
 	/// <summary>Warms both calls up, then measures <paramref name="rounds"/> rounds of about <paramref name="round"/> each.</summary>
 	/// <param name="warmup">How long both calls run, alternating, before the rounds. JIT code needs seconds to reach tier 1.</param>
 	/// <param name="round">The length of a round, both sides together. Each side runs as many calls as fill half of it.</param>
-	public static PairedResult Measure(Func<object?> stm, Func<object?> mermaider, TimeSpan warmup, int rounds, TimeSpan round)
+	/// <param name="nanoseconds">The clock, in nanoseconds from any start. <see cref="Stopwatch"/>'s when null.</param>
+	public static PairedResult Measure(Func<object?> stm, Func<object?> mermaider, TimeSpan warmup, int rounds, TimeSpan round, Func<double>? nanoseconds = null)
 	{
-		var clock = Stopwatch.StartNew();
-		while (clock.Elapsed < warmup)
+		var now = nanoseconds ?? StopwatchNanoseconds;
+		var start = now();
+		while (now() - start < warmup.TotalNanoseconds)
 		{
 			GC.KeepAlive(stm());
 			GC.KeepAlive(mermaider());
 		}
 
-		var slower = Math.Max(PerCall(stm), PerCall(mermaider));
+		var slower = Math.Max(PerCall(stm, now), PerCall(mermaider, now));
 		var calls = (int)Math.Clamp(round.TotalNanoseconds / 2 / slower, 1, int.MaxValue);
 		var stmTimes = new double[rounds];
 		var mermaiderTimes = new double[rounds];
@@ -39,13 +41,13 @@ public static class PairedTiming
 			// The order alternates, so that a slowdown that grows or fades during a round favours neither side.
 			if (i % 2 == 0)
 			{
-				stmTimes[i] = Batch(stm, calls);
-				mermaiderTimes[i] = Batch(mermaider, calls);
+				stmTimes[i] = Batch(stm, calls, now);
+				mermaiderTimes[i] = Batch(mermaider, calls, now);
 			}
 			else
 			{
-				mermaiderTimes[i] = Batch(mermaider, calls);
-				stmTimes[i] = Batch(stm, calls);
+				mermaiderTimes[i] = Batch(mermaider, calls, now);
+				stmTimes[i] = Batch(stm, calls, now);
 			}
 
 			ratios[i] = stmTimes[i] / mermaiderTimes[i];
@@ -67,27 +69,32 @@ public static class PairedTiming
 		return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 	}
 
-	private static double PerCall(Func<object?> call)
+	private static double StopwatchNanoseconds() => Stopwatch.GetTimestamp() * (1e9 / Stopwatch.Frequency);
+
+	private static double PerCall(Func<object?> call, Func<double> now)
 	{
-		var clock = Stopwatch.StartNew();
+		var start = now();
 		var calls = 0;
-		while (clock.ElapsedMilliseconds < 20)
+		double elapsed;
+		do
 		{
 			GC.KeepAlive(call());
 			calls++;
+			elapsed = now() - start;
 		}
+		while (elapsed < 20e6);
 
-		return clock.Elapsed.TotalNanoseconds / calls;
+		return elapsed / calls;
 	}
 
-	private static double Batch(Func<object?> call, int calls)
+	private static double Batch(Func<object?> call, int calls, Func<double> now)
 	{
-		var start = Stopwatch.GetTimestamp();
+		var start = now();
 		for (var i = 0; i < calls; i++)
 		{
 			GC.KeepAlive(call());
 		}
 
-		return Stopwatch.GetElapsedTime(start).TotalNanoseconds / calls;
+		return (now() - start) / calls;
 	}
 }
