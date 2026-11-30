@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.State;
 /// <see cref="StateParser"/> and the writer of <see cref="StateWriter"/>. <see cref="StateLayoutStep"/> lays it out with mermaid.js's
 /// dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
+public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => StateStyles.Rules(config);
+
 	public override string DiagramType => "stateDiagram";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("stateDiagram", StringComparison.Ordinal);
@@ -39,6 +41,6 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint);
+		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint, styles: context.Styles);
 	}
 }

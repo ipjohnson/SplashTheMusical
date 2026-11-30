@@ -8,18 +8,15 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 public sealed class GanttLayout : DiagramLayout
 {
-	internal GanttLayout(double width, double? height, SvgViewBox viewBox, GanttDrawing drawing, IReadOnlyList<CssRule> rules, IReadOnlyList<CssRule> elementRules)
+	internal GanttLayout(double width, double? height, SvgViewBox viewBox, GanttDrawing drawing, IReadOnlyList<CssRule> elementRules)
 		: base(width, height)
 	{
 		ViewBox = viewBox;
 		Drawing = drawing;
-		DiagramRules = rules;
 		ElementRules = elementRules;
 	}
 
 	internal GanttDrawing Drawing { get; }
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	/// <summary>The rule of the today marker's style, which mermaid.js writes as the line's <c>style</c> attribute.</summary>
 	internal override IReadOnlyList<CssRule> ElementRules { get; }

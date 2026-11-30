@@ -159,7 +159,6 @@ internal static class GanttLayoutStep
 				_conf.UseMaxWidth == false ? _height : null,
 				new SvgViewBox(0, 0, _width, _height),
 				drawing,
-				GanttStyles.Rules(_config),
 				todayRules);
 		}
 

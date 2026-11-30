@@ -241,6 +241,13 @@ internal static class ConfigMerge
 	/// </summary>
 	public static MermaidValue Assign(MermaidValue dst, MermaidValue src, int depth = 2)
 	{
+		// A copy of src into an empty mapping equals src when it drops nothing, and values do not change, so src serves
+		// as the copy and the cached configs share its mappings.
+		if (dst.Kind == MermaidValueKind.Mapping && dst.Entries.Count == 0 && CopiesWhole(src))
+		{
+			return src;
+		}
+
 		if (src.Kind == MermaidValueKind.Sequence)
 		{
 			if (dst.Kind == MermaidValueKind.Sequence)
@@ -614,6 +621,26 @@ internal static class ConfigMerge
 	private static bool IsString(MermaidValue value, string text) => value.Kind == MermaidValueKind.String && value.String == text;
 
 	private static bool IsObject(MermaidValue value) => value.Kind is MermaidValueKind.Mapping or MermaidValueKind.Sequence;
+
+	// A mapping whose values, at every depth, are mappings of the same kind or scalars that are not null. Assigning it into
+	// an empty mapping copies every key in order and changes no value.
+	private static bool CopiesWhole(MermaidValue value)
+	{
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			return false;
+		}
+
+		foreach (var (_, entry) in value.Entries)
+		{
+			if (entry.Kind is MermaidValueKind.Null or MermaidValueKind.Sequence || (entry.Kind == MermaidValueKind.Mapping && !CopiesWhole(entry)))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	private static MermaidValue Empty() => MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal));
 

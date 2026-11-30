@@ -8,14 +8,11 @@ namespace SplashTheMusical.Diagrams.Pie;
 /// </summary>
 public sealed class PieLayout : DiagramLayout
 {
-	internal PieLayout(double width, double? height, SvgViewBox viewBox, IReadOnlyList<CssRule> diagramRules)
+	internal PieLayout(double width, double? height, SvgViewBox viewBox)
 		: base(width, height)
 	{
 		ViewBox = viewBox;
-		DiagramRules = diagramRules;
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	/// <summary>The <c>transform</c> of the group of the circle and the slices, or <c>null</c> when it has none.</summary>
 	internal string? PieTransform { get; init; }

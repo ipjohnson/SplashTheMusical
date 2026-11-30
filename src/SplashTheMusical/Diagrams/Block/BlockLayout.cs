@@ -21,19 +21,15 @@ public sealed class BlockLayout : DiagramLayout
 		SvgViewBox viewBox,
 		FlowchartDrawing root,
 		FlowchartStyle style,
-		IReadOnlyList<CssRule> diagramRules,
 		IReadOnlyList<StyleClass> classes)
 		: base(width, height)
 	{
 		ViewBox = viewBox;
 		Root = root;
 		Style = style;
-		DiagramRules = diagramRules;
 		Classes = classes;
 		ElementRules = FlowchartStyles.ElementRules(root);
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	internal override IReadOnlyList<StyleClass> Classes { get; }
 
@@ -215,7 +211,7 @@ internal static class BlockLayoutStep
 				? (Theme(config, "gradientStart"), Theme(config, "gradientStop"))
 				: null,
 		};
-		return new BlockLayout(bounds.Width + 10, height, viewBox, drawing, style, BlockStyles.Rules(config), BlockStyles.Classes(db));
+		return new BlockLayout(bounds.Width + 10, height, viewBox, drawing, style, BlockStyles.Classes(db));
 	}
 
 	/// <summary><c>performOperations</c>' order: each block, then its children.</summary>

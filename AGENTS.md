@@ -114,8 +114,9 @@ default `MermaidConfig` with the oracle's `corpus/config.txt`. `AppliedConfigTes
 theme of `src/SplashTheMusical/Themes` with `corpus/themes.txt`, and the theme variables of each case that sets
 `themeVariables` with the oracle's `theme-variable` facts. `StylesheetTests` compares the stylesheet
 `MermaidStylesheet` builds and `SvgWriter` writes with `corpus/styles.txt`, for a quadrant chart and a flowchart in each
-theme and for flowcharts with `classDef`, `style`, `class` and `linkStyle`. A layout gives the stylesheet its diagram's
-rules and classes through `DiagramLayout`. mermaid.js writes `style`, `classDef` and `linkStyle` declarations as `style`
+theme and for flowcharts with `classDef`, `style`, `class` and `linkStyle`. A module gives its type's rules through
+`IDiagramStyles`, from the config alone, and a layout gives the diagram's classes and element rules through
+`DiagramLayout`. A selector names the SVG's id with `CssSelector.SvgId`. mermaid.js writes `style`, `classDef` and `linkStyle` declarations as `style`
 attributes, which the writer refuses, so `FlowchartStyles.ElementRules` writes them as rules keyed by an `stm-style-N`
 class on the element. `FlowchartStyleTests` compares the style text of each flowchart node, cluster and edge with the
 `element` lines of `corpus/styles.txt`.
@@ -152,7 +153,12 @@ writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to th
 `text` and `tspan` to the `y` of its alphabetic baseline with the metrics of the render's `ITextMeasurer`, including
 `TextMetrics.XHeight`, and writes `SvgOutput.FontFamily` on every `text` and `font-family` nowhere else. A `tspan`
 inside a `tspan`, which flutter_svg moves by its transforms twice, is written as its text, and one that carries a
-style of its own throws. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
+style of its own throws. The mode's state, `SvgWriter.AttributeOutput`, lives in the render's `RenderScratch`, so a
+render reuses the last one's. A `CssDocument` holds every attribute value as a range of one character buffer, which
+`CssElement`, the compiled rules' span lookups and `ResolvedAttributes` read without a string per value, and it keeps
+ended `CssElement`s and `ComputedStyle`s for the next elements. A render in this mode allocates no more than the same
+render in the stylesheet output, as the `render` and `render-attributes` rows of `docs/benchmarks/stm.md` show, and
+[docs/render-performance.md](docs/render-performance.md) records how. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
 `tests/SplashTheMusical.Tests/Fixtures/Cascade`, `MarkerTests` compares the ends with Chromium's in
 `Fixtures/Markers`, which `mise run marker-fixture` rewrites, `TextBaselineTests` compares the baselines with
 Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise run same-picture` compares the two
@@ -383,9 +389,17 @@ holds the resolved config for one `MermaidStyleKey`: the diagram type, the site 
 config `PreambleConfig.Resolve` gives the document. `Mermaid` gets it from `RenderOptions.Styles` when the key is
 equal, and otherwise from its `IMermaidStyleCache`, by default a `MermaidStyleCache` of its own. `ConfigSite` computes
 what `ConfigMerge.Initialize` gives a site config once, and the site's theme only when a diagram uses it.
-`StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache, and the one in `tests/SplashTheMusical.Conformance`
-draws every corpus case with and without it. [docs/render-performance.md](docs/render-performance.md) records the
-design.
+`MermaidStyleKey` holds the module that draws the type, compared by reference. `MermaidStyles` also makes, on first
+use, the stylesheet as a `ScopedStylesheet` of `ScopedMarkup` parts, the escaped UTF-8 that `SvgWriter.ScopeStyle`
+writes with the SVG's id left out, the rules compiled for the attribute output, the marker definitions
+`SvgWriter.RecordFragment` records, and the flowchart's `FlowchartStyle`. The parts before and after the type's own
+rules depend on the theme variables alone, and `ConfigSite.ThemeStyles` keeps their text and compiled selectors once per theme. A render writes
+its own id into them with `SvgWriter.WriteStyle(MermaidStyles, ...)` and `WriteFragment`. `StyleCacheTests` in
+`tests/SplashTheMusical.Tests` covers the cache, `StyleContentsTests` renders under two ids from one instance, and the
+one in `tests/SplashTheMusical.Conformance` draws every corpus case with and without it. `StyleMemoryTests` walks what
+an entry holds with `RetainedSize` and fails when one holds more than 30 KB or a theme shares more than 75 KB;
+`STM_STYLE_MEMORY=<folder>` writes its report there. [docs/render-performance.md](docs/render-performance.md) records
+the design.
 
 The documentation site is VitePress in `site`, and [site/README.md](site/README.md) describes it. `mise run site-dev`
 serves it, `mise run site-build` builds it and `mise run site-test` tests `tools/site`. Its comparison section shows

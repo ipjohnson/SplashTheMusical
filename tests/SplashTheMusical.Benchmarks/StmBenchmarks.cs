@@ -61,16 +61,15 @@ public class StmBenchmarks
 	{
 		var document = Mermaid.Default.Parse(source);
 		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
-		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var styles = Mermaid.Default.ResolveStyles(document);
+		var context = new DiagramRenderContext(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
 		var layout = module.Layout(document, context);
-		var rules = MermaidStylesheet.Build(config, layout.DiagramRules, layout.Classes);
-		rules.AddRange(layout.ElementRules);
+		var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);
 		return () =>
 		{
 			var buffer = new ArrayBufferWriter<byte>();
 			var svg = new SvgWriter(buffer, output, TextMeasurer.Default);
-			Mermaid.WriteStart(svg, document, layout, "mermaid", rules);
+			Mermaid.WriteStart(svg, document, layout, "mermaid", styles, own);
 			module.Render(document, layout, svg, context);
 			svg.EndElement();
 			return buffer.WrittenCount;

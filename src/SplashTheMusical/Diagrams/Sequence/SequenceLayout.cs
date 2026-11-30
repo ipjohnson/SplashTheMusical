@@ -31,15 +31,12 @@ public sealed class SequenceLayout : DiagramLayout
 		Backgrounds = parts.Backgrounds;
 		Activations = parts.Activations;
 		Title = parts.Title;
-		DiagramRules = styling.Rules;
 		ElementRules = styling.ElementRules;
 		Theme = styling.Theme;
 		RectFill = styling.RectFill;
 		ActorBorder = styling.ActorBorder;
 		ActorBackground = styling.ActorBackground;
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	/// <summary>The rules of the palette colours the colour themes give each participant and activation.</summary>
 	internal override IReadOnlyList<CssRule> ElementRules { get; }
@@ -139,7 +136,6 @@ internal sealed record SequenceTitlePlace(string Text, double X);
 
 /// <summary>The stylesheet rules of a sequence diagram and the theme values its renderer writes as attributes.</summary>
 internal sealed record SequenceStyling(
-	IReadOnlyList<CssRule> Rules,
 	IReadOnlyList<CssRule> ElementRules,
 	string Theme,
 	string? RectFill,
