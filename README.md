@@ -139,23 +139,49 @@ the ordering phase. A crash fuzzer runs 100,000 mutated sources per diagram type
 ## SVG for viewers without CSS
 
 mermaid.js styles its SVG with a `style` element, which viewers such as flutter_svg ignore. `SvgOutput.Attributes`
-resolves the stylesheet and writes the result as presentation attributes, and draws markers as shapes. Tests compare
-that cascade and those markers with Chromium's.
+resolves the stylesheet and writes the result as presentation attributes, and draws markers as shapes. It writes no
+`dominant-baseline`, `alignment-baseline` or `dy` on text, which flutter_svg ignores, and moves each line's `y` to the
+baseline Chromium draws it on. Every `text` names the one family of `SvgOutput.FontFamily`, Liberation Sans by default.
+Tests compare that cascade, those markers and those baselines with Chromium's.
 
 ```csharp
 var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
 ```
 
+## Styles and the style cache
+
+A render resolves the config and the theme of its diagram type, which costs more than drawing a small diagram. Each
+`Mermaid` keeps the result in an `IMermaidStyleCache`, so only the first render of a type and config pays for it. The
+default `MermaidStyleCache` keeps one entry per diagram type for the instance's own config, and the 64 most recently
+used entries of diagrams that set config in front matter or a directive, or of calls that pass a `SiteConfig`.
+
+```csharp
+// One cache for several instances, or one that keeps nothing.
+var shared = new MermaidStyleCache(capacity: 256);
+var light = new Mermaid(styleCache: shared);
+var uncached = new Mermaid(styleCache: MermaidStyleCache.None);
+
+// Resolve a document's styles once and pass them to later renders, which then skip the cache.
+var document = light.Parse(source);
+MermaidStyles styles = light.ResolveStyles(document);
+string svg = light.RenderSvg(document, new RenderOptions { Styles = styles });
+```
+
+A render uses passed-in styles when their `Key` equals the document's: the same diagram type, site config, themes and
+config of the document's own. Otherwise it asks the cache. A host with dependency injection registers its own
+`IMermaidStyleCache` before or after `AddSplashTheMusical`. [docs/render-performance.md](docs/render-performance.md)
+records the design.
+
 ## Labels in your own font
 
 STM sizes every label box with the widths of Liberation Sans, the font mermaid.js's test browser draws in. A host that
-draws the SVG in another font builds a measurer from that font's files, one file per face. It names the family in the
-config's `fontFamily`, which the attribute output writes as `font-family` on the SVG and on each label:
+draws the SVG in another font builds a measurer from that font's files, one file per face. It names the family in
+`SvgOutput.FontFamily`, which the attribute output writes as `font-family` on each `text`:
 
 ```csharp
 var faces = new[] { "IBMPlexSans-Regular.ttf", "IBMPlexSans-Bold.ttf" }.Select(File.ReadAllBytes);
 var measurer = FontFileTextMeasurer.FromBytes("IBM Plex Sans", faces);
-var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes, SiteConfig = MermaidValue.FromEntries(new() { ["fontFamily"] = MermaidValue.FromString("IBM Plex Sans") }) }, textMeasurer: measurer);
+var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes with { FontFamily = "IBM Plex Sans" } }, textMeasurer: measurer);
 ```
 
 `FontFileTextMeasurer.FromStreams` reads streams instead. STM opens no file and downloads nothing. A file that is not a

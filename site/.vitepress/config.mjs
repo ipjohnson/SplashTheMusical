@@ -5,10 +5,16 @@ const repository = 'https://github.com/ipjohnson/SplashTheMusical'
 // The mermaid.js the playground page draws with, which package.json pins to the oracle's.
 const mermaid = JSON.parse(fs.readFileSync(new URL('../node_modules/mermaid/package.json', import.meta.url), 'utf8'))
 
+const base = process.env.SITE_BASE ?? '/SplashTheMusical/'
+
 export default defineConfig({
 	title: 'SplashTheMusical',
 	description: 'Parse, generate and render Mermaid diagrams in .NET',
-	base: process.env.SITE_BASE ?? '/SplashTheMusical/',
+	base,
+	head: [
+		['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
+		['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
+	],
 	cleanUrls: true,
 	lastUpdated: false,
 	srcExclude: ['README.md'],

@@ -23,6 +23,21 @@ internal sealed class LayeredGraph
 	/// <summary>Every edge in model order.</summary>
 	public IReadOnlyList<LayeredGraphEdge> Edges { get; }
 
+	/// <summary>
+	/// The dummy nodes <see cref="Ordering"/> gives a long edge in each layer it crosses. A dummy is the vertex
+	/// <c>Nodes.Count + i</c> of <see cref="Layers"/>, for its index <c>i</c> here.
+	/// </summary>
+	public List<LayeredDummy> Dummies { get; } = [];
+
+	/// <summary>
+	/// The vertices of each layer across the layout direction once <see cref="Ordering"/> has run: a leaf by its node
+	/// index, a dummy as <see cref="Dummies"/> numbers it.
+	/// </summary>
+	public List<List<int>> Layers { get; } = [];
+
+	/// <summary>Whether the vertex of <see cref="Layers"/> is a dummy.</summary>
+	public bool IsDummy(int vertex) => vertex >= Nodes.Count;
+
 	public int IndexOf(string id) => _index[id];
 
 	/// <summary>Whether the node is a leaf: a node other than the root without children.</summary>
@@ -238,6 +253,20 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, IReadO
 	/// <summary>The leaf the edge enters in the layering once cycles are broken.</summary>
 	public int To => Reversed ? Tail : Head;
 
+	/// <summary>The vertices of the edge's dummies, from <see cref="From"/>'s layer on, once <see cref="Ordering"/> has run.</summary>
+	public List<int> Dummies { get; } = [];
+
 	/// <summary>The edge's route once a stage has routed it.</summary>
 	public LayeredRoute? Route { get; set; }
+}
+
+/// <summary>A dummy node of <see cref="LayeredGraph.Dummies"/>: where a long edge crosses a layer.</summary>
+internal sealed class LayeredDummy(LayeredGraphEdge edge, int layer)
+{
+	public LayeredGraphEdge Edge { get; } = edge;
+
+	public int Layer { get; } = layer;
+
+	/// <summary>The dummy's place in its layer, across the layout direction.</summary>
+	public int Order { get; set; }
 }

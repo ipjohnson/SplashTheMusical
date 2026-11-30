@@ -199,11 +199,11 @@ public class LayeredLayeringTests
 	/// <summary>
 	/// The 5,000-node flowchart-shaped graph <see cref="DagreLimitTests"/> holds the dagre port to, with a back edge on
 	/// every 97th node, held to the same deadline in the same way: the fastest of three runs, and twice the deadline on
-	/// a CI runner.
+	/// a CI runner. The time covers <see cref="Ordering"/> too.
 	/// </summary>
 	[Test]
 	[NotInParallel]
-	public void LayersFiveThousandNodesInsideTheDefaultDeadline()
+	public void LayersAndOrdersFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		var flowchart = DagreGraphs.Flowchart(5_000);
 		var edges = flowchart.Edges
@@ -221,6 +221,7 @@ public class LayeredLayeringTests
 			var stopwatch = Stopwatch.StartNew();
 			CycleBreaking.Run(graph);
 			Layering.Run(graph);
+			Ordering.Run(graph);
 			stopwatch.Stop();
 			fastest = stopwatch.Elapsed < fastest ? stopwatch.Elapsed : fastest;
 		}
@@ -233,6 +234,7 @@ public class LayeredLayeringTests
 
 		Verify(() => graph.Edges.Where(e => e.Tail != e.Head).All(e => graph.Nodes[e.To].Layer - graph.Nodes[e.From].Layer >= Layering.MinimumLength(e)));
 		Verify(() => graph.Edges.Any(e => e.Reversed));
+		Verify(() => graph.Layers.Sum(l => l.Count) == flowchart.Nodes.Count + graph.Dummies.Count);
 		Verify(fastest < deadline, $"{fastest}");
 	}
 }

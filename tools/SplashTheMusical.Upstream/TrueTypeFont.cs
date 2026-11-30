@@ -6,12 +6,14 @@ namespace SplashTheMusical.Upstream;
 /// <param name="UnitsPerEm">The design units of one em, from <c>head</c>.</param>
 /// <param name="Ascender">The ascender from <c>hhea</c>, in design units.</param>
 /// <param name="Descender">The descender from <c>hhea</c>, in design units. It is negative.</param>
+/// <param name="XHeight">The <c>sxHeight</c> of <c>OS/2</c>, in design units, or 0 when the font gives none.</param>
 /// <param name="Advances">The advance width of each Basic Multilingual Plane character the <c>cmap</c> maps, in design units.</param>
 /// <param name="Kerning">The horizontal kerning of each pair of those characters, in design units, from the <c>kern</c> table.</param>
 public sealed record TrueTypeFont(
 	int UnitsPerEm,
 	int Ascender,
 	int Descender,
+	int XHeight,
 	SortedDictionary<char, int> Advances,
 	SortedDictionary<(char Left, char Right), int> Kerning
 )
@@ -56,6 +58,6 @@ public sealed record TrueTypeFont(
 			}
 		}
 
-		return new TrueTypeFont(font.UnitsPerEm, font.HheaAscender, font.HheaDescender, advances, kerning);
+		return new TrueTypeFont(font.UnitsPerEm, font.HheaAscender, font.HheaDescender, font.XHeight, advances, kerning);
 	}
 }

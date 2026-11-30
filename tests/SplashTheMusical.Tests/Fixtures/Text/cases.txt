@@ -1,0 +1,48 @@
+# The text cases of TextBaselineTests. tools/oracle/text-fixture.mjs writes Chromium's baseline of the first character
+# of every text and tspan with an id to baselines.txt. Refresh it with: mise run text-fixture
+#
+# A case line is "case <name>", a tab, and the markup of the root's children. Every case is drawn in Liberation Sans
+# at a scale of 1. The first cases are the forms the renderers write, the others each dominant-baseline value.
+case sequence-message	<text id="t" x="10" y="40" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" font-size="16px" font-weight="400" dy="1em">Message</text>
+case sequence-note	<text id="t" x="10" y="40" text-anchor="start" dominant-baseline="middle" alignment-baseline="middle" font-size="14px" font-weight="400" dy="1em"><tspan id="s" x="10">Note text</tspan></text>
+case sequence-by-tspan	<text id="t" x="60" y="40" text-anchor="middle" font-size="16px" font-weight="400" dominant-baseline="central" alignment-baseline="central"><tspan id="s" x="60" dy="8">Alice</tspan></text>
+case sequence-message-no-align	<text id="t" x="10" y="40" text-anchor="left" font-size="16px" dy="1em">Message</text>
+case c4-line	<text x="80" y="50" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="bold"><tspan id="s" dy="-7" alignment-baseline="mathematical">Person</tspan></text>
+case c4-line-small	<text x="80" y="50" text-anchor="middle" dominant-baseline="middle" font-size="12"><tspan id="s" dy="6" alignment-baseline="mathematical">[Person]</tspan></text>
+case c4-boundary	<text transform="translate(20,30)"><tspan id="o1" class="text-outer-tspan" x="0" y="-1.6" dy="17.6" text-anchor="middle"><tspan id="i1" class="text-inner-tspan">Two</tspan><tspan class="text-inner-tspan"> words</tspan></tspan><tspan id="o2" class="text-outer-tspan" x="0" y="16" dy="17.6" text-anchor="middle"><tspan id="i2" class="text-inner-tspan">Next</tspan></tspan></text>
+case gantt-tick-bottom	<text id="t" fill="#000" y="3" dy="1em" text-anchor="middle" stroke="none" font-size="10">2014-01-08</text>
+case gantt-tick-top	<text id="t" fill="#000" y="-3" dy="0em" text-anchor="middle" stroke="none" font-size="10">2014-01-08</text>
+case gantt-section-title	<text id="t" dy="-0.5em" x="10" y="60" font-size="11"><tspan id="s1" alignment-baseline="central" x="10">First</tspan><tspan id="s2" alignment-baseline="central" x="10" dy="1em">Second</tspan><tspan id="s3" alignment-baseline="central" x="10" dy="1em">Third</tspan></text>
+case gantt-section-title-one	<text id="t" dy="0em" x="10" y="60" font-size="11"><tspan id="s1" alignment-baseline="central" x="10">Only</tspan></text>
+case quadrant-middle	<text id="t" x="0" y="0" font-size="16" dominant-baseline="middle" text-anchor="middle" transform="translate(100, 50) rotate(0)">Quadrant 1</text>
+case quadrant-hanging	<text id="t" x="0" y="0" font-size="20" dominant-baseline="hanging" text-anchor="middle" transform="translate(100, 50) rotate(0)">Title</text>
+case xychart-before-edge	<text id="t" x="0" y="0" font-size="14" dominant-baseline="text-before-edge" text-anchor="middle" transform="translate(100, 50) rotate(0)">Axis</text>
+case xychart-data-auto	<text id="t" x="40" y="50" text-anchor="middle" dominant-baseline="auto" font-size="10px">42</text>
+case xychart-data-hanging	<text id="t" x="40" y="50" text-anchor="middle" dominant-baseline="hanging" font-size="10px">42</text>
+case zenuml-central	<text id="t" x="5" y="20" font-size="16" font-weight="600" dominant-baseline="central">Title</text>
+case flowchart-plain	<text id="t" x="5" y="20" font-size="16">Plain<tspan id="s" x="5" dy="1.1em">Second</tspan></text>
+case value-alphabetic	<text id="t" x="5" y="50" font-size="16" dominant-baseline="alphabetic">Hxg</text>
+case value-ideographic	<text id="t" x="5" y="50" font-size="16" dominant-baseline="ideographic">Hxg</text>
+case value-middle	<text id="t" x="5" y="50" font-size="16" dominant-baseline="middle">Hxg</text>
+case value-central	<text id="t" x="5" y="50" font-size="16" dominant-baseline="central">Hxg</text>
+case value-mathematical	<text id="t" x="5" y="50" font-size="16" dominant-baseline="mathematical">Hxg</text>
+case value-hanging	<text id="t" x="5" y="50" font-size="16" dominant-baseline="hanging">Hxg</text>
+case value-text-before-edge	<text id="t" x="5" y="50" font-size="16" dominant-baseline="text-before-edge">Hxg</text>
+case value-text-after-edge	<text id="t" x="5" y="50" font-size="16" dominant-baseline="text-after-edge">Hxg</text>
+case value-text-top	<text id="t" x="5" y="50" font-size="16" dominant-baseline="text-top">Hxg</text>
+case value-text-bottom	<text id="t" x="5" y="50" font-size="16" dominant-baseline="text-bottom">Hxg</text>
+case value-invalid	<text id="t" x="5" y="50" font-size="16" dominant-baseline="sideways">Hxg</text>
+case value-central-large	<text id="t" x="5" y="50" font-size="37" dominant-baseline="central">Hxg</text>
+case value-middle-small	<text id="t" x="5" y="50" font-size="9" dominant-baseline="middle">Hxg</text>
+case alignment-on-text	<text id="t" x="5" y="50" font-size="16" alignment-baseline="central">Hxg</text>
+case alignment-central-on-tspan	<text id="t" x="5" y="50" font-size="16">A<tspan id="s" alignment-baseline="central">B</tspan></text>
+case alignment-middle-on-tspan	<text id="t" x="5" y="50" font-size="16">A<tspan id="s" alignment-baseline="middle">B</tspan></text>
+case alignment-hanging-on-tspan	<text id="t" x="5" y="50" font-size="16">A<tspan id="s" alignment-baseline="hanging">B</tspan></text>
+case inherited-from-g	<g dominant-baseline="central" font-size="16"><text id="t" x="5" y="50">Hxg</text></g>
+case tspan-own-baseline	<text id="t" x="5" y="50" font-size="16" dominant-baseline="central">A<tspan id="s" x="5" dy="20" dominant-baseline="hanging">B</tspan></text>
+case tspan-font-size	<text id="t" x="5" y="50" font-size="16" dominant-baseline="central">A<tspan id="s" x="5" dy="1em" font-size="24">B</tspan></text>
+case dy-moves-later-lines	<text id="t" x="5" y="20" font-size="12">A<tspan id="s1" x="5" dy="2em">B</tspan><tspan id="s2" x="5">C</tspan><tspan id="s3" x="5" dy="10">D</tspan></text>
+case dy-tspan-overrides-text	<text id="t" x="5" y="20" font-size="12" dy="1em"><tspan id="s" x="5" dy="5">A</tspan></text>
+case y-tspan-keeps-text-dy	<text id="t" x="5" y="20" font-size="12" dy="1em"><tspan id="s" x="5" y="40">A</tspan></text>
+case dy-em-from-rule-size	<g font-size="20"><text id="t" x="5" y="20" dy="0.5em">A</text></g>
+case bold-central	<text id="t" x="5" y="50" font-size="16" font-weight="700" dominant-baseline="central">Hxg</text>

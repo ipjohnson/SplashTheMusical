@@ -23,12 +23,12 @@ public sealed class DiagramRenderContext
 		bool allowRemoteImages = false,
 		ICollection<MermaidDiagnostic>? diagnostics = null,
 		CancellationToken cancellationToken = default)
-		: this(config, svgId, textMeasurer, icons, layoutEngines, limits, allowRemoteImages, diagnostics, SplashTheMusical.Checkpoint.Start(limits, cancellationToken))
+		: this(MermaidStyles.ForConfig(config ?? throw new ArgumentNullException(nameof(config))), svgId, textMeasurer, icons, layoutEngines, limits, allowRemoteImages, diagnostics, SplashTheMusical.Checkpoint.Start(limits, cancellationToken))
 	{
 	}
 
 	internal DiagramRenderContext(
-		MermaidConfig config,
+		MermaidStyles styles,
 		string svgId,
 		ITextMeasurer textMeasurer,
 		IIconProvider icons,
@@ -38,13 +38,13 @@ public sealed class DiagramRenderContext
 		ICollection<MermaidDiagnostic>? diagnostics,
 		Checkpoint checkpoint)
 	{
-		ArgumentNullException.ThrowIfNull(config);
+		ArgumentNullException.ThrowIfNull(styles);
 		ArgumentNullException.ThrowIfNull(svgId);
 		ArgumentNullException.ThrowIfNull(textMeasurer);
 		ArgumentNullException.ThrowIfNull(icons);
 		ArgumentNullException.ThrowIfNull(layoutEngines);
 		ArgumentNullException.ThrowIfNull(limits);
-		Config = config;
+		Styles = styles;
 		SvgId = svgId;
 		TextMeasurer = textMeasurer;
 		Icons = icons;
@@ -65,8 +65,14 @@ public sealed class DiagramRenderContext
 	/// <summary>Adds a warning of the render to the caller's <see cref="RenderOptions.Diagnostics"/>, when it gave one.</summary>
 	public void Report(MermaidDiagnostic diagnostic) => _diagnostics?.Add(diagnostic);
 
+	/// <summary>
+	/// What the render reads that does not depend on the diagram, for the diagram's type and config. A context made from
+	/// a config alone holds styles whose key no render matches.
+	/// </summary>
+	public MermaidStyles Styles { get; }
+
 	/// <summary>The config the diagram is drawn with: the defaults, the site config, the front matter and the directives.</summary>
-	public MermaidConfig Config { get; }
+	public MermaidConfig Config => Styles.Config;
 
 	/// <summary>The <c>id</c> of the root <c>svg</c> element, which mermaid.js prefixes element ids with.</summary>
 	public string SvgId { get; }
