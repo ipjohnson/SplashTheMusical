@@ -2,15 +2,25 @@ using System.Buffers;
 
 namespace SplashTheMusical.Rendering;
 
-/// <summary>An <see cref="IBufferWriter{T}"/> over arrays rented from <see cref="ArrayPool{T}.Shared"/>, returned on dispose.</summary>
-internal sealed class PooledBufferWriter : IBufferWriter<byte>, IDisposable
+/// <summary>
+/// An <see cref="IBufferWriter{T}"/> over one array that it keeps from one use to the next, so that a
+/// <see cref="RenderScratch"/> of a <see cref="MermaidBufferPool"/> writes each render's output without allocating once
+/// the array is large enough. It grows by doubling. <see cref="Reset"/> starts the next use.
+/// </summary>
+internal sealed class PooledBufferWriter : IBufferWriter<byte>
 {
+	/// <summary>The size of a new buffer's array.</summary>
+	public const int InitialCapacity = 4096;
+
 	private byte[] _buffer;
 	private int _written;
 
-	public PooledBufferWriter(int initialCapacity = 4096) => _buffer = ArrayPool<byte>.Shared.Rent(initialCapacity);
+	public PooledBufferWriter(int initialCapacity = InitialCapacity) => _buffer = new byte[initialCapacity];
 
 	public ReadOnlySpan<byte> WrittenSpan => _buffer.AsSpan(0, _written);
+
+	/// <summary>The length of the array, which is what the buffer keeps between uses.</summary>
+	public int Capacity => _buffer.Length;
 
 	public void Advance(int count)
 	{
@@ -31,25 +41,29 @@ internal sealed class PooledBufferWriter : IBufferWriter<byte>, IDisposable
 		return _buffer.AsSpan(_written);
 	}
 
-	public void Dispose()
+	/// <summary>Empties the buffer for the next use and keeps the array.</summary>
+	public void Reset() => _written = 0;
+
+	/// <summary>Empties the buffer and goes back to an array of <see cref="InitialCapacity"/>.</summary>
+	public void Trim()
 	{
-		ArrayPool<byte>.Shared.Return(_buffer);
-		_buffer = [];
 		_written = 0;
+		if (_buffer.Length != InitialCapacity)
+		{
+			_buffer = new byte[InitialCapacity];
+		}
 	}
 
 	private void Grow(int sizeHint)
 	{
-		ObjectDisposedException.ThrowIf(_buffer.Length == 0, this);
 		var needed = Math.Max(sizeHint, 1);
 		if (_buffer.Length - _written >= needed)
 		{
 			return;
 		}
 
-		var larger = ArrayPool<byte>.Shared.Rent(Math.Max(_buffer.Length * 2, _written + needed));
+		var larger = new byte[Math.Max(_buffer.Length * 2, _written + needed)];
 		_buffer.AsSpan(0, _written).CopyTo(larger);
-		ArrayPool<byte>.Shared.Return(_buffer);
 		_buffer = larger;
 	}
 }

@@ -3,13 +3,16 @@ namespace SplashTheMusical.Layout.Dagre;
 /// <summary>
 /// A port of dagre's <c>position/bk.js</c>, coordinate assignment after Brandes and Köpf, "Fast and Simple Horizontal
 /// Coordinate Assignment". Nodes are the handles of the graph without its clusters, so per-node state is held in
-/// arrays indexed by handle.
+/// arrays indexed by handle. The arrays come from the layout's <see cref="PositionScratch"/>.
 /// </summary>
 internal static class BrandesKopf
 {
 	private static readonly string[] Alignments = ["ul", "ur", "dl", "dr"];
 
-	/// <summary>The x of each node of the layering, indexed by handle. A handle outside the layering holds NaN.</summary>
+	/// <summary>
+	/// The x of each node of the layering, indexed by handle. A handle outside the layering holds NaN. The array belongs
+	/// to the layout's scratch, so the caller reads it before the next layout.
+	/// </summary>
 	public static double[] PositionX(LayoutGraph g, int[][] layering)
 	{
 		var size = 0;
@@ -21,29 +24,28 @@ internal static class BrandesKopf
 			}
 		}
 
-		var conflicts = new HashSet<(int, int)>();
+		var scratch = g.Scratch.Position;
+		var conflicts = scratch.Conflicts;
+		conflicts.Clear();
 		FindType1Conflicts(g, layering, conflicts);
 		FindType2Conflicts(g, layering, conflicts);
 
+		// dagre turns the layering for each alignment: its ranks reversed to align down, and each rank reversed to
+		// align right. Turned reads the layering that way in place.
 		var xss = new double[4][];
 		for (var vert = 0; vert < 2; vert++)
 		{
 			var up = vert == 0;
-			var adjusted = up ? layering : [.. layering.Reverse()];
 			for (var horiz = 0; horiz < 2; horiz++)
 			{
 				g.Check.Now();
 				var right = horiz == 1;
+				var adjusted = new Turned(layering, reverseLayers: !up, reverseNodes: right);
+				var (root, align) = VerticalAlignment(g, adjusted, conflicts, up, size, scratch);
+				var xs = HorizontalCompaction(g, adjusted, root, align, right, size, scratch.Xs((vert * 2) + horiz, size), scratch.Blocks);
 				if (right)
 				{
-					adjusted = [.. adjusted.Select(inner => inner.Reverse().ToArray())];
-				}
-
-				var (root, align) = VerticalAlignment(g, adjusted, conflicts, up, size);
-				var xs = HorizontalCompaction(g, adjusted, root, align, right, size);
-				if (right)
-				{
-					for (var v = 0; v < xs.Length; v++)
+					for (var v = 0; v < size; v++)
 					{
 						xs[v] = -xs[v];
 					}
@@ -55,9 +57,9 @@ internal static class BrandesKopf
 
 		g.Check.Now();
 		var smallestWidth = FindSmallestWidthAlignment(g, layering, xss);
-		AlignCoordinates(layering, xss, smallestWidth);
+		AlignCoordinates(layering, xss, smallestWidth, size);
 		g.Check.Now();
-		return Balance(layering, xss, g.Label.Align, size);
+		return Balance(layering, xss, g.Label.Align, scratch.Balanced(size));
 	}
 
 	/// <summary>
@@ -189,36 +191,49 @@ internal static class BrandesKopf
 	/// the rank aligned with a neighbour after it. Positions are the layering's, which the caller has turned for the
 	/// alignment.
 	/// </summary>
-	private static (int[] Root, int[] Align) VerticalAlignment(LayoutGraph g, int[][] layering, HashSet<(int, int)> conflicts, bool up, int size)
+	private static (int[] Root, int[] Align) VerticalAlignment(LayoutGraph g, Turned layering, HashSet<(int, int)> conflicts, bool up, int size, PositionScratch scratch)
 	{
-		var root = new int[size];
-		var align = new int[size];
-		var pos = new int[size];
-		foreach (var layer in layering)
+		var (root, align, pos) = scratch.Alignment(size);
+		for (var l = 0; l < layering.Count; l++)
 		{
-			for (var order = 0; order < layer.Length; order++)
+			for (var order = 0; order < layering.Length(l); order++)
 			{
-				var v = layer[order];
+				var v = layering[l, order];
 				root[v] = v;
 				align[v] = v;
 				pos[v] = order;
 			}
 		}
 
-		foreach (var layer in layering)
+		var ws = scratch.Neighbors;
+		for (var l = 0; l < layering.Count; l++)
 		{
 			var prevIdx = -1;
-			foreach (var v in layer)
+			for (var order = 0; order < layering.Length(l); order++)
 			{
+				var v = layering[l, order];
 				g.Check.Tick();
-				var ws = up ? g.Predecessors(v) : g.Successors(v);
-				if (ws.Length == 0)
+				var neighbors = up ? g.Predecessors(v) : g.Successors(v);
+				if (neighbors.Length == 0)
 				{
 					continue;
 				}
 
-				ws = [.. ws.OrderBy(w => pos[w])];
-				var mp = (ws.Length - 1) / 2.0;
+				// lodash's sortBy on the position, which is stable.
+				ws.Clear();
+				foreach (var w in neighbors)
+				{
+					var j = ws.Count;
+					ws.Add(w);
+					for (; j > 0 && pos[ws[j - 1]] > pos[w]; j--)
+					{
+						ws[j] = ws[j - 1];
+					}
+
+					ws[j] = w;
+				}
+
+				var mp = (ws.Count - 1) / 2.0;
 				for (int i = (int)Math.Floor(mp), il = (int)Math.Ceiling(mp); i <= il; ++i)
 				{
 					var w = ws[i];
@@ -240,15 +255,17 @@ internal static class BrandesKopf
 	/// smallest x its predecessors allow, then moves it to the largest x its successors allow, unless it is a cluster's
 	/// border on the side the alignment leans to.
 	/// </summary>
-	private static double[] HorizontalCompaction(LayoutGraph g, int[][] layering, int[] root, int[] align, bool reverseSep, int size)
+	/// <param name="xs">The result, each NaN.</param>
+	private static double[] HorizontalCompaction(LayoutGraph g, Turned layering, int[] root, int[] align, bool reverseSep, int size, double[] xs, BlockGraph blocks)
 	{
-		var blocks = new BlockGraph(size);
+		blocks.Start(size);
 		var label = g.Label;
-		foreach (var layer in layering)
+		for (var l = 0; l < layering.Count; l++)
 		{
 			var u = -1;
-			foreach (var v in layer)
+			for (var order = 0; order < layering.Length(l); order++)
 			{
+				var v = layering[l, order];
 				g.Check.Tick();
 				var vRoot = root[v];
 				blocks.SetNode(vRoot);
@@ -261,42 +278,14 @@ internal static class BrandesKopf
 			}
 		}
 
-		var xs = new double[size];
-		Array.Fill(xs, double.NaN);
-		var borderType = reverseSep ? "borderLeft" : "borderRight";
+		blocks.Iterate(forward: false, xs, g, borderType: null);
+		blocks.Iterate(forward: true, xs, g, reverseSep ? "borderLeft" : "borderRight");
 
-		blocks.Iterate(forward: false, elem =>
+		for (var l = 0; l < layering.Count; l++)
 		{
-			g.Check.Tick();
-			var acc = 0.0;
-			foreach (var (from, weight) in blocks.In(elem))
+			for (var order = 0; order < layering.Length(l); order++)
 			{
-				acc = Math.Max(acc, xs[from] + weight);
-			}
-
-			xs[elem] = acc;
-		});
-
-		blocks.Iterate(forward: true, elem =>
-		{
-			g.Check.Tick();
-			var min = double.PositiveInfinity;
-			foreach (var (to, weight) in blocks.Out(elem))
-			{
-				min = Math.Min(min, xs[to] - weight);
-			}
-
-			if (min != double.PositiveInfinity && g.Node(elem).BorderType != borderType)
-			{
-				xs[elem] = Math.Max(xs[elem], min);
-			}
-		});
-
-		foreach (var layer in layering)
-		{
-			foreach (var node in layer)
-			{
-				var v = align[node];
+				var v = align[layering[l, order]];
 				xs[v] = xs[root[v]];
 			}
 		}
@@ -339,7 +328,7 @@ internal static class BrandesKopf
 	/// Shifts the left alignments so their smallest x is the narrowest alignment's, and the right alignments so their
 	/// largest x is its.
 	/// </summary>
-	private static void AlignCoordinates(int[][] layering, double[][] xss, int alignTo)
+	private static void AlignCoordinates(int[][] layering, double[][] xss, int alignTo, int size)
 	{
 		var (alignToMin, alignToMax) = alignTo >= 0 ? Extremes(layering, xss[alignTo]) : (double.NaN, double.NaN);
 		for (var a = 0; a < xss.Length; a++)
@@ -354,7 +343,7 @@ internal static class BrandesKopf
 			if (delta != 0 && !double.IsNaN(delta))
 			{
 				var xs = xss[a];
-				for (var v = 0; v < xs.Length; v++)
+				for (var v = 0; v < size; v++)
 				{
 					xs[v] += delta;
 				}
@@ -363,10 +352,9 @@ internal static class BrandesKopf
 	}
 
 	/// <summary>The graph's align alignment, or the mean of the two middle values of the four alignments.</summary>
-	private static double[] Balance(int[][] layering, double[][] xss, string? align, int size)
+	/// <param name="result">The result, each NaN.</param>
+	private static double[] Balance(int[][] layering, double[][] xss, string? align, double[] result)
 	{
-		var result = new double[size];
-		Array.Fill(result, double.NaN);
 		var chosen = -1;
 		if (align is not null)
 		{
@@ -478,18 +466,69 @@ internal static class BrandesKopf
 		return sum;
 	}
 
+	/// <summary>The layering as dagre turns it for an alignment, read in place.</summary>
+	private readonly struct Turned(int[][] layering, bool reverseLayers, bool reverseNodes)
+	{
+		public int Count => layering.Length;
+
+		public int Length(int layer) => Row(layer).Length;
+
+		public int this[int layer, int order]
+		{
+			get
+			{
+				var row = Row(layer);
+				return row[reverseNodes ? row.Length - 1 - order : order];
+			}
+		}
+
+		private int[] Row(int layer) => layering[reverseLayers ? layering.Length - 1 - layer : layer];
+	}
+
 	/// <summary>
 	/// The block graph of <c>buildBlockGraph</c>: a simple directed graph over block roots whose edge weight is the
-	/// largest separation between the two blocks on any rank.
+	/// largest separation between the two blocks on any rank. <see cref="Start"/> empties it for the next alignment and
+	/// keeps its buffers.
 	/// </summary>
-	private sealed class BlockGraph(int size)
+	internal sealed class BlockGraph
 	{
 		private readonly List<int> _nodes = [];
-		private readonly bool[] _present = new bool[size];
 		private readonly Dictionary<(int, int), int> _edgeIndex = [];
 		private readonly List<(int From, int To, double Weight)> _edges = [];
-		private readonly List<int>?[] _in = new List<int>?[size];
-		private readonly List<int>?[] _out = new List<int>?[size];
+		private readonly List<int> _stack = [];
+		private bool[] _present = [];
+		private bool[] _visited = [];
+		private List<int>?[] _in = [];
+		private List<int>?[] _out = [];
+		private int _size;
+
+		/// <summary>The slots of the arrays.</summary>
+		public long Size => _present.Length + _visited.Length + _in.Length + _out.Length + _edges.Capacity;
+
+		/// <summary>Empties the graph for blocks of handles below <paramref name="size"/>.</summary>
+		public void Start(int size)
+		{
+			foreach (var v in _nodes)
+			{
+				_present[v] = false;
+				_in[v]?.Clear();
+				_out[v]?.Clear();
+			}
+
+			_nodes.Clear();
+			_edgeIndex.Clear();
+			_edges.Clear();
+			if (_present.Length < size)
+			{
+				var length = Math.Max(size, _present.Length * 2);
+				_present = new bool[length];
+				_visited = new bool[length];
+				Array.Resize(ref _in, length);
+				Array.Resize(ref _out, length);
+			}
+
+			_size = size;
+		}
 
 		public void SetNode(int v)
 		{
@@ -517,47 +556,80 @@ internal static class BrandesKopf
 			_edges.Add((from, to, Math.Max(separation, 0)));
 		}
 
-		public IEnumerable<(int From, double Weight)> In(int v)
-		{
-			foreach (var e in _in[v] ?? [])
-			{
-				yield return (_edges[e].From, _edges[e].Weight);
-			}
-		}
-
-		public IEnumerable<(int To, double Weight)> Out(int v)
-		{
-			foreach (var e in _out[v] ?? [])
-			{
-				yield return (_edges[e].To, _edges[e].Weight);
-			}
-		}
-
 		/// <summary>
 		/// dagre's <c>iterate</c>: a depth-first walk that sets a block after the blocks it depends on, its predecessors
 		/// for the first pass and its successors for the second. A block is set again each time it is popped after its
-		/// first visit, which leaves its value as it was.
+		/// first visit, which leaves its value as it was. The first pass gives each block the smallest x its predecessors
+		/// allow, and the second moves a block that is not a border of <paramref name="borderType"/> to the largest x its
+		/// successors allow.
 		/// </summary>
-		public void Iterate(bool forward, Action<int> setXs)
+		public void Iterate(bool forward, double[] xs, LayoutGraph g, string? borderType)
 		{
-			var stack = new List<int>(_nodes);
-			var visited = new bool[_present.Length];
-			while (stack.Count > 0)
+			_stack.Clear();
+			_stack.AddRange(_nodes);
+			Array.Clear(_visited, 0, _size);
+			while (_stack.Count > 0)
 			{
-				var elem = stack[^1];
-				stack.RemoveAt(stack.Count - 1);
-				if (visited[elem])
+				var elem = _stack[^1];
+				_stack.RemoveAt(_stack.Count - 1);
+				if (_visited[elem])
 				{
-					setXs(elem);
+					if (forward)
+					{
+						Push(elem, xs, g, borderType);
+					}
+					else
+					{
+						Pull(elem, xs, g);
+					}
+
 					continue;
 				}
 
-				visited[elem] = true;
-				stack.Add(elem);
-				foreach (var e in (forward ? _out[elem] : _in[elem]) ?? [])
+				_visited[elem] = true;
+				_stack.Add(elem);
+				if ((forward ? _out[elem] : _in[elem]) is { } edges)
 				{
-					stack.Add(forward ? _edges[e].To : _edges[e].From);
+					foreach (var e in edges)
+					{
+						_stack.Add(forward ? _edges[e].To : _edges[e].From);
+					}
 				}
+			}
+		}
+
+		private void Pull(int elem, double[] xs, LayoutGraph g)
+		{
+			g.Check.Tick();
+			var acc = 0.0;
+			if (_in[elem] is { } edges)
+			{
+				foreach (var e in edges)
+				{
+					var (from, _, weight) = _edges[e];
+					acc = Math.Max(acc, xs[from] + weight);
+				}
+			}
+
+			xs[elem] = acc;
+		}
+
+		private void Push(int elem, double[] xs, LayoutGraph g, string? borderType)
+		{
+			g.Check.Tick();
+			var min = double.PositiveInfinity;
+			if (_out[elem] is { } edges)
+			{
+				foreach (var e in edges)
+				{
+					var (_, to, weight) = _edges[e];
+					min = Math.Min(min, xs[to] - weight);
+				}
+			}
+
+			if (min != double.PositiveInfinity && g.Node(elem).BorderType != borderType)
+			{
+				xs[elem] = Math.Max(xs[elem], min);
 			}
 		}
 	}

@@ -11,9 +11,26 @@ internal sealed class LayoutGraph : Graph<LayoutNode, LayoutEdge>
 	}
 
 	/// <summary>graphlib's <c>graph()</c>. dagre's derived graphs share it with the graph they come from.</summary>
-	public GraphLabel Label { get; }
+	public GraphLabel Label { get; private set; }
 
-	public UniqueIds Ids { get; }
+	public UniqueIds Ids { get; private set; }
+
+	/// <summary>The buffers of the layout, which the graphs derived from this one share.</summary>
+	public DagreScratch Scratch
+	{
+		get => field ??= DagreScratch.Unpooled();
+		private set;
+	}
+
+	/// <summary>Empties the graph for another use of <see cref="DagreScratch"/>, as the constructor would make it.</summary>
+	public void Reset(GraphLabel label, UniqueIds ids, bool multigraph, bool compound, DagreScratch scratch, LayoutCheck check)
+	{
+		Reset(directed: true, multigraph, compound);
+		Label = label;
+		Ids = ids;
+		Scratch = scratch;
+		Check = check;
+	}
 }
 
 /// <summary>The graph label of dagre's layout graph.</summary>
@@ -161,9 +178,49 @@ internal sealed record SelfEdge(int V, int W, string? Name, LayoutEdge Label);
 /// lodash's <c>uniqueId</c>, which names dagre's dummy nodes and reversed edges. lodash counts in one global; here each
 /// layout has its own counter. A name decides an order only where two dummies of one prefix are compared as strings.
 /// </summary>
-internal sealed class UniqueIds(int start = 0)
+/// <param name="keep">
+/// Whether to keep the names made, by prefix and number, so that a layout that counts from the start again after
+/// <see cref="Restart"/> gets the same strings without making them. A <see cref="DagreScratch"/> keeps them.
+/// </param>
+internal sealed class UniqueIds(int start = 0, bool keep = false)
 {
+	private readonly Dictionary<string, string?[]>? _made = keep ? new(StringComparer.Ordinal) : null;
 	private int _counter = start;
 
-	public string Next(string prefix) => prefix + (++_counter).ToString(System.Globalization.CultureInfo.InvariantCulture);
+	/// <summary>The names kept, which a <see cref="DagreScratch"/> limits.</summary>
+	public int Kept { get; private set; }
+
+	public string Next(string prefix)
+	{
+		var number = ++_counter;
+		if (_made is null)
+		{
+			return prefix + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		}
+
+		if (!_made.TryGetValue(prefix, out var names) || names.Length <= number)
+		{
+			Array.Resize(ref names, Math.Max(number + 1, (names?.Length ?? 8) * 2));
+			_made[prefix] = names;
+		}
+
+		if (names[number] is { } name)
+		{
+			return name;
+		}
+
+		Kept++;
+		return names[number] = prefix + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>Counts from 0 again, keeping the names.</summary>
+	public void Restart() => _counter = 0;
+
+	/// <summary>Counts from 0 again and lets go of the names.</summary>
+	public void Clear()
+	{
+		_made?.Clear();
+		Kept = 0;
+		_counter = 0;
+	}
 }

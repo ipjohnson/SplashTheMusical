@@ -22,7 +22,7 @@ internal static class Util
 	/// <summary>A graph with only simple edges. A multi-edge's weights are summed and its largest minlen kept.</summary>
 	public static LayoutGraph Simplify(LayoutGraph g)
 	{
-		var simplified = new LayoutGraph(g.Label, g.Ids, multigraph: false, compound: false) { Check = g.Check };
+		var simplified = g.Scratch.LayoutGraph(g.Label, g.Ids, multigraph: false, compound: false, g.Check);
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
@@ -51,7 +51,7 @@ internal static class Util
 	/// <summary>The graph without its cluster nodes, sharing the labels of the nodes and edges.</summary>
 	public static LayoutGraph AsNonCompoundGraph(LayoutGraph g)
 	{
-		var simplified = new LayoutGraph(g.Label, g.Ids, multigraph: g.IsMultigraph, compound: false) { Check = g.Check };
+		var simplified = g.Scratch.LayoutGraph(g.Label, g.Ids, multigraph: g.IsMultigraph, compound: false, g.Check);
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
@@ -201,37 +201,46 @@ internal static class Util
 	}
 
 	/// <summary>dagre's <c>buildLayerMatrix</c>: the nodes of each rank, each at its order. A gap holds -1.</summary>
-	public static int[][] BuildLayerMatrix(LayoutGraph g)
+	/// <param name="reuse">
+	/// A matrix that no caller reads any more, whose rows are filled again where they have the length a rank needs.
+	/// </param>
+	public static int[][] BuildLayerMatrix(LayoutGraph g, int[][]? reuse = null)
 	{
 		var maxRank = MaxRank(g);
-		var layers = new List<int>[double.IsNaN(maxRank) ? 0 : (int)maxRank + 1];
-		for (var i = 0; i < layers.Length; i++)
+		var rankCount = double.IsNaN(maxRank) ? 0 : (int)maxRank + 1;
+		var result = reuse is not null && reuse.Length == rankCount ? reuse : new int[rankCount][];
+
+		// A rank's length is one more than its largest order, as dagre's array grows to each order it sets.
+		var lengths = g.Scratch.RankLengths(rankCount);
+		foreach (var v in g.Nodes())
 		{
-			layers[i] = [];
+			var node = g.Node(v);
+			if (node.HasRank)
+			{
+				ref var length = ref lengths[(int)node.Rank];
+				length = Math.Max(length, node.Order + 1);
+			}
+		}
+
+		for (var i = 0; i < rankCount; i++)
+		{
+			var layer = result[i];
+			if (layer is null || layer.Length != lengths[i])
+			{
+				result[i] = layer = lengths[i] == 0 ? [] : new int[lengths[i]];
+			}
+
+			Array.Fill(layer, -1);
 		}
 
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
 			var node = g.Node(v);
-			if (!node.HasRank)
+			if (node.HasRank)
 			{
-				continue;
+				result[(int)node.Rank][node.Order] = v;
 			}
-
-			var layer = layers[(int)node.Rank];
-			while (layer.Count <= node.Order)
-			{
-				layer.Add(-1);
-			}
-
-			layer[node.Order] = v;
-		}
-
-		var result = new int[layers.Length][];
-		for (var i = 0; i < layers.Length; i++)
-		{
-			result[i] = [.. layers[i]];
 		}
 
 		return result;

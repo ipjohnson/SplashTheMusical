@@ -151,7 +151,10 @@ public class LayoutCancellationTests
 			TextMeasurer.Default,
 			IconRegistry.Default,
 			[],
-			ResourceLimits.Unlimited);
+			ResourceLimits.Unlimited)
+		{
+			RecordDagreInputs = true,
+		};
 		var inputs = new FlowchartModule().Layout(document, context).DagreInputs;
 		var sum = 0;
 		foreach (var input in inputs)
