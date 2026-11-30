@@ -1,3 +1,4 @@
+using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Themes;
 
@@ -30,5 +31,21 @@ public sealed partial class MermaidConfig
 		ArgumentNullException.ThrowIfNull(diagramType);
 		ArgumentNullException.ThrowIfNull(themes);
 		return FromValue(ConfigMerge.Apply(siteConfig, PreambleConfig.Resolve(document, diagramType), diagramType, themes));
+	}
+
+	/// <inheritdoc cref="Resolve(MermaidValue?, MermaidDocument, string)"/>
+	/// <param name="themes">The themes a <c>theme</c> can name, under the look's.</param>
+	/// <param name="look">
+	/// The look, whose <see cref="IDiagramLook.ConfigDefaults"/> lie between the default config and
+	/// <paramref name="siteConfig"/>, and whose <see cref="IDiagramLook.Themes"/> a <c>theme</c> can name.
+	/// </param>
+	public static MermaidConfig Resolve(MermaidValue? siteConfig, MermaidDocument document, string diagramType, IThemeProvider themes, IDiagramLook look)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(diagramType);
+		ArgumentNullException.ThrowIfNull(themes);
+		ArgumentNullException.ThrowIfNull(look);
+		var resolved = new ResolvedLook(look, themes, siteConfig);
+		return FromValue(ConfigMerge.Apply(resolved.Site, PreambleConfig.Resolve(document, diagramType), diagramType));
 	}
 }

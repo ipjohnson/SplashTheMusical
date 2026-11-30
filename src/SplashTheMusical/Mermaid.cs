@@ -19,6 +19,7 @@ using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -39,7 +40,8 @@ public sealed class Mermaid : IMermaid
 	private static readonly Func<MermaidStyleKey, MermaidStyles> CreateStyles = MermaidStyles.Resolve;
 
 	private readonly MermaidOptions _options;
-	private readonly ConfigSite _site;
+	private readonly FrozenDictionary<string, ResolvedLook> _looks;
+	private readonly ResolvedLook _look;
 	private readonly FrozenDictionary<string, IDiagramModule> _modules;
 	private readonly IDiagramModule[] _addedModules;
 	private readonly ITextMeasurer _textMeasurer;
@@ -65,6 +67,11 @@ public sealed class Mermaid : IMermaid
 	/// The buffers renders reuse. Default: a new <see cref="MermaidBufferPool"/> of this instance's own.
 	/// <see cref="MermaidBufferPool.None"/> reuses nothing.
 	/// </param>
+	/// <param name="looks">
+	/// The looks <see cref="MermaidOptions.Look"/> and <see cref="RenderOptions.Look"/> can name, besides
+	/// <see cref="MermaidJsLook.Default"/>. A look of the same name as an earlier one replaces it.
+	/// </param>
+	/// <exception cref="ArgumentException">No look answers to <see cref="MermaidOptions.Look"/>.</exception>
 	public Mermaid(
 		MermaidOptions? options = null,
 		IEnumerable<IDiagramModule>? modules = null,
@@ -73,7 +80,8 @@ public sealed class Mermaid : IMermaid
 		IEnumerable<ILayoutEngine>? layoutEngines = null,
 		IThemeProvider? themes = null,
 		IMermaidStyleCache? styleCache = null,
-		MermaidBufferPool? bufferPool = null)
+		MermaidBufferPool? bufferPool = null,
+		IEnumerable<IDiagramLook>? looks = null)
 	{
 		_bufferPool = bufferPool ?? new MermaidBufferPool();
 		_options = options ?? MermaidOptions.Default;
@@ -90,7 +98,16 @@ public sealed class Mermaid : IMermaid
 		_icons = icons ?? IconRegistry.Default;
 		_layoutEngines = layoutEngines is null ? [] : Array.AsReadOnly([.. layoutEngines]);
 		_themes = themes ?? MermaidThemes.Default;
-		_site = new ConfigSite(WithLockedKeys(_options.SiteConfig, _options.LockedKeys), _themes);
+		var siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
+		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
+		foreach (var look in looks is null ? [MermaidJsLook.Default] : looks.Prepend(MermaidJsLook.Default))
+		{
+			ArgumentNullException.ThrowIfNull(look, nameof(looks));
+			byName[look.Name] = new ResolvedLook(look, _themes, siteConfig);
+		}
+
+		_looks = byName.ToFrozenDictionary(StringComparer.Ordinal);
+		_look = LookFor(_options.Look, nameof(options));
 		_styleCache = styleCache ?? new MermaidStyleCache();
 	}
 
@@ -305,18 +322,20 @@ public sealed class Mermaid : IMermaid
 			throw new ArgumentException($"The SVG id '{id}' is not a CSS identifier.", nameof(options));
 		}
 
+		var look = LookFor(options);
 		var styles = Styles(StyleKey(document, options), options);
 		var config = styles.Config;
 		var context = new DiagramRenderContext(styles, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
 		{
 			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
 			Scratch = scratch,
+			Look = look.Options,
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
 		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch);
-		var stylesheet = MermaidStylesheet.Build(config, layout.DiagramRules, layout.Classes);
+		var stylesheet = look.Rules.Stylesheet(config, layout.DiagramRules, look.Classes(layout.Classes));
 		stylesheet.AddRange(layout.ElementRules);
 		WriteStart(svg, document, layout, id, stylesheet);
 		checkpoint.Check();
@@ -405,9 +424,20 @@ public sealed class Mermaid : IMermaid
 	/// </summary>
 	private MermaidStyleKey StyleKey(string diagramType, MermaidValue documentConfig, RenderOptions? options)
 	{
-		var site = options?.SiteConfig is { } siteConfig ? new ConfigSite(WithLockedKeys(siteConfig, _options.LockedKeys), _themes) : _site;
-		return new MermaidStyleKey(diagramType, site, documentConfig, !ReferenceEquals(site, _site) || documentConfig.Entries.Count > 0);
+		var look = LookFor(options);
+		var site = options?.SiteConfig is { } siteConfig ? look.SiteOf(WithLockedKeys(siteConfig, _options.LockedKeys)) : look.Site;
+		return new MermaidStyleKey(diagramType, site, documentConfig, !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
 	}
+
+	/// <summary>The look the options name, or the instance's.</summary>
+	private ResolvedLook LookFor(RenderOptions? options) =>
+		options?.Look is { } name ? LookFor(name, nameof(options)) : _look;
+
+	/// <exception cref="ArgumentException">No look answers to <paramref name="name"/>.</exception>
+	private ResolvedLook LookFor(string? name, string parameter) =>
+		_looks.TryGetValue(name ?? MermaidJsLook.Default.Name, out var look)
+			? look
+			: throw new ArgumentException($"No look is named '{name}'.", parameter);
 
 	/// <summary>The styles the options pass in when their key is <paramref name="key"/>, or the cache's.</summary>
 	private MermaidStyles Styles(MermaidStyleKey key, RenderOptions? options) =>

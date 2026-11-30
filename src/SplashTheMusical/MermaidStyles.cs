@@ -60,10 +60,13 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 	/// <summary>The id of mermaid.js's detector for the diagram, such as <c>flowchart-v2</c> or <c>pie</c>.</summary>
 	public string DiagramType { get; }
 
-	/// <summary>The site config, with <see cref="MermaidOptions.LockedKeys"/> applied, or <c>null</c> for mermaid's default config.</summary>
+	/// <summary>
+	/// The site config, with <see cref="MermaidOptions.LockedKeys"/> applied and the look's
+	/// <see cref="Looks.IDiagramLook.ConfigDefaults"/> under it, or <c>null</c> for mermaid's default config.
+	/// </summary>
 	public MermaidValue? SiteConfig => Site.Options;
 
-	/// <summary>The themes a <c>theme</c> config can name, compared by reference.</summary>
+	/// <summary>The themes a <c>theme</c> config can name, the look's over the instance's, compared by reference.</summary>
 	public IThemeProvider Themes => Site.Themes;
 
 	/// <summary>

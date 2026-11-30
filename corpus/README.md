@@ -85,7 +85,7 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `requirement` | 9 | 172 | 2 | 0 | 0 | 5 | 188 |
 | `sankey` | 8 | 18 | 4 | 0 | 0 | 3 | 33 |
 | `sequence` | 38 | 193 | 141 | 0 | 0 | 50 | 422 |
-| `state` | 22 | 144 | 95 | 0 | 0 | 27 | 288 |
+| `state` | 22 | 144 | 95 | 50 | 1 | 27 | 339 |
 | `swimlanes` | 13 | 50 | 6 | 0 | 0 | 0 | 69 |
 | `timeline` | 14 | 29 | 11 | 0 | 0 | 5 | 59 |
 | `treeView` | 13 | 15 | 36 | 0 | 0 | 11 | 75 |
@@ -96,6 +96,6 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `wardley` | 19 | 10 | 20 | 0 | 0 | 5 | 54 |
 | `xychart` | 8 | 48 | 62 | 0 | 0 | 2 | 120 |
 | `zenuml` | 16 | 1 | 0 | 0 | 0 | 13 | 30 |
-| Total | 541 | 2131 | 1668 | 108 | 1 | 404 | 4853 |
+| Total | 541 | 2131 | 1668 | 158 | 2 | 404 | 4904 |
 
 <!-- end of counts -->

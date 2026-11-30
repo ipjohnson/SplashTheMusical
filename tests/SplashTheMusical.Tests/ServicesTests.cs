@@ -2,6 +2,8 @@ using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Tests.Looks;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
@@ -109,6 +111,23 @@ public class ServicesTests
 		mermaid.Parse("box Hello").Should().BeOfType<BoxDocument>().Which.Label.Should().Be("Hello");
 		SvgDocuments.Checked(mermaid.RenderSvg("box Hello")).Should().Contain("aria-roledescription=\"box\"");
 		mermaid.RenderSvg("info").Should().Be(Mermaid.Default.RenderSvg("info"));
+	}
+
+	[Test]
+	public void EveryRegisteredLookCanBeNamed()
+	{
+		const string Source = "flowchart TD\n  A --> B\n";
+		using var provider = Build(services =>
+		{
+			services.AddSplashTheMusical();
+			services.AddSingleton<IDiagramLook>(TestLook.Instance);
+			services.ConfigureMermaid(options => options with { Look = TestLook.LookName });
+		});
+
+		var mermaid = provider.GetRequiredService<IMermaid>();
+
+		mermaid.RenderSvg(Source).Should().Be(new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]).RenderSvg(Source));
+		mermaid.RenderSvg(Source, new RenderOptions { Look = MermaidJsLook.Default.Name }).Should().Be(Mermaid.Default.RenderSvg(Source));
 	}
 
 	[Test]

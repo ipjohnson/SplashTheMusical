@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
 
@@ -18,7 +19,7 @@ public static class Services
 	/// <remarks>
 	/// The <see cref="Mermaid"/> instance takes <see cref="MermaidOptions"/>, <see cref="ITextMeasurer"/>,
 	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/>, <see cref="IMermaidStyleCache"/> and <see cref="MermaidBufferPool"/>
-	/// from the container, every <see cref="ILayoutEngine"/>, and every <see cref="IDiagramModule"/> besides
+	/// from the container, every <see cref="ILayoutEngine"/>, every <see cref="IDiagramLook"/>, and every <see cref="IDiagramModule"/> besides
 	/// <see cref="Mermaid.CoreModules"/>. The style cache is a new <see cref="MermaidStyleCache"/> and the buffer pool a new
 	/// <see cref="MermaidBufferPool"/> unless the host registers one.
 	/// </remarks>
@@ -73,7 +74,8 @@ public static class Services
 			provider.GetServices<ILayoutEngine>(),
 			provider.GetRequiredService<IThemeProvider>(),
 			provider.GetRequiredService<IMermaidStyleCache>(),
-			provider.GetRequiredService<MermaidBufferPool>());
+			provider.GetRequiredService<MermaidBufferPool>(),
+			provider.GetServices<IDiagramLook>());
 }
 
 /// <summary>A step <see cref="Services.ConfigureMermaid"/> adds.</summary>
