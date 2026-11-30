@@ -332,6 +332,17 @@ run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- merm
 description = "Run the dagre port on generated graphs of 2 to 5, 10, 100 and 1,000 nodes, with new and with reused buffers, under JIT and native AOT, and rewrite docs/benchmarks/dagre.md"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre"
 
+[tasks.bench-layered]
+description = "Run the layered engine, each of its stages and the dagre port on the graphs of LayoutCases under JIT and native AOT, and rewrite docs/benchmarks/layered.md"
+run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered"
+
+[tasks.layered-budget]
+description = "Fail when the layered engine allocates more or takes longer than the dagre port on a case both lay out, or worse than its row of docs/benchmarks/layered-over-budget.txt"
+usage = '''
+flag "--bytes-only" help="Count the bytes only, without timing"
+'''
+run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered-budget $([ "${usage_bytes_only:-false}" = "true" ] && echo --bytes-only)'
+
 [tasks.bench-select]
 description = "Pick the benchmark set from the corpus and rewrite corpus/benchmarks/cases.txt"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- select"
