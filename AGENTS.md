@@ -303,6 +303,15 @@ against the oracle's `type` fact of every accepted corpus case. `StmFactsProvide
 so a new module changes the ledgers, `docs/parity` and `corpus/l4`. `PublicApiTests` fails when the
 public API differs from `docs/api/SplashTheMusical.txt`, which `mise run api` rewrites.
 
+A render reads what does not depend on the diagram from a `MermaidStyles`, through `DiagramRenderContext.Styles`. It
+holds the resolved config for one `MermaidStyleKey`: the diagram type, the site config, the theme provider and the
+config `PreambleConfig.Resolve` gives the document. `Mermaid` gets it from `RenderOptions.Styles` when the key is
+equal, and otherwise from its `IMermaidStyleCache`, by default a `MermaidStyleCache` of its own. `ConfigSite` computes
+what `ConfigMerge.Initialize` gives a site config once, and the site's theme only when a diagram uses it.
+`StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache, and the one in `tests/SplashTheMusical.Conformance`
+draws every corpus case with and without it. [docs/render-performance.md](docs/render-performance.md) records the
+design.
+
 The documentation site is VitePress in `site`, and [site/README.md](site/README.md) describes it. `mise run site-dev`
 serves it, `mise run site-build` builds it and `mise run site-test` tests `tools/site`. Its comparison section shows
 mermaid.js's and STM's raster of every corpus case with their L4 score and the history of each case. On a push to main,
@@ -357,6 +366,8 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.
 - No reflection, no `dynamic`, no `Activator` and no runtime code generation.
 - No global mutable state. Lookup tables are static read-only data, and diagram modules are listed explicitly.
+  A cache object that holds only results of pure functions of immutable inputs, and publishes each entry atomically,
+  is the one allowed form of shared mutable state, as `MermaidStyleCache` and `ConfigSite` are.
 - Package versions live only in `Directory.Packages.props`. A `PackageReference` never carries a `Version`.
 - STM does not port ELK. The layered layout engine that reproduces mermaid.js's ELK layouts is written under
   [docs/layered-layout/clean-room.md](docs/layered-layout/clean-room.md), which lists what a session may and may not
