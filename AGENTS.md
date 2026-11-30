@@ -292,8 +292,12 @@ render deadline. CI's `crash-fuzz` job runs 100,000 sources per type with seed 1
 otherwise, and a find is reproducible with `mise run fuzz-crash 100000 <seed>`. `DifferentialRunner` sends mutated
 sources and sentences of the pinned tag's grammars to `tools/oracle/serve.mjs` and to STM, and `Minimizer` shrinks each
 source they differ on. `tools/fuzz/differential.sh` runs it, and `.github/workflows/fuzz-differential.yml` runs that
-daily on macOS and opens an issue with the finds, or says in the run's summary that it found none. `tools/oracle/add.mjs`
-adds a find to the corpus. `BrokenRuleReplayTests` replays a recorded run against a flowchart parser with the thick link
+daily on macOS, or says in the run's summary that it found none. `tools/oracle/add.mjs` adds a find to the corpus.
+`tools/fuzz/add-finds.sh` runs it on a run's finds, lists each new difference under `bug #286` and rewrites the files
+the new cases change. The workflow runs it and opens one pull request from `fuzz/main` through `tools/fuzz/pull-request.sh`,
+or adds the finds to that pull request while it is open. It pushes with the secret `FUZZ_PR_TOKEN`, so that CI runs on
+the pull request, and otherwise with `GITHUB_TOKEN` and a `workflow_dispatch` of `ci.yml`. `corpus/ledger/README.md`
+says how the entries move from `bug #286` to an issue per cause. `BrokenRuleReplayTests` replays a recorded run against a flowchart parser with the thick link
 rule broken. Its fixture is re-recorded with `STM_FUZZ_RECORD=1` when the mutator, the minimizer or the flowchart corpus
 changes the run's sources.
 

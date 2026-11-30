@@ -1,7 +1,25 @@
 # The differential fuzzing of the parity plan's section 7, which mise run fuzz-diff runs locally. Sources mutated from
 # the corpus and sentences of the pinned tag's grammars go through mermaid.js and STM for a fixed time per diagram type.
-# Each source where acceptance or facts differ is minimized. A run with finds opens one issue with them, and a run
-# without says so in its summary. The finds are kept as the run's fuzz-differential artifact, for mise run fuzz-add.
+# Each source where acceptance or facts differ is minimized. The finds are kept as the run's fuzz-differential artifact.
+#
+# A run without finds says so in its summary and opens nothing. A run with finds adds them to the corpus in one pull
+# request from the branch fuzz/<branch of the run>, which tools/fuzz/pull-request.sh makes:
+#
+# - The corpus job runs tools/fuzz/add-finds.sh, which adds each find as corpus/<type>/fuzz-<name>.mmd with its oracle
+#   files, lists each new difference in its ledger under `bug #286`, and rewrites corpus/l4, docs/parity, the corpus
+#   README counts and the layered layout reports. It can only read, and hands its commit on as the fuzz-pull-request
+#   artifact.
+# - The publish job is the only one that may write. It pushes the commit and opens the pull request. While a fuzz pull
+#   request is open, a run adds its finds to that pull request's branch and comments with its report, so there is one
+#   open fuzz pull request at a time.
+#
+# A pull request or push of GITHUB_TOKEN starts no workflow. With the secret FUZZ_PR_TOKEN, a fine-grained token with
+# contents and pull requests write access, the publish job pushes and opens the pull request with it, and CI runs as on
+# any pull request. Without it, the job uses GITHUB_TOKEN, which needs the repository setting "Allow GitHub Actions to
+# create and approve pull requests", and starts ci.yml on the branch with workflow_dispatch.
+#
+# #286 is the umbrella issue of the finds not yet triaged. corpus/ledger/README.md says how a person moves the entries
+# under `bug #286` to an issue per cause.
 name: Differential fuzz
 
 on:
@@ -29,15 +47,18 @@ env:
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  BRANCH: fuzz/${{ github.ref_name }}
 
 jobs:
   # macOS, because the committed facts were written there and the label boxes depend on the fonts, as in CI's l4 job.
+  # Each diagram type STM parses takes the seconds of the input and the time to minimize its finds.
   differential:
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 210
     permissions:
       contents: read
-      issues: write
+    outputs:
+      finds: ${{ steps.finds.outputs.finds }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +83,7 @@ jobs:
           mkdir -p .artifacts
           bash tools/fuzz/differential.sh "$SECONDS_PER_TYPE" "$SEED" 2>&1 | tee .artifacts/fuzz-differential.log
 
-      # The artifact holds the finds mise run fuzz-add reads, so a failed upload fails the job.
+      # The artifact holds the finds the corpus job adds, so a failed upload fails the job.
       - name: Upload the finds and the log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -74,41 +95,112 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-      # GitHub refuses an issue body over 65,536 characters.
-      - name: Open an issue with the finds, or report that there are none
-        if: steps.fuzz.outcome == 'success'
+      - name: Count the finds, and report a run without any
+        id: finds
+        shell: bash
+        run: |
+          folder=.artifacts/fuzz/differential
+          finds=$(find "$folder/finds" -name '*.mmd' 2>/dev/null | wc -l | tr -d ' ')
+          echo "finds=$finds" >> "$GITHUB_OUTPUT"
+          if [ "$finds" -eq 0 ]; then
+            { echo "## Differential fuzz: no finds"; echo; cat "$folder/report.md"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "The run found no source on which STM and mermaid.js differ."
+          else
+            noun=$([ "$finds" -eq 1 ] && echo find || echo finds)
+            echo "## Differential fuzz: $finds $noun" >> "$GITHUB_STEP_SUMMARY"
+            echo "The run found $finds sources on which STM and mermaid.js differ."
+          fi
+
+  # macOS for the oracle's fonts, as above. The job runs the oracle and the conformance tests, so it gets no token that
+  # can write.
+  corpus:
+    needs: differential
+    if: needs.differential.outputs.finds != '' && needs.differential.outputs.finds != '0'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.prepare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23"
+
+      - name: Install the oracle
+        run: npm ci --prefix tools/oracle --no-audit --no-fund
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fuzz-differential
+          path: .artifacts/fuzz-run
+
+      - name: Add the finds to the corpus and commit them
+        id: prepare
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ISSUE: "#286"
         run: |
-          folder=.artifacts/fuzz/differential
-          report="$folder/report.md"
-          finds=$(find "$folder/finds" -name '*.mmd' 2>/dev/null | wc -l | tr -d ' ')
-          if [ "$finds" -eq 0 ]; then
-            { echo "## Differential fuzz: no finds"; echo; cat "$report"; } >> "$GITHUB_STEP_SUMMARY"
-            echo "The run found no source on which STM and mermaid.js differ."
-            exit 0
+          bash tools/fuzz/pull-request.sh prepare .artifacts/fuzz-run/fuzz/differential/finds \
+            .artifacts/fuzz-run/fuzz/differential/report.md .artifacts/fuzz-pull-request
+          if [ -f .artifacts/fuzz-pull-request/changes.bundle ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          body=.artifacts/fuzz-issue.md
-          {
-            echo "From $GITHUB_SHA. [Run]($run_url)."
-            echo
-            echo "To add the finds to the corpus, download them and run the add command:"
-            echo
-            echo '```bash'
-            echo "gh run download $GITHUB_RUN_ID --repo $GITHUB_REPOSITORY --name fuzz-differential --dir .artifacts/fuzz/run-$GITHUB_RUN_ID"
-            echo "mise run fuzz-add .artifacts/fuzz/run-$GITHUB_RUN_ID/fuzz/differential/finds"
-            echo '```'
-            echo
-            cat "$report"
-          } > "$body"
-          if [ "$(wc -c < "$body")" -gt 60000 ]; then
-            head -c 60000 "$body" > "$body.cut"
-            printf '\n\n---\nThe report is cut here. The fuzz-differential artifact of the run has all of it.\n' >> "$body.cut"
-            mv "$body.cut" "$body"
-          fi
-          noun=$([ "$finds" -eq 1 ] && echo find || echo finds)
-          url=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Differential fuzz: $finds $noun on $(date -u +%Y-%m-%d)" --body-file "$body")
-          echo "## Differential fuzz: $finds $noun" >> "$GITHUB_STEP_SUMMARY"
-          echo "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      # The logs of the conformance runs and the oracle tell why a step of add-finds.sh failed.
+      - name: Upload the commit and the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-pull-request
+          path: |
+            .artifacts/fuzz-pull-request
+            .artifacts/fuzz/add-finds/*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The only job that may write. It runs no code of the corpus, only git and gh on the commit the corpus job made.
+  publish:
+    needs: corpus
+    if: needs.corpus.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fuzz-pull-request
+          path: .artifacts/fuzz-pull-request-artifact
+
+      - name: Push the finds and open the pull request, or add them to the open one
+        shell: bash
+        env:
+          # A pull request that GITHUB_TOKEN opens starts no workflow, so without the secret the script starts CI itself.
+          GH_TOKEN: ${{ secrets.FUZZ_PR_TOKEN || github.token }}
+          DISPATCH_CI: ${{ secrets.FUZZ_PR_TOKEN == '' }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh auth setup-git
+          bash tools/fuzz/pull-request.sh publish .artifacts/fuzz-pull-request-artifact/fuzz-pull-request

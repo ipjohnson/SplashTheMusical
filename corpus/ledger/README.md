@@ -37,4 +37,28 @@ STM_WRITE_LEDGER='#13' dotnet run --project tests/SplashTheMusical.Conformance -
 ```
 
 This rewrites every ledger to list exactly the current differences. A listed entry keeps its category, and a new one goes
-under `bug` with the issue the variable names. Review the diff before committing it.
+under `bug` with the issue the variable names. A comment below a category line moves to just below that line, and is
+dropped when its category has no entry left. Review the diff before committing it.
+
+## Differential fuzz finds
+
+`.github/workflows/fuzz-differential.yml` adds the finds of a daily run as `fuzz-*` cases with `tools/fuzz/add-finds.sh`,
+which lists each new difference under `bug #286`. #286, "Differential fuzz finds not yet in the corpus", is the umbrella
+issue of the differences nobody has sorted by cause yet. The workflow opens one pull request from `fuzz/main` with them,
+and while it is open a later run adds its finds to that pull request.
+
+`LedgerTests` passes on the pull request, but a test that does not read the ledgers can fail on a new case, such as
+`DetectionTests` or `InfoTests`, which holds every info case to L2. Fix such a cause on the branch, or delete the case
+there and say why in the pull request. Merge the pull request once its checks pass, so the cases hold STM to what
+mermaid.js does. Then move the entries out of
+`bug #286`, one type at a time:
+
+1. Group the type's entries under `bug #286` by cause. The pull request's report gives each find's source and the facts
+   that differ.
+2. Fix a cause when the fix is small. `LedgerTests` then fails on its entries, and you delete them.
+3. For each remaining cause, open an issue, or reuse the open one of that cause, and move its entries by hand from
+   `bug #286` to a `bug #N` category of the same ledger. `LedgerTests` checks only that each difference is listed, so
+   moving an entry between categories keeps it passing.
+
+#325 to #329 are the issues per type that sorted the first 192 finds this way. #286 stays open while a ledger lists an
+entry under it.

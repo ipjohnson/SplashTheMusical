@@ -61,6 +61,10 @@ ledger. A new diagram type gets an issue that follows the checklist in section 8
 Merge the bump within one week of the mermaid release. The pin then never falls behind `latest`, and the parity report
 shows what STM still owes.
 
+The daily differential fuzz run finds more of these differences between releases. Its pull request lists them under the
+umbrella `bug #286`, and [corpus/ledger/README.md](../corpus/ledger/README.md#differential-fuzz-finds) says how they move
+to an issue per cause, as a bump's failures do.
+
 ## Pre-release canary
 
 `.github/workflows/upstream-canary.yml` runs every Tuesday at 07:23 UTC against the highest mermaid pre-release above
