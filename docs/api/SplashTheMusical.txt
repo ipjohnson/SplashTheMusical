@@ -98,6 +98,7 @@ public sealed record ParseOptions : IEquatable<ParseOptions>
   public ParseOptions()
   public ResourceLimits? Limits { get; init; }
 public sealed record RenderOptions : IEquatable<RenderOptions>
+  public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()
@@ -938,6 +939,7 @@ public sealed class DiagramParseContext
   public void AddError(string message, int line, int column)
 public sealed class DiagramRenderContext
   public CancellationToken CancellationToken { get; }
+  public DateTimeOffset Now { get; init; }
   public DiagramRenderContext(MermaidConfig config, string svgId, ITextMeasurer textMeasurer, IIconProvider icons, IReadOnlyList<ILayoutEngine> layoutEngines, ResourceLimits limits, bool allowRemoteImages = false, ICollection<MermaidDiagnostic>? diagnostics = null, CancellationToken cancellationToken = default)
   public IIconProvider Icons { get; }
   public ILayoutEngine? LayoutEngine(string name)
@@ -1474,7 +1476,6 @@ public sealed class GanttDocument : MermaidDocument
   public string? TickInterval { get; set; }
   public string? TodayMarker { get; set; }
 public sealed class GanttLayout : DiagramLayout
-  public GanttLayout()
 public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
   public GanttModule()
   public override GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
