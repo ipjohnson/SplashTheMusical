@@ -35,7 +35,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>mermaid;diagrams;svg;flowchart;aot</PackageTags>
-    <PackageIcon>06-nuget-purple.png</PackageIcon>
+    <PackageIcon>06-nuget-purple-256.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
@@ -45,7 +45,7 @@
   </PropertyGroup>
 
   <ItemGroup Condition="$(_RepoRelativeProjectDirectory.StartsWith('src/'))">
-    <None Include="$(MSBuildThisFileDirectory)artwork/06-nuget-purple.png" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)artwork/06-nuget-purple-256.png" Pack="true" PackagePath="/" />
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" />
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
   </ItemGroup>
