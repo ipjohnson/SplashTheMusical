@@ -2,7 +2,7 @@
 
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
 reverse. Steps 1 to 5 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
-arrowheads, its text baselines in one font family, and the same-picture run in CI's `same-picture` job with the weekly
+arrowheads, its text baselines in one font family, and the same-picture run in CI's `l4` job with the weekly
 `flutter-probe.yml` workflow.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
@@ -218,7 +218,7 @@ The attribute mode writes no `filter` element and no `filter` attribute, so a di
   writes every accepted corpus case in the attribute mode.
 - **Same picture.** `tools/oracle/raster.mjs` rasterizes the stylesheet output and the attribute output of every
   accepted corpus case in Chromium, with `filter: none` on the first, and scores them as L4 does. The floor is 0.99.
-  CI's `same-picture` job runs it.
+  CI's `l4` job runs it.
 - **Unit tests** for selector matching, specificity, marker transforms and baseline folding, with expected values
   taken from Chromium's computed styles and `getPointAtLength`.
 - **`flutter_svg` itself.** The probe is in `tools/flutter-svg-probe`. It gets a script that draws attribute outputs
@@ -302,7 +302,7 @@ Each row is one pull request, in order.
 | 2 | `SvgOutput`, and styles in the attribute mode | The same-picture score is 0.99 or more on the corpus cases without markers or baseline attributes |
 | 3 | Arrowheads | The same on the cases with markers |
 | 4 | Text baselines and the one font family | The same on every accepted corpus case. The probe prints no `unhandled element` for 20 cases of each type |
-| 5 | The same-picture run in CI, and the README | CI fails when an attribute output scores under 0.99 |
+| 5 | The same-picture run in CI's `l4` job, and the README | CI fails when an attribute output scores under 0.99 |
 | 6 | `IDiagramLook`, with the mermaid.js look as the default | `mise run stm-svg` writes the same bytes for every corpus case before and after |
 | 7 | The two options, and `docs/adding-a-diagram-type.md` | A test look turns each option on, and the mermaid.js look's output is unchanged |
 

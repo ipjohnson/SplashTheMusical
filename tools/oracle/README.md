@@ -97,10 +97,12 @@ Two runs on the same machine write byte-identical files. `mise run oracle-test` 
 - The time zone is UTC, and `Date` with no arguments and `Date.now()` return 2000-01-01T00:00:00Z.
 - `Math.random` is a seeded generator. It is seeded with 0 before mermaid loads and with a hash of the case's name
   before each case, so a case's output does not depend on the cases before it.
+- The counters of mermaid's `generateId`, which numbers ids such as a state diagram's last concurrent region, restart
+  with each seed. `hookGenerateId` in `dumps.mjs` exposes them.
 - The page loads from a made-up origin, `http://oracle.invalid`, which serves only `tools/oracle/node_modules` and
   `tools/oracle/fonts`. Every other request is refused, so a run never reaches the network.
 - Every text is drawn and measured in the bundled font. The font section below says how.
-- Cases run in file-name order in one page.
+- Cases run on one page per core, each on the next free page.
 
 ## The font
 
@@ -678,8 +680,9 @@ The file name is in the oracle's key because it seeds the page's `Math.random`. 
 no key, so a cache must not move between runner images. The mise tasks keep the caches in `.artifacts/cache`.
 
 The three scripts draw on one page per core, or on `ORACLE_PAGES` pages. A case's facts, boxes, dagre and ELK files are
-the same whichever page draws it and whatever it drew before. mermaid.js's SVG is not: mermaid numbers the ids of
-class nodes with a counter that runs on across the cases of a page. The ids do not change the picture.
+the same whichever page draws it and whatever it drew before, because the page resets `generateId`'s counters with the
+seed. mermaid.js's SVG is not: mermaid numbers the ids of class nodes with another counter that runs on across the cases
+of a page. The ids do not change the picture.
 
 ### The CI jobs
 
@@ -687,13 +690,13 @@ The `stm-svg` job of `.github/workflows/ci.yml` writes STM's SVGs of every case 
 them as the `stm-svg` artifact.
 
 The `l4` job runs on macOS, because the committed boxes files name the macOS fonts Chromium falls back to for emoji
-and CJK text. It downloads the `stm-svg` artifact, runs `facts.mjs` on the corpus with `ORACLE_CASE_CACHE` and
-`raster.mjs` with the oracle raster folder and `STM_RASTER_CACHE`, and uploads the scores and images as the
-`l4-raster` artifact. It fails when any file under `corpus/` then differs from the commit, which catches oracle output
+and CJK text. It downloads the `stm-svg` artifact, runs `facts.mjs` on the corpus with `ORACLE_CASE_CACHE`,
+`raster.mjs` with the oracle raster folder and `STM_RASTER_CACHE`, and `same-picture.mjs` with `SAME_PICTURE_CACHE`, and
+uploads the scores and images as the `l4-raster` artifact. The same-picture test runs on macOS because the fallback fonts
+of emoji and CJK text change some of its scores, and `same-picture-exceptions.txt` holds the macOS ones. It fails when any file under `corpus/` then differs from the commit, which catches oracle output
 that the pinned mermaid.js no longer writes and a file of `corpus/l4` that STM's SVGs no longer give.
 
-The `same-picture` job runs `same-picture.mjs` on Linux with `SAME_PICTURE_CACHE`, because both of its pictures are
-STM's and are drawn on the same machine. The `oracle-roundtrip` job runs the oracle round trip on Linux with
+The `oracle-roundtrip` job runs the oracle round trip on Linux with
 `ORACLE_CASE_CACHE`, because a case whose facts differ from the committed ones is compared with the oracle's facts of
 its original on the same runner.
 
@@ -722,7 +725,7 @@ The attribute output draws no shadow and no animation, so every element of the s
 and `animation: none` as inline `!important` styles before it is drawn. `same-picture-exceptions.txt` lists each case
 that scores under 0.99 with its cause and its issue, and such a case is reported as `listed`. The run fails on a line
 without a cause or an issue, on a case under 0.99 the list does not name, and on a listed case that scores 0.99 or
-more, which is reported as `stale`. CI's `same-picture` job runs it on every accepted case. With `STM_RASTER_CASES` only the
+more, which is reported as `stale`. CI's `l4` job runs it on every accepted case. With `STM_RASTER_CASES` only the
 named cases are scored, and each is drawn side by side.
 
 `<out-dir>/scores.txt` holds a comment line, then the case, its outcome, its score and the listed cause, or `not

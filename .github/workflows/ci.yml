@@ -7,7 +7,7 @@ on:
   push:
     branches:
       - main
-  # The l4, same-picture and oracle-roundtrip jobs of this run skip their caches. A runner image can change the fonts
+  # The l4 and oracle-roundtrip jobs of this run skip their caches. A runner image can change the fonts
   # Chromium falls back to without changing the cache key.
   schedule:
     - cron: "17 5 * * 1"
@@ -266,8 +266,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # STM's SVGs of every corpus case in the stylesheet output and the attribute output, written once on Linux for the l4 and
-  # same-picture jobs, so the macOS job needs no .NET.
+  # STM's SVGs of every corpus case in the stylesheet output and the attribute output, written once on Linux for the l4
+  # job, so the macOS job needs no .NET.
   stm-svg:
     name: STM's corpus SVGs
     runs-on: ubuntu-latest
@@ -298,9 +298,9 @@ jobs:
   # L4 of the parity plan and the check that the committed oracle output is what the pinned mermaid.js writes. It runs on
   # macOS because the committed boxes files name the macOS fonts Chromium falls back to for emoji and CJK text.
   #
-  # The cache holds each case's oracle output, mermaid.js's raster and STM's raster and score, each under the hash of the
-  # inputs it was made from, so a run redraws only the cases whose inputs changed. Only a push to main saves it, and every
-  # run restores the newest. The weekly scheduled run skips it, because a runner image can change the fonts Chromium falls
+  # The cache holds each case's oracle output, mermaid.js's raster, STM's raster and score and the same-picture score,
+  # each under the hash of the inputs it was made from, so a run redraws only the cases whose inputs changed. Only a push
+  # to main saves it, and every run restores the newest. The weekly scheduled run skips it, because a runner image can change the fonts Chromium falls
   # back to without changing ImageOS.
   l4:
     name: l4 and oracle freshness
@@ -310,6 +310,7 @@ jobs:
     env:
       ORACLE_CASE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/oracle-corpus', github.workspace) || '' }}
       STM_RASTER_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/stm-raster', github.workspace) || '' }}
+      SAME_PICTURE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/same-picture', github.workspace) || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -351,14 +352,24 @@ jobs:
 
       # The scheduled run has no raster folder, so it draws only the rasters it scores.
       - name: Rasterize and score both SVGs of every case
+        id: raster
         env:
           ORACLE_RASTER_DIR: ${{ github.event_name != 'schedule' && '.artifacts/corpus/raster' || '' }}
           STM_RASTER_DIR: ${{ github.event_name == 'push' && '.artifacts/stm/raster' || '' }}
         run: node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4 .artifacts/raster ${ORACLE_RASTER_DIR:+"$ORACLE_RASTER_DIR"}
 
-      # Saved before the checks below, so a failing check on main still leaves the results for the next run.
+      # The same-picture test of docs/looks-and-svg-writers.md, which mise run same-picture runs locally: STM's attribute
+      # output of every accepted case must draw in Chromium as its stylesheet output does, shadows and animation aside,
+      # with an SSIM of 0.99 or more. tools/oracle/same-picture-exceptions.txt names the cases that cannot, each with its
+      # cause and issue, and a named case at or over the floor fails too. The fallback fonts of emoji and CJK text change
+      # some scores, so it runs on macOS, as mise run same-picture does.
+      - name: Fail when an attribute output draws other than its stylesheet output
+        run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
+
+      # The steps below run when the same-picture test fails, so a failing check on main still leaves the cache and the
+      # comparison artifact.
       - name: Save the oracle and raster cache
-        if: github.event_name != 'schedule'  # TEMPORARY: measure a warm run on the pull request
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name != 'schedule' }}  # TEMPORARY: measure a warm run on the pull request
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -369,7 +380,7 @@ jobs:
       # .github/workflows/site.yml adds these rasters and scores to the site's comparison data as a snapshot of this
       # commit, also when a later step of this job fails.
       - name: Upload the comparison artifact
-        if: github.event_name == 'push'
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name == 'push' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: comparison
@@ -383,6 +394,7 @@ jobs:
       # The oracle output is every facts, boxes, dagre and ELK file of corpus/, so a committed .elk.txt that differs from
       # what the pinned mermaid.js writes, a missing one and a stale one all fail here.
       - name: Fail when the committed oracle output or corpus/l4 is stale
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
         run: |
           changed=$(git status --porcelain -- corpus)
           if [ -n "$changed" ]; then
@@ -420,77 +432,8 @@ jobs:
           name: l4-raster
           path: |
             .artifacts/raster
+            .artifacts/same-picture
             .artifacts/corpus-oracle.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # The same-picture test of docs/looks-and-svg-writers.md, which mise run same-picture runs locally: STM's attribute
-  # output of every accepted case must draw in Chromium as its stylesheet output does, shadows and animation aside, with an
-  # SSIM of 0.99 or more. tools/oracle/same-picture-exceptions.txt names the cases that cannot, each with its cause and
-  # issue, and a named case at or over the floor fails too. Both pictures are STM's and are drawn on the same machine, so
-  # it runs on Linux. Its cache of scores follows the l4 job's rules.
-  same-picture:
-    name: same picture
-    needs: stm-svg
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      SAME_PICTURE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/same-picture', github.workspace) || '' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22.23"
-
-      - name: Install the oracle
-        run: npm ci --prefix tools/oracle --no-audit --no-fund
-
-      # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
-      - name: Let Chromium start its sandbox
-        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
-
-      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, L4's scores and caches, the stage totals and the site's scripts
-        run: node --test tools/oracle/raster.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
-
-      - name: Download STM's SVGs
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: stm-svg
-          path: .artifacts/stm
-
-      # ImageOS, such as macos15, names the runner image, whose fallback fonts the results depend on.
-      - name: Name the runner image of the cache
-        id: image
-        run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the same-picture cache
-        if: github.event_name != 'schedule'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .artifacts/cache
-          key: same-picture-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
-          restore-keys: same-picture-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-
-
-      - name: Fail when an attribute output draws other than its stylesheet output
-        run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
-
-      - name: Save the same-picture cache
-        if: always() && github.event_name != 'schedule'  # TEMPORARY
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .artifacts/cache
-          key: same-picture-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
-
-      - name: Upload the scores and the side-by-side images of failing cases
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: same-picture
-          path: .artifacts/same-picture
           if-no-files-found: ignore
           retention-days: 7
 
@@ -525,6 +468,9 @@ jobs:
       # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
       - name: Let Chromium start its sandbox
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, L4's scores and caches, the stage totals and the site's scripts
+        run: node --test tools/oracle/raster.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
 
       - name: Write STM's text of every accepted case and of random documents
         run: |

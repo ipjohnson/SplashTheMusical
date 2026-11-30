@@ -159,7 +159,7 @@ outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases.txt` nam
 draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case, and
-its `same-picture` job runs `tools/oracle/same-picture.mjs` on them on Linux, which fails on an accepted case that scores under 0.99. A case that cannot reach it
+its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an accepted case that scores under 0.99. A case that cannot reach it
 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
 without them and on a listed case that scores 0.99 or more, so a fix removes its line. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
@@ -391,8 +391,8 @@ package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails wh
 
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
 `facts.mjs`, `raster.mjs` and `same-picture.mjs` draw on one page per core and reuse each case's result while the hash
-of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS, and its
-`same-picture` and `oracle-roundtrip` jobs on Linux, restore the newest of those caches, and a push to main saves them.
+of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS and its
+`oracle-roundtrip` job on Linux restore the newest of those caches, and a push to main saves them.
 [docs/ci-speed.md](docs/ci-speed.md) records where CI's time goes.
 
 Without mise:
