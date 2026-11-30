@@ -10,6 +10,8 @@
 *.toml text eol=lf
 *.md text eol=lf
 *.mmd text eol=lf
+# A differential fuzz find keeps the line breaks the oracle read, including carriage returns.
+corpus/*/fuzz-*.mmd -text
 *.sh text eol=lf
 *.bat text eol=crlf
 # Branches only append notices, so a merge keeps the lines of both sides.
