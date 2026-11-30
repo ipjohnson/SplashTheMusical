@@ -112,6 +112,9 @@ public sealed class Mermaid : IMermaid
 	/// </summary>
 	public static Mermaid Default { get; } = new();
 
+	/// <summary>The pool the renders of this instance rent their buffers from.</summary>
+	internal MermaidBufferPool BufferPool => _bufferPool;
+
 	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		var limits = options?.Limits ?? _options.Limits;

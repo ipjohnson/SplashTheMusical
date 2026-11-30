@@ -31,6 +31,31 @@ public class ServicesTests
 	}
 
 	[Test]
+	public void TheMermaidRentsFromTheRegisteredBufferPool()
+	{
+		using var provider = Build(services => services.AddSplashTheMusical());
+
+		var pool = provider.GetRequiredService<MermaidBufferPool>();
+
+		((Mermaid)provider.GetRequiredService<IMermaid>()).BufferPool.Should().BeSameAs(pool);
+		pool.Should().NotBeSameAs(Mermaid.Default.BufferPool);
+		pool.MaxRetained.Should().Be(Environment.ProcessorCount);
+	}
+
+	[Test]
+	public void AHostBufferPoolReplacesTheDefault()
+	{
+		using var provider = Build(services => services
+			.AddSingleton(MermaidBufferPool.None)
+			.AddSplashTheMusical());
+
+		var mermaid = (Mermaid)provider.GetRequiredService<IMermaid>();
+
+		mermaid.BufferPool.Should().BeSameAs(MermaidBufferPool.None);
+		mermaid.RenderSvg("flowchart LR\n  a --> b\n").Should().Be(Mermaid.Default.RenderSvg("flowchart LR\n  a --> b\n"));
+	}
+
+	[Test]
 	public void AddingSplashTheMusicalAgainAddsNoRegistrations()
 	{
 		var services = new ServiceCollection();

@@ -46,7 +46,7 @@ mise run bench             # STM's stages on corpus/benchmarks/cases.txt, JIT an
 mise run bench-compare     # fail when a run is more than 10% worse than docs/benchmarks/stm.md
 mise run bench-budget      # fail when STM's parse rows are slower or allocate more than docs/benchmarks/mermaider-baseline.md
 mise run bench-mermaider   # rewrite docs/benchmarks/mermaider-baseline.md, the budget STM is held to
-mise run bench-dagre       # rewrite docs/benchmarks/dagre.md, the dagre port on graphs of 10, 100 and 1,000 nodes
+mise run bench-dagre       # rewrite docs/benchmarks/dagre.md, the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes
 mise run size              # print the sizes of SplashTheMusical.dll and the AOT stm
 mise run site-playground   # publish site/wasm, STM for the browser, into site/public/playground for the site's playground page
 mise run pack              # pack the src projects to .artifacts/package, then publish and run the sample with AOT from them
@@ -185,9 +185,27 @@ dagre-d3-es's own output.
 Where dagre redoes work the port only updates, as in `NetworkSimplex.ExchangeEdges`, `FeasibleTree.TightTree` and
 `LayerGraph.NodesByRank`, the port gives the same values, and the replay tests hold it to that. `DagreGraphs` in
 `tests/SplashTheMusical.Benchmarks` makes seeded flowchart-shaped graphs of any size. `DagreLimitTests` lays out one of
-5,000 nodes inside `ResourceLimits.Default.RenderDeadline`, `DagreBenchmarks` measures 10, 100 and 1,000 nodes, and
+5,000 nodes inside `ResourceLimits.Default.RenderDeadline`, `DagreBenchmarks` measures 2 to 5, 10, 100 and 1,000 nodes, with new buffers and with a reused `DagreScratch`, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre-layout <nodes>` prints the time of each
 phase group and a checksum of the positions, so two builds can be compared on graphs the corpus lacks.
+`dagre-phases <dagre file>...` prints the bytes each phase group allocates on each recorded layout of the files, with
+new buffers and with a reused `DagreScratch`.
+
+A `DagreScratch` holds the graphs, the order phase's objects and the position phase's arrays a layout uses, and the
+next layout with it uses them again. A layout's graphs stay valid until the next layout starts with the same scratch.
+`Graph.Reset` empties a graph and keeps its buffers, and a list of handles `Graph` returns is shared until the graph
+changes, so a caller never writes to one. `DagreScratchReplayTests` lays out every recording with new buffers and
+twice through one shared scratch, and requires the same values to the bit. `FlowchartDagre` builds the layout graph with
+`DagreLayout.StartLayoutGraph`, `AddNode` and `AddEdge` and reads the result by handle. It records each call's
+`DagreInput` only when `DiagramRenderContext.RecordDagreInputs` asks, which the tests that read `DagreInputs` set.
+
+`MermaidBufferPool` is the one place buffers are kept between calls. A render rents a `RenderScratch`, which holds
+the output buffer of the overloads that return a string, `SvgWriter`'s stacks, the builder of edge paths and a
+`DagreScratch`, and returns it when it ends. A render that throws does not return it. A returned scratch that keeps
+more than `MaxRetainedBytes` is cut back, and the pool keeps at most `MaxRetained`. `Mermaid` takes the pool as a
+constructor argument, `Services` registers a default a host can replace, and `MermaidBufferPool.None` keeps nothing.
+`MermaidBufferPoolTests` holds these rules and renders from many threads at once.
+[docs/render-performance.md](docs/render-performance.md) records the decisions.
 
 `ElkLayoutComparer` in `tests/SplashTheMusical.Conformance` scores a `CandidateLayout` of a recorded ELK input graph
 against ELK's result in the `.elk.txt` file: same layers and same order in each layer, read from the coordinates along
@@ -341,6 +359,9 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.
 - No reflection, no `dynamic`, no `Activator` and no runtime code generation.
 - No global mutable state. Lookup tables are static read-only data, and diagram modules are listed explicitly.
+  Buffers that calls reuse live in a `MermaidBufferPool`, an explicit object a `Mermaid` is given or makes, and
+  `Mermaid.Default` owns a default one. Nothing else in STM keeps buffers between calls. A parser may rent an array
+  from `ArrayPool<T>.Shared` for the span of one method, as `PooledList` does, and give it back before it returns.
 - Package versions live only in `Directory.Packages.props`. A `PackageReference` never carries a `Version`.
 - STM does not port ELK. The layered layout engine that reproduces mermaid.js's ELK layouts is written under
   [docs/layered-layout/clean-room.md](docs/layered-layout/clean-room.md), which lists what a session may and may not

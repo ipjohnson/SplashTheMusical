@@ -11,6 +11,7 @@ return args switch
 	["budget", var baseline, var run, .. var rest] => Budget.Run(baseline, run, StmBenchmarks.Measured, Console.Out, rest.Contains("--remeasure") ? Remeasure : null),
 	["dagre", .. var rest] => Dagre(Option(rest, "--out") ?? "docs/benchmarks/dagre.md", Jobs(rest)),
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
+	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
 	_ => Usage(),
 };
 
@@ -24,8 +25,9 @@ static int Usage()
 		  compare <committed> <run>                 exit 1 when the run is more than 10% worse than the committed numbers
 		  budget <baseline> <run> [--remeasure]     exit 1 when the run's parse rows are slower or allocate more than Mermaider's;
 		                                            --remeasure measures slower rows of both again and fails only if still slower
-		  dagre [--jobs JIT,AOT] [--out file]       run the dagre port on graphs of 10, 100 and 1,000 nodes and write its result file
+		  dagre [--jobs JIT,AOT] [--out file]       run the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes and write its result file
 		  dagre-layout <nodes>                      lay out one generated graph of that many nodes and print the time
+		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files
 		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;

@@ -122,6 +122,13 @@ internal sealed class DagreScratch
 		}
 	}
 
+	/// <summary>Whether every graph the instance keeps is empty, as <see cref="Release"/> leaves them.</summary>
+	public bool HoldsNoGraph =>
+		_layoutGraphs.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
+		&& _layerGraphs.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
+		&& _trees.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
+		&& (_constraints is null || _constraints.NodeHandleCount == 0);
+
 	/// <summary>Starts a layout: the graphs of the layout before are given out again, and the ids count from 0.</summary>
 	public void Start()
 	{
