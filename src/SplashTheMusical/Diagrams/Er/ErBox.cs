@@ -41,8 +41,9 @@ internal static class ErBox
 		var textPadding = settings.EntityPadding;
 		var attributes = node.Attributes ?? [];
 		RefuseBlankLine(node.Label);
-		foreach (var attribute in attributes)
+		for (var i = 0; i < attributes.Count; i++)
 		{
+			var attribute = attributes[i];
 			RefuseBlankLine(attribute.Type);
 			RefuseBlankLine(attribute.Name);
 			RefuseBlankLine(attribute.Comment);

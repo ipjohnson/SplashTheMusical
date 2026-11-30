@@ -6,4 +6,4 @@ this file, and `ParityReportTests` in `tests/SplashTheMusical.Conformance` fails
 
 | Type | Cases | Refused by mermaid.js | L0 | L1 | L2 | L3 | L4 | bug | by-design | out-of-scope |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| er | 380 | 16 | 100.0% (380 of 380) | 96.7% (352 of 364) | 97.0% (353 of 364) | 41.5% (151 of 364) | 33.9% (119 of 351) | 236 | 0 | 0 |
+| er | 380 | 16 | 100.0% (380 of 380) | 96.7% (352 of 364) | 97.0% (353 of 364) | 41.5% (151 of 364) | 33.0% (120 of 364) | 236 | 0 | 0 |
