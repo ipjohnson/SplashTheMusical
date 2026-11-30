@@ -262,7 +262,8 @@ internal static class DagreLayout
 	/// </summary>
 	private static void InsertSelfEdges(LayoutGraph g)
 	{
-		foreach (var layer in Util.BuildLayerMatrix(g))
+		var layering = Util.BuildLayerMatrix(g, g.Scratch.TakeMatrix());
+		foreach (var layer in layering)
 		{
 			var orderShift = 0;
 			for (var i = 0; i < layer.Length; i++)
@@ -294,6 +295,8 @@ internal static class DagreLayout
 				}
 			}
 		}
+
+		g.Scratch.GiveMatrix(layering);
 	}
 
 	/// <summary>Puts each self edge back as a loop from its node's right side around its dummy, and removes the dummy.</summary>

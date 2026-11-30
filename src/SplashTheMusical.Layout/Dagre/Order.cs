@@ -42,7 +42,7 @@ internal static class Order
 
 			// Nothing writes to a layer matrix once it is built, so the best one is kept as it is, where dagre copies it.
 			// A matrix that is not the best is filled again by the next sweep.
-			var layering = Util.BuildLayerMatrix(g, spare);
+			var layering = Util.BuildLayerMatrix(g, spare ?? g.Scratch.TakeMatrix());
 			var cc = CrossCount(g, layering);
 			if (cc < bestCC)
 			{
@@ -66,6 +66,8 @@ internal static class Order
 		}
 
 		AssignOrder(g, best!);
+		g.Scratch.GiveMatrix(spare);
+		g.Scratch.GiveMatrix(best);
 	}
 
 	/// <summary>

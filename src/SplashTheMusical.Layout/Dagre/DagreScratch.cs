@@ -12,11 +12,14 @@ namespace SplashTheMusical.Layout.Dagre;
 /// </remarks>
 internal sealed class DagreScratch
 {
+	private const int MatricesKept = 4;
+
 	private readonly bool _pooled;
 	private readonly UniqueIds? _ids;
 	private readonly List<LayoutGraph> _layoutGraphs = [];
 	private readonly List<LayerGraph> _layerGraphs = [];
 	private readonly List<Graph<TreeNode, TreeEdge>> _trees = [];
+	private readonly List<int[][]> _matrices = [];
 	private ConstraintGraph? _constraints;
 	private int _layoutGraphsUsed;
 	private int _layerGraphsUsed;
@@ -55,8 +58,33 @@ internal sealed class DagreScratch
 		return _rankLengths;
 	}
 
+	/// <summary>A layer matrix no caller reads any more, for <see cref="Util.BuildLayerMatrix"/> to fill again, or <c>null</c>.</summary>
+	public int[][]? TakeMatrix()
+	{
+		if (_matrices.Count == 0)
+		{
+			return null;
+		}
+
+		var matrix = _matrices[^1];
+		_matrices.RemoveAt(_matrices.Count - 1);
+		return matrix;
+	}
+
+	/// <summary>Keeps a layer matrix that its phase no longer reads, for <see cref="TakeMatrix"/>.</summary>
+	public void GiveMatrix(int[][]? matrix)
+	{
+		if (matrix is not null && _matrices.Count < MatricesKept)
+		{
+			_matrices.Add(matrix);
+		}
+	}
+
 	/// <summary>The objects of the order phase, which every instance reuses from one rank to the next.</summary>
 	public OrderScratch Order { get; private set; } = new();
+
+	/// <summary>The arrays and block graph of the position phase, which every instance reuses from one alignment to the next.</summary>
+	public PositionScratch Position { get; private set; } = new();
 
 	/// <summary>
 	/// What the instance holds: the node and edge slots of its graphs and the names it keeps. A caller that keeps the
@@ -82,7 +110,15 @@ internal sealed class DagreScratch
 				size += g.Capacity;
 			}
 
-			return size + (_constraints?.Capacity ?? 0) + Order.Size;
+			foreach (var matrix in _matrices)
+			{
+				foreach (var row in matrix)
+				{
+					size += row?.Length ?? 0;
+				}
+			}
+
+			return size + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size;
 		}
 	}
 
@@ -218,6 +254,8 @@ internal sealed class DagreScratch
 		_constraints = null;
 		_ids?.Clear();
 		Order = new OrderScratch();
+		Position = new PositionScratch();
+		_matrices.Clear();
 		Start();
 	}
 }
