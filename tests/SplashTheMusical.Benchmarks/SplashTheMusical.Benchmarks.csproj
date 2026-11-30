@@ -7,6 +7,10 @@
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../SplashTheMusical.Conformance/DagreRecords.cs" Link="Recorded/DagreRecords.cs" />
+    <Compile Include="../SplashTheMusical.Conformance/RecordFields.cs" Link="Recorded/RecordFields.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Mermaider" />
   </ItemGroup>

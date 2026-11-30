@@ -1,5 +1,10 @@
 # The benchmark set: a small, a medium and a large case of each diagram type, by corpus path.
 # Rewrite with: mise run bench-select. The hash is the one the case's facts file records.
+# A case is one mermaid.js accepts, and where a case of the type passes, one Mermaider draws: Mermaider renders it without
+# an exception, and for a type STM measures, the text elements of Mermaider's SVG hold every word of the labels STM's document
+# model has for the diagram's nodes, edges, messages and entities. A word is a run of letters and digits, compared without case.
+# MermaiderDrawing holds the rule. A case already listed stays while it passes, and the others are the 10th, 50th and 95th
+# percentile by length of the cases that pass.
 # type	size	case	hash
 agentflow	small	agentflow/parser-agentflow-empty-metadata-001	fba867592ff3728a
 agentflow	medium	agentflow/parser-agentflow-comments-013	eb5d65390e4ef0ca
@@ -19,7 +24,7 @@ class	large	class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-nes
 cynefin	small	cynefin/parser-cynefin-integration-011	e83bc4ee2ddf044c
 cynefin	medium	cynefin/parser-cynefin-integration-008	a695994db05e6584
 cynefin	large	cynefin/e2e-cynefin-pr-check-should-render-cynefin-with-many-items-per-domain	ef13fe18d309aed5
-er	small	er/parser-subgraph-005	049c3ffe51d03e00
+er	small	er/parser-erdiagram-051	5fa406707402db29
 er	medium	er/e2e-er-diagram-visual-check-entities-with-entity-name-aliases-elk-layout	510fb4c29c01755f
 er	large	er/e2e-er-diagram-visual-check-er-diagram-with-entities-and-attributes-neo-look-redux-dark-color-theme	1164a9f4082950a3
 eventmodeling	small	eventmodeling/docs-eventmodeling-010	8bc30355f050add9
@@ -54,7 +59,7 @@ pie	medium	pie/parser-pie-006	01c3863d4d8bc98f
 pie	large	pie/e2e-pie-nightly-check-redux-theme	d708357fdbe1a7f1
 quadrant-chart	small	quadrant-chart/parser-quadrant-jison-029	592e97b8b0b424cf
 quadrant-chart	medium	quadrant-chart/parser-quadrant-jison-004	e746b9c156ea8a98
-quadrant-chart	large	quadrant-chart/e2e-quadrant-chart-pr-check-it-should-render-data-points-with-styles	f002d4d9d9efa052
+quadrant-chart	large	quadrant-chart/e2e-quadrant-chart-pr-check-should-render-a-complete-quadrant-chart	af3e6dbad52e1ef2
 radar	small	radar/parser-radar-009	8f4912e49934ec91
 radar	medium	radar/parser-radar-002	50fd31af7d1f7f63
 radar	large	radar/e2e-radar-pr-check-should-handle-radar-diagram-with-radar-style-override	f01d87cdf389b4e1
@@ -68,10 +73,10 @@ sankey	small	sankey/docs-sankey-004	9cc115a6cef2e767
 sankey	medium	sankey/e2e-sankey-nightly-check-default-node-width	d16bdb4b6aa461cc
 sankey	large	sankey/e2e-sankey-pr-check-should-render-complete-financial-flow-with-custom-colors	54c0b6f0d0b704ef
 sequence	small	sequence/parser-sequencediagram-022	dea08d6c786a738a
-sequence	medium	sequence/docs-sequenceDiagram-013	be26e07607d48aa8
-sequence	large	sequence/e2e-sequence-nightly-check-should-render-central-connection-dual-reverse-ltr	eed14e15e0bb6247
+sequence	medium	sequence/mermaider-sequence-create-destroy	72cf9112d5ffab3b
+sequence	large	sequence/e2e-sequence-nightly-check-redux-neo-parallel-processes-redux-dark-theme	de9e10d692bc0e9e
 state	small	state/parser-statediagram-017	3cb6bb7ffe0cd657
-state	medium	state/e2e-state-diagram-nightly-check-should-render-a-long-descriptions-instead-of-id-when-available	12a97bbc358f95b8
+state	medium	state/e2e-state-diagram-v2-nightly-check-clickable-state-with-tooltip-handdrawn-look	4ed2696ff296c23c
 state	large	state/e2e-state-diagram-v2-nightly-check-v2-can-have-multiple-classes-applied-to-multiple-states	24b76518cba69707
 swimlanes	small	swimlanes/parser-swimlanesdiagram-003	12583f4d1d318eda
 swimlanes	medium	swimlanes/e2e-swimlanes-pr-check-16-intake-cycle-lr	030afda223c8b3ef
@@ -98,7 +103,7 @@ wardley	small	wardley/docs-wardley-002	30bd5186b8416c3f
 wardley	medium	wardley/docs-wardley-015	6ba6230ffb4f7a61
 wardley	large	wardley/docs-wardley-019	4be02ccb84d6157a
 xychart	small	xychart/parser-xychart-jison-035	b722cd31b33e1e8b
-xychart	medium	xychart/e2e-xychart-nightly-check-should-render-multiple-lines-where-only-one-has-labels	8a9d16b33715e0c9
+xychart	medium	xychart/e2e-xychart-nightly-check-label-rotation-clamped-below-limit	0c4deda972fec87e
 xychart	large	xychart/e2e-xychart-nightly-check-data-labels-within-bars-vertical-many-bars	0d80f4939e9adb63
 zenuml	small	zenuml/mermaider-zenuml-divider	9abea5af99ddf382
 zenuml	medium	zenuml/mermaider-zenuml-else-if	ff71e847a61a0a52

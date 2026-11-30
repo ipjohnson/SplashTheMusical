@@ -1,5 +1,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/index.js
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js
+using System.Runtime.InteropServices;
+using System.Text;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;
@@ -26,6 +28,11 @@ internal sealed class FlowchartDagre
 	private readonly double _titleTopMargin;
 	private readonly double _titleTotalMargin;
 	private readonly List<(int Height, DagreInput Input)> _inputs = [];
+	private readonly bool _recordInputs;
+
+	// The render's buffers, or buffers of this instance's own, made at their first use.
+	private DagreScratch? _scratch;
+	private StringBuilder? _path;
 
 	/// <summary>The detector id of the state diagram, which the same renderer draws.</summary>
 	public const string StateDiagramType = "stateDiagram";
@@ -36,11 +43,18 @@ internal sealed class FlowchartDagre
 	/// <summary>The detector id of the entity relationship diagram, which the same renderer draws.</summary>
 	public const string ErDiagramType = "er";
 
-	/// <param name="check">The check of the render, from <see cref="DiagramRenderContext.LayoutCheck"/>, which every dagre layout and loop over the graph ticks.</param>
-	public FlowchartDagre(FlowchartMeasure measure, string diagramType, double titleTopMargin, double titleBottomMargin, LayoutCheck check)
+	/// <param name="context">
+	/// The render's context. Its <see cref="DiagramRenderContext.LayoutCheck"/> is ticked by every dagre layout and loop
+	/// over the graph, the layouts use its scratch's dagre buffers or buffers of this instance's own, and it says whether
+	/// to record <see cref="Inputs"/>.
+	/// </param>
+	public FlowchartDagre(FlowchartMeasure measure, string diagramType, double titleTopMargin, double titleBottomMargin, DiagramRenderContext context)
 	{
 		_measure = measure;
-		_check = check;
+		_check = context.LayoutCheck();
+		_scratch = context.Scratch?.Dagre;
+		_path = context.Scratch?.Path;
+		_recordInputs = context.RecordDagreInputs;
 		// shouldMergeSelfLoopSegments: flowchart-v2, stateDiagram, classDiagram and er among the types STM draws, not flowchart-elk.
 		_mergeSelfLoops = diagramType is FlowchartModule.FlowchartV2 or StateDiagramType or ClassDiagramType or ErDiagramType;
 		_titleTopMargin = titleTopMargin;
@@ -52,7 +66,7 @@ internal sealed class FlowchartDagre
 	/// of a graph in one <c>Promise.all</c>, so the extracted subgraphs of a graph are measured side by side, and a graph
 	/// is laid out once its most deeply nested extracted subgraph is drawn. The graphs are laid out by that depth, then
 	/// in the order their measuring started, which is the depth-first order STM lays them out in. The layouts do not
-	/// depend on each other's order.
+	/// depend on each other's order. Empty unless the context asked for <see cref="DiagramRenderContext.RecordDagreInputs"/>.
 	/// </summary>
 	public IReadOnlyList<DagreInput> Inputs => [.. _inputs.OrderBy(input => input.Height).Select(input => input.Input)];
 
@@ -531,21 +545,21 @@ internal sealed class FlowchartDagre
 		return null;
 	}
 
-	private static List<string> SortNodesByHierarchy(DagreGraph g)
+	/// <summary>mermaid.js's <c>sortNodesByHierarchy</c>, as handles: the nodes of a level, then each one's sorted children.</summary>
+	private static List<int> SortNodesByHierarchy(DagreGraph g)
 	{
-		static List<string> Sorter(DagreGraph g, string[] nodes)
+		static List<int> Sorter(DagreGraph g, int[] nodes)
 		{
-			var result = new List<string>(nodes);
-			foreach (var node in nodes)
+			var result = new List<int>(nodes);
+			foreach (var v in nodes)
 			{
-				result.AddRange(Sorter(g, ChildNames(g, node)));
+				result.AddRange(Sorter(g, g.Children(v)));
 			}
 
 			return result;
 		}
 
-		var roots = g.Children(DagreGraph.Root);
-		return Sorter(g, [.. roots.Select(g.Name)]);
+		return Sorter(g, g.Children(DagreGraph.Root));
 	}
 
 	// measureDagreGraph, runDagreGraphLayout and paintDagreLayoutCore
@@ -619,33 +633,51 @@ internal sealed class FlowchartDagre
 		return Paint(graph, top: false);
 	}
 
+	/// <summary>
+	/// <c>runDagreGraphLayout</c>: gives dagre the graph's nodes and edges in the graph's order, as mermaid.js's
+	/// <c>dagreLayout</c> copies them, and writes the positions back. The layout graph is built here rather than from a
+	/// <see cref="DagreInput"/>, and each node's handle in it is kept, so the results are read without looking names up.
+	/// </summary>
 	private void Run(FlowGraph graph)
 	{
 		var g = graph.G;
-		var nodes = new List<DagreNodeInput>(g.NodeCount);
+		var options = new DagreOptions(RankDir: graph.RankDir, NodeSep: graph.NodeSep, RankSep: graph.RankSep, MarginX: graph.MarginX, MarginY: graph.MarginY);
+		var recordedNodes = _recordInputs ? new List<DagreNodeInput>(g.NodeCount) : null;
+		var recordedEdges = _recordInputs ? new List<DagreEdgeInput>(g.EdgeCount) : null;
+		var laid = DagreLayout.StartLayoutGraph(options, check: _check, scratch: _scratch ??= new DagreScratch());
+
+		// A node's parent may come after it, and dagre adds the parent then, so a handle is final once its node is added.
+		var handles = new int[g.NodeHandleCount];
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
 			var parent = g.Parent(v);
 			var node = g.NodeOrDefault(v);
-			nodes.Add(new DagreNodeInput(g.Name(v), parent == DagreGraph.Root ? null : g.Name(parent), node?.Width ?? 0, node?.Height ?? 0));
+			var id = g.Name(v);
+			var parentId = parent == DagreGraph.Root ? null : g.Name(parent);
+			var width = node?.Width ?? 0;
+			var height = node?.Height ?? 0;
+			recordedNodes?.Add(new DagreNodeInput(id, parentId, width, height));
+			handles[v] = DagreLayout.AddNode(laid, id, parentId, width, height);
 		}
 
-		var edges = new List<DagreEdgeInput>(g.EdgeCount);
 		foreach (var e in g.Edges())
 		{
 			g.Check.Tick();
 			var edge = g.Edge(e);
-			edges.Add(new DagreEdgeInput(g.Name(g.EdgeV(e)), g.Name(g.EdgeW(e)), g.EdgeName(e), edge.MinLen, 1, edge.Width, edge.Height, 10, edge.LabelPos));
+			var name = g.EdgeName(e);
+			recordedEdges?.Add(new DagreEdgeInput(g.Name(g.EdgeV(e)), g.Name(g.EdgeW(e)), name, edge.MinLen, 1, edge.Width, edge.Height, 10, edge.LabelPos));
+			DagreLayout.AddEdge(laid, handles[g.EdgeV(e)], handles[g.EdgeW(e)], name, edge.MinLen, 1, edge.Width, edge.Height, 10, edge.LabelPos);
 		}
 
-		var input = new DagreInput(
-			new DagreOptions(RankDir: graph.RankDir, NodeSep: graph.NodeSep, RankSep: graph.RankSep, MarginX: graph.MarginX, MarginY: graph.MarginY),
-			nodes,
-			edges);
-		_inputs.Add((Height(graph), input));
-		var laid = DagreLayout.Run(input, _check);
+		if (_recordInputs)
+		{
+			_inputs.Add((Height(graph), new DagreInput(options, recordedNodes!, recordedEdges!)));
+		}
 
+		DagreLayout.Run(laid);
+
+		// dagre removes only the nodes it added, so each node of the graph keeps its handle in the layout.
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
@@ -654,7 +686,7 @@ internal sealed class FlowchartDagre
 				continue;
 			}
 
-			var placed = laid.Node(laid.NodeHandle(g.Name(v)));
+			var placed = laid.Node(handles[v]);
 			node.X = placed.X;
 			node.Y = placed.Y;
 			if (g.HasChildren(v))
@@ -668,14 +700,23 @@ internal sealed class FlowchartDagre
 		{
 			g.Check.Tick();
 			var edge = g.Edge(e);
-			var le = laid.FindEdge(laid.NodeHandle(g.Name(g.EdgeV(e))), laid.NodeHandle(g.Name(g.EdgeW(e))), g.EdgeName(e));
+			var le = laid.FindEdge(handles[g.EdgeV(e)], handles[g.EdgeW(e)], g.EdgeName(e));
 			if (le < 0)
 			{
 				continue;
 			}
 
 			var routed = laid.Edge(le);
-			edge.Points = routed.Points is { } points ? [.. points.Select(p => new PathPoint(p.X, p.Y))] : [];
+			var points = new List<PathPoint>(routed.Points?.Count ?? 0);
+			if (routed.Points is { } routedPoints)
+			{
+				foreach (var (x, y) in routedPoints)
+				{
+					points.Add(new PathPoint(x, y));
+				}
+			}
+
+			edge.Points = points;
 			edge.HasPosition = routed.HasPosition;
 			if (routed.HasPosition)
 			{
@@ -706,10 +747,9 @@ internal sealed class FlowchartDagre
 	{
 		var g = graph.G;
 		var drawing = new FlowchartDrawing();
-		foreach (var name in SortNodesByHierarchy(g))
+		foreach (var v in SortNodesByHierarchy(g))
 		{
 			g.Check.Tick();
-			var v = g.NodeHandle(name);
 			if (g.NodeOrDefault(v) is not { } node)
 			{
 				continue;
@@ -1126,7 +1166,14 @@ internal sealed class FlowchartDagre
 		}
 
 		var curve = CurveNames.Parse(edge.Curve);
-		var data = points.Count > 0 ? EdgePath.ToString([.. points], curve, edge.ArrowTypeStart, edge.ArrowTypeEnd) : "";
+		var data = "";
+		if (points.Count > 0)
+		{
+			_path ??= new StringBuilder();
+			EdgePath.Write(CollectionsMarshal.AsSpan(points), curve, edge.ArrowTypeStart, edge.ArrowTypeEnd, _path);
+			data = _path.ToString();
+			_path.Clear();
+		}
 		var classes = " " + StrokeClasses(edge) + (edge.Classes.Length > 0 ? " " + edge.Classes : "");
 		var useMargin = !edge.Animated && look == "neo";
 		var markerStart = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeStart, MarkerEnd.Start, useMargin);

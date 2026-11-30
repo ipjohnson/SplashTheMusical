@@ -20,7 +20,7 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
-  public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null)
+  public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
@@ -31,6 +31,12 @@ public sealed class Mermaid : IMermaid
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)
   public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
+public sealed class MermaidBufferPool
+  public MermaidBufferPool(int? maxRetained = null, long maxRetainedBytes = 1048576)
+  public const long DefaultMaxRetainedBytes = 1048576
+  public int MaxRetained { get; }
+  public long MaxRetainedBytes { get; }
+  public static MermaidBufferPool None { get; }
 public static class MermaidCompatibility
   public const string MermaidJsVersion = "12.3.0"
 public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>

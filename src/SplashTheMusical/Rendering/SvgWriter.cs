@@ -60,7 +60,8 @@ public sealed class SvgWriter
 	}
 
 	/// <param name="measurer">The measurer of the render, whose metrics place text in the attribute output. The default measurer when null.</param>
-	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null)
+	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
+	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null)
 		: this(output)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
@@ -68,19 +69,34 @@ public sealed class SvgWriter
 		{
 			_output = new AttributeOutput(output, new TextPlacement(measurer ?? TextMeasurer.Default, svgOutput.FontFamily));
 		}
+
+		if (scratch is not null)
+		{
+			_elements = scratch.SvgElements;
+			_attributes = scratch.SvgAttributes;
+		}
 	}
 
 	/// <summary>Whether every element the writer started has ended.</summary>
 	public bool IsComplete => _depth == 0;
 
+	/// <summary>Gives the stacks back to the scratch, grown as the document needed them. The writer writes nothing after.</summary>
+	internal void GiveStacks(RenderScratch scratch)
+	{
+		scratch.SvgElements = _elements;
+		scratch.SvgAttributes = _attributes;
+		_elements = [];
+		_attributes = [];
+	}
+
 	/// <summary>
-	/// Renders the document <paramref name="write"/> writes through a pooled buffer and returns it as a string.
+	/// Renders the document <paramref name="write"/> writes through a new buffer and returns it as a string.
 	/// </summary>
 	/// <exception cref="InvalidOperationException"><paramref name="write"/> left an element open.</exception>
 	internal static string Write<TState>(TState state, Action<SvgWriter, TState> write)
 	{
 		ArgumentNullException.ThrowIfNull(write);
-		using var buffer = new PooledBufferWriter();
+		var buffer = new PooledBufferWriter();
 		var writer = new SvgWriter(buffer);
 		write(writer, state);
 		if (!writer.IsComplete)
