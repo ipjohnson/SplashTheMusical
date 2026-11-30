@@ -234,7 +234,7 @@ internal sealed class AttributeStyles
 		Array.Clear(_values);
 		foreach (var (name, value) in element.Attributes)
 		{
-			if (PropertyOf(name) is { } property)
+			if (PropertyOf(name) is { } property && IsValid(property, value))
 			{
 				_keys[(int)property] = -1;
 				_values[(int)property] = value;
@@ -281,7 +281,7 @@ internal sealed class AttributeStyles
 			for (var i = 0; i < declarations.Count; i++)
 			{
 				var declaration = declarations[i];
-				if (PropertyOf(declaration.Property) is not { } property)
+				if (PropertyOf(declaration.Property) is not { } property || (declaration.ReferenceSuffix is null && !IsValid(property, declaration.Value)))
 				{
 					continue;
 				}
@@ -487,6 +487,21 @@ internal sealed class AttributeStyles
 
 		static double Align(ReadOnlySpan<char> align, double space) =>
 			align.EndsWith("Mid", StringComparison.OrdinalIgnoreCase) ? space / 2 : align.EndsWith("Max", StringComparison.OrdinalIgnoreCase) ? space : 0;
+	}
+
+	// A browser drops a colour it cannot read, such as the quadrant chart's hsl(240, 100%, NaN%), so the value below it
+	// in the cascade, or the inherited one, applies.
+	private static bool IsValid(Property property, string value)
+	{
+		if (property is not (Property.Fill or Property.Stroke or Property.StopColor or Property.Color))
+		{
+			return true;
+		}
+
+		var text = value.Trim();
+		return Inherits(text) || IsInitial(text) || text.Equals("none", StringComparison.OrdinalIgnoreCase)
+			|| text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) || text.StartsWith("url(", StringComparison.Ordinal)
+			|| Rgba.TryParse(text, out _);
 	}
 
 	private static bool Inherits(string value) =>

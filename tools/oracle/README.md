@@ -695,14 +695,14 @@ node tools/oracle/same-picture.mjs <corpus> <stylesheet-svg-dir> <attribute-svg-
 ```
 
 The attribute output draws no shadow and no animation, so every element of the stylesheet output gets `filter: none`
-and `animation: none` as inline `!important` styles before it is drawn. Until the design's step 4 folds baselines into
-`y`, a case is scored only when its stylesheet output has no `dominant-baseline` or `alignment-baseline` and no `dy`
-in `em`. With
-`STM_SAME_PICTURE_ALL=1` the other cases are scored too and reported as `report`, without failing the run. With
+and `animation: none` as inline `!important` styles before it is drawn. `same-picture-exceptions.txt` lists each case
+that scores under 0.99 with its cause, and such a case is reported as `listed`. The run fails on a case under 0.99 the
+list does not name, and on a listed case that scores 0.99 or more, which is reported as `stale`. With
 `STM_RASTER_CASES` only the named cases are scored, and each is drawn side by side.
 
-`<out-dir>/scores.txt` holds a comment line, then the case, its outcome and its score, or why it was not scored. Each
-failing case's two rasters are drawn side by side in `<out-dir>/<name>.png`, the stylesheet output on the left.
+`<out-dir>/scores.txt` holds a comment line, then the case, its outcome, its score and the listed cause, or `not
+drawn`. The two rasters of each case under 0.99 are drawn side by side in `<out-dir>/<name>.png`, the stylesheet
+output on the left.
 
 ## The cascade fixture
 
@@ -719,3 +719,13 @@ its offset after a `|`.
 to `ends.txt` beside it, which `MarkerTests` compares `MarkerEnds` with. `mise run marker-fixture` runs it. A line holds
 the case, `start` or `end`, the point `getPointAtLength` gives at that end, and the direction in degrees of the chord of
 length 0.05 into that end. `getPointAtLength` works in single precision, so a shorter chord gives a noisier angle.
+
+## The text fixture
+
+`text-fixture.mjs` writes Chromium's baselines of the text and tspan elements with an id in
+`tests/SplashTheMusical.Tests/Fixtures/Text/cases.txt` to `baselines.txt` beside it, which `TextBaselineTests` compares
+the attribute output's `y` with. `mise run text-fixture` runs it. Each case is drawn in the bundled Liberation Sans at
+a scale of 1, because Chromium rounds a font's ascent and descent in device pixels. A line holds the case, the id and
+the `y` of the alphabetic baseline of the element's first character, after `dy`, `dominant-baseline` and
+`alignment-baseline` have moved it. `getStartPositionOfChar` leaves the baseline shift out, so the script reads the top
+of the character's cell from `getExtentOfChar` and subtracts that of the same font drawn on the baseline 0.

@@ -245,6 +245,37 @@ public class AttributeOutputTests
 	}
 
 	[Test]
+	public void AColourABrowserCannotReadIsDroppedAndTheInheritedOneApplies()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.StartElement("g");
+			writer.WriteAttribute("fill", "#123456");
+			writer.StartElement("circle");
+			writer.WriteAttribute("r", "5");
+			writer.WriteAttribute("fill", "hsl(240, 100%, NaN%)");
+			writer.WriteAttribute("stroke", "hsl(240, 100%, NaN%)");
+			writer.EndElement();
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g fill=\"#123456\"><circle r=\"5\"/></g></svg>");
+	}
+
+	[Test]
+	public void ARootWithAWidthAndNoHeightOrViewBoxGetsChromiumsHeight()
+	{
+		var svg = Mermaid.Default.RenderSvg("info", new RenderOptions { Output = SvgOutput.Attributes });
+		var root = XDocument.Parse(svg).Root!;
+
+		Verify(() => (string?)root.Attribute("width") == "400" && (string?)root.Attribute("height") == "150");
+		Verify(() => !Mermaid.Default.RenderSvg("info").Contains("height=", StringComparison.Ordinal));
+	}
+
+	[Test]
 	public void AFlowchartWithClassDefAndLinkStyleHasItsColoursAsAttributes()
 	{
 		const string Source = "flowchart LR\n  A[Start] --> B[Stop]\n  classDef hot fill:#f96,stroke:#333,stroke-width:4px\n  class A hot\n  linkStyle 0 stroke:#ff3,stroke-width:4px\n";

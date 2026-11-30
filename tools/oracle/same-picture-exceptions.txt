@@ -1,0 +1,2 @@
+# The accepted corpus cases whose attribute output scores under 0.99 in tools/oracle/same-picture.mjs, each with
+# its cause. A line is the case, a tab and the cause.

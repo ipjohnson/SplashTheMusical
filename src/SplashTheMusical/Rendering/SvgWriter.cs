@@ -637,6 +637,21 @@ public sealed class SvgWriter
 		}
 
 		styles.Uses[depth] = ReadMarkerUse(styles, node, resolved);
+		if (depth == 0 && node.Attribute("viewBox") is null && (node.Attribute("width") is not null || node.Attribute("height") is not null))
+		{
+			// flutter_svg cannot size a root with a width and no height, as the info diagram writes it, and no viewBox,
+			// so the missing one gets the size CSS gives a replaced element, as Chromium draws it: 300 by 150.
+			if (node.Attribute("width") is null)
+			{
+				resolved.Add(new("width", "300"));
+			}
+
+			if (node.Attribute("height") is null)
+			{
+				resolved.Add(new("height", "150"));
+			}
+		}
+
 		if (name is "text" or "tspan")
 		{
 			styles.Text.Place(node, resolved, styles.HoldsText);

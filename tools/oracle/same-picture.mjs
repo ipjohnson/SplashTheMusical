@@ -4,13 +4,13 @@
 //
 //   node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir>
 //
-// Until step 4 of the design folds baselines, a case is in scope only when its stylesheet output has no
-// dominant-baseline or alignment-baseline and no dy in em. With STM_SAME_PICTURE_ALL=1 the other cases are scored too,
-// and reported without failing the run.
+// same-picture-exceptions.txt lists the cases that score under 0.99, each with its cause. A listed case under the floor
+// is reported as listed. The run fails on a case under the floor the list does not name, and on a listed case that
+// scores 0.99 or more, so the list stays the set of cases under it.
 //
 // <out-dir>/scores.txt gets each case's outcome and score, and <out-dir>/<case>.png the two rasters side by side of
-// each failing case. With STM_RASTER_CASES, a comma-separated list of case names, only those cases are scored, in scope
-// or not, and each is drawn side by side.
+// each case under the floor. With STM_RASTER_CASES, a comma-separated list of case names, only those cases are scored,
+// and each is drawn side by side.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,7 +23,8 @@ if (!corpusDir || !stylesheetDir || !attributeDir || !outDir) {
 	process.exit(2)
 }
 
-const problems = checkPinned(path.dirname(fileURLToPath(import.meta.url)))
+const root = path.dirname(fileURLToPath(import.meta.url))
+const problems = checkPinned(root)
 if (problems.length) {
 	for (const p of problems) console.error(p)
 	console.error('run npm ci in tools/oracle with the Node mise.toml pins')
@@ -32,11 +33,11 @@ if (problems.length) {
 
 const threshold = 0.99
 
-// Why a stylesheet output is out of this step's scope, or undefined when it is in.
-const outOfScope = svg =>
-	/ (dominant|alignment)-baseline="/.test(svg) ? 'baseline'
-		: / dy="[^"]*em"/.test(svg) ? 'dy in em'
-			: undefined
+// The cases allowed under the floor, by name, with their causes.
+const exceptions = new Map(fs.readFileSync(path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
+	.filter(line => line.trim() && !line.startsWith('#'))
+	.map(line => line.split('\t'))
+	.map(([name, cause]) => [name.trim(), cause?.trim() ?? '']))
 
 const filesUnder = dir =>
 	fs.existsSync(dir)
@@ -53,20 +54,24 @@ const readSvg = (dir, name) => {
 }
 
 const corpusNames = filesUnder(corpusDir).filter(f => f.endsWith('.mmd')).map(f => f.slice(0, -4))
+const unlisted = [...exceptions.keys()].filter(n => !corpusNames.includes(n))
+if (unlisted.length) {
+	console.error(`same-picture-exceptions.txt names cases the corpus does not have: ${unlisted.join(', ')}`)
+	process.exit(1)
+}
 const wanted = new Set((process.env.STM_RASTER_CASES ?? '').split(',').map(n => n.trim()).filter(n => n))
 const unknown = [...wanted].filter(n => !corpusNames.includes(n))
 if (unknown.length) {
 	console.error(`not corpus cases: ${unknown.join(', ')}`)
 	process.exit(1)
 }
-const all = process.env.STM_SAME_PICTURE_ALL === '1'
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })
 const { browser, stageOf, rasterize, similarity, sideBySide } = await openPage()
 const lines = []
 const failures = []
-const counts = { pass: 0, fail: 0, report: 0, 'out of scope': 0, 'not drawn': 0 }
+const counts = { pass: 0, fail: 0, listed: 0, stale: 0, 'not drawn': 0 }
 for (const name of wanted.size ? corpusNames.filter(n => wanted.has(n)) : corpusNames.filter(accepted)) {
 	const stylesheet = readSvg(stylesheetDir, name)
 	const attributes = readSvg(attributeDir, name)
@@ -75,21 +80,17 @@ for (const name of wanted.size ? corpusNames.filter(n => wanted.has(n)) : corpus
 		lines.push(`${name}\tnot drawn`)
 		continue
 	}
-	const reason = outOfScope(stylesheet)
-	if (reason && !all && !wanted.size) {
-		counts['out of scope']++
-		lines.push(`${name}\tout of scope\t${reason}`)
-		continue
-	}
 	const { width, height } = await stageOf(stylesheet)
 	const before = await rasterize(stylesheet, width, height, { still: true })
 	const after = await rasterize(attributes, width, height)
 	const score = await similarity(before, after)
-	const outcome = reason ? 'report' : score >= threshold ? 'pass' : 'fail'
+	const listed = exceptions.has(name)
+	const outcome = score >= threshold ? (listed ? 'stale' : 'pass') : listed ? 'listed' : 'fail'
 	counts[outcome]++
-	lines.push([name, outcome, score.toFixed(4), reason ?? ''].join('\t').replace(/\t+$/, ''))
+	lines.push([name, outcome, score.toFixed(4), listed ? exceptions.get(name) : ''].join('\t').replace(/\t+$/, ''))
 	if (outcome === 'fail') failures.push(`${name}\t${score.toFixed(4)}`)
-	if (outcome === 'fail' || wanted.size) {
+	if (outcome === 'stale') failures.push(`${name}\t${score.toFixed(4)}\tlisted in same-picture-exceptions.txt, but at or over the floor`)
+	if (score < threshold || wanted.size) {
 		await sideBySide(outDir, name, [['stylesheet', before], ['attributes', after]], width, height, `similarity ${score.toFixed(4)}, threshold ${threshold}`)
 	}
 }
@@ -98,6 +99,6 @@ await browser.close()
 fs.writeFileSync(path.join(outDir, 'scores.txt'), ['# Same-picture scores. Written by tools/oracle/same-picture.mjs', ...lines].join('\n') + '\n')
 console.log(Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + `. Scores in ${path.join(outDir, 'scores.txt')}`)
 if (failures.length) {
-	console.error(`same-picture: ${failures.length} cases score under ${threshold}:\n${failures.join('\n')}`)
+	console.error(`same-picture: ${failures.length} cases fail:\n${failures.join('\n')}`)
 	process.exit(1)
 }
