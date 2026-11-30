@@ -33,13 +33,14 @@ mise run stages            # rewrite docs/layered-layout/stages/<type>.md, each 
 mise run stage-totals      # the stage scores of docs/layered-layout/stages added up over every type
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
+mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
-mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
+mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results or attribute outputs differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
 mise run fuzz-add [finds]             # add finds of fuzz-diff to the corpus with their oracle files
@@ -86,7 +87,8 @@ when it differs from the oracle's lock file. Run it after a mermaid upgrade.
 The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses its arguments by hand. CI publishes it,
 the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
 Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
-`STM_RESULTS_FILE` names, and CI fails when the two differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
+`STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
+file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
@@ -154,6 +156,17 @@ Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise
 outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases.txt` names 20 accepted cases of each type STM
 draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
 
+CI holds the attribute output to the stylesheet output. Its `l4` job writes both outputs of every corpus case and runs
+`tools/oracle/same-picture.mjs`, which fails on an accepted case that scores under 0.99. A case that cannot reach it
+is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The weekly
+`.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
+attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
+`tools/flutter-svg-probe/corpus.sh`, and fails on `unhandled element`, a warning or a file it cannot draw.
+`tools/flutter-svg-probe/pubspec.yaml` pins flutter_svg and the `vector_graphics` packages to AgentDriver's versions,
+and dependabot proposes their bumps. The README's "SVG for viewers without CSS" and `site/guide/attribute-output.md`
+tell a host how to choose the attribute output and which font to bundle.
+
 The core reads XML only with `SvgMarkup` in `src/SplashTheMusical/Rendering`, which `SvgSanitizer` and `IconContent`
 share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the core uses neither. `SvgMarkup`
 accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can still read its output with `XDocument`.
@@ -161,8 +174,9 @@ accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can 
 `tests/SplashTheMusical.Tests/Allocations.cs` asserts the exact bytes one call allocates.
 
 `StmBenchmarks.Stages` measures parse, layout, render and write on the benchmark cases of the types in
-`StmBenchmarks.Measured`, and `mise run bench` writes them. `docs/benchmarks/stm.md` holds the committed run.
-`mise run bench-select` picks the cases with `BenchmarkSet.Select`. Where a type has one, it picks cases Mermaider draws:
+`StmBenchmarks.Measured`, and `mise run bench` writes them. `render-attributes` is `render` in the attribute output,
+and `write-svg` and `write-svg-attributes` measure only the SVG writing of a laid-out diagram in each output.
+`docs/benchmarks/stm.md` holds the committed run. `mise run bench-select` picks the cases with `BenchmarkSet.Select`. Where a type has one, it picks cases Mermaider draws:
 `MermaiderDrawing` requires that Mermaider renders the case and, for a measured type, that the `text` elements of its SVG
 hold every word of the labels STM's document model has for the diagram. Mermaider has no row of a case it does not draw,
 so STM's rows of that case are held only to `docs/benchmarks/stm.md`. `MermaiderDrawingTests` fails when a case with a

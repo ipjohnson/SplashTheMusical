@@ -4,6 +4,8 @@ namespace SplashTheMusical.Conformance;
 /// STM draws every corpus case it draws in the stylesheet output in <see cref="SvgOutput.Attributes"/> too, and the
 /// sanitizer keeps that output unchanged. It has no style element, no filter, no marker and no marker attribute, no
 /// baseline attribute and no dy, and each text names the one family Liberation Sans, which no other element names.
+/// With <see cref="ResultsFile.AttributeVariable"/> set it writes each case's SVG hash, which CI compares between the
+/// JIT run and the native run.
 /// </summary>
 public class AttributeOutputCorpusTests
 {
@@ -13,6 +15,7 @@ public class AttributeOutputCorpusTests
 		var provider = new StmSvgs.AttributeOutput();
 		var stylesheet = new StmFactsProvider();
 		var problems = new List<string>();
+		var outcomes = new List<(string, string)>();
 		var drawn = 0;
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
 		{
@@ -26,6 +29,7 @@ public class AttributeOutputCorpusTests
 			catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException)
 			{
 				problems.Add($"{name}: {e.Message}");
+				outcomes.Add((name, $"throws\t{e.GetType().Name}: {e.Message}"));
 				continue;
 			}
 
@@ -36,10 +40,12 @@ public class AttributeOutputCorpusTests
 					problems.Add($"{name}: drawn in the stylesheet output and not in the attribute output");
 				}
 
+				outcomes.Add((name, "not drawn"));
 				continue;
 			}
 
 			drawn++;
+			outcomes.Add((name, ResultsFile.SvgOutcome(svg)));
 			var sanitized = SvgSanitizer.SanitizeRendererOutput(svg);
 			if (sanitized.HasViolations || !ReferenceEquals(sanitized.Svg, svg))
 			{
@@ -68,6 +74,7 @@ public class AttributeOutputCorpusTests
 			}
 		}
 
+		ResultsFile.WriteAttributesIfRequested(outcomes);
 		Verify(() => drawn > 0);
 		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
 	}

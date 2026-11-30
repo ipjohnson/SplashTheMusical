@@ -47,10 +47,12 @@ jobs:
       - name: Build
         run: dotnet build SplashTheMusical.slnx
 
-      # LedgerTests writes the corpus results of the JIT run, which the native run's must equal.
+      # LedgerTests writes the corpus results of the JIT run, and AttributeOutputCorpusTests the hash of each case's
+      # attribute output. The native run's must equal both.
       - name: Test
         env:
           STM_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/jit.txt
+          STM_ATTRIBUTE_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/jit-attributes.txt
         run: dotnet test --solution SplashTheMusical.slnx --no-build
 
       - name: Check formatting
@@ -88,16 +90,23 @@ jobs:
         shell: bash
         env:
           STM_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/aot.txt
+          STM_ATTRIBUTE_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/aot-attributes.txt
         run: ./.artifacts/conformance-aot/SplashTheMusical.Conformance
 
-      - name: Fail when the native corpus results differ from the JIT results
+      - name: Fail when the native corpus results or attribute outputs differ from the JIT run's
         shell: bash
         run: |
-          if ! git diff --no-index --exit-code --stat .artifacts/results/jit.txt .artifacts/results/aot.txt; then
-            git diff --no-index .artifacts/results/jit.txt .artifacts/results/aot.txt | head -100
-            echo "::error::The native conformance runner's corpus results differ from the JIT run's."
-            exit 1
-          fi
+          status=0
+          compare() {
+            if ! git diff --no-index --exit-code --stat ".artifacts/results/$1" ".artifacts/results/$2"; then
+              git diff --no-index ".artifacts/results/$1" ".artifacts/results/$2" | head -100
+              echo "::error::The native conformance runner's $3 differ from the JIT run's."
+              status=1
+            fi
+          }
+          compare jit.txt aot.txt "corpus results"
+          compare jit-attributes.txt aot-attributes.txt "attribute outputs"
+          exit $status
 
       # ReflectionProbe.cs makes a reflection call, and the analyzers are off, so only ILC can refuse it. The publish
       # has its own artifacts path, so it shares no native object file with the publish above.
@@ -232,8 +241,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # L4 of the parity plan, the check that the committed oracle output is what the pinned mermaid.js writes, and the
-  # oracle round trip. It runs on macOS because the committed boxes files name the macOS fonts Chromium falls back to
+  # L4 of the parity plan, the check that the committed oracle output is what the pinned mermaid.js writes, the
+  # same-picture test of the attribute output, and the oracle round trip. It runs on macOS because the committed boxes files name the macOS fonts Chromium falls back to
   # for emoji and CJK text.
   l4:
     name: l4 and oracle freshness
@@ -258,9 +267,10 @@ jobs:
       - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, the stage totals and the site's scripts
         run: node --test tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
 
-      - name: Write STM's SVGs
+      - name: Write STM's SVGs in the stylesheet output and the attribute output
         env:
           STM_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/svg
+          STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
         run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
 
       # mermaid.js's SVGs and rasters depend on the pinned packages, the oracle scripts, the bundled fonts, the corpus
@@ -352,6 +362,13 @@ jobs:
             .artifacts/corpus/raster
           key: ${{ steps.oracle-key.outputs.key }}
 
+      # The same-picture test of docs/looks-and-svg-writers.md, which mise run same-picture runs locally: STM's
+      # attribute output of every accepted case must draw in Chromium as its stylesheet output does, shadows and
+      # animation aside, with an SSIM of 0.99 or more. tools/oracle/same-picture-exceptions.txt names the cases that
+      # cannot, each with its cause and issue, and a named case at or over the floor fails too.
+      - name: Fail when an attribute output draws other than its stylesheet output
+        run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
+
       # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js
       # must read STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample
       # of random documents of each generator. The random documents come from OracleSampleTests.DefaultSeed, so each run
@@ -390,6 +407,7 @@ jobs:
           name: l4-raster
           path: |
             .artifacts/raster
+            .artifacts/same-picture
             .artifacts/corpus-oracle.log
             .artifacts/roundtrip
             .artifacts/roundtrip-oracle.log
