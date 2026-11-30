@@ -7,4 +7,30 @@ e2e-class-diagram-nightly-check-0-should-render-a-simple-class-diagram
 # STM measures the member "__ private data __" as bold "private data", where marked keeps it as text, because the
 # opening __ is followed by a space.
 bug #187
+fuzz-15e95ad6eed81d46
+fuzz-65ae97014bbd3f29
+fuzz-741df04e5d01b413
+fuzz-a7ee25bc2bfd04e8
 parser-classdiagram-016
+bug #349
+fuzz-1a93c1d943238082
+fuzz-3dbbd9b961186c27
+fuzz-5a7f71bf82b2b02d
+fuzz-6e9ce76ea2fddc7a
+fuzz-90190dfec573d601
+fuzz-94ba939d0f24c676
+fuzz-95ab20e11f6296b6
+fuzz-bf733e4600c6d5a9
+fuzz-cf54d9ecab54b7fd
+fuzz-f6e8a3ba9f6e4885
+bug #350
+fuzz-019339636c9d2c78
+fuzz-115741e3e18acb8d
+fuzz-152ad74f46b40f20
+fuzz-76fdb31d9e8f7429
+bug #351
+fuzz-5af21efbc43b06bc
+fuzz-ccf07391c8fd42a2
+fuzz-f0516acedb5e55fc
+bug #353
+fuzz-21afb6d6987d8a0b

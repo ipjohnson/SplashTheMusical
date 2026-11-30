@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f6e8a3ba9f6e4885
+accept	yes
+attribute	Shape	<
+class	Shape	Shape
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+type	classDiagram

@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 152ad74f46b40f20
+accept	yes
+class	&lt;	<
+class	Driver	Driver
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	Driver	&lt;	none	none	solid
+type	classDiagram
