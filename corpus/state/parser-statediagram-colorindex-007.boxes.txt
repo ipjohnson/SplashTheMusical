@@ -2,9 +2,9 @@
 # mermaid 12.3.0
 # source 8ed44819b1c0951c
 box	edge	[*]start@divider-id-1 --> A	128	98	0	18.5
-box	edge	[*]start@divider-id-145 --> B	128	245	0	18.5
-box	edge	[*]start@divider-id-146 --> D	400	245	0	18.5
 box	edge	[*]start@divider-id-2 --> C	400	98	0	18.5
+box	edge	[*]start@divider-id-5 --> B	128	245	0	18.5
+box	edge	[*]start@divider-id-6 --> D	400	245	0	18.5
 box	group	First	12	12	232	342
 box	group	Second	284	12	232	342
 box	group	divider-id-1	36	60	184	123

@@ -17,14 +17,14 @@ edge	NumLockOn	NumLockOff	none	arrow	solid	EvNumLockPressed
 edge	ScrollLockOff	ScrollLockOn	none	arrow	solid	EvCapsLockPressed
 edge	ScrollLockOn	ScrollLockOff	none	arrow	solid	EvCapsLockPressed
 edge	[*]start@divider-id-1	NumLockOff	none	arrow	solid
-edge	[*]start@divider-id-19	ScrollLockOff	none	arrow	solid
 edge	[*]start@divider-id-2	CapsLockOff	none	arrow	solid
+edge	[*]start@divider-id-3	ScrollLockOff	none	arrow	solid
 edge	[*]start@root	Active	none	arrow	solid
-group	Active	Active	divider-id-1,divider-id-19,divider-id-2
+group	Active	Active	divider-id-1,divider-id-2,divider-id-3
 group	SomethingElse	SomethingElse	A,B
 group	divider-id-1		NumLockOff,NumLockOn,[*]start@divider-id-1
-group	divider-id-19		ScrollLockOff,ScrollLockOn,[*]start@divider-id-19
 group	divider-id-2		CapsLockOff,CapsLockOn,[*]start@divider-id-2
+group	divider-id-3		ScrollLockOff,ScrollLockOn,[*]start@divider-id-3
 node	A	A	rounded
 node	B	B	rounded
 node	CapsLockOff	CapsLockOff	rounded
@@ -34,8 +34,8 @@ node	NumLockOn	NumLockOn	rounded
 node	ScrollLockOff	ScrollLockOff	rounded
 node	ScrollLockOn	ScrollLockOn	rounded
 node	[*]start@divider-id-1		sm-circ
-node	[*]start@divider-id-19		sm-circ
 node	[*]start@divider-id-2		sm-circ
+node	[*]start@divider-id-3		sm-circ
 node	[*]start@root		sm-circ
 note	SomethingElse	This is the note to the right.
 preamble-config	logLevel	0

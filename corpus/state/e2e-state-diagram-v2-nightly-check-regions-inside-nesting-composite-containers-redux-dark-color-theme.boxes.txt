@@ -5,7 +5,7 @@ box	edge	Concurrent --> Finish	152	402	0	18.5
 box	edge	[*]start@Deep --> Done	152	635	0	18.5
 box	edge	[*]start@Finish --> Flush	128	488	0	18.5
 box	edge	[*]start@divider-id-1 --> Left	152	146	0	18.5
-box	edge	[*]start@divider-id-87 --> Right	152	293	0	18.5
+box	edge	[*]start@divider-id-3 --> Right	152	293	0	18.5
 box	group	Concurrent	36	60	232	342
 box	group	Deep	60	573	184	147
 box	group	Finish	36	426	232	318

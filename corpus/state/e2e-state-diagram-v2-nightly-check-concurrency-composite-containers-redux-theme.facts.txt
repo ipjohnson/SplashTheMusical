@@ -12,12 +12,12 @@ edge	NumOff	NumOn	none	arrow	solid
 edge	ScrollOff	ScrollOn	none	arrow	solid
 edge	[*]start@divider-id-1	NumOff	none	arrow	solid
 edge	[*]start@divider-id-2	CapsOff	none	arrow	solid
-edge	[*]start@divider-id-47	ScrollOff	none	arrow	solid
+edge	[*]start@divider-id-3	ScrollOff	none	arrow	solid
 edge	[*]start@root	Active	none	arrow	solid
-group	Active	Active	divider-id-1,divider-id-2,divider-id-47
+group	Active	Active	divider-id-1,divider-id-2,divider-id-3
 group	divider-id-1		NumOff,NumOn,[*]start@divider-id-1
 group	divider-id-2		CapsOff,CapsOn,[*]start@divider-id-2
-group	divider-id-47		ScrollOff,ScrollOn,[*]start@divider-id-47
+group	divider-id-3		ScrollOff,ScrollOn,[*]start@divider-id-3
 node	CapsOff	CapsOff	rounded
 node	CapsOn	CapsOn	rounded
 node	NumOff	NumOff	rounded
@@ -27,7 +27,7 @@ node	ScrollOn	ScrollOn	rounded
 node	[*]end@root		fr-circ
 node	[*]start@divider-id-1		sm-circ
 node	[*]start@divider-id-2		sm-circ
-node	[*]start@divider-id-47		sm-circ
+node	[*]start@divider-id-3		sm-circ
 node	[*]start@root		sm-circ
 preamble-config	theme	"redux"
 type	stateDiagram

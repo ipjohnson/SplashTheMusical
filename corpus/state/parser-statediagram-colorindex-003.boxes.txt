@@ -2,8 +2,8 @@
 # mermaid 12.3.0
 # source d7e873f33db11d15
 box	edge	[*]start@divider-id-1 --> NumLockOff	128	98	0	18.5
-box	edge	[*]start@divider-id-131 --> ScrollLockOff	128	245	0	18.5
 box	edge	[*]start@divider-id-2 --> CapsLockOff	336	98	0	18.5
+box	edge	[*]start@divider-id-3 --> ScrollLockOff	128	245	0	18.5
 box	group	Active	12	12	440	342
 box	group	divider-id-1	36	60	184	123
 box	group	divider-id-2	244	60	184	123

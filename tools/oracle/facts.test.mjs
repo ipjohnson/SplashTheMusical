@@ -6,7 +6,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { checkPinned } from './pinned.mjs'
-import { hookAddDirective, hookDagre, hookElk, hookPreprocess } from './dumps.mjs'
+import { hookAddDirective, hookDagre, hookElk, hookGenerateId, hookPreprocess } from './dumps.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const cases = path.join(root, 'cases')
@@ -298,6 +298,34 @@ test('the preprocess hook exposes preprocessDiagram once and refuses a bundle wi
 	const code = fs.readFileSync(path.join(root, 'node_modules', 'mermaid', 'dist', 'mermaid.min.js'), 'utf8')
 	assert.equal(hookPreprocess(code).split('globalThis.__oraclePreprocess=').length, 2)
 	assert.throws(() => hookPreprocess(code.replace('"preprocessDiagram"', '"preprocess"')), /found 0 times in mermaid\.min\.js/)
+})
+
+test('the generateId hook resets each copy of its counter and refuses a bundle without one', () => {
+	const code = fs.readFileSync(path.join(root, 'node_modules', 'mermaid', 'dist', 'mermaid.min.js'), 'utf8')
+	const copies = code.split('"generateId")').length - 1
+	assert.ok(copies >= 1)
+	assert.equal(hookGenerateId(code).split('(globalThis.__oracleIdResets??=[]).push(').length, copies + 1)
+	assert.throws(() => hookGenerateId(code.replaceAll('"generateId"', '"id"')), /found 0 times in mermaid\.min\.js/)
+})
+
+test('a state diagram\'s generated region ids do not depend on the cases drawn before it on the page', () => {
+	const dir = temp()
+	try {
+		const regions = 'stateDiagram-v2\n  state Active {\n    [*] --> A\n    --\n    [*] --> B\n  }\n'
+		for (const cases of ['both', 'alone']) fs.mkdirSync(path.join(dir, cases))
+		fs.writeFileSync(path.join(dir, 'both', 'a.mmd'), regions)
+		fs.writeFileSync(path.join(dir, 'both', 'b.mmd'), regions)
+		fs.writeFileSync(path.join(dir, 'alone', 'b.mmd'), regions)
+		for (const cases of ['both', 'alone']) {
+			const result = run(root, path.join(dir, cases), path.join(dir, cases + '-out'), 1)
+			assert.equal(result.status, 0, result.stderr)
+		}
+		const facts = cases => fs.readFileSync(path.join(dir, cases + '-out', 'facts', 'b.facts.txt'), 'utf8')
+		assert.match(facts('alone'), /divider-id-/)
+		assert.equal(facts('both'), facts('alone'))
+	} finally {
+		fs.rmSync(dir, { recursive: true, force: true })
+	}
 })
 
 test('a case with front matter gets the preamble title and config mermaid.js read', () => {
