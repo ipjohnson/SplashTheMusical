@@ -89,6 +89,34 @@ public class LedgerTests
 		});
 
 	[Test]
+	public Task ARewriteKeepsTheCommentsOfACategoryThatStillHasEntries() =>
+		WithFolder(async folder =>
+		{
+			File.WriteAllText(
+				Path.Combine(folder, "pie.txt"),
+				"# The parity ledger of pie. corpus/ledger/README.md describes it.\nbug #7\n# Why a fails.\na\tL0\n# Also a.\na\tL1\nby-design\n# Gone with b.\nb\tL0\n"
+			);
+			var results = new[] { Fails("pie/a"), Passes("pie/b") };
+
+			LedgerFolder.Write(folder, results, "#13");
+
+			LineAssert.Equal(
+				File.ReadAllLines(Path.Combine(folder, "pie.txt")),
+				"# The parity ledger of pie. corpus/ledger/README.md describes it.",
+				"bug #13",
+				"a\tL2",
+				"a\tL3",
+				"bug #7",
+				"# Why a fails.",
+				"# Also a.",
+				"a\tL0",
+				"a\tL1"
+			);
+			var ledgerProblems = LedgerFolder.Problems(folder, results);
+			Verify(ledgerProblems.Count == 0, $"{string.Join('\n', ledgerProblems)}");
+		});
+
+	[Test]
 	public void AMalformedLedgerIsReported()
 	{
 		var problems = new List<string>();

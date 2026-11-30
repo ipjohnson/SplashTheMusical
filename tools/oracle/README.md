@@ -68,9 +68,12 @@ A run writes `report.md`, each minimized find as `finds/<type>/<name>.mmd` and t
 dagre and ELK files, skips one whose text is already a case of its type, and rewrites the corpus counts. Fix the difference or
 list it in the type's ledger, then run `mise run raster`.
 
-`.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds
-opens an issue with the report and the commands that download its `fuzz-differential` artifact and add the finds. A run
-without finds says so in its summary.
+`.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds adds
+them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and rewrites
+`corpus/l4`, `docs/parity` and the layered layout reports, and opens one pull request with them through
+`tools/fuzz/pull-request.sh`. A run without finds says so in its summary. The workflow's header comment describes its
+jobs and the token it needs, and [corpus/ledger/README.md](../../corpus/ledger/README.md#differential-fuzz-finds) the
+triage of the entries.
 
 ## What it pins
 

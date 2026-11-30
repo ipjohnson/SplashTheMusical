@@ -12,11 +12,15 @@ public enum LedgerCategory
 /// <param name="Issue">The issue a <see cref="LedgerCategory.Bug"/> entry names, as #N or owner/repo#N.</param>
 public sealed record LedgerEntry(string Case, Level Level, LedgerCategory Category, string? Issue);
 
+/// <summary>A category of a ledger: bug entries of one issue, by-design or out-of-scope.</summary>
+public readonly record struct LedgerGroup(LedgerCategory Category, string? Issue);
+
 /// <summary>
 /// The accepted differences of one diagram type: each entry is a case that fails one level. corpus/ledger/README.md
 /// describes the file.
 /// </summary>
-public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries)
+/// <param name="comments">The comment lines of each category, written below its category line.</param>
+public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries, IReadOnlyDictionary<LedgerGroup, IReadOnlyList<string>>? comments = null)
 {
 	private const string ByDesign = "by-design";
 	private const string OutOfScope = "out-of-scope";
@@ -25,6 +29,8 @@ public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries)
 	public string Type { get; } = type;
 
 	public IReadOnlyList<LedgerEntry> Entries { get; } = entries;
+
+	public IReadOnlyDictionary<LedgerGroup, IReadOnlyList<string>> Comments { get; } = comments ?? new Dictionary<LedgerGroup, IReadOnlyList<string>>();
 
 	public int Bugs => Entries.Count(e => e.Category == LedgerCategory.Bug);
 
@@ -35,6 +41,7 @@ public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries)
 	public static Ledger Parse(string type, string file, IEnumerable<string> lines, List<string> problems)
 	{
 		var entries = new List<LedgerEntry>();
+		var comments = new Dictionary<LedgerGroup, IReadOnlyList<string>>();
 		var seen = new HashSet<(string, Level)>();
 		LedgerCategory? category = null;
 		string? issue = null;
@@ -42,6 +49,13 @@ public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries)
 		foreach (var line in lines)
 		{
 			number++;
+			if (line.Length > 0 && line[0] == '#' && category is { } commented)
+			{
+				var group = new LedgerGroup(commented, issue);
+				comments[group] = [.. comments.GetValueOrDefault(group, []), line];
+				continue;
+			}
+
 			if (line.Length == 0 || line[0] == '#')
 			{
 				continue;
@@ -79,10 +93,13 @@ public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries)
 			}
 		}
 
-		return new Ledger(type, entries);
+		return new Ledger(type, entries, comments);
 	}
 
-	/// <summary>The file's lines: bug entries grouped by issue, then by-design, then out-of-scope.</summary>
+	/// <summary>
+	/// The file's lines: bug entries grouped by issue, then by-design, then out-of-scope. A category's comments follow its
+	/// category line.
+	/// </summary>
 	public IEnumerable<string> Lines()
 	{
 		yield return $"# The parity ledger of {Type}. corpus/ledger/README.md describes it.";
@@ -98,6 +115,11 @@ public sealed class Ledger(string type, IReadOnlyList<LedgerEntry> entries)
 				LedgerCategory.ByDesign => ByDesign,
 				_ => OutOfScope,
 			};
+
+			foreach (var comment in Comments.GetValueOrDefault(new LedgerGroup(group.Key.Category, group.Key.Issue), []))
+			{
+				yield return comment;
+			}
 
 			foreach (var entry in group.OrderBy(e => e.Case, StringComparer.Ordinal).ThenBy(e => e.Level))
 			{

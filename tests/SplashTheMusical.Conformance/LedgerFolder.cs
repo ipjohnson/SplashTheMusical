@@ -57,7 +57,7 @@ public static class LedgerFolder
 
 	/// <summary>
 	/// Rewrites the folder so its ledgers list exactly the current differences. A listed difference keeps its category,
-	/// and a new one is a bug that names <paramref name="issue"/>.
+	/// and a new one is a bug that names <paramref name="issue"/>. A category keeps its comments while it has entries.
 	/// </summary>
 	public static void Write(string folder, IReadOnlyList<CaseComparison> results, string issue)
 	{
@@ -82,7 +82,7 @@ public static class LedgerFolder
 			var entries = Failing(results.Where(r => r.Type == type))
 				.Select(f => known.TryGetValue(f, out var entry) ? entry : new LedgerEntry(f.Case, f.Level, LedgerCategory.Bug, issue))
 				.ToList();
-			ledgers.Add(new Ledger(type, entries));
+			ledgers.Add(new Ledger(type, entries, current.FirstOrDefault(l => l.Type == type)?.Comments));
 		}
 
 		_ = Directory.CreateDirectory(folder);
