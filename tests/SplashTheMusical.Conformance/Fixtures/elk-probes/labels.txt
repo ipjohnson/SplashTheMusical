@@ -1,0 +1,58 @@
+layout	1
+node	a	root	60	40
+node	b	root	60	40
+node	c	root	60	40
+node	d	root	60	40
+edge	e0	root	a	b
+edge	e1	root	b	c
+edge	e2	root	c	d
+edge	e3	root	a	d
+label	edge	e3	0	x	50	21
+option	edge-label	e3	0	edgeLabels.inline	true
+option	edge-label	e3	0	edgeLabels.placement	CENTER
+layout	2
+node	a	root	60	40
+node	b	root	60	40
+node	c	root	60	40
+edge	e0	root	a	b
+label	edge	e0	0	h	18	28.5
+option	edge-label	e0	0	edgeLabels.placement	HEAD
+edge	e1	root	b	c
+edge	e2	root	a	c
+label	edge	e2	0	x	50	21
+option	edge-label	e2	0	edgeLabels.inline	true
+option	edge-label	e2	0	edgeLabels.placement	CENTER
+layout	3
+node	a	root	80	60
+edge	e0	root	a	a
+label	edge	e0	0	x	40	21
+option	edge-label	e0	0	edgeLabels.inline	true
+option	edge-label	e0	0	edgeLabels.placement	CENTER
+label	edge	e0	1	t	6	16.5
+option	edge-label	e0	1	edgeLabels.placement	TAIL
+label	edge	e0	2	h	28	28.5
+option	edge-label	e0	2	edgeLabels.placement	HEAD
+layout	4
+node	a	root	60	40
+node	b	root	60	40
+node	c	root	30	40
+edge	e0	root	a	c
+label	edge	e0	0	h	16	28.5
+option	edge-label	e0	0	edgeLabels.placement	HEAD
+edge	e1	root	b	c
+label	edge	e1	0	h	16	28.5
+option	edge-label	e1	0	edgeLabels.placement	HEAD
+layout	5
+node	a	root	60	40
+node	b	root	60	40
+edge	e0	root	a	b
+label	edge	e0	0	x	50	21
+option	edge-label	e0	0	edgeLabels.inline	true
+option	edge-label	e0	0	edgeLabels.placement	CENTER
+label	edge	e0	1	t	6	16.5
+option	edge-label	e0	1	edgeLabels.placement	TAIL
+edge	e1	root	b	b
+label	edge	e1	0	y	30	21
+option	edge-label	e1	0	edgeLabels.inline	true
+option	edge-label	e1	0	edgeLabels.placement	CENTER
+option	node	root		elk.direction	RIGHT

@@ -116,4 +116,11 @@ internal sealed record ElkInputEdge(
 	string? SourceCluster,
 	string? TargetCluster,
 	double LabelWidth,
-	double LabelHeight);
+	double LabelHeight)
+{
+	/// <summary>
+	/// Whether the edge was given the same node as its source and its target. An edge from a cluster to its first leaf
+	/// also has <see cref="Source"/> equal to <see cref="Target"/>, and is not a self loop.
+	/// </summary>
+	public bool IsSelfLoop => (SourceCluster ?? Source) == (TargetCluster ?? Target);
+}

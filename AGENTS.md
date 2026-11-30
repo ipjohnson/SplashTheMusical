@@ -278,10 +278,13 @@ The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a
 balanced Brandes–Köpf on the edges' ends, and along it with gaps that grow by the tracks of jogging edges and by head
 and tail labels. It returns a `Placement.Geometry`, which `Routing`, S6, routes the edges through: straight where the
 ends line up, else across on a track of the gap, with the tracks of `Routing.Tracks` after Sander (2003).
+`SelfLoops`, S7, routes each self loop on the side before its node with 2 bends, nested in model order, and `Labels`,
+S8, places the labels of the other edges: a centre label on its dummy, centred on its layer's span in
+`Placement.Geometry.Spans`, and a head or tail label beside its end, stacked past the labels it would overlap.
 `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge until the rollout steps add the
 stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf until S9 gives border
 points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2,
-`LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5 and `LayeredRoutingTests` those of S4 and S6.
+`LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5, `LayeredRoutingTests` those of S4 and S6 and `LayeredLabelTests` those of S7 and S8.
 `ElkLayeredInput` in
 `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
