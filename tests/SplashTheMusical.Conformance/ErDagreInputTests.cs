@@ -114,7 +114,7 @@ public class ErDagreInputTests
 		}
 
 		var config = MermaidConfig.Resolve(StmFactsProvider.OracleSite, diagram, diagram.DiagramType);
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
 		var layout = new ErModule().Layout(diagram, context);
 		return FlowchartDagreInputTests.Compare(expected, layout.DagreInputs);
 	}

@@ -6,6 +6,10 @@ namespace SplashTheMusical.Layout.Dagre;
 /// comes first in numeric order. The other keys follow in insertion order, and a key that is deleted and added again
 /// moves to the end. Each key also holds a count, for graphlib's predecessor and successor maps.
 /// </summary>
+/// <remarks>
+/// <see cref="ToArray"/> returns one array until the keys change, so the callers share it and must not write to it. A
+/// change drops the array rather than writing over it, so a loop over the keys may change them.
+/// </remarks>
 internal sealed class KeyOrder
 {
 	private const int LookupThreshold = 16;
@@ -17,8 +21,25 @@ internal sealed class KeyOrder
 	private int _live;
 	private int _indexed;
 	private Dictionary<int, int>? _positions;
+	private int[]? _snapshot;
+	private int[]? _spare;
 
 	public int Count => _live;
+
+	/// <summary>
+	/// Removes every key and keeps the arrays, so that the set can be filled again without allocating. The last array
+	/// <see cref="ToArray"/> gave is written over when the set is filled again, which <see cref="Graph{TNode,TEdge}"/>
+	/// does only after <see cref="Graph{TNode,TEdge}.Reset"/>, when no caller of the graph before holds it.
+	/// </summary>
+	public void Clear()
+	{
+		_length = 0;
+		_live = 0;
+		_indexed = 0;
+		_positions?.Clear();
+		_spare = _snapshot ?? _spare;
+		_snapshot = null;
+	}
 
 	public bool Contains(int key) => Find(key) >= 0;
 
@@ -41,6 +62,7 @@ internal sealed class KeyOrder
 		var position = Find(key);
 		if (position >= 0)
 		{
+			// The count is not part of the order, so the snapshot stays.
 			_counts[position]++;
 		}
 		else
@@ -71,16 +93,41 @@ internal sealed class KeyOrder
 		return true;
 	}
 
-	/// <summary>The keys in JavaScript's order, as <c>_.keys</c> returns them.</summary>
+	/// <summary>The keys in JavaScript's order, as <c>_.keys</c> returns them. The caller must not write to the array.</summary>
 	public int[] ToArray()
 	{
-		var result = new int[_live];
-		CopyTo(result);
-		return result;
+		if (_snapshot is null)
+		{
+			int[] result;
+			if (_live == 0)
+			{
+				result = [];
+			}
+			else if (_spare is not null && _spare.Length == _live)
+			{
+				result = _spare;
+				_spare = null;
+			}
+			else
+			{
+				result = new int[_live];
+			}
+
+			CopyTo(result);
+			_snapshot = result;
+		}
+
+		return _snapshot;
 	}
 
 	public void CopyTo(Span<int> destination)
 	{
+		if (_snapshot is not null)
+		{
+			_snapshot.CopyTo(destination);
+			return;
+		}
+
 		var next = 0;
 		if (_indexed > 0)
 		{
@@ -94,7 +141,8 @@ internal sealed class KeyOrder
 				}
 			}
 
-			Array.Sort(indexed, static (a, b) => a.Index.CompareTo(b.Index));
+			// Array indexes are distinct, so an unstable sort gives the one order.
+			indexed.AsSpan().Sort(static (a, b) => a.Index.CompareTo(b.Index));
 			foreach (var (_, key) in indexed)
 			{
 				destination[next++] = key;
@@ -163,6 +211,7 @@ internal sealed class KeyOrder
 
 	private void Append(int key, long arrayIndex, int count)
 	{
+		_snapshot = null;
 		if (_length == _keys.Length)
 		{
 			if (_length > 0 && _live * 2 <= _length)
@@ -197,6 +246,7 @@ internal sealed class KeyOrder
 
 	private void RemoveAt(int position)
 	{
+		_snapshot = null;
 		_counts[position] = 0;
 		_positions?.Remove(_keys[position]);
 		_live--;

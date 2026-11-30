@@ -5,6 +5,10 @@ namespace SplashTheMusical.Layout.Dagre;
 /// named by a string, as in graphlib, and a node that is removed and added again gets a new handle. Every method that
 /// lists nodes or edges returns them in graphlib's order, which <see cref="KeyOrder"/> reproduces.
 /// </summary>
+/// <remarks>
+/// A list of handles a method returns is shared until the graph changes, so a caller must not write to it.
+/// <see cref="Reset"/> empties the graph and keeps its buffers, so that a <see cref="DagreScratch"/> can use it again.
+/// </remarks>
 internal class Graph<TNode, TEdge>
 	where TNode : class
 	where TEdge : class
@@ -16,10 +20,11 @@ internal class Graph<TNode, TEdge>
 	private readonly Dictionary<(int V, int W, string? Name), int> _edgeHandles;
 	private readonly KeyOrder _nodes = new();
 	private readonly KeyOrder _edges = new();
-	private readonly KeyOrder? _rootChildren;
+	private KeyOrder? _rootChildren;
 
 	private string[] _names;
 	private long[] _arrayIndexes;
+	private bool[] _present;
 	private TNode?[] _nodeLabels;
 	private int[] _parents;
 	private KeyOrder?[] _children;
@@ -43,6 +48,7 @@ internal class Graph<TNode, TEdge>
 		_edgeHandles = new(capacity);
 		_names = new string[capacity];
 		_arrayIndexes = new long[capacity];
+		_present = new bool[capacity];
 		_nodeLabels = new TNode?[capacity];
 		_parents = new int[capacity];
 		_children = new KeyOrder?[capacity];
@@ -66,11 +72,52 @@ internal class Graph<TNode, TEdge>
 	/// <summary>The check of the layout this graph is part of. A graph derived from another takes the other's.</summary>
 	public LayoutCheck Check { get; set; } = LayoutCheck.None;
 
-	public bool IsDirected { get; }
+	public bool IsDirected { get; private set; }
 
-	public bool IsMultigraph { get; }
+	public bool IsMultigraph { get; private set; }
 
-	public bool IsCompound { get; }
+	public bool IsCompound { get; private set; }
+
+	/// <summary>The node slots and edge slots the graph holds, which a <see cref="DagreScratch"/> limits.</summary>
+	public int Capacity => _names.Length + _edgeV.Length;
+
+	/// <summary>
+	/// Empties the graph and keeps its buffers, as a new graph of these kinds would be, with no check. The labels and
+	/// names it held are let go.
+	/// </summary>
+	public void Reset(bool directed, bool multigraph, bool compound)
+	{
+		_nodeHandles.Clear();
+		_edgeHandles.Clear();
+		_nodes.Clear();
+		_edges.Clear();
+		Array.Clear(_names, 0, _nodeHandleCount);
+		Array.Clear(_nodeLabels, 0, _nodeHandleCount);
+		Array.Clear(_edgeNames, 0, _edgeHandleCount);
+		Array.Clear(_edgeLabels, 0, _edgeHandleCount);
+		for (var v = 0; v < _nodeHandleCount; v++)
+		{
+			_present[v] = false;
+			_in[v]!.Clear();
+			_out[v]!.Clear();
+			_preds[v]!.Clear();
+			_sucs[v]!.Clear();
+			_children[v]?.Clear();
+		}
+
+		_nodeHandleCount = 0;
+		_edgeHandleCount = 0;
+		IsDirected = directed;
+		IsMultigraph = multigraph;
+		IsCompound = compound;
+		if (compound)
+		{
+			_rootChildren ??= new KeyOrder();
+			_rootChildren.Clear();
+		}
+
+		Check = LayoutCheck.None;
+	}
 
 	public int NodeCount => _nodes.Count;
 
@@ -94,11 +141,21 @@ internal class Graph<TNode, TEdge>
 		{
 			if (_in[v]!.Count == 0)
 			{
-				nodes[count++] = v;
+				count++;
 			}
 		}
 
-		return nodes[..count];
+		var result = new int[count];
+		count = 0;
+		foreach (var v in nodes)
+		{
+			if (_in[v]!.Count == 0)
+			{
+				result[count++] = v;
+			}
+		}
+
+		return result;
 	}
 
 	/// <summary>graphlib's <c>setNode(v, value)</c>: adds the node, or replaces the label of the node that has the name.</summary>
@@ -123,6 +180,7 @@ internal class Graph<TNode, TEdge>
 			var size = v * 2;
 			Array.Resize(ref _names, size);
 			Array.Resize(ref _arrayIndexes, size);
+			Array.Resize(ref _present, size);
 			Array.Resize(ref _nodeLabels, size);
 			Array.Resize(ref _parents, size);
 			Array.Resize(ref _children, size);
@@ -137,13 +195,16 @@ internal class Graph<TNode, TEdge>
 		_arrayIndexes[v] = arrayIndex;
 		_nodeLabels[v] = null;
 		_parents[v] = Root;
-		_in[v] = new KeyOrder();
-		_out[v] = new KeyOrder();
-		_preds[v] = new KeyOrder();
-		_sucs[v] = new KeyOrder();
+		_present[v] = true;
+
+		// A handle's sets are empty: Reset and RemoveNode clear them, and a new handle's are new.
+		_in[v] ??= new KeyOrder();
+		_out[v] ??= new KeyOrder();
+		_preds[v] ??= new KeyOrder();
+		_sucs[v] ??= new KeyOrder();
 		if (IsCompound)
 		{
-			_children[v] = new KeyOrder();
+			_children[v] ??= new KeyOrder();
 			_rootChildren!.Add(v, arrayIndex);
 		}
 
@@ -154,7 +215,7 @@ internal class Graph<TNode, TEdge>
 
 	public bool HasNode(string name) => _nodeHandles.ContainsKey(name);
 
-	public bool HasNode(int v) => v >= 0 && v < _nodeHandleCount && _in[v] is not null;
+	public bool HasNode(int v) => v >= 0 && v < _nodeHandleCount && _present[v];
 
 	/// <summary>The handle of the node with the name, or -1.</summary>
 	public int NodeHandle(string name) => _nodeHandles.TryGetValue(name, out var v) ? v : -1;
@@ -185,7 +246,7 @@ internal class Graph<TNode, TEdge>
 				SetParent(child, Root);
 			}
 
-			_children[v] = null;
+			_children[v]!.Clear();
 		}
 
 		foreach (var e in _in[v]!.ToArray())
@@ -198,10 +259,11 @@ internal class Graph<TNode, TEdge>
 			RemoveEdge(e);
 		}
 
-		_in[v] = null;
-		_out[v] = null;
-		_preds[v] = null;
-		_sucs[v] = null;
+		_present[v] = false;
+		_in[v]!.Clear();
+		_out[v]!.Clear();
+		_preds[v]!.Clear();
+		_sucs[v]!.Clear();
 		_nodeLabels[v] = null;
 	}
 
@@ -381,10 +443,20 @@ internal class Graph<TNode, TEdge>
 		{
 			if (ends[e] == end)
 			{
-				edges[count++] = e;
+				count++;
 			}
 		}
 
-		return edges[..count];
+		var result = new int[count];
+		count = 0;
+		foreach (var e in edges)
+		{
+			if (ends[e] == end)
+			{
+				result[count++] = e;
+			}
+		}
+
+		return result;
 	}
 }

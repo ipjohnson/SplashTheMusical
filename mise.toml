@@ -330,7 +330,7 @@ description = "Run the Mermaider baseline on the benchmark set and rewrite docs/
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- mermaider"
 
 [tasks.bench-dagre]
-description = "Run the dagre port on generated graphs of 10, 100 and 1,000 nodes under JIT and native AOT, and rewrite docs/benchmarks/dagre.md"
+description = "Run the dagre port on generated graphs of 2 to 5, 10, 100 and 1,000 nodes, with new and with reused buffers, under JIT and native AOT, and rewrite docs/benchmarks/dagre.md"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre"
 
 [tasks.bench-select]

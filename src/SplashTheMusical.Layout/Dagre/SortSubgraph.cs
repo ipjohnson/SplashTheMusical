@@ -3,51 +3,66 @@ namespace SplashTheMusical.Layout.Dagre;
 /// <summary>
 /// A port of dagre's <c>order/sort-subgraph.js</c>, <c>order/barycenter.js</c> and <c>order/sort.js</c>. It sorts a
 /// cluster's nodes on one rank by the barycenter of their neighbours on the fixed rank, keeping each child cluster's
-/// nodes together and between the cluster's border nodes.
+/// nodes together and between the cluster's border nodes. Its objects and lists come from an <see cref="OrderScratch"/>.
 /// </summary>
 internal static class SortSubgraph
 {
+	private static readonly Func<ResolveConflicts.Resolved, ResolveConflicts.Resolved, double> CompareLeft =
+		static (entryV, entryW) => CompareWithBias(entryV, entryW, bias: false);
+
+	private static readonly Func<ResolveConflicts.Resolved, ResolveConflicts.Resolved, double> CompareRight =
+		static (entryV, entryW) => CompareWithBias(entryV, entryW, bias: true);
+
 	/// <summary>The nodes in their new order, and the barycenter and weight of the whole, when it has one.</summary>
-	public sealed class Result(List<int> vs)
+	public sealed class Result
 	{
-		public List<int> Vs { get; set; } = vs;
+		public List<int> Vs { get; set; } = [];
 
 		public double? Barycenter { get; set; }
 
 		public double Weight { get; set; }
+
+		public void Reset(List<int> vs)
+		{
+			Vs = vs;
+			Barycenter = null;
+			Weight = 0;
+		}
 	}
 
 	/// <summary>A node and the barycenter of its in-edges. A node with no in-edges has none.</summary>
-	public sealed class Entry(int v)
+	public sealed class Entry
 	{
-		public int V { get; } = v;
+		public int V { get; private set; }
 
 		public double? Barycenter { get; set; }
 
 		public double Weight { get; set; }
+
+		public void Reset(int v)
+		{
+			V = v;
+			Barycenter = null;
+			Weight = 0;
+		}
 	}
 
-	public static Result Run(LayerGraph g, int v, ConstraintGraph cg, bool biasRight)
+	public static Result Run(LayerGraph g, int v, ConstraintGraph cg, bool biasRight, OrderScratch scratch)
 	{
 		var movable = g.Children(v);
 		var node = g.Node(v);
+		var hasBorders = node.BorderLeft is not null;
 		var bl = node.BorderLeft is null ? -1 : g.NodeHandle(node.BorderLeft);
 		var br = node.BorderRight is null ? -1 : g.NodeHandle(node.BorderRight);
-		var subgraphs = new Dictionary<int, Result>();
 
-		if (node.BorderLeft is not null)
-		{
-			movable = Array.FindAll(movable, w => w != bl && w != br);
-		}
-
-		var barycenters = Barycenters(g, movable);
+		var barycenters = Barycenters(g, movable, hasBorders, bl, br, scratch);
 		foreach (var entry in barycenters)
 		{
 			g.Check.Tick();
 			if (g.HasChildren(entry.V))
 			{
-				var subgraphResult = Run(g, entry.V, cg, biasRight);
-				subgraphs[entry.V] = subgraphResult;
+				var subgraphResult = Run(g, entry.V, cg, biasRight, scratch);
+				scratch.Subgraphs[entry.V] = subgraphResult;
 				if (subgraphResult.Barycenter is not null)
 				{
 					MergeBarycenters(entry, subgraphResult);
@@ -55,14 +70,15 @@ internal static class SortSubgraph
 			}
 		}
 
-		var entries = ResolveConflicts.Run(g, barycenters, cg);
-		ExpandSubgraphs(entries, subgraphs);
+		var entries = ResolveConflicts.Run(g, barycenters, cg, scratch);
+		ExpandSubgraphs(entries, scratch);
 
-		var result = Sort(entries, biasRight);
+		var result = Sort(entries, biasRight, scratch);
 
-		if (node.BorderLeft is not null)
+		if (hasBorders)
 		{
-			var vs = new List<int>(result.Vs.Count + 2) { bl };
+			var vs = scratch.IntList();
+			vs.Add(bl);
 			vs.AddRange(result.Vs);
 			vs.Add(br);
 			result.Vs = vs;
@@ -86,14 +102,22 @@ internal static class SortSubgraph
 		return result;
 	}
 
-	/// <summary>dagre's <c>barycenter</c>: the weighted mean order of each node's in-edge tails.</summary>
-	public static List<Entry> Barycenters(LayerGraph g, int[] movable)
+	/// <summary>
+	/// dagre's <c>barycenter</c>: the weighted mean order of each node's in-edge tails. A cluster's border nodes are left
+	/// out, as <c>sortSubgraph</c> filters them from the movable nodes.
+	/// </summary>
+	private static List<Entry> Barycenters(LayerGraph g, int[] movable, bool hasBorders, int bl, int br, OrderScratch scratch)
 	{
-		var result = new List<Entry>(movable.Length);
+		var result = scratch.EntryList();
 		foreach (var v in movable)
 		{
+			if (hasBorders && (v == bl || v == br))
+			{
+				continue;
+			}
+
 			g.Check.Tick();
-			var entry = new Entry(v);
+			var entry = scratch.Entry(v);
 			var inV = g.InEdges(v);
 			if (inV.Length > 0)
 			{
@@ -120,23 +144,33 @@ internal static class SortSubgraph
 	/// dagre's <c>sort</c>. The entries with a barycenter are sorted by it, and the others keep their index, as far as
 	/// the sorted ones leave room.
 	/// </summary>
-	public static Result Sort(List<ResolveConflicts.Resolved> entries, bool biasRight)
+	private static Result Sort(List<ResolveConflicts.Resolved> entries, bool biasRight, OrderScratch scratch)
 	{
-		var sortable = new List<ResolveConflicts.Resolved>();
-		var unsortable = new List<ResolveConflicts.Resolved>();
+		var sortable = scratch.ResolvedList();
+		var unsortable = scratch.ResolvedList();
 		foreach (var entry in entries)
 		{
 			(entry.Barycenter is not null ? sortable : unsortable).Add(entry);
 		}
 
 		// lodash's sortBy on -i, which is stable.
-		unsortable = [.. unsortable.OrderByDescending(entry => entry.I)];
+		for (var i = 1; i < unsortable.Count; i++)
+		{
+			var entry = unsortable[i];
+			var j = i;
+			for (; j > 0 && unsortable[j - 1].I < entry.I; j--)
+			{
+				unsortable[j] = unsortable[j - 1];
+			}
 
-		var vs = new List<int>();
+			unsortable[j] = entry;
+		}
+
+		var vs = scratch.IntList();
 		double sum = 0;
 		double weight = 0;
 
-		JsSort.Sort(sortable, (entryV, entryW) => CompareWithBias(entryV, entryW, biasRight));
+		JsSort.Sort(sortable, biasRight ? CompareRight : CompareLeft);
 
 		var vsIndex = ConsumeUnsortable(vs, unsortable, 0);
 		foreach (var entry in sortable)
@@ -148,7 +182,7 @@ internal static class SortSubgraph
 			vsIndex = ConsumeUnsortable(vs, unsortable, vsIndex);
 		}
 
-		var result = new Result(vs);
+		var result = scratch.Result(vs);
 		if (weight != 0 && !double.IsNaN(weight))
 		{
 			result.Barycenter = sum / weight;
@@ -185,14 +219,16 @@ internal static class SortSubgraph
 		return !bias ? entryV.I - entryW.I : entryW.I - entryV.I;
 	}
 
-	private static void ExpandSubgraphs(List<ResolveConflicts.Resolved> entries, Dictionary<int, Result> subgraphs)
+	/// <summary>Puts each sorted cluster's nodes in the place of the cluster.</summary>
+	private static void ExpandSubgraphs(List<ResolveConflicts.Resolved> entries, OrderScratch scratch)
 	{
+		var subgraphs = scratch.Subgraphs;
 		foreach (var entry in entries)
 		{
-			var vs = new List<int>(entry.Vs.Count);
+			var vs = scratch.IntList();
 			foreach (var v in entry.Vs)
 			{
-				if (subgraphs.TryGetValue(v, out var subgraph))
+				if (subgraphs[v] is { } subgraph)
 				{
 					vs.AddRange(subgraph.Vs);
 				}

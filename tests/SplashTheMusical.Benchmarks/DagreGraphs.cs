@@ -38,9 +38,10 @@ internal static class DagreGraphs
 	}
 
 	/// <summary>Runs every phase of dagre's layout on the input, ticking the check when there is one.</summary>
-	public static LayoutGraph Layout(DagreInput input, LayoutCheck? check = null)
+	/// <param name="scratch">The buffers to reuse, as a render's pooled scratch gives them, or <c>null</c> for new ones.</param>
+	public static LayoutGraph Layout(DagreInput input, LayoutCheck? check = null, DagreScratch? scratch = null)
 	{
-		var g = DagreLayout.BuildLayoutGraph(input, check: check);
+		var g = DagreLayout.BuildLayoutGraph(input, check: check, scratch: scratch);
 		DagreLayout.RunRankPhases(g);
 		DagreLayout.RunOrderPhases(g);
 		DagreLayout.RunPositionPhases(g);

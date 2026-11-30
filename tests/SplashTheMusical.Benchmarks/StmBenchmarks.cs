@@ -19,7 +19,7 @@ public sealed record StmStage(string Name, IReadOnlySet<string> Types, Func<stri
 public class StmBenchmarks
 {
 	/// <summary>The corpus folders of the diagram types that have stages. A diagram type adds its folder when it lands.</summary>
-	public static readonly IReadOnlySet<string> Measured = new HashSet<string>(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence", "zenuml", "pie", "quadrant-chart", "xychart" };
+	public static readonly IReadOnlySet<string> Measured = new HashSet<string>(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence", "zenuml", "pie", "quadrant-chart", "xychart", "gantt" };
 
 	private static readonly RenderOptions AttributeOutput = new() { Output = SvgOutput.Attributes };
 

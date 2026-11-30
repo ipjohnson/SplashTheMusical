@@ -19,7 +19,7 @@ public class FlowchartSubgraphLayoutTests
 		Verify(mermaid.TryParse(source, out var document, out _));
 		var flowchart = (FlowchartDocument)document!;
 		var config = MermaidConfig.Resolve(null, flowchart, flowchart.DiagramType);
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
 		return new FlowchartModule(flowchart.DiagramType).Layout(flowchart, context).DagreInputs;
 	}
 

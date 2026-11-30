@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # labeled runs the benchmarks job when a pull request gets the benchmarks label.
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches:
       - main
@@ -12,6 +14,11 @@ on:
 
 permissions:
   contents: read
+
+# A newer push to a pull request or to main cancels the run of the older head, so the macOS runners go to the newest.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
   DOTNET_NOLOGO: "1"
@@ -193,8 +200,10 @@ jobs:
   # one benchmark process for its whole run, so the step judges each row's time with --paired: STM and Mermaider are timed
   # in 300 alternating rounds of one process per row, and the row fails when the median ratio of STM's time to
   # Mermaider's is over 1. Allocation is read from the two files, and a row that allocates more fails at once.
+  # A pull request runs it only with the benchmarks label, because it takes about 45 minutes of a macOS runner.
   benchmarks:
     name: benchmarks
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 120
     steps:

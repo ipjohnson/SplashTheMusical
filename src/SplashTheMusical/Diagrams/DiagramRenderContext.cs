@@ -90,6 +90,15 @@ public sealed class DiagramRenderContext
 	internal Checkpoint Checkpoint { get; }
 
 	/// <summary>
+	/// The buffers the call rented from its <see cref="MermaidBufferPool"/>, or <c>null</c> when it has none, such as for
+	/// a context a host made. Nothing a layout returns may point into them.
+	/// </summary>
+	internal Rendering.RenderScratch? Scratch { get; init; }
+
+	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
+	internal bool RecordDagreInputs { get; init; }
+
+	/// <summary>
 	/// A check for the dagre port that checks <see cref="Checkpoint"/>, and holds the nodes of every dagre graph it
 	/// serves, with the dummy and border nodes the port adds, to <see cref="ResourceLimits.MaxNodesAfterLayout"/>. A
 	/// module's layout takes one for all the dagre graphs of the diagram.
