@@ -1,16 +1,122 @@
 <img src="artwork/01-poster-classic.png" alt="Splash The Musical: a mermaid holding C# above the New York skyline. An AgentDriver original." width="480" />
 
-Parse, generate and render Mermaid diagrams in C#.
+[![CI](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/vpre/SplashTheMusical)](https://www.nuget.org/packages/SplashTheMusical)
 
-See [the artwork collection](artwork/README.md) for all six logo concepts and the selected NuGet icon.
+**Mermaid diagrams in .NET, drawn the way mermaid.js draws them, with no browser, no Node and no JavaScript.**
 
-## Rendering
+SplashTheMusical (STM) parses Mermaid text into a typed model, writes the model back as Mermaid text, and renders it to
+SVG. It runs anywhere .NET 10 runs, including native AOT and WebAssembly.
+
+- **Checked against mermaid.js, not against itself.** Every change is tested on 4,745 corpus cases whose expected
+  results come from mermaid.js 12.3.0 running in Chromium. The [parity report](https://ipjohnson.github.io/SplashTheMusical/parity)
+  and the [side-by-side comparison](https://ipjohnson.github.io/SplashTheMusical/compare/) are rebuilt from that corpus
+  on every push to main.
+- **Native AOT from the start.** No reflection, no regex and no runtime code generation. CI publishes the `stm` command
+  and a sample host with native AOT on Linux, macOS and Windows, and fails when their results differ from the JIT run.
+- **One dependency.** The core package references only `Microsoft.Extensions.DependencyInjection.Abstractions`.
+- **Safe for input you did not write.** Every call has a deadline and size limits. The SVG is written through an
+  allowlist of elements, attributes and CSS values, so a source cannot inject script or `url(`. STM never fetches an
+  image or a font.
+- **Fast parsing.** CI fails when any parse is slower or allocates more than [Mermaider](https://github.com/ipjohnson/mermaider)
+  0.17.0. On the large flowchart benchmark STM parses in 22 µs and 10 KB, against Mermaider's 59 µs and 56 KB.
+- **Text in, text out.** Parse a diagram, change the model in C#, and write it back as Mermaid that mermaid.js reads
+  the same way. Round trips are property-tested on 10,000 random documents per diagram type.
+
+[Try it in your browser](https://ipjohnson.github.io/SplashTheMusical/playground), where STM and mermaid.js draw the
+same source side by side.
+
+## Install
+
+```bash
+dotnet add package SplashTheMusical --prerelease
+```
+
+## Render
 
 ```csharp
 using SplashTheMusical;
 
+string svg = Mermaid.Default.RenderSvg("""
+	flowchart TD
+	  A[Order placed] --> B{In stock?}
+	  B -->|yes| C[Ship]
+	  B -->|no| D[Back-order]
+	""");
+```
+
+A host that uses dependency injection registers `IMermaid` with `services.AddSplashTheMusical()`.
+
+## Parse and report errors
+
+```csharp
+if (!Mermaid.Default.TryParse(source, out var document, out var diagnostics))
+{
+	foreach (var diagnostic in diagnostics)
+	{
+		Console.WriteLine(diagnostic); // 3:1: error: Parse error on line 3: ... Expecting an id, got 'EOF'
+	}
+}
+```
+
+STM accepts and refuses the same sources as mermaid.js, and its messages follow mermaid.js's.
+
+## Generate
+
+```csharp
+using SplashTheMusical.Diagrams.Flowchart;
+
+var chart = (FlowchartDocument)Mermaid.Default.Parse("flowchart LR\n  A[Order placed] --> B{In stock?}\n");
+chart.Nodes.Add(new FlowchartNode("C") { Label = "Ship", Shape = "square" });
+chart.Edges.Add(new FlowchartEdge("B", "C", "B-C") { Label = "yes" });
+
+string text = Mermaid.Default.Write(chart);
+string svg = Mermaid.Default.RenderSvg(chart);
+```
+
+## How close it is to mermaid.js
+
+STM supports 14 diagram types. Each corpus case is compared at five levels: L0 accepts and refuses the same sources, L1
+parses the same model, L2 draws the same elements, L3 places them in the same boxes within tolerance, and L4 compares
+the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts.
+
+| Type | Cases | L1 model | L2 elements | L3 geometry | L4 raster |
+|---|---:|---:|---:|---:|---:|
+| sequence | 415 | 100% | 100% | 94.2% | 100% |
+| gantt | 84 | 100% | 100% | 100% | 100% |
+| pie | 65 | 100% | 100% | 100% | 100% |
+| xychart | 76 | 100% | 100% | 97.4% | 100% |
+| quadrant chart | 51 | 100% | 100% | 100% | 100% |
+| C4 | 63 | 100% | 100% | 92.1% | 100% |
+| ZenUML | 30 | 100% | 100% | 100% | 100% |
+| info | 7 | 100% | 100% | 100% | 100% |
+| block | 124 | 100% | 100% | 100% | 91.1% |
+| flowchart | 875 | 99.5% | 100% | 25.6% | 20.6% |
+| class | 440 | 100% | 100% | 48.9% | 17.3% |
+| ER | 351 | 100% | 100% | 42.7% | 33.9% |
+| state | 285 | 87.0% | 86.3% | 13.3% | 3.9% |
+| requirement | 180 | 100% | 100% | 18.3% | 1.7% |
+
+The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. STM lays them out
+with a port of dagre-d3-es, and mermaid.js lays out many of these cases with ELK. A layered layout engine that
+reproduces ELK's layouts is in progress under [docs/layered-layout](docs/layered-layout/design.md). The other diagram
+types of mermaid.js are in the corpus and not yet supported. `docs/parity/<type>.md` holds each type's full row.
+
+## The `stm` command
+
+```text
+stm render diagram.mmd -o diagram.svg --theme dark
+stm parse diagram.mmd
+stm format diagram.mmd
+```
+
+`stm` is a native AOT build of `src/SplashTheMusical.Cli`. `stm format` writes the diagram back as Mermaid text.
+
+## Limits for untrusted input
+
+```csharp
 // The default limits: a 5 second RenderDeadline, 5,000 elements, 20,000 nodes after layout and the others of ResourceLimits.Default.
-string svg = Mermaid.Default.RenderSvg("flowchart TD\n  A --> B\n");
+string svg = Mermaid.Default.RenderSvg(source);
 
 // A token stops the call while it parses, lays out or draws, with OperationCanceledException.
 using var request = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -18,7 +124,6 @@ svg = Mermaid.Default.RenderSvg(source, cancellationToken: request.Token);
 
 // A host's own limits for every call of one instance, here none at all for trusted input.
 var trusted = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
-svg = trusted.RenderSvg(source, cancellationToken: request.Token);
 
 // Or for one call: a longer deadline and the default limits otherwise.
 svg = Mermaid.Default.RenderSvg(source, new RenderOptions { Limits = ResourceLimits.Default with { RenderDeadline = TimeSpan.FromSeconds(20) } });
@@ -29,7 +134,17 @@ wherever the token is: once per parsed statement, front matter entry and directi
 measures, every 1,024 iterations of the dagre port's loops over the graph, before each word a label wraps at, and before
 each element a renderer draws. `RenderSvg` of a source gives the parse and the render one deadline.
 `MaxNodesAfterLayout` counts the nodes of the dagre layouts with the dummy nodes of long edges, and is checked before
-the ordering phase.
+the ordering phase. A crash fuzzer runs 100,000 mutated sources per diagram type on every pull request.
+
+## SVG for viewers without CSS
+
+mermaid.js styles its SVG with a `style` element, which viewers such as flutter_svg ignore. `SvgOutput.Attributes`
+resolves the stylesheet and writes the result as presentation attributes, and draws markers as shapes. Tests compare
+that cascade and those markers with Chromium's.
+
+```csharp
+var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
+```
 
 ## Labels in your own font
 
@@ -46,3 +161,19 @@ var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes, Si
 `FontFileTextMeasurer.FromStreams` reads streams instead. STM opens no file and downloads nothing. A file that is not a
 TrueType or OpenType font, or is truncated or corrupted, throws `InvalidDataException`. A variable font is measured at
 its default instance.
+
+## Keeping up with mermaid.js
+
+A daily workflow checks npm for a new mermaid release. When one appears it reruns the oracle on the corpus and opens a
+pull request with a report of what changed, down to the parsers whose grammar changed. A weekly run does the same for
+the newest pre-release. [docs/upstream-updates.md](docs/upstream-updates.md) describes the process.
+
+## More
+
+- [Documentation site](https://ipjohnson.github.io/SplashTheMusical/), with the playground, the comparison and the
+  parity report
+- [The parity plan](docs/mermaid-parity-plan.md), STM's design
+- [Adding a diagram type](docs/adding-a-diagram-type.md)
+- [The artwork collection](artwork/README.md), with all six logo concepts and the selected NuGet icon
+
+STM is MIT licensed. Code derived from other projects is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
