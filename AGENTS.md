@@ -162,6 +162,11 @@ accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can 
 
 `StmBenchmarks.Stages` measures parse, layout, render and write on the benchmark cases of the types in
 `StmBenchmarks.Measured`, and `mise run bench` writes them. `docs/benchmarks/stm.md` holds the committed run.
+`mise run bench-select` picks the cases with `BenchmarkSet.Select`. Where a type has one, it picks cases Mermaider draws:
+`MermaiderDrawing` requires that Mermaider renders the case and, for a measured type, that the `text` elements of its SVG
+hold every word of the labels STM's document model has for the diagram. Mermaider has no row of a case it does not draw,
+so STM's rows of that case are held only to `docs/benchmarks/stm.md`. `MermaiderDrawingTests` fails when a case with a
+row in `docs/benchmarks/mermaider-baseline.md` does not pass the rule.
 `BudgetTests` fails when a committed `parse` row is slower or allocates more than Mermaider's row in
 `docs/benchmarks/mermaider-baseline.md`. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
 runs both on one macOS runner, fails when STM's parse rows

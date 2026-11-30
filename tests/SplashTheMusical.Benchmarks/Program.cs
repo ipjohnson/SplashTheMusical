@@ -65,8 +65,21 @@ static int Baseline(string output, string[] jobs)
 	var version = typeof(MermaidRenderer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
 	var plus = version.IndexOf('+', StringComparison.Ordinal);
 	version = plus >= 0 ? version[..plus] : version;
-	var skipped = BenchmarkSet.Selected().Where(c => !MermaiderBenchmarks.Runs("render", c.Source)).Select(c => $"- {c.Id} (`{c.CorpusCase}`)").ToList();
+	var verdicts = BenchmarkSet.Selected().Select(c => (Case: c, Verdict: MermaiderDrawing.Judge(c.Source))).ToList();
+	var skipped = verdicts.Where(v => !v.Verdict.Renders).Select(v => $"- {v.Case.Id} (`{v.Case.CorpusCase}`)").ToList();
+	var undrawn = verdicts.Where(v => v.Verdict is { Renders: true, Draws: false })
+		.Select(v => $"- {v.Case.Id} (`{v.Case.CorpusCase}`): {string.Join(' ', v.Verdict.Missing)}").ToList();
 	var (summary, rows) = Runs.Run<MermaiderBenchmarks>(jobs);
+	var footer = new List<string>();
+	if (skipped.Count > 0)
+	{
+		footer.Add("## Cases Mermaider does not render\n\nMermaider throws on these, so they have no baseline.\n\n" + string.Join('\n', skipped));
+	}
+
+	if (undrawn.Count > 0)
+	{
+		footer.Add("## Cases Mermaider does not draw\n\nMermaider's SVG lacks these words of the case's labels, so the case has no baseline.\n\n" + string.Join('\n', undrawn));
+	}
 
 	var path = Repository.Resolve(output);
 	ResultFile.Write(
@@ -84,14 +97,14 @@ static int Baseline(string output, string[] jobs)
 		""",
 		[("Package", $"Mermaider {version}"), .. Runs.Properties(summary, jobs)],
 		rows,
-		skipped.Count == 0 ? null : "## Cases Mermaider does not render\n\nMermaider throws on these, so they have no baseline.\n\n" + string.Join('\n', skipped));
+		footer.Count == 0 ? null : string.Join("\n\n", footer));
 	Console.WriteLine($"Wrote {path}");
 	return 0;
 }
 
 static int Select()
 {
-	var count = BenchmarkSet.Select(source => MermaiderBenchmarks.Runs("render", source));
+	var count = BenchmarkSet.Select(MermaiderDrawing.Draws);
 	Console.WriteLine($"Wrote {count} cases to {BenchmarkSet.Manifest}");
 	return 0;
 }
