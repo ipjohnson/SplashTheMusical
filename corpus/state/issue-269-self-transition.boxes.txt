@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0409952c5eacecfa
+box	edge	Cataloged --> Disabled	218.167	185	50.333	116.5
+box	edge	Cataloged --> Scoped	307.167	185	177.833	296.5
+box	edge	Disabled --> Scoped	237.5	344	168.167	137.5
+box	edge	Disposing --> Disabled	112	349.5	206	481.5
+box	edge	Disposing --> [*]end@root	347	868	0	95.5
+box	edge	Running --> Disposing	347	706.5	58.667	119
+box	edge	Running --> Disposing #2	376	706.5	127	119
+box	edge	Running --> Running	337	685.833	20	4.333
+box	edge	Scoped --> Running	425	524	0	140
+box	edge	[*]start@root --> Cataloged	287.833	26	0	116.5
+box	edge-label	Cataloged --> Disabled	118.167	225	200	42
+box	edge-label	Cataloged --> Scoped	460	315	49.828	21
+box	edge-label	Disabled --> Scoped	265	384	200	63
+box	edge-label	Disposing --> Disabled	12	564	200	63
+box	edge-label	Disposing --> [*]end@root	303	908	87.953	21
+box	edge-label	Running --> Disposing	247	749	200	42
+box	edge-label	Running --> Disposing #2	467	759.5	71.594	21
+box	edge-label	Running --> Running	133	667	200	42
+box	edge-label	Scoped --> Running	317	585	215.531	21
+box	edge-label	[*]start@root --> Cataloged	187.833	66	200	42
+box	node	Cataloged	219.833	148	136	37
+box	node	Disabled	150.167	307	136	37
+box	node	Disposing	279	831	136	37
+box	node	Running	357	669.5	136	37
+box	node	Scoped	357	487	136	37
+box	node	[*]end@root	340	969	14.013	14
+box	node	[*]start@root	280.833	12	14	14
+canvas	4	4	542.594	987
+font	Liberation Sans	788
