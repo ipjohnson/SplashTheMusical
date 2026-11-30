@@ -7,14 +7,21 @@ namespace SplashTheMusical.Layout.Dagre;
 /// </summary>
 internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 {
-	private LayerGraph(string rootName, int capacity)
+	internal LayerGraph(string rootName, int capacity)
 		: base(directed: true, multigraph: false, compound: true, capacity)
 	{
 		RootName = rootName;
 	}
 
 	/// <summary>graphlib's <c>graph().root</c>. The node is only added when a node of the rank is.</summary>
-	public string RootName { get; }
+	public string RootName { get; private set; }
+
+	/// <summary>Empties the graph for another use of <see cref="DagreScratch"/>, with another root.</summary>
+	public void Reset(string rootName)
+	{
+		Reset(directed: true, multigraph: false, compound: true);
+		RootName = rootName;
+	}
 
 	/// <summary>The root node, or -1 when the rank has no node.</summary>
 	public int RootNode => NodeHandle(RootName);
@@ -64,7 +71,7 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 		while (g.HasNode(rootName));
 
 		// The rank's nodes, about as many neighbors on the next rank, and the root.
-		var result = new LayerGraph(rootName, (2 * nodes.Count) + 1) { Check = g.Check };
+		var result = g.Scratch.LayerGraph(rootName, (2 * nodes.Count) + 1, g.Check);
 		foreach (var v in nodes)
 		{
 			g.Check.Tick();

@@ -1,0 +1,223 @@
+namespace SplashTheMusical.Layout.Dagre;
+
+/// <summary>
+/// The buffers the dagre port uses again from one layout to the next: the graphs a layout makes and the names of its
+/// dummy nodes. A caller that lays out many graphs passes one instance to each layout. The graphs of a layout, the
+/// result among them, stay valid until the next layout starts with the same instance or <see cref="Release"/> is called.
+/// </summary>
+/// <remarks>
+/// One instance serves one layout at a time on one thread. A layout gives the same result with a new instance as with
+/// one used before. <see cref="Unpooled"/> makes an instance that keeps nothing, for a layout that has no caller's
+/// instance.
+/// </remarks>
+internal sealed class DagreScratch
+{
+	private readonly bool _pooled;
+	private readonly UniqueIds? _ids;
+	private readonly List<LayoutGraph> _layoutGraphs = [];
+	private readonly List<LayerGraph> _layerGraphs = [];
+	private readonly List<Graph<TreeNode, TreeEdge>> _trees = [];
+	private ConstraintGraph? _constraints;
+	private int _layoutGraphsUsed;
+	private int _layerGraphsUsed;
+	private int _treesUsed;
+	private int[] _rankLengths = [];
+
+	public DagreScratch()
+		: this(pooled: true)
+	{
+	}
+
+	private DagreScratch(bool pooled)
+	{
+		_pooled = pooled;
+		if (pooled)
+		{
+			_ids = new UniqueIds(keep: true);
+		}
+	}
+
+	/// <summary>An instance that keeps nothing: each graph it gives is new.</summary>
+	public static DagreScratch Unpooled() => new(pooled: false);
+
+	/// <summary><see cref="Util.BuildLayerMatrix"/>'s length of each rank, room for <paramref name="count"/>, each 0.</summary>
+	public int[] RankLengths(int count)
+	{
+		if (_rankLengths.Length < count)
+		{
+			_rankLengths = new int[Math.Max(count, _rankLengths.Length * 2)];
+		}
+		else
+		{
+			Array.Clear(_rankLengths, 0, count);
+		}
+
+		return _rankLengths;
+	}
+
+	/// <summary>The objects of the order phase, which every instance reuses from one rank to the next.</summary>
+	public OrderScratch Order { get; private set; } = new();
+
+	/// <summary>
+	/// What the instance holds: the node and edge slots of its graphs and the names it keeps. A caller that keeps the
+	/// instance between layouts can <see cref="Clear"/> it above a size.
+	/// </summary>
+	public long Size
+	{
+		get
+		{
+			long size = _ids?.Kept ?? 0;
+			foreach (var g in _layoutGraphs)
+			{
+				size += g.Capacity;
+			}
+
+			foreach (var g in _layerGraphs)
+			{
+				size += g.Capacity;
+			}
+
+			foreach (var g in _trees)
+			{
+				size += g.Capacity;
+			}
+
+			return size + (_constraints?.Capacity ?? 0) + Order.Size;
+		}
+	}
+
+	/// <summary>Starts a layout: the graphs of the layout before are given out again, and the ids count from 0.</summary>
+	public void Start()
+	{
+		_layoutGraphsUsed = 0;
+		_layerGraphsUsed = 0;
+		_treesUsed = 0;
+		_ids?.Restart();
+	}
+
+	/// <summary>The ids of the layout. An instance that keeps nothing gives new ones.</summary>
+	public UniqueIds Ids() => _ids ?? new UniqueIds();
+
+	/// <summary>An empty layout graph, as <see cref="LayoutGraph"/>'s constructor makes it, that shares this instance.</summary>
+	public LayoutGraph LayoutGraph(GraphLabel label, UniqueIds ids, bool multigraph, bool compound, LayoutCheck check)
+	{
+		LayoutGraph g;
+		if (_pooled && _layoutGraphsUsed < _layoutGraphs.Count)
+		{
+			g = _layoutGraphs[_layoutGraphsUsed];
+		}
+		else
+		{
+			g = new LayoutGraph(label, ids, multigraph, compound);
+			if (_pooled)
+			{
+				_layoutGraphs.Add(g);
+			}
+		}
+
+		_layoutGraphsUsed++;
+		g.Reset(label, ids, multigraph, compound, this, check);
+		return g;
+	}
+
+	/// <summary>An empty layer graph with the root's name.</summary>
+	/// <param name="capacity">The node and edge slots a new graph starts with.</param>
+	public LayerGraph LayerGraph(string rootName, int capacity, LayoutCheck check)
+	{
+		LayerGraph g;
+		if (_pooled && _layerGraphsUsed < _layerGraphs.Count)
+		{
+			g = _layerGraphs[_layerGraphsUsed];
+			g.Reset(rootName);
+		}
+		else
+		{
+			g = new LayerGraph(rootName, capacity);
+			if (_pooled)
+			{
+				_layerGraphs.Add(g);
+			}
+		}
+
+		_layerGraphsUsed++;
+		g.Check = check;
+		return g;
+	}
+
+	/// <summary>An empty undirected graph for a <see cref="SpanningTree"/>.</summary>
+	public Graph<TreeNode, TreeEdge> Tree(LayoutCheck check)
+	{
+		Graph<TreeNode, TreeEdge> g;
+		if (_pooled && _treesUsed < _trees.Count)
+		{
+			g = _trees[_treesUsed];
+			g.Reset(directed: false, multigraph: false, compound: false);
+		}
+		else
+		{
+			g = new Graph<TreeNode, TreeEdge>(directed: false);
+			if (_pooled)
+			{
+				_trees.Add(g);
+			}
+		}
+
+		_treesUsed++;
+		g.Check = check;
+		return g;
+	}
+
+	/// <summary>An empty constraint graph for one sweep of the order phase. A sweep ends before the next one starts.</summary>
+	public ConstraintGraph Constraints()
+	{
+		if (!_pooled)
+		{
+			return new ConstraintGraph();
+		}
+
+		if (_constraints is null)
+		{
+			_constraints = new ConstraintGraph();
+		}
+		else
+		{
+			_constraints.Reset(directed: true, multigraph: false, compound: false);
+		}
+
+		return _constraints;
+	}
+
+	/// <summary>Empties the graphs and keeps their buffers, so that the instance holds nothing of the layouts it served.</summary>
+	public void Release()
+	{
+		foreach (var g in _layoutGraphs)
+		{
+			g.Reset(directed: true, multigraph: false, compound: false);
+		}
+
+		foreach (var g in _layerGraphs)
+		{
+			g.Reset(directed: true, multigraph: false, compound: true);
+		}
+
+		foreach (var g in _trees)
+		{
+			g.Reset(directed: false, multigraph: false, compound: false);
+		}
+
+		_constraints?.Reset(directed: true, multigraph: false, compound: false);
+		Start();
+	}
+
+	/// <summary>Lets go of every graph and name, so that the instance is as small as a new one.</summary>
+	public void Clear()
+	{
+		_layoutGraphs.Clear();
+		_layerGraphs.Clear();
+		_trees.Clear();
+		_constraints = null;
+		_ids?.Clear();
+		Order = new OrderScratch();
+		Start();
+	}
+}

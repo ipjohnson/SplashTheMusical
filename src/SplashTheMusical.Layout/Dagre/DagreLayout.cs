@@ -9,9 +9,31 @@ internal static class DagreLayout
 	/// listed after its child comes right after the child.
 	/// </summary>
 	/// <param name="check">The check every phase ticks, which the graphs derived from this one share.</param>
-	public static LayoutGraph BuildLayoutGraph(DagreInput input, UniqueIds? ids = null, LayoutCheck? check = null)
+	/// <param name="scratch">The buffers the layout uses, or <c>null</c> for new ones. The graph stays valid until the next layout with them.</param>
+	public static LayoutGraph BuildLayoutGraph(DagreInput input, UniqueIds? ids = null, LayoutCheck? check = null, DagreScratch? scratch = null)
 	{
-		var options = input.Options;
+		var g = StartLayoutGraph(input.Options, ids, check, scratch);
+		foreach (var node in input.Nodes)
+		{
+			g.Check.Tick();
+			AddNode(g, node.Id, node.Parent, node.Width, node.Height);
+		}
+
+		foreach (var edge in input.Edges)
+		{
+			g.Check.Tick();
+			AddEdge(g, g.EnsureNode(edge.V), g.EnsureNode(edge.W), edge.Name, edge.MinLen, edge.Weight, edge.Width, edge.Height, edge.LabelOffset, edge.LabelPos);
+		}
+
+		return g;
+	}
+
+	/// <summary>
+	/// The empty layout graph of <see cref="BuildLayoutGraph"/>, for a caller that adds the nodes and edges itself with
+	/// <see cref="AddNode"/> and <see cref="AddEdge"/>, in the order <see cref="BuildLayoutGraph"/> takes them.
+	/// </summary>
+	public static LayoutGraph StartLayoutGraph(DagreOptions options, UniqueIds? ids = null, LayoutCheck? check = null, DagreScratch? scratch = null)
+	{
 		var label = new GraphLabel
 		{
 			RankDir = options.RankDir ?? "tb",
@@ -24,37 +46,52 @@ internal static class DagreLayout
 			Acyclicer = options.Acyclicer,
 			Ranker = options.Ranker,
 		};
-		var g = new LayoutGraph(label, ids ?? new UniqueIds()) { Check = check ?? LayoutCheck.None };
+		scratch ??= DagreScratch.Unpooled();
+		scratch.Start();
+		var g = scratch.LayoutGraph(label, ids ?? scratch.Ids(), multigraph: true, compound: true, check ?? LayoutCheck.None);
 		g.Check.Now();
-
-		foreach (var node in input.Nodes)
-		{
-			g.Check.Tick();
-			var v = g.SetNode(node.Id, new LayoutNode { Width = node.Width, Height = node.Height });
-			g.SetParent(v, node.Parent is null ? Graph<LayoutNode, LayoutEdge>.Root : g.EnsureNode(node.Parent));
-		}
-
-		foreach (var edge in input.Edges)
-		{
-			g.Check.Tick();
-			g.SetEdge(g.EnsureNode(edge.V), g.EnsureNode(edge.W), new LayoutEdge
-			{
-				MinLen = edge.MinLen,
-				Weight = edge.Weight,
-				Width = edge.Width,
-				Height = edge.Height,
-				LabelOffset = edge.LabelOffset,
-				LabelPos = edge.LabelPos,
-			}, edge.Name);
-		}
-
 		return g;
 	}
 
-	/// <summary>dagre's <c>layout</c> without <c>updateInputGraph</c>: the laid out graph, whose nodes and edges have the input's names.</summary>
-	public static LayoutGraph Run(DagreInput input, LayoutCheck? check = null)
+	/// <summary>Adds a node of the input, and its parent when it has one and the parent is not in the graph yet.</summary>
+	/// <returns>The node's handle.</returns>
+	public static int AddNode(LayoutGraph g, string id, string? parent, double width, double height)
 	{
-		var g = BuildLayoutGraph(input, check: check);
+		var v = g.SetNode(id, new LayoutNode { Width = width, Height = height });
+		g.SetParent(v, parent is null ? Graph<LayoutNode, LayoutEdge>.Root : g.EnsureNode(parent));
+		return v;
+	}
+
+	/// <summary>Adds an edge of the input between two nodes of the graph.</summary>
+	public static void AddEdge(
+		LayoutGraph g,
+		int v,
+		int w,
+		string? name,
+		double minLen = 1,
+		double weight = 1,
+		double width = 0,
+		double height = 0,
+		double labelOffset = 10,
+		string labelPos = "r") =>
+		g.SetEdge(v, w, new LayoutEdge
+		{
+			MinLen = minLen,
+			Weight = weight,
+			Width = width,
+			Height = height,
+			LabelOffset = labelOffset,
+			LabelPos = labelPos,
+		}, name);
+
+	/// <summary>dagre's <c>layout</c> without <c>updateInputGraph</c>: the laid out graph, whose nodes and edges have the input's names.</summary>
+	/// <param name="scratch">The buffers the layout uses, or <c>null</c> for new ones. The graph stays valid until the next layout with them.</param>
+	public static LayoutGraph Run(DagreInput input, LayoutCheck? check = null, DagreScratch? scratch = null) =>
+		Run(BuildLayoutGraph(input, check: check, scratch: scratch));
+
+	/// <summary>Runs every phase on a graph <see cref="StartLayoutGraph"/> started, and returns it.</summary>
+	public static LayoutGraph Run(LayoutGraph g)
+	{
 		RunRankPhases(g);
 		RunOrderPhases(g);
 		RunPositionPhases(g);

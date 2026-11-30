@@ -28,29 +28,40 @@ internal static class Order
 			upLayerGraphs.Add(LayerGraph.Build(g, nodesByRank[(int)rank], rank, inEdges: false));
 		}
 
-		var layering = InitOrder(g);
-		AssignOrder(g, layering);
+		InitOrder(g);
 
 		var bestCC = double.PositiveInfinity;
 		int[][]? best = null;
+		int[][]? spare = null;
+		var crossingsAtLeastZero = WeightsAtLeastZero(g);
 
 		for (int i = 0, lastBest = 0; lastBest < 4; ++i, ++lastBest)
 		{
 			g.Check.Now();
-			SweepLayerGraphs(i % 2 == 1 ? downLayerGraphs : upLayerGraphs, i % 4 >= 2);
+			SweepLayerGraphs(g.Scratch, i % 2 == 1 ? downLayerGraphs : upLayerGraphs, i % 4 >= 2);
 
-			layering = Util.BuildLayerMatrix(g);
+			// Nothing writes to a layer matrix once it is built, so the best one is kept as it is, where dagre copies it.
+			// A matrix that is not the best is filled again by the next sweep.
+			var layering = Util.BuildLayerMatrix(g, spare);
 			var cc = CrossCount(g, layering);
 			if (cc < bestCC)
 			{
 				lastBest = 0;
-				best = new int[layering.Length][];
-				for (var r = 0; r < layering.Length; r++)
-				{
-					best[r] = (int[])layering[r].Clone();
-				}
-
+				spare = best;
+				best = layering;
 				bestCC = cc;
+
+				// No later sweep can count fewer than 0 crossings, so none would replace this one. A sweep changes only
+				// the orders of the nodes on the ranks, which AssignOrder sets from the best layering, so ending here
+				// gives the same result.
+				if (cc == 0 && crossingsAtLeastZero)
+				{
+					break;
+				}
+			}
+			else
+			{
+				spare = layering;
 			}
 		}
 
@@ -58,58 +69,60 @@ internal static class Order
 	}
 
 	/// <summary>
-	/// dagre's <c>initOrder</c>, from Gansner et al., "A Technique for Drawing Directed Graphs". A depth-first search
-	/// from the leaf nodes in rank order puts each node at the end of its rank when it first reaches it.
+	/// dagre's <c>initOrder</c>, from Gansner et al., "A Technique for Drawing Directed Graphs", and the
+	/// <c>assignOrder</c> of its result. A depth-first search from the leaf nodes in rank order puts each node at the end
+	/// of its rank when it first reaches it.
 	/// </summary>
-	public static int[][] InitOrder(LayoutGraph g)
+	public static void InitOrder(LayoutGraph g)
 	{
-		var simpleNodes = Array.FindAll(g.Nodes(), v => !g.HasChildren(v));
+		var scratch = g.Scratch.Order;
+		var nodes = g.Nodes();
+		var simpleNodes = scratch.Keys(nodes.Length);
+		var count = 0;
 		var maxRank = double.NaN;
-		foreach (var v in simpleNodes)
+		foreach (var v in nodes)
 		{
+			if (g.HasChildren(v))
+			{
+				continue;
+			}
+
 			var rank = g.Node(v).Rank;
+			simpleNodes[count] = (rank, count, v);
+			count++;
 			if (!double.IsNaN(rank) && (double.IsNaN(maxRank) || rank > maxRank))
 			{
 				maxRank = rank;
 			}
 		}
 
-		var layers = new List<int>[double.IsNaN(maxRank) ? 0 : (int)maxRank + 1];
-		for (var i = 0; i < layers.Length; i++)
-		{
-			layers[i] = [];
-		}
-
-		var visited = new HashSet<int>();
+		var next = scratch.Counters(double.IsNaN(maxRank) ? 0 : (int)maxRank + 1);
+		var visited = scratch.Visited(g.NodeHandleCount);
 
 		void Dfs(int v)
 		{
-			if (!visited.Add(v))
+			if (visited[v])
 			{
 				return;
 			}
 
+			visited[v] = true;
 			g.Check.Tick();
-			layers[(int)g.Node(v).Rank].Add(v);
+			var node = g.Node(v);
+			node.Order = next[(int)node.Rank]++;
 			foreach (var w in g.Successors(v))
 			{
 				Dfs(w);
 			}
 		}
 
-		// lodash's sortBy on the rank, which is stable.
-		foreach (var v in simpleNodes.OrderBy(v => g.Node(v).Rank))
+		// lodash's sortBy on the rank, which is stable, as LINQ's OrderBy gave it: NaN first, then by rank, then by place.
+		var sorted = simpleNodes.AsSpan(0, count);
+		sorted.Sort(static (a, b) => a.Rank.CompareTo(b.Rank) is var byRank and not 0 ? byRank : a.Index.CompareTo(b.Index));
+		foreach (var (_, _, v) in sorted)
 		{
 			Dfs(v);
 		}
-
-		var result = new int[layers.Length][];
-		for (var i = 0; i < layers.Length; i++)
-		{
-			result[i] = [.. layers[i]];
-		}
-
-		return result;
 	}
 
 	/// <summary>
@@ -129,29 +142,54 @@ internal static class Order
 
 	private static double TwoLayerCrossCount(LayoutGraph g, int[] northLayer, int[] southLayer)
 	{
-		var southPos = new Dictionary<int, int>(southLayer.Length);
+		var scratch = g.Scratch.Order;
+		var southPos = scratch.SouthPositionsFor(g.NodeHandleCount);
 		for (var i = 0; i < southLayer.Length; i++)
 		{
-			southPos[southLayer[i]] = i;
+			if (southLayer[i] >= 0)
+			{
+				southPos[southLayer[i]] = i;
+			}
 		}
 
 		// An edge whose head is not on the south layer has no position. dagre sorts it last and it adds nothing.
-		var southEntries = new List<(int Pos, double Weight)>();
-		var entries = new List<(int Pos, double Weight)>();
+		var southEntries = scratch.SouthEntries;
+		var entries = scratch.NodeEntries;
+		southEntries.Clear();
 		foreach (var v in northLayer)
 		{
 			g.Check.Tick();
 			entries.Clear();
 			foreach (var e in g.OutEdges(v))
 			{
-				if (southPos.TryGetValue(g.EdgeW(e), out var pos))
+				if (southPos[g.EdgeW(e)] is var pos and >= 0)
 				{
 					entries.Add((pos, g.Edge(e).Weight));
 				}
 			}
 
 			// lodash's sortBy on the position, which is stable.
-			southEntries.AddRange(entries.OrderBy(entry => entry.Pos));
+			for (var i = 1; i < entries.Count; i++)
+			{
+				var entry = entries[i];
+				var j = i;
+				for (; j > 0 && entries[j - 1].Pos > entry.Pos; j--)
+				{
+					entries[j] = entries[j - 1];
+				}
+
+				entries[j] = entry;
+			}
+
+			southEntries.AddRange(entries);
+		}
+
+		foreach (var v in southLayer)
+		{
+			if (v >= 0)
+			{
+				southPos[v] = -1;
+			}
 		}
 
 		var firstIndex = 1;
@@ -162,7 +200,7 @@ internal static class Order
 
 		var treeSize = (2 * firstIndex) - 1;
 		firstIndex -= 1;
-		var tree = new double[treeSize];
+		var tree = scratch.TreeFor(treeSize);
 
 		double cc = 0;
 		foreach (var (pos, weight) in southEntries)
@@ -188,9 +226,24 @@ internal static class Order
 		return cc;
 	}
 
-	private static void SweepLayerGraphs(List<LayerGraph> layerGraphs, bool biasRight)
+	/// <summary>Whether no edge weight is below 0, so that no crossing count is. A NaN weight counts NaN, which is not below 0 either.</summary>
+	private static bool WeightsAtLeastZero(LayoutGraph g)
 	{
-		var cg = new ConstraintGraph();
+		foreach (var e in g.Edges())
+		{
+			if (g.Edge(e).Weight < 0)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static void SweepLayerGraphs(DagreScratch dagreScratch, List<LayerGraph> layerGraphs, bool biasRight)
+	{
+		var cg = dagreScratch.Constraints();
+		var scratch = dagreScratch.Order;
 		foreach (var lg in layerGraphs)
 		{
 			lg.Check.Tick();
@@ -200,21 +253,22 @@ internal static class Order
 				continue;
 			}
 
-			var sorted = SortSubgraph.Run(lg, root, cg, biasRight);
+			scratch.StartRank(lg.NodeHandleCount);
+			var sorted = SortSubgraph.Run(lg, root, cg, biasRight, scratch);
 			for (var i = 0; i < sorted.Vs.Count; i++)
 			{
 				lg.Check.Tick();
 				lg.Node(sorted.Vs[i]).Shared!.Order = i;
 			}
 
-			AddSubgraphConstraints(lg, cg, sorted.Vs);
+			AddSubgraphConstraints(lg, cg, sorted.Vs, scratch.PreviousChild);
 		}
 	}
 
 	/// <summary>dagre's <c>addSubgraphConstraints</c>: keeps sibling clusters in the order this rank gave them.</summary>
-	private static void AddSubgraphConstraints(LayerGraph g, ConstraintGraph cg, List<int> vs)
+	private static void AddSubgraphConstraints(LayerGraph g, ConstraintGraph cg, List<int> vs, Dictionary<int, int> prev)
 	{
-		var prev = new Dictionary<int, int>();
+		prev.Clear();
 		var rootPrev = Graph<LayerNode, LayerEdge>.Root;
 
 		foreach (var v in vs)

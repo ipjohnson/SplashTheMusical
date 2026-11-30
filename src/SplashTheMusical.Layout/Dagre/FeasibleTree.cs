@@ -125,7 +125,7 @@ internal sealed class SpanningTree
 	public SpanningTree(LayoutGraph g)
 	{
 		_g = g;
-		Graph = new(directed: false) { Check = g.Check };
+		Graph = g.Scratch.Tree(g.Check);
 		_handles = new int[g.NodeHandleCount];
 		Array.Fill(_handles, -1);
 	}
