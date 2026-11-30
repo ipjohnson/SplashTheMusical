@@ -68,7 +68,7 @@ if (unknown.length) {
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })
-const { browser, stageOf, rasterize, similarity, sideBySide } = await openPage()
+const { browser, stageOf, rasterize, similarity, sideBySide } = await openPage({ fullSize: true })
 const lines = []
 const failures = []
 const counts = { pass: 0, fail: 0, listed: 0, stale: 0, 'not drawn': 0 }

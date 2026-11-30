@@ -1,65 +1,65 @@
-# Chromium's baseline of the first character of each text and tspan with an id in cases.txt. Written by tools/oracle/text-fixture.mjs
+# Chromium's baseline and start y of the first character of each text and tspan with an id in cases.txt. Written by tools/oracle/text-fixture.mjs
 # HeadlessChrome/157.0.8103.78
-sequence-message	t	60.2188
-sequence-note	t	57.7031
-sequence-note	s	57.7031
-sequence-by-tspan	t	53.5000
-sequence-by-tspan	s	53.5000
-sequence-message-no-align	t	56.0000
-c4-line	s	49.5000
-c4-line-small	s	61.5000
-c4-boundary	o1	16.0000
-c4-boundary	i1	16.0000
-c4-boundary	o2	33.6000
-c4-boundary	i2	33.6000
-gantt-tick-bottom	t	13.0000
-gantt-tick-top	t	-3.0000
-gantt-section-title	t	58.5000
-gantt-section-title	s1	58.5000
-gantt-section-title	s2	69.5000
-gantt-section-title	s3	80.5000
-gantt-section-title-one	t	64.0000
-gantt-section-title-one	s1	64.0000
-quadrant-middle	t	4.2188
-quadrant-hanging	t	14.4063
-xychart-before-edge	t	13.0000
-xychart-data-auto	t	50.0000
-xychart-data-hanging	t	57.2031
-zenuml-central	t	25.5000
-flowchart-plain	t	20.0000
-flowchart-plain	s	37.6000
-value-alphabetic	t	50.0000
-value-ideographic	t	47.0000
-value-middle	t	54.2188
-value-central	t	55.5000
-value-mathematical	t	57.0000
-value-hanging	t	61.2031
-value-text-before-edge	t	64.0000
-value-text-after-edge	t	47.0000
-value-text-top	t	50.0000
-value-text-bottom	t	50.0000
-value-invalid	t	50.0000
-value-central-large	t	62.5000
-value-middle-small	t	52.3750
-alignment-on-text	t	55.5000
-alignment-central-on-tspan	t	50.0000
-alignment-central-on-tspan	s	55.5000
-alignment-middle-on-tspan	t	50.0000
-alignment-middle-on-tspan	s	54.2188
-alignment-hanging-on-tspan	t	50.0000
-alignment-hanging-on-tspan	s	61.2031
-inherited-from-g	t	55.5000
-tspan-own-baseline	t	55.5000
-tspan-own-baseline	s	81.2031
-tspan-font-size	t	55.5000
-tspan-font-size	s	82.5000
-dy-moves-later-lines	t	20.0000
-dy-moves-later-lines	s1	44.0000
-dy-moves-later-lines	s2	44.0000
-dy-moves-later-lines	s3	54.0000
-dy-tspan-overrides-text	t	25.0000
-dy-tspan-overrides-text	s	25.0000
-y-tspan-keeps-text-dy	t	52.0000
-y-tspan-keeps-text-dy	s	52.0000
-dy-em-from-rule-size	t	30.0000
-bold-central	t	55.5000
+sequence-message	t	60.2188	56.0000
+sequence-note	t	57.7031	54.0000
+sequence-note	s	57.7031	54.0000
+sequence-by-tspan	t	53.5000	48.0000
+sequence-by-tspan	s	53.5000	48.0000
+sequence-message-no-align	t	56.0000	56.0000
+c4-line	s	49.5000	43.0000
+c4-line-small	s	61.5000	56.0000
+c4-boundary	o1	16.0000	16.0000
+c4-boundary	i1	16.0000	16.0000
+c4-boundary	o2	33.6000	33.6000
+c4-boundary	i2	33.6000	33.6000
+gantt-tick-bottom	t	13.0000	13.0000
+gantt-tick-top	t	-3.0000	-3.0000
+gantt-section-title	t	58.5000	54.5000
+gantt-section-title	s1	58.5000	54.5000
+gantt-section-title	s2	69.5000	65.5000
+gantt-section-title	s3	80.5000	76.5000
+gantt-section-title-one	t	64.0000	60.0000
+gantt-section-title-one	s1	64.0000	60.0000
+quadrant-middle	t	4.2188	0.0000
+quadrant-hanging	t	14.4063	0.0000
+xychart-before-edge	t	13.0000	0.0000
+xychart-data-auto	t	50.0000	50.0000
+xychart-data-hanging	t	57.2031	50.0000
+zenuml-central	t	25.5000	20.0000
+flowchart-plain	t	20.0000	20.0000
+flowchart-plain	s	37.6000	37.6000
+value-alphabetic	t	50.0000	50.0000
+value-ideographic	t	47.0000	50.0000
+value-middle	t	54.2188	50.0000
+value-central	t	55.5000	50.0000
+value-mathematical	t	57.0000	50.0000
+value-hanging	t	61.2031	50.0000
+value-text-before-edge	t	64.0000	50.0000
+value-text-after-edge	t	47.0000	50.0000
+value-text-top	t	50.0000	50.0000
+value-text-bottom	t	50.0000	50.0000
+value-invalid	t	50.0000	50.0000
+value-central-large	t	62.5000	50.0000
+value-middle-small	t	52.3750	50.0000
+alignment-on-text	t	55.5000	50.0000
+alignment-central-on-tspan	t	50.0000	50.0000
+alignment-central-on-tspan	s	55.5000	50.0000
+alignment-middle-on-tspan	t	50.0000	50.0000
+alignment-middle-on-tspan	s	54.2188	50.0000
+alignment-hanging-on-tspan	t	50.0000	50.0000
+alignment-hanging-on-tspan	s	61.2031	50.0000
+inherited-from-g	t	55.5000	50.0000
+tspan-own-baseline	t	55.5000	50.0000
+tspan-own-baseline	s	81.2031	70.0000
+tspan-font-size	t	55.5000	50.0000
+tspan-font-size	s	82.5000	74.0000
+dy-moves-later-lines	t	20.0000	20.0000
+dy-moves-later-lines	s1	44.0000	44.0000
+dy-moves-later-lines	s2	44.0000	44.0000
+dy-moves-later-lines	s3	54.0000	54.0000
+dy-tspan-overrides-text	t	25.0000	25.0000
+dy-tspan-overrides-text	s	25.0000	25.0000
+y-tspan-keeps-text-dy	t	52.0000	52.0000
+y-tspan-keeps-text-dy	s	52.0000	52.0000
+dy-em-from-rule-size	t	30.0000	30.0000
+bold-central	t	55.5000	50.0000

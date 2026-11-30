@@ -23,11 +23,16 @@ public class TextBaselineTests
 		var problems = new List<string>();
 		var compared = 0;
 		var cases = Cases();
-		foreach (var (name, id, expected) in Expected())
+		foreach (var (name, id, baseline, unshifted) in Expected())
 		{
 			var markup = cases[name];
 			var svg = Render(markup);
 			var actual = FlutterBaseline(svg, markup, id);
+
+			// Chromium paints a tspan's characters on its unshifted baseline rounded to a whole pixel, then shifted, as
+			// painted.txt shows.
+			var shift = baseline - unshifted;
+			var expected = InTspan(markup, id) && Math.Abs(shift) > Tolerance ? Math.Floor(unshifted + 0.5) + shift : baseline;
 			if (Math.Abs(actual - expected) > Tolerance)
 			{
 				problems.Add($"{name} {id}: Chromium {expected}, STM {actual}\n  {svg}");
@@ -37,6 +42,35 @@ public class TextBaselineTests
 		}
 
 		Verify(() => compared >= 60);
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	public void EachLineIsPaintedOnChromiumsPixel()
+	{
+		var problems = new List<string>();
+		var compared = 0;
+		foreach (var line in File.ReadLines(Path.Combine(TextFolder, "painted.txt")).Where(l => !l.StartsWith('#')))
+		{
+			var p = line.Split('\t');
+			var font = $"""x="20" font-size="{p[1]}" font-weight="{p[2]}" """;
+			var y = double.Parse(p[3], CultureInfo.InvariantCulture);
+			var markup = p[4] switch
+			{
+				"text" => $"""<text id="l" {font} y="{p[3]}" dominant-baseline="{p[0]}">Database Server</text>""",
+				"tspan" => $"""<text {font} y="{JsNumber.ToString(y - 3)}" dominant-baseline="{p[0]}"><tspan id="l" x="20" dy="3">Database Server</tspan></text>""",
+				_ => $"""<text {font} y="{JsNumber.ToString(y - 3)}"><tspan id="l" x="20" dy="3" alignment-baseline="{p[0]}">Database Server</tspan></text>""",
+			};
+			var actual = Math.Floor(FlutterBaseline(Render(markup), markup, "l") + 0.5);
+			if (p[5] != JsNumber.ToString(actual))
+			{
+				problems.Add($"{line}: STM {actual}");
+			}
+
+			compared++;
+		}
+
+		Verify(() => compared >= 50);
 		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
 	}
 
@@ -195,6 +229,18 @@ public class TextBaselineTests
 		throw new InvalidOperationException(id);
 	}
 
+	// Whether the first character of the element with the id is in a tspan.
+	private static bool InTspan(string markup, string id)
+	{
+		var element = XElement.Parse("<svg>" + markup + "</svg>").Descendants().First(e => (string?)e.Attribute("id") == id);
+		while (element.FirstNode is XElement first)
+		{
+			element = first;
+		}
+
+		return element.Name.LocalName == "tspan";
+	}
+
 	private static double Y(XElement element) => double.Parse((string)element.Attribute("y")!, CultureInfo.InvariantCulture);
 
 	private static string Render(string markup, ITextMeasurer? measurer = null, SvgOutput? output = null)
@@ -241,11 +287,11 @@ public class TextBaselineTests
 			.Select(l => l[5..].Split('\t'))
 			.ToDictionary(p => p[0].Trim(), p => p[1], StringComparer.Ordinal);
 
-	private static IEnumerable<(string Name, string Id, double Y)> Expected() =>
+	private static IEnumerable<(string Name, string Id, double Baseline, double Unshifted)> Expected() =>
 		File.ReadLines(Path.Combine(TextFolder, "baselines.txt"))
 			.Where(l => !l.StartsWith('#'))
 			.Select(l => l.Split('\t'))
-			.Select(p => (p[0], p[1], double.Parse(p[2], CultureInfo.InvariantCulture)));
+			.Select(p => (p[0], p[1], double.Parse(p[2], CultureInfo.InvariantCulture), double.Parse(p[3], CultureInfo.InvariantCulture)));
 
 	private sealed class NoXHeight : ITextMeasurer
 	{

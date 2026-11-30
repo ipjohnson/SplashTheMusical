@@ -66,7 +66,11 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 		output.RemoveAll(static a => a.Key is "y" or "dy" or "font-family");
 
 		var position = _placed ? _y : (_pendingY ?? _y) + (_pendingDy ?? 0);
-		var y = position + Shift(element);
+		var shift = Shift(element);
+
+		// Chromium paints a tspan's characters on a baseline it rounds to a whole pixel before it shifts it, and a text's
+		// own characters on the shifted baseline it rounds after.
+		var y = (!isText && shift != 0 ? Math.Floor(position + 0.5) : position) + shift;
 		if (holdsText)
 		{
 			(_y, _pendingY, _pendingDy, _placed) = (position, null, null, true);

@@ -24,8 +24,10 @@ export const pageFiles = () => [
 ]
 
 // The page serves only the bundled font from a made-up origin, as facts.mjs's page does, so every SVG is drawn in the
-// font the oracle measured it in and a run never reaches the network.
-export async function openPage() {
+// font the oracle measured it in and a run never reaches the network. With fullSize, a stage is the SVG's own size,
+// not scaled down to maxSide, because Chromium rounds a font's ascent and descent in device pixels and a scaled stage
+// moves a dominant-baseline by up to half a pixel.
+export async function openPage({ fullSize = false } = {}) {
 	const origin = 'http://oracle.invalid'
 	const browser = await puppeteer.launch({ headless: 'shell' })
 	const page = await browser.newPage()
@@ -74,16 +76,20 @@ export async function openPage() {
 		}, svg)
 	}
 
-	// The stage of a case: the size of an SVG, scaled down so its longer side is at most maxSide.
+	// The stage of a case: the size of an SVG, scaled down so its longer side is at most maxSide unless fullSize.
 	async function stageOf(svg) {
 		const size = (await sizeOf(svg)) ?? { width: 1, height: 1 }
-		const scale = Math.min(1, maxSide / Math.max(size.width, size.height, 1))
+		const scale = fullSize ? 1 : Math.min(1, maxSide / Math.max(size.width, size.height, 1))
 		return { width: Math.max(1, Math.round(size.width * scale)), height: Math.max(1, Math.round(size.height * scale)) }
 	}
 
 	// Draws an SVG to fill a width by height stage, keeping its aspect ratio, and screenshots the stage as a PNG. With
 	// still, every element gets filter: none and animation: none as inline !important styles, which win over any rule.
 	async function rasterize(svg, width, height, { still = false } = {}) {
+		const viewport = page.viewport()
+		if (width > viewport.width || height > viewport.height) {
+			await page.setViewport({ width: Math.max(viewport.width, width), height: Math.max(viewport.height, height), deviceScaleFactor: 1 })
+		}
 		await page.evaluate((svg, width, height, still) => {
 			const stage = document.getElementById('stage')
 			stage.style.width = width + 'px'
