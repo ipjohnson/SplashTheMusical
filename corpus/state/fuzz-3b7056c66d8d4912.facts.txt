@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b7056c66d8d4912
+accept	no
+# error No such shape: undefined. Please check your syntax.
