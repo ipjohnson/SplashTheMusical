@@ -229,36 +229,71 @@ internal static class FlowchartRenderer
 	/// </summary>
 	private static void WriteMarkerAttributes(SvgWriter svg, ImmutableArray<MarkerAttribute> attributes, FlowchartStyle style, ColoredMarker? color)
 	{
-		var written = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var attribute in attributes.Where(a => a.IsStyle).Concat(attributes.Where(a => !a.IsStyle)))
+		// The styles go first, then the attributes, each name once.
+		foreach (var styles in (ReadOnlySpan<bool>)[true, false])
 		{
-			if (written.Contains(attribute.Name)
-				|| (!attribute.IsStyle && color is not null && (attribute.Name == "stroke" || (color.Fill && attribute.Name == "fill"))))
+			for (var i = 0; i < attributes.Length; i++)
 			{
-				continue;
-			}
+				var attribute = attributes[i];
+				if (attribute.IsStyle != styles
+					|| Written(attributes, i, styles)
+					|| (!attribute.IsStyle && color is not null && (attribute.Name == "stroke" || (color.Fill && attribute.Name == "fill"))))
+				{
+					continue;
+				}
 
-			var value = attribute.Theme switch
-			{
-				MarkerThemeValue.MainBackground => style.NodeFill ?? attribute.Value,
-				MarkerThemeValue.TransitionColor => style.LineColor ?? attribute.Value,
-				_ => attribute.Value,
-			};
-			WriteChecked(svg, attribute.Name, value);
-			written.Add(attribute.Name);
+				var value = attribute.Theme switch
+				{
+					MarkerThemeValue.MainBackground => style.NodeFill ?? attribute.Value,
+					MarkerThemeValue.TransitionColor => style.LineColor ?? attribute.Value,
+					_ => attribute.Value,
+				};
+				WriteChecked(svg, attribute.Name, value);
+			}
 		}
 
 		if (color is not null)
 		{
-			if (!written.Contains("stroke"))
+			if (!Has(attributes, "stroke", color))
 			{
 				Paint(svg, "stroke", color.Color);
 			}
 
-			if (color.Fill && !written.Contains("fill"))
+			if (color.Fill && !Has(attributes, "fill", color))
 			{
 				Paint(svg, "fill", color.Color);
 			}
+		}
+
+		// Whether an attribute of the same name was written before the one at index: a style before it, or one of its own
+		// kind earlier in the list.
+		static bool Written(ImmutableArray<MarkerAttribute> attributes, int index, bool styles)
+		{
+			var name = attributes[index].Name;
+			for (var j = 0; j < attributes.Length; j++)
+			{
+				var other = attributes[j];
+				if (other.Name == name && (styles ? other.IsStyle && j < index : other.IsStyle || j < index))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// Whether the loop above wrote the name: a style, or an attribute the colour does not replace.
+		static bool Has(ImmutableArray<MarkerAttribute> attributes, string name, ColoredMarker color)
+		{
+			foreach (var attribute in attributes)
+			{
+				if (attribute.Name == name && (attribute.IsStyle || !(attribute.Name == "stroke" || (color.Fill && attribute.Name == "fill"))))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 	}
 

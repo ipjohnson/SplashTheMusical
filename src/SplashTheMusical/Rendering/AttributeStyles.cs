@@ -362,6 +362,13 @@ internal sealed class AttributeStyles
 
 	private ComputedStyle Compute(ComputedStyle parent)
 	{
+		// An element the cascade gives nothing inherits every value, so it shares its parent's style, which nothing
+		// changes once computed.
+		if (!AnySpecified())
+		{
+			return parent;
+		}
+
 		var style = parent.Copy();
 		if (Specified(Property.Color))
 		{
@@ -421,14 +428,48 @@ internal sealed class AttributeStyles
 			style.DashOffset = IsInitial(value) ? 0 : Length(value, style.FontSize) ?? parent.DashOffset;
 		}
 
+		// The copy holds the parent's written values, which stand while the values they are written from are the parent's.
 		style.WrittenFill = style.Fill.Text;
-		style.WrittenFillOpacity = CssText.Number(style.FillOpacity * style.Fill.Alpha);
+		if (style.FillOpacity * style.Fill.Alpha != parent.FillOpacity * parent.Fill.Alpha)
+		{
+			style.WrittenFillOpacity = CssText.Number(style.FillOpacity * style.Fill.Alpha);
+		}
+
 		style.WrittenStroke = style.Stroke.Text;
-		style.WrittenStrokeOpacity = CssText.Number(style.StrokeOpacity * style.Stroke.Alpha);
-		style.WrittenDashes = style.DashText ?? FoldDashes(style.Dashes, style.DashOffset);
-		style.WrittenFontSize = CssText.Number(style.FontSize);
-		style.WrittenFontWeight = CssText.Number(style.FontWeight);
+		if (style.StrokeOpacity * style.Stroke.Alpha != parent.StrokeOpacity * parent.Stroke.Alpha)
+		{
+			style.WrittenStrokeOpacity = CssText.Number(style.StrokeOpacity * style.Stroke.Alpha);
+		}
+
+		if (style.DashText is not null || !ReferenceEquals(style.Dashes, parent.Dashes) || style.DashOffset != parent.DashOffset || parent.DashText is not null)
+		{
+			style.WrittenDashes = style.DashText ?? FoldDashes(style.Dashes, style.DashOffset);
+		}
+
+		if (style.FontSize != parent.FontSize)
+		{
+			style.WrittenFontSize = CssText.Number(style.FontSize);
+		}
+
+		if (style.FontWeight != parent.FontWeight)
+		{
+			style.WrittenFontWeight = CssText.Number(style.FontWeight);
+		}
+
 		return style;
+	}
+
+	private bool AnySpecified()
+	{
+		foreach (var value in _values)
+		{
+			if (value is not null && !Inherits(value))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	// Each inherited value is written where the cascade set it, and where what the viewer would inherit differs from it.
@@ -446,16 +487,16 @@ internal sealed class AttributeStyles
 			_outputs[(int)Property.FontWeight] = Value(Property.FontWeight) is "normal" or "bold" ? Value(Property.FontWeight) : style.WrittenFontWeight;
 		}
 
-		Simple(Property.StrokeWidth, "1", value => Length(value, style.FontSize) is { } width ? CssText.Number(width) : value);
-		Simple(Property.StrokeLinecap, "butt", value => value);
-		Simple(Property.StrokeLinejoin, "miter", value => value);
-		Simple(Property.StrokeMiterlimit, "4", value => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
-		Simple(Property.FillRule, "nonzero", value => value);
-		Simple(Property.Opacity, "1", value => Alpha(value) is { } number ? CssText.Number(number) : value);
-		Simple(Property.TextAnchor, "start", value => value);
-		Simple(Property.TextDecoration, "none", value => value);
-		Simple(Property.Display, "inline", value => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
-		Simple(Property.Visibility, "visible", value => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
+		Simple(Property.StrokeWidth, "1", static (value, fontSize) => Length(value, fontSize) is { } width ? CssText.Number(width) : value, style.FontSize);
+		Simple(Property.StrokeLinecap, "butt", static (value, _) => value);
+		Simple(Property.StrokeLinejoin, "miter", static (value, _) => value);
+		Simple(Property.StrokeMiterlimit, "4", static (value, _) => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
+		Simple(Property.FillRule, "nonzero", static (value, _) => value);
+		Simple(Property.Opacity, "1", static (value, _) => Alpha(value) is { } number ? CssText.Number(number) : value);
+		Simple(Property.TextAnchor, "start", static (value, _) => value);
+		Simple(Property.TextDecoration, "none", static (value, _) => value);
+		Simple(Property.Display, "inline", static (value, _) => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
+		Simple(Property.Visibility, "visible", static (value, _) => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
 		foreach (var property in InheritedSimple)
 		{
 			if (Specified(property))
@@ -485,12 +526,12 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		void Simple(Property property, string? initial, Func<string, string> convert)
+		void Simple(Property property, string? initial, Func<string, double, string> convert, double fontSize = 0)
 		{
 			if (Specified(property))
 			{
 				var value = Value(property)!;
-				_outputs[(int)property] = IsInitial(value) ? initial : convert(value);
+				_outputs[(int)property] = IsInitial(value) ? initial : convert(value, fontSize);
 			}
 		}
 	}
