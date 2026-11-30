@@ -10,7 +10,6 @@ return args switch
 	["compare", var committed, var run] => Comparison.Run(committed, run, Console.Out),
 	["budget", var baseline, var run, .. var rest] => Budget.Run(baseline, run, StmBenchmarks.Measured, Console.Out, rest.Contains("--paired") ? PairedRuns.Measure : null),
 	["dagre", .. var rest] => Dagre(Option(rest, "--out") ?? "docs/benchmarks/dagre.md", Jobs(rest)),
-	["style-memory", .. var rest] => StyleMemory.Run(Console.Out, rest.Contains("--attributes"), rest.Contains("--config")),
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
 	_ => Usage(),
 };
@@ -27,10 +26,7 @@ static int Usage()
 		                                            --paired times every row against Mermaider in alternating rounds of one
 		                                            process and judges the time by the median ratio instead of by the files
 		  dagre [--jobs JIT,AOT] [--out file]       run the dagre port on graphs of 10, 100 and 1,000 nodes and write its result file
-		  dagre-layout <nodes>                      lay out one generated graph of that many nodes and print the time
-		  style-memory [--attributes] [--config]    print the bytes a style cache keeps per entry of each type under the 11 themes;
-		                                            --config resolves the styles without drawing
-		STM_BENCH_CASES limits a run to the cases whose id contains it.
+		  dagre-layout <nodes>                      lay out one generated graph of that many nodes and print the time		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;
 }

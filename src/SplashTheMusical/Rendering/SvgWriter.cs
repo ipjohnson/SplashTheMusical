@@ -145,12 +145,17 @@ public sealed class SvgWriter
 		}
 
 		CloseStartTag();
-		var text = fragment.Text.AsSpan();
+		WriteScoped(fragment, svgId, AttributeEscapes);
+	}
+
+	private void WriteScoped(ScopedMarkup markup, string svgId, SearchValues<char> escapes)
+	{
+		var text = markup.Text.AsSpan();
 		var start = 0;
-		foreach (var offset in fragment.Holes)
+		foreach (var offset in markup.Holes)
 		{
 			_output.Write(text[start..offset]);
-			WriteEscaped(svgId, AttributeEscapes);
+			WriteEscaped(svgId, escapes);
 			start = offset;
 		}
 
@@ -435,16 +440,11 @@ public sealed class SvgWriter
 		var sheet = styles.Stylesheet;
 		CloseStartTag();
 		_output.Write("<style>"u8);
-		var text = sheet.Text.AsSpan();
-		var start = 0;
-		foreach (var offset in sheet.Holes)
+		foreach (var part in sheet.Parts)
 		{
-			_output.Write(text[start..offset]);
-			WriteEscaped(id, TextEscapes);
-			start = offset;
+			WriteScoped(part, id, TextEscapes);
 		}
 
-		_output.Write(text[start..]);
 		if (own.Count > 0)
 		{
 			WriteEscaped(StyleText(id, own), TextEscapes);

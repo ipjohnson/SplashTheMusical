@@ -309,14 +309,17 @@ holds the resolved config for one `MermaidStyleKey`: the diagram type, the site 
 config `PreambleConfig.Resolve` gives the document. `Mermaid` gets it from `RenderOptions.Styles` when the key is
 equal, and otherwise from its `IMermaidStyleCache`, by default a `MermaidStyleCache` of its own. `ConfigSite` computes
 what `ConfigMerge.Initialize` gives a site config once, and the site's theme only when a diagram uses it.
-`MermaidStyles` also makes, on first use, the shared stylesheet as a `ScopedMarkup`, the escaped UTF-8 that
-`SvgWriter.ScopeStyle` writes with the SVG's id left out, the rules compiled for the attribute output, the marker
-definitions `SvgWriter.RecordFragment` records, and the flowchart's `FlowchartStyle`. A render writes its own id into
-them with `SvgWriter.WriteStyle(MermaidStyles, ...)` and `WriteFragment`. `StyleCacheTests` in
+`MermaidStyleKey` holds the module that draws the type, compared by reference. `MermaidStyles` also makes, on first
+use, the stylesheet as a `ScopedStylesheet` of `ScopedMarkup` parts, the escaped UTF-8 that `SvgWriter.ScopeStyle`
+writes with the SVG's id left out, the rules compiled for the attribute output, the marker definitions
+`SvgWriter.RecordFragment` records, and the flowchart's `FlowchartStyle`. The parts before and after the type's own
+rules depend on the theme variables alone, and `ConfigSite.ThemeStylesheet` keeps them once per theme. A render writes
+its own id into them with `SvgWriter.WriteStyle(MermaidStyles, ...)` and `WriteFragment`. `StyleCacheTests` in
 `tests/SplashTheMusical.Tests` covers the cache, `StyleContentsTests` renders under two ids from one instance, and the
-one in `tests/SplashTheMusical.Conformance` draws every corpus case with and without it. `dotnet run --project
-tests/SplashTheMusical.Benchmarks -c Release -- style-memory [--attributes] [--config]` prints the bytes an entry keeps. [docs/render-performance.md](docs/render-performance.md) records the
-design.
+one in `tests/SplashTheMusical.Conformance` draws every corpus case with and without it. `StyleMemoryTests` walks what
+an entry holds with `RetainedSize` and fails when one holds more than 30 KB or a theme shares more than 75 KB;
+`STM_STYLE_MEMORY=<folder>` writes its report there. [docs/render-performance.md](docs/render-performance.md) records
+the design.
 
 The documentation site is VitePress in `site`, and [site/README.md](site/README.md) describes it. `mise run site-dev`
 serves it, `mise run site-build` builds it and `mise run site-test` tests `tools/site`. Its comparison section shows

@@ -35,7 +35,7 @@ After this step:
 | class-small | 309,000 | 768 | 48 | 192,352 | 20,272 | 30,640 | 64,920 |
 | pie-small | 48,120 | 408 | 48 | 6,456 | 18,928 | 5,850 | 16,430 |
 
-The 48 bytes are the `MermaidStyleKey` of the lookup. What is left that does not depend on the diagram is the next
+The 48 bytes are the `MermaidStyleKey` of the lookup, 56 since the second step added the module to it. What is left that does not depend on the diagram is the next
 step's: `FlowchartStyles.Rules` and the other modules' rules inside `layout`, the stylesheet, and its text in `rest`.
 A flowchart's `layout` is still 386 KB, of which the spike measured about 204 KB as `FlowchartStyles.Rules`.
 
@@ -71,9 +71,10 @@ resolved `MermaidConfig` now. A module reads it through `DiagramRenderContext.St
 is `Styles.Config`. Its public surface is the key, the diagram type and the config. The rule types stay internal, so
 the next step adds its contents without public API.
 
-`MermaidStyleKey` holds the inputs of the resolution: the diagram type, the site config with `MermaidOptions.LockedKeys`
-applied, the `IThemeProvider`, and the config `PreambleConfig.Resolve` gives the document's front matter and
-directives. The resolution is a pure function of them. The key compares the theme provider by reference and the two
+`MermaidStyleKey` holds the inputs of the resolution: the diagram type, the module that draws it, the site config with
+`MermaidOptions.LockedKeys` applied, the `IThemeProvider`, and the config `PreambleConfig.Resolve` gives the document's
+front matter and directives. The resolution, and the rules and markers the styles make from it, are a pure function of
+them. The key compares the module and the theme provider by reference and the two
 configs by value, and hashes them once when it is made. A document without config of its own gets the shared empty
 mapping `PreambleConfig.None`, and the instance's site config is held by one `ConfigSite`, so the common lookup
 compares references only.
@@ -99,7 +100,7 @@ immutable inputs and publishes each entry atomically.
 
 | Call | What it does besides drawing |
 |---|---|
-| A document without config, after the first of its type | Makes a 48-byte key and finds it by reference comparisons |
+| A document without config, after the first of its type | Makes a 56-byte key and finds it by reference comparisons |
 | A document with front matter config or a directive, after the first | Merges its preamble config with `PreambleConfig.Resolve`, hashes it and compares it by value with the cached key's |
 | The first of a type and config | Resolves the config, about 155 KB to 260 KB for a small diagram |
 | A call with `RenderOptions.SiteConfig` | Copies the site config when `LockedKeys` is set, hashes it and compares it by value. On a hit nothing else, 624 bytes for a site config of two keys. On a miss the site is initialized and the config resolved |
@@ -118,7 +119,7 @@ Each can be reversed while the packages are alpha, at the cost its row gives.
 |---:|---|---|---|
 | 1 | The names | `MermaidStyles`, `MermaidStyleKey`, `IMermaidStyleCache`, `MermaidStyleCache`, `Mermaid.ResolveStyles`, `RenderOptions.Styles` and `DiagramRenderContext.Styles` | A rename in one pull request |
 | 2 | Where `ResolveStyles` lives | On `IMermaidRenderer`, so a host that gets `IMermaid` from dependency injection can call it | A host's own `IMermaidRenderer` must add the two methods. Moving them to `Mermaid` alone breaks callers of the interface |
-| 3 | What the key compares | The diagram type by value, the site config and the document's config by value, the theme provider by reference | Comparing the configs by reference would make a new but equal `SiteConfig` miss every time. Comparing the theme provider by value is not possible, because a provider is code |
+| 3 | What the key compares | The diagram type by value, the module that draws it by reference, the site config and the document's config by value, the theme provider by reference | Comparing the configs by reference would make a new but equal `SiteConfig` miss every time. Comparing the theme provider or the module by value is not possible, because each is code. Without the module in the key, two instances that share a cache or pass `RenderOptions.Styles` between them, with different modules for one type, would get each other's rules and markers. Instances with the core modules share entries, because `Mermaid.CoreModules` is one list |
 | 4 | Which entries `MermaidStyleCache` keeps without bound | Keys without `HasCallConfig`: one per diagram type for each site config and theme provider of the instances that share the cache | A host that shares one cache between instances with many site configs can use its own cache, or give each instance its own |
 | 5 | The bound and the eviction of the other entries | `DefaultCapacity` is 64. Adding one more evicts the key used longest ago, found by a scan of the 64 entries under a lock on the add path | Changing the number or the policy changes no API. An entry of the stylesheet output holds about 20 KB to 45 KB, so 64 entries hold about 3 MB |
 | 6 | Passed-in styles that do not fit | Ignored, and the render asks the cache | Throwing instead would break a host that passes the styles of one document to all its renders |
@@ -238,7 +239,7 @@ uses only the stylesheet output never makes them.
 `StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache: one resolution per type, shared entries for front
 matter that differs only in its title, passed-in styles that fit and that do not, a cache that keeps nothing, an equal
 `SiteConfig` on each call, eviction, `LockedKeys`, the theme provider in the key, a resolution that throws, many
-threads, and the 48 bytes of a hit. `StyleCacheTests` in `tests/SplashTheMusical.Conformance` draws every corpus case
+threads, the 56 bytes of a hit, and a host module of a core type getting entries of its own. `StyleCacheTests` in `tests/SplashTheMusical.Conformance` draws every corpus case
 from a cache every case before it filled, from no cache, with its own styles passed in, with another case's styles
 passed in, and with the site config passed on each call, and compares the SVG, also in the attribute output.
 `StyleContentsTests` in `tests/SplashTheMusical.Tests` renders a flowchart with `classDef`, `style` and `linkStyle`, a

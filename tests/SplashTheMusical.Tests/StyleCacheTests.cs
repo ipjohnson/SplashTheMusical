@@ -227,8 +227,26 @@ public class StyleCacheTests
 		var mermaid = new Mermaid();
 		var document = mermaid.Parse(Flowchart);
 
-		Allocations.ShouldAllocateExactly(48, () => mermaid.ResolveStyles("pie"));
-		Allocations.ShouldAllocateExactly(48, () => mermaid.ResolveStyles(document));
+		Allocations.ShouldAllocateExactly(56, () => mermaid.ResolveStyles("pie"));
+		Allocations.ShouldAllocateExactly(56, () => mermaid.ResolveStyles(document));
+	}
+
+	[Test]
+	public void AModuleAHostAddsGetsEntriesOfItsOwn()
+	{
+		var cache = new MermaidStyleCache();
+		var core = new Mermaid(styleCache: cache);
+		var hosted = new Mermaid(modules: [new SplashTheMusical.Diagrams.Pie.PieModule()], styleCache: cache);
+		var other = new Mermaid(styleCache: cache);
+
+		var coreStyles = core.ResolveStyles("pie");
+		var hostedStyles = hosted.ResolveStyles("pie");
+
+		Verify(() => !ReferenceEquals(coreStyles, hostedStyles));
+		Verify(() => !coreStyles.Key.Equals(hostedStyles.Key));
+		Verify(() => ReferenceEquals(coreStyles, other.ResolveStyles("pie")));
+		Verify(() => cache.Count == 2);
+		Verify(() => hosted.RenderSvg("pie\n  \"a\": 1\n", new RenderOptions { Styles = coreStyles }) == new Mermaid(modules: [new SplashTheMusical.Diagrams.Pie.PieModule()], styleCache: MermaidStyleCache.None).RenderSvg("pie\n  \"a\": 1\n"));
 	}
 
 	[Test]

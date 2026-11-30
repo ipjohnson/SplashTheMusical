@@ -35,7 +35,16 @@ internal static class MermaidStylesheet
 	{
 		ArgumentNullException.ThrowIfNull(config);
 		ArgumentNullException.ThrowIfNull(diagramRules);
-		var options = config.ThemeVariables;
+		var rules = Before(config.ThemeVariables);
+		rules.AddRange(diagramRules);
+		rules.AddRange(After(config.ThemeVariables));
+		rules.AddRange(Fonts(config));
+		return rules;
+	}
+
+	/// <summary>The rules of <c>getStyles</c> before the type's own, which depend on the theme variables alone.</summary>
+	public static List<CssRule> Before(MermaidValue? options)
+	{
 		MermaidValue? Option(string name) => options?[name];
 		var strokeWidth = Option("strokeWidth") is { Kind: not MermaidValueKind.Null } width ? width : MermaidValue.FromNumber(1);
 		var rules = new List<CssRule>
@@ -62,8 +71,15 @@ internal static class MermaidStylesheet
 			Rule("svg", CssDeclaration.FromTheme("font-family", Option("fontFamily")), CssDeclaration.FromTheme("font-size", Option("fontSize"))),
 			Rule("p", CssDeclaration.FromTheme("margin", "0")),
 		};
-		rules.AddRange(diagramRules);
+		return rules;
+	}
 
+	/// <summary>The rules for looks after the type's own, which depend on the theme variables alone.</summary>
+	public static List<CssRule> After(MermaidValue? options)
+	{
+		MermaidValue? Option(string name) => options?[name];
+		var strokeWidth = Option("strokeWidth") is { Kind: not MermaidValueKind.Null } width ? width : MermaidValue.FromNumber(1);
+		var rules = new List<CssRule>();
 		var nodeBorder = Option("nodeBorder");
 		var useGradient = Option("useGradient") is { } gradient && PreambleParser.IsTruthy(gradient);
 		CssDeclaration? Border(string property) =>
@@ -83,7 +99,14 @@ internal static class MermaidStylesheet
 		rules.Add(Rule(Neo + ".node circle .state-start", CssDeclaration.FromTheme("fill", "#000000")));
 		rules.Add(Rule(Neo + ".icon-shape .icon", Border("fill"), shadow));
 		rules.Add(Rule(Neo + ".icon-shape .icon-neo path", Border("stroke"), shadow));
+		return rules;
+	}
 
+	/// <summary>The rules of the config's font families, after <see cref="After"/>.</summary>
+	public static List<CssRule> Fonts(MermaidConfig config)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		var rules = new List<CssRule>();
 		AddFontRules(rules, config);
 		return rules;
 	}
