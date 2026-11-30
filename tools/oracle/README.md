@@ -687,7 +687,9 @@ cost of a new oracle version. While STM drew no corpus case, the raster step of 
 
 `same-picture.mjs` is the same-picture test of [the SVG writers' design](../../docs/looks-and-svg-writers.md). It draws
 STM's stylesheet output and its attribute output, `SvgOutput.Attributes`, of each accepted corpus case on the page of
-`raster.mjs`, and scores them with the same SSIM. A case fails under 0.99.
+`raster.mjs`, and scores them with the same SSIM. A case fails under 0.99. Unlike `raster.mjs`, it draws each case at
+its own size rather than scaled to 800 pixels, because Chromium rounds a font's ascent and descent in device pixels,
+and the attribute output places text as Chromium does at a scale of 1.
 
 ```bash
 mise run same-picture [cases]   # writes both outputs of every case first

@@ -23,6 +23,11 @@ namespace SplashTheMusical.Rendering;
 /// tests/SplashTheMusical.Tests/Fixtures/Text holds Chromium's positions of each.
 /// </para>
 /// <para>
+/// Chromium paints a line on its baseline rounded to a whole pixel. For a <c>tspan</c>'s characters it rounds the
+/// unshifted baseline first and then shifts it, so a <c>tspan</c> under <c>central</c> at <c>y="201.5"</c> is painted a
+/// pixel lower than its <c>getExtentOfChar</c> says. The <c>y</c> of a shifted <c>tspan</c> is written the same way.
+/// </para>
+/// <para>
 /// A <c>text</c> or <c>tspan</c> that holds text gets the <c>y</c> of its first character, and the others keep the
 /// <c>y</c> flutter_svg carries over from the element before. Text after a <c>tspan</c> in the same parent continues
 /// at that <c>tspan</c>'s <c>y</c>.

@@ -179,7 +179,9 @@ baseline down by A for `text-before-edge`, 0.8 A for `hanging`, (A - D) / 2 for 
 half the x-height for `middle`, and up by D for `ideographic` and `text-after-edge`. It draws `text-top`, `text-bottom`
 and an unknown value as `auto`. An element's `alignment-baseline` wins over the `dominant-baseline` it inherits, as on
 C4's `tspan` with `mathematical` under a `text` with `middle`. A `tspan`'s own `y` or `dy` replaces its text's for the
-first character, and a `y` on a `tspan` keeps the text's `dy`.
+first character, and a `y` on a `tspan` keeps the text's `dy`. Chromium paints a line on its baseline rounded to a
+whole pixel, and for a `tspan`'s characters it rounds before it shifts, so the writer does the same there. That moved
+61 sequence cases, whose participant labels sit at `y` values ending in .5, over the same-picture floor.
 
 The probe of step 4 found one more difference: flutter_svg 2.3.0 moves a `tspan` inside a `tspan` by its transforms
 twice, so C4's labels, a `tspan` per word inside a `tspan` per line, were drawn far from their shapes. The attribute
