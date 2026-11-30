@@ -25,6 +25,40 @@ public static class PairedRuns
 	/// <summary>The warmup of each row under AOT.</summary>
 	public const int AotWarmupMilliseconds = 500;
 
+	/// <summary>
+	/// Measures the layered engine against the dagre port with the paired program's <c>layout</c> mode under one job:
+	/// one process per row when it times them, as <see cref="Measure"/> does, and one process for all when it counts only
+	/// bytes, which do not depend on what ran before.
+	/// </summary>
+	public static IReadOnlyList<LayoutPairRow> MeasureLayouts(string job, IReadOnlyList<string> parameters, bool bytesOnly)
+	{
+		var (program, prefix, warmup) = job switch
+		{
+			"JIT" => ("dotnet", new[] { Publish("jit", []) }, JitWarmupMilliseconds),
+			"AOT" => (Publish("aot", ["-r", RuntimeInformation.RuntimeIdentifier]), Array.Empty<string>(), AotWarmupMilliseconds),
+			_ => throw new ArgumentException($"Unknown job {job}. Use JIT or AOT.", nameof(job)),
+		};
+
+		IEnumerable<string[]> batches = bytesOnly ? [[.. parameters]] : parameters.Select(p => new[] { p });
+		var results = new List<LayoutPairRow>();
+		foreach (var batch in batches)
+		{
+			string[] arguments =
+			[
+				.. prefix,
+				"layout",
+				"--warmup-ms", warmup.ToString(CultureInfo.InvariantCulture),
+				"--rounds", Rounds.ToString(CultureInfo.InvariantCulture),
+				"--round-ms", RoundMilliseconds.ToString(CultureInfo.InvariantCulture),
+				.. bytesOnly ? new[] { "--bytes-only" } : [],
+				.. batch,
+			];
+			results.AddRange(Execute(program, arguments).Select(line => LayeredBudget.Parse(job, line)));
+		}
+
+		return results;
+	}
+
 	/// <summary>Measures the rows' cases and stages under the jobs they name.</summary>
 	public static IReadOnlyList<PairedRow> Measure(IReadOnlyList<ResultRow> rows)
 	{
