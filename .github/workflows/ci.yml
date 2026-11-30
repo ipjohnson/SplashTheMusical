@@ -369,7 +369,7 @@ jobs:
       # The steps below run when the same-picture test fails, so a failing check on main still leaves the cache and the
       # comparison artifact.
       - name: Save the oracle and raster cache
-        if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name != 'schedule' }}  # TEMPORARY: measure a warm run on the pull request
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name == 'push' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -499,7 +499,7 @@ jobs:
           tail -2 .artifacts/roundtrip-oracle.log
 
       - name: Save the round trip cache
-        if: github.event_name != 'schedule'  # TEMPORARY
+        if: github.event_name == 'push'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/cache
