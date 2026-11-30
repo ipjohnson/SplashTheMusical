@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0a1922e7f1e03f9
+box	edge	[*]start@divider-id-191 --> ScrollLockOff	152	98	0	18.5
+box	group	Active	36	12	232	195
+box	node	ScrollLockOff	84	122	136	37
+canvas	28	4	248	211
+font	Liberation Sans	38

@@ -37,6 +37,7 @@ mise run flutter-probe-corpus  # draw STM's attribute output of the cases in too
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
+mise run same-picture-looks    # the same on the flowcharts LookSvgsTests draws in the tests' look
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
@@ -164,10 +165,20 @@ Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise
 outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases.txt` names 20 accepted cases of each type STM
 draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
 
+`MermaidOptions.Look` and `RenderOptions.Look` name an `IDiagramLook` of `src/SplashTheMusical/Looks`, one of the
+looks `Mermaid` takes as a constructor argument and `Services` registers from the container, or `MermaidJsLook`, which
+every `Mermaid` knows and draws in when none is named. A look gives config defaults, which `ConfigMerge.UnderSite`
+puts under the site config, themes over the `IThemeProvider`'s, classes that join the diagram's where it has no
+`classDef` of the name, and the `LookOptions` of `DiagramRenderContext.Look`. A module never reads the look's name. A
+core look gives its own stylesheet through the internal `ILookRules`, because `CssRule` is internal. `LookTests` covers
+them with `tests/SplashTheMusical.Tests/Looks/TestLook.cs`, and `LookSvgsTests` in the conformance project, which
+compiles that file too, writes flowcharts in it for `mise run same-picture-looks`.
+
 CI holds the attribute output to the stylesheet output. Its `l4` job writes both outputs of every corpus case and runs
 `tools/oracle/same-picture.mjs`, which fails on an accepted case that scores under 0.99. A case that cannot reach it
 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
-without them and on a listed case that scores 0.99 or more, so a fix removes its line. The weekly
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The job runs the script
+again on the test look's flowcharts, with no exceptions. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
 attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
 `tools/flutter-svg-probe/corpus.sh`, and fails on `unhandled element`, a warning or a file it cannot draw.

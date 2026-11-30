@@ -1,6 +1,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Layout;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
 
@@ -61,6 +62,9 @@ public sealed class DiagramRenderContext
 
 	/// <inheritdoc cref="MermaidOptions.AllowRemoteImages"/>
 	public bool AllowRemoteImages { get; }
+
+	/// <summary>The options of the look the diagram is drawn in. Default: <see cref="LookOptions.Default"/>.</summary>
+	public LookOptions Look { get; init; } = LookOptions.Default;
 
 	/// <summary>Adds a warning of the render to the caller's <see cref="RenderOptions.Diagnostics"/>, when it gave one.</summary>
 	public void Report(MermaidDiagnostic diagnostic) => _diagnostics?.Add(diagnostic);

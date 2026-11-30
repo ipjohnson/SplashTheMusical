@@ -31,6 +31,12 @@ public sealed record MermaidOptions
 	/// <summary>How the SVG holds its styles. Default: <see cref="SvgOutput.Stylesheet"/>, mermaid.js's stylesheet.</summary>
 	public SvgOutput Output { get; init; } = SvgOutput.Stylesheet;
 
+	/// <summary>
+	/// The <see cref="Looks.IDiagramLook.Name"/> of the look diagrams are drawn in, one of the looks the
+	/// <see cref="Mermaid"/> is given or <see cref="Looks.MermaidJsLook"/>'s. Default: <c>null</c>, mermaid.js's look.
+	/// </summary>
+	public string? Look { get; init; }
+
 	public static MermaidOptions Default { get; } = new();
 }
 
@@ -56,6 +62,9 @@ public sealed record RenderOptions
 
 	/// <inheritdoc cref="MermaidOptions.Output"/>
 	public SvgOutput? Output { get; init; }
+
+	/// <inheritdoc cref="MermaidOptions.Look"/>
+	public string? Look { get; init; }
 
 	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today

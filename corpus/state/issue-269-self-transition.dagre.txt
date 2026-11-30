@@ -1,0 +1,48 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0409952c5eacecfa
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Cataloged		136	37
+node	Disabled		136	37
+node	Scoped		136	37
+node	Running		136	37
+node	Disposing		136	37
+node	root_end		14.013293266296387	14
+node	Running---Running---1		0.10000000149011612	0.10000000149011612
+node	Running---Running---2		0.10000000149011612	0.10000000149011612
+edge	root_start	Cataloged	edge0	1	1	200	42	10	c
+edge	Cataloged	Disabled	edge1	1	1	200	42	10	c
+edge	Cataloged	Scoped	edge2	1	1	49.828125	21	10	c
+edge	Scoped	Running	edge3	1	1	215.53125	21	10	c
+edge	Running	Running---Running---1	Running-cyclic-special-0	1	1	0	0	10	c
+edge	Running---Running---1	Running---Running---2	Running-cyclic-special-1	1	1	200	42	10	c
+edge	Running---Running---2	Running	Running-cyclic-special-2	1	1	0	0	10	c
+edge	Running	Disposing	edge5	1	1	200	42	10	c
+edge	Disposing	Disabled	edge6	1	1	200	63	10	c
+edge	Disabled	Scoped	edge7	1	1	200	63	10	c
+edge	Running	Disposing	edge8	1	1	71.59375	21	10	c
+edge	Disposing	root_end	edge9	1	1	87.953125	21	10	c
+size	675.6796875	823
+place	root_start	401.8828125	15	14	14
+place	Cataloged	401.8828125	132.5	136	37
+place	Disabled	507.6796875	261.5	136	37
+place	Scoped	288	411.5	136	37
+place	Running	288	561.5	136	37
+place	Disposing	433.984375	690.5	136	37
+place	root_end	433.984375	808	14.013293266296387	14
+place	Running---Running---1	108	690.5	0.10000000149011612	0.10000000149011612
+place	Running---Running---2	116.0859375	808	0.10000000149011612	0.10000000149011612
+route	root_start	Cataloged	edge0	401.8828125	68	401.8828125,22 401.8828125,68 401.8828125,114
+route	Cataloged	Disabled	edge1	507.6796875	197	432.22765261627904,151 507.6796875,197 507.6796875,243
+route	Cataloged	Scoped	edge2	219.9140625	261.5	349.6902252906977,151 219.9140625,197 219.9140625,261.5 219.9140625,336.5 271.20546875,393
+route	Scoped	Running	edge3	288	486.5	288,430 288,486.5 288,543
+route	Running	Running---Running---1	Running-cyclic-special-0			236.37209302325581,580 108,626 108,690.4499999992549
+route	Running---Running---1	Running---Running---2	Running-cyclic-special-1	108	755	108,690.5500000007451 108,755 116.0783092569618,807.9499999992549
+route	Running---Running---2	Running	Running-cyclic-special-2			116.13593750074506,807.9763211165756 228,755 228,690.5 228,626 270.7906976744186,580
+route	Running	Disposing	edge5	348	626	305.2093023255814,580 348,626 409.3221899224806,672
+route	Disposing	Disabled	edge6	567.6796875	486.5	472.33109253875966,672 567.6796875,626 567.6796875,561.5 567.6796875,486.5 567.6796875,411.5 567.6796875,336.5 522.4796875,280
+route	Disabled	Scoped	edge7	393.796875	336.5	479.58859375,280 393.796875,336.5 314.0965625,393
+route	Running	Disposing	edge8	503.796875	626	349.8952277131783,580 503.796875,626 454.0081153100775,672
+route	Disposing	root_end	edge9	433.984375	755	433.984375,709 433.984375,755 433.984375,801
