@@ -458,6 +458,9 @@ internal ref struct YamlReader
 			case '?' when IsSpaceOrEnd(_cursor.Peek(1)):
 				Fail("Complex mapping keys are not supported.");
 				return null;
+			case ':' when !IsPlainStart(_cursor.Remaining, flow: true):
+				// js-yaml reads a missing key as null, which JavaScript converts to the key "null".
+				return "null";
 		}
 
 		if (!IsPlainStart(_cursor.Remaining, flow: true))

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb8b0661dabf48d0
+accept	no
+# error Failed to execute 'insertRule' on 'CSSStyleSheet': Failed to parse the rule '.# > * { backgroundbbb !important; }'.

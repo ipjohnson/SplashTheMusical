@@ -74,6 +74,12 @@ public class YamlReaderTests
 		Json("a: [\n  x, # first\n  y,\n]\nb: { k: v,\n  n }").Should().Be("""{"a":["x","y"],"b":{"k":"v","n":null}}""");
 
 	[Test]
+	[Arguments("{:}", """{"null":null}""")]
+	[Arguments("{\n:\n}", """{"null":null}""")]
+	[Arguments("{: a, b: c}", """{"null":"a","b":"c"}""")]
+	public void AFlowMappingKeyThatIsMissingIsNull(string yaml, string json) => Json(yaml).Should().Be(json);
+
+	[Test]
 	public void AFlowPlainScalarMayHoldAColonWithoutASpace() =>
 		Json("[http://a.b, a:b]").Should().Be("""["http://a.b","a:b"]""");
 
