@@ -88,14 +88,15 @@ jobs:
         shell: bash
         run: |
           status=0
-          for pair in "jit.txt aot.txt corpus results" "jit-attributes.txt aot-attributes.txt attribute outputs"; do
-            set -- $pair
+          compare() {
             if ! git diff --no-index --exit-code --stat ".artifacts/results/$1" ".artifacts/results/$2"; then
               git diff --no-index ".artifacts/results/$1" ".artifacts/results/$2" | head -100
-              echo "::error::The native conformance runner's $3 $4 differ from the JIT run's."
+              echo "::error::The native conformance runner's $3 differ from the JIT run's."
               status=1
             fi
-          done
+          }
+          compare jit.txt aot.txt "corpus results"
+          compare jit-attributes.txt aot-attributes.txt "attribute outputs"
           exit $status
 
       # ReflectionProbe.cs makes a reflection call, and the analyzers are off, so only ILC can refuse it. The publish
