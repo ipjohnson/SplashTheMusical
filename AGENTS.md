@@ -152,7 +152,12 @@ writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to th
 `text` and `tspan` to the `y` of its alphabetic baseline with the metrics of the render's `ITextMeasurer`, including
 `TextMetrics.XHeight`, and writes `SvgOutput.FontFamily` on every `text` and `font-family` nowhere else. A `tspan`
 inside a `tspan`, which flutter_svg moves by its transforms twice, is written as its text, and one that carries a
-style of its own throws. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
+style of its own throws. The mode's state, `SvgWriter.AttributeOutput`, lives in the render's `RenderScratch`, so a
+render reuses the last one's. A `CssDocument` holds every attribute value as a range of one character buffer, which
+`CssElement`, the compiled rules' span lookups and `ResolvedAttributes` read without a string per value, and it keeps
+ended `CssElement`s and `ComputedStyle`s for the next elements. A render in this mode allocates no more than the same
+render in the stylesheet output, as the `render` and `render-attributes` rows of `docs/benchmarks/stm.md` show, and
+[docs/render-performance.md](docs/render-performance.md) records how. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
 `tests/SplashTheMusical.Tests/Fixtures/Cascade`, `MarkerTests` compares the ends with Chromium's in
 `Fixtures/Markers`, which `mise run marker-fixture` rewrites, `TextBaselineTests` compares the baselines with
 Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise run same-picture` compares the two
