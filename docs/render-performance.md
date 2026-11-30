@@ -138,8 +138,8 @@ each on first use, publishes it with `Interlocked.CompareExchange`, and keeps it
 
 | What | Held as | Made by |
 |---|---|---|
-| The shared rules of `MermaidStylesheet.Shared` around the type's own, which a module gives through `IDiagramStyles` from the config alone | `MermaidStyles.Stylesheet`, a `ScopedMarkup`: the escaped UTF-8 of the `style` element with the SVG's id left out, and the offsets where it goes | `SvgWriter.ScopeStyle` from the typed rules |
-| The same rules for the attribute output | `MermaidStyles.CompiledRules`, the buckets of `AttributeStyles` with each selector compiled | `AttributeStyles.CompiledRules.Compile` |
+| The rules of `MermaidStylesheet.Shared`: the shared rules before and after the type's own, which a module gives through `IDiagramStyles` from the config alone, and the font rules | `MermaidStyles.Stylesheet`, a `ScopedStylesheet` of four `ScopedMarkup` parts, each the escaped UTF-8 of its rules with the SVG's id left out and the offsets where it goes. The parts before and after the type's are the theme's `ThemeStyles`, which `ConfigSite` keeps once per theme variables | `SvgWriter.ScopeStyle` from the typed rules |
+| The same rules for the attribute output | `MermaidStyles.CompiledRules`, the buckets of `AttributeStyles` with each selector compiled, in the same four parts, the theme's from its `ThemeStyles` | `AttributeStyles.CompiledRules.Compile`, each part counting its order from an offset of `AttributeStyles.TypeOrder` |
 | The marker definitions of the flowchart, state, class, ER, requirement, block, C4 and sequence renderers | `MermaidStyles.Markers`, a `ScopedMarkup` of the elements | `SvgWriter.RecordFragment`, which checks every element and attribute as the writer does |
 | The flowchart's `FlowchartStyle`: its colours, font size, look and edge label background | `MermaidStyles.LayoutValue` | `FlowchartModule` |
 
@@ -179,12 +179,42 @@ same, under JIT and AOT, except the `layout` rows of the quadrant and XY charts,
 new fields of the `MermaidStyles` the benchmark's context wraps its config in. A flowchart's `layout` row lost
 `FlowchartStyles.Rules`: flowchart-small went from 385,448 to 181,584 bytes.
 
-What it did not reach: the attribute output still costs more than the stylesheet output, about 1.2 to 3 times the
-time. flowchart-small's `render-attributes` row is 120,535 ns and 286,120 bytes against 56,194 ns and 246,840 bytes,
-down from 287,476 ns and 831,544 bytes before this step.
-It no longer compiles the rules, but it still holds each start tag, matches each element against the rules, computes
-its styles and places its text, and it draws every marker at each end. That work is per element, and a later step
-would have to make the cascade cheaper.
+The table's times are from a run on a quiet machine at `1dd6ea26c`, the first commit of the step. The later commits
+change only bytes the attribute output allocates, the key and the memory an entry holds. A full run at `7ec9cba32` was
+made under a load average near 80, so its times say nothing. Its bytes are exact, and they are the ones below.
+
+The attribute output still costs more than the stylesheet output. The JIT `render-attributes` bytes of the small cases,
+before this step, at `7ec9cba32`, and the `render` bytes at `7ec9cba32`:
+
+| Case | render-attributes before | render-attributes after | render after |
+|---|---:|---:|---:|
+| block-small | 172,168 | 67,992 | 30,984 |
+| c4-small | 187,424 | 55,288 | 44,136 |
+| class-small | 442,336 | 213,496 | 156,816 |
+| er-small | 465,688 | 316,120 | 281,680 |
+| flowchart-small | 831,544 | 263,064 | 246,752 |
+| pie-small | 62,256 | 8,696 | 8,368 |
+| quadrant-chart-small | 80,200 | 31,064 | 13,736 |
+| requirement-small | 273,541 | 134,275 | 111,854 |
+| sequence-small | 176,096 | 74,208 | 35,296 |
+| state-small | 432,000 | 85,576 | 98,904 |
+| xychart-small | 177,984 | 122,320 | 67,176 |
+| zenuml-small | 141,744 | 44,424 | 24,200 |
+
+The attribute output allocates more than the stylesheet output on 34 of the 36 cases. It no longer compiles the
+rules. An element the cascade gives nothing shares its parent's computed style, and a written number is formatted
+again only when it changed.
+
+What is left is per element, and comes from what the attribute output must do:
+
+- It keeps each element as a `CssElement`, with every attribute value as a string, a number included, so it can match
+  selectors and fold styles into attributes.
+- It splits the `class` attribute into strings.
+- It records every marker and draws it at each end. The flowchart's markers alone are 65 KB of its 292 KB.
+
+Bringing it to the stylesheet output's cost needs the per-element storage reworked. That means values kept as spans of
+one buffer, classes matched without splitting, and the recorded markers cached per entry. Those changes reach every
+reader of `CssElement`, and the done line's target for the attribute output is left to a later step.
 
 The JIT `render` rows that still allocate more than Mermaider's are block-large, class-small and class-large,
 er-small, the three flowcharts, requirement-large and the three state diagrams. er-small is also slower than
@@ -193,45 +223,79 @@ this step did not change beyond the rules.
 
 ### What an entry holds
 
-`dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- style-memory` keeps one `Mermaid` per theme alive
-after it has drawn one small diagram of a type, and prints the heap that type's entries hold. Each instance draws
-`info` first, so the theme it computes once is in the `info` row and every other row is its entries alone. `--config`
-resolves the styles without drawing, so an entry holds the resolved config alone. Bytes per entry, the mean of 11 themes:
+`StyleMemoryTests` in `tests/SplashTheMusical.Tests` resolves the styles of the 15 core types under each of the 11
+themes, one `Mermaid` per theme, makes the stylesheet, the markers and the layout value of each, and keeps only the
+`MermaidStyles`. `RetainedSize` walks the objects each one reaches by reflection and estimates their bytes: a 16-byte
+header, the fields rounded to 8 bytes, at least 24 bytes. It leaves out the modules, the theme provider, types, delegates
+and interned strings, which every render shares. An object only one entry reaches is that entry's. An object several
+entries of one theme reach and no other theme's is the theme's. The test fails when an entry holds more than 30 KB, or
+36 KB for a flowchart under a colour theme, or when a theme shares more than 75 KB. `STM_STYLE_MEMORY=<folder>` writes
+its report there, with the bytes of the `redux-color` theme, its info entry and its flowchart entry by the type of each
+object.
 
-| Type | Config only | Stylesheet output | Both outputs |
-|---|---:|---:|---:|
-| info, with the theme | 179,606 | 183,801 | 231,000 |
-| flowchart-v2 | 43,205 | 39,251 | 238,114 |
-| stateDiagram | 42,584 | 29,711 | 201,005 |
-| classDiagram | 41,972 | 38,469 | 185,443 |
-| er | 42,218 | 28,088 | 115,059 |
-| requirement | 42,184 | 24,581 | 106,675 |
-| block | 41,816 | 31,493 | 131,044 |
-| c4 | 46,144 | 27,936 | 140,706 |
-| sequence | 42,788 | 28,194 | 128,789 |
-| zenuml | 41,554 | 24,802 | 127,599 |
-| pie | 41,856 | 103,238 | 79,149 |
-| xychart | 42,466 | 20,693 | 66,733 |
-| gantt | 42,458 | 27,886 | 190,194 |
-| quadrantChart | 42,613 | 98,837 | 66,735 |
+Bytes an entry holds alone, over the 11 themes:
 
-The heap is read after full collections and the smallest of three tries is kept. The shared array pool trims between
-collections, so a row is good to about 10 KB, which is why some stylesheet rows come out below the config row.
+| Type | Smallest | Mean | Largest | With the attribute output, mean |
+|---|---:|---:|---:|---:|
+| info | 9,304 | 9,304 | 9,304 | 10,184 |
+| flowchart-v2 | 15,472 | 18,773 | 33,896 | 94,705 |
+| flowchart-elk | 11,632 | 14,933 | 30,056 | 90,865 |
+| stateDiagram | 12,248 | 13,831 | 21,504 | 73,088 |
+| classDiagram | 17,584 | 18,209 | 20,024 | 70,458 |
+| er | 12,544 | 13,020 | 14,704 | 34,487 |
+| requirement | 10,832 | 11,262 | 13,016 | 30,117 |
+| block | 14,360 | 14,730 | 15,776 | 42,855 |
+| c4 | 12,928 | 12,943 | 12,968 | 46,940 |
+| sequence | 12,840 | 13,076 | 13,456 | 41,635 |
+| zenuml | 11,392 | 11,392 | 11,392 | 39,432 |
+| pie | 9,728 | 9,788 | 9,808 | 16,185 |
+| xychart | 9,304 | 9,304 | 9,304 | 10,184 |
+| gantt | 12,696 | 12,929 | 13,136 | 72,137 |
+| quadrantChart | 9,304 | 9,304 | 9,304 | 10,184 |
 
-Most of an entry is the resolved `MermaidConfig` of the first step, about 42 KB, and most of the theme row is the theme
-variables each `ConfigSite` computes. The stylesheet bytes and the markers add little on top: one stylesheet is 2 KB to
-23 KB. The targets of at most 30 KB per entry and 75 KB per theme are not met. Meeting them needs the config tree to
-share the theme variables between the entries of one theme, which the config merge does not do yet. The pie and quadrant rows of the stylesheet output
-are about 100 KB, and the cause is not known yet. The compiled rules of the attribute output are the largest part of an entry that has drawn
-in both outputs, 40 KB to 200 KB, because each selector keeps its compounds and the rule it belongs to. A host that
-uses only the stylesheet output never makes them.
+What an entry holds:
+
+- **The typed config.** About 9.3 KB is the typed `MermaidConfig`, with one object per diagram section, which
+  `MermaidConfig.FromValue` makes for each entry. Its `MermaidValue` tree is shared with the theme.
+- **The stylesheet text.** The rest is the entry's own stylesheet text: the type's rules and the font rules. A
+  flowchart under `redux-color` or `redux-dark-color` holds 23.5 KB of text and markers, because
+  `FlowchartStyles.AddColorSlots` writes rules for 12 colour slots. That makes it 33.9 KB, and the test allows those
+  two entries 36 KB.
+- **No longer 100 KB for pie and quadrant.** The pie and quadrant entries are 9.8 KB and 9.3 KB. The 100 KB of the
+  earlier heap measure was not theirs: it counted the growth of the whole heap around a render, which the shared array
+  pool trims and fills between collections.
+- **The compiled rules.** The rules compiled for the attribute output keep each selector's compounds and its rule. They
+  are made only when a host uses that output. The flowchart's colour-slot rules compiled are about 260 KB under the
+  colour themes.
+
+What each theme shares, besides its entries' own bytes, is 38 KB to 57 KB, and 62 KB to 81 KB with the attribute
+output's compiled shared rules:
+
+- The theme variables, about 11 KB of `MermaidValue`s and their mappings, which every type of the theme reaches through
+  one instance.
+- The site's merged config.
+- `ThemeStyles`: the text of the shared rules, and their compiled selectors once the attribute output is used.
+
+Two changes brought it there:
+
+- **The shared rules once per theme.** `MermaidStylesheet.Before` and `After`, the rules around a type's own, read the
+  theme variables alone. `ConfigSite.ThemeStyles` keeps one `ThemeStyles` per instance of them, in a
+  `ConditionalWeakTable`, so their text and compiled selectors are made once per theme. They were held once per type
+  before.
+- **No copy of the default tree.** `ConfigMerge.Assign` of a mapping into an empty one returns the mapping when copying
+  it would drop nothing: a mapping whose values, at every depth, are mappings of the same kind or scalars that are not
+  null. The values are immutable, so the copy is the same value. Before, `ConfigMerge.Initialize` copied the default
+  tree for each site, which was 44 KB of the theme's 80 KB to 92 KB.
+
+The attribute output's theme rows are over 75 KB for `forest`, `redux-color` and `redux-dark-color`, by up to 6 KB.
+The test holds only the stylesheet output to the limit.
 
 ### What is left
 
 - `FlowchartMeasure` still reads the theme variables by string key and parses the font size on each render, and the
   state, class, ER, requirement and block layouts still build their `FlowchartStyle` on each render. Each is one more
   `LayoutValue`, keyed on the config alone.
-- The shared rules of one theme are written once per diagram type, not once per theme.
+- The typed `MermaidConfig` of each entry, 9.3 KB, could share its section objects between the entries of a theme.
 - The attribute output's per-element work, above.
 
 ## Tests

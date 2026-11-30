@@ -313,7 +313,7 @@ what `ConfigMerge.Initialize` gives a site config once, and the site's theme onl
 use, the stylesheet as a `ScopedStylesheet` of `ScopedMarkup` parts, the escaped UTF-8 that `SvgWriter.ScopeStyle`
 writes with the SVG's id left out, the rules compiled for the attribute output, the marker definitions
 `SvgWriter.RecordFragment` records, and the flowchart's `FlowchartStyle`. The parts before and after the type's own
-rules depend on the theme variables alone, and `ConfigSite.ThemeStylesheet` keeps them once per theme. A render writes
+rules depend on the theme variables alone, and `ConfigSite.ThemeStyles` keeps their text and compiled selectors once per theme. A render writes
 its own id into them with `SvgWriter.WriteStyle(MermaidStyles, ...)` and `WriteFragment`. `StyleCacheTests` in
 `tests/SplashTheMusical.Tests` covers the cache, `StyleContentsTests` renders under two ids from one instance, and the
 one in `tests/SplashTheMusical.Conformance` draws every corpus case with and without it. `StyleMemoryTests` walks what
