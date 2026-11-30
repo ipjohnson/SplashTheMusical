@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Dagre;
+
 namespace SplashTheMusical.Layout.Layered;
 
 /// <summary>
@@ -8,14 +10,18 @@ internal sealed class LayeredGraph
 {
 	private readonly Dictionary<string, int> _index;
 
-	private LayeredGraph(List<LayeredGraphNode> nodes, List<LayeredGraphEdge> edges, Dictionary<string, int> index)
+	private LayeredGraph(List<LayeredGraphNode> nodes, List<LayeredGraphEdge> edges, Dictionary<string, int> index, DagreScratch? scratch)
 	{
 		Nodes = nodes;
 		Edges = edges;
 		_index = index;
+		Scratch = scratch;
 	}
 
 	public const int Root = 0;
+
+	/// <summary>The caller's buffers, which the stages reuse, or null when the layout keeps none.</summary>
+	public DagreScratch? Scratch { get; }
 
 	/// <summary>Every node in model order, the root first.</summary>
 	public IReadOnlyList<LayeredGraphNode> Nodes { get; }
@@ -74,12 +80,18 @@ internal sealed class LayeredGraph
 	/// node appears twice in the tree, which a cycle of containment also does, a node with children has no graph
 	/// options, a size is negative or not finite, or an edge ends on a node the graph lacks.
 	/// </summary>
-	public static LayeredGraph Build(LayeredInput input)
+	/// <param name="scratch">
+	/// The caller's buffers, or null for new ones. The graph built with them is valid until the next layout starts with
+	/// the same instance.
+	/// </param>
+	public static LayeredGraph Build(LayeredInput input, DagreScratch? scratch = null)
 	{
 		var nodes = new List<LayeredGraphNode>();
-		var index = new Dictionary<string, int>(StringComparer.Ordinal);
-		var seen = new HashSet<LayeredNode>(ReferenceEqualityComparer.Instance);
-		var stack = new Stack<(LayeredNode Node, int Parent)>();
+		var pooled = scratch?.Layered;
+		pooled?.Start();
+		var index = pooled?.Index ?? new Dictionary<string, int>(StringComparer.Ordinal);
+		var seen = pooled?.Seen ?? new HashSet<LayeredNode>(ReferenceEqualityComparer.Instance);
+		var stack = pooled?.Pending ?? new Stack<(LayeredNode Node, int Parent)>();
 		stack.Push((input.Root, -1));
 		while (stack.Count > 0)
 		{
@@ -118,7 +130,7 @@ internal sealed class LayeredGraph
 		}
 
 		var edges = new List<LayeredGraphEdge>(input.Edges.Count);
-		var edgeIds = new HashSet<string>(StringComparer.Ordinal);
+		var edgeIds = pooled?.EdgeIds ?? new HashSet<string>(StringComparer.Ordinal);
 		foreach (var edge in input.Edges)
 		{
 			if (!edgeIds.Add(edge.Id))
@@ -134,7 +146,7 @@ internal sealed class LayeredGraph
 			edges.Add(new LayeredGraphEdge(edge.Id, source, target, edge.Labels));
 		}
 
-		var graph = new LayeredGraph(nodes, edges, index);
+		var graph = new LayeredGraph(nodes, edges, index, scratch);
 		foreach (var edge in edges)
 		{
 			edge.Tail = graph.LeafOf(edge.Source);
