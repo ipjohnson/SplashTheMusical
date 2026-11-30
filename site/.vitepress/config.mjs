@@ -28,7 +28,13 @@ export default defineConfig({
 		],
 		sidebar: {
 			'/guide/': [
-				{ text: 'Guide', items: [{ text: 'Getting started', link: '/guide/getting-started' }] },
+				{
+					text: 'Guide',
+					items: [
+						{ text: 'Getting started', link: '/guide/getting-started' },
+						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+					],
+				},
 			],
 		},
 		socialLinks: [{ icon: 'github', link: repository }],

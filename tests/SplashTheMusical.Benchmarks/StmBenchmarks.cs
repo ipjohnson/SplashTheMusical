@@ -1,7 +1,9 @@
+using System.Buffers;
 using BenchmarkDotNet.Attributes;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Benchmarks;
@@ -23,7 +25,9 @@ public class StmBenchmarks
 
 	/// <summary>
 	/// The stages. <c>render</c> starts from the source, as Mermaider's <c>render</c> does, so it is parse, layout and render
-	/// together. <c>render-attributes</c> is <c>render</c> in <see cref="SvgOutput.Attributes"/>.
+	/// together. <c>render-attributes</c> is <c>render</c> in <see cref="SvgOutput.Attributes"/>. <c>write</c> writes the
+	/// document's Mermaid text. <c>write-svg</c> and <c>write-svg-attributes</c> write the SVG of a laid-out diagram in
+	/// each output, so they hold the cost of the attribute output's cascade, markers and text placement alone.
 	/// </summary>
 	public static readonly StmStage[] Stages =
 	[
@@ -32,6 +36,8 @@ public class StmBenchmarks
 		new("render", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source)),
 		new("render-attributes", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source, AttributeOutput)),
 		new("write", Measured, source => Mermaid.Default.Parse(source), document => Mermaid.Default.Write((MermaidDocument)document)),
+		new("write-svg", Measured, source => PrepareSvg(source, SvgOutput.Stylesheet), write => ((Func<int>)write)()),
+		new("write-svg-attributes", Measured, source => PrepareSvg(source, SvgOutput.Attributes), write => ((Func<int>)write)()),
 	];
 
 	/// <summary>
@@ -44,6 +50,31 @@ public class StmBenchmarks
 		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		return () => module.Layout(document, new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Default));
+	}
+
+	/// <summary>
+	/// Parses, lays out and builds the stylesheet outside the measurement, and returns the SVG writing of
+	/// <c>Mermaid.RenderSvg</c>: the root, the stylesheet and the module's render, into a new buffer. It returns the
+	/// number of bytes written. The context has no deadline, so one serves every call.
+	/// </summary>
+	private static Func<int> PrepareSvg(string source, SvgOutput output)
+	{
+		var document = Mermaid.Default.Parse(source);
+		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
+		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var layout = module.Layout(document, context);
+		var rules = MermaidStylesheet.Build(config, layout.DiagramRules, layout.Classes);
+		rules.AddRange(layout.ElementRules);
+		return () =>
+		{
+			var buffer = new ArrayBufferWriter<byte>();
+			var svg = new SvgWriter(buffer, output, TextMeasurer.Default);
+			Mermaid.WriteStart(svg, document, layout, "mermaid", rules);
+			module.Render(document, layout, svg, context);
+			svg.EndElement();
+			return buffer.WrittenCount;
+		};
 	}
 
 	private StmStage _stage = null!;
