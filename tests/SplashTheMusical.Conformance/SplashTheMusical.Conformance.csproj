@@ -18,4 +18,8 @@
     <!-- ILC compiles all of the core, not only what the tests reach, and Assembly.Load finds it by name. -->
     <TrimmerRootAssembly Include="SplashTheMusical" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The look the unit tests draw, which LookSvgsTests writes for the same-picture test. -->
+    <Compile Include="../SplashTheMusical.Tests/Looks/TestLook.cs" Link="Looks/TestLook.cs" />
+  </ItemGroup>
 </Project>

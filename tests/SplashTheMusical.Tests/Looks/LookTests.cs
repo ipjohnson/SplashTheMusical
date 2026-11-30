@@ -1,0 +1,201 @@
+using System.Globalization;
+using AwesomeAssertions;
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Tests.Rendering;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical.Tests.Looks;
+
+public class LookTests
+{
+	private const string Flowchart = "flowchart TD\n  A[Start] --> B[Done]\n  class A done\n";
+
+	private static readonly Mermaid WithTestLook = new(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]);
+
+	[Test]
+	public void NoLookNamedDrawsTheMermaidJsLook()
+	{
+		var mermaid = new Mermaid(looks: [TestLook.Instance]);
+
+		mermaid.RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		new Mermaid(new MermaidOptions { Look = MermaidJsLook.Default.Name }).RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		mermaid.RenderSvg(Flowchart, new RenderOptions { Look = MermaidJsLook.Default.Name }).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+	}
+
+	[Test]
+	public void TheLooksThemeColoursTheFlowchart()
+	{
+		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
+
+		svg.Should().Contain("#mermaid .node rect,#mermaid .node circle,#mermaid .node ellipse,#mermaid .node polygon,#mermaid .node path{fill:" + TestLook.PrimaryColor + ";stroke:" + TestLook.PrimaryBorderColor + ";");
+		svg.Should().Contain("stroke:" + TestLook.LineColor);
+		Mermaid.Default.RenderSvg(Flowchart).Should().NotContain(TestLook.PrimaryColor);
+	}
+
+	[Test]
+	public void TheLooksFontFamilyIsTheDiagramsFont()
+	{
+		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
+
+		svg.Should().Contain("#mermaid{font-family:" + TestLook.FontFamily + ";");
+		svg.Should().Contain(":root{--mermaid-font-family:" + TestLook.FontFamily + ";}");
+	}
+
+	[Test]
+	public void TheLooksRankSpacingSeparatesTheRanks()
+	{
+		var defaultSpacing = Mermaid.Default.ResolveStyles("flowchart-v2").Config.Flowchart.RankSpacing!.Value;
+		var look = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
+		var defaultRanks = WithTestLook.RenderSvg(Flowchart, new RenderOptions { SiteConfig = RankSpacing(defaultSpacing) });
+
+		var gap = NodeY(look, "B") - NodeY(look, "A");
+		var defaultGap = NodeY(defaultRanks, "B") - NodeY(defaultRanks, "A");
+
+		gap.Should().BeApproximately(defaultGap + TestLook.RankSpacing - defaultSpacing, 0.001);
+	}
+
+	[Test]
+	public void TheLooksClassStylesANodeWithoutAClassDef()
+	{
+		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
+
+		svg.Should().Contain("#mermaid .done&gt;*{fill:" + TestLook.DoneFillRgb + "!important;stroke:rgb(27, 94, 32)!important;}");
+		Mermaid.Default.RenderSvg(Flowchart).Should().NotContain(".done");
+		svg.Should().Contain("class=\"node default done\"");
+	}
+
+	[Test]
+	public void AClassDefOfTheSameNameWinsOverTheLooks()
+	{
+		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart + "  classDef done fill:#f00\n"));
+
+		svg.Should().Contain("#mermaid .done&gt;*{fill:rgb(255, 0, 0)!important;}");
+		svg.Should().NotContain(TestLook.DoneFillRgb);
+	}
+
+	[Test]
+	public void TheFrontMattersThemeOverridesTheLooks()
+	{
+		const string Forest = "---\nconfig:\n  theme: forest\n---\n" + Flowchart;
+		var locked = new Mermaid(new MermaidOptions { Look = TestLook.LookName, LockedKeys = ["theme"] }, looks: [TestLook.Instance]);
+
+		var svg = WithTestLook.RenderSvg(Forest);
+		var lockedSvg = locked.RenderSvg(Forest);
+
+		svg.Should().NotContain("fill:" + TestLook.PrimaryColor).And.Contain("fill:#cde498");
+		lockedSvg.Should().Contain("fill:" + TestLook.PrimaryColor).And.NotContain("fill:#cde498");
+	}
+
+	[Test]
+	public void TheSiteConfigOverridesTheLooksConfigDefaults()
+	{
+		var options = new RenderOptions { SiteConfig = RankSpacing(60) };
+
+		var config = WithTestLook.ResolveStyles("flowchart-v2", options).Config;
+
+		config.Flowchart.RankSpacing.Should().Be(60);
+		config.Theme.Should().Be(TestLook.ThemeName);
+		WithTestLook.RenderSvg(Flowchart, options).Should().Contain("fill:" + TestLook.PrimaryColor);
+	}
+
+	private static MermaidValue RankSpacing(double spacing) =>
+		TestLook.Mapping(("flowchart", TestLook.Mapping(("rankSpacing", MermaidValue.FromNumber(spacing)))));
+
+	[Test]
+	public void ARenderNamesItsOwnLook()
+	{
+		var mermaid = new Mermaid(looks: [TestLook.Instance]);
+
+		var svg = mermaid.RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName });
+
+		svg.Should().Be(WithTestLook.RenderSvg(Flowchart));
+		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { Look = TestLook.LookName }).Config.Theme.Should().Be(TestLook.ThemeName);
+		mermaid.ResolveStyles("flowchart-v2").Config.Theme.Should().Be(Mermaid.Default.ResolveStyles("flowchart-v2").Config.Theme);
+	}
+
+	[Test]
+	public void ALookNoOneKnowsIsRefused()
+	{
+		var create = () => new Mermaid(new MermaidOptions { Look = "missing" });
+		var render = () => Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "missing" });
+
+		create.Should().Throw<ArgumentException>().WithMessage("*missing*");
+		render.Should().Throw<ArgumentException>().WithMessage("*missing*");
+	}
+
+	[Test]
+	public void TheModuleReadsTheLooksOptions()
+	{
+		var options = new LookOptions();
+		var module = new ContextModule();
+		var mermaid = new Mermaid(modules: [module], looks: [new OptionsLook(options)]);
+
+		mermaid.RenderSvg("box");
+		var mermaidJs = module.Context!.Look;
+		mermaid.RenderSvg("box", new RenderOptions { Look = "options" });
+
+		mermaidJs.Should().BeSameAs(LookOptions.Default);
+		module.Context!.Look.Should().BeSameAs(options);
+	}
+
+	[Test]
+	public void ResolveLayersTheLooksDefaultsUnderTheSiteConfig()
+	{
+		var document = Mermaid.Default.Parse(Flowchart);
+
+		var config = MermaidConfig.Resolve(null, document, "flowchart-v2", MermaidThemes.Default, TestLook.Instance);
+
+		config.Theme.Should().Be(TestLook.ThemeName);
+		config.Flowchart.RankSpacing.Should().Be(TestLook.RankSpacing);
+		config.FontFamily.Should().Be(TestLook.FontFamily);
+		config.ThemeVariables!["primaryColor"]!.String.Should().Be(TestLook.PrimaryColor);
+	}
+
+	/// <summary>The <c>y</c> of the translate of the flowchart node <paramref name="id"/>.</summary>
+	private static double NodeY(string svg, string id)
+	{
+		var at = svg.IndexOf("id=\"mermaid-flowchart-" + id + "-", StringComparison.Ordinal);
+		at.Should().BeGreaterThan(0);
+		var transform = svg.IndexOf("translate(", at, StringComparison.Ordinal) + "translate(".Length;
+		var comma = svg.IndexOf(',', transform);
+		var end = svg.IndexOf(')', comma);
+		return double.Parse(svg.AsSpan(comma + 1, end - comma - 1).Trim(), CultureInfo.InvariantCulture);
+	}
+
+	private sealed class OptionsLook(LookOptions options) : IDiagramLook
+	{
+		public string Name => "options";
+
+		public MermaidValue? ConfigDefaults => null;
+
+		public LookOptions Options => options;
+	}
+
+	/// <summary><see cref="MermaidTests.BoxModule"/>, keeping the context of its last layout.</summary>
+	private sealed class ContextModule : IDiagramModule
+	{
+		private readonly IDiagramModule _box = new MermaidTests.BoxModule();
+
+		public DiagramRenderContext? Context { get; private set; }
+
+		public string DiagramType => _box.DiagramType;
+
+		public bool Detect(ReadOnlySpan<char> text) => _box.Detect(text);
+
+		public MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => _box.Parse(source, context);
+
+		public void Write(MermaidDocument document, System.Text.StringBuilder output) => _box.Write(document, output);
+
+		public DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context)
+		{
+			Context = context;
+			return _box.Layout(document, context);
+		}
+
+		public void Render(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+			_box.Render(document, layout, svg, context);
+	}
+}

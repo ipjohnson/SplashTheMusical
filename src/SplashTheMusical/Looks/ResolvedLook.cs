@@ -1,0 +1,74 @@
+using SplashTheMusical.Config;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical.Looks;
+
+/// <summary>
+/// A look as a <see cref="Mermaid"/> uses it: its themes over the instance's, its config defaults under the instance's
+/// site config, its rules and its classes as the stylesheet takes them.
+/// </summary>
+internal sealed class ResolvedLook
+{
+	private readonly StyleClass[] _classes;
+
+	public ResolvedLook(IDiagramLook look, IThemeProvider themes, MermaidValue? siteConfig)
+	{
+		ArgumentNullException.ThrowIfNull(look);
+		ArgumentNullException.ThrowIfNull(look.Name, nameof(look));
+		Look = look;
+		Themes = look.Themes is { } own ? new LookThemes(own, themes) : themes;
+		ConfigDefaults = look.ConfigDefaults;
+		Rules = look as ILookRules ?? MermaidJsLook.Default;
+		Options = look.Options ?? LookOptions.Default;
+		_classes = [.. (look.Classes ?? []).Select(c => new StyleClass(c.Name, c.Styles ?? [], c.TextStyles ?? []))];
+		Site = new ConfigSite(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes);
+	}
+
+	public IDiagramLook Look { get; }
+
+	/// <summary>The look's themes over the instance's, or the instance's when the look adds none.</summary>
+	public IThemeProvider Themes { get; }
+
+	public MermaidValue? ConfigDefaults { get; }
+
+	public ILookRules Rules { get; }
+
+	public LookOptions Options { get; }
+
+	/// <summary>The instance's site config with the look's config defaults under it.</summary>
+	public ConfigSite Site { get; }
+
+	/// <summary>A site config of one call with the look's config defaults under it.</summary>
+	public ConfigSite SiteOf(MermaidValue? siteConfig) => new(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes);
+
+	/// <summary>The diagram's classes, after the look's classes the diagram does not define.</summary>
+	public IReadOnlyList<StyleClass> Classes(IReadOnlyList<StyleClass> diagram)
+	{
+		if (_classes.Length == 0)
+		{
+			return diagram;
+		}
+
+		var merged = new List<StyleClass>(_classes.Length + diagram.Count);
+		foreach (var styleClass in _classes)
+		{
+			if (!diagram.Any(c => c.Id == styleClass.Id))
+			{
+				merged.Add(styleClass);
+			}
+		}
+
+		merged.AddRange(diagram);
+		return merged;
+	}
+}
+
+/// <summary>A look's themes, then the themes of the <see cref="Mermaid"/>.</summary>
+internal sealed class LookThemes(IThemeProvider look, IThemeProvider themes) : IThemeProvider
+{
+	public bool HasTheme(string name) => look.HasTheme(name) || themes.HasTheme(name);
+
+	public MermaidValue GetThemeVariables(string name, MermaidValue? overrides) =>
+		look.HasTheme(name) ? look.GetThemeVariables(name, overrides) : themes.GetThemeVariables(name, overrides);
+}
