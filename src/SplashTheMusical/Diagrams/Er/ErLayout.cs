@@ -24,7 +24,6 @@ public sealed class ErLayout : DiagramLayout
 		FlowchartTitle? title,
 		FlowchartStyle style,
 		IReadOnlyList<DagreInput> dagreInputs,
-		IReadOnlyList<CssRule> diagramRules,
 		IReadOnlyList<StyleClass> classes)
 		: base(width, height)
 	{
@@ -33,12 +32,9 @@ public sealed class ErLayout : DiagramLayout
 		Title = title;
 		Style = style;
 		DagreInputs = dagreInputs;
-		DiagramRules = diagramRules;
 		Classes = classes;
 		ElementRules = FlowchartStyles.ElementRules(root);
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	internal override IReadOnlyList<StyleClass> Classes { get; }
 
@@ -162,7 +158,6 @@ internal static class ErLayoutStep
 			title,
 			style,
 			dagre.Inputs,
-			ErStyles.Rules(config),
 			ErStyles.Classes(db));
 	}
 

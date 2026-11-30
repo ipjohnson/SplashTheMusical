@@ -23,9 +23,6 @@ public class DiagramLayout
 	/// <summary>The <c>viewBox</c> of the root element, or <c>null</c> for none.</summary>
 	public SvgViewBox? ViewBox { get; init; }
 
-	/// <summary>The rules of the diagram type's own <c>styles</c> function, which the stylesheet puts after the shared rules.</summary>
-	internal virtual IReadOnlyList<CssRule> DiagramRules => [];
-
 	/// <summary>The classes the diagram defines with <c>classDef</c>, as its database's <c>getClasses</c> returns them.</summary>
 	internal virtual IReadOnlyList<StyleClass> Classes => [];
 

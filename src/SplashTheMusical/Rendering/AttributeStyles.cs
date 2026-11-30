@@ -34,11 +34,25 @@ internal sealed class AttributeStyles
 		Property.FontWeight, .. InheritedSimple,
 	];
 
-	private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
-	private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
-	private readonly Dictionary<string, List<Candidate>> _byType = new(StringComparer.Ordinal);
-	private readonly List<Candidate> _universal = [];
-	private readonly List<Candidate> _root = [];
+	/// <summary>
+	/// The order the rules of each part of a stylesheet that <see cref="SetRules(string, CompiledRules[], IEnumerable{CssRule})"/>
+	/// takes count from: the shared rules before the type's from 0, then the type's, the shared rules after them, the font
+	/// rules and the document's own. Parts compiled apart keep the stylesheet's order this way, and a part holds fewer than
+	/// 65,536 rules. The cascade packs an order in 20 bits.
+	/// </summary>
+	internal const int TypeOrder = 1 << 16;
+
+	/// <inheritdoc cref="TypeOrder"/>
+	internal const int AfterOrder = 2 << 16;
+
+	/// <inheritdoc cref="TypeOrder"/>
+	internal const int FontOrder = 3 << 16;
+
+	/// <inheritdoc cref="TypeOrder"/>
+	internal const int OwnOrder = 4 << 16;
+
+	private CompiledRules[] _shared = [];
+	private CompiledRules _own = CompiledRules.Empty;
 	private readonly long[] _keys = new long[PropertyCount];
 	private readonly string?[] _values = new string?[PropertyCount];
 	private readonly string?[] _outputs = new string?[PropertyCount];
@@ -74,76 +88,163 @@ internal sealed class AttributeStyles
 	/// <summary>Drops the rules of the last document.</summary>
 	public void Reset()
 	{
-		_byId.Clear();
-		_byClass.Clear();
-		_byType.Clear();
-		_universal.Clear();
-		_root.Clear();
+		_shared = [];
+		_own = CompiledRules.Empty;
 		_svgId = string.Empty;
 	}
 
-	/// <summary>
-	/// Reads the style rules once. Each selector goes to a list by the id, first class or type of its last compound, so
-	/// an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> is not kept.
-	/// </summary>
+	/// <summary>Reads the document's style rules, as <see cref="CompiledRules.Compile"/> does.</summary>
 	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
 	public void SetRules(string svgId, IEnumerable<CssRule> rules)
 	{
-		Reset();
 		_svgId = svgId;
-		var order = 0;
-		foreach (var rule in rules)
+		_shared = [];
+		_own = CompiledRules.Compile(rules);
+	}
+
+	/// <summary>
+	/// Takes <paramref name="shared"/>, the parts of the stylesheet read once for many documents, counted from the orders
+	/// of <see cref="TypeOrder"/>, and reads the document's own <paramref name="rules"/>, which follow them.
+	/// </summary>
+	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
+	public void SetRules(string svgId, CompiledRules[] shared, IEnumerable<CssRule> rules)
+	{
+		_svgId = svgId;
+		_shared = shared;
+		_own = rules is IReadOnlyCollection<CssRule> { Count: 0 } ? CompiledRules.Empty : CompiledRules.Compile(rules, OwnOrder);
+	}
+
+	/// <summary>
+	/// Style rules read once for matching. Each selector goes to a list by the id, first class or type of its last
+	/// compound, so an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> is not
+	/// kept. Once compiled it is not changed, so one instance serves any number of documents and threads.
+	/// </summary>
+	internal sealed class CompiledRules
+	{
+		private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
+		private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
+		private readonly Dictionary<string, List<Candidate>> _byType = new(StringComparer.Ordinal);
+		private readonly List<Candidate> _bySvgId = [];
+		private readonly List<Candidate> _universal = [];
+		private readonly List<Candidate> _root = [];
+
+		private CompiledRules()
 		{
-			if (rule is not CssStyleRule style)
+		}
+
+		public static CompiledRules Empty { get; } = new();
+
+		/// <summary>The order of the last style rule, which the rules that follow count on from.</summary>
+		public int Order { get; private set; }
+
+		/// <param name="order">The order of the style rule before the first of <paramref name="rules"/>.</param>
+		/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
+		public static CompiledRules Compile(IEnumerable<CssRule> rules, int order = 0)
+		{
+			var compiled = new CompiledRules();
+			compiled.Add(rules, order);
+			return compiled;
+		}
+
+		/// <summary>Applies the candidates that can match <paramref name="element"/>.</summary>
+		public void Cascade(AttributeStyles styles, CssElement element)
+		{
+			if (element.Parent is null)
 			{
-				continue;
+				styles.Apply(_root, element);
+				return;
 			}
 
-			order++;
-			if (style.Declarations.Count == 0)
+			if (element.Id is { } id)
 			{
-				continue;
-			}
-
-			foreach (var selector in style.Selectors)
-			{
-				var compiled = CompiledSelector.Compile(selector);
-				var candidate = new Candidate(compiled, style, order);
-				if (compiled.Subject is not { } subject)
+				if (_byId.TryGetValue(id, out var byId))
 				{
-					_root.Add(candidate);
+					styles.Apply(byId, element);
 				}
-				else if (subject.Never)
+
+				if (_bySvgId.Count > 0)
+				{
+					styles.Apply(_bySvgId, element);
+				}
+			}
+
+			foreach (var name in element.Classes)
+			{
+				if (_byClass.TryGetValue(name, out var byClass))
+				{
+					styles.Apply(byClass, element);
+				}
+			}
+
+			if (_byType.TryGetValue(element.Name, out var byType))
+			{
+				styles.Apply(byType, element);
+			}
+
+			styles.Apply(_universal, element);
+		}
+
+		private void Add(IEnumerable<CssRule> rules, int order)
+		{
+			foreach (var rule in rules)
+			{
+				if (rule is not CssStyleRule style)
 				{
 					continue;
 				}
-				else if (subject.Ids.Length > 0)
+
+				order++;
+				if (style.Declarations.Count == 0)
 				{
-					Add(_byId, subject.Ids[0], candidate);
+					continue;
 				}
-				else if (subject.Classes.Length > 0)
+
+				foreach (var selector in style.Selectors)
 				{
-					Add(_byClass, subject.Classes[0], candidate);
-				}
-				else if (subject.Type is { } type)
-				{
-					Add(_byType, type, candidate);
-				}
-				else
-				{
-					_universal.Add(candidate);
+					var compiled = CompiledSelector.Compile(selector);
+					var candidate = new Candidate(compiled, style, order);
+					if (compiled.Subject is not { } subject)
+					{
+						_root.Add(candidate);
+					}
+					else if (subject.Never)
+					{
+						continue;
+					}
+					else if (subject.Ids.Length > 0)
+					{
+						Add(_byId, subject.Ids[0], candidate);
+					}
+					else if (subject.SvgIdSuffixes.Length > 0)
+					{
+						_bySvgId.Add(candidate);
+					}
+					else if (subject.Classes.Length > 0)
+					{
+						Add(_byClass, subject.Classes[0], candidate);
+					}
+					else if (subject.Type is { } type)
+					{
+						Add(_byType, type, candidate);
+					}
+					else
+					{
+						_universal.Add(candidate);
+					}
 				}
 			}
-		}
 
-		static void Add(Dictionary<string, List<Candidate>> lists, string key, Candidate candidate)
-		{
-			if (!lists.TryGetValue(key, out var list))
+			Order = order;
+
+			static void Add(Dictionary<string, List<Candidate>> lists, string key, Candidate candidate)
 			{
-				lists[key] = list = [];
-			}
+				if (!lists.TryGetValue(key, out var list))
+				{
+					lists[key] = list = [];
+				}
 
-			list.Add(candidate);
+				list.Add(candidate);
+			}
 		}
 	}
 
@@ -241,31 +342,12 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		if (element.Parent is null)
+		foreach (var part in _shared)
 		{
-			Apply(_root, element);
-			return;
+			part.Cascade(this, element);
 		}
 
-		if (element.Id is { } id && _byId.TryGetValue(id, out var byId))
-		{
-			Apply(byId, element);
-		}
-
-		foreach (var name in element.Classes)
-		{
-			if (_byClass.TryGetValue(name, out var byClass))
-			{
-				Apply(byClass, element);
-			}
-		}
-
-		if (_byType.TryGetValue(element.Name, out var byType))
-		{
-			Apply(byType, element);
-		}
-
-		Apply(_universal, element);
+		_own.Cascade(this, element);
 	}
 
 	private void Apply(List<Candidate> candidates, CssElement element)
@@ -306,6 +388,13 @@ internal sealed class AttributeStyles
 
 	private ComputedStyle Compute(ComputedStyle parent)
 	{
+		// An element the cascade gives nothing inherits every value, so it shares its parent's style, which nothing
+		// changes once computed.
+		if (!AnySpecified())
+		{
+			return parent;
+		}
+
 		var style = parent.Copy();
 		if (Specified(Property.Color))
 		{
@@ -365,14 +454,48 @@ internal sealed class AttributeStyles
 			style.DashOffset = IsInitial(value) ? 0 : Length(value, style.FontSize) ?? parent.DashOffset;
 		}
 
+		// The copy holds the parent's written values, which stand while the values they are written from are the parent's.
 		style.WrittenFill = style.Fill.Text;
-		style.WrittenFillOpacity = CssText.Number(style.FillOpacity * style.Fill.Alpha);
+		if (style.FillOpacity * style.Fill.Alpha != parent.FillOpacity * parent.Fill.Alpha)
+		{
+			style.WrittenFillOpacity = CssText.Number(style.FillOpacity * style.Fill.Alpha);
+		}
+
 		style.WrittenStroke = style.Stroke.Text;
-		style.WrittenStrokeOpacity = CssText.Number(style.StrokeOpacity * style.Stroke.Alpha);
-		style.WrittenDashes = style.DashText ?? FoldDashes(style.Dashes, style.DashOffset);
-		style.WrittenFontSize = CssText.Number(style.FontSize);
-		style.WrittenFontWeight = CssText.Number(style.FontWeight);
+		if (style.StrokeOpacity * style.Stroke.Alpha != parent.StrokeOpacity * parent.Stroke.Alpha)
+		{
+			style.WrittenStrokeOpacity = CssText.Number(style.StrokeOpacity * style.Stroke.Alpha);
+		}
+
+		if (style.DashText is not null || !ReferenceEquals(style.Dashes, parent.Dashes) || style.DashOffset != parent.DashOffset || parent.DashText is not null)
+		{
+			style.WrittenDashes = style.DashText ?? FoldDashes(style.Dashes, style.DashOffset);
+		}
+
+		if (style.FontSize != parent.FontSize)
+		{
+			style.WrittenFontSize = CssText.Number(style.FontSize);
+		}
+
+		if (style.FontWeight != parent.FontWeight)
+		{
+			style.WrittenFontWeight = CssText.Number(style.FontWeight);
+		}
+
 		return style;
+	}
+
+	private bool AnySpecified()
+	{
+		foreach (var value in _values)
+		{
+			if (value is not null && !Inherits(value))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	// Each inherited value is written where the cascade set it, and where what the viewer would inherit differs from it.
@@ -390,16 +513,16 @@ internal sealed class AttributeStyles
 			_outputs[(int)Property.FontWeight] = Value(Property.FontWeight) is "normal" or "bold" ? Value(Property.FontWeight) : style.WrittenFontWeight;
 		}
 
-		Simple(Property.StrokeWidth, "1", value => Length(value, style.FontSize) is { } width ? CssText.Number(width) : value);
-		Simple(Property.StrokeLinecap, "butt", value => value);
-		Simple(Property.StrokeLinejoin, "miter", value => value);
-		Simple(Property.StrokeMiterlimit, "4", value => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
-		Simple(Property.FillRule, "nonzero", value => value);
-		Simple(Property.Opacity, "1", value => Alpha(value) is { } number ? CssText.Number(number) : value);
-		Simple(Property.TextAnchor, "start", value => value);
-		Simple(Property.TextDecoration, "none", value => value);
-		Simple(Property.Display, "inline", value => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
-		Simple(Property.Visibility, "visible", value => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
+		Simple(Property.StrokeWidth, "1", static (value, fontSize) => Length(value, fontSize) is { } width ? CssText.Number(width) : value, style.FontSize);
+		Simple(Property.StrokeLinecap, "butt", static (value, _) => value);
+		Simple(Property.StrokeLinejoin, "miter", static (value, _) => value);
+		Simple(Property.StrokeMiterlimit, "4", static (value, _) => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
+		Simple(Property.FillRule, "nonzero", static (value, _) => value);
+		Simple(Property.Opacity, "1", static (value, _) => Alpha(value) is { } number ? CssText.Number(number) : value);
+		Simple(Property.TextAnchor, "start", static (value, _) => value);
+		Simple(Property.TextDecoration, "none", static (value, _) => value);
+		Simple(Property.Display, "inline", static (value, _) => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
+		Simple(Property.Visibility, "visible", static (value, _) => value.Equals("collapse", StringComparison.OrdinalIgnoreCase) ? "hidden" : value);
 		foreach (var property in InheritedSimple)
 		{
 			if (Specified(property))
@@ -429,12 +552,12 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		void Simple(Property property, string? initial, Func<string, string> convert)
+		void Simple(Property property, string? initial, Func<string, double, string> convert, double fontSize = 0)
 		{
 			if (Specified(property))
 			{
 				var value = Value(property)!;
-				_outputs[(int)property] = IsInitial(value) ? initial : convert(value);
+				_outputs[(int)property] = IsInitial(value) ? initial : convert(value, fontSize);
 			}
 		}
 	}

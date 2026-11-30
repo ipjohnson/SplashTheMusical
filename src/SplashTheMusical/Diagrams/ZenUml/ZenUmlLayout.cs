@@ -8,15 +8,12 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// </summary>
 public sealed class ZenUmlLayout : DiagramLayout
 {
-	internal ZenUmlLayout(double width, double? height, SvgViewBox viewBox, IReadOnlyList<CssRule> rules, IReadOnlyList<CssRule> elementRules)
+	internal ZenUmlLayout(double width, double? height, SvgViewBox viewBox, IReadOnlyList<CssRule> elementRules)
 		: base(width, height)
 	{
 		ViewBox = viewBox;
-		DiagramRules = rules;
 		ElementRules = elementRules;
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	/// <summary>The fill of each participant with a colour, which @zenuml/core writes as a <c>style</c> attribute.</summary>
 	internal override IReadOnlyList<CssRule> ElementRules { get; }

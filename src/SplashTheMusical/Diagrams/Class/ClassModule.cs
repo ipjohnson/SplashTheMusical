@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.Class;
 /// <see cref="ClassParser"/> and the writer of <see cref="ClassWriter"/>. <see cref="ClassLayoutStep"/> lays it out with
 /// mermaid.js's dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
+public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ClassStyles.Rules(config);
+
 	public override string DiagramType => "classDiagram";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("classDiagram", StringComparison.Ordinal);
@@ -39,6 +41,6 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint);
+		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint, styles: context.Styles);
 	}
 }

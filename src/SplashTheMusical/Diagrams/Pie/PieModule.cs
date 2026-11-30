@@ -8,8 +8,10 @@ namespace SplashTheMusical.Diagrams.Pie;
 /// the parser of <see cref="PieParser"/> and the writer of <see cref="PieWriter"/>, the layout of
 /// <see cref="PieLayoutStep"/> and the renderer of <see cref="PieRenderer"/>, which port <c>pieRenderer.ts</c>.
 /// </summary>
-public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
+public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => PieStyles.Rules(config);
+
 	public override string DiagramType => "pie";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("pie", StringComparison.Ordinal);

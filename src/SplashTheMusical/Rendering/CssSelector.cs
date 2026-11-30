@@ -10,6 +10,13 @@ internal readonly struct CssSelector : IEquatable<CssSelector>
 {
 	private CssSelector(string text) => Text = text;
 
+	/// <summary>
+	/// Stands for the SVG's id right after a <c>#</c> in a selector, such as <c>"#" + SvgId + "_stateDiagram-barbEnd"</c>,
+	/// so that a rule does not depend on the id and one cached stylesheet serves every id. <see cref="SvgWriter"/> writes
+	/// the id in its place, and <see cref="CompiledSelector"/> matches it against the root's id.
+	/// </summary>
+	public const string SvgId = "\u0001";
+
 	/// <summary>The SVG's own id selector, mermaid's <c>&amp;</c>.</summary>
 	public static CssSelector Root { get; } = new(string.Empty);
 
@@ -22,6 +29,7 @@ internal readonly struct CssSelector : IEquatable<CssSelector>
 	/// A selector the renderer writes, such as <c>.node .neo-node</c> or <c>[data-look="neo"].node rect</c>. It may hold
 	/// names, <c>.</c>, <c>#</c>, <c>*</c>, <c>:</c>, the combinators <c>&gt;</c>, <c>+</c>, <c>~</c> and space,
 	/// attribute selectors <c>[name="value"]</c> and <c>[name$="value"]</c> whose value is a quoted name, <c>:not()</c> of a compound selector and <c>:nth-of-type()</c>.
+	/// <see cref="SvgId"/> may follow a <c>#</c>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The selector holds anything else.</exception>
 	public static CssSelector Parse(string selector)
@@ -85,6 +93,10 @@ internal readonly struct CssSelector : IEquatable<CssSelector>
 				i += end;
 			}
 			else if (CssText.IsNameChar(c) || c is '.' or '#' or '*' or ':')
+			{
+				anything = true;
+			}
+			else if (c == SvgId[0] && i > 0 && selector[i - 1] == '#')
 			{
 				anything = true;
 			}

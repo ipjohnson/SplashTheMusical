@@ -55,6 +55,21 @@ internal sealed class CssElement
 
 	public string? Id { get; private set; }
 
+	/// <summary>The id of the document's root, which scopes the stylesheet.</summary>
+	public ReadOnlySpan<char> RootId
+	{
+		get
+		{
+			var root = this;
+			while (root.Parent is { } parent)
+			{
+				root = parent;
+			}
+
+			return root.Id;
+		}
+	}
+
 	public ReadOnlySpan<string> Classes => _classes;
 
 	/// <summary>The values <see cref="AttributeStyles"/> computed for the element, which its children inherit.</summary>
@@ -101,6 +116,9 @@ internal sealed class CssCompound
 
 	public string[] Ids { get; init; } = [];
 
+	/// <summary>The ids written as <see cref="CssSelector.SvgId"/> and a suffix: each matches the root's id followed by the suffix.</summary>
+	public string[] SvgIdSuffixes { get; init; } = [];
+
 	public string[] Classes { get; init; } = [];
 
 	/// <summary><c>[name]</c> has a <c>null</c> value, <c>[name="value"]</c> an <c>=</c> operator and <c>[name$="value"]</c> a <c>$</c>.</summary>
@@ -122,7 +140,7 @@ internal sealed class CssCompound
 	{
 		get
 		{
-			var specificity = (Ids.Length << 16) + ((Classes.Length + Attributes.Length + NthOfType.Length + (Never ? 1 : 0)) << 8) + (Type is null ? 0 : 1);
+			var specificity = ((Ids.Length + SvgIdSuffixes.Length) << 16) + ((Classes.Length + Attributes.Length + NthOfType.Length + (Never ? 1 : 0)) << 8) + (Type is null ? 0 : 1);
 			foreach (var negation in Negations)
 			{
 				specificity += negation.Specificity;
@@ -142,6 +160,15 @@ internal sealed class CssCompound
 		foreach (var id in Ids)
 		{
 			if (!string.Equals(id, element.Id, StringComparison.Ordinal))
+			{
+				return false;
+			}
+		}
+
+		foreach (var suffix in SvgIdSuffixes)
+		{
+			if (element.Id is not { } elementId || !elementId.EndsWith(suffix, StringComparison.Ordinal)
+				|| !elementId.AsSpan(0, elementId.Length - suffix.Length).SequenceEqual(element.RootId))
 			{
 				return false;
 			}
@@ -307,6 +334,7 @@ internal sealed class CompiledSelector
 	{
 		string? type = null;
 		List<string>? ids = null;
+		List<string>? svgIdSuffixes = null;
 		List<string>? classes = null;
 		List<(string, char, string?)>? attributes = null;
 		List<CssCompound>? negations = null;
@@ -333,7 +361,15 @@ internal sealed class CompiledSelector
 			else if (c == '#')
 			{
 				at++;
-				(ids ??= []).Add(ReadName(text, ref at));
+				if (at < text.Length && text[at] == CssSelector.SvgId[0])
+				{
+					at++;
+					(svgIdSuffixes ??= []).Add(ReadName(text, ref at));
+				}
+				else
+				{
+					(ids ??= []).Add(ReadName(text, ref at));
+				}
 			}
 			else if (c == '[' && !negated)
 			{
@@ -395,6 +431,7 @@ internal sealed class CompiledSelector
 		{
 			Type = type,
 			Ids = ids is null ? [] : [.. ids],
+			SvgIdSuffixes = svgIdSuffixes is null ? [] : [.. svgIdSuffixes],
 			Classes = classes is null ? [] : [.. classes],
 			Attributes = attributes is null ? [] : [.. attributes],
 			Negations = negations is null ? [] : [.. negations],

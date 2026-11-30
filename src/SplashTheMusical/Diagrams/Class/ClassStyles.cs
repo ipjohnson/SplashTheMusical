@@ -21,8 +21,8 @@ internal static class ClassStyles
 	private static readonly string[] Markers = ["composition", "dependency", "extension", "aggregation", "lollipop"];
 
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's <c>theme</c> and <c>look</c>.</summary>
-	/// <param name="svgId">The SVG's id, which names the markers the template selects by the end of their ids.</param>
-	public static List<CssRule> Rules(MermaidConfig config, string svgId)
+	/// <remarks>The markers the template selects by the end of their ids are named with <see cref="CssSelector.SvgId"/>.</remarks>
+	public static List<CssRule> Rules(MermaidConfig config)
 	{
 		ArgumentNullException.ThrowIfNull(config);
 		var options = config.ThemeVariables;
@@ -74,7 +74,7 @@ internal static class ClassStyles
 			};
 			foreach (var end in (ReadOnlySpan<string>)["Start", "End"])
 			{
-				var id = "#" + svgId + "_" + FlowchartDagre.ClassDiagramType + "-" + marker + end;
+				var id = "#" + CssSelector.SvgId + "_" + FlowchartDagre.ClassDiagramType + "-" + marker + end;
 				rules.Add(Rule([id, "." + marker], fill, Important("stroke", "lineColor"), Fixed("stroke-width", "1")));
 			}
 		}
