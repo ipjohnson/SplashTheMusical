@@ -185,7 +185,12 @@ that generation would have prevented.
   functions and each theme's derivation.
 - The oracle dumps the computed theme variables of every theme. A test compares STM's computed values with that dump,
   so a theme change upstream fails a test with the exact variable named.
-- Mermaider's design system does not come across. It can return later as an extra theme pack.
+- Mermaider's colour scheme comes across as a look, and the rest of its design system does not. A host gives a
+  background and a foreground colour, and optionally an accent, or names one of Mermaider's 15 palettes, and STM derives
+  every theme variable from them in C#, as mermaid's `base` theme derives its variables from a few. It needs no new
+  drawing code and works in both SVG outputs. Left out: switching colours without rendering again through CSS custom
+  properties and `color-mix()`, which `CssDeclaration` refuses and the attribute output cannot do, and Mermaider's
+  gradients, style presets and elevation shadows, which change how a shape is drawn. Open decision 2 records it.
 
 ### Text measurement
 
@@ -217,6 +222,19 @@ The types in the `elk` row, swimlane and mindmap accept every registered layout 
 `dagre`, `swimlane`, `cose-bilkent`, the ELK variants or `tidy-tree`. The other types compute positions in their
 renderer and ignore `layout`. STM's flowchart ignores `layout` too for now: its module's layout step calls the dagre
 port directly. `ILayoutEngine` is the extension point for a host's engine, and no core type uses it yet.
+
+The layout engine becomes a choice once the layered engine of #25 is on main. Decided on 2026-11-29:
+
+- The `layout` key stays the switch, in a diagram's front matter or directive or in a host's site config. A host makes
+  an engine the default through `MermaidOptions.SiteConfig` and stops diagrams changing it with `LockedKeys`.
+- `elk` and `dagre` keep their own glue, so their output and their cost do not change. A name a registered
+  `ILayoutEngine` answers to lays out flowchart, state, class, ER and requirement diagrams with that engine, and a host
+  engine registered as `dagre` or `elk` replaces the built-in.
+- `LayoutGraph` is widened for it with groups and their boxes, edge labels, routes, direction and spacing. That breaks
+  the public API while the packages are alpha.
+- Mermaider's `Sugiyama` ships as a package of its own, `SplashTheMusical.Layout.Sugiyama`, that references the
+  `Sugiyama` package and registers `layout: sugiyama`. It routes edges orthogonally and does not reproduce dagre or ELK,
+  so a diagram laid out with it claims no parity with mermaid.js. The core keeps its one dependency.
 
 Of the 12.3.0 layout folders, `grid` is not registered and nothing imports it, so it needs no port. `ddlt` holds
 data-driven layout test tooling and is not a layout. Edge curves use ports of the d3 curve generators. Mermaid's config
@@ -675,8 +693,11 @@ lists the files parallel types share.
 
 1. **Starting point.** This plan starts STM fresh and copies parts of Mermaider. The alternative is to keep working in
    the `ipjohnson/mermaider` fork.
-2. **Look.** This plan makes mermaid's themes the default, because the harness compares against mermaid.js. Mermaider's
-   design system would be an optional pack later.
+2. **Look.** Settled on 2026-11-29. mermaid's themes are the default, because the harness compares against mermaid.js.
+   Mermaider's colour scheme becomes a look: every colour derived from a background, a foreground and an optional
+   accent, with its 15 palettes selectable by name. Its live switching through CSS custom properties, its gradients and
+   its style presets are left out, because each needs more than a theme: new CSS values in the output or new drawing
+   code. The Theming section says what a host gets.
 3. **Leniency.** This plan refuses what mermaid.js refuses. Mermaider accepts 208 such sources on purpose. A
    `ParseOptions.Lenient` mode could keep that behaviour.
 4. **Math.** KaTeX labels need a math typesetter. The options are to leave them out, to draw the source text, or to
