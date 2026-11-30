@@ -12,54 +12,54 @@ internal sealed class RecordedMarker
 {
 	private const double DefaultSize = 3;
 
-	private RecordedMarker(string id, ComputedStyle style)
-	{
-		Id = id;
-		Style = style;
-	}
-
-	public string Id { get; }
+	public string Id { get; private set; } = string.Empty;
 
 	/// <summary>The values the marker's children inherit from it.</summary>
-	public ComputedStyle Style { get; }
+	public ComputedStyle Style { get; private set; } = null!;
 
 	/// <summary>The marker's children, written with the attributes the cascade gave them.</summary>
 	public ArrayBufferWriter<byte> Content { get; } = new();
 
-	public double RefX { get; private init; }
+	public double RefX { get; private set; }
 
-	public double RefY { get; private init; }
+	public double RefY { get; private set; }
 
 	/// <summary>Whether <c>markerUnits</c> is <c>userSpaceOnUse</c>, so the marker is not scaled by the stroke width.</summary>
-	public bool UserSpace { get; private init; }
+	public bool UserSpace { get; private set; }
 
 	/// <summary><c>auto</c> or <c>auto-start-reverse</c>, or <c>null</c> for the fixed <see cref="Angle"/>.</summary>
-	public string? Orient { get; private init; }
+	public string? Orient { get; private set; }
 
-	public double Angle { get; private init; }
+	public double Angle { get; private set; }
 
 	/// <summary>The scale from the marker's content to its viewport, or 0 when it draws nothing.</summary>
-	public double ScaleX { get; private init; }
+	public double ScaleX { get; private set; }
 
-	public double ScaleY { get; private init; }
+	public double ScaleY { get; private set; }
 
 	/// <summary>The marker's viewport in the coordinates of its content, which a browser clips the content to.</summary>
-	public ViewportClip Clip { get; private init; }
+	public ViewportClip Clip { get; private set; }
 
-	/// <summary>Reads the attributes of <paramref name="marker"/>, which <see cref="AttributeStyles"/> resolved.</summary>
+	/// <summary>
+	/// Reads the attributes of <paramref name="marker"/>, which <see cref="AttributeStyles"/> resolved, into a marker
+	/// with no content, a new one or one a render before this one recorded.
+	/// </summary>
+	/// <param name="id">The marker's id.</param>
 	/// <exception cref="FormatException">An attribute has a value a browser would read and this does not.</exception>
-	public static RecordedMarker Read(CssElement marker)
+	public static RecordedMarker Read(CssElement marker, string id, RecordedMarker? reuse = null)
 	{
 		var width = Length(marker, "markerWidth") ?? DefaultSize;
 		var height = Length(marker, "markerHeight") ?? DefaultSize;
-		var orient = marker.AttributeText("orient")?.Trim();
-		var units = marker.AttributeText("markerUnits")?.Trim();
+		var hasOrient = marker.TryAttribute("orient", out var orient);
+		orient = orient.Trim();
+		marker.TryAttribute("markerUnits", out var units);
 		double sx = 1, sy = 1, tx = 0, ty = 0, bx = 0, by = 0;
 		var drawn = width > 0 && height > 0;
-		if (marker.AttributeText("viewBox") is { } viewBox)
+		if (marker.TryAttribute("viewBox", out var viewBox))
 		{
-			var box = viewBox.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
-			if (box.Length != 4 || Number(box[0]) is not { } x || Number(box[1]) is not { } y || Number(box[2]) is not { } w || Number(box[3]) is not { } h)
+			Span<Range> parts = stackalloc Range[5];
+			var count = Tokens(viewBox, " ,\t\n\r", parts);
+			if (count != 4 || Number(viewBox[parts[0]]) is not { } x || Number(viewBox[parts[1]]) is not { } y || Number(viewBox[parts[2]]) is not { } w || Number(viewBox[parts[3]]) is not { } h)
 			{
 				throw new FormatException($"The marker's viewBox '{viewBox}' is not four numbers.");
 			}
@@ -69,34 +69,73 @@ internal sealed class RecordedMarker
 			{
 				(bx, by) = (x, y);
 				(sx, sy) = (width / w, height / h);
-				var aspect = (marker.AttributeText("preserveAspectRatio") ?? "xMidYMid meet").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-				if (aspect.Length > 0 && aspect[0].Length == 8)
+				var aspect = marker.TryAttribute("preserveAspectRatio", out var given) ? given : "xMidYMid meet";
+				Span<Range> words = stackalloc Range[3];
+				var wordCount = Tokens(aspect, " ", words);
+				var align = wordCount > 0 ? aspect[words[0]] : [];
+				if (align.Length == 8)
 				{
-					sx = sy = aspect.Length > 1 && aspect[1] == "slice" ? Math.Max(sx, sy) : Math.Min(sx, sy);
-					tx = Align(aspect[0].AsSpan(0, 4), width - (w * sx));
-					ty = Align(aspect[0].AsSpan(4), height - (h * sy));
+					sx = sy = wordCount > 1 && aspect[words[1]].SequenceEqual("slice") ? Math.Max(sx, sy) : Math.Min(sx, sy);
+					tx = Align(align[..4], width - (w * sx));
+					ty = Align(align[4..], height - (h * sy));
 				}
-				else if (aspect is not ["none"])
+				else if (wordCount != 1 || !align.SequenceEqual("none"))
 				{
-					throw new FormatException($"The marker's preserveAspectRatio '{marker.AttributeText("preserveAspectRatio")}' is not one a browser reads.");
+					throw new FormatException($"The marker's preserveAspectRatio '{aspect}' is not one a browser reads.");
 				}
 			}
 		}
 
-		return new RecordedMarker(marker.Id.ToString(), marker.Style!)
-		{
-			RefX = Length(marker, "refX") ?? 0,
-			RefY = Length(marker, "refY") ?? 0,
-			UserSpace = units == "userSpaceOnUse",
-			Orient = orient is "auto" or "auto-start-reverse" ? orient : null,
-			Angle = orient is null or "auto" or "auto-start-reverse" ? 0 : Degrees(orient),
-			ScaleX = drawn ? sx : 0,
-			ScaleY = drawn ? sy : 0,
-			Clip = drawn ? new(bx - (tx / sx), by - (ty / sy), width / sx, height / sy) : default,
-		};
+		var auto = orient.SequenceEqual("auto") ? "auto" : orient.SequenceEqual("auto-start-reverse") ? "auto-start-reverse" : null;
+		var recorded = reuse ?? new RecordedMarker();
+		recorded.Content.ResetWrittenCount();
+		recorded.Id = id;
+		recorded.Style = marker.Style!;
+		recorded.RefX = Length(marker, "refX") ?? 0;
+		recorded.RefY = Length(marker, "refY") ?? 0;
+		recorded.UserSpace = units.Trim().SequenceEqual("userSpaceOnUse");
+		recorded.Orient = auto;
+		recorded.Angle = !hasOrient || auto is not null ? 0 : Degrees(orient);
+		recorded.ScaleX = drawn ? sx : 0;
+		recorded.ScaleY = drawn ? sy : 0;
+		recorded.Clip = drawn ? new(bx - (tx / sx), by - (ty / sy), width / sx, height / sy) : default;
+		return recorded;
 
 		static double Align(ReadOnlySpan<char> align, double space) =>
 			align.EndsWith("Mid", StringComparison.OrdinalIgnoreCase) ? space / 2 : align.EndsWith("Max", StringComparison.OrdinalIgnoreCase) ? space : 0;
+	}
+
+	// The ranges of the non-empty words of text between the separators, up to the length of words, and their count,
+	// which goes past that length when there are more.
+	private static int Tokens(ReadOnlySpan<char> text, string separators, Span<Range> words)
+	{
+		var count = 0;
+		var at = 0;
+		while (at < text.Length)
+		{
+			while (at < text.Length && separators.Contains(text[at]))
+			{
+				at++;
+			}
+
+			var start = at;
+			while (at < text.Length && !separators.Contains(text[at]))
+			{
+				at++;
+			}
+
+			if (at > start)
+			{
+				if (count < words.Length)
+				{
+					words[count] = start..at;
+				}
+
+				count++;
+			}
+		}
+
+		return count;
 	}
 
 	/// <summary>
@@ -150,22 +189,22 @@ internal sealed class RecordedMarker
 	}
 
 	/// <summary>The angle of a fixed <c>orient</c>: a number of degrees, with or without a unit.</summary>
-	private static double Degrees(string orient)
+	private static double Degrees(ReadOnlySpan<char> orient)
 	{
-		var text = orient.AsSpan();
+		var text = orient;
 		var (unit, factor) = text.EndsWith("grad", StringComparison.Ordinal) ? (4, 0.9)
 			: text.EndsWith("turn", StringComparison.Ordinal) ? (4, 360.0)
 			: text.EndsWith("deg", StringComparison.Ordinal) ? (3, 1.0)
 			: text.EndsWith("rad", StringComparison.Ordinal) ? (3, 180 / Math.PI)
 			: (0, 1.0);
-		return Number(text[..^unit].ToString()) is { } number
+		return Number(text[..^unit]) is { } number
 			? number * factor
 			: throw new FormatException($"The marker's orient '{orient}' is not auto, auto-start-reverse or an angle.");
 	}
 
 	private static double? Length(CssElement marker, string name)
 	{
-		if (marker.AttributeText(name) is not { } text)
+		if (!marker.TryAttribute(name, out var text))
 		{
 			return null;
 		}
@@ -175,6 +214,6 @@ internal sealed class RecordedMarker
 			?? throw new FormatException($"The marker's {name} '{text}' is not a number.");
 	}
 
-	private static double? Number(string text) =>
+	private static double? Number(ReadOnlySpan<char> text) =>
 		double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number : null;
 }

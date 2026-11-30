@@ -213,9 +213,8 @@ What is left is per element, and comes from what the attribute output must do:
 - It splits the `class` attribute into strings.
 - It records every marker and draws it at each end. The flowchart's markers alone are 65 KB of its 292 KB.
 
-Bringing it to the stylesheet output's cost needs the per-element storage reworked. That means values kept as spans of
-one buffer, classes matched without splitting, and the recorded markers cached per entry. Those changes reach every
-reader of `CssElement`, and the done line's target for the attribute output is left to a later step.
+Bringing it to the stylesheet output's cost needed the per-element storage reworked, which
+[the third step](#the-third-step-the-attribute-outputs-cost) did.
 
 The JIT `render` rows that still allocate more than Mermaider's are block-large, class-small and class-large,
 er-small, the three flowcharts, requirement-large and the three state diagrams. er-small is also slower than
@@ -297,7 +296,101 @@ The test holds only the stylesheet output to the limit.
   state, class, ER, requirement and block layouts still build their `FlowchartStyle` on each render. Each is one more
   `LayoutValue`, keyed on the config alone.
 - The typed `MermaidConfig` of each entry, 9.3 KB, could share its section objects between the entries of a theme.
-- The attribute output's per-element work, above.
+
+## The third step: the attribute output's cost
+
+The step `stp-attribute-output-cost` makes a render in `SvgOutput.Attributes` allocate no more than the same render
+in the stylesheet output, on every case of `corpus/benchmarks/cases.txt`. Both outputs of every corpus case are the
+same bytes as before.
+
+### What it measured
+
+Built on the buffer pool, which had cut the stylesheet output's renders, the attribute output allocated more on 36 of
+the 39 cases. Flowchart-large took 645,848 bytes against 474,576. Sampled by type, the extra was almost all strings:
+every attribute value copied into a `CssElement`, path data included. The rest was per element and per render: a
+`CssElement` with its attribute list and children list, the `class` attribute split into an array, a new
+`ComputedStyle` for each element the cascade styled, a new hex string each time a colour was parsed, the numbers
+formatted for each written value, and a new `AttributeOutput` with its cascade arrays, dictionaries and lists for each
+render. Markers were the smaller part. With the rest gone, recording them cost about 9 KB per flowchart render, of
+which the content buffers were 3 KB, the `RecordedMarker`s and their parsed attributes 3 KB, and one leaked
+`ComputedStyle` per marker the rest. Caching recorded markers in the `MermaidStyles` entry was not needed, so the
+markers are still recorded on each render, into reused objects.
+
+### What changed
+
+- `RenderScratch.Attributes` keeps the attribute output's state, `SvgWriter.AttributeOutput`, from one render to the
+  next. `Release` lets go of the document and keeps the buffers, and `Trim` drops it.
+- `CssDocument` holds the characters of every attribute value in one buffer. A `CssElement`'s values, id and classes
+  are ranges of it, and an element's children's values are dropped when it ends, so the buffer holds one path from the
+  root and the earlier siblings along it. `CssDocument` also keeps the ended `CssElement`s and `ComputedStyle`s for the
+  next elements. An element's style goes back when the element ends, and a recorded marker's when the markers are
+  cleared.
+- The compiled rules look ids and classes up by span through `Dictionary.GetAlternateLookup`, and `CssCompound`
+  matches them as spans, so the class attribute is never split.
+- `ResolvedAttributes` lists the attributes of a start tag as ranges of the same buffer. An attribute written as the
+  renderer wrote it is its element's own range. A value the cascade, `TextPlacement` or a marker adds is appended after
+  the element's values and dropped once the tag is written. A marker's transform and clip id are appended there too.
+- `AttributeStyles` keeps the presentation attribute values it reads as interned strings, and caches the numbers it
+  formats, the paints it parses, the dash arrays and folded dashes, and the `url()` values with the SVG's id. The
+  caches hold results of pure functions of their keys, and each is emptied past 4,096 entries.
+- `RecordedMarker.Read` parses the marker's attributes as spans into a marker a render before used, whose content
+  buffer it keeps.
+
+### What it saved
+
+The bytes of one render of each case through `Mermaid.Default`, which rents its scratch from its pool, after three
+warm-up renders, JIT, measured with `GC.GetAllocatedBytesForCurrentThread`:
+
+| Case | stylesheet | attributes before | attributes after |
+|---|---:|---:|---:|
+| block-small | 31,480 | 69,736 | 18,760 |
+| block-medium | 104,016 | 172,208 | 94,216 |
+| block-large | 249,616 | 391,504 | 243,840 |
+| c4-small | 44,384 | 55,256 | 35,264 |
+| c4-medium | 65,136 | 98,440 | 56,424 |
+| c4-large | 284,712 | 476,296 | 271,520 |
+| class-small | 63,064 | 119,264 | 42,080 |
+| class-medium | 58,328 | 109,184 | 36,816 |
+| class-large | 193,160 | 288,520 | 173,328 |
+| er-small | 48,960 | 83,816 | 35,368 |
+| er-medium | 78,408 | 134,248 | 66,472 |
+| er-large | 133,200 | 230,960 | 123,480 |
+| flowchart-small | 103,888 | 120,592 | 53,040 |
+| flowchart-medium | 87,832 | 147,400 | 74,656 |
+| flowchart-large | 474,616 | 645,848 | 434,864 |
+| gantt-small | 18,024 | 14,112 | 6,888 |
+| gantt-medium | 45,688 | 76,376 | 36,952 |
+| gantt-large | 169,432 | 251,848 | 164,480 |
+| pie-small | 8,552 | 8,672 | 3,792 |
+| pie-medium | 14,072 | 22,392 | 10,016 |
+| pie-large | 42,336 | 88,296 | 41,032 |
+| quadrant-chart-small | 13,912 | 31,200 | 9,696 |
+| quadrant-chart-medium | 14,056 | 31,344 | 9,840 |
+| quadrant-chart-large | 27,816 | 61,928 | 22,928 |
+| requirement-small | 58,968 | 81,040 | 47,976 |
+| requirement-medium | 86,912 | 127,416 | 77,072 |
+| requirement-large | 344,288 | 530,424 | 342,560 |
+| sequence-small | 35,344 | 74,808 | 27,144 |
+| sequence-medium | 53,152 | 122,624 | 47,600 |
+| sequence-large | 111,640 | 270,520 | 108,472 |
+| state-small | 52,256 | 38,992 | 23,272 |
+| state-medium | 55,848 | 38,880 | 26,144 |
+| state-large | 177,496 | 207,560 | 158,376 |
+| xychart-small | 69,776 | 124,880 | 65,688 |
+| xychart-medium | 46,160 | 75,952 | 42,200 |
+| xychart-large | 102,960 | 203,488 | 99,536 |
+| zenuml-small | 24,680 | 44,832 | 17,992 |
+| zenuml-medium | 35,976 | 73,248 | 32,440 |
+| zenuml-large | 47,152 | 100,304 | 43,592 |
+
+The stylesheet column is after the step, within 40 bytes of the run before it. The `render` and `render-attributes` rows of `docs/benchmarks/stm.md` hold the same comparison as
+BenchmarkDotNet measures it.
+
+### What is left
+
+- The attribute output still compiles a diagram's own rules, its `classDef`, `style` and `linkStyle`, on each render,
+  up to 16 KB on state-large. The stylesheet output writes them as text on each render too, so the two stay close.
+- The closest margins are requirement-large, 1,728 bytes under, and pie-large, 1,304 bytes under.
 
 ## Tests
 

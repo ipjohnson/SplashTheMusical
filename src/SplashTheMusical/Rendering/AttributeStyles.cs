@@ -63,7 +63,10 @@ internal sealed class AttributeStyles
 	private readonly Dictionary<string, string> _strings = new(StringComparer.Ordinal);
 	private readonly Dictionary<double, string> _numbers = [];
 	private readonly Dictionary<string, Paint> _paints = new(StringComparer.Ordinal);
-	private readonly Dictionary<CssDeclaration, string> _references = new(ReferenceEqualityComparer.Instance);
+	private readonly Dictionary<(string Value, string Suffix, string? After), string> _references = [];
+	private readonly Dictionary<(string Value, double FontSize), (double[]? Dashes, string? Raw)> _dashes = [];
+	private readonly Dictionary<(double[] Dashes, double Offset), string> _folded = [];
+	private string _referencesId = string.Empty;
 	private string _svgId = string.Empty;
 
 	internal enum Property
@@ -99,10 +102,15 @@ internal sealed class AttributeStyles
 		_shared = [];
 		_own = CompiledRules.Empty;
 		_svgId = string.Empty;
-		_references.Clear();
 		Bound(_strings);
 		Bound(_numbers);
 		Bound(_paints);
+		Bound(_references);
+		if (_dashes.Count > MaxCached || _folded.Count > MaxCached)
+		{
+			_dashes.Clear();
+			_folded.Clear();
+		}
 
 		static void Bound<TKey, TValue>(Dictionary<TKey, TValue> cache)
 			where TKey : notnull
@@ -118,8 +126,7 @@ internal sealed class AttributeStyles
 	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
 	public void SetRules(string svgId, IEnumerable<CssRule> rules)
 	{
-		_svgId = svgId;
-		_references.Clear();
+		SetId(svgId);
 		_shared = [];
 		_own = CompiledRules.Compile(rules);
 	}
@@ -131,10 +138,20 @@ internal sealed class AttributeStyles
 	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
 	public void SetRules(string svgId, CompiledRules[] shared, IEnumerable<CssRule> rules)
 	{
-		_svgId = svgId;
-		_references.Clear();
+		SetId(svgId);
 		_shared = shared;
 		_own = rules is IReadOnlyCollection<CssRule> { Count: 0 } ? CompiledRules.Empty : CompiledRules.Compile(rules, OwnOrder);
+	}
+
+	// The references a cascade wrote name the SVG's id, so they are kept while the id stays.
+	private void SetId(string svgId)
+	{
+		_svgId = svgId;
+		if (_referencesId != svgId)
+		{
+			_references.Clear();
+			_referencesId = svgId;
+		}
 	}
 
 	/// <summary>
@@ -415,7 +432,8 @@ internal sealed class AttributeStyles
 		}
 	}
 
-	private string Intern(ReadOnlySpan<char> text)
+	/// <summary>The text as a string, the same one each time while the cache keeps it.</summary>
+	internal string Intern(ReadOnlySpan<char> text)
 	{
 		var lookup = _strings.GetAlternateLookup<ReadOnlySpan<char>>();
 		if (!lookup.TryGetValue(text, out var value))
@@ -429,13 +447,42 @@ internal sealed class AttributeStyles
 
 	private string Reference(CssDeclaration declaration)
 	{
-		if (!_references.TryGetValue(declaration, out var value))
+		var key = (declaration.Value, declaration.ReferenceSuffix!, declaration.After);
+		if (!_references.TryGetValue(key, out var value))
 		{
 			value = string.Concat(declaration.Value, "url(#", _svgId, declaration.ReferenceSuffix, ")", declaration.After);
-			_references[declaration] = value;
+			_references[key] = value;
 		}
 
 		return value;
+	}
+
+	private double[]? CachedDashes(string value, double fontSize, out string? raw)
+	{
+		if (!_dashes.TryGetValue((value, fontSize), out var dashes))
+		{
+			dashes = (Dashes(value, fontSize, out var text), text);
+			_dashes[(value, fontSize)] = dashes;
+		}
+
+		raw = dashes.Raw;
+		return dashes.Dashes;
+	}
+
+	private string CachedFold(double[]? dashes, double offset)
+	{
+		if (dashes is null)
+		{
+			return FoldDashes(null, offset);
+		}
+
+		if (!_folded.TryGetValue((dashes, offset), out var text))
+		{
+			text = FoldDashes(dashes, offset);
+			_folded[(dashes, offset)] = text;
+		}
+
+		return text;
 	}
 
 	/// <summary><see cref="CssText.Number"/>, kept for the next element that writes the same number.</summary>
@@ -531,7 +578,7 @@ internal sealed class AttributeStyles
 		{
 			var value = Value(Property.StrokeDasharray)!;
 			string? raw = null;
-			style.Dashes = IsInitial(value) ? null : Dashes(value, style.FontSize, out raw);
+			style.Dashes = IsInitial(value) ? null : CachedDashes(value, style.FontSize, out raw);
 			style.DashText = raw;
 		}
 
@@ -556,7 +603,7 @@ internal sealed class AttributeStyles
 
 		if (style.DashText is not null || !ReferenceEquals(style.Dashes, parent.Dashes) || style.DashOffset != parent.DashOffset || parent.DashText is not null)
 		{
-			style.WrittenDashes = style.DashText ?? FoldDashes(style.Dashes, style.DashOffset);
+			style.WrittenDashes = style.DashText ?? CachedFold(style.Dashes, style.DashOffset);
 		}
 
 		if (style.FontSize != parent.FontSize)

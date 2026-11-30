@@ -713,7 +713,7 @@ public sealed class SvgWriter
 			styles.SkipDepth = -1;
 			styles.ClipCount = 0;
 			styles.Styles.Reset();
-			styles.Markers.Clear();
+			styles.ClearMarkers();
 			styles.Unresolved.Clear();
 			styles.Elements.Clear();
 		}
@@ -839,8 +839,12 @@ public sealed class SvgWriter
 		{
 			// The marker's children are written to the marker, and drawn where a path names it. The marker keeps its
 			// style for the render.
-			var marker = RecordedMarker.Read(node);
-			node.OwnsStyle = false;
+			var marker = styles.ReadMarker(node);
+			if (node.OwnsStyle)
+			{
+				styles.MarkerStyles.Add(node.Style!);
+				node.OwnsStyle = false;
+			}
 			if (styles.Unresolved.Contains(marker.Id))
 			{
 				throw new InvalidOperationException($"The marker '{marker.Id}' follows an element that names it, so the attribute output cannot draw it there.");
@@ -1201,6 +1205,9 @@ public sealed class SvgWriter
 		public readonly ResolvedAttributes Resolved;
 		public readonly Dictionary<string, RecordedMarker> Markers = new(StringComparer.Ordinal);
 		public readonly HashSet<string> Unresolved = new(StringComparer.Ordinal);
+
+		/// <summary>The recorded markers' own styles, which go back to <see cref="Elements"/> with the markers.</summary>
+		public readonly List<ComputedStyle> MarkerStyles = [];
 		public TextPlacement Text = null!;
 		public IBufferWriter<byte> Document = null!;
 		public IBufferWriter<byte> Target = null!;
@@ -1215,10 +1222,29 @@ public sealed class SvgWriter
 		public bool RootWaiting;
 		public ArrayBufferWriter<byte>? Waiting;
 
+		private readonly List<RecordedMarker> _recorded = [];
+		private int _recordedUsed;
+
 		public AttributeOutput() => Resolved = new(Elements);
 
 		/// <summary>About how many bytes the output keeps between renders.</summary>
-		public long RetainedBytes => Elements.RetainedBytes + (Waiting?.Capacity ?? 0) + ((long)Nodes.Length * 3 * IntPtr.Size);
+		public long RetainedBytes =>
+			Elements.RetainedBytes + (Waiting?.Capacity ?? 0) + ((long)Nodes.Length * 3 * IntPtr.Size) + _recorded.Sum(c => (long)c.Content.Capacity + 128);
+
+		/// <summary>Reads a marker into one a render before this one recorded, where there is one.</summary>
+		/// <exception cref="FormatException">An attribute has a value a browser would read and this does not.</exception>
+		public RecordedMarker ReadMarker(CssElement node)
+		{
+			var reuse = _recordedUsed < _recorded.Count ? _recorded[_recordedUsed] : null;
+			var marker = RecordedMarker.Read(node, Styles.Intern(node.Id), reuse);
+			if (reuse is null)
+			{
+				_recorded.Add(marker);
+			}
+
+			_recordedUsed++;
+			return marker;
+		}
 
 		/// <summary>Starts a document written to <paramref name="document"/>.</summary>
 		public void Start(IBufferWriter<byte> document, TextPlacement text)
@@ -1235,6 +1261,20 @@ public sealed class SvgWriter
 			Waiting?.Clear();
 			Resolved.Clear();
 			Elements.Clear();
+			ClearMarkers();
+		}
+
+		/// <summary>Drops the recorded markers, whose buffers the next ones take.</summary>
+		public void ClearMarkers()
+		{
+			foreach (var style in MarkerStyles)
+			{
+				Elements.Free(style);
+			}
+
+			MarkerStyles.Clear();
+			Markers.Clear();
+			_recordedUsed = 0;
 		}
 
 		/// <summary>Lets go of the document, its markers and its elements' places, and keeps the buffers.</summary>
@@ -1244,7 +1284,7 @@ public sealed class SvgWriter
 			Target = null!;
 			Text = null!;
 			RecordingTarget = null;
-			Markers.Clear();
+			ClearMarkers();
 			Unresolved.Clear();
 			Resolved.Clear();
 			Elements.Clear();
