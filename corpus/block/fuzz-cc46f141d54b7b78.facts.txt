@@ -1,0 +1,7 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cc46f141d54b7b78
+accept	yes
+block	blockArrow		block_arrow	1
+drawn	yes
+type	block

@@ -64,8 +64,8 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 |---|--:|--:|--:|--:|--:|--:|--:|
 | `agentflow` | 12 | 39 | 157 | 0 | 0 | 0 | 208 |
 | `architecture` | 6 | 20 | 32 | 0 | 0 | 12 | 70 |
-| `block` | 30 | 58 | 28 | 0 | 0 | 9 | 125 |
-| `c4` | 6 | 32 | 27 | 0 | 0 | 2 | 67 |
+| `block` | 30 | 58 | 28 | 5 | 0 | 9 | 130 |
+| `c4` | 6 | 32 | 27 | 1 | 0 | 2 | 68 |
 | `class` | 38 | 276 | 136 | 0 | 0 | 48 | 498 |
 | `cynefin` | 3 | 12 | 16 | 0 | 0 | 0 | 31 |
 | `er` | 25 | 206 | 81 | 0 | 0 | 46 | 358 |
@@ -73,7 +73,7 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `flowchart` | 116 | 408 | 255 | 43 | 1 | 112 | 935 |
 | `gantt` | 11 | 52 | 19 | 0 | 0 | 3 | 85 |
 | `git` | 35 | 126 | 94 | 0 | 0 | 3 | 258 |
-| `info` | 0 | 3 | 6 | 0 | 0 | 0 | 9 |
+| `info` | 0 | 3 | 6 | 7 | 0 | 0 | 16 |
 | `ishikawa` | 1 | 13 | 3 | 0 | 0 | 0 | 17 |
 | `kanban` | 3 | 11 | 27 | 0 | 0 | 6 | 47 |
 | `mindmap` | 15 | 33 | 28 | 0 | 0 | 7 | 83 |
@@ -82,9 +82,9 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `quadrant-chart` | 3 | 14 | 32 | 0 | 0 | 3 | 52 |
 | `radar` | 3 | 6 | 27 | 0 | 0 | 2 | 38 |
 | `railroad` | 14 | 9 | 85 | 0 | 0 | 12 | 120 |
-| `requirement` | 9 | 172 | 2 | 0 | 0 | 5 | 188 |
+| `requirement` | 9 | 172 | 2 | 3 | 0 | 5 | 191 |
 | `sankey` | 8 | 18 | 4 | 0 | 0 | 3 | 33 |
-| `sequence` | 38 | 193 | 141 | 0 | 0 | 50 | 422 |
+| `sequence` | 38 | 193 | 141 | 10 | 0 | 50 | 432 |
 | `state` | 22 | 144 | 95 | 0 | 0 | 27 | 288 |
 | `swimlanes` | 13 | 50 | 6 | 0 | 0 | 0 | 69 |
 | `timeline` | 14 | 29 | 11 | 0 | 0 | 5 | 59 |
@@ -95,7 +95,7 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `venn` | 8 | 21 | 17 | 0 | 0 | 2 | 48 |
 | `wardley` | 19 | 10 | 20 | 0 | 0 | 5 | 54 |
 | `xychart` | 8 | 48 | 62 | 0 | 0 | 2 | 120 |
-| `zenuml` | 16 | 1 | 0 | 0 | 0 | 13 | 30 |
-| Total | 541 | 2131 | 1668 | 43 | 1 | 404 | 4788 |
+| `zenuml` | 16 | 1 | 0 | 5 | 0 | 13 | 35 |
+| Total | 541 | 2131 | 1668 | 74 | 1 | 404 | 4819 |
 
 <!-- end of counts -->
