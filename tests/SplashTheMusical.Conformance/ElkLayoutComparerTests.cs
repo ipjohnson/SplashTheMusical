@@ -36,7 +36,7 @@ public class ElkLayoutComparerTests
 		var calls = 0;
 		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot))
 		{
-			foreach (var record in ElkRecords.Read(Path.Combine(CorpusCheck.CorpusRoot, file)))
+			foreach (var record in ElkRecords.ReadLayered(Path.Combine(CorpusCheck.CorpusRoot, file)))
 			{
 				calls++;
 				var graph = new ElkInputGraph(record.Input);

@@ -75,6 +75,7 @@ internal static class Layering
 			parts[Find(edge.Tail)].Edges.Add(edge);
 		}
 
+		graph.Scratch?.Start();
 		foreach (var (leaves, edges) in parts.Values)
 		{
 			Rank(graph, leaves, edges);
@@ -98,7 +99,9 @@ internal static class Layering
 		}
 
 		// The nodes are named by their place in the part, so graphlib's key order is the model order.
-		var g = new LayoutGraph(new GraphLabel(), new UniqueIds(), multigraph: true, compound: false);
+		var g = graph.Scratch is { } scratch
+			? scratch.LayoutGraph(new GraphLabel(), scratch.Ids(), multigraph: true, compound: false, LayoutCheck.None)
+			: new LayoutGraph(new GraphLabel(), new UniqueIds(), multigraph: true, compound: false);
 		var handles = new Dictionary<int, int>(leaves.Count);
 		for (var i = 0; i < leaves.Count; i++)
 		{

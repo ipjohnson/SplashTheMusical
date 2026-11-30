@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SplashTheMusical/SplashTheMusical.csproj" />
+    <ProjectReference Include="../SplashTheMusical.Benchmarks.Layouts/SplashTheMusical.Benchmarks.Layouts.csproj" />
   </ItemGroup>
 </Project>

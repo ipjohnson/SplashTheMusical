@@ -93,7 +93,7 @@ public class ElkEngineEntriesTests
 	public void GraphsWithoutEdgesReachStepThreesTarget()
 	{
 		var scored = Scored(ElkStageComparer.WholeEngine);
-		Verify(() => scored.Count == 660);
+		Verify(() => scored.Count == 690);
 		Verify(Share(scored) >= 0.95, $"{Share(scored):P1}\n{Failures(scored)}");
 		foreach (var type in FiveTypes)
 		{

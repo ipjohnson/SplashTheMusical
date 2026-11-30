@@ -1,0 +1,12 @@
+# The rows where the layered engine is over its budget of docs/layered-layout/design.md#cost: on a case both engines lay
+# out, no more bytes than the dagre port, exactly, and at most its time by the median ratio over alternating rounds of
+# one process. `mise run layered-budget` holds a listed row to its limit instead, and fails once the row is within the
+# budget, so a step that brings a row under removes its line.
+#
+# One row per line, tab-separated: the job (JIT or AOT), the case of LayoutCases, the scratch (none or reused), `bytes`
+# or `time`, the limit, and why the row is over. The limit of a bytes row is the engine's bytes, exactly. The limit of a
+# time row is the median ratio of the engine's time to the dagre port's. For example:
+#
+# AOT	graph-3	reused	bytes	9800	S6 builds a route list per edge, which docs/layered-layout/design.md#cost plans to pool.
+#
+# No row is over today.

@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a301189b8bcc078b
+accept	yes
+class	C2	C2
+class	Class09	Class09
+config	htmlLabels	false
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	htmlLabels	false
+relation	Class09	C2	none	arrow	solid	WhereprivateChimpClass09*C3
+type	classDiagram
