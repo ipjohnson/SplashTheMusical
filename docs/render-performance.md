@@ -91,3 +91,50 @@ scratch that every recording shares, and every corpus case's SVG is byte for byt
   So the loop ends there when every weight is at least 0, which `Order.WeightsAtLeastZero` checks once. A NaN weight
   counts NaN, which is not below 0 either.
 - **One layer matrix serves both passes of `Position.Run`,** as above.
+
+### Measurements
+
+Measured on an Apple M3 Pro on 2026-11-30, the base being main at `cc3cfe753`. `mise run bench-dagre` and `mise run
+bench` ran on both, and `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre-phases` printed the
+phase bytes. Bytes are exact, times are means.
+
+The bytes of each dagre phase group for one layout of the recorded graphs. "Reused" is a layout with a `DagreScratch`
+the layouts before it used, as a render with a pooled scratch runs it, and "new" is one without.
+
+| Graph | Before | After, new | After, reused |
+|---|---:|---:|---:|
+| `flowchart-small`, 3 nodes, 2 edges: build, rank, order, position | 6,976 + 26,184 + 97,424 + 20,416 = 151,000 | 87,512 | 968 + 4,304 + 3,864 + 368 = 9,504 |
+| `flowchart-large`, 17 nodes, 15 edges | 25,656 + 166,856 + 680,584 + 182,464 = 1,055,560 | 632,328 | 4,664 + 25,152 + 34,688 + 1,624 = 66,128 |
+| `state-small`, 1 node | 4,528 + 18,480 + 16,472 + 10,264 = 49,744 | 33,624 | 384 + 2,272 + 384 + 120 = 3,160 |
+
+The dagre port on the graphs of `DagreGraphs.Flowchart`, AOT, ns and bytes per layout:
+
+| Nodes | Before | After, new | After, reused |
+|---:|---:|---:|---:|
+| 2 | 15,120 ns, 101,424 B | 9,097 ns, 60,784 B | 5,447 ns, 6,272 B |
+| 3 | 21,993 ns, 126,552 B | 13,653 ns, 77,960 B | 8,538 ns, 9,136 B |
+| 4 | 32,766 ns, 179,296 B | 19,381 ns, 104,600 B | 11,992 ns, 11,984 B |
+| 5 | 52,262 ns, 248,896 B | 30,670 ns, 147,608 B | 19,998 ns, 17,576 B |
+| 10 | 152,738 ns, 695,338 B | 90,511 ns, 413,081 B | 58,053 ns, 44,488 B |
+| 100 | 2,129,517 ns, 6,260,572 B | 1,383,193 ns, 3,666,328 B | 805,952 ns, 434,733 B |
+| 1,000 | 46,197,150 ns, 72,420,644 B | 36,115,426 ns, 41,012,688 B | 20,271,827 ns, 8,536,696 B |
+
+The JIT rows fall in the same proportions, and `docs/benchmarks/dagre.md` holds them.
+
+`render` of the benchmark cases, AOT, bytes before and after. These renders do not cache the config, the rules or the
+stylesheet, which other steps of issue 158 do, so most of what remains is theirs.
+
+| Case | Before | After |
+|---|---:|---:|
+| flowchart-small | 1,006,503 | 858,556 |
+| flowchart-medium | 889,063 | 611,636 |
+| flowchart-large | 2,272,331 | 1,231,851 |
+| state-large | 1,148,311 | 819,124 |
+| class-large | 1,660,477 | 757,010 |
+| er-small | 798,337 | 575,496 |
+| requirement-large | 1,250,919 | 844,391 |
+
+The `layout` rows of `StmBenchmarks` make a context without a scratch, so they show the "new" column: flowchart-large
+went from 1,583,779 to 1,096,312 bytes. The types that do not call dagre, block, C4, sequence, ZenUML, pie and
+quadrant, are within the run's noise in time and allocate the same, give or take a few bytes. `mise run bench-compare`
+passed every row against `docs/benchmarks/stm.md`.
