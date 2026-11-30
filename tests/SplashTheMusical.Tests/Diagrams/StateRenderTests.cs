@@ -64,6 +64,24 @@ public class StateRenderTests
 	}
 
 	[Test]
+	[Arguments("stateDiagram-v2\nnote right of A : hello\n")]
+	[Arguments("stateDiagram-v2\nnote right of A\nend note\n")]
+	[Arguments("stateDiagram-v2\nnote right of A : hello\nA --> B\n")]
+	public void ANoteOnAStateNotYetMetIsAParseError(string source)
+	{
+		// mermaid.js 12.3.0 refuses each of these, as in corpus/state/fuzz-2da412f910397035.
+		var layout = () => Layout(source);
+
+		Verify(Throws<MermaidParseException>(() => layout()).Message.Contains("No such shape: undefined. Please check your syntax.", StringComparison.Ordinal));
+	}
+
+	[Test]
+	[Arguments("stateDiagram-v2\nA\nnote right of A\nend note\n")]
+	[Arguments("stateDiagram-v2\nA --> B\nnote right of A : hello\n")]
+	public void ANoteOnAStateMetBeforeIsLaidOut(string source) =>
+		Verify(Layout(source).DagreInputs.Count > 0);
+
+	[Test]
 	public void ConcurrentRegionsAreCompoundNodesInsideTheirState()
 	{
 		// A region no transition leaves is laid out in a graph of its own, and is a leaf of its parent's graph.
