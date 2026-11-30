@@ -11,13 +11,19 @@ public interface IMermaidParser
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidRenderer
+  public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
+  public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
+public interface IMermaidStyleCache
+  public MermaidStyles GetOrAdd(MermaidStyleKey key, Func<MermaidStyleKey, MermaidStyles> create)
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
-  public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null)
+  public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
+  public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
+  public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
   public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
@@ -65,6 +71,27 @@ public sealed class MermaidResourceLimitException : MermaidParseException
   public long LimitValue { get; }
   public long ObservedValue { get; }
   public string LimitName { get; }
+public sealed class MermaidStyleCache : IMermaidStyleCache
+  public MermaidStyleCache(int capacity = 64)
+  public MermaidStyles GetOrAdd(MermaidStyleKey key, Func<MermaidStyleKey, MermaidStyles> create)
+  public const int DefaultCapacity = 64
+  public int Capacity { get; }
+  public int Count { get; }
+  public static IMermaidStyleCache None { get; }
+  public void Clear()
+public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
+  public IThemeProvider Themes { get; }
+  public MermaidValue DocumentConfig { get; }
+  public MermaidValue? SiteConfig { get; }
+  public bool Equals(MermaidStyleKey? other)
+  public bool HasCallConfig { get; }
+  public override bool Equals(object? obj)
+  public override int GetHashCode()
+  public string DiagramType { get; }
+public sealed class MermaidStyles
+  public MermaidConfig Config { get; }
+  public MermaidStyleKey Key { get; }
+  public string DiagramType { get; }
 public sealed class MermaidSvgException : Exception
   public IReadOnlyList<SvgViolation> Violations { get; }
   public MermaidSvgException(IReadOnlyList<SvgViolation> violations)
@@ -100,6 +127,7 @@ public sealed record ParseOptions : IEquatable<ParseOptions>
 public sealed record RenderOptions : IEquatable<RenderOptions>
   public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
+  public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()
   public ResourceLimits? Limits { get; init; }
@@ -945,6 +973,7 @@ public sealed class DiagramRenderContext
   public ILayoutEngine? LayoutEngine(string name)
   public ITextMeasurer TextMeasurer { get; }
   public MermaidConfig Config { get; }
+  public MermaidStyles Styles { get; }
   public ResourceLimits Limits { get; }
   public bool AllowRemoteImages { get; }
   public string SvgId { get; }
