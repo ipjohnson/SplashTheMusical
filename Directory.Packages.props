@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- src/SplashTheMusical, the only package of the core. A host's container may be of this version or later. -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
     <!-- The container of the tests and the sample -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
   </ItemGroup>
@@ -24,9 +24,9 @@
     <!-- Benchmark dependencies -->
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <!-- The baseline STM is measured against -->
-    <PackageVersion Include="Mermaider" Version="0.17.0" />
+    <PackageVersion Include="Mermaider" Version="0.18.0" />
     <!-- Mermaider's layout engine, which docs/layered-layout/baseline.md scores against ELK. Keep it at Mermaider's version. -->
-    <PackageVersion Include="Sugiyama" Version="0.17.0" />
+    <PackageVersion Include="Sugiyama" Version="0.18.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- tools/SplashTheMusical.Upstream reads mermaid's config.schema.yaml, which uses anchors -->
