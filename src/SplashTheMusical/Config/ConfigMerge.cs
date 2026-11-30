@@ -54,6 +54,22 @@ internal static class ConfigMerge
 		new ConfigSite(siteOptions, themes ?? MermaidThemes.Default).Initialized.Site;
 
 	/// <summary>
+	/// The options <c>initialize</c> takes when a look's <paramref name="configDefaults"/> lie under the host's
+	/// <paramref name="siteOptions"/>: each with its <c>fontFamily</c> copied into its theme variables, merged as
+	/// <c>assignWithDepth</c> merges, without the look's <c>secure</c>. Without defaults it is the site options themselves.
+	/// </summary>
+	public static MermaidValue? UnderSite(MermaidValue? configDefaults, MermaidValue? siteOptions)
+	{
+		if (configDefaults is not { Kind: MermaidValueKind.Mapping } || configDefaults.Entries.Count == 0)
+		{
+			return siteOptions;
+		}
+
+		var options = CopyFontFamily(Assign(Empty(), Without(configDefaults, "secure")));
+		return siteOptions is { Kind: MermaidValueKind.Mapping } ? Assign(options, CopyFontFamily(siteOptions)) : options;
+	}
+
+	/// <summary>
 	/// <c>initialize</c> and <c>setSiteConfig</c>. A theme name no theme answers to becomes <c>default</c>, except
 	/// <c>"null"</c>, and the theme variables are those the theme computes from the options' theme variables, with the
 	/// <c>default</c> theme for a name no theme answers to.
