@@ -383,14 +383,22 @@ warm-up renders, JIT, measured with `GC.GetAllocatedBytesForCurrentThread`:
 | zenuml-medium | 35,976 | 73,248 | 32,440 |
 | zenuml-large | 47,152 | 100,304 | 43,592 |
 
-The stylesheet column is after the step, within 40 bytes of the run before it. The `render` and `render-attributes` rows of `docs/benchmarks/stm.md` hold the same comparison as
-BenchmarkDotNet measures it.
+The stylesheet column is after the step, within 40 bytes of the run before it. The `render` and `render-attributes`
+rows of `docs/benchmarks/stm.md` hold the same comparison as BenchmarkDotNet measures it, from a run of those two
+stages alone on an M3 Pro. On every case, under JIT and AOT, the `render-attributes` row allocates less than the
+`render` row. The smallest margin is AOT pie-large's, 1,584 bytes. The machine ran other work, at a load average of 6
+to 18, so the times of that run are noise. AOT block-large's `render` row, 30% slower in it, took 172,706 ns against the
+committed 756,256 when run alone, and that is the row committed.
+
+A render in the attribute output takes about 2 to 5 times the stylesheet output's time, before the step and after it,
+timed in alternating loops on the same machine. The step did not change that ratio.
 
 ### What is left
 
 - The attribute output still compiles a diagram's own rules, its `classDef`, `style` and `linkStyle`, on each render,
   up to 16 KB on state-large. The stylesheet output writes them as text on each render too, so the two stay close.
-- The closest margins are requirement-large, 1,728 bytes under, and pie-large, 1,304 bytes under.
+- The closest margins are pie-large and requirement-large, under 2 KB each.
+- The attribute output's time, which no step has set a target for.
 
 ## Tests
 
