@@ -67,7 +67,7 @@ public static class BenchmarkSet
 
 	/// <summary>
 	/// The environment variable that limits a run to the <c>case/stage</c> parameters it lists, separated by commas, such as
-	/// <c>flowchart-small/parse,state-medium/parse</c>. The budget check sets it to measure the rows it doubts again.
+	/// <c>flowchart-small/parse,state-medium/parse</c>, so that one row can be measured on its own.
 	/// </summary>
 	public const string ParameterVariable = "STM_BENCH_PARAMETERS";
 

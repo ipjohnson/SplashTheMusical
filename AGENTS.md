@@ -164,11 +164,15 @@ accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can 
 `StmBenchmarks.Measured`, and `mise run bench` writes them. `docs/benchmarks/stm.md` holds the committed run.
 `BudgetTests` fails when a committed `parse` row is slower or allocates more than Mermaider's row in
 `docs/benchmarks/mermaider-baseline.md`. CI's `benchmarks` job runs both on one macOS runner, fails when STM's parse rows
-are over that run's Mermaider rows, and uploads the two files as its `benchmarks` artifact. Its `budget --remeasure`
-measures a row that is slower again, STM's and Mermaider's back to back for that case, stage and job through
-`STM_BENCH_PARAMETERS`, and fails only when it is still slower, because a shared runner can slow one benchmark process
-for its whole run. A row that allocates more fails at once. The committed files come
-from that artifact, because a local machine runs other work while it measures.
+are over that run's Mermaider rows, and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
+judges the time of every held row with `PairedRuns`, not with the two files, because a shared runner can run one
+benchmark process 30% slower than another for its whole run. `PairedRuns` publishes
+`tests/SplashTheMusical.Benchmarks.Paired` once framework-dependent for `JIT` and once with native AOT for `AOT`.
+Its `PairedTiming` times STM and Mermaider on a case in 300 alternating rounds of 5 ms, in a process of its own for each
+row as BenchmarkDotNet's, and the row fails
+when the median of the rounds' ratios of STM's time to Mermaider's is over 1. A row that allocates more than the file's
+Mermaider row fails at once. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
+files come from that artifact, because a local machine runs other work while it measures.
 
 Nothing compares the binaries' sizes with a committed value, because they grow with each feature. Each runner of CI's
 `build` job writes the sizes of `SplashTheMusical.dll` and its AOT `stm` to the job summary with

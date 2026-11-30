@@ -45,54 +45,69 @@ public class BudgetTests
 	}
 
 	[Test]
-	public void PassesARowThatIsWithinMermaidersTimeWhenMeasuredAgain()
+	public void PairedTimingJudgesARowThatTheFilesHaveOverMermaidersTime()
 	{
 		var output = new StringWriter();
 		IReadOnlyList<ResultRow>? asked = null;
-		var exit = Run([new("AOT", "flowchart-small", "parse", 33, 1500, 2000)], output, slow =>
+		var exit = Run([new("AOT", "flowchart-small", "parse", 33, 1500, 2000)], output, rows =>
 		{
-			asked = slow;
-			return ([new("AOT", "flowchart-small", "parse", 33, 900, 2000)], [new("AOT", "flowchart-small", "parse", 33, 950, 2000)]);
+			asked = rows;
+			return [new("AOT flowchart-small parse", 300, 950, 1000, 0.95)];
 		});
 
 		exit.Should().Be(0, output.ToString());
 		asked!.Select(r => r.Key).Should().Equal("AOT flowchart-small parse");
 		var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 		lines.Take(2).Should().Equal(
-			"1 rows are slower than Mermaider's. Measuring them again.",
-			"AOT flowchart-small parse: time 1500.0 ns is over Mermaider's 1000.0 ns, but within it when measured again, 900.0 ns to 950.0 ns");
-		lines[2].Should().StartWith("1 rows within the budget of ");
+			"Timing 1 rows against Mermaider's in alternating rounds.",
+			"AOT flowchart-small parse: within Mermaider's time, 0.950 of it, the median of 300 rounds (950.0 ns to 1000.0 ns)");
+		lines.Skip(2).Single().Should().StartWith("1 rows within the budget of ");
 	}
 
 	[Test]
-	public void FailsARowThatIsSlowerWhenMeasuredAgain()
+	public void PairedTimingFailsARowThatTheFilesHaveWithinMermaidersTime()
 	{
 		var output = new StringWriter();
-		var exit = Run([new("AOT", "flowchart-small", "parse", 33, 1500, 2000)], output,
-			_ => ([new("AOT", "flowchart-small", "parse", 33, 1200, 2000)], [new("AOT", "flowchart-small", "parse", 33, 1100, 2000)]));
+		var exit = Run([new("AOT", "flowchart-small", "parse", 33, 500, 2000)], output,
+			_ => [new("AOT flowchart-small parse", 300, 1010, 1000, 1.01)]);
 
 		exit.Should().Be(1);
 		output.ToString().Should().Contain(
-			"AOT flowchart-small parse: time 1500.0 ns is over Mermaider's 1000.0 ns, and again 1200.0 ns over 1100.0 ns");
+			"AOT flowchart-small parse: time is over Mermaider's, 1.010 of it, the median of 300 rounds (1010.0 ns to 1000.0 ns)");
 	}
 
 	[Test]
-	public void FailsAnAllocationAtOnceWithoutMeasuringAgain()
+	public void PairedTimingPassesARowExactlyAtMermaidersTime()
+	{
+		var output = new StringWriter();
+		Run([new("AOT", "flowchart-small", "parse", 33, 1000, 2000)], output,
+			_ => [new("AOT flowchart-small parse", 300, 1000, 1000, 1.0)]).Should().Be(0, output.ToString());
+	}
+
+	[Test]
+	public void FailsAnAllocationOverMermaidersWhateverThePairedTimingGives()
 	{
 		var output = new StringWriter();
 		var exit = Run([new("AOT", "flowchart-small", "parse", 33, 900, 2001)], output,
-			_ => throw new InvalidOperationException("A row within Mermaider's time is not measured again."));
+			_ => [new("AOT flowchart-small parse", 300, 500, 1000, 0.5)]);
 
 		exit.Should().Be(1);
 		output.ToString().Should().StartWith("AOT flowchart-small parse: allocation 2001 B is over Mermaider's 2000 B");
 	}
 
 	[Test]
-	public void FailsARowThatMeasuringAgainLeavesOut()
+	public void FailsARowThePairedTimingLeavesOut()
 	{
 		var output = new StringWriter();
-		Run([new("AOT", "flowchart-small", "parse", 33, 1500, 2000)], output, _ => ([], [])).Should().Be(1);
-		output.ToString().Should().Contain("AOT flowchart-small parse: time 1500.0 ns is over Mermaider's 1000.0 ns, and measuring it again gave no row");
+		Run([new("AOT", "flowchart-small", "parse", 33, 900, 2000)], output, _ => []).Should().Be(1);
+		output.ToString().Should().Contain("AOT flowchart-small parse: the paired measurement gave no row");
+	}
+
+	[Test]
+	public void ReadsTheLinesOfThePairedProgram()
+	{
+		PairedRuns.Parse("JIT", "state-medium/parse\t300\t1291\t1848.1\t1936.9\t0.95")
+			.Should().Be(new PairedRow("JIT state-medium parse", 300, 1848.1, 1936.9, 0.95));
 	}
 
 	[Test]
@@ -118,7 +133,7 @@ public class BudgetTests
 		exit.Should().Be(0, output.ToString());
 	}
 
-	private static int Run(ResultRow[] stm, StringWriter output, Remeasure? remeasure = null)
+	private static int Run(ResultRow[] stm, StringWriter output, Pair? pair = null)
 	{
 		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
 		var run = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
@@ -126,7 +141,7 @@ public class BudgetTests
 		{
 			ResultFile.Write(baseline, "Baseline", "", [], Baseline);
 			ResultFile.Write(run, "Run", "", [], stm);
-			return Budget.Run(baseline, run, Flowchart, output, remeasure);
+			return Budget.Run(baseline, run, Flowchart, output, pair);
 		}
 		finally
 		{
