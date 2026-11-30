@@ -26,6 +26,26 @@ public static class LedgerFolder
 		];
 	}
 
+	/// <summary>
+	/// The cases, as <c>type/name</c> with <c>/</c>, that the committed ledgers list at <paramref name="level"/> under a
+	/// bug with an issue other than #13. A test that holds every case to a fact of that level leaves them to
+	/// <see cref="LedgerTests"/>, which fails when one of them changes.
+	/// </summary>
+	public static IReadOnlySet<string> ListedBugs(Level level)
+	{
+		var problems = new List<string>();
+		var cases = Read(Root, problems)
+			.SelectMany(l => l.Entries
+				.Where(e => e.Level == level && e.Category == LedgerCategory.Bug && e.Issue is not (null or "#13"))
+				.Select(e => l.Type + "/" + e.Case))
+			.ToHashSet(StringComparer.Ordinal);
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		return cases;
+	}
+
+	/// <summary>Whether <see cref="ListedBugs"/> holds a corpus case name, whose separator may be <c>\</c>.</summary>
+	public static bool Lists(this IReadOnlySet<string> listed, string name) => listed.Contains(name.Replace('\\', '/'));
+
 	/// <summary>One line per difference no ledger lists and per listed difference that no longer occurs.</summary>
 	public static IReadOnlyList<string> Problems(string folder, IReadOnlyList<CaseComparison> results)
 	{

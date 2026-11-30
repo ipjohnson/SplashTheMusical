@@ -8,12 +8,14 @@ public class InfoTests
 		var corpus = CorpusCheck.CorpusRoot;
 		var failures = new List<string>();
 		var cases = CorpusCheck.Cases(corpus).Where(name => name.StartsWith("info", StringComparison.Ordinal) && name[4] is '/' or '\\').ToList();
+		var levels = new[] { Level.L0, Level.L1, Level.L2 };
+		var listed = levels.ToDictionary(l => l, LedgerFolder.ListedBugs);
 		foreach (var name in cases)
 		{
 			var result = CorpusComparison.Run(corpus, name, new StmFactsProvider());
-			foreach (var level in new[] { Level.L0, Level.L1, Level.L2 })
+			foreach (var level in levels)
 			{
-				if (result[level].Outcome == Outcome.Fail)
+				if (result[level].Outcome == Outcome.Fail && !listed[level].Lists(name))
 				{
 					failures.Add($"{name} {level}: {string.Join("; ", result[level].Differences)}");
 				}
@@ -21,7 +23,7 @@ public class InfoTests
 		}
 
 		Verify(!failures.Any(), $"{string.Join('\n', failures)}");
-		Verify(() => cases.Count == 9);
+		Verify(() => cases.Count == 16);
 	}
 
 	[Test]
