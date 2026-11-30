@@ -1,0 +1,154 @@
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Rendering;
+
+/// <summary>
+/// Places the text of the attribute output on its alphabetic baseline, where flutter_svg draws it, at the <c>y</c>
+/// where Chromium draws the stylesheet output. It folds <c>dy</c>, <c>dominant-baseline</c> and
+/// <c>alignment-baseline</c> into <c>y</c> and names one font family on each <c>text</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <c>y</c> or <c>dy</c> applies to the first character not yet placed, as SVG gives each character the value of
+/// the nearest element that sets one. So a <c>tspan</c>'s own <c>dy</c> replaces its text's for the first character,
+/// and a <c>dy</c> moves its line and the lines after it. The <c>em</c> of a <c>dy</c> is the element's font size.
+/// </para>
+/// <para>
+/// An element's baseline is its <c>alignment-baseline</c>, or else the <c>dominant-baseline</c> it has or inherits,
+/// in its own font. Chromium rounds the ascent A and the descent D to whole pixels and moves the alphabetic baseline
+/// down by A for <c>text-before-edge</c> and <c>before-edge</c>, 0.8 A for <c>hanging</c>, (A - D) / 2 for
+/// <c>central</c>, A / 2 for <c>mathematical</c>, half the x-height for <c>middle</c>, and up by D for
+/// <c>ideographic</c>, <c>text-after-edge</c> and <c>after-edge</c>. It draws <c>auto</c>, <c>baseline</c>,
+/// <c>alphabetic</c>, <c>text-top</c>, <c>text-bottom</c> and any other value on the alphabetic baseline.
+/// tests/SplashTheMusical.Tests/Fixtures/Text holds Chromium's positions of each.
+/// </para>
+/// <para>
+/// Chromium paints a line on its baseline rounded to a whole pixel. For a <c>tspan</c>'s characters it rounds the
+/// unshifted baseline first and then shifts it, so a <c>tspan</c> under <c>central</c> at <c>y="201.5"</c> is painted a
+/// pixel lower than its <c>getExtentOfChar</c> says. The <c>y</c> of a shifted <c>tspan</c> is written the same way.
+/// </para>
+/// <para>
+/// A <c>text</c> or <c>tspan</c> that holds text gets the <c>y</c> of its first character, and the others keep the
+/// <c>y</c> flutter_svg carries over from the element before. Text after a <c>tspan</c> in the same parent continues
+/// at that <c>tspan</c>'s <c>y</c>.
+/// </para>
+/// </remarks>
+internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
+{
+	// The y of the last placed character before any baseline moved it, the y and dy that apply to the next character,
+	// whether a character of the text has been placed, and the y flutter_svg is at.
+	private double _y;
+	private double? _pendingY;
+	private double? _pendingDy;
+	private bool _placed;
+	private double _written;
+
+	/// <summary>
+	/// Replaces the <c>y</c> and <c>dy</c> of <paramref name="output"/>, the attributes of <paramref name="element"/>,
+	/// a resolved <c>text</c> or <c>tspan</c>, with the <c>y</c> flutter_svg draws it at, and gives a <c>text</c> the
+	/// font family.
+	/// </summary>
+	/// <param name="holdsText">Whether text, rather than a child or the element's end, follows the start tag.</param>
+	/// <exception cref="InvalidOperationException">A <c>y</c> or <c>dy</c> is a list or not a length.</exception>
+	public void Place(CssElement element, List<KeyValuePair<string, string>> output, bool holdsText)
+	{
+		var isText = element.Name == "text";
+		if (isText)
+		{
+			(_y, _pendingY, _pendingDy, _placed, _written) = (0, null, null, false, 0);
+		}
+
+		var size = element.Style!.FontSize;
+		var ownY = Coordinate(element, "y", size);
+		var ownDy = Coordinate(element, "dy", size);
+		if (_placed && (ownY is not null || ownDy is not null))
+		{
+			(_pendingY, _pendingDy, _placed) = (null, null, false);
+		}
+
+		_pendingY = ownY ?? _pendingY;
+		_pendingDy = ownDy ?? _pendingDy;
+		output.RemoveAll(static a => a.Key is "y" or "dy" or "font-family");
+
+		var position = _placed ? _y : (_pendingY ?? _y) + (_pendingDy ?? 0);
+		var shift = Shift(element);
+
+		// Chromium paints a tspan's characters on a baseline it rounds to a whole pixel before it shifts it, and a text's
+		// own characters on the shifted baseline it rounds after.
+		var y = (!isText && shift != 0 ? Math.Floor(position + 0.5) : position) + shift;
+		if (holdsText)
+		{
+			(_y, _pendingY, _pendingDy, _placed) = (position, null, null, true);
+		}
+
+		if (isText || ownY is not null || ownDy is not null || element.Attribute("x") is not null || y != _written)
+		{
+			output.Add(new("y", JsNumber.ToString(Math.Round(y, 4))));
+			_written = y;
+		}
+
+		if (isText)
+		{
+			output.Add(new("font-family", fontFamily));
+		}
+	}
+
+	/// <summary>How far below the alphabetic baseline Chromium draws <paramref name="element"/>'s baseline.</summary>
+	internal double Shift(CssElement element)
+	{
+		var baseline = element.Attribute("alignment-baseline") is { } alignment && !IsAuto(alignment) ? alignment : Dominant(element);
+		if (baseline is null)
+		{
+			return 0;
+		}
+
+		var style = element.Style!;
+		var metrics = measurer.Measure("x", new FontSpec(fontFamily, style.FontSize, (int)Math.Round(style.FontWeight)));
+		var ascent = Math.Floor(metrics.Ascent + 0.5);
+		var descent = Math.Floor(metrics.Descent + 0.5);
+		var xHeight = metrics.XHeight > 0 ? metrics.XHeight : style.FontSize / 2;
+		return baseline.Trim().ToLowerInvariant() switch
+		{
+			"text-before-edge" or "before-edge" => ascent,
+			"hanging" => 0.8 * ascent,
+			"central" => (ascent - descent) / 2,
+			"mathematical" => ascent / 2,
+			"middle" => xHeight / 2,
+			"ideographic" or "text-after-edge" or "after-edge" => -descent,
+			_ => 0,
+		};
+	}
+
+	private static string? Dominant(CssElement element)
+	{
+		for (var e = element; e is not null; e = e.Parent)
+		{
+			if (e.Attribute("dominant-baseline") is { } value && !value.Trim().Equals("inherit", StringComparison.OrdinalIgnoreCase))
+			{
+				return value;
+			}
+		}
+
+		return null;
+	}
+
+	private static bool IsAuto(string value) =>
+		value.Trim().ToLowerInvariant() is "auto" or "baseline" or "inherit" or "";
+
+	private static double? Coordinate(CssElement element, string name, double fontSize)
+	{
+		if (element.Attribute(name) is not { } text)
+		{
+			return null;
+		}
+
+		if (text.AsSpan().Trim().ContainsAny(" ,\t\n\r"))
+		{
+			throw new InvalidOperationException($"The attribute output places text by one {name}, not the list '{text}'.");
+		}
+
+		return AttributeStyles.Length(text, fontSize) is { } length && double.IsFinite(length)
+			? length
+			: throw new InvalidOperationException($"The attribute output cannot place text at the {name} '{text}'.");
+	}
+}

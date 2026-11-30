@@ -67,6 +67,24 @@ internal static class SvgValues
 		"stroke-opacity", "fill-opacity", "fill-rule", "opacity", "font-family", "font-size", "font-weight", "text-anchor", "text-decoration", "dx", "dy",
 		"offset", "stop-color", "stop-opacity", "gradientUnits", "display", "visibility", "clip-path");
 
+	/// <summary>
+	/// The elements of <see cref="WriterElements"/> the attribute output takes and writes as others: a <c>marker</c>'s
+	/// shapes are drawn at each end that names it, and a <c>filter</c> is not written, with its primitives.
+	/// </summary>
+	public static readonly FrozenSet<string> AttributeOutputFoldedElements = FrozenSet.Create(StringComparer.Ordinal, "marker", "filter");
+
+	/// <summary>
+	/// The attributes of <see cref="WriterAttributes"/> the attribute output takes and does not write: the marker
+	/// attributes, which place a marker's shapes; <c>dominant-baseline</c>, <c>alignment-baseline</c> and a
+	/// <c>dy</c> on <c>text</c> and <c>tspan</c>, which move <c>y</c>; <c>color</c>, which gives each
+	/// <c>currentColor</c>; <c>stroke-dashoffset</c>, folded into <c>stroke-dasharray</c>; <c>font-style</c>, which
+	/// flutter_svg draws upright; and <c>filter</c>, because the attribute output has no shadows.
+	/// </summary>
+	public static readonly FrozenSet<string> AttributeOutputFoldedAttributes = FrozenSet.Create(
+		StringComparer.Ordinal,
+		"marker-start", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient", "dominant-baseline",
+		"alignment-baseline", "color", "stroke-dashoffset", "font-style", "filter");
+
 	private static readonly FrozenSet<string> PaintAttributes = FrozenSet.Create(StringComparer.Ordinal, "color", "fill", "stroke", "stop-color", "flood-color");
 
 	private static readonly FrozenSet<string> ReferenceAttributes = FrozenSet.Create(StringComparer.Ordinal, "marker-start", "marker-mid", "marker-end", "filter", "clip-path");

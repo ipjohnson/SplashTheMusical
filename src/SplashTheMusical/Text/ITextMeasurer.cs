@@ -34,4 +34,10 @@ public readonly record struct TextMetrics(double Width, double Ascent, double De
 {
 	/// <summary>The height of the line box.</summary>
 	public double Height => Ascent + Descent;
+
+	/// <summary>
+	/// The height of a lowercase x above the baseline, or 0 when the measurer does not give it. The attribute output
+	/// moves text with <c>dominant-baseline: middle</c> down by half of it, and by a quarter of the font size at 0.
+	/// </summary>
+	public double XHeight { get; init; }
 }

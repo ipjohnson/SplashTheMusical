@@ -19,11 +19,12 @@ internal sealed class AttributeStyles
 
 	private static readonly ComputedStyle Initial = new();
 
-	// The inherited properties whose written value is the value the cascade gives, as Outputs converts it.
+	// The inherited properties whose written value is the value the cascade gives, as Outputs converts it. font-family
+	// is not written: SvgWriter writes SvgOutput.FontFamily on each text.
 	private static readonly Property[] InheritedSimple =
 	[
 		Property.StrokeWidth, Property.StrokeLinecap, Property.StrokeLinejoin, Property.StrokeMiterlimit, Property.FillRule,
-		Property.FontFamily, Property.TextAnchor, Property.Visibility,
+		Property.TextAnchor, Property.Visibility,
 	];
 
 	// Every inherited property the attribute output writes.
@@ -32,12 +33,6 @@ internal sealed class AttributeStyles
 		Property.Fill, Property.FillOpacity, Property.Stroke, Property.StrokeOpacity, Property.StrokeDasharray, Property.FontSize,
 		Property.FontWeight, .. InheritedSimple,
 	];
-
-	// The marker attributes, which the attribute output does not write: SvgWriter draws the markers instead.
-	private static readonly HashSet<string> MarkerAttributes = new(StringComparer.Ordinal)
-	{
-		"marker-start", "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient",
-	};
 
 	private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
@@ -177,10 +172,10 @@ internal sealed class AttributeStyles
 			{
 				TakeOutput(output, property);
 			}
-			else if (name is "filter" || MarkerAttributes.Contains(name) || (nested && name is "x" or "y" or "width" or "height" or "viewBox" or "preserveAspectRatio" or "transform"))
+			else if (SvgValues.AttributeOutputFoldedAttributes.Contains(name) || (nested && name is "x" or "y" or "width" or "height" or "viewBox" or "preserveAspectRatio" or "transform"))
 			{
-				// No filter is written, by decision 2 of docs/looks-and-svg-writers.md. A nested svg's viewport becomes a
-				// transform, because flutter_svg draws a nested svg as nothing.
+				// SvgWriter reads the folded attributes from the element: it draws markers and moves text. A nested svg's
+				// viewport becomes a transform, because flutter_svg draws a nested svg as nothing.
 			}
 			else
 			{
@@ -223,8 +218,9 @@ internal sealed class AttributeStyles
 
 	private void TakeOutput(List<KeyValuePair<string, string>> output, Property property)
 	{
-		// stroke-dashoffset is folded into stroke-dasharray, and the attribute output writes no color or font-style.
-		var text = property is Property.StrokeDashoffset or Property.Color or Property.FontStyle ? null : _outputs[(int)property];
+		// stroke-dashoffset is folded into stroke-dasharray, the attribute output writes no color or font-style, and
+		// SvgWriter writes the one font-family on each text.
+		var text = property is Property.StrokeDashoffset or Property.Color or Property.FontStyle or Property.FontFamily ? null : _outputs[(int)property];
 		if (text is not null)
 		{
 			output.Add(new(AttributeName(property), text));
@@ -238,7 +234,7 @@ internal sealed class AttributeStyles
 		Array.Clear(_values);
 		foreach (var (name, value) in element.Attributes)
 		{
-			if (PropertyOf(name) is { } property)
+			if (PropertyOf(name) is { } property && IsValid(property, value))
 			{
 				_keys[(int)property] = -1;
 				_values[(int)property] = value;
@@ -285,7 +281,7 @@ internal sealed class AttributeStyles
 			for (var i = 0; i < declarations.Count; i++)
 			{
 				var declaration = declarations[i];
-				if (PropertyOf(declaration.Property) is not { } property)
+				if (PropertyOf(declaration.Property) is not { } property || (declaration.ReferenceSuffix is null && !IsValid(property, declaration.Value)))
 				{
 					continue;
 				}
@@ -400,7 +396,6 @@ internal sealed class AttributeStyles
 		Simple(Property.StrokeMiterlimit, "4", value => Alpha(value, clamp: false) is { } number ? CssText.Number(number) : value);
 		Simple(Property.FillRule, "nonzero", value => value);
 		Simple(Property.Opacity, "1", value => Alpha(value) is { } number ? CssText.Number(number) : value);
-		Simple(Property.FontFamily, null, value => value);
 		Simple(Property.TextAnchor, "start", value => value);
 		Simple(Property.TextDecoration, "none", value => value);
 		Simple(Property.Display, "inline", value => value.Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "inline");
@@ -492,6 +487,21 @@ internal sealed class AttributeStyles
 
 		static double Align(ReadOnlySpan<char> align, double space) =>
 			align.EndsWith("Mid", StringComparison.OrdinalIgnoreCase) ? space / 2 : align.EndsWith("Max", StringComparison.OrdinalIgnoreCase) ? space : 0;
+	}
+
+	// A browser drops a colour it cannot read, such as the quadrant chart's hsl(240, 100%, NaN%), so the value below it
+	// in the cascade, or the inherited one, applies.
+	private static bool IsValid(Property property, string value)
+	{
+		if (property is not (Property.Fill or Property.Stroke or Property.StopColor or Property.Color))
+		{
+			return true;
+		}
+
+		var text = value.Trim();
+		return Inherits(text) || IsInitial(text) || text.Equals("none", StringComparison.OrdinalIgnoreCase)
+			|| text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) || text.StartsWith("url(", StringComparison.Ordinal)
+			|| Rgba.TryParse(text, out _);
 	}
 
 	private static bool Inherits(string value) =>
@@ -821,8 +831,6 @@ internal sealed class ComputedStyle
 
 	public string? WrittenFillRule { get; set; } = "nonzero";
 
-	public string? WrittenFontFamily { get; set; }
-
 	public string? WrittenTextAnchor { get; set; } = "start";
 
 	public string? WrittenVisibility { get; set; } = "visible";
@@ -842,7 +850,6 @@ internal sealed class ComputedStyle
 		AttributeStyles.Property.StrokeLinejoin => WrittenLinejoin,
 		AttributeStyles.Property.StrokeMiterlimit => WrittenMiterlimit,
 		AttributeStyles.Property.FillRule => WrittenFillRule,
-		AttributeStyles.Property.FontFamily => WrittenFontFamily,
 		AttributeStyles.Property.TextAnchor => WrittenTextAnchor,
 		AttributeStyles.Property.Visibility => WrittenVisibility,
 		_ => throw new ArgumentOutOfRangeException(nameof(property), property, "Not an inherited property the attribute output tracks."),
@@ -867,9 +874,6 @@ internal sealed class ComputedStyle
 			case AttributeStyles.Property.FillRule:
 				WrittenFillRule = value;
 				break;
-			case AttributeStyles.Property.FontFamily:
-				WrittenFontFamily = value;
-				break;
 			case AttributeStyles.Property.TextAnchor:
 				WrittenTextAnchor = value;
 				break;
@@ -888,7 +892,6 @@ internal sealed class ComputedStyle
 		WrittenLinejoin = WrittenLinejoin,
 		WrittenMiterlimit = WrittenMiterlimit,
 		WrittenFillRule = WrittenFillRule,
-		WrittenFontFamily = WrittenFontFamily,
 		WrittenTextAnchor = WrittenTextAnchor,
 		WrittenVisibility = WrittenVisibility,
 		Fill = Fill,
