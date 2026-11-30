@@ -369,6 +369,15 @@ jobs:
       - name: Fail when an attribute output draws other than its stylesheet output
         run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
 
+      # The same test on flowcharts in a look of the tests, which mermaid.js does not have, so they are no corpus cases.
+      # mise run same-picture-looks runs it locally.
+      - name: Fail when an attribute output of a look draws other than its stylesheet output
+        env:
+          STM_LOOK_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/look
+        run: |
+          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"
+          node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks /dev/null
+
       # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js
       # must read STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample
       # of random documents of each generator. The random documents come from OracleSampleTests.DefaultSeed, so each run
@@ -408,6 +417,7 @@ jobs:
           path: |
             .artifacts/raster
             .artifacts/same-picture
+            .artifacts/same-picture-looks
             .artifacts/corpus-oracle.log
             .artifacts/roundtrip
             .artifacts/roundtrip-oracle.log

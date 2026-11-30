@@ -20,7 +20,7 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
-  public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null)
+  public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null, IEnumerable<IDiagramLook>? looks = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
@@ -68,6 +68,7 @@ public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public SvgOutput Output { get; init; }
   public bool AllowRemoteImages { get; init; }
   public static MermaidOptions Default { get; }
+  public string? Look { get; init; }
 public class MermaidParseException : Exception
   public IReadOnlyList<MermaidDiagnostic> Diagnostics { get; }
   public MermaidParseException(IReadOnlyList<MermaidDiagnostic> diagnostics)
@@ -139,6 +140,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public ResourceLimits? Limits { get; init; }
   public SvgOutput? Output { get; init; }
   public bool? AllowRemoteImages { get; init; }
+  public string? Look { get; init; }
   public string? SvgId { get; init; }
 public sealed record ResourceLimits : IEquatable<ResourceLimits>
   public ResourceLimits()
@@ -586,6 +588,7 @@ public sealed class MermaidConfig
   public double? MaxTextSize { get; init; }
   public static MermaidConfig Resolve(MermaidValue? siteConfig, MermaidDocument document, string diagramType)
   public static MermaidConfig Resolve(MermaidValue? siteConfig, MermaidDocument document, string diagramType, IThemeProvider themes)
+  public static MermaidConfig Resolve(MermaidValue? siteConfig, MermaidDocument document, string diagramType, IThemeProvider themes, IDiagramLook look)
   public string? AltFontFamily { get; init; }
   public string? DeterministicIDSeed { get; init; }
   public string? FontFamily { get; init; }
@@ -979,6 +982,7 @@ public sealed class DiagramRenderContext
   public IIconProvider Icons { get; }
   public ILayoutEngine? LayoutEngine(string name)
   public ITextMeasurer TextMeasurer { get; }
+  public LookOptions Look { get; init; }
   public MermaidConfig Config { get; }
   public MermaidStyles Styles { get; }
   public ResourceLimits Limits { get; }
@@ -2152,6 +2156,26 @@ public static class MermaidIcons
 public sealed class NoIcons : IIconProvider
   public MermaidIcon? GetIcon(string name)
   public static NoIcons Instance { get; }
+
+namespace SplashTheMusical.Looks
+public interface IDiagramLook
+  public IReadOnlyList<LookClass> Classes { get; }
+  public IThemeProvider? Themes { get; }
+  public LookOptions Options { get; }
+  public MermaidValue? ConfigDefaults { get; }
+  public string Name { get; }
+public sealed record LookClass : IEquatable<LookClass>
+  public IReadOnlyList<string> Styles { get; init; }
+  public IReadOnlyList<string> TextStyles { get; init; }
+  public LookClass(string Name, IReadOnlyList<string> Styles)
+  public string Name { get; init; }
+public sealed record LookOptions : IEquatable<LookOptions>
+  public LookOptions()
+  public static LookOptions Default { get; }
+public sealed class MermaidJsLook : IDiagramLook
+  public MermaidValue? ConfigDefaults { get; }
+  public static MermaidJsLook Default { get; }
+  public string Name { get; }
 
 namespace SplashTheMusical.Rendering
 public sealed class SvgWriter
