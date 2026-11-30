@@ -89,7 +89,7 @@ internal sealed class AttributeStyles
 	{
 		_svgId = svgId;
 		_shared = shared;
-		_own = CompiledRules.Compile(rules, shared.Order);
+		_own = rules is IReadOnlyCollection<CssRule> { Count: 0 } ? CompiledRules.Empty : CompiledRules.Compile(rules, shared.Order);
 	}
 
 	/// <summary>
