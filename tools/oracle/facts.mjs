@@ -9,10 +9,11 @@
 //
 // The run fails when node_modules does not match package-lock.json and when a case has a diagram type extract.mjs has
 // no extractor for. Facts and boxes files whose case is no longer in the folder are deleted. With svg-dir, each
-// accepted case's SVG is written there too.
+// accepted case's SVG is written there too. The cases run on one page per core, or on ORACLE_PAGES pages.
 import fs from 'node:fs'
 import path from 'node:path'
 import { configDumps, styleCases, styleDumps } from './dumps.mjs'
+import { caseCache, oracleKey, pageCount, pool, sha256 } from './case-cache.mjs'
 import { exitUnlessPinned, filesUnder, init, openOracle } from './oracle.mjs'
 
 const [, , casesDir, factsDir, svgDir] = process.argv
@@ -47,24 +48,36 @@ fs.writeFileSync(path.join(factsDir, 'shapes.txt'), [...dumpHeader('shape table'
 
 // A case in a subfolder, such as flowchart/e2e-basic, writes its files to the same subfolder of the facts folder. Its
 // seed and SVG id come from its file name, so moving a case to another folder does not change its output.
+// With ORACLE_CASE_CACHE, a case whose source, file name and oracleKey are unchanged takes its result from that folder.
 const names = filesUnder(casesDir).filter(f => f.endsWith('.mmd')).map(f => f.slice(0, -4))
+const cache = caseCache(process.env.ORACLE_CASE_CACHE)
+const key = oracleKey()
+const oracles = [oracle, ...await Promise.all(Array.from({ length: Math.min(pageCount(), names.length) - 1 }, () => openOracle()))]
+const closeAll = () => Promise.all(oracles.map(o => o.close()))
 let accepted = 0
 const dagreNames = new Set()
 const elkNames = new Set()
-for (const name of names) {
+let unknownType
+const lines = await pool(names, oracles, async (name, worker) => {
+	if (unknownType) return []
 	const source = fs.readFileSync(path.join(casesDir, name + '.mmd'), 'utf8')
 	fs.mkdirSync(path.dirname(path.join(factsDir, name)), { recursive: true })
-	const result = await oracle.run(source, path.posix.basename(name))
-	if (result.unknownType) {
-		console.error(`${name}: no extractor for mermaid diagram type '${result.unknownType}'; add one to tools/oracle/extract.mjs`)
-		await oracle.close()
-		process.exit(1)
+	const caseKey = sha256(key, source, path.posix.basename(name))
+	let result = cache.get(name, caseKey)
+	if (!result) {
+		result = await worker.run(source, path.posix.basename(name))
+		if (result.unknownType) {
+			unknownType ??= `${name}: no extractor for mermaid diagram type '${result.unknownType}'; add one to tools/oracle/extract.mjs`
+			return []
+		}
+		cache.set(name, caseKey, result)
 	}
+	const out = []
 	fs.writeFileSync(path.join(factsDir, name + '.facts.txt'), result.facts)
 	const boxesFile = path.join(factsDir, name + '.boxes.txt')
 	if (result.boxes) fs.writeFileSync(boxesFile, result.boxes)
 	else if (fs.existsSync(boxesFile)) fs.unlinkSync(boxesFile)
-	if (result.dagreError) console.log(`dagre-err  ${name}: ${result.dagreError}`)
+	if (result.dagreError) out.push(`dagre-err  ${name}: ${result.dagreError}`)
 	const dagreFile = path.join(factsDir, name + '.dagre.txt')
 	if (result.dagre) {
 		fs.writeFileSync(dagreFile, result.dagre)
@@ -80,8 +93,15 @@ for (const name of names) {
 		fs.writeFileSync(path.join(svgDir, name + '.svg'), result.svg)
 	}
 	if (result.error === undefined) accepted++
-	console.log(`${result.error === undefined ? 'ok ' : 'err'}  ${name}${result.error === undefined ? '' : ': ' + result.error.split('\n')[0]}`)
+	out.push(`${result.error === undefined ? 'ok ' : 'err'}  ${name}${result.error === undefined ? '' : ': ' + result.error.split('\n')[0]}`)
+	return out
+})
+if (unknownType) {
+	console.error(unknownType)
+	await closeAll()
+	process.exit(1)
 }
+for (const line of lines.flat()) console.log(line)
 
 const keep = new Set([...names.flatMap(n => [n + '.facts.txt', n + '.boxes.txt']), ...dagreNames, ...elkNames])
 const perCase = f => f.endsWith('.facts.txt') || f.endsWith('.boxes.txt') || f.endsWith('.dagre.txt') || f.endsWith('.elk.txt')
@@ -90,5 +110,7 @@ for (const f of filesUnder(factsDir).filter(f => perCase(f) && !keep.has(f))) {
 	console.log(`del  ${f}`)
 }
 
-await oracle.close()
+await closeAll()
+const pruned = cache.prune()
+if (process.env.ORACLE_CASE_CACHE) console.log(`case cache: ${cache.hits} reused, ${cache.misses} run, ${pruned} deleted`)
 console.log(`mermaid ${version}: ${names.length} cases, ${accepted} accepted, ${dagreNames.size} dagre dumps, ${elkNames.size} ELK dumps, ${themeNames.length} themes`)

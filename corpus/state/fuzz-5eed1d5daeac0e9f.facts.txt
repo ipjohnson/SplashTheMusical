@@ -6,11 +6,11 @@ config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
 edge	second	Third	none	arrow	solid
-group	First	First	divider-id-1,divider-id-155
+group	First	First	divider-id-1,divider-id-3
 group	Second	Second	Third,second
 group	Third	Third	]
 group	divider-id-1
-group	divider-id-155		Second
+group	divider-id-3		Second
 node	]	]	rounded
 node	second	second	rounded
 type	stateDiagram

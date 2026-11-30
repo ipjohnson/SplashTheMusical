@@ -7,15 +7,15 @@ config	theme	"redux-color"
 drawn	yes
 edge	[*]start@divider-id-1	NumLockOff	none	arrow	solid
 edge	[*]start@divider-id-2	CapsLockOff	none	arrow	solid
-edge	[*]start@divider-id-215	ScrollLockOff	none	arrow	solid
-group	Active	Active	divider-id-1,divider-id-2,divider-id-215
+edge	[*]start@divider-id-3	ScrollLockOff	none	arrow	solid
+group	Active	Active	divider-id-1,divider-id-2,divider-id-3
 group	divider-id-1		NumLockOff,[*]start@divider-id-1
 group	divider-id-2		CapsLockOff,[*]start@divider-id-2
-group	divider-id-215		ScrollLockOff,[*]start@divider-id-215
+group	divider-id-3		ScrollLockOff,[*]start@divider-id-3
 node	CapsLockOff	CapsLockOff	rounded
 node	NumLockOff	NumLockOff	rounded
 node	ScrollLockOff	ScrollLockOff	rounded
 node	[*]start@divider-id-1		sm-circ
 node	[*]start@divider-id-2		sm-circ
-node	[*]start@divider-id-215		sm-circ
+node	[*]start@divider-id-3		sm-circ
 type	stateDiagram

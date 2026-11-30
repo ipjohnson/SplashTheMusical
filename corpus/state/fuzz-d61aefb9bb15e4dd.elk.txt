@@ -41,29 +41,29 @@ option	node	Long		elk.direction	DOWN
 option	node	Long		elk.hierarchyHandling	SEPARATE_CHILDREN
 label	node	Long	0	Long	31.15625	19
 node	divider-id-1	Long
-node	id-cwxo3akf7oa-194	Long
-option	node	id-cwxo3akf7oa-194		spacing.baseValue	24
-option	node	id-cwxo3akf7oa-194		elk.layered.spacing.edgeNodeBetweenLayers	30
-option	node	id-cwxo3akf7oa-194		elk.spacing.edgeEdge	20
-option	node	id-cwxo3akf7oa-194		spacing.nodeNode	50
-option	node	id-cwxo3akf7oa-194		elk.padding	[top=24,left=24,bottom=24,right=24]
-option	node	id-cwxo3akf7oa-194		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
-option	node	id-cwxo3akf7oa-194		elk.layered.mergeEdges	false
-option	node	id-cwxo3akf7oa-194		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
-option	node	id-cwxo3akf7oa-194		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
-option	node	id-cwxo3akf7oa-194		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
-option	node	id-cwxo3akf7oa-194		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
-option	node	id-cwxo3akf7oa-194		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
-option	node	id-cwxo3akf7oa-194		elk.algorithm	elk.layered
-option	node	id-cwxo3akf7oa-194		elk.direction	DOWN
-option	node	id-cwxo3akf7oa-194		elk.hierarchyHandling	SEPARATE_CHILDREN
-label	node	id-cwxo3akf7oa-194	0		0	0
-node	b	id-cwxo3akf7oa-194	136	37
+node	id-cwxo3akf7oa-2	Long
+option	node	id-cwxo3akf7oa-2		spacing.baseValue	24
+option	node	id-cwxo3akf7oa-2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	id-cwxo3akf7oa-2		elk.spacing.edgeEdge	20
+option	node	id-cwxo3akf7oa-2		spacing.nodeNode	50
+option	node	id-cwxo3akf7oa-2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	id-cwxo3akf7oa-2		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	id-cwxo3akf7oa-2		elk.layered.mergeEdges	false
+option	node	id-cwxo3akf7oa-2		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	id-cwxo3akf7oa-2		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	id-cwxo3akf7oa-2		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	id-cwxo3akf7oa-2		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	id-cwxo3akf7oa-2		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	id-cwxo3akf7oa-2		elk.algorithm	elk.layered
+option	node	id-cwxo3akf7oa-2		elk.direction	DOWN
+option	node	id-cwxo3akf7oa-2		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	id-cwxo3akf7oa-2	0		0	0
+node	b	id-cwxo3akf7oa-2	136	37
 result
 place	root		0	0	256	205
 place	Long	root	12	12	232	181
 place-label	node	Long	0	100.421875	5	31.15625	19
 place	divider-id-1	Long	24	48	0	0
-place	id-cwxo3akf7oa-194	Long	24	72	184	85
-place-label	node	id-cwxo3akf7oa-194	0	0	0	0	0
-place	b	id-cwxo3akf7oa-194	24	24	136	37
+place	id-cwxo3akf7oa-2	Long	24	72	184	85
+place-label	node	id-cwxo3akf7oa-2	0	0	0	0	0
+place	b	id-cwxo3akf7oa-2	24	24	136	37

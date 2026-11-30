@@ -174,10 +174,11 @@ core look gives its own stylesheet through the internal `ILookRules`, because `C
 them with `tests/SplashTheMusical.Tests/Looks/TestLook.cs`, and `LookSvgsTests` in the conformance project, which
 compiles that file too, writes flowcharts in it for `mise run same-picture-looks`.
 
-CI holds the attribute output to the stylesheet output. Its `l4` job writes both outputs of every corpus case and runs
-`tools/oracle/same-picture.mjs`, which fails on an accepted case that scores under 0.99. A case that cannot reach it
+CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
+of the test look's flowcharts, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an
+accepted case that scores under 0.99. A case that cannot reach it
 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
-without them and on a listed case that scores 0.99 or more, so a fix removes its line. The job runs the script
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The `l4` job runs the script
 again on the test look's flowcharts, with no exceptions. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
 attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
@@ -349,12 +350,12 @@ compares the written text's facts, boxes and SVG with the case's. `DocumentGener
 `tests/SplashTheMusical.Tests/Generation` lists one CsCheck generator per type with a writer, and
 `RoundTripPropertyTests` round trips 10,000 random documents of each, comparing them with `DocumentDump`.
 `RoundTripPropertyTests.EveryCoreModuleHasAGenerator` fails when a module has none. `mise run oracle-roundtrip`, which
-CI's `l4` job runs, has the oracle read STM's text of every accepted case and 100 random documents per generator. A
+CI's `oracle-roundtrip` job runs on Linux, has the oracle read STM's text of every accepted case and 100 random documents per generator. A
 written case whose facts differ from the committed ones is compared with the oracle's facts of the original case on the
 same machine, so fonts that wrap differently off macOS do not fail it. `OracleSampleTests` writes the random documents
 with the seed in `STM_ORACLE_SEED`, and with `OracleSampleTests.DefaultSeed` when it is not set, so every run on a
 commit writes the same documents. The set changes only when a generator or a writer changes, and that pull request's
-`l4` job shows whether mermaid.js accepts it. The job prints the seed, and a refused random document's problem line
+`oracle-roundtrip` job shows whether mermaid.js accepts it. The job prints the seed, and a refused random document's problem line
 names it, so `STM_ORACLE_SEED=<seed> mise run oracle-roundtrip` writes the same documents again.
 `mise run oracle-explore [seed]` runs `tools/oracle/roundtrip-explore.sh`, which writes the random documents of another
 seed, the current time by default, has the oracle read them and lists the refused ones in
@@ -415,6 +416,10 @@ The site's playground page draws a source with STM and with mermaid.js in the br
 package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails when they differ.
 
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
+`facts.mjs`, `raster.mjs` and `same-picture.mjs` draw on one page per core and reuse each case's result while the hash
+of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS and its
+`oracle-roundtrip` job on Linux restore the newest of those caches, and a push to main saves them.
+[docs/ci-speed.md](docs/ci-speed.md) records where CI's time goes.
 
 Without mise:
 

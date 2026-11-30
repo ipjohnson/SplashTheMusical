@@ -6,12 +6,12 @@ config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
 edge	[*]start@divider-id-1	A	none	arrow	solid
-edge	[*]start@divider-id-223	B	none	arrow	solid
-group	Active	Active	divider-id-1,divider-id-223
+edge	[*]start@divider-id-3	B	none	arrow	solid
+group	Active	Active	divider-id-1,divider-id-3
 group	divider-id-1		A,[*]start@divider-id-1
-group	divider-id-223		B,[*]start@divider-id-223
+group	divider-id-3		B,[*]start@divider-id-3
 node	A	A	rounded
 node	B	B	rounded
 node	[*]start@divider-id-1		sm-circ
-node	[*]start@divider-id-223		sm-circ
+node	[*]start@divider-id-3		sm-circ
 type	stateDiagram

@@ -1,7 +1,7 @@
 # mermaid.js boxes. Refresh with: mise run oracle
 # mermaid 12.3.0
 # source 31f500c33d0ec807
-box	edge	Running --> [*]end@divider-id-135	128	230	0	18.5
+box	edge	Running --> [*]end@divider-id-3	128	230	0	18.5
 box	group	Active	12	12	232	304
 box	group	divider-id-1	36	60	184	85
 box	node	<	60	84	136	37

@@ -216,6 +216,23 @@ export function hookPreprocess(code) {
 	return code.slice(0, end) + `globalThis.__oraclePreprocess=${found[0][1]};` + code.slice(end)
 }
 
+// mermaid.min.js with each copy of generateId's counter reset by the functions in globalThis.__oracleIdResets. generateId
+// names an element id-<random>-<n>, with n a count that runs on across the page's renders, so without a reset a case's
+// facts depend on the cases drawn before it in the page, as a state diagram's last concurrent region does. Each copy is
+// found by its name label and its counter; the run fails when none is found.
+export function hookGenerateId(code) {
+	const found = [...code.matchAll(/\(\(\)=>\(([\w$]+)\+\+,"id-"\+Math\.random\(\)\.toString\(36\)\.substr\(2,12\)\+"-"\+\1\),"generateId"\)/g)]
+	if (!found.length) throw new Error('generateId found 0 times in mermaid.min.js, expected at least once; the generateId hook in tools/oracle/dumps.mjs needs updating')
+	let out = ''
+	let at = 0
+	for (const m of found) {
+		const end = m.index + m[0].length
+		out += code.slice(at, end) + `,(globalThis.__oracleIdResets??=[]).push(()=>{${m[1]}=0})`
+		at = end
+	}
+	return out + code.slice(at)
+}
+
 // mermaid.min.js with a call to globalThis.__oracleAddDirective at the end of config.ts's addDirective. render() applies
 // the preamble config there, with the diagram's config scope set, and clears the scope before it returns, so getConfig()
 // gives the config a case is drawn with only inside this call. The function is found by its name label and the end of

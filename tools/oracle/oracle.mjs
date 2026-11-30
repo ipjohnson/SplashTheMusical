@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer'
 import { checkPinned } from './pinned.mjs'
 import { extractFacts } from './extract.mjs'
-import { dagreLayouts, hookAddDirective, hookDagre, hookElk, hookPreprocess, readShapes, readThemeNames, recordElkLayouts } from './dumps.mjs'
+import { dagreLayouts, hookAddDirective, hookDagre, hookElk, hookGenerateId, hookPreprocess, readShapes, readThemeNames, recordElkLayouts } from './dumps.mjs'
 
 export const root = path.dirname(fileURLToPath(import.meta.url))
 
@@ -98,6 +98,8 @@ export async function openOracle() {
 				t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
 				return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 			}
+			// generateId's counters restart with the seed, so a case's ids do not depend on the cases before it.
+			globalThis.__oracleIdResets?.forEach(reset => reset())
 		}
 		globalThis.__oracleSeed(0)
 		// @zenuml/core reads localStorage, which this page may not touch; an in-memory store stands in.
@@ -128,7 +130,7 @@ export async function openOracle() {
 		style.textContent = `* { font-family: "${family}" !important; }`
 		document.head.append(style)
 	}, fontFamily, ['Helvetica', 'Verdana'], fontFaces)
-	await page.addScriptTag({ content: hookAddDirective(hookPreprocess(hookElk(hookDagre(fs.readFileSync(path.join(mermaidDir, 'dist', 'mermaid.min.js'), 'utf8'))))) })
+	await page.addScriptTag({ content: hookGenerateId(hookAddDirective(hookPreprocess(hookElk(hookDagre(fs.readFileSync(path.join(mermaidDir, 'dist', 'mermaid.min.js'), 'utf8')))))) })
 	// ZenUML is an external diagram, as it is for mermaid-cli and the mermaid live editor.
 	await page.addScriptTag({ path: path.join(root, 'node_modules', '@mermaid-js', 'mermaid-zenuml', 'dist', 'mermaid-zenuml.min.js') })
 	await page.addScriptTag({

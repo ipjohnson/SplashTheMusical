@@ -5,10 +5,10 @@ accept	yes
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
-edge	text	[*]end@divider-id-127	none	arrow	solid
-group	First	First	divider-id-1,divider-id-127
+edge	text	[*]end@divider-id-3	none	arrow	solid
+group	First	First	divider-id-1,divider-id-3
 group	divider-id-1
-group	divider-id-127		[*]end@divider-id-127,text
-node	[*]end@divider-id-127		fr-circ
+group	divider-id-3		[*]end@divider-id-3,text
+node	[*]end@divider-id-3		fr-circ
 node	text	text	rounded
 type	stateDiagram

@@ -1,11 +1,11 @@
 # CI speed
 
 A pull request that changes what STM draws for a few cases should get its CI result in about 15 minutes. A pull
-request that changes nothing STM draws should not wait on Chromium at all. Today both take 45 to 90 minutes from push to
-green, and the time grows with every corpus case.
+request that changes nothing STM draws should not wait on Chromium at all. Before #378 both took 45 to 90 minutes from
+push to green, and the time grew with every corpus case.
 
-This document records where the time goes as of 2026-11-30, at `9396456c5`, and proposes the changes in the order they
-pay off.
+This document records where the time went as of 2026-11-30, at `9396456c5`, and the changes in the order they pay off.
+#378 made steps 1 to 5. [Results](#results) gives its measured times.
 
 ## Where the time goes
 
@@ -139,6 +139,35 @@ case count. Flowchart alone is 935 of 4,788 cases. The per-type files that alrea
 | After step 3 as well | about 15 | about 5 min | about 12 to 15 min |
 
 These are estimates from the step timings above, not measurements.
+
+## Results
+
+#378 made steps 1 to 5, with two changes to the proposal.
+
+- The same-picture test stays on macOS, in the `l4` job. On Linux six unicode ER cases scored over the floor and one
+  other case under it, so `same-picture-exceptions.txt` would differ from what `mise run same-picture` gives on a
+  developer's Mac. With its cache it costs seconds on a warm run.
+- The pooled pages first gave 37 state cases other facts than the serial run. mermaid's `generateId` numbers ids with
+  a count that runs across the page, so a state diagram's last concurrent region was named by the cases drawn before
+  it. The oracle now restarts that count with each case's seed. 38 state cases got new region ids, and 22 L1 entries of
+  the state ledger no longer differ.
+
+Times of the `l4` job's steps on CI's macOS runner, in minutes:
+
+| Step | Before | Every case redrawn (run 46521932366) | Nothing redrawn (run 46531464825) |
+|---|---|---|---|
+| Oracle on the corpus | 8 to 10, or skipped on an exact cache hit | 3.0 | 0.3 |
+| Raster and score | 11 to 12 | 2.7, with STM's rasters reused | 0.2 |
+| Same-picture test | 17 | 5.8 | 0.1 |
+| Whole `l4` job | 34 to 44 | 12.7 | 1.3 |
+
+The oracle round trip moved to the Linux `oracle-roundtrip` job, which took 6.4 minutes cold and 2.9 warm, against 7 to
+11 minutes of macOS time before. The warm run reused 4,831 oracle results, 4,481 mermaid.js rasters, 3,110 STM scores
+and 3,110 same-picture scores from a 114 MB cache. Run 46531464825 took 15 minutes from push to green, of which 7.7
+minutes were the `l4` job's wait for a macOS runner.
+
+On a developer's machine with 11 cores, `facts.mjs` wrote the whole corpus in 77 seconds, and the serial script took
+about 10 minutes for it on CI.
 
 ## Not covered
 

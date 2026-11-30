@@ -8,7 +8,8 @@ namespace SplashTheMusical.Diagrams.State;
 /// <c>docTranslator</c> names each <c>[*]</c> after the document it is in, <c>&lt;id&gt;_start</c> or
 /// <c>&lt;id&gt;_end</c>, and splits a composite state at its <c>--</c> dividers into regions named
 /// <c>divider-id-N</c> in source order. mermaid.js names the last region with <c>generateId</c>, which counts across the
-/// page, so this port names it <c>id-stm-N</c>, with N one past the dividers before it. <c>dataFetcher</c> keeps one
+/// page. The oracle restarts that count for each case, and this port names the region <c>id-stm-N</c>, with N one past
+/// the dividers before it, as a page that drew nothing before does. <c>dataFetcher</c> keeps one
 /// node per id in the order ids are first met, and a later statement about the same id changes that node.
 /// </remarks>
 internal sealed class StateData

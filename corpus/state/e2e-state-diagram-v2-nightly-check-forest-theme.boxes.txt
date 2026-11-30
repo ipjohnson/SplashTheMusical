@@ -12,7 +12,7 @@ box	edge	ScrollLockOff --> ScrollLockOn	237.824	718	65.191	138.5
 box	edge	ScrollLockOn --> ScrollLockOff	134.5	723.5	65.191	138.5
 box	edge	[*]start@divider-id-1 --> NumLockOff	214.977	320	0	18.5
 box	edge	[*]start@divider-id-2 --> CapsLockOff	600.664	320	0	18.5
-box	edge	[*]start@divider-id-75 --> ScrollLockOff	218.758	654	0	18.5
+box	edge	[*]start@divider-id-3 --> ScrollLockOff	218.758	654	0	18.5
 box	edge	[*]start@root --> Active	409.469	191	0	34.5
 box	edge-label	CapsLockOff --> CapsLockOn	610.422	444	148.516	24
 box	edge-label	CapsLockOn --> CapsLockOff	441.906	444	148.516	24

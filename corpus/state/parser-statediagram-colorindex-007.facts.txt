@@ -7,20 +7,20 @@ config	theme	"redux-color"
 drawn	yes
 edge	[*]start@divider-id-1	A	none	arrow	solid
 edge	[*]start@divider-id-2	C	none	arrow	solid
-edge	[*]start@divider-id-229	B	none	arrow	solid
-edge	[*]start@divider-id-230	D	none	arrow	solid
-group	First	First	divider-id-1,divider-id-229
-group	Second	Second	divider-id-2,divider-id-230
+edge	[*]start@divider-id-5	B	none	arrow	solid
+edge	[*]start@divider-id-6	D	none	arrow	solid
+group	First	First	divider-id-1,divider-id-5
+group	Second	Second	divider-id-2,divider-id-6
 group	divider-id-1		A,[*]start@divider-id-1
 group	divider-id-2		C,[*]start@divider-id-2
-group	divider-id-229		B,[*]start@divider-id-229
-group	divider-id-230		D,[*]start@divider-id-230
+group	divider-id-5		B,[*]start@divider-id-5
+group	divider-id-6		D,[*]start@divider-id-6
 node	A	A	rounded
 node	B	B	rounded
 node	C	C	rounded
 node	D	D	rounded
 node	[*]start@divider-id-1		sm-circ
 node	[*]start@divider-id-2		sm-circ
-node	[*]start@divider-id-229		sm-circ
-node	[*]start@divider-id-230		sm-circ
+node	[*]start@divider-id-5		sm-circ
+node	[*]start@divider-id-6		sm-circ
 type	stateDiagram

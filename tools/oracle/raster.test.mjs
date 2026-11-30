@@ -37,11 +37,19 @@ function fixture({ dropOracleSvg } = {}) {
 	return dir
 }
 
-const run = (dir, { cache, cases, stmRasters } = {}) =>
+const run = (dir, { cache, cases, stmRasters, stmCache } = {}) =>
 	spawnSync(
 		process.execPath,
 		[path.join(root, 'raster.mjs'), ...['corpus', 'oracle', 'stm', 'l4', 'images', ...(cache ? ['cache'] : [])].map(f => path.join(dir, f))],
-		{ encoding: 'utf8', env: { ...process.env, STM_RASTER_CASES: cases ?? '', STM_RASTER_DIR: stmRasters ? path.join(dir, 'stm-raster') : '' } },
+		{
+			encoding: 'utf8',
+			env: {
+				...process.env,
+				STM_RASTER_CASES: cases ?? '',
+				STM_RASTER_DIR: stmRasters ? path.join(dir, 'stm-raster') : '',
+				STM_RASTER_CACHE: stmCache ? path.join(dir, 'stm-cache') : '',
+			},
+		},
 	)
 
 // The outcome files, by file name.
@@ -125,6 +133,35 @@ test('the cache drops removed cases and redraws added and changed ones', () => {
 	const scores = Object.fromEntries(readScores(dir).trim().split('\n').slice(1).map(l => [l.split('\t')[0], l.split('\t')[2]]))
 	assert.equal(scores['pie/new'], '1.0000')
 	assert.ok(Number(scores['pie/same']) < 0.9, scores['pie/same'])
+})
+
+test('with STM_RASTER_CACHE, reuses STM\'s rasters and scores, redraws a changed case and drops a removed one', () => {
+	const dir = fixture()
+	const cold = run(dir, { cache: true })
+	assert.equal(cold.status, 0, cold.stderr)
+	const scores = readScores(dir)
+	const outcomes = readOutcomes(dir)
+
+	const filling = run(dir, { cache: true, stmCache: true, stmRasters: true })
+	assert.equal(filling.status, 0, filling.stderr)
+	assert.match(filling.stdout, /STM rasters and scores: 0 reused, 4 drawn, 0 deleted/)
+	assert.equal(readScores(dir), scores)
+
+	const hit = run(dir, { cache: true, stmCache: true, stmRasters: true })
+	assert.equal(hit.status, 0, hit.stderr)
+	assert.match(hit.stdout, /STM rasters and scores: 4 reused, 0 drawn, 0 deleted/)
+	assert.equal(readScores(dir), scores)
+	assert.deepEqual(readOutcomes(dir), outcomes)
+	const kept = fs.readdirSync(path.join(dir, 'stm-raster'), { recursive: true }).filter(f => f.endsWith('.png')).map(f => f.split(path.sep).join('/')).sort()
+	assert.deepEqual(kept, ['mindmap/differ.png', 'pie/differ.png', 'pie/same.png', 'pie/stm-only.png'])
+
+	fs.writeFileSync(path.join(dir, 'stm', 'pie', 'differ.svg'), boxes)
+	for (const ext of ['.mmd', '.facts.txt']) fs.rmSync(path.join(dir, 'corpus', 'mindmap', 'differ' + ext))
+	const changed = run(dir, { cache: true, stmCache: true })
+	assert.equal(changed.status, 0, changed.stderr)
+	assert.match(changed.stdout, /STM rasters and scores: 1 reused, 1 drawn, 1 deleted/)
+	const after = Object.fromEntries(readScores(dir).trim().split('\n').slice(1).map(l => [l.split('\t')[0], l.split('\t')[2]]))
+	assert.equal(after['pie/differ'], '1.0000')
 })
 
 test('fails when mermaid.js accepts a case and its SVG is missing, even with its raster in the cache', () => {
