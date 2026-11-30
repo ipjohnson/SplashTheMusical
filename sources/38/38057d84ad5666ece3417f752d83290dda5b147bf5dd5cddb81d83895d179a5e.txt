@@ -1,0 +1,1 @@
+stateDiagram-v2  classDef 5_A
