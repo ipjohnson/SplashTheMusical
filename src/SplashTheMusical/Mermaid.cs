@@ -316,6 +316,27 @@ public sealed class Mermaid : IMermaid
 		checkpoint.Check();
 
 		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch);
+		var stylesheet = MermaidStylesheet.Build(config, layout.DiagramRules, layout.Classes);
+		stylesheet.AddRange(layout.ElementRules);
+		WriteStart(svg, document, layout, id, stylesheet);
+		checkpoint.Check();
+		module.Render(document, layout, svg, context);
+		checkpoint.Check();
+		svg.EndElement();
+		if (!svg.IsComplete)
+		{
+			throw new InvalidOperationException($"The {document.DiagramType} module left an element open.");
+		}
+
+		svg.GiveStacks(scratch);
+	}
+
+	/// <summary>
+	/// Writes the root <c>svg</c> start tag with its accessibility title and description, the stylesheet and the empty
+	/// <c>g</c> mermaid.js writes before the diagram. The module's render follows, then the root's end.
+	/// </summary>
+	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, IEnumerable<CssRule> stylesheet)
+	{
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width);
@@ -343,21 +364,9 @@ public sealed class Mermaid : IMermaid
 
 		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
 		WriteTextElement(svg, "desc", "chart-desc-" + id, document.AccessibilityDescription);
-		var stylesheet = MermaidStylesheet.Build(config, layout.DiagramRules, layout.Classes);
-		stylesheet.AddRange(layout.ElementRules);
 		svg.WriteStyle(stylesheet);
 		svg.StartElement("g");
 		svg.EndElement();
-		checkpoint.Check();
-		module.Render(document, layout, svg, context);
-		checkpoint.Check();
-		svg.EndElement();
-		if (!svg.IsComplete)
-		{
-			throw new InvalidOperationException($"The {document.DiagramType} module left an element open.");
-		}
-
-		svg.GiveStacks(scratch);
 	}
 
 	private static void WriteTextElement(SvgWriter svg, string name, string id, string? text)

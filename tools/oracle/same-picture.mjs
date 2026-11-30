@@ -4,7 +4,7 @@
 //
 //   node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir>
 //
-// same-picture-exceptions.txt lists the cases that score under 0.99, each with its cause. A listed case under the floor
+// same-picture-exceptions.txt lists the cases that score under 0.99, each with its cause and its issue. A listed case under the floor
 // is reported as listed. The run fails on a case under the floor the list does not name, and on a listed case that
 // scores 0.99 or more, so the list stays the set of cases under it.
 //
@@ -33,11 +33,16 @@ if (problems.length) {
 
 const threshold = 0.99
 
-// The cases allowed under the floor, by name, with their causes.
-const exceptions = new Map(fs.readFileSync(path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
+// The cases allowed under the floor, by name, with their causes and issues.
+const exceptionLines = fs.readFileSync(path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
 	.filter(line => line.trim() && !line.startsWith('#'))
-	.map(line => line.split('\t'))
-	.map(([name, cause]) => [name.trim(), cause?.trim() ?? '']))
+	.map(line => line.split('\t').map(part => part.trim()))
+const malformed = exceptionLines.filter(([name, cause, issue, ...rest]) => !name || !cause || !/^#\d+$/.test(issue ?? '') || rest.length)
+if (malformed.length) {
+	console.error(`same-picture-exceptions.txt needs the case, a tab, the cause, a tab and the issue as #<number> on each line:\n${malformed.map(l => l.join('\t')).join('\n')}`)
+	process.exit(1)
+}
+const exceptions = new Map(exceptionLines.map(([name, cause, issue]) => [name, `${cause}\t${issue}`]))
 
 const filesUnder = dir =>
 	fs.existsSync(dir)
