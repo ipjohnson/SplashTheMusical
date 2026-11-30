@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The budget's paired measurement, without BenchmarkDotNet, so that it also publishes with native AOT. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>false</IsTestProject>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Mermaider" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SplashTheMusical/SplashTheMusical.csproj" />
+  </ItemGroup>
+</Project>

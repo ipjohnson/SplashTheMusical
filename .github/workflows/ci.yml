@@ -203,7 +203,7 @@ jobs:
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- mermaider --out .artifacts/bench/mermaider-baseline.md
 
       - name: Fail when STM's parse rows are over this run's Mermaider rows
-        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- budget .artifacts/bench/mermaider-baseline.md .artifacts/bench/stm.md --remeasure
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- budget .artifacts/bench/mermaider-baseline.md .artifacts/bench/stm.md --paired
 
       - name: Show how this run differs from the committed numbers
         continue-on-error: true
