@@ -34,11 +34,8 @@ internal sealed class AttributeStyles
 		Property.FontWeight, .. InheritedSimple,
 	];
 
-	private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
-	private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
-	private readonly Dictionary<string, List<Candidate>> _byType = new(StringComparer.Ordinal);
-	private readonly List<Candidate> _universal = [];
-	private readonly List<Candidate> _root = [];
+	private CompiledRules _shared = CompiledRules.Empty;
+	private CompiledRules _own = CompiledRules.Empty;
 	private readonly long[] _keys = new long[PropertyCount];
 	private readonly string?[] _values = new string?[PropertyCount];
 	private readonly string?[] _outputs = new string?[PropertyCount];
@@ -74,76 +71,158 @@ internal sealed class AttributeStyles
 	/// <summary>Drops the rules of the last document.</summary>
 	public void Reset()
 	{
-		_byId.Clear();
-		_byClass.Clear();
-		_byType.Clear();
-		_universal.Clear();
-		_root.Clear();
+		_shared = CompiledRules.Empty;
+		_own = CompiledRules.Empty;
 		_svgId = string.Empty;
 	}
 
+	/// <summary>Reads the document's style rules, as <see cref="CompiledRules.Compile"/> does.</summary>
+	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
+	public void SetRules(string svgId, IEnumerable<CssRule> rules) => SetRules(svgId, CompiledRules.Empty, rules);
+
 	/// <summary>
-	/// Reads the style rules once. Each selector goes to a list by the id, first class or type of its last compound, so
-	/// an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> is not kept.
+	/// Takes <paramref name="shared"/>, rules read once for many documents, and reads the document's own
+	/// <paramref name="rules"/>, which follow them in the stylesheet.
 	/// </summary>
 	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
-	public void SetRules(string svgId, IEnumerable<CssRule> rules)
+	public void SetRules(string svgId, CompiledRules shared, IEnumerable<CssRule> rules)
 	{
-		Reset();
 		_svgId = svgId;
-		var order = 0;
-		foreach (var rule in rules)
+		_shared = shared;
+		_own = CompiledRules.Compile(rules, shared.Order);
+	}
+
+	/// <summary>
+	/// Style rules read once for matching. Each selector goes to a list by the id, first class or type of its last
+	/// compound, so an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> is not
+	/// kept. Once compiled it is not changed, so one instance serves any number of documents and threads.
+	/// </summary>
+	internal sealed class CompiledRules
+	{
+		private readonly Dictionary<string, List<Candidate>> _byId = new(StringComparer.Ordinal);
+		private readonly Dictionary<string, List<Candidate>> _byClass = new(StringComparer.Ordinal);
+		private readonly Dictionary<string, List<Candidate>> _byType = new(StringComparer.Ordinal);
+		private readonly List<Candidate> _bySvgId = [];
+		private readonly List<Candidate> _universal = [];
+		private readonly List<Candidate> _root = [];
+
+		private CompiledRules()
 		{
-			if (rule is not CssStyleRule style)
+		}
+
+		public static CompiledRules Empty { get; } = new();
+
+		/// <summary>The order of the last style rule, which the rules that follow count on from.</summary>
+		public int Order { get; private set; }
+
+		/// <param name="order">The order of the style rule before the first of <paramref name="rules"/>.</param>
+		/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
+		public static CompiledRules Compile(IEnumerable<CssRule> rules, int order = 0)
+		{
+			var compiled = new CompiledRules();
+			compiled.Add(rules, order);
+			return compiled;
+		}
+
+		/// <summary>Applies the candidates that can match <paramref name="element"/>.</summary>
+		public void Cascade(AttributeStyles styles, CssElement element)
+		{
+			if (element.Parent is null)
 			{
-				continue;
+				styles.Apply(_root, element);
+				return;
 			}
 
-			order++;
-			if (style.Declarations.Count == 0)
+			if (element.Id is { } id)
 			{
-				continue;
-			}
-
-			foreach (var selector in style.Selectors)
-			{
-				var compiled = CompiledSelector.Compile(selector);
-				var candidate = new Candidate(compiled, style, order);
-				if (compiled.Subject is not { } subject)
+				if (_byId.TryGetValue(id, out var byId))
 				{
-					_root.Add(candidate);
+					styles.Apply(byId, element);
 				}
-				else if (subject.Never)
+
+				if (_bySvgId.Count > 0)
+				{
+					styles.Apply(_bySvgId, element);
+				}
+			}
+
+			foreach (var name in element.Classes)
+			{
+				if (_byClass.TryGetValue(name, out var byClass))
+				{
+					styles.Apply(byClass, element);
+				}
+			}
+
+			if (_byType.TryGetValue(element.Name, out var byType))
+			{
+				styles.Apply(byType, element);
+			}
+
+			styles.Apply(_universal, element);
+		}
+
+		private void Add(IEnumerable<CssRule> rules, int order)
+		{
+			foreach (var rule in rules)
+			{
+				if (rule is not CssStyleRule style)
 				{
 					continue;
 				}
-				else if (subject.Ids.Length > 0)
+
+				order++;
+				if (style.Declarations.Count == 0)
 				{
-					Add(_byId, subject.Ids[0], candidate);
+					continue;
 				}
-				else if (subject.Classes.Length > 0)
+
+				foreach (var selector in style.Selectors)
 				{
-					Add(_byClass, subject.Classes[0], candidate);
-				}
-				else if (subject.Type is { } type)
-				{
-					Add(_byType, type, candidate);
-				}
-				else
-				{
-					_universal.Add(candidate);
+					var compiled = CompiledSelector.Compile(selector);
+					var candidate = new Candidate(compiled, style, order);
+					if (compiled.Subject is not { } subject)
+					{
+						_root.Add(candidate);
+					}
+					else if (subject.Never)
+					{
+						continue;
+					}
+					else if (subject.Ids.Length > 0)
+					{
+						Add(_byId, subject.Ids[0], candidate);
+					}
+					else if (subject.SvgIdSuffixes.Length > 0)
+					{
+						_bySvgId.Add(candidate);
+					}
+					else if (subject.Classes.Length > 0)
+					{
+						Add(_byClass, subject.Classes[0], candidate);
+					}
+					else if (subject.Type is { } type)
+					{
+						Add(_byType, type, candidate);
+					}
+					else
+					{
+						_universal.Add(candidate);
+					}
 				}
 			}
-		}
 
-		static void Add(Dictionary<string, List<Candidate>> lists, string key, Candidate candidate)
-		{
-			if (!lists.TryGetValue(key, out var list))
+			Order = order;
+
+			static void Add(Dictionary<string, List<Candidate>> lists, string key, Candidate candidate)
 			{
-				lists[key] = list = [];
-			}
+				if (!lists.TryGetValue(key, out var list))
+				{
+					lists[key] = list = [];
+				}
 
-			list.Add(candidate);
+				list.Add(candidate);
+			}
 		}
 	}
 
@@ -241,31 +320,8 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		if (element.Parent is null)
-		{
-			Apply(_root, element);
-			return;
-		}
-
-		if (element.Id is { } id && _byId.TryGetValue(id, out var byId))
-		{
-			Apply(byId, element);
-		}
-
-		foreach (var name in element.Classes)
-		{
-			if (_byClass.TryGetValue(name, out var byClass))
-			{
-				Apply(byClass, element);
-			}
-		}
-
-		if (_byType.TryGetValue(element.Name, out var byType))
-		{
-			Apply(byType, element);
-		}
-
-		Apply(_universal, element);
+		_shared.Cascade(this, element);
+		_own.Cascade(this, element);
 	}
 
 	private void Apply(List<Candidate> candidates, CssElement element)

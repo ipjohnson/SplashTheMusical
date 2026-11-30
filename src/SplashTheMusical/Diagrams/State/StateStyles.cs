@@ -19,8 +19,8 @@ namespace SplashTheMusical.Diagrams.State;
 internal static class StateStyles
 {
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's <c>theme</c> and <c>look</c>.</summary>
-	/// <param name="svgId">The SVG's id, which names the <c>barbEnd</c> marker the template selects by the end of its id.</param>
-	public static List<CssRule> Rules(MermaidConfig config, string svgId)
+	/// <remarks>The <c>barbEnd</c> marker the template selects by the end of its id is named with <see cref="CssSelector.SvgId"/>.</remarks>
+	public static List<CssRule> Rules(MermaidConfig config)
 	{
 		ArgumentNullException.ThrowIfNull(config);
 		var options = config.ThemeVariables;
@@ -35,7 +35,7 @@ internal static class StateStyles
 
 		var rules = new List<CssRule>();
 		AddColorSlots(rules, config, Option("borderColorArray"), Option("bkgColorArray"));
-		var barbEnd = "#" + svgId + "_" + FlowchartDagre.StateDiagramType + "-barbEnd";
+		var barbEnd = "#" + CssSelector.SvgId + "_" + FlowchartDagre.StateDiagramType + "-barbEnd";
 		rules.Add(Rule(["defs " + barbEnd], Theme("fill", "transitionColor"), Theme("stroke", "transitionColor")));
 		rules.Add(Rule(["g.stateGroup text"], Theme("fill", "nodeBorder"), Fixed("stroke", "none"), Fixed("font-size", "10px")));
 		rules.Add(Rule(["g.stateGroup text"], Theme("fill", "textColor"), Fixed("stroke", "none"), Fixed("font-size", "10px")));

@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical;
@@ -15,10 +17,17 @@ public sealed class MermaidStyles
 {
 	private static readonly MermaidStyleKey Unkeyed = new("", new ConfigSite(null, MermaidThemes.Default), PreambleConfig.None, hasCallConfig: true);
 
-	internal MermaidStyles(MermaidStyleKey key, MermaidConfig config)
+	private readonly IDiagramStyles? _module;
+	private ScopedMarkup? _stylesheet;
+	private ScopedMarkup? _markers;
+	private object? _layoutValue;
+	private AttributeStyles.CompiledRules? _compiledRules;
+
+	internal MermaidStyles(MermaidStyleKey key, MermaidConfig config, IDiagramStyles? module = null)
 	{
 		Key = key;
 		Config = config;
+		_module = module;
 	}
 
 	/// <summary>The diagram type and the config the styles were resolved for. A render uses them for a document whose key is equal.</summary>
@@ -32,11 +41,81 @@ public sealed class MermaidStyles
 
 	/// <summary>Resolves the styles of a key. It is a pure function of the key.</summary>
 	/// <exception cref="MermaidParseException">A theme variable is a colour mermaid.js cannot read.</exception>
-	internal static MermaidStyles Resolve(MermaidStyleKey key) =>
-		new(key, MermaidConfig.FromValue(ConfigMerge.Apply(key.Site, key.DocumentConfig, key.DiagramType)));
+	/// <param name="module">The module of the diagram type, whose styles function gives the type's rules, or <c>null</c> for none.</param>
+	internal static MermaidStyles Resolve(MermaidStyleKey key, IDiagramStyles? module) =>
+		new(key, MermaidConfig.FromValue(ConfigMerge.Apply(key.Site, key.DocumentConfig, key.DiagramType)), module);
 
 	/// <summary>Styles that hold a config a caller resolved itself, with a key no render matches.</summary>
 	internal static MermaidStyles ForConfig(MermaidConfig config) => new(Unkeyed, config);
+
+	/// <summary>
+	/// The stylesheet's text of the rules every diagram of the type and config shares, made on first use. A render writes
+	/// the diagram's own rules after it.
+	/// </summary>
+	internal ScopedMarkup Stylesheet
+	{
+		get
+		{
+			if (Volatile.Read(ref _stylesheet) is { } stylesheet)
+			{
+				return stylesheet;
+			}
+
+			Interlocked.CompareExchange(ref _stylesheet, SvgWriter.ScopeStyle(SharedRules()), null);
+			return _stylesheet;
+		}
+	}
+
+	/// <summary>
+	/// The marker definitions the type's renderer writes for every diagram of the type and config, which
+	/// <paramref name="write"/> writes on first use with <see cref="CssSelector.SvgId"/> for the SVG's id. A renderer
+	/// passes the same writer and state for every diagram of these styles.
+	/// </summary>
+	internal ScopedMarkup Markers<TState>(TState state, Action<SvgWriter, TState> write)
+	{
+		if (Volatile.Read(ref _markers) is { } markers)
+		{
+			return markers;
+		}
+
+		Interlocked.CompareExchange(ref _markers, SvgWriter.RecordFragment(state, write), null);
+		return _markers;
+	}
+
+	/// <summary>
+	/// A value the type's layout derives from the config alone, which <paramref name="create"/> makes from
+	/// <paramref name="state"/> on first use. A layout keeps one kind of value here and passes state that depends only on
+	/// the config.
+	/// </summary>
+	internal T LayoutValue<TState, T>(TState state, Func<TState, T> create)
+		where T : class
+	{
+		if (Volatile.Read(ref _layoutValue) is T value)
+		{
+			return value;
+		}
+
+		Interlocked.CompareExchange(ref _layoutValue, create(state), null);
+		return (T)_layoutValue;
+	}
+
+	/// <summary>The rules of <see cref="Stylesheet"/> compiled for the attribute output, made on first use.</summary>
+	internal AttributeStyles.CompiledRules CompiledRules
+	{
+		get
+		{
+			if (Volatile.Read(ref _compiledRules) is { } rules)
+			{
+				return rules;
+			}
+
+			Interlocked.CompareExchange(ref _compiledRules, AttributeStyles.CompiledRules.Compile(SharedRules()), null);
+			return _compiledRules;
+		}
+	}
+
+	/// <summary>The shared rules of <see cref="MermaidStylesheet"/> around the type's own. They are built again, not kept, so an entry holds only what a render reads.</summary>
+	private List<CssRule> SharedRules() => MermaidStylesheet.Shared(Config, _module?.StyleRules(Config) ?? []);
 }
 
 /// <summary>

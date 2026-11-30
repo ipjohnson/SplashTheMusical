@@ -1,6 +1,6 @@
 namespace SplashTheMusical.Rendering;
 
-/// <summary>A rule of the stylesheet <see cref="SvgWriter.WriteStyle"/> writes.</summary>
+/// <summary>A rule of the stylesheet <see cref="SvgWriter.WriteStyle(IEnumerable{CssRule})"/> writes.</summary>
 internal abstract class CssRule;
 
 /// <summary>A style rule. Declarations that a factory refused, given as <c>null</c>, are left out.</summary>

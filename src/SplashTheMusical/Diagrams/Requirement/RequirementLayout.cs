@@ -23,7 +23,6 @@ public sealed class RequirementLayout : DiagramLayout
 		FlowchartTitle? title,
 		FlowchartStyle style,
 		IReadOnlyList<DagreInput> dagreInputs,
-		IReadOnlyList<CssRule> diagramRules,
 		IReadOnlyList<StyleClass> classes)
 		: base(width, height)
 	{
@@ -32,12 +31,9 @@ public sealed class RequirementLayout : DiagramLayout
 		Title = title;
 		Style = style;
 		DagreInputs = dagreInputs;
-		DiagramRules = diagramRules;
 		Classes = classes;
 		ElementRules = FlowchartStyles.ElementRules(root);
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	internal override IReadOnlyList<StyleClass> Classes { get; }
 
@@ -146,7 +142,6 @@ internal static class RequirementLayoutStep
 			title,
 			style,
 			dagre.Inputs,
-			RequirementStyles.Rules(config, measure.EdgeHtmlLabels),
 			RequirementStyles.Classes(db));
 	}
 

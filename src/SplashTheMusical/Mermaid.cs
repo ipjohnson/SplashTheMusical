@@ -36,8 +36,6 @@ public sealed class Mermaid : IMermaid
 {
 	private const string DefaultSvgId = "mermaid";
 
-	private static readonly Func<MermaidStyleKey, MermaidStyles> CreateStyles = MermaidStyles.Resolve;
-
 	private readonly MermaidOptions _options;
 	private readonly ConfigSite _site;
 	private readonly FrozenDictionary<string, IDiagramModule> _modules;
@@ -47,6 +45,7 @@ public sealed class Mermaid : IMermaid
 	private readonly IReadOnlyList<ILayoutEngine> _layoutEngines;
 	private readonly IThemeProvider _themes;
 	private readonly IMermaidStyleCache _styleCache;
+	private readonly Func<MermaidStyleKey, MermaidStyles> _createStyles;
 
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
@@ -85,6 +84,7 @@ public sealed class Mermaid : IMermaid
 		_themes = themes ?? MermaidThemes.Default;
 		_site = new ConfigSite(WithLockedKeys(_options.SiteConfig, _options.LockedKeys), _themes);
 		_styleCache = styleCache ?? new MermaidStyleCache();
+		_createStyles = key => MermaidStyles.Resolve(key, _modules.GetValueOrDefault(key.DiagramType) as IDiagramStyles);
 	}
 
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
@@ -325,9 +325,7 @@ public sealed class Mermaid : IMermaid
 
 		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
 		WriteTextElement(svg, "desc", "chart-desc-" + id, document.AccessibilityDescription);
-		var stylesheet = MermaidStylesheet.Build(config, layout.DiagramRules, layout.Classes);
-		stylesheet.AddRange(layout.ElementRules);
-		svg.WriteStyle(stylesheet);
+		svg.WriteStyle(styles, MermaidStylesheet.Own(config, layout.Classes, layout.ElementRules));
 		svg.StartElement("g");
 		svg.EndElement();
 		checkpoint.Check();
@@ -382,7 +380,7 @@ public sealed class Mermaid : IMermaid
 
 	/// <summary>The styles the options pass in when their key is <paramref name="key"/>, or the cache's.</summary>
 	private MermaidStyles Styles(MermaidStyleKey key, RenderOptions? options) =>
-		options?.Styles is { } given && given.Key.Equals(key) ? given : _styleCache.GetOrAdd(key, CreateStyles);
+		options?.Styles is { } given && given.Key.Equals(key) ? given : _styleCache.GetOrAdd(key, _createStyles);
 
 	private IDiagramModule ModuleFor(MermaidDocument document) => ModuleFor(document.DiagramType);
 

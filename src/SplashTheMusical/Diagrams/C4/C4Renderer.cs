@@ -20,7 +20,8 @@ namespace SplashTheMusical.Diagrams.C4;
 internal static class C4Renderer
 {
 	/// <summary>Writes the layout. The checkpoint is checked before each shape, boundary and relationship.</summary>
-	public static void Render(C4Layout layout, SvgWriter svg, string svgId, Checkpoint checkpoint)
+	/// <param name="styles">The styles of the render, which keep its markers, or <c>null</c> to write them.</param>
+	public static void Render(C4Layout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -38,7 +39,14 @@ internal static class C4Renderer
 			}
 		}
 
-		WriteMarkers(svg, svgId);
+		if (styles is not null && svg.WritesFragments)
+		{
+			svg.WriteFragment(styles.Markers(0, static (writer, _) => WriteMarkers(writer, CssSelector.SvgId)), svgId);
+		}
+		else
+		{
+			WriteMarkers(svg, svgId);
+		}
 		svg.StartElement("g");
 		foreach (var rel in layout.Rels)
 		{

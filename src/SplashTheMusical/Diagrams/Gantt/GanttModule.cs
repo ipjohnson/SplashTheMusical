@@ -8,8 +8,10 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// <c>ganttDetector.ts</c>, the parser of <see cref="GanttParser"/>, the writer of <see cref="GanttWriter"/> and the
 /// dates of <see cref="GanttDb"/>, the layout of <see cref="GanttLayoutStep"/> and the renderer of <see cref="GanttRenderer"/>.
 /// </summary>
-public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
+public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => GanttStyles.Rules(config);
+
 	public override string DiagramType => "gantt";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("gantt", StringComparison.Ordinal);

@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// <see cref="SequenceWriter"/>, the layout of <see cref="SequenceLayoutStep"/> and the renderer of
 /// <see cref="SequenceRenderer"/>.
 /// </summary>
-public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>
+public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SequenceStyles.Rules(config);
+
 	public override string DiagramType => "sequence";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("sequenceDiagram", StringComparison.Ordinal);
@@ -33,6 +35,6 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	public override void Render(SequenceDocument document, SequenceLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint);
+		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, context.Styles);
 	}
 }

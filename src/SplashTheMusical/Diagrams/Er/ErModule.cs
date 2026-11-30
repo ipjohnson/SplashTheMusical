@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.Er;
 /// lays it out with mermaid.js's dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/>
 /// draws it.
 /// </summary>
-public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
+public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ErStyles.Rules(config);
+
 	public override string DiagramType => "er";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("erDiagram", StringComparison.Ordinal);
@@ -39,6 +41,6 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint);
+		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint, styles: context.Styles);
 	}
 }

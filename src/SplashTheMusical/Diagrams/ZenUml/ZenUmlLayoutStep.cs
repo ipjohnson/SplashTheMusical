@@ -272,7 +272,7 @@ internal sealed class ZenUmlLayoutStep
 		var contentY = FrameHeaderHeight + ContentPaddingTop;
 		var title = _data.Title;
 		var useMaxWidth = config.Sequence.UseMaxWidth ?? true;
-		var layout = new ZenUmlLayout(viewWidth, useMaxWidth ? null : viewHeight, new SvgViewBox(0, 0, viewWidth, viewHeight), ZenUmlStyles.Rules(), _elementRules)
+		var layout = new ZenUmlLayout(viewWidth, useMaxWidth ? null : viewHeight, new SvgViewBox(0, 0, viewWidth, viewHeight), _elementRules)
 		{
 			ContentX = contentX,
 			ContentY = contentY,

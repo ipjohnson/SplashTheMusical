@@ -12,8 +12,10 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <see cref="FlowchartParser"/> and the writer <see cref="FlowchartWriter"/>. The layout is mermaid.js's dagre renderer,
 /// <see cref="FlowchartDagre"/>, whatever the <c>layout</c> config names, and <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>
+public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
+
 	public const string FlowchartV2 = "flowchart-v2";
 	public const string FlowchartElk = "flowchart-elk";
 
@@ -86,8 +88,22 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var width = bounds.Width + (padding * 2);
 		var height = bounds.Height + (padding * 2);
 		var viewBox = new SvgViewBox(bounds.MinX - padding, bounds.MinY - padding, width, height);
-		var style = new FlowchartStyle(
-			DiagramType,
+		var style = context.Styles.LayoutValue((Type: DiagramType, Config: config, Measure: measure), static s => Style(s.Type, s.Config, s.Measure));
+		return new FlowchartLayout(
+			width,
+			flowchart.UseMaxWidth == true ? null : height,
+			viewBox,
+			root,
+			title,
+			style,
+			dagre.Inputs,
+			FlowchartStyles.Classes(document));
+	}
+
+	// It depends on the config alone, so the render's styles keep it.
+	private static FlowchartStyle Style(string diagramType, MermaidConfig config, FlowchartMeasure measure) =>
+		new(
+			diagramType,
 			measure.Look,
 			Theme(config, "mainBkg"),
 			Theme(config, "nodeBorder"),
@@ -106,24 +122,13 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 				? (Theme(config, "gradientStart"), Theme(config, "gradientStop"))
 				: null,
 		};
-		return new FlowchartLayout(
-			width,
-			flowchart.UseMaxWidth == true ? null : height,
-			viewBox,
-			root,
-			title,
-			style,
-			dagre.Inputs,
-			FlowchartStyles.Rules(config),
-			FlowchartStyles.Classes(document));
-	}
 
 	public override void Render(FlowchartDocument document, FlowchartLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		FlowchartRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context));
+		FlowchartRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles);
 	}
 
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>

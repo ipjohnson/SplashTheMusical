@@ -19,7 +19,6 @@ public sealed class FlowchartLayout : DiagramLayout
 		FlowchartTitle? title,
 		FlowchartStyle style,
 		IReadOnlyList<DagreInput> dagreInputs,
-		IReadOnlyList<CssRule> diagramRules,
 		IReadOnlyList<StyleClass> classes)
 		: base(width, height)
 	{
@@ -28,12 +27,9 @@ public sealed class FlowchartLayout : DiagramLayout
 		Title = title;
 		Style = style;
 		DagreInputs = dagreInputs;
-		DiagramRules = diagramRules;
 		Classes = classes;
 		ElementRules = FlowchartStyles.ElementRules(root);
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	internal override IReadOnlyList<StyleClass> Classes { get; }
 

@@ -200,7 +200,7 @@ internal static class PieLayoutStep
 		var viewBoxX = Math.Min(0, titleLeft);
 		var viewBoxRight = Math.Max(chartAndLegendWidth, titleRight);
 		var totalWidth = viewBoxRight - viewBoxX;
-		return new PieLayout(totalWidth, pieConfig.UseMaxWidth == false ? chartAndLegendHeight : null, new SvgViewBox(viewBoxX, 0, totalWidth, chartAndLegendHeight), PieStyles.Rules(config))
+		return new PieLayout(totalWidth, pieConfig.UseMaxWidth == false ? chartAndLegendHeight : null, new SvgViewBox(viewBoxX, 0, totalWidth, chartAndLegendHeight))
 		{
 			PieTransform = pieTransform,
 			PieOffset = pieOffset,

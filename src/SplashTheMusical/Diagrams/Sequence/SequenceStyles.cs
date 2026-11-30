@@ -71,7 +71,7 @@ internal static class SequenceStyles
 	}
 
 	/// <summary>
-	/// The styling the layout carries: the rules, the palette rules of <paramref name="palette"/>, and the theme values the
+	/// The styling the layout carries: the palette rules of <paramref name="palette"/>, and the theme values the
 	/// renderer writes as attributes.
 	/// </summary>
 	public static SequenceStyling Styling(MermaidConfig config, SequencePalette palette)
@@ -83,7 +83,6 @@ internal static class SequenceStyles
 			? PreambleParser.ToJsString(value)
 			: null;
 		return new SequenceStyling(
-			Rules(config),
 			palette.Rules,
 			config.Theme ?? "default",
 			Option("rectBkgColor") ?? Option("actorBkg") ?? "rgba(128, 128, 128, 0.5)",

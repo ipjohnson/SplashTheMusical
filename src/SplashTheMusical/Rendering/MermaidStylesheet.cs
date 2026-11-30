@@ -21,9 +21,20 @@ internal static class MermaidStylesheet
 	/// <param name="classes">The classes the diagram defines.</param>
 	public static List<CssRule> Build(MermaidConfig config, IReadOnlyList<CssRule> diagramRules, IReadOnlyList<StyleClass> classes)
 	{
+		ArgumentNullException.ThrowIfNull(classes);
+		var rules = Shared(config, diagramRules);
+		AddClassRules(rules, config, classes);
+		return rules;
+	}
+
+	/// <summary>
+	/// The rules that do not depend on the diagram: <see cref="Build"/> without the <c>classDef</c> rules, which follow
+	/// them. <see cref="MermaidStyles"/> keeps them for every diagram of its type and config.
+	/// </summary>
+	public static List<CssRule> Shared(MermaidConfig config, IReadOnlyList<CssRule> diagramRules)
+	{
 		ArgumentNullException.ThrowIfNull(config);
 		ArgumentNullException.ThrowIfNull(diagramRules);
-		ArgumentNullException.ThrowIfNull(classes);
 		var options = config.ThemeVariables;
 		MermaidValue? Option(string name) => options?[name];
 		var strokeWidth = Option("strokeWidth") is { Kind: not MermaidValueKind.Null } width ? width : MermaidValue.FromNumber(1);
@@ -73,7 +84,27 @@ internal static class MermaidStylesheet
 		rules.Add(Rule(Neo + ".icon-shape .icon", Border("fill"), shadow));
 		rules.Add(Rule(Neo + ".icon-shape .icon-neo path", Border("stroke"), shadow));
 
-		AddUserRules(rules, config, classes);
+		AddFontRules(rules, config);
+		return rules;
+	}
+
+	/// <summary>
+	/// The rules of one diagram, which follow <see cref="Shared"/>: those of the classes it defines, then
+	/// <paramref name="elementRules"/>.
+	/// </summary>
+	public static IReadOnlyList<CssRule> Own(MermaidConfig config, IReadOnlyList<StyleClass> classes, IReadOnlyList<CssRule> elementRules)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		ArgumentNullException.ThrowIfNull(classes);
+		ArgumentNullException.ThrowIfNull(elementRules);
+		if (classes.Count == 0)
+		{
+			return elementRules;
+		}
+
+		var rules = new List<CssRule>();
+		AddClassRules(rules, config, classes);
+		rules.AddRange(elementRules);
 		return rules;
 	}
 
@@ -110,7 +141,7 @@ internal static class MermaidStylesheet
 
 	// createCssStyles without themeCSS. The classDef rules go to the label's HTML elements, or to the shapes when labels
 	// are SVG text, and text styles go to tspan with their first "color" read as "fill".
-	private static void AddUserRules(List<CssRule> rules, MermaidConfig config, IReadOnlyList<StyleClass> classes)
+	private static void AddFontRules(List<CssRule> rules, MermaidConfig config)
 	{
 		if (config.FontFamily is not null)
 		{
@@ -120,6 +151,14 @@ internal static class MermaidStylesheet
 		if (config.AltFontFamily is not null)
 		{
 			rules.Add(Rule(":root", CssDeclaration.FromTheme("--mermaid-alt-font-family", config.AltFontFamily)));
+		}
+	}
+
+	private static void AddClassRules(List<CssRule> rules, MermaidConfig config, IReadOnlyList<StyleClass> classes)
+	{
+		if (classes.Count == 0)
+		{
+			return;
 		}
 
 		string[] elements = config.HtmlLabels ?? config.Flowchart.HtmlLabels ?? true

@@ -19,17 +19,18 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </remarks>
 internal static class FlowchartRenderer
 {
-	public static void Render(FlowchartLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null) =>
-		Render(layout.Root, layout.Title, layout.Style, svg, svgId, checkpoint, pictures);
+	public static void Render(FlowchartLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null, MermaidStyles? styles = null) =>
+		Render(layout.Root, layout.Title, layout.Style, svg, svgId, checkpoint, pictures, styles);
 
 	/// <summary>
 	/// Writes the drawing of mermaid.js's dagre renderer for any diagram type it draws, such as a state diagram. The
 	/// checkpoint is checked before each cluster, edge, edge label and node.
 	/// </summary>
-	public static void Render(FlowchartDrawing root, FlowchartTitle? title, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null)
+	/// <param name="styles">The styles of the render, which keep its markers, or <c>null</c> to write them.</param>
+	public static void Render(FlowchartDrawing root, FlowchartTitle? title, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null, MermaidStyles? styles = null)
 	{
 		svg.StartElement("g");
-		WriteMarkers(svg, svgId, style, ColoredMarkers(root));
+		WriteMarkers(svg, svgId, style, ColoredMarkers(root), styles);
 		WriteRoot(svg, root, svgId, style, pictures, checkpoint);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style);
@@ -124,22 +125,27 @@ internal static class FlowchartRenderer
 	/// <c>insertMarkers</c>, then each copy <c>addEdgeMarker</c> appends after the markers: the marker with the copy's id,
 	/// whose paths, circles and lines take the colour as their stroke, and as their fill for an arrow type that fills.
 	/// </summary>
-	private static void WriteMarkers(SvgWriter svg, string svgId, FlowchartStyle style, List<ColoredMarker> colored)
+	/// <param name="styles">The styles of the render, which keep the markers every diagram of them writes, or <c>null</c> to write them.</param>
+	private static void WriteMarkers(SvgWriter svg, string svgId, FlowchartStyle style, List<ColoredMarker> colored, MermaidStyles? styles)
 	{
-		var definitions = new Dictionary<string, MarkerDefinition>(StringComparer.Ordinal);
-		foreach (var name in EdgeMarkers.SetsFor(style.Markers, style.Look == "neo"))
+		if (styles is not null && svg.WritesFragments)
 		{
-			if (EdgeMarkers.FindSet(name) is not { } set)
-			{
-				continue;
-			}
+			svg.WriteFragment(styles.Markers(style, static (writer, style) => WriteSetMarkers(writer, CssSelector.SvgId, style)), svgId);
+		}
+		else
+		{
+			WriteSetMarkers(svg, svgId, style);
+		}
 
-			foreach (var marker in set.Markers)
-			{
-				var id = EdgeMarkers.Id(svgId, style.DiagramType, marker);
-				definitions[id] = marker;
-				WriteMarker(svg, marker, id, style, null);
-			}
+		if (colored.Count == 0)
+		{
+			return;
+		}
+
+		var definitions = new Dictionary<string, MarkerDefinition>(StringComparer.Ordinal);
+		foreach (var marker in SetMarkers(style))
+		{
+			definitions[EdgeMarkers.Id(svgId, style.DiagramType, marker)] = marker;
 		}
 
 		foreach (var copy in colored)
@@ -147,6 +153,28 @@ internal static class FlowchartRenderer
 			if (definitions.TryGetValue(copy.BaseId, out var marker))
 			{
 				WriteMarker(svg, marker, copy.Id, style, copy);
+			}
+		}
+	}
+
+	private static void WriteSetMarkers(SvgWriter svg, string svgId, FlowchartStyle style)
+	{
+		foreach (var marker in SetMarkers(style))
+		{
+			WriteMarker(svg, marker, EdgeMarkers.Id(svgId, style.DiagramType, marker), style, null);
+		}
+	}
+
+	private static IEnumerable<MarkerDefinition> SetMarkers(FlowchartStyle style)
+	{
+		foreach (var name in EdgeMarkers.SetsFor(style.Markers, style.Look == "neo"))
+		{
+			if (EdgeMarkers.FindSet(name) is { } set)
+			{
+				foreach (var marker in set.Markers)
+				{
+					yield return marker;
+				}
 			}
 		}
 	}
@@ -285,10 +313,10 @@ internal static class FlowchartRenderer
 	/// Writes the drawing as <c>blockRenderer.ts</c> builds its DOM: the edge markers, then a <c>g.block</c> of the
 	/// nodes, followed by each edge's path and label, so edges are drawn over the blocks.
 	/// </summary>
-	public static void RenderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint)
+	public static void RenderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
 	{
 		WriteLookDefs(svg, svgId, style);
-		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing));
+		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing), styles);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
 		foreach (var node in drawing.Nodes)
