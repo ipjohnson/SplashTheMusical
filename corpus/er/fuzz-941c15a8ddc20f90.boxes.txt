@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 941c15a8ddc20f90
+box	entity	b	152	194	100	81
+box	entity	c	12	12	100	81
+box	entity	p	152	12	100	81
+box	relation	p --> b	202	93	0	101
+box	relation-label	p --> b	186	133	31.922	21
+canvas	4	4	256	279
+font	Liberation Sans	30

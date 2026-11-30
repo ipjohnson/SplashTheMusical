@@ -40,6 +40,15 @@ internal static class ErBox
 		var padding = settings.DiagramPadding;
 		var textPadding = settings.EntityPadding;
 		var attributes = node.Attributes ?? [];
+		RefuseBlankLine(node.Label);
+		for (var i = 0; i < attributes.Count; i++)
+		{
+			var attribute = attributes[i];
+			RefuseBlankLine(attribute.Type);
+			RefuseBlankLine(attribute.Name);
+			RefuseBlankLine(attribute.Comment);
+		}
+
 		if (attributes.Count == 0 && node.Label.Length > 0)
 		{
 			Plain(measure, settings, node, html, padding);
@@ -219,6 +228,21 @@ internal static class ErBox
 		node.Labels = [(label, -label.Width / 2, -label.Height / 2)];
 		node.Width = w;
 		node.Height = h;
+	}
+
+	/// <summary>
+	/// <c>calculateTextDimensions</c>, which <c>erBox</c> calls on the name and <c>addText</c> on each attribute's texts,
+	/// throws when a line of the text is only spaces, tabs or line ends, because Chromium gives that SVG text an empty box.
+	/// </summary>
+	private static void RefuseBlankLine(string? text)
+	{
+		foreach (var line in MermaidText.SplitBreaks(text))
+		{
+			if (!line.IsEmpty && line.IndexOfAnyExcept(" \t\n\r") < 0)
+			{
+				throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "svg element not in render tree", 0, 0));
+			}
+		}
 	}
 
 	private static FlowchartLabelBox Text(FlowchartMeasure measure, string text, bool html) =>
