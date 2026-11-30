@@ -3,6 +3,11 @@ using Mermaider;
 using SplashTheMusical;
 using SplashTheMusical.Benchmarks.Paired;
 
+if (args is ["layout", .. var layout])
+{
+	return LayoutPairs.Run(layout);
+}
+
 // Prints one tab-separated line per case/stage: the parameter, the rounds, the calls per round and side, STM's and
 // Mermaider's median ns per call, and the median ratio of STM's time to Mermaider's.
 var warmup = TimeSpan.FromMilliseconds(500);

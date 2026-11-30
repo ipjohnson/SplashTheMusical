@@ -156,6 +156,25 @@ jobs:
           name: packages
           path: .artifacts/package
 
+  # The bytes of the layered engine's budget on every pull request: on a case both lay out, the engine allocates no more
+  # than the dagre port under JIT and native AOT, or than its row of docs/benchmarks/layered-over-budget.txt. Bytes are
+  # exact on any runner. The benchmarks job also holds the time.
+  layered-budget:
+    name: layered engine bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Fail when the layered engine allocates more than the dagre port
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered-budget --bytes-only
+
   # The crash fuzzing of the parity plan's section 7, which mise run fuzz-crash runs locally: 100,000 sources per diagram
   # type, mutated from the corpus, go through STM's parser and renderer under ResourceLimits.Default. A crash, an
   # exception other than MermaidParseException or a missed render deadline fails it. Pull requests use seed 1, so an
@@ -225,6 +244,9 @@ jobs:
 
       - name: Fail when STM's parse rows are over this run's Mermaider rows
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- budget .artifacts/bench/mermaider-baseline.md .artifacts/bench/stm.md --paired
+
+      - name: Fail when the layered engine takes longer or allocates more than the dagre port
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- layered-budget
 
       - name: Show how this run differs from the committed numbers
         continue-on-error: true
