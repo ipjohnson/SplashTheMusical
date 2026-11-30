@@ -38,6 +38,26 @@ The 48 bytes are the `MermaidStyleKey` of the lookup. What is left that does not
 step's: `FlowchartStyles.Rules` and the other modules' rules inside `layout`, the stylesheet, and its text in `rest`.
 A flowchart's `layout` is still 386 KB, of which the spike measured about 204 KB as `FlowchartStyles.Rules`.
 
+`mise run bench` on one local machine, JIT `render` rows of the small cases. Bytes are exact, times are proportions only:
+
+| Case | ns before | ns after | Bytes before | Bytes after |
+|---|---:|---:|---:|---:|
+| block-small | 169,141 | 44,730 | 443,864 | 106,376 |
+| c4-small | 162,684 | 39,801 | 487,464 | 146,344 |
+| class-small | 249,772 | 79,508 | 710,208 | 307,568 |
+| er-small | 249,912 | 86,240 | 788,416 | 385,568 |
+| flowchart-small | 348,494 | 157,906 | 994,240 | 591,312 |
+| pie-small | 139,326 | 11,810 | 385,544 | 47,832 |
+| quadrant-chart-small | 142,400 | 19,920 | 384,416 | 46,336 |
+| requirement-small | 235,961 | 64,551 | 610,540 | 207,414 |
+| sequence-small | 206,916 | 47,436 | 501,000 | 97,688 |
+| state-small | 244,638 | 80,248 | 729,056 | 325,960 |
+| zenuml-small | 155,205 | 32,058 | 434,280 | 97,000 |
+
+Every `render` and `render-attributes` row of the 33 benchmark cases allocates 337 KB to 425 KB less, also the 8 cases
+that set config in front matter or a directive. The `layout` rows allocate 32 bytes more, the `MermaidStyles` that the
+benchmark's `DiagramRenderContext` wraps its config in.
+
 The first render of a type and config still resolves it. That got cheaper too: `MermaidConfig.Resolve` of a document
 without config allocates 155,632 bytes for a flowchart, down from 402,968, and 256,136 for a pie chart, down from
 337,760. It no longer computes the `default` theme for a diagram whose section names `redux-color`, copies the default
