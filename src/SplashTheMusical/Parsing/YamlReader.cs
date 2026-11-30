@@ -701,6 +701,7 @@ internal ref struct YamlReader
 		var emptyLines = 0;
 		var hasContent = false;
 		var previousMoreIndented = false;
+		var leadingIndent = 0;
 		while (!_cursor.IsAtEnd)
 		{
 			var rest = _cursor.Remaining;
@@ -713,6 +714,7 @@ internal ref struct YamlReader
 			var spaces = rest[..lineEnd].IndexOfAnyExcept(' ');
 			if (spaces < 0)
 			{
+				leadingIndent = Math.Max(leadingIndent, lineEnd);
 				emptyLines++;
 				_cursor.Advance(lineEnd);
 				_cursor.SkipLineBreak();
@@ -721,6 +723,11 @@ internal ref struct YamlReader
 
 			if (contentIndent < 0)
 			{
+				if (parentIndent < 0 && spaces == 0 && leadingIndent == 0)
+				{
+					return Fail("Missing indentation for block scalar.");
+				}
+
 				if (spaces <= parentIndent)
 				{
 					break;
@@ -758,6 +765,12 @@ internal ref struct YamlReader
 			emptyLines = 0;
 			_cursor.Advance(lineEnd);
 			_cursor.SkipLineBreak();
+		}
+
+		// js-yaml reads the end of the document as a line of content.
+		if (!hasContent && parentIndent < 0 && leadingIndent == 0)
+		{
+			return Fail("Missing indentation for block scalar.");
 		}
 
 		if (hasContent && chomping >= 0)

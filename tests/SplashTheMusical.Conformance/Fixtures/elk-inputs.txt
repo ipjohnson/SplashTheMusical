@@ -31,6 +31,10 @@ state/e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-wi
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines
 state/mermaider-rfc-migration-lifecycle
 bug #187
+class/fuzz-15e95ad6eed81d46
+class/fuzz-65ae97014bbd3f29
+class/fuzz-741df04e5d01b413
+class/fuzz-a7ee25bc2bfd04e8
 class/parser-classdiagram-016
 bug #191
 er/docs-entityRelationshipDiagram-005
@@ -42,3 +46,32 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout
+bug #337
+class/fuzz-667f8d9fa2db3605
+bug #347
+class/fuzz-123fb30a7756c89b
+class/fuzz-19b221aa64829d0f
+class/fuzz-47c5685bbbc1348e
+class/fuzz-6f220ee96d5de966
+bug #349
+class/fuzz-1a93c1d943238082
+class/fuzz-3dbbd9b961186c27
+class/fuzz-5a7f71bf82b2b02d
+class/fuzz-6e9ce76ea2fddc7a
+class/fuzz-90190dfec573d601
+class/fuzz-94ba939d0f24c676
+class/fuzz-95ab20e11f6296b6
+class/fuzz-bf733e4600c6d5a9
+class/fuzz-cf54d9ecab54b7fd
+class/fuzz-f6e8a3ba9f6e4885
+bug #350
+class/fuzz-019339636c9d2c78
+class/fuzz-115741e3e18acb8d
+class/fuzz-152ad74f46b40f20
+class/fuzz-76fdb31d9e8f7429
+bug #351
+class/fuzz-5af21efbc43b06bc
+class/fuzz-ccf07391c8fd42a2
+class/fuzz-f0516acedb5e55fc
+bug #353
+class/fuzz-21afb6d6987d8a0b

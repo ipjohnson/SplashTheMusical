@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 667f8d9fa2db3605
+box	class	C2	36	60	41.906	81
+box	namespace	Namespace1	7.703	12	98.5	153
+canvas	-0.297	4	114.5	169
+font	Liberation Sans	24
