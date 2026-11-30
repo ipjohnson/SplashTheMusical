@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a93c1d943238082
+accept	yes
+attribute	Ledger	<
+class	Ledger	Ledger
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+type	classDiagram
