@@ -1,0 +1,254 @@
+using System.Buffers;
+using System.Globalization;
+using System.Xml.Linq;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Tests.Rendering;
+
+/// <summary>
+/// The text of <see cref="SvgOutput.Attributes"/>: each line on its alphabetic baseline at the <c>y</c> where Chromium
+/// draws the stylesheet form, from Chromium's <c>getExtentOfChar</c> in Fixtures/Text, and the one font family.
+/// </summary>
+public class TextBaselineTests
+{
+	private static readonly string TextFolder = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Text");
+
+	// Chromium places a middle and a hanging baseline to 1/64 of a pixel.
+	private const double Tolerance = 0.01;
+
+	[Test]
+	public void EachLineIsWhereChromiumDrawsIt()
+	{
+		var problems = new List<string>();
+		var compared = 0;
+		var cases = Cases();
+		foreach (var (name, id, expected) in Expected())
+		{
+			var markup = cases[name];
+			var svg = Render(markup);
+			var actual = FlutterBaseline(svg, markup, id);
+			if (Math.Abs(actual - expected) > Tolerance)
+			{
+				problems.Add($"{name} {id}: Chromium {expected}, STM {actual}\n  {svg}");
+			}
+
+			compared++;
+		}
+
+		Verify(() => compared >= 60);
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	public void EveryCaseHasBaselines()
+	{
+		var named = Expected().Select(e => e.Name).ToHashSet();
+		var missing = Cases().Keys.Where(name => !named.Contains(name)).ToList();
+		Verify(!missing.Any(), $"{string.Join(", ", missing)}");
+	}
+
+	[Test]
+	public void NoBaselineAttributeOrDyIsWritten()
+	{
+		foreach (var markup in Cases().Values)
+		{
+			var svg = Render(markup);
+			Verify(!svg.Contains("baseline", StringComparison.Ordinal) && !svg.Contains(" dy=", StringComparison.Ordinal), $"{svg}");
+		}
+	}
+
+	[Test]
+	public void AMeasurerWithoutAnXHeightTakesHalfTheFontSize()
+	{
+		var svg = Render("""<text x="0" y="50" font-size="20" dominant-baseline="middle">A</text>""", new NoXHeight());
+
+		Verify(() => Y(XElement.Parse(svg).Elements().Single()) == 55);
+	}
+
+	[Test]
+	public void EveryTextNamesTheOneFamilyAndNoOtherElementNamesOne()
+	{
+		var output = SvgOutput.Attributes with { FontFamily = "Libre Franklin" };
+		var svg = Render(
+			"""<g font-family="&quot;trebuchet ms&quot;, verdana, arial, sans-serif"><text x="0" y="10" font-family="Arial, sans-serif">A<tspan x="0" dy="1em" font-family="serif">B</tspan></text><text x="0" y="40">C</text></g>""",
+			output: output);
+		var root = XElement.Parse(svg);
+
+		Verify(() => root.Descendants().Count(e => e.Attribute("font-family") is not null) == 2);
+		Verify(root.Descendants().Where(e => e.Name.LocalName == "text").All(e => (string?)e.Attribute("font-family") == "Libre Franklin"));
+	}
+
+	[Test]
+	public void AMermaidSequenceDiagramNamesTheHostsFamilyOnEveryText()
+	{
+		const string Source = "sequenceDiagram\n  Alice->>John: Hello John, how are you?\n  Note right of John: A note\n  John-->>Alice: Great!\n";
+		var options = new RenderOptions { Output = SvgOutput.Attributes with { FontFamily = "Roboto" } };
+		var root = XElement.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source, options)));
+		var texts = root.Descendants().Where(e => e.Name.LocalName == "text").ToList();
+
+		Verify(() => texts.Count >= 6);
+		Verify(texts.All(e => (string?)e.Attribute("font-family") == "Roboto"));
+		Verify(() => root.Descendants().Count(e => e.Attribute("font-family") is not null) == texts.Count);
+	}
+
+	[Test]
+	[Arguments("")]
+	[Arguments(" Roboto")]
+	[Arguments("Roboto, sans-serif")]
+	[Arguments("\"Roboto\"")]
+	[Arguments("Roboto;x")]
+	public void AFamilyThatIsNotOneNameIsRefused(string family) =>
+		Throws<ArgumentException>(() => _ = SvgOutput.Attributes with { FontFamily = family });
+
+	[Test]
+	public void TheDefaultFamilyIsTheOneStmMeasuresWith() =>
+		Verify(() => SvgOutput.Attributes.FontFamily == "Liberation Sans" && SvgOutput.Stylesheet.FontFamily == "Liberation Sans");
+
+	[Test]
+	public void AnInnerTspanIsWrittenAsItsText()
+	{
+		var svg = Render("""<text><tspan class="outer" x="0" y="5" dy="10"><tspan class="inner">Two</tspan><tspan class="inner"> words</tspan></tspan></text>""");
+
+		Verify(() => svg == """<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text y="0" font-family="Liberation Sans"><tspan class="outer" x="0" y="15">Two words</tspan></text></svg>""");
+	}
+
+	[Test]
+	public void AnInnerTspanThatDrawsSomethingOfItsOwnThrows()
+	{
+		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		writer.StartElement("svg");
+		writer.StartElement("text");
+		writer.StartElement("tspan");
+		writer.WriteAttribute("x", "0");
+		writer.StartElement("tspan");
+		writer.WriteAttribute("fill", "#ff0000");
+
+		Throws<InvalidOperationException>(() => writer.WriteText("A"));
+	}
+
+	[Test]
+	[Arguments("10 20")]
+	[Arguments("10,20")]
+	[Arguments("50%")]
+	public void AYThatIsNotOneLengthThrows(string y)
+	{
+		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		writer.StartElement("svg");
+		writer.StartElement("text");
+		writer.WriteAttribute("y", y);
+
+		Throws<InvalidOperationException>(() => writer.WriteText("A"));
+	}
+
+	[Test]
+	public void TheStylesheetOutputKeepsBaselinesAndDy()
+	{
+		var svg = SvgDocuments.Write(writer =>
+		{
+			writer.StartElement("svg");
+			writer.StartElement("text");
+			writer.WriteAttribute("dominant-baseline", "central");
+			writer.WriteAttribute("dy", "1em");
+			writer.WriteText("A");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == """<svg xmlns="http://www.w3.org/2000/svg"><text dominant-baseline="central" dy="1em">A</text></svg>""");
+	}
+
+	// The y flutter_svg draws the element's first character at: its own y, or the y of the text or tspan before it,
+	// which flutter_svg carries over. An inner tspan written as its text is where its parent is.
+	private static double FlutterBaseline(string svg, string markup, string id)
+	{
+		var root = XElement.Parse(svg);
+		var element = root.Descendants().FirstOrDefault(e => (string?)e.Attribute("id") == id);
+		if (element is null)
+		{
+			var parent = XElement.Parse("<svg>" + markup + "</svg>").Descendants().First(e => (string?)e.Attribute("id") == id).Parent!;
+			return FlutterBaseline(svg, markup, (string)parent.Attribute("id")!);
+		}
+
+		var text = element.Name.LocalName == "text" ? element : element.Ancestors().First(e => e.Name.LocalName == "text");
+
+		// The first character of an element that starts with a child is in that child.
+		while (element.FirstNode is XElement first)
+		{
+			element = first;
+		}
+
+		var y = 0.0;
+		foreach (var e in text.DescendantsAndSelf())
+		{
+			if (e.Attribute("y") is not null)
+			{
+				y = Y(e);
+			}
+
+			if (e == element)
+			{
+				return y;
+			}
+		}
+
+		throw new InvalidOperationException(id);
+	}
+
+	private static double Y(XElement element) => double.Parse((string)element.Attribute("y")!, CultureInfo.InvariantCulture);
+
+	private static string Render(string markup, ITextMeasurer? measurer = null, SvgOutput? output = null)
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+		var writer = new SvgWriter(buffer, output ?? SvgOutput.Attributes, measurer);
+		writer.StartElement("svg");
+		writer.WriteAttribute("id", "t-root");
+		foreach (var node in XElement.Parse("<svg>" + markup + "</svg>").Nodes())
+		{
+			Replay(writer, node);
+		}
+
+		writer.EndElement();
+		return SvgDocuments.Checked(System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
+	}
+
+	private static void Replay(SvgWriter writer, XNode node)
+	{
+		if (node is XText text)
+		{
+			writer.WriteText(text.Value);
+			return;
+		}
+
+		var element = (XElement)node;
+		writer.StartElement(element.Name.LocalName);
+		foreach (var attribute in element.Attributes())
+		{
+			writer.WriteAttribute(attribute.Name.LocalName, attribute.Value);
+		}
+
+		foreach (var child in element.Nodes())
+		{
+			Replay(writer, child);
+		}
+
+		writer.EndElement();
+	}
+
+	private static Dictionary<string, string> Cases() =>
+		File.ReadLines(Path.Combine(TextFolder, "cases.txt"))
+			.Where(l => l.StartsWith("case ", StringComparison.Ordinal))
+			.Select(l => l[5..].Split('\t'))
+			.ToDictionary(p => p[0].Trim(), p => p[1], StringComparer.Ordinal);
+
+	private static IEnumerable<(string Name, string Id, double Y)> Expected() =>
+		File.ReadLines(Path.Combine(TextFolder, "baselines.txt"))
+			.Where(l => !l.StartsWith('#'))
+			.Select(l => l.Split('\t'))
+			.Select(p => (p[0], p[1], double.Parse(p[2], CultureInfo.InvariantCulture)));
+
+	private sealed class NoXHeight : ITextMeasurer
+	{
+		public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font) => TextMeasurer.Default.Measure(text, font) with { XHeight = 0 };
+	}
+}

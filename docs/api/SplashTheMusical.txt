@@ -129,6 +129,7 @@ public sealed record SvgOutput : IEquatable<SvgOutput>
   public override string ToString()
   public static SvgOutput Attributes { get; }
   public static SvgOutput Stylesheet { get; }
+  public string FontFamily { get; init; }
 public sealed record SvgSanitizeResult : IEquatable<SvgSanitizeResult>
   public SvgSanitizeResult()
   public required IReadOnlyList<SvgViolation> Violations { get; init; }
@@ -2174,6 +2175,7 @@ public readonly record struct TextMetrics : IEquatable<TextMetrics>
   public double Descent { get; init; }
   public double Height { get; }
   public double Width { get; init; }
+  public double XHeight { get; init; }
 
 namespace SplashTheMusical.Themes
 public interface IThemeProvider

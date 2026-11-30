@@ -223,7 +223,7 @@ public class AttributeOutputTests
 	}
 
 	[Test]
-	public void BaselinesAreWrittenAsTheyAreUntilALaterStepAndAMarkerIsNotWritten()
+	public void BaselinesAndDyAreFoldedIntoYAndAMarkerIsNotWritten()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
 		{
@@ -240,7 +240,8 @@ public class AttributeOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text dominant-baseline=\"central\" dy=\"1em\"/></svg>");
+		// 1em of the initial 16px, and central's (14 - 3) / 2 of Liberation Sans's rounded ascent and descent.
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text y=\"21.5\" font-family=\"Liberation Sans\"/></svg>");
 	}
 
 	[Test]
