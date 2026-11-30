@@ -1,9 +1,9 @@
 # Looks and SVG writers
 
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
-reverse. Steps 1 to 5 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
-arrowheads, its text baselines in one font family, and the same-picture run in CI's `l4` job with the weekly
-`flutter-probe.yml` workflow.
+reverse. Steps 1 to 6 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
+arrowheads, its text baselines in one font family, the same-picture run in CI's `l4` job with the weekly
+`flutter-probe.yml` workflow, and `IDiagramLook` with the mermaid.js look as the default.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -272,6 +272,17 @@ public interface IDiagramLook
 `Mermaid` takes the looks it knows as a constructor argument, as it takes `IThemeProvider` and `ILayoutEngine`s.
 `MermaidOptions.Look` and `RenderOptions.Look` name one. The default is the mermaid.js look, which is today's code
 behind the interface.
+
+Step 6 built it in `src/SplashTheMusical/Looks`. `IDiagramLook` has `Name` and `ConfigDefaults`, and `Themes`,
+`Classes` and `Options` with defaults, so a member added later, such as public rules, breaks no host. `MermaidJsLook`
+is the mermaid.js look, named `mermaid`. `ResolvedLook` holds a look for one `Mermaid`: `ConfigMerge.UnderSite` puts
+the config defaults under the site config, so `ConfigSite` and the style cache's key cover them, `LookThemes` puts the
+look's themes over the instance's, and the look's classes go before the diagram's classes that do not share their
+name. A core look implements the internal `ILookRules` to give its own stylesheet. A look that does not draws
+`MermaidStylesheet.Build`, as `MermaidJsLook` does. `DiagramRenderContext.Look` is the look's `LookOptions`, which has
+no option until step 7. `LookTests` holds the test look of `tests/SplashTheMusical.Tests/Looks/TestLook.cs` to its
+theme, spacing, font family and class, and `mise run same-picture-looks`, which CI's `l4` job runs, holds its
+attribute output to its stylesheet output.
 
 `CssRule`, `CssSelector` and `CssDeclaration` are internal. A look in the core, such as the ones
 ipjohnson/SplashTheMusical#266 adds, supplies rules. A look a host writes supplies config defaults, a theme, classes

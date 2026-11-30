@@ -75,6 +75,13 @@ internal static class StateLayoutStep
 		var state = config.State;
 		var flowchart = config.Flowchart;
 		var (measure, data, nodes, edges) = Data(document, context);
+		if (data.Nodes.Exists(n => n.Shape is null))
+		{
+			// A state first met at a note takes the note statement's type, which is undefined, as its shape, and
+			// insertNode refuses it.
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "No such shape: undefined. Please check your syntax.", 0, 0));
+		}
+
 		var dagre = new FlowchartDagre(measure, FlowchartDagre.StateDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		FlowchartDrawing root;
 		try

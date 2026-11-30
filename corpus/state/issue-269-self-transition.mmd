@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> Cataloged: container build copies keys into DriverServiceCatalog
+  Cataloged --> Disabled: config.json off, or owns no repository
+  Cataloged --> Scoped: enabled
+  Scoped --> Running: StartAsync(IServiceScopeContext)
+  Running --> Running: wake or event in an owned repository
+  Running --> Disposing: POST /api/services/{name}/disable
+  Disposing --> Disabled: scope.Token cancelled, registrations disposed in reverse, own handlers awaited
+  Disabled --> Scoped: POST /api/services/{name}/enable builds a new instance
+  Running --> Disposing: serve stops
+  Disposing --> [*]: serve stopped

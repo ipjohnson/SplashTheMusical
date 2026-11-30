@@ -2,9 +2,10 @@
 // each accepted corpus case in Chromium, with filter: none and animation: none forced on the stylesheet output, and
 // scores them as L4 does. A case fails under 0.99.
 //
-//   node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir>
+//   node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir> [exceptions-file]
 //
-// same-picture-exceptions.txt lists the cases that score under 0.99, each with its cause and its issue. A listed case under the floor
+// The exceptions file is same-picture-exceptions.txt unless named, such as an empty file for the look cases
+// LookSvgsTests writes as a corpus of their own. same-picture-exceptions.txt lists the cases that score under 0.99, each with its cause and its issue. A listed case under the floor
 // is reported as listed. The run fails on a case under the floor the list does not name, and on a listed case that
 // scores 0.99 or more, so the list stays the set of cases under it.
 //
@@ -17,9 +18,9 @@ import { fileURLToPath } from 'node:url'
 import { checkPinned } from './pinned.mjs'
 import { openPage } from './l4-page.mjs'
 
-const [, , corpusDir, stylesheetDir, attributeDir, outDir] = process.argv
+const [, , corpusDir, stylesheetDir, attributeDir, outDir, exceptionsFile] = process.argv
 if (!corpusDir || !stylesheetDir || !attributeDir || !outDir) {
-	console.error('usage: node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir>')
+	console.error('usage: node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir> [exceptions-file]')
 	process.exit(2)
 }
 
@@ -34,7 +35,7 @@ if (problems.length) {
 const threshold = 0.99
 
 // The cases allowed under the floor, by name, with their causes and issues.
-const exceptionLines = fs.readFileSync(path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
+const exceptionLines = fs.readFileSync(exceptionsFile ?? path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
 	.filter(line => line.trim() && !line.startsWith('#'))
 	.map(line => line.split('\t').map(part => part.trim()))
 const malformed = exceptionLines.filter(([name, cause, issue, ...rest]) => !name || !cause || !/^#\d+$/.test(issue ?? '') || rest.length)
