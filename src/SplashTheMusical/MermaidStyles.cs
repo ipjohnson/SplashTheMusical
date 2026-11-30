@@ -20,7 +20,8 @@ public sealed class MermaidStyles
 	private ScopedStylesheet? _stylesheet;
 	private ScopedMarkup? _markers;
 	private object? _layoutValue;
-	private AttributeStyles.CompiledRules? _compiledRules;
+	private AttributeStyles.CompiledRules[]? _compiledRules;
+	private ThemeStyles? _ownTheme;
 
 	internal MermaidStyles(MermaidStyleKey key, MermaidConfig config)
 	{
@@ -61,11 +62,8 @@ public sealed class MermaidStyles
 				return stylesheet;
 			}
 
-			// Styles a caller made from a config share no site, so they keep the theme's parts themselves.
-			var (before, after) = ReferenceEquals(Key, Unkeyed)
-				? (SvgWriter.ScopeStyle(MermaidStylesheet.Before(Config.ThemeVariables)), SvgWriter.ScopeStyle(MermaidStylesheet.After(Config.ThemeVariables)))
-				: Key.Site.ThemeStylesheet(Config.ThemeVariables);
-			var made = new ScopedStylesheet(before, SvgWriter.ScopeStyle(TypeRules()), after, SvgWriter.ScopeStyle(MermaidStylesheet.Fonts(Config)));
+			var theme = Theme();
+			var made = new ScopedStylesheet(theme.Before, SvgWriter.ScopeStyle(TypeRules()), theme.After, SvgWriter.ScopeStyle(MermaidStylesheet.Fonts(Config)));
 			Interlocked.CompareExchange(ref _stylesheet, made, null);
 			return _stylesheet;
 		}
@@ -104,8 +102,11 @@ public sealed class MermaidStyles
 		return (T)_layoutValue;
 	}
 
-	/// <summary>The rules of <see cref="Stylesheet"/> compiled for the attribute output, made on first use.</summary>
-	internal AttributeStyles.CompiledRules CompiledRules
+	/// <summary>
+	/// The rules of <see cref="Stylesheet"/> compiled for the attribute output, in its parts, made on first use. The parts
+	/// of the theme are the theme's, which every type of it shares.
+	/// </summary>
+	internal AttributeStyles.CompiledRules[] CompiledRules
 	{
 		get
 		{
@@ -114,15 +115,25 @@ public sealed class MermaidStyles
 				return rules;
 			}
 
-			Interlocked.CompareExchange(ref _compiledRules, AttributeStyles.CompiledRules.Compile(SharedRules()), null);
+			var theme = Theme();
+			AttributeStyles.CompiledRules[] made =
+			[
+				theme.BeforeRules,
+				AttributeStyles.CompiledRules.Compile(TypeRules(), AttributeStyles.TypeOrder),
+				theme.AfterRules,
+				AttributeStyles.CompiledRules.Compile(MermaidStylesheet.Fonts(Config), AttributeStyles.FontOrder),
+			];
+			Interlocked.CompareExchange(ref _compiledRules, made, null);
 			return _compiledRules;
 		}
 	}
 
-	/// <summary>The shared rules of <see cref="MermaidStylesheet"/> around the type's own. They are built again, not kept, so an entry holds only what a render reads.</summary>
-	private List<CssRule> SharedRules() => MermaidStylesheet.Shared(Config, TypeRules());
-
+	// The rules are built again, not kept, so an entry holds only what a render reads. Styles a caller made from a config
+	// share no site, so they keep the theme's parts themselves.
 	private IReadOnlyList<CssRule> TypeRules() => (Key.Module as IDiagramStyles)?.StyleRules(Config) ?? [];
+
+	private ThemeStyles Theme() =>
+		ReferenceEquals(Key, Unkeyed) ? _ownTheme ??= new ThemeStyles(Config.ThemeVariables) : Key.Site.ThemeStyles(Config.ThemeVariables);
 }
 
 /// <summary>

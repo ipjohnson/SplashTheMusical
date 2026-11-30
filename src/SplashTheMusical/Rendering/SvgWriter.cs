@@ -399,7 +399,7 @@ public sealed class SvgWriter
 		CheckStyle();
 		if (_output is AttributeOutput styles)
 		{
-			EndAttributeStyle(styles, AttributeStyles.CompiledRules.Empty, rules);
+			EndAttributeStyle(styles, [], rules);
 			return;
 		}
 
@@ -455,7 +455,7 @@ public sealed class SvgWriter
 	}
 
 	// The style element is in the stylesheet output's document, so it is a sibling for the selectors.
-	private void EndAttributeStyle(AttributeOutput styles, AttributeStyles.CompiledRules shared, IEnumerable<CssRule> own)
+	private void EndAttributeStyle(AttributeOutput styles, AttributeStyles.CompiledRules[] shared, IEnumerable<CssRule> own)
 	{
 		if (!CssText.IsIdentifier(_rootId))
 		{

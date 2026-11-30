@@ -11,7 +11,7 @@ namespace SplashTheMusical.Config;
 internal sealed class ConfigSite
 {
 	private ConfigMerge.Initialized? _initialized;
-	private ConditionalWeakTable<MermaidValue, Tuple<ScopedMarkup, ScopedMarkup>>? _themeStylesheets;
+	private ConditionalWeakTable<MermaidValue, ThemeStyles>? _themeStyles;
 
 	public ConfigSite(MermaidValue? options, IThemeProvider themes)
 	{
@@ -43,29 +43,25 @@ internal sealed class ConfigSite
 	}
 
 	/// <summary>
-	/// The text of the shared rules before and after a type's own for <paramref name="themeVariables"/>, made once per
-	/// instance of the theme variables, which every diagram type of one theme shares.
+	/// The shared rules before and after a type's own for <paramref name="themeVariables"/>, kept once per instance of
+	/// the theme variables, which every diagram type of one theme shares.
 	/// </summary>
-	public (ScopedMarkup Before, ScopedMarkup After) ThemeStylesheet(MermaidValue? themeVariables)
+	public ThemeStyles ThemeStyles(MermaidValue? themeVariables)
 	{
 		if (themeVariables is null)
 		{
-			return MakeThemeStylesheet(null);
+			return new ThemeStyles(null);
 		}
 
-		var table = Volatile.Read(ref _themeStylesheets);
+		var table = Volatile.Read(ref _themeStyles);
 		if (table is null)
 		{
-			Interlocked.CompareExchange(ref _themeStylesheets, new ConditionalWeakTable<MermaidValue, Tuple<ScopedMarkup, ScopedMarkup>>(), null);
-			table = _themeStylesheets!;
+			Interlocked.CompareExchange(ref _themeStyles, new ConditionalWeakTable<MermaidValue, ThemeStyles>(), null);
+			table = _themeStyles!;
 		}
 
-		var parts = table.GetValue(themeVariables, static variables => MakeThemeStylesheet(variables).ToTuple());
-		return (parts.Item1, parts.Item2);
+		return table.GetValue(themeVariables, static variables => new ThemeStyles(variables));
 	}
-
-	private static (ScopedMarkup Before, ScopedMarkup After) MakeThemeStylesheet(MermaidValue? themeVariables) =>
-		(SvgWriter.ScopeStyle(MermaidStylesheet.Before(themeVariables)), SvgWriter.ScopeStyle(MermaidStylesheet.After(themeVariables)));
 
 	/// <summary>Whether the two give every diagram the same config: the same themes and equal options.</summary>
 	public bool SameAs(ConfigSite other) =>

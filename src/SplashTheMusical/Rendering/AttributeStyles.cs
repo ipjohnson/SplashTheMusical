@@ -34,7 +34,24 @@ internal sealed class AttributeStyles
 		Property.FontWeight, .. InheritedSimple,
 	];
 
-	private CompiledRules _shared = CompiledRules.Empty;
+	/// <summary>
+	/// The order the rules of each part of a stylesheet that <see cref="SetRules(string, CompiledRules[], IEnumerable{CssRule})"/>
+	/// takes count from: the shared rules before the type's from 0, then the type's, the shared rules after them, the font
+	/// rules and the document's own. Parts compiled apart keep the stylesheet's order this way, and a part holds fewer than
+	/// 65,536 rules. The cascade packs an order in 20 bits.
+	/// </summary>
+	internal const int TypeOrder = 1 << 16;
+
+	/// <inheritdoc cref="TypeOrder"/>
+	internal const int AfterOrder = 2 << 16;
+
+	/// <inheritdoc cref="TypeOrder"/>
+	internal const int FontOrder = 3 << 16;
+
+	/// <inheritdoc cref="TypeOrder"/>
+	internal const int OwnOrder = 4 << 16;
+
+	private CompiledRules[] _shared = [];
 	private CompiledRules _own = CompiledRules.Empty;
 	private readonly long[] _keys = new long[PropertyCount];
 	private readonly string?[] _values = new string?[PropertyCount];
@@ -71,25 +88,30 @@ internal sealed class AttributeStyles
 	/// <summary>Drops the rules of the last document.</summary>
 	public void Reset()
 	{
-		_shared = CompiledRules.Empty;
+		_shared = [];
 		_own = CompiledRules.Empty;
 		_svgId = string.Empty;
 	}
 
 	/// <summary>Reads the document's style rules, as <see cref="CompiledRules.Compile"/> does.</summary>
 	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
-	public void SetRules(string svgId, IEnumerable<CssRule> rules) => SetRules(svgId, CompiledRules.Empty, rules);
+	public void SetRules(string svgId, IEnumerable<CssRule> rules)
+	{
+		_svgId = svgId;
+		_shared = [];
+		_own = CompiledRules.Compile(rules);
+	}
 
 	/// <summary>
-	/// Takes <paramref name="shared"/>, rules read once for many documents, and reads the document's own
-	/// <paramref name="rules"/>, which follow them in the stylesheet.
+	/// Takes <paramref name="shared"/>, the parts of the stylesheet read once for many documents, counted from the orders
+	/// of <see cref="TypeOrder"/>, and reads the document's own <paramref name="rules"/>, which follow them.
 	/// </summary>
 	/// <exception cref="ArgumentException">A selector holds a form <see cref="CompiledSelector.Compile"/> does not read.</exception>
-	public void SetRules(string svgId, CompiledRules shared, IEnumerable<CssRule> rules)
+	public void SetRules(string svgId, CompiledRules[] shared, IEnumerable<CssRule> rules)
 	{
 		_svgId = svgId;
 		_shared = shared;
-		_own = rules is IReadOnlyCollection<CssRule> { Count: 0 } ? CompiledRules.Empty : CompiledRules.Compile(rules, shared.Order);
+		_own = rules is IReadOnlyCollection<CssRule> { Count: 0 } ? CompiledRules.Empty : CompiledRules.Compile(rules, OwnOrder);
 	}
 
 	/// <summary>
@@ -320,7 +342,11 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		_shared.Cascade(this, element);
+		foreach (var part in _shared)
+		{
+			part.Cascade(this, element);
+		}
+
 		_own.Cascade(this, element);
 	}
 
