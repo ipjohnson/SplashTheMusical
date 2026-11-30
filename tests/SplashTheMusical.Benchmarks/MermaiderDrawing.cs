@@ -5,6 +5,7 @@ using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
@@ -154,6 +155,25 @@ public static class MermaiderDrawing
 					else if (statement is XyChartPlot { Kind: XyChartPlotKind.Line } plot)
 					{
 						labels.AddRange(plot.Points.Select(p => p.Label).OfType<string>());
+					}
+				}
+
+				break;
+			case GanttDocument gantt:
+				if (gantt.DiagramTitle is { } ganttTitle)
+				{
+					labels.Add(ganttTitle);
+				}
+
+				foreach (var statement in gantt.Statements)
+				{
+					if (statement is GanttSection section)
+					{
+						labels.Add(section.Name);
+					}
+					else if (statement is GanttTask task)
+					{
+						labels.Add(task.Name);
 					}
 				}
 
