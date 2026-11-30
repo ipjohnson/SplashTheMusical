@@ -75,7 +75,7 @@ internal static class StateLayoutStep
 		var state = config.State;
 		var flowchart = config.Flowchart;
 		var (measure, data, nodes, edges) = Data(document, context);
-		var dagre = new FlowchartDagre(measure, FlowchartDagre.StateDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
+		var dagre = new FlowchartDagre(measure, FlowchartDagre.StateDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		FlowchartDrawing root;
 		try
 		{

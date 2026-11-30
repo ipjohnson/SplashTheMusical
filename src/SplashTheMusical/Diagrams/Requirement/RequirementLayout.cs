@@ -89,7 +89,7 @@ internal static class RequirementLayoutStep
 		var state = config.State;
 		var flowchart = config.Flowchart;
 		var (measure, db, nodes, edges) = Data(document, context);
-		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
+		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		FlowchartDrawing root;
 		try
 		{

@@ -17,7 +17,7 @@ public static class Services
 	/// </summary>
 	/// <remarks>
 	/// The <see cref="Mermaid"/> instance takes <see cref="MermaidOptions"/>, <see cref="ITextMeasurer"/>,
-	/// <see cref="IIconProvider"/> and <see cref="IThemeProvider"/> from the container, every <see cref="ILayoutEngine"/>,
+	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/> and <see cref="MermaidBufferPool"/> from the container, every <see cref="ILayoutEngine"/>,
 	/// and every <see cref="IDiagramModule"/> besides <see cref="Mermaid.CoreModules"/>.
 	/// </remarks>
 	public static void AddSplashTheMusical(this IServiceCollection collection)
@@ -27,6 +27,9 @@ public static class Services
 		collection.TryAddSingleton<ITextMeasurer>(TextMeasurer.Default);
 		collection.TryAddSingleton<IIconProvider>(IconRegistry.Default);
 		collection.TryAddSingleton<IThemeProvider>(MermaidThemes.Default);
+
+		// A host registers MermaidBufferPool.None to reuse no buffer, or a pool with other limits.
+		collection.TryAddSingleton<MermaidBufferPool>(static _ => new MermaidBufferPool());
 		// TryAddEnumerable keeps one registration per implementation type, and two core modules share FlowchartModule.
 		foreach (var module in Mermaid.CoreModules)
 		{
@@ -65,7 +68,8 @@ public static class Services
 			provider.GetRequiredService<ITextMeasurer>(),
 			provider.GetRequiredService<IIconProvider>(),
 			provider.GetServices<ILayoutEngine>(),
-			provider.GetRequiredService<IThemeProvider>());
+			provider.GetRequiredService<IThemeProvider>(),
+			provider.GetRequiredService<MermaidBufferPool>());
 }
 
 /// <summary>A step <see cref="Services.ConfigureMermaid"/> adds.</summary>

@@ -28,8 +28,9 @@ using SplashTheMusical.Writing;
 namespace SplashTheMusical;
 
 /// <summary>
-/// Parses, writes and draws Mermaid diagrams with a fixed set of diagram modules and extension points. An instance
-/// holds no state that a call changes, so one instance serves any number of threads.
+/// Parses, writes and draws Mermaid diagrams with a fixed set of diagram modules and extension points. The only state
+/// calls share is the <see cref="MermaidBufferPool"/>, which is safe on any thread, so one instance serves any number
+/// of threads.
 /// </summary>
 public sealed class Mermaid : IMermaid
 {
@@ -43,6 +44,7 @@ public sealed class Mermaid : IMermaid
 	private readonly IIconProvider _icons;
 	private readonly IReadOnlyList<ILayoutEngine> _layoutEngines;
 	private readonly IThemeProvider _themes;
+	private readonly MermaidBufferPool _bufferPool;
 
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
@@ -52,14 +54,20 @@ public sealed class Mermaid : IMermaid
 	/// <param name="icons">The icons diagrams can name. Default: <see cref="IconRegistry.Default"/>.</param>
 	/// <param name="layoutEngines">The graph layouts a <c>layout</c> config can name. Default: none.</param>
 	/// <param name="themes">The themes a <c>theme</c> config can name. Default: <see cref="MermaidThemes.Default"/>.</param>
+	/// <param name="bufferPool">
+	/// The buffers renders reuse. Default: a new <see cref="MermaidBufferPool"/> of this instance's own.
+	/// <see cref="MermaidBufferPool.None"/> reuses nothing.
+	/// </param>
 	public Mermaid(
 		MermaidOptions? options = null,
 		IEnumerable<IDiagramModule>? modules = null,
 		ITextMeasurer? textMeasurer = null,
 		IIconProvider? icons = null,
 		IEnumerable<ILayoutEngine>? layoutEngines = null,
-		IThemeProvider? themes = null)
+		IThemeProvider? themes = null,
+		MermaidBufferPool? bufferPool = null)
 	{
+		_bufferPool = bufferPool ?? new MermaidBufferPool();
 		_options = options ?? MermaidOptions.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		_addedModules = modules is null ? [] : [.. modules];
@@ -98,7 +106,10 @@ public sealed class Mermaid : IMermaid
 			new QuadrantModule(),
 		]);
 
-	/// <summary>An instance with the default options, <see cref="CoreModules"/> and the default extension points.</summary>
+	/// <summary>
+	/// An instance with the default options, <see cref="CoreModules"/>, the default extension points and a
+	/// <see cref="MermaidBufferPool"/> of its own.
+	/// </summary>
 	public static Mermaid Default { get; } = new();
 
 	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
@@ -150,12 +161,14 @@ public sealed class Mermaid : IMermaid
 		return RenderSvg(document, options, limits, Checkpoint.Start(limits, cancellationToken));
 	}
 
+	/// <remarks>A render that throws keeps its scratch from the pool, as <see cref="MermaidBufferPool"/> says.</remarks>
 	private string RenderSvg(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
-		using var buffer = new PooledBufferWriter();
-		Render(document, buffer, options, limits, checkpoint);
-		var svg = Encoding.UTF8.GetString(buffer.WrittenSpan);
+		var scratch = _bufferPool.Rent();
+		Render(document, scratch.Output, options, limits, checkpoint, scratch);
+		var svg = Encoding.UTF8.GetString(scratch.Output.WrittenSpan);
 		ResourceGuard.OutputLength(svg.Length, limits);
+		_bufferPool.Return(scratch);
 		return svg;
 	}
 
@@ -168,8 +181,10 @@ public sealed class Mermaid : IMermaid
 		ArgumentNullException.ThrowIfNull(utf8Destination);
 		var counter = new CountingBufferWriter(utf8Destination);
 		var limits = options?.Limits ?? _options.Limits;
-		Render(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken));
+		var scratch = _bufferPool.Rent();
+		Render(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
 		ResourceGuard.OutputLength(counter.Written, limits);
+		_bufferPool.Return(scratch);
 	}
 
 	public string Write(MermaidDocument document, WriteOptions? options = null)
@@ -267,7 +282,7 @@ public sealed class Mermaid : IMermaid
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
-	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
+	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -283,11 +298,12 @@ public sealed class Mermaid : IMermaid
 		var context = new DiagramRenderContext(config, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
 		{
 			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
+			Scratch = scratch,
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output, options?.Output ?? _options.Output);
+		var svg = new SvgWriter(output, options?.Output ?? _options.Output, scratch);
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width);
@@ -328,6 +344,8 @@ public sealed class Mermaid : IMermaid
 		{
 			throw new InvalidOperationException($"The {document.DiagramType} module left an element open.");
 		}
+
+		svg.GiveStacks(scratch);
 	}
 
 	private static void WriteTextElement(SvgWriter svg, string name, string id, string? text)

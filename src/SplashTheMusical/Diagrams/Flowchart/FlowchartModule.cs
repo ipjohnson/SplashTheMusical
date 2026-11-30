@@ -56,7 +56,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var config = context.Config;
 		var flowchart = config.Flowchart;
 		var (measure, nodes, edges, direction) = Data(document, context);
-		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
+		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		FlowchartDrawing root;
 		try
 		{

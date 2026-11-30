@@ -144,7 +144,7 @@ internal static class BlockLayoutStep
 		}
 
 		var flowchart = config.Flowchart;
-		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context.LayoutCheck());
+		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		for (var i = 0; i < db.Edges.Count; i++)
 		{
 			checkpoint.Check();
