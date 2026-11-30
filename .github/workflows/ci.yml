@@ -358,7 +358,7 @@ jobs:
 
       # Saved before the checks below, so a failing check on main still leaves the results for the next run.
       - name: Save the oracle and raster cache
-        if: github.event_name == 'push'
+        if: github.event_name != 'schedule'  # TEMPORARY: measure a warm run on the pull request
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -478,7 +478,7 @@ jobs:
         run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture
 
       - name: Save the same-picture cache
-        if: always() && github.event_name == 'push'
+        if: always() && github.event_name != 'schedule'  # TEMPORARY
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/cache
@@ -553,7 +553,7 @@ jobs:
           tail -2 .artifacts/roundtrip-oracle.log
 
       - name: Save the round trip cache
-        if: github.event_name == 'push'
+        if: github.event_name != 'schedule'  # TEMPORARY
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/cache
