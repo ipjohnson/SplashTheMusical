@@ -41,29 +41,29 @@ option	node	Exit		elk.direction	DOWN
 option	node	Exit		elk.hierarchyHandling	SEPARATE_CHILDREN
 label	node	Exit	0	Exit	23.34375	19
 node	divider-id-1	Exit
-node	id-1abkxnya1m9-6	Exit
-option	node	id-1abkxnya1m9-6		spacing.baseValue	24
-option	node	id-1abkxnya1m9-6		elk.layered.spacing.edgeNodeBetweenLayers	30
-option	node	id-1abkxnya1m9-6		elk.spacing.edgeEdge	20
-option	node	id-1abkxnya1m9-6		spacing.nodeNode	50
-option	node	id-1abkxnya1m9-6		elk.padding	[top=24,left=24,bottom=24,right=24]
-option	node	id-1abkxnya1m9-6		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
-option	node	id-1abkxnya1m9-6		elk.layered.mergeEdges	false
-option	node	id-1abkxnya1m9-6		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
-option	node	id-1abkxnya1m9-6		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
-option	node	id-1abkxnya1m9-6		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
-option	node	id-1abkxnya1m9-6		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
-option	node	id-1abkxnya1m9-6		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
-option	node	id-1abkxnya1m9-6		elk.algorithm	elk.layered
-option	node	id-1abkxnya1m9-6		elk.direction	DOWN
-option	node	id-1abkxnya1m9-6		elk.hierarchyHandling	SEPARATE_CHILDREN
-label	node	id-1abkxnya1m9-6	0		0	0
-node	Bye	id-1abkxnya1m9-6	136	37
+node	id-1abkxnya1m9-198	Exit
+option	node	id-1abkxnya1m9-198		spacing.baseValue	24
+option	node	id-1abkxnya1m9-198		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	id-1abkxnya1m9-198		elk.spacing.edgeEdge	20
+option	node	id-1abkxnya1m9-198		spacing.nodeNode	50
+option	node	id-1abkxnya1m9-198		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	id-1abkxnya1m9-198		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	id-1abkxnya1m9-198		elk.layered.mergeEdges	false
+option	node	id-1abkxnya1m9-198		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	id-1abkxnya1m9-198		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	id-1abkxnya1m9-198		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	id-1abkxnya1m9-198		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	id-1abkxnya1m9-198		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	id-1abkxnya1m9-198		elk.algorithm	elk.layered
+option	node	id-1abkxnya1m9-198		elk.direction	DOWN
+option	node	id-1abkxnya1m9-198		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	id-1abkxnya1m9-198	0		0	0
+node	Bye	id-1abkxnya1m9-198	136	37
 result
 place	root		0	0	256	205
 place	Exit	root	12	12	232	181
 place-label	node	Exit	0	104.328125	5	23.34375	19
 place	divider-id-1	Exit	24	48	0	0
-place	id-1abkxnya1m9-6	Exit	24	72	184	85
-place-label	node	id-1abkxnya1m9-6	0	0	0	0	0
-place	Bye	id-1abkxnya1m9-6	24	24	136	37
+place	id-1abkxnya1m9-198	Exit	24	72	184	85
+place-label	node	id-1abkxnya1m9-198	0	0	0	0	0
+place	Bye	id-1abkxnya1m9-198	24	24	136	37

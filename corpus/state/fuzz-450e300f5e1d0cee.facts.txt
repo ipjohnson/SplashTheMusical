@@ -5,11 +5,11 @@ accept	yes
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
-edge	State4	[*]end@divider-id-7	none	arrow	solid
-group	TV	TV	divider-id-1,divider-id-7
+edge	State4	[*]end@divider-id-143	none	arrow	solid
+group	TV	TV	divider-id-1,divider-id-143
 group	divider-id-1		<
-group	divider-id-7		State4,[*]end@divider-id-7
+group	divider-id-143		State4,[*]end@divider-id-143
 node	<	<	rounded
 node	State4	State4	rounded
-node	[*]end@divider-id-7		fr-circ
+node	[*]end@divider-id-143		fr-circ
 type	stateDiagram

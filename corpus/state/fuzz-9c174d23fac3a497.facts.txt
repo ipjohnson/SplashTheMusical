@@ -5,8 +5,8 @@ accept	yes
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
-group	TV	TV	divider-id-1,divider-id-7
+group	TV	TV	divider-id-1,divider-id-179
 group	divider-id-1
-group	divider-id-7		text
+group	divider-id-179		text
 node	text	text	rounded
 type	stateDiagram
