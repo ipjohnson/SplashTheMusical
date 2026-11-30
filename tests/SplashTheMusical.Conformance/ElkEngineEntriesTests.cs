@@ -58,6 +58,30 @@ public class ElkEngineEntriesTests
 	}
 
 	[Test]
+	public void PortsOfFlatGraphsReachStepSevensTargets()
+	{
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.95, ["state"] = 0.85, ["class"] = 0.95, ["er"] = 0.95, ["requirement"] = 0.95 };
+		var flat = Scored("S4").Where(o => !o.Nested).ToList();
+		foreach (var type in FiveTypes)
+		{
+			var part = flat.Where(o => o.Type == type).ToList();
+			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
+	public void RoutingOfFlatGraphsReachesStepSevensTargets()
+	{
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.95, ["state"] = 0.85, ["class"] = 0.95, ["er"] = 0.95, ["requirement"] = 0.95 };
+		var flat = Scored("S6").Where(o => !o.Nested).ToList();
+		foreach (var type in FiveTypes)
+		{
+			var part = flat.Where(o => o.Type == type).ToList();
+			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");

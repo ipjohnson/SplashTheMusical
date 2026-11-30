@@ -12,9 +12,6 @@ namespace SplashTheMusical.Layout.Layered;
 /// </summary>
 internal static class Placement
 {
-	/// <summary>What S4's rule takes from a side's length before it spreads the side's edge ends over it.</summary>
-	public const double PortInset = 20;
-
 	/// <summary>The space between a node and a head or tail label of its edges along the layout direction.</summary>
 	public const double EndLabelSpacing = 4;
 
@@ -29,7 +26,8 @@ internal static class Placement
 	/// layout is the root's padding from the canvas's edges. A container's box is its children's grown by its padding and
 	/// header, which S9 replaces.
 	/// </summary>
-	public static void Run(LayeredGraph graph)
+	/// <returns>Where the layers' vertices are, which <see cref="Routing"/> routes the edges through.</returns>
+	public static Geometry Run(LayeredGraph graph)
 	{
 		var root = graph.Nodes[LayeredGraph.Root];
 		var options = root.Options!;
@@ -59,7 +57,8 @@ internal static class Placement
 		}
 
 		var along = new double[vertices.Count];
-		var length = Along(layers, vertices, spacing, centre, along);
+		var gaps = new (double Start, double End)[Math.Max(0, layers.Count - 1)];
+		var length = Along(layers, vertices, spacing, centre, along, gaps);
 
 		var padding = options.Padding ?? LayeredPadding.Default;
 		var (width, height) = horizontal ? (length, breadth) : (breadth, length);
@@ -94,6 +93,8 @@ internal static class Placement
 			graph.Nodes[node].X = absolute[node].X - absolute[parent].X;
 			graph.Nodes[node].Y = absolute[node].Y - absolute[parent].Y;
 		}
+
+		return new Geometry(vertices, layers, centre, along, gaps, spacing, direction, padding, length);
 	}
 
 	/// <summary>The least and greatest coordinate across the layout direction that a vertex of the layers covers.</summary>
@@ -119,9 +120,10 @@ internal static class Placement
 	/// and in the middle otherwise, as the probe files <c>layer-alignment.txt</c> and <c>port-alignment.txt</c> show. The
 	/// gap between two layers is the layer spacing, or room for the tracks of the edges that jog between them, which
 	/// starts and ends <see cref="Spacing.EdgeNodeBetweenLayers"/> from the layers. The gap before and after a layer
-	/// grows by what its nodes' head and tail labels reach beyond it, as in <c>class/parser-classdiagram-036</c>.
+	/// grows by what its nodes' head and tail labels reach beyond it, as in <c>class/parser-classdiagram-036</c>. Each of
+	/// <paramref name="gaps"/> is the stretch between two layers, past those labels, that holds the tracks.
 	/// </summary>
-	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along)
+	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps)
 	{
 		double Offset(int v, double thickness)
 		{
@@ -155,119 +157,16 @@ internal static class Placement
 			start += thickness + after;
 			if (i + 1 < layers.Count)
 			{
-				var tracks = Tracks(layers[i], vertices, x, spacing.EdgeEdge);
-				start += tracks == 0
+				var tracks = Routing.Tracks(Routing.Jogs(layers[i], vertices, x), spacing.EdgeEdge).Count;
+				var gap = tracks == 0
 					? spacing.BetweenLayers
 					: Math.Max(spacing.BetweenLayers, (2 * spacing.EdgeNodeBetweenLayers) + ((tracks - 1) * spacing.EdgeEdge));
+				gaps[i] = (start, start + gap);
+				start += gap;
 			}
 		}
 
 		return start;
-	}
-
-	/// <summary>
-	/// The tracks the edges that jog between <paramref name="layer"/> and the next one need, after Sander (2003): two
-	/// jogs whose runs across the layout direction overlap take different tracks, in the order that crosses the fewest
-	/// of the other's ends, and a track holds the jogs of one layer of the longest path through that order. Runs that
-	/// would lie along each other count before crossings. When both orders lay runs along each other, one jog is split
-	/// round the other, which takes a third track, as <c>L_E_F_0</c> of <c>flowchart/parser-flow-node-data-007</c> is.
-	/// </summary>
-	private static int Tracks(List<int> layer, Vertices vertices, double[] x, double edgeEdge)
-	{
-		var jogs = new List<(double Start, double End)>();
-		foreach (var v in layer)
-		{
-			foreach (var link in vertices.Down[v] ?? [])
-			{
-				var l = vertices.Links[link];
-				var (start, end) = (x[l.Upper] + l.UpperOffset, x[l.Lower] + l.LowerOffset);
-				if (Math.Abs(start - end) > Epsilon)
-				{
-					jogs.Add((start, end));
-				}
-			}
-		}
-
-		if (jogs.Count < 2)
-		{
-			return jogs.Count;
-		}
-
-		static bool Inside(double value, (double Start, double End) jog) =>
-			value > Math.Min(jog.Start, jog.End) + Epsilon && value < Math.Max(jog.Start, jog.End) - Epsilon;
-
-		// above[i] holds the jogs whose tracks come before jog i's. A jog split round another adds its second piece.
-		var above = new List<List<int>>();
-		for (var i = 0; i < jogs.Count; i++)
-		{
-			above.Add([]);
-		}
-
-		for (var i = 0; i < jogs.Count; i++)
-		{
-			for (var j = i + 1; j < jogs.Count; j++)
-			{
-				var (a, b) = (jogs[i], jogs[j]);
-				var overlap = Math.Min(Math.Max(a.Start, a.End), Math.Max(b.Start, b.End)) - Math.Max(Math.Min(a.Start, a.End), Math.Min(b.Start, b.End));
-				if (overlap <= Epsilon)
-				{
-					continue;
-				}
-
-				// With i first, i's run to its end and j's run from its start share the stretch between the tracks: they
-				// cross the other's jog when inside it, and lie along each other when closer than the edge spacing.
-				var iAlong = Math.Abs(a.End - b.Start) < edgeEdge;
-				var jAlong = Math.Abs(b.End - a.Start) < edgeEdge;
-				var iFirst = (iAlong ? jogs.Count : 0) + (Inside(a.End, b) ? 1 : 0) + (Inside(b.Start, a) ? 1 : 0);
-				var jFirst = (jAlong ? jogs.Count : 0) + (Inside(b.End, a) ? 1 : 0) + (Inside(a.Start, b) ? 1 : 0);
-				if (iAlong && jAlong)
-				{
-					above[i].Add(j);
-					above.Add([i]);
-				}
-				else if (jFirst < iFirst)
-				{
-					above[i].Add(j);
-				}
-				else
-				{
-					above[j].Add(i);
-				}
-			}
-		}
-
-		var depth = new int[above.Count];
-		var state = new int[above.Count];
-
-		int Depth(int i)
-		{
-			if (state[i] == 2)
-			{
-				return depth[i];
-			}
-
-			state[i] = 1;
-			var best = 0;
-			foreach (var j in above[i])
-			{
-				if (state[j] != 1)
-				{
-					best = Math.Max(best, Depth(j));
-				}
-			}
-
-			state[i] = 2;
-			depth[i] = best + 1;
-			return depth[i];
-		}
-
-		var tracks = 0;
-		for (var i = 0; i < above.Count; i++)
-		{
-			tracks = Math.Max(tracks, Depth(i));
-		}
-
-		return tracks;
 	}
 
 	/// <summary>
@@ -320,6 +219,36 @@ internal static class Placement
 
 		/// <summary>Between a layer and the first or last track of the jogs after it.</summary>
 		public double EdgeNodeBetweenLayers { get; } = options.EdgeNodeBetweenLayers ?? options.SpacingBase / 2;
+	}
+
+	/// <summary>
+	/// Where placement put the vertices of the layers, in coordinates across and along the layout direction from the
+	/// root's padding, with the layers following each other along it from 0.
+	/// </summary>
+	/// <param name="Layers">The layers that hold a vertex.</param>
+	/// <param name="Centre">The centre of each vertex across the layout direction.</param>
+	/// <param name="Along">The start of each vertex along the layout direction.</param>
+	/// <param name="Gaps">The stretch between each layer and the next that holds the tracks of the edges that jog there.</param>
+	/// <param name="Length">The length of the layers along the layout direction.</param>
+	internal sealed record Geometry(
+		Vertices Vertices,
+		List<List<int>> Layers,
+		double[] Centre,
+		double[] Along,
+		(double Start, double End)[] Gaps,
+		Spacing Spacing,
+		LayeredDirection Direction,
+		LayeredPadding Padding,
+		double Length)
+	{
+		/// <summary>The point at <paramref name="across"/> and <paramref name="along"/> in the root's coordinates.</summary>
+		public LayeredPoint Point(double across, double along) => Direction switch
+		{
+			LayeredDirection.Up => new(Padding.Left + across, Padding.Top + Length - along),
+			LayeredDirection.Right => new(Padding.Left + along, Padding.Top + across),
+			LayeredDirection.Left => new(Padding.Left + Length - along, Padding.Top + across),
+			_ => new(Padding.Left + across, Padding.Top + along),
+		};
 	}
 
 	/// <summary>A piece of an edge between two vertices of neighbouring layers, with its ends' ports.</summary>
@@ -421,14 +350,7 @@ internal static class Placement
 				}
 			}
 
-			for (var v = 0; v < Count; v++)
-			{
-				if (!IsEdge[v])
-				{
-					Spread(Down[v], v, l => l.Lower, (l, o) => l.UpperOffset = o);
-					Spread(Up[v], v, l => l.Upper, (l, o) => l.LowerOffset = o);
-				}
-			}
+			Ports.Run(this);
 		}
 
 		public int Count { get; }
@@ -477,34 +399,6 @@ internal static class Placement
 			edge.Dummies.Count > 0 && edge.Labels.Any(l => l.Placement == LabelPlacement.Center && (l.Width > 0 || l.Height > 0))
 				? edge.Dummies[edge.Dummies.Count / 2]
 				: null;
-
-		/// <summary>
-		/// The ends of the links on one side of a node, spread (w − <see cref="PortInset"/>) / (k + 1) apart round the
-		/// side's centre in the order of their other ends. On a side shorter than <see cref="PortInset"/> the gap is
-		/// negative, so the ends go back from half of it in the opposite order, and a lone end sits half of it from the
-		/// side's start. The start and end circles of the state recordings show both, as in
-		/// <c>state/docs-stateDiagram-001</c>.
-		/// </summary>
-		private void Spread(List<int>? side, int v, Func<Link, int> other, Action<Link, double> set)
-		{
-			if (side is not { Count: > 0 })
-			{
-				return;
-			}
-
-			var sorted = side.OrderBy(l => Position[other(Links[l])]).ThenBy(l => Links[l].Edge).ToList();
-			if (sorted.Count == 1)
-			{
-				set(Links[sorted[0]], Math.Max(0, (PortInset - Across[v]) / 2));
-				return;
-			}
-
-			var gap = (Across[v] - PortInset) / (sorted.Count + 1);
-			for (var i = 0; i < sorted.Count; i++)
-			{
-				set(Links[sorted[i]], (PortInset / 2) + ((i + 1) * gap) - (Across[v] / 2));
-			}
-		}
 
 		/// <summary>
 		/// The space between two neighbours of a layer. Two dummies, of edges or labels, are as far apart as two edges,

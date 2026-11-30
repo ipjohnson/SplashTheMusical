@@ -1,0 +1,37 @@
+layout	1
+node	a	root	60	40
+node	b	root	60	40
+edge	e0	root	a	b
+label	edge	e0	0	x	10	18
+option	edge-label	e0	0	edgeLabels.inline	true
+option	edge-label	e0	0	edgeLabels.placement	CENTER
+layout	2
+node	a	root	60	40
+node	b	root	100	40
+edge	e0	root	a	b
+edge	e1	root	b	a
+layout	3
+option	node	root		elk.direction	UP
+node	a	root	60	40
+node	c	root	60	40
+node	b	root	60	40
+edge	e0	root	a	b
+edge	e1	root	a	c
+layout	4
+node	a	root	60	40
+node	b	root	60	40
+node	c	root	60	40
+node	d	root	60	40
+edge	e1	root	b	d
+edge	e0	root	a	c
+edge	e2	root	a	d
+edge	e3	root	b	c
+layout	5
+node	a	root	152	45
+node	b	root	152	45
+node	c	root	152	45
+node	d	root	152	45
+edge	e0	root	a	c
+edge	e1	root	a	d
+edge	e2	root	b	c
+edge	e3	root	b	d

@@ -1,8 +1,9 @@
 # Looks and SVG writers
 
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
-reverse. Steps 1 to 4 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
-arrowheads, and its text baselines in one font family.
+reverse. Steps 1 to 5 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
+arrowheads, its text baselines in one font family, and the same-picture run in CI's `l4` job with the weekly
+`flutter-probe.yml` workflow.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always

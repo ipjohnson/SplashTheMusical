@@ -1,36 +1,37 @@
 # The accepted corpus cases whose attribute output scores under 0.99 in tools/oracle/same-picture.mjs, each with
-# its cause. A line is the case, a tab and the cause.
+# its cause and its issue. A line is the case, a tab, the cause, a tab and the issue as #<number>. CI's l4 job fails on
+# a case under 0.99 this file does not name, and on a case it names that scores 0.99 or more.
 #
 # Each of these draws italic text. The attribute output writes no font-style, because flutter_svg 2.3.0 draws italic
 # upright (tools/flutter-svg-probe/README.md). With font-style: normal in the stylesheet output as well, each scores
 # 0.9999 or 1.0000.
-class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	italic text, which the attribute output draws upright
-class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling	italic text, which the attribute output draws upright
-class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	italic text, which the attribute output draws upright
-class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-a-simple-class-diagram-with-markdown-styling	italic text, which the attribute output draws upright
-class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	italic text, which the attribute output draws upright
-class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling	italic text, which the attribute output draws upright
-class/mermaider-i87-classifiers	italic text, which the attribute output draws upright
-class/mermaider-spec-class-method-classifiers	italic text, which the attribute output draws upright
-class/mermaider-spec-class-static-and-abstract-members	italic text, which the attribute output draws upright
-class/parser-classdiagram-077	italic text, which the attribute output draws upright
-er/docs-entityRelationshipDiagram-006	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-default	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-elk-layout	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-handdrawn-look	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-handdrawn-look	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright
-flowchart/e2e-flowchart-visual-check-should-not-auto-wrap-when-markdownautowrap-is-false	italic text, which the attribute output draws upright
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-default	italic text, which the attribute output draws upright
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-elk-layout	italic text, which the attribute output draws upright
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-handdrawn-look	italic text, which the attribute output draws upright
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default	italic text, which the attribute output draws upright
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright
-requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright
+class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	italic text, which the attribute output draws upright	#322
+class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling	italic text, which the attribute output draws upright	#322
+class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	italic text, which the attribute output draws upright	#322
+class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-a-simple-class-diagram-with-markdown-styling	italic text, which the attribute output draws upright	#322
+class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	italic text, which the attribute output draws upright	#322
+class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling	italic text, which the attribute output draws upright	#322
+class/mermaider-i87-classifiers	italic text, which the attribute output draws upright	#322
+class/mermaider-spec-class-method-classifiers	italic text, which the attribute output draws upright	#322
+class/mermaider-spec-class-static-and-abstract-members	italic text, which the attribute output draws upright	#322
+class/parser-classdiagram-077	italic text, which the attribute output draws upright	#322
+er/docs-entityRelationshipDiagram-006	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-default	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-elk-layout	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-handdrawn-look	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-handdrawn-look	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
+er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
+flowchart/e2e-flowchart-visual-check-should-not-auto-wrap-when-markdownautowrap-is-false	italic text, which the attribute output draws upright	#322
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-default	italic text, which the attribute output draws upright	#322
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-elk-layout	italic text, which the attribute output draws upright	#322
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-handdrawn-look	italic text, which the attribute output draws upright	#322
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
+requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322

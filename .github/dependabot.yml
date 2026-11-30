@@ -35,6 +35,18 @@ updates:
     groups:
       site:
         patterns: ["*"]
+  # The probe pins flutter_svg and the vector_graphics packages to the versions AgentDriver's ui/pubspec.lock resolves.
+  # Merge a bump only when AgentDriver moves to it, because the attribute output is held to what that version draws.
+  - package-ecosystem: pub
+    directory: /tools/flutter-svg-probe
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    groups:
+      flutter-svg-probe:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

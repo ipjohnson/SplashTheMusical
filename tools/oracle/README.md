@@ -701,9 +701,10 @@ node tools/oracle/same-picture.mjs <corpus> <stylesheet-svg-dir> <attribute-svg-
 
 The attribute output draws no shadow and no animation, so every element of the stylesheet output gets `filter: none`
 and `animation: none` as inline `!important` styles before it is drawn. `same-picture-exceptions.txt` lists each case
-that scores under 0.99 with its cause, and such a case is reported as `listed`. The run fails on a case under 0.99 the
-list does not name, and on a listed case that scores 0.99 or more, which is reported as `stale`. With
-`STM_RASTER_CASES` only the named cases are scored, and each is drawn side by side.
+that scores under 0.99 with its cause and its issue, and such a case is reported as `listed`. The run fails on a line
+without a cause or an issue, on a case under 0.99 the list does not name, and on a listed case that scores 0.99 or
+more, which is reported as `stale`. CI's `l4` job runs it on every accepted case. With `STM_RASTER_CASES` only the
+named cases are scored, and each is drawn side by side.
 
 `<out-dir>/scores.txt` holds a comment line, then the case, its outcome, its score and the listed cause, or `not
 drawn`. The two rasters of each case under 0.99 are drawn side by side in `<out-dir>/<name>.png`, the stylesheet

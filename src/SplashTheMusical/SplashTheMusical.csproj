@@ -6,6 +6,8 @@
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Upstream" />
+    <!-- The write-svg stages measure SvgWriter on a laid-out diagram, through its internal constructor. -->
+    <InternalsVisibleTo Include="SplashTheMusical.Benchmarks" />
   </ItemGroup>
   <ItemGroup>
     <!-- Services registers STM in a host's container. -->
