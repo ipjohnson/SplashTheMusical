@@ -10,6 +10,7 @@ using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 
 namespace SplashTheMusical.Benchmarks;
@@ -130,6 +131,29 @@ public static class MermaiderDrawing
 					else if (statement is QuadrantLabel label)
 					{
 						labels.Add(label.Text);
+					}
+				}
+
+				break;
+			case XyChartDocument xyChart:
+				if (xyChart.DiagramTitle is { } title)
+				{
+					labels.Add(title);
+				}
+
+				foreach (var statement in xyChart.Statements)
+				{
+					if (statement is XyChartAxis axis)
+					{
+						labels.AddRange(axis.Categories ?? []);
+						if (axis.Title is { } axisTitle)
+						{
+							labels.Add(axisTitle);
+						}
+					}
+					else if (statement is XyChartPlot { Kind: XyChartPlotKind.Line } plot)
+					{
+						labels.AddRange(plot.Points.Select(p => p.Label).OfType<string>());
 					}
 				}
 

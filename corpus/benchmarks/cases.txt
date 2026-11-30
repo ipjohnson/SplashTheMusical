@@ -103,7 +103,7 @@ wardley	small	wardley/docs-wardley-002	30bd5186b8416c3f
 wardley	medium	wardley/docs-wardley-015	6ba6230ffb4f7a61
 wardley	large	wardley/docs-wardley-019	4be02ccb84d6157a
 xychart	small	xychart/parser-xychart-jison-035	b722cd31b33e1e8b
-xychart	medium	xychart/e2e-xychart-nightly-check-should-render-multiple-lines-where-only-one-has-labels	8a9d16b33715e0c9
+xychart	medium	xychart/e2e-xychart-nightly-check-label-rotation-clamped-below-limit	0c4deda972fec87e
 xychart	large	xychart/e2e-xychart-nightly-check-data-labels-within-bars-vertical-many-bars	0d80f4939e9adb63
 zenuml	small	zenuml/mermaider-zenuml-divider	9abea5af99ddf382
 zenuml	medium	zenuml/mermaider-zenuml-else-if	ff71e847a61a0a52
