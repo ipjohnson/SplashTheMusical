@@ -223,7 +223,7 @@ public class AttributeOutputTests
 	}
 
 	[Test]
-	public void BaselinesAreWrittenAsTheyAreUntilALaterStepAndAMarkerIsNotWritten()
+	public void BaselinesAndDyAreFoldedIntoYAndAMarkerIsNotWritten()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
 		{
@@ -240,7 +240,39 @@ public class AttributeOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text dominant-baseline=\"central\" dy=\"1em\"/></svg>");
+		// 1em of the initial 16px, and central's (14 - 3) / 2 of Liberation Sans's rounded ascent and descent.
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text y=\"21.5\" font-family=\"Liberation Sans\"/></svg>");
+	}
+
+	[Test]
+	public void AColourABrowserCannotReadIsDroppedAndTheInheritedOneApplies()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.StartElement("g");
+			writer.WriteAttribute("fill", "#123456");
+			writer.StartElement("circle");
+			writer.WriteAttribute("r", "5");
+			writer.WriteAttribute("fill", "hsl(240, 100%, NaN%)");
+			writer.WriteAttribute("stroke", "hsl(240, 100%, NaN%)");
+			writer.EndElement();
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g fill=\"#123456\"><circle r=\"5\"/></g></svg>");
+	}
+
+	[Test]
+	public void ARootWithAWidthAndNoHeightOrViewBoxGetsChromiumsHeight()
+	{
+		var svg = Mermaid.Default.RenderSvg("info", new RenderOptions { Output = SvgOutput.Attributes });
+		var root = XDocument.Parse(svg).Root!;
+
+		Verify(() => (string?)root.Attribute("width") == "400" && (string?)root.Attribute("height") == "150");
+		Verify(() => !Mermaid.Default.RenderSvg("info").Contains("height=", StringComparison.Ordinal));
 	}
 
 	[Test]

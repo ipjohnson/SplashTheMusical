@@ -28,6 +28,13 @@ isolate in debug mode. The test therefore parses each file in a new isolate, so 
 `flutter_svg` prints nothing for an attribute it ignores, so the check finds a discarded element and not an ignored
 attribute. `SvgValues.AttributeOutputAttributes` holds the attribute output to the attributes of the table below.
 
+## The corpus cases
+
+`cases.txt` names 20 accepted corpus cases of each type STM draws, the first by name, and all 7 of `info`.
+`mise run flutter-probe-corpus` writes STM's attribute output of every corpus case, copies the listed ones to
+`.artifacts/flutter-probe/corpus/svg` as `<type>__<case>.svg`, and draws them with `check.sh`. `corpus.sh --write-list
+<attribute-svg-folder> corpus` rewrites the list.
+
 ## What flutter_svg 2.3.0 draws
 
 `features.mjs` writes one small SVG per element and attribute, and Chromium's raster of each, drawn in Liberation
@@ -51,14 +58,14 @@ where `flutter_svg` does not.
 
 | Element | flutter_svg 2.3.0 | In | The attribute output instead |
 |---|---|---|---|
-| `svg` | The root is drawn, and the picture's size is the `viewBox`. A nested `svg`, as an icon node writes it, draws nothing | Yes | Writes no nested `svg`. An icon's content goes in a `g` whose `transform` maps its `viewBox`, clipped to its viewport by a `clipPath` |
+| `svg` | The root is drawn, and the picture's size is the `viewBox`. A root with a `width` and no `height` or `viewBox`, as the info diagram writes it, is not drawn: `Infinity or NaN toInt`. A nested `svg`, as an icon node writes it, draws nothing | Yes | Gives a root with one of `width` and `height` and no `viewBox` the other, 300 or 150, as Chromium sizes it. Writes no nested `svg`. An icon's content goes in a `g` whose `transform` maps its `viewBox`, clipped to its viewport by a `clipPath` |
 | `g` | Drawn, with its paint and font attributes inherited | Yes | |
 | `defs` | Drawn as Chromium does: its children only where referenced | Yes | |
 | `title`, `desc` | Not drawn, without a warning | Yes | |
 | `rect` with `rx`, `ry` | Drawn | Yes | |
 | `circle`, `ellipse`, `polygon`, `polyline`, `line` | Drawn | Yes | |
 | `path` | Drawn, with `M L C Q A Z H V` absolute and relative | Yes | |
-| `text`, `tspan` | Drawn, `tspan` with `x` and `y` | Yes | |
+| `text`, `tspan` | Drawn, `tspan` with `x` and `y`. A `tspan` inside a `tspan`, as C4 writes a word, is moved by the transforms of its ancestors twice | Yes | Writes an inner `tspan` as its text, and throws on one with a style of its own |
 | `linearGradient`, `radialGradient`, `stop` | Drawn, with `gradientUnits` | Yes | |
 | `clipPath`, `mask` | Drawn when referenced by `clip-path` and `mask`. `mask` is not in `WriterAttributes` | Yes | |
 | `style` | Discarded: `unhandled element <style/>` | No | Writes each rule's winning declarations as attributes |
@@ -77,7 +84,7 @@ where `flutter_svg` does not.
 | `width`, `height` | Drawn on shapes and images | Yes | |
 | `preserveAspectRatio` | Ignored. An `image` is stretched as `none` does, and the root is fitted by the host's widget | Yes | Writes only `none`, on an `image` |
 | `x`, `y`, `cx`, `cy`, `r`, `rx`, `ry`, `x1`, `y1`, `x2`, `y2`, `points`, `d` | Drawn | Yes | |
-| `fill`, `stroke` | Drawn: 3- and 6-digit hex, 8-digit hex with alpha, names, `none`, `transparent`, `rgb()`, `rgba()`, `hsl()` with a negative hue, `hsla()`, `url(#id)`. 4-digit hex is drawn black | Yes | Writes 6-digit hex, and an alpha as `fill-opacity` or `stroke-opacity` |
+| `fill`, `stroke` | Drawn: 3- and 6-digit hex, 8-digit hex with alpha, names, `none`, `transparent`, `rgb()`, `rgba()`, `hsl()` with a negative hue, `hsla()`, `url(#id)`. 4-digit hex is drawn black. A colour it cannot read, such as the quadrant chart's `hsl(240, 100%, NaN%)`, fails the file | Yes | Writes 6-digit hex, and an alpha as `fill-opacity` or `stroke-opacity`. Drops a colour a browser cannot read, as Chromium does |
 | `fill-opacity`, `stroke-opacity`, `opacity` | Drawn, `opacity` also on a `g` | Yes | |
 | `fill-rule` | Drawn | Yes | |
 | `stroke-width` | Drawn, as a number and with `px` | Yes | |
@@ -88,7 +95,7 @@ where `flutter_svg` does not.
 | `font-weight` | Drawn: `normal`, `bold` and the numbers. `bolder` and `lighter` print `Warning: Invalid "font-weight"` and are ignored | Yes | Writes a keyword or a number |
 | `text-anchor` | Drawn on `text`, `tspan` and inherited from a `g` | Yes | |
 | `text-decoration` | Drawn: `underline`, `line-through`, `overline` | Yes | |
-| `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds a `dy` in `em` into `y` |
+| `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds every `dy` on `text` and `tspan` into `y` |
 | `display`, `visibility` | Drawn: `display="none"` on a shape or a `g`, `visibility="hidden"` | Yes | |
 | `clip-path` | Drawn, as a reference to a `clipPath` of the same document | Yes | Written only to clip a nested `svg`'s content |
 | `offset`, `stop-color`, `stop-opacity`, `gradientUnits` | Drawn | Yes | |

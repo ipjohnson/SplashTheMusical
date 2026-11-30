@@ -16,6 +16,7 @@ internal readonly ref struct FontFace(
 	int unitsPerEm,
 	int ascender,
 	int descender,
+	int xHeight,
 	int fallbackAdvance,
 	ReadOnlySpan<byte> rangeStarts,
 	ReadOnlySpan<byte> rangeEnds,
@@ -32,6 +33,9 @@ internal readonly ref struct FontFace(
 
 	/// <summary>The descender of <c>hhea</c>. It is negative.</summary>
 	public int Descender { get; } = descender;
+
+	/// <summary>The <c>sxHeight</c> of <c>OS/2</c>, or 0 when the font gives none.</summary>
+	public int XHeight { get; } = xHeight;
 
 	/// <summary>The width of a letter of a script the face does not cover: the mean advance of a to z.</summary>
 	public int FallbackAdvance { get; } = fallbackAdvance;

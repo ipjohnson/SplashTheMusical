@@ -22,44 +22,52 @@ internal static class ConfigMerge
 
 	private static readonly MermaidValue Defaults = new MermaidConfig().ToValue();
 
+	/// <summary><c>assignWithDepth({}, defaultConfig)</c>, which <c>initialize</c> starts the site config from.</summary>
+	private static readonly MermaidValue AssignedDefaults = Assign(Empty(), Defaults);
+
 	/// <summary>
 	/// The config of a diagram of <paramref name="diagramType"/>, the id of mermaid.js's detector, whose front matter and
 	/// directives give <paramref name="preamble"/>. <paramref name="siteOptions"/> is what the host hands to
 	/// <c>initialize</c>. <paramref name="themes"/> holds the themes a <c>theme</c> can name, mermaid's when it is null.
 	/// </summary>
 	/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
-	public static MermaidValue Apply(MermaidValue? siteOptions, MermaidValue preamble, string diagramType, IThemeProvider? themes = null)
+	public static MermaidValue Apply(MermaidValue? siteOptions, MermaidValue preamble, string diagramType, IThemeProvider? themes = null) =>
+		Apply(new ConfigSite(siteOptions, themes ?? MermaidThemes.Default), preamble, diagramType);
+
+	/// <inheritdoc cref="Apply(MermaidValue?, MermaidValue, string, IThemeProvider?)"/>
+	/// <param name="site">The host's options and themes, with what <c>initialize</c> gives them computed once.</param>
+	public static MermaidValue Apply(ConfigSite site, MermaidValue preamble, string diagramType)
 	{
-		themes ??= MermaidThemes.Default;
-		var (site, siteDelta, fromInitialize) = Initialize(siteOptions, themes);
+		var initialized = site.Initialized;
+		var themes = site.Themes;
 		var directive = AddDirective(preamble);
-		var config = Assign(Empty(), site);
-		directive = Sanitize(directive, Secure(site));
+		directive = Sanitize(directive, initialized.Secure);
 		var sumOfDirectives = Assign(Empty(), directive);
-		config = Assign(config, sumOfDirectives);
-		config = ResolveAppearance(config, DiagramConfigKey(diagramType), [sumOfDirectives, siteDelta, Defaults], themes);
-		return ApplyTheme(config, site, sumOfDirectives, fromInitialize, themes);
+		var config = Assign(initialized.SiteCopy, sumOfDirectives);
+		config = ResolveAppearance(config, DiagramConfigKey(diagramType), [sumOfDirectives, initialized.Delta, Defaults], themes);
+		return ApplyTheme(config, initialized, sumOfDirectives, themes);
 	}
 
 	/// <summary>The site config <c>initialize</c> sets: the default config with the host's options over it.</summary>
 	/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
-	public static MermaidValue Site(MermaidValue? siteOptions, IThemeProvider? themes = null) => Initialize(siteOptions, themes ?? MermaidThemes.Default).Site;
+	public static MermaidValue Site(MermaidValue? siteOptions, IThemeProvider? themes = null) =>
+		new ConfigSite(siteOptions, themes ?? MermaidThemes.Default).Initialized.Site;
 
 	/// <summary>
 	/// <c>initialize</c> and <c>setSiteConfig</c>. A theme name no theme answers to becomes <c>default</c>, except
 	/// <c>"null"</c>, and the theme variables are those the theme computes from the options' theme variables, with the
-	/// <c>default</c> theme for a name no theme answers to. The delta is the options without the defaults, which
-	/// <c>resolveAppearance</c> reads. <c>FromInitialize</c> is the options before the theme computes the variables.
+	/// <c>default</c> theme for a name no theme answers to.
 	/// </summary>
-	private static (MermaidValue Site, MermaidValue Delta, MermaidValue FromInitialize) Initialize(MermaidValue? siteOptions, IThemeProvider themes)
+	internal static Initialized Initialize(MermaidValue? siteOptions, IThemeProvider themes)
 	{
 		var options = siteOptions is { Kind: MermaidValueKind.Mapping } ? Assign(Empty(), siteOptions) : Empty();
 		options = CopyFontFamily(options);
 		var fromInitialize = Assign(Empty(), options);
 		var theme = options["theme"];
+		string themeName;
 		if (theme is not null && Truthy(theme) && IsTheme(theme, themes))
 		{
-			options = With(options, "themeVariables", themes.GetThemeVariables(theme.String, options["themeVariables"]));
+			themeName = theme.String;
 		}
 		else
 		{
@@ -68,11 +76,68 @@ internal static class ConfigMerge
 				options = With(options, "theme", MermaidValue.FromString("default"));
 			}
 
-			options = With(options, "themeVariables", themes.GetThemeVariables("default", options["themeVariables"]));
+			themeName = "default";
 		}
 
-		var site = Assign(Assign(Empty(), Defaults), options);
-		return (site, Assign(Empty(), options), fromInitialize);
+		// The computed variables take the key's place later, so the keys keep the order initialize gives them.
+		var themeOverrides = options["themeVariables"];
+		options = With(options, "themeVariables", Empty());
+		var site = Assign(AssignedDefaults, options);
+		return new Initialized(site, Assign(Empty(), site), Assign(Empty(), options), Assign(Empty(), fromInitialize)["themeVariables"], Secure(site), themeName, themeOverrides, themes);
+	}
+
+	/// <summary>
+	/// What <c>initialize</c> gives a site config, without the theme variables, which the site's theme computes only
+	/// when a diagram uses them. <c>SiteCopy</c> is <c>assignWithDepth({}, siteConfig)</c>, which each render starts
+	/// from. <c>Delta</c> is the options without the defaults, which <c>resolveAppearance</c> reads.
+	/// <c>InitializedVariables</c> is the theme variables of the options before the theme computes them.
+	/// </summary>
+	internal sealed class Initialized(
+		MermaidValue siteWithoutVariables,
+		MermaidValue siteCopy,
+		MermaidValue delta,
+		MermaidValue? initializedVariables,
+		List<string> secure,
+		string themeName,
+		MermaidValue? themeOverrides,
+		IThemeProvider themes)
+	{
+		private Variables? _variables;
+
+		public MermaidValue SiteCopy { get; } = siteCopy;
+
+		public MermaidValue Delta { get; } = delta;
+
+		public MermaidValue? InitializedVariables { get; } = initializedVariables;
+
+		public IReadOnlyList<string> Secure { get; } = secure;
+
+		public MermaidValue? Theme { get; } = siteWithoutVariables["theme"];
+
+		/// <summary>The site config with its theme's variables.</summary>
+		/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+		public MermaidValue Site => SiteVariables().Site is { } variables
+			? With(siteWithoutVariables, "themeVariables", variables)
+			: Without(siteWithoutVariables, "themeVariables");
+
+		/// <summary>The theme variables of <see cref="SiteCopy"/>, which the site's theme computes on first use.</summary>
+		/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+		public MermaidValue? CopiedVariables => SiteVariables().Copied;
+
+		private Variables SiteVariables()
+		{
+			if (Volatile.Read(ref _variables) is { } variables)
+			{
+				return variables;
+			}
+
+			var computed = themes.GetThemeVariables(themeName, themeOverrides);
+			var site = computed is null ? null : AssignKey(null, computed, 2);
+			var made = new Variables(site, site is null ? null : AssignKey(null, site, 2));
+			return Interlocked.CompareExchange(ref _variables, made, null) ?? made;
+		}
+
+		private sealed record Variables(MermaidValue? Site, MermaidValue? Copied);
 	}
 
 	/// <summary>
@@ -82,19 +147,25 @@ internal static class ConfigMerge
 	/// </summary>
 	private static MermaidValue ApplyTheme(
 		MermaidValue config,
-		MermaidValue site,
+		Initialized site,
 		MermaidValue sumOfDirectives,
-		MermaidValue fromInitialize,
 		IThemeProvider themes)
 	{
 		var theme = config["theme"];
-		var overridden = (sumOfDirectives["theme"] is { } set && Truthy(set)) || !Equals(theme, site["theme"]);
+		var overridden = (sumOfDirectives["theme"] is { } set && Truthy(set)) || !Equals(theme, site.Theme);
 		if (!overridden || theme is null || !IsTheme(theme, themes))
 		{
-			return config;
+			// The site's variables as assignWithDepth copies them into the config, with the directives' merged over them.
+			var copied = site.CopiedVariables;
+			if (sumOfDirectives["themeVariables"] is { } merged)
+			{
+				copied = AssignKey(copied, merged, 2);
+			}
+
+			return copied is null ? Without(config, "themeVariables") : With(config, "themeVariables", copied);
 		}
 
-		var initialized = Assign(Empty(), fromInitialize)["themeVariables"];
+		var initialized = site.InitializedVariables;
 		var overrides = initialized is not null && Truthy(initialized) ? initialized : Empty();
 		if (sumOfDirectives["themeVariables"] is { } directed)
 		{
@@ -535,5 +606,35 @@ internal static class ConfigMerge
 		var entries = new OrderedDictionary<string, MermaidValue>(mapping.Entries, StringComparer.Ordinal);
 		entries[key] = value;
 		return MermaidValue.FromEntries(entries);
+	}
+
+	private static MermaidValue Without(MermaidValue mapping, string key)
+	{
+		if (mapping[key] is null)
+		{
+			return mapping;
+		}
+
+		var entries = new OrderedDictionary<string, MermaidValue>(mapping.Entries, StringComparer.Ordinal);
+		entries.Remove(key);
+		return MermaidValue.FromEntries(entries);
+	}
+
+	/// <summary>
+	/// What <see cref="Assign"/> of a mapping at <paramref name="depth"/> leaves at one key that holds
+	/// <paramref name="existing"/>, or is missing when that is <c>null</c>, when the source's key holds
+	/// <paramref name="value"/>. <c>null</c> is a missing key.
+	/// </summary>
+	private static MermaidValue? AssignKey(MermaidValue? existing, MermaidValue value, int depth)
+	{
+		if (IsObject(value))
+		{
+			existing ??= value.Kind == MermaidValueKind.Sequence ? MermaidValue.FromItems([]) : Empty();
+			return IsObject(existing) || existing.Kind == MermaidValueKind.Null ? Assign(existing, value, depth - 1) : existing;
+		}
+
+		return value.Kind != MermaidValueKind.Null && (existing is null || !(IsObject(existing) || existing.Kind == MermaidValueKind.Null))
+			? value
+			: existing;
 	}
 }

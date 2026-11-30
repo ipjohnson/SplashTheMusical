@@ -17,8 +17,10 @@ public static class Services
 	/// </summary>
 	/// <remarks>
 	/// The <see cref="Mermaid"/> instance takes <see cref="MermaidOptions"/>, <see cref="ITextMeasurer"/>,
-	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/> and <see cref="MermaidBufferPool"/> from the container, every <see cref="ILayoutEngine"/>,
-	/// and every <see cref="IDiagramModule"/> besides <see cref="Mermaid.CoreModules"/>.
+	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/>, <see cref="IMermaidStyleCache"/> and <see cref="MermaidBufferPool"/>
+	/// from the container, every <see cref="ILayoutEngine"/>, and every <see cref="IDiagramModule"/> besides
+	/// <see cref="Mermaid.CoreModules"/>. The style cache is a new <see cref="MermaidStyleCache"/> and the buffer pool a new
+	/// <see cref="MermaidBufferPool"/> unless the host registers one.
 	/// </remarks>
 	public static void AddSplashTheMusical(this IServiceCollection collection)
 	{
@@ -27,6 +29,7 @@ public static class Services
 		collection.TryAddSingleton<ITextMeasurer>(TextMeasurer.Default);
 		collection.TryAddSingleton<IIconProvider>(IconRegistry.Default);
 		collection.TryAddSingleton<IThemeProvider>(MermaidThemes.Default);
+		collection.TryAddSingleton<IMermaidStyleCache>(_ => new MermaidStyleCache());
 
 		// A host registers MermaidBufferPool.None to reuse no buffer, or a pool with other limits.
 		collection.TryAddSingleton<MermaidBufferPool>(static _ => new MermaidBufferPool());
@@ -69,6 +72,7 @@ public static class Services
 			provider.GetRequiredService<IIconProvider>(),
 			provider.GetServices<ILayoutEngine>(),
 			provider.GetRequiredService<IThemeProvider>(),
+			provider.GetRequiredService<IMermaidStyleCache>(),
 			provider.GetRequiredService<MermaidBufferPool>());
 }
 

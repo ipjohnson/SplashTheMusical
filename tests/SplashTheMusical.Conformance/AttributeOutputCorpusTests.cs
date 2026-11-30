@@ -2,7 +2,8 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// STM draws every corpus case it draws in the stylesheet output in <see cref="SvgOutput.Attributes"/> too, and the
-/// sanitizer keeps that output unchanged. It has no style element, no filter, no marker and no marker attribute.
+/// sanitizer keeps that output unchanged. It has no style element, no filter, no marker and no marker attribute, no
+/// baseline attribute and no dy, and each text names the one family Liberation Sans, which no other element names.
 /// </summary>
 public class AttributeOutputCorpusTests
 {
@@ -54,9 +55,31 @@ public class AttributeOutputCorpusTests
 			{
 				problems.Add($"{name}: it has a marker element or a marker attribute");
 			}
+
+			if (svg.Contains("-baseline=", StringComparison.Ordinal) || svg.Contains(" dy=", StringComparison.Ordinal))
+			{
+				problems.Add($"{name}: it has a baseline attribute or a dy");
+			}
+
+			var texts = Count(svg, "<text ") + Count(svg, "<text>");
+			if (Count(svg, " font-family=\"Liberation Sans\"") != texts || Count(svg, " font-family=") != texts)
+			{
+				problems.Add($"{name}: its {texts} texts do not each name Liberation Sans alone");
+			}
 		}
 
 		Verify(() => drawn > 0);
 		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+	}
+
+	private static int Count(string text, string value)
+	{
+		var count = 0;
+		for (var at = text.IndexOf(value, StringComparison.Ordinal); at >= 0; at = text.IndexOf(value, at + value.Length, StringComparison.Ordinal))
+		{
+			count++;
+		}
+
+		return count;
 	}
 }

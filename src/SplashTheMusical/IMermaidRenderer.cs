@@ -20,4 +20,19 @@ public interface IMermaidRenderer
 		IBufferWriter<byte> utf8Destination,
 		RenderOptions? options = null,
 		CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// The styles a render of <paramref name="document"/> with <paramref name="options"/> uses, from the style cache or
+	/// resolved and added to it. A host passes them to later renders in <see cref="RenderOptions.Styles"/>.
+	/// </summary>
+	/// <exception cref="NotSupportedException">No diagram module draws the document's <see cref="MermaidDocument.DiagramType"/>.</exception>
+	/// <exception cref="MermaidParseException">A theme variable is a colour mermaid.js cannot read, so it draws nothing.</exception>
+	MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null);
+
+	/// <summary>The styles of a diagram of <paramref name="diagramType"/> that sets no config of its own.</summary>
+	/// <param name="diagramType">The id of mermaid.js's detector, such as <c>flowchart-v2</c> or <c>pie</c>, which <see cref="MermaidDocument.DiagramType"/> gives.</param>
+	/// <param name="options">The options of the renders, of which <see cref="RenderOptions.SiteConfig"/> is read.</param>
+	/// <exception cref="NotSupportedException">No diagram module draws <paramref name="diagramType"/>.</exception>
+	/// <exception cref="MermaidParseException">A theme variable is a colour mermaid.js cannot read, so it draws nothing.</exception>
+	MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null);
 }

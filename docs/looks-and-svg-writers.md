@@ -1,8 +1,8 @@
 # Looks and SVG writers
 
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
-reverse. Steps 1 to 3 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles and its
-arrowheads.
+reverse. Steps 1 to 4 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
+arrowheads, and its text baselines in one font family.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -170,8 +170,22 @@ instead, and writes none of the three:
   as SVG says.
 - `dominant-baseline: central` moves the baseline down by half of ascent minus descent. `ITextMeasurer` gives both in
   `TextMetrics`.
-- `dominant-baseline: middle` moves it down by half the x-height. `TextMetrics` has no x-height today.
+- `dominant-baseline: middle` moves it down by half the x-height, which `TextMetrics.XHeight` gives.
   [Decision 4](#decisions) covers it.
+
+Step 4 built this as `TextPlacement`. Chromium, read with `getExtentOfChar` in
+`tests/SplashTheMusical.Tests/Fixtures/Text`, rounds the ascent A and the descent D to whole pixels. It moves the
+baseline down by A for `text-before-edge`, 0.8 A for `hanging`, (A - D) / 2 for `central`, A / 2 for `mathematical` and
+half the x-height for `middle`, and up by D for `ideographic` and `text-after-edge`. It draws `text-top`, `text-bottom`
+and an unknown value as `auto`. An element's `alignment-baseline` wins over the `dominant-baseline` it inherits, as on
+C4's `tspan` with `mathematical` under a `text` with `middle`. A `tspan`'s own `y` or `dy` replaces its text's for the
+first character, and a `y` on a `tspan` keeps the text's `dy`. Chromium paints a line on its baseline rounded to a
+whole pixel, and for a `tspan`'s characters it rounds before it shifts, so the writer does the same there. That moved
+61 sequence cases, whose participant labels sit at `y` values ending in .5, over the same-picture floor.
+
+The probe of step 4 found one more difference: flutter_svg 2.3.0 moves a `tspan` inside a `tspan` by its transforms
+twice, so C4's labels, a `tspan` per word inside a `tspan` per line, were drawn far from their shapes. The attribute
+output writes such an inner `tspan` as its text, and throws on one that carries a style of its own.
 
 ### Fonts
 
@@ -182,11 +196,10 @@ narrower than the boxes STM sized for them.
 AgentDriver bundles Liberation Sans, which is under the SIL Open Font License 1.1 in `tools/oracle/fonts/LICENSE`, and
 registers it under the family `SvgOutput.FontFamily` names. A host that draws in another font builds an
 `ITextMeasurer` for that font with `FontFileTextMeasurer.FromBytes` or `FromStreams`, from the bytes of one font file
-per face, and names the same family in the config's `fontFamily`. With `SvgOutput.Attributes`, the stylesheet's
-`font-family` rules then write that family on the `svg` and on each label's `g`, which its `text` inherits, as the
-README shows. Step 4 moves the family to `SvgOutput.FontFamily` and writes it on every `text`. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
+per face, and names the same family in `SvgOutput.FontFamily`, which the attribute output writes on every `text`, as
+the README shows. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
 or the `kern` table, and the line box of `hhea` or `OS/2`, so TrueType and CFF fonts both work. A variable font is
-measured at its default instance. It reads the x-height of `OS/2` too, which step 4 gives `TextMetrics`. Built from the
+measured at its default instance. It reads the x-height of `OS/2` too, which it gives in `TextMetrics.XHeight`. Built from the
 Liberation Sans files, it measures what `FontTableTextMeasurer` measures.
 
 Flutter takes one family name. A CSS list such as `"trebuchet ms", verdana, arial, sans-serif`, which the sequence
@@ -302,8 +315,10 @@ after step 5, in the mermaid.js look.
   corpus. The same-picture run covers the corpus's rules.
 - The direction at the end of a closed subpath is the bisector SVG gives. No fixture case checks it, because
   `getPointAtLength` does not show it, and the two marked corpus paths that end with `Z` have no length.
-- Baseline folding is not built. The sequence diagram of the probe shows the offsets it has to remove.
-- The probe drew three diagrams. Step 4 draws 20 of each type.
+- Baseline folding is held to Chromium at a scale of 1. Chromium rounds the ascent and descent in device pixels, so at
+  another scale its baselines move by up to half a device pixel, and flutter_svg draws a baseline up to 1 px lower.
+- The probe drew three diagrams. Step 4 drew 20 accepted cases of each type STM draws, all 7 of `info`, which
+  `tools/flutter-svg-probe/cases.txt` names.
 - No run compared a Flutter app's picture with Chromium's pixel by pixel. The same-picture test compares the two
   outputs in Chromium, and the allowlist holds the attribute output to what `flutter_svg` draws.
 

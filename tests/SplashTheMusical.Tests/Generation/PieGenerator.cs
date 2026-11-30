@@ -6,15 +6,16 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// Random pie charts: <c>showData</c>, a title, the accessibility statements and sections, some of them with the same
 /// label. Labels have quotes, backslashes, line breaks and entity codes, which the writer escapes or keeps, and no
-/// HTML tag but <c>&lt;br&gt;</c>, because mermaid.js rewrites a tag's attributes before it parses. Values are whole,
-/// decimal, zero, and large and small enough that JavaScript writes them with an exponent.
+/// HTML tag but <c>&lt;br&gt;</c>, because mermaid.js rewrites a tag's attributes before it parses. A label with
+/// <c>%%</c> loses every <c>%</c>, because <c>removeDirectives</c> takes <c>%%{</c> and the text after it out. Values
+/// are whole, decimal, zero, and large and small enough that JavaScript writes them with an exponent.
 /// </summary>
 public static class PieGenerator
 {
 	private static readonly Gen<string> Line = GenText.Line.Select(GenText.Folded);
 
 	private static readonly Gen<string> Label = Gen.Frequency(
-		(8, GenText.Label.Select(GenText.WithoutTags)),
+		(8, GenText.Label.Select(GenText.WithoutTags).Select(WithoutDirectives)),
 		(1, Gen.Const("")),
 		(1, Gen.OneOf(Gen.Const("Dogs"), Gen.Const("Cats"))));
 
@@ -39,4 +40,7 @@ public static class PieGenerator
 				AccessibilityDescription = accDescr,
 				Sections = sections,
 			});
+
+	private static string WithoutDirectives(string label) =>
+		label.Contains("%%", StringComparison.Ordinal) ? GenText.Without(label, "%") : label;
 }

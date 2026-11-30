@@ -35,9 +35,10 @@ mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the n
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
-mise run same-picture [cases]  # fail when STM's attribute output of a case in scope draws other than its stylesheet output in Chromium
+mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
+mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
@@ -136,14 +137,22 @@ which fails unless `SvgSanitizer.SanitizeRendererOutput` returns the output unch
 mermaid.js's stylesheet. In `SvgOutput.Attributes`, which [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
 designs for flutter_svg, `SvgWriter` writes no `style` element. It holds each start tag until its first child, text or
 end, and `AttributeStyles` matches the element against the `CssRule`s with `CompiledSelector` and writes what the
-cascade gives as presentation attributes. That mode throws outside `SvgValues.AttributeOutputElements` and
-`AttributeOutputAttributes`, writes no `filter`, and writes a nested `svg` as a clipped `g`. It writes no `marker`:
+cascade gives as presentation attributes. That mode takes only the names of `SvgValues.AttributeOutputElements` and
+`AttributeOutputAttributes`, and of `AttributeOutputFoldedElements` and `AttributeOutputFoldedAttributes`, which it
+reads and does not write, and it writes only those of the first two. It writes no `filter`, and writes a nested `svg`
+as a clipped `g`. It writes no `marker`:
 it keeps each one as a `RecordedMarker`, and after a `path`, `line` or `polyline` with `marker-start` or `marker-end`
 writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to the marker's viewport. It refuses
-`marker-mid`. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
+`marker-mid`. It writes no `dominant-baseline`, `alignment-baseline` or `dy` on text: `TextPlacement` moves each
+`text` and `tspan` to the `y` of its alphabetic baseline with the metrics of the render's `ITextMeasurer`, including
+`TextMetrics.XHeight`, and writes `SvgOutput.FontFamily` on every `text` and `font-family` nowhere else. A `tspan`
+inside a `tspan`, which flutter_svg moves by its transforms twice, is written as its text, and one that carries a
+style of its own throws. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
 `tests/SplashTheMusical.Tests/Fixtures/Cascade`, `MarkerTests` compares the ends with Chromium's in
-`Fixtures/Markers`, which `mise run marker-fixture` rewrites, and `mise run same-picture` compares the two outputs'
-rasters.
+`Fixtures/Markers`, which `mise run marker-fixture` rewrites, `TextBaselineTests` compares the baselines with
+Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise run same-picture` compares the two
+outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases.txt` names 20 accepted cases of each type STM
+draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
 
 The core reads XML only with `SvgMarkup` in `src/SplashTheMusical/Rendering`, which `SvgSanitizer` and `IconContent`
 share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the core uses neither. `SvgMarkup`
@@ -155,11 +164,15 @@ accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can 
 `StmBenchmarks.Measured`, and `mise run bench` writes them. `docs/benchmarks/stm.md` holds the committed run.
 `BudgetTests` fails when a committed `parse` row is slower or allocates more than Mermaider's row in
 `docs/benchmarks/mermaider-baseline.md`. CI's `benchmarks` job runs both on one macOS runner, fails when STM's parse rows
-are over that run's Mermaider rows, and uploads the two files as its `benchmarks` artifact. Its `budget --remeasure`
-measures a row that is slower again, STM's and Mermaider's back to back for that case, stage and job through
-`STM_BENCH_PARAMETERS`, and fails only when it is still slower, because a shared runner can slow one benchmark process
-for its whole run. A row that allocates more fails at once. The committed files come
-from that artifact, because a local machine runs other work while it measures.
+are over that run's Mermaider rows, and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
+judges the time of every held row with `PairedRuns`, not with the two files, because a shared runner can run one
+benchmark process 30% slower than another for its whole run. `PairedRuns` publishes
+`tests/SplashTheMusical.Benchmarks.Paired` once framework-dependent for `JIT` and once with native AOT for `AOT`.
+Its `PairedTiming` times STM and Mermaider on a case in 300 alternating rounds of 5 ms, in a process of its own for each
+row as BenchmarkDotNet's, and the row fails
+when the median of the rounds' ratios of STM's time to Mermaider's is over 1. A row that allocates more than the file's
+Mermaider row fails at once. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
+files come from that artifact, because a local machine runs other work while it measures.
 
 Nothing compares the binaries' sizes with a committed value, because they grow with each feature. Each runner of CI's
 `build` job writes the sizes of `SplashTheMusical.dll` and its AOT `stm` to the job summary with
@@ -238,9 +251,12 @@ from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a `LayeredInput` and returns a
 `LayeredLayout`, or throws `LayeredException`. Each stage is a static class that reads and writes a `LayeredGraph`.
 `ConnectedComponents` is S0, `CycleBreaking` S1 and `Layering` S2, which ranks with the dagre port's `NetworkSimplex`.
+`Ordering` is S3. It gives each long edge a dummy per layer it crosses in `LayeredGraph.Dummies`, and fills
+`LayeredGraph.Layers` with barycenter sweeps and the bilayer crossing count of Barth, Jünger and Mutzel.
 `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge until the rollout steps add the
 stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf until S9 gives border
-points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2. `ElkLayeredInput` in `tests/SplashTheMusical.Conformance` builds the
+points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2, and
+`LayeredOrderingTests` those of S3. `ElkLayeredInput` in `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
 reached, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
@@ -305,6 +321,15 @@ against the oracle's `type` fact of every accepted corpus case. `StmFactsProvide
 so a new module changes the ledgers, `docs/parity` and `corpus/l4`. `PublicApiTests` fails when the
 public API differs from `docs/api/SplashTheMusical.txt`, which `mise run api` rewrites.
 
+A render reads what does not depend on the diagram from a `MermaidStyles`, through `DiagramRenderContext.Styles`. It
+holds the resolved config for one `MermaidStyleKey`: the diagram type, the site config, the theme provider and the
+config `PreambleConfig.Resolve` gives the document. `Mermaid` gets it from `RenderOptions.Styles` when the key is
+equal, and otherwise from its `IMermaidStyleCache`, by default a `MermaidStyleCache` of its own. `ConfigSite` computes
+what `ConfigMerge.Initialize` gives a site config once, and the site's theme only when a diagram uses it.
+`StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache, and the one in `tests/SplashTheMusical.Conformance`
+draws every corpus case with and without it. [docs/render-performance.md](docs/render-performance.md) records the
+design.
+
 The documentation site is VitePress in `site`, and [site/README.md](site/README.md) describes it. `mise run site-dev`
 serves it, `mise run site-build` builds it and `mise run site-test` tests `tools/site`. Its comparison section shows
 mermaid.js's and STM's raster of every corpus case with their L4 score and the history of each case. On a push to main,
@@ -359,7 +384,9 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.
 - No reflection, no `dynamic`, no `Activator` and no runtime code generation.
 - No global mutable state. Lookup tables are static read-only data, and diagram modules are listed explicitly.
-  Buffers that calls reuse live in a `MermaidBufferPool`, an explicit object a `Mermaid` is given or makes, and
+  A cache object that holds only results of pure functions of immutable inputs, and publishes each entry atomically,
+  is one of the two allowed forms of shared mutable state, as `MermaidStyleCache` and `ConfigSite` are. The other is a
+  `MermaidBufferPool`, where the buffers that calls reuse live: an explicit object a `Mermaid` is given or makes, and
   `Mermaid.Default` owns a default one. Nothing else in STM keeps buffers between calls. A parser may rent an array
   from `ArrayPool<T>.Shared` for the span of one method, as `PooledList` does, and give it back before it returns.
 - Package versions live only in `Directory.Packages.props`. A `PackageReference` never carries a `Version`.

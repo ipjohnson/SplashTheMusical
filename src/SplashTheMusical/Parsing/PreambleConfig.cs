@@ -7,9 +7,17 @@ namespace SplashTheMusical.Parsing;
 /// </summary>
 internal static class PreambleConfig
 {
+	/// <summary>The config of a document without front matter config, <c>displayMode</c> or directives: an empty mapping.</summary>
+	public static readonly MermaidValue None = MermaidValue.FromEntries([]);
+
 	/// <summary>The merged config. <paramref name="diagramType"/> is the id of mermaid.js's detector, such as <c>flowchart-v2</c>.</summary>
 	public static MermaidValue Resolve(MermaidDocument document, string diagramType)
 	{
+		if (document.FrontMatterConfig is not { Kind: MermaidValueKind.Mapping } && document.DisplayMode is null && document.Directives.Count == 0)
+		{
+			return None;
+		}
+
 		var config = new OrderedDictionary<string, MermaidValue>();
 		if (document.FrontMatterConfig is { Kind: MermaidValueKind.Mapping } frontMatter)
 		{

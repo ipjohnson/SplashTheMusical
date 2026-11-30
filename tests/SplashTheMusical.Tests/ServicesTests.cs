@@ -130,6 +130,20 @@ public class ServicesTests
 	}
 
 	[Test]
+	public void AHostStyleCacheReplacesTheDefault()
+	{
+		var cache = new MermaidStyleCache();
+		using var provider = Build(services => services.AddSplashTheMusical());
+		using var hosted = Build(services => services.AddSingleton<IMermaidStyleCache>(cache).AddSplashTheMusical());
+
+		provider.GetRequiredService<IMermaidStyleCache>().Should().BeOfType<MermaidStyleCache>().And.NotBeSameAs(cache);
+		hosted.GetRequiredService<IMermaid>().RenderSvg("info");
+
+		hosted.GetRequiredService<IMermaidStyleCache>().Should().BeSameAs(cache);
+		cache.Count.Should().Be(1);
+	}
+
+	[Test]
 	public void AHostMermaidOptionsReplacesTheSteps()
 	{
 		var host = new MermaidOptions { LockedKeys = ["theme"] };
