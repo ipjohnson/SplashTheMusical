@@ -1,0 +1,19 @@
+layout	1
+node	x	root	60	100
+node	a	root	60	40
+node	p	root	60	40
+node	b	root	60	40
+edge	e2	root	p	x
+edge	e3	root	x	b
+edge	e0	root	p	a
+edge	e1	root	a	b
+layout	2
+node	a	root	60	40
+node	b	root	60	40
+node	c	root	60	40
+node	d	root	60	40
+node	e	root	60	40
+edge	e0	root	a	c
+edge	e1	root	a	d
+edge	e2	root	a	e
+edge	e3	root	b	e

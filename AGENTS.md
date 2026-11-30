@@ -235,10 +235,13 @@ The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a
 `ConnectedComponents` is S0, `CycleBreaking` S1 and `Layering` S2, which ranks with the dagre port's `NetworkSimplex`.
 `Ordering` is S3. It gives each long edge a dummy per layer it crosses in `LayeredGraph.Dummies`, and fills
 `LayeredGraph.Layers` with barycenter sweeps and the bilayer crossing count of Barth, Jünger and Mutzel.
+`Placement` is S5. It places the layers' vertices across the layout direction with balanced Brandes–Köpf on the edges'
+ends, and along it with gaps that grow by the tracks of jogging edges and by head and tail labels.
 `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge until the rollout steps add the
 stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf until S9 gives border
-points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2, and
-`LayeredOrderingTests` those of S3. `ElkLayeredInput` in `tests/SplashTheMusical.Conformance` builds the
+points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2,
+`LayeredOrderingTests` those of S3 and `LayeredPlacementTests` those of S5. `ElkLayeredInput` in
+`tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
 reached, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
