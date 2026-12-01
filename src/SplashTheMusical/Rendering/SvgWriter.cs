@@ -48,11 +48,11 @@ public sealed class SvgWriter
 	private readonly IBufferWriter<byte> _output;
 	private static readonly SvgName Image = SvgName.Of("image");
 
-	private SvgName[] _elements = new SvgName[16];
-	private SvgName[] _attributes = new SvgName[16];
+	private SvgName[] _elements;
+	private SvgName[] _attributes;
 
 	// The characters of the value an SvgValueHandler writes.
-	private char[] _value = [];
+	private char[] _value;
 	private int _depth;
 	private int _attributeCount;
 	private bool _startTagOpen;
@@ -64,15 +64,23 @@ public sealed class SvgWriter
 	private List<int>? _holes;
 
 	public SvgWriter(IBufferWriter<byte> output)
+		: this(output, scratch: null)
+	{
+	}
+
+	private SvgWriter(IBufferWriter<byte> output, RenderScratch? scratch)
 	{
 		ArgumentNullException.ThrowIfNull(output);
 		_output = output;
+		_elements = scratch?.SvgElements ?? new SvgName[16];
+		_attributes = scratch?.SvgAttributes ?? new SvgName[16];
+		_value = scratch?.SvgValue ?? [];
 	}
 
 	/// <param name="measurer">The measurer of the render, whose metrics place text in the attribute output. The default measurer when null.</param>
 	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
 	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null)
-		: this(output)
+		: this(output, scratch)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
 		if (svgOutput.PresentationAttributes)
@@ -84,13 +92,6 @@ public sealed class SvgWriter
 			{
 				scratch.Attributes = state;
 			}
-		}
-
-		if (scratch is not null)
-		{
-			_elements = scratch.SvgElements;
-			_attributes = scratch.SvgAttributes;
-			_value = scratch.SvgValue;
 		}
 	}
 

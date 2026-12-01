@@ -179,8 +179,8 @@ internal sealed class FlowchartMeasure
 		};
 		var vertex = node.Vertex;
 		var imageSide = vertex?.AssetHeight ?? vertex?.AssetWidth ?? DefaultImageSide;
-		draw ??= (NodeShapes.Find(node.Shape) ?? NodeShapes.Find("squareRect")!).Draw;
-		var geometry = draw(new ShapeNode
+		var shape = draw is null ? NodeShapes.Find(node.Shape) ?? NodeShapes.Find("squareRect")! : null;
+		var shapeNode = new ShapeNode
 		{
 			Width = width,
 			Height = height,
@@ -205,7 +205,8 @@ internal sealed class FlowchartMeasure
 			Colors = _colors,
 			HtmlLabels = NodeHtmlLabels,
 			FlowchartHtmlLabels = _flowchartHtmlLabels,
-		});
+		};
+		var geometry = shape is not null ? shape.Draw(shapeNode) : draw!(shapeNode);
 		node.Geometry = geometry;
 		node.LabelBox = geometry.Label is null ? null : measurer.Box;
 		node.Width = geometry.Width;
@@ -360,17 +361,32 @@ internal sealed class FlowchartMeasure
 	/// </summary>
 	private static bool NoWrap(FlowNode node)
 	{
-		string? value = null;
-		foreach (var style in node.CssCompiledStyles.Concat(node.CssStyles))
+		var noWrap = false;
+		foreach (var styles in (ReadOnlySpan<IReadOnlyList<string>>)[node.CssCompiledStyles, node.CssStyles])
 		{
-			var parts = style.Split(':');
-			if (parts[0].Trim() == "white-space")
+			for (var i = 0; i < styles.Count; i++)
 			{
-				value = parts.Length > 1 ? parts[1].Trim().TrimEnd(';').Trim() : null;
+				// The value is the text between the first and the second colon, as split(':')[1] gives it.
+				var style = styles[i].AsSpan();
+				var colon = style.IndexOf(':');
+				if ((colon < 0 ? style : style[..colon]).Trim() is not "white-space")
+				{
+					continue;
+				}
+
+				if (colon < 0)
+				{
+					noWrap = false;
+					continue;
+				}
+
+				var value = style[(colon + 1)..];
+				var next = value.IndexOf(':');
+				noWrap = (next < 0 ? value : value[..next]).Trim().TrimEnd(';').Trim() is "nowrap";
 			}
 		}
 
-		return value == "nowrap";
+		return noWrap;
 	}
 
 	/// <summary><c>labelHelper</c>'s measurement of a node's label at the width the shape sets.</summary>

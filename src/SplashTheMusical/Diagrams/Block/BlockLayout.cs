@@ -85,6 +85,8 @@ internal static class BlockLayoutStep
 		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, nodeLabels: (double.PositiveInfinity, 0), checkpoint: context.Checkpoint);
 		var blocks = PreOrder(db.Blocks);
 
+		// getNodeFromBlock gives the same node to both draws, and the second draw sets all the first set.
+		var nodes = new Dictionary<BlockDbBlock, FlowNode>(ReferenceEqualityComparer.Instance);
 		foreach (var block in blocks)
 		{
 			context.Checkpoint.Check();
@@ -94,6 +96,7 @@ internal static class BlockLayoutStep
 			}
 
 			var node = Node(block, db, nodePadding);
+			nodes[block] = node;
 			Draw(measure, node, block, null, positioned: false);
 			if (db.Block(block.Id) is { } registered)
 			{
@@ -115,7 +118,7 @@ internal static class BlockLayoutStep
 				continue;
 			}
 
-			var node = Node(block, db, nodePadding);
+			var node = nodes.GetValueOrDefault(block) ?? Node(block, db, nodePadding);
 			Draw(measure, node, block, block.Size, positioned: true);
 			node.X = block.Size?.X ?? 0;
 			node.Y = block.Size?.Y ?? 0;
