@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime;
 
 namespace SplashTheMusical.Benchmarks.Paired;
 
@@ -8,7 +9,14 @@ namespace SplashTheMusical.Benchmarks.Paired;
 /// <param name="StmNanoseconds">The median over the rounds of STM's time per call.</param>
 /// <param name="MermaiderNanoseconds">The median over the rounds of Mermaider's time per call.</param>
 /// <param name="Ratio">The median over the rounds of STM's time divided by Mermaider's time in the same round.</param>
-public sealed record PairedResult(int Rounds, int Calls, double StmNanoseconds, double MermaiderNanoseconds, double Ratio);
+public sealed record PairedResult(int Rounds, int Calls, double StmNanoseconds, double MermaiderNanoseconds, double Ratio)
+{
+	/// <summary>How long the warmup ran.</summary>
+	public double WarmupNanoseconds { get; init; }
+
+	/// <summary>The methods the JIT compiled during the measured rounds, which a settled warmup keeps at or near 0.</summary>
+	public long CompiledDuringRounds { get; init; }
+}
 
 /// <summary>
 /// Times two calls in one process, in alternating rounds. A shared runner can run a whole process slower, or slow it for
@@ -17,25 +25,55 @@ public sealed record PairedResult(int Rounds, int Calls, double StmNanoseconds, 
 /// </summary>
 public static class PairedTiming
 {
+	/// <summary>How long the JIT compiles nothing before the warmup may end.</summary>
+	public static readonly TimeSpan JitQuiet = TimeSpan.FromSeconds(1);
+
+	/// <summary>The longest warmup, when the JIT never stays quiet for <see cref="JitQuiet"/>.</summary>
+	public static readonly TimeSpan MaxWarmup = TimeSpan.FromSeconds(20);
+
 	/// <summary>Warms both calls up, then measures <paramref name="rounds"/> rounds of about <paramref name="round"/> each.</summary>
-	/// <param name="warmup">How long both calls run, alternating, before the rounds. JIT code needs seconds to reach tier 1.</param>
+	/// <param name="warmup">
+	/// The shortest time both calls run, alternating, before the rounds. The warmup goes on until the JIT has compiled
+	/// nothing for <see cref="JitQuiet"/>, at most <see cref="MaxWarmup"/>, because a busy runner can leave a side's code at
+	/// tier 0 well past a fixed warmup, and that side then times several times slower for the whole row.
+	/// </param>
 	/// <param name="round">The length of a round, both sides together. Each side runs as many calls as fill half of it.</param>
 	/// <param name="nanoseconds">The clock, in nanoseconds from any start. <see cref="Stopwatch"/>'s when null.</param>
-	public static PairedResult Measure(Func<object?> stm, Func<object?> mermaider, TimeSpan warmup, int rounds, TimeSpan round, Func<double>? nanoseconds = null)
+	/// <param name="compiledMethods">The methods the JIT has compiled so far. <see cref="JitInfo.GetCompiledMethodCount"/> when null.</param>
+	public static PairedResult Measure(Func<object?> stm, Func<object?> mermaider, TimeSpan warmup, int rounds, TimeSpan round, Func<double>? nanoseconds = null, Func<long>? compiledMethods = null)
 	{
 		var now = nanoseconds ?? StopwatchNanoseconds;
+		var compiled = compiledMethods ?? (() => JitInfo.GetCompiledMethodCount());
 		var start = now();
-		while (now() - start < warmup.TotalNanoseconds)
+		var count = compiled();
+		var lastCompile = start;
+		while (true)
 		{
 			GC.KeepAlive(stm());
 			GC.KeepAlive(mermaider());
+			var time = now();
+			var next = compiled();
+			if (next != count)
+			{
+				count = next;
+				lastCompile = time;
+			}
+
+			if (time - start >= MaxWarmup.TotalNanoseconds
+				|| (time - start >= warmup.TotalNanoseconds && time - lastCompile >= JitQuiet.TotalNanoseconds))
+			{
+				break;
+			}
 		}
+
+		var warmupNanoseconds = now() - start;
 
 		var slower = Math.Max(PerCall(stm, now), PerCall(mermaider, now));
 		var calls = (int)Math.Clamp(round.TotalNanoseconds / 2 / slower, 1, int.MaxValue);
 		var stmTimes = new double[rounds];
 		var mermaiderTimes = new double[rounds];
 		var ratios = new double[rounds];
+		var compiledBefore = compiled();
 		for (var i = 0; i < rounds; i++)
 		{
 			// The order alternates, so that a slowdown that grows or fades during a round favours neither side.
@@ -53,7 +91,12 @@ public static class PairedTiming
 			ratios[i] = stmTimes[i] / mermaiderTimes[i];
 		}
 
-		return new PairedResult(rounds, calls, Median(stmTimes), Median(mermaiderTimes), Median(ratios));
+		var compiledDuringRounds = compiled() - compiledBefore;
+		return new PairedResult(rounds, calls, Median(stmTimes), Median(mermaiderTimes), Median(ratios))
+		{
+			WarmupNanoseconds = warmupNanoseconds,
+			CompiledDuringRounds = compiledDuringRounds,
+		};
 	}
 
 	/// <summary>The median of the values, the mean of the middle two when there is an even number.</summary>

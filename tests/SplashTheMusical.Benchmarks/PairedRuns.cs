@@ -19,7 +19,10 @@ public static class PairedRuns
 	/// <summary>The length of a round, both sides together, in milliseconds.</summary>
 	public const int RoundMilliseconds = 5;
 
-	/// <summary>The warmup of each row under JIT, long enough for its code to reach tier 1, as <see cref="Runs.JitWarmupCount"/> is.</summary>
+	/// <summary>
+	/// The shortest warmup of each row under JIT. The paired program warms up on until the JIT has compiled nothing for a
+	/// second, because on a busy runner the code of a row can take several times this to reach tier 1.
+	/// </summary>
 	public const int JitWarmupMilliseconds = 3000;
 
 	/// <summary>The warmup of each row under AOT.</summary>

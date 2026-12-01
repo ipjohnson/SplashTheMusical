@@ -228,7 +228,7 @@ judges every held row with `PairedRuns`, not with the two files, because a share
 benchmark process 30% slower than another for its whole run. `PairedRuns` publishes
 `tests/SplashTheMusical.Benchmarks.Paired` once framework-dependent for `JIT` and once with native AOT for `AOT`.
 Its `PairedTiming` times STM and Mermaider on a case in 300 alternating rounds of 5 ms, in a process of its own for each
-row as BenchmarkDotNet's, and the row fails
+row as BenchmarkDotNet's, after a warmup that lasts until the JIT has compiled nothing for `PairedTiming.JitQuiet`, and the row fails
 when the median of the rounds' ratios of STM's time to Mermaider's is over 1. It also counts the bytes one call of each
 allocates, exactly, and a row that allocates a byte more than Mermaider's fails at once. Its `render-attributes` stage
 times the attribute output against STM's own `render`. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed

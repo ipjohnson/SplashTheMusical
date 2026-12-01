@@ -78,6 +78,8 @@ foreach (var (parameter, file) in pairs)
 	}
 
 	var result = PairedTiming.Measure(stm, mermaider, warmup, rounds, round);
+	Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+		$"{parameter}: warmup {result.WarmupNanoseconds / 1e6:F0} ms, {result.CompiledDuringRounds} methods compiled during the rounds"));
 	var stmBytes = PairedTiming.Bytes(stm);
 	var mermaiderBytes = PairedTiming.Bytes(mermaider);
 	Console.WriteLine(string.Create(CultureInfo.InvariantCulture,

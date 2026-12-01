@@ -894,12 +894,34 @@ AOT block-large at 0.95. These rows were over or near 1:
 | AOT | block-large | 0.948 |
 | JIT | c4-large | 0.914 |
 
-The list's limits are those ratios. A listed row fails above its ratio by more than `Budget.Noise`, 10%. It also
-fails when it is more than 10% under 1, below 0.909, because then its line must go. An unlisted row fails over 1. So a
-row under 1 is listed when it is closer to 1 than to 0.909, and left out when it is closer to 0.909. That keeps the
-wider of its two margins. The list holds the first seven rows of the table, and leaves out JIT c4-medium, AOT
-block-large and JIT c4-large. Over ten processes the paired ratio of one row stayed within 4%. The fourth step's runs
-moved by up to 0.1 at a load of 20 to 40.
+The next run, 46734480676, on the same code, repeated the AOT ratios within 3% and moved the JIT ones by up to 0.49:
+JIT xychart-small went from 0.742 to 1.232, xychart-large from 0.668 to 1.017, gantt-large from 1.009 to 0.595 and
+class-large from 0.512 to 0.825. The parse rows moved by 0.05 at most. The JIT side was still compiling. The paired
+program warmed each row up for a fixed 3 s, and in one row xychart-small's STM time per call was 5.6 times its time in
+the other run, about the gap between tier-0 and tier-1 code. Measured with `JitInfo.GetCompiledMethodCount`, the JIT
+went on compiling for 5 to 17 s on the M3 Pro at a load of 14 to 23. So `PairedTiming.Measure` now warms up for at
+least the given time and on until the JIT has compiled nothing for `PairedTiming.JitQuiet`, 1 s, at most
+`PairedTiming.MaxWarmup`, 20 s, and the program prints the warmup and the methods compiled during the rounds on its
+error output. Under AOT the count stays at 0, so the warmup is 1 s.
+
+Two passes of every JIT parse and render row on the M3 Pro, each row in a process of its own, then agreed within 0.07,
+and the three rows closest to 1 within 0.02:
+
+| Case | First pass | Second pass |
+|---|---:|---:|
+| state-large | 1.081 | 1.069 |
+| xychart-small | 1.050 | 1.035 |
+| block-large | 0.961 | 0.969 |
+| state-medium parse | 0.846 | 0.811 |
+| gantt-large | 0.781 | 0.781 |
+| state-medium | 0.761 | 0.751 |
+| state-small | 0.641 | 0.608 |
+
+A listed row fails above its limit by more than `Budget.Noise`, 10%. It also fails when it is more than 10% under 1,
+below 0.909, because then its line must go. An unlisted row fails over 1. So a row under 1 is listed when it is closer
+to 1 than to 0.909, and left out when it is closer to 0.909, which keeps the wider of its two margins. The list holds
+JIT state-large, xychart-small and block-large at the higher of the two passes, and AOT xychart-small and state-large
+at CI's ratio. JIT state-medium, gantt-large and state-small, which the fixed warmup had put near 1, are off it.
 
 `render-attributes` is held to `Budget.AttributeTimeFactor`, 6, times its `render`, and to no more bytes. The same
 paired run put the 78 rows at 1.2 to 4.8 times their render, with a median of 2.0. The slowest were AOT class-medium at
