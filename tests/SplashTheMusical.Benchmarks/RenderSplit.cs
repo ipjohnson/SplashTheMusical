@@ -97,7 +97,8 @@ internal static class RenderSplit
 			{
 				module.Layout(document, Context());
 				scratch.Release();
-			},
+			}
+			,
 			"draw" or "draw-attributes" => () =>
 			{
 				buffer.ResetWrittenCount();
@@ -106,7 +107,8 @@ internal static class RenderSplit
 				module.Render(document, layout, svg, context);
 				svg.EndElement();
 				svg.GiveStacks(attributeScratch);
-			},
+			}
+			,
 			"render" => () => Mermaid.Default.RenderSvg(c.Source),
 			_ => () => Mermaid.Default.Parse(c.Source),
 		};
