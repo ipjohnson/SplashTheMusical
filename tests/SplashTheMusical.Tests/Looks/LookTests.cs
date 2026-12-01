@@ -48,8 +48,10 @@ public class LookTests
 	public void TheLooksRankSpacingSeparatesTheRanks()
 	{
 		var defaultSpacing = Mermaid.Default.ResolveStyles("flowchart-v2").Config.Flowchart.RankSpacing!.Value;
-		var look = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
-		var defaultRanks = WithTestLook.RenderSvg(Flowchart, new RenderOptions { SiteConfig = RankSpacing(defaultSpacing) });
+		// The dagre port reads rankSpacing. mermaid.js's ELK glue gives ELK its own spacing.
+		const string Dagre = "---\nconfig:\n  layout: dagre\n---\n" + Flowchart;
+		var look = SvgDocuments.Checked(WithTestLook.RenderSvg(Dagre));
+		var defaultRanks = WithTestLook.RenderSvg(Dagre, new RenderOptions { SiteConfig = RankSpacing(defaultSpacing) });
 
 		var gap = NodeY(look, "B") - NodeY(look, "A");
 		var defaultGap = NodeY(defaultRanks, "B") - NodeY(defaultRanks, "A");

@@ -26,7 +26,43 @@ public class LayoutCancellationTests
 
 	private const string DagrePort = "SplashTheMusical.Layout.Dagre.";
 
-	private static readonly MermaidDocument Dense = Mermaid.Default.Parse(DenseFlowchart(), new ParseOptions { Limits = ResourceLimits.Unlimited });
+	/// <summary>The layered engine's stage of the ordering.</summary>
+	private const string EngineOrdering = "SplashTheMusical.Layout.Layered.Ordering.";
+
+	private const string Engine = "SplashTheMusical.Layout.Layered.";
+
+	/// <summary>The dense flowchart with <c>layout: dagre</c>, which the dagre port lays out.</summary>
+	private static readonly MermaidDocument Dense = Mermaid.Default.Parse(DenseFlowchart("dagre"), new ParseOptions { Limits = ResourceLimits.Unlimited });
+
+	/// <summary>The dense flowchart at the default <c>layout</c>, which the layered engine lays out.</summary>
+	private static readonly MermaidDocument DenseElk = Mermaid.Default.Parse(DenseFlowchart(null), new ParseOptions { Limits = ResourceLimits.Unlimited });
+
+	[Test]
+	public void ATokenCancelledDuringTheEnginesOrderingThrowsAtTheNextCheckOfTheEngine()
+	{
+		using var source = new CancellationTokenSource();
+		var clock = new PhaseClock(EngineOrdering, _ => source.Cancel());
+
+		var thrown = Throws<OperationCanceledException>(
+			() => Mermaid.Default.RenderSvg(DenseElk, new RenderOptions { Limits = Limits(clock) }, source.Token));
+
+		Verify(() => thrown.CancellationToken == source.Token);
+		Verify(clock.Triggered);
+		Verify(() => clock.ReadsAfterTrigger == 0);
+		Verify(thrown.StackTrace!.Contains(Engine, StringComparison.Ordinal), $"{thrown.StackTrace}");
+	}
+
+	[Test]
+	public void ADeadlineOfAFewMillisecondsStopsTheDiagramInTheEngine()
+	{
+		var clock = new PhaseClock(Engine, c => c.Step = TimeSpan.FromMilliseconds(1));
+		var limits = ResourceLimits.Default with { RenderDeadline = TimeSpan.FromMilliseconds(3), TimeProvider = clock };
+
+		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(DenseElk, new RenderOptions { Limits = limits }));
+
+		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
+		Verify(thrown.StackTrace!.Contains(Engine, StringComparison.Ordinal), $"{thrown.StackTrace}");
+	}
 
 	[Test]
 	public void TheDenseFlowchartHasTheNodesAndEdgesItSays()
@@ -143,7 +179,7 @@ public class LayoutCancellationTests
 	[Test]
 	public void TheNodesOfEveryDagreGraphOfARenderCountTowardsTheLimit()
 	{
-		const string Source = "flowchart TD\n  subgraph S\n    direction LR\n    a --> b --> c\n  end\n  x --> y --> z\n";
+		const string Source = "---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  subgraph S\n    direction LR\n    a --> b --> c\n  end\n  x --> y --> z\n";
 		var document = (FlowchartDocument)Mermaid.Default.Parse(Source);
 		var context = new DiagramRenderContext(
 			MermaidConfig.Resolve(null, document, document.DiagramType),
@@ -270,7 +306,8 @@ public class LayoutCancellationTests
 	/// <see cref="Nodes"/> nodes and <see cref="Edges"/> edges: seven edges into each node after the first, each from one
 	/// of the 16 nodes before it, as <see cref="DagreGraphs"/> keeps its edges between nearby nodes.
 	/// </summary>
-	private static string DenseFlowchart()
+	/// <param name="layout">The <c>layout</c> its front matter sets, or null for none.</param>
+	private static string DenseFlowchart(string? layout)
 	{
 		var state = unchecked(2654435761u * Nodes) | 1;
 		int Next(int bound)
@@ -281,7 +318,7 @@ public class LayoutCancellationTests
 			return (int)(state % (uint)bound);
 		}
 
-		var source = new StringBuilder("flowchart TD\n");
+		var source = new StringBuilder(layout is null ? "" : "---\nconfig:\n  layout: " + layout + "\n---\n").Append("flowchart TD\n");
 		var edges = 0;
 		for (var i = 1; i < Nodes; i++)
 		{

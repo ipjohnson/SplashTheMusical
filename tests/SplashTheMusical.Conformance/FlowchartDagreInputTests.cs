@@ -130,7 +130,8 @@ public class FlowchartDagreInputTests
 
 		var config = MermaidConfig.Resolve(StmFactsProvider.OracleSite, flowchart, flowchart.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
-		var layout = new FlowchartModule(flowchart.DiagramType).Layout(flowchart, context);
+		// The oracle records each case's dagre calls from a second render with layout: dagre.
+		var layout = new FlowchartModule(flowchart.DiagramType).LayoutWithDagre(flowchart, context);
 		return Compare(expected, layout.DagreInputs);
 	}
 
