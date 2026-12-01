@@ -79,9 +79,22 @@ public sealed class FlowchartLayout : DiagramLayout
 
 	private static void Collect(FlowchartDrawing drawing, double dx, double dy, List<FlowchartBox> boxes, List<(FlowchartEdgeDrawing, double, double)> edges)
 	{
+		// The extractor's box is the union of what draws the group: a frame without area, such as an empty subgraph's,
+		// draws nothing, and its title still does.
 		foreach (var cluster in drawing.Clusters)
 		{
-			boxes.Add(new FlowchartBox("group", cluster.Id, cluster.X + dx, cluster.Y + dy, cluster.Width, cluster.Height));
+			var bounds = cluster.Width > 0 && cluster.Height > 0
+				? new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height)
+				: ShapeBounds.None;
+			if (cluster.Label.HasText)
+			{
+				bounds = bounds.Union(new ShapeBounds(cluster.LabelX, cluster.LabelY, cluster.LabelX + cluster.Label.Width, cluster.LabelY + cluster.Label.Height));
+			}
+
+			if (!bounds.IsEmpty)
+			{
+				boxes.Add(new FlowchartBox("group", cluster.Id, bounds.MinX + dx, bounds.MinY + dy, bounds.Width, bounds.Height));
+			}
 		}
 
 		foreach (var edge in drawing.Edges)
@@ -297,9 +310,10 @@ internal sealed class FlowchartEdgeDrawing
 	/// <inheritdoc cref="Start"/>
 	public required string End { get; init; }
 
-	public required string PathData { get; init; }
+	/// <summary>The path's <c>d</c>, which the ELK output's line jumps rewrite after paint.</summary>
+	public required string PathData { get; set; }
 
-	public ShapeBounds PathBounds { get; init; }
+	public ShapeBounds PathBounds { get; set; }
 
 	public required string Classes { get; init; }
 

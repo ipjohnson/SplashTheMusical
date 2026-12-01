@@ -64,14 +64,21 @@ internal sealed class ElkGraph
 
 	/// <summary><c>parentLookupDb.parentById</c>: the group of each node a group holds.</summary>
 	public Dictionary<string, string> ParentById { get; } = new(StringComparer.Ordinal);
+
+	/// <summary><c>data4Layout.nodes</c>: the measured layout nodes, in the layout data's order, which the output step places.</summary>
+	public IReadOnlyList<FlowNode> LayoutNodes { get; init; } = [];
+
+	/// <summary><c>data4Layout.edges</c>: the measured layout edges, in the layout data's order, which the output step routes.</summary>
+	public IReadOnlyList<FlowEdge> LayoutEdges { get; init; } = [];
 }
 
 /// <summary>
 /// mermaid.js 12.3.0's ELK renderer for the types that draw with flowchart's renderer: the measuring of
 /// <c>defaultMeasureLayout</c> with <c>unwrapGroupLabels</c>, and <c>buildElkGraphFromLayoutData</c>, which builds the
-/// graph mermaid.js gives ELK from the layout data.
+/// graph mermaid.js gives ELK from the layout data. <see cref="Draw"/> is the output side, which places what ELK
+/// returned and paints it.
 /// </summary>
-internal sealed class FlowchartElk
+internal sealed partial class FlowchartElk
 {
 	private const string RootId = "root";
 
@@ -380,7 +387,7 @@ internal sealed class FlowchartElk
 	private static ElkGraph Build(List<FlowNode> nodes, List<FlowEdge> edges, Dictionary<FlowEdge, string> texts, string direction, MermaidConfig config, string algorithm)
 	{
 		var elk = config.Elk;
-		var graph = new ElkGraph { Root = CreateRoot(elk, algorithm) };
+		var graph = new ElkGraph { Root = CreateRoot(elk, algorithm), LayoutNodes = nodes, LayoutEdges = edges };
 		graph.Root.LayoutOptions!["elk.direction"] = ElkDirection(direction);
 		AddSubGraphs(nodes, graph);
 		AddVertices(nodes, graph.Root, graph, null);

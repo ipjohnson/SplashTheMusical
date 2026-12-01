@@ -339,6 +339,17 @@ recording but the hand-drawn ones. `ElkInputTests` fails when a case differs tha
 list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
 the first row of each file `mise run stages` writes.
 
+`FlowchartElk.Draw`, in `FlowchartElkOutput.cs`, ports the output side of mermaid's `render.ts`: it places a
+`LayeredLayout` as `applyElkLayoutResult` does, paints it with `FlowchartDagre`'s `InsertCluster`, `NodeDrawing` and
+`SkipIntersectEdge`, and draws crossings with `LineJumps` in `src/SplashTheMusical.Layout/Paths`, the port of
+`lineJump.ts`. `FlowchartModule.LayoutFromElk` draws a flowchart from the layout a function gives its `ElkGraph`, and no
+module calls it until rollout step 12, so `Layout` still draws every flowchart with the dagre port.
+`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart recording from ELK's recorded result
+through it with `ElkDrawing`, compares L0 to L3 with the oracle's, and fails below the share it reached. With
+`STM_ELK_SVG_DIR` it writes the SVGs, which `node tools/oracle/raster.mjs` scores at L4 with `STM_RASTER_CASES` set to
+the recordings, and with `STM_ELK_DRAWING_REPORT` each case's differences. `FlowchartElkOutputTests` and
+`LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
+
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`

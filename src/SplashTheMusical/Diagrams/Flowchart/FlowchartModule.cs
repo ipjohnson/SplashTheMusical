@@ -69,6 +69,35 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 		}
 
+		return Finish(document, context, measure, root, dagre.Inputs);
+	}
+
+	/// <summary>
+	/// <c>draw</c> with mermaid.js's ELK layout: the graph <see cref="Flowchart.FlowchartElk.Input"/> builds is laid out by
+	/// <paramref name="elk"/>, and <see cref="Flowchart.FlowchartElk.Draw"/> places and paints its result as mermaid.js's
+	/// ELK renderer does. Nothing calls it in production yet: <see cref="Layout"/> lays out every flowchart with the
+	/// dagre port until the layered engine reproduces ELK's layouts.
+	/// </summary>
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, in the shape of the layered engine's result.</param>
+	internal FlowchartLayout LayoutFromElk(FlowchartDocument document, DiagramRenderContext context, Func<ElkGraph, Layout.Layered.LayeredLayout> elk)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(elk);
+		var config = context.Config;
+		var flowchart = config.Flowchart;
+		var (measure, nodes, edges, direction) = Data(document, context);
+		var graph = new FlowchartElk(measure).Input(nodes, edges, direction, config);
+		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
+		var root = Flowchart.FlowchartElk.Draw(graph, elk(graph), painter, config);
+		return Finish(document, context, measure, root, []);
+	}
+
+	/// <summary><c>insertTitle</c> and <c>setupViewPortForSVG</c> over a laid out drawing.</summary>
+	private FlowchartLayout Finish(FlowchartDocument document, DiagramRenderContext context, FlowchartMeasure measure, FlowchartDrawing root, IReadOnlyList<DagreInput> dagreInputs)
+	{
+		var config = context.Config;
+		var flowchart = config.Flowchart;
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)
 		{
@@ -96,7 +125,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 			root,
 			title,
 			style,
-			dagre.Inputs,
+			dagreInputs,
 			FlowchartStyles.Classes(document));
 	}
 
