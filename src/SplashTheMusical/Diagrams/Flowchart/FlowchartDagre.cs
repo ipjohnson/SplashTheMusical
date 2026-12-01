@@ -842,6 +842,7 @@ internal sealed class FlowchartDagre
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
 			ColorId = node.Shape is "collapsedGroup" or "classBox" or "erBox" or "requirementBox" ? ColorId(node) : null,
+			Linked = node.Link is not null,
 			Icon = node.Vertex?.Icon,
 			IconColor = node.Vertex?.Icon is null ? null : FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke"),
 			Image = node.Vertex?.Image,

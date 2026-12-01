@@ -603,7 +603,11 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", WithStyleClass(node.Classes, node.StyleClass));
 		svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 		svg.WriteAttribute("data-id", node.Id);
-		svg.WriteAttribute("data-look", style.Look);
+		if (!node.Linked)
+		{
+			svg.WriteAttribute("data-look", style.Look);
+		}
+
 		if (node.ColorId is { } colorId)
 		{
 			svg.WriteAttribute("data-color-id", colorId);

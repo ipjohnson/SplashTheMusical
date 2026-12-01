@@ -191,6 +191,7 @@ internal static class ClassLayoutStep
 				CssStyles = node.Styles,
 				ParentId = ParentOf(node.Parent),
 				ColorIndex = colorIndex++,
+				Link = node.Link,
 				ClassBox = new ClassBoxContent(
 					node.Annotations.Count > 0 ? node.Annotations[0] : null,
 					node.Text,
