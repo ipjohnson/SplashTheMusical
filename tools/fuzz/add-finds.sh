@@ -5,11 +5,9 @@
 #
 #   tools/fuzz/add-finds.sh <finds folder> [issue]
 #
-# It runs tools/oracle/add.mjs, which writes the cases with their oracle files and the corpus README counts, and stops
-# when that adds no case. It then rewrites corpus/l4 from both SVGs of every case, lists each new difference in
-# corpus/ledger/<type>.txt under `bug <issue>`, #286 when no issue is given, and rewrites docs/parity,
-# docs/layered-layout/baseline.md, docs/layered-layout/corpus-survey.md and docs/layered-layout/stages. It changes no
-# committed oracle file of an existing case.
+# It runs tools/oracle/add.mjs, which writes the cases with their oracle files, and stops when that adds no case. It
+# then rewrites corpus/l4 from both SVGs of every case and lists each new difference in corpus/ledger/<type>.txt under
+# `bug <issue>`, #286 when no issue is given. It changes no committed oracle file of an existing case.
 set -Eeuo pipefail
 trap 'echo "add-finds failed at tools/fuzz/add-finds.sh:$LINENO: $BASH_COMMAND" >&2' ERR
 
@@ -49,10 +47,4 @@ node tools/oracle/raster.mjs corpus "$work/oracle-svg" "$work/stm-svg" corpus/l4
 echo "listing the new differences under bug $issue"
 STM_WRITE_LEDGER="$issue" conformance "/*/*/LedgerTests/StmDiffersOnlyWhereTheCommittedLedgersListIt" ledger
 
-echo "rewriting docs/parity and the layered layout reports"
-STM_WRITE_REPORT=1 conformance "/*/*/ParityReportTests/EachCommittedReportIsStmsReport" parity
-STM_WRITE_BASELINE=1 conformance "/*/*/ElkBaselineTests/TheCommittedBaselineIsTheComparersScore" baseline
-STM_WRITE_SURVEY=1 conformance "/*/*/ElkSurveyTests/TheCommittedSurveyIsTheCorpusSurvey" survey
-STM_WRITE_STAGES=1 conformance "/*/*/ElkStageComparerTests/EachCommittedStagesFileIsTheComparersScore" stages
-
-git status --short -- corpus docs
+git status --short -- corpus

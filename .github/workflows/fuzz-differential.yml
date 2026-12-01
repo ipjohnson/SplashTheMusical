@@ -6,9 +6,8 @@
 # request from the branch fuzz/<branch of the run>, which tools/fuzz/pull-request.sh makes:
 #
 # - The corpus job runs tools/fuzz/add-finds.sh, which adds each find as corpus/<type>/fuzz-<name>.mmd with its oracle
-#   files, lists each new difference in its ledger under `bug #286`, and rewrites corpus/l4, docs/parity, the corpus
-#   README counts and the layered layout reports. It can only read, and hands its commit on as the fuzz-pull-request
-#   artifact.
+#   files, lists each new difference in its ledger under `bug #286`, and rewrites corpus/l4. It can only read, and
+#   hands its commit on as the fuzz-pull-request artifact.
 # - The publish job is the only one that may write. It pushes the commit and opens the pull request. While a fuzz pull
 #   request is open, a run adds its finds to that pull request's branch and comments with its report, so there is one
 #   open fuzz pull request at a time.

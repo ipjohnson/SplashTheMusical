@@ -36,12 +36,12 @@ internal sealed record ElkCaseShape(
 	bool HasCycle);
 
 /// <summary>
-/// The survey of docs/layered-layout/corpus-survey.md: which ELK options and graph features the recorded cases use,
+/// The survey <c>mise run elk-survey</c> writes: which ELK options and graph features the recorded cases use,
 /// counted from the committed <c>.elk.txt</c> files.
 /// </summary>
 internal static class ElkSurvey
 {
-	/// <summary>The environment variable that rewrites the committed survey when it is set to any value.</summary>
+	/// <summary>The environment variable that writes the survey to <see cref="FilePath"/> when it is set to any value.</summary>
 	public const string WriteVariable = "STM_WRITE_SURVEY";
 
 	/// <summary>An owner's key with more distinct values than this gets one row instead of one per value.</summary>
@@ -53,7 +53,7 @@ internal static class ElkSurvey
 
 	private static readonly (int Low, int High)[] Buckets = [(0, 0), (1, 5), (6, 10), (11, 20), (21, 50), (51, 100), (101, int.MaxValue)];
 
-	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "corpus-survey.md");
+	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, ".artifacts", "layered-layout", "elk-survey.md");
 
 	/// <summary>Every case of the corpus that has an ELK file with a call a layered layout can take, in ordinal order.</summary>
 	public static IReadOnlyList<ElkSurveyCase> Read(string corpus) =>
@@ -243,11 +243,10 @@ internal static class ElkSurvey
 		);
 		text.Append(
 			CultureInfo.InvariantCulture,
-			$"{Count(cases.Sum(c => c.Records.Count))} ELK calls between them. `mise run elk-survey` writes this file from those files alone, and\n"
+			$"{Count(cases.Sum(c => c.Records.Count))} ELK calls between them. `mise run elk-survey` writes this file from those files alone.\n"
 		);
-		text.Append("`ElkSurveyTests` in `tests/SplashTheMusical.Conformance` fails when it is out of date. The section \"ELK files\" of\n");
-		text.Append("[the oracle README](../../tools/oracle/README.md) describes the recordings. The survey scopes the layered layout\n");
-		text.Append("engine of ipjohnson/SplashTheMusical#25 under [the clean-room rules](clean-room.md).\n\n");
+		text.Append("The section \"ELK files\" of `tools/oracle/README.md` describes the recordings. The survey scopes the layered layout\n");
+		text.Append("engine of ipjohnson/SplashTheMusical#25 under the clean-room rules of `docs/layered-layout/clean-room.md`.\n\n");
 		text.Append("A count of cases counts a case once however many of its calls, nodes or edges qualify. A case with more than one\n");
 		text.Append("call adds the nodes and edges of its calls.\n\n");
 

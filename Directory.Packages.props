@@ -25,7 +25,7 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <!-- The baseline STM is measured against -->
     <PackageVersion Include="Mermaider" Version="0.18.0" />
-    <!-- Mermaider's layout engine, which docs/layered-layout/baseline.md scores against ELK. Keep it at Mermaider's version. -->
+    <!-- Mermaider's layout engine, which mise run baseline scores against ELK. Keep it at Mermaider's version. -->
     <PackageVersion Include="Sugiyama" Version="0.18.0" />
   </ItemGroup>
   <ItemGroup>

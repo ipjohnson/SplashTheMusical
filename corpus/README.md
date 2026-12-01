@@ -40,7 +40,7 @@ of each case of a type, which `mise run raster` writes and [the oracle README](.
 ## Refreshing
 
 ```bash
-mise run corpus <mermaid checkout>   # rewrite the docs, e2e and parser cases, SOURCE.txt and the counts below
+mise run corpus <mermaid checkout>   # rewrite the docs, e2e and parser cases and SOURCE.txt
 mise run corpus-oracle               # rewrite every facts, boxes and dagre file with the pinned mermaid.js
 ```
 
@@ -50,52 +50,8 @@ tag of the mermaid that `tools/oracle/package.json` pins. `mise run corpus` dele
 that is already in the corpus is left out, and so is a source whose first line is not a diagram header.
 
 A new hand-written case goes in its type's folder with a source prefix other than `docs`, `e2e` and `parser`. Run
-`mise run corpus-oracle` to write its facts, then `node tools/corpus/corpus.mjs --counts` to update the counts.
+`mise run corpus-oracle` to write its facts.
 
 Each facts, boxes and dagre file holds a hash of its case's text. `CorpusTests` in `tests/SplashTheMusical.Conformance`
 fails when a case has no facts file, a file has no case, a boxes file is missing or left over, a hash does not match, or
 a file names another mermaid than `tools/oracle/package.json` pins. It needs no Node.
-
-## Counts
-
-<!-- counts: written by tools/corpus/corpus.mjs -->
-
-| Type | docs | e2e | parser | fuzz | issue | mermaider | Total |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| `agentflow` | 12 | 39 | 157 | 0 | 0 | 0 | 208 |
-| `architecture` | 6 | 20 | 32 | 0 | 0 | 12 | 70 |
-| `block` | 30 | 58 | 28 | 5 | 0 | 9 | 130 |
-| `c4` | 6 | 32 | 27 | 1 | 0 | 2 | 68 |
-| `class` | 38 | 276 | 136 | 43 | 0 | 48 | 541 |
-| `cynefin` | 3 | 12 | 16 | 0 | 0 | 0 | 31 |
-| `er` | 25 | 206 | 81 | 22 | 0 | 46 | 380 |
-| `eventmodeling` | 13 | 6 | 16 | 0 | 0 | 0 | 35 |
-| `flowchart` | 116 | 408 | 255 | 43 | 1 | 112 | 935 |
-| `gantt` | 11 | 52 | 19 | 0 | 0 | 3 | 85 |
-| `git` | 35 | 126 | 94 | 0 | 0 | 3 | 258 |
-| `info` | 0 | 3 | 6 | 7 | 0 | 0 | 16 |
-| `ishikawa` | 1 | 13 | 3 | 0 | 0 | 0 | 17 |
-| `kanban` | 3 | 11 | 27 | 0 | 0 | 6 | 47 |
-| `mindmap` | 15 | 33 | 28 | 0 | 0 | 7 | 83 |
-| `packet` | 4 | 6 | 18 | 0 | 0 | 2 | 30 |
-| `pie` | 2 | 24 | 36 | 0 | 0 | 5 | 67 |
-| `quadrant-chart` | 3 | 14 | 32 | 0 | 0 | 3 | 52 |
-| `radar` | 3 | 6 | 27 | 0 | 0 | 2 | 38 |
-| `railroad` | 14 | 9 | 85 | 0 | 0 | 12 | 120 |
-| `requirement` | 9 | 172 | 2 | 3 | 0 | 5 | 191 |
-| `sankey` | 8 | 18 | 4 | 0 | 0 | 3 | 33 |
-| `sequence` | 38 | 193 | 141 | 10 | 0 | 50 | 432 |
-| `state` | 22 | 144 | 95 | 50 | 1 | 27 | 339 |
-| `swimlanes` | 13 | 50 | 6 | 0 | 0 | 0 | 69 |
-| `timeline` | 14 | 29 | 11 | 0 | 0 | 5 | 59 |
-| `treeView` | 13 | 15 | 36 | 0 | 0 | 11 | 75 |
-| `treemap` | 8 | 26 | 17 | 0 | 0 | 2 | 53 |
-| `usecase` | 24 | 32 | 127 | 0 | 0 | 3 | 186 |
-| `user-journey` | 1 | 18 | 7 | 0 | 0 | 4 | 30 |
-| `venn` | 8 | 21 | 17 | 0 | 0 | 2 | 48 |
-| `wardley` | 19 | 10 | 20 | 0 | 0 | 5 | 54 |
-| `xychart` | 8 | 48 | 62 | 0 | 0 | 2 | 120 |
-| `zenuml` | 16 | 1 | 0 | 5 | 0 | 13 | 35 |
-| Total | 541 | 2131 | 1668 | 189 | 2 | 404 | 4935 |
-
-<!-- end of counts -->

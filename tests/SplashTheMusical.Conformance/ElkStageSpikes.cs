@@ -5,7 +5,7 @@ using SplashTheMusical.Layout.Dagre;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The spikes of <c>docs/layered-layout/design.md</c>, the first entries of <c>docs/layered-layout/stages</c>. Each
+/// The spikes of <c>docs/layered-layout/design.md</c>, the first entries of the stage files of <c>mise run stages</c>. Each
 /// one does one stage from what <see cref="ElkStageCase"/> holds still and is scored by the stage's measure in
 /// <see cref="ElkStageComparer"/>. A spike is a measurement, not engine code, and nothing in <c>src</c> uses it. Each
 /// name is the row of the design's appendix that gives its shares.
@@ -382,7 +382,7 @@ internal static class ElkStageSpikes
 		return boxes;
 	}
 
-	/// <summary>The histograms of the rules the design reads from the recordings, as a section of each file of <c>docs/layered-layout/stages</c>.</summary>
+	/// <summary>The histograms of the rules the design reads from the recordings, as a section of each file of the stage files of <c>mise run stages</c>.</summary>
 	public static string Rules(IEnumerable<ElkStageCase> calls)
 	{
 		var layerGap = new Histogram();

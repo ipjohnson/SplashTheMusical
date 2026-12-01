@@ -41,7 +41,7 @@ test('a report without exactly one row of eleven cells is refused', () => {
 
 test('the page is the README with its links on GitHub, the version and case count, and the table', () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stm-parity-'))
-	fs.writeFileSync(path.join(dir, 'README.md'), '# Parity report\n\nSee [the plan](../mermaid-parity-plan.md) and [a type](#pie).\n')
+	fs.writeFileSync(path.join(dir, 'README.md'), '# Parity report\n\nSee [the plan](docs/mermaid-parity-plan.md) and [a type](#pie).\n')
 	fs.writeFileSync(path.join(dir, 'pie.md'), report(pie))
 	fs.writeFileSync(path.join(dir, 'xychart.md'), report(xychart))
 
@@ -50,6 +50,12 @@ test('the page is the README with its links on GitHub, the version and case coun
 	assert.ok(page.startsWith('# Parity report\n\nSee [the plan](https://example.com/blob/main/docs/mermaid-parity-plan.md) and [a type](#pie).\n\n'), page)
 	assert.match(page, /\nSTM against mermaid\.js 12\.3\.0 on the 5 cases of `corpus\/`\.\n/)
 	assert.match(page, /\n\| \*\*Total\*\* \| 5 \| 3 \| 60\.0% \(3 of 5\) \|/)
+})
+
+test('a folder without reports names the task that writes them', () => {
+	const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'stm-parity-')), 'missing')
+
+	assert.throws(() => parityPage(dir, 'https://example.com'), /has no parity reports\. Run mise run parity first/)
 })
 
 test('reports of different mermaid.js versions are refused', () => {

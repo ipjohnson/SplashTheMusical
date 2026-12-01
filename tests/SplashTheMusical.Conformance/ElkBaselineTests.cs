@@ -3,20 +3,19 @@ namespace SplashTheMusical.Conformance;
 public class ElkBaselineTests
 {
 	[Test]
-	public void TheCommittedBaselineIsTheComparersScore()
+	public void WritesWhenAsked()
 	{
+		if (Environment.GetEnvironmentVariable(ElkBaseline.WriteVariable) is not { Length: > 0 })
+		{
+			return;
+		}
+
 		var corpus = CorpusCheck.CorpusRoot;
 		var dagre = ElkBaseline.Run(corpus, (graph, name, _) => ElkBaseline.Dagre(corpus, graph, name));
 		var sugiyama = ElkBaseline.Run(corpus, (graph, _, type) => SugiyamaOnElkInput.Layout(graph, type));
-		var baseline = ElkBaseline.Render(dagre, sugiyama, CorpusCheck.PinnedMermaid());
-		if (Environment.GetEnvironmentVariable(ElkBaseline.WriteVariable) is { Length: > 0 })
-		{
-			Directory.CreateDirectory(Path.GetDirectoryName(ElkBaseline.FilePath)!);
-			File.WriteAllText(ElkBaseline.FilePath, baseline);
-		}
-
-		var committed = File.Exists(ElkBaseline.FilePath) ? File.ReadAllText(ElkBaseline.FilePath) : "";
-		LineAssert.Equal(committed.Split('\n'), baseline.Split('\n'), "mise run baseline rewrites docs/layered-layout/baseline.md");
+		Directory.CreateDirectory(Path.GetDirectoryName(ElkBaseline.FilePath)!);
+		File.WriteAllText(ElkBaseline.FilePath, ElkBaseline.Render(dagre, sugiyama, CorpusCheck.PinnedMermaid()));
+		Console.WriteLine($"wrote {ElkBaseline.FilePath}");
 	}
 
 	[Test]

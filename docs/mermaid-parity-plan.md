@@ -601,7 +601,7 @@ the same font files. Text width then stops being a source of difference, and wha
   `out-of-scope` or `bug` with an issue reference. L4 outcomes are committed per case in `corpus/l4/<type>.txt`, and the L4
   job fails when they change.
 - A new difference fails. A listed difference that no longer occurs fails, so the ledger cannot go stale.
-- The count of `bug` entries per type is published in `docs/parity/<type>.md`, counted from the ledger, and should
+- The count of `bug` entries per type is published in the parity report, counted from the ledger, and should
   only go down within a mermaid version.
 
 ### Generation tests
@@ -624,8 +624,9 @@ oracle and STM and keeps any case where acceptance or facts differ. Minimized fi
 
 ### Reports and CI
 
-- Every run writes a parity report: a table of diagram type by level, with the pass rate and the ledger counts.
-- The report is published with the docs, and the README shows the totals.
+- `mise run parity` writes a parity report: a table of diagram type by level, with the pass rate and the ledger counts.
+  It is not committed.
+- The site workflow writes the report before it builds the site, and the site's parity page shows it with the totals.
 - Pull request CI runs unit tests, L0 to L3 on JIT and native AOT, the budget check of the committed benchmarks, the
   size check and the API diff. None of them needs Node.
 - A second job with Node runs L4 and checks that the committed oracle output is what the pinned mermaid.js produces.
