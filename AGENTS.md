@@ -28,7 +28,7 @@ mise run parity            # .artifacts/parity/<type>.md, each type's parity fro
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
 mise run elk-survey        # .artifacts/layered-layout/elk-survey.md, the ELK options and graph features of the .elk.txt files
 mise run elk-probe [options] <graph file>  # the pinned elkjs's layout of a graph file in the .elk.txt format; --help names the stage pins
-mise run elk-diff [graphs] [seed]          # seeded random graphs through ELK and the dagre port, smallest differing graphs in .artifacts/elk-diff
+mise run elk-diff [graphs] [seed] [--engine dagre|layered|S0..S8|E] [--nested <share>]  # seeded random graphs, flat and nested, through ELK and the dagre port or the layered engine's stages, smallest differing graphs in .artifacts/elk-diff
 mise run stages            # a file per type in .artifacts/layered-layout/stages, each stage measure of docs/layered-layout/design.md on its recordings
 mise run stage-totals      # the stage scores of .artifacts/layered-layout/stages added up over every type
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
@@ -274,8 +274,12 @@ and crossing minimization, which keep the layers and order the input's coordinat
 gives a recording ELK's own coordinates. The probe imports elkjs and reads its result. It opens no file of elkjs, and
 prints only the message of an exception elkjs throws. `elk-probe.test.mjs` checks it, and `--check` on a recording fails
 when its input or result differs from the recorded one. `ElkDifferentialTests.RunsWhenAsked`, which `mise run elk-diff`
-runs, sends seeded random graphs from `ElkDifferential.Generate` to the probe through `ElkProbeProcess` and to the
-dagre port, scores them with `ElkLayoutComparer`, and shrinks each graph they differ on with `Minimizer.DeltaDebug`.
+runs, sends seeded random graphs from `ElkDifferential.Generate` to the probe through `ElkProbeProcess` and to an
+`ElkDiffTarget`, and shrinks each graph they differ on with `Minimizer.DeltaDebug`. `--nested <share>` sets the share
+of graphs that get containers, as `FlowchartElk` writes them, with cross-border edges and edges that end on a
+container. A graph that stays flat is the one the seed gave before nested graphs were added. `--engine dagre`, the
+default, scores the dagre port with `ElkLayoutComparer`. `--engine layered` scores each stage entry of
+`ElkEngineEntries` through `ElkStageCase`, which holds ELK's earlier stages still, and `--engine S5` scores one stage.
 
 [docs/layered-layout/design.md](docs/layered-layout/design.md) is the engine's design: its stages, each stage's
 measure, floor and target, and the rollout steps. `ElkStageComparer` in `tests/SplashTheMusical.Conformance` holds one
