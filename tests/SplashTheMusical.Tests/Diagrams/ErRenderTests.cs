@@ -252,6 +252,34 @@ public class ErRenderTests
 		}
 	}
 
+	// mermaid.js 12.3.0 refuses each of these with "svg element not in render tree" and draws the others.
+	[Test]
+	[Arguments("\" \"", true)]
+	[Arguments("\"\t\"", true)]
+	[Arguments("\"a<br>  \"", true)]
+	[Arguments("\" <BR /> x\"", true)]
+	[Arguments("a[\" \"]", true)]
+	[Arguments("\" \"{\n  string a\n}", true)]
+	[Arguments("a{\n  string b \" \"\n}", true)]
+	[Arguments("a{\n  string b \"x<br>  \"\n}", true)]
+	[Arguments("\"a<br>\"", false)]
+	[Arguments("\"&#32;\"", false)]
+	[Arguments("\" \"", false)]
+	[Arguments("a{\n  string b \"\"\n}", false)]
+	public void AnEntityTextWithALineOfOnlySpacesIsRefused(string entity, bool refused)
+	{
+		var source = "erDiagram\n" + entity + "\n";
+		if (refused)
+		{
+			var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source));
+			Verify(() => thrown.Message.Contains("svg element not in render tree", StringComparison.Ordinal));
+		}
+		else
+		{
+			SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
+		}
+	}
+
 	private static FlowchartNodeDrawing Node(ErLayout layout, string id) => layout.Root.Nodes.Single(node => node.Id == id);
 
 	private static int Dividers(FlowchartNodeDrawing node) => node.Geometry!.Elements.Count(element => element.Kind == ShapeElementKind.Line && element.Class == "divider");
