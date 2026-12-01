@@ -6,17 +6,11 @@
 #
 # One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (parse or
 # render), `time` or `bytes`, the limit, the issue that tracks it, and why it is listed. The limit of a time row is the
-# median ratio of STM's time to Mermaider's in alternating rounds of one process. The AOT limits are the ratios CI's
-# `budget` job measured in run 46723960280, which its run 46734480676 repeated within 3%. The JIT limits are the higher
-# of two paired runs on an Apple M3 Pro with the warmup that waits for the JIT to go quiet, because CI's JIT runs before
-# it timed rows whose code had not reached tier 1. The limit of a bytes row is the bytes one call of STM allocates,
-# exactly.
+# median ratio of STM's time to Mermaider's in alternating rounds of one process, as CI's `budget` job measured it. The
+# limit of a bytes row is the bytes one call of STM allocates, exactly.
 #
 # A row whose ratio is under 1 but closer to 1 than to 1 / (1 + Budget.Noise), 0.909, is listed too. Unlisted, it would
 # fail on a run that puts it a few percent higher. Listed, it fails only more than 10% over its ratio or under 0.909.
 
-JIT	state-large	render	time	1.081	#158	Layout is about 70% of the render: the dagre port lays out each composite state as a graph of its own, and the root around them.
-JIT	xychart-small	render	time	1.050	#158	Layout is about half the render: the d3 scale and format port makes each tick's value and label as strings, and measures each label.
-AOT	xychart-small	render	time	1.002	#158	Layout is about half the render: the d3 scale and format port makes each tick's value and label as strings, and measures each label.
-AOT	state-large	render	time	0.975	#158	Under by 2.5% on the runner, within the noise of 1. The dagre port lays out each composite state as a graph of its own.
-JIT	block-large	render	time	0.969	#158	Under by 3% at most, within the noise of 1. Block's layout draws each outline to size it, and reads path text back for its box.
+AOT	block-large	render	time	1.009	#158	CI's run 46743385882. Its runs before put it at 0.948. Block's layout draws each outline to size it, and reads path text back for its box.
+AOT	xychart-small	render	time	1.002	#158	CI's run 46723960280. Its run 46743385882 put it at 0.943. Layout is about half the render: the d3 scale and format port makes each tick's value and label as strings, and measures each label.

@@ -919,9 +919,14 @@ and the three rows closest to 1 within 0.02:
 
 A listed row fails above its limit by more than `Budget.Noise`, 10%. It also fails when it is more than 10% under 1,
 below 0.909, because then its line must go. An unlisted row fails over 1. So a row under 1 is listed when it is closer
-to 1 than to 0.909, and left out when it is closer to 0.909, which keeps the wider of its two margins. The list holds
-JIT state-large, xychart-small and block-large at the higher of the two passes, and AOT xychart-small and state-large
-at CI's ratio. JIT state-medium, gantt-large and state-small, which the fixed warmup had put near 1, are off it.
+to 1 than to 0.909, and left out when it is closer to 0.909, which keeps the wider of its two margins.
+
+CI's run 46743385882, the first with the new warmup, warmed the JIT rows up for 3 to 18 s. It put every JIT parse and
+render row at 0.86 or under, so the runner's JIT is faster against Mermaider's than the M3 Pro's. JIT state-large
+measured 0.776, block-large 0.791 and xychart-small 0.857. AOT state-large measured 0.791, AOT xychart-small 0.943 and
+AOT block-large 1.009, where the two runs before had put it at 0.948. No row allocated more than Mermaider's. The list
+holds the two AOT rows near or over 1, block-large at 1.009 and xychart-small at its first run's 1.002. Every JIT row is
+off it and held to 1.
 
 `render-attributes` is held to `Budget.AttributeTimeFactor`, 6, times its `render`, and to no more bytes. The same
 paired run put the 78 rows at 1.2 to 4.8 times their render, with a median of 2.0. The slowest were AOT class-medium at
