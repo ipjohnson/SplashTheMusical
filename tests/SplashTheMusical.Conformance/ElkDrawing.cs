@@ -147,6 +147,12 @@ internal static class ElkDrawing
 		{
 			var name = file[..^".elk.txt".Length];
 			var records = ElkRecords.ReadLayered(Path.Combine(corpus, file));
+			if (records.Count == 0 && !engine)
+			{
+				// A call that repeats a node id, as some fuzz finds give mermaid.js, has no result to draw from.
+				continue;
+			}
+
 			if (records.Count != 1 && !engine)
 			{
 				outcomes.Add(new ElkDrawingOutcome(name, false, $"{records.Count} layered calls", null, null));

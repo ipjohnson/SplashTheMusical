@@ -19,23 +19,23 @@ public class ElkDrawingTests
 	private static readonly Dictionary<string, double> L3Floors = new(StringComparer.Ordinal)
 	{
 		["flowchart"] = 0.92,
-		["state"] = 0,
-		["class"] = 0,
-		["er"] = 0,
-		["requirement"] = 0,
+		["state"] = 0.756,
+		["class"] = 0.853,
+		["er"] = 0.878,
+		["requirement"] = 0.894,
 	};
 
 	/// <summary>
-	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout: flowchart's at rollout
-	/// step 12, the others' at step 13. Each only rises.
+	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout, at rollout step 13.
+	/// Each only rises.
 	/// </summary>
 	private static readonly Dictionary<string, double> EngineL3Floors = new(StringComparer.Ordinal)
 	{
-		["flowchart"] = 0.774,
-		["state"] = 0,
-		["class"] = 0,
-		["er"] = 0,
-		["requirement"] = 0,
+		["flowchart"] = 0.804,
+		["state"] = 0.626,
+		["class"] = 0.799,
+		["er"] = 0.812,
+		["requirement"] = 0.838,
 	};
 
 	/// <summary>The fewest recordings each type has.</summary>

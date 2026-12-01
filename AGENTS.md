@@ -370,17 +370,24 @@ the first row of each file `mise run stages` writes.
 `GraphLayoutChoice.For` in `src/SplashTheMusical/Diagrams` picks the engine from the resolved `layout`, as mermaid's
 `getRegisteredLayoutAlgorithm` does: `elk`, the default, goes to the layered engine, and `dagre` to the dagre port. Any
 other name, and `elk` with a `config.elk` value outside the engine's scope, goes to the dagre port with a warning in
-`RenderOptions.Diagnostics`. `FlowchartModule.Layout` asks it, with `elk` for `flowchart-elk`, and lays out with the
+`RenderOptions.Diagnostics`. `GraphDrawing` in the same folder is the layout step of the graph diagrams:
+`GraphDrawing.Choose` asks `GraphLayoutChoice` and reports its warning, and `GraphDrawing.Engine` lays out with the
 engine through `FlowchartElk.LayOut`, which builds the engine's `LayeredInput` from the `ElkGraph` with
-`FlowchartElk.EngineInput`, or with the dagre port through `LayoutWithDagre`. A test that reads `DagreInputs` of a
-flowchart calls `LayoutWithDagre` or sets `layout: dagre`. `LayeredEngine.Run` takes the render's `LayoutCheck`, which
-its stages tick through `LayeredScratch.Check`, so the token and the deadline stop it. `GraphLayoutChoiceTests` covers
-the choice. State, class, ER and requirement still draw with the dagre port until rollout step 13.
-`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart recording through `ElkDrawing`, from
-ELK's recorded result and from the engine's layout as `Layout` draws it, compares L0 to L3 with the oracle's, and fails
-below the share each reached. With `STM_ELK_SVG_DIR` it writes the SVGs to its `recorded` and `engine` subfolders, which
-`node tools/oracle/raster.mjs` scores at L4 with `STM_RASTER_CASES` set to the recordings, and with
-`STM_ELK_DRAWING_REPORT` each case's differences to that file with `.recorded` or `.engine` added.
+`FlowchartElk.EngineInput`. `FlowchartModule.Layout` chooses, with `elk` for `flowchart-elk`, and draws through
+`LayoutFromElk` or `LayoutWithDagre`. The `Run` of `StateLayoutStep`, `ClassLayoutStep`, `ErLayoutStep` and
+`RequirementLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
+give one. A test that reads `DagreInputs` calls `LayoutWithDagre` or sets `layout: dagre`, as
+`StmFactsProvider.OracleDagreSite` and `tests/SplashTheMusical.Tests/Diagrams/DagreSite.cs` do. `LayeredEngine.Run`
+takes the render's `LayoutCheck`, which its stages tick through `LayeredScratch.Check`, so the token and the deadline
+stop it. `GraphLayoutChoiceTests` covers the choice. `FlowchartRenderer` draws an edge's terminal labels, such as a class
+relation's cardinalities, as `g.edgeTerminals`, at the centre the ELK output gives or by `calcTerminalLabelPosition`'s
+port, `FlowchartDagre.TerminalLabelPosition`.
+`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER and requirement
+recording through `ElkDrawing`, from ELK's recorded result and from the engine's layout as the type's module draws it,
+compares L0 to L3 with the oracle's, and fails below the share each type reached. With `STM_ELK_SVG_DIR` it writes the
+SVGs to its `recorded` and `engine` subfolders, which `node tools/oracle/raster.mjs` scores at L4 with
+`STM_RASTER_CASES` set to the recordings, and with `STM_ELK_DRAWING_REPORT` each case's differences to that file with
+the type and `.recorded` or `.engine` added.
 `FlowchartElkOutputTests` and `LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
