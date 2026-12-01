@@ -210,7 +210,7 @@ public class RequirementRenderTests
 	private static RequirementLayout Layout(string source)
 	{
 		var document = (RequirementDocument)Mermaid.Default.Parse(source);
-		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
+		var config = MermaidConfig.Resolve(DagreSite.Config, document, document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
 		return new RequirementModule().Layout(document, context);
 	}

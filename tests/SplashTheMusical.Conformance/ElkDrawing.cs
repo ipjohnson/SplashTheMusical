@@ -1,12 +1,16 @@
 using System.Text;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Class;
+using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Requirement;
+using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Conformance;
 
-/// <summary>One flowchart case drawn from ELK's recorded result through <see cref="FlowchartElk.Draw"/>.</summary>
+/// <summary>One graph diagram case drawn from ELK's recorded result through <see cref="FlowchartElk.Draw"/>.</summary>
 /// <param name="Case">The case's path below the corpus folder, such as <c>flowchart/docs-flowchart-001</c>.</param>
 /// <param name="InputSame">Whether the graph STM gives ELK equals the recorded input, as <see cref="ElkInputTests"/> compares it.</param>
 /// <param name="Error">The exception the drawing threw, or null when it drew.</param>
@@ -22,7 +26,7 @@ internal sealed record ElkDrawingOutcome(string Case, bool InputSame, string? Er
 }
 
 /// <summary>
-/// The ceiling of rollout step 12 of docs/layered-layout/design.md: each flowchart case with an ELK recording drawn
+/// The ceiling of rollout steps 12 and 13 of docs/layered-layout/design.md: each case of a graph type with an ELK recording drawn
 /// from ELK's own result through the ported glue of <c>render.ts</c>, and compared with mermaid.js's facts and boxes.
 /// What misses here is the glue's or the renderer's, not the engine's.
 /// </summary>
@@ -78,59 +82,68 @@ internal static class ElkDrawing
 		return new LayeredLayout(nodes, edges);
 	}
 
-	/// <summary>The flowchart module of one diagram type, laying out with the glue from the current case's recording.</summary>
-	private sealed class RecordedModule(string diagramType, Recording recording) : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles
+	/// <summary>A module that lays out from <paramref name="layout"/> and does the rest as <paramref name="inner"/> does.</summary>
+	private sealed class RecordedModule<TDocument, TLayout>(DiagramModule<TDocument, TLayout> inner, Func<TDocument, DiagramRenderContext, TLayout> layout)
+		: DiagramModule<TDocument, TLayout>, IDiagramStyles
+		where TDocument : MermaidDocument
+		where TLayout : DiagramLayout
 	{
-		private readonly FlowchartModule _inner = new(diagramType);
+		IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ((IDiagramStyles)inner).StyleRules(config);
 
-		IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ((IDiagramStyles)_inner).StyleRules(config);
+		public override string DiagramType => inner.DiagramType;
 
-		public override string DiagramType => _inner.DiagramType;
+		public override bool Detect(ReadOnlySpan<char> text) => inner.Detect(text);
 
-		public override bool Detect(ReadOnlySpan<char> text) => _inner.Detect(text);
+		public override TDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => inner.Parse(source, context);
 
-		public override FlowchartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => _inner.Parse(source, context);
+		public override void Write(TDocument document, StringBuilder output) => inner.Write(document, output);
 
-		public override void Write(FlowchartDocument document, StringBuilder output) => _inner.Write(document, output);
+		public override TLayout Layout(TDocument document, DiagramRenderContext context) => layout(document, context);
 
-		public override FlowchartLayout Layout(FlowchartDocument document, DiagramRenderContext context) => recording.Layout(document, context);
-
-		public override void Render(FlowchartDocument document, FlowchartLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-			_inner.Render(document, layout, svg, context);
+		public override void Render(TDocument document, TLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+			inner.Render(document, layout, svg, context);
 	}
 
 	/// <summary>The recording of the case being drawn.</summary>
-	private sealed class Recording(bool engine)
+	private sealed class Recording
 	{
 		public ElkRecord? Current { get; set; }
 
-		public FlowchartLayout Layout(FlowchartDocument document, DiagramRenderContext context)
-		{
-			if (engine)
-			{
-				return new FlowchartModule(document.DiagramType).Layout(document, context);
-			}
+		public LayeredLayout Result(ElkGraph graph) => ElkDrawing.Result(Current ?? throw new InvalidOperationException("No recording is set."));
+	}
 
-			var record = Current ?? throw new InvalidOperationException("No recording is set.");
-			return new FlowchartModule(document.DiagramType).LayoutFromElk(document, context, _ => Result(record));
-		}
+	/// <summary>An instance whose graph diagram modules lay out from the current recording.</summary>
+	private static Mermaid RecordedStm(Recording recording)
+	{
+		RecordedModule<FlowchartDocument, FlowchartLayout> Flowchart(string type) =>
+			new(new FlowchartModule(type), (document, context) => new FlowchartModule(type).LayoutFromElk(document, context, recording.Result));
+		return new Mermaid(
+			new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited },
+			[
+				Flowchart(FlowchartModule.FlowchartV2),
+				Flowchart(FlowchartModule.FlowchartElk),
+				new RecordedModule<StateDocument, StateLayout>(new StateModule(), (document, context) => StateLayoutStep.Run(document, context, recording.Result)),
+				new RecordedModule<ClassDocument, ClassLayout>(new ClassModule(), (document, context) => ClassLayoutStep.Run(document, context, recording.Result)),
+				new RecordedModule<ErDocument, ErLayout>(new ErModule(), (document, context) => ErLayoutStep.Run(document, context, recording.Result)),
+				new RecordedModule<RequirementDocument, RequirementLayout>(new RequirementModule(), (document, context) => RequirementLayoutStep.Run(document, context, recording.Result)),
+			]);
 	}
 
 	/// <summary>
-	/// Draws every flowchart case with an ELK recording, in ordinal order: from the recorded result, or with
-	/// <paramref name="engine"/> as <see cref="FlowchartModule.Layout"/> draws it, through the layered engine.
+	/// Draws every case of <paramref name="type"/> with an ELK recording, in ordinal order: from the recorded result, or
+	/// with <paramref name="engine"/> as the type's module draws it, through the layered engine.
 	/// </summary>
-	public static List<ElkDrawingOutcome> Run(string corpus, IReadOnlyList<ElkInputOutcome> inputs, bool engine = false)
+	/// <param name="type">The corpus folder: <c>flowchart</c>, <c>state</c>, <c>class</c>, <c>er</c> or <c>requirement</c>.</param>
+	public static List<ElkDrawingOutcome> Run(string corpus, IReadOnlyList<ElkInputOutcome> inputs, string type = "flowchart", bool engine = false)
 	{
-		var recording = new Recording(engine);
-		var stm = new Mermaid(
-			new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited },
-			[new RecordedModule(FlowchartModule.FlowchartV2, recording), new RecordedModule(FlowchartModule.FlowchartElk, recording)]);
-		var provider = new StmFactsProvider(stm, recording.Layout);
+		var recording = new Recording();
+		var provider = engine
+			? new StmFactsProvider()
+			: new StmFactsProvider(RecordedStm(recording), recording.Result);
 		var tolerances = Tolerance.Read(Path.Combine(corpus, "tolerances"), []);
 		var inputSame = inputs.ToDictionary(outcome => outcome.Case, outcome => outcome.Same, StringComparer.Ordinal);
 		var outcomes = new List<ElkDrawingOutcome>();
-		foreach (var file in ElkRecords.Files(corpus).Where(file => file.StartsWith("flowchart/", StringComparison.Ordinal)))
+		foreach (var file in ElkRecords.Files(corpus).Where(file => file.StartsWith(type + "/", StringComparison.Ordinal)))
 		{
 			var name = file[..^".elk.txt".Length];
 			var records = ElkRecords.ReadLayered(Path.Combine(corpus, file));
@@ -144,7 +157,7 @@ internal static class ElkDrawing
 			try
 			{
 				var facts = provider.Facts(CorpusComparison.Source(corpus, name));
-				var comparison = Comparer.Compare(name, OracleFiles.Read(corpus, name), facts, tolerances.GetValueOrDefault("flowchart"));
+				var comparison = Comparer.Compare(name, OracleFiles.Read(corpus, name), facts, tolerances.GetValueOrDefault(type));
 				outcomes.Add(new ElkDrawingOutcome(name, inputSame.GetValueOrDefault(name), null, comparison, facts.Svg));
 			}
 			catch (Exception e) when (e is not OutOfMemoryException)

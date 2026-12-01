@@ -191,7 +191,7 @@ public class ClassRenderTests
 	private static ClassLayout Layout(string source)
 	{
 		var document = (ClassDocument)Mermaid.Default.Parse(source);
-		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
+		var config = MermaidConfig.Resolve(DagreSite.Config, document, document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
 		return new ClassModule().Layout(document, context);
 	}

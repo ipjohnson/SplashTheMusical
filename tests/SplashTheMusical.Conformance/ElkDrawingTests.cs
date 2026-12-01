@@ -1,70 +1,120 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Every flowchart case with an ELK recording drawn through the ported output glue of <c>render.ts</c>,
-/// <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>: from ELK's recorded result, which is the ceiling of the engine,
-/// and from the layered engine's result, as <see cref="Diagrams.Flowchart.FlowchartModule.Layout"/> draws it. With
+/// Every flowchart, state, class, ER and requirement case with an ELK recording drawn through the ported output glue of
+/// <c>render.ts</c>, <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>: from ELK's recorded result, which is the
+/// ceiling of the engine, and from the layered engine's result, as each type's module draws it. With
 /// <see cref="ElkDrawing.SvgFolderVariable"/> set it writes the SVGs for <c>raster.mjs</c>, and with
 /// <see cref="ElkDrawing.ReportVariable"/> each case's differences, each in a folder or file named after the drawing.
 /// </summary>
 public class ElkDrawingTests
 {
 	/// <summary>
-	/// The share of the cases that pass L0 to L3 when drawn from ELK's own result. It is the ceiling rollout step 12 can
-	/// reach with an engine that reproduces ELK, and only rises.
+	/// The share of each type's cases that pass L0 to L3 when drawn from ELK's own result. It is the ceiling rollout steps
+	/// 12 and 13 can reach with an engine that reproduces ELK, and only rises.
 	/// </summary>
-	private const double L3Floor = 0.92;
+	private static readonly Dictionary<string, double> L3Floors = new(StringComparer.Ordinal)
+	{
+		["flowchart"] = 0.92,
+		["state"] = 0,
+		["class"] = 0,
+		["er"] = 0,
+		["requirement"] = 0,
+	};
 
 	/// <summary>
-	/// The share of the cases that pass L0 to L3 when drawn from the layered engine's layout, 77.4% at rollout step 12.
-	/// The step's target is 85%, and it only rises.
+	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout: flowchart's at rollout
+	/// step 12, the others' at step 13. Each only rises.
 	/// </summary>
-	private const double EngineL3Floor = 0.774;
+	private static readonly Dictionary<string, double> EngineL3Floors = new(StringComparer.Ordinal)
+	{
+		["flowchart"] = 0.774,
+		["state"] = 0,
+		["class"] = 0,
+		["er"] = 0,
+		["requirement"] = 0,
+	};
 
-	private static readonly Lazy<List<ElkDrawingOutcome>> Outcomes = new(() => ElkDrawing.Run(CorpusCheck.CorpusRoot, ElkInputTests.Outcomes.Value));
+	/// <summary>The fewest recordings each type has.</summary>
+	private static readonly Dictionary<string, int> Counts = new(StringComparer.Ordinal)
+	{
+		["flowchart"] = 800,
+		["state"] = 300,
+		["class"] = 400,
+		["er"] = 350,
+		["requirement"] = 170,
+	};
 
-	private static readonly Lazy<List<ElkDrawingOutcome>> EngineOutcomes = new(() => ElkDrawing.Run(CorpusCheck.CorpusRoot, ElkInputTests.Outcomes.Value, engine: true));
+	private static readonly ConcurrentDictionary<(string Type, bool Engine), Lazy<List<ElkDrawingOutcome>>> Drawn = new();
+
+	private static List<ElkDrawingOutcome> Outcomes(string type, bool engine) =>
+		Drawn.GetOrAdd((type, engine), key => new(() => ElkDrawing.Run(CorpusCheck.CorpusRoot, ElkInputTests.Outcomes.Value, key.Type, key.Engine))).Value;
 
 	[Test]
-	public void EveryFlowchartRecordingDrawsThroughTheGlue()
+	[Arguments("flowchart")]
+	[Arguments("state")]
+	[Arguments("class")]
+	[Arguments("er")]
+	[Arguments("requirement")]
+	public void EveryRecordingDrawsThroughTheGlue(string type)
 	{
-		var outcomes = Outcomes.Value;
-		Write(outcomes, "recorded");
+		var outcomes = Outcomes(type, engine: false);
+		Write(outcomes, type, "recorded");
 		var failed = outcomes.Where(o => o.Error is not null).Select(o => o.Case + ": " + o.Error).ToList();
-		Verify(() => outcomes.Count >= 800);
+		var least = Counts[type];
+		Verify(() => outcomes.Count >= least);
 		Verify(!failed.Any(), $"{string.Join('\n', failed)}");
 	}
 
 	[Test]
-	public void TheDrawingsReachTheL3Floor()
+	[Arguments("flowchart")]
+	[Arguments("state")]
+	[Arguments("class")]
+	[Arguments("er")]
+	[Arguments("requirement")]
+	public void TheDrawingsReachTheL3Floor(string type)
 	{
-		var outcomes = Outcomes.Value;
+		var outcomes = Outcomes(type, engine: false);
 		var share = (double)outcomes.Count(o => o.PassesL3) / outcomes.Count;
-		Verify(share >= L3Floor, string.Create(CultureInfo.InvariantCulture, $"L3 {share:P1} of {outcomes.Count}, floor {L3Floor:P1}"));
+		var floor = L3Floors[type];
+		Verify(share >= floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
 	}
 
 	[Test]
-	public void EveryFlowchartRecordingDrawsWithTheEngine()
+	[Arguments("flowchart")]
+	[Arguments("state")]
+	[Arguments("class")]
+	[Arguments("er")]
+	[Arguments("requirement")]
+	public void EveryRecordingDrawsWithTheEngine(string type)
 	{
-		var outcomes = EngineOutcomes.Value;
-		Write(outcomes, "engine");
+		var outcomes = Outcomes(type, engine: true);
+		Write(outcomes, type, "engine");
 		var failed = outcomes.Where(o => o.Error is not null).Select(o => o.Case + ": " + o.Error).ToList();
-		Verify(() => outcomes.Count >= 800);
+		var least = Counts[type];
+		Verify(() => outcomes.Count >= least);
 		Verify(!failed.Any(), $"{string.Join('\n', failed)}");
 	}
 
 	[Test]
-	public void TheEngineDrawingsReachTheL3Floor()
+	[Arguments("flowchart")]
+	[Arguments("state")]
+	[Arguments("class")]
+	[Arguments("er")]
+	[Arguments("requirement")]
+	public void TheEngineDrawingsReachTheL3Floor(string type)
 	{
-		var outcomes = EngineOutcomes.Value;
+		var outcomes = Outcomes(type, engine: true);
 		var share = (double)outcomes.Count(o => o.PassesL3) / outcomes.Count;
-		Verify(share >= EngineL3Floor, string.Create(CultureInfo.InvariantCulture, $"L3 {share:P1} of {outcomes.Count}, floor {EngineL3Floor:P1}"));
+		var floor = EngineL3Floors[type];
+		Verify(share >= floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
 	}
 
 	/// <param name="drawing"><c>recorded</c> or <c>engine</c>, the subfolder of the SVGs and the suffix of the report.</param>
-	private static void Write(List<ElkDrawingOutcome> outcomes, string drawing)
+	private static void Write(List<ElkDrawingOutcome> outcomes, string type, string drawing)
 	{
 		if (Environment.GetEnvironmentVariable(ElkDrawing.SvgFolderVariable) is { Length: > 0 } root)
 		{
@@ -90,7 +140,7 @@ public class ElkDrawingTests
 				}
 			}
 
-			File.WriteAllLines(report + "." + drawing, lines);
+			File.WriteAllLines(report + "." + type + "." + drawing, lines);
 		}
 	}
 }

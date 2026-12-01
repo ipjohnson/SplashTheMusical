@@ -33,26 +33,39 @@ public sealed class StmFactsProvider : IFactsProvider
 		["securityLevel"] = MermaidValue.FromString("strict"),
 	});
 
+	/// <summary><see cref="OracleSite"/> with <c>layout: dagre</c>, as the oracle draws a case again for its dagre recording.</summary>
+	public static readonly MermaidValue OracleDagreSite = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
+	{
+		["startOnLoad"] = MermaidValue.False,
+		["securityLevel"] = MermaidValue.FromString("strict"),
+		["layout"] = MermaidValue.FromString("dagre"),
+	});
+
 	/// <summary>The oracle page's clock, which stops at 2000-01-01 in UTC.</summary>
 	private static readonly RenderOptions OracleRender = new() { Now = GanttFacts.OracleDay };
 
 	private static readonly Mermaid DefaultStm = new(new MermaidOptions { SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
 	private readonly Mermaid _stm;
-	private readonly Func<FlowchartDocument, DiagramRenderContext, FlowchartLayout>? _flowchartLayout;
+	private readonly Func<ElkGraph, Layout.Layered.LayeredLayout>? _elk;
 
 	public StmFactsProvider()
 		: this(DefaultStm) { }
 
 	/// <param name="stm">An instance with <see cref="OracleSite"/> as its site config, such as one with more modules.</param>
-	/// <param name="flowchartLayout">
-	/// The layout a flowchart's boxes and facts are read from, which <paramref name="stm"/>'s flowchart modules also
-	/// draw, or null for <see cref="FlowchartModule.Layout"/>.
+	public StmFactsProvider(Mermaid stm)
+		: this(stm, null) { }
+
+	/// <param name="stm">An instance with <see cref="OracleSite"/> as its site config, such as one with more modules.</param>
+	/// <param name="elk">
+	/// The ELK result the boxes and facts of a flowchart, state, class, ER or requirement diagram are laid out from in
+	/// place of the engine's, which <paramref name="stm"/>'s modules of those types also draw, or null for each
+	/// module's own layout.
 	/// </param>
-	public StmFactsProvider(Mermaid stm, Func<FlowchartDocument, DiagramRenderContext, FlowchartLayout>? flowchartLayout = null)
+	internal StmFactsProvider(Mermaid stm, Func<ElkGraph, Layout.Layered.LayeredLayout>? elk)
 	{
 		_stm = stm;
-		_flowchartLayout = flowchartLayout;
+		_elk = elk;
 	}
 
 	public string Name => "stm";
@@ -98,7 +111,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is FlowchartDocument flowchart)
 		{
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-			var layout = _flowchartLayout?.Invoke(flowchart, context) ?? new FlowchartModule(flowchart.DiagramType).Layout(flowchart, context);
+			var module = new FlowchartModule(flowchart.DiagramType);
+			var layout = _elk is null ? module.Layout(flowchart, context) : module.LayoutFromElk(flowchart, context, _elk);
 			Flowchart(facts, flowchart, config, layout);
 			canvas = FlowchartBoxes(boxes, layout);
 		}
@@ -106,25 +120,25 @@ public sealed class StmFactsProvider : IFactsProvider
 		{
 			StateFacts.Add(facts, state, preamble, config);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-			canvas = StateFacts.Boxes(boxes, state, new StateModule().Layout(state, context));
+			canvas = StateFacts.Boxes(boxes, state, StateLayoutStep.Run(state, context, _elk));
 		}
 		else if (document is ClassDocument classDocument)
 		{
 			ClassFacts.Add(facts, classDocument, config);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-			canvas = ClassFacts.Boxes(boxes, classDocument, config, new ClassModule().Layout(classDocument, context));
+			canvas = ClassFacts.Boxes(boxes, classDocument, config, ClassLayoutStep.Run(classDocument, context, _elk));
 		}
 		else if (document is ErDocument er)
 		{
 			ErFacts.Add(facts, er, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-			canvas = ErFacts.Boxes(boxes, er, new ErModule().Layout(er, context));
+			canvas = ErFacts.Boxes(boxes, er, ErLayoutStep.Run(er, context, _elk));
 		}
 		else if (document is RequirementDocument requirement)
 		{
 			RequirementFacts.Add(facts, requirement, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-			canvas = RequirementFacts.Boxes(boxes, requirement, new RequirementModule().Layout(requirement, context));
+			canvas = RequirementFacts.Boxes(boxes, requirement, RequirementLayoutStep.Run(requirement, context, _elk));
 		}
 		else if (document is C4Document c4)
 		{
