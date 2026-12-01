@@ -45,6 +45,8 @@ public static class Budget
 	/// The spread of a paired ratio between runs on one runner. A listed row fails when its ratio is more than this
 	/// fraction over its limit, and is under the budget, so that its line must go, when its ratio is more than this
 	/// fraction under 1. A row within the spread of either is decided by neither, so it cannot flip on an unrelated change.
+	/// An unlisted row fails at a ratio over 1, so a row the runner puts under 1 but closer to 1 than to
+	/// 1 / (1 + Noise) is listed as well, at its ratio, and its margin is then the wider one.
 	/// </summary>
 	public const double Noise = 0.10;
 

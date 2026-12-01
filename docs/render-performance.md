@@ -877,15 +877,29 @@ load of 26 to 60 and at `3eed2c6da`, gave no row over in bytes either. In time i
 - xychart-small at 1.15 and 1.21;
 - JIT flowchart-small and flowchart-medium at 1.05 and 1.11.
 
-The fourth step's run, at a load of 20 to 40, put those two flowchart rows at 0.81 and 0.77, and both CI runs' files
-put every flowchart row at 0.78 or under. So the list holds the other six rows. Each is held at the highest ratio
-measured for it, because CI's `budget` job judges on the runner, where no paired run of `render` has been made yet.
-That job's first runs give the runner's ratios, and the limits are revised from them.
+The runner gives other ratios. CI's `budget` jobs in run 46723960280, on this step's first commit, still laid out
+flowcharts with the dagre port. They put every flowchart row at 0.84 or under. JIT xychart-small came out at 0.74 and
+AOT block-large at 0.95. These rows were over or near 1:
 
-A listed row fails above its ratio by more than `Budget.Noise`, 10%. It also fails when it is more than 10% under 1,
-because then its line must go. Over ten processes the paired ratio of one row stayed within 4%. The fourth step's
-runs moved by up to 0.1 at a load of 20 to 40. The margin covers both, so a row that did not change does not flip
-between the two failures.
+| Job | Case | Ratio |
+|---|---|---:|
+| JIT | block-large | 1.494 |
+| JIT | state-large | 1.248 |
+| JIT | state-medium | 1.065 |
+| JIT | gantt-large | 1.009 |
+| AOT | xychart-small | 1.002 |
+| AOT | state-large | 0.975 |
+| JIT | state-small | 0.957 |
+| JIT | c4-medium | 0.949 |
+| AOT | block-large | 0.948 |
+| JIT | c4-large | 0.914 |
+
+The list's limits are those ratios. A listed row fails above its ratio by more than `Budget.Noise`, 10%. It also
+fails when it is more than 10% under 1, below 0.909, because then its line must go. An unlisted row fails over 1. So a
+row under 1 is listed when it is closer to 1 than to 0.909, and left out when it is closer to 0.909. That keeps the
+wider of its two margins. The list holds the first seven rows of the table, and leaves out JIT c4-medium, AOT
+block-large and JIT c4-large. Over ten processes the paired ratio of one row stayed within 4%. The fourth step's runs
+moved by up to 0.1 at a load of 20 to 40.
 
 `render-attributes` is held to `Budget.AttributeTimeFactor`, 6, times its `render`, and to no more bytes. The same
 paired run put the 78 rows at 1.2 to 4.8 times their render, with a median of 2.0. The slowest were AOT class-medium at
