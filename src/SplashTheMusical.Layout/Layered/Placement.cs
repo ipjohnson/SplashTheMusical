@@ -32,14 +32,24 @@ internal static class Placement
 		var horizontal = direction is LayeredDirection.Right or LayeredDirection.Left;
 		var spacing = new Spacing(options);
 		var vertices = new Vertices(graph, horizontal);
+		var buffers = graph.Buffers;
 
-		var layers = graph.Layers.Where(l => l.Count > 0).ToList();
-		var across = new double[vertices.Count];
-		var centre = new double[vertices.Count];
+		var layers = buffers.PlacedLayers;
+		layers.Clear();
+		foreach (var layer in graph.Layers)
+		{
+			if (layer.Count > 0)
+			{
+				layers.Add(layer);
+			}
+		}
+
+		var across = LayeredScratch.Cleared(ref buffers.AcrossStart, vertices.Count);
+		var centre = LayeredScratch.Cleared(ref buffers.Centre, vertices.Count);
 		var breadth = 0.0;
 		if (layers.Count > 0)
 		{
-			var x = BrandesKopf.Run(layers, vertices, spacing);
+			var x = BrandesKopf.Run(layers, vertices, spacing, buffers);
 			var (low, high) = Extent(layers, vertices, x);
 			foreach (var layer in layers)
 			{
@@ -54,10 +64,10 @@ internal static class Placement
 			vertices.Margins(centre);
 		}
 
-		var along = new double[vertices.Count];
-		var gaps = new (double Start, double End)[Math.Max(0, layers.Count - 1)];
-		var spans = new (double Start, double End)[layers.Count];
-		var length = Along(layers, vertices, spacing, centre, along, gaps, spans);
+		var along = LayeredScratch.Cleared(ref buffers.AlongStart, vertices.Count);
+		var gaps = LayeredScratch.Cleared(ref buffers.Gaps, Math.Max(0, layers.Count - 1));
+		var spans = LayeredScratch.Cleared(ref buffers.Spans, layers.Count);
+		var length = Along(layers, vertices, spacing, centre, along, gaps, spans, buffers);
 
 		var padding = options.Padding ?? LayeredPadding.Default;
 		var (width, height) = horizontal ? (length, breadth) : (breadth, length);
@@ -66,7 +76,7 @@ internal static class Placement
 		root.X = 0;
 		root.Y = 0;
 
-		var absolute = new (double X, double Y)[graph.Nodes.Count];
+		var absolute = LayeredScratch.Cleared(ref buffers.Absolute, graph.Nodes.Count);
 		for (var node = 1; node < graph.Nodes.Count; node++)
 		{
 			if (!graph.IsLeaf(node))
@@ -124,14 +134,8 @@ internal static class Placement
 	/// <paramref name="spans"/> is a layer with those labels. A centre label's dummy is centred on its layer's span, as
 	/// <see cref="Labels.Centred"/> gives.
 	/// </summary>
-	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps, (double Start, double End)[] spans)
+	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps, (double Start, double End)[] spans, LayeredScratch buffers)
 	{
-		double Offset(int v, double thickness)
-		{
-			var (up, down) = (vertices.Up[v] is { Count: > 0 }, vertices.Down[v] is { Count: > 0 });
-			return (thickness - vertices.Along[v]) * (up == down ? 0.5 : down ? 1 : 0);
-		}
-
 		var start = 0.0;
 		for (var i = 0; i < layers.Count; i++)
 		{
@@ -144,7 +148,7 @@ internal static class Placement
 			var (before, after) = (0.0, 0.0);
 			foreach (var v in layers[i])
 			{
-				var offset = Offset(v, thickness);
+				var offset = Offset(vertices, v, thickness);
 				before = Math.Max(before, vertices.Before[v] - offset);
 				after = Math.Max(after, offset + vertices.Along[v] + vertices.After[v] - thickness);
 			}
@@ -157,12 +161,12 @@ internal static class Placement
 			{
 				along[v] = vertices.IsDummy[v] && !vertices.IsEdge[v]
 					? Labels.Centred(spans[i], vertices.Along[v])
-					: spanStart + before + Offset(v, thickness);
+					: spanStart + before + Offset(vertices, v, thickness);
 			}
 
 			if (i + 1 < layers.Count)
 			{
-				var tracks = Routing.Tracks(Routing.Jogs(layers[i], vertices, x), spacing.EdgeEdge).Count;
+				var tracks = Routing.Tracks(buffers, Routing.Jogs(layers[i], vertices, x, buffers.Jogs), spacing.EdgeEdge);
 				var gap = tracks == 0
 					? spacing.BetweenLayers
 					: Math.Max(spacing.BetweenLayers, (2 * spacing.EdgeNodeBetweenLayers) + ((tracks - 1) * spacing.EdgeEdge));
@@ -172,6 +176,17 @@ internal static class Placement
 		}
 
 		return start;
+	}
+
+	/// <summary>
+	/// Where a vertex starts in its layer along the layout direction: against the side its edges leave from when it only
+	/// has edges to the next layer, against the side they enter from when it only has edges from the previous one, and
+	/// in the middle otherwise.
+	/// </summary>
+	private static double Offset(Vertices vertices, int v, double thickness)
+	{
+		var (up, down) = (vertices.Up[v] is { Count: > 0 }, vertices.Down[v] is { Count: > 0 });
+		return (thickness - vertices.Along[v]) * (up == down ? 0.5 : down ? 1 : 0);
 	}
 
 	/// <summary>
@@ -263,11 +278,26 @@ internal static class Placement
 
 	/// <summary>A piece of an edge between two vertices of neighbouring layers, with its ends' ports.</summary>
 	/// <param name="UpperOffset">Where the piece leaves <paramref name="Upper"/>, from its centre across the layout direction.</param>
-	internal sealed record Link(int Upper, int Lower, int Edge)
+	/// <remarks>A <see cref="LayeredScratch"/> keeps the links of a layout for the next one, which sets them again.</remarks>
+	internal sealed class Link
 	{
+		public int Upper { get; private set; }
+
+		public int Lower { get; private set; }
+
+		/// <summary>The index of the link's edge in <see cref="LayeredGraph.Edges"/>.</summary>
+		public int Edge { get; private set; }
+
 		public double UpperOffset { get; set; }
 
 		public double LowerOffset { get; set; }
+
+		/// <summary>The link from <paramref name="upper"/> to <paramref name="lower"/>, with both offsets 0.</summary>
+		public Link Set(int upper, int lower, int edge)
+		{
+			(Upper, Lower, Edge, UpperOffset, LowerOffset) = (upper, lower, edge, 0, 0);
+			return this;
+		}
 	}
 
 	/// <summary>The leaves and dummies of the graph's layers with their sizes and the links between them.</summary>
@@ -280,17 +310,24 @@ internal static class Placement
 			ModelOrder = graph.ModelOrder;
 			PortInset = Ports.Inset(graph.Nodes[LayeredGraph.Root].Options!);
 			Count = nodes + graph.Dummies.Count;
-			Across = new double[Count];
-			Along = new double[Count];
-			Before = new double[Count];
-			After = new double[Count];
-			Loops = new double[Count];
-			_overhang = new double[Count];
-			IsDummy = new bool[Count];
-			IsEdge = new bool[Count];
-			Up = new List<int>?[Count];
-			Down = new List<int>?[Count];
-			Position = new int[Count];
+			var buffers = graph.Buffers;
+			_buffers = buffers;
+			Across = LayeredScratch.Cleared(ref buffers.Across, Count);
+			Along = LayeredScratch.Cleared(ref buffers.Along, Count);
+			Before = LayeredScratch.Cleared(ref buffers.Before, Count);
+			After = LayeredScratch.Cleared(ref buffers.After, Count);
+			Loops = LayeredScratch.Cleared(ref buffers.Loops, Count);
+			_overhang = LayeredScratch.Cleared(ref buffers.Overhang, Count);
+			IsDummy = LayeredScratch.Cleared(ref buffers.IsDummy, Count);
+			IsEdge = LayeredScratch.Cleared(ref buffers.IsEdge, Count);
+			Up = LayeredScratch.Adjacency(ref buffers.VertexUp, Count);
+			Down = LayeredScratch.Adjacency(ref buffers.VertexDown, Count);
+			Position = LayeredScratch.Cleared(ref buffers.Position, Count);
+			Links = buffers.Links;
+			Links.Clear();
+			_endLabels = buffers.EndLabels;
+			_endLabels.Clear();
+			var lists = 0;
 			for (var node = 0; node < nodes; node++)
 			{
 				var n = graph.Nodes[node];
@@ -308,9 +345,20 @@ internal static class Placement
 				var edge = graph.Edges[e];
 				if (SelfLoops.IsLoop(edge) && graph.IsLeaf(edge.Source))
 				{
-					var label = edge.Labels.Where(Labels.Sized).Select(l => horizontal ? l.Height : l.Width).DefaultIfEmpty(-EndLabelSpacing).Max();
+					var (label, sized, stack) = (-EndLabelSpacing, false, 0.0);
+					for (var i = 0; i < edge.Labels.Count; i++)
+					{
+						var l = edge.Labels[i];
+						if (Labels.Sized(l))
+						{
+							var size = horizontal ? l.Height : l.Width;
+							label = !sized || size > label ? size : label;
+							stack += horizontal ? l.Width : l.Height;
+							sized = true;
+						}
+					}
+
 					Loops[edge.Source] += SelfLoops.Distance(graph, edge.Source) + label + EndLabelSpacing;
-					var stack = edge.Labels.Where(Labels.Sized).Sum(l => horizontal ? l.Width : l.Height);
 					_overhang[edge.Source] = Math.Max(_overhang[edge.Source], (stack - Along[edge.Source]) / 2);
 					continue;
 				}
@@ -322,24 +370,31 @@ internal static class Placement
 
 				if (LabelDummy(edge) is { } labelled)
 				{
-					var label = edge.Labels.First(l => l.Placement == LabelPlacement.Center);
+					var label = CentreLabel(edge)!;
 					IsEdge[labelled] = false;
 					(Across[labelled], Along[labelled]) = horizontal ? (label.Height, label.Width) : (label.Width, label.Height);
 				}
 
 				var first = Links.Count;
 				var previous = edge.From;
-				foreach (var next in edge.Dummies.Append(edge.To))
+				for (var i = 0; i <= edge.Dummies.Count; i++)
 				{
+					var next = i < edge.Dummies.Count ? edge.Dummies[i] : edge.To;
 					var link = Links.Count;
-					Links.Add(new Link(previous, next, e));
-					(Down[previous] ??= []).Add(link);
-					(Up[next] ??= []).Add(link);
+					if (link == buffers.LinkPool.Count)
+					{
+						buffers.LinkPool.Add(new Link());
+					}
+
+					Links.Add(buffers.LinkPool[link].Set(previous, next, e));
+					LayeredScratch.Adjacent(Down, previous, buffers.LinkLists, ref lists).Add(link);
+					LayeredScratch.Adjacent(Up, next, buffers.LinkLists, ref lists).Add(link);
 					previous = next;
 				}
 
-				foreach (var label in edge.Labels)
+				for (var i = 0; i < edge.Labels.Count; i++)
 				{
+					var label = edge.Labels[i];
 					if (label.Placement == LabelPlacement.Center || (horizontal ? label.Width : label.Height) <= 0)
 					{
 						continue;
@@ -367,12 +422,17 @@ internal static class Placement
 		/// <summary>The graph's <see cref="LayeredGraph.ModelOrder"/>.</summary>
 		public bool ModelOrder { get; }
 
+		/// <summary>Room for <see cref="Ports"/> to sort the <paramref name="count"/> links of one side of a node.</summary>
+		public int[] PortOrder(int count) => LayeredScratch.Sized(ref _buffers.PortOrder, count);
+
 		/// <summary>The <see cref="Ports.Inset"/> of the graph's root.</summary>
 		public double PortInset { get; }
 
-		private readonly List<(int Node, bool Upper, int Link, LayeredLabel Label)> _endLabels = [];
+		private readonly List<(int Node, bool Upper, int Link, LayeredLabel Label)> _endLabels;
 
 		private readonly bool _horizontal;
+
+		private readonly LayeredScratch _buffers;
 
 		/// <summary>
 		/// How far the labels of each leaf's self loops reach past it on both sides along the layout direction: half of
@@ -391,35 +451,61 @@ internal static class Placement
 		public void Margins(double[]? centre)
 		{
 			var horizontal = _horizontal;
-			Array.Clear(Before);
-			Array.Clear(After);
-			foreach (var side in _endLabels.GroupBy(l => (l.Node, l.Upper)))
+			Array.Clear(Before, 0, Count);
+			Array.Clear(After, 0, Count);
+
+			// The labels of one side in the order of their first label, each side's in edge order, as GroupBy gives them.
+			var done = LayeredScratch.Cleared(ref _buffers.EndLabelDone, _endLabels.Count);
+			for (var s = 0; s < _endLabels.Count; s++)
 			{
-				var labels = side.ToList();
-				var items = labels.Select(l =>
+				if (done[s])
 				{
-					var link = Links[l.Link];
-					var start = centre is null ? 0 : centre[l.Node] + (l.Upper ? link.UpperOffset : link.LowerOffset) + Labels.EndAcross;
-					return (Start: start, Size: horizontal ? l.Label.Height : l.Label.Width, Length: horizontal ? l.Label.Width : l.Label.Height);
-				}).ToList();
-				var offsets = centre is null ? [.. items.Select(_ => EndLabelSpacing)] : Labels.Stack(items);
+					continue;
+				}
+
+				var (node, upper) = (_endLabels[s].Node, _endLabels[s].Upper);
+				var count = 0;
+				for (var l = s; l < _endLabels.Count; l++)
+				{
+					if (_endLabels[l].Node == node && _endLabels[l].Upper == upper)
+					{
+						done[l] = true;
+						var (_, _, linkIndex, label) = _endLabels[l];
+						var link = Links[linkIndex];
+						var start = centre is null ? 0 : centre[node] + (upper ? link.UpperOffset : link.LowerOffset) + Labels.EndAcross;
+						LayeredScratch.Grown(ref _buffers.StackItems, count + 1)[count++] =
+							(start, horizontal ? label.Height : label.Width, horizontal ? label.Width : label.Height);
+					}
+				}
+
+				var items = _buffers.StackItems.AsSpan(0, count);
+				var offsets = LayeredScratch.Sized(ref _buffers.StackOffsets, count).AsSpan(0, count);
+				if (centre is null)
+				{
+					offsets.Fill(EndLabelSpacing);
+				}
+				else
+				{
+					Labels.Stack(items, offsets);
+				}
+
 				var margin = 0.0;
-				for (var i = 0; i < items.Count; i++)
+				for (var i = 0; i < count; i++)
 				{
 					margin = Math.Max(margin, offsets[i] + items[i].Length);
 				}
 
-				if (side.Key.Upper)
+				if (upper)
 				{
-					After[side.Key.Node] = Math.Max(After[side.Key.Node], margin);
+					After[node] = Math.Max(After[node], margin);
 				}
 				else
 				{
-					Before[side.Key.Node] = Math.Max(Before[side.Key.Node], margin);
+					Before[node] = Math.Max(Before[node], margin);
 				}
 			}
 
-			for (var v = 0; v < _overhang.Length; v++)
+			for (var v = 0; v < Count; v++)
 			{
 				Before[v] = Math.Max(Before[v], _overhang[v]);
 				After[v] = Math.Max(After[v], _overhang[v]);
@@ -454,7 +540,7 @@ internal static class Placement
 		/// <summary>Whether the vertex is the dummy of an edge, not of a label.</summary>
 		public bool[] IsEdge { get; }
 
-		public List<Link> Links { get; } = [];
+		public List<Link> Links { get; }
 
 		/// <summary>The links that enter each vertex from the layer before.</summary>
 		public List<int>?[] Up { get; }
@@ -470,10 +556,37 @@ internal static class Placement
 		/// middle ones when they are even, counted from <see cref="LayeredGraphEdge.From"/>. ELK puts the label there on
 		/// all 102 edges of the flat recordings with two dummies or more, reversed or not.
 		/// </summary>
-		public static int? LabelDummy(LayeredGraphEdge edge) =>
-			edge.Dummies.Count > 0 && edge.Labels.Any(l => l.Placement == LabelPlacement.Center && Labels.Sized(l))
-				? edge.Dummies[(edge.Dummies.Count - 1) / 2]
-				: null;
+		public static int? LabelDummy(LayeredGraphEdge edge)
+		{
+			if (edge.Dummies.Count == 0)
+			{
+				return null;
+			}
+
+			for (var i = 0; i < edge.Labels.Count; i++)
+			{
+				if (edge.Labels[i].Placement == LabelPlacement.Center && Labels.Sized(edge.Labels[i]))
+				{
+					return edge.Dummies[(edge.Dummies.Count - 1) / 2];
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>The edge's first centre label, or null.</summary>
+		private static LayeredLabel? CentreLabel(LayeredGraphEdge edge)
+		{
+			for (var i = 0; i < edge.Labels.Count; i++)
+			{
+				if (edge.Labels[i].Placement == LabelPlacement.Center)
+				{
+					return edge.Labels[i];
+				}
+			}
+
+			return null;
+		}
 
 		/// <summary>
 		/// The space between two neighbours of a layer. Two dummies, of edges or labels, are as far apart as two edges,
@@ -495,29 +608,23 @@ internal static class Placement
 	internal static class BrandesKopf
 	{
 		/// <summary>The centre of each vertex of <paramref name="layers"/> across the layout direction.</summary>
-		public static double[] Run(List<List<int>> layers, Vertices vertices, Spacing spacing)
+		public static double[] Run(List<List<int>> layers, Vertices vertices, Spacing spacing, LayeredScratch buffers)
 		{
-			var position = new int[vertices.Count];
-			foreach (var layer in layers)
+			var position = vertices.Position;
+			var conflicts = Conflicts(layers, vertices, position, buffers);
+			var results = buffers.Alignments;
+			for (var index = 0; index < 4; index++)
 			{
-				for (var i = 0; i < layer.Count; i++)
-				{
-					position[layer[i]] = i;
-				}
+				var (down, leftward) = (index < 2, index % 2 == 0);
+				Align(layers, vertices, spacing, position, conflicts, down, leftward, buffers, LayeredScratch.Cleared(ref results[index], vertices.Count));
 			}
 
-			var conflicts = Conflicts(layers, vertices, position);
-			var results = new double[4][];
-			var index = 0;
-			foreach (var down in (bool[])[true, false])
+			Span<(double Low, double High)> widths = stackalloc (double, double)[4];
+			for (var i = 0; i < 4; i++)
 			{
-				foreach (var leftward in (bool[])[true, false])
-				{
-					results[index++] = Align(layers, vertices, spacing, position, conflicts, down, leftward);
-				}
+				widths[i] = Extent(layers, vertices, results[i]);
 			}
 
-			var widths = results.Select(r => Extent(layers, vertices, r)).ToArray();
 			var smallest = 0;
 			for (var i = 1; i < 4; i++)
 			{
@@ -539,8 +646,8 @@ internal static class Placement
 				}
 			}
 
-			var x = new double[vertices.Count];
-			var four = new double[4];
+			var x = LayeredScratch.Cleared(ref buffers.BalancedX, vertices.Count);
+			Span<double> four = stackalloc double[4];
 			foreach (var layer in layers)
 			{
 				foreach (var v in layer)
@@ -550,7 +657,7 @@ internal static class Placement
 						four[i] = results[i][v];
 					}
 
-					Array.Sort(four);
+					four.Sort();
 					x[v] = (four[1] + four[2]) / 2;
 				}
 			}
@@ -562,10 +669,9 @@ internal static class Placement
 		/// The links that cross an inner segment, a link between two dummies, and are not one: the type 1 conflicts of
 		/// algorithm 1 of Brandes and Köpf.
 		/// </summary>
-		private static HashSet<int> Conflicts(List<List<int>> layers, Vertices vertices, int[] position)
+		private static bool[] Conflicts(List<List<int>> layers, Vertices vertices, int[] position, LayeredScratch buffers)
 		{
-			var marked = new HashSet<int>();
-			bool Inner(int link) => vertices.IsDummy[vertices.Links[link].Upper] && vertices.IsDummy[vertices.Links[link].Lower];
+			var marked = LayeredScratch.Cleared(ref buffers.Conflicts, vertices.Links.Count);
 			for (var i = 0; i + 1 < layers.Count; i++)
 			{
 				var (upper, lower) = (layers[i], layers[i + 1]);
@@ -573,7 +679,19 @@ internal static class Placement
 				var scan = 0;
 				for (var l1 = 0; l1 < lower.Count; l1++)
 				{
-					var inner = vertices.Up[lower[l1]]?.FirstOrDefault(Inner, -1) ?? -1;
+					var inner = -1;
+					if (vertices.Up[lower[l1]] is { } entering)
+					{
+						foreach (var link in entering)
+						{
+							if (Inner(vertices, link))
+							{
+								inner = link;
+								break;
+							}
+						}
+					}
+
 					if (l1 != lower.Count - 1 && inner < 0)
 					{
 						continue;
@@ -582,12 +700,17 @@ internal static class Placement
 					var k1 = inner >= 0 ? position[vertices.Links[inner].Upper] : upper.Count - 1;
 					for (; scan <= l1; scan++)
 					{
-						foreach (var link in vertices.Up[lower[scan]] ?? [])
+						if (vertices.Up[lower[scan]] is not { } links)
+						{
+							continue;
+						}
+
+						foreach (var link in links)
 						{
 							var k = position[vertices.Links[link].Upper];
-							if ((k < k0 || k > k1) && !Inner(link))
+							if ((k < k0 || k > k1) && !Inner(vertices, link))
 							{
-								marked.Add(link);
+								marked[link] = true;
 							}
 						}
 					}
@@ -599,19 +722,22 @@ internal static class Placement
 			return marked;
 		}
 
+		/// <summary>Whether the link is an inner segment: it joins two dummies.</summary>
+		private static bool Inner(Vertices vertices, int link) => vertices.IsDummy[vertices.Links[link].Upper] && vertices.IsDummy[vertices.Links[link].Lower];
+
 		/// <summary>
 		/// One alignment: <paramref name="down"/> aligns each vertex with a median neighbour in the layer before it, else
 		/// in the layer after it, and <paramref name="leftward"/> takes the layers from their first vertex, else from
-		/// their last. Returns the centre of each vertex.
+		/// their last. Writes the centre of each vertex to <paramref name="result"/>.
 		/// </summary>
-		private static double[] Align(List<List<int>> layers, Vertices vertices, Spacing spacing, int[] position, HashSet<int> conflicts, bool down, bool leftward)
+		private static void Align(List<List<int>> layers, Vertices vertices, Spacing spacing, int[] position, bool[] conflicts, bool down, bool leftward, LayeredScratch buffers, double[] result)
 		{
 			var sign = leftward ? 1 : -1;
 			var count = vertices.Count;
-			var root = new int[count];
-			var align = new int[count];
-			var offset = new double[count];
-			var place = new int[count];
+			var root = LayeredScratch.Cleared(ref buffers.Root, count);
+			var align = LayeredScratch.Cleared(ref buffers.Align, count);
+			var offset = LayeredScratch.Cleared(ref buffers.Offset, count);
+			var place = LayeredScratch.Cleared(ref buffers.Place, count);
 			foreach (var layer in layers)
 			{
 				for (var i = 0; i < layer.Count; i++)
@@ -635,21 +761,32 @@ internal static class Placement
 						continue;
 					}
 
-					int Other(int link) => down ? vertices.Links[link].Upper : vertices.Links[link].Lower;
-					double OtherOffset(int link) => down ? vertices.Links[link].UpperOffset : vertices.Links[link].LowerOffset;
-					double OwnOffset(int link) => down ? vertices.Links[link].LowerOffset : vertices.Links[link].UpperOffset;
-					var sorted = links.OrderBy(l => place[Other(l)]).ThenBy(l => sign * OtherOffset(l)).ToList();
-					var middle = (sorted.Count - 1) / 2.0;
+					// A stable sort by the place of the other end, then by the port there.
+					var sorted = LayeredScratch.Sized(ref buffers.Sorted, links.Count);
+					for (var i = 0; i < links.Count; i++)
+					{
+						var link = links[i];
+						var k = i - 1;
+						while (k >= 0 && Compare(vertices, place, down, sign, sorted[k], link) > 0)
+						{
+							sorted[k + 1] = sorted[k];
+							k--;
+						}
+
+						sorted[k + 1] = link;
+					}
+
+					var middle = (links.Count - 1) / 2.0;
 					for (var m = (int)Math.Floor(middle); m <= (int)Math.Ceiling(middle); m++)
 					{
 						var link = sorted[m];
-						var u = Other(link);
-						if (align[v] == v && r < place[u] && !conflicts.Contains(link))
+						var u = Other(vertices, down, link);
+						if (align[v] == v && r < place[u] && !conflicts[link])
 						{
 							align[u] = v;
 							root[v] = root[u];
 							align[v] = root[v];
-							offset[v] = offset[u] + (sign * OtherOffset(link)) - (sign * OwnOffset(link));
+							offset[v] = offset[u] + (sign * OtherOffset(vertices, down, link)) - (sign * OwnOffset(vertices, down, link));
 							r = place[u];
 						}
 					}
@@ -658,8 +795,22 @@ internal static class Placement
 
 			// The block graph: an edge from the block of each vertex to the block of the next one in its layer, as far
 			// apart as their sizes, their space and their offsets in their blocks ask.
-			var successors = new Dictionary<int, Dictionary<int, double>>();
-			var predecessors = new Dictionary<int, int>();
+			// Each block's edges are a list in the order their heads were first reached, as the dagre port's dictionaries
+			// keep them, and each block counts its predecessors.
+			var firstOut = LayeredScratch.Sized(ref buffers.FirstOut, count);
+			var lastOut = LayeredScratch.Sized(ref buffers.LastOut, count);
+			var firstIn = LayeredScratch.Sized(ref buffers.FirstIn, count);
+			var predecessors = LayeredScratch.Cleared(ref buffers.Predecessors, count);
+			var xs = LayeredScratch.Sized(ref buffers.BlockX, count);
+			foreach (var layer in layers)
+			{
+				foreach (var v in layer)
+				{
+					(firstOut[v], lastOut[v], firstIn[v]) = (-1, -1, -1);
+				}
+			}
+
+			var edgeCount = 0;
 			foreach (var layer in layers)
 			{
 				for (var j = 1; j < layer.Count; j++)
@@ -667,87 +818,97 @@ internal static class Placement
 					var (a, b) = leftward ? (layer[j - 1], layer[j]) : (layer[layer.Count - j], layer[layer.Count - 1 - j]);
 					var loops = leftward ? vertices.Loops[b] : vertices.Loops[a];
 					var weight = offset[a] + ((vertices.Across[a] + vertices.Across[b]) / 2) + vertices.Space(a, b, spacing) + loops - offset[b];
-					var edges = successors.TryGetValue(root[a], out var e) ? e : successors[root[a]] = [];
-					if (!edges.TryGetValue(root[b], out var w))
+					var (from, to) = (root[a], root[b]);
+					var e = firstOut[from];
+					while (e >= 0 && buffers.EdgeTo[e] != to)
 					{
-						predecessors[root[b]] = predecessors.GetValueOrDefault(root[b]) + 1;
-						edges[root[b]] = weight;
+						e = buffers.NextOut[e];
 					}
-					else if (weight > w)
+
+					if (e >= 0)
 					{
-						edges[root[b]] = weight;
+						if (weight > buffers.EdgeWeight[e])
+						{
+							buffers.EdgeWeight[e] = weight;
+						}
+
+						continue;
 					}
+
+					e = edgeCount++;
+					LayeredScratch.Grown(ref buffers.EdgeFrom, edgeCount)[e] = from;
+					LayeredScratch.Grown(ref buffers.EdgeTo, edgeCount)[e] = to;
+					LayeredScratch.Grown(ref buffers.EdgeWeight, edgeCount)[e] = weight;
+					LayeredScratch.Grown(ref buffers.NextOut, edgeCount)[e] = -1;
+					LayeredScratch.Grown(ref buffers.NextIn, edgeCount)[e] = firstIn[to];
+					firstIn[to] = e;
+					if (lastOut[from] >= 0)
+					{
+						buffers.NextOut[lastOut[from]] = e;
+					}
+					else
+					{
+						firstOut[from] = e;
+					}
+
+					lastOut[from] = e;
+					predecessors[to]++;
 				}
 			}
 
-			var blocks = new List<int>();
+			// The blocks in a topological order, from those without predecessors in the layers' order.
+			var order = LayeredScratch.Sized(ref buffers.BlockQueue, count);
+			var queued = 0;
 			foreach (var layer in layers)
 			{
 				foreach (var v in layer)
 				{
-					if (root[v] == v)
+					if (root[v] == v && predecessors[v] == 0)
 					{
-						blocks.Add(v);
+						order[queued++] = v;
 					}
 				}
 			}
 
-			var incoming = new Dictionary<int, List<(int Block, double Weight)>>();
-			foreach (var (from, edges) in successors)
+			for (var next = 0; next < queued; next++)
 			{
-				foreach (var (to, weight) in edges)
+				for (var e = firstOut[order[next]]; e >= 0; e = buffers.NextOut[e])
 				{
-					(incoming.TryGetValue(to, out var list) ? list : incoming[to] = []).Add((from, weight));
-				}
-			}
-
-			var order = new List<int>();
-			var queue = new Queue<int>(blocks.Where(b => !predecessors.ContainsKey(b)));
-			var remaining = new Dictionary<int, int>(predecessors);
-			while (queue.Count > 0)
-			{
-				var block = queue.Dequeue();
-				order.Add(block);
-				if (successors.TryGetValue(block, out var edges))
-				{
-					foreach (var to in edges.Keys)
+					if (--predecessors[buffers.EdgeTo[e]] == 0)
 					{
-						if (--remaining[to] == 0)
-						{
-							queue.Enqueue(to);
-						}
+						order[queued++] = buffers.EdgeTo[e];
 					}
 				}
 			}
 
-			var xs = new Dictionary<int, double>();
-			foreach (var block in order)
+			for (var i = 0; i < queued; i++)
 			{
+				var block = order[i];
 				var x = 0.0;
-				if (incoming.TryGetValue(block, out var list))
+				if (firstIn[block] >= 0)
 				{
 					x = double.NegativeInfinity;
-					foreach (var (from, weight) in list)
+					for (var e = firstIn[block]; e >= 0; e = buffers.NextIn[e])
 					{
-						x = Math.Max(x, xs[from] + weight);
+						x = Math.Max(x, xs[buffers.EdgeFrom[e]] + buffers.EdgeWeight[e]);
 					}
 				}
 
 				xs[block] = x;
 			}
 
-			for (var i = order.Count - 1; i >= 0; i--)
+			for (var i = queued - 1; i >= 0; i--)
 			{
 				var block = order[i];
-				if (!successors.TryGetValue(block, out var edges))
+				if (firstOut[block] < 0)
 				{
 					continue;
 				}
 
 				var least = double.PositiveInfinity;
-				foreach (var (to, weight) in edges)
+				for (var e = firstOut[block]; e >= 0; e = buffers.NextOut[e])
 				{
-					least = Math.Min(least, xs[to] - weight);
+					least = Math.Min(least, xs[buffers.EdgeTo[e]] - buffers.EdgeWeight[e]);
 				}
 
 				if (least > xs[block])
@@ -756,7 +917,6 @@ internal static class Placement
 				}
 			}
 
-			var result = new double[count];
 			foreach (var layer in layers)
 			{
 				foreach (var v in layer)
@@ -764,8 +924,19 @@ internal static class Placement
 					result[v] = sign * (xs[root[v]] + offset[v]);
 				}
 			}
-
-			return result;
 		}
+
+		/// <summary>The order of two links by the place of their other ends, then by <paramref name="sign"/> times their ports there.</summary>
+		private static int Compare(Vertices vertices, int[] place, bool down, int sign, int a, int b)
+		{
+			var (placeA, placeB) = (place[Other(vertices, down, a)], place[Other(vertices, down, b)]);
+			return placeA != placeB ? placeA.CompareTo(placeB) : (sign * OtherOffset(vertices, down, a)).CompareTo(sign * OtherOffset(vertices, down, b));
+		}
+
+		private static int Other(Vertices vertices, bool down, int link) => down ? vertices.Links[link].Upper : vertices.Links[link].Lower;
+
+		private static double OtherOffset(Vertices vertices, bool down, int link) => down ? vertices.Links[link].UpperOffset : vertices.Links[link].LowerOffset;
+
+		private static double OwnOffset(Vertices vertices, bool down, int link) => down ? vertices.Links[link].LowerOffset : vertices.Links[link].UpperOffset;
 	}
 }

@@ -16,7 +16,7 @@ public class LayeredBenchmarks
 {
 	private LayoutCase _case = null!;
 	private DagreScratch? _scratch;
-	private List<(LayeredGraph Graph, LayeredInput Input)> _graphs = [];
+	private List<StageGraph> _graphs = [];
 	private Func<object> _call = null!;
 
 	/// <summary><c>case/engine/stage/scratch</c>, such as <c>graph-3/layered/S2/reused</c>.</summary>
@@ -96,9 +96,9 @@ public class LayeredBenchmarks
 			benchmark set, laid out from the inputs mermaid.js gave dagre and ELK in their `.dagre.txt` and `.elk.txt`
 			recordings. The engine's `layout` is `LayeredEngine.Run`, and a case the engine refuses today has no `layout` row
 			for it. The other stages are those of `LayeredStages`, each run alone on the graph the stages before it left:
-			`build` is `LayeredGraph.Build`, `S0` to `S5` are the stages of
+			`build` is `LayeredGraph.Build`, `S0` to `S9` are the stages of
 			[the design](../layered-layout/design.md#stages), `edge-free` is `EdgeFreePlacement` and `output` is
-			`LayeredGraph.ToLayout`. `Scratch` is `none` for new buffers and `reused` for a `DagreScratch` the calls before
+			`LayeredGraph.ToLayout`. `S4` is `Ports.Run` alone, which `S5` also runs, and `S9` runs on a nested graph only. `Scratch` is `none` for new buffers and `reused` for a `DagreScratch` the calls before
 			used, as a render with a pooled scratch runs it. `ns` is the mean time per call and `Bytes` the bytes allocated
 			per call. Written by `mise run bench-layered`.
 

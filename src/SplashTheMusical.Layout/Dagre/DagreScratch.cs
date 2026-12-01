@@ -257,7 +257,7 @@ internal sealed class DagreScratch
 		}
 
 		_constraints?.Reset(directed: true, multigraph: false, compound: false);
-		_layered?.Start();
+		_layered?.Release();
 		Start();
 	}
 

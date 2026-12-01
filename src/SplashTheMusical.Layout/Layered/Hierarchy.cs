@@ -353,7 +353,7 @@ internal static class Hierarchy
 			return new int[n];
 		}
 
-		var rank = Layering.RankPart(graph.Scratch, count, part);
+		var rank = Layering.RankPart(graph.Buffers, graph.Scratch, count, part);
 		var shift = ported ? rank[n] + 1 : 0;
 		var result = new int[n];
 		for (var i = 0; i < n; i++)
@@ -565,7 +565,7 @@ internal static class Hierarchy
 
 		var n = run.Children.Count;
 		var groups = run.Ports.Count == 0 && graph.IsSeparate(run.Container)
-			? ConnectedComponents.Run(graph, run.Container).Select(k => k.Select(run.VertexOf).ToHashSet()).ToList()
+			? ConnectedComponents.Run(graph, run.Container, graph.Buffers).Select(k => k.Select(run.VertexOf).ToHashSet()).ToList()
 			: [Enumerable.Range(0, n).ToHashSet()];
 		var groupOf = new int[vertices];
 		for (var g = 0; g < groups.Count; g++)
@@ -612,7 +612,7 @@ internal static class Hierarchy
 			order[0].AddRange(ports.Where(v => run.Layer[v] < 0));
 			order[^1].AddRange(ports.Where(v => run.Layer[v] >= run.Height));
 			ports.Clear();
-			Ordering.Sweep(order, up, down, position, fixedFirst: true, fixedLast: true, offsets: offsets);
+			Ordering.Sweep(order, up, down, position, fixedFirst: true, fixedLast: true, offsets: offsets, buffers: graph.Buffers);
 			for (var layer = 0; layer < count; layer++)
 			{
 				run.Layers[layer].AddRange(order[layer]);
@@ -727,7 +727,7 @@ internal static class Hierarchy
 		var groups = 1;
 		if (run.Container != LayeredGraph.Root && graph.IsSeparate(run.Container))
 		{
-			var components = ConnectedComponents.Run(graph, run.Container);
+			var components = ConnectedComponents.Run(graph, run.Container, graph.Buffers);
 			groups = components.Count;
 			for (var g = 0; g < components.Count; g++)
 			{

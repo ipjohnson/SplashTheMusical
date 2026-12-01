@@ -334,7 +334,10 @@ flowcharts, and `LayeredStages` runs each stage alone on the graph the stages be
 stage there. `mise run bench-layered` writes `docs/benchmarks/layered.md`, and gives the engine's whole layout a row
 only on a case it lays out. `mise run layered-budget` holds the engine to the dagre port on every such case, by exact
 bytes and by the median ratio of the paired program's `layout` mode, which times both in alternating rounds as
-`PairedTiming` does. A row of `docs/benchmarks/layered-over-budget.txt` is held to its limit instead, and fails once it
+`PairedTiming` does. The paired program's `stages` mode prints the exact bytes of each stage of `LayeredStages` with a
+reused scratch and their sum beside the dagre port's, under JIT or, published, under AOT, and its `dump` mode writes
+every value the stages give each graph of `LayoutCases` and of the `.elk.txt` recordings, so two builds of the engine
+can be diffed to the bit. A row of `docs/benchmarks/layered-over-budget.txt` is held to its limit instead, and fails once it
 is within the budget. CI's `layered-budget` job counts the bytes on every pull request, and the `benchmarks` job also
 holds the time. `LayeredBudgetTests` covers the rules, and the cost section of `docs/layered-layout/design.md` sets them.
 

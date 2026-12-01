@@ -32,52 +32,62 @@ internal static class Routing
 	/// </summary>
 	public static void Run(LayeredGraph graph, Placement.Geometry geometry)
 	{
+		var buffers = graph.Buffers;
 		var vertices = geometry.Vertices;
 		var spacing = geometry.Spacing;
-		var bends = new List<(double Across, double Along)>?[vertices.Links.Count];
+		var links = vertices.Links;
+		var kind = LayeredScratch.Cleared(ref buffers.BendKind, links.Count);
+		var bends = LayeredScratch.Sized(ref buffers.Bends, links.Count);
 		for (var i = 0; i + 1 < geometry.Layers.Count; i++)
 		{
-			var jogs = Jogs(geometry.Layers[i], vertices, geometry.Centre);
-			var plan = Tracks(jogs, spacing.EdgeEdge);
+			var jogs = Jogs(geometry.Layers[i], vertices, geometry.Centre, buffers.Jogs);
+			var count = Tracks(buffers, jogs, spacing.EdgeEdge);
 			var (start, end) = geometry.Gaps[i];
-			var first = start + ((end - start - ((plan.Count - 1) * spacing.EdgeEdge)) / 2);
+			var first = start + ((end - start - ((count - 1) * spacing.EdgeEdge)) / 2);
 			for (var j = 0; j < jogs.Count; j++)
 			{
 				var jog = jogs[j];
-				var track = first + (plan.Track[j] * spacing.EdgeEdge);
-				if (plan.Split[j] < 0)
+				var track = first + (buffers.Track[j] * spacing.EdgeEdge);
+				if (buffers.Split[j] < 0)
 				{
-					bends[jog.Link] = [(jog.Start, track), (jog.End, track)];
+					kind[jog.Link] = 1;
+					bends[jog.Link] = (jog.Start, jog.End, track, track, 0);
 					continue;
 				}
 
-				var middle = (jog.Start + jog.End) / 2;
-				var second = first + (plan.Split[j] * spacing.EdgeEdge);
-				bends[jog.Link] = [(jog.Start, track), (middle, track), (middle, second), (jog.End, second)];
+				kind[jog.Link] = 2;
+				bends[jog.Link] = (jog.Start, jog.End, track, first + (buffers.Split[j] * spacing.EdgeEdge), (jog.Start + jog.End) / 2);
 			}
 		}
 
-		var routes = new List<LayeredPoint>?[graph.Edges.Count];
-		for (var l = 0; l < vertices.Links.Count; l++)
-		{
-			var link = vertices.Links[l];
-			var points = routes[link.Edge] ??= [];
-			var (upper, lower) = (link.Upper, link.Lower);
-			Add(points, geometry.Point(geometry.Centre[upper] + link.UpperOffset, geometry.Along[upper] + vertices.Along[upper]));
-			foreach (var (across, along) in bends[l] ?? [])
-			{
-				Add(points, geometry.Point(across, along));
-			}
-
-			Add(points, geometry.Point(geometry.Centre[lower] + link.LowerOffset, geometry.Along[lower]));
-		}
-
+		// The links of an edge follow each other in Links, so each edge's points are gathered at once.
 		var root = graph.Nodes[LayeredGraph.Root].Id;
-		for (var e = 0; e < graph.Edges.Count; e++)
+		var points = buffers.Points;
+		for (var l = 0; l < links.Count;)
 		{
-			if (routes[e] is not { } points)
+			var e = links[l].Edge;
+			points.Clear();
+			for (; l < links.Count && links[l].Edge == e; l++)
 			{
-				continue;
+				var link = links[l];
+				var (upper, lower) = (link.Upper, link.Lower);
+				Add(points, geometry.Point(geometry.Centre[upper] + link.UpperOffset, geometry.Along[upper] + vertices.Along[upper]));
+				var (jogStart, jogEnd, track, second, middle) = bends[l];
+				switch (kind[l])
+				{
+					case 1:
+						Add(points, geometry.Point(jogStart, track));
+						Add(points, geometry.Point(jogEnd, track));
+						break;
+					case 2:
+						Add(points, geometry.Point(jogStart, track));
+						Add(points, geometry.Point(middle, track));
+						Add(points, geometry.Point(middle, second));
+						Add(points, geometry.Point(jogEnd, second));
+						break;
+				}
+
+				Add(points, geometry.Point(geometry.Centre[lower] + link.LowerOffset, geometry.Along[lower]));
 			}
 
 			if (graph.Edges[e].Reversed)
@@ -85,18 +95,28 @@ internal static class Routing
 				points.Reverse();
 			}
 
-			graph.Edges[e].Route = new LayeredRoute(root, points, []);
+			graph.Edges[e].Route = new LayeredRoute(root, points.ToArray(), []);
 		}
+
+		points.Clear();
 	}
 
 	/// <summary>The links from <paramref name="layer"/> to the next layer whose ends do not line up, in the layer's order.</summary>
 	/// <param name="centre">The centre of each vertex across the layout direction.</param>
-	public static List<Jog> Jogs(List<int> layer, Placement.Vertices vertices, double[] centre)
+	public static List<Jog> Jogs(List<int> layer, Placement.Vertices vertices, double[] centre) => [.. Jogs(layer, vertices, centre, [])];
+
+	/// <summary><see cref="Jogs(List{int}, Placement.Vertices, double[])"/> in <paramref name="jogs"/>, which is emptied first.</summary>
+	internal static List<Jog> Jogs(List<int> layer, Placement.Vertices vertices, double[] centre, List<Jog> jogs)
 	{
-		var jogs = new List<Jog>();
+		jogs.Clear();
 		foreach (var v in layer)
 		{
-			foreach (var link in vertices.Down[v] ?? [])
+			if (vertices.Down[v] is not { } down)
+			{
+				continue;
+			}
+
+			foreach (var link in down)
 			{
 				var l = vertices.Links[link];
 				var (start, end) = (centre[l.Upper] + l.UpperOffset, centre[l.Lower] + l.LowerOffset);
@@ -120,16 +140,29 @@ internal static class Routing
 	/// </summary>
 	public static TrackPlan Tracks(IReadOnlyList<Jog> jogs, double edgeEdge)
 	{
+		var buffers = new LayeredScratch();
+		var count = Tracks(buffers, jogs, edgeEdge);
+		return new TrackPlan(count, buffers.Track[..jogs.Count], buffers.Split[..jogs.Count]);
+	}
+
+	/// <summary>
+	/// <see cref="Tracks(IReadOnlyList{Jog}, double)"/> in the arrays <see cref="LayeredScratch.Track"/> and
+	/// <see cref="LayeredScratch.Split"/> of <paramref name="buffers"/>. Returns the count of tracks.
+	/// </summary>
+	internal static int Tracks(LayeredScratch buffers, IReadOnlyList<Jog> jogs, double edgeEdge)
+	{
 		static bool Inside(double value, Jog jog) =>
 			value > Math.Min(jog.Start, jog.End) + Epsilon && value < Math.Max(jog.Start, jog.End) - Epsilon;
 
 		// above[i] holds the pieces whose tracks come before piece i's. A piece past the jogs is the second piece of a
 		// split jog, owner[i] of it.
-		var above = new List<List<int>>();
-		var owner = new List<int>();
+		var above = buffers.Above;
+		var pieces = jogs.Count;
+		var owner = buffers.Owner;
+		owner.Clear();
 		for (var i = 0; i < jogs.Count; i++)
 		{
-			above.Add([]);
+			LayeredScratch.List(above, i);
 			owner.Add(i);
 		}
 
@@ -153,7 +186,7 @@ internal static class Routing
 				if (iAlong && jAlong)
 				{
 					above[i].Add(j);
-					above.Add([i]);
+					LayeredScratch.List(above, pieces++).Add(i);
 					owner.Add(j);
 				}
 				else if (jFirst <= iFirst)
@@ -167,38 +200,15 @@ internal static class Routing
 			}
 		}
 
-		var depth = new int[above.Count];
-		var state = new int[above.Count];
-
-		int Depth(int i)
-		{
-			if (state[i] == 2)
-			{
-				return depth[i];
-			}
-
-			state[i] = 1;
-			var best = 0;
-			foreach (var j in above[i])
-			{
-				if (state[j] != 1)
-				{
-					best = Math.Max(best, Depth(j));
-				}
-			}
-
-			state[i] = 2;
-			depth[i] = best + 1;
-			return depth[i];
-		}
-
+		var depth = LayeredScratch.Cleared(ref buffers.Depth, pieces);
+		var state = LayeredScratch.Cleared(ref buffers.DepthState, pieces);
 		var count = 0;
-		var track = new int[jogs.Count];
-		var split = new int[jogs.Count];
-		Array.Fill(split, -1);
-		for (var i = 0; i < above.Count; i++)
+		var track = LayeredScratch.Cleared(ref buffers.Track, jogs.Count);
+		var split = LayeredScratch.Sized(ref buffers.Split, jogs.Count);
+		Array.Fill(split, -1, 0, jogs.Count);
+		for (var i = 0; i < pieces; i++)
 		{
-			var d = Depth(i);
+			var d = Depth(above, depth, state, i);
 			count = Math.Max(count, d);
 			if (i < jogs.Count)
 			{
@@ -210,7 +220,30 @@ internal static class Routing
 			}
 		}
 
-		return new TrackPlan(count, track, split);
+		return count;
+	}
+
+	/// <summary>The number of pieces on the longest path through <paramref name="above"/> that ends at piece <paramref name="i"/>.</summary>
+	private static int Depth(List<List<int>> above, int[] depth, int[] state, int i)
+	{
+		if (state[i] == 2)
+		{
+			return depth[i];
+		}
+
+		state[i] = 1;
+		var best = 0;
+		foreach (var j in above[i])
+		{
+			if (state[j] != 1)
+			{
+				best = Math.Max(best, Depth(above, depth, state, j));
+			}
+		}
+
+		state[i] = 2;
+		depth[i] = best + 1;
+		return depth[i];
 	}
 
 	/// <summary>Adds <paramref name="point"/> to the route, leaving out a repeated point and a point on a straight run.</summary>
