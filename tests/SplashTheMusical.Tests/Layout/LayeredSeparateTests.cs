@@ -170,30 +170,66 @@ public class LayeredSeparateTests
 		Verify(() => route.Points[1].Y == group.Y && route.Points[2].Y == group.Y + inside.Y);
 	}
 
+	/// <summary>
+	/// A graph <see cref="SeparateRuns"/> does not take, which the engine lays out with the flat stages, and a graph whose
+	/// containers all include their children, which it does take. An edge from a container to its own child is laid out
+	/// without a route, because the flat stages end both its ends on the child.
+	/// </summary>
 	[Test]
-	public void RefusesAnEdgeThatCrossesTheBorderOfASeparateContainer()
+	public void LaysOutAGraphWhoseEdgeCrossesTheBorderOfASeparateContainer()
 	{
-		var refused = new (string Why, LayeredInput Input)[]
+		var graphs = new (string Why, LayeredInput Input, bool Routed)[]
 		{
-			("an edge into a separate container", new(new LayeredNode("root", 0, 0, [Leaf("x", 10, 10), Group("S", State(5), Leaf("a", 10, 10))], Root), [Edge("e", "x", "a")])),
-			("an edge from a container to its child", new(new LayeredNode("root", 0, 0, [Group("S", State(5), Leaf("a", 10, 10))], Root), [Edge("e", "S", "a")])),
-			("an edge in a graph whose containers all include their children", new(new LayeredNode("root", 0, 0, [Leaf("x", 10, 10), Group("S", State(5, 19, LayeredHierarchy.IncludeChildren), Leaf("a", 10, 10))], Root), [Edge("e", "x", "S")])),
+			("an edge into a separate container", new(new LayeredNode("root", 0, 0, [Leaf("x", 10, 10), Group("S", State(5), Leaf("a", 10, 10))], Root), [Edge("e", "x", "a")]), true),
+			("an edge from a container to its child", new(new LayeredNode("root", 0, 0, [Group("S", State(5), Leaf("a", 10, 10))], Root), [Edge("e", "S", "a")]), false),
+			("an edge in a graph whose containers all include their children", new(new LayeredNode("root", 0, 0, [Leaf("x", 10, 10), Group("S", State(5, 19, LayeredHierarchy.IncludeChildren), Leaf("a", 10, 10))], Root), [Edge("e", "x", "S")]), true),
 		};
 
-		foreach (var (why, input) in refused)
+		foreach (var (why, input, routed) in graphs)
 		{
-			var thrown = false;
-			try
-			{
-				LayeredEngine.Run(input);
-			}
-			catch (LayeredException)
-			{
-				thrown = true;
-			}
+			var layout = LayeredEngine.Run(input);
 
-			Verify(thrown, $"{why}");
+			Verify(layout.Edges.ContainsKey("e") == routed, $"{why}");
+			Verify(layout.Nodes.Count == input.Root.Children.Sum(c => 1 + c.Children.Count) + 1, $"{why}");
 		}
+	}
+
+	/// <summary>
+	/// flowchart/e2e-conf-and-directives-pr-check-no-config-use-default: the edges from <c>A</c> run straight on into the
+	/// cluster to the centres of <c>B</c> and <c>C</c>, which sit at the top of their layer, and the cluster keeps its
+	/// own 30 from the track of their jogs.
+	/// </summary>
+	[Test]
+	public void RunsEdgesIntoAClusterToItsChildren()
+	{
+		var section = Group("section", State(44.359375, 19, LayeredHierarchy.IncludeChildren), Leaf("B", 186, 36), Leaf("C", 152, 45));
+		var layout = Run(new LayeredNode("root", 0, 0, [section, Leaf("A", 150, 51)], Root), Edge("L_A_B_0", "A", "B"), Edge("L_A_C_0", "A", "C"));
+
+		Verify(() => Near(layout.Nodes["A"], 163.5, 12, 150, 51));
+		Verify(() => Near(layout.Nodes["section"], 12, 113, 436, 117));
+		Verify(() => Near(layout.Nodes["B"], 24, 48, 186, 36));
+		Verify(() => Near(layout.Nodes["C"], 260, 48, 152, 45));
+		Verify(() => Near(layout.Nodes["root"], 0, 0, 460, 242));
+		// The point on the cluster's border lies on a straight run, as 129,103 of ELK's route does.
+		Verify(() => Points(layout.Edges["L_A_B_0"]) == "216.83,63 216.83,83 129,83 129,113 129,161");
+		Verify(() => Points(layout.Edges["L_A_C_0"]) == "260.17,63 260.17,83 348,83 348,113 348,161");
+	}
+
+	/// <summary>
+	/// state/fuzz-0064da32fd6cb3d4: the empty divider and the region of a state's concurrent regions do not fit one row
+	/// of the packing, so the region goes under the divider.
+	/// </summary>
+	[Test]
+	public void StacksTheChildrenOfASeparateContainerThatDoNotFitOneRow()
+	{
+		var region = Group("region", State(0, 0), Leaf("%", 136, 37));
+		var state = Group("P", State(9.34375), Leaf("divider", 0, 0), region);
+		var layout = Run(new LayeredNode("root", 0, 0, [state], Root));
+
+		Verify(() => Near(layout.Nodes["P"], 12, 12, 232, 181));
+		Verify(() => Near(layout.Nodes["divider"], 24, 48, 0, 0));
+		Verify(() => Near(layout.Nodes["region"], 24, 72, 184, 85));
+		Verify(() => Near(layout.Nodes["%"], 24, 24, 136, 37));
 	}
 
 	[Test]

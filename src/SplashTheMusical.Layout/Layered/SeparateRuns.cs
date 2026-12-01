@@ -10,15 +10,18 @@ namespace SplashTheMusical.Layout.Layered;
 /// part of. A <see cref="LayeredHierarchy.SeparateChildren"/> container is laid out in its own direction without model
 /// order, as <see cref="LayeredGraph.ModelOrder"/> says, and its components are each laid out alone and packed in rows
 /// by <see cref="Hierarchy.Pack"/>, as the probe file <c>clusters.txt</c> and <c>state/docs-stateDiagram-017</c> show.
-/// A container's box is its content's grown by <see cref="Hierarchy.Border"/>.
+/// A container's box is its content's grown by <see cref="Hierarchy.Border"/>. An edge that runs on into an
+/// <see cref="LayeredHierarchy.IncludeChildren"/> container to a node inside it meets the container across from that
+/// node's centre, the node sits against the side of its layer the edge comes from, and the container keeps its own
+/// <see cref="Placement.Spacing.EdgeNodeBetweenLayers"/> from the gap the edge crosses, as
+/// <see cref="LayeredGraphEdge.TargetOffset"/>, <see cref="LayeredGraphNode.EnteredFromOutside"/> and
+/// <see cref="LayeredGraphNode.TrackSpacing"/> say.
 /// </summary>
 internal static class SeparateRuns
 {
 	/// <summary>
-	/// Whether the graph has a <see cref="LayeredHierarchy.SeparateChildren"/> container and <see cref="Ends"/> finds the run
-	/// of every edge, so that no edge crosses the border of a <see cref="LayeredHierarchy.SeparateChildren"/> container or
-	/// reaches a container's child from inside it. A graph whose containers all include their children waits for rollout
-	/// step 11, because ELK lays out 155 of the 301 such recorded calls with edges otherwise than these runs do.
+	/// Whether the graph has a <see cref="LayeredHierarchy.SeparateChildren"/> container and <see cref="Fits"/> holds for
+	/// it: the graphs rollout step 10 laid out and the stage measures of <c>ElkEngineEntries</c> hold to it.
 	/// </summary>
 	public static bool Applies(LayeredGraph graph)
 	{
@@ -28,8 +31,14 @@ internal static class SeparateRuns
 			separate = graph.Nodes[node].Children.Count > 0 && graph.IsSeparate(node);
 		}
 
-		return separate && graph.Edges.All(e => Ends(graph, e) is not null);
+		return separate && Fits(graph);
 	}
+
+	/// <summary>
+	/// Whether <see cref="Ends"/> finds the run of every edge, so that no edge crosses the border of a
+	/// <see cref="LayeredHierarchy.SeparateChildren"/> container or reaches a container's child from inside it.
+	/// </summary>
+	public static bool Fits(LayeredGraph graph) => graph.Edges.All(e => Ends(graph, e) is not null);
 
 	/// <summary>
 	/// The run that holds the edge and the children of it that stand for the edge's ends: the parent of a self loop's
@@ -92,6 +101,15 @@ internal static class SeparateRuns
 		{
 			var (run, tail, head) = Ends(graph, edge) ?? throw new LayeredException($"The edge '{edge.Id}' crosses the border of a container laid out on its own.");
 			(edgesOf[run] ??= []).Add((edge, tail, head));
+			for (var n = edge.Target; n != head; n = graph.Nodes[n].Parent)
+			{
+				graph.Nodes[n].EnteredFromOutside = true;
+			}
+
+			for (var n = edge.Source; n != tail; n = graph.Nodes[n].Parent)
+			{
+				graph.Nodes[n].LeftToOutside = true;
+			}
 		}
 
 		for (var node = graph.Nodes.Count - 1; node >= 0; node--)
@@ -173,6 +191,21 @@ internal static class SeparateRuns
 				new LayeredNode(node.Id, 0, 0, [.. group.Select(c => Leaf(graph.Nodes[c]))], partOptions),
 				[.. own.Select(e => new LayeredEdge(e.Edge.Id, graph.Nodes[e.Tail].Id, graph.Nodes[e.Head].Id, e.Edge.Labels))]);
 			var part = LayeredGraph.Build(input, graph.Scratch);
+			for (var i = 0; i < group.Count; i++)
+			{
+				part.Nodes[i + 1].EnteredFromOutside = graph.Nodes[group[i]].EnteredFromOutside;
+				part.Nodes[i + 1].LeftToOutside = graph.Nodes[group[i]].LeftToOutside;
+				var child = graph.Nodes[group[i]];
+				part.Nodes[i + 1].TrackSpacing = child.Children.Count > 0 && !graph.IsSeparate(group[i]) ? new Placement.Spacing(child.Options!).EdgeNodeBetweenLayers : 0;
+			}
+
+			for (var i = 0; i < own.Count; i++)
+			{
+				var (edge, tail, head) = own[i];
+				part.Edges[i].SourceOffset = tail == edge.Source ? null : Offset(graph, tail, edge.Source, horizontal);
+				part.Edges[i].TargetOffset = head == edge.Target ? null : Offset(graph, head, edge.Target, horizontal);
+			}
+
 			if (part.Edges.Count == 0)
 			{
 				EdgeFreePlacement.Run(part);
@@ -238,11 +271,29 @@ internal static class SeparateRuns
 		}
 	}
 
+	/// <summary>
+	/// Where an edge to <paramref name="end"/>, inside the <see cref="LayeredHierarchy.IncludeChildren"/> container
+	/// <paramref name="container"/>, meets the container in its parent's run: across from the end's centre, as the edge
+	/// runs straight on into the container in ELK's layouts of <c>flowchart/e2e-conf-and-directives-pr-check-no-config-use-default</c>.
+	/// The offset is from the container's centre across the layout direction.
+	/// </summary>
+	private static double Offset(LayeredGraph graph, int container, int end, bool horizontal)
+	{
+		var (x, y) = (0.0, 0.0);
+		for (var n = end; n != container; n = graph.Nodes[n].Parent)
+		{
+			(x, y) = (x + graph.Nodes[n].X, y + graph.Nodes[n].Y);
+		}
+
+		var (box, outer) = (graph.Nodes[end], graph.Nodes[container]);
+		return horizontal ? y + (box.Height / 2) - (outer.Height / 2) : x + (box.Width / 2) - (outer.Width / 2);
+	}
+
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
 	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer);
 
 	/// <summary>S1 to S8 on a flat graph.</summary>
-	private static void Flat(LayeredGraph graph)
+	public static void Flat(LayeredGraph graph)
 	{
 		CycleBreaking.Run(graph);
 		Layering.Run(graph);

@@ -34,6 +34,21 @@ internal static class Ports
 				Spread(vertices, vertices.Up[v], v, l => l.Upper, (l, o) => l.LowerOffset = o);
 			}
 		}
+
+		foreach (var link in vertices.Links)
+		{
+			var edge = vertices.Edges[link.Edge];
+			var (from, to) = edge.Reversed ? (edge.TargetOffset, edge.SourceOffset) : (edge.SourceOffset, edge.TargetOffset);
+			if (from is { } upper && link.Upper == edge.From)
+			{
+				link.UpperOffset = upper;
+			}
+
+			if (to is { } lower && link.Lower == edge.To)
+			{
+				link.LowerOffset = lower;
+			}
+		}
 	}
 
 	/// <summary>

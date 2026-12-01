@@ -9,4 +9,26 @@
 #
 # AOT	graph-3	reused	bytes	9800	S6 builds a route list per edge, which docs/layered-layout/design.md#cost plans to pool.
 #
-# No row is over today.
+# Rollout step 11 first laid out graphs with edges. With a reused scratch, every such row allocates more than the dagre
+# port: the stages make their working arrays per call, which the design's cost section plans to move into
+# DagreScratch.Layered. With new buffers every row is within the budget.
+JIT	graph-2	reused	bytes	27856	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	graph-3	reused	bytes	37328	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	graph-4	reused	bytes	45152	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	graph-5	reused	bytes	58896	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	graph-10	reused	bytes	115432	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	graph-100	reused	bytes	1237520	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	graph-1000	reused	bytes	18725672	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	flowchart-small	reused	bytes	34944	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	flowchart-medium	reused	bytes	40784	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+JIT	flowchart-large	reused	bytes	175016	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-2	reused	bytes	30096	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-3	reused	bytes	39544	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-4	reused	bytes	48752	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-5	reused	bytes	62720	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-10	reused	bytes	133560	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-100	reused	bytes	1408528	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	graph-1000	reused	bytes	20330824	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	flowchart-small	reused	bytes	38568	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	flowchart-medium	reused	bytes	41352	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.
+AOT	flowchart-large	reused	bytes	197024	The stages' working arrays are made per call: Placement's vertices, Brandes–Köpf's alignments, Ordering's layer copies and the routes and labels of S6 to S8.

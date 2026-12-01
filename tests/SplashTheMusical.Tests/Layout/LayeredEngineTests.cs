@@ -46,6 +46,18 @@ public class LayeredEngineTests
 		}
 	}
 
+	/// <summary>flowchart/docs-flowchart-005: S1 to S8 on a flat graph with an edge.</summary>
+	[Test]
+	public void LaysOutAFlatGraphWithEdges()
+	{
+		var layout = LayeredEngine.Run(new LayeredInput(new LayeredNode("root", 0, 0, [Leaf("A", 152, 45), Leaf("B", 152, 45)], Root), [Edge("A", "B")]));
+
+		Verify(() => layout.Nodes["A"] == new LayeredBox(12, 12, 152, 45));
+		Verify(() => layout.Nodes["B"] == new LayeredBox(12, 97, 152, 45));
+		Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 176, 154));
+		Verify(() => layout.Edges["A-B"].Points.SequenceEqual([new LayeredPoint(88, 57), new LayeredPoint(88, 97)]));
+	}
+
 	/// <summary>flowchart/e2e-flowchart-nightly-check-8326-should-merge-repeated-subgraph-id-with-nested-subgraph.</summary>
 	[Test]
 	public void GrowsNestedSubgraphsByTheirPaddingAndHeader()
@@ -168,7 +180,6 @@ public class LayeredEngineTests
 			("a negative size", Graph(Root, Leaf("b", -1, 1))),
 			("a size that is not a number", Graph(Root, Leaf("b", double.NaN, 1))),
 			("two edges with one id", new(new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1)], Root), [Edge("a", "b"), Edge("a", "b")])),
-			("an edge in a flat graph, which rollout step 11 lays out", new(new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1)], Root), [Edge("a", "b")])),
 		};
 
 		foreach (var (why, input) in refused)

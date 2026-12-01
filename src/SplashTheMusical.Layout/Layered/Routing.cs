@@ -139,15 +139,19 @@ internal static class Routing
 			{
 				var (a, b) = (jogs[i], jogs[j]);
 				var overlap = Math.Min(Math.Max(a.Start, a.End), Math.Max(b.Start, b.End)) - Math.Max(Math.Min(a.Start, a.End), Math.Min(b.Start, b.End));
-				if (overlap <= Epsilon)
-				{
-					continue;
-				}
-
 				// With i first, i's run to its end and j's run from its start share the stretch between the tracks: they
 				// cross the other's jog when inside it, and lie along each other when closer than half the edge spacing.
 				var iAlong = Math.Abs(a.End - b.Start) < edgeEdge / 2;
 				var jAlong = Math.Abs(b.End - a.Start) < edgeEdge / 2;
+
+				// Jogs whose runs do not overlap share a track, unless one's run to its end and the other's run from its
+				// start would lie along each other, as n00's jogs to n22 and n33 in the shape-themes flowcharts do. Two
+				// jogs that leave one node apart share it, as a's in flowchart/docs-flowchart-083 do.
+				if (overlap <= Epsilon && !iAlong && !jAlong)
+				{
+					continue;
+				}
+
 				var iFirst = (iAlong ? jogs.Count : 0) + (Inside(a.End, b) ? 1 : 0) + (Inside(b.Start, a) ? 1 : 0);
 				var jFirst = (jAlong ? jogs.Count : 0) + (Inside(b.End, a) ? 1 : 0) + (Inside(a.Start, b) ? 1 : 0);
 				if (iAlong && jAlong)

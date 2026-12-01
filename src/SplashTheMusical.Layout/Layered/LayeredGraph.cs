@@ -245,6 +245,24 @@ internal sealed class LayeredGraphNode(string id, int parent, double width, doub
 
 	/// <summary>The node's place in its layer, across the layout direction.</summary>
 	public int Order { get; set; }
+
+	/// <summary>
+	/// Whether an edge from outside the graph enters the node from the side before its layer, as an edge enters a child
+	/// of an <see cref="LayeredHierarchy.IncludeChildren"/> container that <see cref="SeparateRuns"/> lays out as a run of
+	/// its own. <see cref="Placement"/> puts the node against that side of its layer.
+	/// </summary>
+	public bool EnteredFromOutside { get; set; }
+
+	/// <summary>Whether an edge to a node outside the graph leaves the node from the side after its layer.</summary>
+	public bool LeftToOutside { get; set; }
+
+	/// <summary>
+	/// The least space between the node and a track of the jogs beside its layer, when it is more than the graph's
+	/// <see cref="Placement.Spacing.EdgeNodeBetweenLayers"/>: that of an <see cref="LayeredHierarchy.IncludeChildren"/>
+	/// container, which <see cref="SeparateRuns"/> lays out as one node, as in
+	/// <c>flowchart/e2e-conf-and-directives-pr-check-no-config-use-default</c>. 0 otherwise.
+	/// </summary>
+	public double TrackSpacing { get; set; }
 }
 
 /// <summary>An edge of <see cref="LayeredGraph"/>, between the indexes of two nodes.</summary>
@@ -278,6 +296,16 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, IReadO
 
 	/// <summary>The edge's route once a stage has routed it.</summary>
 	public LayeredRoute? Route { get; set; }
+
+	/// <summary>
+	/// Where the edge ends on its source, from the centre of the source across the layout direction, when the end is
+	/// fixed: the centre of a node inside an <see cref="LayeredHierarchy.IncludeChildren"/> container the source stands
+	/// for in <see cref="SeparateRuns"/>. Null when <see cref="Ports"/> spreads the end over the side.
+	/// </summary>
+	public double? SourceOffset { get; set; }
+
+	/// <summary>Where the edge ends on its target, as <see cref="SourceOffset"/> on its source.</summary>
+	public double? TargetOffset { get; set; }
 }
 
 /// <summary>A dummy node of <see cref="LayeredGraph.Dummies"/>: where a long edge crosses a layer.</summary>

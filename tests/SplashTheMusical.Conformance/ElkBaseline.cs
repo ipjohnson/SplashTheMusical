@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using SplashTheMusical.Layout.Layered;
 
 namespace SplashTheMusical.Conformance;
 
@@ -46,16 +47,16 @@ internal static class ElkBaseline
 		return DagreOnElkInput.Layout(graph, options);
 	}
 
-	public static string Render(IReadOnlyList<CaseScore> dagre, IReadOnlyList<CaseScore> sugiyama, string mermaid)
+	public static string Render(IReadOnlyList<CaseScore> dagre, IReadOnlyList<CaseScore> sugiyama, IReadOnlyList<CaseScore> engine, string mermaid)
 	{
 		var text = new StringBuilder();
 		text.Append("# Layered layout baseline\n\n");
-		text.Append(CultureInfo.InvariantCulture, $"How close the dagre port and Mermaider's `Sugiyama` engine come to the layouts ELK gives mermaid.js {mermaid}, on the\n");
+		text.Append(CultureInfo.InvariantCulture, $"How close the dagre port, Mermaider's `Sugiyama` engine and STM's layered engine come to the layouts ELK gives mermaid.js {mermaid}, on the\n");
 		text.Append(CultureInfo.InvariantCulture, $"{Count(dagre.Count)} corpus cases with an `.elk.txt` recording. Each engine lays out the graph mermaid.js gave ELK, and\n");
 		text.Append("`ElkLayoutComparer` in `tests/SplashTheMusical.Conformance` scores its layout against the one ELK returned.\n");
 		text.Append("`mise run baseline` writes this file.\n\n");
-		text.Append("This is the starting point of the layered layout engine of ipjohnson/SplashTheMusical#25, which is written under\n");
-		text.Append("the clean-room rules of `docs/layered-layout/clean-room.md`.\n\n");
+		text.Append("The dagre port and `Sugiyama` were the starting point of the layered layout engine of ipjohnson/SplashTheMusical#25, which\n");
+		text.Append("is written under the clean-room rules of `docs/layered-layout/clean-room.md`.\n\n");
 
 		text.Append("## Measures\n\n");
 		text.Append("ELK gives no layers, so they are read from its coordinates, and from an engine's in the same way. Along the layout\n");
@@ -83,6 +84,12 @@ internal static class ElkBaseline
 		text.Append("class, requirement, state or flowchart options for the rest. Clusters are subgraphs, and an edge that ends on a cluster\n");
 		text.Append("ends on its first leaf with the cluster as its group.\n\n");
 		Table(text, sugiyama);
+
+		text.Append("## The layered engine\n\n");
+		text.Append("`LayeredEngine.Run` of `src/SplashTheMusical.Layout/Layered`, every stage run on the input `ElkLayeredInput` builds from\n");
+		text.Append("the recorded option strings, with no stage held still at ELK's result. `engine-failures.md` beside this file lists the\n");
+		text.Append("first difference of each case it fails.\n\n");
+		Table(text, engine);
 
 		text.Append("## Sugiyama against the dagre port\n\n");
 		var more = new List<string>();
@@ -128,6 +135,39 @@ internal static class ElkBaseline
 		text.Append("| Engine | Cases |\n|---|---:|\n");
 		text.Append(CultureInfo.InvariantCulture, $"| dagre port | {Count(dagre.Count(c => c.Error is not null))} |\n");
 		text.Append(CultureInfo.InvariantCulture, $"| Sugiyama | {Count(sugiyama.Count(c => c.Error is not null))} |\n");
+		text.Append(CultureInfo.InvariantCulture, $"| layered engine | {Count(engine.Count(c => c.Error is not null))} |\n");
+		return text.ToString();
+	}
+
+	/// <summary>The layered engine on the input <see cref="ElkLayeredInput"/> builds from the graph's recorded input.</summary>
+	public static CandidateLayout Engine(ElkInputGraph graph) =>
+		ElkLayeredInput.Candidate(graph.Input, LayeredEngine.Run(ElkLayeredInput.From(graph.Input)));
+
+	public static string FailuresPath => Path.Combine(CorpusCheck.RepositoryRoot, ".artifacts", "layered-layout", "engine-failures.md");
+
+	/// <summary>Each case an engine fails "All four" on, by type, with the first measure it fails and why.</summary>
+	public static string Failures(IReadOnlyList<CaseScore> scores)
+	{
+		var text = new StringBuilder("# Cases the layered engine fails\n\n");
+		foreach (var type in Types(scores))
+		{
+			var failed = scores.Where(c => c.Type == type && !c.Score.All).ToList();
+			text.Append(CultureInfo.InvariantCulture, $"## {type}\n\n{Count(failed.Count)} cases.\n\n");
+			foreach (var c in failed)
+			{
+				var (measure, why) = c.Score switch
+				{
+					{ LayerFailure: { } f } => ("layers", f),
+					{ OrderFailure: { } f } => ("order", f),
+					{ BoxFailure: { } f } => ("boxes", f),
+					_ => ("bends", c.Score.BendFailure!),
+				};
+				text.Append(CultureInfo.InvariantCulture, $"- `{c.Case}` {measure}: {why.ReplaceLineEndings(" ")}\n");
+			}
+
+			text.Append('\n');
+		}
+
 		return text.ToString();
 	}
 
