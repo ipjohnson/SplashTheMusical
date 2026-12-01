@@ -146,13 +146,26 @@ internal static class Ordering
 
 	/// <summary>
 	/// Two runs from the start order, one whose first sweep goes down and one whose first sweep goes up. The up run's
-	/// order wins only when it has fewer crossings.
+	/// order wins only when it has fewer crossings. The vertex numbers are the model order that breaks ties.
 	/// </summary>
-	private static void Sweep(List<List<int>> order, List<int>?[] up, List<int>?[] down, int[] position)
+	/// <param name="fixedFirst">Whether the first layer keeps its order, as the ports on a cluster's border do.</param>
+	/// <param name="fixedLast">Whether the last layer keeps its order.</param>
+	/// <param name="offsets">
+	/// For each vertex, what each link of <paramref name="up"/> and <paramref name="down"/> adds to its neighbour's place
+	/// in a barycenter, between 0 and 1: the place of the link's port among the neighbour's ports. Null for none.
+	/// </param>
+	internal static void Sweep(
+		List<List<int>> order,
+		List<int>?[] up,
+		List<int>?[] down,
+		int[] position,
+		bool fixedFirst = false,
+		bool fixedLast = false,
+		(List<double>? Up, List<double>? Down)[]? offsets = null)
 	{
 		var other = Copy(order);
-		var downFirst = SweepFrom(order, up, down, position, upFirst: false);
-		var upFirst = SweepFrom(other, up, down, position, upFirst: true);
+		var downFirst = SweepFrom(order, up, down, position, upFirst: false, fixedFirst, fixedLast, offsets);
+		var upFirst = SweepFrom(other, up, down, position, upFirst: true, fixedFirst, fixedLast, offsets);
 		if (upFirst < downFirst)
 		{
 			for (var layer = 0; layer < order.Count; layer++)
@@ -167,7 +180,7 @@ internal static class Ordering
 	/// <see cref="Sweeps"/> sweeps that alternate from <paramref name="upFirst"/>'s direction. The last order with the
 	/// fewest crossings, the start order among them, is kept. Returns its crossings.
 	/// </summary>
-	private static long SweepFrom(List<List<int>> order, List<int>?[] up, List<int>?[] down, int[] position, bool upFirst)
+	private static long SweepFrom(List<List<int>> order, List<int>?[] up, List<int>?[] down, int[] position, bool upFirst, bool fixedFirst, bool fixedLast, (List<double>? Up, List<double>? Down)[]? offsets)
 	{
 		var best = Copy(order);
 		var bestCrossings = Crossings(order, down, position);
@@ -178,6 +191,11 @@ internal static class Ordering
 			for (var step = 1; step < order.Count; step++)
 			{
 				var layer = downward ? step : order.Count - 1 - step;
+				if ((fixedFirst && layer == 0) || (fixedLast && layer == order.Count - 1))
+				{
+					continue;
+				}
+
 				var before = order[downward ? layer - 1 : layer + 1];
 				for (var i = 0; i < before.Count; i++)
 				{
@@ -193,9 +211,10 @@ internal static class Ordering
 					if (neighbours[current[i]] is { Count: > 0 } adjacent)
 					{
 						var sum = 0.0;
-						foreach (var n in adjacent)
+						var added = offsets?[current[i]] is { } own ? (downward ? own.Up : own.Down) : null;
+						for (var a = 0; a < adjacent.Count; a++)
 						{
-							sum += position[n];
+							sum += position[adjacent[a]] + (added?[a] ?? 0);
 						}
 
 						key = sum / adjacent.Count;
