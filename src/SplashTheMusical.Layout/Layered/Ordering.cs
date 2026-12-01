@@ -5,8 +5,8 @@ namespace SplashTheMusical.Layout.Layered;
 /// barycenter method of Sugiyama, Tagawa and Toda (1981). A long edge gets a dummy vertex in each layer it crosses.
 /// Each layer starts in model order, the dummies after the leaves in edge order. Down and up sweeps alternate, and each
 /// sorts a layer by the barycenter of its vertices' neighbours in the layer before. A vertex without neighbours there
-/// keeps its index as its key. In a down sweep, equal keys go in the model order of the edges that join the vertices
-/// to the layer before, then in model order. In an up sweep they keep the layer's order. Of the start order and the
+/// keeps its index as its key. In a down sweep, equal keys put such a vertex first, then go in the model order of the
+/// edges that join the vertices to the layer before, then in model order. In an up sweep they keep the layer's order. Of the start order and the
 /// order after each sweep, the last with the fewest crossings, counted by the bilayer method of Barth, Jünger and
 /// Mutzel (2004), is kept. One run starts with a down sweep and one with an up sweep, and the up run wins only with
 /// fewer crossings. Each component of <see cref="ConnectedComponents"/> is ordered on its own, and the components
@@ -202,7 +202,8 @@ internal static class Ordering
 	/// </param>
 	/// <param name="linkUp">
 	/// For each vertex, the first edge in model order that joins it to the layer above. A down sweep breaks ties by it,
-	/// and an up sweep by the layer's order. Null to break every tie by the vertex numbers.
+	/// after the vertices without a neighbour above, and an up sweep by the layer's order. Null to break every tie by
+	/// the vertex numbers.
 	/// </param>
 	/// <param name="buffers">The arrays the sweeps work in, or null for new ones.</param>
 	internal static void Sweep(
@@ -328,9 +329,7 @@ internal static class Ordering
 						// The vertex numbers are the model order: leaves in pre-order, then dummies in edge order, or
 						// dummies in the reverse of edge order from reversedFrom on.
 						var tie = vertex < reversedFrom ? vertex : int.MaxValue - (vertex - reversedFrom);
-						// With model order, a down sweep breaks a tie by the order of the edges from the layer before, and an
-						// up sweep keeps the layer's order.
-						var link = linkUp is null ? int.MaxValue : downward ? linkUp[vertex] : i;
+						var link = linkUp is null ? int.MaxValue : !downward ? i : neighbours[vertex] is { Count: > 0 } ? linkUp[vertex] : -1;
 						keys[i] = (key, link, tie, vertex);
 					}
 
