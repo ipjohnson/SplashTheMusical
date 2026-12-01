@@ -209,7 +209,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 | Engine | Default for | Approach |
 |---|---|---|
-| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM does not port ELK. It designs and writes its own layered layout library that reproduces mermaid.js's ELK layouts, built without reading ELK's source under the rules of [layered-layout/clean-room.md](layered-layout/clean-room.md), in #25. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart lays out with it. State, class, ER and requirement lay out with the dagre port until rollout step 13 of the [design](layered-layout/design.md#rollout), and their cases that mermaid.js draws with ELK are `bug #25` ledger entries. Open decision 8 records the decision |
+| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM does not port ELK. It designs and writes its own layered layout library that reproduces mermaid.js's ELK layouts, built without reading ELK's source under the rules of [layered-layout/clean-room.md](layered-layout/clean-room.md), in #25. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart, state, class, ER and requirement lay out with it since rollout step 13 of the [design](layered-layout/design.md#rollout). Open decision 8 records the decision |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |
@@ -234,8 +234,7 @@ costs to reverse:
   which costs a conversion each way on every render and is held to Mermaider's row by `mise run bench-budget`.
 - `GraphLayoutChoice` has one more outcome: a name a registered `ILayoutEngine` answers to lays out flowchart, state,
   class, ER and requirement diagrams with that engine, and a host engine registered as `dagre` or `elk` replaces the
-  built-in. State, class, ER and requirement otherwise keep the dagre port until rollout step 13. Reversing the
-  replacement would be one name check in `GraphLayoutChoice.HostEngine`.
+  built-in. Reversing the replacement would be one name check in `GraphLayoutChoice.HostEngine`.
 - `LayoutGraph` is widened with what the dagre glue and the layered engine's input carry and what Mermaider's
   `Sugiyama` takes: groups with their members and boxes, each edge's labels going in and their positions coming out,
   its route, its minimum length and the group border it ends on, the direction, node and rank spacing, nodes that share
@@ -731,9 +730,8 @@ lists the files parallel types share.
    through Mermaider's `Sugiyama`, or to run the oracle with `layout: dagre`. The owner chose none of them: STM does not
    port ELK, which is `EPL-2.0 OR GPL-3.0-or-later`, and designs and writes its own layered layout library that
    reproduces mermaid.js's ELK layouts at L3 and L4. It is built without reading ELK's source, under the rules of
-   [layered-layout/clean-room.md](layered-layout/clean-room.md). The oracle keeps the ELK default. Flowchart lays out
-   with the engine, and until rollout step 13 the other four types lay out with dagre and their cases mermaid.js draws
-   with ELK are `bug #25` ledger entries. On 2026-12-01 the layout became a choice a host can extend: a name a
+   [layered-layout/clean-room.md](layered-layout/clean-room.md). The oracle keeps the ELK default. Since rollout step 13
+   flowchart, state, class, ER and requirement lay out with the engine. On 2026-12-01 the layout became a choice a host can extend: a name a
    registered `ILayoutEngine` answers to lays out the five types with that engine, as the Layout section records with
    what each part costs to reverse.
 9. **Default look.** Ten types default to look `neo` and theme `redux-color` at 12.3.0. The roadmap puts `neo` in

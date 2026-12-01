@@ -6,8 +6,8 @@ namespace SplashTheMusical.Diagrams.Er;
 /// <summary>
 /// The entity relationship diagram of <c>packages/mermaid/src/diagrams/er</c>: the detector <c>/^\s*erDiagram/</c> of
 /// <c>erDetector.ts</c>, the parser of <see cref="ErParser"/> and the writer of <see cref="ErWriter"/>. <see cref="ErLayoutStep"/>
-/// lays it out with mermaid.js's dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/>
-/// draws it.
+/// lays it out with the engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and
+/// <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
 public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -28,8 +28,8 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyl
 	public override void Write(ErDocument document, StringBuilder output) => ErWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the dagre layout, unless a host's <see cref="ILayoutEngine"/> answers to the <c>layout</c> config:
-	/// subgraphs are compound nodes of the dagre port.
+	/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the
+	/// <c>layout</c> config: subgraphs are compound nodes.
 	/// </summary>
 	public override ErLayout Layout(ErDocument document, DiagramRenderContext context)
 	{

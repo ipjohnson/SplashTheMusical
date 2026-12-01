@@ -53,8 +53,8 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	}
 
 	/// <summary>
-	/// The host's engine that answers to <paramref name="layout"/>, or null. The state, class, ER and requirement modules
-	/// lay out with it when there is one, and with the dagre port otherwise.
+	/// The host's engine that answers to <paramref name="layout"/>, or null. The graph diagrams lay out with it when there
+	/// is one, before the built-in engines.
 	/// </summary>
 	public static ILayoutEngine? HostEngine(string? layout, DiagramRenderContext context)
 	{

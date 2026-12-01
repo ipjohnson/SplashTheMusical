@@ -26,7 +26,7 @@ internal sealed partial class FlowchartElk
 		FlowchartDagre painter,
 		DiagramRenderContext context)
 	{
-		if (HasParentCycle(nodes))
+		if (GraphDrawing.HasParentCycle(nodes))
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, $"A group holds itself, so the layout {engine.Name} cannot lay out the diagram.", 0, 0));
 		}
@@ -36,33 +36,6 @@ internal sealed partial class FlowchartElk
 		ResourceGuard.NodesAfterLayout(host.Nodes.Count + host.Groups.Count + 1, context.Limits);
 		Call(engine, host, context.Checkpoint);
 		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups), painter);
-	}
-
-	/// <summary>Whether a node is its own ancestor through the nodes' <see cref="FlowNode.ParentId"/>.</summary>
-	internal static bool HasParentCycle(List<FlowNode> nodes)
-	{
-		var parents = new Dictionary<string, string>(StringComparer.Ordinal);
-		foreach (var node in nodes)
-		{
-			if (!string.IsNullOrEmpty(node.ParentId))
-			{
-				parents.TryAdd(node.Id, node.ParentId);
-			}
-		}
-
-		foreach (var node in nodes)
-		{
-			var steps = 0;
-			for (var id = node.ParentId; !string.IsNullOrEmpty(id); id = parents.GetValueOrDefault(id))
-			{
-				if (++steps > parents.Count)
-				{
-					return true;
-				}
-			}
-		}
-
-		return false;
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>

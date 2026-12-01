@@ -1,6 +1,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -55,8 +56,8 @@ public sealed class StateLayout : DiagramLayout
 }
 
 /// <summary>
-/// <c>stateRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout: <c>StateDB.getData</c>, laid out and drawn
-/// by the renderer flowchart shares, then <c>insertTitle</c> and <c>setupViewPortForSVG</c> with a padding of 8.
+/// <c>stateRenderer-v3-unified.ts</c>'s <c>draw</c>: <c>StateDB.getData</c>, laid out by <see cref="GraphDrawing"/> and
+/// drawn by the renderer flowchart shares, then <c>insertTitle</c> and <c>setupViewPortForSVG</c> with a padding of 8.
 /// </summary>
 internal static class StateLayoutStep
 {
@@ -65,7 +66,8 @@ internal static class StateLayoutStep
 
 	private const double ViewPadding = 8;
 
-	public static StateLayout Run(StateDocument document, DiagramRenderContext context)
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
+	public static StateLayout Run(StateDocument document, DiagramRenderContext context, Func<ElkGraph, LayeredLayout>? elk = null)
 	{
 		var config = context.Config;
 		var state = config.State;
@@ -79,18 +81,7 @@ internal static class StateLayoutStep
 		}
 
 		var dagre = new FlowchartDagre(measure, FlowchartDagre.StateDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
-		FlowchartDrawing root;
-		try
-		{
-			root = GraphLayoutChoice.HostEngine(config.Layout, context) is { } engine
-				? new FlowchartElk(measure).LayOutWith(engine, nodes, edges, data.RootDirection, Spacing(state.NodeSpacing), Spacing(state.RankSpacing), dagre, context)
-				: dagre.Render(nodes, edges, data.RootDirection, Spacing(state.NodeSpacing), Spacing(state.RankSpacing));
-		}
-		catch (DagreException e)
-		{
-			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
-		}
-
+		var root = GraphDrawing.Draw(measure, dagre, nodes, edges, data.RootDirection, Spacing(state.NodeSpacing), Spacing(state.RankSpacing), context, elk);
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)
 		{

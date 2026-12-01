@@ -98,9 +98,8 @@ the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts
 | requirement | 180 | 100% | 100% | 18.3% | 1.7% |
 
 The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. mermaid.js lays out
-many of these cases with ELK. STM lays out flowcharts with its own layered engine, which reproduces ELK's layouts under
-[docs/layered-layout](docs/layered-layout/design.md), and the other graph types with a port of dagre-d3-es until the
-engine reaches them. The other diagram
+many of these cases with ELK. STM lays them out with its own layered engine, which reproduces ELK's layouts under
+[docs/layered-layout](docs/layered-layout/design.md), and with a port of dagre-d3-es for `layout: dagre`. The other diagram
 types of mermaid.js are in the corpus and not yet supported. The
 [parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
 row, and `mise run parity` writes them to `.artifacts/parity`.

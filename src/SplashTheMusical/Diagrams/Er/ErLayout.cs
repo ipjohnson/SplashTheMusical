@@ -2,6 +2,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -51,8 +52,8 @@ public sealed class ErLayout : DiagramLayout
 }
 
 /// <summary>
-/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the dagre layout: <c>ErDB.getData</c>, laid out with
-/// <c>er.nodeSpacing</c> and <c>er.rankSpacing</c> and drawn by the renderer flowchart shares, then <c>insertTitle</c>
+/// <c>erRenderer-unified.ts</c>'s <c>draw</c>: <c>ErDB.getData</c>, laid out by <see cref="GraphDrawing"/>, with
+/// <c>er.nodeSpacing</c> and <c>er.rankSpacing</c> under dagre, and drawn by the renderer flowchart shares, then <c>insertTitle</c>
 /// and <c>setupViewPortForSVG</c> with a padding of 8.
 /// </summary>
 internal static class ErLayoutStep
@@ -62,14 +63,14 @@ internal static class ErLayoutStep
 	/// <summary>The size of the ER stylesheet's <c>.edgeLabel .label</c> rule.</summary>
 	private const double EdgeLabelFontSize = 14;
 
-	public static ErLayout Run(ErDocument document, DiagramRenderContext context)
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
+	public static ErLayout Run(ErDocument document, DiagramRenderContext context, Func<ElkGraph, LayeredLayout>? elk = null)
 	{
 		var config = context.Config;
-		var er = config.Er;
 		var flowchart = config.Flowchart;
 		var (measure, db, nodes, edges) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, FlowchartDagre.ErDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
-		return Finish(document, context, measure, db, dagre, nodes, edges);
+		return Finish(document, context, measure, db, dagre, nodes, edges, elk);
 	}
 
 	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>
@@ -101,21 +102,11 @@ internal static class ErLayoutStep
 		return (measure, db, nodes, edges);
 	}
 
-	private static ErLayout Finish(ErDocument document, DiagramRenderContext context, FlowchartMeasure measure, ErDb db, FlowchartDagre dagre, List<FlowNode> nodes, List<FlowEdge> edges)
+	private static ErLayout Finish(ErDocument document, DiagramRenderContext context, FlowchartMeasure measure, ErDb db, FlowchartDagre dagre, List<FlowNode> nodes, List<FlowEdge> edges, Func<ElkGraph, LayeredLayout>? elk)
 	{
 		var config = context.Config;
 		var er = config.Er;
-		FlowchartDrawing root;
-		try
-		{
-			root = GraphLayoutChoice.HostEngine(config.Layout, context) is { } engine
-				? new FlowchartElk(measure).LayOutWith(engine, nodes, edges, db.Direction, Spacing(er.NodeSpacing, 140), Spacing(er.RankSpacing, 80), dagre, context)
-				: dagre.Render(nodes, edges, db.Direction, Spacing(er.NodeSpacing, 140), Spacing(er.RankSpacing, 80));
-		}
-		catch (DagreException e)
-		{
-			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
-		}
+		var root = GraphDrawing.Draw(measure, dagre, nodes, edges, db.Direction, Spacing(er.NodeSpacing, 140), Spacing(er.RankSpacing, 80), context, elk);
 
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)

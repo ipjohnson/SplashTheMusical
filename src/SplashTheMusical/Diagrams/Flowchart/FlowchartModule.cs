@@ -60,33 +60,14 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var config = context.Config;
-		var choice = GraphLayoutChoice.For(DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : config.Layout, config.Elk, context);
-		if (choice.Warning is { } warning)
-		{
-			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, warning, 0, 0));
-		}
-
-		if (choice.Host is { } host)
+		var layout = DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout;
+		if (GraphLayoutChoice.HostEngine(layout, context) is { } host)
 		{
 			return LayoutWithHost(document, context, host);
 		}
 
-		if (choice.Engine == GraphLayoutEngine.Layered)
-		{
-			var scratch = context.Scratch?.Dagre;
-			return LayoutFromElk(document, context, graph =>
-			{
-				// The engine does not expose its dummies, so the graph's nodes are counted, where the dagre port counts its own dummies too.
-				Parsing.ResourceGuard.NodesAfterLayout(graph.Nodes.Count + 1, context.Limits);
-				context.Checkpoint.Check();
-				var laid = Flowchart.FlowchartElk.LayOut(graph, scratch, context.LayoutCheck());
-				context.Checkpoint.Check();
-				return laid;
-			});
-		}
-
-		return LayoutWithDagre(document, context);
+		var engine = GraphDrawing.Choose(layout, context);
+		return engine is null ? LayoutWithDagre(document, context) : LayoutFromElk(document, context, engine);
 	}
 
 	/// <summary><c>draw</c> with the dagre layout.</summary>
@@ -123,7 +104,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var config = context.Config;
 		var flowchart = config.Flowchart;
 		var (measure, nodes, edges, direction) = Data(document, context);
-		if (Flowchart.FlowchartElk.HasParentCycle(nodes))
+		if (GraphDrawing.HasParentCycle(nodes))
 		{
 			// The ELK glue climbs the parents without end. The dagre port refuses the graph as graphlib's setParent does.
 			return LayoutWithDagre(document, context);

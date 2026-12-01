@@ -2,6 +2,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -50,8 +51,8 @@ public sealed class RequirementLayout : DiagramLayout
 }
 
 /// <summary>
-/// <c>requirementRenderer.ts</c>'s <c>draw</c> with the dagre layout: <c>RequirementDB.getData</c>, laid out with the
-/// <c>state</c> config's <c>nodeSpacing</c> and <c>rankSpacing</c>, 50 when unset, and drawn by the renderer flowchart
+/// <c>requirementRenderer.ts</c>'s <c>draw</c>: <c>RequirementDB.getData</c>, laid out by <see cref="GraphDrawing"/>,
+/// with the <c>state</c> config's <c>nodeSpacing</c> and <c>rankSpacing</c>, 50 when unset, under dagre, and drawn by the renderer flowchart
 /// shares, then <c>insertTitle</c> with <c>state.titleTopMargin</c> and <c>setupViewPortForSVG</c> with a padding of 8
 /// and <c>state.useMaxWidth</c>. The renderer reads the <c>state</c> config, not the <c>requirement</c> one.
 /// </summary>
@@ -79,24 +80,15 @@ internal static class RequirementLayoutStep
 		return (measure, db, nodes, edges);
 	}
 
-	public static RequirementLayout Run(RequirementDocument document, DiagramRenderContext context)
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
+	public static RequirementLayout Run(RequirementDocument document, DiagramRenderContext context, Func<ElkGraph, LayeredLayout>? elk = null)
 	{
 		var config = context.Config;
 		var state = config.State;
 		var flowchart = config.Flowchart;
 		var (measure, db, nodes, edges) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
-		FlowchartDrawing root;
-		try
-		{
-			root = GraphLayoutChoice.HostEngine(config.Layout, context) is { } engine
-				? new FlowchartElk(measure).LayOutWith(engine, nodes, edges, db.Direction, state.NodeSpacing ?? 50, state.RankSpacing ?? 50, dagre, context)
-				: dagre.Render(nodes, edges, db.Direction, state.NodeSpacing ?? 50, state.RankSpacing ?? 50);
-		}
-		catch (DagreException e)
-		{
-			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
-		}
+		var root = GraphDrawing.Draw(measure, dagre, nodes, edges, db.Direction, state.NodeSpacing ?? 50, state.RankSpacing ?? 50, context, elk);
 
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)

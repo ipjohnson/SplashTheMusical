@@ -1,0 +1,113 @@
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Layered;
+
+namespace SplashTheMusical.Diagrams;
+
+/// <summary>
+/// The layout step the graph diagrams share, as <c>rendering-util/render.ts</c>'s <c>render</c> runs the layout
+/// <c>getRegisteredLayoutAlgorithm</c> picks: the layout data laid out with the engine <see cref="GraphLayoutChoice"/>
+/// picks for the <c>layout</c> config, and painted by a <see cref="FlowchartDagre"/> of the diagram's type.
+/// </summary>
+internal static class GraphDrawing
+{
+	/// <summary>
+	/// The drawing of the layout data: with a host's <see cref="ILayoutEngine"/> that answers to the <c>layout</c>
+	/// config, through <see cref="FlowchartElk.LayOutWith"/>, or through mermaid.js's ELK glue with the layered engine,
+	/// or with <paramref name="elk"/> when it is given, or through the dagre port with the spacings.
+	/// </summary>
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
+	/// <exception cref="MermaidParseException">dagre or the engine refuses the graph.</exception>
+	public static FlowchartDrawing Draw(
+		FlowchartMeasure measure,
+		FlowchartDagre painter,
+		List<FlowNode> nodes,
+		List<FlowEdge> edges,
+		string direction,
+		double nodeSpacing,
+		double rankSpacing,
+		DiagramRenderContext context,
+		Func<ElkGraph, LayeredLayout>? elk = null)
+	{
+		var config = context.Config;
+		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host)
+		{
+			return new FlowchartElk(measure).LayOutWith(host, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
+		}
+
+		elk ??= Choose(config.Layout, context);
+
+		// The ELK glue climbs the parents without end. The dagre port refuses the graph as graphlib's setParent does.
+		if (elk is not null && !HasParentCycle(nodes))
+		{
+			var graph = new FlowchartElk(measure).Input(nodes, edges, direction, config);
+			return FlowchartElk.Draw(graph, elk(graph), painter, config);
+		}
+
+		try
+		{
+			return painter.Render(nodes, edges, direction, nodeSpacing, rankSpacing);
+		}
+		catch (DagreException e)
+		{
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
+		}
+	}
+
+	/// <summary>
+	/// The layered engine as the layout of <paramref name="layout"/>, or null for the dagre port. A warning of the
+	/// choice goes to the render's diagnostics.
+	/// </summary>
+	public static Func<ElkGraph, LayeredLayout>? Choose(string? layout, DiagramRenderContext context)
+	{
+		var choice = GraphLayoutChoice.For(layout, context.Config.Elk);
+		if (choice.Warning is { } warning)
+		{
+			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, warning, 0, 0));
+		}
+
+		return choice.Engine == GraphLayoutEngine.Layered ? Engine(context) : null;
+	}
+
+	/// <summary>The layered engine under the render's limits, token and deadline, with its pooled scratch.</summary>
+	public static Func<ElkGraph, LayeredLayout> Engine(DiagramRenderContext context)
+	{
+		var scratch = context.Scratch?.Dagre;
+		return graph =>
+		{
+			// The engine does not expose its dummies, so the graph's nodes are counted, where the dagre port counts its own dummies too.
+			Parsing.ResourceGuard.NodesAfterLayout(graph.Nodes.Count + 1, context.Limits);
+			context.Checkpoint.Check();
+			var laid = FlowchartElk.LayOut(graph, scratch, context.LayoutCheck());
+			context.Checkpoint.Check();
+			return laid;
+		};
+	}
+
+	/// <summary>Whether a node is its own ancestor through the nodes' <see cref="FlowNode.ParentId"/>.</summary>
+	public static bool HasParentCycle(List<FlowNode> nodes)
+	{
+		var parents = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			if (!string.IsNullOrEmpty(node.ParentId))
+			{
+				parents.TryAdd(node.Id, node.ParentId);
+			}
+		}
+
+		foreach (var node in nodes)
+		{
+			var steps = 0;
+			for (var id = node.ParentId; !string.IsNullOrEmpty(id); id = parents.GetValueOrDefault(id))
+			{
+				if (++steps > parents.Count)
+				{
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+}
