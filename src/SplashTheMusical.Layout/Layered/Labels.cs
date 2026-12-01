@@ -1,0 +1,160 @@
+namespace SplashTheMusical.Layout.Layered;
+
+/// <summary>
+/// S8 of <c>docs/layered-layout/design.md</c>: the box of every label of an edge that is not a self loop, once
+/// <see cref="Routing"/> has routed the edge. A sized centre label is the dummy of its layer, as the virtual node in the
+/// middle of an edge of Gansner, Koutsofios, North and Vo (1993) is, and the edge runs through it, as
+/// <c>edgeLabels.inline</c> asks. Its box starts <see cref="BeforeRun"/> before the run across the layout direction, and
+/// is centred along it on the dummy's layer with the head and tail labels of its nodes, as <see cref="Centred"/> gives.
+/// The dummy is the one <see cref="Placement.Vertices.LabelDummy"/> picks. A head or a tail label
+/// sits beside the route's end at its node: <see cref="EndAcross"/> after the end across the layout direction, and
+/// <see cref="Placement.EndLabelSpacing"/> from the node along it on the route's side, as the labels of
+/// <c>class/parser-classdiagram-036</c> are.
+/// </summary>
+internal static class Labels
+{
+	/// <summary>How far a head or a tail label sits from its end of the route across the layout direction.</summary>
+	public const double EndAcross = 5;
+
+	private const double Epsilon = 0.01;
+
+	/// <summary>
+	/// Sets the labels of <see cref="LayeredGraphEdge.Route"/> of every routed edge that is not a self loop, in the order
+	/// of the edge's labels. A label without a size gets the empty box at 0, 0, as ELK gives it.
+	/// </summary>
+	public static void Run(LayeredGraph graph, Placement.Geometry geometry)
+	{
+		var vertices = geometry.Vertices;
+		var horizontal = geometry.Direction is LayeredDirection.Right or LayeredDirection.Left;
+		var layerOf = new Dictionary<int, int>();
+		for (var i = 0; i < geometry.Layers.Count; i++)
+		{
+			foreach (var v in geometry.Layers[i])
+			{
+				layerOf[v] = i;
+			}
+		}
+
+		var ends = new Dictionary<(int Node, int Outward), List<(LayeredBox[] Boxes, int Index, double End, double Side, LayeredLabel Label)>>();
+		var routed = new List<(LayeredGraphEdge Edge, LayeredBox[] Boxes)>();
+		foreach (var edge in graph.Edges)
+		{
+			if (edge.Route is not { } route || SelfLoops.IsLoop(edge) || edge.Labels.Count == 0)
+			{
+				continue;
+			}
+
+			var boxes = new LayeredBox[edge.Labels.Count];
+			routed.Add((edge, boxes));
+			var dummy = Placement.Vertices.LabelDummy(edge);
+			for (var i = 0; i < edge.Labels.Count; i++)
+			{
+				var label = edge.Labels[i];
+				if (!Sized(label))
+				{
+					continue;
+				}
+
+				if (label.Placement == LabelPlacement.Center && dummy is { } v && layerOf.TryGetValue(v, out var layer))
+				{
+					var along = Centred(geometry.Spans[layer], vertices.Along[v]);
+					var start = geometry.Centre[v] - BeforeRun(vertices.Across[v], horizontal);
+					var a = geometry.Point(start, along);
+					var b = geometry.Point(start + vertices.Across[v], along + vertices.Along[v]);
+					boxes[i] = new LayeredBox(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y));
+				}
+				else if (label.Placement == LabelPlacement.Center)
+				{
+					boxes[i] = Middle(route.Points, label);
+				}
+				else
+				{
+					var head = label.Placement == LabelPlacement.Head;
+					var points = route.Points;
+					var (end, next) = head ? (points[^1], points[^2]) : (points[0], points[1]);
+					var (endAcross, endAlong) = horizontal ? (end.Y, end.X) : (end.X, end.Y);
+					var nextAlong = horizontal ? next.X : next.Y;
+					var outward = nextAlong >= endAlong ? 1 : -1;
+					var key = (head ? edge.Target : edge.Source, outward);
+					(ends.TryGetValue(key, out var list) ? list : ends[key] = []).Add((boxes, i, endAcross, endAlong, label));
+				}
+			}
+		}
+
+		foreach (var ((_, outward), list) in ends)
+		{
+			var offsets = Stack([.. list.Select(l => (l.End + EndAcross, horizontal ? l.Label.Height : l.Label.Width, horizontal ? l.Label.Width : l.Label.Height))]);
+			for (var j = 0; j < list.Count; j++)
+			{
+				var (boxes, index, end, side, label) = list[j];
+				var length = horizontal ? label.Width : label.Height;
+				var along = outward > 0 ? side + offsets[j] : side - offsets[j] - length;
+				var across = end + EndAcross;
+				boxes[index] = horizontal ? new LayeredBox(along, across, label.Width, label.Height) : new LayeredBox(across, along, label.Width, label.Height);
+			}
+		}
+
+		foreach (var (edge, boxes) in routed)
+		{
+			edge.Route = edge.Route! with { Labels = boxes };
+		}
+	}
+
+	/// <summary>
+	/// How far each head or tail label on one side of a node sits from the side along the layout direction, from its
+	/// start, size across the layout direction and length along it, in edge order. A label sits
+	/// <see cref="Placement.EndLabelSpacing"/> from the side, or beyond each earlier label it would overlap. In
+	/// <c>class/e2e-class-diagram-pr-check-2-should-render-a-simple-class-diagrams-with-cardinality-3</c> the head label
+	/// of <c>Class08</c> to <c>C2</c> sits beyond the head label of the edge before it, whose end on <c>C2</c> is 7 away.
+	/// </summary>
+	public static double[] Stack(IReadOnlyList<(double Start, double Size, double Length)> labels)
+	{
+		var offsets = new double[labels.Count];
+		for (var i = 0; i < labels.Count; i++)
+		{
+			offsets[i] = Placement.EndLabelSpacing;
+			var moved = true;
+			while (moved)
+			{
+				moved = false;
+				for (var j = 0; j < i; j++)
+				{
+					var across = Math.Min(labels[i].Start + labels[i].Size, labels[j].Start + labels[j].Size) - Math.Max(labels[i].Start, labels[j].Start);
+					var along = Math.Min(offsets[i] + labels[i].Length, offsets[j] + labels[j].Length) - Math.Max(offsets[i], offsets[j]);
+					if (across > Epsilon && along > Epsilon)
+					{
+						offsets[i] = offsets[j] + labels[j].Length;
+						moved = true;
+					}
+				}
+			}
+		}
+
+		return offsets;
+	}
+
+	/// <summary>
+	/// The start along the layout direction of a centre label <paramref name="size"/> long in a layer that takes
+	/// <paramref name="span"/>: centred on the layer with the head and tail labels of its nodes, as the label of
+	/// <c>Galaxy</c> to <c>Star</c> in <c>class/docs-classDiagram-023</c> is, whose layer starts with two head labels.
+	/// </summary>
+	public static double Centred((double Start, double End) span, double size) => span.Start + ((span.End - span.Start - size) / 2);
+
+	/// <summary>
+	/// How far a centre label <paramref name="size"/> long across the layout direction starts before the edge's run
+	/// through it: half of the size rounded up, and half a unit more in a graph laid out right or left. The rule gives
+	/// ELK's box exactly for all 1,784 centre labels of the flat recordings.
+	/// </summary>
+	public static double BeforeRun(double size, bool horizontal) => horizontal ? (Math.Ceiling(size) + 1) / 2 : Math.Ceiling(size) / 2;
+
+	/// <summary>Whether the label has a size, so that it takes room in the layout.</summary>
+	public static bool Sized(LayeredLabel label) => label.Width > 0 || label.Height > 0;
+
+	/// <summary>A centre label without a dummy, on an edge within one layer, centred on the middle of its route.</summary>
+	private static LayeredBox Middle(IReadOnlyList<LayeredPoint> points, LayeredLabel label)
+	{
+		var (a, b) = (points[0], points[^1]);
+		var (x, y) = ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+		return new LayeredBox(x - (label.Width / 2), y - (label.Height / 2), label.Width, label.Height);
+	}
+}
