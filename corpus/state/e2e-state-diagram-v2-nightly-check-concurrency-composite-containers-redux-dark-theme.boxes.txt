@@ -7,7 +7,7 @@ box	edge	NumOff --> NumOn	128	213	0	18.5
 box	edge	ScrollOff --> ScrollOn	128	421	0	18.5
 box	edge	[*]start@divider-id-1 --> NumOff	128	152	0	18.5
 box	edge	[*]start@divider-id-2 --> CapsOff	336	152	0	18.5
-box	edge	[*]start@divider-id-43 --> ScrollOff	128	360	0	18.5
+box	edge	[*]start@divider-id-3 --> ScrollOff	128	360	0	18.5
 box	edge	[*]start@root --> Active	232	26	0	34.5
 box	group	Active	12	66	440	464
 box	group	divider-id-1	36	114	184	184

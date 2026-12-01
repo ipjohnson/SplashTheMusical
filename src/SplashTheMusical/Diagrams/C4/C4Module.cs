@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.C4;
 /// <see cref="C4Parser"/>, the writer of <see cref="C4Writer"/>, the layout of <see cref="C4LayoutStep"/> and the
 /// renderer of <see cref="C4Renderer"/>.
 /// </summary>
-public sealed class C4Module : DiagramModule<C4Document, C4Layout>
+public sealed class C4Module : DiagramModule<C4Document, C4Layout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => C4Styles.Rules(config);
+
 	private static readonly string[] AnywhereKeywords = ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];
 
 	public override string DiagramType => "c4";
@@ -51,6 +53,6 @@ public sealed class C4Module : DiagramModule<C4Document, C4Layout>
 	public override void Render(C4Document document, C4Layout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		C4Renderer.Render(layout, svg, context.SvgId, context.Checkpoint);
+		C4Renderer.Render(layout, svg, context.SvgId, context.Checkpoint, context.Styles);
 	}
 }

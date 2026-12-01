@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical;
@@ -13,7 +15,13 @@ namespace SplashTheMusical;
 /// </summary>
 public sealed class MermaidStyles
 {
-	private static readonly MermaidStyleKey Unkeyed = new("", new ConfigSite(null, MermaidThemes.Default), PreambleConfig.None, hasCallConfig: true);
+	private static readonly MermaidStyleKey Unkeyed = new("", null, new ConfigSite(null, MermaidThemes.Default), PreambleConfig.None, hasCallConfig: true);
+
+	private ScopedStylesheet? _stylesheet;
+	private ScopedMarkup? _markers;
+	private object? _layoutValue;
+	private AttributeStyles.CompiledRules[]? _compiledRules;
+	private ThemeStyles? _ownTheme;
 
 	internal MermaidStyles(MermaidStyleKey key, MermaidConfig config)
 	{
@@ -30,13 +38,102 @@ public sealed class MermaidStyles
 	/// <summary>The config the diagram is drawn with: the defaults, the site config, the front matter and the directives.</summary>
 	public MermaidConfig Config { get; }
 
-	/// <summary>Resolves the styles of a key. It is a pure function of the key.</summary>
+	/// <summary>
+	/// Resolves the styles of a key. It is a pure function of the key: the module that draws the type is part of it, so
+	/// the rules and markers the styles make on first use are those of that module.
+	/// </summary>
 	/// <exception cref="MermaidParseException">A theme variable is a colour mermaid.js cannot read.</exception>
 	internal static MermaidStyles Resolve(MermaidStyleKey key) =>
 		new(key, MermaidConfig.FromValue(ConfigMerge.Apply(key.Site, key.DocumentConfig, key.DiagramType)));
 
 	/// <summary>Styles that hold a config a caller resolved itself, with a key no render matches.</summary>
 	internal static MermaidStyles ForConfig(MermaidConfig config) => new(Unkeyed, config);
+
+	/// <summary>
+	/// The stylesheet's text of the rules every diagram of the type and config shares, made on first use. A render writes
+	/// the diagram's own rules after it.
+	/// </summary>
+	internal ScopedStylesheet Stylesheet
+	{
+		get
+		{
+			if (Volatile.Read(ref _stylesheet) is { } stylesheet)
+			{
+				return stylesheet;
+			}
+
+			var theme = Theme();
+			var made = new ScopedStylesheet(theme.Before, SvgWriter.ScopeStyle(TypeRules()), theme.After, SvgWriter.ScopeStyle(MermaidStylesheet.Fonts(Config)));
+			Interlocked.CompareExchange(ref _stylesheet, made, null);
+			return _stylesheet;
+		}
+	}
+
+	/// <summary>
+	/// The marker definitions the type's renderer writes for every diagram of the type and config, which
+	/// <paramref name="write"/> writes on first use with <see cref="CssSelector.SvgId"/> for the SVG's id. A renderer
+	/// passes the same writer and state for every diagram of these styles.
+	/// </summary>
+	internal ScopedMarkup Markers<TState>(TState state, Action<SvgWriter, TState> write)
+	{
+		if (Volatile.Read(ref _markers) is { } markers)
+		{
+			return markers;
+		}
+
+		Interlocked.CompareExchange(ref _markers, SvgWriter.RecordFragment(state, write), null);
+		return _markers;
+	}
+
+	/// <summary>
+	/// A value the type's layout derives from the config alone, which <paramref name="create"/> makes from
+	/// <paramref name="state"/> on first use. A layout keeps one kind of value here and passes state that depends only on
+	/// the config.
+	/// </summary>
+	internal T LayoutValue<TState, T>(TState state, Func<TState, T> create)
+		where T : class
+	{
+		if (Volatile.Read(ref _layoutValue) is T value)
+		{
+			return value;
+		}
+
+		Interlocked.CompareExchange(ref _layoutValue, create(state), null);
+		return (T)_layoutValue;
+	}
+
+	/// <summary>
+	/// The rules of <see cref="Stylesheet"/> compiled for the attribute output, in its parts, made on first use. The parts
+	/// of the theme are the theme's, which every type of it shares.
+	/// </summary>
+	internal AttributeStyles.CompiledRules[] CompiledRules
+	{
+		get
+		{
+			if (Volatile.Read(ref _compiledRules) is { } rules)
+			{
+				return rules;
+			}
+
+			var theme = Theme();
+			AttributeStyles.CompiledRules[] made =
+			[
+				theme.BeforeRules,
+				AttributeStyles.CompiledRules.Compile(TypeRules(), AttributeStyles.TypeOrder),
+				theme.AfterRules,
+				AttributeStyles.CompiledRules.Compile(MermaidStylesheet.Fonts(Config), AttributeStyles.FontOrder),
+			];
+			Interlocked.CompareExchange(ref _compiledRules, made, null);
+			return _compiledRules;
+		}
+	}
+
+	// The rules are built again, not kept, so an entry holds only what a render reads. Styles a caller made from a config
+	// share no site, so they keep the theme's parts themselves.
+	private IReadOnlyList<CssRule> TypeRules() => (Key.Module as IDiagramStyles)?.StyleRules(Config) ?? [];
+
+	private ThemeStyles Theme() =>
+		ReferenceEquals(Key, Unkeyed) ? _ownTheme ??= new ThemeStyles(Config.ThemeVariables) : Key.Site.ThemeStyles(Config.ThemeVariables);
 }
 
 /// <summary>
@@ -48,17 +145,25 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 {
 	private readonly int _hash;
 
-	internal MermaidStyleKey(string diagramType, ConfigSite site, MermaidValue documentConfig, bool hasCallConfig)
+	/// <param name="module">The module that draws the type, compared by reference, or <c>null</c> for none.</param>
+	internal MermaidStyleKey(string diagramType, IDiagramModule? module, ConfigSite site, MermaidValue documentConfig, bool hasCallConfig)
 	{
 		DiagramType = diagramType;
+		Module = module;
 		Site = site;
 		DocumentConfig = documentConfig;
 		HasCallConfig = hasCallConfig;
-		_hash = HashCode.Combine(StringComparer.Ordinal.GetHashCode(diagramType), site.Hash, RuntimeHelpers.GetHashCode(site.Themes), ConfigHash.Of(documentConfig));
+		_hash = HashCode.Combine(StringComparer.Ordinal.GetHashCode(diagramType), module is null ? 0 : RuntimeHelpers.GetHashCode(module), site.Hash, RuntimeHelpers.GetHashCode(site.Themes), ConfigHash.Of(documentConfig));
 	}
 
 	/// <summary>The id of mermaid.js's detector for the diagram, such as <c>flowchart-v2</c> or <c>pie</c>.</summary>
 	public string DiagramType { get; }
+
+	/// <summary>
+	/// The module that draws the type, whose rules and markers the styles hold. Two instances with the core modules share
+	/// them, and a module a host adds gets entries of its own.
+	/// </summary>
+	internal IDiagramModule? Module { get; }
 
 	/// <summary>
 	/// The site config, with <see cref="MermaidOptions.LockedKeys"/> applied and the look's
@@ -88,6 +193,7 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 		|| (other is not null
 			&& _hash == other._hash
 			&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
+			&& ReferenceEquals(Module, other.Module)
 			&& Site.SameAs(other.Site)
 			&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig)));
 

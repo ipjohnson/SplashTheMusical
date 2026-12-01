@@ -335,9 +335,7 @@ public sealed class Mermaid : IMermaid
 		checkpoint.Check();
 
 		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch);
-		var stylesheet = look.Rules.Stylesheet(config, layout.DiagramRules, look.Classes(layout.Classes));
-		stylesheet.AddRange(layout.ElementRules);
-		WriteStart(svg, document, layout, id, stylesheet);
+		WriteStart(svg, document, layout, id, styles, MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules));
 		checkpoint.Check();
 		module.Render(document, layout, svg, context);
 		checkpoint.Check();
@@ -352,9 +350,10 @@ public sealed class Mermaid : IMermaid
 
 	/// <summary>
 	/// Writes the root <c>svg</c> start tag with its accessibility title and description, the stylesheet and the empty
-	/// <c>g</c> mermaid.js writes before the diagram. The module's render follows, then the root's end.
+	/// <c>g</c> mermaid.js writes before the diagram. The stylesheet is the shared rules of <paramref name="styles"/>, then
+	/// <paramref name="own"/>. The module's render follows, then the root's end.
 	/// </summary>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, IEnumerable<CssRule> stylesheet)
+	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own)
 	{
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
@@ -383,7 +382,7 @@ public sealed class Mermaid : IMermaid
 
 		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
 		WriteTextElement(svg, "desc", "chart-desc-" + id, document.AccessibilityDescription);
-		svg.WriteStyle(stylesheet);
+		svg.WriteStyle(styles, own);
 		svg.StartElement("g");
 		svg.EndElement();
 	}
@@ -426,7 +425,7 @@ public sealed class Mermaid : IMermaid
 	{
 		var look = LookFor(options);
 		var site = options?.SiteConfig is { } siteConfig ? look.SiteOf(WithLockedKeys(siteConfig, _options.LockedKeys)) : look.Site;
-		return new MermaidStyleKey(diagramType, site, documentConfig, !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
+		return new MermaidStyleKey(diagramType, _modules.GetValueOrDefault(diagramType), site, documentConfig, !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
 	}
 
 	/// <summary>The look the options name, or the instance's.</summary>

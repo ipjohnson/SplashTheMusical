@@ -114,8 +114,9 @@ default `MermaidConfig` with the oracle's `corpus/config.txt`. `AppliedConfigTes
 theme of `src/SplashTheMusical/Themes` with `corpus/themes.txt`, and the theme variables of each case that sets
 `themeVariables` with the oracle's `theme-variable` facts. `StylesheetTests` compares the stylesheet
 `MermaidStylesheet` builds and `SvgWriter` writes with `corpus/styles.txt`, for a quadrant chart and a flowchart in each
-theme and for flowcharts with `classDef`, `style`, `class` and `linkStyle`. A layout gives the stylesheet its diagram's
-rules and classes through `DiagramLayout`. mermaid.js writes `style`, `classDef` and `linkStyle` declarations as `style`
+theme and for flowcharts with `classDef`, `style`, `class` and `linkStyle`. A module gives its type's rules through
+`IDiagramStyles`, from the config alone, and a layout gives the diagram's classes and element rules through
+`DiagramLayout`. A selector names the SVG's id with `CssSelector.SvgId`. mermaid.js writes `style`, `classDef` and `linkStyle` declarations as `style`
 attributes, which the writer refuses, so `FlowchartStyles.ElementRules` writes them as rules keyed by an `stm-style-N`
 class on the element. `FlowchartStyleTests` compares the style text of each flowchart node, cluster and edge with the
 `element` lines of `corpus/styles.txt`.
@@ -152,7 +153,12 @@ writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to th
 `text` and `tspan` to the `y` of its alphabetic baseline with the metrics of the render's `ITextMeasurer`, including
 `TextMetrics.XHeight`, and writes `SvgOutput.FontFamily` on every `text` and `font-family` nowhere else. A `tspan`
 inside a `tspan`, which flutter_svg moves by its transforms twice, is written as its text, and one that carries a
-style of its own throws. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
+style of its own throws. The mode's state, `SvgWriter.AttributeOutput`, lives in the render's `RenderScratch`, so a
+render reuses the last one's. A `CssDocument` holds every attribute value as a range of one character buffer, which
+`CssElement`, the compiled rules' span lookups and `ResolvedAttributes` read without a string per value, and it keeps
+ended `CssElement`s and `ComputedStyle`s for the next elements. A render in this mode allocates no more than the same
+render in the stylesheet output, as the `render` and `render-attributes` rows of `docs/benchmarks/stm.md` show, and
+[docs/render-performance.md](docs/render-performance.md) records how. `AttributeOutputTests` compares the cascade with Chromium's computed styles in
 `tests/SplashTheMusical.Tests/Fixtures/Cascade`, `MarkerTests` compares the ends with Chromium's in
 `Fixtures/Markers`, which `mise run marker-fixture` rewrites, `TextBaselineTests` compares the baselines with
 Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise run same-picture` compares the two
@@ -168,10 +174,11 @@ core look gives its own stylesheet through the internal `ILookRules`, because `C
 them with `tests/SplashTheMusical.Tests/Looks/TestLook.cs`, and `LookSvgsTests` in the conformance project, which
 compiles that file too, writes flowcharts in it for `mise run same-picture-looks`.
 
-CI holds the attribute output to the stylesheet output. Its `l4` job writes both outputs of every corpus case and runs
-`tools/oracle/same-picture.mjs`, which fails on an accepted case that scores under 0.99. A case that cannot reach it
+CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
+of the test look's flowcharts, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an
+accepted case that scores under 0.99. A case that cannot reach it
 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
-without them and on a listed case that scores 0.99 or more, so a fix removes its line. The job runs the script
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The `l4` job runs the script
 again on the test look's flowcharts, with no exceptions. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
 attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
@@ -346,12 +353,12 @@ compares the written text's facts, boxes and SVG with the case's. `DocumentGener
 `tests/SplashTheMusical.Tests/Generation` lists one CsCheck generator per type with a writer, and
 `RoundTripPropertyTests` round trips 10,000 random documents of each, comparing them with `DocumentDump`.
 `RoundTripPropertyTests.EveryCoreModuleHasAGenerator` fails when a module has none. `mise run oracle-roundtrip`, which
-CI's `l4` job runs, has the oracle read STM's text of every accepted case and 100 random documents per generator. A
+CI's `oracle-roundtrip` job runs on Linux, has the oracle read STM's text of every accepted case and 100 random documents per generator. A
 written case whose facts differ from the committed ones is compared with the oracle's facts of the original case on the
 same machine, so fonts that wrap differently off macOS do not fail it. `OracleSampleTests` writes the random documents
 with the seed in `STM_ORACLE_SEED`, and with `OracleSampleTests.DefaultSeed` when it is not set, so every run on a
 commit writes the same documents. The set changes only when a generator or a writer changes, and that pull request's
-`l4` job shows whether mermaid.js accepts it. The job prints the seed, and a refused random document's problem line
+`oracle-roundtrip` job shows whether mermaid.js accepts it. The job prints the seed, and a refused random document's problem line
 names it, so `STM_ORACLE_SEED=<seed> mise run oracle-roundtrip` writes the same documents again.
 `mise run oracle-explore [seed]` runs `tools/oracle/roundtrip-explore.sh`, which writes the random documents of another
 seed, the current time by default, has the oracle read them and lists the refused ones in
@@ -386,9 +393,17 @@ holds the resolved config for one `MermaidStyleKey`: the diagram type, the site 
 config `PreambleConfig.Resolve` gives the document. `Mermaid` gets it from `RenderOptions.Styles` when the key is
 equal, and otherwise from its `IMermaidStyleCache`, by default a `MermaidStyleCache` of its own. `ConfigSite` computes
 what `ConfigMerge.Initialize` gives a site config once, and the site's theme only when a diagram uses it.
-`StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache, and the one in `tests/SplashTheMusical.Conformance`
-draws every corpus case with and without it. [docs/render-performance.md](docs/render-performance.md) records the
-design.
+`MermaidStyleKey` holds the module that draws the type, compared by reference. `MermaidStyles` also makes, on first
+use, the stylesheet as a `ScopedStylesheet` of `ScopedMarkup` parts, the escaped UTF-8 that `SvgWriter.ScopeStyle`
+writes with the SVG's id left out, the rules compiled for the attribute output, the marker definitions
+`SvgWriter.RecordFragment` records, and the flowchart's `FlowchartStyle`. The parts before and after the type's own
+rules depend on the theme variables alone, and `ConfigSite.ThemeStyles` keeps their text and compiled selectors once per theme. A render writes
+its own id into them with `SvgWriter.WriteStyle(MermaidStyles, ...)` and `WriteFragment`. `StyleCacheTests` in
+`tests/SplashTheMusical.Tests` covers the cache, `StyleContentsTests` renders under two ids from one instance, and the
+one in `tests/SplashTheMusical.Conformance` draws every corpus case with and without it. `StyleMemoryTests` walks what
+an entry holds with `RetainedSize` and fails when one holds more than 30 KB or a theme shares more than 75 KB;
+`STM_STYLE_MEMORY=<folder>` writes its report there. [docs/render-performance.md](docs/render-performance.md) records
+the design.
 
 The documentation site is VitePress in `site`, and [site/README.md](site/README.md) describes it. `mise run site-dev`
 serves it, `mise run site-build` builds it and `mise run site-test` tests `tools/site`. Its comparison section shows
@@ -404,6 +419,10 @@ The site's playground page draws a source with STM and with mermaid.js in the br
 package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails when they differ.
 
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
+`facts.mjs`, `raster.mjs` and `same-picture.mjs` draw on one page per core and reuse each case's result while the hash
+of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS and its
+`oracle-roundtrip` job on Linux restore the newest of those caches, and a push to main saves them.
+[docs/ci-speed.md](docs/ci-speed.md) records where CI's time goes.
 
 Without mise:
 

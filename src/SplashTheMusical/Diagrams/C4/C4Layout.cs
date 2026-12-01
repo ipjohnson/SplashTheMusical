@@ -21,15 +21,13 @@ public sealed class C4Layout : DiagramLayout
 		SvgViewBox viewBox,
 		IReadOnlyList<C4Drawing> drawings,
 		IReadOnlyList<C4RelDrawing> rels,
-		C4TextLine? title,
-		IReadOnlyList<CssRule> diagramRules)
+		C4TextLine? title)
 		: base(width, height)
 	{
 		ViewBox = viewBox;
 		Drawings = drawings;
 		Rels = rels;
 		Title = title;
-		DiagramRules = diagramRules;
 		var rules = new List<CssRule>();
 		foreach (var drawing in drawings)
 		{
@@ -42,8 +40,6 @@ public sealed class C4Layout : DiagramLayout
 
 		ElementRules = rules;
 	}
-
-	internal override IReadOnlyList<CssRule> DiagramRules { get; }
 
 	/// <summary>The <c>color</c> of each element's inline style, which its label's text is filled with.</summary>
 	internal override IReadOnlyList<CssRule> ElementRules { get; }
@@ -295,7 +291,7 @@ internal sealed class C4LayoutStep
 
 		var extra = title is null ? 0 : 60;
 		var viewBox = new SvgViewBox(boxStartX - _marginX, -(_marginY + extra), width, height + extra);
-		return new C4Layout(width, config.C4.UseMaxWidth == false ? height : null, viewBox, _drawings, rels, title, C4Styles.Rules(config));
+		return new C4Layout(width, config.C4.UseMaxWidth == false ? height : null, viewBox, _drawings, rels, title);
 	}
 
 	/// <summary><c>getC4ShapeArray(parentBoundary)</c>.</summary>

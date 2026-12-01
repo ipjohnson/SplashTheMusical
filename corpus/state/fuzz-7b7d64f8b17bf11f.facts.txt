@@ -5,8 +5,8 @@ accept	yes
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
-group	First	First	divider-id-1,divider-id-167
+group	First	First	divider-id-1,divider-id-3
 group	divider-id-1
-group	divider-id-167		o
+group	divider-id-3		o
 node	o	o	rounded
 type	stateDiagram

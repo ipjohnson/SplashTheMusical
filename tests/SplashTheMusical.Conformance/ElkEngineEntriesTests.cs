@@ -105,7 +105,7 @@ public class ElkEngineEntriesTests
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");
-		Verify(() => scored.Count == 381);
+		Verify(() => scored.Count == 382);
 		Verify(Share(scored) >= 0.98, $"{Share(scored):P1}\n{Failures(scored)}");
 	}
 
@@ -113,7 +113,7 @@ public class ElkEngineEntriesTests
 	public void GraphsWithoutEdgesReachStepThreesTarget()
 	{
 		var scored = Scored(ElkStageComparer.WholeEngine);
-		Verify(() => scored.Count == 709);
+		Verify(() => scored.Count == 714);
 		Verify(Share(scored) >= 0.95, $"{Share(scored):P1}\n{Failures(scored)}");
 		foreach (var type in FiveTypes)
 		{

@@ -9,8 +9,12 @@ namespace SplashTheMusical.Diagrams.Requirement;
 /// and the writer of <see cref="RequirementWriter"/>. <see cref="RequirementLayoutStep"/> lays it out with mermaid.js's
 /// dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>
+public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles
 {
+	// The edge labels are HTML as FlowchartMeasure.EdgeHtmlLabels reads them.
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) =>
+		RequirementStyles.Rules(config, config.HtmlLabels ?? config.Flowchart.HtmlLabels ?? true);
+
 	public override string DiagramType => "requirement";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("requirement", StringComparison.Ordinal);
@@ -38,6 +42,6 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint);
+		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, layout.Style, svg, context.SvgId, context.Checkpoint, styles: context.Styles);
 	}
 }

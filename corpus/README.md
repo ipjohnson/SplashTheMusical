@@ -68,7 +68,7 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `c4` | 6 | 32 | 27 | 0 | 0 | 2 | 67 |
 | `class` | 38 | 276 | 136 | 43 | 0 | 48 | 541 |
 | `cynefin` | 3 | 12 | 16 | 0 | 0 | 0 | 31 |
-| `er` | 25 | 206 | 81 | 0 | 0 | 46 | 358 |
+| `er` | 25 | 206 | 81 | 22 | 0 | 46 | 380 |
 | `eventmodeling` | 13 | 6 | 16 | 0 | 0 | 0 | 35 |
 | `flowchart` | 116 | 408 | 255 | 43 | 1 | 112 | 935 |
 | `gantt` | 11 | 52 | 19 | 0 | 0 | 3 | 85 |
@@ -96,6 +96,6 @@ a file names another mermaid than `tools/oracle/package.json` pins. It needs no 
 | `wardley` | 19 | 10 | 20 | 0 | 0 | 5 | 54 |
 | `xychart` | 8 | 48 | 62 | 0 | 0 | 2 | 120 |
 | `zenuml` | 16 | 1 | 0 | 0 | 0 | 13 | 30 |
-| Total | 541 | 2131 | 1668 | 136 | 2 | 404 | 4882 |
+| Total | 541 | 2131 | 1668 | 158 | 2 | 404 | 4904 |
 
 <!-- end of counts -->

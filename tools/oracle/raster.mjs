@@ -1,5 +1,5 @@
-// L4 of the parity plan: rasterizes the mermaid.js SVG and STM's SVG of every corpus case in one headless Chromium
-// page and scores their structural similarity. tools/oracle/README.md describes the outputs.
+// L4 of the parity plan: rasterizes the mermaid.js SVG and STM's SVG of every corpus case in headless Chromium, on one
+// page per core or ORACLE_PAGES pages, and scores their structural similarity. tools/oracle/README.md describes the outputs.
 //
 //   node raster.mjs <corpus-dir> <oracle-svg-dir> <stm-svg-dir> <outcomes-dir> <images-dir> [oracle-raster-dir]
 //
@@ -15,11 +15,14 @@
 //
 // With STM_RASTER_DIR, STM's raster of every case STM draws is written there as <name>.png, for the site's comparison
 // section. The folder is emptied first.
+//
+// With STM_RASTER_CACHE, STM's raster and score of each case are kept in that folder and reused while both SVGs, the
+// stage, Chromium, this script and the bundled fonts are unchanged.
 import fs from 'node:fs'
 import path from 'node:path'
-import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { checkPinned } from './pinned.mjs'
+import { caseCache, pageCount, pool, sha256 } from './case-cache.mjs'
 import { openPage, pageFiles } from './l4-page.mjs'
 
 const [, , corpusDir, oracleSvgDir, stmSvgDir, outcomesDir, imagesDir, rasterDir] = process.argv
@@ -40,12 +43,6 @@ if (problems.length) {
 const startThreshold = 0.9
 // A run writes side-by-side images of at most this many failing cases per type.
 const imagesPerType = 10
-
-const sha256 = (...parts) => {
-	const hash = crypto.createHash('sha256')
-	for (const part of parts) hash.update(part)
-	return hash.digest('hex')
-}
 
 const filesUnder = dir =>
 	fs.existsSync(dir)
@@ -68,28 +65,29 @@ const readSvg = (dir, name) => {
 	return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined
 }
 
-// Both SVGs are drawn in the bundled font on l4-page.mjs's page.
-const { browser, stageOf, rasterize, similarity, sideBySide: drawSideBySide } = await openPage()
+// Both SVGs are drawn in the bundled font on l4-page.mjs's page, one page per core.
+const pages = await Promise.all(Array.from({ length: pageCount() }, () => openPage()))
+const closePages = () => Promise.all(pages.map(p => p.browser.close()))
 
 // What a cached raster depends on besides its SVG.
-const rasterKey = sha256(await browser.version(), fs.readFileSync(fileURLToPath(import.meta.url)), ...pageFiles())
+const rasterKey = sha256(await pages[0].browser.version(), fs.readFileSync(fileURLToPath(import.meta.url)), ...pageFiles())
 const cached = { read: 0, drawn: 0 }
 
 // mermaid.js's raster of a case and its stage, from oracle-raster-dir when <name>.key there holds the raster key and the
-// SVG's hash. Otherwise it is drawn and, with oracle-raster-dir, written there.
-async function oracleRaster(name, svg) {
+// SVG's hash. Otherwise it is drawn and, with oracle-raster-dir, written there. Only the scoring pass counts the reads.
+async function oracleRaster(page, name, svg, { count = true } = {}) {
 	const svgHash = sha256(svg)
 	const keyFile = rasterDir && path.join(rasterDir, name + '.key')
 	const pngFile = rasterDir && path.join(rasterDir, name + '.png')
 	if (rasterDir && fs.existsSync(keyFile) && fs.existsSync(pngFile)) {
 		const [key, hash, width, height] = fs.readFileSync(keyFile, 'utf8').trim().split('\t')
 		if (key === rasterKey && hash === svgHash) {
-			cached.read++
+			if (count) cached.read++
 			return { png: fs.readFileSync(pngFile).toString('base64'), width: Number(width), height: Number(height) }
 		}
 	}
-	const { width, height } = await stageOf(svg)
-	const png = await rasterize(svg, width, height)
+	const { width, height } = await page.stageOf(svg)
+	const png = await page.rasterize(svg, width, height)
 	if (rasterDir) {
 		cached.drawn++
 		fs.mkdirSync(path.dirname(pngFile), { recursive: true })
@@ -99,10 +97,18 @@ async function oracleRaster(name, svg) {
 	return { png, width, height }
 }
 
-// mermaid.js's raster on the left and STM's on the right, under a caption with the case, the score and the threshold. A
-// side without an SVG is grey.
-const sideBySide = (name, oracle, stm, width, height, caption) =>
-	drawSideBySide(imagesDir, name, [['mermaid.js', oracle], ['STM', stm]], width, height, caption)
+// STM's raster of a case at a stage, and its score against mermaid.js's raster when there is one, from STM_RASTER_CACHE
+// while the raster key, both SVGs and the stage are unchanged.
+const stmCache = caseCache(process.env.STM_RASTER_CACHE)
+async function stmRaster(page, name, stm, oracle, oraclePng, width, height) {
+	const key = sha256(rasterKey, sha256(stm), oracle === undefined ? '' : sha256(oracle), String(width), String(height))
+	const hit = stmCache.get(name, key)
+	if (hit) return hit
+	const png = await page.rasterize(stm, width, height)
+	const score = oraclePng === undefined ? undefined : await page.similarity(oraclePng, png)
+	stmCache.set(name, key, { png, score })
+	return { png, score }
+}
 
 fs.rmSync(imagesDir, { recursive: true, force: true })
 fs.mkdirSync(imagesDir, { recursive: true })
@@ -116,78 +122,98 @@ const wanted = new Set((process.env.STM_RASTER_CASES ?? '').split(',').map(n => 
 const unknown = [...wanted].filter(n => !corpusNames.includes(n))
 if (unknown.length) {
 	console.error(`not corpus cases: ${unknown.join(', ')}`)
-	await browser.close()
+	await closePages()
 	process.exit(1)
 }
 const names = wanted.size ? corpusNames.filter(n => wanted.has(n)) : corpusNames
+const missing = names.filter(name => oracleAccepts(name) && readSvg(oracleSvgDir, name) === undefined)
+if (missing.length) {
+	console.error(`${missing[0]}: mermaid.js accepts it and ${oracleSvgDir} has no SVG for it. Run facts.mjs with an svg folder first`)
+	await closePages()
+	process.exit(1)
+}
+
+// Each case is scored on whichever page is free. A case is drawn only when it is scored or STM_RASTER_DIR wants STM's
+// raster. With oracle-raster-dir, mermaid.js's side of every accepted case is drawn, so the folder holds it when STM
+// starts drawing the case.
+const kept = new Set()
+const results = await pool(names, pages, async (name, page) => {
+	const type = name.split('/')[0]
+	const { threshold, reportOnly } = tolerance(type)
+	const oracle = oracleAccepts(name) ? readSvg(oracleSvgDir, name) : undefined
+	const stm = readSvg(stmSvgDir, name)
+	if (oracle === undefined && stm === undefined) return { name, type, outcome: 'n/a' }
+	const both = oracle !== undefined && stm !== undefined
+	let score
+	if (oracle !== undefined && (both || rasterDir)) {
+		kept.add(name)
+		const drawn = await oracleRaster(page, name, oracle)
+		if (stm !== undefined) {
+			const ours = await stmRaster(page, name, stm, oracle, drawn.png, drawn.width, drawn.height)
+			score = ours.score
+			if (stmRasterDir) writePng(stmRasterDir, name, ours.png)
+		}
+	} else if (stmRasterDir && stm !== undefined) {
+		// Both rasters take the size of mermaid.js's SVG, or of STM's when mermaid.js refuses the case.
+		const { width, height } = await page.stageOf(stm)
+		writePng(stmRasterDir, name, (await stmRaster(page, name, stm, undefined, undefined, width, height)).png)
+	}
+	const passed = score !== undefined && score >= threshold
+	return { name, type, threshold, score, passed, outcome: reportOnly ? 'report' : passed ? 'pass' : 'fail', oracle, stm }
+})
+
+// The image pass below reads the cache again, so the counts are those of the scoring pass.
+const stmCounts = { hits: stmCache.hits, misses: stmCache.misses }
+
+function writePng(dir, name, png) {
+	const file = path.join(dir, name + '.png')
+	fs.mkdirSync(path.dirname(file), { recursive: true })
+	fs.writeFileSync(file, Buffer.from(png, 'base64'))
+}
+
 const outcomes = []
 const scores = []
 const images = new Map()
-const kept = new Set()
 const counts = { pass: 0, fail: 0, 'n/a': 0, report: 0 }
-for (const name of names) {
-	const type = name.split('/')[0]
-	const { threshold, reportOnly } = tolerance(type)
-	const accepts = oracleAccepts(name)
-	const oracle = accepts ? readSvg(oracleSvgDir, name) : undefined
-	if (accepts && oracle === undefined) {
-		console.error(`${name}: mermaid.js accepts it and ${oracleSvgDir} has no SVG for it. Run facts.mjs with an svg folder first`)
-		await browser.close()
-		process.exit(1)
+const imageCases = []
+for (const r of results) {
+	counts[r.outcome]++
+	outcomes.push(`${r.name}\t${r.outcome}`)
+	scores.push([r.name, r.outcome, r.score === undefined ? '' : r.score.toFixed(4)].join('\t').replace(/\t+$/, ''))
+	if (r.outcome === 'n/a') continue
+	// The first imagesPerType failing cases of each type in name order, or every wanted case.
+	const imageDue = wanted.size > 0 || (images.get(r.type) ?? 0) < imagesPerType
+	if ((!r.passed || wanted.size) && imageDue) {
+		images.set(r.type, (images.get(r.type) ?? 0) + 1)
+		imageCases.push(r)
 	}
-	const stm = readSvg(stmSvgDir, name)
-	if (oracle === undefined && stm === undefined) {
-		counts['n/a']++
-		outcomes.push(`${name}\tn/a`)
-		scores.push(`${name}\tn/a`)
-		continue
-	}
+}
 
-	// A case is drawn only when it is scored or gets an image. With oracle-raster-dir, mermaid.js's side of every accepted
-	// case is drawn, so the folder holds it when STM starts drawing the case.
-	const both = oracle !== undefined && stm !== undefined
-	const imageDue = wanted.size > 0 || (images.get(type) ?? 0) < imagesPerType
-	let score
+// mermaid.js's raster on the left and STM's on the right, under a caption with the case, the score and the threshold. A
+// side without an SVG is grey.
+await pool(imageCases, pages, async (r, page) => {
 	let oraclePng
-	let stmPng
 	let width = 1
 	let height = 1
-	if (oracle !== undefined && (both || imageDue || rasterDir)) {
-		kept.add(name)
-		const drawn = await oracleRaster(name, oracle)
+	if (r.oracle !== undefined) {
+		if (rasterDir) kept.add(r.name)
+		const drawn = await oracleRaster(page, r.name, r.oracle, { count: false })
 		oraclePng = drawn.png
 		width = drawn.width
 		height = drawn.height
+	} else {
+		const stage = await page.stageOf(r.stm)
+		width = stage.width
+		height = stage.height
 	}
-	if (both || imageDue || (stmRasterDir && stm !== undefined)) {
-		// Both rasters take the size of mermaid.js's SVG, or of STM's when mermaid.js refuses the case.
-		if (oracle === undefined) {
-			const stage = await stageOf(stm)
-			width = stage.width
-			height = stage.height
-		}
-		stmPng = stm && await rasterize(stm, width, height)
-		if (both) score = await similarity(oraclePng, stmPng)
-		if (stmRasterDir && stmPng) {
-			const file = path.join(stmRasterDir, name + '.png')
-			fs.mkdirSync(path.dirname(file), { recursive: true })
-			fs.writeFileSync(file, Buffer.from(stmPng, 'base64'))
-		}
-	}
-	const passed = score !== undefined && score >= threshold
-	const outcome = reportOnly ? 'report' : passed ? 'pass' : 'fail'
-	counts[outcome]++
-	outcomes.push(`${name}\t${outcome}`)
-	scores.push([name, outcome, score === undefined ? '' : score.toFixed(4)].join('\t').replace(/\t+$/, ''))
-	if ((!passed || wanted.size) && imageDue) {
-		images.set(type, (images.get(type) ?? 0) + 1)
-		const caption = score === undefined
-			? oracle === undefined ? 'mermaid.js refuses it' : 'STM drew nothing'
-			: `similarity ${score.toFixed(4)}, threshold ${threshold}`
-		await sideBySide(name, oraclePng, stmPng, width, height, caption)
-	}
-}
-await browser.close()
+	const stmPng = r.stm && (await stmRaster(page, r.name, r.stm, r.oracle, oraclePng, width, height)).png
+	const caption = r.score === undefined
+		? r.oracle === undefined ? 'mermaid.js refuses it' : 'STM drew nothing'
+		: `similarity ${r.score.toFixed(4)}, threshold ${r.threshold}`
+	await page.sideBySide(imagesDir, r.name, [['mermaid.js', oraclePng], ['STM', stmPng]], width, height, caption)
+})
+await closePages()
+const stmPruned = wanted.size ? 0 : stmCache.prune()
 
 // Rasters of cases that left the corpus or that mermaid.js now refuses.
 let pruned = 0
@@ -209,6 +235,7 @@ for (const [type, lines] of byType) {
 	fs.writeFileSync(path.join(outcomesDir, type + '.txt'), [`# L4 outcomes of ${type}. Refresh with: mise run raster`, ...lines].join('\n') + '\n')
 }
 fs.writeFileSync(path.join(imagesDir, 'scores.txt'), ['# L4 scores. Written by tools/oracle/raster.mjs', ...scores].join('\n') + '\n')
-const imageCount = [...images.values()].reduce((a, b) => a + b, 0)
+const imageCount = imageCases.length
 console.log(`${names.length} cases: ${counts.pass} pass, ${counts.fail} fail, ${counts.report} report-only, ${counts['n/a']} n/a. ${imageCount} side-by-side images`)
 if (rasterDir) console.log(`mermaid.js rasters: ${cached.read} read from ${rasterDir}, ${cached.drawn} drawn, ${pruned} files deleted`)
+if (process.env.STM_RASTER_CACHE) console.log(`STM rasters and scores: ${stmCounts.hits} reused, ${stmCounts.misses} drawn, ${stmPruned} deleted`)

@@ -5,8 +5,8 @@ accept	yes
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
-group	Exit	Exit	divider-id-1,divider-id-199
+group	Exit	Exit	divider-id-1,divider-id-3
 group	divider-id-1
-group	divider-id-199		Bye
+group	divider-id-3		Bye
 node	Bye	Bye	rounded
 type	stateDiagram

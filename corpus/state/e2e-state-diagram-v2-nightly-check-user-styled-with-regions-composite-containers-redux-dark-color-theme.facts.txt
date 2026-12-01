@@ -9,16 +9,16 @@ drawn	yes
 edge	Split	Neighbour	none	arrow	solid
 edge	[*]start@Neighbour	After	none	arrow	solid
 edge	[*]start@divider-id-1	Left	none	arrow	solid
-edge	[*]start@divider-id-107	Right	none	arrow	solid
+edge	[*]start@divider-id-3	Right	none	arrow	solid
 group	Neighbour	Neighbour	After,[*]start@Neighbour
-group	Split	Split	divider-id-1,divider-id-107
+group	Split	Split	divider-id-1,divider-id-3
 group	divider-id-1		Left,[*]start@divider-id-1
-group	divider-id-107		Right,[*]start@divider-id-107
+group	divider-id-3		Right,[*]start@divider-id-3
 node	After	After	rounded
 node	Left	Left	rounded
 node	Right	Right	rounded
 node	[*]start@Neighbour		sm-circ
 node	[*]start@divider-id-1		sm-circ
-node	[*]start@divider-id-107		sm-circ
+node	[*]start@divider-id-3		sm-circ
 preamble-config	theme	"redux-dark-color"
 type	stateDiagram

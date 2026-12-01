@@ -19,7 +19,7 @@ internal readonly record struct MarkerEnds(double StartX, double StartY, double 
 	/// </summary>
 	/// <returns>The ends, or <c>null</c> when the data draws nothing.</returns>
 	/// <exception cref="FormatException">The data holds another command.</exception>
-	public static MarkerEnds? Path(string data)
+	public static MarkerEnds? Path(ReadOnlySpan<char> data)
 	{
 		var reader = new Reader(data);
 		var ends = new Builder();
@@ -129,7 +129,7 @@ internal readonly record struct MarkerEnds(double StartX, double StartY, double 
 					closed = true;
 					continue;
 				default:
-					throw new FormatException("The attribute output does not place markers on the path command '" + command + "' in " + data);
+					throw new FormatException($"The attribute output does not place markers on the path command '{command}' in {data}");
 			}
 
 			closed = false;
@@ -149,7 +149,7 @@ internal readonly record struct MarkerEnds(double StartX, double StartY, double 
 
 	/// <summary>The ends of a <c>polyline</c>'s <paramref name="points"/>, or <c>null</c> when it has none.</summary>
 	/// <remarks>A browser draws the points up to an odd last number or one it cannot read.</remarks>
-	public static MarkerEnds? Polyline(string points)
+	public static MarkerEnds? Polyline(ReadOnlySpan<char> points)
 	{
 		var reader = new Reader(points);
 		var ends = new Builder();

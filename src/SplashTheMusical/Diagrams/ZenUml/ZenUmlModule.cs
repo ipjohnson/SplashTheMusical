@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// <see cref="ZenUmlWriter"/>, the layout of <see cref="ZenUmlLayoutStep"/> and the renderer of
 /// <see cref="ZenUmlRenderer"/>, which port @zenuml/core's <c>renderToSvg</c>.
 /// </summary>
-public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
+public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ZenUmlStyles.Rules();
+
 	public override string DiagramType => "zenuml";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("zenuml", StringComparison.Ordinal);

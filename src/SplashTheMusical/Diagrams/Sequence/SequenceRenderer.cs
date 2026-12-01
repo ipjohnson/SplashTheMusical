@@ -29,7 +29,8 @@ internal static class SequenceRenderer
 	private const string ZeroWidthSpace = "​";
 
 	/// <summary>Writes the layout. The checkpoint is checked before each box, background, actor, message, note, activation and block.</summary>
-	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint)
+	/// <param name="styles">The styles of the render, which keep its markers, or <c>null</c> to write them.</param>
+	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -63,7 +64,14 @@ internal static class SequenceRenderer
 			WriteActorGroup(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, last, footer: false, svgId);
 		}
 
-		WriteMarkers(svg, svgId, neo, layout.Theme);
+		if (styles is not null && svg.WritesFragments)
+		{
+			svg.WriteFragment(styles.Markers((neo, layout.Theme), static (writer, state) => WriteMarkers(writer, CssSelector.SvgId, state.neo, state.Theme)), svgId);
+		}
+		else
+		{
+			WriteMarkers(svg, svgId, neo, layout.Theme);
+		}
 		WriteMessageItems(svg, layout, neo, checkpoint);
 		for (var i = 0; i <= last; i++)
 		{

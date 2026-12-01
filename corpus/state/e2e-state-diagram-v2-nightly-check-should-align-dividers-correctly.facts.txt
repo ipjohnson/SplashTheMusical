@@ -7,8 +7,8 @@ config	theme	"redux-color"
 drawn	yes
 group	divider-id-1		s3
 group	divider-id-2		s4
-group	divider-id-99		55
-group	s2	s2	divider-id-1,divider-id-2,divider-id-99
+group	divider-id-3		55
+group	s2	s2	divider-id-1,divider-id-2,divider-id-3
 node	55	55	rounded
 node	s3	s3	rounded
 node	s4	s4	rounded

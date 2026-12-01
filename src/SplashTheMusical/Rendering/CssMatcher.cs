@@ -3,31 +3,282 @@ using System.Globalization;
 namespace SplashTheMusical.Rendering;
 
 /// <summary>
+/// The elements of one attribute-output document and the text of their attributes, in one buffer. An element's values
+/// follow its parent's and its earlier siblings', so the values of an element's children are dropped when it ends. The
+/// elements and the computed styles that ended are kept for the next ones, so a document reuses those of the one
+/// before it.
+/// </summary>
+internal sealed class CssDocument
+{
+	private const int MaxRetainedChars = 1 << 16;
+
+	private readonly Stack<CssElement> _freeElements = new();
+	private readonly Stack<ComputedStyle> _freeStyles = new();
+	private char[] _chars = new char[1024];
+
+	/// <summary>The characters in use.</summary>
+	public int Length { get; private set; }
+
+	/// <summary>About how many bytes the document keeps between renders.</summary>
+	public long RetainedBytes => ((long)_chars.Length * sizeof(char)) + (_freeElements.Count * 160L) + (_freeStyles.Count * 200L);
+
+	/// <summary>Adds <paramref name="text"/> after the characters in use and returns where it starts.</summary>
+	public int Append(ReadOnlySpan<char> text)
+	{
+		if (Length + text.Length > _chars.Length)
+		{
+			Array.Resize(ref _chars, Math.Max(_chars.Length * 2, Length + text.Length));
+		}
+
+		var start = Length;
+		text.CopyTo(_chars.AsSpan(start));
+		Length += text.Length;
+		return start;
+	}
+
+	/// <summary>Adds <paramref name="value"/> as JavaScript's <c>String</c> writes it and returns where it starts.</summary>
+	public int AppendNumber(double value)
+	{
+		Span<char> text = stackalloc char[JsNumber.MaxLength];
+		return Append(text[..JsNumber.Format(value, text)]);
+	}
+
+	public ReadOnlySpan<char> Span(int start, int length) => _chars.AsSpan(start, length);
+
+	/// <summary>Drops the characters from <paramref name="length"/> on.</summary>
+	public void Truncate(int length) => Length = length;
+
+	/// <summary>A new element, or one that ended, as the next child of <paramref name="parent"/>.</summary>
+	public CssElement Element(string name, CssElement? parent)
+	{
+		var element = _freeElements.TryPop(out var free) ? free : new CssElement(this);
+		element.Start(name, parent);
+		return element;
+	}
+
+	/// <summary>A copy of <paramref name="style"/>, in a style that ended where there is one.</summary>
+	public ComputedStyle Copy(ComputedStyle style)
+	{
+		var copy = _freeStyles.TryPop(out var free) ? free : new ComputedStyle();
+		copy.CopyFrom(style);
+		return copy;
+	}
+
+	internal void Free(CssElement element) => _freeElements.Push(element);
+
+	internal void Free(ComputedStyle style) => _freeStyles.Push(style);
+
+	/// <summary>Lets go of the characters in use and of a buffer grown past what a render keeps.</summary>
+	public void Clear()
+	{
+		Length = 0;
+		if (_chars.Length > MaxRetainedChars)
+		{
+			_chars = new char[1024];
+		}
+	}
+}
+
+/// <summary>
 /// An element of the document <see cref="SvgWriter"/> writes in the attribute output, as a selector sees it: its name,
-/// the attributes the renderer wrote, its parent and its place among its siblings.
+/// the attributes the renderer wrote, its parent and its place among its siblings. Its values are ranges of its
+/// <see cref="CssDocument"/>'s characters, valid until its parent ends.
 /// </summary>
 internal sealed class CssElement
 {
-	private static readonly string[] NoClasses = [];
+	private readonly CssDocument _document;
+	private readonly List<CssElement> _children = [];
+	private readonly List<(string Name, int Start, int Length)> _attributes = [];
+	private readonly List<(int Start, int Length)> _classes = [];
+	private int _idStart = -1;
+	private int _idLength;
+	private int _valuesStart;
 
-	private static readonly char[] Whitespace = [' ', '\t', '\n', '\r', '\f'];
-
-	private List<CssElement>? _children;
-	private string[] _classes = NoClasses;
-
+	/// <summary>An element of a document of its own, or of its parent's.</summary>
 	public CssElement(string name, CssElement? parent)
+		: this(parent?._document ?? new CssDocument())
+	{
+		Start(name, parent);
+	}
+
+	internal CssElement(CssDocument document) => _document = document;
+
+	public CssDocument Document => _document;
+
+	public string Name { get; private set; } = "";
+
+	public CssElement? Parent { get; private set; }
+
+	/// <summary>The element's place among its parent's children, from 0.</summary>
+	public int Index { get; private set; }
+
+	/// <summary>The element's place among its parent's children of the same name, from 1, as <c>:nth-of-type()</c> counts.</summary>
+	public int TypeIndex { get; private set; }
+
+	/// <summary>The number of attributes the renderer wrote.</summary>
+	public int AttributeCount => _attributes.Count;
+
+	public bool HasId => _idStart >= 0;
+
+	/// <summary>The id, empty when <see cref="HasId"/> is false.</summary>
+	public ReadOnlySpan<char> Id => _idStart >= 0 ? _document.Span(_idStart, _idLength) : [];
+
+	/// <summary>The id of the document's root, which scopes the stylesheet.</summary>
+	public ReadOnlySpan<char> RootId
+	{
+		get
+		{
+			var root = this;
+			while (root.Parent is { } parent)
+			{
+				root = parent;
+			}
+
+			return root.Id;
+		}
+	}
+
+	public int ClassCount => _classes.Count;
+
+	/// <summary>The values <see cref="AttributeStyles"/> computed for the element, which its children inherit.</summary>
+	public ComputedStyle? Style { get; set; }
+
+	/// <summary>Whether <see cref="Style"/> is the element's own, which its document takes back when the element ends.</summary>
+	public bool OwnsStyle { get; set; }
+
+	/// <summary>The sibling before this one, or <c>null</c>.</summary>
+	public CssElement? PreviousSibling(int steps = 1) =>
+		Parent is { } parent && Index - steps >= 0 ? parent._children[Index - steps] : null;
+
+	public string AttributeName(int index) => _attributes[index].Name;
+
+	public ReadOnlySpan<char> AttributeValue(int index)
+	{
+		var (_, start, length) = _attributes[index];
+		return _document.Span(start, length);
+	}
+
+	/// <summary>Where the attribute's value is in the document's characters.</summary>
+	public (int Start, int Length) AttributeRange(int index) => (_attributes[index].Start, _attributes[index].Length);
+
+	public ReadOnlySpan<char> Class(int index) => _document.Span(_classes[index].Start, _classes[index].Length);
+
+	public bool HasClass(string name)
+	{
+		foreach (var (start, length) in _classes)
+		{
+			if (_document.Span(start, length).SequenceEqual(name))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Adds an attribute the renderer wrote.</summary>
+	public void Add(string name, ReadOnlySpan<char> value) => _attributes.Add((name, _document.Append(value), value.Length));
+
+	public bool TryAttribute(string name, out ReadOnlySpan<char> value)
+	{
+		foreach (var (key, start, length) in _attributes)
+		{
+			if (string.Equals(key, name, StringComparison.Ordinal))
+			{
+				value = _document.Span(start, length);
+				return true;
+			}
+		}
+
+		value = default;
+		return false;
+	}
+
+	public bool HasAttribute(string name) => TryAttribute(name, out _);
+
+	/// <summary>The attribute's value as a new string, or <c>null</c>.</summary>
+	public string? AttributeText(string name) => TryAttribute(name, out var value) ? value.ToString() : null;
+
+	/// <summary>Reads the id and classes once the start tag is complete.</summary>
+	public void Complete()
+	{
+		foreach (var (key, start, length) in _attributes)
+		{
+			if (key == "id")
+			{
+				(_idStart, _idLength) = (start, length);
+			}
+			else if (key == "class")
+			{
+				var text = _document.Span(start, length);
+				var at = 0;
+				while (at < text.Length)
+				{
+					while (at < text.Length && text[at] is ' ' or '\t' or '\n' or '\r' or '\f')
+					{
+						at++;
+					}
+
+					var from = at;
+					while (at < text.Length && text[at] is not (' ' or '\t' or '\n' or '\r' or '\f'))
+					{
+						at++;
+					}
+
+					if (at > from)
+					{
+						_classes.Add((start + from, at - from));
+					}
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Drops the children and their values once the element ends, and gives back its own style. A selector of a later
+	/// element reaches only that element's ancestors and their earlier siblings, never the children of an element that
+	/// ended.
+	/// </summary>
+	public void End()
+	{
+		foreach (var child in _children)
+		{
+			_document.Free(child);
+		}
+
+		_children.Clear();
+		_document.Truncate(ValuesEnd());
+
+		if (OwnsStyle && Style is { } style)
+		{
+			_document.Free(style);
+		}
+
+		Style = null;
+		OwnsStyle = false;
+	}
+
+	internal void Start(string name, CssElement? parent)
 	{
 		Name = name;
 		Parent = parent;
+		Index = 0;
+		TypeIndex = 1;
+		Style = null;
+		OwnsStyle = false;
+		_attributes.Clear();
+		_classes.Clear();
+		_children.Clear();
+		_idStart = -1;
+		_idLength = 0;
+		_valuesStart = _document.Length;
 		if (parent is null)
 		{
-			TypeIndex = 1;
 			return;
 		}
 
-		var siblings = parent._children ??= [];
+		var siblings = parent._children;
 		Index = siblings.Count;
-		TypeIndex = 1;
 		for (var i = siblings.Count - 1; i >= 0; i--)
 		{
 			if (string.Equals(siblings[i].Name, name, StringComparison.Ordinal))
@@ -40,58 +291,18 @@ internal sealed class CssElement
 		siblings.Add(this);
 	}
 
-	public string Name { get; }
-
-	public CssElement? Parent { get; }
-
-	/// <summary>The element's place among its parent's children, from 0.</summary>
-	public int Index { get; }
-
-	/// <summary>The element's place among its parent's children of the same name, from 1, as <c>:nth-of-type()</c> counts.</summary>
-	public int TypeIndex { get; }
-
-	/// <summary>The attributes the renderer wrote, in order.</summary>
-	public List<KeyValuePair<string, string>> Attributes { get; } = [];
-
-	public string? Id { get; private set; }
-
-	public ReadOnlySpan<string> Classes => _classes;
-
-	/// <summary>The values <see cref="AttributeStyles"/> computed for the element, which its children inherit.</summary>
-	public ComputedStyle? Style { get; set; }
-
-	/// <summary>The sibling before this one, or <c>null</c>.</summary>
-	public CssElement? PreviousSibling(int steps = 1) =>
-		Parent is { } parent && Index - steps >= 0 ? parent._children![Index - steps] : null;
-
-	public string? Attribute(string name)
+	// The end of the element's own values. The root's start tag waits through title and desc, so its values may come
+	// before theirs.
+	private int ValuesEnd()
 	{
-		foreach (var (key, value) in Attributes)
+		var end = _valuesStart;
+		foreach (var (_, start, length) in _attributes)
 		{
-			if (string.Equals(key, name, StringComparison.Ordinal))
-			{
-				return value;
-			}
+			end = Math.Max(end, start + length);
 		}
 
-		return null;
+		return end;
 	}
-
-	/// <summary>Reads the id and classes once the start tag is complete.</summary>
-	public void Complete()
-	{
-		Id = Attribute("id");
-		if (Attribute("class") is { } classes)
-		{
-			_classes = classes.Split(Whitespace, StringSplitOptions.RemoveEmptyEntries);
-		}
-	}
-
-	/// <summary>
-	/// Drops the children once the element ends. A selector of a later element reaches only that element's ancestors and
-	/// their earlier siblings, never the children of an element that ended.
-	/// </summary>
-	public void End() => _children = null;
 }
 
 /// <summary>One compound selector: a type or <c>*</c>, ids, classes, attribute tests and pseudo-classes.</summary>
@@ -100,6 +311,9 @@ internal sealed class CssCompound
 	public string? Type { get; init; }
 
 	public string[] Ids { get; init; } = [];
+
+	/// <summary>The ids written as <see cref="CssSelector.SvgId"/> and a suffix: each matches the root's id followed by the suffix.</summary>
+	public string[] SvgIdSuffixes { get; init; } = [];
 
 	public string[] Classes { get; init; } = [];
 
@@ -122,7 +336,7 @@ internal sealed class CssCompound
 	{
 		get
 		{
-			var specificity = (Ids.Length << 16) + ((Classes.Length + Attributes.Length + NthOfType.Length + (Never ? 1 : 0)) << 8) + (Type is null ? 0 : 1);
+			var specificity = ((Ids.Length + SvgIdSuffixes.Length) << 16) + ((Classes.Length + Attributes.Length + NthOfType.Length + (Never ? 1 : 0)) << 8) + (Type is null ? 0 : 1);
 			foreach (var negation in Negations)
 			{
 				specificity += negation.Specificity;
@@ -141,7 +355,17 @@ internal sealed class CssCompound
 
 		foreach (var id in Ids)
 		{
-			if (!string.Equals(id, element.Id, StringComparison.Ordinal))
+			if (!element.HasId || !element.Id.SequenceEqual(id))
+			{
+				return false;
+			}
+		}
+
+		foreach (var suffix in SvgIdSuffixes)
+		{
+			var elementId = element.Id;
+			if (!element.HasId || !elementId.EndsWith(suffix, StringComparison.Ordinal)
+				|| !elementId[..(elementId.Length - suffix.Length)].SequenceEqual(element.RootId))
 			{
 				return false;
 			}
@@ -149,7 +373,7 @@ internal sealed class CssCompound
 
 		foreach (var name in Classes)
 		{
-			if (!element.Classes.Contains(name))
+			if (!element.HasClass(name))
 			{
 				return false;
 			}
@@ -157,9 +381,8 @@ internal sealed class CssCompound
 
 		foreach (var (name, op, value) in Attributes)
 		{
-			var actual = element.Attribute(name);
-			if (actual is null
-				|| (op == '=' && !string.Equals(actual, value, StringComparison.Ordinal))
+			if (!element.TryAttribute(name, out var actual)
+				|| (op == '=' && !actual.SequenceEqual(value))
 				|| (op == '$' && (value!.Length == 0 || !actual.EndsWith(value, StringComparison.Ordinal))))
 			{
 				return false;
@@ -307,6 +530,7 @@ internal sealed class CompiledSelector
 	{
 		string? type = null;
 		List<string>? ids = null;
+		List<string>? svgIdSuffixes = null;
 		List<string>? classes = null;
 		List<(string, char, string?)>? attributes = null;
 		List<CssCompound>? negations = null;
@@ -333,7 +557,15 @@ internal sealed class CompiledSelector
 			else if (c == '#')
 			{
 				at++;
-				(ids ??= []).Add(ReadName(text, ref at));
+				if (at < text.Length && text[at] == CssSelector.SvgId[0])
+				{
+					at++;
+					(svgIdSuffixes ??= []).Add(ReadName(text, ref at));
+				}
+				else
+				{
+					(ids ??= []).Add(ReadName(text, ref at));
+				}
 			}
 			else if (c == '[' && !negated)
 			{
@@ -395,6 +627,7 @@ internal sealed class CompiledSelector
 		{
 			Type = type,
 			Ids = ids is null ? [] : [.. ids],
+			SvgIdSuffixes = svgIdSuffixes is null ? [] : [.. svgIdSuffixes],
 			Classes = classes is null ? [] : [.. classes],
 			Attributes = attributes is null ? [] : [.. attributes],
 			Negations = negations is null ? [] : [.. negations],

@@ -76,6 +76,7 @@ run = 'bash tools/upstream/bump.sh "${usage_version}"'
 
 [tasks.corpus-oracle]
 description = "Write the mermaid.js facts, boxes, dagre and ELK files of every case in corpus/"
+env = { ORACLE_CASE_CACHE = "{{config_root}}/.artifacts/cache/oracle-corpus" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   "node tools/oracle/facts.mjs corpus corpus .artifacts/corpus/svg",
@@ -158,7 +159,7 @@ run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-fil
 [tasks.same-picture]
 description = "Rasterize STM's stylesheet output and attribute output of each corpus case in Chromium, and fail when a case without baseline attributes scores under 0.99"
 usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic. Each is drawn side by side whatever its score" default=""'
-env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg" }
+env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg", SAME_PICTURE_CACHE = "{{config_root}}/.artifacts/cache/same-picture" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"',
@@ -198,12 +199,14 @@ run = [
 [tasks.raster]
 description = "Rasterize mermaid.js's and STM's SVG of every corpus case, write corpus/l4/<type>.txt and the side-by-side images of failing cases"
 depends = ["stm-svg", "corpus-oracle"]
+env = { STM_RASTER_CACHE = "{{config_root}}/.artifacts/cache/stm-raster" }
 run = "node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4 .artifacts/raster .artifacts/corpus/raster"
 
 [tasks.screenshots]
 description = "Draw mermaid.js's and STM's SVG of the named corpus cases side by side as PNGs in .artifacts/screenshots, for a pull request"
 usage = 'arg "<cases>" help="Comma-separated case names, such as flowchart/basic,state/notes"'
 depends = ["stm-svg", "corpus-oracle"]
+env = { STM_RASTER_CACHE = "{{config_root}}/.artifacts/cache/stm-raster" }
 run = 'STM_RASTER_CASES="${usage_cases}" node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg .artifacts/screenshots/l4 .artifacts/screenshots .artifacts/corpus/raster'
 
 [tasks.flutter-probe]
@@ -226,7 +229,7 @@ run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/WritesTheCasesWhenAsked"',
   'dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/*"',
-  'node tools/oracle/facts.mjs "$STM_ROUNDTRIP_DIR" "$STM_ROUNDTRIP_DIR" > "$STM_ROUNDTRIP_DIR.log"',
+  'ORACLE_CASE_CACHE="{{config_root}}/.artifacts/cache/oracle-roundtrip" node tools/oracle/facts.mjs "$STM_ROUNDTRIP_DIR" "$STM_ROUNDTRIP_DIR" > "$STM_ROUNDTRIP_DIR.log"',
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/CopiesTheDifferingOriginalsWhenAsked"',
   'node tools/oracle/facts.mjs "$STM_ROUNDTRIP_DIR/original" "$STM_ROUNDTRIP_DIR/original" >> "$STM_ROUNDTRIP_DIR.log"',
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/ComparesTheFactsWhenAsked"',

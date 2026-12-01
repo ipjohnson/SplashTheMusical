@@ -326,27 +326,16 @@ fuzz-d1f62f22d550d903	L1
 fuzz-d1f62f22d550d903	L2
 by-design
 docs-stateDiagram-017	L2
-e2e-state-diagram-nightly-check-dark-theme	L1
 e2e-state-diagram-nightly-check-dark-theme	L2
-e2e-state-diagram-nightly-check-default-theme	L1
 e2e-state-diagram-nightly-check-default-theme	L2
-e2e-state-diagram-nightly-check-forest-theme	L1
 e2e-state-diagram-nightly-check-forest-theme	L2
-e2e-state-diagram-nightly-check-neutral-theme	L1
 e2e-state-diagram-nightly-check-neutral-theme	L2
-e2e-state-diagram-pr-check-should-render-concurrency-states	L1
 e2e-state-diagram-pr-check-should-render-concurrency-states	L2
-e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme	L2
-e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-dark-color-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-dark-color-theme	L2
-e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-color-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-color-theme	L2
-e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-dark-color-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-dark-color-theme	L2
-e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-dark-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-dark-theme	L2
-e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-theme	L2
 e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-neo-dark-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-neo-dark-theme	L2
@@ -356,13 +345,9 @@ e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-redux-dark-theme	L
 e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-redux-dark-theme	L2
 e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-redux-theme	L1
 e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-redux-theme	L2
-e2e-state-diagram-v2-nightly-check-dark-theme	L1
 e2e-state-diagram-v2-nightly-check-dark-theme	L2
-e2e-state-diagram-v2-nightly-check-default-theme	L1
 e2e-state-diagram-v2-nightly-check-default-theme	L2
-e2e-state-diagram-v2-nightly-check-forest-theme	L1
 e2e-state-diagram-v2-nightly-check-forest-theme	L2
-e2e-state-diagram-v2-nightly-check-neutral-theme	L1
 e2e-state-diagram-v2-nightly-check-neutral-theme	L2
 e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-redux-color-theme	L1
 e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-redux-color-theme	L2
@@ -372,7 +357,6 @@ e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-r
 e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-redux-dark-theme	L2
 e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-redux-theme	L1
 e2e-state-diagram-v2-nightly-check-regions-inside-nesting-composite-containers-redux-theme	L2
-e2e-state-diagram-v2-nightly-check-should-align-dividers-correctly	L1
 e2e-state-diagram-v2-nightly-check-should-align-dividers-correctly	L2
 e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-color-theme	L1
 e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-color-theme	L2
@@ -382,7 +366,6 @@ e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers
 e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-dark-theme	L2
 e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-theme	L1
 e2e-state-diagram-v2-nightly-check-user-styled-with-regions-composite-containers-redux-theme	L2
-e2e-state-diagram-v2-pr-check-v2-should-render-concurrency-states	L1
 e2e-state-diagram-v2-pr-check-v2-should-render-concurrency-states	L2
 fuzz-0064da32fd6cb3d4	L1
 fuzz-0064da32fd6cb3d4	L2
@@ -424,11 +407,8 @@ fuzz-e642c8c45d8fce97	L1
 fuzz-e642c8c45d8fce97	L2
 fuzz-f57ff50d7c03e04c	L1
 fuzz-f57ff50d7c03e04c	L2
-parser-statediagram-021	L1
 parser-statediagram-021	L2
-parser-statediagram-022	L1
 parser-statediagram-022	L2
-parser-statediagram-colorindex-003	L1
 parser-statediagram-colorindex-003	L2
 parser-statediagram-colorindex-005	L1
 parser-statediagram-colorindex-005	L2
@@ -436,7 +416,5 @@ parser-statediagram-colorindex-006	L1
 parser-statediagram-colorindex-006	L2
 parser-statediagram-colorindex-007	L1
 parser-statediagram-colorindex-007	L2
-parser-statediagram-v2-021	L1
 parser-statediagram-v2-021	L2
-parser-statediagram-v2-022	L1
 parser-statediagram-v2-022	L2

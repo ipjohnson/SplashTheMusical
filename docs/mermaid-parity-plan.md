@@ -383,7 +383,9 @@ native AOT and runs it.
 - Parsers lex spans in one pass. They do not split the source into line strings and they do not use regex. The next
   subsection lists the parser techniques.
 - The renderer writes UTF-8 directly and can stream to a pipe without building a string.
-- The stylesheet is built from typed rules on each render. It is not cached per theme and config.
+- The stylesheet is built from typed rules once per diagram type and config. `MermaidStyles` keeps the text
+  `SvgWriter` writes from those rules, with the SVG's id left out, and each render writes its id there and adds the
+  diagram's own `classDef` and element rules. [render-performance.md](render-performance.md) records the design.
 - The layout engine uses index-based graph buffers, as Mermaider's CSR `GraphBuffer` does.
 - `ResourceLimits` and the cooperative deadline come across from Mermaider with the same defaults.
 
@@ -608,12 +610,12 @@ the same font files. Text width then stops being a source of difference, and wha
   every module of `Mermaid.CoreModules`: the written text writes back to itself and gives the same preamble, facts,
   boxes and SVG. A type may add a model comparison of its own, such as `FlowchartRoundTripTests`.
 - **Oracle round trip.** The oracle renders the text STM wrote. Its facts must equal the facts of the original text.
-  This proves mermaid.js reads what STM generates. `mise run oracle-roundtrip` runs it, and so does CI's `l4` job.
+  This proves mermaid.js reads what STM generates. `mise run oracle-roundtrip` runs it, and so does CI's `oracle-roundtrip` job.
   Where the written text's facts differ from the committed ones, the oracle also renders the original on the same
   machine, and the two must agree, so the platform's fonts do not decide the result.
 - **Property tests.** CsCheck generates random documents per type, writes them, and checks both properties: 10,000
-  documents per type must read back equal in the default test run, and the oracle must accept 100 of them in the `l4`
-  job. `DocumentGenerators` lists the generators, and `docs/adding-a-diagram-type.md` says how a type adds one.
+  documents per type must read back equal in the default test run, and the oracle must accept 100 of them in the
+  `oracle-roundtrip` job. `DocumentGenerators` lists the generators, and `docs/adding-a-diagram-type.md` says how a type adds one.
 
 ### Differential fuzzing
 

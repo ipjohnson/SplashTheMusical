@@ -178,8 +178,8 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   `CsCheck_Iter` to run more documents, such as 300000, and `CsCheck_Seed` to repeat a failure.
 - **Oracle round trip.** `mise run oracle-roundtrip` writes STM's text of every accepted case of a supported type and
   the random samples to `.artifacts/roundtrip`, runs the oracle on them, and fails when mermaid.js's facts of a written
-  case differ from the case's or it refuses a random document. CI's `l4` job runs it, so it needs no step of the
-  type's own. The committed facts come from macOS, and on Linux two flowchart cases with `htmlLabels: false` wrap
+  case differ from the case's or it refuses a random document. CI's `oracle-roundtrip` job runs it on Linux, so it needs no
+  step of the type's own. The committed facts come from macOS, and on Linux two flowchart cases with `htmlLabels: false` wrap
   their SVG text at other places. So when a written case's facts differ from the committed ones, the task copies the
   original case to `.artifacts/roundtrip/original`, runs the oracle on it on the same machine, and compares with those
   facts instead. It passes on Linux and macOS alike.
@@ -241,7 +241,7 @@ How each line is checked, and how flowchart met it:
 | L0 | The L0 column of `docs/parity/<type>.md`, which `mise run parity` writes | 100.0%, 891 of 891 |
 | L1 and L2 | `LedgerTests` | Four L1 entries, the KaTeX cases under `bug #63`. No L2 entries |
 | L3 and L4 | `LedgerTests` for L3, `corpus/l4/<type>.txt` for L4, `ToleranceTests` for the thresholds. A case under the threshold is a `bug` entry at L3 or a `fail` in `corpus/l4/<type>.txt`, each covered by an open issue | The 649 cases that mermaid.js draws with ELK and that fail L3 are `bug #25`, and most of them fail L4. One label precision case is `bug #152`, and long labels that fail L4 are #157 |
-| Round trip | `RoundTripTests`, and the oracle round trip of CI's `l4` job | 874 cases, and `FlowchartRoundTripTests` compares the whole model |
+| Round trip | `RoundTripTests`, and the oracle round trip of CI's `oracle-roundtrip` job | 874 cases, and `FlowchartRoundTripTests` compares the whole model |
 | Random documents | `RoundTripPropertyTests`, and the oracle round trip's random sample | `FlowchartGenerator`, with every shape and edge type, which `FlowchartGeneratorTests` shows |
 | Shape library | `ShapeTests` in `tests/SplashTheMusical.Conformance/ShapeTests.cs` | Every shape of `corpus/shapes.txt`. A type that draws no node shapes marks this line not applicable |
 | Native AOT | CI's AOT runner and `mise run conformance-aot` | Same results under JIT and AOT |
@@ -294,4 +294,4 @@ The plan now says each of these. They are listed here so a type issue does not f
 - **Budget.** `BudgetTests` gates parse time and allocation against Mermaider. Layout, render and write are measured
   only.
 - **Generation tests.** One round trip test covers every module, comparing facts, boxes and SVG rather than a model
-  dump of each type. The property tests need a generator per type, and the oracle round trip runs in the `l4` job.
+  dump of each type. The property tests need a generator per type, and the oracle round trip runs in the `oracle-roundtrip` job.

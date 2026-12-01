@@ -87,6 +87,54 @@ public class MermaidBufferPoolTests
 	}
 
 	[Test]
+	public void AttributeOutputRendersThroughOneScratchDrawWhatNewScratchesDraw()
+	{
+		var attributes = new RenderOptions { Output = SvgOutput.Attributes };
+		var pooled = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 1));
+		var unpooled = new Mermaid(bufferPool: MermaidBufferPool.None);
+		string[] sources = [.. Sources, "flowchart LR\n  classDef hot fill:#f96,stroke-dasharray:5 5\n  a:::hot --> b\n  linkStyle 0 stroke:red\n"];
+
+		// Twice round, so each render follows one of another document, and a render that throws in between.
+		foreach (var source in sources.Concat(sources))
+		{
+			Verify(() => pooled.RenderSvg(source, attributes) == unpooled.RenderSvg(source, attributes));
+			Throws<ArgumentException>(() => pooled.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes, SvgId = "not an id" }));
+		}
+	}
+
+	[Test]
+	public void AReturnedScratchKeepsTheAttributeOutputWithoutItsDocument()
+	{
+		var pool = new MermaidBufferPool(maxRetained: 1);
+		_ = new Mermaid(bufferPool: pool).RenderSvg(Flowchart, new RenderOptions { Output = SvgOutput.Attributes });
+
+		var scratch = pool.Rent();
+
+		Verify(scratch.Attributes is not null);
+		Verify(() => scratch.Attributes!.Markers.Count == 0);
+		Verify(() => scratch.Attributes!.MarkerStyles.Count == 0);
+		Verify(() => scratch.Attributes!.Elements.Length == 0);
+		Verify(!scratch.Attributes!.Nodes.Any(node => node is not null), $"{scratch.Attributes.Nodes.Count(node => node is not null)} nodes are held");
+		Verify(() => scratch.RetainedBytes > scratch.Attributes!.RetainedBytes);
+
+		scratch.Trim();
+		Verify(scratch.Attributes is null);
+	}
+
+	[Test]
+	public void AnAttributeOutputRenderAllocatesNoMoreThanAStylesheetRender()
+	{
+		var mermaid = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 1));
+		var attributes = new RenderOptions { Output = SvgOutput.Attributes };
+		foreach (var source in Sources)
+		{
+			var stylesheet = Allocations.Measure(() => mermaid.RenderSvg(source));
+			var attribute = Allocations.Measure(() => mermaid.RenderSvg(source, attributes));
+			Verify(() => attribute <= stylesheet, $"{source}");
+		}
+	}
+
+	[Test]
 	public void ALayoutKeepsNothingThatTheNextLayoutWithTheSameScratchChanges()
 	{
 		var scratch = new RenderScratch();

@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Config;
@@ -9,6 +11,7 @@ namespace SplashTheMusical.Config;
 internal sealed class ConfigSite
 {
 	private ConfigMerge.Initialized? _initialized;
+	private ConditionalWeakTable<MermaidValue, ThemeStyles>? _themeStyles;
 
 	public ConfigSite(MermaidValue? options, IThemeProvider themes)
 	{
@@ -37,6 +40,27 @@ internal sealed class ConfigSite
 			var made = ConfigMerge.Initialize(Options, Themes);
 			return Interlocked.CompareExchange(ref _initialized, made, null) ?? made;
 		}
+	}
+
+	/// <summary>
+	/// The shared rules before and after a type's own for <paramref name="themeVariables"/>, kept once per instance of
+	/// the theme variables, which every diagram type of one theme shares.
+	/// </summary>
+	public ThemeStyles ThemeStyles(MermaidValue? themeVariables)
+	{
+		if (themeVariables is null)
+		{
+			return new ThemeStyles(null);
+		}
+
+		var table = Volatile.Read(ref _themeStyles);
+		if (table is null)
+		{
+			Interlocked.CompareExchange(ref _themeStyles, new ConditionalWeakTable<MermaidValue, ThemeStyles>(), null);
+			table = _themeStyles!;
+		}
+
+		return table.GetValue(themeVariables, static variables => new ThemeStyles(variables));
 	}
 
 	/// <summary>Whether the two give every diagram the same config: the same themes and equal options.</summary>

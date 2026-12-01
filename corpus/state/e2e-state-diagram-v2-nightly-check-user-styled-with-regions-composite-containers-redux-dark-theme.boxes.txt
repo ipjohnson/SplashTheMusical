@@ -4,7 +4,7 @@
 box	edge	Split --> Neighbour	128	354	0	34.5
 box	edge	[*]start@Neighbour --> After	128	456	0	18.5
 box	edge	[*]start@divider-id-1 --> Left	128	98	0	18.5
-box	edge	[*]start@divider-id-111 --> Right	128	245	0	18.5
+box	edge	[*]start@divider-id-3 --> Right	128	245	0	18.5
 box	group	Neighbour	36	394	184	147
 box	group	Split	12	12	232	342
 box	group	divider-id-1	36	60	184	123
