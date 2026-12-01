@@ -170,6 +170,7 @@ internal static class Routing
 		{
 			for (var j = i + 1; j < jogs.Count; j++)
 			{
+				buffers.Check.Tick();
 				var (a, b) = (jogs[i], jogs[j]);
 				var overlap = Math.Min(Math.Max(a.Start, a.End), Math.Max(b.Start, b.End)) - Math.Max(Math.Min(a.Start, a.End), Math.Min(b.Start, b.End));
 				// With i first, i's run to its end and j's run from its start share the stretch between the tracks: they

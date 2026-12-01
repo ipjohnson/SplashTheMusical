@@ -22,6 +22,9 @@ internal sealed class LayeredScratch
 
 	public HashSet<string> EdgeIds { get; } = new(StringComparer.Ordinal);
 
+	/// <summary>The check of the layout that runs, which the stages tick in their loops. <see cref="LayoutCheck.None"/> between layouts.</summary>
+	public LayoutCheck Check { get; set; } = LayoutCheck.None;
+
 	// S1.
 	internal (int Tail, int Head)[] CycleEdges = [];
 	internal bool[] Reversed = [];
@@ -197,6 +200,7 @@ internal sealed class LayeredScratch
 	public void Release()
 	{
 		Start();
+		Check = LayoutCheck.None;
 		RankedEdges.Clear();
 		foreach (var list in PartEdges)
 		{

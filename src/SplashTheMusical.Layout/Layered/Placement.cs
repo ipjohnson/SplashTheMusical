@@ -134,6 +134,9 @@ internal static class Placement
 	/// <paramref name="spans"/> is a layer with those labels. A centre label's dummy is centred on its layer's span, as
 	/// <see cref="Labels.Centred"/> gives.
 	/// </summary>
+	/// <summary>What a cluster an edge crosses the border of adds to a gap without jogs, on its side.</summary>
+	private const double ClusterBorderMargin = 10;
+
 	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps, (double Start, double End)[] spans, LayeredScratch buffers)
 	{
 		var start = 0.0;
@@ -171,11 +174,13 @@ internal static class Placement
 				var first = Math.Max(edgeNode, TrackSpacing(vertices, layers[i], upper: true));
 				var last = Math.Max(edgeNode, TrackSpacing(vertices, layers[i + 1], upper: false));
 
-				// A cluster beside the gap keeps its own spacing from the edges that cross the gap, even when none of
-				// them jogs, as the clusters of flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-03-should-render-collapsed-subgraph-containers do.
-				var gap = tracks > 0 || first > edgeNode || last > edgeNode
+				// Without jogs, a cluster whose border an edge of the gap crosses adds ClusterBorderMargin on its side, as the
+				// clusters of flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-02-should-render-nested-subgraph-containers
+				// and -03-should-render-collapsed-subgraph-containers do.
+				var clusterSides = (TrackSpacing(vertices, layers[i], upper: true) > 0 ? 1 : 0) + (TrackSpacing(vertices, layers[i + 1], upper: false) > 0 ? 1 : 0);
+				var gap = tracks > 0
 					? Math.Max(spacing.BetweenLayers, first + last + (Math.Max(0, tracks - 1) * spacing.EdgeEdge))
-					: spacing.BetweenLayers;
+					: spacing.BetweenLayers + (ClusterBorderMargin * clusterSides);
 
 				// Routing centres the tracks on the gap's stretch, so the stretch is moved to put the first track the
 				// first spacing from the layer.
@@ -750,6 +755,7 @@ internal static class Placement
 				var scan = 0;
 				for (var l1 = 0; l1 < lower.Count; l1++)
 				{
+					buffers.Check.Tick();
 					var inner = -1;
 					if (vertices.Up[lower[l1]] is { } entering)
 					{
@@ -825,6 +831,7 @@ internal static class Placement
 				var r = -1;
 				for (var j = 0; j < layer.Count; j++)
 				{
+					buffers.Check.Tick();
 					var v = layer[leftward ? j : layer.Count - 1 - j];
 					var links = down ? vertices.Up[v] : vertices.Down[v];
 					if (links is not { Count: > 0 })
@@ -943,6 +950,7 @@ internal static class Placement
 
 			for (var next = 0; next < queued; next++)
 			{
+				buffers.Check.Tick();
 				for (var e = firstOut[order[next]]; e >= 0; e = buffers.NextOut[e])
 				{
 					if (--predecessors[buffers.EdgeTo[e]] == 0)

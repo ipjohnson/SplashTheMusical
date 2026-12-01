@@ -191,6 +191,7 @@ internal static class SeparateRuns
 				new LayeredNode(node.Id, 0, 0, [.. group.Select(c => Leaf(graph.Nodes[c]))], partOptions),
 				[.. own.Select(e => new LayeredEdge(e.Edge.Id, graph.Nodes[e.Tail].Id, graph.Nodes[e.Head].Id, e.Edge.Labels))]);
 			var part = LayeredGraph.Build(input, graph.Scratch);
+			part.Buffers.Check = graph.Buffers.Check;
 			for (var i = 0; i < group.Count; i++)
 			{
 				part.Nodes[i + 1].EnteredFromOutside = graph.Nodes[group[i]].EnteredFromOutside;
