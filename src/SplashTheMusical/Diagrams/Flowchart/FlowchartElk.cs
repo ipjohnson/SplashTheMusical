@@ -137,7 +137,8 @@ internal sealed partial class FlowchartElk
 	/// graph mermaid.js gives ELK.
 	/// </summary>
 	/// <param name="direction">The layout data's <c>direction</c>, such as <c>TB</c>.</param>
-	public ElkGraph Input(IReadOnlyList<FlowNode> layoutNodes, IReadOnlyList<FlowEdge> layoutEdges, string direction, MermaidConfig config)
+	/// <param name="algorithm">The ELK algorithm, or null for the one of the config's <c>layout</c>.</param>
+	public ElkGraph Input(IReadOnlyList<FlowNode> layoutNodes, IReadOnlyList<FlowEdge> layoutEdges, string direction, MermaidConfig config, string? algorithm = null)
 	{
 		var nodes = layoutNodes.Select(node => node.Clone()).ToList();
 		var edges = layoutEdges.Select(edge => edge.Clone()).ToList();
@@ -152,7 +153,7 @@ internal sealed partial class FlowchartElk
 		}
 
 		Measure(nodes, edges, direction);
-		return Build(nodes, edges, texts, direction, config, Algorithm(config.Layout));
+		return Build(nodes, edges, texts, direction, config, algorithm ?? Algorithm(config.Layout));
 	}
 
 	// createGraphWithElements

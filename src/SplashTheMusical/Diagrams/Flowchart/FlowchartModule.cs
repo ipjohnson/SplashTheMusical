@@ -10,8 +10,9 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// The flowchart of <c>packages/mermaid/src/diagrams/flowchart</c>, under the detector id <c>flowchart-v2</c> for
 /// <c>graph</c> and <c>flowchart</c>, or <c>flowchart-elk</c> for <c>flowchart-elk</c>. The parser is
 /// <see cref="FlowchartParser"/> and the writer <see cref="FlowchartWriter"/>. The layout is mermaid.js's ELK renderer,
-/// <see cref="Flowchart.FlowchartElk"/> on the layered engine, or its dagre renderer, <see cref="FlowchartDagre"/>, as
-/// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
+/// <see cref="Flowchart.FlowchartElk"/> on the layered engine, its dagre renderer, <see cref="FlowchartDagre"/>, or a
+/// host's <see cref="ILayoutEngine"/>, as <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and
+/// <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -59,7 +60,13 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var engine = GraphDrawing.Choose(DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout, context);
+		var layout = DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout;
+		if (GraphLayoutChoice.HostEngine(layout, context) is { } host)
+		{
+			return LayoutWithHost(document, context, host);
+		}
+
+		var engine = GraphDrawing.Choose(layout, context);
 		return engine is null ? LayoutWithDagre(document, context) : LayoutFromElk(document, context, engine);
 	}
 
@@ -106,6 +113,16 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var graph = new FlowchartElk(measure).Input(nodes, edges, direction, config);
 		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		var root = Flowchart.FlowchartElk.Draw(graph, elk(graph), painter, config);
+		return Finish(document, context, measure, root, []);
+	}
+
+	/// <summary><c>draw</c> with a host's engine, which <see cref="Flowchart.FlowchartElk.LayOutWith"/> lays out and draws.</summary>
+	private FlowchartLayout LayoutWithHost(FlowchartDocument document, DiagramRenderContext context, ILayoutEngine engine)
+	{
+		var flowchart = context.Config.Flowchart;
+		var (measure, nodes, edges, direction) = Data(document, context);
+		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
+		var root = new FlowchartElk(measure).LayOutWith(engine, nodes, edges, direction, Spacing(flowchart.NodeSpacing), Spacing(flowchart.RankSpacing), painter, context);
 		return Finish(document, context, measure, root, []);
 	}
 

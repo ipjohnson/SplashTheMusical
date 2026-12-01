@@ -300,11 +300,12 @@ becomes a named option, and the renderer that draws it reads the option.
 
 ### Layout engines
 
-ipjohnson/SplashTheMusical#265 says layout stays swappable through `ILayoutEngine`. No core module calls
-`DiagramRenderContext.LayoutEngine` today, so it is not swappable now. Open question 3 of
-[layered-layout/design.md](layered-layout/design.md) recommends that the layered engine does not implement
-`ILayoutEngine` yet, because `LayoutGraph` has no clusters, labels or routes. This design leaves that as it is. A look
-reaches the layout through spacing in the config and through options.
+ipjohnson/SplashTheMusical#265 says layout stays swappable through `ILayoutEngine`, and it is. The flowchart, state,
+class, ER and requirement modules lay out with a registered engine that answers to the resolved `layout`, through
+`GraphLayoutChoice`, and STM draws its result with the look's shapes, markers, labels and styles.
+[A host's engine](layered-layout/design.md#a-hosts-engine) in the layered design records the decisions. A look reaches
+the layout through spacing and `layout` in its config defaults and through options, so a look can name a host's engine
+as its default, under the site config.
 
 ## Rollout
 

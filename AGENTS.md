@@ -398,6 +398,14 @@ compares L0 to L3 with the oracle's, and fails below the share each type reached
 SVGs to its `recorded` and `engine` subfolders, which `node tools/oracle/raster.mjs` scores at L4 with
 `STM_RASTER_CASES` set to the recordings, and with `STM_ELK_DRAWING_REPORT` each case's differences to that file with
 the type and `.recorded` or `.engine` added.
+
+A host's `ILayoutEngine` that answers to the resolved `layout` comes before the built-in engines:
+`GraphLayoutChoice.HostEngine` finds it, `FlowchartModule.Layout` and `GraphDrawing.Draw` ask it first, so an engine
+named `dagre` or `elk` replaces the built-in. `FlowchartElk.LayOutWith`, in `FlowchartElkHost.cs`, builds the public
+`LayoutGraph` from the `ElkGraph` of `FlowchartElk.Input`, calls the engine under `MaxNodesAfterLayout`, the token and
+the deadline, refuses a value that is not finite, and draws the result with `FlowchartElk.DrawPlaced`, which places
+what the engine gave without the ELK renderer's changes. The built-in engines never go through `LayoutGraph`.
+`HostLayoutEngineTests` covers it with `GridLayoutEngine`, an engine of the tests that places nodes on a grid.
 `FlowchartElkOutputTests` and `LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for

@@ -12,15 +12,20 @@ internal enum GraphLayoutEngine
 
 	/// <summary>The layered engine, through the ELK glue of <see cref="FlowchartElk"/>.</summary>
 	Layered,
+
+	/// <summary>A host's <see cref="ILayoutEngine"/>, through <see cref="FlowchartElk.LayOutWith"/>.</summary>
+	Host,
 }
 
 /// <summary>
-/// The engine for a diagram's <c>layout</c>, as <c>getRegisteredLayoutAlgorithm</c> picks a registered layout:
-/// <c>elk</c> goes to the layered engine and <c>dagre</c> to the dagre port. Every other name goes to the dagre port
-/// with a warning, which for a name mermaid.js does not register is the warning mermaid.js logs.
+/// The engine for a diagram's <c>layout</c>, as <c>getRegisteredLayoutAlgorithm</c> picks a registered layout: a name
+/// a host's <see cref="ILayoutEngine"/> answers to goes to that engine, <c>elk</c> to the layered engine and
+/// <c>dagre</c> to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
+/// does not register is the warning mermaid.js logs.
 /// </summary>
 /// <param name="Warning">The warning the render reports, or null.</param>
-internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, string? Warning)
+/// <param name="Host">The host's engine when <paramref name="Engine"/> is <see cref="GraphLayoutEngine.Host"/>.</param>
+internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, string? Warning, ILayoutEngine? Host = null)
 {
 	public const string Elk = "elk";
 
@@ -30,14 +35,34 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	private static readonly string[] OtherRegistered =
 		["swimlane", "cose-bilkent", "elk.stress", "elk.force", "elk.mrtree", "elk.sporeOverlap", "elk.box", "elk.rectpacking"];
 
-	/// <summary>The choice for the config's <c>layout</c>.</summary>
+	/// <summary>The choice for the config's <c>layout</c> among the built-in engines.</summary>
 	public static GraphLayoutChoice For(MermaidConfig config)
 	{
 		ArgumentNullException.ThrowIfNull(config);
 		return For(config.Layout, config.Elk);
 	}
 
-	/// <summary>The choice for <paramref name="layout"/>, which a detector such as <c>flowchart-elk</c>'s may have set over the config's.</summary>
+	/// <summary>
+	/// The choice for <paramref name="layout"/>, which a detector such as <c>flowchart-elk</c>'s may have set over the
+	/// config's, with the engines the context's <see cref="Mermaid"/> was given.
+	/// </summary>
+	public static GraphLayoutChoice For(string? layout, ElkConfig elk, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return HostEngine(layout, context) is { } host ? new(GraphLayoutEngine.Host, null, host) : For(layout, elk);
+	}
+
+	/// <summary>
+	/// The host's engine that answers to <paramref name="layout"/>, or null. The graph diagrams lay out with it when there
+	/// is one, before the built-in engines.
+	/// </summary>
+	public static ILayoutEngine? HostEngine(string? layout, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return layout is null ? null : context.LayoutEngine(layout);
+	}
+
+	/// <summary>The choice for <paramref name="layout"/> among the built-in engines.</summary>
 	public static GraphLayoutChoice For(string? layout, ElkConfig elk)
 	{
 		ArgumentNullException.ThrowIfNull(elk);

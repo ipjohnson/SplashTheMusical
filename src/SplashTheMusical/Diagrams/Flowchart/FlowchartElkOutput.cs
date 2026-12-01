@@ -128,6 +128,28 @@ internal sealed partial class FlowchartElk
 	public static FlowchartDrawing Draw(ElkGraph graph, LayeredLayout result, FlowchartDagre painter, MermaidConfig config)
 	{
 		ApplyLayoutResult(graph, result, config.Elk.StraightenEdges != false);
+		var drawing = Paint(graph, painter);
+		ApplyLineJumps(graph.LayoutEdges, drawing, config.Elk.LineHops);
+		return drawing;
+	}
+
+	/// <summary>
+	/// Draws a host engine's layout where the engine put it: the nodes' boxes and the edges' routes and labels as
+	/// <paramref name="result"/> gives them, each route clipped at its ends' outlines with room for its markers, in the
+	/// edge's own curve. The ELK renderer's changes to ELK's result, to frames, anchors, terminals and labels, and its
+	/// line jumps are left out.
+	/// </summary>
+	public static FlowchartDrawing DrawPlaced(ElkGraph graph, LayeredLayout result, FlowchartDagre painter)
+	{
+		var output = new Output(graph, result);
+		ApplyNodePositions(graph.Root.Children ?? [], output, 0, 0);
+		ApplyEdgeLayout(output, straightenEdges: false, placed: true);
+		return Paint(graph, painter);
+	}
+
+	/// <summary><c>paintLayoutData</c> with <c>skipIntersect</c>.</summary>
+	private static FlowchartDrawing Paint(ElkGraph graph, FlowchartDagre painter)
+	{
 		var drawing = new FlowchartDrawing();
 		foreach (var node in OrderNodesForPaint(graph.LayoutNodes))
 		{
@@ -154,7 +176,6 @@ internal sealed partial class FlowchartElk
 			}
 		}
 
-		ApplyLineJumps(graph.LayoutEdges, drawing, config.Elk.LineHops);
 		return drawing;
 	}
 
@@ -165,7 +186,7 @@ internal sealed partial class FlowchartElk
 		var children = graph.Root.Children ?? [];
 		ApplyNodePositions(children, output, 0, 0);
 		EvenGroupFrames(children, output);
-		ApplyEdgeLayout(output, straightenEdges);
+		ApplyEdgeLayout(output, straightenEdges, placed: false);
 	}
 
 	/// <summary>
@@ -394,7 +415,11 @@ internal sealed partial class FlowchartElk
 	/// input step reversed it, from node centre to node centre, clipped at the borders, with room for its markers. Then
 	/// the labels.
 	/// </summary>
-	private static void ApplyEdgeLayout(Output output, bool straightenEdges)
+	/// <param name="placed">
+	/// Whether the result is a host engine's, which keeps the nodes where the engine put them, the edges' own curves and
+	/// the labels' positions.
+	/// </param>
+	private static void ApplyEdgeLayout(Output output, bool straightenEdges, bool placed)
 	{
 		var edges = output.Graph.LayoutEdges;
 		var terminalLabelPorts = new List<(FlowEdge Edge, PathPoint Start, PathPoint End)>();
@@ -404,7 +429,8 @@ internal sealed partial class FlowchartElk
 		}
 
 		var aligned = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var elkEdge in output.Graph.Edges)
+		List<ElkGraphEdge> aligning = placed ? [] : output.Graph.Edges;
+		foreach (var elkEdge in aligning)
 		{
 			if (!output.Result.Edges.TryGetValue(elkEdge.Id, out var route) || route.Points.Count == 0)
 			{
@@ -454,6 +480,13 @@ internal sealed partial class FlowchartElk
 				layoutEdge.Curve = "linear";
 				layoutEdge.X = (straight[0].X + straight[^1].X) / 2;
 				layoutEdge.Y = (straight[0].Y + straight[^1].Y) / 2;
+				if (placed && route is { Labels: [var centre, ..] })
+				{
+					var at = CalcOffset(elkEdge.Edge.Start, elkEdge.Edge.End, output);
+					layoutEdge.X = centre.X + at.X + (centre.Width / 2);
+					layoutEdge.Y = centre.Y + at.Y + (centre.Height / 2);
+				}
+
 				layoutEdge.HasPosition = true;
 				continue;
 			}
@@ -485,7 +518,11 @@ internal sealed partial class FlowchartElk
 				EnsureEndMarkerSegmentLength(clipped, BoundsFor(endNode), MarkerPathOffset(layoutEdge.ArrowTypeEnd)),
 				BoundsFor(startNode),
 				MarkerPathOffset(layoutEdge.ArrowTypeStart));
-			layoutEdge.Curve = "rounded";
+			if (!placed)
+			{
+				layoutEdge.Curve = "rounded";
+			}
+
 			if (route.Labels.Count > 0)
 			{
 				var label = route.Labels[0];
@@ -511,6 +548,11 @@ internal sealed partial class FlowchartElk
 				terminalLabelPorts.RemoveAll(entry => ReferenceEquals(entry.Edge, layoutEdge));
 				terminalLabelPorts.Add((layoutEdge, ports.Start, ports.End));
 			}
+		}
+
+		if (placed)
+		{
+			return;
 		}
 
 		if (straightenEdges)

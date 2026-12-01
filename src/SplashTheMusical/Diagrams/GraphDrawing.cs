@@ -12,8 +12,9 @@ namespace SplashTheMusical.Diagrams;
 internal static class GraphDrawing
 {
 	/// <summary>
-	/// The drawing of the layout data: through mermaid.js's ELK glue with the layered engine, or with
-	/// <paramref name="elk"/> when it is given, or through the dagre port with the spacings.
+	/// The drawing of the layout data: with a host's <see cref="ILayoutEngine"/> that answers to the <c>layout</c>
+	/// config, through <see cref="FlowchartElk.LayOutWith"/>, or through mermaid.js's ELK glue with the layered engine,
+	/// or with <paramref name="elk"/> when it is given, or through the dagre port with the spacings.
 	/// </summary>
 	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
 	/// <exception cref="MermaidParseException">dagre or the engine refuses the graph.</exception>
@@ -29,6 +30,11 @@ internal static class GraphDrawing
 		Func<ElkGraph, LayeredLayout>? elk = null)
 	{
 		var config = context.Config;
+		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host)
+		{
+			return new FlowchartElk(measure).LayOutWith(host, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
+		}
+
 		elk ??= Choose(config.Layout, context);
 
 		// The ELK glue climbs the parents without end. The dagre port refuses the graph as graphlib's setParent does.
