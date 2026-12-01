@@ -39,12 +39,21 @@ public sealed class StmFactsProvider : IFactsProvider
 	private static readonly Mermaid DefaultStm = new(new MermaidOptions { SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
 	private readonly Mermaid _stm;
+	private readonly Func<FlowchartDocument, DiagramRenderContext, FlowchartLayout>? _flowchartLayout;
 
 	public StmFactsProvider()
 		: this(DefaultStm) { }
 
 	/// <param name="stm">An instance with <see cref="OracleSite"/> as its site config, such as one with more modules.</param>
-	public StmFactsProvider(Mermaid stm) => _stm = stm;
+	/// <param name="flowchartLayout">
+	/// The layout a flowchart's boxes and facts are read from, which <paramref name="stm"/>'s flowchart modules also
+	/// draw, or null for <see cref="FlowchartModule.Layout"/>.
+	/// </param>
+	public StmFactsProvider(Mermaid stm, Func<FlowchartDocument, DiagramRenderContext, FlowchartLayout>? flowchartLayout = null)
+	{
+		_stm = stm;
+		_flowchartLayout = flowchartLayout;
+	}
 
 	public string Name => "stm";
 
@@ -89,7 +98,7 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is FlowchartDocument flowchart)
 		{
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-			var layout = new FlowchartModule(flowchart.DiagramType).Layout(flowchart, context);
+			var layout = _flowchartLayout?.Invoke(flowchart, context) ?? new FlowchartModule(flowchart.DiagramType).Layout(flowchart, context);
 			Flowchart(facts, flowchart, config, layout);
 			canvas = FlowchartBoxes(boxes, layout);
 		}

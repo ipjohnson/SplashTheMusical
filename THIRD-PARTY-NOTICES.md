@@ -362,7 +362,10 @@ edge labels and `createText` of `packages/mermaid/src/rendering-util`.
 `Diagrams/Flowchart/FlowchartElk.cs` ports `buildElkGraphFromLayoutData` and the functions it calls in
 `packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts`, with `subgraphFeedbackEdges.ts`,
 `nestedEdgeOrder.ts` and `find-common-ancestor.ts` of that folder, and the measuring of `createGraphWithElements` in
-`rendering-util/createGraph.ts`.
+`rendering-util/createGraph.ts`. `Diagrams/Flowchart/FlowchartElkOutput.cs` ports the output side of the same
+`render.ts`, from `applyElkLayoutResult` to `separateOppositeEdgeLabels`, with `geometry.ts` and `lineHops.ts` of that
+folder and `paintLayoutData` of `layout-algorithms/common/index.ts`. In `src/SplashTheMusical.Layout`,
+`Paths/LineJumps.cs` ports `packages/mermaid/src/rendering-util/rendering-elements/lineJump.ts`.
 `src/SplashTheMusical/Rendering/Shapes` ports the node shapes of `packages/mermaid/src/rendering-util/rendering-elements/shapes`
 and the intersections of `rendering-elements/intersect`.
 `src/SplashTheMusical/Diagrams/Requirement` ports `packages/mermaid/src/diagrams/requirement`: the grammar of

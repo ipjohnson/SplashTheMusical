@@ -125,7 +125,8 @@ internal sealed class FlowEdge
 
 	public FlowchartStroke Stroke { get; init; }
 
-	public string? Curve { get; init; }
+	/// <summary>The curve's name. The ELK output sets <c>rounded</c> on a routed edge and <c>linear</c> on a straight one.</summary>
+	public string? Curve { get; set; }
 
 	public string Classes { get; init; } = "";
 
@@ -156,6 +157,9 @@ internal sealed class FlowEdge
 
 	/// <summary><c>terminalLabelSizes</c>: the box of each terminal label <c>insertEdgeLabel</c> measured, in its order.</summary>
 	public IReadOnlyList<(string Key, (double Width, double Height) Size)> TerminalLabelSizes { get; set; } = [];
+
+	/// <summary><c>terminalLabelCenters</c>: the centre the ELK output gives each terminal label it placed, by key, in placing order.</summary>
+	public OrderedDictionary<string, PathPoint>? TerminalLabelCenters { get; set; }
 
 	public double Width { get; set; }
 

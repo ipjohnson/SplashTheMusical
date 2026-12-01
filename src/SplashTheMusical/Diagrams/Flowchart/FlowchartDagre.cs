@@ -788,26 +788,7 @@ internal sealed class FlowchartDagre
 			else
 			{
 				node.Y += _titleTotalMargin / 2;
-				var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
-				drawing.Nodes.Add(new FlowchartNodeDrawing
-				{
-					Id = node.Id,
-					DomId = node.DomId,
-					Classes = node.IsGroup ? "node cluster" : ("node " + node.Classes).TrimEnd(),
-					X = node.X,
-					Y = node.Y,
-					Geometry = node.Geometry,
-					Label = node.LabelBox,
-					Labels = node.Labels,
-					NodeStyles = nodeStyles,
-					LabelStyles = labelStyles,
-					ColorId = node.Shape is "collapsedGroup" or "classBox" or "erBox" or "requirementBox" ? ColorId(node) : null,
-					Icon = node.Vertex?.Icon,
-					IconColor = node.Vertex?.Icon is null ? null : FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke"),
-					Image = node.Vertex?.Image,
-					IsGroup = node.IsGroup,
-					IsDummy = node.IsDummy,
-				});
+				drawing.Nodes.Add(NodeDrawing(node));
 			}
 		}
 
@@ -844,8 +825,39 @@ internal sealed class FlowchartDagre
 		return (drawing, diff);
 	}
 
+	/// <summary><c>positionNode</c> of a node that is not a cluster: the node's <c>g</c> at its centre.</summary>
+	internal FlowchartNodeDrawing NodeDrawing(FlowNode node)
+	{
+		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
+		return new FlowchartNodeDrawing
+		{
+			Id = node.Id,
+			DomId = node.DomId,
+			Classes = node.IsGroup ? "node cluster" : ("node " + node.Classes).TrimEnd(),
+			X = node.X,
+			Y = node.Y,
+			Geometry = node.Geometry,
+			Label = node.LabelBox,
+			Labels = node.Labels,
+			NodeStyles = nodeStyles,
+			LabelStyles = labelStyles,
+			ColorId = node.Shape is "collapsedGroup" or "classBox" or "erBox" or "requirementBox" ? ColorId(node) : null,
+			Icon = node.Vertex?.Icon,
+			IconColor = node.Vertex?.Icon is null ? null : FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke"),
+			Image = node.Vertex?.Image,
+			IsGroup = node.IsGroup,
+			IsDummy = node.IsDummy,
+		};
+	}
+
+	/// <summary>
+	/// <c>insertEdge</c> with <c>skipIntersect</c>, as the ELK renderer paints: the edge's points are drawn as they are,
+	/// because the ELK output has already clipped them at the node borders.
+	/// </summary>
+	internal FlowchartEdgeDrawing SkipIntersectEdge(FlowEdge edge) => InsertEdge(edge, null, null);
+
 	/// <summary><c>insertCluster</c>'s <c>rect</c>: a frame at least as wide as its title and the padding, with the title at its top.</summary>
-	private FlowchartClusterDrawing InsertCluster(FlowNode node) => node.Shape switch
+	internal FlowchartClusterDrawing InsertCluster(FlowNode node) => node.Shape switch
 	{
 		"roundedWithTitle" => RoundedWithTitle(node),
 		"divider" => UntitledCluster(node, "divider"),
