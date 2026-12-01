@@ -13,10 +13,17 @@ public class PairedTimingTests
 	}
 
 	[Test]
+	public void BytesAreWhatOneCallAllocates()
+	{
+		PairedTiming.Bytes(() => null).Should().Be(0);
+		PairedTiming.Bytes(() => new byte[1000]).Should().Be(1024);
+	}
+
+	[Test]
 	public void ACallThatTakesTwiceAsLongOnTheClockHasARatioOfTwo()
 	{
 		var clock = new FakeClock();
-		var result = PairedTiming.Measure(() => clock.Advance(200), () => clock.Advance(100), TimeSpan.FromMilliseconds(1), 51, TimeSpan.FromMilliseconds(1), clock.Now);
+		var result = PairedTiming.Measure(() => clock.Advance(200), () => clock.Advance(100), TimeSpan.FromMilliseconds(1), 51, TimeSpan.FromMilliseconds(1), clock.Now, () => 0);
 
 		result.Rounds.Should().Be(51);
 		result.Calls.Should().Be(2500);
@@ -33,9 +40,32 @@ public class PairedTimingTests
 		var clock = new FakeClock();
 		var calls = 0L;
 		object Call(double nanoseconds) => clock.Advance(nanoseconds * (++calls / 37_000 % 2 == 0 ? 1 : 3));
-		var result = PairedTiming.Measure(() => Call(200), () => Call(100), TimeSpan.FromMilliseconds(1), 101, TimeSpan.FromMilliseconds(1), clock.Now);
+		var result = PairedTiming.Measure(() => Call(200), () => Call(100), TimeSpan.FromMilliseconds(1), 101, TimeSpan.FromMilliseconds(1), clock.Now, () => 0);
 
 		result.Ratio.Should().BeApproximately(2, 1e-9);
+	}
+
+	[Test]
+	public void TheWarmupLastsUntilTheJitHasCompiledNothingForTheQuietTime()
+	{
+		// The JIT compiles a method every 100 ms of the first 4 s, so the warmup of 1 ms ends a quiet second after that.
+		var clock = new FakeClock();
+		var result = PairedTiming.Measure(() => clock.Advance(1e5), () => clock.Advance(1e5), TimeSpan.FromMilliseconds(1), 3, TimeSpan.FromMilliseconds(1), clock.Now,
+			() => (long)Math.Min(clock.Now(), 4e9) / 100_000_000);
+
+		result.WarmupNanoseconds.Should().BeApproximately(5e9, 1e6);
+		result.CompiledDuringRounds.Should().Be(0);
+	}
+
+	[Test]
+	public void AJitThatNeverGoesQuietEndsTheWarmupAtItsLongest()
+	{
+		var clock = new FakeClock();
+		var result = PairedTiming.Measure(() => clock.Advance(1e5), () => clock.Advance(1e5), TimeSpan.FromMilliseconds(1), 3, TimeSpan.FromMilliseconds(1), clock.Now,
+			() => (long)clock.Now() / 1_000_000);
+
+		result.WarmupNanoseconds.Should().BeApproximately(PairedTiming.MaxWarmup.TotalNanoseconds, 1e6);
+		result.CompiledDuringRounds.Should().BeGreaterThan(0);
 	}
 
 	private sealed class FakeClock

@@ -19,7 +19,10 @@ public static class PairedRuns
 	/// <summary>The length of a round, both sides together, in milliseconds.</summary>
 	public const int RoundMilliseconds = 5;
 
-	/// <summary>The warmup of each row under JIT, long enough for its code to reach tier 1, as <see cref="Runs.JitWarmupCount"/> is.</summary>
+	/// <summary>
+	/// The shortest warmup of each row under JIT. The paired program warms up on until the JIT has compiled nothing for a
+	/// second, because on a busy runner the code of a row can take several times this to reach tier 1.
+	/// </summary>
 	public const int JitWarmupMilliseconds = 3000;
 
 	/// <summary>The warmup of each row under AOT.</summary>
@@ -96,9 +99,9 @@ public static class PairedRuns
 	public static PairedRow Parse(string job, string line)
 	{
 		var cells = line.Split('\t');
-		if (cells.Length != 6)
+		if (cells.Length != 8)
 		{
-			throw new FormatException($"Expected 6 tab-separated cells in '{line}'");
+			throw new FormatException($"Expected 8 tab-separated cells in '{line}'");
 		}
 
 		var slash = cells[0].IndexOf('/', StringComparison.Ordinal);
@@ -107,7 +110,9 @@ public static class PairedRuns
 			int.Parse(cells[1], CultureInfo.InvariantCulture),
 			double.Parse(cells[3], CultureInfo.InvariantCulture),
 			double.Parse(cells[4], CultureInfo.InvariantCulture),
-			double.Parse(cells[5], CultureInfo.InvariantCulture));
+			double.Parse(cells[5], CultureInfo.InvariantCulture),
+			long.Parse(cells[6], CultureInfo.InvariantCulture),
+			long.Parse(cells[7], CultureInfo.InvariantCulture));
 	}
 
 	/// <summary>Publishes the paired program to <c>.artifacts/bench/paired-&lt;name&gt;</c> and returns the file to run.</summary>

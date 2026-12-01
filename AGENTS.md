@@ -47,7 +47,7 @@ mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js dif
 mise run fuzz-add [finds]             # add finds of fuzz-diff to the corpus with their oracle files
 mise run bench             # STM's stages on corpus/benchmarks/cases.txt, JIT and AOT, written to .artifacts/bench
 mise run bench-compare     # fail when a run is more than 10% worse than docs/benchmarks/stm.md
-mise run bench-budget      # fail when STM's parse rows are slower or allocate more than docs/benchmarks/mermaider-baseline.md
+mise run bench-budget [--paired]  # fail when STM's parse or render rows are slower or allocate more than docs/benchmarks/mermaider-baseline.md or their row of docs/benchmarks/over-budget.txt
 mise run bench-mermaider   # rewrite docs/benchmarks/mermaider-baseline.md, the budget STM is held to
 mise run bench-dagre       # rewrite docs/benchmarks/dagre.md, the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes
 mise run bench-layered     # rewrite docs/benchmarks/layered.md, the layered engine and each of its stages beside the dagre port
@@ -211,17 +211,27 @@ and `write-svg` and `write-svg-attributes` measure only the SVG writing of a lai
 hold every word of the labels STM's document model has for the diagram. Mermaider has no row of a case it does not draw,
 so STM's rows of that case are held only to `docs/benchmarks/stm.md`. `MermaiderDrawingTests` fails when a case with a
 row in `docs/benchmarks/mermaider-baseline.md` does not pass the rule.
-`BudgetTests` fails when a committed `parse` row is slower or allocates more than Mermaider's row in
-`docs/benchmarks/mermaider-baseline.md`. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
-runs both on one macOS runner, fails when STM's parse rows
-are over that run's Mermaider rows, and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
-judges the time of every held row with `PairedRuns`, not with the two files, because a shared runner can run one
+`Budget` holds the `parse` and `render` rows, `Budget.Stages`, of each measured type to Mermaider's row in
+`docs/benchmarks/mermaider-baseline.md`: no slower, and not one byte more. A row that is still over is a line of
+`docs/benchmarks/over-budget.txt` with its limit, a paired ratio or exact bytes, and its issue. It fails when it is
+worse than its limit, by more than `Budget.Noise` for time or by one byte, and it fails once it is under the budget, by
+more than the noise for time, so a fix removes its line. A `render-attributes` row is held to STM's `render` of the
+same case and job: not one byte more, and at most `Budget.AttributeTimeFactor` of its time. A type Mermaider has no
+row for, such as ZenUML, is held only to `docs/benchmarks/stm.md` by `mise run bench-compare`.
+`BudgetTests` holds the committed files' bytes to these rules. It judges no time, because the files' times come from
+separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
+for JIT and AOT on macOS runners: it measures every held row of the committed baseline with `PairedRuns` and needs no
+BenchmarkDotNet run. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
+runs STM and Mermaider on one macOS runner, holds STM's rows to that run's Mermaider rows the same way,
+and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
+judges every held row with `PairedRuns`, not with the two files, because a shared runner can run one
 benchmark process 30% slower than another for its whole run. `PairedRuns` publishes
 `tests/SplashTheMusical.Benchmarks.Paired` once framework-dependent for `JIT` and once with native AOT for `AOT`.
 Its `PairedTiming` times STM and Mermaider on a case in 300 alternating rounds of 5 ms, in a process of its own for each
-row as BenchmarkDotNet's, and the row fails
-when the median of the rounds' ratios of STM's time to Mermaider's is over 1. A row that allocates more than the file's
-Mermaider row fails at once. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
+row as BenchmarkDotNet's, after a warmup that lasts until the JIT has compiled nothing for `PairedTiming.JitQuiet`, and the row fails
+when the median of the rounds' ratios of STM's time to Mermaider's is over 1. It also counts the bytes one call of each
+allocates, exactly, and a row that allocates a byte more than Mermaider's fails at once. Its `render-attributes` stage
+times the attribute output against STM's own `render`. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
 files come from that artifact, because a local machine runs other work while it measures.
 
 Nothing compares the binaries' sizes with a committed value, because they grow with each feature. Each runner of CI's

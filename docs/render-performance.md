@@ -7,6 +7,7 @@ the marker definitions and the flowchart's `FlowchartStyle` in the same entry, a
 [the second step](#the-second-step-the-stylesheet-and-the-markers) describes. The [buffer pool](#buffer-pool) section
 records how renders reuse their buffers, which is separate from the cache, and
 [the fourth step](#the-fourth-step-work-per-node-edge-and-character) the work a render does per element and character.
+[The render budget](#the-render-budget) describes how CI holds the `render` rows to Mermaider's from then on.
 
 ## Where a small render's bytes went
 
@@ -837,6 +838,101 @@ one held to it. A host that writes the SVG to a stream or a response saves the s
 - **The layout's strings and lists.** What layout still allocates is mostly the parts of a laid-out diagram: label runs
   and their lists, `FlowNode`s and `ShapeElement`s, dagre's graphs where the scratch does not reach, and the class and
   id strings each drawing holds.
+
+## The render budget
+
+Before this step only the `parse` rows were held, so nothing failed while a render took 5 to 15 times Mermaider's.
+`Budget.Stages` now holds `render` too, by the rules AGENTS.md gives: the median ratio of STM's time to Mermaider's
+over alternating rounds of one process is at most 1, and one call allocates no byte more than Mermaider's, or the row
+is a line of `docs/benchmarks/over-budget.txt` and is held to it. CI's `budget` job measures every held row on each
+pull request, one macOS runner for JIT and one for AOT, so it needs no BenchmarkDotNet run.
+
+The paired program counts the bytes of one call of each side with `GC.GetAllocatedBytesForCurrentThread`, and the
+budget reads them instead of the files' bytes. BenchmarkDotNet's allocation of an AOT row moves by a few bytes between
+runs, as the fourth step's `layout` rows show, so a row held to the byte could fail on a change that touched nothing.
+
+`BudgetTests` holds the bytes of the committed files, which come from one CI run, to the same rules. It judges no time,
+because the files cannot judge a ratio. Their times come from separate processes. One run's files put JIT c4-medium's
+`render` at 1.86 of Mermaider's and the run before at 0.57, where the paired measurement gave 0.58. One put AOT
+class-medium's `render-attributes` at 7.2 times its `render`, where the paired measurement gave 4.8. CI's `budget` job
+judges every row's time with the paired measurement on every pull request, which the parse rows did not have before.
+
+The flowchart `render` rows of CI's run at `585d27417`, where flowcharts lay out with the layered engine. They come from
+its `benchmarks` artifact, which `docs/benchmarks/stm.md` and `docs/benchmarks/mermaider-baseline.md` now hold:
+
+| Job | Case | STM ns | Mermaider ns | Ratio | STM bytes | Mermaider bytes | Ratio |
+|---|---|---:|---:|---:|---:|---:|---:|
+| AOT | flowchart-small | 67,000 | 92,934 | 0.72 | 99,546 | 129,325 | 0.77 |
+| AOT | flowchart-medium | 88,030 | 185,288 | 0.48 | 87,707 | 180,515 | 0.49 |
+| AOT | flowchart-large | 709,143 | 2,298,223 | 0.31 | 483,158 | 928,192 | 0.52 |
+| JIT | flowchart-small | 43,386 | 150,512 | 0.29 | 98,760 | 126,574 | 0.78 |
+| JIT | flowchart-medium | 65,794 | 265,393 | 0.25 | 86,216 | 177,862 | 0.48 |
+| JIT | flowchart-large | 660,393 | 2,854,560 | 0.23 | 470,757 | 929,027 | 0.51 |
+
+No `render` row of that run allocates more than Mermaider's. A paired run of every held row on an Apple M3 Pro, at a
+load of 26 to 60 and at `3eed2c6da`, gave no row over in bytes either. In time it put these rows over Mermaider's:
+
+- block-large at 1.05 (AOT) and 1.42 (JIT);
+- state-large at 1.07 and 1.27;
+- xychart-small at 1.15 and 1.21;
+- JIT flowchart-small and flowchart-medium at 1.05 and 1.11.
+
+The runner gives other ratios. CI's `budget` jobs in run 46723960280, on this step's first commit, still laid out
+flowcharts with the dagre port. They put every flowchart row at 0.84 or under. JIT xychart-small came out at 0.74 and
+AOT block-large at 0.95. These rows were over or near 1:
+
+| Job | Case | Ratio |
+|---|---|---:|
+| JIT | block-large | 1.494 |
+| JIT | state-large | 1.248 |
+| JIT | state-medium | 1.065 |
+| JIT | gantt-large | 1.009 |
+| AOT | xychart-small | 1.002 |
+| AOT | state-large | 0.975 |
+| JIT | state-small | 0.957 |
+| JIT | c4-medium | 0.949 |
+| AOT | block-large | 0.948 |
+| JIT | c4-large | 0.914 |
+
+The next run, 46734480676, on the same code, repeated the AOT ratios within 3% and moved the JIT ones by up to 0.49:
+JIT xychart-small went from 0.742 to 1.232, xychart-large from 0.668 to 1.017, gantt-large from 1.009 to 0.595 and
+class-large from 0.512 to 0.825. The parse rows moved by 0.05 at most. The JIT side was still compiling. The paired
+program warmed each row up for a fixed 3 s, and in one row xychart-small's STM time per call was 5.6 times its time in
+the other run, about the gap between tier-0 and tier-1 code. Measured with `JitInfo.GetCompiledMethodCount`, the JIT
+went on compiling for 5 to 17 s on the M3 Pro at a load of 14 to 23. So `PairedTiming.Measure` now warms up for at
+least the given time and on until the JIT has compiled nothing for `PairedTiming.JitQuiet`, 1 s, at most
+`PairedTiming.MaxWarmup`, 20 s, and the program prints the warmup and the methods compiled during the rounds on its
+error output. Under AOT the count stays at 0, so the warmup is 1 s.
+
+Two passes of every JIT parse and render row on the M3 Pro, each row in a process of its own, then agreed within 0.07,
+and the three rows closest to 1 within 0.02:
+
+| Case | First pass | Second pass |
+|---|---:|---:|
+| state-large | 1.081 | 1.069 |
+| xychart-small | 1.050 | 1.035 |
+| block-large | 0.961 | 0.969 |
+| state-medium parse | 0.846 | 0.811 |
+| gantt-large | 0.781 | 0.781 |
+| state-medium | 0.761 | 0.751 |
+| state-small | 0.641 | 0.608 |
+
+A listed row fails above its limit by more than `Budget.Noise`, 10%. It also fails when it is more than 10% under 1,
+below 0.909, because then its line must go. An unlisted row fails over 1. So a row under 1 is listed when it is closer
+to 1 than to 0.909, and left out when it is closer to 0.909, which keeps the wider of its two margins.
+
+CI's run 46743385882, the first with the new warmup, warmed the JIT rows up for 3 to 18 s. It put every JIT parse and
+render row at 0.86 or under, so the runner's JIT is faster against Mermaider's than the M3 Pro's. JIT state-large
+measured 0.776, block-large 0.791 and xychart-small 0.857. AOT state-large measured 0.791, AOT xychart-small 0.943 and
+AOT block-large 1.009, where the two runs before had put it at 0.948. No row allocated more than Mermaider's. The list
+holds the two AOT rows near or over 1, block-large at 1.009 and xychart-small at its first run's 1.002. Every JIT row is
+off it and held to 1.
+
+`render-attributes` is held to `Budget.AttributeTimeFactor`, 6, times its `render`, and to no more bytes. The same
+paired run put the 78 rows at 1.2 to 4.8 times their render, with a median of 2.0. The slowest were AOT class-medium at
+4.8, AOT block-small at 4.5 and JIT class-medium at 4.4, and the factor adds a quarter to the slowest.
+
+ZenUML has no Mermaider row, so `mise run bench-compare` holds its rows to `docs/benchmarks/stm.md` alone.
 
 ## Tests
 

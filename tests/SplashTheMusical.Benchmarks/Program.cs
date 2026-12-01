@@ -8,7 +8,8 @@ return args switch
 	["mermaider", .. var rest] => Baseline(Option(rest, "--out") ?? "docs/benchmarks/mermaider-baseline.md", Jobs(rest)),
 	["select"] => Select(),
 	["compare", var committed, var run] => Comparison.Run(committed, run, Console.Out),
-	["budget", var baseline, var run, .. var rest] => Budget.Run(baseline, run, StmBenchmarks.Measured, Console.Out, rest.Contains("--paired") ? PairedRuns.Measure : null),
+	["budget", var baseline, "--paired", .. var rest] => BudgetRun(baseline, null, true, Option(rest, "--jobs")?.Split(',')),
+	["budget", var baseline, var run, .. var rest] => BudgetRun(baseline, run, rest.Contains("--paired"), Option(rest, "--jobs")?.Split(',')),
 	["dagre", .. var rest] => Dagre(Option(rest, "--out") ?? "docs/benchmarks/dagre.md", Jobs(rest)),
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
@@ -35,6 +36,12 @@ static int LayeredBudgetRun(string[] jobs, bool bytesOnly)
 	return LayeredBudget.Run(list, cases, jobs, bytesOnly, PairedRuns.MeasureLayouts, Console.Out);
 }
 
+static int BudgetRun(string baseline, string? run, bool paired, string[]? jobs)
+{
+	var cases = BenchmarkSet.Selected().Where(c => StmBenchmarks.Measured.Contains(c.Type)).Select(c => c.Id).ToList();
+	return Budget.Run(baseline, run, StmBenchmarks.Measured, cases, Budget.ReadList(), Console.Out, paired ? PairedRuns.Measure : null, jobs);
+}
+
 static int Usage()
 {
 	Console.Error.WriteLine("""
@@ -43,9 +50,15 @@ static int Usage()
 		  mermaider [--jobs JIT,AOT] [--out file]   run the Mermaider baseline and write its result file
 		  select                                    pick the benchmark set from the corpus and rewrite its manifest
 		  compare <committed> <run>                 exit 1 when the run is more than 10% worse than the committed numbers
-		  budget <baseline> <run> [--paired]        exit 1 when the run's parse rows are slower or allocate more than Mermaider's;
-		                                            --paired times every row against Mermaider in alternating rounds of one
-		                                            process and judges the time by the median ratio instead of by the files
+		  budget <baseline> <run> [--paired] [--jobs JIT,AOT]
+		                                            exit 1 when the run's parse or render rows are slower or allocate more than
+		                                            Mermaider's, or than their row of docs/benchmarks/over-budget.txt, or a
+		                                            render-attributes row is over its factor of render's time or render's bytes;
+		                                            --paired times and counts every row against Mermaider in alternating rounds
+		                                            of one process and judges it by the median ratio and exact bytes instead of
+		                                            by the files
+		  budget <baseline> --paired [--jobs JIT,AOT]
+		                                            the same, measuring every held row of the baseline without a run's file
 		  dagre [--jobs JIT,AOT] [--out file]       run the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes and write its result file
 		  dagre-layout <nodes>                      lay out one generated graph of that many nodes and print the time
 		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files

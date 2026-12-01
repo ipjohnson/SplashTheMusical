@@ -183,6 +183,32 @@ jobs:
       - name: Fail when the layered engine allocates more than the dagre port
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered-budget --bytes-only
 
+  # The budget of section 6 of the parity plan on every pull request: each parse and render row of a measured type in
+  # docs/benchmarks/mermaider-baseline.md is no slower than Mermaider's by the median ratio of alternating rounds of one
+  # process, and allocates no byte more, or is held to its row of docs/benchmarks/over-budget.txt. Each render-attributes
+  # row is held to a factor of STM's render. It runs on macOS, as the benchmarks job does, because the listed ratios are
+  # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request.
+  budget:
+    name: budget (${{ matrix.job }})
+    if: github.event_name == 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [JIT, AOT]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Fail when a parse or render row is over its budget
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget docs/benchmarks/mermaider-baseline.md --paired --jobs ${{ matrix.job }}
+
   # The crash fuzzing of the parity plan's section 7, which mise run fuzz-crash runs locally: 100,000 sources per diagram
   # type, mutated from the corpus, go through STM's parser and renderer under ResourceLimits.Default. A crash, an
   # exception other than MermaidParseException or a missed render deadline fails it. Pull requests use seed 1, so an
@@ -250,7 +276,7 @@ jobs:
       - name: Run the Mermaider baseline under JIT and native AOT
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- mermaider --out .artifacts/bench/mermaider-baseline.md
 
-      - name: Fail when STM's parse rows are over this run's Mermaider rows
+      - name: Fail when STM's parse or render rows are over this run's Mermaider rows
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- budget .artifacts/bench/mermaider-baseline.md .artifacts/bench/stm.md --paired
 
       - name: Fail when the layered engine takes longer or allocates more than the dagre port

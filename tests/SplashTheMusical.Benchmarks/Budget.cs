@@ -2,113 +2,309 @@ using System.Globalization;
 
 namespace SplashTheMusical.Benchmarks;
 
-/// <summary>STM's time against Mermaider's on one row, measured in alternating rounds of one process.</summary>
+/// <summary>STM's time and bytes against a reference on one row, measured in alternating rounds of one process.</summary>
 /// <param name="Key">The key of the row, as <see cref="ResultRow.Key"/>.</param>
 /// <param name="Rounds">The measured rounds.</param>
 /// <param name="StmNanoseconds">The median over the rounds of STM's time per call.</param>
-/// <param name="MermaiderNanoseconds">The median over the rounds of Mermaider's time per call.</param>
-/// <param name="Ratio">The median over the rounds of STM's time divided by Mermaider's in the same round.</param>
-public sealed record PairedRow(string Key, int Rounds, double StmNanoseconds, double MermaiderNanoseconds, double Ratio);
+/// <param name="MermaiderNanoseconds">
+/// The median over the rounds of the reference's time per call: Mermaider's, or STM's <c>render</c> for a
+/// <c>render-attributes</c> row.
+/// </param>
+/// <param name="Ratio">The median over the rounds of STM's time divided by the reference's in the same round.</param>
+/// <param name="StmBytes">The bytes one call of STM allocates, exactly.</param>
+/// <param name="MermaiderBytes">The bytes one call of the reference allocates, exactly.</param>
+public sealed record PairedRow(string Key, int Rounds, double StmNanoseconds, double MermaiderNanoseconds, double Ratio, long StmBytes, long MermaiderBytes);
 
-/// <summary>Measures STM and Mermaider on the cases, stages and jobs of the rows it is given, in alternating rounds of one process.</summary>
+/// <summary>Measures STM and the reference on the cases, stages and jobs of the rows it is given, in alternating rounds of one process.</summary>
 public delegate IReadOnlyList<PairedRow> Pair(IReadOnlyList<ResultRow> rows);
+
+/// <summary>A row of <see cref="Budget.ListPath"/>, over the budget and held to its limit until it comes under.</summary>
+/// <param name="Key">The row's key, as <see cref="ResultRow.Key"/>.</param>
+/// <param name="Kind"><c>time</c>, whose limit is the median ratio to Mermaider's time, or <c>bytes</c>, whose limit is STM's bytes.</param>
+/// <param name="Issue">The issue that tracks the row, such as <c>#158</c>.</param>
+public sealed record ListedRow(string Key, string Kind, double Limit, string Issue, string Why);
 
 /// <summary>
 /// Holds STM's numbers to the Mermaider baseline. Section 6 of the parity plan sets the budget: no slower and no more
-/// allocation than Mermaider on the same case, job and stage.
+/// allocation than Mermaider on the same case, job and stage. A row of <see cref="ListPath"/> is held to its limit
+/// instead, and fails once it is under the budget. The attribute output's <c>render-attributes</c> is held to STM's
+/// own <c>render</c>: no more bytes, and at most <see cref="AttributeTimeFactor"/> of its time.
 /// </summary>
 public static class Budget
 {
-	/// <summary>The stages the budget holds. Mermaider's <c>render</c> row is the budget of STM's <c>render</c>, which also parses.</summary>
-	public static readonly IReadOnlySet<string> Stages = new HashSet<string>(StringComparer.Ordinal) { "parse" };
+	/// <summary>The stages held to Mermaider's rows. Mermaider's <c>render</c> row is the budget of STM's <c>render</c>, which also parses.</summary>
+	public static readonly IReadOnlySet<string> Stages = new HashSet<string>(StringComparer.Ordinal) { "parse", "render" };
+
+	/// <summary>The stage of the attribute output, held to STM's <c>render</c> of the same case and job.</summary>
+	public const string AttributeStage = "render-attributes";
+
+	/// <summary>The committed list of rows over the budget, relative to the repository root.</summary>
+	public const string ListPath = "docs/benchmarks/over-budget.txt";
 
 	/// <summary>
-	/// Writes one line per STM row of a held stage that is slower or allocates more than its Mermaider row, and one per
-	/// Mermaider row of a measured type that STM's results lack.
+	/// The spread of a paired ratio between runs on one runner. A listed row fails when its ratio is more than this
+	/// fraction over its limit, and is under the budget, so that its line must go, when its ratio is more than this
+	/// fraction under 1. A row within the spread of either is decided by neither, so it cannot flip on an unrelated change.
+	/// An unlisted row fails at a ratio over 1, so a row the runner puts under 1 but closer to 1 than to
+	/// 1 / (1 + Noise) is listed as well, at its ratio, and its margin is then the wider one.
 	/// </summary>
-	/// <param name="pair">
-	/// When given, the time of every held row is judged by it instead of by the two files, and a row fails when the median
-	/// ratio of STM's time to Mermaider's is over 1. The files' rows come from separate processes minutes apart, and on a
-	/// shared runner one process can run 30% slower than another for its whole run, so their ratio swings past 1 on rows
-	/// that are not slower. Allocation does not vary between runs, so it is always read from the files.
-	/// </param>
-	/// <returns>0 when every held row is within the budget, and 1 otherwise.</returns>
-	public static int Run(string baselinePath, string stmPath, IReadOnlySet<string> types, TextWriter output, Pair? pair = null)
-	{
-		var stm = ResultFile.Read(stmPath).ToDictionary(r => r.Key, StringComparer.Ordinal);
-		var failures = 0;
-		var held = 0;
-		var timed = new List<ResultRow>();
-		foreach (var budget in ResultFile.Read(baselinePath))
-		{
-			if (!Stages.Contains(budget.Stage) || !types.Contains(TypeOf(budget.Case)))
-			{
-				continue;
-			}
+	public const double Noise = 0.10;
 
-			held++;
-			if (!stm.TryGetValue(budget.Key, out var actual))
+	/// <summary>
+	/// The most a <c>render-attributes</c> row may take, as a multiple of STM's <c>render</c> of the same case and job.
+	/// The attribute output matches every element against the stylesheet's rules, places markers and moves each text to
+	/// its baseline, which the stylesheet output leaves to the viewer. The paired measurement put the 78 rows at 1.2 to
+	/// 4.8 times their render, median 2.0, with class-medium's the slowest; the factor is that and a quarter for the spread.
+	/// </summary>
+	public const double AttributeTimeFactor = 6.0;
+
+	/// <summary>
+	/// Writes one line per held row that is over its budget, per Mermaider row of a measured type that STM's results
+	/// lack, and per listed row that is not held or is under its budget.
+	/// </summary>
+	/// <param name="stmPath">
+	/// STM's result file. When null, <paramref name="pair"/> measures every held row, and nothing is read from a file of
+	/// STM's.
+	/// </param>
+	/// <param name="cases">The benchmark cases of the measured types, whose <c>render-attributes</c> rows are held.</param>
+	/// <param name="pair">
+	/// When given, the time and bytes of every held row are judged by it instead of by the files. A row fails when the
+	/// median ratio of STM's time to Mermaider's is over 1, or when STM's call allocates a byte more than Mermaider's.
+	/// Without it only the files' bytes are judged. The files' rows come from separate processes minutes apart, and on a
+	/// shared runner one process can run 30% slower than another for its whole run, so their ratio of times swings past
+	/// 1 on rows that are not slower.
+	/// </param>
+	/// <returns>0 when every held row is within its budget, and 1 otherwise.</returns>
+	/// <param name="jobs">The jobs whose rows are held, or null for every job of the baseline.</param>
+	public static int Run(string baselinePath, string? stmPath, IReadOnlySet<string> types, IReadOnlyList<string> cases, IReadOnlyList<ListedRow> list, TextWriter output, Pair? pair = null, IReadOnlyCollection<string>? jobs = null)
+	{
+		if (stmPath is null && pair is null)
+		{
+			throw new ArgumentException("Without STM's result file the rows must be measured.", nameof(pair));
+		}
+
+		var stm = stmPath is null ? null : ResultFile.Read(stmPath).ToDictionary(r => r.Key, StringComparer.Ordinal);
+		var all = ResultFile.Read(baselinePath)
+			.Where(b => Stages.Contains(b.Stage) && types.Contains(TypeOf(b.Case)))
+			.ToList();
+		var budgets = all.Where(b => jobs is null || jobs.Contains(b.Job)).ToList();
+		var listed = list.ToDictionary(l => (l.Key, l.Kind));
+		var failures = 0;
+		foreach (var entry in list.Where(l => !all.Any(b => b.Key == l.Key)))
+		{
+			output.WriteLine($"{entry.Key}: listed in {ListPath}, but the budget holds no such row. Remove its line.");
+			failures++;
+		}
+
+		var held = new List<(ResultRow Budget, ResultRow Actual)>();
+		foreach (var budget in budgets)
+		{
+			if (stm is null)
+			{
+				held.Add((budget, budget with { Nanoseconds = 0, Bytes = 0 }));
+			}
+			else if (stm.TryGetValue(budget.Key, out var actual))
+			{
+				held.Add((budget, actual));
+			}
+			else
 			{
 				output.WriteLine($"{budget.Key}: missing from {stmPath}");
 				failures++;
-				continue;
-			}
-
-			if (pair is not null)
-			{
-				timed.Add(actual);
-			}
-			else if (actual.Nanoseconds > budget.Nanoseconds)
-			{
-				output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-					$"{actual.Key}: time {actual.Nanoseconds:F1} ns is over Mermaider's {budget.Nanoseconds:F1} ns"));
-				failures++;
-			}
-
-			if (actual.Bytes > budget.Bytes)
-			{
-				output.WriteLine($"{budget.Key}: allocation {actual.Bytes} B is over Mermaider's {budget.Bytes} B");
-				failures++;
 			}
 		}
 
-		if (timed.Count > 0)
+		var attributes = new List<(ResultRow Attributes, ResultRow Render)>();
+		foreach (var job in budgets.Select(b => b.Job).Distinct().Order(StringComparer.Ordinal))
 		{
-			failures += Paired(timed, pair!, output);
+			foreach (var id in cases)
+			{
+				var key = new ResultRow(job, id, AttributeStage, 0, 0, 0);
+				if (stm is null)
+				{
+					attributes.Add((key, key with { Stage = "render" }));
+				}
+				else if (stm.TryGetValue(key.Key, out var row) && stm.TryGetValue((key with { Stage = "render" }).Key, out var render))
+				{
+					attributes.Add((row, render));
+				}
+				else
+				{
+					output.WriteLine($"{key.Key}: missing from {stmPath}, or its render row is");
+					failures++;
+				}
+			}
+		}
+
+		if (pair is null)
+		{
+			// The files' times come from separate processes, whose ratio judges nothing: one run's files put JIT
+			// c4-medium's render at 1.86 of Mermaider's and the run before at 0.57, where the paired measurement gives 0.58.
+			foreach (var (budget, actual) in held)
+			{
+				output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+					$"{actual.Key}: time judged by the paired measurement alone, {actual.Nanoseconds:F1} ns to Mermaider's {budget.Nanoseconds:F1} ns in the files"));
+				failures += Bytes(actual.Key, actual.Bytes, budget.Bytes, listed, output);
+			}
+
+			foreach (var (row, render) in attributes)
+			{
+				failures += Attributes(row.Key, null, row.Bytes, render.Bytes, output,
+					string.Create(CultureInfo.InvariantCulture, $"{row.Nanoseconds:F1} ns to render's {render.Nanoseconds:F1} ns in the file"));
+			}
+		}
+		else
+		{
+			var rows = held.Select(h => h.Actual).Concat(attributes.Select(a => a.Attributes)).ToList();
+			output.WriteLine($"Timing {rows.Count} rows in alternating rounds.");
+			var measured = pair(rows).ToDictionary(r => r.Key, StringComparer.Ordinal);
+			foreach (var row in rows)
+			{
+				if (!measured.TryGetValue(row.Key, out var result))
+				{
+					output.WriteLine($"{row.Key}: the paired measurement gave no row");
+					failures++;
+					continue;
+				}
+
+				var detail = string.Create(CultureInfo.InvariantCulture,
+					$"the median of {result.Rounds} rounds ({result.StmNanoseconds:F1} ns to {result.MermaiderNanoseconds:F1} ns)");
+				if (row.Stage == AttributeStage)
+				{
+					failures += Attributes(row.Key, result.Ratio, result.StmBytes, result.MermaiderBytes, output, detail);
+				}
+				else
+				{
+					failures += Time(row.Key, result.Ratio, listed, output, detail);
+					failures += Bytes(row.Key, result.StmBytes, result.MermaiderBytes, listed, output);
+				}
+			}
 		}
 
 		output.WriteLine(failures == 0
-			? $"{held} rows within the budget of {baselinePath}"
+			? $"{held.Count + attributes.Count} rows within the budget of {baselinePath}"
 			: $"{failures} rows over the budget of {baselinePath}");
 		return failures == 0 ? 0 : 1;
 	}
 
-	/// <summary>Measures the rows in alternating rounds and writes a line for each, counting the ones over Mermaider's time.</summary>
-	private static int Paired(List<ResultRow> rows, Pair pair, TextWriter output)
+	private static int Time(string key, double ratio, Dictionary<(string, string), ListedRow> listed, TextWriter output, string detail)
 	{
-		output.WriteLine($"Timing {rows.Count} rows against Mermaider's in alternating rounds.");
-		var measured = pair(rows).ToDictionary(r => r.Key, StringComparer.Ordinal);
-		var failures = 0;
-		foreach (var row in rows)
+		var of = string.Create(CultureInfo.InvariantCulture, $"{ratio:F3} of it, {detail}");
+		if (!listed.TryGetValue((key, "time"), out var entry))
 		{
-			if (!measured.TryGetValue(row.Key, out var result))
+			var over = ratio > 1;
+			output.WriteLine($"{key}: {(over ? "time is over Mermaider's" : "within Mermaider's time")}, {of}");
+			return over ? 1 : 0;
+		}
+
+		if (ratio > entry.Limit * (1 + Noise))
+		{
+			output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+				$"{key}: time is over its listed ratio {entry.Limit:F3} and the noise of {Noise:0%}, {of}"));
+			return 1;
+		}
+
+		if (ratio * (1 + Noise) < 1)
+		{
+			output.WriteLine($"{key}: within Mermaider's time by more than the noise, {of}, so remove its time row from {ListPath} and say so on {entry.Issue}");
+			return 1;
+		}
+
+		output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{key}: within its listed ratio {entry.Limit:F3} for {entry.Issue}, {of}"));
+		return 0;
+	}
+
+	private static int Bytes(string key, long bytes, long budget, Dictionary<(string, string), ListedRow> listed, TextWriter output)
+	{
+		var over = bytes > budget;
+		if (!listed.TryGetValue((key, "bytes"), out var entry))
+		{
+			if (over)
 			{
-				output.WriteLine($"{row.Key}: the paired measurement gave no row");
-				failures++;
-				continue;
+				output.WriteLine($"{key}: allocation {bytes} B is over Mermaider's {budget} B");
 			}
 
-			var over = result.Ratio > 1;
+			return over ? 1 : 0;
+		}
+
+		if (!over)
+		{
+			output.WriteLine($"{key}: allocation {bytes} B is within Mermaider's {budget} B, so remove its bytes row from {ListPath} and say so on {entry.Issue}");
+			return 1;
+		}
+
+		if (bytes > entry.Limit)
+		{
+			output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{key}: allocation {bytes} B is over its listed {entry.Limit} B"));
+			return 1;
+		}
+
+		output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{key}: allocation {bytes} B, within its listed {entry.Limit} B for {entry.Issue} and over Mermaider's {budget} B"));
+		return 0;
+	}
+
+	/// <param name="ratio">The paired ratio to render's time, or null when the times come from the file.</param>
+	private static int Attributes(string key, double? ratio, long bytes, long renderBytes, TextWriter output, string detail)
+	{
+		var failures = 0;
+		if (ratio is null)
+		{
+			// Two processes of one run put class-medium's attribute output at 7.2 times its render, where the paired
+			// measurement gives 4.8, so the file's times judge nothing here.
+			output.WriteLine($"{key}: time judged by the paired measurement alone, {detail}");
+		}
+		else
+		{
+			var slow = ratio > AttributeTimeFactor;
 			output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-				$"{row.Key}: {(over ? "time is over Mermaider's" : "within Mermaider's time")}, {result.Ratio:F3} of it, the median of {result.Rounds} rounds ({result.StmNanoseconds:F1} ns to {result.MermaiderNanoseconds:F1} ns)"));
-			if (over)
+				$"{key}: {ratio:F3} of render's time, {(slow ? "over" : "within")} the factor {AttributeTimeFactor:F1}, {detail}"));
+			if (slow)
 			{
 				failures++;
 			}
 		}
 
+		if (bytes > renderBytes)
+		{
+			output.WriteLine($"{key}: allocation {bytes} B is over render's {renderBytes} B");
+			failures++;
+		}
+
 		return failures;
 	}
+
+	/// <summary>
+	/// The rows of the committed list: lines of tab-separated job, case, stage, <c>time</c> or <c>bytes</c>, the limit,
+	/// the issue as <c>#</c> and its number, and why. Lines that start with <c>#</c> are comments.
+	/// </summary>
+	public static IReadOnlyList<ListedRow> ReadList(IEnumerable<string> lines)
+	{
+		var list = new List<ListedRow>();
+		foreach (var line in lines)
+		{
+			if (line.Length == 0 || line.StartsWith('#'))
+			{
+				continue;
+			}
+
+			var cells = line.Split('\t');
+			if (cells.Length != 7
+				|| cells[3] is not ("time" or "bytes")
+				|| !double.TryParse(cells[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var limit)
+				|| cells[5].Length < 2 || cells[5][0] != '#' || cells[5].AsSpan(1).ContainsAnyExceptInRange('0', '9')
+				|| cells[6].Trim().Length == 0)
+			{
+				throw new FormatException($"{ListPath}: expected job, case, stage, time or bytes, the limit, the issue as #<number> and why, tab-separated, in '{line}'");
+			}
+
+			list.Add(new ListedRow($"{cells[0]} {cells[1]} {cells[2]}", cells[3], limit, cells[5], cells[6]));
+		}
+
+		return list;
+	}
+
+	/// <summary>The committed list.</summary>
+	public static IReadOnlyList<ListedRow> ReadList() => ReadList(File.ReadLines(Repository.Resolve(ListPath)));
 
 	/// <summary>The corpus folder of a case id such as <c>flowchart-small</c>.</summary>
 	private static string TypeOf(string id) => id[..id.LastIndexOf('-')];
