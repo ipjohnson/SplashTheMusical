@@ -24,16 +24,23 @@ namespace SplashTheMusical.Text;
 /// <c>usWeightClass</c> and <c>fsSelection</c>. A <see cref="FontSpec"/> gets the face CSS font matching picks from
 /// them. A variable font file is one face at its default instance: its advances and weight are that instance's.
 /// </para>
-/// <para>The measurer keeps no reference to the files. It is immutable, thread safe, and allocates nothing per call.</para>
+/// <para>
+/// The measurer keeps no reference to the files. It is thread safe. The first call of each face builds that face's
+/// advances and kerning of printable ASCII, about 9 KB, and later calls allocate nothing.
+/// </para>
 /// </remarks>
 public sealed class FontFileTextMeasurer : ITextMeasurer
 {
 	private readonly OpenTypeFont[] _faces;
 
+	// Each face's table for printable ASCII, made on first use.
+	private readonly AsciiWidths?[] _ascii;
+
 	private FontFileTextMeasurer(string family, OpenTypeFont[] faces)
 	{
 		Family = family;
 		_faces = faces;
+		_ascii = new AsciiWidths?[faces.Length];
 	}
 
 	/// <summary>The family name the measurer was built under.</summary>
@@ -81,11 +88,31 @@ public sealed class FontFileTextMeasurer : ITextMeasurer
 
 	public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
 	{
-		var face = _faces[FaceIndex(font.Weight, font.Style)];
+		var index = FaceIndex(font.Weight, font.Style);
+		var face = _faces[index];
+		var ascii = Volatile.Read(ref _ascii[index]) ?? AsciiWidths.Publish(_ascii, index, AsciiWidths.Of(face));
 		var units = 0L;
 		var previous = 0;
+
+		// The character of the previous glyph when it is printable ASCII, or '\0'.
+		var previousAscii = '\0';
 		for (var i = 0; i < text.Length; i++)
 		{
+			var c = text[i];
+			if (AsciiWidths.Holds(c))
+			{
+				var width = ascii.Advance(c);
+				if (width >= 0)
+				{
+					var asciiGlyph = ascii.Glyph(c);
+					units += width + (previous == 0 ? 0 : previousAscii != '\0' ? ascii.Kerning(previousAscii, c) : face.Kerning.Kerning(previous, asciiGlyph));
+					previous = asciiGlyph;
+					previousAscii = c;
+					continue;
+				}
+			}
+
+			previousAscii = '\0';
 			int codePoint = text[i];
 			if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
 			{

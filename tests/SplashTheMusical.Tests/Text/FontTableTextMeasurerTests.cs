@@ -24,6 +24,59 @@ public class FontTableTextMeasurerTests
 		Verify(Width("AV", Regular) < Width("A", Regular) + Width("V", Regular));
 
 	[Test]
+	public void MeasuresEveryPrintableAsciiPairAsTheFaceGivesIt()
+	{
+		var problems = new List<string>();
+		for (var index = 0; index < FontTables.FamilyCount * 4; index++)
+		{
+			var font = Regular with { Weight = (index & 1) == 1 ? 700 : 400, Style = (index & 2) == 2 ? FontStyle.Italic : FontStyle.Normal };
+			var face = FontTables.Face(index);
+			var scale = font.Size / face.UnitsPerEm;
+			for (var left = ' '; left <= '~'; left++)
+			{
+				for (var right = ' '; right <= '~'; right++)
+				{
+					var expected = (face.Advance(left) + face.Advance(right) + face.Kerning(left, right)) * scale;
+					var width = Width(string.Concat(left, right), font);
+					if (width != expected)
+					{
+						problems.Add($"face {index} '{left}{right}': {width} against {expected}");
+					}
+				}
+			}
+		}
+
+		Verify(problems.Count == 0, $"{string.Join('\n', problems.Take(20))}");
+	}
+
+	[Test]
+	public void KernsAcrossPrintableAsciiAndOtherCharacters()
+	{
+		var face = FontTables.Face(0);
+		var scale = Regular.Size / face.UnitsPerEm;
+		foreach (var text in (string[])["AÀV", "ÀV", "AÀ", "éAVé", "T́o"])
+		{
+			var units = 0L;
+			var previous = '\0';
+			foreach (var c in text)
+			{
+				var advance = face.Advance(c);
+				if (advance < 0)
+				{
+					units += FontTableTextMeasurer.Fallback(c, face.UnitsPerEm, face.FallbackAdvance);
+					previous = '\0';
+					continue;
+				}
+
+				units += advance + (previous == '\0' ? 0 : face.Kerning(previous, c));
+				previous = c;
+			}
+
+			Verify(Width(text, Regular).Equals(units * scale), text);
+		}
+	}
+
+	[Test]
 	public void TakesTheBoldFaceOverWeight500()
 	{
 		var bold = Width("Hello", Regular with { Weight = 600 });

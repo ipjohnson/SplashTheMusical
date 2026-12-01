@@ -11,17 +11,35 @@ namespace SplashTheMusical.Text;
 /// weight over 500 takes the bold face, and italic or oblique the italic face, as CSS font matching does for a family
 /// with only those faces. A character outside the table is as wide as its script's fallback: none for marks and
 /// format characters, one em for wide characters such as CJK and emoji, and the face's mean letter width for the rest.
+/// The first call of each face builds that face's advances and kerning of printable ASCII, so later calls look a pair
+/// up by index instead of searching the kerning table.
 /// </remarks>
 public sealed class FontTableTextMeasurer : ITextMeasurer
 {
+	// Each face's table for printable ASCII, made on first use.
+	private readonly AsciiWidths?[] _ascii = new AsciiWidths?[FontTables.FamilyCount * 4];
+
 	public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
 	{
-		var face = FontTables.Face(FaceIndex(font));
+		var index = FaceIndex(font);
+		var face = FontTables.Face(index);
+		var ascii = Volatile.Read(ref _ascii[index]) ?? AsciiWidths.Publish(_ascii, index, AsciiWidths.Of(face));
 		var units = 0L;
 		var previous = '\0';
 		for (var i = 0; i < text.Length; i++)
 		{
 			var c = text[i];
+			if (AsciiWidths.Holds(c))
+			{
+				var width = ascii.Advance(c);
+				if (width >= 0)
+				{
+					units += width + (previous == '\0' ? 0 : AsciiWidths.Holds(previous) ? ascii.Kerning(previous, c) : face.Kerning(previous, c));
+					previous = c;
+					continue;
+				}
+			}
+
 			var advance = face.Advance(c);
 			if (advance >= 0)
 			{
