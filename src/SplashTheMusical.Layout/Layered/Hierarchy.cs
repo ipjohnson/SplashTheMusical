@@ -676,7 +676,11 @@ internal static class Hierarchy
 		return (width, height, x, padding.Top + header);
 	}
 
-	/// <summary>The aspect ratio of the rows <see cref="Arrange"/> packs components in, the option reference's default <c>aspectRatio</c>.</summary>
+	/// <summary>
+	/// The aspect ratio of the rows <see cref="Arrange"/> packs components in. It fits the probe of 2 to 9 boxes 100
+	/// square, which ELK packs 2, 2 + 1, 2 + 2, 3 + 2, 3 + 3 and 4 + 4 + 1, and the regions of
+	/// <c>state/docs-stateDiagram-017</c>.
+	/// </summary>
 	public const double AspectRatio = 1.6;
 
 	/// <summary>Where <see cref="Arrange"/> puts each vertex of a run, in its content's coordinates across and along the run's direction.</summary>
@@ -885,12 +889,6 @@ internal static class Hierarchy
 		var (edgeA, edgeB) = (run.Children.Count <= a, run.Children.Count <= b);
 		return edgeA && edgeB ? spacing.EdgeEdge : edgeA || edgeB ? spacing.EdgeNode : spacing.NodeNode;
 	}
-
-	/// <summary>
-	/// The centre of each vertex of an ordered run across its direction, with each layer's vertices side by side and the
-	/// layer centred on 0. A port's centre spreads its layer's ports evenly over the widest layer.
-	/// </summary>
-	private static double[] Centres(LayeredGraph graph, Run run) => Arrange(graph, run).Centre;
 
 	/// <summary>
 	/// A first placement of every node, the stand-in for S5 on a nested graph: each run's layers follow each other

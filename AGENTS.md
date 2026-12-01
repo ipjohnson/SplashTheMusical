@@ -301,10 +301,14 @@ ends line up, else across on a track of the gap, with the tracks of `Routing.Tra
 `SelfLoops`, S7, routes each self loop on the side before its node with 2 bends, nested in model order, and `Labels`,
 S8, places the labels of the other edges: a centre label on its dummy, centred on its layer's span in
 `Placement.Geometry.Spans`, and a head or tail label beside its end, stacked past the labels it would overlap.
+`Hierarchy`, S9, lays out a nested graph as a `Hierarchy.Run` per node with children: a cluster is one node of its
+parent's run, and an edge that crosses its border enters its run through a port in a layer of its own before the first
+layer or after the last. `Runs`, `BreakCycles`, `Layer` and `Order` are S1 to S3 on each run, and `Sketch` places the
+nodes, packing the components of a `SeparateChildren` container in rows, until S5 places nested graphs.
 `EdgeFreePlacement` lays out a graph without edges. `Run` refuses a graph with an edge until the rollout steps add the
-stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf until S9 gives border
-points. `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2,
-`LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5, `LayeredRoutingTests` those of S4 and S6 and `LayeredLabelTests` those of S7 and S8.
+stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf in the flat stages.
+`LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2,
+`LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5, `LayeredRoutingTests` those of S4 and S6, `LayeredLabelTests` those of S7 and S8 and `LayeredNestedTests` those of S9.
 `ElkLayeredInput` in
 `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
