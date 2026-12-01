@@ -204,6 +204,7 @@ public class LayeredEngineTests
 	/// <summary>Five thousand nodes, half of them in a chain of subgraphs 2,500 deep, inside the dagre port's deadline.</summary>
 	[Test]
 	[NotInParallel]
+	[Category("Deadline")]
 	public void LaysOutFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		LayeredNode chain = Leaf("leaf", 10, 10);

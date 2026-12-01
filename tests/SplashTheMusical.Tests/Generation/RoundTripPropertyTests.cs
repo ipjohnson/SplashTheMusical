@@ -33,10 +33,13 @@ public class RoundTripPropertyTests
 		Mermaid.CoreModules.Select(m => m.DiagramType).Should().BeSubsetOf(types, "every diagram type with a writer has a generator in DocumentGenerators");
 	}
 
+	/// <summary><see cref="ResourceLimits.Default"/> without the deadline, because the tests check text and a slow runner must not fail them.</summary>
+	public static readonly ParseOptions WithoutDeadline = new() { Limits = ResourceLimits.Default with { RenderDeadline = null } };
+
 	public static void AssertRoundTrips(MermaidDocument document)
 	{
 		var written = Mermaid.Default.Write(document);
-		if (!Mermaid.Default.TryParse(written, out var again, out var diagnostics))
+		if (!Mermaid.Default.TryParse(written, out var again, out var diagnostics, WithoutDeadline))
 		{
 			throw new InvalidOperationException($"The written text did not parse: {string.Join("; ", diagnostics)}");
 		}
