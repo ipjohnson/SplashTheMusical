@@ -4,7 +4,7 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// The stages of the layered engine in <c>src/SplashTheMusical.Layout/Layered</c> as entries of
-/// <c>docs/layered-layout/stages</c>, scored by the measures of <see cref="ElkStageComparer"/> as the spikes are. Each
+/// the stage files of <c>mise run stages</c>, scored by the measures of <see cref="ElkStageComparer"/> as the spikes are. Each
 /// rollout step of <c>docs/layered-layout/design.md</c> adds its stage here.
 /// </summary>
 internal static class ElkEngineEntries

@@ -1,6 +1,5 @@
-// Builds the site's parity page from docs/parity: the README, then the row of each type's report and a totals row.
-// `mise run parity` writes one report per type and no totals, so branches that change different types do not change
-// the same file. The totals are added up here, where they are read.
+// Builds the site's parity page from the folder `mise run parity` writes, .artifacts/parity: the README, then the row
+// of each type's report and a totals row. The reports hold no totals, so they are added up here.
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -69,16 +68,17 @@ export function parityTable(reports) {
 
 /**
  * The parity page: the README of the folder, a line with the mermaid.js version and the case count, and the table.
- * Each relative link of the README is pointed at `<linkBase>/docs/parity/<target>`.
+ * Each relative link of the README is relative to the repository's root and is pointed at `<linkBase>/<target>`.
  */
 export function parityPage(folder, linkBase) {
+	if (!fs.existsSync(path.join(folder, 'README.md'))) throw new Error(`${folder} has no parity reports. Run mise run parity first`)
 	const files = fs.readdirSync(folder).filter(f => f.endsWith('.md') && f !== 'README.md').sort()
 	if (files.length === 0) throw new Error(`${folder} has no reports`)
 	const reports = files.map(f => readReport(fs.readFileSync(path.join(folder, f), 'utf8'), f))
 	const versions = [...new Set(reports.map(r => r.mermaid))]
 	if (versions.length !== 1) throw new Error(`the reports name more than one mermaid.js version: ${versions.join(', ')}`)
 	const readme = fs.readFileSync(path.join(folder, 'README.md'), 'utf8').replace(/\]\((?!https?:|#)([^)]+)\)/g, (_, target) =>
-		`](${linkBase}/${path.posix.normalize(path.posix.join('docs', 'parity', target))})`)
+		`](${linkBase}/${path.posix.normalize(target)})`)
 	const cases = reports.reduce((sum, r) => sum + r.cases, 0)
 	return `${readme.trimEnd()}\n\nSTM against mermaid.js ${versions[0]} on the ${count(cases)} cases of \`corpus/\`.\n\n${parityTable(reports)}`
 }

@@ -3,12 +3,10 @@
 //   node add.mjs <find.mmd or folder>... [--corpus <dir>]
 //
 // A find is <type>/<name>.mmd, where <type> is the corpus folder of its diagram type, as the fuzzer writes it. Each
-// becomes <corpus>/<type>/fuzz-<name>.mmd with the facts, boxes, dagre and ELK files facts.mjs would write for it, and the
-// counts in the corpus README are rewritten. A find whose text is already a case of its type is left out. A folder adds
-// every find in it and its subfolders.
+// becomes <corpus>/<type>/fuzz-<name>.mmd with the facts, boxes, dagre and ELK files facts.mjs would write for it. A
+// find whose text is already a case of its type is left out. A folder adds every find in it and its subfolders.
 import fs from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
 import { exitUnlessPinned, filesUnder, openOracle, root } from './oracle.mjs'
 
 const args = process.argv.slice(2)
@@ -60,7 +58,6 @@ for (const find of finds) {
 }
 await oracle.close()
 
-execFileSync(process.execPath, [path.join(root, '..', 'corpus', 'corpus.mjs'), '--counts', corpus], { stdio: 'inherit' })
 if (added.length) {
 	console.log('Fix the difference or list it in the type\'s ledger under corpus/ledger, then run mise run raster for corpus/l4.')
 }
