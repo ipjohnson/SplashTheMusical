@@ -266,9 +266,10 @@ constructor argument, `Services` registers a default a host can replace, and `Me
 `ElkLayoutComparer` in `tests/SplashTheMusical.Conformance` scores a `CandidateLayout` of a recorded ELK input graph
 against ELK's result in the `.elk.txt` file: same layers and same order in each layer, read from the coordinates along
 the layout direction, boxes overlapping by 80% with the canvas within 5%, and the same bends per edge. A layout that
-has layers but no coordinates gives them in `CandidateLayout.Layers`. `mise run baseline` scores the dagre port and
-Mermaider's `Sugiyama`, a test-only package reference of that project, on every recording with `ElkBaseline`, and
-writes `.artifacts/layered-layout/elk-baseline.md`. `SugiyamaOnElkInput.Commit` names the mermaider commit of the pinned package.
+has layers but no coordinates gives them in `CandidateLayout.Layers`. `mise run baseline` scores the dagre port,
+Mermaider's `Sugiyama`, a test-only package reference of that project, and the layered engine on every recording with
+`ElkBaseline`, and writes `.artifacts/layered-layout/elk-baseline.md` and `engine-failures.md`, the first difference of
+each case the engine fails. `SugiyamaOnElkInput.Commit` names the mermaider commit of the pinned package.
 
 `tools/oracle/elk-probe.mjs` runs the pinned elkjs on a graph file, a recording or a graph written in its input lines,
 and prints ELK's layout in the `.elk.txt` format with the layer and position of each leaf node. A root without
@@ -311,18 +312,22 @@ S8, places the labels of the other edges: a centre label on its dummy, centred o
 parent's run, and an edge that crosses its border enters its run through a port in a layer of its own before the first
 layer or after the last. `Runs`, `BreakCycles`, `Layer` and `Order` are S1 to S3 on each run, and `Sketch` places the
 nodes, packing the components of a `SeparateChildren` container in rows, until S5 places nested graphs.
-`SeparateRuns`, also S9, lays out a graph with a `SeparateChildren` container where no edge crosses such a container's
-border: each container is a run of its own through S1 to S8, deepest first, and then one node of its parent's run. A
-separate container's run has no `LayeredGraph.ModelOrder`, so parallel edges there go in reverse edge order.
-`EdgeFreePlacement` lays out a graph without edges. `Run` refuses any other graph with an edge until rollout step 11
-assembles the stages for it. `LayeredGraph.LeafOf` ends an edge to a container on the container's first leaf in the flat stages.
+`SeparateRuns`, also S9, lays out a nested graph where no edge crosses a `SeparateChildren` container's border, as
+`SeparateRuns.Fits` says: each container is a run of its own through S1 to S8, deepest first, and then one node of its
+parent's run. An edge into an `IncludeChildren` container meets it across from the node inside, as
+`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. A separate container's run has no
+`LayeredGraph.ModelOrder`, so parallel edges there go in reverse edge order. `EdgeFreePlacement` lays out a graph
+without edges. `LayeredEngine.Run` sends a graph without edges to `EdgeFreePlacement`, a nested graph that `Fits` to
+`SeparateRuns`, and every other graph through `SeparateRuns.Flat`, S1 to S8, where `LayeredGraph.LeafOf` ends an edge to
+a container on the container's first leaf. It refuses only the graphs `LayeredGraph.Build` refuses.
 `LayeredLayeringTests` in `tests/SplashTheMusical.Tests/Layout` holds the cases of S1 and S2,
 `LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5, `LayeredRoutingTests` those of S4 and S6, `LayeredLabelTests` those of S7 and S8, `LayeredNestedTests` those of S9 and `LayeredSeparateTests` those of
 `SeparateRuns`.
 `ElkLayeredInput` in
 `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `mise run stages`. Its measure `E` is the
-comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the shares the rollout steps
+comparer's "All four" on the calls the entry lays out, and `ElkEngineEntries.Assembled` scores it on every call with
+no stage held still. `ElkEngineEntriesTests` holds the shares the rollout steps
 reached and counts no cases, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
 
 `LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from

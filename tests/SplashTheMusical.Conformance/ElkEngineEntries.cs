@@ -34,6 +34,37 @@ internal static class ElkEngineEntries
 		}
 	});
 
+	/// <summary>
+	/// The whole engine on every call, with no stage held still, as rollout step 11 holds it. A call with a container
+	/// that asks for an algorithm other than <c>elk.layered</c> is left out. A call the engine refuses fails.
+	/// </summary>
+	public static readonly ElkStageEntry Assembled = new(ElkStageComparer.WholeEngine, "engine: every graph", c => Laid(c, _ => true));
+
+	/// <summary>The whole engine on the nested calls with an edge where each edge stays in one run, as <see cref="SeparateRuns.Fits"/> says.</summary>
+	public static readonly ElkStageEntry InOneRun = new(ElkStageComparer.WholeEngine, "engine: nested graphs, each edge in one run", c =>
+		Laid(c, graph => graph.Edges.Count > 0 && Hierarchy.IsNested(graph) && SeparateRuns.Fits(graph)));
+
+	/// <summary>The whole engine on the nested calls with an edge that crosses a container's border.</summary>
+	public static readonly ElkStageEntry AcrossBorders = new(ElkStageComparer.WholeEngine, "engine: nested graphs, an edge across a border", c =>
+		Laid(c, graph => graph.Edges.Count > 0 && Hierarchy.IsNested(graph) && !SeparateRuns.Fits(graph)));
+
+	private static bool? Laid(ElkStageCase c, Func<LayeredGraph, bool> applies)
+	{
+		if (c.Record.Input.Options.Any(o => o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value != "elk.layered"))
+		{
+			return null;
+		}
+
+		try
+		{
+			return applies(LayeredGraph.Build(ElkLayeredInput.From(c.Record.Input))) ? ElkStageComparer.Whole(c, Layout(c)) : null;
+		}
+		catch (LayeredException)
+		{
+			return false;
+		}
+	}
+
 	public static readonly ElkStageEntry[] Entries =
 	[
 		new("S1", "engine: depth first, sources first", c => ElkStageComparer.CycleBreaking(c, Reversed(c))),
@@ -48,6 +79,9 @@ internal static class ElkEngineEntries
 		new("S0", "engine: least source first", c => ElkStageComparer.Components(c, Components(c))),
 		new(ElkStageComparer.WholeEngine, "engine: graphs without edges", c => c.Record.Input.Edges.Count > 0 ? null : ElkStageComparer.Whole(c, Layout(c))),
 		Separate,
+		InOneRun,
+		AcrossBorders,
+		Assembled,
 	];
 
 	/// <summary>The edges <see cref="CycleBreaking"/> reverses.</summary>

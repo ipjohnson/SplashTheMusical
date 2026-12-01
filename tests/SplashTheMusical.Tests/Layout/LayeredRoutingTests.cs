@@ -130,6 +130,17 @@ public class LayeredRoutingTests
 	}
 
 	[Test]
+	public void GivesJogsWhoseRunsDoNotOverlapButWouldLieAlongEachOtherTwoTracks()
+	{
+		// flowchart/e2e-flowchart-nightly-check-shape-themes-07-connect-all-shapes-with-each-other: n00's jog to n22 ends
+		// 9.5 before its jog to n33 starts, and ELK routes the jog to n33 on the first track and the one to n22 on the
+		// second. Its jog to n11, which leaves the other way, shares the first.
+		var plan = Routing.Tracks([Jog(0, 128.5, 88), Jog(1, 161, 184), Jog(2, 193.5, 214.25)], 20);
+
+		Verify(() => plan.Count == 2 && plan.Track[0] == 0 && plan.Track[1] == 1 && plan.Track[2] == 0);
+	}
+
+	[Test]
 	public void KeepsTwoJogsWhoseRunsAreHalfTheEdgeSpacingApartUnsplit()
 	{
 		// state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-theme: edge7 and edge2 would run 17.4 and

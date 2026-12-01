@@ -13,9 +13,11 @@ public class ElkBaselineTests
 		var corpus = CorpusCheck.CorpusRoot;
 		var dagre = ElkBaseline.Run(corpus, (graph, name, _) => ElkBaseline.Dagre(corpus, graph, name));
 		var sugiyama = ElkBaseline.Run(corpus, (graph, _, type) => SugiyamaOnElkInput.Layout(graph, type));
+		var engine = ElkBaseline.Run(corpus, (graph, _, _) => ElkBaseline.Engine(graph));
 		Directory.CreateDirectory(Path.GetDirectoryName(ElkBaseline.FilePath)!);
-		File.WriteAllText(ElkBaseline.FilePath, ElkBaseline.Render(dagre, sugiyama, CorpusCheck.PinnedMermaid()));
-		Console.WriteLine($"wrote {ElkBaseline.FilePath}");
+		File.WriteAllText(ElkBaseline.FilePath, ElkBaseline.Render(dagre, sugiyama, engine, CorpusCheck.PinnedMermaid()));
+		File.WriteAllText(ElkBaseline.FailuresPath, ElkBaseline.Failures(engine));
+		Console.WriteLine($"wrote {ElkBaseline.FilePath} and {ElkBaseline.FailuresPath}");
 	}
 
 	[Test]
@@ -58,7 +60,14 @@ public class ElkBaselineTests
 			new CaseScore("er/a", "er", new ElkLayoutScore("layer", null, null, null), 3),
 		};
 
-		var lines = ElkBaseline.Render(dagre, sugiyama, "12.3.0").Split('\n');
+		var engine = new[]
+		{
+			new CaseScore("flowchart/a", "flowchart", pass, 1),
+			new CaseScore("flowchart/b", "flowchart", pass, 2),
+			new CaseScore("er/a", "er", ElkLayoutScore.Failed("threw"), 3, "threw"),
+		};
+
+		var lines = ElkBaseline.Render(dagre, sugiyama, engine, "12.3.0").Split('\n');
 
 		Verify(lines.Contains("| flowchart | 2 | 100.0% (2 of 2) | 50.0% (1 of 2) | 100.0% (2 of 2) | 50.0% (1 of 2) | 50.0% (1 of 2) |"), $"{string.Join('\n', lines)}");
 		Verify(lines.Contains("| **Total** | 3 | 66.7% (2 of 3) | 33.3% (1 of 3) | 66.7% (2 of 3) | 33.3% (1 of 3) | 33.3% (1 of 3) |"), $"{string.Join('\n', lines)}");
@@ -67,5 +76,22 @@ public class ElkBaselineTests
 		Verify(lines.Contains("| er | 0 | +1 | +1 | +1 | 0 |"), $"{string.Join('\n', lines)}");
 		Verify(lines.Contains("| dagre port | 1 |"), $"{string.Join('\n', lines)}");
 		Verify(lines.Contains("| Sugiyama | 0 |"), $"{string.Join('\n', lines)}");
+		Verify(lines.Contains("| layered engine | 1 |"), $"{string.Join('\n', lines)}");
+		Verify(lines.Contains("| flowchart | 2 | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) |"), $"{string.Join('\n', lines)}");
+	}
+
+	[Test]
+	public void TheFailuresNameTheFirstMeasureEachCaseFails()
+	{
+		var scores = new[]
+		{
+			new CaseScore("flowchart/a", "flowchart", new ElkLayoutScore(null, null, null, null), 1),
+			new CaseScore("flowchart/b", "flowchart", new ElkLayoutScore(null, "b before a", "box of a", "bends"), 2),
+		};
+
+		var lines = ElkBaseline.Failures(scores).Split('\n');
+
+		Verify(lines.Contains("- `flowchart/b` order: b before a"), $"{string.Join('\n', lines)}");
+		Verify(!lines.Any(l => l.Contains("flowchart/a", StringComparison.Ordinal)), $"{string.Join('\n', lines)}");
 	}
 }

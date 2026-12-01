@@ -137,6 +137,21 @@ public class ElkEngineEntriesTests
 	}
 
 	[Test]
+	public void TheAssembledEngineReachesStepElevensTargets()
+	{
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.85, ["state"] = 0.75, ["class"] = 0.90, ["er"] = 0.85, ["requirement"] = 0.90 };
+		var scored = Scored(ElkEngineEntries.Assembled).Where(o => FiveTypes.Contains(o.Type)).ToList();
+		foreach (var type in FiveTypes)
+		{
+			var part = scored.Where(o => o.Type == type).ToList();
+			Verify(() => part.Count > 0);
+			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+
+		Verify(Share(scored) >= 0.85, $"{Share(scored):P1} of {scored.Count}");
+	}
+
+	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");
@@ -153,9 +168,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = scored.Where(o => o.Type == type).ToList();
-			// State is held at 0.80 until #356: ELK stacks an empty concurrent region where the engine places it beside the next.
-			var target = type == "state" ? 0.80 : 0.90;
-			Verify(Share(part) >= target, $"{type}: {Share(part):P1}\n{Failures(part)}");
+			Verify(Share(part) >= 0.90, $"{type}: {Share(part):P1}\n{Failures(part)}");
 		}
 	}
 }

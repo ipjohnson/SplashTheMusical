@@ -61,7 +61,11 @@ internal sealed class ElkInputGraph
 		}
 
 		Edges = edges;
+		Input = input;
 	}
+
+	/// <summary>The recorded input the graph was read from.</summary>
+	public ElkInput Input { get; }
 
 	public string Root { get; }
 

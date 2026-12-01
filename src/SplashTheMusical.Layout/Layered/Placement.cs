@@ -167,10 +167,19 @@ internal static class Placement
 			if (i + 1 < layers.Count)
 			{
 				var tracks = Routing.Tracks(buffers, Routing.Jogs(layers[i], vertices, x, buffers.Jogs), spacing.EdgeEdge);
-				var gap = tracks == 0
-					? spacing.BetweenLayers
-					: Math.Max(spacing.BetweenLayers, (2 * spacing.EdgeNodeBetweenLayers) + ((tracks - 1) * spacing.EdgeEdge));
-				gaps[i] = (start, start + gap);
+				var edgeNode = spacing.EdgeNodeBetweenLayers;
+				var first = Math.Max(edgeNode, TrackSpacing(vertices, layers[i], upper: true));
+				var last = Math.Max(edgeNode, TrackSpacing(vertices, layers[i + 1], upper: false));
+
+				// A cluster beside the gap keeps its own spacing from the edges that cross the gap, even when none of
+				// them jogs, as the clusters of flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-03-should-render-collapsed-subgraph-containers do.
+				var gap = tracks > 0 || first > edgeNode || last > edgeNode
+					? Math.Max(spacing.BetweenLayers, first + last + (Math.Max(0, tracks - 1) * spacing.EdgeEdge))
+					: spacing.BetweenLayers;
+
+				// Routing centres the tracks on the gap's stretch, so the stretch is moved to put the first track the
+				// first spacing from the layer.
+				gaps[i] = (start + first - edgeNode, start + gap - last + edgeNode);
 				start += gap;
 			}
 		}
@@ -185,8 +194,27 @@ internal static class Placement
 	/// </summary>
 	private static double Offset(Vertices vertices, int v, double thickness)
 	{
-		var (up, down) = (vertices.Up[v] is { Count: > 0 }, vertices.Down[v] is { Count: > 0 });
+		var up = vertices.Up[v] is { Count: > 0 } || vertices.EnteredFromOutside[v];
+		var down = vertices.Down[v] is { Count: > 0 } || vertices.LeftToOutside[v];
 		return (thickness - vertices.Along[v]) * (up == down ? 0.5 : down ? 1 : 0);
+	}
+
+	/// <summary>
+	/// The largest <see cref="Vertices.TrackSpacing"/> of the layer's vertices that have an edge on the side after the
+	/// layer, when <paramref name="upper"/>, or before it, that runs on inside them, as <see cref="Vertices.Inward"/> says.
+	/// </summary>
+	private static double TrackSpacing(Vertices vertices, List<int> layer, bool upper)
+	{
+		var most = 0.0;
+		foreach (var v in layer)
+		{
+			if (vertices.TrackSpacing[v] > most && vertices.Inward(v, upper))
+			{
+				most = vertices.TrackSpacing[v];
+			}
+		}
+
+		return most;
 	}
 
 	/// <summary>
@@ -327,11 +355,16 @@ internal static class Placement
 			Links.Clear();
 			_endLabels = buffers.EndLabels;
 			_endLabels.Clear();
+			Edges = graph.Edges;
+			EnteredFromOutside = LayeredScratch.Cleared(ref buffers.EnteredFromOutside, Count);
+			LeftToOutside = LayeredScratch.Cleared(ref buffers.LeftToOutside, Count);
+			TrackSpacing = LayeredScratch.Cleared(ref buffers.TrackSpacing, Count);
 			var lists = 0;
 			for (var node = 0; node < nodes; node++)
 			{
 				var n = graph.Nodes[node];
 				(Across[node], Along[node]) = horizontal ? (n.Height, n.Width) : (n.Width, n.Height);
+				(EnteredFromOutside[node], LeftToOutside[node], TrackSpacing[node]) = (n.EnteredFromOutside, n.LeftToOutside, n.TrackSpacing);
 			}
 
 			for (var d = 0; d < graph.Dummies.Count; d++)
@@ -424,6 +457,44 @@ internal static class Placement
 
 		/// <summary>Room for <see cref="Ports"/> to sort the <paramref name="count"/> links of one side of a node.</summary>
 		public int[] PortOrder(int count) => LayeredScratch.Sized(ref _buffers.PortOrder, count);
+
+		/// <summary>The graph's edges, which <see cref="Link.Edge"/> indexes.</summary>
+		public IReadOnlyList<LayeredGraphEdge> Edges { get; }
+
+		/// <summary>Each node's <see cref="LayeredGraphNode.EnteredFromOutside"/>.</summary>
+		public bool[] EnteredFromOutside { get; }
+
+		/// <summary>Each node's <see cref="LayeredGraphNode.LeftToOutside"/>.</summary>
+		public bool[] LeftToOutside { get; }
+
+		/// <summary>Each node's <see cref="LayeredGraphNode.TrackSpacing"/>, and 0 for a dummy.</summary>
+		public double[] TrackSpacing { get; }
+
+		/// <summary>
+		/// Whether an edge on the side of the vertex after its layer, when <paramref name="upper"/>, or before it, runs on
+		/// inside the vertex to a fixed end, as <see cref="LayeredGraphEdge.SourceOffset"/> and
+		/// <see cref="LayeredGraphEdge.TargetOffset"/> give it. An edge that ends on a cluster's border does not, as the
+		/// edge from <c>Active</c> to <c>SomethingElse</c> in <c>state/e2e-state-diagram-nightly-check-default-theme</c>.
+		/// </summary>
+		public bool Inward(int v, bool upper)
+		{
+			if ((upper ? Down[v] : Up[v]) is not { } side)
+			{
+				return false;
+			}
+
+			foreach (var l in side)
+			{
+				var edge = Edges[Links[l].Edge];
+				var (from, to) = edge.Reversed ? (edge.TargetOffset, edge.SourceOffset) : (edge.SourceOffset, edge.TargetOffset);
+				if ((upper ? from : to) is not null)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
 
 		/// <summary>The <see cref="Ports.Inset"/> of the graph's root.</summary>
 		public double PortInset { get; }

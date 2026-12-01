@@ -86,6 +86,9 @@ internal sealed class LayeredScratch
 	internal double[] Overhang = [];
 	internal bool[] IsDummy = [];
 	internal bool[] IsEdge = [];
+	internal bool[] EnteredFromOutside = [];
+	internal bool[] LeftToOutside = [];
+	internal double[] TrackSpacing = [];
 	internal List<int>?[] VertexUp = [];
 	internal List<int>?[] VertexDown = [];
 	internal readonly List<List<int>> LinkLists = [];
@@ -161,7 +164,7 @@ internal sealed class LayeredScratch
 			size += OrderUp.Length + OrderDown.Length + Nested(AdjacencyLists) + ComponentOf.Length + OrderPosition.Length + Nested(OrderLayers)
 				+ OrderView.Capacity + LayerStarts.Length + SweepFirst.Length + SweepOther.Length + SweepBest.Length + Keys.Length + CrossLinks.Length + Tree.Length;
 			size += Across.Length + Along.Length + Before.Length + After.Length + Loops.Length + Overhang.Length + IsDummy.Length + IsEdge.Length
-				+ VertexUp.Length + VertexDown.Length + Nested(LinkLists) + Position.Length + LinkPool.Capacity + Links.Capacity + EndLabels.Capacity
+				+ EnteredFromOutside.Length + LeftToOutside.Length + TrackSpacing.Length + VertexUp.Length + VertexDown.Length + Nested(LinkLists) + Position.Length + LinkPool.Capacity + Links.Capacity + EndLabels.Capacity
 				+ EndLabelDone.Length + StackItems.Length + StackOffsets.Length + PortOrder.Length + PlacedLayers.Capacity + Centre.Length
 				+ AcrossStart.Length + AlongStart.Length + Gaps.Length + Spans.Length + Absolute.Length + BalancedX.Length + Conflicts.Length
 				+ Root.Length + Align.Length + Offset.Length + Place.Length + Sorted.Length + FirstOut.Length + LastOut.Length + FirstIn.Length

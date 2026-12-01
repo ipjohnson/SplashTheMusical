@@ -39,6 +39,12 @@ internal static class EdgeFreePlacement
 		double Along(LayeredGraphNode n) => horizontal ? n.Width : n.Height;
 		double Across(LayeredGraphNode n) => horizontal ? n.Height : n.Width;
 
+		if (separate && node != LayeredGraph.Root)
+		{
+			Pack(graph, node, order, spacing, Across, Along);
+			return;
+		}
+
 		var layer = 0.0;
 		foreach (var child in order)
 		{
@@ -53,7 +59,8 @@ internal static class EdgeFreePlacement
 			var child = graph.Nodes[order[i]];
 			child.Layer = 0;
 			child.Order = i;
-			var along = (layer - Along(child)) / 2;
+			var free = layer - Along(child);
+			var along = child.EnteredFromOutside == child.LeftToOutside ? free / 2 : child.LeftToOutside ? free : 0;
 			(child.X, child.Y) = horizontal ? (along, cursor) : (cursor, along);
 			child.X += padding.Left;
 			child.Y += padding.Top + header;
@@ -81,5 +88,36 @@ internal static class EdgeFreePlacement
 
 		container.Width = width;
 		container.Height = height;
+	}
+
+	/// <summary>
+	/// Places the children of a container laid out on its own as <see cref="SeparateRuns"/> places its components: in
+	/// rows by <see cref="Hierarchy.Pack"/>, each child at the start of its row. ELK stacks the empty divider of a state's
+	/// concurrent regions above the region in <c>state/fuzz-0064da32fd6cb3d4</c>, because the two do not fit one row.
+	/// </summary>
+	private static void Pack(LayeredGraph graph, int node, List<int> order, double spacing, Func<LayeredGraphNode, double> across, Func<LayeredGraphNode, double> along)
+	{
+		var container = graph.Nodes[node];
+		var direction = graph.DirectionOf(node);
+		var sizes = order.Select(c => (across(graph.Nodes[c]), along(graph.Nodes[c]))).ToList();
+		var (offsets, width, length) = Hierarchy.Pack(sizes, spacing);
+		var box = Hierarchy.Border(container.Options!, direction, width, length);
+		for (var i = 0; i < order.Count; i++)
+		{
+			var child = graph.Nodes[order[i]];
+			child.Layer = 0;
+			child.Order = i;
+			var (a, b) = offsets[i];
+			var childAlong = sizes[i].Item2;
+			(child.X, child.Y) = direction switch
+			{
+				LayeredDirection.Up => (box.X + a, box.Y + length - b - childAlong),
+				LayeredDirection.Right => (box.X + b, box.Y + a),
+				LayeredDirection.Left => (box.X + length - b - childAlong, box.Y + a),
+				_ => (box.X + a, box.Y + b),
+			};
+		}
+
+		(container.Width, container.Height) = (box.Width, box.Height);
 	}
 }
