@@ -28,15 +28,17 @@ public class ElkBaselineTests
 		Verify(props.Contains(pin, StringComparison.Ordinal), $"Directory.Packages.props does not pin {pin}. Update SugiyamaOnElkInput's version and commit.");
 	}
 
+	/// <summary>No project under src references Mermaider, and only SplashTheMusical.Layout.Sugiyama references its <c>Sugiyama</c> package.</summary>
 	[Test]
-	public void NoSourceProjectReferencesMermaider()
+	public void OnlyTheSugiyamaLayoutReferencesMermaidersPackages()
 	{
 		var src = Path.Combine(CorpusCheck.RepositoryRoot, "src");
 		var references = Directory.EnumerateFiles(src, "*.csproj", SearchOption.AllDirectories)
 			.Where(path =>
 			{
 				var text = File.ReadAllText(path);
-				return text.Contains("\"Mermaider\"", StringComparison.Ordinal) || text.Contains("\"Sugiyama\"", StringComparison.Ordinal);
+				var sugiyamaLayout = Path.GetFileName(path) == "SplashTheMusical.Layout.Sugiyama.csproj";
+				return text.Contains("\"Mermaider\"", StringComparison.Ordinal) || (!sugiyamaLayout && text.Contains("\"Sugiyama\"", StringComparison.Ordinal));
 			})
 			.Select(path => Path.GetRelativePath(CorpusCheck.RepositoryRoot, path))
 			.ToList();

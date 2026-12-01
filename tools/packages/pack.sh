@@ -12,6 +12,15 @@ check=.artifacts/package-check
 rm -rf "$packages" "$check"
 dotnet pack SplashTheMusical.slnx -c Release -warnaserror -o "$packages"
 
+# The packages release.yml publishes.
+version=$(dotnet msbuild src/SplashTheMusical/SplashTheMusical.csproj -getProperty:Version)
+for id in SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama; do
+	if [ ! -f "$packages/$id.$version.nupkg" ]; then
+		echo "dotnet pack wrote no $id.$version.nupkg." >&2
+		exit 1
+	fi
+done
+
 mkdir -p "$check"
 cat > "$check/nuget.config" <<CONFIG
 <?xml version="1.0" encoding="utf-8"?>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The layout sugiyama for SplashTheMusical: flowchart, state, class, ER and requirement diagrams laid out by Mermaider's Sugiyama engine.</Description>
+    <PackageTags>mermaid;diagrams;svg;layout;sugiyama;aot</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package's own README, in place of the repository's that Directory.Build.props packs. -->
+    <None Remove="$(MSBuildThisFileDirectory)../../README.md" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Sugiyama" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
+  </ItemGroup>
+</Project>
