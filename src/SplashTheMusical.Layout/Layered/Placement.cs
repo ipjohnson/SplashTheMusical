@@ -352,7 +352,7 @@ internal static class Placement
 						if (Labels.Sized(l))
 						{
 							var size = horizontal ? l.Height : l.Width;
-						label = !sized || size > label ? size : label;
+							label = !sized || size > label ? size : label;
 							stack += horizontal ? l.Width : l.Height;
 							sized = true;
 						}
