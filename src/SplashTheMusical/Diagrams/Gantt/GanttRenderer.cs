@@ -87,7 +87,7 @@ internal static class GanttRenderer
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "grid");
-		svg.WriteAttribute("transform", string.Concat("translate(", JsNumber.ToString(axis.TranslateX), ", ", JsNumber.ToString(axis.TranslateY), ")"));
+		svg.WriteAttribute("transform", $"translate({axis.TranslateX}, {axis.TranslateY})");
 		svg.WriteAttribute("fill", "none");
 		svg.WriteAttribute("font-size", 10);
 		svg.WriteAttribute("font-family", "sans-serif");
@@ -103,7 +103,7 @@ internal static class GanttRenderer
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "tick");
 			svg.WriteAttribute("opacity", 1);
-			svg.WriteAttribute("transform", string.Concat("translate(", JsNumber.ToString(tick.X), ",0)"));
+			svg.WriteAttribute("transform", $"translate({tick.X},0)");
 			svg.StartElement("line");
 			svg.WriteAttribute("stroke", "currentColor");
 			svg.WriteAttribute("y2", k * axis.TickSize);
@@ -138,9 +138,7 @@ internal static class GanttRenderer
 			svg.WriteAttribute("height", bar.Height);
 			if (bar.Task.Milestone)
 			{
-				var cx = JsNumber.ToString(bar.CenterX);
-				var cy = JsNumber.ToString(bar.CenterY);
-				svg.WriteAttribute("transform", string.Concat("translate(", cx, ",", cy, ") rotate(45) scale(0.8,0.8) translate(", JsNumber.ToString(-bar.CenterX), ",", JsNumber.ToString(-bar.CenterY), ")"));
+				svg.WriteAttribute("transform", $"translate({bar.CenterX},{bar.CenterY}) rotate(45) scale(0.8,0.8) translate({-bar.CenterX},{-bar.CenterY})");
 			}
 
 			svg.WriteAttribute("class", bar.Class);
@@ -169,7 +167,7 @@ internal static class GanttRenderer
 		foreach (var title in titles)
 		{
 			svg.StartElement("text");
-			svg.WriteAttribute("dy", JsNumber.ToString(title.Dy) + "em");
+			svg.WriteAttribute("dy", $"{title.Dy}em");
 			svg.WriteAttribute("x", 10);
 			svg.WriteAttribute("y", title.Y);
 			svg.WriteAttribute("font-size", title.FontSize);

@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/diagrams/sequence/svgDraw.js
 // Upstream: packages/mermaid/src/diagrams/common/svgDrawCommon.ts
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -168,7 +169,7 @@ internal static class SequenceRenderer
 		{
 			var center = actor.X + (actor.Width / 2);
 			svg.StartElement("line");
-			svg.WriteAttribute("id", "actor" + index.ToString(CultureInfo.InvariantCulture));
+			svg.WriteAttribute("id", $"actor{index}");
 			svg.WriteAttribute("x1", center);
 			svg.WriteAttribute("y1", actor.LifelineStartY);
 			svg.WriteAttribute("x2", center);
@@ -240,12 +241,12 @@ internal static class SequenceRenderer
 					}
 
 					WriteClass(svg, actor.PaletteClass);
-					WritePath(svg, $"M {N(shape.X)},{N(top)} a {N(rx)},{N(ry)} 0 0 0 0,{N(shape.Height)} h {N(shape.Width - (2 * rx))} a {N(rx)},{N(ry)} 0 0 0 0,-{N(shape.Height)} Z");
+					WritePath(svg, $"M {shape.X},{top} a {rx},{ry} 0 0 0 0,{shape.Height} h {shape.Width - (2 * rx)} a {rx},{ry} 0 0 0 0,-{shape.Height} Z");
 					svg.EndElement();
 					svg.StartElement("g");
 					svg.WriteAttribute("transform", Translate(shape.Width - rx, -shape.Height / 2));
 					WriteClass(svg, actor.PaletteClass);
-					WritePath(svg, $"M {N(shape.X)},{N(top)} a {N(rx)},{N(ry)} 0 0 0 0,{N(shape.Height)}");
+					WritePath(svg, $"M {shape.X},{top} a {rx},{ry} 0 0 0 0,{shape.Height}");
 					svg.EndElement();
 					WriteTspanLabel(svg, drawing.Label, conf.ActorFont, "actor actor-box", 0);
 					break;
@@ -271,7 +272,7 @@ internal static class SequenceRenderer
 					}
 
 					svg.WriteAttribute("transform", Translate(w, ry));
-					WritePath(svg, $"M {N(actor.X)},{N(cylinderY + ry)} a {N(rx)},{N(ry)} 0 0 0 {N(w)},0 a {N(rx)},{N(ry)} 0 0 0 -{N(w)},0 l 0,{N(h - (2 * ry))} a {N(rx)},{N(ry)} 0 0 0 {N(w)},0 l 0,-{N(h - (2 * ry))}");
+					WritePath(svg, $"M {actor.X},{cylinderY + ry} a {rx},{ry} 0 0 0 {w},0 a {rx},{ry} 0 0 0 -{w},0 l 0,{h - (2 * ry)} a {rx},{ry} 0 0 0 {w},0 l 0,-{h - (2 * ry)}");
 					svg.EndElement();
 					WriteTspanLabel(svg, drawing.Label, conf.ActorFont, "actor actor-box", 0);
 					break;
@@ -443,7 +444,7 @@ internal static class SequenceRenderer
 
 		svg.WriteAttribute("class", IsDotted(type) ? "messageLine1" : "messageLine0");
 		svg.WriteAttribute("data-et", "message");
-		svg.WriteAttribute("data-id", "i" + message.Id.ToString(CultureInfo.InvariantCulture));
+		svg.WriteAttribute("data-id", $"i{message.Id}");
 		svg.WriteAttribute("data-from", message.From);
 		svg.WriteAttribute("data-to", message.To);
 		svg.WriteAttribute("stroke-width", 2);
@@ -452,12 +453,12 @@ internal static class SequenceRenderer
 		var (start, end) = Markers(type);
 		if (end is not null)
 		{
-			svg.WriteAttribute("marker-end", "url(#" + svgId + "-" + end + ")");
+			svg.WriteAttribute("marker-end", $"url(#{svgId}-{end})");
 		}
 
 		if (start is not null)
 		{
-			svg.WriteAttribute("marker-start", "url(#" + svgId + "-" + start + ")");
+			svg.WriteAttribute("marker-start", $"url(#{svgId}-{start})");
 		}
 
 		svg.EndElement();
@@ -474,14 +475,15 @@ internal static class SequenceRenderer
 
 		if (message.Number is { } number)
 		{
-			var text = JsNumber.ToString(number);
+			Span<char> buffer = stackalloc char[JsNumber.MaxLength];
+			ReadOnlySpan<char> text = buffer[..JsNumber.Format(number, buffer)];
 			svg.StartElement("line");
 			svg.WriteAttribute("x1", message.NumberX);
 			svg.WriteAttribute("y1", message.LineY);
 			svg.WriteAttribute("x2", message.NumberX);
 			svg.WriteAttribute("y2", message.LineY);
 			svg.WriteAttribute("stroke-width", 0);
-			svg.WriteAttribute("marker-start", "url(#" + svgId + "-sequencenumber)");
+			svg.WriteAttribute("marker-start", $"url(#{svgId}-sequencenumber)");
 			svg.EndElement();
 			svg.StartElement("text");
 			svg.WriteAttribute("x", message.NumberX);
@@ -500,7 +502,7 @@ internal static class SequenceRenderer
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("data-et", "note");
-		svg.WriteAttribute("data-id", "i" + note.Id.ToString(CultureInfo.InvariantCulture));
+		svg.WriteAttribute("data-id", $"i{note.Id}");
 		WriteRect(svg, note.Rect, NoteFill, NoteStroke, "note", null, neo);
 		var (anchor, middle) = Anchor(conf.NoteAlign);
 		foreach (var line in note.Lines)
@@ -531,7 +533,7 @@ internal static class SequenceRenderer
 		var frame = block.Frame;
 		svg.StartElement("g");
 		svg.WriteAttribute("data-et", "control-structure");
-		svg.WriteAttribute("data-id", "i" + block.Id.ToString(CultureInfo.InvariantCulture));
+		svg.WriteAttribute("data-id", $"i{block.Id}");
 		void LoopLine(double x1, double y1, double x2, double y2)
 		{
 			svg.StartElement("line");
@@ -555,7 +557,7 @@ internal static class SequenceRenderer
 		var box = block.LabelBox;
 		const double Cut = 7;
 		svg.StartElement("polygon");
-		svg.WriteAttribute("points", string.Create(CultureInfo.InvariantCulture, $"{N(box.X)},{N(box.Y)} {N(box.Right)},{N(box.Y)} {N(box.Right)},{N(box.Bottom - Cut)} {N(box.Right - (Cut * 1.2))},{N(box.Bottom)} {N(box.X)},{N(box.Bottom)}"));
+		svg.WriteAttribute("points", $"{box.X},{box.Y} {box.Right},{box.Y} {box.Right},{box.Bottom - Cut} {box.Right - (Cut * 1.2)},{box.Bottom} {box.X},{box.Bottom}");
 		svg.WriteAttribute("class", "labelBox");
 		svg.EndElement();
 		var font = conf.MessageFont;
@@ -693,6 +695,13 @@ internal static class SequenceRenderer
 		svg.EndElement();
 	}
 
+	private static void WritePath(SvgWriter svg, [InterpolatedStringHandlerArgument("svg")] ref SvgValueHandler d)
+	{
+		svg.StartElement("path");
+		svg.WriteAttribute("d", d.Text);
+		svg.EndElement();
+	}
+
 	/// <summary>
 	/// The markers of <c>insertArrowHead</c>, <c>insertArrowCrossHead</c>, <c>insertArrowFilledHead</c>,
 	/// <c>insertSequenceNumber</c> and the four half arrowheads, each in a <c>defs</c> of its own, and under <c>neo</c>
@@ -827,8 +836,8 @@ internal static class SequenceRenderer
 			svg.WriteAttribute("font-family", font.Family);
 		}
 
-		svg.WriteAttribute("font-size", N(font.Size) + "px");
-		svg.WriteAttribute("font-weight", font.Weight.ToString(CultureInfo.InvariantCulture));
+		svg.WriteAttribute("font-size", $"{font.Size}px");
+		svg.WriteAttribute("font-weight", $"{font.Weight}");
 	}
 
 	private static void WriteClass(SvgWriter svg, string? cls)
@@ -853,7 +862,7 @@ internal static class SequenceRenderer
 		}
 	}
 
-	private static string Translate(double x, double y) => "translate(" + N(x) + ", " + N(y) + ")";
+	private static SvgTranslate Translate(double x, double y) => new(x, y);
 
 	private static string N(double value) => JsNumber.ToString(value);
 }

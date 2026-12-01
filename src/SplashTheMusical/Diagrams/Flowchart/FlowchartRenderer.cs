@@ -386,12 +386,11 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(-label.Width / 2, -label.Height / 2));
 		if (style.EdgeLabelBackground is { Html: true } html)
 		{
-			var box = "M0,0H" + N(label.Width) + "V" + N(label.Height) + "H0Z";
 			for (var layer = 0; layer < html.Layers; layer++)
 			{
 				svg.StartElement("path");
 				svg.WriteAttribute("class", "labelBkg");
-				svg.WriteAttribute("d", box);
+				svg.WriteAttribute("d", $"M0,0H{label.Width}V{label.Height}H0Z");
 				Paint(svg, "fill", html.Paint);
 				svg.EndElement();
 			}
@@ -635,7 +634,7 @@ internal static class FlowchartRenderer
 				break;
 			case ShapeElementKind.Polygon:
 				svg.StartElement("polygon");
-				svg.WriteAttribute("points", string.Join(' ', element.Points!.Select(p => N(p.X) + "," + N(p.Y))));
+				svg.WriteAttribute("points", new SvgPoints(element.Points!));
 				break;
 			case ShapeElementKind.Path:
 				svg.StartElement("path");
@@ -790,9 +789,5 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static string Translate(double x, double y) => "translate(" + N(x) + ", " + N(y) + ")";
-
-	private static string N(double value) => JsNumber.ToString(value);
-
-	private static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
+	private static SvgTranslate Translate(double x, double y) => new(x, y);
 }

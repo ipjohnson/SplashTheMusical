@@ -38,7 +38,7 @@ internal static class ZenUmlRenderer
 		}
 
 		svg.StartElement("g");
-		svg.WriteAttribute("transform", "translate(" + N(layout.ContentX) + ", " + N(layout.ContentY) + ")");
+		svg.WriteAttribute("transform", $"translate({layout.ContentX}, {layout.ContentY})");
 		foreach (var group in layout.Groups)
 		{
 			checkpoint.Check();
@@ -322,7 +322,7 @@ internal static class ZenUmlRenderer
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "participant-icon");
-		svg.WriteAttribute("transform", "translate(" + N(x) + ", " + N(y) + ") scale(" + N(24 / Math.Max(icon.Width, icon.Height)) + ")");
+		svg.WriteAttribute("transform", $"translate({x}, {y}) scale({24 / Math.Max(icon.Width, icon.Height)})");
 		svg.WriteAttribute("fill", "none");
 		foreach (var path in icon.Paths)
 		{
@@ -372,9 +372,15 @@ internal static class ZenUmlRenderer
 		var svgY = tipY - 5 + 0.5;
 		svg.StartElement("g");
 		svg.WriteAttribute("class", filled ? "arrow-head" : "arrow-head arrow-open");
-		svg.WriteAttribute("transform", pointsLeft
-			? "translate(" + N(svgX + 7) + ", " + N(svgY) + ") scale(-1, 1)"
-			: "translate(" + N(svgX) + ", " + N(svgY) + ")");
+		if (pointsLeft)
+		{
+			svg.WriteAttribute("transform", $"translate({svgX + 7}, {svgY}) scale(-1, 1)");
+		}
+		else
+		{
+			svg.WriteAttribute("transform", $"translate({svgX}, {svgY})");
+		}
+
 		svg.StartElement("path");
 		svg.WriteAttribute("d", filled ? ArrowPath + " Z" : ArrowPath);
 		svg.WriteAttribute("stroke", "#000");
@@ -485,7 +491,7 @@ internal static class ZenUmlRenderer
 	private static void Polyline(SvgWriter svg, string cls, double x1, double y1, double tipX, double tipY, double y2)
 	{
 		svg.StartElement("polyline");
-		svg.WriteAttribute("points", N(x1) + "," + N(y1) + " " + N(tipX) + "," + N(tipY) + " " + N(x1) + "," + N(y2));
+		svg.WriteAttribute("points", $"{x1},{y1} {tipX},{tipY} {x1},{y2}");
 		svg.WriteAttribute("fill", "none");
 		svg.WriteAttribute("stroke-linecap", "round");
 		svg.WriteAttribute("class", cls);
@@ -512,7 +518,7 @@ internal static class ZenUmlRenderer
 			svg.WriteAttribute("class", "return return-self");
 			var iconX = r.FromX + 4;
 			svg.StartElement("g");
-			svg.WriteAttribute("transform", "translate(" + N(iconX) + "," + N(r.Y - 12) + ") scale(" + N(12.0 / 512) + ")");
+			svg.WriteAttribute("transform", $"translate({iconX},{r.Y - 12}) scale({12.0 / 512})");
 			foreach (var d in ZenUmlIcons.SelfReturn)
 			{
 				svg.StartElement("path");
