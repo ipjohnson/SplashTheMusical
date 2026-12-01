@@ -82,6 +82,26 @@ public class ElkEngineEntriesTests
 	}
 
 	[Test]
+	public void SelfLoopsOfFlatGraphsReachStepEightsTarget()
+	{
+		var flat = Scored("S7").Where(o => !o.Nested).ToList();
+		Verify(() => flat.Count > 0);
+		Verify(Share(flat) >= 1.0, $"{Share(flat):P1} of {flat.Count}\n{Failures(flat)}");
+	}
+
+	[Test]
+	public void LabelsReachStepEightsTargets()
+	{
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.85, ["state"] = 0.85, ["class"] = 0.85, ["er"] = 0.90, ["requirement"] = 0.95 };
+		var scored = Scored("S8");
+		foreach (var type in FiveTypes)
+		{
+			var part = scored.Where(o => o.Type == type).ToList();
+			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");

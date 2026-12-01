@@ -54,8 +54,12 @@ public class OracleRoundTripTests
 			Write(corpus, "flowchart/same", "accept\tyes\nnode\tA\tA\trect\n");
 			Write(corpus, "flowchart/other", "accept\tyes\nnode\tA\tA\trect\n");
 			Write(corpus, "flowchart/refused", "accept\tyes\n");
+			Write(corpus, "flowchart/listed", "accept\tyes\nnode\tA\tA\trect\n");
+			Directory.CreateDirectory(Path.Combine(corpus, "ledger"));
+			File.WriteAllText(Path.Combine(corpus, "ledger", "flowchart.txt"), "bug #9\nlisted\tL1\n");
 			Write(Path.Combine(folder, OracleRoundTrip.CorpusFolder), "flowchart/same", "# mermaid 12.3.0\n# source 0\naccept\tyes\nnode\tA\tA\trect\n");
 			Write(Path.Combine(folder, OracleRoundTrip.CorpusFolder), "flowchart/other", "accept\tyes\nnode\tA\tB\trect\n");
+			Write(Path.Combine(folder, OracleRoundTrip.CorpusFolder), "flowchart/listed", "accept\tyes\nnode\tA\tB\trect\n");
 			Write(Path.Combine(folder, OracleRoundTrip.CorpusFolder), "flowchart/refused", "# error Parse error\naccept\tno\n");
 			Write(Path.Combine(folder, OracleRoundTrip.CorpusFolder), "flowchart/unread", null);
 			Write(Path.Combine(folder, OracleRoundTrip.RandomFolder), "flowchart/0001", "accept\tyes\n");

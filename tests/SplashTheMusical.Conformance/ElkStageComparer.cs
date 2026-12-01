@@ -60,6 +60,7 @@ internal sealed class ElkStageCase
 			&& Elk.Edges.TryGetValue(p.Edge.Id, out var points)
 			&& points.Count >= 2)];
 		CentreLabels = ReadCentreLabels();
+		EndLabels = ReadEndLabels();
 		Components = ReadComponents();
 		ElkComponents = Components is { } components
 			? [.. components
@@ -104,6 +105,12 @@ internal sealed class ElkStageCase
 
 	/// <summary>ELK's box of each sized centre label of an edge that is not a self loop, in the root's coordinates.</summary>
 	public IReadOnlyDictionary<string, LayoutBox> CentreLabels { get; }
+
+	/// <summary>
+	/// ELK's box of each sized head or tail label of an edge that is not a self loop, in the root's coordinates, with the
+	/// node at its end: the edge's target for a head label and its source for a tail label.
+	/// </summary>
+	public IReadOnlyList<(string Edge, string Node, bool Head, LayoutBox Box)> EndLabels { get; }
 
 	/// <summary>The root's connected components in model order, or null when it has fewer than two.</summary>
 	public IReadOnlyList<IReadOnlyList<string>>? Components { get; }
@@ -222,6 +229,30 @@ internal sealed class ElkStageCase
 		return labels;
 	}
 
+	private List<(string Edge, string Node, bool Head, LayoutBox Box)> ReadEndLabels()
+	{
+		var placements = Record.Output.Labels.Where(l => l.OwnerKind == "edge").ToDictionary(l => (l.Owner, l.Index));
+		var places = Record.Output.Places.ToDictionary(p => p.Id, StringComparer.Ordinal);
+		var routes = Record.Output.Routes.ToDictionary(r => r.Id, StringComparer.Ordinal);
+		var labels = new List<(string Edge, string Node, bool Head, LayoutBox Box)>();
+		foreach (var option in Record.Input.Options.Where(o => o.OwnerKind == "edge-label" && o.Key == "edgeLabels.placement" && o.Value is "HEAD" or "TAIL"))
+		{
+			var edge = Graph.Edges.FirstOrDefault(e => e.Id == option.Owner);
+			if (edge is null || edge.Source == edge.Target || option.LabelIndex is not { } index
+				|| !placements.TryGetValue((edge.Id, index), out var placed) || (placed.Width <= 0 && placed.Height <= 0)
+				|| !routes.TryGetValue(edge.Id, out var route))
+			{
+				continue;
+			}
+
+			var offset = route.ElkContainer is { } container && places.ContainsKey(container) ? Origin(places, container) : (0, 0);
+			var head = option.Value == "HEAD";
+			labels.Add((edge.Id, head ? edge.Target : edge.Source, head, new LayoutBox(placed.X + offset.X, placed.Y + offset.Y, placed.Width, placed.Height)));
+		}
+
+		return labels;
+	}
+
 	private List<IReadOnlyList<string>>? ReadComponents()
 	{
 		var top = Graph.Children[Graph.Root];
@@ -287,7 +318,7 @@ internal static class ElkStageComparer
 		new("S6", "Edge routing", "Same bends", "ELK's node boxes and route ends, and for an engine entry ELK's layers and order and where ELK's routes cross each layer",
 			"every route that is not a self loop has as many bends as ELK's", "the calls with such a route"),
 		new("S7", "Self loops", "Same self-loop bends", "ELK's node boxes",
-			"every self loop has as many bends as ELK's", "the calls with a routed self loop"),
+			"every self loop, an edge given the same node as its source and target, has as many bends as ELK's", "the calls with a routed self loop"),
 		new("S8", "Labels", "Label boxes", "ELK's routes",
 			"every sized centre label's box overlaps ELK's by 80% of the larger box", "the calls with a sized centre label on an edge that is not a self loop"),
 		new("S9", "Nested graphs", "Cluster boxes", "ELK's boxes of each cluster's children",
@@ -393,7 +424,8 @@ internal static class ElkStageComparer
 		bool? result = null;
 		foreach (var edge in c.Graph.Edges)
 		{
-			if ((edge.Source == edge.Target) != selfLoops || !c.Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
+			var skip = selfLoops ? !edge.IsSelfLoop : edge.Source == edge.Target;
+			if (skip || !c.Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
 			{
 				continue;
 			}

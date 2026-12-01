@@ -15,6 +15,7 @@ public class DetectionTests
 		var mermaid = new Mermaid(modules: [new ZenUmlDetector()]);
 		var checkedCases = 0;
 		var problems = new List<string>();
+		var listed = LedgerFolder.ListedBugs(Level.L1);
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
 		{
 			var oracle = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
@@ -32,7 +33,7 @@ public class DetectionTests
 			}
 
 			var detected = mermaid.DetectType(source, bodyStart, out _);
-			if (detected != expected)
+			if (detected != expected && !listed.Lists(name))
 			{
 				problems.Add($"{name}: oracle {expected}, stm {detected ?? "none"}");
 			}

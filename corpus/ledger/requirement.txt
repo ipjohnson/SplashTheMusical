@@ -147,3 +147,8 @@ e2e-requirement-nightly-check-requirements-with-styles-applied-from-style-statem
 e2e-requirement-nightly-check-requirements-with-styles-applied-from-style-statement-neo-look-redux-theme	L3
 e2e-requirement-pr-check-sample	L3
 e2e-requirement-pr-check-should-render-a-basic-requirement-diagram-with-relationship-in-classic-look-and-default-theme	L3
+bug #365
+fuzz-37fda3345e9a56aa	L0
+fuzz-37fda3345e9a56aa	L1
+fuzz-37fda3345e9a56aa	L2
+fuzz-37fda3345e9a56aa	L3

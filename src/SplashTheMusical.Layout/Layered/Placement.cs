@@ -15,9 +15,6 @@ internal static class Placement
 	/// <summary>The space between a node and a head or tail label of its edges along the layout direction.</summary>
 	public const double EndLabelSpacing = 4;
 
-	/// <summary>How far a self loop runs out from its node.</summary>
-	public const double SelfLoopSpacing = 20;
-
 	private const double Epsilon = 0.01;
 
 	/// <summary>
@@ -54,11 +51,13 @@ internal static class Placement
 			}
 
 			breadth = high - low;
+			vertices.Margins(centre);
 		}
 
 		var along = new double[vertices.Count];
 		var gaps = new (double Start, double End)[Math.Max(0, layers.Count - 1)];
-		var length = Along(layers, vertices, spacing, centre, along, gaps);
+		var spans = new (double Start, double End)[layers.Count];
+		var length = Along(layers, vertices, spacing, centre, along, gaps, spans);
 
 		var padding = options.Padding ?? LayeredPadding.Default;
 		var (width, height) = horizontal ? (length, breadth) : (breadth, length);
@@ -94,7 +93,7 @@ internal static class Placement
 			graph.Nodes[node].Y = absolute[node].Y - absolute[parent].Y;
 		}
 
-		return new Geometry(vertices, layers, centre, along, gaps, spacing, direction, padding, length);
+		return new Geometry(vertices, layers, centre, along, gaps, spacing, direction, padding, length, spans);
 	}
 
 	/// <summary>The least and greatest coordinate across the layout direction that a vertex of the layers covers.</summary>
@@ -121,9 +120,11 @@ internal static class Placement
 	/// gap between two layers is the layer spacing, or room for the tracks of the edges that jog between them, which
 	/// starts and ends <see cref="Spacing.EdgeNodeBetweenLayers"/> from the layers. The gap before and after a layer
 	/// grows by what its nodes' head and tail labels reach beyond it, as in <c>class/parser-classdiagram-036</c>. Each of
-	/// <paramref name="gaps"/> is the stretch between two layers, past those labels, that holds the tracks.
+	/// <paramref name="gaps"/> is the stretch between two layers, past those labels, that holds the tracks, and each of
+	/// <paramref name="spans"/> is a layer with those labels. A centre label's dummy is centred on its layer's span, as
+	/// <see cref="Labels.Centred"/> gives.
 	/// </summary>
-	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps)
+	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps, (double Start, double End)[] spans)
 	{
 		double Offset(int v, double thickness)
 		{
@@ -148,13 +149,17 @@ internal static class Placement
 				after = Math.Max(after, offset + vertices.Along[v] + vertices.After[v] - thickness);
 			}
 
+			var spanStart = start;
 			start += before;
+			start += thickness + after;
+			spans[i] = (spanStart, start);
 			foreach (var v in layers[i])
 			{
-				along[v] = start + Offset(v, thickness);
+				along[v] = vertices.IsDummy[v] && !vertices.IsEdge[v]
+					? Labels.Centred(spans[i], vertices.Along[v])
+					: spanStart + before + Offset(v, thickness);
 			}
 
-			start += thickness + after;
 			if (i + 1 < layers.Count)
 			{
 				var tracks = Routing.Tracks(Routing.Jogs(layers[i], vertices, x), spacing.EdgeEdge).Count;
@@ -230,6 +235,10 @@ internal static class Placement
 	/// <param name="Along">The start of each vertex along the layout direction.</param>
 	/// <param name="Gaps">The stretch between each layer and the next that holds the tracks of the edges that jog there.</param>
 	/// <param name="Length">The length of the layers along the layout direction.</param>
+	/// <param name="Spans">
+	/// The stretch each layer of <paramref name="Layers"/> takes along the layout direction, with the head and tail labels
+	/// of its nodes.
+	/// </param>
 	internal sealed record Geometry(
 		Vertices Vertices,
 		List<List<int>> Layers,
@@ -239,7 +248,8 @@ internal static class Placement
 		Spacing Spacing,
 		LayeredDirection Direction,
 		LayeredPadding Padding,
-		double Length)
+		double Length,
+		(double Start, double End)[] Spans)
 	{
 		/// <summary>The point at <paramref name="across"/> and <paramref name="along"/> in the root's coordinates.</summary>
 		public LayeredPoint Point(double across, double along) => Direction switch
@@ -266,12 +276,14 @@ internal static class Placement
 		public Vertices(LayeredGraph graph, bool horizontal)
 		{
 			var nodes = graph.Nodes.Count;
+			_horizontal = horizontal;
 			Count = nodes + graph.Dummies.Count;
 			Across = new double[Count];
 			Along = new double[Count];
 			Before = new double[Count];
 			After = new double[Count];
 			Loops = new double[Count];
+			_overhang = new double[Count];
 			IsDummy = new bool[Count];
 			IsEdge = new bool[Count];
 			Up = new List<int>?[Count];
@@ -292,10 +304,12 @@ internal static class Placement
 			for (var e = 0; e < graph.Edges.Count; e++)
 			{
 				var edge = graph.Edges[e];
-				if (edge.Tail == edge.Head && graph.IsLeaf(edge.Tail))
+				if (SelfLoops.IsLoop(edge) && graph.IsLeaf(edge.Source))
 				{
-					var label = edge.Labels.Where(l => l.Width > 0 || l.Height > 0).Select(l => horizontal ? l.Height : l.Width).DefaultIfEmpty(-EndLabelSpacing).Max();
-					Loops[edge.Tail] += SelfLoopSpacing + label + EndLabelSpacing;
+					var label = edge.Labels.Where(Labels.Sized).Select(l => horizontal ? l.Height : l.Width).DefaultIfEmpty(-EndLabelSpacing).Max();
+					Loops[edge.Source] += SelfLoops.Distance(graph, edge.Source) + label + EndLabelSpacing;
+					var stack = edge.Labels.Where(Labels.Sized).Sum(l => horizontal ? l.Width : l.Height);
+					_overhang[edge.Source] = Math.Max(_overhang[edge.Source], (stack - Along[edge.Source]) / 2);
 					continue;
 				}
 
@@ -311,26 +325,7 @@ internal static class Placement
 					(Across[labelled], Along[labelled]) = horizontal ? (label.Height, label.Width) : (label.Width, label.Height);
 				}
 
-				foreach (var label in edge.Labels)
-				{
-					var size = horizontal ? label.Width : label.Height;
-					if (label.Placement == LabelPlacement.Center || size <= 0)
-					{
-						continue;
-					}
-
-					var end = label.Placement == LabelPlacement.Head ? edge.Head : edge.Tail;
-					var margin = size + EndLabelSpacing;
-					if (end == edge.From)
-					{
-						After[end] = Math.Max(After[end], margin);
-					}
-					else
-					{
-						Before[end] = Math.Max(Before[end], margin);
-					}
-				}
-
+				var first = Links.Count;
 				var previous = edge.From;
 				foreach (var next in edge.Dummies.Append(edge.To))
 				{
@@ -340,7 +335,21 @@ internal static class Placement
 					(Up[next] ??= []).Add(link);
 					previous = next;
 				}
+
+				foreach (var label in edge.Labels)
+				{
+					if (label.Placement == LabelPlacement.Center || (horizontal ? label.Width : label.Height) <= 0)
+					{
+						continue;
+					}
+
+					var end = label.Placement == LabelPlacement.Head ? edge.Head : edge.Tail;
+					var upper = end == edge.From;
+					_endLabels.Add((end, upper, upper ? first : Links.Count - 1, label));
+				}
 			}
+
+			Margins(null);
 
 			foreach (var layer in graph.Layers)
 			{
@@ -353,7 +362,61 @@ internal static class Placement
 			Ports.Run(this);
 		}
 
+		private readonly List<(int Node, bool Upper, int Link, LayeredLabel Label)> _endLabels = [];
+
+		private readonly bool _horizontal;
+
+		/// <summary>
+		/// How far the labels of each leaf's self loops reach past it on both sides along the layout direction: half of
+		/// what the longest stack of one loop's labels is longer than the node. In layout 3 of the probe file
+		/// <c>labels.txt</c> the stack is 66 long beside a node 60 long, and the node's layer grows by 3 on each side.
+		/// </summary>
+		private readonly double[] _overhang;
+
 		public int Count { get; }
+
+		/// <summary>
+		/// Sets <see cref="Before"/> and <see cref="After"/> from the head and tail labels of each side of each node, as
+		/// <see cref="Labels.Stack"/> places them across from their ends: with <paramref name="centre"/>, the centre of
+		/// each vertex across the layout direction, or as if no two of them overlapped when it is null.
+		/// </summary>
+		public void Margins(double[]? centre)
+		{
+			var horizontal = _horizontal;
+			Array.Clear(Before);
+			Array.Clear(After);
+			foreach (var side in _endLabels.GroupBy(l => (l.Node, l.Upper)))
+			{
+				var labels = side.ToList();
+				var items = labels.Select(l =>
+				{
+					var link = Links[l.Link];
+					var start = centre is null ? 0 : centre[l.Node] + (l.Upper ? link.UpperOffset : link.LowerOffset) + Labels.EndAcross;
+					return (Start: start, Size: horizontal ? l.Label.Height : l.Label.Width, Length: horizontal ? l.Label.Width : l.Label.Height);
+				}).ToList();
+				var offsets = centre is null ? [.. items.Select(_ => EndLabelSpacing)] : Labels.Stack(items);
+				var margin = 0.0;
+				for (var i = 0; i < items.Count; i++)
+				{
+					margin = Math.Max(margin, offsets[i] + items[i].Length);
+				}
+
+				if (side.Key.Upper)
+				{
+					After[side.Key.Node] = Math.Max(After[side.Key.Node], margin);
+				}
+				else
+				{
+					Before[side.Key.Node] = Math.Max(Before[side.Key.Node], margin);
+				}
+			}
+
+			for (var v = 0; v < _overhang.Length; v++)
+			{
+				Before[v] = Math.Max(Before[v], _overhang[v]);
+				After[v] = Math.Max(After[v], _overhang[v]);
+			}
+		}
 
 		/// <summary>Each vertex's size across the layout direction.</summary>
 		public double[] Across { get; }
@@ -372,8 +435,8 @@ internal static class Placement
 
 		/// <summary>
 		/// The room each node's self loops take across the layout direction on the side of the node that comes first:
-		/// <see cref="SelfLoopSpacing"/> for each loop, and its label's size and <see cref="EndLabelSpacing"/> when it has
-		/// a sized label, as in <c>er/parser-erdiagram-004</c>.
+		/// <see cref="SelfLoops.Distance"/> for each loop, and its widest label's size and <see cref="EndLabelSpacing"/>
+		/// when it has a sized label, as in <c>er/parser-erdiagram-004</c>.
 		/// </summary>
 		public double[] Loops { get; }
 
@@ -394,10 +457,14 @@ internal static class Placement
 		/// <summary>Each vertex's place in its layer.</summary>
 		public int[] Position { get; }
 
-		/// <summary>The dummy that carries the edge's sized centre label: the middle one of its dummies.</summary>
+		/// <summary>
+		/// The dummy that carries the edge's sized centre label: the middle one of its dummies, the earlier of the two
+		/// middle ones when they are even, counted from <see cref="LayeredGraphEdge.From"/>. ELK puts the label there on
+		/// all 102 edges of the flat recordings with two dummies or more, reversed or not.
+		/// </summary>
 		public static int? LabelDummy(LayeredGraphEdge edge) =>
-			edge.Dummies.Count > 0 && edge.Labels.Any(l => l.Placement == LabelPlacement.Center && (l.Width > 0 || l.Height > 0))
-				? edge.Dummies[edge.Dummies.Count / 2]
+			edge.Dummies.Count > 0 && edge.Labels.Any(l => l.Placement == LabelPlacement.Center && Labels.Sized(l))
+				? edge.Dummies[(edge.Dummies.Count - 1) / 2]
 				: null;
 
 		/// <summary>

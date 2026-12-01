@@ -97,11 +97,14 @@ public static class OracleRoundTrip
 	/// <summary>
 	/// One line per written case whose facts differ from its original's, per random document the oracle refused, and per
 	/// written text the oracle has no facts for. The original's facts are the oracle's of <c>&lt;folder&gt;/original</c>
-	/// where it has them, and the committed ones otherwise.
+	/// where it has them, and the committed ones otherwise. A case the corpus's ledgers list at L1 under an issue is one
+	/// STM already reads differently from mermaid.js, so its written text reading differently is left to
+	/// <see cref="LedgerTests"/>.
 	/// </summary>
 	public static IReadOnlyList<string> Problems(string corpus, string folder)
 	{
 		var problems = new List<string>();
+		var listed = LedgerFolder.ListedBugs(Level.L1, Path.Combine(corpus, "ledger"));
 		var written = Path.Combine(folder, CorpusFolder);
 		var cases = Directory.Exists(written) ? CorpusCheck.Cases(written) : [];
 		if (cases.Count == 0)
@@ -132,7 +135,7 @@ public static class OracleRoundTrip
 			{
 				problems.Add($"{CorpusFolder}/{Key(name)}: mermaid.js refused the written text: {actual.Error}");
 			}
-			else if (FirstDifference(expected.Facts, actual.Facts) is { } difference)
+			else if (FirstDifference(expected.Facts, actual.Facts) is { } difference && !listed.Lists(name))
 			{
 				problems.Add($"{CorpusFolder}/{Key(name)}: mermaid.js reads the written text differently\n{difference}");
 			}

@@ -112,10 +112,10 @@ internal static class ZenUmlIcons
 		svg.WriteAttribute("fill", "#000");
 		svg.WriteAttribute("stroke", "none");
 		svg.StartElement("path");
+		// The upstream icon also sets clip-rule, which draws nothing outside a clipPath and which the attribute output refuses.
 		if (evenOdd)
 		{
 			svg.WriteAttribute("fill-rule", "evenodd");
-			svg.WriteAttribute("clip-rule", "evenodd");
 		}
 
 		svg.WriteAttribute("d", d);

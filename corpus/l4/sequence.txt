@@ -230,6 +230,16 @@ sequence/e2e-sequence-visual-check-usemaxwidth-true	pass
 sequence/e2e-sequence-visual-check-v2-usemaxwidth-false	pass
 sequence/e2e-sequence-visual-check-v2-usemaxwidth-true	pass
 sequence/e2e-sequence-visual-check-with-boxes	pass
+sequence/fuzz-0a620db6528cd28c	pass
+sequence/fuzz-11e0183ce954ec0b	fail
+sequence/fuzz-27add7ddfd84ab40	fail
+sequence/fuzz-3621b2a43cb06014	pass
+sequence/fuzz-575e35e74af8d5a7	pass
+sequence/fuzz-68ab979869b489bf	pass
+sequence/fuzz-9bb88ba158a71b8d	pass
+sequence/fuzz-a9c14c6483836d01	pass
+sequence/fuzz-b03a45bee73fbab4	pass
+sequence/fuzz-f5458bbabd6e69e5	pass
 sequence/mermaider-agentdriver-ledger-3	pass
 sequence/mermaider-agentdriver-ledger-6	pass
 sequence/mermaider-agentdriver-ledger-7	pass

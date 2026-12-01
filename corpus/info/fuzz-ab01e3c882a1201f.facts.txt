@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ab01e3c882a1201f
+accept	no
+# error r is not iterable

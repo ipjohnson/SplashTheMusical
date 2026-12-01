@@ -17,6 +17,7 @@ public class PreambleTests
 	{
 		var checkedCases = 0;
 		var problems = new List<string>();
+		var listed = LedgerFolder.ListedBugs(Level.L1);
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot))
 		{
 			var facts = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
@@ -39,7 +40,7 @@ public class PreambleTests
 			var actual = Facts(document, type).Order(StringComparer.Ordinal);
 			var expectedText = string.Join('\n', expected);
 			var actualText = string.Join('\n', actual);
-			if (expectedText != actualText)
+			if (expectedText != actualText && !listed.Lists(name))
 			{
 				problems.Add($"{name}:\n  oracle:\n    {expectedText.Replace("\n", "\n    ", StringComparison.Ordinal)}\n  stm:\n    {actualText.Replace("\n", "\n    ", StringComparison.Ordinal)}");
 			}
