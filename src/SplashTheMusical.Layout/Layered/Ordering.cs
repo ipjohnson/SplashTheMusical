@@ -5,11 +5,12 @@ namespace SplashTheMusical.Layout.Layered;
 /// barycenter method of Sugiyama, Tagawa and Toda (1981). A long edge gets a dummy vertex in each layer it crosses.
 /// Each layer starts in model order, the dummies after the leaves in edge order. Down and up sweeps alternate, and each
 /// sorts a layer by the barycenter of its vertices' neighbours in the layer before. A vertex without neighbours there
-/// keeps its index as its key, and equal keys go in model order. Of the start order and the order after each sweep, the
-/// last with the fewest crossings, counted by the bilayer method of Barth, Jünger and Mutzel (2004), is kept. One run
-/// starts with a down sweep and one with an up sweep, and the up run wins only with fewer crossings. Each component of
-/// <see cref="ConnectedComponents"/> is ordered on its own, and the components follow each other in each layer in its
-/// order. The rules are tuned on the flat recordings, as <c>docs/layered-layout/design.md</c> records under S3.
+/// keeps its index as its key. In a down sweep, equal keys go in the model order of the edges that join the vertices
+/// to the layer before, then in model order. In an up sweep they keep the layer's order. Of the start order and the
+/// order after each sweep, the last with the fewest crossings, counted by the bilayer method of Barth, Jünger and
+/// Mutzel (2004), is kept. One run starts with a down sweep and one with an up sweep, and the up run wins only with
+/// fewer crossings. Each component of <see cref="ConnectedComponents"/> is ordered on its own, and the components
+/// follow each other in each layer in its order. The rules are tuned on the flat recordings, as <c>docs/layered-layout/design.md</c> records under S3.
 /// </summary>
 internal static class Ordering
 {
@@ -57,6 +58,8 @@ internal static class Ordering
 		var vertices = nodes + graph.Dummies.Count;
 		var up = LayeredScratch.Adjacency(ref buffers.OrderUp, vertices);
 		var down = LayeredScratch.Adjacency(ref buffers.OrderDown, vertices);
+		var linkUp = LayeredScratch.Sized(ref buffers.OrderLinkUp, vertices);
+		Array.Fill(linkUp, int.MaxValue, 0, vertices);
 		var used = 0;
 		for (var e = 0; e < graph.Edges.Count; e++)
 		{
@@ -72,6 +75,7 @@ internal static class Ordering
 				var next = i < edge.Dummies.Count ? edge.Dummies[i] : edge.To;
 				LayeredScratch.Adjacent(down, previous, buffers.AdjacencyLists, ref used).Add(next);
 				LayeredScratch.Adjacent(up, next, buffers.AdjacencyLists, ref used).Add(previous);
+				linkUp[next] = Math.Min(linkUp[next], e);
 				previous = next;
 			}
 		}
@@ -133,7 +137,14 @@ internal static class Ordering
 				view.Add(lists[(k * height) + layer]);
 			}
 
-			Sweep(view, up, down, position, reversedFrom: graph.ModelOrder ? int.MaxValue : nodes, buffers: buffers);
+			Sweep(
+				view,
+				up,
+				down,
+				position,
+				reversedFrom: graph.ModelOrder ? int.MaxValue : nodes,
+				linkUp: graph.ModelOrder ? linkUp : null,
+				buffers: buffers);
 			for (var layer = 0; layer < height; layer++)
 			{
 				graph.Layers[layer].AddRange(view[layer]);
@@ -189,6 +200,10 @@ internal static class Ordering
 	/// The first dummy vertex when ties between dummies go in the reverse of their edge order, as in a graph without
 	/// <see cref="LayeredGraph.ModelOrder"/>, or <see cref="int.MaxValue"/> when every tie goes in model order.
 	/// </param>
+	/// <param name="linkUp">
+	/// For each vertex, the first edge in model order that joins it to the layer above. A down sweep breaks ties by it,
+	/// and an up sweep by the layer's order. Null to break every tie by the vertex numbers.
+	/// </param>
 	/// <param name="buffers">The arrays the sweeps work in, or null for new ones.</param>
 	internal static void Sweep(
 		List<List<int>> order,
@@ -199,6 +214,7 @@ internal static class Ordering
 		bool fixedLast = false,
 		(List<double>? Up, List<double>? Down)[]? offsets = null,
 		int reversedFrom = int.MaxValue,
+		int[]? linkUp = null,
 		LayeredScratch? buffers = null)
 	{
 		buffers ??= new LayeredScratch();
@@ -220,7 +236,7 @@ internal static class Ordering
 		}
 
 		Array.Copy(first, other, total);
-		var sweep = new Sweeper(buffers, starts, layers, up, down, position, fixedFirst, fixedLast, offsets, reversedFrom);
+		var sweep = new Sweeper(buffers, starts, layers, up, down, position, fixedFirst, fixedLast, offsets, reversedFrom, linkUp);
 		var downFirst = sweep.From(first, upFirst: false);
 		var upFirst = sweep.From(other, upFirst: true);
 		var won = upFirst < downFirst ? other : first;
@@ -245,7 +261,7 @@ internal static class Ordering
 		}
 
 		var flat = order.SelectMany(l => l).ToArray();
-		return new Sweeper(buffers, starts, order.Count, down, down, position, false, false, null, int.MaxValue).Crossings(flat);
+		return new Sweeper(buffers, starts, order.Count, down, down, position, false, false, null, int.MaxValue, null).Crossings(flat);
 	}
 
 	/// <summary>The sweeps of one call of <see cref="Sweep"/> on the layers <c>starts[i]</c> to <c>starts[i + 1]</c> of an order.</summary>
@@ -259,7 +275,8 @@ internal static class Ordering
 		bool fixedFirst,
 		bool fixedLast,
 		(List<double>? Up, List<double>? Down)[]? offsets,
-		int reversedFrom)
+		int reversedFrom,
+		int[]? linkUp)
 	{
 		/// <summary>
 		/// <see cref="Sweeps"/> sweeps that alternate from <paramref name="upFirst"/>'s direction. The last order with the
@@ -311,10 +328,14 @@ internal static class Ordering
 						// The vertex numbers are the model order: leaves in pre-order, then dummies in edge order, or
 						// dummies in the reverse of edge order from reversedFrom on.
 						var tie = vertex < reversedFrom ? vertex : int.MaxValue - (vertex - reversedFrom);
-						keys[i] = (key, tie, vertex);
+						// With model order, a down sweep breaks a tie by the order of the edges from the layer before, and an
+						// up sweep keeps the layer's order.
+						var link = linkUp is null ? int.MaxValue : downward ? linkUp[vertex] : i;
+						keys[i] = (key, link, tie, vertex);
 					}
 
-					keys.AsSpan(0, count).Sort(static (a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Tie.CompareTo(b.Tie));
+					keys.AsSpan(0, count).Sort(static (a, b) =>
+						a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Link != b.Link ? a.Link.CompareTo(b.Link) : a.Tie.CompareTo(b.Tie));
 					for (var i = 0; i < count; i++)
 					{
 						order[start + i] = keys[i].Vertex;
