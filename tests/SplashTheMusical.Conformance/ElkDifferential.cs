@@ -4,17 +4,41 @@ using SplashTheMusical.Conformance.Fuzzing;
 
 namespace SplashTheMusical.Conformance;
 
-internal sealed record ProbeNode(string Id, double Width, double Height);
+/// <param name="Parent">The root, <c>root</c>, or the id of the container that holds the node.</param>
+internal sealed record ProbeNode(string Id, double Width, double Height, string Parent = ProbeGraph.Root);
 
+/// <param name="Source">A leaf, or a container that does not hold <paramref name="Target"/>.</param>
 /// <param name="LabelWidth">The width of the edge's label, 0 for an edge without text.</param>
 internal sealed record ProbeEdge(string Id, string Source, string Target, double LabelWidth, double LabelHeight);
 
+/// <summary>A flowchart subgraph, with the options <c>FlowchartElk</c> gives it.</summary>
+/// <param name="Parent">The root, <c>root</c>, or the id of the container that holds it.</param>
+/// <param name="LabelWidth">The width of its title. Its height is 19, as mermaid measures a one-line title.</param>
+/// <param name="Direction">The <c>elk.direction</c> of a subgraph with a <c>direction</c> line, laid out with <c>SEPARATE_CHILDREN</c>, or null.</param>
+/// <param name="Titled">Whether its shape paints its title, which sets <c>nodeSize.minimum</c>.</param>
+internal sealed record ProbeContainer(string Id, string Parent, double LabelWidth, string? Direction, bool Titled);
+
 /// <summary>
-/// A flat graph the differential run writes for <c>tools/oracle/elk-probe.mjs</c>. Its text sets no
-/// <c>elk.algorithm</c>, so the probe gives it the options mermaid.js gives a flowchart.
+/// A graph the differential run writes for <c>tools/oracle/elk-probe.mjs</c>. Its text sets no <c>elk.algorithm</c>,
+/// so the probe gives it the options mermaid.js gives a flowchart. Its containers get the options mermaid gives a
+/// subgraph, and every edge is held by the root, as in every recording.
 /// </summary>
-internal sealed record ProbeGraph(string Direction, IReadOnlyList<ProbeNode> Nodes, IReadOnlyList<ProbeEdge> Edges)
+internal sealed record ProbeGraph(string Direction, IReadOnlyList<ProbeNode> Nodes, IReadOnlyList<ProbeEdge> Edges, IReadOnlyList<ProbeContainer> Containers)
 {
+	public const string Root = "root";
+
+	/// <summary>The padding mermaid adds to a subgraph's title width for its <c>nodeSize.minimum</c>.</summary>
+	public const double TitlePadding = 8;
+
+	public const double TitleHeight = 19;
+
+	public ProbeGraph(string direction, IReadOnlyList<ProbeNode> nodes, IReadOnlyList<ProbeEdge> edges)
+		: this(direction, nodes, edges, [])
+	{
+	}
+
+	public bool Nested => Containers.Count > 0;
+
 	/// <summary>The graph as the input lines of an <c>.elk.txt</c> file, which the probe reads as a graph file.</summary>
 	public string Text()
 	{
@@ -24,11 +48,58 @@ internal sealed record ProbeGraph(string Direction, IReadOnlyList<ProbeNode> Nod
 			text.Append(CultureInfo.InvariantCulture, $"option\tnode\troot\t\telk.direction\t{Direction}\n");
 		}
 
-		foreach (var node in Nodes)
+		var included = IncludeChildren();
+		void Children(string parent)
 		{
-			text.Append(CultureInfo.InvariantCulture, $"node\t{node.Id}\troot\t{node.Width}\t{node.Height}\n");
+			foreach (var container in Containers.Where(c => c.Parent == parent))
+			{
+				var id = container.Id;
+				text.Append(CultureInfo.InvariantCulture, $"node\t{id}\t{parent}\n");
+				void Option(string key, string value) => text.Append(CultureInfo.InvariantCulture, $"option\tnode\t{id}\t\t{key}\t{value}\n");
+				if (container.Titled)
+				{
+					Option("nodeSize.constraints", "[MINIMUM_SIZE, NODE_LABELS]");
+					Option("nodeSize.minimum", string.Create(CultureInfo.InvariantCulture, $"({container.LabelWidth + TitlePadding}, 0)"));
+				}
+
+				Option("spacing.baseValue", "24");
+				Option("elk.layered.spacing.edgeNodeBetweenLayers", "30");
+				Option("elk.spacing.edgeEdge", "20");
+				Option("spacing.nodeNode", "50");
+				Option("elk.padding", "[top=24,left=24,bottom=24,right=24]");
+				Option("nodeLabels.placement", "[H_CENTER V_TOP, INSIDE]");
+				Option("elk.layered.mergeEdges", "false");
+				Option("elk.layered.nodePlacement.bk.fixedAlignment", "BALANCED");
+				Option("elk.layered.nodePlacement.strategy", "BRANDES_KOEPF");
+				Option("elk.layered.cycleBreaking.strategy", "DEPTH_FIRST");
+				Option("elk.layered.nodePlacement.networkSimplex.nodeFlexibility", "PORT_POSITION");
+				Option("elk.spacing.portsSurrounding", "[top=12,left=12,bottom=12,right=12]");
+				if (container.Direction is { } direction)
+				{
+					Option("elk.algorithm", "elk.layered");
+					Option("elk.direction", direction);
+					Option("elk.hierarchyHandling", included.Contains(id) ? "INCLUDE_CHILDREN" : "SEPARATE_CHILDREN");
+				}
+				else if (included.Contains(id))
+				{
+					Option("elk.hierarchyHandling", "INCLUDE_CHILDREN");
+				}
+
+				text.Append(CultureInfo.InvariantCulture, $"label\tnode\t{id}\t0\t{id}\t{container.LabelWidth}\t{TitleHeight}\n");
+				Children(id);
+			}
+
+			foreach (var node in Nodes.Where(n => n.Parent == parent))
+			{
+				text.Append(CultureInfo.InvariantCulture, $"node\t{node.Id}\t{parent}\t{node.Width}\t{node.Height}\n");
+				if (included.Contains(node.Id))
+				{
+					text.Append(CultureInfo.InvariantCulture, $"option\tnode\t{node.Id}\t\telk.hierarchyHandling\tINCLUDE_CHILDREN\n");
+				}
+			}
 		}
 
+		Children(Root);
 		foreach (var edge in Edges)
 		{
 			text.Append(CultureInfo.InvariantCulture, $"edge\t{edge.Id}\troot\t{edge.Source}\t{edge.Target}\n");
@@ -41,34 +112,263 @@ internal sealed record ProbeGraph(string Direction, IReadOnlyList<ProbeNode> Nod
 		return text.ToString();
 	}
 
-	/// <summary>The graph with only <paramref name="nodes"/> and the edges between them.</summary>
+	/// <summary>The parent of a node or a container.</summary>
+	public string ParentOf(string id) =>
+		Nodes.FirstOrDefault(n => n.Id == id)?.Parent ?? Containers.FirstOrDefault(c => c.Id == id)?.Parent ?? Root;
+
+	/// <summary>Whether <paramref name="ancestor"/> holds <paramref name="id"/> at any depth.</summary>
+	public bool Holds(string ancestor, string id)
+	{
+		for (var current = id; current != Root; current = ParentOf(current))
+		{
+			if (ParentOf(current) == ancestor)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// The graph with only the leaves of <paramref name="nodes"/>, the containers that still hold one of them, and the
+	/// edges whose ends are left.
+	/// </summary>
 	public ProbeGraph WithNodes(List<ProbeNode> nodes)
 	{
-		var kept = nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
-		return this with { Nodes = nodes, Edges = [.. Edges.Where(e => kept.Contains(e.Source) && kept.Contains(e.Target))] };
+		var containers = Containers.Where(c => nodes.Any(n => n.Parent == c.Id || Holds(c.Id, n.Id))).ToList();
+		var kept = nodes.Select(n => n.Id).Concat(containers.Select(c => c.Id)).ToHashSet(StringComparer.Ordinal);
+		return this with { Nodes = nodes, Containers = containers, Edges = [.. Edges.Where(e => kept.Contains(e.Source) && kept.Contains(e.Target))] };
+	}
+
+	/// <summary>
+	/// The graph with only the containers of <paramref name="kept"/>. The children of another container move to its
+	/// nearest kept ancestor, and an edge that ends on it is removed.
+	/// </summary>
+	public ProbeGraph WithContainers(List<ProbeContainer> kept)
+	{
+		var ids = kept.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+		string Kept(string parent)
+		{
+			while (parent != Root && !ids.Contains(parent))
+			{
+				parent = ParentOf(parent);
+			}
+
+			return parent;
+		}
+
+		return this with
+		{
+			Nodes = [.. Nodes.Select(n => n with { Parent = Kept(n.Parent) })],
+			Containers = [.. kept.Select(c => c with { Parent = Kept(c.Parent) })],
+			Edges = [.. Edges.Where(e => !IsRemoved(e.Source) && !IsRemoved(e.Target))],
+		};
+
+		bool IsRemoved(string id) => Containers.Any(c => c.Id == id) && !ids.Contains(id);
+	}
+
+	/// <summary>
+	/// mermaid's <c>configureCrossHierarchyEdges</c>: for each edge whose ends have different parents, each end and its
+	/// ancestors up to the ends' common ancestor include their children.
+	/// </summary>
+	private HashSet<string> IncludeChildren()
+	{
+		var included = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var edge in Edges)
+		{
+			if (ParentOf(edge.Source) == ParentOf(edge.Target))
+			{
+				continue;
+			}
+
+			var ancestor = CommonAncestor(edge.Source, edge.Target);
+			foreach (var end in new[] { edge.Source, edge.Target })
+			{
+				for (var current = end; current != Root; current = ParentOf(current))
+				{
+					included.Add(current);
+					if (current == ancestor)
+					{
+						break;
+					}
+				}
+			}
+		}
+
+		return included;
+	}
+
+	/// <summary>mermaid's <c>findCommonAncestor</c>.</summary>
+	private string CommonAncestor(string a, string b)
+	{
+		var visited = new HashSet<string>(StringComparer.Ordinal);
+		for (var current = a; current != Root; current = ParentOf(current))
+		{
+			visited.Add(current);
+			if (current == b)
+			{
+				return current;
+			}
+		}
+
+		for (var current = b; current != Root; current = ParentOf(current))
+		{
+			if (visited.Contains(current))
+			{
+				return current;
+			}
+		}
+
+		return Root;
 	}
 }
 
-/// <summary>A random graph on which an engine and ELK differ, and the smallest graph it shrank to that still differs.</summary>
-/// <param name="Index">The graph's index in the run, which with the seed makes it again.</param>
-/// <param name="Measure">The first of <see cref="ElkDifferential.Measures"/> the engine fails on the original graph.</param>
-/// <param name="Failure">The comparer's failure on the smallest graph.</param>
+/// <summary>A random graph on which a target and ELK differ, and the smallest graph it shrank to that still differs.</summary>
+/// <param name="Index">The graph's index in the run, which with the seed and the nested share makes it again.</param>
+/// <param name="Measure">The first of the target's measures it fails on the original graph.</param>
+/// <param name="Failure">The failure on the smallest graph.</param>
 /// <param name="Tests">The graphs the shrinking laid out.</param>
 internal sealed record ElkFind(long Index, string Measure, string Failure, ProbeGraph Original, ProbeGraph Smallest, int Tests);
 
-internal sealed record ElkDifferentialRun(long Seed, int Graphs, int Compared, int Refused, IReadOnlyList<ElkFind> Finds);
+/// <param name="Nested">The share of graphs the run gave containers.</param>
+/// <param name="NestedCompared">The compared graphs that have a container.</param>
+internal sealed record ElkDifferentialRun(long Seed, double Nested, int Graphs, int Compared, int NestedCompared, int Refused, IReadOnlyList<ElkFind> Finds);
+
+/// <summary>What a differential run compares with ELK, and how it names a difference.</summary>
+/// <param name="Name">The name the report gives it, such as <c>dagre port</c>.</param>
+/// <param name="Measures">Its measures, in the order a find is named by, with <see cref="ElkDifferential.Error"/> last.</param>
+/// <param name="Difference">The first of the given measures it fails on ELK's record, with its failure, or null.</param>
+internal sealed record ElkDiffTarget(string Name, IReadOnlyList<string> Measures, Func<ElkRecord, IReadOnlyCollection<string>, (string Measure, string Failure)?> Difference)
+{
+	/// <summary>The comparer's measures, in the order a find is named by.</summary>
+	public static readonly IReadOnlyList<string> ComparerMeasures = ["layers", "order", "boxes", "bends"];
+
+	/// <summary>The stages of the layered engine's entries, in the order the engine runs them, then the whole engine.</summary>
+	public static readonly IReadOnlyList<string> Stages = ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", ElkStageComparer.WholeEngine];
+
+	public static ElkDiffTarget Dagre { get; } = Comparer("dagre port", DagreLayout);
+
+	/// <summary>The dagre port's layout of ELK's input graph with mermaid's dagre options for a flowchart.</summary>
+	public static CandidateLayout DagreLayout(ElkInputGraph graph) => DagreOnElkInput.Layout(graph, DagreOnElkInput.FlowchartDefaults);
+
+	/// <summary>A layout of ELK's input graph, scored with <see cref="ElkLayoutComparer"/>.</summary>
+	public static ElkDiffTarget Comparer(string name, Func<ElkInputGraph, CandidateLayout> layout) =>
+		new(name, [.. ComparerMeasures, ElkDifferential.Error], (record, measures) => ComparerDifference(record, layout, measures));
+
+	/// <summary>
+	/// The layered engine's entries of <see cref="ElkEngineEntries"/>, each scored by its stage's measure on an
+	/// <see cref="ElkStageCase"/> of ELK's record, which holds ELK's earlier stages still. A stage names a find, and a
+	/// stage that throws fails its own measure.
+	/// </summary>
+	/// <param name="stage">One stage, such as <c>S5</c>, or null for all.</param>
+	public static ElkDiffTarget Layered(string? stage = null)
+	{
+		var entries = ElkEngineEntries.Entries.Where(e => stage is null || e.Stage == stage).ToList();
+		if (entries.Count == 0)
+		{
+			throw new ArgumentException($"The layered engine has no entry of the stage '{stage}'.", nameof(stage));
+		}
+
+		return StageEntries(stage is null ? "layered engine" : $"layered engine's {stage}", entries);
+	}
+
+	/// <summary>Stage entries, each scored by its stage's measure, a find named by the first stage of <see cref="Stages"/> that fails.</summary>
+	public static ElkDiffTarget StageEntries(string name, IReadOnlyList<ElkStageEntry> entries)
+	{
+		IReadOnlyList<string> stages = [.. Stages.Where(s => entries.Any(e => e.Stage == s))];
+		return new(name, [.. stages, ElkDifferential.Error], (record, measures) => StageDifference(record, entries, stages, measures));
+	}
+
+	/// <summary>The target a command line names: <c>dagre</c>, <c>layered</c> or a stage of the layered engine.</summary>
+	public static ElkDiffTarget Parse(string name) => name switch
+	{
+		"dagre" => Dagre,
+		"layered" => Layered(),
+		_ when Stages.Contains(name) => Layered(name),
+		_ => throw new ArgumentException($"'{name}' is not dagre, layered or one of {string.Join(", ", Stages)}.", nameof(name)),
+	};
+
+	private static (string Measure, string Failure)? ComparerDifference(ElkRecord record, Func<ElkInputGraph, CandidateLayout> engine, IReadOnlyCollection<string> measures)
+	{
+		var graph = new ElkInputGraph(record.Input);
+		CandidateLayout layout;
+		try
+		{
+			layout = engine(graph);
+		}
+		catch (Exception e) when (e is not OutOfMemoryException)
+		{
+			return measures.Contains(ElkDifferential.Error) ? (ElkDifferential.Error, e.GetType().Name + ": " + e.Message) : null;
+		}
+
+		var score = ElkLayoutComparer.Score(graph, ElkLayoutComparer.ElkLayout(record, graph), layout);
+		string?[] failures = [score.LayerFailure, score.OrderFailure, score.BoxFailure, score.BendFailure];
+		for (var i = 0; i < ComparerMeasures.Count; i++)
+		{
+			if (failures[i] is { } failure && measures.Contains(ComparerMeasures[i]))
+			{
+				return (ComparerMeasures[i], failure);
+			}
+		}
+
+		return null;
+	}
+
+	private static (string Measure, string Failure)? StageDifference(
+		ElkRecord record,
+		IReadOnlyList<ElkStageEntry> entries,
+		IReadOnlyList<string> stages,
+		IReadOnlyCollection<string> measures)
+	{
+		ElkStageCase c;
+		try
+		{
+			c = new ElkStageCase("elk-diff", "graph", record);
+		}
+		catch (Exception e) when (e is not OutOfMemoryException)
+		{
+			return measures.Contains(ElkDifferential.Error) ? (ElkDifferential.Error, "ElkStageCase " + e.GetType().Name + ": " + e.Message) : null;
+		}
+
+		foreach (var stage in stages.Where(measures.Contains))
+		{
+			var measure = ElkStageComparer.Measures.First(m => m.Id == stage);
+			foreach (var entry in entries.Where(e => e.Stage == stage))
+			{
+				bool? passed;
+				try
+				{
+					passed = entry.Score(c);
+				}
+				catch (Exception e) when (e is not OutOfMemoryException)
+				{
+					return (stage, $"{measure.Stage}, {entry.Name}, throws {e.GetType().Name}: {e.Message}");
+				}
+
+				if (passed == false)
+				{
+					return (stage, $"{measure.Stage}, {entry.Name}, fails {measure.Measure}{Detail(c, stage)}");
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>The comparer's failure of S5's layout, which says which box differs.</summary>
+	private static string Detail(ElkStageCase c, string stage) =>
+		stage == "S5" && ElkLayoutComparer.Score(c.Graph, c.Elk, ElkEngineEntries.Placed(c)).BoxFailure is { } failure ? ": " + failure : "";
+}
 
 /// <summary>
-/// The differential run of ipjohnson/SplashTheMusical#204: seeded random graphs go to ELK through the probe and to an
-/// engine, <see cref="ElkLayoutComparer"/> scores the engine's layout against ELK's, and each graph they differ on is
-/// shrunk with <see cref="Minimizer.DeltaDebug"/> to the smallest that fails the same measure.
+/// The differential run of ipjohnson/SplashTheMusical#204: seeded random graphs go to ELK through the probe and to a
+/// <see cref="ElkDiffTarget"/>, and each graph they differ on is shrunk with <see cref="Minimizer.DeltaDebug"/> to the
+/// smallest that fails the same measure.
 /// </summary>
 internal static class ElkDifferential
 {
-	/// <summary>The comparer's measures, in the order a find is named by.</summary>
-	public static readonly IReadOnlyList<string> Measures = ["layers", "order", "boxes", "bends"];
-
-	/// <summary>The measure of an engine that throws.</summary>
+	/// <summary>The measure of a target that throws.</summary>
 	public const string Error = "error";
 
 	private static readonly double[] Widths = [60, 80, 100, 120, 152];
@@ -77,11 +377,17 @@ internal static class ElkDifferential
 
 	private static readonly double[] LabelWidths = [30, 50, 80];
 
+	private static readonly double[] TitleWidths = [26.6875, 66.171875, 120.5];
+
+	private static readonly string[] Directions = ["DOWN", "RIGHT", "LEFT", "UP"];
+
 	/// <summary>
 	/// Graph <paramref name="index"/> of a run with <paramref name="seed"/>: 2 to 8 nodes of flowchart sizes, up to two
-	/// more edges than nodes with an occasional self loop or label, laid out down or, one time in four, right.
+	/// more edges than nodes with an occasional self loop or label, laid out down or, one time in four, right. A share
+	/// <paramref name="nested"/> of the graphs then gets <see cref="Nest">containers</see>. The flat graph is drawn
+	/// first, so a graph that stays flat is the same at every share.
 	/// </summary>
-	public static ProbeGraph Generate(long seed, long index)
+	public static ProbeGraph Generate(long seed, long index, double nested = 0)
 	{
 		var random = FuzzRandom.For(seed, index);
 		var direction = random.Next(4) == 0 ? "RIGHT" : "DOWN";
@@ -112,27 +418,93 @@ internal static class ElkDifferential
 				labelled ? 24 : 0));
 		}
 
-		return new ProbeGraph(direction, nodes, edges);
+		var graph = new ProbeGraph(direction, nodes, edges);
+		return nested > 0 && random.Next(1000) < nested * 1000 ? Nest(graph, random) : graph;
 	}
 
+	/// <summary>
+	/// The flat graph with 1 to 3 containers. After the first, each is in the container before it one time in two, in
+	/// another earlier one one time in four and in the root otherwise, so up to three deep. Each holds a leaf
+	/// of its own, and each other leaf goes to the root or a container. One container in two has a direction of its
+	/// own and so <c>SEPARATE_CHILDREN</c>, unless a cross-border edge makes it include its children, and one in eight paints no title. One end in five of an edge moves to a
+	/// container that does not hold its other end. An edge between leaves of different parents crosses a border.
+	/// </summary>
+	private static ProbeGraph Nest(ProbeGraph graph, FuzzRandom random)
+	{
+		var count = graph.Nodes.Count;
+		var containers = new List<ProbeContainer>();
+		var groups = Math.Min(random.Between(1, 3), count);
+		for (var j = 0; j < groups; j++)
+		{
+			var parent = j == 0 ? ProbeGraph.Root : random.Next(4) switch
+			{
+				0 => ProbeGraph.Root,
+				1 => containers[random.Next(j)].Id,
+				_ => containers[j - 1].Id,
+			};
+			containers.Add(new ProbeContainer(
+				"g" + j.ToString(CultureInfo.InvariantCulture),
+				parent,
+				random.Pick(TitleWidths),
+				random.Next(2) == 0 ? random.Pick(Directions) : null,
+				random.Next(8) != 0));
+		}
+
+		var parents = new string?[count];
+		foreach (var container in containers)
+		{
+			var leaf = random.Next(count);
+			while (parents[leaf] is not null)
+			{
+				leaf = (leaf + 1) % count;
+			}
+
+			parents[leaf] = container.Id;
+		}
+
+		var nodes = graph.Nodes.Select((n, i) => n with { Parent = parents[i] ?? (random.Next(groups + 1) is var k && k == groups ? ProbeGraph.Root : containers[k].Id) }).ToList();
+		var nested = graph with { Nodes = nodes, Containers = containers };
+		var edges = graph.Edges.Select(e =>
+		{
+			if (random.Next(5) != 0)
+			{
+				return e;
+			}
+
+			var container = random.Pick(containers).Id;
+			var moveSource = random.Next(2) == 0;
+			var other = moveSource ? e.Target : e.Source;
+			if (other == container || nested.Holds(container, other))
+			{
+				return e;
+			}
+
+			return moveSource ? e with { Source = container } : e with { Target = container };
+		}).ToList();
+		return nested with { Edges = edges };
+	}
+
+	/// <param name="nested">The share of graphs that get containers.</param>
 	/// <param name="elk">ELK's layout of a graph's text, or null when elkjs refuses it.</param>
-	/// <param name="engine">The engine's layout of the input graph the probe gave ELK.</param>
+	/// <param name="target">What is compared with ELK on the input graph the probe gave ELK.</param>
 	/// <param name="measures">The measures a find may fail. A graph that fails only others is not a find.</param>
 	/// <param name="maxTests">The most graphs the shrinking of one find lays out.</param>
 	public static ElkDifferentialRun Run(
 		int graphs,
 		long seed,
+		double nested,
 		Func<string, ElkRecord?> elk,
-		Func<ElkInputGraph, CandidateLayout> engine,
+		ElkDiffTarget target,
 		IReadOnlyCollection<string> measures,
 		int maxTests)
 	{
 		var compared = 0;
+		var nestedCompared = 0;
 		var refused = 0;
 		var finds = new List<ElkFind>();
 		for (long index = 0; index < graphs; index++)
 		{
-			var graph = Generate(seed, index);
+			var graph = Generate(seed, index, nested);
 			if (elk(graph.Text()) is not { } record)
 			{
 				refused++;
@@ -140,61 +512,37 @@ internal static class ElkDifferential
 			}
 
 			compared++;
-			if (Difference(record, engine, measures) is not { } difference)
+			nestedCompared += graph.Nested ? 1 : 0;
+			if (target.Difference(record, measures) is not { } difference)
 			{
 				continue;
 			}
 
-			var smallest = Shrink(graph, difference.Measure, elk, engine, maxTests, out var tests);
-			var failure = elk(smallest.Text()) is { } last && Difference(last, engine, [difference.Measure]) is { } d ? d.Failure : difference.Failure;
+			var smallest = Shrink(graph, difference.Measure, elk, target, maxTests, out var tests);
+			var failure = elk(smallest.Text()) is { } last && target.Difference(last, [difference.Measure]) is { } d ? d.Failure : difference.Failure;
 			finds.Add(new ElkFind(index, difference.Measure, failure, graph, smallest, tests));
 		}
 
-		return new ElkDifferentialRun(seed, graphs, compared, refused, finds);
-	}
-
-	/// <summary>The first of <paramref name="measures"/> the engine fails on ELK's graph, with the comparer's text, or null.</summary>
-	public static (string Measure, string Failure)? Difference(ElkRecord record, Func<ElkInputGraph, CandidateLayout> engine, IReadOnlyCollection<string> measures)
-	{
-		var graph = new ElkInputGraph(record.Input);
-		CandidateLayout layout;
-		try
-		{
-			layout = engine(graph);
-		}
-		catch (Exception e) when (e is not OutOfMemoryException)
-		{
-			return measures.Contains(Error) ? (Error, e.GetType().Name + ": " + e.Message) : null;
-		}
-
-		var score = ElkLayoutComparer.Score(graph, ElkLayoutComparer.ElkLayout(record, graph), layout);
-		string?[] failures = [score.LayerFailure, score.OrderFailure, score.BoxFailure, score.BendFailure];
-		for (var i = 0; i < Measures.Count; i++)
-		{
-			if (failures[i] is { } failure && measures.Contains(Measures[i]))
-			{
-				return (Measures[i], failure);
-			}
-		}
-
-		return null;
+		return new ElkDifferentialRun(seed, nested, graphs, compared, nestedCompared, refused, finds);
 	}
 
 	/// <summary>
-	/// The smallest graph that still fails <paramref name="measure"/>: edges, then nodes with their edges, then labels
-	/// are removed, and a right layout is tried down, until a round removes nothing or the tests run out.
+	/// The smallest graph that still fails <paramref name="measure"/>: edges, then containers, whose children move to
+	/// their parent, then leaves with their edges and the containers they leave empty, then labels and container
+	/// directions are removed, and a right layout is tried down, until a round removes nothing or the tests run out. A
+	/// container stays only when the difference needs it.
 	/// </summary>
 	public static ProbeGraph Shrink(
 		ProbeGraph graph,
 		string measure,
 		Func<string, ElkRecord?> elk,
-		Func<ElkInputGraph, CandidateLayout> engine,
+		ElkDiffTarget target,
 		int maxTests,
 		out int tests)
 	{
 		var used = 0;
 		bool Keeps(ProbeGraph candidate) =>
-			candidate.Nodes.Count > 0 && elk(candidate.Text()) is { } record && Difference(record, engine, [measure])?.Measure == measure;
+			candidate.Nodes.Count > 0 && elk(candidate.Text()) is { } record && target.Difference(record, [measure])?.Measure == measure;
 
 		List<T> Reduce<T>(List<T> units, Func<List<T>, ProbeGraph> make)
 		{
@@ -218,10 +566,14 @@ internal static class ElkDifferential
 			var current = graph;
 			var edges = Reduce([.. current.Edges], e => current with { Edges = e });
 			graph = current = current with { Edges = edges };
+			var containers = Reduce([.. current.Containers], current.WithContainers);
+			graph = current = current.WithContainers(containers);
 			var nodes = Reduce([.. current.Nodes], current.WithNodes);
 			graph = current = current.WithNodes(nodes);
 			var labelled = Reduce([.. current.Edges.Where(e => e.LabelWidth > 0).Select(e => e.Id)], ids => Unlabelled(current, ids));
 			graph = current = Unlabelled(current, labelled);
+			var directed = Reduce([.. current.Containers.Where(c => c.Direction is not null).Select(c => c.Id)], ids => Undirected(current, ids));
+			graph = current = Undirected(current, directed);
 			if (current.Direction != "DOWN" && used < maxTests)
 			{
 				used++;
@@ -246,6 +598,12 @@ internal static class ElkDifferential
 	{
 		Edges = [.. graph.Edges.Select(e => e.LabelWidth > 0 && !labelled.Contains(e.Id) ? e with { LabelWidth = 0, LabelHeight = 0 } : e)],
 	};
+
+	/// <summary>The graph with a direction only on the containers of <paramref name="directed"/>.</summary>
+	private static ProbeGraph Undirected(ProbeGraph graph, List<string> directed) => graph with
+	{
+		Containers = [.. graph.Containers.Select(c => c.Direction is not null && !directed.Contains(c.Id) ? c with { Direction = null } : c)],
+	};
 }
 
 /// <summary>Writes a differential run's report and the smallest graph of each find.</summary>
@@ -259,9 +617,9 @@ internal static class ElkDifferentialReport
 
 	/// <summary>The text of a find's graph file: a comment that says where it came from, and the graph.</summary>
 	public static string FindText(ElkDifferentialRun run, ElkFind find) =>
-		string.Create(CultureInfo.InvariantCulture, $"# elk-diff seed {run.Seed} graph {find.Index}: {find.Measure}: {find.Failure}\n") + find.Smallest.Text();
+		string.Create(CultureInfo.InvariantCulture, $"# elk-diff seed {run.Seed} nested {run.Nested} graph {find.Index}: {find.Measure}: {find.Failure}\n") + find.Smallest.Text();
 
-	public static void Write(string folder, ElkDifferentialRun run, string engine)
+	public static void Write(string folder, ElkDifferentialRun run, ElkDiffTarget target)
 	{
 		Directory.CreateDirectory(folder);
 		foreach (var find in run.Finds)
@@ -271,22 +629,30 @@ internal static class ElkDifferentialReport
 			File.WriteAllText(path, FindText(run, find));
 		}
 
-		File.WriteAllText(Path.Combine(folder, ReportFile), Render(run, engine));
+		File.WriteAllText(Path.Combine(folder, ReportFile), Render(run, target));
 	}
 
 	/// <summary>
-	/// The report: the run's counts, then each distinct smallest graph once with the graphs it came from, by measure.
+	/// The report: the run's counts, then each distinct smallest graph once with the graphs it came from, by measure,
+	/// the nested ones first and the smallest first.
 	/// </summary>
-	public static string Render(ElkDifferentialRun run, string engine)
+	public static string Render(ElkDifferentialRun run, ElkDiffTarget target)
 	{
 		var text = new StringBuilder();
+		var nestedFinds = run.Finds.Count(f => f.Original.Nested);
+		var keptNested = run.Finds.Count(f => f.Smallest.Nested);
 		text.Append("# ELK differential run\n\n");
-		text.Append(CultureInfo.InvariantCulture, $"Seed {run.Seed}: {run.Graphs} random graphs, {run.Compared} laid out by ELK and {run.Refused} refused by elkjs. ");
-		text.Append(CultureInfo.InvariantCulture, $"The {engine} differs from ELK on {run.Finds.Count} of them, which shrink to {Distinct(run).Count()} distinct graphs.\n");
+		text.Append(CultureInfo.InvariantCulture, $"Seed {run.Seed}, nested share {run.Nested}: {run.Graphs} random graphs, {run.Compared} laid out by ELK and {run.Refused} refused by elkjs. ");
+		text.Append(CultureInfo.InvariantCulture, $"The {target.Name} differs from ELK on {run.Finds.Count} of them, which shrink to {Distinct(run).Count()} distinct graphs.\n");
+		text.Append(CultureInfo.InvariantCulture, $"Of the compared graphs {run.NestedCompared} have a container. The {target.Name} differs on {nestedFinds} of those, and {keptNested} finds shrink to a graph that still has one.\n");
 		text.Append("Each graph below is a graph file of `node tools/oracle/elk-probe.mjs`.\n");
-		foreach (var measure in ElkDifferential.Measures.Append(ElkDifferential.Error))
+		foreach (var measure in target.Measures)
 		{
-			var groups = Distinct(run).Where(g => g.First().Measure == measure).ToList();
+			var groups = Distinct(run)
+				.Where(g => g.First().Measure == measure)
+				.OrderBy(g => g.First().Smallest.Nested ? 0 : 1)
+				.ThenBy(g => g.First().Smallest.Nodes.Count + g.First().Smallest.Edges.Count + g.First().Smallest.Containers.Count)
+				.ToList();
 			if (groups.Count == 0)
 			{
 				continue;
@@ -297,14 +663,18 @@ internal static class ElkDifferentialReport
 			{
 				var first = group.First();
 				var indexes = string.Join(", ", group.Select(f => f.Index.ToString(CultureInfo.InvariantCulture)));
-				text.Append(CultureInfo.InvariantCulture, $"\n{first.Failure}. From graph {indexes}, shrunk from {first.Original.Nodes.Count} nodes and {first.Original.Edges.Count} edges ");
-				text.Append(CultureInfo.InvariantCulture, $"to {first.Smallest.Nodes.Count} and {first.Smallest.Edges.Count} in {first.Tests} tests, `{FindFile(first).Replace('\\', '/')}`:\n\n");
+				text.Append(CultureInfo.InvariantCulture, $"\n{first.Failure}. From graph {indexes}, shrunk from {Size(first.Original)} ");
+				text.Append(CultureInfo.InvariantCulture, $"to {Size(first.Smallest)} in {first.Tests} tests, `{FindFile(first).Replace('\\', '/')}`:\n\n");
 				text.Append("```text\n").Append(first.Smallest.Text()).Append("```\n");
 			}
 		}
 
 		return text.ToString();
 	}
+
+	private static string Size(ProbeGraph graph) => string.Create(
+		CultureInfo.InvariantCulture,
+		$"{graph.Nodes.Count} nodes, {graph.Edges.Count} edges and {graph.Containers.Count} containers");
 
 	private static IEnumerable<IGrouping<string, ElkFind>> Distinct(ElkDifferentialRun run) =>
 		run.Finds.GroupBy(f => f.Measure + "\n" + f.Smallest.Text(), StringComparer.Ordinal);

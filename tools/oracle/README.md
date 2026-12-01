@@ -382,7 +382,7 @@ corpus files it rewrote as its `oracle-corpus` artifact, whose files can be comm
 
 ```bash
 mise run elk-probe [options] <graph file>   # node tools/oracle/elk-probe.mjs [options] <graph file>
-mise run elk-diff [graphs] [seed]           # the differential run, output in .artifacts/elk-diff
+mise run elk-diff [graphs] [seed] [--engine <target>] [--nested <share>]  # the differential run, output in .artifacts/elk-diff
 node tools/oracle/elk-probe.mjs --help
 ```
 
@@ -425,27 +425,52 @@ recordings, the pins, the defaults, the help, the errors and the serve mode.
 
 ### The differential run
 
-`ElkDifferentialTests.RunsWhenAsked` in `tests/SplashTheMusical.Conformance`, which `mise run elk-diff` runs, feeds
-seeded random graphs to the probe and to the dagre port. `ElkDifferential.Generate` makes graph `i` of seed `s` from
-`FuzzRandom.For(s, i)`: 2 to 8 nodes of flowchart sizes, up to two more edges than nodes with an occasional self loop
-or label, laid out down or right. The probe gives each mermaid's flowchart options. `DagreOnElkInput` lays out the
-graph ELK was given with mermaid's dagre options for a flowchart, as `docs/layered-layout/baseline.md` does, and
-`ElkLayoutComparer` scores it against ELK's result.
+```bash
+mise run elk-diff 200 1                          # the dagre port, half the graphs nested
+mise run elk-diff 200 1 --engine layered --nested 1   # every stage of the layered engine, every graph nested
+mise run elk-diff 200 1 --engine S5 --nested 0   # the engine's S5 on the flat graphs alone
+```
 
-A graph the dagre port fails a measure on is a find, named by the first measure it fails: `layers`, `order`, `boxes`
-or `bends`, or `error` when the port throws. The run shrinks it with `Minimizer.DeltaDebug`: edges, then nodes with their
-edges, then labels, then a right layout to down, while the same measure still fails. These variables set the run:
+`ElkDifferentialTests.RunsWhenAsked` in `tests/SplashTheMusical.Conformance`, which `mise run elk-diff` runs, feeds
+seeded random graphs to the probe and to an `ElkDiffTarget`. `ElkDifferential.Generate` makes graph `i` of seed `s` from
+`FuzzRandom.For(s, i)`: 2 to 8 nodes of flowchart sizes, up to two more edges than nodes with an occasional self loop
+or label, laid out down or right. The probe gives each mermaid's flowchart options.
+
+A share of the graphs, `--nested`, then gets 1 to 3 containers, each in the root or an earlier container, most often the one before it, so up to
+three deep. Each container holds a leaf of its own and gets the options mermaid's `buildSubgraphLayoutOptions` gives a
+flowchart subgraph: `elk.padding` of 24, `nodeSize.minimum` of its title width and 8 for the seven in eight that paint a
+title, and for one in two `elk.direction` and `SEPARATE_CHILDREN`. One end in five of an edge moves to a container
+that does not hold the other end, and an edge between leaves of different parents crosses a border. As mermaid's
+`configureCrossHierarchyEdges` does, each end of an edge between different parents, and its containers up to the
+common one, get `elk.hierarchyHandling` `INCLUDE_CHILDREN`. The nested part is drawn after the flat graph, so a graph
+that stays flat is the one the seed gave before nested graphs were added, at every share.
+
+`--engine` names the target. `dagre`, the default, is `DagreOnElkInput`, which lays out the graph ELK was given with
+mermaid's dagre options for a flowchart, as `docs/layered-layout/baseline.md` does, scored with `ElkLayoutComparer`
+against ELK's result. Its finds are named by the first measure the port fails: `layers`, `order`, `boxes` or `bends`, or
+`error` when the port throws. `layered` scores each stage entry of `ElkEngineEntries` with its measure on an
+`ElkStageCase` of ELK's result, which holds ELK's earlier stages still, as `docs/layered-layout/stages` does. Its finds
+are named by the first stage that fails, from `S0` to `S8` and `E`, a stage that throws fails its own measure, and
+`error` is a result `ElkStageCase` cannot read. A stage id such as `S5` scores that stage alone.
+
+The run shrinks a find with `Minimizer.DeltaDebug`: edges, then containers, whose children move to their parent and
+whose edges go, then nodes with their edges and the containers they leave empty, then labels, then container
+directions, then a right layout to down, while the same measure still fails. A container stays only when the
+difference needs it. These variables set the run:
 
 | Variable | Default | What it sets |
 |---|---|---|
 | `STM_ELK_DIFF_GRAPHS` | none, the test does nothing | Random graphs |
 | `STM_ELK_DIFF_SEED` | 1 | The seed |
-| `STM_ELK_DIFF_MEASURES` | all five | A comma-separated list of the measures a find may fail |
+| `STM_ELK_DIFF_NESTED` | 0.5 | The share of graphs that get containers, `--nested` |
+| `STM_ELK_DIFF_ENGINE` | `dagre` | The target, `--engine`: `dagre`, `layered` or a stage |
+| `STM_ELK_DIFF_MEASURES` | all of the target's | A comma-separated list of the measures a find may fail |
 | `STM_ELK_DIFF_TESTS` | 400 | The most graphs the shrinking of one find lays out |
 | `STM_ELK_DIFF_DIR` | `.artifacts/elk-diff` | The folder of the report and the finds |
 
-The run prints each distinct smallest graph and writes `report.md` with the graphs by measure, and each find's smallest
-graph as `finds/<measure>/<index>.txt`, a graph file of the probe.
+The run prints each distinct smallest graph and writes `report.md` with the counts of nested graphs, of the finds on
+them and of those that shrink to a graph with a container, then the graphs by measure, nested and smallest first, and
+each find's smallest graph as `finds/<measure>/<index>.txt`, a graph file of the probe.
 
 ## Theme variables
 

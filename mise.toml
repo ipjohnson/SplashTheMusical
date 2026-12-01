@@ -117,14 +117,16 @@ run = [
 ]
 
 [tasks.elk-diff]
-description = "Feed seeded random graphs to ELK and the dagre port, and write the smallest graph of each difference to .artifacts/elk-diff"
+description = "Feed seeded random graphs, flat and nested, to ELK and to the dagre port or the layered engine's stages, and write the smallest graph of each difference to .artifacts/elk-diff"
 usage = '''
 arg "[graphs]" help="Random graphs" default="200"
-arg "[seed]" help="The seed. A find is reproducible from the seed and its index" default="1"
+arg "[seed]" help="The seed. A find is reproducible from the seed, the nested share and its index" default="1"
+flag "--engine <engine>" help="dagre for the dagre port, layered for every stage of the layered engine, or one stage such as S5" default="dagre"
+flag "--nested <share>" help="The share of graphs that get containers, from 0 to 1. A graph that stays flat is the same at every share" default="0.5"
 '''
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'STM_ELK_DIFF_GRAPHS="${usage_graphs}" STM_ELK_DIFF_SEED="${usage_seed}" dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkDifferentialTests/RunsWhenAsked" --output Detailed',
+  'STM_ELK_DIFF_GRAPHS="${usage_graphs}" STM_ELK_DIFF_SEED="${usage_seed}" STM_ELK_DIFF_ENGINE="${usage_engine}" STM_ELK_DIFF_NESTED="${usage_nested}" dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkDifferentialTests/RunsWhenAsked" --output Detailed',
 ]
 
 [tasks.stages]
