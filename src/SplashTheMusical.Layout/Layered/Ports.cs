@@ -30,9 +30,25 @@ internal static class Ports
 		{
 			if (!vertices.IsDummy[v])
 			{
-				Spread(vertices, vertices.Down[v], v, l => l.Lower, (l, o) => l.UpperOffset = o);
-				Spread(vertices, vertices.Up[v], v, l => l.Upper, (l, o) => l.LowerOffset = o);
+				Spread(vertices, vertices.Down[v], v, upper: true);
+				Spread(vertices, vertices.Up[v], v, upper: false);
 			}
+		}
+	}
+
+	/// <summary>The place of the link's other end in its layer.</summary>
+	private static int OtherPosition(Placement.Vertices vertices, Placement.Link link, bool upper) =>
+		vertices.Position[upper ? link.Lower : link.Upper];
+
+	private static void Set(Placement.Link link, bool upper, double offset)
+	{
+		if (upper)
+		{
+			link.UpperOffset = offset;
+		}
+		else
+		{
+			link.LowerOffset = offset;
 		}
 	}
 
@@ -44,7 +60,8 @@ internal static class Ports
 	/// show both, as in <c>state/docs-stateDiagram-001</c>. Ends whose other ends tie go in edge order, or in its reverse
 	/// without <see cref="LayeredGraph.ModelOrder"/>.
 	/// </summary>
-	private static void Spread(Placement.Vertices vertices, List<int>? side, int v, Func<Placement.Link, int> other, Action<Placement.Link, double> set)
+	/// <param name="upper">Whether the side is the one the links leave from, so that each link's other end is its lower one.</param>
+	private static void Spread(Placement.Vertices vertices, List<int>? side, int v, bool upper)
 	{
 		if (side is not { Count: > 0 })
 		{
@@ -53,18 +70,33 @@ internal static class Ports
 
 		var links = vertices.Links;
 		var sign = vertices.ModelOrder ? 1 : -1;
-		var sorted = side.OrderBy(l => vertices.Position[other(links[l])]).ThenBy(l => sign * links[l].Edge).ToList();
 		var across = vertices.Across[v];
-		if (sorted.Count == 1)
+		if (side.Count == 1)
 		{
-			set(links[sorted[0]], Math.Max(0, (vertices.PortInset - across) / 2));
+			Set(links[side[0]], upper, Math.Max(0, (vertices.PortInset - across) / 2));
 			return;
 		}
 
-		var gap = (across - vertices.PortInset) / (sorted.Count + 1);
-		for (var i = 0; i < sorted.Count; i++)
+		// A stable sort by the place of the other end, then by the edge's index times the sign.
+		var sorted = vertices.PortOrder(side.Count);
+		for (var i = 0; i < side.Count; i++)
 		{
-			set(links[sorted[i]], (vertices.PortInset / 2) + ((i + 1) * gap) - (across / 2));
+			var (link, place, edge) = (side[i], OtherPosition(vertices, links[side[i]], upper), sign * links[side[i]].Edge);
+			var j = i - 1;
+			while (j >= 0 && (OtherPosition(vertices, links[sorted[j]], upper) > place
+				|| (OtherPosition(vertices, links[sorted[j]], upper) == place && sign * links[sorted[j]].Edge > edge)))
+			{
+				sorted[j + 1] = sorted[j];
+				j--;
+			}
+
+			sorted[j + 1] = link;
+		}
+
+		var gap = (across - vertices.PortInset) / (side.Count + 1);
+		for (var i = 0; i < side.Count; i++)
+		{
+			Set(links[sorted[i]], upper, (vertices.PortInset / 2) + ((i + 1) * gap) - (across / 2));
 		}
 	}
 }

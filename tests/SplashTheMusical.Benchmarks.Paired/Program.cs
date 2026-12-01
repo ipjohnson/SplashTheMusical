@@ -8,6 +8,16 @@ if (args is ["layout", .. var layout])
 	return LayoutPairs.Run(layout);
 }
 
+if (args is ["stages", .. var stageCases])
+{
+	return StageBytes.Run(stageCases);
+}
+
+if (args is ["dump", .. var dumpFile])
+{
+	return LayoutDump.Run(dumpFile);
+}
+
 // Prints one tab-separated line per case/stage: the parameter, the rounds, the calls per round and side, STM's and
 // Mermaider's median ns per call, and the median ratio of STM's time to Mermaider's.
 var warmup = TimeSpan.FromMilliseconds(500);

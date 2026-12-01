@@ -24,9 +24,11 @@ internal static class Labels
 	/// </summary>
 	public static void Run(LayeredGraph graph, Placement.Geometry geometry)
 	{
+		var buffers = graph.Buffers;
 		var vertices = geometry.Vertices;
 		var horizontal = geometry.Direction is LayeredDirection.Right or LayeredDirection.Left;
-		var layerOf = new Dictionary<int, int>();
+		var layerOf = LayeredScratch.Sized(ref buffers.LayerOf, vertices.Count);
+		Array.Fill(layerOf, -1, 0, vertices.Count);
 		for (var i = 0; i < geometry.Layers.Count; i++)
 		{
 			foreach (var v in geometry.Layers[i])
@@ -35,10 +37,13 @@ internal static class Labels
 			}
 		}
 
-		var ends = new Dictionary<(int Node, int Outward), List<(LayeredBox[] Boxes, int Index, double End, double Side, LayeredLabel Label)>>();
-		var routed = new List<(LayeredGraphEdge Edge, LayeredBox[] Boxes)>();
-		foreach (var edge in graph.Edges)
+		var ends = buffers.Ends;
+		var routed = buffers.Routed;
+		ends.Clear();
+		routed.Clear();
+		for (var e = 0; e < graph.Edges.Count; e++)
 		{
+			var edge = graph.Edges[e];
 			if (edge.Route is not { } route || SelfLoops.IsLoop(edge) || edge.Labels.Count == 0)
 			{
 				continue;
@@ -55,7 +60,7 @@ internal static class Labels
 					continue;
 				}
 
-				if (label.Placement == LabelPlacement.Center && dummy is { } v && layerOf.TryGetValue(v, out var layer))
+				if (label.Placement == LabelPlacement.Center && dummy is { } v && layerOf[v] is var layer and >= 0)
 				{
 					var along = Centred(geometry.Spans[layer], vertices.Along[v]);
 					var start = geometry.Centre[v] - BeforeRun(vertices.Across[v], horizontal);
@@ -75,22 +80,49 @@ internal static class Labels
 					var (endAcross, endAlong) = horizontal ? (end.Y, end.X) : (end.X, end.Y);
 					var nextAlong = horizontal ? next.X : next.Y;
 					var outward = nextAlong >= endAlong ? 1 : -1;
-					var key = (head ? edge.Target : edge.Source, outward);
-					(ends.TryGetValue(key, out var list) ? list : ends[key] = []).Add((boxes, i, endAcross, endAlong, label));
+					ends.Add(((head ? edge.Target : edge.Source, outward), boxes, i, endAcross, endAlong, label));
 				}
 			}
 		}
 
-		foreach (var ((_, outward), list) in ends)
+		// The end labels of each node's side, the sides in the order of their first label, as a dictionary of lists keeps them.
+		var done = LayeredScratch.Cleared(ref buffers.EndLabelDone, ends.Count);
+		for (var s = 0; s < ends.Count; s++)
 		{
-			var offsets = Stack([.. list.Select(l => (l.End + EndAcross, horizontal ? l.Label.Height : l.Label.Width, horizontal ? l.Label.Width : l.Label.Height))]);
-			for (var j = 0; j < list.Count; j++)
+			if (done[s])
 			{
-				var (boxes, index, end, side, label) = list[j];
+				continue;
+			}
+
+			var key = ends[s].Key;
+			var count = 0;
+			for (var l = s; l < ends.Count; l++)
+			{
+				if (ends[l].Key == key)
+				{
+					var label = ends[l].Label;
+					LayeredScratch.Grown(ref buffers.StackItems, count + 1)[count++] =
+						(ends[l].End + EndAcross, horizontal ? label.Height : label.Width, horizontal ? label.Width : label.Height);
+				}
+			}
+
+			var offsets = LayeredScratch.Sized(ref buffers.StackOffsets, count).AsSpan(0, count);
+			Stack(buffers.StackItems.AsSpan(0, count), offsets);
+			var j = 0;
+			for (var l = s; l < ends.Count; l++)
+			{
+				if (ends[l].Key != key)
+				{
+					continue;
+				}
+
+				done[l] = true;
+				var (_, boxes, index, end, side, label) = ends[l];
 				var length = horizontal ? label.Width : label.Height;
-				var along = outward > 0 ? side + offsets[j] : side - offsets[j] - length;
+				var along = key.Outward > 0 ? side + offsets[j] : side - offsets[j] - length;
 				var across = end + EndAcross;
 				boxes[index] = horizontal ? new LayeredBox(along, across, label.Width, label.Height) : new LayeredBox(across, along, label.Width, label.Height);
+				j++;
 			}
 		}
 
@@ -98,6 +130,9 @@ internal static class Labels
 		{
 			edge.Route = edge.Route! with { Labels = boxes };
 		}
+
+		ends.Clear();
+		routed.Clear();
 	}
 
 	/// <summary>
@@ -110,7 +145,14 @@ internal static class Labels
 	public static double[] Stack(IReadOnlyList<(double Start, double Size, double Length)> labels)
 	{
 		var offsets = new double[labels.Count];
-		for (var i = 0; i < labels.Count; i++)
+		Stack([.. labels], offsets);
+		return offsets;
+	}
+
+	/// <summary><see cref="Stack(IReadOnlyList{ValueTuple{double, double, double}})"/> into <paramref name="offsets"/>.</summary>
+	public static void Stack(ReadOnlySpan<(double Start, double Size, double Length)> labels, Span<double> offsets)
+	{
+		for (var i = 0; i < labels.Length; i++)
 		{
 			offsets[i] = Placement.EndLabelSpacing;
 			var moved = true;
@@ -129,8 +171,6 @@ internal static class Labels
 				}
 			}
 		}
-
-		return offsets;
 	}
 
 	/// <summary>
