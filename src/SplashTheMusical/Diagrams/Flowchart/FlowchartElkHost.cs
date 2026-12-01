@@ -1,0 +1,341 @@
+using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Parsing;
+using SplashTheMusical.Rendering.Shapes;
+
+namespace SplashTheMusical.Diagrams.Flowchart;
+
+internal sealed partial class FlowchartElk
+{
+	/// <summary>How many points of its outline a node that is not a box gives a host engine.</summary>
+	private const int OutlinePoints = 24;
+
+	/// <summary>
+	/// Lays out the nodes and edges with a host's engine and draws the result: the graph <see cref="Input"/> builds for
+	/// ELK layered, as a <see cref="LayoutGraph"/>, laid out by <paramref name="engine"/> and drawn by
+	/// <see cref="DrawPlaced"/> with the painter's shapes, markers and labels.
+	/// </summary>
+	/// <exception cref="MermaidParseException">A group holds itself.</exception>
+	/// <exception cref="InvalidOperationException">The engine wrote a value that is not finite.</exception>
+	public FlowchartDrawing LayOutWith(
+		ILayoutEngine engine,
+		List<FlowNode> nodes,
+		List<FlowEdge> edges,
+		string direction,
+		double nodeSpacing,
+		double rankSpacing,
+		FlowchartDagre painter,
+		DiagramRenderContext context)
+	{
+		if (HasParentCycle(nodes))
+		{
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, $"A group holds itself, so the layout {engine.Name} cannot lay out the diagram.", 0, 0));
+		}
+
+		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
+		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing);
+		ResourceGuard.NodesAfterLayout(host.Nodes.Count + host.Groups.Count + 1, context.Limits);
+		Call(engine, host, context.Checkpoint);
+		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups), painter);
+	}
+
+	/// <summary>Whether a node is its own ancestor through the nodes' <see cref="FlowNode.ParentId"/>.</summary>
+	internal static bool HasParentCycle(List<FlowNode> nodes)
+	{
+		var parents = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			if (!string.IsNullOrEmpty(node.ParentId))
+			{
+				parents.TryAdd(node.Id, node.ParentId);
+			}
+		}
+
+		foreach (var node in nodes)
+		{
+			var steps = 0;
+			for (var id = node.ParentId; !string.IsNullOrEmpty(id); id = parents.GetValueOrDefault(id))
+			{
+				if (++steps > parents.Count)
+				{
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>
+	private static void Call(ILayoutEngine engine, LayoutGraph graph, Checkpoint checkpoint)
+	{
+		checkpoint.Check();
+		using (var deadline = checkpoint.DeadlineSource())
+		{
+			try
+			{
+				engine.Layout(graph, deadline?.Token ?? checkpoint.CancellationToken);
+			}
+			catch (OperationCanceledException) when (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
+			{
+				checkpoint.ThrowDeadline();
+			}
+		}
+
+		checkpoint.Check();
+	}
+
+	/// <summary>The graph as a host engine gets it, and the id of each group by its index.</summary>
+	private static (LayoutGraph Graph, Dictionary<string, int> Groups) HostGraph(ElkGraph graph, string direction, double nodeSpacing, double rankSpacing)
+	{
+		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing };
+		var nodes = new Dictionary<string, int>(StringComparer.Ordinal);
+		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
+		AddHostChildren(graph.Root, -1, host, nodes, groups);
+		foreach (var edge in graph.Edges)
+		{
+			// The input step reverses some edges for ELK. The host gets each edge as the diagram gives it.
+			var (start, end) = edge.LayoutReversed ? (edge.Target, edge.Source) : (edge.Source, edge.Target);
+			var labels = new List<LayoutLabel>(edge.Labels.Count);
+			foreach (var label in edge.Labels)
+			{
+				labels.Add(new LayoutLabel { Placement = HostPlacement(label), Width = label.Width, Height = label.Height });
+			}
+
+			host.Edges.Add(new LayoutEdge
+			{
+				Id = edge.Id,
+				Source = nodes.GetValueOrDefault(start, -1),
+				Target = nodes.GetValueOrDefault(end, -1),
+				SourceGroup = groups.GetValueOrDefault(start, -1),
+				TargetGroup = groups.GetValueOrDefault(end, -1),
+				MinLength = edge.Edge.MinLen,
+				Invisible = edge.Edge.Stroke == FlowchartStroke.Invisible,
+				Labels = labels,
+			});
+		}
+
+		return (host, groups);
+	}
+
+	private static void AddHostChildren(ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups)
+	{
+		var firstRank = -1;
+		foreach (var child in parent.Children ?? [])
+		{
+			var node = child.Node!;
+			if (node.IsGroup)
+			{
+				var (labelWidth, labelHeight) = PaintsTitle(node.Shape) ? LabelData(node) : (0, 0);
+				var index = host.Groups.Count;
+				host.Groups.Add(new LayoutGroup
+				{
+					Id = child.Id,
+					Group = group,
+					LabelWidth = labelWidth,
+					LabelHeight = labelHeight,
+					Padding = SubgraphPaddingValue,
+					Direction = string.IsNullOrEmpty(node.Dir) ? null : HostDirection(node.Dir),
+				});
+				groups[child.Id] = index;
+				if (group >= 0)
+				{
+					host.Groups[group].Groups.Add(index);
+				}
+
+				AddHostChildren(child, index, host, nodes, groups);
+			}
+			else
+			{
+				var index = host.Nodes.Count;
+				host.Nodes.Add(new LayoutNode { Id = child.Id, Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
+				nodes[child.Id] = index;
+				if (group >= 0)
+				{
+					host.Groups[group].Nodes.Add(index);
+				}
+
+				if (Option(child.LayoutOptions, "elk.layered.layering.layerConstraint") == "FIRST")
+				{
+					if (firstRank >= 0)
+					{
+						host.SameRank.Add(new LayoutNodePair(firstRank, index));
+					}
+
+					firstRank = index;
+				}
+			}
+		}
+	}
+
+	/// <summary>The node's outline around its centre, where the shape's intersect meets rays from the centre, or null for a box.</summary>
+	private static LayoutPoint[]? Outline(FlowNode node)
+	{
+		if (node.Geometry is not { } geometry || ReferenceEquals(geometry.Intersect, ShapeIntersect.Rect))
+		{
+			return null;
+		}
+
+		var reach = geometry.Width + geometry.Height + 1;
+		var points = new LayoutPoint[OutlinePoints];
+		for (var i = 0; i < points.Length; i++)
+		{
+			var angle = 2 * Math.PI * i / points.Length;
+			var point = geometry.IntersectFrom(new ShapePoint(0, 0), new ShapePoint(reach * Math.Cos(angle), reach * Math.Sin(angle)));
+			if (!double.IsFinite(point.X) || !double.IsFinite(point.Y))
+			{
+				return null;
+			}
+
+			points[i] = new LayoutPoint(point.X, point.Y);
+		}
+
+		return points;
+	}
+
+	private static LayoutDirection HostDirection(string direction) => direction switch
+	{
+		"BT" => LayoutDirection.BottomToTop,
+		"LR" => LayoutDirection.LeftToRight,
+		"RL" => LayoutDirection.RightToLeft,
+		_ => LayoutDirection.TopToBottom,
+	};
+
+	private static LayoutLabelPlacement HostPlacement(ElkGraphLabel label)
+	{
+		foreach (var (key, value) in label.LayoutOptions)
+		{
+			if (key == "edgeLabels.placement")
+			{
+				return value switch
+				{
+					"HEAD" => LayoutLabelPlacement.Head,
+					"TAIL" => LayoutLabelPlacement.Tail,
+					_ => LayoutLabelPlacement.Center,
+				};
+			}
+		}
+
+		return LayoutLabelPlacement.Center;
+	}
+
+	/// <summary>
+	/// The engine's layout in the layered engine's shape, which <see cref="DrawPlaced"/> reads: each box from its
+	/// parent's corner, and each route and its labels from the corner of its ends' lowest common group, as ELK gives them.
+	/// </summary>
+	private static LayeredLayout HostResult(string name, ElkGraph graph, LayoutGraph host, Dictionary<string, int> groups)
+	{
+		if (host.Nodes.Count != graph.Nodes.Count - groups.Count || host.Groups.Count != groups.Count || host.Edges.Count != graph.Edges.Count)
+		{
+			throw new InvalidOperationException($"The layout engine {name} added or removed nodes, groups or edges of the graph.");
+		}
+
+		Finite(name, host.Width, host.Height, "the graph's size");
+		var corners = new LayeredPoint[host.Groups.Count];
+		for (var i = 0; i < corners.Length; i++)
+		{
+			var group = host.Groups[i];
+			Finite(name, group.X, group.Y, "the group " + group.Id);
+			Finite(name, group.Width, group.Height, "the group " + group.Id);
+			corners[i] = new LayeredPoint(group.X - (group.Width / 2), group.Y - (group.Height / 2));
+		}
+
+		var boxes = new Dictionary<string, LayeredBox>(StringComparer.Ordinal) { [RootId] = new LayeredBox(0, 0, host.Width, host.Height) };
+		for (var i = 0; i < corners.Length; i++)
+		{
+			var group = host.Groups[i];
+			var parent = group.Group >= 0 ? corners[group.Group] : default;
+			boxes[group.Id] = new LayeredBox(corners[i].X - parent.X, corners[i].Y - parent.Y, group.Width, group.Height);
+		}
+
+		foreach (var node in host.Nodes)
+		{
+			Finite(name, node.X, node.Y, "the node " + node.Id);
+			var parent = node.Group >= 0 ? corners[node.Group] : default;
+			boxes[node.Id] = new LayeredBox(node.X - (node.Width / 2) - parent.X, node.Y - (node.Height / 2) - parent.Y, node.Width, node.Height);
+		}
+
+		var routes = new Dictionary<string, LayeredRoute>(StringComparer.Ordinal);
+		for (var i = 0; i < graph.Edges.Count; i++)
+		{
+			var elk = graph.Edges[i];
+			var edge = host.Edges[i];
+			var container = CommonAncestor(elk.Edge.Start, elk.Edge.End, graph.ParentById);
+			var origin = groups.TryGetValue(container, out var index) ? corners[index] : default;
+			foreach (var point in edge.Points)
+			{
+				Finite(name, point.X, point.Y, "the edge " + edge.Id);
+			}
+
+			// The output step runs a route from its source's centre to its target's centre and clips it at their
+			// borders, so the points the route has inside its ends are left out.
+			var first = 0;
+			var last = edge.Points.Count - 1;
+			var source = EndBox(host, edge.Source, edge.SourceGroup);
+			var target = EndBox(host, edge.Target, edge.TargetGroup);
+			while (first <= last && Inside(source, edge.Points[first]))
+			{
+				first++;
+			}
+
+			while (last >= first && Inside(target, edge.Points[last]))
+			{
+				last--;
+			}
+
+			var points = new LayeredPoint[last - first + 1];
+			for (var j = 0; j < points.Length; j++)
+			{
+				var point = edge.Points[first + j];
+				points[j] = new LayeredPoint(point.X - origin.X, point.Y - origin.Y);
+			}
+
+			// The output step reverses the route of an edge the input step reversed.
+			if (elk.LayoutReversed)
+			{
+				Array.Reverse(points);
+			}
+
+			var labels = new LayeredBox[edge.Labels.Count];
+			for (var j = 0; j < labels.Length; j++)
+			{
+				var label = edge.Labels[j];
+				Finite(name, label.X, label.Y, "a label of the edge " + edge.Id);
+				labels[j] = new LayeredBox(label.X - (label.Width / 2) - origin.X, label.Y - (label.Height / 2) - origin.Y, label.Width, label.Height);
+			}
+
+			routes[elk.Id] = new LayeredRoute(container, points, labels);
+		}
+
+		return new LayeredLayout(boxes, routes);
+	}
+
+	/// <summary>The box of an edge's end by its centre: the node's, or the group's.</summary>
+	private static (double X, double Y, double Width, double Height) EndBox(LayoutGraph host, int node, int group)
+	{
+		if (node >= 0 && node < host.Nodes.Count)
+		{
+			var end = host.Nodes[node];
+			return (end.X, end.Y, end.Width, end.Height);
+		}
+
+		if (group >= 0 && group < host.Groups.Count)
+		{
+			var end = host.Groups[group];
+			return (end.X, end.Y, end.Width, end.Height);
+		}
+
+		return (0, 0, 0, 0);
+	}
+
+	/// <summary>Whether the point is inside the box, more than half a unit from its border.</summary>
+	private static bool Inside((double X, double Y, double Width, double Height) box, LayoutPoint point) =>
+		Math.Abs(point.X - box.X) < (box.Width / 2) - 0.5 && Math.Abs(point.Y - box.Y) < (box.Height / 2) - 0.5;
+
+	private static void Finite(string name, double x, double y, string what)
+	{
+		if (!double.IsFinite(x) || !double.IsFinite(y))
+		{
+			throw new InvalidOperationException($"The layout engine {name} gave {what} a value that is not finite.");
+		}
+	}
+}

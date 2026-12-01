@@ -56,6 +56,39 @@ internal readonly struct Checkpoint
 		}
 	}
 
+	/// <summary>
+	/// A source whose token is cancelled with <see cref="CancellationToken"/> or when the deadline passes, for work that
+	/// only reads a token, or <c>null</c> when there is no deadline.
+	/// </summary>
+	public CancellationTokenSource? DeadlineSource()
+	{
+		if (_clock is null)
+		{
+			return null;
+		}
+
+		var remaining = _deadline - _clock.GetElapsedTime(_startTimestamp);
+		var source = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken);
+		if (remaining <= TimeSpan.Zero)
+		{
+			source.Cancel();
+		}
+		else if (remaining.TotalMilliseconds < int.MaxValue)
+		{
+			source.CancelAfter(remaining);
+		}
+
+		return source;
+	}
+
+	/// <summary>Throws the <see cref="MermaidResourceLimitException"/> of a passed deadline, at no less than the deadline.</summary>
+	[DoesNotReturn]
+	public void ThrowDeadline()
+	{
+		var elapsed = _clock is null ? _deadline : _clock.GetElapsedTime(_startTimestamp);
+		ThrowPastDeadline(elapsed > _deadline ? elapsed : _deadline, _deadline, 0, 0);
+	}
+
 	[DoesNotReturn]
 	private static void ThrowCancelled(CancellationToken cancellationToken) =>
 		throw new OperationCanceledException(cancellationToken);

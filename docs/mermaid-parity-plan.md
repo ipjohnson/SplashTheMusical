@@ -209,7 +209,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 | Engine | Default for | Approach |
 |---|---|---|
-| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM does not port ELK. It designs and writes its own layered layout library that reproduces mermaid.js's ELK layouts, built without reading ELK's source under the rules of [layered-layout/clean-room.md](layered-layout/clean-room.md), in #25. Parity is L3 and L4 for the share of cases the approved design sets. Until then flowchart lays out every case with the dagre port, and its cases that mermaid.js draws with ELK are `bug #25` ledger entries. Open decision 8 records the decision |
+| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM does not port ELK. It designs and writes its own layered layout library that reproduces mermaid.js's ELK layouts, built without reading ELK's source under the rules of [layered-layout/clean-room.md](layered-layout/clean-room.md), in #25. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart lays out with it. State, class, ER and requirement lay out with the dagre port until rollout step 13 of the [design](layered-layout/design.md#rollout), and their cases that mermaid.js draws with ELK are `bug #25` ledger entries. Open decision 8 records the decision |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |
@@ -220,18 +220,33 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 The types in the `elk` row, swimlane and mindmap accept every registered layout name, which is how a diagram picks
 `dagre`, `swimlane`, `cose-bilkent`, the ELK variants or `tidy-tree`. The other types compute positions in their
-renderer and ignore `layout`. STM's flowchart ignores `layout` too for now: its module's layout step calls the dagre
-port directly. `ILayoutEngine` is the extension point for a host's engine, and no core type uses it yet.
+renderer and ignore `layout`. STM's flowchart picks its engine from `layout` through `GraphLayoutChoice`, and the
+[layered design](layered-layout/design.md#how-a-module-chooses-the-dagre-port-or-the-engine) has its table.
 
-The layout engine becomes a choice once the layered engine of #25 is on main. Decided on 2026-11-29:
+The layout engine of a graph diagram is a choice. Decided on 2026-11-29 and built on 2026-12-01, each with what it
+costs to reverse:
 
-- The `layout` key stays the switch, in a diagram's front matter or directive or in a host's site config. A host makes
-  an engine the default through `MermaidOptions.SiteConfig` and stops diagrams changing it with `LockedKeys`.
-- `elk` and `dagre` keep their own glue, so their output and their cost do not change. A name a registered
-  `ILayoutEngine` answers to lays out flowchart, state, class, ER and requirement diagrams with that engine, and a host
-  engine registered as `dagre` or `elk` replaces the built-in.
-- `LayoutGraph` is widened for it with groups and their boxes, edge labels, routes, direction and spacing. That breaks
-  the public API while the packages are alpha.
+- The `layout` key is the switch, in a diagram's front matter or directive or in a host's site config. A host makes an
+  engine the default through `MermaidOptions.SiteConfig` and stops diagrams changing it with `LockedKeys`, as the
+  README shows. Nothing of STM's own decides this, so a reversal is a new option and costs no code that exists.
+- `elk` and `dagre` keep their own glue, `FlowchartElk` and `FlowchartDagre`, with no conversion through the public
+  graph, so their output and their cost do not change. Reversing it would route the built-ins through `LayoutGraph`,
+  which costs a conversion each way on every render and is held to Mermaider's row by `mise run bench-budget`.
+- `GraphLayoutChoice` has one more outcome: a name a registered `ILayoutEngine` answers to lays out flowchart, state,
+  class, ER and requirement diagrams with that engine, and a host engine registered as `dagre` or `elk` replaces the
+  built-in. State, class, ER and requirement otherwise keep the dagre port until rollout step 13. Reversing the
+  replacement would be one name check in `GraphLayoutChoice.HostEngine`.
+- `LayoutGraph` is widened with what the dagre glue and the layered engine's input carry and what Mermaider's
+  `Sugiyama` takes: groups with their members and boxes, each edge's labels going in and their positions coming out,
+  its route, its minimum length and the group border it ends on, the direction, node and rank spacing, nodes that share
+  a rank, and a node's outline. That broke the public API while the packages are alpha. Narrowing it again breaks it
+  again, for every host engine.
+- `FlowchartElk.LayOutWith` is the one piece of core code that builds that graph from the measured nodes and edges the
+  five types have, the graph mermaid.js gives ELK, calls the engine and draws the result with STM's shapes, markers,
+  labels and looks through `FlowchartElk.DrawPlaced`. A different builder per type would cost five copies.
+- The limits hold for a host engine: `MaxNodesAfterLayout` counts its nodes and groups before the call, the engine's
+  token is cancelled with the render's token and at `RenderDeadline`, the deadline is checked after the call, and a
+  point or box that is not finite is refused with `InvalidOperationException` naming the engine.
 - Mermaider's `Sugiyama` ships as a package of its own, `SplashTheMusical.Layout.Sugiyama`, that references the
   `Sugiyama` package and registers `layout: sugiyama`. It routes edges orthogonally and does not reproduce dagre or ELK,
   so a diagram laid out with it claims no parity with mermaid.js. The core keeps its one dependency.
@@ -716,8 +731,10 @@ lists the files parallel types share.
    through Mermaider's `Sugiyama`, or to run the oracle with `layout: dagre`. The owner chose none of them: STM does not
    port ELK, which is `EPL-2.0 OR GPL-3.0-or-later`, and designs and writes its own layered layout library that
    reproduces mermaid.js's ELK layouts at L3 and L4. It is built without reading ELK's source, under the rules of
-   [layered-layout/clean-room.md](layered-layout/clean-room.md). The oracle keeps the ELK default, and until #25 brings
-   the engine in, STM's flowchart lays out with dagre and the cases mermaid.js draws with ELK are `bug #25` ledger
-   entries.
+   [layered-layout/clean-room.md](layered-layout/clean-room.md). The oracle keeps the ELK default. Flowchart lays out
+   with the engine, and until rollout step 13 the other four types lay out with dagre and their cases mermaid.js draws
+   with ELK are `bug #25` ledger entries. On 2026-12-01 the layout became a choice a host can extend: a name a
+   registered `ILayoutEngine` answers to lays out the five types with that engine, as the Layout section records with
+   what each part costs to reverse.
 9. **Default look.** Ten types default to look `neo` and theme `redux-color` at 12.3.0. The roadmap puts `neo` in
    phase 7. Moving `neo` and `redux-color` into phase 1 would give those types default-config parity from the start.

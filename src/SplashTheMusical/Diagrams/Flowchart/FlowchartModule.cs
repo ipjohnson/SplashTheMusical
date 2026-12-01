@@ -10,8 +10,9 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// The flowchart of <c>packages/mermaid/src/diagrams/flowchart</c>, under the detector id <c>flowchart-v2</c> for
 /// <c>graph</c> and <c>flowchart</c>, or <c>flowchart-elk</c> for <c>flowchart-elk</c>. The parser is
 /// <see cref="FlowchartParser"/> and the writer <see cref="FlowchartWriter"/>. The layout is mermaid.js's ELK renderer,
-/// <see cref="Flowchart.FlowchartElk"/> on the layered engine, or its dagre renderer, <see cref="FlowchartDagre"/>, as
-/// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
+/// <see cref="Flowchart.FlowchartElk"/> on the layered engine, its dagre renderer, <see cref="FlowchartDagre"/>, or a
+/// host's <see cref="ILayoutEngine"/>, as <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and
+/// <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -60,10 +61,15 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
 		var config = context.Config;
-		var choice = GraphLayoutChoice.For(DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : config.Layout, config.Elk);
+		var choice = GraphLayoutChoice.For(DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : config.Layout, config.Elk, context);
 		if (choice.Warning is { } warning)
 		{
 			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, warning, 0, 0));
+		}
+
+		if (choice.Host is { } host)
+		{
+			return LayoutWithHost(document, context, host);
 		}
 
 		if (choice.Engine == GraphLayoutEngine.Layered)
@@ -117,7 +123,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var config = context.Config;
 		var flowchart = config.Flowchart;
 		var (measure, nodes, edges, direction) = Data(document, context);
-		if (HasParentCycle(nodes))
+		if (Flowchart.FlowchartElk.HasParentCycle(nodes))
 		{
 			// The ELK glue climbs the parents without end. The dagre port refuses the graph as graphlib's setParent does.
 			return LayoutWithDagre(document, context);
@@ -129,31 +135,14 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		return Finish(document, context, measure, root, []);
 	}
 
-	/// <summary>Whether a node is its own ancestor through the nodes' <see cref="FlowNode.ParentId"/>.</summary>
-	private static bool HasParentCycle(List<FlowNode> nodes)
+	/// <summary><c>draw</c> with a host's engine, which <see cref="Flowchart.FlowchartElk.LayOutWith"/> lays out and draws.</summary>
+	private FlowchartLayout LayoutWithHost(FlowchartDocument document, DiagramRenderContext context, ILayoutEngine engine)
 	{
-		var parents = new Dictionary<string, string>(StringComparer.Ordinal);
-		foreach (var node in nodes)
-		{
-			if (!string.IsNullOrEmpty(node.ParentId))
-			{
-				parents.TryAdd(node.Id, node.ParentId);
-			}
-		}
-
-		foreach (var node in nodes)
-		{
-			var steps = 0;
-			for (var id = node.ParentId; !string.IsNullOrEmpty(id); id = parents.GetValueOrDefault(id))
-			{
-				if (++steps > parents.Count)
-				{
-					return true;
-				}
-			}
-		}
-
-		return false;
+		var flowchart = context.Config.Flowchart;
+		var (measure, nodes, edges, direction) = Data(document, context);
+		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
+		var root = new FlowchartElk(measure).LayOutWith(engine, nodes, edges, direction, Spacing(flowchart.NodeSpacing), Spacing(flowchart.RankSpacing), painter, context);
+		return Finish(document, context, measure, root, []);
 	}
 
 	/// <summary><c>insertTitle</c> and <c>setupViewPortForSVG</c> over a laid out drawing.</summary>

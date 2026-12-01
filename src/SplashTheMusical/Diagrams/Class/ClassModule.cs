@@ -28,7 +28,7 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDi
 	public override void Write(ClassDocument document, StringBuilder output) => ClassWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>classRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names:
+	/// <c>classRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout, unless a host's <see cref="ILayoutEngine"/> answers to the <c>layout</c> config:
 	/// namespaces are compound nodes of the dagre port.
 	/// </summary>
 	public override ClassLayout Layout(ClassDocument document, DiagramRenderContext context)

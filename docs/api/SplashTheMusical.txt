@@ -1008,25 +1008,71 @@ public interface IDiagramModule
 public interface ILayoutEngine
   public string Name { get; }
   public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
+public enum LayoutDirection : int
+  BottomToTop = 1
+  LeftToRight = 2
+  RightToLeft = 3
+  TopToBottom = 0
 public sealed class LayoutEdge
   public LayoutEdge()
+  public List<LayoutLabel> Labels { get; init; }
   public List<LayoutPoint> Points { get; init; }
-  public required int Source { get; init; }
-  public required int Target { get; init; }
+  public bool Invisible { get; init; }
+  public double MinLength { get; init; }
+  public int Source { get; init; }
+  public int SourceGroup { get; init; }
+  public int Target { get; init; }
+  public int TargetGroup { get; init; }
+  public required string Id { get; init; }
 public sealed class LayoutGraph
+  public LayoutDirection Direction { get; init; }
   public LayoutGraph()
   public List<LayoutEdge> Edges { get; init; }
+  public List<LayoutGroup> Groups { get; init; }
   public List<LayoutNode> Nodes { get; init; }
+  public List<LayoutNodePair> SameRank { get; init; }
   public double Height { get; set; }
+  public double NodeSpacing { get; init; }
+  public double RankSpacing { get; init; }
   public double Width { get; set; }
-  public string Direction { get; init; }
+public sealed class LayoutGroup
+  public LayoutDirection? Direction { get; init; }
+  public LayoutGroup()
+  public List<int> Groups { get; init; }
+  public List<int> Nodes { get; init; }
+  public double Height { get; set; }
+  public double LabelHeight { get; init; }
+  public double LabelWidth { get; init; }
+  public double Padding { get; init; }
+  public double Width { get; set; }
+  public double X { get; set; }
+  public double Y { get; set; }
+  public int Group { get; init; }
+  public required string Id { get; init; }
+public sealed class LayoutLabel
+  public LayoutLabel()
+  public LayoutLabelPlacement Placement { get; init; }
+  public double X { get; set; }
+  public double Y { get; set; }
+  public required double Height { get; init; }
+  public required double Width { get; init; }
+public enum LayoutLabelPlacement : int
+  Center = 0
+  Head = 1
+  Tail = 2
 public sealed class LayoutNode
+  public IReadOnlyList<LayoutPoint>? Outline { get; init; }
   public LayoutNode()
   public double X { get; set; }
   public double Y { get; set; }
-  public int Parent { get; init; }
+  public int Group { get; init; }
   public required double Height { get; init; }
   public required double Width { get; init; }
+  public required string Id { get; init; }
+public readonly record struct LayoutNodePair : IEquatable<LayoutNodePair>
+  public LayoutNodePair(int First, int Second)
+  public int First { get; init; }
+  public int Second { get; init; }
 public readonly record struct LayoutPoint : IEquatable<LayoutPoint>
   public LayoutPoint(double X, double Y)
   public double X { get; init; }

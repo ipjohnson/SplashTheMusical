@@ -30,7 +30,7 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 	public override void Write(RequirementDocument document, StringBuilder output) => RequirementWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>requirementRenderer.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names.
+	/// <c>requirementRenderer.ts</c>'s <c>draw</c> with the dagre layout, unless a host's <see cref="ILayoutEngine"/> answers to the <c>layout</c> config.
 	/// </summary>
 	public override RequirementLayout Layout(RequirementDocument document, DiagramRenderContext context)
 	{

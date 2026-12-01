@@ -89,7 +89,9 @@ internal static class RequirementLayoutStep
 		FlowchartDrawing root;
 		try
 		{
-			root = dagre.Render(nodes, edges, db.Direction, state.NodeSpacing ?? 50, state.RankSpacing ?? 50);
+			root = GraphLayoutChoice.HostEngine(config.Layout, context) is { } engine
+				? new FlowchartElk(measure).LayOutWith(engine, nodes, edges, db.Direction, state.NodeSpacing ?? 50, state.RankSpacing ?? 50, dagre, context)
+				: dagre.Render(nodes, edges, db.Direction, state.NodeSpacing ?? 50, state.RankSpacing ?? 50);
 		}
 		catch (DagreException e)
 		{

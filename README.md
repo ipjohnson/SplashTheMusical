@@ -97,9 +97,10 @@ the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts
 | state | 285 | 87.0% | 86.3% | 13.3% | 3.9% |
 | requirement | 180 | 100% | 100% | 18.3% | 1.7% |
 
-The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. STM lays them out
-with a port of dagre-d3-es, and mermaid.js lays out many of these cases with ELK. A layered layout engine that
-reproduces ELK's layouts is in progress under [docs/layered-layout](docs/layered-layout/design.md). The other diagram
+The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. mermaid.js lays out
+many of these cases with ELK. STM lays out flowcharts with its own layered engine, which reproduces ELK's layouts under
+[docs/layered-layout](docs/layered-layout/design.md), and the other graph types with a port of dagre-d3-es until the
+engine reaches them. The other diagram
 types of mermaid.js are in the corpus and not yet supported. The
 [parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
 row, and `mise run parity` writes them to `.artifacts/parity`.
@@ -136,7 +137,7 @@ wherever the token is: once per parsed statement, front matter entry and directi
 measures, every 1,024 iterations of the dagre port's loops over the graph, before each word a label wraps at, and before
 each element a renderer draws. `RenderSvg` of a source gives the parse and the render one deadline.
 `MaxNodesAfterLayout` counts the nodes of the dagre layouts with the dummy nodes of long edges, and is checked before
-the ordering phase. A crash fuzzer runs 100,000 mutated sources per diagram type on every pull request.
+the ordering phase. For a host's layout engine it counts the nodes and groups, and is checked before the call. A crash fuzzer runs 100,000 mutated sources per diagram type on every pull request.
 
 ## SVG for viewers without CSS
 
@@ -200,6 +201,38 @@ var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new Calm
 A `classDef done` in a diagram wins over the look's class `done`. With dependency injection, every `IDiagramLook` the
 container holds is given to the `Mermaid` it registers. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
 is the design.
+
+## Layout engines
+
+mermaid's `layout` key names the engine of a flowchart, state, class, ER or requirement diagram. STM has `elk`, its
+layered engine and the default, and `dagre`. A host adds an engine by implementing `ILayoutEngine`: it gets a
+`LayoutGraph` of measured nodes, groups and edges with their labels, and writes each node's and group's box, each
+edge's route and each label's centre into it. STM draws the result with its own shapes, markers, labels and looks. An
+engine named `dagre` or `elk` replaces STM's engine of that name.
+
+```csharp
+sealed class GridEngine : ILayoutEngine
+{
+	public string Name => "grid";
+
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
+	{
+		// Set node.X and node.Y, each group's box, each edge's Points and each label's X and Y.
+	}
+}
+
+// A diagram picks it with `layout: grid` in its front matter or directive.
+var mermaid = new Mermaid(layoutEngines: [new GridEngine()]);
+
+// Or the site config makes it the default for every diagram, and LockedKeys stops a diagram choosing another.
+var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["layout"] = MermaidValue.FromString("grid") });
+var gridOnly = new Mermaid(new MermaidOptions { SiteConfig = site, LockedKeys = ["layout"] }, layoutEngines: [new GridEngine()]);
+```
+
+With dependency injection, every `ILayoutEngine` the container holds is given to the `Mermaid` it registers. The
+render's limits hold for an engine: its token is cancelled with the render's and at `RenderDeadline`, and a value that
+is not finite throws `InvalidOperationException` with the engine's name. A host that registers no engine gets the same
+SVG as before. [A host's engine](docs/layered-layout/design.md#a-hosts-engine) records the design.
 
 ## Strict styling
 

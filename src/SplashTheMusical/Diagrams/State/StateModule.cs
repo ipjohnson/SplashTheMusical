@@ -28,7 +28,7 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDi
 	public override void Write(StateDocument document, StringBuilder output) => StateWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>stateRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names:
+	/// <c>stateRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout, unless a host's <see cref="ILayoutEngine"/> answers to the <c>layout</c> config:
 	/// composite states and concurrent regions are compound nodes of the dagre port.
 	/// </summary>
 	public override StateLayout Layout(StateDocument document, DiagramRenderContext context)

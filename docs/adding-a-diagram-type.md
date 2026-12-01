@@ -277,11 +277,11 @@ step of its own, merged before the type that needs it, so two types do not chang
 
 The plan now says each of these. They are listed here so a type issue does not follow the old text.
 
-- **Layout engine.** Flowchart lays out every case with the dagre port and ignores `layout`. mermaid.js 12.3.0 draws
-  most flowchart cases with ELK, so those are `bug #25` entries at L3 until the `elk` engine lands. The oracle renders
-  the dagre types a second time with `layout: dagre` to record dagre's inputs and outputs.
-- **Layout step.** The module's layout step calls the dagre port directly. `ILayoutEngine` is the extension point for
-  a host's engine, and no core type uses it yet.
+- **Layout engine.** Flowchart picks its engine from `layout` through `GraphLayoutChoice`: the layered engine for
+  `elk`, the default, and the dagre port for `dagre`. The oracle renders the dagre types a second time with
+  `layout: dagre` to record dagre's inputs and outputs.
+- **Layout step.** A registered `ILayoutEngine` that answers to `layout` comes before the built-in engines, and
+  `FlowchartElk.LayOutWith` lays out and draws with it for the five graph types.
 - **Ids.** The parser interns ids, so each distinct id allocates one string, but the model stores ids as strings so
   user code can build documents. Layout data is built from the model.
 - **Comments.** The model does not keep comments. The writer's canonical form has none.

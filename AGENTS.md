@@ -376,6 +376,14 @@ engine through `FlowchartElk.LayOut`, which builds the engine's `LayeredInput` f
 flowchart calls `LayoutWithDagre` or sets `layout: dagre`. `LayeredEngine.Run` takes the render's `LayoutCheck`, which
 its stages tick through `LayeredScratch.Check`, so the token and the deadline stop it. `GraphLayoutChoiceTests` covers
 the choice. State, class, ER and requirement still draw with the dagre port until rollout step 13.
+
+A host's `ILayoutEngine` that answers to the resolved `layout` comes first: `GraphLayoutChoice.For(layout, elk, context)`
+gives it to the flowchart, and `GraphLayoutChoice.HostEngine` to state, class, ER and requirement, so an engine named
+`dagre` or `elk` replaces the built-in. `FlowchartElk.LayOutWith`, in `FlowchartElkHost.cs`, builds the public
+`LayoutGraph` from the `ElkGraph` of `FlowchartElk.Input`, calls the engine under `MaxNodesAfterLayout`, the token and
+the deadline, refuses a value that is not finite, and draws the result with `FlowchartElk.DrawPlaced`, which places
+what the engine gave without the ELK renderer's changes. The built-in engines never go through `LayoutGraph`.
+`HostLayoutEngineTests` covers it with `GridLayoutEngine`, an engine of the tests that places nodes on a grid.
 `ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart recording through `ElkDrawing`, from
 ELK's recorded result and from the engine's layout as `Layout` draws it, compares L0 to L3 with the oracle's, and fails
 below the share each reached. With `STM_ELK_SVG_DIR` it writes the SVGs to its `recorded` and `engine` subfolders, which

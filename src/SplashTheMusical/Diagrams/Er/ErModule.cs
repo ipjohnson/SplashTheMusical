@@ -28,7 +28,7 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyl
 	public override void Write(ErDocument document, StringBuilder output) => ErWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names:
+	/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the dagre layout, unless a host's <see cref="ILayoutEngine"/> answers to the <c>layout</c> config:
 	/// subgraphs are compound nodes of the dagre port.
 	/// </summary>
 	public override ErLayout Layout(ErDocument document, DiagramRenderContext context)
