@@ -36,4 +36,17 @@ public abstract class MermaidDocument
 
 	/// <summary>The text of the <c>accDescr</c> statement, which may span lines.</summary>
 	public string? AccessibilityDescription { get; set; }
+
+	/// <summary>Gives <paramref name="target"/> this document's front matter, directives and accessibility text.</summary>
+	internal T CopyPreambleTo<T>(T target)
+		where T : MermaidDocument
+	{
+		target.Title = Title;
+		target.DisplayMode = DisplayMode;
+		target.FrontMatterConfig = FrontMatterConfig;
+		target.Directives.AddRange(Directives);
+		target.AccessibilityTitle = AccessibilityTitle;
+		target.AccessibilityDescription = AccessibilityDescription;
+		return target;
+	}
 }

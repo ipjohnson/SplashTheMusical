@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.Requirement;
 /// and the writer of <see cref="RequirementWriter"/>. <see cref="RequirementLayoutStep"/> lays it out with mermaid.js's
 /// dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles
+public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles, IStrictStylingModule
 {
+	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => RequirementStrict.Strip((RequirementDocument)document, styler);
+
 	// The edge labels are HTML as FlowchartMeasure.EdgeHtmlLabels reads them.
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) =>
 		RequirementStyles.Rules(config, config.HtmlLabels ?? config.Flowchart.HtmlLabels ?? true);

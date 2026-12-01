@@ -201,6 +201,49 @@ A `classDef done` in a diagram wins over the look's class `done`. With dependenc
 container holds is given to the `Mermaid` it registers. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
 is the design.
 
+## Strict styling
+
+A host that draws diagrams other people write can draw them all in its own look, whatever styling their authors wrote.
+With `StrictStyling` set on `MermaidOptions` or `RenderOptions`, a render drops:
+
+- `classDef`, `style` and `linkStyle` statements, a quadrant point's own styles, and C4's `UpdateElementStyle` and
+  `UpdateRelStyle`.
+- Each class a `:::`, `class` or `cssClass` gives an element, unless it is in `AllowedClasses`.
+- The config keys `theme`, `themeVariables`, `themeCSS`, `look` and `fontFamily` of the front matter and the
+  directives, at every depth.
+
+The site config, the look and its classes still apply. A class on the allowlist keeps its place on the element and
+takes the look's styles, because the diagram's `classDef` of the same name is dropped. A flowchart edge keeps its curve,
+because the document does not say whether `linkStyle … interpolate` or `@{ curve }` set it.
+
+```csharp
+var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new CalmLook()]);
+
+var diagnostics = new List<MermaidDiagnostic>();
+string svg = mermaid.RenderSvg(source, new RenderOptions
+{
+	StrictStyling = new StrictStyling { AllowedClasses = ["done"] },
+	Diagnostics = diagnostics,
+});
+foreach (var dropped in diagnostics)
+{
+	// Such as "warning: Strict styling dropped classDef hot." or "... dropped class hot on A."
+	logger.LogInformation("{Diagnostic}", dropped);
+}
+
+// Or refuse a diagram that styles itself, with a MermaidParseException that names the first item.
+var strict = new Mermaid(new MermaidOptions { StrictStyling = new StrictStyling { Mode = StrictStylingMode.Refuse } });
+```
+
+`StrictStylingMode.Strip`, the default, draws the diagram without those items and adds a warning per item to
+`RenderOptions.Diagnostics`. `StrictStylingMode.Refuse` throws instead. A `click` keeps its `clickable` class. Strict
+styling is about uniform output, not safety: the sanitizer checks the SVG either way.
+
+`MermaidOptions.LockedKeys` is mermaid.js's `secure` list. A diagram cannot set a locked key, at any depth, and the
+render says nothing about it. Strict styling drops its five config keys the same way, as if they were locked, but
+reports or refuses each one, and it leaves the site config's `secure` list as it is. A host can use both: `LockedKeys`
+for keys such as `securityLevel` or `maxTextSize`, and strict styling for the author's styling.
+
 ## Styles and the style cache
 
 A render resolves the config and the theme of its diagram type, which costs more than drawing a small diagram. Each

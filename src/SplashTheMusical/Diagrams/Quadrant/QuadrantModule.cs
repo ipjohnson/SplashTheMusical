@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.Quadrant;
 /// <see cref="QuadrantWriter"/>, the layout of <see cref="QuadrantLayoutStep"/> and the renderer of
 /// <see cref="QuadrantRenderer"/>. A quadrant chart has no styles of its own.
 /// </summary>
-public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
+public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>, IStrictStylingModule
 {
+	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => QuadrantStrict.Strip((QuadrantDocument)document, styler);
+
 	public override string DiagramType => "quadrantChart";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("quadrantChart", StringComparison.Ordinal);

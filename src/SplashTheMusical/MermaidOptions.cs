@@ -37,6 +37,12 @@ public sealed record MermaidOptions
 	/// </summary>
 	public string? Look { get; init; }
 
+	/// <summary>
+	/// The host's styling policy, which drops the styling a diagram's author wrote. Default: <c>null</c>, and a
+	/// diagram's own styling applies as in mermaid.js.
+	/// </summary>
+	public StrictStyling? StrictStyling { get; init; }
+
 	public static MermaidOptions Default { get; } = new();
 }
 
@@ -66,6 +72,9 @@ public sealed record RenderOptions
 	/// <inheritdoc cref="MermaidOptions.Look"/>
 	public string? Look { get; init; }
 
+	/// <inheritdoc cref="MermaidOptions.StrictStyling"/>
+	public StrictStyling? StrictStyling { get; init; }
+
 	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
@@ -74,7 +83,8 @@ public sealed record RenderOptions
 	public DateTimeOffset? Now { get; init; }
 
 	/// <summary>
-	/// The collection the render adds its warnings to, such as an icon no pack has or an image it does not draw.
+	/// The collection the render adds its warnings to, such as an icon no pack has, an image it does not draw or an item
+	/// <see cref="StrictStyling"/> drops.
 	/// Default: none, and the warnings are dropped.
 	/// </summary>
 	public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
