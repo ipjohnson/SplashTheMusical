@@ -69,6 +69,22 @@ public static class PairedTiming
 		return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 	}
 
+	/// <summary>
+	/// The bytes the last of a few calls allocates, once the static constructors have run and reused buffers have grown.
+	/// A call allocates the same bytes each time it gets the same input, so one call is exact.
+	/// </summary>
+	public static long Bytes(Func<object?> call)
+	{
+		for (var i = 0; i < 3; i++)
+		{
+			GC.KeepAlive(call());
+		}
+
+		var before = GC.GetAllocatedBytesForCurrentThread();
+		GC.KeepAlive(call());
+		return GC.GetAllocatedBytesForCurrentThread() - before;
+	}
+
 	private static double StopwatchNanoseconds() => Stopwatch.GetTimestamp() * (1e9 / Stopwatch.Frequency);
 
 	private static double PerCall(Func<object?> call, Func<double> now)

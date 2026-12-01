@@ -96,9 +96,9 @@ public static class PairedRuns
 	public static PairedRow Parse(string job, string line)
 	{
 		var cells = line.Split('\t');
-		if (cells.Length != 6)
+		if (cells.Length != 8)
 		{
-			throw new FormatException($"Expected 6 tab-separated cells in '{line}'");
+			throw new FormatException($"Expected 8 tab-separated cells in '{line}'");
 		}
 
 		var slash = cells[0].IndexOf('/', StringComparison.Ordinal);
@@ -107,7 +107,9 @@ public static class PairedRuns
 			int.Parse(cells[1], CultureInfo.InvariantCulture),
 			double.Parse(cells[3], CultureInfo.InvariantCulture),
 			double.Parse(cells[4], CultureInfo.InvariantCulture),
-			double.Parse(cells[5], CultureInfo.InvariantCulture));
+			double.Parse(cells[5], CultureInfo.InvariantCulture),
+			long.Parse(cells[6], CultureInfo.InvariantCulture),
+			long.Parse(cells[7], CultureInfo.InvariantCulture));
 	}
 
 	/// <summary>Publishes the paired program to <c>.artifacts/bench/paired-&lt;name&gt;</c> and returns the file to run.</summary>

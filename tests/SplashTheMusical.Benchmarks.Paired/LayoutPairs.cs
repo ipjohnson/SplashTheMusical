@@ -69,26 +69,13 @@ internal static class LayoutPairs
 			var result = bytesOnly
 				? new PairedResult(0, 0, 0, 0, 0)
 				: PairedTiming.Measure(Engine, Dagre, warmup, rounds, round);
-			var engineBytes = Bytes(Engine);
-			var dagreBytes = Bytes(Dagre);
+			var engineBytes = PairedTiming.Bytes(Engine);
+			var dagreBytes = PairedTiming.Bytes(Dagre);
 			Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
 				$"{parameter}\t{result.Rounds}\t{result.Calls}\t{result.StmNanoseconds:R}\t{result.MermaiderNanoseconds:R}\t{result.Ratio:R}\t{engineBytes}\t{dagreBytes}"));
 		}
 
 		return 0;
-	}
-
-	/// <summary>The bytes the last of a few calls allocates, once the static constructors have run and a reused scratch has grown.</summary>
-	private static long Bytes(Func<object> call)
-	{
-		for (var i = 0; i < 3; i++)
-		{
-			GC.KeepAlive(call());
-		}
-
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		GC.KeepAlive(call());
-		return GC.GetAllocatedBytesForCurrentThread() - before;
 	}
 
 	private static int Usage()

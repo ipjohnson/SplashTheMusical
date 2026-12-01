@@ -18,8 +18,9 @@ if (args is ["dump", .. var dumpFile])
 	return LayoutDump.Run(dumpFile);
 }
 
-// Prints one tab-separated line per case/stage: the parameter, the rounds, the calls per round and side, STM's and
-// Mermaider's median ns per call, and the median ratio of STM's time to Mermaider's.
+// Prints one tab-separated line per case/stage: the parameter, the rounds, the calls per round and side, STM's and the
+// reference's median ns per call, the median ratio of STM's time to the reference's, and the bytes one call of each
+// allocates. The reference is Mermaider's call, except for render-attributes, whose reference is STM's own render.
 var warmup = TimeSpan.FromMilliseconds(500);
 var rounds = 300;
 var round = TimeSpan.FromMilliseconds(5);
@@ -50,6 +51,7 @@ if (pairs.Count == 0)
 	return Usage();
 }
 
+var attributeOutput = new RenderOptions { Output = SvgOutput.Attributes };
 foreach (var (parameter, file) in pairs)
 {
 	var source = File.ReadAllText(file);
@@ -66,14 +68,20 @@ foreach (var (parameter, file) in pairs)
 			stm = () => Mermaid.Default.RenderSvg(source);
 			mermaider = () => MermaidRenderer.RenderSvg(source);
 			break;
+		case "render-attributes":
+			stm = () => Mermaid.Default.RenderSvg(source, attributeOutput);
+			mermaider = () => Mermaid.Default.RenderSvg(source);
+			break;
 		default:
-			Console.Error.WriteLine($"Unknown stage in {parameter}. Use parse or render.");
+			Console.Error.WriteLine($"Unknown stage in {parameter}. Use parse, render or render-attributes.");
 			return 2;
 	}
 
 	var result = PairedTiming.Measure(stm, mermaider, warmup, rounds, round);
+	var stmBytes = PairedTiming.Bytes(stm);
+	var mermaiderBytes = PairedTiming.Bytes(mermaider);
 	Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-		$"{parameter}\t{result.Rounds}\t{result.Calls}\t{result.StmNanoseconds:R}\t{result.MermaiderNanoseconds:R}\t{result.Ratio:R}"));
+		$"{parameter}\t{result.Rounds}\t{result.Calls}\t{result.StmNanoseconds:R}\t{result.MermaiderNanoseconds:R}\t{result.Ratio:R}\t{stmBytes}\t{mermaiderBytes}"));
 }
 
 return 0;
@@ -82,7 +90,8 @@ static int Usage()
 {
 	Console.Error.WriteLine("""
 		usage: SplashTheMusical.Benchmarks.Paired [--warmup-ms 500] [--rounds 300] [--round-ms 5] <case/stage> <source file> ...
-		Times STM and Mermaider on each source in alternating rounds of one process.
+		Times STM and Mermaider on each source in alternating rounds of one process, and counts the bytes one call of each
+		allocates. The stage is parse, render or render-attributes, which times STM's attribute output against its render.
 		""");
 	return 2;
 }

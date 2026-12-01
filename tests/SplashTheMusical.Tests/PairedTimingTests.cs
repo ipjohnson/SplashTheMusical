@@ -13,6 +13,13 @@ public class PairedTimingTests
 	}
 
 	[Test]
+	public void BytesAreWhatOneCallAllocates()
+	{
+		PairedTiming.Bytes(() => null).Should().Be(0);
+		PairedTiming.Bytes(() => new byte[1000]).Should().Be(1024);
+	}
+
+	[Test]
 	public void ACallThatTakesTwiceAsLongOnTheClockHasARatioOfTwo()
 	{
 		var clock = new FakeClock();

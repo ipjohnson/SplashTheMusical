@@ -454,17 +454,22 @@ Excluded, because the gain does not justify the cost:
 ### Budgets and gates
 
 - The first benchmark run measures Mermaider on a fixed set of diagrams, in `docs/benchmarks/mermaider-baseline.md`.
-  STM's budget is to parse no slower and to allocate no more than Mermaider on that set. `BudgetTests` fails when a
-  committed parse row is over it. Layout, render and write are measured and not gated: flowchart's render is over
-  Mermaider's (#158). mermaid.js's own parse time in Node is recorded as a second reference.
+  STM's budget is to parse and to render no slower and to allocate no more than Mermaider on that set. Mermaider's
+  `render` parses, lays out and renders, so it is the budget of STM's `render`. A row still over the budget is listed in
+  `docs/benchmarks/over-budget.txt` with its issue and held to how far over it is, until it comes under and its line
+  goes. The attribute output's render is held to a stated factor of the stylesheet output's time and to its bytes.
+  `BudgetTests` holds the committed numbers to these rules, and CI's `budget` job measures them on every pull request.
+  Layout and write are measured and not gated, because Mermaider has no row of either. mermaid.js's own parse time in
+  Node is recorded as a second reference.
 - `SplashTheMusical.Benchmarks` covers parse, layout, render and write for a small, a medium and a large case of every
   supported type. It reports nanoseconds and bytes allocated per source character, on JIT and on native AOT, and
   `docs/benchmarks/stm.md` holds the committed run.
 - `mise run bench-compare` compares a run with the committed numbers and fails on a regression above 10% in time or
   allocation. CI's `benchmarks` job runs STM and Mermaider on one macOS runner on main, weekly and on a pull request labelled
   `benchmarks`, checks the budget on that run and
-  uploads both result files. A row that is slower is measured again, STM's and Mermaider's back to back, and fails only
-  when it is slower both times. The committed files come from that artifact.
+  uploads both result files. The budget's time is the median ratio of STM's time to Mermaider's over alternating rounds
+  of one process, and its bytes are what one call of each allocates, exactly. The committed files come from that
+  artifact.
 - Allocation tests assert the exact bytes allocated for small diagrams, which catches accidental allocations at once.
 - A fuzz job feeds mutated corpus cases to the parser under the resource limits and fails on a crash or a missed
   deadline.
@@ -627,8 +632,8 @@ oracle and STM and keeps any case where acceptance or facts differ. Minimized fi
 - `mise run parity` writes a parity report: a table of diagram type by level, with the pass rate and the ledger counts.
   It is not committed.
 - The site workflow writes the report before it builds the site, and the site's parity page shows it with the totals.
-- Pull request CI runs unit tests, L0 to L3 on JIT and native AOT, the budget check of the committed benchmarks, the
-  size check and the API diff. None of them needs Node.
+- Pull request CI runs unit tests, L0 to L3 on JIT and native AOT, the budget check of the committed benchmarks and of
+  the pull request's own parse and render rows, the size check and the API diff. None of them needs Node.
 - A second job with Node runs L4 and checks that the committed oracle output is what the pinned mermaid.js produces.
 
 ## 8. Staying current with mermaid.js

@@ -192,9 +192,12 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   commit `docs/benchmarks/stm.md` or `docs/benchmarks/mermaider-baseline.md` in the type's pull request. A step's branch
   has no CI run until it is published, so the rows are committed afterwards from the `benchmarks` artifact of a CI run
   that measures the type. A developer's machine runs other work while it measures, so `mise run bench` is only for a
-  local look. `BudgetTests` fails when a parse row is slower or allocates more than the type's row in
-  `docs/benchmarks/mermaider-baseline.md`. Mermaider has parse rows only for flowchart and state, so no other type has a
-  parse budget. Layout, render and write are measured but not gated. Flowchart's render is over Mermaider's (#158).
+  local look. `BudgetTests` and CI's `budget` job fail when a parse or render row is slower or allocates more than
+  the type's row in `docs/benchmarks/mermaider-baseline.md`, unless the row is listed in
+  `docs/benchmarks/over-budget.txt` with its issue, and when a `render-attributes` row is over
+  `Budget.AttributeTimeFactor` of its `render` or allocates more. Mermaider has parse rows only for flowchart and state,
+  so no other type has a parse budget, and a type Mermaider does not render is held only by `mise run bench-compare`.
+  Layout and write are measured but not gated.
 - **Size.** Code in the core grows `SplashTheMusical.dll`. CI writes its size and the AOT `stm`'s to the job summary
   of each build runner and checks neither, and `mise run size` prints them.
 - **AOT.** `mise run conformance-aot` runs the conformance tests under JIT and native AOT and fails when the results
@@ -246,7 +249,7 @@ How each line is checked, and how flowchart met it:
 | Random documents | `RoundTripPropertyTests`, and the oracle round trip's random sample | `FlowchartGenerator`, with every shape and edge type, which `FlowchartGeneratorTests` shows |
 | Shape library | `ShapeTests` in `tests/SplashTheMusical.Conformance/ShapeTests.cs` | Every shape of `corpus/shapes.txt`. A type that draws no node shapes marks this line not applicable |
 | Native AOT | CI's AOT runner and `mise run conformance-aot` | Same results under JIT and AOT |
-| Benchmarks | `StmBenchmarks.Measured`, `docs/benchmarks/stm.md` after the merge, and `BudgetTests` | Small, medium and large parse rows under the Mermaider baseline |
+| Benchmarks | `StmBenchmarks.Measured`, `docs/benchmarks/stm.md` after the merge, and `BudgetTests` | Small, medium and large parse and render rows under the Mermaider baseline, or listed in `docs/benchmarks/over-budget.txt` |
 | No regex, model only | `AssemblyReferenceTests` and the type's allocation test | `FlowchartAllocationTests` |
 
 ## Shared files
@@ -292,7 +295,7 @@ The plan now says each of these. They are listed here so a type issue does not f
 - **Stylesheets.** The stylesheet is built per render, not cached. Source styles are rules on `stm-style-N` classes,
   because `SvgWriter` writes no `style` attribute.
 - **L4.** The ledger holds L0 to L3. L4 outcomes are committed in `corpus/l4/<type>.txt`.
-- **Budget.** `BudgetTests` gates parse time and allocation against Mermaider. Layout, render and write are measured
-  only.
+- **Budget.** `BudgetTests` and CI's `budget` job gate parse and render time and allocation against Mermaider, and the
+  attribute output against the stylesheet output. Layout and write are measured only.
 - **Generation tests.** One round trip test covers every module, comparing facts, boxes and SVG rather than a model
   dump of each type. The property tests need a generator per type, and the oracle round trip runs in the `oracle-roundtrip` job.

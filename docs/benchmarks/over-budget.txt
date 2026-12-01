@@ -1,0 +1,14 @@
+# The parse and render rows where STM is over its budget of section 6 of docs/mermaid-parity-plan.md: no slower and no
+# more bytes than Mermaider's row of docs/benchmarks/mermaider-baseline.md on the same case, job and stage. `budget`
+# holds a listed row to its limit instead. A time row fails when its paired ratio is more than Budget.Noise over its
+# limit, and when it is more than Budget.Noise under 1, because then it is within the budget and its line must go. A
+# bytes row fails at one byte over its limit, and when it is within Mermaider's bytes.
+#
+# One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (parse or
+# render), `time` or `bytes`, the limit, the issue that tracks it, and why it is over. The limit of a time row is the
+# median ratio of STM's time to Mermaider's in alternating rounds of one process, as CI's macOS runner measured it. The
+# limit of a bytes row is the bytes one call of STM allocates, exactly. For example:
+#
+# JIT	state-large	render	time	1.08	#158	The dagre port lays out each composite state as a graph of its own.
+
+AOT	block-large	render	time	1.12	#158	CI's run at 3eed2c6da put it at 1.12 of Mermaider's time and a local paired run at 1.05. Block's layout draws each outline to size it and reads path text back for its box.
