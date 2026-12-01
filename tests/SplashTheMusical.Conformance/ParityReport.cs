@@ -4,13 +4,12 @@ using System.Text;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The parity report of section 7 of docs/mermaid-parity-plan.md: one file per diagram type in docs/parity with the
-/// pass rate of each level and the ledger counts. No file holds a total, so branches that change different types do
-/// not touch the same file. The documentation site adds the rows up.
+/// The parity report of section 7 of docs/mermaid-parity-plan.md: a README and one file per diagram type with the pass
+/// rate of each level and the ledger counts. The documentation site adds the rows up.
 /// </summary>
 public static class ParityReport
 {
-	/// <summary>The environment variable that rewrites the committed reports when it is set to any value.</summary>
+	/// <summary>The environment variable that writes the reports to <see cref="Folder"/> when it is set to any value.</summary>
 	public const string WriteVariable = "STM_WRITE_REPORT";
 
 	/// <summary>The table's header and separator lines, which tools/site/parity.mjs reads.</summary>
@@ -18,7 +17,24 @@ public static class ParityReport
 		"| Type | Cases | Refused by mermaid.js | L0 | L1 | L2 | L3 | L4 | bug | by-design | out-of-scope |\n"
 		+ "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n";
 
-	public static string Folder => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "parity");
+	/// <summary>
+	/// The README <see cref="Write"/> puts beside the reports, which the site's parity page starts with. Its links are
+	/// relative to the repository's root.
+	/// </summary>
+	public const string Readme =
+		"# Parity report\n\n"
+		+ "Each `<type>.md` in this folder holds the parity of one diagram type: STM against mermaid.js on that type's cases of\n"
+		+ "`corpus/`. `mise run parity` writes them. The\n"
+		+ "[parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows every type's row\n"
+		+ "and adds them up, which `tools/site/parity.mjs` does.\n\n"
+		+ "A level's rate is the cases that pass it out of the cases it applies to. L1 to L4 do not apply to a case that both\n"
+		+ "mermaid.js and STM refuse. Section 7 of [the parity plan](docs/mermaid-parity-plan.md) describes the levels,\n"
+		+ "[the tolerances README](corpus/tolerances/README.md) the L3 and L4 tolerances, and\n"
+		+ "[the ledger README](corpus/ledger/README.md) the categories of the ledger counts. L4 comes from `corpus/l4`,\n"
+		+ "which `mise run raster` writes with Node, and a report-only type's L4 scores are not judged.\n";
+
+	/// <summary>The folder <c>mise run parity</c> writes, which the site's parity page reads.</summary>
+	public static string Folder => Path.Combine(CorpusCheck.RepositoryRoot, ".artifacts", "parity");
 
 	public static string FileName(string type) => type + ".md";
 
@@ -45,8 +61,7 @@ public static class ParityReport
 				CultureInfo.InvariantCulture,
 				$"STM, as `{provider}`, against mermaid.js {mermaid} on the {group.Key} cases of `corpus/`. `mise run parity` writes\n"
 			);
-			text.Append("this file, and `ParityReportTests` in `tests/SplashTheMusical.Conformance` fails when it is out of date.\n");
-			text.Append("[The README](README.md) describes the columns.\n\n");
+			text.Append("this file. [The README](README.md) describes the columns.\n\n");
 			text.Append(Header);
 			Row(text, group.Key, [.. group], l4, entries);
 			reports[group.Key] = text.ToString();
@@ -56,16 +71,18 @@ public static class ParityReport
 	}
 
 	/// <summary>
-	/// Writes each report to <paramref name="folder"/> and deletes the report of a type that has none. The README stays.
+	/// Writes <see cref="Readme"/> and each report to <paramref name="folder"/>, and deletes the report of a type that has
+	/// none.
 	/// </summary>
 	public static void Write(string folder, IReadOnlyDictionary<string, string> reports)
 	{
 		_ = Directory.CreateDirectory(folder);
-		foreach (var stale in Committed(folder).Where(t => !reports.ContainsKey(t)))
+		foreach (var stale in Types(folder).Where(t => !reports.ContainsKey(t)))
 		{
 			File.Delete(Path.Combine(folder, FileName(stale)));
 		}
 
+		File.WriteAllText(Path.Combine(folder, "README.md"), Readme);
 		foreach (var (type, text) in reports)
 		{
 			File.WriteAllText(Path.Combine(folder, FileName(type)), text);
@@ -73,7 +90,7 @@ public static class ParityReport
 	}
 
 	/// <summary>The type of each report in <paramref name="folder"/>.</summary>
-	public static IReadOnlyList<string> Committed(string folder) =>
+	public static IReadOnlyList<string> Types(string folder) =>
 		Directory.Exists(folder)
 			? [
 				.. Directory

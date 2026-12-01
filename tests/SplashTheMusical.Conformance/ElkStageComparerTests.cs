@@ -29,7 +29,7 @@ public class ElkStageComparerTests
 	internal static readonly Lazy<List<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)>> Corpus =
 		new(() => [.. ElkStageComparer.Cases(CorpusCheck.CorpusRoot)]);
 
-	/// <summary>The spikes, then the engine's stages: the entries of <c>docs/layered-layout/stages</c>.</summary>
+	/// <summary>The spikes, then the engine's stages: the entries of the stage files of <c>mise run stages</c>.</summary>
 	internal static readonly ElkStageEntry[] Entries = [.. ElkStageSpikes.Entries, .. ElkEngineEntries.Entries];
 
 	internal static readonly Lazy<List<ElkStageOutcome>> Outcomes = new(() => ElkStageComparer.Run(Corpus.Value, Entries));
@@ -37,8 +37,13 @@ public class ElkStageComparerTests
 	private static ElkStageCase Case() => new("", "test/case", ElkRecords.Parse(Lines, "test")[0]);
 
 	[Test]
-	public void EachCommittedStagesFileIsTheComparersScore()
+	public void WritesWhenAsked()
 	{
+		if (Environment.GetEnvironmentVariable(ElkStageComparer.WriteVariable) is not { Length: > 0 })
+		{
+			return;
+		}
+
 		var files = ElkStageComparer.Files(
 			Corpus.Value,
 			Outcomes.Value,
@@ -46,18 +51,8 @@ public class ElkStageComparerTests
 			CorpusCheck.PinnedMermaid(),
 			ElkInputTests.Outcomes.Value,
 			CorpusCheck.CorpusRoot);
-		if (Environment.GetEnvironmentVariable(ElkStageComparer.WriteVariable) is { Length: > 0 })
-		{
-			ElkStageComparer.Write(ElkStageComparer.Folder, files);
-		}
-
-		LineAssert.Equal(ElkStageComparer.Committed(ElkStageComparer.Folder), files.Keys, "mise run stages writes one file per type in docs/layered-layout/stages");
-		foreach (var (name, text) in files)
-		{
-			var path = Path.Combine(ElkStageComparer.Folder, name);
-			var committed = File.Exists(path) ? File.ReadAllText(path) : "";
-			LineAssert.Equal(committed.Split('\n'), text.Split('\n'), $"mise run stages rewrites docs/layered-layout/stages/{name}");
-		}
+		ElkStageComparer.Write(ElkStageComparer.Folder, files);
+		Console.WriteLine($"wrote {files.Count} files to {ElkStageComparer.Folder}");
 	}
 
 	[Test]

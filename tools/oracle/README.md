@@ -65,12 +65,12 @@ lines of its facts file. It records no dagre layout. `differential.sh` clones me
 
 A run writes `report.md`, each minimized find as `finds/<type>/<name>.mmd` and the source it came from as
 `original/<type>/<name>.mmd`. `add.mjs` writes a find as `corpus/<type>/fuzz-<name>.mmd` with its facts, boxes and
-dagre and ELK files, skips one whose text is already a case of its type, and rewrites the corpus counts. Fix the difference or
+dagre and ELK files, and skips one whose text is already a case of its type. Fix the difference or
 list it in the type's ledger, then run `mise run raster`.
 
 `.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds adds
 them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and rewrites
-`corpus/l4`, `docs/parity` and the layered layout reports, and opens one pull request with them through
+`corpus/l4`, and opens one pull request with them through
 `tools/fuzz/pull-request.sh`. A run without finds says so in its summary. The workflow's header comment describes its
 jobs and the token it needs, and [corpus/ledger/README.md](../../corpus/ledger/README.md#differential-fuzz-finds) the
 triage of the entries.
@@ -446,10 +446,10 @@ common one, get `elk.hierarchyHandling` `INCLUDE_CHILDREN`. The nested part is d
 that stays flat is the one the seed gave before nested graphs were added, at every share.
 
 `--engine` names the target. `dagre`, the default, is `DagreOnElkInput`, which lays out the graph ELK was given with
-mermaid's dagre options for a flowchart, as `docs/layered-layout/baseline.md` does, scored with `ElkLayoutComparer`
+mermaid's dagre options for a flowchart, as `mise run baseline` does, scored with `ElkLayoutComparer`
 against ELK's result. Its finds are named by the first measure the port fails: `layers`, `order`, `boxes` or `bends`, or
 `error` when the port throws. `layered` scores each stage entry of `ElkEngineEntries` with its measure on an
-`ElkStageCase` of ELK's result, which holds ELK's earlier stages still, as `docs/layered-layout/stages` does. Its finds
+`ElkStageCase` of ELK's result, which holds ELK's earlier stages still, as `mise run stages` does. Its finds
 are named by the first stage that fails, from `S0` to `S8` and `E`, a stage that throws fails its own measure, and
 `error` is a result `ElkStageCase` cannot read. A stage id such as `S5` scores that stage alone.
 
@@ -657,8 +657,8 @@ The run writes these files:
 | `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases below the threshold of each type. A side without an SVG is grey |
 | `$STM_RASTER_DIR/<name>.png` | With `STM_RASTER_DIR` set, STM's raster of every case STM draws, at the size of mermaid.js's raster. The site's comparison section takes them, with mermaid.js's rasters from oracle-raster-dir |
 
-`corpus/l4` is committed, one file per type, so branches that change different types change different files. Each
-`docs/parity/<type>.md` takes its L4 column from it, and `RasterOutcomesTests` in `tests/SplashTheMusical.Conformance`
+`corpus/l4` is committed, one file per type, so branches that change different types change different files.
+`mise run parity` takes each type's L4 column from it, and `RasterOutcomesTests` in `tests/SplashTheMusical.Conformance`
 fails when a corpus case has no line or a file lists a case of another type. The scores and images are build
 artifacts. Scores are not committed, because small differences between machines would change them.
 

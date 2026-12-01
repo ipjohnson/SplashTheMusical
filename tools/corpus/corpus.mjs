@@ -1,10 +1,9 @@
 // Writes the upstream cases of corpus/ from a checkout of mermaid-js/mermaid, or of mermaid-js/mermaid-v13 for mermaid 13,
-// then corpus/SOURCE.txt and the counts in corpus/README.md. It is a port of ipjohnson/mermaider's
-// scripts/mermaid-docs-corpus.py and scripts/mermaid-test-corpus.py.
+// then corpus/SOURCE.txt. It is a port of ipjohnson/mermaider's scripts/mermaid-docs-corpus.py and
+// scripts/mermaid-test-corpus.py.
 //
 //   node tools/corpus/corpus.mjs <mermaid checkout> [corpus-dir]
 //   node tools/corpus/corpus.mjs --add <folder> <source> [corpus-dir]
-//   node tools/corpus/corpus.mjs --counts [corpus-dir]
 //
 // The checkout must be at the tag mermaid@<version>, where <version> is the mermaid that tools/oracle pins.
 //
@@ -27,7 +26,7 @@
 // edge lines removed. Every other .mmd in the corpus, such as the mermaider-*.mmd cases, is left alone.
 //
 // --add copies the hand-written cases of a folder in as <type>/<source>-<name>.mmd, and leaves out the ones that are
-// already in the corpus or have no diagram header. --counts only rewrites the counts in README.md.
+// already in the corpus or have no diagram header.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -447,56 +446,16 @@ function add(folder, source, corpus) {
 	console.log(`${added} cases added, ${duplicate} already in the corpus left out`)
 }
 
-// Rewrites the table between the count markers of README.md.
-function writeCounts(corpus) {
-	const readme = path.join(corpus, 'README.md')
-	const text = fs.readFileSync(readme, 'utf8')
-	const begin = '<!-- counts: written by tools/corpus/corpus.mjs -->'
-	const end = '<!-- end of counts -->'
-	const a = text.indexOf(begin)
-	const b = text.indexOf(end)
-	if (a < 0 || b < a) {
-		console.error(`${readme} has no count markers`)
-		process.exit(1)
-	}
-	const table = new Map()
-	const sources = new Set()
-	for (const [type, file] of caseFiles(corpus)) {
-		const source = file.slice(0, file.indexOf('-'))
-		sources.add(source)
-		const row = table.get(type) ?? new Map()
-		row.set(source, (row.get(source) ?? 0) + 1)
-		table.set(type, row)
-	}
-	const columns = [...upstreamSources.filter(s => sources.has(s)), ...[...sources].filter(s => !upstreamSources.includes(s)).sort()]
-	const types = [...table.keys()].sort()
-	const total = (row, s) => row.get(s) ?? 0
-	const sum = row => [...row.values()].reduce((x, y) => x + y, 0)
-	const all = new Map(columns.map(s => [s, types.reduce((x, t) => x + total(table.get(t), s), 0)]))
-	const lines = [
-		`| Type | ${columns.join(' | ')} | Total |`,
-		`|---|${columns.map(() => '--:|').join('')}--:|`,
-		...types.map(t => `| \`${t}\` | ${columns.map(s => total(table.get(t), s)).join(' | ')} | ${sum(table.get(t))} |`),
-		`| Total | ${columns.map(s => all.get(s)).join(' | ')} | ${sum(all)} |`,
-	]
-	fs.writeFileSync(readme, text.slice(0, a + begin.length) + '\n\n' + lines.join('\n') + '\n\n' + text.slice(b))
-	console.log(`${sum(all)} cases in ${types.length} types`)
-}
-
 const args = process.argv.slice(2)
 const usage = [
 	'usage: node tools/corpus/corpus.mjs <mermaid checkout> [corpus-dir]',
 	'       node tools/corpus/corpus.mjs --add <folder> <source> [corpus-dir]',
-	'       node tools/corpus/corpus.mjs --counts [corpus-dir]',
 ].join('\n')
 const corpusArg = dir => path.resolve(dir ?? path.join(repo, 'corpus'))
-if (args[0] === '--counts') writeCounts(corpusArg(args[1]))
-else if (args[0] === '--add' && args.length >= 3) {
+if (args[0] === '--add' && args.length >= 3) {
 	add(path.resolve(args[1]), args[2], corpusArg(args[3]))
-	writeCounts(corpusArg(args[3]))
 } else if (args.length && !args[0].startsWith('--')) {
 	extract(path.resolve(args[0]), corpusArg(args[1]))
-	writeCounts(corpusArg(args[1]))
 } else {
 	console.error(usage)
 	process.exit(2)

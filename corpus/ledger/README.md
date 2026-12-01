@@ -7,8 +7,7 @@ Section 7 of [the parity plan](../../docs/mermaid-parity-plan.md) describes the 
 - A case that fails a level and is not listed fails the test.
 - A listed case and level that no longer fails fails the test, so a ledger cannot go stale.
 
-No file records the count of `bug` entries. `docs/parity/<type>.md` counts them from the type's ledger, so branches that
-change different types change different files.
+No committed file records the count of `bug` entries. `mise run parity` counts them from the type's ledger.
 
 ## Format
 

@@ -43,7 +43,7 @@ prepare() {
 	git switch --quiet --force-create fuzz-pull-request "$start"
 
 	bash tools/fuzz/add-finds.sh "$finds" "${ISSUE:-#286}"
-	git add -A corpus docs
+	git add -A corpus
 	if git diff --cached --quiet; then
 		echo "The finds add no case to the corpus." | tee -a "$summary"
 		return 0
@@ -59,8 +59,7 @@ prepare() {
 
 	{
 		echo "Adds $added from the differential fuzz [run]($RUN_URL) to the corpus with \`tools/fuzz/add-finds.sh\`."
-		echo "Each new difference is listed under \`bug ${ISSUE:-#286}\` in its type's ledger, and \`docs/parity\`, \`corpus/l4\`,"
-		echo "the corpus README counts and the layered layout reports are rewritten."
+		echo "Each new difference is listed under \`bug ${ISSUE:-#286}\` in its type's ledger, and \`corpus/l4\` is rewritten."
 		echo
 		echo "A test that does not read the ledgers can fail on a new case, such as \`DetectionTests\`, a type's test that"
 		echo "holds every case to a level, as \`InfoTests\` does, or \`ElkInputTests\`. Fix the cause on this branch, list the"
