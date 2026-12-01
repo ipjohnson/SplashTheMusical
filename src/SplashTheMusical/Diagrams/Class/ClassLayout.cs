@@ -2,6 +2,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -56,8 +57,8 @@ public sealed class ClassLayout : DiagramLayout
 }
 
 /// <summary>
-/// <c>classRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout: <c>ClassDB.getData</c>, laid out and drawn by
-/// the renderer flowchart shares, then <c>insertTitle</c> and <c>setupViewPortForSVG</c> with a padding of 8. The
+/// <c>classRenderer-v3-unified.ts</c>'s <c>draw</c>: <c>ClassDB.getData</c>, laid out by <see cref="GraphDrawing"/> and
+/// drawn by the renderer flowchart shares, then <c>insertTitle</c> and <c>setupViewPortForSVG</c> with a padding of 8. The
 /// renderer reads its spacing, title margin and <c>useMaxWidth</c> from the <c>state</c> config, as mermaid.js does.
 /// </summary>
 internal static class ClassLayoutStep
@@ -69,23 +70,15 @@ internal static class ClassLayoutStep
 
 	private const string DomIdPrefix = "classId-";
 
-	public static ClassLayout Run(ClassDocument document, DiagramRenderContext context)
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
+	public static ClassLayout Run(ClassDocument document, DiagramRenderContext context, Func<ElkGraph, LayeredLayout>? elk = null)
 	{
 		var config = context.Config;
 		var state = config.State;
 		var flowchart = config.Flowchart;
 		var (measure, data, nodes, edges) = Data(document, context);
 		var dagre = new FlowchartDagre(measure, FlowchartDagre.ClassDiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
-		FlowchartDrawing root;
-		try
-		{
-			root = dagre.Render(nodes, edges, data.Direction, Spacing(state.NodeSpacing), Spacing(state.RankSpacing));
-		}
-		catch (DagreException e)
-		{
-			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
-		}
-
+		var root = GraphDrawing.Draw(measure, dagre, nodes, edges, data.Direction, Spacing(state.NodeSpacing), Spacing(state.RankSpacing), context, elk);
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)
 		{
@@ -198,6 +191,7 @@ internal static class ClassLayoutStep
 				CssStyles = node.Styles,
 				ParentId = ParentOf(node.Parent),
 				ColorIndex = colorIndex++,
+				Link = node.Link,
 				ClassBox = new ClassBoxContent(
 					node.Annotations.Count > 0 ? node.Annotations[0] : null,
 					node.Text,

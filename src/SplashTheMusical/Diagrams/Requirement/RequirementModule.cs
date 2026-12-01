@@ -6,8 +6,8 @@ namespace SplashTheMusical.Diagrams.Requirement;
 /// <summary>
 /// The requirement diagram of <c>packages/mermaid/src/diagrams/requirement</c>: the detector
 /// <c>/^\s*requirement(Diagram)?/</c> of <c>requirementDetector.ts</c>, the parser of <see cref="RequirementParser"/>
-/// and the writer of <see cref="RequirementWriter"/>. <see cref="RequirementLayoutStep"/> lays it out with mermaid.js's
-/// dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
+/// and the writer of <see cref="RequirementWriter"/>. <see cref="RequirementLayoutStep"/> lays it out with the engine
+/// <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
 public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -30,7 +30,8 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 	public override void Write(RequirementDocument document, StringBuilder output) => RequirementWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>requirementRenderer.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names.
+	/// <c>requirementRenderer.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the
+	/// <c>layout</c> config.
 	/// </summary>
 	public override RequirementLayout Layout(RequirementDocument document, DiagramRenderContext context)
 	{

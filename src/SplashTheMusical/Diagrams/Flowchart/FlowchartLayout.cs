@@ -275,6 +275,9 @@ internal sealed class FlowchartNodeDrawing
 	/// <summary>The <c>data-color-id</c> of a colour theme's colour slot, or <c>null</c> for none.</summary>
 	public string? ColorId { get; init; }
 
+	/// <summary>Whether the node has a <see cref="FlowNode.Link"/>, so its <c>data-look</c> is the left out <c>a</c>'s.</summary>
+	public bool Linked { get; init; }
+
 	/// <summary>The class that keys the node's <see cref="FlowchartLayout.ElementRules"/>, or <c>null</c> when it has none.</summary>
 	public string? StyleClass { get; set; }
 
@@ -347,4 +350,10 @@ internal sealed class FlowchartEdgeDrawing
 
 	/// <inheritdoc cref="LabelX"/>
 	public double LabelY { get; init; }
+
+	/// <summary>The labels at the edge's ends, such as a class relation's cardinalities, in <c>insertEdgeLabel</c>'s order.</summary>
+	public IReadOnlyList<FlowchartTerminalLabel> Terminals { get; init; } = [];
 }
+
+/// <summary>A label at an edge's end, centred on <see cref="X"/> and <see cref="Y"/>, in the <c>.edgeTerminals</c> font size.</summary>
+internal sealed record FlowchartTerminalLabel(FlowchartLabelBox Label, double X, double Y);

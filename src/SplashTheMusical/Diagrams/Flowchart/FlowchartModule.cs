@@ -59,28 +59,8 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var config = context.Config;
-		var choice = GraphLayoutChoice.For(DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : config.Layout, config.Elk);
-		if (choice.Warning is { } warning)
-		{
-			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, warning, 0, 0));
-		}
-
-		if (choice.Engine == GraphLayoutEngine.Layered)
-		{
-			var scratch = context.Scratch?.Dagre;
-			return LayoutFromElk(document, context, graph =>
-			{
-				// The engine does not expose its dummies, so the graph's nodes are counted, where the dagre port counts its own dummies too.
-				Parsing.ResourceGuard.NodesAfterLayout(graph.Nodes.Count + 1, context.Limits);
-				context.Checkpoint.Check();
-				var laid = Flowchart.FlowchartElk.LayOut(graph, scratch, context.LayoutCheck());
-				context.Checkpoint.Check();
-				return laid;
-			});
-		}
-
-		return LayoutWithDagre(document, context);
+		var engine = GraphDrawing.Choose(DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout, context);
+		return engine is null ? LayoutWithDagre(document, context) : LayoutFromElk(document, context, engine);
 	}
 
 	/// <summary><c>draw</c> with the dagre layout.</summary>
@@ -117,7 +97,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var config = context.Config;
 		var flowchart = config.Flowchart;
 		var (measure, nodes, edges, direction) = Data(document, context);
-		if (HasParentCycle(nodes))
+		if (GraphDrawing.HasParentCycle(nodes))
 		{
 			// The ELK glue climbs the parents without end. The dagre port refuses the graph as graphlib's setParent does.
 			return LayoutWithDagre(document, context);
@@ -127,33 +107,6 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		var root = Flowchart.FlowchartElk.Draw(graph, elk(graph), painter, config);
 		return Finish(document, context, measure, root, []);
-	}
-
-	/// <summary>Whether a node is its own ancestor through the nodes' <see cref="FlowNode.ParentId"/>.</summary>
-	private static bool HasParentCycle(List<FlowNode> nodes)
-	{
-		var parents = new Dictionary<string, string>(StringComparer.Ordinal);
-		foreach (var node in nodes)
-		{
-			if (!string.IsNullOrEmpty(node.ParentId))
-			{
-				parents.TryAdd(node.Id, node.ParentId);
-			}
-		}
-
-		foreach (var node in nodes)
-		{
-			var steps = 0;
-			for (var id = node.ParentId; !string.IsNullOrEmpty(id); id = parents.GetValueOrDefault(id))
-			{
-				if (++steps > parents.Count)
-				{
-					return true;
-				}
-			}
-		}
-
-		return false;
 	}
 
 	/// <summary><c>insertTitle</c> and <c>setupViewPortForSVG</c> over a laid out drawing.</summary>

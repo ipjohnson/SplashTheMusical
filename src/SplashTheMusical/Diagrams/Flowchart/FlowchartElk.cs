@@ -92,7 +92,7 @@ internal sealed partial class FlowchartElk
 	private const double TerminalLabelMarkerClearance = 6;
 
 	/// <summary>The font size of the <c>.edgeTerminals</c> rule, which a terminal label is measured in.</summary>
-	private const double TerminalFontSize = 11;
+	internal const double TerminalFontSize = 11;
 
 	private static readonly KeyValuePair<string, string>[] CenterLabelOptions =
 	[

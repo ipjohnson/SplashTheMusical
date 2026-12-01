@@ -842,6 +842,7 @@ internal sealed class FlowchartDagre
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
 			ColorId = node.Shape is "collapsedGroup" or "classBox" or "erBox" or "requirementBox" ? ColorId(node) : null,
+			Linked = node.Link is not null,
 			Icon = node.Vertex?.Icon,
 			IconColor = node.Vertex?.Icon is null ? null : FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke"),
 			Image = node.Vertex?.Image,
@@ -1235,8 +1236,72 @@ internal sealed class FlowchartDagre
 			Label = edge.LabelBox,
 			LabelX = labelX,
 			LabelY = labelY + (_titleTotalMargin / 2),
+			Terminals = TerminalLabels(edge, changed ? points : original),
 		};
 	}
+
+	/// <summary>
+	/// <c>insertEdgeLabel</c>'s terminal labels, measured in the <c>.edgeTerminals</c> font size, and placed as
+	/// <c>terminalLabelTranslate</c> does: at the centre the ELK layout gave, or else on the path <c>insertEdge</c>
+	/// returns.
+	/// </summary>
+	private List<FlowchartTerminalLabel> TerminalLabels(FlowEdge edge, IReadOnlyList<PathPoint> path)
+	{
+		var labels = new List<FlowchartTerminalLabel>();
+		Add(edge.StartLabelLeft, "startLeft", "start_left", edge.ArrowTypeStart);
+		Add(edge.StartLabelRight, "startRight", "start_right", edge.ArrowTypeStart);
+		Add(edge.EndLabelLeft, "endLeft", "end_left", edge.ArrowTypeEnd);
+		Add(edge.EndLabelRight, "endRight", "end_right", edge.ArrowTypeEnd);
+		return labels;
+
+		void Add(string? text, string key, string position, string? arrowType)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return;
+			}
+
+			var font = new FlowchartFont(_measure.Font.Measurer, _measure.Font.Family, FlowchartElk.TerminalFontSize) { Checkpoint = _measure.Font.Checkpoint };
+			var box = _measure.Text(text, FlowchartLabelType.String, double.PositiveInfinity, _measure.EdgeHtmlLabels, font);
+			var (x, y) = (edge.X, edge.Y);
+			if (edge.TerminalLabelCenters?.TryGetValue(key, out var center) == true)
+			{
+				(x, y) = (center.X, center.Y);
+			}
+			else if (path.Count > 0)
+			{
+				var at = TerminalLabelPosition(string.IsNullOrEmpty(arrowType) ? 0 : 10, position, path);
+				(x, y) = (at.X, at.Y);
+			}
+
+			labels.Add(new FlowchartTerminalLabel(box, x, y));
+		}
+	}
+
+	/// <summary>
+	/// <c>utils.calcTerminalLabelPosition</c>: 25 and the marker's size along the path from its end, and 10 and half the
+	/// marker's size off it, on the side <paramref name="position"/> names.
+	/// </summary>
+	internal static PathPoint TerminalLabelPosition(double markerSize, string position, IReadOnlyList<PathPoint> path)
+	{
+		var points = new List<PathPoint>(path);
+		if (position is not "start_left" and not "start_right")
+		{
+			points.Reverse();
+		}
+
+		var center = PointAlong(points, 25 + markerSize);
+		var d = 10 + (markerSize * 0.5);
+		var angle = Math.Atan2(points[0].Y - center.Y, points[0].X - center.X);
+		var turn = position switch
+		{
+			"start_left" => angle + Math.PI,
+			"end_right" => angle - Math.PI,
+			_ => angle,
+		};
+		return new PathPoint((Math.Sin(turn) * d) + ((points[0].X + center.X) / 2), (-Math.Cos(turn) * d) + ((points[0].Y + center.Y) / 2));
+	}
+
 
 	/// <summary>
 	/// <c>addEdgeMarker</c> with a stroke colour: the marker's id with the colour, its characters other than letters and
@@ -1400,7 +1465,16 @@ internal sealed class FlowchartDagre
 			total += Distance(points[i], points[i - 1]);
 		}
 
-		var remaining = total / 2;
+		return PointAlong(points, total / 2);
+	}
+
+	/// <summary>
+	/// <c>utils.calculatePoint</c>: the point <paramref name="distance"/> along the points, rounded to 5 decimals. A path
+	/// shorter than the distance, where mermaid.js throws, gives its last point.
+	/// </summary>
+	private static PathPoint PointAlong(IReadOnlyList<PathPoint> points, double distance)
+	{
+		var remaining = distance;
 		for (var i = 1; i < points.Count; i++)
 		{
 			var previous = points[i - 1];

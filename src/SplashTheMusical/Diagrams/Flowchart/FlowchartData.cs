@@ -40,6 +40,12 @@ internal sealed class FlowNode
 	/// <summary><c>colorIndex</c>: a subgraph's place in the depth-first order of the subgraphs, which picks its colour slot.</summary>
 	public int? ColorIndex { get; init; }
 
+	/// <summary>
+	/// <c>link</c>: <c>insertNode</c> wraps a linked node in an <c>a</c>, which takes the node's <c>data-look</c>. STM
+	/// writes no <c>a</c>, so a linked node has no <c>data-look</c>.
+	/// </summary>
+	public string? Link { get; init; }
+
 	public bool IsDummy { get; init; }
 
 	/// <summary>Whether the node is a subgraph's, which <c>FlowDB</c> gives no <c>minWidth</c>.</summary>

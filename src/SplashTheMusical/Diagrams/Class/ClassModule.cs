@@ -7,7 +7,8 @@ namespace SplashTheMusical.Diagrams.Class;
 /// The class diagram of <c>packages/mermaid/src/diagrams/class</c>: the detector <c>/^\s*classDiagram/</c> of
 /// <c>classDetector-V2.ts</c>, which takes <c>classDiagram</c> and <c>classDiagram-v2</c>, the parser of
 /// <see cref="ClassParser"/> and the writer of <see cref="ClassWriter"/>. <see cref="ClassLayoutStep"/> lays it out with
-/// mermaid.js's dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
+/// the engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/>
+/// draws it.
 /// </summary>
 public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -28,8 +29,8 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDi
 	public override void Write(ClassDocument document, StringBuilder output) => ClassWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>classRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names:
-	/// namespaces are compound nodes of the dagre port.
+	/// <c>classRenderer-v3-unified.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the
+	/// <c>layout</c> config: namespaces are compound nodes.
 	/// </summary>
 	public override ClassLayout Layout(ClassDocument document, DiagramRenderContext context)
 	{

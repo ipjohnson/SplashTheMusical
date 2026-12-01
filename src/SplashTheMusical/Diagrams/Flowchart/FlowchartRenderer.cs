@@ -379,6 +379,30 @@ internal static class FlowchartRenderer
 
 	private static void WriteEdgeLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
 	{
+		WriteCentreLabel(svg, edge, style);
+
+		// insertEdgeLabel's g.edgeTerminals, which positionEdgeLabel moves to the label's place.
+		foreach (var terminal in edge.Terminals)
+		{
+			if (!terminal.Label.HasText)
+			{
+				continue;
+			}
+
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "edgeTerminals");
+			svg.WriteAttribute("transform", Translate(terminal.X, terminal.Y));
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "inner");
+			svg.WriteAttribute("transform", Translate(-terminal.Label.Width / 2, -terminal.Label.Height / 2));
+			WriteText(svg, terminal.Label, style, "edgeLabel", FlowchartElk.TerminalFontSize);
+			svg.EndElement();
+			svg.EndElement();
+		}
+	}
+
+	private static void WriteCentreLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
+	{
 		if (edge.Label is not { HasText: true } label)
 		{
 			return;
@@ -579,7 +603,11 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("class", WithStyleClass(node.Classes, node.StyleClass));
 		svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 		svg.WriteAttribute("data-id", node.Id);
-		svg.WriteAttribute("data-look", style.Look);
+		if (!node.Linked)
+		{
+			svg.WriteAttribute("data-look", style.Look);
+		}
+
 		if (node.ColorId is { } colorId)
 		{
 			svg.WriteAttribute("data-color-id", colorId);
@@ -728,22 +756,24 @@ internal static class FlowchartRenderer
 	/// The label's lines as <c>tspan</c> elements, centred in its box, each line's baseline in the middle of its line box
 	/// as a browser sets an HTML label's lines.
 	/// </summary>
-	private static void WriteText(SvgWriter svg, FlowchartLabelBox label, FlowchartStyle style, string cls)
+	/// <param name="fontSize">The size of the text, or null for the style's.</param>
+	private static void WriteText(SvgWriter svg, FlowchartLabelBox label, FlowchartStyle style, string cls, double? fontSize = null)
 	{
 		if (!label.HasText)
 		{
 			return;
 		}
 
+		var size = fontSize ?? style.FontSize;
 		svg.StartElement("text");
 		svg.WriteAttribute("class", cls);
 		svg.WriteAttribute("text-anchor", label.AlignStart ? "start" : "middle");
-		svg.WriteAttribute("font-size", style.FontSize);
+		svg.WriteAttribute("font-size", size);
 		Paint(svg, "fill", style.TextColor);
 
 		// A classDef's ".class>*" rule strokes the label's group, which mermaid.js's HTML label ignores and SVG text would inherit.
 		svg.WriteAttribute("stroke", "none");
-		var baseline = (label.LineHeight / 2) + (style.FontSize * 0.35);
+		var baseline = (label.LineHeight / 2) + (size * 0.35);
 		for (var i = 0; i < label.Lines.Count; i++)
 		{
 			var line = label.Lines[i];

@@ -6,8 +6,8 @@ namespace SplashTheMusical.Diagrams.State;
 /// <summary>
 /// The state diagram of <c>packages/mermaid/src/diagrams/state</c>: the detector <c>/^\s*stateDiagram/</c> of
 /// <c>stateDetector-V2.ts</c>, which takes <c>stateDiagram</c> and <c>stateDiagram-v2</c>, the parser of
-/// <see cref="StateParser"/> and the writer of <see cref="StateWriter"/>. <see cref="StateLayoutStep"/> lays it out with mermaid.js's
-/// dagre renderer, the one flowchart uses, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
+/// <see cref="StateParser"/> and the writer of <see cref="StateWriter"/>. <see cref="StateLayoutStep"/> lays it out with the
+/// engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
 public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -28,8 +28,8 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDi
 	public override void Write(StateDocument document, StringBuilder output) => StateWriter.Write(document, output);
 
 	/// <summary>
-	/// <c>stateRenderer-v3-unified.ts</c>'s <c>draw</c> with the dagre layout, whatever the <c>layout</c> config names:
-	/// composite states and concurrent regions are compound nodes of the dagre port.
+	/// <c>stateRenderer-v3-unified.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the
+	/// <c>layout</c> config: composite states and concurrent regions are compound nodes.
 	/// </summary>
 	public override StateLayout Layout(StateDocument document, DiagramRenderContext context)
 	{

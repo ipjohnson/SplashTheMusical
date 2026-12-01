@@ -59,51 +59,43 @@ public class LayeredOrderingTests
 	}
 
 	[Test]
-	public void KeepsTheModelOrderOfVerticesWithEqualBarycenters()
+	public void OrdersVerticesWithEqualBarycentersByTheirEdgesModelOrder()
 	{
-		// order-tie.txt's first layout, whose edges reach c before b, is one ELK orders c b. The corpus fits model order better.
-		var graph = Build("a b c", Edge("a", "c"), Edge("a", "b"));
-
-		Verify(() => Order(graph) == "a | b c");
+		// order-tie.txt: ELK orders c b when the edges reach c first, and b c when they reach b first, whatever the nodes' order.
+		Verify(() => Order(Build("a b c", Edge("a", "c"), Edge("a", "b"))) == "a | c b");
+		Verify(() => Order(Build("a c b", Edge("a", "b"), Edge("a", "c"))) == "a | b c");
 	}
 
 	[Test]
-	public void KeepsTheLastOrderWithTheFewestCrossings()
+	public void KeepsTheLayersOrderOnAnUpSweepTie()
 	{
-		// requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-theme:
-		// every sweep after the first gives no crossing, and the last sweep, which goes up, puts sw_element first.
+		// er/e2e-er-diagram-visual-check-complex-er-diagram-with-multiple-relationships-neo-look-redux-theme, whose labels
+		// are left out: ELK keeps CUSTOMER --> ORDER's dummy between DELIVERY-ADDRESS and INVOICE, in edge order, though
+		// on an up sweep all three have ORDER below them.
 		var graph = Build(
-			"sys_req func_req perf_req hw_element sw_element",
-			Edge("hw_element", "sys_req"),
-			Edge("sw_element", "func_req"),
-			Edge("sys_req", "func_req"),
-			Edge("sys_req", "perf_req"),
-			Edge("func_req", "perf_req"));
+			"CUSTOMER DELIVERY-ADDRESS ORDER INVOICE",
+			Edge("CUSTOMER", "DELIVERY-ADDRESS"),
+			Edge("CUSTOMER", "ORDER"),
+			Edge("CUSTOMER", "INVOICE"),
+			Edge("DELIVERY-ADDRESS", "ORDER"),
+			Edge("INVOICE", "ORDER"));
 
-		Verify(() => Order(graph) == "hw_element | sw_element sys_req | func_req * | perf_req");
+		Verify(() => Order(graph) == "CUSTOMER | DELIVERY-ADDRESS * INVOICE | ORDER");
 	}
 
 	[Test]
-	public void OrdersALayerByTheLayerBelowOnAnUpSweep()
+	public void PutsAVertexWithoutNeighboursFirstOnADownSweepsTie()
 	{
-		// class/mermaider-spec-class-complex-class-hierarchy, with ELK's layers: the down sweep puts Truck left of Car,
-		// and the up sweep after it puts Car first again, under Engine, and Electric's long edge left of Vehicle.
+		// er/mermaider-db-erd-11-link-graph, whose labels are left out: DocumentationSet has no edge from above, and ELK
+		// keeps it left of LinkRegistryEntry, though the barycenter of LinkRegistryEntry's edge ties with its place.
 		var graph = Build(
-			"Vehicle Car Truck Electric Engine",
-			Edge("Vehicle", "Car"),
-			Edge("Vehicle", "Truck"),
-			Edge("Electric", "Car"),
-			Edge("Car", "Engine"));
-		CycleBreaking.Run(graph);
-		Layering.Run(graph);
-		graph.Nodes[graph.IndexOf("Electric")].Layer = 0;
-		graph.Nodes[graph.IndexOf("Vehicle")].Layer = 1;
-		graph.Nodes[graph.IndexOf("Car")].Layer = 2;
-		graph.Nodes[graph.IndexOf("Truck")].Layer = 2;
-		graph.Nodes[graph.IndexOf("Engine")].Layer = 3;
-		Ordering.Run(graph);
+			"DocumentationSet LinkManifest Registry LinkRegistry LinkRegistryEntry",
+			Edge("DocumentationSet", "LinkManifest"),
+			Edge("Registry", "LinkRegistry"),
+			Edge("LinkRegistry", "LinkRegistryEntry"),
+			Edge("LinkRegistryEntry", "LinkManifest"));
 
-		Verify(() => Layers(graph) == "Electric | * Vehicle | Car Truck | Engine");
+		Verify(() => Order(graph) == "Registry | LinkRegistry | DocumentationSet LinkRegistryEntry | LinkManifest");
 	}
 
 	[Test]

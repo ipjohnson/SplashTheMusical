@@ -107,7 +107,7 @@ public class StateDagreInputTests
 			return ["refused"];
 		}
 
-		var config = MermaidConfig.Resolve(StmFactsProvider.OracleSite, state, state.DiagramType);
+		var config = MermaidConfig.Resolve(StmFactsProvider.OracleDagreSite, state, state.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
 		var layout = new StateModule().Layout(state, context);
 		return FlowchartDagreInputTests.Compare(Generated(expected), Generated(layout.DagreInputs));
