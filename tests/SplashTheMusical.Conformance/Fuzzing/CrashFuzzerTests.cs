@@ -60,7 +60,9 @@ public class CrashFuzzerTests
 		Verify(() => run.Sources < 1_000_000);
 	}
 
+	/// <summary>A render past <see cref="ResourceLimits.Default"/>'s deadline is a find, so the test is in the <c>Deadline</c> category.</summary>
 	[Test]
+	[Category("Deadline")]
 	public void RunsMutatedCorpusCasesOfEveryFuzzedTypeThroughStmWithoutACrash()
 	{
 		var corpus = CorpusCheck.CorpusRoot;

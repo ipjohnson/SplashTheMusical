@@ -203,6 +203,7 @@ public class LayeredLayeringTests
 	/// </summary>
 	[Test]
 	[NotInParallel]
+	[Category("Deadline")]
 	public void LayersAndOrdersFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		var flowchart = DagreGraphs.Flowchart(5_000);

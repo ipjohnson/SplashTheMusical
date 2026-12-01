@@ -25,8 +25,8 @@ internal static class Ordering
 	/// <exception cref="LayeredException">An edge enters a layer before the one it leaves, so the layering has not run.</exception>
 	public static void Run(LayeredGraph graph)
 	{
+		var buffers = graph.Buffers;
 		graph.Dummies.Clear();
-		graph.Layers.Clear();
 		var nodes = graph.Nodes.Count;
 		var height = 0;
 		for (var node = 0; node < nodes; node++)
@@ -37,51 +37,47 @@ internal static class Ordering
 			}
 		}
 
-		var chains = new List<(LayeredGraphEdge Edge, int From)>();
-		foreach (var edge in graph.Edges)
+		for (var e = 0; e < graph.Edges.Count; e++)
 		{
+			var edge = graph.Edges[e];
 			edge.Dummies.Clear();
-			if (!CycleBreaking.Ranked(edge))
+			if (!Chained(graph, edge))
 			{
 				continue;
 			}
 
 			var (from, to) = (graph.Nodes[edge.From].Layer, graph.Nodes[edge.To].Layer);
-			if (to < from)
-			{
-				throw new LayeredException($"The edge '{edge.Id}' enters layer {to} from layer {from}, so the leaves were not layered.");
-			}
-
-			if (to == from)
-			{
-				continue;
-			}
-
 			for (var layer = from + 1; layer < to; layer++)
 			{
 				edge.Dummies.Add(nodes + graph.Dummies.Count);
 				graph.Dummies.Add(new LayeredDummy(edge, layer));
 			}
-
-			chains.Add((edge, edge.From));
 		}
 
 		var vertices = nodes + graph.Dummies.Count;
-		var up = new List<int>?[vertices];
-		var down = new List<int>?[vertices];
-		foreach (var (edge, from) in chains)
+		var up = LayeredScratch.Adjacency(ref buffers.OrderUp, vertices);
+		var down = LayeredScratch.Adjacency(ref buffers.OrderDown, vertices);
+		var used = 0;
+		for (var e = 0; e < graph.Edges.Count; e++)
 		{
-			var previous = from;
-			foreach (var next in edge.Dummies.Append(edge.To))
+			var edge = graph.Edges[e];
+			if (!Chained(graph, edge))
 			{
-				(down[previous] ??= []).Add(next);
-				(up[next] ??= []).Add(previous);
+				continue;
+			}
+
+			var previous = edge.From;
+			for (var i = 0; i <= edge.Dummies.Count; i++)
+			{
+				var next = i < edge.Dummies.Count ? edge.Dummies[i] : edge.To;
+				LayeredScratch.Adjacent(down, previous, buffers.AdjacencyLists, ref used).Add(next);
+				LayeredScratch.Adjacent(up, next, buffers.AdjacencyLists, ref used).Add(previous);
 				previous = next;
 			}
 		}
 
-		var components = ConnectedComponents.Run(graph, LayeredGraph.Root);
-		var componentOf = new int[vertices];
+		var components = ConnectedComponents.Run(graph, LayeredGraph.Root, buffers);
+		var componentOf = LayeredScratch.Cleared(ref buffers.ComponentOf, vertices);
 		for (var k = 0; k < components.Count; k++)
 		{
 			foreach (var child in components[k])
@@ -90,10 +86,11 @@ internal static class Ordering
 			}
 		}
 
-		var orders = new List<List<int>>[components.Count];
-		for (var k = 0; k < orders.Length; k++)
+		// The layers of component k are the lists k * height to k * height + height - 1.
+		var lists = buffers.OrderLayers;
+		for (var i = 0; i < components.Count * height; i++)
 		{
-			orders[k] = [.. Enumerable.Range(0, height).Select(_ => new List<int>())];
+			LayeredScratch.List(lists, i);
 		}
 
 		for (var node = 1; node < nodes; node++)
@@ -102,7 +99,7 @@ internal static class Ordering
 			componentOf[node] = parent == LayeredGraph.Root ? componentOf[node] : componentOf[parent];
 			if (graph.IsLeaf(node))
 			{
-				orders[componentOf[node]][graph.Nodes[node].Layer].Add(node);
+				lists[(componentOf[node] * height) + graph.Nodes[node].Layer].Add(node);
 			}
 		}
 
@@ -110,24 +107,40 @@ internal static class Ordering
 		{
 			var dummy = graph.Dummies[d];
 			componentOf[nodes + d] = componentOf[dummy.Edge.From];
-			orders[componentOf[nodes + d]][dummy.Layer].Add(nodes + d);
+			lists[(componentOf[nodes + d] * height) + dummy.Layer].Add(nodes + d);
 		}
 
-		var position = new int[vertices];
+		var position = LayeredScratch.Sized(ref buffers.OrderPosition, vertices);
 		for (var layer = 0; layer < height; layer++)
 		{
-			graph.Layers.Add([]);
-		}
-
-		foreach (var order in orders)
-		{
-			Sweep(order, up, down, position, reversedFrom: graph.ModelOrder ? int.MaxValue : nodes);
-			for (var layer = 0; layer < height; layer++)
+			if (layer < graph.Layers.Count)
 			{
-				graph.Layers[layer].AddRange(order[layer]);
+				graph.Layers[layer].Clear();
+			}
+			else
+			{
+				graph.Layers.Add([]);
 			}
 		}
 
+		graph.Layers.RemoveRange(height, graph.Layers.Count - height);
+		var view = buffers.OrderView;
+		for (var k = 0; k < components.Count; k++)
+		{
+			view.Clear();
+			for (var layer = 0; layer < height; layer++)
+			{
+				view.Add(lists[(k * height) + layer]);
+			}
+
+			Sweep(view, up, down, position, reversedFrom: graph.ModelOrder ? int.MaxValue : nodes, buffers: buffers);
+			for (var layer = 0; layer < height; layer++)
+			{
+				graph.Layers[layer].AddRange(view[layer]);
+			}
+		}
+
+		view.Clear();
 		foreach (var layer in graph.Layers)
 		{
 			for (var i = 0; i < layer.Count; i++)
@@ -144,6 +157,24 @@ internal static class Ordering
 		}
 	}
 
+	/// <summary>Whether the edge joins two layers: it is ranked and its ends are in different layers.</summary>
+	/// <exception cref="LayeredException">The edge enters a layer before the one it leaves.</exception>
+	private static bool Chained(LayeredGraph graph, LayeredGraphEdge edge)
+	{
+		if (!CycleBreaking.Ranked(edge))
+		{
+			return false;
+		}
+
+		var (from, to) = (graph.Nodes[edge.From].Layer, graph.Nodes[edge.To].Layer);
+		if (to < from)
+		{
+			throw new LayeredException($"The edge '{edge.Id}' enters layer {to} from layer {from}, so the leaves were not layered.");
+		}
+
+		return to != from;
+	}
+
 	/// <summary>
 	/// Two runs from the start order, one whose first sweep goes down and one whose first sweep goes up. The up run's
 	/// order wins only when it has fewer crossings. The vertex numbers are the model order that breaks ties.
@@ -158,6 +189,7 @@ internal static class Ordering
 	/// The first dummy vertex when ties between dummies go in the reverse of their edge order, as in a graph without
 	/// <see cref="LayeredGraph.ModelOrder"/>, or <see cref="int.MaxValue"/> when every tie goes in model order.
 	/// </param>
+	/// <param name="buffers">The arrays the sweeps work in, or null for new ones.</param>
 	internal static void Sweep(
 		List<List<int>> order,
 		List<int>?[] up,
@@ -166,141 +198,187 @@ internal static class Ordering
 		bool fixedFirst = false,
 		bool fixedLast = false,
 		(List<double>? Up, List<double>? Down)[]? offsets = null,
-		int reversedFrom = int.MaxValue)
+		int reversedFrom = int.MaxValue,
+		LayeredScratch? buffers = null)
 	{
-		var other = Copy(order);
-		var downFirst = SweepFrom(order, up, down, position, upFirst: false, fixedFirst, fixedLast, offsets, reversedFrom);
-		var upFirst = SweepFrom(other, up, down, position, upFirst: true, fixedFirst, fixedLast, offsets, reversedFrom);
-		if (upFirst < downFirst)
+		buffers ??= new LayeredScratch();
+		var layers = order.Count;
+		var starts = LayeredScratch.Sized(ref buffers.LayerStarts, layers + 1);
+		var total = 0;
+		for (var layer = 0; layer < layers; layer++)
 		{
-			for (var layer = 0; layer < order.Count; layer++)
+			starts[layer] = total;
+			total += order[layer].Count;
+		}
+
+		starts[layers] = total;
+		var first = LayeredScratch.Sized(ref buffers.SweepFirst, total);
+		var other = LayeredScratch.Sized(ref buffers.SweepOther, total);
+		for (var layer = 0; layer < layers; layer++)
+		{
+			order[layer].CopyTo(first, starts[layer]);
+		}
+
+		Array.Copy(first, other, total);
+		var sweep = new Sweeper(buffers, starts, layers, up, down, position, fixedFirst, fixedLast, offsets, reversedFrom);
+		var downFirst = sweep.From(first, upFirst: false);
+		var upFirst = sweep.From(other, upFirst: true);
+		var won = upFirst < downFirst ? other : first;
+		for (var layer = 0; layer < layers; layer++)
+		{
+			var list = order[layer];
+			for (var i = 0; i < list.Count; i++)
 			{
-				order[layer].Clear();
-				order[layer].AddRange(other[layer]);
+				list[i] = won[starts[layer] + i];
 			}
 		}
 	}
-
-	/// <summary>
-	/// <see cref="Sweeps"/> sweeps that alternate from <paramref name="upFirst"/>'s direction. The last order with the
-	/// fewest crossings, the start order among them, is kept. Returns its crossings.
-	/// </summary>
-	private static long SweepFrom(List<List<int>> order, List<int>?[] up, List<int>?[] down, int[] position, bool upFirst, bool fixedFirst, bool fixedLast, (List<double>? Up, List<double>? Down)[]? offsets, int reversedFrom)
-	{
-		var best = Copy(order);
-		var bestCrossings = Crossings(order, down, position);
-		var keys = new List<(double Key, int Vertex)>();
-		for (var sweep = 0; sweep < Sweeps; sweep++)
-		{
-			var downward = sweep % 2 == (upFirst ? 1 : 0);
-			for (var step = 1; step < order.Count; step++)
-			{
-				var layer = downward ? step : order.Count - 1 - step;
-				if ((fixedFirst && layer == 0) || (fixedLast && layer == order.Count - 1))
-				{
-					continue;
-				}
-
-				var before = order[downward ? layer - 1 : layer + 1];
-				for (var i = 0; i < before.Count; i++)
-				{
-					position[before[i]] = i;
-				}
-
-				var neighbours = downward ? up : down;
-				var current = order[layer];
-				keys.Clear();
-				for (var i = 0; i < current.Count; i++)
-				{
-					var key = (double)i;
-					if (neighbours[current[i]] is { Count: > 0 } adjacent)
-					{
-						var sum = 0.0;
-						var added = offsets?[current[i]] is { } own ? (downward ? own.Up : own.Down) : null;
-						for (var a = 0; a < adjacent.Count; a++)
-						{
-							sum += position[adjacent[a]] + (added?[a] ?? 0);
-						}
-
-						key = sum / adjacent.Count;
-					}
-
-					keys.Add((key, current[i]));
-				}
-
-				// The vertex numbers are the model order: leaves in pre-order, then dummies in edge order.
-				if (reversedFrom == int.MaxValue)
-				{
-					keys.Sort(static (a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Vertex.CompareTo(b.Vertex));
-				}
-				else
-				{
-					keys.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Vertex >= reversedFrom && b.Vertex >= reversedFrom ? b.Vertex.CompareTo(a.Vertex) : a.Vertex.CompareTo(b.Vertex));
-				}
-				for (var i = 0; i < current.Count; i++)
-				{
-					current[i] = keys[i].Vertex;
-				}
-			}
-
-			var crossings = Crossings(order, down, position);
-			if (crossings <= bestCrossings)
-			{
-				bestCrossings = crossings;
-				best = Copy(order);
-			}
-		}
-
-		for (var layer = 0; layer < order.Count; layer++)
-		{
-			order[layer].Clear();
-			order[layer].AddRange(best[layer]);
-		}
-
-		return bestCrossings;
-	}
-
-	private static List<List<int>> Copy(List<List<int>> order) => [.. order.Select(l => l.ToList())];
 
 	/// <summary>The crossings of the links between each pair of neighbouring layers.</summary>
 	public static long Crossings(List<List<int>> order, List<int>?[] down, int[] position)
 	{
-		long crossings = 0;
-		var links = new List<(int Upper, int Lower)>();
-		for (var layer = 0; layer + 1 < order.Count; layer++)
+		var buffers = new LayeredScratch();
+		var starts = new int[order.Count + 1];
+		for (var layer = 0; layer < order.Count; layer++)
 		{
-			var (upper, lower) = (order[layer], order[layer + 1]);
-			for (var i = 0; i < lower.Count; i++)
-			{
-				position[lower[i]] = i;
-			}
+			starts[layer + 1] = starts[layer] + order[layer].Count;
+		}
 
-			links.Clear();
-			for (var i = 0; i < upper.Count; i++)
+		var flat = order.SelectMany(l => l).ToArray();
+		return new Sweeper(buffers, starts, order.Count, down, down, position, false, false, null, int.MaxValue).Crossings(flat);
+	}
+
+	/// <summary>The sweeps of one call of <see cref="Sweep"/> on the layers <c>starts[i]</c> to <c>starts[i + 1]</c> of an order.</summary>
+	private readonly struct Sweeper(
+		LayeredScratch buffers,
+		int[] starts,
+		int layers,
+		List<int>?[] up,
+		List<int>?[] down,
+		int[] position,
+		bool fixedFirst,
+		bool fixedLast,
+		(List<double>? Up, List<double>? Down)[]? offsets,
+		int reversedFrom)
+	{
+		/// <summary>
+		/// <see cref="Sweeps"/> sweeps that alternate from <paramref name="upFirst"/>'s direction. The last order with the
+		/// fewest crossings, the start order among them, is kept in <paramref name="order"/>. Returns its crossings.
+		/// </summary>
+		public long From(int[] order, bool upFirst)
+		{
+			var total = starts[layers];
+			var best = LayeredScratch.Sized(ref buffers.SweepBest, total);
+			Array.Copy(order, best, total);
+			var bestCrossings = Crossings(order);
+			for (var sweep = 0; sweep < Sweeps; sweep++)
 			{
-				foreach (var next in down[upper[i]] ?? [])
+				var downward = sweep % 2 == (upFirst ? 1 : 0);
+				for (var step = 1; step < layers; step++)
 				{
-					links.Add((i, position[next]));
+					var layer = downward ? step : layers - 1 - step;
+					if ((fixedFirst && layer == 0) || (fixedLast && layer == layers - 1))
+					{
+						continue;
+					}
+
+					var before = downward ? layer - 1 : layer + 1;
+					for (var i = starts[before]; i < starts[before + 1]; i++)
+					{
+						position[order[i]] = i - starts[before];
+					}
+
+					var neighbours = downward ? up : down;
+					var (start, count) = (starts[layer], starts[layer + 1] - starts[layer]);
+					var keys = LayeredScratch.Sized(ref buffers.Keys, count);
+					for (var i = 0; i < count; i++)
+					{
+						var vertex = order[start + i];
+						var key = (double)i;
+						if (neighbours[vertex] is { Count: > 0 } adjacent)
+						{
+							var sum = 0.0;
+							var added = offsets?[vertex] is { } own ? (downward ? own.Up : own.Down) : null;
+							for (var a = 0; a < adjacent.Count; a++)
+							{
+								sum += position[adjacent[a]] + (added?[a] ?? 0);
+							}
+
+							key = sum / adjacent.Count;
+						}
+
+						// The vertex numbers are the model order: leaves in pre-order, then dummies in edge order, or
+						// dummies in the reverse of edge order from reversedFrom on.
+						var tie = vertex < reversedFrom ? vertex : int.MaxValue - (vertex - reversedFrom);
+						keys[i] = (key, tie, vertex);
+					}
+
+					keys.AsSpan(0, count).Sort(static (a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Tie.CompareTo(b.Tie));
+					for (var i = 0; i < count; i++)
+					{
+						order[start + i] = keys[i].Vertex;
+					}
+				}
+
+				var crossings = Crossings(order);
+				if (crossings <= bestCrossings)
+				{
+					bestCrossings = crossings;
+					Array.Copy(order, best, total);
 				}
 			}
 
-			crossings += BilayerCrossings(links, lower.Count);
+			Array.Copy(best, order, total);
+			return bestCrossings;
 		}
 
-		return crossings;
+		/// <summary>The crossings of the links between each pair of neighbouring layers.</summary>
+		public long Crossings(int[] order)
+		{
+			long crossings = 0;
+			for (var layer = 0; layer + 1 < layers; layer++)
+			{
+				var (upper, lower) = (starts[layer], starts[layer + 1]);
+				var lowerCount = starts[layer + 2] - lower;
+				for (var i = 0; i < lowerCount; i++)
+				{
+					position[order[lower + i]] = i;
+				}
+
+				var links = 0;
+				for (var i = 0; i < lower - upper; i++)
+				{
+					if (down[order[upper + i]] is not { } next)
+					{
+						continue;
+					}
+
+					var array = LayeredScratch.Grown(ref buffers.CrossLinks, links + next.Count);
+					foreach (var w in next)
+					{
+						array[links++] = (i, position[w]);
+					}
+				}
+
+				crossings += BilayerCrossings(buffers, links, lowerCount);
+			}
+
+			return crossings;
+		}
 	}
 
 	/// <summary>
 	/// The crossings of the links between two layers by the accumulator tree of Barth, Jünger and Mutzel (2004),
 	/// section 2: the links sorted by their upper end, then their lower end, and the inversions of their lower ends.
 	/// </summary>
-	private static long BilayerCrossings(List<(int Upper, int Lower)> links, int lowerCount)
+	private static long BilayerCrossings(LayeredScratch buffers, int count, int lowerCount)
 	{
-		if (links.Count < 2)
+		if (count < 2)
 		{
 			return 0;
 		}
 
+		var links = buffers.CrossLinks.AsSpan(0, count);
 		links.Sort(static (a, b) => a.Upper != b.Upper ? a.Upper.CompareTo(b.Upper) : a.Lower.CompareTo(b.Lower));
 		var first = 1;
 		while (first < lowerCount)
@@ -308,7 +386,7 @@ internal static class Ordering
 			first *= 2;
 		}
 
-		var tree = new long[(2 * first) - 1];
+		var tree = LayeredScratch.Cleared(ref buffers.Tree, (2 * first) - 1);
 		first--;
 		long crossings = 0;
 		foreach (var (_, lower) in links)

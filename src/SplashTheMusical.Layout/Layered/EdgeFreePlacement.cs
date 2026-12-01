@@ -33,7 +33,7 @@ internal static class EdgeFreePlacement
 		var options = container.Options!;
 		var horizontal = graph.DirectionOf(node) is LayeredDirection.Right or LayeredDirection.Left;
 		var separate = graph.IsSeparate(node);
-		var order = separate ? [.. ConnectedComponents.Run(graph, node).SelectMany(c => c)] : container.Children;
+		var order = separate ? [.. ConnectedComponents.Run(graph, node, graph.Buffers).SelectMany(c => c)] : container.Children;
 		var spacing = separate ? options.SpacingBase : options.NodeNode ?? options.SpacingBase;
 
 		double Along(LayeredGraphNode n) => horizontal ? n.Width : n.Height;

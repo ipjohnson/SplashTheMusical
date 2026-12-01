@@ -23,6 +23,11 @@ internal sealed class LayeredGraph
 	/// <summary>The caller's buffers, which the stages reuse, or null when the layout keeps none.</summary>
 	public DagreScratch? Scratch { get; }
 
+	/// <summary>The stages' working collections: the caller's <see cref="DagreScratch.Layered"/>, or the graph's own when it has none.</summary>
+	public LayeredScratch Buffers => _buffers ??= Scratch?.Layered ?? new LayeredScratch();
+
+	private LayeredScratch? _buffers;
+
 	/// <summary>Every node in model order, the root first.</summary>
 	public IReadOnlyList<LayeredGraphNode> Nodes { get; }
 

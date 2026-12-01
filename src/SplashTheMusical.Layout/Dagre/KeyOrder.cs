@@ -14,6 +14,11 @@ internal sealed class KeyOrder
 {
 	private const int LookupThreshold = 16;
 
+	/// <summary>The most array index keys <see cref="CopyTo"/> sorts on the stack. More are sorted in <see cref="_sorted"/>.</summary>
+	private const int StackSorted = 64;
+
+	private (long Index, int Key)[] _sorted = [];
+
 	private int[] _keys = [];
 	private long[] _indexes = [];
 	private int[] _counts = [];
@@ -131,7 +136,10 @@ internal sealed class KeyOrder
 		var next = 0;
 		if (_indexed > 0)
 		{
-			var indexed = new (long Index, int Key)[_indexed];
+			Span<(long Index, int Key)> indexed = _indexed <= StackSorted
+				? stackalloc (long, int)[StackSorted]
+				: _sorted.Length >= _indexed ? _sorted : _sorted = new (long, int)[Math.Max(_indexed, _sorted.Length * 2)];
+			indexed = indexed[.._indexed];
 			var count = 0;
 			for (var i = 0; i < _length; i++)
 			{
@@ -142,7 +150,7 @@ internal sealed class KeyOrder
 			}
 
 			// Array indexes are distinct, so an unstable sort gives the one order.
-			indexed.AsSpan().Sort(static (a, b) => a.Index.CompareTo(b.Index));
+			indexed.Sort(static (a, b) => a.Index.CompareTo(b.Index));
 			foreach (var (_, key) in indexed)
 			{
 				destination[next++] = key;

@@ -29,6 +29,17 @@ internal static class SelfLoops
 	/// </summary>
 	public static void Run(LayeredGraph graph, Placement.Geometry geometry)
 	{
+		var any = false;
+		for (var e = 0; e < graph.Edges.Count; e++)
+		{
+			any |= IsLoop(graph.Edges[e]) && graph.Edges[e].Source != LayeredGraph.Root;
+		}
+
+		if (!any)
+		{
+			return;
+		}
+
 		var loops = new Dictionary<int, List<LayeredGraphEdge>>();
 		foreach (var edge in graph.Edges)
 		{

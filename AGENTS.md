@@ -90,7 +90,10 @@ The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses it
 the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
 Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
 `STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
-file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
+file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. A test that holds a layout or
+render to the wall-clock `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`, and the Windows
+job's two test steps leave that category out, because its Debug build misses the deadline. A test that checks text
+lifts the deadline, as `RoundTripPropertyTests.WithoutDeadline` does. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
@@ -336,7 +339,10 @@ flowcharts, and `LayeredStages` runs each stage alone on the graph the stages be
 stage there. `mise run bench-layered` writes `docs/benchmarks/layered.md`, and gives the engine's whole layout a row
 only on a case it lays out. `mise run layered-budget` holds the engine to the dagre port on every such case, by exact
 bytes and by the median ratio of the paired program's `layout` mode, which times both in alternating rounds as
-`PairedTiming` does. A row of `docs/benchmarks/layered-over-budget.txt` is held to its limit instead, and fails once it
+`PairedTiming` does. The paired program's `stages` mode prints the exact bytes of each stage of `LayeredStages` with a
+reused scratch and their sum beside the dagre port's, under JIT or, published, under AOT, and its `dump` mode writes
+every value the stages give each graph of `LayoutCases` and of the `.elk.txt` recordings, so two builds of the engine
+can be diffed to the bit. A row of `docs/benchmarks/layered-over-budget.txt` is held to its limit instead, and fails once it
 is within the budget. CI's `layered-budget` job counts the bytes on every pull request, and the `benchmarks` job also
 holds the time. `LayeredBudgetTests` covers the rules, and the cost section of `docs/layered-layout/design.md` sets them.
 
