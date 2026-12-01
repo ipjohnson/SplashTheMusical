@@ -100,7 +100,9 @@ the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts
 The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. STM lays them out
 with a port of dagre-d3-es, and mermaid.js lays out many of these cases with ELK. A layered layout engine that
 reproduces ELK's layouts is in progress under [docs/layered-layout](docs/layered-layout/design.md). The other diagram
-types of mermaid.js are in the corpus and not yet supported. `docs/parity/<type>.md` holds each type's full row.
+types of mermaid.js are in the corpus and not yet supported. The
+[parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
+row, and `mise run parity` writes them to `.artifacts/parity`.
 
 ## The `stm` command
 

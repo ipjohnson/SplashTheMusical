@@ -16,7 +16,8 @@ under `packages/` and upstream file names such as `flow.jison`, which are in mer
   `src/SplashTheMusical/Generated/MermaidCompatibility.g.cs` names.
 - Read the type's extractor in `tools/oracle/extract.mjs` and its rows in the tables of `tools/oracle/README.md`. They
   say which facts and boxes STM has to produce.
-- Read the type's row in `docs/parity/<type>.md`, its ledger in `corpus/ledger` and its cases in `corpus/<type>`.
+- Read the type's row in `.artifacts/parity/<type>.md`, which `mise run parity` writes, its ledger in `corpus/ledger`
+  and its cases in `corpus/<type>`.
   Before the type is supported, its ledger lists every case under `bug #13` at every level.
 - Check that the type does not need a shared part that does not exist yet, such as a layout port (#23, #24, #25), the
   icons (#22) or a look (#61, #62). A missing shared part is its own step, done before the type's render step.
@@ -144,7 +145,7 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   starts passing fails `LedgerTests` until its entry goes, so rewrite the ledger with
   `STM_WRITE_LEDGER='#N' dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LedgerTests/*"`
   and review the diff. Every entry that stays is `by-design`, `out-of-scope`, or `bug` with an open issue. The
-  type's count of `bug` entries in `docs/parity/<type>.md` should only go down within a mermaid version.
+  type's count of `bug` entries in its parity row should only go down within a mermaid version.
 - `corpus/tolerances/<type>.json` holds the L3 and L4 thresholds. `corpus/tolerances/README.md` has the format. Start
   from 0.05, 0.8 and 0.9 and tighten when the type allows it. Looser values need a `reason`.
 - L4 outcomes are in `corpus/l4/<type>.txt`, which `mise run raster` rewrites with Node and Chromium. A full run takes
@@ -238,7 +239,7 @@ How each line is checked, and how flowchart met it:
 
 | Line | Check | Flowchart |
 |---|---|---|
-| L0 | The L0 column of `docs/parity/<type>.md`, which `mise run parity` writes | 100.0%, 891 of 891 |
+| L0 | The L0 column of `.artifacts/parity/<type>.md`, which `mise run parity` writes. The type's pull request gives its row in the body | 100.0%, 891 of 891 |
 | L1 and L2 | `LedgerTests` | Four L1 entries, the KaTeX cases under `bug #63`. No L2 entries |
 | L3 and L4 | `LedgerTests` for L3, `corpus/l4/<type>.txt` for L4, `ToleranceTests` for the thresholds. A case under the threshold is a `bug` entry at L3 or a `fail` in `corpus/l4/<type>.txt`, each covered by an open issue | The 649 cases that mermaid.js draws with ELK and that fail L3 are `bug #25`, and most of them fail L4. One label precision case is `bug #152`, and long labels that fail L4 are #157 |
 | Round trip | `RoundTripTests`, and the oracle round trip of CI's `oracle-roundtrip` job | 874 cases, and `FlowchartRoundTripTests` compares the whole model |
@@ -264,7 +265,7 @@ after rebasing instead of merging them by hand.
 | `tools/oracle/extract.mjs`, `tools/oracle/README.md` | The type's extractor and rows, if wrong | Only your function and rows. A shared helper is its own pull request |
 | `src/SplashTheMusical/Rendering/SvgValues.cs` | An element or attribute the renderer needs | Only what the renderer writes |
 | `THIRD-PARTY-NOTICES.md` | A notice for ported code | One section, appended. `.gitattributes` merges it with `union` |
-| `docs/parity/<type>.md`, `corpus/l4/<type>.txt` | Generated, one file per type and no totals | Commit only your type's files. `mise run parity` and `mise run raster` |
+| `corpus/l4/<type>.txt` | Generated, one file per type and no totals | Commit only your type's file. `mise run raster` |
 | `docs/api/SplashTheMusical.txt` | Generated | `mise run api` after rebasing |
 | `docs/benchmarks/stm.md` | Generated, the whole file per run | The `benchmarks` artifact of CI's run after rebasing, with `mermaider-baseline.md` of the same run |
 | `AGENTS.md` | Only a rule other work must follow | One paragraph |

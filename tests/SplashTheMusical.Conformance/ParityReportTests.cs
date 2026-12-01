@@ -7,30 +7,24 @@ public class ParityReportTests
 	private static readonly CaseFacts Refused = CaseFacts.Refused("no");
 
 	[Test]
-	public void EachCommittedReportIsStmsReport()
+	public void WritesWhenAsked()
 	{
-		var results = StmCorpusResults.All;
+		if (Environment.GetEnvironmentVariable(ParityReport.WriteVariable) is not { Length: > 0 })
+		{
+			return;
+		}
+
 		var problems = new List<string>();
 		var reports = ParityReport.Render(
-			results,
+			StmCorpusResults.All,
 			LedgerFolder.Read(LedgerFolder.Root, problems),
 			RasterOutcomes.Read(RasterOutcomes.Folder, problems),
 			new StmFactsProvider().Name,
 			CorpusCheck.PinnedMermaid()
 		);
-		if (Environment.GetEnvironmentVariable(ParityReport.WriteVariable) is { Length: > 0 })
-		{
-			ParityReport.Write(ParityReport.Folder, reports);
-		}
-
 		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
-		LineAssert.Equal(ParityReport.Committed(ParityReport.Folder), reports.Keys, "mise run parity writes one file per type in docs/parity");
-		foreach (var (type, report) in reports)
-		{
-			var path = Path.Combine(ParityReport.Folder, ParityReport.FileName(type));
-			var committed = File.Exists(path) ? File.ReadAllText(path) : "";
-			LineAssert.Equal(committed.Split('\n'), report.Split('\n'), $"mise run parity rewrites docs/parity/{ParityReport.FileName(type)}");
-		}
+		ParityReport.Write(ParityReport.Folder, reports);
+		Console.WriteLine($"wrote {reports.Count} reports to {ParityReport.Folder}");
 	}
 
 	[Test]
@@ -79,7 +73,7 @@ public class ParityReportTests
 	}
 
 	[Test]
-	public void WritingDeletesTheReportOfATypeWithoutResultsAndKeepsTheReadme()
+	public void WritingDeletesTheReportOfATypeWithoutResultsAndWritesTheReadme()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-parity-").FullName;
 		try
@@ -89,9 +83,9 @@ public class ParityReportTests
 
 			ParityReport.Write(folder, new Dictionary<string, string> { ["pie"] = "pie report" });
 
-			LineAssert.Equal(ParityReport.Committed(folder), "pie");
+			LineAssert.Equal(ParityReport.Types(folder), "pie");
 			Verify(() => File.ReadAllText(Path.Combine(folder, "pie.md")) == "pie report");
-			Verify(() => File.Exists(Path.Combine(folder, "README.md")));
+			Verify(() => File.ReadAllText(Path.Combine(folder, "README.md")) == ParityReport.Readme);
 		}
 		finally
 		{

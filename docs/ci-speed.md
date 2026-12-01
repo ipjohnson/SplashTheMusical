@@ -127,8 +127,8 @@ Splitting the corpus into one job per type, with each job uploading its results 
 compare, makes a cold run faster. It does not help the common pull request once step 1 is in place, because those
 cases are cached. On macOS it hurts: 35 jobs would compete for the same 5 runners, and each pays about 2 to 3 minutes
 of setup. If a cold run is still too slow after steps 1 and 3, the corpus can be split into 2 or 3 shards balanced by
-case count. Flowchart alone is 935 of 4,788 cases. The per-type files that already exist, `corpus/l4/<type>.txt` and
-`docs/parity/<type>.md`, make each shard's output easy to merge.
+case count. Flowchart alone is 935 of 4,788 cases. The per-type files that already exist, `corpus/l4/<type>.txt`, make
+each shard's output easy to merge.
 
 ## Expected result
 

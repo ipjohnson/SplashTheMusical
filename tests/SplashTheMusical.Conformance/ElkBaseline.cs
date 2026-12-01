@@ -15,10 +15,10 @@ internal sealed record CaseScore(string Case, string Type, ElkLayoutScore Score,
 /// </summary>
 internal static class ElkBaseline
 {
-	/// <summary>The environment variable that rewrites the committed baseline when it is set to any value.</summary>
+	/// <summary>The environment variable that writes the baseline to <see cref="FilePath"/> when it is set to any value.</summary>
 	public const string WriteVariable = "STM_WRITE_BASELINE";
 
-	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "baseline.md");
+	public static string FilePath => Path.Combine(CorpusCheck.RepositoryRoot, ".artifacts", "layered-layout", "elk-baseline.md");
 
 	/// <summary>The scores of an engine on every case of the corpus with an ELK file, in ordinal order of the files.</summary>
 	/// <param name="layout">Lays out a recorded input graph. It is given the graph, the case and the diagram type.</param>
@@ -53,9 +53,9 @@ internal static class ElkBaseline
 		text.Append(CultureInfo.InvariantCulture, $"How close the dagre port and Mermaider's `Sugiyama` engine come to the layouts ELK gives mermaid.js {mermaid}, on the\n");
 		text.Append(CultureInfo.InvariantCulture, $"{Count(dagre.Count)} corpus cases with an `.elk.txt` recording. Each engine lays out the graph mermaid.js gave ELK, and\n");
 		text.Append("`ElkLayoutComparer` in `tests/SplashTheMusical.Conformance` scores its layout against the one ELK returned.\n");
-		text.Append("`mise run baseline` writes this file, and `ElkBaselineTests` fails when it is out of date.\n\n");
+		text.Append("`mise run baseline` writes this file.\n\n");
 		text.Append("This is the starting point of the layered layout engine of ipjohnson/SplashTheMusical#25, which is written under\n");
-		text.Append("[the clean-room rules](clean-room.md).\n\n");
+		text.Append("the clean-room rules of `docs/layered-layout/clean-room.md`.\n\n");
 
 		text.Append("## Measures\n\n");
 		text.Append("ELK gives no layers, so they are read from its coordinates, and from an engine's in the same way. Along the layout\n");

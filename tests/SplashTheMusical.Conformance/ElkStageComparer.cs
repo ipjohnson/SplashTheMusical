@@ -288,11 +288,11 @@ internal sealed class ElkStageCase
 /// The stage measures of <c>docs/layered-layout/design.md</c>, section "How a stage is measured". Each measure scores
 /// one stage's output alone, with the stages before it held still at ELK's recorded result through
 /// <see cref="ElkStageCase"/>, and returns null on an ELK call it does not apply to. <see cref="Run"/> scores entries on
-/// every recording, and <see cref="Render"/> writes a type's file of <c>docs/layered-layout/stages</c>.
+/// every recording, and <see cref="Render"/> writes a type's file of <c>mise run stages</c>.
 /// </summary>
 internal static class ElkStageComparer
 {
-	/// <summary>The environment variable that rewrites the committed stages file when it is set to any value.</summary>
+	/// <summary>The environment variable that writes the stage files to <see cref="Folder"/> when it is set to any value.</summary>
 	public const string WriteVariable = "STM_WRITE_STAGES";
 
 	/// <summary>How far a route end may be from ELK's across the layout direction.</summary>
@@ -330,7 +330,7 @@ internal static class ElkStageComparer
 	];
 
 	/// <summary>The folder of the stage files: a README and <c>&lt;type&gt;.md</c> for each type with a recording.</summary>
-	public static string Folder => Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "stages");
+	public static string Folder => Path.Combine(CorpusCheck.RepositoryRoot, ".artifacts", "layered-layout", "stages");
 
 	/// <summary>S1: whether <paramref name="reversed"/> holds exactly the edges ELK reversed.</summary>
 	public static bool? CycleBreaking(ElkStageCase c, IReadOnlySet<string> reversed) =>
@@ -525,21 +525,16 @@ internal static class ElkStageComparer
 		}
 	}
 
-	/// <summary>The names of the committed <c>.md</c> files of <paramref name="folder"/>, in ordinal order.</summary>
-	public static List<string> Committed(string folder) =>
-		Directory.Exists(folder) ? [.. Directory.GetFiles(folder, "*.md").Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal)] : [];
-
 	/// <summary>The README of <see cref="Folder"/>: what each measure holds still, when a call passes and what it applies to.</summary>
 	public static string RenderReadme()
 	{
 		var text = new StringBuilder();
 		text.Append("# Layered layout stages\n\n");
-		text.Append("Each stage of [the design](../design.md) scored alone on the corpus cases with an `.elk.txt` recording, one file per\n");
-		text.Append("type, so branches that change different types do not change the same file. `ElkStageComparer` in\n");
-		text.Append("`tests/SplashTheMusical.Conformance` holds the measures of the design's section \"How a stage is measured\". Each\n");
-		text.Append("measure gives the stage what the stages before it would give, taken from ELK's recorded result, and scores the\n");
-		text.Append("stage's output on one measure. `mise run stages` writes these files, and `ElkStageComparerTests` fails when one is\n");
-		text.Append("out of date. `mise run stage-totals` adds the types up.\n\n");
+		text.Append("Each stage of the design in `docs/layered-layout/design.md` scored alone on the corpus cases with an `.elk.txt`\n");
+		text.Append("recording, one file per type. `ElkStageComparer` in `tests/SplashTheMusical.Conformance` holds the measures of the\n");
+		text.Append("design's section \"How a stage is measured\". Each measure gives the stage what the stages before it would give, taken\n");
+		text.Append("from ELK's recorded result, and scores the stage's output on one measure. `mise run stages` writes these files, and\n");
+		text.Append("`mise run stage-totals` adds the types up.\n\n");
 		text.Append("An entry is one way of doing a stage. The spikes of the design, in `ElkStageSpikes`, are the first entries. Each\n");
 		text.Append("rollout step adds its engine stage as an entry. A case passes when every ELK call it records that the measure\n");
 		text.Append("applies to passes. A case is nested when one of its calls has a cluster. A cell gives the share of the type's cases\n");
@@ -571,7 +566,7 @@ internal static class ElkStageComparer
 		var nestedCases = outcomes.Where(o => o.Nested).Select(o => o.Case).Distinct(StringComparer.Ordinal).Count();
 		var text = new StringBuilder();
 		text.Append(CultureInfo.InvariantCulture, $"# Layered layout stages: {type}\n\n");
-		text.Append(CultureInfo.InvariantCulture, $"Each stage of [the design](../design.md) scored alone on the {Count(cases)} {type} cases with an `.elk.txt` recording of\n");
+		text.Append(CultureInfo.InvariantCulture, $"Each stage of the design in `docs/layered-layout/design.md` scored alone on the {Count(cases)} {type} cases with an `.elk.txt` recording of\n");
 		text.Append(CultureInfo.InvariantCulture, $"mermaid.js {mermaid}, {Count(nestedCases)} of them nested. [README.md](README.md) gives each measure. `mise run stages`\n");
 		text.Append("writes this file.");
 		if (ElkInputComparer.Types.Contains(type))

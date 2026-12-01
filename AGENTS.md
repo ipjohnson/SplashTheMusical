@@ -24,13 +24,13 @@ mise run oracle-explore [seed]  # the random documents of another seed through t
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
-mise run parity            # rewrite docs/parity/<type>.md from the corpus, the ledgers and corpus/l4
-mise run baseline          # rewrite docs/layered-layout/baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
-mise run elk-survey        # rewrite docs/layered-layout/corpus-survey.md, the ELK options and graph features of the .elk.txt files
+mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
+mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
+mise run elk-survey        # .artifacts/layered-layout/elk-survey.md, the ELK options and graph features of the .elk.txt files
 mise run elk-probe [options] <graph file>  # the pinned elkjs's layout of a graph file in the .elk.txt format; --help names the stage pins
 mise run elk-diff [graphs] [seed]          # seeded random graphs through ELK and the dagre port, smallest differing graphs in .artifacts/elk-diff
-mise run stages            # rewrite docs/layered-layout/stages/<type>.md, each stage measure of docs/layered-layout/design.md on the type's recordings
-mise run stage-totals      # the stage scores of docs/layered-layout/stages added up over every type
+mise run stages            # a file per type in .artifacts/layered-layout/stages, each stage measure of docs/layered-layout/design.md on its recordings
+mise run stage-totals      # the stage scores of .artifacts/layered-layout/stages added up over every type
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
@@ -65,8 +65,7 @@ mise run upstream-bump <version>   # move the oracle to another mermaid and writ
 `upstream-bump` runs `tools/upstream/bump.sh`. It clones the old and new mermaid tags into `.artifacts/upstream`, each
 from the repository npm names for that version, and runs the conformance tests. It installs the new mermaid in
 `tools/oracle`, re-extracts the corpus, rewrites the oracle files, `colors.txt`, `MermaidConfig`, `MermaidCompatibility`
-and `docs/api/SplashTheMusical.txt`, runs the conformance tests again with `docs/parity`, `docs/layered-layout/corpus-survey.md` and `docs/layered-layout/baseline.md`, and rewrites
-`corpus/l4`. `DeltaReport` in `tools/SplashTheMusical.Upstream` then compares the two sides. A bump to the version already pinned
+and `docs/api/SplashTheMusical.txt`, runs the conformance tests again, and rewrites `corpus/l4`. `DeltaReport` in `tools/SplashTheMusical.Upstream` then compares the two sides. A bump to the version already pinned
 changes no file. Each parser source under `src/SplashTheMusical/Diagrams` starts with one
 `// Upstream grammar: <path in mermaid-js/mermaid>` line per grammar file it implements, so the report names the parser
 of a changed grammar. `GrammarHeaderTests` fails when a parser source has none.
@@ -218,11 +217,12 @@ Nothing compares the binaries' sizes with a committed value, because they grow w
 `build` job writes the sizes of `SplashTheMusical.dll` and its AOT `stm` to the job summary with
 `tools/benchmarks/sizes.sh`, which `mise run size` runs.
 
-Generated files that every diagram type's branch changes are split per type, so two branches that work on different
-types do not conflict. `mise run parity` writes `docs/parity/<type>.md`, the type's row and no total, and
-`ParityReportTests` checks each file. `tools/site/parity.mjs` adds the rows up for the site's parity page. `mise run raster`
-writes `corpus/l4/<type>.txt`, which `RasterOutcomes` reads. The count of `bug` entries of a type is counted from its
-ledger in `corpus/ledger/<type>.txt` where it is used. `.gitattributes` merges `THIRD-PARTY-NOTICES.md` with `union`,
+No committed file restates what the corpus and the code already show, so a branch that adds corpus cases rewrites no
+report and two such branches do not conflict. The reports `mise run parity`, `stages`, `baseline` and `elk-survey`
+write go to `.artifacts`, and no test compares them with a committed file. No test holds a count of corpus cases. `mise run parity` writes `.artifacts/parity/<type>.md`, the type's row and no total, with a README.
+`tools/site/parity.mjs` adds the rows up for the site's parity page, and `.github/workflows/site.yml` runs the task
+before it builds the site. `mise run raster` writes `corpus/l4/<type>.txt`, one file per type, which `RasterOutcomes`
+reads. The count of `bug` entries of a type is counted from its ledger in `corpus/ledger/<type>.txt` where it is used. `.gitattributes` merges `THIRD-PARTY-NOTICES.md` with `union`,
 because branches only append to it.
 
 `src/SplashTheMusical.Layout/Dagre` ports dagre-d3-es 7.0.14, the dagre mermaid 12.3.0 uses. Its `Graph` iterates
@@ -263,9 +263,9 @@ constructor argument, `Services` registers a default a host can replace, and `Me
 `ElkLayoutComparer` in `tests/SplashTheMusical.Conformance` scores a `CandidateLayout` of a recorded ELK input graph
 against ELK's result in the `.elk.txt` file: same layers and same order in each layer, read from the coordinates along
 the layout direction, boxes overlapping by 80% with the canvas within 5%, and the same bends per edge. A layout that
-has layers but no coordinates gives them in `CandidateLayout.Layers`. `ElkBaselineTests` scores the dagre port and
-Mermaider's `Sugiyama`, a test-only package reference of that project, on every recording and fails when
-`docs/layered-layout/baseline.md` differs. `SugiyamaOnElkInput.Commit` names the mermaider commit of the pinned package.
+has layers but no coordinates gives them in `CandidateLayout.Layers`. `mise run baseline` scores the dagre port and
+Mermaider's `Sugiyama`, a test-only package reference of that project, on every recording with `ElkBaseline`, and
+writes `.artifacts/layered-layout/elk-baseline.md`. `SugiyamaOnElkInput.Commit` names the mermaider commit of the pinned package.
 
 `tools/oracle/elk-probe.mjs` runs the pinned elkjs on a graph file, a recording or a graph written in its input lines,
 and prints ELK's layout in the `.elk.txt` format with the layer and position of each leaf node. A root without
@@ -282,9 +282,8 @@ measure, floor and target, and the rollout steps. `ElkStageComparer` in `tests/S
 measure per stage. A measure builds the stage's input from ELK's recorded result through `ElkStageCase`, so the stages
 before it are held still, and scores the stage's output alone. An `ElkStageEntry` is one approach to a stage.
 `ElkStageSpikes.Entries` holds the design's spikes, and each rollout step adds its engine stage as an entry.
-`mise run stages` writes `docs/layered-layout/stages/<type>.md`, the entries' scores on that type's recordings, and no
-totals, so branches that work on different types do not conflict. `ElkStageComparerTests` fails when a file differs
-from the scores, and when the design's appendix does not list `ElkStageSpikes.Entries`. `mise run stage-totals` runs
+`mise run stages` writes a file per type to `.artifacts/layered-layout/stages`, the entries' scores on that type's
+recordings, and no totals. `ElkStageComparerTests` fails when the design's appendix does not list `ElkStageSpikes.Entries`. `mise run stage-totals` runs
 `tools/layered-layout/stage-totals.mjs`, which adds the types up. The probe graphs the design learned rules
 from are in `tests/SplashTheMusical.Conformance/Fixtures/elk-probes`.
 
@@ -311,9 +310,9 @@ stages it needs. `LayeredGraph.LeafOf` ends an edge to a container on the contai
 `LayeredOrderingTests` those of S3, `LayeredPlacementTests` those of S5, `LayeredRoutingTests` those of S4 and S6, `LayeredLabelTests` those of S7 and S8 and `LayeredNestedTests` those of S9.
 `ElkLayeredInput` in
 `tests/SplashTheMusical.Conformance` builds the
-input from a recording, and `ElkEngineEntries` lists the engine's entries of `docs/layered-layout/stages`. Its measure `E` is the
-comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the targets the rollout steps
-reached, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
+input from a recording, and `ElkEngineEntries` lists the engine's entries of `mise run stages`. Its measure `E` is the
+comparer's "All four" on the calls the entry lays out. `ElkEngineEntriesTests` holds the shares the rollout steps
+reached and counts no cases, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
 
 `LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from
 `DagreScratch.Layered`, and `Layering` its network simplex graph from the scratch, so a render's pooled scratch serves
@@ -334,7 +333,7 @@ mermaid.js gives ELK. The flowchart, state, class, ER and requirement layouts gi
 methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
 recording but the hand-drawn ones. `ElkInputTests` fails when a case differs that `Fixtures/elk-inputs.txt` does not
 list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
-the first row of each file of `docs/layered-layout/stages`.
+the first row of each file `mise run stages` writes.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
@@ -389,7 +388,7 @@ changes the run's sources.
 `Mermaid` is the public entry point. It implements `IMermaid`, and `Mermaid.CoreModules` lists one `IDiagramModule` per
 supported diagram type. `DiagramDetector` picks the type as mermaid.js's detectors do, and `DetectionTests` checks it
 against the oracle's `type` fact of every accepted corpus case. `StmFactsProvider` runs STM for the conformance report,
-so a new module changes the ledgers, `docs/parity` and `corpus/l4`. `PublicApiTests` fails when the
+so a new module changes the ledgers and `corpus/l4`. `PublicApiTests` fails when the
 public API differs from `docs/api/SplashTheMusical.txt`, which `mise run api` rewrites.
 
 A render reads what does not depend on the diagram from a `MermaidStyles`, through `DiagramRenderContext.Styles`. It

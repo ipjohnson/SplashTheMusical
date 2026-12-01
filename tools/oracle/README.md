@@ -65,12 +65,12 @@ lines of its facts file. It records no dagre layout. `differential.sh` clones me
 
 A run writes `report.md`, each minimized find as `finds/<type>/<name>.mmd` and the source it came from as
 `original/<type>/<name>.mmd`. `add.mjs` writes a find as `corpus/<type>/fuzz-<name>.mmd` with its facts, boxes and
-dagre and ELK files, skips one whose text is already a case of its type, and rewrites the corpus counts. Fix the difference or
+dagre and ELK files, and skips one whose text is already a case of its type. Fix the difference or
 list it in the type's ledger, then run `mise run raster`.
 
 `.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds adds
 them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and rewrites
-`corpus/l4`, `docs/parity` and the layered layout reports, and opens one pull request with them through
+`corpus/l4`, and opens one pull request with them through
 `tools/fuzz/pull-request.sh`. A run without finds says so in its summary. The workflow's header comment describes its
 jobs and the token it needs, and [corpus/ledger/README.md](../../corpus/ledger/README.md#differential-fuzz-finds) the
 triage of the entries.
@@ -429,7 +429,7 @@ recordings, the pins, the defaults, the help, the errors and the serve mode.
 seeded random graphs to the probe and to the dagre port. `ElkDifferential.Generate` makes graph `i` of seed `s` from
 `FuzzRandom.For(s, i)`: 2 to 8 nodes of flowchart sizes, up to two more edges than nodes with an occasional self loop
 or label, laid out down or right. The probe gives each mermaid's flowchart options. `DagreOnElkInput` lays out the
-graph ELK was given with mermaid's dagre options for a flowchart, as `docs/layered-layout/baseline.md` does, and
+graph ELK was given with mermaid's dagre options for a flowchart, as `mise run baseline` does, and
 `ElkLayoutComparer` scores it against ELK's result.
 
 A graph the dagre port fails a measure on is a find, named by the first measure it fails: `layers`, `order`, `boxes`
@@ -632,8 +632,8 @@ The run writes these files:
 | `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases below the threshold of each type. A side without an SVG is grey |
 | `$STM_RASTER_DIR/<name>.png` | With `STM_RASTER_DIR` set, STM's raster of every case STM draws, at the size of mermaid.js's raster. The site's comparison section takes them, with mermaid.js's rasters from oracle-raster-dir |
 
-`corpus/l4` is committed, one file per type, so branches that change different types change different files. Each
-`docs/parity/<type>.md` takes its L4 column from it, and `RasterOutcomesTests` in `tests/SplashTheMusical.Conformance`
+`corpus/l4` is committed, one file per type, so branches that change different types change different files.
+`mise run parity` takes each type's L4 column from it, and `RasterOutcomesTests` in `tests/SplashTheMusical.Conformance`
 fails when a corpus case has no line or a file lists a case of another type. The scores and images are build
 artifacts. Scores are not committed, because small differences between machines would change them.
 

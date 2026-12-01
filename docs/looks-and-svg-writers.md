@@ -17,7 +17,7 @@ writes mermaid.js's scoped stylesheet.
   holds no `style`, `marker` or `filter` element, no animation and no baseline attribute. `flutter_svg` draws it as
   Chromium draws the stylesheet output, shadows aside.
 - With no choice made, a host gets the mermaid.js look in the stylesheet output. The corpus, the ledgers and
-  `docs/parity` do not change.
+  the parity report do not change.
 - A diagram type added later gets both outputs and every look without code of its own.
 
 ## Decision summary

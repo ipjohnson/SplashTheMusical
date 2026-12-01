@@ -30,16 +30,16 @@ public class ElkSurveyTests
 	];
 
 	[Test]
-	public void TheCommittedSurveyIsTheCorpusSurvey()
+	public void WritesWhenAsked()
 	{
-		var survey = ElkSurvey.Render(ElkSurvey.Read(CorpusCheck.CorpusRoot), CorpusCheck.PinnedMermaid());
-		if (Environment.GetEnvironmentVariable(ElkSurvey.WriteVariable) is { Length: > 0 })
+		if (Environment.GetEnvironmentVariable(ElkSurvey.WriteVariable) is not { Length: > 0 })
 		{
-			File.WriteAllText(ElkSurvey.FilePath, survey);
+			return;
 		}
 
-		var committed = File.Exists(ElkSurvey.FilePath) ? File.ReadAllText(ElkSurvey.FilePath) : "";
-		LineAssert.Equal(committed.Split('\n'), survey.Split('\n'), "mise run elk-survey rewrites docs/layered-layout/corpus-survey.md");
+		Directory.CreateDirectory(Path.GetDirectoryName(ElkSurvey.FilePath)!);
+		File.WriteAllText(ElkSurvey.FilePath, ElkSurvey.Render(ElkSurvey.Read(CorpusCheck.CorpusRoot), CorpusCheck.PinnedMermaid()));
+		Console.WriteLine($"wrote {ElkSurvey.FilePath}");
 	}
 
 	[Test]

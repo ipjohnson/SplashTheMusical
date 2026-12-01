@@ -1,5 +1,5 @@
-// Adds up the stage tables of docs/layered-layout/stages. `mise run stages` writes one file per type and no totals,
-// so branches that change different types do not change the same file. The totals are added up here, when asked for.
+// Adds up the stage tables of .artifacts/layered-layout/stages, which `mise run stages` writes, one file per type and
+// no totals.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,11 +68,12 @@ export function stageTotals(files) {
 
 /** The totals of the type files of a folder, all its `.md` files but the README. */
 export function folderTotals(folder) {
+	if (!fs.existsSync(folder)) throw new Error(`${folder} does not exist. Run mise run stages first`)
 	const names = fs.readdirSync(folder).filter(f => f.endsWith('.md') && f !== 'README.md').sort()
 	if (names.length === 0) throw new Error(`${folder} has no stage files`)
 	return stageTotals(names.map(n => readStages(fs.readFileSync(path.join(folder, n), 'utf8'), n)))
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	process.stdout.write(folderTotals(process.argv[2] ?? 'docs/layered-layout/stages'))
+	process.stdout.write(folderTotals(process.argv[2] ?? '.artifacts/layered-layout/stages'))
 }

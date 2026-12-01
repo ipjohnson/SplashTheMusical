@@ -97,14 +97,14 @@ run = [
 ]
 
 [tasks.parity]
-description = "Write docs/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
+description = "Write .artifacts/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
 env = { STM_WRITE_REPORT = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ParityReportTests/*"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ParityReportTests/WritesWhenAsked" --output Detailed'
 
 [tasks.baseline]
-description = "Write docs/layered-layout/baseline.md, the dagre port and Mermaider's Sugiyama scored against the recorded ELK layouts"
+description = "Write .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against the recorded ELK layouts"
 env = { STM_WRITE_BASELINE = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkBaselineTests/*"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkBaselineTests/WritesWhenAsked" --output Detailed'
 
 [tasks.elk-probe]
 description = "Run the pinned elkjs on a graph file and print its layout in the .elk.txt format. --help names the options"
@@ -128,18 +128,18 @@ run = [
 ]
 
 [tasks.stages]
-description = "Write docs/layered-layout/stages/<type>.md, every stage measure of docs/layered-layout/design.md on each type's recordings"
+description = "Write a file per type to .artifacts/layered-layout/stages, every stage measure of docs/layered-layout/design.md on its recordings"
 env = { STM_WRITE_STAGES = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/EachCommittedStagesFileIsTheComparersScore"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/WritesWhenAsked" --output Detailed'
 
 [tasks.stage-totals]
-description = "Print the stage table of docs/layered-layout/stages added up over every type"
-run = "node tools/layered-layout/stage-totals.mjs docs/layered-layout/stages"
+description = "Print the stage table of .artifacts/layered-layout/stages added up over every type. Run mise run stages first"
+run = "node tools/layered-layout/stage-totals.mjs .artifacts/layered-layout/stages"
 
 [tasks.elk-survey]
-description = "Write docs/layered-layout/corpus-survey.md from the committed .elk.txt files"
+description = "Write .artifacts/layered-layout/elk-survey.md from the committed .elk.txt files"
 env = { STM_WRITE_SURVEY = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkSurveyTests/*"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkSurveyTests/WritesWhenAsked" --output Detailed'
 
 [tasks.api]
 description = "Rewrite docs/api/SplashTheMusical.txt, the core's public API, which PublicApiTests checks"
@@ -287,18 +287,20 @@ run = [
 ]
 
 [tasks.site-dev]
-description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/"
+description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/. Runs mise run parity when .artifacts/parity is missing"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
   "test -d site/public/playground/_framework || npm run playground --prefix site",
+  "test -f .artifacts/parity/README.md || mise run parity",
   "npm run dev --prefix site",
 ]
 
 [tasks.site-build]
-description = "Build the documentation site into site/.vitepress/dist"
+description = "Build the documentation site into site/.vitepress/dist. Runs mise run parity when .artifacts/parity is missing"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
   "npm run playground --prefix site",
+  "test -f .artifacts/parity/README.md || mise run parity",
   "npm run build --prefix site",
 ]
 
