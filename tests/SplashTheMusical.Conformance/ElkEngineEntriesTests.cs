@@ -102,6 +102,25 @@ public class ElkEngineEntriesTests
 	}
 
 	[Test]
+	public void NestedGraphsReachStepNinesTargets()
+	{
+		var targets = new (string Stage, string Type, double Share)[]
+		{
+			("S2", "flowchart", 0.85), ("S2", "state", 0.80), ("S2", "class", 0.90), ("S2", "er", 0.90),
+			// Flowchart is held at the share step 9 reached: ELK breaks ties inside a cluster in an order no rule of the
+			// recordings gives, as docs/layered-layout/design.md records under S9.
+			("S3", "flowchart", 0.73), ("S3", "state", 0.85),
+			("S9", "flowchart", 0.85), ("S9", "state", 0.80), ("S9", "class", 0.95), ("S9", "er", 1.0),
+		};
+		foreach (var (stage, type, share) in targets)
+		{
+			var part = Scored(stage).Where(o => o.Nested && o.Type == type).ToList();
+			Verify(() => part.Count > 0);
+			Verify(Share(part) >= share, $"{stage} {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");

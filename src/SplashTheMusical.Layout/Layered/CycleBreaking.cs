@@ -17,29 +17,50 @@ internal static class CycleBreaking
 	/// </summary>
 	public static void Run(LayeredGraph graph)
 	{
-		var outgoing = new List<int>?[graph.Nodes.Count];
-		var entered = new bool[graph.Nodes.Count];
-		for (var e = 0; e < graph.Edges.Count; e++)
+		var edges = new (int Tail, int Head)[graph.Edges.Count];
+		for (var e = 0; e < edges.Length; e++)
 		{
 			var edge = graph.Edges[e];
-			edge.Reversed = false;
-			if (!Ranked(edge))
+			edges[e] = Ranked(edge) ? (edge.Tail, edge.Head) : (-1, -1);
+		}
+
+		var reversed = Reverse(graph.Nodes.Count, graph.IsLeaf, edges, node => graph.Nodes[node].FirstLayer);
+		for (var e = 0; e < edges.Length; e++)
+		{
+			graph.Edges[e].Reversed = reversed[e];
+		}
+	}
+
+	/// <summary>
+	/// The edges to reverse so that <paramref name="edges"/>, between the vertices <c>0</c> to <c>count - 1</c> for which
+	/// <paramref name="isVertex"/> holds, form no cycle. An edge whose tail is -1 or equals its head takes no part.
+	/// </summary>
+	/// <param name="first">Whether a vertex is pinned to the first layer.</param>
+	public static bool[] Reverse(int count, Func<int, bool> isVertex, IReadOnlyList<(int Tail, int Head)> edges, Func<int, bool> first)
+	{
+		var reversed = new bool[edges.Count];
+		var outgoing = new List<int>?[count];
+		var entered = new bool[count];
+		for (var e = 0; e < edges.Count; e++)
+		{
+			var (tail, head) = edges[e];
+			if (tail < 0 || tail == head)
 			{
 				continue;
 			}
 
-			if (graph.Nodes[edge.Head].FirstLayer && !graph.Nodes[edge.Tail].FirstLayer)
+			if (first(head) && !first(tail))
 			{
-				edge.Reversed = true;
+				reversed[e] = true;
 				continue;
 			}
 
-			(outgoing[edge.Tail] ??= []).Add(e);
-			entered[edge.Head] = true;
+			(outgoing[tail] ??= []).Add(e);
+			entered[head] = true;
 		}
 
 		// 0 unvisited, 1 on the stack, 2 done.
-		var state = new byte[graph.Nodes.Count];
+		var state = new byte[count];
 		var stack = new Stack<(int Node, int Next)>();
 
 		void Search(int start)
@@ -49,23 +70,23 @@ internal static class CycleBreaking
 			while (stack.Count > 0)
 			{
 				var (node, next) = stack.Pop();
-				var edges = outgoing[node];
-				if (edges is null || next == edges.Count)
+				var list = outgoing[node];
+				if (list is null || next == list.Count)
 				{
 					state[node] = 2;
 					continue;
 				}
 
 				stack.Push((node, next + 1));
-				var edge = graph.Edges[edges[next]];
-				switch (state[edge.Head])
+				var head = edges[list[next]].Head;
+				switch (state[head])
 				{
 					case 0:
-						state[edge.Head] = 1;
-						stack.Push((edge.Head, 0));
+						state[head] = 1;
+						stack.Push((head, 0));
 						break;
 					case 1:
-						edge.Reversed = true;
+						reversed[list[next]] = true;
 						break;
 				}
 			}
@@ -73,14 +94,16 @@ internal static class CycleBreaking
 
 		for (var pass = 0; pass < 2; pass++)
 		{
-			for (var node = 0; node < graph.Nodes.Count; node++)
+			for (var node = 0; node < count; node++)
 			{
-				if (state[node] == 0 && graph.IsLeaf(node) && entered[node] == (pass == 1))
+				if (state[node] == 0 && isVertex(node) && entered[node] == (pass == 1))
 				{
 					Search(node);
 				}
 			}
 		}
+
+		return reversed;
 	}
 
 	/// <summary>Whether the stages that layer the leaves take the edge: its tail and head are different leaves.</summary>

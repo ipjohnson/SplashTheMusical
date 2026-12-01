@@ -19,6 +19,7 @@ internal static class ElkEngineEntries
 		new("S6", "engine: orthogonal, a track per overlapping jog", c => ElkStageComparer.Routing(c, Routes(c))),
 		new("S7", "engine: before the node, nested in model order", c => ElkStageComparer.SelfLoops(c, Loops(c))),
 		new("S8", "engine: centre label on its dummy, end labels at the ports", c => c.CentreLabels.Count == 0 ? null : ElkStageComparer.Labels(c, LabelBoxes(c))),
+		new("S9", "engine: children's box grown by padding, header and minimum size", c => ElkStageComparer.Clusters(c, ClusterBoxes(c))),
 		new("S0", "engine: least source first", c => ElkStageComparer.Components(c, Components(c))),
 		new(ElkStageComparer.WholeEngine, "engine: graphs without edges", c => c.Record.Input.Edges.Count > 0 ? null : ElkStageComparer.Whole(c, Layout(c))),
 	];
@@ -40,6 +41,11 @@ internal static class ElkEngineEntries
 		if (c.Layers.Count < 2)
 		{
 			return [];
+		}
+
+		if (c.Graph.Clusters.Count > 0)
+		{
+			return [.. NestedLayers(c)];
 		}
 
 		var earlier = c.Oriented.ToDictionary(e => e.Id, e => e.V, StringComparer.Ordinal);
@@ -68,6 +74,11 @@ internal static class ElkEngineEntries
 		if (!c.Layers.Any(l => l.Count > 1))
 		{
 			return [];
+		}
+
+		if (c.Graph.Clusters.Count > 0)
+		{
+			return NestedOrder(c);
 		}
 
 		var earlier = c.Oriented.ToDictionary(e => e.Id, e => e.V, StringComparer.Ordinal);
@@ -467,6 +478,175 @@ internal static class ElkEngineEntries
 		}
 
 		return null;
+	}
+
+	/// <summary>
+	/// The leaves of each layer of a nested graph, read from the boxes <see cref="Hierarchy.Sketch"/> gives after
+	/// <see cref="Hierarchy.Layer"/> and <see cref="Hierarchy.Order"/>, as <see cref="ElkLayoutComparer.Layers"/> reads
+	/// ELK's. Each edge between two children of a run takes ELK's orientation, read from their boxes along the run's
+	/// direction, and an edge whose two children ELK's boxes put side by side there is left out.
+	/// </summary>
+	internal static IReadOnlyList<IReadOnlyList<string>> NestedLayers(ElkStageCase c)
+	{
+		var input = ElkLayeredInput.From(c.Record.Input);
+		var graph = LayeredGraph.Build(input);
+		var runs = Hierarchy.Runs(graph);
+		var beside = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var run in runs)
+		{
+			foreach (var edge in run.Edges.Where(e => e.Kind == Hierarchy.Kind.Between))
+			{
+				if (Along(c, graph, run, edge.Tail) is not { } tail || Along(c, graph, run, edge.Head) is not { } head)
+				{
+					continue;
+				}
+
+				if (head.End <= tail.Start + 0.01)
+				{
+					edge.Reversed = true;
+				}
+				else if (tail.End > head.Start + 0.01)
+				{
+					beside.Add(graph.Edges[edge.Edge].Id);
+				}
+			}
+		}
+
+		if (beside.Count > 0)
+		{
+			var ids = new HashSet<(string, string)>();
+			foreach (var run in runs)
+			{
+				foreach (var edge in run.Edges.Where(e => e.Reversed))
+				{
+					ids.Add((graph.Nodes[run.Container].Id, input.Edges[edge.Edge].Id));
+				}
+			}
+
+			graph = LayeredGraph.Build(input with { Edges = [.. input.Edges.Where(e => !beside.Contains(e.Id))] });
+			runs = Hierarchy.Runs(graph);
+			foreach (var run in runs)
+			{
+				foreach (var edge in run.Edges)
+				{
+					edge.Reversed = ids.Contains((graph.Nodes[run.Container].Id, graph.Edges[edge.Edge].Id));
+				}
+			}
+		}
+
+		Hierarchy.Layer(graph, runs);
+		Hierarchy.Order(graph, runs);
+		Hierarchy.Sketch(graph, runs);
+		return ElkLayoutComparer.Layers(c.Graph, ElkLayeredInput.Candidate(c.Record.Input, graph.ToLayout()));
+	}
+
+	/// <summary>
+	/// ELK's layers in the order <see cref="Hierarchy.Order"/> gives a nested graph, read across the layout direction
+	/// from the boxes of <see cref="Hierarchy.Sketch"/>. Each run is given ELK's layers of its children, read from their
+	/// boxes along the run's direction as <see cref="ElkLayoutComparer.Layers"/> reads leaves, and each edge between
+	/// two children their orientation.
+	/// </summary>
+	internal static List<IReadOnlyList<string>> NestedOrder(ElkStageCase c)
+	{
+		var graph = LayeredGraph.Build(ElkLayeredInput.From(c.Record.Input));
+		var runs = Hierarchy.Runs(graph);
+		foreach (var run in runs)
+		{
+			var extents = Enumerable.Range(0, run.Children.Count)
+				.Select(v => (Vertex: v, Along: Along(c, graph, run, v)))
+				.Where(p => p.Along is not null)
+				.OrderBy(p => p.Along!.Value.Start)
+				.ThenBy(p => p.Along!.Value.End)
+				.ToList();
+			var layer = new int[run.Vertices];
+			var (count, start, end) = (0, double.NegativeInfinity, double.NegativeInfinity);
+			foreach (var (vertex, along) in extents)
+			{
+				var (s, e) = along!.Value;
+				if (count == 0 || (s >= end - 0.01 && Math.Abs(s - start) > 0.01))
+				{
+					count++;
+					(start, end) = (s, e);
+				}
+
+				end = Math.Max(end, e);
+				layer[vertex] = count - 1;
+			}
+
+			foreach (var edge in run.Edges)
+			{
+				if (edge.Kind == Hierarchy.Kind.Between)
+				{
+					edge.Reversed = layer[edge.Head] < layer[edge.Tail];
+				}
+			}
+
+			foreach (var port in run.Ports)
+			{
+				layer[port.Kind == Hierarchy.Kind.In ? port.Tail : port.Head] = port.Kind == Hierarchy.Kind.In ? -1 : count;
+			}
+
+			for (var v = 0; v < run.Children.Count; v++)
+			{
+				graph.Nodes[run.Children[v]].Layer = layer[v];
+			}
+
+			run.Layer = layer;
+			run.Height = count;
+		}
+
+		Hierarchy.Order(graph, runs);
+		Hierarchy.Sketch(graph, runs);
+		var layout = ElkLayeredInput.Candidate(c.Record.Input, graph.ToLayout());
+		return [.. c.Layers.Select(l => (IReadOnlyList<string>)[.. l.OrderBy(id => c.Across((layout.Boxes[id].X + (layout.Boxes[id].Width / 2), layout.Boxes[id].Y + (layout.Boxes[id].Height / 2))))])];
+	}
+
+	/// <summary>ELK's extent of a run's child along the run's direction, from 0 in the run's direction, or null when ELK gave it no box.</summary>
+	private static (double Start, double End)? Along(ElkStageCase c, LayeredGraph graph, Hierarchy.Run run, int vertex)
+	{
+		if (vertex >= run.Children.Count || !c.Elk.Boxes.TryGetValue(graph.Nodes[run.Children[vertex]].Id, out var box))
+		{
+			return null;
+		}
+
+		return run.Direction switch
+		{
+			LayeredDirection.Up => (-(box.Y + box.Height), -box.Y),
+			LayeredDirection.Right => (box.X, box.X + box.Width),
+			LayeredDirection.Left => (-(box.X + box.Width), -box.X),
+			_ => (box.Y, box.Y + box.Height),
+		};
+	}
+
+	/// <summary>Each cluster's box by <see cref="Hierarchy.Border"/>, from ELK's boxes of its children.</summary>
+	private static Dictionary<string, LayoutBox> ClusterBoxes(ElkStageCase c)
+	{
+		var boxes = new Dictionary<string, LayoutBox>(StringComparer.Ordinal);
+		if (c.Graph.Clusters.Count == 0)
+		{
+			return boxes;
+		}
+
+		var graph = LayeredGraph.Build(ElkLayeredInput.From(c.Record.Input));
+		foreach (var cluster in c.Graph.Clusters)
+		{
+			var children = c.Graph.Children[cluster].Where(c.Elk.Boxes.ContainsKey).Select(id => c.Elk.Boxes[id]).ToList();
+			if (children.Count == 0)
+			{
+				continue;
+			}
+
+			var node = graph.IndexOf(cluster);
+			var direction = graph.DirectionOf(node);
+			var (x0, y0) = (children.Min(b => b.X), children.Min(b => b.Y));
+			var (x1, y1) = (children.Max(b => b.X + b.Width), children.Max(b => b.Y + b.Height));
+			var horizontal = direction is LayeredDirection.Right or LayeredDirection.Left;
+			var (across, along) = horizontal ? (y1 - y0, x1 - x0) : (x1 - x0, y1 - y0);
+			var border = Hierarchy.Border(graph.Nodes[node].Options!, direction, across, along);
+			boxes[cluster] = new LayoutBox(x0 - border.X, y0 - border.Y, border.Width, border.Height);
+		}
+
+		return boxes;
 	}
 
 	/// <summary>The root's components in the order <see cref="ConnectedComponents"/> gives them, as ids of the root's children.</summary>

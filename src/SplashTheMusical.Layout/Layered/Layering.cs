@@ -98,32 +98,19 @@ internal static class Layering
 			return;
 		}
 
-		// The nodes are named by their place in the part, so graphlib's key order is the model order.
-		var g = graph.Scratch is { } scratch
-			? scratch.LayoutGraph(new GraphLabel(), scratch.Ids(), multigraph: true, compound: false, LayoutCheck.None)
-			: new LayoutGraph(new GraphLabel(), new UniqueIds(), multigraph: true, compound: false);
-		var handles = new Dictionary<int, int>(leaves.Count);
+		var local = new Dictionary<int, int>(leaves.Count);
 		for (var i = 0; i < leaves.Count; i++)
 		{
-			handles[leaves[i]] = g.SetNode(i.ToString(CultureInfo.InvariantCulture), new LayoutNode());
+			local[leaves[i]] = i;
 		}
 
-		for (var i = 0; i < edges.Count; i++)
+		var part = new List<RankEdge>(edges.Count);
+		foreach (var edge in edges)
 		{
-			var edge = edges[i];
-			g.SetEdge(handles[edge.From], handles[edge.To], new LayoutEdge { MinLen = MinimumLength(edge) }, i.ToString(CultureInfo.InvariantCulture));
+			part.Add(new RankEdge(local[edge.From], local[edge.To], MinimumLength(edge), 1));
 		}
 
-		ThrowOnCycle(leaves, edges, handles);
-		NetworkSimplex.Run(g);
-		var least = leaves.Min(leaf => g.Node(handles[leaf]).Rank);
-		var rank = new int[leaves.Count];
-		for (var i = 0; i < leaves.Count; i++)
-		{
-			rank[i] = (int)(g.Node(handles[leaves[i]]).Rank - least);
-		}
-
-		Balance(rank, [.. edges.Select(e => (handles[e.From], handles[e.To], MinimumLength(e)))]);
+		var rank = RankPart(graph.Scratch, leaves.Count, part);
 		for (var i = 0; i < leaves.Count; i++)
 		{
 			var node = graph.Nodes[leaves[i]];
@@ -131,21 +118,74 @@ internal static class Layering
 		}
 	}
 
+	/// <summary>An edge of <see cref="RankPart"/>, between two vertex numbers of the part.</summary>
+	/// <param name="Weight">The edge's weight in the network simplex. An edge of weight 0 only constrains the ranks.</param>
+	internal readonly record struct RankEdge(int From, int To, int MinLength, int Weight);
+
+	/// <summary>
+	/// The ranks of the vertices <c>0</c> to <c>count - 1</c> of one connected part by the dagre port's
+	/// <see cref="NetworkSimplex"/>, the least rank 0, then balanced. The vertex numbers are the model order.
+	/// </summary>
+	/// <exception cref="LayeredException">The edges form a cycle.</exception>
+	internal static int[] RankPart(DagreScratch? scratch, int count, List<RankEdge> edges)
+	{
+		// The nodes are named by their place in the part, so graphlib's key order is the model order.
+		var g = scratch is not null
+			? scratch.LayoutGraph(new GraphLabel(), scratch.Ids(), multigraph: true, compound: false, LayoutCheck.None)
+			: new LayoutGraph(new GraphLabel(), new UniqueIds(), multigraph: true, compound: false);
+		var handles = new int[count];
+		for (var i = 0; i < count; i++)
+		{
+			handles[i] = g.SetNode(i.ToString(CultureInfo.InvariantCulture), new LayoutNode());
+		}
+
+		for (var i = 0; i < edges.Count; i++)
+		{
+			var edge = edges[i];
+			g.SetEdge(handles[edge.From], handles[edge.To], new LayoutEdge { MinLen = edge.MinLength, Weight = edge.Weight }, i.ToString(CultureInfo.InvariantCulture));
+		}
+
+		ThrowOnCycle(count, edges);
+		NetworkSimplex.Run(g);
+		var least = double.PositiveInfinity;
+		for (var i = 0; i < count; i++)
+		{
+			least = Math.Min(least, g.Node(handles[i]).Rank);
+		}
+
+		var rank = new int[count];
+		for (var i = 0; i < count; i++)
+		{
+			rank[i] = (int)(g.Node(handles[i]).Rank - least);
+		}
+
+		Balance(rank, edges);
+		return rank;
+	}
+
 	/// <summary>
 	/// The balance step that ends the ranking of Gansner et al. (1993), section 2: each node, in model order, whose
-	/// incoming and outgoing edges are as many and that has more than one feasible rank moves to the feasible rank that
-	/// holds the fewest nodes. On a tie it keeps its rank. Ranks hold leaves only, not the dummies of long edges or
-	/// labels. The rule fits <c>state/mermaider-spec-state-order-workflow</c>, <c>er/mermaider-db-erd-21-navigation</c>
-	/// and <c>er/mermaider-db-erd-25-release-notes</c>, and changes no other flat case's layers.
+	/// incoming and outgoing edges of a weight above 0 are as many and that has more than one feasible rank moves to the
+	/// feasible rank that holds the fewest nodes. On a tie it keeps its rank. Ranks hold leaves only, not the dummies of
+	/// long edges or labels. The rule fits <c>state/mermaider-spec-state-order-workflow</c>,
+	/// <c>er/mermaider-db-erd-21-navigation</c> and <c>er/mermaider-db-erd-25-release-notes</c>, and changes no other
+	/// flat case's layers.
 	/// </summary>
-	private static void Balance(int[] rank, List<(int From, int To, int MinLength)> edges)
+	private static void Balance(int[] rank, List<RankEdge> edges)
 	{
 		var incoming = new List<int>?[rank.Length];
 		var outgoing = new List<int>?[rank.Length];
+		var bounds = new List<int>?[rank.Length];
+		var upper = new List<int>?[rank.Length];
 		for (var e = 0; e < edges.Count; e++)
 		{
-			(incoming[edges[e].To] ??= []).Add(e);
-			(outgoing[edges[e].From] ??= []).Add(e);
+			(bounds[edges[e].To] ??= []).Add(e);
+			(upper[edges[e].From] ??= []).Add(e);
+			if (edges[e].Weight > 0)
+			{
+				(incoming[edges[e].To] ??= []).Add(e);
+				(outgoing[edges[e].From] ??= []).Add(e);
+			}
 		}
 
 		var height = rank.Max() + 1;
@@ -163,13 +203,13 @@ internal static class Layering
 			}
 
 			var low = 0;
-			foreach (var e in ins)
+			foreach (var e in bounds[v]!)
 			{
 				low = Math.Max(low, rank[edges[e].From] + edges[e].MinLength);
 			}
 
 			var high = height - 1;
-			foreach (var e in outs)
+			foreach (var e in upper[v]!)
 			{
 				high = Math.Min(high, rank[edges[e].To] - edges[e].MinLength);
 			}
@@ -188,20 +228,20 @@ internal static class Layering
 			size[best]++;
 		}
 	}
+
 	/// <summary>Kahn's topological sort of the part, which leaves a node unsorted when the edges form a cycle.</summary>
-	private static void ThrowOnCycle(List<int> leaves, List<LayeredGraphEdge> edges, Dictionary<int, int> handles)
+	private static void ThrowOnCycle(int count, List<RankEdge> edges)
 	{
-		var incoming = new int[leaves.Count];
-		var outgoing = new List<int>?[leaves.Count];
+		var incoming = new int[count];
+		var outgoing = new List<int>?[count];
 		foreach (var edge in edges)
 		{
-			var (from, to) = (handles[edge.From], handles[edge.To]);
-			incoming[to]++;
-			(outgoing[from] ??= []).Add(to);
+			incoming[edge.To]++;
+			(outgoing[edge.From] ??= []).Add(edge.To);
 		}
 
 		var ready = new Stack<int>();
-		for (var i = 0; i < leaves.Count; i++)
+		for (var i = 0; i < count; i++)
 		{
 			if (incoming[i] == 0)
 			{
@@ -223,9 +263,9 @@ internal static class Layering
 			}
 		}
 
-		if (sorted < leaves.Count)
+		if (sorted < count)
 		{
-			throw new LayeredException($"The edges between {leaves.Count - sorted} leaves form a cycle, so cycles were not broken before layering.");
+			throw new LayeredException($"The edges between {count - sorted} leaves form a cycle, so cycles were not broken before layering.");
 		}
 	}
 }
