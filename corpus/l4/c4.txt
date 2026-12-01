@@ -37,6 +37,7 @@ c4/e2e-c4-pr-check-dynamic-diagram	pass
 c4/e2e-c4-pr-check-update-element-style-colors	pass
 c4/e2e-c4-visual-check-update-layout-config-2-shapes-per-row	pass
 c4/e2e-c4-visual-check-update-layout-config-4-shapes-per-row	pass
+c4/fuzz-446b08c9a18dbd93	n/a
 c4/mermaider-c4-container	pass
 c4/mermaider-c4-context	pass
 c4/parser-c4diagram-001	pass

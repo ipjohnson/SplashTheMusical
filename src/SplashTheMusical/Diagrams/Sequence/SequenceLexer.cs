@@ -302,9 +302,9 @@ internal ref struct SequenceLexer
 			return SequenceTokenKind.Skip;
 		}
 
-		// \#[^\n]*, \%%(?!\{)[^\n]* and [^\}]\%\%[^\n]*
+		// \#[^\n]*, \%%(?!\{)[^\n]* and [^\}]\%\%[^\n]*. jison compiles \%% to a single %.
 		if (c == '#'
-			|| (c == '%' && At(text, at + 1) == '%' && At(text, at + 2) != '{')
+			|| (c == '%' && At(text, at + 1) != '{')
 			|| (c != '}' && At(text, at + 1) == '%' && At(text, at + 2) == '%'))
 		{
 			length = LineLength(text, at);

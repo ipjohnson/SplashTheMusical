@@ -193,6 +193,8 @@ public class SequenceParserTests
 	[Arguments("sequenceDiagram\ncreate participant C\nNote over C: x\nA->>C: x\n")]
 	[Arguments("sequenceDiagram\nbox G1\nparticipant A\nend\nparticipant A\n")]
 	[Arguments("sequenceDiagram\nactivate A\nA->>-B: x\n")]
+	[Arguments("sequenceDiagram\nloop\nend%\n")]
+	[Arguments("sequenceDiagram\ncritical x\nA->>B: y\nend % z\n")]
 	public void AcceptsWhatTheDbAllows(string source)
 	{
 		var mermaid = new Mermaid();

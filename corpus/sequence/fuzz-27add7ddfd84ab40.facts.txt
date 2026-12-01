@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27add7ddfd84ab40
+accept	no
+# error Cannot read properties of undefined (reading 'x')

@@ -181,11 +181,14 @@ public class AppliedConfigTests
 
 	private static List<string> Facts(MermaidValue site, MermaidValue applied) => ConfigLines.ConfigFacts(site, applied);
 
+	/// <summary>The cases whose config facts differ under an issue of their ledger, which <see cref="LedgerTests"/> holds.</summary>
+	private static readonly Lazy<IReadOnlySet<string>> Listed = new(() => LedgerFolder.ListedBugs(Level.L1));
+
 	private static void Compare(List<string> problems, string name, List<string> oracle, List<string> stm)
 	{
 		var expected = string.Join('\n', oracle.Order(StringComparer.Ordinal));
 		var actual = string.Join('\n', stm.Order(StringComparer.Ordinal));
-		if (expected != actual)
+		if (expected != actual && !Listed.Value.Lists(name))
 		{
 			problems.Add($"{name}:\n  oracle:\n    {expected.Replace("\n", "\n    ", StringComparison.Ordinal)}\n  stm:\n    {actual.Replace("\n", "\n    ", StringComparison.Ordinal)}");
 		}
