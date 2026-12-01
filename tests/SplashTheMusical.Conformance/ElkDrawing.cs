@@ -100,21 +100,29 @@ internal static class ElkDrawing
 	}
 
 	/// <summary>The recording of the case being drawn.</summary>
-	private sealed class Recording
+	private sealed class Recording(bool engine)
 	{
 		public ElkRecord? Current { get; set; }
 
 		public FlowchartLayout Layout(FlowchartDocument document, DiagramRenderContext context)
 		{
+			if (engine)
+			{
+				return new FlowchartModule(document.DiagramType).Layout(document, context);
+			}
+
 			var record = Current ?? throw new InvalidOperationException("No recording is set.");
 			return new FlowchartModule(document.DiagramType).LayoutFromElk(document, context, _ => Result(record));
 		}
 	}
 
-	/// <summary>Draws every flowchart case with an ELK recording, in ordinal order.</summary>
-	public static List<ElkDrawingOutcome> Run(string corpus, IReadOnlyList<ElkInputOutcome> inputs)
+	/// <summary>
+	/// Draws every flowchart case with an ELK recording, in ordinal order: from the recorded result, or with
+	/// <paramref name="engine"/> as <see cref="FlowchartModule.Layout"/> draws it, through the layered engine.
+	/// </summary>
+	public static List<ElkDrawingOutcome> Run(string corpus, IReadOnlyList<ElkInputOutcome> inputs, bool engine = false)
 	{
-		var recording = new Recording();
+		var recording = new Recording(engine);
 		var stm = new Mermaid(
 			new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited },
 			[new RecordedModule(FlowchartModule.FlowchartV2, recording), new RecordedModule(FlowchartModule.FlowchartElk, recording)]);
@@ -126,13 +134,13 @@ internal static class ElkDrawing
 		{
 			var name = file[..^".elk.txt".Length];
 			var records = ElkRecords.ReadLayered(Path.Combine(corpus, file));
-			if (records.Count != 1)
+			if (records.Count != 1 && !engine)
 			{
 				outcomes.Add(new ElkDrawingOutcome(name, false, $"{records.Count} layered calls", null, null));
 				continue;
 			}
 
-			recording.Current = records[0];
+			recording.Current = records.Count == 1 ? records[0] : null;
 			try
 			{
 				var facts = provider.Facts(CorpusComparison.Source(corpus, name));

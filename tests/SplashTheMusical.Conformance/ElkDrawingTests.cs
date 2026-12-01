@@ -3,10 +3,11 @@ using System.Globalization;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Every flowchart case with an ELK recording drawn from ELK's recorded result through the ported output glue of
-/// <c>render.ts</c>, <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>. With <see cref="ElkDrawing.SvgFolderVariable"/>
-/// set it writes the SVGs for <c>raster.mjs</c>, and with <see cref="ElkDrawing.ReportVariable"/> each case's
-/// differences.
+/// Every flowchart case with an ELK recording drawn through the ported output glue of <c>render.ts</c>,
+/// <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>: from ELK's recorded result, which is the ceiling of the engine,
+/// and from the layered engine's result, as <see cref="Diagrams.Flowchart.FlowchartModule.Layout"/> draws it. With
+/// <see cref="ElkDrawing.SvgFolderVariable"/> set it writes the SVGs for <c>raster.mjs</c>, and with
+/// <see cref="ElkDrawing.ReportVariable"/> each case's differences, each in a folder or file named after the drawing.
 /// </summary>
 public class ElkDrawingTests
 {
@@ -16,13 +17,21 @@ public class ElkDrawingTests
 	/// </summary>
 	private const double L3Floor = 0.92;
 
+	/// <summary>
+	/// The share of the cases that pass L0 to L3 when drawn from the layered engine's layout, 77.4% at rollout step 12.
+	/// The step's target is 85%, and it only rises.
+	/// </summary>
+	private const double EngineL3Floor = 0.774;
+
 	private static readonly Lazy<List<ElkDrawingOutcome>> Outcomes = new(() => ElkDrawing.Run(CorpusCheck.CorpusRoot, ElkInputTests.Outcomes.Value));
+
+	private static readonly Lazy<List<ElkDrawingOutcome>> EngineOutcomes = new(() => ElkDrawing.Run(CorpusCheck.CorpusRoot, ElkInputTests.Outcomes.Value, engine: true));
 
 	[Test]
 	public void EveryFlowchartRecordingDrawsThroughTheGlue()
 	{
 		var outcomes = Outcomes.Value;
-		Write(outcomes);
+		Write(outcomes, "recorded");
 		var failed = outcomes.Where(o => o.Error is not null).Select(o => o.Case + ": " + o.Error).ToList();
 		Verify(() => outcomes.Count >= 800);
 		Verify(!failed.Any(), $"{string.Join('\n', failed)}");
@@ -36,10 +45,30 @@ public class ElkDrawingTests
 		Verify(share >= L3Floor, string.Create(CultureInfo.InvariantCulture, $"L3 {share:P1} of {outcomes.Count}, floor {L3Floor:P1}"));
 	}
 
-	private static void Write(List<ElkDrawingOutcome> outcomes)
+	[Test]
+	public void EveryFlowchartRecordingDrawsWithTheEngine()
 	{
-		if (Environment.GetEnvironmentVariable(ElkDrawing.SvgFolderVariable) is { Length: > 0 } folder)
+		var outcomes = EngineOutcomes.Value;
+		Write(outcomes, "engine");
+		var failed = outcomes.Where(o => o.Error is not null).Select(o => o.Case + ": " + o.Error).ToList();
+		Verify(() => outcomes.Count >= 800);
+		Verify(!failed.Any(), $"{string.Join('\n', failed)}");
+	}
+
+	[Test]
+	public void TheEngineDrawingsReachTheL3Floor()
+	{
+		var outcomes = EngineOutcomes.Value;
+		var share = (double)outcomes.Count(o => o.PassesL3) / outcomes.Count;
+		Verify(share >= EngineL3Floor, string.Create(CultureInfo.InvariantCulture, $"L3 {share:P1} of {outcomes.Count}, floor {EngineL3Floor:P1}"));
+	}
+
+	/// <param name="drawing"><c>recorded</c> or <c>engine</c>, the subfolder of the SVGs and the suffix of the report.</param>
+	private static void Write(List<ElkDrawingOutcome> outcomes, string drawing)
+	{
+		if (Environment.GetEnvironmentVariable(ElkDrawing.SvgFolderVariable) is { Length: > 0 } root)
 		{
+			var folder = Path.Combine(root, drawing);
 			foreach (var outcome in outcomes.Where(o => o.Svg is not null))
 			{
 				var path = Path.Combine(folder, outcome.Case + ".svg");
@@ -61,7 +90,7 @@ public class ElkDrawingTests
 				}
 			}
 
-			File.WriteAllLines(report, lines);
+			File.WriteAllLines(report + "." + drawing, lines);
 		}
 	}
 }

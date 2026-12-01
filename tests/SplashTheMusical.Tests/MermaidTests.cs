@@ -160,7 +160,7 @@ public class MermaidTests
 	public void RenderRefusesAFlowchartMermaidJssDagreCannotRank()
 	{
 		// mermaid.js 12.3.0 with layout: dagre throws in dagre's ranking, because the edge ends at subgraph B.
-		const string Source = "flowchart\nb-->B\nsubgraph O\nA\nend\nsubgraph B\nc\nend\nsubgraph A\nb\nB\nend\n";
+		const string Source = "---\nconfig:\n  layout: dagre\n---\nflowchart\nb-->B\nsubgraph O\nA\nend\nsubgraph B\nc\nend\nsubgraph A\nb\nB\nend\n";
 
 		var render = () => Mermaid.Default.RenderSvg(Source);
 
