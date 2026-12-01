@@ -11,4 +11,9 @@
 #
 # JIT	state-large	render	time	1.08	#158	The dagre port lays out each composite state as a graph of its own.
 
-AOT	block-large	render	time	1.12	#158	CI's run at 3eed2c6da put it at 1.12 of Mermaider's time and a local paired run at 1.05. Block's layout draws each outline to size it and reads path text back for its box.
+AOT	block-large	render	time	1.12	#158	CI's files at 3eed2c6da and 585d27417 put it at 1.12 and 1.11 of Mermaider's time, and a local paired run at 1.05. Block's layout draws each outline to size it and reads path text back for its box.
+JIT	block-large	render	time	1.42	#158	A local paired run at a load of 26 to 60 put it at 1.42, and the previous step's runs at 0.90 to 1.80. Block's layout draws each outline to size it and reads path text back for its box.
+AOT	state-large	render	time	1.07	#158	A local paired run put it at 1.07. Layout is about 70% of the render: the dagre port lays out each composite state as a graph of its own and the root around them.
+JIT	state-large	render	time	1.27	#158	A local paired run at a load of 26 to 60 put it at 1.27, and the previous step's runs at 1.03 to 1.08. The dagre port lays out each composite state as a graph of its own and the root around them.
+AOT	xychart-small	render	time	1.15	#158	A local paired run put it at 1.15. Layout is about half the render: the d3 scale and format port makes each tick's value and label as strings and measures each label.
+JIT	xychart-small	render	time	1.21	#158	A local paired run at a load of 26 to 60 put it at 1.21, and the previous step's runs at 1.00 to 1.10. The d3 scale and format port makes each tick's value and label as strings and measures each label.

@@ -35,23 +35,15 @@ public class BudgetTests
 	}
 
 	[Test]
-	public void ExitsNonZeroWhenARenderRowIsSlowerOrAllocatesOneByteMore()
+	public void TheFilesFailARenderOrParseRowOneByteOverAndLeaveTimeToThePairedMeasurement()
 	{
-		var (exit, lines) = Run(Within(renderNanoseconds: 5000.5, renderBytes: 8001));
+		var (exit, lines) = Run([new("AOT", "flowchart-small", "parse", 33, 5000, 2001), .. Within(renderNanoseconds: 50000, renderBytes: 8001)[1..]]);
 
 		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small render: time is over Mermaider's, 1.000 of it, 5000.5 ns to Mermaider's 5000.0 ns in the files"));
+		Verify(() => lines.Contains("AOT flowchart-small render: time judged by the paired measurement alone, 50000.0 ns to Mermaider's 5000.0 ns in the files"));
 		Verify(() => lines.Contains("AOT flowchart-small render: allocation 8001 B is over Mermaider's 8000 B"));
-	}
-
-	[Test]
-	public void ExitsNonZeroWhenAParseRowIsSlowerOrAllocatesMore()
-	{
-		var (exit, lines) = Run([new("AOT", "flowchart-small", "parse", 33, 1000.5, 2001), .. Within()[1..]]);
-
-		Verify(() => exit == 1);
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small parse: time is over Mermaider's", StringComparison.Ordinal)));
 		Verify(() => lines.Contains("AOT flowchart-small parse: allocation 2001 B is over Mermaider's 2000 B"));
+		Verify(() => lines[^1].StartsWith("2 rows over", StringComparison.Ordinal));
 	}
 
 	[Test]
@@ -84,7 +76,7 @@ public class BudgetTests
 		var (exit, lines) = Run(Within(renderNanoseconds: 9000), list);
 
 		Verify(() => exit == 0, $"{string.Join('\n', lines)}");
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render: listed in docs/benchmarks/over-budget.txt for #158, so its time is judged by the paired measurement alone", StringComparison.Ordinal)));
+		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render: time judged by the paired measurement alone", StringComparison.Ordinal)));
 	}
 
 	[Test]

@@ -218,8 +218,8 @@ worse than its limit, by more than `Budget.Noise` for time or by one byte, and i
 more than the noise for time, so a fix removes its line. A `render-attributes` row is held to STM's `render` of the
 same case and job: not one byte more, and at most `Budget.AttributeTimeFactor` of its time. A type Mermaider has no
 row for, such as ZenUML, is held only to `docs/benchmarks/stm.md` by `mise run bench-compare`.
-`BudgetTests` holds the committed files to these rules, but leaves a listed time row to the paired measurement, whose
-ratio the files do not give. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
+`BudgetTests` holds the committed files' bytes to these rules. It judges no time, because the files' times come from
+separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
 for JIT and AOT on macOS runners: it measures every held row of the committed baseline with `PairedRuns` and needs no
 BenchmarkDotNet run. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
 runs STM and Mermaider on one macOS runner, holds STM's rows to that run's Mermaider rows the same way,

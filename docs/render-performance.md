@@ -851,35 +851,41 @@ The paired program counts the bytes of one call of each side with `GC.GetAllocat
 budget reads them instead of the files' bytes. BenchmarkDotNet's allocation of an AOT row moves by a few bytes between
 runs, as the fourth step's `layout` rows show, so a row held to the byte could fail on a change that touched nothing.
 
-`BudgetTests` holds the committed files, which come from the same CI run, to the same rules where the files can judge
-them. They cannot judge a ratio: one run's files put AOT class-medium's `render-attributes` at 7.2 times its `render`,
-where the paired measurement on a busier machine gave 4.8. So the files judge a listed row and a `render-attributes`
-row by bytes alone.
+`BudgetTests` holds the bytes of the committed files, which come from one CI run, to the same rules. It judges no time,
+because the files cannot judge a ratio. Their times come from separate processes. One run's files put JIT c4-medium's
+`render` at 1.86 of Mermaider's and the run before at 0.57, where the paired measurement gave 0.58. One put AOT
+class-medium's `render-attributes` at 7.2 times its `render`, where the paired measurement gave 4.8. CI's `budget` job
+judges every row's time with the paired measurement on every pull request, which the parse rows did not have before.
 
-The flowchart `render` rows of CI's run at `3eed2c6da`, from its `benchmarks` artifact, which `docs/benchmarks/stm.md`
-and `docs/benchmarks/mermaider-baseline.md` now hold:
+The flowchart `render` rows of CI's run at `585d27417`, where flowcharts lay out with the layered engine. They come from
+its `benchmarks` artifact, which `docs/benchmarks/stm.md` and `docs/benchmarks/mermaider-baseline.md` now hold:
 
 | Job | Case | STM ns | Mermaider ns | Ratio | STM bytes | Mermaider bytes | Ratio |
 |---|---|---:|---:|---:|---:|---:|---:|
-| AOT | flowchart-small | 104,922 | 134,290 | 0.78 | 98,987 | 129,334 | 0.77 |
-| AOT | flowchart-medium | 124,398 | 166,409 | 0.75 | 81,019 | 180,511 | 0.45 |
-| AOT | flowchart-large | 892,550 | 1,929,168 | 0.46 | 440,123 | 928,026 | 0.47 |
-| JIT | flowchart-small | 82,796 | 191,388 | 0.43 | 98,600 | 126,990 | 0.78 |
-| JIT | flowchart-medium | 102,897 | 160,440 | 0.64 | 79,864 | 177,441 | 0.45 |
-| JIT | flowchart-large | 671,243 | 2,072,869 | 0.32 | 435,502 | 925,745 | 0.47 |
+| AOT | flowchart-small | 67,000 | 92,934 | 0.72 | 99,546 | 129,325 | 0.77 |
+| AOT | flowchart-medium | 88,030 | 185,288 | 0.48 | 87,707 | 180,515 | 0.49 |
+| AOT | flowchart-large | 709,143 | 2,298,223 | 0.31 | 483,158 | 928,192 | 0.52 |
+| JIT | flowchart-small | 43,386 | 150,512 | 0.29 | 98,760 | 126,574 | 0.78 |
+| JIT | flowchart-medium | 65,794 | 265,393 | 0.25 | 86,216 | 177,862 | 0.48 |
+| JIT | flowchart-large | 660,393 | 2,854,560 | 0.23 | 470,757 | 929,027 | 0.51 |
 
-In those files, AOT block-large is the only `render` row over Mermaider's time, at 1.12. No `render` row allocates
-more than Mermaider's. The list holds block-large at 1.12. A listed row fails above its ratio by more than
-`Budget.Noise`, 10%. It also fails below 1 by more than 10%, because then its line must go. Over ten processes, the
-paired ratio of one row stayed within 4%, and the fourth step's runs moved by up to 0.1 at a load of 20 to 40. The
-margin covers both, so a row that did not change does not flip between the two failures.
+No `render` row of that run allocates more than Mermaider's. A paired run of every held row on an Apple M3 Pro, at a
+load of 26 to 60 and at `3eed2c6da`, gave no row over in bytes either. In time it put these rows over Mermaider's:
 
-A paired run of every held row on an Apple M3 Pro at a load of 26 to 60 gave no row over in bytes. In time it gave the
-rows the fourth step found, state-large at 1.07 (AOT) and 1.27 (JIT) and xychart-small at 1.15 and 1.21, and JIT
-flowchart-small and flowchart-medium at 1.05 and 1.11. The fourth step's run at a load of 20 to 40 put those two at
-0.81 and 0.77, and CI's files put every flowchart row at 0.78 or under. The list follows the runner, because CI's
-`budget` job judges there. That job's first run on this pull request gives the paired ratios the list is checked
-against.
+- block-large at 1.05 (AOT) and 1.42 (JIT);
+- state-large at 1.07 and 1.27;
+- xychart-small at 1.15 and 1.21;
+- JIT flowchart-small and flowchart-medium at 1.05 and 1.11.
+
+The fourth step's run, at a load of 20 to 40, put those two flowchart rows at 0.81 and 0.77, and both CI runs' files
+put every flowchart row at 0.78 or under. So the list holds the other six rows. Each is held at the highest ratio
+measured for it, because CI's `budget` job judges on the runner, where no paired run of `render` has been made yet.
+That job's first runs give the runner's ratios, and the limits are revised from them.
+
+A listed row fails above its ratio by more than `Budget.Noise`, 10%. It also fails when it is more than 10% under 1,
+because then its line must go. Over ten processes the paired ratio of one row stayed within 4%. The fourth step's
+runs moved by up to 0.1 at a load of 20 to 40. The margin covers both, so a row that did not change does not flip
+between the two failures.
 
 `render-attributes` is held to `Budget.AttributeTimeFactor`, 6, times its `render`, and to no more bytes. The same
 paired run put the 78 rows at 1.2 to 4.8 times their render, with a median of 2.0. The slowest were AOT class-medium at

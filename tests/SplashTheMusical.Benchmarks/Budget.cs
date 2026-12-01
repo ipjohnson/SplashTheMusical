@@ -68,8 +68,9 @@ public static class Budget
 	/// <param name="pair">
 	/// When given, the time and bytes of every held row are judged by it instead of by the files. A row fails when the
 	/// median ratio of STM's time to Mermaider's is over 1, or when STM's call allocates a byte more than Mermaider's.
-	/// The files' rows come from separate processes minutes apart, and on a shared runner one process can run 30% slower
-	/// than another for its whole run, so their ratio swings past 1 on rows that are not slower.
+	/// Without it only the files' bytes are judged. The files' rows come from separate processes minutes apart, and on a
+	/// shared runner one process can run 30% slower than another for its whole run, so their ratio of times swings past
+	/// 1 on rows that are not slower.
 	/// </param>
 	/// <returns>0 when every held row is within its budget, and 1 otherwise.</returns>
 	/// <param name="jobs">The jobs whose rows are held, or null for every job of the baseline.</param>
@@ -135,10 +136,12 @@ public static class Budget
 
 		if (pair is null)
 		{
+			// The files' times come from separate processes, whose ratio judges nothing: one run's files put JIT
+			// c4-medium's render at 1.86 of Mermaider's and the run before at 0.57, where the paired measurement gives 0.58.
 			foreach (var (budget, actual) in held)
 			{
-				failures += Time(actual.Key, actual.Nanoseconds / budget.Nanoseconds, listed, null, output,
-					string.Create(CultureInfo.InvariantCulture, $"{actual.Nanoseconds:F1} ns to Mermaider's {budget.Nanoseconds:F1} ns in the files"));
+				output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+					$"{actual.Key}: time judged by the paired measurement alone, {actual.Nanoseconds:F1} ns to Mermaider's {budget.Nanoseconds:F1} ns in the files"));
 				failures += Bytes(actual.Key, actual.Bytes, budget.Bytes, listed, output);
 			}
 
@@ -170,7 +173,7 @@ public static class Budget
 				}
 				else
 				{
-					failures += Time(row.Key, result.Ratio, listed, result.Rounds, output, detail);
+					failures += Time(row.Key, result.Ratio, listed, output, detail);
 					failures += Bytes(row.Key, result.StmBytes, result.MermaiderBytes, listed, output);
 				}
 			}
@@ -182,8 +185,7 @@ public static class Budget
 		return failures == 0 ? 0 : 1;
 	}
 
-	/// <param name="rounds">The rounds of a paired measurement, or null when the ratio comes from the files.</param>
-	private static int Time(string key, double ratio, Dictionary<(string, string), ListedRow> listed, int? rounds, TextWriter output, string detail)
+	private static int Time(string key, double ratio, Dictionary<(string, string), ListedRow> listed, TextWriter output, string detail)
 	{
 		var of = string.Create(CultureInfo.InvariantCulture, $"{ratio:F3} of it, {detail}");
 		if (!listed.TryGetValue((key, "time"), out var entry))
@@ -191,13 +193,6 @@ public static class Budget
 			var over = ratio > 1;
 			output.WriteLine($"{key}: {(over ? "time is over Mermaider's" : "within Mermaider's time")}, {of}");
 			return over ? 1 : 0;
-		}
-
-		if (rounds is null)
-		{
-			// The limit is a paired ratio, which the files' ratio of two processes does not measure.
-			output.WriteLine($"{key}: listed in {ListPath} for {entry.Issue}, so its time is judged by the paired measurement alone, {of}");
-			return 0;
 		}
 
 		if (ratio > entry.Limit * (1 + Noise))

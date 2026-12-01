@@ -458,7 +458,8 @@ Excluded, because the gain does not justify the cost:
   `render` parses, lays out and renders, so it is the budget of STM's `render`. A row still over the budget is listed in
   `docs/benchmarks/over-budget.txt` with its issue and held to how far over it is, until it comes under and its line
   goes. The attribute output's render is held to a stated factor of the stylesheet output's time and to its bytes.
-  `BudgetTests` holds the committed numbers to these rules, and CI's `budget` job measures them on every pull request.
+  `BudgetTests` holds the committed bytes to these rules, and CI's `budget` job measures time and bytes on every pull
+  request.
   Layout and write are measured and not gated, because Mermaider has no row of either. mermaid.js's own parse time in
   Node is recorded as a second reference.
 - `SplashTheMusical.Benchmarks` covers parse, layout, render and write for a small, a medium and a large case of every
