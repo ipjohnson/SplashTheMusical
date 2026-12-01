@@ -109,12 +109,12 @@ internal sealed partial class FlowchartElk
 	public FlowchartElk(FlowchartMeasure measure) => _measure = measure;
 
 	/// <summary><c>ELK_PRESETS</c>.</summary>
-	private sealed record Preset(string Layering, string Placement, string ContainerPlacement, string Alignment, string CycleBreaking);
+	internal sealed record Preset(string Layering, string Placement, string ContainerPlacement, string Alignment, string CycleBreaking);
 
-	private static readonly Preset DefaultPreset = new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "BALANCED", "DEPTH_FIRST");
+	internal static readonly Preset DefaultPreset = new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "BALANCED", "DEPTH_FIRST");
 
 	/// <summary><c>resolveElkPreset</c>: the named preset, or <c>default</c> for an unknown name.</summary>
-	private static Preset ResolvePreset(string? name) => name switch
+	internal static Preset ResolvePreset(string? name) => name switch
 	{
 		"legacy" => new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "NONE", "GREEDY"),
 		"modelOrder" => new("NETWORK_SIMPLEX", "NETWORK_SIMPLEX", "BRANDES_KOEPF", "NONE", "GREEDY_MODEL_ORDER"),

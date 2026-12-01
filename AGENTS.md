@@ -365,13 +365,23 @@ the first row of each file `mise run stages` writes.
 `FlowchartElk.Draw`, in `FlowchartElkOutput.cs`, ports the output side of mermaid's `render.ts`: it places a
 `LayeredLayout` as `applyElkLayoutResult` does, paints it with `FlowchartDagre`'s `InsertCluster`, `NodeDrawing` and
 `SkipIntersectEdge`, and draws crossings with `LineJumps` in `src/SplashTheMusical.Layout/Paths`, the port of
-`lineJump.ts`. `FlowchartModule.LayoutFromElk` draws a flowchart from the layout a function gives its `ElkGraph`, and no
-module calls it until rollout step 12, so `Layout` still draws every flowchart with the dagre port.
-`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart recording from ELK's recorded result
-through it with `ElkDrawing`, compares L0 to L3 with the oracle's, and fails below the share it reached. With
-`STM_ELK_SVG_DIR` it writes the SVGs, which `node tools/oracle/raster.mjs` scores at L4 with `STM_RASTER_CASES` set to
-the recordings, and with `STM_ELK_DRAWING_REPORT` each case's differences. `FlowchartElkOutputTests` and
-`LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
+`lineJump.ts`. `FlowchartModule.LayoutFromElk` draws a flowchart from the layout a function gives its `ElkGraph`.
+
+`GraphLayoutChoice.For` in `src/SplashTheMusical/Diagrams` picks the engine from the resolved `layout`, as mermaid's
+`getRegisteredLayoutAlgorithm` does: `elk`, the default, goes to the layered engine, and `dagre` to the dagre port. Any
+other name, and `elk` with a `config.elk` value outside the engine's scope, goes to the dagre port with a warning in
+`RenderOptions.Diagnostics`. `FlowchartModule.Layout` asks it, with `elk` for `flowchart-elk`, and lays out with the
+engine through `FlowchartElk.LayOut`, which builds the engine's `LayeredInput` from the `ElkGraph` with
+`FlowchartElk.EngineInput`, or with the dagre port through `LayoutWithDagre`. A test that reads `DagreInputs` of a
+flowchart calls `LayoutWithDagre` or sets `layout: dagre`. `LayeredEngine.Run` takes the render's `LayoutCheck`, which
+its stages tick through `LayeredScratch.Check`, so the token and the deadline stop it. `GraphLayoutChoiceTests` covers
+the choice. State, class, ER and requirement still draw with the dagre port until rollout step 13.
+`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart recording through `ElkDrawing`, from
+ELK's recorded result and from the engine's layout as `Layout` draws it, compares L0 to L3 with the oracle's, and fails
+below the share each reached. With `STM_ELK_SVG_DIR` it writes the SVGs to its `recorded` and `engine` subfolders, which
+`node tools/oracle/raster.mjs` scores at L4 with `STM_RASTER_CASES` set to the recordings, and with
+`STM_ELK_DRAWING_REPORT` each case's differences to that file with `.recorded` or `.engine` added.
+`FlowchartElkOutputTests` and `LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds

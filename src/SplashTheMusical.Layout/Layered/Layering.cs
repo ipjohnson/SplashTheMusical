@@ -154,8 +154,8 @@ internal static class Layering
 	{
 		// The nodes are named by their place in the part, so graphlib's key order is the model order.
 		var g = scratch is not null
-			? scratch.LayoutGraph(new GraphLabel(), scratch.Ids(), multigraph: true, compound: false, LayoutCheck.None)
-			: new LayoutGraph(new GraphLabel(), new UniqueIds(), multigraph: true, compound: false);
+			? scratch.LayoutGraph(new GraphLabel(), scratch.Ids(), multigraph: true, compound: false, buffers.Check)
+			: new LayoutGraph(new GraphLabel(), new UniqueIds(), multigraph: true, compound: false) { Check = buffers.Check };
 		var handles = LayeredScratch.Sized(ref buffers.Handles, count);
 		for (var i = 0; i < count; i++)
 		{

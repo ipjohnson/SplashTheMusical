@@ -293,6 +293,7 @@ internal static class Ordering
 					var keys = LayeredScratch.Sized(ref buffers.Keys, count);
 					for (var i = 0; i < count; i++)
 					{
+						buffers.Check.Tick();
 						var vertex = order[start + i];
 						var key = (double)i;
 						if (neighbours[vertex] is { Count: > 0 } adjacent)
@@ -348,6 +349,7 @@ internal static class Ordering
 				var links = 0;
 				for (var i = 0; i < lower - upper; i++)
 				{
+					buffers.Check.Tick();
 					if (down[order[upper + i]] is not { } next)
 					{
 						continue;
