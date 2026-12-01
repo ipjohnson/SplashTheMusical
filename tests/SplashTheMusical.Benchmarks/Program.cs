@@ -15,6 +15,8 @@ return args switch
 	["layered", .. var rest] => Layered(Option(rest, "--out") ?? "docs/benchmarks/layered.md", Jobs(rest)),
 	["layered-budget", .. var rest] => LayeredBudgetRun(Jobs(rest), rest.Contains("--bytes-only")),
 	["layered-handles"] => LayeredHandles.Print(Console.Out),
+	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
+	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
 	_ => Usage(),
 };
 
@@ -53,6 +55,8 @@ static int Usage()
 		                                            exit 1 when the layered engine allocates more or takes longer than the dagre port
 		                                            on a case both lay out, or worse than its row of docs/benchmarks/layered-over-budget.txt
 		  layered-handles                           print the bytes of the layered engine's string-keyed index and output against arrays by handle
+		  render-split [case]                       print the bytes and time of each case's parse, layout with a pooled scratch,
+		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
 		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;

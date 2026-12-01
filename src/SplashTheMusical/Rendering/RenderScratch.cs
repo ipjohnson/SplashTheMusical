@@ -26,10 +26,13 @@ internal sealed class RenderScratch
 	public DagreScratch Dagre { get; } = new();
 
 	/// <summary><see cref="SvgWriter"/>'s element stack, which a writer takes and gives back grown.</summary>
-	public string[] SvgElements { get; set; } = new string[StackLength];
+	public SvgName[] SvgElements { get; set; } = new SvgName[StackLength];
 
 	/// <summary><see cref="SvgWriter"/>'s attribute names of the open start tag.</summary>
-	public string[] SvgAttributes { get; set; } = new string[StackLength];
+	public SvgName[] SvgAttributes { get; set; } = new SvgName[StackLength];
+
+	/// <summary>The characters of the attribute value <see cref="SvgWriter"/> formats from an interpolated string.</summary>
+	public char[] SvgValue { get; set; } = [];
 
 	/// <summary>The builder an edge's path is written in before it becomes the path's string. A caller clears it after use.</summary>
 	public StringBuilder Path { get; private set; } = new();
@@ -44,7 +47,7 @@ internal sealed class RenderScratch
 	public long RetainedBytes =>
 		Output.Capacity
 		+ ((long)(SvgElements.Length + SvgAttributes.Length) * IntPtr.Size)
-		+ ((long)Path.Capacity * sizeof(char))
+		+ ((long)(Path.Capacity + SvgValue.Length) * sizeof(char))
 		+ (Dagre.Size * DagreSlotBytes)
 		+ (Attributes?.RetainedBytes ?? 0);
 
@@ -64,8 +67,9 @@ internal sealed class RenderScratch
 	{
 		Output.Trim();
 		Dagre.Clear();
-		SvgElements = new string[StackLength];
-		SvgAttributes = new string[StackLength];
+		SvgElements = new SvgName[StackLength];
+		SvgAttributes = new SvgName[StackLength];
+		SvgValue = [];
 		Path = new StringBuilder();
 		Attributes = null;
 	}

@@ -120,7 +120,7 @@ internal static class ErBox
 		var h = Math.Max(yOffset + nameHeight, 0);
 		var x = -w / 2;
 		var y = -h / 2;
-		var labels = new List<(FlowchartLabelBox Box, double X, double Y)> { (name, -name.Width / 2, y + (textPadding / 2)) };
+		var labels = new List<(FlowchartLabelBox Box, double X, double Y)>(1 + (4 * cells.Count)) { (name, -name.Width / 2, y + (textPadding / 2)) };
 		var top = y + nameHeight + (textPadding / 2);
 		for (var i = 0; i < cells.Count; i++)
 		{
@@ -133,7 +133,7 @@ internal static class ErBox
 			labels.Add((comment, left + maxType + maxName + maxKeys, rowY));
 		}
 
-		var elements = new List<ShapeElement>
+		var elements = new List<ShapeElement>(rows.Count + 6)
 		{
 			new() { Kind = ShapeElementKind.Rect, Class = "outer-path", Rough = true, X = x, Y = y, Width = w, Height = h },
 		};

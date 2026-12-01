@@ -53,11 +53,12 @@ internal sealed class FlowchartLabelBox
 	{
 		get
 		{
-			foreach (var line in Lines)
+			for (var i = 0; i < Lines.Count; i++)
 			{
-				foreach (var run in line)
+				var line = Lines[i];
+				for (var j = 0; j < line.Count; j++)
 				{
-					if (!string.IsNullOrWhiteSpace(run.Text))
+					if (!string.IsNullOrWhiteSpace(line[j].Text))
 					{
 						return true;
 					}
@@ -160,11 +161,9 @@ internal static class FlowchartLabelText
 			return html ? new FlowchartLabelBox([], minWidth, 0, 0, true) : FlowchartLabelBox.Empty(false);
 		}
 
-		var wrapped = new List<IReadOnlyList<LabelRun>>();
 		if (html)
 		{
 			var unwrapped = 0.0;
-			var minContent = 0.0;
 			foreach (var line in lines)
 			{
 				font.Checkpoint.Check();
@@ -178,8 +177,19 @@ internal static class FlowchartLabelText
 				}
 
 				unwrapped = Math.Max(unwrapped, lineWidth);
+			}
 
-				// A piece's width is the distance between its ends, each placed on the line and rounded up.
+			var lineHeight = font.Size * 1.5;
+			if (unwrapped < wrapWidth)
+			{
+				// The lines are the label's, which no caller changes after measuring.
+				return new FlowchartLabelBox(lines, Math.Max(unwrapped, minWidth), (lineHeight * lines.Count) + (2 * inset), lineHeight, true);
+			}
+
+			// A piece's width is the distance between its ends, each placed on the line and rounded up.
+			var minContent = 0.0;
+			foreach (var line in lines)
+			{
 				var start = 0.0;
 				foreach (var word in Words(line, font))
 				{
@@ -189,24 +199,17 @@ internal static class FlowchartLabelText
 				}
 			}
 
-			var width = unwrapped;
-			if (unwrapped >= wrapWidth)
+			var width = Math.Max(wrapWidth, minContent + (2 * inset));
+			var wrappedLines = new List<IReadOnlyList<LabelRun>>();
+			foreach (var line in lines)
 			{
-				width = Math.Max(wrapWidth, minContent + (2 * inset));
-				foreach (var line in lines)
-				{
-					wrapped.AddRange(Wrap(line, font, width - (2 * inset)));
-				}
-			}
-			else
-			{
-				wrapped.AddRange(lines);
+				wrappedLines.AddRange(Wrap(line, font, width - (2 * inset)));
 			}
 
-			var lineHeight = font.Size * 1.5;
-			return new FlowchartLabelBox(wrapped, Math.Max(width, minWidth), (lineHeight * wrapped.Count) + (2 * inset), lineHeight, true);
+			return new FlowchartLabelBox(wrappedLines, Math.Max(width, minWidth), (lineHeight * wrappedLines.Count) + (2 * inset), lineHeight, true);
 		}
 
+		var wrapped = new List<IReadOnlyList<LabelRun>>();
 		var widest = 0.0;
 		foreach (var line in lines)
 		{

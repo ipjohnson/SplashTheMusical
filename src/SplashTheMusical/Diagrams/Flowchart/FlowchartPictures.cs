@@ -47,7 +47,7 @@ internal sealed class FlowchartPictures(DiagramRenderContext context)
 		var (left, top, width, height, transform) = icon.Drawing();
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "icon");
-		svg.WriteAttribute("transform", "translate(" + N(picture.MinX) + ", " + N(picture.MinY) + ")");
+		svg.WriteAttribute("transform", new SvgTranslate(picture.MinX, picture.MinY));
 		var color = node.IconColor is { } stroke && SvgValues.IsAllowedPaint(stroke) ? stroke : style.NodeStroke;
 		if (color is not null && SvgValues.IsAllowedPaint(color))
 		{
@@ -57,7 +57,7 @@ internal sealed class FlowchartPictures(DiagramRenderContext context)
 		svg.StartElement("svg");
 		svg.WriteAttribute("width", picture.Width);
 		svg.WriteAttribute("height", picture.Height);
-		svg.WriteAttribute("viewBox", N(left) + " " + N(top) + " " + N(width) + " " + N(height));
+		svg.WriteAttribute("viewBox", $"{left} {top} {width} {height}");
 		if (transform is not null)
 		{
 			svg.StartElement("g");

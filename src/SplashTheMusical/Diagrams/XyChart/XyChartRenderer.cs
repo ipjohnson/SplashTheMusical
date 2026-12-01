@@ -111,7 +111,7 @@ internal static class XyChartRenderer
 			Paint(svg, "fill", label.Fill);
 			if (label.FontSize >= 0)
 			{
-				svg.WriteAttribute("font-size", JsNumber.ToString(label.FontSize) + "px");
+				svg.WriteAttribute("font-size", $"{label.FontSize}px");
 			}
 
 			svg.WriteText(label.Text);
@@ -127,7 +127,7 @@ internal static class XyChartRenderer
 			svg.WriteAttribute("font-size", text.FontSize);
 			svg.WriteAttribute("dominant-baseline", text.VerticalPos == "top" ? "text-before-edge" : "middle");
 			svg.WriteAttribute("text-anchor", text.HorizontalPos switch { "left" => "start", "right" => "end", _ => "middle" });
-			svg.WriteAttribute("transform", "translate(" + JsNumber.ToString(text.X) + ", " + JsNumber.ToString(text.Y) + ") rotate(" + JsNumber.ToString(text.Rotation) + ")");
+			svg.WriteAttribute("transform", $"translate({text.X}, {text.Y}) rotate({text.Rotation})");
 			svg.WriteText(text.Shown);
 			svg.EndElement();
 		}

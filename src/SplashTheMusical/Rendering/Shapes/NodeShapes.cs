@@ -86,11 +86,12 @@ internal static class NodeShapes
 	/// <summary>The shape drawn by the function named <paramref name="handler"/>, or null when the library has none.</summary>
 	public static NodeShape? ForHandler(ReadOnlySpan<char> handler)
 	{
-		foreach (var shape in All)
+		var all = All;
+		for (var i = 0; i < all.Count; i++)
 		{
-			if (handler.SequenceEqual(shape.Handler))
+			if (handler.SequenceEqual(all[i].Handler))
 			{
-				return shape;
+				return all[i];
 			}
 		}
 

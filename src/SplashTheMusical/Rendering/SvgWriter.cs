@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using SplashTheMusical.Text;
 
@@ -15,7 +16,9 @@ namespace SplashTheMusical.Rendering;
 /// <remarks>
 /// <para>
 /// The writer writes one <c>svg</c> document at a time. Once the root element ends it can start the next. Writing to a
-/// buffer with room for the output allocates nothing, except for the diagram's own rules of a <c>style</c> element.
+/// buffer with room for the output allocates nothing, except for the diagram's own rules of a <c>style</c> element. A
+/// name is looked up once per write, and a value of numbers written through <see cref="SvgValueHandler"/> or an
+/// <see cref="ISvgValue"/> is formatted into the writer's own buffer.
 /// </para>
 /// <para>
 /// In <see cref="SvgOutput.Attributes"/>, which <see cref="Mermaid"/> gives it, the writer writes no stylesheet. It
@@ -45,8 +48,13 @@ public sealed class SvgWriter
 	// In the attribute output, an AttributeOutput that holds the mode's state, so the stylesheet output's writer has no
 	// field more than it had.
 	private readonly IBufferWriter<byte> _output;
-	private string[] _elements = new string[16];
-	private string[] _attributes = new string[16];
+	private static readonly SvgName Image = SvgName.Of("image");
+
+	private SvgName[] _elements;
+	private SvgName[] _attributes;
+
+	// The characters of the value an SvgValueHandler writes.
+	private char[] _value;
 	private int _depth;
 	private int _attributeCount;
 	private bool _startTagOpen;
@@ -58,15 +66,23 @@ public sealed class SvgWriter
 	private List<int>? _holes;
 
 	public SvgWriter(IBufferWriter<byte> output)
+		: this(output, scratch: null)
+	{
+	}
+
+	private SvgWriter(IBufferWriter<byte> output, RenderScratch? scratch)
 	{
 		ArgumentNullException.ThrowIfNull(output);
 		_output = output;
+		_elements = scratch?.SvgElements ?? new SvgName[16];
+		_attributes = scratch?.SvgAttributes ?? new SvgName[16];
+		_value = scratch?.SvgValue ?? [];
 	}
 
 	/// <param name="measurer">The measurer of the render, whose metrics place text in the attribute output. The default measurer when null.</param>
 	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
 	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null)
-		: this(output)
+		: this(output, scratch)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
 		if (svgOutput.PresentationAttributes)
@@ -79,12 +95,20 @@ public sealed class SvgWriter
 				scratch.Attributes = state;
 			}
 		}
+	}
 
-		if (scratch is not null)
+	/// <summary>The buffer an <see cref="SvgValueHandler"/> writes a value in.</summary>
+	internal char[] ValueChars => _value;
+
+	/// <summary>The value buffer, grown to at least <paramref name="length"/> characters with what it holds kept.</summary>
+	internal char[] ValueBuffer(int length)
+	{
+		if (_value.Length < length)
 		{
-			_elements = scratch.SvgElements;
-			_attributes = scratch.SvgAttributes;
+			Array.Resize(ref _value, Math.Max(length, Math.Max(64, _value.Length * 2)));
 		}
+
+		return _value;
 	}
 
 	/// <summary>Whether every element the writer started has ended.</summary>
@@ -95,8 +119,10 @@ public sealed class SvgWriter
 	{
 		scratch.SvgElements = _elements;
 		scratch.SvgAttributes = _attributes;
+		scratch.SvgValue = _value;
 		_elements = [];
 		_attributes = [];
+		_value = [];
 	}
 
 	/// <summary>
@@ -161,7 +187,7 @@ public sealed class SvgWriter
 	{
 		ArgumentNullException.ThrowIfNull(fragment);
 		ArgumentNullException.ThrowIfNull(svgId);
-		if (!WritesFragments || _depth == 0 || _elements[_depth - 1] is "title" or "desc")
+		if (!WritesFragments || _depth == 0 || _elements[_depth - 1].Text is "title" or "desc")
 		{
 			throw new InvalidOperationException("A fragment is written as children of an element of the stylesheet output.");
 		}
@@ -192,17 +218,23 @@ public sealed class SvgWriter
 	public void StartElement(string name)
 	{
 		ArgumentNullException.ThrowIfNull(name);
-		if (!SvgValues.WriterElements.Contains(name))
+		StartElement(SvgName.Of(name));
+	}
+
+	/// <inheritdoc cref="StartElement(string)"/>
+	internal void StartElement(SvgName name)
+	{
+		if (!name.IsWriterElement)
 		{
 			throw new ArgumentException($"<{name}> is not an element SvgWriter writes.", nameof(name));
 		}
 
-		if (_depth == 0 && name != "svg")
+		if (_depth == 0 && name.Text != "svg")
 		{
 			throw new ArgumentException($"The root element is <svg>, not <{name}>.", nameof(name));
 		}
 
-		if (_depth > 0 && _elements[_depth - 1] is "title" or "desc")
+		if (_depth > 0 && _elements[_depth - 1].Text is "title" or "desc")
 		{
 			throw new InvalidOperationException($"<{_elements[_depth - 1]}> holds only text.");
 		}
@@ -215,7 +247,7 @@ public sealed class SvgWriter
 
 		CloseStartTag();
 		_output.Write("<"u8);
-		WriteAscii(name);
+		_output.Write(name.Utf8);
 		if (_depth == 0)
 		{
 			_output.Write(" xmlns=\"http://www.w3.org/2000/svg\""u8);
@@ -241,6 +273,58 @@ public sealed class SvgWriter
 	/// <exception cref="InvalidOperationException">The element's start tag is already closed.</exception>
 	public void WriteAttribute(string name, string value)
 	{
+		ArgumentNullException.ThrowIfNull(name);
+		WriteAttribute(SvgName.Of(name), value);
+	}
+
+	/// <inheritdoc cref="WriteAttribute(string, string)"/>
+	public void WriteAttribute(string name, ReadOnlySpan<char> value)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+		WriteAttribute(SvgName.Of(name), value);
+	}
+
+	/// <summary>Writes a number attribute as JavaScript's <c>String</c> writes the number.</summary>
+	/// <inheritdoc cref="WriteAttribute(string, string)"/>
+	public void WriteAttribute(string name, double value)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+		WriteAttribute(SvgName.Of(name), value);
+	}
+
+	/// <summary>Writes an attribute whose value is an interpolated string, without making the string.</summary>
+	/// <inheritdoc cref="WriteAttribute(string, string)"/>
+	internal void WriteAttribute(string name, [InterpolatedStringHandlerArgument("")] ref SvgValueHandler value)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+		WriteAttribute(SvgName.Of(name), value.Text);
+	}
+
+	/// <summary>Writes an attribute whose value the writer formats into its own buffer.</summary>
+	/// <inheritdoc cref="WriteAttribute(string, string)"/>
+	internal void WriteAttribute<T>(string name, T value)
+		where T : ISvgValue
+	{
+		ArgumentNullException.ThrowIfNull(name);
+		WriteAttribute(SvgName.Of(name), value);
+	}
+
+	/// <inheritdoc cref="WriteAttribute{T}(string, T)"/>
+	internal void WriteAttribute<T>(SvgName name, T value)
+		where T : ISvgValue
+	{
+		int written;
+		while (!value.TryFormat(_value, out written))
+		{
+			ValueBuffer(_value.Length + 64);
+		}
+
+		WriteAttribute(name, _value.AsSpan(0, written));
+	}
+
+	/// <inheritdoc cref="WriteAttribute(string, string)"/>
+	internal void WriteAttribute(SvgName name, string value)
+	{
 		ArgumentNullException.ThrowIfNull(value);
 		if (WriteAttributeCore(name, value))
 		{
@@ -249,7 +333,7 @@ public sealed class SvgWriter
 	}
 
 	/// <inheritdoc cref="WriteAttribute(string, string)"/>
-	public void WriteAttribute(string name, ReadOnlySpan<char> value)
+	internal void WriteAttribute(SvgName name, ReadOnlySpan<char> value)
 	{
 		if (WriteAttributeCore(name, value))
 		{
@@ -257,13 +341,16 @@ public sealed class SvgWriter
 		}
 	}
 
-	/// <summary>Writes a number attribute as JavaScript's <c>String</c> writes the number.</summary>
-	/// <inheritdoc cref="WriteAttribute(string, string)"/>
-	public void WriteAttribute(string name, double value)
+	/// <inheritdoc cref="WriteAttribute(string, double)"/>
+	internal void WriteAttribute(SvgName name, double value)
 	{
 		Span<char> text = stackalloc char[JsNumber.MaxLength];
 		WriteAttribute(name, (ReadOnlySpan<char>)text[..JsNumber.Format(value, text)]);
 	}
+
+	/// <inheritdoc cref="WriteAttribute(string, ref SvgValueHandler)"/>
+	internal void WriteAttribute(SvgName name, [InterpolatedStringHandlerArgument("")] ref SvgValueHandler value) =>
+		WriteAttribute(name, value.Text);
 
 	/// <summary>
 	/// Writes an empty <c>image</c> element with <paramref name="href"/> and <c>preserveAspectRatio="none"</c>, as
@@ -301,7 +388,7 @@ public sealed class SvgWriter
 			Array.Resize(ref _elements, _depth * 2);
 		}
 
-		_elements[_depth++] = "image";
+		_elements[_depth++] = Image;
 		_startTagOpen = true;
 		_attributeCount = 0;
 		WriteAttribute("width", width);
@@ -402,7 +489,7 @@ public sealed class SvgWriter
 		else
 		{
 			_output.Write("</"u8);
-			WriteAscii(name);
+			_output.Write(name.Utf8);
 			_output.Write(">"u8);
 		}
 	}
@@ -631,7 +718,7 @@ public sealed class SvgWriter
 	}
 
 	// Whether the attribute is the root's id, which WriteStyle scopes the stylesheet with.
-	private bool WriteAttributeCore(string name, ReadOnlySpan<char> value)
+	private bool WriteAttributeCore(SvgName name, ReadOnlySpan<char> value)
 	{
 		ArgumentNullException.ThrowIfNull(name);
 		if (!_startTagOpen)
@@ -639,20 +726,20 @@ public sealed class SvgWriter
 			throw new InvalidOperationException($"The attribute '{name}' does not follow a start tag.");
 		}
 
-		if (!SvgValues.WriterAttributes.Contains(name) && !SvgValues.IsDataOrAriaName(name))
+		if (!name.IsWriterAttribute && !name.IsDataOrAria)
 		{
 			throw new ArgumentException($"'{name}' is not an attribute SvgWriter writes.", nameof(name));
 		}
 
 		for (var i = 0; i < _attributeCount; i++)
 		{
-			if (string.Equals(_attributes[i], name, StringComparison.Ordinal))
+			if (ReferenceEquals(_attributes[i], name) || string.Equals(_attributes[i].Text, name.Text, StringComparison.Ordinal))
 			{
 				throw new ArgumentException($"<{_elements[_depth - 1]}> already has the attribute '{name}'.", nameof(name));
 			}
 		}
 
-		if (!SvgValues.IsAllowedValue(name, value))
+		if (!SvgValues.IsAllowedValue(name.Grammar, value))
 		{
 			throw new ArgumentException($"The value of '{name}' is not one SvgWriter writes.", nameof(value));
 		}
@@ -665,27 +752,26 @@ public sealed class SvgWriter
 		_attributes[_attributeCount++] = name;
 		if (_output is AttributeOutput styles)
 		{
-			if (name == "marker-mid")
+			if (name.Text == "marker-mid")
 			{
 				throw new ArgumentException("The attribute output does not draw marker-mid.", nameof(name));
 			}
 
-			if (styles.SkipDepth < 0 && !SvgValues.AttributeOutputAttributes.Contains(name) && !SvgValues.IsDataOrAriaName(name)
-				&& !SvgValues.AttributeOutputFoldedAttributes.Contains(name))
+			if (styles.SkipDepth < 0 && !name.IsAttributeOutputAttribute && !name.IsDataOrAria && !name.IsFoldedAttribute)
 			{
 				throw new ArgumentException($"'{name}' is not an attribute of the attribute output.", nameof(name));
 			}
 
-			styles.Nodes[_depth - 1].Add(name, value);
-			return _depth == 1 && name == "id";
+			styles.Nodes[_depth - 1].Add(name.Text, value);
+			return _depth == 1 && name.Text == "id";
 		}
 
 		_output.Write(" "u8);
-		WriteAscii(name);
+		_output.Write(name.Utf8);
 		_output.Write("=\""u8);
 		WriteEscaped(value, AttributeEscapes);
 		_output.Write("\""u8);
-		return _depth == 1 && name == "id";
+		return _depth == 1 && name.Text == "id";
 	}
 
 	private void CloseStartTag()
@@ -704,8 +790,9 @@ public sealed class SvgWriter
 		}
 	}
 
-	private void StartStyledElement(AttributeOutput styles, string name)
+	private void StartStyledElement(AttributeOutput styles, SvgName svgName)
 	{
+		var name = svgName.Text;
 		if (_depth == 0)
 		{
 			_rootId = null;
@@ -742,7 +829,7 @@ public sealed class SvgWriter
 		{
 			throw new InvalidOperationException("The attribute output does not draw a marker inside a marker.");
 		}
-		else if (styles.SkipDepth < 0 && !SvgValues.AttributeOutputElements.Contains(name) && !SvgValues.AttributeOutputFoldedElements.Contains(name))
+		else if (styles.SkipDepth < 0 && !svgName.IsAttributeOutputElement && !svgName.IsFoldedElement)
 		{
 			throw new ArgumentException($"<{name}> is not an element of the attribute output.", nameof(name));
 		}
@@ -761,7 +848,7 @@ public sealed class SvgWriter
 
 		styles.Nodes[_depth] = styles.Elements.Element(name, _depth == 0 ? null : styles.Nodes[_depth - 1]);
 		styles.Uses[_depth] = null;
-		_elements[_depth++] = name;
+		_elements[_depth++] = svgName;
 		_startTagOpen = true;
 		_attributeCount = 0;
 	}
@@ -901,10 +988,10 @@ public sealed class SvgWriter
 			_output.Write("<clipPath"u8);
 			WriteRawAttribute("id", id);
 			_output.Write("><rect"u8);
-			WriteRawAttribute("x", JsNumber.ToString(box.X));
-			WriteRawAttribute("y", JsNumber.ToString(box.Y));
-			WriteRawAttribute("width", JsNumber.ToString(box.Width));
-			WriteRawAttribute("height", JsNumber.ToString(box.Height));
+			WriteRawNumber("x", box.X);
+			WriteRawNumber("y", box.Y);
+			WriteRawNumber("width", box.Width);
+			WriteRawNumber("height", box.Height);
 			_output.Write("/></clipPath>"u8);
 			resolved.Add("clip-path", "url(#" + id + ")");
 		}
@@ -1103,8 +1190,8 @@ public sealed class SvgWriter
 		// content.
 		_output.Write("<image"u8);
 		WriteRawAttribute("href", href);
-		WriteRawAttribute("width", JsNumber.ToString(width));
-		WriteRawAttribute("height", JsNumber.ToString(height));
+		WriteRawNumber("width", width);
+		WriteRawNumber("height", height);
 		WriteRawAttribute("preserveAspectRatio", "none");
 		WriteRawAttribute("transform", transform);
 		_output.Write("/>"u8);

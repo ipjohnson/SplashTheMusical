@@ -376,7 +376,7 @@ public sealed class Mermaid : IMermaid
 
 		if (layout.ViewBox is { } box)
 		{
-			svg.WriteAttribute("viewBox", FormattableString.Invariant($"{JsNumber.ToString(box.X)} {JsNumber.ToString(box.Y)} {JsNumber.ToString(box.Width)} {JsNumber.ToString(box.Height)}"));
+			svg.WriteAttribute("viewBox", $"{box.X} {box.Y} {box.Width} {box.Height}");
 		}
 
 		svg.WriteAttribute("role", "graphics-document document");

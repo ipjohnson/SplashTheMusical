@@ -4,6 +4,19 @@ using System.Text;
 
 namespace SplashTheMusical.Rendering;
 
+/// <summary>The grammar an attribute's value is held to.</summary>
+internal enum SvgValueGrammar
+{
+	/// <summary>Any value.</summary>
+	Any,
+
+	/// <summary>A colour, or <c>url(#id)</c> with an id of the same document.</summary>
+	Paint,
+
+	/// <summary><c>none</c>, or <c>url(#id)</c> with an id of the same document.</summary>
+	LocalReference,
+}
+
 /// <summary>
 /// The allowlists and value grammars <see cref="SvgWriter"/> and <see cref="SvgSanitizer"/> share. The writer's names are
 /// a subset of the sanitizer's, so everything the writer emits passes the sanitizer.
@@ -100,9 +113,21 @@ internal static class SvgValues
 	private static readonly SearchValues<char> Base64 = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
 
 	/// <summary>Whether the value of the attribute <paramref name="name"/> fits its grammar. Attributes without one take any value.</summary>
-	public static bool IsAllowedValue(string name, ReadOnlySpan<char> value) =>
-		PaintAttributes.Contains(name) ? IsAllowedPaint(value)
-		: !ReferenceAttributes.Contains(name) || IsAllowedLocalReference(value);
+	public static bool IsAllowedValue(string name, ReadOnlySpan<char> value) => IsAllowedValue(GrammarOf(name), value);
+
+	/// <summary>Whether <paramref name="value"/> fits <paramref name="grammar"/>.</summary>
+	public static bool IsAllowedValue(SvgValueGrammar grammar, ReadOnlySpan<char> value) => grammar switch
+	{
+		SvgValueGrammar.Paint => IsAllowedPaint(value),
+		SvgValueGrammar.LocalReference => IsAllowedLocalReference(value),
+		_ => true,
+	};
+
+	/// <summary>The grammar of the value of the attribute <paramref name="name"/>.</summary>
+	public static SvgValueGrammar GrammarOf(string name) =>
+		PaintAttributes.Contains(name) ? SvgValueGrammar.Paint
+		: ReferenceAttributes.Contains(name) ? SvgValueGrammar.LocalReference
+		: SvgValueGrammar.Any;
 
 	/// <summary>Whether <paramref name="name"/> is a <c>data-*</c> or <c>aria-*</c> attribute name of letters, digits, <c>-</c>, <c>_</c> and <c>.</c>.</summary>
 	public static bool IsDataOrAriaName(ReadOnlySpan<char> name)

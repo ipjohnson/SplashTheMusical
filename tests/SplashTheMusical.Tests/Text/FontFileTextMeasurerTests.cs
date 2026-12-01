@@ -58,6 +58,31 @@ public class FontFileTextMeasurerTests
 	}
 
 	[Test]
+	public void MeasuresEveryPrintableAsciiPairAsTheFileGivesIt()
+	{
+		var face = OpenTypeFont.Read(File.ReadAllBytes(FranklinFile("Regular")));
+		var font = new FontSpec(LibreFranklin, 16);
+		var scale = font.Size / face.UnitsPerEm;
+		var problems = new List<string>();
+		for (var left = ' '; left <= '~'; left++)
+		{
+			for (var right = ' '; right <= '~'; right++)
+			{
+				var leftGlyph = face.Characters.Glyph(left);
+				var rightGlyph = face.Characters.Glyph(right);
+				var expected = (face.Advance(leftGlyph) + face.Advance(rightGlyph) + face.Kerning.Kerning(leftGlyph, rightGlyph)) * scale;
+				var width = Franklin.Value.Measure(string.Concat(left, right), font).Width;
+				if (width != expected)
+				{
+					problems.Add($"'{left}{right}': {width} against {expected}");
+				}
+			}
+		}
+
+		Verify(problems.Count == 0, $"{string.Join('\n', problems.Take(20))}");
+	}
+
+	[Test]
 	public void ReadsTheXHeightOfOs2() =>
 		Verify(Math.Abs(Liberation.Value.Measure("x", new FontSpec(MermaidFamily, 16)).XHeight - (1082.0 / 2048 * 16)) <= 1e-9);
 

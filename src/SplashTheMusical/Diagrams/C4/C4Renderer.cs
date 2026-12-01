@@ -154,7 +154,7 @@ internal static class C4Renderer
 				break;
 			case ShapeElementKind.Polygon:
 				svg.StartElement("polygon");
-				svg.WriteAttribute("points", string.Join(' ', element.Points!.Select(p => N(p.X) + "," + N(p.Y))));
+				svg.WriteAttribute("points", new SvgPoints(element.Points!));
 				break;
 			case ShapeElementKind.Path:
 				svg.StartElement("path");
@@ -378,7 +378,7 @@ internal static class C4Renderer
 		}
 	}
 
-	private static string Translate(double x, double y) => "translate(" + N(x) + ", " + N(y) + ")";
+	private static SvgTranslate Translate(double x, double y) => new(x, y);
 
 	private static string N(double value) => JsNumber.ToString(value);
 }

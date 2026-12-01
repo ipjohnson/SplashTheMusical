@@ -100,25 +100,32 @@ internal static class FlowchartRenderer
 	private static List<ColoredMarker> ColoredMarkers(FlowchartDrawing root)
 	{
 		var markers = new List<ColoredMarker>();
-		var seen = new HashSet<string>(StringComparer.Ordinal);
-		void Walk(FlowchartDrawing drawing)
+		HashSet<string>? seen = null;
+		Walk(root, markers, ref seen);
+		return markers;
+
+		static void Walk(FlowchartDrawing drawing, List<ColoredMarker> markers, ref HashSet<string>? seen)
 		{
 			foreach (var edge in drawing.Edges)
 			{
-				markers.AddRange(edge.ColoredMarkers.Where(m => seen.Add(m.Id)));
+				var colored = edge.ColoredMarkers;
+				for (var i = 0; i < colored.Count; i++)
+				{
+					if ((seen ??= new HashSet<string>(StringComparer.Ordinal)).Add(colored[i].Id))
+					{
+						markers.Add(colored[i]);
+					}
+				}
 			}
 
 			foreach (var node in drawing.Nodes)
 			{
 				if (node.Subgraph is { } subgraph)
 				{
-					Walk(subgraph);
+					Walk(subgraph, markers, ref seen);
 				}
 			}
 		}
-
-		Walk(root);
-		return markers;
 	}
 
 	/// <summary>
@@ -386,12 +393,11 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(-label.Width / 2, -label.Height / 2));
 		if (style.EdgeLabelBackground is { Html: true } html)
 		{
-			var box = "M0,0H" + N(label.Width) + "V" + N(label.Height) + "H0Z";
 			for (var layer = 0; layer < html.Layers; layer++)
 			{
 				svg.StartElement("path");
 				svg.WriteAttribute("class", "labelBkg");
-				svg.WriteAttribute("d", box);
+				svg.WriteAttribute("d", $"M0,0H{label.Width}V{label.Height}H0Z");
 				Paint(svg, "fill", html.Paint);
 				svg.EndElement();
 			}
@@ -415,7 +421,7 @@ internal static class FlowchartRenderer
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", WithStyleClass(cluster.Classes, cluster.StyleClass));
-		svg.WriteAttribute("id", svgId + "-" + cluster.DomId);
+		svg.WriteAttribute("id", $"{svgId}-{cluster.DomId}");
 		if (cluster.Shape is "rect" or "roundedWithTitle")
 		{
 			svg.WriteAttribute("data-id", cluster.Id);
@@ -517,7 +523,7 @@ internal static class FlowchartRenderer
 
 		svg.StartElement("path");
 		svg.WriteAttribute("d", edge.PathData);
-		svg.WriteAttribute("id", svgId + "-" + edge.Id);
+		svg.WriteAttribute("id", $"{svgId}-{edge.Id}");
 		svg.WriteAttribute("class", WithStyleClass(edge.Classes, edge.StyleClass));
 		svg.WriteAttribute("fill", "none");
 		if (edge.Invisible)
@@ -557,7 +563,7 @@ internal static class FlowchartRenderer
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "root");
-			svg.WriteAttribute("id", svgId + "-" + node.DomId);
+			svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 			svg.WriteAttribute("transform", Translate(node.X, node.Y));
 			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint);
 			svg.EndElement();
@@ -571,7 +577,7 @@ internal static class FlowchartRenderer
 
 		svg.StartElement("g");
 		svg.WriteAttribute("class", WithStyleClass(node.Classes, node.StyleClass));
-		svg.WriteAttribute("id", svgId + "-" + node.DomId);
+		svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 		svg.WriteAttribute("data-id", node.Id);
 		svg.WriteAttribute("data-look", style.Look);
 		if (node.ColorId is { } colorId)
@@ -580,17 +586,18 @@ internal static class FlowchartRenderer
 		}
 
 		svg.WriteAttribute("transform", Translate(node.X, node.Y));
-		foreach (var element in geometry.Elements)
+		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
-			WriteShapeElement(svg, element, style);
+			WriteShapeElement(svg, geometry.Elements[i], style);
 		}
 
 		if (node.Labels is { } labels)
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "label");
-			foreach (var (box, x, y) in labels)
+			for (var i = 0; i < labels.Count; i++)
 			{
+				var (box, x, y) = labels[i];
 				svg.StartElement("g");
 				svg.WriteAttribute("transform", Translate(x, y));
 				WriteText(svg, box, style, "nodeLabel");
@@ -635,7 +642,7 @@ internal static class FlowchartRenderer
 				break;
 			case ShapeElementKind.Polygon:
 				svg.StartElement("polygon");
-				svg.WriteAttribute("points", string.Join(' ', element.Points!.Select(p => N(p.X) + "," + N(p.Y))));
+				svg.WriteAttribute("points", new SvgPoints(element.Points!));
 				break;
 			case ShapeElementKind.Path:
 				svg.StartElement("path");
@@ -698,9 +705,9 @@ internal static class FlowchartRenderer
 
 		if (element.Attributes is { } attributes)
 		{
-			foreach (var (name, value) in attributes)
+			for (var i = 0; i < attributes.Count; i++)
 			{
-				WriteChecked(svg, name, value);
+				WriteChecked(svg, attributes[i].Key, attributes[i].Value);
 			}
 		}
 
@@ -768,8 +775,23 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static bool Sets(ShapeElement element, string name) =>
-		element.Attributes is { } attributes && attributes.Any(a => string.Equals(a.Key, name, StringComparison.Ordinal));
+	private static bool Sets(ShapeElement element, string name)
+	{
+		if (element.Attributes is not { } attributes)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < attributes.Count; i++)
+		{
+			if (string.Equals(attributes[i].Key, name, StringComparison.Ordinal))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	private static string WithStyleClass(string classes, string? styleClass) => styleClass is null ? classes : classes + " " + styleClass;
 
@@ -790,9 +812,5 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static string Translate(double x, double y) => "translate(" + N(x) + ", " + N(y) + ")";
-
-	private static string N(double value) => JsNumber.ToString(value);
-
-	private static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
+	private static SvgTranslate Translate(double x, double y) => new(x, y);
 }

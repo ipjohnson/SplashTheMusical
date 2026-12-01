@@ -108,7 +108,7 @@ internal static class QuadrantRenderer
 		svg.WriteAttribute("font-size", text.FontSize);
 		svg.WriteAttribute("dominant-baseline", text.Hanging ? "hanging" : "middle");
 		svg.WriteAttribute("text-anchor", text.Start ? "start" : "middle");
-		svg.WriteAttribute("transform", "translate(" + JsNumber.ToString(text.X) + ", " + JsNumber.ToString(text.Y) + ") rotate(" + JsNumber.ToString(text.Rotation) + ")");
+		svg.WriteAttribute("transform", $"translate({text.X}, {text.Y}) rotate({text.Rotation})");
 		svg.WriteText(text.Text);
 		svg.EndElement();
 	}
