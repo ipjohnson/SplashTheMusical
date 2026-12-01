@@ -121,7 +121,7 @@ internal static class Ordering
 
 		foreach (var order in orders)
 		{
-			Sweep(order, up, down, position);
+			Sweep(order, up, down, position, reversedFrom: graph.ModelOrder ? int.MaxValue : nodes);
 			for (var layer = 0; layer < height; layer++)
 			{
 				graph.Layers[layer].AddRange(order[layer]);
@@ -154,6 +154,10 @@ internal static class Ordering
 	/// For each vertex, what each link of <paramref name="up"/> and <paramref name="down"/> adds to its neighbour's place
 	/// in a barycenter, between 0 and 1: the place of the link's port among the neighbour's ports. Null for none.
 	/// </param>
+	/// <param name="reversedFrom">
+	/// The first dummy vertex when ties between dummies go in the reverse of their edge order, as in a graph without
+	/// <see cref="LayeredGraph.ModelOrder"/>, or <see cref="int.MaxValue"/> when every tie goes in model order.
+	/// </param>
 	internal static void Sweep(
 		List<List<int>> order,
 		List<int>?[] up,
@@ -161,11 +165,12 @@ internal static class Ordering
 		int[] position,
 		bool fixedFirst = false,
 		bool fixedLast = false,
-		(List<double>? Up, List<double>? Down)[]? offsets = null)
+		(List<double>? Up, List<double>? Down)[]? offsets = null,
+		int reversedFrom = int.MaxValue)
 	{
 		var other = Copy(order);
-		var downFirst = SweepFrom(order, up, down, position, upFirst: false, fixedFirst, fixedLast, offsets);
-		var upFirst = SweepFrom(other, up, down, position, upFirst: true, fixedFirst, fixedLast, offsets);
+		var downFirst = SweepFrom(order, up, down, position, upFirst: false, fixedFirst, fixedLast, offsets, reversedFrom);
+		var upFirst = SweepFrom(other, up, down, position, upFirst: true, fixedFirst, fixedLast, offsets, reversedFrom);
 		if (upFirst < downFirst)
 		{
 			for (var layer = 0; layer < order.Count; layer++)
@@ -180,7 +185,7 @@ internal static class Ordering
 	/// <see cref="Sweeps"/> sweeps that alternate from <paramref name="upFirst"/>'s direction. The last order with the
 	/// fewest crossings, the start order among them, is kept. Returns its crossings.
 	/// </summary>
-	private static long SweepFrom(List<List<int>> order, List<int>?[] up, List<int>?[] down, int[] position, bool upFirst, bool fixedFirst, bool fixedLast, (List<double>? Up, List<double>? Down)[]? offsets)
+	private static long SweepFrom(List<List<int>> order, List<int>?[] up, List<int>?[] down, int[] position, bool upFirst, bool fixedFirst, bool fixedLast, (List<double>? Up, List<double>? Down)[]? offsets, int reversedFrom)
 	{
 		var best = Copy(order);
 		var bestCrossings = Crossings(order, down, position);
@@ -224,7 +229,14 @@ internal static class Ordering
 				}
 
 				// The vertex numbers are the model order: leaves in pre-order, then dummies in edge order.
-				keys.Sort(static (a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Vertex.CompareTo(b.Vertex));
+				if (reversedFrom == int.MaxValue)
+				{
+					keys.Sort(static (a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Vertex.CompareTo(b.Vertex));
+				}
+				else
+				{
+					keys.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Vertex >= reversedFrom && b.Vertex >= reversedFrom ? b.Vertex.CompareTo(a.Vertex) : a.Vertex.CompareTo(b.Vertex));
+				}
 				for (var i = 0; i < current.Count; i++)
 				{
 					current[i] = keys[i].Vertex;

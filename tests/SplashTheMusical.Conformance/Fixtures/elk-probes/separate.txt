@@ -1,0 +1,354 @@
+layout	1
+node	s	root	14	14
+node	a	root	136	37
+node	b	root	184	170
+edge	e0	root	s	a
+edge	e1	root	a	b
+label	edge	e1	0	x	79	21
+option	edge-label	e1	0	edgeLabels.inline	true
+option	edge-label	e1	0	edgeLabels.placement	CENTER
+edge	e2	root	b	a
+label	edge	e2	0	y	134	21
+option	edge-label	e2	0	edgeLabels.inline	true
+option	edge-label	e2	0	edgeLabels.placement	CENTER
+edge	e3	root	b	a
+label	edge	e3	0	z	118	21
+option	edge-label	e3	0	edgeLabels.inline	true
+option	edge-label	e3	0	edgeLabels.placement	CENTER
+layout	2
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	s	C	14	14
+node	a	C	136	37
+node	b	C	184	170
+edge	e0	root	s	a
+edge	e1	root	a	b
+label	edge	e1	0	x	79	21
+option	edge-label	e1	0	edgeLabels.inline	true
+option	edge-label	e1	0	edgeLabels.placement	CENTER
+edge	e2	root	b	a
+label	edge	e2	0	y	134	21
+option	edge-label	e2	0	edgeLabels.inline	true
+option	edge-label	e2	0	edgeLabels.placement	CENTER
+edge	e3	root	b	a
+label	edge	e3	0	z	118	21
+option	edge-label	e3	0	edgeLabels.inline	true
+option	edge-label	e3	0	edgeLabels.placement	CENTER
+layout	3
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	s	C	14	14
+node	a	C	136	37
+node	b	C	184	170
+edge	e0	root	s	a
+edge	e1	root	a	b
+label	edge	e1	0	x	79	21
+option	edge-label	e1	0	edgeLabels.inline	true
+option	edge-label	e1	0	edgeLabels.placement	CENTER
+edge	e2	root	b	a
+label	edge	e2	0	y	134	21
+option	edge-label	e2	0	edgeLabels.inline	true
+option	edge-label	e2	0	edgeLabels.placement	CENTER
+edge	e3	root	b	a
+label	edge	e3	0	z	118	21
+option	edge-label	e3	0	edgeLabels.inline	true
+option	edge-label	e3	0	edgeLabels.placement	CENTER
+layout	4
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	136	37
+node	b	C	184	170
+edge	e1	root	a	b
+label	edge	e1	0	x	80	21
+option	edge-label	e1	0	edgeLabels.inline	true
+option	edge-label	e1	0	edgeLabels.placement	CENTER
+edge	e2	root	a	b
+label	edge	e2	0	x	100	21
+option	edge-label	e2	0	edgeLabels.inline	true
+option	edge-label	e2	0	edgeLabels.placement	CENTER
+edge	e3	root	a	b
+label	edge	e3	0	x	120	21
+option	edge-label	e3	0	edgeLabels.inline	true
+option	edge-label	e3	0	edgeLabels.placement	CENTER
+layout	5
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	136	37
+node	b	C	184	170
+edge	e1	root	a	b
+edge	e2	root	b	a
+edge	e3	root	b	a
+layout	6
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	S	C	14	14
+node	R	C	136	37
+node	P	C	136	37
+node	E	C	14	14
+edge	e1	root	S	R
+edge	e2	root	R	P
+edge	e3	root	P	R
+edge	e4	root	R	E
+layout	7
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	37
+node	t1	C	60	40
+edge	e1	root	a	t1
+node	t2	C	60	40
+edge	e2	root	a	t2
+node	t3	C	60	40
+edge	e3	root	a	t3
+layout	8
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	136	37
+node	t1	C	60	40
+edge	e1	root	a	t1
+node	t2	C	60	40
+edge	e2	root	a	t2
+node	t3	C	60	40
+edge	e3	root	a	t3
+layout	9
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	200	37
+node	t1	C	60	40
+edge	e1	root	a	t1
+node	t2	C	60	40
+edge	e2	root	a	t2
+node	t3	C	60	40
+edge	e3	root	a	t3
+layout	10
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	136	37
+node	t1	C	60	40
+edge	e1	root	a	t1
+node	t2	C	60	40
+edge	e2	root	a	t2
+node	t3	C	60	40
+edge	e3	root	a	t3
+layout	11
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	136	37
+node	t1	C	60	40
+edge	e1	root	a	t1
+node	t2	C	60	40
+edge	e2	root	a	t2
+node	t3	C	60	40
+edge	e3	root	a	t3
+layout	12
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+edge	e1	root	a	t1
+edge	e2	root	a	t2
+edge	e3	root	a	t3
+layout	13
+node	C	root
+option	node	C		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	C		nodeSize.minimum	(35.21875, 0)
+option	node	C		spacing.baseValue	24
+option	node	C		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	C		elk.spacing.edgeEdge	20
+option	node	C		spacing.nodeNode	50
+option	node	C		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	C		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	C		elk.layered.mergeEdges	false
+option	node	C		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	C		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	C		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	C		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	C		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	C		elk.algorithm	elk.layered
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+node	t4	C	60	40
+edge	e1	root	t1	a
+edge	e2	root	t2	a
+edge	e3	root	t3	a
+edge	e4	root	t4	a

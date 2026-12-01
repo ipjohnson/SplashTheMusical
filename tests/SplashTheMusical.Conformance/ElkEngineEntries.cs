@@ -9,6 +9,31 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 internal static class ElkEngineEntries
 {
+	/// <summary>
+	/// The whole engine on the calls with an edge and a container laid out on its own, as rollout step 10 holds it. A
+	/// call with a container that asks for an algorithm other than <c>elk.layered</c> is left out, as the design's scope
+	/// leaves out <c>elk.box</c> and <c>elk.rectpacking</c>. A call the engine refuses fails.
+	/// </summary>
+	public static readonly ElkStageEntry Separate = new(ElkStageComparer.WholeEngine, "engine: graphs with a separate container", c =>
+	{
+		var options = c.Record.Input.Options.Where(o => o.OwnerKind == "node" && !o.IsProperty).ToList();
+		if (c.Record.Input.Edges.Count == 0
+			|| !options.Any(o => o.Key == "elk.hierarchyHandling" && o.Value == "SEPARATE_CHILDREN")
+			|| options.Any(o => o.Key == "elk.algorithm" && o.Value != "elk.layered"))
+		{
+			return null;
+		}
+
+		try
+		{
+			return ElkStageComparer.Whole(c, Layout(c));
+		}
+		catch (LayeredException)
+		{
+			return false;
+		}
+	});
+
 	public static readonly ElkStageEntry[] Entries =
 	[
 		new("S1", "engine: depth first, sources first", c => ElkStageComparer.CycleBreaking(c, Reversed(c))),
@@ -19,9 +44,10 @@ internal static class ElkEngineEntries
 		new("S6", "engine: orthogonal, a track per overlapping jog", c => ElkStageComparer.Routing(c, Routes(c))),
 		new("S7", "engine: before the node, nested in model order", c => ElkStageComparer.SelfLoops(c, Loops(c))),
 		new("S8", "engine: centre label on its dummy, end labels at the ports", c => c.CentreLabels.Count == 0 ? null : ElkStageComparer.Labels(c, LabelBoxes(c))),
-		new("S9", "engine: children's box grown by padding, header and minimum size", c => ElkStageComparer.Clusters(c, ClusterBoxes(c))),
+		new("S9", "engine: children's box grown by padding, header and minimum size, or the run's box", c => ElkStageComparer.Clusters(c, ClusterBoxes(c))),
 		new("S0", "engine: least source first", c => ElkStageComparer.Components(c, Components(c))),
 		new(ElkStageComparer.WholeEngine, "engine: graphs without edges", c => c.Record.Input.Edges.Count > 0 ? null : ElkStageComparer.Whole(c, Layout(c))),
+		Separate,
 	];
 
 	/// <summary>The edges <see cref="CycleBreaking"/> reverses.</summary>
@@ -618,7 +644,11 @@ internal static class ElkEngineEntries
 		};
 	}
 
-	/// <summary>Each cluster's box by <see cref="Hierarchy.Border"/>, from ELK's boxes of its children.</summary>
+	/// <summary>
+	/// Each cluster's box by <see cref="Hierarchy.Border"/>, from ELK's boxes of its children. In a graph with edges that
+	/// <see cref="SeparateRuns"/> lays out, the box is the engine's, which also holds the routes and labels of the
+	/// cluster's run, moved so that its children start where ELK's do.
+	/// </summary>
 	private static Dictionary<string, LayoutBox> ClusterBoxes(ElkStageCase c)
 	{
 		var boxes = new Dictionary<string, LayoutBox>(StringComparer.Ordinal);
@@ -628,11 +658,25 @@ internal static class ElkEngineEntries
 		}
 
 		var graph = LayeredGraph.Build(ElkLayeredInput.From(c.Record.Input));
+		CandidateLayout? engine = null;
+		if (c.Record.Input.Edges.Count > 0 && SeparateRuns.Applies(graph))
+		{
+			engine = Layout(c);
+		}
+
 		foreach (var cluster in c.Graph.Clusters)
 		{
 			var children = c.Graph.Children[cluster].Where(c.Elk.Boxes.ContainsKey).Select(id => c.Elk.Boxes[id]).ToList();
 			if (children.Count == 0)
 			{
+				continue;
+			}
+
+			if (engine is not null && engine.Boxes.TryGetValue(cluster, out var own))
+			{
+				var placed = c.Graph.Children[cluster].Select(id => engine.Boxes[id]).ToList();
+				var (dx, dy) = (children.Min(b => b.X) - placed.Min(b => b.X), children.Min(b => b.Y) - placed.Min(b => b.Y));
+				boxes[cluster] = new LayoutBox(own.X + dx, own.Y + dy, own.Width, own.Height);
 				continue;
 			}
 

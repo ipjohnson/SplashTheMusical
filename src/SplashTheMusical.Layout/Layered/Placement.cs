@@ -277,6 +277,8 @@ internal static class Placement
 		{
 			var nodes = graph.Nodes.Count;
 			_horizontal = horizontal;
+			ModelOrder = graph.ModelOrder;
+			PortInset = Ports.Inset(graph.Nodes[LayeredGraph.Root].Options!);
 			Count = nodes + graph.Dummies.Count;
 			Across = new double[Count];
 			Along = new double[Count];
@@ -361,6 +363,12 @@ internal static class Placement
 
 			Ports.Run(this);
 		}
+
+		/// <summary>The graph's <see cref="LayeredGraph.ModelOrder"/>.</summary>
+		public bool ModelOrder { get; }
+
+		/// <summary>The <see cref="Ports.Inset"/> of the graph's root.</summary>
+		public double PortInset { get; }
 
 		private readonly List<(int Node, bool Upper, int Link, LayeredLabel Label)> _endLabels = [];
 
