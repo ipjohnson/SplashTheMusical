@@ -84,26 +84,18 @@ public class LayeredOrderingTests
 	}
 
 	[Test]
-	public void OrdersALayerByTheLayerBelowOnAnUpSweep()
+	public void PutsAVertexWithoutNeighboursFirstOnADownSweepsTie()
 	{
-		// class/mermaider-spec-class-complex-class-hierarchy, with ELK's layers: the down sweep puts Truck left of Car,
-		// and the up sweep after it puts Car first again, under Engine, and Electric's long edge left of Vehicle.
+		// er/mermaider-db-erd-11-link-graph, whose labels are left out: DocumentationSet has no edge from above, and ELK
+		// keeps it left of LinkRegistryEntry, though the barycenter of LinkRegistryEntry's edge ties with its place.
 		var graph = Build(
-			"Vehicle Car Truck Electric Engine",
-			Edge("Vehicle", "Car"),
-			Edge("Vehicle", "Truck"),
-			Edge("Electric", "Car"),
-			Edge("Car", "Engine"));
-		CycleBreaking.Run(graph);
-		Layering.Run(graph);
-		graph.Nodes[graph.IndexOf("Electric")].Layer = 0;
-		graph.Nodes[graph.IndexOf("Vehicle")].Layer = 1;
-		graph.Nodes[graph.IndexOf("Car")].Layer = 2;
-		graph.Nodes[graph.IndexOf("Truck")].Layer = 2;
-		graph.Nodes[graph.IndexOf("Engine")].Layer = 3;
-		Ordering.Run(graph);
+			"DocumentationSet LinkManifest Registry LinkRegistry LinkRegistryEntry",
+			Edge("DocumentationSet", "LinkManifest"),
+			Edge("Registry", "LinkRegistry"),
+			Edge("LinkRegistry", "LinkRegistryEntry"),
+			Edge("LinkRegistryEntry", "LinkManifest"));
 
-		Verify(() => Layers(graph) == "Electric | * Vehicle | Car Truck | Engine");
+		Verify(() => Order(graph) == "Registry | LinkRegistry | DocumentationSet LinkRegistryEntry | LinkManifest");
 	}
 
 	[Test]
