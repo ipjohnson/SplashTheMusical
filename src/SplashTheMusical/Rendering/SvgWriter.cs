@@ -16,7 +16,9 @@ namespace SplashTheMusical.Rendering;
 /// <remarks>
 /// <para>
 /// The writer writes one <c>svg</c> document at a time. Once the root element ends it can start the next. Writing to a
-/// buffer with room for the output allocates nothing, except for the diagram's own rules of a <c>style</c> element.
+/// buffer with room for the output allocates nothing, except for the diagram's own rules of a <c>style</c> element. A
+/// name is looked up once per write, and a value of numbers written through <see cref="SvgValueHandler"/> or an
+/// <see cref="ISvgValue"/> is formatted into the writer's own buffer.
 /// </para>
 /// <para>
 /// In <see cref="SvgOutput.Attributes"/>, which <see cref="Mermaid"/> gives it, the writer writes no stylesheet. It

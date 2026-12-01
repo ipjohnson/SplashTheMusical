@@ -140,6 +140,10 @@ and `SvgValues.WriterAttributes`, which are subsets of `SvgSanitizer`'s lists, a
 the sanitizer's grammar. A test that writes a document goes through `tests/SplashTheMusical.Tests/Rendering/SvgDocuments.cs`,
 which fails unless `SvgSanitizer.SanitizeRendererOutput` returns the output unchanged. The writer's lists are built from
 `SvgValues.Elements` and `SvgValues.Attributes`, so a renderer that needs a new element or attribute adds it there.
+The writer reads each name as an `SvgName`, made once per name of those lists, which carries its UTF-8 and the lists
+that hold it. A renderer writes a value of numbers as an interpolated string, such as `$"translate({x}, {y})"`, which
+`SvgValueHandler` formats into the writer's buffer, or as an `ISvgValue` such as `SvgTranslate` or `SvgPoints`, and not
+as a string of `JsNumber.ToString`.
 
 `MermaidOptions.Output` and `RenderOptions.Output` choose the `SvgOutput`. `SvgOutput.Stylesheet`, the default, is
 mermaid.js's stylesheet. In `SvgOutput.Attributes`, which [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
@@ -194,6 +198,10 @@ share. `System.Xml` doubled the native AOT `stm` and `Uri` added to it, so the c
 accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can still read its output with `XDocument`.
 
 `tests/SplashTheMusical.Tests/Allocations.cs` asserts the exact bytes one call allocates.
+`dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- render-split [case]` prints the bytes of each
+benchmark case's parse, its layout with a pooled scratch, its drawing in each output into a buffer with room, and its
+render to a string and to a buffer, and `render-types <case> <stage>` the types the runtime's allocation ticks name
+during one stage.
 
 `StmBenchmarks.Stages` measures parse, layout, render and write on the benchmark cases of the types in
 `StmBenchmarks.Measured`, and `mise run bench` writes them. `render-attributes` is `render` in the attribute output,

@@ -5,7 +5,8 @@ each with what it costs to reverse. Two steps are built. The first caches the re
 config. The second, `stp-style-cache-contents`, keeps the stylesheet text, the rules compiled for the attribute output,
 the marker definitions and the flowchart's `FlowchartStyle` in the same entry, as
 [the second step](#the-second-step-the-stylesheet-and-the-markers) describes. The [buffer pool](#buffer-pool) section
-records how renders reuse their buffers, which is separate from the cache.
+records how renders reuse their buffers, which is separate from the cache, and
+[the fourth step](#the-fourth-step-work-per-node-edge-and-character) the work a render does per element and character.
 
 ## Where a small render's bytes went
 
@@ -399,6 +400,271 @@ timed in alternating loops on the same machine. The step did not change that rat
   up to 16 KB on state-large. The stylesheet output writes them as text on each render too, so the two stay close.
 - The closest margins are pie-large and requirement-large, under 2 KB each.
 - The attribute output's time, which no step has set a target for.
+
+## The fourth step: work per node, edge and character
+
+The step `stp-render-per-element` cuts what a render does for each element it draws and each character it measures.
+Every corpus case's SVG is byte for byte what it was, in both outputs: `mise run stm-svg` and `mise run
+stm-attribute-svg` wrote the same 6,408 files before and after.
+
+### Where the bytes went
+
+`render-split` in `tests/SplashTheMusical.Benchmarks` splits one render of each benchmark case into its parse, its
+layout with a pooled scratch, its drawing into a buffer with room for the output in each output, and the whole render to
+a string and to an `IBufferWriter<byte>`. Bytes per call under JIT, base `24299e882` then this step:
+
+| Case | parse | layout | draw | draw, attribute output | render to a string | render to a buffer |
+|---|---:|---:|---:|---:|---:|---:|
+| block-small | 704 → 704 | 12,112 → 10,392 | 2,120 → 1,168 | 4,240 → 2,824 | 31,488 → 28,352 | 15,088 → 11,952 |
+| block-medium | 2,240 → 2,240 | 69,472 → 54,880 | 8,864 → 2,832 | 12,056 → 5,264 | 104,000 → 82,616 | 80,728 → 59,344 |
+| block-large | 7,376 → 7,376 | 187,432 → 148,040 | 16,328 → 1,664 | 18,128 → 3,000 | 249,656 → 195,136 | 211,288 → 156,768 |
+| c4-small | 696 → 696 | 27,664 → 27,632 | 2,424 → 1,608 | 4,504 → 3,224 | 44,352 → 43,040 | 30,872 → 29,631 |
+| c4-medium | 3,056 → 3,056 | 38,648 → 38,728 | 4,808 → 2,496 | 7,416 → 4,640 | 65,104 → 62,408 | 46,605 → 43,904 |
+| c4-large | 36,584 → 36,584 | 163,688 → 163,432 | 24,192 → 14,472 | 30,552 → 20,368 | 285,256 → 274,816 | 224,552 → 214,112 |
+| class-small | 769 → 768 | 28,472 → 27,379 | 3,048 → 1,040 | 7,008 → 4,536 | 63,048 → 59,472 | 32,440 → 28,864 |
+| class-medium | 2,064 → 2,064 | 23,416 → 20,424 | 2,928 → 920 | 6,888 → 4,416 | 58,296 → 52,832 | 28,475 → 23,096 |
+| class-large | 5,137 → 5,200 | 137,248 → 129,392 | 8,904 → 1,128 | 12,864 → 4,624 | 192,584 → 176,552 | 151,920 → 135,888 |
+| er-small | 792 → 856 | 22,864 → 19,704 | 4,608 → 920 | 5,904 → 1,752 | 48,632 → 41,384 | 28,390 → 21,168 |
+| er-medium | 2,952 → 3,018 | 41,896 → 36,016 | 7,552 → 1,080 | 8,848 → 1,912 | 77,640 → 64,888 | 53,032 → 40,216 |
+| er-large | 4,544 → 4,544 | 75,864 → 62,952 | 16,328 → 1,248 | 17,624 → 2,080 | 131,840 → 103,384 | 97,368 → 68,912 |
+| flowchart-small | 1,896 → 1,896 | 38,008 → 36,048 | 3,752 → 1,176 | 5,880 → 2,840 | 103,440 → 98,440 | 43,808 → 38,744 |
+| flowchart-medium | 4,320 → 4,320 | 53,296 → 50,648 | 5,520 → 1,288 | 7,648 → 2,952 | 87,176 → 79,944 | 63,656 → 56,424 |
+| flowchart-large | 10,754 → 10,414 | 327,960 → 315,296 | 25,328 → 2,632 | 27,456 → 4,238 | 472,183 → 435,120 | 364,936 → 327,936 |
+| gantt-small | 704 → 704 | 3,552 → 3,552 | 848 → 680 | 976 → 416 | 17,896 → 17,264 | 5,192 → 4,560 |
+| gantt-medium | 2,808 → 2,816 | 22,272 → 22,272 | 1,832 → 880 | 2,240 → 1,400 | 45,560 → 44,144 | 26,947 → 25,584 |
+| gantt-large | 6,696 → 6,696 | 130,128 → 130,896 | 2,128 → 1,008 | 2,576 → 1,640 | 168,496 → 167,680 | 139,264 → 138,704 |
+| pie-small | 344 → 344 | 1,408 → 1,408 | 760 → 680 | 848 → 304 | 8,357 → 7,880 | 2,464 → 2,056 |
+| pie-medium | 584 → 584 | 4,672 → 4,952 | 944 → 864 | 1,032 → 488 | 13,664 → 13,400 | 6,288 → 6,024 |
+| pie-large | 3,360 → 3,364 | 21,104 → 22,104 | 880 → 800 | 968 → 424 | 41,208 → 41,664 | 25,912 → 26,368 |
+| quadrant-chart-small | 448 → 448 | 2,432 → 2,432 | 2,344 → 1,088 | 2,425 → 416 | 13,724 → 11,768 | 5,184 → 3,296 |
+| quadrant-chart-medium | 496 → 496 | 2,392 → 2,480 | 2,304 → 1,088 | 2,392 → 416 | 13,800 → 11,912 | 5,280 → 3,392 |
+| quadrant-chart-large | 4,176 → 4,176 | 5,040 → 5,128 | 4,816 → 1,128 | 4,904 → 456 | 27,560 → 23,200 | 14,120 → 9,760 |
+| requirement-small | 2,164 → 2,171 | 33,788 → 28,114 | 4,248 → 880 | 4,672 → 840 | 58,264 → 48,759 | 40,828 → 31,323 |
+| requirement-medium | 2,464 → 2,464 | 54,345 → 44,986 | 7,584 → 2,024 | 8,416 → 2,392 | 86,002 → 70,612 | 65,025 → 49,649 |
+| requirement-large | 4,217 → 4,216 | 247,951 → 204,096 | 33,648 → 7,608 | 36,352 → 9,848 | 340,948 → 270,544 | 285,976 → 215,639 |
+| sequence-small | 648 → 648 | 11,256 → 11,256 | 5,400 → 4,608 | 8,496 → 7,240 | 35,216 → 33,960 | 17,392 → 16,136 |
+| sequence-medium | 1,241 → 1,240 | 18,296 → 18,296 | 9,416 → 7,064 | 12,672 → 9,856 | 53,024 → 50,208 | 29,037 → 26,224 |
+| sequence-large | 8,560 → 8,560 | 36,272 → 36,328 | 23,344 → 14,040 | 25,608 → 14,712 | 111,456 → 100,616 | 68,722 → 57,904 |
+| state-small | 552 → 552 | 18,408 → 18,304 | 1,704 → 848 | 2,080 → 760 | 51,976 → 50,552 | 20,816 → 19,392 |
+| state-medium | 2,928 → 2,928 | 18,536 → 17,856 | 1,696 → 848 | 1,976 → 664 | 55,576 → 53,584 | 23,792 → 21,800 |
+| state-large | 4,224 → 4,232 | 112,696 → 109,672 | 14,488 → 10,360 | 23,440 → 18,848 | 176,686 → 169,272 | 135,464 → 128,176 |
+| xychart-small | 760 → 760 | 34,392 → 34,392 | 13,600 → 5,280 | 13,684 → 4,608 | 68,227 → 60,568 | 46,712 → 39,760 |
+| xychart-medium | 3,720 → 3,720 | 18,552 → 19,544 | 8,640 → 5,040 | 8,728 → 4,368 | 44,588 → 41,632 | 31,800 → 28,864 |
+| xychart-large | 5,008 → 5,008 | 46,664 → 49,456 | 15,664 → 5,528 | 15,766 → 4,878 | 100,000 → 91,896 | 68,280 → 60,176 |
+| zenuml-small | 752 → 754 | 9,152 → 9,152 | 1,456 → 816 | 1,544 → 440 | 24,509 → 23,448 | 11,016 → 10,344 |
+| zenuml-medium | 1,224 → 1,224 | 15,976 → 17,272 | 1,688 → 880 | 3,064 → 1,640 | 34,552 → 34,576 | 18,976 → 19,000 |
+| zenuml-large | 1,649 → 1,648 | 21,224 → 22,376 | 3,576 → 1,112 | 3,744 → 520 | 45,872 → 43,800 | 26,536 → 24,464 |
+
+The tool times each column for about 100 ms after 20 calls, so a few hundred bytes of one-off allocations are spread
+over few calls: the layout rows of pie, the XY chart and ZenUML, which this step does not change, measured within 500
+bytes of before when run for longer. The draw columns hold what is left after numbers and names: the diagram's own
+`classDef` rules, ids and class strings joined from parts, and in the attribute output its cascade.
+
+`render-types <case> <stage>` names the types the runtime's allocation ticks fall on. Before the step:
+
+- **Drawing** allocated strings for numbers: each `translate(x, y)`, each polygon's `points`, the sequence diagram's
+  paths and the root's `viewBox` were concatenations of `JsNumber.ToString`. They were 14 KB of flowchart-large's 25 KB
+  and 17 KB of requirement-large's 34 KB. The rest was boxed enumerators over label lines and a LINQ closure per shape
+  element.
+- **Every writer** made two 16-slot stacks before it took the scratch's.
+- **Block layout** built each block's `FlowNode` twice, once for `calculateBlockSizes` and once for `insertBlocks`,
+  with its class string and style list.
+- **Labels** computed the min-content words of every HTML label, which only a label that reaches its wrapping width
+  reads, and copied its lines into a new list.
+- **Measuring a node** made a delegate of the shape's draw method, an enumerator of `NodeShapes.All`, and split each
+  style string to find `white-space`.
+- **Text** cost an advance lookup and a binary search of the kerning pairs per character.
+
+### What changed
+
+- **`SvgName`.** The writer reads each element and attribute name as an `SvgName`, made once for each name of
+  `SvgValues.Elements`, `SvgValues.Attributes` and the `data-*` and `aria-*` names the renderers write. It carries the
+  name's UTF-8, whether each of `WriterElements`, `WriterAttributes`, the attribute output's lists and the folded lists
+  holds it, and its value grammar. A write looks the name up once where it looked it up in three or four sets and
+  encoded it a character at a time. A name outside the lists still throws, and the writer's stacks hold `SvgName`s.
+- **Values of numbers.** A renderer writes such a value as an interpolated string, which `SvgValueHandler` formats into
+  the writer's character buffer, or as an `ISvgValue` such as `SvgTranslate` or `SvgPoints`. Numbers go through
+  `JsNumber.Format`, as `JsNumber.ToString` wrote them. The buffer is the scratch's `SvgValue`, so a pooled render
+  reuses it.
+- **The writer's stacks** come from the scratch alone when there is one.
+- **`AsciiWidths`.** Each measurer builds a face's advances and kerning of printable ASCII on first use, about 9 KB with
+  the kerning stored as byte indexes into the face's distinct values, and looks a pair up by index. A
+  `FontFileTextMeasurer` keeps the glyph of each character too. Each table is held by its measurer and published with
+  `Interlocked.CompareExchange`, the form AGENTS.md allows for a cache of pure results. `FontTableTextMeasurerTests`
+  and `FontFileTextMeasurerTests` compare every printable ASCII pair with the face's own advances and kerning, and
+  `TextMeasurementTests` holds the widths to the oracle.
+- **Block layout** keeps each block's node from the sizing pass and draws it again at its place.
+- **Labels.** `FlowchartLabelText.Measure` computes the min-content words only for a label that reaches its wrapping
+  width, and a label that does not keeps its lines.
+- **Smaller cuts.** `FlowchartMeasure.Node` calls the shape's draw method without a delegate, `NodeShapes.ForHandler`
+  and the flowchart renderer walk their lists by index, `NoWrap` reads the styles as spans, the ER box sizes its lists,
+  and the flowchart renderer makes its colored-marker set only when an edge has one.
+
+### What it saved
+
+`mise run bench` on one Apple M1 at load 20 to 40, base `24299e882` and this step, `render` rows of the cases Mermaider
+draws. Bytes are exact. The times say little at that load, and the paired timing below judges them:
+
+| Job | Case | ns before | ns after | Bytes before | Bytes after | Mermaider ns | Mermaider bytes |
+|---|---|---:|---:|---:|---:|---:|---:|
+| AOT | block-small | 120,076 | 56,972 | 31,273 | 28,200 | 61,787 | 80,395 |
+| JIT | block-small | 205,969 | 15,614 | 31,392 | 28,120 | 48,491 | 79,331 |
+| AOT | block-medium | 256,912 | 176,356 | 104,182 | 83,014 | 127,465 | 159,171 |
+| JIT | block-medium | 97,809 | 287,052 | 102,063 | 82,064 | 146,150 | 157,473 |
+| AOT | block-large | 558,699 | 163,958 | 250,560 | 196,958 | 191,835 | 214,896 |
+| JIT | block-large | 564,595 | 100,478 | 242,512 | 193,280 | 174,904 | 210,682 |
+| AOT | c4-small | 51,186 | 21,731 | 44,393 | 43,113 | 99,059 | 67,423 |
+| JIT | c4-small | 40,546 | 17,277 | 44,256 | 42,872 | 74,350 | 67,183 |
+| AOT | c4-medium | 82,311 | 58,546 | 65,283 | 62,474 | 145,318 | 109,922 |
+| JIT | c4-medium | 45,955 | 42,642 | 64,784 | 62,032 | 255,504 | 110,568 |
+| AOT | c4-large | 342,902 | 439,383 | 285,298 | 274,895 | 450,696 | 408,089 |
+| JIT | c4-large | 241,838 | 214,484 | 282,544 | 272,608 | 653,315 | 409,058 |
+| AOT | class-small | 228,264 | 34,328 | 63,067 | 59,553 | 87,534 | 112,860 |
+| JIT | class-small | 221,885 | 28,060 | 62,520 | 59,128 | 87,363 | 110,282 |
+| AOT | class-medium | 29,424 | 57,426 | 58,177 | 52,746 | 122,857 | 118,741 |
+| JIT | class-medium | 83,414 | 36,898 | 57,752 | 52,696 | 141,089 | 117,191 |
+| AOT | class-large | 169,474 | 200,437 | 195,652 | 179,125 | 1,114,107 | 356,279 |
+| JIT | class-large | 122,583 | 142,463 | 192,096 | 176,056 | 1,703,606 | 353,822 |
+| AOT | er-small | 29,174 | 27,199 | 48,785 | 41,337 | 19,866 | 42,324 |
+| JIT | er-small | 19,948 | 18,812 | 48,480 | 41,280 | 21,226 | 41,843 |
+| AOT | er-medium | 111,950 | 66,345 | 78,491 | 65,146 | 232,027 | 386,010 |
+| JIT | er-medium | 62,423 | 75,594 | 77,552 | 64,632 | 314,210 | 388,240 |
+| AOT | er-large | 851,451 | 476,387 | 133,436 | 104,017 | 464,744 | 687,969 |
+| JIT | er-large | 141,932 | 119,302 | 131,792 | 103,160 | 497,887 | 691,768 |
+| AOT | flowchart-small | 147,612 | 130,813 | 103,986 | 98,828 | 103,715 | 129,303 |
+| JIT | flowchart-small | 129,505 | 70,354 | 103,224 | 98,440 | 187,374 | 126,384 |
+| AOT | flowchart-medium | 81,306 | 80,363 | 88,435 | 80,819 | 126,410 | 180,479 |
+| JIT | flowchart-medium | 71,218 | 67,321 | 86,944 | 79,664 | 272,714 | 178,710 |
+| AOT | flowchart-large | 641,989 | 536,090 | 477,483 | 439,290 | 1,389,352 | 927,798 |
+| JIT | flowchart-large | 1,889,302 | 414,784 | 471,744 | 434,713 | 3,125,274 | 927,835 |
+| AOT | gantt-small | 36,999 | 28,797 | 17,832 | 17,200 | 33,335 | 50,547 |
+| JIT | gantt-small | 50,311 | 7,483 | 17,960 | 17,328 | 20,181 | 50,113 |
+| AOT | gantt-medium | 44,735 | 110,018 | 45,193 | 43,777 | 126,224 | 124,810 |
+| JIT | gantt-medium | 31,162 | 78,269 | 45,112 | 43,632 | 129,002 | 124,955 |
+| AOT | gantt-large | 239,212 | 200,726 | 169,026 | 167,397 | 322,653 | 253,838 |
+| JIT | gantt-large | 145,065 | 516,984 | 168,368 | 166,744 | 257,448 | 254,812 |
+| AOT | pie-small | 6,682 | 5,728 | 8,368 | 7,824 | 22,808 | 47,255 |
+| JIT | pie-small | 4,852 | 4,207 | 8,352 | 7,808 | 18,221 | 46,820 |
+| AOT | pie-medium | 35,676 | 13,684 | 13,784 | 13,240 | 79,186 | 88,114 |
+| JIT | pie-medium | 21,588 | 10,339 | 13,728 | 13,184 | 105,695 | 87,742 |
+| AOT | pie-large | 205,429 | 53,248 | 41,331 | 40,785 | 288,393 | 260,485 |
+| JIT | pie-large | 66,154 | 37,349 | 41,096 | 40,544 | 225,384 | 261,611 |
+| AOT | quadrant-chart-small | 31,946 | 24,168 | 13,761 | 11,745 | 40,779 | 61,790 |
+| JIT | quadrant-chart-small | 15,503 | 15,587 | 13,760 | 11,744 | 28,277 | 61,472 |
+| AOT | quadrant-chart-medium | 27,701 | 30,208 | 13,905 | 11,889 | 38,163 | 55,639 |
+| JIT | quadrant-chart-medium | 88,308 | 14,389 | 13,864 | 11,888 | 42,226 | 55,280 |
+| AOT | quadrant-chart-large | 134,390 | 122,144 | 27,665 | 23,178 | 82,586 | 103,040 |
+| JIT | quadrant-chart-large | 43,349 | 104,329 | 27,784 | 23,120 | 58,143 | 102,878 |
+| AOT | requirement-small | 503,724 | 54,826 | 59,133 | 49,095 | 96,534 | 140,304 |
+| JIT | requirement-small | 835,758 | 50,717 | 58,643 | 48,842 | 112,265 | 139,836 |
+| AOT | requirement-medium | 1,162,487 | 95,862 | 87,270 | 71,165 | 162,609 | 192,354 |
+| JIT | requirement-medium | 328,207 | 97,496 | 86,183 | 70,750 | 166,194 | 190,157 |
+| AOT | requirement-large | 717,932 | 442,403 | 346,768 | 273,358 | 638,931 | 629,125 |
+| JIT | requirement-large | 924,763 | 452,728 | 342,214 | 270,622 | 590,589 | 621,224 |
+| AOT | sequence-small | 93,050 | 52,762 | 35,284 | 34,025 | 87,493 | 105,539 |
+| JIT | sequence-small | 119,274 | 46,712 | 35,312 | 34,024 | 61,872 | 104,518 |
+| AOT | sequence-medium | 311,863 | 79,169 | 53,136 | 50,322 | 124,147 | 139,717 |
+| JIT | sequence-medium | 450,994 | 66,694 | 53,120 | 50,272 | 116,336 | 139,086 |
+| AOT | sequence-large | 819,702 | 682,646 | 111,792 | 100,904 | 98,700 | 119,663 |
+| JIT | sequence-large | 182,687 | 176,928 | 111,432 | 100,624 | 85,703 | 119,522 |
+| AOT | state-small | 27,772 | 32,162 | 52,145 | 50,689 | 45,432 | 80,644 |
+| JIT | state-small | 24,660 | 23,570 | 51,768 | 50,568 | 58,101 | 79,347 |
+| AOT | state-medium | 152,447 | 37,186 | 55,739 | 53,721 | 58,567 | 108,935 |
+| JIT | state-medium | 142,203 | 44,326 | 55,600 | 53,664 | 71,552 | 106,915 |
+| AOT | state-large | 611,487 | 233,703 | 178,470 | 170,991 | 146,147 | 236,778 |
+| JIT | state-large | 752,339 | 223,802 | 176,824 | 169,296 | 177,600 | 230,742 |
+| AOT | xychart-small | 97,967 | 167,746 | 67,781 | 58,696 | 87,082 | 92,353 |
+| JIT | xychart-small | 209,717 | 207,279 | 67,160 | 58,080 | 64,944 | 92,230 |
+| AOT | xychart-medium | 124,402 | 67,226 | 45,232 | 40,834 | 142,688 | 106,587 |
+| JIT | xychart-medium | 91,408 | 33,260 | 45,120 | 40,232 | 78,894 | 106,568 |
+| AOT | xychart-large | 1,385,261 | 190,238 | 101,080 | 90,117 | 256,799 | 181,976 |
+| JIT | xychart-large | 499,704 | 124,759 | 100,648 | 89,136 | 214,110 | 182,435 |
+
+No `render` row allocates more than Mermaider's. Before the step, er-small allocated 48,785 bytes under AOT against
+Mermaider's 42,324, and block-large 250,560 against 214,896. They allocate 41,337 and 196,958 now. Every `render`,
+`render-attributes` and `layout` row allocates less than before or within the run's noise of a few hundred bytes,
+which `render-split` puts at amortized one-off allocations: pie-large's layout measured 21,104 bytes before and 21,128
+after over many calls.
+
+The time is judged as CI's `budget --paired` judges it: `SplashTheMusical.Benchmarks.Paired` times STM and Mermaider
+on a case in alternating rounds of one process, under JIT, and gives the median of the rounds' ratios of STM's time to
+Mermaider's. A ratio over 1 is over the budget. Base and this step on the same machine, one after the other:
+
+| Case | Base | This step |
+|---|---:|---:|
+| block-small | 0.52 | 0.54 |
+| block-medium | 1.26 | 0.94 |
+| block-large | 1.38, then 0.98 and 1.41 | 1.80, then 0.96 and 0.90 |
+| c4-small | 0.61 | 0.87 |
+| c4-medium | 0.57 | 0.66 |
+| c4-large | 0.98 | 0.79 |
+| class-small | 0.60 | 0.78 |
+| class-medium | 0.45 | 0.43 |
+| class-large | 0.37 | 0.41 |
+| er-small | 0.69 | 0.68 |
+| er-medium | 0.46 | 0.36 |
+| er-large | 0.47 | 0.47 |
+| flowchart-small | 0.81 | 0.81 |
+| flowchart-medium | 0.79 | 0.77 |
+| flowchart-large | 0.67 | 0.62 |
+| gantt-small | 0.54 | 0.52 |
+| gantt-medium | 0.48 | 0.48 |
+| gantt-large | 0.87 | 0.82 |
+| pie-small | 0.32 | 0.30 |
+| pie-medium | 0.23 | 0.24 |
+| pie-large | 0.23 | 0.23 |
+| quadrant-chart-small | 0.57 | 0.52 |
+| quadrant-chart-medium | 0.65 | 0.63 |
+| quadrant-chart-large | 0.39 | 0.38 |
+| requirement-small | 0.56 | 0.47 |
+| requirement-medium | 0.61 | 0.50 |
+| requirement-large | 0.71 | 0.58 |
+| sequence-small | 0.49 | 0.42 |
+| sequence-medium | 0.50 | 0.43 |
+| sequence-large | 0.64 | 0.51 |
+| state-small | 0.63 | 0.59 |
+| state-medium | 0.78 | 0.78 |
+| state-large | 1.08, then 1.08 and 1.06 | 1.03, then 1.07 and 1.08 |
+| xychart-small | 1.11, then 1.14 and 1.14 | 1.10, then 1.00 and 1.08 |
+| xychart-large | 0.76 | 0.73 |
+| xychart-medium | 0.61 | 0.62 |
+
+The rows that came out over 1 were run twice more on each side with rounds of 25 ms, which those are. The machine ran
+other work at a load of 20 to 40 throughout, so a single ratio moves by 0.1 or more between runs, as block-large's
+show. Two rows stay over the budget under JIT, as they were before the step:
+
+- **state-large, 3% to 8% over.** Layout is about 70% of its render: the dagre port lays out each composite state as a
+  graph of its own and the root around them, and `layout`'s 156 µs of the `render` row's 224 µs under JIT is mostly
+  the rank, order and position phases. Drawing is about 12%. What it would take is time out of the dagre port's
+  phases on clustered graphs, such as the order phase's sweeps and the cluster border nodes, or a layout through the
+  layered engine once it draws state diagrams.
+- **xychart-small, 0% to 8% over.** Its layout is about half the render: the d3 scale and format port makes each
+  tick's value and label as strings, and each label is measured to place the axes. Drawing is about a quarter. What
+  it would take is formatting the ticks into spans and measuring each distinct label once.
+
+The paired run here is JIT only. CI's `benchmarks` job runs the same program under AOT.
+
+### A render to a buffer
+
+`Mermaid.RenderSvg(document, IBufferWriter<byte>)` returns no string. Its bytes are the "render to a buffer" column
+above with the parse taken out: the string a render returns is two bytes per character of the SVG, 20 KB of er-small's
+41 KB and 107 KB of flowchart-large's 435 KB. Mermaider's `render` row returns a string, so the string overload is the
+one held to it. A host that writes the SVG to a stream or a response saves the string's bytes and the time to decode it.
+
+### What is left
+
+- **Shape outlines and edge paths are still text between layout and output.** A path shape writes its `d` with
+  `ShapePaths`, and `ShapeElement.Bounds` reads the text back through `PathBounds.Measure`; an edge's path goes from
+  `EdgePath.Write` into the scratch's `StringBuilder`, then a `PathData` string the layout holds, then UTF-8. The
+  classic look draws most shapes as polygons and rects, which hold numbers, so the text is mostly the hand-drawn look's,
+  the cylinders', and the edges'. A path kept as commands and numbers would give the same box to the last digit,
+  because `JsNumber` writes the shortest text that reads back as the same double, but it changes about 50 drawing
+  functions and the edge writers, and this step did not do it.
+- **A node is still drawn whole to be measured.** Block's sizing pass draws each outline it throws away. With paths as
+  numbers, a shape could return its box alone.
+- **The layout's strings and lists.** What layout still allocates is mostly the parts of a laid-out diagram: label runs
+  and their lists, `FlowNode`s and `ShapeElement`s, dagre's graphs where the scratch does not reach, and the class and
+  id strings each drawing holds.
 
 ## Tests
 
