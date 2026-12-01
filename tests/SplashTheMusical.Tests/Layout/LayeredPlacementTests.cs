@@ -34,7 +34,7 @@ public class LayeredPlacementTests
 	/// </summary>
 	private static string Place(LayeredDirection direction, LayeredNode[] nodes, params LayeredEdge[] edges)
 	{
-		var graph = Run(new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40)), edges);
+		var graph = Run(new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40, PortsSurrounding: 12)), edges);
 		return string.Join(", ", graph.Nodes.Select(n => n.Id == "root" ? $"root {Round(n.Width)}x{Round(n.Height)}" : $"{n.Id} {Round(n.X)},{Round(n.Y)}"));
 	}
 
@@ -193,7 +193,7 @@ public class LayeredPlacementTests
 			0,
 			[Node("a", 60, 40), Node("b", 60, 40)],
 			new LayeredGraphOptions(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 24, Padding: new LayeredPadding(24, 24, 24, 24)));
-		var graph = Run(new LayeredNode("root", 0, 0, [inner], new LayeredGraphOptions(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 40)), Edge("a", "b"));
+		var graph = Run(new LayeredNode("root", 0, 0, [inner], new LayeredGraphOptions(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 40, PortsSurrounding: 12)), Edge("a", "b"));
 
 		var k = graph.Nodes[graph.IndexOf("K")];
 		var a = graph.Nodes[graph.IndexOf("a")];

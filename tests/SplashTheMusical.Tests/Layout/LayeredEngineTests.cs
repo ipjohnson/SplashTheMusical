@@ -168,7 +168,7 @@ public class LayeredEngineTests
 			("a negative size", Graph(Root, Leaf("b", -1, 1))),
 			("a size that is not a number", Graph(Root, Leaf("b", double.NaN, 1))),
 			("two edges with one id", new(new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1)], Root), [Edge("a", "b"), Edge("a", "b")])),
-			("an edge, which no stage lays out yet", new(new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1)], Root), [Edge("a", "b")])),
+			("an edge in a flat graph, which rollout step 11 lays out", new(new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1)], Root), [Edge("a", "b")])),
 		};
 
 		foreach (var (why, input) in refused)

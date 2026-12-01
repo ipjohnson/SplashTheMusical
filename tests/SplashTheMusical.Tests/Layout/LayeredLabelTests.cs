@@ -27,7 +27,7 @@ public class LayeredLabelTests
 	/// </summary>
 	private static LayeredLayout Lay(LayeredDirection direction, LayeredNode[] nodes, params LayeredEdge[] edges)
 	{
-		var root = new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40));
+		var root = new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40, PortsSurrounding: 12));
 		var graph = LayeredGraph.Build(new LayeredInput(root, edges));
 		CycleBreaking.Run(graph);
 		Layering.Run(graph);

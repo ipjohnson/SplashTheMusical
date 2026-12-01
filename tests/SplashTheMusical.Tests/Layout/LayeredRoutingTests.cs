@@ -21,7 +21,7 @@ public class LayeredRoutingTests
 	/// </summary>
 	private static string Route(LayeredDirection direction, LayeredNode[] nodes, LayeredEdge[] edges, string[]? order = null)
 	{
-		var root = new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40));
+		var root = new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(direction, LayeredHierarchy.IncludeChildren, 40, PortsSurrounding: 12));
 		var graph = LayeredGraph.Build(new LayeredInput(root, edges));
 		CycleBreaking.Run(graph);
 		Layering.Run(graph);

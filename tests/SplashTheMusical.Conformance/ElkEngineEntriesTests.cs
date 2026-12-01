@@ -5,8 +5,10 @@ public class ElkEngineEntriesTests
 {
 	private static readonly string[] FiveTypes = ["flowchart", "state", "class", "er", "requirement"];
 
-	private static List<ElkStageOutcome> Scored(string stage) =>
-		[.. ElkStageComparerTests.Outcomes.Value.Where(o => o.Entry == ElkEngineEntries.Entries.Single(e => e.Stage == stage) && o.Passed is not null)];
+	private static List<ElkStageOutcome> Scored(string stage) => Scored(ElkEngineEntries.Entries.First(e => e.Stage == stage));
+
+	private static List<ElkStageOutcome> Scored(ElkStageEntry entry) =>
+		[.. ElkStageComparerTests.Outcomes.Value.Where(o => o.Entry == entry && o.Passed is not null)];
 
 	private static double Share(IReadOnlyCollection<ElkStageOutcome> outcomes) =>
 		outcomes.Count == 0 ? 0 : (double)outcomes.Count(o => o.Passed == true) / outcomes.Count;
@@ -117,6 +119,20 @@ public class ElkEngineEntriesTests
 			var part = Scored(stage).Where(o => o.Nested && o.Type == type).ToList();
 			Verify(() => part.Count > 0);
 			Verify(Share(part) >= share, $"{stage} {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
+	public void GraphsWithASeparateContainerReachStepTensTargets()
+	{
+		var scored = Scored(ElkEngineEntries.Separate).Where(o => FiveTypes.Contains(o.Type)).ToList();
+		Verify(() => scored.Count > 0);
+		Verify(Share(scored) >= 0.80, $"{Share(scored):P1} of {scored.Count}\n{Failures(scored)}");
+		foreach (var type in (string[])["flowchart", "state"])
+		{
+			var part = Scored("S9").Where(o => o.Nested && o.Type == type).ToList();
+			Verify(() => part.Count > 0);
+			Verify(Share(part) >= 0.90, $"S9 {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 

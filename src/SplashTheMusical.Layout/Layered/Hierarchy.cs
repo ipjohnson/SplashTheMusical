@@ -809,31 +809,14 @@ internal static class Hierarchy
 			sizes[g] = (width, last < 0 ? 0 : start);
 		}
 
-		var offsets = new (double Across, double Along)[groups];
 		if (groups == 1)
 		{
 			(result.Across, result.Along) = sizes[0];
 		}
 		else
 		{
-			var limit = Math.Max(sizes.Max(s => s.Across), Math.Sqrt(sizes.Sum(s => s.Across * s.Along)) * AspectRatio);
-			var (across, along, row) = (0.0, 0.0, 0.0);
-			for (var g = 0; g < groups; g++)
-			{
-				if (across > 0 && across + options.SpacingBase + sizes[g].Across > limit)
-				{
-					along += row + options.SpacingBase;
-					(across, row) = (0, 0);
-				}
-
-				across += across > 0 ? options.SpacingBase : 0;
-				offsets[g] = (across, along);
-				across += sizes[g].Across;
-				row = Math.Max(row, sizes[g].Along);
-				result.Across = Math.Max(result.Across, across);
-			}
-
-			result.Along = along + row;
+			var (offsets, packedAcross, packedAlong) = Pack(sizes, options.SpacingBase);
+			(result.Across, result.Along) = (packedAcross, packedAlong);
 			for (var v = 0; v < total; v++)
 			{
 				if (v < run.Children.Count || run.IsDummy(v))
@@ -853,6 +836,41 @@ internal static class Hierarchy
 		}
 
 		return result;
+	}
+
+	/// <summary>
+	/// Packs the components of a <see cref="LayeredHierarchy.SeparateChildren"/> container, each of the given size
+	/// across and along the container's direction, in rows <paramref name="spacing"/> apart, each component at the start
+	/// of its row along the direction. A row takes components while its width stays within <see cref="AspectRatio"/>
+	/// times the root of their total area, or the widest. Returns where each component starts and the size of the whole.
+	/// </summary>
+	public static ((double Across, double Along)[] Offsets, double Across, double Along) Pack(IReadOnlyList<(double Across, double Along)> sizes, double spacing)
+	{
+		var offsets = new (double Across, double Along)[sizes.Count];
+		if (sizes.Count == 0)
+		{
+			return (offsets, 0, 0);
+		}
+
+		var limit = Math.Max(sizes.Max(s => s.Across), Math.Sqrt(sizes.Sum(s => s.Across * s.Along)) * AspectRatio);
+		var (across, along, row, width, inRow) = (0.0, 0.0, 0.0, 0.0, 0);
+		for (var g = 0; g < sizes.Count; g++)
+		{
+			if (inRow > 0 && across + spacing + sizes[g].Across > limit)
+			{
+				along += row + spacing;
+				(across, row, inRow) = (0, 0, 0);
+			}
+
+			across += inRow > 0 ? spacing : 0;
+			offsets[g] = (across, along);
+			across += sizes[g].Across;
+			row = Math.Max(row, sizes[g].Along);
+			width = Math.Max(width, across);
+			inRow++;
+		}
+
+		return (offsets, width, along + row);
 	}
 
 	private static int LayerOf(Run run, int vertex) => vertex < run.Vertices ? run.Layer[vertex] : run.Dummies[vertex - run.Vertices].Layer;

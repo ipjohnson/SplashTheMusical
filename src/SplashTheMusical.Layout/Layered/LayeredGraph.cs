@@ -41,6 +41,14 @@ internal sealed class LayeredGraph
 	/// </summary>
 	public List<List<int>> Layers { get; } = [];
 
+	/// <summary>
+	/// Whether ties go in model order, as mermaid's <c>considerModelOrder.strategy</c> of <c>NODES_AND_EDGES</c> on the
+	/// root asks. A container laid out on its own does not have the option, so when the graph is the run of such a
+	/// container, as <see cref="SeparateRuns"/> builds it, parallel edges go in the reverse of their edge order: in each
+	/// layout of the probe file <c>separate.txt</c> and in <c>state/parser-statediagram-015</c>.
+	/// </summary>
+	public bool ModelOrder => Nodes[Root].Options?.Hierarchy != LayeredHierarchy.SeparateChildren;
+
 	/// <summary>Whether the vertex of <see cref="Layers"/> is a dummy.</summary>
 	public bool IsDummy(int vertex) => vertex >= Nodes.Count;
 
