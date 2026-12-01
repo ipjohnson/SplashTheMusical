@@ -90,8 +90,11 @@ of C# in `src`.
 ### Decision: STM is a new codebase that takes parts of Mermaider
 
 The model, the parsers, the theming and the public API need a different design, so STM starts fresh in
-`ipjohnson/SplashTheMusical`. It copies the harness, the corpus scripts, the resource limits, the sanitizer and the
-`Sugiyama` engine, and adapts them. Mermaider and mermaid are both MIT licensed. STM keeps their notices in
+`ipjohnson/SplashTheMusical`. It copies the harness, the corpus scripts, the resource limits and the sanitizer, and
+adapts them. It references the `Sugiyama` engine as the NuGet package Mermaider publishes, from the package
+`SplashTheMusical.Layout.Sugiyama`, and does not copy its source. STM changes nothing in it, and the package is
+AOT compatible, so a copy would only add about 9,100 lines to maintain and take Mermaider's fixes by hand. The core
+keeps its one dependency. Mermaider and mermaid are both MIT licensed. STM keeps their notices in
 `THIRD-PARTY-NOTICES.md`.
 
 ## 3. Architecture
@@ -247,8 +250,9 @@ costs to reverse:
   token is cancelled with the render's token and at `RenderDeadline`, the deadline is checked after the call, and a
   point or box that is not finite is refused with `InvalidOperationException` naming the engine.
 - Mermaider's `Sugiyama` ships as a package of its own, `SplashTheMusical.Layout.Sugiyama`, that references the
-  `Sugiyama` package and registers `layout: sugiyama`. It routes edges orthogonally and does not reproduce dagre or ELK,
-  so a diagram laid out with it claims no parity with mermaid.js. The core keeps its one dependency.
+  `Sugiyama` package and registers `layout: sugiyama` through `AddSugiyamaLayout`. It routes edges orthogonally and does
+  not reproduce dagre or ELK, so a diagram laid out with it claims no parity with mermaid.js and has no ledger entries
+  or L4 rows. Its README lists what of `LayoutGraph` the mapping drops. The core keeps its one dependency.
 
 Of the 12.3.0 layout folders, `grid` is not registered and nothing imports it, so it needs no port. `ddlt` holds
 data-driven layout test tooling and is not a layout. Edge curves use ports of the d3 curve generators. Mermaid's config

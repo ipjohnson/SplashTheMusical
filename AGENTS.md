@@ -76,9 +76,10 @@ pre-release and posts the report to the issue "mermaid.js pre-release canary". `
 versions, and `node --test tools/upstream/versions.test.mjs` tests it. [docs/upstream-updates.md](docs/upstream-updates.md)
 describes the process.
 
-`SplashTheMusical` and `SplashTheMusical.Layout` ship as packages, at the
+`SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.Layout.Sugiyama` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
-packs them and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from them alone and runs. Pushing a
+packs them, fails when one is missing, and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from
+them alone and runs. The sample renders a flowchart with `layout: sugiyama`. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
 trusted publishing as the nuget.org user in the repository variable `NUGET_USER`. Raise the version before each release,
 because nuget.org refuses a version it has.
@@ -285,9 +286,19 @@ constructor argument, `Services` registers a default a host can replace, and `Me
 against ELK's result in the `.elk.txt` file: same layers and same order in each layer, read from the coordinates along
 the layout direction, boxes overlapping by 80% with the canvas within 5%, and the same bends per edge. A layout that
 has layers but no coordinates gives them in `CandidateLayout.Layers`. `mise run baseline` scores the dagre port,
-Mermaider's `Sugiyama`, a test-only package reference of that project, and the layered engine on every recording with
+Mermaider's `Sugiyama`, with the options Mermaider passes it, and the layered engine on every recording with
 `ElkBaseline`, and writes `.artifacts/layered-layout/elk-baseline.md` and `engine-failures.md`, the first difference of
 each case the engine fails. `SugiyamaOnElkInput.Commit` names the mermaider commit of the pinned package.
+
+`src/SplashTheMusical.Layout.Sugiyama` is the layout `sugiyama`, a package of its own that references the core and the
+`Sugiyama` package. `SugiyamaLayoutEngine` maps a `LayoutGraph` to `HierarchicalLayout.Compute` with `SugiyamaInput`
+and writes the result back with `SugiyamaResult`, and `SugiyamaServices.AddSugiyamaLayout` registers it. Its README
+says what the mapping drops. It claims no parity with mermaid.js, so it has no ledger entries and no L3 or L4 rows.
+`SugiyamaCorpusTests` in `tests/SplashTheMusical.Conformance` lays out every flowchart, state, class, ER and requirement
+case STM draws with it under `ResourceLimits.Default`, and fails on an exception, two node boxes that overlap, or two
+renders that differ. `SugiyamaLayoutEngineTests` in `tests/SplashTheMusical.Tests` holds the mapping and the registration.
+`dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- sugiyama` writes `.artifacts/bench/sugiyama.md`,
+`SugiyamaBenchmarks`' `render` rows of the benchmark set's flowcharts with `elk` and with `sugiyama`. No budget holds them.
 
 `tools/oracle/elk-probe.mjs` runs the pinned elkjs on a graph file, a recording or a graph written in its input lines,
 and prints ELK's layout in the `.elk.txt` format with the layer and position of each leaf node. A root without
@@ -517,8 +528,9 @@ Build output goes to `.artifacts/`.
 |---|---|
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
+| `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
-| `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical`. CI publishes it with native AOT and runs it. |
+| `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
 | `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |

@@ -1,6 +1,7 @@
 name: Release
 
-# Pushing a tag v<version> publishes the packages of that commit to nuget.org. The tag must equal the Version of
+# Pushing a tag v<version> publishes the packages of that commit to nuget.org: SplashTheMusical, SplashTheMusical.Layout
+# and SplashTheMusical.Layout.Sugiyama, which tools/packages/pack.sh fails without. The tag must equal the Version of
 # Directory.Build.props, such as v0.0.1-alpha, and its commit must be on main. nuget.org refuses a version it already has,
 # so each release takes a new version.
 on:

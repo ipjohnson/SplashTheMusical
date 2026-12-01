@@ -233,6 +233,12 @@ render's limits hold for an engine: its token is cancelled with the render's and
 is not finite throws `InvalidOperationException` with the engine's name. A host that registers no engine gets the same
 SVG as before. [A host's engine](docs/layered-layout/design.md#a-hosts-engine) records the design.
 
+The package `SplashTheMusical.Layout.Sugiyama` adds the layout `sugiyama`, Mermaider's `Sugiyama` engine, which
+routes edges orthogonally. A host calls `services.AddSugiyamaLayout()` next to `AddSplashTheMusical()`, or passes
+`new SugiyamaLayoutEngine()` to `Mermaid`. It does not reproduce dagre or ELK, so a diagram laid out with it does not
+match mermaid.js. [Its README](src/SplashTheMusical.Layout.Sugiyama/README.md) shows a host that makes it the default
+and says what of the graph it drops.
+
 ## Strict styling
 
 A host that draws diagrams other people write can draw them all in its own look, whatever styling their authors wrote.
