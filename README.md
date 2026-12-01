@@ -213,8 +213,8 @@ With `StrictStyling` set on `MermaidOptions` or `RenderOptions`, a render drops:
   directives, at every depth.
 
 The site config, the look and its classes still apply. A class on the allowlist keeps its place on the element and
-takes the look's styles, because the diagram's `classDef` of the same name is dropped. A flowchart edge keeps its curve,
-because the document does not say whether `linkStyle … interpolate` or `@{ curve }` set it.
+takes the look's styles, because the diagram's `classDef` of the same name is dropped. A `linkStyle … interpolate` is
+dropped with the rest of the `linkStyle`, and a flowchart edge keeps the curve of its own `@{ curve }`.
 
 ```csharp
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new CalmLook()]);

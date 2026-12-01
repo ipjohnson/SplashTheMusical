@@ -2,9 +2,9 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
 /// A flowchart without the styling <see cref="StrictStyling"/> drops: the <c>classDef</c> classes, the declarations of
-/// <c>style</c> and <c>linkStyle</c>, and the classes of nodes, edges and subgraphs outside the allowed ones. A
-/// node's <c>clickable</c> stays while it has a <c>click</c>. An edge's curve stays, because the document does not say
-/// whether <c>linkStyle … interpolate</c> or <c>@{ curve }</c> set it.
+/// <c>style</c>, the declarations and curves of <c>linkStyle</c>, and the classes of nodes, edges and subgraphs
+/// outside the allowed ones. A node's <c>clickable</c> stays while it has a <c>click</c>. An edge whose curve a
+/// <c>linkStyle</c> set takes the curve of its <c>@{ curve }</c>, or none.
 /// </summary>
 internal static class FlowchartStrict
 {
@@ -16,14 +16,13 @@ internal static class FlowchartStrict
 		{
 			Keyword = document.Keyword,
 			Direction = document.Direction,
-			DefaultInterpolate = document.DefaultInterpolate,
 		});
 		foreach (var definition in document.Classes)
 		{
 			styler.Drop("classDef " + definition.Id);
 		}
 
-		if (document.DefaultEdgeStyles is not null)
+		if (document.DefaultEdgeStyles is not null || document.DefaultInterpolate is not null)
 		{
 			styler.Drop("linkStyle default");
 		}
@@ -110,13 +109,14 @@ internal static class FlowchartStrict
 
 	private static FlowchartEdge Edge(FlowchartEdge edge, int index, StrictStyler styler)
 	{
-		if (edge.Styles is not null)
+		if (edge.Styles is not null || edge.CurveSource == FlowchartCurveSource.LinkStyle)
 		{
 			styler.Drop("linkStyle " + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		}
 
+		var linkStyleCurve = edge.CurveSource is FlowchartCurveSource.LinkStyle or FlowchartCurveSource.LinkStyleDefault;
 		var classes = styler.Classes(edge.Classes, edge.Id)!;
-		if (edge.Styles is null && ReferenceEquals(classes, edge.Classes))
+		if (edge.Styles is null && !linkStyleCurve && ReferenceEquals(classes, edge.Classes))
 		{
 			return edge;
 		}
@@ -129,7 +129,9 @@ internal static class FlowchartStrict
 			Length = edge.Length,
 			Label = edge.Label,
 			LabelType = edge.LabelType,
-			Interpolate = edge.Interpolate,
+			Interpolate = linkStyleCurve ? edge.DataCurve : edge.Interpolate,
+			CurveSource = linkStyleCurve ? (edge.DataCurve is null ? FlowchartCurveSource.None : FlowchartCurveSource.Data) : edge.CurveSource,
+			DataCurve = edge.DataCurve,
 			Classes = classes,
 			Animate = edge.Animate,
 			Animation = edge.Animation,

@@ -203,6 +203,18 @@ public class StrictStylingTests
 
 	[Test]
 	[Arguments(
+		"flowchart TD\n  A --> B\n  B --> C\n  linkStyle 0 interpolate linear\n",
+		"flowchart TD\n  A --> B\n  B --> C\n",
+		"linkStyle 0")]
+	[Arguments(
+		"flowchart TD\n  A --> B\n  linkStyle default interpolate linear\n  B --> C\n",
+		"flowchart TD\n  A --> B\n  B --> C\n",
+		"linkStyle default")]
+	[Arguments(
+		"flowchart TD\n  A e1@--> B\n  B --> C\n  e1@{ curve: stepAfter }\n  linkStyle 0,1 interpolate basis\n",
+		"flowchart TD\n  A e1@--> B\n  B --> C\n  e1@{ curve: stepAfter }\n",
+		"linkStyle 0|linkStyle 1")]
+	[Arguments(
 		"stateDiagram-v2\n  [*] --> Still:::hot\n  Still --> Moving\n  classDef hot fill:#f00\n  class Moving cold\n  style Still fill:#0f0\n",
 		"stateDiagram-v2\n  [*] --> Still\n  Still --> Moving\n",
 		"class hot on Still|classDef hot|class cold on Moving|style on Still")]
