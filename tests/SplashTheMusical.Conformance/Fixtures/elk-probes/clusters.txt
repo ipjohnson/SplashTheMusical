@@ -1,0 +1,212 @@
+# S9 probes. 1 and 2: a cluster is one node of its parent's layers. 3 to 9: a port of an edge that enters a cluster
+# sits before its first layer and one of an edge that leaves after its last, and pulls the nodes it joins to it.
+# 10 to 12: the nodes no port joins start at layer 0. 13: a separate container packs its components in rows.
+# 14 and 15: ties inside a cluster, which ELK does not break in model order: three sinks of s come t3 t1 t2, and
+# three sources of z come n3 n2 n1.
+layout	1
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	C	root	60	40
+node	B	root	60	40
+edge	e0	root	A	X
+edge	e1	root	X	Y
+edge	e2	root	Y	B
+edge	e3	root	A	C
+edge	e4	root	C	B
+layout	2
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	Z	S	60	40
+node	C	root	60	40
+node	D	root	60	40
+node	B	root	60	40
+edge	e0	root	A	X
+edge	e1	root	X	Y
+edge	e1b	root	Y	Z
+edge	e2	root	Z	B
+edge	e3	root	A	C
+edge	e4	root	C	D
+edge	e5	root	D	B
+layout	3
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	B	root	60	40
+edge	e0	root	A	Y
+edge	e1	root	X	B
+layout	4
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+edge	e0	root	A	Y
+edge	e1	root	X	W
+layout	5
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+edge	e0	root	A	W
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+layout	6
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e0	root	W	A
+edge	e3	root	A	X
+layout	7
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+node	V	S	60	40
+node	B	root	60	40
+edge	e0	root	A	X
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e3	root	V	B
+layout	8
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+node	U	S	60	40
+node	B	root	60	40
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e3	root	W	B
+edge	e0	root	A	U
+layout	9
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+node	U	S	60	40
+node	B	root	60	40
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e3	root	U	A
+edge	e0	root	A	B
+layout	10
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+node	I	S	60	40
+node	P	S	60	40
+node	Q	S	60	40
+node	B	root	60	40
+edge	e0	root	A	X
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e3	root	W	B
+edge	e4	root	P	Q
+layout	11
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+node	P	S	60	40
+node	Q	S	60	40
+node	B	root	60	40
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e3	root	P	B
+edge	e4	root	A	Q
+layout	12
+node	A	root	60	40
+node	S	root
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S		spacing.baseValue	24
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	X	S	60	40
+node	Y	S	60	40
+node	W	S	60	40
+node	P	S	60	40
+node	Q	S	60	40
+node	B	root	60	40
+edge	e1	root	X	Y
+edge	e2	root	Y	W
+edge	e4	root	A	P
+edge	e5	root	P	Q
+layout	13
+node	A	root	60	40
+node	S	root
+option	node	S		elk.hierarchyHandling	SEPARATE_CHILDREN
+option	node	S		spacing.baseValue	24
+option	node	S		elk.algorithm	elk.layered
+option	node	S		elk.padding	[top=24,left=24,bottom=24,right=24]
+node	K1	S	100	100
+node	K2	S	100	100
+node	K3	S	100	100
+edge	e0	root	A	S
+layout	14
+node	S	root
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	s	S	60	40
+node	t1	S	60	40
+node	t2	S	60	40
+node	t3	S	60	40
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+layout	15
+node	S	root
+option	node	S		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	n1	S	60	40
+node	n2	S	60	40
+node	n3	S	60	40
+node	z	S	60	40
+edge	e1	root	n1	z
+edge	e2	root	n2	z
+edge	e3	root	n3	z
