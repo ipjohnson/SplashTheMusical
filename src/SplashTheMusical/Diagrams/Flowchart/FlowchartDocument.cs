@@ -205,6 +205,15 @@ public sealed class FlowchartEdge
 	/// <summary>The curve of <c>linkStyle ... interpolate</c> or of <c>curve</c> in a <c>@{ }</c> block.</summary>
 	public string? Interpolate { get; set; }
 
+	/// <summary>
+	/// What set <see cref="Interpolate"/> last. When a <c>linkStyle</c> did, <see cref="StrictStyling"/> draws the edge
+	/// with <see cref="DataCurve"/>.
+	/// </summary>
+	internal FlowchartCurveSource CurveSource { get; set; }
+
+	/// <summary>The last <c>curve</c> of a <c>@{ }</c> block, or <c>null</c>.</summary>
+	internal string? DataCurve { get; set; }
+
 	/// <summary>The declarations of <c>linkStyle</c>, with <c>fill:none</c> added when they set no fill. <c>null</c> when none applies.</summary>
 	public List<string>? Styles { get; set; }
 
@@ -218,6 +227,22 @@ public sealed class FlowchartEdge
 
 	/// <summary>The <c>step</c> of a <c>@{ }</c> block, a positive integer.</summary>
 	public int? Step { get; set; }
+}
+
+/// <summary>The statement that set an edge's curve.</summary>
+internal enum FlowchartCurveSource : byte
+{
+	/// <summary>None, or a caller that built the edge.</summary>
+	None,
+
+	/// <summary><c>curve</c> in a <c>@{ }</c> block.</summary>
+	Data,
+
+	/// <summary><c>linkStyle N interpolate</c>.</summary>
+	LinkStyle,
+
+	/// <summary>A <c>linkStyle default interpolate</c> before the edge.</summary>
+	LinkStyleDefault,
 }
 
 public sealed class FlowchartSubgraph

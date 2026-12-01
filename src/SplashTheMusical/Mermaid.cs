@@ -323,7 +323,18 @@ public sealed class Mermaid : IMermaid
 		}
 
 		var look = LookFor(options);
-		var styles = Styles(StyleKey(document, options), options);
+		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
+		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
+		{
+			var styler = new StrictStyler(strict, options?.Diagnostics, report: true);
+			documentConfig = styler.Config(documentConfig);
+			if (module is IStrictStylingModule strippable)
+			{
+				document = strippable.Strip(document, styler);
+			}
+		}
+
+		var styles = Styles(StyleKey(document.DiagramType, documentConfig, options), options);
 		var config = styles.Config;
 		var context = new DiagramRenderContext(styles, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
 		{
@@ -414,8 +425,17 @@ public sealed class Mermaid : IMermaid
 		return Styles(StyleKey(diagramType, PreambleConfig.None, options), options);
 	}
 
-	private MermaidStyleKey StyleKey(MermaidDocument document, RenderOptions? options) =>
-		StyleKey(document.DiagramType, PreambleConfig.Resolve(document, document.DiagramType), options);
+	/// <summary>The key of a render of <paramref name="document"/>, whose config is without the keys strict styling drops.</summary>
+	private MermaidStyleKey StyleKey(MermaidDocument document, RenderOptions? options)
+	{
+		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
+		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
+		{
+			documentConfig = new StrictStyler(strict, null, report: false).Config(documentConfig);
+		}
+
+		return StyleKey(document.DiagramType, documentConfig, options);
+	}
 
 	/// <summary>
 	/// The key of a render. A site config of the call gets its own <see cref="ConfigSite"/>, so a call that passes a new

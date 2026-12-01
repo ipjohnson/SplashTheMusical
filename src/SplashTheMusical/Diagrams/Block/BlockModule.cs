@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.Block;
 /// <see cref="BlockLayoutStep"/> places the blocks on mermaid.js's grid of columns, whatever the <c>layout</c> config
 /// names, and <see cref="Flowchart.FlowchartRenderer"/> draws them with the shapes of the flowchart.
 /// </summary>
-public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDiagramStyles
+public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDiagramStyles, IStrictStylingModule
 {
+	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => BlockStrict.Strip((BlockDocument)document, styler);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => BlockStyles.Rules(config);
 
 	public override string DiagramType => "block";

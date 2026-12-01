@@ -1543,6 +1543,8 @@ internal ref struct FlowchartParser
 		if (data["curve"] is { } curve)
 		{
 			edge.Interpolate = DataString(curve);
+			edge.DataCurve = edge.Interpolate;
+			edge.CurveSource = FlowchartCurveSource.Data;
 		}
 
 		if (data["step"] is { Kind: MermaidValueKind.Number } step && step.Number > 0 && step.Number == Math.Floor(step.Number) && step.Number <= int.MaxValue)
@@ -1705,6 +1707,7 @@ internal ref struct FlowchartParser
 			Stroke = link.Stroke,
 			Length = link.Length is { } length ? Math.Min(length, 10) : null,
 			Interpolate = _document.DefaultInterpolate,
+			CurveSource = _document.DefaultInterpolate is null ? FlowchartCurveSource.None : FlowchartCurveSource.LinkStyleDefault,
 		};
 		if (link.Label is not null)
 		{
@@ -1749,6 +1752,7 @@ internal ref struct FlowchartParser
 			else
 			{
 				_edges[position].Interpolate = curve;
+				_edges[position].CurveSource = FlowchartCurveSource.LinkStyle;
 			}
 		}
 

@@ -9,8 +9,10 @@ namespace SplashTheMusical.Diagrams.C4;
 /// <see cref="C4Parser"/>, the writer of <see cref="C4Writer"/>, the layout of <see cref="C4LayoutStep"/> and the
 /// renderer of <see cref="C4Renderer"/>.
 /// </summary>
-public sealed class C4Module : DiagramModule<C4Document, C4Layout>, IDiagramStyles
+public sealed class C4Module : DiagramModule<C4Document, C4Layout>, IDiagramStyles, IStrictStylingModule
 {
+	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => C4Strict.Strip((C4Document)document, styler);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => C4Styles.Rules(config);
 
 	private static readonly string[] AnywhereKeywords = ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];

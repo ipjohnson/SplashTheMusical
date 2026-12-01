@@ -12,8 +12,10 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <see cref="FlowchartParser"/> and the writer <see cref="FlowchartWriter"/>. The layout is mermaid.js's dagre renderer,
 /// <see cref="FlowchartDagre"/>, whatever the <c>layout</c> config names, and <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles
+public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule
 {
+	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => FlowchartStrict.Strip((FlowchartDocument)document, styler);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
 
 	public const string FlowchartV2 = "flowchart-v2";

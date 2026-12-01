@@ -242,7 +242,10 @@ design is the component that sets both, with everything else that decides how a 
 | Options | What a renderer or a layout does that no rule can express | `DiagramRenderContext.Look`, as typed values |
 
 The front matter and directives of a diagram still override the look's config defaults. A host that does not want
-that sets `MermaidOptions.LockedKeys`, as it does today.
+that sets `MermaidOptions.LockedKeys`, as it does today, or `StrictStyling`, which also drops the diagram's
+`classDef`, `style`, `linkStyle` and the classes outside its `AllowedClasses`, and reports or refuses each item. A
+host that lists the look's classes, such as `idle`, `active`, `done` and `blocked`, in `AllowedClasses` keeps them on
+the elements, and they take the look's styles.
 
 A module reads the config, the theme variables and the options. It never reads the look's name. A look that wants
 wider spacing sets `flowchart.rankSpacing` in its config defaults, and `FlowchartModule` reads the value as it reads a
