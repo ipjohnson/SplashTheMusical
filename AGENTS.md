@@ -90,7 +90,10 @@ The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses it
 the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
 Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
 `STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
-file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
+file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. A test that holds a layout or
+render to the wall-clock `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`, and the Windows
+job's two test steps leave that category out, because its Debug build misses the deadline. A test that checks text
+lifts the deadline, as `RoundTripPropertyTests.WithoutDeadline` does. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
