@@ -73,6 +73,27 @@ public class StmCommandTests
 	}
 
 	[Test]
+	public void TheLookOptionDrawsInTheNamedLook()
+	{
+		const string Source = "flowchart LR\n  A --> B\n";
+		var (code, stdout, stderr) = Run(Source, "render", "--look", "calm-dark", "--attributes");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be(Mermaid.Default.RenderSvg(Source, new RenderOptions { Look = "calm-dark", Output = SvgOutput.Attributes }) + "\n");
+	}
+
+	[Test]
+	public void AnUnknownLookIsRefused()
+	{
+		var (code, stdout, stderr) = Run("info", "render", "--look", "plaid");
+
+		code.Should().Be(1);
+		stdout.Should().BeEmpty();
+		stderr.Should().Be("stm: no look is named 'plaid'\n");
+	}
+
+	[Test]
 	public void AnUnknownThemeIsRefused()
 	{
 		var (code, stdout, stderr) = Run("info", "render", "--theme", "plaid");

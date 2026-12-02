@@ -121,7 +121,7 @@ internal static class SequenceRenderer
 			switch (item)
 			{
 				case SequenceNotePlace note:
-					WriteNote(svg, note, layout.Conf, neo);
+					WriteNote(svg, note, layout.Conf, neo, layout.CornerRadius);
 					break;
 				case SequenceActivationPlace activation:
 					svg.StartElement("g");
@@ -216,7 +216,7 @@ internal static class SequenceRenderer
 		switch (actor.Type)
 		{
 			case "participant":
-				WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), neo ? 6 : 3, neo, shadow);
+				WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), layout.CornerRadius ?? (neo ? 6 : 3), neo, shadow);
 				WriteTspanLabel(svg, drawing.Label, conf.ActorFont, "actor actor-box", 0);
 				break;
 			case "collections":
@@ -498,12 +498,12 @@ internal static class SequenceRenderer
 	}
 
 	/// <summary><c>drawNote</c>: the note's rectangle and its text, a tspan per line.</summary>
-	private static void WriteNote(SvgWriter svg, SequenceNotePlace note, SequenceConf conf, bool neo)
+	private static void WriteNote(SvgWriter svg, SequenceNotePlace note, SequenceConf conf, bool neo, double? cornerRadius)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("data-et", "note");
 		svg.WriteAttribute("data-id", $"i{note.Id}");
-		WriteRect(svg, note.Rect, NoteFill, NoteStroke, "note", null, neo);
+		WriteRect(svg, note.Rect, NoteFill, NoteStroke, "note", cornerRadius, neo);
 		var (anchor, middle) = Anchor(conf.NoteAlign);
 		foreach (var line in note.Lines)
 		{

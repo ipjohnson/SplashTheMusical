@@ -146,7 +146,18 @@ public sealed class MermaidStyles
 
 	// The rules are built again, not kept, so an entry holds only what a render reads. Styles a caller made from a config
 	// share no site, so they keep the theme's parts themselves.
-	private IReadOnlyList<CssRule> TypeRules() => (Key.Module as IDiagramStyles)?.StyleRules(Config) ?? [];
+	private IReadOnlyList<CssRule> TypeRules()
+	{
+		var own = (Key.Module as IDiagramStyles)?.StyleRules(Config) ?? [];
+		if (Key.Site.LookRules is not { } look)
+		{
+			return own;
+		}
+
+		var rules = new List<CssRule>(own);
+		rules.AddRange(look.TypeRules(DiagramType, Config));
+		return rules;
+	}
 
 	private ThemeStyles Theme() =>
 		ReferenceEquals(Key, Unkeyed) ? _ownTheme ??= new ThemeStyles(Config.ThemeVariables) : Key.Site.ThemeStyles(Config.ThemeVariables);

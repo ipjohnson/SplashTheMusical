@@ -98,7 +98,7 @@ internal static class GraphDrawing
 			// The engine does not expose its dummies, so the graph's nodes are counted, where the dagre port counts its own dummies too.
 			Parsing.ResourceGuard.NodesAfterLayout(graph.Nodes.Count + 1, context.Limits);
 			context.Checkpoint.Check();
-			var laid = FlowchartElk.LayOut(graph, scratch, context.LayoutCheck());
+			var laid = FlowchartElk.LayOut(graph, scratch, context.LayoutCheck(), context.Look.LayeredSpacing);
 			context.Checkpoint.Check();
 			return laid;
 		};

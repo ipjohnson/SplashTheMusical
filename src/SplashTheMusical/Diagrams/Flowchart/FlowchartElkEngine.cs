@@ -15,11 +15,12 @@ internal sealed partial class FlowchartElk
 	/// </summary>
 	/// <exception cref="MermaidParseException">The engine refuses the graph.</exception>
 	/// <param name="check">The render's check, which the engine ticks, as <see cref="DiagramRenderContext.LayoutCheck"/> gives it.</param>
-	public static LayeredLayout LayOut(ElkGraph graph, DagreScratch? scratch, LayoutCheck? check = null)
+	/// <param name="spacing">The look's <see cref="Looks.LookOptions.LayeredSpacing"/>, a factor on the graph's spacings.</param>
+	public static LayeredLayout LayOut(ElkGraph graph, DagreScratch? scratch, LayoutCheck? check = null, double spacing = 1)
 	{
 		try
 		{
-			return LayeredEngine.Run(EngineInput(graph), scratch, check);
+			return LayeredEngine.Run(EngineInput(graph, spacing), scratch, check);
 		}
 		catch (LayeredException e)
 		{
@@ -30,8 +31,9 @@ internal sealed partial class FlowchartElk
 	/// <summary>
 	/// The layered engine's input for the graph: the options ELK would read from the graph's option strings, in the
 	/// typed form the engine takes. The children and edges keep the graph's order, which is ELK's model order.
+	/// <paramref name="spacing"/> multiplies the spacings between nodes, layers and edges.
 	/// </summary>
-	public static LayeredInput EngineInput(ElkGraph graph)
+	public static LayeredInput EngineInput(ElkGraph graph, double spacing = 1)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		var edges = new LayeredEdge[graph.Edges.Count];
@@ -47,10 +49,10 @@ internal sealed partial class FlowchartElk
 			edges[i] = new LayeredEdge(edge.Id, edge.Source, edge.Target, labels);
 		}
 
-		return new LayeredInput(EngineNode(graph.Root, LayeredDirection.Down), edges);
+		return new LayeredInput(EngineNode(graph.Root, LayeredDirection.Down, spacing), edges);
 	}
 
-	private static LayeredNode EngineNode(ElkGraphNode node, LayeredDirection direction)
+	private static LayeredNode EngineNode(ElkGraphNode node, LayeredDirection direction, double spacing)
 	{
 		var options = node.LayoutOptions;
 		var kids = node.Children ?? [];
@@ -65,10 +67,10 @@ internal sealed partial class FlowchartElk
 			graph = new LayeredGraphOptions(
 				direction,
 				Option(options, "elk.hierarchyHandling") == "SEPARATE_CHILDREN" ? LayeredHierarchy.SeparateChildren : LayeredHierarchy.IncludeChildren,
-				Number(Option(options, "spacing.baseValue")) ?? DefaultSpacingBase,
-				Number(Option(options, "spacing.nodeNode")),
-				Number(Option(options, "elk.spacing.edgeEdge")),
-				Number(Option(options, "elk.layered.spacing.edgeNodeBetweenLayers")),
+				(Number(Option(options, "spacing.baseValue")) ?? DefaultSpacingBase) * spacing,
+				Number(Option(options, "spacing.nodeNode")) * spacing,
+				Number(Option(options, "elk.spacing.edgeEdge")) * spacing,
+				Number(Option(options, "elk.layered.spacing.edgeNodeBetweenLayers")) * spacing,
 				Option(options, "elk.padding") is { } padding ? EnginePadding(padding) : null,
 				Option(options, "elk.spacing.portsSurrounding") is { } ports ? EnginePadding(ports).Top : 0,
 				Option(options, "nodeSize.minimum") is { } minimum ? Pair(minimum) : null,
@@ -78,7 +80,7 @@ internal sealed partial class FlowchartElk
 		var children = new LayeredNode[kids.Count];
 		for (var i = 0; i < children.Length; i++)
 		{
-			children[i] = EngineNode(kids[i], direction);
+			children[i] = EngineNode(kids[i], direction, spacing);
 		}
 
 		return new LayeredNode(
