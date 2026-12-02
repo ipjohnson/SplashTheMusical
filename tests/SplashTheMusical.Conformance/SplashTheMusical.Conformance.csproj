@@ -22,5 +22,6 @@
   <ItemGroup>
     <!-- The look the unit tests draw, which LookSvgsTests writes for the same-picture test. -->
     <Compile Include="../SplashTheMusical.Tests/Looks/TestLook.cs" Link="Looks/TestLook.cs" />
+    <Compile Include="../SplashTheMusical.Tests/Looks/LookCases.cs" Link="Looks/LookCases.cs" />
   </ItemGroup>
 </Project>

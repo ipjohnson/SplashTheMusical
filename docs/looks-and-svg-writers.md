@@ -1,9 +1,9 @@
 # Looks and SVG writers
 
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
-reverse. Steps 1 to 6 of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
+reverse. The seven steps of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
 arrowheads, its text baselines in one font family, the same-picture run in CI's `l4` job with the weekly
-`flutter-probe.yml` workflow, and `IDiagramLook` with the mermaid.js look as the default.
+`flutter-probe.yml` workflow, `IDiagramLook` with the mermaid.js look as the default, and the two look options.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -259,8 +259,31 @@ Two options are known now. Each is off in the mermaid.js look, so the corpus doe
   `FlowchartStyle.EdgeLabelBackground` is set. ipjohnson/SplashTheMusical#268 turns it on where mermaid.js draws a
   background. The option makes the `rect` opaque in a look that asks for it.
 - **Separate edge labels.** mermaid.js's dagre layout puts a self-loop's label on another edge's label, and STM's port
-  does the same (ipjohnson/SplashTheMusical#269). The option makes `FlowchartDagre` move a label that overlaps
-  another.
+  does the same (ipjohnson/SplashTheMusical#269). The option moves a label that overlaps another after the layout.
+
+Step 7 built them as `LookOptions.OpaqueEdgeLabels` and `LookOptions.SeparateEdgeLabels`, for flowchart, state,
+class, ER, requirement and block.
+
+- With `OpaqueEdgeLabels`, `EdgeLabelBackground.InLook` gives the render's `FlowchartStyle` one `path.labelBkg` behind
+  every edge label and terminal label. Its colour is the type's label background, or else the theme's
+  `edgeLabelBackground`, laid over the theme's `background` where it has an alpha. No stylesheet rule sets the
+  opacity of a `path`, so the box is opaque in both outputs. A block diagram then draws its labels after all its
+  edges, as the other types already do. A C4 relation's text is centred on the middle of the straight line between
+  its ends, and its own line or curve can run through it, so `C4Renderer` draws a box of that colour behind each line
+  of the text and writes the texts after every relation. A sequence message's text sits above its own line, which no
+  message line crosses, so the option leaves it alone. The lifeline of an actor between a message's ends still passes
+  behind its text.
+- With `SeparateEdgeLabels`, `FlowchartLabelSeparation.Apply` runs after either engine places the labels and before
+  the canvas is measured, so the canvas grows to hold a moved label. A label that overlaps a node or another label
+  moves to the nearest free place where its edge's path crosses its box or passes at most 4 px from it, the gap
+  mermaid.js leaves beside a self loop. Its remarks give the order the labels keep their places in, and the move
+  across the edge when no such place is free. The same diagram gives the same SVG on every run.
+
+`TestLook` turns both on. `LookOptionsTests` holds the cases of `tests/SplashTheMusical.Tests/Looks/LookCases.cs`,
+among them the state diagram of #269 and `corpus/state/mermaider-compat-state-multiple-self-loops` with each engine,
+to no overlapping label boxes and to each moved label beside its own edge, and `LookSvgsTests` adds them to
+`mise run same-picture-looks`. With `layout: dagre` the #269 diagram is `corpus/state/issue-269-self-transition-dagre`,
+which the mermaid.js look draws as mermaid.js does, labels on each other included.
 
 ### Choosing a look
 
@@ -282,8 +305,8 @@ is the mermaid.js look, named `mermaid`. `ResolvedLook` holds a look for one `Me
 the config defaults under the site config, so `ConfigSite` and the style cache's key cover them, `LookThemes` puts the
 look's themes over the instance's, and the look's classes go before the diagram's classes that do not share their
 name. A core look implements the internal `ILookRules` to give its own stylesheet. A look that does not draws
-`MermaidStylesheet.Build`, as `MermaidJsLook` does. `DiagramRenderContext.Look` is the look's `LookOptions`, which has
-no option until step 7. `LookTests` holds the test look of `tests/SplashTheMusical.Tests/Looks/TestLook.cs` to its
+`MermaidStylesheet.Build`, as `MermaidJsLook` does. `DiagramRenderContext.Look` is the look's `LookOptions`, whose options are
+under [Options](#options). `LookTests` holds the test look of `tests/SplashTheMusical.Tests/Looks/TestLook.cs` to its
 theme, spacing, font family and class, and `mise run same-picture-looks`, which CI's `l4` job runs, holds its
 attribute output to its stylesheet output.
 

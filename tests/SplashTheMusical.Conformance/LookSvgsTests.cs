@@ -3,9 +3,9 @@ using SplashTheMusical.Tests.Looks;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's two outputs of flowcharts in <see cref="TestLook"/>, as a corpus of their own, for
-/// <c>tools/oracle/same-picture.mjs</c>, and each in the mermaid.js look to <c>mermaid-svg</c> beside them. mermaid.js
-/// has no such look, so the cases are not in the corpus.
+/// Writes STM's two outputs of flowcharts and of the diagrams of <see cref="LookCases"/> in <see cref="TestLook"/>, as a
+/// corpus of their own, for <c>tools/oracle/same-picture.mjs</c>, and each in the mermaid.js look to <c>mermaid-svg</c>
+/// beside them. mermaid.js has no such look, so the cases are not in the corpus.
 /// </summary>
 public class LookSvgsTests
 {
@@ -18,6 +18,7 @@ public class LookSvgsTests
 		("test-look/flowchart", "flowchart TD\n  A[Start] --> B{Ready?}\n  B -->|yes| C([Done])\n  B -->|no| D[(Store)]\n  D -.-> A\n  class A,C done\n"),
 		("test-look/flowchart-classdef", "flowchart LR\n  A[Start] ==> B[Done]\n  B --> C((End))\n  class B done\n  classDef done fill:#f9f,stroke:#333,stroke-width:4px\n"),
 		("test-look/flowchart-subgraph", "flowchart TD\n  subgraph one [Group]\n    A[Start] --> B[Next]\n  end\n  B --> C[Done]\n  class C done\n"),
+		.. LookCases.All.Select(c => ("test-look/" + c.Name, c.Source)),
 	];
 
 	private static readonly Mermaid Stylesheet = new(new MermaidOptions { Look = TestLook.LookName, Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance]);

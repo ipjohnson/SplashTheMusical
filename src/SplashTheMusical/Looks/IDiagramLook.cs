@@ -62,4 +62,20 @@ public sealed record LookClass(string Name, IReadOnlyList<string> Styles)
 public sealed record LookOptions
 {
 	public static LookOptions Default { get; } = new();
+
+	/// <summary>
+	/// Whether every edge label of a flowchart, state, class, ER, requirement or block diagram, and the text of a C4
+	/// relation, is drawn on a box at full opacity after every line, so no line shows through it, also where mermaid.js
+	/// draws no box or a translucent one. The box has the colour mermaid.js gives the type's label background, or else
+	/// the theme's <c>edgeLabelBackground</c>, laid over the theme's <c>background</c> where the colour has an alpha.
+	/// Default: <c>false</c>.
+	/// </summary>
+	public bool OpaqueEdgeLabels { get; init; }
+
+	/// <summary>
+	/// Whether an edge label of a flowchart, state, class, ER, requirement or block diagram that the layout puts on
+	/// another label or on a node is moved to the nearest free place on or beside its own edge, and the diagram grows
+	/// to hold it. Default: <c>false</c>, which keeps mermaid.js's places, where a self loop's label can cover another.
+	/// </summary>
+	public bool SeparateEdgeLabels { get; init; }
 }

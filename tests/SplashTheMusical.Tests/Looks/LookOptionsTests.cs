@@ -1,0 +1,315 @@
+using System.Text.RegularExpressions;
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Block;
+using SplashTheMusical.Diagrams.Class;
+using SplashTheMusical.Diagrams.Er;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Requirement;
+using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Rendering.Shapes;
+using SplashTheMusical.Tests.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Tests.Looks;
+
+/// <summary>
+/// <see cref="LookOptions.OpaqueEdgeLabels"/> and <see cref="LookOptions.SeparateEdgeLabels"/>, which
+/// <see cref="TestLook"/> turns on, on the diagrams of <see cref="LookCases"/>.
+/// </summary>
+public class LookOptionsTests
+{
+	private static readonly LookOptions Separate = new() { SeparateEdgeLabels = true };
+
+	private static readonly Mermaid Opaque = new(new MermaidOptions { Look = "opaque" }, looks: [new OptionsLook("opaque", new LookOptions { OpaqueEdgeLabels = true })]);
+
+	private static readonly Mermaid OpaqueAttributes = new(
+		new MermaidOptions { Look = "opaque", Output = SvgOutput.Attributes },
+		looks: [new OptionsLook("opaque", new LookOptions { OpaqueEdgeLabels = true })]);
+
+	private const string SvgLabels = "%%{init: {\"htmlLabels\": false, \"flowchart\": {\"htmlLabels\": false}}}%%\n";
+
+	/// <summary>The cases of the graph types, which <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
+	public static IEnumerable<Func<(string, string)>> Cases() => LookCases.All.Where(c => c.Name != "c4").Select(c => (Func<(string, string)>)(() => c));
+
+	[Test]
+	[MethodDataSource(nameof(Cases))]
+	public void SeparatedLabelsOverlapNoLabelAndNoNode(string name, string source)
+	{
+		var (labels, nodes) = Collect(Root(source, Separate));
+
+		var problems = new List<string>();
+		for (var i = 0; i < labels.Count; i++)
+		{
+			for (var j = i + 1; j < labels.Count; j++)
+			{
+				if (FlowchartLabelSeparation.Overlap(labels[i].Box, labels[j].Box))
+				{
+					problems.Add($"{labels[i].Name} overlaps {labels[j].Name}");
+				}
+			}
+
+			problems.AddRange(nodes.Where(node => FlowchartLabelSeparation.Overlap(labels[i].Box, node.Box)).Select(node => $"{labels[i].Name} overlaps node {node.Name}"));
+		}
+
+		Verify(() => labels.Count > 0, name);
+		Verify(!problems.Any(), $"{name}:\n{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	[MethodDataSource(nameof(Cases))]
+	public void AMovedLabelTouchesOrSitsBesideItsOwnEdge(string name, string source)
+	{
+		var (before, _) = Collect(Root(source, LookOptions.Default));
+		var (after, _) = Collect(Root(source, Separate));
+
+		var far = before.Zip(after)
+			.Where(pair => pair.First.Box != pair.Second.Box && Distance(pair.Second.Box, pair.Second.Path) > FlowchartLabelSeparation.Beside + 0.01)
+			.Select(pair => $"{pair.Second.Name} is {Distance(pair.Second.Box, pair.Second.Path)} from its edge");
+
+		Verify(() => before.Count == after.Count);
+		Verify(!far.Any(), $"{name}:\n{string.Join('\n', far)}");
+	}
+
+	[Test]
+	[MethodDataSource(nameof(Cases))]
+	public void TheViewBoxHoldsEveryLabel(string name, string source)
+	{
+		var layout = Layout(source, Separate);
+		var view = layout.ViewBox!.Value;
+		var (labels, _) = Collect(Root(layout));
+
+		var outside = labels.Where(label => label.Box.MinX < view.X || label.Box.MinY < view.Y || label.Box.MaxX > view.X + view.Width || label.Box.MaxY > view.Y + view.Height)
+			.Select(label => label.Name);
+
+		Verify(!outside.Any(), $"{name}: {string.Join(", ", outside)}");
+	}
+
+	[Test]
+	public void TheMermaidJsLookKeepsMermaidsPlacesWhereTheLabelsOverlap()
+	{
+		var (labels, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, LookOptions.Default));
+		var loop = labels.Single(label => label.Name == "Running --> Running");
+		var post = labels.First(label => label.Name == "Running --> Disposing");
+
+		Verify(() => FlowchartLabelSeparation.Overlap(loop.Box, post.Box));
+	}
+
+	[Test]
+	public void SeparatingMovesOnlyTheLabelsThatOverlap()
+	{
+		var (before, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, LookOptions.Default));
+		var (after, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, Separate));
+
+		var moved = before.Zip(after).Where(pair => pair.First.Box != pair.Second.Box).Select(pair => pair.First.Name).ToList();
+
+		// The loop's label and the POST label overlap. Moving the POST label can push the other Running --> Disposing label.
+		Verify(moved.Count > 0 && moved.All(name => name.StartsWith("Running -->", StringComparison.Ordinal)), $"moved: {string.Join(", ", moved)}");
+	}
+
+	[Test]
+	public void WhereNoPlaceByItsEdgeIsFreeALabelMovesAcrossIt()
+	{
+		// The two labels of the crossing edges sit in the 60 px between the columns, which neither fits beside the other.
+		const string Crossing = "block-beta\n  columns 3\n  A space B\n  space space space\n  C space D\n  A -- \"down to D\" --> D\n  C -- \"across to B\" --> B\n";
+		var layout = Layout(Crossing, Separate);
+		var (labels, nodes) = Collect(Root(layout));
+		var view = layout.ViewBox!.Value;
+
+		Verify(() => labels.Count == 2);
+		Verify(() => !FlowchartLabelSeparation.Overlap(labels[0].Box, labels[1].Box));
+		Verify(!labels.Any(label => nodes.Any(node => FlowchartLabelSeparation.Overlap(label.Box, node.Box))));
+		Verify(labels.All(label => label.Box.MinY >= view.Y && label.Box.MaxY <= view.Y + view.Height));
+	}
+
+	[Test]
+	public void TheSameDiagramGivesTheSameSvg()
+	{
+		var mermaid = new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]);
+
+		foreach (var (_, source) in LookCases.All)
+		{
+			Verify(() => mermaid.RenderSvg(source) == new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]).RenderSvg(source));
+		}
+	}
+
+	[Test]
+	[Arguments("flowchart LR\n  A -->|hello label| B\n", "#cccccc")]
+	[Arguments("stateDiagram-v2\n  A --> B : hello label\n", "#cccccc")]
+	[Arguments("classDiagram\n  A \"1\" --> \"*\" B : hello label\n", "#ffffff")]
+	[Arguments("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#ffffff")]
+	[Arguments("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "#ededed")]
+	[Arguments("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "#ffffff")]
+	[Arguments(SvgLabels + "flowchart LR\n  A -->|hello label| B\n", "#cccccc")]
+	[Arguments(SvgLabels + "stateDiagram-v2\n  A --> B : hello label\n", "#ffffff")]
+	[Arguments(SvgLabels + "block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "#ededed")]
+	public void EveryEdgeLabelIsDrawnOnAnOpaqueBox(string source, string fill)
+	{
+		foreach (var svg in new[] { SvgDocuments.Checked(Opaque.RenderSvg(source)), OpaqueAttributes.RenderSvg(source) })
+		{
+			var labels = Labels(svg);
+
+			Verify(() => labels.Count > 0, svg);
+			foreach (var label in labels)
+			{
+				Verify(() => Count(label, "<path class=\"labelBkg\" d=\"M0,0H") == 1, label);
+				Verify(() => label.Contains("fill=\"" + fill + "\"", StringComparison.Ordinal), label);
+				Verify(() => label.IndexOf("labelBkg", StringComparison.Ordinal) < label.IndexOf("<text", StringComparison.Ordinal), label);
+				Verify(() => !label.Contains("<rect", StringComparison.Ordinal) && !label.Contains("opacity", StringComparison.Ordinal), label);
+			}
+		}
+	}
+
+	[Test]
+	public void ATerminalLabelIsDrawnOnAnOpaqueBox()
+	{
+		var svg = SvgDocuments.Checked(Opaque.RenderSvg(LookCases.Class));
+		var terminals = Regex.Split(svg, "<g class=\"edgeTerminals\"").Skip(1).Select(part => part[..part.IndexOf("</text>", StringComparison.Ordinal)]).ToList();
+
+		Verify(() => terminals.Count == 2);
+		Verify(terminals.All(terminal => terminal.Contains("<path class=\"labelBkg\"", StringComparison.Ordinal)), $"{string.Join('\n', terminals)}");
+	}
+
+	[Test]
+	public void AC4RelationsTextIsDrawnOnAnOpaqueBoxAfterEveryLine()
+	{
+		foreach (var svg in new[] { SvgDocuments.Checked(Opaque.RenderSvg(LookCases.C4)), OpaqueAttributes.RenderSvg(LookCases.C4) })
+		{
+			var relations = svg[svg.LastIndexOf("</defs>", StringComparison.Ordinal)..];
+			var texts = Regex.Split(relations, "<text").Skip(1).ToList();
+			var boxes = Regex.Count(relations, C4Box);
+
+			// Four lines: the three relations' labels and one technology.
+			Verify(texts.Count == 4 && boxes == 4, $"{texts.Count} texts and {boxes} boxes in {relations}");
+			Verify(() => relations.LastIndexOf("stroke-width=\"1\"", StringComparison.Ordinal) < relations.IndexOf("<text", StringComparison.Ordinal), relations);
+		}
+
+		Verify(() => Regex.Count(Mermaid.Default.RenderSvg(LookCases.C4), C4Box) == 0);
+	}
+
+	// A box behind a line of C4 text, in the theme's edgeLabelBackground over its background.
+	private const string C4Box = "<path d=\"M[^\"]*Z\" fill=\"#ededed\"/><text";
+
+	[Test]
+	public void ABlockDiagramDrawsItsLabelsAfterEveryEdge()
+	{
+		var svg = SvgDocuments.Checked(Opaque.RenderSvg(LookCases.Block));
+		var mermaidJs = Mermaid.Default.RenderSvg(LookCases.Block);
+
+		Verify(() => svg.LastIndexOf("<path d=\"M", StringComparison.Ordinal) < svg.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
+		Verify(() => mermaidJs.LastIndexOf("<path d=\"M", StringComparison.Ordinal) > mermaidJs.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public void WithTheOptionsOffTheOutputIsTheMermaidJsLooks()
+	{
+		var mermaid = new Mermaid(new MermaidOptions { Look = "off" }, looks: [new OptionsLook("off", new LookOptions())]);
+
+		foreach (var (_, source) in LookCases.All)
+		{
+			Verify(() => mermaid.RenderSvg(source) == Mermaid.Default.RenderSvg(source));
+		}
+	}
+
+	private static FlowchartDrawing Root(string source, LookOptions look) => Root(Layout(source, look));
+
+	private static DiagramLayout Layout(string source, LookOptions look)
+	{
+		var document = Mermaid.Default.Parse(source);
+		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { Look = look };
+		var module = Mermaid.CoreModules.First(module => module.DiagramType == document.DiagramType);
+		return module.Layout(document, context);
+	}
+
+	private static FlowchartDrawing Root(DiagramLayout layout) =>
+		layout switch
+		{
+			FlowchartLayout flowchart => flowchart.Root,
+			StateLayout state => state.Root,
+			ClassLayout diagram => diagram.Root,
+			ErLayout er => er.Root,
+			RequirementLayout requirement => requirement.Root,
+			BlockLayout block => block.Root,
+			var other => throw new InvalidOperationException(other.GetType().Name),
+		};
+
+	private sealed record Placed(string Name, ShapeBounds Box, List<ShapePoint> Path);
+
+	// Every edge label and terminal label with its edge's path, and every node box, in the root's space.
+	private static (List<Placed> Labels, List<Placed> Nodes) Collect(FlowchartDrawing root)
+	{
+		var labels = new List<Placed>();
+		var nodes = new List<Placed>();
+		void Walk(FlowchartDrawing drawing, double dx, double dy)
+		{
+			foreach (var edge in drawing.Edges)
+			{
+				var path = FlowchartLabelSeparation.PathPoints(edge.PathData).Select(p => new ShapePoint(p.X + dx, p.Y + dy)).ToList();
+				var name = edge.Start + " --> " + edge.End;
+				if (edge.Label is { HasText: true } label)
+				{
+					labels.Add(new Placed(name, Box(edge.LabelX + dx, edge.LabelY + dy, label.Width, label.Height), path));
+				}
+
+				foreach (var terminal in edge.Terminals.Where(t => t.Label.HasText))
+				{
+					labels.Add(new Placed(name + " terminal", Box(terminal.X + dx, terminal.Y + dy, terminal.Label.Width, terminal.Label.Height), path));
+				}
+			}
+
+			foreach (var node in drawing.Nodes)
+			{
+				if (node.Subgraph is { } subgraph)
+				{
+					Walk(subgraph, dx + node.X, dy + node.Y);
+				}
+				else if (!node.IsDummy && node.Geometry is { Bounds.IsEmpty: false } geometry)
+				{
+					nodes.Add(new Placed(node.Id, geometry.Bounds.Offset(new ShapePoint(node.X + dx, node.Y + dy)), []));
+				}
+			}
+		}
+
+		Walk(root, 0, 0);
+		return (labels, nodes);
+	}
+
+	private static ShapeBounds Box(double x, double y, double width, double height) => new(x - (width / 2), y - (height / 2), x + (width / 2), y + (height / 2));
+
+	// The distance from the box to the nearest point of the path, 0 when the path enters it.
+	private static double Distance(ShapeBounds box, List<ShapePoint> path)
+	{
+		var nearest = double.PositiveInfinity;
+		for (var i = 1; i < path.Count; i++)
+		{
+			var (a, b) = (path[i - 1], path[i]);
+			for (var t = 0.0; t <= 1; t += 1.0 / 256)
+			{
+				var (x, y) = (a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t));
+				var dx = Math.Max(Math.Max(box.MinX - x, 0), x - box.MaxX);
+				var dy = Math.Max(Math.Max(box.MinY - y, 0), y - box.MaxY);
+				nearest = Math.Min(nearest, Math.Sqrt((dx * dx) + (dy * dy)));
+			}
+		}
+
+		return nearest;
+	}
+
+	// Each g.edgeLabel up to the end of its text.
+	private static List<string> Labels(string svg) =>
+		[.. Regex.Split(svg, "<g class=\"edgeLabel(?=[\" ])").Skip(1).Select(part => part[..part.IndexOf("</text>", StringComparison.Ordinal)])];
+
+	private static int Count(string text, string part) => Regex.Count(text, Regex.Escape(part));
+
+	private sealed class OptionsLook(string name, LookOptions options) : IDiagramLook
+	{
+		public string Name => name;
+
+		public MermaidValue? ConfigDefaults => null;
+
+		public LookOptions Options => options;
+	}
+}

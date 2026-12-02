@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f73d61fbafa48bbe
+accept	yes
+config	layout	"dagre"
+config	look	"neo"
+config	state.layout	"dagre"
+config	theme	"redux-color"
+drawn	yes
+edge	Cataloged	Disabled	none	arrow	solid	config.json off, or owns no repository
+edge	Cataloged	Scoped	none	arrow	solid	enabled
+edge	Disabled	Scoped	none	arrow	solid	POST /api/services/{name}/enable builds a new instance
+edge	Disposing	Disabled	none	arrow	solid	scope.Token cancelled, registrations disposed in reverse, own handlers awaited
+edge	Disposing	[*]end@root	none	arrow	solid	serve stopped
+edge	Running	Disposing	none	arrow	solid	POST /api/services/{name}/disable
+edge	Running	Disposing	none	arrow	solid	serve stops
+edge	Running	Running	none	arrow	solid	wake or event in an owned repository
+edge	Scoped	Running	none	arrow	solid	StartAsync(IServiceScopeContext)
+edge	[*]start@root	Cataloged	none	arrow	solid	container build copies keys into DriverServiceCatalog
+node	Cataloged	Cataloged	rounded
+node	Disabled	Disabled	rounded
+node	Disposing	Disposing	rounded
+node	Running	Running	rounded
+node	Scoped	Scoped	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+preamble-config	layout	"dagre"
+type	stateDiagram

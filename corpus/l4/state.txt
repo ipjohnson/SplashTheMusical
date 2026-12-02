@@ -215,6 +215,7 @@ state/fuzz-e03f069a8c18d939	fail
 state/fuzz-e642c8c45d8fce97	pass
 state/fuzz-efcfaea6e41fab99	n/a
 state/fuzz-f57ff50d7c03e04c	pass
+state/issue-269-self-transition-dagre	pass
 state/issue-269-self-transition	fail
 state/mermaider-agentdriver-ledger-5	fail
 state/mermaider-compat-state-basic	pass
