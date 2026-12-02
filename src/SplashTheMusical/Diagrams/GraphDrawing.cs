@@ -29,6 +29,26 @@ internal static class GraphDrawing
 		DiagramRenderContext context,
 		Func<ElkGraph, LayeredLayout>? elk = null)
 	{
+		var root = Lay(measure, painter, nodes, edges, direction, nodeSpacing, rankSpacing, context, elk);
+		if (context.Look.SeparateEdgeLabels)
+		{
+			FlowchartLabelSeparation.Apply(root, context.Checkpoint);
+		}
+
+		return root;
+	}
+
+	private static FlowchartDrawing Lay(
+		FlowchartMeasure measure,
+		FlowchartDagre painter,
+		List<FlowNode> nodes,
+		List<FlowEdge> edges,
+		string direction,
+		double nodeSpacing,
+		double rankSpacing,
+		DiagramRenderContext context,
+		Func<ElkGraph, LayeredLayout>? elk)
+	{
 		var config = context.Config;
 		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host)
 		{

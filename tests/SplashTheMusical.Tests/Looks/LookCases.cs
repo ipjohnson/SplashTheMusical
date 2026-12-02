@@ -1,0 +1,76 @@
+namespace SplashTheMusical.Tests.Looks;
+
+/// <summary>
+/// Diagrams with edge labels, of each type the look options reach, which the tests draw in <see cref="TestLook"/>. The
+/// conformance project compiles this file too, for the same-picture test.
+/// </summary>
+public static class LookCases
+{
+	/// <summary>The front matter that lays a graph diagram out with the dagre port.</summary>
+	public const string Dagre = "---\nconfig:\n  layout: dagre\n---\n";
+
+	/// <summary>The state diagram of ipjohnson/SplashTheMusical#269, <c>corpus/state/issue-269-self-transition</c>.</summary>
+	public const string Issue269 =
+		"stateDiagram-v2\n"
+		+ "  [*] --> Cataloged: container build copies keys into DriverServiceCatalog\n"
+		+ "  Cataloged --> Disabled: config.json off, or owns no repository\n"
+		+ "  Cataloged --> Scoped: enabled\n"
+		+ "  Scoped --> Running: StartAsync(IServiceScopeContext)\n"
+		+ "  Running --> Running: wake or event in an owned repository\n"
+		+ "  Running --> Disposing: POST /api/services/{name}/disable\n"
+		+ "  Disposing --> Disabled: scope.Token cancelled, registrations disposed in reverse, own handlers awaited\n"
+		+ "  Disabled --> Scoped: POST /api/services/{name}/enable builds a new instance\n"
+		+ "  Running --> Disposing: serve stops\n"
+		+ "  Disposing --> [*]: serve stopped\n";
+
+	/// <summary><c>corpus/state/mermaider-compat-state-multiple-self-loops</c>: four loops on one state.</summary>
+	public const string MultipleSelfLoops =
+		"stateDiagram-v2\n"
+		+ "  [*] --> WaitingForIP: Actor created\n"
+		+ "  WaitingForIP --> WaitingForInit: InspectedData(ip)\n"
+		+ "  WaitingForInit --> Ready: ContainerInitialised\n"
+		+ "  Ready --> Ready: ClusterEndpoints\n"
+		+ "  Ready --> Ready: AclData\n"
+		+ "  Ready --> Ready: TreeCacheEvent\n"
+		+ "  Ready --> Ready: InspectedData\n"
+		+ "  Ready --> Stopped: RemoveRules\n";
+
+	/// <summary>The flowchart of ipjohnson/SplashTheMusical#268, <c>corpus/flowchart/issue-268-edge-labels</c>.</summary>
+	public const string Issue268 =
+		"flowchart LR\n"
+		+ "    F[\"stdout of one run\"] -->|\"Seek, ReadExactly\"| B[\"byte#91;#93;<br/>256 KB\"]\n"
+		+ "    B -->|\"Encoding.UTF8.GetString\"| S[\"one string<br/>512 KB\"]\n"
+		+ "    S -->|\"Split on newlines\"| L[\"a string per line<br/>about 512 KB\"]\n"
+		+ "    L -->|\"Reverse, Parse\"| J[\"the result line<br/>JsonDocument\"]\n"
+		+ "    J --> R[\"the reply text<br/>a few KB\"]\n"
+		+ "    classDef dropped stroke-dasharray: 5 5\n"
+		+ "    class B,S,L dropped\n";
+
+	public const string Class = "classDiagram\n  Order \"1\" --> \"*\" Line : holds\n  Order --> Order : replaces\n  Line --> Product : names\n";
+
+	public const string Er = "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE-ITEM : contains\n  CUSTOMER }|..|{ DELIVERY-ADDRESS : uses\n";
+
+	public const string Requirement =
+		"requirementDiagram\n  requirement r {\n    id: 1\n    text: the label stays readable\n  }\n  element e {\n    type: sim\n  }\n  element f {\n    type: word doc\n  }\n  e - satisfies -> r\n  f - verifies -> r\n";
+
+	public const string Block = "block-beta\n  columns 3\n  A space B\n  space space space\n  C space D\n  A -- \"to B\" --> B\n  A -- \"down\" --> C\n  C -- \"across to B\" --> B\n";
+
+	/// <summary>A C4 relation whose own line runs through its text.</summary>
+	public const string C4 = "C4Context\n  Person(a, \"Customer\")\n  System(b, \"Banking System\")\n  Person(c, \"Clerk\")\n  Rel(b, a, \"Sends statements to the customer\")\n  Rel(c, b, \"Uses\", \"HTTPS\")\n  Rel(a, c, \"Calls\")\n";
+
+	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
+	public static readonly (string Name, string Source)[] All =
+	[
+		("state-issue-269", Issue269),
+		("state-issue-269-dagre", Dagre + Issue269),
+		("state-multiple-self-loops", MultipleSelfLoops),
+		("state-multiple-self-loops-dagre", Dagre + MultipleSelfLoops),
+		("flowchart-issue-268", Issue268),
+		("flowchart-issue-268-dagre", Dagre + Issue268),
+		("class", Class),
+		("er", Er),
+		("requirement", Requirement),
+		("block", Block),
+		("c4", C4),
+	];
+}

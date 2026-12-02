@@ -367,11 +367,25 @@ internal static class FlowchartRenderer
 			WriteNode(svg, node, svgId, style, null, checkpoint);
 		}
 
+		// An opaque label box is drawn after every edge line, so no later line crosses it.
+		var labelsLast = style.EdgeLabelBackground is { Opaque: true };
 		foreach (var edge in drawing.Edges)
 		{
 			checkpoint.Check();
 			WriteEdge(svg, edge, svgId, style);
-			WriteEdgeLabel(svg, edge, style);
+			if (!labelsLast)
+			{
+				WriteEdgeLabel(svg, edge, style);
+			}
+		}
+
+		if (labelsLast)
+		{
+			foreach (var edge in drawing.Edges)
+			{
+				checkpoint.Check();
+				WriteEdgeLabel(svg, edge, style);
+			}
 		}
 
 		svg.EndElement();
@@ -395,6 +409,11 @@ internal static class FlowchartRenderer
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "inner");
 			svg.WriteAttribute("transform", Translate(-terminal.Label.Width / 2, -terminal.Label.Height / 2));
+			if (style.EdgeLabelBackground is { Opaque: true } opaque)
+			{
+				WriteLabelBox(svg, terminal.Label, opaque.Paint);
+			}
+
 			WriteText(svg, terminal.Label, style, "edgeLabel", FlowchartElk.TerminalFontSize);
 			svg.EndElement();
 			svg.EndElement();
@@ -419,11 +438,7 @@ internal static class FlowchartRenderer
 		{
 			for (var layer = 0; layer < html.Layers; layer++)
 			{
-				svg.StartElement("path");
-				svg.WriteAttribute("class", "labelBkg");
-				svg.WriteAttribute("d", $"M0,0H{label.Width}V{label.Height}H0Z");
-				Paint(svg, "fill", html.Paint);
-				svg.EndElement();
+				WriteLabelBox(svg, label, html.Paint);
 			}
 		}
 		else if (style.EdgeLabelBackground is { } background)
@@ -438,6 +453,16 @@ internal static class FlowchartRenderer
 
 		WriteText(svg, label, style, "edgeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	// A path, which the stylesheets' .edgeLabel rect rules do not match.
+	private static void WriteLabelBox(SvgWriter svg, FlowchartLabelBox label, string paint)
+	{
+		svg.StartElement("path");
+		svg.WriteAttribute("class", "labelBkg");
+		svg.WriteAttribute("d", $"M0,0H{label.Width}V{label.Height}H0Z");
+		Paint(svg, "fill", paint);
 		svg.EndElement();
 	}
 

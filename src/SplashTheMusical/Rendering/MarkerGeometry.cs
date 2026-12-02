@@ -303,7 +303,8 @@ internal readonly record struct MarkerEnds(double StartX, double StartY, double 
 		}
 	}
 
-	private ref struct Reader(ReadOnlySpan<char> text)
+	/// <summary>Reads the commands and numbers of path data, as SVG repeats a command before a number.</summary>
+	internal ref struct Reader(ReadOnlySpan<char> text)
 	{
 		private readonly ReadOnlySpan<char> _text = text;
 		private int _at;
