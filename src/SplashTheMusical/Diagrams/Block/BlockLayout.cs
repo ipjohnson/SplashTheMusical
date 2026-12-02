@@ -182,6 +182,11 @@ internal static class BlockLayoutStep
 			drawing.Edges.Add(dagre.PlacedEdge(flowEdge, drawn.GetValueOrDefault(startBlock), drawn.GetValueOrDefault(endBlock)));
 		}
 
+		if (context.Look.SeparateEdgeLabels)
+		{
+			FlowchartLabelSeparation.Apply(drawing, context.Checkpoint);
+		}
+
 		var bounds = drawing.Bounds();
 		if (bounds.IsEmpty)
 		{

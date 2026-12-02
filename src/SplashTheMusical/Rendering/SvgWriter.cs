@@ -200,6 +200,25 @@ public sealed class SvgWriter
 	{
 		var text = markup.Text.AsSpan();
 		var start = 0;
+		if (_holes is null && !svgId.AsSpan().ContainsAny(escapes) && Ascii.IsValid(svgId))
+		{
+			var length = text.Length + (markup.Holes.Length * svgId.Length);
+			var destination = _output.GetSpan(length);
+			var at = 0;
+			foreach (var offset in markup.Holes)
+			{
+				text[start..offset].CopyTo(destination[at..]);
+				at += offset - start;
+				Ascii.FromUtf16(svgId, destination[at..], out _);
+				at += svgId.Length;
+				start = offset;
+			}
+
+			text[start..].CopyTo(destination[at..]);
+			_output.Advance(length);
+			return;
+		}
+
 		foreach (var offset in markup.Holes)
 		{
 			Write(text[start..offset]);

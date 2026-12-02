@@ -4,8 +4,8 @@ using SplashTheMusical.Themes;
 namespace SplashTheMusical.Tests.Looks;
 
 /// <summary>
-/// A look for the tests, which no mermaid.js setting draws: its own theme, wider ranks in a flowchart, a serif font
-/// and a class <c>done</c>. The conformance project compiles this file too, for the same-picture test.
+/// A look for the tests, which no mermaid.js setting draws: its own theme, wider ranks in a flowchart, a serif font,
+/// a class <c>done</c>, and opaque and separate edge labels. The conformance project compiles this file too, for the same-picture test.
 /// </summary>
 public sealed class TestLook : IDiagramLook
 {
@@ -41,6 +41,8 @@ public sealed class TestLook : IDiagramLook
 	public IThemeProvider? Themes => TestThemes.Instance;
 
 	public IReadOnlyList<LookClass> Classes { get; } = [new LookClass("done", ["fill:" + DoneFill, "stroke:#1b5e20"])];
+
+	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true };
 
 	public static MermaidValue Mapping(params (string Key, MermaidValue Value)[] entries)
 	{

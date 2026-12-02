@@ -131,6 +131,11 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		var config = context.Config;
 		var flowchart = config.Flowchart;
+		if (context.Look.SeparateEdgeLabels)
+		{
+			FlowchartLabelSeparation.Apply(root, context.Checkpoint);
+		}
+
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)
 		{
@@ -190,7 +195,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		FlowchartRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles);
+		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles);
 	}
 
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>

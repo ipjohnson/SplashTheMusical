@@ -33,7 +33,7 @@ internal static class FlowchartRenderer
 		WriteMarkers(svg, svgId, style, ColoredMarkers(root), styles);
 		WriteRoot(svg, root, svgId, style, pictures, checkpoint);
 		svg.EndElement();
-		WriteLookDefs(svg, svgId, style);
+		WriteLookDefs(svg, svgId, style, styles);
 		if (title is not null)
 		{
 			svg.StartElement("text");
@@ -51,6 +51,19 @@ internal static class FlowchartRenderer
 	/// <c>insertLookDefs</c>: the drop shadows the looks' rules filter with, and the gradient they stroke with when the
 	/// theme's <c>useGradient</c> is on.
 	/// </summary>
+	/// <param name="styles">The styles of the render, which keep the definitions, or <c>null</c> to write them.</param>
+	private static void WriteLookDefs(SvgWriter svg, string svgId, FlowchartStyle style, MermaidStyles? styles)
+	{
+		if (styles is not null && svg.WritesFragments)
+		{
+			svg.WriteFragment(styles.LookDefinitions(style, static (writer, style) => WriteLookDefs(writer, CssSelector.SvgId, style)), svgId);
+		}
+		else
+		{
+			WriteLookDefs(svg, svgId, style);
+		}
+	}
+
 	private static void WriteLookDefs(SvgWriter svg, string svgId, FlowchartStyle style)
 	{
 		var flood = style.Theme?.Contains("dark", StringComparison.Ordinal) == true ? "#FFFFFF" : "#000000";
@@ -357,7 +370,7 @@ internal static class FlowchartRenderer
 	/// </summary>
 	public static void RenderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
 	{
-		WriteLookDefs(svg, svgId, style);
+		WriteLookDefs(svg, svgId, style, styles);
 		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing), styles);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
@@ -367,11 +380,25 @@ internal static class FlowchartRenderer
 			WriteNode(svg, node, svgId, style, null, checkpoint);
 		}
 
+		// An opaque label box is drawn after every edge line, so no later line crosses it.
+		var labelsLast = style.EdgeLabelBackground is { Opaque: true };
 		foreach (var edge in drawing.Edges)
 		{
 			checkpoint.Check();
 			WriteEdge(svg, edge, svgId, style);
-			WriteEdgeLabel(svg, edge, style);
+			if (!labelsLast)
+			{
+				WriteEdgeLabel(svg, edge, style);
+			}
+		}
+
+		if (labelsLast)
+		{
+			foreach (var edge in drawing.Edges)
+			{
+				checkpoint.Check();
+				WriteEdgeLabel(svg, edge, style);
+			}
 		}
 
 		svg.EndElement();
@@ -395,6 +422,11 @@ internal static class FlowchartRenderer
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "inner");
 			svg.WriteAttribute("transform", Translate(-terminal.Label.Width / 2, -terminal.Label.Height / 2));
+			if (style.EdgeLabelBackground is { Opaque: true } opaque)
+			{
+				WriteLabelBox(svg, terminal.Label, opaque.Paint);
+			}
+
 			WriteText(svg, terminal.Label, style, "edgeLabel", FlowchartElk.TerminalFontSize);
 			svg.EndElement();
 			svg.EndElement();
@@ -408,22 +440,18 @@ internal static class FlowchartRenderer
 			return;
 		}
 
-		svg.StartElement("g");
-		svg.WriteAttribute("class", WithStyleClass("edgeLabel", edge.LabelStyleClass));
-		svg.WriteAttribute("transform", Translate(edge.LabelX, edge.LabelY));
-		svg.StartElement("g");
-		svg.WriteAttribute("class", "label");
-		svg.WriteAttribute("data-id", edge.Id);
-		svg.WriteAttribute("transform", Translate(-label.Width / 2, -label.Height / 2));
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, WithStyleClass("edgeLabel", edge.LabelStyleClass));
+		svg.WriteAttribute(SvgName.Transform, Translate(edge.LabelX, edge.LabelY));
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "label");
+		svg.WriteAttribute(SvgName.DataId, edge.Id);
+		svg.WriteAttribute(SvgName.Transform, Translate(-label.Width / 2, -label.Height / 2));
 		if (style.EdgeLabelBackground is { Html: true } html)
 		{
 			for (var layer = 0; layer < html.Layers; layer++)
 			{
-				svg.StartElement("path");
-				svg.WriteAttribute("class", "labelBkg");
-				svg.WriteAttribute("d", $"M0,0H{label.Width}V{label.Height}H0Z");
-				Paint(svg, "fill", html.Paint);
-				svg.EndElement();
+				WriteLabelBox(svg, label, html.Paint);
 			}
 		}
 		else if (style.EdgeLabelBackground is { } background)
@@ -438,6 +466,16 @@ internal static class FlowchartRenderer
 
 		WriteText(svg, label, style, "edgeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	// A path, which the stylesheets' .edgeLabel rect rules do not match.
+	private static void WriteLabelBox(SvgWriter svg, FlowchartLabelBox label, string paint)
+	{
+		svg.StartElement("path");
+		svg.WriteAttribute("class", "labelBkg");
+		svg.WriteAttribute("d", $"M0,0H{label.Width}V{label.Height}H0Z");
+		Paint(svg, "fill", paint);
 		svg.EndElement();
 	}
 
@@ -545,18 +583,18 @@ internal static class FlowchartRenderer
 			return;
 		}
 
-		svg.StartElement("path");
-		svg.WriteAttribute("d", edge.PathData);
-		svg.WriteAttribute("id", $"{svgId}-{edge.Id}");
-		svg.WriteAttribute("class", WithStyleClass(edge.Classes, edge.StyleClass));
-		svg.WriteAttribute("fill", "none");
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, edge.PathData);
+		svg.WriteAttribute(SvgName.Id, $"{svgId}-{edge.Id}");
+		svg.WriteAttribute(SvgName.Class, WithStyleClass(edge.Classes, edge.StyleClass));
+		svg.WriteAttribute(SvgName.Fill, "none");
 		if (edge.Invisible)
 		{
 			svg.WriteAttribute("stroke-width", 0);
 		}
 		else
 		{
-			Paint(svg, "stroke", style.LineColor);
+			Paint(svg, SvgName.Stroke, style.LineColor);
 			svg.WriteAttribute("stroke-width", edge.Thick ? 3.5 : 1);
 			if (edge.Classes.Contains("edge-pattern-dotted", StringComparison.Ordinal))
 			{
@@ -566,8 +604,8 @@ internal static class FlowchartRenderer
 
 		svg.WriteAttribute("data-edge", "true");
 		svg.WriteAttribute("data-et", "edge");
-		svg.WriteAttribute("data-id", edge.Id);
-		svg.WriteAttribute("data-look", style.Look);
+		svg.WriteAttribute(SvgName.DataId, edge.Id);
+		svg.WriteAttribute(SvgName.DataLook, style.Look);
 		if (edge.MarkerStart is { } start)
 		{
 			WriteChecked(svg, "marker-start", "url(#" + start + ")");
@@ -599,13 +637,13 @@ internal static class FlowchartRenderer
 			return;
 		}
 
-		svg.StartElement("g");
-		svg.WriteAttribute("class", WithStyleClass(node.Classes, node.StyleClass));
-		svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
-		svg.WriteAttribute("data-id", node.Id);
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, WithStyleClass(node.Classes, node.StyleClass));
+		svg.WriteAttribute(SvgName.Id, $"{svgId}-{node.DomId}");
+		svg.WriteAttribute(SvgName.DataId, node.Id);
 		if (!node.Linked)
 		{
-			svg.WriteAttribute("data-look", style.Look);
+			svg.WriteAttribute(SvgName.DataLook, style.Look);
 		}
 
 		if (node.ColorId is { } colorId)
@@ -613,7 +651,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("data-color-id", colorId);
 		}
 
-		svg.WriteAttribute("transform", Translate(node.X, node.Y));
+		svg.WriteAttribute(SvgName.Transform, Translate(node.X, node.Y));
 		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
 			WriteShapeElement(svg, geometry.Elements[i], style);
@@ -621,13 +659,13 @@ internal static class FlowchartRenderer
 
 		if (node.Labels is { } labels)
 		{
-			svg.StartElement("g");
-			svg.WriteAttribute("class", "label");
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "label");
 			for (var i = 0; i < labels.Count; i++)
 			{
 				var (box, x, y) = labels[i];
-				svg.StartElement("g");
-				svg.WriteAttribute("transform", Translate(x, y));
+				svg.StartElement(SvgName.G);
+				svg.WriteAttribute(SvgName.Transform, Translate(x, y));
 				WriteText(svg, box, style, "nodeLabel");
 				svg.EndElement();
 			}
@@ -636,9 +674,9 @@ internal static class FlowchartRenderer
 		}
 		else if (node.Label is { HasText: true } label)
 		{
-			svg.StartElement("g");
-			svg.WriteAttribute("class", "label");
-			svg.WriteAttribute("transform", Translate(geometry.LabelTranslate.X, geometry.LabelTranslate.Y));
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "label");
+			svg.WriteAttribute(SvgName.Transform, Translate(geometry.LabelTranslate.X, geometry.LabelTranslate.Y));
 			WriteText(svg, label, style, "nodeLabel");
 			svg.EndElement();
 		}
@@ -656,11 +694,11 @@ internal static class FlowchartRenderer
 		switch (element.Kind)
 		{
 			case ShapeElementKind.Rect:
-				svg.StartElement("rect");
-				svg.WriteAttribute("x", element.X);
-				svg.WriteAttribute("y", element.Y);
-				svg.WriteAttribute("width", element.Width);
-				svg.WriteAttribute("height", element.Height);
+				svg.StartElement(SvgName.Rect);
+				svg.WriteAttribute(SvgName.X, element.X);
+				svg.WriteAttribute(SvgName.Y, element.Y);
+				svg.WriteAttribute(SvgName.Width, element.Width);
+				svg.WriteAttribute(SvgName.Height, element.Height);
 				if (element.Rx != 0)
 				{
 					svg.WriteAttribute("rx", element.Rx);
@@ -673,8 +711,8 @@ internal static class FlowchartRenderer
 				svg.WriteAttribute("points", new SvgPoints(element.Points!));
 				break;
 			case ShapeElementKind.Path:
-				svg.StartElement("path");
-				svg.WriteAttribute("d", element.PathData!);
+				svg.StartElement(SvgName.Path);
+				svg.WriteAttribute(SvgName.D, element.PathData!);
 				break;
 			case ShapeElementKind.Circle:
 				svg.StartElement("circle");
@@ -710,24 +748,24 @@ internal static class FlowchartRenderer
 
 		if (element.Class is { } cls)
 		{
-			svg.WriteAttribute("class", cls);
+			svg.WriteAttribute(SvgName.Class, cls);
 		}
 
 		if (element.Translate is { } translate)
 		{
-			svg.WriteAttribute("transform", Translate(translate.X, translate.Y));
+			svg.WriteAttribute(SvgName.Transform, Translate(translate.X, translate.Y));
 		}
 
 		if (element.Kind is not ShapeElementKind.Group and not ShapeElementKind.Text)
 		{
 			if (!Sets(element, "fill"))
 			{
-				Paint(svg, "fill", style.NodeFill);
+				Paint(svg, SvgName.Fill, style.NodeFill);
 			}
 
 			if (!Sets(element, "stroke"))
 			{
-				Paint(svg, "stroke", style.NodeStroke);
+				Paint(svg, SvgName.Stroke, style.NodeStroke);
 			}
 		}
 
@@ -765,14 +803,14 @@ internal static class FlowchartRenderer
 		}
 
 		var size = fontSize ?? style.FontSize;
-		svg.StartElement("text");
-		svg.WriteAttribute("class", cls);
-		svg.WriteAttribute("text-anchor", label.AlignStart ? "start" : "middle");
-		svg.WriteAttribute("font-size", size);
-		Paint(svg, "fill", style.TextColor);
+		svg.StartElement(SvgName.TextElement);
+		svg.WriteAttribute(SvgName.Class, cls);
+		svg.WriteAttribute(SvgName.TextAnchor, label.AlignStart ? "start" : "middle");
+		svg.WriteAttribute(SvgName.FontSize, size);
+		Paint(svg, SvgName.Fill, style.TextColor);
 
 		// A classDef's ".class>*" rule strokes the label's group, which mermaid.js's HTML label ignores and SVG text would inherit.
-		svg.WriteAttribute("stroke", "none");
+		svg.WriteAttribute(SvgName.Stroke, "none");
 		var baseline = (label.LineHeight / 2) + (size * 0.35);
 		for (var i = 0; i < label.Lines.Count; i++)
 		{
@@ -780,11 +818,11 @@ internal static class FlowchartRenderer
 			for (var j = 0; j < line.Count; j++)
 			{
 				var run = line[j];
-				svg.StartElement("tspan");
+				svg.StartElement(SvgName.Tspan);
 				if (j == 0)
 				{
-					svg.WriteAttribute("x", label.AlignStart ? 0 : label.Width / 2);
-					svg.WriteAttribute("y", (i * label.LineHeight) + baseline);
+					svg.WriteAttribute(SvgName.X, label.AlignStart ? 0 : label.Width / 2);
+					svg.WriteAttribute(SvgName.Y, (i * label.LineHeight) + baseline);
 				}
 
 				if (run.Bold)
@@ -825,7 +863,9 @@ internal static class FlowchartRenderer
 
 	private static string WithStyleClass(string classes, string? styleClass) => styleClass is null ? classes : classes + " " + styleClass;
 
-	private static void Paint(SvgWriter svg, string name, string? value)
+	private static void Paint(SvgWriter svg, string name, string? value) => Paint(svg, SvgName.Of(name), value);
+
+	private static void Paint(SvgWriter svg, SvgName name, string? value)
 	{
 		if (value is not null && SvgValues.IsAllowedPaint(value))
 		{
@@ -836,9 +876,10 @@ internal static class FlowchartRenderer
 	/// <summary>Writes an attribute the writer allows with a value its grammar allows, and leaves out any other.</summary>
 	private static void WriteChecked(SvgWriter svg, string name, string value)
 	{
-		if ((SvgValues.WriterAttributes.Contains(name) || SvgValues.IsDataOrAriaName(name)) && SvgValues.IsAllowedValue(name, value))
+		var svgName = SvgName.Of(name);
+		if ((svgName.IsWriterAttribute || svgName.IsDataOrAria) && SvgValues.IsAllowedValue(svgName.Grammar, value))
 		{
-			svg.WriteAttribute(name, value);
+			svg.WriteAttribute(svgName, value);
 		}
 	}
 

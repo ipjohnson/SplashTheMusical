@@ -1,4 +1,6 @@
+using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -148,9 +150,64 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 /// </summary>
 internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 {
+	/// <summary>
+	/// Whether the box is <see cref="LookOptions.OpaqueEdgeLabels"/>'s: one <c>path</c> of an opaque colour behind every
+	/// edge label, terminal labels too, drawn after every edge line.
+	/// </summary>
+	public bool Opaque { get; init; }
+
 	/// <summary>The background of a label mode, or <c>null</c> when the paint is.</summary>
 	public static EdgeLabelBackground? Of(string? html, string? svg, bool htmlLabels, int htmlLayers = 1) =>
 		(htmlLabels ? html : svg) is { } paint ? new EdgeLabelBackground(paint, htmlLabels, htmlLabels ? htmlLayers : 1) : null;
+
+	/// <summary>
+	/// <paramref name="style"/> in the look of <paramref name="context"/>: with <see cref="LookOptions.OpaqueEdgeLabels"/>
+	/// on, its box is <see cref="Opaque"/>, in the colour of its own box, or else of the theme's
+	/// <c>edgeLabelBackground</c>, laid over the theme's <c>background</c>.
+	/// </summary>
+	public static FlowchartStyle InLook(FlowchartStyle style, DiagramRenderContext context)
+	{
+		if (!context.Look.OpaqueEdgeLabels)
+		{
+			return style;
+		}
+
+		return style with
+		{
+			EdgeLabelBackground = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), Html: true) { Opaque = true },
+		};
+	}
+
+	/// <summary>
+	/// The hex colour of an opaque label box: <paramref name="paint"/>, or else the theme's <c>edgeLabelBackground</c>,
+	/// laid over the theme's <c>background</c>.
+	/// </summary>
+	public static string OpaquePaint(MermaidConfig config, string? paint)
+	{
+		var under = Over(Theme(config, "background"), 255, 255, 255);
+		paint ??= Theme(config, "edgeLabelBackground");
+		var color = paint is null ? under : Over(paint, under.R, under.G, under.B);
+		return $"#{color.R:x2}{color.G:x2}{color.B:x2}";
+	}
+
+	// The colour laid over (r, g, b), as a browser paints it, or (r, g, b) for a colour khroma does not read.
+	private static (byte R, byte G, byte B) Over(string? color, byte r, byte g, byte b)
+	{
+		if (color is null || !Themes.Khroma.TryRgba(color, out var cr, out var cg, out var cb, out var alpha))
+		{
+			return (r, g, b);
+		}
+
+		alpha = Math.Clamp(alpha, 0, 1);
+		static byte Mix(double top, byte under, double alpha) => (byte)Math.Clamp(Math.Round((top * alpha) + (under * (1 - alpha))), 0, 255);
+		return (Mix(cr, r, alpha), Mix(cg, g, alpha), Mix(cb, b, alpha));
+	}
+
+	private static string? Theme(MermaidConfig config, string name) =>
+		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables
+		&& variables.Entries.TryGetValue(name, out var value) && value.Kind == MermaidValueKind.String
+			? value.String
+			: null;
 }
 
 /// <summary><c>insertTitle</c>'s text: the front matter title, centred over the drawing, with the diagram's title class.</summary>
@@ -345,14 +402,14 @@ internal sealed class FlowchartEdgeDrawing
 
 	public FlowchartLabelBox? Label { get; init; }
 
-	/// <summary>The centre of the label.</summary>
-	public double LabelX { get; init; }
+	/// <summary>The centre of the label, which <see cref="FlowchartLabelSeparation"/> can move.</summary>
+	public double LabelX { get; set; }
 
 	/// <inheritdoc cref="LabelX"/>
-	public double LabelY { get; init; }
+	public double LabelY { get; set; }
 
 	/// <summary>The labels at the edge's ends, such as a class relation's cardinalities, in <c>insertEdgeLabel</c>'s order.</summary>
-	public IReadOnlyList<FlowchartTerminalLabel> Terminals { get; init; } = [];
+	public IReadOnlyList<FlowchartTerminalLabel> Terminals { get; set; } = [];
 }
 
 /// <summary>A label at an edge's end, centred on <see cref="X"/> and <see cref="Y"/>, in the <c>.edgeTerminals</c> font size.</summary>

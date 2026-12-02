@@ -45,6 +45,7 @@ fuzz-5eed1d5daeac0e9f	L1
 fuzz-5eed1d5daeac0e9f	L2
 fuzz-84b5d01ea030dd20	L3
 fuzz-b2a4be051b4d2640	L3
+issue-269-self-transition	L3
 mermaider-agentdriver-ledger-5	L3
 mermaider-compat-state-failure-retry	L3
 mermaider-compat-state-multiple-end-states	L3
@@ -61,8 +62,6 @@ parser-statediagram-v2-016	L3
 parser-statediagram-v2-019	L3
 parser-statediagram-v2-027	L3
 parser-statediagram-v2-028	L3
-bug #269
-issue-269-self-transition	L3
 bug #332
 fuzz-38057d84ad5666ec	L0
 fuzz-38057d84ad5666ec	L1

@@ -43,6 +43,6 @@ public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDi
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.RenderBlock(layout.Root, layout.Style, svg, context.SvgId, context.Checkpoint, context.Styles);
+		Flowchart.FlowchartRenderer.RenderBlock(layout.Root, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, context.Styles);
 	}
 }

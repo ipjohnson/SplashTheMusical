@@ -194,6 +194,9 @@ sealed class CalmLook : IDiagramLook
 	public MermaidValue? ConfigDefaults { get; } = /* theme, fontFamily, flowchart.rankSpacing, ... */;
 
 	public IReadOnlyList<LookClass> Classes { get; } = [new LookClass("done", ["fill:#2e7d32", "stroke:#1b5e20"])];
+
+	// Opaque boxes behind edge labels, and no edge label on another label or a node.
+	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true };
 }
 
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new CalmLook()]);

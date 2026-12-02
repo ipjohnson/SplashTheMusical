@@ -61,6 +61,40 @@ Reuse what is shared rather than copy it:
   `src/SplashTheMusical.Layout/Markers/EdgeMarkers.cs`. Types that compute positions in their renderer upstream, such
   as pie or gantt, port that arithmetic into their layout step and use no engine.
 
+## Both SVG outputs and every look
+
+A host draws every type in either `SvgOutput`, the stylesheet output or the attribute output, and in any
+`IDiagramLook` it names. [looks-and-svg-writers.md](looks-and-svg-writers.md) is the design. A type gets both outputs
+and every look with no code of its own when its module keeps these rules:
+
+- **Write only through `SvgWriter`.** In the attribute output the writer resolves the cascade into presentation
+  attributes, draws each `marker` at the ends of the paths that name it and folds the baseline attributes into `y`.
+  It does that only for what passes through it. An element or attribute the renderer needs goes in
+  `SvgValues.Elements` and `SvgValues.Attributes`, and in `AttributeOutputElements` and `AttributeOutputAttributes`
+  only when flutter_svg 2.3.0 draws it, which `mise run flutter-probe` shows.
+- **Draw arrowheads and text as the writer reads them.** An arrowhead is a `marker` that a `path`, `line` or
+  `polyline` names with `marker-start` or `marker-end`, never `marker-mid`, on path data of the commands M, L, H, V,
+  C, Q, A and Z. Text is `text` and `tspan` with the baseline attributes mermaid.js writes. A `tspan` inside a `tspan`
+  carries no style of its own.
+- **Take colours from theme variables and rules.** A colour comes from `MermaidConfig.ThemeVariables` or from a
+  `CssRule` of the type's `IDiagramStyles`, never from a literal in the renderer, so a look's theme and rules reach
+  it. A colour mermaid.js's styles write as a literal goes in a rule.
+- **Read spacing and fonts from the config.** Spacing, padding, font sizes and the font family come from
+  `MermaidConfig`, where a look's `ConfigDefaults` sit under the site config. A look that wants wider ranks sets the
+  type's config key, and the module reads it as it reads a site config's.
+- **Read options from `DiagramRenderContext.Look`, and never read a look's name.** Nothing in a module branches on
+  `IDiagramLook.Name`, `MermaidOptions.Look` or `RenderOptions.Look`. What a look needs that no config key or rule can
+  say becomes a property of `LookOptions`, off in `LookOptions.Default`, which the renderer or layout reads.
+  `LookOptions.OpaqueEdgeLabels` and `SeparateEdgeLabels` are the examples: the graph types read them through
+  `EdgeLabelBackground.InLook` and `FlowchartLabelSeparation.Apply`. An option is off in the mermaid.js look, so the
+  corpus does not change.
+- **Add the type's cases to the same-picture test.** `mise run same-picture`, which CI's `l4` job runs, draws both
+  outputs of every accepted corpus case and fails under 0.99, so the type's corpus cases are in it once mermaid.js
+  accepts them. A case that cannot reach 0.99 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause
+  and issue. Add a case of the type to `LookCases` in `tests/SplashTheMusical.Tests/Looks/LookCases.cs`, which
+  `LookSvgsTests` draws in `TestLook` for `mise run same-picture-looks`, and 20 accepted cases to
+  `tools/flutter-svg-probe/cases.txt`.
+
 ## Following the grammar
 
 Each parser source starts with one line per upstream grammar file it implements, with the path in mermaid-js/mermaid:
@@ -236,6 +270,7 @@ flowchart.
 - The <type> cases pass on the native AOT conformance runner.
 - The benchmark run measures a small, a medium and a large <type>, and where Mermaider has a <type> parse row, parse time and allocation are no worse than it.
 - The <type> parser uses no `Regex` and allocates only the model, which an allocation test shows.
+- The attribute output of every accepted <type> case, and of the <type> case of `LookCases` in the test look, draws the same picture as the stylesheet output.
 ```
 
 How each line is checked, and how flowchart met it:
@@ -251,6 +286,7 @@ How each line is checked, and how flowchart met it:
 | Native AOT | CI's AOT runner and `mise run conformance-aot` | Same results under JIT and AOT |
 | Benchmarks | `StmBenchmarks.Measured`, `docs/benchmarks/stm.md` after the merge, and `BudgetTests` | Small, medium and large parse and render rows under the Mermaider baseline, or listed in `docs/benchmarks/over-budget.txt` |
 | No regex, model only | `AssemblyReferenceTests` and the type's allocation test | `FlowchartAllocationTests` |
+| Both outputs, every look | `mise run same-picture` and `mise run same-picture-looks`, which CI's `l4` job runs | Every accepted case scores 0.99 or more, or is in `tools/oracle/same-picture-exceptions.txt`, and the test look's diagrams score 0.99 or more |
 
 ## Shared files
 
@@ -292,8 +328,9 @@ The plan now says each of these. They are listed here so a type issue does not f
   back over tokens it has only looked at, never re-lexing and never undoing model state.
 - **Static tables.** Tables are `FrozenSet` and `FrozenDictionary` values built once per process. Only the generated
   font tables are `ReadOnlySpan<byte>` data.
-- **Stylesheets.** The stylesheet is built per render, not cached. Source styles are rules on `stm-style-N` classes,
-  because `SvgWriter` writes no `style` attribute.
+- **Stylesheets.** The part of the stylesheet that depends on the config alone is kept by `MermaidStyles` per
+  `MermaidStyleKey`, and the diagram's classes and element rules are added per render. Source styles are rules on
+  `stm-style-N` classes, because `SvgWriter` writes no `style` attribute.
 - **L4.** The ledger holds L0 to L3. L4 outcomes are committed in `corpus/l4/<type>.txt`.
 - **Budget.** `BudgetTests` and CI's `budget` job gate parse and render time and allocation against Mermaider, and the
   attribute output against the stylesheet output. Layout and write are measured only.

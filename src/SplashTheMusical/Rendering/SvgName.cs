@@ -13,6 +13,27 @@ internal sealed class SvgName
 {
 	private static readonly FrozenDictionary<string, SvgName> Known = Build();
 
+	// The names a renderer writes for each element, which it passes as these instead of looking each one up.
+	public static readonly SvgName G = Known["g"];
+	public static readonly SvgName TextElement = Known["text"];
+	public static readonly SvgName Tspan = Known["tspan"];
+	public static readonly SvgName Path = Known["path"];
+	public static readonly SvgName Rect = Known["rect"];
+	public static readonly SvgName Class = Known["class"];
+	public static readonly SvgName Id = Known["id"];
+	public static readonly SvgName Transform = Known["transform"];
+	public static readonly SvgName X = Known["x"];
+	public static readonly SvgName Y = Known["y"];
+	public static readonly SvgName Width = Known["width"];
+	public static readonly SvgName Height = Known["height"];
+	public static readonly SvgName D = Known["d"];
+	public static readonly SvgName Fill = Known["fill"];
+	public static readonly SvgName Stroke = Known["stroke"];
+	public static readonly SvgName TextAnchor = Known["text-anchor"];
+	public static readonly SvgName FontSize = Known["font-size"];
+	public static readonly SvgName DataId = Known["data-id"];
+	public static readonly SvgName DataLook = Known["data-look"];
+
 	private SvgName(string text)
 	{
 		Text = text;

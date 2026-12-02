@@ -21,7 +21,11 @@ internal static class C4Renderer
 {
 	/// <summary>Writes the layout. The checkpoint is checked before each shape, boundary and relationship.</summary>
 	/// <param name="styles">The styles of the render, which keep its markers, or <c>null</c> to write them.</param>
-	public static void Render(C4Layout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
+	/// <param name="labelBox">
+	/// With <see cref="Looks.LookOptions.OpaqueEdgeLabels"/>, the colour of the box behind each line of a relation's text
+	/// and the measurer that sizes it. The texts then follow every relation's line. <c>null</c> draws them as mermaid.js does.
+	/// </param>
+	public static void Render(C4Layout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, (string Paint, Text.ITextMeasurer Measurer)? labelBox = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -51,7 +55,20 @@ internal static class C4Renderer
 		foreach (var rel in layout.Rels)
 		{
 			checkpoint.Check();
-			WriteRel(svg, rel, svgId);
+			WriteRel(svg, rel, svgId, labelBox is null);
+		}
+
+		if (labelBox is var (paint, measurer))
+		{
+			foreach (var rel in layout.Rels)
+			{
+				checkpoint.Check();
+				foreach (var text in rel.Texts)
+				{
+					WriteLabelBox(svg, text, paint, measurer);
+					WriteLine(svg, text);
+				}
+			}
 		}
 
 		svg.EndElement();
@@ -251,7 +268,7 @@ internal static class C4Renderer
 	/// <c>svgDraw.drawRels</c>: the first relation as a <c>line</c> and the others as a quadratic <c>path</c>, each followed
 	/// by its texts.
 	/// </summary>
-	private static void WriteRel(SvgWriter svg, C4RelDrawing rel, string svgId)
+	private static void WriteRel(SvgWriter svg, C4RelDrawing rel, string svgId, bool texts)
 	{
 		if (rel.IsLine)
 		{
@@ -284,10 +301,32 @@ internal static class C4Renderer
 		}
 
 		svg.EndElement();
+		if (!texts)
+		{
+			return;
+		}
+
 		foreach (var text in rel.Texts)
 		{
 			WriteLine(svg, text);
 		}
+	}
+
+	// The box of a line of text, centred on its x and on its middle, as WriteLine's baselines put it.
+	private static void WriteLabelBox(SvgWriter svg, C4TextLine line, string paint, Text.ITextMeasurer measurer)
+	{
+		if (line.Text.Length == 0)
+		{
+			return;
+		}
+
+		var metrics = measurer.Measure(line.Text, line.Font);
+		var height = metrics.Ascent + metrics.Descent;
+		var (x, y) = (line.X - (metrics.Width / 2), line.Y + line.Dy - (height / 2));
+		svg.StartElement("path");
+		svg.WriteAttribute("d", $"M{x},{y}H{x + metrics.Width}V{y + height}H{x}Z");
+		Paint(svg, "fill", paint);
+		svg.EndElement();
 	}
 
 	/// <summary><c>byTspan</c>'s text of one line.</summary>

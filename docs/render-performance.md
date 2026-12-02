@@ -1101,9 +1101,8 @@ the runtime's perf map, showed where that cost the most:
   power of ten is at most 22 as one multiplication or division of exact doubles, which rounds as `double.Parse` does.
   `JsNumberParseTests` holds it to `double.Parse`.
 - `JsNumber.Format` went through .NET's `"R"` digits, Grisu3 and a parse of the exponent for every coordinate, about
-  a fifth of a render under both. A value that is an integer of at most 2^50 divided by 10^k, for the smallest k up to
-  15, has only one such integer that reads back, so its digits are the shortest and are written directly. `JsNumberTests`
-  holds both copies to the `"R"` path on random doubles and on decimals and their neighbours.
+  a fifth of a render under both. `JsNumber.TryFormatDecimal` writes a short decimal directly, and `JsNumberTests`
+  holds it to `FormatShortest`, the `"R"` path.
 - `span.StartsWith(text, StringComparison.Ordinal)` switches on the comparison, so ILC does not inline it and the
   comparison with a constant is never unrolled. Without the profile, the lexers of block diagrams spent 24% of a parse
   in `StartsWith` and `SequenceEqual`. The lexers call `MemoryExtensions.StartsWith<T>`, the same ordinal comparison.

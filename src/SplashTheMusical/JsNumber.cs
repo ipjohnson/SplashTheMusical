@@ -32,45 +32,47 @@ internal static class JsNumber
 			return Copy("0", destination);
 		}
 
-		return TryFormatScaled(value, destination, out var written) ? written : FormatRoundTrip(value, destination);
+		return TryFormatDecimal(value, destination) is var written and > 0 ? written : FormatShortest(value, destination);
 	}
 
-	// An integer of at most 2^50 divided by an exact power of ten: one unit of the integer is wider than the values that
-	// read back as the double, so only one integer at the smallest such power reads back, and its digits are the
-	// shortest. From 1e-6 up, JavaScript writes such a value without an exponent.
-	private const double ScaledLimit = 1L << 50;
+	/// <summary>The powers of ten <see cref="TryFormatDecimal"/> scales by, each exact as a double.</summary>
+	private static readonly double[] Scales = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8];
 
-	// Arrays, not spans of constants: an unoptimized build allocates for each RuntimeHelpers.CreateSpan.
-	private static readonly double[] PowersOfTen = [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15];
+	private static readonly long[] LongScales = [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000];
 
-	private static readonly long[] IntegerPowersOfTen =
-	[
-		1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000, 10_000_000_000,
-		100_000_000_000, 1_000_000_000_000, 10_000_000_000_000, 100_000_000_000_000, 1_000_000_000_000_000,
-	];
-
-	private static bool TryFormatScaled(double value, Span<char> destination, out int written)
+	/// <summary>
+	/// Writes a value that is the double nearest to m / 10^k, with m an integer under 10^15 and k at most 8, and returns
+	/// the count written, or returns 0 for any other value. Such a decimal has at most 15 significant digits, and two
+	/// decimals of at most 15 digits are never the same double, so it is the shortest that round-trips. A value of at
+	/// least 10^-6 and under 10^15 is one JavaScript writes without an exponent.
+	/// </summary>
+	private static int TryFormatDecimal(double value, Span<char> destination)
 	{
-		written = 0;
 		var magnitude = Math.Abs(value);
-		if (!(magnitude >= 1e-6 && magnitude < ScaledLimit))
+		if (!(magnitude >= 1e-6 && magnitude < 1e15))
 		{
-			return false;
+			return 0;
 		}
 
-		var powers = PowersOfTen;
-		for (var scale = 0; scale < powers.Length; scale++)
+		for (var k = 0; k < Scales.Length; k++)
 		{
-			var scaled = magnitude * powers[scale];
-			if (scaled >= ScaledLimit)
+			var scaled = magnitude * Scales[k];
+			if (scaled >= 1e15)
 			{
-				return false;
+				return 0;
 			}
 
-			var integer = Math.Round(scaled);
-			if (integer / powers[scale] != magnitude)
+			if (scaled != Math.Floor(scaled) || scaled / Scales[k] != magnitude)
 			{
 				continue;
+			}
+
+			var m = (long)scaled;
+			var decimals = k;
+			while (decimals > 0 && m % 10 == 0)
+			{
+				m /= 10;
+				decimals--;
 			}
 
 			var at = 0;
@@ -79,32 +81,34 @@ internal static class JsNumber
 				destination[at++] = '-';
 			}
 
-			var digits = (long)integer;
-			var unit = IntegerPowersOfTen[scale];
-			(digits / unit).TryFormat(destination[at..], out var whole, provider: CultureInfo.InvariantCulture);
-			at += whole;
-			if (scale > 0)
+			var scale = LongScales[decimals];
+			var whole = m / scale;
+			whole.TryFormat(destination[at..], out var written, provider: CultureInfo.InvariantCulture);
+			at += written;
+			if (decimals == 0)
 			{
-				destination[at++] = '.';
-				var fraction = digits % unit;
-				for (var place = at + scale - 1; place >= at; place--)
-				{
-					destination[place] = (char)('0' + (fraction % 10));
-					fraction /= 10;
-				}
-
-				at += scale;
+				return at;
 			}
 
-			written = at;
-			return true;
+			destination[at++] = '.';
+			var fraction = m - (whole * scale);
+			for (var i = decimals - 1; i >= 0; i--)
+			{
+				destination[at + i] = (char)('0' + (fraction % 10));
+				fraction /= 10;
+			}
+
+			return at + decimals;
 		}
 
-		return false;
+		return 0;
 	}
 
-	/// <summary><see cref="Format"/> through .NET's round-trip digits, for any finite value other than zero.</summary>
-	internal static int FormatRoundTrip(double value, Span<char> destination)
+	/// <summary>
+	/// <see cref="Format"/> through .NET's shortest round-trip digits, for a finite value other than 0. It is internal so
+	/// that a test can hold <see cref="TryFormatDecimal"/> to it.
+	/// </summary>
+	internal static int FormatShortest(double value, Span<char> destination)
 	{
 		// .NET's "R" gives the shortest round-trip digits, in its own layout, such as 1E+21 or 1E-07.
 		Span<char> buffer = stackalloc char[MaxLength];

@@ -27,11 +27,25 @@ public static class ParityReport
 		+ "`corpus/`. `mise run parity` writes them. The\n"
 		+ "[parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows every type's row\n"
 		+ "and adds them up, which `tools/site/parity.mjs` does.\n\n"
+		+ "Each level compares one thing STM gives with what mermaid.js gives for the same case:\n\n"
+		+ "| Level | What it checks | Bar |\n"
+		+ "|---|---|---|\n"
+		+ "| L0 Acceptance | STM accepts and refuses the same sources as mermaid.js. | Exact |\n"
+		+ "| L1 Model | STM parses the same nodes, edges, labels and options. | Exact |\n"
+		+ "| L2 Structure | STM draws the same elements, shapes, markers and labels. | Exact |\n"
+		+ "| L3 Geometry | STM's boxes are in the same order, rank and place, at about the same size. | The type's tolerance. By default the canvas is within 5%, each box overlaps its counterpart by at least 80%, and STM has no overlap that mermaid.js does not have. |\n"
+		+ "| L4 Visual | A raster of STM's SVG looks like mermaid.js's, both drawn in the same Chromium. | Structural similarity of at least the type's threshold, 0.90 by default. A force-directed type is report-only, and its scores are not judged. |\n\n"
+		+ "The last three columns count the entries of the type's ledger, one per case and level where STM differs:\n\n"
+		+ "| Column | What it counts |\n"
+		+ "|---|---|\n"
+		+ "| bug | Differences that are bugs, each under an issue. |\n"
+		+ "| by-design | Differences STM makes on purpose. |\n"
+		+ "| out-of-scope | Differences in what STM does not support. |\n\n"
 		+ "A level's rate is the cases that pass it out of the cases it applies to. L1 to L4 do not apply to a case that both\n"
-		+ "mermaid.js and STM refuse. Section 7 of [the parity plan](docs/mermaid-parity-plan.md) describes the levels,\n"
-		+ "[the tolerances README](corpus/tolerances/README.md) the L3 and L4 tolerances, and\n"
+		+ "mermaid.js and STM refuse. Section 7 of [the parity plan](docs/mermaid-parity-plan.md) describes the levels in\n"
+		+ "detail, [the tolerances README](corpus/tolerances/README.md) the L3 and L4 tolerances, and\n"
 		+ "[the ledger README](corpus/ledger/README.md) the categories of the ledger counts. L4 comes from `corpus/l4`,\n"
-		+ "which `mise run raster` writes with Node, and a report-only type's L4 scores are not judged.\n";
+		+ "which `mise run raster` writes with Node.\n";
 
 	/// <summary>The folder <c>mise run parity</c> writes, which the site's parity page reads.</summary>
 	public static string Folder => Path.Combine(CorpusCheck.RepositoryRoot, ".artifacts", "parity");

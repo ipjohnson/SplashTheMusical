@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f73d61fbafa48bbe
+box	edge	Cataloged --> Disabled	432.228	151	75.452	86.5
+box	edge	Cataloged --> Scoped	219.914	151	129.776	237.928
+box	edge	Disabled --> Scoped	318.583	280	161.006	109.819
+box	edge	Disposing --> Disabled	472.331	284.295	95.349	387.705
+box	edge	Disposing --> [*]end@root	433.984	709	0	86.493
+box	edge	Running --> Disposing	305.209	580	99.713	88.7
+box	edge	Running --> Disposing #2	349.895	580	129.081	88.268
+box	edge	Running --> Running	253.548	580	70.625	23.079
+box	edge	Scoped --> Running	288	430	0	107.5
+box	edge	[*]start@root --> Cataloged	401.883	22	0	86.5
+box	edge-label	Cataloged --> Disabled	407.68	176	200	42
+box	edge-label	Cataloged --> Scoped	195	251	49.828	21
+box	edge-label	Disabled --> Scoped	293.797	305	200	63
+box	edge-label	Disposing --> Disabled	467.68	455	200	63
+box	edge-label	Disposing --> [*]end@root	390.008	744.5	87.953	21
+box	edge-label	Running --> Disposing	248	605	200	42
+box	edge-label	Running --> Disposing #2	468	615.5	71.594	21
+box	edge-label	Running --> Running	188	608	200	42
+box	edge-label	Scoped --> Running	180.234	476	215.531	21
+box	edge-label	[*]start@root --> Cataloged	301.883	47	200	42
+box	node	Cataloged	333.883	114	136	37
+box	node	Disabled	439.68	243	136	37
+box	node	Disposing	365.984	672	136	37
+box	node	Running	220	543	136	37
+box	node	Scoped	220	393	136	37
+box	node	[*]end@root	426.984	801	14.013	14
+box	node	[*]start@root	394.883	8	14	14
+canvas	100	0	575.68	823
+font	Liberation Sans	788
