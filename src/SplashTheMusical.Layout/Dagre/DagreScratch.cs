@@ -30,7 +30,7 @@ internal sealed class DagreScratch
 	private int _treesUsed;
 	private int[] _rankLengths = [];
 	private bool[] _visited = [];
-	private HandleMap _handles = new();
+	private HandleMap? _handles;
 
 	public DagreScratch()
 		: this(pooled: true)
@@ -68,7 +68,7 @@ internal sealed class DagreScratch
 	/// An empty map of the handles below <paramref name="count"/>, for one graph made from another at a time, such as
 	/// <see cref="Util.Simplify"/>'s.
 	/// </summary>
-	public HandleMap Handles(int count) => _handles.Start(count);
+	public HandleMap Handles(int count) => (_handles ??= new HandleMap()).Start(count);
 
 	/// <summary>A flag per node handle, room for <paramref name="count"/>, each false, for one search at a time.</summary>
 	public bool[] Visited(int count)
@@ -148,7 +148,7 @@ internal sealed class DagreScratch
 				}
 			}
 
-			return size + _visited.Length + _handles.Capacity + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
+			return size + _visited.Length + (_handles?.Capacity ?? 0) + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
 		}
 	}
 
@@ -295,7 +295,7 @@ internal sealed class DagreScratch
 		_layered = null;
 		_matrices.Clear();
 		_visited = [];
-		_handles = new HandleMap();
+		_handles = null;
 		Start();
 	}
 }

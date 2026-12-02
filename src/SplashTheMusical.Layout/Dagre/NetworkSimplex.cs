@@ -240,26 +240,24 @@ internal static class NetworkSimplex
 	private static int Postorder(SpanningTree t)
 	{
 		var tree = t.Graph;
-		var visited = t.Visited;
-		var order = t.Order;
-		Array.Clear(visited, 0, t.Count);
+		t.Visited[..t.Count].Clear();
 		var count = 0;
 
 		void Dfs(int v)
 		{
-			if (visited[v])
+			if (t.Visited[v] != 0)
 			{
 				return;
 			}
 
-			visited[v] = true;
+			t.Visited[v] = 1;
 			tree.Check.Tick();
 			foreach (var w in tree.Neighbors(v))
 			{
 				Dfs(w);
 			}
 
-			order[count++] = v;
+			t.Order[count++] = v;
 		}
 
 		foreach (var v in t.Nodes())

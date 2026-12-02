@@ -24,7 +24,7 @@ internal sealed class OrderScratch
 	public ResolveConflicts.Resolved?[] Mapped => _mapped;
 
 	/// <summary><c>resolveConflicts</c>' entries' layer graph handles by the layout graph's handle.</summary>
-	public HandleMap BySource { get; } = new();
+	public HandleMap BySource => field ??= new HandleMap();
 
 	/// <summary>The positions of the south layer of <c>twoLayerCrossCount</c>, by the layout graph's handle, or -1.</summary>
 	public int[] SouthPositions { get; private set; } = [];

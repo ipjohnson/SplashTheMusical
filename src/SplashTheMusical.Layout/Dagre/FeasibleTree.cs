@@ -125,9 +125,17 @@ internal static class FeasibleTree
 /// </summary>
 internal sealed class SpanningTree
 {
+	// The values by the tree's handle, in parts of one array: the graph's node, low, lim, parent, the order of a
+	// traversal, whether it has visited the node, and the nodes by lim, which has one more.
+	private const int Parts = 7;
+
 	private LayoutGraph? _g;
-	private int[] _handles = [];
-	private int[] _graphNodes = [];
+
+	// The tree's handle and the count of edges out of the tree of each graph node, in two parts of one array.
+	private int[] _byGraph = [];
+	private int _graphHandles;
+	private int[] _values = [];
+	private int _size;
 	private double[] _cutValues = [];
 	private int[] _nodes = [];
 	private int _count;
@@ -139,27 +147,27 @@ internal sealed class SpanningTree
 	public int Count => _count;
 
 	/// <summary><see cref="FeasibleTree"/>'s count of each graph node's edges out of the tree, by the graph's handle.</summary>
-	public int[] Open { get; private set; } = [];
+	public Span<int> Open => _byGraph.AsSpan(_graphHandles, _graphHandles);
 
 	/// <summary><c>initLowLimValues</c>'s low of each tree node.</summary>
-	public int[] Low { get; private set; } = [];
+	public Span<int> Low => _values.AsSpan(_size, _size);
 
-	public int[] Lim { get; private set; } = [];
+	public Span<int> Lim => _values.AsSpan(2 * _size, _size);
 
 	/// <summary>The parent of each tree node, or -1 for the root.</summary>
-	public int[] Parent { get; private set; } = [];
-
-	/// <summary>The tree's nodes by their lim, which <see cref="NetworkSimplex.InitLowLimValues"/> sets.</summary>
-	public int[] ByLim { get; private set; } = [];
+	public Span<int> Parent => _values.AsSpan(3 * _size, _size);
 
 	/// <summary>The nodes of a traversal of the tree, which <see cref="NetworkSimplex"/> fills.</summary>
-	public int[] Order { get; private set; } = [];
+	public Span<int> Order => _values.AsSpan(4 * _size, _size);
 
-	/// <summary>Whether a traversal of the tree has visited each node, which <see cref="NetworkSimplex"/> fills.</summary>
-	public bool[] Visited { get; private set; } = [];
+	/// <summary>Whether a traversal of the tree has visited each node, 1 or 0, which <see cref="NetworkSimplex"/> fills.</summary>
+	public Span<int> Visited => _values.AsSpan(5 * _size, _size);
+
+	/// <summary>The tree's nodes by their lim, which <see cref="NetworkSimplex.InitLowLimValues"/> sets.</summary>
+	public Span<int> ByLim => _values.AsSpan(6 * _size, _size + 1);
 
 	/// <summary>The size of the arrays, which a <see cref="DagreScratch"/> limits.</summary>
-	public int Capacity => Graph.Capacity + _handles.Length + Open.Length + (5 * _graphNodes.Length) + _cutValues.Length + _nodes.Length;
+	public int Capacity => Graph.Capacity + _byGraph.Length + _values.Length + _cutValues.Length + _nodes.Length;
 
 	/// <summary>Empties the tree for the graph, with the tree graph it is given.</summary>
 	public void Reset(LayoutGraph g, Graph<TreeLabel, TreeLabel> tree)
@@ -167,56 +175,48 @@ internal sealed class SpanningTree
 		_g = g;
 		Graph = tree;
 		_count = 0;
-		var handles = g.NodeHandleCount;
-		if (_handles.Length < handles)
+		_graphHandles = g.NodeHandleCount;
+		if (_byGraph.Length < 2 * _graphHandles)
 		{
-			_handles = new int[handles];
-			Open = new int[handles];
-		}
-		else
-		{
-			Array.Clear(Open, 0, handles);
+			_byGraph = new int[2 * _graphHandles];
 		}
 
-		Array.Fill(_handles, -1, 0, handles);
-		var nodes = g.NodeCount;
-		if (_graphNodes.Length < nodes)
+		Array.Fill(_byGraph, -1, 0, _graphHandles);
+		Array.Clear(_byGraph, _graphHandles, _graphHandles);
+		_size = g.NodeCount;
+		if (_values.Length < (Parts * _size) + 1)
 		{
-			_graphNodes = new int[nodes];
-			Low = new int[nodes];
-			Lim = new int[nodes];
-			Parent = new int[nodes];
-			Order = new int[nodes];
-			Visited = new bool[nodes];
+			_values = new int[(Parts * _size) + 1];
 		}
 
-		if (ByLim.Length < nodes + 1)
+		// A tree has one edge fewer than its nodes, and each exchange adds one more handle.
+		if (_cutValues.Length < _size)
 		{
-			ByLim = new int[nodes + 1];
+			_cutValues = new double[_size];
 		}
 	}
 
 	/// <summary>Lets go of the graph, keeping the arrays.</summary>
 	public void Release() => _g = null;
 
-	public bool Contains(int gv) => _handles[gv] >= 0;
+	public bool Contains(int gv) => _byGraph[gv] >= 0;
 
 	/// <summary>The tree's handle of the graph's node.</summary>
-	public int Of(int gv) => _handles[gv];
+	public int Of(int gv) => _byGraph[gv];
 
 	/// <summary>The graph's node of the tree's node.</summary>
-	public int G(int v) => _graphNodes[v];
+	public int G(int v) => _values[v];
 
 	public void Add(int gv)
 	{
-		if (_handles[gv] >= 0)
+		if (_byGraph[gv] >= 0)
 		{
 			throw new ArgumentException($"Node '{_g!.Name(gv)}' is in the tree.", nameof(gv));
 		}
 
 		var v = Graph.AddNode(_g!.Name(gv), _g.ArrayIndex(gv), TreeLabel.Instance);
-		_handles[gv] = v;
-		_graphNodes[v] = gv;
+		_byGraph[gv] = v;
+		_values[v] = gv;
 		Low[v] = 0;
 		Lim[v] = 0;
 		Parent[v] = -1;

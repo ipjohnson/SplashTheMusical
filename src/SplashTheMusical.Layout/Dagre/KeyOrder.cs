@@ -17,7 +17,7 @@ internal sealed class KeyOrder
 
 	/// <summary>
 	/// The most array index keys <see cref="CopyTo"/> sorts on the stack each time. Past it, the keys stay sorted in
-	/// <see cref="_sortedIndexes"/> and only the keys added since are sorted and merged in.
+	/// <see cref="_sorted"/> and only the keys added since are sorted and merged in.
 	/// </summary>
 	private const int StackSorted = 16;
 
@@ -37,15 +37,8 @@ internal sealed class KeyOrder
 	/// <summary>Counts the changes of the order, so that a <see cref="Walker"/> can tell that the keys changed under it.</summary>
 	private int _version;
 
-	// The array index keys in numeric order as of the last merge, the positions below _sortedThrough. A removal of an
-	// array index key, or a move of the positions, makes them stale.
-	private long[] _sortedIndexes = [];
-	private int[] _sortedKeys = [];
-	private int _sortedCount;
-	private int _sortedThrough;
-	private bool _sortedStale;
-	private long[] _addedIndexes = [];
-	private int[] _addedKeys = [];
+	/// <summary>The sorted array index keys, made when the set first has more than <see cref="StackSorted"/>.</summary>
+	private SortedKeys? _sorted;
 
 	public int Count => _live;
 
@@ -62,9 +55,7 @@ internal sealed class KeyOrder
 		_positions?.Clear();
 		_spare = _snapshot ?? _spare;
 		_snapshot = null;
-		_sortedCount = 0;
-		_sortedThrough = 0;
-		_sortedStale = false;
+		_sorted?.Clear();
 		_version++;
 	}
 
@@ -161,9 +152,9 @@ internal sealed class KeyOrder
 		var next = 0;
 		if (_indexed > StackSorted)
 		{
-			Merge();
-			_sortedKeys.AsSpan(0, _sortedCount).CopyTo(destination);
-			next = _sortedCount;
+			var sorted = Merge();
+			sorted.Keys.AsSpan(0, sorted.Count).CopyTo(destination);
+			next = sorted.Count;
 		}
 		else if (_indexed > 0)
 		{
@@ -226,32 +217,33 @@ internal sealed class KeyOrder
 	}
 
 	/// <summary>
-	/// Brings <see cref="_sortedKeys"/> up to the array index keys of the set: sorts the keys added since the last merge
-	/// and merges them in, or sorts them all again when one was removed.
+	/// Brings <see cref="_sorted"/> up to the array index keys of the set: sorts the keys added since the last merge and
+	/// merges them in, or sorts them all again when one was removed.
 	/// </summary>
-	private void Merge()
+	private SortedKeys Merge()
 	{
-		if (_sortedStale)
+		var s = _sorted ??= new SortedKeys();
+		if (s.Stale)
 		{
-			_sortedCount = 0;
-			_sortedThrough = 0;
-			_sortedStale = false;
+			s.Count = 0;
+			s.Through = 0;
+			s.Stale = false;
 		}
 
-		var added = _indexed - _sortedCount;
+		var added = _indexed - s.Count;
 		if (added > 0)
 		{
-			if (added > StackMerged && _addedIndexes.Length < added)
+			if (added > StackMerged && s.AddedIndexes.Length < added)
 			{
-				_addedIndexes = new long[Math.Max(added, _addedIndexes.Length * 2)];
-				_addedKeys = new int[_addedIndexes.Length];
+				s.AddedIndexes = new long[Math.Max(added, s.AddedIndexes.Length * 2)];
+				s.AddedKeys = new int[s.AddedIndexes.Length];
 			}
 
-			Span<long> addedIndexes = added <= StackMerged ? stackalloc long[StackMerged] : _addedIndexes;
-			Span<int> addedKeys = added <= StackMerged ? stackalloc int[StackMerged] : _addedKeys;
+			Span<long> addedIndexes = added <= StackMerged ? stackalloc long[StackMerged] : s.AddedIndexes;
+			Span<int> addedKeys = added <= StackMerged ? stackalloc int[StackMerged] : s.AddedKeys;
 
 			var count = 0;
-			for (var i = _sortedThrough; i < _length; i++)
+			for (var i = s.Through; i < _length; i++)
 			{
 				if (_counts[i] > 0 && _indexes[i] >= 0)
 				{
@@ -264,33 +256,34 @@ internal sealed class KeyOrder
 			addedKeys = addedKeys[..count];
 			addedIndexes.Sort(addedKeys);
 
-			var total = _sortedCount + count;
-			if (_sortedIndexes.Length < total)
+			var total = s.Count + count;
+			if (s.Indexes.Length < total)
 			{
-				var size = Math.Max(total, _sortedIndexes.Length * 2);
-				Array.Resize(ref _sortedIndexes, size);
-				Array.Resize(ref _sortedKeys, size);
+				var size = Math.Max(total, s.Indexes.Length * 2);
+				Array.Resize(ref s.Indexes, size);
+				Array.Resize(ref s.Keys, size);
 			}
 
 			// Merges from the back, so that the sorted keys move at most once.
-			var from = _sortedCount - 1;
+			var from = s.Count - 1;
 			var write = total - 1;
 			for (var j = count - 1; j >= 0; j--)
 			{
-				while (from >= 0 && _sortedIndexes[from] > addedIndexes[j])
+				while (from >= 0 && s.Indexes[from] > addedIndexes[j])
 				{
-					_sortedIndexes[write] = _sortedIndexes[from];
-					_sortedKeys[write--] = _sortedKeys[from--];
+					s.Indexes[write] = s.Indexes[from];
+					s.Keys[write--] = s.Keys[from--];
 				}
 
-				_sortedIndexes[write] = addedIndexes[j];
-				_sortedKeys[write--] = addedKeys[j];
+				s.Indexes[write] = addedIndexes[j];
+				s.Keys[write--] = addedKeys[j];
 			}
 
-			_sortedCount = total;
+			s.Count = total;
 		}
 
-		_sortedThrough = _length;
+		s.Through = _length;
+		return s;
 	}
 
 	private int Find(int key)
@@ -357,13 +350,16 @@ internal sealed class KeyOrder
 		if (_indexes[position] >= 0)
 		{
 			_indexed--;
-			_sortedStale = true;
+			_sorted?.Stale = true;
 		}
 
 		if (position == _length - 1)
 		{
 			_length--;
-			_sortedThrough = Math.Min(_sortedThrough, _length);
+			if (_sorted is not null)
+			{
+				_sorted.Through = Math.Min(_sorted.Through, _length);
+			}
 		}
 	}
 
@@ -382,7 +378,7 @@ internal sealed class KeyOrder
 		}
 
 		_length = next;
-		_sortedStale = true;
+		_sorted?.Stale = true;
 		if (_positions is not null)
 		{
 			BuildPositions();
@@ -399,6 +395,29 @@ internal sealed class KeyOrder
 			{
 				_positions[_keys[i]] = i;
 			}
+		}
+	}
+
+	/// <summary>
+	/// The array index keys in numeric order as of the last merge, the positions below <see cref="Through"/>. A removal
+	/// of an array index key, or a move of the positions, makes them stale. A new one is stale, as it has not seen the
+	/// removals before it.
+	/// </summary>
+	private sealed class SortedKeys
+	{
+		public long[] Indexes = [];
+		public int[] Keys = [];
+		public long[] AddedIndexes = [];
+		public int[] AddedKeys = [];
+		public int Count;
+		public int Through;
+		public bool Stale = true;
+
+		public void Clear()
+		{
+			Count = 0;
+			Through = 0;
+			Stale = false;
 		}
 	}
 
