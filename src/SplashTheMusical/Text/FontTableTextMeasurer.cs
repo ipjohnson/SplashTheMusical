@@ -19,19 +19,15 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 	// Each face's table for printable ASCII, made on first use.
 	private readonly AsciiWidths?[] _ascii = new AsciiWidths?[FontTables.FamilyCount * 4];
 
-	// The last font-family list Measure read, with its family, so that measuring many labels in one font reads the list once.
-	private FamilyChoice? _lastFamily;
+	// The font-family lists Measure read last, each with its family, so that a render that measures in a few fonts reads
+	// each list once. A new list takes the slots in turn.
+	private readonly FamilyChoice?[] _families = new FamilyChoice?[4];
+	private int _nextFamily;
 
 	public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
 	{
-		var last = Volatile.Read(ref _lastFamily);
-		if (last is null || !string.Equals(last.Families, font.Family, StringComparison.Ordinal))
-		{
-			last = new FamilyChoice(font.Family, Family(font.Family));
-			Volatile.Write(ref _lastFamily, last);
-		}
-
-		var index = (4 * last.Family) + (font.Weight > 500 ? 1 : 0) + (font.Style == FontStyle.Normal ? 0 : 2);
+		var family = FamilyOf(font.Family);
+		var index = (4 * family) + (font.Weight > 500 ? 1 : 0) + (font.Style == FontStyle.Normal ? 0 : 2);
 		var face = FontTables.Face(index);
 		var ascii = Volatile.Read(ref _ascii[index]) ?? AsciiWidths.Publish(_ascii, index, AsciiWidths.Of(face));
 		var units = 0L;
@@ -97,6 +93,21 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 		}
 
 		return 0;
+	}
+
+	private int FamilyOf(string families)
+	{
+		for (var i = 0; i < _families.Length; i++)
+		{
+			if (Volatile.Read(ref _families[i]) is { } kept && string.Equals(kept.Families, families, StringComparison.Ordinal))
+			{
+				return kept.Family;
+			}
+		}
+
+		var choice = new FamilyChoice(families, Family(families));
+		Volatile.Write(ref _families[(uint)Interlocked.Increment(ref _nextFamily) % (uint)_families.Length], choice);
+		return choice.Family;
 	}
 
 	private sealed record FamilyChoice(string Families, int Family);
