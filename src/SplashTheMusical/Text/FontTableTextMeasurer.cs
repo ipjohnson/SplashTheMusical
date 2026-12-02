@@ -19,9 +19,19 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 	// Each face's table for printable ASCII, made on first use.
 	private readonly AsciiWidths?[] _ascii = new AsciiWidths?[FontTables.FamilyCount * 4];
 
+	// The last font-family list Measure read, with its family, so that measuring many labels in one font reads the list once.
+	private FamilyChoice? _lastFamily;
+
 	public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
 	{
-		var index = FaceIndex(font);
+		var last = Volatile.Read(ref _lastFamily);
+		if (last is null || !string.Equals(last.Families, font.Family, StringComparison.Ordinal))
+		{
+			last = new FamilyChoice(font.Family, Family(font.Family));
+			Volatile.Write(ref _lastFamily, last);
+		}
+
+		var index = (4 * last.Family) + (font.Weight > 500 ? 1 : 0) + (font.Style == FontStyle.Normal ? 0 : 2);
 		var face = FontTables.Face(index);
 		var ascii = Volatile.Read(ref _ascii[index]) ?? AsciiWidths.Publish(_ascii, index, AsciiWidths.Of(face));
 		var units = 0L;
@@ -88,6 +98,8 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 
 		return 0;
 	}
+
+	private sealed record FamilyChoice(string Families, int Family);
 
 	/// <summary>The width, in design units, of a character the face does not map. A lone surrogate is as wide as a letter.</summary>
 	internal static int Fallback(int codePoint, int unitsPerEm, int letterAdvance)

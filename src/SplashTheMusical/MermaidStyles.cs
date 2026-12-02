@@ -19,6 +19,7 @@ public sealed class MermaidStyles
 
 	private ScopedStylesheet? _stylesheet;
 	private ScopedMarkup? _markers;
+	private ScopedMarkup? _lookDefinitions;
 	private object? _layoutValue;
 	private AttributeStyles.CompiledRules[]? _compiledRules;
 	private ThemeStyles? _ownTheme;
@@ -83,6 +84,21 @@ public sealed class MermaidStyles
 
 		Interlocked.CompareExchange(ref _markers, SvgWriter.RecordFragment(state, write), null);
 		return _markers;
+	}
+
+	/// <summary>
+	/// The definitions the looks' rules refer to, which the type's renderer writes for every diagram of the type and
+	/// config. They are made as <see cref="Markers"/> are.
+	/// </summary>
+	internal ScopedMarkup LookDefinitions<TState>(TState state, Action<SvgWriter, TState> write)
+	{
+		if (Volatile.Read(ref _lookDefinitions) is { } definitions)
+		{
+			return definitions;
+		}
+
+		Interlocked.CompareExchange(ref _lookDefinitions, SvgWriter.RecordFragment(state, write), null);
+		return _lookDefinitions;
 	}
 
 	/// <summary>

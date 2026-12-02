@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using CsCheck;
 
 namespace SplashTheMusical.Tests;
 
@@ -19,5 +20,43 @@ public class JsNumberTests
 	[Arguments(1.25e22, "1.25e+22")]
 	[Arguments(double.NaN, "NaN")]
 	[Arguments(double.NegativeInfinity, "-Infinity")]
+	[Arguments(71.6328125, "71.6328125")]
+	[Arguments(-0.0703125, "-0.0703125")]
+	[Arguments(15.399999999999999, "15.399999999999999")]
+	[Arguments(0.30000000000000004, "0.30000000000000004")]
+	[Arguments(999999999999999d, "999999999999999")]
+	[Arguments(0.00000123, "0.00000123")]
 	public void WritesNumbersAsJavaScriptDoes(double value, string text) => JsNumber.ToString(value).Should().Be(text);
+
+	[Test]
+	public void TheDecimalShortcutWritesWhatTheShortestDigitsGive()
+	{
+		var decimals = Gen.Select(Gen.Long[-999_999_999_999_999, 999_999_999_999_999], Gen.Int[0, 12], (m, k) => m / Math.Pow(10, k));
+		var dyadic = Gen.Select(Gen.Long[-(1L << 40), 1L << 40], Gen.Int[0, 30], (m, k) => m / Math.Pow(2, k));
+		var near = Gen.Select(decimals, Gen.Int[-3, 3], Step);
+		Gen.OneOf(decimals, dyadic, near, Gen.Double).Sample(
+			value =>
+			{
+				if (value == 0 || !double.IsFinite(value))
+				{
+					return;
+				}
+
+				var text = JsNumber.ToString(value);
+				Span<char> shortest = stackalloc char[JsNumber.MaxLength];
+				var expected = new string(shortest[..JsNumber.FormatShortest(value, shortest)]);
+				Verify(text == expected, $"{value:R}: {text} against {expected}");
+			},
+			iter: 1_000_000);
+
+		static double Step(double value, int steps)
+		{
+			for (var i = 0; i < Math.Abs(steps); i++)
+			{
+				value = steps > 0 ? Math.BitIncrement(value) : Math.BitDecrement(value);
+			}
+
+			return value;
+		}
+	}
 }
