@@ -21,7 +21,7 @@ internal sealed class DagreScratch
 	private readonly UniqueIds? _ids;
 	private readonly List<LayoutGraph> _layoutGraphs = [];
 	private readonly List<LayerGraph> _layerGraphs = [];
-	private readonly List<Graph<TreeNode, TreeEdge>> _trees = [];
+	private readonly List<SpanningTree> _trees = [];
 	private readonly List<int[][]> _matrices = [];
 	private ConstraintGraph? _constraints;
 	private LayeredScratch? _layered;
@@ -29,6 +29,7 @@ internal sealed class DagreScratch
 	private int _layerGraphsUsed;
 	private int _treesUsed;
 	private int[] _rankLengths = [];
+	private bool[] _visited = [];
 
 	public DagreScratch()
 		: this(pooled: true)
@@ -60,6 +61,21 @@ internal sealed class DagreScratch
 		}
 
 		return _rankLengths;
+	}
+
+	/// <summary>A flag per node handle, room for <paramref name="count"/>, each false, for one search at a time.</summary>
+	public bool[] Visited(int count)
+	{
+		if (_visited.Length < count)
+		{
+			_visited = new bool[Math.Max(count, _visited.Length * 2)];
+		}
+		else
+		{
+			Array.Clear(_visited, 0, count);
+		}
+
+		return _visited;
 	}
 
 	/// <summary>A layer matrix no caller reads any more, for <see cref="Util.BuildLayerMatrix"/> to fill again, or <c>null</c>.</summary>
@@ -112,9 +128,9 @@ internal sealed class DagreScratch
 				size += g.Capacity;
 			}
 
-			foreach (var g in _trees)
+			foreach (var t in _trees)
 			{
-				size += g.Capacity;
+				size += t.Capacity;
 			}
 
 			foreach (var matrix in _matrices)
@@ -125,7 +141,7 @@ internal sealed class DagreScratch
 				}
 			}
 
-			return size + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
+			return size + _visited.Length + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
 		}
 	}
 
@@ -133,7 +149,7 @@ internal sealed class DagreScratch
 	public bool HoldsNoGraph =>
 		_layoutGraphs.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
 		&& _layerGraphs.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
-		&& _trees.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
+		&& _trees.TrueForAll(static t => t.Graph.NodeHandleCount == 0 && t.Graph.EdgeCount == 0)
 		&& (_constraints is null || _constraints.NodeHandleCount == 0)
 		&& (_layered is null || _layered.Index.Count == 0);
 
@@ -195,27 +211,31 @@ internal sealed class DagreScratch
 		return g;
 	}
 
-	/// <summary>An empty undirected graph for a <see cref="SpanningTree"/>.</summary>
-	public Graph<TreeNode, TreeEdge> Tree(LayoutCheck check)
+	/// <summary>An empty <see cref="SpanningTree"/> of the graph.</summary>
+	public SpanningTree SpanningTree(LayoutGraph g)
 	{
-		Graph<TreeNode, TreeEdge> g;
+		SpanningTree t;
+		Graph<TreeLabel, TreeLabel> tree;
 		if (_pooled && _treesUsed < _trees.Count)
 		{
-			g = _trees[_treesUsed];
-			g.Reset(directed: false, multigraph: false, compound: false);
+			t = _trees[_treesUsed];
+			tree = t.Graph;
+			tree.Reset(directed: false, multigraph: false, compound: false);
 		}
 		else
 		{
-			g = new Graph<TreeNode, TreeEdge>(directed: false);
+			t = new SpanningTree();
+			tree = new Graph<TreeLabel, TreeLabel>(directed: false);
 			if (_pooled)
 			{
-				_trees.Add(g);
+				_trees.Add(t);
 			}
 		}
 
 		_treesUsed++;
-		g.Check = check;
-		return g;
+		tree.Check = g.Check;
+		t.Reset(g, tree);
+		return t;
 	}
 
 	/// <summary>An empty constraint graph for one sweep of the order phase. A sweep ends before the next one starts.</summary>
@@ -251,9 +271,10 @@ internal sealed class DagreScratch
 			g.Reset(directed: true, multigraph: false, compound: true);
 		}
 
-		foreach (var g in _trees)
+		foreach (var t in _trees)
 		{
-			g.Reset(directed: false, multigraph: false, compound: false);
+			t.Graph.Reset(directed: false, multigraph: false, compound: false);
+			t.Release();
 		}
 
 		_constraints?.Reset(directed: true, multigraph: false, compound: false);
@@ -273,6 +294,7 @@ internal sealed class DagreScratch
 		Position = new PositionScratch();
 		_layered = null;
 		_matrices.Clear();
+		_visited = [];
 		Start();
 	}
 }

@@ -19,6 +19,8 @@ return args switch
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
+	["layout-types", var name, var stage] => LayoutTypes.Print(Console.Out, name, stage),
+	["layout-time", var name, var stage, var seconds] => LayoutTypes.Time(Console.Out, name, stage, double.Parse(seconds, System.Globalization.CultureInfo.InvariantCulture)),
 	_ => Usage(),
 };
 
@@ -81,6 +83,9 @@ static int Usage()
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,
 		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
+		  layout-types <case> <stage>               print the types a layout of a LayoutCases case allocates with a reused scratch,
+		                                            for the stage dagre, layered, or one stage of LayeredStages
+		  layout-time <case> <stage> <seconds>      run that layout for the seconds given and print the mean time of a call
 		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;

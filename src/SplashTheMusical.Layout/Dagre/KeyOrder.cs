@@ -8,16 +8,21 @@ namespace SplashTheMusical.Layout.Dagre;
 /// </summary>
 /// <remarks>
 /// <see cref="ToArray"/> returns one array until the keys change, so the callers share it and must not write to it. A
-/// change drops the array rather than writing over it, so a loop over the keys may change them.
+/// change drops the array rather than writing over it, so a loop over the keys may change them. <see cref="Walk"/> reads
+/// the keys without an array, for a loop that does not change them.
 /// </remarks>
 internal sealed class KeyOrder
 {
 	private const int LookupThreshold = 16;
 
-	/// <summary>The most array index keys <see cref="CopyTo"/> sorts on the stack. More are sorted in <see cref="_sorted"/>.</summary>
-	private const int StackSorted = 64;
+	/// <summary>
+	/// The most array index keys <see cref="CopyTo"/> sorts on the stack each time. Past it, the keys stay sorted in
+	/// <see cref="_sortedIndexes"/> and only the keys added since are sorted and merged in.
+	/// </summary>
+	private const int StackSorted = 16;
 
-	private (long Index, int Key)[] _sorted = [];
+	/// <summary>The most keys added since the last merge that are sorted on the stack.</summary>
+	private const int StackMerged = 64;
 
 	private int[] _keys = [];
 	private long[] _indexes = [];
@@ -28,6 +33,19 @@ internal sealed class KeyOrder
 	private Dictionary<int, int>? _positions;
 	private int[]? _snapshot;
 	private int[]? _spare;
+
+	/// <summary>Counts the changes of the order, so that a <see cref="Walker"/> can tell that the keys changed under it.</summary>
+	private int _version;
+
+	// The array index keys in numeric order as of the last merge, the positions below _sortedThrough. A removal of an
+	// array index key, or a move of the positions, makes them stale.
+	private long[] _sortedIndexes = [];
+	private int[] _sortedKeys = [];
+	private int _sortedCount;
+	private int _sortedThrough;
+	private bool _sortedStale;
+	private long[] _addedIndexes = [];
+	private int[] _addedKeys = [];
 
 	public int Count => _live;
 
@@ -44,6 +62,10 @@ internal sealed class KeyOrder
 		_positions?.Clear();
 		_spare = _snapshot ?? _spare;
 		_snapshot = null;
+		_sortedCount = 0;
+		_sortedThrough = 0;
+		_sortedStale = false;
+		_version++;
 	}
 
 	public bool Contains(int key) => Find(key) >= 0;
@@ -125,6 +147,9 @@ internal sealed class KeyOrder
 		return _snapshot;
 	}
 
+	/// <summary>The keys in order without an array, for a loop that does not change them.</summary>
+	public Walker Walk() => new(this);
+
 	public void CopyTo(Span<int> destination)
 	{
 		if (_snapshot is not null)
@@ -134,27 +159,28 @@ internal sealed class KeyOrder
 		}
 
 		var next = 0;
-		if (_indexed > 0)
+		if (_indexed > StackSorted)
 		{
-			Span<(long Index, int Key)> indexed = _indexed <= StackSorted
-				? stackalloc (long, int)[StackSorted]
-				: _sorted.Length >= _indexed ? _sorted : _sorted = new (long, int)[Math.Max(_indexed, _sorted.Length * 2)];
-			indexed = indexed[.._indexed];
-			var count = 0;
+			Merge();
+			_sortedKeys.AsSpan(0, _sortedCount).CopyTo(destination);
+			next = _sortedCount;
+		}
+		else if (_indexed > 0)
+		{
+			Span<long> indexes = stackalloc long[StackSorted];
+			Span<int> keys = stackalloc int[StackSorted];
 			for (var i = 0; i < _length; i++)
 			{
 				if (_counts[i] > 0 && _indexes[i] >= 0)
 				{
-					indexed[count++] = (_indexes[i], _keys[i]);
+					indexes[next] = _indexes[i];
+					keys[next++] = _keys[i];
 				}
 			}
 
 			// Array indexes are distinct, so an unstable sort gives the one order.
-			indexed.Sort(static (a, b) => a.Index.CompareTo(b.Index));
-			foreach (var (_, key) in indexed)
-			{
-				destination[next++] = key;
-			}
+			indexes[..next].Sort(keys[..next]);
+			keys[..next].CopyTo(destination);
 		}
 
 		for (var i = 0; i < _length; i++)
@@ -199,6 +225,74 @@ internal sealed class KeyOrder
 		return -1;
 	}
 
+	/// <summary>
+	/// Brings <see cref="_sortedKeys"/> up to the array index keys of the set: sorts the keys added since the last merge
+	/// and merges them in, or sorts them all again when one was removed.
+	/// </summary>
+	private void Merge()
+	{
+		if (_sortedStale)
+		{
+			_sortedCount = 0;
+			_sortedThrough = 0;
+			_sortedStale = false;
+		}
+
+		var added = _indexed - _sortedCount;
+		if (added > 0)
+		{
+			if (added > StackMerged && _addedIndexes.Length < added)
+			{
+				_addedIndexes = new long[Math.Max(added, _addedIndexes.Length * 2)];
+				_addedKeys = new int[_addedIndexes.Length];
+			}
+
+			Span<long> addedIndexes = added <= StackMerged ? stackalloc long[StackMerged] : _addedIndexes;
+			Span<int> addedKeys = added <= StackMerged ? stackalloc int[StackMerged] : _addedKeys;
+
+			var count = 0;
+			for (var i = _sortedThrough; i < _length; i++)
+			{
+				if (_counts[i] > 0 && _indexes[i] >= 0)
+				{
+					addedIndexes[count] = _indexes[i];
+					addedKeys[count++] = _keys[i];
+				}
+			}
+
+			addedIndexes = addedIndexes[..count];
+			addedKeys = addedKeys[..count];
+			addedIndexes.Sort(addedKeys);
+
+			var total = _sortedCount + count;
+			if (_sortedIndexes.Length < total)
+			{
+				var size = Math.Max(total, _sortedIndexes.Length * 2);
+				Array.Resize(ref _sortedIndexes, size);
+				Array.Resize(ref _sortedKeys, size);
+			}
+
+			// Merges from the back, so that the sorted keys move at most once.
+			var from = _sortedCount - 1;
+			var write = total - 1;
+			for (var j = count - 1; j >= 0; j--)
+			{
+				while (from >= 0 && _sortedIndexes[from] > addedIndexes[j])
+				{
+					_sortedIndexes[write] = _sortedIndexes[from];
+					_sortedKeys[write--] = _sortedKeys[from--];
+				}
+
+				_sortedIndexes[write] = addedIndexes[j];
+				_sortedKeys[write--] = addedKeys[j];
+			}
+
+			_sortedCount = total;
+		}
+
+		_sortedThrough = _length;
+	}
+
 	private int Find(int key)
 	{
 		if (_positions is not null)
@@ -220,6 +314,7 @@ internal sealed class KeyOrder
 	private void Append(int key, long arrayIndex, int count)
 	{
 		_snapshot = null;
+		_version++;
 		if (_length == _keys.Length)
 		{
 			if (_length > 0 && _live * 2 <= _length)
@@ -255,17 +350,20 @@ internal sealed class KeyOrder
 	private void RemoveAt(int position)
 	{
 		_snapshot = null;
+		_version++;
 		_counts[position] = 0;
 		_positions?.Remove(_keys[position]);
 		_live--;
 		if (_indexes[position] >= 0)
 		{
 			_indexed--;
+			_sortedStale = true;
 		}
 
 		if (position == _length - 1)
 		{
 			_length--;
+			_sortedThrough = Math.Min(_sortedThrough, _length);
 		}
 	}
 
@@ -284,6 +382,7 @@ internal sealed class KeyOrder
 		}
 
 		_length = next;
+		_sortedStale = true;
 		if (_positions is not null)
 		{
 			BuildPositions();
@@ -300,6 +399,96 @@ internal sealed class KeyOrder
 			{
 				_positions[_keys[i]] = i;
 			}
+		}
+	}
+
+	/// <summary>
+	/// The keys of a <see cref="KeyOrder"/> in order. A set without array index keys is read in place, and another
+	/// through its <see cref="ToArray"/>. It throws when the set changes during the loop.
+	/// </summary>
+	public struct Walker
+	{
+		private readonly KeyOrder _order;
+		private readonly int[]? _array;
+		private readonly int _version;
+		private readonly int _end;
+		private int _at;
+
+		public Walker(KeyOrder order)
+		{
+			_order = order;
+			_version = order._version;
+			_array = order._indexed > 0 ? order.ToArray() : null;
+			_end = _array?.Length ?? order._length;
+			_at = -1;
+		}
+
+		public readonly int Current => _array is null ? _order._keys[_at] : _array[_at];
+
+		public readonly Walker GetEnumerator() => this;
+
+		public bool MoveNext()
+		{
+			if (_order._version != _version)
+			{
+				throw new InvalidOperationException("The keys changed during a loop over them.");
+			}
+
+			if (_array is not null)
+			{
+				return ++_at < _end;
+			}
+
+			while (++_at < _end)
+			{
+				if (_order._counts[_at] > 0)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// The keys of one set and then of another, as graphlib's <c>nodeEdges</c> and <c>neighbors</c> list them, without an
+	/// array. A key of the second set that <c>skip</c> holds is left out, as <c>_.union</c> leaves it out.
+	/// </summary>
+	public struct PairWalker(Walker first, Walker second, KeyOrder? skip)
+	{
+		private Walker _first = first;
+		private Walker _second = second;
+		private bool _inSecond;
+
+		public int Current { get; private set; }
+
+		public readonly PairWalker GetEnumerator() => this;
+
+		public bool MoveNext()
+		{
+			if (!_inSecond)
+			{
+				if (_first.MoveNext())
+				{
+					Current = _first.Current;
+					return true;
+				}
+
+				_inSecond = true;
+			}
+
+			while (_second.MoveNext())
+			{
+				var key = _second.Current;
+				if (skip is null || !skip.Contains(key))
+				{
+					Current = key;
+					return true;
+				}
+			}
+
+			return false;
 		}
 	}
 }

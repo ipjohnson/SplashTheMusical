@@ -60,7 +60,7 @@ public class DagreGraphTests
 
 		Verify(g.EdgeV(e) == a);
 		Verify(g.FindEdge(a, b) == e);
-		Verify((Names(g, g.Neighbors(b))).SequenceEqual(["1", "a", "c"]));
+		Verify((Names(g, [.. g.Neighbors(b)])).SequenceEqual(["1", "a", "c"]));
 	}
 
 	[Test]

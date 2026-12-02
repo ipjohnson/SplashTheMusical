@@ -130,6 +130,9 @@ internal class Graph<TNode, TEdge>
 
 	public int[] Nodes() => _nodes.ToArray();
 
+	/// <summary>Writes <see cref="Nodes"/> to the span, which holds <see cref="NodeCount"/>.</summary>
+	public void CopyNodesTo(Span<int> destination) => _nodes.CopyTo(destination);
+
 	/// <summary>The first node of <see cref="Nodes"/>, or -1 for an empty graph.</summary>
 	public int FirstNode() => _nodes.First();
 
@@ -308,28 +311,22 @@ internal class Graph<TNode, TEdge>
 
 	public int[] Successors(int v) => _sucs[v]!.ToArray();
 
-	/// <summary>graphlib's <c>neighbors</c>: <c>_.union</c> of the predecessors and the successors.</summary>
-	public int[] Neighbors(int v)
+	/// <summary>
+	/// graphlib's <c>neighbors</c>: <c>_.union</c> of the predecessors and the successors, for a loop that does not
+	/// change the graph.
+	/// </summary>
+	public KeyOrder.PairWalker Neighbors(int v)
 	{
 		var preds = _preds[v]!;
-		var sucs = _sucs[v]!;
-		var result = new int[preds.Count + sucs.Count];
-		preds.CopyTo(result);
-		var count = preds.Count;
-		foreach (var w in sucs.ToArray())
-		{
-			if (!preds.Contains(w))
-			{
-				result[count++] = w;
-			}
-		}
-
-		return count == result.Length ? result : result[..count];
+		return new(preds.Walk(), _sucs[v]!.Walk(), preds);
 	}
 
 	// Edges
 
 	public int[] Edges() => _edges.ToArray();
+
+	/// <summary>The edges in the order of <see cref="Edges"/>, without an array, for a loop that does not change the graph.</summary>
+	public KeyOrder.Walker WalkEdges() => _edges.Walk();
 
 	/// <summary>graphlib's <c>setEdge</c> with a value: adds the edge, or replaces the label of the edge that is present.</summary>
 	public int SetEdge(int v, int w, TEdge label, string? name = null)
@@ -421,16 +418,14 @@ internal class Graph<TNode, TEdge>
 	/// <summary>graphlib's <c>outEdges(v, w)</c>: the edges from v to w.</summary>
 	public int[] OutEdges(int v, int w) => Filter(OutEdges(v), _edgeW, w);
 
-	/// <summary>graphlib's <c>nodeEdges</c>: the in-edges, then the out-edges.</summary>
-	public int[] NodeEdges(int v)
-	{
-		var inEdges = _in[v]!;
-		var outEdges = _out[v]!;
-		var result = new int[inEdges.Count + outEdges.Count];
-		inEdges.CopyTo(result);
-		outEdges.CopyTo(result.AsSpan(inEdges.Count));
-		return result;
-	}
+	/// <summary>graphlib's <c>nodeEdges</c>: the in-edges, then the out-edges, for a loop that does not change the graph.</summary>
+	public KeyOrder.PairWalker NodeEdges(int v) => new(_in[v]!.Walk(), _out[v]!.Walk(), null);
+
+	/// <summary>The out-edges in the order of <see cref="OutEdges(int)"/>, for a loop that does not change the graph.</summary>
+	public KeyOrder.Walker WalkOutEdges(int v) => _out[v]!.Walk();
+
+	/// <summary>The nodes in the order of <see cref="Nodes"/>, for a loop that does not change the graph.</summary>
+	public KeyOrder.Walker WalkNodes() => _nodes.Walk();
 
 	public bool HasInEdges(int v) => _in[v]!.Count > 0;
 
