@@ -118,10 +118,10 @@ public class BudgetTests
 	public void PairedTimingHoldsTheAttributeOutputToRender()
 	{
 		Verify(() => Run(Within(), [], _ => Paired(attributes: Budget.AttributeTimeFactor)).Exit == 0);
-		var (exit, lines) = Run(Within(), [], _ => Paired(attributes: 6.01, attributesBytes: 7001));
+		var (exit, lines) = Run(Within(), [], _ => Paired(attributes: 9.26, attributesBytes: 7001));
 
 		Verify(() => exit == 1);
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render-attributes: 6.010 of render's time, over the factor 6.0", StringComparison.Ordinal)));
+		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render-attributes: 9.260 of render's time, over the factor 9.25", StringComparison.Ordinal)));
 		Verify(() => lines.Contains("AOT flowchart-small render-attributes: allocation 7001 B is over render's 7000 B"));
 	}
 
