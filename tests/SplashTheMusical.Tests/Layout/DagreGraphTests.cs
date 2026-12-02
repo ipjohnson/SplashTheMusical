@@ -98,6 +98,103 @@ public class DagreGraphTests
 		Verify(order.First() == 1);
 	}
 
+	[Test]
+	public void KeepsManyArrayIndexKeysInNumericOrderAcrossChanges()
+	{
+		var order = new KeyOrder();
+		var expected = new List<(long Index, int Key)>();
+		var others = new List<int>();
+		var random = new Random(7);
+		for (var step = 0; step < 400; step++)
+		{
+			var key = random.Next(200);
+			var index = key % 3 == 0 ? -1 : key * 7L;
+			if (random.Next(4) == 0)
+			{
+				order.Remove(key);
+				expected.RemoveAll(entry => entry.Key == key);
+				others.Remove(key);
+			}
+			else if (order.Add(key, index))
+			{
+				if (index >= 0)
+				{
+					expected.Add((index, key));
+				}
+				else
+				{
+					others.Add(key);
+				}
+			}
+
+			// A snapshot after some steps makes the next one merge in only the keys added since.
+			if (random.Next(5) == 0)
+			{
+				var keys = expected.OrderBy(entry => entry.Index).Select(entry => entry.Key).Concat(others).ToArray();
+				Verify(order.ToArray().SequenceEqual(keys), $"step {step}");
+				int[] walked = [.. order.Walk()];
+				Verify(walked.SequenceEqual(keys), $"step {step}");
+			}
+		}
+	}
+
+	[Test]
+	public void FailsALoopWhoseKeysChange()
+	{
+		var g = new Graph<object, object>();
+		var a = g.SetNode("a", new object());
+		var b = g.SetNode("b", new object());
+		g.SetEdge(a, b, new object());
+
+		Throws<InvalidOperationException>(() =>
+		{
+			foreach (var e in g.WalkEdges())
+			{
+				g.SetEdge(g.EdgeW(e), g.EdgeV(e), new object());
+			}
+		});
+		Throws<InvalidOperationException>(() =>
+		{
+			foreach (var e in g.NodeEdges(a))
+			{
+				g.RemoveEdge(e);
+			}
+		});
+	}
+
+	[Test]
+	public void FindsANodeAddedByHandleWhenAskedByName()
+	{
+		var g = new Graph<object, object>();
+		var b = g.AddNode("b", -1, new object());
+		var two = g.AddNode("2", 2, new object());
+		var a = g.SetNode("a", new object());
+
+		Verify(g.NodeHandle("b") == b);
+		Verify(g.HasNode("2"));
+		Verify(g.EnsureNode("2") == two);
+		Verify((Names(g, g.Nodes())).SequenceEqual(["2", "b", "a"]));
+
+		var c = g.AddNode("c", -1, new object());
+		g.RemoveNode(c);
+		Verify(!g.HasNode("c"));
+		Verify(g.NodeHandle("a") == a);
+	}
+
+	[Test]
+	public void EmptiesAHandleMapOnStart()
+	{
+		var map = new HandleMap().Start(4);
+		map[1] = 7;
+		Verify(map[1] == 7);
+		Verify(map[2] == -1);
+
+		map.Start(4);
+		Verify(map[1] == -1);
+		map.Start(100);
+		Verify(map[99] == -1);
+	}
+
 	private static IEnumerable<string> Names<TNode, TEdge>(Graph<TNode, TEdge> g, int[] nodes)
 		where TNode : class
 		where TEdge : class => nodes.Select(g.Name);
