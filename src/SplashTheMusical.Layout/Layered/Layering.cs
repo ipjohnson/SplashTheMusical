@@ -159,7 +159,7 @@ internal static class Layering
 		var handles = LayeredScratch.Sized(ref buffers.Handles, count);
 		for (var i = 0; i < count; i++)
 		{
-			handles[i] = g.SetNode(buffers.Name(i), new LayoutNode());
+			handles[i] = g.AddNode(buffers.Name(i), i, new LayoutNode());
 		}
 
 		for (var i = 0; i < edges.Count; i++)

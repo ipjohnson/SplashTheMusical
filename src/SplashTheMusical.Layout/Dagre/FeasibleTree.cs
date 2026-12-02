@@ -214,7 +214,7 @@ internal sealed class SpanningTree
 			throw new ArgumentException($"Node '{_g!.Name(gv)}' is in the tree.", nameof(gv));
 		}
 
-		var v = Graph.SetNode(_g!.Name(gv), TreeLabel.Instance);
+		var v = Graph.AddNode(_g!.Name(gv), _g.ArrayIndex(gv), TreeLabel.Instance);
 		_handles[gv] = v;
 		_graphNodes[v] = gv;
 		Low[v] = 0;

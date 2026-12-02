@@ -34,6 +34,9 @@ internal class Graph<TNode, TEdge>
 	private KeyOrder?[] _sucs;
 	private int _nodeHandleCount;
 
+	/// <summary>The handles below it whose names <see cref="_nodeHandles"/> holds while they are in the graph.</summary>
+	private int _namedThrough;
+
 	private int[] _edgeV;
 	private int[] _edgeW;
 	private string?[] _edgeNames;
@@ -106,6 +109,7 @@ internal class Graph<TNode, TEdge>
 		}
 
 		_nodeHandleCount = 0;
+		_namedThrough = 0;
 		_edgeHandleCount = 0;
 		IsDirected = directed;
 		IsMultigraph = multigraph;
@@ -172,11 +176,51 @@ internal class Graph<TNode, TEdge>
 	/// <summary>graphlib's <c>setNode(v)</c>: adds the node with no label, and leaves a present node alone.</summary>
 	public int EnsureNode(string name)
 	{
+		IndexNames();
 		if (_nodeHandles.TryGetValue(name, out var existing))
 		{
 			return existing;
 		}
 
+		var v = Append(name, JsKeys.ArrayIndex(name));
+		_nodeHandles.Add(name, v);
+		_namedThrough = _nodeHandleCount;
+		return v;
+	}
+
+	/// <summary>
+	/// Adds a node the graph does not have, as <see cref="SetNode"/> would, without looking its name up. A graph made
+	/// from another passes the other's name and <see cref="ArrayIndex"/>, so its nodes keep their order.
+	/// </summary>
+	public int AddNode(string name, long arrayIndex, TNode label)
+	{
+		var v = Append(name, arrayIndex);
+		_nodeLabels[v] = label;
+		return v;
+	}
+
+	/// <summary>The node's name as a JavaScript array index, or -1, which places it in graphlib's order.</summary>
+	public long ArrayIndex(int v) => _arrayIndexes[v];
+
+	/// <summary>graphlib's <c>setNode(v, value)</c> on a present node: replaces its label and keeps its place.</summary>
+	public void SetLabel(int v, TNode label) => _nodeLabels[v] = label;
+
+	/// <summary>Puts the names of the nodes <see cref="AddNode"/> added in the lookup, for a caller that asks by name.</summary>
+	private void IndexNames()
+	{
+		for (var v = _namedThrough; v < _nodeHandleCount; v++)
+		{
+			if (_present[v])
+			{
+				_nodeHandles.Add(_names[v], v);
+			}
+		}
+
+		_namedThrough = _nodeHandleCount;
+	}
+
+	private int Append(string name, long arrayIndex)
+	{
 		var v = _nodeHandleCount++;
 		if (v == _names.Length)
 		{
@@ -193,7 +237,6 @@ internal class Graph<TNode, TEdge>
 			Array.Resize(ref _sucs, size);
 		}
 
-		var arrayIndex = JsKeys.ArrayIndex(name);
 		_names[v] = name;
 		_arrayIndexes[v] = arrayIndex;
 		_nodeLabels[v] = null;
@@ -211,17 +254,20 @@ internal class Graph<TNode, TEdge>
 			_rootChildren!.Add(v, arrayIndex);
 		}
 
-		_nodeHandles.Add(name, v);
 		_nodes.Add(v, arrayIndex);
 		return v;
 	}
 
-	public bool HasNode(string name) => _nodeHandles.ContainsKey(name);
+	public bool HasNode(string name) => NodeHandle(name) >= 0;
 
 	public bool HasNode(int v) => v >= 0 && v < _nodeHandleCount && _present[v];
 
 	/// <summary>The handle of the node with the name, or -1.</summary>
-	public int NodeHandle(string name) => _nodeHandles.TryGetValue(name, out var v) ? v : -1;
+	public int NodeHandle(string name)
+	{
+		IndexNames();
+		return _nodeHandles.TryGetValue(name, out var v) ? v : -1;
+	}
 
 	public string Name(int v) => _names[v];
 
@@ -420,6 +466,9 @@ internal class Graph<TNode, TEdge>
 
 	/// <summary>graphlib's <c>nodeEdges</c>: the in-edges, then the out-edges, for a loop that does not change the graph.</summary>
 	public KeyOrder.PairWalker NodeEdges(int v) => new(_in[v]!.Walk(), _out[v]!.Walk(), null);
+
+	/// <summary>The in-edges in the order of <see cref="InEdges(int)"/>, for a loop that does not change the graph.</summary>
+	public KeyOrder.Walker WalkInEdges(int v) => _in[v]!.Walk();
 
 	/// <summary>The out-edges in the order of <see cref="OutEdges(int)"/>, for a loop that does not change the graph.</summary>
 	public KeyOrder.Walker WalkOutEdges(int v) => _out[v]!.Walk();

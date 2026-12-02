@@ -30,6 +30,7 @@ internal sealed class DagreScratch
 	private int _treesUsed;
 	private int[] _rankLengths = [];
 	private bool[] _visited = [];
+	private HandleMap _handles = new();
 
 	public DagreScratch()
 		: this(pooled: true)
@@ -62,6 +63,12 @@ internal sealed class DagreScratch
 
 		return _rankLengths;
 	}
+
+	/// <summary>
+	/// An empty map of the handles below <paramref name="count"/>, for one graph made from another at a time, such as
+	/// <see cref="Util.Simplify"/>'s.
+	/// </summary>
+	public HandleMap Handles(int count) => _handles.Start(count);
 
 	/// <summary>A flag per node handle, room for <paramref name="count"/>, each false, for one search at a time.</summary>
 	public bool[] Visited(int count)
@@ -141,7 +148,7 @@ internal sealed class DagreScratch
 				}
 			}
 
-			return size + _visited.Length + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
+			return size + _visited.Length + _handles.Capacity + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
 		}
 	}
 
@@ -239,23 +246,16 @@ internal sealed class DagreScratch
 	}
 
 	/// <summary>An empty constraint graph for one sweep of the order phase. A sweep ends before the next one starts.</summary>
-	public ConstraintGraph Constraints()
+	/// <param name="count">The layout graph's node handle count.</param>
+	public ConstraintGraph Constraints(int count)
 	{
 		if (!_pooled)
 		{
-			return new ConstraintGraph();
+			return new ConstraintGraph().Start(count);
 		}
 
-		if (_constraints is null)
-		{
-			_constraints = new ConstraintGraph();
-		}
-		else
-		{
-			_constraints.Reset(directed: true, multigraph: false, compound: false);
-		}
-
-		return _constraints;
+		_constraints ??= new ConstraintGraph();
+		return _constraints.Start(count);
 	}
 
 	/// <summary>Empties the graphs and keeps their buffers, so that the instance holds nothing of the layouts it served.</summary>
@@ -295,6 +295,7 @@ internal sealed class DagreScratch
 		_layered = null;
 		_matrices.Clear();
 		_visited = [];
+		_handles = new HandleMap();
 		Start();
 	}
 }
