@@ -550,16 +550,27 @@ internal ref struct RequirementLexer
 		for (var direction = 0; direction < names.Length; direction++)
 		{
 			_directions[direction * 2] = -1;
-			for (var at = LastIndexOfDirection(line); at >= 0; at = LastIndexOfDirection(line[..at]))
+		}
+
+		// Each direction takes the last `direction` followed by its name.
+		var found = 0;
+		for (var at = LastIndexOfDirection(line); at >= 0 && found < names.Length; at = LastIndexOfDirection(line[..at]))
+		{
+			var after = at + 9;
+			var space = Spaces(rest[after..]);
+			if (space == 0)
 			{
-				var after = at + 9;
-				var space = Spaces(rest[after..]);
-				if (space > 0 && StartsWith(rest[(after + space)..], names[direction]))
+				continue;
+			}
+
+			for (var direction = 0; direction < names.Length; direction++)
+			{
+				if (_directions[direction * 2] < 0 && StartsWith(rest[(after + space)..], names[direction]))
 				{
 					var end = after + space + 2;
 					_directions[direction * 2] = _at + at;
 					_directions[(direction * 2) + 1] = _at + end + NotAny(rest[end..], '\n');
-					break;
+					found++;
 				}
 			}
 		}
@@ -568,12 +579,20 @@ internal ref struct RequirementLexer
 	/// <summary>The last <c>direction</c> in <paramref name="line"/>, matched without case, as JavaScript's <c>i</c> flag does.</summary>
 	private static int LastIndexOfDirection(ReadOnlySpan<char> line)
 	{
-		for (var at = line.Length - 9; at >= 0; at--)
+		for (var end = line.Length; end > 0;)
 		{
+			var at = line[..end].LastIndexOfAny('d', 'D');
+			if (at < 0)
+			{
+				return -1;
+			}
+
 			if (StartsWith(line[at..], "direction"))
 			{
 				return at;
 			}
+
+			end = at;
 		}
 
 		return -1;

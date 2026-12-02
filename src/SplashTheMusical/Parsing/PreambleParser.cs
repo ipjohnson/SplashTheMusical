@@ -69,7 +69,7 @@ internal static class PreambleParser
 			indentLength++;
 		}
 
-		if (!text[indentLength..].StartsWith(Fence, StringComparison.Ordinal))
+		if (!text[indentLength..].StartsWith(Fence))
 		{
 			return false;
 		}
@@ -139,8 +139,8 @@ internal static class PreambleParser
 	private static int ClosingEnd(ReadOnlySpan<char> text, int at, ReadOnlySpan<char> indent)
 	{
 		if (!IsLineBreak(text[at])
-			|| !text[(at + 1)..].StartsWith(indent, StringComparison.Ordinal)
-			|| !text[(at + 1 + indent.Length)..].StartsWith(Fence, StringComparison.Ordinal))
+			|| !text[(at + 1)..].StartsWith(indent)
+			|| !text[(at + 1 + indent.Length)..].StartsWith(Fence))
 		{
 			return -1;
 		}
@@ -209,7 +209,7 @@ internal static class PreambleParser
 		{
 			var lineEnd = yaml.IndexOf('\n');
 			var line = lineEnd < 0 ? yaml : yaml[..(lineEnd + 1)];
-			builder.Append(line.StartsWith(indent, StringComparison.Ordinal) ? line[indent.Length..] : line);
+			builder.Append(line.StartsWith(indent) ? line[indent.Length..] : line);
 			if (lineEnd < 0)
 			{
 				return builder.ToString();
@@ -270,7 +270,7 @@ internal static class PreambleParser
 	{
 		while (true)
 		{
-			var next = cursor.Remaining.IndexOf("%%{", StringComparison.Ordinal);
+			var next = cursor.Remaining.IndexOf("%%{");
 			if (next < 0)
 			{
 				return;

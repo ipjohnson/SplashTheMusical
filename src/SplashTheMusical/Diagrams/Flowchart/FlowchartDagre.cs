@@ -1156,7 +1156,7 @@ internal sealed class FlowchartDagre
 	{
 		var look = placed ? "" : _measure.Look;
 		var original = edge.Points ?? [];
-		var points = new List<PathPoint>(original);
+		List<PathPoint> points = [.. original];
 		var changed = false;
 		if (tail is not null && head is not null && HasIntersect(tail) && HasIntersect(head) && points.Count >= 3)
 		{
@@ -1546,7 +1546,8 @@ internal sealed class FlowchartDagre
 					i++;
 				}
 
-				var value = double.Parse(data.AsSpan(start, i - start), System.Globalization.CultureInfo.InvariantCulture);
+				var number = data.AsSpan(start, i - start);
+				var value = JsNumberParse.TryExact(number, out var exact) ? exact : double.Parse(number, System.Globalization.CultureInfo.InvariantCulture);
 				rounded.Append(JsNumber.ToString(JsRound(value)));
 			}
 			else

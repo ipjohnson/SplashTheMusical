@@ -288,7 +288,8 @@ internal static class PathBounds
 				}
 			}
 
-			return double.Parse(_text[start.._at], NumberStyles.Float, CultureInfo.InvariantCulture);
+			var number = _text[start.._at];
+			return JsNumberParse.TryExact(number, out var value) ? value : double.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture);
 		}
 
 		private readonly bool NotFinite()

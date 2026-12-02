@@ -72,7 +72,7 @@ internal static class ElkLayeredInput
 					};
 					return new LayeredLabel(l.Width ?? 0, l.Height ?? 0, placement, own.GetValueOrDefault("edgeLabels.inline") == "true");
 				})
-				.ToList();
+				.ToArray();
 			return new LayeredEdge(e.Id, e.Sources[0], e.Targets[0], labels);
 		}).ToList();
 

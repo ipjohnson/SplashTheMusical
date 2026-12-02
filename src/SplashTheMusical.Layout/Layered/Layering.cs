@@ -84,7 +84,7 @@ internal static class Layering
 	/// <summary>The least number of layers <paramref name="edge"/> spans: 2 when it has a sized centre label.</summary>
 	public static int MinimumLength(LayeredGraphEdge edge)
 	{
-		for (var i = 0; i < edge.Labels.Count; i++)
+		for (var i = 0; i < edge.Labels.Length; i++)
 		{
 			var l = edge.Labels[i];
 			if (l.Placement == LabelPlacement.Center && (l.Width > 0 || l.Height > 0))

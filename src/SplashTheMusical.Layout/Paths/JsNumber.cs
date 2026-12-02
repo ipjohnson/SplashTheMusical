@@ -36,6 +36,80 @@ internal static class JsNumber
 			return Copy("0", destination);
 		}
 
+		return TryFormatScaled(value, destination, out var written) ? written : FormatRoundTrip(value, destination);
+	}
+
+	// An integer of at most 2^50 divided by an exact power of ten: one unit of the integer is wider than the values that
+	// read back as the double, so only one integer at the smallest such power reads back, and its digits are the
+	// shortest. From 1e-6 up, JavaScript writes such a value without an exponent.
+	private const double ScaledLimit = 1L << 50;
+
+	// Arrays, not spans of constants: an unoptimized build allocates for each RuntimeHelpers.CreateSpan.
+	private static readonly double[] PowersOfTen = [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15];
+
+	private static readonly long[] IntegerPowersOfTen =
+	[
+		1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000, 10_000_000_000,
+		100_000_000_000, 1_000_000_000_000, 10_000_000_000_000, 100_000_000_000_000, 1_000_000_000_000_000,
+	];
+
+	private static bool TryFormatScaled(double value, Span<char> destination, out int written)
+	{
+		written = 0;
+		var magnitude = Math.Abs(value);
+		if (!(magnitude >= 1e-6 && magnitude < ScaledLimit))
+		{
+			return false;
+		}
+
+		var powers = PowersOfTen;
+		for (var scale = 0; scale < powers.Length; scale++)
+		{
+			var scaled = magnitude * powers[scale];
+			if (scaled >= ScaledLimit)
+			{
+				return false;
+			}
+
+			var integer = Math.Round(scaled);
+			if (integer / powers[scale] != magnitude)
+			{
+				continue;
+			}
+
+			var at = 0;
+			if (value < 0)
+			{
+				destination[at++] = '-';
+			}
+
+			var digits = (long)integer;
+			var unit = IntegerPowersOfTen[scale];
+			(digits / unit).TryFormat(destination[at..], out var whole, provider: CultureInfo.InvariantCulture);
+			at += whole;
+			if (scale > 0)
+			{
+				destination[at++] = '.';
+				var fraction = digits % unit;
+				for (var place = at + scale - 1; place >= at; place--)
+				{
+					destination[place] = (char)('0' + (fraction % 10));
+					fraction /= 10;
+				}
+
+				at += scale;
+			}
+
+			written = at;
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <summary><see cref="Format"/> through .NET's round-trip digits, for any finite value other than zero.</summary>
+	internal static int FormatRoundTrip(double value, Span<char> destination)
+	{
 		// .NET's "R" gives the shortest round-trip digits, in its own layout, such as 1E+21 or 1E-07.
 		Span<char> buffer = stackalloc char[MaxLength];
 		Math.Abs(value).TryFormat(buffer, out var length, "R", CultureInfo.InvariantCulture);

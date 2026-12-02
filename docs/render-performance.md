@@ -1088,3 +1088,40 @@ The `layout` rows of `StmBenchmarks` make a context without a scratch, so they s
 went from 1,583,779 to 1,096,312 bytes. The types that do not call dagre, block, C4, sequence, ZenUML, pie and
 quadrant, are within the run's noise in time and allocate the same, give or take a few bytes. `mise run bench-compare`
 passed every row against `docs/benchmarks/stm.md`.
+
+## Native AOT
+
+Most AOT rows of `docs/benchmarks/stm.md` were 1.1 to 1.9 times their JIT rows. A render under native AOT runs the same
+code without dynamic PGO, so ILC cannot devirtualize an interface call from a profile, inline a call the profile shows
+hot, or lay out blocks by their counts. `sample` profiles of the AOT build, beside profiles of the JIT build read through
+the runtime's perf map, showed where that cost the most:
+
+- `PathBounds` read the numbers of each edge's path back with `double.Parse`, 12% of an AOT flowchart-large render
+  against 6% under JIT. `JsNumberParse.TryExact` reads a number whose digits make an integer of at most 2^53 and whose
+  power of ten is at most 22 as one multiplication or division of exact doubles, which rounds as `double.Parse` does.
+  `JsNumberParseTests` holds it to `double.Parse`.
+- `JsNumber.Format` went through .NET's `"R"` digits, Grisu3 and a parse of the exponent for every coordinate, about
+  a fifth of a render under both. A value that is an integer of at most 2^50 divided by 10^k, for the smallest k up to
+  15, has only one such integer that reads back, so its digits are the shortest and are written directly. `JsNumberTests`
+  holds both copies to the `"R"` path on random doubles and on decimals and their neighbours.
+- `span.StartsWith(text, StringComparison.Ordinal)` switches on the comparison, so ILC does not inline it and the
+  comparison with a constant is never unrolled. Without the profile, the lexers of block diagrams spent 24% of a parse
+  in `StartsWith` and `SequenceEqual`. The lexers call `MemoryExtensions.StartsWith<T>`, the same ordinal comparison.
+  CA1310 is an error in `src`, so a `string` receiver cannot lose its comparison the same way.
+- `RequirementLexer.FindDirections` called `StartsWith` at every character of a line, once per direction name. It now
+  finds each `direction` with `LastIndexOfAny` and matches the four names in one pass.
+- `SvgWriter` wrote through `IBufferWriter<byte>`, two interface calls per write. It calls a render's own
+  `PooledBufferWriter`, which is sealed, directly, without a field more.
+- `NodeShapes.ForHandler`, `LineJumps.FindEdgeIntersections` and the layered engine's edge labels read
+  `IReadOnlyList<T>` in loops. They read an array or a span of the list.
+
+The `stm` command and the paired benchmark program set `OptimizationPreference` to `Speed`, as BenchmarkDotNet's
+`NativeAotToolchain` does for the AOT job of `docs/benchmarks/stm.md`. It made AOT renders 6 to 16% faster, 9% at the
+median of 12 cases, and the AOT
+`stm` 4% larger: 7,153,232 bytes with the default and 7,480,752 with `Speed` on macOS arm64. A host sets it in its own
+project, because ILC's options belong to the application.
+
+What is left is the profile itself. On the same machine Mermaider's AOT renders are about 1.3 times its JIT renders
+too. ILC reads a static profile through `MibcFile` items, which a package can add to a host's build from its build
+targets. STM has no such profile: it would be collected with `dotnet-pgo` from JIT runs of the benchmark set and kept
+current with the code.

@@ -862,7 +862,7 @@ internal sealed partial class FlowchartElk
 	/// </summary>
 	private static List<PathPoint> SanitizeElkEdgePoints(List<PathPoint> points, Vertex startNode, Vertex endNode)
 	{
-		var previous = new List<PathPoint>(points);
+		List<PathPoint> previous = [.. points];
 		List<PathPoint> clipped;
 		var startBounds = BoundsFor(startNode);
 		var endBounds = BoundsFor(endNode);

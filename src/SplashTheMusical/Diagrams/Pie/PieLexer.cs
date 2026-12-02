@@ -145,7 +145,7 @@ internal ref struct PieLexer
 		if (text[0] is '\n' or '\r')
 		{
 			kind = PieTokenKind.NewLine;
-			length = text.StartsWith("\r\n", StringComparison.Ordinal) ? 2 : 1;
+			length = text.StartsWith("\r\n") ? 2 : 1;
 			return true;
 		}
 
@@ -172,13 +172,13 @@ internal ref struct PieLexer
 	/// <summary>A keyword followed by <c>(?:(?=%%)|(?!\S))</c>.</summary>
 	private static int Keyword(ReadOnlySpan<char> text, string keyword)
 	{
-		if (!text.StartsWith(keyword, StringComparison.Ordinal))
+		if (!text.StartsWith(keyword))
 		{
 			return 0;
 		}
 
 		var after = text[keyword.Length..];
-		return after.IsEmpty || PreambleParser.IsSpace(after[0]) || after.StartsWith("%%", StringComparison.Ordinal) ? keyword.Length : 0;
+		return after.IsEmpty || PreambleParser.IsSpace(after[0]) || after.StartsWith("%%") ? keyword.Length : 0;
 	}
 
 	/// <summary>

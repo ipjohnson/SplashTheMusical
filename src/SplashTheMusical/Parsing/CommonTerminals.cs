@@ -12,7 +12,7 @@ internal static class CommonTerminals
 	public static int AccDescr(ReadOnlySpan<char> text)
 	{
 		const string Name = "accDescr";
-		if (!text.StartsWith(Name, StringComparison.Ordinal))
+		if (!text.StartsWith(Name))
 		{
 			return 0;
 		}
@@ -47,7 +47,7 @@ internal static class CommonTerminals
 	public static int AccTitle(ReadOnlySpan<char> text)
 	{
 		const string Name = "accTitle";
-		if (!text.StartsWith(Name, StringComparison.Ordinal))
+		if (!text.StartsWith(Name))
 		{
 			return 0;
 		}
@@ -65,7 +65,7 @@ internal static class CommonTerminals
 	public static int Title(ReadOnlySpan<char> text)
 	{
 		const string Name = "title";
-		if (!text.StartsWith(Name, StringComparison.Ordinal))
+		if (!text.StartsWith(Name))
 		{
 			return 0;
 		}
@@ -111,12 +111,12 @@ internal static class CommonTerminals
 	public static int Hidden(ReadOnlySpan<char> text)
 	{
 		int length;
-		if (text.StartsWith("---", StringComparison.Ordinal) && (length = Yaml(text)) > 0)
+		if (text.StartsWith("---") && (length = Yaml(text)) > 0)
 		{
 			return length;
 		}
 
-		if (!text.StartsWith("%%", StringComparison.Ordinal))
+		if (!text.StartsWith("%%"))
 		{
 			return 0;
 		}
@@ -133,7 +133,7 @@ internal static class CommonTerminals
 
 	/// <summary><c>CommonValueConverter</c> of a <c>title</c> token: the text after <c>title</c>, as <see cref="LineValue"/>.</summary>
 	public static void TitleValue(ReadOnlySpan<char> token, ref PooledList<char> output) =>
-		LineValue(token[(token.IndexOf("title", StringComparison.Ordinal) + "title".Length)..], ref output);
+		LineValue(token[(token.IndexOf("title") + "title".Length)..], ref output);
 
 	/// <summary><c>CommonValueConverter</c> of an <c>accTitle</c> token: the text after the colon, as <see cref="LineValue"/>.</summary>
 	public static void AccTitleValue(ReadOnlySpan<char> token, ref PooledList<char> output) =>
@@ -259,7 +259,7 @@ internal static class CommonTerminals
 	{
 		var lineEnd = text.IndexOfAny('\r', '\n');
 		var line = lineEnd < 0 ? text : text[..lineEnd];
-		var comment = line.IndexOf("%%", StringComparison.Ordinal);
+		var comment = line.IndexOf("%%");
 		return comment < 0 ? line.Length : comment;
 	}
 
@@ -274,7 +274,7 @@ internal static class CommonTerminals
 			at++;
 		}
 
-		if (text[at..].StartsWith("\r\n", StringComparison.Ordinal))
+		if (text[at..].StartsWith("\r\n"))
 		{
 			at += 2;
 		}
@@ -289,10 +289,10 @@ internal static class CommonTerminals
 
 		for (var close = at; close + 3 <= text.Length; close++)
 		{
-			if ((close == at || text[close - 1] == '\n') && text[close..].StartsWith("---", StringComparison.Ordinal))
+			if ((close == at || text[close - 1] == '\n') && text[close..].StartsWith("---"))
 			{
 				var end = close + 3;
-				if (text[end..].StartsWith("\r\n", StringComparison.Ordinal))
+				if (text[end..].StartsWith("\r\n"))
 				{
 					return end + 2;
 				}

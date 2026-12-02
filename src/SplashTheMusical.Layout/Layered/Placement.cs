@@ -384,7 +384,7 @@ internal static class Placement
 				if (SelfLoops.IsLoop(edge) && graph.IsLeaf(edge.Source))
 				{
 					var (label, sized, stack) = (-EndLabelSpacing, false, 0.0);
-					for (var i = 0; i < edge.Labels.Count; i++)
+					for (var i = 0; i < edge.Labels.Length; i++)
 					{
 						var l = edge.Labels[i];
 						if (Labels.Sized(l))
@@ -430,7 +430,7 @@ internal static class Placement
 					previous = next;
 				}
 
-				for (var i = 0; i < edge.Labels.Count; i++)
+				for (var i = 0; i < edge.Labels.Length; i++)
 				{
 					var label = edge.Labels[i];
 					if (label.Placement == LabelPlacement.Center || (horizontal ? label.Width : label.Height) <= 0)
@@ -639,7 +639,7 @@ internal static class Placement
 				return null;
 			}
 
-			for (var i = 0; i < edge.Labels.Count; i++)
+			for (var i = 0; i < edge.Labels.Length; i++)
 			{
 				if (edge.Labels[i].Placement == LabelPlacement.Center && Labels.Sized(edge.Labels[i]))
 				{
@@ -653,7 +653,7 @@ internal static class Placement
 		/// <summary>The edge's first centre label, or null.</summary>
 		private static LayeredLabel? CentreLabel(LayeredGraphEdge edge)
 		{
-			for (var i = 0; i < edge.Labels.Count; i++)
+			for (var i = 0; i < edge.Labels.Length; i++)
 			{
 				if (edge.Labels[i].Placement == LabelPlacement.Center)
 				{

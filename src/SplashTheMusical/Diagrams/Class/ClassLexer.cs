@@ -336,7 +336,7 @@ internal ref struct ClassLexer
 		}
 
 		// \%\%(?!\{)*[^\n]*(\r?\n?)+, where the quantified look-ahead matches nothing.
-		if (rest.StartsWith("%%", StringComparison.Ordinal))
+		if (rest.StartsWith("%%"))
 		{
 			var end = NotAny(rest, '\n');
 			while (end < rest.Length && rest[end] is '\r' or '\n')
@@ -385,12 +385,12 @@ internal ref struct ClassLexer
 			return Token(ClassTokenKind.ClassDiagram, 12);
 		}
 
-		if (rest.StartsWith("[*]", StringComparison.Ordinal))
+		if (rest.StartsWith("[*]"))
 		{
 			return Token(ClassTokenKind.EdgeState, 3);
 		}
 
-		if (rest.StartsWith("call", StringComparison.Ordinal) && Spaces(rest[4..]) is > 0 and var callSpaces)
+		if (rest.StartsWith("call") && Spaces(rest[4..]) is > 0 and var callSpaces)
 		{
 			Push(CallbackNameCondition);
 			return Skip(4 + callSpaces);
@@ -500,7 +500,7 @@ internal ref struct ClassLexer
 					return Skip(bodySpaces);
 				}
 
-				if (rest.StartsWith("[*]", StringComparison.Ordinal))
+				if (rest.StartsWith("[*]"))
 				{
 					return Token(ClassTokenKind.EdgeState, 3);
 				}
@@ -564,7 +564,7 @@ internal ref struct ClassLexer
 				return Skip(1);
 		}
 
-		if (rest.StartsWith("[*]", StringComparison.Ordinal))
+		if (rest.StartsWith("[*]"))
 		{
 			return Token(ClassTokenKind.EdgeState, 3);
 		}
@@ -607,12 +607,12 @@ internal ref struct ClassLexer
 			return Token(ClassTokenKind.Note, 4);
 		}
 
-		if (rest.StartsWith("<<", StringComparison.Ordinal))
+		if (rest.StartsWith("<<"))
 		{
 			return Token(ClassTokenKind.AnnotationStart, 2);
 		}
 
-		if (rest.StartsWith(">>", StringComparison.Ordinal))
+		if (rest.StartsWith(">>"))
 		{
 			return Token(ClassTokenKind.AnnotationEnd, 2);
 		}
@@ -704,7 +704,7 @@ internal ref struct ClassLexer
 						return Token(ClassTokenKind.Label, label);
 					}
 
-					if (rest.StartsWith(":::", StringComparison.Ordinal))
+					if (rest.StartsWith(":::"))
 					{
 						return Token(ClassTokenKind.StyleSeparator, 3);
 					}
@@ -811,11 +811,11 @@ internal ref struct ClassLexer
 			_directions[direction * 2] = -1;
 			var search = _text[_at..lineEnd];
 			int at;
-			while ((at = search.LastIndexOf("direction", StringComparison.Ordinal)) >= 0)
+			while ((at = search.LastIndexOf("direction")) >= 0)
 			{
 				var after = _at + at + 9;
 				var spaces = Spaces(_text[after..]);
-				if (spaces > 0 && _text[(after + spaces)..].StartsWith(name, StringComparison.Ordinal))
+				if (spaces > 0 && _text[(after + spaces)..].StartsWith(name))
 				{
 					var end = after + spaces + 2;
 					_directions[direction * 2] = _at + at;
@@ -831,7 +831,7 @@ internal ref struct ClassLexer
 	/// <summary><c>keyword\s*":"\s*</c> or <c>keyword\s*"{"\s*</c>: the length of the match, or 0.</summary>
 	private static int AccessibilityKeyword(ReadOnlySpan<char> rest, string keyword, char mark)
 	{
-		if (!rest.StartsWith(keyword, StringComparison.Ordinal))
+		if (!rest.StartsWith(keyword))
 		{
 			return 0;
 		}
@@ -856,7 +856,7 @@ internal ref struct ClassLexer
 
 	/// <summary>A keyword followed by jison's <c>\b</c>: the next character is not a word character.</summary>
 	private static bool Keyword(ReadOnlySpan<char> rest, string keyword) =>
-		rest.StartsWith(keyword, StringComparison.Ordinal) && (rest.Length == keyword.Length || !IsWordChar(rest[keyword.Length]));
+		rest.StartsWith(keyword) && (rest.Length == keyword.Length || !IsWordChar(rest[keyword.Length]));
 
 	private static int Spaces(ReadOnlySpan<char> text)
 	{

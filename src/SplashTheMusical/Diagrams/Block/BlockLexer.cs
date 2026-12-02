@@ -279,7 +279,7 @@ internal ref struct BlockLexer
 			return BlockTokenKind.BlockDiagramKey;
 		}
 
-		if (rest.StartsWith("block:", StringComparison.Ordinal))
+		if (rest.StartsWith("block:"))
 		{
 			_at += 6;
 			return BlockTokenKind.IdBlock;
@@ -297,7 +297,7 @@ internal ref struct BlockLexer
 			return null;
 		}
 
-		if (rest.StartsWith("columns", StringComparison.Ordinal))
+		if (rest.StartsWith("columns"))
 		{
 			var space = SpaceEnd(_text, _at + 7);
 			if (space > _at + 7)
@@ -318,7 +318,7 @@ internal ref struct BlockLexer
 			}
 		}
 
-		if (rest.StartsWith("\"`", StringComparison.Ordinal))
+		if (rest.StartsWith("\"`"))
 		{
 			_at += 2;
 			Push(MarkdownString);
@@ -332,7 +332,7 @@ internal ref struct BlockLexer
 			return null;
 		}
 
-		if (rest.StartsWith("space:", StringComparison.Ordinal) && DigitLength(rest[6..]) is > 0 and var spaceDigits)
+		if (rest.StartsWith("space:") && DigitLength(rest[6..]) is > 0 and var spaceDigits)
 		{
 			_at += 6 + spaceDigits;
 			return BlockTokenKind.SpaceBlock;
@@ -388,7 +388,7 @@ internal ref struct BlockLexer
 			return BlockTokenKind.NodeDstart;
 		}
 
-		if (rest.StartsWith("<[", StringComparison.Ordinal))
+		if (rest.StartsWith("<["))
 		{
 			_at += 2;
 			Push(BlockArrow);
@@ -441,8 +441,8 @@ internal ref struct BlockLexer
 	private bool AccessibilityRule(ReadOnlySpan<char> rest, out BlockTokenKind? kind)
 	{
 		kind = null;
-		var isTitle = rest.StartsWith("accTitle", StringComparison.Ordinal);
-		if (!isTitle && !rest.StartsWith("accDescr", StringComparison.Ordinal))
+		var isTitle = rest.StartsWith("accTitle");
+		if (!isTitle && !rest.StartsWith("accDescr"))
 		{
 			return false;
 		}
@@ -501,7 +501,7 @@ internal ref struct BlockLexer
 			return BlockTokenKind.Unread;
 		}
 
-		if (rest.StartsWith("`\"", StringComparison.Ordinal))
+		if (rest.StartsWith("`\""))
 		{
 			_at += 2;
 			Pop();
@@ -528,7 +528,7 @@ internal ref struct BlockLexer
 	/// <summary><c>["][`]</c> and <c>["]</c>, which start a string and return no token.</summary>
 	private bool QuoteStarts(ReadOnlySpan<char> rest)
 	{
-		if (rest.StartsWith("\"`", StringComparison.Ordinal))
+		if (rest.StartsWith("\"`"))
 		{
 			_at += 2;
 			Push(MarkdownString);
@@ -554,7 +554,7 @@ internal ref struct BlockLexer
 			return null;
 		}
 
-		if (rest.StartsWith("]>", StringComparison.Ordinal))
+		if (rest.StartsWith("]>"))
 		{
 			var open = SpaceEnd(_text, _at + 2);
 			if (open < _text.Length && _text[open] == '(')
@@ -583,7 +583,7 @@ internal ref struct BlockLexer
 		var word = SpaceEnd(_text, at);
 		foreach (var direction in Directions)
 		{
-			if (_text[word..].StartsWith(direction, StringComparison.Ordinal))
+			if (_text[word..].StartsWith(direction))
 			{
 				if (_text[_at] == ',')
 				{
@@ -610,7 +610,7 @@ internal ref struct BlockLexer
 	private BlockTokenKind? LinkLabelRule()
 	{
 		var rest = _text[_at..];
-		if (rest.StartsWith("\"`", StringComparison.Ordinal))
+		if (rest.StartsWith("\"`"))
 		{
 			_at += 2;
 			Push(MarkdownString);
@@ -712,7 +712,7 @@ internal ref struct BlockLexer
 			return 0;
 		}
 
-		if (text[head..].StartsWith("~~~", StringComparison.Ordinal))
+		if (text[head..].StartsWith("~~~"))
 		{
 			end = head + 3;
 			while (end < text.Length && text[end] == '~')
@@ -724,7 +724,7 @@ internal ref struct BlockLexer
 		}
 
 		var rest = text[body..];
-		if (rest.StartsWith("--", StringComparison.Ordinal) || rest.StartsWith("==", StringComparison.Ordinal) || rest.StartsWith("-.", StringComparison.Ordinal))
+		if (rest.StartsWith("--") || rest.StartsWith("==") || rest.StartsWith("-."))
 		{
 			startsLabel = true;
 			return SpaceEnd(text, body + 2) - at;
@@ -773,13 +773,13 @@ internal ref struct BlockLexer
 
 	/// <summary>Whether <paramref name="text"/> starts with <paramref name="word"/> and the <c>\b</c> jison adds after it.</summary>
 	private static bool Keyword(ReadOnlySpan<char> text, string word) =>
-		text.StartsWith(word, StringComparison.Ordinal) && (text.Length == word.Length || !StateLexer.IsWordChar(text[word.Length]));
+		text.StartsWith(word) && (text.Length == word.Length || !StateLexer.IsWordChar(text[word.Length]));
 
 	/// <summary>Whether <paramref name="text"/> starts with <paramref name="word"/> and <c>\s+</c>, which has no <c>\b</c>.</summary>
 	private static bool WordThenSpace(ReadOnlySpan<char> text, string word, out int length)
 	{
 		length = 0;
-		if (!text.StartsWith(word, StringComparison.Ordinal))
+		if (!text.StartsWith(word))
 		{
 			return false;
 		}
@@ -799,7 +799,7 @@ internal ref struct BlockLexer
 	{
 		foreach (var option in options)
 		{
-			if (text.StartsWith(option, StringComparison.Ordinal))
+			if (text.StartsWith(option))
 			{
 				return option.Length;
 			}
