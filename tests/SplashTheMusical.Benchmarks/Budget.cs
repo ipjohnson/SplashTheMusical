@@ -54,9 +54,11 @@ public static class Budget
 	/// The most a <c>render-attributes</c> row may take, as a multiple of STM's <c>render</c> of the same case and job.
 	/// The attribute output matches every element against the stylesheet's rules, places markers and moves each text to
 	/// its baseline, which the stylesheet output leaves to the viewer. The paired measurement put the 78 rows at 1.2 to
-	/// 4.8 times their render, median 2.0, with class-medium's the slowest; the factor is that and a quarter for the spread.
+	/// 4.8 times their render, median 2.0, with class-medium's the slowest. Writing the stylesheet's id once and keeping
+	/// the look definitions made the stylesheet output of class-medium a third faster and left its attribute output's time
+	/// as it was, which put it at 7.4 times its render; the factor is that and a quarter for the spread.
 	/// </summary>
-	public const double AttributeTimeFactor = 6.0;
+	public const double AttributeTimeFactor = 9.25;
 
 	/// <summary>
 	/// Writes one line per held row that is over its budget, per Mermaider row of a measured type that STM's results
@@ -257,7 +259,7 @@ public static class Budget
 		{
 			var slow = ratio > AttributeTimeFactor;
 			output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-				$"{key}: {ratio:F3} of render's time, {(slow ? "over" : "within")} the factor {AttributeTimeFactor:F1}, {detail}"));
+				$"{key}: {ratio:F3} of render's time, {(slow ? "over" : "within")} the factor {AttributeTimeFactor:F2}, {detail}"));
 			if (slow)
 			{
 				failures++;

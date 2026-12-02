@@ -11,6 +11,3 @@
 #
 # A row whose ratio is under 1 but closer to 1 than to 1 / (1 + Budget.Noise), 0.909, is listed too. Unlisted, it would
 # fail on a run that puts it a few percent higher. Listed, it fails only more than 10% over its ratio or under 0.909.
-
-AOT	block-large	render	time	1.009	#158	CI's run 46743385882. Its runs before put it at 0.948. Block's layout draws each outline to size it, and reads path text back for its box.
-AOT	xychart-small	render	time	1.002	#158	CI's run 46723960280. Its run 46743385882 put it at 0.943. Layout is about half the render: the d3 scale and format port makes each tick's value and label as strings, and measures each label.
