@@ -35,22 +35,22 @@ internal static class DiagramDetector
 			return "error";
 		}
 
-		if (text.StartsWith("---", StringComparison.Ordinal))
+		if (text.StartsWith("---"))
 		{
 			return "---";
 		}
 
-		if (text.StartsWith("flowchart-elk", StringComparison.Ordinal))
+		if (text.StartsWith("flowchart-elk"))
 		{
 			return "flowchart-elk";
 		}
 
-		if (text.StartsWith("mindmap", StringComparison.Ordinal))
+		if (text.StartsWith("mindmap"))
 		{
 			return "mindmap";
 		}
 
-		if (text.StartsWith("architecture", StringComparison.Ordinal))
+		if (text.StartsWith("architecture"))
 		{
 			return "architecture";
 		}
@@ -60,7 +60,7 @@ internal static class DiagramDetector
 			return "agentflow";
 		}
 
-		if (text.StartsWith("C4Context", StringComparison.Ordinal) || HasAnywhereC4(body))
+		if (text.StartsWith("C4Context") || HasAnywhereC4(body))
 		{
 			return "c4";
 		}
@@ -124,7 +124,7 @@ internal static class DiagramDetector
 		var at = 0;
 		while (at < body.Length)
 		{
-			var next = body[at..].IndexOf("%%{", StringComparison.Ordinal);
+			var next = body[at..].IndexOf("%%{");
 			if (next < 0)
 			{
 				text.Append(body[at..]);
@@ -162,7 +162,7 @@ internal static class DiagramDetector
 				at++;
 			}
 
-			if (!body[at..].StartsWith("%%", StringComparison.Ordinal))
+			if (!body[at..].StartsWith("%%"))
 			{
 				return at;
 			}
@@ -210,7 +210,7 @@ internal static class DiagramDetector
 				return true;
 			}
 
-			if (!body[at..].StartsWith("%%", StringComparison.Ordinal))
+			if (!body[at..].StartsWith("%%"))
 			{
 				return false;
 			}
@@ -250,7 +250,7 @@ internal static class DiagramDetector
 		var text = DetectedText(body);
 		foreach (var keyword in AnywhereC4)
 		{
-			if (text.Contains(keyword, StringComparison.Ordinal))
+			if (text.Contains(keyword))
 			{
 				return true;
 			}
@@ -259,7 +259,7 @@ internal static class DiagramDetector
 		return false;
 	}
 
-	private static bool Prefix(ReadOnlySpan<char> text, string keyword) => text.StartsWith(keyword, StringComparison.Ordinal);
+	private static bool Prefix(ReadOnlySpan<char> text, string keyword) => text.StartsWith(keyword);
 
 	/// <summary>A prefix match of the <c>i</c> flag, which folds ASCII letters only.</summary>
 	private static bool PrefixIgnoreCase(ReadOnlySpan<char> text, string keyword) =>
@@ -283,7 +283,7 @@ internal static class DiagramDetector
 	/// </summary>
 	private static char? Next(ReadOnlySpan<char> body, int at)
 	{
-		while (at < body.Length && body[at..].StartsWith("%%", StringComparison.Ordinal))
+		while (at < body.Length && body[at..].StartsWith("%%"))
 		{
 			var directive = DirectiveReader.MatchLength(body[at..]);
 			if (directive == 0)
@@ -314,7 +314,7 @@ internal static class DiagramDetector
 			}
 
 			var content = line[indent..];
-			var isComment = content.StartsWith("%%", StringComparison.Ordinal)
+			var isComment = content.StartsWith("%%")
 				&& content.Length > 2
 				&& content[2] is not '{' and not '\n';
 			if (!isComment)

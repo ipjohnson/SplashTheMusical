@@ -68,7 +68,7 @@ internal static class SelfLoops
 				LayeredPoint Point(double across, double along) => horizontal ? new(along, across) : new(across, along);
 				var points = new List<LayeredPoint> { Point(side, first), Point(line, first), Point(line, last), Point(side, last) };
 				reach = line;
-				var boxes = new List<LayeredBox>(edge.Labels.Count);
+				var boxes = new List<LayeredBox>(edge.Labels.Length);
 				var stack = edge.Labels.Where(Labels.Sized).Sum(l => horizontal ? l.Width : l.Height);
 				var cursor = middle - (stack / 2);
 				var near = reach - Placement.EndLabelSpacing;

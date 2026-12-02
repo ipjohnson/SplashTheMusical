@@ -149,7 +149,7 @@ public class GraphLayoutChoiceTests
 		Verify(() => group.Graph!.MinimumSize!.Value.Width > 0);
 		Verify(() => group.Graph!.Header != null);
 		var edge = input.Edges.Single(e => e.Source == "A");
-		Verify(() => edge.Labels.Count == 1);
+		Verify(() => edge.Labels.Length == 1);
 		Verify(() => edge.Labels[0].Placement == LabelPlacement.Center);
 		Verify(() => edge.Labels[0].Inline);
 	}

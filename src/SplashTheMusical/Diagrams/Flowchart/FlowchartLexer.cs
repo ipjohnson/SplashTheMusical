@@ -298,13 +298,13 @@ internal ref struct FlowchartLexer
 			return NoToken(out token);
 		}
 
-		if (rest.StartsWith("@{", StringComparison.Ordinal))
+		if (rest.StartsWith("@{"))
 		{
 			Push(State.ShapeData);
 			return Emit(FlowchartTokenKind.ShapeDataStart, 2, out token);
 		}
 
-		if (rest.StartsWith("call", StringComparison.Ordinal) && (length = SpaceRun(rest, 4)) > 4)
+		if (rest.StartsWith("call") && (length = SpaceRun(rest, 4)) > 4)
 		{
 			_position += length;
 			Push(State.CallbackName);
@@ -331,12 +331,12 @@ internal ref struct FlowchartLexer
 			return Emit(keyword, KeywordLength(keyword), out token);
 		}
 
-		if (rest.StartsWith("href", StringComparison.Ordinal) && rest.Length > 4 && PreambleParser.IsSpace(rest[4]))
+		if (rest.StartsWith("href") && rest.Length > 4 && PreambleParser.IsSpace(rest[4]))
 		{
 			return Emit(FlowchartTokenKind.Href, 5, out token);
 		}
 
-		if (rest.StartsWith("click", StringComparison.Ordinal) && (length = SpaceRun(rest, 5)) > 5)
+		if (rest.StartsWith("click") && (length = SpaceRun(rest, 5)) > 5)
 		{
 			_position += length;
 			Push(State.Click);
@@ -393,7 +393,7 @@ internal ref struct FlowchartLexer
 			case '#':
 				return Emit(FlowchartTokenKind.Brkt, 1, out token);
 			case ':':
-				return Emit(rest.StartsWith(":::", StringComparison.Ordinal) ? FlowchartTokenKind.StyleSeparator : FlowchartTokenKind.Colon, rest.StartsWith(":::", StringComparison.Ordinal) ? 3 : 1, out token);
+				return Emit(rest.StartsWith(":::") ? FlowchartTokenKind.StyleSeparator : FlowchartTokenKind.Colon, rest.StartsWith(":::") ? 3 : 1, out token);
 			case '&':
 				return Emit(FlowchartTokenKind.Amp, 1, out token);
 			case ';':
@@ -442,23 +442,23 @@ internal ref struct FlowchartLexer
 			return Emit(FlowchartTokenKind.Link, length, out token);
 		}
 
-		if (rest.StartsWith("(-", StringComparison.Ordinal))
+		if (rest.StartsWith("(-"))
 		{
 			Push(State.EllipseText);
 			return Emit(FlowchartTokenKind.EllipseStart, 2, out token);
 		}
 
-		if (rest.StartsWith("([", StringComparison.Ordinal))
+		if (rest.StartsWith("(["))
 		{
 			return PushText(FlowchartTokenKind.StadiumStart, 2, out token);
 		}
 
-		if (rest.StartsWith("[[", StringComparison.Ordinal))
+		if (rest.StartsWith("[["))
 		{
 			return PushText(FlowchartTokenKind.SubroutineStart, 2, out token);
 		}
 
-		if (rest.StartsWith("[|", StringComparison.Ordinal))
+		if (rest.StartsWith("[|"))
 		{
 			return Emit(FlowchartTokenKind.VertexWithPropsStart, 2, out token);
 		}
@@ -546,23 +546,23 @@ internal ref struct FlowchartLexer
 	/// <summary>The <c>&lt;*&gt;</c> rules that open a bracket shape, in the grammar's order, except <c>|</c>, <c>(</c>, <c>[</c> and <c>{</c>.</summary>
 	private bool MatchOpeningBrackets(ReadOnlySpan<char> rest, out FlowchartToken token)
 	{
-		if (rest.StartsWith("[(", StringComparison.Ordinal))
+		if (rest.StartsWith("[("))
 		{
 			return PushText(FlowchartTokenKind.CylinderStart, 2, out token);
 		}
 
-		if (rest.StartsWith("(((", StringComparison.Ordinal))
+		if (rest.StartsWith("((("))
 		{
 			return PushText(FlowchartTokenKind.DoubleCircleStart, 3, out token);
 		}
 
-		if (rest.StartsWith("[/", StringComparison.Ordinal))
+		if (rest.StartsWith("[/"))
 		{
 			Push(State.TrapText);
 			return Emit(FlowchartTokenKind.TrapStart, 2, out token);
 		}
 
-		if (rest.StartsWith("[\\", StringComparison.Ordinal))
+		if (rest.StartsWith("[\\"))
 		{
 			Push(State.TrapText);
 			return Emit(FlowchartTokenKind.InvTrapStart, 2, out token);
@@ -586,52 +586,52 @@ internal ref struct FlowchartLexer
 			return Emit(FlowchartTokenKind.Link, length, out token);
 		}
 
-		if (rest.StartsWith("(-", StringComparison.Ordinal))
+		if (rest.StartsWith("(-"))
 		{
 			Push(State.EllipseText);
 			return Emit(FlowchartTokenKind.EllipseStart, 2, out token);
 		}
 
-		if (text && rest.StartsWith("])", StringComparison.Ordinal))
+		if (text && rest.StartsWith("])"))
 		{
 			Pop();
 			return Emit(FlowchartTokenKind.StadiumEnd, 2, out token);
 		}
 
-		if (rest.StartsWith("([", StringComparison.Ordinal))
+		if (rest.StartsWith("(["))
 		{
 			return PushText(FlowchartTokenKind.StadiumStart, 2, out token);
 		}
 
-		if (text && rest.StartsWith("]]", StringComparison.Ordinal))
+		if (text && rest.StartsWith("]]"))
 		{
 			Pop();
 			return Emit(FlowchartTokenKind.SubroutineEnd, 2, out token);
 		}
 
-		if (rest.StartsWith("[[", StringComparison.Ordinal))
+		if (rest.StartsWith("[["))
 		{
 			return PushText(FlowchartTokenKind.SubroutineStart, 2, out token);
 		}
 
-		if (text && rest.StartsWith(")]", StringComparison.Ordinal))
+		if (text && rest.StartsWith(")]"))
 		{
 			Pop();
 			return Emit(FlowchartTokenKind.CylinderEnd, 2, out token);
 		}
 
-		if (rest.StartsWith("[(", StringComparison.Ordinal))
+		if (rest.StartsWith("[("))
 		{
 			return PushText(FlowchartTokenKind.CylinderStart, 2, out token);
 		}
 
-		if (text && rest.StartsWith(")))", StringComparison.Ordinal))
+		if (text && rest.StartsWith(")))"))
 		{
 			Pop();
 			return Emit(FlowchartTokenKind.DoubleCircleEnd, 3, out token);
 		}
 
-		if (rest.StartsWith("(((", StringComparison.Ordinal))
+		if (rest.StartsWith("((("))
 		{
 			return PushText(FlowchartTokenKind.DoubleCircleStart, 3, out token);
 		}
@@ -643,13 +643,13 @@ internal ref struct FlowchartLexer
 	/// <summary>The <c>&lt;*&gt;</c> rules after the trapezoid ones: <c>[/</c>, <c>[\</c>, then <c>|</c>, <c>(</c>, <c>[</c> and <c>{</c> with the <c>text</c> state's closing rules between them.</summary>
 	private bool MatchLastSharedRules(ReadOnlySpan<char> rest, bool text, out FlowchartToken token)
 	{
-		if (rest.StartsWith("[/", StringComparison.Ordinal))
+		if (rest.StartsWith("[/"))
 		{
 			Push(State.TrapText);
 			return Emit(FlowchartTokenKind.TrapStart, 2, out token);
 		}
 
-		if (rest.StartsWith("[\\", StringComparison.Ordinal))
+		if (rest.StartsWith("[\\"))
 		{
 			Push(State.TrapText);
 			return Emit(FlowchartTokenKind.InvTrapStart, 2, out token);
@@ -736,7 +736,7 @@ internal ref struct FlowchartLexer
 			return Emit(FlowchartTokenKind.MdStr, length < 0 ? rest.Length : length, out token);
 		}
 
-		if (rest.StartsWith("`\"", StringComparison.Ordinal))
+		if (rest.StartsWith("`\""))
 		{
 			_position += 2;
 			Pop();
@@ -902,7 +902,7 @@ internal ref struct FlowchartLexer
 			return Emit(FlowchartTokenKind.TrapEnd, 2, out token);
 		}
 
-		if (rest.StartsWith("/]", StringComparison.Ordinal))
+		if (rest.StartsWith("/]"))
 		{
 			Pop();
 			return Emit(FlowchartTokenKind.InvTrapEnd, 2, out token);
@@ -1100,7 +1100,7 @@ internal ref struct FlowchartLexer
 		{
 			var lineEnd = Rest.IndexOfAny(LineTerminators);
 			_directionLineEnd = lineEnd < 0 ? _text.Length : _position + lineEnd;
-			var last = _text[_position.._directionLineEnd].LastIndexOf("direction", StringComparison.Ordinal);
+			var last = _text[_position.._directionLineEnd].LastIndexOf("direction");
 			_lastDirection = last < 0 ? -1 : _position + last;
 		}
 
@@ -1114,7 +1114,7 @@ internal ref struct FlowchartLexer
 		var line = _text[_position.._directionLineEnd];
 		for (var rule = 0; rule < kinds.Length; rule++)
 		{
-			for (var at = line.LastIndexOf("direction", StringComparison.Ordinal); at >= 0; at = line[..at].LastIndexOf("direction", StringComparison.Ordinal))
+			for (var at = line.LastIndexOf("direction"); at >= 0; at = line[..at].LastIndexOf("direction"))
 			{
 				var after = _position + at + "direction".Length;
 				var space = after;
@@ -1123,7 +1123,7 @@ internal ref struct FlowchartLexer
 					space++;
 				}
 
-				if (space > after && _text[space..].StartsWith(names[rule], StringComparison.Ordinal))
+				if (space > after && _text[space..].StartsWith(names[rule]))
 				{
 					var end = _text[space..].IndexOf('\n');
 					kind = kinds[rule];
@@ -1139,7 +1139,7 @@ internal ref struct FlowchartLexer
 	/// <summary><c>accTitle\s*:\s*</c>, <c>accDescr\s*:\s*</c> or <c>accDescr\s*{\s*</c>.</summary>
 	private static int AccStatement(ReadOnlySpan<char> rest, string name, char mark)
 	{
-		if (!rest.StartsWith(name, StringComparison.Ordinal))
+		if (!rest.StartsWith(name))
 		{
 			return 0;
 		}
@@ -1161,7 +1161,7 @@ internal ref struct FlowchartLexer
 
 	/// <summary>A keyword followed by <c>\b</c>.</summary>
 	private static bool Keyword(ReadOnlySpan<char> rest, string keyword) =>
-		rest.StartsWith(keyword, StringComparison.Ordinal)
+		rest.StartsWith(keyword)
 		&& (rest.Length == keyword.Length || !FlowchartText.IsWordChar(rest[keyword.Length]) || !FlowchartText.IsWordChar(keyword[^1]));
 
 	private static int KeywordLength(FlowchartTokenKind kind) => kind switch

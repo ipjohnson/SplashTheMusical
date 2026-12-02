@@ -221,12 +221,12 @@ public sealed class SvgWriter
 
 		foreach (var offset in markup.Holes)
 		{
-			_output.Write(text[start..offset]);
+			Write(text[start..offset]);
 			WriteEscaped(svgId, escapes);
 			start = offset;
 		}
 
-		_output.Write(text[start..]);
+		Write(text[start..]);
 	}
 
 	/// <summary>
@@ -265,11 +265,11 @@ public sealed class SvgWriter
 		}
 
 		CloseStartTag();
-		_output.Write("<"u8);
-		_output.Write(name.Utf8);
+		Write("<"u8);
+		Write(name.Utf8);
 		if (_depth == 0)
 		{
-			_output.Write(" xmlns=\"http://www.w3.org/2000/svg\""u8);
+			Write(" xmlns=\"http://www.w3.org/2000/svg\""u8);
 			_rootId = null;
 			_styleWritten = false;
 		}
@@ -399,9 +399,9 @@ public sealed class SvgWriter
 		}
 
 		CloseStartTag();
-		_output.Write("<image href=\""u8);
+		Write("<image href=\""u8);
 		WriteEscaped(href, AttributeEscapes);
-		_output.Write("\""u8);
+		Write("\""u8);
 		if (_depth == _elements.Length)
 		{
 			Array.Resize(ref _elements, _depth * 2);
@@ -502,14 +502,14 @@ public sealed class SvgWriter
 		var name = _elements[--_depth];
 		if (_startTagOpen)
 		{
-			_output.Write("/>"u8);
+			Write("/>"u8);
 			_startTagOpen = false;
 		}
 		else
 		{
-			_output.Write("</"u8);
-			_output.Write(name.Utf8);
-			_output.Write(">"u8);
+			Write("</"u8);
+			Write(name.Utf8);
+			Write(">"u8);
 		}
 	}
 
@@ -533,9 +533,9 @@ public sealed class SvgWriter
 
 		var text = StyleText(_rootId!, rules);
 		CloseStartTag();
-		_output.Write("<style>"u8);
+		Write("<style>"u8);
 		WriteEscaped(text, TextEscapes);
-		_output.Write("</style>"u8);
+		Write("</style>"u8);
 		_styleWritten = true;
 	}
 
@@ -567,7 +567,7 @@ public sealed class SvgWriter
 
 		var sheet = styles.Stylesheet;
 		CloseStartTag();
-		_output.Write("<style>"u8);
+		Write("<style>"u8);
 		foreach (var part in sheet.Parts)
 		{
 			WriteScoped(part, id, TextEscapes);
@@ -578,7 +578,7 @@ public sealed class SvgWriter
 			WriteEscaped(StyleText(id, own), TextEscapes);
 		}
 
-		_output.Write("</style>"u8);
+		Write("</style>"u8);
 		_styleWritten = true;
 	}
 
@@ -785,11 +785,11 @@ public sealed class SvgWriter
 			return _depth == 1 && name.Text == "id";
 		}
 
-		_output.Write(" "u8);
-		_output.Write(name.Utf8);
-		_output.Write("=\""u8);
+		Write(" "u8);
+		Write(name.Utf8);
+		Write("=\""u8);
 		WriteEscaped(value, AttributeEscapes);
-		_output.Write("\""u8);
+		Write("\""u8);
 		return _depth == 1 && name.Text == "id";
 	}
 
@@ -804,7 +804,7 @@ public sealed class SvgWriter
 			}
 			else
 			{
-				_output.Write(">"u8);
+				Write(">"u8);
 			}
 		}
 	}
@@ -887,9 +887,9 @@ public sealed class SvgWriter
 		}
 		else if (styles.SkipDepth < 0 && styles.RecordingDepth != depth && styles.OutputNames[depth].Length > 0)
 		{
-			_output.Write("</"u8);
+			Write("</"u8);
 			WriteAscii(styles.OutputNames[depth]);
-			_output.Write(">"u8);
+			Write(">"u8);
 		}
 
 		if (styles.RecordingDepth == depth)
@@ -1004,22 +1004,22 @@ public sealed class SvgWriter
 		{
 			// A nested svg clips its content to its viewport, and the g written in its place does that with a clipPath.
 			var id = string.Create(CultureInfo.InvariantCulture, $"{_rootId}-viewport-{++styles.ClipCount}");
-			_output.Write("<clipPath"u8);
+			Write("<clipPath"u8);
 			WriteRawAttribute("id", id);
-			_output.Write("><rect"u8);
+			Write("><rect"u8);
 			WriteRawNumber("x", box.X);
 			WriteRawNumber("y", box.Y);
 			WriteRawNumber("width", box.Width);
 			WriteRawNumber("height", box.Height);
-			_output.Write("/></clipPath>"u8);
+			Write("/></clipPath>"u8);
 			resolved.Add("clip-path", "url(#" + id + ")");
 		}
 
-		_output.Write("<"u8);
+		Write("<"u8);
 		WriteAscii(name);
 		if (depth == 0)
 		{
-			_output.Write(" xmlns=\"http://www.w3.org/2000/svg\""u8);
+			Write(" xmlns=\"http://www.w3.org/2000/svg\""u8);
 		}
 
 		for (var i = 0; i < resolved.Count; i++)
@@ -1041,7 +1041,7 @@ public sealed class SvgWriter
 			WriteRawAttribute(attribute, value);
 		}
 
-		_output.Write(selfClosing ? "/>"u8 : ">"u8);
+		Write(selfClosing ? "/>"u8 : ">"u8);
 	}
 
 	// The ends of a path, line or polyline with marker-start or marker-end, whose markers are drawn after it ends.
@@ -1136,14 +1136,14 @@ public sealed class SvgWriter
 		values.Append(count[..digits]);
 		values.Append(")");
 		var clip = (clipStart, values.Length - clipStart);
-		_output.Write("<clipPath"u8);
+		Write("<clipPath"u8);
 		WriteRawAttribute("id", values.Span(clipStart + "url(#".Length, clip.Item2 - "url(#)".Length));
-		_output.Write("><rect"u8);
+		Write("><rect"u8);
 		WriteRawNumber("x", marker.Clip.X);
 		WriteRawNumber("y", marker.Clip.Y);
 		WriteRawNumber("width", marker.Clip.Width);
 		WriteRawNumber("height", marker.Clip.Height);
-		_output.Write("/></clipPath><g"u8);
+		Write("/></clipPath><g"u8);
 		var attributes = styles.Resolved;
 		attributes.Clear();
 		attributes.Add("transform", transform);
@@ -1166,9 +1166,9 @@ public sealed class SvgWriter
 			WriteRawAttribute(attribute, value);
 		}
 
-		_output.Write(">"u8);
-		_output.Write(marker.Content.WrittenSpan);
-		_output.Write("</g>"u8);
+		Write(">"u8);
+		Write(marker.Content.WrittenSpan);
+		Write("</g>"u8);
 		values.Truncate(mark);
 	}
 
@@ -1207,34 +1207,61 @@ public sealed class SvgWriter
 
 		// flutter_svg draws a PNG image. An SVG image is written as it is until the attribute output draws it from its
 		// content.
-		_output.Write("<image"u8);
+		Write("<image"u8);
 		WriteRawAttribute("href", href);
 		WriteRawNumber("width", width);
 		WriteRawNumber("height", height);
 		WriteRawAttribute("preserveAspectRatio", "none");
 		WriteRawAttribute("transform", transform);
-		_output.Write("/>"u8);
+		Write("/>"u8);
 	}
 
 	private void WriteRawAttribute(string name, ReadOnlySpan<char> value)
 	{
-		_output.Write(" "u8);
+		Write(" "u8);
 		WriteAscii(name);
-		_output.Write("=\""u8);
+		Write("=\""u8);
 		WriteEscaped(value, AttributeEscapes);
-		_output.Write("\""u8);
+		Write("\""u8);
+	}
+
+	// Native AOT has no profile to devirtualize the interface calls of an IBufferWriter, so a render's own buffer, the
+	// usual output, is called directly.
+	private void Write(ReadOnlySpan<byte> bytes)
+	{
+		if (_output is PooledBufferWriter pooled)
+		{
+			pooled.Write(bytes);
+		}
+		else
+		{
+			_output.Write(bytes);
+		}
 	}
 
 	// Names come from the allowlists, so every character is ASCII.
 	private void WriteAscii(string text)
 	{
-		var span = _output.GetSpan(text.Length);
+		var pooled = _output as PooledBufferWriter;
+		var span = pooled is not null ? pooled.GetSpan(text.Length) : _output.GetSpan(text.Length);
 		for (var i = 0; i < text.Length; i++)
 		{
 			span[i] = (byte)text[i];
 		}
 
-		_output.Advance(text.Length);
+		Advance(pooled, text.Length);
+	}
+
+	private void Advance(PooledBufferWriter? pooled, int count)
+	{
+		if (pooled is not null)
+		{
+			pooled.Advance(count);
+		}
+		else
+		{
+			_output.Advance(count);
+		}
 	}
 
 	private void WriteEscaped(ReadOnlySpan<char> text, SearchValues<char> escapes)
@@ -1254,7 +1281,7 @@ public sealed class SvgWriter
 			}
 			else
 			{
-				_output.Write(Entity(text[at]));
+				Write(Entity(text[at]));
 			}
 
 			text = text[(at + 1)..];
@@ -1266,8 +1293,10 @@ public sealed class SvgWriter
 	{
 		if (!text.IsEmpty)
 		{
-			var span = _output.GetSpan(Encoding.UTF8.GetMaxByteCount(text.Length));
-			_output.Advance(Encoding.UTF8.GetBytes(text, span));
+			var pooled = _output as PooledBufferWriter;
+			var size = Encoding.UTF8.GetMaxByteCount(text.Length);
+			var span = pooled is not null ? pooled.GetSpan(size) : _output.GetSpan(size);
+			Advance(pooled, Encoding.UTF8.GetBytes(text, span));
 		}
 	}
 

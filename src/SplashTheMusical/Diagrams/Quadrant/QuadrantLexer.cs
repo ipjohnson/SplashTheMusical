@@ -347,7 +347,7 @@ internal ref struct QuadrantLexer
 		value = 0;
 		kind = QuadrantTokenKind.End;
 		var rest = Rest;
-		if (rest.StartsWith("%%", StringComparison.Ordinal) && (rest.Length == 2 || rest[2] != '{'))
+		if (rest.StartsWith("%%") && (rest.Length == 2 || rest[2] != '{'))
 		{
 			_at += LineLength(rest);
 			return true;
@@ -372,7 +372,7 @@ internal ref struct QuadrantLexer
 			return true;
 		}
 
-		if (rest.StartsWith("%%", StringComparison.Ordinal))
+		if (rest.StartsWith("%%"))
 		{
 			_at += LineLength(rest);
 			return true;
@@ -445,7 +445,7 @@ internal ref struct QuadrantLexer
 			return true;
 		}
 
-		if (rest.StartsWith("\"`", StringComparison.Ordinal))
+		if (rest.StartsWith("\"`"))
 		{
 			_at += 2;
 			Begin(MarkdownString);
@@ -459,7 +459,7 @@ internal ref struct QuadrantLexer
 			return true;
 		}
 
-		if (rest.StartsWith(":::", StringComparison.Ordinal))
+		if (rest.StartsWith(":::"))
 		{
 			_at += 3;
 			Begin(ClassNameCondition);
@@ -582,7 +582,7 @@ internal ref struct QuadrantLexer
 			return Token(QuadrantTokenKind.MdStr, start);
 		}
 
-		if (rest.StartsWith("`\"", StringComparison.Ordinal))
+		if (rest.StartsWith("`\""))
 		{
 			_at += 2;
 			Pop();

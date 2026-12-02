@@ -41,6 +41,23 @@ internal sealed class PooledBufferWriter : IBufferWriter<byte>
 		return _buffer.AsSpan(_written);
 	}
 
+	/// <summary>
+	/// Writes <paramref name="value"/> as <see cref="BuffersExtensions.Write{T}(IBufferWriter{T}, ReadOnlySpan{T})"/>
+	/// does, so the array grows the same way, with calls the compiler can inline.
+	/// </summary>
+	public void Write(ReadOnlySpan<byte> value)
+	{
+		var destination = GetSpan();
+		if (value.Length <= destination.Length)
+		{
+			value.CopyTo(destination);
+			_written += value.Length;
+			return;
+		}
+
+		BuffersExtensions.Write(this, value);
+	}
+
 	/// <summary>Empties the buffer for the next use and keeps the array.</summary>
 	public void Reset() => _written = 0;
 

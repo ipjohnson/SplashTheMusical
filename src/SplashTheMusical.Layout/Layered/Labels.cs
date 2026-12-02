@@ -44,15 +44,15 @@ internal static class Labels
 		for (var e = 0; e < graph.Edges.Count; e++)
 		{
 			var edge = graph.Edges[e];
-			if (edge.Route is not { } route || SelfLoops.IsLoop(edge) || edge.Labels.Count == 0)
+			if (edge.Route is not { } route || SelfLoops.IsLoop(edge) || edge.Labels.Length == 0)
 			{
 				continue;
 			}
 
-			var boxes = new LayeredBox[edge.Labels.Count];
+			var boxes = new LayeredBox[edge.Labels.Length];
 			routed.Add((edge, boxes));
 			var dummy = Placement.Vertices.LabelDummy(edge);
-			for (var i = 0; i < edge.Labels.Count; i++)
+			for (var i = 0; i < edge.Labels.Length; i++)
 			{
 				var label = edge.Labels[i];
 				if (!Sized(label))

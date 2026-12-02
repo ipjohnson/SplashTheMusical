@@ -17,7 +17,9 @@ internal sealed class NodeShape(string handler, Func<ShapeNode, ShapeGeometry> d
 /// </summary>
 internal static class NodeShapes
 {
-	public static IReadOnlyList<NodeShape> All { get; } =
+	public static IReadOnlyList<NodeShape> All => Shapes;
+
+	private static readonly NodeShape[] Shapes =
 	[
 		new("anchor", ShapeDrawings.Anchor),
 		new("bang", ShapeDrawings.Bang),
@@ -86,12 +88,11 @@ internal static class NodeShapes
 	/// <summary>The shape drawn by the function named <paramref name="handler"/>, or null when the library has none.</summary>
 	public static NodeShape? ForHandler(ReadOnlySpan<char> handler)
 	{
-		var all = All;
-		for (var i = 0; i < all.Count; i++)
+		foreach (var shape in Shapes)
 		{
-			if (handler.SequenceEqual(all[i].Handler))
+			if (handler.SequenceEqual(shape.Handler))
 			{
-				return all[i];
+				return shape;
 			}
 		}
 

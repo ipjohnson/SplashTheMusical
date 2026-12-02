@@ -257,7 +257,7 @@ internal ref struct C4Lexer
 		var length = text[lineStart..].IndexOfAny(LineEnds);
 		lineEnd = length < 0 ? text.Length : lineStart + length;
 		var line = text[lineStart..lineEnd];
-		for (var start = line.LastIndexOf("direction", StringComparison.Ordinal); start >= 0; start = start == 0 ? -1 : line[..(start + 8)].LastIndexOf("direction", StringComparison.Ordinal))
+		for (var start = line.LastIndexOf("direction"); start >= 0; start = start == 0 ? -1 : line[..(start + 8)].LastIndexOf("direction"))
 		{
 			var space = lineStart + start + 9;
 			var next = space;
@@ -448,7 +448,7 @@ internal ref struct C4Lexer
 			return Skip(multiline);
 		}
 
-		if (rest.StartsWith("%%", StringComparison.Ordinal))
+		if (rest.StartsWith("%%"))
 		{
 			var end = IndexOrEnd(rest, '\n');
 			while (end < rest.Length && rest[end] is '\n' or '\r')
@@ -562,7 +562,7 @@ internal ref struct C4Lexer
 				Pop();
 				return Skip(1);
 			case ',':
-				return rest.StartsWith(",,", StringComparison.Ordinal) ? Take(C4TokenKind.AttributeEmpty, 2) : Skip(1);
+				return rest.StartsWith(",,") ? Take(C4TokenKind.AttributeEmpty, 2) : Skip(1);
 		}
 
 		var spaces = 0;
@@ -573,7 +573,7 @@ internal ref struct C4Lexer
 
 		if (spaces < rest.Length)
 		{
-			if (rest[spaces..].StartsWith("\"\"", StringComparison.Ordinal))
+			if (rest[spaces..].StartsWith("\"\""))
 			{
 				return Take(C4TokenKind.AttributeEmpty, spaces + 2);
 			}
@@ -610,7 +610,7 @@ internal ref struct C4Lexer
 	/// </summary>
 	private static int TextRule(ReadOnlySpan<char> rest, string keyword)
 	{
-		if (!rest.StartsWith(keyword, StringComparison.Ordinal) || rest.Length <= keyword.Length + 1 || !PreambleParser.IsSpace(rest[keyword.Length]))
+		if (!rest.StartsWith(keyword) || rest.Length <= keyword.Length + 1 || !PreambleParser.IsSpace(rest[keyword.Length]))
 		{
 			return 0;
 		}
@@ -624,7 +624,7 @@ internal ref struct C4Lexer
 	/// <summary>The length of <c>keyword\s*"mark"\s*</c> at the start of <paramref name="rest"/>, or 0 when it does not match.</summary>
 	private static int AccRule(ReadOnlySpan<char> rest, string keyword, char mark)
 	{
-		if (!rest.StartsWith(keyword, StringComparison.Ordinal))
+		if (!rest.StartsWith(keyword))
 		{
 			return 0;
 		}

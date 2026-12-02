@@ -271,7 +271,7 @@ internal sealed class LayeredGraphNode(string id, int parent, double width, doub
 }
 
 /// <summary>An edge of <see cref="LayeredGraph"/>, between the indexes of two nodes.</summary>
-internal sealed class LayeredGraphEdge(string id, int source, int target, IReadOnlyList<LayeredLabel> labels)
+internal sealed class LayeredGraphEdge(string id, int source, int target, LayeredLabel[] labels)
 {
 	public string Id { get; } = id;
 
@@ -279,7 +279,7 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, IReadO
 
 	public int Target { get; } = target;
 
-	public IReadOnlyList<LayeredLabel> Labels { get; } = labels;
+	public LayeredLabel[] Labels { get; } = labels;
 
 	/// <summary>The leaf that stands for <see cref="Source"/> in the layering, from <see cref="LayeredGraph.LeafOf"/>.</summary>
 	public int Tail { get; set; } = source;

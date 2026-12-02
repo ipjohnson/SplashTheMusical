@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/lineJump.ts
+using System.Runtime.InteropServices;
 using System.Text;
 using SplashTheMusical.Layout.Markers;
 
@@ -23,7 +24,7 @@ internal static class LineJumps
 	private const double EndpointEpsilon = 1e-6;
 
 	/// <summary><c>EdgeGeom</c>: an edge's id, its points before the marker offsets, its curve's name and its markers.</summary>
-	public sealed record Edge(string Id, IReadOnlyList<PathPoint> Points, string? Curve, string? ArrowTypeStart, string? ArrowTypeEnd);
+	public sealed record Edge(string Id, List<PathPoint> Points, string? Curve, string? ArrowTypeStart, string? ArrowTypeEnd);
 
 	/// <summary>A crossing the edge <paramref name="JumpEdgeId"/> jumps, on its segment <paramref name="SegIndex"/> at <paramref name="T"/>.</summary>
 	public sealed record Crossing(string JumpEdgeId, string OtherEdgeId, int SegIndex, double T, PathPoint Point);
@@ -89,15 +90,17 @@ internal static class LineJumps
 		for (var i = 0; i < edges.Count; i++)
 		{
 			var edgeA = edges[i];
+			var pointsA = CollectionsMarshal.AsSpan(edgeA.Points);
 			for (var j = i + 1; j < edges.Count; j++)
 			{
 				var edgeB = edges[j];
-				for (var si = 0; si < edgeA.Points.Count - 1; si++)
+				var pointsB = CollectionsMarshal.AsSpan(edgeB.Points);
+				for (var si = 0; si < pointsA.Length - 1; si++)
 				{
-					var (a1, a2) = (edgeA.Points[si], edgeA.Points[si + 1]);
-					for (var sj = 0; sj < edgeB.Points.Count - 1; sj++)
+					var (a1, a2) = (pointsA[si], pointsA[si + 1]);
+					for (var sj = 0; sj < pointsB.Length - 1; sj++)
 					{
-						var (b1, b2) = (edgeB.Points[sj], edgeB.Points[sj + 1]);
+						var (b1, b2) = (pointsB[sj], pointsB[sj + 1]);
 						if (SegmentIntersection(a1, a2, b1, b2) is not { } hit)
 						{
 							continue;
