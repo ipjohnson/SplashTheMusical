@@ -16,6 +16,10 @@ in the [ipjohnson/mermaider](https://github.com/ipjohnson/mermaider) fork.
 `src/SplashTheMusical/SvgSanitizer.cs` and `src/SplashTheMusical/Rendering/SvgValues.cs` are a port of `SvgSanitizer.cs`,
 `SvgValueAllowlist.cs` and `MermaidSvgException.cs` in the ipjohnson/mermaider fork, and
 `tests/SplashTheMusical.Tests/Rendering/SvgSanitizerTests.cs` and `SvgSanitizerFuzzTests.cs` port its tests of them.
+The 15 colour palettes of `src/SplashTheMusical/Looks/ColorSchemeLook.cs` are the `Bg`, `Fg`, `Accent`, `Muted` and
+computed `Line` colours of `Themes.BuiltIn` in `src/Mermaider/Theming/Themes.cs` of the ipjohnson/mermaider fork, and
+`src/SplashTheMusical/Looks/SchemePalette.cs` takes the green, the red and the 12 series colours of its
+`Rendering/CategoricalPalette.cs`, its brightening of them on a dark background and the inputs of `DiagramColors`.
 
 ```
 MIT License

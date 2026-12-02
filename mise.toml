@@ -169,7 +169,7 @@ run = [
 ]
 
 [tasks.same-picture-looks]
-description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in a test look, and fail when one scores under 0.99"
+description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in a test look and in colour schemes, and fail when one scores under 0.99"
 env = { STM_LOOK_SVG_DIR = "{{config_root}}/.artifacts/stm/look" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",

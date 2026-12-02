@@ -37,7 +37,7 @@ mise run flutter-probe-corpus  # draw STM's attribute output of the cases in too
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
-mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look
+mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look and in colour schemes
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
@@ -184,6 +184,18 @@ compiles that file and `LookCases.cs` too, writes flowcharts and the diagrams of
 every edge label through `EdgeLabelBackground.InLook`, and C4's relation texts one through `C4Renderer`, and `LookOptions.SeparateEdgeLabels` moves a label off the
 labels and nodes it overlaps with `FlowchartLabelSeparation.Apply`, after the layout and before the canvas is measured.
 Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them.
+
+`ColorSchemeLook` derives every colour from a public `ColorScheme`: a background, a foreground and an optional accent,
+line and muted colour, each checked by `SchemeColor.Parse` as a site config's theme variable is, and opaque.
+`SchemePalette` mixes the fills and moves the label colour and node outlines to a contrast of 4.5 to 1 on them,
+`ColorSchemeTheme` hands the variables `base` derives from to mermaid's `base` theme, and `StatusClasses` gives the
+classes `idle`, `active`, `done` and `blocked`, which a look of ipjohnson/SplashTheMusical#266 takes from there too.
+`ColorSchemeLook.BuiltIn` holds Mermaider's 15 palettes as `scheme-zinc-light` to `scheme-one-dark`, which every
+`Mermaid` resolves on first use after its own looks. `ColorSchemeLookTests` holds the contrast of each text and fill
+variable, the four classes apart, the colour checks, and two schemes and the mermaid.js look from one `Mermaid` in both
+outputs. `LookSvgsTests` also writes `SchemeCases`, a flowchart, sequence, state, ER, class and block diagram, in four
+built-in schemes and one of two colours. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md#colour-schemes)
+says what is left out.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
 of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an

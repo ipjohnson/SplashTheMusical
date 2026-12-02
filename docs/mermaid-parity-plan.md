@@ -188,12 +188,15 @@ that generation would have prevented.
   functions and each theme's derivation.
 - The oracle dumps the computed theme variables of every theme. A test compares STM's computed values with that dump,
   so a theme change upstream fails a test with the exact variable named.
-- Mermaider's colour scheme comes across as a look, and the rest of its design system does not. A host gives a
-  background and a foreground colour, and optionally an accent, or names one of Mermaider's 15 palettes, and STM derives
-  every theme variable from them in C#, as mermaid's `base` theme derives its variables from a few. It needs no new
-  drawing code and works in both SVG outputs. Left out: switching colours without rendering again through CSS custom
-  properties and `color-mix()`, which `CssDeclaration` refuses and the attribute output cannot do, and Mermaider's
-  gradients, style presets and elevation shadows, which change how a shape is drawn. Open decision 2 records it.
+- Mermaider's colour scheme comes across as a look, `ColorSchemeLook`, and the rest of its design system does not. A
+  host gives a `ColorScheme` of a background and a foreground colour, and optionally an accent, a line and a muted
+  colour, or names one of Mermaider's 15 palettes, such as `scheme-nord`, and STM derives the variables mermaid's
+  `base` theme derives from in C#, and `base` the rest. Label text has a contrast of at least 4.5 to 1 on its fill, and
+  the classes `idle`, `active`, `done` and `blocked` get colours of the scheme. It adds no drawing code and works in
+  both SVG outputs. Left out: switching colours without rendering again through CSS custom properties and
+  `color-mix()`, which `CssDeclaration` refuses and the attribute output cannot do, Mermaider's gradients, style presets
+  and elevation shadows, which change how a shape is drawn, and its strict styling, which is `StrictStyling`, an option
+  of its own. [Colour schemes](looks-and-svg-writers.md#colour-schemes) is the design, and open decision 2 records it.
 
 ### Text measurement
 
@@ -721,11 +724,14 @@ lists the files parallel types share.
 
 1. **Starting point.** This plan starts STM fresh and copies parts of Mermaider. The alternative is to keep working in
    the `ipjohnson/mermaider` fork.
-2. **Look.** Settled on 2026-11-29. mermaid's themes are the default, because the harness compares against mermaid.js.
-   Mermaider's colour scheme becomes a look: every colour derived from a background, a foreground and an optional
-   accent, with its 15 palettes selectable by name. Its live switching through CSS custom properties, its gradients and
-   its style presets are left out, because each needs more than a theme: new CSS values in the output or new drawing
-   code. The Theming section says what a host gets.
+2. **Look.** Settled on 2026-11-29 and shipped on 2026-12-02. mermaid's themes are the default, because the harness
+   compares against mermaid.js, and a `Mermaid` that names no look draws every corpus case byte for byte as before.
+   Mermaider's colour scheme is the look `ColorSchemeLook`: every colour derived from a background, a foreground and an
+   optional accent, line and muted colour, with its 15 palettes selectable by name as `scheme-zinc-light` to
+   `scheme-one-dark`, and the classes `idle`, `active`, `done` and `blocked` in the scheme's colours. Its live switching
+   through CSS custom properties, its gradients and its style presets with their shadows are left out, because each
+   needs more than a theme: new CSS values in the output or new drawing code. Its strict styling is left to
+   `StrictStyling`, which is not about colours. The Theming section says what a host gets.
 3. **Leniency.** This plan refuses what mermaid.js refuses. Mermaider accepts 208 such sources on purpose. A
    `ParseOptions.Lenient` mode could keep that behaviour.
 4. **Math.** KaTeX labels need a math typesetter. The options are to leave them out, to draw the source text, or to
