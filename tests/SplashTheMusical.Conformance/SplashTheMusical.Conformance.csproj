@@ -23,5 +23,7 @@
     <!-- The look the unit tests draw, which LookSvgsTests writes for the same-picture test. -->
     <Compile Include="../SplashTheMusical.Tests/Looks/TestLook.cs" Link="Looks/TestLook.cs" />
     <Compile Include="../SplashTheMusical.Tests/Looks/LookCases.cs" Link="Looks/LookCases.cs" />
+    <!-- The mermaid.js look with compact output, which StmSvgs writes for mise run same-picture-compact. -->
+    <Compile Include="../SplashTheMusical.Tests/Looks/CompactLook.cs" Link="Looks/CompactLook.cs" />
   </ItemGroup>
 </Project>

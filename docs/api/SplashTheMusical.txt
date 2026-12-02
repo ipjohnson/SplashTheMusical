@@ -2226,6 +2226,7 @@ public sealed record LookClass : IEquatable<LookClass>
   public string Name { get; init; }
 public sealed record LookOptions : IEquatable<LookOptions>
   public LookOptions()
+  public bool CompactOutput { get; init; }
   public bool OpaqueEdgeLabels { get; init; }
   public bool SeparateEdgeLabels { get; init; }
   public static LookOptions Default { get; }

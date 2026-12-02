@@ -1,3 +1,5 @@
+using SplashTheMusical.Tests.Looks;
+
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
@@ -19,32 +21,50 @@ public static class StmSvgs
 	/// </summary>
 	public const string AttributeFolderVariable = "STM_ATTRIBUTE_SVG_DIR";
 
+	/// <summary>
+	/// The environment variables that name the folders <c>mise run same-picture-compact</c> writes the stylesheet output
+	/// and the attribute output of each case to, in <see cref="CompactLook"/>.
+	/// </summary>
+	public const string CompactFolderVariable = "STM_COMPACT_SVG_DIR";
+
+	/// <inheritdoc cref="CompactFolderVariable"/>
+	public const string CompactAttributeFolderVariable = "STM_COMPACT_ATTRIBUTE_SVG_DIR";
+
 	/// <summary>STM's SVG in <see cref="SvgOutput.Attributes"/>, with the oracle's site config.</summary>
-	public sealed class AttributeOutput : IFactsProvider
+	public sealed class AttributeOutput() : Drawing(SvgOutput.Attributes, compact: false);
+
+	/// <summary>
+	/// STM's SVG in an output, with the oracle's site config, in the mermaid.js look or, when <paramref name="compact"/>,
+	/// in <see cref="CompactLook"/>.
+	/// </summary>
+	public class Drawing(SvgOutput output, bool compact) : IFactsProvider
 	{
-		private static readonly Mermaid Stm = new(new MermaidOptions
-		{
-			SiteConfig = StmFactsProvider.OracleSite,
-			Limits = ResourceLimits.Unlimited,
-			Output = SvgOutput.Attributes,
-		});
+		private readonly Mermaid _stm = new(
+			new MermaidOptions
+			{
+				SiteConfig = StmFactsProvider.OracleSite,
+				Limits = ResourceLimits.Unlimited,
+				Output = output,
+				Look = compact ? CompactLook.LookName : null,
+			},
+			looks: [CompactLook.Instance]);
 
 		// The oracle page's clock, as StmFactsProvider renders the stylesheet output, so a gantt chart's today marker and
 		// axis are the same in both outputs.
 		private static readonly RenderOptions OracleRender = new() { Now = GanttFacts.OracleDay };
 
-		public string Name => "stm-attributes";
+		public string Name => "stm-" + (output.PresentationAttributes ? "attributes" : "stylesheet") + (compact ? "-compact" : "");
 
 		public CaseFacts Facts(string source)
 		{
-			if (!Stm.TryParse(source, out var document, out _))
+			if (!_stm.TryParse(source, out var document, out _))
 			{
 				return CaseFacts.Refused("parse");
 			}
 
 			try
 			{
-				return new CaseFacts(true, null, [], [], Svg: Stm.RenderSvg(document!, OracleRender));
+				return new CaseFacts(true, null, [], [], Svg: _stm.RenderSvg(document!, OracleRender));
 			}
 			catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
 			{

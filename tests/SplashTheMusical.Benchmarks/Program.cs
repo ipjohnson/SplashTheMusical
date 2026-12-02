@@ -19,6 +19,7 @@ return args switch
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
+	["svg-sizes"] => SvgSizes.Print(Console.Out),
 	_ => Usage(),
 };
 
@@ -81,6 +82,8 @@ static int Usage()
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,
 		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
+		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off
+		                                            and on, beside Mermaider's SVG
 		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;

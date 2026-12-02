@@ -206,6 +206,24 @@ A `classDef done` in a diagram wins over the look's class `done`. With dependenc
 container holds is given to the `Mermaid` it registers. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
 is the design.
 
+`LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in either output. It writes only the
+markers, filters and gradients the diagram names, coordinates to 2 decimals, each class name once and no empty groups.
+The large benchmark flowchart is 21% smaller in the stylesheet output and 30% smaller in the attribute output. A look
+that changes nothing else draws mermaid.js's diagrams smaller:
+
+```csharp
+sealed class CompactLook : IDiagramLook
+{
+	public string Name => "compact";
+
+	public MermaidValue? ConfigDefaults => null;
+
+	public LookOptions Options { get; } = new() { CompactOutput = true };
+}
+
+var mermaid = new Mermaid(new MermaidOptions { Look = "compact", Output = SvgOutput.Attributes }, looks: [new CompactLook()]);
+```
+
 ## Layout engines
 
 mermaid's `layout` key names the engine of a flowchart, state, class, ER or requirement diagram. STM has `elk`, its

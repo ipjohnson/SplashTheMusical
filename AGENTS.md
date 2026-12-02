@@ -38,6 +38,8 @@ mise run raster            # L4: rasterize both SVGs of every corpus case and re
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look
+mise run same-picture-compact [cases]  # fail when a case's output with the look option CompactOutput draws other than without it, in either output
+mise run flutter-probe-compact # draw the compact attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
@@ -183,7 +185,15 @@ compiles that file and `LookCases.cs` too, writes flowcharts and the diagrams of
 `mise run same-picture-looks`. `LookOptions.OpaqueEdgeLabels` gives the six graph types' renders an opaque box behind
 every edge label through `EdgeLabelBackground.InLook`, and C4's relation texts one through `C4Renderer`, and `LookOptions.SeparateEdgeLabels` moves a label off the
 labels and nodes it overlaps with `FlowchartLabelSeparation.Apply`, after the layout and before the canvas is measured.
-Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them.
+Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them. `LookOptions.CompactOutput`
+makes `SvgWriter` write the document to `CompactOutput.Held` and copy it to the output at the root's end without the
+definitions no `url(#id)` names and the empty groups, with coordinates to 2 decimals, scale factors to 6 and each class
+name once, and in the attribute output one clip per marker. It is off in `MermaidJsLook`, and the renderers write
+their markers through the writer when it is on, so a compact render reads no cached marker bytes. `CompactLook` in
+`tests/SplashTheMusical.Tests/Looks`, which the conformance project compiles too, is the mermaid.js look with it on.
+`CompactOutputTests` holds it, `mise run same-picture-compact` and CI's `l4` job hold each corpus case's compact
+outputs to the outputs without it at 0.99 with no exceptions, and
+`dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes` prints the sizes.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
 of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an

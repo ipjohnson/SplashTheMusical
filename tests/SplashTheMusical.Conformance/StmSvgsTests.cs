@@ -79,4 +79,26 @@ public class StmSvgsTests
 		Verify(() => result.Written > 0);
 		Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
 	}
+
+	/// <summary>
+	/// <c>mise run same-picture-compact</c> runs this with <see cref="StmSvgs.CompactFolderVariable"/> and
+	/// <see cref="StmSvgs.CompactAttributeFolderVariable"/> set, and writes each output in the compact look. Otherwise it
+	/// writes nothing.
+	/// </summary>
+	[Test]
+	public void WritesTheCompactOutputsWhenAsked()
+	{
+		foreach (var (variable, output) in new[] { (StmSvgs.CompactFolderVariable, SvgOutput.Stylesheet), (StmSvgs.CompactAttributeFolderVariable, SvgOutput.Attributes) })
+		{
+			if (Environment.GetEnvironmentVariable(variable) is not { Length: > 0 } folder)
+			{
+				continue;
+			}
+
+			var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.Drawing(output, compact: true), folder);
+
+			Verify(() => result.Written > 0);
+			Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
+		}
+	}
 }

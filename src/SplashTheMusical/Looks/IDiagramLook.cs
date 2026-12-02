@@ -78,4 +78,13 @@ public sealed record LookOptions
 	/// to hold it. Default: <c>false</c>, which keeps mermaid.js's places, where a self loop's label can cover another.
 	/// </summary>
 	public bool SeparateEdgeLabels { get; init; }
+
+	/// <summary>
+	/// Whether the SVG is written smaller for the same picture, in either <see cref="SvgOutput"/>: a definition such as a
+	/// <c>marker</c>, a <c>filter</c> or a gradient only where the document names its id, coordinates and lengths to 2
+	/// decimals and scale factors to 6, each class name of an element once, no empty <c>g</c> or <c>defs</c> whose id
+	/// nothing names, and in <see cref="SvgOutput.Attributes"/> one clip per arrowhead shape rather than one per arrowhead.
+	/// The stylesheet is the same. Default: <c>false</c>, which writes what mermaid.js writes.
+	/// </summary>
+	public bool CompactOutput { get; init; }
 }

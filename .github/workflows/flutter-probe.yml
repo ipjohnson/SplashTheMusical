@@ -39,15 +39,19 @@ jobs:
         with:
           channel: stable
 
-      - name: Write STM's attribute output of every corpus case
+      - name: Write STM's attribute output of every corpus case, without and with compact output
         env:
           STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheAttributeOutputWhenAsked"
+          STM_COMPACT_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-attribute-svg
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
 
       - name: Fail when flutter_svg does not draw a listed case in full
         run: |
           flutter --version
           bash tools/flutter-svg-probe/corpus.sh .artifacts/stm/attribute-svg .artifacts/flutter-probe/corpus/png
+
+      - name: Fail when flutter_svg does not draw a listed case's compact output in full
+        run: bash tools/flutter-svg-probe/corpus.sh .artifacts/stm/compact-attribute-svg .artifacts/flutter-probe/corpus/compact-png
 
       # The artifact only helps a reader, so a full storage quota does not fail the job.
       - name: Upload the pictures and the log

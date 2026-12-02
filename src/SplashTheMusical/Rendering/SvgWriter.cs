@@ -65,6 +65,10 @@ public sealed class SvgWriter
 	private ArrayBufferWriter<byte>? _recording;
 	private List<int>? _holes;
 
+	// With LookOptions.CompactOutput, the held document and what may be left out of it, and the render's output it goes to.
+	private readonly CompactOutput? _compact;
+	private readonly IBufferWriter<byte>? _final;
+
 	public SvgWriter(IBufferWriter<byte> output)
 		: this(output, scratch: null)
 	{
@@ -81,14 +85,28 @@ public sealed class SvgWriter
 
 	/// <param name="measurer">The measurer of the render, whose metrics place text in the attribute output. The default measurer when null.</param>
 	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
-	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null)
+	/// <param name="compact">Whether the writer writes <see cref="Looks.LookOptions.CompactOutput"/>.</param>
+	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null, bool compact = false)
 		: this(output, scratch)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
+		var document = output;
+		if (compact)
+		{
+			_compact = scratch?.Compact ?? new CompactOutput();
+			_compact.Begin();
+			_final = output;
+			_output = document = _compact.Held;
+			if (scratch is not null)
+			{
+				scratch.Compact = _compact;
+			}
+		}
+
 		if (svgOutput.PresentationAttributes)
 		{
 			var state = scratch?.Attributes ?? new AttributeOutput();
-			state.Start(output, new TextPlacement(measurer ?? TextMeasurer.Default, svgOutput.FontFamily));
+			state.Start(document, new TextPlacement(measurer ?? TextMeasurer.Default, svgOutput.FontFamily));
 			_output = state;
 			if (scratch is not null)
 			{
@@ -143,8 +161,11 @@ public sealed class SvgWriter
 		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
-	/// <summary>Whether <see cref="WriteFragment"/> writes, which it does in the stylesheet output.</summary>
-	internal bool WritesFragments => _output is not AttributeOutput;
+	/// <summary>
+	/// Whether <see cref="WriteFragment"/> writes, which it does in the stylesheet output unless the output is compact,
+	/// which writes each definition through the writer so it can leave out the ones nothing names.
+	/// </summary>
+	internal bool WritesFragments => _output is not AttributeOutput && _compact is null;
 
 	/// <summary>
 	/// Records the elements <paramref name="write"/> writes inside a <c>g</c> of the root, with every attribute and text
@@ -265,6 +286,16 @@ public sealed class SvgWriter
 		}
 
 		CloseStartTag();
+		if (_compact is not null)
+		{
+			if (_depth == 0)
+			{
+				_compact.Begin();
+			}
+
+			_compact.Open(_depth, name.Text, tracked: true);
+		}
+
 		Write("<"u8);
 		Write(name.Utf8);
 		if (_depth == 0)
@@ -399,6 +430,7 @@ public sealed class SvgWriter
 		}
 
 		CloseStartTag();
+		_compact?.Open(_depth, "image", tracked: true);
 		Write("<image href=\""u8);
 		WriteEscaped(href, AttributeEscapes);
 		Write("\""u8);
@@ -474,6 +506,7 @@ public sealed class SvgWriter
 			styles.HoldsText = false;
 			if (styles.SkipDepth < 0)
 			{
+				KeepText(text);
 				WriteEscaped(text, TextEscapes);
 			}
 
@@ -481,7 +514,16 @@ public sealed class SvgWriter
 		}
 
 		CloseStartTag();
+		KeepText(text);
 		WriteEscaped(text, TextEscapes);
+	}
+
+	private void KeepText(ReadOnlySpan<char> text)
+	{
+		if (_compact is not null && !text.IsEmpty)
+		{
+			_compact.Keep(_depth - 1);
+		}
 	}
 
 	/// <summary>Ends the current element, as an empty-element tag when it has no content.</summary>
@@ -510,6 +552,23 @@ public sealed class SvgWriter
 			Write("</"u8);
 			Write(name.Utf8);
 			Write(">"u8);
+		}
+
+		CloseCompact();
+	}
+
+	// The element at _depth has ended. At the root's end the held document goes to the render's output.
+	private void CloseCompact()
+	{
+		if (_compact is null)
+		{
+			return;
+		}
+
+		_compact.Close(_depth);
+		if (_depth == 0)
+		{
+			_compact.Finish(_final!);
 		}
 	}
 
@@ -769,6 +828,11 @@ public sealed class SvgWriter
 		}
 
 		_attributes[_attributeCount++] = name;
+		if (_compact is not null && ReferenceEquals(name, SvgName.Id))
+		{
+			_compact.SetId(_depth - 1, value);
+		}
+
 		if (_output is AttributeOutput styles)
 		{
 			if (name.Text == "marker-mid")
@@ -788,7 +852,7 @@ public sealed class SvgWriter
 		Write(" "u8);
 		Write(name.Utf8);
 		Write("=\""u8);
-		WriteEscaped(value, AttributeEscapes);
+		WriteEscaped(_compact is null ? value : _compact.Value(name.Text, value), AttributeEscapes);
 		Write("\""u8);
 		return _depth == 1 && name.Text == "id";
 	}
@@ -851,6 +915,18 @@ public sealed class SvgWriter
 		else if (styles.SkipDepth < 0 && !svgName.IsAttributeOutputElement && !svgName.IsFoldedElement)
 		{
 			throw new ArgumentException($"<{name}> is not an element of the attribute output.", nameof(name));
+		}
+
+		if (_compact is not null)
+		{
+			if (_depth == 0)
+			{
+				_compact.Begin();
+			}
+
+			// A marker, a filter and what they hold are not written, and a title or desc waits with the root's start tag.
+			var tracked = styles.SkipDepth < 0 && styles.RecordingDepth < 0 && name != "marker" && ReferenceEquals(styles.Target, _compact.Held);
+			_compact.Open(_depth, name, tracked);
 		}
 
 		if (_depth == _elements.Length)
@@ -916,6 +992,8 @@ public sealed class SvgWriter
 		{
 			styles.SkipDepth = -1;
 		}
+
+		CloseCompact();
 	}
 
 	// Matches the element at depth against the rules and writes its start tag with the attributes the cascade gives. An
@@ -1131,19 +1209,27 @@ public sealed class SvgWriter
 		values.Append(_rootId);
 		values.Append("-marker-clip-");
 		Span<char> count = stackalloc char[11];
-		++styles.ClipCount;
-		styles.ClipCount.TryFormat(count, out var digits, default, CultureInfo.InvariantCulture);
+		var shared = 0;
+		var written = _compact is not null && _compact.MarkerClips.TryGetValue(id, out shared);
+		var number = written ? shared : ++styles.ClipCount;
+		_compact?.MarkerClips.TryAdd(id, number);
+		number.TryFormat(count, out var digits, default, CultureInfo.InvariantCulture);
 		values.Append(count[..digits]);
 		values.Append(")");
 		var clip = (clipStart, values.Length - clipStart);
-		Write("<clipPath"u8);
-		WriteRawAttribute("id", values.Span(clipStart + "url(#".Length, clip.Item2 - "url(#)".Length));
-		Write("><rect"u8);
-		WriteRawNumber("x", marker.Clip.X);
-		WriteRawNumber("y", marker.Clip.Y);
-		WriteRawNumber("width", marker.Clip.Width);
-		WriteRawNumber("height", marker.Clip.Height);
-		Write("/></clipPath><g"u8);
+		if (!written)
+		{
+			Write("<clipPath"u8);
+			WriteRawAttribute("id", values.Span(clipStart + "url(#".Length, clip.Item2 - "url(#)".Length));
+			Write("><rect"u8);
+			WriteRawNumber("x", marker.Clip.X);
+			WriteRawNumber("y", marker.Clip.Y);
+			WriteRawNumber("width", marker.Clip.Width);
+			WriteRawNumber("height", marker.Clip.Height);
+			Write("/></clipPath>"u8);
+		}
+
+		Write("<g"u8);
 		var attributes = styles.Resolved;
 		attributes.Clear();
 		attributes.Add("transform", transform);
@@ -1207,6 +1293,7 @@ public sealed class SvgWriter
 
 		// flutter_svg draws a PNG image. An SVG image is written as it is until the attribute output draws it from its
 		// content.
+		_compact?.Keep(_depth - 1);
 		Write("<image"u8);
 		WriteRawAttribute("href", href);
 		WriteRawNumber("width", width);
@@ -1221,7 +1308,7 @@ public sealed class SvgWriter
 		Write(" "u8);
 		WriteAscii(name);
 		Write("=\""u8);
-		WriteEscaped(value, AttributeEscapes);
+		WriteEscaped(_compact is null ? value : _compact.Value(name, value), AttributeEscapes);
 		Write("\""u8);
 	}
 

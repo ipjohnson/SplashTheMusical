@@ -93,7 +93,10 @@ and every look with no code of its own when its module keeps these rules:
   accepts them. A case that cannot reach 0.99 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause
   and issue. Add a case of the type to `LookCases` in `tests/SplashTheMusical.Tests/Looks/LookCases.cs`, which
   `LookSvgsTests` draws in `TestLook` for `mise run same-picture-looks`, and 20 accepted cases to
-  `tools/flutter-svg-probe/cases.txt`.
+  `tools/flutter-svg-probe/cases.txt`. `mise run same-picture-compact` holds the type's cases with
+  `LookOptions.CompactOutput` on to the same picture, with no exceptions. A renderer that writes definitions from
+  `MermaidStyles` with `SvgWriter.WriteFragment` writes them through the writer when `SvgWriter.WritesFragments` is
+  false, as it does for the attribute output, so the compact output sees each definition.
 
 ## Following the grammar
 
