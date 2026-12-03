@@ -1327,7 +1327,7 @@ internal sealed class FlowchartDagre
 		return marker.Id;
 	}
 
-	private string? ColorId(FlowNode node) =>
+	internal string? ColorId(FlowNode node) =>
 		_measure.ColorSlots > 0 && node.ColorIndex is { } index
 			? "color-" + (index % _measure.ColorSlots).ToString(System.Globalization.CultureInfo.InvariantCulture)
 			: null;

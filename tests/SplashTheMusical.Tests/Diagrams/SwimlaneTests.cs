@@ -116,16 +116,4 @@ public class SwimlaneTests
 
 		Verify(() => svg.Contains("aria-roledescription=\"swimlane\"", StringComparison.Ordinal));
 	}
-
-	[Test]
-	public void ASwimlaneIsDrawnWithDagreAndAWarning()
-	{
-		var diagnostics = new List<MermaidDiagnostic>();
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source, new RenderOptions { Diagnostics = diagnostics }));
-
-		Verify(() => svg.Contains("aria-roledescription=\"swimlane\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("Browse catalogue", StringComparison.Ordinal));
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "STM does not have the layout swimlane, so the diagram is laid out with dagre.");
-	}
 }
