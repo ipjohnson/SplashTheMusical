@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5870b3f6ea662d3c
+box	edge	API --> Cache	356	34.5	117.266	17.083
+box	edge	API --> Client	168	59.917	36	0
+box	edge	Cache --> DB	629.266	34.5	104.781	17.083
+box	edge	Client --> API	164	51.583	36	0
+box	edge	DB --> API	360	59.917	378.047	17.083
+box	edge-label	API --> Cache	396	23.5	41.266	21
+box	edge-label	Cache --> DB	669.266	23.5	28.781	21
+box	node	API	204	33.25	152	45
+box	node	Cache	477.266	12	152	45
+box	node	Client	12	33.25	152	45
+box	node	DB	738.047	33.25	152	45
+box	step-badge	API --> Cache	444.913	25.5	18	18
+box	step-badge	API --> Client	182.4	64.917	18	18
+box	step-badge	Cache --> DB	637.746	25.5	18	18
+box	step-badge	Client --> API	167.6	28.583	18	18
+box	step-badge	DB --> API	640.413	68	18	18
+canvas	4	4	894.047	90
+font	Liberation Sans	62

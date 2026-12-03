@@ -2,10 +2,12 @@
 # mermaid 12.3.0
 # source b03ea11e4f024eb7
 accept	yes
+class-plays	animate	dash	25s	linear	0s	infinite	normal
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
 edge	A	B	none	arrow	solid
+edge-plays	e1	dash	25s	linear	0s	infinite	normal
 node	A	A	rect
 node	B	B	rect
 type	flowchart-v2

@@ -102,6 +102,12 @@ internal sealed class FlowNode
 	public FlowNode Clone() => (FlowNode)MemberwiseClone();
 }
 
+/// <summary>
+/// A step edge of <c>FlowDB.getData</c>: its <c>step</c>, the highest step of the diagram, the seconds of one step from
+/// <c>flowchart.stepDuration</c>, and whether <c>flowchart.stepNumbers</c> gives it a badge.
+/// </summary>
+internal sealed record FlowEdgeStep(int Step, int Count, double Duration, bool ShowNumber);
+
 /// <summary>An edge of mermaid.js's layout data, and what the dagre renderer adds to it.</summary>
 internal sealed class FlowEdge
 {
@@ -142,7 +148,20 @@ internal sealed class FlowEdge
 	/// <summary><c>cssCompiledStyles</c>: the declarations of the edge's <c>classDef</c> classes.</summary>
 	public IReadOnlyList<string> CssCompiledStyles { get; init; } = [];
 
+	/// <summary>
+	/// <c>animatedEdge</c> of <c>insertEdge</c>: <c>animate</c> is true, <c>animation</c> is set, or a class style holds
+	/// <c>animation</c>. The neo look draws such an edge without its dash array and margin markers.
+	/// </summary>
 	public bool Animated { get; init; }
+
+	/// <summary><c>insertEdge</c>'s <c>animationClass</c>: <c>edge-animation-</c> and the edge's <c>animation</c>, or <c>edge-animation-fast</c> for <c>animate</c>.</summary>
+	public string? AnimationClass { get; init; }
+
+	/// <summary>The edge's <c>step</c>, with what <c>getData</c> adds to a step edge, or <c>null</c>.</summary>
+	public FlowEdgeStep? Step { get; init; }
+
+	/// <summary>Whether the drawing keeps the edge's <c>data-points</c>, which a diagram with step badges places them by.</summary>
+	public bool KeepsPoints { get; init; }
 
 	/// <summary><c>pattern</c>: <c>dashed</c> for a state note's edge, or <c>null</c> for the stroke's pattern.</summary>
 	public string? Pattern { get; init; }
@@ -216,7 +235,9 @@ internal static class FlowchartData
 {
 	/// <param name="padding"><c>flowchart.padding</c>, or 8 when it is 0.</param>
 	/// <param name="defaultCurve"><c>flowchart.curve</c>.</param>
-	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(FlowchartDocument document, double padding, string? defaultCurve)
+	/// <param name="stepDuration"><c>flowchart.stepDuration</c>, which <c>getStepDuration</c> reads as 1 when it is not a positive number.</param>
+	/// <param name="stepNumbers"><c>flowchart.stepNumbers</c>.</param>
+	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(FlowchartDocument document, double padding, string? defaultCurve, double? stepDuration = null, bool stepNumbers = false)
 	{
 		var subgraphs = document.Subgraphs;
 		var lookup = new Dictionary<string, FlowchartSubgraph>(StringComparer.Ordinal);
@@ -411,6 +432,13 @@ internal static class FlowchartData
 		}
 
 		var edges = new List<FlowEdge>();
+		var stepCount = 0;
+		foreach (var raw in document.Edges)
+		{
+			stepCount = Math.Max(stepCount, raw.Step ?? 0);
+		}
+
+		var duration = stepDuration is { } seconds && double.IsFinite(seconds) && seconds > 0 ? seconds : 1;
 		for (var index = 0; index < document.Edges.Count; index++)
 		{
 			var raw = document.Edges[index];
@@ -435,6 +463,7 @@ internal static class FlowchartData
 				(arrowStart, arrowEnd) = ("none", "none");
 			}
 
+			var compiled = CompiledStyles(classes, raw.Classes);
 			edges.Add(new FlowEdge
 			{
 				// getEdgeId returns the parser's id, so a redirected edge keeps the id of its original ends.
@@ -451,8 +480,11 @@ internal static class FlowchartData
 				Curve = raw.Interpolate ?? document.DefaultInterpolate ?? defaultCurve,
 				Classes = raw.Stroke == FlowchartStroke.Invisible ? "" : "edge-thickness-normal edge-pattern-solid flowchart-link",
 				Styles = [.. document.DefaultEdgeStyles ?? [], .. raw.Styles ?? []],
-				CssCompiledStyles = CompiledStyles(classes, raw.Classes),
-				Animated = raw.Animate == true || raw.Animation is not null,
+				CssCompiledStyles = compiled,
+				Animated = raw.Animate == true || raw.Animation is not null || compiled.Exists(s => s.Contains("animation", StringComparison.Ordinal)),
+				AnimationClass = raw.Animation is { } animation ? "edge-animation-" + animation : raw.Animate == true ? "edge-animation-fast" : null,
+				Step = raw.Step is { } step ? new FlowEdgeStep(step, stepCount, duration, stepNumbers) : null,
+				KeepsPoints = stepNumbers && stepCount > 0,
 			});
 		}
 

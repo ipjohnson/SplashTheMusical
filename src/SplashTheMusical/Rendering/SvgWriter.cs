@@ -167,6 +167,12 @@ public sealed class SvgWriter
 	internal bool WritesFragments => _output is not AttributeOutput && _compact is null;
 
 	/// <summary>
+	/// Whether the output plays animation: the stylesheet output does, and the attribute output, which flutter_svg draws
+	/// without SMIL or CSS animation, draws the still state and leaves out what only an animation shows.
+	/// </summary>
+	internal bool WritesAnimation => _output is not AttributeOutput;
+
+	/// <summary>
 	/// Records the elements <paramref name="write"/> writes inside a <c>g</c> of the root, with every attribute and text
 	/// checked as the writer checks them. <paramref name="write"/> passes <see cref="CssSelector.SvgId"/> where the SVG's
 	/// id goes, and <see cref="WriteFragment"/> writes the id there.
@@ -729,26 +735,19 @@ public sealed class SvgWriter
 			switch (rule)
 			{
 				case CssStyleRule style when style.Declarations.Count > 0:
-					for (var i = 0; i < style.Selectors.Count; i++)
+					AppendStyleRule(css, svgId, style, holes);
+					break;
+				case CssReducedMotionRule media when media.Rules.Any(r => r.Declarations.Count > 0):
+					css.Append(CssReducedMotionRule.Prelude).Append('{');
+					foreach (var style in media.Rules)
 					{
-						css.Append(i == 0 ? "#" : ",#");
-						AppendId(css, svgId, holes);
-						if (!style.Selectors[i].IsRoot)
+						if (style.Declarations.Count > 0)
 						{
-							css.Append(' ');
-							var text = style.Selectors[i].Text.AsSpan();
-							for (var at = text.IndexOf(CssSelector.SvgId[0]); at >= 0; at = text.IndexOf(CssSelector.SvgId[0]))
-							{
-								css.Append(text[..at]);
-								AppendId(css, svgId, holes);
-								text = text[(at + 1)..];
-							}
-
-							css.Append(text);
+							AppendStyleRule(css, svgId, style, holes);
 						}
 					}
 
-					AppendBlock(css, svgId, style.Declarations, holes);
+					css.Append('}');
 					break;
 				case CssKeyframesRule keyframes:
 					css.Append("@keyframes ").Append(keyframes.Name).Append('{');
@@ -762,6 +761,30 @@ public sealed class SvgWriter
 					break;
 			}
 		}
+	}
+
+	private static void AppendStyleRule(StringBuilder css, string svgId, CssStyleRule style, List<int>? holes)
+	{
+		for (var i = 0; i < style.Selectors.Count; i++)
+		{
+			css.Append(i == 0 ? "#" : ",#");
+			AppendId(css, svgId, holes);
+			if (!style.Selectors[i].IsRoot)
+			{
+				css.Append(' ');
+				var text = style.Selectors[i].Text.AsSpan();
+				for (var at = text.IndexOf(CssSelector.SvgId[0]); at >= 0; at = text.IndexOf(CssSelector.SvgId[0]))
+				{
+					css.Append(text[..at]);
+					AppendId(css, svgId, holes);
+					text = text[(at + 1)..];
+				}
+
+				css.Append(text);
+			}
+		}
+
+		AppendBlock(css, svgId, style.Declarations, holes);
 	}
 
 	private static void AppendId(StringBuilder css, string svgId, List<int>? holes)
