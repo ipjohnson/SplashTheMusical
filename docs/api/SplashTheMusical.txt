@@ -2037,6 +2037,41 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.Treemap
+public sealed class TreemapBuilder
+  public TreemapBuilder ClassDef(string name, string styles)
+  public TreemapBuilder Leaf(string name, double value, string? className = null)
+  public TreemapBuilder Section(string name, Action<TreemapBuilder>? children = null, string? className = null)
+  public TreemapBuilder(string? title = null)
+  public TreemapDocument Build()
+public sealed class TreemapClassDef
+  public TreemapClassDef(string name, string styles)
+  public string Name { get; set; }
+  public string Styles { get; set; }
+public sealed class TreemapDocument : MermaidDocument
+  public List<TreemapClassDef> ClassDefs { get; init; }
+  public List<TreemapNode> Nodes { get; init; }
+  public TreemapDocument()
+  public bool Beta { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class TreemapLayout : DiagramLayout
+  public TreemapLayout()
+public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
+  public TreemapModule()
+  public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override TreemapLayout Layout(TreemapDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(TreemapDocument document, TreemapLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(TreemapDocument document, StringBuilder output)
+public sealed class TreemapNode
+  public List<TreemapNode> Children { get; init; }
+  public TreemapNode(string name, double? value = null)
+  public double? Value { get; set; }
+  public string Name { get; set; }
+  public string? ClassName { get; set; }
+
 namespace SplashTheMusical.Diagrams.XyChart
 public sealed class XyChartAxis : XyChartStatement
   public List<string>? Categories { get; set; }
