@@ -443,7 +443,7 @@ attribute output.
   "version": 1,
   "svg": "base.svg",
   "viewBox": [0, 0, 420, 120],
-  "duration": 4.2,
+  "duration": 1.6,
   "loop": false,
   "hold": 0.8,
   "steps": [
@@ -459,6 +459,10 @@ attribute output.
   "tracks": [
     { "layer": "Client", "property": "opacity",
       "keys": [ { "t": 0, "v": 0 }, { "t": 0.4, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "API", "property": "opacity",
+      "keys": [ { "t": 0.8, "v": 0 }, { "t": 1.2, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e1", "property": "opacity",
+      "keys": [ { "t": 0.8, "v": 0 }, { "t": 1.2, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
     { "layer": "e1", "property": "travel", "begin": 0.8, "dur": 0.8, "ease": [0, 0, 1, 1],
       "dot": { "r": 4, "fill": "#333333" }, "highlight": { "width": 4, "opacity": 0.6, "until": 1.6 } }
   ]
