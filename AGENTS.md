@@ -24,6 +24,7 @@ mise run oracle-explore [seed]  # the random documents of another seed through t
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
+mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
@@ -477,6 +478,16 @@ as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
 `corpus/curves.txt` and `corpus/markers.txt`.
+
+`src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
+`VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
+the text nodes: the circles of each set and the text centre of each area. Nelder–Mead carries a difference in the last
+bit into the result, so the port keeps venn.js's order of operations, its sorts through `JsSort`, JavaScript's key
+order through `JsObject`, and V8's `Math` through `JsMath`. venn.js starts its layout of four sets and more from
+`Math.random`, which mermaid.js leaves unseeded, so the caller passes the random source, such as `Mulberry32`.
+`mise run venn` runs `tools/oracle/venn.mjs`, which writes venn.js's results on the renderer's inputs of every accepted
+venn case, and of documents of four to six sets, to `corpus/venn-layouts.txt` with `Math.random` seeded.
+`VennLayoutTests` in `tests/SplashTheMusical.Conformance` compares the port with it within 0.01.
 
 `src/SplashTheMusical.Layout/Treemaps` ports d3-hierarchy 3.1.3's treemap for the treemap diagram. A caller builds
 `TreemapNode`s with their own values, and `Treemap.Sum`, `Treemap.SortByValue` with mermaid's comparator through

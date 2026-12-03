@@ -580,6 +580,32 @@ with the theme variables the neo markers read set to their names in braces, such
 | `element` | marker set, depth, tag, then one `name=value` field per attribute and one `style:name=value` field per style, attributes first. Each set's elements are written in the order `insertMarkers` appends them. Tabs, newlines and backslashes in a value are escaped as `\t`, `\n` and `\\` |
 | `arrow` | arrow type, look (`classic` or `neo`), the `marker-start` and the `marker-end` `insertEdge` sets for that type at both ends, empty when it sets none |
 
+## Venn layouts
+
+`corpus/venn-layouts.txt` holds the circles and text centres @upsetjs/venn.js gives mermaid's venn renderer, which the
+port in `src/SplashTheMusical.Layout/Venn` must reproduce. `mise run venn` writes it with `venn.mjs`, which runs in
+Node. It parses each accepted case of `corpus/venn` with mermaid's own parser, in Node with `dompurify` replaced by a
+module that returns its input, because DOMPurify needs a DOM and only sanitizes the title. It gives the subsets to
+`ensurePairwiseSubsets`, which it reads from the venn chunk of mermaid's `mermaid.core` dist, and computes the width,
+height and padding as `vennRenderer.ts` does. The run fails when the chunk no longer holds the renderer lines it
+reproduces. It then runs the venn.js that `package-lock.json` resolves twice, as the renderer does: its `VennDiagram`
+chart, called with a selection that ignores what it writes, and its `layout()`. The file also holds documents the
+corpus lacks, named `extra-`, with four to six sets, sets apart, subsets, a set of size 0 and set names that are array
+indexes. venn.js calls `Math.random` to start its constrained MDS layout of four sets or more, so the run replaces it
+with mulberry32 from seed 1 for each call of venn.js. mermaid.js leaves it unseeded.
+
+The file starts with four comment lines, naming mermaid, venn.js and the seed. Each line that follows has
+tab-separated fields. Numbers are written as JavaScript's `String()` writes them.
+
+| Line | Fields |
+|---|---|
+| `case` | the case's name |
+| `area` | the sets of one entry of the renderer's `renderSets`, as a JSON array, and its size. In the order venn.js is given them |
+| `chart` | width, height and padding of the `VennDiagram` call. The circles and texts up to the next `layout` line are its |
+| `layout` | width, height and padding of the `layout()` call. The circles and texts up to the next `case` line are its |
+| `circle` | the set as a JSON array, x, y and radius. The chart's in the order of the circles object's keys, the layout's in the order its areas first name them |
+| `text` | the area's key, its sets joined by commas, as a JSON string, then x, y and `disjoint` when venn.js marks the centre disjoint. The chart's in the order of the text centres object's keys, the layout's in the order of its areas |
+
 ## Colour functions
 
 `corpus/colors.txt` holds calls of the khroma functions mermaid's themes call, `adjust`, `darken`, `lighten`, `invert`,
