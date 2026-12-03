@@ -168,13 +168,26 @@ run = [
   'STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_SVG_DIR" "$STM_ATTRIBUTE_SVG_DIR" .artifacts/same-picture',
 ]
 
+[tasks.same-picture-compact]
+description = "Rasterize STM's two outputs of each corpus case without and with the look option CompactOutput in Chromium, and fail when a compact output scores under 0.99"
+usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic. Each is drawn side by side whatever its score" default=""'
+env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg", STM_COMPACT_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-svg", STM_COMPACT_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-attribute-svg", SAME_PICTURE_PAIR = "compact" }
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"',
+  'SAME_PICTURE_CACHE="{{config_root}}/.artifacts/cache/same-picture-compact" STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_SVG_DIR" "$STM_COMPACT_SVG_DIR" .artifacts/same-picture-compact/stylesheet /dev/null',
+  'SAME_PICTURE_CACHE="{{config_root}}/.artifacts/cache/same-picture-compact-attributes" STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_ATTRIBUTE_SVG_DIR" "$STM_COMPACT_ATTRIBUTE_SVG_DIR" .artifacts/same-picture-compact/attributes /dev/null',
+]
+
 [tasks.same-picture-looks]
-description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in the test look, in STM's own looks and in colour schemes, and fail when one scores under 0.99"
+description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in the test look, in STM's own looks and in colour schemes, and each output with and without compact output, and fail when one scores under 0.99"
 env = { STM_LOOK_SVG_DIR = "{{config_root}}/.artifacts/stm/look" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"',
   'node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks /dev/null',
+  'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-svg" "$STM_LOOK_SVG_DIR/svg" .artifacts/same-picture-looks-compact/stylesheet /dev/null',
+  'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-attribute-svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks-compact/attributes /dev/null',
 ]
 
 [tasks.look-sheets]
@@ -227,6 +240,14 @@ run = 'bash tools/flutter-svg-probe/check.sh "${usage_svg}" "${usage_png}"'
 description = "Draw STM's attribute output of the corpus cases tools/flutter-svg-probe/cases.txt names through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
 depends = ["stm-attribute-svg"]
 run = 'bash tools/flutter-svg-probe/corpus.sh "{{config_root}}/.artifacts/stm/attribute-svg"'
+
+[tasks.flutter-probe-compact]
+description = "Draw STM's attribute output with the look option CompactOutput of the corpus cases tools/flutter-svg-probe/cases.txt names through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
+env = { STM_COMPACT_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-attribute-svg" }
+run = [
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheCompactOutputsWhenAsked"',
+  'bash tools/flutter-svg-probe/corpus.sh "$STM_COMPACT_ATTRIBUTE_SVG_DIR" "{{config_root}}/.artifacts/flutter-probe/corpus/compact-png"',
+]
 
 [tasks.oracle-roundtrip]
 description = "Write STM's text of every accepted corpus case and of random documents, run the oracle on it, and fail when mermaid.js reads a case differently or refuses one"

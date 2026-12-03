@@ -12,6 +12,10 @@
 // <out-dir>/scores.txt gets each case's outcome and score, and <out-dir>/<case>.png the two rasters side by side of
 // each case under the floor. With STM_RASTER_CASES, a comma-separated list of case names, only those cases are scored,
 // and each is drawn side by side.
+//
+// With SAME_PICTURE_PAIR=compact the two folders hold one output without and with the look option CompactOutput, as
+// mise run same-picture-compact writes them. Both SVGs are then drawn with their filters and a rule of animation: none,
+// so a shadow the compact output lost would show.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -34,6 +38,15 @@ if (problems.length) {
 }
 
 const threshold = 0.99
+const pair = process.env.SAME_PICTURE_PAIR ?? 'outputs'
+if (!['outputs', 'compact'].includes(pair)) {
+	console.error(`SAME_PICTURE_PAIR is outputs or compact, not ${pair}`)
+	process.exit(2)
+}
+const [firstOptions, secondOptions] = pair === 'compact' ? [{}, {}] : [{ still: true }, {}]
+const labels = pair === 'compact' ? ['plain', 'compact'] : ['stylesheet', 'attributes']
+// A compact pair keeps its filters and stops its animations with a rule of its own after the root's start tag.
+const paused = svg => (pair === 'compact' ? svg.replace(/^(<svg[^>]*>)/, '$1<style>*{animation:none!important}</style>') : svg)
 
 // The cases allowed under the floor, by name, with their causes and issues.
 const exceptionLines = fs.readFileSync(exceptionsFile ?? path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
@@ -85,13 +98,13 @@ const results = await pool(names, pages, async (name, page) => {
 	if (stylesheet === undefined || attributes === undefined) return { name, outcome: 'not drawn' }
 	// A score is reused while both SVGs, Chromium, this script and the bundled fonts are unchanged. A case under the floor
 	// is drawn again for its image.
-	const key = sha256(pageKey, sha256(stylesheet), sha256(attributes))
+	const key = sha256(pageKey, pair, sha256(stylesheet), sha256(attributes))
 	let score = cache.get(name, key)
 	let drawn
 	if (score === undefined || score < threshold || wanted.size) {
 		const { width, height } = await page.stageOf(stylesheet)
-		const before = await page.rasterize(stylesheet, width, height, { still: true })
-		const after = await page.rasterize(attributes, width, height)
+		const before = await page.rasterize(paused(stylesheet), width, height, firstOptions)
+		const after = await page.rasterize(paused(attributes), width, height, secondOptions)
 		score = await page.similarity(before, after)
 		cache.set(name, key, score)
 		drawn = { before, after, width, height }
@@ -99,7 +112,7 @@ const results = await pool(names, pages, async (name, page) => {
 	const listed = exceptions.has(name)
 	const outcome = score >= threshold ? (listed ? 'stale' : 'pass') : listed ? 'listed' : 'fail'
 	if (score < threshold || wanted.size) {
-		await page.sideBySide(outDir, name, [['stylesheet', drawn.before], ['attributes', drawn.after]], drawn.width, drawn.height, `similarity ${score.toFixed(4)}, threshold ${threshold}`)
+		await page.sideBySide(outDir, name, [[labels[0], drawn.before], [labels[1], drawn.after]], drawn.width, drawn.height, `similarity ${score.toFixed(4)}, threshold ${threshold}`)
 	}
 	return { name, outcome, score, listed }
 })

@@ -355,7 +355,7 @@ public sealed class Mermaid : IMermaid
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch);
+		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch, look.Options.CompactOutput);
 		WriteStart(svg, document, layout, id, styles, MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules));
 		checkpoint.Check();
 		module.Render(document, layout, svg, context);

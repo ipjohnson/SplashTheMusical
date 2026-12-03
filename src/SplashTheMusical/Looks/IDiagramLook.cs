@@ -80,6 +80,15 @@ public sealed record LookOptions
 	public bool SeparateEdgeLabels { get; init; }
 
 	/// <summary>
+	/// Whether the SVG is written smaller for the same picture, in either <see cref="SvgOutput"/>: a definition such as a
+	/// <c>marker</c>, a <c>filter</c> or a gradient only where the document names its id, coordinates and lengths to 2
+	/// decimals and scale factors to 6, each class name of an element once, no empty <c>g</c> or <c>defs</c> whose id
+	/// nothing names, and in <see cref="SvgOutput.Attributes"/> one clip per arrowhead shape rather than one per arrowhead.
+	/// The stylesheet is the same. Default: <c>false</c>, which writes what mermaid.js writes.
+	/// </summary>
+	public bool CompactOutput { get; init; }
+
+	/// <summary>
 	/// The corner radius of the outlines mermaid.js draws as square rects: a node's square rect in a flowchart, state,
 	/// class, ER, requirement or block diagram, a group's frame, and a sequence diagram's participant box and note. A
 	/// shape mermaid.js rounds itself, such as a flowchart's <c>(rounded)</c> node, keeps its radius, which the theme's

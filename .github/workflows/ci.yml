@@ -312,10 +312,12 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Write STM's SVGs in the stylesheet output and the attribute output
+      - name: Write STM's SVGs in the stylesheet output and the attribute output, without and with compact output
         env:
           STM_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/svg
           STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
+          STM_COMPACT_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-svg
+          STM_COMPACT_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-attribute-svg
         run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
 
       # The flowcharts in a look of the tests, which mermaid.js does not have, so they are no corpus cases.
@@ -410,6 +412,26 @@ jobs:
           SAME_PICTURE_CACHE: ""
         run: node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks /dev/null
 
+      # STM's own looks write the compact output. Each output of their diagrams must draw as the same look with the option
+      # off does, with no exceptions. mise run same-picture-looks runs it locally.
+      - name: Fail when a look's compact output draws other than its output without the option
+        env:
+          SAME_PICTURE_CACHE: ""
+          SAME_PICTURE_PAIR: compact
+        run: |
+          node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/plain-svg .artifacts/stm/look/svg .artifacts/same-picture-looks-compact/stylesheet /dev/null
+          node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/plain-attribute-svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks-compact/attributes /dev/null
+
+      # The look option CompactOutput must draw every accepted case as the output without it does, with no exceptions.
+      # mise run same-picture-compact runs it locally. Each pair keeps a cache of its own, because a run prunes the
+      # entries of the cases it did not draw.
+      - name: Fail when a compact output draws other than the output without the option
+        env:
+          SAME_PICTURE_PAIR: compact
+        run: |
+          SAME_PICTURE_CACHE=${SAME_PICTURE_CACHE:+"$SAME_PICTURE_CACHE-compact"} node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/compact-svg .artifacts/same-picture-compact/stylesheet /dev/null
+          SAME_PICTURE_CACHE=${SAME_PICTURE_CACHE:+"$SAME_PICTURE_CACHE-compact-attributes"} node tools/oracle/same-picture.mjs corpus .artifacts/stm/attribute-svg .artifacts/stm/compact-attribute-svg .artifacts/same-picture-compact/attributes /dev/null
+
       # The steps below run when the same-picture test fails, so a failing check on main still leaves the cache and the
       # comparison artifact.
       - name: Save the oracle and raster cache
@@ -478,6 +500,8 @@ jobs:
             .artifacts/raster
             .artifacts/same-picture
             .artifacts/same-picture-looks
+            .artifacts/same-picture-looks-compact
+            .artifacts/same-picture-compact
             .artifacts/corpus-oracle.log
           if-no-files-found: ignore
           retention-days: 7

@@ -43,13 +43,17 @@ internal sealed class RenderScratch
 	/// </summary>
 	public SvgWriter.AttributeOutput? Attributes { get; set; }
 
+	/// <summary>The state of <see cref="Looks.LookOptions.CompactOutput"/>, made by the first render with it on.</summary>
+	public CompactOutput? Compact { get; set; }
+
 	/// <summary>About how many bytes the scratch keeps between calls, which <see cref="MermaidBufferPool"/> limits.</summary>
 	public long RetainedBytes =>
 		Output.Capacity
 		+ ((long)(SvgElements.Length + SvgAttributes.Length) * IntPtr.Size)
 		+ ((long)(Path.Capacity + SvgValue.Length) * sizeof(char))
 		+ (Dagre.Size * DagreSlotBytes)
-		+ (Attributes?.RetainedBytes ?? 0);
+		+ (Attributes?.RetainedBytes ?? 0)
+		+ (Compact?.RetainedBytes ?? 0);
 
 	/// <summary>Lets go of what the call wrote and of every reference into its diagram, and keeps the buffers.</summary>
 	public void Release()
@@ -60,6 +64,7 @@ internal sealed class RenderScratch
 		Array.Clear(SvgAttributes);
 		Path.Clear();
 		Attributes?.Release();
+		Compact?.Release();
 	}
 
 	/// <summary>Goes back to buffers as small as a new scratch's.</summary>
@@ -72,5 +77,6 @@ internal sealed class RenderScratch
 		SvgValue = [];
 		Path = new StringBuilder();
 		Attributes = null;
+		Compact = null;
 	}
 }

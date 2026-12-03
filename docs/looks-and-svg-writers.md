@@ -4,8 +4,9 @@ The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are m
 reverse. The seven steps of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
 arrowheads, its text baselines in one font family, the same-picture run in CI's `l4` job with the weekly
 `flutter-probe.yml` workflow, `IDiagramLook` with the mermaid.js look as the default, and the two look options.
-ipjohnson/SplashTheMusical#266 then added STM's own looks, under [STM's own looks](#stms-own-looks), and the look
-`ColorSchemeLook` of [Colour schemes](#colour-schemes) followed.
+ipjohnson/SplashTheMusical#266 then added STM's own looks, under [STM's own looks](#stms-own-looks). The look
+`ColorSchemeLook` of [Colour schemes](#colour-schemes) followed, and the option [compact output](#compact-output),
+which STM's own looks turn on.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -255,7 +256,9 @@ site config's.
 
 ### Options
 
-Two options are known now. Each is off in the mermaid.js look, so the corpus does not change.
+Five options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
+follow, then the two ipjohnson/SplashTheMusical#266 added, and [compact output](#compact-output) has a section of its
+own.
 
 - **Opaque edge labels.** `FlowchartRenderer.WriteEdgeLabel` already draws a `rect` behind a label when
   `FlowchartStyle.EdgeLabelBackground` is set. ipjohnson/SplashTheMusical#268 turns it on where mermaid.js draws a
@@ -297,6 +300,106 @@ among them the state diagram of #269 and `corpus/state/mermaider-compat-state-mu
 to no overlapping label boxes and to each moved label beside its own edge, and `LookSvgsTests` adds them to
 `mise run same-picture-looks`. With `layout: dagre` the #269 diagram is `corpus/state/issue-269-self-transition-dagre`,
 which the mermaid.js look draws as mermaid.js does, labels on each other included.
+
+### Compact output
+
+STM's SVG was 1.4 to 5.7 times the size of Mermaider's, because the mermaid.js look writes what mermaid.js writes:
+every marker definition of the type whether an edge names it or not, numbers to 17 digits, and empty groups.
+`LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in both outputs. It is off in
+`MermaidJsLook`, so a host that names no look gets the bytes it got before, in both outputs, for every corpus case. It
+is on in each of [STM's own looks](#stms-own-looks).
+
+`SvgWriter` does all of it, so no module reads the option and a module added later gets it. In the compact output the
+writer writes the document to `CompactOutput.Held`, a buffer of the render's `RenderScratch`, and records the byte
+range of each element it may leave out. When the root ends, `CompactOutput.Finish` reads every `url(#id)` and
+`href="#id"` of the document, its stylesheet included, and copies the document to the render's output without the
+ranges of what nothing names. This costs one more copy of the document. A render with the option off takes none of
+these paths.
+
+| Part | What the compact output writes | Why the picture is the same |
+|---|---|---|
+| Definitions | A `marker`, `filter`, `linearGradient`, `radialGradient`, `clipPath` or `mask` only where an attribute or a rule of the document names its id. In the stylesheet output the renderers write their markers and look definitions through the writer, not as the cached fragment, so each is an element the writer sees | A definition draws only where it is named. A rule that names an id, such as a look's `filter: url(#...-drop-shadow)`, is in the document the writer reads |
+| Numbers | The numbers of `x`, `y`, `x1`, `y1`, `x2`, `y2`, `cx`, `cy`, `r`, `rx`, `ry`, `width`, `height`, `d`, `points`, `viewBox`, `refX`, `refY`, `markerWidth`, `markerHeight`, `dx`, `dy`, `stroke-width` and `transform` to 2 decimals, and the factors of `scale()`, `matrix()`, `skewX()` and `skewY()` to 6. A whole number is written as it was. Opacities, font sizes and the stylesheet are not rounded | A coordinate or a length moves by at most 0.005 user units, a twentieth of a device pixel at a scale of 10. An angle moves by at most 0.005 degrees. A factor multiplies what it holds, so 2 decimals would turn `scale(0.0234375)`, which the corpus holds, into 0.02. At 6 decimals the error is under 0.001 px for content up to 1,000 units |
+| Class names | Each class name of an element once, one space apart. Flowchart edges repeat `edge-thickness-normal edge-pattern-solid` | A class is a set of names, so a selector matches the same elements |
+| Empty groups | No `g` or `defs` without text or a drawn element inside, whose id nothing names. The `g` mermaid.js writes after the stylesheet, and `clusters`, `edgePaths` and `edgeLabels` groups of a diagram without them, are such | An element with nothing inside draws nothing. The only selectors that see an element that draws nothing are `+` and `~`, because `:nth-of-type()` counts its own name, and no rule of a core type uses them, as `CompactOutputTests.NoRuleOfACoreTypeSeesAnEmptyGroup` holds. The attribute output resolves its styles before it leaves an element out |
+| Shared marker clips | In the attribute output, one `clipPath` per marker, which every end of the marker names | Each end draws the marker's shapes in its own transform, and the clip is a box of the marker's coordinates, which `clip-path` reads in the user space of the `g` that names it. No attribute output holds `display="none"`, and SVG keeps a `clipPath` available under one anyway |
+
+The stylesheet is the same in the compact output. Matching every rule against the diagram to leave out the ones that
+match nothing would cost more than it saves, and the stylesheet's bytes would no longer be the ones `MermaidStyles`
+keeps for every render of the type and config. A look that wants a short stylesheet supplies short rules. The
+flowchart's stylesheet is 23.4 KB under the default `redux-color` theme, for its colour slot rules, and 4.5 KB under
+the smallest theme.
+
+`docs/benchmarks` holds no sizes, so `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes`
+prints each benchmark case's characters in both outputs with the option off and on, beside Mermaider's SVG. On the
+42 cases of the 14 types STM draws, at the commit that added the option:
+
+| | Stylesheet | Compact | Attributes | Compact |
+|---|---:|---:|---:|---:|
+| flowchart-large | 55,195 | 43,433 (21.3% less) | 34,283 | 24,181 (29.5% less) |
+| All 42 cases | 541,091 | 466,607 (13.8% less) | 269,199 | 240,320 (10.7% less) |
+
+Each part's saving, counted with a script on each case's output without the option. Over all cases the parts add up
+to 95% of the measured difference in the stylesheet output and 92% in the attribute output, so the counts are low
+estimates:
+
+| Part | Stylesheet, all cases | Attributes, all cases | flowchart-large, stylesheet | flowchart-large, attributes |
+|---|---:|---:|---:|---:|
+| Definitions | 49,044 | 0 | 3,383 | 0 |
+| Numbers | 18,914 | 17,589 | 7,656 | 8,063 |
+| Class names | 896 | 896 | 611 | 611 |
+| Empty groups | 2,087 | 2,087 | 4 | 4 |
+| Shared marker clips | 0 | 6,091 | 0 | 1,770 |
+
+The attribute output already writes no marker definitions, which is why its definitions save nothing. Gantt, pie,
+quadrant, info and ZenUML diagrams save under 5%, because they have neither markers nor long numbers.
+
+The profile of the compact attribute output shows three more savings, which this step does not make. Each drops
+something a host may read, so each would be an option of its own:
+
+| Proposal | Saving on the 42 cases' compact attribute output |
+|---|---:|
+| No `class` attribute in the attribute output, whose styles are already resolved | 29,446 (12.3%) |
+| `SvgOutput.FontFamily` once on the root, which every `text` inherits, rather than on every `text` | 14,580 (6.1%) |
+| No `data-*` attribute in the attribute output | 11,262 (4.7%) |
+
+#### Holding it to the same picture
+
+`mise run same-picture-compact` writes both outputs of every corpus case without and with the option, in
+`CompactLook` of `tests/SplashTheMusical.Tests/Looks/CompactLook.cs`, which is the mermaid.js look with the option on.
+It runs `tools/oracle/same-picture.mjs` with `SAME_PICTURE_PAIR=compact` on each pair and fails on a case under 0.99,
+with no exceptions. That pair draws both SVGs with their filters and with a rule of `animation: none`, so a shadow the
+compact output lost would show. CI's `l4` job runs it. At the commit that added the option, all 3,180 accepted cases STM
+draws scored 0.99 or more in both outputs, the lowest 0.9937, `flowchart/docs-flowchart-067`, a one-node diagram whose
+values all moved by less than 0.005. `mise run flutter-probe-compact` draws the compact attribute output of the cases
+of `tools/flutter-svg-probe/cases.txt` through flutter_svg, and the weekly `flutter-probe.yml` does too. All 267 drew
+in full.
+
+STM's own looks turn the option on. `LookSvgsTests` writes each of their diagrams also in the same look with the option
+off, to `plain-svg` and `plain-attribute-svg`, and `mise run same-picture-looks` and CI's `l4` job hold each output to
+it at 0.99, with no exceptions. When the option was turned on, all 42 diagrams, `LookSpread` in each of the six looks,
+scored 0.9998 or more in both outputs. They were 22.3% smaller in the stylesheet output, 810,173 characters to
+629,185, and 15.8% in the attribute output, 583,372 to 491,260. The large benchmark flowchart in `calm` went from
+36,884 to 25,347 characters in the stylesheet output and from 33,700 to 24,351 in the attribute output.
+
+`CompactOutputTests` holds the rewritten values, the definitions and groups left out, the shared clips, the saving on
+the large benchmark flowchart of at least 15% in each output, and the style cache below.
+
+#### The style cache
+
+`MermaidStyleKey` does not hold the look's options. Two looks with the same config and themes, such as `MermaidJsLook`
+and `CompactLook`, share one `MermaidStyles`. A compact render reads only the parts of it the option does not change:
+the stylesheet, the rules compiled for the attribute output and the layout value. `SvgWriter.WritesFragments` is
+false in the compact output, so the renderers write their markers and look definitions through the writer and never
+read `MermaidStyles.Markers` or `LookDefinitions`. So a render with the option on never gets the bytes a render with it
+off keeps, also through `RenderOptions.Styles`. The rules STM's own looks add through `ILookRules.TypeRules` are part of
+the stylesheet and the compiled rules, which the option does not change. A look's themes are an object of each
+`Mermaid`, which the key compares by reference, so an StmLook render never shares an entry with another look, though
+it shares the cache. `CompactOutputTests.TheStyleCacheGivesARenderWithTheOptionNoBytesOfOneWithout` renders the
+mermaid.js look and `CompactLook`, and `TheStyleCacheGivesAnStmLookNoBytesOfALookWithoutTheOption` renders `calm` and
+`calm` with the option off. Each renders a flowchart, a sequence diagram and a C4 diagram, the three types whose
+renderers keep markers in `MermaidStyles`, in both outputs through one shared cache, in both orders, and through the
+other look's `RenderOptions.Styles`, and compares each with a render that has no cache.
 
 ### Choosing a look
 
@@ -399,7 +502,7 @@ family: stroke width, group frame, corner radii and a spacing factor.
 | Theme | mermaid's `base` theme with 66 variables set from the palette, `darkMode` for a dark look, `useGradient` off and `dropShadow` none |
 | Rules | A group's frame width and dash, a group's title colour, and the background colour in an ER relation's circle, which mermaid.js fills white |
 | Classes | `idle`, `active`, `done` and `blocked`: fill, stroke, stroke width, and a dash for `blocked` |
-| Options | Opaque edge labels, separate edge labels, `CornerRadius` and `LayeredSpacing` |
+| Options | Opaque edge labels, separate edge labels, `CornerRadius`, `LayeredSpacing` and `CompactOutput` |
 
 The SVG has no background, as mermaid.js's has none, so `StmLook.Background` gives the colour a host paints behind it.
 `StmLookTests` holds every text colour to a contrast of 4.5 to 1 with the fill it is drawn on, the four classes to
@@ -469,6 +572,15 @@ The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 | 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
 | 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark`, as ipjohnson/SplashTheMusical#266 shipped them | A rename at a host's call sites, while the packages are alpha |
 | 7 | Whether AgentDriver waits for the layered engine | No. It moves to STM on the dagre port's layouts, with the separate edge labels option | Nothing. When the engine draws a type, a host that wants the old layout sets `layout: dagre` in its site config |
+| 8 | Where compact output is made | In `SvgWriter`, one option `LookOptions.CompactOutput` for all of its parts, off in `MermaidJsLook` | Splitting it into an option per part adds properties and breaks no host. Moving it into the modules would repeat it in each |
+| 9 | Which definitions compact output leaves out | A `marker`, `filter`, gradient, `clipPath` or `mask` whose id no `url(#id)` or `href="#id"` of the document names, the stylesheet included | Writing every definition again is a change to one method, `CompactOutput.Finish`, and gives back the 49,044 characters of the benchmark set's stylesheet outputs |
+| 10 | How a compact render gets the definitions the renderers keep in `MermaidStyles` | It does not. The renderers write them through the writer, so no cached bytes need a second form and the style cache's key does not hold the look's options | Keeping a split, per-marker fragment for compact renders would save the writing of the markers per render, at the cost of a second cached form and a key or a field that tells them apart |
+| 11 | The decimals of compact output | 2 for coordinates, lengths and angles, 6 for the factors of `scale()`, `matrix()`, `skewX()` and `skewY()`. Opacities, font sizes and the stylesheet are not rounded | Changing the numbers is two constants of `CompactOutput` and a run of `mise run same-picture-compact`. Rounding factors to 2 is not safe |
+| 12 | Which empty elements compact output leaves out | A `g` or `defs` with no text and no drawn element inside, whose id nothing names. Not an empty `text` or `tspan`, whose `x`, `y` and `dx` a browser may still apply, nor an element in a marker or a filter | Keeping empty groups is one line of `CompactOutput.Open`, and gives back 2,087 characters on the benchmark set. A rule with `+` or `~` would make a dropped group visible to selectors, and `CompactOutputTests` fails when a core type adds one |
+| 13 | Class names in compact output | Each once, in their order | One line of `CompactOutput.Value`, 896 characters on the benchmark set |
+| 14 | Clips of the attribute output's arrowheads in compact output | One `clipPath` per marker, named by each of its ends | One condition in `SvgWriter.WriteMarkerShapes`, 6,091 characters on the benchmark set |
+| 15 | Pruning the stylesheet per render | Not done, in either output | A look that wants a short stylesheet supplies short rules. Pruning later would give up the cached stylesheet bytes for each compact render |
+| 16 | `class`, `data-*` and one `font-family` in the attribute output | Not changed by compact output, because a host may read them | Each is an option of its own later, which breaks no host: 12.3%, 4.7% and 6.1% of the benchmark set's compact attribute output |
 
 The diagrams in AgentDriver's own documents are sequence diagrams, flowcharts, state diagrams, an ER diagram and a
 class diagram. STM draws all five types.

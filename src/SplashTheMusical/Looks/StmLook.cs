@@ -15,7 +15,8 @@ namespace SplashTheMusical.Looks;
 /// <c>done</c> and <c>blocked</c>, which a diagram's <c>class</c> statement puts on a node: <c>idle</c> is grey with a
 /// thin outline, <c>active</c> has a heavy outline, <c>done</c> a solid tint and <c>blocked</c> a dashed outline. A
 /// <c>classDef</c> of the same name wins. Each draws edge labels on an opaque box, moves an edge label off the labels
-/// and nodes it overlaps, and rounds square outlines. A look draws no filter and no gradient, so the attribute output
+/// and nodes it overlaps, rounds square outlines, and writes the compact output of
+/// <see cref="LookOptions.CompactOutput"/>. A look draws no filter and no gradient, so the attribute output
 /// draws it as the stylesheet output does. The SVG has no background of its own: a host paints
 /// <see cref="Background"/> behind it.
 /// </remarks>
@@ -45,6 +46,7 @@ public sealed class StmLook : IDiagramLook, ILookRules
 			SeparateEdgeLabels = true,
 			CornerRadius = shape.CornerRadius,
 			LayeredSpacing = shape.Spacing,
+			CompactOutput = true,
 		};
 	}
 

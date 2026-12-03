@@ -201,8 +201,9 @@ label's text, and edge labels moved off the labels and nodes they would cover. E
 `active`, `done` and `blocked`, which a diagram puts on a node with `class`, and tells them apart by more than hue:
 `idle` is grey with a thin outline, `active` has a heavy outline, `done` a solid tint and `blocked` a dashed outline. A
 `classDef` of the same name wins. No look draws a shadow or a gradient, so flutter_svg draws the attribute output of
-each as Chromium draws the stylesheet output. The SVG has no background of its own: `StmLook.Background` is the colour
-to paint behind it.
+each as Chromium draws the stylesheet output. Each writes the compact output below, so its SVG is smaller than mermaid.js
+would write for the same picture. The SVG has no background of its own: `StmLook.Background` is the colour to paint
+behind it.
 
 | Look | Light | Dark |
 |---|---|---|
@@ -230,8 +231,8 @@ sealed class CalmLook : IDiagramLook
 
 	public IReadOnlyList<LookClass> Classes { get; } = [new LookClass("done", ["fill:#2e7d32", "stroke:#1b5e20"])];
 
-	// Opaque boxes behind edge labels, and no edge label on another label or a node.
-	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true };
+	// Opaque boxes behind edge labels, no edge label on another label or a node, and a smaller SVG.
+	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true, CompactOutput = true };
 }
 
 var mermaid = new Mermaid(new MermaidOptions { Look = "my-calm" }, looks: [new CalmLook()]);
@@ -240,6 +241,25 @@ var mermaid = new Mermaid(new MermaidOptions { Look = "my-calm" }, looks: [new C
 A `classDef done` in a diagram wins over the look's class `done`. A look of the same name as one of STM's own replaces it. With dependency injection, every `IDiagramLook` the
 container holds is given to the `Mermaid` it registers. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
 is the design.
+
+`LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in either output. It writes only the
+markers, filters and gradients the diagram names, coordinates to 2 decimals, each class name once and no empty groups.
+The large benchmark flowchart is 21% smaller in the stylesheet output and 30% smaller in the attribute output. STM's own
+looks turn it on, and `MermaidJsLook` leaves it off. A look that changes nothing else draws mermaid.js's diagrams
+smaller:
+
+```csharp
+sealed class CompactLook : IDiagramLook
+{
+	public string Name => "compact";
+
+	public MermaidValue? ConfigDefaults => null;
+
+	public LookOptions Options { get; } = new() { CompactOutput = true };
+}
+
+var mermaid = new Mermaid(new MermaidOptions { Look = "compact", Output = SvgOutput.Attributes }, looks: [new CompactLook()]);
+```
 
 ### Colour schemes
 
