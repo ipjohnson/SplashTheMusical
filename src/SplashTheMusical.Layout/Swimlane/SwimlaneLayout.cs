@@ -20,6 +20,28 @@ internal static class SwimlaneLayout
 	/// </summary>
 	public static bool Place(SwimlaneGraph layout, SwimlaneOptions options)
 	{
+		PlaceTopToBottom(layout, options);
+		return Transform(layout, options);
+	}
+
+	/// <summary>
+	/// <c>runSwimlaneLayoutCore</c>: places the nodes, routes the edges top to bottom with <see cref="SwimlaneRouter"/>,
+	/// turns the layout to its direction and, unless the transform stops it, grows the lanes off the routes with
+	/// <see cref="SwimlaneTitleBands.Apply"/>.
+	/// </summary>
+	public static void Run(SwimlaneGraph layout, SwimlaneOptions options)
+	{
+		PlaceTopToBottom(layout, options);
+		SwimlaneRouter.Route(layout);
+		if (Transform(layout, options))
+		{
+			SwimlaneRouter.AnchorLabels(layout);
+			SwimlaneTitleBands.Apply(layout, options.Direction);
+		}
+	}
+
+	private static void PlaceTopToBottom(SwimlaneGraph layout, SwimlaneOptions options)
+	{
 		var g = GraphView(layout);
 		var g0 = PhaseGraph.Normalize(g);
 		var laneOrder = options.AutomaticLaneOrdering ? SwimlaneOrdering.OptimizeTopLaneOrder(g0) : null;
@@ -31,7 +53,11 @@ internal static class SwimlaneLayout
 		var ordered = SwimlaneOrdering.OrderLayers(properLayers, withDummies, laneOrder);
 		var (x, y) = SwimlaneCoordinates.Assign(ordered, withDummies, options, laneOrder);
 		WriteBack(g, ordered, x, y, options);
+	}
 
+	/// <summary>The direction transform. False when mermaid's post-processing stops after it.</summary>
+	private static bool Transform(SwimlaneGraph layout, SwimlaneOptions options)
+	{
 		var contentNodes = layout.Nodes.Count(n => !n.IsGroup);
 		return options.Direction switch
 		{
