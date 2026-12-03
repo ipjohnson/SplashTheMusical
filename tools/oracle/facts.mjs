@@ -1,9 +1,8 @@
 // Renders every .mmd in a folder and its subfolders with the mermaid.js that package-lock.json pins, in one headless
 // page, and writes <name>.facts.txt per case, <name>.boxes.txt per accepted case, <name>.dagre.txt per accepted
-// flowchart, state, class and ER case and <name>.elk.txt per accepted case mermaid.js lays out with ELK, in the case's
-// subfolder. It also writes themes.txt, config.txt and shapes.txt to
-// the top of the facts folder. tools/oracle/README.md describes the
-// formats. extract.mjs says which facts come from mermaid's parsed model and which from its rendered DOM.
+// flowchart, state, class and ER case, <name>.elk.txt per accepted case mermaid.js lays out with ELK and
+// <name>.swimlane.txt per accepted case it lays out with the swimlane layout, in the case's subfolder. It also writes
+// themes.txt, config.txt and shapes.txt to the top of the facts folder. tools/oracle/README.md describes the formats. extract.mjs says which facts come from mermaid's parsed model and which from its rendered DOM.
 //
 //   node facts.mjs <cases-dir> <facts-dir> [svg-dir]
 //
@@ -57,6 +56,7 @@ const closeAll = () => Promise.all(oracles.map(o => o.close()))
 let accepted = 0
 const dagreNames = new Set()
 const elkNames = new Set()
+const swimlaneNames = new Set()
 let unknownType
 const lines = await pool(names, oracles, async (name, worker) => {
 	if (unknownType) return []
@@ -88,6 +88,11 @@ const lines = await pool(names, oracles, async (name, worker) => {
 		fs.writeFileSync(elkFile, result.elk)
 		elkNames.add(name + '.elk.txt')
 	} else if (fs.existsSync(elkFile)) fs.unlinkSync(elkFile)
+	const swimlaneFile = path.join(factsDir, name + '.swimlane.txt')
+	if (result.swimlane) {
+		fs.writeFileSync(swimlaneFile, result.swimlane)
+		swimlaneNames.add(name + '.swimlane.txt')
+	} else if (fs.existsSync(swimlaneFile)) fs.unlinkSync(swimlaneFile)
 	if (svgDir && result.svg) {
 		fs.mkdirSync(path.dirname(path.join(svgDir, name)), { recursive: true })
 		fs.writeFileSync(path.join(svgDir, name + '.svg'), result.svg)
@@ -103,8 +108,8 @@ if (unknownType) {
 }
 for (const line of lines.flat()) console.log(line)
 
-const keep = new Set([...names.flatMap(n => [n + '.facts.txt', n + '.boxes.txt']), ...dagreNames, ...elkNames])
-const perCase = f => f.endsWith('.facts.txt') || f.endsWith('.boxes.txt') || f.endsWith('.dagre.txt') || f.endsWith('.elk.txt')
+const keep = new Set([...names.flatMap(n => [n + '.facts.txt', n + '.boxes.txt']), ...dagreNames, ...elkNames, ...swimlaneNames])
+const perCase = f => ['.facts.txt', '.boxes.txt', '.dagre.txt', '.elk.txt', '.swimlane.txt'].some(end => f.endsWith(end))
 for (const f of filesUnder(factsDir).filter(f => perCase(f) && !keep.has(f))) {
 	fs.unlinkSync(path.join(factsDir, f))
 	console.log(`del  ${f}`)
@@ -113,4 +118,4 @@ for (const f of filesUnder(factsDir).filter(f => perCase(f) && !keep.has(f))) {
 await closeAll()
 const pruned = cache.prune()
 if (process.env.ORACLE_CASE_CACHE) console.log(`case cache: ${cache.hits} reused, ${cache.misses} run, ${pruned} deleted`)
-console.log(`mermaid ${version}: ${names.length} cases, ${accepted} accepted, ${dagreNames.size} dagre dumps, ${elkNames.size} ELK dumps, ${themeNames.length} themes`)
+console.log(`mermaid ${version}: ${names.length} cases, ${accepted} accepted, ${dagreNames.size} dagre dumps, ${elkNames.size} ELK dumps, ${swimlaneNames.size} swimlane dumps, ${themeNames.length} themes`)

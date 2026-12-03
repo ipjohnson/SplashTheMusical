@@ -1,0 +1,40 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c97fe4d378535c6b
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Store		group			8
+node	Buyer		group			8
+node	choose	Buyer		152	45	15
+node	pay	Buyer		152	45	15
+node	reserve	Store		152	45	15
+node	ship	Store		152	45	15
+node	edge-label-reserve-pay-L_reserve_pay_0	Buyer	edge-label,dummy	83.28125	21
+edge	L_choose_reserve_0	choose	reserve
+edge	L_reserve_pay_0	reserve	pay		edge-label-reserve-pay-L_reserve_pay_0
+edge	L_pay_ship_0	pay	ship
+edge	L_reserve_pay_0-to-label	reserve	edge-label-reserve-pay-L_reserve_pay_0	layout-only
+edge	L_reserve_pay_0-from-label	edge-label-reserve-pay-L_reserve_pay_0	pay	layout-only
+placed	Store	332.3517361111111	218.25	836.7034722222222	184.5
+placed	Buyer	332.3517361111111	33.75	836.7034722222222	184.5
+placed	choose	36	0	152	45
+placed	pay	664.7034722222222	0	152	45
+placed	reserve	36	252	152	45
+placed	ship	664.7034722222222	252	152	45
+placed	edge-label-reserve-pay-L_reserve_pay_0	350.3517361111111	0	83.28125	21
+route	L_choose_reserve_0	36,22.5 36,229.5
+route	L_reserve_pay_0	112,252 112,252 179.55555555555554,252 179.55555555555554,0 588.7034722222222,0 588.7034722222222,0
+route	L_pay_ship_0	664.7034722222222,22.5 664.7034722222222,229.5
+result
+place	Store	332.3517361111111	218.25	836.7034722222222	184.5
+place	Buyer	332.3517361111111	33.75	836.7034722222222	184.5
+place	choose	36	0	152	45
+place	pay	664.7034722222222	0	152	45
+place	reserve	36	252	152	45
+place	ship	664.7034722222222	252	152	45
+place	edge-label-reserve-pay-L_reserve_pay_0	176.17777777777775	252	83.28125	21

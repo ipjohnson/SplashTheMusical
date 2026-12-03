@@ -46,6 +46,7 @@ Each run writes these files to the facts folder:
 | `<name>.boxes.txt` | accepted case | [Boxes files](#boxes-files) |
 | `<name>.dagre.txt` | accepted flowchart, state, class and ER case | [Dagre files](#dagre-files) |
 | `<name>.elk.txt` | accepted case that mermaid.js lays out with ELK | [ELK files](#elk-files) |
+| `<name>.swimlane.txt` | accepted case that mermaid.js lays out with the swimlane layout | [Swimlane files](#swimlane-files) |
 | `themes.txt` | run | [Theme variables](#theme-variables) |
 | `config.txt` | run | [Default config](#default-config) |
 | `shapes.txt` | run | [Shape table](#shape-table) |
@@ -377,6 +378,34 @@ ELK does not read are left out.
 Like the boxes and dagre files, the committed ELK files come from macOS, because label sizes depend on the fonts
 Chromium falls back to. CI's `l4` job fails when a committed file differs from what it writes, and then uploads the
 corpus files it rewrote as its `oracle-corpus` artifact, whose files can be committed as they are.
+
+## Swimlane files
+
+The runner writes `<name>.swimlane.txt` for each accepted case whose own render runs mermaid's swimlane layout, which at
+12.3.0 is every accepted case of `corpus/swimlanes`. The file records every call of `runSwimlaneLayoutCore` in `src/rendering-util/layout-algorithms/swimlanes/layoutCore.ts`, in call order.
+
+`hookSwimlane` in `dumps.mjs` finds `runSwimlaneLayoutCore` and `postProcessSwimlaneLayout` in `mermaid.min.js` by the
+name labels minification keeps, and adds four calls of the recorder: when the core starts, after the LR, RL or BT
+transform at the start of post-processing, before the two passes at its end that move the lane title bands off the
+routed edges, and when post-processing ends. The run fails when one of them is not found exactly once.
+
+The file has the same header as a facts file, with `# mermaid.js swimlane layouts. Refresh with: mise run oracle` as
+its first line. Its lines are not sorted, and its escapes and numbers are written as in a [dagre file](#dagre-files). A
+field mermaid leaves undefined is empty. Points are `x,y` pairs separated by spaces.
+
+| Line | Fields |
+|---|---|
+| `layout` | the call's number, from 1 |
+| `option` | name, value. `direction`, `nodeSpacing` and `rankSpacing` of `flowchart`, and `ignoreCrossLaneEdges`, `optimizeRanksByCrossings` and `automaticLaneOrdering` of `swimlane`, as the core reads them |
+| `node` | id, parent id, flags (`group`, `edge-label` and `dummy`, separated by commas), width, height, padding, x, y, and the `laneRole`, `laneIndex` and `anchorTo` of its metadata, the last as JSON. One per node of the layout data in its order, after mermaid has added the default lane and the edge label nodes and measured every node |
+| `edge` | id, start, end, flags (`layout-only`), the id of its label node |
+| `placed` | id, x, y, width, height. One per node after the direction transform |
+| `route` | edge id, points. One per edge that is not layout-only, before the title band passes |
+| `result` | none. The lines after it, up to the next `layout`, are the output |
+| `place` | id, x, y, width, height. One per node when post-processing ends |
+
+`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` reads the files, and refuses a node with a lane role or
+an anchor, which no mermaid 12.3.0 diagram sets.
 
 ## ELK probe
 
