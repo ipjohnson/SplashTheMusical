@@ -399,7 +399,10 @@ nodes, packing the components of a `SeparateChildren` container in rows, until S
 `SeparateRuns`, also S9, lays out a nested graph where no edge crosses a `SeparateChildren` container's border, as
 `SeparateRuns.Fits` says: each container is a run of its own through S1 to S8, deepest first, and then one node of its
 parent's run. An edge into an `IncludeChildren` container meets it across from the node inside, as
-`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. A separate container's run has no
+`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. An edge from a node to a container that holds it, as
+`SeparateRuns.LeavesToHolder` finds it, is in no run: its node sits at the far side of its layer, and it runs straight
+on to the container's border. A centre label whose text is white space takes a layer though it has no size, as
+`LayeredLabel.Blank` says. A separate container's run has no
 `LayeredGraph.ModelOrder`, so parallel edges there go in reverse edge order. `EdgeFreePlacement` lays out a graph
 without edges. `LayeredEngine.Run` sends a graph without edges to `EdgeFreePlacement`, a nested graph that `Fits` to
 `SeparateRuns`, and every other graph through `SeparateRuns.Flat`, S1 to S8, where `LayeredGraph.LeafOf` ends an edge to
@@ -411,8 +414,11 @@ a container on the container's first leaf. It refuses only the graphs `LayeredGr
 `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `mise run stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out, and `ElkEngineEntries.Assembled` scores it on every call with
-no stage held still. `ElkEngineEntriesTests` holds the shares the rollout steps
-reached and counts no cases, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
+no stage held still. The S5 entry lays out a nested graph through `SeparateRuns` with each run's layers and order
+held to ELK's. `ElkEngineEntriesTests` holds the shares the rollout steps
+reached and counts no cases. It fails when an ER, requirement, agentflow or usecase case whose S5 boxes and canvas
+differ from ELK's is missing from `Fixtures/elk-placement.txt`, and when a listed case no longer differs.
+`LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
 
 `LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from
 `DagreScratch.Layered`, and `Layering` its network simplex graph from the scratch, so a render's pooled scratch serves
@@ -478,12 +484,18 @@ what the engine gave without the ELK renderer's changes. The built-in engines ne
 `SwimlaneGraph` `runSwimlaneLayoutCore` reads, with the default lane and the edge label nodes added and every node
 measured, and gives every node, group and lane its box: the Sugiyama phases of `SwimlaneLayering`,
 `SwimlaneMultitree`, `SwimlaneOrdering` and `SwimlaneCoordinates`, the write-back, and the LR, RL or BT transform of
-`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII. The orthogonal
-edge router and the edge cleanup passes of `postProcessSwimlaneLayout` are not ported. `SwimlaneTitleBands.Apply`, its
-last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in `<name>.swimlane.txt`, and
-`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the transform, and every node and
-lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
-`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts.
+`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII.
+`SwimlaneLayout.Run` also routes the edges top to bottom with `SwimlaneRouter`, before the transform, and after it moves
+each route's ends onto its nodes' faces and anchors the edge labels on the routes. `SwimlaneRouter` keeps only the router's choice of faces, its sibling side split
+and its port spreading. The rest of the orthogonal router and the edge cleanup passes of `postProcessSwimlaneLayout`
+are not ported, and the cases they change are L3 entries of `corpus/ledger/swimlanes.txt`. `SwimlaneTitleBands.Apply`,
+its last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in
+`<name>.swimlane.txt`, and `SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the
+transform, and every node and lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
+`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts. `FlowchartModule.Layout` draws the
+`layout` `swimlane` through `SwimlaneDrawing` in `src/SplashTheMusical/Diagrams/Swimlane`, which adds the default lane
+and the edge label nodes to the flowchart's layout data, runs `SwimlaneLayout.Run`, and draws each lane with its title
+band as `clusters/swimlane.js` does. `SwimlaneDrawingTests` in `tests/SplashTheMusical.Tests/Diagrams/Swimlane` covers it.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds

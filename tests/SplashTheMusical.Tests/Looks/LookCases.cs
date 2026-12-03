@@ -66,6 +66,9 @@ public static class LookCases
 	/// </summary>
 	public const string Sankey = "---\nconfig:\n  sankey:\n    labelStyle: outlined\n    width: 1000\n---\nsankey\n  Solar,Grid,30\n  Wind,Grid,20\n  Wind,Storage,10\n";
 
+	/// <summary>Two lanes with a labelled edge across them and a node outside every lane.</summary>
+	public const string Swimlane = "swimlane-beta TB\n  subgraph Sales\n    A[Order] --> B{Approved?}\n  end\n  subgraph Ops\n    C[Ship]\n  end\n  B -- yes --> C\n  C --> D[Invoice]\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -81,5 +84,6 @@ public static class LookCases
 		("block", Block),
 		("c4", C4),
 		("sankey", Sankey),
+		("swimlane", Swimlane),
 	];
 }

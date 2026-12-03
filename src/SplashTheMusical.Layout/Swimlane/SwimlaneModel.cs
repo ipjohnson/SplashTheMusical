@@ -15,6 +15,9 @@ internal sealed class SwimlaneNode
 
 	public bool IsEdgeLabel { get; init; }
 
+	/// <summary>The node's shape, which the router reads to narrow a diamond's ports.</summary>
+	public string? Shape { get; init; }
+
 	public double? Width { get; set; }
 
 	public double? Height { get; set; }
