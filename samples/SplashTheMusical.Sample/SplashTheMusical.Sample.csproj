@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <Description>A host that registers STM with Services.AddSplashTheMusical and the layout sugiyama, and renders diagrams. CI publishes it with native AOT.</Description>
+    <Description>A host that registers STM with Services.AddSplashTheMusical and the layout sugiyama, and renders diagrams with a CancellationToken, the attribute output and STM's looks, as the README shows. CI publishes it with native AOT.</Description>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <!-- CI's packages job builds it with StmFromPackages=true, from the packages dotnet pack wrote. -->

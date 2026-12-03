@@ -23,6 +23,8 @@ mise run oracle-roundtrip  # fail when mermaid.js reads STM's written text of a 
 mise run oracle-explore [seed]  # the random documents of another seed through the oracle, refusals listed in .artifacts/oracle-explore/report.md
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
+mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
+mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -44,7 +46,6 @@ mise run flutter-probe-compact # draw the compact attribute output of the cases 
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
-mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results or attribute outputs differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
@@ -83,7 +84,8 @@ describes the process.
 `SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.Layout.Sugiyama` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
 packs them, fails when one is missing, and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from
-them alone and runs. The sample renders a flowchart with `layout: sugiyama`. Pushing a
+them alone and runs. The sample renders a flowchart with `layout: sugiyama`, and runs the README's snippets of
+cancellation and limits, of `SvgOutput.Attributes` and of STM's own looks. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
 trusted publishing as the nuget.org user in the repository variable `NUGET_USER`. Raise the version before each release,
 because nuget.org refuses a version it has.
@@ -475,6 +477,14 @@ as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
 `corpus/curves.txt` and `corpus/markers.txt`.
+
+`src/SplashTheMusical.Layout/Treemaps` ports d3-hierarchy 3.1.3's treemap for the treemap diagram. A caller builds
+`TreemapNode`s with their own values, and `Treemap.Sum`, `Treemap.SortByValue` with mermaid's comparator through
+`JsSort`, and `Treemap.Layout` with `treemapSquarify` and a `TreemapPadding` set each node's value and rectangle as
+mermaid's renderer gets them. `Treemap.Descendants` and `Treemap.Leaves` give d3's orders. `mise run treemaps` writes
+`corpus/treemaps.txt` with `tools/oracle/treemaps.mjs`, which reads each source through mermaid's parser and db and
+runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTests` in
+`tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
 
 `src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
 `SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts
