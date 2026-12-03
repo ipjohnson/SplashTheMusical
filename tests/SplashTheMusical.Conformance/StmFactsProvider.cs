@@ -1,6 +1,7 @@
 using System.Xml;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -187,6 +188,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			QuadrantFacts.Add(facts, quadrant, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
+		}
+		else if (document is ArchitectureDocument architecture)
+		{
+			ArchitectureFacts.Add(facts, architecture, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

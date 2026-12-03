@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b5d1a04d4f8700e1
+accept	yes
+drawn	yes
+edge	inside	L	in-side_2	R	none	none
+edge	j1	T	inside	B	none	none
+group	inner		outer
+group	outer	Outer
+icon	in-side_2	internet
+icon	inner	cloud
+icon	inside	server
+icon	outer	logos:aws
+junction	j1	outer
+label	In
+label	Outer
+service	in-side_2
+service	inside	In	inner
+type	architecture
