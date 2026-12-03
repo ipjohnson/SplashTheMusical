@@ -51,10 +51,14 @@ public sealed class FlowchartLayout : DiagramLayout
 	/// extractor names them: a node or subgraph by its id, an edge and its label by <c>start --&gt; end</c>, with
 	/// <c> #2</c> and on for a name used again, in the order of the document's edges.
 	/// </summary>
-	internal IReadOnlyList<FlowchartBox> Boxes() => BoxesOf(Root);
+	/// <param name="selfLoopSegments">
+	/// Whether the three segments of a self loop that is not merged back into one edge get boxes. The flowchart
+	/// extractor finds an edge by the db's id, which such a segment's <c>-cyclic-special-</c> id is not.
+	/// </param>
+	internal IReadOnlyList<FlowchartBox> Boxes(bool selfLoopSegments = true) => BoxesOf(Root, selfLoopSegments);
 
 	/// <inheritdoc cref="Boxes"/>
-	internal static IReadOnlyList<FlowchartBox> BoxesOf(FlowchartDrawing root)
+	internal static IReadOnlyList<FlowchartBox> BoxesOf(FlowchartDrawing root, bool selfLoopSegments = true)
 	{
 		var boxes = new List<FlowchartBox>();
 		var edges = new List<(FlowchartEdgeDrawing Edge, double Dx, double Dy)>();
@@ -62,6 +66,11 @@ public sealed class FlowchartLayout : DiagramLayout
 		var used = new Dictionary<string, int>(StringComparer.Ordinal);
 		foreach (var (edge, dx, dy) in edges.OrderBy(e => e.Edge.Index))
 		{
+			if (!selfLoopSegments && edge.Id.Contains("-cyclic-special-", StringComparison.Ordinal))
+			{
+				continue;
+			}
+
 			var name = edge.Start + " --> " + edge.End;
 			var count = used[name] = used.GetValueOrDefault(name) + 1;
 			var unique = count > 1 ? $"{name} #{count}" : name;
@@ -85,10 +94,18 @@ public sealed class FlowchartLayout : DiagramLayout
 		// draws nothing, and its title still does.
 		foreach (var cluster in drawing.Clusters)
 		{
+			// The swimlane layout adds the default lane, which is no group of the diagram.
+			if (cluster.Id == Swimlane.SwimlaneDrawing.DefaultLaneId)
+			{
+				continue;
+			}
+
 			var bounds = cluster.Width > 0 && cluster.Height > 0
 				? new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height)
 				: ShapeBounds.None;
-			if (cluster.Label.HasText)
+
+			// A turned title lies inside its lane's title band.
+			if (cluster.Label.HasText && !cluster.LabelTurned)
 			{
 				bounds = bounds.Union(new ShapeBounds(cluster.LabelX, cluster.LabelY, cluster.LabelX + cluster.Label.Width, cluster.LabelY + cluster.Label.Height));
 			}
@@ -121,6 +138,9 @@ public sealed class FlowchartLayout : DiagramLayout
 
 /// <summary>A box of <see cref="FlowchartLayout.Boxes"/>: its kind, its name and its rectangle.</summary>
 internal readonly record struct FlowchartBox(string Kind, string Name, double X, double Y, double Width, double Height);
+
+/// <summary>A rectangle of a swimlane lane: its title band or its body.</summary>
+internal readonly record struct SwimlaneBand(double X, double Y, double Width, double Height);
 
 /// <summary>A copy of the marker <paramref name="BaseId"/>, as <paramref name="Id"/>, with its paths stroked, and filled when <paramref name="Fill"/>, in <paramref name="Color"/>.</summary>
 internal sealed record ColoredMarker(string BaseId, string Id, string Color, bool Fill);
@@ -282,6 +302,15 @@ internal sealed class FlowchartClusterDrawing
 
 	/// <summary>The top and height of a <c>roundedWithTitle</c> frame's inner rectangle, below its title.</summary>
 	public (double Y, double Height)? Inner { get; init; }
+
+	/// <summary>A <c>swimlane</c> lane's title band, which the theme fills.</summary>
+	public SwimlaneBand? LaneTitle { get; init; }
+
+	/// <summary>A <c>swimlane</c> lane's body, which is not filled.</summary>
+	public SwimlaneBand? LaneBody { get; init; }
+
+	/// <summary>Whether the title is turned a quarter to the left about its centre, as a left to right lane's is.</summary>
+	public bool LabelTurned { get; init; }
 
 	public required string Classes { get; init; }
 

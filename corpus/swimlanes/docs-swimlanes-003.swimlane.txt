@@ -1,0 +1,60 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 867cca281590bce5
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Engineering		group			8
+node	Support		group			8
+node	Customer		group			8
+node	request	Customer		152	45	15
+node	receive	Customer		152	45	15
+node	triage	Support		152	45	15
+node	answer	Support		152	45	15
+node	investigate	Engineering		152	45	15
+node	fix	Engineering		152	45	15
+node	edge-label-triage-answer-L_triage_answer_0	Support	edge-label,dummy	79.390625	21
+node	edge-label-triage-investigate-L_triage_investigate_0	Engineering	edge-label,dummy	120	42
+edge	L_request_triage_0	request	triage
+edge	L_triage_answer_0	triage	answer		edge-label-triage-answer-L_triage_answer_0
+edge	L_triage_investigate_0	triage	investigate		edge-label-triage-investigate-L_triage_investigate_0
+edge	L_investigate_fix_0	investigate	fix
+edge	L_fix_answer_0	fix	answer
+edge	L_answer_receive_0	answer	receive
+edge	L_triage_answer_0-to-label	triage	edge-label-triage-answer-L_triage_answer_0	layout-only
+edge	L_triage_answer_0-from-label	edge-label-triage-answer-L_triage_answer_0	answer	layout-only
+edge	L_triage_investigate_0-to-label	triage	edge-label-triage-investigate-L_triage_investigate_0	layout-only
+edge	L_triage_investigate_0-from-label	edge-label-triage-investigate-L_triage_investigate_0	investigate	layout-only
+placed	Engineering	330.4064236111111	551.625	832.8128472222222	361.75
+placed	Support	330.4064236111111	248.375	832.8128472222222	244.75
+placed	Customer	330.4064236111111	33.75	832.8128472222222	184.5
+placed	request	36	0	152	45
+placed	receive	660.8128472222222	0	152	45
+placed	triage	36	252	152	45
+placed	answer	660.8128472222222	252	152	45
+placed	investigate	36	674	152	45
+placed	fix	660.8128472222222	674	152	45
+placed	edge-label-triage-answer-L_triage_answer_0	348.4064236111111	252	79.390625	21
+placed	edge-label-triage-investigate-L_triage_investigate_0	36	488	120	42
+route	L_request_triage_0	36,22.5 36,229.5
+route	L_triage_answer_0	112,252 584.8128472222222,252
+route	L_triage_investigate_0	36,274.5 36,651.5
+route	L_investigate_fix_0	112,674 584.8128472222222,674
+route	L_fix_answer_0	660.8128472222222,651.5 660.8128472222222,274.5
+route	L_answer_receive_0	660.8128472222222,229.5 660.8128472222222,22.5
+result
+place	Engineering	330.4064236111111	551.625	832.8128472222222	361.75
+place	Support	330.4064236111111	248.375	832.8128472222222	244.75
+place	Customer	330.4064236111111	33.75	832.8128472222222	184.5
+place	request	36	0	152	45
+place	receive	660.8128472222222	0	152	45
+place	triage	36	252	152	45
+place	answer	660.8128472222222	252	152	45
+place	investigate	36	674	152	45
+place	fix	660.8128472222222	674	152	45
+place	edge-label-triage-answer-L_triage_answer_0	348.4064236111111	252	79.390625	21
+place	edge-label-triage-investigate-L_triage_investigate_0	36	463	120	42

@@ -14,7 +14,12 @@ public static class ConfigLines
 	/// The <c>config</c> facts as tools/oracle/extract.mjs writes them: a line for each path whose value differs from the
 	/// site config's, and <c>missing</c> for a site path the config lacks, leaving out the theme variables.
 	/// </summary>
-	public static List<string> ConfigFacts(MermaidValue site, MermaidValue applied)
+	/// <param name="undefinedSitePaths">
+	/// The site paths mermaid.js holds as <c>undefined</c>, which a <see cref="MermaidValue"/> cannot hold, or null. The
+	/// oracle writes <c>missing</c> for such a path when the applied config holds a mapping there, because the mapping's
+	/// entries replace the path.
+	/// </param>
+	public static List<string> ConfigFacts(MermaidValue site, MermaidValue applied, IReadOnlySet<string>? undefinedSitePaths = null)
 	{
 		const string Kind = "config";
 		var sitePaths = Paths(site);
@@ -31,6 +36,14 @@ public static class ConfigLines
 		foreach (var path in sitePaths.Keys)
 		{
 			if (!appliedPaths.ContainsKey(path))
+			{
+				facts.Add(Line(Kind, path, "missing"));
+			}
+		}
+
+		foreach (var path in undefinedSitePaths ?? new HashSet<string>())
+		{
+			if (!sitePaths.ContainsKey(path) && !appliedPaths.ContainsKey(path) && appliedPaths.Keys.Any(p => p.StartsWith(path + ".", StringComparison.Ordinal)))
 			{
 				facts.Add(Line(Kind, path, "missing"));
 			}
@@ -55,6 +68,13 @@ public static class ConfigLines
 			return paths;
 		}
 	}
+
+	/// <summary>The paths config.txt in <paramref name="corpus"/> holds as <c>undefined</c>.</summary>
+	public static IReadOnlySet<string> UndefinedPaths(string corpus) =>
+		File.ReadLines(Path.Combine(corpus, "config.txt"))
+			.Where(line => line.StartsWith("key\t", StringComparison.Ordinal) && line.EndsWith("\tundefined", StringComparison.Ordinal))
+			.Select(line => line.Split('\t')[1])
+			.ToHashSet(StringComparer.Ordinal);
 
 	/// <summary>Adds a line of <paramref name="kind"/>, path and value for each value in <paramref name="value"/>.</summary>
 	public static void Flatten(List<string> lines, string kind, string prefix, MermaidValue value)

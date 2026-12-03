@@ -1,0 +1,90 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff2f5ccbcfa35414
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	purchasing		group			8
+node	warehouse		group			8
+node	sales		group			8
+node	customer		group			8
+node	sales_process	customer		150	72	15
+node	places_order	customer		152	45	15
+node	receives_order	customer		152	45	15
+node	order_complete	sales		216	112	15
+node	details	sales		152	45	15
+node	roadmap	warehouse		216	112	15
+node	collect	warehouse		152	87	15
+node	ship	warehouse		152	45	15
+node	purchase	purchasing		152	66	15
+node	received	purchasing		216	112	15
+node	edge-label-order_complete-details-L_order_complete_details_0	sales	edge-label,dummy	15.578125	21
+node	edge-label-order_complete-roadmap-L_order_complete_roadmap_0	warehouse	edge-label,dummy	21.796875	21
+node	edge-label-roadmap-purchase-L_roadmap_purchase_0	purchasing	edge-label,dummy	15.578125	21
+edge	L_sales_process_places_order_0	sales_process	places_order
+edge	L_places_order_order_complete_0	places_order	order_complete
+edge	L_order_complete_details_0	order_complete	details		edge-label-order_complete-details-L_order_complete_details_0
+edge	L_details_order_complete_0	details	order_complete
+edge	L_order_complete_roadmap_0	order_complete	roadmap		edge-label-order_complete-roadmap-L_order_complete_roadmap_0
+edge	L_roadmap_collect_0	roadmap	collect
+edge	L_collect_ship_0	collect	ship
+edge	L_ship_receives_order_0	ship	receives_order
+edge	L_roadmap_purchase_0	roadmap	purchase		edge-label-roadmap-purchase-L_roadmap_purchase_0
+edge	L_purchase_received_0	purchase	received
+edge	L_received_collect_0	received	collect
+edge	L_order_complete_details_0-to-label	order_complete	edge-label-order_complete-details-L_order_complete_details_0	layout-only
+edge	L_order_complete_details_0-from-label	edge-label-order_complete-details-L_order_complete_details_0	details	layout-only
+edge	L_order_complete_roadmap_0-to-label	order_complete	edge-label-order_complete-roadmap-L_order_complete_roadmap_0	layout-only
+edge	L_order_complete_roadmap_0-from-label	edge-label-order_complete-roadmap-L_order_complete_roadmap_0	roadmap	layout-only
+edge	L_roadmap_purchase_0-to-label	roadmap	edge-label-roadmap-purchase-L_roadmap_purchase_0	layout-only
+edge	L_roadmap_purchase_0-from-label	edge-label-roadmap-purchase-L_roadmap_purchase_0	purchase	layout-only
+placed	purchasing	714.9813701923077	1011.755859375	1599.9627403846155	346.83203125
+placed	warehouse	714.9813701923077	627.26953125	1599.9627403846155	422.140625
+placed	sales	714.9813701923077	274.099609375	1599.9627403846155	284.19921875
+placed	customer	714.9813701923077	30	1599.9627403846155	204
+placed	sales_process	36	0	150	72
+placed	places_order	458.3076923076924	0	152	45
+placed	receives_order	1428.9627403846155	0	152	45
+placed	order_complete	458.3076923076924	284	216	112
+placed	details	1004.3473557692308	284	152	45
+placed	roadmap	458.3076923076924	671.796875	216	112
+placed	collect	1004.3473557692308	671.796875	152	87
+placed	ship	1428.9627403846155	671.796875	152	45
+placed	purchase	458.3076923076924	1093.171875	152	66
+placed	received	1004.3473557692308	1093.171875	216	112
+placed	edge-label-order_complete-details-L_order_complete_details_0	731.3275240384617	284	15.578125	21
+placed	edge-label-order_complete-roadmap-L_order_complete_roadmap_0	458.3076923076924	502.8984375	21.796875	21
+placed	edge-label-roadmap-purchase-L_roadmap_purchase_0	458.3076923076924	959.3828125	15.578125	21
+route	L_sales_process_places_order_0	111,0 382.3076923076924,0
+route	L_places_order_order_complete_0	458.3076923076924,22.5 458.3076923076924,228
+route	L_order_complete_details_0	566.3076923076924,284 928.3473557692308,284
+route	L_details_order_complete_0	928.3473557692308,297.5 566.3076923076924,297.5
+route	L_order_complete_roadmap_0	458.3076923076924,340 458.3076923076924,615.796875
+route	L_roadmap_collect_0	566.3076923076924,671.796875 928.3473557692308,671.796875
+route	L_collect_ship_0	1080.347355769231,671.796875 1352.9627403846155,671.796875
+route	L_ship_receives_order_0	1428.9627403846155,649.296875 1428.9627403846155,22.5
+route	L_roadmap_purchase_0	458.3076923076924,727.796875 458.3076923076924,1060.171875
+route	L_purchase_received_0	534.3076923076924,1093.171875 896.3473557692308,1093.171875
+route	L_received_collect_0	1004.3473557692308,1037.171875 1004.3473557692308,715.296875
+result
+place	purchasing	714.9813701923077	1011.755859375	1599.9627403846155	346.83203125
+place	warehouse	714.9813701923077	627.26953125	1599.9627403846155	422.140625
+place	sales	714.9813701923077	274.099609375	1599.9627403846155	284.19921875
+place	customer	714.9813701923077	30	1599.9627403846155	204
+place	sales_process	36	0	150	72
+place	places_order	458.3076923076924	0	152	45
+place	receives_order	1428.9627403846155	0	152	45
+place	order_complete	458.3076923076924	284	216	112
+place	details	1004.3473557692308	284	152	45
+place	roadmap	458.3076923076924	671.796875	216	112
+place	collect	1004.3473557692308	671.796875	152	87
+place	ship	1428.9627403846155	671.796875	152	45
+place	purchase	458.3076923076924	1093.171875	152	66
+place	received	1004.3473557692308	1093.171875	216	112
+place	edge-label-order_complete-details-L_order_complete_details_0	747.3275240384617	284	15.578125	21
+place	edge-label-order_complete-roadmap-L_order_complete_roadmap_0	458.3076923076924	477.8984375	21.796875	21
+place	edge-label-roadmap-purchase-L_roadmap_purchase_0	458.3076923076924	893.984375	15.578125	21
