@@ -292,7 +292,16 @@ internal static class SeparateRuns
 		{
 			var members = group.ToHashSet();
 			var own = edges.Where(e => members.Contains(e.Tail)).ToList();
-			var crossed = packed ? [] : ports;
+			// Edges from one node outside to containers inside share one port in ELK, as mergeHierarchyEdges says, so the
+			// containers tie and keep their model order: in flowchart/mermaider-spec-flowchart-nested-subgraphs Inner2 stays
+			// before Inner1, though the edge from LB to Inner1 comes first. Edges to leaves keep their edge order, as the
+			// edges from internet to router and nat of flowchart/e2e-flowchart-visual-check-53-handle-nested-subgraphs-with-edges-in-and-out do.
+			static int Outside(Crossing c) => c.Side == LayeredPort.In ? c.Edge.Source : c.Edge.Target;
+			List<Crossing> crossed = packed ? [] : [.. ports
+				.Select((c, i) => (Crossing: c, Index: i, Group: ports.FindIndex(q => q.Side == c.Side && Outside(q) == Outside(c))))
+				.OrderBy(p => p.Group)
+				.ThenBy(p => ports.All(q => q.Side != p.Crossing.Side || Outside(q) != Outside(p.Crossing) || !graph.IsLeaf(q.Inner)) ? p.Crossing.Inner : p.Index)
+				.Select(p => p.Crossing)];
 
 			// EdgeFreePlacement spaces a root's children by the base value, and ELK spaces those of a container in its
 			// parent's run by the node spacing, as in flowchart/e2e-flowchart-visual-check-3258-should-render-subgraphs-with-large-nodespacing-and-rankspacing.

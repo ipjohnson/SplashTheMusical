@@ -34,7 +34,6 @@ e2e-state-diagram-v2-nightly-check-v2-should-render-forks-in-composite-states	L3
 e2e-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-state	L3
 e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transitions	L3
 e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself	L3
-e2e-state-diagram-v2-pr-check-v2-handle-transition-from-one-state-in-a-composite-state-to-a-composite-state	L3
 fuzz-047c5ed6c9d2e9eb	L0
 fuzz-047c5ed6c9d2e9eb	L1
 fuzz-047c5ed6c9d2e9eb	L2
@@ -53,8 +52,6 @@ mermaider-spec-state-branching-transitions	L3
 mermaider-spec-state-multiple-end-states	L3
 mermaider-spec-state-v1-syntax	L3
 mermaider-state-notes	L3
-parser-state-parser-014	L3
-parser-state-parser-015	L3
 parser-statediagram-016	L3
 parser-statediagram-019	L3
 parser-statediagram-027	L3
