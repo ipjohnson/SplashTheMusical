@@ -2,7 +2,7 @@
 # stage held still, as the "Same order" column of mise run baseline counts them. ElkEngineEntriesTests fails when
 # another case differs and when a listed case no longer does. A line without a leading '#' and without a space is a
 # case under the issue line above it.
-bug #ISSUE ELK's order changes with randomSeed: run with randomSeed 2 to 9, elk-probe gives another order at one seed or more, so no rule of the graph gives seed 1's
+bug #418 ELK's order changes with randomSeed: run with randomSeed 2 to 9, elk-probe gives another order at one seed or more, so no rule of the graph gives seed 1's
 agentflow/e2e-agentflow-pr-check-13-should-render-the-short-input-form
 class/docs-classDiagram-001
 class/mermaider-agentdriver-ledger-2
@@ -39,7 +39,7 @@ requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requir
 requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-theme
 state/mermaider-agentdriver-ledger-5
 usecase/parser-usecase-parser-053
-bug #ISSUE ELK gives the same order at randomSeed 1 to 9, and no rule of the recordings gives it yet
+bug #418 ELK gives the same order at randomSeed 1 to 9, and no rule of the recordings gives it yet
 class/mermaider-spec-class-complex-class-hierarchy
 er/parser-subgraph-016
 flowchart/docs-flowchart-007
