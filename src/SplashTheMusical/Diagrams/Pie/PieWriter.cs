@@ -71,7 +71,10 @@ internal static class PieWriter
 		output.Append(written);
 	}
 
-	/// <summary>A langium <c>STRING</c> that reads back as <paramref name="label"/>, which the radar writer writes too.</summary>
+	/// <summary>
+	/// <paramref name="label"/> as a <c>STRING</c> in double quotes, with <c>style</c> and <c>classDef</c> broken by an
+	/// escape. The packet and radar writers write their labels with it too.
+	/// </summary>
 	internal static void WriteLabel(StringBuilder output, string label)
 	{
 		output.Append('"');
