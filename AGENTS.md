@@ -399,7 +399,10 @@ nodes, packing the components of a `SeparateChildren` container in rows, until S
 `SeparateRuns`, also S9, lays out a nested graph where no edge crosses a `SeparateChildren` container's border, as
 `SeparateRuns.Fits` says: each container is a run of its own through S1 to S8, deepest first, and then one node of its
 parent's run. An edge into an `IncludeChildren` container meets it across from the node inside, as
-`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. A separate container's run has no
+`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. An edge from a node to a container that holds it, as
+`SeparateRuns.LeavesToHolder` finds it, is in no run: its node sits at the far side of its layer, and it runs straight
+on to the container's border. A centre label whose text is white space takes a layer though it has no size, as
+`LayeredLabel.Blank` says. A separate container's run has no
 `LayeredGraph.ModelOrder`, so parallel edges there go in reverse edge order. `EdgeFreePlacement` lays out a graph
 without edges. `LayeredEngine.Run` sends a graph without edges to `EdgeFreePlacement`, a nested graph that `Fits` to
 `SeparateRuns`, and every other graph through `SeparateRuns.Flat`, S1 to S8, where `LayeredGraph.LeafOf` ends an edge to
@@ -411,8 +414,11 @@ a container on the container's first leaf. It refuses only the graphs `LayeredGr
 `tests/SplashTheMusical.Conformance` builds the
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `mise run stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out, and `ElkEngineEntries.Assembled` scores it on every call with
-no stage held still. `ElkEngineEntriesTests` holds the shares the rollout steps
-reached and counts no cases, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
+no stage held still. The S5 entry lays out a nested graph through `SeparateRuns` with each run's layers and order
+held to ELK's. `ElkEngineEntriesTests` holds the shares the rollout steps
+reached and counts no cases. It fails when an ER, requirement, agentflow or usecase case whose S5 boxes and canvas
+differ from ELK's is missing from `Fixtures/elk-placement.txt`, and when a listed case no longer differs.
+`LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
 
 `LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from
 `DagreScratch.Layered`, and `Layering` its network simplex graph from the scratch, so a render's pooled scratch serves
