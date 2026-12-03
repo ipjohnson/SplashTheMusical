@@ -2214,6 +2214,23 @@ public sealed class NoIcons : IIconProvider
   public static NoIcons Instance { get; }
 
 namespace SplashTheMusical.Looks
+public sealed record ColorScheme : IEquatable<ColorScheme>
+  public ColorScheme(string Background, string Foreground)
+  public string Background { get; init; }
+  public string Foreground { get; init; }
+  public string? Accent { get; init; }
+  public string? Line { get; init; }
+  public string? Muted { get; init; }
+public sealed class ColorSchemeLook : IDiagramLook
+  public ColorScheme Colors { get; }
+  public ColorSchemeLook(string name, ColorScheme colors)
+  public IReadOnlyList<LookClass> Classes { get; }
+  public IThemeProvider Themes { get; }
+  public LookOptions Options { get; init; }
+  public MermaidValue? ConfigDefaults { get; }
+  public const string BuiltInPrefix = "scheme-"
+  public static IReadOnlyList<ColorSchemeLook> BuiltIn { get; }
+  public string Name { get; }
 public interface IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }
   public IThemeProvider? Themes { get; }

@@ -4,7 +4,8 @@ The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are m
 reverse. The seven steps of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
 arrowheads, its text baselines in one font family, the same-picture run in CI's `l4` job with the weekly
 `flutter-probe.yml` workflow, `IDiagramLook` with the mermaid.js look as the default, and the two look options.
-ipjohnson/SplashTheMusical#266 then added STM's own looks, under [STM's own looks](#stms-own-looks).
+ipjohnson/SplashTheMusical#266 then added STM's own looks, under [STM's own looks](#stms-own-looks), and the look
+`ColorSchemeLook` of [Colour schemes](#colour-schemes) followed.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -327,6 +328,59 @@ attribute output to its stylesheet output.
 ipjohnson/SplashTheMusical#266 adds, supplies rules. A look a host writes supplies config defaults, a theme, classes
 and options, whose values go through the same checks as a site config and a `classDef`.
 [Decision 3](#decisions) covers making the rule types public.
+
+### Colour schemes
+
+`ColorSchemeLook` brings over the colour scheme of Mermaider, which ipjohnson/mermaider's `src/Mermaider/Theming`
+holds in `DiagramColors` and `Themes.BuiltIn`. A host gives a `ColorScheme` of a background and a foreground colour,
+and optionally an accent, a line and a muted colour, or names one of Mermaider's 15 palettes, and every diagram type is
+drawn in colours derived from them. The look adds no drawing code. It is a theme and four classes, which every module
+reads as it reads any other.
+
+- **The theme.** The look's config defaults set `theme` to the look's name, and its theme answers to that name.
+  `ColorSchemeTheme` derives, in C#, the variables mermaid's `base` theme derives the others from, such as
+  `primaryColor`, `background` and `lineColor`, and those `base` sets to colours of a light page, such as
+  `noteBkgColor`, `attributeBackgroundColorOdd` and `gridColor`, or derives in a way that leaves text faint. It hands
+  them to `base` as theme variables, and `base` derives the rest with `Khroma`. A theme variable of the config wins over
+  the scheme's of the same name. Every colour is written as `#rrggbb`, so the attribute output writes them as they are.
+- **Readable labels.** `SchemePalette` mixes the fills from the inputs: nodes are the muted colour 11% on the
+  background, clusters 6%, notes the accent 8%. The label colour is the foreground, moved towards black or white until
+  its contrast with every fill a label sits on is at least 4.5 to 1, and node outlines likewise, because class and ER
+  diagrams draw some text in `nodeBorder`. `ColorSchemeLookTests` reads each pair of text and fill variable of the
+  six diagram types, the requirement and the gantt diagram, and fails below 4.5 in any built-in scheme or in a scheme
+  of two colours.
+- **The four classes.** `StatusClasses` gives `idle`, `active`, `done` and `blocked` a tint of the background with an
+  outline: `idle` the muted colour faded halfway to the background and dashed, `active` the accent with a 2 px outline,
+  `done` green and `blocked` red, brightened on a dark background. They are the classes ipjohnson/SplashTheMusical#266
+  asks of a look. STM's own looks colour them from their palettes in `StmLooks`. The test holds each pair of outlines
+  at least 20 apart in CIE76 and their label text at 4.5 to 1.
+- **The palettes.** `ColorSchemeLook.BuiltIn` holds Mermaider's 15 palettes, named `scheme-` and Mermaider's name,
+  such as `scheme-zinc-light` and `scheme-nord`, so none reads as one of mermaid's themes. Each keeps Mermaider's
+  `Bg`, `Fg`, `Accent` and `Muted`, and its `Line`, which Mermaider computes from the palette's `Default` colour. Every
+  `Mermaid` knows them, and resolves one the first time a render names it. A host's look of the same name replaces it.
+  As [decision 6](#decisions) chose, a light and a dark palette are two looks.
+- **Checks.** A host's colour goes through the checks a theme variable of a site config meets: the stylesheet's value
+  grammar of `CssDeclaration` and `Khroma`'s parser. The look also refuses a colour that is not opaque, because the
+  contrast is computed on nothing behind it. `ColorSchemeLook`'s constructor throws `ArgumentException` on either.
+- **The style cache.** The look's config defaults and its theme provider are part of `MermaidStyleKey`, through the
+  `ConfigSite` its `ResolvedLook` makes, and its classes and options are applied per render. So two schemes and the
+  mermaid.js look drawn from one `Mermaid` each get their own styles, which `ColorSchemeLookTests` checks in both
+  outputs.
+
+STM draws no background. The host paints `ColorScheme.Background` behind the SVG, as it paints a page behind
+mermaid.js's `dark` theme.
+
+Three parts of Mermaider's design system are left out:
+
+- **Switching colours without rendering again.** Mermaider writes each colour as a CSS custom property and derives the
+  others with `color-mix()`, so a page changes them in CSS. `CssDeclaration` refuses both, so the stylesheet output
+  cannot hold them, and the attribute output, which `flutter_svg` reads, has no cascade to switch. A host renders again
+  in the other scheme, and the style cache keeps both.
+- **Gradients, and the style presets Quiet, Blueprint and Tonal with their elevation shadows.** Each changes how a shape
+  is drawn, which a look does not do, as [What a look cannot do](#what-a-look-cannot-do) says. They need drawing code
+  in each renderer, and shadows have no form in the attribute output ([decision 2](#decisions)).
+- **Strict styling**, which drops a diagram's `classDef`, `style` and `linkStyle`. It is not about colours. It is
+  already `StrictStyling` on `MermaidOptions` and `RenderOptions`, which a host sets beside a scheme.
 
 ### STM's own looks
 
