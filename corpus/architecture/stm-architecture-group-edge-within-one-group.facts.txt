@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8e4033dc0c89dcde
+accept	no
+# error The left-hand id [a] is modified to traverse the group boundary, but the edge does not pass through two groups.

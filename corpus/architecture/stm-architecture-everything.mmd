@@ -1,0 +1,15 @@
+architecture-beta
+    title Title %% comment
+    accTitle: a title
+    accDescr {
+      one
+      two
+    }
+    group outer(logos:aws)[Outer]
+    group inner(cloud) in outer
+    service inside(server)[In] in inner
+    service in-side_2(internet)
+    junction j1 in outer
+    inside:L -- R:in-side_2
+    j1:T -- B:inside
+    align column inside in-side_2 j1

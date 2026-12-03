@@ -1,6 +1,7 @@
 using System.Xml;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -210,6 +211,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PacketDocument packet)
 		{
 			PacketFacts.Add(facts, packet, config, svg);
+		}
+		else if (document is ArchitectureDocument architecture)
+		{
+			ArchitectureFacts.Add(facts, architecture, svg);
 		}
 		else if (document is RadarDocument radar)
 		{

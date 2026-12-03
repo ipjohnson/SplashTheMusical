@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 58a9f7d9b4bb64b1
+accept	no
+# error The junction id [a] is already in use by another node
