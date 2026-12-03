@@ -35,10 +35,30 @@ internal static class SeparateRuns
 	}
 
 	/// <summary>
-	/// Whether <see cref="Ends"/> finds the run of every edge, so that no edge crosses the border of a
-	/// <see cref="LayeredHierarchy.SeparateChildren"/> container or reaches a container's child from inside it.
+	/// Whether <see cref="Ends"/> finds the run of every edge but those that <see cref="LeavesToHolder"/>, so that no edge
+	/// crosses the border of a <see cref="LayeredHierarchy.SeparateChildren"/> container or reaches a container's child
+	/// from inside it.
 	/// </summary>
-	public static bool Fits(LayeredGraph graph) => graph.Edges.All(e => Ends(graph, e) is not null);
+	public static bool Fits(LayeredGraph graph) => graph.Edges.All(e => LeavesToHolder(graph, e) || Ends(graph, e) is not null);
+
+	/// <summary>
+	/// Whether the edge runs from a node to a container that holds it, as <c>a --> myFlow</c> does in
+	/// <c>agentflow/parser-agentflow-flow-self-reference-001</c>. ELK lays the container out as if the edge were not
+	/// there, puts the node at the far side of its layer as for an edge to the next layer, and runs the edge straight
+	/// on from it to the container's far border.
+	/// </summary>
+	public static bool LeavesToHolder(LayeredGraph graph, LayeredGraphEdge edge)
+	{
+		for (var node = graph.Nodes[edge.Source].Parent; node >= 0; node = graph.Nodes[node].Parent)
+		{
+			if (node == edge.Target)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>
 	/// The run that holds the edge and the children of it that stand for the edge's ends: the parent of a self loop's
@@ -91,14 +111,31 @@ internal static class SeparateRuns
 	/// <summary>
 	/// Lays out every run, deepest first, and sets the box of every node relative to its parent and the route of every
 	/// edge in the coordinates of the run it is in. A route that ends on a container for an end inside it goes on to that
-	/// end along its last segment.
+	/// end along its last segment. An edge that <see cref="LeavesToHolder"/> is in no run, and its route is in the
+	/// coordinates of its target.
 	/// </summary>
+	/// <param name="arrange">
+	/// What takes the place of S1 to S3 in each run with an edge, or null for the stages. The stage measures give ELK's
+	/// layers and order through it.
+	/// </param>
 	/// <exception cref="LayeredException">An edge is one <see cref="Ends"/> finds no run for.</exception>
-	public static void Run(LayeredGraph graph)
+	public static void Run(LayeredGraph graph, Action<LayeredGraph>? arrange = null)
 	{
 		var edgesOf = new List<(LayeredGraphEdge Edge, int Tail, int Head)>?[graph.Nodes.Count];
+		List<LayeredGraphEdge>? toHolders = null;
 		foreach (var edge in graph.Edges)
 		{
+			if (LeavesToHolder(graph, edge))
+			{
+				for (var n = edge.Source; n != edge.Target; n = graph.Nodes[n].Parent)
+				{
+					graph.Nodes[n].LeftToOutside = true;
+				}
+
+				(toHolders ??= []).Add(edge);
+				continue;
+			}
+
 			var (run, tail, head) = Ends(graph, edge) ?? throw new LayeredException($"The edge '{edge.Id}' crosses the border of a container laid out on its own.");
 			(edgesOf[run] ??= []).Add((edge, tail, head));
 			for (var n = edge.Target; n != head; n = graph.Nodes[n].Parent)
@@ -116,8 +153,13 @@ internal static class SeparateRuns
 		{
 			if (graph.Nodes[node].Children.Count > 0)
 			{
-				LayOut(graph, node, edgesOf[node] ?? []);
+				LayOut(graph, node, edgesOf[node] ?? [], arrange);
 			}
+		}
+
+		foreach (var edge in toHolders ?? [])
+		{
+			ToHolder(graph, edge);
 		}
 
 		for (var run = 0; run < graph.Nodes.Count; run++)
@@ -146,6 +188,31 @@ internal static class SeparateRuns
 	}
 
 	/// <summary>
+	/// Routes an edge that <see cref="LeavesToHolder"/> in its target's coordinates: from the middle of its source's side
+	/// that faces along the layout direction, straight on to the target's border, as
+	/// <c>agentflow/parser-agentflow-flow-self-reference-003</c> shows.
+	/// </summary>
+	private static void ToHolder(LayeredGraph graph, LayeredGraphEdge edge)
+	{
+		var (x, y) = (0.0, 0.0);
+		for (var n = edge.Source; n != edge.Target; n = graph.Nodes[n].Parent)
+		{
+			(x, y) = (x + graph.Nodes[n].X, y + graph.Nodes[n].Y);
+		}
+
+		var (node, holder) = (graph.Nodes[edge.Source], graph.Nodes[edge.Target]);
+		var (centreX, centreY) = (x + (node.Width / 2), y + (node.Height / 2));
+		LayeredPoint[] points = graph.DirectionOf(edge.Target) switch
+		{
+			LayeredDirection.Up => [new(centreX, y), new(centreX, 0)],
+			LayeredDirection.Right => [new(x + node.Width, centreY), new(holder.Width, centreY)],
+			LayeredDirection.Left => [new(x, centreY), new(0, centreY)],
+			_ => [new(centreX, y + node.Height), new(centreX, holder.Height)],
+		};
+		edge.Route = new LayeredRoute(holder.Id, points, new LayeredBox[edge.Labels.Length]);
+	}
+
+	/// <summary>
 	/// Where a route that reaches <paramref name="end"/> from <paramref name="before"/> meets the border of the node
 	/// <paramref name="node"/> inside its run's child: on along the segment to the node's side that faces it.
 	/// </summary>
@@ -163,7 +230,7 @@ internal static class SeparateRuns
 			: new LayeredPoint(end.X > before.X ? x : x + box.Width, end.Y);
 	}
 
-	private static void LayOut(LayeredGraph graph, int container, List<(LayeredGraphEdge Edge, int Tail, int Head)> edges)
+	private static void LayOut(LayeredGraph graph, int container, List<(LayeredGraphEdge Edge, int Tail, int Head)> edges, Action<LayeredGraph>? arrange)
 	{
 		var node = graph.Nodes[container];
 		var options = node.Options!;
@@ -213,7 +280,7 @@ internal static class SeparateRuns
 			}
 			else
 			{
-				Flat(part);
+				Flat(part, arrange);
 			}
 
 			var root = part.Nodes[LayeredGraph.Root];
@@ -293,12 +360,20 @@ internal static class SeparateRuns
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
 	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer);
 
-	/// <summary>S1 to S8 on a flat graph.</summary>
-	public static void Flat(LayeredGraph graph)
+	/// <summary>S1 to S8 on a flat graph, with <paramref name="arrange"/> in the place of S1 to S3 when it is given.</summary>
+	public static void Flat(LayeredGraph graph, Action<LayeredGraph>? arrange = null)
 	{
-		CycleBreaking.Run(graph);
-		Layering.Run(graph);
-		Ordering.Run(graph);
+		if (arrange is null)
+		{
+			CycleBreaking.Run(graph);
+			Layering.Run(graph);
+			Ordering.Run(graph);
+		}
+		else
+		{
+			arrange(graph);
+		}
+
 		var geometry = Placement.Run(graph);
 		Routing.Run(graph, geometry);
 		SelfLoops.Run(graph, geometry);

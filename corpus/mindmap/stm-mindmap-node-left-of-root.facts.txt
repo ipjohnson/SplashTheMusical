@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ce4715d16886fdc2
+accept	no
+# error There can be only one root. No parent could be found for ("stray")

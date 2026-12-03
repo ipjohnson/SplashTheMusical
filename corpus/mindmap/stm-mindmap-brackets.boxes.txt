@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4c9996e2e49419bf
+box	edge	Default with an id / -Rounded with a minus	161.197	152.324	150.66	57.323
+box	edge	Default with an id / Bang that ends in a square	269.544	68.994	50.932	131.993
+box	edge	Default with an id / Circle that ends in one	126.773	224.395	187.425	151.097
+box	edge	Default with an id / Cloud because it ends in a square	327.895	229.845	18.156	133.694
+box	edge	Default with an id / Default without one-	340.827	190.619	285.281	23.149
+box	edge	Default with an id / Markdown **string**	109.928	216.451	201.02	19.797
+box	edge	Default with an id / Quoted ) and ( and ]	339.341	143.103	132.963	65.268
+box	edge	Default with an id / Quoted cloud	340.657	217.539	179.325	31.033
+box	node	Default with an id	244.509	197.981	162.734	34
+box	node	Default with an id / -Rounded with a minus	72.177	107.99	150	78
+box	node	Default with an id / Bang that ends in a square	119.394	16.6	301.563	80
+box	node	Default with an id / Circle that ends in one	24.594	294.406	181.002	181.002
+box	node	Default with an id / Cloud because it ends in a square	222.049	302.026	262.521	158.937
+box	node	Default with an id / Default without one-	549.903	172.406	182.312	34
+box	node	Default with an id / Markdown **string**	15	203.719	160	68
+box	node	Default with an id / Quoted ) and ( and ]	410.769	97.493	150	78
+box	node	Default with an id / Quoted cloud	471.323	210.399	131.881	84.559
+canvas	5	6.6	737.215	478.808
+font	Liberation Sans	376

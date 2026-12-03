@@ -48,9 +48,13 @@ internal static class ElkEngineEntries
 	public static readonly ElkStageEntry AcrossBorders = new(ElkStageComparer.WholeEngine, "engine: nested graphs, an edge across a border", c =>
 		Laid(c, graph => graph.Edges.Count > 0 && Hierarchy.IsNested(graph) && !SeparateRuns.Fits(graph)));
 
+	/// <summary>Whether a node of the call asks for an algorithm other than <c>elk.layered</c>, which the design's scope leaves out.</summary>
+	private static bool OtherAlgorithm(ElkStageCase c) =>
+		c.Record.Input.Options.Any(o => o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value != "elk.layered");
+
 	private static bool? Laid(ElkStageCase c, Func<LayeredGraph, bool> applies)
 	{
-		if (c.Record.Input.Options.Any(o => o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value != "elk.layered"))
+		if (OtherAlgorithm(c))
 		{
 			return null;
 		}
@@ -71,7 +75,7 @@ internal static class ElkEngineEntries
 		new("S2", "engine: network simplex, a centre label takes a layer, balanced", c => ElkStageComparer.Layering(c, Layers(c))),
 		new("S3", "engine: barycenter sweeps down and up, model order ties", c => ElkStageComparer.Ordering(c, Order(c))),
 		new("S4", "engine: ends spread on a side in the order of their other ends", c => ElkStageComparer.Ports(c, PortEnds(c))),
-		new("S5", "engine: balanced Brandes–Köpf on ports, a track per jog", c => c.Graph.Leaves.Count == 0 ? null : ElkStageComparer.Placement(c, Placed(c))),
+		new("S5", "engine: balanced Brandes–Köpf on ports, a track per jog", c => c.Graph.Leaves.Count == 0 || OtherAlgorithm(c) ? null : ElkStageComparer.Placement(c, Placed(c))),
 		new("S6", "engine: orthogonal, a track per overlapping jog", c => ElkStageComparer.Routing(c, Routes(c))),
 		new("S7", "engine: before the node, nested in model order", c => ElkStageComparer.SelfLoops(c, Loops(c))),
 		new("S8", "engine: centre label on its dummy, end labels at the ports", c => c.CentreLabels.Count == 0 ? null : ElkStageComparer.Labels(c, LabelBoxes(c))),
@@ -169,10 +173,31 @@ internal static class ElkEngineEntries
 	/// a dummy by where ELK's route crosses the middle of the layer. An edge between leaves of one layer and a self loop
 	/// are kept, because they join components. Any other edge, such as one that ends on a container, is left out.
 	/// <see cref="Routing"/> and <see cref="SelfLoops"/> then route the edges on the placed boxes, and <see cref="Labels"/>
-	/// places their labels.
+	/// places their labels. A nested graph goes through <see cref="SeparateRuns"/> with each run's layers and order held
+	/// by <see cref="HoldRun"/>, or through <see cref="EdgeFreePlacement"/> when it has no edge, and a nested graph
+	/// <see cref="SeparateRuns.Fits"/> refuses is laid out by the whole engine.
 	/// </summary>
 	internal static CandidateLayout Placed(ElkStageCase c)
 	{
+		if (c.Graph.Clusters.Count > 0)
+		{
+			var nested = LayeredGraph.Build(EdgeFreeRunsInElkOrder(c, ElkLayeredInput.From(c.Record.Input)));
+			if (nested.Edges.Count == 0)
+			{
+				EdgeFreePlacement.Run(nested);
+			}
+			else if (SeparateRuns.Fits(nested))
+			{
+				SeparateRuns.Run(nested, run => HoldRun(c, run));
+			}
+			else
+			{
+				return Layout(c);
+			}
+
+			return ElkLayeredInput.Candidate(c.Record.Input, nested.ToLayout());
+		}
+
 		var graph = Held(c);
 		var geometry = Placement.Run(graph);
 		Routing.Run(graph, geometry);
@@ -448,7 +473,7 @@ internal static class ElkEngineEntries
 			}
 
 			var dummy = graph.Dummies[vertex - graph.Nodes.Count];
-			if (c.CentreLabels.TryGetValue(dummy.Edge.Id, out var label) && Placement.Vertices.LabelDummy(dummy.Edge) == vertex)
+			if (LaidLabel(c, dummy.Edge.Id) is { } label && Placement.Vertices.LabelDummy(dummy.Edge) == vertex)
 			{
 				return c.Across((label.X + (label.Width / 2), label.Y + (label.Height / 2)));
 			}
@@ -473,6 +498,159 @@ internal static class ElkEngineEntries
 	}
 
 	/// <summary>
+	/// The input with the children of each node whose run has no edge in ELK's order across the run's direction, which
+	/// <see cref="EdgeFreePlacement"/> keeps, as <see cref="HoldRun"/> gives a run with edges ELK's order.
+	/// </summary>
+	private static LayeredInput EdgeFreeRunsInElkOrder(ElkStageCase c, LayeredInput input)
+	{
+		var graph = LayeredGraph.Build(input);
+		var withEdges = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var edge in graph.Edges)
+		{
+			if (SeparateRuns.Ends(graph, edge) is { } ends)
+			{
+				withEdges.Add(graph.Nodes[ends.Run].Id);
+			}
+		}
+
+		LayeredNode Ordered(LayeredNode node)
+		{
+			if (node.Children.Count == 0)
+			{
+				return node;
+			}
+
+			var children = node.Children.Select(Ordered).ToList();
+			if (!withEdges.Contains(node.Id) && children.All(n => c.Elk.Boxes.ContainsKey(n.Id)))
+			{
+				var horizontal = graph.DirectionOf(graph.IndexOf(node.Id)) is LayeredDirection.Right or LayeredDirection.Left;
+				children = [.. children.OrderBy(n =>
+				{
+					var box = c.Elk.Boxes[n.Id];
+					return horizontal ? box.Y + (box.Height / 2) : box.X + (box.Width / 2);
+				})];
+			}
+
+			return node with { Children = children };
+		}
+
+		return input with { Root = Ordered(input.Root) };
+	}
+
+	/// <summary>
+	/// ELK's layers and order in a run <see cref="SeparateRuns"/> lays out, in the place of S1 to S3, as <see cref="Held"/>
+	/// gives them to a flat graph. The run's children and the sized centre labels of its edges take ELK's layers, read
+	/// from their boxes along the run's direction, each edge between two of its layers ELK's orientation, and each layer
+	/// ELK's order across the direction, a dummy by where ELK's route crosses the middle of its layer.
+	/// </summary>
+	private static void HoldRun(ElkStageCase c, LayeredGraph run)
+	{
+		var direction = run.Nodes[LayeredGraph.Root].Options!.Direction;
+		var horizontal = direction is LayeredDirection.Right or LayeredDirection.Left;
+		double Along((double X, double Y) p) => direction switch
+		{
+			LayeredDirection.Up => -p.Y,
+			LayeredDirection.Left => -p.X,
+			LayeredDirection.Right => p.X,
+			_ => p.Y,
+		};
+		double Across((double X, double Y) p) => horizontal ? p.Y : p.X;
+		(double Start, double End) Extent(LayoutBox box)
+		{
+			var (a, b) = (Along((box.X, box.Y)), Along((box.X + box.Width, box.Y + box.Height)));
+			return (Math.Min(a, b), Math.Max(a, b));
+		}
+
+		double Centre(LayoutBox box) => Across((box.X + (box.Width / 2), box.Y + (box.Height / 2)));
+
+		var items = Enumerable.Range(1, run.Nodes.Count - 1)
+			.Where(i => c.Elk.Boxes.ContainsKey(run.Nodes[i].Id))
+			.Select(i => (Node: i, Extent: Extent(c.Elk.Boxes[run.Nodes[i].Id])))
+			.Concat(run.Edges.Select(e => LaidLabel(c, e.Id)).OfType<LayoutBox>().Select(b => (Node: -1, Extent: Extent(b))))
+			.OrderBy(i => i.Extent.Start)
+			.ThenBy(i => i.Extent.End)
+			.ToList();
+		var middles = new List<double>();
+		var (layerStart, layerEnd) = (double.NegativeInfinity, double.NegativeInfinity);
+		foreach (var (node, (start, end)) in items)
+		{
+			if (middles.Count == 0 || (start >= layerEnd - 0.01 && Math.Abs(start - layerStart) > 0.01))
+			{
+				if (middles.Count > 0)
+				{
+					middles[^1] = (layerStart + layerEnd) / 2;
+				}
+
+				middles.Add(0);
+				(layerStart, layerEnd) = (start, end);
+			}
+
+			layerEnd = Math.Max(layerEnd, end);
+			if (node >= 0)
+			{
+				run.Nodes[node].Layer = middles.Count - 1;
+			}
+		}
+
+		if (middles.Count > 0)
+		{
+			middles[^1] = (layerStart + layerEnd) / 2;
+		}
+
+		foreach (var edge in run.Edges)
+		{
+			edge.Reversed = run.Nodes[edge.Head].Layer < run.Nodes[edge.Tail].Layer;
+		}
+
+		Ordering.Run(run);
+		double Key(int vertex)
+		{
+			if (!run.IsDummy(vertex))
+			{
+				return c.Elk.Boxes.TryGetValue(run.Nodes[vertex].Id, out var box) ? Centre(box) : double.NaN;
+			}
+
+			var dummy = run.Dummies[vertex - run.Nodes.Count];
+			if (LaidLabel(c, dummy.Edge.Id) is { } label && Placement.Vertices.LabelDummy(dummy.Edge) == vertex)
+			{
+				return Centre(label);
+			}
+
+			if (!c.Elk.Edges.TryGetValue(dummy.Edge.Id, out var points))
+			{
+				return double.NaN;
+			}
+
+			for (var i = 1; i < points.Count; i++)
+			{
+				var (a, b) = (Along(points[i - 1]), Along(points[i]));
+				if ((a - middles[dummy.Layer]) * (b - middles[dummy.Layer]) <= 0 && a != b)
+				{
+					var t = (middles[dummy.Layer] - a) / (b - a);
+					return Across(points[i - 1]) + (t * (Across(points[i]) - Across(points[i - 1])));
+				}
+			}
+
+			return double.NaN;
+		}
+
+		foreach (var layer in run.Layers)
+		{
+			var keys = layer.Select((v, i) => (Vertex: v, Key: Key(v), Index: i)).ToList();
+			var known = keys.Where(k => !double.IsNaN(k.Key)).OrderBy(k => k.Key).ThenBy(k => k.Index).ToList();
+			var slots = keys.Where(k => !double.IsNaN(k.Key)).Select(k => k.Index).ToList();
+			for (var i = 0; i < slots.Count; i++)
+			{
+				layer[slots[i]] = known[i].Vertex;
+			}
+		}
+	}
+
+	/// <summary>ELK's box of the edge's centre label when the label takes a layer: a sized one, or one whose text is white space.</summary>
+	private static LayoutBox? LaidLabel(ElkStageCase c, string edge) =>
+		c.CentreLabels.TryGetValue(edge, out var box) || c.BlankCentreLabels.TryGetValue(edge, out box) ? box : null;
+
+	/// <summary>
 	/// ELK's layers of the leaves and the sized centre labels together, read from their boxes as
 	/// <see cref="ElkLayoutComparer.Layers"/> reads the leaves', so that a label ELK gave a layer of its own has one. Returns
 	/// each leaf's layer and the middle of each layer along the layout direction.
@@ -482,7 +660,7 @@ internal static class ElkEngineEntries
 		var items = c.Graph.Leaves
 			.Where(c.Elk.Boxes.ContainsKey)
 			.Select(id => (Id: (string?)id, Box: c.Elk.Boxes[id]))
-			.Concat(c.CentreLabels.Values.Select(b => (Id: (string?)null, Box: b)))
+			.Concat(c.CentreLabels.Values.Concat(c.BlankCentreLabels.Values).Select(b => (Id: (string?)null, Box: b)))
 			.Select(i => (i.Id, Start: c.Along(Start(i.Box)), End: c.Along(End(i.Box))))
 			.Select(i => c.Graph.Direction is "UP" or "LEFT" ? (i.Id, Start: -i.End, End: -i.Start) : i)
 			.OrderBy(i => i.Start)

@@ -1,8 +1,8 @@
 namespace SplashTheMusical.Layout.Paths;
 
 /// <summary>
-/// The <c>Math</c> functions of V8 whose results differ from .NET's. V8 computes the trigonometric functions with its
-/// port of fdlibm in <c>src/base/ieee754.cc</c>, which these follow, so a value mermaid prints in full matches to the
+/// The <c>Math</c> functions of V8 whose results differ from .NET's. V8 computes the trigonometric functions,
+/// <c>log</c> and <c>pow</c> with its port of fdlibm in <c>src/base/ieee754.cc</c>, which these follow, so a value mermaid prints in full matches to the
 /// last digit. The oracle runs V8 on macOS arm64, where clang compiles that file with <c>-ffp-contract=on</c> and
 /// turns each <c>a + b * c</c> inside one expression into a fused multiply-add, taking the left product first. The
 /// ports call <see cref="Fma"/> where clang fuses.
@@ -309,6 +309,403 @@ internal static class JsMath
 		};
 	}
 
+	/// <summary><c>Math.log</c>, fdlibm's <c>log</c>.</summary>
+	public static double Log(double x)
+	{
+		const double ln2Hi = 6.93147180369123816490e-01;
+		const double ln2Lo = 1.90821492927058770002e-10;
+		const double two54 = 1.80143985094819840000e+16;
+		const double lg1 = 6.666666666666735130e-01;
+		const double lg2 = 3.999999999940941908e-01;
+		const double lg3 = 2.857142874366239149e-01;
+		const double lg4 = 2.222219843214978396e-01;
+		const double lg5 = 1.818357216161805012e-01;
+		const double lg6 = 1.531383769920937332e-01;
+		const double lg7 = 1.479819860511658591e-01;
+
+		var hx = High(x);
+		var lx = Low(x);
+		var k = 0;
+		if (hx < 0x00100000)
+		{
+			if (((hx & 0x7fffffff) | (int)lx) == 0)
+			{
+				return double.NegativeInfinity;
+			}
+
+			if (hx < 0)
+			{
+				return double.NaN;
+			}
+
+			k -= 54;
+			x *= two54;
+			hx = High(x);
+		}
+
+		if (hx >= 0x7ff00000)
+		{
+			return x + x;
+		}
+
+		k += (hx >> 20) - 1023;
+		hx &= 0x000fffff;
+		var i = (hx + 0x95f64) & 0x100000;
+		x = WithHigh(x, hx | (i ^ 0x3ff00000));
+		k += i >> 20;
+		var f = x - 1.0;
+		double dk;
+		if ((0x000fffff & (2 + hx)) < 3)
+		{
+			if (f == 0)
+			{
+				if (k == 0)
+				{
+					return 0;
+				}
+
+				dk = k;
+				return Fma(dk, ln2Hi, dk * ln2Lo);
+			}
+
+			var r0 = f * f * Fma(-0.33333333333333333, f, 0.5);
+			if (k == 0)
+			{
+				return f - r0;
+			}
+
+			dk = k;
+			return Fma(dk, ln2Hi, -(Fma(-dk, ln2Lo, r0) - f));
+		}
+
+		var s = f / (2.0 + f);
+		dk = k;
+		var z = s * s;
+		i = hx - 0x6147a;
+		var w = z * z;
+		var j = 0x6b851 - hx;
+		var t1 = w * Fma(w, Fma(w, lg6, lg4), lg2);
+		var t2 = z * Fma(w, Fma(w, Fma(w, lg7, lg5), lg3), lg1);
+		i |= j;
+		var r = t2 + t1;
+		if (i > 0)
+		{
+			var hfsq = 0.5 * f * f;
+			if (k == 0)
+			{
+				return f - Fma(-s, hfsq + r, hfsq);
+			}
+
+			return Fma(dk, ln2Hi, -((hfsq - Fma(s, hfsq + r, dk * ln2Lo)) - f));
+		}
+
+		if (k == 0)
+		{
+			return Fma(-s, f - r, f);
+		}
+
+		return Fma(dk, ln2Hi, -(Fma(s, f - r, -(dk * ln2Lo)) - f));
+	}
+
+	/// <summary><c>Math.pow</c>, fdlibm's <c>pow</c>, with JavaScript's NaN for 1 and -1 to an infinite power.</summary>
+	public static double Pow(double x, double y)
+	{
+		const double two53 = 9007199254740992.0;
+		const double huge = 1.0e300;
+		const double tiny = 1.0e-300;
+		const double l1 = 5.99999999999994648725e-01;
+		const double l2 = 4.28571428578550184252e-01;
+		const double l3 = 3.33333329818377432918e-01;
+		const double l4 = 2.72728123808534006489e-01;
+		const double l5 = 2.30660745775561754067e-01;
+		const double l6 = 2.06975017800338417784e-01;
+		const double p1 = 1.66666666666666019037e-01;
+		const double p2 = -2.77777777770155933842e-03;
+		const double p3 = 6.61375632143793436117e-05;
+		const double p4 = -1.65339022054652515390e-06;
+		const double p5 = 4.13813679705723846039e-08;
+		const double lg2 = 6.93147180559945286227e-01;
+		const double lg2H = 6.93147182464599609375e-01;
+		const double lg2L = -1.90465429995776804525e-09;
+		const double ovt = 8.0085662595372944372e-17;
+		const double cp = 9.61796693925975554329e-01;
+		const double cpH = 9.61796700954437255859e-01;
+		const double cpL = -7.02846165095275826516e-09;
+		const double ivln2 = 1.44269504088896338700e+00;
+		const double ivln2H = 1.44269502162933349609e+00;
+		const double ivln2L = 1.92596299112661746887e-08;
+
+		if (double.IsNaN(y) || (double.IsInfinity(y) && (x == 1 || x == -1)))
+		{
+			return double.NaN;
+		}
+
+		var hx = High(x);
+		var lx = Low(x);
+		var hy = High(y);
+		var ly = Low(y);
+		var ix = hx & 0x7fffffff;
+		var iy = hy & 0x7fffffff;
+
+		if ((iy | (int)ly) == 0)
+		{
+			return 1.0;
+		}
+
+		if (ix > 0x7ff00000 || (ix == 0x7ff00000 && lx != 0) || iy > 0x7ff00000 || (iy == 0x7ff00000 && ly != 0))
+		{
+			return x + y;
+		}
+
+		// 0 when y is not an integer, 1 when it is odd and 2 when it is even.
+		var yIsInt = 0;
+		int j;
+		int k;
+		if (hx < 0)
+		{
+			if (iy >= 0x43400000)
+			{
+				yIsInt = 2;
+			}
+			else if (iy >= 0x3ff00000)
+			{
+				k = (iy >> 20) - 0x3ff;
+				if (k > 20)
+				{
+					var jl = ly >> (52 - k);
+					if (jl << (52 - k) == ly)
+					{
+						yIsInt = 2 - (int)(jl & 1);
+					}
+				}
+				else if (ly == 0)
+				{
+					j = iy >> (20 - k);
+					if (j << (20 - k) == iy)
+					{
+						yIsInt = 2 - (j & 1);
+					}
+				}
+			}
+		}
+
+		if (ly == 0)
+		{
+			if (iy == 0x7ff00000)
+			{
+				if (((ix - 0x3ff00000) | (int)lx) == 0)
+				{
+					return y - y;
+				}
+
+				if (ix >= 0x3ff00000)
+				{
+					return hy >= 0 ? y : 0;
+				}
+
+				return hy < 0 ? -y : 0;
+			}
+
+			if (iy == 0x3ff00000)
+			{
+				return hy < 0 ? 1.0 / x : x;
+			}
+
+			if (hy == 0x40000000)
+			{
+				return x * x;
+			}
+
+			if (hy == 0x3fe00000 && hx >= 0)
+			{
+				return Math.Sqrt(x);
+			}
+		}
+
+		var ax = Math.Abs(x);
+		double z;
+		if (lx == 0 && (ix == 0x7ff00000 || ix == 0 || ix == 0x3ff00000))
+		{
+			z = ax;
+			if (hy < 0)
+			{
+				z = 1.0 / z;
+			}
+
+			if (hx < 0)
+			{
+				if (((ix - 0x3ff00000) | yIsInt) == 0)
+				{
+					z = double.NaN;
+				}
+				else if (yIsInt == 1)
+				{
+					z = -z;
+				}
+			}
+
+			return z;
+		}
+
+		var n = (hx >> 31) + 1;
+		if ((n | yIsInt) == 0)
+		{
+			return double.NaN;
+		}
+
+		var s = 1.0;
+		if ((n | (yIsInt - 1)) == 0)
+		{
+			s = -1.0;
+		}
+
+		double t;
+		double t1;
+		double t2;
+		double u;
+		double v;
+		double w;
+		if (iy > 0x41e00000)
+		{
+			if (iy > 0x43f00000)
+			{
+				if (ix <= 0x3fefffff)
+				{
+					return hy < 0 ? huge * huge : tiny * tiny;
+				}
+
+				if (ix >= 0x3ff00000)
+				{
+					return hy > 0 ? huge * huge : tiny * tiny;
+				}
+			}
+
+			if (ix < 0x3fefffff)
+			{
+				return hy < 0 ? s * huge * huge : s * tiny * tiny;
+			}
+
+			if (ix > 0x3ff00000)
+			{
+				return hy > 0 ? s * huge * huge : s * tiny * tiny;
+			}
+
+			t = ax - 1.0;
+			w = t * t * Fma(-t, Fma(-t, 0.25, 0.3333333333333333333333), 0.5);
+			u = ivln2H * t;
+			v = Fma(t, ivln2L, -(w * ivln2));
+			t1 = WithLow(u + v, 0);
+			t2 = v - (t1 - u);
+		}
+		else
+		{
+			n = 0;
+			if (ix < 0x00100000)
+			{
+				ax *= two53;
+				n -= 53;
+				ix = High(ax);
+			}
+
+			n += (ix >> 20) - 0x3ff;
+			j = ix & 0x000fffff;
+			ix = j | 0x3ff00000;
+			if (j <= 0x3988e)
+			{
+				k = 0;
+			}
+			else if (j < 0xbb67a)
+			{
+				k = 1;
+			}
+			else
+			{
+				k = 0;
+				n += 1;
+				ix -= 0x00100000;
+			}
+
+			ax = WithHigh(ax, ix);
+			var bp = k == 0 ? 1.0 : 1.5;
+			var dpH = k == 0 ? 0.0 : 5.84962487220764160156e-01;
+			var dpL = k == 0 ? 0.0 : 1.35003920212974897128e-08;
+
+			u = ax - bp;
+			v = 1.0 / (ax + bp);
+			var ss = u * v;
+			var sH = WithLow(ss, 0);
+			var tH = FromWords(((ix >> 1) | 0x20000000) + 0x00080000 + (k << 18), 0);
+			var tL = ax - (tH - bp);
+			var sL = v * Fma(-sH, tL, Fma(-sH, tH, u));
+			var s2 = ss * ss;
+			var r = s2 * s2 * Fma(s2, Fma(s2, Fma(s2, Fma(s2, Fma(s2, l6, l5), l4), l3), l2), l1);
+			r = Fma(sL, sH + ss, r);
+			s2 = sH * sH;
+			tH = WithLow(3.0 + s2 + r, 0);
+			tL = r - ((tH - 3.0) - s2);
+			u = sH * tH;
+			v = Fma(sL, tH, tL * ss);
+			var pH0 = WithLow(u + v, 0);
+			var pL0 = v - (pH0 - u);
+			var zH = cpH * pH0;
+			var zL = Fma(cpL, pH0, pL0 * cp) + dpL;
+			t = n;
+			t1 = WithLow(((zH + zL) + dpH) + t, 0);
+			t2 = zL - (((t1 - t) - dpH) - zH);
+		}
+
+		var y1 = WithLow(y, 0);
+		var pL = Fma(y - y1, t1, y * t2);
+		var pH = y1 * t1;
+		z = pL + pH;
+		j = High(z);
+		var i = (int)Low(z);
+		if (j >= 0x40900000)
+		{
+			if (((j - 0x40900000) | i) != 0 || pL + ovt > z - pH)
+			{
+				return s * huge * huge;
+			}
+		}
+		else if ((j & 0x7fffffff) >= 0x4090cc00)
+		{
+			if (((j - unchecked((int)0xc090cc00)) | i) != 0 || pL <= z - pH)
+			{
+				return s * tiny * tiny;
+			}
+		}
+
+		i = j & 0x7fffffff;
+		k = (i >> 20) - 0x3ff;
+		n = 0;
+		if (i > 0x3fe00000)
+		{
+			n = j + (0x00100000 >> (k + 1));
+			k = ((n & 0x7fffffff) >> 20) - 0x3ff;
+			t = FromWords(n & ~(0x000fffff >> k), 0);
+			n = ((n & 0x000fffff) | 0x00100000) >> (20 - k);
+			if (j < 0)
+			{
+				n = -n;
+			}
+
+			pH -= t;
+		}
+
+		t = WithLow(pL + pH, 0);
+		u = t * lg2H;
+		v = Fma(pL - (t - pH), lg2, t * lg2L);
+		z = u + v;
+		w = v - (z - u);
+		t = z * z;
+		t1 = Fma(-t, Fma(t, Fma(t, Fma(t, Fma(t, p5, p4), p3), p2), p1), z);
+		// V8 divides by the difference, where fdlibm subtracts (w + z * w) from the quotient.
+		var r1 = z * t1 / ((t1 - 2.0) - Fma(z, w, w));
+		z = 1.0 - (r1 - z);
+		j = High(z) + (n << 20);
+		return j >> 20 <= 0 ? s * Math.ScaleB(z, n) : s * WithHigh(z, j);
+	}
+
 	/// <summary><c>Math.sin</c>, fdlibm's <c>sin</c>, for arguments up to 2^19 times pi/2.</summary>
 	public static double Sin(double x)
 	{
@@ -532,6 +929,8 @@ internal static class JsMath
 	private static uint Low(double x) => (uint)BitConverter.DoubleToInt64Bits(x);
 
 	private static double WithLow(double x, uint low) => BitConverter.Int64BitsToDouble((BitConverter.DoubleToInt64Bits(x) & unchecked((long)0xFFFFFFFF00000000)) | low);
+
+	private static double WithHigh(double x, int high) => FromWords(high, Low(x));
 
 	private static double FromWords(int high, uint low) => BitConverter.Int64BitsToDouble(((long)high << 32) | low);
 }
