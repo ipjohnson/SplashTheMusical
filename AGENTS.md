@@ -23,6 +23,7 @@ mise run oracle-roundtrip  # fail when mermaid.js reads STM's written text of a 
 mise run oracle-explore [seed]  # the random documents of another seed through the oracle, refusals listed in .artifacts/oracle-explore/report.md
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
+mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -475,6 +476,14 @@ as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
 `corpus/curves.txt` and `corpus/markers.txt`.
+
+`src/SplashTheMusical.Layout/Treemaps` ports d3-hierarchy 3.1.3's treemap for the treemap diagram. A caller builds
+`TreemapNode`s with their own values, and `Treemap.Sum`, `Treemap.SortByValue` with mermaid's comparator through
+`JsSort`, and `Treemap.Layout` with `treemapSquarify` and a `TreemapPadding` set each node's value and rectangle as
+mermaid's renderer gets them. `Treemap.Descendants` and `Treemap.Leaves` give d3's orders. `mise run treemaps` writes
+`corpus/treemaps.txt` with `tools/oracle/treemaps.mjs`, which reads each source through mermaid's parser and db and
+runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTests` in
+`tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a

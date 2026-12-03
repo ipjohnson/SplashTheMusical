@@ -613,6 +613,30 @@ string khroma returns, `true` or `false` for `isDark`, or `error: ` and the mess
 | `mkBorder` | `true` or `false`, the `darkMode` argument |
 | `rgba` | The alpha of `rgba(color, alpha)`. With an empty colour, the numbers of `rgba(r, g, b, a)`, such as `1,2,3` |
 
+## Treemaps
+
+`corpus/treemaps.txt` holds the rectangles d3-hierarchy's `treemap` gives each node of a treemap when it is configured
+as mermaid's treemap renderer configures it: the default `treemapSquarify` tiling, a section padding of 35 at the top
+and 10 on the other sides, the `treemap.padding` config between siblings, a size of 10 times `nodeWidth` and
+`nodeHeight` or 960 by 500, and `round(true)`. `mise run treemaps` writes it with `treemaps.mjs`, which runs in Node. It
+reads each source's hierarchy and config from mermaid's own parser and db, through `mermaidAPI.getDiagramFromText`, so
+frontmatter and directives apply. It fails when the renderer chunk in mermaid's dist no longer holds the constants and
+the `treemap()` call it reproduces. The sources are the accepted cases of `corpus/treemap` and 100 generated ones:
+edge cases such as empty sections, zero values, ties, deep nesting and padding wider than a node, and 80 seeded random
+trees with random config. `TreemapTests` in `tests/SplashTheMusical.Conformance` holds the port in
+`src/SplashTheMusical.Layout/Treemaps` to every rectangle within 0.01.
+
+The file starts with three comment lines, naming mermaid and d3-hierarchy. Each line that follows has tab-separated
+fields. Numbers are written as JavaScript's `String()` writes them, and a box as `x0,y0,x1,y1`.
+
+| Line | Fields |
+|---|---|
+| `treemap` | source name, width, height, the padding between siblings |
+| `node` | depth, the value the db gives the node or empty, its index in `descendants()`, its index in `leaves()` or empty, its box with `round(false)`, its box with `round(true)`, its name as a JSON string |
+
+The `node` lines of a treemap follow its `treemap` line in the db's order, depth first, before d3 sorts the children
+by value. The first is the root, which mermaid names `""`.
+
 ## SVGs
 
 With an SVG folder, the runner writes `<name>.svg` for each accepted case. The SVGs are build artifacts and are not
