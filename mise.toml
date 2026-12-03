@@ -103,6 +103,20 @@ run = [
   "node tools/oracle/treemaps.mjs corpus corpus/treemaps.txt",
 ]
 
+[tasks.venn]
+description = "Write corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the corpus's venn cases"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/venn.mjs corpus corpus/venn-layouts.txt",
+]
+
+[tasks.cose-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts with mermaid's options and V8's Math.log and Math.pow"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/cose-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt tests/SplashTheMusical.Tests/Fixtures/Cose/math.txt",
+]
+
 [tasks.parity]
 description = "Write .artifacts/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
 env = { STM_WRITE_REPORT = "1" }
@@ -220,6 +234,20 @@ description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt,
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   "node tools/oracle/text-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Text/cases.txt tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt tests/SplashTheMusical.Tests/Fixtures/Text/painted.txt",
+]
+
+[tasks.sankey-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the graphs SankeyLayoutTests checks"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/sankey-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt",
+]
+
+[tasks.fcose-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt, cytoscape-fcose's spectral layouts of mermaid's architecture graphs"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/fcose-fixture.mjs corpus tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt",
 ]
 
 [tasks.raster]

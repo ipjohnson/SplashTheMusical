@@ -1,0 +1,76 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 45eb781a0c406e82
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	X2		group			8
+node	X3		group			8
+node	X1		group			8
+node	A	X1		150	51	15
+node	B	X1		204	91	15
+node	I	X1		152	45	15
+node	id1	X1		144	85.14869689941406	15
+node	Sys1	X3		152	45	15
+node	E	X3		152	45	15
+node	C	X2		204	91	15
+node	D	X2		204	91	15
+node	F	X2		152	45	15
+node	G	X2		152	45	15
+node	H	X2		152	45	15
+node	exit	X2		150	51	15
+edge	L_A_Sys1_0	A	Sys1
+edge	L_Sys1_B_0	Sys1	B
+edge	L_B_C_0	B	C
+edge	L_C_D_0	C	D
+edge	L_D_E_0	D	E
+edge	L_E_F_0	E	F
+edge	L_F_G_0	F	G
+edge	L_G_H_0	G	H
+edge	L_H_I_0	H	I
+edge	L_I_exit_0	I	exit
+placed	X2	278	376.57434844970703	304	825.1486968994141
+placed	X3	0	376.57434844970703	252	825.1486968994141
+placed	X1	-278	376.57434844970703	304	825.1486968994141
+placed	A	-278	25.5	150	51
+placed	B	-278	146.5	204	91
+placed	I	-278	595.5	152	45
+placed	id1	-278	710.574348449707	144	85.14869689941406
+placed	Sys1	0	25.5	152	45
+placed	E	0	287.5	152	45
+placed	C	278	146.5	204	91
+placed	D	278	287.5	204	91
+placed	F	278	405.5	152	45
+placed	G	278	500.5	152	45
+placed	H	278	595.5	152	45
+placed	exit	278	710.574348449707	150	51
+route	L_A_Sys1_0	-203,25.5 -76,25.5
+route	L_Sys1_B_0	0,48 0,48 0,68 -278,68 -278,101 -278,101
+route	L_B_C_0	-176,146.5 176,146.5
+route	L_C_D_0	278,192 278,242
+route	L_D_E_0	176,287.5 76,287.5
+route	L_E_F_0	0,310 0,310 0,363 278,363 278,383 278,383
+route	L_F_G_0	278,428 278,478
+route	L_G_H_0	278,523 278,573
+route	L_H_I_0	202,595.5 -202,595.5
+route	L_I_exit_0	-278,618 -278,618 -278,651.5371742248535 278,651.5371742248535 278,685.074348449707 278,685.074348449707
+result
+place	X2	278	376.57434844970703	304	825.1486968994141
+place	X3	0	376.57434844970703	252	825.1486968994141
+place	X1	-278	376.57434844970703	304	825.1486968994141
+place	A	-278	25.5	150	51
+place	B	-278	146.5	204	91
+place	I	-278	595.5	152	45
+place	id1	-278	710.574348449707	144	85.14869689941406
+place	Sys1	0	25.5	152	45
+place	E	0	287.5	152	45
+place	C	278	146.5	204	91
+place	D	278	287.5	204	91
+place	F	278	405.5	152	45
+place	G	278	500.5	152	45
+place	H	278	595.5	152	45
+place	exit	278	710.574348449707	150	51

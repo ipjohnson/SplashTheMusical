@@ -101,7 +101,7 @@ internal ref struct FlowchartParser
 				tokens.Add(new FlowchartToken(Kind.End, text.Count, 0));
 			}
 
-			var document = new FlowchartDocument(context.DiagramType == "flowchart-elk" ? "flowchart-elk" : "flowchart-v2");
+			var document = new FlowchartDocument(context.DiagramType is "flowchart-elk" or "swimlane" ? context.DiagramType : "flowchart-v2");
 			var parser = new FlowchartParser(text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{

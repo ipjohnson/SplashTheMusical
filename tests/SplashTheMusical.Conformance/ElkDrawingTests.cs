@@ -34,7 +34,7 @@ public class ElkDrawingTests
 		["flowchart"] = 0.819,
 		["state"] = 0.635,
 		["class"] = 0.804,
-		["er"] = 0.814,
+		["er"] = 0.820,
 		["requirement"] = 0.838,
 	};
 

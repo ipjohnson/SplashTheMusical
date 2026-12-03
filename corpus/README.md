@@ -15,6 +15,7 @@ in mermaid, such as `flowchart`, `state` or `user-journey`. ZenUML, which mermai
 | `e2e` | The fixtures of mermaid's rendering tests | `mise run corpus` |
 | `parser` | The diagram sources of mermaid's parser tests, including sources mermaid.js refuses | `mise run corpus` |
 | `mermaider` | The hand-written cases, repros, gallery examples and spec test sources of ipjohnson/mermaider | Copied once |
+| `stm` | Grammar edges the upstream cases leave out, each accepted or refused as the oracle says | By hand |
 
 The `mermaider` cases are the sources of mermaider's `MjsCorpus` at commit `1d04c901808aa369c3ddfc0a057e8a0b30d6619c`,
 written out by its `Export_corpus` test and copied with `node tools/corpus/corpus.mjs --add <folder> mermaider`. Of
@@ -33,7 +34,7 @@ Beside each case are the files the oracle in `tools/oracle` writes for it. Its R
 | `<name>.dagre.txt` | accepted flowchart, state, class and ER case |
 
 `themes.txt`, `config.txt`, `shapes.txt` and `styles.txt` in this folder are the oracle's theme variables, default
-config, shape table and stylesheets. `colors.txt` holds the results of the colour functions mermaid's themes call, which `mise run colors` writes. `curves.txt` and `markers.txt` hold d3-shape's curves, mermaid's edge paths and its edge markers, which `mise run curves` writes. `ledger` holds the parity ledgers, which [its README](ledger/README.md) describes. `tolerances` holds the L3
+config, shape table and stylesheets. `colors.txt` holds the results of the colour functions mermaid's themes call, which `mise run colors` writes. `curves.txt` and `markers.txt` hold d3-shape's curves, mermaid's edge paths and its edge markers, which `mise run curves` writes. `venn-layouts.txt` holds @upsetjs/venn.js's circles and text centres on the venn cases, which `mise run venn` writes. `ledger` holds the parity ledgers, which [its README](ledger/README.md) describes. `tolerances` holds the L3
 and L4 tolerances of each type, which [its README](tolerances/README.md) describes. `l4/<type>.txt` holds the L4 outcome
 of each case of a type, which `mise run raster` writes and [the oracle README](../tools/oracle/README.md#l4-rasters) describes.
 

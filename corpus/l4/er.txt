@@ -28,7 +28,7 @@ er/e2e-er-diagram-nightly-check-has-a-label-with-char-sequence-graph	pass
 er/e2e-er-diagram-nightly-check-should-render-a-simple-er-diagram	pass
 er/e2e-er-diagram-nightly-check-should-render-a-simple-subgraph	pass
 er/e2e-er-diagram-nightly-check-should-render-an-er-diagram-with-a-recursive-relationship	pass
-er/e2e-er-diagram-nightly-check-should-render-an-er-diagram-with-blank-or-empty-labels	fail
+er/e2e-er-diagram-nightly-check-should-render-an-er-diagram-with-blank-or-empty-labels	pass
 er/e2e-er-diagram-nightly-check-should-render-empty-subgraphs	fail
 er/e2e-er-diagram-nightly-check-should-render-entities-and-attributes-with-big-and-small-entity-names	pass
 er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases	fail
@@ -79,7 +79,7 @@ er/e2e-er-diagram-visual-check-a-simple-er-diagram-with-basic-relationships-neo-
 er/e2e-er-diagram-visual-check-a-simple-er-diagram-with-basic-relationships-neo-look-redux-theme	pass
 er/e2e-er-diagram-visual-check-an-er-diagram-with-a-recursive-relationship-elk-layout	pass
 er/e2e-er-diagram-visual-check-an-er-diagram-with-a-recursive-relationship-handdrawn-look	fail
-er/e2e-er-diagram-visual-check-an-er-diagram-with-blank-or-empty-labels-elk-layout	fail
+er/e2e-er-diagram-visual-check-an-er-diagram-with-blank-or-empty-labels-elk-layout	pass
 er/e2e-er-diagram-visual-check-an-er-diagram-with-blank-or-empty-labels-handdrawn-look	fail
 er/e2e-er-diagram-visual-check-an-er-diagram-with-bt-direction-default	pass
 er/e2e-er-diagram-visual-check-an-er-diagram-with-bt-direction-elk-layout	pass

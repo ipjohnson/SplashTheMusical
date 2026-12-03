@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 521ed2a7b2b1bc4b
+accept	no
+# error Lexical error on line 3. Unrecognized text.

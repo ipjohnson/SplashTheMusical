@@ -1,0 +1,22 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f4a3a3f1db80733
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	ThemeLane		group			8
+node	A	ThemeLane		152	48	15
+node	B	ThemeLane		152	48	15
+edge	L_A_B_0	A	B
+placed	ThemeLane	258.66666666666663	0	689.3333333333333	120
+placed	A	36	0	152	48
+placed	B	517.3333333333333	0	152	48
+route	L_A_B_0	112,0 441.33333333333326,0
+result
+place	ThemeLane	258.66666666666663	0	689.3333333333333	120
+place	A	36	0	152	48
+place	B	517.3333333333333	0	152	48

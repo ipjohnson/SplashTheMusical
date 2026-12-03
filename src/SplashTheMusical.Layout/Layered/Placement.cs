@@ -669,7 +669,7 @@ internal static class Placement
 
 			for (var i = 0; i < edge.Labels.Length; i++)
 			{
-				if (edge.Labels[i].Placement == LabelPlacement.Center && Labels.Sized(edge.Labels[i]))
+				if (Labels.TakesALayer(edge.Labels[i]))
 				{
 					return edge.Dummies[(edge.Dummies.Count - 1) / 2];
 				}
