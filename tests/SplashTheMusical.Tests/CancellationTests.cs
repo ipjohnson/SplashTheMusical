@@ -31,6 +31,7 @@ public class CancellationTests
 		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
 		["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
 		["swimlane"] = "swimlane-beta LR\n  subgraph L\n    A --> B\n  end\n",
+		["treemap"] = "treemap\n\"A\": 1\n",
 	};
 
 	private static object? Sink;

@@ -414,6 +414,9 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
+`src/SplashTheMusical/Diagrams/Treemap` ports `packages/parser/src/language/treemap`: the grammar of `treemap.langium`
+and its value converter, and `populate` of `packages/mermaid/src/diagrams/treemap/parser.ts` with `buildHierarchy` of
+`utils.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 

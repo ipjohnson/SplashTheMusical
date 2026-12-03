@@ -28,6 +28,7 @@ public static class DocumentGenerators
 		new("gantt", GanttGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("quadrant", QuadrantGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("swimlane", SwimlaneGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("treemap", TreemapGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 
 	/// <summary>The names of <see cref="All"/>, for TUnit's <c>MethodDataSource</c>.</summary>
