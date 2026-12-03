@@ -1,0 +1,33 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4eca0116897bbb8d
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Engineering		group			8
+node	Support		group			8
+node	Customer		group			8
+node	request	Customer		152	45	15
+node	triage	Support		152	45	15
+node	resolve	Engineering		152	45	15
+edge	L_request_triage_0	request	triage
+edge	L_triage_resolve_0	triage	resolve
+placed	Engineering	18	470.25	208	184.5
+placed	Support	18	252	208	252
+placed	Customer	18	33.75	208	184.5
+placed	request	36	0	152	45
+placed	triage	36	252	152	45
+placed	resolve	36	504	152	45
+route	L_request_triage_0	36,22.5 36,229.5
+route	L_triage_resolve_0	36,274.5 36,481.5
+result
+place	Engineering	18	470.25	208	184.5
+place	Support	18	252	208	252
+place	Customer	18	33.75	208	184.5
+place	request	36	0	152	45
+place	triage	36	252	152	45
+place	resolve	36	504	152	45

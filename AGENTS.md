@@ -23,6 +23,9 @@ mise run oracle-roundtrip  # fail when mermaid.js reads STM's written text of a 
 mise run oracle-explore [seed]  # the random documents of another seed through the oracle, refusals listed in .artifacts/oracle-explore/report.md
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
+mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
+mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
+mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -82,7 +85,8 @@ describes the process.
 `SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.Layout.Sugiyama` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
 packs them, fails when one is missing, and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from
-them alone and runs. The sample renders a flowchart with `layout: sugiyama`. Pushing a
+them alone and runs. The sample renders a flowchart with `layout: sugiyama`, and runs the README's snippets of
+cancellation and limits, of `SvgOutput.Attributes` and of STM's own looks. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
 trusted publishing as the nuget.org user in the repository variable `NUGET_USER`. Raise the version before each release,
 because nuget.org refuses a version it has.
@@ -468,12 +472,49 @@ what the engine gave without the ELK renderer's changes. The built-in engines ne
 `HostLayoutEngineTests` covers it with `GridLayoutEngine`, an engine of the tests that places nodes on a grid.
 `FlowchartElkOutputTests` and `LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
 
+`src/SplashTheMusical.Layout/Swimlane` ports mermaid 12.3.0's swimlane layout. `SwimlaneLayout.Place` takes the
+`SwimlaneGraph` `runSwimlaneLayoutCore` reads, with the default lane and the edge label nodes added and every node
+measured, and gives every node, group and lane its box: the Sugiyama phases of `SwimlaneLayering`,
+`SwimlaneMultitree`, `SwimlaneOrdering` and `SwimlaneCoordinates`, the write-back, and the LR, RL or BT transform of
+`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII. The orthogonal
+edge router and the edge cleanup passes of `postProcessSwimlaneLayout` are not ported. `SwimlaneTitleBands.Apply`, its
+last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in `<name>.swimlane.txt`, and
+`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the transform, and every node and
+lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
+`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts.
+
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
 `corpus/curves.txt` and `corpus/markers.txt`.
+
+`src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
+`VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
+the text nodes: the circles of each set and the text centre of each area. Nelder–Mead carries a difference in the last
+bit into the result, so the port keeps venn.js's order of operations, its sorts through `JsSort`, JavaScript's key
+order through `JsObject`, and V8's `Math` through `JsMath`. venn.js starts its layout of four sets and more from
+`Math.random`, which mermaid.js leaves unseeded, so the caller passes the random source, such as `Mulberry32`.
+`mise run venn` runs `tools/oracle/venn.mjs`, which writes venn.js's results on the renderer's inputs of every accepted
+venn case, and of documents of four to six sets, to `corpus/venn-layouts.txt` with `Math.random` seeded.
+`VennLayoutTests` in `tests/SplashTheMusical.Conformance` compares the port with it within 0.01.
+
+`src/SplashTheMusical.Layout/Treemaps` ports d3-hierarchy 3.1.3's treemap for the treemap diagram. A caller builds
+`TreemapNode`s with their own values, and `Treemap.Sum`, `Treemap.SortByValue` with mermaid's comparator through
+`JsSort`, and `Treemap.Layout` with `treemapSquarify` and a `TreemapPadding` set each node's value and rectangle as
+mermaid's renderer gets them. `Treemap.Descendants` and `Treemap.Leaves` give d3's orders. `mise run treemaps` writes
+`corpus/treemaps.txt` with `tools/oracle/treemaps.mjs`, which reads each source through mermaid's parser and db and
+runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTests` in
+`tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
+
+`src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
+`SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts
+with `JsSort`, and throws `SankeyException` with d3-sankey's message on a circular link. `SankeyCorpusTests` in
+`tests/SplashTheMusical.Conformance` reads each accepted sankey case's records and config as mermaid does and compares
+the node and flow boxes with the oracle's within 0.01. `SankeyLayoutTests` in `tests/SplashTheMusical.Tests/Layout`
+compares every value with d3-sankey's own layouts in `Fixtures/Sankey/layouts.txt`, which `mise run sankey-fixture`
+rewrites from the oracle's d3-sankey.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a

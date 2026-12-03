@@ -30,6 +30,7 @@ public class CancellationTests
 		["xychart"] = "xychart\n  line [1, 2]\n",
 		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
 		["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
+		["swimlane"] = "swimlane-beta LR\n  subgraph L\n    A --> B\n  end\n",
 		["sankey"] = "sankey\n  a,b,1\n",
 	};
 

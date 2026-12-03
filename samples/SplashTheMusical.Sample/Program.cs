@@ -38,5 +38,70 @@ if (!sugiyama.StartsWith("<svg", StringComparison.Ordinal) || warnings.Count > 0
 	return 1;
 }
 
+// The README's "Limits for untrusted input", with the flowchart as its source.
+var source = Flowchart;
+{
+	string limited = Mermaid.Default.RenderSvg(source);
+
+	using var request = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+	limited = Mermaid.Default.RenderSvg(source, cancellationToken: request.Token);
+
+	var trusted = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
+
+	limited = Mermaid.Default.RenderSvg(source, new RenderOptions { Limits = ResourceLimits.Default with { RenderDeadline = TimeSpan.FromSeconds(20) } });
+
+	if (limited != trusted.RenderSvg(source, cancellationToken: request.Token))
+	{
+		Console.Error.WriteLine("A render with a token or with other limits drew another diagram.");
+		return 1;
+	}
+}
+
+// A token that is cancelled stops the render.
+try
+{
+	mermaid.RenderSvg(source, cancellationToken: new CancellationToken(canceled: true));
+	Console.Error.WriteLine("A render with a cancelled token did not stop.");
+	return 1;
+}
+catch (OperationCanceledException)
+{
+}
+
+// The README's "SVG for viewers without CSS".
+{
+	var attributes = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
+
+	string flat = Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes });
+
+	if (flat != attributes.RenderSvg(source)
+		|| flat.Contains("<style", StringComparison.Ordinal)
+		|| flat.Contains("<marker", StringComparison.Ordinal)
+		|| !flat.Contains($"font-family=\"{SvgOutput.Attributes.FontFamily}\"", StringComparison.Ordinal))
+	{
+		Console.Error.WriteLine("The attribute output kept a style or marker element, or named no font family on its text.");
+		return 1;
+	}
+}
+
+// The README's "STM's own looks".
+{
+	var calm = new Mermaid(new MermaidOptions { Look = "calm", Output = SvgOutput.Attributes });
+
+	string light = calm.RenderSvg(source);
+	string dark = calm.RenderSvg(source, new RenderOptions { Look = "calm-dark" });
+
+	// The container's IMermaid knows the same looks.
+	string injected = mermaid.RenderSvg(source, new RenderOptions { Look = "calm", Output = SvgOutput.Attributes });
+
+	if (light == dark
+		|| light != injected
+		|| light == Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes }))
+	{
+		Console.Error.WriteLine("The calm looks did not draw the flowchart differently from the mermaid.js look and from each other.");
+		return 1;
+	}
+}
+
 Console.WriteLine(svg);
 return 0;
