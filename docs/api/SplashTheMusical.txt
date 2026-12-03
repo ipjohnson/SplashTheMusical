@@ -1736,6 +1736,35 @@ public enum MindmapShape : int
   Rect = 2
   RoundedRect = 1
 
+namespace SplashTheMusical.Diagrams.Packet
+public sealed class PacketBlock
+  public PacketBlock()
+  public double? Bits { get; set; }
+  public double? End { get; set; }
+  public double? Start { get; set; }
+  public required string Label { get; set; }
+public sealed class PacketBuilder
+  public PacketBuilder Bits(double bits, string label)
+  public PacketBuilder Block(double bit, string label)
+  public PacketBuilder Block(double start, double end, string label)
+  public PacketBuilder(string? title = null)
+  public PacketDocument Build()
+public sealed class PacketDocument : MermaidDocument
+  public List<PacketBlock> Blocks { get; init; }
+  public PacketDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class PacketLayout : DiagramLayout
+  public PacketLayout()
+public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
+  public PacketModule()
+  public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override PacketLayout Layout(PacketDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(PacketDocument document, PacketLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(PacketDocument document, StringBuilder output)
+
 namespace SplashTheMusical.Diagrams.Pie
 public sealed class PieBuilder
   public PieBuilder Section(string label, double value)

@@ -58,6 +58,9 @@ internal sealed class CoseNode
 	/// <summary><c>noOfChildren</c>, the weight of the node in the forces.</summary>
 	public double NoOfChildren { get; set; }
 
+	/// <summary>layout-base 2.0.1's <c>nodeRepulsion</c>, which cytoscape-fcose's layout reads. cose-bilkent's does not.</summary>
+	public double NodeRepulsion { get; set; } = 4500;
+
 	/// <summary>The nodes whose repulsion the node computes, <c>surrounding</c>.</summary>
 	public List<CoseNode> Surrounding { get; } = [];
 
@@ -206,6 +209,9 @@ internal sealed class CoseEdge(CoseNode source, CoseNode target)
 	public bool IsInterGraph { get; set; }
 
 	public double IdealLength { get; set; }
+
+	/// <summary>layout-base 2.0.1's <c>edgeElasticity</c>, which cytoscape-fcose's layout reads. cose-bilkent's does not.</summary>
+	public double EdgeElasticity { get; set; } = 0.45;
 
 	public double Length { get; private set; }
 
@@ -464,8 +470,8 @@ internal sealed class CoseGraph(CoseGraphManager manager, CoseNode? parent)
 		Bottom = top + height + margin;
 	}
 
-	/// <summary><c>getInclusionTreeDepth</c>: 1 for the root, else the depth of the parent's owner.</summary>
-	public int InclusionTreeDepth() => this == Manager.Root ? 1 : Parent!.Owner!.InclusionTreeDepth();
+	/// <summary><c>getInclusionTreeDepth</c>: 1 for the root, else the depth of the parent node.</summary>
+	public int InclusionTreeDepth() => this == Manager.Root ? 1 : Parent!.InclusionTreeDepth;
 
 	public double CalcEstimatedSize()
 	{
@@ -707,6 +713,20 @@ internal sealed class CoseGraphManager
 		}
 
 		return false;
+	}
+
+	/// <summary>layout-base 2.0.1's <c>includesInvalidEdge</c>: removes each inter-graph edge that joins a node to its ancestor.</summary>
+	public void RemoveInvalidEdges()
+	{
+		foreach (var edge in InterGraphEdges.ToArray())
+		{
+			if (IsOneAncestorOfOther(edge.Source, edge.Target))
+			{
+				Remove(edge);
+			}
+		}
+
+		ResetAllEdges();
 	}
 
 	private static bool IsOneAncestorOfOther(CoseNode first, CoseNode second)

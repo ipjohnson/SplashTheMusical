@@ -424,6 +424,8 @@ and its value converter, and `populate` of `packages/mermaid/src/diagrams/treema
 `utils.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
+its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 
 ```
 The MIT License (MIT)
@@ -935,4 +937,36 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    of your accepting any such warranty or additional liability.
 
 END OF TERMS AND CONDITIONS
+```
+
+## cose-base 2.2.0
+
+`src/SplashTheMusical.Layout/Fcose/FcoseLayout.cs` and `FcoseConstraintHandler.cs` port the `CoSELayout`, `CoSENode`
+and `ConstraintHandler` of [iVis-at-Bilkent/cose-base](https://github.com/iVis-at-Bilkent/cose-base) 2.2.0 and the
+`FDLayout` and `LGraphManager.includesInvalidEdge` of layout-base 2.0.1, the versions cytoscape-fcose 2.2.0 uses, with
+the layout `run` of `src/fcose/index.js`, `src/fcose/cose.js` and `relocateComponent` of `src/fcose/auxiliary.js` of
+cytoscape-fcose 2.2.0, whose notices are above.
+
+```
+MIT License
+
+Copyright (c) 2019 - present, iVis@Bilkent.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
