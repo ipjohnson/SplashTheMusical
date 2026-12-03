@@ -91,19 +91,20 @@ internal static class GreedyFas
 		double maxIn = 0;
 		double maxOut = 0;
 
-		foreach (var v in g.Nodes())
+		var handles = g.Scratch.Handles(g.NodeHandleCount);
+		foreach (var v in g.WalkNodes())
 		{
 			g.Check.Tick();
 			var entry = new Entry(v);
-			entry.Handle = fasGraph.SetNode(g.Name(v), entry);
+			entry.Handle = handles[v] = fasGraph.AddNode(g.Name(v), g.ArrayIndex(v), entry);
 		}
 
 		// Sums the weights of a pair's multi-edges into one edge of fasGraph.
-		foreach (var e in g.Edges())
+		foreach (var e in g.WalkEdges())
 		{
 			g.Check.Tick();
-			var v = fasGraph.NodeHandle(g.Name(g.EdgeV(e)));
-			var w = fasGraph.NodeHandle(g.Name(g.EdgeW(e)));
+			var v = handles[g.EdgeV(e)];
+			var w = handles[g.EdgeW(e)];
 			var existing = fasGraph.FindEdge(v, w);
 			var prevWeight = existing >= 0 ? fasGraph.Edge(existing).Value : 0;
 			var weight = g.Edge(e).Weight;

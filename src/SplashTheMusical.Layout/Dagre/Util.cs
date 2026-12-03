@@ -23,17 +23,18 @@ internal static class Util
 	public static LayoutGraph Simplify(LayoutGraph g)
 	{
 		var simplified = g.Scratch.LayoutGraph(g.Label, g.Ids, multigraph: false, compound: false, g.Check);
-		foreach (var v in g.Nodes())
+		var handles = g.Scratch.Handles(g.NodeHandleCount);
+		foreach (var v in g.WalkNodes())
 		{
 			g.Check.Tick();
-			simplified.SetNode(g.Name(v), g.Node(v));
+			handles[v] = simplified.AddNode(g.Name(v), g.ArrayIndex(v), g.Node(v));
 		}
 
-		foreach (var e in g.Edges())
+		foreach (var e in g.WalkEdges())
 		{
 			g.Check.Tick();
-			var v = simplified.NodeHandle(g.Name(g.EdgeV(e)));
-			var w = simplified.NodeHandle(g.Name(g.EdgeW(e)));
+			var v = handles[g.EdgeV(e)];
+			var w = handles[g.EdgeW(e)];
 			var existing = simplified.FindEdge(v, w);
 			var simpleWeight = existing >= 0 ? simplified.Edge(existing).Weight : 0;
 			var simpleMinLen = existing >= 0 ? simplified.Edge(existing).MinLen : 1;
@@ -52,20 +53,21 @@ internal static class Util
 	public static LayoutGraph AsNonCompoundGraph(LayoutGraph g)
 	{
 		var simplified = g.Scratch.LayoutGraph(g.Label, g.Ids, multigraph: g.IsMultigraph, compound: false, g.Check);
-		foreach (var v in g.Nodes())
+		var handles = g.Scratch.Handles(g.NodeHandleCount);
+		foreach (var v in g.WalkNodes())
 		{
 			g.Check.Tick();
 			if (!g.HasChildren(v))
 			{
-				simplified.SetNode(g.Name(v), g.Node(v));
+				handles[v] = simplified.AddNode(g.Name(v), g.ArrayIndex(v), g.Node(v));
 			}
 		}
 
-		foreach (var e in g.Edges())
+		foreach (var e in g.WalkEdges())
 		{
 			g.Check.Tick();
-			var v = simplified.NodeHandle(g.Name(g.EdgeV(e)));
-			var w = simplified.NodeHandle(g.Name(g.EdgeW(e)));
+			var v = handles[g.EdgeV(e)];
+			var w = handles[g.EdgeW(e)];
 			if (v < 0 || w < 0)
 			{
 				throw new DagreException(DagreException.RankOfCluster);

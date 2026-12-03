@@ -3,10 +3,13 @@ namespace SplashTheMusical.Layout.Dagre;
 /// <summary>
 /// A port of dagre's <c>order/build-layer-graph.js</c>: the graph that sorts one rank. It holds the rank's nodes under
 /// their clusters, with the rank's top-level nodes under <see cref="RootName"/>, and the edges to the rank before it
-/// (<c>inEdges</c>) or after it (<c>outEdges</c>) with their weights summed. Names are the layout graph's.
+/// (<c>inEdges</c>) or after it (<c>outEdges</c>) with their weights summed. Names are the layout graph's, and
+/// <see cref="Source"/> gives each node's handle in the layout graph.
 /// </summary>
 internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 {
+	private int[] _sources = [];
+
 	internal LayerGraph(string rootName, int capacity)
 		: base(directed: true, multigraph: false, compound: true, capacity)
 	{
@@ -16,15 +19,22 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 	/// <summary>graphlib's <c>graph().root</c>. The node is only added when a node of the rank is.</summary>
 	public string RootName { get; private set; }
 
+	/// <summary>The root node, or -1 when the rank has no node.</summary>
+	public int RootNode { get; private set; } = -1;
+
 	/// <summary>Empties the graph for another use of <see cref="DagreScratch"/>, with another root.</summary>
 	public void Reset(string rootName)
 	{
 		Reset(directed: true, multigraph: false, compound: true);
 		RootName = rootName;
+		RootNode = -1;
 	}
 
-	/// <summary>The root node, or -1 when the rank has no node.</summary>
-	public int RootNode => NodeHandle(RootName);
+	/// <summary>The node's handle in the layout graph, or -1 for the root.</summary>
+	public int Source(int v) => _sources[v];
+
+	/// <summary>The layout graph's node handle count when the graph was built, above every <see cref="Source"/>.</summary>
+	public int SourceHandleCount { get; private set; }
 
 	/// <summary>
 	/// The nodes <see cref="Build"/> takes for each rank from 0 to <paramref name="maxRank"/>, in the layout graph's
@@ -72,20 +82,22 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 
 		// The rank's nodes, about as many neighbors on the next rank, and the root.
 		var result = g.Scratch.LayerGraph(rootName, (2 * nodes.Count) + 1, g.Check);
+		var handles = g.Scratch.Handles(g.NodeHandleCount);
+		result.SourceHandleCount = g.NodeHandleCount;
 		foreach (var v in nodes)
 		{
 			g.Check.Tick();
 			var node = g.Node(v);
-			var lv = result.Ensure(g, g.Name(v));
+			var lv = result.Ensure(g, handles, v);
 			var parent = g.Parent(v);
-			result.SetParent(lv, result.Ensure(g, parent == Root ? rootName : g.Name(parent)));
+			result.SetParent(lv, parent == Root ? result.EnsureRoot() : result.Ensure(g, handles, parent));
 
 			// This assumes we have only short edges, as dagre does.
-			foreach (var e in inEdges ? g.InEdges(v) : g.OutEdges(v))
+			foreach (var e in inEdges ? g.WalkInEdges(v) : g.WalkOutEdges(v))
 			{
 				g.Check.Tick();
 				var u = g.EdgeV(e) == v ? g.EdgeW(e) : g.EdgeV(e);
-				var lu = result.Ensure(g, g.Name(u));
+				var lu = result.Ensure(g, handles, u);
 				var existing = result.FindEdge(lu, lv);
 				var weight = existing >= 0 ? result.Edge(existing).Weight : 0;
 				result.SetEdge(lu, lv, new LayerEdge(g.Edge(e).Weight + weight));
@@ -94,11 +106,23 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 			if (!double.IsNaN(node.MinRank))
 			{
 				var index = (int)(rank - node.MinRank);
-				result.SetNode(g.Name(v), new LayerNode(null)
+				result.SetLabel(lv, new LayerNode(null)
 				{
-					BorderLeft = g.Name(node.BorderLeft![index]),
-					BorderRight = g.Name(node.BorderRight![index]),
+					HasBorders = true,
+					BorderLeft = node.BorderLeft![index],
+					BorderRight = node.BorderRight![index],
 				});
+			}
+		}
+
+		// dagre finds a cluster's border nodes on the rank by name when it sorts the rank, by which time the layer graph
+		// holds every node it will hold.
+		for (var lv = 0; lv < result.NodeHandleCount; lv++)
+		{
+			if (result.NodeOrDefault(lv) is { HasBorders: true } label)
+			{
+				label.BorderLeft = handles[label.BorderLeft];
+				label.BorderRight = handles[label.BorderRight];
 			}
 		}
 
@@ -106,16 +130,39 @@ internal sealed class LayerGraph : Graph<LayerNode, LayerEdge>
 	}
 
 	/// <summary>graphlib's <c>setNode(v)</c> with the default label, which is the layout graph's label of the node.</summary>
-	private int Ensure(LayoutGraph g, string name)
+	private int Ensure(LayoutGraph g, HandleMap handles, int source)
 	{
-		var v = NodeHandle(name);
+		var v = handles[source];
 		if (v >= 0)
 		{
 			return v;
 		}
 
-		var source = g.NodeHandle(name);
-		return SetNode(name, new LayerNode(source >= 0 ? g.Node(source) : null));
+		v = AddNode(g.Name(source), g.ArrayIndex(source), new LayerNode(g.Node(source)));
+		handles[source] = v;
+		SetSource(v, source);
+		return v;
+	}
+
+	private int EnsureRoot()
+	{
+		if (RootNode < 0)
+		{
+			RootNode = AddNode(RootName, JsKeys.ArrayIndex(RootName), new LayerNode(null));
+			SetSource(RootNode, -1);
+		}
+
+		return RootNode;
+	}
+
+	private void SetSource(int v, int source)
+	{
+		if (v >= _sources.Length)
+		{
+			Array.Resize(ref _sources, Math.Max(v + 1, _sources.Length * 2));
+		}
+
+		_sources[v] = source;
 	}
 }
 
@@ -128,9 +175,13 @@ internal sealed class LayerNode(LayoutNode? shared)
 	/// <summary>The layout graph's label, or null for the root and a cluster.</summary>
 	public LayoutNode? Shared { get; } = shared;
 
-	public string? BorderLeft { get; init; }
+	/// <summary>Whether the node is a cluster with border nodes on the rank.</summary>
+	public bool HasBorders { get; init; }
 
-	public string? BorderRight { get; init; }
+	/// <summary>The layer graph's handle of the cluster's left border node, or -1.</summary>
+	public int BorderLeft { get; set; } = -1;
+
+	public int BorderRight { get; set; } = -1;
 }
 
 internal sealed class LayerEdge(double weight)

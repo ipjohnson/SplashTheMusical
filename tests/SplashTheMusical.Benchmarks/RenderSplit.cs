@@ -112,20 +112,30 @@ internal static class RenderSplit
 			"render" => () => Mermaid.Default.RenderSvg(c.Source),
 			_ => () => Mermaid.Default.Parse(c.Source),
 		};
+		return Ticks(output, $"{id} {stage}", action);
+	}
+
+	/// <summary>
+	/// Runs the action until it has allocated 2 GB, or for a minute, and prints the bytes of a call and each type's share
+	/// of them by the allocation ticks.
+	/// </summary>
+	public static int Ticks(TextWriter output, string title, Action action)
+	{
 		using var listener = new AllocationListener();
 		var before = GC.GetAllocatedBytesForCurrentThread();
+		var watch = Stopwatch.StartNew();
 		var calls = 0;
-		while (GC.GetAllocatedBytesForCurrentThread() - before < 2_000_000_000L)
+		while (GC.GetAllocatedBytesForCurrentThread() - before < 2_000_000_000L && watch.Elapsed.TotalSeconds < 60)
 		{
 			action();
 			calls++;
 		}
 
 		var perCall = (double)(GC.GetAllocatedBytesForCurrentThread() - before) / calls;
-		output.WriteLine($"{id} {stage}: {perCall:F0} bytes per call, {listener.Total} ticks");
+		output.WriteLine($"{title}: {perCall:F0} bytes per call, {calls} calls, {listener.Total} ticks");
 		foreach (var (type, count) in listener.Counts.OrderByDescending(p => p.Value).Take(40))
 		{
-			output.WriteLine($"{count * perCall / listener.Total,10:F0}  {type}");
+			output.WriteLine($"{count * perCall / Math.Max(1, listener.Total),10:F0}  {type}");
 		}
 
 		return 0;

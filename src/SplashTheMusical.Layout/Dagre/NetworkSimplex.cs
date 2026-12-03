@@ -17,7 +17,7 @@ internal static class NetworkSimplex
 		InitCutValues(t, g);
 
 		int e;
-		while ((e = LeaveEdge(t.Graph)) >= 0)
+		while ((e = LeaveEdge(t)) >= 0)
 		{
 			g.Check.Tick();
 			var f = EnterEdge(t, g, e);
@@ -28,13 +28,14 @@ internal static class NetworkSimplex
 	public static void InitCutValues(SpanningTree t, LayoutGraph g)
 	{
 		var tree = t.Graph;
-		var vs = Traverse(tree, tree.Nodes(), postorder: true);
-		for (var i = 0; i < vs.Count - 1; i++)
+		var count = Postorder(t);
+		var vs = t.Order;
+		for (var i = 0; i < count - 1; i++)
 		{
 			g.Check.Tick();
 			var child = vs[i];
-			var parent = tree.Node(child).Parent;
-			tree.Edge(tree.FindEdge(child, parent)).CutValue = CalcCutValue(t, g, child);
+			var parent = t.Parent[child];
+			t.SetCutValue(tree.FindEdge(child, parent), CalcCutValue(t, g, child));
 		}
 	}
 
@@ -42,9 +43,9 @@ internal static class NetworkSimplex
 	public static double CalcCutValue(SpanningTree t, LayoutGraph g, int child)
 	{
 		var tree = t.Graph;
-		var parent = tree.Node(child).Parent;
-		var gChild = tree.Node(child).G;
-		var gParent = tree.Node(parent).G;
+		var parent = t.Parent[child];
+		var gChild = t.G(child);
+		var gParent = t.G(parent);
 
 		// True if the child is the tail of the edge in the directed graph.
 		var childIsTail = true;
@@ -70,7 +71,7 @@ internal static class NetworkSimplex
 				var treeEdge = tree.FindEdge(child, t.Of(other));
 				if (treeEdge >= 0)
 				{
-					var otherCutValue = tree.Edge(treeEdge).CutValue;
+					var otherCutValue = t.CutValue(treeEdge);
 					cutValue += pointsToHead ? -otherCutValue : otherCutValue;
 				}
 			}
@@ -80,11 +81,7 @@ internal static class NetworkSimplex
 	}
 
 	/// <summary>Numbers the tree in postorder from its first node, which is the root.</summary>
-	public static void InitLowLimValues(SpanningTree t)
-	{
-		t.ByLim = new int[t.Graph.NodeCount + 1];
-		Number(t, t.Graph.FirstNode(), -1, 1);
-	}
+	public static void InitLowLimValues(SpanningTree t) => Number(t, t.Graph.FirstNode(), -1, 1);
 
 	/// <summary>
 	/// dagre's <c>dfs</c> in <c>initLowLimValues</c>, from the node down, with lims from <paramref name="nextLim"/>. In a
@@ -104,21 +101,21 @@ internal static class NetworkSimplex
 			}
 		}
 
-		var label = tree.Node(v);
-		label.Low = low;
-		label.Lim = nextLim;
-		label.Parent = parent;
+		t.Low[v] = low;
+		t.Lim[v] = nextLim;
+		t.Parent[v] = parent;
 		t.ByLim[nextLim] = v;
 		return nextLim + 1;
 	}
 
 	/// <summary>The first tree edge, in the tree's edge order, with a negative cut value, or -1.</summary>
-	public static int LeaveEdge(Graph<TreeNode, TreeEdge> tree)
+	public static int LeaveEdge(SpanningTree t)
 	{
-		foreach (var e in tree.Edges())
+		var tree = t.Graph;
+		foreach (var e in tree.WalkEdges())
 		{
 			tree.Check.Tick();
-			if (tree.Edge(e).CutValue < 0)
+			if (t.CutValue(e) < 0)
 			{
 				return e;
 			}
@@ -135,30 +132,30 @@ internal static class NetworkSimplex
 		var w = tree.EdgeW(edge);
 
 		// v is the tail and w the head from here on, so flip the tree's orientation when the graph's differs.
-		if (!g.HasEdge(tree.Node(v).G, tree.Node(w).G))
+		if (!g.HasEdge(t.G(v), t.G(w)))
 		{
 			(v, w) = (w, v);
 		}
 
-		var vLabel = tree.Node(v);
-		var wLabel = tree.Node(w);
-		var tailLabel = vLabel;
+		var tail = v;
 		var flip = false;
 
 		// When the root is in the tail of the edge, flip the test for the head and tail candidates.
-		if (vLabel.Lim > wLabel.Lim)
+		if (t.Lim[v] > t.Lim[w])
 		{
-			tailLabel = wLabel;
+			tail = w;
 			flip = true;
 		}
 
+		var low = t.Low[tail];
+		var lim = t.Lim[tail];
 		var best = -1;
 		var bestSlack = double.NaN;
-		foreach (var candidate in g.Edges())
+		foreach (var candidate in g.WalkEdges())
 		{
 			g.Check.Tick();
-			if (flip == IsDescendant(tree.Node(t.Of(g.EdgeV(candidate))), tailLabel)
-				&& flip != IsDescendant(tree.Node(t.Of(g.EdgeW(candidate))), tailLabel))
+			if (flip == IsDescendant(t, t.Of(g.EdgeV(candidate)), low, lim)
+				&& flip != IsDescendant(t, t.Of(g.EdgeW(candidate)), low, lim))
 			{
 				var slack = Rank.Slack(g, candidate);
 				if (!double.IsNaN(slack) && (best < 0 || slack < bestSlack))
@@ -191,83 +188,83 @@ internal static class NetworkSimplex
 		var tree = t.Graph;
 		var child = tree.EdgeV(e);
 		var parent = tree.EdgeW(e);
-		if (tree.Node(child).Parent != parent)
+		if (t.Parent[child] != parent)
 		{
 			(child, parent) = (parent, child);
 		}
 
-		var childLabel = tree.Node(child);
 		var tail = t.Of(g.EdgeV(f));
 		var head = t.Of(g.EdgeW(f));
 		var slack = Rank.Slack(g, f);
-		var delta = IsDescendant(tree.Node(tail), childLabel) ? slack : -slack;
-		for (var lim = childLabel.Low; lim <= childLabel.Lim; lim++)
+		var delta = IsDescendant(t, tail, t.Low[child], t.Lim[child]) ? slack : -slack;
+		for (var lim = t.Low[child]; lim <= t.Lim[child]; lim++)
 		{
 			g.Check.Tick();
-			g.Node(tree.Node(t.ByLim[lim]).G).Rank += delta;
+			g.Node(t.G(t.ByLim[lim])).Rank += delta;
 		}
 
 		var ancestor = tail;
-		while (!IsDescendant(tree.Node(head), tree.Node(ancestor)))
+		while (!IsDescendant(t, head, t.Low[ancestor], t.Lim[ancestor]))
 		{
 			g.Check.Tick();
-			ancestor = tree.Node(ancestor).Parent;
+			ancestor = t.Parent[ancestor];
 		}
 
 		tree.RemoveEdge(e);
-		tree.SetEdge(tail, head, new TreeEdge());
+		t.AddEdge(tail, head);
 
-		var ancestorLabel = tree.Node(ancestor);
-		Number(t, ancestor, ancestorLabel.Parent, ancestorLabel.Low);
+		Number(t, ancestor, t.Parent[ancestor], t.Low[ancestor]);
 
 		foreach (var start in (ReadOnlySpan<int>)[child, parent])
 		{
-			for (var v = start; v != ancestor; v = tree.Node(v).Parent)
+			for (var v = start; v != ancestor; v = t.Parent[v])
 			{
 				g.Check.Tick();
-				tree.Edge(tree.FindEdge(v, tree.Node(v).Parent)).CutValue = CalcCutValue(t, g, v);
+				t.SetCutValue(tree.FindEdge(v, t.Parent[v]), CalcCutValue(t, g, v));
 			}
 		}
 	}
 
-	private static bool IsDescendant(TreeNode vLabel, TreeNode rootLabel) =>
-		rootLabel.Low <= vLabel.Lim && vLabel.Lim <= rootLabel.Lim;
-
-	/// <summary>graphlib's <c>alg.preorder</c> and <c>alg.postorder</c> on an undirected graph, which follow neighbors.</summary>
-	private static List<int> Traverse(Graph<TreeNode, TreeEdge> tree, int[] roots, bool postorder)
+	/// <summary>Whether the node's lim is in the low and lim of a subtree's root.</summary>
+	private static bool IsDescendant(SpanningTree t, int v, int rootLow, int rootLim)
 	{
-		var visited = new HashSet<int>();
-		var acc = new List<int>(tree.NodeCount);
+		var lim = t.Lim[v];
+		return rootLow <= lim && lim <= rootLim;
+	}
+
+	/// <summary>
+	/// graphlib's <c>alg.postorder</c> of the tree from each of its nodes in order, which follows neighbors, into
+	/// <see cref="SpanningTree.Order"/>.
+	/// </summary>
+	/// <returns>The number of nodes visited.</returns>
+	private static int Postorder(SpanningTree t)
+	{
+		var tree = t.Graph;
+		t.Visited[..t.Count].Clear();
+		var count = 0;
 
 		void Dfs(int v)
 		{
-			if (!visited.Add(v))
+			if (t.Visited[v] != 0)
 			{
 				return;
 			}
 
+			t.Visited[v] = 1;
 			tree.Check.Tick();
-			if (!postorder)
-			{
-				acc.Add(v);
-			}
-
 			foreach (var w in tree.Neighbors(v))
 			{
 				Dfs(w);
 			}
 
-			if (postorder)
-			{
-				acc.Add(v);
-			}
+			t.Order[count++] = v;
 		}
 
-		foreach (var v in roots)
+		foreach (var v in t.Nodes())
 		{
 			Dfs(v);
 		}
 
-		return acc;
+		return count;
 	}
 }
