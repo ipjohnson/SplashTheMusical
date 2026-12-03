@@ -25,6 +25,7 @@ public sealed class Mermaid : IMermaid
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
   public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
+  public static IReadOnlyList<IDiagramLook> CoreLooks { get; }
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
@@ -2228,10 +2229,27 @@ public sealed record LookOptions : IEquatable<LookOptions>
   public LookOptions()
   public bool OpaqueEdgeLabels { get; init; }
   public bool SeparateEdgeLabels { get; init; }
+  public double LayeredSpacing { get; init; }
+  public double? CornerRadius { get; init; }
   public static LookOptions Default { get; }
 public sealed class MermaidJsLook : IDiagramLook
   public MermaidValue? ConfigDefaults { get; }
   public static MermaidJsLook Default { get; }
+  public string Name { get; }
+public sealed class StmLook : IDiagramLook
+  public IReadOnlyList<LookClass> Classes { get; }
+  public IThemeProvider? Themes { get; }
+  public LookOptions Options { get; }
+  public MermaidValue? ConfigDefaults { get; }
+  public bool Dark { get; }
+  public static IReadOnlyList<StmLook> All { get; }
+  public static StmLook Calm { get; }
+  public static StmLook CalmDark { get; }
+  public static StmLook Paper { get; }
+  public static StmLook PaperDark { get; }
+  public static StmLook Soft { get; }
+  public static StmLook SoftDark { get; }
+  public string Background { get; }
   public string Name { get; }
 
 namespace SplashTheMusical.Rendering

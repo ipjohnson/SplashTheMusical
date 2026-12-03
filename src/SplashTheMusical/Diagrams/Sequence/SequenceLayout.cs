@@ -47,6 +47,12 @@ public sealed class SequenceLayout : DiagramLayout
 	/// <summary>The sequence config the layout read, whose fonts, alignments and margins the renderer writes.</summary>
 	internal SequenceConf Conf { get; init; } = null!;
 
+	/// <summary>
+	/// <see cref="Looks.LookOptions.CornerRadius"/>: the radius of a participant's box and a note's, or <c>null</c> for
+	/// mermaid.js's.
+	/// </summary>
+	internal double? CornerRadius { get; init; }
+
 	/// <summary>The config's <c>theme</c>, which picks the drop shadow's colour under <c>neo</c>.</summary>
 	internal string Theme { get; }
 

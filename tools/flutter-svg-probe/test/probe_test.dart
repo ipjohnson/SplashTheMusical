@@ -10,13 +10,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Draws every .svg file of the folder SVG_PROBE_IN names, svg/ by default, through flutter_svg and writes it as a PNG
-// of the same name to the folder SVG_PROBE_OUT names, png/ by default. Before each file it prints "== <name>", and
-// flutter_svg prints "unhandled element <name/>" for each element it discards. check.sh reads those lines. README.md
-// describes the probe.
+// of the same name to the folder SVG_PROBE_OUT names, png/ by default, on the colour SVG_PROBE_BACKGROUND names as
+// #rrggbb, white by default. Before each file it prints "== <name>", and flutter_svg prints "unhandled element <name/>"
+// for each element it discards. check.sh reads those lines. README.md describes the probe.
 void main() {
   testWidgets('draws each svg with flutter_svg', (tester) async {
     final input = Platform.environment['SVG_PROBE_IN'] ?? 'svg';
     final output = Platform.environment['SVG_PROBE_OUT'] ?? 'png';
+    final background = ui.Color(0xFF000000 | int.parse((Platform.environment['SVG_PROBE_BACKGROUND'] ?? '#ffffff').substring(1), radix: 16));
     final failed = <String>[];
     await tester.runAsync(() async {
       // The font STM measures with, in its four faces. Without it flutter_test draws every glyph as a box.
@@ -59,7 +60,7 @@ void main() {
           const scale = 2.0;
           final recorder = ui.PictureRecorder();
           final canvas = ui.Canvas(recorder);
-          canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
+          canvas.drawColor(background, ui.BlendMode.src);
           canvas.scale(scale);
           canvas.drawPicture(info.picture);
           final image = await recorder.endRecording().toImage((info.size.width * scale).ceil(), (info.size.height * scale).ceil());

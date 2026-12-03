@@ -57,10 +57,10 @@ internal sealed class SequenceLayoutStep
 		var db = SequenceDb.From(document, config.Wrap ?? config.Sequence.Wrap ?? false);
 		var title = document.DiagramTitle ?? document.Title;
 		return new SequenceLayoutStep(SequenceConf.From(config), context.TextMeasurer, new SequencePalette(config), context.Checkpoint)
-			.Draw(db, string.IsNullOrEmpty(title) ? null : title, config);
+			.Draw(db, string.IsNullOrEmpty(title) ? null : title, config, context.Look.CornerRadius);
 	}
 
-	private SequenceLayout Draw(SequenceDb db, string? title, MermaidConfig config)
+	private SequenceLayout Draw(SequenceDb db, string? title, MermaidConfig config, double? cornerRadius)
 	{
 		var conf = _conf;
 		foreach (var actor in db.Actors)
@@ -298,7 +298,7 @@ internal sealed class SequenceLayoutStep
 			height + extraVertForTitle + extraHeightForNeoActors);
 		var titlePlace = title is null ? null : new SequenceTitlePlace(title, ((boundsStopX - boundsStartX) / 2) - (2 * conf.DiagramMarginX));
 		var parts = new SequenceLayoutParts(_notes, _blocks, _backgrounds, _drawnActivations, titlePlace);
-		return new SequenceLayout(width, height, viewBox, conf.Look, placed, boxPlaces, messagePlaces, parts, SequenceStyles.Styling(config, _palette)) { Conf = conf };
+		return new SequenceLayout(width, height, viewBox, conf.Look, placed, boxPlaces, messagePlaces, parts, SequenceStyles.Styling(config, _palette)) { Conf = conf, CornerRadius = cornerRadius };
 	}
 
 	/// <summary>The label <c>drawLoop</c> writes in the corner of the block a message ends.</summary>

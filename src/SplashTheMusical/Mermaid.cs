@@ -69,7 +69,7 @@ public sealed class Mermaid : IMermaid
 	/// </param>
 	/// <param name="looks">
 	/// The looks <see cref="MermaidOptions.Look"/> and <see cref="RenderOptions.Look"/> can name, besides
-	/// <see cref="MermaidJsLook.Default"/>. A look of the same name as an earlier one replaces it.
+	/// <see cref="CoreLooks"/>. A look of the same name as an earlier one replaces it.
 	/// </param>
 	/// <exception cref="ArgumentException">No look answers to <see cref="MermaidOptions.Look"/>.</exception>
 	public Mermaid(
@@ -100,7 +100,7 @@ public sealed class Mermaid : IMermaid
 		_themes = themes ?? MermaidThemes.Default;
 		var siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
-		foreach (var look in looks is null ? [MermaidJsLook.Default] : looks.Prepend(MermaidJsLook.Default))
+		foreach (var look in looks is null ? CoreLooks : CoreLooks.Concat(looks))
 		{
 			ArgumentNullException.ThrowIfNull(look, nameof(looks));
 			byName[look.Name] = new ResolvedLook(look, _themes, siteConfig);
@@ -110,6 +110,12 @@ public sealed class Mermaid : IMermaid
 		_look = LookFor(_options.Look, nameof(options));
 		_styleCache = styleCache ?? new MermaidStyleCache();
 	}
+
+	/// <summary>
+	/// The looks every instance knows: <see cref="MermaidJsLook.Default"/>, which draws when no look is named, and the
+	/// looks of <see cref="StmLook.All"/>.
+	/// </summary>
+	public static IReadOnlyList<IDiagramLook> CoreLooks { get; } = new ReadOnlyCollection<IDiagramLook>([MermaidJsLook.Default, .. StmLook.All]);
 
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
 	/// <remarks>One module per line, so types added in parallel do not change the same line.</remarks>

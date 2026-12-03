@@ -33,6 +33,7 @@ export default defineConfig({
 					items: [
 						{ text: 'Getting started', link: '/guide/getting-started' },
 						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+						{ text: 'Looks', link: '/guide/looks' },
 					],
 				},
 			],
