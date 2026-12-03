@@ -11,6 +11,7 @@ using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
+using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
@@ -187,6 +188,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			QuadrantFacts.Add(facts, quadrant, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
+		}
+		else if (document is RadarDocument radar)
+		{
+			RadarFacts.Add(facts, radar, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

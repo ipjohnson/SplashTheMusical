@@ -71,7 +71,8 @@ internal static class PieWriter
 		output.Append(written);
 	}
 
-	private static void WriteLabel(StringBuilder output, string label)
+	/// <summary>A langium <c>STRING</c> that reads back as <paramref name="label"/>, which the radar writer writes too.</summary>
+	internal static void WriteLabel(StringBuilder output, string label)
 	{
 		output.Append('"');
 		for (var i = 0; i < label.Length; i++)
@@ -202,7 +203,7 @@ internal static class PieWriter
 	}
 
 	/// <summary>Whether mermaid.js's rewrites of <paramref name="text"/> give it back.</summary>
-	private static bool Survives(string text)
+	internal static bool Survives(string text)
 	{
 		var prepared = new PooledList<char>(text.Length + 1);
 		var restored = new PooledList<char>(text.Length + 1);
