@@ -57,8 +57,9 @@ Reuse what is shared rather than copy it:
 - Rendering: `src/SplashTheMusical/Rendering/SvgWriter.cs`, `src/SplashTheMusical/Rendering/MermaidStylesheet.cs`,
   `src/SplashTheMusical/Rendering/CssDeclaration.cs` and the shape library in `src/SplashTheMusical/Rendering/Shapes`.
 - Layout: the dagre port in `src/SplashTheMusical.Layout/Dagre`, the curves in
-  `src/SplashTheMusical.Layout/Paths/CurveWriter.cs` and the markers in
-  `src/SplashTheMusical.Layout/Markers/EdgeMarkers.cs`. Types that compute positions in their renderer upstream, such
+  `src/SplashTheMusical.Layout/Paths/CurveWriter.cs`, the markers in
+  `src/SplashTheMusical.Layout/Markers/EdgeMarkers.cs` and d3-hierarchy's treemap in
+  `src/SplashTheMusical.Layout/Treemaps`. Types that compute positions in their renderer upstream, such
   as pie or gantt, port that arithmetic into their layout step and use no engine.
 
 ## Both SVG outputs and every look

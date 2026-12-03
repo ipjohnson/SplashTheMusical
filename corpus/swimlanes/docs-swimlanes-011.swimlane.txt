@@ -1,0 +1,60 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27ad3133a24aae1a
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Delivery		group			8
+node	Review		group			8
+node	Intake		group			8
+node	collect	Intake		152	45	15
+node	validate	Intake		152	45	15
+node	review	Review		152	45	15
+node	decide	Review		171	171	15
+node	schedule	Delivery		152	45	15
+node	complete	Delivery		152	45	15
+node	edge-label-decide-schedule-L_decide_schedule_0	Delivery	edge-label,dummy	22.84375	21
+node	edge-label-decide-collect-L_decide_collect_0	Intake	edge-label,dummy	17.90625	21
+edge	L_collect_validate_0	collect	validate
+edge	L_validate_review_0	validate	review
+edge	L_review_decide_0	review	decide
+edge	L_decide_schedule_0	decide	schedule		edge-label-decide-schedule-L_decide_schedule_0
+edge	L_schedule_complete_0	schedule	complete
+edge	L_decide_collect_0	decide	collect		edge-label-decide-collect-L_decide_collect_0
+edge	L_decide_schedule_0-to-label	decide	edge-label-decide-schedule-L_decide_schedule_0	layout-only
+edge	L_decide_schedule_0-from-label	edge-label-decide-schedule-L_decide_schedule_0	schedule	layout-only
+edge	L_decide_collect_0-to-label	decide	edge-label-decide-collect-L_decide_collect_0	layout-only
+edge	L_decide_collect_0-from-label	edge-label-decide-collect-L_decide_collect_0	collect	layout-only
+placed	Delivery	311.5	254.5	397.6875	581
+placed	Review	-22.84375	254.5	271	581
+placed	Intake	-284.34375	254.5	252	581
+placed	collect	-284.34375	22.5	152	45
+placed	validate	-284.34375	170.5	152	45
+placed	review	-22.84375	170.5	152	45
+placed	decide	-22.84375	328.5	171	171
+placed	schedule	311.5	328.5	152	45
+placed	complete	311.5	486.5	152	45
+placed	edge-label-decide-schedule-L_decide_schedule_0	174.078125	328.5	22.84375	21
+placed	edge-label-decide-collect-L_decide_collect_0	-284.34375	96.5	17.90625	21
+route	L_collect_validate_0	-284.34375,45 -284.34375,148
+route	L_validate_review_0	-208.34375,170.5 -98.84375,170.5
+route	L_review_decide_0	-22.84375,193 -22.84375,243
+route	L_decide_schedule_0	62.65625,328.5 235.5,328.5
+route	L_schedule_complete_0	311.5,351 311.5,464
+route	L_decide_collect_0	-108.34375,328.5 -108.34375,328.5 -380.34375,328.5 -380.34375,22.5 -360.34375,22.5 -360.34375,22.5
+result
+place	Delivery	311.5	254.5	397.6875	581
+place	Review	-22.84375	254.5	271	581
+place	Intake	-284.34375	254.5	252	581
+place	collect	-284.34375	22.5	152	45
+place	validate	-284.34375	170.5	152	45
+place	review	-22.84375	170.5	152	45
+place	decide	-22.84375	328.5	171	171
+place	schedule	311.5	328.5	152	45
+place	complete	311.5	486.5	152	45
+place	edge-label-decide-schedule-L_decide_schedule_0	149.078125	328.5	22.84375	21
+place	edge-label-decide-collect-L_decide_collect_0	-244.34375	328.5	17.90625	21
