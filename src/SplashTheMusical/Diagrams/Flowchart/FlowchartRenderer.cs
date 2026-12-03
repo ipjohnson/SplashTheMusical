@@ -484,7 +484,7 @@ internal static class FlowchartRenderer
 		svg.StartElement("g");
 		svg.WriteAttribute("class", WithStyleClass(cluster.Classes, cluster.StyleClass));
 		svg.WriteAttribute("id", $"{svgId}-{cluster.DomId}");
-		if (cluster.Shape is "rect" or "roundedWithTitle")
+		if (cluster.Shape is "rect" or "roundedWithTitle" or "swimlane")
 		{
 			svg.WriteAttribute("data-id", cluster.Id);
 		}
@@ -497,6 +497,13 @@ internal static class FlowchartRenderer
 		if (cluster.ColorId is { } colorId)
 		{
 			svg.WriteAttribute("data-color-id", colorId);
+		}
+
+		if (cluster.Shape == "swimlane")
+		{
+			WriteLane(svg, cluster, style);
+			svg.EndElement();
+			return;
 		}
 
 		if (cluster.Shape != "rect")
@@ -520,6 +527,53 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
 		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	/// <summary>
+	/// <c>clusters/swimlane.js</c>'s lane: the body, unfilled, then the title band filled with the cluster colour, and
+	/// the title, turned a quarter to the left in a left to right lane.
+	/// </summary>
+	private static void WriteLane(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style)
+	{
+		if (cluster.LaneBody is { } body)
+		{
+			svg.StartElement("rect");
+			svg.WriteAttribute("class", "swimlane-body");
+			svg.WriteAttribute("x", body.X);
+			svg.WriteAttribute("y", body.Y);
+			svg.WriteAttribute("width", body.Width);
+			svg.WriteAttribute("height", body.Height);
+			svg.WriteAttribute("fill", "none");
+			Paint(svg, "stroke", style.ClusterStroke);
+			svg.EndElement();
+		}
+
+		if (cluster.LaneTitle is { } title)
+		{
+			svg.StartElement("rect");
+			svg.WriteAttribute("class", "swimlane-title");
+			svg.WriteAttribute("x", title.X);
+			svg.WriteAttribute("y", title.Y);
+			svg.WriteAttribute("width", title.Width);
+			svg.WriteAttribute("height", title.Height);
+			Paint(svg, "fill", style.ClusterFill);
+			Paint(svg, "stroke", style.ClusterStroke);
+			svg.EndElement();
+		}
+
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "cluster-label swimlane-label");
+		if (cluster.LabelTurned)
+		{
+			svg.WriteAttribute("transform", $"translate({cluster.LabelX}, {cluster.LabelY}) rotate(-90) translate({-cluster.Label.Width / 2}, {-cluster.Label.Height / 2})");
+		}
+		else
+		{
+			svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
+		}
+
+		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
 	}
 

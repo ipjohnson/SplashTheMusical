@@ -60,6 +60,7 @@ internal sealed class ElkStageCase
 			&& Elk.Edges.TryGetValue(p.Edge.Id, out var points)
 			&& points.Count >= 2)];
 		CentreLabels = ReadCentreLabels();
+		BlankCentreLabels = ReadCentreLabels(blank: true);
 		EndLabels = ReadEndLabels();
 		Components = ReadComponents();
 		ElkComponents = Components is { } components
@@ -105,6 +106,12 @@ internal sealed class ElkStageCase
 
 	/// <summary>ELK's box of each sized centre label of an edge that is not a self loop, in the root's coordinates.</summary>
 	public IReadOnlyDictionary<string, LayoutBox> CentreLabels { get; }
+
+	/// <summary>
+	/// ELK's box, of size 0, of each centre label whose text is white space, which takes a layer as a sized one does. No
+	/// measure scores them.
+	/// </summary>
+	public IReadOnlyDictionary<string, LayoutBox> BlankCentreLabels { get; }
 
 	/// <summary>
 	/// ELK's box of each sized head or tail label of an edge that is not a self loop, in the root's coordinates, with the
@@ -205,8 +212,15 @@ internal sealed class ElkStageCase
 		return reversed;
 	}
 
-	private Dictionary<string, LayoutBox> ReadCentreLabels()
+	/// <param name="blank">
+	/// Whether to read the centre labels of size 0 whose text is white space, which ELK lays out, rather than the sized ones.
+	/// </param>
+	private Dictionary<string, LayoutBox> ReadCentreLabels(bool blank = false)
 	{
+		var blankText = Record.Input.Labels
+			.Where(l => l.OwnerKind == "edge" && l.Index == 0 && ElkLayeredInput.IsBlank(l.Text))
+			.Select(l => l.Owner)
+			.ToHashSet(StringComparer.Ordinal);
 		var placements = Record.Output.Labels.Where(l => l.OwnerKind == "edge" && l.Index == 0).ToDictionary(l => l.Owner, StringComparer.Ordinal);
 		var centre = Record.Input.Options
 			.Where(o => o.OwnerKind == "edge-label" && o.Key == "edgeLabels.placement" && o.Value == "CENTER" && o.LabelIndex == 0)
@@ -216,7 +230,8 @@ internal sealed class ElkStageCase
 		var labels = new Dictionary<string, LayoutBox>(StringComparer.Ordinal);
 		foreach (var edge in Graph.Edges)
 		{
-			if (edge.LabelWidth <= 0 || edge.Source == edge.Target || !centre.Contains(edge.Id) || !placements.TryGetValue(edge.Id, out var placed) || !Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
+			var laid = blank ? edge.LabelWidth <= 0 && blankText.Contains(edge.Id) : edge.LabelWidth > 0;
+			if (!laid || edge.Source == edge.Target || !centre.Contains(edge.Id) || !placements.TryGetValue(edge.Id, out var placed) || !Elk.Edges.TryGetValue(edge.Id, out var points) || points.Count < 2)
 			{
 				continue;
 			}

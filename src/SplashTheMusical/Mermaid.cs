@@ -12,11 +12,14 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Kanban;
+using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
+using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Treemap;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
@@ -141,6 +144,10 @@ public sealed class Mermaid : IMermaid
 			new XyChartModule(),
 			new GanttModule(),
 			new QuadrantModule(),
+			new FlowchartModule(FlowchartModule.Swimlane),
+			new TreemapModule(),
+			new SankeyModule(),
+			new MindmapModule(),
 			new KanbanModule(),
 		]);
 

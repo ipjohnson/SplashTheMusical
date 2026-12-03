@@ -8,11 +8,13 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
 /// The flowchart of <c>packages/mermaid/src/diagrams/flowchart</c>, under the detector id <c>flowchart-v2</c> for
-/// <c>graph</c> and <c>flowchart</c>, or <c>flowchart-elk</c> for <c>flowchart-elk</c>. The parser is
-/// <see cref="FlowchartParser"/> and the writer <see cref="FlowchartWriter"/>. The layout is mermaid.js's ELK renderer,
-/// <see cref="Flowchart.FlowchartElk"/> on the layered engine, its dagre renderer, <see cref="FlowchartDagre"/>, or a
-/// host's <see cref="ILayoutEngine"/>, as <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and
-/// <see cref="FlowchartRenderer"/> draws it.
+/// <c>graph</c> and <c>flowchart</c>, <c>flowchart-elk</c> for <c>flowchart-elk</c>, or <c>swimlane</c> for
+/// <c>swimlane-beta</c>, which <c>packages/mermaid/src/diagrams/swimlanes/swimlanesDiagram.ts</c> builds from the
+/// flowchart's parser, db and renderer. The parser is <see cref="FlowchartParser"/> and the writer
+/// <see cref="FlowchartWriter"/>. The layout is mermaid.js's ELK renderer, <see cref="Flowchart.FlowchartElk"/> on the
+/// layered engine, its dagre renderer, <see cref="FlowchartDagre"/>, or a host's <see cref="ILayoutEngine"/>, as
+/// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
+/// The <c>layout</c> <c>swimlane</c>, a swimlane diagram's default, is drawn by <see cref="Swimlane.SwimlaneDrawing"/>.
 /// </summary>
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -22,13 +24,14 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 	public const string FlowchartV2 = "flowchart-v2";
 	public const string FlowchartElk = "flowchart-elk";
+	public const string Swimlane = "swimlane";
 
-	/// <param name="diagramType"><see cref="FlowchartV2"/> or <see cref="FlowchartElk"/>.</param>
+	/// <param name="diagramType"><see cref="FlowchartV2"/>, <see cref="FlowchartElk"/> or <see cref="Swimlane"/>.</param>
 	public FlowchartModule(string diagramType = FlowchartV2)
 	{
-		if (diagramType is not FlowchartV2 and not FlowchartElk)
+		if (diagramType is not FlowchartV2 and not FlowchartElk and not Swimlane)
 		{
-			throw new ArgumentException($"A flowchart module's type is {FlowchartV2} or {FlowchartElk}, not '{diagramType}'.", nameof(diagramType));
+			throw new ArgumentException($"A flowchart module's type is {FlowchartV2}, {FlowchartElk} or {Swimlane}, not '{diagramType}'.", nameof(diagramType));
 		}
 
 		DiagramType = diagramType;
@@ -36,11 +39,19 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 	public override string DiagramType { get; }
 
-	/// <summary>mermaid.js's detectors: <c>/^\s*flowchart-elk/</c>, and <c>/^\s*(flowchart|graph)/</c> for <c>flowchart-v2</c>.</summary>
+	/// <summary>
+	/// mermaid.js's detectors: <c>/^\s*flowchart-elk/</c>, <c>/^\s*swimlane-beta\b/</c> for <c>swimlane</c>, and
+	/// <c>/^\s*(flowchart|graph)/</c> for <c>flowchart-v2</c>.
+	/// </summary>
 	public override bool Detect(ReadOnlySpan<char> text) =>
-		text.StartsWith(FlowchartElk, StringComparison.Ordinal)
-			? DiagramType == FlowchartElk
-			: DiagramType == FlowchartV2 && (text.StartsWith("flowchart", StringComparison.Ordinal) || text.StartsWith("graph", StringComparison.Ordinal));
+		text.StartsWith(FlowchartElk, StringComparison.Ordinal) ? DiagramType == FlowchartElk
+		: IsSwimlaneKeyword(text) ? DiagramType == Swimlane
+		: DiagramType == FlowchartV2 && (text.StartsWith("flowchart", StringComparison.Ordinal) || text.StartsWith("graph", StringComparison.Ordinal));
+
+	/// <summary><c>swimlane-beta\b</c>.</summary>
+	private static bool IsSwimlaneKeyword(ReadOnlySpan<char> text) =>
+		text.StartsWith(FlowchartDocument.SwimlaneKeyword, StringComparison.Ordinal)
+		&& (text.Length == FlowchartDocument.SwimlaneKeyword.Length || !(char.IsAsciiLetterOrDigit(text[FlowchartDocument.SwimlaneKeyword.Length]) || text[FlowchartDocument.SwimlaneKeyword.Length] == '_'));
 
 	public override FlowchartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
@@ -54,7 +65,8 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	/// <c>flowRenderer-v3-unified.ts</c>'s <c>draw</c>: the layout data of the document, laid out with the engine
 	/// <see cref="GraphLayoutChoice"/> picks for the <c>layout</c> config and drawn, then <c>insertTitle</c> and
 	/// <c>setupViewPortForSVG</c>, which pads the drawing's box by <c>flowchart.diagramPadding</c> for the viewBox.
-	/// <c>flowchart-elk</c>'s detector sets <c>layout</c> to <c>elk</c>.
+	/// <c>flowchart-elk</c>'s detector sets <c>layout</c> to <c>elk</c>. mermaid.js's <c>swimlane</c> layout throws on
+	/// an edge that starts and ends on the same node or subgraph, so with that layout such a diagram is refused.
 	/// </summary>
 	public override FlowchartLayout Layout(FlowchartDocument document, DiagramRenderContext context)
 	{
@@ -64,6 +76,17 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		if (GraphLayoutChoice.HostEngine(layout, context) is { } host)
 		{
 			return LayoutWithHost(document, context, host);
+		}
+
+		if (layout == Swimlane && document.Edges.Exists(e => e.Start == e.End))
+		{
+			// The router skips self loops, and a later step reads their points.
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "Cannot read properties of undefined (reading 'filter')", 0, 0));
+		}
+
+		if (layout == Swimlane)
+		{
+			return LayoutWithSwimlane(document, context);
 		}
 
 		var engine = GraphDrawing.Choose(layout, context);
@@ -113,6 +136,21 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var graph = new FlowchartElk(measure).Input(nodes, edges, direction, config);
 		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		var root = Flowchart.FlowchartElk.Draw(graph, elk(graph), painter, config);
+		return Finish(document, context, measure, root, []);
+	}
+
+	/// <summary><c>draw</c> with mermaid.js's <c>swimlane</c> layout, which <see cref="Swimlane.SwimlaneDrawing"/> lays out and paints.</summary>
+	private FlowchartLayout LayoutWithSwimlane(FlowchartDocument document, DiagramRenderContext context)
+	{
+		var flowchart = context.Config.Flowchart;
+		var (measure, nodes, edges, direction) = Data(document, context);
+		if (GraphDrawing.HasParentCycle(nodes))
+		{
+			return LayoutWithDagre(document, context);
+		}
+
+		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
+		var root = Diagrams.Swimlane.SwimlaneDrawing.Draw(nodes, edges, direction, context.Config, measure, painter, context.Checkpoint);
 		return Finish(document, context, measure, root, []);
 	}
 

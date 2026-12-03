@@ -1,0 +1,55 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1af2cf7aee6d68a1
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Complete		group			8
+node	Review		group			8
+node	Intake		group			8
+node	start	Intake		171.2268829345703	45	15
+node	task	Intake		152	45	15
+node	fix	Intake		152	45	15
+node	decision	Review		171	171	15
+node	done	Complete		71.51148223876953	71.51148223876953	15
+node	edge-label-decision-done-L_decision_done_0	Complete	edge-label,dummy	22.84375	21
+node	edge-label-decision-fix-L_decision_fix_0	Intake	edge-label,dummy	17.90625	21
+edge	L_start_task_0	start	task
+edge	L_task_decision_0	task	decision
+edge	L_decision_done_0	decision	done		edge-label-decision-done-L_decision_done_0
+edge	L_decision_fix_0	decision	fix		edge-label-decision-fix-L_decision_fix_0
+edge	L_fix_task_0	fix	task
+edge	L_decision_done_0-to-label	decision	edge-label-decision-done-L_decision_done_0	layout-only
+edge	L_decision_done_0-from-label	edge-label-decision-done-L_decision_done_0	done	layout-only
+edge	L_decision_fix_0-to-label	decision	edge-label-decision-fix-L_decision_fix_0	layout-only
+edge	L_decision_fix_0-from-label	edge-label-decision-fix-L_decision_fix_0	fix	layout-only
+placed	Complete	354.3347044177358	522.0215263366699	899.8962917700419	229.89429473876953
+placed	Review	354.3347044177358	255.56554985046387	899.8962917700419	303.0176582336426
+placed	Intake	354.3347044177358	22.77836036682129	899.8962917700419	162.55672073364258
+placed	start	36	0	171.2268829345703	45
+placed	task	361.3270099483625	0	152	45
+placed	fix	718.2828503027567	0	152	45
+placed	decision	361.3270099483625	271.11344146728516	171	171
+placed	done	361.3270099483625	565.2129325866699	71.51148223876953	71.51148223876953
+placed	edge-label-decision-done-L_decision_done_0	361.3270099483625	468.03531646728516	22.84375	21
+placed	edge-label-decision-fix-L_decision_fix_0	599.6938595135684	0	17.90625	21
+route	L_start_task_0	121.61344146728516,0 285.3270099483625,0
+route	L_task_decision_0	361.3270099483625,22.5 361.3270099483625,185.61344146728516
+route	L_decision_done_0	361.3270099483625,356.61344146728516 361.3270099483625,529.4571914672852
+route	L_decision_fix_0	446.8270099483625,271.11344146728516 446.8270099483625,271.11344146728516 718.2828503027567,271.11344146728516 718.2828503027567,22.5 718.2828503027567,22.5
+route	L_fix_task_0	642.2828503027567,0 437.3270099483625,0
+result
+place	Complete	354.3347044177358	522.0215263366699	899.8962917700419	229.89429473876953
+place	Review	354.3347044177358	255.56554985046387	899.8962917700419	303.0176582336426
+place	Intake	354.3347044177358	22.77836036682129	899.8962917700419	162.55672073364258
+place	start	36	0	171.2268829345703	45
+place	task	361.3270099483625	0	152	45
+place	fix	718.2828503027567	0	152	45
+place	decision	361.3270099483625	271.11344146728516	171	171
+place	done	361.3270099483625	565.2129325866699	71.51148223876953	71.51148223876953
+place	edge-label-decision-done-L_decision_done_0	361.3270099483625	443.03531646728516	22.84375	21
+place	edge-label-decision-fix-L_decision_fix_0	718.2828503027567	146.80672073364258	17.90625	21

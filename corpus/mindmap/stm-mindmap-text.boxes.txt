@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 174d8f9bff9cc1e6
+box	edge	root / ::not a class	92.66	141.678	130.309	7.934
+box	edge	root / Two lines	220.263	165.275	14.961	81.218
+box	edge	root / bold text	249.965	159.492	74.262	55.401
+box	edge	root / entity " code	150.357	92.01	75.112	50.181
+box	edge	root / label %% is not a comment here	252.935	150.973	192.93	5.786
+box	edge	root / line break	240.484	58.783	13.238	76.957
+box	edge	root / mindmapping	251.524	100.394	93.383	43.764
+box	edge	root / trailing space	129.013	157.033	95.415	45.963
+box	node	root	204.153	133.523	67.578	34
+box	node	root / ::not a class	15	123.766	125.375	34
+box	node	root / Two lines	181.092	227.245	72.906	68
+box	node	root / bold text	284.25	201.862	104	44
+box	node	root / entity " code	74.126	66.678	127.516	34
+box	node	root / label %% is not a comment here	340.858	128.209	240	58
+box	node	root / line break	216.249	15	80.031	58
+box	node	root / mindmapping	290.459	77.029	136.063	34
+box	node	root / trailing space	48.359	192.505	134.281	34
+canvas	5	5	585.858	300.245
+font	Liberation Sans	222

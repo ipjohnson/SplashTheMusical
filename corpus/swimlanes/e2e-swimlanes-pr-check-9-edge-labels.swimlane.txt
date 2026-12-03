@@ -1,0 +1,29 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2dbdf6941d571f5
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Dep1		group			8
+node	Start	Dep1		152	45	15
+node	Process1	Dep1		152	45	15
+node	edge-label-Start-Process1-L_Start_Process1_0	Dep1	edge-label,dummy	22.84375	21
+edge	L_Start_Process1_0	Start	Process1		edge-label-Start-Process1-L_Start_Process1_0
+edge	L_Process1_Start_0	Process1	Start
+edge	L_Start_Process1_0-to-label	Start	edge-label-Start-Process1-L_Start_Process1_0	layout-only
+edge	L_Start_Process1_0-from-label	edge-label-Start-Process1-L_Start_Process1_0	Process1	layout-only
+placed	Dep1	302.1329861111111	0	776.2659722222222	117
+placed	Start	36	0	152	45
+placed	Process1	604.2659722222222	0	152	45
+placed	edge-label-Start-Process1-L_Start_Process1_0	320.1329861111111	0	22.84375	21
+route	L_Start_Process1_0	112,0 528.2659722222222,0
+route	L_Process1_Start_0	528.2659722222222,13.5 112,13.5
+result
+place	Dep1	302.1329861111111	0	776.2659722222222	117
+place	Start	36	0	152	45
+place	Process1	604.2659722222222	0	152	45
+place	edge-label-Start-Process1-L_Start_Process1_0	320.1329861111111	0	22.84375	21
