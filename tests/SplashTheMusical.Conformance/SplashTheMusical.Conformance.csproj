@@ -24,6 +24,7 @@
     <Compile Include="../SplashTheMusical.Tests/Looks/TestLook.cs" Link="Looks/TestLook.cs" />
     <Compile Include="../SplashTheMusical.Tests/Looks/LookCases.cs" Link="Looks/LookCases.cs" />
     <Compile Include="../SplashTheMusical.Tests/Looks/LookSpread.cs" Link="Looks/LookSpread.cs" />
+    <Compile Include="../SplashTheMusical.Tests/Looks/SchemeCases.cs" Link="Looks/SchemeCases.cs" />
     <!-- The mermaid.js look with compact output, which StmSvgs writes for mise run same-picture-compact. -->
     <Compile Include="../SplashTheMusical.Tests/Looks/CompactLook.cs" Link="Looks/CompactLook.cs" />
   </ItemGroup>

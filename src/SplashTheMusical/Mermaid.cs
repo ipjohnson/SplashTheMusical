@@ -42,6 +42,8 @@ public sealed class Mermaid : IMermaid
 	private readonly MermaidOptions _options;
 	private readonly FrozenDictionary<string, ResolvedLook> _looks;
 	private readonly ResolvedLook _look;
+	private readonly ResolvedLook?[] _schemes;
+	private readonly MermaidValue? _siteConfig;
 	private readonly FrozenDictionary<string, IDiagramModule> _modules;
 	private readonly IDiagramModule[] _addedModules;
 	private readonly ITextMeasurer _textMeasurer;
@@ -69,7 +71,8 @@ public sealed class Mermaid : IMermaid
 	/// </param>
 	/// <param name="looks">
 	/// The looks <see cref="MermaidOptions.Look"/> and <see cref="RenderOptions.Look"/> can name, besides
-	/// <see cref="CoreLooks"/>. A look of the same name as an earlier one replaces it.
+	/// <see cref="CoreLooks"/> and <see cref="ColorSchemeLook.BuiltIn"/>. A look of the same name as an earlier one or
+	/// a built-in scheme replaces it.
 	/// </param>
 	/// <exception cref="ArgumentException">No look answers to <see cref="MermaidOptions.Look"/>.</exception>
 	public Mermaid(
@@ -98,15 +101,16 @@ public sealed class Mermaid : IMermaid
 		_icons = icons ?? IconRegistry.Default;
 		_layoutEngines = layoutEngines is null ? [] : Array.AsReadOnly([.. layoutEngines]);
 		_themes = themes ?? MermaidThemes.Default;
-		var siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
+		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
 		foreach (var look in looks is null ? CoreLooks : CoreLooks.Concat(looks))
 		{
 			ArgumentNullException.ThrowIfNull(look, nameof(looks));
-			byName[look.Name] = new ResolvedLook(look, _themes, siteConfig);
+			byName[look.Name] = new ResolvedLook(look, _themes, _siteConfig);
 		}
 
 		_looks = byName.ToFrozenDictionary(StringComparer.Ordinal);
+		_schemes = new ResolvedLook?[ColorSchemeLook.BuiltInCount];
 		_look = LookFor(_options.Look, nameof(options));
 		_styleCache = styleCache ?? new MermaidStyleCache();
 	}
@@ -458,11 +462,29 @@ public sealed class Mermaid : IMermaid
 	private ResolvedLook LookFor(RenderOptions? options) =>
 		options?.Look is { } name ? LookFor(name, nameof(options)) : _look;
 
+	/// <summary>The look of the instance named <paramref name="name"/>, else the built-in scheme, resolved on first use.</summary>
 	/// <exception cref="ArgumentException">No look answers to <paramref name="name"/>.</exception>
-	private ResolvedLook LookFor(string? name, string parameter) =>
-		_looks.TryGetValue(name ?? MermaidJsLook.Default.Name, out var look)
-			? look
-			: throw new ArgumentException($"No look is named '{name}'.", parameter);
+	private ResolvedLook LookFor(string? name, string parameter)
+	{
+		if (_looks.TryGetValue(name ?? MermaidJsLook.Default.Name, out var look))
+		{
+			return look;
+		}
+
+		var index = name is null ? -1 : ColorSchemeLook.BuiltInIndex(name);
+		if (index < 0)
+		{
+			throw new ArgumentException($"No look is named '{name}'.", parameter);
+		}
+
+		if (Volatile.Read(ref _schemes[index]) is { } scheme)
+		{
+			return scheme;
+		}
+
+		var made = new ResolvedLook(ColorSchemeLook.BuiltIn[index], _themes, _siteConfig);
+		return Interlocked.CompareExchange(ref _schemes[index], made, null) ?? made;
+	}
 
 	/// <summary>The styles the options pass in when their key is <paramref name="key"/>, or the cache's.</summary>
 	private MermaidStyles Styles(MermaidStyleKey key, RenderOptions? options) =>

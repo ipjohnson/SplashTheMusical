@@ -261,6 +261,33 @@ sealed class CompactLook : IDiagramLook
 var mermaid = new Mermaid(new MermaidOptions { Look = "compact", Output = SvgOutput.Attributes }, looks: [new CompactLook()]);
 ```
 
+### Colour schemes
+
+`ColorSchemeLook` draws every diagram type in colours derived from a background and a foreground colour, and
+optionally an accent, a line and a muted colour. Label text has a contrast of at least 4.5 to 1 on its fill, and the
+classes `idle`, `active`, `done` and `blocked` get colours of the scheme. Give two colours:
+
+```csharp
+var brand = new ColorSchemeLook("brand", new ColorScheme("#fdfcf8", "#2b2b2b"));
+var mermaid = new Mermaid(new MermaidOptions { Look = "brand" }, looks: [brand]);
+```
+
+Or name one of the 15 built-in schemes, the palettes of Mermaider, which every `Mermaid` knows: `scheme-zinc-light`,
+`scheme-zinc-dark`, `scheme-tokyo-night`, `scheme-tokyo-night-storm`, `scheme-tokyo-night-light`,
+`scheme-catppuccin-mocha`, `scheme-catppuccin-latte`, `scheme-nord`, `scheme-nord-light`, `scheme-dracula`,
+`scheme-github-light`, `scheme-github-dark`, `scheme-solarized-light`, `scheme-solarized-dark` and `scheme-one-dark`.
+
+```csharp
+var mermaid = new Mermaid(new MermaidOptions { Look = "scheme-nord" });
+string dark = mermaid.RenderSvg(source);
+string light = mermaid.RenderSvg(source, new RenderOptions { Look = "scheme-nord-light" });
+```
+
+STM draws no background, so paint the scheme's `ColorScheme.Background` behind the SVG. `ColorSchemeLook.BuiltIn`
+gives the colours of each built-in scheme. A colour the scheme refuses, such as one
+that is not opaque, throws `ArgumentException` when the look is made. The scheme is a theme, so it works in both SVG
+outputs, and a site config or a diagram that names another `theme` draws in that theme.
+
 ## Layout engines
 
 mermaid's `layout` key names the engine of a flowchart, state, class, ER or requirement diagram. STM has `elk`, its

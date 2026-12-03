@@ -37,7 +37,7 @@ mise run flutter-probe-corpus  # draw STM's attribute output of the cases in too
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
-mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look and STM's own looks
+mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look, STM's own looks and colour schemes
 mise run look-sheets       # a sheet per look of STM's own beside mermaid.js, in Chromium and flutter_svg, in .artifacts/look-sheets/sheets; needs flutter on PATH
 mise run same-picture-compact [cases]  # fail when a case's output with the look option CompactOutput draws other than without it, in either output
 mise run flutter-probe-compact # draw the compact attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
@@ -209,6 +209,18 @@ lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute 
 in each look to `mise run same-picture-looks`, and writes each also with `CompactOutput` off, to `plain-svg` and
 `plain-attribute-svg`, which the task and CI's `l4` job hold the compact outputs to. `stm render --look <name>` names
 a look.
+
+`ColorSchemeLook` derives every colour from a public `ColorScheme`: a background, a foreground and an optional accent,
+line and muted colour, each checked by `SchemeColor.Parse` as a site config's theme variable is, and opaque.
+`SchemePalette` mixes the fills and moves the label colour and node outlines to a contrast of 4.5 to 1 on them,
+`ColorSchemeTheme` hands the variables `base` derives from to mermaid's `base` theme, and `StatusClasses` gives the
+classes `idle`, `active`, `done` and `blocked` of a scheme. `StmLook` colours its own from `StmLooks`.
+`ColorSchemeLook.BuiltIn` holds Mermaider's 15 palettes as `scheme-zinc-light` to `scheme-one-dark`, which every
+`Mermaid` resolves on first use after its own looks. `ColorSchemeLookTests` holds the contrast of each text and fill
+variable, the four classes apart, the colour checks, and two schemes and the mermaid.js look from one `Mermaid` in both
+outputs. `LookSvgsTests` also writes `SchemeCases`, a flowchart, sequence, state, ER, class and block diagram, in four
+built-in schemes and one of two colours. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md#colour-schemes)
+says what is left out.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
 of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an
