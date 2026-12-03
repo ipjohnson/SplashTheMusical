@@ -59,6 +59,22 @@ public class ElkEngineEntriesTests
 		}
 	}
 
+	/// <summary>
+	/// S5 on every flowchart and state recording, flat and nested, at the shares the step that placed nested graphs reached.
+	/// The cases it misses are listed under ipjohnson/SplashTheMusical#422.
+	/// </summary>
+	[Test]
+	public void PlacementOfFlowchartsAndStatesHoldsItsShare()
+	{
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.962, ["state"] = 0.929 };
+		foreach (var (type, target) in targets)
+		{
+			var part = Scored("S5").Where(o => o.Type == type).ToList();
+			Verify(() => part.Any(o => o.Nested));
+			Verify(Share(part) >= target, $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
 	[Test]
 	public void PortsOfFlatGraphsReachStepSevensTargets()
 	{

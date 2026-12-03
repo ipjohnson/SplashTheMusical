@@ -26,15 +26,15 @@ public class ElkDrawingTests
 	};
 
 	/// <summary>
-	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout, at rollout step 13.
-	/// Each only rises.
+	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout, at the step that put
+	/// the ports of crossed container borders into S5. Each only rises.
 	/// </summary>
 	private static readonly Dictionary<string, double> EngineL3Floors = new(StringComparer.Ordinal)
 	{
-		["flowchart"] = 0.804,
-		["state"] = 0.626,
-		["class"] = 0.799,
-		["er"] = 0.812,
+		["flowchart"] = 0.819,
+		["state"] = 0.635,
+		["class"] = 0.804,
+		["er"] = 0.814,
 		["requirement"] = 0.838,
 	};
 
