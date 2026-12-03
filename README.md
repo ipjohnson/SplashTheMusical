@@ -78,7 +78,7 @@ string svg = Mermaid.Default.RenderSvg(chart);
 
 ## How close it is to mermaid.js
 
-STM supports 14 diagram types. Each corpus case is compared at five levels: L0 accepts and refuses the same sources, L1
+STM supports 15 diagram types. Each corpus case is compared at five levels: L0 accepts and refuses the same sources, L1
 parses the same model, L2 draws the same elements, L3 places them in the same boxes within tolerance, and L4 compares
 the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts.
 
@@ -98,8 +98,10 @@ the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts
 | ER | 351 | 100% | 100% | 42.7% | 33.9% |
 | state | 285 | 87.0% | 86.3% | 13.3% | 3.9% |
 | requirement | 180 | 100% | 100% | 18.3% | 1.7% |
+| swimlane | 70 | 90.0% | 94.3% | 1.4% | 1.4% |
 
-The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. mermaid.js lays out
+The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. A swimlane is read
+and written as mermaid.js does, and is laid out with dagre until STM has mermaid.js's swimlane layout. mermaid.js lays out
 many of these cases with ELK. STM lays them out with its own layered engine, which reproduces ELK's layouts under
 [docs/layered-layout](docs/layered-layout/design.md), and with a port of dagre-d3-es for `layout: dagre`. The other diagram
 types of mermaid.js are in the corpus and not yet supported. The

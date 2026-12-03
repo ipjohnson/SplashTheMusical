@@ -6,7 +6,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { checkPinned } from './pinned.mjs'
-import { hookAddDirective, hookDagre, hookElk, hookGenerateId, hookPreprocess } from './dumps.mjs'
+import { hookAddDirective, hookDagre, hookElk, hookGenerateId, hookPreprocess, hookSwimlane } from './dumps.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const cases = path.join(root, 'cases')
@@ -292,6 +292,15 @@ test('the ELK hook wraps mermaid\'s elk.layout call once and refuses a bundle wi
 	assert.equal(hooked.split('globalThis.__oracleElk?.after(').length, 2)
 	assert.equal(hooked.length - code.length, 'globalThis.__oracleElk?.before(t);;globalThis.__oracleElk?.after(l)'.length)
 	assert.throws(() => hookElk(code.replace('"layoutCore"', '"core"')), /found 0 times in mermaid\.min\.js/)
+})
+
+test('the swimlane hook adds each recorder call once and refuses a bundle without the layout core', () => {
+	const code = fs.readFileSync(path.join(root, 'node_modules', 'mermaid', 'dist', 'mermaid.min.js'), 'utf8')
+	const hooked = hookSwimlane(code)
+	for (const call of ['before', 'placed', 'routed', 'after'])
+		assert.equal(hooked.split(`globalThis.__oracleSwimlane?.${call}(`).length, 2, call)
+	assert.throws(() => hookSwimlane(code.replace('"runSwimlaneLayoutCore"', '"core"')), /found 0 times in mermaid\.min\.js/)
+	assert.throws(() => hookSwimlane(code.replace('"finalizeRenderedEdges"', '"finalize"')), /found 0 times in mermaid\.min\.js/)
 })
 
 test('the preprocess hook exposes preprocessDiagram once and refuses a bundle without it', () => {

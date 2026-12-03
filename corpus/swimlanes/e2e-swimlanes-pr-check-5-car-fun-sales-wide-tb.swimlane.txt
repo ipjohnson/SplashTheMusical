@@ -1,0 +1,106 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 87417851e9b63c15
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Legal		group			8
+node	Constr		group			8
+node	Sales		group			8
+node	Fun		group			8
+node	Car		group			8
+node	A	Car		152	45	15
+node	B	Sales		152	45	15
+node	C	Constr		152	45	15
+node	D	Constr		152	45	15
+node	E	Constr		152	45	15
+node	F	Fun		152	45	15
+node	G	Fun		152	45	15
+node	H	Constr		152	45	15
+node	I	Legal		152	45	15
+node	J	Legal		152	276	15
+node	K	Legal		152	45	15
+node	L	Constr		152	45	15
+node	M	Sales		152	45	15
+node	N	Constr		152	45	15
+node	edge-label-I-J-L_I_J_0	Legal	edge-label,dummy	120	84
+node	edge-label-I-K-L_I_K_0	Legal	edge-label,dummy	17.90625	21
+edge	L_A_B_0	A	B
+edge	L_B_C_0	B	C
+edge	L_C_D_0	C	D
+edge	L_D_E_0	D	E
+edge	L_E_F_0	E	F
+edge	L_F_G_0	F	G
+edge	L_D_H_0	D	H
+edge	L_H_I_0	H	I
+edge	L_I_J_0	I	J		edge-label-I-J-L_I_J_0
+edge	L_J_E_0	J	E
+edge	L_I_K_0	I	K		edge-label-I-K-L_I_K_0
+edge	L_K_L_0	K	L
+edge	L_L_M_0	L	M
+edge	L_L_N_0	L	N
+edge	L_I_J_0-to-label	I	edge-label-I-J-L_I_J_0	layout-only
+edge	L_I_J_0-from-label	edge-label-I-J-L_I_J_0	J	layout-only
+edge	L_I_K_0-to-label	I	edge-label-I-K-L_I_K_0	layout-only
+edge	L_I_K_0-from-label	edge-label-I-K-L_I_K_0	K	layout-only
+placed	Legal	554	433.5	287.90625	939
+placed	Constr	284.046875	433.5	252	939
+placed	Sales	32.046875	433.5	252	939
+placed	Fun	-219.953125	433.5	252	939
+placed	Car	-471.953125	433.5	252	939
+placed	A	-471.953125	22.5	152	45
+placed	B	32.046875	22.5	152	45
+placed	C	284.046875	22.5	152	45
+placed	D	284.046875	117.5	152	45
+placed	E	284.046875	539	152	45
+placed	F	-219.953125	539	152	45
+placed	G	-219.953125	749.5	152	45
+placed	H	284.046875	212.5	152	45
+placed	I	554	212.5	152	45
+placed	J	554	539	152	276
+placed	K	554	749.5	152	45
+placed	L	284.046875	749.5	152	45
+placed	M	32.046875	749.5	152	45
+placed	N	284.046875	844.5	152	45
+placed	edge-label-I-J-L_I_J_0	494.5234375	318	120	84
+placed	edge-label-I-K-L_I_K_0	613.4765625	318	17.90625	21
+route	L_A_B_0	-395.953125,22.5 -43.953125,22.5
+route	L_B_C_0	108.046875,22.5 208.046875,22.5
+route	L_C_D_0	284.046875,45 284.046875,95
+route	L_D_E_0	284.046875,140 284.046875,140 284.046875,160 185.046875,160 185.046875,258 284.046875,258 284.046875,516.5 284.046875,516.5
+route	L_E_F_0	208.046875,539 -143.953125,539
+route	L_F_G_0	-219.953125,561.5 -219.953125,727
+route	L_D_H_0	288.046875,140 288.046875,190
+route	L_H_I_0	360.046875,212.5 478,212.5
+route	L_I_J_0	554,235 554,401
+route	L_J_E_0	478,539 360.046875,539
+route	L_I_K_0	630,212.5 630,212.5 650,212.5 650,707 554,707 554,727 554,727
+route	L_K_L_0	478,749.5 360.046875,749.5
+route	L_L_M_0	208.046875,749.5 108.046875,749.5
+route	L_L_N_0	284.046875,772 284.046875,822
+result
+place	Legal	554	433.5	287.90625	939
+place	Constr	284.046875	433.5	252	939
+place	Sales	32.046875	433.5	252	939
+place	Fun	-219.953125	433.5	252	939
+place	Car	-471.953125	433.5	252	939
+place	A	-471.953125	22.5	152	45
+place	B	32.046875	22.5	152	45
+place	C	284.046875	22.5	152	45
+place	D	284.046875	117.5	152	45
+place	E	284.046875	539	152	45
+place	F	-219.953125	539	152	45
+place	G	-219.953125	749.5	152	45
+place	H	284.046875	212.5	152	45
+place	I	554	212.5	152	45
+place	J	554	539	152	276
+place	K	554	749.5	152	45
+place	L	284.046875	749.5	152	45
+place	M	32.046875	749.5	152	45
+place	N	284.046875	844.5	152	45
+place	edge-label-I-J-L_I_J_0	554	318	120	84
+place	edge-label-I-K-L_I_K_0	650	459.75	17.90625	21
