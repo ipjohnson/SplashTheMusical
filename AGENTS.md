@@ -44,6 +44,7 @@ mise run flutter-probe-compact # draw the compact attribute output of the cases 
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
+mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run conformance-aot   # run the conformance tests under JIT and native AOT, and fail when their corpus results or attribute outputs differ
 mise run fuzz-crash [sources] [seed]  # fail on a crash or missed deadline of 100,000 mutated sources per type, finds in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # minimized sources STM and mermaid.js differ on, written to .artifacts/fuzz/differential
@@ -474,6 +475,14 @@ as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
 `corpus/curves.txt` and `corpus/markers.txt`.
+
+`src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
+`SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts
+with `JsSort`, and throws `SankeyException` with d3-sankey's message on a circular link. `SankeyCorpusTests` in
+`tests/SplashTheMusical.Conformance` reads each accepted sankey case's records and config as mermaid does and compares
+the node and flow boxes with the oracle's within 0.01. `SankeyLayoutTests` in `tests/SplashTheMusical.Tests/Layout`
+compares every value with d3-sankey's own layouts in `Fixtures/Sankey/layouts.txt`, which `mise run sankey-fixture`
+rewrites from the oracle's d3-sankey.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a
