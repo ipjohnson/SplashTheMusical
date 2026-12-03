@@ -19,10 +19,10 @@ internal sealed class ResolvedLook
 		Look = look;
 		Themes = look.Themes is { } own ? new LookThemes(own, themes) : themes;
 		ConfigDefaults = look.ConfigDefaults;
-		Rules = look as ILookRules ?? MermaidJsLook.Default;
+		Rules = look as ILookRules;
 		Options = look.Options ?? LookOptions.Default;
 		_classes = [.. (look.Classes ?? []).Select(c => new StyleClass(c.Name, c.Styles ?? [], c.TextStyles ?? []))];
-		Site = new ConfigSite(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes);
+		Site = new ConfigSite(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes, Rules);
 	}
 
 	public IDiagramLook Look { get; }
@@ -32,7 +32,8 @@ internal sealed class ResolvedLook
 
 	public MermaidValue? ConfigDefaults { get; }
 
-	public ILookRules Rules { get; }
+	/// <summary>The rules a look of the core adds to mermaid.js's stylesheet, or <c>null</c>.</summary>
+	public ILookRules? Rules { get; }
 
 	public LookOptions Options { get; }
 
@@ -40,7 +41,7 @@ internal sealed class ResolvedLook
 	public ConfigSite Site { get; }
 
 	/// <summary>A site config of one call with the look's config defaults under it.</summary>
-	public ConfigSite SiteOf(MermaidValue? siteConfig) => new(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes);
+	public ConfigSite SiteOf(MermaidValue? siteConfig) => new(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes, Rules);
 
 	/// <summary>The diagram's classes, after the look's classes the diagram does not define.</summary>
 	public IReadOnlyList<StyleClass> Classes(IReadOnlyList<StyleClass> diagram)

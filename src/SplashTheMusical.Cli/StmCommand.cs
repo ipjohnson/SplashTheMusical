@@ -8,7 +8,7 @@ namespace SplashTheMusical.Cli;
 public static class StmCommand
 {
 	public const string Usage = """
-		usage: stm render [input] [-o output] [--theme name] [--config file] [--attributes]
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes]
 		       stm parse [input]
 		       stm format [input] [-o output]
 		       stm version
@@ -19,6 +19,7 @@ public static class StmCommand
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file, or stdin when it is missing or -. Output goes to stdout unless -o names a file.
+		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft or soft-dark.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg.
@@ -86,10 +87,17 @@ public static class StmCommand
 			site = config;
 		}
 
+		if (options.Look is { } look && !Mermaid.CoreLooks.Any(l => l.Name == look))
+		{
+			stderr.Write($"stm: no look is named '{look}'\n");
+			return 1;
+		}
+
 		var source = options.Input is null or "-" ? stdin().ReadToEnd() : File.ReadAllText(options.Input, Utf8);
 		var mermaid = new Mermaid(new MermaidOptions
 		{
 			SiteConfig = site,
+			Look = options.Look,
 			Output = options.Attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 		});
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
@@ -183,11 +191,11 @@ public static class StmCommand
 		return 2;
 	}
 
-	private sealed record Options(string? Input, string? Output, string? Theme, string? Config, bool Attributes)
+	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes)
 	{
 		public static Options? Parse(string command, IReadOnlyList<string> args, out string? error)
 		{
-			string? input = null, output = null, theme = null, config = null;
+			string? input = null, output = null, look = null, theme = null, config = null;
 			var attributes = false;
 			error = null;
 			for (var i = 1; i < args.Count && error is null; i++)
@@ -197,6 +205,9 @@ public static class StmCommand
 				{
 					case "-o" or "--output" when command != "parse":
 						error = Next(args, ref i, ref output);
+						break;
+					case "--look" when command == "render":
+						error = Next(args, ref i, ref look);
 						break;
 					case "--theme" when command == "render":
 						error = Next(args, ref i, ref theme);
@@ -218,7 +229,7 @@ public static class StmCommand
 				}
 			}
 
-			return error is null ? new Options(input, output, theme, config, attributes) : null;
+			return error is null ? new Options(input, output, look, theme, config, attributes) : null;
 		}
 
 		// The value after the option at i, or the error when it is missing or the option was given before.

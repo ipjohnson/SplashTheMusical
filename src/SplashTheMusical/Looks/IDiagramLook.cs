@@ -87,4 +87,19 @@ public sealed record LookOptions
 	/// The stylesheet is the same. Default: <c>false</c>, which writes what mermaid.js writes.
 	/// </summary>
 	public bool CompactOutput { get; init; }
+
+	/// <summary>
+	/// The corner radius of the outlines mermaid.js draws as square rects: a node's square rect in a flowchart, state,
+	/// class, ER, requirement or block diagram, a group's frame, and a sequence diagram's participant box and note. A
+	/// shape mermaid.js rounds itself, such as a flowchart's <c>(rounded)</c> node, keeps its radius, which the theme's
+	/// <c>radius</c> gives. Default: <c>null</c>, which keeps mermaid.js's corners.
+	/// </summary>
+	public double? CornerRadius { get; init; }
+
+	/// <summary>
+	/// A factor on the spacing between nodes, layers and edges of a flowchart, state, class, ER or requirement diagram
+	/// that the layered engine lays out, as <c>layout: elk</c> asks. mermaid.js's ELK input fixes these spacings, and
+	/// the dagre port reads <c>nodeSpacing</c> and <c>rankSpacing</c> from the config instead. Default: 1.
+	/// </summary>
+	public double LayeredSpacing { get; init; } = 1;
 }

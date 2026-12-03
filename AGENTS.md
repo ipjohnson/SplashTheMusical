@@ -37,7 +37,8 @@ mise run flutter-probe-corpus  # draw STM's attribute output of the cases in too
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
-mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look
+mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look and STM's own looks
+mise run look-sheets       # a sheet per look of STM's own beside mermaid.js, in Chromium and flutter_svg, in .artifacts/look-sheets/sheets; needs flutter on PATH
 mise run same-picture-compact [cases]  # fail when a case's output with the look option CompactOutput draws other than without it, in either output
 mise run flutter-probe-compact # draw the compact attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
@@ -185,7 +186,10 @@ compiles that file and `LookCases.cs` too, writes flowcharts and the diagrams of
 `mise run same-picture-looks`. `LookOptions.OpaqueEdgeLabels` gives the six graph types' renders an opaque box behind
 every edge label through `EdgeLabelBackground.InLook`, and C4's relation texts one through `C4Renderer`, and `LookOptions.SeparateEdgeLabels` moves a label off the
 labels and nodes it overlaps with `FlowchartLabelSeparation.Apply`, after the layout and before the canvas is measured.
-Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them. `LookOptions.CompactOutput`
+Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them. `LookOptions.CornerRadius`
+rounds the square outlines of nodes, groups, sequence participants and notes through `FlowchartStyle.CornerRadius`
+and `SequenceLayout.CornerRadius`, and `LookOptions.LayeredSpacing` multiplies the spacings of the layered engine's
+input in `FlowchartElk.EngineInput`. `LookOptions.CompactOutput`
 makes `SvgWriter` write the document to `CompactOutput.Held` and copy it to the output at the root's end without the
 definitions no `url(#id)` names and the empty groups, with coordinates to 2 decimals, scale factors to 6 and each class
 name once, and in the attribute output one clip per marker. It is off in `MermaidJsLook`, and the renderers write
@@ -194,6 +198,15 @@ their markers through the writer when it is on, so a compact render reads no cac
 `CompactOutputTests` holds it, `mise run same-picture-compact` and CI's `l4` job hold each corpus case's compact
 outputs to the outputs without it at 0.99 with no exceptions, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes` prints the sizes.
+
+`StmLook` is STM's own looks, `calm`, `paper` and `soft`, each with a `-dark` look, which `Mermaid.CoreLooks` lists
+after `MermaidJsLook`, so every `Mermaid` knows them. `StmLooks` holds their palettes and shapes. Each sets a theme of
+its name, `look: classic` and spacing in its config defaults, colours the classes `idle`, `active`, `done` and
+`blocked`, turns on the five options, and adds rules through `ILookRules.TypeRules`, which `MermaidStyles` puts after
+the type's own rules and `ConfigSite.LookRules` keys. `StmLookTests` holds their contrast, their classes and their
+lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
+`tests/SplashTheMusical.Tests/Fixtures/Looks`, which `STM_WRITE_LOOKS=1` rewrites. `LookSvgsTests` adds `LookSpread`
+in each look to `mise run same-picture-looks`. `stm render --look <name>` names a look.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
 of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an

@@ -87,7 +87,8 @@ and every look with no code of its own when its module keeps these rules:
   say becomes a property of `LookOptions`, off in `LookOptions.Default`, which the renderer or layout reads.
   `LookOptions.OpaqueEdgeLabels` and `SeparateEdgeLabels` are the examples: the graph types read them through
   `EdgeLabelBackground.InLook` and `FlowchartLabelSeparation.Apply`. An option is off in the mermaid.js look, so the
-  corpus does not change.
+  corpus does not change. A type that draws square outlines rounds them by `LookOptions.CornerRadius`, as the graph
+  types and sequence do, so STM's own looks round its boxes too.
 - **Add the type's cases to the same-picture test.** `mise run same-picture`, which CI's `l4` job runs, draws both
   outputs of every accepted corpus case and fails under 0.99, so the type's corpus cases are in it once mermaid.js
   accepts them. A case that cannot reach 0.99 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause

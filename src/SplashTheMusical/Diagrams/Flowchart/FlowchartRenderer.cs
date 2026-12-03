@@ -511,6 +511,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("y", cluster.Y);
 		svg.WriteAttribute("width", cluster.Width);
 		svg.WriteAttribute("height", cluster.Height);
+		WriteCorners(svg, style.CornerRadius);
 		Paint(svg, "fill", style.ClusterFill);
 		Paint(svg, "stroke", style.ClusterStroke);
 		svg.EndElement();
@@ -547,6 +548,11 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("y", cluster.Y);
 		svg.WriteAttribute("width", cluster.Width);
 		svg.WriteAttribute("height", cluster.Height);
+		if (cluster.Shape != "divider")
+		{
+			WriteCorners(svg, style.CornerRadius);
+		}
+
 		svg.WriteAttribute("data-look", style.Look);
 		Paint(svg, "fill", style.ClusterFill);
 		Paint(svg, "stroke", style.NodeStroke);
@@ -570,9 +576,19 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("y", inner.Y);
 			svg.WriteAttribute("width", cluster.Width);
 			svg.WriteAttribute("height", inner.Height);
+			WriteCorners(svg, style.CornerRadius);
 			Paint(svg, "fill", style.NodeFill);
 			Paint(svg, "stroke", style.NodeStroke);
 			svg.EndElement();
+		}
+	}
+
+	private static void WriteCorners(SvgWriter svg, double? radius)
+	{
+		if (radius is { } r)
+		{
+			svg.WriteAttribute("rx", r);
+			svg.WriteAttribute("ry", r);
 		}
 	}
 
@@ -654,7 +670,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Transform, Translate(node.X, node.Y));
 		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
-			WriteShapeElement(svg, geometry.Elements[i], style);
+			WriteShapeElement(svg, geometry.Elements[i], style, style.CornerRadius);
 		}
 
 		if (node.Labels is { } labels)
@@ -689,7 +705,23 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteShapeElement(SvgWriter svg, ShapeElement element, FlowchartStyle style)
+	/// <summary>Whether a rect of a node's shape is its outline: a class of <c>label-container</c> or <c>outer-path</c>.</summary>
+	private static bool IsOutline(string? classes)
+	{
+		foreach (var range in (classes ?? "").AsSpan().Split(' '))
+		{
+			var name = classes.AsSpan()[range];
+			if (name.SequenceEqual("label-container") || name.SequenceEqual("outer-path"))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <param name="cornerRadius">The radius a square outline of the node gets, or <c>null</c>.</param>
+	private static void WriteShapeElement(SvgWriter svg, ShapeElement element, FlowchartStyle style, double? cornerRadius = null)
 	{
 		switch (element.Kind)
 		{
@@ -703,6 +735,11 @@ internal static class FlowchartRenderer
 				{
 					svg.WriteAttribute("rx", element.Rx);
 					svg.WriteAttribute("ry", element.Ry);
+				}
+				else if (cornerRadius is { } radius && IsOutline(element.Class))
+				{
+					svg.WriteAttribute("rx", radius);
+					svg.WriteAttribute("ry", radius);
 				}
 
 				break;

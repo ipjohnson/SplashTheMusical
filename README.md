@@ -181,14 +181,49 @@ corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 ## Looks
 
 A look decides how every diagram is drawn: config defaults such as the theme, the font family and the spacing, themes
-of its own, styles for class names a diagram uses without a `classDef`, and options. A host implements `IDiagramLook`,
-gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or `RenderOptions.Look`. With none named, a
-diagram is drawn in `MermaidJsLook`, mermaid.js's look, as it is without looks.
+of its own, styles for class names a diagram uses without a `classDef`, and options. With none named, a diagram is
+drawn in `MermaidJsLook`, mermaid.js's look, as it is without looks.
+
+### STM's own looks
+
+Every `Mermaid` knows six looks of STM's own, three looks each in a light and a dark palette. A host names one:
+
+```csharp
+var mermaid = new Mermaid(new MermaidOptions { Look = "calm", Output = SvgOutput.Attributes });
+
+// Or per render, such as when the app switches to dark mode. Paint StmLook.CalmDark.Background behind the SVG.
+string svg = mermaid.RenderSvg(source, new RenderOptions { Look = "calm-dark" });
+```
+
+`stm render --look calm` does the same on the command line. Each look has calm colours, text at a contrast of at least
+4.5 to 1 with what it is drawn on, as WCAG AA asks of body text, opaque boxes behind edge labels so no edge crosses a
+label's text, and edge labels moved off the labels and nodes they would cover. Each colours the classes `idle`,
+`active`, `done` and `blocked`, which a diagram puts on a node with `class`, and tells them apart by more than hue:
+`idle` is grey with a thin outline, `active` has a heavy outline, `done` a solid tint and `blocked` a dashed outline. A
+`classDef` of the same name wins. No look draws a shadow or a gradient, so flutter_svg draws the attribute output of
+each as Chromium draws the stylesheet output. The SVG has no background of its own: `StmLook.Background` is the colour
+to paint behind it.
+
+| Look | Light | Dark |
+|---|---|---|
+| `calm` and `calm-dark`: white nodes with slate outlines on cool grey, 1.5 px lines, 6 px corners, roomy spacing | ![calm](site/public/looks/calm.png) | ![calm-dark](site/public/looks/calm-dark.png) |
+| `paper` and `paper-dark`: ink outlines on warm cream, 1 px lines, nearly square corners, dashed groups, tight spacing | ![paper](site/public/looks/paper.png) | ![paper-dark](site/public/looks/paper-dark.png) |
+| `soft` and `soft-dark`: lavender nodes, 2.5 px outlines, 12 px corners, the widest spacing | ![soft](site/public/looks/soft.png) | ![soft-dark](site/public/looks/soft-dark.png) |
+
+For an app such as AgentDriver, `calm` is the one to choose. Its nodes are white or slate, so the four state colours
+are the only strong colours in a diagram and stand out at a glance. Its slate palette sits beside an app's own grey and
+blue chrome without competing with it, in light and in dark. `paper` suits documents more than an app, and `soft`'s
+heavy outlines and wide spacing take more room than an app's panels give.
+
+### A look of your own
+
+A host implements `IDiagramLook`, gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or
+`RenderOptions.Look`.
 
 ```csharp
 sealed class CalmLook : IDiagramLook
 {
-	public string Name => "calm";
+	public string Name => "my-calm";
 
 	// Under the site config, the front matter and the directives, which override it unless LockedKeys locks a key.
 	public MermaidValue? ConfigDefaults { get; } = /* theme, fontFamily, flowchart.rankSpacing, ... */;
@@ -199,10 +234,10 @@ sealed class CalmLook : IDiagramLook
 	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true };
 }
 
-var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new CalmLook()]);
+var mermaid = new Mermaid(new MermaidOptions { Look = "my-calm" }, looks: [new CalmLook()]);
 ```
 
-A `classDef done` in a diagram wins over the look's class `done`. With dependency injection, every `IDiagramLook` the
+A `classDef done` in a diagram wins over the look's class `done`. A look of the same name as one of STM's own replaces it. With dependency injection, every `IDiagramLook` the
 container holds is given to the `Mermaid` it registers. [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md)
 is the design.
 
@@ -278,12 +313,12 @@ takes the look's styles, because the diagram's `classDef` of the same name is dr
 dropped with the rest of the `linkStyle`, and a flowchart edge keeps the curve of its own `@{ curve }`.
 
 ```csharp
-var mermaid = new Mermaid(new MermaidOptions { Look = "calm" }, looks: [new CalmLook()]);
+var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
 
 var diagnostics = new List<MermaidDiagnostic>();
 string svg = mermaid.RenderSvg(source, new RenderOptions
 {
-	StrictStyling = new StrictStyling { AllowedClasses = ["done"] },
+	StrictStyling = new StrictStyling { AllowedClasses = ["idle", "active", "done", "blocked"] },
 	Diagnostics = diagnostics,
 });
 foreach (var dropped in diagnostics)

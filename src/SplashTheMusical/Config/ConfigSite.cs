@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
 
@@ -13,10 +14,11 @@ internal sealed class ConfigSite
 	private ConfigMerge.Initialized? _initialized;
 	private ConditionalWeakTable<MermaidValue, ThemeStyles>? _themeStyles;
 
-	public ConfigSite(MermaidValue? options, IThemeProvider themes)
+	public ConfigSite(MermaidValue? options, IThemeProvider themes, ILookRules? lookRules = null)
 	{
 		Options = options;
 		Themes = themes;
+		LookRules = lookRules;
 		Hash = ConfigHash.Of(options);
 	}
 
@@ -24,6 +26,9 @@ internal sealed class ConfigSite
 	public MermaidValue? Options { get; }
 
 	public IThemeProvider Themes { get; }
+
+	/// <summary>The rules the look adds to every diagram type's own, or <c>null</c> for none.</summary>
+	public ILookRules? LookRules { get; }
 
 	/// <summary>The hash of <see cref="Options"/> by value.</summary>
 	public int Hash { get; }
@@ -63,10 +68,10 @@ internal sealed class ConfigSite
 		return table.GetValue(themeVariables, static variables => new ThemeStyles(variables));
 	}
 
-	/// <summary>Whether the two give every diagram the same config: the same themes and equal options.</summary>
+	/// <summary>Whether the two give every diagram the same config and rules: the same themes and look rules, and equal options.</summary>
 	public bool SameAs(ConfigSite other) =>
 		ReferenceEquals(this, other)
-		|| (Hash == other.Hash && ReferenceEquals(Themes, other.Themes) && Equals(Options, other.Options));
+		|| (Hash == other.Hash && ReferenceEquals(Themes, other.Themes) && ReferenceEquals(LookRules, other.LookRules) && Equals(Options, other.Options));
 }
 
 /// <summary>A hash of a <see cref="MermaidValue"/> by its whole contents, which equal values share.</summary>

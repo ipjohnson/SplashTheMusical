@@ -3,8 +3,9 @@
 The design for ipjohnson/SplashTheMusical#265. Its [decisions](#decisions) are made, each with what it costs to
 reverse. The seven steps of its [rollout](#rollout) are built: the probe's check, the attribute output's styles, its
 arrowheads, its text baselines in one font family, the same-picture run in CI's `l4` job with the weekly
-`flutter-probe.yml` workflow, `IDiagramLook` with the mermaid.js look as the default, and the two look options. A third
-option, [compact output](#compact-output), came after them.
+`flutter-probe.yml` workflow, `IDiagramLook` with the mermaid.js look as the default, and the two look options.
+ipjohnson/SplashTheMusical#266 then added STM's own looks, under [STM's own looks](#stms-own-looks), and the option
+[compact output](#compact-output) followed, which those looks turn on.
 
 AgentDriver draws STM's SVG with Flutter's `flutter_svg`, and wants its diagrams to look better than stock mermaid.js
 (ipjohnson/SplashTheMusical#266). Today every diagram module draws mermaid.js's look, and `Mermaid.Render` always
@@ -254,8 +255,9 @@ site config's.
 
 ### Options
 
-Three options are known now. Each is off in the mermaid.js look, so the corpus does not change. The first two follow,
-and [compact output](#compact-output) has a section of its own.
+Five options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
+follow, then the two ipjohnson/SplashTheMusical#266 added, and [compact output](#compact-output) has a section of its
+own.
 
 - **Opaque edge labels.** `FlowchartRenderer.WriteEdgeLabel` already draws a `rect` behind a label when
   `FlowchartStyle.EdgeLabelBackground` is set. ipjohnson/SplashTheMusical#268 turns it on where mermaid.js draws a
@@ -281,7 +283,18 @@ class, ER, requirement and block.
   mermaid.js leaves beside a self loop. Its remarks give the order the labels keep their places in, and the move
   across the edge when no such place is free. The same diagram gives the same SVG on every run.
 
-`TestLook` turns both on. `LookOptionsTests` holds the cases of `tests/SplashTheMusical.Tests/Looks/LookCases.cs`,
+ipjohnson/SplashTheMusical#266 added two more, which its looks needed and no config key or rule gives:
+
+- **Corner radius.** `LookOptions.CornerRadius` rounds the outlines mermaid.js draws as square rects: a node's square
+  rect and a group's frame in the six graph types, which `FlowchartRenderer` reads through
+  `FlowchartStyle.CornerRadius`, and a sequence diagram's participant box and note, which `SequenceRenderer` reads
+  through `SequenceLayout.CornerRadius`. A shape mermaid.js rounds itself keeps the theme's `radius`. A rule could set
+  `rx` in a browser, but [What a look cannot do](#what-a-look-cannot-do) keeps outlines out of rules.
+- **Layered spacing.** `LookOptions.LayeredSpacing` multiplies the spacings between nodes, layers and edges that
+  mermaid.js's ELK input fixes, so a look's spacing reaches a graph the layered engine lays out. The dagre port reads
+  `nodeSpacing` and `rankSpacing` from the config, which a look sets in its config defaults.
+
+`TestLook` turns both label options on. `LookOptionsTests` holds the cases of `tests/SplashTheMusical.Tests/Looks/LookCases.cs`,
 among them the state diagram of #269 and `corpus/state/mermaider-compat-state-multiple-self-loops` with each engine,
 to no overlapping label boxes and to each moved label beside its own edge, and `LookSvgsTests` adds them to
 `mise run same-picture-looks`. With `layout: dagre` the #269 diagram is `corpus/state/issue-269-self-transition-dagre`,
@@ -393,8 +406,9 @@ Step 6 built it in `src/SplashTheMusical/Looks`. `IDiagramLook` has `Name` and `
 is the mermaid.js look, named `mermaid`. `ResolvedLook` holds a look for one `Mermaid`: `ConfigMerge.UnderSite` puts
 the config defaults under the site config, so `ConfigSite` and the style cache's key cover them, `LookThemes` puts the
 look's themes over the instance's, and the look's classes go before the diagram's classes that do not share their
-name. A core look implements the internal `ILookRules` to give its own stylesheet. A look that does not draws
-`MermaidStylesheet.Build`, as `MermaidJsLook` does. `DiagramRenderContext.Look` is the look's `LookOptions`, whose options are
+name. A core look implements the internal `ILookRules`, whose `TypeRules` follow the diagram type's own rules in the
+stylesheet. `ResolvedLook` puts them in its `ConfigSite`, so the style cache's key tells two looks' rules apart. A look
+that does not implement it draws mermaid.js's stylesheet alone, as `MermaidJsLook` does. `DiagramRenderContext.Look` is the look's `LookOptions`, whose options are
 under [Options](#options). `LookTests` holds the test look of `tests/SplashTheMusical.Tests/Looks/TestLook.cs` to its
 theme, spacing, font family and class, and `mise run same-picture-looks`, which CI's `l4` job runs, holds its
 attribute output to its stylesheet output.
@@ -403,6 +417,33 @@ attribute output to its stylesheet output.
 ipjohnson/SplashTheMusical#266 adds, supplies rules. A look a host writes supplies config defaults, a theme, classes
 and options, whose values go through the same checks as a site config and a `classDef`.
 [Decision 3](#decisions) covers making the rule types public.
+
+### STM's own looks
+
+ipjohnson/SplashTheMusical#266 asked for two or three candidate looks for a person to pick from. Every pick is cheap to
+reverse, so it ships three, each as two looks as [decision 6](#decisions) says, and recommends one. `StmLook` in
+`src/SplashTheMusical/Looks` holds them: `calm`, `paper` and `soft`, and `calm-dark`, `paper-dark` and `soft-dark`.
+`Mermaid.CoreLooks` lists them after `MermaidJsLook`, so every `Mermaid` knows them, and a host's look of the same name
+replaces one.
+
+Each is built only from what a look supplies. `StmLooks` holds the colours of each palette and the shapes of each
+family: stroke width, group frame, corner radii and a spacing factor.
+
+| Part | What the look sets |
+|---|---|
+| Config defaults | `theme`, its own; `look: classic`, whose sequence actors draw no shadow; `nodeSpacing` and `rankSpacing` of `flowchart`, `state` and `er`, `sequence.actorMargin` and `block.padding` |
+| Theme | mermaid's `base` theme with 66 variables set from the palette, `darkMode` for a dark look, `useGradient` off and `dropShadow` none |
+| Rules | A group's frame width and dash, a group's title colour, and the background colour in an ER relation's circle, which mermaid.js fills white |
+| Classes | `idle`, `active`, `done` and `blocked`: fill, stroke, stroke width, and a dash for `blocked` |
+| Options | Opaque edge labels, separate edge labels, `CornerRadius`, `LayeredSpacing` and `CompactOutput` |
+
+The SVG has no background, as mermaid.js's has none, so `StmLook.Background` gives the colour a host paints behind it.
+`StmLookTests` holds every text colour to a contrast of 4.5 to 1 with the fill it is drawn on, the four classes to
+distinct fills and distinct stroke widths or dashes, and the looks to no `filter` attribute and no gradient.
+`StmLookSnapshotTests` holds the attribute output of each look over `LookSpread`, a corpus case of each type
+AgentDriver draws and a flowchart of the four classes, to `tests/SplashTheMusical.Tests/Fixtures/Looks`.
+`LookSvgsTests` adds the same diagrams to `mise run same-picture-looks`, and `mise run look-sheets` draws a sheet per
+look beside mermaid.js, in Chromium and through flutter_svg.
 
 ### What a look cannot do
 
@@ -433,7 +474,7 @@ Each row is one pull request, in order.
 | 6 | `IDiagramLook`, with the mermaid.js look as the default | `mise run stm-svg` writes the same bytes for every corpus case before and after |
 | 7 | The two options, and `docs/adding-a-diagram-type.md` | A test look turns each option on, and the mermaid.js look's output is unchanged |
 
-ipjohnson/SplashTheMusical#266 then adds looks. It depends on step 7. AgentDriver can move to the attribute output
+ipjohnson/SplashTheMusical#266 then added STM's own looks, after step 7. AgentDriver can move to the attribute output
 after step 5, in the mermaid.js look.
 
 ## What is not proven
@@ -462,7 +503,7 @@ The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 | 3 | Rules in a host's look | `CssRule`, `CssSelector` and `CssDeclaration` stay internal | Nothing. Making them public later adds API and breaks no host. The other order would break hosts |
 | 4 | The x-height for `dominant-baseline: middle` | `TextMetrics` gets an `XHeight` property that defaults to 0, and the generated font tables give it. At 0 the writer takes half the font size | Nothing for a host's `ITextMeasurer`, which compiles unchanged. Removing the property later is a break |
 | 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
-| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark` | Nothing until a look ships. ipjohnson/SplashTheMusical#266 can choose one look with two palettes instead |
+| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark`, as ipjohnson/SplashTheMusical#266 shipped them | A rename at a host's call sites, while the packages are alpha |
 | 7 | Whether AgentDriver waits for the layered engine | No. It moves to STM on the dagre port's layouts, with the separate edge labels option | Nothing. When the engine draws a type, a host that wants the old layout sets `layout: dagre` in its site config |
 | 8 | Where compact output is made | In `SvgWriter`, one option `LookOptions.CompactOutput` for all of its parts, off in `MermaidJsLook` | Splitting it into an option per part adds properties and breaks no host. Moving it into the modules would repeat it in each |
 | 9 | Which definitions compact output leaves out | A `marker`, `filter`, gradient, `clipPath` or `mask` whose id no `url(#id)` or `href="#id"` of the document names, the stylesheet included | Writing every definition again is a change to one method, `CompactOutput.Finish`, and gives back the 49,044 characters of the benchmark set's stylesheet outputs |
