@@ -67,10 +67,13 @@ internal sealed class CoseNode
 	public int InclusionTreeDepth { get; set; } = int.MaxValue;
 
 	/// <summary><c>noOfChildren</c>, the weight of the node in the forces.</summary>
-	public double NoOfChildren { get; set; }
+	public double NoOfChildren;
 
 	/// <summary>The nodes whose repulsion the node computes, <c>surrounding</c>.</summary>
-	public List<CoseNode> Surrounding { get; } = [];
+	public CoseNode[] Surrounding = [];
+
+	/// <summary>The count of nodes at the start of <see cref="Surrounding"/> that are the node's surrounding.</summary>
+	public int SurroundingCount;
 
 	public double CenterX => X + Width / 2;
 

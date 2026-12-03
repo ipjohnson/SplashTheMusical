@@ -68,6 +68,10 @@ internal sealed class CoseLayout
 	private int _processedMark;
 	private int _surroundingMark;
 
+	// AllNodes as an array, which the force loops index without a call in a build the JIT does not optimize.
+	private CoseNode[] _nodeArray = [];
+	private List<CoseNode>? _nodeArraySource;
+
 	// The constants getUserOptions sets from the options.
 	private readonly double _defaultEdgeLength;
 	private readonly int _layoutQuality;
@@ -989,24 +993,92 @@ internal sealed class CoseLayout
 			UpdateGrid();
 		}
 
-		var processedMark = update ? ++_processedMark : 0;
-		foreach (var nodeA in nodes)
+		if (!ReferenceEquals(nodes, _nodeArraySource))
 		{
-			_check.Tick();
-			if (update)
+			_nodeArray = [.. nodes];
+			_nodeArraySource = nodes;
+		}
+
+		var all = _nodeArray;
+		if (update)
+		{
+			var processedMark = ++_processedMark;
+			for (var i = 0; i < all.Length; i++)
 			{
-				UpdateSurrounding(nodeA, processedMark);
-				nodeA.ProcessedMark = processedMark;
+				_check.Tick();
+				UpdateSurrounding(all[i], processedMark);
+				all[i].ProcessedMark = processedMark;
 			}
 		}
 
-		// The surroundings read positions and the forces move none, so computing them all first keeps every value.
-		foreach (var nodeA in nodes)
+		// The surroundings read positions and the forces move none, so computing them all first keeps every value. The
+		// loop is calcRepulsionForce for each pair. Only the pairs of nodeA's own loop change its force, so the force is
+		// summed in locals in the same order and written back after the loop.
+		var separationBuffer = _defaultEdgeLength / 2.0;
+		var repulsionConstant = _repulsionConstant;
+		for (var i = 0; i < all.Length; i++)
 		{
-			foreach (var nodeB in nodeA.Surrounding)
+			_check.Tick();
+			var nodeA = all[i];
+			var surrounding = nodeA.Surrounding;
+			var count = nodeA.SurroundingCount;
+			var aX = nodeA.X;
+			var aY = nodeA.Y;
+			var aWidth = nodeA.Width;
+			var aHeight = nodeA.Height;
+			var aChildren = nodeA.NoOfChildren;
+			var forceAX = nodeA.RepulsionForceX;
+			var forceAY = nodeA.RepulsionForceY;
+			for (var k = 0; k < count; k++)
 			{
-				CalcRepulsionForce(nodeA, nodeB);
+				var nodeB = surrounding[k];
+				var bX = nodeB.X;
+				var bY = nodeB.Y;
+				var bWidth = nodeB.Width;
+				var bHeight = nodeB.Height;
+				var bChildren = nodeB.NoOfChildren;
+				double repulsionForceX;
+				double repulsionForceY;
+
+				// Intersection tests the overlap as rectA.intersects does, and gives the clip points when there is none.
+				if (CoseGeometry.Intersection(aX, aY, aWidth, aHeight, bX, bY, bWidth, bHeight, out var clipAX, out var clipAY, out var clipBX, out var clipBY))
+				{
+					CoseGeometry.SeparationAmount(aX, aY, aWidth, aHeight, bX, bY, bWidth, bHeight, separationBuffer, out var overlapX, out var overlapY);
+					repulsionForceX = 2 * overlapX;
+					repulsionForceY = 2 * overlapY;
+					var childrenConstant = aChildren * bChildren / (aChildren + bChildren);
+					forceAX -= childrenConstant * repulsionForceX;
+					forceAY -= childrenConstant * repulsionForceY;
+					nodeB.RepulsionForceX += childrenConstant * repulsionForceX;
+					nodeB.RepulsionForceY += childrenConstant * repulsionForceY;
+					continue;
+				}
+
+				var distanceX = clipBX - clipAX;
+				var distanceY = clipBY - clipAY;
+				if (Math.Abs(distanceX) < MinRepulsionDist)
+				{
+					distanceX = (distanceX > 0 ? 1 : distanceX < 0 ? -1 : 0) * MinRepulsionDist;
+				}
+
+				if (Math.Abs(distanceY) < MinRepulsionDist)
+				{
+					distanceY = (distanceY > 0 ? 1 : distanceY < 0 ? -1 : 0) * MinRepulsionDist;
+				}
+
+				var distanceSquared = distanceX * distanceX + distanceY * distanceY;
+				var distance = Math.Sqrt(distanceSquared);
+				var repulsionForce = repulsionConstant * aChildren * bChildren / distanceSquared;
+				repulsionForceX = repulsionForce * distanceX / distance;
+				repulsionForceY = repulsionForce * distanceY / distance;
+				forceAX -= repulsionForceX;
+				forceAY -= repulsionForceY;
+				nodeB.RepulsionForceX += repulsionForceX;
+				nodeB.RepulsionForceY += repulsionForceY;
 			}
+
+			nodeA.RepulsionForceX = forceAX;
+			nodeA.RepulsionForceY = forceAY;
 		}
 	}
 
@@ -1015,75 +1087,48 @@ internal sealed class CoseLayout
 	private void UpdateSurrounding(CoseNode nodeA, int processedMark)
 	{
 		var surroundingMark = ++_surroundingMark;
-		nodeA.Surrounding.Clear();
+		var owner = nodeA.Owner;
+		var centerX = nodeA.X + nodeA.Width / 2;
+		var centerY = nodeA.Y + nodeA.Height / 2;
+		var halfWidth = nodeA.Width / 2;
+		var halfHeight = nodeA.Height / 2;
+		var range = _repulsionRange;
+		var surrounding = nodeA.Surrounding;
+		var count = 0;
 		for (var i = nodeA.StartX - 1; i < nodeA.FinishX + 2; i++)
 		{
 			for (var j = nodeA.StartY - 1; j < nodeA.FinishY + 2; j++)
 			{
-				if (i < 0 || j < 0 || i >= _gridColumns || j >= _gridRows)
+				if (i < 0 || j < 0 || i >= _gridColumns || j >= _gridRows || _cells[i * _gridRows + j] is not { } cell)
 				{
 					continue;
 				}
 
-				foreach (var nodeB in Cell(i, j))
+				foreach (var nodeB in cell)
 				{
-					if (nodeA.Owner != nodeB.Owner || nodeA == nodeB || nodeB.ProcessedMark == processedMark || nodeB.SurroundingMark == surroundingMark)
+					if (owner != nodeB.Owner || nodeA == nodeB || nodeB.ProcessedMark == processedMark || nodeB.SurroundingMark == surroundingMark)
 					{
 						continue;
 					}
 
-					var distanceX = Math.Abs(nodeA.CenterX - nodeB.CenterX) - ((nodeA.Width / 2) + (nodeB.Width / 2));
-					var distanceY = Math.Abs(nodeA.CenterY - nodeB.CenterY) - ((nodeA.Height / 2) + (nodeB.Height / 2));
-					if (distanceX <= _repulsionRange && distanceY <= _repulsionRange)
+					var distanceX = Math.Abs(centerX - (nodeB.X + nodeB.Width / 2)) - (halfWidth + (nodeB.Width / 2));
+					var distanceY = Math.Abs(centerY - (nodeB.Y + nodeB.Height / 2)) - (halfHeight + (nodeB.Height / 2));
+					if (distanceX <= range && distanceY <= range)
 					{
 						nodeB.SurroundingMark = surroundingMark;
-						nodeA.Surrounding.Add(nodeB);
+						if (count == surrounding.Length)
+						{
+							Array.Resize(ref surrounding, Math.Max(8, count * 2));
+						}
+
+						surrounding[count++] = nodeB;
 					}
 				}
 			}
 		}
-	}
 
-	private void CalcRepulsionForce(CoseNode nodeA, CoseNode nodeB)
-	{
-		double repulsionForceX;
-		double repulsionForceY;
-		// Intersection tests the overlap as rectA.intersects does, and gives the clip points when there is none.
-		var clip = _clip.AsSpan();
-		if (CoseGeometry.Intersection(nodeA, nodeB, clip))
-		{
-			var (overlapX, overlapY) = CoseGeometry.SeparationAmount(nodeA, nodeB, _defaultEdgeLength / 2.0);
-			repulsionForceX = 2 * overlapX;
-			repulsionForceY = 2 * overlapY;
-			var childrenConstant = nodeA.NoOfChildren * nodeB.NoOfChildren / (nodeA.NoOfChildren + nodeB.NoOfChildren);
-			nodeA.RepulsionForceX -= childrenConstant * repulsionForceX;
-			nodeA.RepulsionForceY -= childrenConstant * repulsionForceY;
-			nodeB.RepulsionForceX += childrenConstant * repulsionForceX;
-			nodeB.RepulsionForceY += childrenConstant * repulsionForceY;
-			return;
-		}
-
-		var distanceX = clip[2] - clip[0];
-		var distanceY = clip[3] - clip[1];
-		if (Math.Abs(distanceX) < MinRepulsionDist)
-		{
-			distanceX = CoseGeometry.Sign(distanceX) * MinRepulsionDist;
-		}
-
-		if (Math.Abs(distanceY) < MinRepulsionDist)
-		{
-			distanceY = CoseGeometry.Sign(distanceY) * MinRepulsionDist;
-		}
-
-		var distanceSquared = distanceX * distanceX + distanceY * distanceY;
-		var distance = Math.Sqrt(distanceSquared);
-		var repulsionForce = _repulsionConstant * nodeA.NoOfChildren * nodeB.NoOfChildren / distanceSquared;
-		repulsionForceX = repulsionForce * distanceX / distance;
-		repulsionForceY = repulsionForce * distanceY / distance;
-		nodeA.RepulsionForceX -= repulsionForceX;
-		nodeA.RepulsionForceY -= repulsionForceY;
-		nodeB.RepulsionForceX += repulsionForceX;
-		nodeB.RepulsionForceY += repulsionForceY;
+		nodeA.Surrounding = surrounding;
+		nodeA.SurroundingCount = count;
 	}
 
 	private void CalcGravitationalForces()
