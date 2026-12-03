@@ -195,6 +195,30 @@ public class LayeredSeparateTests
 	}
 
 	/// <summary>
+	/// agentflow/parser-agentflow-flow-self-reference-003: the edge from <c>m</c> to the flow <c>mid</c> that holds it
+	/// leaves the boxes as they are without it, but for <c>m</c>, which sits at the bottom of its layer. It runs straight
+	/// down from <c>m</c> to the border of <c>mid</c>, in the coordinates of <c>mid</c>.
+	/// </summary>
+	[Test]
+	public void RunsAnEdgeToTheContainerThatHoldsItsSourceStraightToTheBorder()
+	{
+		LayeredGraphOptions Flow(double titleWidth) => State(titleWidth, 19, LayeredHierarchy.IncludeChildren);
+		var leafFlow = Group("leafFlow", Flow(27.25), Leaf("c", 150, 51));
+		var mid = Group("mid", Flow(22.5625), leafFlow, Leaf("m", 150, 51));
+		var layout = Run(new LayeredNode("root", 0, 0, [Group("top", Flow(22.578125), mid)], Root), Edge("L_m_mid_0", "m", "mid"));
+
+		Verify(() => Near(layout.Nodes["root"], 0, 0, 518, 291));
+		Verify(() => Near(layout.Nodes["top"], 12, 12, 494, 267));
+		Verify(() => Near(layout.Nodes["mid"], 24, 48, 446, 195));
+		Verify(() => Near(layout.Nodes["leafFlow"], 24, 48, 198, 123));
+		Verify(() => Near(layout.Nodes["c"], 24, 48, 150, 51));
+		Verify(() => Near(layout.Nodes["m"], 272, 120, 150, 51));
+		Verify(() => layout.Edges["L_m_mid_0"].Container == "mid");
+		Verify(() => Points(layout.Edges["L_m_mid_0"]) == "347,171 347,195");
+		Verify(() => layout.Edges["L_m_mid_0"].Labels.Count == 1);
+	}
+
+	/// <summary>
 	/// flowchart/e2e-conf-and-directives-pr-check-no-config-use-default: the edges from <c>A</c> run straight on into the
 	/// cluster to the centres of <c>B</c> and <c>C</c>, which sit at the top of their layer, and the cluster keeps its
 	/// own 30 from the track of their jogs.
