@@ -1,0 +1,48 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d35379f671d80f98
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Carrier		group			8
+node	Store		group			8
+node	Customer		group			8
+node	submit	Customer		152	45	15
+node	confirm	Customer		152	45	15
+node	check	Store		152	45	15
+node	pack	Store		152	45	15
+node	collect	Carrier		152	45	15
+node	deliver	Carrier		152	45	15
+edge	L_submit_check_0	submit	check
+edge	L_check_pack_0	check	pack
+edge	L_pack_collect_0	pack	collect
+edge	L_collect_deliver_0	collect	deliver
+edge	L_deliver_confirm_0	deliver	confirm
+placed	Carrier	531.4222222222222	470.25	1234.8444444444444	184.5
+placed	Store	531.4222222222222	252	1234.8444444444444	252
+placed	Customer	531.4222222222222	33.75	1234.8444444444444	184.5
+placed	submit	36	0	152	45
+placed	confirm	1062.8444444444444	0	152	45
+placed	check	36	252	152	45
+placed	pack	549.4222222222222	252	152	45
+placed	collect	549.4222222222222	504	152	45
+placed	deliver	1062.8444444444444	504	152	45
+route	L_submit_check_0	36,22.5 36,229.5
+route	L_check_pack_0	112,252 473.4222222222222,252
+route	L_pack_collect_0	549.4222222222222,274.5 549.4222222222222,481.5
+route	L_collect_deliver_0	625.4222222222222,504 986.8444444444444,504
+route	L_deliver_confirm_0	1062.8444444444444,481.5 1062.8444444444444,22.5
+result
+place	Carrier	531.4222222222222	470.25	1234.8444444444444	184.5
+place	Store	531.4222222222222	252	1234.8444444444444	252
+place	Customer	531.4222222222222	33.75	1234.8444444444444	184.5
+place	submit	36	0	152	45
+place	confirm	1062.8444444444444	0	152	45
+place	check	36	252	152	45
+place	pack	549.4222222222222	252	152	45
+place	collect	549.4222222222222	504	152	45
+place	deliver	1062.8444444444444	504	152	45

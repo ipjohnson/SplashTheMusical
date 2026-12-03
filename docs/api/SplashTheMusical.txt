@@ -1085,6 +1085,75 @@ public readonly record struct SvgViewBox : IEquatable<SvgViewBox>
   public double X { get; init; }
   public double Y { get; init; }
 
+namespace SplashTheMusical.Diagrams.Architecture
+public sealed class ArchitectureAlignment
+  public ArchitectureAlignment(ArchitectureAlignmentDirection direction)
+  public ArchitectureAlignmentDirection Direction { get; set; }
+  public List<string> Members { get; init; }
+public enum ArchitectureAlignmentDirection : int
+  Column = 1
+  Row = 0
+public sealed class ArchitectureBuilder
+  public ArchitectureBuilder Align(ArchitectureAlignmentDirection direction, params string[] members)
+  public ArchitectureBuilder Edge(string lhsId, ArchitectureDirection lhsDir, string rhsId, ArchitectureDirection rhsDir, string? title = null, bool arrow = false)
+  public ArchitectureBuilder Group(string id, string? icon = null, string? title = null, string? parent = null)
+  public ArchitectureBuilder Junction(string id, string? parent = null)
+  public ArchitectureBuilder Service(string id, string? icon = null, string? title = null, string? parent = null)
+  public ArchitectureBuilder(string? title = null)
+  public ArchitectureDocument Build()
+public enum ArchitectureDirection : int
+  Bottom = 3
+  Left = 0
+  Right = 1
+  Top = 2
+public sealed class ArchitectureDocument : MermaidDocument
+  public ArchitectureDocument()
+  public List<ArchitectureAlignment> Alignments { get; init; }
+  public List<ArchitectureEdge> Edges { get; init; }
+  public List<ArchitectureGroup> Groups { get; init; }
+  public List<ArchitectureJunction> Junctions { get; init; }
+  public List<ArchitectureService> Services { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class ArchitectureEdge
+  public ArchitectureDirection LhsDir { get; set; }
+  public ArchitectureDirection RhsDir { get; set; }
+  public ArchitectureEdge(string lhsId, ArchitectureDirection lhsDir, string rhsId, ArchitectureDirection rhsDir)
+  public bool LhsGroup { get; set; }
+  public bool LhsInto { get; set; }
+  public bool RhsGroup { get; set; }
+  public bool RhsInto { get; set; }
+  public string LhsId { get; set; }
+  public string RhsId { get; set; }
+  public string? Title { get; set; }
+public sealed class ArchitectureGroup
+  public ArchitectureGroup(string id)
+  public string Id { get; set; }
+  public string? Icon { get; set; }
+  public string? Parent { get; set; }
+  public string? Title { get; set; }
+public sealed class ArchitectureJunction
+  public ArchitectureJunction(string id)
+  public string Id { get; set; }
+  public string? Parent { get; set; }
+public sealed class ArchitectureLayout : DiagramLayout
+  public ArchitectureLayout()
+public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
+  public ArchitectureModule()
+  public override ArchitectureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override ArchitectureLayout Layout(ArchitectureDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(ArchitectureDocument document, ArchitectureLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(ArchitectureDocument document, StringBuilder output)
+public sealed class ArchitectureService
+  public ArchitectureService(string id)
+  public string Id { get; set; }
+  public string? Icon { get; set; }
+  public string? IconText { get; set; }
+  public string? Parent { get; set; }
+  public string? Title { get; set; }
+
 namespace SplashTheMusical.Diagrams.Block
 public enum BlockArrowHead : int
   Circle = 2
@@ -1461,6 +1530,7 @@ public sealed class FlowchartDocument : MermaidDocument
   public List<FlowchartNode> Nodes { get; init; }
   public List<FlowchartSubgraph> Subgraphs { get; init; }
   public List<string>? DefaultEdgeStyles { get; set; }
+  public const string SwimlaneKeyword = "swimlane-beta"
   public override string DiagramType { get; }
   public string Direction { get; set; }
   public string Keyword { get; set; }
@@ -1500,6 +1570,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
   public FlowchartModule(string diagramType = "flowchart-v2")
   public const string FlowchartElk = "flowchart-elk"
   public const string FlowchartV2 = "flowchart-v2"
+  public const string Swimlane = "swimlane"
   public override FlowchartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override FlowchartLayout Layout(FlowchartDocument document, DiagramRenderContext context)
   public override bool Detect(ReadOnlySpan<char> text)
@@ -1610,6 +1681,73 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
   public override string DiagramType { get; }
   public override void Render(InfoDocument document, InfoLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(InfoDocument document, StringBuilder output)
+
+namespace SplashTheMusical.Diagrams.Mindmap
+public sealed class MindmapBuilder
+  public MindmapBuilder Child(string label, MindmapShape shape = 0, string? icon = null)
+  public MindmapBuilder Up()
+  public MindmapBuilder(string root, MindmapShape shape = 0, string? icon = null)
+  public MindmapDocument Build()
+public sealed class MindmapDocument : MermaidDocument
+  public MindmapDocument()
+  public MindmapNode? Root { get; set; }
+  public override string DiagramType { get; }
+public sealed class MindmapLayout : DiagramLayout
+  public MindmapLayout()
+public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>
+  public MindmapModule()
+  public override MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override MindmapLayout Layout(MindmapDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(MindmapDocument document, MindmapLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(MindmapDocument document, StringBuilder output)
+public sealed class MindmapNode
+  public List<MindmapNode> Children { get; init; }
+  public MindmapNode(string label, MindmapShape shape = 0, string? id = null)
+  public MindmapShape Shape { get; }
+  public int? Level { get; set; }
+  public string Id { get; }
+  public string Label { get; }
+  public string? Class { get; set; }
+  public string? Icon { get; set; }
+public enum MindmapShape : int
+  Bang = 5
+  Circle = 3
+  Cloud = 4
+  Default = 0
+  Hexagon = 6
+  Rect = 2
+  RoundedRect = 1
+
+namespace SplashTheMusical.Diagrams.Packet
+public sealed class PacketBlock
+  public PacketBlock()
+  public double? Bits { get; set; }
+  public double? End { get; set; }
+  public double? Start { get; set; }
+  public required string Label { get; set; }
+public sealed class PacketBuilder
+  public PacketBuilder Bits(double bits, string label)
+  public PacketBuilder Block(double bit, string label)
+  public PacketBuilder Block(double start, double end, string label)
+  public PacketBuilder(string? title = null)
+  public PacketDocument Build()
+public sealed class PacketDocument : MermaidDocument
+  public List<PacketBlock> Blocks { get; init; }
+  public PacketDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class PacketLayout : DiagramLayout
+  public PacketLayout()
+public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
+  public PacketModule()
+  public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override PacketLayout Layout(PacketDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(PacketDocument document, PacketLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(PacketDocument document, StringBuilder output)
 
 namespace SplashTheMusical.Diagrams.Pie
 public sealed class PieBuilder
@@ -1768,6 +1906,32 @@ public enum RequirementVerifyMethod : int
   Demonstration = 1
   Inspection = 2
   Test = 3
+
+namespace SplashTheMusical.Diagrams.Sankey
+public sealed class SankeyBuilder
+  public SankeyBuilder Link(string source, string target, double value)
+  public SankeyBuilder()
+  public SankeyDocument Build()
+public sealed class SankeyDocument : MermaidDocument
+  public List<SankeyLink> Links { get; init; }
+  public SankeyDocument()
+  public bool Beta { get; set; }
+  public override string DiagramType { get; }
+public sealed class SankeyLayout : DiagramLayout
+  public SankeyLayout()
+public readonly record struct SankeyLink : IEquatable<SankeyLink>
+  public SankeyLink(string Source, string Target, double Value)
+  public double Value { get; init; }
+  public string Source { get; init; }
+  public string Target { get; init; }
+public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
+  public SankeyModule()
+  public override SankeyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(SankeyDocument document, StringBuilder output)
 
 namespace SplashTheMusical.Diagrams.Sequence
 public sealed class SequenceActivation : SequenceStatement
@@ -2005,6 +2169,41 @@ public sealed class StateTransition : StateStatement
   public StateRef To { get; }
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
+
+namespace SplashTheMusical.Diagrams.Treemap
+public sealed class TreemapBuilder
+  public TreemapBuilder ClassDef(string name, string styles)
+  public TreemapBuilder Leaf(string name, double value, string? className = null)
+  public TreemapBuilder Section(string name, Action<TreemapBuilder>? children = null, string? className = null)
+  public TreemapBuilder(string? title = null)
+  public TreemapDocument Build()
+public sealed class TreemapClassDef
+  public TreemapClassDef(string name, string styles)
+  public string Name { get; set; }
+  public string Styles { get; set; }
+public sealed class TreemapDocument : MermaidDocument
+  public List<TreemapClassDef> ClassDefs { get; init; }
+  public List<TreemapNode> Nodes { get; init; }
+  public TreemapDocument()
+  public bool Beta { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class TreemapLayout : DiagramLayout
+  public TreemapLayout()
+public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
+  public TreemapModule()
+  public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override TreemapLayout Layout(TreemapDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(TreemapDocument document, TreemapLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(TreemapDocument document, StringBuilder output)
+public sealed class TreemapNode
+  public List<TreemapNode> Children { get; init; }
+  public TreemapNode(string name, double? value = null)
+  public double? Value { get; set; }
+  public string Name { get; set; }
+  public string? ClassName { get; set; }
 
 namespace SplashTheMusical.Diagrams.XyChart
 public sealed class XyChartAxis : XyChartStatement

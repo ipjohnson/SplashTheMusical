@@ -1,0 +1,236 @@
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Layout.Swimlane;
+
+namespace SplashTheMusical.Diagrams.Swimlane;
+
+/// <summary>
+/// mermaid.js's <c>swimlane</c> layout of a flowchart's layout data, <c>layout-algorithms/swimlanes/index.ts</c>:
+/// <c>prepareLayoutForSwimlanes</c> and <c>createEdgeLabelNodes</c>, the measuring, <see cref="SwimlaneLayout.Run"/>,
+/// and the common layout renderer's paint, which draws each lane with <c>clusters/swimlane.js</c>.
+/// </summary>
+internal static class SwimlaneDrawing
+{
+	/// <summary>The id of the lane that holds the nodes outside every lane, <c>DEFAULT_SWIMLANE_ID</c>.</summary>
+	public const string DefaultLaneId = "__swimlane_default__";
+
+	private const double DefaultLanePadding = 20;
+
+	/// <summary>Lays out and paints the nodes and edges, which must hold no self loop.</summary>
+	public static FlowchartDrawing Draw(List<FlowNode> nodes, List<FlowEdge> edges, string direction, MermaidConfig config, FlowchartMeasure measure, FlowchartDagre painter, Checkpoint checkpoint)
+	{
+		var lanes = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			if (node.IsGroup && string.IsNullOrEmpty(node.ParentId))
+			{
+				lanes.Add(node.Id);
+			}
+		}
+
+		var loose = nodes.Where(n => !n.IsGroup && string.IsNullOrEmpty(n.ParentId)).ToList();
+		if (loose.Count > 0)
+		{
+			if (!nodes.Exists(n => n.Id == DefaultLaneId))
+			{
+				nodes.Add(new FlowNode
+				{
+					Id = DefaultLaneId,
+					DomId = DefaultLaneId,
+					IsGroup = true,
+					Shape = "swimlane",
+					Padding = DefaultLanePadding,
+					ColorIndex = nodes.Aggregate(-1, (max, n) => Math.Max(max, n.ColorIndex ?? -1)) + 1,
+				});
+				lanes.Add(DefaultLaneId);
+			}
+
+			foreach (var node in loose)
+			{
+				node.ParentId = DefaultLaneId;
+			}
+		}
+
+		foreach (var node in nodes)
+		{
+			checkpoint.Check();
+			if (!node.IsGroup)
+			{
+				measure.Node(node, direction);
+			}
+		}
+
+		var byId = new Dictionary<string, FlowNode>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			byId[node.Id] = node;
+		}
+
+		var graph = new SwimlaneGraph();
+		foreach (var node in nodes)
+		{
+			graph.Nodes.Add(new SwimlaneNode
+			{
+				Id = node.Id,
+				ParentId = string.IsNullOrEmpty(node.ParentId) ? null : node.ParentId,
+				IsGroup = node.IsGroup,
+				Shape = node.Shape,
+				Width = node.IsGroup ? null : node.Width,
+				Height = node.IsGroup ? null : node.Height,
+				Padding = node.Padding,
+			});
+		}
+
+		var labelled = new List<(FlowEdge Edge, string LabelId)>();
+		var layoutOnly = new List<SwimlaneEdge>();
+		foreach (var edge in edges)
+		{
+			checkpoint.Check();
+			measure.Edge(edge);
+			string? labelId = null;
+			if (edge.Label.Length > 0 && byId.TryGetValue(edge.Start, out var source) && byId.TryGetValue(edge.End, out var target))
+			{
+				labelId = $"edge-label-{edge.Start}-{edge.End}-{edge.Id}";
+				graph.Nodes.Add(new SwimlaneNode
+				{
+					Id = labelId,
+					ParentId = source.ParentId != target.ParentId ? target.ParentId : source.ParentId,
+					IsEdgeLabel = true,
+					Width = edge.Width,
+					Height = edge.Height,
+				});
+				labelled.Add((edge, labelId));
+				layoutOnly.Add(new SwimlaneEdge { Id = edge.Id + "-to-label", Start = edge.Start, End = labelId, IsLayoutOnly = true });
+				layoutOnly.Add(new SwimlaneEdge { Id = edge.Id + "-from-label", Start = labelId, End = edge.End, IsLayoutOnly = true });
+			}
+
+			graph.Edges.Add(new SwimlaneEdge { Id = edge.Id, Start = edge.Start, End = edge.End, LabelNodeId = labelId });
+		}
+
+		graph.Edges.AddRange(layoutOnly);
+		checkpoint.Check();
+		SwimlaneLayout.Run(graph, Options(config, direction));
+		checkpoint.Check();
+
+		var placed = graph.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			var laid = placed[node.Id];
+			node.X = laid.X ?? 0;
+			node.Y = laid.Y ?? 0;
+			if (node.IsGroup)
+			{
+				node.Width = laid.Width ?? 0;
+				node.Height = laid.Height ?? 0;
+			}
+		}
+
+		var drawing = new FlowchartDrawing();
+		foreach (var node in nodes)
+		{
+			checkpoint.Check();
+			if (node.IsGroup)
+			{
+				drawing.Clusters.Add(lanes.Contains(node.Id) ? Lane(node, placed[node.Id], direction, measure, painter) : painter.InsertCluster(node));
+			}
+			else
+			{
+				drawing.Nodes.Add(painter.NodeDrawing(node));
+			}
+		}
+
+		var labels = labelled.ToDictionary(l => l.Edge, l => placed[l.LabelId]);
+		for (var i = 0; i < edges.Count; i++)
+		{
+			checkpoint.Check();
+			var edge = edges[i];
+			var routed = graph.Edges[i];
+			edge.Points = routed.Points is { } points ? [.. points.Select(p => new PathPoint(p.X, p.Y))] : [];
+			if (edge.Curve is null or "basis")
+			{
+				edge.Curve = "rounded";
+			}
+
+			if (labels.TryGetValue(edge, out var label))
+			{
+				edge.X = label.X ?? 0;
+				edge.Y = label.Y ?? 0;
+			}
+
+			drawing.Edges.Add(painter.SkipIntersectEdge(edge));
+		}
+
+		return drawing;
+	}
+
+	/// <summary><c>runSwimlaneLayoutCore</c>'s options.</summary>
+	private static SwimlaneOptions Options(MermaidConfig config, string direction) => new()
+	{
+		NodeGap = config.Flowchart.NodeSpacing ?? 40,
+		LayerGap = config.Flowchart.RankSpacing ?? 100,
+		IgnoreCrossLaneEdges = config.Swimlane.IgnoreCrossLaneEdges ?? true,
+		OptimizeRanksByCrossings = config.Swimlane.OptimizeRanksByCrossings ?? true,
+		AutomaticLaneOrdering = config.Swimlane.AutomaticLaneOrdering ?? false,
+		Direction = direction,
+	};
+
+	/// <summary>
+	/// <c>clusters/swimlane.js</c>: a lane at least as wide as its title and padding, with its title band on top, or on
+	/// the left in a left to right layout, and its body after it.
+	/// </summary>
+	private static FlowchartClusterDrawing Lane(FlowNode node, SwimlaneNode laid, string direction, FlowchartMeasure measure, FlowchartDagre painter)
+	{
+		var label = measure.ClusterLabel(node);
+		var padding = node.Padding;
+		var width = node.Width <= label.Width + padding ? label.Width + padding : node.Width;
+		var height = node.Height;
+		var top = node.Y - (height / 2);
+		var bottom = node.Y + (height / 2);
+		var left = node.X - (width / 2);
+		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
+		SwimlaneBand title;
+		SwimlaneBand body;
+		double labelX;
+		double labelY;
+		var turned = direction == "LR";
+		if (turned)
+		{
+			var titleWidth = label.Height + 8;
+			title = new SwimlaneBand(left, top, titleWidth, height);
+			body = new SwimlaneBand(left + titleWidth, top, Math.Max(0, width - titleWidth), height);
+			labelX = left + (titleWidth / 2);
+			labelY = node.Y;
+		}
+		else
+		{
+			var contentTop = laid.ContentTop ?? (top + (height / 3));
+			var titleHeight = Math.Min(label.Height, Math.Max(0, contentTop - top));
+			title = new SwimlaneBand(left, top, width, titleHeight);
+			body = new SwimlaneBand(left, top + titleHeight, width, Math.Max(0, bottom - (top + titleHeight)));
+			labelX = node.X - (label.Width / 2);
+			labelY = top + ((titleHeight - label.Height) / 2);
+		}
+
+		return new FlowchartClusterDrawing
+		{
+			Id = node.Id,
+			DomId = node.DomId.Length > 0 ? node.DomId : node.Id,
+			Shape = "swimlane",
+			Classes = ("cluster swimlane " + node.Classes).TrimEnd(),
+			X = left,
+			Y = top,
+			Width = width,
+			Height = height,
+			Label = label,
+			NodeStyles = nodeStyles,
+			LabelStyles = labelStyles,
+			ColorId = painter.ColorId(node),
+			LaneTitle = title,
+			LaneBody = body,
+			LabelTurned = turned,
+			LabelX = labelX,
+			LabelY = labelY,
+		};
+	}
+}

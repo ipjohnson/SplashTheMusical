@@ -4,7 +4,6 @@
 # bend differences whose layers, order and boxes match ELK's, #425 where the order differs first, and #422 or #428
 # where the boxes differ first. ElkEngineEntriesTests.EveryLayerAndBendDifferenceIsListed holds the file.
 bug #436
-layers	agentflow/parser-diagnostics-001
 layers	er/mermaider-db-erd-05-building-blocks
 layers	flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-circles
 layers	flowchart/e2e-flowchart-visual-check-55-handle-nested-subgraphs-with-outgoing-links-2
@@ -14,7 +13,6 @@ layers	flowchart/mermaider-db-flow-01-system
 layers	flowchart/mermaider-rfc-integration-pipeline
 layers	flowchart/mermaider-spec-flowchart-complex-decision-flow
 layers	state/e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme
-bends	agentflow/parser-diagnostics-001
 bends	class/parser-classdiagram-116
 bends	er/mermaider-db-erd-05-building-blocks
 bends	flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-circles
@@ -133,10 +131,7 @@ bends	agentflow/e2e-agentflow-visual-check-15-support-triage-default-theme
 bends	agentflow/e2e-agentflow-visual-check-15-support-triage-redux-color-theme
 bends	agentflow/e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme
 bends	agentflow/e2e-agentflow-visual-check-15-support-triage
-bends	agentflow/parser-agentflow-flow-self-reference-001
-bends	agentflow/parser-agentflow-flow-self-reference-002
-bends	agentflow/parser-agentflow-flow-self-reference-003
-bends	agentflow/parser-agentflow-flow-self-reference-004
+bends	agentflow/parser-diagnostics-001
 bends	er/docs-entityRelationshipDiagram-019
 bends	er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases
 bends	er/e2e-er-diagram-visual-check-entities-with-aliases-elk-layout

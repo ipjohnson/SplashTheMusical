@@ -1,0 +1,105 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 390d0dc9ae4a38be
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	X2		group			8
+node	X3		group			8
+node	X1		group			8
+node	A	X1		150	51	15
+node	B	X1		204	91	15
+node	I	X1		152	45	15
+node	id1	X1		144	85.14869689941406	15
+node	Sys1	X3		152	45	15
+node	E	X3		152	45	15
+node	C	X2		204	91	15
+node	D	X2		204	91	15
+node	F	X2		152	45	15
+node	G	X2		152	45	15
+node	H	X2		152	45	15
+node	exit	X2		150	51	15
+node	edge-label-B-C-L_B_C_0	X2	edge-label,dummy	37.359375	21
+node	edge-label-C-D-L_C_D_0	X2	edge-label,dummy	37.359375	21
+node	edge-label-D-E-L_D_E_0	X3	edge-label,dummy	37.359375	21
+node	edge-label-B-exit-L_B_exit_0	X2	edge-label,dummy	56.03125	21
+node	edge-label-C-exit-L_C_exit_0	X2	edge-label,dummy	56.03125	21
+edge	L_A_Sys1_0	A	Sys1
+edge	L_Sys1_B_0	Sys1	B
+edge	L_B_C_0	B	C		edge-label-B-C-L_B_C_0
+edge	L_C_D_0	C	D		edge-label-C-D-L_C_D_0
+edge	L_D_E_0	D	E		edge-label-D-E-L_D_E_0
+edge	L_E_F_0	E	F
+edge	L_F_G_0	F	G
+edge	L_G_H_0	G	H
+edge	L_H_I_0	H	I
+edge	L_I_exit_0	I	exit
+edge	L_B_exit_0	B	exit		edge-label-B-exit-L_B_exit_0
+edge	L_C_exit_0	C	exit		edge-label-C-exit-L_C_exit_0
+edge	L_B_C_0-to-label	B	edge-label-B-C-L_B_C_0	layout-only
+edge	L_B_C_0-from-label	edge-label-B-C-L_B_C_0	C	layout-only
+edge	L_C_D_0-to-label	C	edge-label-C-D-L_C_D_0	layout-only
+edge	L_C_D_0-from-label	edge-label-C-D-L_C_D_0	D	layout-only
+edge	L_D_E_0-to-label	D	edge-label-D-E-L_D_E_0	layout-only
+edge	L_D_E_0-from-label	edge-label-D-E-L_D_E_0	E	layout-only
+edge	L_B_exit_0-to-label	B	edge-label-B-exit-L_B_exit_0	layout-only
+edge	L_B_exit_0-from-label	edge-label-B-exit-L_B_exit_0	exit	layout-only
+edge	L_C_exit_0-to-label	C	edge-label-C-exit-L_C_exit_0	layout-only
+edge	L_C_exit_0-from-label	edge-label-C-exit-L_C_exit_0	exit	layout-only
+placed	X2	440.359375	429.57434844970703	566.078125	931.1486968994141
+placed	X3	-12.359375	429.57434844970703	339.359375	931.1486968994141
+placed	X1	-377.71875	429.57434844970703	391.359375	931.1486968994141
+placed	A	-377.71875	25.5	150	51
+placed	B	-377.71875	146.5	204	91
+placed	I	-377.71875	701.5	152	45
+placed	id1	-377.71875	816.574348449707	144	85.14869689941406
+placed	Sys1	-12.359375	25.5	152	45
+placed	E	-12.359375	340.5	152	45
+placed	C	440.359375	146.5	204	91
+placed	D	440.359375	340.5	204	91
+placed	F	440.359375	458.5	152	45
+placed	G	440.359375	606.5	152	45
+placed	H	440.359375	701.5	152	45
+placed	exit	440.359375	816.574348449707	150	51
+placed	edge-label-B-C-L_B_C_0	269.6796875	146.5	37.359375	21
+placed	edge-label-C-D-L_C_D_0	440.359375	243.5	37.359375	21
+placed	edge-label-D-E-L_D_E_0	132.3203125	340.5	37.359375	21
+placed	edge-label-B-exit-L_B_exit_0	387.34375	532.5	56.03125	21
+placed	edge-label-C-exit-L_C_exit_0	493.375	532.5	56.03125	21
+route	L_A_Sys1_0	-302.71875,25.5 -88.359375,25.5
+route	L_Sys1_B_0	-12.359375,48 -12.359375,48 -12.359375,68 -377.71875,68 -377.71875,101 -377.71875,101
+route	L_B_C_0	-275.71875,146.5 338.359375,146.5
+route	L_C_D_0	440.359375,192 440.359375,295
+route	L_D_E_0	338.359375,340.5 63.640625,340.5
+route	L_E_F_0	-12.359375,363 -12.359375,363 -12.359375,458.5 364.359375,458.5 364.359375,458.5
+route	L_F_G_0	440.359375,481 440.359375,584
+route	L_G_H_0	440.359375,629 440.359375,679
+route	L_H_I_0	364.359375,701.5 -301.71875,701.5
+route	L_I_exit_0	-453.71875,701.5 -453.71875,701.5 -499.71875,701.5 -499.71875,879.1486968994141 440.359375,879.1486968994141 440.359375,842.074348449707 440.359375,842.074348449707
+route	L_B_exit_0	-479.71875,146.5 -479.71875,146.5 -499.71875,146.5 -499.71875,-20 582.359375,-20 582.359375,816.574348449707 515.359375,816.574348449707 515.359375,816.574348449707
+route	L_C_exit_0	542.359375,146.5 542.359375,146.5 562.359375,146.5 562.359375,771.074348449707 450.359375,771.074348449707 450.359375,791.074348449707 450.359375,791.074348449707
+result
+place	X2	440.359375	425.07434844970703	566.078125	940.1486968994141
+place	X3	-12.359375	425.07434844970703	339.359375	940.1486968994141
+place	X1	-377.71875	425.07434844970703	391.359375	940.1486968994141
+place	A	-377.71875	25.5	150	51
+place	B	-377.71875	146.5	204	91
+place	I	-377.71875	701.5	152	45
+place	id1	-377.71875	816.574348449707	144	85.14869689941406
+place	Sys1	-12.359375	25.5	152	45
+place	E	-12.359375	340.5	152	45
+place	C	440.359375	146.5	204	91
+place	D	440.359375	340.5	204	91
+place	F	440.359375	458.5	152	45
+place	G	440.359375	606.5	152	45
+place	H	440.359375	701.5	152	45
+place	exit	440.359375	816.574348449707	150	51
+place	edge-label-B-C-L_B_C_0	31.3203125	146.5	37.359375	21
+place	edge-label-C-D-L_C_D_0	440.359375	243.5	37.359375	21
+place	edge-label-D-E-L_D_E_0	201	340.5	37.359375	21
+place	edge-label-B-exit-L_B_exit_0	41.3203125	-20	56.03125	21
+place	edge-label-C-exit-L_C_exit_0	506.359375	771.074348449707	56.03125	21

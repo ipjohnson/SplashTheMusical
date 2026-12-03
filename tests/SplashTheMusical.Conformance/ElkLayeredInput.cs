@@ -13,6 +13,9 @@ internal static class ElkLayeredInput
 	/// <summary>The spacing base value of a graph that sets none, ELK's default <c>spacing.nodeNode</c>.</summary>
 	public const double DefaultSpacingBase = 20;
 
+	/// <summary>Whether a label's text is white space and not empty, as <see cref="LayeredLabel.Blank"/> says.</summary>
+	public static bool IsBlank(string text) => text.Length > 0 && text.AsSpan().IsWhiteSpace();
+
 	public static LayeredInput From(ElkInput input)
 	{
 		var root = input.Nodes.FirstOrDefault(n => n.Parent is null) ?? throw new FormatException("The ELK input has no root node.");
@@ -70,7 +73,7 @@ internal static class ElkLayeredInput
 						"TAIL" => LabelPlacement.Tail,
 						_ => LabelPlacement.Center,
 					};
-					return new LayeredLabel(l.Width ?? 0, l.Height ?? 0, placement, own.GetValueOrDefault("edgeLabels.inline") == "true");
+					return new LayeredLabel(l.Width ?? 0, l.Height ?? 0, placement, own.GetValueOrDefault("edgeLabels.inline") == "true", IsBlank(l.Text));
 				})
 				.ToArray();
 			return new LayeredEdge(e.Id, e.Sources[0], e.Targets[0], labels);

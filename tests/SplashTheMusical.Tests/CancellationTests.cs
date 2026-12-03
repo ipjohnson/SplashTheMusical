@@ -30,6 +30,12 @@ public class CancellationTests
 		["xychart"] = "xychart\n  line [1, 2]\n",
 		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
 		["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
+		["swimlane"] = "swimlane-beta LR\n  subgraph L\n    A --> B\n  end\n",
+		["treemap"] = "treemap\n\"A\": 1\n",
+		["sankey"] = "sankey\n  a,b,1\n",
+		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
+		["packet"] = "packet\n  0-7: \"a\"\n",
+		["architecture"] = "architecture-beta\n  service a(server)[A]\n  service b(disk)[B]\n  a:R -- L:b\n",
 	};
 
 	private static object? Sink;
@@ -100,6 +106,25 @@ public class CancellationTests
 		var options = new ParseOptions { Limits = Limits(clock) };
 
 		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(chart.ToString(), options, source.Token));
+
+		Verify(() => thrown.CancellationToken == source.Token);
+		Verify(() => clock.Calls == 50);
+	}
+
+	[Test]
+	public void ATokenCancelledPartWayThroughALongArchitectureDiagramStopsTheParseAtTheNextStatement()
+	{
+		var diagram = new StringBuilder("architecture-beta\n");
+		for (var i = 0; i < Statements; i++)
+		{
+			diagram.Append("  service s").Append(i).Append("(server)[S]\n");
+		}
+
+		using var source = new CancellationTokenSource();
+		var clock = new CancellingClock(source, cancelAt: 50);
+		var options = new ParseOptions { Limits = Limits(clock) };
+
+		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(diagram.ToString(), options, source.Token));
 
 		Verify(() => thrown.CancellationToken == source.Token);
 		Verify(() => clock.Calls == 50);

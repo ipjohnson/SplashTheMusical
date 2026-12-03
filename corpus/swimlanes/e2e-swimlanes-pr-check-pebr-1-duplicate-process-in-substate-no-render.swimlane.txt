@@ -1,0 +1,43 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ac0c66f8b6d5dd0
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Dep2		group			8
+node	Dep1		group			8
+node	Start	Dep1		152	45	15
+node	Process1	Dep1		152	45	15
+node	Process2	Dep1		152	45	15
+node	Process3	Dep1		152	45	15
+node	Process4	Dep2		152	45	15
+node	Process5	Dep2		152	45	15
+edge	L_Start_Process1_0	Start	Process1
+edge	L_Process1_Process2_0	Process1	Process2
+edge	L_Process2_Process3_0	Process2	Process3
+edge	L_Process3_Process4_0	Process3	Process4
+placed	Dep2	788.1333333333333	218.25	1748.2666666666667	184.5
+placed	Dep1	788.1333333333333	33.75	1748.2666666666667	184.5
+placed	Start	36	0	152	45
+placed	Process1	549.4222222222222	0	152	45
+placed	Process2	1062.8444444444444	0	152	45
+placed	Process3	1576.2666666666667	0	152	45
+placed	Process4	1576.2666666666667	252	152	45
+placed	Process5	36	252	152	45
+route	L_Start_Process1_0	112,0 473.4222222222222,0
+route	L_Process1_Process2_0	625.4222222222222,0 986.8444444444444,0
+route	L_Process2_Process3_0	1138.8444444444444,0 1500.2666666666667,0
+route	L_Process3_Process4_0	1576.2666666666667,22.5 1576.2666666666667,229.5
+result
+place	Dep2	788.1333333333333	218.25	1748.2666666666667	184.5
+place	Dep1	788.1333333333333	33.75	1748.2666666666667	184.5
+place	Start	36	0	152	45
+place	Process1	549.4222222222222	0	152	45
+place	Process2	1062.8444444444444	0	152	45
+place	Process3	1576.2666666666667	0	152	45
+place	Process4	1576.2666666666667	252	152	45
+place	Process5	36	252	152	45

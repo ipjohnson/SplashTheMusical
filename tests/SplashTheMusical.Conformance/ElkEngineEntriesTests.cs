@@ -5,6 +5,20 @@ public class ElkEngineEntriesTests
 {
 	private static readonly string[] FiveTypes = ["flowchart", "state", "class", "er", "requirement"];
 
+	/// <summary>The types whose S5 boxes and canvas are held to a share and whose differences left are listed.</summary>
+	private static readonly string[] PlacementTypes = ["er", "requirement", "agentflow", "usecase"];
+
+	private const string PlacementFile = "Fixtures/elk-placement.txt";
+
+	/// <summary>
+	/// The cases of <see cref="PlacementTypes"/> whose S5 boxes and canvas differ from ELK's, the lines of
+	/// <see cref="PlacementFile"/> without a leading <c>#</c> and without a space. A line with a space names the issue
+	/// of the cases below it.
+	/// </summary>
+	private static readonly Lazy<HashSet<string>> PlacementDifferences = new(() =>
+		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", PlacementFile))
+			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))]);
+
 	private static List<ElkStageOutcome> Scored(string stage) => Scored(ElkEngineEntries.Entries.First(e => e.Stage == stage));
 
 	private static List<ElkStageOutcome> Scored(ElkStageEntry entry) =>
@@ -57,6 +71,35 @@ public class ElkEngineEntriesTests
 			var part = flat.Where(o => o.Type == type).ToList();
 			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
+	}
+
+	/// <summary>
+	/// S5 on every graph of ER, requirement, agentflow and usecase, flat and nested. Agentflow and usecase are held at the
+	/// shares they reached, because their misses need edges routed through an including container's layers and
+	/// <c>elk.portAlignment.default</c>, as <see cref="PlacementFile"/> says.
+	/// </summary>
+	[Test]
+	public void PlacementOfErRequirementAgentflowAndUsecaseReachesItsShare()
+	{
+		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.953, ["usecase"] = 0.916 };
+		var scored = Scored("S5");
+		foreach (var type in PlacementTypes)
+		{
+			var part = scored.Where(o => o.Type == type).ToList();
+			Verify(() => part.Count > 0);
+			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+		}
+	}
+
+	[Test]
+	public void EveryPlacementDifferenceIsListed()
+	{
+		var listed = PlacementDifferences.Value;
+		var failed = Scored("S5").Where(o => PlacementTypes.Contains(o.Type) && o.Passed == false).Select(o => o.Case).ToHashSet(StringComparer.Ordinal);
+		var unlisted = failed.Where(c => !listed.Contains(c)).Order(StringComparer.Ordinal).ToList();
+		var fixedCases = listed.Where(c => !failed.Contains(c)).Order(StringComparer.Ordinal).ToList();
+		Verify(!unlisted.Any(), $"not in {PlacementFile}:\n{string.Join('\n', unlisted)}");
+		Verify(!fixedCases.Any(), $"in {PlacementFile} but placed as ELK places them:\n{string.Join('\n', fixedCases)}");
 	}
 
 	[Test]
