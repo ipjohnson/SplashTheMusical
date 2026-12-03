@@ -207,11 +207,12 @@ public sealed class StmFactsProvider : IFactsProvider
 
 	/// <summary>
 	/// <c>extract.mjs</c>'s flowchart boxes: every node, subgraph, edge and edge label of the module's layout, in the
-	/// viewBox's space, and the viewBox as the canvas.
+	/// viewBox's space, and the viewBox as the canvas. The extractor finds each edge of <c>getData</c> by its id, so the
+	/// segments of a self loop that is not merged, as a swimlane's under dagre, have no box.
 	/// </summary>
 	private static string FlowchartBoxes(List<string> boxes, FlowchartLayout layout)
 	{
-		foreach (var box in layout.Boxes())
+		foreach (var box in layout.Boxes(selfLoopSegments: false))
 		{
 			boxes.Add(Box(box.Kind, box.Name, box.X, box.Y, box.Width, box.Height));
 		}

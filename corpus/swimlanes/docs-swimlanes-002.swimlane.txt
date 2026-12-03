@@ -1,0 +1,43 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 168c3ccf3a723485
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Finance		group			8
+node	Warehouse		group			8
+node	Customer		group			8
+node	Browse	Customer		180	78	15
+node	Pay	Customer		180	54	15
+node	Pick	Warehouse		180	54	15
+node	Ship	Warehouse		180	54	15
+node	Invoice	Finance		180	54	15
+edge	L_Browse_Pay_0	Browse	Pay
+edge	L_Pay_Pick_0	Pay	Pick
+edge	L_Pick_Ship_0	Pick	Ship
+edge	L_Pay_Invoice_0	Pay	Invoice
+placed	Finance	569.0204081632653	521.5	1338.0408163265306	203
+placed	Warehouse	569.0204081632653	283	1338.0408163265306	274
+placed	Customer	569.0204081632653	35.5	1338.0408163265306	221
+placed	Browse	36	0	180	78
+placed	Pay	587.0204081632653	0	180	54
+placed	Pick	587.0204081632653	280	180	54
+placed	Ship	1138.0408163265306	280	180	54
+placed	Invoice	587.0204081632653	560	180	54
+route	L_Browse_Pay_0	126,0 497.0204081632653,0
+route	L_Pay_Pick_0	587.0204081632653,27 587.0204081632653,253
+route	L_Pick_Ship_0	677.0204081632653,280 1048.0408163265306,280
+route	L_Pay_Invoice_0	677.0204081632653,0 677.0204081632653,0 1248.0408163265306,0 1248.0408163265306,560 677.0204081632653,560 677.0204081632653,560
+result
+place	Finance	569.0204081632653	521.5	1338.0408163265306	203
+place	Warehouse	569.0204081632653	283	1338.0408163265306	274
+place	Customer	569.0204081632653	35.5	1338.0408163265306	221
+place	Browse	36	0	180	78
+place	Pay	587.0204081632653	0	180	54
+place	Pick	587.0204081632653	280	180	54
+place	Ship	1138.0408163265306	280	180	54
+place	Invoice	587.0204081632653	560	180	54

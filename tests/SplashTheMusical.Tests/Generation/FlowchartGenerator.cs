@@ -186,15 +186,19 @@ public static class FlowchartGenerator
 	private static readonly Gen<FlowchartClass[]> GenClasses = Subset(ClassNames, 4).SelectMany(names =>
 		Subset(StyleDeclarations, 3).Where(s => s.Length > 0).Array[names.Length].Select(styles => names.Select((name, i) => Class(name, styles[i])).ToArray()));
 
-	public static Gen<FlowchartDocument> Document { get; } =
-		from header in Gen.Select(Gen.OneOf("flowchart", "graph", "flowchart-elk"), Gen.OneOf(Directions), GenText.Line.OrNull(), GenText.Line.OrNull())
+	public static Gen<FlowchartDocument> Document { get; } = WithKeywords(["flowchart", "graph", "flowchart-elk"], selfLoops: true);
+
+	/// <summary>The flowcharts of <see cref="Document"/> under one of <paramref name="keywords"/>, each read as its detector reads it.</summary>
+	/// <param name="selfLoops">Whether an edge may start and end on the same node.</param>
+	public static Gen<FlowchartDocument> WithKeywords(string[] keywords, bool selfLoops) =>
+		from header in Gen.Select(Gen.OneOf(keywords), Gen.OneOf(Directions), GenText.Line.OrNull(), GenText.Line.OrNull())
 		from accDescr in Gen.OneOf<string>(GenText.Line, GenText.Lines).OrNull()
 		from nodes in GenNode.Array[1, 8]
 		from edges in GenEdge.Array[0, 10]
 		from subgraphs in GenSubgraph.Array[0, 3]
 		from classes in GenClasses
 		from defaults in Gen.Select(OrNull(Gen.OneOf(Curves), 4), OrNull(Subset(StyleDeclarations, 2).Where(s => s.Length > 0), 4))
-		select Build(header.Item1, header.Item2, header.Item3, header.Item4, accDescr, nodes, edges, subgraphs, classes, defaults.Item1, defaults.Item2);
+		select Build(header.Item1, header.Item2, header.Item3, header.Item4, accDescr, nodes, edges, subgraphs, classes, defaults.Item1, defaults.Item2, selfLoops);
 
 	private static FlowchartDocument Build(
 		string keyword,
@@ -207,9 +211,16 @@ public static class FlowchartGenerator
 		SubgraphSpec[] subgraphSpecs,
 		FlowchartClass[] classes,
 		string? defaultCurve,
-		string[]? defaultStyles)
+		string[]? defaultStyles,
+		bool selfLoops)
 	{
-		var document = new FlowchartDocument(keyword == "flowchart-elk" ? "flowchart-elk" : "flowchart-v2")
+		var diagramType = keyword switch
+		{
+			"flowchart-elk" => FlowchartModule.FlowchartElk,
+			FlowchartDocument.SwimlaneKeyword => FlowchartModule.Swimlane,
+			_ => FlowchartModule.FlowchartV2,
+		};
+		var document = new FlowchartDocument(diagramType)
 		{
 			Keyword = keyword,
 			Direction = direction,
@@ -240,6 +251,11 @@ public static class FlowchartGenerator
 		{
 			var start = document.Nodes[spec.Start % document.Nodes.Count].Id;
 			var end = document.Nodes[spec.End % document.Nodes.Count].Id;
+			if (!selfLoops && start == end)
+			{
+				continue;
+			}
+
 			var (type, stroke) = EdgeKinds[spec.Kind];
 			string id;
 			if (spec.UserId)

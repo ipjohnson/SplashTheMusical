@@ -46,6 +46,7 @@ Each run writes these files to the facts folder:
 | `<name>.boxes.txt` | accepted case | [Boxes files](#boxes-files) |
 | `<name>.dagre.txt` | accepted flowchart, state, class and ER case | [Dagre files](#dagre-files) |
 | `<name>.elk.txt` | accepted case that mermaid.js lays out with ELK | [ELK files](#elk-files) |
+| `<name>.swimlane.txt` | accepted case that mermaid.js lays out with the swimlane layout | [Swimlane files](#swimlane-files) |
 | `themes.txt` | run | [Theme variables](#theme-variables) |
 | `config.txt` | run | [Default config](#default-config) |
 | `shapes.txt` | run | [Shape table](#shape-table) |
@@ -378,6 +379,34 @@ Like the boxes and dagre files, the committed ELK files come from macOS, because
 Chromium falls back to. CI's `l4` job fails when a committed file differs from what it writes, and then uploads the
 corpus files it rewrote as its `oracle-corpus` artifact, whose files can be committed as they are.
 
+## Swimlane files
+
+The runner writes `<name>.swimlane.txt` for each accepted case whose own render runs mermaid's swimlane layout, which at
+12.3.0 is every accepted case of `corpus/swimlanes`. The file records every call of `runSwimlaneLayoutCore` in `src/rendering-util/layout-algorithms/swimlanes/layoutCore.ts`, in call order.
+
+`hookSwimlane` in `dumps.mjs` finds `runSwimlaneLayoutCore` and `postProcessSwimlaneLayout` in `mermaid.min.js` by the
+name labels minification keeps, and adds four calls of the recorder: when the core starts, after the LR, RL or BT
+transform at the start of post-processing, before the two passes at its end that move the lane title bands off the
+routed edges, and when post-processing ends. The run fails when one of them is not found exactly once.
+
+The file has the same header as a facts file, with `# mermaid.js swimlane layouts. Refresh with: mise run oracle` as
+its first line. Its lines are not sorted, and its escapes and numbers are written as in a [dagre file](#dagre-files). A
+field mermaid leaves undefined is empty. Points are `x,y` pairs separated by spaces.
+
+| Line | Fields |
+|---|---|
+| `layout` | the call's number, from 1 |
+| `option` | name, value. `direction`, `nodeSpacing` and `rankSpacing` of `flowchart`, and `ignoreCrossLaneEdges`, `optimizeRanksByCrossings` and `automaticLaneOrdering` of `swimlane`, as the core reads them |
+| `node` | id, parent id, flags (`group`, `edge-label` and `dummy`, separated by commas), width, height, padding, x, y, and the `laneRole`, `laneIndex` and `anchorTo` of its metadata, the last as JSON. One per node of the layout data in its order, after mermaid has added the default lane and the edge label nodes and measured every node |
+| `edge` | id, start, end, flags (`layout-only`), the id of its label node |
+| `placed` | id, x, y, width, height. One per node after the direction transform |
+| `route` | edge id, points. One per edge that is not layout-only, before the title band passes |
+| `result` | none. The lines after it, up to the next `layout`, are the output |
+| `place` | id, x, y, width, height. One per node when post-processing ends |
+
+`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` reads the files, and refuses a node with a lane role or
+an anchor, which no mermaid 12.3.0 diagram sets.
+
 ## ELK probe
 
 ```bash
@@ -579,6 +608,32 @@ with the theme variables the neo markers read set to their names in braces, such
 |---|---|
 | `element` | marker set, depth, tag, then one `name=value` field per attribute and one `style:name=value` field per style, attributes first. Each set's elements are written in the order `insertMarkers` appends them. Tabs, newlines and backslashes in a value are escaped as `\t`, `\n` and `\\` |
 | `arrow` | arrow type, look (`classic` or `neo`), the `marker-start` and the `marker-end` `insertEdge` sets for that type at both ends, empty when it sets none |
+
+## Venn layouts
+
+`corpus/venn-layouts.txt` holds the circles and text centres @upsetjs/venn.js gives mermaid's venn renderer, which the
+port in `src/SplashTheMusical.Layout/Venn` must reproduce. `mise run venn` writes it with `venn.mjs`, which runs in
+Node. It parses each accepted case of `corpus/venn` with mermaid's own parser, in Node with `dompurify` replaced by a
+module that returns its input, because DOMPurify needs a DOM and only sanitizes the title. It gives the subsets to
+`ensurePairwiseSubsets`, which it reads from the venn chunk of mermaid's `mermaid.core` dist, and computes the width,
+height and padding as `vennRenderer.ts` does. The run fails when the chunk no longer holds the renderer lines it
+reproduces. It then runs the venn.js that `package-lock.json` resolves twice, as the renderer does: its `VennDiagram`
+chart, called with a selection that ignores what it writes, and its `layout()`. The file also holds documents the
+corpus lacks, named `extra-`, with four to six sets, sets apart, subsets, a set of size 0 and set names that are array
+indexes. venn.js calls `Math.random` to start its constrained MDS layout of four sets or more, so the run replaces it
+with mulberry32 from seed 1 for each call of venn.js. mermaid.js leaves it unseeded.
+
+The file starts with four comment lines, naming mermaid, venn.js and the seed. Each line that follows has
+tab-separated fields. Numbers are written as JavaScript's `String()` writes them.
+
+| Line | Fields |
+|---|---|
+| `case` | the case's name |
+| `area` | the sets of one entry of the renderer's `renderSets`, as a JSON array, and its size. In the order venn.js is given them |
+| `chart` | width, height and padding of the `VennDiagram` call. The circles and texts up to the next `layout` line are its |
+| `layout` | width, height and padding of the `layout()` call. The circles and texts up to the next `case` line are its |
+| `circle` | the set as a JSON array, x, y and radius. The chart's in the order of the circles object's keys, the layout's in the order its areas first name them |
+| `text` | the area's key, its sets joined by commas, as a JSON string, then x, y and `disjoint` when venn.js marks the centre disjoint. The chart's in the order of the text centres object's keys, the layout's in the order of its areas |
 
 ## Colour functions
 

@@ -141,6 +141,7 @@ public sealed class Mermaid : IMermaid
 			new XyChartModule(),
 			new GanttModule(),
 			new QuadrantModule(),
+			new FlowchartModule(FlowchartModule.Swimlane),
 			new MindmapModule(),
 		]);
 
