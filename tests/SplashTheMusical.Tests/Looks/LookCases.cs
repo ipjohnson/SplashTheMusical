@@ -58,6 +58,14 @@ public static class LookCases
 	/// <summary>A C4 relation whose own line runs through its text.</summary>
 	public const string C4 = "C4Context\n  Person(a, \"Customer\")\n  System(b, \"Banking System\")\n  Person(c, \"Clerk\")\n  Rel(b, a, \"Sends statements to the customer\")\n  Rel(c, b, \"Uses\", \"HTTPS\")\n  Rel(a, c, \"Calls\")\n";
 
+	/// <summary>
+	/// A sankey diagram with outlined labels. Its largest node is in the last column, so every label is outside the
+	/// links, because the attribute output cannot blend a link onto a label as the stylesheet's <c>mix-blend-mode</c>
+	/// does. It is wide, because the attribute output draws the nodes' edges without <c>shape-rendering: crispEdges</c>
+	/// (#434).
+	/// </summary>
+	public const string Sankey = "---\nconfig:\n  sankey:\n    labelStyle: outlined\n    width: 1000\n---\nsankey\n  Solar,Grid,30\n  Wind,Grid,20\n  Wind,Storage,10\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -72,5 +80,6 @@ public static class LookCases
 		("requirement", Requirement),
 		("block", Block),
 		("c4", C4),
+		("sankey", Sankey),
 	];
 }
