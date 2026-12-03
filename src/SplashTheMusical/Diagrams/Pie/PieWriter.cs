@@ -71,7 +71,11 @@ internal static class PieWriter
 		output.Append(written);
 	}
 
-	private static void WriteLabel(StringBuilder output, string label)
+	/// <summary>
+	/// <paramref name="label"/> as a <c>STRING</c> in double quotes, with <c>style</c> and <c>classDef</c> broken by an
+	/// escape. The packet writer writes its labels with it too.
+	/// </summary>
+	internal static void WriteLabel(StringBuilder output, string label)
 	{
 		output.Append('"');
 		for (var i = 0; i < label.Length; i++)
@@ -202,7 +206,7 @@ internal static class PieWriter
 	}
 
 	/// <summary>Whether mermaid.js's rewrites of <paramref name="text"/> give it back.</summary>
-	private static bool Survives(string text)
+	internal static bool Survives(string text)
 	{
 		var prepared = new PooledList<char>(text.Length + 1);
 		var restored = new PooledList<char>(text.Length + 1);
