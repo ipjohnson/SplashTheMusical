@@ -45,6 +45,7 @@ internal static class ResolveConflicts
 	public static List<Resolved> Run(LayerGraph g, List<SortSubgraph.Entry> entries, ConstraintGraph cg, OrderScratch scratch)
 	{
 		var mapped = scratch.Mapped;
+		var bySource = scratch.BySource.Start(g.SourceHandleCount);
 		var hasArrayIndex = false;
 		for (var i = 0; i < entries.Count; i++)
 		{
@@ -58,14 +59,17 @@ internal static class ResolveConflicts
 			}
 
 			mapped[entry.V] = tmp;
-			hasArrayIndex |= JsKeys.ArrayIndex(g.Name(entry.V)) >= 0;
+			bySource[g.Source(entry.V)] = entry.V;
+			hasArrayIndex |= g.ArrayIndex(entry.V) >= 0;
 		}
 
-		foreach (var e in cg.Edges())
+		// dagre finds the constraint graph's nodes in the layer graph by name. Only an entry's node has a mapped entry,
+		// so the others need not be found.
+		foreach (var e in cg.WalkEdges())
 		{
 			g.Check.Tick();
-			var v = g.NodeHandle(cg.Name(cg.EdgeV(e)));
-			var w = g.NodeHandle(cg.Name(cg.EdgeW(e)));
+			var v = bySource[cg.Source(cg.EdgeV(e))];
+			var w = bySource[cg.Source(cg.EdgeW(e))];
 			if (v >= 0 && w >= 0 && mapped[v] is { } entryV && mapped[w] is { } entryW)
 			{
 				entryW.Indegree++;
@@ -81,7 +85,7 @@ internal static class ResolveConflicts
 			var indexed = new List<(long ArrayIndex, Resolved Entry)>();
 			foreach (var entry in entries)
 			{
-				if (JsKeys.ArrayIndex(g.Name(entry.V)) is var arrayIndex and >= 0)
+				if (g.ArrayIndex(entry.V) is var arrayIndex and >= 0)
 				{
 					indexed.Add((arrayIndex, mapped[entry.V]!));
 				}
@@ -101,7 +105,7 @@ internal static class ResolveConflicts
 		{
 			var resolved = mapped[entry.V]!;
 			mapped[entry.V] = null;
-			if ((!hasArrayIndex || JsKeys.ArrayIndex(g.Name(entry.V)) < 0) && resolved.Indegree == 0)
+			if ((!hasArrayIndex || g.ArrayIndex(entry.V) < 0) && resolved.Indegree == 0)
 			{
 				sourceSet.Add(resolved);
 			}
@@ -177,12 +181,47 @@ internal static class ResolveConflicts
 }
 
 /// <summary>
-/// The graph of order constraints between clusters that one sweep builds up, keyed by the layout graph's names, as
-/// dagre's <c>new Graph()</c> in <c>sweepLayerGraphs</c>.
+/// The graph of order constraints between clusters that one sweep builds up, with the layout graph's names, as
+/// dagre's <c>new Graph()</c> in <c>sweepLayerGraphs</c>. <see cref="Source"/> gives each node's handle in the layout
+/// graph, which identifies it across the layer graphs.
 /// </summary>
 internal sealed class ConstraintGraph : Graph<object, object>
 {
 	private readonly object _label = new();
+	private readonly HandleMap _handles = new();
+	private int[] _sources = [];
 
-	public void SetEdge(string v, string w) => SetEdge(EnsureNode(v), EnsureNode(w), _label);
+	/// <summary>Empties the graph for a sweep of a layout graph with <paramref name="count"/> node handles.</summary>
+	public ConstraintGraph Start(int count)
+	{
+		Reset(directed: true, multigraph: false, compound: false);
+		_handles.Start(count);
+		return this;
+	}
+
+	/// <summary>The node's handle in the layout graph.</summary>
+	public int Source(int v) => _sources[v];
+
+	/// <summary>Adds the edge between the layer graph's two nodes, and the nodes it does not have.</summary>
+	public void SetEdge(LayerGraph g, int v, int w) => SetEdge(Ensure(g, v), Ensure(g, w), _label);
+
+	private int Ensure(LayerGraph g, int lv)
+	{
+		var source = g.Source(lv);
+		var v = _handles[source];
+		if (v >= 0)
+		{
+			return v;
+		}
+
+		v = AddNode(g.Name(lv), g.ArrayIndex(lv), _label);
+		_handles[source] = v;
+		if (v >= _sources.Length)
+		{
+			Array.Resize(ref _sources, Math.Max(v + 1, _sources.Length * 2));
+		}
+
+		_sources[v] = source;
+		return v;
+	}
 }

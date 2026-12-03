@@ -38,7 +38,7 @@ internal static class Order
 		for (int i = 0, lastBest = 0; lastBest < 4; ++i, ++lastBest)
 		{
 			g.Check.Now();
-			SweepLayerGraphs(g.Scratch, i % 2 == 1 ? downLayerGraphs : upLayerGraphs, i % 4 >= 2);
+			SweepLayerGraphs(g.Scratch, g.NodeHandleCount, i % 2 == 1 ? downLayerGraphs : upLayerGraphs, i % 4 >= 2);
 
 			// Nothing writes to a layer matrix once it is built, so the best one is kept as it is, where dagre copies it.
 			// A matrix that is not the best is filled again by the next sweep.
@@ -242,9 +242,9 @@ internal static class Order
 		return true;
 	}
 
-	private static void SweepLayerGraphs(DagreScratch dagreScratch, List<LayerGraph> layerGraphs, bool biasRight)
+	private static void SweepLayerGraphs(DagreScratch dagreScratch, int handles, List<LayerGraph> layerGraphs, bool biasRight)
 	{
-		var cg = dagreScratch.Constraints();
+		var cg = dagreScratch.Constraints(handles);
 		var scratch = dagreScratch.Order;
 		foreach (var lg in layerGraphs)
 		{
@@ -294,7 +294,7 @@ internal static class Order
 
 				if (prevChild != Graph<LayerNode, LayerEdge>.Root && prevChild != child)
 				{
-					cg.SetEdge(g.Name(prevChild), g.Name(child));
+					cg.SetEdge(g, prevChild, child);
 					break;
 				}
 

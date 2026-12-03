@@ -29,20 +29,22 @@ internal static class Rank
 	/// </summary>
 	public static void LongestPath(LayoutGraph g)
 	{
-		var visited = new HashSet<int>();
+		var visited = g.Scratch.Visited(g.NodeHandleCount);
 
 		double Dfs(int v)
 		{
 			g.Check.Tick();
 			var label = g.Node(v);
-			if (!visited.Add(v))
+			if (visited[v])
 			{
 				return label.Rank;
 			}
 
+			visited[v] = true;
+
 			// lodash's _.min: the first strictly smaller value wins, and NaN is skipped. An empty list gives 0.
 			var rank = double.NaN;
-			foreach (var e in g.OutEdges(v))
+			foreach (var e in g.WalkOutEdges(v))
 			{
 				var candidate = Dfs(g.EdgeW(e)) - g.Edge(e).MinLen;
 				if (!double.IsNaN(candidate) && (double.IsNaN(rank) || candidate < rank))
@@ -59,9 +61,12 @@ internal static class Rank
 			return label.Rank = rank;
 		}
 
-		foreach (var v in g.Sources())
+		foreach (var v in g.WalkNodes())
 		{
-			Dfs(v);
+			if (!g.HasInEdges(v))
+			{
+				Dfs(v);
+			}
 		}
 	}
 

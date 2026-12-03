@@ -20,6 +20,8 @@ return args switch
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
 	["svg-sizes"] => SvgSizes.Print(Console.Out),
+	["layout-types", var name, var stage] => LayoutTypes.Print(Console.Out, name, stage),
+	["layout-time", var name, var stage, var seconds] => LayoutTypes.Time(Console.Out, name, stage, double.Parse(seconds, System.Globalization.CultureInfo.InvariantCulture)),
 	_ => Usage(),
 };
 
@@ -84,6 +86,9 @@ static int Usage()
 		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
 		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off
 		                                            and on, beside Mermaider's SVG
+		  layout-types <case> <stage>               print the types a layout of a LayoutCases case allocates with a reused scratch,
+		                                            for the stage dagre, layered, or one stage of LayeredStages
+		  layout-time <case> <stage> <seconds>      run that layout for the seconds given and print the mean time of a call
 		STM_BENCH_CASES limits a run to the cases whose id contains it.
 		""");
 	return 2;

@@ -51,9 +51,9 @@ internal static class SortSubgraph
 	{
 		var movable = g.Children(v);
 		var node = g.Node(v);
-		var hasBorders = node.BorderLeft is not null;
-		var bl = node.BorderLeft is null ? -1 : g.NodeHandle(node.BorderLeft);
-		var br = node.BorderRight is null ? -1 : g.NodeHandle(node.BorderRight);
+		var hasBorders = node.HasBorders;
+		var bl = node.BorderLeft;
+		var br = node.BorderRight;
 
 		var barycenters = Barycenters(g, movable, hasBorders, bl, br, scratch);
 		foreach (var entry in barycenters)

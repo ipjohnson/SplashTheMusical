@@ -231,7 +231,9 @@ accepts a subset of what `XmlReader` accepts, so the sanitizer's fuzz tests can 
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- render-split [case]` prints the bytes of each
 benchmark case's parse, its layout with a pooled scratch, its drawing in each output into a buffer with room, and its
 render to a string and to a buffer, and `render-types <case> <stage>` the types the runtime's allocation ticks name
-during one stage.
+during one stage. `layout-types <case> <stage>` does the same for a `LayoutCases` case laid out with a reused
+`DagreScratch`, by the dagre port (`dagre`), the layered engine (`layered`) or one stage of `LayeredStages`, and
+`layout-time <case> <stage> <seconds>` runs that layout for the seconds given, for `dotnet-trace` to sample.
 
 `StmBenchmarks.Stages` measures parse, layout, render and write on the benchmark cases of the types in
 `StmBenchmarks.Measured`, and `mise run bench` writes them. `render-attributes` is `render` in the attribute output,
@@ -298,7 +300,13 @@ new buffers and with a reused `DagreScratch`.
 A `DagreScratch` holds the graphs, the order phase's objects and the position phase's arrays a layout uses, and the
 next layout with it uses them again. A layout's graphs stay valid until the next layout starts with the same scratch.
 `Graph.Reset` empties a graph and keeps its buffers, and a list of handles `Graph` returns is shared until the graph
-changes, so a caller never writes to one. `DagreScratchReplayTests` lays out every recording with new buffers and
+changes, so a caller never writes to one. `NodeEdges`, `Neighbors` and the `Walk` methods of `Graph` read the keys in
+place for a loop that does not change the graph, and throw when it changes. `KeyOrder` keeps its array index keys
+sorted and merges in only the keys added since its last sort. A graph made from another, such as `Util.Simplify`'s,
+the spanning tree and the order phase's `LayerGraph` and `ConstraintGraph`, adds its nodes with `Graph.AddNode` and
+the other's `ArrayIndex` and maps handles with a `HandleMap`, and a graph puts names in its lookup only when a caller
+asks by name. `SpanningTree` keeps the network simplex's low, lim, parent and cut values in arrays by handle.
+`DagreScratchReplayTests` lays out every recording with new buffers and
 twice through one shared scratch, and requires the same values to the bit. `FlowchartDagre` builds the layout graph with
 `DagreLayout.StartLayoutGraph`, `AddNode` and `AddEdge` and reads the result by handle. It records each call's
 `DagreInput` only when `DiagramRenderContext.RecordDagreInputs` asks, which the tests that read `DagreInputs` set.
