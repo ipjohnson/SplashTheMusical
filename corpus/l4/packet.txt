@@ -7,12 +7,12 @@ packet/e2e-packet-pr-check-should-render-a-complex-packet-diagram-with-showbits-
 packet/e2e-packet-pr-check-should-render-a-complex-packet-diagram	fail
 packet/e2e-packet-pr-check-should-render-a-packet-diagram-with-descending-bit-order	fail
 packet/e2e-packet-pr-check-should-render-a-simple-packet-beta-diagram	fail
-packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	fail
+packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram	fail
 packet/mermaider-packet-tcp-flags	fail
 packet/mermaider-packet-udp	fail
-packet/parser-packet-001	fail
-packet/parser-packet-002	fail
+packet/parser-packet-001	pass
+packet/parser-packet-002	pass
 packet/parser-packet-003	fail
 packet/parser-packet-004	fail
 packet/parser-packet-005	fail

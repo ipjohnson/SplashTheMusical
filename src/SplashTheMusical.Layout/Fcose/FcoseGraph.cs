@@ -2,12 +2,20 @@ namespace SplashTheMusical.Layout.Fcose;
 
 /// <summary>
 /// A node of the cytoscape graph fcose lays out: its id, the id of its compound parent or <c>null</c>, and what
-/// cytoscape's <c>outerWidth()</c> and <c>position()</c> give for it.
+/// cytoscape's <c>outerWidth()</c> and <c>position()</c> give for it. <paramref name="OuterHeight"/> is
+/// <c>outerHeight()</c>, the width when <c>null</c>, and <paramref name="Padding"/> is <c>parseInt(css('padding'))</c>,
+/// which a compound node's children keep from its border.
 /// </summary>
-internal sealed record FcoseNode(string Id, string? Parent, double OuterWidth, double X, double Y);
+internal sealed record FcoseNode(string Id, string? Parent, double OuterWidth, double X, double Y, double? OuterHeight = null, double Padding = 0)
+{
+	public double Height => OuterHeight ?? OuterWidth;
+}
 
-/// <summary>An edge of the cytoscape graph by the ids of its source and target.</summary>
-internal readonly record struct FcoseEdge(string Source, string Target);
+/// <summary>
+/// An edge of the cytoscape graph by the ids of its source and target, with what the layout's <c>idealEdgeLength</c>
+/// and <c>edgeElasticity</c> functions give for it. The defaults are fcose's.
+/// </summary>
+internal readonly record struct FcoseEdge(string Source, string Target, double IdealLength = 50, double Elasticity = 0.45);
 
 /// <summary>An error fcose throws, or a <c>TypeError</c> V8 throws in its code, on a graph it cannot lay out.</summary>
 internal sealed class FcoseException(string message) : Exception(message);

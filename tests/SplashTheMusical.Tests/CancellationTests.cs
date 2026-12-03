@@ -34,6 +34,7 @@ public class CancellationTests
 		["treemap"] = "treemap\n\"A\": 1\n",
 		["sankey"] = "sankey\n  a,b,1\n",
 		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
+		["packet"] = "packet\n  0-7: \"a\"\n",
 		["timeline"] = "timeline\n  title T\n  2002 : a\n",
 	};
 
