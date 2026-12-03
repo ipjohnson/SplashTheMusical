@@ -26,6 +26,7 @@ mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
+mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -507,6 +508,19 @@ mermaid's renderer gets them. `Treemap.Descendants` and `Treemap.Leaves` give d3
 `corpus/treemaps.txt` with `tools/oracle/treemaps.mjs`, which reads each source through mermaid's parser and db and
 runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTests` in
 `tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
+
+`src/SplashTheMusical.Layout/Cose` ports cytoscape-cose-bilkent 4.1.0 with cose-base 1.0.3 and layout-base 1.0.2, the
+layout mindmap gets by default, on graphs without compound nodes. `CoseLayout.Run` takes `CoseInputNode`s, edges as
+index pairs, `CoseOptions`, whose `Mermaid` is what mermaid passes, and a `CoseRandom`, and returns each node's centre.
+`CoseGraph.cs` holds layout-base's graph model and `CoseGeometry` its `IGeometry` functions. A `CoseRandom` holds
+layout-base's `RandomSeed.seed`, which a layout moves on and mermaid never resets, and the stand-in for `Math.random`,
+which cose-base calls when it puts back a pruned tree node. With tiling on, a graph with two or more nodes without
+edges throws `NotSupportedException`, because cose-base tiles them in a compound node. The arithmetic keeps the
+JavaScript's order, and `Math.sin`, `Math.cos`, `Math.log` and `Math.pow` go through `JsMath`, whose `Pow` keeps
+V8's change to fdlibm's last step. `mise run cose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Cose` with
+`tools/oracle/cose-fixture.mjs`, which runs cytoscape-cose-bilkent headless as mermaid configures it. `CoseLayoutTests`
+holds every position to it within 0.01, with the seed each layout ends on and its `Math.random` calls, and
+`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits.
 
 `src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
 `SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts

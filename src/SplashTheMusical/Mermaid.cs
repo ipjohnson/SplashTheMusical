@@ -16,6 +16,7 @@ using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Treemap;
 using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
@@ -142,6 +143,7 @@ public sealed class Mermaid : IMermaid
 			new GanttModule(),
 			new QuadrantModule(),
 			new FlowchartModule(FlowchartModule.Swimlane),
+			new TreemapModule(),
 			new VennModule(),
 		]);
 
