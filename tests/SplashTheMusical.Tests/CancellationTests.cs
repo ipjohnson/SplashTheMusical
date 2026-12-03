@@ -30,6 +30,7 @@ public class CancellationTests
 		["xychart"] = "xychart\n  line [1, 2]\n",
 		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
 		["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
+		["packet"] = "packet\n  0-7: \"a\"\n",
 	};
 
 	private static object? Sink;

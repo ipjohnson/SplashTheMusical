@@ -413,6 +413,8 @@ drawing of `quadrantRenderer.ts`.
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
+its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 
 ```
 The MIT License (MIT)
