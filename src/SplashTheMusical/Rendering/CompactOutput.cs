@@ -59,6 +59,9 @@ internal sealed class CompactOutput
 	/// <summary>The document as the writer writes it, before the ranges are left out.</summary>
 	public PooledBufferWriter Held { get; } = new();
 
+	/// <summary>The render's output, which <see cref="Finish"/> writes the document to.</summary>
+	public IBufferWriter<byte> Output { get; set; } = null!;
+
 	/// <summary>
 	/// In the attribute output, the number of the clip each marker's shapes are drawn in, by the marker's id. Every end of
 	/// a marker draws its shapes in the same box of the marker's own coordinates, so the ends share one <c>clipPath</c>.
@@ -76,6 +79,13 @@ internal sealed class CompactOutput
 		_referenced.Clear();
 		MarkerClips.Clear();
 		Array.Clear(_id);
+	}
+
+	/// <summary>Lets go of the render's output and its document, and keeps the buffers.</summary>
+	public void Release()
+	{
+		Begin();
+		Output = null!;
 	}
 
 	/// <summary>
@@ -139,11 +149,12 @@ internal sealed class CompactOutput
 	}
 
 	/// <summary>
-	/// Writes the document to <paramref name="output"/> without each definition whose id it does not name, and without
-	/// each empty container whose id it does not name, and starts the next.
+	/// Writes the document to <see cref="Output"/> without each definition whose id it does not name, and without each
+	/// empty container whose id it does not name, and starts the next.
 	/// </summary>
-	public void Finish(IBufferWriter<byte> output)
+	public void Finish()
 	{
+		var output = Output;
 		var bytes = Held.WrittenSpan;
 		if (_removables.Count == 0)
 		{

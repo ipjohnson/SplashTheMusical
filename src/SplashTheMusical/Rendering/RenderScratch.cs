@@ -64,7 +64,7 @@ internal sealed class RenderScratch
 		Array.Clear(SvgAttributes);
 		Path.Clear();
 		Attributes?.Release();
-		Compact?.Begin();
+		Compact?.Release();
 	}
 
 	/// <summary>Goes back to buffers as small as a new scratch's.</summary>

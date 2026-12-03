@@ -61,13 +61,12 @@ public sealed class SvgWriter
 	private string? _rootId;
 	private bool _styleWritten;
 
-	// While RecordFragment writes, the output and the places of the SVG id marks in it.
-	private ArrayBufferWriter<byte>? _recording;
-	private List<int>? _holes;
+	// While RecordFragment writes, the output and the places of the SVG id marks in it. One field holds both, so the
+	// writer of a render has no field more than it had before compact output.
+	private FragmentRecording? _recording;
 
-	// With LookOptions.CompactOutput, the held document and what may be left out of it, and the render's output it goes to.
+	// With LookOptions.CompactOutput, the held document, what may be left out of it and the render's output it goes to.
 	private readonly CompactOutput? _compact;
-	private readonly IBufferWriter<byte>? _final;
 
 	public SvgWriter(IBufferWriter<byte> output)
 		: this(output, scratch: null)
@@ -95,7 +94,7 @@ public sealed class SvgWriter
 		{
 			_compact = scratch?.Compact ?? new CompactOutput();
 			_compact.Begin();
-			_final = output;
+			_compact.Output = output;
 			_output = document = _compact.Held;
 			if (scratch is not null)
 			{
@@ -177,12 +176,13 @@ public sealed class SvgWriter
 	{
 		ArgumentNullException.ThrowIfNull(write);
 		var buffer = new ArrayBufferWriter<byte>();
-		var writer = new SvgWriter(buffer) { _recording = buffer };
+		var recording = new FragmentRecording(buffer);
+		var writer = new SvgWriter(buffer) { _recording = recording };
 		writer.StartElement("svg");
 		writer.StartElement("g");
 		writer.CloseStartTag();
 		var start = buffer.WrittenCount;
-		var holes = writer._holes = [];
+		var holes = recording.Holes = [];
 		write(writer, state);
 		writer.CloseStartTag();
 		if (writer._depth != 2)
@@ -221,7 +221,7 @@ public sealed class SvgWriter
 	{
 		var text = markup.Text.AsSpan();
 		var start = 0;
-		if (_holes is null && !svgId.AsSpan().ContainsAny(escapes) && Ascii.IsValid(svgId))
+		if (_recording?.Holes is null && !svgId.AsSpan().ContainsAny(escapes) && Ascii.IsValid(svgId))
 		{
 			var length = text.Length + (markup.Holes.Length * svgId.Length);
 			var destination = _output.GetSpan(length);
@@ -568,7 +568,7 @@ public sealed class SvgWriter
 		_compact.Close(_depth);
 		if (_depth == 0)
 		{
-			_compact.Finish(_final!);
+			_compact.Finish();
 		}
 	}
 
@@ -1362,9 +1362,9 @@ public sealed class SvgWriter
 				return;
 			}
 
-			if (_holes is not null && text[at] == CssSelector.SvgId[0])
+			if (_recording?.Holes is { } holes && text[at] == CssSelector.SvgId[0])
 			{
-				_holes.Add(_recording!.WrittenCount);
+				holes.Add(_recording.Output.WrittenCount);
 			}
 			else
 			{
@@ -1520,6 +1520,14 @@ public sealed class SvgWriter
 		public Memory<byte> GetMemory(int sizeHint = 0) => Target.GetMemory(sizeHint);
 
 		public Span<byte> GetSpan(int sizeHint = 0) => Target.GetSpan(sizeHint);
+	}
+
+	// What RecordFragment writes to, and, once the fragment's elements start, the places of the SVG id marks in it.
+	private sealed class FragmentRecording(ArrayBufferWriter<byte> output)
+	{
+		public ArrayBufferWriter<byte> Output { get; } = output;
+
+		public List<int>? Holes { get; set; }
 	}
 
 	// The markers an element names, its ends, and what its markers take from it and from its parent.
