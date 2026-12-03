@@ -22,7 +22,7 @@ public static class VennGenerator
 
 	private static readonly string[] Colors = ["#ff6b6b", "#333", "red", "rgb(255, 0, 128)", "rgba(255, 0, 128, 0.5)", "#4ecdc4"];
 
-	private static readonly Gen<string> Text = GenText.Label.Select(Clean);
+	private static readonly Gen<string> Text = GenText.Label.Select(t => Clean(t, "\""));
 
 	private static readonly Gen<string?> Label = Gen.Frequency(
 		(3, Gen.Const((string?)null)),
@@ -37,7 +37,7 @@ public static class VennGenerator
 	private static readonly Gen<string> TextId = Gen.Frequency(
 		(4, Gen.OneOf(Ids)),
 		(1, Gen.OneOf("42", "-1.5", ".5")),
-		(2, Text.Select(t => GenText.WithoutTags(GenText.Without(t, ";")))));
+		(2, GenText.Label.Select(t => Clean(t, "\";"))));
 
 	private static readonly Gen<VennStyleProperty> Property = Gen.Frequency(
 		(3, Gen.OneOf(Colors).Select(c => new VennStyleProperty("fill", c))),
@@ -47,7 +47,7 @@ public static class VennGenerator
 		(1, Gen.OneOf("0.5", "1").Select(v => new VennStyleProperty("fill-opacity", v))));
 
 	public static Gen<VennDocument> Document { get; } =
-		from title in GenText.Line.Select(line => GenText.WithoutTags(GenText.Without(line, "#;"))).OrNull()
+		from title in GenText.Line.Select(line => Clean(line, "#;")).OrNull()
 		from picked in Gen.Int[0, Ids.Length - 1].Array[1, 4]
 		let sets = picked.Distinct().Select(i => Ids[i]).ToArray()
 		from setSubsets in Gen.Select(Label, Size, (label, size) => (label, size)).Array[sets.Length]
@@ -60,12 +60,13 @@ public static class VennGenerator
 		select new VennDocument { DiagramTitle = title, Subsets = subsets, Texts = texts, Styles = styles };
 
 	/// <summary>
-	/// The text without <c>"</c>, and without <c>%</c> when it has <c>%%</c>, then without tags. A removal can join
-	/// <c>&lt;</c> to a word and open a tag, which <c>cleanupText</c> reads across lines, so tags go last.
+	/// The text without the characters of <paramref name="removed"/>, then without <c>%</c> when it has <c>%%</c>, then
+	/// without tags. Removing a character can join two <c>%</c>, so the <c>%%</c> check follows it. A removal can also
+	/// join <c>&lt;</c> to a word and open a tag, which <c>cleanupText</c> reads across lines, so tags go last.
 	/// </summary>
-	private static string Clean(string text)
+	internal static string Clean(string text, string removed)
 	{
-		var cleaned = GenText.Without(text, "\"");
+		var cleaned = GenText.Without(text, removed);
 		cleaned = cleaned.Contains("%%", StringComparison.Ordinal) ? GenText.Without(cleaned, "%") : cleaned;
 		return GenText.WithoutTags(cleaned);
 	}
