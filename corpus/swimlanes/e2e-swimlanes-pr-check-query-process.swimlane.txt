@@ -1,0 +1,90 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 52f52e42e0def7e5
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	subGraph2		group			8
+node	StatusSeeker		group			8
+node	subGraph0		group			8
+node	E	subGraph0		171	171	15
+node	F	subGraph0		150	51	15
+node	G	subGraph0		150	51	15
+node	F2	subGraph0		150	51	15
+node	A	StatusSeeker		150	51	15
+node	A2	StatusSeeker		192	192	15
+node	B	subGraph2		171	171	15
+node	C	subGraph2		150	51	15
+node	edge-label-E-F-L_E_F_0	subGraph0	edge-label,dummy	22.84375	21
+node	edge-label-E-G-L_E_G_0	subGraph0	edge-label,dummy	17.90625	21
+node	edge-label-B-C-L_B_C_0	subGraph2	edge-label,dummy	22.84375	21
+node	edge-label-A2-B-L_A2_B_0	subGraph2	edge-label,dummy	22.84375	21
+node	edge-label-A2-E-L_A2_E_0	subGraph0	edge-label,dummy	17.90625	21
+node	edge-label-B-E-L_B_E_0	subGraph0	edge-label,dummy	17.90625	21
+edge	L_E_F_0	E	F		edge-label-E-F-L_E_F_0
+edge	L_E_G_0	E	G		edge-label-E-G-L_E_G_0
+edge	L_G_F2_0	G	F2
+edge	L_B_C_0	B	C		edge-label-B-C-L_B_C_0
+edge	L_A_A2_0	A	A2
+edge	L_A2_B_0	A2	B		edge-label-A2-B-L_A2_B_0
+edge	L_A2_E_0	A2	E		edge-label-A2-E-L_A2_E_0
+edge	L_B_E_0	B	E		edge-label-B-E-L_B_E_0
+edge	L_E_F_0-to-label	E	edge-label-E-F-L_E_F_0	layout-only
+edge	L_E_F_0-from-label	edge-label-E-F-L_E_F_0	F	layout-only
+edge	L_E_G_0-to-label	E	edge-label-E-G-L_E_G_0	layout-only
+edge	L_E_G_0-from-label	edge-label-E-G-L_E_G_0	G	layout-only
+edge	L_B_C_0-to-label	B	edge-label-B-C-L_B_C_0	layout-only
+edge	L_B_C_0-from-label	edge-label-B-C-L_B_C_0	C	layout-only
+edge	L_A2_B_0-to-label	A2	edge-label-A2-B-L_A2_B_0	layout-only
+edge	L_A2_B_0-from-label	edge-label-A2-B-L_A2_B_0	B	layout-only
+edge	L_A2_E_0-to-label	A2	edge-label-A2-E-L_A2_E_0	layout-only
+edge	L_A2_E_0-from-label	edge-label-A2-E-L_A2_E_0	E	layout-only
+edge	L_B_E_0-to-label	B	edge-label-B-E-L_B_E_0	layout-only
+edge	L_B_E_0-from-label	edge-label-B-E-L_B_E_0	E	layout-only
+placed	subGraph2	568.6233959125475	763.65234375	1307.246791825095	329.3828125
+placed	StatusSeeker	568.6233959125475	453.1171875	1307.246791825095	291.6875
+placed	subGraph0	568.6233959125475	110.48046875	1307.246791825095	393.5859375
+placed	E	315.09505703422053	35.1875	171	171
+placed	F	649.0338640684411	35.1875	150	51
+placed	G	893.140327946768	35.1875	150	51
+placed	F2	1137.246791825095	35.1875	150	51
+placed	A	36	452.5	150	51
+placed	A2	315.09505703422053	452.5	192	192
+placed	B	315.09505703422053	806.84375	171	171
+placed	C	649.0338640684411	806.84375	150	51
+placed	edge-label-E-F-L_E_F_0	539.4294795627377	0	22.84375	21
+placed	edge-label-E-G-L_E_G_0	539.4294795627377	70.375	17.90625	21
+placed	edge-label-B-C-L_B_C_0	539.4294795627377	806.84375	22.84375	21
+placed	edge-label-A2-B-L_A2_B_0	315.09505703422053	659.921875	22.84375	21
+placed	edge-label-A2-E-L_A2_E_0	315.09505703422053	179.640625	17.90625	21
+placed	edge-label-B-E-L_B_E_0	315.09505703422053	247.546875	17.90625	21
+route	L_E_F_0	400.59505703422053,35.1875 574.0338640684411,35.1875
+route	L_E_G_0	315.09505703422053,-50.3125 315.09505703422053,-50.3125 315.09505703422053,-70.3125 822.140327946768,-70.3125 822.140327946768,9.6875 822.140327946768,9.6875
+route	L_G_F2_0	968.140327946768,35.1875 1062.246791825095,35.1875
+route	L_B_C_0	400.59505703422053,806.84375 574.0338640684411,806.84375
+route	L_A_A2_0	111,452.5 219.09505703422053,452.5
+route	L_A2_B_0	315.09505703422053,548.5 315.09505703422053,721.34375
+route	L_A2_E_0	315.09505703422053,356.5 315.09505703422053,120.6875
+route	L_B_E_0	229.59505703422053,806.84375 229.59505703422053,806.84375 -59,806.84375 -59,35.1875 229.59505703422053,35.1875 229.59505703422053,35.1875
+result
+place	subGraph2	561.6233959125475	763.65234375	1321.246791825095	329.3828125
+place	StatusSeeker	561.6233959125475	453.1171875	1321.246791825095	291.6875
+place	subGraph0	561.6233959125475	110.48046875	1321.246791825095	393.5859375
+place	E	315.09505703422053	35.1875	171	171
+place	F	649.0338640684411	35.1875	150	51
+place	G	893.140327946768	35.1875	150	51
+place	F2	1137.246791825095	35.1875	150	51
+place	A	36	452.5	150	51
+place	A2	315.09505703422053	452.5	192	192
+place	B	315.09505703422053	806.84375	171	171
+place	C	649.0338640684411	806.84375	150	51
+place	edge-label-E-F-L_E_F_0	487.3144605513308	35.1875	22.84375	21
+place	edge-label-E-G-L_E_G_0	822.140327946768	-30.3125	17.90625	21
+place	edge-label-B-C-L_B_C_0	487.3144605513308	806.84375	22.84375	21
+place	edge-label-A2-B-L_A2_B_0	315.09505703422053	634.921875	22.84375	21
+place	edge-label-A2-E-L_A2_E_0	315.09505703422053	238.59375	17.90625	21
+place	edge-label-B-E-L_B_E_0	85.29752851711027	806.84375	17.90625	21

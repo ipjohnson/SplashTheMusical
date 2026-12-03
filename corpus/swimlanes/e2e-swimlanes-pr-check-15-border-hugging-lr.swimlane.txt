@@ -1,0 +1,57 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3c2374dfd2b62dd0
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Finance_Head		group			8
+node	BOD		group			8
+node	General_Manager		group			8
+node	Supply_Chain_Head		group			8
+node	Supply_Chain_Associate		group			8
+node	Requestor		group			8
+node	24	Requestor		152	150	15
+node	25	Supply_Chain_Associate		152	66	15
+node	26	Supply_Chain_Head		152	87	15
+node	28	General_Manager		152	129	15
+node	23	BOD		152	129	15
+node	27	Finance_Head		152	87	15
+edge	L_23_24_0	23	24
+edge	L_24_25_0	24	25
+edge	L_25_26_0	25	26
+edge	L_26_27_0	26	27
+edge	L_27_28_0	27	28
+placed	Finance_Head	18	1242	208	195
+placed	BOD	18	1013.25	208	262.5
+placed	General_Manager	18	750.75	208	262.5
+placed	Supply_Chain_Head	18	496.125	208	246.75
+placed	Supply_Chain_Associate	18	259.875	208	225.75
+placed	Requestor	18	18	208	258
+placed	24	36	0	152	150
+placed	25	36	252	152	66
+placed	26	36	504	152	87
+placed	28	36	756	152	129
+placed	23	36	1008	152	129
+placed	27	36	1260	152	87
+route	L_23_24_0	-40,1008 -40,1008 -60,1008 -60,0 -40,0 -40,0
+route	L_24_25_0	36,75 36,219
+route	L_25_26_0	36,285 36,460.5
+route	L_26_27_0	112,504 112,504 152,504 152,1323.5 36,1323.5 36,1303.5 36,1303.5
+route	L_27_28_0	112,1260 112,1260 132,1260 132,756 112,756 112,756
+result
+place	Finance_Head	11	1242	222	195
+place	BOD	11	1013.25	222	262.5
+place	General_Manager	11	750.75	222	262.5
+place	Supply_Chain_Head	11	496.125	222	246.75
+place	Supply_Chain_Associate	11	259.875	222	225.75
+place	Requestor	11	18	222	258
+place	24	36	0	152	150
+place	25	36	252	152	66
+place	26	36	504	152	87
+place	28	36	756	152	129
+place	23	36	1008	152	129
+place	27	36	1260	152	87
