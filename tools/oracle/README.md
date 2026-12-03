@@ -692,6 +692,38 @@ fields. Numbers are written as JavaScript's `String()` writes them, and a box as
 The `node` lines of a treemap follow its `treemap` line in the db's order, depth first, before d3 sorts the children
 by value. The first is the root, which mermaid names `""`.
 
+## fcose spectral layouts
+
+`tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt` holds the positions cytoscape-fcose's spectral layout gives
+the cytoscape graph mermaid's architecture renderer builds. `mise run fcose-fixture` writes it with
+`fcose-fixture.mjs`, which runs in Node. It reads each source's services, junctions, groups, edges and config from
+mermaid's own parser and db, so frontmatter and directives apply, and adds them to a headless cytoscape with the style
+and the calls of `layoutArchitecture`, which it fails on when mermaid's dist no longer holds them. It takes
+`spectralLayout` out of the cytoscape-fcose bundle mermaid imports, and runs it on the options fcose's `Layout` makes
+from mermaid's, with `Math.random` set by mermaid's `withSeededRandom` from the case's `seed`. fcose runs the spectral
+layout only when `randomize` is true, which mermaid's config leaves false, so the script runs it on every case. The
+alignment and relative placement constraints are left out, because the spectral layout does not read them. Node has
+no DOM for DOMPurify, so the script lets the titles mermaid sanitizes through unchanged. None of them reaches the graph.
+
+The sources are the accepted cases of `corpus/architecture` and generated ones: self loops, parallel edges, one and
+two nodes, empty and nested groups, groups whose ids are keys of `Object.prototype`, a service named `dummy1`, and
+seeded random diagrams of up to 100 services and junctions, with random seeds and `nodeSeparation`. A source without nodes, or with a
+seed of 0, which leaves `Math.random` unseeded, is left out.
+
+The file starts with three comment lines, naming mermaid, cytoscape, cytoscape-fcose and the cose-base and
+layout-base it uses. Each line that follows has tab-separated fields, with numbers as JavaScript's `String()` writes
+them. A coordinate that is not a number, such as the second node's x of a graph of two nodes, where fcose adds the
+`idealEdgeLength` function to a number, is written `NaN`.
+
+| Line | Fields |
+|---|---|
+| `graph` | source name, `seed`, `nodeSeparation` |
+| `node` | id, the parent's id or empty, `outerWidth()`, the x and y of `position()`, one line per node in cytoscape's order |
+| `edge` | the ids of the source and the target, one line per edge in cytoscape's order |
+| `result` | the number of `Math.random` calls |
+| `at` | id, x and y, one line per key of fcose's `nodeIndexes` in its order |
+| `error` | the message of the `TypeError` fcose throws, in place of `result` and `at` |
+
 ## cose-bilkent layouts
 
 `tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs

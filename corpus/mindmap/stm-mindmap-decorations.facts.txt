@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 89b933c961c073a1
+accept	yes
+drawn	yes
+icon	root	fa:fa-house
+icon	root / two lines	fa:fa-book
+label	empty icon
+label	grandchild
+label	later class
+label	root
+label	two lines
+node	root	default
+node	root / empty icon	default
+node	root / later class	default
+node	root / later class / grandchild	default
+node	root / two lines	default
+type	mindmap

@@ -1,0 +1,4328 @@
+# cytoscape-fcose's spectral layouts of mermaid's architecture graphs, with mermaid's options and seed. Refresh with: mise run fcose-fixture
+# mermaid 12.3.0
+# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1
+graph	docs-architecture-001	1	75
+node	api		163	0	0
+node	db	api	80	0	0
+node	disk1	api	80	0	0
+node	disk2	api	80	0	0
+node	server	api	80	0	0
+edge	db	server
+edge	disk1	server
+edge	disk2	db
+result	9
+at	db	-37.49950589910835	7.478371598812431
+at	disk1	112.49851741037477	-7.47837303769468
+at	disk2	-112.49851712342449	-7.478368721048052
+at	server	37.49950561215806	7.4783701599302415
+graph	docs-architecture-002	1	75
+node	api		163	0	0
+node	db1	api	80	0	0
+node	db2	api	80	0	0
+node	db3	api	80	0	0
+node	mcp	api	80	0	0
+edge	db1	mcp
+edge	db2	mcp
+edge	db3	mcp
+result	9
+at	db1	-62.31413046037583	60.115575840498785
+at	db2	83.21893976673633	23.90779438875886
+at	db3	-20.904453888178164	-84.0236508024445
+at	mcp	-0.0003554181823345171	0.0002805731868430116
+graph	docs-architecture-003	1	75
+node	src1		80	0	0
+node	src2		80	0	0
+node	src3		80	0	0
+node	proc		80	0	0
+edge	src1	proc
+edge	src2	proc
+edge	src3	proc
+result	9
+at	src1	-62.31413046037583	60.115575840498785
+at	src2	83.21893976673633	23.90779438875886
+at	src3	-20.904453888178164	-84.0236508024445
+at	proc	-0.0003554181823345171	0.0002805731868430116
+graph	docs-architecture-004	1	75
+node	sources		163	0	0
+node	storage		163	0	0
+node	output		163	0	0
+node	src_a	sources	80	0	0
+node	src_b	sources	80	0	0
+node	src_c	sources	80	0	0
+node	db_one	storage	80	0	0
+node	db_two	storage	80	0	0
+node	db_three	storage	80	0	0
+node	brief	output	80	0	0
+node	analyst	output	80	0	0
+node	delivery	output	80	0	0
+edge	src_a	db_one
+edge	src_b	db_two
+edge	src_c	db_three
+edge	db_two	brief
+edge	brief	analyst
+edge	analyst	delivery
+result	23
+at	src_a	169.88227457760257	25.635937107718117
+at	src_b	14.883896238582754	108.5066265282882
+at	src_c	169.88238966718973	25.08447398790724
+at	db_one	81.28261854040666	-83.54420475836956
+at	db_two	-43.86332513400508	-3.4135850504564424
+at	db_three	81.28273365000067	-84.09566787818044
+at	brief	-121.01450999637143	0.292679186671513
+at	analyst	-198.1949614187906	4.089722558532083
+at	delivery	-275.4046794012625	7.97754506512534
+at	dummy1	99.41848942117608	81.15001131123985
+at	dummy2	21.84507385547111	-81.6835380584759
+graph	docs-architecture-005	1	75
+node	left_disk		80	0	0
+node	top_disk		80	0	0
+node	bottom_disk		80	0	0
+node	top_gateway		80	0	0
+node	bottom_gateway		80	0	0
+node	junctionCenter		80	0	0
+node	junctionRight		80	0	0
+edge	left_disk	junctionCenter
+edge	top_disk	junctionCenter
+edge	bottom_disk	junctionCenter
+edge	junctionCenter	junctionRight
+edge	top_gateway	junctionRight
+edge	bottom_gateway	junctionRight
+result	15
+at	left_disk	-81.35655132079056	-55.617243534833015
+at	top_disk	-81.35320854066063	84.17521767886676
+at	bottom_disk	-81.35560017309734	-28.544544609461934
+at	top_gateway	112.47406985047274	-4.671795327878464
+at	bottom_gateway	112.47500634668708	4.672975855070798
+at	junctionCenter	-33.26079795500464	-0.006736051342174989
+at	junctionRight	52.37708179239339	-0.00787401042197332
+graph	docs-architecture-006	1	75
+node	api		163	0	0
+node	db	api	80	0	0
+node	disk1	api	80	0	0
+node	disk2	api	80	0	0
+node	server	api	80	0	0
+edge	db	server
+edge	disk1	server
+edge	disk2	db
+result	9
+at	db	-37.49950589910835	7.478371598812431
+at	disk1	112.49851741037477	-7.47837303769468
+at	disk2	-112.49851712342449	-7.478368721048052
+at	server	37.49950561215806	7.4783701599302415
+graph	e2e-architecture-nightly-check-should-align-siblings-in-a-row-when-their-edges-feed-a-common-downstream-node	1	75
+node	src1		80	0	0
+node	src2		80	0	0
+node	src3		80	0	0
+node	proc		80	0	0
+edge	src1	proc
+edge	src2	proc
+edge	src3	proc
+result	9
+at	src1	-62.31413046037583	60.115575840498785
+at	src2	83.21893976673633	23.90779438875886
+at	src3	-20.904453888178164	-84.0236508024445
+at	proc	-0.0003554181823345171	0.0002805731868430116
+graph	e2e-architecture-nightly-check-should-render-a-grid-via-combined-row-column-alignments	1	75
+node	tier1		163	0	0
+node	tier2		163	0	0
+node	a1	tier1	80	0	0
+node	a2	tier1	80	0	0
+node	a3	tier1	80	0	0
+node	b1	tier2	80	0	0
+node	b2	tier2	80	0	0
+node	b3	tier2	80	0	0
+edge	a1	b1
+edge	a2	b2
+edge	a3	b3
+result	17
+at	a1	-65.37930253588024	-23.803787802112815
+at	a2	-65.07788935100407	101.54976455014777
+at	a3	-65.36813235639097	-77.40737115465825
+at	b1	65.1709136263177	-24.034273473751405
+at	b2	65.4723268111939	101.31938581650037
+at	b3	65.18208380580707	-77.63776007681193
+at	dummy1	-93.37609916328903	0.1708981693597624
+at	dummy2	93.37609916324566	-0.15685602867354145
+graph	e2e-architecture-nightly-check-should-render-a-simple-architecture-diagram-with-titleandaccessibilities	1	75
+node	api		163	0	0
+node	db	api	80	0	0
+node	disk1	api	80	0	0
+node	disk2	api	80	0	0
+node	server	api	80	0	0
+edge	db	server
+edge	disk1	server
+edge	disk2	db
+result	9
+at	db	-37.49950589910835	7.478371598812431
+at	disk1	112.49851741037477	-7.47837303769468
+at	disk2	-112.49851712342449	-7.478368721048052
+at	server	37.49950561215806	7.4783701599302415
+graph	e2e-architecture-nightly-check-should-render-an-architecture-diagram-with-directional-arrows	1	75
+node	servC		80	0	0
+node	servL		80	0	0
+node	servR		80	0	0
+node	servT		80	0	0
+node	servB		80	0	0
+edge	servC	servL
+edge	servC	servR
+edge	servC	servT
+edge	servC	servB
+edge	servL	servT
+edge	servL	servB
+edge	servR	servT
+edge	servR	servB
+result	11
+at	servC	-1.2005918885412118e-14	3.2158711181446316e-15
+at	servL	69.83253113501597	27.34715832584256
+at	servR	-69.82722037402888	-27.33968561302234
+at	servT	-27.346077091843277	69.82613860146606
+at	servB	27.340766330856223	-69.83361131428629
+graph	e2e-architecture-nightly-check-should-render-an-architecture-diagram-with-simple-junction-edges	1	75
+node	left_disk		80	0	0
+node	top_disk		80	0	0
+node	bottom_disk		80	0	0
+node	top_gateway		80	0	0
+node	bottom_gateway		80	0	0
+node	juncC		80	0	0
+node	juncR		80	0	0
+edge	left_disk	juncC
+edge	top_disk	juncC
+edge	bottom_disk	juncC
+edge	juncC	juncR
+edge	top_gateway	juncR
+edge	bottom_gateway	juncR
+result	15
+at	left_disk	-81.35655132079056	-55.617243534833015
+at	top_disk	-81.35320854066063	84.17521767886676
+at	bottom_disk	-81.35560017309734	-28.544544609461934
+at	top_gateway	112.47406985047274	-4.671795327878464
+at	bottom_gateway	112.47500634668708	4.672975855070798
+at	juncC	-33.26079795500464	-0.006736051342174989
+at	juncR	52.37708179239339	-0.00787401042197332
+graph	e2e-architecture-nightly-check-should-render-an-architecture-diagram-with-the-fallback-icon	1	75
+node	unknown		80	0	0
+result	0
+at	unknown	0	0
+graph	e2e-architecture-nightly-check-should-render-edges-at-correct-length	1	75
+node	cell		80	0	0
+node	colspan		80	0	0
+node	rowspan		80	0	0
+edge	cell	colspan
+edge	cell	rowspan
+result	7
+at	cell	0.0000016284749208865407	14.56745728767635
+at	colspan	74.99770525934147	-7.283720259953445
+at	rowspan	-74.99770688781639	-7.283737027722955
+graph	e2e-architecture-nightly-check-should-stack-three-same-port-databases-in-a-column-without-overlap	1	75
+node	api		163	0	0
+node	db1	api	80	0	0
+node	db2	api	80	0	0
+node	db3	api	80	0	0
+node	mcp	api	80	0	0
+edge	db1	mcp
+edge	db2	mcp
+edge	db3	mcp
+result	9
+at	db1	-62.31413046037583	60.115575840498785
+at	db2	83.21893976673633	23.90779438875886
+at	db3	-20.904453888178164	-84.0236508024445
+at	mcp	-0.0003554181823345171	0.0002805731868430116
+graph	e2e-architecture-pr-check-should-render-a-deterministic-layout-for-a-complex-deeply-nested-diagram	1	75
+node	sub1		246	0	0
+node	vnet1	sub1	163	0	0
+node	sub2		412	0	0
+node	shared	sub2	163	0	0
+node	env	sub2	329	0	0
+node	vnet	env	246	0	0
+node	snet1	vnet	163	0	0
+node	snet2	vnet	163	0	0
+node	vm1	vnet1	80	0	0
+node	reg	shared	80	0	0
+node	nsg	snet1	80	0	0
+node	asp	snet1	80	0	0
+node	web	snet1	80	0	0
+node	pe1	snet2	80	0	0
+node	pe2	snet2	80	0	0
+node	storage	env	80	0	0
+node	container	env	80	0	0
+node	bus	env	80	0	0
+node	dns	env	80	0	0
+node	client		80	0	0
+edge	reg	web
+edge	nsg	asp
+edge	asp	web
+edge	web	pe1
+edge	pe1	storage
+edge	storage	container
+edge	web	pe2
+edge	pe2	bus
+edge	vm1	pe2
+result	31
+at	vm1	134.7493014111856	-69.87953037786333
+at	reg	-14.570848490161461	26.139242409904636
+at	nsg	-166.47761717569423	-59.929944547941105
+at	asp	-90.53396034361916	-25.007555812380573
+at	web	-14.641205753818054	9.758441595485936
+at	pe1	-9.323119105256978	105.70314047971196
+at	pe2	62.97620905235114	-28.923593776737956
+at	storage	-7.004720181696793	197.2824523149473
+at	container	-4.737223500410481	288.7053728224885
+at	bus	93.84807214537237	-32.611049735879874
+at	dns	-318.5176375666658	-130.24389600214428
+at	client	278.1427794020329	-152.26057756319622
+at	dummy1	206.47149152774625	-110.99185830668279
+at	dummy2	-242.47217625004308	-95.00872461119567
+at	dummy3	92.09065482867791	77.26808111148345
+graph	e2e-architecture-pr-check-should-render-a-deterministic-layout-with-an-explicit-seed-override	42	75
+node	sub1		246	0	0
+node	vnet1	sub1	163	0	0
+node	sub2		163	0	0
+node	vm1	vnet1	80	0	0
+node	web	sub2	80	0	0
+node	db	sub2	80	0	0
+edge	vm1	web
+edge	web	db
+result	7
+at	vm1	-74.99770396185643	-7.283706901242273
+at	web	-0.0000042232499422167606	14.56745728763789
+at	db	74.99770818510636	-7.283750386395668
+graph	e2e-architecture-pr-check-should-render-a-simple-architecture-diagram-with-groups	1	75
+node	api		163	0	0
+node	db	api	80	0	0
+node	disk1	api	80	0	0
+node	disk2	api	80	0	0
+node	server	api	80	0	0
+node	gateway		80	0	0
+edge	db	server
+edge	disk1	server
+edge	disk2	db
+edge	server	gateway
+result	11
+at	db	-52.92153682071732	-0.005237011314275558
+at	disk1	79.49239903948337	74.87485701012463
+at	disk2	-132.66306994440197	-0.011492380456270317
+at	server	26.586265995386178	0.0015021501450388226
+at	gateway	79.50594173024976	-74.85962976849912
+graph	e2e-architecture-pr-check-should-render-an-architecture-diagram-with-a-reasonable-height	1	75
+node	federated		163	0	0
+node	on_prem		163	0	0
+node	server1	federated	80	0	0
+node	edge	federated	80	0	0
+node	firewall	on_prem	80	0	0
+node	server	on_prem	80	0	0
+node	db1	on_prem	80	0	0
+node	db2	on_prem	80	0	0
+node	db3	on_prem	80	0	0
+node	db4	on_prem	80	0	0
+node	db5	on_prem	80	0	0
+node	db6	on_prem	80	0	0
+node	mid	on_prem	80	0	0
+node	1Leftofmid	on_prem	80	0	0
+node	2Leftofmid	on_prem	80	0	0
+node	3Leftofmid	on_prem	80	0	0
+node	1RightOfMid	on_prem	80	0	0
+node	2RightOfMid	on_prem	80	0	0
+node	3RightOfMid	on_prem	80	0	0
+edge	server1	edge
+edge	firewall	server
+edge	server	mid
+edge	1Leftofmid	mid
+edge	1Leftofmid	db1
+edge	2Leftofmid	1Leftofmid
+edge	2Leftofmid	db2
+edge	3Leftofmid	2Leftofmid
+edge	3Leftofmid	db3
+edge	mid	1RightOfMid
+edge	1RightOfMid	db4
+edge	1RightOfMid	2RightOfMid
+edge	2RightOfMid	db5
+edge	2RightOfMid	3RightOfMid
+edge	3RightOfMid	db6
+edge	edge	firewall
+result	35
+at	server1	-1.216600644111071	370.2832947332396
+at	edge	-0.9269005147208441	282.10980016605805
+at	firewall	-0.6373972184586779	193.99632901349332
+at	server	-0.348090755324559	105.94288127554569
+at	db1	108.14762134665803	-40.28885310807998
+at	db2	208.67026149875286	-96.97710143208553
+at	db3	294.2804818322402	-145.36405546913747
+at	db4	-107.88053848045723	-40.998594719586265
+at	db5	-208.0285005058588	-98.346185904415
+at	db6	-293.31891284154756	-147.29470298731692
+at	mid	-0.05898112531848743	17.949456952214955
+at	1Leftofmid	78.2445243038495	-25.290948128498574
+at	2Leftofmid	153.79646220804548	-67.33787622275595
+at	3Leftofmid	224.0385704367068	-106.38097755325522
+at	1RightOfMid	-78.07665293590212	-25.80454792339834
+at	2RightOfMid	-153.35065906689587	-68.34703699403693
+at	3RightOfMid	-223.33468753765774	-107.85088169798541
+graph	e2e-architecture-pr-check-should-render-an-architecture-diagram-with-complex-junction-edges	1	75
+node	left		163	0	0
+node	right		163	0	0
+node	left_disk	left	80	0	0
+node	top_disk	left	80	0	0
+node	bottom_disk	left	80	0	0
+node	top_gateway	right	80	0	0
+node	bottom_gateway	right	80	0	0
+node	juncC	left	80	0	0
+node	juncR	right	80	0	0
+edge	left_disk	juncC
+edge	top_disk	juncC
+edge	bottom_disk	juncC
+edge	top_gateway	juncR
+edge	bottom_gateway	juncR
+edge	juncC	juncR
+result	15
+at	left_disk	-81.35655132079056	-55.617243534833015
+at	top_disk	-81.35320854066063	84.17521767886676
+at	bottom_disk	-81.35560017309734	-28.544544609461934
+at	top_gateway	112.47406985047274	-4.671795327878464
+at	bottom_gateway	112.47500634668708	4.672975855070798
+at	juncC	-33.26079795500464	-0.006736051342174989
+at	juncR	52.37708179239339	-0.00787401042197332
+graph	e2e-architecture-pr-check-should-render-an-architecture-diagram-with-edge-labels	1	75
+node	servC		80	0	0
+node	servL		80	0	0
+node	servR		80	0	0
+node	servT		80	0	0
+node	servB		80	0	0
+edge	servC	servL
+edge	servC	servR
+edge	servC	servT
+edge	servC	servB
+edge	servL	servT
+edge	servL	servB
+edge	servR	servT
+edge	servR	servB
+result	11
+at	servC	-1.2005918885412118e-14	3.2158711181446316e-15
+at	servL	69.83253113501597	27.34715832584256
+at	servR	-69.82722037402888	-27.33968561302234
+at	servT	-27.346077091843277	69.82613860146606
+at	servB	27.340766330856223	-69.83361131428629
+graph	e2e-architecture-pr-check-should-render-an-architecture-diagram-with-group-edges	1	75
+node	left_group		163	0	0
+node	right_group		163	0	0
+node	top_group		163	0	0
+node	bottom_group		163	0	0
+node	center_group		163	0	0
+node	left_disk	left_group	80	0	0
+node	right_disk	right_group	80	0	0
+node	top_disk	top_group	80	0	0
+node	bottom_disk	bottom_group	80	0	0
+node	center_disk	center_group	80	0	0
+edge	left_disk	center_disk
+edge	right_disk	center_disk
+edge	top_disk	center_disk
+edge	bottom_disk	center_disk
+result	11
+at	left_disk	-68.99198659901997	13.073763652308065
+at	right_disk	67.7292001194254	59.15271870837933
+at	top_disk	-30.08962500008821	13.672913774818163
+at	bottom_disk	31.35074740341406	-85.89806565840878
+at	center_disk	0.0016640762687015864	-0.0013304770967811587
+graph	e2e-architecture-pr-check-should-render-an-architecture-diagram-with-groups-within-groups	1	75
+node	api		246	0	0
+node	public	api	163	0	0
+node	private	api	163	0	0
+node	serv1	public	80	0	0
+node	serv2	private	80	0	0
+node	db	private	80	0	0
+node	gateway	api	80	0	0
+edge	serv1	serv2
+edge	serv2	db
+edge	serv1	gateway
+result	9
+at	serv1	37.49950571583846	-7.478370679820978
+at	serv2	-37.49950579542959	-7.47837107892256
+at	db	-112.49851722710649	7.4783702807192745
+at	gateway	112.49851730669762	7.47837147802402
+graph	e2e-architecture-pr-check-should-render-an-architecture-diagram-with-split-directioning	1	75
+node	db		80	0	0
+node	s3		80	0	0
+node	serv1		80	0	0
+node	serv2		80	0	0
+node	disk		80	0	0
+edge	db	s3
+edge	serv1	s3
+edge	serv2	s3
+edge	serv1	disk
+result	11
+at	db	-79.50869626614076	74.85697553716561
+at	s3	-26.58606515034638	-0.002814936863075548
+at	serv1	52.92163650904187	0.006934474553154783
+at	serv2	-79.48983132100574	-74.87750926038045
+at	disk	132.66295622845098	0.01641418552475716
+graph	e2e-architecture-pr-check-should-render-with-randomize-true-without-errors	1	75
+node	sub1		246	0	0
+node	vnet1	sub1	163	0	0
+node	sub2		412	0	0
+node	shared	sub2	163	0	0
+node	env	sub2	329	0	0
+node	vnet	env	246	0	0
+node	snet1	vnet	163	0	0
+node	snet2	vnet	163	0	0
+node	vm1	vnet1	80	0	0
+node	reg	shared	80	0	0
+node	nsg	snet1	80	0	0
+node	asp	snet1	80	0	0
+node	web	snet1	80	0	0
+node	pe1	snet2	80	0	0
+node	pe2	snet2	80	0	0
+node	storage	env	80	0	0
+node	container	env	80	0	0
+node	bus	env	80	0	0
+node	dns	env	80	0	0
+node	client		80	0	0
+edge	reg	web
+edge	nsg	asp
+edge	asp	web
+edge	web	pe1
+edge	pe1	storage
+edge	storage	container
+edge	web	pe2
+edge	pe2	bus
+edge	vm1	pe2
+result	31
+at	vm1	134.7493014111856	-69.87953037786333
+at	reg	-14.570848490161461	26.139242409904636
+at	nsg	-166.47761717569423	-59.929944547941105
+at	asp	-90.53396034361916	-25.007555812380573
+at	web	-14.641205753818054	9.758441595485936
+at	pe1	-9.323119105256978	105.70314047971196
+at	pe2	62.97620905235114	-28.923593776737956
+at	storage	-7.004720181696793	197.2824523149473
+at	container	-4.737223500410481	288.7053728224885
+at	bus	93.84807214537237	-32.611049735879874
+at	dns	-318.5176375666658	-130.24389600214428
+at	client	278.1427794020329	-152.26057756319622
+at	dummy1	206.47149152774625	-110.99185830668279
+at	dummy2	-242.47217625004308	-95.00872461119567
+at	dummy3	92.09065482867791	77.26808111148345
+graph	e2e-architecture-visual-check-should-render-a-linear-chain-with-an-increased-idealedgelengthmultiplier	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+edge	a	b
+edge	b	c
+result	7
+at	a	-74.99770333919454	7.283700490719835
+at	b	-0.000005468418547247655	-14.567457287607361
+at	c	74.9977088076131	7.283756796887576
+graph	e2e-architecture-visual-check-should-render-a-linear-chain-with-default-fcose-knobs	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+edge	a	b
+edge	b	c
+result	7
+at	a	-74.99770333919454	7.283700490719835
+at	b	-0.000005468418547247655	-14.567457287607361
+at	c	74.9977088076131	7.283756796887576
+graph	mermaider-architecture-arrow-directions	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+node	d		80	0	0
+node	e		80	0	0
+node	f		80	0	0
+node	g		80	0	0
+node	h		80	0	0
+edge	a	b
+edge	c	d
+edge	e	f
+edge	g	h
+result	19
+at	a	38.03850857479496	76.67971902339302
+at	b	76.07783492851061	153.35871212577143
+at	c	13.24742761364809	-3.816745927677217
+at	d	26.495673006216855	-7.634217776369073
+at	e	38.81237824545443	-73.15904778339528
+at	f	77.62557426982956	-146.3188214878052
+at	g	-90.09915679721371	0.29682243162072763
+at	h	-180.19749581550676	0.592918942226813
+at	dummy1	-0.0007440257340589142	0.0006604522348272215
+graph	mermaider-architecture-basic	1	75
+node	api		163	0	0
+node	db	api	80	0	0
+node	disk1	api	80	0	0
+node	server	api	80	0	0
+edge	server	disk1
+edge	server	db
+result	7
+at	db	-74.99769916585707	-7.283657529938671
+at	disk1	74.99771297888255	-7.2837997572615025
+at	server	-0.000013813025486861971	14.567457287200186
+graph	mermaider-architecture-elastic-stack	1	75
+node	stack		163	0	0
+node	beats	stack	80	0	0
+node	ls	stack	80	0	0
+node	es	stack	80	0	0
+node	kbn	stack	80	0	0
+node	fleet	stack	80	0	0
+edge	beats	ls
+edge	ls	es
+edge	es	kbn
+edge	fleet	beats
+result	11
+at	beats	74.99949047390358	-3.6617900348155557
+at	ls	-5.838665750439496e-8	-7.3235812654848615
+at	es	-74.99949053229024	-3.661791230669571
+at	kbn	-149.99898094780718	7.3235800696307125
+at	fleet	149.99898106458048	7.323582461338877
+graph	mermaider-architecture-icon-showcase	1	75
+node	defaultPack		163	0	0
+node	awsPack		163	0	0
+node	azurePack		163	0	0
+node	gcpPack		163	0	0
+node	elasticPack		163	0	0
+node	extPack		163	0	0
+node	dCloud	defaultPack	80	0	0
+node	dDatabase	defaultPack	80	0	0
+node	dDisk	defaultPack	80	0	0
+node	dInternet	defaultPack	80	0	0
+node	dServer	defaultPack	80	0	0
+node	dGeneric	defaultPack	80	0	0
+node	awsCompute	awsPack	80	0	0
+node	awsStorage	awsPack	80	0	0
+node	awsDatabase	awsPack	80	0	0
+node	awsNetworking	awsPack	80	0	0
+node	awsServerless	awsPack	80	0	0
+node	awsLoadBalancer	awsPack	80	0	0
+node	awsQueue	awsPack	80	0	0
+node	awsCdn	awsPack	80	0	0
+node	awsCache	awsPack	80	0	0
+node	azureCompute	azurePack	80	0	0
+node	azureStorage	azurePack	80	0	0
+node	azureDatabase	azurePack	80	0	0
+node	azureNetworking	azurePack	80	0	0
+node	azureServerless	azurePack	80	0	0
+node	azureLoadBalancer	azurePack	80	0	0
+node	azureQueue	azurePack	80	0	0
+node	azureCdn	azurePack	80	0	0
+node	azureCache	azurePack	80	0	0
+node	gcpCompute	gcpPack	80	0	0
+node	gcpStorage	gcpPack	80	0	0
+node	gcpDatabase	gcpPack	80	0	0
+node	gcpNetworking	gcpPack	80	0	0
+node	gcpServerless	gcpPack	80	0	0
+node	gcpLoadBalancer	gcpPack	80	0	0
+node	gcpQueue	gcpPack	80	0	0
+node	gcpCdn	gcpPack	80	0	0
+node	gcpCache	gcpPack	80	0	0
+node	esElasticsearch	elasticPack	80	0	0
+node	esKibana	elasticPack	80	0	0
+node	esLogstash	elasticPack	80	0	0
+node	esBeats	elasticPack	80	0	0
+node	esFleet	elasticPack	80	0	0
+node	esServerless	elasticPack	80	0	0
+node	esApm	elasticPack	80	0	0
+node	esSecurity	elasticPack	80	0	0
+node	esObservability	elasticPack	80	0	0
+node	extWaf	extPack	80	0	0
+node	extApiGateway	extPack	80	0	0
+node	extK8s	extPack	80	0	0
+node	extPod	extPack	80	0	0
+node	extPool	extPack	80	0	0
+node	extReverseProxy	extPack	80	0	0
+node	extWeb	extPack	80	0	0
+node	extApi	extPack	80	0	0
+node	extLoadBalancer	extPack	80	0	0
+node	extQueue	extPack	80	0	0
+node	extCdn	extPack	80	0	0
+node	extCache	extPack	80	0	0
+edge	dCloud	dDatabase
+edge	dCloud	dDisk
+edge	dDatabase	dInternet
+edge	dDisk	dInternet
+edge	dDisk	dServer
+edge	dInternet	dGeneric
+edge	dServer	dGeneric
+edge	awsCompute	awsStorage
+edge	awsStorage	awsDatabase
+edge	awsCompute	awsNetworking
+edge	awsStorage	awsServerless
+edge	awsDatabase	awsLoadBalancer
+edge	awsNetworking	awsServerless
+edge	awsServerless	awsLoadBalancer
+edge	awsNetworking	awsQueue
+edge	awsServerless	awsCdn
+edge	awsLoadBalancer	awsCache
+edge	awsQueue	awsCdn
+edge	awsCdn	awsCache
+edge	azureCompute	azureStorage
+edge	azureStorage	azureDatabase
+edge	azureCompute	azureNetworking
+edge	azureStorage	azureServerless
+edge	azureDatabase	azureLoadBalancer
+edge	azureNetworking	azureServerless
+edge	azureServerless	azureLoadBalancer
+edge	azureNetworking	azureQueue
+edge	azureServerless	azureCdn
+edge	azureLoadBalancer	azureCache
+edge	azureQueue	azureCdn
+edge	azureCdn	azureCache
+edge	gcpCompute	gcpStorage
+edge	gcpStorage	gcpDatabase
+edge	gcpCompute	gcpNetworking
+edge	gcpStorage	gcpServerless
+edge	gcpDatabase	gcpLoadBalancer
+edge	gcpNetworking	gcpServerless
+edge	gcpServerless	gcpLoadBalancer
+edge	gcpNetworking	gcpQueue
+edge	gcpServerless	gcpCdn
+edge	gcpLoadBalancer	gcpCache
+edge	gcpQueue	gcpCdn
+edge	gcpCdn	gcpCache
+edge	esElasticsearch	esKibana
+edge	esKibana	esLogstash
+edge	esElasticsearch	esBeats
+edge	esKibana	esFleet
+edge	esLogstash	esServerless
+edge	esBeats	esFleet
+edge	esFleet	esServerless
+edge	esBeats	esApm
+edge	esFleet	esSecurity
+edge	esServerless	esObservability
+edge	esApm	esSecurity
+edge	esSecurity	esObservability
+edge	extWaf	extApiGateway
+edge	extApiGateway	extK8s
+edge	extWaf	extPod
+edge	extApiGateway	extPool
+edge	extK8s	extReverseProxy
+edge	extPod	extPool
+edge	extPool	extReverseProxy
+edge	extPod	extWeb
+edge	extPool	extApi
+edge	extReverseProxy	extLoadBalancer
+edge	extWeb	extApi
+edge	extApi	extLoadBalancer
+edge	extWeb	extQueue
+edge	extApi	extCdn
+edge	extLoadBalancer	extCache
+edge	extQueue	extCdn
+edge	extCdn	extCache
+result	111
+at	dCloud	-23.13749054483556	0.1845694682489715
+at	dDatabase	-35.88984384988224	-0.1882748425656131
+at	dDisk	-36.62229711609331	-0.1810819778101239
+at	dInternet	-50.0496315840357	-0.6131624508206307
+at	dServer	-49.90227131159371	-0.37230960058445584
+at	dGeneric	-64.22270334578	-0.7758935090875676
+at	awsCompute	-37.02152217192127	-15.619790602839627
+at	awsStorage	-63.91203230956838	-31.146989156792422
+at	awsDatabase	-89.9323725489773	-45.50195894185629
+at	awsNetworking	-62.03948748426956	-29.32820641533617
+at	awsServerless	-91.09883582703195	-47.11240054494487
+at	awsLoadBalancer	-119.75882985412282	-63.99333379344198
+at	awsQueue	-86.1872828983796	-41.8643934589438
+at	awsCdn	-117.82481277072442	-62.177878948071694
+at	awsCache	-147.5656982641724	-79.81523104819843
+at	azureCompute	-37.839194414621545	-78.66695024664637
+at	azureStorage	-65.18277494154931	-153.1292035668777
+at	azureDatabase	-92.64023839313498	-227.44014831605338
+at	azureNetworking	-65.18277494154928	-153.1292035668777
+at	azureServerless	-94.51886109683193	-237.16160689905027
+at	azureLoadBalancer	-123.02951882492397	-316.181972368669
+at	azureQueue	-92.64023839313498	-227.44014831605338
+at	azureCdn	-123.02951882492397	-316.181972368669
+at	azureCache	-151.65405947767368	-395.0510292672322
+at	gcpCompute	-37.78528650451449	60.85777585835213
+at	gcpStorage	-65.07815324995565	117.65318876229802
+at	gcpDatabase	-92.48490292005471	174.59991023729944
+at	gcpNetworking	-65.07815324995565	117.65318876229802
+at	gcpServerless	-94.35713736651087	181.41257141594517
+at	gcpLoadBalancer	-122.81388718449578	241.916932051325
+at	gcpQueue	-92.48490292005471	174.59991023729944
+at	gcpCdn	-122.81388718449578	241.916932051325
+at	gcpCache	-151.38451992713854	302.5726012577603
+at	esElasticsearch	-38.53127453193075	35.90006000078602
+at	esKibana	-63.60649578690895	64.24795888054061
+at	esLogstash	-88.79559996654507	92.7471663313507
+at	esBeats	-66.29927669956983	68.87704430045284
+at	esFleet	-94.64522607820601	103.09135946527289
+at	esServerless	-121.89808855305355	135.18993986511248
+at	esApm	-88.13907960521702	91.64602021785399
+at	esSecurity	-122.7767982008359	136.90641014440004
+at	esObservability	-155.1144600642198	177.78402196992982
+at	extWaf	82.1263367618496	0.3229111180310319
+at	extApiGateway	164.1504407124253	0.28229390882872335
+at	extK8s	246.0606617383432	0.39298527068193684
+at	extPod	170.67756798756764	0.2060248641203441
+at	extPool	260.548464759022	-0.045770786093012605
+at	extReverseProxy	347.17407053384153	0.06997712789066778
+at	extWeb	246.84119706709916	0.4335077242800132
+at	extApi	350.6957462701964	-0.12599663845188344
+at	extLoadBalancer	448.1735964046822	-0.10172244384503804
+at	extQueue	322.8909432219727	0.8122991554951192
+at	extCdn	435.89987718315354	0.0913380991697825
+at	extCache	539.4007040037458	0.17039059332465545
+at	dummy1	-9.670185460503147	0.8073409361388284
+graph	mermaider-architecture-junction	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+node	j		80	0	0
+edge	a	j
+edge	j	b
+edge	j	c
+result	9
+at	a	-62.31413046037583	60.115575840498785
+at	b	83.21893976673633	23.90779438875886
+at	c	-20.904453888178164	-84.0236508024445
+at	j	-0.0003554181823345171	0.0002805731868430116
+graph	mermaider-architecture-networking	1	75
+node	awsNet		163	0	0
+node	azureNet		163	0	0
+node	gcpNet		163	0	0
+node	awsVpc	awsNet	80	0	0
+node	awsCompute	awsNet	80	0	0
+node	azureVnet	azureNet	80	0	0
+node	azureCompute	azureNet	80	0	0
+node	gcpVpc	gcpNet	80	0	0
+node	gcpCompute	gcpNet	80	0	0
+edge	awsVpc	awsCompute
+edge	azureVnet	azureCompute
+edge	gcpVpc	gcpCompute
+result	15
+at	awsVpc	41.28846927148313	76.12209113725521
+at	awsCompute	82.5766038468843	152.24437641700223
+at	azureVnet	-86.56782150022178	-2.3043177554942074
+at	azureCompute	-173.13597769652552	-4.6084413684965995
+at	gcpVpc	45.27958631015877	-73.81790916210666
+at	gcpCompute	90.55883792423558	-147.63562418172148
+at	dummy1	0.00030184398550972953	-0.00017508643849046778
+graph	mermaider-architecture-observability	1	75
+node	k8s		163	0	0
+node	ech		163	0	0
+node	edot	k8s	80	0	0
+node	oteldemo	k8s	80	0	0
+node	es	ech	80	0	0
+node	kbn	ech	80	0	0
+node	apm	ech	80	0	0
+node	otlp		80	0	0
+edge	edot	otlp
+edge	otlp	apm
+edge	oteldemo	edot
+edge	kbn	es
+edge	apm	es
+result	13
+at	edot	-112.49955644497695	1.427703229859378
+at	oteldemo	-187.49926063131457	-7.138507456836883
+at	es	112.49955641188285	1.4277006221213482
+at	kbn	187.49926079678502	-7.138511803067581
+at	apm	37.499852076621764	5.710807269338632
+at	otlp	-37.499852208998156	5.71080813858455
+graph	mermaider-architecture-vendor-icons	1	75
+node	awsGroup		163	0	0
+node	azureGroup		163	0	0
+node	gcpGroup		163	0	0
+node	awsCompute	awsGroup	80	0	0
+node	awsStorage	awsGroup	80	0	0
+node	azureCompute	azureGroup	80	0	0
+node	azureStorage	azureGroup	80	0	0
+node	gcpCompute	gcpGroup	80	0	0
+node	gcpStorage	gcpGroup	80	0	0
+node	search		80	0	0
+edge	awsCompute	awsStorage
+edge	azureCompute	azureStorage
+edge	gcpCompute	gcpStorage
+edge	awsStorage	search
+edge	gcpStorage	search
+result	17
+at	awsCompute	-37.49993746790074	-4.829189297498771
+at	awsStorage	37.49993746780483	-4.8291892967548256
+at	azureCompute	-187.4996873392543	0.9658378575652629
+at	azureStorage	-262.4995622749023	6.760865013372662
+at	gcpCompute	262.4995622750366	6.7608650185826065
+at	gcpStorage	187.4996873392735	0.9658378612855727
+at	search	112.49981240352957	-2.897513577159463
+at	dummy1	-112.49981240358713	-2.897513579392463
+graph	mermaider-spec-architecture-all-edge-arrow-directions	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+node	d		80	0	0
+edge	a	b
+edge	b	c
+edge	c	d
+result	9
+at	a	-112.49851754493275	7.478375061982317
+at	b	-37.49950547759051	-7.478369485166428
+at	c	37.49950603367111	-7.478372273574343
+at	d	112.49851698885212	7.4783666967585125
+graph	mermaider-spec-architecture-junction-routing	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+node	j		80	0	0
+edge	a	j
+edge	j	b
+edge	j	c
+result	9
+at	a	-62.31413046037583	60.115575840498785
+at	b	83.21893976673633	23.90779438875886
+at	c	-20.904453888178164	-84.0236508024445
+at	j	-0.0003554181823345171	0.0002805731868430116
+graph	mermaider-spec-architecture-nested-groups	1	75
+node	outer		246	0	0
+node	inner	outer	163	0	0
+node	a	inner	80	0	0
+node	b	outer	80	0	0
+edge	a	b
+result	0
+at	a	0	0
+at	b	NaN	0
+graph	mermaider-spec-architecture-vendor-icon-packs	1	75
+node	cloud1		163	0	0
+node	compute	cloud1	80	0	0
+node	storage	cloud1	80	0	0
+node	search	cloud1	80	0	0
+edge	compute	storage
+edge	compute	search
+result	7
+at	compute	0.0000016284749208865407	14.56745728767635
+at	storage	74.99770525934147	-7.283720259953445
+at	search	-74.99770688781639	-7.283737027722955
+graph	parser-architecture-002	1	75
+node	db		80	0	0
+result	0
+at	db	0	0
+graph	parser-architecture-007	1	75
+node	sub1		246	0	0
+node	vnet1	sub1	163	0	0
+node	sub2		412	0	0
+node	shared	sub2	163	0	0
+node	env	sub2	329	0	0
+node	vnet	env	246	0	0
+node	snet1	vnet	163	0	0
+node	snet2	vnet	163	0	0
+node	vm1	vnet1	80	0	0
+node	reg	shared	80	0	0
+node	nsg	snet1	80	0	0
+node	asp	snet1	80	0	0
+node	web	snet1	80	0	0
+node	pe1	snet2	80	0	0
+node	pe2	snet2	80	0	0
+node	storage	env	80	0	0
+node	container	env	80	0	0
+node	bus	env	80	0	0
+node	dns	env	80	0	0
+node	client		80	0	0
+edge	reg	web
+edge	nsg	asp
+edge	asp	web
+edge	web	pe1
+edge	pe1	storage
+edge	storage	container
+edge	web	pe2
+edge	pe2	bus
+edge	vm1	pe2
+result	31
+at	vm1	134.7493014111856	-69.87953037786333
+at	reg	-14.570848490161461	26.139242409904636
+at	nsg	-166.47761717569423	-59.929944547941105
+at	asp	-90.53396034361916	-25.007555812380573
+at	web	-14.641205753818054	9.758441595485936
+at	pe1	-9.323119105256978	105.70314047971196
+at	pe2	62.97620905235114	-28.923593776737956
+at	storage	-7.004720181696793	197.2824523149473
+at	container	-4.737223500410481	288.7053728224885
+at	bus	93.84807214537237	-32.611049735879874
+at	dns	-318.5176375666658	-130.24389600214428
+at	client	278.1427794020329	-152.26057756319622
+at	dummy1	206.47149152774625	-110.99185830668279
+at	dummy2	-242.47217625004308	-95.00872461119567
+at	dummy3	92.09065482867791	77.26808111148345
+graph	parser-architecture-009	1	75
+node	__proto__		163	0	0
+node	a	__proto__	80	0	0
+node	b	__proto__	80	0	0
+edge	a	b
+error	Cannot read properties of undefined (reading 'descendants')
+graph	parser-architecture-010	1	75
+node	__proto__		163	0	0
+node	myPrototypePollutionKey		163	0	0
+node	a	__proto__	80	0	0
+node	b	myPrototypePollutionKey	80	0	0
+edge	a	b
+error	Cannot read properties of undefined (reading 'descendants')
+graph	parser-architecture-011	1	75
+node	a		80	0	0
+node	20		80	0	0
+node	10		80	0	0
+result	9
+at	a	-62.31413046037583	60.115575840498785
+at	20	83.21893976673633	23.90779438875886
+at	10	-20.904453888178164	-84.0236508024445
+at	dummy1	-0.0003554181823345171	0.0002805731868430116
+graph	parser-architecture-012	1	75
+node	api		163	0	0
+node	db1	api	80	0	0
+node	db2	api	80	0	0
+node	db3	api	80	0	0
+result	9
+at	db1	-62.31413046037583	60.115575840498785
+at	db2	83.21893976673633	23.90779438875886
+at	db3	-20.904453888178164	-84.0236508024445
+at	dummy1	-0.0003554181823345171	0.0002805731868430116
+graph	parser-architecture-013	1	75
+node	a		80	0	0
+node	b		80	0	0
+result	7
+at	a	-74.99769916585707	-7.283657529938671
+at	b	74.99771297888255	-7.2837997572615025
+at	dummy1	-0.000013813025486861971	14.567457287200186
+graph	parser-architecture-016	1	75
+node	rowspan		80	0	0
+node	columnar		80	0	0
+result	7
+at	rowspan	-74.99769916585707	-7.283657529938671
+at	columnar	74.99771297888255	-7.2837997572615025
+at	dummy1	-0.000013813025486861971	14.567457287200186
+graph	parser-architecture-017	1	75
+node	app_env		163	0	0
+node	app	app_env	80	0	0
+node	db	app_env	80	0	0
+node	api	app_env	80	0	0
+node	mid	app_env	80	0	0
+edge	app	mid
+edge	mid	db
+edge	mid	api
+result	9
+at	app	-62.31413046037583	60.115575840498785
+at	db	83.21893976673633	23.90779438875886
+at	api	-20.904453888178164	-84.0236508024445
+at	mid	-0.0003554181823345171	0.0002805731868430116
+graph	parser-langium-architecture-011	1	75
+node	api		110	0	0
+result	0
+at	api	0	0
+graph	parser-langium-architecture-014	1	75
+node	g1		110	0	0
+result	0
+at	g1	0	0
+graph	parser-svgdraw-001	1	75
+node	api		163	0	0
+node	db	api	80	0	0
+node	disk1	api	80	0	0
+node	disk2	api	80	0	0
+node	server	api	80	0	0
+edge	db	server
+edge	disk1	server
+edge	disk2	db
+result	9
+at	db	-37.49950589910835	7.478371598812431
+at	disk1	112.49851741037477	-7.47837303769468
+at	disk2	-112.49851712342449	-7.478368721048052
+at	server	37.49950561215806	7.4783701599302415
+graph	self-loop	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+edge	a	b
+edge	b	c
+edge	b	b
+result	7
+at	a	-74.99770333919454	7.283700490719835
+at	b	-0.000005468418547247655	-14.567457287607361
+at	c	74.9977088076131	7.283756796887576
+graph	two-services	1	75
+node	a		80	0	0
+node	b		80	0	0
+edge	a	b
+result	0
+at	a	0	0
+at	b	NaN	0
+graph	one-service	1	75
+node	a		80	0	0
+result	0
+at	a	0	0
+graph	empty-group	1	75
+node	g		110	0	0
+node	a		80	0	0
+node	b		80	0	0
+edge	a	b
+result	9
+at	g	-112.49851823830349	7.478385494133904
+at	a	37.49950672711551	-7.478375750948384
+at	b	112.49851629526043	7.4783562645775294
+at	dummy1	-37.499504784072464	-7.4783660077629275
+graph	empty-group-and-service	1	75
+node	g		110	0	0
+node	a		80	0	0
+result	7
+at	g	-74.99769916585707	-7.283657529938671
+at	a	74.99771297888255	-7.2837997572615025
+at	dummy1	-0.000013813025486861971	14.567457287200186
+graph	groups-without-edges	1	75
+node	g		246	0	0
+node	h	g	163	0	0
+node	a	g	80	0	0
+node	b	h	80	0	0
+node	c	h	80	0	0
+node	d		80	0	0
+result	15
+at	a	74.99981349343479	4.168935407964999
+at	b	-74.9998134823803	4.168935209094106
+at	c	-224.99944047293474	-6.948225812522261
+at	d	224.99944045451053	-6.94822521590901
+at	dummy1	149.99962697581512	1.9887117894199798e-7
+at	dummy2	7.36966927712681e-9	5.558580411372451
+at	dummy3	-149.99962697581512	-1.9887117894199798e-7
+graph	group-of-groups	1	75
+node	g		246	0	0
+node	h	g	163	0	0
+node	i	g	163	0	0
+node	a	h	80	0	0
+node	b	i	80	0	0
+node	c		80	0	0
+edge	a	c
+result	9
+at	a	-37.49950589910835	7.478371598812431
+at	b	112.49851741037477	-7.47837303769468
+at	c	-112.49851712342449	-7.478368721048052
+at	dummy1	37.49950561215806	7.4783701599302415
+graph	parallel-edges	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	c		80	0	0
+edge	a	b
+edge	b	a
+edge	b	c
+result	7
+at	a	-74.99770333919454	7.283700490719835
+at	b	-0.000005468418547247655	-14.567457287607361
+at	c	74.9977088076131	7.283756796887576
+graph	group-named-constructor	1	75
+node	constructor		246	0	0
+node	x	constructor	163	0	0
+node	a	x	80	0	0
+node	b	x	80	0	0
+node	c		80	0	0
+edge	a	c
+error	Cannot read properties of undefined (reading 'descendants')
+graph	group-named-toString-with-one-child	1	75
+node	toString		163	0	0
+node	a	toString	80	0	0
+node	b		80	0	0
+node	c		80	0	0
+edge	a	b
+edge	b	c
+error	Cannot read properties of undefined (reading 'descendants')
+graph	service-named-dummy1	1	75
+node	a		80	0	0
+node	b		80	0	0
+node	dummy1		80	0	0
+edge	a	b
+error	Cannot read properties of undefined (reading 'push')
+graph	small-00	455994902	75
+node	g0		163	0	0
+node	g1		246	0	0
+node	g2	g1	163	0	0
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2	g1	80	0	0
+node	s3	g0	80	0	0
+node	s4	g1	80	0	0
+node	s5	g2	80	0	0
+edge	s0	s3
+edge	s3	s4
+edge	s1	s4
+edge	s2	s2
+edge	s4	s5
+edge	s1	s5
+edge	s5	s2
+result	13
+at	s0	160.13546446235958	-22.474206274967155
+at	s1	-45.63126905453416	66.13721051623685
+at	s2	-138.70916141443746	-46.36721137285102
+at	s3	83.67691724149813	-2.4397253088037774
+at	s4	7.328370825212892	9.893213897533757
+at	s5	-66.80032206009898	-4.749281457148664
+graph	small-01	1	75
+node	g0		246	0	0
+node	g1	g0	163	0	0
+node	s0	g1	80	0	0
+node	s1		80	0	0
+node	s2	g1	80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	s7	g1	80	0	0
+node	j0	g1	80	0	0
+node	j1		80	0	0
+edge	s5	s5
+edge	s4	j0
+edge	s6	s6
+edge	s2	j1
+edge	j1	s1
+edge	j1	s5
+edge	s2	s0
+edge	s7	s3
+result	25
+at	s0	4.004533274033226	-26.567367739316207
+at	s1	230.51880652646526	61.64010112751504
+at	s2	82.93886778051865	5.217036534829866
+at	s3	-187.95129041299597	60.79768549989712
+at	s4	-187.95115001173278	60.58076783111265
+at	s5	230.51880652646528	61.6401011274219
+at	s6	1.604562659719551	-226.40750362959258
+at	s7	-131.5870315456554	38.274501022982356
+at	j0	-131.5869613450238	38.16604218859013
+at	j1	161.8971216020976	37.26365038628961
+at	dummy1	2.79258830932962	-126.61854047311121
+at	dummy2	-75.19885336322128	16.013526123381332
+graph	small-02	1	75
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	j0		80	0	0
+edge	j0	s1
+edge	s1	s6
+edge	j0	s3
+edge	s4	s5
+edge	s4	s2
+edge	s3	s0
+result	19
+at	s0	-1.612212596790262e-9	-4.700231464147975
+at	s1	224.99973633285592	1.6450810896259094
+at	s2	-149.9998242221726	-1.880092637107916
+at	s3	74.9999121093935	-3.995196718800856
+at	s4	-224.99973633172738	1.6450809352786722
+at	s5	-299.9996484407984	6.580323946908654
+at	s6	299.9996484453126	6.580324152705557
+at	j0	149.99982422088289	-1.8800925342097576
+at	dummy1	-74.99991211213425	-3.99519677024876
+graph	small-03	1338991873	75
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+edge	s1	s3
+edge	s2	s0
+edge	s0	s4
+edge	s3	s3
+edge	s0	s1
+result	11
+at	s0	26.586064924338704	-0.0020363121628046875
+at	s1	-52.92163684048752	0.0065463257273731075
+at	s2	79.49071039401663	-74.87679542180427
+at	s3	-132.66295649052313	0.014595446332677713
+at	s4	79.50781801265533	74.85768996190703
+graph	small-04	2096227326	75
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	j0		80	0	0
+node	j1		80	0	0
+edge	s2	s6
+edge	s2	s0
+edge	j1	s1
+edge	s6	j1
+result	21
+at	s0	-15.721284644654117	39.55753190278971
+at	s1	291.4313367719596	-33.63896192050442
+at	s2	61.01394400383638	28.824744319724065
+at	s3	-149.16937103085277	-21.30383636023163
+at	s4	-149.169366072603	-21.32259734464305
+at	s5	-149.1693759754982	-21.315725162892658
+at	s6	137.78445712276886	13.047732821486402
+at	j0	-149.16936606439734	-21.32148123448838
+at	j1	214.59025471214326	-7.773502591923065
+at	dummy1	-92.42122882270262	45.246095570683316
+graph	small-05	176604761	75
+node	g0		246	0	0
+node	g1	g0	163	0	0
+node	g2		163	0	0
+node	s0	g2	80	0	0
+node	s1	g1	80	0	0
+node	s2	g0	80	0	0
+node	s3	g2	80	0	0
+node	s4	g1	80	0	0
+node	s5	g2	80	0	0
+node	j0	g0	80	0	0
+node	j1	g1	80	0	0
+edge	j1	s2
+edge	s4	j1
+result	25
+at	s0	195.06244867612307	19.472060975624437
+at	s1	-105.64051305352923	10.728317213081873
+at	s2	-406.349633806804	-22.618885136122586
+at	s3	340.2694694449437	-34.11852921807666
+at	s4	-255.99430355221378	-2.8698516381876207
+at	s5	340.2694694450164	-34.11854736176531
+at	j0	44.7117376892497	18.175621417685896
+at	j1	-331.1717762100207	-11.975510306321814
+at	dummy1	119.8872856521746	19.592699277488457
+at	dummy2	-30.464195212651543	15.220827396216963
+at	dummy3	-180.8172158333833	4.698090868280837
+at	dummy4	270.23722676109514	17.813706512094267
+graph	small-06	558414307	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0		80	0	0
+node	s1	g1	80	0	0
+node	s2		80	0	0
+node	j0	g0	80	0	0
+edge	s1	s2
+result	11
+at	s0	79.49431919854236	-74.87180732861276
+at	s1	-52.921661700797124	0.0027539961047551203
+at	s2	-132.66293049958523	0.009656352114403027
+at	j0	79.50425653039042	74.86268009251629
+at	dummy1	26.586016471449575	-0.0032831121226787018
+graph	small-07	1	75
+node	g0		163	0	0
+node	s0	g0	80	0	0
+node	s1	g0	80	0	0
+node	s2	g0	80	0	0
+node	s3	g0	80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6	g0	80	0	0
+node	s7	g0	80	0	0
+node	j0		80	0	0
+edge	s6	s2
+edge	s7	s4
+edge	s1	s2
+edge	s1	s1
+edge	s3	s4
+result	23
+at	s0	-61.34667616020093	11.73044614486292
+at	s1	227.14716930481163	133.8541516127108
+at	s2	157.6446396172698	85.08143342683644
+at	s3	36.25448671767029	-96.43131807326628
+at	s4	57.90530051482357	-204.1228901283487
+at	s5	-209.6542641026616	53.06092140948461
+at	s6	88.14229187170417	36.52273723424738
+at	s7	36.25448671767029	-96.43131792350418
+at	j0	-209.65426410266156	53.06092201396584
+at	dummy1	-141.33329644654037	35.49685124806749
+at	dummy2	18.64012606811479	-11.82193696505632
+graph	small-08	1817729334	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0	g1	80	0	0
+node	s1	g0	80	0	0
+node	s2	g1	80	0	0
+node	s3	g1	80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6	g1	80	0	0
+node	s7		80	0	0
+node	j0	g1	80	0	0
+node	j1	g0	80	0	0
+result	27
+at	s0	-32.07132817751637	3.0448910157260634
+at	s1	119.68308802385118	-17.773454815776986
+at	s2	-170.7016897858829	-28.668251081169235
+at	s3	-170.70168978643468	-28.668252452787392
+at	s4	68.30277557654884	100.8178333238021
+at	s5	68.30277557639602	100.81783448248925
+at	s6	-170.70168978664086	-28.668253643186226
+at	s7	68.30277557654277	100.81783430397456
+at	j0	-170.7016897861926	-28.668250882553707
+at	j1	263.0179581009652	-112.12551729867691
+at	dummy1	48.198196268257796	23.20244964747244
+at	dummy2	191.2896753014204	-62.8827771311601
+at	dummy3	-112.21915710131479	-21.24608546815399
+graph	small-09	1	75
+node	g0		163	0	0
+node	s0	g0	80	0	0
+node	s1	g0	80	0	0
+node	s2	g0	80	0	0
+node	s3	g0	80	0	0
+node	s4		80	0	0
+node	s5	g0	80	0	0
+node	s6	g0	80	0	0
+node	s7		80	0	0
+node	j0	g0	80	0	0
+node	j1		80	0	0
+edge	s1	j0
+result	25
+at	s0	33.088291409042185	-0.6948856252825635
+at	s1	-109.69431183497608	59.547194617079825
+at	s2	-86.90228288857553	-58.048174549906314
+at	s3	-86.90228277430705	-58.048174611584336
+at	s4	175.98809869252602	13.408801738291093
+at	s5	-86.90228283459535	-58.04817470617823
+at	s6	-86.90228285669939	-58.04817467037016
+at	s7	175.98809847411252	13.408801749461519
+at	j0	-170.13620098575583	130.12122632817693
+at	j1	175.98809863333975	13.408801682428006
+at	dummy1	115.42900550228069	9.637065843452126
+at	dummy2	-49.041948536391864	-6.644307795568091
+graph	small-10	1	75
+node	g0		246	0	0
+node	g1	g0	110	0	0
+node	g2	g0	163	0	0
+node	s0	g0	80	0	0
+node	s1		80	0	0
+node	s2	g0	80	0	0
+node	j0	g2	80	0	0
+node	j1		80	0	0
+edge	j0	j0
+edge	s2	s1
+edge	j0	s0
+edge	s0	s1
+edge	s2	s0
+edge	j1	s1
+edge	s1	s2
+result	15
+at	g1	-202.63743652578933	-19.68617057907072
+at	s0	25.324153808698014	10.816352777715236
+at	s1	99.0226251017808	-8.320500525980272
+at	s2	85.02084135290647	60.17061245153645
+at	j0	-50.61280027956065	8.199257857493727
+at	j1	170.48261359968774	-49.21130205359285
+at	dummy1	-126.59999705772307	-1.9682499281015762
+graph	small-11	1580199439	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0	g1	80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3	g1	80	0	0
+node	s4	g1	80	0	0
+node	s5		80	0	0
+node	s6	g0	80	0	0
+node	j0		80	0	0
+edge	j0	s2
+result	21
+at	s0	40.28771550967382	-0.9008745135125286
+at	s1	-75.29180668562125	-69.51436052342845
+at	s2	-103.80114455958513	51.679187640963484
+at	s3	187.75344142046558	19.646210048653067
+at	s4	187.75344127583057	19.646171338245907
+at	s5	-75.2918067771248	-69.51436788456341
+at	s6	-75.29180689192697	-69.51432803232522
+at	j0	-166.8966309234752	116.8861835565403
+at	dummy1	-40.50249158327931	-10.139880878161433
+at	dummy2	121.28108921504275	11.726059247588275
+graph	medium-00	460552479	75
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	s7		80	0	0
+node	s8		80	0	0
+node	s9		80	0	0
+node	s10		80	0	0
+node	j0		80	0	0
+node	j1		80	0	0
+edge	j0	j0
+edge	j1	j0
+edge	s1	s6
+edge	s7	s0
+edge	s4	s6
+edge	s4	s7
+edge	s5	s4
+edge	s3	s6
+edge	s5	s2
+edge	s2	s9
+edge	s2	s2
+edge	j1	s9
+edge	s9	s5
+edge	s0	s1
+edge	s0	j0
+edge	s3	s5
+edge	s3	s3
+result	29
+at	s0	44.824829847329	-55.79413801175847
+at	s1	6.173117310189463	34.400216263559585
+at	s2	-151.69165498857402	9.190789845896482
+at	s3	-130.18831760463712	123.27643651404821
+at	s4	0.4175802393638051	63.29541294700737
+at	s5	-82.54973189297762	42.2632009500792
+at	s6	-21.380194253357075	119.32225945064711
+at	s7	69.54542569864927	-4.174103569230941
+at	s8	214.42259060747855	-3.5216148049153455
+at	s9	-154.57899360147525	-45.57448292277945
+at	s10	214.42259060747858	-3.5216148049153455
+at	j0	-25.487102701981943	-142.30337815983373
+at	j1	-131.6393094647195	-132.8026671376638
+at	dummy1	147.709170197234	-4.056316560140759
+graph	medium-01	1	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	g2		163	0	0
+node	s0	g1	80	0	0
+node	s1	g0	80	0	0
+node	s2	g1	80	0	0
+node	s3		80	0	0
+node	s4	g1	80	0	0
+node	s5	g2	80	0	0
+node	s6		80	0	0
+node	s7	g0	80	0	0
+node	s8		80	0	0
+node	s9	g1	80	0	0
+node	s10	g0	80	0	0
+node	s11		80	0	0
+node	s12		80	0	0
+node	s13	g2	80	0	0
+node	s14	g1	80	0	0
+node	s15		80	0	0
+node	s16	g1	80	0	0
+node	s17		80	0	0
+node	s18	g0	80	0	0
+node	s19	g2	80	0	0
+node	j0	g0	80	0	0
+node	j1		80	0	0
+node	j2		80	0	0
+edge	s9	j0
+edge	s5	s13
+edge	s19	s6
+edge	s2	s14
+edge	s0	s5
+edge	s0	s3
+edge	s13	s7
+edge	s8	j0
+edge	s5	s11
+edge	s15	s3
+edge	j2	j2
+edge	s15	s2
+edge	j2	s2
+edge	s0	s2
+edge	j2	j1
+edge	j2	s12
+edge	s14	s12
+edge	s2	s12
+edge	s19	s12
+edge	j2	s18
+edge	s3	s2
+edge	s5	s1
+edge	j1	s19
+edge	s9	s19
+edge	s15	s12
+edge	s10	j2
+edge	s9	s15
+edge	s19	j0
+result	55
+at	s0	-40.54650037656953	158.94905648304106
+at	s1	-153.02065607018292	-15.263271084582968
+at	s2	51.409126194127474	111.2202337014769
+at	s3	17.56852179391942	129.84100637173387
+at	s4	216.56895100306738	-11.618248317718493
+at	s5	-127.53845559406595	84.87808626822941
+at	s6	96.26730039029505	-76.50274873015496
+at	s7	-121.81114654158691	-81.60578635070628
+at	s8	26.847529394018533	-179.75575025759753
+at	s9	95.1805621384043	-68.60247756875772
+at	s10	-63.48298047505792	-15.391241226014609
+at	s11	-169.51557870078483	131.597709281993
+at	s12	110.05463184052223	44.705444185905364
+at	s13	-101.21090250528083	4.66815612826459
+at	s14	133.62755624254675	103.44043116654866
+at	s15	111.56815087298001	59.00355578976332
+at	s16	216.56895100306738	-11.618248317718493
+at	s17	-289.5637776837772	-39.91206596798518
+at	s18	-63.48298047505795	-15.391241226014616
+at	s19	63.93405627768999	-48.4064635177954
+at	j0	14.503269484954167	-117.50598847475607
+at	j1	86.56521792875412	-36.98214022002841
+at	j2	26.216687049184532	54.17759772601553
+at	dummy1	-221.25089527391873	-26.974490222532708
+at	dummy2	-78.7688337513608	-89.76691178815291
+at	dummy3	154.99074143586472	-9.01825462693325
+at	dummy4	8.32145439824752	-38.165949205522196
+graph	medium-02	1	75
+node	g0		163	0	0
+node	s0	g0	80	0	0
+node	s1	g0	80	0	0
+node	s2	g0	80	0	0
+node	s3	g0	80	0	0
+node	s4	g0	80	0	0
+node	s5	g0	80	0	0
+node	s6		80	0	0
+node	s7	g0	80	0	0
+edge	s0	s0
+edge	s1	s3
+edge	s3	s0
+edge	s3	s1
+edge	s4	s0
+edge	s6	s5
+edge	s7	s7
+edge	s4	s2
+result	19
+at	s0	130.17611182438915	-0.558180981888106
+at	s1	282.58155006118017	-19.633882668798183
+at	s2	-22.17710002485749	11.511748962350595
+at	s3	206.3723026443416	-9.22031035750919
+at	s4	53.99297760132279	6.352505458065188
+at	s5	-168.1601880756364	-33.64500555773657
+at	s6	-237.97319850023504	-83.96100358210917
+at	s7	-146.47833447635315	114.23457919665731
+at	dummy1	-98.33412105415168	14.919549530968162
+graph	medium-03	2039794316	75
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	s7		80	0	0
+node	s8		80	0	0
+node	s9		80	0	0
+node	s10		80	0	0
+node	s11		80	0	0
+node	s12		80	0	0
+node	s13		80	0	0
+node	s14		80	0	0
+node	s15		80	0	0
+node	s16		80	0	0
+node	s17		80	0	0
+node	s18		80	0	0
+node	s19		80	0	0
+node	s20		80	0	0
+node	s21		80	0	0
+node	s22		80	0	0
+node	j0		80	0	0
+node	j1		80	0	0
+node	j2		80	0	0
+node	j3		80	0	0
+edge	j2	s5
+edge	s18	s2
+edge	s7	s3
+edge	s8	s18
+edge	s6	s21
+result	57
+at	s0	-15.885466256668618	0.019241239624197933
+at	s1	-15.885466256668638	0.01924123962420946
+at	s2	88.6867594741296	0.011335420423874684
+at	s3	-32.62255168343517	74.75235599805252
+at	s4	-15.885466256668638	0.019241239624174872
+at	s5	-17.63911773763016	0.030559744312381468
+at	s6	-32.58432960594337	-74.92014660142924
+at	s7	-66.2967168332563	149.50863849129925
+at	s8	267.7640015837236	0.030711884381725528
+at	s9	-15.885466256668638	0.019241239624180638
+at	s10	-15.885466256668618	0.019241239624182557
+at	s11	-15.885466256668638	0.019241239624180638
+at	s12	-15.885466256668638	0.019241239624186404
+at	s13	-15.885466256668638	0.019241239624180638
+at	s14	-15.885466256668638	0.019241239624186404
+at	s15	-15.885466256668638	0.019241239624182557
+at	s16	-15.885466256668638	0.019241239624180638
+at	s17	-15.885466256668638	0.019241239624186404
+at	s18	176.32190548187316	0.026597336041942473
+at	s19	-15.885466256668638	0.019241239624190245
+at	s20	-15.885466256668638	0.019241239624182557
+at	s21	-66.2202726782727	-149.83636670766427
+at	s22	-15.885466256668638	0.019241239624182557
+at	j0	-15.885466256668638	0.019241239624182557
+at	j1	-15.885466256668638	0.019241239624180638
+at	j2	-36.329848941646325	0.06504598381897142
+at	j3	-15.885466256668638	0.019241239624180638
+at	dummy1	4.858563560492861	-0.015073862472486967
+graph	medium-04	93029767	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	g2		163	0	0
+node	g3		110	0	0
+node	g4		163	0	0
+node	g5		163	0	0
+node	s0		80	0	0
+node	s1	g1	80	0	0
+node	s2		80	0	0
+node	s3	g1	80	0	0
+node	s4	g2	80	0	0
+node	s5		80	0	0
+node	s6	g4	80	0	0
+node	s7	g1	80	0	0
+node	s8	g1	80	0	0
+node	s9	g0	80	0	0
+node	s10	g4	80	0	0
+node	s11	g4	80	0	0
+node	s12	g2	80	0	0
+node	s13	g5	80	0	0
+node	s14	g0	80	0	0
+node	s15		80	0	0
+node	s16		80	0	0
+edge	s0	s0
+edge	s3	s11
+edge	s0	s4
+edge	s7	s16
+edge	s12	s9
+edge	s10	s11
+edge	s3	s13
+edge	s3	s3
+edge	s14	s1
+edge	s9	s12
+edge	s12	s4
+edge	s8	s12
+edge	s12	s2
+edge	s16	s13
+edge	s14	s11
+edge	s14	s6
+edge	s8	s9
+edge	s9	s8
+edge	s11	s7
+edge	s7	s8
+edge	s15	s4
+edge	s7	s9
+edge	s1	s14
+edge	s6	s3
+edge	s0	s9
+edge	s10	s10
+edge	s8	s16
+edge	s2	s11
+edge	s6	s14
+edge	s12	s11
+result	45
+at	g3	205.73121862223914	-109.95062610238607
+at	s0	-153.71711434957544	-94.42935143142928
+at	s1	93.30406082464057	34.04095137888167
+at	s2	-47.159440215869935	-15.011860764895296
+at	s3	16.12571986713329	103.14956383802244
+at	s4	-153.30934689199654	-78.44204880016848
+at	s5	205.73121862223914	-109.95062610238611
+at	s6	111.992049305972	60.95452368029381
+at	s7	-35.61916186233926	47.20497989954271
+at	s8	-134.61118594011717	31.640712880608625
+at	s9	-75.24198997310575	-43.64462392613113
+at	s10	15.265403401776261	43.72858636647815
+at	s11	3.299501553264809	3.5192406075847664
+at	s12	-80.44011579182323	-37.3302412285571
+at	s13	-23.681579011575096	183.23634809196332
+at	s14	75.35220361484322	-36.739757353559334
+at	s15	-219.97651968696712	-113.05504761229571
+at	s16	-89.61710068766432	105.52531450392628
+at	dummy1	144.65279213805297	-77.2804946388439
+at	dummy2	23.444997063183322	-79.86638864149053
+at	dummy3	25.52429444848074	102.1511034561051
+at	dummy4	92.95009494920832	80.54974189873619
+graph	medium-05	935364177	75
+node	g0		193	0	0
+node	g1	g0	110	0	0
+node	g2		412	0	0
+node	g3	g2	329	0	0
+node	g4	g3	246	0	0
+node	g5	g4	163	0	0
+node	s0	g4	80	0	0
+node	s1	g2	80	0	0
+node	s2	g3	80	0	0
+node	s3		80	0	0
+node	s4	g3	80	0	0
+node	s5	g0	80	0	0
+node	s6	g3	80	0	0
+node	s7	g5	80	0	0
+node	s8	g5	80	0	0
+node	s9		80	0	0
+edge	s4	s4
+edge	s5	s1
+edge	s9	s5
+edge	s1	s7
+edge	s0	s8
+edge	s7	s0
+edge	s9	s0
+edge	s6	s9
+edge	s2	s3
+edge	s2	s0
+result	29
+at	g1	271.1157645394612	-16.702693940816008
+at	s0	-48.00691297101746	5.055575922844462
+at	s1	81.01557401573255	61.357062110832885
+at	s2	-99.60307835782963	31.404482008144036
+at	s3	-151.13761464077325	57.687221580442
+at	s4	-150.675920410618	-132.82000913206636
+at	s5	112.31468070234767	-4.325016797013616
+at	s6	2.1397414899218807	-149.1175400301062
+at	s7	-15.200102742507102	67.59418060266151
+at	s8	-86.71649851480547	57.988504187242484
+at	s9	31.812981976336086	-37.2831727568572
+at	dummy1	191.68440806897019	-10.480772112414014
+at	dummy2	-99.27293124296742	-73.8942575234248
+at	dummy3	-39.470091912251284	143.5364358805308
+graph	medium-06	1	75
+node	g0		329	0	0
+node	g1	g0	246	0	0
+node	g2	g1	163	0	0
+node	g3	g1	163	0	0
+node	s0	g1	80	0	0
+node	s1	g3	80	0	0
+node	s2	g3	80	0	0
+node	s3	g1	80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	s7	g3	80	0	0
+node	s8		80	0	0
+node	s9	g1	80	0	0
+node	s10	g3	80	0	0
+node	s11		80	0	0
+node	s12	g0	80	0	0
+node	j0	g0	80	0	0
+node	j1	g2	80	0	0
+node	j2	g0	80	0	0
+edge	s4	s2
+edge	j2	s3
+edge	s0	s7
+edge	s10	s5
+edge	j0	s1
+edge	s11	s4
+edge	s12	s11
+edge	j0	s0
+edge	s1	s10
+edge	s9	s8
+edge	s4	s1
+edge	j1	s5
+edge	s1	j1
+edge	s6	s12
+edge	s11	j1
+edge	j1	s10
+edge	s12	s3
+edge	s5	s7
+edge	s4	j0
+edge	s4	s7
+edge	s5	j2
+edge	s5	s10
+edge	s12	s2
+edge	s3	s4
+edge	s6	s7
+edge	s6	s9
+edge	s0	s9
+edge	s0	s3
+result	35
+at	s0	-75.41717578316097	-44.67817593541559
+at	s1	74.05116141216803	44.6086502168861
+at	s2	14.868809136508949	116.9072615841483
+at	s3	-39.98768084869969	-34.47991095974297
+at	s4	48.80341988839376	34.724161037741915
+at	s5	64.1865300679968	-98.84158779332644
+at	s6	-79.45065659978339	11.315999732852363
+at	s7	-4.648749524809124	-15.719396906031871
+at	s8	-230.70256312396063	-10.559228684512588
+at	s9	-153.75490458285395	-5.553285181671912
+at	s10	144.62637392339914	-30.705679473051006
+at	s11	52.2810840415939	38.30073680620617
+at	s12	-36.218063029323915	23.700680475270612
+at	j0	-0.23584780462001856	55.997766115815104
+at	j1	144.43994053288097	-18.376289832740202
+at	j2	33.74959980526006	-128.52602772083117
+at	dummy1	43.40872248901009	61.88432651840312
+graph	medium-07	1	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0	g1	80	0	0
+node	s1	g1	80	0	0
+node	s2	g0	80	0	0
+node	s3	g0	80	0	0
+node	s4	g0	80	0	0
+node	s5	g0	80	0	0
+node	s6		80	0	0
+node	s7	g1	80	0	0
+node	s8	g0	80	0	0
+node	s9	g1	80	0	0
+node	s10	g0	80	0	0
+node	s11		80	0	0
+node	s12		80	0	0
+node	s13	g1	80	0	0
+node	s14	g0	80	0	0
+node	s15		80	0	0
+node	s16	g0	80	0	0
+node	s17	g0	80	0	0
+node	s18	g0	80	0	0
+node	s19	g1	80	0	0
+node	s20	g1	80	0	0
+node	s21		80	0	0
+node	s22	g0	80	0	0
+node	s23	g1	80	0	0
+node	j0	g1	80	0	0
+edge	s9	j0
+edge	s22	s23
+edge	s13	s14
+edge	s0	s19
+edge	s19	s9
+edge	s2	s9
+edge	s10	s10
+edge	s6	s10
+edge	j0	s2
+edge	s6	s7
+edge	s17	s19
+edge	s14	s19
+edge	s14	j0
+edge	s21	s3
+edge	s11	s21
+edge	s16	s14
+edge	s12	s9
+edge	s21	s15
+result	55
+at	s0	-158.46488481158582	-40.444833899832794
+at	s1	-240.3561090999865	69.50302712073652
+at	s2	63.450112722349715	-96.18477332800929
+at	s3	134.68996364909168	25.575292644687526
+at	s4	85.41171210308855	-1.6844752282736437
+at	s5	85.41171210308855	-1.6844752282736437
+at	s6	-47.21128296386217	135.93972796801552
+at	s7	-153.11919625620638	118.9604895122486
+at	s8	85.41171210308855	-1.6844752282736437
+at	s9	-22.729395961990612	-147.8016840251048
+at	s10	40.37042217356592	58.744477864831765
+at	s11	271.3316834327191	64.24057530046458
+at	s12	-33.41865129207035	-231.9041867155496
+at	s13	-157.03701995270242	-11.349744072090491
+at	s14	-63.52550233021364	-73.99911615262322
+at	s15	271.33168343271905	64.24057530046458
+at	s16	29.9432482887287	-11.033347010776447
+at	s17	28.515383429845272	-40.12843683851876
+at	s18	85.41171210308855	-1.6844752282736437
+at	s19	-64.5093749291446	-94.09587704358705
+at	s20	-240.3561090999865	69.50302712073652
+at	s21	206.29135653672247	46.42717024940027
+at	s22	5.717259467923329	60.61024779954118
+at	s23	-79.37843668212176	120.44311492845006
+at	j0	-21.93794440852135	-132.30138021094476
+at	dummy1	62.96594952066029	5.297977488450418
+at	dummy2	-174.21000327828762	46.495576912104234
+graph	medium-08	1	75
+node	g0		163	0	0
+node	g1		329	0	0
+node	g2	g1	246	0	0
+node	g3	g2	163	0	0
+node	g4		163	0	0
+node	s0	g0	80	0	0
+node	s1	g1	80	0	0
+node	s2	g2	80	0	0
+node	s3		80	0	0
+node	s4	g1	80	0	0
+node	s5	g0	80	0	0
+node	s6	g1	80	0	0
+node	s7		80	0	0
+node	s8	g3	80	0	0
+node	s9	g2	80	0	0
+node	s10		80	0	0
+node	s11		80	0	0
+node	s12	g1	80	0	0
+node	s13	g0	80	0	0
+node	s14		80	0	0
+node	s15	g3	80	0	0
+node	s16	g4	80	0	0
+node	s17		80	0	0
+node	s18		80	0	0
+node	s19		80	0	0
+node	s20	g1	80	0	0
+node	s21	g4	80	0	0
+node	s22		80	0	0
+node	j0	g2	80	0	0
+node	j1		80	0	0
+node	j2	g3	80	0	0
+edge	s17	s21
+edge	s0	s21
+edge	s14	s1
+edge	s1	s20
+edge	s6	j1
+edge	s11	s5
+edge	j1	s15
+edge	s10	j1
+edge	j2	s3
+edge	s4	s21
+edge	s1	s2
+edge	s0	s4
+result	65
+at	s0	-130.5123808199213	5.1197722530448075
+at	s1	289.0550118595119	216.8515582562583
+at	s2	234.357767376009	146.74712644071147
+at	s3	449.02793528602604	-201.14241834626486
+at	s4	-50.64867172566147	2.3679809541504193
+at	s5	-254.47865994772968	6.402726718541807
+at	s6	73.76668934887192	-103.55782502386486
+at	s7	-418.4752094539035	13.662594036319266
+at	s8	250.00881103153193	-8.04579863663182
+at	s9	102.2152569304099	47.52692959827037
+at	s10	150.71457799597172	-280.8480258246743
+at	s11	-300.9059471784532	5.1080528410328165
+at	s12	40.55158093379399	-11.297379328460279
+at	s13	-280.6445096697087	9.961425216474137
+at	s14	341.8370747275277	280.6894543403065
+at	s15	221.5602434499939	-159.13055325876715
+at	s16	-149.24118437160917	-10.745022311511082
+at	s17	-125.12048115163648	-4.736836008103769
+at	s18	-418.4752094539035	13.662594036319245
+at	s19	-418.4752094539035	13.662594036319245
+at	s20	341.8370747275277	280.6894543403065
+at	s21	-103.633111545714	0.8999461142990464
+at	s22	-418.4752094539035	13.662594036319245
+at	j0	219.5568805439739	96.80080770541689
+at	j1	122.97826077168703	-209.75980742997763
+at	j2	385.7015354821488	-152.45947642424053
+at	dummy1	-353.2376466224113	12.225449836897468
+at	dummy2	-208.0319904534087	7.8685527422645745
+at	dummy3	31.559136829370694	-0.3868211544185108
+at	dummy4	179.6799051561034	76.81384677137827
+at	dummy5	322.39451794186874	-103.60538235600269
+at	dummy6	-126.44683909046026	-5.008114171712894
+graph	medium-09	1553446612	75
+node	g0		163	0	0
+node	s0	g0	80	0	0
+node	s1	g0	80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4	g0	80	0	0
+node	s5		80	0	0
+node	s6	g0	80	0	0
+node	s7	g0	80	0	0
+node	s8	g0	80	0	0
+node	s9	g0	80	0	0
+node	s10	g0	80	0	0
+node	s11		80	0	0
+node	j0	g0	80	0	0
+node	j1	g0	80	0	0
+node	j2	g0	80	0	0
+node	j3	g0	80	0	0
+edge	j1	s8
+edge	s9	s1
+edge	s11	s0
+edge	s5	j3
+edge	s7	s9
+edge	s7	s0
+edge	j0	s1
+edge	j2	s3
+edge	s8	s0
+result	37
+at	s0	141.49414893228297	-4.343756761872102
+at	s1	370.6195457184824	-15.005771404458885
+at	s2	-276.64767475443705	-206.07176501774018
+at	s3	-191.84833300680495	125.1648517058401
+at	s4	-155.2981381745958	-65.2003149574033
+at	s5	-191.848993038866	125.208522378071
+at	s6	-137.996220826402	36.717005703373324
+at	s7	217.7964916951838	-7.059938982788452
+at	s8	62.751914577047444	-0.7317898203534068
+at	s9	294.17162395725023	-10.613943863650828
+at	s10	-137.996220826402	36.717005703373324
+at	s11	170.5382540553571	4.64822925160766
+at	j0	447.14025697888013	-20.235421605213123
+at	j1	-15.917530279022445	2.0423544612193854
+at	j2	-143.21765407094867	64.99067522431616
+at	j3	-143.2179840869792	65.01251056043164
+at	dummy1	-216.00930121409922	-135.2171286575988
+at	dummy2	-94.51418563592661	3.9786760828462624
+graph	medium-10	1	75
+node	g0		246	0	0
+node	g1	g0	163	0	0
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2	g1	80	0	0
+node	s3	g1	80	0	0
+node	s4		80	0	0
+node	s5	g1	80	0	0
+node	s6	g0	80	0	0
+node	s7	g1	80	0	0
+node	s8	g0	80	0	0
+node	s9	g1	80	0	0
+node	s10	g1	80	0	0
+node	s11	g1	80	0	0
+node	s12		80	0	0
+node	j0		80	0	0
+node	j1		80	0	0
+edge	s4	j0
+edge	s11	s0
+edge	s12	s11
+edge	j1	j1
+edge	s4	s2
+edge	s6	j1
+edge	s2	s1
+edge	s7	s10
+edge	s8	s11
+edge	s1	s0
+edge	s6	s6
+result	35
+at	s0	108.86705165099217	-63.11297452401388
+at	s1	119.10334594098981	28.04780330192858
+at	s2	58.323312251082996	69.60491984950892
+at	s3	-83.70545271644868	10.154799484019266
+at	s4	111.08824167417123	139.17899013897153
+at	s5	13.456191855325542	-14.777725422630391
+at	s6	-246.84896192196473	27.809021412759478
+at	s7	16.668798516287698	-25.523427494461234
+at	s8	72.99806854323994	-145.49347059517712
+at	s9	13.456191855325537	-14.777725422630372
+at	s10	35.56462152457828	-52.57058385487118
+at	s11	40.662257791726596	-80.11723047592562
+at	s12	72.99806854323994	-145.49347059517712
+at	j0	163.66651834063506	209.14514112103322
+at	j1	-328.7006956596594	37.224253416028226
+at	dummy1	-165.1838809408945	18.785870102089827
+at	dummy2	-2.413677248627314	1.9158095585478112
+graph	medium-11	1	75
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	s7		80	0	0
+node	s8		80	0	0
+node	s9		80	0	0
+node	s10		80	0	0
+node	s11		80	0	0
+node	s12		80	0	0
+node	s13		80	0	0
+node	s14		80	0	0
+node	s15		80	0	0
+node	s16		80	0	0
+node	s17		80	0	0
+node	s18		80	0	0
+node	s19		80	0	0
+node	s20		80	0	0
+node	s21		80	0	0
+node	s22		80	0	0
+node	j0		80	0	0
+node	j1		80	0	0
+node	j2		80	0	0
+node	j3		80	0	0
+edge	j3	s13
+edge	s16	s15
+edge	s17	s19
+edge	j3	s4
+edge	s17	s8
+edge	j2	s9
+edge	s18	j0
+edge	s2	j2
+edge	s18	s15
+edge	s14	s7
+edge	s10	s12
+edge	s12	s3
+edge	s14	s16
+edge	s4	s6
+edge	s17	s21
+edge	j1	s22
+edge	s17	s14
+edge	s7	s4
+edge	s13	j2
+edge	s9	j2
+edge	s2	j1
+edge	s4	s3
+edge	s15	j1
+edge	s4	s11
+edge	s0	s7
+result	57
+at	s0	136.15047511735736	48.9394518030361
+at	s1	249.74342196194468	96.85294012705779
+at	s2	-273.6187358284463	-110.78046441494736
+at	s3	123.638190431683	-140.3433265616214
+at	s4	84.0189390729167	-87.66048396042521
+at	s5	249.74342196194468	96.85294012705779
+at	s6	112.01388144218188	-118.56028144884934
+at	s7	75.82402361100647	22.87727139762766
+at	s8	28.66150370425321	203.84829263831986
+at	s9	-224.14022885623137	-265.3061832362842
+at	s10	203.25908925860597	-245.66382889894072
+at	s11	112.01388144218188	-118.56028144884934
+at	s12	163.38490716024612	-193.01110820779323
+at	s13	-68.2203926555818	-188.2610725446418
+at	s14	12.012053966834792	98.57695310710803
+at	s15	-175.82548332805817	78.99996494750378
+at	s16	-78.742232149903	103.37139745684448
+at	s17	20.83836026724536	155.2465643037192
+at	s18	-232.92803733381626	111.30225338218413
+at	s19	28.66150370425321	203.84829263831986
+at	s20	249.74342196194462	96.85294012705775
+at	s21	28.66150370425321	203.84829263831986
+at	s22	-327.5740739732874	52.79627498098622
+at	j0	-289.9031259697777	143.61960277188885
+at	j1	-261.58379525142027	44.692328134156696
+at	j2	-179.45765857139435	-207.56067691028392
+at	j3	37.0207931555583	-161.83474611202013
+at	dummy1	196.60439199350498	75.0166931634688
+graph	large-00	657586455	75
+node	g0		163	0	0
+node	g1		246	0	0
+node	g2		163	0	0
+node	g3		163	0	0
+node	g4	g1	163	0	0
+node	g5		163	0	0
+node	g6		163	0	0
+node	g7		163	0	0
+node	g8		163	0	0
+node	s0	g0	80	0	0
+node	s1	g8	80	0	0
+node	s2		80	0	0
+node	s3	g8	80	0	0
+node	s4	g5	80	0	0
+node	s5	g8	80	0	0
+node	s6		80	0	0
+node	s7	g8	80	0	0
+node	s8	g6	80	0	0
+node	s9	g8	80	0	0
+node	s10	g7	80	0	0
+node	s11		80	0	0
+node	s12	g5	80	0	0
+node	s13		80	0	0
+node	s14		80	0	0
+node	s15	g7	80	0	0
+node	s16		80	0	0
+node	s17	g2	80	0	0
+node	s18	g0	80	0	0
+node	s19		80	0	0
+node	s20		80	0	0
+node	s21	g0	80	0	0
+node	s22		80	0	0
+node	s23		80	0	0
+node	s24		80	0	0
+node	s25		80	0	0
+node	s26	g2	80	0	0
+node	s27	g0	80	0	0
+node	s28		80	0	0
+node	s29	g8	80	0	0
+node	s30	g6	80	0	0
+node	s31	g6	80	0	0
+node	s32	g8	80	0	0
+node	s33	g7	80	0	0
+node	s34	g1	80	0	0
+node	s35	g1	80	0	0
+node	s36		80	0	0
+node	s37		80	0	0
+node	s38		80	0	0
+node	s39	g4	80	0	0
+node	s40	g7	80	0	0
+node	s41	g3	80	0	0
+node	s42		80	0	0
+node	s43	g8	80	0	0
+node	s44		80	0	0
+node	s45	g6	80	0	0
+node	s46		80	0	0
+node	s47	g8	80	0	0
+node	s48		80	0	0
+node	s49	g1	80	0	0
+node	s50		80	0	0
+node	s51	g6	80	0	0
+node	s52		80	0	0
+node	s53	g6	80	0	0
+node	s54	g4	80	0	0
+node	s55		80	0	0
+node	s56		80	0	0
+node	s57		80	0	0
+node	s58	g1	80	0	0
+node	s59	g6	80	0	0
+node	s60		80	0	0
+node	s61	g2	80	0	0
+node	s62	g4	80	0	0
+node	s63	g1	80	0	0
+node	j0	g2	80	0	0
+node	j1	g3	80	0	0
+node	j2		80	0	0
+node	j3	g1	80	0	0
+node	j4		80	0	0
+node	j5	g2	80	0	0
+node	j6	g2	80	0	0
+node	j7		80	0	0
+node	j8	g5	80	0	0
+edge	s8	s62
+edge	s29	s39
+edge	s31	s56
+edge	s42	j0
+edge	s47	s25
+edge	s62	s53
+edge	s41	s59
+edge	s35	s55
+edge	s51	j2
+edge	s59	s52
+edge	s2	s35
+edge	s0	s61
+edge	j1	s0
+edge	s62	s30
+edge	s24	s55
+edge	s24	s61
+edge	s0	s19
+edge	s16	s15
+edge	j8	s32
+edge	s55	s37
+edge	s63	s7
+edge	s62	s5
+edge	s8	j4
+edge	s21	s41
+edge	s27	s55
+edge	s50	s19
+edge	s19	s44
+edge	s37	s39
+edge	s62	s59
+edge	s38	s52
+edge	s8	s47
+edge	s46	s51
+edge	j2	s41
+edge	s18	s0
+edge	j4	s0
+edge	s18	s13
+edge	s38	s54
+edge	s28	s49
+edge	s36	s23
+edge	s22	s13
+edge	s0	s41
+edge	s20	s16
+edge	s43	s7
+edge	s62	s62
+edge	s44	s13
+edge	s34	s3
+edge	s18	s32
+edge	s22	s38
+edge	s25	s4
+edge	s5	j2
+edge	s28	s1
+edge	s11	s40
+edge	s44	s59
+edge	s39	s27
+edge	s52	s34
+edge	s21	s44
+edge	s14	s33
+edge	s51	s58
+edge	s58	s33
+edge	s6	s26
+edge	s57	j8
+edge	s55	s43
+edge	s60	s56
+edge	s11	s12
+edge	s17	s17
+edge	s24	s19
+edge	s51	s48
+edge	s52	j8
+edge	s15	s22
+edge	s26	s10
+edge	j2	s24
+edge	s56	s16
+result	167
+at	s0	-98.96884327798493	104.01313016622272
+at	s1	206.72594297358486	49.64676684430022
+at	s2	25.265358495415764	29.32104922098726
+at	s3	204.23596327940706	-5.0322311814452
+at	s4	201.98316815437755	-68.2526004741361
+at	s5	66.16815608282182	85.36924961217423
+at	s6	-347.7134059664551	-132.2207001611464
+at	s7	140.4184324869474	40.564785043159986
+at	s8	50.57353879347149	7.739875769992381
+at	s9	210.59347357017757	85.98612242587431
+at	s10	-231.46979843476998	-250.69915018382906
+at	s11	-17.615731206738015	-344.7385288036585
+at	s12	68.59016063777618	-193.71572176562418
+at	s13	-22.406461969311852	30.144371256779518
+at	s14	-46.427909223589396	-236.21827769387087
+at	s15	-107.1139608678626	-191.1140051046053
+at	s16	-88.13959122740712	-229.89722868985615
+at	s17	-300.9286068439406	25.955961835380627
+at	s18	-36.57779161711435	84.1839687011814
+at	s19	-83.38379786942404	119.86924225344471
+at	s20	-99.98342486585088	-281.29426908756216
+at	s21	-55.61173498074132	156.11165435565607
+at	s22	-24.515881043824287	-81.9840043652193
+at	s23	-80.55409024104402	277.680663769686
+at	s24	-91.19925434105676	116.7431447103668
+at	s25	188.8429122751515	-36.61545605841759
+at	s26	-284.79469981205625	-111.80263450319124
+at	s27	0.5355671997763957	163.93780319181354
+at	s28	233.40130909876697	-34.153518447851454
+at	s29	207.3854307601378	124.36317637059818
+at	s30	138.44286272335265	-4.397572214507995
+at	s31	76.67531541963062	-88.61713534815995
+at	s32	54.079495508064326	94.2227559740357
+at	s33	-44.508874376089906	-192.0038188779743
+at	s34	156.84675305290116	-49.49504080292469
+at	s35	11.229102169415858	23.117096337928043
+at	s36	-94.84995903775898	335.5622784519371
+at	s37	12.616355281423397	137.53796306089697
+at	s38	78.68431839986187	-98.33495434829995
+at	s39	102.8528062957712	134.8705175062295
+at	s40	-98.71971818685621	-328.2553451699644
+at	s41	-49.192386866564846	95.06673236141732
+at	s42	-374.26342843449487	31.660019086560055
+at	s43	42.052082329384994	145.0454911918681
+at	s44	-32.106086027821405	80.67361768176518
+at	s45	102.8205859160408	-38.92140574476979
+at	s46	28.444721580821167	-14.618146459991863
+at	s47	148.97826832366192	-3.4708089613411506
+at	s48	27.6436416234348	-13.066388421901863
+at	s49	158.23904064676861	-93.39467721580385
+at	s50	-97.02035129753169	157.51435444359618
+at	s51	15.578291040194735	-13.659211896888324
+at	s52	84.83519476951659	-33.10291470158072
+at	s53	135.024853424349	-5.69623036432663
+at	s54	141.05150531099824	-88.31426473910784
+at	s55	-41.19697936778297	140.81249426296176
+at	s56	6.652388430055097	-179.68934288289051
+at	s57	155.73548218711102	-11.844938561290572
+at	s58	39.43923640693535	-92.70724328233685
+at	s59	30.3666140149596	33.53229908959888
+at	s60	13.207032622803828	-219.06671452292932
+at	s61	-165.2109243216226	107.28591726429788
+at	s62	115.12731593251452	91.68534092237842
+at	s63	169.78414882712403	-75.83475383101191
+at	j0	-308.1765072019751	24.917786351381288
+at	j1	-119.77188563610127	140.78967657641383
+at	j2	-22.876197505359375	83.62094139026634
+at	j3	127.52615091890594	-103.50736690768422
+at	j4	-55.43751346804661	89.27782063868078
+at	j5	-296.0022826964043	24.588121140460046
+at	j6	-296.0022826964043	24.588121140460046
+at	j7	-79.41977597115076	273.98961414084545
+at	j8	119.5144823734192	-8.7588028979776
+at	dummy1	-67.86482407833455	219.44498736987046
+at	dummy2	-26.8882308329367	157.2752016201447
+at	dummy3	97.41315250898789	-89.52445171433469
+at	dummy4	-243.6961886034608	17.8214918986381
+at	dummy5	-55.5741312713093	127.26067696681095
+at	dummy6	149.19386871936044	44.48230222474502
+at	dummy7	128.7372684314022	-66.2011258729481
+at	dummy8	78.92132489702098	-36.470752115666826
+at	dummy9	-125.37002609521736	-256.05824520783995
+at	dummy10	159.12046386838819	64.47539496306132
+graph	large-01	1	75
+node	g0		246	0	0
+node	g1		163	0	0
+node	g2		246	0	0
+node	g3		163	0	0
+node	g4	g2	163	0	0
+node	g5		246	0	0
+node	g6	g5	163	0	0
+node	g7		163	0	0
+node	g8		163	0	0
+node	g9	g0	163	0	0
+node	s0	g8	80	0	0
+node	s1	g5	80	0	0
+node	s2		80	0	0
+node	s3	g3	80	0	0
+node	s4	g5	80	0	0
+node	s5	g8	80	0	0
+node	s6	g5	80	0	0
+node	s7	g3	80	0	0
+node	s8		80	0	0
+node	s9	g6	80	0	0
+node	s10	g6	80	0	0
+node	s11	g1	80	0	0
+node	s12	g8	80	0	0
+node	s13	g5	80	0	0
+node	s14	g7	80	0	0
+node	s15	g8	80	0	0
+node	s16		80	0	0
+node	s17	g2	80	0	0
+node	s18	g0	80	0	0
+node	s19		80	0	0
+node	s20		80	0	0
+node	s21		80	0	0
+node	s22		80	0	0
+node	s23	g7	80	0	0
+node	s24		80	0	0
+node	s25	g3	80	0	0
+node	s26	g6	80	0	0
+node	s27		80	0	0
+node	s28		80	0	0
+node	s29	g9	80	0	0
+node	s30	g1	80	0	0
+node	s31		80	0	0
+node	s32	g0	80	0	0
+node	s33	g1	80	0	0
+node	s34		80	0	0
+node	s35		80	0	0
+node	s36	g5	80	0	0
+node	s37		80	0	0
+node	s38	g1	80	0	0
+node	s39		80	0	0
+node	s40	g8	80	0	0
+node	s41	g4	80	0	0
+node	s42	g1	80	0	0
+node	s43	g8	80	0	0
+node	s44		80	0	0
+node	s45		80	0	0
+node	s46	g8	80	0	0
+node	s47	g0	80	0	0
+node	s48	g7	80	0	0
+node	s49		80	0	0
+node	s50	g2	80	0	0
+node	s51	g0	80	0	0
+node	s52	g7	80	0	0
+node	s53	g8	80	0	0
+node	s54	g1	80	0	0
+node	s55	g7	80	0	0
+node	s56		80	0	0
+node	s57	g7	80	0	0
+node	s58	g3	80	0	0
+node	s59		80	0	0
+node	s60	g5	80	0	0
+node	s61	g4	80	0	0
+node	s62	g8	80	0	0
+node	s63	g3	80	0	0
+node	s64		80	0	0
+node	s65		80	0	0
+node	s66	g8	80	0	0
+node	s67		80	0	0
+node	s68	g0	80	0	0
+node	s69	g1	80	0	0
+node	s70	g8	80	0	0
+node	s71	g0	80	0	0
+node	s72	g5	80	0	0
+node	s73	g9	80	0	0
+node	s74	g4	80	0	0
+node	s75	g7	80	0	0
+node	s76	g5	80	0	0
+node	s77	g4	80	0	0
+node	s78	g5	80	0	0
+node	s79		80	0	0
+node	s80	g5	80	0	0
+node	s81		80	0	0
+node	s82		80	0	0
+node	s83	g1	80	0	0
+node	j0	g5	80	0	0
+node	j1		80	0	0
+node	j2	g9	80	0	0
+node	j3		80	0	0
+node	j4		80	0	0
+node	j5		80	0	0
+node	j6		80	0	0
+node	j7	g4	80	0	0
+node	j8		80	0	0
+node	j9	g9	80	0	0
+edge	j6	s68
+edge	s60	s72
+edge	s40	s68
+edge	j3	s54
+edge	s37	s39
+edge	j5	j6
+edge	s66	j2
+edge	s64	s49
+edge	s39	s36
+edge	s50	s35
+edge	s5	s23
+edge	s58	s17
+edge	s4	s58
+edge	s80	s59
+edge	s74	s82
+edge	s18	s48
+edge	s7	s58
+edge	s80	s63
+edge	s19	s27
+edge	j1	s40
+edge	s51	s40
+edge	s81	s43
+edge	s69	s39
+edge	s3	s7
+edge	s77	s78
+edge	s68	s65
+edge	s58	s67
+edge	s70	s2
+edge	s24	j2
+edge	s51	s25
+edge	s81	s45
+edge	s72	s1
+edge	s5	j5
+edge	s1	s45
+edge	s33	s7
+edge	s14	s64
+edge	s42	s29
+edge	s70	s74
+edge	s58	s40
+edge	j0	s50
+edge	s7	s81
+edge	s68	s49
+edge	s26	j7
+edge	s52	s68
+edge	s62	s20
+edge	s29	s21
+edge	s50	s62
+edge	s26	s62
+edge	s29	s40
+edge	j2	s10
+edge	s5	j4
+edge	s12	s34
+edge	s34	j4
+edge	s15	s66
+edge	s70	s5
+edge	j2	s70
+edge	s6	s36
+edge	s31	j2
+edge	s65	s49
+edge	s12	s24
+edge	s8	s11
+edge	s11	s33
+result	211
+at	s0	9.931497353276875	-84.86621612561764
+at	s1	-260.23963269827107	-9.04727793085179
+at	s2	8.555883339847984	-195.6638530781702
+at	s3	-54.52022717988264	148.41575638155513
+at	s4	-107.14029895046527	23.89189952688096
+at	s5	14.88451401573362	-146.01791300043158
+at	s6	-272.3993056777882	55.19325795422667
+at	s7	-78.34056138759924	121.27534439069707
+at	s8	-221.0007850946579	330.26036477117316
+at	s9	-245.06760387642726	-74.86484162310079
+at	s10	-54.75238555448069	-93.96377540440058
+at	s11	-184.77853203912082	277.29999194219675
+at	s12	7.551405274326895	-87.73930046041065
+at	s13	-245.97640005511116	-25.443731449230903
+at	s14	180.07916457153263	-129.19776462847489
+at	s15	7.350951420895798	-82.19862606487492
+at	s16	400.32771040159224	73.00371573652112
+at	s17	-66.21348223916497	-16.697647649462773
+at	s18	239.1318949662902	32.73265468489874
+at	s19	406.6215081434406	74.91108048076424
+at	s20	-66.99762188457323	-152.01435425774292
+at	s21	-12.231564462462789	107.7728406912944
+at	s22	395.5911840270184	71.27145860341571
+at	s23	81.06044738573794	-172.59348203338521
+at	s24	-1.7808147362492917	-98.75656605796576
+at	s25	96.69199419037251	82.08808914366661
+at	s26	-105.05169886144404	-178.48525925277866
+at	s27	473.21804149563343	88.61916208492516
+at	s28	395.5911840270184	71.27145860341571
+at	s29	-5.639450858652354	94.04555458290275
+at	s30	-129.1869086158479	297.6694849006851
+at	s31	25.894702449417032	-68.09808988303448
+at	s32	267.1716699133381	47.97729365314556
+at	s33	-128.74527019602976	208.28916690375857
+at	s34	8.90842232016545	-160.42140950751178
+at	s35	-172.96182102256145	-179.07025320897273
+at	s36	-348.83577803305144	144.84900307232232
+at	s37	-375.97568909728346	265.35465154544823
+at	s38	-128.63841306645512	293.70928379749654
+at	s39	-320.01117450984276	225.46555707717732
+at	s40	36.857864733477804	46.161411697673756
+at	s41	-147.9657055538431	-204.81711223413328
+at	s42	-40.90057708076482	166.76693416282225
+at	s43	-8.808418560921778	-49.705556707899085
+at	s44	395.5911840270184	71.27145860341571
+at	s45	-142.55885532127158	22.2406256000758
+at	s46	10.289409692538841	-82.81709607756824
+at	s47	234.18583863322942	36.91351400422799
+at	s48	248.7918629426528	-98.30117887974231
+at	s49	152.83434552359182	55.859767693719405
+at	s50	-140.36970193264756	-141.08037054896883
+at	s51	112.23517948800189	64.95117066008939
+at	s52	156.12042386110494	13.497111119628642
+at	s53	10.289409692538841	-82.81709607756824
+at	s54	-129.21026596598512	303.0933150215011
+at	s55	175.84351074641773	-130.7688996200158
+at	s56	395.5911840270184	71.27145860341571
+at	s57	175.84351074641773	-130.7688996200158
+at	s58	-33.70438313987754	42.18700572834795
+at	s59	-221.8663386510832	-10.420056607569652
+at	s60	-252.9154870528146	-25.760045732280805
+at	s61	-200.59803262459974	-312.92289213634166
+at	s62	-50.66380450479168	-115.94408116654343
+at	s63	-86.99820785673884	68.87780894393336
+at	s64	184.3484519327954	9.45424275333483
+at	s65	153.43943892717968	56.08421554965383
+at	s66	-2.0814955163959383	-90.44555446466217
+at	s67	-46.14385989287523	43.59548829600665
+at	s68	128.48281918342852	54.02216127649577
+at	s69	-190.23022197577737	262.97883660138274
+at	s70	11.864332422916183	-149.74913840599177
+at	s71	230.90144255677205	35.501278499132276
+at	s72	-309.41484495720886	-46.43952336689189
+at	s73	164.9768732978055	71.84579966674445
+at	s74	-53.132867448708424	-218.92167562141327
+at	s75	175.84351074641773	-130.7688996200158
+at	s76	-245.97640005511116	-25.443731449230903
+at	s77	-265.62074035168877	-225.96336463827507
+at	s78	-251.97905692739764	-94.35058841001793
+at	s79	395.5911840270184	71.27145860341571
+at	s80	-178.77195731844876	-2.1456438014400128
+at	s81	-102.03400832351153	28.42414928027287
+at	s82	-67.20097777558797	-274.2936608682083
+at	s83	-128.63841306645512	293.70928379749654
+at	j0	-237.75636821582293	-109.07407935828775
+at	j1	39.807971359162394	47.033596948966895
+at	j2	27.05863056379892	-47.57349119615317
+at	j3	-154.17691409313693	359.5516237580779
+at	j4	13.23588013029419	-194.1150597885045
+at	j5	116.77848208723252	-155.31911075025783
+at	j6	135.32988161779963	-28.900729951797985
+at	j7	-134.12750601975196	-263.26042243988957
+at	j8	395.5911840270184	71.27145860341571
+at	j9	85.8537125063595	57.966884255393495
+at	dummy1	339.5182264075336	61.941210047872836
+at	dummy2	194.31836503542797	34.75158842968776
+at	dummy3	-104.75036622254774	247.37321745619388
+at	dummy4	-130.80488674908517	-116.20384673882955
+at	dummy5	4.619018299380198	121.97863144675176
+at	dummy6	-167.12134657414117	-254.44764163191215
+at	dummy7	-202.29546603862767	-15.04602201068968
+at	dummy8	-147.53728552781635	-136.0493275800398
+at	dummy9	152.45195586940426	-105.16785382027184
+at	dummy10	13.497385540555591	-57.61454061687794
+at	dummy11	76.29553544491021	55.343775917006354
+graph	large-02	169542024	75
+node	g0		246	0	0
+node	g1		163	0	0
+node	g2	g0	163	0	0
+node	s0	g1	80	0	0
+node	s1	g1	80	0	0
+node	s2	g1	80	0	0
+node	s3	g0	80	0	0
+node	s4	g1	80	0	0
+node	s5	g0	80	0	0
+node	s6	g2	80	0	0
+node	s7	g2	80	0	0
+node	s8	g1	80	0	0
+node	s9	g1	80	0	0
+node	s10	g2	80	0	0
+node	s11	g1	80	0	0
+node	s12	g1	80	0	0
+node	s13	g1	80	0	0
+node	s14	g2	80	0	0
+node	s15		80	0	0
+node	s16	g1	80	0	0
+node	s17	g0	80	0	0
+node	s18	g0	80	0	0
+node	s19	g2	80	0	0
+node	s20		80	0	0
+node	s21	g1	80	0	0
+node	s22	g2	80	0	0
+node	s23	g2	80	0	0
+node	s24		80	0	0
+node	s25	g0	80	0	0
+node	s26		80	0	0
+node	s27	g2	80	0	0
+node	s28	g2	80	0	0
+node	s29		80	0	0
+node	s30	g0	80	0	0
+node	s31	g2	80	0	0
+node	s32	g1	80	0	0
+node	s33	g0	80	0	0
+node	s34	g1	80	0	0
+node	s35		80	0	0
+node	s36	g2	80	0	0
+node	s37		80	0	0
+node	s38	g2	80	0	0
+node	s39		80	0	0
+node	s40	g0	80	0	0
+node	s41		80	0	0
+node	s42	g2	80	0	0
+node	s43		80	0	0
+node	s44	g0	80	0	0
+node	s45		80	0	0
+node	s46	g2	80	0	0
+node	s47		80	0	0
+node	s48	g1	80	0	0
+node	s49	g2	80	0	0
+node	s50	g2	80	0	0
+node	s51		80	0	0
+node	s52	g1	80	0	0
+node	s53		80	0	0
+node	s54		80	0	0
+node	s55	g1	80	0	0
+node	s56		80	0	0
+node	s57	g2	80	0	0
+node	s58	g1	80	0	0
+node	s59	g2	80	0	0
+node	s60	g1	80	0	0
+node	s61		80	0	0
+node	s62	g1	80	0	0
+node	s63	g1	80	0	0
+node	s64	g2	80	0	0
+node	s65	g2	80	0	0
+node	j0		80	0	0
+node	j1	g1	80	0	0
+node	j2		80	0	0
+node	j3	g2	80	0	0
+edge	s14	s37
+edge	s54	j1
+edge	s24	s47
+edge	s33	s9
+edge	s58	s46
+edge	s27	s41
+edge	s26	s25
+edge	s62	s16
+edge	s9	s57
+edge	s32	s44
+edge	s52	s31
+edge	s13	s9
+edge	s48	s43
+edge	s27	s43
+edge	s53	s48
+edge	s61	s36
+edge	s38	s49
+edge	s5	s32
+edge	s46	j0
+edge	s2	s25
+edge	s29	s63
+edge	s16	s9
+edge	s6	s65
+edge	s20	s45
+edge	s31	s17
+edge	s65	s33
+edge	s18	s34
+edge	j1	s28
+edge	s59	s6
+edge	s64	s0
+edge	s6	s50
+edge	s15	s6
+edge	s42	s9
+edge	j2	s58
+edge	s59	s54
+edge	s64	s7
+edge	s0	s63
+edge	s45	s43
+edge	s63	s1
+edge	s0	s51
+edge	s9	s59
+edge	j0	s55
+edge	s56	s1
+edge	s19	s34
+edge	s36	s47
+edge	s9	s29
+edge	s21	s31
+edge	s11	s20
+edge	j2	s40
+edge	s62	s24
+edge	s60	s54
+edge	s6	s41
+edge	s3	s53
+edge	s52	s1
+edge	s26	s49
+edge	s51	j0
+result	149
+at	s0	-126.30443977167916	-14.137144674470202
+at	s1	-78.10526531800349	127.51268931519442
+at	s2	101.37191844999995	157.25332227278528
+at	s3	204.38075838511142	5.498319797451483
+at	s4	2.492979668696369	206.77812848119473
+at	s5	162.54765177592859	61.12562892325024
+at	s6	-118.75466526299509	-90.69215235981062
+at	s7	-34.91119785124985	-125.51948621503384
+at	s8	2.492979668696369	206.77812848119473
+at	s9	-124.3032670076307	9.807309609634784
+at	s10	79.40615492528657	-120.51382244795013
+at	s11	-1.4569387051168754	214.34914244704663
+at	s12	2.4929796686963623	206.77812848119473
+at	s13	-74.82085266796034	112.18912413668248
+at	s14	-19.451636129480647	-141.6054370411096
+at	s15	-159.79357811029524	-119.01564596769035
+at	s16	-179.98136869705246	4.041832168425013
+at	s17	-47.52098611017397	-38.79339960848715
+at	s18	165.76022838790172	51.42479498580688
+at	s19	-3.4330697433328026	-42.75420245547083
+at	s20	-23.786393514140435	196.2129303191671
+at	s21	-28.388828872108913	82.53663940099625
+at	s22	-18.39738043729255	-129.95691700035647
+at	s23	-18.39738043729255	-129.95691700035647
+at	s24	-150.082788711142	-172.27813075975726
+at	s25	171.32628862594603	58.49009867266127
+at	s26	170.80746774203163	-4.896058974035425
+at	s27	-25.14332763978386	-63.68383515974482
+at	s28	-15.422420176959646	-41.034296263805736
+at	s29	-174.57909681854494	26.619456108550818
+at	s30	253.79725542945485	-74.51754097524598
+at	s31	-30.916945522925733	-32.88055394700408
+at	s32	91.74977718988282	164.92633467620013
+at	s33	-176.90277497645687	7.911137849738829
+at	s34	53.78410062814316	52.65058023562191
+at	s35	405.18767352543523	-120.09985725561593
+at	s36	-32.047875569363654	-157.0654863401922
+at	s37	-30.50134337120899	-184.80937709608293
+at	s38	-1.7445601491916798	-131.3894487933815
+at	s39	393.86002571816937	-116.31414894435507
+at	s40	201.35632487137292	5.743336762641792
+at	s41	-93.85966513954799	-75.62583791522134
+at	s42	-55.270141702918416	-73.44893644671669
+at	s43	-27.60243294416412	36.00901901772688
+at	s44	159.69458791301562	58.80523931247531
+at	s45	-40.863641601160175	61.427055623842016
+at	s46	-17.754528954839557	-29.311321824054676
+at	s47	-71.02798107739912	-202.2331135478995
+at	s48	28.790435761803323	130.58027593178025
+at	s49	62.019074315902905	-115.80499801210875
+at	s50	-43.90513237085985	-142.82960024374378
+at	s51	-82.2590083187842	60.00735844811401
+at	s52	-39.25321299541609	88.59704565206465
+at	s53	135.37138202546066	136.28666036301667
+at	s54	-121.92183680510462	73.49250416648911
+at	s55	0.23715082859893097	154.7225187153566
+at	s56	-99.08589597908755	157.95948816273807
+at	s57	-55.270141702918416	-73.44893644671669
+at	s58	17.019239925582145	72.58262169148546
+at	s59	-181.76777898385862	1.5778855740881697
+at	s60	-26.833862479479595	176.52359020301654
+at	s61	-47.25003041324558	-206.40138932953047
+at	s62	-238.2002068521766	-35.86984016121979
+at	s63	-210.60802831109348	111.82105769474794
+at	s64	-64.51379307077978	-147.75321834943446
+at	s65	-184.3898654440826	-72.4555177831312
+at	j0	-32.612989190576684	38.527157963877826
+at	j1	-35.793659863642716	68.03657223963738
+at	j2	113.09564599163095	71.6944735449272
+at	j3	-18.39738043729255	-129.95691700035647
+at	dummy1	329.53182349095	-96.63115141216257
+at	dummy2	177.9839693409494	-53.75902594486622
+at	dummy3	5.5123688699260605	149.9226686589685
+at	dummy4	-8.480646914762398	-99.75659239267311
+graph	large-03	1	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0		80	0	0
+node	s1	g0	80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4	g0	80	0	0
+node	s5	g0	80	0	0
+node	s6	g0	80	0	0
+node	s7	g1	80	0	0
+node	s8	g0	80	0	0
+node	s9	g1	80	0	0
+node	s10	g1	80	0	0
+node	s11	g1	80	0	0
+node	s12	g1	80	0	0
+node	s13		80	0	0
+node	s14	g0	80	0	0
+node	s15	g1	80	0	0
+node	s16	g0	80	0	0
+node	s17	g1	80	0	0
+node	s18	g0	80	0	0
+node	s19	g1	80	0	0
+node	s20	g0	80	0	0
+node	s21	g1	80	0	0
+node	s22	g1	80	0	0
+node	s23	g0	80	0	0
+node	s24	g0	80	0	0
+node	s25	g0	80	0	0
+node	s26		80	0	0
+node	s27	g1	80	0	0
+node	j0	g1	80	0	0
+node	j1	g0	80	0	0
+node	j2	g1	80	0	0
+node	j3	g0	80	0	0
+node	j4		80	0	0
+node	j5	g1	80	0	0
+node	j6		80	0	0
+node	j7	g0	80	0	0
+node	j8	g1	80	0	0
+node	j9	g1	80	0	0
+edge	s23	j6
+edge	j8	j1
+edge	s26	j2
+edge	s2	s15
+edge	s12	j5
+edge	s16	j3
+edge	s2	j4
+edge	s22	s18
+edge	s7	s24
+edge	s14	s21
+edge	s3	s20
+edge	s6	s14
+edge	s21	j8
+edge	s13	j3
+edge	s5	s3
+edge	s25	s13
+edge	j1	j7
+edge	s25	s6
+edge	j1	j9
+edge	s17	s19
+edge	s10	j2
+edge	j8	s10
+edge	s19	s5
+edge	s23	s16
+edge	s13	s7
+edge	s16	s2
+edge	j1	s21
+edge	s1	s14
+edge	s17	s10
+edge	s25	s22
+edge	j6	s17
+edge	j0	j0
+edge	j2	s17
+edge	s8	s24
+edge	s26	s15
+edge	s27	s18
+edge	j8	s20
+edge	j0	s27
+edge	j1	s26
+edge	s3	s12
+edge	s8	j2
+edge	s25	j1
+edge	s13	s12
+edge	s22	s16
+edge	s17	s9
+edge	s0	j9
+edge	s20	s9
+edge	s26	s21
+edge	s24	j5
+edge	s5	s1
+edge	s14	s6
+edge	j3	j3
+edge	s26	s0
+edge	s25	j3
+edge	s1	s21
+edge	j8	s4
+edge	s20	j9
+edge	j1	s22
+edge	j6	s6
+edge	s3	s19
+edge	s0	j4
+edge	s11	j4
+edge	s23	j8
+edge	s21	s6
+edge	s0	j2
+edge	j4	s27
+edge	s10	s1
+edge	j6	j3
+edge	s19	s14
+edge	s18	s27
+edge	s10	s25
+edge	s5	s17
+edge	s13	j5
+edge	j9	j0
+edge	j5	s7
+edge	s18	s13
+edge	s6	s0
+edge	j0	s1
+edge	s10	s3
+edge	s25	s2
+edge	s21	j1
+edge	s24	s25
+edge	j1	j0
+edge	s3	s0
+edge	s10	j6
+edge	s14	j5
+edge	j2	s6
+edge	s15	j3
+edge	s8	j3
+edge	s5	s14
+edge	j6	s9
+edge	s14	s3
+edge	s5	s23
+edge	s19	s2
+edge	j6	s7
+edge	s13	j1
+edge	s19	s10
+edge	s23	s27
+edge	j7	s6
+edge	j0	s14
+edge	s19	s21
+edge	s12	s16
+edge	s23	j0
+edge	s10	j4
+edge	s14	s9
+edge	s11	s6
+edge	s9	s16
+edge	s25	j9
+edge	s0	s1
+edge	s6	s13
+edge	s22	s6
+edge	j0	s13
+edge	s21	j2
+edge	s19	j4
+edge	j7	s7
+result	81
+at	s0	-57.71053361588626	-57.600381566264815
+at	s1	-7.4458399489679215	-96.73721651846198
+at	s2	-97.76838794954787	-7.721237137061656
+at	s3	15.119370004753037	-58.90211896863236
+at	s4	173.05892414710522	-37.185770648479206
+at	s5	14.814625582285165	-88.25398950515783
+at	s6	-10.948122480306822	6.884466619400649
+at	s7	14.448919254991527	78.54412280942995
+at	s8	-103.49021430801676	15.114075431060842
+at	s9	20.205287988920936	-8.779281633988893
+at	s10	4.818767673435213	-62.96788164836772
+at	s11	-43.627409195510246	13.709543141977644
+at	s12	-34.20206624871808	77.45612979016146
+at	s13	-23.110505682642874	83.0088839972519
+at	s14	5.147080020277484	-39.78532783084398
+at	s15	-112.86831551636779	25.683928774145265
+at	s16	-17.563623078942456	52.06686502605792
+at	s17	-29.731917186346298	-95.80102942792688
+at	s18	76.80260185873243	117.99945840421265
+at	s19	-13.346206155336311	-84.67669341579241
+at	s20	105.44907491967821	-26.830338413896925
+at	s21	7.962144179568612	-86.18789153698309
+at	s22	3.4953930265856394	70.86203587709804
+at	s23	49.84393762111082	6.159037142123131
+at	s24	-61.94677757577385	63.11555503585692
+at	s25	-27.835995013519625	20.15865296349865
+at	s26	-59.54866301485467	-63.49711814723097
+at	s27	-0.405863993487172	32.502011248090454
+at	j0	22.00592504822775	15.774863046094612
+at	j1	10.099994516086394	30.780173257048098
+at	j2	-25.559737365224134	-81.02196270829154
+at	j3	-97.92666650112099	96.45056416977383
+at	j4	-24.457600887756712	-60.74578649477948
+at	j5	-34.37529959037899	58.90534532594768
+at	j6	-7.806595692941586	-15.400443043987528
+at	j7	91.47233722069375	50.30667386409434
+at	j8	73.64488489117943	-63.3948516005119
+at	j9	18.090784487116682	-28.27085727922695
+at	dummy1	209.66782865239801	68.69463164680883
+at	dummy2	-24.471540091498845	79.58315995575317
+graph	large-04	1	75
+node	g0		329	0	0
+node	g1		163	0	0
+node	g2	g0	246	0	0
+node	g3	g0	163	0	0
+node	g4	g2	163	0	0
+node	g5	g0	163	0	0
+node	g6	g0	163	0	0
+node	g7	g0	163	0	0
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3	g4	80	0	0
+node	s4		80	0	0
+node	s5	g6	80	0	0
+node	s6	g1	80	0	0
+node	s7	g1	80	0	0
+node	s8		80	0	0
+node	s9		80	0	0
+node	s10		80	0	0
+node	s11		80	0	0
+node	s12		80	0	0
+node	s13	g1	80	0	0
+node	s14	g5	80	0	0
+node	s15	g1	80	0	0
+node	s16	g7	80	0	0
+node	s17		80	0	0
+node	s18		80	0	0
+node	s19	g7	80	0	0
+node	s20	g4	80	0	0
+node	s21		80	0	0
+node	s22	g1	80	0	0
+node	s23		80	0	0
+node	s24	g4	80	0	0
+node	s25	g2	80	0	0
+node	s26		80	0	0
+node	s27		80	0	0
+node	s28	g5	80	0	0
+node	s29	g2	80	0	0
+node	s30	g3	80	0	0
+node	s31	g4	80	0	0
+node	s32	g1	80	0	0
+node	s33	g4	80	0	0
+node	s34	g3	80	0	0
+node	s35	g0	80	0	0
+node	s36	g2	80	0	0
+node	s37	g0	80	0	0
+node	s38	g4	80	0	0
+node	s39	g2	80	0	0
+node	s40	g6	80	0	0
+node	s41	g2	80	0	0
+node	s42		80	0	0
+node	s43	g3	80	0	0
+node	s44		80	0	0
+node	s45	g1	80	0	0
+node	s46		80	0	0
+node	s47	g0	80	0	0
+node	s48	g2	80	0	0
+node	s49		80	0	0
+node	s50		80	0	0
+node	s51	g5	80	0	0
+node	s52		80	0	0
+node	s53	g1	80	0	0
+node	s54	g2	80	0	0
+node	s55		80	0	0
+node	s56	g1	80	0	0
+edge	s29	s22
+edge	s6	s39
+edge	s49	s50
+edge	s42	s45
+edge	s23	s44
+edge	s9	s39
+edge	s22	s16
+edge	s16	s31
+edge	s54	s23
+edge	s40	s30
+edge	s39	s3
+edge	s21	s16
+edge	s32	s20
+edge	s47	s21
+edge	s27	s0
+edge	s16	s19
+edge	s47	s18
+edge	s9	s2
+edge	s15	s48
+edge	s11	s14
+edge	s47	s22
+edge	s45	s16
+edge	s26	s53
+edge	s56	s11
+edge	s13	s52
+edge	s22	s49
+edge	s0	s39
+edge	s30	s12
+edge	s40	s47
+edge	s30	s38
+edge	s26	s15
+edge	s15	s6
+edge	s22	s14
+edge	s38	s55
+edge	s49	s22
+edge	s0	s30
+edge	s38	s53
+edge	s38	s3
+edge	s33	s46
+edge	s13	s18
+edge	s56	s53
+edge	s24	s18
+edge	s47	s33
+edge	s13	s31
+edge	s40	s17
+edge	s45	s36
+edge	s46	s40
+edge	s25	s37
+edge	s1	s48
+edge	s45	s11
+edge	s15	s31
+edge	s51	s14
+edge	s31	s36
+edge	s13	s8
+edge	s4	s38
+edge	s0	s5
+edge	s47	s4
+edge	s19	s9
+edge	s54	s40
+edge	s14	s6
+edge	s47	s14
+edge	s38	s51
+edge	s47	s29
+edge	s33	s39
+edge	s17	s43
+result	131
+at	s0	105.4009154215169	-137.28255428626238
+at	s1	-130.92649695455734	87.82025144678464
+at	s2	232.59917475571459	15.697986099151906
+at	s3	64.04754667138327	-39.216744589461086
+at	s4	36.065357411223644	-62.50621831480847
+at	s5	65.30587191250157	-176.09584042587667
+at	s6	70.03360397072309	53.10335893235287
+at	s7	79.84286371517429	177.2783723292632
+at	s8	118.55878993288128	172.3572822742492
+at	s9	183.51822364560712	8.800682741436177
+at	s10	-540.6611129006027	37.29156992359366
+at	s11	103.96921059198698	88.1041843825778
+at	s12	62.5856388881913	-224.22503225729477
+at	s13	85.9309746087743	128.33955672069735
+at	s14	60.99901876769149	25.16671241653297
+at	s15	-19.929701279500424	97.35077058491036
+at	s16	45.36650542505171	122.5573553810303
+at	s17	-22.456508536609395	-146.22739407182686
+at	s18	29.72042157151672	32.25767961470331
+at	s19	108.49185241672056	91.18253730732513
+at	s20	-110.49211286436038	76.43465755001566
+at	s21	32.24135639730429	10.134968162590981
+at	s22	-3.673759916927787	62.13392318642564
+at	s23	-154.7339506723338	-143.87967861843012
+at	s24	5.81136646544584	74.53380783625123
+at	s25	-195.19048121679995	-4.6441307259198705
+at	s26	22.935682383730178	29.518264815017236
+at	s27	141.92832904597276	-174.79278233486139
+at	s28	209.5623621960902	-64.23091477068728
+at	s29	-89.15286113800298	26.66914385222163
+at	s30	38.88014697038289	-171.4092027629113
+at	s31	29.912545428047935	148.74172774247958
+at	s32	-52.75021558398162	159.01297843153682
+at	s33	46.44989404339329	-1.5749110671657915
+at	s34	91.07534873737754	-298.4784386530042
+at	s35	-388.1972835060432	22.32237121064433
+at	s36	75.85660621172808	212.89152745191944
+at	s37	-227.97153380780924	-5.7310315370314955
+at	s38	115.88393789755476	-106.52536892347717
+at	s39	125.49998935274728	-22.94177520716956
+at	s40	-32.98696335601615	-102.87177829344134
+at	s41	-237.52292439553705	5.244986001677402
+at	s42	143.98657132565293	244.27811297069542
+at	s43	24.54609694207098	-224.7039687358772
+at	s44	-175.74316041752064	-181.5291595613996
+at	s45	107.992860061916	191.68617727312585
+at	s46	4.972126348843367	-91.5071245227723
+at	s47	-2.8750719392320625	-18.510678457621392
+at	s48	-117.41781247011156	66.47388004055651
+at	s49	14.2915058647695	91.70071362056855
+at	s50	31.80940407545351	120.74045743070714
+at	s51	120.77370576067239	-42.569678003444594
+at	s52	116.6843270216618	168.02506232556095
+at	s53	107.61171769456165	-28.51839790397973
+at	s54	-134.1721084981603	-106.75724429946514
+at	s55	151.22580733276124	-132.17453491287415
+at	s56	110.98223236183657	89.26170357019501
+at	dummy1	-464.2055144178163	30.070493879121244
+at	dummy2	-312.63642016528337	14.04720191816308
+at	dummy3	51.14725572307479	129.4732766825461
+at	dummy4	-162.85679619680394	-4.084276538812688
+at	dummy5	65.20143163938684	-234.68029739595553
+at	dummy6	-18.125894183669885	31.460556219892762
+at	dummy7	165.3917177638879	-53.13677307506369
+at	dummy8	-10.41161033530507	-141.358362079626
+graph	large-05	1793580094	75
+node	g0		163	0	0
+node	g1		412	0	0
+node	g2	g1	329	0	0
+node	g3	g2	246	0	0
+node	g4	g3	163	0	0
+node	g5		246	0	0
+node	g6		246	0	0
+node	g7		163	0	0
+node	g8	g6	163	0	0
+node	g9	g5	163	0	0
+node	s0	g2	80	0	0
+node	s1	g6	80	0	0
+node	s2		80	0	0
+node	s3	g7	80	0	0
+node	s4	g8	80	0	0
+node	s5	g1	80	0	0
+node	s6	g0	80	0	0
+node	s7	g5	80	0	0
+node	s8	g8	80	0	0
+node	s9		80	0	0
+node	s10	g1	80	0	0
+node	s11	g5	80	0	0
+node	s12		80	0	0
+node	s13		80	0	0
+node	s14	g1	80	0	0
+node	s15	g0	80	0	0
+node	s16		80	0	0
+node	s17		80	0	0
+node	s18	g2	80	0	0
+node	s19	g1	80	0	0
+node	s20		80	0	0
+node	s21	g6	80	0	0
+node	s22		80	0	0
+node	s23	g5	80	0	0
+node	s24	g7	80	0	0
+node	s25	g8	80	0	0
+node	s26	g2	80	0	0
+node	s27	g7	80	0	0
+node	s28	g6	80	0	0
+node	s29	g6	80	0	0
+node	s30		80	0	0
+node	s31	g5	80	0	0
+node	s32		80	0	0
+node	s33	g4	80	0	0
+node	s34		80	0	0
+node	s35	g2	80	0	0
+node	s36	g6	80	0	0
+node	s37	g9	80	0	0
+node	s38	g8	80	0	0
+node	s39	g2	80	0	0
+node	s40	g6	80	0	0
+node	s41		80	0	0
+node	s42		80	0	0
+node	s43		80	0	0
+node	s44	g9	80	0	0
+node	s45	g3	80	0	0
+node	s46	g4	80	0	0
+node	s47	g8	80	0	0
+node	s48	g3	80	0	0
+node	s49	g1	80	0	0
+node	s50	g7	80	0	0
+node	s51		80	0	0
+node	s52	g3	80	0	0
+node	s53	g9	80	0	0
+node	s54	g9	80	0	0
+node	s55	g2	80	0	0
+node	s56	g5	80	0	0
+node	s57	g2	80	0	0
+node	s58	g9	80	0	0
+node	s59	g7	80	0	0
+node	s60	g8	80	0	0
+node	s61		80	0	0
+node	s62	g7	80	0	0
+node	s63	g7	80	0	0
+node	s64	g6	80	0	0
+node	s65		80	0	0
+node	s66	g9	80	0	0
+node	s67	g2	80	0	0
+node	s68		80	0	0
+node	s69	g2	80	0	0
+node	s70	g7	80	0	0
+node	s71		80	0	0
+edge	s62	s12
+edge	s69	s11
+edge	s19	s53
+edge	s21	s60
+edge	s25	s15
+edge	s51	s7
+edge	s47	s7
+edge	s15	s34
+edge	s26	s20
+edge	s37	s0
+edge	s12	s64
+edge	s17	s65
+edge	s40	s68
+edge	s38	s45
+edge	s11	s64
+edge	s65	s10
+edge	s70	s40
+edge	s46	s63
+edge	s58	s3
+edge	s62	s0
+edge	s38	s39
+edge	s29	s46
+edge	s41	s33
+edge	s2	s68
+edge	s32	s49
+edge	s28	s46
+edge	s34	s3
+edge	s32	s40
+edge	s30	s41
+edge	s50	s26
+edge	s0	s18
+edge	s53	s56
+edge	s24	s48
+edge	s55	s70
+edge	s10	s71
+edge	s70	s71
+edge	s62	s49
+edge	s18	s35
+edge	s13	s17
+edge	s60	s9
+edge	s28	s4
+edge	s19	s8
+edge	s22	s16
+edge	s70	s51
+edge	s19	s64
+edge	s30	s20
+edge	s21	s2
+edge	s49	s47
+edge	s62	s67
+edge	s8	s18
+edge	s12	s71
+edge	s66	s23
+edge	s13	s26
+edge	s58	s50
+edge	s69	s26
+edge	s17	s30
+edge	s71	s35
+edge	s43	s43
+edge	s49	s36
+edge	s60	s30
+edge	s56	s59
+edge	s17	s13
+edge	s2	s37
+edge	s12	s4
+edge	s55	s45
+edge	s45	s52
+edge	s31	s32
+edge	s50	s31
+edge	s16	s1
+edge	s43	s35
+edge	s56	s48
+edge	s33	s48
+edge	s0	s49
+edge	s19	s70
+edge	s16	s66
+edge	s46	s23
+result	167
+at	s0	-79.95640356518348	71.20699979146681
+at	s1	108.24951694374431	117.84830849371221
+at	s2	-34.66163925513771	73.23535836057808
+at	s3	82.43269903792901	70.42405326604639
+at	s4	47.362242856885416	-91.2225151132157
+at	s5	-165.81002498175175	-39.520150820635145
+at	s6	389.0731070524754	-72.71546656964621
+at	s7	0.9102838792887912	-0.9195904561937918
+at	s8	12.920583725659155	-88.44837788253541
+at	s9	27.808741903320986	-179.12204667967316
+at	s10	-195.1213985290023	-64.90236850074955
+at	s11	-23.55242272408833	19.710238523697516
+at	s12	-21.045123961201796	-0.22546843417036824
+at	s13	-171.61462074890912	-79.67957435650541
+at	s14	-165.81002498175175	-39.52015082063514
+at	s15	234.16830935195506	-36.3250778115355
+at	s16	84.51842753108909	232.90980210964267
+at	s17	-115.4404832038127	-202.51486375682939
+at	s18	-59.368110038728716	-77.85759988366362
+at	s19	-33.092251385291235	29.970610527268445
+at	s20	-85.73527219563843	-119.94706537199916
+at	s21	17.95638031221657	-55.687780339469334
+at	s22	87.2682881479797	303.6509258454754
+at	s23	-4.903331975846655	218.29621639846346
+at	s24	-31.94913151668797	5.443694336339723
+at	s25	167.72880370006698	-68.0854328728328
+at	s26	-105.19257663159686	-40.25055185148864
+at	s27	-20.414804093524708	52.46180311481271
+at	s28	25.846703152508535	6.166200411624028
+at	s29	87.50620581220123	73.15178992006716
+at	s30	-32.48911284172037	-173.5549203045144
+at	s31	-51.107716957040516	114.34787602573715
+at	s32	8.854159506710468	56.49215979696651
+at	s33	-146.16714312055777	-23.651732789079972
+at	s34	167.60876460221914	-4.3337187460118
+at	s35	-108.05426699963716	-80.41966830870744
+at	s36	97.64034902397499	88.36122026049492
+at	s37	-61.029084559083145	104.67652876183679
+at	s38	56.82670014823856	-141.8526327231908
+at	s39	-44.33832627038207	-180.36917777610964
+at	s40	52.19935235478778	59.34537240238778
+at	s41	-75.7655315318594	-123.18693979720369
+at	s42	543.8367148707632	-110.86621492090205
+at	s43	-149.1357598180463	-97.32313877612204
+at	s44	-38.36121216179365	200.76011864717256
+at	s45	-18.636402081631854	-149.73095516418223
+at	s46	21.239691405370817	95.7906392465298
+at	s47	62.395967033428654	-61.793965538035366
+at	s48	-79.90434592270967	25.57339790823666
+at	s49	16.655525361530618	39.15075643105006
+at	s50	-33.22282132789222	56.57395057064681
+at	s51	-73.35657557229118	28.302624172667127
+at	s52	-133.27347675365598	-160.9266212569601
+at	s53	-92.1408280273555	119.89399576365997
+at	s54	-39.31311926283967	208.29445348119518
+at	s55	-88.54461505729913	-17.554010368190042
+at	s56	-82.47187814624482	114.45460252133245
+at	s57	-202.8244311636717	-69.37824957882012
+at	s58	54.77761937430348	146.96320072510173
+at	s59	-24.443639896598047	88.78348766206109
+at	s60	39.7359719588608	-137.5035950897808
+at	s61	535.5371203532032	-107.307791337651
+at	s62	-35.34515538181344	16.49532751899111
+at	s63	-12.266495930555081	78.97896026237515
+at	s64	28.782792201577667	32.07701907936812
+at	s65	-190.29051373065488	-172.896739883395
+at	s66	-34.10083451366788	233.3198869415073
+at	s67	-113.55962051283468	-29.922318531647075
+at	s68	32.907124929463166	80.18231676739894
+at	s69	-111.52354149346462	-69.0037713371909
+at	s70	-44.18084926353962	35.46405906265635
+at	s71	-108.65726609550887	-9.939669912940321
+at	dummy1	466.4725596968984	-91.570795796131
+at	dummy2	311.6383569374943	-54.300227241447715
+at	dummy3	-119.7868608054018	-32.94000158212046
+at	dummy4	-141.21939415206938	-113.57753864430272
+at	dummy5	-169.25341577566115	-88.44197842069983
+at	dummy6	-18.183040820099066	58.289008074179
+at	dummy7	-58.74550059598416	94.2130656813884
+at	dummy8	106.5742804580842	23.794862660144762
+at	dummy9	1.6699307250530493	33.93985272204394
+at	dummy10	81.42954485661295	-99.46832284788147
+at	dummy11	-15.172422874175865	149.76403394867143
+graph	large-06	1946194507	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0	g1	80	0	0
+node	s1		80	0	0
+node	s2	g0	80	0	0
+node	s3		80	0	0
+node	s4	g1	80	0	0
+node	s5	g1	80	0	0
+node	s6	g0	80	0	0
+node	s7	g1	80	0	0
+node	s8	g1	80	0	0
+node	s9	g1	80	0	0
+node	s10		80	0	0
+node	s11	g0	80	0	0
+node	s12	g0	80	0	0
+node	s13	g1	80	0	0
+node	s14		80	0	0
+node	s15	g0	80	0	0
+node	s16		80	0	0
+node	s17	g1	80	0	0
+node	s18	g0	80	0	0
+node	s19	g0	80	0	0
+node	s20		80	0	0
+node	s21		80	0	0
+node	s22	g0	80	0	0
+node	s23	g1	80	0	0
+node	s24	g0	80	0	0
+node	s25	g0	80	0	0
+node	s26	g0	80	0	0
+node	s27	g0	80	0	0
+node	s28	g0	80	0	0
+node	s29		80	0	0
+node	s30	g1	80	0	0
+node	s31		80	0	0
+node	s32		80	0	0
+node	s33	g1	80	0	0
+node	s34	g1	80	0	0
+node	s35		80	0	0
+node	s36	g0	80	0	0
+node	s37		80	0	0
+node	s38	g0	80	0	0
+node	s39	g0	80	0	0
+node	s40	g1	80	0	0
+node	s41	g1	80	0	0
+node	s42		80	0	0
+node	s43	g1	80	0	0
+node	s44	g0	80	0	0
+node	s45	g1	80	0	0
+node	s46	g0	80	0	0
+node	s47	g0	80	0	0
+node	s48	g1	80	0	0
+node	s49	g0	80	0	0
+node	s50	g0	80	0	0
+node	s51	g0	80	0	0
+node	s52	g1	80	0	0
+node	s53	g0	80	0	0
+node	j0	g0	80	0	0
+node	j1	g0	80	0	0
+node	j2	g0	80	0	0
+node	j3	g1	80	0	0
+node	j4		80	0	0
+node	j5	g0	80	0	0
+node	j6	g0	80	0	0
+node	j7		80	0	0
+node	j8	g1	80	0	0
+edge	s29	s10
+edge	s38	s28
+edge	s29	s8
+edge	j4	s22
+edge	s42	s34
+edge	s53	s0
+edge	j0	s12
+edge	s40	s46
+edge	s20	s39
+edge	s17	s40
+edge	s21	s35
+edge	j4	s49
+edge	s7	s28
+edge	s10	s11
+edge	s24	s31
+edge	s8	s45
+edge	s3	s53
+edge	j7	s35
+edge	s12	s32
+edge	s21	s53
+edge	s53	s16
+edge	s19	s0
+edge	s20	s35
+edge	s13	s26
+edge	j3	s50
+edge	j5	s35
+edge	s21	s39
+edge	s16	j6
+edge	s0	s47
+edge	s25	s41
+edge	j2	s43
+edge	s52	j4
+edge	s9	s13
+edge	s30	s43
+edge	s42	s20
+edge	s52	s15
+edge	s47	s46
+edge	j3	j5
+edge	s15	s8
+edge	s15	s52
+edge	s6	s3
+edge	s22	s34
+edge	s28	s41
+edge	s47	s0
+edge	s6	s21
+edge	s45	s10
+edge	s24	s9
+edge	s0	s2
+edge	s36	s16
+edge	s13	j5
+edge	s27	j6
+edge	s26	s3
+edge	s34	s19
+edge	s32	s41
+edge	s28	s42
+edge	s38	s19
+edge	s45	s9
+edge	s15	s45
+edge	s32	s4
+edge	s12	s9
+edge	s36	s30
+edge	s12	s7
+edge	s53	s22
+edge	s43	s39
+edge	s26	s15
+edge	s22	s14
+edge	j0	s36
+edge	s12	j8
+edge	j5	s12
+edge	s7	s48
+edge	s36	s24
+edge	s34	s2
+edge	s53	s21
+edge	s48	s6
+edge	s9	s6
+edge	s3	j0
+edge	s53	s53
+edge	s26	s0
+edge	s48	s45
+edge	s48	s4
+edge	s42	j7
+edge	s27	s2
+edge	s12	s45
+edge	s26	s2
+edge	j3	s24
+edge	s49	s8
+edge	j0	s19
+edge	s16	s5
+edge	s16	s38
+edge	s35	s19
+edge	s6	s16
+result	133
+at	s0	-94.65453645759116	77.4074770527311
+at	s1	313.114332380464	-3.427518017318376
+at	s2	1.0919103066645035	42.958011872164775
+at	s3	-3.999658824436832	-46.69169102661751
+at	s4	-112.00058977489697	2.0939189159584806
+at	s5	-89.58770199753027	79.5729663818267
+at	s6	37.96877474685358	-58.62643857126161
+at	s7	-84.81600363950379	-116.44772360156674
+at	s8	19.124852103053485	-146.7394812289527
+at	s9	-24.53910646853247	-127.34723938155975
+at	s10	54.35878611196773	-208.70794748196718
+at	s11	131.26780303273	-64.00741492357844
+at	s12	-109.16218882953488	-117.27010117477285
+at	s13	-84.83711165096109	-104.99047259757428
+at	s14	89.6759420367181	101.3171487037325
+at	s15	-75.18573447652888	-109.41263431139515
+at	s16	-20.317499918430073	37.77010176186434
+at	s17	-81.85156064527787	101.81645653295298
+at	s18	173.24815052407288	-9.345849988592937
+at	s19	-25.723392918580917	52.577192058503314
+at	s20	29.590107220375575	58.35989976284652
+at	s21	4.802727964249078	19.012472528623356
+at	s22	71.22636348308318	67.29096240402481
+at	s23	-163.3885255736699	99.5055756867659
+at	s24	-111.22829605132836	-68.76993783530746
+at	s25	72.69423064323136	35.75232494964678
+at	s26	-79.90036057093428	-35.89866646966308
+at	s27	95.64957418311516	14.185413512053552
+at	s28	-11.17636762015181	35.801539613310574
+at	s29	30.800451505279984	-218.5842893665609
+at	s30	-102.41619411990527	82.15438474567594
+at	s31	-152.96996449456785	-93.03344456175424
+at	s32	-92.44424665555614	-62.34998820774531
+at	s33	-163.3885255736699	99.5055756867659
+at	s34	-42.44064892536175	112.59748304874954
+at	s35	-66.66092971045191	4.417429054264917
+at	s36	-103.13136283578335	8.98376218299335
+at	s37	313.11433238046396	-3.427518017318379
+at	s38	62.050876538103076	-10.844826616813416
+at	s39	100.67905842274584	42.548093528418974
+at	s40	50.19782430557111	112.47835590467406
+at	s41	-36.43070227683176	49.55846509210224
+at	s42	-81.5666599332448	118.09717574200975
+at	s43	24.233090369486494	118.3590289820209
+at	s44	136.14749895313457	-12.179045292121542
+at	s45	-80.89937795127277	-197.3921896778828
+at	s46	112.58503733102516	32.32277405368567
+at	s47	22.32797509882491	101.95370287795703
+at	s48	-28.63410874634435	-98.53199547053599
+at	s49	103.39832264742496	-48.141129371226825
+at	s50	58.98006948068302	35.70951867068361
+at	s51	131.019697345343	-12.319608640507596
+at	s52	-76.24732389475523	17.347332042347144
+at	s53	-5.1613560388194575	81.91207572575527
+at	j0	-100.68733044506982	-65.70142153116984
+at	j1	131.019697345343	-12.319608640507596
+at	j2	104.23388334157343	27.316714001951606
+at	j3	-53.044555175655915	36.64203775335824
+at	j4	41.75906953823176	53.964796916242946
+at	j5	-120.62698120834985	-48.98466392777308
+at	j6	25.50479089846424	29.495491185035448
+at	j7	-126.04576234095572	79.9964658342317
+at	j8	-168.41440709270674	-11.32104435611279
+at	dummy1	246.04863903033137	-5.854164347607259
+at	dummy2	101.03265436350084	-13.391832556357755
+at	dummy3	-115.367450794917	61.277762426193355
+graph	large-07	1	75
+node	g0		246	0	0
+node	g1	g0	163	0	0
+node	g2		163	0	0
+node	g3		246	0	0
+node	g4	g3	163	0	0
+node	g5		163	0	0
+node	g6	g3	163	0	0
+node	g7		163	0	0
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4	g4	80	0	0
+node	s5	g0	80	0	0
+node	s6	g6	80	0	0
+node	s7	g3	80	0	0
+node	s8		80	0	0
+node	s9	g1	80	0	0
+node	s10	g1	80	0	0
+node	s11	g1	80	0	0
+node	s12	g7	80	0	0
+node	s13		80	0	0
+node	s14	g2	80	0	0
+node	s15	g2	80	0	0
+node	s16		80	0	0
+node	s17		80	0	0
+node	s18	g1	80	0	0
+node	s19	g0	80	0	0
+node	s20		80	0	0
+node	s21	g5	80	0	0
+node	s22	g2	80	0	0
+node	s23	g6	80	0	0
+node	s24	g3	80	0	0
+node	s25		80	0	0
+node	s26	g6	80	0	0
+node	s27	g7	80	0	0
+node	s28	g0	80	0	0
+node	s29	g1	80	0	0
+node	s30		80	0	0
+node	s31	g1	80	0	0
+node	s32	g3	80	0	0
+node	s33		80	0	0
+node	s34		80	0	0
+node	s35		80	0	0
+node	s36		80	0	0
+node	s37		80	0	0
+node	s38	g5	80	0	0
+node	s39	g5	80	0	0
+node	s40	g3	80	0	0
+node	s41	g6	80	0	0
+node	s42	g5	80	0	0
+node	s43	g5	80	0	0
+node	s44	g2	80	0	0
+node	s45	g7	80	0	0
+node	s46	g2	80	0	0
+node	s47	g5	80	0	0
+node	s48	g2	80	0	0
+node	s49	g5	80	0	0
+node	s50	g3	80	0	0
+node	s51		80	0	0
+node	s52	g3	80	0	0
+node	s53	g7	80	0	0
+node	s54		80	0	0
+node	s55	g1	80	0	0
+node	s56	g6	80	0	0
+node	s57		80	0	0
+node	s58	g6	80	0	0
+node	s59		80	0	0
+node	s60		80	0	0
+node	s61		80	0	0
+node	s62	g2	80	0	0
+node	s63		80	0	0
+node	s64	g0	80	0	0
+node	s65		80	0	0
+node	j0		80	0	0
+node	j1		80	0	0
+node	j2		80	0	0
+node	j3	g4	80	0	0
+node	j4	g4	80	0	0
+edge	s56	s65
+edge	j1	s57
+edge	j2	s39
+edge	s58	s40
+edge	s18	s45
+edge	s48	s28
+edge	s16	s29
+edge	s21	s11
+edge	s48	s61
+edge	s15	s11
+edge	s7	s17
+edge	s43	s49
+edge	s50	s7
+edge	s45	s16
+edge	s59	s22
+edge	s54	s42
+edge	j3	j1
+edge	s52	s3
+edge	s10	s16
+edge	s36	s33
+edge	s23	s37
+edge	s25	s5
+edge	s7	s23
+edge	s20	s18
+edge	s26	s42
+edge	s12	j2
+edge	s48	s34
+edge	s4	s3
+edge	s64	s28
+edge	s65	s10
+edge	s35	s12
+edge	s16	s40
+edge	s25	s31
+edge	s45	s54
+edge	s56	s62
+edge	s62	s20
+edge	s40	s10
+edge	s54	s5
+edge	s12	s38
+edge	s9	s57
+edge	s42	s50
+edge	s59	s56
+edge	s36	s34
+edge	s30	s63
+edge	j2	s22
+edge	s21	s3
+edge	s46	s57
+edge	s64	s23
+edge	s61	s25
+edge	j3	s63
+edge	s54	j1
+edge	s6	s20
+edge	s44	s13
+edge	s20	s49
+edge	s2	s57
+edge	s53	s12
+edge	s17	s21
+edge	s8	s12
+edge	s7	s53
+edge	s8	s57
+edge	s27	s16
+edge	s51	s14
+edge	s33	s17
+edge	s29	s24
+edge	s36	s30
+edge	s27	s8
+edge	s61	s26
+edge	s36	s43
+edge	s8	s34
+edge	s6	s37
+edge	s0	s64
+edge	s20	s15
+edge	s30	s45
+edge	s43	s9
+edge	s29	s35
+edge	s32	s47
+edge	s58	s56
+edge	s7	s63
+edge	s51	s55
+edge	s38	s15
+edge	s2	s19
+edge	s54	s55
+edge	s47	s25
+edge	s40	s9
+edge	s5	s12
+edge	s8	s26
+edge	s30	s28
+edge	s13	s5
+edge	s9	s5
+edge	j4	s31
+edge	s19	s41
+edge	s4	s57
+edge	s30	s30
+edge	s55	s28
+edge	s45	s55
+edge	s13	s25
+edge	s40	s33
+edge	s33	s9
+edge	s53	s24
+edge	s8	s62
+edge	s4	s25
+edge	s28	s59
+result	161
+at	s0	-88.56712669406676	225.50419482196423
+at	s1	358.59629548390177	106.02737624788017
+at	s2	129.11656967133538	1.31759444198917
+at	s3	64.34082749353448	-151.56932073776935
+at	s4	64.86667522193561	-130.59563378992422
+at	s5	-40.63816197581231	-101.95550053122592
+at	s6	48.22866503673851	116.19774139492073
+at	s7	-15.80862260277406	48.69895899422147
+at	s8	-47.15738370412445	32.61376279487381
+at	s9	7.0719106030701795	-37.061988766515526
+at	s10	-42.220735583765766	46.6110528609069
+at	s11	59.88986132352365	-15.92541173526096
+at	s12	-42.79692881945554	-59.045685613463064
+at	s13	-63.064375017754685	-164.11940758323897
+at	s14	-133.7075073420284	18.533964490084838
+at	s15	5.691615162347428	-19.650561183971057
+at	s16	-81.11868179053808	1.3425910700645043
+at	s17	1.9520883541255345	-21.7318090031337
+at	s18	-41.2318524368795	19.28937098717634
+at	s19	210.69304469418876	51.04772066090434
+at	s20	-25.72952162755036	15.746754613201375
+at	s21	59.84883228874384	-66.39315618431796
+at	s22	-136.73915267699007	26.03797333169433
+at	s23	26.15919455416637	163.5724397397009
+at	s24	77.65067161501081	-12.20736938018617
+at	s25	6.674947748795364	-116.34258760561345
+at	s26	9.378392034419461	29.47497777492974
+at	s27	-47.0289843038451	1.893792840848227
+at	s28	-150.9857382351196	84.1743353273048
+at	s29	-13.643033809868339	-22.09807462238392
+at	s30	-224.22740165563562	80.42514201854007
+at	s31	9.96487739382278	-85.22260449689253
+at	s32	155.58488766515768	-138.70546816783636
+at	s33	-30.242726093902323	-6.579529739438256
+at	s34	-95.75458566446618	20.42678023688825
+at	s35	-69.98978012997404	-87.41052521983802
+at	s36	-128.18095364927032	2.977324586623845
+at	s37	7.154501383973262	165.62425597025248
+at	s38	-14.806085099552202	-109.25167812431987
+at	s39	-58.41611327304706	-153.7430662660069
+at	s40	-22.593010726629814	40.264232626181595
+at	s41	207.92525946200564	114.08209436074725
+at	s42	-19.478773020344587	-64.11070101483865
+at	s43	-9.811061001432458	-89.23129931046539
+at	s44	-94.1022016131535	-74.61717291364674
+at	s45	-141.05848843767123	25.420043825985157
+at	s46	-16.931072431426326	-5.719113489785241
+at	s47	51.5466542266685	-194.03396627962204
+at	s48	-135.04668326126108	-0.797101464098809
+at	s49	-54.083531262970524	-109.73595038905368
+at	s50	-58.73421040322197	-25.002243924670697
+at	s51	-164.52651825001297	82.92695560349634
+at	s52	196.86015956715244	-133.08275505635396
+at	s53	-21.58302736470031	-20.44913851534027
+at	s54	-75.38953954183233	-33.533379059867
+at	s55	-101.35611245296677	71.36477414955581
+at	s56	-62.1599248953626	110.66048681085414
+at	s57	46.4014580687837	-41.226750356468834
+at	s58	18.805939445304073	126.35414166472508
+at	s59	-161.11302380343807	127.71374801264645
+at	s60	343.61234230713444	98.17327674785902
+at	s61	-42.83215389363269	-27.571515726905083
+at	s62	-83.79391994830206	56.20700124076286
+at	s63	-94.39838216319646	36.765842283281735
+at	s64	-57.01869536252884	168.6790546591666
+at	s65	-98.24988504807548	105.95405131657957
+at	j0	343.61234230713444	98.17327674785902
+at	j1	-14.659672370375064	-7.226545193068374
+at	j2	-111.79687411270707	-71.88962356403104
+at	j3	2.7902570683405834	-41.48560902857578
+at	j4	136.1931860277614	-53.27731955632792
+at	dummy1	284.3024712120342	77.15684195581129
+at	dummy2	144.7974095651266	1.964054239388806
+at	dummy3	-3.6591685502690394	9.913206234727527
+at	dummy4	-91.12583926469233	21.558745277712642
+at	dummy5	202.60220381335446	-22.269099992880168
+at	dummy6	52.31936662899185	-83.17674753426344
+at	dummy7	7.273452424741854	-149.61744688450847
+at	dummy8	87.16014955678818	125.29241771650867
+at	dummy9	-101.50928804349105	-8.499492672710472
+graph	separation-00	1	120
+node	g0		163	0	0
+node	g1		163	0	0
+node	g2		163	0	0
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2	g2	80	0	0
+node	s3	g0	80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6	g1	80	0	0
+node	s7	g2	80	0	0
+node	s8	g1	80	0	0
+node	s9		80	0	0
+node	s10		80	0	0
+node	s11	g2	80	0	0
+node	s12	g0	80	0	0
+node	s13		80	0	0
+node	s14		80	0	0
+node	s15	g1	80	0	0
+node	s16	g0	80	0	0
+node	s17	g1	80	0	0
+node	s18		80	0	0
+node	s19		80	0	0
+node	s20		80	0	0
+node	s21	g0	80	0	0
+node	s22		80	0	0
+node	s23		80	0	0
+node	s24	g0	80	0	0
+node	s25	g0	80	0	0
+edge	s11	s16
+edge	s19	s20
+edge	s22	s1
+edge	s17	s2
+edge	s10	s10
+edge	s0	s12
+edge	s25	s6
+edge	s8	s12
+edge	s12	s18
+edge	s24	s20
+edge	s6	s9
+edge	s13	s18
+edge	s22	s5
+edge	s6	s17
+edge	s6	s6
+edge	s0	s21
+edge	s16	s14
+edge	s16	s25
+edge	s11	s25
+edge	s25	s16
+edge	s18	s10
+edge	s15	s24
+edge	s14	s3
+edge	s23	s21
+edge	s4	s20
+edge	s8	s23
+edge	s5	s13
+edge	s7	s20
+edge	s4	s12
+result	59
+at	s0	-123.4184649702514	-27.970951149843653
+at	s1	-723.8720381895702	107.29665544332273
+at	s2	346.57697207750107	-19.23732816255788
+at	s3	18.6739660077884	-27.89380811266092
+at	s4	-87.76801146273945	-185.39005146263963
+at	s5	-480.4205955979881	60.29411398100569
+at	s6	350.43073958162313	235.893116735077
+at	s7	178.2779798437781	-243.1077045220528
+at	s8	-32.56970162436051	100.87493108511215
+at	s9	453.88320429363404	316.58286028354803
+at	s10	-285.77501114582816	4.759940998708757
+at	s11	227.13064531090774	7.199795807493329
+at	s12	-112.49974208091231	-6.392108909336584
+at	s13	-358.9474921385122	38.03713222923375
+at	s14	168.94569012512795	68.23734217535964
+at	s15	174.70963855177735	-69.68041149078427
+at	s16	113.57158245248344	64.7375720225959
+at	s17	225.20215149632426	143.09623601835594
+at	s18	-237.64280056991345	16.609676463719314
+at	s19	56.93457872964412	-423.6174963602575
+at	s20	27.261747778557893	-279.28208903247713
+at	s21	15.14232738692344	8.642879806361734
+at	s22	-602.0621109483408	83.38062171903545
+at	s23	2.0964404980444575	117.36072067758039
+at	s24	56.28773470866469	-143.93853723245053
+at	s25	225.6880362213378	130.83998045398366
+at	dummy1	-8.3380434078683	-3.7926023290546276
+at	dummy2	75.38854231373021	88.34632790845941
+at	dummy3	337.1120347584365	-161.88681504483793
+graph	separation-01	1	300
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4		80	0	0
+node	s5		80	0	0
+node	s6		80	0	0
+node	s7		80	0	0
+node	s8		80	0	0
+node	s9		80	0	0
+edge	s2	s9
+edge	s8	s9
+edge	s3	s7
+edge	s3	s2
+edge	s4	s2
+edge	s0	s0
+edge	s6	s3
+edge	s1	s9
+edge	s8	s6
+edge	s0	s7
+edge	s5	s7
+edge	s4	s6
+edge	s1	s3
+edge	s0	s1
+edge	s0	s6
+edge	s7	s0
+edge	s7	s1
+result	21
+at	s0	-139.9661182692131	-405.0301722343831
+at	s1	-205.1338668495992	-38.360886914276094
+at	s2	207.75428414394705	436.9513939479324
+at	s3	-68.7897062180024	149.64491566741103
+at	s4	488.7061387241407	24.78761686106876
+at	s5	-691.3620945472	64.17440484931032
+at	s6	195.50143262884973	-202.7876587405792
+at	s7	-385.20429258071846	40.42428643455228
+at	s8	438.57080721498414	-166.84790827405718
+at	s9	159.92341575281162	97.04400840302073
+graph	separation-02	1	120
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0	g1	80	0	0
+node	s1	g1	80	0	0
+node	s2	g0	80	0	0
+node	s3	g0	80	0	0
+node	s4		80	0	0
+node	s5	g0	80	0	0
+node	s6	g1	80	0	0
+node	s7	g1	80	0	0
+node	s8	g1	80	0	0
+node	s9	g1	80	0	0
+node	s10	g0	80	0	0
+node	s11	g1	80	0	0
+node	s12		80	0	0
+node	s13		80	0	0
+node	s14	g0	80	0	0
+node	s15	g0	80	0	0
+node	s16	g1	80	0	0
+node	s17	g0	80	0	0
+node	s18		80	0	0
+node	s19	g0	80	0	0
+node	s20	g1	80	0	0
+node	s21		80	0	0
+node	s22	g0	80	0	0
+node	s23	g0	80	0	0
+node	s24	g1	80	0	0
+edge	s10	s5
+edge	s16	s0
+edge	s17	s16
+edge	s17	s9
+edge	s21	s3
+edge	s8	s24
+edge	s10	s16
+edge	s11	s17
+edge	s12	s9
+edge	s3	s0
+edge	s24	s6
+edge	s8	s9
+edge	s10	s20
+edge	s16	s5
+edge	s19	s11
+edge	s8	s1
+edge	s2	s11
+result	57
+at	s0	-79.87995215115134	140.80184363783923
+at	s1	-376.88476137408685	69.47829350705172
+at	s2	70.48212863116245	99.54314763693915
+at	s3	71.96275652331664	135.9274434513626
+at	s4	443.2746502941823	-115.0355436258503
+at	s5	89.48197052267959	102.08105626048763
+at	s6	-476.7041261227292	-314.7048630354083
+at	s7	-295.61399853481794	255.08642193470587
+at	s8	-273.93914647091964	-165.23043608403674
+at	s9	-131.1280267269908	-182.5761134636813
+at	s10	-21.184230782666617	155.8054032687167
+at	s11	-91.05960252052671	61.61576724762076
+at	s12	-173.99372029250105	-229.74664881705928
+at	s13	443.2746502941823	-115.0355436258503
+at	s14	219.8131180410656	-67.4866908979916
+at	s15	137.5415426126032	-8.171573438073018
+at	s16	-71.47391658767687	72.64593443566781
+at	s17	-29.96410985184061	-74.64163217113745
+at	s18	443.2746502941823	-115.0355436258503
+at	s19	70.48212863116247	99.54314763693915
+at	s20	-173.52903643924077	208.02466777255958
+at	s21	93.53153865903552	228.04445687548088
+at	s22	137.5415426126032	-8.171573438073018
+at	s23	137.5415426126032	-8.171573438073018
+at	s24	-375.5117325151457	-239.43963975371793
+at	dummy1	340.29217938352514	-97.1690419984027
+at	dummy2	99.71424913524883	-38.86035940958971
+at	dummy3	-227.34228787725905	150.8791931574235
+graph	separation-03	1	37.5
+node	g0		163	0	0
+node	g1		163	0	0
+node	g2		163	0	0
+node	s0	g2	80	0	0
+node	s1	g0	80	0	0
+node	s2	g2	80	0	0
+node	s3	g0	80	0	0
+node	s4	g2	80	0	0
+node	s5		80	0	0
+node	s6	g1	80	0	0
+node	s7	g2	80	0	0
+node	s8	g2	80	0	0
+node	s9	g2	80	0	0
+node	s10		80	0	0
+node	s11	g1	80	0	0
+node	s12	g0	80	0	0
+node	s13	g1	80	0	0
+node	s14	g1	80	0	0
+node	s15	g2	80	0	0
+node	s16	g2	80	0	0
+edge	s5	s0
+edge	s12	s4
+edge	s14	s10
+edge	s1	s15
+edge	s13	s2
+edge	s8	s13
+edge	s0	s5
+edge	s16	s10
+edge	s8	s9
+edge	s9	s6
+edge	s12	s5
+edge	s9	s5
+edge	s14	s13
+edge	s13	s5
+edge	s3	s10
+edge	s5	s13
+edge	s14	s0
+edge	s10	s9
+edge	s12	s3
+edge	s2	s16
+edge	s8	s14
+edge	s6	s16
+edge	s16	s14
+result	41
+at	s0	5.777194215063573	29.15545437986029
+at	s1	105.84964355055978	7.179384886019872
+at	s2	-14.558849456746987	35.9307644873067
+at	s3	46.11923788498082	-66.3628729015276
+at	s4	51.099466831117525	24.951040555160564
+at	s5	-17.250763181799936	-11.236547940784591
+at	s6	-69.29500806774989	-31.404240399975592
+at	s7	36.09450648949345	76.74154879272967
+at	s8	-16.743073851802308	30.668495185617687
+at	s9	-23.231410369077548	-26.23643254162666
+at	s10	-1.5555934017237951	-63.21991634285206
+at	s11	-124.14599214069601	8.665075356066795
+at	s12	23.603138199154827	-27.00969574655335
+at	s13	-43.47683000105048	10.248968682488117
+at	s14	-24.61690929217154	-12.7506394958243
+at	s15	62.56812307839164	45.46756813330141
+at	s16	-24.640002757741712	-16.177197854506336
+at	dummy1	90.08183988753824	-65.12591552038492
+at	dummy2	-86.18520333256106	6.4628198875241125
+at	dummy3	24.506485716821473	44.052338397960156
+graph	negative-seed	-7	75
+node	g0		246	0	0
+node	g1	g0	163	0	0
+node	s0		80	0	0
+node	s1		80	0	0
+node	s2		80	0	0
+node	s3		80	0	0
+node	s4	g1	80	0	0
+node	s5	g0	80	0	0
+node	s6	g0	80	0	0
+node	s7		80	0	0
+node	s8	g1	80	0	0
+node	s9		80	0	0
+node	j0	g1	80	0	0
+edge	s9	s8
+edge	s9	s0
+edge	s7	s6
+edge	s7	s9
+edge	s3	j0
+edge	s4	s9
+edge	s1	s8
+edge	s8	s1
+edge	s8	s8
+result	29
+at	s0	75.34860000481349	-149.36024786802264
+at	s1	196.7305281338632	-69.13573362029905
+at	s2	-312.44446693319435	49.70143835163907
+at	s3	182.87797021071339	196.66934147843128
+at	s4	2.222577382096777	20.51058720410562
+at	s5	-156.27216279841727	26.707939713476897
+at	s6	-70.10535995234149	-78.1862605396108
+at	s7	3.773327792006503	-136.34430783397838
+at	s8	138.12806202207716	-33.45854742252399
+at	s9	47.61845732484903	-81.13424382170454
+at	j0	129.22539589769264	132.2098265144482
+at	dummy1	-234.32545859780672	38.04118481590311
+at	dummy2	-78.28457953502604	15.701703044360432
+at	dummy3	75.50710904867368	68.07731998377484
+graph	seed-above-32-bits	4294967301	75
+node	g0		163	0	0
+node	g1		163	0	0
+node	s0	g1	80	0	0
+node	s1		80	0	0
+node	s2	g1	80	0	0
+node	s3	g0	80	0	0
+node	s4	g1	80	0	0
+node	s5	g0	80	0	0
+node	s6		80	0	0
+node	s7		80	0	0
+node	s8		80	0	0
+node	s9	g0	80	0	0
+node	j0	g0	80	0	0
+edge	s1	s1
+edge	s2	s0
+edge	s0	s7
+edge	s5	s6
+edge	s8	s6
+edge	s0	s2
+edge	s5	s2
+edge	s4	s2
+edge	s7	s7
+result	27
+at	s0	169.43502839662227	-73.26462313552086
+at	s1	-278.0729780974231	-68.86596791682491
+at	s2	102.26134891015265	-28.398789178414656
+at	s3	-127.55157642303996	-20.125741631477375
+at	s4	149.1455961229663	-40.43816976086677
+at	s5	28.987526345834883	21.651495400388818
+at	s6	50.969958008731844	117.21384508515877
+at	s7	236.55827611383413	-119.01813357799834
+at	s8	72.90195790237107	211.88851828455745
+at	s9	-74.74077633235619	20.248363089661517
+at	j0	-74.74077633235622	20.2483630896622
+at	dummy1	-202.78706137560266	-44.05201653146552
+at	dummy2	-52.366523239734995	2.912856783139584

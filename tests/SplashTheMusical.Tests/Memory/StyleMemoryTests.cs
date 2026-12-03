@@ -35,6 +35,7 @@ public class StyleMemoryTests
 		("xychart", "xychart-beta\n  x-axis [a, b]\n  bar [1, 2]\n"),
 		("gantt", "gantt\n  dateFormat YYYY-MM-DD\n  section S\n  t :2024-01-01, 1d\n"),
 		("quadrantChart", "quadrantChart\n  x-axis a --> b\n  y-axis c --> d\n  P: [0.5, 0.5]\n"),
+		("sankey", "sankey\n  a,b,1\n"),
 	];
 
 	/// <summary>The most an entry of the stylesheet output may hold.</summary>
