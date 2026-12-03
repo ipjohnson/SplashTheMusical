@@ -17,10 +17,12 @@ on:
 permissions:
   contents: read
 
-# A newer push to a pull request or to main cancels the run of the older head, so the macOS runners go to the newest.
+# A newer push to a pull request cancels the run of the older head, so the macOS runners go to the newest. A run of main
+# always finishes, so its l4 job uploads the comparison the site needs. A newer push to main replaces the run waiting
+# behind it.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DOTNET_NOLOGO: "1"
