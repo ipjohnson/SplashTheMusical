@@ -19,6 +19,7 @@ using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Treemap;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
@@ -214,6 +215,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is ArchitectureDocument architecture)
 		{
 			ArchitectureFacts.Add(facts, architecture, svg);
+		}
+		else if (document is VennDocument venn)
+		{
+			VennFacts.Add(facts, venn, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
