@@ -15,6 +15,7 @@ using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Treemap;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
@@ -190,6 +191,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			QuadrantFacts.Add(facts, quadrant, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
+		}
+		else if (document is TreemapDocument treemap)
+		{
+			TreemapFacts.Add(facts, treemap, svg);
 		}
 		else if (document is SankeyDocument sankey)
 		{
