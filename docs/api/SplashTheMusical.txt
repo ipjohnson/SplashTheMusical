@@ -2006,6 +2006,42 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.Timeline
+public sealed class TimelineBuilder
+  public TimelineBuilder Direction(TimelineDirection direction)
+  public TimelineBuilder Period(string text, params string[] events)
+  public TimelineBuilder Section(string text)
+  public TimelineBuilder(string? title = null)
+  public TimelineDocument Build()
+public enum TimelineDirection : int
+  LeftToRight = 0
+  TopDown = 1
+public sealed class TimelineDocument : MermaidDocument
+  public List<TimelinePeriod> Periods { get; init; }
+  public List<TimelineSection> Sections { get; init; }
+  public TimelineDirection? Direction { get; set; }
+  public TimelineDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class TimelineLayout : DiagramLayout
+  public TimelineLayout()
+public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
+  public TimelineModule()
+  public override TimelineDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(TimelineDocument document, StringBuilder output)
+public sealed class TimelinePeriod
+  public List<string> Events { get; init; }
+  public TimelinePeriod(string text)
+  public string Text { get; }
+public sealed class TimelineSection
+  public List<TimelinePeriod> Periods { get; init; }
+  public TimelineSection(string text)
+  public string Text { get; }
+
 namespace SplashTheMusical.Diagrams.XyChart
 public sealed class XyChartAxis : XyChartStatement
   public List<string>? Categories { get; set; }
