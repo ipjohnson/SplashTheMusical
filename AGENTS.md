@@ -27,6 +27,7 @@ mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemap
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
+mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt, cytoscape-fcose's spectral layouts of the architecture graphs
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -529,6 +530,18 @@ with `JsSort`, and throws `SankeyException` with d3-sankey's message on a circul
 the node and flow boxes with the oracle's within 0.01. `SankeyLayoutTests` in `tests/SplashTheMusical.Tests/Layout`
 compares every value with d3-sankey's own layouts in `Fixtures/Sankey/layouts.txt`, which `mise run sankey-fixture`
 rewrites from the oracle's d3-sankey.
+
+`src/SplashTheMusical.Layout/Fcose` ports the spectral layout of cytoscape-fcose 2.2.0, with layout-base 2.0.1's
+`Matrix` and `SVD`, the start fcose gives its spring embedder when `randomize` is true. `FcoseSpectral.Run` takes a
+`FcoseGraph` of `FcoseNode`s and `FcoseEdge`s in cytoscape's orders, `FcoseSpectralOptions`, whose `Mermaid` is what
+mermaid's architecture renderer passes, and the `Math.random`, which `FcoseSpectral.MermaidRandom` gives from the
+config's `seed` as mermaid's `withSeededRandom` does. It returns the position of each node of fcose's `nodeIndexes`,
+its dummy nodes included, and throws `FcoseException` with V8's message where fcose's JavaScript throws, such as on a
+group whose id is a key of `Object.prototype`. The arithmetic keeps the JavaScript's order and gives fcose's values to
+the bit. `mise run fcose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt` with
+`tools/oracle/fcose-fixture.mjs`, which builds the cytoscape graph of every accepted architecture case and of generated
+sources from mermaid's parser and db as the renderer does, and runs fcose's own `spectralLayout` on it.
+`FcoseSpectralTests` holds every position to it within 0.01, with the number of `Math.random` calls.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a
