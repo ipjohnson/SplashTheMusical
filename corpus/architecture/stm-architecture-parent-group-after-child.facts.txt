@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8852ae7a173020f
+accept	no
+# error The group [a]'s parent does not exist. Please make sure the parent is created before this group
