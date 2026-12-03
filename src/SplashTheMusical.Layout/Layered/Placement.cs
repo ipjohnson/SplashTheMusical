@@ -114,8 +114,8 @@ internal static class Placement
 		{
 			foreach (var v in layer)
 			{
-				low = Math.Min(low, x[v] - (vertices.Across[v] / 2) - vertices.Loops[v]);
-				high = Math.Max(high, x[v] + (vertices.Across[v] / 2));
+				low = Math.Min(low, x[v] - (vertices.Across[v] / 2) - vertices.Loops[v] - vertices.Margin[v]);
+				high = Math.Max(high, x[v] + (vertices.Across[v] / 2) + vertices.Margin[v]);
 			}
 		}
 
@@ -132,26 +132,27 @@ internal static class Placement
 	/// grows by what its nodes' head and tail labels reach beyond it, as in <c>class/parser-classdiagram-036</c>. Each of
 	/// <paramref name="gaps"/> is the stretch between two layers, past those labels, that holds the tracks, and each of
 	/// <paramref name="spans"/> is a layer with those labels. A centre label's dummy is centred on its layer's span, as
-	/// <see cref="Labels.Centred"/> gives.
+	/// <see cref="Labels.Centred"/> gives. A node with a <see cref="Vertices.TrackSpacing"/> keeps the room
+	/// <see cref="BorderMargin"/> gives on a side, which counts as part of the node in its layer.
 	/// </summary>
-	/// <summary>What a cluster an edge crosses the border of adds to a gap without jogs, on its side.</summary>
-	private const double ClusterBorderMargin = 10;
-
 	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps, (double Start, double End)[] spans, LayeredScratch buffers)
 	{
+		var edgeNode = spacing.EdgeNodeBetweenLayers;
 		var start = 0.0;
 		for (var i = 0; i < layers.Count; i++)
 		{
-			var thickness = 0.0;
+			var (thickness, band) = (0.0, 0.0);
 			foreach (var v in layers[i])
 			{
-				thickness = Math.Max(thickness, vertices.Along[v]);
+				var margin = BorderMargin(vertices, v, upper: true, edgeNode);
+				thickness = Math.Max(thickness, vertices.Along[v] + margin);
+				band = Math.Max(band, margin);
 			}
 
 			var (before, after) = (0.0, 0.0);
 			foreach (var v in layers[i])
 			{
-				var offset = Offset(vertices, v, thickness);
+				var offset = Offset(vertices, v, thickness - band);
 				before = Math.Max(before, vertices.Before[v] - offset);
 				after = Math.Max(after, offset + vertices.Along[v] + vertices.After[v] - thickness);
 			}
@@ -164,27 +165,27 @@ internal static class Placement
 			{
 				along[v] = vertices.IsDummy[v] && !vertices.IsEdge[v]
 					? Labels.Centred(spans[i], vertices.Along[v])
-					: spanStart + before + Offset(vertices, v, thickness);
+					: spanStart + before + Offset(vertices, v, thickness - band);
 			}
 
-			if (i + 1 < layers.Count)
+			// A layer of ports lies on the run's edge, where the container's border is.
+			if (i + 1 < layers.Count && (vertices.IsPort(layers[i][0]) || vertices.IsPort(layers[i + 1][0])))
+			{
+				gaps[i] = (start, start);
+			}
+			else if (i + 1 < layers.Count)
 			{
 				var tracks = Routing.Tracks(buffers, Routing.Jogs(layers[i], vertices, x, buffers.Jogs), spacing.EdgeEdge);
-				var edgeNode = spacing.EdgeNodeBetweenLayers;
-				var first = Math.Max(edgeNode, TrackSpacing(vertices, layers[i], upper: true));
-				var last = Math.Max(edgeNode, TrackSpacing(vertices, layers[i + 1], upper: false));
+				var last = 0.0;
+				foreach (var v in layers[i + 1])
+				{
+					last = Math.Max(last, BorderMargin(vertices, v, upper: false, edgeNode));
+				}
 
-				// Without jogs, a cluster whose border an edge of the gap crosses adds ClusterBorderMargin on its side, as the
-				// clusters of flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-02-should-render-nested-subgraph-containers
-				// and -03-should-render-collapsed-subgraph-containers do.
-				var clusterSides = (TrackSpacing(vertices, layers[i], upper: true) > 0 ? 1 : 0) + (TrackSpacing(vertices, layers[i + 1], upper: false) > 0 ? 1 : 0);
-				var gap = tracks > 0
-					? Math.Max(spacing.BetweenLayers, first + last + (Math.Max(0, tracks - 1) * spacing.EdgeEdge))
-					: spacing.BetweenLayers + (ClusterBorderMargin * clusterSides);
-
-				// Routing centres the tracks on the gap's stretch, so the stretch is moved to put the first track the
-				// first spacing from the layer.
-				gaps[i] = (start + first - edgeNode, start + gap - last + edgeNode);
+				var gap = (tracks > 0
+					? Math.Max(spacing.BetweenLayers, (2 * edgeNode) + (Math.Max(0, tracks - 1) * spacing.EdgeEdge))
+					: spacing.BetweenLayers) + last;
+				gaps[i] = (start, start + gap - last);
 				start += gap;
 			}
 		}
@@ -193,34 +194,30 @@ internal static class Placement
 	}
 
 	/// <summary>
-	/// Where a vertex starts in its layer along the layout direction: against the side its edges leave from when it only
-	/// has edges to the next layer, against the side they enter from when it only has edges from the previous one, and
-	/// in the middle otherwise.
+	/// Where a vertex starts in its layer along the layout direction, from the layer's start, in the first
+	/// <paramref name="length"/> of the layer: against the side its edges leave from when it only has edges to the next
+	/// layer, against the side they enter from when it only has edges from the previous one, and in the middle otherwise.
 	/// </summary>
-	private static double Offset(Vertices vertices, int v, double thickness)
+	private static double Offset(Vertices vertices, int v, double length)
 	{
 		var up = vertices.Up[v] is { Count: > 0 } || vertices.EnteredFromOutside[v];
 		var down = vertices.Down[v] is { Count: > 0 } || vertices.LeftToOutside[v];
-		return (thickness - vertices.Along[v]) * (up == down ? 0.5 : down ? 1 : 0);
+		return Math.Max(0, length - vertices.Along[v]) * (up == down ? 0.5 : down ? 1 : 0);
 	}
 
 	/// <summary>
-	/// The largest <see cref="Vertices.TrackSpacing"/> of the layer's vertices that have an edge on the side after the
-	/// layer, when <paramref name="upper"/>, or before it, that runs on inside them, as <see cref="Vertices.Inward"/> says.
+	/// The room a node keeps free beside its layer on the side after it, when <paramref name="upper"/>, or before it: what
+	/// its <see cref="Vertices.TrackSpacing"/> is more than the graph's <paramref name="edgeNode"/>, on a side with an
+	/// edge that runs on inside it, as <see cref="Vertices.Inward"/> says. The room counts as part of the node when its
+	/// layer is sized and the node aligned in it. In
+	/// <c>state/e2e-state-diagram-pr-check-should-render-a-state-with-a-note-together-with-another-state</c> the note's
+	/// group, 123 long in a layer 207 long, ends 10 before the layer's far side, and the edge from the note leaves it 30
+	/// before the track of the gap. Where the node is the longest of its layer, the room adds 10 to the gap, as at the
+	/// clusters of <c>flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-02-should-render-nested-subgraph-containers</c>
+	/// and <c>-03-should-render-collapsed-subgraph-containers</c>.
 	/// </summary>
-	private static double TrackSpacing(Vertices vertices, List<int> layer, bool upper)
-	{
-		var most = 0.0;
-		foreach (var v in layer)
-		{
-			if (vertices.TrackSpacing[v] > most && vertices.Inward(v, upper))
-			{
-				most = vertices.TrackSpacing[v];
-			}
-		}
-
-		return most;
-	}
+	private static double BorderMargin(Vertices vertices, int v, bool upper, double edgeNode) =>
+		vertices.TrackSpacing[v] > edgeNode && vertices.Inward(v, upper) ? vertices.TrackSpacing[v] - edgeNode : 0;
 
 	/// <summary>
 	/// Gives each node with children the box of its children grown by its padding, and by its header and
@@ -339,6 +336,7 @@ internal static class Placement
 		public Vertices(LayeredGraph graph, bool horizontal)
 		{
 			var nodes = graph.Nodes.Count;
+			_nodes = nodes;
 			_horizontal = horizontal;
 			ModelOrder = graph.ModelOrder;
 			PortInset = Ports.Inset(graph.Nodes[LayeredGraph.Root].Options!);
@@ -351,6 +349,7 @@ internal static class Placement
 			After = LayeredScratch.Cleared(ref buffers.After, Count);
 			Loops = LayeredScratch.Cleared(ref buffers.Loops, Count);
 			_overhang = LayeredScratch.Cleared(ref buffers.Overhang, Count);
+			Margin = LayeredScratch.Cleared(ref buffers.Margin, Count);
 			IsDummy = LayeredScratch.Cleared(ref buffers.IsDummy, Count);
 			IsEdge = LayeredScratch.Cleared(ref buffers.IsEdge, Count);
 			Up = LayeredScratch.Adjacency(ref buffers.VertexUp, Count);
@@ -370,6 +369,20 @@ internal static class Placement
 				var n = graph.Nodes[node];
 				(Across[node], Along[node]) = horizontal ? (n.Height, n.Width) : (n.Width, n.Height);
 				(EnteredFromOutside[node], LeftToOutside[node], TrackSpacing[node]) = (n.EnteredFromOutside, n.LeftToOutside, n.TrackSpacing);
+				if (horizontal)
+				{
+					_overhang[node] = n.LabelMargin;
+				}
+				else
+				{
+					Margin[node] = n.LabelMargin;
+				}
+
+				if (n.Port != LayeredPort.None)
+				{
+					IsDummy[node] = true;
+					IsEdge[node] = true;
+				}
 			}
 
 			for (var d = 0; d < graph.Dummies.Count; d++)
@@ -508,6 +521,8 @@ internal static class Placement
 
 		private readonly bool _horizontal;
 
+		private readonly int _nodes;
+
 		private readonly LayeredScratch _buffers;
 
 		/// <summary>
@@ -610,8 +625,14 @@ internal static class Placement
 		/// </summary>
 		public double[] Loops { get; }
 
-		/// <summary>Whether the vertex is a dummy, of an edge or of its centre label.</summary>
+		/// <summary>The room each node keeps free on both sides across the layout direction, its <see cref="LayeredGraphNode.LabelMargin"/>.</summary>
+		public double[] Margin { get; }
+
+		/// <summary>Whether the vertex is a dummy, of an edge or of its centre label, or a <see cref="LayeredGraphNode.Port"/>.</summary>
 		public bool[] IsDummy { get; }
+
+		/// <summary>Whether the vertex is a <see cref="LayeredGraphNode.Port"/>: a node placed as a dummy.</summary>
+		public bool IsPort(int v) => v < _nodes && IsDummy[v];
 
 		/// <summary>Whether the vertex is the dummy of an edge, not of a label.</summary>
 		public bool[] IsEdge { get; }
@@ -895,7 +916,7 @@ internal static class Placement
 				{
 					var (a, b) = leftward ? (layer[j - 1], layer[j]) : (layer[layer.Count - j], layer[layer.Count - 1 - j]);
 					var loops = leftward ? vertices.Loops[b] : vertices.Loops[a];
-					var weight = offset[a] + ((vertices.Across[a] + vertices.Across[b]) / 2) + vertices.Space(a, b, spacing) + loops - offset[b];
+					var weight = offset[a] + ((vertices.Across[a] + vertices.Across[b]) / 2) + vertices.Margin[a] + vertices.Margin[b] + vertices.Space(a, b, spacing) + loops - offset[b];
 					var (from, to) = (root[a], root[b]);
 					var e = firstOut[from];
 					while (e >= 0 && buffers.EdgeTo[e] != to)

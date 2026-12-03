@@ -88,6 +88,7 @@ internal sealed class LayeredScratch
 	internal double[] After = [];
 	internal double[] Loops = [];
 	internal double[] Overhang = [];
+	internal double[] Margin = [];
 	internal bool[] IsDummy = [];
 	internal bool[] IsEdge = [];
 	internal bool[] EnteredFromOutside = [];
@@ -167,7 +168,7 @@ internal sealed class LayeredScratch
 				+ LeafStack.Capacity + Nested(Groups) + Components.Capacity;
 			size += OrderUp.Length + OrderDown.Length + Nested(AdjacencyLists) + ComponentOf.Length + OrderPosition.Length + OrderLinkUp.Length + Nested(OrderLayers)
 				+ OrderView.Capacity + LayerStarts.Length + SweepFirst.Length + SweepOther.Length + SweepBest.Length + Keys.Length + CrossLinks.Length + Tree.Length;
-			size += Across.Length + Along.Length + Before.Length + After.Length + Loops.Length + Overhang.Length + IsDummy.Length + IsEdge.Length
+			size += Across.Length + Along.Length + Before.Length + After.Length + Loops.Length + Overhang.Length + Margin.Length + IsDummy.Length + IsEdge.Length
 				+ EnteredFromOutside.Length + LeftToOutside.Length + TrackSpacing.Length + VertexUp.Length + VertexDown.Length + Nested(LinkLists) + Position.Length + LinkPool.Capacity + Links.Capacity + EndLabels.Capacity
 				+ EndLabelDone.Length + StackItems.Length + StackOffsets.Length + PortOrder.Length + PlacedLayers.Capacity + Centre.Length
 				+ AcrossStart.Length + AlongStart.Length + Gaps.Length + Spans.Length + Absolute.Length + BalancedX.Length + Conflicts.Length

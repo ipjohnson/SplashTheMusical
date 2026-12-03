@@ -51,6 +51,40 @@ internal static class Ports
 		}
 	}
 
+	/// <summary>
+	/// Whether link <paramref name="a"/> goes after link <paramref name="b"/> on a side of a node. Two links to the same
+	/// other end go in the order of their fixed ends there, when both have one for a leaf inside, as the edges into the
+	/// container <c>section</c> of <c>flowchart/e2e-flowchart-visual-check-default-theme-new-syntax</c> leave <c>B</c> in
+	/// the order they run on to <c>G</c> and <c>C</c> inside it. Edges that end on containers inside keep their edge
+	/// order and cross, as the edges from <c>LB</c> to <c>Inner1</c> and <c>Inner2</c> of
+	/// <c>flowchart/mermaider-spec-flowchart-nested-subgraphs</c> do.
+	/// </summary>
+	private static bool After(Placement.Vertices vertices, Placement.Link a, Placement.Link b, bool upper, int sign)
+	{
+		var (placeA, placeB) = (OtherPosition(vertices, a, upper), OtherPosition(vertices, b, upper));
+		if (placeA != placeB)
+		{
+			return placeA > placeB;
+		}
+
+		if (OtherFixed(vertices, a, upper) is { } fixedA && OtherFixed(vertices, b, upper) is { } fixedB && fixedA != fixedB)
+		{
+			return fixedA > fixedB;
+		}
+
+		return sign * a.Edge > sign * b.Edge;
+	}
+
+	/// <summary>The fixed end of the link's edge at its other end, when the link ends there and the end is fixed for a leaf.</summary>
+	private static double? OtherFixed(Placement.Vertices vertices, Placement.Link link, bool upper)
+	{
+		var edge = vertices.Edges[link.Edge];
+		var source = edge.SourceOnLeaf ? edge.SourceOffset : null;
+		var target = edge.TargetOnLeaf ? edge.TargetOffset : null;
+		var (from, to) = edge.Reversed ? (target, source) : (source, target);
+		return upper ? (link.Lower == edge.To ? to : null) : (link.Upper == edge.From ? from : null);
+	}
+
 	/// <summary>The place of the link's other end in its layer.</summary>
 	private static int OtherPosition(Placement.Vertices vertices, Placement.Link link, bool upper) =>
 		vertices.Position[upper ? link.Lower : link.Upper];
@@ -92,14 +126,14 @@ internal static class Ports
 			return;
 		}
 
-		// A stable sort by the place of the other end, then by the edge's index times the sign.
+		// A stable sort by the place of the other end, then by where both other ends are fixed, then by the edge's index
+		// times the sign.
 		var sorted = vertices.PortOrder(side.Count);
 		for (var i = 0; i < side.Count; i++)
 		{
-			var (link, place, edge) = (side[i], OtherPosition(vertices, links[side[i]], upper), sign * links[side[i]].Edge);
+			var link = side[i];
 			var j = i - 1;
-			while (j >= 0 && (OtherPosition(vertices, links[sorted[j]], upper) > place
-				|| (OtherPosition(vertices, links[sorted[j]], upper) == place && sign * links[sorted[j]].Edge > edge)))
+			while (j >= 0 && After(vertices, links[sorted[j]], links[link], upper, sign))
 			{
 				sorted[j + 1] = sorted[j];
 				j--;

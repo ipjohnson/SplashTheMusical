@@ -219,6 +219,18 @@ internal sealed class LayeredGraph
 	}
 }
 
+/// <summary>What <see cref="LayeredGraphNode.Port"/> a node is.</summary>
+internal enum LayeredPort
+{
+	None,
+
+	/// <summary>Where an edge from outside the container enters its run, before the run's first layer.</summary>
+	In,
+
+	/// <summary>Where an edge to outside the container leaves its run, after the run's last layer.</summary>
+	Out,
+}
+
 /// <summary>A node of <see cref="LayeredGraph"/>.</summary>
 /// <param name="parent">The index of the node's parent, or -1 for the root.</param>
 internal sealed class LayeredGraphNode(string id, int parent, double width, double height, LayeredGraphOptions? options, bool firstLayer)
@@ -268,6 +280,21 @@ internal sealed class LayeredGraphNode(string id, int parent, double width, doub
 	/// <c>flowchart/e2e-conf-and-directives-pr-check-no-config-use-default</c>. 0 otherwise.
 	/// </summary>
 	public double TrackSpacing { get; set; }
+
+	/// <summary>
+	/// How far the node's header reaches past its box on its left and on its right: half of what the header is wider
+	/// than a container that <see cref="SeparateRuns"/> lays out as one node, which keeps that room free beside the box.
+	/// In <c>state/parser-state-parser-014</c> the note's group is 198 wide under a header 325.34 wide, and sits 63.67
+	/// from the canvas's edge and from <c>State2</c>'s node spacing. 0 otherwise.
+	/// </summary>
+	public double LabelMargin { get; set; }
+
+	/// <summary>
+	/// Whether the node is a port of a container's run that <see cref="SeparateRuns"/> adds, where an edge from outside
+	/// the container enters it or an edge to outside leaves it. A port has no size, takes a layer of its own before the
+	/// run's first or after its last, and is placed as an edge's dummy.
+	/// </summary>
+	public LayeredPort Port { get; set; }
 }
 
 /// <summary>An edge of <see cref="LayeredGraph"/>, between the indexes of two nodes.</summary>
@@ -304,13 +331,22 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, Layere
 
 	/// <summary>
 	/// Where the edge ends on its source, from the centre of the source across the layout direction, when the end is
-	/// fixed: the centre of a node inside an <see cref="LayeredHierarchy.IncludeChildren"/> container the source stands
-	/// for in <see cref="SeparateRuns"/>. Null when <see cref="Ports"/> spreads the end over the side.
+	/// fixed: where the edge leaves an <see cref="LayeredHierarchy.IncludeChildren"/> container the source stands for in
+	/// <see cref="SeparateRuns"/>. Null when <see cref="Ports"/> spreads the end over the side.
 	/// </summary>
 	public double? SourceOffset { get; set; }
 
 	/// <summary>Where the edge ends on its target, as <see cref="SourceOffset"/> on its source.</summary>
 	public double? TargetOffset { get; set; }
+
+	/// <summary>
+	/// Whether the node inside the container that <see cref="SourceOffset"/> fixes the end for is a leaf, so that
+	/// <see cref="Ports"/> orders the edge by that end among edges to the same node.
+	/// </summary>
+	public bool SourceOnLeaf { get; set; }
+
+	/// <summary>Whether the node inside the container that <see cref="TargetOffset"/> fixes the end for is a leaf.</summary>
+	public bool TargetOnLeaf { get; set; }
 }
 
 /// <summary>A dummy node of <see cref="LayeredGraph.Dummies"/>: where a long edge crosses a layer.</summary>
