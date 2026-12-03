@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 174d8f9bff9cc1e6
+accept	yes
+drawn	yes
+label	::not a class
+label	Two lines
+label	bold text
+label	entity " code
+label	label %% is not a comment here
+label	line break
+label	mindmapping
+label	root
+label	trailing space
+node	root	default
+node	root / ::not a class	default
+node	root / Two lines	rect
+node	root / bold text	rect
+node	root / entity " code	default
+node	root / label %% is not a comment here	default
+node	root / line break	default
+node	root / mindmapping	default
+node	root / trailing space	default
+type	mindmap

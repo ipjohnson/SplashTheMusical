@@ -11,6 +11,7 @@ using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
@@ -145,6 +146,7 @@ public sealed class Mermaid : IMermaid
 			new FlowchartModule(FlowchartModule.Swimlane),
 			new TreemapModule(),
 			new SankeyModule(),
+			new MindmapModule(),
 		]);
 
 	/// <summary>
