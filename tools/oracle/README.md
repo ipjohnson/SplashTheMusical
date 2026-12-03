@@ -46,6 +46,7 @@ Each run writes these files to the facts folder:
 | `<name>.boxes.txt` | accepted case | [Boxes files](#boxes-files) |
 | `<name>.dagre.txt` | accepted flowchart, state, class and ER case | [Dagre files](#dagre-files) |
 | `<name>.elk.txt` | accepted case that mermaid.js lays out with ELK | [ELK files](#elk-files) |
+| `<name>.swimlane.txt` | accepted case that mermaid.js lays out with the swimlane layout | [Swimlane files](#swimlane-files) |
 | `themes.txt` | run | [Theme variables](#theme-variables) |
 | `config.txt` | run | [Default config](#default-config) |
 | `shapes.txt` | run | [Shape table](#shape-table) |
@@ -378,6 +379,34 @@ Like the boxes and dagre files, the committed ELK files come from macOS, because
 Chromium falls back to. CI's `l4` job fails when a committed file differs from what it writes, and then uploads the
 corpus files it rewrote as its `oracle-corpus` artifact, whose files can be committed as they are.
 
+## Swimlane files
+
+The runner writes `<name>.swimlane.txt` for each accepted case whose own render runs mermaid's swimlane layout, which at
+12.3.0 is every accepted case of `corpus/swimlanes`. The file records every call of `runSwimlaneLayoutCore` in `src/rendering-util/layout-algorithms/swimlanes/layoutCore.ts`, in call order.
+
+`hookSwimlane` in `dumps.mjs` finds `runSwimlaneLayoutCore` and `postProcessSwimlaneLayout` in `mermaid.min.js` by the
+name labels minification keeps, and adds four calls of the recorder: when the core starts, after the LR, RL or BT
+transform at the start of post-processing, before the two passes at its end that move the lane title bands off the
+routed edges, and when post-processing ends. The run fails when one of them is not found exactly once.
+
+The file has the same header as a facts file, with `# mermaid.js swimlane layouts. Refresh with: mise run oracle` as
+its first line. Its lines are not sorted, and its escapes and numbers are written as in a [dagre file](#dagre-files). A
+field mermaid leaves undefined is empty. Points are `x,y` pairs separated by spaces.
+
+| Line | Fields |
+|---|---|
+| `layout` | the call's number, from 1 |
+| `option` | name, value. `direction`, `nodeSpacing` and `rankSpacing` of `flowchart`, and `ignoreCrossLaneEdges`, `optimizeRanksByCrossings` and `automaticLaneOrdering` of `swimlane`, as the core reads them |
+| `node` | id, parent id, flags (`group`, `edge-label` and `dummy`, separated by commas), width, height, padding, x, y, and the `laneRole`, `laneIndex` and `anchorTo` of its metadata, the last as JSON. One per node of the layout data in its order, after mermaid has added the default lane and the edge label nodes and measured every node |
+| `edge` | id, start, end, flags (`layout-only`), the id of its label node |
+| `placed` | id, x, y, width, height. One per node after the direction transform |
+| `route` | edge id, points. One per edge that is not layout-only, before the title band passes |
+| `result` | none. The lines after it, up to the next `layout`, are the output |
+| `place` | id, x, y, width, height. One per node when post-processing ends |
+
+`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` reads the files, and refuses a node with a lane role or
+an anchor, which no mermaid 12.3.0 diagram sets.
+
 ## ELK probe
 
 ```bash
@@ -694,6 +723,36 @@ them. A coordinate that is not a number, such as the second node's x of a graph 
 | `result` | the number of `Math.random` calls |
 | `at` | id, x and y, one line per key of fcose's `nodeIndexes` in its order |
 | `error` | the message of the `TypeError` fcose throws, in place of `result` and `at` |
+
+## cose-bilkent layouts
+
+`tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs
+without compound nodes, and `math.txt` holds V8's `Math.log` and `Math.pow` of the arguments cose-base's cooling gives
+them and of a seeded sample. `mise run cose-fixture` writes both with `cose-fixture.mjs`, which runs in Node. It builds
+a headless cytoscape with the style, the node sizes and the `layoutConfig` of mermaid's `createCytoscapeInstance`, and
+fails when the cose-bilkent chunk in mermaid's dist no longer holds them. The graphs are trees, forests, graphs with
+cycles and hanging trees, several components, dense graphs, self loops and repeated edges, and graphs of up to 1,100
+nodes, with mindmap-like, uniform, small and wide node sizes. A graph has at most one node without edges, because
+cose-base tiles two or more in a compound node. Most cases use mermaid's options; a few set `quality` to `default` or
+`draft`, or `randomize` to false with random start positions. Before each layout the script sets layout-base's
+`RandomSeed.seed`, which mermaid leaves to grow over a page, and puts mulberry32 of the case's random seed in the place
+of `Math.random`, which cose-base calls when it places a pruned tree node. `CoseLayoutTests` holds the port in
+`src/SplashTheMusical.Layout/Cose` to every position within 0.01, to the seed the layout ends with and to the number of
+`Math.random` calls, and `JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to every result's bits.
+
+Each line of `layouts.txt` after the three comment lines has tab-separated fields, with numbers as JavaScript's
+`String()` writes them.
+
+| Line | Fields |
+|---|---|
+| `graph` | name, `RandomSeed.seed` at the start, the mulberry32 seed of `Math.random`, `quality`, `randomize` |
+| `node` | width, height, and the x and y of the centre cytoscape starts the node at, one line per node in order |
+| `edge` | the indexes of the source and the target, one line per edge in order |
+| `result` | `RandomSeed.seed` at the end, the number of `Math.random` calls |
+| `at` | the x and y of the node's position once the layout ends, one line per node in order |
+
+Each line of `math.txt` is `log`, the argument and the result, or `pow`, the base, the exponent and the result, with the
+result written as the 16 hexadecimal digits of its bits.
 
 ## SVGs
 
