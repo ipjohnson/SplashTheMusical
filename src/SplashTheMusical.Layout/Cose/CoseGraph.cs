@@ -31,6 +31,10 @@ internal sealed class CoseNode
 	public int StartY;
 	public int FinishY;
 
+	/// <summary>The marks of the layout's surrounding updates that last saw the node.</summary>
+	public int ProcessedMark;
+	public int SurroundingMark;
+
 	public CoseNode(int index, string? id = null)
 	{
 		Index = index;

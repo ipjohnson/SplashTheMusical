@@ -29,7 +29,7 @@ internal readonly record struct CosePositionedEdge(
 /// mermaid 12.3.0's <c>executeCoseBilkentLayout</c> in <c>rendering-util/layout-algorithms/cose-bilkent</c>:
 /// <c>createCytoscapeInstance</c> puts the nodes and edges in a cytoscape graph without compound nodes, sizes each node
 /// by its data, and runs cose-bilkent with <c>quality: "proof"</c>. <c>extractPositionedNodes</c> reads each node's
-/// position and <c>extractPositionedEdges</c> each edge's points, which cytoscape 3.33's renderer computes for the
+/// position and <c>extractPositionedEdges</c> each edge's points, which cytoscape 3.35.0's renderer computes for the
 /// stylesheet's <c>curve-style: bezier</c> on its default node, an ellipse of 30 by 30. The port computes the points of
 /// a straight edge, which cytoscape draws for the only edge between two nodes, and refuses a graph where it draws
 /// another: two or more edges between the same nodes, or an edge from a node to itself.

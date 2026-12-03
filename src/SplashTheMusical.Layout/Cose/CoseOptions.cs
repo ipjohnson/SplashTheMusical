@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Cose;
 
 /// <summary>cytoscape-cose-bilkent's <c>quality</c>, which sets layout-base's <c>LayoutConstants.QUALITY</c>.</summary>
@@ -67,4 +69,11 @@ internal sealed record CoseOptions
 
 	/// <summary><c>randomize</c>. When it is false the layout is incremental and starts from the given positions.</summary>
 	public bool Randomize { get; init; } = true;
+
+	/// <summary>
+	/// Whether the cooling takes <c>Math.pow</c> as Node 22's V8 computes it, <see cref="JsMath.Pow"/>, in which
+	/// <c>tools/oracle/cose-fixture.mjs</c> records its layouts. When it is false, the default, it takes the
+	/// platform's <c>pow</c>, which Chromium 157's V8 calls and the oracle's mermaid.js runs in.
+	/// </summary>
+	public bool NodePow { get; init; }
 }

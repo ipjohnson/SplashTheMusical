@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Cose;
@@ -96,6 +97,23 @@ public class CoseLayoutTests
 		var centers = CoseLayout.Run(nodes, [(1, 2), (4, 5), (0, 3)], CoseOptions.Mermaid, new CoseRandom());
 		Verify(() => centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
 		Verify(() => Math.Abs(centers[1].X - centers[2].X) + Math.Abs(centers[1].Y - centers[2].Y) < Math.Abs(centers[1].X - centers[4].X) + Math.Abs(centers[1].Y - centers[4].Y));
+	}
+
+	/// <summary>A tree of 1,000 nodes the sizes of mindmap nodes, as mermaid lays out a mindmap, inside the render deadline.</summary>
+	[Test]
+	[NotInParallel]
+	[Category("Deadline")]
+	public void LaysOutAThousandNodeTreeInsideTheDefaultDeadline()
+	{
+		var draw = CoseRandom.Mulberry32(1000);
+		var nodes = Enumerable.Range(0, 1000).Select(_ => new CoseInputNode(40 + Math.Floor(draw() * 220), draw() < 0.8 ? 34 : 58)).ToArray();
+		var edges = Enumerable.Range(1, 999).Select(i => ((int)Math.Floor(draw() * i), i)).ToArray();
+		var stopwatch = Stopwatch.StartNew();
+		var centers = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
+		stopwatch.Stop();
+
+		Verify(() => centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
+		Verify(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value, $"{stopwatch.Elapsed}");
 	}
 
 	[Test]
@@ -225,6 +243,7 @@ public class CoseLayoutTests
 					{
 						Quality = parts[4] switch { "draft" => CoseQuality.Draft, "default" => CoseQuality.Default, _ => CoseQuality.Proof },
 						Randomize = parts[5] == "true",
+						NodePow = true,
 					};
 					current = new Recording(parts[1], long.Parse(parts[2], CultureInfo.InvariantCulture), int.Parse(parts[3], CultureInfo.InvariantCulture), options, [], [], 0, 0, [], [], null);
 					recordings.Add(current);

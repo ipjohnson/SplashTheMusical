@@ -76,12 +76,25 @@ internal static class CoseGeometry
 	/// </summary>
 	public static bool Intersection(CoseNode a, CoseNode b, Span<double> result)
 	{
-		var p1x = a.CenterX;
-		var p1y = a.CenterY;
-		var p2x = b.CenterX;
-		var p2y = b.CenterY;
+		// The fields are read once, because the loops of the spring embedder call this for every pair of near nodes.
+		var aX = a.X;
+		var aY = a.Y;
+		var aWidth = a.Width;
+		var aHeight = a.Height;
+		var bX = b.X;
+		var bY = b.Y;
+		var bWidth = b.Width;
+		var bHeight = b.Height;
+		var aRight = aX + aWidth;
+		var aBottom = aY + aHeight;
+		var bRight = bX + bWidth;
+		var bBottom = bY + bHeight;
+		var p1x = aX + aWidth / 2;
+		var p1y = aY + aHeight / 2;
+		var p2x = bX + bWidth / 2;
+		var p2y = bY + bHeight / 2;
 
-		if (Intersects(a, b))
+		if (!(aRight < bX) && !(aBottom < bY) && !(bRight < aX) && !(bBottom < aY))
 		{
 			result[0] = p1x;
 			result[1] = p1y;
@@ -90,22 +103,22 @@ internal static class CoseGeometry
 			return true;
 		}
 
-		var topLeftAx = a.X;
-		var topLeftAy = a.Y;
-		var topRightAx = a.Right;
-		var bottomLeftAx = a.X;
-		var bottomLeftAy = a.Bottom;
-		var bottomRightAx = a.Right;
-		var halfWidthA = a.Width / 2;
-		var halfHeightA = a.Height / 2;
-		var topLeftBx = b.X;
-		var topLeftBy = b.Y;
-		var topRightBx = b.Right;
-		var bottomLeftBx = b.X;
-		var bottomLeftBy = b.Bottom;
-		var bottomRightBx = b.Right;
-		var halfWidthB = b.Width / 2;
-		var halfHeightB = b.Height / 2;
+		var topLeftAx = aX;
+		var topLeftAy = aY;
+		var topRightAx = aRight;
+		var bottomLeftAx = aX;
+		var bottomLeftAy = aBottom;
+		var bottomRightAx = aRight;
+		var halfWidthA = aWidth / 2;
+		var halfHeightA = aHeight / 2;
+		var topLeftBx = bX;
+		var topLeftBy = bY;
+		var topRightBx = bRight;
+		var bottomLeftBx = bX;
+		var bottomLeftBy = bBottom;
+		var bottomRightBx = bRight;
+		var halfWidthB = bWidth / 2;
+		var halfHeightB = bHeight / 2;
 
 		var clipPointAFound = false;
 		var clipPointBFound = false;
@@ -152,8 +165,8 @@ internal static class CoseGeometry
 		}
 		else
 		{
-			var slopeA = a.Height / a.Width;
-			var slopeB = b.Height / b.Width;
+			var slopeA = aHeight / aWidth;
+			var slopeB = bHeight / bWidth;
 			var slopePrime = (p2y - p1y) / (p2x - p1x);
 			int cardinalDirectionA;
 			int cardinalDirectionB;

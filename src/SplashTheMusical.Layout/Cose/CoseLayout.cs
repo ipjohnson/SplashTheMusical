@@ -63,6 +63,10 @@ internal sealed class CoseLayout
 	private readonly CoseGraphManager _graphManager = new();
 	private readonly double[] _clip = new double[4];
 	private CoseTiling? _tiling;
+	// Marks of the nodes a surrounding update has processed, and of those in the current node's surrounding, in place
+	// of calculateRepulsionForceOfANode's sets.
+	private int _processedMark;
+	private int _surroundingMark;
 
 	// The constants getUserOptions sets from the options.
 	private readonly double _defaultEdgeLength;
@@ -88,8 +92,11 @@ internal sealed class CoseLayout
 	private double _totalDisplacementThreshold;
 	private double _repulsionRange;
 
-	// The FR grid: cells of nodes, column by column.
-	private List<CoseNode>[] _cells = [];
+	// The FR grid: cells of nodes, column by column, made on first use. Only the cells in _usedCells hold nodes, so a
+	// grid update clears those and not every cell of a wide layout.
+	private static readonly List<CoseNode> EmptyCell = [];
+	private List<CoseNode>?[] _cells = [];
+	private readonly List<int> _usedCells = [];
 	private int _gridColumns;
 	private int _gridRows;
 
@@ -873,9 +880,9 @@ internal sealed class CoseLayout
 				_coolingAdjuster = _coolingCycle / 3.0;
 			}
 
-			_coolingFactor = Math.Max(
-				_initialCoolingFactor - JsMath.Pow(_coolingCycle, JsMath.Log(100 * (_initialCoolingFactor - _finalTemperature)) / JsMath.Log(_maxCoolingCycle)) / 100 * _coolingAdjuster,
-				_finalTemperature);
+			var exponent = JsMath.Log(100 * (_initialCoolingFactor - _finalTemperature)) / JsMath.Log(_maxCoolingCycle);
+			var power = _options.NodePow ? JsMath.Pow(_coolingCycle, exponent) : Math.Pow(_coolingCycle, exponent);
+			_coolingFactor = Math.Max(_initialCoolingFactor - power / 100 * _coolingAdjuster, _finalTemperature);
 		}
 
 		if (_isTreeGrowing)
@@ -982,17 +989,20 @@ internal sealed class CoseLayout
 			UpdateGrid();
 		}
 
-		var processed = update ? new HashSet<CoseNode>() : null;
-		var surrounding = update ? new HashSet<CoseNode>() : null;
+		var processedMark = update ? ++_processedMark : 0;
 		foreach (var nodeA in nodes)
 		{
 			_check.Tick();
 			if (update)
 			{
-				UpdateSurrounding(nodeA, processed!, surrounding!);
-				processed!.Add(nodeA);
+				UpdateSurrounding(nodeA, processedMark);
+				nodeA.ProcessedMark = processedMark;
 			}
+		}
 
+		// The surroundings read positions and the forces move none, so computing them all first keeps every value.
+		foreach (var nodeA in nodes)
+		{
 			foreach (var nodeB in nodeA.Surrounding)
 			{
 				CalcRepulsionForce(nodeA, nodeB);
@@ -1002,9 +1012,9 @@ internal sealed class CoseLayout
 
 	// The part of FDLayout.calculateRepulsionForceOfANode that finds the nodes of the same graph whose boxes come within
 	// the repulsion range, in the cells around the node's, that have not found the node themselves.
-	private void UpdateSurrounding(CoseNode nodeA, HashSet<CoseNode> processed, HashSet<CoseNode> surrounding)
+	private void UpdateSurrounding(CoseNode nodeA, int processedMark)
 	{
-		surrounding.Clear();
+		var surroundingMark = ++_surroundingMark;
 		nodeA.Surrounding.Clear();
 		for (var i = nodeA.StartX - 1; i < nodeA.FinishX + 2; i++)
 		{
@@ -1017,7 +1027,7 @@ internal sealed class CoseLayout
 
 				foreach (var nodeB in Cell(i, j))
 				{
-					if (nodeA.Owner != nodeB.Owner || nodeA == nodeB || processed.Contains(nodeB) || surrounding.Contains(nodeB))
+					if (nodeA.Owner != nodeB.Owner || nodeA == nodeB || nodeB.ProcessedMark == processedMark || nodeB.SurroundingMark == surroundingMark)
 					{
 						continue;
 					}
@@ -1026,7 +1036,7 @@ internal sealed class CoseLayout
 					var distanceY = Math.Abs(nodeA.CenterY - nodeB.CenterY) - ((nodeA.Height / 2) + (nodeB.Height / 2));
 					if (distanceX <= _repulsionRange && distanceY <= _repulsionRange)
 					{
-						surrounding.Add(nodeB);
+						nodeB.SurroundingMark = surroundingMark;
 						nodeA.Surrounding.Add(nodeB);
 					}
 				}
@@ -1038,7 +1048,9 @@ internal sealed class CoseLayout
 	{
 		double repulsionForceX;
 		double repulsionForceY;
-		if (CoseGeometry.Intersects(nodeA, nodeB))
+		// Intersection tests the overlap as rectA.intersects does, and gives the clip points when there is none.
+		var clip = _clip.AsSpan();
+		if (CoseGeometry.Intersection(nodeA, nodeB, clip))
 		{
 			var (overlapX, overlapY) = CoseGeometry.SeparationAmount(nodeA, nodeB, _defaultEdgeLength / 2.0);
 			repulsionForceX = 2 * overlapX;
@@ -1051,8 +1063,6 @@ internal sealed class CoseLayout
 			return;
 		}
 
-		var clip = _clip.AsSpan();
-		CoseGeometry.Intersection(nodeA, nodeB, clip);
 		var distanceX = clip[2] - clip[0];
 		var distanceY = clip[3] - clip[1];
 		if (Math.Abs(distanceX) < MinRepulsionDist)
@@ -1151,24 +1161,18 @@ internal sealed class CoseLayout
 	private void UpdateGrid()
 	{
 		var root = _graphManager.Root;
+		foreach (var used in _usedCells)
+		{
+			_cells[used]!.Clear();
+		}
+
+		_usedCells.Clear();
 		_gridColumns = (int)Math.Ceiling((root.Right - root.Left) / _repulsionRange);
 		_gridRows = (int)Math.Ceiling((root.Bottom - root.Top) / _repulsionRange);
 		var cells = _gridColumns * _gridRows;
 		if (_cells.Length < cells)
 		{
-			var grown = new List<CoseNode>[cells];
-			_cells.CopyTo(grown, 0);
-			for (var i = _cells.Length; i < cells; i++)
-			{
-				grown[i] = [];
-			}
-
-			_cells = grown;
-		}
-
-		for (var i = 0; i < cells; i++)
-		{
-			_cells[i].Clear();
+			Array.Resize(ref _cells, cells);
 		}
 
 		foreach (var node in _graphManager.AllNodes())
@@ -1182,7 +1186,14 @@ internal sealed class CoseLayout
 			{
 				for (var j = startY; j <= finishY; j++)
 				{
-					Cell(i, j).Add(node);
+					var index = i * _gridRows + j;
+					var cell = _cells[index] ??= [];
+					if (cell.Count == 0)
+					{
+						_usedCells.Add(index);
+					}
+
+					cell.Add(node);
 				}
 			}
 
@@ -1193,7 +1204,7 @@ internal sealed class CoseLayout
 		}
 	}
 
-	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row];
+	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row] ?? EmptyCell;
 
 	private readonly record struct PrunedNode(CoseNode Node, CoseEdge Edge, CoseGraph Owner);
 }

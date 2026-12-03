@@ -1,4 +1,4 @@
-// Lays out generated graphs without compound nodes with cytoscape-cose-bilkent, as mermaid's cose-bilkent layout calls
+// Lays out generated graphs, with and without compound nodes, with cytoscape-cose-bilkent, as mermaid's cose-bilkent layout calls
 // it, and writes each node's position for CoseLayoutTests. It also writes V8's Math.log and Math.pow of the values
 // cose-base's cooling gives them and of a seeded sample, for JsMathTests. tools/oracle/README.md describes the files.
 //
@@ -11,8 +11,10 @@
 // Two inputs mermaid does not fix are set per case and written with it: layout-base's RandomSeed.seed, which mermaid
 // leaves to grow from 1 over every layout of a page, and Math.random, which cose-base calls when it places a pruned
 // tree node beside two or more free sides. The case's Math.random is mulberry32 from the case's random seed, so the
-// port can draw the same numbers. A graph with two or more nodes without edges is left out, because cose-base tiles
-// them in a compound node.
+// port can draw the same numbers. The compound cases nest nodes through cytoscape's parent, and with the isolated
+// cases they reach cose-base's tiling. Each node line holds the start cytoscape gives the node, which for a compound
+// node is the centre of its children, and its padding style. A layout cose-base throws on is written as an error line.
+// The Math.pow of these layouts is Node's V8's, which differs in the last bit from the Chromium the oracle runs.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
