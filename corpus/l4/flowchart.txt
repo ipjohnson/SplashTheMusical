@@ -934,3 +934,4 @@ flowchart/parser-subgraph-040	fail
 flowchart/parser-subgraph-041	pass
 flowchart/parser-subgraph-042	pass
 flowchart/parser-swimlanesdiagram-002	pass
+flowchart/stm-swimlane-layout-self-loop	n/a

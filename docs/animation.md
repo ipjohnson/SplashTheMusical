@@ -1,0 +1,519 @@
+# Animated diagrams
+
+The design for ipjohnson/SplashTheMusical#414. Nothing in it is built. Its [reversible decisions](#reversible-decisions)
+were taken without a user of the feature to ask, and each says what reversing it costs.
+
+An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
+animation. AgentDriver plays it in Flutter, where `flutter_svg` draws no CSS and no animation. mermaid.js draws the same
+source as the finished, still diagram.
+
+AgentDriver's first use is a request-flow diagram in a chat, which the person starts, pauses and steps through with a
+caption for each step. So steps are part of the model, and every output can be paused, sought and stepped by its host.
+
+## What a host and an author get
+
+- An author animates a diagram with one word, such as `animation: build`, and the diagram reveals itself in its
+  natural order, one step per position.
+- An author who wants a sequence writes a list of steps, each a set of actions that run together, with no times and
+  an optional label.
+- An author who wants exact control writes tracks: a target, a property, and keyframes or a span with times and
+  easing. Marks between the tracks give it steps.
+- `stm animate --expand` prints the tracks and marks any basic form becomes, so an author can start with a word and
+  edit the result.
+- Every form resolves to a list of steps, each with a begin, an end and a label, which a host shows as "Step 3 of 6"
+  with previous and next buttons.
+- A diagram starts paused and shows its final state until the host or the viewer plays it. It repeats only after Play,
+  and only when the source asks for it.
+- A viewer who asks for reduced motion can still step through the diagram. Each step shows its highlights and its end
+  state, with no motion.
+- The stylesheet output plays the animation with scoped CSS, and carries its steps in the SVG, so a browser host needs
+  no second document.
+- The attribute output gives a Flutter host a base SVG, one SVG per animated element and a JSON manifest with the
+  steps. A Dart player animates them through a controller the host drives. A host without the player draws the final
+  state.
+- A mistake in the block is a typed problem with its code, its place in the frontmatter and a suggestion. It drops
+  only the part it is in.
+- mermaid.js, GitHub and every other Mermaid renderer ignore the block and draw the final state.
+- A diagram type gets animation without code of its own, beyond saying what its natural order is.
+
+## Decision summary
+
+| Question | Decision |
+|---|---|
+| Where the animation is written | A top-level `animation:` key of the frontmatter |
+| How many syntaxes | Two, basic and advanced, which compile to one model |
+| How basic relates to advanced | Basic expands to advanced exactly, and `stm animate --expand` prints the expansion |
+| What the players read | Only the resolved model: tracks with absolute times, and steps with their labels |
+| What a host steps through | The resolved steps. Basic forms give them, and marks give them to tracks |
+| How a diagram starts | Paused, showing its final state, unless the host asks for autoplay |
+| Whether it repeats | Only when the source says `loop: true`, and only after Play |
+| What reduced motion does | Steps without motion: each step jumps to its end state with its highlights |
+| Which properties can be animated | Only those CSS and a Flutter `CustomPainter` both draw the same way |
+| How the browser plays it | Scoped `@keyframes` in the stylesheet output, with the steps in a `metadata` element |
+| How Flutter plays it | Static SVG layers and a JSON manifest, played by a Dart player through a controller the host drives |
+| Where the Dart player lives | In this repository, as a package. The buttons and the caption stay in the host |
+| How problems are reported | `DiagramAnimation.Problems` on the parsed document, each typed, and a copy in `RenderOptions.Diagnostics` |
+| What holds the two players to each other | `FrameAt(t)`, STM's still frame of the diagram at time `t`, and `FrameAtStep(n)` |
+| What mermaid.js draws | The final state |
+
+## What mermaid.js has today
+
+mermaid.js 12.3.0, the oracle's pin, animates flowchart edges in three ways. They are the only animation syntax
+Mermaid has. Nodes, sequence diagrams and the other types have none.
+
+| Source | What mermaid.js draws |
+|---|---|
+| `e1@{ animate: true }`, `e1@{ animation: fast }` or `slow` | The class `edge-animation-fast` or `edge-animation-slow` on the edge path, which the stylesheet animates with `@keyframes dash` (`edges.js`, lines 901 to 963 at the tag) |
+| A `classDef` with an `animation` declaration, as in `corpus/flowchart/docs-flowchart-089.mmd` | The declaration in the class's rule |
+| `e1@{ step: 1 }`, with `flowchart.stepDuration` and `flowchart.stepNumbers` | A dot moved along the edge with SMIL's `animateMotion`, a highlight while it moves, an optional badge with the number, and a `prefers-reduced-motion` rule (`rendering-util/rendering-elements/edgeStepAnimation.ts`) |
+
+STM parses and writes all three. `FlowchartParser.ApplyEdgeData` reads them into `FlowchartDocument`, and
+`FlowchartWriter` writes them back. STM draws none of them:
+
+- The edge path has no `edge-animation-*` class, so the `@keyframes dash` rules `MermaidStylesheet.Before` writes
+  match nothing.
+- `CssDeclaration` treats `animation` as a property only a theme sets, so the `classDef` loses it.
+- No renderer reads `FlowchartEdge.Step`, and `SvgValues` has no `animateMotion` or `animateTransform`.
+
+The corpus does not catch this. L4 rasterizes one frame, and mermaid.js parks the step dots at `scale(0)` until they
+move. The facts record no animation. Parity for these three is its own [rollout](#rollout) step.
+
+This design reads mermaid's three as basic actions: `step: N` is a `travel` in step `N`, and `animate` or `animation`
+is a `flow` for the whole cycle. The stylesheet output keeps drawing them as mermaid.js does, playing on load, because
+that is what mermaid.js draws.
+
+## Where the animation is written
+
+```yaml
+---
+title: Request path
+animation: build
+---
+flowchart LR
+  Client e1@--> API
+  API e2@--> Cache
+  Cache e3@-->|miss| DB
+```
+
+mermaid.js's `extractFrontMatter` keeps `title`, `displayMode` and `config` and drops every other key without an
+error. So mermaid.js draws the diagram above as if the block were not there. STM's `PreambleParser` drops other keys
+too today, and gets an `Animation` field on the document.
+
+A key under `config:` was not chosen, because mermaid.js validates the config and copies it into every diagram's
+settings. A key in `@{ }` was not chosen, because only flowchart nodes and edges have `@{ }`.
+
+## Basic syntax
+
+### Presets
+
+A preset is one word, or a map with `preset` and its options.
+
+| Preset | What it does |
+|---|---|
+| `build` | Starts empty and shows each element in the diagram's natural order. |
+| `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
+| `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
+| `pulse` | Shows the whole diagram and pulses each node's outline in natural order. |
+
+```yaml
+animation:
+  preset: trace
+  path: [Client, API, Cache, DB]
+  stepDuration: 0.6s
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `path` | A route through node ids. The preset runs only along the edges between consecutive nodes of the route. | The whole diagram |
+| `only` | Targets the preset is limited to. | The whole diagram |
+| `from` | The node natural order starts from. | The diagram's roots |
+| `stepDuration` | The time of one step. | `1s` |
+| `loop` | Whether the cycle repeats after Play. | `false` |
+| `hold` | The time the final state stays before a loop repeats. | One step |
+
+A preset's expansion keeps one step per position of the natural order. Each step's label is the default label of its
+actions, given under [step labels](#step-labels).
+
+### Natural order
+
+A preset's order comes from the document model, not the layout. So the expansion is the same under the dagre port and
+the layered engine, and `stm animate --expand` needs no layout.
+
+| Type | Natural order |
+|---|---|
+| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start from the first of them in declaration order. An edge comes in the step after its source. A subgraph or composite state comes with its first child. |
+| Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in source order, with its notes and activations. |
+| Gantt | Tasks by start, then in source order. Sections come with their first task. |
+| Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
+
+A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
+exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
+path in the order it happens, and breadth first would run a request and its response in one step.
+
+### Steps
+
+Steps give the order without times. Each step is a time slot, and its actions run together.
+
+```yaml
+animation:
+  stepDuration: 0.8s
+  steps:
+    - show: [Client]
+    - show: [API, e1]
+      travel: e1
+      label: POST /login
+    - highlight: Cache
+      travel: e2
+    - flow: [e3]
+```
+
+| Action | What it does |
+|---|---|
+| `show` | Fades the targets in. Targets that no `show` names are visible from the start. |
+| `hide` | Fades the targets out. |
+| `highlight` | Pulses the targets' outline, and keeps the outline raised until the next step begins. |
+| `travel` | Runs a dot along the target edges, with the edge highlighted from the step's begin until the next step begins. |
+| `flow` | Marches dashes along the target edges from this step to the end of the cycle. |
+
+A step may name `duration` to take more or less than `stepDuration`, and `label` to give its caption.
+
+A `travel` dot is visible only while it moves, and a highlight lasts until the next step begins. So the frame at a
+step's end shows the step's highlights and no dot, which is the still a viewer sees when stepping.
+
+### Step labels
+
+A step's label is its `label` when it has one. Otherwise it is the default label of its first action:
+
+| Action | Default label |
+|---|---|
+| `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none |
+| `travel` on a sequence message | The message's text |
+| `show`, `highlight` | The first target's label |
+| `hide`, `flow` | "Step n" |
+
+## Advanced syntax
+
+Tracks give exact control.
+
+```yaml
+animation:
+  duration: 6s
+  tracks:
+    - target: A
+      opacity:
+        - { at: 0s, value: 0 }
+        - { at: 0.5s, value: 1, ease: ease-out }
+    - id: request
+      target: e1
+      travel: { begin: A.end + 0.2s, dur: 1.2s, ease: linear, dot: { r: 5, fill: "#d33" } }
+    - target: class:hot
+      stroke:
+        - { at: request.end, value: "#d33" }
+        - { at: request.end + 1s, value: inherit }
+  marks:
+    - { at: A.end, label: Client ready }
+    - { at: request.end, label: Token issued }
+```
+
+### Properties
+
+| Property | Values | CSS | Flutter |
+|---|---|---|---|
+| `opacity` | 0 to 1 | `opacity` | `Opacity` on the element's layer |
+| `translate` | `[x, y]` in diagram units | `transform: translate()` | `Transform.translate` on the layer |
+| `scale` | A factor, about the element's centre | `transform: scale()` with `transform-origin` | `Transform.scale` on the layer |
+| `fill`, `stroke` | A colour as a site config's theme variable takes it, or `inherit` | `fill`, `stroke` | The element's shapes redrawn by the painter |
+| `stroke-width` | Diagram units | `stroke-width` | The painter |
+| `dash` | `{ pattern: [9, 5], offset: 0 }` | `stroke-dasharray`, `stroke-dashoffset` | The painter dashes the edge path |
+| `travel` | A span with `dot` or `highlight` | `offset-path` and `offset-distance` on the dot, `stroke-dashoffset` on the highlight | `PathMetric.getTangentForOffset` |
+
+A property is added only when both players can draw it, and `FrameAt` with it.
+
+### Times
+
+`at`, `begin` and `dur` take seconds, `0.5s`, or milliseconds, `500ms`. `at` and `begin` also take a reference to a
+track's `begin` or `end`, plus or minus a time, as SMIL's `begin` does. A track without an `id` is referenced by its
+target, such as `A.end`, when it is the only track on that target. STM resolves every reference to an absolute time and
+refuses a cycle.
+
+`ease` is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out` or `cubic-bezier(x1, y1, x2, y2)`. Both players
+have each of these.
+
+### Marks
+
+A mark ends a step at its `at`, which takes the same times and references as a track. The first step runs from 0 to the
+first mark, and each later step from the mark before it. The time after the last mark is a last step, labelled
+"Step n", when a track still runs in it. `label` is the step's caption, and `from` and `to` name its edge's ends for a
+host's caption.
+
+A document of tracks without marks has one step, the whole cycle, so it can be played and paused but not stepped.
+
+### Targets
+
+| Target | Meaning |
+|---|---|
+| A source id, such as `A` or `e1` | That node, edge, participant or entry |
+| `class:<name>` | Every element with that class, by `classDef` and `class` or by `:::` |
+| `nodes`, `edges` | Every node, or every edge |
+| `msg:<n>` | The `n`th message of a sequence diagram, from 1 |
+| `A-->B` | The edges from `A` to `B`, for edges that have no id |
+
+### Mixing the two
+
+A document may have a preset or steps and tracks together. STM expands the basic form first and applies the tracks
+after it. A track replaces what the basic form gave on the same target and property. The steps are the basic form's,
+unless the document has marks, which replace them.
+
+## The resolved model
+
+Every form resolves to one model, which the players read and which the parsed document holds as `DiagramAnimation`:
+
+```csharp
+public sealed record DiagramAnimation                       // MermaidDocument.Animation, null without a block
+{
+	public TimeSpan Duration { get; }
+	public bool Loop { get; }
+	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
+	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
+	public IReadOnlyList<AnimationProblem> Problems { get; }
+}
+
+public sealed record AnimationStep(TimeSpan Begin, TimeSpan End, string Label, string? From, string? To);
+```
+
+`From` and `To` are the source ids of the ends of the step's first `travel`, or of a mark's `from` and `to`.
+
+`stm animate --expand <file>` prints the source with its basic form replaced by the tracks and marks it expands to, in
+the same YAML. `stm animate --resolve <file>` prints the resolved model: the tracks with absolute times and the rendered
+element ids each target names, and the steps with their begin, end, label, `from` and `to`. The expansion is a pure
+function of the document, so two runs on one source print the same text.
+
+## Problems
+
+STM checks the block when it parses the document, because every target is a source id, a class or a message number.
+So an author or an agent sees each problem on `Parse`, before anything is drawn, and the same text gives the same
+problems under every layout engine and output.
+
+```csharp
+public readonly record struct AnimationProblem(
+	AnimationProblemCode Code,
+	DiagnosticSeverity Severity,
+	string Message,
+	int Line, int Column, int Length,     // the span in the frontmatter
+	string? Path,                         // the place in the block, such as "tracks[2].travel.begin"
+	string? Suggestion);                  // "e2", when one id is close to the unknown one
+```
+
+| Code | Severity | Cause | What is dropped |
+|---|---|---|---|
+| `UnknownTarget` | Error | A target names nothing | The track, or the action |
+| `UnknownReference` | Error | `at` or `begin` names no track | The track or the mark |
+| `ReferenceCycle` | Error | References that depend on each other | Every track in the cycle |
+| `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
+| `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
+| `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a pie chart | The option |
+| `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time | The earlier track, from the overlap on |
+| `LimitExceeded` | Error | Past a limit of `ResourceLimits` on tracks, keyframes or the cycle's length | The whole block, so the diagram is still |
+
+These rules keep the problems few:
+
+- A problem drops only the part it is in, and the rest plays.
+- A reference to a part a problem dropped is not reported again.
+- There are two severities. Error means something was dropped. Warning means STM chose for the author.
+- What the design means to happen is never a problem. A track that replaces what a preset gave is the mixing rule,
+  not an overlap, and an element no track names stays visible.
+- A suggestion is given only when one id is close, as a compiler suggests a name.
+- Each code's message says what to write instead, and the JSON Schema of the block finds the same shapes in an editor.
+
+`RenderOptions.Animation` and `MermaidOptions.Animation` take an `AnimationOptions`, modelled on `StrictStyling`:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `Enabled` | `true` | `false` draws the final state and writes no animation. |
+| `Autoplay` | `false` | `true` plays the animation on load. The browser output then needs no host to move. |
+| `OnProblem` | `Drop` | `Drop` draws what is valid and adds each problem to `RenderOptions.Diagnostics` with its code. `Refuse` throws `MermaidParseException` on the first Error, for a pipeline that should fix the source before it ships. |
+
+`stm animate --check <file>` prints each problem as a compiler does,
+`flow.mmd:4:15: error STM-A001: unknown target 'e7' (did you mean 'e2'?)`, and exits with 1 on an Error. `--json`
+prints the fields of `AnimationProblem`, for an agent.
+
+No value from the block reaches a stylesheet as text. The CSS writer builds every rule from the typed model, as
+`CssDeclaration` requires, and colours pass `SchemeColor.Parse`.
+
+## Playing, pausing and stepping
+
+A host with controls plays, pauses, seeks and steps the same way in both outputs:
+
+- The diagram starts paused at its final state, so a reader who never presses Play sees the whole diagram, and a chat
+  with several diagrams has none moving on its own. A host that wants the first frame instead seeks to 0 when it shows
+  the diagram, so no option is needed for it.
+- Play seeks to 0 and plays. A `loop` diagram repeats after it, waiting `hold` at its end.
+- Next and previous seek to the end of the next or the previous step, and pause.
+- With reduced motion, Play and next and previous jump from step end to step end with no motion between, holding each
+  step for its duration while playing.
+
+`FrameAtStep(n)` is `FrameAt(Steps[n].End)`, the still a viewer sees at step `n`. It serves reduced motion, and a host
+that exports or prints a flow as a series of stills.
+
+## The stylesheet output
+
+STM writes one scoped `@keyframes` rule per animated element and property, and the element gets the animation through
+a class of its own, as `FlowchartStyles.ElementRules` keys `stm-style-N`. CSS cannot chain one animation's start to
+another's end, so each element's start is folded into its keyframes. Every animation has the cycle's length, and its
+keyframe percentages place its changes in the cycle. A `travel` dot is a `circle` with `offset-path` set to the edge's
+path and `offset-distance` animated from 0% to 100%.
+
+Without `Autoplay`, every animation is written with `animation-play-state: paused`, a delay of minus the cycle's
+length and `animation-fill-mode: both`, so the browser draws the final state. Each runs one iteration. With `Autoplay`
+and `loop`, they run without end.
+
+The SVG carries its steps in a `metadata` element with the class `stm-animation`, holding the manifest's `duration`,
+`loop`, `hold`, `steps` and `names` as JSON. A browser host reads it and drives the animations through the Web
+Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` and `currentTime`. It loops by seeking to 0
+when the last animation finishes.
+
+A `prefers-reduced-motion: reduce` rule hides every `travel` dot and keeps the animations paused, so the browser draws
+the final state and a host's seeks still land on each step's end.
+
+`CssDeclaration` gets `offset-path`, `offset-distance`, `transform-origin` and typed `animation-*` properties, made only
+by the animation writer. `SvgValues` gets `metadata`.
+
+## The attribute output and the Flutter player
+
+### What STM writes
+
+`Mermaid.RenderAnimated` with `SvgOutput.Attributes` returns an `AnimatedSvg`, which holds three things as separate
+strings, so a host can cache the SVGs and send the manifest alone.
+
+- `Base`, an SVG with every element the animation does not touch.
+- `Layers`, one SVG per animated element by id, with the base's `viewBox` and size, holding only that element.
+- `Manifest`, a JSON document.
+
+`AnimatedSvg.WriteBundle` writes all three as one JSON document, the manifest with each layer's SVG inlined under
+`svgText`, for a host that gets one document over the wire.
+
+The base and the layers drawn on top of each other in manifest order are the final state, the same as the still
+attribute output.
+
+### The manifest
+
+```json
+{
+  "version": 1,
+  "viewBox": [0, 0, 420, 120],
+  "duration": 4.2,
+  "loop": false,
+  "hold": 0.8,
+  "steps": [
+    { "begin": 0, "end": 0.8, "label": "Client", "from": null, "to": null },
+    { "begin": 0.8, "end": 1.6, "label": "POST /login", "from": "Client", "to": "API" }
+  ],
+  "names": { "Client": "Client", "API": "Auth API", "e1": "POST /login" },
+  "layers": [
+    { "id": "Client", "svg": "layer-0.svg" },
+    { "id": "API", "svg": "layer-1.svg" },
+    { "id": "e1", "svg": "layer-2.svg", "path": "M164,34.5L200,34.5", "stroke": "#333333", "strokeWidth": 2 }
+  ],
+  "tracks": [
+    { "layer": "Client", "property": "opacity",
+      "keys": [ { "t": 0, "v": 0 }, { "t": 0.4, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e1", "property": "travel", "begin": 0.8, "dur": 0.8, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#333333" }, "highlight": { "width": 4, "opacity": 0.6, "until": 1.6 } }
+  ]
+}
+```
+
+- Times are seconds from the start of the cycle, already resolved.
+- `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id the steps name, so a host can write a caption
+  such as "Step 2 of 6: Client → Auth API · POST /login".
+- `ease` is always the four numbers of a cubic Bézier, so the player has one easing function.
+- A layer that `flow`, `travel`, `dash`, `fill`, `stroke` or `stroke-width` animates carries the data the painter
+  needs: its path in diagram coordinates and its resolved paint.
+- Colours are `#rrggbb` or `#rrggbbaa`.
+
+### The Dart player
+
+The player is a package in this repository. It draws the diagram and nothing else. The buttons and the caption are the
+host's, in the host's own look.
+
+The host drives it through a controller, which it passes in or reads from the player:
+
+| Member | Meaning |
+|---|---|
+| `play()`, `pause()` | Start from 0 or resume, and stop |
+| `seek(t)` | Show the frame at `t`, paused |
+| `nextStep()`, `previousStep()` | Seek to the end of the next or the previous step |
+| `currentStep` | A listenable index into `steps`, for the caption and the buttons |
+| `isPlaying` | A listenable flag, for the Play and Pause button |
+| `steps`, `names` | The manifest's, for the caption |
+
+The player starts paused at the final state unless the host asks for autoplay.
+
+- It draws a `Stack` of `SvgPicture` widgets, the base first and the layers in manifest order, each in a `FittedBox`
+  of the `viewBox`.
+- The controller's `AnimationController` of the cycle's length drives each layer's `Opacity` and `Transform` from its
+  tracks.
+- A layer with a paint, dash or travel track is drawn by a `CustomPainter` instead of its `SvgPicture` while the track
+  runs. The painter parses the layer's path with `path_parsing`, which `flutter_svg` already depends on. It dashes the
+  path with its offset, and places the dot with `PathMetric.getTangentForOffset`.
+- With `MediaQuery.disableAnimations` set, the controller steps with no motion, as [playing, pausing and
+  stepping](#playing-pausing-and-stepping) says.
+
+AgentDriver builds its Flutter and React control bars against the controller first, and proposes moving them here
+once they are settled. Its spike read the geometry from the attribute SVG's `data-id`, `data-from` and `data-to`. The
+manifest replaces that.
+
+## Testing
+
+`FrameAt(t)` writes the attribute SVG of the diagram at time `t` of the cycle, still, with each track's value at `t`.
+It is the reference both players are held to.
+
+- **Browser:** a script in `tools/oracle` loads the stylesheet output in Chromium, pauses every animation and seeks it
+  to sampled times through the Web Animations API, and compares each raster with `FrameAt(t)`'s at 0.99, as
+  `same-picture.mjs` compares the two outputs today. It also steps with the `metadata` element's steps, and holds each
+  step to `FrameAtStep(n)`, with and without reduced motion.
+- **Flutter:** the probe in `tools/flutter-svg-probe` drives the player's controller. A paused player sought to `t`
+  draws `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. It runs again
+  with `disableAnimations` set.
+- **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
+  relative times and marks, and each problem code. `FrameAt` of the cycle's end is the still attribute output, byte
+  for byte.
+
+## Rejected
+
+| Option | Why not |
+|---|---|
+| Lottie | It plays in Flutter and in browsers, but text would become glyph outlines and it needs a second renderer of every diagram. |
+| Every frame rendered by STM | Too slow for motion at 60 frames a second. `FrameAtStep` still serves a host that wants a still per step. |
+| STM-only keys in `@{ }` | Only flowcharts have `@{ }`, and mermaid.js would have to ignore them. |
+| SMIL in the stylesheet output | `flutter_svg` draws it no more than CSS, and the Web Animations API seeks CSS animations. mermaid's own step dots stay SMIL for parity. |
+| Problems only as `RenderOptions.Diagnostics` messages | A host or an agent would match message text, and would see them only after a render. |
+| Reduced motion as the final state alone | It removes the walk-through, which is the reason to animate a request flow. |
+| Playing on load by default | A chat with several diagrams that start moving on their own is distracting. |
+| The control bar in the player | Each host draws its controls in its own look. |
+
+## Reversible decisions
+
+Each of these changes only an expansion or a host's default, so reversing it changes no syntax an author wrote.
+
+| Question | Decision | Why | To reverse it |
+|---|---|---|---|
+| Whether `build` shows a sequence diagram's participants at the start or each with its first message | At the start, as no step | A step of only participants carries no message, and the lifelines frame what follows | Change the sequence expansion and its tests |
+| Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `pulse`, source edge order for `trace` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
+| Whether `RenderAnimated` returns separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
+| Whether a paused diagram shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
+
+## Rollout
+
+Each step says what a person sees when it is done.
+
+| Step | When it is done | Size |
+|---|---|---|
+| mermaid.js parity | A flowchart with `animate`, `animation`, a `classDef` animation or `step` plays in a browser as in mermaid.js, and the oracle's facts record the animation so a difference fails. | m |
+| The model | STM parses the `animation:` block into `DiagramAnimation` with its steps, labels and problems, `stm animate --expand`, `--resolve` and `--check` print it, and `AnimationOptions` drops or refuses. | m |
+| The stylesheet output | Every preset, step and track plays in a browser on a flowchart and a sequence diagram, starts paused at the final state, and carries its steps in `metadata`. | m |
+| `FrameAt` and the layered output | A host gets the base SVG, the layers and the manifest with its steps, and `FrameAt(t)` and `FrameAtStep(n)` give the stills. | m |
+| The Dart player | AgentDriver plays the manifest of a flowchart and a sequence diagram through the controller. | m |
+| Host controls | A host pauses, resumes, steps forward and back, and shows each step's caption, in the browser and in Flutter, with and without reduced motion. | s |
+| The checks | CI fails when the browser or the Flutter player draws a sampled time or a step other than `FrameAt(t)` or `FrameAtStep(n)`. | s each |
+| Other types | Each type STM draws gets its natural order, its targets and its step labels. | s each |

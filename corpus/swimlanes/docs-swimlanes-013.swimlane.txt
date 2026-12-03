@@ -1,0 +1,50 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 74df22ac9f981a34
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Engineering		group			8
+node	Product		group			8
+node	Support		group			8
+node	classify	Support		192	192	15
+node	respond	Support		152	66	15
+node	prioritize	Product		152	45	15
+node	implement	Engineering		152	45	15
+node	edge-label-classify-respond-L_classify_respond_0	Support	edge-label,dummy	22.84375	21
+node	edge-label-classify-prioritize-L_classify_prioritize_0	Product	edge-label,dummy	17.90625	21
+edge	L_classify_respond_0	classify	respond		edge-label-classify-respond-L_classify_respond_0
+edge	L_classify_prioritize_0	classify	prioritize		edge-label-classify-prioritize-L_classify_prioritize_0
+edge	L_prioritize_implement_0	prioritize	implement
+edge	L_implement_respond_0	implement	respond
+edge	L_classify_respond_0-to-label	classify	edge-label-classify-respond-L_classify_respond_0	layout-only
+edge	L_classify_respond_0-from-label	edge-label-classify-respond-L_classify_respond_0	respond	layout-only
+edge	L_classify_prioritize_0-to-label	classify	edge-label-classify-prioritize-L_classify_prioritize_0	layout-only
+edge	L_classify_prioritize_0-from-label	edge-label-classify-prioritize-L_classify_prioritize_0	prioritize	layout-only
+placed	Engineering	202.0770474137931	609.0859375	616.1540948275863	218.453125
+placed	Product	202.0770474137931	322.54296875	616.1540948275863	354.6328125
+placed	Support	202.0770474137931	6.61328125	616.1540948275863	277.2265625
+placed	classify	36	0	192	192
+placed	respond	424.1540948275862	0	152	66
+placed	prioritize	36	339.90625	152	45
+placed	implement	36	659.8125	152	45
+placed	edge-label-classify-respond-L_classify_respond_0	288.73221982758616	0	22.84375	21
+placed	edge-label-classify-prioritize-L_classify_prioritize_0	36	204.953125	17.90625	21
+route	L_classify_respond_0	132,0 348.1540948275862,0
+route	L_classify_prioritize_0	36,96 36,317.40625
+route	L_prioritize_implement_0	36,362.40625 36,637.3125
+route	L_implement_respond_0	112,659.8125 112,659.8125 424.1540948275862,659.8125 424.1540948275862,33 424.1540948275862,33
+result
+place	Engineering	202.0770474137931	609.0859375	616.1540948275863	218.453125
+place	Product	202.0770474137931	322.54296875	616.1540948275863	354.6328125
+place	Support	202.0770474137931	6.61328125	616.1540948275863	277.2265625
+place	classify	36	0	192	192
+place	respond	424.1540948275862	0	152	66
+place	prioritize	36	339.90625	152	45
+place	implement	36	659.8125	152	45
+place	edge-label-classify-respond-L_classify_respond_0	240.0770474137931	0	22.84375	21
+place	edge-label-classify-prioritize-L_classify_prioritize_0	36	206.703125	17.90625	21

@@ -68,3 +68,6 @@ swimlanes/parser-swimlanesdiagram-003	fail
 swimlanes/parser-swimlanesdiagram-004	fail
 swimlanes/parser-swimlanesdiagram-005	fail
 swimlanes/parser-swimlanesdiagram-006	fail
+swimlanes/stm-self-loop-dagre	pass
+swimlanes/stm-self-loop-on-lane	n/a
+swimlanes/stm-self-loop	n/a
