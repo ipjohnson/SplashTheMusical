@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a3edc45102efa500
+accept	yes
+drawn	yes
+icon-text	a	Text ♥ & x
+icon-text	c	say "hi" \
+label	A
+label	B
+service	a	A
+service	b	B
+service	c
+type	architecture

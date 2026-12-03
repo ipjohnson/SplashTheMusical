@@ -424,6 +424,10 @@ and its value converter, and `populate` of `packages/mermaid/src/diagrams/treema
 `utils.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Architecture` ports `packages/parser/src/language/architecture`: the grammar of
+`architecture.langium` and `arch.langium` and the value converter, the checks of
+`packages/mermaid/src/diagrams/architecture/architectureDb.ts`, and the element ids `architectureRenderer.ts` gives
+cytoscape.
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 
