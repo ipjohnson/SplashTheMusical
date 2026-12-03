@@ -4,7 +4,7 @@
 #   tools/upstream/bump.sh <version>        mise run upstream-bump <version>
 #
 # It records the corpus and the conformance results, installs mermaid <version> in tools/oracle, re-extracts the
-# corpus from the tag mermaid@<version>, rewrites the oracle files, colors.txt, curves.txt, markers.txt,
+# corpus from the tag mermaid@<version>, rewrites the oracle files, colors.txt, curves.txt, markers.txt, treemaps.txt,
 # venn-layouts.txt, MermaidConfig, MermaidCompatibility and docs/api/SplashTheMusical.txt, runs the conformance tests
 # again, rewrites the per-type outcomes of corpus/l4, and writes .artifacts/upstream/after/upstream-delta.md. Failing
 # conformance tests do not stop it, because the report lists them. The checkouts of both tags are kept in
@@ -58,6 +58,7 @@ node tools/corpus/corpus.mjs "$work/mermaid@$version"
 node tools/oracle/facts.mjs corpus corpus .artifacts/corpus/svg
 node tools/oracle/colors.mjs corpus/colors.txt
 node tools/oracle/curves.mjs corpus/curves.txt corpus/markers.txt
+node tools/oracle/treemaps.mjs corpus corpus/treemaps.txt
 node tools/oracle/venn.mjs corpus corpus/venn-layouts.txt
 dotnet run --project tools/SplashTheMusical.Upstream -- config "$work/mermaid@$version"
 dotnet run --project tools/SplashTheMusical.Upstream -- compatibility

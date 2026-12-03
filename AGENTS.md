@@ -23,6 +23,7 @@ mise run oracle-roundtrip  # fail when mermaid.js reads STM's written text of a 
 mise run oracle-explore [seed]  # the random documents of another seed through the oracle, refusals listed in .artifacts/oracle-explore/report.md
 mise run colors            # rewrite corpus/colors.txt, khroma's results on mermaid's theme colours
 mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d3-shape's curves and mermaid's edge paths and markers
+mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
@@ -83,7 +84,8 @@ describes the process.
 `SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.Layout.Sugiyama` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
 packs them, fails when one is missing, and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from
-them alone and runs. The sample renders a flowchart with `layout: sugiyama`. Pushing a
+them alone and runs. The sample renders a flowchart with `layout: sugiyama`, and runs the README's snippets of
+cancellation and limits, of `SvgOutput.Attributes` and of STM's own looks. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
 trusted publishing as the nuget.org user in the repository variable `NUGET_USER`. Raise the version before each release,
 because nuget.org refuses a version it has.
@@ -485,6 +487,14 @@ order through `JsObject`, and V8's `Math` through `JsMath`. venn.js starts its l
 `mise run venn` runs `tools/oracle/venn.mjs`, which writes venn.js's results on the renderer's inputs of every accepted
 venn case, and of documents of four to six sets, to `corpus/venn-layouts.txt` with `Math.random` seeded.
 `VennLayoutTests` in `tests/SplashTheMusical.Conformance` compares the port with it within 0.01.
+
+`src/SplashTheMusical.Layout/Treemaps` ports d3-hierarchy 3.1.3's treemap for the treemap diagram. A caller builds
+`TreemapNode`s with their own values, and `Treemap.Sum`, `Treemap.SortByValue` with mermaid's comparator through
+`JsSort`, and `Treemap.Layout` with `treemapSquarify` and a `TreemapPadding` set each node's value and rectangle as
+mermaid's renderer gets them. `Treemap.Descendants` and `Treemap.Leaves` give d3's orders. `mise run treemaps` writes
+`corpus/treemaps.txt` with `tools/oracle/treemaps.mjs`, which reads each source through mermaid's parser and db and
+runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTests` in
+`tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a

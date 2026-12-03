@@ -96,6 +96,13 @@ run = [
   "node tools/oracle/curves.mjs corpus/curves.txt corpus/markers.txt",
 ]
 
+[tasks.treemaps]
+description = "Write corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/treemaps.mjs corpus corpus/treemaps.txt",
+]
+
 [tasks.venn]
 description = "Write corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the corpus's venn cases"
 run = [
