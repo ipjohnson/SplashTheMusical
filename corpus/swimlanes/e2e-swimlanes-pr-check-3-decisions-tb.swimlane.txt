@@ -1,0 +1,75 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 10bc51fb1bbe83ff
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Dep4		group			8
+node	Dep3		group			8
+node	Dep2		group			8
+node	Dep1		group			8
+node	Start	Dep1		152	45	15
+node	Process1	Dep2		152	45	15
+node	Decision1	Dep2		152	45	15
+node	Process2	Dep2		152	45	15
+node	Process5	Dep2		152	45	15
+node	Process3	Dep3		152	45	15
+node	Decision2	Dep3		152	45	15
+node	Process4	Dep4		152	45	15
+node	Process6	Dep4		152	45	15
+node	Finish	Dep4		152	45	15
+edge	L_Start_Process1_0	Start	Process1
+edge	L_Process1_Decision1_0	Process1	Decision1
+edge	L_Decision1_Process2_0	Decision1	Process2
+edge	L_Process2_Decision2_0	Process2	Decision2
+edge	L_Decision1_Process3_0	Decision1	Process3
+edge	L_Process3_Process4_0	Process3	Process4
+edge	L_Process4_Decision2_0	Process4	Decision2
+edge	L_Decision2_Process6_0	Decision2	Process6
+edge	L_Decision2_Process5_0	Decision2	Process5
+edge	L_Process6_Finish_0	Process6	Finish
+edge	L_Process5_Finish_0	Process5	Finish
+placed	Dep4	788.1333333333333	722.25	1748.2666666666667	184.5
+placed	Dep3	788.1333333333333	504	1748.2666666666667	252
+placed	Dep2	788.1333333333333	252	1748.2666666666667	252
+placed	Dep1	788.1333333333333	33.75	1748.2666666666667	184.5
+placed	Start	36	0	152	45
+placed	Process1	36	252	152	45
+placed	Decision1	549.4222222222222	252	152	45
+placed	Process2	1062.8444444444444	252	152	45
+placed	Process5	1576.2666666666667	252	152	45
+placed	Process3	549.4222222222222	504	152	45
+placed	Decision2	1062.8444444444444	504	152	45
+placed	Process4	549.4222222222222	756	152	45
+placed	Process6	1062.8444444444444	756	152	45
+placed	Finish	1576.2666666666667	756	152	45
+route	L_Start_Process1_0	36,22.5 36,229.5
+route	L_Process1_Decision1_0	112,252 473.4222222222222,252
+route	L_Decision1_Process2_0	625.4222222222222,252 986.8444444444444,252
+route	L_Process2_Decision2_0	1062.8444444444444,274.5 1062.8444444444444,481.5
+route	L_Decision1_Process3_0	549.4222222222222,274.5 549.4222222222222,481.5
+route	L_Process3_Process4_0	549.4222222222222,526.5 549.4222222222222,733.5
+route	L_Process4_Decision2_0	625.4222222222222,756 625.4222222222222,756 692.9777777777778,756 692.9777777777778,504 986.8444444444444,504 986.8444444444444,504
+route	L_Decision2_Process6_0	1062.8444444444444,526.5 1062.8444444444444,733.5
+route	L_Decision2_Process5_0	1138.8444444444444,504 1138.8444444444444,504 1206.4,504 1206.4,252 1500.2666666666667,252 1500.2666666666667,252
+route	L_Process6_Finish_0	1138.8444444444444,756 1500.2666666666667,756
+route	L_Process5_Finish_0	1576.2666666666667,274.5 1576.2666666666667,733.5
+result
+place	Dep4	788.1333333333333	722.25	1748.2666666666667	184.5
+place	Dep3	788.1333333333333	504	1748.2666666666667	252
+place	Dep2	788.1333333333333	252	1748.2666666666667	252
+place	Dep1	788.1333333333333	33.75	1748.2666666666667	184.5
+place	Start	36	0	152	45
+place	Process1	36	252	152	45
+place	Decision1	549.4222222222222	252	152	45
+place	Process2	1062.8444444444444	252	152	45
+place	Process5	1576.2666666666667	252	152	45
+place	Process3	549.4222222222222	504	152	45
+place	Decision2	1062.8444444444444	504	152	45
+place	Process4	549.4222222222222	756	152	45
+place	Process6	1062.8444444444444	756	152	45
+place	Finish	1576.2666666666667	756	152	45

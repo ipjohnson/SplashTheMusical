@@ -26,6 +26,8 @@ mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
+mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
+mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt, cytoscape-fcose's spectral layouts of the architecture graphs
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -472,6 +474,23 @@ what the engine gave without the ELK renderer's changes. The built-in engines ne
 `HostLayoutEngineTests` covers it with `GridLayoutEngine`, an engine of the tests that places nodes on a grid.
 `FlowchartElkOutputTests` and `LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
 
+`src/SplashTheMusical.Layout/Swimlane` ports mermaid 12.3.0's swimlane layout. `SwimlaneLayout.Place` takes the
+`SwimlaneGraph` `runSwimlaneLayoutCore` reads, with the default lane and the edge label nodes added and every node
+measured, and gives every node, group and lane its box: the Sugiyama phases of `SwimlaneLayering`,
+`SwimlaneMultitree`, `SwimlaneOrdering` and `SwimlaneCoordinates`, the write-back, and the LR, RL or BT transform of
+`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII.
+`SwimlaneLayout.Run` also routes the edges top to bottom with `SwimlaneRouter`, before the transform, and after it moves
+each route's ends onto its nodes' faces and anchors the edge labels on the routes. `SwimlaneRouter` keeps only the router's choice of faces, its sibling side split
+and its port spreading. The rest of the orthogonal router and the edge cleanup passes of `postProcessSwimlaneLayout`
+are not ported, and the cases they change are L3 entries of `corpus/ledger/swimlanes.txt`. `SwimlaneTitleBands.Apply`,
+its last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in
+`<name>.swimlane.txt`, and `SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the
+transform, and every node and lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
+`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts. `FlowchartModule.Layout` draws the
+`layout` `swimlane` through `SwimlaneDrawing` in `src/SplashTheMusical/Diagrams/Swimlane`, which adds the default lane
+and the edge label nodes to the flowchart's layout data, runs `SwimlaneLayout.Run`, and draws each lane with its title
+band as `clusters/swimlane.js` does. `SwimlaneDrawingTests` in `tests/SplashTheMusical.Tests/Diagrams/Swimlane` covers it.
+
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`
@@ -497,6 +516,19 @@ mermaid's renderer gets them. `Treemap.Descendants` and `Treemap.Leaves` give d3
 runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTests` in
 `tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
 
+`src/SplashTheMusical.Layout/Cose` ports cytoscape-cose-bilkent 4.1.0 with cose-base 1.0.3 and layout-base 1.0.2, the
+layout mindmap gets by default, on graphs without compound nodes. `CoseLayout.Run` takes `CoseInputNode`s, edges as
+index pairs, `CoseOptions`, whose `Mermaid` is what mermaid passes, and a `CoseRandom`, and returns each node's centre.
+`CoseGraph.cs` holds layout-base's graph model and `CoseGeometry` its `IGeometry` functions. A `CoseRandom` holds
+layout-base's `RandomSeed.seed`, which a layout moves on and mermaid never resets, and the stand-in for `Math.random`,
+which cose-base calls when it puts back a pruned tree node. With tiling on, a graph with two or more nodes without
+edges throws `NotSupportedException`, because cose-base tiles them in a compound node. The arithmetic keeps the
+JavaScript's order, and `Math.sin`, `Math.cos`, `Math.log` and `Math.pow` go through `JsMath`, whose `Pow` keeps
+V8's change to fdlibm's last step. `mise run cose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Cose` with
+`tools/oracle/cose-fixture.mjs`, which runs cytoscape-cose-bilkent headless as mermaid configures it. `CoseLayoutTests`
+holds every position to it within 0.01, with the seed each layout ends on and its `Math.random` calls, and
+`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits.
+
 `src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
 `SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts
 with `JsSort`, and throws `SankeyException` with d3-sankey's message on a circular link. `SankeyCorpusTests` in
@@ -504,6 +536,18 @@ with `JsSort`, and throws `SankeyException` with d3-sankey's message on a circul
 the node and flow boxes with the oracle's within 0.01. `SankeyLayoutTests` in `tests/SplashTheMusical.Tests/Layout`
 compares every value with d3-sankey's own layouts in `Fixtures/Sankey/layouts.txt`, which `mise run sankey-fixture`
 rewrites from the oracle's d3-sankey.
+
+`src/SplashTheMusical.Layout/Fcose` ports the spectral layout of cytoscape-fcose 2.2.0, with layout-base 2.0.1's
+`Matrix` and `SVD`, the start fcose gives its spring embedder when `randomize` is true. `FcoseSpectral.Run` takes a
+`FcoseGraph` of `FcoseNode`s and `FcoseEdge`s in cytoscape's orders, `FcoseSpectralOptions`, whose `Mermaid` is what
+mermaid's architecture renderer passes, and the `Math.random`, which `FcoseSpectral.MermaidRandom` gives from the
+config's `seed` as mermaid's `withSeededRandom` does. It returns the position of each node of fcose's `nodeIndexes`,
+its dummy nodes included, and throws `FcoseException` with V8's message where fcose's JavaScript throws, such as on a
+group whose id is a key of `Object.prototype`. The arithmetic keeps the JavaScript's order and gives fcose's values to
+the bit. `mise run fcose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt` with
+`tools/oracle/fcose-fixture.mjs`, which builds the cytoscape graph of every accepted architecture case and of generated
+sources from mermaid's parser and db as the renderer does, and runs fcose's own `spectralLayout` on it.
+`FcoseSpectralTests` holds every position to it within 0.01, with the number of `Math.random` calls.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a

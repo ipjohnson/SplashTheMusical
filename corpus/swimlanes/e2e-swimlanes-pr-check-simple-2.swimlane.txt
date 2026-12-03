@@ -1,0 +1,52 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source faeec586d33dcf74
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	lane2		group			8
+node	lane1		group			8
+node	B	lane1		152	45	15
+node	A	lane1		152	45	15
+node	C	lane1		152	45	15
+node	D	lane2		152	45	15
+node	E	lane2		152	45	15
+node	edge-label-E-B-L_E_B_0	lane1	edge-label,dummy	18.6875	21
+node	edge-label-A-B-L_A_B_0	lane1	edge-label,dummy	18.6875	21
+edge	L_D_E_0	D	E
+edge	L_E_B_0	E	B		edge-label-E-B-L_E_B_0
+edge	L_A_D_0	A	D
+edge	L_A_B_0	A	B		edge-label-A-B-L_A_B_0
+edge	L_B_C_0	B	C
+edge	L_E_B_0-to-label	E	edge-label-E-B-L_E_B_0	layout-only
+edge	L_E_B_0-from-label	edge-label-E-B-L_E_B_0	B	layout-only
+edge	L_A_B_0-to-label	A	edge-label-A-B-L_A_B_0	layout-only
+edge	L_A_B_0-from-label	edge-label-A-B-L_A_B_0	B	layout-only
+placed	lane2	194.6875	144	320.6875	360
+placed	lane1	-126	144	320.6875	360
+placed	B	-126	170.5	152	45
+placed	A	-126	22.5	152	45
+placed	C	-126	265.5	152	45
+placed	D	194.6875	22.5	152	45
+placed	E	194.6875	170.5	152	45
+placed	edge-label-E-B-L_E_B_0	9.34375	170.5	18.6875	21
+placed	edge-label-A-B-L_A_B_0	-126	96.5	18.6875	21
+route	L_D_E_0	194.6875,45 194.6875,148
+route	L_E_B_0	118.6875,170.5 -50,170.5
+route	L_A_D_0	-50,22.5 118.6875,22.5
+route	L_A_B_0	-126,45 -126,148
+route	L_B_C_0	-126,193 -126,243
+result
+place	lane2	194.6875	144	320.6875	360
+place	lane1	-126	144	320.6875	360
+place	B	-126	170.5	152	45
+place	A	-126	22.5	152	45
+place	C	-126	265.5	152	45
+place	D	194.6875	22.5	152	45
+place	E	194.6875	170.5	152	45
+place	edge-label-E-B-L_E_B_0	76.515625	170.5	18.6875	21
+place	edge-label-A-B-L_A_B_0	-126	96.5	18.6875	21
