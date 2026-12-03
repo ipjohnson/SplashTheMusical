@@ -15,6 +15,7 @@ in mermaid, such as `flowchart`, `state` or `user-journey`. ZenUML, which mermai
 | `e2e` | The fixtures of mermaid's rendering tests | `mise run corpus` |
 | `parser` | The diagram sources of mermaid's parser tests, including sources mermaid.js refuses | `mise run corpus` |
 | `mermaider` | The hand-written cases, repros, gallery examples and spec test sources of ipjohnson/mermaider | Copied once |
+| `stm` | Grammar edges the upstream cases leave out, each accepted or refused as the oracle says | By hand |
 
 The `mermaider` cases are the sources of mermaider's `MjsCorpus` at commit `1d04c901808aa369c3ddfc0a057e8a0b30d6619c`,
 written out by its `Export_corpus` test and copied with `node tools/corpus/corpus.mjs --add <folder> mermaider`. Of

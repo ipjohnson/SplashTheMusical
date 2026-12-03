@@ -9,6 +9,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
@@ -187,6 +188,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			QuadrantFacts.Add(facts, quadrant, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
+		}
+		else if (document is MindmapDocument mindmap)
+		{
+			MindmapFacts.Add(facts, mindmap, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
