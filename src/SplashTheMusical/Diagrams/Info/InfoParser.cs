@@ -206,7 +206,7 @@ internal static class InfoParser
 			return true;
 		}
 
-		if (text.StartsWith("---", StringComparison.Ordinal) && (length = Yaml(text)) > 0)
+		if (text.StartsWith("---", StringComparison.Ordinal) && (length = CommonTerminals.Yaml(text)) > 0)
 		{
 			return true;
 		}
@@ -298,48 +298,6 @@ internal static class InfoParser
 		var line = lineEnd < 0 ? text : text[..lineEnd];
 		var comment = line.IndexOf("%%", StringComparison.Ordinal);
 		return comment < 0 ? line.Length : comment;
-	}
-
-	/// <summary><c>---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))</c>.</summary>
-	private static int Yaml(ReadOnlySpan<char> text)
-	{
-		var at = 3;
-		while (at < text.Length && text[at] is ' ' or '\t')
-		{
-			at++;
-		}
-
-		if (text[at..].StartsWith("\r\n", StringComparison.Ordinal))
-		{
-			at += 2;
-		}
-		else if (at < text.Length && text[at] == '\n')
-		{
-			at++;
-		}
-		else
-		{
-			return 0;
-		}
-
-		for (var close = at; close + 3 <= text.Length; close++)
-		{
-			if ((close == at || text[close - 1] == '\n') && text[close..].StartsWith("---", StringComparison.Ordinal))
-			{
-				var end = close + 3;
-				if (text[end..].StartsWith("\r\n", StringComparison.Ordinal))
-				{
-					return end + 2;
-				}
-
-				if (end == text.Length || PreambleParser.IsSpace(text[end]))
-				{
-					return end < text.Length && text[end] == '\n' ? end + 1 : end;
-				}
-			}
-		}
-
-		return 0;
 	}
 
 	/// <summary><c>CommonValueConverter</c> of a one-line value: trimmed, with runs of spaces and tabs folded to one space.</summary>

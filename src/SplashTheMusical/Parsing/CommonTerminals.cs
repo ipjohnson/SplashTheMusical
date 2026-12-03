@@ -265,8 +265,11 @@ internal static class CommonTerminals
 
 	private static bool IsLineTerminator(char c) => c is '\n' or '\r' or (char)0x2028 or (char)0x2029;
 
-	/// <summary><c>---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))</c>.</summary>
-	private static int Yaml(ReadOnlySpan<char> text)
+	/// <summary>
+	/// <c>---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))</c>. The optional body is greedy, so every close after a
+	/// body line is tried before the close right after the opening line.
+	/// </summary>
+	internal static int Yaml(ReadOnlySpan<char> text)
 	{
 		var at = 3;
 		while (at < text.Length && text[at] is ' ' or '\t')
@@ -287,21 +290,34 @@ internal static class CommonTerminals
 			return 0;
 		}
 
-		for (var close = at; close + 3 <= text.Length; close++)
+		for (var close = at + 1; close + 3 <= text.Length; close++)
 		{
-			if ((close == at || text[close - 1] == '\n') && text[close..].StartsWith("---"))
+			if (text[close - 1] == '\n' && YamlClose(text, close) is var end and > 0)
 			{
-				var end = close + 3;
-				if (text[end..].StartsWith("\r\n"))
-				{
-					return end + 2;
-				}
-
-				if (end == text.Length || PreambleParser.IsSpace(text[end]))
-				{
-					return end < text.Length && text[end] == '\n' ? end + 1 : end;
-				}
+				return end;
 			}
+		}
+
+		return YamlClose(text, at);
+	}
+
+	/// <summary><c>---(?:\r?\n|(?!\S))</c> at <paramref name="close"/>: the end of the match, or 0.</summary>
+	private static int YamlClose(ReadOnlySpan<char> text, int close)
+	{
+		if (!text[close..].StartsWith("---"))
+		{
+			return 0;
+		}
+
+		var end = close + 3;
+		if (text[end..].StartsWith("\r\n"))
+		{
+			return end + 2;
+		}
+
+		if (end == text.Length || PreambleParser.IsSpace(text[end]))
+		{
+			return end < text.Length && text[end] == '\n' ? end + 1 : end;
 		}
 
 		return 0;
