@@ -192,6 +192,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is TreemapDocument treemap)
 		{
 			TreemapFacts.Add(facts, treemap, svg);
+
+			// The treemap config is not in MermaidConfig, so the layout reads it from the styles the render resolves.
+			var context = new DiagramRenderContext(_stm.ResolveStyles(treemap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			canvas = TreemapFacts.Boxes(boxes, treemap, new TreemapModule().Layout(treemap, context));
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

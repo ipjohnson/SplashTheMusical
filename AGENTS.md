@@ -27,6 +27,7 @@ mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemap
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
+mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
