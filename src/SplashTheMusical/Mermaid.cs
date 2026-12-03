@@ -19,6 +19,7 @@ using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Treemap;
+using SplashTheMusical.Diagrams.TreeView;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
@@ -147,6 +148,7 @@ public sealed class Mermaid : IMermaid
 			new TreemapModule(),
 			new SankeyModule(),
 			new MindmapModule(),
+			new TreeViewModule(),
 		]);
 
 	/// <summary>

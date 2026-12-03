@@ -34,6 +34,7 @@ public class CancellationTests
 		["treemap"] = "treemap\n\"A\": 1\n",
 		["sankey"] = "sankey\n  a,b,1\n",
 		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
+		["treeView"] = "treeView-beta\n  src/\n    index.ts\n",
 	};
 
 	private static object? Sink;

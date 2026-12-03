@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4be996118b8e7b2e
+accept	no
+# error Parsing failed:  Parse error on line 3, column 1: Expecting end of file but found `title x`.

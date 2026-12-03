@@ -2072,6 +2072,41 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.TreeView
+public sealed class TreeViewBuilder
+  public TreeViewBuilder Directory(string name, string? description = null, string? icon = null, string? cssClass = null)
+  public TreeViewBuilder File(string name, string? description = null, string? icon = null, string? cssClass = null)
+  public TreeViewBuilder Title(string title)
+  public TreeViewBuilder Up()
+  public TreeViewBuilder()
+  public TreeViewDocument Build()
+public sealed class TreeViewDocument : MermaidDocument
+  public List<TreeViewNode> Nodes { get; init; }
+  public TreeViewDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class TreeViewLayout : DiagramLayout
+  public TreeViewLayout()
+public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>
+  public TreeViewModule()
+  public override TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override TreeViewLayout Layout(TreeViewDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(TreeViewDocument document, TreeViewLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(TreeViewDocument document, StringBuilder output)
+public sealed class TreeViewNode
+  public List<TreeViewNode> Children { get; init; }
+  public TreeViewNode(string name, TreeViewNodeType nodeType = 0)
+  public TreeViewNodeType NodeType { get; set; }
+  public string Name { get; set; }
+  public string? CssClass { get; set; }
+  public string? Description { get; set; }
+  public string? Icon { get; set; }
+public enum TreeViewNodeType : int
+  Directory = 1
+  File = 0
+
 namespace SplashTheMusical.Diagrams.Treemap
 public sealed class TreemapBuilder
   public TreemapBuilder ClassDef(string name, string styles)

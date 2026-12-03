@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 97cfacb961916039
+accept	yes
+drawn	yes
+label	Section ─ A.txt
+label	Top ─ level
+label	deep
+label	note
+label	root
+label	tabbed
+node	Top ─ level	file
+node	root	dir
+node	root / Section ─ A.txt	file
+node	root / Section ─ A.txt / deep	file
+node	root / tabbed	file	note
+type	treeView
