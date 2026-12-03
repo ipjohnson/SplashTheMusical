@@ -1,0 +1,53 @@
+# The cases whose order in some layer differs from ELK's when the layered engine lays out the recorded input with no
+# stage held still, as the "Same order" column of mise run baseline counts them. ElkEngineEntriesTests fails when
+# another case differs and when a listed case no longer does. A line without a leading '#' and without a space is a
+# case under the issue line above it.
+bug #ISSUE ELK's order changes with randomSeed: run with randomSeed 2 to 9, elk-probe gives another order at one seed or more, so no rule of the graph gives seed 1's
+agentflow/e2e-agentflow-pr-check-13-should-render-the-short-input-form
+class/docs-classDiagram-001
+class/mermaider-agentdriver-ledger-2
+er/mermaider-agentdriver-ledger-4
+er/mermaider-compat-er-blog-schema
+er/mermaider-db-erd-05-building-blocks
+er/mermaider-db-erd-16-relationships-overview
+er/mermaider-db-erd-18-source
+er/mermaider-db-erd-19-docset
+er/mermaider-db-erd-20-content
+er/mermaider-db-erd-23-publishing
+er/mermaider-db-erd-25-release-notes
+er/mermaider-db-erd-26-api-reference
+er/mermaider-spec-er-complex-blog-schema
+flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-circles
+flowchart/e2e-flowchart-visual-check-6-should-render-a-flowchart-full-of-circles
+flowchart/e2e-flowchart-visual-check-dark-theme-legacy-graph
+flowchart/e2e-flowchart-visual-check-dark-theme-new-syntax
+flowchart/e2e-flowchart-visual-check-default-theme-legacy-graph
+flowchart/e2e-flowchart-visual-check-default-theme-new-syntax
+flowchart/e2e-flowchart-visual-check-forest-theme-legacy-graph
+flowchart/e2e-flowchart-visual-check-forest-theme-new-syntax
+flowchart/e2e-flowchart-visual-check-neutral-theme-legacy-graph
+flowchart/e2e-flowchart-visual-check-neutral-theme-new-syntax
+flowchart/mermaider-agentdriver-mcp-1
+flowchart/mermaider-db-flow-01-system
+flowchart/mermaider-rfc-build-flow
+flowchart/parser-subgraph-037
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-dark-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-color-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-color-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-theme
+state/mermaider-agentdriver-ledger-5
+usecase/parser-usecase-parser-053
+bug #ISSUE ELK gives the same order at randomSeed 1 to 9, and no rule of the recordings gives it yet
+class/mermaider-spec-class-complex-class-hierarchy
+er/parser-subgraph-016
+flowchart/docs-flowchart-007
+flowchart/e2e-flowchart-visual-check-5059-should-render-when-subgraph-contains-only-subgraphs-has-link-to-outside-and-itself-is-part-of-a-link
+flowchart/e2e-flowchart-visual-check-v2-18-should-render-nested-subgraphs-with-edge-from-cluster-containing-extractable-subgraph
+flowchart/mermaider-agentdriver-runners-1
+flowchart/mermaider-agentdriver-work-1
+flowchart/mermaider-db-flow-04-composing
+flowchart/mermaider-rfc-integration-pipeline
+state/e2e-state-diagram-pr-check-should-render-forks-in-composit-states
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-forks-in-composite-states

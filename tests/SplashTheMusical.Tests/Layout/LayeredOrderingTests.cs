@@ -99,6 +99,57 @@ public class LayeredOrderingTests
 	}
 
 	[Test]
+	public void LeavesAVertexWithoutNeighboursBelowInItsSlotOnAnUpSweep()
+	{
+		// usecase/e2e-usecase-nightly-check-04-labels-and-notes: ELK keeps note0 after Literal and Quoted, which have no
+		// neighbour below, though note0's edge ties with the label's on an up sweep.
+		var graph = Build(
+			"Reviewer Literal Formatted Quoted note0 note1",
+			Edge("Reviewer", "Formatted", labelWidth: 30),
+			Edge("Reviewer", "Literal"),
+			Edge("Reviewer", "Quoted"),
+			Edge("note0", "Formatted"),
+			Edge("note1", "Reviewer"));
+
+		Verify(() => Order(graph) == "note1 | Reviewer | * Literal Quoted note0 | Formatted");
+	}
+
+	[Test]
+	public void BreaksDownSweepTiesAgainstEdgeOrderWhenThatLeavesFewerCrossings()
+	{
+		// requirement/e2e-requirement-pr-check-sample: edge order puts traces before contains, both from test_req, and
+		// leaves a crossing with satisfies. ELK puts contains first, with no crossing and test_req still first.
+		var graph = Build(
+			"test_req test_req2 test_req3 test_entity test_entity2",
+			Edge("test_entity", "test_req2", labelWidth: 30),
+			Edge("test_req", "test_req2", labelWidth: 30),
+			Edge("test_req", "test_req3", labelWidth: 30),
+			Edge("test_entity2", "test_req", labelWidth: 30));
+
+		Verify(() => Order(graph) == "test_entity2 | * | test_req test_entity | * * * | test_req3 test_req2");
+		Verify(() => graph.Layers[3].Select(v => graph.Dummies[v - graph.Nodes.Count].Edge.Id).SequenceEqual(new[] { "test_req-test_req3", "test_req-test_req2", "test_entity-test_req2" }));
+	}
+
+	[Test]
+	public void PlacesFixedEndsAsPortsOfTheirNodeAndItsOwnEdgesAfterThem()
+	{
+		// usecase/e2e-usecase-pr-check-themed-elements-default-theme: Normal and note0 enter the container C at Login,
+		// left of Reset, where Hollow enters, so they come before Hollow.
+		var entered = Build("Normal Hollow C note0", Edge("Normal", "C"), Edge("Hollow", "C"), Edge("note0", "C"));
+		entered.Edges[0].TargetOffset = -40;
+		entered.Edges[1].TargetOffset = 40;
+		entered.Edges[2].TargetOffset = -40;
+		Verify(() => Order(entered) == "Normal note0 Hollow | C");
+
+		// flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph: P5, whose edge leaves the
+		// container P itself, comes after P4 and P6, whose edges leave nodes inside it.
+		var left = Build("P P5 P4 P6", Edge("P", "P5"), Edge("P", "P4"), Edge("P", "P6"));
+		left.Edges[1].SourceOffset = -100;
+		left.Edges[2].SourceOffset = 100;
+		Verify(() => Order(left) == "P | P4 P6 P5");
+	}
+
+	[Test]
 	public void OrdersEachComponentAloneInComponentOrder()
 	{
 		// The component of r comes first, because its source r comes before the other component's source q.
