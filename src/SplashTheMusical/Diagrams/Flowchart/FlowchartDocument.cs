@@ -10,17 +10,30 @@ public sealed class FlowchartDocument : MermaidDocument
 	public FlowchartDocument()
 		: this("flowchart-v2") { }
 
-	/// <param name="diagramType">The detector id: <c>flowchart-v2</c>, or <c>flowchart-elk</c> for a source that starts with <c>flowchart-elk</c>.</param>
+	/// <summary>The header keyword of a <c>swimlane</c> diagram.</summary>
+	public const string SwimlaneKeyword = "swimlane-beta";
+
+	/// <param name="diagramType">
+	/// The detector id: <c>flowchart-v2</c>, <c>flowchart-elk</c> for a source that starts with <c>flowchart-elk</c>, or
+	/// <c>swimlane</c> for one that starts with <c>swimlane-beta</c>. <see cref="Keyword"/> starts as the keyword the
+	/// type's detector reads.
+	/// </param>
 	public FlowchartDocument(string diagramType)
 	{
 		ArgumentNullException.ThrowIfNull(diagramType);
 		DiagramType = diagramType;
+		Keyword = diagramType switch
+		{
+			"flowchart-elk" => "flowchart-elk",
+			"swimlane" => SwimlaneKeyword,
+			_ => "flowchart",
+		};
 	}
 
 	public override string DiagramType { get; }
 
 	/// <summary>The header keyword: <c>graph</c>, <c>flowchart</c>, <c>flowchart-elk</c> or <c>swimlane-beta</c>.</summary>
-	public string Keyword { get; set; } = "flowchart";
+	public string Keyword { get; set; }
 
 	/// <summary>
 	/// The direction, as <c>setDirection</c> normalizes it: <c>TB</c>, <c>BT</c>, <c>LR</c> or <c>RL</c>, with <c>TD</c>
