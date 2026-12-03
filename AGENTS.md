@@ -193,8 +193,8 @@ compiles that file and `LookCases.cs` too, writes flowcharts and the diagrams of
 every edge label through `EdgeLabelBackground.InLook`, and C4's relation texts one through `C4Renderer`, and `LookOptions.SeparateEdgeLabels` moves a label off the
 labels and nodes it overlaps with `FlowchartLabelSeparation.Apply`, after the layout and before the canvas is measured.
 Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them. `LookOptions.CornerRadius`
-rounds the square outlines of nodes, groups, sequence participants and notes through `FlowchartStyle.CornerRadius`
-and `SequenceLayout.CornerRadius`, and `LookOptions.LayeredSpacing` multiplies the spacings of the layered engine's
+rounds the square outlines of nodes, groups, sequence participants and notes and packet blocks through
+`FlowchartStyle.CornerRadius`, `SequenceLayout.CornerRadius` and `PacketLayout.CornerRadius`, and `LookOptions.LayeredSpacing` multiplies the spacings of the layered engine's
 input in `FlowchartElk.EngineInput`. `LookOptions.CompactOutput`
 makes `SvgWriter` write the document to `CompactOutput.Held` and copy it to the output at the root's end without the
 definitions no `url(#id)` names and the empty groups, with coordinates to 2 decimals, scale factors to 6 and each class

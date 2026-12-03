@@ -423,6 +423,7 @@ and its value converter, and `populate` of `packages/mermaid/src/diagrams/treema
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
+It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
 
 ```
 The MIT License (MIT)
