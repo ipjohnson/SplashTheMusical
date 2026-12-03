@@ -217,6 +217,57 @@ internal static class SwimlaneRouter
 	private static SwimlanePoint Offset(SwimlanePoint port, Side side, double offset) =>
 		IsVertical(side) ? new(port.X + offset, port.Y) : new(port.X, port.Y + offset);
 
+	/// <summary>Moves the ends of every route onto the faces of its nodes, as <see cref="Snap"/> says.</summary>
+	public static void SnapEnds(SwimlaneGraph layout)
+	{
+		var byId = new Dictionary<string, SwimlaneNode>(StringComparer.Ordinal);
+		foreach (var node in layout.Nodes)
+		{
+			byId[node.Id] = node;
+		}
+
+		foreach (var edge in layout.Edges)
+		{
+			if (edge.IsLayoutOnly || edge.Points is not { Count: >= 2 } points)
+			{
+				continue;
+			}
+
+			if (edge.Start is { } start && byId.TryGetValue(start, out var source))
+			{
+				points[0] = Snap(points[0], points[1], source);
+			}
+
+			if (edge.End is { } end && byId.TryGetValue(end, out var target))
+			{
+				points[^1] = Snap(points[^1], points[^2], target);
+			}
+		}
+	}
+
+	/// <summary>
+	/// The end of an axis-aligned last segment moved onto the face of its node that the segment leaves from, as
+	/// <c>clipEdgeEndpointsToNodeBoundaries</c> does, after the direction transform has moved the nodes and points apart.
+	/// </summary>
+	private static SwimlanePoint Snap(SwimlanePoint end, SwimlanePoint inner, SwimlaneNode node)
+	{
+		var x = node.X ?? 0;
+		var y = node.Y ?? 0;
+		var halfWidth = Size(node.Width) / 2;
+		var halfHeight = Size(node.Height) / 2;
+		if (Math.Abs(end.X - inner.X) < AnchorEpsilon && Math.Abs(inner.X - x) <= halfWidth && Math.Abs(inner.Y - y) > halfHeight)
+		{
+			return new(inner.X, inner.Y > y ? y + halfHeight : y - halfHeight);
+		}
+
+		if (Math.Abs(end.Y - inner.Y) < AnchorEpsilon && Math.Abs(inner.Y - y) <= halfHeight && Math.Abs(inner.X - x) > halfWidth)
+		{
+			return new(inner.X > x ? x + halfWidth : x - halfWidth, inner.Y);
+		}
+
+		return end;
+	}
+
 	/// <summary>
 	/// <c>anchorLabelsToPolyline</c> without its lane and overlap checks: each label node of a routed edge moves to the
 	/// middle of the segment that best holds it, among the middle segments of a route of three or more.

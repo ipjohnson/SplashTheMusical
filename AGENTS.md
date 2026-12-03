@@ -477,8 +477,8 @@ what the engine gave without the ELK renderer's changes. The built-in engines ne
 measured, and gives every node, group and lane its box: the Sugiyama phases of `SwimlaneLayering`,
 `SwimlaneMultitree`, `SwimlaneOrdering` and `SwimlaneCoordinates`, the write-back, and the LR, RL or BT transform of
 `SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII.
-`SwimlaneLayout.Run` also routes the edges top to bottom with `SwimlaneRouter`, before the transform, and anchors the
-edge labels on the routes after it. `SwimlaneRouter` keeps only the router's choice of faces, its sibling side split
+`SwimlaneLayout.Run` also routes the edges top to bottom with `SwimlaneRouter`, before the transform, and after it moves
+each route's ends onto its nodes' faces and anchors the edge labels on the routes. `SwimlaneRouter` keeps only the router's choice of faces, its sibling side split
 and its port spreading. The rest of the orthogonal router and the edge cleanup passes of `postProcessSwimlaneLayout`
 are not ported, and the cases they change are L3 entries of `corpus/ledger/swimlanes.txt`. `SwimlaneTitleBands.Apply`,
 its last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in

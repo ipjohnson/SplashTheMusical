@@ -136,6 +136,22 @@ public class SwimlaneDrawingTests
 	}
 
 	[Test]
+	public void ARouteEndsOnTheFacesOfItsNodes()
+	{
+		var graph = new SwimlaneGraph();
+		graph.Nodes.Add(new SwimlaneNode { Id = "A", Width = 40, Height = 20, X = 0, Y = 0 });
+		graph.Nodes.Add(new SwimlaneNode { Id = "B", Width = 40, Height = 20, X = 100, Y = 200 });
+		graph.Edges.Add(new SwimlaneEdge { Id = "ab", Start = "A", End = "B", Points = [new(5, 40), new(5, 150), new(60, 150), new(60, 200)] });
+		graph.Edges.Add(new SwimlaneEdge { Id = "apart", Start = "A", End = "B", Points = [new(5, 40), new(5, 150), new(100, 150), new(100, 180)] });
+
+		SwimlaneRouter.SnapEnds(graph);
+
+		Verify(() => graph.Edges[0].Points![0] == new SwimlanePoint(5, 10));
+		Verify(() => graph.Edges[0].Points![^1] == new SwimlanePoint(60, 200));
+		Verify(() => graph.Edges[1].Points![^1] == new SwimlanePoint(100, 190));
+	}
+
+	[Test]
 	public void TheRouterSpreadsEdgesThatShareAFace()
 	{
 		var graph = new SwimlaneGraph();

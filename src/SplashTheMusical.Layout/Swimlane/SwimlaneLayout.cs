@@ -35,6 +35,7 @@ internal static class SwimlaneLayout
 		SwimlaneRouter.Route(layout);
 		if (Transform(layout, options))
 		{
+			SwimlaneRouter.SnapEnds(layout);
 			SwimlaneRouter.AnchorLabels(layout);
 			SwimlaneTitleBands.Apply(layout, options.Direction);
 		}
