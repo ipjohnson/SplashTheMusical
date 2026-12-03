@@ -169,7 +169,9 @@ internal static class SeparateRuns
 		var options = node.Options!;
 		var children = node.Children;
 		var packed = container != LayeredGraph.Root && graph.IsSeparate(container);
-		List<List<int>> groups = packed ? ConnectedComponents.Run(graph, container) : [children];
+		List<List<int>> groups = packed ? ConnectedComponents.Run(graph, container)
+			: container != LayeredGraph.Root && edges.Count == 0 ? [ByOutsideEnds(graph, container)]
+			: [children];
 		var direction = graph.DirectionOf(container);
 		var horizontal = direction is LayeredDirection.Right or LayeredDirection.Left;
 		var flatOptions = container == LayeredGraph.Root
@@ -288,6 +290,56 @@ internal static class SeparateRuns
 
 		var (box, outer) = (graph.Nodes[end], graph.Nodes[container]);
 		return horizontal ? y + (box.Height / 2) - (outer.Height / 2) : x + (box.Width / 2) - (outer.Width / 2);
+	}
+
+	/// <summary>
+	/// The children of an <see cref="LayeredHierarchy.IncludeChildren"/> container without edges of its own, in the
+	/// order ELK's sweeps give them with the parent's layers. Only the edges that enter the container count, or the edges
+	/// that leave it when none enters, as a sweep reads one neighbouring layer. The children without such an edge go
+	/// first, then the others by the barycenter of their edges' ends outside, each end at its rank in model order among
+	/// the container's outside ends, and ties in model order. In <c>usecase/parser-usecase-011</c> and
+	/// <c>usecase/parser-usecase-012</c> the lone <c>Logout</c> comes before <c>Login</c>, in
+	/// <c>usecase/parser-usecase-019</c> <c>Login</c>, linked to <c>User</c> and <c>Admin</c>, comes after
+	/// <c>Logout</c> and <c>Register</c>, linked to <c>User</c> alone, and in
+	/// <c>flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph</c> the lone <c>P2.5</c>
+	/// comes before <c>P2</c> and <c>P3</c>.
+	/// </summary>
+	private static List<int> ByOutsideEnds(LayeredGraph graph, int container)
+	{
+		var children = graph.Nodes[container].Children;
+		var (into, outOf) = (new List<(int Child, int Outside)>(), new List<(int Child, int Outside)>());
+		foreach (var edge in graph.Edges)
+		{
+			var (source, target) = (graph.ChildOf(container, edge.Source), graph.ChildOf(container, edge.Target));
+			if (source >= 0 && target < 0)
+			{
+				outOf.Add((source, edge.Target));
+			}
+			else if (target >= 0 && source < 0)
+			{
+				into.Add((target, edge.Source));
+			}
+		}
+
+		var ends = into.Count > 0 ? into : outOf;
+		if (ends.Count == 0)
+		{
+			return children;
+		}
+
+		var ranks = ends.Select(e => e.Outside).Distinct().Order().ToList();
+		return
+		[
+			.. children
+				.Select((child, index) =>
+				{
+					var own = ends.Where(e => e.Child == child).ToList();
+					return (Child: child, Index: index, Key: own.Count == 0 ? -1 : own.Average(e => ranks.IndexOf(e.Outside)));
+				})
+				.OrderBy(c => c.Key)
+				.ThenBy(c => c.Index)
+				.Select(c => c.Child),
+		];
 	}
 
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>

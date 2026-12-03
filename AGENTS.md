@@ -407,7 +407,9 @@ a container on the container's first leaf. It refuses only the graphs `LayeredGr
 input from a recording, and `ElkEngineEntries` lists the engine's entries of `mise run stages`. Its measure `E` is the
 comparer's "All four" on the calls the entry lays out, and `ElkEngineEntries.Assembled` scores it on every call with
 no stage held still. `ElkEngineEntriesTests` holds the shares the rollout steps
-reached and counts no cases, and `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
+reached and counts no cases. It also holds the baseline's "Same order" to `Fixtures/elk-order.txt`, which lists each
+case the engine orders differently from ELK under its cause, and fails on an unlisted difference and on a listed case
+that gets ELK's order. `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
 
 `LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from
 `DagreScratch.Layered`, and `Layering` its network simplex graph from the scratch, so a render's pooled scratch serves

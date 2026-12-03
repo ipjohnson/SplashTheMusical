@@ -33,6 +33,32 @@ public class LayeredSeparateTests
 
 	private static string Points(LayeredRoute route) => string.Join(' ', route.Points.Select(p => $"{Math.Round(p.X, 2)},{Math.Round(p.Y, 2)}"));
 
+	/// <summary>
+	/// usecase/parser-usecase-019: a container without edges of its own puts ResetPassword, which no edge enters, first,
+	/// then Logout and Register, entered from User, and then Login, entered from User and Admin.
+	/// </summary>
+	[Test]
+	public void OrdersTheChildrenOfAContainerWithoutEdgesByTheirEdgesFromOutside()
+	{
+		var system = Group(
+			"Auth",
+			State(100, hierarchy: LayeredHierarchy.IncludeChildren),
+			Leaf("Login", 160, 58),
+			Leaf("Logout", 160, 58),
+			Leaf("Register", 160, 58),
+			Leaf("ResetPassword", 160, 58));
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Leaf("User", 76, 121), Leaf("Admin", 76, 121), system], Root),
+			Edge("edge0", "User", "Login"),
+			Edge("edge1", "User", "Register"),
+			Edge("edge2", "User", "Logout"),
+			Edge("edge3", "Admin", "Login"));
+
+		var across = new[] { "ResetPassword", "Logout", "Register", "Login" }.Select(id => layout.Nodes[id].X).ToList();
+		Verify(across.SequenceEqual(across.Order()), $"{string.Join(' ', across)}");
+		Verify(() => layout.Nodes["User"].X < layout.Nodes["Admin"].X);
+	}
+
 	/// <summary>state/docs-stateDiagram-011: two composite states, each laid out first, side by side in the root's run.</summary>
 	[Test]
 	public void LaysOutEachSeparateContainerFirstAndThenAsANodeOfItsParent()

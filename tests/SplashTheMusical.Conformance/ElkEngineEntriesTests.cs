@@ -151,6 +151,76 @@ public class ElkEngineEntriesTests
 		Verify(Share(scored) >= 0.85, $"{Share(scored):P1} of {scored.Count}");
 	}
 
+	/// <summary>The engine's score on every recording, as <c>mise run baseline</c> scores it.</summary>
+	private static readonly Lazy<List<CaseScore>> Baseline = new(() => ElkBaseline.Run(CorpusCheck.CorpusRoot, (graph, _, _) => ElkBaseline.Engine(graph)));
+
+	private static string OrderListPath => Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-order.txt");
+
+	/// <summary>
+	/// The "Same order" of <c>mise run baseline</c> reaches the share the ordering step reached for each type. Flowchart,
+	/// ER and requirement stay under 99% because ELK's order in the cases <c>Fixtures/elk-order.txt</c> lists first
+	/// changes with <c>randomSeed</c>.
+	/// </summary>
+	[Test]
+	public void TheEngineGivesElksOrderInTheOrderingStepsShares()
+	{
+		var targets = new Dictionary<string, double>
+		{
+			["agentflow"] = 0.99,
+			["class"] = 0.99,
+			["er"] = 0.965,
+			["flowchart"] = 0.97,
+			["requirement"] = 0.965,
+			["state"] = 0.99,
+			["usecase"] = 0.99,
+		};
+		var problems = new List<string>();
+		foreach (var (type, target) in targets)
+		{
+			var part = Baseline.Value.Where(c => c.Type == type).ToList();
+			var share = part.Count == 0 ? 0 : (double)part.Count(c => c.Score.SameOrder) / part.Count;
+			if (share < target)
+			{
+				problems.Add($"{type}: {share:P1} of {part.Count}, target {target:P1}");
+			}
+		}
+
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+	}
+
+	/// <summary>Every case the engine orders differently from ELK is listed in <c>Fixtures/elk-order.txt</c>, and every listed case still differs.</summary>
+	[Test]
+	public void EveryOrderDifferenceIsListed()
+	{
+		var listed = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var line in File.ReadLines(OrderListPath))
+		{
+			if (line.Length > 0 && line[0] != '#' && !line.Contains(' ', StringComparison.Ordinal))
+			{
+				listed.Add(line);
+			}
+		}
+
+		var unlisted = new List<string>();
+		var stale = new List<string>();
+		foreach (var score in Baseline.Value)
+		{
+			var wasListed = listed.Remove(score.Case);
+			if (!score.Score.SameOrder && !wasListed)
+			{
+				unlisted.Add($"{score.Case}: {score.Score.OrderFailure}");
+			}
+			else if (score.Score.SameOrder && wasListed)
+			{
+				stale.Add($"{score.Case} is listed and gets ELK's order");
+			}
+		}
+
+		stale.AddRange(listed.Select(name => $"{name} is not a case with an ELK recording"));
+		Verify(!unlisted.Any(), $"{string.Join('\n', unlisted)}");
+		Verify(!stale.Any(), $"{string.Join('\n', stale)}");
+	}
+
 	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
