@@ -5,7 +5,7 @@
 #
 # It records the corpus and the conformance results, installs mermaid <version> in tools/oracle, re-extracts the
 # corpus from the tag mermaid@<version>, rewrites the oracle files, colors.txt, curves.txt, markers.txt, treemaps.txt,
-# venn-layouts.txt, the cose-bilkent fixtures, the fcose spectral fixture, the d3-format fixture, MermaidConfig,
+# venn-layouts.txt, the cose-bilkent fixtures, the fcose fixtures, the d3-format fixture, MermaidConfig,
 # MermaidCompatibility and docs/api/SplashTheMusical.txt, runs the conformance tests again, rewrites the per-type
 # outcomes of corpus/l4, and writes .artifacts/upstream/after/upstream-delta.md. Failing conformance tests do not stop
 # it, because the report lists them. The checkouts of both tags are kept in
@@ -62,7 +62,7 @@ node tools/oracle/curves.mjs corpus/curves.txt corpus/markers.txt
 node tools/oracle/treemaps.mjs corpus corpus/treemaps.txt
 node tools/oracle/venn.mjs corpus corpus/venn-layouts.txt
 node tools/oracle/cose-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt tests/SplashTheMusical.Tests/Fixtures/Cose/math.txt
-node tools/oracle/fcose-fixture.mjs corpus tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt
+node tools/oracle/fcose-fixture.mjs corpus tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt tests/SplashTheMusical.Tests/Fixtures/Fcose/layouts.txt
 node tools/oracle/d3-format-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt
 dotnet run --project tools/SplashTheMusical.Upstream -- config "$work/mermaid@$version"
 dotnet run --project tools/SplashTheMusical.Upstream -- compatibility
