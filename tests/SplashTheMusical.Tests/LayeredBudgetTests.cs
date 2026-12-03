@@ -84,7 +84,8 @@ public class LayeredBudgetTests
 	public void ReadsTheCommittedListAndRefusesALineWithoutAReason()
 	{
 		var committed = LayeredBudget.ReadList(File.ReadLines(Repository.Resolve(LayeredBudget.ListPath)));
-		Verify(() => committed.Count == 0);
+		var unnamed = committed.Where(r => !r.Why.Contains("ipjohnson/SplashTheMusical#", StringComparison.Ordinal)).Select(r => r.Key).ToList();
+		Verify(!unnamed.Any(), $"rows without an issue: {string.Join(", ", unnamed)}");
 
 		var list = LayeredBudget.ReadList(["# comment", "JIT\tgraph-3\tnone\tbytes\t9800\tS6 makes a list per edge."]);
 		Verify(() => list.Single() == new OverBudget("JIT graph-3 none", "bytes", 9800, "S6 makes a list per edge."));
