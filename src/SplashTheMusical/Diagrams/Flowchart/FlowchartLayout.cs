@@ -51,10 +51,14 @@ public sealed class FlowchartLayout : DiagramLayout
 	/// extractor names them: a node or subgraph by its id, an edge and its label by <c>start --&gt; end</c>, with
 	/// <c> #2</c> and on for a name used again, in the order of the document's edges.
 	/// </summary>
-	internal IReadOnlyList<FlowchartBox> Boxes() => BoxesOf(Root);
+	/// <param name="selfLoopSegments">
+	/// Whether the three segments of a self loop that is not merged back into one edge get boxes. The flowchart
+	/// extractor finds an edge by the db's id, which such a segment's <c>-cyclic-special-</c> id is not.
+	/// </param>
+	internal IReadOnlyList<FlowchartBox> Boxes(bool selfLoopSegments = true) => BoxesOf(Root, selfLoopSegments);
 
 	/// <inheritdoc cref="Boxes"/>
-	internal static IReadOnlyList<FlowchartBox> BoxesOf(FlowchartDrawing root)
+	internal static IReadOnlyList<FlowchartBox> BoxesOf(FlowchartDrawing root, bool selfLoopSegments = true)
 	{
 		var boxes = new List<FlowchartBox>();
 		var edges = new List<(FlowchartEdgeDrawing Edge, double Dx, double Dy)>();
@@ -62,6 +66,11 @@ public sealed class FlowchartLayout : DiagramLayout
 		var used = new Dictionary<string, int>(StringComparer.Ordinal);
 		foreach (var (edge, dx, dy) in edges.OrderBy(e => e.Edge.Index))
 		{
+			if (!selfLoopSegments && edge.Id.Contains("-cyclic-special-", StringComparison.Ordinal))
+			{
+				continue;
+			}
+
 			var name = edge.Start + " --> " + edge.End;
 			var count = used[name] = used.GetValueOrDefault(name) + 1;
 			var unique = count > 1 ? $"{name} #{count}" : name;
