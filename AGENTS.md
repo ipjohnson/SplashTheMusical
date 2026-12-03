@@ -469,6 +469,17 @@ what the engine gave without the ELK renderer's changes. The built-in engines ne
 `HostLayoutEngineTests` covers it with `GridLayoutEngine`, an engine of the tests that places nodes on a grid.
 `FlowchartElkOutputTests` and `LineJumpsTests` in `tests/SplashTheMusical.Tests` hold the ported functions.
 
+`src/SplashTheMusical.Layout/Swimlane` ports mermaid 12.3.0's swimlane layout. `SwimlaneLayout.Place` takes the
+`SwimlaneGraph` `runSwimlaneLayoutCore` reads, with the default lane and the edge label nodes added and every node
+measured, and gives every node, group and lane its box: the Sugiyama phases of `SwimlaneLayering`,
+`SwimlaneMultitree`, `SwimlaneOrdering` and `SwimlaneCoordinates`, the write-back, and the LR, RL or BT transform of
+`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII. The orthogonal
+edge router and the edge cleanup passes of `postProcessSwimlaneLayout` are not ported. `SwimlaneTitleBands.Apply`, its
+last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in `<name>.swimlane.txt`, and
+`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the transform, and every node and
+lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
+`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts.
+
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`
