@@ -1,25 +1,20 @@
 # The parity ledger of swimlanes. corpus/ledger/README.md describes it.
 bug #57
-# STM lays out a swimlane with dagre until it has mermaid.js's swimlane layout. That layout draws no lane that a shared
-# node leaves empty, and wraps the SVG text of lane titles and edge labels at its own widths, so the L1 entries go with
-# the layout too.
+# STM routes swimlane edges with the reduced router of SwimlaneRouter. mermaid.js's full orthogonal router and its
+# cleanup passes move edges off shared tracks and around nodes, which the L3 entries show. mermaid.js also draws no lane
+# that a shared node leaves empty, and wraps the SVG text of lane titles and edge labels at its own widths, which the L1
+# and L2 entries show.
 docs-swimlanes-001	L3
 docs-swimlanes-002	L3
 docs-swimlanes-003	L3
-docs-swimlanes-004	L3
-docs-swimlanes-005	L3
 docs-swimlanes-006	L3
 docs-swimlanes-007	L3
-docs-swimlanes-008	L3
-docs-swimlanes-009	L3
 docs-swimlanes-010	L3
 docs-swimlanes-011	L3
-docs-swimlanes-012	L3
 docs-swimlanes-013	L3
 e2e-swimlanes-nightly-check-handdrawn-4-car-fun-sales-tb	L3
 e2e-swimlanes-nightly-check-handdrawn-9-edge-labels	L3
 e2e-swimlanes-nightly-check-handdrawn-intake-review-complete	L3
-e2e-swimlanes-pr-check-1-simple	L3
 e2e-swimlanes-pr-check-10-node-placement	L3
 e2e-swimlanes-pr-check-12-disagree-exits-b-c	L3
 e2e-swimlanes-pr-check-13-disagree-exits-b-c-d	L3
@@ -27,8 +22,6 @@ e2e-swimlanes-pr-check-14-messy-layout	L3
 e2e-swimlanes-pr-check-15-border-hugging	L3
 e2e-swimlanes-pr-check-15-border-hugging-lr	L3
 e2e-swimlanes-pr-check-16-intake-cycle-lr	L3
-e2e-swimlanes-pr-check-2-decisions-lr	L3
-e2e-swimlanes-pr-check-3-decisions-tb	L3
 e2e-swimlanes-pr-check-4-car-fun-sales-tb	L3
 e2e-swimlanes-pr-check-5-car-fun-sales-wide-tb	L1
 e2e-swimlanes-pr-check-5-car-fun-sales-wide-tb	L3
@@ -37,16 +30,9 @@ e2e-swimlanes-pr-check-6-legal-constr-sales	L3
 e2e-swimlanes-pr-check-7-car-sales-constr	L3
 e2e-swimlanes-pr-check-8-query-process-2	L3
 e2e-swimlanes-pr-check-9-edge-labels	L3
-e2e-swimlanes-pr-check-classdef-and-class-statements	L3
 e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-color-theme	L3
 e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-dark-color-theme	L3
-e2e-swimlanes-pr-check-coloured-lanes-redux-color-theme	L3
-e2e-swimlanes-pr-check-coloured-lanes-redux-dark-color-theme	L3
 e2e-swimlanes-pr-check-commant	L3
-e2e-swimlanes-pr-check-custom-theme-variables	L3
-e2e-swimlanes-pr-check-default-layout-two-lanes	L3
-e2e-swimlanes-pr-check-default-swimlane-for-unassigned-nodes	L3
-e2e-swimlanes-pr-check-explicit-lane-style-over-palette	L3
 e2e-swimlanes-pr-check-intake-review-complete	L3
 e2e-swimlanes-pr-check-issue-7802-1	L3
 e2e-swimlanes-pr-check-issue-7802-2	L3
@@ -56,25 +42,17 @@ e2e-swimlanes-pr-check-issue-7802-5	L3
 e2e-swimlanes-pr-check-issue-7802-6	L3
 e2e-swimlanes-pr-check-mermaid-work	L1
 e2e-swimlanes-pr-check-mermaid-work	L3
-e2e-swimlanes-pr-check-pebr-1-duplicate-process-in-substate-no-render	L3
 e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label	L3
-e2e-swimlanes-pr-check-pebr-3-process-too-wide-in-lane	L3
 e2e-swimlanes-pr-check-query-process	L3
 e2e-swimlanes-pr-check-sales-process	L3
 e2e-swimlanes-pr-check-shared-node-in-two-lanes	L1
 e2e-swimlanes-pr-check-shared-node-in-two-lanes	L2
 e2e-swimlanes-pr-check-shared-node-in-two-lanes	L3
 e2e-swimlanes-pr-check-simple-2	L3
-e2e-swimlanes-pr-check-style-and-linkstyle-statements	L3
-e2e-swimlanes-pr-check-subgraph-in-lane-lr	L3
-e2e-swimlanes-pr-check-subgraph-in-lane-tb	L3
-e2e-swimlanes-pr-check-synthetic-default-lane-colour	L3
 e2e-swimlanes-pr-check-synthetic-default-lane-handdrawn	L3
 e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L1
 e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L2
 e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L3
-parser-flow-002	L3
-parser-swimlanesdiagram-001	L3
 parser-swimlanesdiagram-003	L1
 parser-swimlanesdiagram-003	L2
 parser-swimlanesdiagram-003	L3
@@ -82,4 +60,3 @@ parser-swimlanesdiagram-004	L1
 parser-swimlanesdiagram-004	L2
 parser-swimlanesdiagram-004	L3
 parser-swimlanesdiagram-005	L3
-parser-swimlanesdiagram-006	L3

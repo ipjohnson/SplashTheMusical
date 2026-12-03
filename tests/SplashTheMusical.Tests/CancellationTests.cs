@@ -33,6 +33,7 @@ public class CancellationTests
 		["swimlane"] = "swimlane-beta LR\n  subgraph L\n    A --> B\n  end\n",
 		["treemap"] = "treemap\n\"A\": 1\n",
 		["sankey"] = "sankey\n  a,b,1\n",
+		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
 		["packet"] = "packet\n  0-7: \"a\"\n",
 	};
 

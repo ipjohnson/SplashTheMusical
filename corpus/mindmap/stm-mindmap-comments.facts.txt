@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 277394a5ea62dd9f
+accept	yes
+drawn	yes
+label	a
+label	after blank lines
+label	child
+node	a	rounded
+node	a / after blank lines	default
+node	a / child	default
+type	mindmap
