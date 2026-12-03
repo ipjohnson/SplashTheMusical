@@ -55,7 +55,7 @@ internal static class Labels
 			for (var i = 0; i < edge.Labels.Length; i++)
 			{
 				var label = edge.Labels[i];
-				if (!Sized(label))
+				if (!Sized(label) && !(label.Blank && label.Placement == LabelPlacement.Center && dummy is not null))
 				{
 					continue;
 				}
@@ -189,6 +189,14 @@ internal static class Labels
 
 	/// <summary>Whether the label has a size, so that it takes room in the layout.</summary>
 	public static bool Sized(LayeredLabel label) => label.Width > 0 || label.Height > 0;
+
+	/// <summary>
+	/// Whether a centre label takes a layer and a dummy: when it is <see cref="Sized"/> or
+	/// <see cref="LayeredLabel.Blank"/>, as the labels <c>" "</c> and <c>"  "</c> of
+	/// <c>er/e2e-er-diagram-visual-check-an-er-diagram-with-blank-or-empty-labels-elk-layout</c> do and its label <c>""</c>
+	/// does not.
+	/// </summary>
+	public static bool TakesALayer(LayeredLabel label) => label.Placement == LabelPlacement.Center && (Sized(label) || label.Blank);
 
 	/// <summary>A centre label without a dummy, on an edge within one layer, centred on the middle of its route.</summary>
 	private static LayeredBox Middle(IReadOnlyList<LayeredPoint> points, LayeredLabel label)

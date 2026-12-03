@@ -69,11 +69,25 @@ internal sealed class CoseNode
 	/// <summary><c>noOfChildren</c>, the weight of the node in the forces.</summary>
 	public double NoOfChildren;
 
+	/// <summary>layout-base 2.0.1's <c>nodeRepulsion</c>, which cytoscape-fcose's layout reads. cose-bilkent's does not.</summary>
+	public double NodeRepulsion { get; set; } = 4500;
+
 	/// <summary>The nodes whose repulsion the node computes, <c>surrounding</c>.</summary>
 	public CoseNode[] Surrounding = [];
 
 	/// <summary>The count of nodes at the start of <see cref="Surrounding"/> that are the node's surrounding.</summary>
 	public int SurroundingCount;
+
+	/// <summary>Adds a node after the others of <see cref="Surrounding"/>.</summary>
+	public void AddSurrounding(CoseNode node)
+	{
+		if (SurroundingCount == Surrounding.Length)
+		{
+			Array.Resize(ref Surrounding, Math.Max(8, SurroundingCount * 2));
+		}
+
+		Surrounding[SurroundingCount++] = node;
+	}
 
 	public double CenterX => X + Width / 2;
 
@@ -220,6 +234,9 @@ internal sealed class CoseEdge(CoseNode source, CoseNode target)
 	public bool IsInterGraph { get; set; }
 
 	public double IdealLength { get; set; }
+
+	/// <summary>layout-base 2.0.1's <c>edgeElasticity</c>, which cytoscape-fcose's layout reads. cose-bilkent's does not.</summary>
+	public double EdgeElasticity { get; set; } = 0.45;
 
 	public double Length { get; private set; }
 
@@ -478,7 +495,7 @@ internal sealed class CoseGraph(CoseGraphManager manager, CoseNode? parent)
 		Bottom = top + height + margin;
 	}
 
-	/// <summary><c>getInclusionTreeDepth</c>: 1 for the root, else the inclusion tree depth of the parent node.</summary>
+	/// <summary><c>getInclusionTreeDepth</c>: 1 for the root, else the depth of the parent node.</summary>
 	public int InclusionTreeDepth() => this == Manager.Root ? 1 : Parent!.InclusionTreeDepth;
 
 	public double CalcEstimatedSize()
@@ -757,6 +774,20 @@ internal sealed class CoseGraphManager
 		}
 
 		return false;
+	}
+
+	/// <summary>layout-base 2.0.1's <c>includesInvalidEdge</c>: removes each inter-graph edge that joins a node to its ancestor.</summary>
+	public void RemoveInvalidEdges()
+	{
+		foreach (var edge in InterGraphEdges.ToArray())
+		{
+			if (IsOneAncestorOfOther(edge.Source, edge.Target))
+			{
+				Remove(edge);
+			}
+		}
+
+		ResetAllEdges();
 	}
 
 	private static bool IsOneAncestorOfOther(CoseNode first, CoseNode second)

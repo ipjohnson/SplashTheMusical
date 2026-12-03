@@ -14,8 +14,7 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <see cref="FlowchartWriter"/>. The layout is mermaid.js's ELK renderer, <see cref="Flowchart.FlowchartElk"/> on the
 /// layered engine, its dagre renderer, <see cref="FlowchartDagre"/>, or a host's <see cref="ILayoutEngine"/>, as
 /// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
-/// A swimlane's default <c>layout</c> is mermaid.js's <c>swimlane</c>, which STM does not have, so it is laid out with
-/// dagre.
+/// The <c>layout</c> <c>swimlane</c>, a swimlane diagram's default, is drawn by <see cref="Swimlane.SwimlaneDrawing"/>.
 /// </summary>
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule
 {
@@ -85,6 +84,11 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "Cannot read properties of undefined (reading 'filter')", 0, 0));
 		}
 
+		if (layout == Swimlane)
+		{
+			return LayoutWithSwimlane(document, context);
+		}
+
 		var engine = GraphDrawing.Choose(layout, context);
 		return engine is null ? LayoutWithDagre(document, context) : LayoutFromElk(document, context, engine);
 	}
@@ -132,6 +136,21 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var graph = new FlowchartElk(measure).Input(nodes, edges, direction, config);
 		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		var root = Flowchart.FlowchartElk.Draw(graph, elk(graph), painter, config);
+		return Finish(document, context, measure, root, []);
+	}
+
+	/// <summary><c>draw</c> with mermaid.js's <c>swimlane</c> layout, which <see cref="Swimlane.SwimlaneDrawing"/> lays out and paints.</summary>
+	private FlowchartLayout LayoutWithSwimlane(FlowchartDocument document, DiagramRenderContext context)
+	{
+		var flowchart = context.Config.Flowchart;
+		var (measure, nodes, edges, direction) = Data(document, context);
+		if (GraphDrawing.HasParentCycle(nodes))
+		{
+			return LayoutWithDagre(document, context);
+		}
+
+		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
+		var root = Diagrams.Swimlane.SwimlaneDrawing.Draw(nodes, edges, direction, context.Config, measure, painter, context.Checkpoint);
 		return Finish(document, context, measure, root, []);
 	}
 

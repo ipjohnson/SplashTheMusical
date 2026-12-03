@@ -113,8 +113,11 @@ internal sealed partial class FlowchartElk
 			}
 		}
 
-		return new LayeredLabel(label.Width, label.Height, placement, inline);
+		return new LayeredLabel(label.Width, label.Height, placement, inline, IsBlank(label.Text));
 	}
+
+	/// <summary>Whether the text is white space and not empty, as <see cref="LayeredLabel.Blank"/> says.</summary>
+	internal static bool IsBlank(string text) => text.Length > 0 && text.AsSpan().IsWhiteSpace();
 
 	private static string? Option(OrderedDictionary<string, string?>? options, string key) =>
 		options is not null && options.TryGetValue(key, out var value) ? value : null;
