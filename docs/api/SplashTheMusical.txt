@@ -1800,6 +1800,32 @@ public enum RequirementVerifyMethod : int
   Inspection = 2
   Test = 3
 
+namespace SplashTheMusical.Diagrams.Sankey
+public sealed class SankeyBuilder
+  public SankeyBuilder Link(string source, string target, double value)
+  public SankeyBuilder()
+  public SankeyDocument Build()
+public sealed class SankeyDocument : MermaidDocument
+  public List<SankeyLink> Links { get; init; }
+  public SankeyDocument()
+  public bool Beta { get; set; }
+  public override string DiagramType { get; }
+public sealed class SankeyLayout : DiagramLayout
+  public SankeyLayout()
+public readonly record struct SankeyLink : IEquatable<SankeyLink>
+  public SankeyLink(string Source, string Target, double Value)
+  public double Value { get; init; }
+  public string Source { get; init; }
+  public string Target { get; init; }
+public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
+  public SankeyModule()
+  public override SankeyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(SankeyDocument document, StringBuilder output)
+
 namespace SplashTheMusical.Diagrams.Sequence
 public sealed class SequenceActivation : SequenceStatement
   public SequenceActivation(string id, bool active = true)
