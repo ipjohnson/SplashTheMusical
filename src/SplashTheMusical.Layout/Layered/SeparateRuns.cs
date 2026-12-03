@@ -314,7 +314,9 @@ internal static class SeparateRuns
 				part.Nodes[i + 1].EnteredFromOutside = graph.Nodes[group[i]].EnteredFromOutside;
 				part.Nodes[i + 1].LeftToOutside = graph.Nodes[group[i]].LeftToOutside;
 				var child = graph.Nodes[group[i]];
-				part.Nodes[i + 1].TrackSpacing = child.Children.Count > 0 && !graph.IsSeparate(group[i]) ? new Placement.Spacing(child.Options!).EdgeNodeBetweenLayers : 0;
+				var included = child.Children.Count > 0 && !graph.IsSeparate(group[i]);
+				part.Nodes[i + 1].TrackSpacing = included ? new Placement.Spacing(child.Options!).EdgeNodeBetweenLayers : 0;
+				part.Nodes[i + 1].PortSpacing = included ? new Placement.Spacing(child.Options!).EdgeNode : 0;
 				part.Nodes[i + 1].LabelMargin = child.Options?.Header is { } header ? Math.Max(0, (header.Width - child.Width) / 2) : 0;
 			}
 

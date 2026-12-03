@@ -217,7 +217,10 @@ internal static class Placement
 	/// and <c>-03-should-render-collapsed-subgraph-containers</c>.
 	/// </summary>
 	private static double BorderMargin(Vertices vertices, int v, bool upper, double edgeNode) =>
-		vertices.TrackSpacing[v] > edgeNode && vertices.Inward(v, upper) ? vertices.TrackSpacing[v] - edgeNode : 0;
+		vertices.TrackSpacing[v] > 0 && vertices.Inward(v, upper) ? ClusterBorderMargin : 0;
+
+	/// <summary>The room <see cref="BorderMargin"/> keeps beside a container.</summary>
+	private const double ClusterBorderMargin = 10;
 
 	/// <summary>
 	/// Gives each node with children the box of its children grown by its padding, and by its header and
@@ -360,6 +363,7 @@ internal static class Placement
 			_endLabels = buffers.EndLabels;
 			_endLabels.Clear();
 			Edges = graph.Edges;
+			Nodes = graph.Nodes;
 			EnteredFromOutside = LayeredScratch.Cleared(ref buffers.EnteredFromOutside, Count);
 			LeftToOutside = LayeredScratch.Cleared(ref buffers.LeftToOutside, Count);
 			TrackSpacing = LayeredScratch.Cleared(ref buffers.TrackSpacing, Count);
@@ -478,6 +482,9 @@ internal static class Placement
 
 		/// <summary>The graph's edges, which <see cref="Link.Edge"/> indexes.</summary>
 		public IReadOnlyList<LayeredGraphEdge> Edges { get; }
+
+		/// <summary>The graph's nodes, which a vertex below their count indexes.</summary>
+		public IReadOnlyList<LayeredGraphNode> Nodes { get; }
 
 		/// <summary>Each node's <see cref="LayeredGraphNode.EnteredFromOutside"/>.</summary>
 		public bool[] EnteredFromOutside { get; }

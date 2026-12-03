@@ -295,6 +295,13 @@ internal sealed class LayeredGraphNode(string id, int parent, double width, doub
 	/// run's first or after its last, and is placed as an edge's dummy.
 	/// </summary>
 	public LayeredPort Port { get; set; }
+
+	/// <summary>
+	/// The space between the ends on a side of the node that <see cref="Ports"/> does not spread, past a fixed end on the
+	/// same side: half the base value of an <see cref="LayeredHierarchy.IncludeChildren"/> container that
+	/// <see cref="SeparateRuns"/> lays out as one node. 0 otherwise.
+	/// </summary>
+	public double PortSpacing { get; set; }
 }
 
 /// <summary>An edge of <see cref="LayeredGraph"/>, between the indexes of two nodes.</summary>

@@ -49,7 +49,82 @@ internal static class Ports
 				link.LowerOffset = lower;
 			}
 		}
+
+		for (var v = 0; v < vertices.Count; v++)
+		{
+			if (!vertices.IsDummy[v] && vertices.Nodes[v].PortSpacing > 0)
+			{
+				AfterFixed(vertices, vertices.Down[v], upper: true, vertices.Nodes[v].PortSpacing);
+				AfterFixed(vertices, vertices.Up[v], upper: false, vertices.Nodes[v].PortSpacing);
+			}
+		}
 	}
+
+	/// <summary>
+	/// Moves the ends of a side that are not fixed past its last fixed end, <paramref name="spacing"/> apart in their
+	/// order. In each layout of the probe file <c>crossing-ports.txt</c> but the second, an edge that ends on the
+	/// container leaves it half the container's base value past where an edge from inside leaves it: 12 at a base of 24,
+	/// as in <c>flowchart/mermaider-compat-flowchart-subgraph-edges-out</c>, and 20 at a base of 40.
+	/// </summary>
+	private static void AfterFixed(Placement.Vertices vertices, List<int>? side, bool upper, double spacing)
+	{
+		if (side is not { Count: > 1 })
+		{
+			return;
+		}
+
+		var last = double.NegativeInfinity;
+		var free = 0;
+		foreach (var l in side)
+		{
+			if (Fixed(vertices, vertices.Links[l], upper))
+			{
+				last = Math.Max(last, Offset(vertices.Links[l], upper));
+			}
+			else
+			{
+				free++;
+			}
+		}
+
+		if (free == 0 || double.IsNegativeInfinity(last))
+		{
+			return;
+		}
+
+		var sorted = vertices.PortOrder(free);
+		var count = 0;
+		foreach (var l in side)
+		{
+			if (!Fixed(vertices, vertices.Links[l], upper))
+			{
+				var j = count - 1;
+				while (j >= 0 && Offset(vertices.Links[sorted[j]], upper) > Offset(vertices.Links[l], upper))
+				{
+					sorted[j + 1] = sorted[j];
+					j--;
+				}
+
+				sorted[j + 1] = l;
+				count++;
+			}
+		}
+
+		for (var i = 0; i < count; i++)
+		{
+			Set(vertices.Links[sorted[i]], upper, last + ((i + 1) * spacing));
+		}
+	}
+
+	/// <summary>Whether the link's end on the side's node is fixed by its edge.</summary>
+	private static bool Fixed(Placement.Vertices vertices, Placement.Link link, bool upper)
+	{
+		var edge = vertices.Edges[link.Edge];
+		var (from, to) = edge.Reversed ? (edge.TargetOffset, edge.SourceOffset) : (edge.SourceOffset, edge.TargetOffset);
+		return upper ? from is not null && link.Upper == edge.From : to is not null && link.Lower == edge.To;
+	}
+
+	private static double Offset(Placement.Link link, bool upper) => upper ? link.UpperOffset : link.LowerOffset;
 
 	/// <summary>
 	/// Whether link <paramref name="a"/> goes after link <paramref name="b"/> on a side of a node. Two links to the same
