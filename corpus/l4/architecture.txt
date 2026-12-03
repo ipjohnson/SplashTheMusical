@@ -88,3 +88,4 @@ architecture/stm-architecture-service-in-service	n/a
 architecture/stm-architecture-titles	report
 architecture/stm-architecture-yaml-after-header	report
 architecture/stm-architecture-yaml-between-statements	report
+architecture/stm-architecture-yaml-three-dashes	report

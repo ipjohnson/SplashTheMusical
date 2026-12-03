@@ -128,3 +128,5 @@ stm-architecture-yaml-after-header	L2
 stm-architecture-yaml-after-header	L3
 stm-architecture-yaml-between-statements	L2
 stm-architecture-yaml-between-statements	L3
+stm-architecture-yaml-three-dashes	L2
+stm-architecture-yaml-three-dashes	L3

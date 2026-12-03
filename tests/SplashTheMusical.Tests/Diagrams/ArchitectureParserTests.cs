@@ -28,6 +28,7 @@ public class ArchitectureParserTests
 	[Arguments("architecture-beta\n---\nx: 1\n---\n    service a(server)[A]\n")]
 	[Arguments("architecture-beta\n    service a(server)[A]\n---\nfoo\n---\n    service b(server)[B]\n")]
 	[Arguments("architecture-beta\n---  \n---\n  service a")]
+	[Arguments("architecture-beta\n  service a\n---\n---\n---\n  service b")]
 	public void AcceptsWhatTheGrammarAndTheDbAccept(string source) =>
 		Verify(Mermaid.Default.TryParse(source, out _, out _));
 
