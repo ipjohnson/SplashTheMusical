@@ -82,7 +82,8 @@ describes the process.
 `SplashTheMusical`, `SplashTheMusical.Layout` and `SplashTheMusical.Layout.Sugiyama` ship as packages, at the
 `VersionPrefix` and `VersionSuffix` of `Directory.Build.props`. `tools/packages/pack.sh`, which CI's `packages` job runs,
 packs them, fails when one is missing, and fails unless `samples/SplashTheMusical.Sample` publishes with native AOT from
-them alone and runs. The sample renders a flowchart with `layout: sugiyama`. Pushing a
+them alone and runs. The sample renders a flowchart with `layout: sugiyama`, and runs the README's snippets of
+cancellation and limits, of `SvgOutput.Attributes` and of STM's own looks. Pushing a
 tag `v<version>` of a commit on main runs `.github/workflows/release.yml`, which publishes them to nuget.org through
 trusted publishing as the nuget.org user in the repository variable `NUGET_USER`. Raise the version before each release,
 because nuget.org refuses a version it has.
