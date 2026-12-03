@@ -1,7 +1,7 @@
 # Animated diagrams
 
-The design for ipjohnson/SplashTheMusical#414. Nothing in it is built. Its [open questions](#open-questions) are not
-decided.
+The design for ipjohnson/SplashTheMusical#414. Nothing in it is built. Its [reversible decisions](#reversible-decisions)
+were taken without a user of the feature to ask, and each says what reversing it costs.
 
 An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
 animation. AgentDriver plays it in Flutter, where `flutter_svg` draws no CSS and no animation. mermaid.js draws the same
@@ -111,7 +111,7 @@ A preset is one word, or a map with `preset` and its options.
 | Preset | What it does |
 |---|---|
 | `build` | Starts empty and shows each element in the diagram's natural order. |
-| `trace` | Shows the whole diagram and runs a dot along each edge in natural order, with the edge highlighted during its step. |
+| `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
 | `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
 | `pulse` | Shows the whole diagram and pulses each node's outline in natural order. |
 
@@ -142,11 +142,13 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Type | Natural order |
 |---|---|
 | Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start from the first of them in declaration order. An edge comes in the step after its source. A subgraph or composite state comes with its first child. |
-| Sequence, ZenUML | Participants first, in one step. Then each message in source order, with its notes and activations. |
+| Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in source order, with its notes and activations. |
 | Gantt | Tasks by start, then in source order. Sections come with their first task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
 
-A preset counts one step per position in this order, so elements at the same position run together.
+A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
+exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
+path in the order it happens, and breadth first would run a request and its response in one step.
 
 ### Steps
 
@@ -343,7 +345,8 @@ No value from the block reaches a stylesheet as text. The CSS writer builds ever
 A host with controls plays, pauses, seeks and steps the same way in both outputs:
 
 - The diagram starts paused at its final state, so a reader who never presses Play sees the whole diagram, and a chat
-  with several diagrams has none moving on its own.
+  with several diagrams has none moving on its own. A host that wants the first frame instead seeks to 0 when it shows
+  the diagram, so no option is needed for it.
 - Play seeks to 0 and plays. A `loop` diagram repeats after it, waiting `hold` at its end.
 - Next and previous seek to the end of the next or the previous step, and pause.
 - With reduced motion, Play and next and previous jump from step end to step end with no motion between, holding each
@@ -379,11 +382,15 @@ by the animation writer. `SvgValues` gets `metadata`.
 
 ### What STM writes
 
-`Mermaid.RenderAnimated` with `SvgOutput.Attributes` returns three things.
+`Mermaid.RenderAnimated` with `SvgOutput.Attributes` returns an `AnimatedSvg`, which holds three things as separate
+strings, so a host can cache the SVGs and send the manifest alone.
 
-- A base SVG with every element the animation does not touch.
-- One SVG per animated element, with the base's `viewBox` and size, holding only that element.
-- A manifest in JSON.
+- `Base`, an SVG with every element the animation does not touch.
+- `Layers`, one SVG per animated element by id, with the base's `viewBox` and size, holding only that element.
+- `Manifest`, a JSON document.
+
+`AnimatedSvg.WriteBundle` writes all three as one JSON document, the manifest with each layer's SVG inlined under
+`svgText`, for a host that gets one document over the wire.
 
 The base and the layers drawn on top of each other in manifest order are the final state, the same as the still
 attribute output.
@@ -423,8 +430,6 @@ attribute output.
 - A layer that `flow`, `travel`, `dash`, `fill`, `stroke` or `stroke-width` animates carries the data the painter
   needs: its path in diagram coordinates and its resolved paint.
 - Colours are `#rrggbb` or `#rrggbbaa`.
-
-The SVGs can also be inlined as strings under `svgText`, for a host that gets one JSON document.
 
 ### The Dart player
 
@@ -487,12 +492,16 @@ It is the reference both players are held to.
 | Playing on load by default | A chat with several diagrams that start moving on their own is distracting. |
 | The control bar in the player | Each host draws its controls in its own look. |
 
-## Open questions
+## Reversible decisions
 
-1. Whether `build` shows a sequence diagram's participants at the start or each with its first message.
-2. Whether the natural order of a graph should follow the source's edge order rather than breadth first.
-3. Whether `RenderAnimated` returns the layers as separate strings or as one JSON document.
-4. Whether a paused diagram shows its final state, as this design says, or its first frame, before Play.
+Each of these changes only an expansion or a host's default, so reversing it changes no syntax an author wrote.
+
+| Question | Decision | Why | To reverse it |
+|---|---|---|---|
+| Whether `build` shows a sequence diagram's participants at the start or each with its first message | At the start, as no step | A step of only participants carries no message, and the lifelines frame what follows | Change the sequence expansion and its tests |
+| Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `pulse`, source edge order for `trace` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
+| Whether `RenderAnimated` returns separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
+| Whether a paused diagram shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
 
 ## Rollout
 
