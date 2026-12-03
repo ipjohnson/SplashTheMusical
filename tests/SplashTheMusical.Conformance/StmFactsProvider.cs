@@ -15,6 +15,7 @@ using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Treemap;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
@@ -189,6 +190,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
 		}
+		else if (document is TreemapDocument treemap)
+		{
+			TreemapFacts.Add(facts, treemap, svg);
+		}
 		else if (document is RadarDocument radar)
 		{
 			RadarFacts.Add(facts, radar, svg);
@@ -207,11 +212,12 @@ public sealed class StmFactsProvider : IFactsProvider
 
 	/// <summary>
 	/// <c>extract.mjs</c>'s flowchart boxes: every node, subgraph, edge and edge label of the module's layout, in the
-	/// viewBox's space, and the viewBox as the canvas.
+	/// viewBox's space, and the viewBox as the canvas. The extractor finds each edge of <c>getData</c> by its id, so the
+	/// segments of a self loop that is not merged, as a swimlane's under dagre, have no box.
 	/// </summary>
 	private static string FlowchartBoxes(List<string> boxes, FlowchartLayout layout)
 	{
-		foreach (var box in layout.Boxes())
+		foreach (var box in layout.Boxes(selfLoopSegments: false))
 		{
 			boxes.Add(Box(box.Kind, box.Name, box.X, box.Y, box.Width, box.Height));
 		}

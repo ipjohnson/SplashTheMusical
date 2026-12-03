@@ -27,6 +27,8 @@ public static class DocumentGenerators
 		new("xychart", XyChartGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("gantt", GanttGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("quadrant", QuadrantGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("swimlane", SwimlaneGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("treemap", TreemapGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("radar", RadarGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 

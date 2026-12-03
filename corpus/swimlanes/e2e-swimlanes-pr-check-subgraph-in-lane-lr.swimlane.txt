@@ -1,0 +1,43 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6c090cd23edd205f
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	L2		group			8
+node	L1		group			8
+node	G1	L1	group			8
+node	A	G1		152	45	15
+node	B	G1		152	45	15
+node	C	L1		152	45	15
+node	D	L2		152	45	15
+node	E	L2		152	45	15
+edge	L_A_B_0	A	B
+edge	L_D_E_0	D	E
+edge	L_B_C_0	B	C
+edge	L_C_D_0	C	D
+placed	L2	786.1333333333333	219.25	1752.2666666666667	182.5
+placed	L1	786.1333333333333	32.75	1752.2666666666667	190.5
+placed	G1	292.7111111111111	0	673.4222222222222	53
+placed	A	36	0	152	45
+placed	B	549.4222222222222	0	152	45
+placed	C	1062.8444444444444	0	152	45
+placed	D	1062.8444444444444	252	152	45
+placed	E	1576.2666666666667	252	152	45
+route	L_A_B_0	112,0 473.4222222222222,0
+route	L_D_E_0	1138.8444444444444,252 1500.2666666666667,252
+route	L_B_C_0	625.4222222222222,0 986.8444444444444,0
+route	L_C_D_0	1062.8444444444444,22.5 1062.8444444444444,229.5
+result
+place	L2	786.1333333333333	219.25	1752.2666666666667	182.5
+place	L1	786.1333333333333	32.75	1752.2666666666667	190.5
+place	G1	292.7111111111111	0	673.4222222222222	53
+place	A	36	0	152	45
+place	B	549.4222222222222	0	152	45
+place	C	1062.8444444444444	0	152	45
+place	D	1062.8444444444444	252	152	45
+place	E	1576.2666666666667	252	152	45

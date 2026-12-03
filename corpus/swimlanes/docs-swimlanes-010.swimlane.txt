@@ -1,0 +1,65 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source eaf819cfb8594d42
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	System		group			8
+node	Reviewer		group			8
+node	Applicant		group			8
+node	apply	Applicant		152	45	15
+node	sign	Applicant		152	45	15
+node	screen	Reviewer		152	45	15
+node	decide	Reviewer		171	171	15
+node	create	System		152	45	15
+node	notify	System		152	66	15
+node	edge-label-apply-screen-L_apply_screen_0	Reviewer	edge-label,dummy	120	42
+node	edge-label-decide-create-L_decide_create_0	System	edge-label,dummy	59.9375	21
+node	edge-label-decide-apply-L_decide_apply_0	Applicant	edge-label,dummy	97.296875	21
+edge	L_apply_screen_0	apply	screen		edge-label-apply-screen-L_apply_screen_0
+edge	L_screen_decide_0	screen	decide
+edge	L_decide_create_0	decide	create		edge-label-decide-create-L_decide_create_0
+edge	L_create_notify_0	create	notify
+edge	L_notify_sign_0	notify	sign
+edge	L_decide_apply_0	decide	apply		edge-label-decide-apply-L_decide_apply_0
+edge	L_apply_screen_0-to-label	apply	edge-label-apply-screen-L_apply_screen_0	layout-only
+edge	L_apply_screen_0-from-label	edge-label-apply-screen-L_apply_screen_0	screen	layout-only
+edge	L_decide_create_0-to-label	decide	edge-label-decide-create-L_decide_create_0	layout-only
+edge	L_decide_create_0-from-label	edge-label-decide-create-L_decide_create_0	create	layout-only
+edge	L_decide_apply_0-to-label	decide	edge-label-decide-apply-L_decide_apply_0	layout-only
+edge	L_decide_apply_0-from-label	edge-label-decide-apply-L_decide_apply_0	apply	layout-only
+placed	System	451.02973246402877	835.2109375	1074.0594649280574	375.453125
+placed	Reviewer	451.02973246402877	383.1171875	1074.0594649280574	528.734375
+placed	Applicant	451.02973246402877	30.125	1074.0594649280574	177.25
+placed	apply	36	0	152	45
+placed	sign	902.0594649280575	0	152	45
+placed	screen	36	422	152	45
+placed	decide	525.8640212829737	422	171	171
+placed	create	525.8640212829737	953.9375	152	45
+placed	notify	902.0594649280575	953.9375	152	66
+placed	edge-label-apply-screen-L_apply_screen_0	36	236	120	42
+placed	edge-label-decide-create-L_decide_create_0	525.8640212829737	797.96875	59.9375	21
+placed	edge-label-decide-apply-L_decide_apply_0	210.6046725119904	0	97.296875	21
+route	L_apply_screen_0	36,22.5 36,399.5
+route	L_screen_decide_0	112,422 440.3640212829737,422
+route	L_decide_create_0	525.8640212829737,507.5 525.8640212829737,931.4375
+route	L_create_notify_0	601.8640212829737,953.9375 826.0594649280575,953.9375
+route	L_notify_sign_0	902.0594649280575,920.9375 902.0594649280575,22.5
+route	L_decide_apply_0	525.8640212829737,336.5 525.8640212829737,336.5 525.8640212829737,0 112,0 112,0
+result
+place	System	451.02973246402877	835.2109375	1074.0594649280574	375.453125
+place	Reviewer	451.02973246402877	383.1171875	1074.0594649280574	528.734375
+place	Applicant	451.02973246402877	30.125	1074.0594649280574	177.25
+place	apply	36	0	152	45
+place	sign	902.0594649280575	0	152	45
+place	screen	36	422	152	45
+place	decide	525.8640212829737	422	171	171
+place	create	525.8640212829737	953.9375	152	45
+place	notify	902.0594649280575	953.9375	152	66
+place	edge-label-apply-screen-L_apply_screen_0	36	211	120	42
+place	edge-label-decide-create-L_decide_create_0	525.8640212829737	719.46875	59.9375	21
+place	edge-label-decide-apply-L_decide_apply_0	318.93201064148684	0	97.296875	21

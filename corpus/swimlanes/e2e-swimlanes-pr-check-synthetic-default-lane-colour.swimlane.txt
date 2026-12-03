@@ -1,0 +1,25 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f1aab2200d1becaa
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	OwnedLane		group			8
+node	A	OwnedLane		152	45	15
+node	Loose	__swimlane_default__		152	45	15
+node	__swimlane_default__		group			20
+edge	L_Loose_A_0	Loose	A
+placed	OwnedLane	126	22.5	252	117
+placed	A	126	22.5	152	45
+placed	Loose	-126	22.5	152	45
+placed	__swimlane_default__	-126	22.5	252	117
+route	L_Loose_A_0	-50,22.5 50,22.5
+result
+place	OwnedLane	126	22.5	252	117
+place	A	126	22.5	152	45
+place	Loose	-126	22.5	152	45
+place	__swimlane_default__	-126	22.5	252	117
