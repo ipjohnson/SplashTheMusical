@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee394d6548b68fad
+accept	no
+# error Can not create second element with ID `a-b`
