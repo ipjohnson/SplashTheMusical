@@ -169,13 +169,17 @@ run = [
 ]
 
 [tasks.same-picture-looks]
-description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in a test look and in colour schemes, and fail when one scores under 0.99"
+description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in the test look, in STM's own looks and in colour schemes, and fail when one scores under 0.99"
 env = { STM_LOOK_SVG_DIR = "{{config_root}}/.artifacts/stm/look" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"',
   'node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks /dev/null',
 ]
+
+[tasks.look-sheets]
+description = "Draw a sheet per look of STM's own beside mermaid.js, in Chromium and through flutter_svg, into .artifacts/look-sheets/sheets. Needs flutter on PATH"
+run = "bash tools/oracle/look-sheets.sh"
 
 [tasks.cascade-fixture]
 description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases AttributeOutputTests checks"

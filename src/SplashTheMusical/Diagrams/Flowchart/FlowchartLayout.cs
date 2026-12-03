@@ -139,6 +139,12 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 
 	/// <summary>The box behind each edge label, or <c>null</c> for no background.</summary>
 	public EdgeLabelBackground? EdgeLabelBackground { get; init; }
+
+	/// <summary>
+	/// <see cref="LookOptions.CornerRadius"/>: the radius of a node's square rect outline and of a group's frame, or
+	/// <c>null</c> for mermaid.js's corners.
+	/// </summary>
+	public double? CornerRadius { get; init; }
 }
 
 /// <summary>
@@ -163,11 +169,18 @@ internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers =
 	/// <summary>
 	/// <paramref name="style"/> in the look of <paramref name="context"/>: with <see cref="LookOptions.OpaqueEdgeLabels"/>
 	/// on, its box is <see cref="Opaque"/>, in the colour of its own box, or else of the theme's
-	/// <c>edgeLabelBackground</c>, laid over the theme's <c>background</c>.
+	/// <c>edgeLabelBackground</c>, laid over the theme's <c>background</c>. Its
+	/// <see cref="FlowchartStyle.CornerRadius"/> is <see cref="LookOptions.CornerRadius"/>.
 	/// </summary>
 	public static FlowchartStyle InLook(FlowchartStyle style, DiagramRenderContext context)
 	{
-		if (!context.Look.OpaqueEdgeLabels)
+		var look = context.Look;
+		if (look.CornerRadius is { } radius)
+		{
+			style = style with { CornerRadius = radius };
+		}
+
+		if (!look.OpaqueEdgeLabels)
 		{
 			return style;
 		}

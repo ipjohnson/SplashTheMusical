@@ -124,6 +124,8 @@ cd tools/flutter-svg-probe && flutter pub get && flutter test
 presentation attribute, each marker as a `g` of its shapes at the path's end, and no `style`, `filter` or `marker`.
 It also writes Chromium's raster of the SVG to `png/`. `test/probe_test.dart` draws every file of `svg/`, or of the
 folder `SVG_PROBE_IN` names, with `vg.loadPicture`, and writes it to `png/`, or to the folder `SVG_PROBE_OUT` names.
+It paints each picture on white, or on the `#rrggbb` colour `SVG_PROBE_BACKGROUND` names, as `tools/oracle/look-sheets.sh`
+gives a dark look its background.
 
 `text.svg` holds one line of text per attribute beside a rule at its `y`: `dy` in `em` and as a number, and three
 `dominant-baseline` values.

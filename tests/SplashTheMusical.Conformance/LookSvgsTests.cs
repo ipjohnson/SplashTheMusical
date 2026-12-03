@@ -4,10 +4,11 @@ using SplashTheMusical.Tests.Looks;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's two outputs of flowcharts and of the diagrams of <see cref="LookCases"/> in <see cref="TestLook"/>, and
-/// of the diagrams of <see cref="SchemeCases"/> in four built-in schemes and one of two colours, as a corpus of their
-/// own, for <c>tools/oracle/same-picture.mjs</c>, and each in the mermaid.js look to <c>mermaid-svg</c> beside them.
-/// mermaid.js has no such look, so the cases are not in the corpus.
+/// Writes STM's two outputs of flowcharts and of the diagrams of <see cref="LookCases"/> in <see cref="TestLook"/>, of
+/// <see cref="LookSpread"/> in each of <see cref="StmLook.All"/>, and of <see cref="SchemeCases"/> in four built-in
+/// colour schemes and one of two colours, as a corpus of their own, for <c>tools/oracle/same-picture.mjs</c>, and each
+/// in the mermaid.js look to <c>mermaid-svg</c> beside them. mermaid.js has no such look, so the cases are not in the
+/// corpus.
 /// </summary>
 public class LookSvgsTests
 {
@@ -17,21 +18,31 @@ public class LookSvgsTests
 	/// <summary>A scheme a host makes from a background and a foreground alone.</summary>
 	public static readonly ColorSchemeLook TwoColours = new("two-colours", new ColorScheme("#fdfcf8", "#2b2b2b"));
 
-	/// <summary>The schemes the cases are drawn in: two light and two dark built-in ones, and <see cref="TwoColours"/>.</summary>
+	/// <summary>The schemes <see cref="SchemeCases"/> are drawn in: two light and two dark built-in ones, and <see cref="TwoColours"/>.</summary>
 	public static readonly string[] Schemes =
 		["scheme-zinc-light", "scheme-solarized-light", "scheme-nord", "scheme-tokyo-night", TwoColours.Name];
 
-	/// <summary>
-	/// The cases, by the name each has under the folder's <c>corpus</c>, <c>svg</c> and <c>attribute-svg</c>, with the
-	/// look each is drawn in.
-	/// </summary>
-	public static readonly (string Name, string Source, string Look)[] Cases =
+	/// <summary>The cases of the test look, by the name each has under the folder's <c>corpus</c>, <c>svg</c> and <c>attribute-svg</c>.</summary>
+	public static readonly (string Name, string Source)[] TestLookCases =
 	[
-		("test-look/flowchart", "flowchart TD\n  A[Start] --> B{Ready?}\n  B -->|yes| C([Done])\n  B -->|no| D[(Store)]\n  D -.-> A\n  class A,C done\n", TestLook.LookName),
-		("test-look/flowchart-classdef", "flowchart LR\n  A[Start] ==> B[Done]\n  B --> C((End))\n  class B done\n  classDef done fill:#f9f,stroke:#333,stroke-width:4px\n", TestLook.LookName),
-		("test-look/flowchart-subgraph", "flowchart TD\n  subgraph one [Group]\n    A[Start] --> B[Next]\n  end\n  B --> C[Done]\n  class C done\n", TestLook.LookName),
-		.. LookCases.All.Select(c => ("test-look/" + c.Name, c.Source, TestLook.LookName)),
-		.. Schemes.SelectMany(scheme => SchemeCases.All.Select(c => (scheme + "/" + c.Name, c.Source, scheme))),
+		("test-look/flowchart", "flowchart TD\n  A[Start] --> B{Ready?}\n  B -->|yes| C([Done])\n  B -->|no| D[(Store)]\n  D -.-> A\n  class A,C done\n"),
+		("test-look/flowchart-classdef", "flowchart LR\n  A[Start] ==> B[Done]\n  B --> C((End))\n  class B done\n  classDef done fill:#f9f,stroke:#333,stroke-width:4px\n"),
+		("test-look/flowchart-subgraph", "flowchart TD\n  subgraph one [Group]\n    A[Start] --> B[Next]\n  end\n  B --> C[Done]\n  class C done\n"),
+		.. LookCases.All.Select(c => ("test-look/" + c.Name, c.Source)),
+	];
+
+	/// <summary>The cases of the colour schemes, each with the scheme it is drawn in.</summary>
+	public static readonly (string Name, string Look, string Source)[] SchemeLookCases =
+	[
+		.. Schemes.SelectMany(scheme => SchemeCases.All.Select(c => (scheme + "/" + c.Name, scheme, c.Source))),
+	];
+
+	/// <summary>Every case, each with the look it is drawn in.</summary>
+	public static readonly (string Name, string Look, string Source)[] Cases =
+	[
+		.. TestLookCases.Select(c => (c.Name, TestLook.LookName, c.Source)),
+		.. StmLook.All.SelectMany(look => LookSpread.Cases(CorpusCheck.CorpusRoot).Select(c => (look.Name + "/" + c.Name, look.Name, c.Source))),
+		.. SchemeLookCases,
 	];
 
 	private static readonly Mermaid Stylesheet = new(new MermaidOptions { Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance, TwoColours]);
@@ -41,22 +52,32 @@ public class LookSvgsTests
 		looks: [TestLook.Instance, TwoColours]);
 
 	[Test]
-	public void TheLookChangesEachCase()
+	public void TheTestLookChangesEachCase()
 	{
-		foreach (var (name, source, look) in Cases)
+		foreach (var (name, source) in TestLookCases)
 		{
-			var svg = Stylesheet.RenderSvg(source, new RenderOptions { Look = look });
-			var colour = look == TestLook.LookName
-				? TestLook.PrimaryColor
-				: Stylesheet.ResolveStyles(Stylesheet.Parse(source), new RenderOptions { Look = look }).Config.ThemeVariables!["mainBkg"]!.String;
+			var svg = Stylesheet.RenderSvg(source, new RenderOptions { Look = TestLook.LookName });
 			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
-			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's primary colour {colour}");
+			Verify(svg.Contains(TestLook.PrimaryColor, StringComparison.Ordinal), $"{name} lacks the look's primary colour");
+		}
+	}
+
+	[Test]
+	public void EachSchemeColoursItsCases()
+	{
+		foreach (var (name, look, source) in SchemeLookCases)
+		{
+			var options = new RenderOptions { Look = look };
+			var svg = Stylesheet.RenderSvg(source, options);
+			var colour = Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["mainBkg"]!.String;
+			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
+			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the scheme's node colour {colour}");
 		}
 	}
 
 	/// <summary><c>mise run same-picture-looks</c> runs this with <see cref="FolderVariable"/> set. Otherwise it writes nothing.</summary>
 	[Test]
-	public void WritesTheLooksWhenAsked()
+	public void WritesTheTestLookWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(FolderVariable) is not { Length: > 0 } folder)
 		{
@@ -68,7 +89,7 @@ public class LookSvgsTests
 			Directory.Delete(folder, recursive: true);
 		}
 
-		foreach (var (name, source, look) in Cases)
+		foreach (var (name, look, source) in Cases)
 		{
 			var options = new RenderOptions { Look = look };
 			Write(Path.Combine(folder, "corpus", name + ".mmd"), source);
@@ -77,6 +98,9 @@ public class LookSvgsTests
 			Write(Path.Combine(folder, "attribute-svg", name + ".svg"), Attributes.RenderSvg(source, options));
 			Write(Path.Combine(folder, "mermaid-svg", name + ".svg"), Mermaid.Default.RenderSvg(source));
 		}
+
+		// The background each of STM's looks is drawn on, for tools/oracle/look-sheets.mjs.
+		Write(Path.Combine(folder, "looks.txt"), string.Concat(StmLook.All.Select(l => $"{l.Name}\t{l.Background}\n")));
 
 		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == Cases.Length * 3);
 	}
