@@ -128,7 +128,7 @@ public static class ConfigLines
 		}
 	}
 
-	private static string Fold(string text)
+	internal static string Fold(string text)
 	{
 		var builder = new StringBuilder(text.Length);
 		var space = false;
