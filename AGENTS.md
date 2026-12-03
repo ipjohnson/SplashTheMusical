@@ -206,7 +206,9 @@ its name, `look: classic` and spacing in its config defaults, colours the classe
 the type's own rules and `ConfigSite.LookRules` keys. `StmLookTests` holds their contrast, their classes and their
 lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
 `tests/SplashTheMusical.Tests/Fixtures/Looks`, which `STM_WRITE_LOOKS=1` rewrites. `LookSvgsTests` adds `LookSpread`
-in each look to `mise run same-picture-looks`. `stm render --look <name>` names a look.
+in each look to `mise run same-picture-looks`, and writes each also with `CompactOutput` off, to `plain-svg` and
+`plain-attribute-svg`, which the task and CI's `l4` job hold the compact outputs to. `stm render --look <name>` names
+a look.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
 of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an

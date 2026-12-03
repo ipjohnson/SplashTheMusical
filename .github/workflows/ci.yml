@@ -412,6 +412,16 @@ jobs:
           SAME_PICTURE_CACHE: ""
         run: node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks /dev/null
 
+      # STM's own looks write the compact output. Each output of their diagrams must draw as the same look with the option
+      # off does, with no exceptions. mise run same-picture-looks runs it locally.
+      - name: Fail when a look's compact output draws other than its output without the option
+        env:
+          SAME_PICTURE_CACHE: ""
+          SAME_PICTURE_PAIR: compact
+        run: |
+          node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/plain-svg .artifacts/stm/look/svg .artifacts/same-picture-looks-compact/stylesheet /dev/null
+          node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/plain-attribute-svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks-compact/attributes /dev/null
+
       # The look option CompactOutput must draw every accepted case as the output without it does, with no exceptions.
       # mise run same-picture-compact runs it locally. Each pair keeps a cache of its own, because a run prunes the
       # entries of the cases it did not draw.
@@ -490,6 +500,7 @@ jobs:
             .artifacts/raster
             .artifacts/same-picture
             .artifacts/same-picture-looks
+            .artifacts/same-picture-looks-compact
             .artifacts/same-picture-compact
             .artifacts/corpus-oracle.log
           if-no-files-found: ignore

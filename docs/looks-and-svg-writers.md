@@ -305,7 +305,8 @@ which the mermaid.js look draws as mermaid.js does, labels on each other include
 STM's SVG was 1.4 to 5.7 times the size of Mermaider's, because the mermaid.js look writes what mermaid.js writes:
 every marker definition of the type whether an edge names it or not, numbers to 17 digits, and empty groups.
 `LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in both outputs. It is off in
-`MermaidJsLook`, so a host that names no look gets the bytes it got before, in both outputs, for every corpus case.
+`MermaidJsLook`, so a host that names no look gets the bytes it got before, in both outputs, for every corpus case. It
+is on in each of [STM's own looks](#stms-own-looks).
 
 `SvgWriter` does all of it, so no module reads the option and a module added later gets it. In the compact output the
 writer writes the document to `CompactOutput.Held`, a buffer of the render's `RenderScratch`, and records the byte
@@ -373,6 +374,13 @@ values all moved by less than 0.005. `mise run flutter-probe-compact` draws the 
 of `tools/flutter-svg-probe/cases.txt` through flutter_svg, and the weekly `flutter-probe.yml` does too. All 267 drew
 in full.
 
+STM's own looks turn the option on. `LookSvgsTests` writes each of their diagrams also in the same look with the option
+off, to `plain-svg` and `plain-attribute-svg`, and `mise run same-picture-looks` and CI's `l4` job hold each output to
+it at 0.99, with no exceptions. When the option was turned on, all 42 diagrams, `LookSpread` in each of the six looks,
+scored 0.9998 or more in both outputs. They were 22.3% smaller in the stylesheet output, 810,173 characters to
+629,185, and 15.8% in the attribute output, 583,372 to 491,260. The large benchmark flowchart in `calm` went from
+36,884 to 25,347 characters in the stylesheet output and from 33,700 to 24,351 in the attribute output.
+
 `CompactOutputTests` holds the rewritten values, the definitions and groups left out, the shared clips, the saving on
 the large benchmark flowchart of at least 15% in each output, and the style cache below.
 
@@ -383,9 +391,14 @@ and `CompactLook`, share one `MermaidStyles`. A compact render reads only the pa
 the stylesheet, the rules compiled for the attribute output and the layout value. `SvgWriter.WritesFragments` is
 false in the compact output, so the renderers write their markers and look definitions through the writer and never
 read `MermaidStyles.Markers` or `LookDefinitions`. So a render with the option on never gets the bytes a render with it
-off keeps, also through `RenderOptions.Styles`. `CompactOutputTests.TheStyleCacheGivesARenderWithTheOptionNoBytesOfOneWithout`
-renders both looks in both outputs through one shared cache, in both orders, and compares each with a render that has
-no cache.
+off keeps, also through `RenderOptions.Styles`. The rules STM's own looks add through `ILookRules.TypeRules` are part of
+the stylesheet and the compiled rules, which the option does not change. A look's themes are an object of each
+`Mermaid`, which the key compares by reference, so an StmLook render never shares an entry with another look, though
+it shares the cache. `CompactOutputTests.TheStyleCacheGivesARenderWithTheOptionNoBytesOfOneWithout` renders the
+mermaid.js look and `CompactLook`, and `TheStyleCacheGivesAnStmLookNoBytesOfALookWithoutTheOption` renders `calm` and
+`calm` with the option off. Each renders a flowchart, a sequence diagram and a C4 diagram, the three types whose
+renderers keep markers in `MermaidStyles`, in both outputs through one shared cache, in both orders, and through the
+other look's `RenderOptions.Styles`, and compares each with a render that has no cache.
 
 ### Choosing a look
 

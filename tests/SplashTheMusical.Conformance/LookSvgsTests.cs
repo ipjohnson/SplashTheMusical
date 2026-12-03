@@ -30,11 +30,14 @@ public class LookSvgsTests
 		.. StmLook.All.SelectMany(look => LookSpread.Cases(CorpusCheck.CorpusRoot).Select(c => (look.Name + "/" + c.Name, look.Name, c.Source))),
 	];
 
-	private static readonly Mermaid Stylesheet = new(new MermaidOptions { Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance]);
+	/// <summary>Each of <see cref="StmLook.All"/> with <see cref="LookOptions.CompactOutput"/> off, by the name of the look.</summary>
+	private static readonly Dictionary<string, PlainLook> PlainLooks = StmLook.All.ToDictionary(l => l.Name, l => new PlainLook(l), StringComparer.Ordinal);
+
+	private static readonly Mermaid Stylesheet = new(new MermaidOptions { Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance, .. PlainLooks.Values]);
 
 	private static readonly Mermaid Attributes = new(
 		new MermaidOptions { Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
-		looks: [TestLook.Instance]);
+		looks: [TestLook.Instance, .. PlainLooks.Values]);
 
 	[Test]
 	public void TheTestLookChangesEachCase()
@@ -69,12 +72,47 @@ public class LookSvgsTests
 			Write(Path.Combine(folder, "svg", name + ".svg"), Stylesheet.RenderSvg(source, options));
 			Write(Path.Combine(folder, "attribute-svg", name + ".svg"), Attributes.RenderSvg(source, options));
 			Write(Path.Combine(folder, "mermaid-svg", name + ".svg"), Mermaid.Default.RenderSvg(source));
+
+			// STM's looks write the compact output, and mise run same-picture-looks holds it to the output without it.
+			var plain = new RenderOptions { Look = PlainLooks.TryGetValue(look, out var without) ? without.Name : look };
+			Write(Path.Combine(folder, "plain-svg", name + ".svg"), Stylesheet.RenderSvg(source, plain));
+			Write(Path.Combine(folder, "plain-attribute-svg", name + ".svg"), Attributes.RenderSvg(source, plain));
 		}
 
 		// The background each of STM's looks is drawn on, for tools/oracle/look-sheets.mjs.
 		Write(Path.Combine(folder, "looks.txt"), string.Concat(StmLook.All.Select(l => $"{l.Name}\t{l.Background}\n")));
 
-		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == Cases.Length * 3);
+		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == Cases.Length * 5);
+	}
+
+	/// <summary>STM's own looks turn <see cref="LookOptions.CompactOutput"/> on, and their SVGs differ from those of the look with it off.</summary>
+	[Test]
+	public void StmsLooksWriteTheCompactOutput()
+	{
+		foreach (var look in StmLook.All)
+		{
+			var source = LookSpread.Cases(CorpusCheck.CorpusRoot).First().Source;
+			var compact = Stylesheet.RenderSvg(source, new RenderOptions { Look = look.Name });
+			var plain = Stylesheet.RenderSvg(source, new RenderOptions { Look = PlainLooks[look.Name].Name });
+			Verify(look.Options.CompactOutput, look.Name);
+			Verify(() => compact.Length < plain.Length, look.Name);
+		}
+	}
+
+	/// <summary>A look of <see cref="StmLook.All"/> with <see cref="LookOptions.CompactOutput"/> off, named with <c>-plain</c>.</summary>
+	private sealed class PlainLook(StmLook look) : IDiagramLook, ILookRules
+	{
+		public string Name { get; } = look.Name + "-plain";
+
+		public MermaidValue? ConfigDefaults => look.ConfigDefaults;
+
+		public Themes.IThemeProvider? Themes => look.Themes;
+
+		public IReadOnlyList<LookClass> Classes => look.Classes;
+
+		public LookOptions Options { get; } = look.Options with { CompactOutput = false };
+
+		public IReadOnlyList<Rendering.CssRule> TypeRules(string diagramType, Config.MermaidConfig config) => ((ILookRules)look).TypeRules(diagramType, config);
 	}
 
 	private static void Write(string path, string text)

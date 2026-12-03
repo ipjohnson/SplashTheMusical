@@ -204,40 +204,83 @@ public class CompactOutputTests
 	}
 
 	/// <summary>
-	/// The style cache keeps one entry for both looks, because the mermaid.js look and <see cref="CompactLook"/> have the
-	/// same config. A render with the option takes no bytes the entry keeps for the other's markers, in either order.
+	/// The style cache keeps one entry for the mermaid.js look and <see cref="CompactLook"/>, which have the same config.
+	/// A render with the option takes no bytes the entry keeps for the other's markers, in either order.
 	/// </summary>
 	[Test]
-	public void TheStyleCacheGivesARenderWithTheOptionNoBytesOfOneWithout()
+	public void TheStyleCacheGivesARenderWithTheOptionNoBytesOfOneWithout() =>
+		HoldsTheCacheApart("mermaid", CompactLook.LookName, [CompactLook.Instance]);
+
+	/// <summary>
+	/// <see cref="StmLook.Calm"/> turns the option on, and a look that is <c>calm</c> with it off shares the cache with it.
+	/// Each look's themes are an object of the <see cref="Mermaid"/>'s own, so the two get entries of their own in it.
+	/// </summary>
+	[Test]
+	public void TheStyleCacheGivesAnStmLookNoBytesOfALookWithoutTheOption() =>
+		HoldsTheCacheApart(PlainCalm.LookName, StmLook.Calm.Name, [new PlainCalm()]);
+
+	// Renders a flowchart, a sequence diagram and a C4 diagram, whose renderers keep their markers in MermaidStyles, in
+	// two looks and both outputs through one cache in both orders, and through RenderOptions.Styles of the other look,
+	// and compares each with a render without a cache.
+	private static void HoldsTheCacheApart(string plain, string compact, IDiagramLook[] looks)
 	{
+		string[] sources = [Flowchart, "sequenceDiagram\n  Alice->>Bob: Hi\n  Bob-->>Alice: Yes\n", "C4Context\n  Person(a, \"A\")\n  System(b, \"B\")\n  Rel(a, b, \"Uses\")\n"];
 		var fresh = new Dictionary<string, string>(StringComparer.Ordinal);
-		foreach (var look in new[] { "mermaid", CompactLook.LookName })
+		foreach (var look in new[] { plain, compact })
 		{
 			foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 			{
-				var alone = new Mermaid(new MermaidOptions { Look = look, Output = output }, looks: [CompactLook.Instance], styleCache: MermaidStyleCache.None);
-				fresh[look + output.PresentationAttributes] = alone.RenderSvg(Flowchart);
-			}
-		}
-
-		foreach (var order in new[] { new[] { "mermaid", CompactLook.LookName }, [CompactLook.LookName, "mermaid"] })
-		{
-			var shared = new Mermaid(new MermaidOptions(), looks: [CompactLook.Instance]);
-			foreach (var look in order.Concat(order))
-			{
-				foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+				var alone = new Mermaid(new MermaidOptions { Look = look, Output = output }, looks: looks, styleCache: MermaidStyleCache.None);
+				foreach (var source in sources)
 				{
-					var svg = shared.RenderSvg(Flowchart, new RenderOptions { Look = look, Output = output });
-					Verify(() => svg == fresh[look + output.PresentationAttributes], $"{look} {output.PresentationAttributes} after {string.Join(",", order)}");
+					fresh[look + output.PresentationAttributes + source] = alone.RenderSvg(source);
 				}
 			}
-
-			var styles = shared.ResolveStyles(shared.Parse(Flowchart), new RenderOptions { Look = order[0] });
-			var withStyles = shared.RenderSvg(Flowchart, new RenderOptions { Look = order[1], Styles = styles });
-			Verify(() => withStyles == fresh[order[1] + false], $"{order[1]} with the styles of {order[0]}");
 		}
 
-		Verify(() => fresh[CompactLook.LookName + false] != fresh["mermaid" + false]);
+		foreach (var order in new[] { new[] { plain, compact }, [compact, plain] })
+		{
+			var shared = new Mermaid(new MermaidOptions(), looks: looks);
+			foreach (var source in sources)
+			{
+				foreach (var look in order.Concat(order))
+				{
+					foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+					{
+						var svg = shared.RenderSvg(source, new RenderOptions { Look = look, Output = output });
+						Verify(() => svg == fresh[look + output.PresentationAttributes + source], $"{look} {output.PresentationAttributes} after {string.Join(",", order)}:\n{source}");
+					}
+				}
+
+				var styles = shared.ResolveStyles(shared.Parse(source), new RenderOptions { Look = order[0] });
+				var withStyles = shared.RenderSvg(source, new RenderOptions { Look = order[1], Styles = styles });
+				Verify(() => withStyles == fresh[order[1] + false + source], $"{order[1]} with the styles of {order[0]}:\n{source}");
+			}
+		}
+
+		foreach (var source in sources)
+		{
+			Verify(() => fresh[compact + false + source] != fresh[plain + false + source], source);
+			Verify(() => fresh[compact + false + source].Length < fresh[plain + false + source].Length, source);
+		}
+	}
+
+	/// <summary><see cref="StmLook.Calm"/> with <see cref="LookOptions.CompactOutput"/> off.</summary>
+	private sealed class PlainCalm : IDiagramLook, ILookRules
+	{
+		public const string LookName = "calm-plain";
+
+		public string Name => LookName;
+
+		public MermaidValue? ConfigDefaults => StmLook.Calm.ConfigDefaults;
+
+		public SplashTheMusical.Themes.IThemeProvider? Themes => StmLook.Calm.Themes;
+
+		public IReadOnlyList<LookClass> Classes => StmLook.Calm.Classes;
+
+		public LookOptions Options { get; } = StmLook.Calm.Options with { CompactOutput = false };
+
+		public IReadOnlyList<CssRule> TypeRules(string diagramType, SplashTheMusical.Config.MermaidConfig config) => ((ILookRules)StmLook.Calm).TypeRules(diagramType, config);
 	}
 
 	/// <summary>

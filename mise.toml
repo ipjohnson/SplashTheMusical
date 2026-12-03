@@ -180,12 +180,14 @@ run = [
 ]
 
 [tasks.same-picture-looks]
-description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in the test look and in STM's own looks, and fail when one scores under 0.99"
+description = "Rasterize STM's stylesheet output and attribute output of the diagrams LookSvgsTests draws in the test look and in STM's own looks, and each output with and without compact output, and fail when one scores under 0.99"
 env = { STM_LOOK_SVG_DIR = "{{config_root}}/.artifacts/stm/look" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"',
   'node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks /dev/null',
+  'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-svg" "$STM_LOOK_SVG_DIR/svg" .artifacts/same-picture-looks-compact/stylesheet /dev/null',
+  'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-attribute-svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks-compact/attributes /dev/null',
 ]
 
 [tasks.look-sheets]
