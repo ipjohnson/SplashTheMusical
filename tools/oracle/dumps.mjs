@@ -128,6 +128,86 @@ export function hookElk(code) {
 	return code.slice(0, found[0].index) + hook + code.slice(found[0].index + text.length)
 }
 
+// mermaid.min.js with hooks in runSwimlaneLayoutCore of src/rendering-util/layout-algorithms/swimlanes/layoutCore.ts and
+// postProcessSwimlaneLayout of its postProcessing.ts. They call globalThis.__oracleSwimlane.before(layout) when the core
+// starts, .placed(layout) after the LR, RL or BT transform and before the edge cleanup, .routed(layout) before the
+// passes that move lane title bands off the routed edges, and .after(layout) when post-processing ends, when a recorder
+// is set. The functions are found by the name labels minification keeps; the run
+// fails when one is not found exactly once.
+export function hookSwimlane(code) {
+	const once = (re, what) => {
+		const found = [...code.matchAll(re)]
+		if (found.length !== 1) throw new Error(`${what} found ${found.length} times in mermaid.min.js, expected once; the swimlane hook in tools/oracle/dumps.mjs needs updating`)
+		return found[0]
+	}
+	const core = once(/[\w$]+\(([\w$]+),"runSwimlaneLayoutCore"\)/g, 'runSwimlaneLayoutCore')[1]
+	const post = once(/[\w$]+\(([\w$]+),"postProcessSwimlaneLayout"\)/g, 'postProcessSwimlaneLayout')[1]
+	const coreStart = once(new RegExp(`function ${core.replace(/\$/g, '\\$')}\\(([\\w$]+)\\)\\{`, 'g'), 'runSwimlaneLayoutCore\'s body')
+	const layout = coreStart[1]
+	const coreEnd = once(new RegExp(`return ${post.replace(/\$/g, '\\$')}\\(${layout}(,[\\w$]+)\\),`, 'g'), 'runSwimlaneLayoutCore\'s call of postProcessSwimlaneLayout')
+	const postStart = once(new RegExp(`function ${post.replace(/\$/g, '\\$')}\\(([\\w$]+),[\\w$]+\\)\\{[^]*?\\)return;for\\(`, 'g'), 'postProcessSwimlaneLayout\'s direction transform')
+	const titles = once(/"finalizeRenderedEdges"\);([\w$]+)\(\),[\w$]+\([\w$]+,[\w$]+\),\1\(\),/g, 'postProcessSwimlaneLayout\'s title band passes')
+	const edits = [
+		[titles.index + titles[0].length, `globalThis.__oracleSwimlane?.routed(${postStart[1]}),`],
+		[coreStart.index + coreStart[0].length, `globalThis.__oracleSwimlane?.before(${layout});`],
+		[coreEnd.index + coreEnd[0].length, `globalThis.__oracleSwimlane?.after(${layout}),`],
+		[postStart.index + postStart[0].length - 'for('.length, `globalThis.__oracleSwimlane?.placed(${postStart[1]});`],
+	].sort((a, b) => b[0] - a[0])
+	for (const [at, text] of edits) code = code.slice(0, at) + text + code.slice(at)
+	return code
+}
+
+// In the page: sets globalThis.__oracleSwimlane to a recorder of every swimlane layout, in call order, as the lines of a
+// .swimlane.txt file. The input is what runSwimlaneLayoutCore reads: the options, and the nodes and edges in the
+// layout's order after mermaid has added the default lane and the edge label nodes and measured every node. The output
+// is each node's box after the direction transform, each drawn edge's points before the title band passes, and each
+// node's box when post-processing ends. Numbers are written in full, as
+// JavaScript's String writes them.
+export function recordSwimlaneLayouts() {
+	const esc = v => v === undefined || v === null ? '' : String(v).replace(/\\/g, '\\\\').replace(/\t/g, '\\t').replace(/\n/g, '\\n').replace(/\r/g, '\\r')
+	const line = (...fields) => fields.map(esc).join('\t').replace(/\t+$/, '')
+	const flags = (...pairs) => pairs.filter(([on]) => on).map(([, name]) => name).join(',')
+	const lines = []
+	let calls = 0
+	const boxes = (kind, layout) => {
+		for (const n of layout.nodes ?? []) lines.push(line(kind, n.id, n.x, n.y, n.width, n.height))
+	}
+	globalThis.__oracleSwimlane = {
+		before(layout) {
+			lines.push(line('layout', ++calls))
+			const config = layout.config ?? {}
+			lines.push(line('option', 'direction', layout.direction ?? 'TB'))
+			lines.push(line('option', 'nodeSpacing', config.flowchart?.nodeSpacing))
+			lines.push(line('option', 'rankSpacing', config.flowchart?.rankSpacing))
+			for (const key of ['ignoreCrossLaneEdges', 'optimizeRanksByCrossings', 'automaticLaneOrdering'])
+				lines.push(line('option', key, config.swimlane?.[key]))
+			for (const n of layout.nodes ?? []) {
+				const metadata = n.metadata ?? {}
+				const anchor = metadata.anchorTo === undefined ? undefined : JSON.stringify(metadata.anchorTo)
+				lines.push(line('node', n.id, n.parentId, flags([n.isGroup, 'group'], [n.isEdgeLabel, 'edge-label'], [n.isDummy, 'dummy']),
+					n.width, n.height, n.padding, n.x, n.y, metadata.laneRole, metadata.laneIndex, anchor))
+			}
+			for (const e of layout.edges ?? [])
+				lines.push(line('edge', e.id, e.start, e.end, flags([e.isLayoutOnly, 'layout-only']), e.labelNodeId))
+		},
+		placed(layout) {
+			boxes('placed', layout)
+		},
+		routed(layout) {
+			for (const e of layout.edges ?? [])
+				if (!e.isLayoutOnly) lines.push(line('route', e.id, (e.points ?? []).map(p => `${p.x},${p.y}`).join(' ')))
+		},
+		after(layout) {
+			lines.push(line('result'))
+			boxes('place', layout)
+		},
+		take() {
+			globalThis.__oracleSwimlane = undefined
+			return lines
+		},
+	}
+}
+
 // In the page: sets globalThis.__oracleElk to a recorder of every ELK layout, in call order, as the lines of an .elk.txt
 // file. The input lines are written when ELK is called, before it runs, and the output lines when it returns. Each
 // side holds the fields of ELK's JSON graph format: nodes with their ports, labels and children, edges, layout options

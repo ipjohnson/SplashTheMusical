@@ -58,6 +58,9 @@ public static class LookCases
 	/// <summary>A C4 relation whose own line runs through its text.</summary>
 	public const string C4 = "C4Context\n  Person(a, \"Customer\")\n  System(b, \"Banking System\")\n  Person(c, \"Clerk\")\n  Rel(b, a, \"Sends statements to the customer\")\n  Rel(c, b, \"Uses\", \"HTTPS\")\n  Rel(a, c, \"Calls\")\n";
 
+	/// <summary>Two lanes with a labelled edge across them and a node outside every lane.</summary>
+	public const string Swimlane = "swimlane-beta TB\n  subgraph Sales\n    A[Order] --> B{Approved?}\n  end\n  subgraph Ops\n    C[Ship]\n  end\n  B -- yes --> C\n  C --> D[Invoice]\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -72,5 +75,6 @@ public static class LookCases
 		("requirement", Requirement),
 		("block", Block),
 		("c4", C4),
+		("swimlane", Swimlane),
 	];
 }
