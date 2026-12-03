@@ -35,6 +35,7 @@ public class CancellationTests
 		["sankey"] = "sankey\n  a,b,1\n",
 		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
 		["packet"] = "packet\n  0-7: \"a\"\n",
+		["radar"] = "radar-beta\n  axis A, B\n  curve c{1, 2}\n",
 	};
 
 	private static object? Sink;
