@@ -885,7 +885,7 @@ internal static class Hierarchy
 
 		var edge = run.Dummies[vertex - run.Vertices].Edge;
 		return edge.Kind == Kind.Between && edge.MinLength > 1 && edge.Dummies[(edge.Dummies.Count - 1) / 2] == vertex
-			? graph.Edges[edge.Edge].Labels.First(l => l.Placement == LabelPlacement.Center && Labels.Sized(l))
+			? graph.Edges[edge.Edge].Labels.First(Labels.TakesALayer)
 			: null;
 	}
 
