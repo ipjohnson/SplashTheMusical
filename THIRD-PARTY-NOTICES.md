@@ -413,6 +413,8 @@ drawing of `quadrantRenderer.ts`.
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Kanban` ports `packages/mermaid/src/diagrams/kanban`: the lexer and grammar of
+`parser/kanban.jison`, and `addNode`, `getSection`, `decorateNode`, `getType` and `getData` of `kanbanDb.ts`.
 
 ```
 The MIT License (MIT)
