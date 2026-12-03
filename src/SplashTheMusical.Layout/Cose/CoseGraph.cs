@@ -31,10 +31,17 @@ internal sealed class CoseNode
 	public int StartY;
 	public int FinishY;
 
-	public CoseNode(int index) => Index = index;
+	public CoseNode(int index, string? id = null)
+	{
+		Index = index;
+		Id = id;
+	}
 
 	/// <summary>The node's place in the layout's input, or -1 for a node the layout made.</summary>
 	public int Index { get; }
+
+	/// <summary>The node's <c>id</c>: cytoscape's id, a dummy compound's, or <c>null</c> for the root's node.</summary>
+	public string? Id { get; }
 
 	/// <summary>The incident edges in the order they were added, <c>edges</c>.</summary>
 	public List<CoseEdge> Edges { get; } = [];
@@ -464,8 +471,8 @@ internal sealed class CoseGraph(CoseGraphManager manager, CoseNode? parent)
 		Bottom = top + height + margin;
 	}
 
-	/// <summary><c>getInclusionTreeDepth</c>: 1 for the root, else the depth of the parent's owner.</summary>
-	public int InclusionTreeDepth() => this == Manager.Root ? 1 : Parent!.Owner!.InclusionTreeDepth();
+	/// <summary><c>getInclusionTreeDepth</c>: 1 for the root, else the inclusion tree depth of the parent node.</summary>
+	public int InclusionTreeDepth() => this == Manager.Root ? 1 : Parent!.InclusionTreeDepth;
 
 	public double CalcEstimatedSize()
 	{
@@ -528,7 +535,9 @@ internal sealed class CoseGraphManager
 
 	public CoseGraphManager()
 	{
-		Root = new CoseGraph(this, new CoseNode(-1));
+		var rootNode = new CoseNode(-1);
+		Root = new CoseGraph(this, rootNode);
+		rootNode.Child = Root;
 		Graphs.Add(Root);
 	}
 
@@ -588,6 +597,40 @@ internal sealed class CoseGraphManager
 		}
 
 		AllNodesToApplyGravitation = nodes;
+	}
+
+	/// <summary>Adds an empty graph after the others as the child graph of <paramref name="parent"/>.</summary>
+	public CoseGraph AddGraph(CoseNode parent)
+	{
+		if (parent.Child is not null)
+		{
+			throw new InvalidOperationException("The node already has a child graph.");
+		}
+
+		var graph = new CoseGraph(this, parent);
+		Graphs.Add(graph);
+		parent.Child = graph;
+		return graph;
+	}
+
+	/// <summary>
+	/// <c>remove</c> of a graph: removes its edges, then its nodes with their inter-graph edges, then the graph. The
+	/// parent node keeps the graph as its child.
+	/// </summary>
+	public void RemoveGraph(CoseGraph graph)
+	{
+		foreach (var edge in graph.Edges.ToArray())
+		{
+			graph.Remove(edge);
+		}
+
+		foreach (var node in graph.Nodes.ToArray())
+		{
+			graph.Remove(node);
+		}
+
+		Graphs.Remove(graph);
+		graph.Parent = null;
 	}
 
 	/// <summary>Adds an edge: to the graph that owns both ends, or as an inter-graph edge.</summary>

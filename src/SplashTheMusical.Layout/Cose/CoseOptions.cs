@@ -47,6 +47,12 @@ internal sealed record CoseOptions
 	/// <summary><c>tile</c>: whether nodes without edges are tiled in a compound node of their own.</summary>
 	public bool Tile { get; init; } = true;
 
+	/// <summary><c>tilingPaddingVertical</c>: the space between the rows of tiled nodes.</summary>
+	public double TilingPaddingVertical { get; init; } = 10;
+
+	/// <summary><c>tilingPaddingHorizontal</c>: the space between the tiled nodes of a row.</summary>
+	public double TilingPaddingHorizontal { get; init; } = 10;
+
 	/// <summary><c>gravityRange</c>, <c>DEFAULT_GRAVITY_RANGE_FACTOR</c>.</summary>
 	public double GravityRange { get; init; } = 3.8;
 

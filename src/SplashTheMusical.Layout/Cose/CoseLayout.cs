@@ -2,15 +2,35 @@ using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Cose;
 
-/// <summary>A node of a cose-bilkent layout's input: its size and the centre it starts at.</summary>
-internal readonly record struct CoseInputNode(double Width, double Height, double X = 0, double Y = 0);
+/// <summary>
+/// A node of a cose-bilkent layout's input: its size and the centre it starts at, as cytoscape's <c>position</c> and
+/// <c>layoutDimensions</c> give them.
+/// </summary>
+internal readonly record struct CoseInputNode(double Width, double Height, double X = 0, double Y = 0)
+{
+	/// <summary>The index of the compound node that holds the node, cytoscape's <c>parent</c>, or -1 for none.</summary>
+	public int Parent { get; init; } = -1;
+
+	/// <summary>
+	/// <c>parseInt</c> of the node's <c>padding</c> style, which a compound node's children keep from its border and
+	/// which tiling adds around its members. cytoscape's default style gives a compound node 10 and any other node 0.
+	/// </summary>
+	public double Padding { get; init; }
+
+	/// <summary>
+	/// The node's cytoscape id, or <c>null</c> for its index as text. Tiling keys its groups by the ids of their
+	/// compound nodes, so the ids decide the order of the groups as JavaScript's key order does.
+	/// </summary>
+	public string? Id { get; init; }
+}
 
 /// <summary>
 /// cytoscape-cose-bilkent 4.1.0's <c>run</c> with cose-base 1.0.3's <c>CoSELayout</c> and layout-base 1.0.2's
-/// <c>Layout</c> and <c>FDLayout</c>, on a graph without compound nodes: the radial start of a forest, the random start
-/// and tree reduction of any other graph, and the spring embedder, with the cooling and the grid of the FR variant. It
-/// gives the centre of each node where cytoscape puts it once the layout ends. The arithmetic follows the JavaScript's
-/// order, and <c>Math.sin</c>, <c>Math.cos</c>, <c>Math.log</c> and <c>Math.pow</c> go through <see cref="JsMath"/>.
+/// <c>Layout</c> and <c>FDLayout</c>: the nesting of compound nodes, the tiling of nodes without edges and of compound
+/// nodes whose members have none, the radial start of a forest, the random start and tree reduction of any other graph,
+/// and the spring embedder, with the cooling and the grid of the FR variant. It gives the centre of each node where
+/// cytoscape puts it once the layout ends. The arithmetic follows the JavaScript's order, and <c>Math.sin</c>,
+/// <c>Math.cos</c>, <c>Math.log</c> and <c>Math.pow</c> go through <see cref="JsMath"/>.
 /// </summary>
 internal sealed class CoseLayout
 {
@@ -42,6 +62,7 @@ internal sealed class CoseLayout
 	private readonly LayoutCheck _check;
 	private readonly CoseGraphManager _graphManager = new();
 	private readonly double[] _clip = new double[4];
+	private CoseTiling? _tiling;
 
 	// The constants getUserOptions sets from the options.
 	private readonly double _defaultEdgeLength;
@@ -109,12 +130,14 @@ internal sealed class CoseLayout
 	/// <summary>
 	/// Lays out <paramref name="nodes"/> joined by <paramref name="edges"/>, index pairs into the nodes, and returns
 	/// each node's centre. An edge from a node to itself, or between two nodes an earlier edge already joins in either
-	/// direction, is left out, as cytoscape-cose-bilkent leaves it out.
+	/// direction, is left out, as cytoscape-cose-bilkent leaves it out. The centre of a compound node is that of the box
+	/// the layout gives it. cytoscape gives a compound node no position of its own, and draws it around its children.
 	/// </summary>
 	/// <param name="random">The random sources, which the layout moves on.</param>
 	/// <param name="check">Stops the layout part way, or <c>null</c> for no check.</param>
-	/// <exception cref="NotSupportedException">
-	/// <see cref="CoseOptions.Tile"/> is on and two or more nodes have no edges, which cose-base tiles in a compound node.
+	/// <exception cref="ArgumentException">A node's <see cref="CoseInputNode.Parent"/> is not a node, or is the node or one of its children.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// cose-base's tiling fails, as it does when every row of a group it tiles has no width.
 	/// </exception>
 	public static (double X, double Y)[] Run(
 		IReadOnlyList<CoseInputNode> nodes,
@@ -143,19 +166,52 @@ internal sealed class CoseLayout
 	/// <summary><c>Transform.inverseTransformX</c> with extents of 1.</summary>
 	public static double InverseTransform(double value, double worldOrg, double deviceOrg) => worldOrg + ((value - deviceOrg) * 1.0 / 1.0);
 
-	// cytoscape-cose-bilkent's processChildrenList: each node's box from its centre and size.
+	// cytoscape-cose-bilkent's getTopMostNodes and processChildrenList: the nodes without a parent in the root graph,
+	// and the children of each compound node in a graph of their own, added depth first, each in input order.
 	private CoseNode[] AddNodes(IReadOnlyList<CoseInputNode> nodes)
 	{
-		var lNodes = new CoseNode[nodes.Count];
+		var children = new List<int>?[nodes.Count];
+		var topMost = new List<int>();
 		for (var i = 0; i < nodes.Count; i++)
 		{
+			var parent = nodes[i].Parent;
+			if (parent == -1)
+			{
+				topMost.Add(i);
+				continue;
+			}
+
+			if (parent < 0 || parent >= nodes.Count)
+			{
+				throw new ArgumentException($"Node {i} has parent {parent}, which is not a node.", nameof(nodes));
+			}
+
+			(children[parent] ??= []).Add(i);
+		}
+
+		var lNodes = new CoseNode[nodes.Count];
+		AddChildren(_graphManager.Root, topMost, nodes, children, lNodes);
+		var missing = Array.IndexOf(lNodes, null);
+		if (missing >= 0)
+		{
+			throw new ArgumentException($"Node {missing} is its own ancestor.", nameof(nodes));
+		}
+
+		return lNodes;
+	}
+
+	private void AddChildren(CoseGraph graph, List<int> members, IReadOnlyList<CoseInputNode> nodes, List<int>?[] children, CoseNode[] lNodes)
+	{
+		foreach (var i in members)
+		{
 			var input = nodes[i];
-			var node = new CoseNode(i)
+			var node = new CoseNode(i, input.Id ?? i.ToString(System.Globalization.CultureInfo.InvariantCulture))
 			{
 				X = input.X - input.Width / 2,
 				Y = input.Y - input.Height / 2,
 				Width = input.Width,
 				Height = input.Height,
+				PaddingLeft = input.Padding,
 			};
 			if (double.IsNaN(node.X))
 			{
@@ -167,10 +223,12 @@ internal sealed class CoseLayout
 				node.Y = 0;
 			}
 
-			lNodes[i] = _graphManager.Root.Add(node);
+			lNodes[i] = graph.Add(node);
+			if (children[i] is { } own)
+			{
+				AddChildren(_graphManager.AddGraph(node), own, nodes, children, lNodes);
+			}
 		}
-
-		return lNodes;
 	}
 
 	private void AddEdges(CoseNode[] lNodes, IReadOnlyList<(int Source, int Target)> edges)
@@ -186,33 +244,27 @@ internal sealed class CoseLayout
 		}
 	}
 
-	// Layout.runLayout, with CoSELayout's tilingPreLayout and tilingPostLayout, which change nothing on a graph with at
-	// most one node without edges.
+	// Layout.runLayout with CoSELayout's tilingPreLayout and tilingPostLayout. A graph whose root is empty, or with an
+	// edge between a compound node and a node inside it, is not laid out, but its tiled groups are still put back.
 	private void RunLayout()
 	{
 		if (_options.Tile)
 		{
-			var zeroDegree = 0;
-			foreach (var node in _graphManager.AllNodes())
-			{
-				if (node.Edges.Count == 0 && ++zeroDegree > 1)
-				{
-					throw new NotSupportedException("cose-base tiles two or more nodes without edges in a compound node, which the port does not lay out yet.");
-				}
-			}
+			_tiling = new CoseTiling(_graphManager, _options);
+			_tiling.PreLayout();
 		}
 
 		InitParameters();
-		if (_graphManager.Root.Nodes.Count == 0 || _graphManager.IncludesInvalidEdge())
+		if (_graphManager.Root.Nodes.Count > 0 && !_graphManager.IncludesInvalidEdge())
 		{
-			return;
+			ClassicLayout();
+			if (!_incremental)
+			{
+				Transform(0, 0);
+			}
 		}
 
-		ClassicLayout();
-		if (!_incremental)
-		{
-			Transform(0, 0);
-		}
+		_tiling?.PostLayout();
 	}
 
 	private void InitParameters()
