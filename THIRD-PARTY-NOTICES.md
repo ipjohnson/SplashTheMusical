@@ -567,43 +567,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @upsetjs/venn.js
+## d3-sankey
 
-`src/SplashTheMusical.Layout/Venn` ports the layout, the circle intersection and the text centres of
-[upsetjs/venn.js](https://github.com/upsetjs/venn.js) 2.0.0.
-
-```
-MIT License
-
-Copyright (c) 2013 Ben Frederickson
-Copyright (c) 2021 Samuel Gratzl
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## fmin
-
-`src/SplashTheMusical.Layout/Venn/Fmin.cs` ports `nelderMead`, `bisect` and `conjugateGradient` of
-[benfred/fmin](https://github.com/benfred/fmin) 0.0.4, as @upsetjs/venn.js 2.0.0 bundles them.
+`src/SplashTheMusical.Layout/Sankey/SankeyLayout.cs` ports the layout of [d3/d3-sankey](https://github.com/d3/d3-sankey)
+0.12.3, `src/sankey.js` and `src/align.js`, the version mermaid 12.3.0 uses.
 
 ```
-Copyright 2016, Ben Frederickson
+Copyright 2015, Mike Bostock
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
@@ -630,6 +600,8 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
 ## d3-hierarchy
 
 `src/SplashTheMusical.Layout/Treemaps/Treemap.cs` ports `sum`, `sort`, `descendants` and `leaves` of the hierarchy,
