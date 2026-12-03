@@ -637,6 +637,36 @@ fields. Numbers are written as JavaScript's `String()` writes them, and a box as
 The `node` lines of a treemap follow its `treemap` line in the db's order, depth first, before d3 sorts the children
 by value. The first is the root, which mermaid names `""`.
 
+## cose-bilkent layouts
+
+`tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs
+without compound nodes, and `math.txt` holds V8's `Math.log` and `Math.pow` of the arguments cose-base's cooling gives
+them and of a seeded sample. `mise run cose-fixture` writes both with `cose-fixture.mjs`, which runs in Node. It builds
+a headless cytoscape with the style, the node sizes and the `layoutConfig` of mermaid's `createCytoscapeInstance`, and
+fails when the cose-bilkent chunk in mermaid's dist no longer holds them. The graphs are trees, forests, graphs with
+cycles and hanging trees, several components, dense graphs, self loops and repeated edges, and graphs of up to 1,100
+nodes, with mindmap-like, uniform, small and wide node sizes. A graph has at most one node without edges, because
+cose-base tiles two or more in a compound node. Most cases use mermaid's options; a few set `quality` to `default` or
+`draft`, or `randomize` to false with random start positions. Before each layout the script sets layout-base's
+`RandomSeed.seed`, which mermaid leaves to grow over a page, and puts mulberry32 of the case's random seed in the place
+of `Math.random`, which cose-base calls when it places a pruned tree node. `CoseLayoutTests` holds the port in
+`src/SplashTheMusical.Layout/Cose` to every position within 0.01, to the seed the layout ends with and to the number of
+`Math.random` calls, and `JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to every result's bits.
+
+Each line of `layouts.txt` after the three comment lines has tab-separated fields, with numbers as JavaScript's
+`String()` writes them.
+
+| Line | Fields |
+|---|---|
+| `graph` | name, `RandomSeed.seed` at the start, the mulberry32 seed of `Math.random`, `quality`, `randomize` |
+| `node` | width, height, and the x and y of the centre cytoscape starts the node at, one line per node in order |
+| `edge` | the indexes of the source and the target, one line per edge in order |
+| `result` | `RandomSeed.seed` at the end, the number of `Math.random` calls |
+| `at` | the x and y of the node's position once the layout ends, one line per node in order |
+
+Each line of `math.txt` is `log`, the argument and the result, or `pow`, the base, the exponent and the result, with the
+result written as the 16 hexadecimal digits of its bits.
+
 ## SVGs
 
 With an SVG folder, the runner writes `<name>.svg` for each accepted case. The SVGs are build artifacts and are not
