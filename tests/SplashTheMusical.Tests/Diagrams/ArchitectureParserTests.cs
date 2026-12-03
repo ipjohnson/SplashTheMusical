@@ -25,6 +25,9 @@ public class ArchitectureParserTests
 	[Arguments("architecture-beta\n  service a[\"multi\nline\"]")]
 	[Arguments("architecture-beta\n  service a[x]in g\n  group g")]
 	[Arguments("architecture-beta\r\n  service a\r\n  service b\r\n")]
+	[Arguments("architecture-beta\n---\nx: 1\n---\n    service a(server)[A]\n")]
+	[Arguments("architecture-beta\n    service a(server)[A]\n---\nfoo\n---\n    service b(server)[B]\n")]
+	[Arguments("architecture-beta\n---  \n---\n  service a")]
 	public void AcceptsWhatTheGrammarAndTheDbAccept(string source) =>
 		Verify(Mermaid.Default.TryParse(source, out _, out _));
 
@@ -48,6 +51,8 @@ public class ArchitectureParserTests
 	[Arguments("architecture-beta\n  service é")]
 	[Arguments("architecture-beta\n  junction j(x)")]
 	[Arguments("architecture-beta\n  service a-b--c-")]
+	[Arguments("architecture-beta\n  service a\n---\n---x")]
+	[Arguments("architecture-beta\n  service a\n  service b\n  a:L ---\n-- R:b")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Verify(!Mermaid.Default.TryParse(source, out _, out _));
 
@@ -120,6 +125,14 @@ public class ArchitectureParserTests
 	[Arguments("[\"a\\\\\"]", "a\\\\")]
 	public void ReadsATitleAsTheValueConverterDoes(string title, string expected) =>
 		Parse($"architecture-beta\n  service a{title}\n").Services.Single().Title.Should().Be(expected);
+
+	[Test]
+	public void SkipsAYamlBlockBetweenStatementsAsTheLongerAlternativeOfTheDashKeywords()
+	{
+		var document = Parse("architecture-beta\n    service a(server)[A]\n---\nfoo\n---\n    service b(server)[B]\n");
+
+		document.Services.Select(s => s.Id).Should().Equal("a", "b");
+	}
 
 	[Test]
 	public void KeepsTheLastTitleAndAnEmptyOne()

@@ -49,7 +49,10 @@ internal readonly record struct ArchitectureToken(ArchitectureTokenKind Kind, in
 /// </code>
 /// The other terminals are those of <c>common/common.langium</c>, with <c>ID: /[\w]([-\w]*\w)?/</c>. Chevrotain takes
 /// the first token that matches, not the longest, so <c>Backend</c> is <c>ARROW_DIRECTION</c> <c>B</c> and then
-/// <c>ID</c> <c>ackend</c>. A keyword gives way to a longer <c>ID</c>, so <c>inside</c> is an id. The token builder
+/// <c>ID</c> <c>ackend</c>. langium gives each keyword the terminals that partially match it as longer alternatives,
+/// and chevrotain takes one that matches more than the keyword. A word keyword gives way to a longer <c>ID</c>, so
+/// <c>inside</c> is an id, and <c>-</c> and <c>--</c> give way to the hidden <c>YAML</c>, so a <c>---</c> block
+/// between statements is skipped. The token builder
 /// restricts only the keyword <c>architecture</c>, which the grammar does not have. A character no token matches is a
 /// lexer error that skips to the next place a token matches.
 /// </summary>
@@ -119,6 +122,15 @@ internal ref struct ArchitectureLexer
 		var id = Id(text);
 		if (Keyword(text, id) is { } keyword)
 		{
+			if (keyword is ArchitectureTokenKind.DoubleDash or ArchitectureTokenKind.Dash && text.StartsWith("---"))
+			{
+				length = CommonTerminals.Hidden(text);
+				if (length > 0)
+				{
+					return true;
+				}
+			}
+
 			kind = keyword;
 			length = keyword switch
 			{

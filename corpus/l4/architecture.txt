@@ -86,3 +86,5 @@ architecture/stm-architecture-parent-group-after-child	n/a
 architecture/stm-architecture-same-edge-twice	n/a
 architecture/stm-architecture-service-in-service	n/a
 architecture/stm-architecture-titles	report
+architecture/stm-architecture-yaml-after-header	report
+architecture/stm-architecture-yaml-between-statements	report

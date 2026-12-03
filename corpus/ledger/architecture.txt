@@ -124,3 +124,7 @@ stm-architecture-icon-text	L2
 stm-architecture-icon-text	L3
 stm-architecture-titles	L2
 stm-architecture-titles	L3
+stm-architecture-yaml-after-header	L2
+stm-architecture-yaml-after-header	L3
+stm-architecture-yaml-between-statements	L2
+stm-architecture-yaml-between-statements	L3
