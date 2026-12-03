@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4c9996e2e49419bf
+accept	yes
+drawn	yes
+label	-Rounded with a minus
+label	Bang that ends in a square
+label	Circle that ends in one
+label	Cloud because it ends in a square
+label	Default with an id
+label	Default without one-
+label	Markdown **string**
+label	Quoted ) and ( and ]
+label	Quoted cloud
+node	Default with an id	default
+node	Default with an id / -Rounded with a minus	rounded
+node	Default with an id / Bang that ends in a square	bang
+node	Default with an id / Circle that ends in one	circle
+node	Default with an id / Cloud because it ends in a square	cloud
+node	Default with an id / Default without one-	default
+node	Default with an id / Markdown **string**	rect
+node	Default with an id / Quoted ) and ( and ]	rounded
+node	Default with an id / Quoted cloud	cloud
+type	mindmap

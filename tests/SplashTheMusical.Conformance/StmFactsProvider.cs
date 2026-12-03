@@ -10,6 +10,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
@@ -200,6 +201,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is SankeyDocument sankey)
 		{
 			SankeyFacts.Add(facts, sankey);
+		}
+		else if (document is MindmapDocument mindmap)
+		{
+			MindmapFacts.Add(facts, mindmap, svg);
 		}
 		else if (document is ArchitectureDocument architecture)
 		{

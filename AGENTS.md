@@ -478,12 +478,18 @@ what the engine gave without the ELK renderer's changes. The built-in engines ne
 `SwimlaneGraph` `runSwimlaneLayoutCore` reads, with the default lane and the edge label nodes added and every node
 measured, and gives every node, group and lane its box: the Sugiyama phases of `SwimlaneLayering`,
 `SwimlaneMultitree`, `SwimlaneOrdering` and `SwimlaneCoordinates`, the write-back, and the LR, RL or BT transform of
-`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII. The orthogonal
-edge router and the edge cleanup passes of `postProcessSwimlaneLayout` are not ported. `SwimlaneTitleBands.Apply`, its
-last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in `<name>.swimlane.txt`, and
-`SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the transform, and every node and
-lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
-`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts.
+`SwimlaneDirections`. mermaid's orders call `localeCompare`, which `JsCollation` reproduces for ASCII.
+`SwimlaneLayout.Run` also routes the edges top to bottom with `SwimlaneRouter`, before the transform, and after it moves
+each route's ends onto its nodes' faces and anchors the edge labels on the routes. `SwimlaneRouter` keeps only the router's choice of faces, its sibling side split
+and its port spreading. The rest of the orthogonal router and the edge cleanup passes of `postProcessSwimlaneLayout`
+are not ported, and the cases they change are L3 entries of `corpus/ledger/swimlanes.txt`. `SwimlaneTitleBands.Apply`,
+its last passes, grows the lanes off the routed edges. The oracle records each swimlane layout in
+`<name>.swimlane.txt`, and `SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` holds every box after the
+transform, and every node and lane box at the end given mermaid's routes, to it within 0.01. `SwimlaneLayoutTests` in
+`tests/SplashTheMusical.Tests/Layout/Swimlane` holds the collation and small layouts. `FlowchartModule.Layout` draws the
+`layout` `swimlane` through `SwimlaneDrawing` in `src/SplashTheMusical/Diagrams/Swimlane`, which adds the default lane
+and the edge label nodes to the flowchart's layout data, runs `SwimlaneLayout.Run`, and draws each lane with its title
+band as `clusters/swimlane.js` does. `SwimlaneDrawingTests` in `tests/SplashTheMusical.Tests/Diagrams/Swimlane` covers it.
 
 `src/SplashTheMusical.Layout/Paths` turns edge points into SVG paths. `CurveWriter` ports d3-shape 3.2.1's curves for
 the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and writes through `PathWriter`, which rounds
