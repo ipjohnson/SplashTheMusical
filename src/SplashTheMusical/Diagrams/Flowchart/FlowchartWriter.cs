@@ -235,7 +235,7 @@ internal static class FlowchartWriter
 		output.Append('"');
 	}
 
-	private static void AppendYamlValue(StringBuilder output, MermaidValue value)
+	internal static void AppendYamlValue(StringBuilder output, MermaidValue value)
 	{
 		switch (value.Kind)
 		{
