@@ -37,7 +37,7 @@ public static class VennGenerator
 	private static readonly Gen<string> TextId = Gen.Frequency(
 		(4, Gen.OneOf(Ids)),
 		(1, Gen.OneOf("42", "-1.5", ".5")),
-		(2, Text.Select(t => GenText.Without(t, ";"))));
+		(2, Text.Select(t => GenText.WithoutTags(GenText.Without(t, ";")))));
 
 	private static readonly Gen<VennStyleProperty> Property = Gen.Frequency(
 		(3, Gen.OneOf(Colors).Select(c => new VennStyleProperty("fill", c))),
@@ -47,7 +47,7 @@ public static class VennGenerator
 		(1, Gen.OneOf("0.5", "1").Select(v => new VennStyleProperty("fill-opacity", v))));
 
 	public static Gen<VennDocument> Document { get; } =
-		from title in GenText.Line.Select(line => GenText.Without(line, "#;")).OrNull()
+		from title in GenText.Line.Select(line => GenText.WithoutTags(GenText.Without(line, "#;"))).OrNull()
 		from picked in Gen.Int[0, Ids.Length - 1].Array[1, 4]
 		let sets = picked.Distinct().Select(i => Ids[i]).ToArray()
 		from setSubsets in Gen.Select(Label, Size, (label, size) => (label, size)).Array[sets.Length]
@@ -59,9 +59,14 @@ public static class VennGenerator
 			new VennStyle(target < subsets.Count ? [.. subsets[target].Sets] : [texts[target - subsets.Count].Id], properties)).List[0, 3]
 		select new VennDocument { DiagramTitle = title, Subsets = subsets, Texts = texts, Styles = styles };
 
+	/// <summary>
+	/// The text without <c>"</c>, and without <c>%</c> when it has <c>%%</c>, then without tags. A removal can join
+	/// <c>&lt;</c> to a word and open a tag, which <c>cleanupText</c> reads across lines, so tags go last.
+	/// </summary>
 	private static string Clean(string text)
 	{
-		var cleaned = GenText.WithoutTags(GenText.Without(text, "\""));
-		return cleaned.Contains("%%", StringComparison.Ordinal) ? GenText.Without(cleaned, "%") : cleaned;
+		var cleaned = GenText.Without(text, "\"");
+		cleaned = cleaned.Contains("%%", StringComparison.Ordinal) ? GenText.Without(cleaned, "%") : cleaned;
+		return GenText.WithoutTags(cleaned);
 	}
 }
