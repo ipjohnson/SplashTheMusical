@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -150,6 +151,7 @@ public sealed class Mermaid : IMermaid
 			new SankeyModule(),
 			new MindmapModule(),
 			new PacketModule(),
+			new ArchitectureModule(),
 			new VennModule(),
 		]);
 
