@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "svg": "base.svg",
+  "viewBox": [0, -49.294921875, 1026.96875, 150.44362075975835],
+  "duration": 6,
+  "loop": false,
+  "hold": 0.8,
+  "steps": [
+    { "begin": 0, "end": 0.8, "label": "Browser", "from": null, "to": null },
+    { "begin": 0.8, "end": 1.6, "label": "The browser posts the login form", "from": "Client", "to": "API" },
+    { "begin": 1.6, "end": 2.4, "label": "Auth service", "from": "API", "to": "Auth" },
+    { "begin": 2.4, "end": 3.2, "label": "Find the user", "from": "Auth", "to": "DB" },
+    { "begin": 3.2, "end": 4, "label": "user row", "from": "DB", "to": "Auth" },
+    { "begin": 4, "end": 4.8, "label": "Token issued", "from": "Auth", "to": "API" },
+    { "begin": 4.8, "end": 6, "label": "200 OK with the token", "from": "API", "to": "Client" }
+  ],
+  "names": {
+    "Client": "Browser",
+    "API": "API gateway",
+    "Auth": "Auth service",
+    "DB": "Users DB",
+    "e1": "POST /login",
+    "e2": "check password",
+    "e3": "SELECT user",
+    "e4": "user row",
+    "e5": "token",
+    "e6": "200 OK"
+  },
+  "layers": [
+    { "id": "e1", "svg": "layer-0.svg",
+      "path": "M160,39.335L170.436,37.791C180.872,36.248,201.745,33.161,221.958,33.064C242.171,32.966,261.724,35.858,271.501,37.304L281.277,38.75",
+      "stroke": "#000000", "strokeWidth": 2 },
+    { "id": "e2", "svg": "layer-1.svg",
+      "path": "M437.234,40.27L449.767,38.571C462.299,36.871,487.365,33.473,511.769,33.383C536.174,33.294,559.917,36.513,571.789,38.123L583.661,39.732",
+      "stroke": "#000000", "strokeWidth": 2 },
+    { "id": "e3", "svg": "layer-2.svg",
+      "path": "M739.625,39.73L750.904,38.121C762.182,36.512,784.74,33.293,806.637,33.242C828.535,33.192,849.773,36.309,860.392,37.867L871.011,39.426",
+      "stroke": "#000000", "strokeWidth": 2 },
+    { "id": "e4", "svg": "layer-3.svg",
+      "path": "M874.969,61.142L863.69,62.797C852.411,64.453,829.854,67.764,807.957,67.904C786.06,68.044,764.822,65.014,754.204,63.499L743.585,61.984",
+      "stroke": "#000000", "strokeWidth": 2, "dash": { "pattern": [2, 2], "offset": 0 } },
+    { "id": "e5", "svg": "layer-4.svg",
+      "path": "M587.625,60.879L575.092,62.578C562.56,64.277,537.495,67.676,513.09,67.765C488.686,67.855,464.942,64.636,453.07,63.026L441.198,61.416",
+      "stroke": "#000000", "strokeWidth": 2, "dash": { "pattern": [2, 2], "offset": 0 } },
+    { "id": "e6", "svg": "layer-5.svg",
+      "path": "M285.234,61.814L274.798,63.357C264.362,64.901,243.49,67.988,223.277,68.085C203.064,68.183,183.51,65.291,173.734,63.845L163.957,62.399",
+      "stroke": "#000000", "strokeWidth": 2, "dash": { "pattern": [2, 2], "offset": 0 } },
+    { "id": "Client", "svg": "layer-6.svg" },
+    { "id": "API", "svg": "layer-7.svg" },
+    { "id": "Auth", "svg": "layer-8.svg" },
+    { "id": "DB", "svg": "layer-9.svg" }
+  ],
+  "tracks": [
+    { "layer": "Client", "property": "opacity",
+      "keys": [ { "t": 0, "v": 0 }, { "t": 0.4, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+
+    { "layer": "API", "property": "opacity",
+      "keys": [ { "t": 0.8, "v": 0 }, { "t": 1.2, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e1", "property": "opacity",
+      "keys": [ { "t": 0.8, "v": 0 }, { "t": 1.2, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e1", "property": "travel", "begin": 0.8, "dur": 0.8, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#000000" }, "highlight": { "width": 4, "opacity": 0.6, "until": 1.6 } },
+
+    { "layer": "Auth", "property": "opacity",
+      "keys": [ { "t": 1.6, "v": 0 }, { "t": 2, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e2", "property": "opacity",
+      "keys": [ { "t": 1.6, "v": 0 }, { "t": 2, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e2", "property": "travel", "begin": 1.6, "dur": 0.8, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#000000" }, "highlight": { "width": 4, "opacity": 0.6, "until": 2.4 } },
+
+    { "layer": "DB", "property": "opacity",
+      "keys": [ { "t": 2.4, "v": 0 }, { "t": 2.8, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e3", "property": "opacity",
+      "keys": [ { "t": 2.4, "v": 0 }, { "t": 2.8, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e3", "property": "travel", "begin": 2.4, "dur": 0.8, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#000000" }, "highlight": { "width": 4, "opacity": 0.6, "until": 3.2 } },
+
+    { "layer": "e4", "property": "travel", "begin": 3.2, "dur": 0.8, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#000000" }, "highlight": { "width": 4, "opacity": 0.6, "until": 4 } },
+    { "layer": "e4", "property": "opacity",
+      "keys": [ { "t": 3.2, "v": 0 }, { "t": 3.6, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+
+    { "layer": "e5", "property": "opacity",
+      "keys": [ { "t": 4, "v": 0 }, { "t": 4.4, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e5", "property": "travel", "begin": 4, "dur": 0.8, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#000000" }, "highlight": { "width": 4, "opacity": 0.6, "until": 4.8 } },
+
+    { "layer": "e6", "property": "opacity",
+      "keys": [ { "t": 4.8, "v": 0 }, { "t": 5.4, "v": 1, "ease": [0, 0, 0.58, 1] } ] },
+    { "layer": "e6", "property": "travel", "begin": 4.8, "dur": 1.2, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#000000" }, "highlight": { "width": 4, "opacity": 0.6, "until": 6 } }
+  ]
+}

@@ -180,6 +180,15 @@ A step may name `duration` to take more or less than `stepDuration`, and `label`
 A `travel` dot is visible only while it moves, and a highlight lasts until the next step begins. So the frame at a
 step's end shows the step's highlights and no dot, which is the still a viewer sees when stepping.
 
+Two actions expand to tracks as follows, and the [fixtures](#contract) hold these expansions:
+
+| Action | Track per target |
+|---|---|
+| `show` | `opacity` from 0 at the step's begin to 1 at the middle of the step, with `ease-out` |
+| `travel` | `travel` from the step's begin for the whole step, `linear`, with a dot of radius 4 and a highlight of width 4 and opacity 0.6, both in the path's stroke colour, until the step's end |
+
+A step's tracks follow its actions in source order, and each action's tracks follow its targets.
+
 ### Step labels
 
 A step's label is its `label` when it has one. Otherwise it is the default label of its first action:
@@ -323,7 +332,8 @@ These rules keep the problems few:
 - What the design means to happen is never a problem. A track that replaces what a preset gave is the mixing rule,
   not an overlap, and an element no track names stays visible.
 - A suggestion is given only when one id is close, as a compiler suggests a name.
-- Each code's message says what to write instead, and the JSON Schema of the block finds the same shapes in an editor.
+- Each code's message says what to write instead, and the JSON Schema of the block,
+  [`animation.schema.json`](animation/animation.schema.json), finds the same shapes in an editor.
 
 `RenderOptions.Animation` and `MermaidOptions.Animation` take an `AnimationOptions`, modelled on `StrictStyling`:
 
@@ -367,10 +377,41 @@ Without `Autoplay`, every animation is written with `animation-play-state: pause
 length and `animation-fill-mode: both`, so the browser draws the final state. Each runs one iteration. With `Autoplay`
 and `loop`, they run without end.
 
-The SVG carries its steps in a `metadata` element with the class `stm-animation`, holding the manifest's `duration`,
-`loop`, `hold`, `steps` and `names` as JSON. A browser host reads it and drives the animations through the Web
-Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` and `currentTime`. It loops by seeking to 0
-when the last animation finishes.
+The SVG carries its steps in a `metadata` element with the class `stm-animation`, holding the manifest's `version`,
+`duration`, `loop`, `hold`, `steps` and `names` as JSON. A browser host reads it and drives the animations through the
+Web Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` and `currentTime`. It loops by seeking to
+0 when the last animation finishes.
+
+```html
+<svg id="login" ...>
+  <metadata class="stm-animation">{"version":1,"duration":1.6,"loop":false,"hold":0.8,"steps":[{"begin":0,"end":0.8,"label":"Client","from":null,"to":null},{"begin":0.8,"end":1.6,"label":"POST /login","from":"Client","to":"API"}],"names":{"Client":"Client","API":"Auth API","e1":"POST /login"}}</metadata>
+  ...
+</svg>
+```
+
+- The element is a child of the root `svg`, and there is one, only in the stylesheet output of a document with an
+  animation and `AnimationOptions.Enabled`. Its text is the JSON, escaped as XML text, so `textContent` returns it.
+  `metadata.schema.json` is its schema, and each member equals the manifest's of the same name.
+- The host drives each animation of `svg.getAnimations({ subtree: true })` whose `animationName` starts with
+  `<svg id>-stm-anim-`, the names of the scoped `@keyframes` rules. mermaid's own `dash` and step animations are not
+  among them.
+- Each of them is one cycle long. The frame at time `t` of the cycle is `currentTime = t * 1000 + delay`, where `delay`
+  is the animation's `effect.getTiming().delay`. Without `Autoplay` the delay is minus the cycle's length, so the
+  `currentTime` of 0 the browser starts with is the final state.
+- Pause is `pause()` on each, Play is the frame at 0 and `play()` on each, and next and previous are the frame at the
+  step's `end`, paused. When one finishes and `loop` is true, the host waits `hold` seconds, seeks to 0 and plays again.
+
+```js
+const svg = host.querySelector("svg");
+const meta = JSON.parse(svg.querySelector(":scope > metadata.stm-animation").textContent);
+const animations = svg.getAnimations({ subtree: true })
+  .filter(a => a.animationName?.startsWith(`${svg.id}-stm-anim-`));
+const seek = t => animations.forEach(a => {
+  a.pause();
+  a.currentTime = t * 1000 + a.effect.getTiming().delay;
+});
+seek(meta.steps[2].end);
+```
 
 A `prefers-reduced-motion: reduce` rule hides every `travel` dot and keeps the animations paused, so the browser draws
 the final state and a host's seeks still land on each step's end.
@@ -400,6 +441,7 @@ attribute output.
 ```json
 {
   "version": 1,
+  "svg": "base.svg",
   "viewBox": [0, 0, 420, 120],
   "duration": 4.2,
   "loop": false,
@@ -410,9 +452,9 @@ attribute output.
   ],
   "names": { "Client": "Client", "API": "Auth API", "e1": "POST /login" },
   "layers": [
-    { "id": "Client", "svg": "layer-0.svg" },
-    { "id": "API", "svg": "layer-1.svg" },
-    { "id": "e1", "svg": "layer-2.svg", "path": "M164,34.5L200,34.5", "stroke": "#333333", "strokeWidth": 2 }
+    { "id": "e1", "svg": "layer-0.svg", "path": "M164,34.5L200,34.5", "stroke": "#333333", "strokeWidth": 2 },
+    { "id": "Client", "svg": "layer-1.svg" },
+    { "id": "API", "svg": "layer-2.svg" }
   ],
   "tracks": [
     { "layer": "Client", "property": "opacity",
@@ -423,13 +465,25 @@ attribute output.
 }
 ```
 
-- Times are seconds from the start of the cycle, already resolved.
-- `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id the steps name, so a host can write a caption
-  such as "Step 2 of 6: Client → Auth API · POST /login".
-- `ease` is always the four numbers of a cubic Bézier, so the player has one easing function.
+- Times are seconds from the start of the cycle, already resolved. `duration` is the end of the last step, without
+  `hold`.
+- `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id a step's `from` or `to` names and of each
+  layer's id, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login".
+- `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
+  `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
+- Layers follow the order of their elements in the still SVG. An edge's layer holds its path, its markers and its
+  label. A sequence message's layer, whose id is `msg:<n>`, holds its line, its arrowhead and its text.
+- `ease` is always the four numbers of a cubic Bézier, so the player has one easing function. A track's first key has
+  no `ease`, and each later key has the ease of the change from the key before it. Before the first key the value is
+  the first key's, and after the last the last key's.
 - A layer that `flow`, `travel`, `dash`, `fill`, `stroke` or `stroke-width` animates carries the data the painter
-  needs: its path in diagram coordinates and its resolved paint.
+  needs: its path in diagram coordinates, its resolved paint, and `dash` when the path is dashed.
+- A `travel` dot is drawn while `begin < t < begin + dur`, and its highlight while `begin < t <= until`. So the frame
+  at a step's end shows the step's highlight and not the next step's.
+- The step at time `t` is the first step whose `end` is at least `t`.
 - Colours are `#rrggbb` or `#rrggbbaa`.
+- `version` changes only when a reader of an earlier version would read the manifest wrongly. A new member comes with
+  a change of the schema, and a reader ignores a member it does not know.
 
 ### The Dart player
 
@@ -463,6 +517,33 @@ AgentDriver builds its Flutter and React control bars against the controller fir
 once they are settled. Its spike read the geometry from the attribute SVG's `data-id`, `data-from` and `data-to`. The
 manifest replaces that.
 
+## Contract
+
+AgentDriver builds its browser and Flutter viewers against these files, before STM implements them:
+
+| File | What it fixes |
+|---|---|
+| [`docs/animation/animation.schema.json`](animation/animation.schema.json) | The frontmatter `animation:` value, for an editor and an agent |
+| [`docs/animation/manifest.schema.json`](animation/manifest.schema.json) | The manifest of `AnimatedSvg`, and the bundle `AnimatedSvg.WriteBundle` writes |
+| [`docs/animation/metadata.schema.json`](animation/metadata.schema.json) | The JSON of the `metadata` element of the stylesheet output |
+| `tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.*` | A request-flow flowchart written with `steps:` and labels: its source, its manifest and its steps |
+| `tests/SplashTheMusical.Tests/Fixtures/Animation/request-sequence.*` | The same flow as a sequence diagram with `animation: trace` |
+
+A change to one of these files, or to the rules of this document they follow, is a change of the contract the viewers
+depend on. Its pull request says so, and says why.
+
+The fixtures were written by hand from the rules of this document: the expansions under [steps](#steps), the
+[manifest](#the-manifest) and the [stylesheet output](#the-stylesheet-output). Their view boxes, paths, strokes and
+dash patterns are STM's still attribute output of the source when they were written. The flowchart sets
+`layout: dagre`, so changes to the layered engine do not move it. The steps that build the model and the outputs
+generate the steps and the manifests and compare them with the fixtures as JSON values, in which key order and
+whitespace do not count and array order does. A step that generates other values changes the fixture in the same pull
+request and says why. The `metadata` element of a fixture's stylesheet output holds the members of its manifest that
+`metadata.schema.json` names.
+
+Every YAML example of this document validates against `animation.schema.json`, the manifest example against
+`manifest.schema.json`, and the `metadata` example against `metadata.schema.json`.
+
 ## Testing
 
 `FrameAt(t)` writes the attribute SVG of the diagram at time `t` of the cycle, still, with each track's value at `t`.
@@ -477,7 +558,7 @@ It is the reference both players are held to.
   with `disableAnimations` set.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `FrameAt` of the cycle's end is the still attribute output, byte
-  for byte.
+  for byte, when no highlight lasts to the cycle's end.
 
 ## Rejected
 
