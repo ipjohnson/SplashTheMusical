@@ -409,6 +409,8 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 `src/SplashTheMusical/Diagrams/Quadrant` ports `packages/mermaid/src/diagrams/quadrant-chart`: the lexer and grammar of
 `parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
 drawing of `quadrantRenderer.ts`.
+`src/SplashTheMusical/Diagrams/Sankey` ports `packages/mermaid/src/diagrams/sankey`: the lexer and grammar of
+`parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and

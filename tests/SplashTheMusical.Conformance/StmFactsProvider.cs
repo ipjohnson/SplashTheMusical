@@ -12,6 +12,7 @@ using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
+using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.XyChart;
@@ -43,6 +44,8 @@ public sealed class StmFactsProvider : IFactsProvider
 
 	/// <summary>The oracle page's clock, which stops at 2000-01-01 in UTC.</summary>
 	private static readonly RenderOptions OracleRender = new() { Now = GanttFacts.OracleDay };
+
+	private static readonly Lazy<IReadOnlySet<string>> UndefinedSitePaths = new(() => ConfigLines.UndefinedPaths(CorpusCheck.CorpusRoot));
 
 	private static readonly Mermaid DefaultStm = new(new MermaidOptions { SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
@@ -89,7 +92,7 @@ public sealed class StmFactsProvider : IFactsProvider
 		}
 		var preamble = PreambleConfig.Resolve(document, type);
 		var facts = new List<string> { ConfigLines.Line("type", type), ConfigLines.Line("drawn", Drawn(svg) ? "yes" : "no") };
-		facts.AddRange(ConfigLines.ConfigFacts(ConfigMerge.Site(OracleSite), ConfigMerge.Apply(OracleSite, preamble, type)));
+		facts.AddRange(ConfigLines.ConfigFacts(ConfigMerge.Site(OracleSite), ConfigMerge.Apply(OracleSite, preamble, type), UndefinedSitePaths.Value));
 		if (document.Title is not null)
 		{
 			facts.Add(ConfigLines.Line("preamble-title", document.Title));
@@ -187,6 +190,10 @@ public sealed class StmFactsProvider : IFactsProvider
 			QuadrantFacts.Add(facts, quadrant, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
+		}
+		else if (document is SankeyDocument sankey)
+		{
+			SankeyFacts.Add(facts, sankey);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
