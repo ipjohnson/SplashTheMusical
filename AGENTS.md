@@ -41,7 +41,6 @@ mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the n
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
-mise run raster-linux      # on Linux only: the same into corpus/l4-linux/<type>.txt, keeping the oracle files of the cases drawn in a macOS fallback font
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look, STM's own looks and colour schemes
@@ -100,8 +99,7 @@ when it differs from the oracle's lock file. Run it after a mermaid upgrade.
 
 The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses its arguments by hand. CI publishes it,
 the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
-Windows x64. A pull request's `build` job leaves macOS out, because the macOS runners are CI's bottleneck, and a push to
-main, the weekly run and a dispatched run build on all three. The `Test` step and the native conformance runner each write the corpus results to the file
+Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
 `STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
 file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. A test that holds a layout or
 render to the wall-clock `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`, and the Windows
@@ -204,7 +202,7 @@ definitions no `url(#id)` names and the empty groups, with coordinates to 2 deci
 name once, and in the attribute output one clip per marker. It is off in `MermaidJsLook`, and the renderers write
 their markers through the writer when it is on, so a compact render reads no cached marker bytes. `CompactLook` in
 `tests/SplashTheMusical.Tests/Looks`, which the conformance project compiles too, is the mermaid.js look with it on.
-`CompactOutputTests` holds it, `mise run same-picture-compact` and CI's two l4 jobs hold each corpus case's compact
+`CompactOutputTests` holds it, `mise run same-picture-compact` and CI's `l4` job hold each corpus case's compact
 outputs to the outputs without it at 0.99 with no exceptions, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes` prints the sizes.
 
@@ -216,7 +214,7 @@ the type's own rules and `ConfigSite.LookRules` keys. `StmLookTests` holds their
 lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
 `tests/SplashTheMusical.Tests/Fixtures/Looks`, which `STM_WRITE_LOOKS=1` rewrites. `LookSvgsTests` adds `LookSpread`
 in each look to `mise run same-picture-looks`, and writes each also with `CompactOutput` off, to `plain-svg` and
-`plain-attribute-svg`, which the task and CI's two l4 jobs hold the compact outputs to. `stm render --look <name>` names
+`plain-attribute-svg`, which the task and CI's `l4` job hold the compact outputs to. `stm render --look <name>` names
 a look.
 
 `ColorSchemeLook` derives every colour from a public `ColorScheme`: a background, a foreground and an optional accent,
@@ -232,11 +230,10 @@ built-in schemes and one of two colours. [docs/looks-and-svg-writers.md](docs/lo
 says what is left out.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
-of the test look's diagrams, and its `l4 (linux)` job and its `l4` job run `tools/oracle/same-picture.mjs` on them on
-Linux and on macOS, which fails on an accepted case that scores under 0.99. A case that cannot reach it on macOS
-is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and one that cannot on Linux a line
-of `tools/oracle/same-picture-exceptions-linux.txt`. The run fails on a line
-without them and on a listed case that scores 0.99 or more, so a fix removes its line. The two jobs run the script
+of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an
+accepted case that scores under 0.99. A case that cannot reach it
+is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The `l4` job runs the script
 again on the test look's diagrams, with no exceptions. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
 attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
@@ -273,10 +270,9 @@ more than the noise for time, so a fix removes its line. A `render-attributes` r
 same case and job: not one byte more, and at most `Budget.AttributeTimeFactor` of its time. A type Mermaider has no
 row for, such as ZenUML, is held only to `docs/benchmarks/stm.md` by `mise run bench-compare`.
 `BudgetTests` holds the committed files' bytes to these rules. It judges no time, because the files' times come from
-separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on a pull request labelled `benchmarks`, runs `budget <baseline> --paired --jobs <job>`
+separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
 for JIT and AOT on macOS runners: it measures every held row of the committed baseline with `PairedRuns` and needs no
-BenchmarkDotNet run. A pull request without the label runs neither it nor the `benchmarks` job, because the macOS
-runners are CI's bottleneck, so a change that can slow a parse or render takes the label. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
+BenchmarkDotNet run. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
 runs STM and Mermaider on one macOS runner, holds STM's rows to that run's Mermaider rows the same way,
 and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
 judges every held row with `PairedRuns`, not with the two files, because a shared runner can run one
@@ -298,10 +294,7 @@ report and two such branches do not conflict. The reports `mise run parity`, `st
 write go to `.artifacts`, and no test compares them with a committed file. No test holds a count of corpus cases. `mise run parity` writes `.artifacts/parity/<type>.md`, the type's row and no total, with a README.
 `tools/site/parity.mjs` adds the rows up for the site's parity page, and `.github/workflows/site.yml` runs the task
 before it builds the site. `mise run raster` writes `corpus/l4/<type>.txt`, one file per type, which `RasterOutcomes`
-reads. `corpus/l4-linux/<type>.txt` holds the same outcomes as Chromium draws them on Linux, which CI's `l4 (linux)` job
-checks and nothing else reads. A pull request that changes what STM draws commits both files of each type it changes.
-`mise run raster` on a Mac writes only the first, and the second comes from the `oracle-corpus-linux` artifact of the
-`l4 (linux)` job, or from `mise run raster-linux` on Linux. The count of `bug` entries of a type is counted from its ledger in `corpus/ledger/<type>.txt` where it is used. `.gitattributes` merges `THIRD-PARTY-NOTICES.md` with `union`,
+reads. The count of `bug` entries of a type is counted from its ledger in `corpus/ledger/<type>.txt` where it is used. `.gitattributes` merges `THIRD-PARTY-NOTICES.md` with `union`,
 because branches only append to it.
 
 `src/SplashTheMusical.Layout/Dagre` ports dagre-d3-es 7.0.14, the dagre mermaid 12.3.0 uses. Its `Graph` iterates
@@ -673,18 +666,8 @@ package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails wh
 
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
 `facts.mjs`, `raster.mjs` and `same-picture.mjs` draw on one page per core and reuse each case's result while the hash
-of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS, its
-`l4 (linux)` job and its `oracle-roundtrip` job on Linux restore the newest of those caches, each its own OS's, and a
-push to main saves them.
-
-CI's `l4 (linux)` job runs after `stm-svg` and checks on Linux what the `l4` job checks on macOS: that `facts.mjs` writes
-the committed oracle output, that `raster.mjs` writes `corpus/l4-linux`, and the same-picture scores. It sets
-`ORACLE_KEEP_FALLBACK_CASES`, so `facts.mjs` keeps the committed files of a case whose boxes file names a font other
-than Liberation Sans. Those cases drew CJK or emoji text in a macOS fallback font, and only the `l4` job checks them.
-When the check fails, the job uploads the rewritten corpus files as `oracle-corpus-linux`. It uploads no comparison,
-because the site takes the macOS job's. On a pull request, the macOS `l4` job starts only once `l4 (linux)` passes, so
-a pull request queues one macOS job. On a push, the weekly run and a dispatched run it waits for `l4 (linux)` and runs
-whatever its outcome, and a push to main uploads its `comparison` artifact for the site.
+of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS and its
+`oracle-roundtrip` job on Linux restore the newest of those caches, and a push to main saves them.
 [docs/ci-speed.md](docs/ci-speed.md) records where CI's time goes.
 
 Without mise:

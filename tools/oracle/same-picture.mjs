@@ -4,9 +4,9 @@
 //
 //   node same-picture.mjs <corpus-dir> <stylesheet-svg-dir> <attribute-svg-dir> <out-dir> [exceptions-file]
 //
-// The exceptions file is same-picture-exceptions.txt unless named, such as same-picture-exceptions-linux.txt for a run on
-// Linux, or an empty file for the look cases LookSvgsTests writes as a corpus of their own. It lists the cases that score
-// under 0.99 on its OS, each with its cause and its issue. A listed case under the floor is reported as listed. The run fails on a case under the floor the list does not name, and on a listed case that
+// The exceptions file is same-picture-exceptions.txt unless named, such as an empty file for the look cases
+// LookSvgsTests writes as a corpus of their own. same-picture-exceptions.txt lists the cases that score under 0.99, each with its cause and its issue. A listed case under the floor
+// is reported as listed. The run fails on a case under the floor the list does not name, and on a listed case that
 // scores 0.99 or more, so the list stays the set of cases under it.
 //
 // <out-dir>/scores.txt gets each case's outcome and score, and <out-dir>/<case>.png the two rasters side by side of
@@ -49,14 +49,12 @@ const labels = pair === 'compact' ? ['plain', 'compact'] : ['stylesheet', 'attri
 const paused = svg => (pair === 'compact' ? svg.replace(/^(<svg[^>]*>)/, '$1<style>*{animation:none!important}</style>') : svg)
 
 // The cases allowed under the floor, by name, with their causes and issues.
-const exceptionsPath = exceptionsFile ?? path.join(root, 'same-picture-exceptions.txt')
-const exceptionsName = path.basename(exceptionsPath)
-const exceptionLines = fs.readFileSync(exceptionsPath, 'utf8').split('\n')
+const exceptionLines = fs.readFileSync(exceptionsFile ?? path.join(root, 'same-picture-exceptions.txt'), 'utf8').split('\n')
 	.filter(line => line.trim() && !line.startsWith('#'))
 	.map(line => line.split('\t').map(part => part.trim()))
 const malformed = exceptionLines.filter(([name, cause, issue, ...rest]) => !name || !cause || !/^#\d+$/.test(issue ?? '') || rest.length)
 if (malformed.length) {
-	console.error(`${exceptionsName} needs the case, a tab, the cause, a tab and the issue as #<number> on each line:\n${malformed.map(l => l.join('\t')).join('\n')}`)
+	console.error(`same-picture-exceptions.txt needs the case, a tab, the cause, a tab and the issue as #<number> on each line:\n${malformed.map(l => l.join('\t')).join('\n')}`)
 	process.exit(1)
 }
 const exceptions = new Map(exceptionLines.map(([name, cause, issue]) => [name, `${cause}\t${issue}`]))
@@ -78,7 +76,7 @@ const readSvg = (dir, name) => {
 const corpusNames = filesUnder(corpusDir).filter(f => f.endsWith('.mmd')).map(f => f.slice(0, -4))
 const unlisted = [...exceptions.keys()].filter(n => !corpusNames.includes(n))
 if (unlisted.length) {
-	console.error(`${exceptionsName} names cases the corpus does not have: ${unlisted.join(', ')}`)
+	console.error(`same-picture-exceptions.txt names cases the corpus does not have: ${unlisted.join(', ')}`)
 	process.exit(1)
 }
 const wanted = new Set((process.env.STM_RASTER_CASES ?? '').split(',').map(n => n.trim()).filter(n => n))
@@ -132,7 +130,7 @@ for (const { name, outcome, score, listed } of results) {
 	}
 	lines.push([name, outcome, score.toFixed(4), listed ? exceptions.get(name) : ''].join('\t').replace(/\t+$/, ''))
 	if (outcome === 'fail') failures.push(`${name}\t${score.toFixed(4)}`)
-	if (outcome === 'stale') failures.push(`${name}\t${score.toFixed(4)}\tlisted in ${exceptionsName}, but at or over the floor`)
+	if (outcome === 'stale') failures.push(`${name}\t${score.toFixed(4)}\tlisted in same-picture-exceptions.txt, but at or over the floor`)
 }
 
 fs.writeFileSync(path.join(outDir, 'scores.txt'), ['# Same-picture scores. Written by tools/oracle/same-picture.mjs', ...lines].join('\n') + '\n')
