@@ -528,9 +528,10 @@ against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation
 elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
 do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
 subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each
-mark's elements and the start tags around them are in the document, and the shape, paint and transform of each layer a
-painter redraws. `LayeredDocument` in `src/SplashTheMusical/Animations` cuts the base and the layers from those places,
-writes the manifest of `docs/animation/manifest.schema.json` with `Utf8JsonWriter`, and writes `FrameAt` as the still
+mark's elements are in the document, and the shape, paint and transform of each layer a painter redraws.
+`LayeredDocument` in `src/SplashTheMusical/Animations` scans the still's elements and cuts it in its own order into the
+base and the layers: a run of one marked element's elements, or a `static:<n>` run of untouched ones, so the base and
+the layers stacked in manifest order draw the still. It writes the manifest of `docs/animation/manifest.schema.json` with `Utf8JsonWriter`, and writes `FrameAt` as the still
 with each layer's values at a time. `AnimatedSvgTests` holds them to the fixtures' manifests and to the schema's rules
 with `ManifestRules`, which checks the schema's rules by hand, and `StmRenderAnimatedTests` holds
 `stm render --animated` and `--bundle`. A change of the fixtures or the schema is a change of the contract AgentDriver

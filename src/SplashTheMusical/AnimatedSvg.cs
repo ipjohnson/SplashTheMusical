@@ -5,9 +5,10 @@ namespace SplashTheMusical;
 
 /// <summary>
 /// An animated diagram in the attribute output, as <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>
-/// writes it for a player without CSS, such as a Flutter host: a base SVG with every element no track animates, one SVG
-/// per animated element, and a JSON manifest with the steps and the tracks, as <c>docs/animation/manifest.schema.json</c>
-/// fixes it. The base and the layers drawn on top of each other in manifest order are the still attribute output.
+/// writes it for a player without CSS, such as a Flutter host: the still attribute output cut in its own order into a base
+/// SVG and layers, each a run of one animated element's elements or a run of untouched elements, and a JSON manifest
+/// with the steps and the tracks, as <c>docs/animation/manifest.schema.json</c> fixes it. The base and the layers drawn on
+/// top of each other in manifest order are the still attribute output.
 /// </summary>
 public sealed class AnimatedSvg
 {
@@ -33,10 +34,17 @@ public sealed class AnimatedSvg
 		Manifest = manifest;
 	}
 
-	/// <summary>The SVG of every element no track animates, the manifest's <c>base.svg</c>. Without an animation, the still attribute output.</summary>
+	/// <summary>
+	/// The SVG of the elements no track animates that the still draws before the first animated element, the manifest's
+	/// <c>base.svg</c>. Without an animation, the still attribute output.
+	/// </summary>
 	public string Base { get; }
 
-	/// <summary>One SVG per animated element, in the order of the manifest's <c>layers</c>, each with the base's root, <c>viewBox</c> and size.</summary>
+	/// <summary>
+	/// The rest of the still in its own order, as the manifest's <c>layers</c>, each with the base's root, <c>viewBox</c>
+	/// and size: a run of one animated element's elements, by its id, which repeats when its elements are apart, or a run
+	/// of untouched elements, by <c>static:&lt;n&gt;</c>.
+	/// </summary>
 	public IReadOnlyList<AnimatedLayer> Layers { get; }
 
 	/// <summary>
@@ -105,8 +113,11 @@ public sealed class AnimatedSvg
 		_document ?? throw new InvalidOperationException("The diagram does not animate, so it has no manifest and no steps.");
 }
 
-/// <summary>One animated element's SVG of an <see cref="AnimatedSvg"/>.</summary>
-/// <param name="Id">The element's id in the source, or <c>msg:&lt;n&gt;</c> for a sequence diagram's message.</param>
+/// <summary>One layer of an <see cref="AnimatedSvg"/>: a run of the still's elements.</summary>
+/// <param name="Id">
+/// The animated element's id in the source, or <c>msg:&lt;n&gt;</c> for a sequence diagram's message, which repeats on
+/// each layer of the element, or <c>static:&lt;n&gt;</c> for a run of elements no track animates.
+/// </param>
 /// <param name="FileName">The name the manifest gives the file, <c>layer-&lt;index&gt;.svg</c>.</param>
-/// <param name="Svg">The SVG: the root of the still output with only the element's elements, inside their groups.</param>
+/// <param name="Svg">The SVG: the root of the still output with only the run's elements, inside their groups.</param>
 public sealed record AnimatedLayer(string Id, string FileName, string Svg);

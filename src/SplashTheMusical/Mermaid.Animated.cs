@@ -73,17 +73,17 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, recording, animation, ScopeOf(ModuleFor(document), document));
-		var @base = layered.Base();
+		var layered = new LayeredDocument(bytes, recording, animation, ScopeOf(ModuleFor(document), document), checkpoint);
+		var @base = layered.PartSvg(layered.Parts[0]);
 		total = @base.Length;
-		var layers = new List<AnimatedLayer>(layered.Layers.Count);
-		foreach (var layer in layered.Layers)
+		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
+		foreach (var part in layered.Parts.Skip(1))
 		{
 			checkpoint.Check();
-			var svg = layered.LayerSvg(layer);
+			var svg = layered.PartSvg(part);
 			total += svg.Length;
 			ResourceGuard.OutputLength(total, limits);
-			layers.Add(new AnimatedLayer(layer.Id, layer.FileName, svg));
+			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg));
 		}
 
 		var manifest = layered.Manifest(null, null);

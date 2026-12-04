@@ -72,7 +72,11 @@ internal static class ManifestRules
 			}
 		}
 
+		// An animated element's id repeats on each of its layers, a static:<n> id counts from 0, and an id's painter
+		// members are on one layer.
 		var layers = new HashSet<string>(StringComparer.Ordinal);
+		var painted = new HashSet<string>(StringComparer.Ordinal);
+		var statics = 0;
 		var layerArray = root.GetProperty("layers");
 		if (Array(layerArray, "$.layers", problems))
 		{
@@ -80,9 +84,28 @@ internal static class ManifestRules
 			foreach (var layer in layerArray.EnumerateArray())
 			{
 				var place = $"$.layers[{i++}]";
-				if (CheckLayer(layer, place, file, other, problems) is { } id && !layers.Add(id))
+				if (CheckLayer(layer, place, file, other, problems) is not { } id)
 				{
-					problems.Add($"{place}.id '{id}' is the id of an earlier layer");
+					continue;
+				}
+
+				layers.Add(id);
+				var painter = layer.EnumerateObject().Any(p => p.Name is "path" or "fill" or "stroke" or "strokeWidth" or "dash" or "center");
+				if (id.StartsWith("static:", StringComparison.Ordinal))
+				{
+					if (id != $"static:{statics++}")
+					{
+						problems.Add($"{place}.id '{id}' is not static:{statics - 1}");
+					}
+
+					if (painter)
+					{
+						problems.Add($"{place} is static and carries a painter's member");
+					}
+				}
+				else if (painter && !painted.Add(id))
+				{
+					problems.Add($"{place} carries a painter's member that an earlier layer of '{id}' carries");
 				}
 			}
 		}
@@ -93,7 +116,12 @@ internal static class ManifestRules
 			var i = 0;
 			foreach (var track in tracks.EnumerateArray())
 			{
-				CheckTrack(track, $"$.tracks[{i++}]", layers, problems);
+				var place = $"$.tracks[{i++}]";
+				CheckTrack(track, place, layers, problems);
+				if (track.TryGetProperty("layer", out var name) && name.GetString() is { } layer && layer.StartsWith("static:", StringComparison.Ordinal))
+				{
+					problems.Add($"{place} animates the static layer '{layer}'");
+				}
 			}
 		}
 	}

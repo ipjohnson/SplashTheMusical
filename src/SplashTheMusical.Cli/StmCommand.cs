@@ -36,9 +36,10 @@ public static partial class StmCommand
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
 		--resolve print the block's problems to stderr.
 		render --animated writes the animation of the diagram's animation block for a player without CSS, in the
-		attribute output: base.svg with every element no track animates, layer-<n>.svg for each animated element and
-		manifest.json with the steps and the tracks, all in the folder -o names. --bundle writes the manifest with each
-		SVG's text inlined, as one JSON document. Both exit with 1 when the diagram does not animate.
+		attribute output, cut in the still's order: base.svg, layer-<n>.svg for each later run of one animated element or
+		of untouched elements, and manifest.json with the steps and the tracks, all in the folder -o names. --bundle
+		writes the manifest with each SVG's text inlined, as one JSON document. Both exit with 1 when the diagram does
+		not animate.
 		""";
 
 	private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);

@@ -16,24 +16,25 @@ internal sealed partial class LayeredDocument
 	private static readonly JsonWriterOptions CompactJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
 	private readonly byte[] _still;
-	private readonly List<LayerTag> _tags;
 	private readonly List<LayerSpan> _spans;
+	private readonly int[] _spanOwners;
 	private readonly IReadOnlyList<(string Id, string Label)> _names;
 
-	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope)
+	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope, Checkpoint checkpoint)
 	{
 		_still = still;
-		_tags = recording.Tags;
 		_spans = recording.Spans;
 		Animation = animation;
 		ViewBox = recording.ViewBox;
 
-		// A layer per element that has a span, in the order of its first span in the document.
+		// An animated element per slot that has a span, in the order of its first span in the document.
 		var bySlot = new int[recording.Elements.Count];
 		Array.Fill(bySlot, -1);
 		var layers = new List<Layer>();
-		foreach (var span in _spans)
+		_spanOwners = new int[_spans.Count];
+		for (var i = 0; i < _spans.Count; i++)
 		{
+			var span = _spans[i];
 			if (bySlot[span.Layer] < 0)
 			{
 				bySlot[span.Layer] = layers.Count;
@@ -42,10 +43,13 @@ internal sealed partial class LayeredDocument
 				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center));
 			}
 
+			_spanOwners[i] = bySlot[span.Layer];
 			layers[bySlot[span.Layer]].Spans.Add(span);
 		}
 
 		Layers = layers;
+		checkpoint.Check();
+		Parts = Cut(SvgElement.Scan(still));
 		var byId = layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
 		foreach (var track in animation.Tracks)
 		{
@@ -64,7 +68,14 @@ internal sealed partial class LayeredDocument
 
 	public DiagramAnimation Animation { get; }
 
+	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
 	public IReadOnlyList<Layer> Layers { get; }
+
+	/// <summary>
+	/// The still cut in its own order: the base first, then the manifest's layers. Each is a run of untouched elements or
+	/// a run of one animated element's elements, so drawing them in this order draws the still.
+	/// </summary>
+	public IReadOnlyList<Part> Parts { get; }
 
 	/// <summary>The manifest's tracks: each track of the model once per element of it that has a layer, in the model's order.</summary>
 	public List<(Layer Layer, AnimationTrack Track)> Tracks { get; } = [];
@@ -74,49 +85,41 @@ internal sealed partial class LayeredDocument
 	/// <summary>The still attribute output.</summary>
 	public string Still => Encoding.UTF8.GetString(_still);
 
-	/// <summary>The still with every span of every layer left out.</summary>
-	public string Base()
-	{
-		var output = new ArrayBufferWriterOf(_still.Length);
-		var at = 0;
-		foreach (var span in _spans)
-		{
-			output.Write(_still.AsSpan(at, span.Start - at));
-			at = span.End;
-		}
-
-		output.Write(_still.AsSpan(at));
-		return output.Text;
-	}
-
-	/// <summary>The layer's spans inside the start tags around them, with the root's start tag first.</summary>
-	public string LayerSvg(Layer layer)
+	/// <summary>
+	/// The part's elements inside the start tags of the groups around them, as the still has them, in the root's start
+	/// tag.
+	/// </summary>
+	public string PartSvg(Part part)
 	{
 		var output = new ArrayBufferWriterOf(1024);
-		var open = new List<LayerTag>();
-		foreach (var span in layer.Spans)
+		var root = part.Root;
+		output.Write(_still.AsSpan(root.Start, root.TagEnd - root.Start));
+		var open = new List<SvgElement>();
+		foreach (var (element, groups) in part.Units)
 		{
-			var tags = _tags.GetRange(span.TagsStart, span.TagsCount);
 			var common = 0;
-			while (common < open.Count && common < tags.Count && open[common] == tags[common])
+			while (common < open.Count && common < groups.Count && ReferenceEquals(open[common], groups[common]))
 			{
 				common++;
 			}
 
 			Close(output, open, common);
-			for (var i = common; i < tags.Count; i++)
+			for (var i = common; i < groups.Count; i++)
 			{
-				output.Write(_still.AsSpan(tags[i].Start, tags[i].End - tags[i].Start));
-				open.Add(tags[i]);
+				output.Write(_still.AsSpan(groups[i].Start, groups[i].TagEnd - groups[i].Start));
+				open.Add(groups[i]);
 			}
 
-			output.Write(_still.AsSpan(span.Start, span.End - span.Start));
+			output.Write(_still.AsSpan(element.Start, element.End - element.Start));
 		}
 
 		Close(output, open, 0);
+		output.Write("</"u8);
+		output.Write(Encoding.ASCII.GetBytes(root.Name));
+		output.Write(">"u8);
 		return output.Text;
 
-		static void Close(ArrayBufferWriterOf output, List<LayerTag> open, int keep)
+		static void Close(ArrayBufferWriterOf output, List<SvgElement> open, int keep)
 		{
 			for (var i = open.Count - 1; i >= keep; i--)
 			{
@@ -126,6 +129,92 @@ internal sealed partial class LayeredDocument
 				open.RemoveAt(i);
 			}
 		}
+	}
+
+	/// <summary>
+	/// Cuts the still into parts. Below the root, an element inside a span is a unit of that span's animated element; one
+	/// with a span inside it is a group whose children are cut in turn; any other is an untouched unit. Consecutive units
+	/// of one owner make a part. An untouched empty <c>g</c> or <c>defs</c> draws nothing, so it joins the part before it.
+	/// </summary>
+	private List<Part> Cut(SvgElement root)
+	{
+		var parts = new List<Part> { new("base", null, root, -1) };
+		var statics = 0;
+		Walk(root, []);
+		foreach (var layer in Layers)
+		{
+			var painter = layer.Geometry is { } geometry
+				? parts.Find(p => p.Layer == layer && p.Units.Exists(u => u.Element.Start <= geometry.TagStart && geometry.TagStart < u.Element.End))
+				: null;
+			(painter ?? parts.Find(p => p.Layer == layer))!.Painter = true;
+		}
+
+		return parts;
+
+		void Walk(SvgElement group, List<SvgElement> groups)
+		{
+			foreach (var child in group.Children)
+			{
+				var owner = Owner(child);
+				if (owner < 0 && ContainsSpan(child))
+				{
+					Walk(child, [.. groups, child]);
+					continue;
+				}
+
+				var current = parts[^1];
+				var layer = owner < 0 ? null : Layers[owner];
+				if (layer is null && child.DrawsNothing)
+				{
+					current.Units.Add((child, groups));
+				}
+				else if (layer == current.Layer)
+				{
+					current.Units.Add((child, groups));
+				}
+				else
+				{
+					var id = layer?.Id ?? "static:" + (statics++).ToString(System.Globalization.CultureInfo.InvariantCulture);
+					var part = new Part(id, layer, root, parts.Count - 1);
+					part.Units.Add((child, groups));
+					parts.Add(part);
+				}
+			}
+		}
+	}
+
+	// The animated element whose span holds the element, or -1.
+	private int Owner(SvgElement element)
+	{
+		var i = LastSpanFrom(element.Start);
+		return i >= 0 && element.End <= _spans[i].End ? _spanOwners[i] : -1;
+	}
+
+	private bool ContainsSpan(SvgElement element)
+	{
+		var i = LastSpanFrom(element.End - 1);
+		return i >= 0 && _spans[i].Start >= element.TagEnd;
+	}
+
+	// The last span that starts at or before the place, or -1.
+	private int LastSpanFrom(int place)
+	{
+		int low = 0, high = _spans.Count - 1, found = -1;
+		while (low <= high)
+		{
+			var middle = (low + high) / 2;
+			if (_spans[middle].Start <= place)
+			{
+				found = middle;
+				low = middle + 1;
+			}
+			else
+			{
+				high = middle - 1;
+			}
+		}
+
+		return found;
 	}
 
 	/// <summary>
@@ -179,9 +268,12 @@ internal sealed partial class LayeredDocument
 
 			json.WriteEndObject();
 			json.WriteStartArray("layers");
-			foreach (var layer in Layers)
+			foreach (var part in Parts)
 			{
-				WriteLayer(json, layer, layerTexts?[layer.Index]);
+				if (part.Index >= 0)
+				{
+					WriteLayer(json, part, layerTexts?[part.Index]);
+				}
 			}
 
 			json.WriteEndArray();
@@ -198,17 +290,23 @@ internal sealed partial class LayeredDocument
 		return buffer.Text;
 	}
 
-	private static void WriteLayer(Utf8JsonWriter json, Layer layer, string? text)
+	private static void WriteLayer(Utf8JsonWriter json, Part part, string? text)
 	{
 		json.WriteStartObject();
-		json.WriteString("id", layer.Id);
+		json.WriteString("id", part.Id);
 		if (text is not null)
 		{
 			json.WriteString("svgText", text);
 		}
 		else
 		{
-			json.WriteString("svg", layer.FileName);
+			json.WriteString("svg", part.FileName);
+		}
+
+		if (part is not { Painter: true, Layer: { } layer })
+		{
+			json.WriteEndObject();
+			return;
 		}
 
 		if (layer.Geometry is { } geometry && PathData.Transform(geometry.Outline, geometry.ToRoot) is { } path)
@@ -424,7 +522,104 @@ internal sealed partial class LayeredDocument
 		string Label(string id) => scope.Find(id)?.Label ?? id;
 	}
 
-	/// <summary>One animated element's layer: its spans, the shape a painter redraws, its centre and its tracks.</summary>
+	/// <summary>
+	/// One SVG cut from the still: the base, a run of untouched elements, <c>static:&lt;n&gt;</c>, or a run of one animated
+	/// element's elements, by its id. <see cref="Index"/> is its place in the manifest's layers, or -1 for the base.
+	/// </summary>
+	internal sealed class Part(string id, Layer? layer, SvgElement root, int index)
+	{
+		public string Id { get; } = id;
+
+		/// <summary>The animated element, or <c>null</c> for untouched elements.</summary>
+		public Layer? Layer { get; } = layer;
+
+		public SvgElement Root { get; } = root;
+
+		public int Index { get; } = index;
+
+		public string FileName => "layer-" + Index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".svg";
+
+		/// <summary>Each element of the part with the groups around it below the root, in the still's order.</summary>
+		public List<(SvgElement Element, List<SvgElement> Groups)> Units { get; } = [];
+
+		/// <summary>Whether the manifest gives this part the animated element's path, paint, dash and centre.</summary>
+		public bool Painter { get; set; }
+	}
+
+	/// <summary>
+	/// An element of the still, as places in its bytes: where its start tag starts and ends and where the element ends.
+	/// <see cref="Scan"/> reads the writer's own output, whose attribute values and text escape every <c>&lt;</c> and
+	/// <c>&gt;</c>.
+	/// </summary>
+	internal sealed class SvgElement(string name, int start, int tagEnd)
+	{
+		public string Name { get; } = name;
+
+		public int Start { get; } = start;
+
+		public int TagEnd { get; } = tagEnd;
+
+		public int End { get; private set; } = tagEnd;
+
+		public List<SvgElement> Children { get; } = [];
+
+		public bool HasText { get; private set; }
+
+		/// <summary>An empty <c>g</c> or <c>defs</c>, which draws nothing wherever it is.</summary>
+		public bool DrawsNothing => Children.Count == 0 && !HasText && Name is "g" or "defs";
+
+		public static SvgElement Scan(ReadOnlySpan<byte> bytes)
+		{
+			SvgElement? root = null;
+			var open = new Stack<SvgElement>();
+			var at = 0;
+			while (at < bytes.Length)
+			{
+				if (bytes[at] != (byte)'<')
+				{
+					var next = bytes[at..].IndexOf((byte)'<');
+					if (open.TryPeek(out var parent))
+					{
+						parent.HasText = true;
+					}
+
+					at = next < 0 ? bytes.Length : at + next;
+					continue;
+				}
+
+				var close = at + bytes[at..].IndexOf((byte)'>');
+				if (bytes[at + 1] == (byte)'/')
+				{
+					open.Pop().End = close + 1;
+					at = close + 1;
+					continue;
+				}
+
+				var nameEnd = at + 1 + bytes[(at + 1)..close].IndexOfAny((byte)' ', (byte)'/');
+				nameEnd = nameEnd <= at ? close : nameEnd;
+				var element = new SvgElement(Encoding.ASCII.GetString(bytes[(at + 1)..nameEnd]), at, close + 1);
+				if (open.TryPeek(out var container))
+				{
+					container.Children.Add(element);
+				}
+				else
+				{
+					root ??= element;
+				}
+
+				if (bytes[close - 1] != (byte)'/')
+				{
+					open.Push(element);
+				}
+
+				at = close + 1;
+			}
+
+			return root ?? throw new InvalidOperationException("The still has no root element.");
+		}
+	}
+
+	/// <summary>One animated element: its spans, the shape a painter redraws, its centre and its tracks.</summary>
 	internal sealed class Layer(string id, AnimationElementKind kind, int index, LayerGeometry? geometry, (double X, double Y)? center)
 	{
 		public string Id { get; } = id;
@@ -432,8 +627,6 @@ internal sealed partial class LayeredDocument
 		public AnimationElementKind Kind { get; } = kind;
 
 		public int Index { get; } = index;
-
-		public string FileName => "layer-" + Index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".svg";
 
 		public LayerGeometry? Geometry { get; } = geometry;
 

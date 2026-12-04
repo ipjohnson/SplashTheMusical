@@ -196,10 +196,10 @@ A flowchart or sequence diagram with an `animation:` block in its front matter, 
 ```csharp
 AnimatedSvg animated = Mermaid.Default.RenderAnimated(source);
 
-string background = animated.Base;          // every element no track animates
+string background = animated.Base;          // the untouched elements the still draws first
 foreach (AnimatedLayer layer in animated.Layers)
 {
-    Draw(layer.Id, layer.Svg);              // one SVG per animated element, drawn over the base in this order
+    Draw(layer.Id, layer.Svg);              // the rest of the still in its order, drawn over the base
 }
 
 string? manifest = animated.Manifest;       // the steps, their labels and the tracks; null when nothing animates
@@ -209,8 +209,11 @@ string frame = animated.FrameAt(TimeSpan.FromSeconds(1.5));
 ```
 
 The manifest follows [docs/animation/manifest.schema.json](docs/animation/manifest.schema.json), and
-[docs/animation.md](docs/animation.md#the-attribute-output-and-the-flutter-player) says how a player reads it. The
-base and the layers stacked are the still attribute output, so a host without a player draws them as they are.
+[docs/animation.md](docs/animation.md#the-attribute-output-and-the-flutter-player) says how a player reads it. Each
+layer is a run of one animated element's elements, with the element's id, or a run of untouched elements, with the id
+`static:<n>`. An element whose elements are apart in the still, such as a flowchart edge's line and label, has a layer
+per run, and a player applies the id's tracks to each. The base and the layers stacked in order are the still
+attribute output, so a host without a player draws them as they are.
 `FrameAt` and `FrameAtStep` give the still a player should draw at a time or a step, for a host's tests or for a series
 of stills. `stm render --animated diagram.mmd -o folder` writes `base.svg`, the layers and `manifest.json`, and
 `stm render --bundle diagram.mmd` writes the bundle.

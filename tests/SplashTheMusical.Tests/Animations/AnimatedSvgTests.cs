@@ -141,22 +141,39 @@ public class AnimatedSvgTests
 		Verify(() => withoutText.Count == 0, $"{string.Join('\n', withoutText)}");
 	}
 
+	// A subgraph whose filled box the still draws before its nodes, which no track touches.
+	private const string AnimatedSubgraph = "---\nanimation:\n  steps:\n    - show: [one]\n---\nflowchart LR\n  subgraph one\n    Alpha --> Beta\n  end\n";
+
+	// Two edges with labels, whose paths the still draws before both labels.
+	private const string TwoEdges = "---\nanimation:\n  steps:\n    - travel: e1\n    - travel: e2\n---\nflowchart LR\n  A e1@-->|first| B\n  B e2@-->|second| C\n";
+
+	// A sequence diagram where one message moves and the participants do not.
+	private const string OneMessage = "---\nanimation:\n  steps:\n    - travel: msg:2\n---\n" + Sequence;
+
 	[Test]
 	[Arguments("request-flow.mmd")]
 	[Arguments("request-sequence.mmd")]
-	[Arguments(Nested)]
-	public void TheBaseAndTheLayersHoldEachDrawnElementOfTheStillOnce(string source)
+	[Arguments(AnimatedSubgraph)]
+	[Arguments(TwoEdges)]
+	[Arguments(OneMessage)]
+	[Arguments("---\nanimation: build\n---\n" + Nested)]
+	[Arguments("---\nanimation:\n  steps:\n    - travel: e1\n    - show: [D]\n---\n" + Nested)]
+	public void TheBaseAndTheLayersStackedInManifestOrderAreTheStillsElementsInOrder(string source)
 	{
-		source = source.EndsWith(".mmd", StringComparison.Ordinal) ? Fixture(source) : "---\nanimation: build\n---\n" + source;
+		source = source.EndsWith(".mmd", StringComparison.Ordinal) ? Fixture(source) : source;
 		var animated = Mermaid.Default.RenderAnimated(source);
 		var still = Mermaid.Default.RenderSvg(source, Attributes);
+		using var manifest = JsonDocument.Parse(animated.Manifest!);
+		var files = manifest.RootElement.GetProperty("layers").EnumerateArray().Select(l => l.GetProperty("svg").GetString()).ToList();
+		Verify(() => files.SequenceEqual(animated.Layers.Select(l => l.FileName)));
 
 		var parts = new List<string> { animated.Base };
 		parts.AddRange(animated.Layers.Select(l => l.Svg));
-		var split = parts.SelectMany(DrawnElements).Order(StringComparer.Ordinal).ToList();
-		var whole = DrawnElements(still).Order(StringComparer.Ordinal).ToList();
+		var stacked = parts.SelectMany(ElementsInOrder).ToList();
+		var whole = ElementsInOrder(still);
 
-		Verify(() => split.SequenceEqual(whole), $"{string.Join('\n', split.Except(whole))}\n---\n{string.Join('\n', whole.Except(split))}");
+		var first = Enumerable.Range(0, Math.Min(stacked.Count, whole.Count)).FirstOrDefault(i => stacked[i] != whole[i], -1);
+		Verify(() => stacked.Count == whole.Count && first < 0, first < 0 ? $"{stacked.Count} against {whole.Count}" : $"at {first}:\n{stacked[first]}\n---\n{whole[first]}");
 		var root = RootTag(still);
 		foreach (var part in parts)
 		{
@@ -166,29 +183,46 @@ public class AnimatedSvgTests
 	}
 
 	[Test]
+	public void UntouchedElementsAfterAnAnimatedOneAreAStaticLayerAboveIt()
+	{
+		var animated = Mermaid.Default.RenderAnimated(AnimatedSubgraph);
+
+		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["one", "static:0"]));
+		Verify(() => !animated.Base.Contains("Alpha", StringComparison.Ordinal));
+		Verify(() => animated.Layers[1].Svg.Contains(">Alpha<", StringComparison.Ordinal) && animated.Layers[1].Svg.Contains(">Beta<", StringComparison.Ordinal));
+		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+	}
+
+	[Test]
 	public void LayersFollowTheirElementsInTheStillAndHoldWhatTheyDraw()
 	{
 		var animated = Mermaid.Default.RenderAnimated(Fixture("request-sequence.mmd"));
 
-		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6"]));
-		Verify(() => animated.Layers.Select(l => l.FileName).SequenceEqual(Enumerable.Range(0, 6).Select(i => $"layer-{i}.svg")));
+		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]));
+		Verify(() => animated.Layers.Select(l => l.FileName).SequenceEqual(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg")));
 		var first = XDocument.Parse(animated.Layers[0].Svg).Root!;
 		Verify(() => first.Elements().Select(e => e.Name.LocalName).SequenceEqual(["text", "line", "clipPath", "g"]));
 		Verify(() => first.Element(Svg("text"))!.Value == "POST /login");
 		Verify(() => !animated.Base.Contains("POST /login", StringComparison.Ordinal));
 		Verify(() => animated.Base.Contains("Users DB", StringComparison.Ordinal));
+		Verify(() => XDocument.Parse(animated.Layers[6].Svg).Root!.Elements().Single().Value == "Login request");
 	}
 
 	[Test]
-	public void AnEdgesLayerHoldsItsPathItsMarkerAndItsLabel()
+	public void AnEdgesPathAndLabelAreTwoLayersWithItsIdAndThePainterDataOnThePath()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture("request-flow.mmd"));
+		var animated = Mermaid.Default.RenderAnimated(TwoEdges);
+		using var manifest = JsonDocument.Parse(animated.Manifest!);
+		var layers = manifest.RootElement.GetProperty("layers").EnumerateArray().ToList();
 
-		var layer = XDocument.Parse(animated.Layers.Single(l => l.Id == "e1").Svg);
-		var drawn = layer.Descendants().Where(e => !e.HasElements).Select(e => e.Name.LocalName).ToList();
-
-		Verify(() => drawn.SequenceEqual(["path", "rect", "path", "path", "tspan"]), $"{string.Join(", ", drawn)}");
-		Verify(() => layer.Descendants(Svg("tspan")).Single().Value == "POST /login");
+		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["e1", "e2", "e1", "e2", "static:0"]), $"{string.Join(", ", animated.Layers.Select(l => l.Id))}");
+		var path = XDocument.Parse(animated.Layers[0].Svg).Descendants().Where(e => !e.HasElements).Select(e => e.Name.LocalName).ToList();
+		var label = XDocument.Parse(animated.Layers[2].Svg).Descendants().Where(e => !e.HasElements).Select(e => e.Name.LocalName).ToList();
+		Verify(() => path.SequenceEqual(["path", "rect", "path"]), $"{string.Join(", ", path)}");
+		Verify(() => label.SequenceEqual(["path", "tspan"]), $"{string.Join(", ", label)}");
+		Verify(() => XDocument.Parse(animated.Layers[2].Svg).Descendants(Svg("tspan")).Single().Value == "first");
+		Verify(() => layers[0].TryGetProperty("path", out _) && !layers[2].TryGetProperty("path", out _));
+		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
 	}
 
 	[Test]
@@ -437,6 +471,48 @@ public class AnimatedSvgTests
 
 		static string StartTag(XElement element) =>
 			element.Name.LocalName + string.Concat(element.Attributes().Select(a => $" {a.Name}=\"{a.Value}\""));
+	}
+
+	// Each element without element children, as its bytes in the SVG after the bytes of the start tags around it, in the
+	// SVG's order. The writer escapes every < and > in attribute values and text, so a tag ends at the next >.
+	private static List<string> ElementsInOrder(string svg)
+	{
+		var elements = new List<string>();
+		var open = new List<(int Start, string Tag, bool HasChildren)>();
+		var at = 0;
+		while (svg.IndexOf('<', at) is var start and >= 0)
+		{
+			var end = svg.IndexOf('>', start) + 1;
+			if (svg[start + 1] == '/')
+			{
+				var element = open[^1];
+				open.RemoveAt(open.Count - 1);
+				if (!element.HasChildren)
+				{
+					elements.Add(string.Concat(open.Select(o => o.Tag)) + svg[element.Start..end]);
+				}
+			}
+			else
+			{
+				if (open.Count > 0)
+				{
+					open[^1] = open[^1] with { HasChildren = true };
+				}
+
+				if (svg[end - 2] == '/')
+				{
+					elements.Add(string.Concat(open.Select(o => o.Tag)) + svg[start..end]);
+				}
+				else
+				{
+					open.Add((start, svg[start..end], false));
+				}
+			}
+
+			at = end;
+		}
+
+		return elements;
 	}
 
 	private static string RootTag(string svg) => svg.Substring(0, svg.IndexOf('>', StringComparison.Ordinal) + 1);

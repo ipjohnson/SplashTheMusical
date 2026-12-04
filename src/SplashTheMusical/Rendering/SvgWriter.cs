@@ -958,7 +958,7 @@ public sealed class SvgWriter
 		{
 			ReleaseRoot(styles);
 			CloseStartTag();
-			styles.Layers?.ElementStarts(_depth, styles, ReferenceEquals(styles.Target, styles.Document));
+			styles.Layers?.ElementStarts(_depth, ReferenceEquals(styles.Target, styles.Document));
 		}
 
 		if (styles.SkipDepth < 0 && name == "filter")

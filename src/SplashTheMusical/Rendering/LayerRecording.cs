@@ -6,8 +6,8 @@ namespace SplashTheMusical.Rendering;
 /// <summary>
 /// What the attribute output records for <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>:
 /// the places in the document of the elements each animated element's renderer writes between
-/// <see cref="SvgWriter.BeginLayer(string)"/> and <see cref="SvgWriter.EndLayer"/>, the start tags around them, and the
-/// shape and paint of each layer that a painter redraws.
+/// <see cref="SvgWriter.BeginLayer(string)"/> and <see cref="SvgWriter.EndLayer"/>, and the shape and paint of each
+/// layer that a painter redraws.
 /// </summary>
 internal sealed class LayerRecording
 {
@@ -24,7 +24,6 @@ internal sealed class LayerRecording
 	private bool _pending;
 	private int _spanStart;
 	private int _spanDepth;
-	private int _tagsStart;
 	private Affine _spanParent;
 	private int _geometryDepth = -1;
 
@@ -55,9 +54,6 @@ internal sealed class LayerRecording
 
 	/// <summary>The spans of the layers, in document order.</summary>
 	public List<LayerSpan> Spans { get; } = [];
-
-	/// <summary>The start tags around the spans, which <see cref="LayerSpan.TagsStart"/> indexes.</summary>
-	public List<LayerTag> Tags { get; } = [];
 
 	/// <summary>By slot, the first shape of the layer, as a painter redraws it.</summary>
 	public LayerGeometry?[] Geometry { get; }
@@ -92,7 +88,7 @@ internal sealed class LayerRecording
 
 		if (_active >= 0 && !_pending)
 		{
-			Spans.Add(new LayerSpan(_active, _spanStart, Position, _tagsStart, Tags.Count - _tagsStart, _spanParent));
+			Spans.Add(new LayerSpan(_active, _spanStart, Position, _spanParent));
 		}
 
 		_active = -1;
@@ -101,7 +97,7 @@ internal sealed class LayerRecording
 	}
 
 	/// <summary>An element starts at <paramref name="depth"/>, after its parent's start tag was written to the document.</summary>
-	public void ElementStarts(int depth, SvgWriter.AttributeOutput styles, bool toDocument)
+	public void ElementStarts(int depth, bool toDocument)
 	{
 		if (!_pending || !toDocument)
 		{
@@ -111,15 +107,7 @@ internal sealed class LayerRecording
 		_pending = false;
 		_spanStart = Position;
 		_spanDepth = depth;
-		_tagsStart = Tags.Count;
 		_spanParent = depth == 0 ? Affine.Identity : _matrix[depth - 1];
-		for (var d = 0; d < depth; d++)
-		{
-			if (styles.OutputNames[d] is { Length: > 0 } name && _tagEnd[d] > _tagStart[d])
-			{
-				Tags.Add(new LayerTag(_tagStart[d], _tagEnd[d], name));
-			}
-		}
 	}
 
 	/// <summary>The start tag of the element at <paramref name="depth"/> is about to be written.</summary>
@@ -265,14 +253,10 @@ internal sealed class LayerRecording
 }
 
 /// <summary>
-/// The elements of one layer the renderer wrote together, from <paramref name="Start"/> to <paramref name="End"/> of the
-/// document, inside the start tags <see cref="LayerRecording.Tags"/> holds from <paramref name="TagsStart"/>.
-/// <paramref name="Parent"/> takes their parent's coordinates to the root's.
+/// The sibling elements of one layer the renderer wrote together, from <paramref name="Start"/> to <paramref name="End"/>
+/// of the document. <paramref name="Parent"/> takes their parent's coordinates to the root's.
 /// </summary>
-internal readonly record struct LayerSpan(int Layer, int Start, int End, int TagsStart, int TagsCount, Affine Parent);
-
-/// <summary>A start tag around a span, from <paramref name="Start"/> to <paramref name="End"/> of the document, and its element's name.</summary>
-internal readonly record struct LayerTag(int Start, int End, string Name);
+internal readonly record struct LayerSpan(int Layer, int Start, int End, Affine Parent);
 
 /// <summary>
 /// The shape of a layer a painter redraws, its outline in its own coordinates, the transform from them to the root's,
