@@ -225,7 +225,7 @@ class/e2e-class-diagram-nightly-check-renders-compact-mode-with-hierarchicalname
 class/e2e-class-diagram-nightly-check-renders-nested-namespaces-with-dot-notation	pass
 class/e2e-class-diagram-nightly-check-renders-syntactically-nested-namespaces	pass
 class/e2e-class-diagram-nightly-check-should-add-classes-namespaces	fail
-class/e2e-class-diagram-nightly-check-should-add-notes-in-namespaces	fail
+class/e2e-class-diagram-nightly-check-should-add-notes-in-namespaces	pass
 class/e2e-class-diagram-nightly-check-should-handle-an-empty-class-body-with-empty-braces	pass
 class/e2e-class-diagram-nightly-check-should-handle-backticks-for-namespace-and-class-names	pass
 class/e2e-class-diagram-nightly-check-should-handle-newline-in-string-label	pass
@@ -361,7 +361,7 @@ class/mermaider-class-basic	pass
 class/mermaider-class-direction	pass
 class/mermaider-class-interface	pass
 class/mermaider-class-lollipop	pass
-class/mermaider-class-namespace	fail
+class/mermaider-class-namespace	pass
 class/mermaider-class-notes	pass
 class/mermaider-class-relationships	pass
 class/mermaider-class-visibility	pass
@@ -374,7 +374,7 @@ class/mermaider-cs-lollipop-from	pass
 class/mermaider-cs-lollipop-to	pass
 class/mermaider-cs-members	pass
 class/mermaider-cs-namespace-duplicate	fail
-class/mermaider-cs-namespaces	pass
+class/mermaider-cs-namespaces	fail
 class/mermaider-cs-nested-generics	n/a
 class/mermaider-cs-nested-namespace	pass
 class/mermaider-cs-two-ended	pass

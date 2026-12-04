@@ -8,5 +8,5 @@
 # time row is the median ratio of the engine's time to the dagre port's. For example:
 #
 # AOT	graph-3	reused	bytes	9800	S6 builds a route list per edge, which docs/layered-layout/design.md#cost plans to pool.
-#
-# No row is over today.
+AOT	flowchart-medium	reused	bytes	17672	The subgraph's run goes through S1 to S8 with the ports of the edges into it, and SeparateRuns builds its ports and joined routes anew, ipjohnson/SplashTheMusical#424.
+JIT	flowchart-medium	reused	bytes	17592	The subgraph's run goes through S1 to S8 with the ports of the edges into it, and SeparateRuns builds its ports and joined routes anew, ipjohnson/SplashTheMusical#424.

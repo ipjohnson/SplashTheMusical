@@ -1,0 +1,98 @@
+#  S5 probes of a container side with the end of an edge that crosses its border and the end of an edge that ends on it.
+# 1: the shape of flowchart/mermaider-compat-flowchart-subgraph-edges-out. 2: two edges end on S1. 3: the crossing edge
+# leaves from the left. 4: the edges end on a leaf below, not on a container. 5: the crossing edge leaves a node of the
+# last layer.
+layout	1
+node	S2	root
+option	node	S2		spacing.baseValue	24
+option	node	S2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S2		elk.spacing.edgeEdge	20
+option	node	S2		spacing.nodeNode	50
+option	node	S2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S2		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	z	S2	152	45
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	x	S1	152	45
+node	y	S1	152	45
+edge	e0	root	x	y
+edge	e1	root	S1	S2
+edge	e2	root	x	z
+layout	2
+node	S2	root
+option	node	S2		spacing.baseValue	24
+option	node	S2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S2		elk.spacing.edgeEdge	20
+option	node	S2		spacing.nodeNode	50
+option	node	S2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S2		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	z	S2	152	45
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	x	S1	152	45
+node	y	S1	152	45
+edge	e0	root	x	y
+edge	e1	root	S1	S2
+edge	e3	root	S1	S2
+edge	e2	root	x	z
+layout	3
+node	S2	root
+option	node	S2		spacing.baseValue	24
+option	node	S2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S2		elk.spacing.edgeEdge	20
+option	node	S2		spacing.nodeNode	50
+option	node	S2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S2		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	z	S2	152	45
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	x	S1	152	45
+node	y	S1	152	45
+node	w	S1	152	45
+edge	e0	root	x	y
+edge	e4	root	x	w
+edge	e1	root	S1	S2
+edge	e2	root	x	z
+layout	4
+node	z	root	152	45
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	x	S1	152	45
+node	y	S1	152	45
+edge	e0	root	x	y
+edge	e1	root	S1	z
+edge	e2	root	x	z
+layout	5
+node	z	root	152	45
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	x	S1	152	45
+node	y	S1	152	45
+edge	e0	root	x	y
+edge	e1	root	S1	z
+edge	e2	root	y	z
