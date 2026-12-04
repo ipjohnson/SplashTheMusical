@@ -85,6 +85,11 @@ public static class LookCases
 		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
 		+ "  style DevOps fill:#45b7d1\n";
 
+	/// <summary>A timeline with a title, two sections, wrapped period and event text, and stacked events.</summary>
+	public const string Timeline =
+		"timeline\n  title Product history\n  section Early days\n    2019 : First release : Plugin system for third party extensions\n    2020 : Cloud sync\n"
+		+ "  section Growth\n    2021 : Mobile apps\n         : Offline mode\n    2022 a year of many changes : Teams\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -105,5 +110,6 @@ public static class LookCases
 		("packet", Packet),
 		("architecture", Architecture),
 		("venn", Venn),
+		("timeline", Timeline),
 	];
 }
