@@ -2290,6 +2290,50 @@ public sealed class TreemapNode
   public string Name { get; set; }
   public string? ClassName { get; set; }
 
+namespace SplashTheMusical.Diagrams.Venn
+public sealed class VennBuilder
+  public VennBuilder Set(string id, string? label = null, double? size = null)
+  public VennBuilder Style(IReadOnlyList<string> targets, params ValueTuple<string, string>[] properties)
+  public VennBuilder Text(IReadOnlyList<string> sets, string id, string? label = null)
+  public VennBuilder Union(IReadOnlyList<string> sets, string? label = null, double? size = null)
+  public VennBuilder(string? title = null)
+  public VennDocument Build()
+public sealed class VennDocument : MermaidDocument
+  public List<VennStyle> Styles { get; init; }
+  public List<VennSubset> Subsets { get; init; }
+  public List<VennText> Texts { get; init; }
+  public VennDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class VennLayout : DiagramLayout
+  public VennLayout()
+public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
+  public VennModule()
+  public override VennDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override VennLayout Layout(VennDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(VennDocument document, VennLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(VennDocument document, StringBuilder output)
+public sealed class VennStyle
+  public List<VennStyleProperty> Properties { get; init; }
+  public List<string> Targets { get; init; }
+  public VennStyle(List<string> targets, List<VennStyleProperty> properties)
+public sealed class VennStyleProperty
+  public VennStyleProperty(string name, string value)
+  public string Name { get; set; }
+  public string Value { get; set; }
+public sealed class VennSubset
+  public List<string> Sets { get; init; }
+  public VennSubset(List<string> sets, string? label = null, double? size = null)
+  public double? Size { get; set; }
+  public string? Label { get; set; }
+public sealed class VennText
+  public List<string> Sets { get; init; }
+  public VennText(List<string> sets, string id, string? label = null)
+  public string Id { get; set; }
+  public string? Label { get; set; }
+
 namespace SplashTheMusical.Diagrams.XyChart
 public sealed class XyChartAxis : XyChartStatement
   public List<string>? Categories { get; set; }

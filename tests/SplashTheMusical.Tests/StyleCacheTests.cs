@@ -218,7 +218,7 @@ public class StyleCacheTests
 	[Test]
 	public void ResolvingTheStylesOfATypeNoModuleDrawsThrows()
 	{
-		Throws<NotSupportedException>(() => new Mermaid().ResolveStyles("venn"));
+		Throws<NotSupportedException>(() => new Mermaid().ResolveStyles("wardley"));
 	}
 
 	[Test]
