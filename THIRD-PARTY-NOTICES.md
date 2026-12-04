@@ -155,6 +155,9 @@ THE SOFTWARE.
 `src/SplashTheMusical.Layout/Paths/CurveWriter.cs` ports the line curves of [d3/d3-shape](https://github.com/d3/d3-shape)
 3.2.1, and `PathWriter.cs` the path writer of [d3/d3-path](https://github.com/d3/d3-path) 3.1.1.
 `src/SplashTheMusical/Diagrams/Pie/PieArc.cs` ports d3-shape's `pie` and `arc` and d3-path's `arc`.
+`src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` writes d3-sankey's `sankeyLinkHorizontal` as d3-shape
+1.3.7's `linkHorizontal` and d3-path 1.0.9 write it, and holds the `schemeTableau10` colours of
+[d3/d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) 3.1.1, which is under the same license.
 
 ```
 Copyright 2010-2026 Mike Bostock (d3-shape)
@@ -373,6 +376,8 @@ folder and `paintLayoutData` of `layout-algorithms/common/index.ts`. In `src/Spl
 the swimlane layout of `packages/mermaid/src/rendering-util/layout-algorithms/swimlanes`: `helpers.ts`, `lanes.ts`,
 `pipeline.ts`, the phase files from `phase0.helpers.ts` to `phase4.coordinates.ts`, `driving-tree.ts`,
 `laneOrdering.ts`, `direction/lrTransform.ts`, and the title band passes of `direction/materializedGeometry.ts`.
+`Diagrams/Flowchart/FlowchartStepBadges.cs` and the step marks of `Diagrams/Flowchart/FlowchartRenderer.cs` port
+`packages/mermaid/src/rendering-util/rendering-elements/edgeStepAnimation.ts` and `rendering-util/edgeStep.ts`.
 `src/SplashTheMusical/Rendering/Shapes` ports the node shapes of `packages/mermaid/src/rendering-util/rendering-elements/shapes`
 and the intersections of `rendering-elements/intersect`.
 `src/SplashTheMusical/Diagrams/Requirement` ports `packages/mermaid/src/diagrams/requirement`: the grammar of
@@ -412,15 +417,30 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 `src/SplashTheMusical/Diagrams/Quadrant` ports `packages/mermaid/src/diagrams/quadrant-chart`: the lexer and grammar of
 `parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
 drawing of `quadrantRenderer.ts`.
+`src/SplashTheMusical/Diagrams/Timeline` ports `packages/mermaid/src/diagrams/timeline`: the lexer and grammar of
+`parser/timeline.jison` and the actions of `timelineDb.js`.
+`src/SplashTheMusical/Diagrams/Journey` ports `packages/mermaid/src/diagrams/user-journey`: the lexer and grammar of
+`parser/journey.jison` and the actions of `journeyDb.js`.
+`src/SplashTheMusical/Diagrams/Agentflow` ports `packages/mermaid/src/diagrams/agentflow`: the lexer and grammar of
+`parser/agentflow.jison`, the text rewrite of `parser/agentflowParser.ts`, the actions, `stripLineTrailingCommas` and
+`stripPrototypeKeys` of `agentflowDb.ts`, and the shape aliases of `shapes.ts`.
 `src/SplashTheMusical/Diagrams/Sankey` ports `packages/mermaid/src/diagrams/sankey`: the lexer and grammar of
 `parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
+`src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` and `SankeyRenderer.cs` port `draw` of
+`packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts`, and `SankeyStyles.cs` ports the rules of `styles.js`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
+`src/SplashTheMusical/Diagrams/Radar` ports `packages/parser/src/language/radar`: the grammar of `radar.langium` and
+its token builder, and the actions and checks of `packages/mermaid/src/diagrams/radar/db.ts`.
+`src/SplashTheMusical/Diagrams/Venn` ports `packages/mermaid/src/diagrams/venn`: the lexer and grammar of
+`parser/venn.jison` and the actions of `vennDB.ts`.
 `src/SplashTheMusical/Diagrams/Treemap` ports `packages/parser/src/language/treemap`: the grammar of `treemap.langium`
 and its value converter, and `populate` of `packages/mermaid/src/diagrams/treemap/parser.ts` with `buildHierarchy` of
 `utils.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Kanban` ports `packages/mermaid/src/diagrams/kanban`: the lexer and grammar of
+`parser/kanban.jison`, and `addNode`, `getSection`, `decorateNode`, `getType` and `getData` of `kanbanDb.ts`.
 `src/SplashTheMusical/Diagrams/Architecture` ports `packages/parser/src/language/architecture`: the grammar of
 `architecture.langium` and `arch.langium` and the value converter, the checks of
 `packages/mermaid/src/diagrams/architecture/architectureDb.ts`, and the element ids `architectureRenderer.ts` gives
@@ -429,6 +449,7 @@ cytoscape. It also ports `getDataStructures` of `architectureDb.ts`, `layoutArch
 `drawServices` and `drawJunctions` of `svgDraw.ts`, and the rules of `architectureStyles.ts`.
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
+It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
 
 ```
 The MIT License (MIT)
@@ -646,7 +667,11 @@ THIS SOFTWARE.
 [cytoscape/cytoscape.js-cose-bilkent](https://github.com/cytoscape/cytoscape.js-cose-bilkent) 4.1.0, the `CoSELayout`,
 `CoSENode` and constants of [iVis-at-Bilkent/cose-base](https://github.com/iVis-at-Bilkent/cose-base) 1.0.3, and the
 graph model, `Layout`, `FDLayout`, `IGeometry` and `RandomSeed` of
-[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2.
+[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2. `CoseBilkentLayout` there ports
+the end points of a straight edge, `intersectLineEllipse` and `shortenIntersection`, of
+[cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.35.0, which carries the same MIT License with the
+notice `Copyright (c) 2016-2025, The Cytoscape Consortium.`, and mermaid's cose-bilkent layout, under mermaid's notice
+above.
 
 ```
 Copyright (c) 2016-2018, The Cytoscape Consortium.
@@ -696,6 +721,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## d3-format and d3-scale
+
+`src/SplashTheMusical/Diagrams/Treemap/D3Format.cs` ports `format` of the default locale of
+[d3/d3-format](https://github.com/d3/d3-format) 3.1.0, and `TreemapLayoutStep.cs` the ordinal scale of
+[d3/d3-scale](https://github.com/d3/d3-scale) 4.0.2.
+
+```
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
 ## cytoscape-fcose
 
 `src/SplashTheMusical.Layout/Fcose/FcoseSpectral.cs` ports `spectralLayout` of `src/fcose/spectral.js` and

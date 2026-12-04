@@ -161,6 +161,13 @@ internal static class Order
 		foreach (var v in northLayer)
 		{
 			g.Check.Tick();
+
+			// A hole of the layer, where dagre's g.outEdges(undefined) gives no edges.
+			if (v < 0)
+			{
+				continue;
+			}
+
 			entries.Clear();
 			foreach (var e in g.OutEdges(v))
 			{
@@ -303,13 +310,20 @@ internal static class Order
 		}
 	}
 
-	private static void AssignOrder(LayoutGraph g, int[][] layering)
+	/// <summary>dagre's <c>assignOrder</c>.</summary>
+	/// <exception cref="DagreException">The layering has a hole.</exception>
+	internal static void AssignOrder(LayoutGraph g, int[][] layering)
 	{
 		foreach (var layer in layering)
 		{
 			for (var i = 0; i < layer.Length; i++)
 			{
 				g.Check.Tick();
+				if (layer[i] < 0)
+				{
+					throw new DagreException(DagreException.OrderOfHole);
+				}
+
 				g.Node(layer[i]).Order = i;
 			}
 		}

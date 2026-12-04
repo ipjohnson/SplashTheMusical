@@ -361,6 +361,7 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
+		WriteStepBadges(svg, drawing);
 		svg.EndElement();
 	}
 
@@ -684,6 +685,187 @@ internal static class FlowchartRenderer
 		if (edge.MarkerEnd is { } end)
 		{
 			WriteChecked(svg, "marker-end", "url(#" + end + ")");
+		}
+
+		svg.EndElement();
+		if (edge.Step is { MotionPath.Length: > 0 } step && svg.WritesAnimation)
+		{
+			WriteStepMarks(svg, edge, step, svgId);
+		}
+	}
+
+	/// <summary>
+	/// <c>insertEdgeStepDot</c>: a highlight over the edge and a dot that <c>animateMotion</c> moves along it, both parked
+	/// at the path's start at <c>scale(0)</c> and shown by an <c>animateTransform</c> only while the dot moves. The dot
+	/// starts at its step's place in the cycle and starts again after the other steps.
+	/// </summary>
+	private static void WriteStepMarks(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartEdgeStep step, string svgId)
+	{
+		var motionId = AnimationId($"{svgId}-{edge.Id}-step");
+		var parked = ParkedTransform(step.MotionPath);
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, "edge-step-highlight");
+		svg.WriteAttribute("aria-hidden", "true");
+		svg.WriteAttribute(SvgName.D, step.MotionPath);
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, step.Color ?? "currentColor");
+		svg.WriteAttribute("stroke-width", 4);
+		svg.WriteAttribute("stroke-linecap", "round");
+		svg.WriteAttribute("stroke-opacity", 0.6);
+		svg.WriteAttribute("pointer-events", "none");
+		svg.WriteAttribute(SvgName.Transform, parked);
+		svg.WriteAttribute("data-step", step.Step);
+		WriteShowWhilePlaying(svg, motionId, step.Duration);
+		svg.EndElement();
+
+		svg.StartElement("circle");
+		svg.WriteAttribute(SvgName.Class, "edge-step-dot");
+		svg.WriteAttribute("r", 4);
+		svg.WriteAttribute("aria-hidden", "true");
+		svg.WriteAttribute(SvgName.Transform, parked);
+		svg.WriteAttribute("data-step", step.Step);
+		if (step.Color is { } color)
+		{
+			svg.WriteAttribute(SvgName.Fill, color);
+			svg.WriteAttribute(SvgName.Stroke, "none");
+		}
+
+		svg.StartElement("animateMotion");
+		svg.WriteAttribute(SvgName.Id, motionId);
+		svg.WriteAttribute("path", step.MotionPath);
+		svg.WriteAttribute("dur", $"{step.Duration}s");
+		svg.WriteAttribute("begin", $"{step.Begin}s;{motionId}.end+{step.Gap}s");
+		svg.WriteAttribute(SvgName.Fill, "remove");
+		svg.EndElement();
+		WriteShowWhilePlaying(svg, motionId, step.Duration);
+		svg.EndElement();
+	}
+
+	// showWhileStepPlays: scale(1), which replaces the parked transform, for as long as the dot moves.
+	private static void WriteShowWhilePlaying(SvgWriter svg, string motionId, double duration)
+	{
+		svg.StartElement("animateTransform");
+		svg.WriteAttribute("attributeName", "transform");
+		svg.WriteAttribute("type", "scale");
+		svg.WriteAttribute("values", "1;1");
+		svg.WriteAttribute("dur", $"{duration}s");
+		svg.WriteAttribute("begin", motionId + ".begin");
+		svg.WriteAttribute(SvgName.Fill, "remove");
+		svg.EndElement();
+	}
+
+	/// <summary>
+	/// <c>toAnimationId</c>: <c>step_</c> and the value with each character other than an ASCII letter or digit written
+	/// as <c>_</c>, its code point in hex and <c>_</c>, so the id can be named in an animation's <c>begin</c>.
+	/// </summary>
+	internal static string AnimationId(string value)
+	{
+		var id = new System.Text.StringBuilder("step_", value.Length + 5);
+		foreach (var rune in value.EnumerateRunes())
+		{
+			if (rune.IsAscii && char.IsAsciiLetterOrDigit((char)rune.Value))
+			{
+				id.Append((char)rune.Value);
+			}
+			else
+			{
+				id.Append('_').Append(rune.Value.ToString("x", CultureInfo.InvariantCulture)).Append('_');
+			}
+		}
+
+		return id.ToString();
+	}
+
+	/// <summary>
+	/// The parked transform of a step mark: <c>pathStartTranslate</c>'s <c>translate(x,y) </c> with the numbers of the
+	/// path's first move as its text writes them, then <c>scale(0)</c>.
+	/// </summary>
+	internal static string ParkedTransform(string pathData)
+	{
+		var data = pathData.AsSpan().Trim();
+		if (data.IsEmpty || data[0] is not ('M' or 'm'))
+		{
+			return "scale(0)";
+		}
+
+		var at = 1;
+		while (at < data.Length && char.IsWhiteSpace(data[at]))
+		{
+			at++;
+		}
+
+		var x = Number(data, ref at);
+		var separators = at;
+		while (at < data.Length && (data[at] == ',' || char.IsWhiteSpace(data[at])))
+		{
+			at++;
+		}
+
+		if (x.IsEmpty || at == separators)
+		{
+			return "scale(0)";
+		}
+
+		var y = Number(data, ref at);
+		return y.IsEmpty ? "scale(0)" : $"translate({x},{y}) scale(0)";
+
+		// The regex's -?[\d.e]+.
+		static ReadOnlySpan<char> Number(ReadOnlySpan<char> text, ref int at)
+		{
+			var start = at;
+			if (at < text.Length && text[at] == '-')
+			{
+				at++;
+			}
+
+			var digits = at;
+			while (at < text.Length && (char.IsAsciiDigit(text[at]) || text[at] is '.' or 'e' or 'E'))
+			{
+				at++;
+			}
+
+			return at == digits ? [] : text[start..at];
+		}
+	}
+
+	/// <summary><c>placeQueuedStepBadges</c>'s layer of a <c>g.root</c>, drawn over everything else in it.</summary>
+	private static void WriteStepBadges(SvgWriter svg, FlowchartDrawing drawing)
+	{
+		if (!drawing.Edges.Exists(e => e.Badge is not null))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "edge-step-badges");
+		foreach (var edge in drawing.Edges)
+		{
+			if (edge is not { Badge: { } badge, Step: { } step })
+			{
+				continue;
+			}
+
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "edge-step-badge");
+			svg.WriteAttribute(SvgName.Transform, $"translate({badge.X},{badge.Y})");
+			if (svg.WritesAnimation)
+			{
+				svg.WriteAttribute("pointer-events", "none");
+			}
+
+			svg.WriteAttribute("data-step", step.Step);
+			svg.StartElement("circle");
+			svg.WriteAttribute("r", FlowchartStepBadges.Radius);
+			svg.WriteAttribute(SvgName.Fill, step.BadgeFill);
+			svg.EndElement();
+			svg.StartElement(SvgName.TextElement);
+			svg.WriteAttribute(SvgName.TextAnchor, "middle");
+			svg.WriteAttribute("dominant-baseline", "central");
+			svg.WriteAttribute(SvgName.FontSize, FlowchartStepBadges.FontSize);
+			Paint(svg, SvgName.Fill, step.BadgeText);
+			svg.WriteText(step.Step.ToString(CultureInfo.InvariantCulture));
+			svg.EndElement();
+			svg.EndElement();
 		}
 
 		svg.EndElement();

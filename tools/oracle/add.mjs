@@ -54,6 +54,7 @@ for (const find of finds) {
 	if (result.dagre) fs.writeFileSync(base + '.dagre.txt', result.dagre)
 	if (result.elk) fs.writeFileSync(base + '.elk.txt', result.elk)
 	if (result.swimlane) fs.writeFileSync(base + '.swimlane.txt', result.swimlane)
+	if (result.cose) fs.writeFileSync(base + '.cose.txt', result.cose)
 	added.push(`${type}/${name}`)
 	console.log(`add  ${type}/${name}${result.error === undefined ? '' : ': ' + result.error.split('\n')[0]}`)
 }

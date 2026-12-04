@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d8f7840194a212f7
+accept	yes
+drawn	yes
+label	note
+label	tabbed
+label	x
+node	tabbed	file	note
+node	tabbed / x	file
+type	treeView

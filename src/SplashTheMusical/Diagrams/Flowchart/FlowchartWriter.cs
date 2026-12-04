@@ -188,7 +188,7 @@ internal static class FlowchartWriter
 	/// a line break would become <c>&lt;br/&gt;</c>, <c>%</c> could start a directive and a <c>&lt;</c> that opens a tag
 	/// the text does not close would reach into the statements after it, so each is escaped.
 	/// </summary>
-	private static void AppendYamlString(StringBuilder output, string text)
+	internal static void AppendYamlString(StringBuilder output, string text)
 	{
 		output.Append('"');
 		var openTag = OpensTag(text, out var tag) ? tag : text.Length;
@@ -235,7 +235,7 @@ internal static class FlowchartWriter
 		output.Append('"');
 	}
 
-	private static void AppendYamlValue(StringBuilder output, MermaidValue value)
+	internal static void AppendYamlValue(StringBuilder output, MermaidValue value)
 	{
 		switch (value.Kind)
 		{

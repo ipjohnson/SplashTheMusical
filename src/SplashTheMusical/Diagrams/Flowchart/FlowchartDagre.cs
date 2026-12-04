@@ -1164,6 +1164,7 @@ internal sealed class FlowchartDagre
 			points = [Intersect(tail, inner[0]), .. inner, Intersect(head, inner[^1])];
 		}
 
+		var dataPoints = edge.KeepsPoints ? points.ToArray() : [];
 		if (edge.ToCluster is { } toCluster && _clusterDb.TryGetValue(toCluster, out var to) && to.Node is { } toNode)
 		{
 			points = CutPathAtIntersect(original, toNode);
@@ -1187,7 +1188,7 @@ internal sealed class FlowchartDagre
 			data = _path.ToString();
 			_path.Clear();
 		}
-		var classes = " " + StrokeClasses(edge) + (edge.Classes.Length > 0 ? " " + edge.Classes : "");
+		var classes = " " + StrokeClasses(edge) + (edge.Classes.Length > 0 ? " " + edge.Classes : "") + (edge.AnimationClass is { } animation ? " " + animation : "");
 		var useMargin = !edge.Animated && look == "neo";
 		var markerStart = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeStart, MarkerEnd.Start, useMargin);
 		var markerEnd = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeEnd, MarkerEnd.End, useMargin);
@@ -1237,7 +1238,44 @@ internal sealed class FlowchartDagre
 			LabelX = labelX,
 			LabelY = labelY + (_titleTotalMargin / 2),
 			Terminals = TerminalLabels(edge, changed ? points : original),
+			DataPoints = dataPoints,
+			LinePoints = edge.Step is { ShowNumber: true } ? EdgePath.LineData(CollectionsMarshal.AsSpan(points), curve) : [],
+			Step = edge.Step is { } step ? StepMarks(step, data, strokeColor ?? _measure.LineColor) : null,
 		};
+	}
+
+	/// <summary>
+	/// <c>insertEdgeStepDot</c>'s timing and colour: the dot starts at its step's place in the cycle, moves for one step
+	/// and waits for the other steps, in the edge's stroke colour or the theme's <c>lineColor</c>. A colour the SVG
+	/// writer does not take is left out, as a browser leaves out a paint it cannot read.
+	/// </summary>
+	private FlowchartEdgeStep StepMarks(FlowEdgeStep step, string pathData, string? color)
+	{
+		var bare = StripStroke(color)?.Trim();
+		var paint = bare is not null && Rendering.SvgValues.IsAllowedPaint(bare) ? bare : null;
+		var badgeFill = paint ?? "#333333";
+		return new FlowchartEdgeStep(
+			step.Step,
+			(step.Step - 1) * step.Duration,
+			step.Duration,
+			(Math.Max(step.Count, step.Step) - 1) * step.Duration,
+			pathData,
+			paint,
+			step.ShowNumber)
+		{
+			BadgeFill = badgeFill,
+			BadgeText = FlowchartStepBadges.TextColor(badgeFill, _measure.BadgeTextColors),
+		};
+
+		static string? StripStroke(string? value)
+		{
+			if (value is null || !value.StartsWith("stroke:", StringComparison.Ordinal))
+			{
+				return value;
+			}
+
+			return value["stroke:".Length..].TrimStart();
+		}
 	}
 
 	/// <summary>

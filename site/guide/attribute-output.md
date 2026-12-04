@@ -27,6 +27,8 @@ leaves out what flutter_svg 2.3.0 does not draw:
   it on.
 - No `font-style`, because flutter_svg draws italic upright
   ([#322](https://github.com/ipjohnson/SplashTheMusical/issues/322)).
+- No `mix-blend-mode` and no `shape-rendering`, so a sankey diagram's links are drawn over the labels they cross
+  without blending, and its nodes' edges are antialiased ([#434](https://github.com/ipjohnson/SplashTheMusical/issues/434)).
 
 ## The font
 
@@ -50,7 +52,7 @@ var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes wit
 
 CI rasterizes both outputs of every accepted corpus case in Chromium and fails a pull request when an attribute output
 scores under 0.99 against its stylesheet output, shadows and animation aside. The cases that cannot reach it are listed
-with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 267
+with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 287
 corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 [docs/looks-and-svg-writers.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/looks-and-svg-writers.md)
 is the design.

@@ -47,6 +47,29 @@ public class DagreOrderTests
 		Verify(Orders(["O", "I O", "p I", "q O", "z"], [Edge("z", "p"), Edge("p", "q"), Edge("z", "q")]) == "0: z | 1: (d) (d) | 2: (bl) (b) (d) (d) (br) | 3: (bl) (bl) (b) (d) (br) (d) (br) | 4: (bl) (bl) p (br) (d) (br) | 5: (bl) (bl) (b) (d) (br) (d) (br) | 6: (bl) (d) (d) (br) | 7: (bl) q (br) | 8: (bl) (br) (b)");
 
 	[Test]
+	public void CountsNoEdgesAtAHoleOfTheLayerMatrix()
+	{
+		// dagre's crossCount reads a hole as undefined, whose g.outEdges gives no edges.
+		var g = Ordered(["a", "b", "c", "d"], [Edge("a", "d"), Edge("b", "c")]);
+		var layers = Util.BuildLayerMatrix(g);
+		int[] north = [layers[0][0], -1, layers[0][1]];
+		int[] south = [-1, layers[1][1], -1, layers[1][0]];
+
+		Verify(() => Order.CrossCount(g, [north, south]) == 1);
+	}
+
+	[Test]
+	public void RefusesAHoleInTheLayeringItAssigns()
+	{
+		var g = Ordered(["a", "b", "c", "d"], [Edge("a", "d"), Edge("b", "c")]);
+		int[][] layering = [[g.NodeHandle("a"), -1, g.NodeHandle("b")], [g.NodeHandle("c"), g.NodeHandle("d")]];
+
+		var assign = () => Order.AssignOrder(g, layering);
+
+		assign.Should().Throw<DagreException>().WithMessage(DagreException.OrderOfHole);
+	}
+
+	[Test]
 	public void SortsLikeV8WhenTheComparatorIsInconsistent()
 	{
 		// Node 22 gives [5, NaN, 1, 2, 4]: the NaN compares equal, so 5, NaN, 1, 4 is the first run.
@@ -59,7 +82,7 @@ public class DagreOrderTests
 	private static DagreEdgeInput Edge(string v, string w) => new(v, w, null);
 
 	/// <param name="nodes">Each node as its id, then a space and its parent's id when it has one.</param>
-	private static string Orders(string[] nodes, DagreEdgeInput[] edges)
+	private static LayoutGraph Ordered(string[] nodes, DagreEdgeInput[] edges)
 	{
 		var input = nodes
 			.Select(node => node.Split(' '))
@@ -68,7 +91,12 @@ public class DagreOrderTests
 		var g = DagreLayout.BuildLayoutGraph(new DagreInput(new(), input, edges));
 		DagreLayout.RunRankPhases(g);
 		DagreLayout.RunOrderPhases(g);
+		return g;
+	}
 
+	private static string Orders(string[] nodes, DagreEdgeInput[] edges)
+	{
+		var g = Ordered(nodes, edges);
 		var layers = Util.BuildLayerMatrix(g);
 		return string.Join(" | ", layers.Select((layer, rank) => $"{rank}: {string.Join(' ', layer.Select(v => Show(g, v)))}"));
 	}

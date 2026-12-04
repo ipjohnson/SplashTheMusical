@@ -41,3 +41,8 @@ requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdow
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
+#
+# Each of these draws sankey links across labels. The stylesheet output multiplies the links onto what they cross with
+# mix-blend-mode, which the attribute output cannot write, so there the links lighten the labels under them.
+sankey/docs-sankey-001	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
