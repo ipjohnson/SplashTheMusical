@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ceec4a0539bc88c4
+accept	yes
+drawn	yes
+label	100%% sure %% not a comment
+label	A
+label	B
+label	a<>b
+label	dashed
+label	tight
+label	x y
+link	A	B		backward
+link	A	B		backward
+link	A	B		bidirectional	a<>b
+link	A	B		forward	x y
+link	A	B		none
+link	A	B		none
+link	A	B		none
+link	A	B		none	100%% sure %% not a comment
+link	A	B		none	tight
+link	A	B	yes	none	dashed
+node	A	A	component	20	20
+node	B	B	component	40	40
+type	wardley
