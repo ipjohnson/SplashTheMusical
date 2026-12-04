@@ -8,37 +8,81 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests;
 
-public class CancellationTests
+public partial class CancellationTests
 {
 	private const int Statements = 2_000;
 
 	/// <summary>A small diagram of each core module's type, by <see cref="IDiagramModule.DiagramType"/>.</summary>
-	private static readonly Dictionary<string, string> Sources = new(StringComparer.Ordinal)
+	private static readonly Dictionary<string, string> Sources = BuildSources();
+
+	// A type without a source here adds it in CancellationTests.<Type>.cs, which implements its Add hook, so types added
+	// in parallel do not change this file.
+	private static Dictionary<string, string> BuildSources()
 	{
-		["info"] = "info\n",
-		["flowchart-v2"] = "flowchart TD\n  A --> B\n",
-		["flowchart-elk"] = "flowchart-elk TD\n  A --> B\n",
-		["stateDiagram"] = "stateDiagram-v2\n  [*] --> A\n",
-		["classDiagram"] = "classDiagram\n  A <|-- B\n",
-		["er"] = "erDiagram\n  A ||--o{ B : has\n",
-		["requirement"] = "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
-		["block"] = "block\n  a b\n",
-		["c4"] = "C4Context\n  Person(a, \"A\")\n",
-		["sequence"] = "sequenceDiagram\n  A->>B: hi\n",
-		["zenuml"] = "zenuml\n  A->B: hi\n",
-		["pie"] = "pie\n  \"a\" : 1\n",
-		["xychart"] = "xychart\n  line [1, 2]\n",
-		["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
-		["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
-		["swimlane"] = "swimlane-beta LR\n  subgraph L\n    A --> B\n  end\n",
-		["treemap"] = "treemap\n\"A\": 1\n",
-		["sankey"] = "sankey\n  a,b,1\n",
-		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
-		["packet"] = "packet\n  0-7: \"a\"\n",
-		["architecture"] = "architecture-beta\n  service a(server)[A]\n  service b(disk)[B]\n  a:R -- L:b\n",
-		["venn"] = "venn-beta\n  set A\n  set B\n  union A, B\n",
-		["kanban"] = "kanban\n  todo[Todo]\n    a[Task]\n",
-	};
+		var sources = new Dictionary<string, string>(StringComparer.Ordinal)
+		{
+			["info"] = "info\n",
+			["flowchart-v2"] = "flowchart TD\n  A --> B\n",
+			["flowchart-elk"] = "flowchart-elk TD\n  A --> B\n",
+			["stateDiagram"] = "stateDiagram-v2\n  [*] --> A\n",
+			["classDiagram"] = "classDiagram\n  A <|-- B\n",
+			["er"] = "erDiagram\n  A ||--o{ B : has\n",
+			["requirement"] = "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
+			["block"] = "block\n  a b\n",
+			["c4"] = "C4Context\n  Person(a, \"A\")\n",
+			["sequence"] = "sequenceDiagram\n  A->>B: hi\n",
+			["zenuml"] = "zenuml\n  A->B: hi\n",
+			["pie"] = "pie\n  \"a\" : 1\n",
+			["xychart"] = "xychart\n  line [1, 2]\n",
+			["gantt"] = "gantt\n  dateFormat YYYY-MM-DD\n  a :a1, 2024-01-01, 2d\n",
+			["quadrantChart"] = "quadrantChart\n  title T\n  A: [0.3, 0.6]\n",
+			["swimlane"] = "swimlane-beta LR\n  subgraph L\n    A --> B\n  end\n",
+			["treemap"] = "treemap\n\"A\": 1\n",
+			["sankey"] = "sankey\n  a,b,1\n",
+			["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
+			["packet"] = "packet\n  0-7: \"a\"\n",
+			["architecture"] = "architecture-beta\n  service a(server)[A]\n  service b(disk)[B]\n  a:R -- L:b\n",
+			["venn"] = "venn-beta\n  set A\n  set B\n  union A, B\n",
+			["radar"] = "radar-beta\n  axis A, B\n  curve c{1, 2}\n",
+		};
+		AddJourney(sources);
+		AddTimeline(sources);
+		AddKanban(sources);
+		AddTreeView(sources);
+		AddUsecase(sources);
+		AddAgentflow(sources);
+		AddGit(sources);
+		AddIshikawa(sources);
+		AddRailroad(sources);
+		AddWardley(sources);
+		AddCynefin(sources);
+		AddEventModeling(sources);
+		return sources;
+	}
+
+	static partial void AddJourney(Dictionary<string, string> sources);
+
+	static partial void AddTimeline(Dictionary<string, string> sources);
+
+	static partial void AddKanban(Dictionary<string, string> sources);
+
+	static partial void AddTreeView(Dictionary<string, string> sources);
+
+	static partial void AddUsecase(Dictionary<string, string> sources);
+
+	static partial void AddAgentflow(Dictionary<string, string> sources);
+
+	static partial void AddGit(Dictionary<string, string> sources);
+
+	static partial void AddIshikawa(Dictionary<string, string> sources);
+
+	static partial void AddRailroad(Dictionary<string, string> sources);
+
+	static partial void AddWardley(Dictionary<string, string> sources);
+
+	static partial void AddCynefin(Dictionary<string, string> sources);
+
+	static partial void AddEventModeling(Dictionary<string, string> sources);
 
 	private static object? Sink;
 

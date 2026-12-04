@@ -8,6 +8,10 @@ drawn	yes
 edge	A	B	none	arrow	solid
 edge	B	C	none	arrow	solid
 edge	B	D	none	arrow	solid
+edge-animation	L_A_B_0	edge-animation-slow
+edge-animation	L_B_D_0	edge-animation-fast
+edge-plays	L_A_B_0	dash	50s	linear	0s	infinite	normal
+edge-plays	L_B_D_0	dash	20s	linear	0s	infinite	normal
 node	A	Start	stadium
 node	B	Decision	diam
 node	C	Option A	rect

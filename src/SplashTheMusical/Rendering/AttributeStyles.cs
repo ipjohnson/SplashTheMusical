@@ -156,8 +156,8 @@ internal sealed class AttributeStyles
 
 	/// <summary>
 	/// Style rules read once for matching. Each selector goes to a list by the id, first class or type of its last
-	/// compound, so an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> is not
-	/// kept. Once compiled it is not changed, so one instance serves any number of documents and threads.
+	/// compound, so an element is matched only against the selectors that can match it. A <c>CssKeyframesRule</c> and a
+	/// <c>CssReducedMotionRule</c> are not kept, because the attribute output plays no animation. Once compiled it is not changed, so one instance serves any number of documents and threads.
 	/// </summary>
 	internal sealed class CompiledRules
 	{

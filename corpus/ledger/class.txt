@@ -39,7 +39,6 @@ e2e-class-diagram-nightly-check-handdrawn-hd-should-render-syntactically-nested-
 e2e-class-diagram-nightly-check-handdrawn-hd-should-render-two-classes-with-text-labels	L3
 e2e-class-diagram-nightly-check-handdrawn-should-render-a-simple-class-diagram-with-styles-and-the-handdrawn-look-without-htmllabels	L3
 e2e-class-diagram-nightly-check-renders-compact-mode-with-hierarchicalnamespaces-false	L3
-e2e-class-diagram-nightly-check-should-add-notes-in-namespaces	L3
 e2e-class-diagram-pr-check-2-should-render-a-simple-class-diagrams-with-cardinality-3	L3
 e2e-class-diagram-pr-check-hd-8-should-render-a-simple-class-diagram-with-generic-class-and-relations	L3
 e2e-class-diagram-visual-check-dark-theme	L3
@@ -62,9 +61,7 @@ fuzz-a7ee25bc2bfd04e8	L3
 fuzz-cf54d9ecab54b7fd	L3
 fuzz-f6e8a3ba9f6e4885	L3
 mermaider-agentdriver-ledger-2	L3
-mermaider-class-namespace	L3
 mermaider-cs-namespace-duplicate	L3
-mermaider-cs-namespaces	L3
 mermaider-i88-cardinality	L3
 mermaider-spec-class-cardinality-beside-relation-label	L3
 mermaider-spec-class-complex-class-hierarchy	L3

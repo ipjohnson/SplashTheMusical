@@ -256,12 +256,91 @@ public class LayeredSeparateTests
 		Verify(() => Near(layout.Nodes["%"], 24, 24, 136, 37));
 	}
 
+	/// <summary>An edge without labels, as the probe files give them.</summary>
+	private static LayeredEdge Bare(string id, string source, string target) => new(id, source, target, []);
+
+	/// <summary>A flowchart subgraph's options as mermaid's glue gives them, without a title.</summary>
+	private static readonly LayeredGraphOptions Subgraph =
+		new(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 24, NodeNode: 50, EdgeEdge: 20, EdgeNodeBetweenLayers: 30, Padding: new LayeredPadding(24, 24, 24, 24));
+
+	/// <summary>
+	/// <c>flowchart/mermaider-compat-flowchart-subgraph-edges-out</c>: the edge from <c>sub1</c> to <c>sub4</c> leaves
+	/// <c>S1</c> through a port after its last layer, so it passes <c>sub2</c> inside <c>S1</c> as a dummy and makes
+	/// <c>S1</c> 244 wide, not 200. The edge that ends on <c>S1</c> leaves it 12, half of <c>S1</c>'s base value, past
+	/// where that edge does, and <c>S2</c> lines up with both.
+	/// </summary>
+	[Test]
+	public void RunsAnEdgeOutOfAContainerThroughItsRunToAPort()
+	{
+		var titled = Subgraph with { MinimumSize = (25.125, 0), Header = (17.125, 19) };
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S2", titled, Leaf("sub4", 152, 45)), Group("S1", titled, Leaf("sub1", 152, 45), Leaf("sub2", 152, 45))], Root),
+			Edge("L_sub1_sub2_0", "sub1", "sub2"),
+			Edge("L_S1_S2_0", "S1", "S2"),
+			Edge("L_sub1_sub4_0", "sub1", "sub4"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 312, 423), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["S1"], 12, 12, 244, 222), $"{layout.Nodes["S1"]}");
+		Verify(Near(layout.Nodes["sub1"], 68, 48, 152, 45), $"{layout.Nodes["sub1"]}");
+		Verify(Near(layout.Nodes["sub2"], 24, 153, 152, 45), $"{layout.Nodes["sub2"]}");
+		Verify(Near(layout.Nodes["S2"], 100, 294, 200, 117), $"{layout.Nodes["S2"]}");
+		Verify(Near(layout.Nodes["sub4"], 24, 48, 152, 45), $"{layout.Nodes["sub4"]}");
+		Verify(() => layout.Edges["L_S1_S2_0"].Points[0] == new LayeredPoint(212, 234));
+		Verify(() => layout.Edges["L_sub1_sub4_0"].Points[^1] == new LayeredPoint(200, 342));
+	}
+
+	/// <summary>
+	/// Layout 5 of the probe file <c>crossing-ports.txt</c>: the edge from <c>y</c>, in <c>S1</c>'s last layer, leaves it at
+	/// <c>y</c>'s centre, and the edge that ends on <c>S1</c> leaves it 12 past that. <c>S1</c> keeps 10 free below it,
+	/// so <c>z</c> is 50 below it.
+	/// </summary>
+	[Test]
+	public void PutsTheEndsOfAContainerSidePastItsFixedEnd()
+	{
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Leaf("z", 152, 45), Group("S1", Subgraph, Leaf("x", 152, 45), Leaf("y", 152, 45))], Root),
+			Bare("e0", "x", "y"),
+			Bare("e1", "S1", "z"),
+			Bare("e2", "y", "z"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 224, 301), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["S1"], 12, 12, 200, 162), $"{layout.Nodes["S1"]}");
+		Verify(Near(layout.Nodes["z"], 37, 244, 152, 45), $"{layout.Nodes["z"]}");
+		Verify(() => layout.Edges["e1"].Points[0] == new LayeredPoint(124, 174));
+		Verify(() => layout.Edges["e2"].Points[0] == new LayeredPoint(112, 150));
+	}
+
+	/// <summary>
+	/// <c>state/parser-state-parser-014</c>: the note's group is 198 wide under a header 325.34 wide, so it keeps 63.67 free
+	/// on its left and on its right, from the canvas's edge and from <c>State2</c>.
+	/// </summary>
+	[Test]
+	public void KeepsTheRoomAWideHeaderTakesBesideItsContainer()
+	{
+		var note = new LayeredGraphOptions(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 24, NodeNode: 50, EdgeEdge: 20, EdgeNodeBetweenLayers: 30, Padding: new LayeredPadding(24, 24, 24, 24), PortsSurrounding: 12, Header: (325.34375, 19));
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Leaf("State1", 136, 37), Group("State1----parent", note, Leaf("State1----note-0", 150, 114)), Leaf("State2", 136, 37)], Root),
+			Edge("e0", "State1", "State1----note-0"),
+			Edge("edge1", "State1", "State2"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 525.34, 297), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["State1----parent"], 75.67, 99, 198, 186), $"{layout.Nodes["State1----parent"]}");
+		Verify(Near(layout.Nodes["State2"], 377.34, 99, 136, 37), $"{layout.Nodes["State2"]}");
+	}
+
 	[Test]
 	public void GivesTheSameValuesWithNewBuffersAndWithAScratch()
 	{
-		var input = new LayeredInput(
+		Same(new LayeredInput(
 			new LayeredNode("root", 0, 0, [Leaf("x", 30, 20), Group("S", State(12), Leaf("a", 40, 20), Leaf("b", 40, 20), Leaf("c", 20, 20)), Leaf("z", 50, 30)], Root),
-			[Edge("e0", "x", "S"), Edge("e1", "a", "b", 30), Edge("e2", "b", "a"), Edge("e3", "S", "z"), Edge("e4", "S", "S")]);
+			[Edge("e0", "x", "S"), Edge("e1", "a", "b", 30), Edge("e2", "b", "a"), Edge("e3", "S", "z"), Edge("e4", "S", "S")]));
+		Same(new LayeredInput(
+			new LayeredNode("root", 0, 0, [Leaf("w", 60, 40), Group("S1", Subgraph, Leaf("x", 152, 45), Group("T", Subgraph, Leaf("y", 152, 45))), Leaf("z", 152, 45)], Root),
+			[Edge("e0", "w", "y"), Edge("e1", "x", "z", 30), Edge("e2", "S1", "z"), Edge("e3", "x", "y")]));
+	}
+
+	private static void Same(LayeredInput input)
+	{
 		var scratch = new DagreScratch();
 		var expected = LayeredEngine.Run(input);
 		foreach (var pass in new[] { 1, 2 })

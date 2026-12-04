@@ -1537,7 +1537,8 @@ internal ref struct FlowchartParser
 
 		if (data["animation"] is { } animation)
 		{
-			edge.Animation = DataString(animation);
+			// insertEdge writes no class for a falsy animation, which replaces an earlier one.
+			edge.Animation = PreambleParser.IsTruthy(animation) ? DataString(animation) : null;
 		}
 
 		if (data["curve"] is { } curve)
