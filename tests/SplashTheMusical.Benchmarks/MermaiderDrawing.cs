@@ -9,6 +9,7 @@ using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
+using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Venn;
@@ -178,6 +179,9 @@ public static class MermaiderDrawing
 					}
 				}
 
+				break;
+			case SankeyDocument sankey:
+				labels.AddRange(sankey.Links.SelectMany(l => new[] { l.Source, l.Target }).Distinct(StringComparer.Ordinal));
 				break;
 			case VennDocument venn:
 				foreach (var subset in venn.Subsets)

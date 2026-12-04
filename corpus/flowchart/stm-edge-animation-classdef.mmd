@@ -1,0 +1,15 @@
+flowchart LR
+  A e1@--> B
+  B e2@--> C
+  C e3@--> D
+  D e4@--> E
+  E e5@--> F
+  classDef flow stroke-dasharray: 5 5,animation: dash 3s ease-in-out infinite
+  classDef once animation: 2s dash
+  classDef foreign animation: spin 1s linear infinite
+  class e1 flow
+  class e2 once
+  class e3 foreign
+  class D flow
+  linkStyle 3 stroke-dasharray: 4 2,animation: dash 500ms linear 3
+  e5@{ animation: slow }

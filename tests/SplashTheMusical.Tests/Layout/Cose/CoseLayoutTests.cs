@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Cose;
@@ -22,6 +23,20 @@ public class CoseLayoutTests
 		foreach (var recording in Recordings())
 		{
 			var random = new CoseRandom(recording.Seed, CoseRandom.Mulberry32(recording.RandomSeed));
+			if (recording.Error is not null)
+			{
+				try
+				{
+					CoseLayout.Run(recording.Nodes, recording.Edges, recording.Options, random);
+					problems.Add($"{recording.Name}: cose-bilkent throws {recording.Error}, STM lays it out");
+				}
+				catch (InvalidOperationException)
+				{
+				}
+
+				continue;
+			}
+
 			var centers = CoseLayout.Run(recording.Nodes, recording.Edges, recording.Options, random);
 			if (random.Seed != recording.NextSeed || random.MathRandomCalls != recording.MathRandomCalls)
 			{
@@ -30,6 +45,11 @@ public class CoseLayoutTests
 
 			for (var i = 0; i < centers.Length; i++)
 			{
+				if (recording.Parents.Contains(i))
+				{
+					continue;
+				}
+
 				var (x, y) = recording.Centers[i];
 				var difference = Math.Max(Math.Abs(centers[i].X - x), Math.Abs(centers[i].Y - y));
 				worst = Math.Max(worst, double.IsNaN(difference) ? double.PositiveInfinity : difference);
@@ -54,6 +74,53 @@ public class CoseLayoutTests
 		Verify(() => recordings.Any(r => !r.Options.Randomize));
 		Verify(() => recordings.Any(r => r.Nodes.Count > 1000 && r.Options.Randomize && r.NextSeed > r.Seed));
 		Verify(() => recordings.Select(r => r.Options.Quality).Distinct().Count() == 3);
+		Verify(() => recordings.Count(r => r.Parents.Count > 0 && r.Error is null) >= 30);
+		Verify(() => recordings.Any(r => r.Nodes.Any(n => n.Parent >= 0 && r.Nodes[n.Parent].Parent >= 0)));
+		Verify(() => recordings.Count(r => Enumerable.Range(0, r.Nodes.Count).Count(i => r.Nodes[i].Parent == -1 && !r.Parents.Contains(i) && !r.Edges.Any(e => e.Source == i || e.Target == i)) > 1) >= 10);
+		Verify(() => recordings.Any(r => r.Error is not null));
+	}
+
+	[Test]
+	public void TheChildrenOfACompoundNodeMoveWithIt()
+	{
+		// Two compound nodes joined by an edge, each with two members joined by an edge, and a member without edges.
+		CoseInputNode[] nodes =
+		[
+			new(0, 0) { Padding = 10 },
+			new(40, 20) { Parent = 0 },
+			new(40, 20) { Parent = 0 },
+			new(0, 0) { Padding = 10 },
+			new(40, 20) { Parent = 3 },
+			new(40, 20) { Parent = 3 },
+			new(30, 30) { Parent = 3 },
+		];
+		var centers = CoseLayout.Run(nodes, [(1, 2), (4, 5), (0, 3)], CoseOptions.Mermaid, new CoseRandom());
+		Verify(() => centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
+		Verify(() => Math.Abs(centers[1].X - centers[2].X) + Math.Abs(centers[1].Y - centers[2].Y) < Math.Abs(centers[1].X - centers[4].X) + Math.Abs(centers[1].Y - centers[4].Y));
+	}
+
+	/// <summary>A tree of 1,000 nodes the sizes of mindmap nodes, as mermaid lays out a mindmap, inside the render deadline.</summary>
+	[Test]
+	[NotInParallel]
+	[Category("Deadline")]
+	public void LaysOutAThousandNodeTreeInsideTheDefaultDeadline()
+	{
+		var draw = CoseRandom.Mulberry32(1000);
+		var nodes = Enumerable.Range(0, 1000).Select(_ => new CoseInputNode(40 + Math.Floor(draw() * 220), draw() < 0.8 ? 34 : 58)).ToArray();
+		var edges = Enumerable.Range(1, 999).Select(i => ((int)Math.Floor(draw() * i), i)).ToArray();
+		var stopwatch = Stopwatch.StartNew();
+		var centers = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
+		stopwatch.Stop();
+
+		Verify(() => centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
+		Verify(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value, $"{stopwatch.Elapsed}");
+	}
+
+	[Test]
+	public void ParentsOutsideTheNodesAreRefused()
+	{
+		Throws<ArgumentException>(() => CoseLayout.Run([new CoseInputNode(10, 10) { Parent = 1 }], [], CoseOptions.Mermaid, new CoseRandom()));
+		Throws<ArgumentException>(() => CoseLayout.Run([new CoseInputNode(10, 10) { Parent = 1 }, new CoseInputNode(10, 10) { Parent = 0 }], [], CoseOptions.Mermaid, new CoseRandom()));
 	}
 
 	[Test]
@@ -93,14 +160,17 @@ public class CoseLayoutTests
 	}
 
 	[Test]
-	public void TwoNodesWithoutEdgesAreRefusedWhileTilingIsOn()
+	public void NodesWithoutEdgesAreTiledInRowsWhileTilingIsOn()
 	{
 		var nodes = Enumerable.Range(0, 4).Select(_ => new CoseInputNode(50, 20)).ToArray();
 		(int, int)[] edges = [(0, 1)];
-		Throws<NotSupportedException>(() => CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom()));
+		var tiled = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
+		Verify(() => tiled[2].X == tiled[3].X);
+		Verify(() => Math.Abs(tiled[3].Y - tiled[2].Y) == 20 + 10);
 
 		var untiled = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid with { Tile = false }, new CoseRandom());
 		Verify(() => untiled.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
+		Verify(() => !untiled.SequenceEqual(tiled));
 	}
 
 	[Test]
@@ -150,7 +220,9 @@ public class CoseLayoutTests
 		List<(int Source, int Target)> Edges,
 		long NextSeed,
 		int MathRandomCalls,
-		List<(double X, double Y)> Centers);
+		List<(double X, double Y)> Centers,
+		HashSet<int> Parents,
+		string? Error);
 
 	private static List<Recording> Recordings()
 	{
@@ -171,12 +243,28 @@ public class CoseLayoutTests
 					{
 						Quality = parts[4] switch { "draft" => CoseQuality.Draft, "default" => CoseQuality.Default, _ => CoseQuality.Proof },
 						Randomize = parts[5] == "true",
+						NodePow = true,
 					};
-					current = new Recording(parts[1], long.Parse(parts[2], CultureInfo.InvariantCulture), int.Parse(parts[3], CultureInfo.InvariantCulture), options, [], [], 0, 0, []);
+					current = new Recording(parts[1], long.Parse(parts[2], CultureInfo.InvariantCulture), int.Parse(parts[3], CultureInfo.InvariantCulture), options, [], [], 0, 0, [], [], null);
 					recordings.Add(current);
 					break;
 				case "node":
-					current!.Nodes.Add(new CoseInputNode(Number(parts[1]), Number(parts[2]), Number(parts[3]), Number(parts[4])));
+					var parent = int.Parse(parts[5], CultureInfo.InvariantCulture);
+					current!.Nodes.Add(new CoseInputNode(Number(parts[1]), Number(parts[2]), Number(parts[3]), Number(parts[4]))
+					{
+						Parent = parent,
+						Padding = Number(parts[6]),
+						Id = parts[7],
+					});
+					if (parent >= 0)
+					{
+						current.Parents.Add(parent);
+					}
+
+					break;
+				case "error":
+					current = current! with { Error = parts[1] };
+					recordings[^1] = current;
 					break;
 				case "edge":
 					current!.Edges.Add((int.Parse(parts[1], CultureInfo.InvariantCulture), int.Parse(parts[2], CultureInfo.InvariantCulture)));

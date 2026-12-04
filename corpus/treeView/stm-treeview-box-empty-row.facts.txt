@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5edf2b89c8bd8051
+accept	no
+# error Line 3: Empty node — expected a filename or directory name after the box-drawing prefix

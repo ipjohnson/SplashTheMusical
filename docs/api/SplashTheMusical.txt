@@ -1085,6 +1085,91 @@ public readonly record struct SvgViewBox : IEquatable<SvgViewBox>
   public double X { get; init; }
   public double Y { get; init; }
 
+namespace SplashTheMusical.Diagrams.Agentflow
+public sealed class AgentflowBuilder
+  public AgentflowBuilder Connector(string id, string? title = null)
+  public AgentflowBuilder Direction(string direction)
+  public AgentflowBuilder Edge(string start, string end, AgentflowEdgeKind kind = 0, string? label = null)
+  public AgentflowBuilder Flow(string id, string title, params string[] members)
+  public AgentflowBuilder Node(string id, string label, string? shape = null)
+  public AgentflowBuilder()
+  public AgentflowDocument Build()
+public sealed class AgentflowClass
+  public AgentflowClass(string id)
+  public List<string> Styles { get; init; }
+  public string Id { get; }
+public sealed class AgentflowDocument : MermaidDocument
+  public AgentflowDocument()
+  public List<AgentflowClass> Classes { get; init; }
+  public List<AgentflowEdge> Edges { get; init; }
+  public List<AgentflowFlow> Flows { get; init; }
+  public List<AgentflowNode> Nodes { get; init; }
+  public List<string> GlobalNodes { get; init; }
+  public List<string>? DefaultEdgeStyles { get; set; }
+  public override string DiagramType { get; }
+  public string Direction { get; set; }
+  public string? DefaultInterpolate { get; set; }
+public sealed class AgentflowEdge
+  public AgentflowEdge(string start, string end, string id)
+  public AgentflowEdgeKind Kind { get; set; }
+  public AgentflowLabelType LabelType { get; set; }
+  public List<string> Classes { get; init; }
+  public List<string>? Styles { get; set; }
+  public MermaidValue? Metadata { get; set; }
+  public bool IsUserDefinedId { get; init; }
+  public int Length { get; set; }
+  public string End { get; }
+  public string Id { get; }
+  public string Label { get; set; }
+  public string Start { get; }
+  public string? Interpolate { get; set; }
+public enum AgentflowEdgeKind : int
+  Failure = 1
+  Reference = 2
+  Sequence = 0
+public sealed class AgentflowFlow
+  public AgentflowFlow(string id)
+  public AgentflowLabelType LabelType { get; set; }
+  public List<string> Classes { get; init; }
+  public List<string> Nodes { get; init; }
+  public MermaidValue? Metadata { get; set; }
+  public string Id { get; }
+  public string Title { get; set; }
+  public string? Direction { get; set; }
+public enum AgentflowLabelType : int
+  Markdown = 2
+  String = 1
+  Text = 0
+public sealed class AgentflowLayout : DiagramLayout
+  public AgentflowLayout()
+public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
+  public AgentflowModule()
+  public override AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override AgentflowLayout Layout(AgentflowDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(AgentflowDocument document, AgentflowLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(AgentflowDocument document, StringBuilder output)
+public sealed class AgentflowNode
+  public AgentflowLabelType LabelType { get; set; }
+  public AgentflowNode(string id)
+  public List<string> Classes { get; init; }
+  public List<string> Styles { get; init; }
+  public MermaidValue? Metadata { get; set; }
+  public bool IsConnector { get; set; }
+  public string Id { get; }
+  public string Label { get; set; }
+  public string? Link { get; set; }
+  public string? LinkTarget { get; set; }
+  public string? Shape { get; set; }
+  public string? Tooltip { get; set; }
+public static class AgentflowShapes
+  public static string Resolve(string shape)
+  public static string VertexKind(string? type)
+public static class AgentflowWriter
+  public static bool IsPlainText(string label)
+  public static void Write(AgentflowDocument document, StringBuilder output)
+
 namespace SplashTheMusical.Diagrams.Architecture
 public sealed class ArchitectureAlignment
   public ArchitectureAlignment(ArchitectureAlignmentDirection direction)
@@ -1682,6 +1767,83 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
   public override void Render(InfoDocument document, InfoLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(InfoDocument document, StringBuilder output)
 
+namespace SplashTheMusical.Diagrams.Journey
+public sealed class JourneyBuilder
+  public JourneyBuilder Section(string name)
+  public JourneyBuilder Task(string name, int score, params string[] people)
+  public JourneyBuilder(string? title = null)
+  public JourneyDocument Build()
+public sealed class JourneyDocument : MermaidDocument
+  public JourneyDocument()
+  public List<JourneyStatement> Statements { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class JourneyLayout : DiagramLayout
+  public JourneyLayout()
+public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
+  public JourneyModule()
+  public override JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(JourneyDocument document, StringBuilder output)
+public sealed class JourneySection : JourneyStatement
+  public JourneySection(string name)
+  public string Name { get; }
+public abstract class JourneyStatement
+  protected JourneyStatement()
+public sealed class JourneyTask : JourneyStatement
+  public JourneyTask(string name, string score)
+  public List<string> People { get; init; }
+  public string Name { get; }
+  public string Score { get; }
+
+namespace SplashTheMusical.Diagrams.Kanban
+public sealed class KanbanBuilder
+  public KanbanBuilder Card(string? id, string text, string? assigned = null, string? ticket = null, string? priority = null)
+  public KanbanBuilder Column(string? id, string text)
+  public KanbanBuilder()
+  public KanbanDocument Build()
+public sealed class KanbanDocument : MermaidDocument
+  public KanbanDocument()
+  public List<KanbanNode> Nodes { get; init; }
+  public override string DiagramType { get; }
+public sealed class KanbanLayout : DiagramLayout
+  public KanbanLayout()
+public sealed class KanbanMetadata
+  public KanbanMetadata()
+  public string? Assigned { get; init; }
+  public string? Icon { get; init; }
+  public string? Label { get; init; }
+  public string? Priority { get; init; }
+  public string? Ticket { get; init; }
+public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
+  public KanbanModule()
+  public override KanbanDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override KanbanLayout Layout(KanbanDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(KanbanDocument document, KanbanLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(KanbanDocument document, StringBuilder output)
+public sealed class KanbanNode
+  public KanbanMetadata? Metadata { get; set; }
+  public KanbanNode(int indent, string? id, string? description = null)
+  public KanbanNodeShape Shape { get; init; }
+  public int Indent { get; }
+  public string? CssClasses { get; set; }
+  public string? Description { get; }
+  public string? Icon { get; set; }
+  public string? Id { get; }
+public enum KanbanNodeShape : int
+  Bang = 5
+  Circle = 3
+  Cloud = 4
+  Default = 0
+  Hexagon = 6
+  Rect = 2
+  RoundedRect = 1
+
 namespace SplashTheMusical.Diagrams.Mindmap
 public sealed class MindmapBuilder
   public MindmapBuilder Child(string label, MindmapShape shape = 0, string? icon = null)
@@ -1739,7 +1901,6 @@ public sealed class PacketDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class PacketLayout : DiagramLayout
-  public PacketLayout()
 public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
   public PacketModule()
   public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -1824,6 +1985,52 @@ public sealed class QuadrantPoint : QuadrantStatement
   public string? ClassName { get; init; }
 public abstract class QuadrantStatement
   protected QuadrantStatement()
+
+namespace SplashTheMusical.Diagrams.Radar
+public sealed class RadarAxis
+  public RadarAxis(string name, string? label = null)
+  public string Name { get; set; }
+  public string? Label { get; set; }
+public sealed class RadarBuilder
+  public RadarBuilder Axis(string name, string? label = null)
+  public RadarBuilder Curve(string name, string? label, scoped params ReadOnlySpan<double> values)
+  public RadarBuilder Max(double max)
+  public RadarBuilder Min(double min)
+  public RadarBuilder(string? title = null)
+  public RadarDocument Build()
+public sealed class RadarCurve
+  public List<RadarEntry> Entries { get; init; }
+  public RadarCurve(string name, string? label = null)
+  public string Name { get; set; }
+  public string? Label { get; set; }
+public sealed class RadarDocument : MermaidDocument
+  public List<RadarAxis> Axes { get; init; }
+  public List<RadarCurve> Curves { get; init; }
+  public RadarDocument()
+  public RadarGraticule? Graticule { get; set; }
+  public bool? ShowLegend { get; set; }
+  public double? Max { get; set; }
+  public double? Min { get; set; }
+  public double? Ticks { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class RadarEntry
+  public RadarEntry(string? axis, double value)
+  public double Value { get; set; }
+  public string? Axis { get; set; }
+public enum RadarGraticule : int
+  Circle = 0
+  Polygon = 1
+public sealed class RadarLayout : DiagramLayout
+  public RadarLayout()
+public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
+  public RadarModule()
+  public override RadarDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(RadarDocument document, StringBuilder output)
 
 namespace SplashTheMusical.Diagrams.Requirement
 public sealed class RequirementBuilder
@@ -1918,7 +2125,6 @@ public sealed class SankeyDocument : MermaidDocument
   public bool Beta { get; set; }
   public override string DiagramType { get; }
 public sealed class SankeyLayout : DiagramLayout
-  public SankeyLayout()
 public readonly record struct SankeyLink : IEquatable<SankeyLink>
   public SankeyLink(string Source, string Target, double Value)
   public double Value { get; init; }
@@ -2170,6 +2376,77 @@ public sealed class StateTransition : StateStatement
   public StateTransition(StateRef from, StateRef to)
   public string? Label { get; set; }
 
+namespace SplashTheMusical.Diagrams.Timeline
+public sealed class TimelineBuilder
+  public TimelineBuilder Direction(TimelineDirection direction)
+  public TimelineBuilder Period(string text, params string[] events)
+  public TimelineBuilder Section(string text)
+  public TimelineBuilder(string? title = null)
+  public TimelineDocument Build()
+public enum TimelineDirection : int
+  LeftToRight = 0
+  TopDown = 1
+public sealed class TimelineDocument : MermaidDocument
+  public List<TimelinePeriod> Periods { get; init; }
+  public List<TimelineSection> Sections { get; init; }
+  public TimelineDirection? Direction { get; set; }
+  public TimelineDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class TimelineLayout : DiagramLayout
+  public TimelineLayout()
+public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
+  public TimelineModule()
+  public override TimelineDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(TimelineDocument document, StringBuilder output)
+public sealed class TimelinePeriod
+  public List<string> Events { get; init; }
+  public TimelinePeriod(string text)
+  public string Text { get; }
+public sealed class TimelineSection
+  public List<TimelinePeriod> Periods { get; init; }
+  public TimelineSection(string text)
+  public string Text { get; }
+
+namespace SplashTheMusical.Diagrams.TreeView
+public sealed class TreeViewBuilder
+  public TreeViewBuilder Directory(string name, string? description = null, string? icon = null, string? cssClass = null)
+  public TreeViewBuilder File(string name, string? description = null, string? icon = null, string? cssClass = null)
+  public TreeViewBuilder Title(string title)
+  public TreeViewBuilder Up()
+  public TreeViewBuilder()
+  public TreeViewDocument Build()
+public sealed class TreeViewDocument : MermaidDocument
+  public List<TreeViewNode> Nodes { get; init; }
+  public TreeViewDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class TreeViewLayout : DiagramLayout
+  public TreeViewLayout()
+public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>
+  public TreeViewModule()
+  public override TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override TreeViewLayout Layout(TreeViewDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(TreeViewDocument document, TreeViewLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(TreeViewDocument document, StringBuilder output)
+public sealed class TreeViewNode
+  public List<TreeViewNode> Children { get; init; }
+  public TreeViewNode(string name, TreeViewNodeType nodeType = 0)
+  public TreeViewNodeType NodeType { get; set; }
+  public string Name { get; set; }
+  public string? CssClass { get; set; }
+  public string? Description { get; set; }
+  public string? Icon { get; set; }
+public enum TreeViewNodeType : int
+  Directory = 1
+  File = 0
+
 namespace SplashTheMusical.Diagrams.Treemap
 public sealed class TreemapBuilder
   public TreemapBuilder ClassDef(string name, string styles)
@@ -2189,7 +2466,6 @@ public sealed class TreemapDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class TreemapLayout : DiagramLayout
-  public TreemapLayout()
 public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
   public TreemapModule()
   public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2204,6 +2480,116 @@ public sealed class TreemapNode
   public double? Value { get; set; }
   public string Name { get; set; }
   public string? ClassName { get; set; }
+
+namespace SplashTheMusical.Diagrams.Usecase
+public sealed class UsecaseActorStatement : UsecaseStatement
+  public List<UsecaseNode> Actors { get; init; }
+  public UsecaseActorStatement()
+  public UsecaseRelation? Relation { get; set; }
+public enum UsecaseArrowType : int
+  BackArrow = 1
+  CircleArrow = 3
+  CircleArrowReversed = 5
+  CrossArrow = 4
+  CrossArrowReversed = 6
+  LineSolid = 2
+  SolidArrow = 0
+public sealed class UsecaseBoundaryStatement : UsecaseStatement
+  public List<UsecaseStatement> Children { get; init; }
+  public UsecaseBoundaryStatement()
+  public required UsecaseNode Boundary { get; set; }
+public sealed class UsecaseBuilder
+  public UsecaseBuilder Actor(string id, string? label = null)
+  public UsecaseBuilder Association(string source, string target, string? label = null)
+  public UsecaseBuilder Boundary(string id, string? title, Action<UsecaseBuilder> children)
+  public UsecaseBuilder UseCase(string id, string label, bool rectangle = false)
+  public UsecaseBuilder(UsecaseDirection? direction = null)
+  public UsecaseDocument Build()
+public sealed class UsecaseClassDefStatement : UsecaseStatement
+  public List<string> Names { get; init; }
+  public List<string> Styles { get; init; }
+  public UsecaseClassDefStatement()
+public sealed class UsecaseClassStatement : UsecaseStatement
+  public List<string> Classes { get; init; }
+  public List<string> Targets { get; init; }
+  public UsecaseClassStatement()
+public enum UsecaseDirection : int
+  BT = 2
+  LR = 3
+  RL = 4
+  TB = 1
+  TD = 0
+public sealed class UsecaseDirectionStatement : UsecaseStatement
+  public UsecaseDirection Direction { get; set; }
+  public UsecaseDirectionStatement()
+public sealed class UsecaseDocument : MermaidDocument
+  public List<UsecaseStatement> Statements { get; init; }
+  public UsecaseDocument()
+  public override string DiagramType { get; }
+public sealed class UsecaseJsonStatement : UsecaseStatement
+  public List<string> Classes { get; init; }
+  public UsecaseJsonStatement()
+  public required string Id { get; set; }
+  public required string Json { get; set; }
+public sealed class UsecaseLayout : DiagramLayout
+  public UsecaseLayout()
+public sealed class UsecaseMetadataStatement : UsecaseStatement
+  public List<UsecaseProperty> Properties { get; init; }
+  public UsecaseMetadataStatement()
+  public UsecaseText? Name { get; set; }
+  public string? Id { get; set; }
+public sealed class UsecaseModule : DiagramModule<UsecaseDocument, UsecaseLayout>
+  public UsecaseModule()
+  public override UsecaseDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override UsecaseLayout Layout(UsecaseDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(UsecaseDocument document, UsecaseLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(UsecaseDocument document, StringBuilder output)
+public sealed class UsecaseNode
+  public List<UsecaseProperty>? Metadata { get; set; }
+  public List<string> Classes { get; init; }
+  public UsecaseNode()
+  public UsecaseText? Label { get; set; }
+  public bool Square { get; set; }
+  public string? Id { get; set; }
+  public string? Stereotype { get; set; }
+public sealed class UsecaseNodeStatement : UsecaseStatement
+  public UsecaseNodeStatement()
+  public UsecaseRelation? Relation { get; set; }
+  public required UsecaseNode Node { get; set; }
+public sealed class UsecaseNoteStatement : UsecaseStatement
+  public UsecaseNoteStatement()
+  public required UsecaseText Text { get; set; }
+  public required string Target { get; set; }
+public sealed class UsecaseProperty
+  public UsecaseProperty(string key, bool flag)
+  public UsecaseProperty(string key, string value)
+  public bool? Flag { get; }
+  public string Key { get; }
+  public string? Value { get; }
+public sealed class UsecaseRelation
+  public UsecaseArrowType Arrow { get; set; }
+  public UsecaseRelation()
+  public UsecaseRelationshipType Type { get; set; }
+  public UsecaseText? Label { get; set; }
+  public int Length { get; set; }
+  public required UsecaseNode Target { get; set; }
+  public string? Id { get; set; }
+public enum UsecaseRelationshipType : int
+  Association = 0
+  Extend = 2
+  Generalization = 3
+  Include = 1
+public abstract class UsecaseStatement
+public sealed class UsecaseStyleStatement : UsecaseStatement
+  public List<string> Styles { get; init; }
+  public UsecaseStyleStatement()
+  public required string Target { get; set; }
+public sealed record UsecaseText : IEquatable<UsecaseText>
+  public UsecaseText(string Text, bool Markdown = false)
+  public bool Markdown { get; init; }
+  public string Text { get; init; }
 
 namespace SplashTheMusical.Diagrams.Venn
 public sealed class VennBuilder

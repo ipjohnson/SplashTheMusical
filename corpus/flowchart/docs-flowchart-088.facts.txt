@@ -6,6 +6,8 @@ config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
 edge	A	B	none	arrow	solid
+edge-animation	e1	edge-animation-fast
+edge-plays	e1	dash	20s	linear	0s	infinite	normal
 node	A	A	rect
 node	B	B	rect
 type	flowchart-v2

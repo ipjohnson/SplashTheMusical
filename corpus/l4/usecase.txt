@@ -46,7 +46,7 @@ usecase/e2e-usecase-nightly-check-20-full-featured-order-system	n/a
 usecase/e2e-usecase-nightly-check-themed-elements-redux-color-theme	fail
 usecase/e2e-usecase-nightly-check-themed-elements-redux-dark-color-theme	fail
 usecase/e2e-usecase-pr-check-complete-hand-drawn-rendering-contract	n/a
-usecase/e2e-usecase-pr-check-empty-diagram	fail
+usecase/e2e-usecase-pr-check-empty-diagram	pass
 usecase/e2e-usecase-pr-check-palette-rotation-redux-color-theme	fail
 usecase/e2e-usecase-pr-check-palette-rotation-redux-dark-color-theme	fail
 usecase/e2e-usecase-pr-check-small-representative-visual-snapshot	n/a
@@ -90,7 +90,7 @@ usecase/parser-usecase-colorindex-004	fail
 usecase/parser-usecase-colorindex-005	fail
 usecase/parser-usecase-colorindex-006	fail
 usecase/parser-usecase-colorindex-007	fail
-usecase/parser-usecase-parser-001	fail
+usecase/parser-usecase-parser-001	pass
 usecase/parser-usecase-parser-002	fail
 usecase/parser-usecase-parser-003	n/a
 usecase/parser-usecase-parser-004	fail
@@ -145,8 +145,8 @@ usecase/parser-usecase-parser-052	n/a
 usecase/parser-usecase-parser-053	fail
 usecase/parser-usecase-parser-054	fail
 usecase/parser-usecase-parser-055	n/a
-usecase/parser-usecase-parser-056	fail
-usecase/parser-usecase-parser-057	fail
+usecase/parser-usecase-parser-056	pass
+usecase/parser-usecase-parser-057	pass
 usecase/parser-usecase-parser-058	n/a
 usecase/parser-usecase-parser-059	n/a
 usecase/parser-usecase-parser-060	n/a

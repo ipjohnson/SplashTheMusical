@@ -63,11 +63,14 @@ public class LookSvgsTests
 			var svg = Stylesheet.RenderSvg(source, options);
 			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
 
-			// A venn diagram paints its sets with venn1 to venn8, which the theme derives from the primary colour.
-			var colour = name.EndsWith("/venn", StringComparison.Ordinal)
-				? Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["venn1"]!.String
-				: TestLook.PrimaryColor;
-			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's primary colour {colour}");
+			// A treemap paints the colour scale and a venn diagram its sets with venn1 to venn8, which the base theme
+			// derives from the primary colour, not the colour itself.
+			var colour = name.EndsWith("/treemap", StringComparison.Ordinal)
+				? Stylesheet.ResolveStyles("treemap", options).Config.ThemeVariables!["cScale0"]!.String
+				: name.EndsWith("/venn", StringComparison.Ordinal)
+					? Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["venn1"]!.String
+					: TestLook.PrimaryColor;
+			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's colour {colour}");
 		}
 	}
 

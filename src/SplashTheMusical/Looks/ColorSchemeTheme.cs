@@ -183,6 +183,15 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 			["backgroundColor"] = MermaidValue.FromString(background),
 			["plotColorPalette"] = MermaidValue.FromString(string.Join(',', p.Series.Select(c => c.Hex))),
 		});
+		v["packet"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+		{
+			["startByteColor"] = MermaidValue.FromString(text),
+			["endByteColor"] = MermaidValue.FromString(text),
+			["labelColor"] = MermaidValue.FromString(text),
+			["titleColor"] = MermaidValue.FromString(text),
+			["blockStrokeColor"] = MermaidValue.FromString(border),
+			["blockFillColor"] = MermaidValue.FromString(surface),
+		});
 		return v;
 	}
 

@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff04fddf4902d344
+accept	yes
+class-plays	flow	dash	3s	ease-in-out	0s	infinite	normal
+class-plays	once	dash	2s	ease	0s	1	normal
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge-animation	e5	edge-animation-slow
+edge-plays	e1	dash	3s	ease-in-out	0s	infinite	normal
+edge-plays	e2	dash	2s	ease	0s	1	normal
+edge-plays	e4	dash	0.5s	linear	0s	3	normal
+edge-plays	e5	dash	50s	linear	0s	infinite	normal
+node	A	A	rect
+node	B	B	rect
+node	C	C	rect
+node	D	D	rect
+node	E	E	rect
+node	F	F	rect
+type	flowchart-v2
