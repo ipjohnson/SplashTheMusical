@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1f1ebf56dc73d6b3
+box	cause	Cause A	-139.829	-17.915	100.484	21.016
+box	cause	Cause A / Subcause A1	-179.048	242.651	94.255	17.001
+box	cause	Cause B	-72.775	514.073	101.375	21.016
+box	head	Effect %% kept in the text	0	430.4	91.219	139.2
+canvas	-199.09	-37.915	310.309	627.515
+font	Liberation Sans	98

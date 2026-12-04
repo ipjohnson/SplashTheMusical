@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 026c0f0115b34bf8
+accept	yes
+cause	Ishikawa_x
+cause	Ishikawa_x / ishikawas
+cause	x ishikawa
+drawn	yes
+head	Effect
+label	Effect
+label	Ishikawa_x
+label	ishikawas
+label	x ishikawa
+type	ishikawa
