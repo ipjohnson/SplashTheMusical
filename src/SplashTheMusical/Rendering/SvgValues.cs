@@ -15,6 +15,9 @@ internal enum SvgValueGrammar
 
 	/// <summary><c>none</c>, or <c>url(#id)</c> with an id of the same document.</summary>
 	LocalReference,
+
+	/// <summary>The attribute an animation element changes, which may only be <c>transform</c>.</summary>
+	AnimatedAttribute,
 }
 
 /// <summary>
@@ -37,7 +40,7 @@ internal static class SvgValues
 		StringComparer.Ordinal,
 		"svg", "g", "defs", "title", "desc", "rect", "circle", "ellipse", "polygon", "polyline", "line", "path", "text", "tspan", "marker", "image",
 		"clipPath", "mask", "linearGradient", "radialGradient", "stop", "filter", "feGaussianBlur", "feOffset", "feBlend", "feFlood", "feComposite",
-		"feMerge", "feMergeNode", "feDropShadow", "feColorMatrix", "feMorphology");
+		"feMerge", "feMergeNode", "feDropShadow", "feColorMatrix", "feMorphology", "animateMotion", "animateTransform");
 
 	/// <summary>The attributes without a namespace the sanitizer keeps, besides <c>data-*</c> and <c>aria-*</c>.</summary>
 	public static readonly FrozenSet<string> Attributes = FrozenSet.Create(
@@ -50,7 +53,8 @@ internal static class SvgValues
 		"marker-start", "marker-mid", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient", "offset", "stop-color", "stop-opacity",
 		"gradientUnits", "gradientTransform", "spreadMethod", "fx", "fy", "fr", "in", "in2", "result", "stdDeviation", "dx", "dy", "mode",
 		"flood-color", "flood-opacity", "operator", "k1", "k2", "k3", "k4", "type", "values", "filterUnits", "primitiveUnits", "clipPathUnits",
-		"maskUnits", "maskContentUnits", "display", "visibility", "patternUnits", "patternContentUnits", "patternTransform", "filter", "clip-path");
+		"maskUnits", "maskContentUnits", "display", "visibility", "patternUnits", "patternContentUnits", "patternTransform", "filter", "clip-path",
+		"pointer-events", "attributeName", "begin", "dur", "path");
 
 	/// <summary>The elements <see cref="SvgWriter.StartElement"/> writes: the sanitizer's, less <c>image</c>.</summary>
 	public static readonly FrozenSet<string> WriterElements = FrozenSet.Create(StringComparer.Ordinal, [.. Elements.Where(e => e != "image")]);
@@ -120,6 +124,7 @@ internal static class SvgValues
 	{
 		SvgValueGrammar.Paint => IsAllowedPaint(value),
 		SvgValueGrammar.LocalReference => IsAllowedLocalReference(value),
+		SvgValueGrammar.AnimatedAttribute => value is "transform",
 		_ => true,
 	};
 
@@ -127,6 +132,7 @@ internal static class SvgValues
 	public static SvgValueGrammar GrammarOf(string name) =>
 		PaintAttributes.Contains(name) ? SvgValueGrammar.Paint
 		: ReferenceAttributes.Contains(name) ? SvgValueGrammar.LocalReference
+		: name == "attributeName" ? SvgValueGrammar.AnimatedAttribute
 		: SvgValueGrammar.Any;
 
 	/// <summary>Whether <paramref name="name"/> is a <c>data-*</c> or <c>aria-*</c> attribute name of letters, digits, <c>-</c>, <c>_</c> and <c>.</c>.</summary>

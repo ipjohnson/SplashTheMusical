@@ -8,34 +8,77 @@ namespace SplashTheMusical.Tests.Generation;
 /// <see cref="RoundTripPropertyTests.EveryCoreModuleHasAGenerator"/> fails when a module of
 /// <see cref="Mermaid.CoreModules"/> has none.
 /// </summary>
-/// <remarks>One generator per line, so types added in parallel do not change the same line.</remarks>
-public static class DocumentGenerators
+public static partial class DocumentGenerators
 {
-	public static IReadOnlyList<DocumentGenerator> All { get; } =
-	[
-		new("info", InfoGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("flowchart", FlowchartGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("state", StateGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("class", ClassGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("er", ErGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("requirement", RequirementGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("block", BlockGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("c4", C4Generator.Document.Select(d => (MermaidDocument)d)),
-		new("sequence", SequenceGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("zenuml", ZenUmlGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("pie", PieGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("xychart", XyChartGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("gantt", GanttGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("quadrant", QuadrantGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("swimlane", SwimlaneGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("treemap", TreemapGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("sankey", SankeyGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("mindmap", MindmapGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("packet", PacketGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("architecture", ArchitectureGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("venn", VennGenerator.Document.Select(d => (MermaidDocument)d)),
-		new("journey", JourneyGenerator.Document.Select(d => (MermaidDocument)d)),
-	];
+	public static IReadOnlyList<DocumentGenerator> All { get; } = Build();
+
+	// A type without a generator here adds it in DocumentGenerators.<Type>.cs, which implements its Add hook, so types
+	// added in parallel do not change this file.
+	private static List<DocumentGenerator> Build()
+	{
+		List<DocumentGenerator> all =
+		[
+			new("info", InfoGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("flowchart", FlowchartGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("state", StateGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("class", ClassGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("er", ErGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("requirement", RequirementGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("block", BlockGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("c4", C4Generator.Document.Select(d => (MermaidDocument)d)),
+			new("sequence", SequenceGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("zenuml", ZenUmlGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("pie", PieGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("xychart", XyChartGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("gantt", GanttGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("quadrant", QuadrantGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("swimlane", SwimlaneGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("treemap", TreemapGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("sankey", SankeyGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("mindmap", MindmapGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("packet", PacketGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("architecture", ArchitectureGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("venn", VennGenerator.Document.Select(d => (MermaidDocument)d)),
+			new("radar", RadarGenerator.Document.Select(d => (MermaidDocument)d)),
+		];
+		AddJourney(all);
+		AddTimeline(all);
+		AddKanban(all);
+		AddTreeView(all);
+		AddUsecase(all);
+		AddAgentflow(all);
+		AddGit(all);
+		AddIshikawa(all);
+		AddRailroad(all);
+		AddWardley(all);
+		AddCynefin(all);
+		AddEventModeling(all);
+		return all;
+	}
+
+	static partial void AddJourney(List<DocumentGenerator> all);
+
+	static partial void AddTimeline(List<DocumentGenerator> all);
+
+	static partial void AddKanban(List<DocumentGenerator> all);
+
+	static partial void AddTreeView(List<DocumentGenerator> all);
+
+	static partial void AddUsecase(List<DocumentGenerator> all);
+
+	static partial void AddAgentflow(List<DocumentGenerator> all);
+
+	static partial void AddGit(List<DocumentGenerator> all);
+
+	static partial void AddIshikawa(List<DocumentGenerator> all);
+
+	static partial void AddRailroad(List<DocumentGenerator> all);
+
+	static partial void AddWardley(List<DocumentGenerator> all);
+
+	static partial void AddCynefin(List<DocumentGenerator> all);
+
+	static partial void AddEventModeling(List<DocumentGenerator> all);
 
 	/// <summary>The names of <see cref="All"/>, for TUnit's <c>MethodDataSource</c>.</summary>
 	public static IEnumerable<string> Names() => All.Select(g => g.Name);

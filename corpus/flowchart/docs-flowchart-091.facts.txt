@@ -8,6 +8,11 @@ config	theme	"redux-color"
 drawn	yes
 edge	API	Client	none	arrow	solid
 edge	Client	API	none	arrow	solid
+edge-step-dot	e1	1	4	#000000	none	parked	0s;self.end+0.5s	0.5s	remove	on-edge	transform scale 1;1 0.5s self.begin remove
+edge-step-dot	e2	2	4	#000000	none	parked	0.5s;self.end+0.5s	0.5s	remove	on-edge	transform scale 1;1 0.5s self.begin remove
+edge-step-highlight	e1	1	#000000	4	0.6	round	none	parked	on-edge	transform scale 1;1 0.5s self.begin remove
+edge-step-highlight	e2	2	#000000	4	0.6	round	none	parked	on-edge	transform scale 1;1 0.5s self.begin remove
+media-rule	(prefers-reduced-motion: reduce)	.edge-step-dot, .edge-step-highlight	display: none;
 node	API	API	rect
 node	Client	Client	rect
 preamble-config	flowchart.stepDuration	0.5
