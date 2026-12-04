@@ -263,17 +263,6 @@ depends = ["stm-svg", "corpus-oracle"]
 env = { STM_RASTER_CACHE = "{{config_root}}/.artifacts/cache/stm-raster" }
 run = "node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4 .artifacts/raster .artifacts/corpus/raster"
 
-[tasks.raster-linux]
-description = "On Linux only: write corpus/l4-linux/<type>.txt as CI's l4 (linux) job does. The cases whose boxes files name a macOS fallback font keep their committed oracle files"
-env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", ORACLE_CASE_CACHE = "{{config_root}}/.artifacts/cache/oracle-corpus", ORACLE_KEEP_FALLBACK_CASES = "1", STM_RASTER_CACHE = "{{config_root}}/.artifacts/cache/stm-raster" }
-run = [
-  '''test "$(uname)" = Linux || { echo "raster-linux runs only on Linux. Take corpus/l4-linux from the oracle-corpus-linux artifact of CI's l4 (linux) job."; exit 1; }''',
-  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesStmsSvgsWhenAsked"',
-  "node tools/oracle/facts.mjs corpus corpus .artifacts/corpus/svg",
-  "node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4-linux .artifacts/raster .artifacts/corpus/raster",
-]
-
 [tasks.screenshots]
 description = "Draw mermaid.js's and STM's SVG of the named corpus cases side by side as PNGs in .artifacts/screenshots, for a pull request"
 usage = 'arg "<cases>" help="Comma-separated case names, such as flowchart/basic,state/notes"'

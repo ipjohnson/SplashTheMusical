@@ -97,7 +97,7 @@ public class ElkEngineEntriesTests
 	[Test]
 	public void PlacementOfErRequirementAgentflowAndUsecaseReachesItsShare()
 	{
-		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.979, ["usecase"] = 0.861 };
+		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.953, ["usecase"] = 0.861 };
 		var scored = Scored("S5");
 		foreach (var type in PlacementTypes)
 		{

@@ -95,8 +95,7 @@ and every look with no code of its own when its module keeps these rules:
 - **Add the type's cases to the same-picture test.** `mise run same-picture`, which CI's `l4` job runs, draws both
   outputs of every accepted corpus case and fails under 0.99, so the type's corpus cases are in it once mermaid.js
   accepts them. A case that cannot reach 0.99 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause
-  and issue. CI's `l4 (linux)` job runs the same test on Linux, where a case that cannot reach 0.99 is a line of
-  `tools/oracle/same-picture-exceptions-linux.txt`. Add a case of the type to `LookCases` in `tests/SplashTheMusical.Tests/Looks/LookCases.cs`, which
+  and issue. Add a case of the type to `LookCases` in `tests/SplashTheMusical.Tests/Looks/LookCases.cs`, which
   `LookSvgsTests` draws in `TestLook` for `mise run same-picture-looks`, and 20 accepted cases to
   `tools/flutter-svg-probe/cases.txt`. `mise run same-picture-compact` holds the type's cases with
   `LookOptions.CompactOutput` on to the same picture, with no exceptions. A renderer that writes definitions from
@@ -195,11 +194,6 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
 - L4 outcomes are in `corpus/l4/<type>.txt`, which `mise run raster` rewrites with Node and Chromium. A full run takes
   about 25 minutes. CI's `l4` job fails when a committed file is stale. The ledger does not hold L4: a case that fails
   L4 stays `fail` in `corpus/l4/<type>.txt`, and the pull request names the open issue that covers it.
-- Linux's L4 outcomes are in `corpus/l4-linux/<type>.txt`, in the same format, which CI's `l4 (linux)` job checks. A
-  pull request that changes what STM draws commits both files. `mise run raster` on a Mac writes only
-  `corpus/l4/<type>.txt`. Take `corpus/l4-linux/<type>.txt` from the `oracle-corpus-linux` artifact of the
-  `l4 (linux)` job, or run `mise run raster-linux` on Linux. On a pull request the macOS `l4` job waits for that job to
-  pass.
 
 ## Tests and benchmarks
 
@@ -303,7 +297,7 @@ How each line is checked, and how flowchart met it:
 | Native AOT | CI's AOT runner and `mise run conformance-aot` | Same results under JIT and AOT |
 | Benchmarks | `StmBenchmarks.Measured`, `docs/benchmarks/stm.md` after the merge, and `BudgetTests` | Small, medium and large parse and render rows under the Mermaider baseline, or listed in `docs/benchmarks/over-budget.txt` |
 | No regex, model only | `AssemblyReferenceTests` and the type's allocation test | `FlowchartAllocationTests` |
-| Both outputs, every look | `mise run same-picture` and `mise run same-picture-looks`, which CI's two l4 jobs run | Every accepted case scores 0.99 or more, or is in `tools/oracle/same-picture-exceptions.txt`, and on Linux in `tools/oracle/same-picture-exceptions-linux.txt`, and the test look's diagrams score 0.99 or more |
+| Both outputs, every look | `mise run same-picture` and `mise run same-picture-looks`, which CI's `l4` job runs | Every accepted case scores 0.99 or more, or is in `tools/oracle/same-picture-exceptions.txt`, and the test look's diagrams score 0.99 or more |
 
 ## Shared files
 
@@ -331,7 +325,6 @@ request of its own first. `CrashFuzzerTests` finds a new type's corpus folder by
 | `src/SplashTheMusical/Rendering/SvgValues.cs` | An element or attribute the renderer needs | Only what the renderer writes |
 | `THIRD-PARTY-NOTICES.md` | A notice for ported code | One section, appended. `.gitattributes` merges it with `union` |
 | `corpus/l4/<type>.txt` | Generated, one file per type and no totals | Commit only your type's file. `mise run raster` |
-| `corpus/l4-linux/<type>.txt` | Generated on Linux, one file per type and no totals | Commit only your type's file, from the `oracle-corpus-linux` artifact of CI's `l4 (linux)` job |
 | `docs/api/SplashTheMusical.txt` | Generated | `mise run api` after rebasing |
 | `docs/benchmarks/stm.md` | Generated, the whole file per run | The `benchmarks` artifact of CI's run after rebasing, with `mermaider-baseline.md` of the same run |
 | `AGENTS.md` | Only a rule other work must follow | One paragraph |
