@@ -32,7 +32,7 @@ public class LookOptionsTests
 	private const string SvgLabels = "%%{init: {\"htmlLabels\": false, \"flowchart\": {\"htmlLabels\": false}}}%%\n";
 
 	/// <summary>The cases of the graph types, which <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
-	public static IEnumerable<Func<(string, string)>> Cases() => LookCases.All.Where(c => c.Name is not ("c4" or "sankey" or "treemap" or "packet" or "architecture" or "venn" or "radar")).Select(c => (Func<(string, string)>)(() => c));
+	public static IEnumerable<Func<(string, string)>> Cases() => LookCases.All.Where(c => c.Name is not ("c4" or "sankey" or "treemap" or "packet" or "architecture" or "venn" or "radar" or "journey")).Select(c => (Func<(string, string)>)(() => c));
 
 	[Test]
 	[MethodDataSource(nameof(Cases))]

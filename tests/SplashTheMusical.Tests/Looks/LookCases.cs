@@ -90,6 +90,11 @@ public static class LookCases
 		"radar-beta\n  title Skills\n  axis js[\"JavaScript\"], py[\"Python\"], go[\"Go\"], sql[\"SQL\"], ops[\"Ops\"]\n"
 		+ "  curve a[\"Alice\"]{4, 3, 2, 5, 1}\n  curve b[\"Bob\"]{2, 5, 4, 3, 3}\n  curve c[\"Carol\"]{js 3, py 2, go 5, sql 2, ops 4}\n  max 5\n";
 
+	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
+	public const string Journey =
+		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
+		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -111,5 +116,6 @@ public static class LookCases
 		("architecture", Architecture),
 		("venn", Venn),
 		("radar", Radar),
+		("journey", Journey),
 	];
 }

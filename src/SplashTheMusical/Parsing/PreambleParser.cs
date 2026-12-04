@@ -181,6 +181,11 @@ internal static class PreambleParser
 
 		document.DisplayMode = StringIfTruthy(value["displayMode"]);
 		document.Title = StringIfTruthy(value["title"]);
+		if (value["animation"] is { Kind: not MermaidValueKind.Null } animation)
+		{
+			document.FrontMatterAnimation = animation;
+		}
+
 		var config = value["config"];
 		if (config is not null && IsTruthy(config))
 		{
@@ -199,6 +204,37 @@ internal static class PreambleParser
 		}
 
 		return true;
+	}
+
+	/// <summary>
+	/// The <c>animation</c> value of the front matter of <paramref name="source"/>, read again with the place of each of
+	/// its nodes, or <c>null</c> when the front matter has none. <see cref="TryParse"/> reads the front matter without
+	/// places, so only a document with an animation pays for them.
+	/// </summary>
+	internal static (MermaidValue Value, YamlSpan Span, YamlSpans Spans)? ReadAnimation(
+		ReadOnlySpan<char> source,
+		ResourceLimits limits,
+		Checkpoint checkpoint = default)
+	{
+		if (!MatchFrontMatter(source, out var indentLength, out var yamlStart, out var yamlEnd, out _))
+		{
+			return null;
+		}
+
+		var cursor = new SourceCursor(source);
+		cursor.Advance(yamlStart);
+		var spans = new YamlSpans(indentLength);
+		var yaml = source[yamlStart..yamlEnd];
+		var root = indentLength == 0
+			? YamlReader.Read(yaml, [], limits, cursor.Line, checkpoint: checkpoint, spans: spans)
+			: YamlReader.Read(Unindent(yaml, source[..indentLength]), [], limits, cursor.Line, checkpoint: checkpoint, spans: spans);
+		var index = root?.IndexOfKey("animation") ?? -1;
+		if (index < 0)
+		{
+			return null;
+		}
+
+		return (root!.EntryAt(index).Value, spans.Value(root, index), spans);
 	}
 
 	/// <summary>The body with <paramref name="indent"/> taken off each line that starts with it, as mermaid.js does.</summary>
