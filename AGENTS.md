@@ -535,17 +535,24 @@ runs d3-hierarchy's treemap as mermaid's renderer configures it, and `TreemapTes
 `tests/SplashTheMusical.Conformance` holds every rectangle to it within 0.01.
 
 `src/SplashTheMusical.Layout/Cose` ports cytoscape-cose-bilkent 4.1.0 with cose-base 1.0.3 and layout-base 1.0.2, the
-layout mindmap gets by default, on graphs without compound nodes. `CoseLayout.Run` takes `CoseInputNode`s, edges as
-index pairs, `CoseOptions`, whose `Mermaid` is what mermaid passes, and a `CoseRandom`, and returns each node's centre.
-`CoseGraph.cs` holds layout-base's graph model and `CoseGeometry` its `IGeometry` functions. A `CoseRandom` holds
-layout-base's `RandomSeed.seed`, which a layout moves on and mermaid never resets, and the stand-in for `Math.random`,
-which cose-base calls when it puts back a pruned tree node. With tiling on, a graph with two or more nodes without
-edges throws `NotSupportedException`, because cose-base tiles them in a compound node. The arithmetic keeps the
-JavaScript's order, and `Math.sin`, `Math.cos`, `Math.log` and `Math.pow` go through `JsMath`, whose `Pow` keeps
-V8's change to fdlibm's last step. `mise run cose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Cose` with
-`tools/oracle/cose-fixture.mjs`, which runs cytoscape-cose-bilkent headless as mermaid configures it. `CoseLayoutTests`
-holds every position to it within 0.01, with the seed each layout ends on and its `Math.random` calls, and
-`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits.
+layout mindmap gets by default. `CoseLayout.Run` takes `CoseInputNode`s, each with its `Parent`, `Padding` and `Id`,
+edges as index pairs, `CoseOptions`, whose `Mermaid` is what mermaid passes, and a `CoseRandom`, and returns each
+node's centre. `CoseGraph.cs` holds layout-base's graph model with its compound nodes, `CoseGeometry` its `IGeometry`
+functions and `CoseTiling` cose-base's tiling of nodes without edges, whose groups go in JavaScript's key order of
+their ids through `JsObject`. A `CoseRandom` holds layout-base's `RandomSeed.seed`, which a layout moves on and mermaid
+never resets, and the stand-in for `Math.random`, which cose-base calls when it puts back a pruned tree node. The
+arithmetic keeps the JavaScript's order, and `Math.sin`, `Math.cos` and `Math.log` go through `JsMath`. The cooling's
+`Math.pow` is .NET's `Math.Pow`, the platform's `pow` that Chromium 157's V8 calls, or with `CoseOptions.NodePow`
+`JsMath.Pow`, Node 22's V8, which keeps V8's change to fdlibm's last step. `CoseBilkentLayout.Execute` is mermaid's
+glue: it builds the graph from the layout data's nodes and edges by id and gives each node's position and each straight
+edge's start, middle and end on cytoscape's default 30 by 30 ellipse, and refuses parallel edges and loops, which
+cytoscape draws as curves. `mise run cose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Cose` with
+`tools/oracle/cose-fixture.mjs`, which runs cytoscape-cose-bilkent headless in Node as mermaid configures it, on
+graphs with and without compound nodes and tiled groups. `CoseLayoutTests` holds every position to it within 0.01,
+with the seed each layout ends on and its `Math.random` calls, and holds a tree of 1,000 nodes to the render deadline.
+`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits. The oracle records each mindmap's layout in
+`<name>.cose.txt`, and `CoseReplayTests` in `tests/SplashTheMusical.Conformance` holds every node position and edge
+point to it within 0.01.
 
 `src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
 `SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts

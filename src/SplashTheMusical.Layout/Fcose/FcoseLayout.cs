@@ -464,9 +464,9 @@ internal sealed partial class FcoseLayout
 				processed!.Add(nodeA);
 			}
 
-			foreach (var nodeB in nodeA.Surrounding)
+			for (var k = 0; k < nodeA.SurroundingCount; k++)
 			{
-				CalcRepulsionForce(nodeA, nodeB);
+				CalcRepulsionForce(nodeA, nodeA.Surrounding[k]);
 			}
 		}
 	}
@@ -476,7 +476,7 @@ internal sealed partial class FcoseLayout
 	private void UpdateSurrounding(CoseNode nodeA, HashSet<CoseNode> processed, HashSet<CoseNode> surrounding)
 	{
 		surrounding.Clear();
-		nodeA.Surrounding.Clear();
+		nodeA.SurroundingCount = 0;
 		var a = nodeA.Index;
 		for (var i = _startX[a] - 1; i < _finishX[a] + 2; i++)
 		{
@@ -499,7 +499,7 @@ internal sealed partial class FcoseLayout
 					if (distanceX <= _repulsionRange && distanceY <= _repulsionRange)
 					{
 						surrounding.Add(nodeB);
-						nodeA.Surrounding.Add(nodeB);
+						nodeA.AddSurrounding(nodeB);
 					}
 				}
 			}

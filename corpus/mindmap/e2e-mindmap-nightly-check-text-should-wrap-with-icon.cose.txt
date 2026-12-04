@@ -1,0 +1,13 @@
+# mermaid.js cose-bilkent layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3170766345ca188e
+layout	1
+seed	1
+node	0	67.578125	34	0	0	
+node	1	150	174	0	0	
+edge	edge_0_1	0	1
+result	1
+random	
+place	0	252.2835389436084	102
+place	1	90	102
+route	edge_0_1	237.2835389436084	102	171.1417694718042	102	105	102

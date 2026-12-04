@@ -47,6 +47,7 @@ Each run writes these files to the facts folder:
 | `<name>.dagre.txt` | accepted flowchart, state, class and ER case | [Dagre files](#dagre-files) |
 | `<name>.elk.txt` | accepted case that mermaid.js lays out with ELK | [ELK files](#elk-files) |
 | `<name>.swimlane.txt` | accepted case that mermaid.js lays out with the swimlane layout | [Swimlane files](#swimlane-files) |
+| `<name>.cose.txt` | accepted case that mermaid.js lays out with cose-bilkent | [cose-bilkent files](#cose-bilkent-files) |
 | `themes.txt` | run | [Theme variables](#theme-variables) |
 | `config.txt` | run | [Default config](#default-config) |
 | `shapes.txt` | run | [Shape table](#shape-table) |
@@ -427,6 +428,39 @@ field mermaid leaves undefined is empty. Points are `x,y` pairs separated by spa
 `SwimlaneReplayTests` in `tests/SplashTheMusical.Conformance` reads the files, and refuses a node with a lane role or
 an anchor, which no mermaid 12.3.0 diagram sets.
 
+## cose-bilkent files
+
+The runner writes `<name>.cose.txt` for each accepted case whose own render runs mermaid's cose-bilkent layout, which
+at 12.3.0 is a mindmap without a `layout` of its own. The file records every layout of
+`src/rendering-util/layout-algorithms/cose-bilkent`, in call order.
+
+`hookCose` in `dumps.mjs` finds `createCytoscapeInstance`'s `cy.layout(layoutConfig).run()` and
+`executeCoseBilkentLayout`'s `Layout completed` message in `mermaid.min.js`, and calls the recorder before and after
+the run and with the positioned nodes and edges the layout returns. The run fails when one of them is not found exactly
+once. It also adds each copy of layout-base's `RandomSeed` in the bundle to `globalThis.__oracleRandomSeeds`, and the
+run fails when it finds none. While the layout runs, the recorder wraps the page's `Math.random` and keeps what it
+returns.
+
+The file has the same header as a facts file, with `# mermaid.js cose-bilkent layouts. Refresh with: mise run oracle`
+as its first line. Its lines are not sorted, and its escapes and numbers are written as in a
+[dagre file](#dagre-files). A field mermaid leaves undefined is empty.
+
+| Line | Fields |
+|---|---|
+| `layout` | the call's number, from 1 |
+| `seed` | `RandomSeed.seed` of each copy of layout-base the page has loaded, separated by spaces |
+| `node` | id, the width and height of `layoutDimensions`, the x and y of the node's position, and `parent` for a compound node. One per node in cytoscape's order |
+| `edge` | id, source id, target id. One per edge in cytoscape's order |
+| `result` | `RandomSeed.seed` of each copy once the layout ends |
+| `random` | the numbers `Math.random` returned during the layout, separated by spaces |
+| `place` | id, x, y. One per node, as `extractPositionedNodes` gives them |
+| `route` | edge id, then the `startX`, `startY`, `midX`, `midY`, `endX` and `endY` of cytoscape's `rscratch`, as `extractPositionedEdges` gives them |
+
+`CoseReplayTests` in `tests/SplashTheMusical.Conformance` lays out each recording with `CoseBilkentLayout` from the
+copy of the seed that moved, or the first, and the recorded `Math.random` numbers, and holds every place and route to
+it within 0.01. Chromium's `Math.pow` is the platform's `pow`, not Node's, so the port's cooling uses .NET's
+`Math.Pow` there.
+
 ## ELK probe
 
 ```bash
@@ -778,19 +812,23 @@ chained.
 
 ## cose-bilkent layouts
 
-`tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs
-without compound nodes, and `math.txt` holds V8's `Math.log` and `Math.pow` of the arguments cose-base's cooling gives
+`tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs,
+and `math.txt` holds V8's `Math.log` and `Math.pow` of the arguments cose-base's cooling gives
 them and of a seeded sample. `mise run cose-fixture` writes both with `cose-fixture.mjs`, which runs in Node. It builds
 a headless cytoscape with the style, the node sizes and the `layoutConfig` of mermaid's `createCytoscapeInstance`, and
 fails when the cose-bilkent chunk in mermaid's dist no longer holds them. The graphs are trees, forests, graphs with
 cycles and hanging trees, several components, dense graphs, self loops and repeated edges, and graphs of up to 1,100
-nodes, with mindmap-like, uniform, small and wide node sizes. A graph has at most one node without edges, because
-cose-base tiles two or more in a compound node. Most cases use mermaid's options; a few set `quality` to `default` or
+nodes, with mindmap-like, uniform, small and wide node sizes. Other graphs nest nodes in compound nodes through
+cytoscape's `parent`, with ids that are array indexes in a shuffled order, edges to compound nodes, and compound nodes
+whose members have no edges, and others have several nodes without edges, so cose-base's tiling runs. One case of
+nodes without width makes cose-base throw. Most cases use mermaid's options; a few set `quality` to `default` or
 `draft`, or `randomize` to false with random start positions. Before each layout the script sets layout-base's
 `RandomSeed.seed`, which mermaid leaves to grow over a page, and puts mulberry32 of the case's random seed in the place
 of `Math.random`, which cose-base calls when it places a pruned tree node. `CoseLayoutTests` holds the port in
 `src/SplashTheMusical.Layout/Cose` to every position within 0.01, to the seed the layout ends with and to the number of
-`Math.random` calls, and `JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to every result's bits.
+`Math.random` calls, and `JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to every result's bits. Node's V8
+computes `Math.pow` otherwise than Chromium's in the last bit, so the tests set `CoseOptions.NodePow`, which takes
+`JsMath.Pow` in the cooling.
 
 Each line of `layouts.txt` after the three comment lines has tab-separated fields, with numbers as JavaScript's
 `String()` writes them.
@@ -798,10 +836,11 @@ Each line of `layouts.txt` after the three comment lines has tab-separated field
 | Line | Fields |
 |---|---|
 | `graph` | name, `RandomSeed.seed` at the start, the mulberry32 seed of `Math.random`, `quality`, `randomize` |
-| `node` | width, height, and the x and y of the centre cytoscape starts the node at, one line per node in order |
+| `node` | width, height, the x and y of the centre cytoscape starts the node at, which for a compound node is the centre of its children, the index of its parent or -1, `parseInt` of its `padding` style, and its id. One line per node in order |
 | `edge` | the indexes of the source and the target, one line per edge in order |
 | `result` | `RandomSeed.seed` at the end, the number of `Math.random` calls |
-| `at` | the x and y of the node's position once the layout ends, one line per node in order |
+| `error` | the message cose-bilkent throws, in place of the `result` and `at` lines |
+| `at` | the x and y of the node's position once the layout ends, and `parent` for a compound node, whose position cytoscape takes from its children. One line per node in order |
 
 Each line of `math.txt` is `log`, the argument and the result, or `pow`, the base, the exponent and the result, with the
 result written as the 16 hexadecimal digits of its bits.

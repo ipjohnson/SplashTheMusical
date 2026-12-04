@@ -1,0 +1,71 @@
+using AwesomeAssertions;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Journey;
+using SplashTheMusical.Tests.Generation;
+
+namespace SplashTheMusical.Tests.Diagrams;
+
+/// <summary>
+/// The journey parser rents its text, tokens and lists from the array pool, keeps one string for equal scores and
+/// people, and gives the title and the accessibility text of their last statements once the parse succeeds, so a
+/// parse allocates only the document it returns.
+/// <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to no Regex.
+/// </summary>
+public class JourneyAllocationTests
+{
+	private const string Source =
+		"journey\n  title Day\n  title My working day\n  accTitle: Day\n  accDescr: The steps\n  section Go to work\n  Make tea: 5: Me\n"
+		+ "  Do work #35; : 1: Me, Cat\n  section Go home\n  Sit down: 5:\n  Rest: 5\n";
+
+	private static object? Sink;
+
+	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
+	[Test]
+	[NotInParallel]
+	public void ParsingAllocatesOnlyTheModel()
+	{
+		var context = new DiagramParseContext("journey", 0, ResourceLimits.Default, []);
+		JourneyDocument? parsed = null;
+		var parse = Allocations.Measure(() => parsed = JourneyParser.Parse(Source, context));
+		var model = Allocations.Measure(() => Sink = Model());
+
+		DocumentDump.Lines(parsed!).Should().Equal(DocumentDump.Lines((JourneyDocument)Sink!));
+		context.Diagnostics.Should().BeEmpty();
+		parse.Should().Be(model);
+	}
+
+	/// <summary>The document <see cref="Source"/> parses to, built with the strings and lists the parser makes.</summary>
+	private static JourneyDocument Model()
+	{
+		var document = new JourneyDocument
+		{
+			DiagramTitle = Copy("My working day"),
+			AccessibilityTitle = Copy("Day"),
+			AccessibilityDescription = Copy("The steps"),
+		};
+		var five = Copy("5");
+		var me = Copy("Me");
+		var tea = new JourneyTask(Copy("Make tea"), five);
+		ReadOnlySpan<string> teaPeople = [me];
+		tea.People.AddRange(teaPeople);
+		var work = new JourneyTask(Copy("Do work #35; "), Copy("1"));
+		ReadOnlySpan<string> workPeople = [me, Copy("Cat")];
+		work.People.AddRange(workPeople);
+		var sit = new JourneyTask(Copy("Sit down"), five);
+		ReadOnlySpan<string> sitPeople = [""];
+		sit.People.AddRange(sitPeople);
+		ReadOnlySpan<JourneyStatement> statements =
+		[
+			new JourneySection(Copy("Go to work")),
+			tea,
+			work,
+			new JourneySection(Copy("Go home")),
+			sit,
+			new JourneyTask(Copy("Rest"), five),
+		];
+		document.Statements.AddRange(statements);
+		return document;
+	}
+
+	private static string Copy(string text) => new(text.AsSpan());
+}

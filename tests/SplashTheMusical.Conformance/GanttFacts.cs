@@ -199,7 +199,7 @@ internal static class GanttFacts
 	/// The extractor's <c>decode</c>, which turns only a <c>br</c> start tag into a space before it sets the text as
 	/// HTML. The HTML parser reads an end tag <c>&lt;/br&gt;</c> as an empty <c>br</c> element, which adds no text.
 	/// </summary>
-	private static string Decode(string text)
+	internal static string Decode(string text)
 	{
 		var at = text.IndexOf("</br", StringComparison.OrdinalIgnoreCase);
 		while (at >= 0)

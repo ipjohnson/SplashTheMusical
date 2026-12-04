@@ -31,10 +31,21 @@ internal sealed class CoseNode
 	public int StartY;
 	public int FinishY;
 
-	public CoseNode(int index) => Index = index;
+	/// <summary>The marks of the layout's surrounding updates that last saw the node.</summary>
+	public int ProcessedMark;
+	public int SurroundingMark;
+
+	public CoseNode(int index, string? id = null)
+	{
+		Index = index;
+		Id = id;
+	}
 
 	/// <summary>The node's place in the layout's input, or -1 for a node the layout made.</summary>
 	public int Index { get; }
+
+	/// <summary>The node's <c>id</c>: cytoscape's id, a dummy compound's, or <c>null</c> for the root's node.</summary>
+	public string? Id { get; }
 
 	/// <summary>The incident edges in the order they were added, <c>edges</c>.</summary>
 	public List<CoseEdge> Edges { get; } = [];
@@ -56,13 +67,27 @@ internal sealed class CoseNode
 	public int InclusionTreeDepth { get; set; } = int.MaxValue;
 
 	/// <summary><c>noOfChildren</c>, the weight of the node in the forces.</summary>
-	public double NoOfChildren { get; set; }
+	public double NoOfChildren;
 
 	/// <summary>layout-base 2.0.1's <c>nodeRepulsion</c>, which cytoscape-fcose's layout reads. cose-bilkent's does not.</summary>
 	public double NodeRepulsion { get; set; } = 4500;
 
 	/// <summary>The nodes whose repulsion the node computes, <c>surrounding</c>.</summary>
-	public List<CoseNode> Surrounding { get; } = [];
+	public CoseNode[] Surrounding = [];
+
+	/// <summary>The count of nodes at the start of <see cref="Surrounding"/> that are the node's surrounding.</summary>
+	public int SurroundingCount;
+
+	/// <summary>Adds a node after the others of <see cref="Surrounding"/>.</summary>
+	public void AddSurrounding(CoseNode node)
+	{
+		if (SurroundingCount == Surrounding.Length)
+		{
+			Array.Resize(ref Surrounding, Math.Max(8, SurroundingCount * 2));
+		}
+
+		Surrounding[SurroundingCount++] = node;
+	}
 
 	public double CenterX => X + Width / 2;
 
@@ -534,7 +559,9 @@ internal sealed class CoseGraphManager
 
 	public CoseGraphManager()
 	{
-		Root = new CoseGraph(this, new CoseNode(-1));
+		var rootNode = new CoseNode(-1);
+		Root = new CoseGraph(this, rootNode);
+		rootNode.Child = Root;
 		Graphs.Add(Root);
 	}
 
@@ -594,6 +621,40 @@ internal sealed class CoseGraphManager
 		}
 
 		AllNodesToApplyGravitation = nodes;
+	}
+
+	/// <summary>Adds an empty graph after the others as the child graph of <paramref name="parent"/>.</summary>
+	public CoseGraph AddGraph(CoseNode parent)
+	{
+		if (parent.Child is not null)
+		{
+			throw new InvalidOperationException("The node already has a child graph.");
+		}
+
+		var graph = new CoseGraph(this, parent);
+		Graphs.Add(graph);
+		parent.Child = graph;
+		return graph;
+	}
+
+	/// <summary>
+	/// <c>remove</c> of a graph: removes its edges, then its nodes with their inter-graph edges, then the graph. The
+	/// parent node keeps the graph as its child.
+	/// </summary>
+	public void RemoveGraph(CoseGraph graph)
+	{
+		foreach (var edge in graph.Edges.ToArray())
+		{
+			graph.Remove(edge);
+		}
+
+		foreach (var node in graph.Nodes.ToArray())
+		{
+			graph.Remove(node);
+		}
+
+		Graphs.Remove(graph);
+		graph.Parent = null;
 	}
 
 	/// <summary>Adds an edge: to the graph that owns both ends, or as an inter-graph edge.</summary>

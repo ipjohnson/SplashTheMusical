@@ -419,6 +419,11 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Timeline` ports `packages/mermaid/src/diagrams/timeline`: the lexer and grammar of
 `parser/timeline.jison` and the actions of `timelineDb.js`.
+`src/SplashTheMusical/Diagrams/Journey` ports `packages/mermaid/src/diagrams/user-journey`: the lexer and grammar of
+`parser/journey.jison` and the actions of `journeyDb.js`.
+`src/SplashTheMusical/Diagrams/Agentflow` ports `packages/mermaid/src/diagrams/agentflow`: the lexer and grammar of
+`parser/agentflow.jison`, the text rewrite of `parser/agentflowParser.ts`, the actions, `stripLineTrailingCommas` and
+`stripPrototypeKeys` of `agentflowDb.ts`, and the shape aliases of `shapes.ts`.
 `src/SplashTheMusical/Diagrams/Sankey` ports `packages/mermaid/src/diagrams/sankey`: the lexer and grammar of
 `parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
 `src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` and `SankeyRenderer.cs` port `draw` of
@@ -434,6 +439,8 @@ and its value converter, and `populate` of `packages/mermaid/src/diagrams/treema
 `utils.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Kanban` ports `packages/mermaid/src/diagrams/kanban`: the lexer and grammar of
+`parser/kanban.jison`, and `addNode`, `getSection`, `decorateNode`, `getType` and `getData` of `kanbanDb.ts`.
 `src/SplashTheMusical/Diagrams/Architecture` ports `packages/parser/src/language/architecture`: the grammar of
 `architecture.langium` and `arch.langium` and the value converter, the checks of
 `packages/mermaid/src/diagrams/architecture/architectureDb.ts`, and the element ids `architectureRenderer.ts` gives
@@ -658,7 +665,11 @@ THIS SOFTWARE.
 [cytoscape/cytoscape.js-cose-bilkent](https://github.com/cytoscape/cytoscape.js-cose-bilkent) 4.1.0, the `CoSELayout`,
 `CoSENode` and constants of [iVis-at-Bilkent/cose-base](https://github.com/iVis-at-Bilkent/cose-base) 1.0.3, and the
 graph model, `Layout`, `FDLayout`, `IGeometry` and `RandomSeed` of
-[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2.
+[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2. `CoseBilkentLayout` there ports
+the end points of a straight edge, `intersectLineEllipse` and `shortenIntersection`, of
+[cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.35.0, which carries the same MIT License with the
+notice `Copyright (c) 2016-2025, The Cytoscape Consortium.`, and mermaid's cose-bilkent layout, under mermaid's notice
+above.
 
 ```
 Copyright (c) 2016-2018, The Cytoscape Consortium.
