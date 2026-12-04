@@ -74,7 +74,7 @@ internal static partial class ShapeDrawings
 			};
 		}
 
-		return Finish(element, label, LabelHelperTranslate(label), ShapeIntersect.Rect);
+		return Finish(element, label, LabelHelperTranslate(label, node.CenterLabel), ShapeIntersect.Rect);
 	}
 
 	public static ShapeGeometry SquareRect(ShapeNode node)

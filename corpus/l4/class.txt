@@ -315,7 +315,7 @@ class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-theme	pass
 class/e2e-class-diagram-visual-check-neutral-theme	fail
 class/fuzz-00e7de886c1cdc10	fail
 class/fuzz-019339636c9d2c78	pass
-class/fuzz-115741e3e18acb8d	fail
+class/fuzz-115741e3e18acb8d	pass
 class/fuzz-123fb30a7756c89b	fail
 class/fuzz-152ad74f46b40f20	pass
 class/fuzz-15e95ad6eed81d46	fail
@@ -332,7 +332,7 @@ class/fuzz-5af21efbc43b06bc	fail
 class/fuzz-65ae97014bbd3f29	fail
 class/fuzz-667f8d9fa2db3605	pass
 class/fuzz-675600aab11f528a	pass
-class/fuzz-6e9ce76ea2fddc7a	fail
+class/fuzz-6e9ce76ea2fddc7a	pass
 class/fuzz-6f220ee96d5de966	fail
 class/fuzz-741df04e5d01b413	fail
 class/fuzz-76fdb31d9e8f7429	pass
