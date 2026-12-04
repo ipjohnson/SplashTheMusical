@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Parsing;
 
@@ -181,6 +182,11 @@ internal static class PreambleParser
 
 		document.DisplayMode = StringIfTruthy(value["displayMode"]);
 		document.Title = StringIfTruthy(value["title"]);
+		if (value["animation"] is { Kind: not MermaidValueKind.Null } animation)
+		{
+			document.FrontMatterAnimation = animation;
+		}
+
 		var config = value["config"];
 		if (config is not null && IsTruthy(config))
 		{
@@ -200,6 +206,151 @@ internal static class PreambleParser
 
 		return true;
 	}
+
+	/// <summary>
+	/// The <c>animation</c> value of the front matter of <paramref name="source"/>, read again with the place of each of
+	/// its nodes, or <c>null</c> when the front matter has none. <see cref="TryParse"/> reads the front matter without
+	/// places, so only a document with an animation pays for them.
+	/// </summary>
+	internal static (MermaidValue Value, YamlSpan Span, YamlSpans Spans)? ReadAnimation(
+		ReadOnlySpan<char> source,
+		ResourceLimits limits,
+		Checkpoint checkpoint = default)
+	{
+		if (ReadWithSpans(source, limits, checkpoint) is not { } front)
+		{
+			return null;
+		}
+
+		var index = front.Root.IndexOfKey("animation");
+		return index < 0 ? null : (front.Root.EntryAt(index).Value, front.Spans.Value(front.Root, index), front.Spans);
+	}
+
+	/// <summary>
+	/// <paramref name="source"/> with the <c>animation</c> entry of its front matter replaced by <c>animation:</c> and
+	/// <paramref name="block"/>. The entry's lines are replaced and every other line is kept, the blank and comment lines
+	/// after the entry too. When an entry of the front matter does not start a line of its own, the front matter is
+	/// written again from its values. A source without the entry is returned as it is.
+	/// </summary>
+	internal static string ReplaceAnimation(ReadOnlySpan<char> source, MermaidValue block, ResourceLimits limits, Checkpoint checkpoint = default)
+	{
+		if (ReadWithSpans(source, limits, checkpoint) is not { } front)
+		{
+			return source.ToString();
+		}
+
+		var (root, spans, indentLength, yamlStart, yamlEnd) = front;
+		var index = root.IndexOfKey("animation");
+		if (index < 0)
+		{
+			return source.ToString();
+		}
+
+		var indent = source[..indentLength].ToString();
+		var entry = new StringBuilder();
+		PreambleWriter.WriteAnimation(entry, block);
+		var key = spans.Key(root, index);
+		var last = index + 1 == root.Entries.Count;
+		var next = last ? default : spans.Key(root, index + 1);
+		if (key.Column == indentLength + 1 && (last || (next.Line > key.Line && next.Column == indentLength + 1)))
+		{
+			var start = LineStart(source, key.Line);
+			var end = last ? yamlEnd + 1 : LineStart(source, next.Line);
+			end = KeepTrailingLines(source, start, end);
+			return string.Concat(source[..start], Indented(entry, indent), source[end..]);
+		}
+
+		var yaml = new StringBuilder();
+		for (var i = 0; i < root.Entries.Count; i++)
+		{
+			var (name, value) = root.EntryAt(i);
+			if (i == index)
+			{
+				yaml.Append(entry);
+			}
+			else
+			{
+				PreambleWriter.WriteEntry(yaml, name, value);
+			}
+		}
+
+		return string.Concat(source[..yamlStart], Indented(yaml, indent), source[(yamlEnd + 1)..]);
+	}
+
+	/// <summary>The front matter's root mapping read with the place of each node, and where its YAML is, or <c>null</c>.</summary>
+	private static FrontMatterSpans? ReadWithSpans(ReadOnlySpan<char> source, ResourceLimits limits, Checkpoint checkpoint)
+	{
+		if (!MatchFrontMatter(source, out var indentLength, out var yamlStart, out var yamlEnd, out _))
+		{
+			return null;
+		}
+
+		var cursor = new SourceCursor(source);
+		cursor.Advance(yamlStart);
+		var spans = new YamlSpans(indentLength);
+		var yaml = source[yamlStart..yamlEnd];
+		var root = indentLength == 0
+			? YamlReader.Read(yaml, [], limits, cursor.Line, checkpoint: checkpoint, spans: spans)
+			: YamlReader.Read(Unindent(yaml, source[..indentLength]), [], limits, cursor.Line, checkpoint: checkpoint, spans: spans);
+		return root is { Kind: MermaidValueKind.Mapping } ? new FrontMatterSpans(root, spans, indentLength, yamlStart, yamlEnd) : null;
+	}
+
+	/// <summary>The offset of 1-based line <paramref name="line"/>, with line breaks counted as <see cref="SourceCursor"/> counts them.</summary>
+	private static int LineStart(ReadOnlySpan<char> source, int line)
+	{
+		var offset = 0;
+		for (var current = 1; current < line && offset < source.Length; offset++)
+		{
+			if (source[offset] == '\n' || (source[offset] == '\r' && (offset + 1 >= source.Length || source[offset + 1] != '\n')))
+			{
+				current++;
+			}
+		}
+
+		return offset;
+	}
+
+	/// <summary>
+	/// The end of the lines from <paramref name="start"/> to <paramref name="end"/> without the blank and comment lines
+	/// they end with.
+	/// </summary>
+	private static int KeepTrailingLines(ReadOnlySpan<char> source, int start, int end)
+	{
+		var kept = end;
+		var lineStart = start;
+		while (lineStart < end)
+		{
+			var lineEnd = lineStart;
+			while (lineEnd < end && source[lineEnd] != '\n')
+			{
+				lineEnd++;
+			}
+
+			var text = source[lineStart..lineEnd].Trim(" \t\r");
+			if (!text.IsEmpty && text[0] != '#')
+			{
+				kept = Math.Min(end, lineEnd + 1);
+			}
+
+			lineStart = lineEnd + 1;
+		}
+
+		return kept;
+	}
+
+	/// <summary>Each line of <paramref name="text"/> with <paramref name="indent"/> before it.</summary>
+	private static string Indented(StringBuilder text, string indent)
+	{
+		if (indent.Length == 0)
+		{
+			return text.ToString();
+		}
+
+		var lines = text.ToString().Split('\n');
+		return string.Join('\n', lines.Select((line, i) => i == lines.Length - 1 && line.Length == 0 ? line : indent + line));
+	}
+
+	private sealed record FrontMatterSpans(MermaidValue Root, YamlSpans Spans, int IndentLength, int YamlStart, int YamlEnd);
 
 	/// <summary>The body with <paramref name="indent"/> taken off each line that starts with it, as mermaid.js does.</summary>
 	private static string Unindent(ReadOnlySpan<char> yaml, ReadOnlySpan<char> indent)

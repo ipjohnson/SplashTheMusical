@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 94ae8e588a76264b
+box	cause	Line break	-73.933	369.792	80.047	37.816
+box	cause	Safe	-58.549	514.073	72.922	21.016
+box	cause	Ünïcödé 日本語 😀	-212.246	-20.915	178.444	26
+box	cause	Ünïcödé 日本語 😀 / a b c	-153.399	242.652	34.673	17
+box	head	"Effect" & bold	0	430.4	199.819	139.2
+canvas	-232.246	-40.915	452.065	630.515
+font	Apple Color Emoji	2
+font	Liberation Sans	102
+font	蘋方-簡	6

@@ -1,0 +1,837 @@
+namespace SplashTheMusical.Animations;
+
+/// <summary>
+/// The basic syntax: a preset or a list of steps, expanded into the tracks and marks of the advanced syntax, which the
+/// rest of the reader reads as it reads the block's own.
+/// </summary>
+internal sealed partial class AnimationReader
+{
+	private static readonly string[] ActionNames = ["show", "hide", "highlight", "travel", "flow"];
+	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
+
+	/// <summary>The speed of <c>flow</c>'s dashes in diagram units a second: mermaid's <c>edge-animation-fast</c> moves them 900 in 20 s.</summary>
+	private const double FlowSpeed = 45;
+
+	private const double FlowDash = 9;
+	private const double FlowGap = 5;
+
+	/// <summary>The scale a <c>highlight</c> pulses a node to.</summary>
+	private const double PulsePeak = 1.12;
+
+	/// <summary>The scale a <c>highlight</c> keeps a node at until the next step begins.</summary>
+	private const double PulseHeld = 1.06;
+
+	private enum ActionKind
+	{
+		Show,
+		Hide,
+		Highlight,
+		Travel,
+		Flow,
+	}
+
+	/// <summary>
+	/// The block of tracks and marks a block that is a map or a preset name expands to, or <c>null</c> when it has no
+	/// preset and no steps or the diagram has no natural order. Its options are the ones the reader read: a valid
+	/// duration, loop and hold.
+	/// </summary>
+	private MermaidValue? ExpandBlock(Node root)
+	{
+		if (!_scope.Animated || _order is null)
+		{
+			return null;
+		}
+
+		Expansion? expansion;
+		BlockParts? parts = null;
+		if (root.Value.Kind == MermaidValueKind.String && Presets.Contains(root.Value.String))
+		{
+			expansion = ExpandPreset(root, root.Value.String, null);
+		}
+		else if (root.Value.Kind == MermaidValueKind.Mapping)
+		{
+			parts = ReadOptions(root);
+			expansion = ExpandBasic(parts);
+		}
+		else
+		{
+			return null;
+		}
+
+		if (expansion is null)
+		{
+			return null;
+		}
+
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+		if (_duration is { } duration)
+		{
+			entries["duration"] = Time(duration);
+		}
+
+		if (_loop)
+		{
+			entries["loop"] = MermaidValue.True;
+		}
+
+		if (_hold is not null || _stepDuration is not null)
+		{
+			entries["hold"] = Time(Hold);
+		}
+
+		var tracks = Kept(expansion.Tracks, parts?.Tracks).Select(t => t.Node.Value).ToList();
+		if (parts?.Tracks is { } own)
+		{
+			tracks.AddRange(own.Value.Items);
+		}
+
+		if (tracks.Count > 0)
+		{
+			entries["tracks"] = MermaidValue.FromItems(tracks);
+		}
+
+		var marks = parts?.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : expansion.Marks.Select(m => m.Value).ToList();
+		if (marks.Count > 0)
+		{
+			entries["marks"] = MermaidValue.FromItems(marks);
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	/// <summary>The expansion of the block's preset or steps, or <c>null</c> when it has neither or its preset is not one.</summary>
+	private Expansion? ExpandBasic(BlockParts parts)
+	{
+		if (parts.Preset is { } preset)
+		{
+			if (preset.Value.Kind == MermaidValueKind.String && Presets.Contains(preset.Value.String))
+			{
+				return ExpandPreset(preset, preset.Value.String, parts.Options);
+			}
+
+			Report(
+				AnimationProblemCode.InvalidValue,
+				preset,
+				$"{Describe(preset.Value)} is not a preset: write build, trace, flow or pulse",
+				Scalar(preset.Value) is { } text ? Suggestions.Closest(text, Presets) : null);
+			return null;
+		}
+
+		return parts.Steps is { } steps ? Generate(ReadSteps(steps)) : null;
+	}
+
+	/// <summary>
+	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
+	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>.
+	/// </summary>
+	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
+	{
+		if (!_scope.Animated || _order is null)
+		{
+			Report(
+				AnimationProblemCode.OptionNotApplicable,
+				node,
+				$"the {_scope.TypeName} diagram has no natural order yet, so the preset '{name}' animates nothing: remove it, or write tracks");
+			return new Expansion([], []);
+		}
+
+		options ??= [];
+		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
+		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
+		var from = options.TryGetValue("from", out var fromNode) ? ReadFrom(fromNode, name, path is not null) : null;
+		var order = _order(from);
+		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
+
+		var steps = new List<StepDraft>();
+		void Step(ActionKind kind, IEnumerable<ScopeElement> elements)
+		{
+			var targets = Targets(elements.Where(Keep));
+			if (targets.Count > 0)
+			{
+				steps.Add(new StepDraft(node, null, null, [new ActionDraft(kind, node, targets)]));
+			}
+		}
+
+		var nodesOfPath = path is not null && path[0].Element.Kind != AnimationElementKind.Participant;
+		switch (name)
+		{
+			case "build" when path is not null:
+				var shown = new HashSet<string>(StringComparer.Ordinal);
+				if (nodesOfPath)
+				{
+					shown.Add(path[0].Element.Id);
+					Step(ActionKind.Show, [path[0]]);
+				}
+
+				foreach (var (_, to, edges) in Pairs(path))
+				{
+					Step(ActionKind.Show, nodesOfPath && shown.Add(to.Element.Id) ? [to, .. edges] : edges);
+				}
+
+				break;
+			case "build":
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					Step(ActionKind.Show, position);
+				}
+
+				break;
+			case "trace" when path is not null:
+				foreach (var (_, _, edges) in Pairs(path))
+				{
+					Step(ActionKind.Travel, edges);
+				}
+
+				break;
+			case "trace":
+				var traced = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var edge in order.Edges)
+				{
+					_checkpoint.Check();
+					if (traced.Add(TargetOf(edge)))
+					{
+						Step(ActionKind.Travel, [edge]);
+					}
+				}
+
+				break;
+			case "flow":
+				Step(ActionKind.Flow, path is not null ? Pairs(path).SelectMany(p => p.Edges) : order.Edges);
+				break;
+			case "pulse" when path is not null && nodesOfPath:
+				foreach (var element in path)
+				{
+					Step(ActionKind.Highlight, [element]);
+				}
+
+				break;
+			case "pulse" when path is not null:
+				foreach (var (_, _, edges) in Pairs(path))
+				{
+					Step(ActionKind.Highlight, edges);
+				}
+
+				break;
+			default:
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					Step(ActionKind.Highlight, position.Where(e => e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Message));
+				}
+
+				break;
+		}
+
+		return Generate(steps);
+	}
+
+	/// <summary>The edges and messages from each node of <paramref name="path"/> to the next, in document order. A pair without one is reported and left out.</summary>
+	private List<(ScopeElement From, ScopeElement To, List<ScopeElement> Edges)> Pairs(List<ScopeElement> path)
+	{
+		var pairs = new List<(ScopeElement, ScopeElement, List<ScopeElement>)>();
+		for (var i = 0; i + 1 < path.Count; i++)
+		{
+			var from = path[i];
+			var to = path[i + 1];
+			var edges = _scope.Elements
+				.Where(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == from.SourceId && e.To == to.SourceId)
+				.ToList();
+			if (edges.Count > 0)
+			{
+				pairs.Add((from, to, edges));
+			}
+		}
+
+		return pairs;
+	}
+
+	/// <summary>The targets of <paramref name="elements"/>, each once, with the elements each names.</summary>
+	private List<TargetDraft> Targets(IEnumerable<ScopeElement> elements)
+	{
+		var targets = new List<TargetDraft>();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var element in elements)
+		{
+			var target = TargetOf(element);
+			var found = new List<ScopeElement>();
+			if (seen.Add(target) && _scope.Resolve(target, found, out _) is null)
+			{
+				targets.Add(new TargetDraft(target, found));
+			}
+		}
+
+		return targets;
+	}
+
+	/// <summary>The target that names <paramref name="element"/>: its source id, <c>msg:&lt;n&gt;</c>, or <c>A--&gt;B</c> for an edge without an id.</summary>
+	private static string TargetOf(ScopeElement element) =>
+		element.SourceId
+		?? (element.Element.Kind == AnimationElementKind.Message ? element.Element.Id : $"{element.From}-->{element.To}");
+
+	/// <summary>The elements <c>only</c> names, or <c>null</c> when it names none.</summary>
+	private HashSet<AnimationElement>? ReadOnly(Node node)
+	{
+		var elements = new HashSet<AnimationElement>();
+		foreach (var target in ReadTargets(node, "only", null))
+		{
+			elements.UnionWith(target.Elements.Select(e => e.Element));
+		}
+
+		return elements.Count > 0 ? elements : null;
+	}
+
+	/// <summary>The nodes of <c>path</c>, or <c>null</c> when it is not a route of two known nodes or more.</summary>
+	private List<ScopeElement>? ReadPath(Node node)
+	{
+		if (node.Value.Kind != MermaidValueKind.Sequence || node.Value.Items.Count < 2)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a route: write path: and a list of two node ids or more, such as [Client, API]");
+			return null;
+		}
+
+		var path = new List<ScopeElement>();
+		var valid = true;
+		for (var i = 0; i < node.Value.Items.Count; i++)
+		{
+			var item = Item(node, i);
+			if (NodeOf(item) is { } element)
+			{
+				path.Add(element);
+			}
+			else
+			{
+				valid = false;
+			}
+		}
+
+		if (!valid)
+		{
+			return null;
+		}
+
+		var participants = path.Count(e => e.Element.Kind == AnimationElementKind.Participant);
+		for (var i = 0; i + 1 < path.Count; i++)
+		{
+			var from = path[i].SourceId;
+			var to = path[i + 1].SourceId;
+			if (!_scope.Elements.Any(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == from && e.To == to))
+			{
+				Report(
+					AnimationProblemCode.UnknownTarget,
+					Item(node, i + 1),
+					$"no {(participants > 0 ? "message" : "edge")} of the {_scope.TypeName} goes from '{from}' to '{to}': write a route whose consecutive nodes an edge joins");
+			}
+		}
+
+		return path;
+	}
+
+	/// <summary>The node <c>from</c> names, or <c>null</c> when it names none or does not apply to the preset.</summary>
+	private string? ReadFrom(Node node, string preset, bool hasPath)
+	{
+		string? message = preset switch
+		{
+			"trace" => "trace takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
+			"flow" => "flow runs every edge in one step, so 'from' does not apply: remove it, or use path or only",
+			_ when hasPath => "path gives the order, so 'from' does not apply: remove it, or start the path at that node",
+			_ => null,
+		};
+		if (message is not null)
+		{
+			Report(AnimationProblemCode.OptionNotApplicable, node, message, onKey: true);
+			return null;
+		}
+
+		return NodeOf(node) is { Element.Kind: AnimationElementKind.Node } element ? element.SourceId : null;
+	}
+
+	/// <summary>The node, group or participant whose source id <paramref name="node"/> is, or <c>null</c> with a problem.</summary>
+	private ScopeElement? NodeOf(Node node)
+	{
+		var id = Scalar(node.Value);
+		if (id is not null && _scope.Find(id) is { Element.Kind: AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant } element)
+		{
+			return element;
+		}
+
+		var ids = _scope.Elements
+			.Where(e => e.SourceId is not null && e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant)
+			.Select(e => e.SourceId!);
+		Report(
+			AnimationProblemCode.UnknownTarget,
+			node,
+			$"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id of a node or participant",
+			id is null ? null : Suggestions.Closest(id, ids));
+		return null;
+	}
+
+	private List<StepDraft> ReadSteps(Node list)
+	{
+		var steps = new List<StepDraft>();
+		if (list.Value.Kind != MermaidValueKind.Sequence)
+		{
+			Report(AnimationProblemCode.InvalidValue, list, "write steps: and a list of steps, each with show, hide, highlight, travel or flow");
+			return steps;
+		}
+
+		for (var i = 0; i < list.Value.Items.Count; i++)
+		{
+			_checkpoint.Check();
+			var item = Item(list, i);
+			if (item.Value.Kind != MermaidValueKind.Mapping)
+			{
+				Report(AnimationProblemCode.InvalidValue, item, $"a step is a map of actions, such as - show: [A], not a {Kind(item.Value)}");
+				continue;
+			}
+
+			TimeSpan? duration = null;
+			string? label = null;
+			var actions = new List<ActionDraft>();
+			var acts = false;
+			foreach (var (key, node) in Entries(item))
+			{
+				var action = Array.IndexOf(ActionNames, key);
+				if (action >= 0)
+				{
+					acts = true;
+					var targets = ReadTargets(node, key, (ActionKind)action);
+					if (targets.Count > 0)
+					{
+						actions.Add(new ActionDraft((ActionKind)action, node, targets));
+					}
+				}
+				else if (key == "duration")
+				{
+					duration = ReadDuration(node);
+				}
+				else if (key == "label")
+				{
+					if (Scalar(node.Value) is { } text)
+					{
+						label = text;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a label: write the step's caption as text");
+					}
+				}
+				else
+				{
+					Report(
+						AnimationProblemCode.InvalidValue,
+						node,
+						$"'{key}' is not a key of a step: write show, hide, highlight, travel, flow, label and duration",
+						Suggestions.Closest(key, StepKeys),
+						onKey: true);
+				}
+			}
+
+			if (!acts)
+			{
+				Report(AnimationProblemCode.InvalidValue, item, "the step does nothing: write show, hide, highlight, travel or flow and its targets");
+				continue;
+			}
+
+			steps.Add(new StepDraft(item, duration, label, actions));
+		}
+
+		return steps;
+	}
+
+	/// <summary>
+	/// The targets of an action or of <c>only</c>: one target or a list. A target that names nothing, or only elements
+	/// the action does not apply to, is reported and left out.
+	/// </summary>
+	private List<TargetDraft> ReadTargets(Node node, string name, ActionKind? action)
+	{
+		var items = new List<Node>();
+		if (Scalar(node.Value) is not null)
+		{
+			items.Add(node);
+		}
+		else if (node.Value.Kind == MermaidValueKind.Sequence && node.Value.Items.Count > 0)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				items.Add(Item(node, i));
+			}
+		}
+		else
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"write {name}: and a target or a list of targets, such as [A, e1]");
+			return [];
+		}
+
+		var property = action switch
+		{
+			ActionKind.Travel => AnimationProperty.Travel,
+			ActionKind.Flow => AnimationProperty.Dash,
+			_ => (AnimationProperty?)null,
+		};
+		var targets = new List<TargetDraft>();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var item in items)
+		{
+			if (Scalar(item.Value) is not { Length: > 0 } text)
+			{
+				Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a target: write a source id, class:<name>, nodes, edges, msg:<n> or A-->B");
+				continue;
+			}
+
+			if (!seen.Add(text))
+			{
+				continue;
+			}
+
+			var found = new List<ScopeElement>();
+			if (_scope.Resolve(text, found, out var suggestion) is { } message)
+			{
+				Report(AnimationProblemCode.UnknownTarget, item, message, suggestion);
+				continue;
+			}
+
+			if (property is { } taken)
+			{
+				var taking = found.Where(e => Takes(e.Element.Kind, taken)).ToList();
+				if (taking.Count == 0)
+				{
+					Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(taken, name, found[0]));
+					continue;
+				}
+
+				found = taking;
+			}
+
+			targets.Add(new TargetDraft(text, found));
+		}
+
+		return targets;
+	}
+
+	/// <summary>
+	/// The tracks and marks of <paramref name="steps"/>, which follow one another from 0. A step's tracks follow its
+	/// actions in source order, and each action's tracks follow its targets. The opacity, scale and dash of one target
+	/// are one track, at the place of its first action. Each step ends with a mark.
+	/// </summary>
+	private Expansion Generate(List<StepDraft> steps)
+	{
+		var stepDuration = _stepDuration ?? TimeSpan.FromSeconds(1);
+		var begins = new TimeSpan[steps.Count];
+		var durations = new TimeSpan[steps.Count];
+		var total = TimeSpan.Zero;
+		for (var i = 0; i < steps.Count; i++)
+		{
+			durations[i] = steps[i].Duration ?? stepDuration;
+			begins[i] = total;
+			total = Add(total, durations[i]);
+		}
+
+		// Targets that no show names are visible from the start.
+		var visible = new Dictionary<string, bool>(StringComparer.Ordinal);
+		var highlighted = new HashSet<string>[steps.Count];
+		for (var i = 0; i < steps.Count; i++)
+		{
+			highlighted[i] = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var action in steps[i].Actions)
+			{
+				foreach (var target in action.Targets)
+				{
+					if (action.Kind is ActionKind.Show or ActionKind.Hide)
+					{
+						visible.TryAdd(target.Target, action.Kind == ActionKind.Hide);
+					}
+					else if (action.Kind == ActionKind.Highlight)
+					{
+						highlighted[i].Add(target.Target);
+					}
+				}
+			}
+		}
+
+		var builders = new List<TrackBuilder>();
+		var merged = new Dictionary<(string, AnimationProperty), TrackBuilder>();
+		var marks = new List<Node>();
+		for (var i = 0; i < steps.Count; i++)
+		{
+			_checkpoint.Check();
+			var step = steps[i];
+			var begin = begins[i];
+			var duration = durations[i];
+			var half = Add(begin, Half(duration));
+			var last = i + 1 == steps.Count;
+			var travelled = step.Actions
+				.Where(a => a.Kind == ActionKind.Travel)
+				.SelectMany(a => a.Targets)
+				.Select(t => t.Target)
+				.ToHashSet(StringComparer.Ordinal);
+			foreach (var action in step.Actions)
+			{
+				foreach (var target in action.Targets)
+				{
+					switch (action.Kind)
+					{
+						case ActionKind.Show or ActionKind.Hide:
+							var show = action.Kind == ActionKind.Show;
+							if (visible[target.Target] == show)
+							{
+								break;
+							}
+
+							visible[target.Target] = show;
+							var fade = Merged(target, AnimationProperty.Opacity, action.Node);
+							fade.Key(begin, MermaidValue.FromNumber(show ? 0 : 1), null);
+							fade.Key(half, MermaidValue.FromNumber(show ? 1 : 0), "ease-out");
+							break;
+						case ActionKind.Highlight:
+							if (target.Elements.Exists(e => e.Element.Kind is not (AnimationElementKind.Edge or AnimationElementKind.Message)))
+							{
+								var pulse = Merged(target, AnimationProperty.Scale, action.Node);
+								if (pulse.LastKey != begin || pulse.Keys.Count == 0)
+								{
+									pulse.Key(begin, MermaidValue.FromNumber(1), null);
+								}
+
+								pulse.Key(Add(begin, Quarter(duration)), MermaidValue.FromNumber(PulsePeak), "ease-out");
+								pulse.Key(half, MermaidValue.FromNumber(PulseHeld), "ease-in-out");
+								if (!last)
+								{
+									pulse.Key(begins[i + 1], MermaidValue.FromNumber(PulseHeld), null);
+									if (!highlighted[i + 1].Contains(target.Target))
+									{
+										pulse.Key(Add(begins[i + 1], Quarter(durations[i + 1])), MermaidValue.FromNumber(1), "ease-in-out");
+									}
+								}
+							}
+
+							if (!travelled.Contains(target.Target) && target.Elements.Exists(e => Takes(e.Element.Kind, AnimationProperty.Travel)))
+							{
+								builders.Add(TravelBuilder(target, action.Node, begin, duration, dot: false));
+							}
+
+							break;
+						case ActionKind.Travel:
+							builders.Add(TravelBuilder(target, action.Node, begin, duration, dot: true));
+							break;
+						default:
+							var flow = Merged(target, AnimationProperty.Dash, action.Node);
+							if (flow.Keys.Count > 0 || total <= begin)
+							{
+								break;
+							}
+
+							var patterns = Math.Max(1, Math.Round(FlowSpeed * (total - begin).TotalSeconds / (FlowDash + FlowGap)));
+							flow.Key(begin, Dash(0), null);
+							flow.Key(total, Dash(-patterns * (FlowDash + FlowGap)), "linear");
+							break;
+					}
+				}
+			}
+
+			marks.Add(Mark(step, i + 1, Add(begin, duration)));
+		}
+
+		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks);
+
+		TrackBuilder Merged(TargetDraft target, AnimationProperty property, Node origin)
+		{
+			if (!merged.TryGetValue((target.Target, property), out var builder))
+			{
+				builder = new TrackBuilder(target.Target, property, origin, Taking(target, property));
+				merged[(target.Target, property)] = builder;
+				builders.Add(builder);
+			}
+
+			return builder;
+		}
+	}
+
+	private static TrackBuilder TravelBuilder(TargetDraft target, Node origin, TimeSpan begin, TimeSpan duration, bool dot)
+	{
+		var builder = new TrackBuilder(target.Target, AnimationProperty.Travel, origin, Taking(target, AnimationProperty.Travel));
+		var span = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+		{
+			["begin"] = Time(begin),
+			["dur"] = Time(duration),
+			["ease"] = MermaidValue.FromString("linear"),
+		};
+		if (dot)
+		{
+			span["dot"] = MermaidValue.True;
+		}
+
+		span["highlight"] = MermaidValue.True;
+		builder.Travel = MermaidValue.FromEntries(span);
+		return builder;
+	}
+
+	private static List<AnimationElement> Taking(TargetDraft target, AnimationProperty property) =>
+		[.. target.Elements.Where(e => Takes(e.Element.Kind, property)).Select(e => e.Element)];
+
+	/// <summary>The mark that ends a step at <paramref name="end"/>, with its label and the ends of its first travel.</summary>
+	private Node Mark(StepDraft step, int number, TimeSpan end)
+	{
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+		{
+			["at"] = Time(end),
+			["label"] = MermaidValue.FromString(step.Label ?? DefaultLabel(step, number)),
+		};
+		if (step.Actions.Find(a => a.Kind == ActionKind.Travel) is { } travel)
+		{
+			var element = travel.Targets[0].Elements[0];
+			if (element.From is { } from && element.To is { } to)
+			{
+				entries["from"] = MermaidValue.FromString(from);
+				entries["to"] = MermaidValue.FromString(to);
+			}
+		}
+
+		return new Node(MermaidValue.FromEntries(entries), step.Node.Span, step.Node.Path);
+	}
+
+	/// <summary>
+	/// The label of a step without one: the label of the first target of its first action for <c>show</c>,
+	/// <c>highlight</c> and <c>travel</c>, and "Step n" for <c>hide</c> and <c>flow</c>. An edge or a message without a
+	/// label is "from → to" with the labels of its ends.
+	/// </summary>
+	private string DefaultLabel(StepDraft step, int number)
+	{
+		if (step.Actions.Count == 0 || step.Actions[0].Kind is ActionKind.Hide or ActionKind.Flow)
+		{
+			return StepLabel(number);
+		}
+
+		var element = step.Actions[0].Targets[0].Elements[0];
+		var label = element.Label.Length == 0 && element.From is not null && element.To is not null
+			? $"{NodeLabel(element.From)} → {NodeLabel(element.To)}"
+			: element.Label;
+		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
+	}
+
+	private string NodeLabel(string? id) => id is null ? "" : _scope.Find(id)?.Label ?? id;
+
+	/// <summary>
+	/// The expanded tracks that no track of the block replaces. A track of the block replaces an expanded track of the
+	/// same property when its target names every element the expanded one names.
+	/// </summary>
+	private List<GeneratedTrack> Kept(List<GeneratedTrack> generated, Node? tracks)
+	{
+		if (tracks is not { } list || generated.Count == 0)
+		{
+			return generated;
+		}
+
+		var own = new List<(AnimationProperty Property, HashSet<AnimationElement> Elements)>();
+		foreach (var track in list.Value.Items)
+		{
+			if (track.Kind != MermaidValueKind.Mapping || track["target"] is not { } target || Scalar(target) is not { Length: > 0 } text)
+			{
+				continue;
+			}
+
+			var property = -1;
+			foreach (var key in track.Entries.Keys)
+			{
+				property = Array.IndexOf(PropertyNames, key);
+				if (property >= 0)
+				{
+					break;
+				}
+			}
+
+			var found = new List<ScopeElement>();
+			if (property >= 0 && _scope.Resolve(text, found, out _) is null)
+			{
+				own.Add(((AnimationProperty)property, [.. found.Where(e => Takes(e.Element.Kind, (AnimationProperty)property)).Select(e => e.Element)]));
+			}
+		}
+
+		return generated
+			.Where(g => !own.Exists(o => o.Property == g.Property && g.Elements.All(o.Elements.Contains)))
+			.ToList();
+	}
+
+	private static MermaidValue Dash(double offset) => MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+	{
+		["pattern"] = MermaidValue.FromItems([MermaidValue.FromNumber(FlowDash), MermaidValue.FromNumber(FlowGap)]),
+		["offset"] = MermaidValue.FromNumber(offset),
+	});
+
+	private static MermaidValue Time(TimeSpan time) => MermaidValue.FromString(AnimationGrammar.ExactSeconds(time));
+
+	private static TimeSpan Half(TimeSpan duration) => TimeSpan.FromTicks(duration.Ticks / 2);
+
+	private static TimeSpan Quarter(TimeSpan duration) => TimeSpan.FromTicks(duration.Ticks / 4);
+
+	/// <summary><paramref name="a"/> plus <paramref name="b"/>, or the longest time a <see cref="TimeSpan"/> holds.</summary>
+	private static TimeSpan Add(TimeSpan a, TimeSpan b) =>
+		a.Ticks > TimeSpan.MaxValue.Ticks - b.Ticks ? TimeSpan.MaxValue : a + b;
+
+	/// <summary>A block's parts that the passes after its options read.</summary>
+	private sealed class BlockParts
+	{
+		public Node? Preset { get; set; }
+
+		public Node? Steps { get; set; }
+
+		public Node? Tracks { get; set; }
+
+		public Node? Marks { get; set; }
+
+		/// <summary>The preset options that apply: <c>path</c>, <c>only</c> and <c>from</c>.</summary>
+		public Dictionary<string, Node> Options { get; } = new(StringComparer.Ordinal);
+	}
+
+	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);
+
+	/// <summary>An action of a step, with at least one target.</summary>
+	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets);
+
+	/// <summary>A target as written, with the elements it names that its action applies to, at least one.</summary>
+	private sealed record TargetDraft(string Target, List<ScopeElement> Elements);
+
+	/// <summary>A track a preset or steps expand to, at the place of the action it came from.</summary>
+	private sealed record GeneratedTrack(Node Node, AnimationProperty Property, IReadOnlyList<AnimationElement> Elements);
+
+	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks);
+
+	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)
+	{
+		public List<MermaidValue> Keys { get; } = [];
+
+		public MermaidValue? Travel { get; set; }
+
+		public TimeSpan LastKey { get; private set; }
+
+		public void Key(TimeSpan at, MermaidValue value, string? ease)
+		{
+			var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+			{
+				["at"] = Time(at),
+				["value"] = value,
+			};
+			if (ease is not null)
+			{
+				entries["ease"] = MermaidValue.FromString(ease);
+			}
+
+			Keys.Add(MermaidValue.FromEntries(entries));
+			LastKey = at;
+		}
+
+		public GeneratedTrack? ToTrack()
+		{
+			if (Travel is null && Keys.Count == 0)
+			{
+				return null;
+			}
+
+			var track = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+			{
+				["target"] = MermaidValue.FromString(target),
+				[PropertyNames[(int)property]] = Travel ?? MermaidValue.FromItems(Keys),
+			});
+			return new GeneratedTrack(new Node(track, origin.Span, origin.Path), property, elements);
+		}
+	}
+}

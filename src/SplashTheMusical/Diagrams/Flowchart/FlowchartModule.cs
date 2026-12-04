@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Rendering;
@@ -16,9 +17,22 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
 /// The <c>layout</c> <c>swimlane</c>, a swimlane diagram's default, is drawn by <see cref="Swimlane.SwimlaneDrawing"/>.
 /// </summary>
-public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule
+public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder
 {
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => FlowchartStrict.Strip((FlowchartDocument)document, styler);
+
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((FlowchartDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
+	{
+		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+		foreach (var subgraph in ((FlowchartDocument)document).Subgraphs)
+		{
+			children.TryAdd(subgraph.Id, subgraph.Nodes);
+		}
+
+		return AnimationOrder.Graph(scope, children, from);
+	}
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
 

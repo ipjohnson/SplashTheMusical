@@ -1,0 +1,555 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using SplashTheMusical.Animations;
+using static SplashTheMusical.Tests.Animations.AnimationModelTests;
+
+namespace SplashTheMusical.Tests.Animations;
+
+/// <summary>
+/// The basic syntax of docs/animation.md: each preset on a flowchart and a sequence diagram, the actions of steps, their
+/// labels, the mixing with tracks and marks, and the fixtures' expansions.
+/// </summary>
+public class AnimationBasicTests
+{
+	private const string Flowchart = """
+		flowchart LR
+		  A[Start] e1@--> B[Check]
+		  A e2@--> C
+		  B e3@-->|ok| D[Done]
+		  C --> D
+		""";
+
+	private const string Sequence = """
+		sequenceDiagram
+		  participant C as Client
+		  C->>S: Hello
+		  S-->>C: Hi
+		""";
+
+	[Test]
+	public void BuildShowsAFlowchartBreadthFirstFromItsRoots()
+	{
+		var animation = Animate("build", Flowchart);
+
+		Steps(animation, "0-1 Start", "1-2 Check", "2-3 Done");
+		Tracks(
+			animation,
+			"A opacity 0s=0, 0.5s=1/ease-out",
+			"B opacity 1s=0, 1.5s=1/ease-out",
+			"C opacity 1s=0, 1.5s=1/ease-out",
+			"e1 opacity 1s=0, 1.5s=1/ease-out",
+			"e2 opacity 1s=0, 1.5s=1/ease-out",
+			"D opacity 2s=0, 2.5s=1/ease-out",
+			"e3 opacity 2s=0, 2.5s=1/ease-out",
+			"C-->D opacity 2s=0, 2.5s=1/ease-out");
+	}
+
+	[Test]
+	public void BuildShowsEachMessageOfASequenceDiagramAndNoParticipant()
+	{
+		var animation = Animate("build", Sequence);
+
+		Steps(animation, "0-1 Hello", "1-2 Hi");
+		Tracks(animation, "msg:1 opacity 0s=0, 0.5s=1/ease-out", "msg:2 opacity 1s=0, 1.5s=1/ease-out");
+	}
+
+	[Test]
+	public void TraceRunsADotAlongEachEdgeInSourceOrder()
+	{
+		var animation = Animate("trace", Flowchart);
+
+		Steps(animation, "0-1 Start → Check A>B", "1-2 Start → C A>C", "2-3 ok B>D", "3-4 C → Done C>D");
+		Tracks(
+			animation,
+			"e1 travel 0s+1s dot until 1s",
+			"e2 travel 1s+1s dot until 2s",
+			"e3 travel 2s+1s dot until 3s",
+			"C-->D travel 3s+1s dot until 4s");
+	}
+
+	[Test]
+	public void TraceRunsADotAlongEachMessage()
+	{
+		var animation = Animate("trace", Sequence);
+
+		Steps(animation, "0-1 Hello C>S", "1-2 Hi S>C");
+		Tracks(animation, "msg:1 travel 0s+1s dot until 1s", "msg:2 travel 1s+1s dot until 2s");
+	}
+
+	[Test]
+	public void FlowMarchesDashesAlongEveryEdgeInOneStep()
+	{
+		var flowchart = Animate("flow", Flowchart);
+		Steps(flowchart, "0-1 Step 1");
+		Tracks(
+			flowchart,
+			"e1 dash 0s=[9 5]@0, 1s=[9 5]@-42",
+			"e2 dash 0s=[9 5]@0, 1s=[9 5]@-42",
+			"e3 dash 0s=[9 5]@0, 1s=[9 5]@-42",
+			"C-->D dash 0s=[9 5]@0, 1s=[9 5]@-42");
+
+		var sequence = Animate("flow", Sequence);
+		Steps(sequence, "0-1 Step 1");
+		Tracks(sequence, "msg:1 dash 0s=[9 5]@0, 1s=[9 5]@-42", "msg:2 dash 0s=[9 5]@0, 1s=[9 5]@-42");
+	}
+
+	[Test]
+	public void PulseHighlightsEachNodeInNaturalOrderUntilTheNextStepBegins()
+	{
+		var animation = Animate("pulse", Flowchart);
+
+		Steps(animation, "0-1 Start", "1-2 Check", "2-3 Done");
+		Tracks(
+			animation,
+			"A scale 0s=1, 0.25s=1.12/ease-out, 0.5s=1.06/ease-in-out, 1s=1.06, 1.25s=1/ease-in-out",
+			"B scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1.06/ease-in-out, 2s=1.06, 2.25s=1/ease-in-out",
+			"C scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1.06/ease-in-out, 2s=1.06, 2.25s=1/ease-in-out",
+			"D scale 2s=1, 2.25s=1.12/ease-out, 2.5s=1.06/ease-in-out");
+	}
+
+	[Test]
+	public void PulseHighlightsEachMessageOfASequenceDiagramWithoutADot()
+	{
+		var animation = Animate("pulse", Sequence);
+
+		Steps(animation, "0-1 Hello", "1-2 Hi");
+		Tracks(animation, "msg:1 travel 0s+1s until 1s", "msg:2 travel 1s+1s until 2s");
+	}
+
+	[Test]
+	public void NodesNoEdgeReachesStartAPassAfterTheRoots()
+	{
+		var animation = Animate("build", "flowchart LR\n  R --> S\n  X --> Y\n  Y --> X\n  subgraph G\n    Y\n  end");
+
+		Steps(animation, "0-1 R", "1-2 S", "2-3 X", "3-4 Y", "4-5 Y → X");
+		Verify(() => animation.Tracks.Single(t => t.Target == "G").Begin == Seconds(3));
+		Verify(() => animation.Tracks.Single(t => t.Target == "Y-->X").Begin == Seconds(4));
+	}
+
+	[Test]
+	public void FromStartsTheOrderAtANode()
+	{
+		var animation = Animate("preset: pulse\nfrom: B", Flowchart);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-1 Check", "1-2 Done", "2-3 Start", "3-4 C");
+	}
+
+	[Test]
+	public void PathRunsAPresetAlongARoute()
+	{
+		var trace = Animate("preset: trace\npath: [A, B, D]\nstepDuration: 0.5s", Flowchart);
+		Steps(trace, "0-0.5 Start → Check A>B", "0.5-1 ok B>D");
+		Tracks(trace, "e1 travel 0s+0.5s dot until 0.5s", "e3 travel 0.5s+0.5s dot until 1s");
+
+		var build = Animate("preset: build\npath: [A, B, D]", Flowchart);
+		Steps(build, "0-1 Start", "1-2 Check", "2-3 Done");
+		Tracks(
+			build,
+			"A opacity 0s=0, 0.5s=1/ease-out",
+			"B opacity 1s=0, 1.5s=1/ease-out",
+			"e1 opacity 1s=0, 1.5s=1/ease-out",
+			"D opacity 2s=0, 2.5s=1/ease-out",
+			"e3 opacity 2s=0, 2.5s=1/ease-out");
+
+		var sequence = Animate("preset: build\npath: [S, C]", Sequence);
+		Steps(sequence, "0-1 Hi");
+	}
+
+	[Test]
+	public void OnlyLimitsAPresetToItsTargets()
+	{
+		var animation = Animate("preset: trace\nonly: [e3, C-->D]", Flowchart);
+
+		Steps(animation, "0-1 ok B>D", "1-2 C → Done C>D");
+	}
+
+	[Test]
+	public void LoopAndHoldPassThroughAPreset()
+	{
+		var animation = Animate("preset: build\nloop: true\nhold: 3s\nstepDuration: 0.5s", Sequence);
+
+		Verify(() => animation.Loop && animation.Hold == Seconds(3) && animation.Duration == Seconds(1));
+		Steps(animation, "0-0.5 Hello", "0.5-1 Hi");
+	}
+
+	[Test]
+	public void EachActionOfAStepExpandsAsTheDesignSays()
+	{
+		var animation = Animate(
+			"""
+			stepDuration: 2s
+			steps:
+			  - show: [A, e1]
+			  - highlight: [B, e1]
+			    travel: e2
+			    duration: 1s
+			  - hide: A
+			    flow: e3
+			  - highlight: B
+			""",
+			Flowchart);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-2 Start", "2-3 Check A>C", "3-5 Step 3", "5-7 Check");
+		Tracks(
+			animation,
+			"A opacity 0s=0, 1s=1/ease-out, 3s=1, 4s=0/ease-out",
+			"e1 opacity 0s=0, 1s=1/ease-out",
+			"B scale 2s=1, 2.25s=1.12/ease-out, 2.5s=1.06/ease-in-out, 3s=1.06, 3.5s=1/ease-in-out, 5s=1, 5.5s=1.12/ease-out, 6s=1.06/ease-in-out",
+			"e1 travel 2s+1s until 3s",
+			"e2 travel 2s+1s dot until 3s",
+			"e3 dash 3s=[9 5]@0, 7s=[9 5]@-182");
+	}
+
+	[Test]
+	public void AHighlightInConsecutiveStepsStaysRaisedBetweenThem()
+	{
+		var animation = Animate("steps:\n  - highlight: A\n  - highlight: A\n  - show: B", Flowchart);
+
+		Tracks(
+			animation,
+			"A scale 0s=1, 0.25s=1.12/ease-out, 0.5s=1.06/ease-in-out, 1s=1.06, 1.25s=1.12/ease-out, 1.5s=1.06/ease-in-out, 2s=1.06, 2.25s=1/ease-in-out",
+			"B opacity 2s=0, 2.5s=1/ease-out");
+	}
+
+	[Test]
+	public void ATravelAndAHighlightOfOneEdgeInOneStepAreOneTrack()
+	{
+		var animation = Animate("steps:\n  - highlight: e1\n    travel: e1", Flowchart);
+
+		Tracks(animation, "e1 travel 0s+1s dot until 1s");
+		Steps(animation, "0-1 Start → Check A>B");
+	}
+
+	[Test]
+	public void ShowingAVisibleTargetOrHidingAHiddenOneAddsNoKeyframes()
+	{
+		var animation = Animate("steps:\n  - show: A\n  - show: A\n  - hide: A\n  - hide: A\n  - show: A", Flowchart);
+
+		Tracks(animation, "A opacity 0s=0, 0.5s=1/ease-out, 2s=1, 2.5s=0/ease-out, 4s=0, 4.5s=1/ease-out");
+	}
+
+	[Test]
+	[Arguments("travel: e2", "Start → C")]
+	[Arguments("travel: e3", "ok")]
+	[Arguments("show: [D, A]", "Done")]
+	[Arguments("highlight: class:hot", "Check")]
+	[Arguments("hide: A", "Step 1")]
+	[Arguments("flow: e1", "Step 1")]
+	[Arguments("show: A\n    label: Ready", "Ready")]
+	public void AStepWithoutALabelTakesTheDefaultLabelOfItsFirstAction(string step, string label)
+	{
+		var animation = Animate("steps:\n  - " + step, Flowchart + "\n  class B hot");
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Steps.Single().Label == label);
+	}
+
+	[Test]
+	public void ATravelOnAMessageIsLabelledWithItsText()
+	{
+		var animation = Animate("steps:\n  - travel: msg:2\n  - travel: C-->S", Sequence);
+
+		Steps(animation, "0-1 Hi S>C", "1-2 Hello C>S");
+	}
+
+	[Test]
+	public void TheRequestFlowFixtureExpandsToItsStepsAndTracks()
+	{
+		var animation = Mermaid.Default.Parse(Fixture("request-flow.mmd")).Animation!;
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		FixtureSteps(animation, "request-flow");
+		FixtureTracks(animation, "request-flow");
+		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(0.8) && !animation.Loop);
+	}
+
+	[Test]
+	public void TheRequestSequenceFixtureExpandsToItsStepsAndTracks()
+	{
+		var animation = Mermaid.Default.Parse(Fixture("request-sequence.mmd")).Animation!;
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		FixtureSteps(animation, "request-sequence");
+		FixtureTracks(animation, "request-sequence");
+		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(1) && !animation.Loop);
+	}
+
+	[Test]
+	public void ATrackReplacesWhatThePresetGaveOnItsTargetAndProperty()
+	{
+		var animation = Animate(
+			"preset: trace\ntracks:\n  - target: edges\n    travel: { begin: 0s, dur: 4s, highlight: true }\n  - target: e1\n    stroke: [{ at: 0s, value: red }]",
+			Flowchart);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Tracks(animation, "edges travel 0s+4s until 4s", "e1 stroke 0s=#ff0000");
+		Steps(animation, "0-1 Start → Check A>B", "1-2 Start → C A>C", "2-3 ok B>D", "3-4 C → Done C>D");
+	}
+
+	[Test]
+	public void ATrackOnAnotherPropertyOrTargetFollowsThePresetsTracks()
+	{
+		var flowchart = Animate("preset: trace\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
+		Verify(() => flowchart.Problems.Count == 0, $"{string.Join('\n', flowchart.Problems)}");
+		Verify(() => flowchart.Tracks.Count == 5 && flowchart.Tracks[^1].Target == "e2" && flowchart.Tracks[^1].Begin == Seconds(1));
+	}
+
+	[Test]
+	public void MarksReplaceTheStepsOfTheBasicForm()
+	{
+		var animation = Animate("preset: trace\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
+
+		Steps(animation, "0-2 Half", "2-4 Done C>D");
+		Verify(() => animation.Tracks.Count == 4);
+	}
+
+	[Test]
+	public void ProblemsOfStepsDropOnlyTheirPart()
+	{
+		var animation = Animate(
+			"""
+			steps:
+			  - show: [A, Bx]
+			    travel: A
+			  - flow: e9
+			    hide: e2
+			  - label: nothing
+			  - 3
+			  - show: B
+			    lable: oops
+			""",
+			Flowchart);
+
+		var problems = animation.Problems.Select(p => (p.Code, p.Path, p.Suggestion)).ToList();
+		Verify(() => problems.SequenceEqual(new (AnimationProblemCode, string?, string?)[]
+		{
+			(AnimationProblemCode.UnknownTarget, "steps[0].show[1]", "B"),
+			(AnimationProblemCode.PropertyNotApplicable, "steps[0].travel", null),
+			(AnimationProblemCode.UnknownTarget, "steps[1].flow", null),
+			(AnimationProblemCode.InvalidValue, "steps[2]", null),
+			(AnimationProblemCode.InvalidValue, "steps[3]", null),
+			(AnimationProblemCode.InvalidValue, "steps[4].lable", "label"),
+		}), $"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-1 Start", "1-2 Step 2", "2-3 Check");
+		Tracks(animation, "A opacity 0s=0, 0.5s=1/ease-out", "e2 opacity 1s=1, 1.5s=0/ease-out", "B opacity 2s=0, 2.5s=1/ease-out");
+	}
+
+	[Test]
+	public void ProblemsOfPresetOptionsAreReported()
+	{
+		Verify(() => Animate("preset: build\nsteps:\n  - show: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "steps" });
+		Verify(() => Animate("preset: biuld", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Suggestion: "build" });
+		Verify(() => Animate("preset: trace\nfrom: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Path: "from" });
+		Verify(() => Animate("preset: build\nfrom: Bx", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Suggestion: "B" });
+		Verify(() => Animate("preset: build\npath: [A]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "path" });
+		Verify(() => Animate("preset: build\npath: [A, Dx]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "path[1]", Suggestion: "D" });
+		Verify(() => Animate("preset: build\nonly: [nope]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "only[0]" });
+
+		var gap = Animate("preset: trace\npath: [A, D, C]", Flowchart);
+		Verify(() => gap.Problems.Select(p => p.Path).SequenceEqual(new[] { "path[1]", "path[2]" }), $"{string.Join('\n', gap.Problems)}");
+		Verify(() => gap.Steps.Count == 1 && gap.Tracks.Count == 0);
+
+		var pie = Mermaid.Default.Parse("---\nanimation: pulse\n---\npie\n  \"Dogs\" : 3").Animation!;
+		Verify(() => pie.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning });
+	}
+
+	[Test]
+	public void AnExpansionPastTheTrackLimitMakesTheDiagramStill()
+	{
+		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 3 } });
+		var animation = Animate("build", Flowchart, mermaid);
+
+		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.LimitExceeded, Path: null });
+		Verify(() => animation.Tracks.Count == 0 && animation.Steps.Count == 1);
+	}
+
+	[Test]
+	public void TheExpansionParsesToTheSameAnimation()
+	{
+		foreach (var (block, body) in new[]
+		{
+			("build", Flowchart),
+			("trace", Flowchart),
+			("flow", Sequence),
+			("pulse", Flowchart),
+			("pulse", Sequence),
+			("preset: trace\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
+			("steps:\n  - show: [A, e1]\n    label: \"Step: one, two\"\n  - highlight: [B, e1]\n    travel: e2\n    duration: 1.5s\n  - hide: A\n    flow: e3", Flowchart),
+		})
+		{
+			var source = Source(block, body);
+			var expanded = Mermaid.Default.ExpandAnimation(source);
+			var before = Mermaid.Default.Parse(source).Animation!;
+			var after = Mermaid.Default.Parse(expanded).Animation!;
+
+			Verify(() => after.Problems.Count == 0, $"{expanded}\n{string.Join('\n', after.Problems)}");
+			Verify(() => before.Steps.SequenceEqual(after.Steps), $"{expanded}");
+			Verify(() => Lines(before).SequenceEqual(Lines(after)), $"{expanded}");
+			Verify(() => before.Duration == after.Duration && before.Hold == after.Hold && before.Loop == after.Loop, $"{expanded}");
+			Verify(() => Mermaid.Default.ExpandAnimation(source) == expanded);
+			Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded, $"{expanded}");
+		}
+	}
+
+	[Test]
+	public void TheExpansionReplacesOnlyTheAnimationEntry()
+	{
+		const string Source = "---\ntitle: Login\nanimation:\n  preset: trace\n  stepDuration: 2s\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n";
+
+		var expanded = Mermaid.Default.ExpandAnimation(Source);
+
+		Verify(() => expanded == "---\ntitle: Login\nanimation:\n  hold: 2s\n  tracks:\n    - target: \"msg:1\"\n      travel: { begin: 0s, dur: 2s, ease: linear, dot: true, highlight: true }\n  marks:\n    - { at: 2s, label: Hello, from: C, to: S }\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n", $"{expanded}");
+	}
+
+	[Test]
+	public void AFlowFrontMatterIsWrittenAgainWithTheExpansion()
+	{
+		var expanded = Mermaid.Default.ExpandAnimation("---\n{ title: Hi, animation: trace }\n---\nsequenceDiagram\n  C->>S: Hello\n");
+
+		Verify(() => expanded.StartsWith("---\ntitle: Hi\nanimation:\n  tracks:\n    - target: \"msg:1\"\n", StringComparison.Ordinal), $"{expanded}");
+		Verify(() => Mermaid.Default.Parse(expanded).Animation!.Steps.Single().Label == "Hello");
+	}
+
+	[Test]
+	public void ASourceWithoutABasicFormIsNotChanged()
+	{
+		const string Tracks = "---\nanimation:\n  tracks:\n    - target: A\n      opacity: [{ at: 0s, value: 0 }]\n---\nflowchart LR\n  A --> B\n";
+		Verify(() => Mermaid.Default.ExpandAnimation(Tracks) == Tracks);
+		Verify(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A --> B\n") == "flowchart LR\n  A --> B\n");
+		const string Pie = "---\nanimation: build\n---\npie\n  \"Dogs\" : 3\n";
+		Verify(() => Mermaid.Default.ExpandAnimation(Pie) == Pie);
+		Throws<MermaidParseException>(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A -->"));
+	}
+
+	[Test]
+	public void APresetDoesNotDependOnTheLayout()
+	{
+		var dagre = Animate("build", "%%{init: {\"layout\": \"dagre\"}}%%\n" + Flowchart);
+		var elk = Animate("build", "%%{init: {\"layout\": \"elk\"}}%%\n" + Flowchart);
+
+		Verify(() => Lines(dagre).SequenceEqual(Lines(elk)) && dagre.Steps.SequenceEqual(elk.Steps));
+	}
+
+	internal static string Fixture(string name) =>
+		File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Animation", name));
+
+	/// <summary>The steps as the manifest writes them, equal as JSON values to the fixture's <c>steps.json</c>.</summary>
+	private static void FixtureSteps(DiagramAnimation animation, string name)
+	{
+		var expected = JsonNode.Parse(Fixture(name + ".steps.json"));
+		var actual = new JsonArray([.. animation.Steps.Select(s => (JsonNode)new JsonObject
+		{
+			["begin"] = s.Begin.TotalSeconds,
+			["end"] = s.End.TotalSeconds,
+			["label"] = s.Label,
+			["from"] = s.From,
+			["to"] = s.To,
+		})]);
+		Verify(() => JsonNode.DeepEquals(expected, actual), $"{actual.ToJsonString()}");
+	}
+
+	/// <summary>
+	/// The tracks as the manifest writes them, equal as JSON values to the fixture's tracks without the dot's fill, which
+	/// the render gives the path's stroke colour.
+	/// </summary>
+	private static void FixtureTracks(DiagramAnimation animation, string name)
+	{
+		var expected = JsonNode.Parse(Fixture(name + ".manifest.json"))!["tracks"]!.AsArray();
+		foreach (var track in expected)
+		{
+			track!["dot"]?.AsObject().Remove("fill");
+		}
+
+		var actual = new JsonArray([.. animation.Tracks.Select(ManifestTrack)]);
+		Verify(() => JsonNode.DeepEquals(expected, actual), $"{actual.ToJsonString()}");
+	}
+
+	private static JsonNode ManifestTrack(AnimationTrack track)
+	{
+		var json = new JsonObject
+		{
+			["layer"] = track.Elements.Single().Id,
+			["property"] = track.Property == AnimationProperty.Travel ? "travel" : "opacity",
+		};
+		if (track.Travel is { } travel)
+		{
+			json["begin"] = travel.Begin.TotalSeconds;
+			json["dur"] = travel.Duration.TotalSeconds;
+			json["ease"] = Ease(travel.Ease);
+			json["dot"] = new JsonObject { ["r"] = travel.Dot!.Radius };
+			json["highlight"] = new JsonObject
+			{
+				["width"] = travel.Highlight!.Width,
+				["opacity"] = travel.Highlight.Opacity,
+				["until"] = travel.Highlight.Until.TotalSeconds,
+			};
+			return json;
+		}
+
+		json["keys"] = new JsonArray([.. track.Keyframes.Select((k, i) =>
+		{
+			var key = new JsonObject { ["t"] = k.At.TotalSeconds, ["v"] = ((AnimationNumber)k.Value).Value };
+			if (i > 0)
+			{
+				key["ease"] = Ease(k.Ease);
+			}
+
+			return (JsonNode)key;
+		})]);
+		return json;
+	}
+
+	private static JsonArray Ease(AnimationEase ease) => [ease.X1, ease.Y1, ease.X2, ease.Y2];
+
+	/// <summary>Each step as <c>begin-end label from&gt;to</c>, in seconds.</summary>
+	private static void Steps(DiagramAnimation animation, params string[] expected)
+	{
+		var actual = animation.Steps
+			.Select(s => $"{S(s.Begin)}-{S(s.End)} {s.Label}" + (s.From is null ? "" : $" {s.From}>{s.To}"))
+			.ToList();
+		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
+	}
+
+	private static void Tracks(DiagramAnimation animation, params string[] expected)
+	{
+		var actual = Lines(animation);
+		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
+	}
+
+	/// <summary>
+	/// Each track as its target, property and keyframes, such as <c>A opacity 0s=0, 0.5s=1/ease-out</c>, or its travel,
+	/// such as <c>e1 travel 0s+1s dot until 1s</c>.
+	/// </summary>
+	private static List<string> Lines(DiagramAnimation animation) => [.. animation.Tracks.Select(track => track.Travel is { } travel
+		? $"{track.Target} travel {S(travel.Begin)}s+{S(travel.Duration)}s{(travel.Dot is null ? "" : " dot")} until {(travel.Highlight is { } h ? S(h.Until) + "s" : "none")}"
+		: $"{track.Target} {Property(track.Property)} " + string.Join(", ", track.Keyframes.Select(k => $"{S(k.At)}s={Value(k.Value)}{EaseName(k.Ease)}")))];
+
+	private static string Property(AnimationProperty property) => property switch
+	{
+		AnimationProperty.Opacity => "opacity",
+		AnimationProperty.Scale => "scale",
+		AnimationProperty.Dash => "dash",
+		AnimationProperty.Stroke => "stroke",
+		_ => property.ToString(),
+	};
+
+	private static string Value(AnimationValue value) => value switch
+	{
+		AnimationNumber number => S(number.Value),
+		AnimationColor color => color.Value,
+		AnimationDash dash => $"[{string.Join(' ', dash.Pattern.Select(S))}]@{S(dash.Offset)}",
+		_ => value.ToString(),
+	};
+
+	private static string EaseName(AnimationEase ease) =>
+		ease == AnimationEase.EaseOut ? "/ease-out"
+		: ease == AnimationEase.EaseInOut ? "/ease-in-out"
+		: ease == AnimationEase.Linear ? ""
+		: "/" + ease;
+
+	private static string S(TimeSpan time) => S(time.TotalSeconds);
+
+	private static string S(double value) => value.ToString(CultureInfo.InvariantCulture);
+}
