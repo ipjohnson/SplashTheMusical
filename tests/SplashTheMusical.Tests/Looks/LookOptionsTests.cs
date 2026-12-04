@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
@@ -232,6 +233,7 @@ public class LookOptionsTests
 			ClassLayout diagram => diagram.Root,
 			ErLayout er => er.Root,
 			RequirementLayout requirement => requirement.Root,
+			AgentflowLayout agentflow => agentflow.Root,
 			BlockLayout block => block.Root,
 			var other => throw new InvalidOperationException(other.GetType().Name),
 		};

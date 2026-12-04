@@ -507,6 +507,13 @@ internal static class FlowchartRenderer
 			return;
 		}
 
+		if (cluster.Shape == "flowGroup")
+		{
+			WriteFlowGroup(svg, cluster, style);
+			svg.EndElement();
+			return;
+		}
+
 		if (cluster.Shape != "rect")
 		{
 			WriteStateCluster(svg, cluster, style);
@@ -528,6 +535,29 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
 		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	/// <summary>
+	/// <c>createContainerGroup</c>'s frame of an agentflow <c>flow</c>: an unfilled rect with corners of 10 and a stroke
+	/// of 0.75, which the stylesheet's <c>.flow-cluster rect</c> and colour slot rules paint, and the title.
+	/// </summary>
+	private static void WriteFlowGroup(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style)
+	{
+		svg.StartElement("rect");
+		svg.WriteAttribute("rx", 10);
+		svg.WriteAttribute("ry", 10);
+		svg.WriteAttribute("x", cluster.X);
+		svg.WriteAttribute("y", cluster.Y);
+		svg.WriteAttribute("width", cluster.Width);
+		svg.WriteAttribute("height", cluster.Height);
+		svg.WriteAttribute("fill", "none");
+		svg.WriteAttribute("stroke-width", "0.75px");
+		svg.EndElement();
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "cluster-label");
+		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
+		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
 	}
 

@@ -85,6 +85,13 @@ public static class LookCases
 		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
 		+ "  style DevOps fill:#45b7d1\n";
 
+	/// <summary>An agentflow with a flow, a collapsed flow, labelled edges and every edge kind.</summary>
+	public const string Agentflow =
+		"agentflow-beta LR\n  flow review[\"Review\"]\n    check[\"Tests pass?\"]@{ shape: decision }\n    fix[\"Fix the build\"]@{ shape: task }\n  end\n"
+		+ "  flow later[\"Later\"]\n    notes[\"Notes\"]\n  end\n  later@{ view: collapsed }\n"
+		+ "  ship[\"Ship it\"]@{ shape: action }\n  logs[\"Build logs\"]@{ shape: refdoc }\n"
+		+ "  check -- yes --> ship\n  check -- no --> fix\n  fix --x check\n  fix -.- logs\n  ship --> later\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -97,6 +104,7 @@ public static class LookCases
 		("class", Class),
 		("er", Er),
 		("requirement", Requirement),
+		("agentflow", Agentflow),
 		("block", Block),
 		("c4", C4),
 		("sankey", Sankey),

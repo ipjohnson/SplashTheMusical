@@ -1,5 +1,25 @@
 # The accepted corpus cases whose attribute output corpus.sh draws through flutter_svg: the first 20 of each type
 # STM draws, by name. Rewrite it with: tools/flutter-svg-probe/corpus.sh --write-list <attribute-svg-folder> corpus
+agentflow/docs-agentflow-001
+agentflow/docs-agentflow-002
+agentflow/docs-agentflow-003
+agentflow/docs-agentflow-004
+agentflow/docs-agentflow-005
+agentflow/docs-agentflow-006
+agentflow/docs-agentflow-007
+agentflow/docs-agentflow-008
+agentflow/docs-agentflow-009
+agentflow/docs-agentflow-010
+agentflow/docs-agentflow-011
+agentflow/docs-agentflow-012
+agentflow/e2e-agentflow-nightly-check-10-should-keep-a-global-scoped-node-outside-the-flow-container
+agentflow/e2e-agentflow-nightly-check-11-should-render-every-container-kind-with-the-dark-theme
+agentflow/e2e-agentflow-nightly-check-4b-should-render-the-input-value-pattern
+agentflow/e2e-agentflow-nightly-check-7a-should-render-a-connector-declaration-with-a-bound-tool
+agentflow/e2e-agentflow-nightly-check-7b-should-render-multiple-connector-declarations
+agentflow/e2e-agentflow-nightly-check-8-should-redirect-cross-boundary-edges-to-the-collapsed-parent
+agentflow/e2e-agentflow-nightly-check-9-should-treat-an-empty-metadata-block-as-a-no-op
+agentflow/e2e-agentflow-pr-check-1-should-render-nested-flow-containers
 architecture/docs-architecture-001
 architecture/docs-architecture-002
 architecture/docs-architecture-003

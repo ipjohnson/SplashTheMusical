@@ -4,7 +4,7 @@ using System.Globalization;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Every flowchart, state, class, ER and requirement case with an ELK recording drawn through the ported output glue of
+/// Every flowchart, state, class, ER, requirement and agentflow case with an ELK recording drawn through the ported output glue of
 /// <c>render.ts</c>, <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>: from ELK's recorded result, which is the
 /// ceiling of the engine, and from the layered engine's result, as each type's module draws it. With
 /// <see cref="ElkDrawing.SvgFolderVariable"/> set it writes the SVGs for <c>raster.mjs</c>, and with
@@ -23,6 +23,7 @@ public class ElkDrawingTests
 		["class"] = 0.853,
 		["er"] = 0.878,
 		["requirement"] = 0.894,
+		["agentflow"] = 0.989,
 	};
 
 	/// <summary>
@@ -36,6 +37,7 @@ public class ElkDrawingTests
 		["class"] = 0.804,
 		["er"] = 0.820,
 		["requirement"] = 0.838,
+		["agentflow"] = 0.927,
 	};
 
 	/// <summary>The fewest recordings each type has.</summary>
@@ -46,6 +48,7 @@ public class ElkDrawingTests
 		["class"] = 400,
 		["er"] = 350,
 		["requirement"] = 170,
+		["agentflow"] = 190,
 	};
 
 	private static readonly ConcurrentDictionary<(string Type, bool Engine), Lazy<List<ElkDrawingOutcome>>> Drawn = new();
@@ -59,6 +62,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	public void EveryRecordingDrawsThroughTheGlue(string type)
 	{
 		var outcomes = Outcomes(type, engine: false);
@@ -75,6 +79,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	public void TheDrawingsReachTheL3Floor(string type)
 	{
 		var outcomes = Outcomes(type, engine: false);
@@ -89,6 +94,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	public void EveryRecordingDrawsWithTheEngine(string type)
 	{
 		var outcomes = Outcomes(type, engine: true);
@@ -105,6 +111,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	public void TheEngineDrawingsReachTheL3Floor(string type)
 	{
 		var outcomes = Outcomes(type, engine: true);

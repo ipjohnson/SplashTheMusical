@@ -1,8 +1,9 @@
-# The flowchart, state, class, ER and requirement cases whose ELK input differs from the input mermaid.js gave ELK, in
+# The flowchart, state, class, ER, requirement and agentflow cases whose ELK input differs from the input mermaid.js gave ELK, in
 # corpus/<type>/*.elk.txt, as ElkInputComparer compares them. ElkInputTests fails when another case differs and when a
 # listed case no longer does. A line without a leading '#' and without a space is a case under the issue line above it.
 # Hand-drawn cases are not compared.
 bug #25 container algorithms elk.box and elk.rectpacking, which the design leaves out
+agentflow/docs-agentflow-012
 flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges
 flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm
 bug #25 node size, as flowchart-dagre-inputs.txt lists it

@@ -68,6 +68,9 @@ internal sealed class ShapeNode
 	/// <summary><c>flowchart.wrappingWidth</c>, which the icon and image shapes set as the node's width.</summary>
 	public double? WrappingWidth { get; init; }
 
+	/// <summary><c>node.metadata.containerType</c>: <c>flow</c> for a collapsed agentflow container, otherwise null.</summary>
+	public string? ContainerType { get; init; }
+
 	internal bool IsNeo => Look == ShapeLook.Neo;
 
 	internal bool IsHandDrawn => Look == ShapeLook.HandDrawn;

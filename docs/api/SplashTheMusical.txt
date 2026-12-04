@@ -1141,7 +1141,6 @@ public enum AgentflowLabelType : int
   String = 1
   Text = 0
 public sealed class AgentflowLayout : DiagramLayout
-  public AgentflowLayout()
 public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
   public AgentflowModule()
   public override AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

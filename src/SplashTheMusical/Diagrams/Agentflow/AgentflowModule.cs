@@ -7,10 +7,15 @@ namespace SplashTheMusical.Diagrams.Agentflow;
 /// <summary>
 /// The agentflow diagram of <c>packages/mermaid/src/diagrams/agentflow</c>: the detector
 /// <c>/^\s*agentflow-beta\b/</c> of <c>afDetector.ts</c>, the parser of <see cref="AgentflowParser"/> and the writer
-/// of <see cref="AgentflowWriter"/>. The layout and the renderer draw nothing yet.
+/// of <see cref="AgentflowWriter"/>. <see cref="AgentflowLayoutStep"/> lays it out with the engine
+/// <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
+public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>, IDiagramStyles, IStrictStylingModule
 {
+	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => AgentflowStrict.Strip((AgentflowDocument)document, styler);
+
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => AgentflowStyles.Rules(config);
+
 	public override string DiagramType => "agentflow";
 
 	public override bool Detect(ReadOnlySpan<char> text) =>
@@ -26,13 +31,15 @@ public sealed class AgentflowModule : DiagramModule<AgentflowDocument, Agentflow
 	public override void Write(AgentflowDocument document, StringBuilder output) => AgentflowWriter.Write(document, output);
 
 	/// <summary>
-	/// The layout. mermaid.js hands ELK an edge whose end names no node or flow, such as <c>connectors</c> or an edge's
-	/// id, and ELK refuses it, so such a diagram draws nothing.
+	/// <c>renderer.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the <c>layout</c>
+	/// config. mermaid.js hands ELK an edge whose end names no node or flow, such as <c>connectors</c> or an edge's id,
+	/// and ELK refuses it, so such a diagram draws nothing.
 	/// </summary>
-	/// <exception cref="MermaidParseException">An edge ends on an id that names no node or flow.</exception>
+	/// <exception cref="MermaidParseException">An edge ends on an id that names no node or flow, or the layout refuses the graph.</exception>
 	public override AgentflowLayout Layout(AgentflowDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
 		var ids = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var node in document.Nodes)
 		{
@@ -57,11 +64,14 @@ public sealed class AgentflowModule : DiagramModule<AgentflowDocument, Agentflow
 			}
 		}
 
-		return new AgentflowLayout();
+		return AgentflowLayoutStep.Run(document, context);
 	}
 
-	public override void Render(AgentflowDocument document, AgentflowLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(AgentflowDocument document, AgentflowLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(svg);
+		ArgumentNullException.ThrowIfNull(context);
+		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, styles: context.Styles);
+	}
 }
-
-/// <summary>The layout of an agentflow diagram. It has no parts yet.</summary>
-public sealed class AgentflowLayout() : DiagramLayout(0, 0);
