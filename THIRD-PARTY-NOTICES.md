@@ -455,6 +455,9 @@ It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/ren
 `src/SplashTheMusical/Diagrams/Wardley` ports `packages/parser/src/language/wardley`: the grammar of `wardley.langium`
 and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
 `WardleyBuilder` of `wardleyBuilder.ts`.
+`src/SplashTheMusical/Diagrams/Cynefin` ports `packages/mermaid/src/diagrams/cynefin`: `draw` of `cynefinRenderer.ts`,
+the boundaries and seeded random numbers of `cynefinBoundaries.ts`, `styles` of its `styles.ts`, and `setDomains` and
+`setTransitions` of `cynefinDb.ts`.
 
 ```
 The MIT License (MIT)

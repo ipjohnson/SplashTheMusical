@@ -216,6 +216,17 @@ public sealed class StmLook : IDiagramLook, ILookRules
 			("titleColor", MermaidValue.FromString(p.Text)),
 			("blockStrokeColor", MermaidValue.FromString(p.Node.Stroke)),
 			("blockFillColor", MermaidValue.FromString(p.Node.Fill)));
+		variables["cynefin"] = Mapping(
+			("boundaryColor", MermaidValue.FromString(p.Line)),
+			("cliffColor", MermaidValue.FromString(p.Blocked.Stroke)),
+			("arrowColor", MermaidValue.FromString(p.Line)),
+			("complexBg", MermaidValue.FromString(p.Done.Fill)),
+			("complicatedBg", MermaidValue.FromString(p.Active.Fill)),
+			("chaoticBg", MermaidValue.FromString(p.Blocked.Fill)),
+			("clearBg", MermaidValue.FromString(p.Note.Fill)),
+			("confusionBg", MermaidValue.FromString(p.Idle.Fill)),
+			("textColor", MermaidValue.FromString(p.Text)),
+			("labelColor", MermaidValue.FromString(p.Text)));
 		return variables;
 	}
 

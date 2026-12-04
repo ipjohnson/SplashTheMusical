@@ -1672,7 +1672,6 @@ public sealed class CynefinDomainBlock
   public List<string> Items { get; init; }
   public required CynefinDomain Domain { get; set; }
 public sealed class CynefinLayout : DiagramLayout
-  public CynefinLayout()
 public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
   public CynefinModule()
   public override CynefinDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
