@@ -54,6 +54,32 @@ public class GeometryComparerTests
 	}
 
 	[Test]
+	public void ATopologyToleranceJudgesNeitherTheCanvasNorTheOverlapOfEachBox()
+	{
+		var topology = new Tolerance(0.05, 0.8, 0.9, Reason: "force-directed", Topology: true);
+
+		Verify(() => Comparer.Compare("class/fixture", Read("oracle"), Read("canvas"), topology)[Level.L3].Outcome == Outcome.Pass);
+		Verify(() => Comparer.Compare("class/fixture", Read("oracle"), Read("overlap"), topology)[Level.L3].Outcome == Outcome.Pass);
+	}
+
+	[Test]
+	public void ATopologyToleranceStillJudgesTheOrderAndTheOverlaps()
+	{
+		var topology = new Tolerance(0.05, 0.8, 0.9, Reason: "force-directed", Topology: true);
+
+		LineAssert.Equal(
+			Lines(Comparer.Compare("class/fixture", Read("oracle"), Read("order"), topology)[Level.L3]),
+			"L3 + order\ty\tclass\tA\t<\tclass\tB",
+			"L3 - order\ty\tclass\tA\t=\tclass\tB",
+			"L3 - order\ty\tclass\tB\t=\tnamespace\tN",
+			"L3 + order\ty\tclass\tB\t>\tnamespace\tN"
+		);
+		LineAssert.Equal(
+			Lines(Comparer.Compare("class/fixture", Read("oracle"), Read("new-overlap"), topology)[Level.L3]),
+			"L3 + overlap\tlabel-node\tlabel relation-label 'A --> C' / node class 'A'");
+	}
+
+	[Test]
 	public void AProviderWithoutACanvasFailsOnTheCanvasAlone()
 	{
 		var result = Comparer.Compare("class/fixture", Read("oracle"), CaseFacts.Refused("no"))[Level.L3];

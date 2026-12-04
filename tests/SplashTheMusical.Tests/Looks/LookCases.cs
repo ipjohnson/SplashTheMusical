@@ -75,6 +75,10 @@ public static class LookCases
 	/// <summary>A packet whose blocks cross a row's end, with single bits and a title, which the look's corners round.</summary>
 	public const string Packet = "packet\n  title TCP header\n  0-15: \"Source Port\"\n  16-31: \"Destination Port\"\n  32-63: \"Sequence Number\"\n  64-67: \"Offset\"\n  68-73: \"Reserved\"\n  74: \"URG\"\n  75: \"ACK\"\n  76-95: \"Window\"\n";
 
+	/// <summary>A group with an icon, services with icons and with icon text, a junction, a labelled edge and arrowheads.</summary>
+	public const string Architecture =
+		"architecture-beta\n  group api(cloud)[API]\n  service db(database)[Database] in api\n  service web(internet)[Web] in api\n  service note \"Hi\"[Note]\n  junction j\n  db:L --> R:web\n  web:B -[calls]- T:j\n  j:R <-- L:note\n";
+
 	/// <summary>Three sets with a title, labelled unions, text nodes and a style.</summary>
 	public const string Venn =
 		"venn-beta\n  title Skills\n  set Frontend\n    text React\n  set Backend\n    text \"Node.js and SQL\"\n  set DevOps\n"
@@ -99,6 +103,7 @@ public static class LookCases
 		("swimlane", Swimlane),
 		("treemap", Treemap),
 		("packet", Packet),
+		("architecture", Architecture),
 		("venn", Venn),
 	];
 }

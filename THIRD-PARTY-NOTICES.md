@@ -444,7 +444,9 @@ the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 `src/SplashTheMusical/Diagrams/Architecture` ports `packages/parser/src/language/architecture`: the grammar of
 `architecture.langium` and `arch.langium` and the value converter, the checks of
 `packages/mermaid/src/diagrams/architecture/architectureDb.ts`, and the element ids `architectureRenderer.ts` gives
-cytoscape.
+cytoscape. It also ports `getDataStructures` of `architectureDb.ts`, `layoutArchitecture`, `getAlignments`,
+`getRelativeConstraints` and `getSegmentWeights` of `architectureRenderer.ts`, `drawEdges`, `drawGroups`,
+`drawServices` and `drawJunctions` of `svgDraw.ts`, and the rules of `architectureStyles.ts`.
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
@@ -1017,6 +1019,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## cytoscape.js
+
+`src/SplashTheMusical/Diagrams/Architecture/ArchitectureLayoutStep.cs` ports, from
+[cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.35.0, the manual edge endpoints of
+`manualEndptToPx`, the bend of `findSegmentsPoints` with `edge-distances: endpoints`, the midpoints of `storeAllpts`,
+and the box a compound node and its label get in `updateCompoundBounds`, `boundingBoxImpl` and
+`updateBoundsFromLabel`.
+
+```
+Copyright (c) 2016-2026, The Cytoscape Consortium.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
 ## @upsetjs/venn.js and fmin
 
 `src/SplashTheMusical.Layout/Venn` ports the layout and the circle intersections of

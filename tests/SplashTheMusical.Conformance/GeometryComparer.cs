@@ -6,7 +6,7 @@ namespace SplashTheMusical.Conformance;
 /// L3: compares a provider's boxes with the oracle's after aligning the two canvases. It checks the canvas size, the
 /// order of the box centers on each axis, the overlap of each box with its counterpart, and the overlaps
 /// <see cref="OverlapLint"/> finds that mermaid.js does not have. Boxes pair by kind and name. A box only one side has
-/// is an L2 difference.
+/// is an L2 difference. Under a <see cref="Tolerance.Topology"/> tolerance it checks only the order and the overlaps.
 /// </summary>
 /// <remarks>
 /// A difference's line is the oracle's line when it is missing and the provider's when it is extra: a canvas line, a
@@ -36,7 +36,7 @@ public static class GeometryComparer
 			return differences;
 		}
 
-		if (!Within(e.Width, a.Width, tolerance.Canvas) || !Within(e.Height, a.Height, tolerance.Canvas))
+		if (!tolerance.Topology && (!Within(e.Width, a.Width, tolerance.Canvas) || !Within(e.Height, a.Height, tolerance.Canvas)))
 		{
 			Add(differences, oracle.Canvas, actual.Canvas);
 		}
@@ -49,7 +49,7 @@ public static class GeometryComparer
 			.OrderBy(p => p.Expected.Identity, StringComparer.Ordinal)
 			.ToList();
 
-		foreach (var (expected, found) in pairs)
+		foreach (var (expected, found) in tolerance.Topology ? [] : pairs)
 		{
 			if (expected.Rect.IntersectionOverUnion(found.Rect, MinimumExtent) < tolerance.Overlap)
 			{
