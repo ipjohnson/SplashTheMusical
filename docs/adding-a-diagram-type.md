@@ -310,11 +310,13 @@ How each line is checked, and how flowchart met it:
 Parallel type issues touch these files. Keep each change to the lines of your type, and regenerate generated files
 after rebasing instead of merging them by hand.
 
-`Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All` and `StmBenchmarks.Measured` each declare a
-partial hook for every diagram type that has no entry yet, such as `Mermaid.AddJourney`, `StmFactsProvider.JourneyFacts`,
-`DocumentGenerators.AddJourney` and `StmBenchmarks.AddJourney`. A type implements its hooks in files of its own and
-does not change those four files. A partial method with no body compiles to nothing. A new type that has no hook, such
-as one a mermaid upgrade adds, adds its hooks to the four files in a pull request of its own first.
+`Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All`, `StmBenchmarks.Measured` and
+`CancellationTests.Sources` each declare a partial hook for every diagram type that has no entry yet, such as
+`Mermaid.AddJourney`, `StmFactsProvider.JourneyFacts`, `DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney` and
+`CancellationTests.AddJourney`. A type implements its hooks in files of its own, named `<Class>.<Type>.cs` beside the
+class or in the type's folder, and does not change those five files. A partial method with no body compiles to
+nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the five files in a pull
+request of its own first. `CrashFuzzerTests` finds a new type's corpus folder by itself and needs no change.
 
 | File | Change | How to keep it small |
 |---|---|---|
@@ -324,6 +326,7 @@ as one a mermaid upgrade adds, adds its hooks to the four files in a pull reques
 | `tests/SplashTheMusical.Conformance/OverlapLint.cs` | The type's row of `Roles`, if wrong | Only your row |
 | `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs` | None | `StmBenchmarks.<Type>.cs` implements `Add<Type>` with the type's folder |
 | `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.cs` | None | `DocumentGenerators.<Type>.cs` implements `Add<Type>` |
+| `tests/SplashTheMusical.Tests/CancellationTests.cs` | None | `CancellationTests.<Type>.cs` implements `Add<Type>` with a small source of the type |
 | `tools/oracle/extract.mjs`, `tools/oracle/README.md` | The type's extractor and rows, if wrong | Only your function and rows. A shared helper is its own pull request |
 | `src/SplashTheMusical/Rendering/SvgValues.cs` | An element or attribute the renderer needs | Only what the renderer writes |
 | `THIRD-PARTY-NOTICES.md` | A notice for ported code | One section, appended. `.gitattributes` merges it with `union` |

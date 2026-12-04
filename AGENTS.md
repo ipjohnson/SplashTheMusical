@@ -634,9 +634,9 @@ changes the run's sources.
 
 `Mermaid` is the public entry point. It implements `IMermaid`, and `Mermaid.CoreModules` lists one `IDiagramModule` per
 supported diagram type. A type that has no module yet has an `Add<Type>` partial hook there, and in
-`StmFactsProvider`, `DocumentGenerators` and `StmBenchmarks`, which it implements in files of its own, as the shared
-files section of [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md#shared-files) says, so it does not edit
-those four files. `DiagramDetector` picks the type as mermaid.js's detectors do, and `DetectionTests` checks it
+`StmFactsProvider`, `DocumentGenerators`, `StmBenchmarks` and `CancellationTests`, which it implements in files of its
+own, as the shared files section of [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md#shared-files) says,
+so it does not edit those five files. `DiagramDetector` picks the type as mermaid.js's detectors do, and `DetectionTests` checks it
 against the oracle's `type` fact of every accepted corpus case. `StmFactsProvider` runs STM for the conformance report,
 so a new module changes the ledgers and `corpus/l4`. `PublicApiTests` fails when the
 public API differs from `docs/api/SplashTheMusical.txt`, which `mise run api` rewrites.
