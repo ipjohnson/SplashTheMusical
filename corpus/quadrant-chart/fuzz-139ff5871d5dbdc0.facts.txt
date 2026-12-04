@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 139ff5871d5dbdc0
+accept	no
+# error Cannot assign to read only property '0' of string ':"'

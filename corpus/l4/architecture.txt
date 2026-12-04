@@ -25,6 +25,10 @@ architecture/e2e-architecture-pr-check-should-render-an-architecture-diagram-wit
 architecture/e2e-architecture-pr-check-should-render-with-randomize-true-without-errors	report
 architecture/e2e-architecture-visual-check-should-render-a-linear-chain-with-an-increased-idealedgelengthmultiplier	report
 architecture/e2e-architecture-visual-check-should-render-a-linear-chain-with-default-fcose-knobs	report
+architecture/fuzz-003732cc16e144fe	report
+architecture/fuzz-4956a9a11f98736f	report
+architecture/fuzz-4e5e64eda41c437b	report
+architecture/fuzz-a7316af77efba523	report
 architecture/mermaider-architecture-arrow-directions	report
 architecture/mermaider-architecture-basic	report
 architecture/mermaider-architecture-elastic-stack	report

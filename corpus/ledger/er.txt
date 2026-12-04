@@ -53,6 +53,14 @@ mermaider-db-erd-26-api-reference	L3
 mermaider-spec-er-complex-blog-schema	L3
 parser-subgraph-007	L3
 parser-subgraph-016	L3
+bug #286
+fuzz-096906a2748b4a6a	L0
+fuzz-096906a2748b4a6a	L1
+fuzz-096906a2748b4a6a	L2
+fuzz-096906a2748b4a6a	L3
+fuzz-1696fec5cfb95140	L1
+fuzz-1696fec5cfb95140	L2
+fuzz-1696fec5cfb95140	L3
 bug #357
 fuzz-0144fb7022afa87a	L1
 fuzz-0144fb7022afa87a	L2

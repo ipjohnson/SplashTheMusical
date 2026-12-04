@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d50d0882e4062b9d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@divider-id-3	CapsOff	none	arrow	solid
+group	Active	Active	divider-id-1,divider-id-3
+group	divider-id-1
+group	divider-id-3		CapsOff,[*]start@divider-id-3
+node	CapsOff	CapsOff	rounded
+node	[*]start@divider-id-3		sm-circ
+type	stateDiagram

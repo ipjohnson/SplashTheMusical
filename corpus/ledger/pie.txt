@@ -1,1 +1,10 @@
 # The parity ledger of pie. corpus/ledger/README.md describes it.
+bug #286
+fuzz-8e896dc1126ba9f1	L0
+fuzz-8e896dc1126ba9f1	L1
+fuzz-8e896dc1126ba9f1	L2
+fuzz-8e896dc1126ba9f1	L3
+fuzz-96cb44166513b09c	L0
+fuzz-96cb44166513b09c	L1
+fuzz-96cb44166513b09c	L2
+fuzz-96cb44166513b09c	L3

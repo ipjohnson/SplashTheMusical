@@ -1,1 +1,8 @@
 # The parity ledger of gantt. corpus/ledger/README.md describes it.
+bug #286
+fuzz-3415d8c3681fe8c9	L1
+fuzz-9968594207319b07	L1
+fuzz-b277643996cbf8d3	L0
+fuzz-b277643996cbf8d3	L1
+fuzz-b277643996cbf8d3	L2
+fuzz-b277643996cbf8d3	L3

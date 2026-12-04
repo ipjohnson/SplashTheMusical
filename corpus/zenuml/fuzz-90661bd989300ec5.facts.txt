@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 90661bd989300ec5
+accept	yes
+drawn	yes
+icon	_STARTER_
+participant	0	_STARTER_
+type	zenuml

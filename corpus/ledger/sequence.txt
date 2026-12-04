@@ -25,6 +25,16 @@ e2e-sequence-nightly-check-should-render-long-notes-wrapped-inline-right-of-acto
 e2e-sequence-nightly-check-should-render-wrapped-long-notes-over-queue	L3
 e2e-sequence-nightly-check-should-render-wrapped-long-notes-right-of-database	L3
 e2e-sequence-nightly-check-v2-with-wrapped-messages-and-notes	L3
+bug #286
+fuzz-1a9489af548fd14c	L1
+fuzz-1a9489af548fd14c	L3
+fuzz-34a90a8f97be4f84	L1
+fuzz-34a90a8f97be4f84	L2
+fuzz-361cbc15487deeef	L1
+fuzz-513a481f8f9f9411	L0
+fuzz-513a481f8f9f9411	L1
+fuzz-513a481f8f9f9411	L2
+fuzz-513a481f8f9f9411	L3
 bug #361
 fuzz-0a620db6528cd28c	L1
 bug #366

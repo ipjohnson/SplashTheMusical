@@ -1,4 +1,19 @@
 # The parity ledger of zenuml. corpus/ledger/README.md describes it.
+bug #286
+fuzz-4c36265f7821fe27	L1
+fuzz-4c36265f7821fe27	L2
+fuzz-4c36265f7821fe27	L3
+fuzz-84ac0e5bca523afb	L1
+fuzz-84ac0e5bca523afb	L2
+fuzz-84ac0e5bca523afb	L3
+fuzz-90661bd989300ec5	L1
+fuzz-90661bd989300ec5	L3
+fuzz-aa66bc33cb1ac849	L1
+fuzz-aa66bc33cb1ac849	L2
+fuzz-aa66bc33cb1ac849	L3
+fuzz-f5689951fe2755aa	L1
+fuzz-f5689951fe2755aa	L2
+fuzz-f5689951fe2755aa	L3
 bug #368
 fuzz-4afb029cb0f20e42	L1
 fuzz-4afb029cb0f20e42	L2

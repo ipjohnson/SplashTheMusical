@@ -1,1 +1,10 @@
 # The parity ledger of sankey. corpus/ledger/README.md describes it.
+bug #286
+fuzz-506607f54972e0d5	L0
+fuzz-506607f54972e0d5	L1
+fuzz-506607f54972e0d5	L2
+fuzz-506607f54972e0d5	L3
+fuzz-b8fb39017eebb58b	L0
+fuzz-b8fb39017eebb58b	L1
+fuzz-b8fb39017eebb58b	L2
+fuzz-b8fb39017eebb58b	L3

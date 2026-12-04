@@ -17,10 +17,15 @@ zenuml/docs-zenuml-015	pass
 zenuml/docs-zenuml-016	pass
 zenuml/e2e-zenuml-pr-check-basic-zen-uml-diagram	pass
 zenuml/fuzz-4afb029cb0f20e42	fail
+zenuml/fuzz-4c36265f7821fe27	fail
 zenuml/fuzz-61d15d8b779a83bb	fail
+zenuml/fuzz-84ac0e5bca523afb	fail
+zenuml/fuzz-90661bd989300ec5	fail
 zenuml/fuzz-975fb7d26af731a8	fail
+zenuml/fuzz-aa66bc33cb1ac849	fail
 zenuml/fuzz-cfb8867f0e6c96ed	fail
 zenuml/fuzz-d01b31387ea4476e	fail
+zenuml/fuzz-f5689951fe2755aa	fail
 zenuml/mermaider-zenuml-assigned-creation	pass
 zenuml/mermaider-zenuml-booking	pass
 zenuml/mermaider-zenuml-call-context	pass

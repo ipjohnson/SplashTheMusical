@@ -90,3 +90,7 @@ parser-venn-013	L2
 parser-venn-013	L3
 parser-venn-017	L2
 parser-venn-017	L3
+bug #286
+fuzz-1a5247fec17368a5	L0
+fuzz-1a5247fec17368a5	L1
+fuzz-1a5247fec17368a5	L2

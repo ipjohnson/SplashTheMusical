@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source af7c150832a7177c
+accept	yes
+config	layout	"dagre"
+config	look	"neo"
+config	swimlane.layout	"dagre"
+config	theme	"redux-color"
+drawn	yes
+edge	A	A	none	arrow	solid
+group	Desk	Desk	A
+node	A	Review	rect
+preamble-config	layout	"dagre"
+type	swimlane

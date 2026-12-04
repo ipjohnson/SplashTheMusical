@@ -1,4 +1,18 @@
 # The parity ledger of architecture. corpus/ledger/README.md describes it.
+bug #286
+fuzz-003732cc16e144fe	L0
+fuzz-003732cc16e144fe	L1
+fuzz-003732cc16e144fe	L2
+fuzz-003732cc16e144fe	L3
+fuzz-4956a9a11f98736f	L0
+fuzz-4956a9a11f98736f	L1
+fuzz-4956a9a11f98736f	L2
+fuzz-4e5e64eda41c437b	L1
+fuzz-4e5e64eda41c437b	L2
+fuzz-4e5e64eda41c437b	L3
+fuzz-a7316af77efba523	L1
+fuzz-a7316af77efba523	L2
+fuzz-a7316af77efba523	L3
 bug #60
 docs-architecture-001	L2
 docs-architecture-001	L3

@@ -9,6 +9,9 @@ packet/e2e-packet-pr-check-should-render-a-packet-diagram-with-descending-bit-or
 packet/e2e-packet-pr-check-should-render-a-simple-packet-beta-diagram	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram	pass
+packet/fuzz-0df5fc9a2846f86e	fail
+packet/fuzz-4161bad58718a650	fail
+packet/fuzz-8cf40a2d6133ff41	fail
 packet/mermaider-packet-tcp-flags	pass
 packet/mermaider-packet-udp	pass
 packet/parser-packet-001	pass

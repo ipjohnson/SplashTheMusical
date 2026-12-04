@@ -173,3 +173,17 @@ stm-mindmap-same-line	L2
 stm-mindmap-same-line	L3
 stm-mindmap-text	L2
 stm-mindmap-text	L3
+bug #286
+fuzz-08d4946e02b30229	L0
+fuzz-08d4946e02b30229	L1
+fuzz-08d4946e02b30229	L2
+fuzz-61e4d0428c4d1024	L1
+fuzz-61e4d0428c4d1024	L2
+fuzz-61e4d0428c4d1024	L3
+fuzz-8187a8e6426d66cd	L0
+fuzz-8187a8e6426d66cd	L1
+fuzz-8187a8e6426d66cd	L2
+fuzz-8187a8e6426d66cd	L3
+fuzz-ecc18fdcf79cf353	L1
+fuzz-ecc18fdcf79cf353	L2
+fuzz-ecc18fdcf79cf353	L3

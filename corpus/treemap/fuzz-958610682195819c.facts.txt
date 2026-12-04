@@ -1,0 +1,7 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 958610682195819c
+accept	yes
+drawn	yes
+preamble-config	treemap	200
+type	treemap

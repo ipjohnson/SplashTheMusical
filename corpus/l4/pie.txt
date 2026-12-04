@@ -25,6 +25,8 @@ pie/e2e-pie-pr-check-should-render-a-pie-diagram-with-showdata	pass
 pie/e2e-pie-pr-check-should-render-a-simple-pie-diagram-with-capital-letters-for-labels	pass
 pie/e2e-pie-pr-check-should-render-a-simple-pie-diagram	pass
 pie/e2e-pie-pr-check-simple-sports	pass
+pie/fuzz-8e896dc1126ba9f1	fail
+pie/fuzz-96cb44166513b09c	fail
 pie/mermaider-pie-basic	pass
 pie/mermaider-pie-inline-title	pass
 pie/mermaider-pie-many-slices	pass

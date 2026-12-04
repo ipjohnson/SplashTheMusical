@@ -62,6 +62,11 @@ gantt/e2e-gantt-visual-check-redux-color-theme	pass
 gantt/e2e-gantt-visual-check-redux-dark-color-theme	pass
 gantt/e2e-gantt-visual-check-redux-dark-theme	pass
 gantt/e2e-gantt-visual-check-redux-theme	pass
+gantt/fuzz-3415d8c3681fe8c9	pass
+gantt/fuzz-6718ec1a598cf091	pass
+gantt/fuzz-880b22fd4763db9b	n/a
+gantt/fuzz-9968594207319b07	pass
+gantt/fuzz-b277643996cbf8d3	fail
 gantt/mermaider-gantt-milestones	pass
 gantt/mermaider-gantt-multi-after	pass
 gantt/mermaider-gantt-shipping	pass

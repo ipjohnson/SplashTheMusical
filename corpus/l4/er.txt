@@ -231,7 +231,9 @@ er/e2e-er-diagram-visual-check-simple-er-diagram-without-htmllabels-default	pass
 er/e2e-er-diagram-visual-check-simple-er-diagram-without-htmllabels-elk-layout	pass
 er/e2e-er-diagram-visual-check-simple-er-diagram-without-htmllabels-handdrawn-look	fail
 er/fuzz-0144fb7022afa87a	fail
+er/fuzz-096906a2748b4a6a	fail
 er/fuzz-0bbc17a8f87b99e2	n/a
+er/fuzz-1696fec5cfb95140	fail
 er/fuzz-16e465096f2fe021	fail
 er/fuzz-24592587f9782841	n/a
 er/fuzz-2ed6699a8cfe0998	fail

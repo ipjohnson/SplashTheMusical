@@ -5,6 +5,7 @@ info/e2e-state-diagram-v2-nightly-check-v2-should-render-a-simple-info	pass
 info/fuzz-15c3823f07d2ad09	fail
 info/fuzz-59dde46e82165b78	fail
 info/fuzz-5dcb4a0a1bcd93d9	fail
+info/fuzz-6d2e59ef33dfa12a	fail
 info/fuzz-961ac49c98cb5053	n/a
 info/fuzz-ab01e3c882a1201f	fail
 info/fuzz-af7df36d95117bbb	fail

@@ -25,6 +25,8 @@ sankey/e2e-sankey-nightly-check-outlined-labels	pass
 sankey/e2e-sankey-pr-check-should-render-a-simple-example	pass
 sankey/e2e-sankey-pr-check-should-render-complete-financial-flow-with-custom-colors	pass
 sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	pass
+sankey/fuzz-506607f54972e0d5	fail
+sankey/fuzz-b8fb39017eebb58b	fail
 sankey/mermaider-sankey-energy	pass
 sankey/mermaider-sankey-funnel	pass
 sankey/mermaider-sankey-quoted	pass

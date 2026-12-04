@@ -55,6 +55,8 @@ xychart/e2e-xychart-pr-check-should-render-horizontal-bar-chart-with-labels	pass
 xychart/e2e-xychart-pr-check-should-render-multiple-bar-plots-vertically-with-labels-correctly	pass
 xychart/e2e-xychart-pr-check-should-render-negative-and-decimal-values-with-correct-labels-for-horizontal-xy-chart	pass
 xychart/e2e-xychart-pr-check-should-render-vertical-bar-chart-with-labels	pass
+xychart/fuzz-520465035a24ffb9	fail
+xychart/fuzz-7a5dc1bb27c750ca	pass
 xychart/mermaider-xychart-latency	pass
 xychart/mermaider-xychart-sales	pass
 xychart/parser-xychart-jison-001	n/a

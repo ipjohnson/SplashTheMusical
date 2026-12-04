@@ -1,4 +1,16 @@
 # The parity ledger of swimlanes. corpus/ledger/README.md describes it.
+bug #286
+fuzz-59d0327354955a19	L0
+fuzz-59d0327354955a19	L1
+fuzz-59d0327354955a19	L2
+fuzz-59d0327354955a19	L3
+fuzz-5ace8101caef739c	L1
+fuzz-5ace8101caef739c	L3
+fuzz-812a2a64df5dcea6	L0
+fuzz-812a2a64df5dcea6	L1
+fuzz-812a2a64df5dcea6	L2
+fuzz-812a2a64df5dcea6	L3
+fuzz-af7c150832a7177c	L1
 bug #57
 # STM routes swimlane edges with the reduced router of SwimlaneRouter. mermaid.js's full orthogonal router and its
 # cleanup passes move edges off shared tracks and around nodes, which the L3 entries show. mermaid.js also draws no lane

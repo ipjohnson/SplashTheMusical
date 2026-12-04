@@ -232,8 +232,12 @@ sequence/e2e-sequence-visual-check-v2-usemaxwidth-true	pass
 sequence/e2e-sequence-visual-check-with-boxes	pass
 sequence/fuzz-0a620db6528cd28c	pass
 sequence/fuzz-11e0183ce954ec0b	fail
+sequence/fuzz-1a9489af548fd14c	pass
 sequence/fuzz-27add7ddfd84ab40	fail
+sequence/fuzz-34a90a8f97be4f84	pass
+sequence/fuzz-361cbc15487deeef	pass
 sequence/fuzz-3621b2a43cb06014	pass
+sequence/fuzz-513a481f8f9f9411	fail
 sequence/fuzz-575e35e74af8d5a7	pass
 sequence/fuzz-68ab979869b489bf	pass
 sequence/fuzz-9bb88ba158a71b8d	pass

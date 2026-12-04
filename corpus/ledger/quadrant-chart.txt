@@ -1,1 +1,11 @@
 # The parity ledger of quadrant-chart. corpus/ledger/README.md describes it.
+bug #286
+fuzz-139ff5871d5dbdc0	L0
+fuzz-139ff5871d5dbdc0	L1
+fuzz-139ff5871d5dbdc0	L2
+fuzz-139ff5871d5dbdc0	L3
+fuzz-17a4d5e4dfba2015	L1
+fuzz-ae1100e51880632d	L1
+fuzz-ae1100e51880632d	L2
+fuzz-ae1100e51880632d	L3
+fuzz-c4370f63f6587c5a	L1

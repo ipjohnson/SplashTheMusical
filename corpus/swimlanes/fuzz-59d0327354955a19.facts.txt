@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 59d0327354955a19
+accept	yes
+config	layout	"swimlane"
+config	look	"neo"
+config	theme	"redux-color"
+drawn	no
+type	swimlane

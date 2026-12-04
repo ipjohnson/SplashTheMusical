@@ -144,6 +144,13 @@ parser-flow-direction-004	L3
 parser-subgraph-037	L3
 parser-subgraph-038	L3
 parser-subgraph-039	L3
+bug #286
+docs-flowchart-089	L1
+fuzz-1a52d2e1dccc97ef	L0
+fuzz-1a52d2e1dccc97ef	L1
+fuzz-1a52d2e1dccc97ef	L2
+fuzz-1a52d2e1dccc97ef	L3
+stm-edge-animation-classdef	L1
 bug #338
 fuzz-23534837f168152d	L0
 fuzz-23534837f168152d	L1

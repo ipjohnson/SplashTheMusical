@@ -29,6 +29,11 @@ e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from
 e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-default-class-and-other-styles-handdrawn-look	L3
 e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-default-class-and-other-styles-without-htmllabels-handdrawn-look	L3
 e2e-requirement-pr-check-sample	L3
+bug #286
+fuzz-40a4b803a3f78bc9	L0
+fuzz-40a4b803a3f78bc9	L1
+fuzz-40a4b803a3f78bc9	L2
+fuzz-40a4b803a3f78bc9	L3
 bug #365
 fuzz-37fda3345e9a56aa	L0
 fuzz-37fda3345e9a56aa	L1

@@ -66,6 +66,17 @@ mermaider-i88-cardinality	L3
 mermaider-spec-class-cardinality-beside-relation-label	L3
 mermaider-spec-class-complex-class-hierarchy	L3
 parser-classdiagram-116	L3
+bug #286
+fuzz-3c1207576a768d16	L1
+fuzz-3c1207576a768d16	L3
+fuzz-401ae09a3b7d7af2	L1
+fuzz-401ae09a3b7d7af2	L3
+fuzz-9a24565c315dd063	L0
+fuzz-9a24565c315dd063	L1
+fuzz-9a24565c315dd063	L2
+fuzz-9a24565c315dd063	L3
+fuzz-bae381b90e4be7db	L1
+mermaider-cs-namespaces	L3
 bug #347
 fuzz-123fb30a7756c89b	L0
 fuzz-123fb30a7756c89b	L1

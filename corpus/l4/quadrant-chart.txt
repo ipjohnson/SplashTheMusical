@@ -16,6 +16,10 @@ quadrant-chart/e2e-quadrant-chart-pr-check-should-render-x-axis-labels-in-the-ce
 quadrant-chart/e2e-quadrant-chart-pr-check-should-render-y-axis-labels-in-the-center-if-y-axis-has-two-labels	pass
 quadrant-chart/e2e-quadrant-chart-pr-check-should-use-all-the-config	pass
 quadrant-chart/e2e-quadrant-chart-pr-check-should-use-all-the-theme-variable	pass
+quadrant-chart/fuzz-139ff5871d5dbdc0	fail
+quadrant-chart/fuzz-17a4d5e4dfba2015	pass
+quadrant-chart/fuzz-ae1100e51880632d	pass
+quadrant-chart/fuzz-c4370f63f6587c5a	pass
 quadrant-chart/mermaider-quadrant-basic	pass
 quadrant-chart/mermaider-quadrant-inline-title	pass
 quadrant-chart/mermaider-quadrant-skills	pass

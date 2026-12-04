@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae1100e51880632d
+accept	yes
+axis	x-left	Reach
+config	quadrantChart.pointRadius	10
+config	quadrantChart.quadrantExternalBorderStrokeWidth	5
+config	quadrantChart.quadrantInternalBorderStrokeWidth	3
+config	quadrantChart.xAxisLabelFontSize	20
+config	quadrantChart.xAxisLabelPadding	2020
+config	quadrantChart.yAxisLabelPadding	20
+drawn	yes
+label	D
+label	Reach
+point	D	0.78	Infinity
+preamble-config	quadrantChart.	20
+preamble-config	quadrantChart.pointRadius	10
+preamble-config	quadrantChart.quadrantExternalBorderStrokeWidth	5
+preamble-config	quadrantChart.quadrantInternalBorderStrokeWidth	3
+preamble-config	quadrantChart.xAxisLabelFontSize	20
+preamble-config	quadrantChart.xAxisLabelPadding	2020
+preamble-config	quadrantChart.yAxisLabelPadding	20
+type	quadrantChart
