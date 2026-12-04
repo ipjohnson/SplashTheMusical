@@ -23,7 +23,7 @@ public static class ArchitectureGenerator
 	private static readonly Gen<string> Line = GenText.Line.Select(GenText.Folded);
 
 	private static readonly Gen<string> Title = Gen.Frequency(
-		(8, GenText.Label.Select(GenText.WithoutTags).Select(WithoutDirectives).Select(Writable)),
+		(8, GenText.Label.Select(WritableTitle)),
 		(1, Gen.Const("")),
 		(1, Gen.OneOf(Gen.Const("\"quoted\""), Gen.Const("'single'"), Gen.Const("a [b]"))));
 
@@ -134,6 +134,26 @@ public static class ArchitectureGenerator
 
 	private static string WithoutDirectives(string text) =>
 		text.Contains("%%", StringComparison.Ordinal) ? GenText.Without(text, "%") : text;
+
+	/// <summary>
+	/// The title without tags, <c>%%</c>, or backslashes where the writer quotes it. Each step can undo another, as taking
+	/// the backslash out of <c>%\%</c> leaves <c>%%</c>, so they repeat until the text holds.
+	/// </summary>
+	private static string WritableTitle(string text)
+	{
+		while (true)
+		{
+			var next = GenText.WithoutTags(text);
+			next = WithoutDirectives(next);
+			next = next.Length == 0 ? next : Writable(next);
+			if (next == text)
+			{
+				return text;
+			}
+
+			text = next;
+		}
+	}
 
 	/// <summary>
 	/// The title without backslashes when the writer quotes it: one with a bracket or a line break, or one that starts

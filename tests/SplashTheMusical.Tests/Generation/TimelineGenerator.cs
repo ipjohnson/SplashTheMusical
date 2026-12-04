@@ -53,7 +53,10 @@ public static class TimelineGenerator
 				Sections = sections,
 			});
 
-	/// <summary>The text on one line, without a <c>%</c> or the characters of <paramref name="removed"/>.</summary>
+	/// <summary>
+	/// The text on one line, without a <c>%</c> or the characters of <paramref name="removed"/>. The tags go last,
+	/// because taking the <c>#</c> out of <c>&lt;#9829;</c> leaves a tag start.
+	/// </summary>
 	private static string Plain(string text, string removed) =>
-		GenText.Without(GenText.WithoutTags(text.Replace('\n', ' ')), "%" + removed);
+		GenText.WithoutTags(GenText.Without(text.Replace('\n', ' '), "%" + removed));
 }
