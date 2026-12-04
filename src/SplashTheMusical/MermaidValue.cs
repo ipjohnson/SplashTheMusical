@@ -62,6 +62,12 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 	/// <summary>The value of <paramref name="key"/> in a mapping, or <c>null</c> when the key is missing or this is not a mapping.</summary>
 	public MermaidValue? this[string key] => _entries is not null && _entries.TryGetValue(key, out var value) ? value : null;
 
+	/// <summary>The index of <paramref name="key"/> among a mapping's entries, or -1.</summary>
+	internal int IndexOfKey(string key) => _entries?.IndexOf(key) ?? -1;
+
+	/// <summary>The key and value of entry <paramref name="index"/> of a mapping.</summary>
+	internal KeyValuePair<string, MermaidValue> EntryAt(int index) => _entries!.GetAt(index);
+
 	public static MermaidValue FromBoolean(bool value) => value ? True : False;
 
 	public static MermaidValue FromNumber(double value) => new(value);

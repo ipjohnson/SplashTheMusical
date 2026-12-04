@@ -92,6 +92,11 @@ public static class LookCases
 		+ "  ship[\"Ship it\"]@{ shape: action }\n  logs[\"Build logs\"]@{ shape: refdoc }\n"
 		+ "  check -- yes --> ship\n  check -- no --> fix\n  fix --x check\n  fix -.- logs\n  ship --> later\n";
 
+	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
+	public const string Journey =
+		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
+		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -113,5 +118,6 @@ public static class LookCases
 		("packet", Packet),
 		("architecture", Architecture),
 		("venn", Venn),
+		("journey", Journey),
 	];
 }

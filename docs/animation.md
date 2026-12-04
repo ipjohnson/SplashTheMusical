@@ -1,7 +1,8 @@
 # Animated diagrams
 
-The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), only the first step, mermaid.js parity, is
-built. Its [reversible decisions](#reversible-decisions)
+The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
+and so is the model of the advanced syntax: `MermaidDocument.Animation`, read by `AnimationReader` in
+`src/SplashTheMusical/Animations`. The basic syntax and the outputs are not. Its [reversible decisions](#reversible-decisions)
 were taken without a user of the feature to ask, and each says what reversing it costs.
 
 An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
@@ -30,8 +31,8 @@ caption for each step. So steps are part of the model, and every output can be p
 - The stylesheet output plays the animation with scoped CSS, and carries its steps in the SVG, so a browser host needs
   no second document.
 - The attribute output gives a Flutter host a base SVG, one SVG per animated element and a JSON manifest with the
-  steps. A Dart player animates them through a controller the host drives. A host without the player draws the final
-  state.
+  steps. AgentDriver's Dart player animates them through a controller the host drives. A host without the player
+  draws the final state.
 - A mistake in the block is a typed problem with its code, its place in the frontmatter and a suggestion. It drops
   only the part it is in.
 - mermaid.js, GitHub and every other Mermaid renderer ignore the block and draw the final state.
@@ -52,7 +53,7 @@ caption for each step. So steps are part of the model, and every output can be p
 | Which properties can be animated | Only those CSS and a Flutter `CustomPainter` both draw the same way |
 | How the browser plays it | Scoped `@keyframes` in the stylesheet output, with the steps in a `metadata` element |
 | How Flutter plays it | Static SVG layers and a JSON manifest, played by a Dart player through a controller the host drives |
-| Where the Dart player lives | In this repository, as a package. The buttons and the caption stay in the host |
+| Where the Dart player lives | In AgentDriver. STM gives it the layers, the manifest, `FrameAt` and `FrameAtStep`, and holds no Flutter code |
 | How problems are reported | `DiagramAnimation.Problems` on the parsed document, each typed, and a copy in `RenderOptions.Diagnostics` |
 | What holds the two players to each other | `FrameAt(t)`, STM's still frame of the diagram at time `t`, and `FrameAtStep(n)` |
 | What mermaid.js draws | The final state |
@@ -266,6 +267,7 @@ first mark, and each later step from the mark before it. The time after the last
 host's caption.
 
 A document of tracks without marks has one step, the whole cycle, so it can be played and paused but not stepped.
+The cycle lasts `duration`, or longer when a track or a mark ends after it.
 
 ### Targets
 
@@ -292,6 +294,7 @@ public sealed record DiagramAnimation                       // MermaidDocument.A
 {
 	public TimeSpan Duration { get; }
 	public bool Loop { get; }
+	public TimeSpan Hold { get; }                             // hold, or stepDuration, or 1s
 	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
 	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
 	public IReadOnlyList<AnimationProblem> Problems { get; }
@@ -332,7 +335,7 @@ public readonly record struct AnimationProblem(
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
 | `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a pie chart | The option |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time | The earlier track, from the overlap on |
-| `LimitExceeded` | Error | Past a limit of `ResourceLimits` on tracks, keyframes or the cycle's length | The whole block, so the diagram is still |
+| `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 
 These rules keep the problems few:
 
@@ -501,8 +504,9 @@ attribute output.
 
 ### The Dart player
 
-The player is a package in this repository. It draws the diagram and nothing else. The buttons and the caption are the
-host's, in the host's own look.
+The player is AgentDriver's, not a package of this repository. This section records the player the manifest is
+designed for. It draws the diagram and nothing else. The buttons and the caption are the host's, in the host's own
+look.
 
 The host drives it through a controller, which it passes in or reads from the player:
 
@@ -527,8 +531,7 @@ The player starts paused at the final state unless the host asks for autoplay.
 - With `MediaQuery.disableAnimations` set, the controller steps with no motion, as [playing, pausing and
   stepping](#playing-pausing-and-stepping) says.
 
-AgentDriver builds its Flutter and React control bars against the controller first, and proposes moving them here
-once they are settled. Its spike read the geometry from the attribute SVG's `data-id`, `data-from` and `data-to`. The
+AgentDriver builds its Flutter and React control bars against the controller. Its spike read the geometry from the attribute SVG's `data-id`, `data-from` and `data-to`. The
 manifest replaces that.
 
 ## Contract
@@ -567,9 +570,9 @@ It is the reference both players are held to.
   to sampled times through the Web Animations API, and compares each raster with `FrameAt(t)`'s at 0.99, as
   `same-picture.mjs` compares the two outputs today. It also steps with the `metadata` element's steps, and holds each
   step to `FrameAtStep(n)`, with and without reduced motion.
-- **Flutter:** the probe in `tools/flutter-svg-probe` drives the player's controller. A paused player sought to `t`
-  draws `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. It runs again
-  with `disableAnimations` set.
+- **Flutter:** AgentDriver holds its player to the same stills in its own tests. A paused player sought to `t` draws
+  `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run again with
+  `disableAnimations` set. STM's CI runs no Flutter player.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `FrameAt` of the cycle's end is the still attribute output, byte
   for byte, when no highlight lasts to the cycle's end.
@@ -608,7 +611,7 @@ Each step says what a person sees when it is done.
 | The model | STM parses the `animation:` block into `DiagramAnimation` with its steps, labels and problems, `stm animate --expand`, `--resolve` and `--check` print it, and `AnimationOptions` drops or refuses. | m |
 | The stylesheet output | Every preset, step and track plays in a browser on a flowchart and a sequence diagram, starts paused at the final state, and carries its steps in `metadata`. | m |
 | `FrameAt` and the layered output | A host gets the base SVG, the layers and the manifest with its steps, and `FrameAt(t)` and `FrameAtStep(n)` give the stills. | m |
-| The Dart player | AgentDriver plays the manifest of a flowchart and a sequence diagram through the controller. | m |
-| Host controls | A host pauses, resumes, steps forward and back, and shows each step's caption, in the browser and in Flutter, with and without reduced motion. | s |
-| The checks | CI fails when the browser or the Flutter player draws a sampled time or a step other than `FrameAt(t)` or `FrameAtStep(n)`. | s each |
+| The Dart player, in AgentDriver | AgentDriver plays the manifest of a flowchart and a sequence diagram through the controller. | AgentDriver's |
+| Host controls | A host pauses, resumes, steps forward and back, and shows each step's caption, in the browser, with and without reduced motion. AgentDriver does the same in Flutter. | s |
+| The checks | CI fails when the browser draws a sampled time or a step other than `FrameAt(t)` or `FrameAtStep(n)`. AgentDriver holds its Flutter player the same way. | s |
 | Other types | Each type STM draws gets its natural order, its targets and its step labels. | s each |
