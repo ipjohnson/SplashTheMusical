@@ -1,4 +1,4 @@
-// Lays out generated graphs without compound nodes with cytoscape-cose-bilkent, as mermaid's cose-bilkent layout calls
+// Lays out generated graphs, with and without compound nodes, with cytoscape-cose-bilkent, as mermaid's cose-bilkent layout calls
 // it, and writes each node's position for CoseLayoutTests. It also writes V8's Math.log and Math.pow of the values
 // cose-base's cooling gives them and of a seeded sample, for JsMathTests. tools/oracle/README.md describes the files.
 //
@@ -11,8 +11,10 @@
 // Two inputs mermaid does not fix are set per case and written with it: layout-base's RandomSeed.seed, which mermaid
 // leaves to grow from 1 over every layout of a page, and Math.random, which cose-base calls when it places a pruned
 // tree node beside two or more free sides. The case's Math.random is mulberry32 from the case's random seed, so the
-// port can draw the same numbers. A graph with two or more nodes without edges is left out, because cose-base tiles
-// them in a compound node.
+// port can draw the same numbers. The compound cases nest nodes through cytoscape's parent, and with the isolated
+// cases they reach cose-base's tiling. Each node line holds the start cytoscape gives the node, which for a compound
+// node is the centre of its children, and its padding style. A layout cose-base throws on is written as an error line.
+// The Math.pow of these layouts is Node's V8's, which differs in the last bit from the Chromium the oracle runs.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -138,6 +140,8 @@ const add = (name, n, edges, size, options = {}) => {
 	})
 	cases.push({
 		name, nodes, edges,
+		parents: options.parents ?? nodes.map(() => -1),
+		ids: options.ids ?? nodes.map((_, i) => `n${i}`),
 		seed: options.seed ?? 1,
 		randomSeed: options.randomSeed ?? int(1, 2 ** 30),
 		quality: options.quality ?? 'proof',
@@ -210,46 +214,141 @@ add('randomize-false-tree', 20, treeEdges(20), sizes.mindmap, { randomize: false
 add('randomize-false-cyclic', 30, cyclicEdges(30, 5), sizes.mixed, { randomize: false, positions: true })
 add('randomize-false-1100', 1100, cyclicEdges(1100, 100), sizes.mindmap, { randomize: false, positions: true })
 
+// Compound nodes: node i's parent is -1 or a node before it, so cytoscape takes each node after its parent. The first
+// `compounds` nodes may hold others, and nest. Leaves without edges are tiled in a dummy compound per graph, and a
+// compound whose members have no edges is tiled in its own box.
+const ancestorOf = (parents, a, b) => {
+	for (let p = parents[b]; p !== -1; p = parents[p]) if (p === a) return true
+	return false
+}
+const compoundGraph = ({ n, compounds, connected, compoundEdges = 0, nested = 0.5 }) => {
+	const parents = new Array(n).fill(-1)
+	for (let i = 1; i < n; i++) {
+		if (i < compounds) parents[i] = random() < nested ? int(-1, i - 1) : -1
+		else parents[i] = random() < 0.8 ? int(0, compounds - 1) : -1
+	}
+	const isParent = new Array(n).fill(false)
+	for (const p of parents) if (p >= 0) isParent[p] = true
+	const leaves = [...Array(n).keys()].filter(i => !isParent[i] && random() < connected)
+	const edges = []
+	for (let k = 1; k < leaves.length; k++) {
+		const other = leaves[int(0, k - 1)]
+		edges.push(random() < 0.5 ? [leaves[k], other] : [other, leaves[k]])
+	}
+	for (let k = 0, tries = 0; k < Math.floor(leaves.length / 5) && tries < 100; tries++) {
+		const a = pick(leaves), b = pick(leaves)
+		if (a === b || edges.some(([s, t]) => (s === a && t === b) || (s === b && t === a))) continue
+		edges.push([a, b])
+		k++
+	}
+	for (let k = 0, tries = 0; k < compoundEdges && tries < 100; tries++) {
+		const a = int(0, n - 1), b = int(0, compounds - 1)
+		if (a === b || !isParent[b] || ancestorOf(parents, a, b) || ancestorOf(parents, b, a)) continue
+		edges.push([a, b])
+		k++
+	}
+	return { parents, edges }
+}
+// Ids that make JavaScript's key order differ from insertion order: array indexes in a shuffled order, and names.
+const mixedIds = n => {
+	const numbers = [...Array(n).keys()].map(i => i * 3 + int(0, 2))
+	for (let i = numbers.length - 1; i > 0; i--) {
+		const j = int(0, i)
+		;[numbers[i], numbers[j]] = [numbers[j], numbers[i]]
+	}
+	return numbers.map(k => random() < 0.6 ? String(k) : `c${k}`)
+}
+const addCompound = (name, n, size, graph, options = {}) => {
+	const { parents, edges } = compoundGraph({ n, ...graph })
+	add(name, n, edges, size, { ...options, parents })
+}
+
+for (let i = 0; i < 20; i++)
+	addCompound(`compound-${String(i).padStart(2, '0')}`, int(4, 40), pick([sizes.mindmap, sizes.mixed, sizes.uniform]),
+		{ compounds: int(1, 6), connected: pick([0.5, 0.8, 1]), compoundEdges: int(0, 3) },
+		{ seed: pick([1, int(2, 5000)]), ids: undefined })
+for (let i = 0; i < 10; i++) {
+	const n = int(6, 30)
+	addCompound(`compound-ids-${String(i).padStart(2, '0')}`, n, pick([sizes.mindmap, sizes.mixed]),
+		{ compounds: int(2, 6), connected: pick([0.3, 0.6]), compoundEdges: int(0, 2) }, { ids: mixedIds(n) })
+}
+for (let i = 0; i < 8; i++) {
+	const n = int(8, 30)
+	addCompound(`compound-tiled-${String(i).padStart(2, '0')}`, n, pick([sizes.mindmap, sizes.mixed, sizes.small]),
+		{ compounds: int(2, 6), connected: pick([0, 0.2, 0.4]), nested: 0.7 }, { ids: random() < 0.5 ? mixedIds(n) : undefined })
+}
+for (let i = 0; i < 10; i++) {
+	const tree = int(2, 30)
+	const isolated = int(2, 9)
+	const edges = random() < 0.5 ? treeEdges(tree) : cyclicEdges(Math.max(tree, 3), int(1, 3))
+	const n = Math.max(tree, 3) + isolated
+	add(`isolated-${String(i).padStart(2, '0')}`, n, edges, pick([sizes.mindmap, sizes.mixed, sizes.small]), { ids: random() < 0.5 ? mixedIds(n) : undefined })
+}
+add('only-isolated', 7, [], sizes.mixed)
+add('only-isolated-uniform', 12, [], sizes.uniform)
+add('compound-nested-edges', 9, [[3, 7], [7, 8], [4, 5], [0, 6], [2, 8]], sizes.mindmap, { parents: [-1, 0, 1, 1, 0, -1, 5, 2, -1] })
+add('compound-invalid-edge', 5, [[0, 1], [1, 2], [3, 4]], sizes.mindmap, { parents: [-1, 0, 0, -1, -1] })
+add('compound-empty-members', 6, [[1, 4]], sizes.mindmap, { parents: [-1, 0, 0, 0, -1, 4] })
+add('zero-width-isolated', 4, [], () => [0, int(5, 20)])
+addCompound('compound-randomize-false', 30, sizes.mindmap, { compounds: 5, connected: 0.7, compoundEdges: 2 }, { randomize: false, positions: true })
+addCompound('compound-draft', 30, sizes.mixed, { compounds: 5, connected: 0.7, compoundEdges: 2 }, { quality: 'draft' })
+addCompound('compound-400', 400, sizes.mindmap, { compounds: 30, connected: 0.9, compoundEdges: 10 })
+
 const number = n => String(n)
 const lines = [
-	"# cytoscape-cose-bilkent's layouts of graphs without compound nodes, with mermaid's options. Refresh with: mise run cose-fixture",
+	"# cytoscape-cose-bilkent's layouts, with mermaid's options. Refresh with: mise run cose-fixture",
 	`# mermaid ${installed('mermaid')}`,
 	`# cytoscape ${installed('cytoscape')}, cytoscape-cose-bilkent ${installed('cytoscape-cose-bilkent')}, cose-base ${installed('cose-base')}, layout-base ${installed('layout-base')}`,
 ]
 const mathRandom = Math.random
 for (const c of cases) {
-	const degree = new Array(c.nodes.length).fill(0)
-	for (const [s, t] of c.edges) if (s !== t) degree[s]++, degree[t]++
-	if (degree.filter(d => d === 0).length > 1) throw new Error(`${c.name} has two or more nodes without edges`)
-
 	const cy = cytoscape({ headless: true, styleEnabled: true, style: [{ selector: 'edge', style: { 'curve-style': 'bezier' } }] })
-	c.nodes.forEach(([w, h, x, y], i) => cy.add({ group: 'nodes', data: { id: `n${i}`, width: w, height: h, padding: 0 }, position: { x, y } }))
-	c.edges.forEach(([s, t], i) => cy.add({ group: 'edges', data: { id: `e${i}`, source: `n${s}`, target: `n${t}` } }))
+	c.nodes.forEach(([w, h, x, y], i) => {
+		const data = { id: c.ids[i], width: w, height: h, padding: 0 }
+		if (c.parents[i] !== -1) data.parent = c.ids[c.parents[i]]
+		cy.add({ group: 'nodes', data, position: { x, y } })
+	})
+	c.edges.forEach(([s, t], i) => cy.add({ group: 'edges', data: { id: `e${i}`, source: c.ids[s], target: c.ids[t] } }))
 	cy.nodes().forEach(n => {
 		n.layoutDimensions = () => {
 			const data = n.data()
 			return { w: data.width, h: data.height }
 		}
 	})
+	const order = cy.nodes().map(n => n.id()).join(' ')
+	if (order !== c.ids.join(' ')) throw new Error(`${c.name}: cytoscape holds the nodes in another order: ${order}`)
+	// The centre each node starts at as cose-bilkent reads it, which for a compound node is the centre of its children,
+	// and its padding style, which is 10 for a compound node.
+	const starts = c.ids.map(id => ({ ...cy.getElementById(id).position() }))
+	const paddings = c.ids.map(id => parseInt(cy.getElementById(id).css('padding')))
 
 	RandomSeed.seed = c.seed
 	const draw = mulberry32(c.randomSeed)
 	let calls = 0
+	let error
 	Math.random = () => (calls++, draw())
 	try {
 		cy.layout({ name: 'cose-bilkent', quality: c.quality, randomize: c.randomize, styleEnabled: false, animate: false }).run()
+	} catch (e) {
+		error = String(e?.message ?? e).split('\n')[0]
 	} finally {
 		Math.random = mathRandom
 	}
 
 	lines.push(`graph\t${c.name}\t${c.seed}\t${c.randomSeed}\t${c.quality}\t${c.randomize}`)
-	for (const [w, h, x, y] of c.nodes) lines.push(`node\t${number(w)}\t${number(h)}\t${number(x)}\t${number(y)}`)
+	c.nodes.forEach(([w, h], i) =>
+		lines.push(`node\t${number(w)}\t${number(h)}\t${number(starts[i].x)}\t${number(starts[i].y)}\t${c.parents[i]}\t${paddings[i]}\t${c.ids[i]}`))
 	for (const [s, t] of c.edges) lines.push(`edge\t${s}\t${t}`)
-	lines.push(`result\t${RandomSeed.seed}\t${calls}`)
-	c.nodes.forEach((_, i) => {
-		const p = cy.getElementById(`n${i}`).position()
-		lines.push(`at\t${number(p.x)}\t${number(p.y)}`)
-	})
+	if (error !== undefined) {
+		lines.push(`error\t${error}`)
+	} else {
+		lines.push(`result\t${RandomSeed.seed}\t${calls}`)
+		for (const id of c.ids) {
+			const n = cy.getElementById(id)
+			const p = n.position()
+			lines.push(`at\t${number(p.x)}\t${number(p.y)}${n.isParent() ? '\tparent' : ''}`)
+		}
+	}
 	cy.destroy()
 }
 
