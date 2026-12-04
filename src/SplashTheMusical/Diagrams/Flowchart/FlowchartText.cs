@@ -33,7 +33,11 @@ internal static class FlowchartText
 	/// Whether to run the last step, which only <c>flowParser.ts</c> does. Other jison diagrams, such as state, get the
 	/// text of the steps before it.
 	/// </param>
-	public static void Prepare(ReadOnlySpan<char> body, ref PooledList<char> output, bool foldSpaceAfterBraces = true)
+	/// <param name="keepComments">
+	/// Whether to leave out step 3, as <c>Diagram.fromText</c> does for a db with <c>preserveCommentsWhenParsing</c>,
+	/// such as agentflow's. Step 6 then folds only <c>/}[^\S\n]*\n/g</c>, as <c>agentflowParser.ts</c> does.
+	/// </param>
+	public static void Prepare(ReadOnlySpan<char> body, ref PooledList<char> output, bool foldSpaceAfterBraces = true, bool keepComments = false)
 	{
 		// Steps 1 to 4 change only text with one of these characters, or with space at the start.
 		if (!foldSpaceAfterBraces && !body.ContainsAny(Rewritten) && (body.IsEmpty || !PreambleParser.IsSpace(body[0])))
@@ -52,7 +56,15 @@ internal static class FlowchartText
 			first.Truncate(0);
 			RemoveDirectives(second.AsSpan(), ref first);
 			second.Truncate(0);
-			CleanupComments(first.AsSpan(), ref second);
+			if (keepComments)
+			{
+				second.AddRange(first.AsSpan());
+			}
+			else
+			{
+				CleanupComments(first.AsSpan(), ref second);
+			}
+
 			if (!foldSpaceAfterBraces)
 			{
 				EncodeEntities(second.AsSpan(), ref output);
@@ -63,7 +75,7 @@ internal static class FlowchartText
 			first.Truncate(0);
 			EncodeEntities(second.AsSpan(), ref first);
 			first.Add('\n');
-			FoldSpaceAfterBraces(first.AsSpan(), ref output);
+			FoldSpaceAfterBraces(first.AsSpan(), ref output, horizontalOnly: keepComments);
 		}
 		finally
 		{
@@ -380,7 +392,7 @@ internal static class FlowchartText
 	}
 
 	/// <summary><c>/}\s*\n/g</c> replaced by <c>}\n</c>: the space after a <c>}</c>, up to its last line break, folds to one line break.</summary>
-	private static void FoldSpaceAfterBraces(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void FoldSpaceAfterBraces(ReadOnlySpan<char> text, ref PooledList<char> output, bool horizontalOnly)
 	{
 		int at;
 		while ((at = text.IndexOf('}')) >= 0)
@@ -393,6 +405,10 @@ internal static class FlowchartText
 				if (text[spaceEnd] == '\n')
 				{
 					lastBreak = spaceEnd;
+					if (horizontalOnly)
+					{
+						break;
+					}
 				}
 
 				spaceEnd++;

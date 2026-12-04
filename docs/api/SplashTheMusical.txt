@@ -1085,6 +1085,91 @@ public readonly record struct SvgViewBox : IEquatable<SvgViewBox>
   public double X { get; init; }
   public double Y { get; init; }
 
+namespace SplashTheMusical.Diagrams.Agentflow
+public sealed class AgentflowBuilder
+  public AgentflowBuilder Connector(string id, string? title = null)
+  public AgentflowBuilder Direction(string direction)
+  public AgentflowBuilder Edge(string start, string end, AgentflowEdgeKind kind = 0, string? label = null)
+  public AgentflowBuilder Flow(string id, string title, params string[] members)
+  public AgentflowBuilder Node(string id, string label, string? shape = null)
+  public AgentflowBuilder()
+  public AgentflowDocument Build()
+public sealed class AgentflowClass
+  public AgentflowClass(string id)
+  public List<string> Styles { get; init; }
+  public string Id { get; }
+public sealed class AgentflowDocument : MermaidDocument
+  public AgentflowDocument()
+  public List<AgentflowClass> Classes { get; init; }
+  public List<AgentflowEdge> Edges { get; init; }
+  public List<AgentflowFlow> Flows { get; init; }
+  public List<AgentflowNode> Nodes { get; init; }
+  public List<string> GlobalNodes { get; init; }
+  public List<string>? DefaultEdgeStyles { get; set; }
+  public override string DiagramType { get; }
+  public string Direction { get; set; }
+  public string? DefaultInterpolate { get; set; }
+public sealed class AgentflowEdge
+  public AgentflowEdge(string start, string end, string id)
+  public AgentflowEdgeKind Kind { get; set; }
+  public AgentflowLabelType LabelType { get; set; }
+  public List<string> Classes { get; init; }
+  public List<string>? Styles { get; set; }
+  public MermaidValue? Metadata { get; set; }
+  public bool IsUserDefinedId { get; init; }
+  public int Length { get; set; }
+  public string End { get; }
+  public string Id { get; }
+  public string Label { get; set; }
+  public string Start { get; }
+  public string? Interpolate { get; set; }
+public enum AgentflowEdgeKind : int
+  Failure = 1
+  Reference = 2
+  Sequence = 0
+public sealed class AgentflowFlow
+  public AgentflowFlow(string id)
+  public AgentflowLabelType LabelType { get; set; }
+  public List<string> Classes { get; init; }
+  public List<string> Nodes { get; init; }
+  public MermaidValue? Metadata { get; set; }
+  public string Id { get; }
+  public string Title { get; set; }
+  public string? Direction { get; set; }
+public enum AgentflowLabelType : int
+  Markdown = 2
+  String = 1
+  Text = 0
+public sealed class AgentflowLayout : DiagramLayout
+  public AgentflowLayout()
+public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
+  public AgentflowModule()
+  public override AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override AgentflowLayout Layout(AgentflowDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(AgentflowDocument document, AgentflowLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(AgentflowDocument document, StringBuilder output)
+public sealed class AgentflowNode
+  public AgentflowLabelType LabelType { get; set; }
+  public AgentflowNode(string id)
+  public List<string> Classes { get; init; }
+  public List<string> Styles { get; init; }
+  public MermaidValue? Metadata { get; set; }
+  public bool IsConnector { get; set; }
+  public string Id { get; }
+  public string Label { get; set; }
+  public string? Link { get; set; }
+  public string? LinkTarget { get; set; }
+  public string? Shape { get; set; }
+  public string? Tooltip { get; set; }
+public static class AgentflowShapes
+  public static string Resolve(string shape)
+  public static string VertexKind(string? type)
+public static class AgentflowWriter
+  public static bool IsPlainText(string label)
+  public static void Write(AgentflowDocument document, StringBuilder output)
+
 namespace SplashTheMusical.Diagrams.Architecture
 public sealed class ArchitectureAlignment
   public ArchitectureAlignment(ArchitectureAlignmentDirection direction)
@@ -1713,6 +1798,50 @@ public sealed class JourneyTask : JourneyStatement
   public List<string> People { get; init; }
   public string Name { get; }
   public string Score { get; }
+namespace SplashTheMusical.Diagrams.Kanban
+public sealed class KanbanBuilder
+  public KanbanBuilder Card(string? id, string text, string? assigned = null, string? ticket = null, string? priority = null)
+  public KanbanBuilder Column(string? id, string text)
+  public KanbanBuilder()
+  public KanbanDocument Build()
+public sealed class KanbanDocument : MermaidDocument
+  public KanbanDocument()
+  public List<KanbanNode> Nodes { get; init; }
+  public override string DiagramType { get; }
+public sealed class KanbanLayout : DiagramLayout
+  public KanbanLayout()
+public sealed class KanbanMetadata
+  public KanbanMetadata()
+  public string? Assigned { get; init; }
+  public string? Icon { get; init; }
+  public string? Label { get; init; }
+  public string? Priority { get; init; }
+  public string? Ticket { get; init; }
+public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
+  public KanbanModule()
+  public override KanbanDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override KanbanLayout Layout(KanbanDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(KanbanDocument document, KanbanLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(KanbanDocument document, StringBuilder output)
+public sealed class KanbanNode
+  public KanbanMetadata? Metadata { get; set; }
+  public KanbanNode(int indent, string? id, string? description = null)
+  public KanbanNodeShape Shape { get; init; }
+  public int Indent { get; }
+  public string? CssClasses { get; set; }
+  public string? Description { get; }
+  public string? Icon { get; set; }
+  public string? Id { get; }
+public enum KanbanNodeShape : int
+  Bang = 5
+  Circle = 3
+  Cloud = 4
+  Default = 0
+  Hexagon = 6
+  Rect = 2
+  RoundedRect = 1
 
 namespace SplashTheMusical.Diagrams.Mindmap
 public sealed class MindmapBuilder
