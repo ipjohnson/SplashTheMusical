@@ -37,6 +37,7 @@ public sealed class Mermaid : IMermaid
   public static IReadOnlyList<IDiagramLook> CoreLooks { get; }
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
+  public string ExpandAnimation(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)

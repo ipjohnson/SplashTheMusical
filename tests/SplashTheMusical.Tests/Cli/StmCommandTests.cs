@@ -159,6 +159,11 @@ public class StmCommandTests
 	[Arguments(new[] { "render", "--attributes", "--attributes" }, "stm: --attributes is given twice\n")]
 	[Arguments(new[] { "format", "a.mmd", "b.mmd" }, "stm: format takes one input\n")]
 	[Arguments(new[] { "version", "x" }, "stm: version takes no arguments\n")]
+	[Arguments(new[] { "animate" }, "stm: animate needs --expand, --resolve or --check\n")]
+	[Arguments(new[] { "animate", "--expand", "--check" }, "stm: animate takes one of --expand, --resolve and --check\n")]
+	[Arguments(new[] { "animate", "--resolve", "--json" }, "stm: --json applies only to animate --check\n")]
+	[Arguments(new[] { "animate", "--check", "-o", "x" }, "stm: animate has no option -o\n")]
+	[Arguments(new[] { "animate", "--check", "a.mmd", "b.mmd" }, "stm: animate takes one input\n")]
 	public void AUsageErrorPrintsTheUsage(string[] args, string message)
 	{
 		var (code, stdout, stderr) = Run("info", args);
