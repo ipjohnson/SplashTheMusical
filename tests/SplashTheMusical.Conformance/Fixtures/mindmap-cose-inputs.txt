@@ -1,0 +1,21 @@
+# The recorded mindmaps whose cose-bilkent input STM does not give to the bit yet, by the case's name under
+# corpus/mindmap. CoseReplayTests.MindmapsGiveTheLayoutTheRecordedInput skips their differences and fails when a listed
+# case no longer differs. A line with a space names the issue of the cases below it.
+bug #469 cloud and bang boxes in the last float bit, a word wider than the wrap width, bold HTML in a Markdown label
+docs-mindmap-007
+e2e-mindmap-nightly-check-a-root-with-wrapping-text-and-long-words-that-exceed-width
+e2e-mindmap-nightly-check-all-shapes-neo-look-neo-dark-theme
+e2e-mindmap-nightly-check-all-shapes-neo-look-neo-theme
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-color-theme
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-dark-color-theme
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-dark-theme
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-theme
+e2e-mindmap-nightly-check-all-shapes-with-mdi-fire-icon
+e2e-mindmap-nightly-check-bang-and-cloud-shape
+e2e-mindmap-nightly-check-bang-and-cloud-shape-with-icons
+mermaider-mindmap-shapes
+parser-mindmap-011
+stm-mindmap-brackets
+stm-mindmap-text
+bug #249 SVG text whose glyphs reach below the rounded descent
+e2e-mindmap-pr-check-6-should-centre-svg-text-labels-in-all-node-shapes-issue-8387

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Mindmap;
@@ -41,6 +42,72 @@ internal static class MindmapFacts
 
 		ErFacts.Labels(facts, shown, svg);
 	}
+
+	/// <summary>
+	/// The extractor's boxes over <see cref="MindmapLayout"/>: each node's group by its path, and each edge's path by its
+	/// child's path. The layout names a node by its place in the db's order, which is the walk's. The canvas is the
+	/// viewBox. A mindmap without nodes has none, and the oracle's page gives its SVG the body's width,
+	/// <see cref="PageWidth"/>, and the 150 pixels of an SVG without a height.
+	/// </summary>
+	public static string Boxes(List<string> boxes, MindmapDocument document, MindmapLayout layout)
+	{
+		var drawn = new Dictionary<string, FlowchartBox>(StringComparer.Ordinal);
+		foreach (var box in layout.Boxes())
+		{
+			drawn[box.Kind + "\t" + box.Name] = box;
+		}
+
+		var names = new Dictionary<string, int>(StringComparer.Ordinal);
+		void Add(string kind, string name, string key)
+		{
+			if (!drawn.TryGetValue(kind + "\t" + key, out var box))
+			{
+				return;
+			}
+
+			var n = names[kind + "\t" + name] = names.GetValueOrDefault(kind + "\t" + name) + 1;
+			boxes.Add(StmFactsProvider.Box(kind, n > 1 ? $"{name} #{n}" : name, box.X, box.Y, box.Width, box.Height));
+		}
+
+		if (document.Root is { } root)
+		{
+			var id = 0;
+			var stack = new Stack<(MindmapNode Node, string? Path, int Parent)>();
+			stack.Push((root, null, -1));
+			while (stack.TryPop(out var item))
+			{
+				var (node, parent, parentId) = item;
+				var label = Norm(FlowchartLabels.HtmlTextOf(node.Label));
+				var path = parent is null ? label : parent + " / " + label;
+				var key = id.ToString(CultureInfo.InvariantCulture);
+				Add("node", path, key);
+				if (parentId >= 0)
+				{
+					Add("edge", path, parentId.ToString(CultureInfo.InvariantCulture) + " --> " + key);
+				}
+
+				for (var i = node.Children.Count - 1; i >= 0; i--)
+				{
+					stack.Push((node.Children[i], path, id));
+				}
+
+				id++;
+			}
+		}
+
+		if (layout.ViewBox is not { } viewBox)
+		{
+			return string.Join('\t', "canvas", "0", "0", StmFactsProvider.Number(PageWidth), StmFactsProvider.Number(EmptyHeight));
+		}
+
+		return string.Join('\t', "canvas", StmFactsProvider.Number(viewBox.X), StmFactsProvider.Number(viewBox.Y), StmFactsProvider.Number(viewBox.Width), StmFactsProvider.Number(viewBox.Height));
+	}
+
+	/// <summary>The width of the oracle page's body: puppeteer's 800 pixel viewport less the body's 8 pixel margins.</summary>
+	private const double PageWidth = 784;
+
+	/// <summary>The height a browser gives an SVG that sets none.</summary>
+	private const double EmptyHeight = 150;
 
 	private static string Shape(MindmapShape shape) => shape switch
 	{

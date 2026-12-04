@@ -4,12 +4,12 @@ using SplashTheMusical.Parsing;
 namespace SplashTheMusical.Animations;
 
 /// <summary>
-/// Reads the front matter's <c>animation</c> value into a <see cref="DiagramAnimation"/>: it checks the block, resolves
-/// each target to the diagram's elements and each reference to an absolute time, refuses cycles, and makes the marks
-/// steps. Each problem drops only the part it is in, and a reference to a dropped part is dropped without a second
-/// problem.
+/// Reads the front matter's <c>animation</c> value into a <see cref="DiagramAnimation"/>: it expands a preset or steps
+/// into tracks and marks, checks the block, resolves each target to the diagram's elements and each reference to an
+/// absolute time, refuses cycles, and makes the marks steps. Each problem drops only the part it is in, and a reference
+/// to a dropped part is dropped without a second problem.
 /// </summary>
-internal sealed class AnimationReader
+internal sealed partial class AnimationReader
 {
 	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash or travel";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
@@ -29,6 +29,7 @@ internal sealed class AnimationReader
 
 	private readonly YamlSpans? _spans;
 	private readonly AnimationScope _scope;
+	private readonly Func<string?, AnimationOrder>? _order;
 	private readonly ResourceLimits _limits;
 	private readonly Checkpoint _checkpoint;
 	private readonly List<AnimationProblem> _problems = [];
@@ -41,10 +42,11 @@ internal sealed class AnimationReader
 	private TimeSpan? _stepDuration;
 	private TimeSpan? _hold;
 
-	private AnimationReader(YamlSpans? spans, AnimationScope scope, ResourceLimits limits, Checkpoint checkpoint)
+	private AnimationReader(YamlSpans? spans, AnimationScope scope, Func<string?, AnimationOrder>? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		_spans = spans;
 		_scope = scope;
+		_order = order;
 		_limits = limits;
 		_checkpoint = checkpoint;
 	}
@@ -52,6 +54,8 @@ internal sealed class AnimationReader
 	/// <summary>
 	/// The animation <paramref name="value"/> gives the diagram <paramref name="scope"/> holds. <paramref name="span"/>
 	/// and <paramref name="spans"/> place the problems in the source, and are empty when the value has no source.
+	/// <paramref name="order"/> gives the diagram's natural order from a node, or the roots for <c>null</c>, and is
+	/// <c>null</c> for a type that has none.
 	/// </summary>
 	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
 	/// <exception cref="MermaidResourceLimitException">The checkpoint's deadline passes.</exception>
@@ -60,11 +64,28 @@ internal sealed class AnimationReader
 		YamlSpan span,
 		YamlSpans? spans,
 		AnimationScope scope,
+		Func<string?, AnimationOrder>? order,
 		ResourceLimits limits,
 		Checkpoint checkpoint = default)
 	{
 		ArgumentNullException.ThrowIfNull(value);
-		return new AnimationReader(spans, scope, limits, checkpoint).ReadBlock(new Node(value, span, ""));
+		return new AnimationReader(spans, scope, order, limits, checkpoint).ReadBlock(new Node(value, span, ""));
+	}
+
+	/// <summary>
+	/// The block of tracks and marks a preset or steps in <paramref name="value"/> expand to, with the block's own tracks
+	/// after them and its own marks in place of theirs, or <c>null</c> when the block has no preset and no steps.
+	/// <see cref="Read"/> of the result gives the tracks and steps <see cref="Read"/> of <paramref name="value"/> gives.
+	/// </summary>
+	public static MermaidValue? Expand(
+		MermaidValue value,
+		AnimationScope scope,
+		Func<string?, AnimationOrder>? order,
+		ResourceLimits limits,
+		Checkpoint checkpoint = default)
+	{
+		ArgumentNullException.ThrowIfNull(value);
+		return new AnimationReader(null, scope, order, limits, checkpoint).ExpandBlock(new Node(value, default, ""));
 	}
 
 	private DiagramAnimation ReadBlock(Node root)
@@ -74,7 +95,7 @@ internal sealed class AnimationReader
 			case MermaidValueKind.Mapping:
 				break;
 			case MermaidValueKind.String when Presets.Contains(root.Value.String):
-				return Build();
+				return ReadExpanded(root, ExpandPreset(root, root.Value.String, null), null, null);
 			case MermaidValueKind.String:
 				Report(
 					AnimationProblemCode.InvalidValue,
@@ -92,7 +113,14 @@ internal sealed class AnimationReader
 			return exceeded;
 		}
 
-		Node? marks = null;
+		var parts = ReadOptions(root);
+		return ReadExpanded(root, ExpandBasic(parts), parts.Tracks, parts.Marks);
+	}
+
+	/// <summary>The options of a block that is a map, and its parts the other passes read.</summary>
+	private BlockParts ReadOptions(Node root)
+	{
+		var parts = new BlockParts();
 		foreach (var (key, node) in Entries(root))
 		{
 			switch (key)
@@ -120,7 +148,7 @@ internal sealed class AnimationReader
 				case "tracks":
 					if (node.Value.Kind == MermaidValueKind.Sequence)
 					{
-						ReadTracks(node);
+						parts.Tracks = node;
 					}
 					else
 					{
@@ -131,7 +159,7 @@ internal sealed class AnimationReader
 				case "marks":
 					if (node.Value.Kind == MermaidValueKind.Sequence)
 					{
-						marks = node;
+						parts.Marks = node;
 					}
 					else
 					{
@@ -142,10 +170,17 @@ internal sealed class AnimationReader
 				case "path":
 				case "only":
 				case "from":
-					CheckPresetOption(root, key, node);
+					if (CheckPresetOption(root, key, node))
+					{
+						parts.Options[key] = node;
+					}
+
 					break;
 				case "preset":
+					parts.Preset = node;
+					break;
 				case "steps":
+					parts.Steps = node;
 					break;
 				default:
 					Report(
@@ -158,11 +193,59 @@ internal sealed class AnimationReader
 			}
 		}
 
+		if (parts is { Preset: not null, Steps: { } steps })
+		{
+			Report(
+				AnimationProblemCode.InvalidValue,
+				steps,
+				"a block has a preset or steps, not both: remove steps, or remove the preset and its options",
+				onKey: true);
+			parts.Steps = null;
+		}
+
+		return parts;
+	}
+
+	/// <summary>
+	/// Reads the tracks a preset or steps expand to, if any, then the block's own <paramref name="tracks"/>, and makes
+	/// steps of the block's own <paramref name="marks"/>, or of the expansion's when the block has none.
+	/// </summary>
+	private DiagramAnimation ReadExpanded(Node root, Expansion? expansion, Node? tracks, Node? marks)
+	{
+		var generated = expansion is null ? new List<GeneratedTrack>() : Kept(expansion.Tracks, tracks);
+		if (expansion is not null && ExceedsExpanded(root, generated, expansion, tracks, marks) is { } exceeded)
+		{
+			return exceeded;
+		}
+
+		foreach (var track in generated)
+		{
+			_checkpoint.Check();
+			ReadTrack(track.Node);
+		}
+
+		if (tracks is { } trackList)
+		{
+			ReadTracks(trackList);
+		}
+
 		ResolveTimes();
 		ResolveHighlights();
 		if (marks is { } markList)
 		{
-			ReadMarks(markList);
+			for (var i = 0; i < markList.Value.Items.Count; i++)
+			{
+				_checkpoint.Check();
+				ReadMark(Item(markList, i));
+			}
+		}
+		else if (expansion is not null)
+		{
+			foreach (var mark in expansion.Marks)
+			{
+				_checkpoint.Check();
+				ReadMark(mark);
+			}
 		}
 
 		TrimOverlaps();
@@ -182,21 +265,7 @@ internal sealed class AnimationReader
 					$"the block has {tracks.Value.Items.Count} tracks, more than ResourceLimits.MaxAnimationTracks, {_limits.MaxAnimationTracks}: animate fewer elements, or raise the limit");
 			}
 
-			foreach (var track in tracks.Value.Items)
-			{
-				if (track.Kind != MermaidValueKind.Mapping)
-				{
-					continue;
-				}
-
-				foreach (var (_, value) in track.Entries)
-				{
-					if (value.Kind == MermaidValueKind.Sequence)
-					{
-						keyframes += value.Items.Count;
-					}
-				}
-			}
+			keyframes += Keyframes(tracks.Value.Items);
 		}
 
 		if (Entry(root, "marks") is { Value.Kind: MermaidValueKind.Sequence } marks)
@@ -208,6 +277,50 @@ internal sealed class AnimationReader
 			? Exceeded(
 				root,
 				$"the block has {keyframes} keyframes and marks, more than ResourceLimits.MaxAnimationKeyframes, {_limits.MaxAnimationKeyframes}: use fewer keyframes, or raise the limit")
+			: null;
+	}
+
+	/// <summary>The keyframes of <paramref name="tracks"/>: the items of each list a track holds.</summary>
+	private static long Keyframes(IEnumerable<MermaidValue> tracks)
+	{
+		var keyframes = 0L;
+		foreach (var track in tracks)
+		{
+			if (track.Kind != MermaidValueKind.Mapping)
+			{
+				continue;
+			}
+
+			foreach (var (_, value) in track.Entries)
+			{
+				if (value.Kind == MermaidValueKind.Sequence)
+				{
+					keyframes += value.Items.Count;
+				}
+			}
+		}
+
+		return keyframes;
+	}
+
+	/// <summary>The still block of an expansion that, with the block's own tracks and marks, is past a limit, or <c>null</c>.</summary>
+	private DiagramAnimation? ExceedsExpanded(Node root, List<GeneratedTrack> generated, Expansion expansion, Node? tracks, Node? marks)
+	{
+		var authored = tracks?.Value.Items ?? [];
+		var count = (long)generated.Count + authored.Count;
+		if (count > _limits.MaxAnimationTracks)
+		{
+			return Exceeded(
+				root,
+				$"the block expands to {count} tracks, more than ResourceLimits.MaxAnimationTracks, {_limits.MaxAnimationTracks}: animate fewer elements with only or path, or raise the limit");
+		}
+
+		var keyframes = Keyframes(generated.Select(g => g.Node.Value)) + Keyframes(authored)
+			+ (marks?.Value.Items.Count ?? expansion.Marks.Count);
+		return keyframes > _limits.MaxAnimationKeyframes
+			? Exceeded(
+				root,
+				$"the block expands to {keyframes} keyframes and marks, more than ResourceLimits.MaxAnimationKeyframes, {_limits.MaxAnimationKeyframes}: animate fewer elements with only or path, or raise the limit")
 			: null;
 	}
 
@@ -226,27 +339,32 @@ internal sealed class AnimationReader
 
 	private TimeSpan Hold => _hold ?? _stepDuration ?? TimeSpan.FromSeconds(1);
 
-	/// <summary>Warns of a preset option the block has no preset for, or the diagram's type does not take.</summary>
-	private void CheckPresetOption(Node root, string key, Node node)
+	/// <summary>
+	/// Whether a preset option applies. Warns of one the block has no preset for, or the diagram's type does not take.
+	/// The option of a type without a natural order is dropped without a warning, because its preset has one.
+	/// </summary>
+	private bool CheckPresetOption(Node root, string key, Node node)
 	{
-		string? message = null;
+		string message;
 		if (Entry(root, "preset") is null)
 		{
 			message = $"'{key}' applies only to a preset: write preset: and build, trace, flow or pulse, or remove {key}";
 		}
-		else if (!_scope.Animated)
+		else if (!_scope.Animated || _order is null)
 		{
-			message = $"the {_scope.TypeName} diagram has no natural order yet, so '{key}' does not apply: remove it";
+			return false;
 		}
 		else if (key == "from" && _scope.Sequence)
 		{
 			message = $"the natural order of a {_scope.TypeName} is its messages in source order, so 'from' does not apply: remove it, or use only";
 		}
-
-		if (message is not null)
+		else
 		{
-			Report(AnimationProblemCode.OptionNotApplicable, node, message, onKey: true);
+			return true;
 		}
+
+		Report(AnimationProblemCode.OptionNotApplicable, node, message, onKey: true);
+		return false;
 	}
 
 	private TimeSpan? ReadDuration(Node node)
@@ -425,7 +543,7 @@ internal sealed class AnimationReader
 			Report(
 				AnimationProblemCode.PropertyNotApplicable,
 				draft.PropertyNode!.Value,
-				NotApplicable(draft.Property, found[0]),
+				NotApplicable(draft.Property, PropertyNames[(int)draft.Property], found[0]),
 				onKey: true);
 			draft.Plays = false;
 		}
@@ -438,9 +556,9 @@ internal sealed class AnimationReader
 		_ => true,
 	};
 
-	private static string NotApplicable(AnimationProperty property, ScopeElement element)
+	/// <param name="name">The property, or the action of a step that animates it, such as <c>flow</c>.</param>
+	private static string NotApplicable(AnimationProperty property, string name, ScopeElement element)
 	{
-		var name = PropertyNames[(int)property];
 		var what = element.Element.Kind switch
 		{
 			AnimationElementKind.Node => $"node '{element.Element.Id}'",
@@ -1196,86 +1314,81 @@ internal sealed class AnimationReader
 		}
 	}
 
-	private void ReadMarks(Node list)
+	private void ReadMark(Node item)
 	{
-		for (var i = 0; i < list.Value.Items.Count; i++)
+		if (item.Value.Kind != MermaidValueKind.Mapping)
 		{
-			_checkpoint.Check();
-			var item = Item(list, i);
-			if (item.Value.Kind != MermaidValueKind.Mapping)
-			{
-				Report(AnimationProblemCode.InvalidValue, item, "a mark is a map with at and an optional label, from and to, such as { at: intro.end, label: Ready }");
-				continue;
-			}
-
-			Node? at = null;
-			string? label = null;
-			string? from = null;
-			string? to = null;
-			foreach (var (key, node) in Entries(item))
-			{
-				switch (key)
-				{
-					case "at":
-						at = node;
-						break;
-					case "label":
-						if (Scalar(node.Value) is { } text)
-						{
-							label = text;
-						}
-						else
-						{
-							Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a label: write the step's caption as text");
-						}
-
-						break;
-					case "from":
-						from = ReadEnd(node);
-						break;
-					case "to":
-						to = ReadEnd(node);
-						break;
-					default:
-						Report(
-							AnimationProblemCode.InvalidValue,
-							node,
-							$"'{key}' is not a key of a mark: write at, label, from and to",
-							Suggestions.Closest(key, MarkKeys),
-							onKey: true);
-						break;
-				}
-			}
-
-			if (at is not { } atNode)
-			{
-				Report(AnimationProblemCode.InvalidValue, item, "the mark has no at: write at: and the time its step ends, such as 2s or intro.end");
-				continue;
-			}
-
-			if (ReadTime(atNode) is not { } time)
-			{
-				continue;
-			}
-
-			if (time.Track is { } name && Lookup(name, atNode, out _) is not { Resolved: true })
-			{
-				continue;
-			}
-
-			if (Absolute(new TimeRef(time, atNode)) is not { } absolute)
-			{
-				continue;
-			}
-
-			if (absolute < TimeSpan.Zero)
-			{
-				Report(AnimationProblemCode.InvalidValue, atNode, $"the time is {AnimationGrammar.Seconds(-absolute)} before the start of the cycle: {TimeForms}");
-				continue;
-			}
-
-			_marks.Add(new MarkDraft(absolute, label, from, to));
+			Report(AnimationProblemCode.InvalidValue, item, "a mark is a map with at and an optional label, from and to, such as { at: intro.end, label: Ready }");
+			return;
 		}
+
+		Node? at = null;
+		string? label = null;
+		string? from = null;
+		string? to = null;
+		foreach (var (key, node) in Entries(item))
+		{
+			switch (key)
+			{
+				case "at":
+					at = node;
+					break;
+				case "label":
+					if (Scalar(node.Value) is { } text)
+					{
+						label = text;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a label: write the step's caption as text");
+					}
+
+					break;
+				case "from":
+					from = ReadEnd(node);
+					break;
+				case "to":
+					to = ReadEnd(node);
+					break;
+				default:
+					Report(
+						AnimationProblemCode.InvalidValue,
+						node,
+						$"'{key}' is not a key of a mark: write at, label, from and to",
+						Suggestions.Closest(key, MarkKeys),
+						onKey: true);
+					break;
+			}
+		}
+
+		if (at is not { } atNode)
+		{
+			Report(AnimationProblemCode.InvalidValue, item, "the mark has no at: write at: and the time its step ends, such as 2s or intro.end");
+			return;
+		}
+
+		if (ReadTime(atNode) is not { } time)
+		{
+			return;
+		}
+
+		if (time.Track is { } name && Lookup(name, atNode, out _) is not { Resolved: true })
+		{
+			return;
+		}
+
+		if (Absolute(new TimeRef(time, atNode)) is not { } absolute)
+		{
+			return;
+		}
+
+		if (absolute < TimeSpan.Zero)
+		{
+			Report(AnimationProblemCode.InvalidValue, atNode, $"the time is {AnimationGrammar.Seconds(-absolute)} before the start of the cycle: {TimeForms}");
+			return;
+		}
+
+		_marks.Add(new MarkDraft(absolute, label, from, to));
 	}
 
 	/// <summary>The source id of a mark's <c>from</c> or <c>to</c>, or <c>null</c> when it names no node.</summary>
