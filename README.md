@@ -114,9 +114,13 @@ row, and `mise run parity` writes them to `.artifacts/parity`.
 stm render diagram.mmd -o diagram.svg --theme dark
 stm parse diagram.mmd
 stm format diagram.mmd
+stm animate --check diagram.mmd
 ```
 
 `stm` is a native AOT build of `src/SplashTheMusical.Cli`. `stm format` writes the diagram back as Mermaid text.
+`stm animate` reads the front matter's `animation:` block, which [docs/animation.md](docs/animation.md) designs:
+`--expand` prints the tracks and marks a preset or steps become, `--resolve` the resolved steps and tracks as JSON, and
+`--check` the block's problems.
 
 ## Limits for untrusted input
 

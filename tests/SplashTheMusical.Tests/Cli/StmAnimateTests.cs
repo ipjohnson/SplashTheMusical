@@ -1,0 +1,159 @@
+using System.Text.Json.Nodes;
+using AwesomeAssertions;
+using SplashTheMusical.Cli;
+
+namespace SplashTheMusical.Tests.Cli;
+
+/// <summary><c>stm animate</c>: the expansion, the resolved model and the problems of an animation block.</summary>
+public class StmAnimateTests
+{
+	private const string Broken = "---\nanimation:\n  steps:\n    - show: [API, Clinet]\n    - flow: e1\n      loop: true\n---\nflowchart LR\n  Client e1@--> API\n  API e2@--> DB\n";
+
+	[Test]
+	public void ExpandPrintsTheSourceWithTheTracksAndMarksItsBasicFormBecomes()
+	{
+		var path = Fixture("request-flow.mmd");
+
+		var (code, stdout, stderr) = Run("", "animate", "--expand", path);
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be(Mermaid.Default.ExpandAnimation(File.ReadAllText(path)));
+		stdout.Should().Contain("  marks:\n    - { at: 0.8s, label: Browser }\n    - { at: 1.6s, label: The browser posts the login form, from: Client, to: API }\n");
+		stdout.Should().EndWith("flowchart LR\n  Client[Browser] e1@-->|POST /login| API[API gateway]\n  API e2@-->|check password| Auth[Auth service]\n  Auth e3@-->|SELECT user| DB[(Users DB)]\n  DB e4@-.->|user row| Auth\n  Auth e5@-.->|token| API\n  API e6@-.->|200 OK| Client\n");
+	}
+
+	[Test]
+	public void ExpandIsAPureFunctionOfTheSource()
+	{
+		foreach (var name in new[] { "request-flow.mmd", "request-sequence.mmd" })
+		{
+			var first = Run("", "animate", "--expand", Fixture(name));
+			var second = Run(File.ReadAllText(Fixture(name)), "animate", "--expand");
+
+			second.Should().Be(first);
+		}
+	}
+
+	[Test]
+	[Arguments("request-flow")]
+	[Arguments("request-sequence")]
+	public void ResolvePrintsTheStepsOfTheFixtures(string name)
+	{
+		var (code, stdout, stderr) = Run("", "animate", "--resolve", Fixture(name + ".mmd"));
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		var resolved = JsonNode.Parse(stdout)!;
+		JsonNode.DeepEquals(resolved["steps"], JsonNode.Parse(File.ReadAllText(Fixture(name + ".steps.json")))).Should().BeTrue(stdout);
+		resolved["duration"]!.GetValue<double>().Should().Be(6);
+	}
+
+	[Test]
+	public void ResolvePrintsEachTrackWithItsTimesAndElements()
+	{
+		const string Source = "---\nanimation:\n  preset: trace\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
+
+		var (code, stdout, _) = Run(Source, "animate", "--resolve");
+
+		code.Should().Be(0);
+		var tracks = JsonNode.Parse(stdout)!["tracks"]!.AsArray();
+		tracks.Count.Should().Be(3);
+		JsonNode.DeepEquals(tracks[0], JsonNode.Parse("""
+			{ "id": null, "target": "e1", "elements": ["e1"], "property": "travel", "begin": 0, "end": 1,
+			  "travel": { "begin": 0, "dur": 1, "ease": [0, 0, 1, 1], "dot": { "r": 4, "fill": null },
+			              "highlight": { "width": 4, "opacity": 0.6, "until": 1 } } }
+			""")).Should().BeTrue(stdout);
+		JsonNode.DeepEquals(tracks[2], JsonNode.Parse("""
+			{ "id": null, "target": "class:hot", "elements": ["B", "C"], "property": "stroke", "begin": 0, "end": 1,
+			  "keys": [ { "t": 0, "v": "#ff0000" }, { "t": 1, "v": "inherit", "ease": [0.42, 0, 1, 1] } ] }
+			""")).Should().BeTrue(stdout);
+	}
+
+	[Test]
+	public void ResolveFailsWithoutAnAnimationBlock()
+	{
+		Run("flowchart LR\n  A --> B", "animate", "--resolve").Should().Be((1, "", "stm: <stdin> has no animation block\n"));
+	}
+
+	[Test]
+	public void CheckPrintsEachProblemAsACompilerDoesAndFailsOnAnError()
+	{
+		var folder = Directory.CreateTempSubdirectory("stm-cli-").FullName;
+		try
+		{
+			var path = Path.Combine(folder, "flow.mmd");
+			File.WriteAllText(path, Broken);
+
+			var (code, stdout, stderr) = Run("", "animate", "--check", path);
+
+			code.Should().Be(1);
+			stderr.Should().BeEmpty();
+			stdout.Should().Be(
+				$"{path}:4:19: error STM-A001: 'Clinet' names no node, subgraph or edge of the flowchart: write an id the source gives, class:<name>, nodes, edges or A-->B (did you mean 'Client'?)\n"
+				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, label and duration\n");
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	[Test]
+	public void CheckSucceedsOnWarningsAndOnABlockWithoutProblems()
+	{
+		Run(File.ReadAllText(Fixture("request-flow.mmd")), "animate", "--check").Should().Be((0, "", ""));
+		Run("flowchart LR\n  A --> B", "animate", "--check").Should().Be((0, "", ""));
+
+		var (code, stdout, _) = Run("---\nanimation:\n  path: [A, B]\n  tracks:\n    - target: A\n      opacity: [{ at: 0s, value: 0 }]\n---\nflowchart LR\n  A --> B", "animate", "--check");
+		code.Should().Be(0);
+		stdout.Should().StartWith("<stdin>:3:3: warning STM-A006: 'path' applies only to a preset");
+	}
+
+	[Test]
+	public void CheckWithJsonPrintsTheFieldsOfEachProblem()
+	{
+		var (code, stdout, _) = Run(Broken, "animate", "--check", "--json");
+
+		code.Should().Be(1);
+		var problems = JsonNode.Parse(stdout)!.AsArray();
+		problems.Count.Should().Be(2);
+		JsonNode.DeepEquals(problems[0], JsonNode.Parse("""
+			{ "code": "UnknownTarget", "codeName": "STM-A001", "severity": "error",
+			  "message": "'Clinet' names no node, subgraph or edge of the flowchart: write an id the source gives, class:<name>, nodes, edges or A-->B",
+			  "line": 4, "column": 19, "length": 6, "path": "steps[0].show[1]", "suggestion": "Client" }
+			""")).Should().BeTrue(stdout);
+	}
+
+	[Test]
+	public void ExpandAndResolvePrintTheProblemsToStderr()
+	{
+		var expand = Run(Broken, "animate", "--expand");
+		expand.Code.Should().Be(0);
+		expand.Stderr.Should().StartWith("<stdin>:4:19: error STM-A001: ");
+
+		var resolve = Run(Broken, "animate", "--resolve");
+		resolve.Code.Should().Be(0);
+		resolve.Stderr.Should().Be(expand.Stderr);
+	}
+
+	[Test]
+	public void ASourceThatDoesNotParseFails()
+	{
+		var (code, stdout, stderr) = Run("notADiagram", "animate", "--check");
+
+		code.Should().Be(1);
+		stdout.Should().BeEmpty();
+		stderr.Should().NotBeEmpty();
+	}
+
+	private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "Animation", name);
+
+	private static (int Code, string Stdout, string Stderr) Run(string stdin, params string[] args)
+	{
+		using var stdout = new StringWriter();
+		using var stderr = new StringWriter();
+		var code = StmCommand.Run(args, () => new StringReader(stdin), stdout, stderr);
+		return (code, stdout.ToString(), stderr.ToString());
+	}
+}
