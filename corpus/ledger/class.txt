@@ -146,3 +146,5 @@ e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-full-class
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-simple-class-diagram-with-styles-and-the-handdrawn-look	L3
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-simple-class-diagram-with-styles-and-the-handdrawn-look-without-htmllabels	L3
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-simple-class-diagram-with-the-handdrawn-look	L3
+bug #452
+mermaider-cs-namespaces	L3
