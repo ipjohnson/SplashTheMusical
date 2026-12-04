@@ -114,110 +114,110 @@ internal sealed class PathSampler
 			switch (char.ToUpperInvariant(command))
 			{
 				case 'M':
+				{
+					if (!Pair(span, ref at, origin, out var to))
 					{
-						if (!Pair(span, ref at, origin, out var to))
-						{
-							return false;
-						}
-
-						Add(to, drawn: false);
-						current = start = to;
-
-						// Pairs after a move are lines.
-						command = relative ? 'l' : 'L';
-						break;
+						return false;
 					}
+
+					Add(to, drawn: false);
+					current = start = to;
+
+					// Pairs after a move are lines.
+					command = relative ? 'l' : 'L';
+					break;
+				}
 
 				case 'L':
+				{
+					if (!Pair(span, ref at, origin, out var to))
 					{
-						if (!Pair(span, ref at, origin, out var to))
-						{
-							return false;
-						}
-
-						Add(to, drawn: true);
-						current = to;
-						break;
+						return false;
 					}
+
+					Add(to, drawn: true);
+					current = to;
+					break;
+				}
 
 				case 'H':
+				{
+					if (!Number(span, ref at, out var x))
 					{
-						if (!Number(span, ref at, out var x))
-						{
-							return false;
-						}
-
-						current = new PathPoint(x + origin.X, current.Y);
-						Add(current, drawn: true);
-						break;
+						return false;
 					}
+
+					current = new PathPoint(x + origin.X, current.Y);
+					Add(current, drawn: true);
+					break;
+				}
 
 				case 'V':
+				{
+					if (!Number(span, ref at, out var y))
 					{
-						if (!Number(span, ref at, out var y))
-						{
-							return false;
-						}
-
-						current = new PathPoint(current.X, y + origin.Y);
-						Add(current, drawn: true);
-						break;
+						return false;
 					}
+
+					current = new PathPoint(current.X, y + origin.Y);
+					Add(current, drawn: true);
+					break;
+				}
 
 				case 'C':
+				{
+					if (!Pair(span, ref at, origin, out var c1) || !Pair(span, ref at, origin, out var c2) || !Pair(span, ref at, origin, out var to))
 					{
-						if (!Pair(span, ref at, origin, out var c1) || !Pair(span, ref at, origin, out var c2) || !Pair(span, ref at, origin, out var to))
-						{
-							return false;
-						}
-
-						var from = current;
-						for (var i = 1; i <= Pieces; i++)
-						{
-							var t = (double)i / Pieces;
-							var u = 1 - t;
-							Add(
-								new PathPoint(
-									(u * u * u * from.X) + (3 * u * u * t * c1.X) + (3 * u * t * t * c2.X) + (t * t * t * to.X),
-									(u * u * u * from.Y) + (3 * u * u * t * c1.Y) + (3 * u * t * t * c2.Y) + (t * t * t * to.Y)),
-								drawn: true);
-						}
-
-						current = to;
-						break;
+						return false;
 					}
+
+					var from = current;
+					for (var i = 1; i <= Pieces; i++)
+					{
+						var t = (double)i / Pieces;
+						var u = 1 - t;
+						Add(
+							new PathPoint(
+								(u * u * u * from.X) + (3 * u * u * t * c1.X) + (3 * u * t * t * c2.X) + (t * t * t * to.X),
+								(u * u * u * from.Y) + (3 * u * u * t * c1.Y) + (3 * u * t * t * c2.Y) + (t * t * t * to.Y)),
+							drawn: true);
+					}
+
+					current = to;
+					break;
+				}
 
 				case 'Q':
+				{
+					if (!Pair(span, ref at, origin, out var c) || !Pair(span, ref at, origin, out var to))
 					{
-						if (!Pair(span, ref at, origin, out var c) || !Pair(span, ref at, origin, out var to))
-						{
-							return false;
-						}
-
-						var from = current;
-						for (var i = 1; i <= Pieces; i++)
-						{
-							var t = (double)i / Pieces;
-							var u = 1 - t;
-							Add(new PathPoint((u * u * from.X) + (2 * u * t * c.X) + (t * t * to.X), (u * u * from.Y) + (2 * u * t * c.Y) + (t * t * to.Y)), drawn: true);
-						}
-
-						current = to;
-						break;
+						return false;
 					}
+
+					var from = current;
+					for (var i = 1; i <= Pieces; i++)
+					{
+						var t = (double)i / Pieces;
+						var u = 1 - t;
+						Add(new PathPoint((u * u * from.X) + (2 * u * t * c.X) + (t * t * to.X), (u * u * from.Y) + (2 * u * t * c.Y) + (t * t * to.Y)), drawn: true);
+					}
+
+					current = to;
+					break;
+				}
 
 				case 'A':
+				{
+					if (!Number(span, ref at, out var rx) || !Number(span, ref at, out var ry) || !Number(span, ref at, out var rotation)
+						|| !Flag(span, ref at, out var large) || !Flag(span, ref at, out var sweep) || !Pair(span, ref at, origin, out var to))
 					{
-						if (!Number(span, ref at, out var rx) || !Number(span, ref at, out var ry) || !Number(span, ref at, out var rotation)
-							|| !Flag(span, ref at, out var large) || !Flag(span, ref at, out var sweep) || !Pair(span, ref at, origin, out var to))
-						{
-							return false;
-						}
-
-						Arc(current, to, Math.Abs(rx), Math.Abs(ry), rotation, large, sweep);
-						current = to;
-						break;
+						return false;
 					}
+
+					Arc(current, to, Math.Abs(rx), Math.Abs(ry), rotation, large, sweep);
+					current = to;
+					break;
+				}
 
 				case 'Z':
 					Add(start, drawn: true);
