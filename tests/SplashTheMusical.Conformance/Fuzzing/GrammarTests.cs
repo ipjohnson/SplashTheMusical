@@ -132,7 +132,7 @@ public class GrammarTests
 		Verify(() => FuzzTypes.GrammarPath(root, "gantt") == "packages/mermaid/src/diagrams/gantt/parser/gantt.jison");
 		Verify(() => FuzzTypes.GrammarPath(root, "packet") == "packages/parser/src/language/packet/packet.langium");
 		Verify(() => FuzzTypes.GrammarPath(root, "journey") == "packages/mermaid/src/diagrams/user-journey/parser/journey.jison");
-		Verify(() => FuzzTypes.GrammarPath(root, "timeline") is null);
+		Verify(() => FuzzTypes.GrammarPath(root, "timeline") == "packages/mermaid/src/diagrams/timeline/parser/timeline.jison");
 		Verify(() => FuzzTypes.GrammarPath(root, "zenuml") is null);
 	}
 }

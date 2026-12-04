@@ -46,7 +46,8 @@ public static class UsecaseGenerator
 
 	private static readonly Gen<string> Markdown = GenText.Label.Select(t => GenText.WithoutTags(GenText.Without(t, "`%")));
 
-	private static readonly Gen<string> Stereotype = GenText.Line.Select(t => GenText.Without(t, ">"));
+	// The written << and >> can close a tag the stereotype opens, such as <br, whose ="" mermaid.js turns into =''.
+	private static readonly Gen<string> Stereotype = GenText.Line.Select(t => GenText.Without(t, ">\""));
 
 	public static Gen<UsecaseDocument> Document { get; } =
 		Gen.Select(
