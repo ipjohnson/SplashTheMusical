@@ -143,7 +143,9 @@ public class FontTableTextMeasurerTests
 	[Test]
 	public void MeasuringAStringAllocatesNothing()
 	{
-		var measurer = TextMeasurer.Default;
+		// A measurer of its own, because the tests that run beside it measure other font lists, which take the slots of
+		// TextMeasurer.Default's list cache.
+		var measurer = new FontTableTextMeasurer();
 		var font = new FontSpec("\"Trebuchet MS\", Unknown, Arial", 14, 700, FontStyle.Italic);
 		Allocations.ShouldAllocateExactly(0, () => Sink = measurer.Measure("AVATAR, Ünïcödé 漢字 \U0001F600 क", font).Width);
 	}

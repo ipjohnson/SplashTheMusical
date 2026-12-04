@@ -85,6 +85,9 @@ public static class LookCases
 		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
 		+ "  style DevOps fill:#45b7d1\n";
 
+	/// <summary>A tree view with icons, a highlighted row and a descender in a directory's name. Its descriptions would be italic, which the attribute output draws upright.</summary>
+	public const string TreeView = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  my-project/\n    src/\n      index.ts\n      App.tsx :::highlight\n    package.json\n    README.md icon(none)\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -105,5 +108,6 @@ public static class LookCases
 		("packet", Packet),
 		("architecture", Architecture),
 		("venn", Venn),
+		("treeView", TreeView),
 	];
 }

@@ -450,6 +450,11 @@ cytoscape. It also ports `getDataStructures` of `architectureDb.ts`, `layoutArch
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
+`src/SplashTheMusical/Diagrams/TreeView` ports `packages/parser/src/language/treeView`: the grammar of
+`treeView.langium` and its value converter, `preprocessBoxDrawing` of
+`packages/mermaid/src/diagrams/treeView/boxDrawingPreprocessor.ts`, `populate` of its `parser.ts` and `addNode` of its
+`db.ts`. It also ports `drawTree`, `positionLabel` and `positionLine` of its `renderer.ts`, the icons and
+`getNodeIcon` of its `icons.ts`, and `styles` of its `styles.ts`.
 
 ```
 The MIT License (MIT)
