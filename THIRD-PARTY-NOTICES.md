@@ -155,6 +155,9 @@ THE SOFTWARE.
 `src/SplashTheMusical.Layout/Paths/CurveWriter.cs` ports the line curves of [d3/d3-shape](https://github.com/d3/d3-shape)
 3.2.1, and `PathWriter.cs` the path writer of [d3/d3-path](https://github.com/d3/d3-path) 3.1.1.
 `src/SplashTheMusical/Diagrams/Pie/PieArc.cs` ports d3-shape's `pie` and `arc` and d3-path's `arc`.
+`src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` writes d3-sankey's `sankeyLinkHorizontal` as d3-shape
+1.3.7's `linkHorizontal` and d3-path 1.0.9 write it, and holds the `schemeTableau10` colours of
+[d3/d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) 3.1.1, which is under the same license.
 
 ```
 Copyright 2010-2026 Mike Bostock (d3-shape)
@@ -414,6 +417,8 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Sankey` ports `packages/mermaid/src/diagrams/sankey`: the lexer and grammar of
 `parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
+`src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` and `SankeyRenderer.cs` port `draw` of
+`packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts`, and `SankeyStyles.cs` ports the rules of `styles.js`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
 `src/SplashTheMusical/Diagrams/Venn` ports `packages/mermaid/src/diagrams/venn`: the lexer and grammar of

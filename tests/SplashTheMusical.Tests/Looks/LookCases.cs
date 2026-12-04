@@ -58,6 +58,14 @@ public static class LookCases
 	/// <summary>A C4 relation whose own line runs through its text.</summary>
 	public const string C4 = "C4Context\n  Person(a, \"Customer\")\n  System(b, \"Banking System\")\n  Person(c, \"Clerk\")\n  Rel(b, a, \"Sends statements to the customer\")\n  Rel(c, b, \"Uses\", \"HTTPS\")\n  Rel(a, c, \"Calls\")\n";
 
+	/// <summary>
+	/// A sankey diagram with outlined labels. Its largest node is in the last column, so every label is outside the
+	/// links, because the attribute output cannot blend a link onto a label as the stylesheet's <c>mix-blend-mode</c>
+	/// does. It is wide, because the attribute output draws the nodes' edges without <c>shape-rendering: crispEdges</c>
+	/// (#434).
+	/// </summary>
+	public const string Sankey = "---\nconfig:\n  sankey:\n    labelStyle: outlined\n    width: 1000\n---\nsankey\n  Solar,Grid,30\n  Wind,Grid,20\n  Wind,Storage,10\n";
+
 	/// <summary>A treemap with nested sections, a cut section label, a hidden leaf label and a class on a section and a leaf.</summary>
 	public const string Treemap = "treemap-beta\ntitle Budget\n\"Engineering and platform operations\"\n  \"Backend\": 40\n  \"Frontend\": 25:::hot\n  \"Tools\"\n    \"CI\": 6\n    \"A label too long for its leaf\": 1\n\"Sales\":::team\n  \"North\": 12\n  \"South\": 9\nclassDef hot fill:#f96,color:#000,stroke:#333,stroke-width:2px\nclassDef team stroke:#333,stroke-dasharray:5 5\n";
 
@@ -78,6 +86,7 @@ public static class LookCases
 		("requirement", Requirement),
 		("block", Block),
 		("c4", C4),
+		("sankey", Sankey),
 		("swimlane", Swimlane),
 		("treemap", Treemap),
 	];

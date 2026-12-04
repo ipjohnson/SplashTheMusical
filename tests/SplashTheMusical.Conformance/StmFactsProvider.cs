@@ -206,7 +206,9 @@ public sealed class StmFactsProvider : IFactsProvider
 		}
 		else if (document is SankeyDocument sankey)
 		{
-			SankeyFacts.Add(facts, sankey);
+			SankeyFacts.Add(facts, sankey, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = SankeyFacts.Boxes(boxes, new SankeyModule().Layout(sankey, context));
 		}
 		else if (document is MindmapDocument mindmap)
 		{

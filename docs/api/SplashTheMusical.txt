@@ -1918,7 +1918,6 @@ public sealed class SankeyDocument : MermaidDocument
   public bool Beta { get; set; }
   public override string DiagramType { get; }
 public sealed class SankeyLayout : DiagramLayout
-  public SankeyLayout()
 public readonly record struct SankeyLink : IEquatable<SankeyLink>
   public SankeyLink(string Source, string Target, double Value)
   public double Value { get; init; }
