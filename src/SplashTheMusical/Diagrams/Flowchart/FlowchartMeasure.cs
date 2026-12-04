@@ -112,8 +112,14 @@ internal sealed class FlowchartMeasure
 	/// <summary>The width a node label without its own width wraps at: the configured wrapping width, or 200 when it is unset or 0.</summary>
 	public double WrappingWidth => _wrappingWidth;
 
+	/// <summary><c>node.minWidth</c>, the narrowest a node's label with text is.</summary>
+	public double MinNodeWidth => _minNodeWidth;
+
 	/// <summary>The font size a diagram's stylesheet gives its edge labels, or <c>null</c> for the theme's.</summary>
 	public double? EdgeLabelFontSize { get; init; }
+
+	/// <summary>The padding a diagram's <c>.labelBkg</c> rule gives each side of an HTML edge label, which widens its box.</summary>
+	public double EdgeLabelPaddingX { get; init; }
 
 	/// <summary><c>markdownAutoWrap</c>, which is on unless the config sets it false.</summary>
 	public bool MarkdownAutoWrap => _markdownAutoWrap;
@@ -175,6 +181,12 @@ internal sealed class FlowchartMeasure
 			return;
 		}
 
+		if (node.Usecase is { } usecase)
+		{
+			Usecase.UsecaseShapes.Draw(this, usecase, node);
+			return;
+		}
+
 		var lines = NodeHtmlLabels ? FlowchartLabelText.Lines(node.Label, node.LabelType, true, _markdownAutoWrap) : FlowchartLabels.SvgLines(node.Label, node.LabelType);
 		var pictured = node.Shape is "icon" or "iconCircle" or "iconRounded" or "iconSquare" or "imageSquare";
 		var measurer = new LabelMeasurer(this, lines, node.Label.Length > 0)
@@ -184,6 +196,7 @@ internal sealed class FlowchartMeasure
 			Images = NodeHtmlLabels ? FlowchartLabels.Images(node.Label) : default,
 			HasMinWidth = !node.IsSubgraph && !node.IsGroup,
 			NoWrap = NodeHtmlLabels && NoWrap(node),
+			Font = node.LabelFont,
 		};
 		var vertex = node.Vertex;
 		var imageSide = vertex?.AssetHeight ?? vertex?.AssetWidth ?? DefaultImageSide;
@@ -278,6 +291,11 @@ internal sealed class FlowchartMeasure
 		var box = EdgeHtmlLabels
 			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(edge.Label, edge.LabelType, true, _markdownAutoWrap), font, DefaultWrapWidth, 0, true)
 			: FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(edge.Label, edge.LabelType), font, DefaultWrapWidth, 0, edge.Label.Length > 0);
+		if (EdgeLabelPaddingX > 0 && EdgeHtmlLabels && box.HasText)
+		{
+			box = new FlowchartLabelBox(box.Lines, box.Width + (EdgeLabelPaddingX * 2), box.Height, box.LineHeight, box.Html);
+		}
+
 		edge.LabelBox = box;
 		edge.Width = box.Width;
 		edge.Height = box.Height;
@@ -423,13 +441,17 @@ internal sealed class FlowchartMeasure
 		/// <summary>The label's <c>img</c> tags.</summary>
 		public (int WithSource, int WithoutSource) Images { get; init; }
 
+		/// <summary>The font of <see cref="FlowNode.LabelFont"/>, or <c>null</c> for the measure's.</summary>
+		public FlowchartFont? Font { get; init; }
+
 		public ShapeLabel Measure(double? nodeWidth, bool ignoreMinWidth)
 		{
 			var width = Truthy(nodeWidth) ? nodeWidth!.Value : measure._wrappingWidth;
 			var minWidth = hasLabel && !Truthy(nodeWidth) && !ignoreMinWidth && HasMinWidth ? measure._minNodeWidth : 0;
+			var font = Font ?? measure.Font;
 			Box = measure.NodeHtmlLabels
-				? FlowchartLabelText.Measure(lines, measure.Font, NoWrap ? double.PositiveInfinity : width, minWidth, true, Inset)
-				: FlowchartLabelText.MeasureSvg(lines, measure.Font, width, minWidth, false);
+				? FlowchartLabelText.Measure(lines, font, NoWrap ? double.PositiveInfinity : width, minWidth, true, Inset)
+				: FlowchartLabelText.MeasureSvg(lines, font, width, minWidth, false);
 			if (ExtraLines > 0)
 			{
 				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height + (ExtraLines * Box.LineHeight), Box.LineHeight, Box.Html);
@@ -438,6 +460,11 @@ internal sealed class FlowchartMeasure
 			if (Images.WithSource + Images.WithoutSource > 0)
 			{
 				Box = WithImages(width, minWidth);
+			}
+
+			if (Font is not null)
+			{
+				Box.FontSize = Font.Size;
 			}
 
 			return Box.ToShapeLabel();

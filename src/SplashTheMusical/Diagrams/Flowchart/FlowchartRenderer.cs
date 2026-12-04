@@ -465,7 +465,7 @@ internal static class FlowchartRenderer
 			svg.EndElement();
 		}
 
-		WriteText(svg, label, style, "edgeLabel");
+		WriteText(svg, label, style, "edgeLabel", style.EdgeLabelFontSize);
 		svg.EndElement();
 		svg.EndElement();
 	}
@@ -507,6 +507,13 @@ internal static class FlowchartRenderer
 			return;
 		}
 
+		if (cluster.Shape == "usecaseSystemBoundary")
+		{
+			WriteBoundary(svg, cluster, style);
+			svg.EndElement();
+			return;
+		}
+
 		if (cluster.Shape != "rect")
 		{
 			WriteStateCluster(svg, cluster, style);
@@ -528,6 +535,37 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
 		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	/// <summary><c>usecaseSystemBoundary</c>: a package's tab, the body and the title.</summary>
+	private static void WriteBoundary(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style)
+	{
+		foreach (var (band, cls) in (ReadOnlySpan<(SwimlaneBand?, string)>)[
+			(cluster.BoundaryTab, "boundary-tab system-boundary-package-tab label-container"),
+			(cluster.BoundaryBody, "boundary-body label-container")])
+		{
+			if (band is not { } rect)
+			{
+				continue;
+			}
+
+			svg.StartElement("rect");
+			svg.WriteAttribute("class", cls);
+			svg.WriteAttribute("x", rect.X);
+			svg.WriteAttribute("y", rect.Y);
+			svg.WriteAttribute("width", rect.Width);
+			svg.WriteAttribute("height", rect.Height);
+			WriteCorners(svg, style.CornerRadius);
+			Paint(svg, "fill", style.ClusterFill);
+			Paint(svg, "stroke", style.ClusterStroke);
+			svg.EndElement();
+		}
+
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "cluster-label system-boundary-title");
+		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
+		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
 	}
 
@@ -1029,7 +1067,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute(SvgName.Transform, Translate(translate.X, translate.Y));
 		}
 
-		if (element.Kind is not ShapeElementKind.Group and not ShapeElementKind.Text)
+		if (element.Kind is not ShapeElementKind.Group and not ShapeElementKind.Text && !element.Unpainted)
 		{
 			if (!Sets(element, "fill"))
 			{
@@ -1075,7 +1113,7 @@ internal static class FlowchartRenderer
 			return;
 		}
 
-		var size = fontSize ?? style.FontSize;
+		var size = fontSize ?? label.FontSize ?? style.FontSize;
 		svg.StartElement(SvgName.TextElement);
 		svg.WriteAttribute(SvgName.Class, cls);
 		svg.WriteAttribute(SvgName.TextAnchor, label.AlignStart ? "start" : "middle");

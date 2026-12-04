@@ -96,6 +96,15 @@ internal sealed class FlowNode
 	/// <summary>A requirement's or an element's texts, which <c>requirementBox</c> draws, or <c>null</c> for any other node.</summary>
 	public Requirement.RequirementBoxContent? RequirementBox { get; init; }
 
+	/// <summary>A use case diagram's actor, use case or JSON table, which <see cref="Usecase.UsecaseShapes"/> draws, or <c>null</c>.</summary>
+	public Usecase.UsecaseNodeContent? Usecase { get; init; }
+
+	/// <summary>The font the diagram's styles give the node's label, or <c>null</c> for the theme's.</summary>
+	public FlowchartFont? LabelFont { get; init; }
+
+	/// <summary><c>spreadPorts</c>: the ELK input gives the node <c>elk.portAlignment.default</c> <c>CENTER</c>.</summary>
+	public bool SpreadPorts { get; init; }
+
 	/// <summary>The labels of a shape that draws more than one, each with the top left corner of its box, or <c>null</c>.</summary>
 	public IReadOnlyList<(FlowchartLabelBox Box, double X, double Y)>? Labels { get; set; }
 
