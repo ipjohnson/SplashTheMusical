@@ -1,0 +1,188 @@
+namespace SplashTheMusical.Animations;
+
+/// <summary>
+/// The resolved animation of a diagram, which every form of the front matter's <c>animation</c> block resolves to and
+/// the players read: tracks with absolute times and known targets, and the steps a host steps through. It is
+/// <see cref="MermaidDocument.Animation"/>.
+/// </summary>
+public sealed record DiagramAnimation
+{
+	internal DiagramAnimation()
+	{
+	}
+
+	/// <summary>The length of one cycle: the end of the last step.</summary>
+	public TimeSpan Duration { get; init; }
+
+	/// <summary>Whether the cycle repeats after Play.</summary>
+	public bool Loop { get; init; }
+
+	/// <summary>The time the final state stays before a loop repeats.</summary>
+	public TimeSpan Hold { get; init; }
+
+	/// <summary>The tracks that play, in source order, with absolute times and the elements their targets name.</summary>
+	public IReadOnlyList<AnimationTrack> Tracks { get; init; } = [];
+
+	/// <summary>At least one step, in time order and without gaps, from 0 to <see cref="Duration"/>.</summary>
+	public IReadOnlyList<AnimationStep> Steps { get; init; } = [];
+
+	/// <summary>The problems found in the block, in source order. Each one dropped only the part it is in.</summary>
+	public IReadOnlyList<AnimationProblem> Problems { get; init; } = [];
+}
+
+/// <summary>
+/// One step a host shows, such as "Step 3 of 6". <paramref name="From"/> and <paramref name="To"/> are the source ids of
+/// the ends of the step's first <c>travel</c>, or of a mark's <c>from</c> and <c>to</c>.
+/// </summary>
+public sealed record AnimationStep(TimeSpan Begin, TimeSpan End, string Label, string? From, string? To);
+
+/// <summary>
+/// One property of the elements a target names, animated by keyframes or, for <see cref="AnimationProperty.Travel"/>,
+/// by a span.
+/// </summary>
+public sealed record AnimationTrack
+{
+	internal AnimationTrack()
+	{
+	}
+
+	/// <summary>The <c>id</c> the source gives the track, or <c>null</c>.</summary>
+	public string? Id { get; init; }
+
+	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A--&gt;B</c>.</summary>
+	public string Target { get; init; } = "";
+
+	/// <summary>The elements the target names that take <see cref="Property"/>, in document order.</summary>
+	public IReadOnlyList<AnimationElement> Elements { get; init; } = [];
+
+	public AnimationProperty Property { get; init; }
+
+	/// <summary>The keyframes in time order, or none for <see cref="AnimationProperty.Travel"/>.</summary>
+	public IReadOnlyList<AnimationKeyframe> Keyframes { get; init; } = [];
+
+	/// <summary>The span of a <see cref="AnimationProperty.Travel"/> track, or <c>null</c>.</summary>
+	public AnimationTravel? Travel { get; init; }
+
+	/// <summary>The time of the first keyframe, or the travel's begin.</summary>
+	public TimeSpan Begin { get; init; }
+
+	/// <summary>The time of the last keyframe, or the end of the travel's span.</summary>
+	public TimeSpan End { get; init; }
+}
+
+/// <summary>The properties a track animates. Each is one both players draw the same way.</summary>
+public enum AnimationProperty
+{
+	/// <summary><c>opacity</c>, a number from 0 to 1.</summary>
+	Opacity,
+
+	/// <summary><c>translate</c>, an <see cref="AnimationPoint"/> in diagram units.</summary>
+	Translate,
+
+	/// <summary><c>scale</c>, a factor about the element's centre.</summary>
+	Scale,
+
+	/// <summary><c>fill</c>, an <see cref="AnimationColor"/>.</summary>
+	Fill,
+
+	/// <summary><c>stroke</c>, an <see cref="AnimationColor"/>.</summary>
+	Stroke,
+
+	/// <summary><c>stroke-width</c>, in diagram units.</summary>
+	StrokeWidth,
+
+	/// <summary><c>dash</c>, an <see cref="AnimationDash"/>.</summary>
+	Dash,
+
+	/// <summary><c>travel</c>, a dot run along an edge or message, with or without a highlight of its path.</summary>
+	Travel,
+}
+
+/// <summary>An element a target names: its id in the source, or <c>msg:&lt;n&gt;</c> for a sequence message.</summary>
+public readonly record struct AnimationElement(string Id, AnimationElementKind Kind);
+
+public enum AnimationElementKind
+{
+	/// <summary>A flowchart node.</summary>
+	Node,
+
+	/// <summary>A flowchart subgraph.</summary>
+	Group,
+
+	/// <summary>A flowchart edge.</summary>
+	Edge,
+
+	/// <summary>A sequence diagram's participant or actor.</summary>
+	Participant,
+
+	/// <summary>A sequence diagram's message.</summary>
+	Message,
+}
+
+/// <summary>A value at a time. <paramref name="Ease"/> is the easing of the change from the keyframe before it.</summary>
+public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Value, AnimationEase Ease);
+
+/// <summary>A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/> or <see cref="AnimationDash"/>.</summary>
+public abstract record AnimationValue
+{
+	private protected AnimationValue()
+	{
+	}
+}
+
+/// <summary>The value of <c>opacity</c>, <c>scale</c> or <c>stroke-width</c>.</summary>
+public sealed record AnimationNumber(double Value) : AnimationValue;
+
+/// <summary>The value of <c>translate</c>, in diagram units.</summary>
+public sealed record AnimationPoint(double X, double Y) : AnimationValue;
+
+/// <summary>
+/// The value of <c>fill</c> or <c>stroke</c>: <c>#rrggbb</c>, <c>#rrggbbaa</c> when it is not opaque, or
+/// <c>inherit</c> for the element's own paint.
+/// </summary>
+public sealed record AnimationColor(string Value) : AnimationValue
+{
+	public const string InheritValue = "inherit";
+
+	public static AnimationColor Inherit { get; } = new(InheritValue);
+
+	public bool IsInherit => Value == InheritValue;
+}
+
+/// <summary>The value of <c>dash</c>: a dash pattern and its offset, in diagram units.</summary>
+public sealed record AnimationDash(IReadOnlyList<double> Pattern, double Offset) : AnimationValue
+{
+	public bool Equals(AnimationDash? other) =>
+		other is not null && Offset.Equals(other.Offset) && Pattern.SequenceEqual(other.Pattern);
+
+	public override int GetHashCode() => HashCode.Combine(Offset, Pattern.Count);
+}
+
+/// <summary>A cubic Bézier easing from (0, 0) to (1, 1), as CSS's <c>cubic-bezier</c> takes it.</summary>
+public readonly record struct AnimationEase(double X1, double Y1, double X2, double Y2)
+{
+	public static AnimationEase Linear { get; } = new(0, 0, 1, 1);
+
+	public static AnimationEase Ease { get; } = new(0.25, 0.1, 0.25, 1);
+
+	public static AnimationEase EaseIn { get; } = new(0.42, 0, 1, 1);
+
+	public static AnimationEase EaseOut { get; } = new(0, 0, 0.58, 1);
+
+	public static AnimationEase EaseInOut { get; } = new(0.42, 0, 0.58, 1);
+}
+
+/// <summary>
+/// The span of a <c>travel</c> track: a dot runs along the path from <paramref name="Begin"/> for
+/// <paramref name="Duration"/>, and a highlight of the path lasts until its <see cref="AnimationHighlight.Until"/>.
+/// </summary>
+public sealed record AnimationTravel(TimeSpan Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, AnimationHighlight? Highlight);
+
+/// <summary>A travel's dot. <paramref name="Fill"/> is <c>#rrggbb</c> or <c>#rrggbbaa</c>, or <c>null</c> for the path's stroke colour.</summary>
+public sealed record AnimationDot(double Radius, string? Fill)
+{
+	public static AnimationDot Default { get; } = new(4, null);
+}
+
+/// <summary>A travel's highlight of its path, in the path's stroke colour.</summary>
+public sealed record AnimationHighlight(double Width, double Opacity, TimeSpan Until);
