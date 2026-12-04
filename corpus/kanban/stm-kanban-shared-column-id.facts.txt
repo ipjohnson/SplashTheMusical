@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6c2ea974788bc546
+accept	yes
+card	todo	a	Card with an assignee	knsv
+card	todo	a	Card with an assignee	knsv
+card	todo	b	Card with a ticket		MC-1
+card	todo	b	Card with a ticket		MC-1
+card	todo	c	Plain card
+card	todo	c	Plain card
+column	todo	Also to do
+column	todo	To do
+drawn	yes
+label	Also to do
+label	Card with a ticket
+label	Card with a ticket
+label	Card with an assignee
+label	Card with an assignee
+label	MC-1
+label	MC-1
+label	Plain card
+label	Plain card
+label	To do
+label	knsv
+label	knsv
+type	kanban
