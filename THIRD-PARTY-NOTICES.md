@@ -417,6 +417,9 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 `src/SplashTheMusical/Diagrams/Quadrant` ports `packages/mermaid/src/diagrams/quadrant-chart`: the lexer and grammar of
 `parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
 drawing of `quadrantRenderer.ts`.
+`src/SplashTheMusical/Diagrams/Agentflow` ports `packages/mermaid/src/diagrams/agentflow`: the lexer and grammar of
+`parser/agentflow.jison`, the text rewrite of `parser/agentflowParser.ts`, the actions, `stripLineTrailingCommas` and
+`stripPrototypeKeys` of `agentflowDb.ts`, and the shape aliases of `shapes.ts`.
 `src/SplashTheMusical/Diagrams/Sankey` ports `packages/mermaid/src/diagrams/sankey`: the lexer and grammar of
 `parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
 `src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` and `SankeyRenderer.cs` port `draw` of
