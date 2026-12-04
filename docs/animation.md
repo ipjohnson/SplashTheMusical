@@ -2,7 +2,9 @@
 
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
-expands the basic syntax into tracks and marks, and `stm animate`. The outputs are not. Its
+expands the basic syntax into tracks and marks, and `stm animate`. So is the layered attribute output on flowcharts and
+sequence diagrams: `Mermaid.RenderAnimated`, `AnimatedSvg` with its `FrameAt` and `FrameAtStep`, and
+`stm render --animated`. The stylesheet output is not. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -478,6 +480,20 @@ strings, so a host can cache the SVGs and send the manifest alone.
 The base and the layers drawn on top of each other in manifest order are the final state, the same as the still
 attribute output.
 
+- The renderer of each type marks the elements of each animated element with `SvgWriter.BeginLayer` and `EndLayer`,
+  and `LayerRecording` records where they are in the still attribute output. The base is the still without them, and a
+  layer is them inside the start tags of their groups, so each element of the still is in the base or in one layer,
+  with the same bytes and the same groups around it. A flowchart marks each node, subgraph, edge path with its markers
+  and edge label, and a sequence diagram each participant's groups and each message's text, line and arrowhead.
+- `RenderAnimated` writes the attribute output of the options, or `SvgOutput.Attributes` when they name the
+  stylesheet output, without `LookOptions.CompactOutput`, so the base and the layers are cut from the still attribute
+  output as `RenderSvg` writes it without compact output.
+- A diagram without an animation block, with `AnimationOptions.Enabled` off, or whose animation was dropped or lasts no
+  time does not animate: `Base` is the still attribute output, `Layers` is empty and `Manifest` is `null`.
+- The base, the layers and the manifest together are held to `ResourceLimits.MaxOutputLength`, and the render to the
+  deadline and the token as `RenderSvg` is.
+- `stm render --animated -o <folder>` writes `base.svg`, the layers and `manifest.json`, and `--bundle` the bundle.
+
 ### The manifest
 
 ```json
@@ -523,7 +539,13 @@ attribute output.
   no `ease`, and each later key has the ease of the change from the key before it. Before the first key the value is
   the first key's, and after the last the last key's.
 - A layer that `flow`, `travel`, `dash`, `fill`, `stroke` or `stroke-width` animates carries the data the painter
-  needs: its path in diagram coordinates, its resolved paint, and `dash` when the path is dashed.
+  needs: its path in diagram coordinates, its resolved paint, and `dash` when the path is dashed. The path is the
+  layer's first line or path for an edge or a message, and its first shape for any other element, with the transforms
+  of its groups applied. A line has no `fill`.
+- A layer that `scale` animates carries its `center`, the centre of the box of its shapes in diagram coordinates,
+  which the scale is about.
+- When a layer has several tracks of one property, its value at `t` is that of the track whose keys span `t`, else of
+  the last one that ended before `t`, else of the first one. `inherit` is the layer's resolved paint.
 - A `travel` dot is drawn while `begin < t < begin + dur`, and its highlight while `begin < t <= until`. So the frame
   at a step's end shows the step's highlight and not the next step's.
 - The step at time `t` is the first step whose `end` is at least `t`.
@@ -593,7 +615,9 @@ Every YAML example of this document validates against `animation.schema.json`, t
 ## Testing
 
 `FrameAt(t)` writes the attribute SVG of the diagram at time `t` of the cycle, still, with each track's value at `t`.
-It is the reference both players are held to.
+It is the reference both players are held to. It is the still attribute output with each layer that is not at rest at
+`t` changed in place: its elements wrapped in a `g` with its opacity and its translate and scale, its redrawn shape's
+start tag given its paint, stroke width and dash, and a running travel's highlight and dot drawn after that shape.
 
 - **Browser:** a script in `tools/oracle` loads the stylesheet output in Chromium, pauses every animation and seeks it
   to sampled times through the Web Animations API, and compares each raster with `FrameAt(t)`'s at 0.99, as
@@ -605,7 +629,11 @@ It is the reference both players are held to.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
-  for byte, when no highlight lasts to the cycle's end.
+  for byte, when no highlight lasts to the cycle's end and every track ends at the still's value. `AnimatedSvgTests`
+  holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
+  each property, the base and the layers against the still, `FrameAt` at sampled times and `FrameAtStep` at each step,
+  and the limits, the deadline, the token and the allocations of `RenderAnimated`. `StmRenderAnimatedTests` holds
+  `stm render --animated` and `--bundle`.
 
 ## Rejected
 

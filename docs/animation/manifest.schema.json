@@ -144,6 +144,10 @@
         "dash": {
           "description": "The path's own dash pattern. Missing when the path is solid.",
           "$ref": "#/$defs/dash"
+        },
+        "center": {
+          "description": "The centre of the box of the layer's shapes, in diagram coordinates, which a scale track scales about. Only on a layer a scale track animates.",
+          "$ref": "#/$defs/point"
         }
       },
       "required": ["id"],

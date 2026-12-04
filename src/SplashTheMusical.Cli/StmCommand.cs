@@ -9,6 +9,8 @@ public static partial class StmCommand
 {
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes]
+		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file]
+		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file]
 		       stm parse [input]
 		       stm format [input] [-o output]
 		       stm animate --expand [input]
@@ -33,6 +35,10 @@ public static partial class StmCommand
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
 		--resolve print the block's problems to stderr.
+		render --animated writes the animation of the diagram's animation block for a player without CSS, in the
+		attribute output: base.svg with every element no track animates, layer-<n>.svg for each animated element and
+		manifest.json with the steps and the tracks, all in the folder -o names. --bundle writes the manifest with each
+		SVG's text inlined, as one JSON document. Both exit with 1 when the diagram does not animate.
 		""";
 
 	private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -126,7 +132,7 @@ public static partial class StmCommand
 		{
 			SiteConfig = site,
 			Look = options.Look,
-			Output = options.Attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+			Output = options.Attributes || options.Animated || options.Bundle ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 		});
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		var report = command == "parse" ? stdout : stderr;
@@ -145,6 +151,11 @@ public static partial class StmCommand
 			return 0;
 		}
 
+		if (options.Animated || options.Bundle)
+		{
+			return WriteAnimated(mermaid.RenderAnimated(document!), options, stdout, stderr);
+		}
+
 		var text = command == "render" ? mermaid.RenderSvg(document!) + "\n" : mermaid.Write(document!);
 		if (options.Output is null or "-")
 		{
@@ -155,6 +166,45 @@ public static partial class StmCommand
 			File.WriteAllText(options.Output, text, Utf8);
 		}
 
+		return 0;
+	}
+
+	/// <summary>
+	/// The bundle to the output, or base.svg, the layers and manifest.json to the folder the output names, which is made
+	/// when it is missing.
+	/// </summary>
+	private static int WriteAnimated(AnimatedSvg animated, Options options, TextWriter stdout, TextWriter stderr)
+	{
+		if (!animated.IsAnimated)
+		{
+			stderr.Write($"stm: {options.Input ?? "<stdin>"} does not animate: it has no animation block, or nothing in it plays\n");
+			return 1;
+		}
+
+		if (options.Bundle)
+		{
+			var bundle = animated.WriteBundle() + "\n";
+			if (options.Output is null or "-")
+			{
+				stdout.Write(bundle);
+			}
+			else
+			{
+				File.WriteAllText(options.Output, bundle, Utf8);
+			}
+
+			return 0;
+		}
+
+		var folder = options.Output!;
+		Directory.CreateDirectory(folder);
+		File.WriteAllText(Path.Combine(folder, "base.svg"), animated.Base + "\n", Utf8);
+		foreach (var layer in animated.Layers)
+		{
+			File.WriteAllText(Path.Combine(folder, layer.FileName), layer.Svg + "\n", Utf8);
+		}
+
+		File.WriteAllText(Path.Combine(folder, "manifest.json"), animated.Manifest + "\n", Utf8);
 		return 0;
 	}
 
@@ -219,12 +269,12 @@ public static partial class StmCommand
 		return 2;
 	}
 
-	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes)
+	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle)
 	{
 		public static Options? Parse(string command, IReadOnlyList<string> args, out string? error)
 		{
 			string? input = null, output = null, look = null, theme = null, config = null;
-			var attributes = false;
+			bool attributes = false, animated = false, bundle = false;
 			error = null;
 			for (var i = 1; i < args.Count && error is null; i++)
 			{
@@ -247,6 +297,14 @@ public static partial class StmCommand
 						error = attributes ? $"{arg} is given twice" : null;
 						attributes = true;
 						break;
+					case "--animated" when command == "render":
+						error = animated ? $"{arg} is given twice" : null;
+						animated = true;
+						break;
+					case "--bundle" when command == "render":
+						error = bundle ? $"{arg} is given twice" : null;
+						bundle = true;
+						break;
 					case ['-', _, ..]:
 						error = $"{command} has no option {arg}";
 						break;
@@ -257,7 +315,12 @@ public static partial class StmCommand
 				}
 			}
 
-			return error is null ? new Options(input, output, look, theme, config, attributes) : null;
+			if (error is null && animated && !bundle && output is null or "-")
+			{
+				error = "--animated needs -o with the folder it writes the SVGs and the manifest to";
+			}
+
+			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle) : null;
 		}
 
 		// The value after the option at i, or the error when it is missing or the option was given before.

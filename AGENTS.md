@@ -524,6 +524,18 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
+`Mermaid.RenderAnimated` writes an animated diagram's layered attribute output, an `AnimatedSvg`. A renderer marks the
+elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
+do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
+subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each
+mark's elements and the start tags around them are in the document, and the shape, paint and transform of each layer a
+painter redraws. `LayeredDocument` in `src/SplashTheMusical/Animations` cuts the base and the layers from those places,
+writes the manifest of `docs/animation/manifest.schema.json` with `Utf8JsonWriter`, and writes `FrameAt` as the still
+with each layer's values at a time. `AnimatedSvgTests` holds them to the fixtures' manifests and to the schema's rules
+with `ManifestRules`, which checks the schema's rules by hand, and `StmRenderAnimatedTests` holds
+`stm render --animated` and `--bundle`. A change of the fixtures or the schema is a change of the contract AgentDriver
+builds against, and its pull request says why.
+
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
 the text nodes: the circles of each set and the text centre of each area. Nelder–Mead carries a difference in the last

@@ -85,7 +85,8 @@ public sealed class SvgWriter
 	/// <param name="measurer">The measurer of the render, whose metrics place text in the attribute output. The default measurer when null.</param>
 	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
 	/// <param name="compact">Whether the writer writes <see cref="Looks.LookOptions.CompactOutput"/>.</param>
-	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null, bool compact = false)
+	/// <param name="layers">In the attribute output, what records the places of the animated elements, or <c>null</c>.</param>
+	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null, bool compact = false, LayerRecording? layers = null)
 		: this(output, scratch)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
@@ -106,6 +107,7 @@ public sealed class SvgWriter
 		{
 			var state = scratch?.Attributes ?? new AttributeOutput();
 			state.Start(document, new TextPlacement(measurer ?? TextMeasurer.Default, svgOutput.FontFamily));
+			state.Layers = layers;
 			_output = state;
 			if (scratch is not null)
 			{
@@ -171,6 +173,37 @@ public sealed class SvgWriter
 	/// without SMIL or CSS animation, draws the still state and leaves out what only an animation shows.
 	/// </summary>
 	internal bool WritesAnimation => _output is not AttributeOutput;
+
+	/// <summary>
+	/// Starts the elements of the element <paramref name="id"/> names, which an animation can play as one layer: the
+	/// elements the renderer writes until <see cref="EndLayer"/>. It records them only in the attribute output of
+	/// <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, and changes no output.
+	/// </summary>
+	internal void BeginLayer(string id)
+	{
+		if (_output is AttributeOutput { Layers: { } layers })
+		{
+			layers.Begin(id);
+		}
+	}
+
+	/// <summary><see cref="BeginLayer(string)"/> of a sequence diagram's message <c>msg:&lt;n&gt;</c>, from 1.</summary>
+	internal void BeginMessageLayer(int number)
+	{
+		if (_output is AttributeOutput { Layers: { } layers })
+		{
+			layers.Begin("msg:" + number.ToString(CultureInfo.InvariantCulture));
+		}
+	}
+
+	/// <summary>Ends the elements <see cref="BeginLayer(string)"/> started.</summary>
+	internal void EndLayer()
+	{
+		if (_output is AttributeOutput { Layers: { } layers })
+		{
+			layers.End();
+		}
+	}
 
 	/// <summary>
 	/// Records the elements <paramref name="write"/> writes inside a <c>g</c> of the root, with every attribute and text
@@ -925,6 +958,7 @@ public sealed class SvgWriter
 		{
 			ReleaseRoot(styles);
 			CloseStartTag();
+			styles.Layers?.ElementStarts(_depth, styles, ReferenceEquals(styles.Target, styles.Document));
 		}
 
 		if (styles.SkipDepth < 0 && name == "filter")
@@ -1004,6 +1038,7 @@ public sealed class SvgWriter
 			WriteMarkerShapes(styles, use, atStart: false);
 		}
 
+		styles.Layers?.ElementEnded(depth);
 		styles.Nodes[depth].End();
 		if (depth == 0)
 		{
@@ -1032,7 +1067,22 @@ public sealed class SvgWriter
 
 		// The values the cascade adds follow the element's own, and are dropped once the tag is written.
 		var mark = styles.Elements.Length;
-		WriteResolvedStartTag(styles, node, depth, selfClosing);
+		if (styles.Layers is { } layers)
+		{
+			var toDocument = ReferenceEquals(styles.Target, styles.Document);
+			if (toDocument)
+			{
+				layers.TagStarts(depth);
+			}
+
+			WriteResolvedStartTag(styles, node, depth, selfClosing);
+			layers.TagWritten(depth, styles.OutputNames[depth], styles.Resolved, node.Style, toDocument);
+		}
+		else
+		{
+			WriteResolvedStartTag(styles, node, depth, selfClosing);
+		}
+
 		styles.Elements.Truncate(mark);
 	}
 
@@ -1462,6 +1512,7 @@ public sealed class SvgWriter
 		public string[] OutputNames = new string[16];
 		public MarkerUse?[] Uses = new MarkerUse?[16];
 		public int SkipDepth = -1;
+		public LayerRecording? Layers;
 		public bool HoldsText;
 		public int ClipCount;
 		public bool RootWaiting;
@@ -1500,6 +1551,7 @@ public sealed class SvgWriter
 			RecordingTarget = null;
 			RecordingDepth = -1;
 			SkipDepth = -1;
+			Layers = null;
 			HoldsText = false;
 			ClipCount = 0;
 			RootWaiting = false;
@@ -1529,6 +1581,7 @@ public sealed class SvgWriter
 			Target = null!;
 			Text = null!;
 			RecordingTarget = null;
+			Layers = null;
 			ClearMarkers();
 			Unresolved.Clear();
 			Resolved.Clear();
