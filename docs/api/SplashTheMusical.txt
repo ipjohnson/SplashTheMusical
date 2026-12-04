@@ -2189,7 +2189,6 @@ public sealed class TreemapDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class TreemapLayout : DiagramLayout
-  public TreemapLayout()
 public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
   public TreemapModule()
   public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
