@@ -147,7 +147,8 @@ internal static class MermaidStylesheet
 
 	// options.dropShadow, with its first url(#drop-shadow) pointed at this SVG's filter, or none when it is falsy. A
 	// truthy value that is not a string has no replace method, so mermaid.js fails there.
-	private static CssDeclaration? Shadow(MermaidValue? dropShadow)
+	/// <summary>The theme's <c>dropShadow</c> as a <c>filter</c> with its reference scoped to the SVG's id, or <c>none</c> when it is unset.</summary>
+	internal static CssDeclaration? Shadow(MermaidValue? dropShadow)
 	{
 		if (dropShadow is null || !PreambleParser.IsTruthy(dropShadow))
 		{

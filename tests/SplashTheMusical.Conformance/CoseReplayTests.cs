@@ -1,5 +1,8 @@
 using System.Globalization;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.Cose;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -54,6 +57,80 @@ public class CoseReplayTests
 		Verify(() => layouts >= 75);
 		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(40))}");
 		Verify(!fixedLayouts.Any(), $"in {DifferencesFile} but laid out as cose-bilkent does:\n{string.Join('\n', fixedLayouts)}");
+	}
+
+	/// <summary>
+	/// The input <see cref="MindmapLayoutStep"/> gives cose-bilkent for each recorded mindmap: the same nodes in the same
+	/// order, each the size of the recording to the bit of its float, and the same edges. The cases of
+	/// <see cref="InputDifferencesFile"/> are skipped, and fail once their input matches.
+	/// </summary>
+	[Test]
+	public void MindmapsGiveTheLayoutTheRecordedInput()
+	{
+		var stm = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite });
+		var problems = new List<string>();
+		var listed = InputDifferences.Value;
+		var fixedCases = new List<string>();
+		var compared = 0;
+		foreach (var file in Directory.EnumerateFiles(Path.Combine(CorpusCheck.CorpusRoot, "mindmap"), "*.cose.txt").Order(StringComparer.Ordinal))
+		{
+			var name = Path.GetFileName(file)[..^".cose.txt".Length];
+			var found = InputProblems(stm, file, name);
+			compared++;
+			if (!listed.Contains(name))
+			{
+				problems.AddRange(found);
+			}
+			else if (found.Count == 0)
+			{
+				fixedCases.Add(name);
+			}
+		}
+
+		Verify(() => compared >= 75);
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		Verify(!fixedCases.Any(), $"in {InputDifferencesFile} but given the recorded input:\n{string.Join('\n', fixedCases)}");
+	}
+
+	private const string InputDifferencesFile = "Fixtures/mindmap-cose-inputs.txt";
+
+	/// <summary>The cases of <see cref="InputDifferencesFile"/>: its lines without a leading <c>#</c> and without a space.</summary>
+	private static readonly Lazy<HashSet<string>> InputDifferences = new(() =>
+		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", InputDifferencesFile))
+			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))]);
+
+	private static List<string> InputProblems(Mermaid stm, string file, string name)
+	{
+		var problems = new List<string>();
+		var record = Read(file).Single();
+		Verify(stm.TryParse(File.ReadAllText(Path.Combine(CorpusCheck.CorpusRoot, "mindmap", name + ".mmd")), out var document, out _));
+		var mindmap = (Diagrams.Mindmap.MindmapDocument)document!;
+		var context = new DiagramRenderContext(stm.ResolveStyles(mindmap), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+		var (nodes, edges) = Diagrams.Mindmap.MindmapLayoutStep.CoseInput(mindmap, context);
+		if (nodes.Length != record.Nodes.Count || edges.Length != record.Edges.Count)
+		{
+			problems.Add($"{name}: {record.Nodes.Count} nodes and {record.Edges.Count} edges, STM {nodes.Length} and {edges.Length}");
+			return problems;
+		}
+
+		for (var i = 0; i < nodes.Length; i++)
+		{
+			var (expected, actual) = (record.Nodes[i], nodes[i]);
+			if (expected.Id != actual.Id || expected.Width != actual.Width || expected.Height != actual.Height)
+			{
+				problems.Add($"{name}: node {expected.Id} {expected.Width} by {expected.Height}, STM {actual.Id} {actual.Width} by {actual.Height}");
+			}
+		}
+
+		for (var i = 0; i < edges.Length; i++)
+		{
+			if (record.Edges[i] != edges[i])
+			{
+				problems.Add($"{name}: {record.Edges[i]}, STM {edges[i]}");
+			}
+		}
+
+		return problems;
 	}
 
 	[Test]
