@@ -516,6 +516,14 @@ dot, highlight and badge. `FlowchartStepBadges` places the badges as `chooseBadg
 [the oracle README](tools/oracle/README.md#edge-animation-facts), `FlowchartAnimationFacts` reads the same facts from
 STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them.
 
+`MermaidDocument.Animation` is the front matter's `animation:` block as `AnimationReader` in
+`src/SplashTheMusical/Animations` reads it, which [docs/animation.md](docs/animation.md) designs. `AnimationReader.Basic.cs`
+expands a preset or steps into the tracks and marks of the advanced syntax, along the natural order a module gives
+through `IAnimationOrder`, and the reader reads them as it reads the block's own. `Mermaid.ExpandAnimation` writes the
+expansion into the source, and `stm animate --expand`, `--resolve` and `--check` print it, the resolved model and the
+problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
+against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
+
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
 the text nodes: the circles of each set and the text centre of each area. Nelder–Mead carries a difference in the last
