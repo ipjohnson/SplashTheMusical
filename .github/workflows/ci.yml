@@ -7,7 +7,7 @@ on:
   push:
     branches:
       - main
-  # The l4 and oracle-roundtrip jobs of this run skip their caches. A runner image can change the fonts
+  # The two l4 jobs and the oracle-roundtrip job of this run skip their caches. A runner image can change the fonts
   # Chromium falls back to without changing the cache key.
   schedule:
     - cron: "17 5 * * 1"
@@ -36,7 +36,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # A pull request builds on Linux and Windows only, because the macOS runners are CI's bottleneck. A push to main,
+        # the weekly run and a dispatched run build on macOS too.
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
         # The tests of the Deadline category hold a layout or render to ResourceLimits.Default's wall-clock deadline,
         # which the Windows runner's Debug build misses. Linux and macOS run them.
         include:
@@ -185,14 +187,16 @@ jobs:
       - name: Fail when the layered engine allocates more than the dagre port
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered-budget --bytes-only
 
-  # The budget of section 6 of the parity plan on every pull request: each parse and render row of a measured type in
-  # docs/benchmarks/mermaider-baseline.md is no slower than Mermaider's by the median ratio of alternating rounds of one
-  # process, and allocates no byte more, or is held to its row of docs/benchmarks/over-budget.txt. Each render-attributes
-  # row is held to a factor of STM's render. It runs on macOS, as the benchmarks job does, because the listed ratios are
-  # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request.
+  # The budget of section 6 of the parity plan on a pull request with the benchmarks label: each parse and render row of a
+  # measured type in docs/benchmarks/mermaider-baseline.md is no slower than Mermaider's by the median ratio of
+  # alternating rounds of one process, and allocates no byte more, or is held to its row of
+  # docs/benchmarks/over-budget.txt. Each render-attributes row is held to a factor of STM's render. It runs on macOS, as
+  # the benchmarks job does, because the listed ratios are that runner's. The benchmarks job holds the same rows on main,
+  # weekly and on a labelled pull request. A pull request without the label runs neither, because the macOS runners are
+  # CI's bottleneck.
   budget:
     name: budget (${{ matrix.job }})
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
@@ -299,8 +303,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # STM's SVGs of every corpus case in the stylesheet output and the attribute output, written once on Linux for the l4
-  # job, so the macOS job needs no .NET.
+  # STM's SVGs of every corpus case in the stylesheet output and the attribute output, written once on Linux for the two
+  # l4 jobs, so the macOS job needs no .NET.
   stm-svg:
     name: STM's corpus SVGs
     runs-on: ubuntu-latest
@@ -336,8 +340,162 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # L4 of the parity plan and the check that the committed oracle output is what the pinned mermaid.js writes. It runs on
-  # macOS because the committed boxes files name the macOS fonts Chromium falls back to for emoji and CJK text.
+  # The l4 job's checks on Linux, against the Linux files: corpus/l4-linux holds the L4 outcomes and
+  # tools/oracle/same-picture-exceptions-linux.txt the same-picture exceptions. A pull request starts the macOS l4 job only
+  # once this one passes, so it queues one macOS job, and only when that job is likely to pass. A case whose committed
+  # boxes file names a font other than the bundled one drew text in a macOS fallback font for CJK or emoji, so facts.mjs
+  # keeps its committed files here with ORACLE_KEEP_FALLBACK_CASES, and only the macOS job checks them. Each same-picture
+  # step runs when another fails, so one run reports every stale file. The cache follows the l4 job's rules. The site takes
+  # the macOS job's comparison, so this job uploads none.
+  l4-linux:
+    name: l4 (linux)
+    needs: stm-svg
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ORACLE_CASE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/oracle-corpus', github.workspace) || '' }}
+      STM_RASTER_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/stm-raster', github.workspace) || '' }}
+      SAME_PICTURE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/same-picture', github.workspace) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23"
+
+      - name: Install the oracle
+        run: npm ci --prefix tools/oracle --no-audit --no-fund
+
+      # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
+      - name: Let Chromium start its sandbox
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Download STM's SVGs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stm-svg
+          path: .artifacts/stm
+
+      # ImageOS, such as ubuntu24, names the runner image, whose fallback fonts the results depend on.
+      - name: Name the runner image of the cache
+        id: image
+        run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the oracle and raster cache
+        if: github.event_name != 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .artifacts/cache
+            .artifacts/corpus/raster
+          key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+          restore-keys: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-
+
+      - name: Rewrite the oracle output of the corpus, except the cases drawn in a fallback font, and write mermaid.js's SVGs
+        env:
+          ORACLE_KEEP_FALLBACK_CASES: "1"
+        run: |
+          mkdir -p .artifacts
+          node tools/oracle/facts.mjs corpus corpus .artifacts/corpus/svg > .artifacts/corpus-oracle.log
+          tail -3 .artifacts/corpus-oracle.log
+
+      - name: Rasterize and score both SVGs of every case
+        id: raster
+        env:
+          ORACLE_RASTER_DIR: ${{ github.event_name != 'schedule' && '.artifacts/corpus/raster' || '' }}
+        run: node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4-linux .artifacts/raster ${ORACLE_RASTER_DIR:+"$ORACLE_RASTER_DIR"}
+
+      - name: Fail when an attribute output draws other than its stylesheet output
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        run: node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/attribute-svg .artifacts/same-picture tools/oracle/same-picture-exceptions-linux.txt
+
+      - name: Fail when an attribute output of a look draws other than its stylesheet output
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        env:
+          SAME_PICTURE_CACHE: ""
+        run: node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks /dev/null
+
+      - name: Fail when a look's compact output draws other than its output without the option
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        env:
+          SAME_PICTURE_CACHE: ""
+          SAME_PICTURE_PAIR: compact
+        run: |
+          status=0
+          node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/plain-svg .artifacts/stm/look/svg .artifacts/same-picture-looks-compact/stylesheet /dev/null || status=1
+          node tools/oracle/same-picture.mjs .artifacts/stm/look/corpus .artifacts/stm/look/plain-attribute-svg .artifacts/stm/look/attribute-svg .artifacts/same-picture-looks-compact/attributes /dev/null || status=1
+          exit $status
+
+      - name: Fail when a compact output draws other than the output without the option
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        env:
+          SAME_PICTURE_PAIR: compact
+        run: |
+          status=0
+          SAME_PICTURE_CACHE=${SAME_PICTURE_CACHE:+"$SAME_PICTURE_CACHE-compact"} node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/compact-svg .artifacts/same-picture-compact/stylesheet /dev/null || status=1
+          SAME_PICTURE_CACHE=${SAME_PICTURE_CACHE:+"$SAME_PICTURE_CACHE-compact-attributes"} node tools/oracle/same-picture.mjs corpus .artifacts/stm/attribute-svg .artifacts/stm/compact-attribute-svg .artifacts/same-picture-compact/attributes /dev/null || status=1
+          exit $status
+
+      - name: Save the oracle and raster cache
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name == 'push' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .artifacts/cache
+            .artifacts/corpus/raster
+          key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
+
+      - name: Fail when the committed oracle output or corpus/l4-linux is stale
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        run: |
+          changed=$(git status --porcelain -- corpus)
+          if [ -n "$changed" ]; then
+            echo "$changed" | head -50
+            git diff --stat -- corpus | tail -1
+            echo "::error::The committed corpus output differs from what the pinned mermaid.js and STM write on Linux. Take the files of this run's oracle-corpus-linux artifact, because only Linux writes corpus/l4-linux."
+            exit 1
+          fi
+
+      # The rewritten and new corpus files, such as corpus/l4-linux/<type>.txt, to be committed as they are.
+      - name: Upload the corpus files this run rewrote
+        if: failure()
+        continue-on-error: true
+        run: |
+          mkdir -p .artifacts/oracle-corpus
+          git ls-files -m -o --exclude-standard -- corpus | tar -cf - -T - | tar -xf - -C .artifacts/oracle-corpus
+      - name: Upload the oracle-corpus-linux artifact
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oracle-corpus-linux
+          path: .artifacts/oracle-corpus
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload the scores and the side-by-side images of failing cases
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: l4-linux-raster
+          path: |
+            .artifacts/raster
+            .artifacts/same-picture
+            .artifacts/same-picture-looks
+            .artifacts/same-picture-looks-compact
+            .artifacts/same-picture-compact
+            .artifacts/corpus-oracle.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # L4 of the parity plan and the check that the committed oracle output is what the pinned mermaid.js writes, against
+  # the macOS files: every committed oracle file, corpus/l4 and tools/oracle/same-picture-exceptions.txt. The committed
+  # boxes files name the macOS fonts Chromium falls back to for emoji and CJK text, so this job is the full check. A pull
+  # request starts it only once the l4 (linux) job passes. A push, the weekly run and a dispatched run wait for that job
+  # and run whatever its outcome.
   #
   # The cache holds each case's oracle output, mermaid.js's raster, STM's raster and score and the same-picture score,
   # each under the hash of the inputs it was made from, so a run redraws only the cases whose inputs changed. Only a push
@@ -345,7 +503,8 @@ jobs:
   # back to without changing ImageOS.
   l4:
     name: l4 and oracle freshness
-    needs: stm-svg
+    needs: [stm-svg, l4-linux]
+    if: ${{ !cancelled() && needs.stm-svg.result == 'success' && (github.event_name != 'pull_request' || needs.l4-linux.result == 'success') }}
     runs-on: macos-latest
     timeout-minutes: 120
     env:

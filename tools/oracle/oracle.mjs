@@ -24,7 +24,7 @@ export const init = { startOnLoad: false, securityLevel: 'strict' }
 
 // The bundled font, Liberation Sans 2.1.5 under the SIL Open Font License (fonts/LICENSE). All four faces are bundled so
 // Chromium never synthesizes bold or italic.
-const fontFamily = 'Liberation Sans'
+export const fontFamily = 'Liberation Sans'
 const fontFaces = [
 	{ file: 'LiberationSans-Regular.ttf', weight: '400', style: 'normal' },
 	{ file: 'LiberationSans-Bold.ttf', weight: '700', style: 'normal' },
