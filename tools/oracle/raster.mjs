@@ -3,7 +3,8 @@
 //
 //   node raster.mjs <corpus-dir> <oracle-svg-dir> <stm-svg-dir> <outcomes-dir> <images-dir> [oracle-raster-dir]
 //
-// The outcomes of each type's cases are written to <outcomes-dir>/<type>.txt.
+// The outcomes of each type's cases are written to <outcomes-dir>/<type>.txt. corpus/l4 holds those of macOS and
+// corpus/l4-linux those of Linux, whose files name mise run raster-linux as their refresh.
 //
 // A case's oracle acceptance comes from its facts file, and STM's from whether stm-svg-dir has its SVG. The threshold
 // of a type comes from <corpus-dir>/tolerances/<type>.json. The run fails when an accepted case has no oracle SVG.
@@ -231,8 +232,9 @@ fs.mkdirSync(outcomesDir, { recursive: true })
 for (const file of wanted.size ? [] : fs.readdirSync(outcomesDir).filter(f => f.endsWith('.txt'))) {
 	if (!byType.has(file.slice(0, -4))) fs.rmSync(path.join(outcomesDir, file))
 }
+const refresh = path.basename(path.resolve(outcomesDir)) === 'l4-linux' ? 'mise run raster-linux' : 'mise run raster'
 for (const [type, lines] of byType) {
-	fs.writeFileSync(path.join(outcomesDir, type + '.txt'), [`# L4 outcomes of ${type}. Refresh with: mise run raster`, ...lines].join('\n') + '\n')
+	fs.writeFileSync(path.join(outcomesDir, type + '.txt'), [`# L4 outcomes of ${type}. Refresh with: ${refresh}`, ...lines].join('\n') + '\n')
 }
 fs.writeFileSync(path.join(imagesDir, 'scores.txt'), ['# L4 scores. Written by tools/oracle/raster.mjs', ...scores].join('\n') + '\n')
 const imageCount = imageCases.length

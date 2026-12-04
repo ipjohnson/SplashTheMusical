@@ -17,7 +17,7 @@ er/docs-entityRelationshipDiagram-015	pass
 er/docs-entityRelationshipDiagram-016	pass
 er/docs-entityRelationshipDiagram-017	pass
 er/docs-entityRelationshipDiagram-018	pass
-er/docs-entityRelationshipDiagram-019	fail
+er/docs-entityRelationshipDiagram-019	pass
 er/docs-entityRelationshipDiagram-020	pass
 er/docs-entityRelationshipDiagram-021	pass
 er/docs-entityRelationshipDiagram-022	pass

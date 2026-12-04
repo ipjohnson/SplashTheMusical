@@ -90,7 +90,8 @@ public sealed record LookOptions
 
 	/// <summary>
 	/// The corner radius of the outlines mermaid.js draws as square rects: a node's square rect in a flowchart, state,
-	/// class, ER, requirement or block diagram, a group's frame, and a sequence diagram's participant box and note. A
+	/// class, ER, requirement or block diagram, a group's frame, a sequence diagram's participant box and note, and a
+	/// packet diagram's block. A
 	/// shape mermaid.js rounds itself, such as a flowchart's <c>(rounded)</c> node, keeps its radius, which the theme's
 	/// <c>radius</c> gives. Default: <c>null</c>, which keeps mermaid.js's corners.
 	/// </summary>

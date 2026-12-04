@@ -75,6 +75,8 @@ internal sealed class FlowchartMeasure
 		_minNodeWidth = (nodeLabels is { } minimum ? minimum.MinNodeWidth : config.Flowchart.MinNodeWidth) ?? 0;
 		_markdownAutoWrap = config.MarkdownAutoWrap != false;
 		Padding = Truthy(config.Flowchart.Padding) ? config.Flowchart.Padding!.Value : 8;
+		LineColor = ThemeString(config, "lineColor");
+		BadgeTextColors = [ThemeString(config, "background"), ThemeString(config, "primaryTextColor")];
 		var family = ThemeString(config, "fontFamily") ?? config.FontFamily ?? "\"trebuchet ms\", verdana, arial, sans-serif";
 		var size = ParseFontSize(ThemeString(config, "fontSize")) ?? config.FontSize ?? 16;
 		Font = new FlowchartFont(measurer, family.TrimEnd(';'), size) { Checkpoint = checkpoint };
@@ -94,6 +96,12 @@ internal sealed class FlowchartMeasure
 
 	/// <summary><c>flowchart.padding</c>, or 8 when it is 0, which each node gets.</summary>
 	public double Padding { get; }
+
+	/// <summary>The theme's <c>lineColor</c>, which colours a step edge's marks when its styles set no stroke.</summary>
+	public string? LineColor { get; }
+
+	/// <summary>The theme's <c>background</c> and <c>primaryTextColor</c>, the colours a step badge's number tries first.</summary>
+	public IReadOnlyList<string?> BadgeTextColors { get; }
 
 	public bool NodeHtmlLabels { get; }
 

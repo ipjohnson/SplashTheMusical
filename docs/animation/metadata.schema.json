@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/animation/metadata.schema.json",
+  "title": "STM animation metadata",
+  "description": "The JSON text of the `metadata` element with the class `stm-animation` in the stylesheet output. Each member is the manifest's member of the same name, with the same value.",
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "duration": { "$ref": "manifest.schema.json#/$defs/duration" },
+    "loop": { "$ref": "manifest.schema.json#/$defs/loop" },
+    "hold": { "$ref": "manifest.schema.json#/$defs/hold" },
+    "steps": { "$ref": "manifest.schema.json#/$defs/steps" },
+    "names": { "$ref": "manifest.schema.json#/$defs/names" }
+  },
+  "required": ["version", "duration", "loop", "hold", "steps", "names"],
+  "additionalProperties": false
+}
