@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 94ae8e588a76264b
+accept	yes
+cause	Line break
+cause	Safe
+cause	Ünïcödé 日本語 😀
+cause	Ünïcödé 日本語 😀 / a b c
+drawn	yes
+head	"Effect" & bold
+label	Line break
+label	Safe
+label	a b c
+label	Ünïcödé 日本語 😀
+type	ishikawa

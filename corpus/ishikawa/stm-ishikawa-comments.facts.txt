@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1f1ebf56dc73d6b3
+accept	yes
+cause	Cause A
+cause	Cause A / Subcause A1
+cause	Cause B
+drawn	yes
+head	Effect %% kept in the text
+label	Cause A
+label	Cause B
+label	Effect %% kept in the text
+label	Subcause A1
+type	ishikawa

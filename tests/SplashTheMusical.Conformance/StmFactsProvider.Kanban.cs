@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Kanban;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -9,7 +12,9 @@ public sealed partial class StmFactsProvider
 	{
 		if (document is KanbanDocument kanban)
 		{
-			KanbanFacts.Add(facts, kanban);
+			KanbanFacts.Add(facts, kanban, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = KanbanFacts.Boxes(boxes, kanban, new KanbanModule().Layout(kanban, context));
 		}
 	}
 }

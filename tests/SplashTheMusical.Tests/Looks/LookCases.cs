@@ -85,6 +85,13 @@ public static class LookCases
 		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
 		+ "  style DevOps fill:#45b7d1\n";
 
+	/// <summary>Three columns with a wrapping title, cards with tickets in links, assignees, every priority and a wrapping label.</summary>
+	public const string Kanban =
+		"---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://example.com/#TICKET#'\n---\nkanban\n  todo[To do]\n"
+		+ "    a[Write the parser]@{ ticket: MC-1, assigned: 'knsv', priority: 'Very High' }\n    b[Measure the labels]@{ priority: 'Low' }\n"
+		+ "  doing[In progress with a column title long enough to wrap]\n    c[Port the renderer so that it draws every card as mermaid.js does]@{ assigned: 'ana', priority: 'High' }\n"
+		+ "  done[Done]\n    d[Ship]@{ ticket: MC-2, priority: 'Very Low' }\n";
+
 	/// <summary>A mindmap with every node shape, a grandchild and a class.</summary>
 	public const string Mindmap =
 		"mindmap\n  root((Plan))\n    Design\n      Sketch\n    [Build]\n    :::done\n    (Test)\n    {{Ship}}\n    )Ideas(\n    ))Risks((\n";
@@ -115,6 +122,7 @@ public static class LookCases
 		("architecture", Architecture),
 		("venn", Venn),
 		("mindmap", Mindmap),
+		("kanban", Kanban),
 		("journey", Journey),
 	];
 }

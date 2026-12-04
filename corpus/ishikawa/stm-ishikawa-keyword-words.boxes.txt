@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 026c0f0115b34bf8
+box	cause	Ishikawa_x	-149.165	-17.915	119.156	21.18
+box	cause	Ishikawa_x / ishikawas	-154.126	242.651	69.333	17.001
+box	cause	x ishikawa	-78.994	514.073	113.812	21.016
+box	head	Effect	0	464	72	72
+canvas	-174.153	-37.915	266.153	593.915
+font	Liberation Sans	70
