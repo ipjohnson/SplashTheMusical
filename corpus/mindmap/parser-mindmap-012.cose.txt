@@ -2,8 +2,8 @@
 # mermaid 12.3.0
 # source 20bffa1877c8f512
 layout	1
-seed	1
+seed	1 1
 node	0	130.33203125	80	0	0	
-result	1
+result	1 1
 random	
 place	0	80.166015625	55
