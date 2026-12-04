@@ -98,10 +98,10 @@ internal sealed record ArchitectureServiceDrawing(
 	ArchitectureBox Box);
 
 /// <summary>
-/// The text a service draws in place of an icon: its lines, centred in the icon, at most as many as fit, as the
-/// <c>node-icon-text</c> HTML of mermaid.js shows them.
+/// The text a service draws in place of an icon: its lines, each centred on <see cref="CenterX"/>, at most as many as
+/// fit, as the <c>node-icon-text</c> HTML of mermaid.js shows them.
 /// </summary>
-internal sealed record ArchitectureIconText(IReadOnlyList<string> Lines, double FirstBaseline, double LineHeight, double FontSize);
+internal sealed record ArchitectureIconText(IReadOnlyList<string> Lines, double CenterX, double FirstBaseline, double LineHeight, double FontSize);
 
 /// <summary>A junction: the empty square of its <c>rect</c> at the centre fcose gives it.</summary>
 internal sealed record ArchitectureJunctionDrawing(string Id, double X, double Y, double Size)

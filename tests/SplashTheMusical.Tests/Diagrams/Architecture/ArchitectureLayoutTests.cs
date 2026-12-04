@@ -157,6 +157,18 @@ public class ArchitectureLayoutTests
 	}
 
 	[Test]
+	public void IconTextBreaksOnlyAtBrAndSitsAtTheStartOfTheIcon()
+	{
+		var layout = Layout("architecture-beta\n  service a \"say \\n hi\"[A]\n  service b \"one<br>two\"[B]\n");
+		var a = layout.Services[0].IconText!;
+		var b = layout.Services[1].IconText!;
+		Verify(() => a.Lines.Count == 1 && a.Lines[0] == "say hi");
+		Verify(() => b.Lines.Count == 2 && b.Lines[0] == "one" && b.Lines[1] == "two");
+		Verify(() => a.CenterX < 40 && b.CenterX < a.CenterX);
+		Verify(() => Math.Abs(a.FirstBaseline - b.FirstBaseline - (b.LineHeight / 2)) < 1e-9);
+	}
+
+	[Test]
 	public void TheBuiltInIconsDrawWhateverTheHostsProvider()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();

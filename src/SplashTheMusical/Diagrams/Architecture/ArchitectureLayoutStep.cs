@@ -445,18 +445,21 @@ internal static class ArchitectureLayoutStep
 	}
 
 	/// <summary>
-	/// The <c>node-icon-text</c> HTML of a service: its lines wrapped inside the icon less a pixel's margin on each side,
-	/// centred, and cut to the lines <c>-webkit-line-clamp</c> keeps, one per font size of the icon less 2.
+	/// The <c>node-icon-text</c> HTML of a service: its lines, broken only at <c>&lt;br&gt;</c>, as HTML treats a newline
+	/// as a space, wrapped inside the icon less a pixel's margin on each side and cut to the lines
+	/// <c>-webkit-line-clamp</c> keeps, one per font size of the icon less 2. The flex row centres the block vertically
+	/// and leaves it at its start, as wide as its widest line, with each line centred in it.
 	/// </summary>
 	private static ArchitectureIconText IconText(string text, double iconSize, FlowchartFont font)
 	{
-		var measured = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(text, FlowchartLabelType.Text), font, iconSize - 2, 0, false);
+		var html = text.Replace('\n', ' ').Replace('\r', ' ');
+		var measured = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(html, FlowchartLabelType.Text), font, iconSize - 2, 0, false);
 		var clamp = Math.Max(0, (int)Math.Floor((iconSize - 2) / font.Size));
 		var lines = measured.Lines.Take(clamp).Select(l => string.Concat(l.Select(r => r.Text))).ToList();
 		var metrics = font.Metrics("");
 		var lineHeight = metrics.Ascent + metrics.Descent;
 		var top = (iconSize - (lines.Count * lineHeight)) / 2;
-		return new ArchitectureIconText(lines, top + metrics.Ascent, lineHeight, font.Size);
+		return new ArchitectureIconText(lines, 1 + (measured.Width / 2), top + metrics.Ascent, lineHeight, font.Size);
 	}
 
 	/// <summary>

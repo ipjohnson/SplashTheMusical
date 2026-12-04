@@ -108,7 +108,7 @@ internal static class ArchitectureRenderer
 			WriteIcon(svg, icon, service.IconSize, idPrefix + "icon" + icons++.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-");
 			if (service.IconText is { } text)
 			{
-				WriteIconText(svg, text, service.IconSize);
+				WriteIconText(svg, text);
 			}
 		}
 		else
@@ -187,7 +187,7 @@ internal static class ArchitectureRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteIconText(SvgWriter svg, ArchitectureIconText text, double iconSize)
+	private static void WriteIconText(SvgWriter svg, ArchitectureIconText text)
 	{
 		if (text.Lines.Count == 0)
 		{
@@ -201,7 +201,7 @@ internal static class ArchitectureRenderer
 		for (var i = 0; i < text.Lines.Count; i++)
 		{
 			svg.StartElement("tspan");
-			svg.WriteAttribute("x", iconSize / 2);
+			svg.WriteAttribute("x", text.CenterX);
 			svg.WriteAttribute("y", text.FirstBaseline + (i * text.LineHeight));
 			svg.WriteText(text.Lines[i]);
 			svg.EndElement();
