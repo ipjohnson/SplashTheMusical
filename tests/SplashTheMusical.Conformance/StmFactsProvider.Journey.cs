@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Journey;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -10,6 +13,8 @@ public sealed partial class StmFactsProvider
 		if (document is JourneyDocument journey)
 		{
 			JourneyFacts.Add(facts, journey, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = JourneyFacts.Boxes(boxes, journey, new JourneyModule().Layout(journey, context));
 		}
 	}
 }
