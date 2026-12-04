@@ -2,7 +2,7 @@
 # mermaid 12.3.0
 # source 3ab22619feaed7ac
 layout	1
-seed	1
+seed	1 1
 node	0	52.383506774902344	52.383506774902344	0	0	
 node	1	91.59375	37.3203125	0	0	
 node	2	94.953125	47	0	0	
@@ -16,7 +16,7 @@ edge	edge_0_3	0	3
 edge	edge_0_4	0	4
 edge	edge_0_5	0	5
 edge	edge_0_6	0	6
-result	1
+result	1 1
 random	
 place	0	188.57458808380443	134.90375023803017
 place	1	60.796875	112.38659240241225

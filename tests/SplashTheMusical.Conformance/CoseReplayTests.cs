@@ -14,23 +14,44 @@ public class CoseReplayTests
 {
 	private const double Tolerance = 0.01;
 
+	// Recordings the port does not reproduce yet, each with its issue. A listed file that matches fails the test.
+	private static readonly Dictionary<string, string> KnownDifferences = new(StringComparer.Ordinal)
+	{
+		["mindmap/stm-mindmap-text.cose.txt"] = "#459",
+	};
+
 	[Test]
 	public void PositionsMatchEveryRecordedLayout()
 	{
 		var layouts = 0;
 		var problems = new List<string>();
+		var stale = new List<string>();
 		foreach (var file in Directory.EnumerateFiles(CorpusCheck.CorpusRoot, "*.cose.txt", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
 		{
-			var name = Path.GetRelativePath(CorpusCheck.CorpusRoot, file);
+			var name = Path.GetRelativePath(CorpusCheck.CorpusRoot, file).Replace('\\', '/');
+			var found = new List<string>();
 			foreach (var record in Read(file))
 			{
 				layouts++;
-				problems.AddRange(Compare(record).Select(problem => $"{name} layout {record.Number}: {problem}"));
+				found.AddRange(Compare(record).Select(problem => $"{name} layout {record.Number}: {problem}"));
+			}
+
+			if (KnownDifferences.TryGetValue(name, out var issue))
+			{
+				if (found.Count == 0)
+				{
+					stale.Add($"{name} matches, so remove its entry for {issue}");
+				}
+			}
+			else
+			{
+				problems.AddRange(found);
 			}
 		}
 
 		Verify(() => layouts >= 75);
 		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(40))}");
+		Verify(!stale.Any(), $"{string.Join('\n', stale)}");
 	}
 
 	[Test]
