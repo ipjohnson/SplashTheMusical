@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 563199964c301c63
+accept	no
+# error Parsing failed:  Parse error on line 2, column 13: Expecting token of type 'ID' but found `B`.

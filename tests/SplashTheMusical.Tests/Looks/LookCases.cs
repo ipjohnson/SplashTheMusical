@@ -58,6 +58,9 @@ public static class LookCases
 	/// <summary>A C4 relation whose own line runs through its text.</summary>
 	public const string C4 = "C4Context\n  Person(a, \"Customer\")\n  System(b, \"Banking System\")\n  Person(c, \"Clerk\")\n  Rel(b, a, \"Sends statements to the customer\")\n  Rel(c, b, \"Uses\", \"HTTPS\")\n  Rel(a, c, \"Calls\")\n";
 
+	/// <summary>A treemap with nested sections, a cut section label, a hidden leaf label and a class on a section and a leaf.</summary>
+	public const string Treemap = "treemap-beta\ntitle Budget\n\"Engineering and platform operations\"\n  \"Backend\": 40\n  \"Frontend\": 25:::hot\n  \"Tools\"\n    \"CI\": 6\n    \"A label too long for its leaf\": 1\n\"Sales\":::team\n  \"North\": 12\n  \"South\": 9\nclassDef hot fill:#f96,color:#000,stroke:#333,stroke-width:2px\nclassDef team stroke:#333,stroke-dasharray:5 5\n";
+
 	/// <summary>Two lanes with a labelled edge across them and a node outside every lane.</summary>
 	public const string Swimlane = "swimlane-beta TB\n  subgraph Sales\n    A[Order] --> B{Approved?}\n  end\n  subgraph Ops\n    C[Ship]\n  end\n  B -- yes --> C\n  C --> D[Invoice]\n";
 
@@ -79,6 +82,7 @@ public static class LookCases
 		("block", Block),
 		("c4", C4),
 		("swimlane", Swimlane),
+		("treemap", Treemap),
 		("packet", Packet),
 	];
 }

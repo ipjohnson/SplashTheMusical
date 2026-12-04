@@ -181,6 +181,24 @@ public class MermaidTests
 	}
 
 	[Test]
+	[Arguments("---\nconfig:\n  layout: dagre\n---\nflowchart TD\n")]
+	[Arguments("---\nconfig:\n  layout: dagre\n---\nswimlane-beta TD\n")]
+	[Arguments("swimlane-beta TD\n")]
+	public void RenderDrawsADiagramWhoseClusterOrderConstraintsCycle(string header)
+	{
+		// Swimlanes source 38948 of crash fuzz seed 47167351311, minimized. The subgraphs' order constraints form a cycle,
+		// so dagre's resolveConflicts drops entries and a sweep leaves a hole in the layer matrix. mermaid.js draws all three.
+		const string Body = "subgraph A\n3\n24\n39\nend\nsubgraph C\n12\n29\nend\nsubgraph D\n10\n30\nend\nsubgraph E\n14\n26\nend\n"
+			+ "subgraph H\n23\nend\nsubgraph J\na\nb\nend\n"
+			+ "3-->4-->5-->6-->7-->9-->10-->11-->12-->13-->14-->15-->16-->17-->18-->19-->20-->21-->22-->23-->24-->25-->26-->27-->28-->29-->30\n"
+			+ "a & b-->39\n";
+
+		var svg = Mermaid.Default.RenderSvg(header + Body);
+
+		SvgDocuments.Checked(svg).Should().Contain("id=\"mermaid-flowchart-39-");
+	}
+
+	[Test]
 	public void TheOptionsOfACallOverrideTheInstancesOptions()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { SiteConfig = Site("theme", "dark") });
