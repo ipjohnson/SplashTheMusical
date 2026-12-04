@@ -29,7 +29,13 @@ internal sealed class FlowNode
 
 	public string DomId { get; init; } = "";
 
+	/// <summary><c>type</c>: a mindmap node's type number, or null for a node of another diagram, where it is undefined.</summary>
+	public string? Type { get; init; }
+
 	public string Classes { get; set; } = "";
+
+	/// <summary><c>centerLabel</c>, which a mindmap's nodes set.</summary>
+	public bool CenterLabel { get; init; }
 
 	/// <summary><c>cssStyles</c>: the declarations of <c>style</c> statements.</summary>
 	public IReadOnlyList<string> CssStyles { get; set; } = [];

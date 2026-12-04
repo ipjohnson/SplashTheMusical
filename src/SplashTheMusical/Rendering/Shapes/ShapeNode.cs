@@ -26,6 +26,12 @@ internal sealed class ShapeNode
 	/// <summary><c>node.rx</c> and <c>node.ry</c>, the corner radius of a rect without its own.</summary>
 	public double? Radius { get; init; }
 
+	/// <summary><c>node.domId</c> after the SVG's id, which the default mindmap node writes as its path's <c>id</c>.</summary>
+	public string? DomId { get; init; }
+
+	/// <summary><c>node.type</c>, a mindmap node's type number, which the default mindmap node writes in its path's class.</summary>
+	public string? Type { get; init; }
+
 	/// <summary>The direction of the graph, such as <c>TB</c> or <c>LR</c>. The fork bar is upright in <c>LR</c> and <c>RL</c>.</summary>
 	public string Direction { get; init; } = "TB";
 
@@ -34,6 +40,12 @@ internal sealed class ShapeNode
 
 	/// <summary>The theme variables the state end and the fork bar give roughjs as their fill and stroke.</summary>
 	public ShapeColors Colors { get; init; }
+
+	/// <summary>
+	/// <c>node.centerLabel</c>: <c>labelHelper</c> centres an SVG label on the node as it does an HTML one. A mindmap's
+	/// nodes set it, and the shapes a mindmap draws through <c>labelHelper</c>'s translate read it.
+	/// </summary>
+	public bool CenterLabel { get; init; }
 
 	/// <summary>Whether labels are HTML: <c>node.useHtmlLabels</c> or the effective <c>htmlLabels</c>.</summary>
 	public bool HtmlLabels { get; init; } = true;

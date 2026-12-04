@@ -45,14 +45,12 @@ e2e-class-diagram-visual-check-dark-theme	L3
 e2e-class-diagram-visual-check-default-theme	L3
 e2e-class-diagram-visual-check-forest-theme	L3
 e2e-class-diagram-visual-check-neutral-theme	L3
-fuzz-115741e3e18acb8d	L3
 fuzz-15e95ad6eed81d46	L3
 fuzz-1a93c1d943238082	L3
 fuzz-21afb6d6987d8a0b	L3
 fuzz-3dbbd9b961186c27	L3
 fuzz-5a7f71bf82b2b02d	L3
 fuzz-65ae97014bbd3f29	L3
-fuzz-6e9ce76ea2fddc7a	L3
 fuzz-741df04e5d01b413	L3
 fuzz-90190dfec573d601	L3
 fuzz-94ba939d0f24c676	L3
@@ -141,10 +139,10 @@ fuzz-884d6ba6b9a3007e	L1
 fuzz-f883949112ebdbcf	L1
 bug #353
 fuzz-21afb6d6987d8a0b	L1
+bug #452
+mermaider-cs-namespaces	L3
 bug #61
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-full-class-diagram-with-the-handdrawn-look	L3
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-simple-class-diagram-with-styles-and-the-handdrawn-look	L3
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-simple-class-diagram-with-styles-and-the-handdrawn-look-without-htmllabels	L3
 e2e-class-diagram-nightly-check-dagre-handdrawn-dagre-should-render-a-simple-class-diagram-with-the-handdrawn-look	L3
-bug #452
-mermaider-cs-namespaces	L3

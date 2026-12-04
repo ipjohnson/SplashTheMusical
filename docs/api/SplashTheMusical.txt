@@ -2012,7 +2012,6 @@ public sealed class MindmapDocument : MermaidDocument
   public MindmapNode? Root { get; set; }
   public override string DiagramType { get; }
 public sealed class MindmapLayout : DiagramLayout
-  public MindmapLayout()
 public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>
   public MindmapModule()
   public override MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

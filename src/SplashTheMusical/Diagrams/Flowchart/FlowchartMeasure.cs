@@ -115,6 +115,13 @@ internal sealed class FlowchartMeasure
 	/// <summary>The font size a diagram's stylesheet gives its edge labels, or <c>null</c> for the theme's.</summary>
 	public double? EdgeLabelFontSize { get; init; }
 
+	/// <summary>
+	/// Whether a node's SVG label starts at x 0, as in a diagram whose styles give its labels no <c>text-anchor</c>, such
+	/// as mindmap's. The label's box then starts at 0 rather than at half its width to the left, and each line starts
+	/// at its left.
+	/// </summary>
+	public bool SvgLabelsStartAnchored { get; init; }
+
 	/// <summary><c>markdownAutoWrap</c>, which is on unless the config sets it false.</summary>
 	public bool MarkdownAutoWrap => _markdownAutoWrap;
 
@@ -209,6 +216,9 @@ internal sealed class FlowchartMeasure
 				_ => ShapeLook.Classic,
 			},
 			Padding = node.Padding,
+			DomId = node.Shape == "defaultMindmapNode" && node.DomId.Length > 0 ? SvgId + "-" + node.DomId : null,
+			Type = node.Type,
+			CenterLabel = node.CenterLabel,
 			Direction = direction,
 			ThemeRadius = _themeRadius,
 			Colors = _colors,
@@ -431,6 +441,11 @@ internal sealed class FlowchartMeasure
 			Box = measure.NodeHtmlLabels
 				? FlowchartLabelText.Measure(lines, measure.Font, NoWrap ? double.PositiveInfinity : width, minWidth, true, Inset)
 				: FlowchartLabelText.MeasureSvg(lines, measure.Font, width, minWidth, false);
+			if (!Box.Html && measure.SvgLabelsStartAnchored)
+			{
+				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height, Box.LineHeight, false) { Y = Box.Y, AlignStart = true };
+			}
+
 			if (ExtraLines > 0)
 			{
 				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height + (ExtraLines * Box.LineHeight), Box.LineHeight, Box.Html);

@@ -48,6 +48,7 @@ internal enum MarkerDiagram
 	Er,
 	Requirement,
 	Agentflow,
+	Mindmap,
 }
 
 /// <summary>
@@ -138,6 +139,7 @@ internal static class EdgeMarkers
 		MarkerDiagram.Requirement => neo
 			? ["requirement_contains_neo", "requirement_arrow_neo"]
 			: ["requirement_contains", "requirement_arrow"],
+		MarkerDiagram.Mindmap => ["point"],
 		_ => throw new ArgumentOutOfRangeException(nameof(diagram), diagram, null),
 	};
 
