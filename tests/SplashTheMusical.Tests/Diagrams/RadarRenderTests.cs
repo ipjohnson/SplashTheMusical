@@ -69,6 +69,18 @@ public class RadarRenderTests
 	}
 
 	[Test]
+	public void APolygonGraticuleWithoutAxesDrawsNothing()
+	{
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			var svg = Mermaid.Default.RenderSvg("radar-beta\n  ticks 10\n  showLegend false\n  graticule polygon\n", new RenderOptions { Output = output });
+			Verify(() => !svg.Contains("<polygon", StringComparison.Ordinal), $"{output}");
+		}
+
+		Verify(() => Layout("radar-beta\n  graticule polygon\n").Rings.Length == 5);
+	}
+
+	[Test]
 	public void ValuesAreClippedToMinAndMax()
 	{
 		var layout = Layout("radar-beta\n  axis A, B, C, D\n  curve c{0, 5, 10, 20}\n  min 5\n  max 10\n");

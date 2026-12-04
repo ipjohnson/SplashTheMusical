@@ -9,8 +9,14 @@ namespace SplashTheMusical.Diagrams.Radar;
 /// graticule, a line and a label per axis, the curves, a group per legend entry and the title.
 /// </summary>
 /// <remarks>
+/// <para>
 /// mermaid.js sets the root's <c>overflow</c> to <c>visible</c>, which STM's root element does not write, so a label
 /// past the viewBox is cut at its edge.
+/// </para>
+/// <para>
+/// Without axes mermaid.js draws each polygon of the graticule with empty <c>points</c>, which draws nothing and which
+/// flutter_svg refuses, so STM leaves those polygons out.
+/// </para>
 /// </remarks>
 internal static class RadarRenderer
 {
@@ -22,7 +28,7 @@ internal static class RadarRenderer
 		svg.WriteAttribute("transform", new SvgTranslate(layout.Center.X, layout.Center.Y));
 
 		var polygon = layout.Graticule == RadarGraticule.Polygon;
-		foreach (var ring in layout.Rings)
+		foreach (var ring in polygon && layout.RingDirections.Length == 0 ? [] : layout.Rings)
 		{
 			if (polygon)
 			{
