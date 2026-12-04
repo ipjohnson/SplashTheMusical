@@ -162,8 +162,8 @@ designs for flutter_svg, `SvgWriter` writes no `style` element. It holds each st
 end, and `AttributeStyles` matches the element against the `CssRule`s with `CompiledSelector` and writes what the
 cascade gives as presentation attributes. That mode takes only the names of `SvgValues.AttributeOutputElements` and
 `AttributeOutputAttributes`, and of `AttributeOutputFoldedElements` and `AttributeOutputFoldedAttributes`, which it
-reads and does not write, and it writes only those of the first two. It writes no `filter`, and writes a nested `svg`
-as a clipped `g`. It writes no `marker`:
+reads and does not write, and it writes only those of the first two. It writes no `filter` and no animation, which a
+renderer asks through `SvgWriter.WritesAnimation`, and writes a nested `svg` as a clipped `g`. It writes no `marker`:
 it keeps each one as a `RecordedMarker`, and after a `path`, `line` or `polyline` with `marker-start` or `marker-end`
 writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to the marker's viewport. It refuses
 `marker-mid`. It writes no `dominant-baseline`, `alignment-baseline` or `dy` on text: `TextPlacement` moves each
@@ -504,7 +504,17 @@ the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and wr
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
-`corpus/curves.txt` and `corpus/markers.txt`.
+`corpus/curves.txt` and `corpus/markers.txt`. `PathSampler` gives a written path's length and its points by length,
+as a browser's `getTotalLength` and `getPointAtLength` do, and `PathSamplerTests` holds it.
+
+A flowchart draws mermaid.js's three edge animations, as [docs/animation.md](docs/animation.md#what-mermaidjs-has-today)
+says: an edge's `edge-animation-*` class, a `classDef` or `style` `animation`, which `CssDeclaration` takes only as a
+name of `MermaidStylesheet.KeyframeNames` with a duration, a timing keyword and an iteration count, and a `step` edge's
+dot, highlight and badge. `FlowchartStepBadges` places the badges as `chooseBadgePosition` does, and the stylesheet's
+`CssReducedMotionRule` hides the dots for a viewer who asks for less motion. `SvgValues` takes `animateMotion` and
+`animateTransform`, and `attributeName` only as `transform`. The oracle records the animations as the facts of
+[the oracle README](tools/oracle/README.md#edge-animation-facts), `FlowchartAnimationFacts` reads the same facts from
+STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them.
 
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives

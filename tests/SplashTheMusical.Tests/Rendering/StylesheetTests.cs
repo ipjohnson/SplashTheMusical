@@ -93,7 +93,7 @@ public class StylesheetTests
 	[Arguments("fill:red !important")]
 	[Arguments("fill:expression(alert(1))")]
 	[Arguments("font-family:\"a\\\"b\"")]
-	[Arguments("animation:dash 1s")]
+	[Arguments("animation:spin 1s")]
 	public void AClassDefValueThePropertyDoesNotTakeIsRefused(string source) =>
 		Verify(CssDeclaration.FromSource(source, important: false) is null);
 

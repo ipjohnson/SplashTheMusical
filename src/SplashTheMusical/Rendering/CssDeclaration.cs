@@ -111,6 +111,7 @@ internal sealed class CssDeclaration
 				PropertyKind.Dasharray => Dasharray(value),
 				PropertyKind.FontFamily => FontFamily(value),
 				PropertyKind.FontWeight => FontWeight(value),
+				PropertyKind.Animation => Animation(value),
 				_ => Keyword(name, value),
 			};
 		return text is null ? null : new(name, text, null, string.Empty, important);
@@ -168,6 +169,9 @@ internal sealed class CssDeclaration
 		FontFamily,
 		FontWeight,
 		Keyword,
+
+		/// <summary>The <c>animation</c> shorthand, as <see cref="Animation"/> reads it.</summary>
+		Animation,
 
 		/// <summary>Written only from mermaid's templates, never from the diagram source.</summary>
 		ThemeOnly,
@@ -415,6 +419,72 @@ internal sealed class CssDeclaration
 		}
 
 		return TryNumber(value, out var number, out var unit) && unit.Length == 0 && number is >= 1 and <= 1000 ? CssText.Number(number) : null;
+	}
+
+	// The animation shorthand of a source: the name of one of the stylesheet's own @keyframes rules, and at most one
+	// duration, timing keyword and iteration count, in any order. It is written in Chromium's order of the longhands,
+	// with the ones the source leaves out at their initial values.
+	private static string? Animation(ReadOnlySpan<char> value)
+	{
+		string? name = null, duration = null, timing = null, count = null;
+		foreach (var range in value.SplitAny(" \t\n\r\f"))
+		{
+			var token = value[range];
+			if (token.IsEmpty)
+			{
+				continue;
+			}
+
+			var lower = token.ToString().ToLowerInvariant();
+			if (lower is "linear" or "ease" or "ease-in" or "ease-out" or "ease-in-out" or "step-start" or "step-end")
+			{
+				if (timing is not null)
+				{
+					return null;
+				}
+
+				timing = lower;
+			}
+			else if (lower == "infinite")
+			{
+				if (count is not null)
+				{
+					return null;
+				}
+
+				count = lower;
+			}
+			else if (char.IsAsciiDigit(token[0]) || token[0] is '.' or '+')
+			{
+				if (!TryNumber(token, out var number, out var unit) || number < 0)
+				{
+					return null;
+				}
+
+				if (unit is "s" or "ms" && duration is null)
+				{
+					duration = CssText.Number(number) + unit;
+				}
+				else if (unit.Length == 0 && count is null)
+				{
+					count = CssText.Number(number);
+				}
+				else
+				{
+					return null;
+				}
+			}
+			else if (name is null && MermaidStylesheet.KeyframeNames.Contains(token.ToString()))
+			{
+				name = token.ToString();
+			}
+			else
+			{
+				return null;
+			}
+		}
+
+		return name is null ? null : $"{duration ?? "0s"} {timing ?? "ease"} 0s {count ?? "1"} normal none running {name}";
 	}
 
 	private static readonly FrozenSet<string> GenericFamilies = FrozenSet.Create(

@@ -123,6 +123,7 @@ public sealed class StmFactsProvider : IFactsProvider
 			var module = new FlowchartModule(flowchart.DiagramType);
 			var layout = _elk is null ? module.Layout(flowchart, context) : module.LayoutFromElk(flowchart, context, _elk);
 			Flowchart(facts, flowchart, config, layout);
+			FlowchartAnimationFacts.Add(facts, flowchart, layout, svg);
 			canvas = FlowchartBoxes(boxes, layout);
 		}
 		else if (document is StateDocument state)

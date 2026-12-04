@@ -9,8 +9,9 @@ namespace SplashTheMusical.Rendering;
 internal static class StyleTextCheck
 {
 	/// <summary>
-	/// Whether <paramref name="css"/> is a run of style rules whose selectors each start with <c>#<paramref name="svgId"/></c>
-	/// and of <c>@keyframes</c> rules, and whose declarations each pass <see cref="CssDeclaration.IsAllowedText"/>.
+	/// Whether <paramref name="css"/> is a run of style rules whose selectors each start with
+	/// <c>#<paramref name="svgId"/></c>, of <c>@keyframes</c> rules and of <see cref="CssReducedMotionRule"/>s of such
+	/// style rules, and whose declarations each pass <see cref="CssDeclaration.IsAllowedText"/>.
 	/// </summary>
 	public static bool IsAllowed(ReadOnlySpan<char> css, string svgId)
 	{
@@ -36,6 +37,13 @@ internal static class StyleTextCheck
 					return false;
 				}
 			}
+			else if (prelude.SequenceEqual(CssReducedMotionRule.Prelude))
+			{
+				if (!StyleRules(ref css, svgId))
+				{
+					return false;
+				}
+			}
 			else if (!Selectors(prelude, svgId) || !Block(ref css, svgId))
 			{
 				return false;
@@ -57,6 +65,33 @@ internal static class StyleTextCheck
 
 			var open = css.IndexOf('{');
 			if (open < 0 || !IsFrame(css[..open]))
+			{
+				return false;
+			}
+
+			css = css[(open + 1)..];
+			if (!Block(ref css, svgId))
+			{
+				return false;
+			}
+		}
+
+		return false;
+	}
+
+	// The style rules of an @media rule, up to and past its }.
+	private static bool StyleRules(ref ReadOnlySpan<char> css, string svgId)
+	{
+		while (!css.IsEmpty)
+		{
+			if (css[0] == '}')
+			{
+				css = css[1..];
+				return true;
+			}
+
+			var open = css.IndexOf('{');
+			if (open < 0 || !Selectors(css[..open], svgId))
 			{
 				return false;
 			}

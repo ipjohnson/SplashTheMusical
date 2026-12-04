@@ -33,6 +33,24 @@ internal sealed class CssStyleRule : CssRule
 	public IReadOnlyList<CssDeclaration> Declarations { get; }
 }
 
+/// <summary>
+/// An <c>@media (prefers-reduced-motion: reduce)</c> rule of style rules, the one condition the writer writes, as
+/// <c>edgeStepAnimation.ts</c>'s <c>ensureReducedMotionStyle</c> gives it.
+/// </summary>
+internal sealed class CssReducedMotionRule : CssRule
+{
+	/// <summary>The rule's prelude, as the writer writes it.</summary>
+	public const string Prelude = "@media (prefers-reduced-motion: reduce)";
+
+	public CssReducedMotionRule(params IReadOnlyList<CssStyleRule> rules)
+	{
+		ArgumentNullException.ThrowIfNull(rules);
+		Rules = rules;
+	}
+
+	public IReadOnlyList<CssStyleRule> Rules { get; }
+}
+
 /// <summary>An <c>@keyframes</c> rule. mermaid's <c>compileCSS</c> leaves its name and frames unscoped.</summary>
 internal sealed class CssKeyframesRule : CssRule
 {
