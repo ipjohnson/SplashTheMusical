@@ -5,11 +5,14 @@ namespace SplashTheMusical.Diagrams.Kanban;
 
 /// <summary>
 /// The kanban diagram of <c>packages/mermaid/src/diagrams/kanban</c>: the detector <c>/^\s*kanban/</c> of
-/// <c>detector.ts</c>, the parser of <see cref="KanbanParser"/> and the writer of <see cref="KanbanWriter"/>. The
-/// layout and the renderer draw nothing yet.
+/// <c>detector.ts</c>, the parser of <see cref="KanbanParser"/> and the writer of <see cref="KanbanWriter"/>, the layout
+/// of <see cref="KanbanLayoutStep"/> and the renderer of <see cref="KanbanRenderer"/>, which port
+/// <c>kanbanRenderer.ts</c>, and the styles of <see cref="KanbanStyles"/>.
 /// </summary>
-public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
+public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => KanbanStyles.Rules(config);
+
 	public override string DiagramType => "kanban";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("kanban", StringComparison.Ordinal);
@@ -23,15 +26,11 @@ public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
 	public override void Write(KanbanDocument document, StringBuilder output) => KanbanWriter.Write(document, output);
 
 	/// <summary>Fails where <c>getSection</c> fails, on a node after one indented less than the first node.</summary>
-	public override KanbanLayout Layout(KanbanDocument document, DiagramRenderContext context)
+	public override KanbanLayout Layout(KanbanDocument document, DiagramRenderContext context) => KanbanLayoutStep.Run(document, context);
+
+	public override void Render(KanbanDocument document, KanbanLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
-		ArgumentNullException.ThrowIfNull(document);
-		_ = KanbanData.From(document);
-		return new KanbanLayout();
+		ArgumentNullException.ThrowIfNull(context);
+		KanbanRenderer.Render(layout, svg, context.SvgId);
 	}
-
-	public override void Render(KanbanDocument document, KanbanLayout layout, SvgWriter svg, DiagramRenderContext context) { }
 }
-
-/// <summary>The layout of a kanban diagram. It has no parts yet.</summary>
-public sealed class KanbanLayout() : DiagramLayout(0, 0);
