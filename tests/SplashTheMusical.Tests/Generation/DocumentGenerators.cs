@@ -33,6 +33,7 @@ public static class DocumentGenerators
 		new("mindmap", MindmapGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("packet", PacketGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("architecture", ArchitectureGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("venn", VennGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("timeline", TimelineGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 

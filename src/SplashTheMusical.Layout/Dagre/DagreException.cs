@@ -9,4 +9,10 @@ internal sealed class DagreException(string message) : Exception(message)
 {
 	/// <summary>What V8 says when dagre's ranking sets the rank of a cluster node, whose label the non-compound graph lacks.</summary>
 	public const string RankOfCluster = "Cannot set properties of undefined (setting 'rank')";
+
+	/// <summary>
+	/// What V8 says when dagre's <c>assignOrder</c> meets a hole in the best layering, which lodash's <c>forEach</c>
+	/// visits as <c>undefined</c>.
+	/// </summary>
+	public const string OrderOfHole = "Cannot set properties of undefined (setting 'order')";
 }

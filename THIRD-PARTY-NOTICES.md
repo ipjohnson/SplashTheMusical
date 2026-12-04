@@ -418,6 +418,8 @@ drawing of `quadrantRenderer.ts`.
 `parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
+`src/SplashTheMusical/Diagrams/Venn` ports `packages/mermaid/src/diagrams/venn`: the lexer and grammar of
+`parser/venn.jison` and the actions of `vennDB.ts`.
 `src/SplashTheMusical/Diagrams/Treemap` ports `packages/parser/src/language/treemap`: the grammar of `treemap.langium`
 and its value converter, and `populate` of `packages/mermaid/src/diagrams/treemap/parser.ts` with `buildHierarchy` of
 `utils.ts`.

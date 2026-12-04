@@ -36,6 +36,7 @@ public class CancellationTests
 		["mindmap"] = "mindmap\n  root((Root))\n    Child\n",
 		["packet"] = "packet\n  0-7: \"a\"\n",
 		["architecture"] = "architecture-beta\n  service a(server)[A]\n  service b(disk)[B]\n  a:R -- L:b\n",
+		["venn"] = "venn-beta\n  set A\n  set B\n  union A, B\n",
 		["timeline"] = "timeline\n  title T\n  2002 : a\n",
 	};
 
