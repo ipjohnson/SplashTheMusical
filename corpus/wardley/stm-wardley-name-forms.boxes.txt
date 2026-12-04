@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 55a2d16f4304fe3c
+box	link	_x --> title case	374.684	353.587	70.233	44.026
+box	link	byte pair encoding (BPE) --> R&D	696.284	151.987	70.233	44.026
+box	link	titles --> accTitlex	213.884	454.387	70.233	44.026
+box	node	R&D	765.6	131.616	35.112	23.184
+box	node	_x	363.6	383.616	24.565	23.184
+box	node	accTitlex	283.2	434.016	53.085	23.184
+box	node	byte pair encoding (BPE)	685.2	182.016	125.175	23.184
+box	node	single 'quoted'	524.4	282.816	77.318	23.184
+box	node	title case	444	333.216	53.462	23.184
+box	node	titles	202.8	484.416	34.574	23.184
+canvas	0	0	900	600
+font	Liberation Sans	264
