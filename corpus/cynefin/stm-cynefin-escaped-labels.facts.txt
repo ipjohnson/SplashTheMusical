@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8df189d7d72086d3
+accept	yes
+drawn	yes
+item	complicated	0	single 'quoted' q
+item	complicated	1	a ♥ heart and a break
+item	complicated	2	spans two lines
+label	say "done"
+label	single 'quoted' q
+label	spans two lines
+title	Escapes # & more
+transition	complicated	clear	say "done"
+type	cynefin

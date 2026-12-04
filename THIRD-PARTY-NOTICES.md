@@ -455,6 +455,9 @@ It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/ren
 `src/SplashTheMusical/Diagrams/Ishikawa` ports `packages/mermaid/src/diagrams/ishikawa`: the lexer and grammar of
 `parser/ishikawa.jison`, `addNode` of `ishikawaDb.ts`, `draw` of `ishikawaRenderer.ts` with the functions it calls,
 and the rules of `ishikawaStyles.ts`.
+`src/SplashTheMusical/Diagrams/Wardley` ports `packages/parser/src/language/wardley`: the grammar of `wardley.langium`
+and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
+`WardleyBuilder` of `wardleyBuilder.ts`.
 
 ```
 The MIT License (MIT)

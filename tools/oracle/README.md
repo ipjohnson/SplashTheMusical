@@ -818,12 +818,14 @@ chained.
 ## cose-bilkent layouts
 
 `tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs,
-and `math.txt` holds V8's `Math.log` and `Math.pow` of the arguments cose-base's cooling gives
-them and of a seeded sample. `mise run cose-fixture` writes both with `cose-fixture.mjs`, which runs in Node. It builds
+`math.txt` holds V8's `Math.log` and `Math.pow` of the arguments cose-base's cooling gives
+them and of a seeded sample, and `chromium-trig.txt` holds the `Math.sin` and `Math.cos` of the Chromium puppeteer
+pins. `mise run cose-fixture` writes the three with `cose-fixture.mjs`, which runs in Node and opens that Chromium for
+the third. It builds
 a headless cytoscape with the style, the node sizes and the `layoutConfig` of mermaid's `createCytoscapeInstance`, and
 fails when the cose-bilkent chunk in mermaid's dist no longer holds them. The graphs are trees, forests, graphs with
-cycles and hanging trees, several components, dense graphs, self loops and repeated edges, and graphs of up to 1,100
-nodes, with mindmap-like, uniform, small and wide node sizes. Other graphs nest nodes in compound nodes through
+cycles and hanging trees, several components, dense graphs, self loops and repeated edges, stars of leaves of
+different sizes, and graphs of up to 1,100 nodes, with mindmap-like, uniform, small and wide node sizes. Other graphs nest nodes in compound nodes through
 cytoscape's `parent`, with ids that are array indexes in a shuffled order, edges to compound nodes, and compound nodes
 whose members have no edges, and others have several nodes without edges, so cose-base's tiling runs. One case of
 nodes without width makes cose-base throw. Most cases use mermaid's options; a few set `quality` to `default` or
@@ -832,8 +834,11 @@ nodes without width makes cose-base throw. Most cases use mermaid's options; a f
 of `Math.random`, which cose-base calls when it places a pruned tree node. `CoseLayoutTests` holds the port in
 `src/SplashTheMusical.Layout/Cose` to every position within 0.01, to the seed the layout ends with and to the number of
 `Math.random` calls, and `JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to every result's bits. Node's V8
-computes `Math.pow` otherwise than Chromium's in the last bit, so the tests set `CoseOptions.NodePow`, which takes
-`JsMath.Pow` in the cooling.
+computes `Math.pow`, `Math.sin` and `Math.cos` otherwise than Chromium's in the last bit on some arguments, so the
+tests set `CoseOptions.NodeMath`, which takes `JsMath.Pow`, `JsMath.Sin` and `JsMath.Cos`. `JsMathChromiumTrigTests`
+holds `JsMath.ChromiumSin` and `JsMath.ChromiumCos`, which the port takes without it, to every result's bits of
+`chromium-trig.txt`. Its arguments are the angles cose-base's radial layout gives children, the `RandomSeed.seed`
+values from 1 to 1,000 and a seeded sample.
 
 Each line of `layouts.txt` after the three comment lines has tab-separated fields, with numbers as JavaScript's
 `String()` writes them.
@@ -848,7 +853,8 @@ Each line of `layouts.txt` after the three comment lines has tab-separated field
 | `at` | the x and y of the node's position once the layout ends, and `parent` for a compound node, whose position cytoscape takes from its children. One line per node in order |
 
 Each line of `math.txt` is `log`, the argument and the result, or `pow`, the base, the exponent and the result, with the
-result written as the 16 hexadecimal digits of its bits.
+result written as the 16 hexadecimal digits of its bits. Each line of `chromium-trig.txt` after its two comment lines,
+the second of which names the browser, is `sin` or `cos`, the argument and the result's bits.
 
 ## SVGs
 
