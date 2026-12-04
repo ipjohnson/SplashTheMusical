@@ -1,6 +1,11 @@
 namespace SplashTheMusical.Layout.Cose;
 
-/// <summary>The functions of layout-base's <c>IGeometry</c>, <c>IMath</c> and <c>RectangleD</c> the spring embedder calls, on node boxes.</summary>
+/// <summary>
+/// The functions of layout-base's <c>IGeometry</c>, <c>IMath</c> and <c>RectangleD</c> the spring embedder calls, on
+/// node boxes. The spring embedder calls them for every pair of near nodes in every iteration, so they take each box
+/// as its left, top, width and height and give their results as <c>out</c> values, which a build without the JIT's
+/// optimizations runs faster than reads of node properties and writes to a span.
+/// </summary>
 internal static class CoseGeometry
 {
 	/// <summary><c>IGeometry.TWO_PI</c>.</summary>
@@ -11,7 +16,7 @@ internal static class CoseGeometry
 
 	/// <summary><c>RectangleD.intersects</c>: whether the boxes overlap or touch.</summary>
 	public static bool Intersects(CoseNode a, CoseNode b) =>
-		!(a.Right < b.X) && !(a.Bottom < b.Y) && !(b.Right < a.X) && !(b.Bottom < a.Y);
+		!(a.X + a.Width < b.X) && !(a.Y + a.Height < b.Y) && !(b.X + b.Width < a.X) && !(b.Y + b.Height < a.Y);
 
 	/// <summary>
 	/// <c>calcSeparationAmount</c>: half the move in x and y, each with <paramref name="separationBuffer"/> added, that
@@ -25,32 +30,51 @@ internal static class CoseGeometry
 			throw new InvalidOperationException("The boxes do not overlap.");
 		}
 
-		var directionX = a.CenterX < b.CenterX ? -1 : 1;
-		var directionY = a.CenterY < b.CenterY ? -1 : 1;
+		SeparationAmount(a.X, a.Y, a.Width, a.Height, b.X, b.Y, b.Width, b.Height, separationBuffer, out var x, out var y);
+		return (x, y);
+	}
 
-		var overlapX = Math.Min(a.Right, b.Right) - Math.Max(a.X, b.X);
-		var overlapY = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Y, b.Y);
+	/// <summary><c>calcSeparationAmount</c> of two boxes that overlap.</summary>
+	public static void SeparationAmount(
+		double aX, double aY, double aWidth, double aHeight,
+		double bX, double bY, double bWidth, double bHeight,
+		double separationBuffer, out double moveX, out double moveY)
+	{
+		var aRight = aX + aWidth;
+		var aBottom = aY + aHeight;
+		var bRight = bX + bWidth;
+		var bBottom = bY + bHeight;
+		var aCenterX = aX + aWidth / 2;
+		var aCenterY = aY + aHeight / 2;
+		var bCenterX = bX + bWidth / 2;
+		var bCenterY = bY + bHeight / 2;
 
-		if (a.X <= b.X && a.Right >= b.Right)
+		var directionX = aCenterX < bCenterX ? -1 : 1;
+		var directionY = aCenterY < bCenterY ? -1 : 1;
+
+		var overlapX = Math.Min(aRight, bRight) - Math.Max(aX, bX);
+		var overlapY = Math.Min(aBottom, bBottom) - Math.Max(aY, bY);
+
+		if (aX <= bX && aRight >= bRight)
 		{
-			overlapX += Math.Min(b.X - a.X, a.Right - b.Right);
+			overlapX += Math.Min(bX - aX, aRight - bRight);
 		}
-		else if (b.X <= a.X && b.Right >= a.Right)
+		else if (bX <= aX && bRight >= aRight)
 		{
-			overlapX += Math.Min(a.X - b.X, b.Right - a.Right);
+			overlapX += Math.Min(aX - bX, bRight - aRight);
 		}
 
-		if (a.Y <= b.Y && a.Bottom >= b.Bottom)
+		if (aY <= bY && aBottom >= bBottom)
 		{
-			overlapY += Math.Min(b.Y - a.Y, a.Bottom - b.Bottom);
+			overlapY += Math.Min(bY - aY, aBottom - bBottom);
 		}
-		else if (b.Y <= a.Y && b.Bottom >= a.Bottom)
+		else if (bY <= aY && bBottom >= aBottom)
 		{
-			overlapY += Math.Min(a.Y - b.Y, b.Bottom - a.Bottom);
+			overlapY += Math.Min(aY - bY, bBottom - aBottom);
 		}
 
-		var slope = Math.Abs((b.CenterY - a.CenterY) / (b.CenterX - a.CenterX));
-		if (b.CenterY == a.CenterY && b.CenterX == a.CenterX)
+		var slope = Math.Abs((bCenterY - aCenterY) / (bCenterX - aCenterX));
+		if (bCenterY == aCenterY && bCenterX == aCenterX)
 		{
 			slope = 1.0;
 		}
@@ -66,7 +90,8 @@ internal static class CoseGeometry
 			moveByY = overlapY;
 		}
 
-		return (-1 * directionX * ((moveByX / 2) + separationBuffer), -1 * directionY * ((moveByY / 2) + separationBuffer));
+		moveX = -1 * directionX * ((moveByX / 2) + separationBuffer);
+		moveY = -1 * directionY * ((moveByY / 2) + separationBuffer);
 	}
 
 	/// <summary>
@@ -76,37 +101,46 @@ internal static class CoseGeometry
 	/// </summary>
 	public static bool Intersection(CoseNode a, CoseNode b, Span<double> result)
 	{
-		var p1x = a.CenterX;
-		var p1y = a.CenterY;
-		var p2x = b.CenterX;
-		var p2y = b.CenterY;
+		var overlap = Intersection(a.X, a.Y, a.Width, a.Height, b.X, b.Y, b.Width, b.Height, out var ax, out var ay, out var bx, out var by);
+		result[0] = ax;
+		result[1] = ay;
+		result[2] = bx;
+		result[3] = by;
+		return overlap;
+	}
 
-		if (Intersects(a, b))
+	/// <summary><c>getIntersection2</c> of two boxes, with the clip points of a and of b as <c>out</c> values.</summary>
+	public static bool Intersection(
+		double aX, double aY, double aWidth, double aHeight,
+		double bX, double bY, double bWidth, double bHeight,
+		out double clipAX, out double clipAY, out double clipBX, out double clipBY)
+	{
+		var aRight = aX + aWidth;
+		var aBottom = aY + aHeight;
+		var bRight = bX + bWidth;
+		var bBottom = bY + bHeight;
+		var p1x = aX + aWidth / 2;
+		var p1y = aY + aHeight / 2;
+		var p2x = bX + bWidth / 2;
+		var p2y = bY + bHeight / 2;
+		clipAX = double.NaN;
+		clipAY = double.NaN;
+		clipBX = double.NaN;
+		clipBY = double.NaN;
+
+		if (!(aRight < bX) && !(aBottom < bY) && !(bRight < aX) && !(bBottom < aY))
 		{
-			result[0] = p1x;
-			result[1] = p1y;
-			result[2] = p2x;
-			result[3] = p2y;
+			clipAX = p1x;
+			clipAY = p1y;
+			clipBX = p2x;
+			clipBY = p2y;
 			return true;
 		}
 
-		var topLeftAx = a.X;
-		var topLeftAy = a.Y;
-		var topRightAx = a.Right;
-		var bottomLeftAx = a.X;
-		var bottomLeftAy = a.Bottom;
-		var bottomRightAx = a.Right;
-		var halfWidthA = a.Width / 2;
-		var halfHeightA = a.Height / 2;
-		var topLeftBx = b.X;
-		var topLeftBy = b.Y;
-		var topRightBx = b.Right;
-		var bottomLeftBx = b.X;
-		var bottomLeftBy = b.Bottom;
-		var bottomRightBx = b.Right;
-		var halfWidthB = b.Width / 2;
-		var halfHeightB = b.Height / 2;
-
+		var halfWidthA = aWidth / 2;
+		var halfHeightA = aHeight / 2;
+		var halfWidthB = bWidth / 2;
+		var halfHeightB = bHeight / 2;
 		var clipPointAFound = false;
 		var clipPointBFound = false;
 
@@ -114,19 +148,19 @@ internal static class CoseGeometry
 		{
 			if (p1y > p2y)
 			{
-				result[0] = p1x;
-				result[1] = topLeftAy;
-				result[2] = p2x;
-				result[3] = bottomLeftBy;
+				clipAX = p1x;
+				clipAY = aY;
+				clipBX = p2x;
+				clipBY = bBottom;
 				return false;
 			}
 
 			if (p1y < p2y)
 			{
-				result[0] = p1x;
-				result[1] = bottomLeftAy;
-				result[2] = p2x;
-				result[3] = topLeftBy;
+				clipAX = p1x;
+				clipAY = aBottom;
+				clipBX = p2x;
+				clipBY = bY;
 				return false;
 			}
 		}
@@ -134,26 +168,26 @@ internal static class CoseGeometry
 		{
 			if (p1x > p2x)
 			{
-				result[0] = topLeftAx;
-				result[1] = p1y;
-				result[2] = topRightBx;
-				result[3] = p2y;
+				clipAX = aX;
+				clipAY = p1y;
+				clipBX = bRight;
+				clipBY = p2y;
 				return false;
 			}
 
 			if (p1x < p2x)
 			{
-				result[0] = topRightAx;
-				result[1] = p1y;
-				result[2] = topLeftBx;
-				result[3] = p2y;
+				clipAX = aRight;
+				clipAY = p1y;
+				clipBX = bX;
+				clipBY = p2y;
 				return false;
 			}
 		}
 		else
 		{
-			var slopeA = a.Height / a.Width;
-			var slopeB = b.Height / b.Width;
+			var slopeA = aHeight / aWidth;
+			var slopeB = bHeight / bWidth;
 			var slopePrime = (p2y - p1y) / (p2x - p1x);
 			int cardinalDirectionA;
 			int cardinalDirectionB;
@@ -162,13 +196,13 @@ internal static class CoseGeometry
 			{
 				if (p1x > p2x)
 				{
-					result[0] = bottomLeftAx;
-					result[1] = bottomLeftAy;
+					clipAX = aX;
+					clipAY = aBottom;
 				}
 				else
 				{
-					result[0] = topRightAx;
-					result[1] = topLeftAy;
+					clipAX = aRight;
+					clipAY = aY;
 				}
 
 				clipPointAFound = true;
@@ -177,13 +211,13 @@ internal static class CoseGeometry
 			{
 				if (p1x > p2x)
 				{
-					result[0] = topLeftAx;
-					result[1] = topLeftAy;
+					clipAX = aX;
+					clipAY = aY;
 				}
 				else
 				{
-					result[0] = bottomRightAx;
-					result[1] = bottomLeftAy;
+					clipAX = aRight;
+					clipAY = aBottom;
 				}
 
 				clipPointAFound = true;
@@ -193,13 +227,13 @@ internal static class CoseGeometry
 			{
 				if (p2x > p1x)
 				{
-					result[2] = bottomLeftBx;
-					result[3] = bottomLeftBy;
+					clipBX = bX;
+					clipBY = bBottom;
 				}
 				else
 				{
-					result[2] = topRightBx;
-					result[3] = topLeftBy;
+					clipBX = bRight;
+					clipBY = bY;
 				}
 
 				clipPointBFound = true;
@@ -208,13 +242,13 @@ internal static class CoseGeometry
 			{
 				if (p2x > p1x)
 				{
-					result[2] = topLeftBx;
-					result[3] = topLeftBy;
+					clipBX = bX;
+					clipBY = bY;
 				}
 				else
 				{
-					result[2] = bottomRightBx;
-					result[3] = bottomLeftBy;
+					clipBX = bRight;
+					clipBY = bBottom;
 				}
 
 				clipPointBFound = true;
@@ -225,28 +259,30 @@ internal static class CoseGeometry
 				return false;
 			}
 
+			// getCardinalDirection(slope, slopePrime, line): line when slope > slopePrime, else the next of north (1),
+			// east (2), south (3) and west (4).
 			if (p1x > p2x)
 			{
 				if (p1y > p2y)
 				{
-					cardinalDirectionA = CardinalDirection(slopeA, slopePrime, 4);
-					cardinalDirectionB = CardinalDirection(slopeB, slopePrime, 2);
+					cardinalDirectionA = slopeA > slopePrime ? 4 : 1;
+					cardinalDirectionB = slopeB > slopePrime ? 2 : 3;
 				}
 				else
 				{
-					cardinalDirectionA = CardinalDirection(-slopeA, slopePrime, 3);
-					cardinalDirectionB = CardinalDirection(-slopeB, slopePrime, 1);
+					cardinalDirectionA = -slopeA > slopePrime ? 3 : 4;
+					cardinalDirectionB = -slopeB > slopePrime ? 1 : 2;
 				}
 			}
 			else if (p1y > p2y)
 			{
-				cardinalDirectionA = CardinalDirection(-slopeA, slopePrime, 1);
-				cardinalDirectionB = CardinalDirection(-slopeB, slopePrime, 3);
+				cardinalDirectionA = -slopeA > slopePrime ? 1 : 2;
+				cardinalDirectionB = -slopeB > slopePrime ? 3 : 4;
 			}
 			else
 			{
-				cardinalDirectionA = CardinalDirection(slopeA, slopePrime, 2);
-				cardinalDirectionB = CardinalDirection(slopeB, slopePrime, 4);
+				cardinalDirectionA = slopeA > slopePrime ? 2 : 3;
+				cardinalDirectionB = slopeB > slopePrime ? 4 : 1;
 			}
 
 			if (!clipPointAFound)
@@ -254,20 +290,20 @@ internal static class CoseGeometry
 				switch (cardinalDirectionA)
 				{
 					case 1:
-						result[0] = p1x + (-halfHeightA) / slopePrime;
-						result[1] = topLeftAy;
+						clipAX = p1x + (-halfHeightA) / slopePrime;
+						clipAY = aY;
 						break;
 					case 2:
-						result[0] = bottomRightAx;
-						result[1] = p1y + halfWidthA * slopePrime;
+						clipAX = aRight;
+						clipAY = p1y + halfWidthA * slopePrime;
 						break;
 					case 3:
-						result[0] = p1x + halfHeightA / slopePrime;
-						result[1] = bottomLeftAy;
+						clipAX = p1x + halfHeightA / slopePrime;
+						clipAY = aBottom;
 						break;
 					case 4:
-						result[0] = bottomLeftAx;
-						result[1] = p1y + (-halfWidthA) * slopePrime;
+						clipAX = aX;
+						clipAY = p1y + (-halfWidthA) * slopePrime;
 						break;
 				}
 			}
@@ -277,20 +313,20 @@ internal static class CoseGeometry
 				switch (cardinalDirectionB)
 				{
 					case 1:
-						result[2] = p2x + (-halfHeightB) / slopePrime;
-						result[3] = topLeftBy;
+						clipBX = p2x + (-halfHeightB) / slopePrime;
+						clipBY = bY;
 						break;
 					case 2:
-						result[2] = bottomRightBx;
-						result[3] = p2y + halfWidthB * slopePrime;
+						clipBX = bRight;
+						clipBY = p2y + halfWidthB * slopePrime;
 						break;
 					case 3:
-						result[2] = p2x + halfHeightB / slopePrime;
-						result[3] = bottomLeftBy;
+						clipBX = p2x + halfHeightB / slopePrime;
+						clipBY = bBottom;
 						break;
 					case 4:
-						result[2] = bottomLeftBx;
-						result[3] = p2y + (-halfWidthB) * slopePrime;
+						clipBX = bX;
+						clipBY = p2y + (-halfWidthB) * slopePrime;
 						break;
 				}
 			}
@@ -298,7 +334,4 @@ internal static class CoseGeometry
 
 		return false;
 	}
-
-	/// <summary><c>getCardinalDirection</c>: 1 north, 2 east, 3 south and 4 west.</summary>
-	private static int CardinalDirection(double slope, double slopePrime, int line) => slope > slopePrime ? line : 1 + line % 4;
 }

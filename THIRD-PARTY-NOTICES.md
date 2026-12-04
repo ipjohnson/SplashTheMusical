@@ -663,7 +663,11 @@ THIS SOFTWARE.
 [cytoscape/cytoscape.js-cose-bilkent](https://github.com/cytoscape/cytoscape.js-cose-bilkent) 4.1.0, the `CoSELayout`,
 `CoSENode` and constants of [iVis-at-Bilkent/cose-base](https://github.com/iVis-at-Bilkent/cose-base) 1.0.3, and the
 graph model, `Layout`, `FDLayout`, `IGeometry` and `RandomSeed` of
-[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2.
+[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2. `CoseBilkentLayout` there ports
+the end points of a straight edge, `intersectLineEllipse` and `shortenIntersection`, of
+[cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.35.0, which carries the same MIT License with the
+notice `Copyright (c) 2016-2025, The Cytoscape Consortium.`, and mermaid's cose-bilkent layout, under mermaid's notice
+above.
 
 ```
 Copyright (c) 2016-2018, The Cytoscape Consortium.

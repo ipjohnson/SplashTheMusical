@@ -157,6 +157,83 @@ export function hookSwimlane(code) {
 	return code
 }
 
+// mermaid.min.js with hooks in the cose-bilkent layout of src/rendering-util/layout-algorithms/cose-bilkent. They call
+// globalThis.__oracleCose.before(cy) just before createCytoscapeInstance runs the layout, .after() just after it, and
+// .result(nodes, edges) with what executeCoseBilkentLayout returns, when a recorder is set. The bundle holds two copies
+// of layout-base, and each copy's RandomSeed is added to globalThis.__oracleRandomSeeds, so the recorder can read the
+// seed a layout starts from. The places are found by the strings minification keeps; the run fails when the layout's are
+// not found exactly once, or when no RandomSeed is found.
+export function hookCose(code) {
+	const once = (re, what) => {
+		const found = [...code.matchAll(re)]
+		if (found.length !== 1) throw new Error(`${what} found ${found.length} times in mermaid.min.js, expected once; the cose-bilkent hook in tools/oracle/dumps.mjs needs updating`)
+		return found[0]
+	}
+	const run = once(/let ([\w$]+)=\{name:"cose-bilkent",quality:"proof",styleEnabled:!1,animate:!1\};([\w$]+)\.layout\(\1\)\.run\(\),/g, 'createCytoscapeInstance\'s layout call')
+	const result = once(/`Layout completed: \$\{([\w$]+)\.length\} nodes, \$\{([\w$]+)\.length\} edges`\),/g, 'executeCoseBilkentLayout\'s result')
+	const seeds = [...code.matchAll(/function ([\w$]+)\(\)\{\}[\w$]+\(\1,"RandomSeed"\),/g)]
+	if (!seeds.length) throw new Error('layout-base\'s RandomSeed not found in mermaid.min.js; the cose-bilkent hook in tools/oracle/dumps.mjs needs updating')
+	const [, options, cy] = run
+	const edits = [
+		[run.index, run[0], `let ${options}={name:"cose-bilkent",quality:"proof",styleEnabled:!1,animate:!1};globalThis.__oracleCose?.before(${cy}),${cy}.layout(${options}).run(),globalThis.__oracleCose?.after(),`],
+		[result.index, result[0], `${result[0]}globalThis.__oracleCose?.result(${result[1]},${result[2]}),`],
+		...seeds.map(m => [m.index, m[0], `${m[0]}(globalThis.__oracleRandomSeeds??=[]).push(${m[1]}),`]),
+	].sort((a, b) => b[0] - a[0])
+	for (const [at, text, replacement] of edits) code = code.slice(0, at) + replacement + code.slice(at + text.length)
+	return code
+}
+
+// In the page: sets globalThis.__oracleCose to a recorder of every cose-bilkent layout, in call order, as the lines of a
+// .cose.txt file. The input is the cytoscape graph mermaid builds: each node's id, layout width and height and start
+// position, and each edge's id and ends, in cytoscape's order, with the RandomSeed.seed of each copy of layout-base.
+// While the layout runs, Math.random is wrapped to record what it returns. The output is RandomSeed.seed of each copy,
+// the numbers Math.random gave, and the nodes' positions and edges' start, middle and end points that
+// executeCoseBilkentLayout returns. Numbers are written in full, as JavaScript's String writes them.
+export function recordCoseLayouts() {
+	const esc = v => v === undefined || v === null ? '' : String(v).replace(/\\/g, '\\\\').replace(/\t/g, '\\t').replace(/\n/g, '\\n').replace(/\r/g, '\\r')
+	const line = (...fields) => fields.map(esc).join('\t')
+	const seeds = () => (globalThis.__oracleRandomSeeds ?? []).map(s => s.seed).join(' ')
+	const lines = []
+	let calls = 0
+	let draws
+	let mathRandom
+	globalThis.__oracleCose = {
+		before(cy) {
+			lines.push(line('layout', ++calls))
+			lines.push(line('seed', seeds()))
+			for (const n of cy.nodes()) {
+				const d = n.layoutDimensions({})
+				const p = n.position()
+				lines.push(line('node', n.id(), d.w, d.h, p.x, p.y, n.isParent() ? 'parent' : ''))
+			}
+			for (const e of cy.edges()) lines.push(line('edge', e.id(), e.data('source'), e.data('target')))
+			draws = []
+			mathRandom ??= Math.random
+			Math.random = () => {
+				const x = mathRandom()
+				draws.push(x)
+				return x
+			}
+		},
+		after() {
+			Math.random = mathRandom
+			mathRandom = undefined
+			lines.push(line('result', seeds()))
+			lines.push(line('random', draws.join(' ')))
+		},
+		result(nodes, edges) {
+			for (const n of nodes) lines.push(line('place', n.id, n.x, n.y))
+			for (const e of edges) lines.push(line('route', e.id, e.startX, e.startY, e.midX, e.midY, e.endX, e.endY))
+		},
+		take() {
+			// A layout that throws never reaches after().
+			if (mathRandom) Math.random = mathRandom
+			globalThis.__oracleCose = undefined
+			return lines
+		},
+	}
+}
+
 // In the page: sets globalThis.__oracleSwimlane to a recorder of every swimlane layout, in call order, as the lines of a
 // .swimlane.txt file. The input is what runSwimlaneLayoutCore reads: the options, and the nodes and edges in the
 // layout's order after mermaid has added the default lane and the edge label nodes and measured every node. The output
