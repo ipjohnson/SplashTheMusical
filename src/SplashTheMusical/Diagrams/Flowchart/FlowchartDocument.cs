@@ -235,7 +235,7 @@ public sealed class FlowchartEdge
 	/// <summary>The <c>animate</c> of a <c>@{ }</c> block.</summary>
 	public bool? Animate { get; set; }
 
-	/// <summary>The <c>animation</c> of a <c>@{ }</c> block: <c>fast</c> or <c>slow</c>.</summary>
+	/// <summary>The <c>animation</c> of a <c>@{ }</c> block, such as <c>fast</c> or <c>slow</c>, or <c>null</c> when it is falsy.</summary>
 	public string? Animation { get; set; }
 
 	/// <summary>The <c>step</c> of a <c>@{ }</c> block, a positive integer.</summary>

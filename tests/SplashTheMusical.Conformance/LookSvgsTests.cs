@@ -59,9 +59,15 @@ public class LookSvgsTests
 	{
 		foreach (var (name, source) in TestLookCases)
 		{
-			var svg = Stylesheet.RenderSvg(source, new RenderOptions { Look = TestLook.LookName });
+			var options = new RenderOptions { Look = TestLook.LookName };
+			var svg = Stylesheet.RenderSvg(source, options);
 			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
-			Verify(svg.Contains(TestLook.PrimaryColor, StringComparison.Ordinal), $"{name} lacks the look's primary colour");
+
+			// A treemap paints the colour scale the base theme derives from the primary colour, not the colour itself.
+			var colour = name.EndsWith("/treemap", StringComparison.Ordinal)
+				? Stylesheet.ResolveStyles("treemap", options).Config.ThemeVariables!["cScale0"]!.String
+				: TestLook.PrimaryColor;
+			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's colour {colour}");
 		}
 	}
 

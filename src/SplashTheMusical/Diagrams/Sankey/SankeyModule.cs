@@ -5,13 +5,13 @@ namespace SplashTheMusical.Diagrams.Sankey;
 
 /// <summary>
 /// The sankey diagram of <c>packages/mermaid/src/diagrams/sankey</c>: the detector <c>/^\s*sankey(-beta)?/</c> of
-/// <c>sankeyDetector.ts</c>, the parser of <see cref="SankeyParser"/> and the writer of <see cref="SankeyWriter"/>.
-/// The layout and the renderer draw nothing yet.
+/// <c>sankeyDetector.ts</c>, the parser of <see cref="SankeyParser"/> and the writer of <see cref="SankeyWriter"/>, the
+/// layout of <see cref="SankeyLayoutStep"/> and the renderer of <see cref="SankeyRenderer"/>, which port
+/// <c>sankeyRenderer.ts</c>.
 /// </summary>
-public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
+public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>, IDiagramStyles
 {
-	/// <summary>What d3-sankey throws when the links hold a cycle.</summary>
-	private const string CircularLinkMessage = "circular link";
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SankeyStyles.Rules(config);
 
 	public override string DiagramType => "sankey";
 
@@ -25,20 +25,8 @@ public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
 
 	public override void Write(SankeyDocument document, StringBuilder output) => SankeyWriter.Write(document, output);
 
-	/// <summary>Fails where <c>sankeyRenderer.ts</c>'s <c>draw</c> fails: on links that hold a cycle, which d3-sankey refuses.</summary>
-	public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context)
-	{
-		ArgumentNullException.ThrowIfNull(document);
-		if (SankeyDb.From(document).HasCircularLink())
-		{
-			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, CircularLinkMessage, 0, 0));
-		}
+	/// <summary>Fails where <c>sankeyRenderer.ts</c>'s <c>draw</c> fails: where d3-sankey throws, as on links that hold a cycle.</summary>
+	public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context) => SankeyLayoutStep.Run(document, context);
 
-		return new SankeyLayout();
-	}
-
-	public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context) => SankeyRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of a sankey diagram. It has no parts yet.</summary>
-public sealed class SankeyLayout() : DiagramLayout(0, 0);
