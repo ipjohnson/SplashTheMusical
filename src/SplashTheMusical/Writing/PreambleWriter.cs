@@ -15,7 +15,10 @@ internal static class PreambleWriter
 
 	public static void Write(StringBuilder builder, MermaidDocument document)
 	{
-		if (document.Title is not null || document.DisplayMode is not null || document.FrontMatterConfig is not null)
+		if (document.Title is not null
+			|| document.DisplayMode is not null
+			|| document.FrontMatterConfig is not null
+			|| document.FrontMatterAnimation is not null)
 		{
 			builder.Append("---\n");
 			if (document.Title is not null)
@@ -36,6 +39,12 @@ internal static class PreambleWriter
 			{
 				builder.Append("config:");
 				WriteAfterKey(builder, config, Indent);
+			}
+
+			if (document.FrontMatterAnimation is { } animation)
+			{
+				builder.Append("animation:");
+				WriteAfterKey(builder, animation, Indent);
 			}
 
 			builder.Append("---\n");

@@ -89,6 +89,11 @@ public static class LookCases
 	public const string Mindmap =
 		"mindmap\n  root((Plan))\n    Design\n      Sketch\n    [Build]\n    :::done\n    (Test)\n    {{Ship}}\n    )Ideas(\n    ))Risks((\n";
 
+	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
+	public const string Journey =
+		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
+		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -110,5 +115,6 @@ public static class LookCases
 		("architecture", Architecture),
 		("venn", Venn),
 		("mindmap", Mindmap),
+		("journey", Journey),
 	];
 }
