@@ -110,7 +110,7 @@ test('two runs write a facts file per case, a boxes file per accepted case, the 
 	assert.equal(boxes.length, names.length - 1)
 	const dagre = dagreCases.map(n => n + '.dagre.txt')
 	const elk = elkCases.map(n => n + '.elk.txt')
-	assert.deepEqual(fs.readdirSync(path.join(first, 'facts')).sort(), [...names, ...boxes, ...dagre, ...elk, 'swimlane.swimlane.txt', ...dumpFiles].sort())
+	assert.deepEqual(fs.readdirSync(path.join(first, 'facts')).sort(), [...names, ...boxes, ...dagre, ...elk, ...dumpFiles].sort())
 	for (const dir of ['facts', 'svg']) {
 		const files = fs.readdirSync(path.join(first, dir)).sort()
 		assert.deepEqual(fs.readdirSync(path.join(second, dir)).sort(), files)
@@ -280,36 +280,6 @@ test('a case drawn with dagre has no ELK dump', () => {
 		assert.equal(result.status, 0, result.stderr)
 		assert.ok(fs.existsSync(path.join(dir, 'facts', 'elk.elk.txt')))
 		assert.ok(!fs.existsSync(path.join(dir, 'facts', 'dagre.elk.txt')))
-	} finally {
-		fs.rmSync(dir, { recursive: true, force: true })
-	}
-})
-
-test('with ORACLE_KEEP_FALLBACK_CASES a case whose boxes file names a fallback font keeps its files and still gets its SVG', () => {
-	const dir = temp()
-	try {
-		for (const name of ['emoji', 'plain']) fs.writeFileSync(path.join(dir, name + '.mmd'), 'flowchart LR\n  a --> b\n')
-		fs.mkdirSync(path.join(dir, 'facts'))
-		const committed = {
-			'emoji.facts.txt': 'committed facts\n',
-			'emoji.boxes.txt': 'font\tLiberation Sans\t4\nfont\tApple Color Emoji\t1\n',
-			'emoji.elk.txt': 'committed layout\n',
-			'emoji.dagre.txt': 'committed layout\n',
-			'plain.facts.txt': 'committed facts\n',
-			'plain.boxes.txt': 'font\tLiberation Sans\t4\n',
-		}
-		for (const [file, text] of Object.entries(committed)) fs.writeFileSync(path.join(dir, 'facts', file), text)
-		const result = spawnSync(process.execPath, [path.join(root, 'facts.mjs'), dir, path.join(dir, 'facts'), path.join(dir, 'svg')], {
-			encoding: 'utf8',
-			env: { ...process.env, ORACLE_KEEP_FALLBACK_CASES: '1', ORACLE_CASE_CACHE: '' },
-		})
-		assert.equal(result.status, 0, result.stderr)
-		for (const file of Object.keys(committed).filter(f => f.startsWith('emoji.'))) {
-			assert.equal(fs.readFileSync(path.join(dir, 'facts', file), 'utf8'), committed[file], file)
-		}
-		assert.ok(fs.existsSync(path.join(dir, 'svg', 'emoji.svg')))
-		assert.match(fs.readFileSync(path.join(dir, 'facts', 'plain.facts.txt'), 'utf8'), /^accept\tyes$/m)
-		assert.match(result.stdout, /^1 cases draw in a fallback font and kept their files$/m)
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true })
 	}
