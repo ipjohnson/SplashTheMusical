@@ -219,6 +219,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PacketDocument packet)
 		{
 			PacketFacts.Add(facts, packet, config, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = PacketFacts.Boxes(boxes, packet, config, new PacketModule().Layout(packet, context), TextMeasurer.Default);
 		}
 		else if (document is ArchitectureDocument architecture)
 		{

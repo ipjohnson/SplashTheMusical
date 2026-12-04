@@ -72,6 +72,9 @@ public static class LookCases
 	/// <summary>Two lanes with a labelled edge across them and a node outside every lane.</summary>
 	public const string Swimlane = "swimlane-beta TB\n  subgraph Sales\n    A[Order] --> B{Approved?}\n  end\n  subgraph Ops\n    C[Ship]\n  end\n  B -- yes --> C\n  C --> D[Invoice]\n";
 
+	/// <summary>A packet whose blocks cross a row's end, with single bits and a title, which the look's corners round.</summary>
+	public const string Packet = "packet\n  title TCP header\n  0-15: \"Source Port\"\n  16-31: \"Destination Port\"\n  32-63: \"Sequence Number\"\n  64-67: \"Offset\"\n  68-73: \"Reserved\"\n  74: \"URG\"\n  75: \"ACK\"\n  76-95: \"Window\"\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -89,5 +92,6 @@ public static class LookCases
 		("sankey", Sankey),
 		("swimlane", Swimlane),
 		("treemap", Treemap),
+		("packet", Packet),
 	];
 }
