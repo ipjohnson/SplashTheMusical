@@ -1942,7 +1942,6 @@ public sealed class KanbanDocument : MermaidDocument
   public List<KanbanNode> Nodes { get; init; }
   public override string DiagramType { get; }
 public sealed class KanbanLayout : DiagramLayout
-  public KanbanLayout()
 public sealed class KanbanMetadata
   public KanbanMetadata()
   public string? Assigned { get; init; }

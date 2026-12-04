@@ -110,6 +110,7 @@ public static class LookCases
 		("packet", Packet),
 		("architecture", Architecture),
 		("venn", Venn),
+		("kanban", Kanban),
 		("journey", Journey),
 	];
 }
