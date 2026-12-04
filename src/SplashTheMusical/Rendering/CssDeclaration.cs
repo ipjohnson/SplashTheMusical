@@ -189,7 +189,8 @@ internal sealed class CssDeclaration
 		"font-family" => PropertyKind.FontFamily,
 		"font-weight" => PropertyKind.FontWeight,
 		"font-style" or "stroke-linecap" or "stroke-linejoin" or "visibility" or "display" or "text-decoration" or "text-anchor" or "text-align" => PropertyKind.Keyword,
-		"animation" or "filter" or "margin" or "--mermaid-font-family" or "--mermaid-alt-font-family" or "cursor" or "position" or "max-width" or "padding"
+		"animation" => PropertyKind.Animation,
+		"filter" or "margin" or "--mermaid-font-family" or "--mermaid-alt-font-family" or "cursor" or "position" or "max-width" or "padding"
 			or "background" or "border" or "border-radius" or "pointer-events" or "z-index" or "height" or "overflow" or "vertical-align" or "paint-order"
 			or "shape-rendering" or "mix-blend-mode" => PropertyKind.ThemeOnly,
 		_ => null,
