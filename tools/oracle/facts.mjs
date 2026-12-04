@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { configDumps, styleCases, styleDumps } from './dumps.mjs'
 import { caseCache, oracleKey, pageCount, pool, sha256 } from './case-cache.mjs'
-import { exitUnlessPinned, filesUnder, fontFamily, init, openOracle } from './oracle.mjs'
+import { exitUnlessPinned, filesUnder, init, openOracle } from './oracle.mjs'
 
 const [, , casesDir, factsDir, svgDir] = process.argv
 if (!casesDir || !factsDir) {
@@ -53,13 +53,6 @@ const cache = caseCache(process.env.ORACLE_CASE_CACHE)
 const key = oracleKey()
 const oracles = [oracle, ...await Promise.all(Array.from({ length: Math.min(pageCount(), names.length) - 1 }, () => openOracle()))]
 const closeAll = () => Promise.all(oracles.map(o => o.close()))
-// With ORACLE_KEEP_FALLBACK_CASES=1, a case whose boxes file in the facts folder names a font other than the bundled one
-// keeps the files it has there: none is rewritten or deleted, and its SVG is still written. Those cases drew text in a
-// system font Chromium fell back to for CJK or emoji, so their committed files are macOS's and another OS writes others.
-const keepFallback = process.env.ORACLE_KEEP_FALLBACK_CASES === '1'
-const drawsInFallback = file =>
-	fs.existsSync(file) && fs.readFileSync(file, 'utf8').split('\n').some(line => line.startsWith('font\t') && line.split('\t')[1] !== fontFamily)
-let keptCases = 0
 let accepted = 0
 const dagreNames = new Set()
 const elkNames = new Set()
@@ -80,34 +73,26 @@ const lines = await pool(names, oracles, async (name, worker) => {
 		cache.set(name, caseKey, result)
 	}
 	const out = []
+	fs.writeFileSync(path.join(factsDir, name + '.facts.txt'), result.facts)
 	const boxesFile = path.join(factsDir, name + '.boxes.txt')
+	if (result.boxes) fs.writeFileSync(boxesFile, result.boxes)
+	else if (fs.existsSync(boxesFile)) fs.unlinkSync(boxesFile)
 	if (result.dagreError) out.push(`dagre-err  ${name}: ${result.dagreError}`)
-	if (keepFallback && drawsInFallback(boxesFile)) {
-		keptCases++
-		for (const [end, written] of [['.dagre.txt', dagreNames], ['.elk.txt', elkNames], ['.swimlane.txt', swimlaneNames]]) {
-			if (fs.existsSync(path.join(factsDir, name + end))) written.add(name + end)
-		}
-		out.push(`kept ${name}: its boxes file names a fallback font`)
-	} else {
-		fs.writeFileSync(path.join(factsDir, name + '.facts.txt'), result.facts)
-		if (result.boxes) fs.writeFileSync(boxesFile, result.boxes)
-		else if (fs.existsSync(boxesFile)) fs.unlinkSync(boxesFile)
-		const dagreFile = path.join(factsDir, name + '.dagre.txt')
-		if (result.dagre) {
-			fs.writeFileSync(dagreFile, result.dagre)
-			dagreNames.add(name + '.dagre.txt')
-		} else if (fs.existsSync(dagreFile)) fs.unlinkSync(dagreFile)
-		const elkFile = path.join(factsDir, name + '.elk.txt')
-		if (result.elk) {
-			fs.writeFileSync(elkFile, result.elk)
-			elkNames.add(name + '.elk.txt')
-		} else if (fs.existsSync(elkFile)) fs.unlinkSync(elkFile)
-		const swimlaneFile = path.join(factsDir, name + '.swimlane.txt')
-		if (result.swimlane) {
-			fs.writeFileSync(swimlaneFile, result.swimlane)
-			swimlaneNames.add(name + '.swimlane.txt')
-		} else if (fs.existsSync(swimlaneFile)) fs.unlinkSync(swimlaneFile)
-	}
+	const dagreFile = path.join(factsDir, name + '.dagre.txt')
+	if (result.dagre) {
+		fs.writeFileSync(dagreFile, result.dagre)
+		dagreNames.add(name + '.dagre.txt')
+	} else if (fs.existsSync(dagreFile)) fs.unlinkSync(dagreFile)
+	const elkFile = path.join(factsDir, name + '.elk.txt')
+	if (result.elk) {
+		fs.writeFileSync(elkFile, result.elk)
+		elkNames.add(name + '.elk.txt')
+	} else if (fs.existsSync(elkFile)) fs.unlinkSync(elkFile)
+	const swimlaneFile = path.join(factsDir, name + '.swimlane.txt')
+	if (result.swimlane) {
+		fs.writeFileSync(swimlaneFile, result.swimlane)
+		swimlaneNames.add(name + '.swimlane.txt')
+	} else if (fs.existsSync(swimlaneFile)) fs.unlinkSync(swimlaneFile)
 	if (svgDir && result.svg) {
 		fs.mkdirSync(path.dirname(path.join(svgDir, name)), { recursive: true })
 		fs.writeFileSync(path.join(svgDir, name + '.svg'), result.svg)
@@ -133,5 +118,4 @@ for (const f of filesUnder(factsDir).filter(f => perCase(f) && !keep.has(f))) {
 await closeAll()
 const pruned = cache.prune()
 if (process.env.ORACLE_CASE_CACHE) console.log(`case cache: ${cache.hits} reused, ${cache.misses} run, ${pruned} deleted`)
-if (keepFallback) console.log(`${keptCases} cases draw in a fallback font and kept their files`)
 console.log(`mermaid ${version}: ${names.length} cases, ${accepted} accepted, ${dagreNames.size} dagre dumps, ${elkNames.size} ELK dumps, ${swimlaneNames.size} swimlane dumps, ${themeNames.length} themes`)
