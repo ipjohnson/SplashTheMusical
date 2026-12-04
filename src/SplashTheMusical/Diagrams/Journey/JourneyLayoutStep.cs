@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/user-journey/journeyRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/user-journey/svgDraw.js
+using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.XyChart;
@@ -169,47 +170,64 @@ internal static class JourneyLayoutStep
 		/// The lines of a name wider than <paramref name="maxLabelWidth"/>: its words at single spaces, as many to a line as
 		/// fit, and a word that does not fit alone broken after the last character that fits with a hyphen.
 		/// </summary>
+		/// <remarks>
+		/// mermaid.js measures the whole line again for each word and the whole piece again for each character. STM keeps
+		/// their widths as it appends, so a name of characters without width, which never fills a line, costs no more
+		/// than its length.
+		/// </remarks>
 		private List<string> Wrap(string person, double maxLabelWidth)
 		{
 			var lines = new List<string>();
-			var currentLine = "";
+			var currentLine = new StringBuilder();
+			var lineWidth = new CollapsedWidth(_measurer, _font);
 			foreach (var word in person.Split(' '))
 			{
 				context.Checkpoint.Check();
-				var testLine = currentLine.Length > 0 ? currentLine + " " + word : word;
-				if (Width(testLine) <= maxLabelWidth)
+				var testWidth = lineWidth;
+				testWidth.Append(currentLine.Length > 0 ? " " : "");
+				testWidth.Append(word);
+				if (testWidth.Width <= maxLabelWidth)
 				{
-					currentLine = testLine;
+					_ = currentLine.Length > 0 ? currentLine.Append(' ').Append(word) : currentLine.Append(word);
+					lineWidth = testWidth;
 					continue;
 				}
 
 				if (currentLine.Length > 0)
 				{
-					lines.Add(currentLine);
+					lines.Add(currentLine.ToString());
 				}
 
-				currentLine = word;
-				if (Width(word) > maxLabelWidth)
+				_ = currentLine.Clear().Append(word);
+				lineWidth = new CollapsedWidth(_measurer, _font);
+				lineWidth.Append(word);
+				if (lineWidth.Width > maxLabelWidth)
 				{
-					var brokenWord = "";
+					var brokenWord = new StringBuilder();
+					var brokenWidth = new CollapsedWidth(_measurer, _font);
 					foreach (var rune in word.EnumerateRunes())
 					{
+						context.Checkpoint.Check();
 						var character = rune.ToString();
-						brokenWord += character;
-						if (Width(brokenWord + "-") > maxLabelWidth)
+						_ = brokenWord.Append(character);
+						brokenWidth.Append(character);
+						if (brokenWidth.WidthWithHyphen > maxLabelWidth)
 						{
-							lines.Add(WithoutLastUnit(brokenWord) + "-");
-							brokenWord = character;
+							lines.Add(WithoutLastUnit(brokenWord.ToString()) + "-");
+							_ = brokenWord.Clear().Append(character);
+							brokenWidth = new CollapsedWidth(_measurer, _font);
+							brokenWidth.Append(character);
 						}
 					}
 
-					currentLine = brokenWord;
+					_ = currentLine.Clear().Append(brokenWord);
+					lineWidth = brokenWidth;
 				}
 			}
 
 			if (currentLine.Length > 0)
 			{
-				lines.Add(currentLine);
+				lines.Add(currentLine.ToString());
 			}
 
 			return lines;
@@ -452,6 +470,44 @@ internal static class JourneyLayoutStep
 
 		private static double Update(double current, double value, Func<double, double, double> pick) =>
 			double.IsNaN(current) ? value : pick(value, current);
+	}
+
+	/// <summary>
+	/// The width of SVG text that grows at its end, as <see cref="Collapse"/> draws it: each rune adds its own width and
+	/// the kerning after the rune before it, which a measurer gives as the width of the pair less the width of the first.
+	/// A run of white space counts as one space between two runes, and as nothing at either end.
+	/// </summary>
+	private struct CollapsedWidth(ITextMeasurer measurer, FontSpec font)
+	{
+		private string? _last;
+		private bool _space;
+
+		public double Width { get; private set; }
+
+		/// <summary>The width of the text with a hyphen after it.</summary>
+		public readonly double WidthWithHyphen => Width + Added("-");
+
+		public void Append(string text)
+		{
+			foreach (var rune in text.EnumerateRunes())
+			{
+				if (rune.Value is ' ' or '\t' or '\n' or '\r')
+				{
+					_space = _last is not null;
+					continue;
+				}
+
+				var next = rune.ToString();
+				Width += Added(next);
+				_last = next;
+				_space = false;
+			}
+		}
+
+		private readonly double Added(string next) =>
+			_last is null ? Measure(next) : Measure(_space ? _last + " " + next : _last + next) - Measure(_last);
+
+		private readonly double Measure(string text) => measurer.Measure(text, font).Width;
 	}
 
 	/// <summary>The root font: the theme's <c>fontFamily</c> and <c>fontSize</c>, which the root rule of the stylesheet sets.</summary>

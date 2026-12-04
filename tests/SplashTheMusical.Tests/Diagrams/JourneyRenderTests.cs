@@ -100,6 +100,29 @@ public class JourneyRenderTests
 		Verify(() => spaced.Drawing.Legend.Single().Lines.Count > 1 && spaced.Drawing.Legend.Single().Lines.All(l => !l.Text.EndsWith('-')));
 	}
 
+	/// <summary>
+	/// A name whose characters after the first hyphen break have no width never fills a legend line, and one with a long
+	/// run of spaces never adds width per word. Each draws inside <see cref="ResourceLimits.Default"/>'s deadline.
+	/// </summary>
+	[Test]
+	[NotInParallel]
+	[Category("Deadline")]
+	[Arguments(40, '́', 7900)]
+	[Arguments(40, ' ', 7900)]
+	public void ALongNameIsWrappedInsideTheDefaultDeadline(int letters, char filler, int fillers)
+	{
+		var name = new string('W', letters) + new string(filler, fillers) + "W";
+		var source = "journey\n  section S\n    T: 5: " + name + "\n";
+		var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+		var svg = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default }).RenderSvg(source);
+		stopwatch.Stop();
+
+		Verify(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value, $"{stopwatch.Elapsed}");
+		Verify(() => svg.Contains("class=\"legend\"", StringComparison.Ordinal));
+		var lines = Layout(source).Drawing.Legend.Single().Lines;
+		Verify(() => lines.Count > 1 && lines[0].Text.EndsWith('-'));
+	}
+
 	[Test]
 	public void AScoreThatIsNoNumberDrawsTheFaceAtZero()
 	{
