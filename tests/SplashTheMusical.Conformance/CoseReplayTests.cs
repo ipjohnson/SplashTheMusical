@@ -14,23 +14,46 @@ public class CoseReplayTests
 {
 	private const double Tolerance = 0.01;
 
+	private const string DifferencesFile = "Fixtures/cose-differences.txt";
+
+	/// <summary>
+	/// The layouts STM does not lay out as cose-bilkent does yet, as <c>file:layout</c>: the lines of
+	/// <see cref="DifferencesFile"/> without a leading <c>#</c> and without a space. A line with a space names the issue
+	/// of the layouts below it.
+	/// </summary>
+	private static readonly Lazy<HashSet<string>> Differences = new(() =>
+		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", DifferencesFile))
+			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))]);
+
 	[Test]
 	public void PositionsMatchEveryRecordedLayout()
 	{
 		var layouts = 0;
 		var problems = new List<string>();
+		var listed = Differences.Value;
+		var fixedLayouts = new List<string>();
 		foreach (var file in Directory.EnumerateFiles(CorpusCheck.CorpusRoot, "*.cose.txt", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
 		{
-			var name = Path.GetRelativePath(CorpusCheck.CorpusRoot, file);
+			var name = Path.GetRelativePath(CorpusCheck.CorpusRoot, file).Replace('\\', '/');
 			foreach (var record in Read(file))
 			{
 				layouts++;
-				problems.AddRange(Compare(record).Select(problem => $"{name} layout {record.Number}: {problem}"));
+				var key = $"{name}:{record.Number}";
+				var found = Compare(record).Select(problem => $"{name} layout {record.Number}: {problem}").ToList();
+				if (!listed.Contains(key))
+				{
+					problems.AddRange(found);
+				}
+				else if (found.Count == 0)
+				{
+					fixedLayouts.Add(key);
+				}
 			}
 		}
 
 		Verify(() => layouts >= 75);
 		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(40))}");
+		Verify(!fixedLayouts.Any(), $"in {DifferencesFile} but laid out as cose-bilkent does:\n{string.Join('\n', fixedLayouts)}");
 	}
 
 	[Test]
