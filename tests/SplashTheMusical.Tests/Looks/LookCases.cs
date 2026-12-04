@@ -92,6 +92,11 @@ public static class LookCases
 		+ "  ship[\"Ship it\"]@{ shape: action }\n  logs[\"Build logs\"]@{ shape: refdoc }\n"
 		+ "  check -- yes --> ship\n  check -- no --> fix\n  fix --x check\n  fix -.- logs\n  ship --> later\n";
 
+	/// <summary>Two actors, a boundary of two use cases, a labelled association and an include.</summary>
+	public const string Usecase =
+		"usecase-beta\n  actor User\n  actor Admin@{ type: hollow }\n  systemBoundary shop[\"Shop\"]\n    Browse(\"Browse items\")\n    Pay(\"Pay\")\n  end\n"
+		+ "  User --> Browse\n  User -- \"checks out\" --> Pay\n  Browse ..> : include Pay\n  Admin --> Pay\n";
+
 	/// <summary>Three columns with a wrapping title, cards with tickets in links, assignees, every priority and a wrapping label.</summary>
 	public const string Kanban =
 		"---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://example.com/#TICKET#'\n---\nkanban\n  todo[To do]\n"
@@ -129,6 +134,7 @@ public static class LookCases
 		("packet", Packet),
 		("architecture", Architecture),
 		("venn", Venn),
+		("usecase", Usecase),
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),

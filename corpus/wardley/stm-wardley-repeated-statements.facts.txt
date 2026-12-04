@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb1997132b870baf
+accept	yes
+annotations	20	10
+boundaries	0.25,0.5
+drawn	yes
+label	A
+label	B
+label	Spaced / Concept
+label	Third / Accepted
+label	_id
+node	A	A	component	50	50
+node	B	B	component	60	60
+preamble-title	Front matter title
+size	1000	700
+stage	0	Spaced / Concept
+stage	1	_id
+stage	2	Third / Accepted
+type	wardley

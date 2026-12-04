@@ -170,8 +170,8 @@ public static class SvgSanitizer
 			}
 		}
 
-		// An image is an empty element, and title and desc hold only text, whatever their children would be alone.
-		foreach (var element in root.DescendantsAndSelf().FindAll(e => e.LocalName is "image" or "title" or "desc"))
+		// An image is an empty element, and title, desc and metadata hold only text, whatever their children would be alone.
+		foreach (var element in root.DescendantsAndSelf().FindAll(e => e.LocalName is "image" or "title" or "desc" or "metadata"))
 		{
 			var image = element.LocalName == "image";
 			foreach (var child in element.Children.FindAll(n => image || !n.IsText))

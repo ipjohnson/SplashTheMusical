@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b30bfadecd27e223
+accept	no
+# error Component "A" visibility must be between 0-1 (decimal) or 0-100 (percentage). Received: 150

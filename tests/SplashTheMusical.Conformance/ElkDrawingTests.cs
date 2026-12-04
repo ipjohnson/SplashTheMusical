@@ -4,7 +4,7 @@ using System.Globalization;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Every flowchart, state, class, ER, requirement and agentflow case with an ELK recording drawn through the ported output glue of
+/// Every flowchart, state, class, ER, requirement, agentflow and usecase case with an ELK recording drawn through the ported output glue of
 /// <c>render.ts</c>, <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>: from ELK's recorded result, which is the
 /// ceiling of the engine, and from the layered engine's result, as each type's module draws it. With
 /// <see cref="ElkDrawing.SvgFolderVariable"/> set it writes the SVGs for <c>raster.mjs</c>, and with
@@ -24,11 +24,13 @@ public class ElkDrawingTests
 		["er"] = 0.878,
 		["requirement"] = 0.894,
 		["agentflow"] = 0.989,
+		["usecase"] = 1,
 	};
 
 	/// <summary>
 	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout, at the step that put
-	/// the ports of crossed container borders into S5. Each only rises.
+	/// the ports of crossed container borders into S5, and for usecase at the step that drew it, before the engine reads
+	/// <c>elk.portAlignment.default</c>. Each only rises.
 	/// </summary>
 	private static readonly Dictionary<string, double> EngineL3Floors = new(StringComparer.Ordinal)
 	{
@@ -38,6 +40,7 @@ public class ElkDrawingTests
 		["er"] = 0.820,
 		["requirement"] = 0.838,
 		["agentflow"] = 0.927,
+		["usecase"] = 0.741,
 	};
 
 	/// <summary>The fewest recordings each type has.</summary>
@@ -49,6 +52,7 @@ public class ElkDrawingTests
 		["er"] = 350,
 		["requirement"] = 170,
 		["agentflow"] = 190,
+		["usecase"] = 110,
 	};
 
 	private static readonly ConcurrentDictionary<(string Type, bool Engine), Lazy<List<ElkDrawingOutcome>>> Drawn = new();
@@ -63,6 +67,7 @@ public class ElkDrawingTests
 	[Arguments("er")]
 	[Arguments("requirement")]
 	[Arguments("agentflow")]
+	[Arguments("usecase")]
 	public void EveryRecordingDrawsThroughTheGlue(string type)
 	{
 		var outcomes = Outcomes(type, engine: false);
@@ -80,6 +85,7 @@ public class ElkDrawingTests
 	[Arguments("er")]
 	[Arguments("requirement")]
 	[Arguments("agentflow")]
+	[Arguments("usecase")]
 	public void TheDrawingsReachTheL3Floor(string type)
 	{
 		var outcomes = Outcomes(type, engine: false);
@@ -95,6 +101,7 @@ public class ElkDrawingTests
 	[Arguments("er")]
 	[Arguments("requirement")]
 	[Arguments("agentflow")]
+	[Arguments("usecase")]
 	public void EveryRecordingDrawsWithTheEngine(string type)
 	{
 		var outcomes = Outcomes(type, engine: true);
@@ -112,6 +119,7 @@ public class ElkDrawingTests
 	[Arguments("er")]
 	[Arguments("requirement")]
 	[Arguments("agentflow")]
+	[Arguments("usecase")]
 	public void TheEngineDrawingsReachTheL3Floor(string type)
 	{
 		var outcomes = Outcomes(type, engine: true);

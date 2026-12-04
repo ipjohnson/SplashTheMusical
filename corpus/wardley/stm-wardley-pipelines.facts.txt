@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source df311f3fb2ea0e32
+accept	yes
+drawn	yes
+label	A
+label	B
+label	C D
+label	E
+label	F
+link	A_C D	A_B_E		none
+link	A_F	A_B_E		bidirectional
+node	A	A	component	50	50	0	5			yes
+node	A_B	B	pipeline-component	30	50	4	-6			yes
+node	A_B_E	E	pipeline-component	80	50
+node	A_C D	C D	pipeline-component	60	50
+node	A_F	F	pipeline-component	20	50
+pipeline	A	A_F
+pipeline	A_B	A_B_E
+trend	A_B	75	50
+type	wardley

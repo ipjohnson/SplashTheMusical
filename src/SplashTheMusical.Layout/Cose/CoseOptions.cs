@@ -71,9 +71,11 @@ internal sealed record CoseOptions
 	public bool Randomize { get; init; } = true;
 
 	/// <summary>
-	/// Whether the cooling takes <c>Math.pow</c> as Node 22's V8 computes it, <see cref="JsMath.Pow"/>, in which
-	/// <c>tools/oracle/cose-fixture.mjs</c> records its layouts. When it is false, the default, it takes the
-	/// platform's <c>pow</c>, which Chromium 157's V8 calls and the oracle's mermaid.js runs in.
+	/// Whether the layout takes <c>Math.pow</c>, <c>Math.sin</c> and <c>Math.cos</c> as Node 22's V8 computes them,
+	/// <see cref="JsMath.Pow"/>, <see cref="JsMath.Sin"/> and <see cref="JsMath.Cos"/>, in which
+	/// <c>tools/oracle/cose-fixture.mjs</c> records its layouts. When it is false, the default, the layout takes them as
+	/// Chromium 157's V8 computes them, where the oracle's mermaid.js runs: the platform's <c>pow</c>,
+	/// <see cref="JsMath.ChromiumSin"/> and <see cref="JsMath.ChromiumCos"/>.
 	/// </summary>
-	public bool NodePow { get; init; }
+	public bool NodeMath { get; init; }
 }

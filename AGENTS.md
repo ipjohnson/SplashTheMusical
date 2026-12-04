@@ -26,7 +26,7 @@ mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
-mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
+mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts, V8's Math.log and Math.pow and Chromium's Math.sin and Math.cos
 mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose, cytoscape-fcose's spectral layouts and layouts of the architecture graphs
 mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
@@ -440,7 +440,7 @@ holds the time. `LayeredBudgetTests` covers the rules, and the cost section of `
 
 `FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
 a module's layout data as `createGraphWithElements` does, with group labels unwrapped, and builds the `ElkGraph`
-mermaid.js gives ELK. The flowchart, state, class, ER, requirement and agentflow layouts give it through their
+mermaid.js gives ELK. The flowchart, state, class, ER, requirement, agentflow and usecase layouts give it through their
 `ElkInput` methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
 recording but the hand-drawn ones. `ElkInputTests` fails when a case differs that `Fixtures/elk-inputs.txt` does not
 list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
@@ -459,15 +459,15 @@ other name, and `elk` with a `config.elk` value outside the engine's scope, goes
 engine through `FlowchartElk.LayOut`, which builds the engine's `LayeredInput` from the `ElkGraph` with
 `FlowchartElk.EngineInput`. `FlowchartModule.Layout` chooses, with `elk` for `flowchart-elk`, and draws through
 `LayoutFromElk` or `LayoutWithDagre`. The `Run` of `StateLayoutStep`, `ClassLayoutStep`, `ErLayoutStep`,
-`RequirementLayoutStep` and `AgentflowLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
+`RequirementLayoutStep`, `AgentflowLayoutStep` and `UsecaseLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
 give one. A test that reads `DagreInputs` calls `LayoutWithDagre` or sets `layout: dagre`, as
 `StmFactsProvider.OracleDagreSite` and `tests/SplashTheMusical.Tests/Diagrams/DagreSite.cs` do. `LayeredEngine.Run`
 takes the render's `LayoutCheck`, which its stages tick through `LayeredScratch.Check`, so the token and the deadline
 stop it. `GraphLayoutChoiceTests` covers the choice. `FlowchartRenderer` draws an edge's terminal labels, such as a class
 relation's cardinalities, as `g.edgeTerminals`, at the centre the ELK output gives or by `calcTerminalLabelPosition`'s
 port, `FlowchartDagre.TerminalLabelPosition`.
-`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER, requirement and
-agentflow recording through `ElkDrawing`, from ELK's recorded result and from the engine's layout as the type's module draws it,
+`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER, requirement, agentflow
+and usecase recording through `ElkDrawing`, from ELK's recorded result and from the engine's layout as the type's module draws it,
 compares L0 to L3 with the oracle's, and fails below the share each type reached. With `STM_ELK_SVG_DIR` it writes the
 SVGs to its `recorded` and `engine` subfolders, which `node tools/oracle/raster.mjs` scores at L4 with
 `STM_RASTER_CASES` set to the recordings, and with `STM_ELK_DRAWING_REPORT` each case's differences to that file with
@@ -524,6 +524,16 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
+The stylesheet output draws the animation of a module that implements `IAnimatedRenderer`, the flowchart and the
+sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` builds it after the layout, only when
+`SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block
+are unchanged. It gives each element a track names a class `stm-anim-N`, which the renderer puts on a `g` around each
+part it draws, one scoped `@keyframes` rule per element and property, named `<svg id>-stm-anim-<k>`, a dot and a
+highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path, a reduced-motion rule, and the
+JSON of the root's `metadata` element. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
+`offset-distance`, `transform-box`, `transform-origin`, `translate` and `scale` declarations, which neither a theme nor
+the source can give. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
+
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
 the text nodes: the circles of each set and the text centre of each area. Nelder–Mead carries a difference in the last
@@ -549,16 +559,20 @@ node's centre. `CoseGraph.cs` holds layout-base's graph model with its compound 
 functions and `CoseTiling` cose-base's tiling of nodes without edges, whose groups go in JavaScript's key order of
 their ids through `JsObject`. A `CoseRandom` holds layout-base's `RandomSeed.seed`, which a layout moves on and mermaid
 never resets, and the stand-in for `Math.random`, which cose-base calls when it puts back a pruned tree node. The
-arithmetic keeps the JavaScript's order, and `Math.sin`, `Math.cos` and `Math.log` go through `JsMath`. The cooling's
-`Math.pow` is .NET's `Math.Pow`, the platform's `pow` that Chromium 157's V8 calls, or with `CoseOptions.NodePow`
-`JsMath.Pow`, Node 22's V8, which keeps V8's change to fdlibm's last step. `CoseBilkentLayout.Execute` is mermaid's
+arithmetic keeps the JavaScript's order, and `Math.log` goes through `JsMath`. `Math.sin`, `Math.cos` and the
+cooling's `Math.pow` are Chromium 157's V8's, where the oracle's mermaid.js runs: `JsMath.ChromiumSin` and
+`JsMath.ChromiumCos`, which give the correctly rounded result as Chromium's libm functions do, and .NET's `Math.Pow`,
+the platform's `pow` Chromium calls. With `CoseOptions.NodeMath` they are Node 22's V8's: fdlibm's `JsMath.Sin` and
+`JsMath.Cos`, and `JsMath.Pow`, which keeps V8's change to fdlibm's last step. The two round some sines and cosines
+apart, and the spring embedder grows that last bit into a different layout. `CoseBilkentLayout.Execute` is mermaid's
 glue: it builds the graph from the layout data's nodes and edges by id and gives each node's position and each straight
 edge's start, middle and end on cytoscape's default 30 by 30 ellipse, and refuses parallel edges and loops, which
 cytoscape draws as curves. `mise run cose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Cose` with
 `tools/oracle/cose-fixture.mjs`, which runs cytoscape-cose-bilkent headless in Node as mermaid configures it, on
 graphs with and without compound nodes and tiled groups. `CoseLayoutTests` holds every position to it within 0.01,
 with the seed each layout ends on and its `Math.random` calls, and holds a tree of 1,000 nodes to the render deadline.
-`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits. The oracle records each mindmap's layout in
+`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits, and `JsMathChromiumTrigTests` holds
+`JsMath.ChromiumSin` and `JsMath.ChromiumCos` to the bits of the oracle's Chromium. The oracle records each mindmap's layout in
 `<name>.cose.txt`, and `CoseReplayTests` in `tests/SplashTheMusical.Conformance` holds every node position and edge
 point to it within 0.01. `MindmapLayoutStep` in `src/SplashTheMusical/Diagrams/Mindmap` lays a mindmap out with it
 unless the site config or the document sets `layout`, measuring each node with the shape library and rounding its size

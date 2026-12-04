@@ -4,7 +4,7 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// The ELK input against mermaid.js: the graph <see cref="Diagrams.Flowchart.FlowchartElk"/> builds for each
-/// flowchart, state, class, ER, requirement and agentflow case against the input lines of its <c>.elk.txt</c> recording, as
+/// flowchart, state, class, ER, requirement, agentflow and usecase case against the input lines of its <c>.elk.txt</c> recording, as
 /// <see cref="ElkInputComparer"/> compares them. The cases that still differ are listed in
 /// <c>Fixtures/elk-inputs.txt</c> under the issue that tracks them. When <c>STM_DIFF_FILE</c> is set, every difference
 /// of every case is written to that file.
@@ -23,6 +23,7 @@ public class ElkInputTests
 		["er"] = 0.95,
 		["requirement"] = 0.95,
 		["agentflow"] = 0.95,
+		["usecase"] = 0.95,
 	};
 
 	internal static readonly Lazy<List<ElkInputOutcome>> Outcomes = new(() => ElkInputComparer.Run(CorpusCheck.CorpusRoot));

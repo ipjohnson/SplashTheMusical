@@ -1,4 +1,4 @@
-# The flowchart, state, class, ER, requirement and agentflow cases whose ELK input differs from the input mermaid.js gave ELK, in
+# The flowchart, state, class, ER, requirement, agentflow and usecase cases whose ELK input differs from the input mermaid.js gave ELK, in
 # corpus/<type>/*.elk.txt, as ElkInputComparer compares them. ElkInputTests fails when another case differs and when a
 # listed case no longer does. A line without a leading '#' and without a space is a case under the issue line above it.
 # Hand-drawn cases are not compared.

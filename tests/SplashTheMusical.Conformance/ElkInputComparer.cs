@@ -7,6 +7,7 @@ using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Usecase;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Text;
 
@@ -32,7 +33,7 @@ internal static class ElkInputComparer
 	public const double Tolerance = 0.01;
 
 	/// <summary>The types whose modules build the ELK input.</summary>
-	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow"];
+	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow", "usecase"];
 
 	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 
@@ -138,6 +139,7 @@ internal static class ElkInputComparer
 			ErDocument er => ErLayoutStep.ElkInput(er, context),
 			RequirementDocument requirement => RequirementLayoutStep.ElkInput(requirement, context),
 			AgentflowDocument agentflow => AgentflowLayoutStep.ElkInput(agentflow, context),
+			UsecaseDocument usecase => UsecaseLayoutStep.ElkInput(usecase, context),
 			_ => null,
 		};
 	}

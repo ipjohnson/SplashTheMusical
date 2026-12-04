@@ -408,8 +408,8 @@ internal sealed class CoseLayout
 	{
 		const double min = -InitialWorldBoundary;
 		const double max = InitialWorldBoundary;
-		node.X = WorldCenterX + (_random.NextDouble() * (max - min)) + min;
-		node.Y = WorldCenterY + (_random.NextDouble() * (max - min)) + min;
+		node.X = WorldCenterX + (_random.NextDouble(_options.NodeMath) * (max - min)) + min;
+		node.Y = WorldCenterY + (_random.NextDouble(_options.NodeMath) * (max - min)) + min;
 	}
 
 	// Layout.getFlatForest: the trees of the graph in breadth-first order, or none when a component has a cycle.
@@ -513,7 +513,7 @@ internal sealed class CoseLayout
 			var centerNode = FindCenterOfTree(tree);
 			startX = currentX;
 			startY = currentY;
-			point = RadialLayout(tree, centerNode, startX, startY);
+			point = RadialLayout(tree, centerNode, startX, startY, _options.NodeMath);
 			if (point.Y > height)
 			{
 				height = Math.Floor(point.Y);
@@ -543,10 +543,10 @@ internal sealed class CoseLayout
 	}
 
 	// CoSELayout.radialLayout: returns the bottom right corner of the tree once its top left is at the starting point.
-	private static (double X, double Y) RadialLayout(List<CoseNode> tree, CoseNode centerNode, double startX, double startY)
+	private static (double X, double Y) RadialLayout(List<CoseNode> tree, CoseNode centerNode, double startX, double startY, bool nodeMath)
 	{
 		var radialSeparation = Math.Max(MaxDiagonalInTree(tree), DefaultRadialSeparation);
-		BranchRadialLayout(centerNode, null, 0, 359, 0, radialSeparation);
+		BranchRadialLayout(centerNode, null, 0, 359, 0, radialSeparation, nodeMath);
 
 		double left = int.MaxValue;
 		double right = -int.MaxValue;
@@ -602,7 +602,7 @@ internal sealed class CoseLayout
 
 	// CoSELayout.branchRadialLayout: the node at the middle of its angle range, its children sharing the range a ring
 	// further out, starting after the edge to the parent.
-	private static void BranchRadialLayout(CoseNode node, CoseNode? parentOfNode, double startAngle, double endAngle, double distance, double radialSeparation)
+	private static void BranchRadialLayout(CoseNode node, CoseNode? parentOfNode, double startAngle, double endAngle, double distance, double radialSeparation, bool nodeMath)
 	{
 		var halfInterval = ((endAngle - startAngle) + 1) / 2;
 		if (halfInterval < 0)
@@ -612,7 +612,7 @@ internal sealed class CoseLayout
 
 		var nodeAngle = (halfInterval + startAngle) % 360;
 		var teta = (nodeAngle * CoseGeometry.TwoPi) / 360;
-		node.SetCenter(distance * JsMath.Cos(teta), distance * JsMath.Sin(teta));
+		node.SetCenter(distance * (nodeMath ? JsMath.Cos(teta) : JsMath.ChromiumCos(teta)), distance * (nodeMath ? JsMath.Sin(teta) : JsMath.ChromiumSin(teta)));
 
 		var neighborEdges = new List<CoseEdge>(node.Edges);
 		var childCount = neighborEdges.Count;
@@ -645,7 +645,7 @@ internal sealed class CoseLayout
 
 			var childStartAngle = (startAngle + branchCount * stepAngle) % 360;
 			var childEndAngle = (childStartAngle + stepAngle) % 360;
-			BranchRadialLayout(currentNeighbor, node, childStartAngle, childEndAngle, distance + radialSeparation, radialSeparation);
+			BranchRadialLayout(currentNeighbor, node, childStartAngle, childEndAngle, distance + radialSeparation, radialSeparation, nodeMath);
 			branchCount++;
 		}
 	}
@@ -885,7 +885,7 @@ internal sealed class CoseLayout
 			}
 
 			var exponent = JsMath.Log(100 * (_initialCoolingFactor - _finalTemperature)) / JsMath.Log(_maxCoolingCycle);
-			var power = _options.NodePow ? JsMath.Pow(_coolingCycle, exponent) : Math.Pow(_coolingCycle, exponent);
+			var power = _options.NodeMath ? JsMath.Pow(_coolingCycle, exponent) : Math.Pow(_coolingCycle, exponent);
 			_coolingFactor = Math.Max(_initialCoolingFactor - power / 100 * _coolingAdjuster, _finalTemperature);
 		}
 

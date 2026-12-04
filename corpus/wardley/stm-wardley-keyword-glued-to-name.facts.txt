@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b562bef1f7c3914e
+accept	yes
+drawn	yes
+label	Tea
+label	age
+link	age	Tea		none
+node	Tea	Tea	component	40	60
+node	age	age	anchor	50	90
+type	wardley
