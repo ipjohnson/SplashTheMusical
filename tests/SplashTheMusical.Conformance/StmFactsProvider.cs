@@ -237,6 +237,8 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		else if (document is RadarDocument radar)
 		{
 			RadarFacts.Add(facts, radar, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = RadarFacts.Boxes(boxes, radar, new RadarModule().Layout(radar, context), config, TextMeasurer.Default);
 		}
 		else
 		{
@@ -608,6 +610,9 @@ public sealed partial class StmFactsProvider : IFactsProvider
 					{
 						case "defs" or "marker" or "style" or "title" or "desc":
 							hidden += isEmpty ? 0 : 1;
+							break;
+						// A polygon or polyline without points has no box, as radar's graticule without axes.
+						case "polygon" or "polyline" when hidden == 0 && string.IsNullOrWhiteSpace(reader.GetAttribute("points")):
 							break;
 						case "rect" or "circle" or "ellipse" or "polygon" or "polyline" or "line" or "path" or "image" when hidden == 0:
 							return true;

@@ -2021,7 +2021,6 @@ public enum RadarGraticule : int
   Circle = 0
   Polygon = 1
 public sealed class RadarLayout : DiagramLayout
-  public RadarLayout()
 public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
   public RadarModule()
   public override RadarDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
