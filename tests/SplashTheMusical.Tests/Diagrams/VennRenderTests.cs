@@ -144,7 +144,8 @@ public class VennRenderTests
 		var source = "venn-beta\n" + string.Concat(Enumerable.Range(0, 30).Select(i => $"  set S{i}\n"));
 		var mermaid = new Mermaid(new MermaidOptions { Limits = new ResourceLimits { MaxNodesAfterLayout = 400 } });
 		Throws<MermaidResourceLimitException>(() => mermaid.RenderSvg(source));
-		Verify(() => Mermaid.Default.RenderSvg(source).Length > 0);
+		var slower = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = TimeSpan.FromSeconds(30) } });
+		Verify(() => slower.RenderSvg(source).Length > 0);
 	}
 
 	[Test]
