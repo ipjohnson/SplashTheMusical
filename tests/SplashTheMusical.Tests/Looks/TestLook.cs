@@ -74,6 +74,14 @@ public sealed class TestLook : IDiagramLook
 				["primaryColor"] = MermaidValue.FromString(PrimaryColor),
 				["primaryBorderColor"] = MermaidValue.FromString(PrimaryBorderColor),
 				["lineColor"] = MermaidValue.FromString(LineColor),
+				["packet"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+				{
+					["blockFillColor"] = MermaidValue.FromString(PrimaryColor),
+					["blockStrokeColor"] = MermaidValue.FromString(PrimaryBorderColor),
+				}),
+
+				// The base theme gives the architecture diagram fixed colours that no other variable changes.
+				["archGroupBorderColor"] = MermaidValue.FromString(PrimaryColor),
 			};
 			if (overrides is { Kind: MermaidValueKind.Mapping })
 			{

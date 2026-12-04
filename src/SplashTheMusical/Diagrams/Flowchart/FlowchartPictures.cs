@@ -79,7 +79,7 @@ internal sealed class FlowchartPictures(DiagramRenderContext context)
 	}
 
 	/// <summary>Writes a sanitized element, with its ids and references prefixed so that two icons cannot share an id.</summary>
-	private static void WriteContent(SvgWriter svg, IconElement element, string idPrefix)
+	internal static void WriteContent(SvgWriter svg, IconElement element, string idPrefix)
 	{
 		if (element.Name is null)
 		{

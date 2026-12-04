@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 970ddb723bedfdb5
+accept	yes
+config	flowchart.look	"classic"
+config	flowchart.stepDuration	2
+config	flowchart.stepNumbers	true
+config	flowchart.theme	"default"
+config	layout	"dagre"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	yes
+edge	B	D	none	arrow	solid	no
+edge	C	E	none	arrow	solid
+edge	D	A	none	arrow	solid
+edge-step-badge	e1	1	9	#333333	1	white	11	middle	central	none
+edge-step-badge	e2	2	9	#e33	2	#131300	11	middle	central	none
+edge-step-badge	e3	2	9	#333333	2	white	11	middle	central	none
+edge-step-badge	e4	3	9	#333333	3	white	11	middle	central	none
+edge-step-dot	e1	1	4	#333333	none	parked	0s;self.end+4s	2s	remove	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-dot	e2	2	4	#e33	none	parked	2s;self.end+4s	2s	remove	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-dot	e3	2	4	#333333	none	parked	2s;self.end+4s	2s	remove	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-dot	e4	3	4	#333333	none	parked	4s;self.end+4s	2s	remove	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-highlight	e1	1	#333333	4	0.6	round	none	parked	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-highlight	e2	2	#e33	4	0.6	round	none	parked	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-highlight	e3	2	#333333	4	0.6	round	none	parked	on-edge	transform scale 1;1 2s self.begin remove
+edge-step-highlight	e4	3	#333333	4	0.6	round	none	parked	on-edge	transform scale 1;1 2s self.begin remove
+media-rule	(prefers-reduced-motion: reduce)	.edge-step-dot, .edge-step-highlight	display: none;
+node	A	Start	rect
+node	B	Check	diam
+node	C	Done	rect
+node	D	Retry	rect
+node	E	Archive	rect
+preamble-config	flowchart.stepDuration	2
+preamble-config	flowchart.stepNumbers	true
+preamble-config	layout	"dagre"
+preamble-config	look	"classic"
+preamble-config	theme	"default"
+type	flowchart-v2

@@ -1,0 +1,20 @@
+---
+config:
+  layout: dagre
+  look: classic
+  theme: default
+  flowchart:
+    stepNumbers: true
+    stepDuration: 2
+---
+flowchart TD
+  A[Start] e1@--> B{Check}
+  B e2@-->|yes| C[Done]
+  B e3@-->|no| D[Retry]
+  D e4@--> A
+  C e5@--> E[Archive]
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 2 }
+  e4@{ step: 3 }
+  linkStyle 1 stroke:#e33,stroke-width:2px

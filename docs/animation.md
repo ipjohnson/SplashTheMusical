@@ -1,7 +1,8 @@
 # Animated diagrams
 
-The design for ipjohnson/SplashTheMusical#414. The model of the advanced syntax is built: `MermaidDocument.Animation`,
-read by `AnimationReader` in `src/SplashTheMusical/Animations`. The basic syntax and the outputs are not. Its [reversible decisions](#reversible-decisions)
+The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
+and so is the model of the advanced syntax: `MermaidDocument.Animation`, read by `AnimationReader` in
+`src/SplashTheMusical/Animations`. The basic syntax and the outputs are not. Its [reversible decisions](#reversible-decisions)
 were taken without a user of the feature to ask, and each says what reversing it costs.
 
 An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
@@ -65,19 +66,28 @@ Mermaid has. Nodes, sequence diagrams and the other types have none.
 | Source | What mermaid.js draws |
 |---|---|
 | `e1@{ animate: true }`, `e1@{ animation: fast }` or `slow` | The class `edge-animation-fast` or `edge-animation-slow` on the edge path, which the stylesheet animates with `@keyframes dash` (`edges.js`, lines 901 to 963 at the tag) |
-| A `classDef` with an `animation` declaration, as in `corpus/flowchart/docs-flowchart-089.mmd` | The declaration in the class's rule |
+| A `classDef` with an `animation` declaration, as in `corpus/flowchart/docs-flowchart-089.mmd` | The declaration in the class's rule, and in the `style` of each edge of the class |
 | `e1@{ step: 1 }`, with `flowchart.stepDuration` and `flowchart.stepNumbers` | A dot moved along the edge with SMIL's `animateMotion`, a highlight while it moves, an optional badge with the number, and a `prefers-reduced-motion` rule (`rendering-util/rendering-elements/edgeStepAnimation.ts`) |
 
-STM parses and writes all three. `FlowchartParser.ApplyEdgeData` reads them into `FlowchartDocument`, and
-`FlowchartWriter` writes them back. STM draws none of them:
+STM parses, writes and draws all three, as the rollout's first step made it:
 
-- The edge path has no `edge-animation-*` class, so the `@keyframes dash` rules `MermaidStylesheet.Before` writes
-  match nothing.
-- `CssDeclaration` treats `animation` as a property only a theme sets, so the `classDef` loses it.
-- No renderer reads `FlowchartEdge.Step`, and `SvgValues` has no `animateMotion` or `animateTransform`.
+- `FlowchartData` gives an edge its `AnimationClass` and its `FlowEdgeStep`, and `FlowchartDagre.InsertEdge` puts the
+  class on the path and the step's timing and colour on the edge's drawing.
+- `CssDeclaration.FromSource` takes `animation` only as the name of one of the stylesheet's own `@keyframes`,
+  `MermaidStylesheet.KeyframeNames`, with at most a duration, a timing keyword and an iteration count. It writes the
+  longhands in Chromium's order, so no text of the source reaches the stylesheet.
+- `FlowchartRenderer` writes each step edge's highlight and dot after its path, and the badges of a `g.root` in a
+  `g.edge-step-badges` after its nodes. `FlowchartStepBadges` places the badges as `chooseBadgePosition` does, sampling
+  the drawn path with `PathSampler` where mermaid.js calls `getTotalLength`. The reduced-motion rule is a
+  `CssReducedMotionRule` of the stylesheet, because the SVG writer writes one `style` element.
+- `SvgValues` takes `animateMotion` and `animateTransform`, and `attributeName` only with the value `transform`.
+- The attribute output plays nothing. It leaves out the dots and highlights, which the still diagram parks at
+  `scale(0)`, and keeps the badges.
 
-The corpus does not catch this. L4 rasterizes one frame, and mermaid.js parks the step dots at `scale(0)` until they
-move. The facts record no animation. Parity for these three is its own [rollout](#rollout) step.
+The facts record the animation: each edge path's `edge-animation-*` classes, the animation the path plays and the one
+each `classDef` rule gives, each step edge's dot and highlight with their SMIL timing, the reduced-motion rule, and each
+badge, with its box. `EdgeAnimationTests` in `tests/SplashTheMusical.Conformance` holds the cases that use them and
+fails on a drawing that animates otherwise.
 
 This design reads mermaid's three as basic actions: `step: N` is a `travel` in step `N`, and `animate` or `animation`
 is a `flow` for the whole cycle. The stylesheet output keeps drawing them as mermaid.js does, playing on load, because

@@ -16,6 +16,10 @@ internal static class MermaidStylesheet
 {
 	private const string DropShadow = "url(#drop-shadow)";
 
+	/// <summary>The names of the <c>@keyframes</c> rules <see cref="Before"/> writes, the only ones a source's <c>animation</c> may name.</summary>
+	public static readonly System.Collections.Frozen.FrozenSet<string> KeyframeNames =
+		System.Collections.Frozen.FrozenSet.Create(StringComparer.Ordinal, "edge-animation-frame", "dash");
+
 	/// <param name="config">The resolved config, whose <see cref="MermaidConfig.ThemeVariables"/> fill the templates.</param>
 	/// <param name="diagramRules">The rules of the diagram type's own <c>styles</c> function.</param>
 	/// <param name="classes">The classes the diagram defines.</param>

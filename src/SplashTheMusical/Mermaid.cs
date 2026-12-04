@@ -17,6 +17,7 @@ using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
+using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
@@ -40,7 +41,7 @@ namespace SplashTheMusical;
 /// holds no state that a call changes besides its <see cref="IMermaidStyleCache"/> and its <see cref="MermaidBufferPool"/>,
 /// which serve many threads at once, so one instance serves any number of threads.
 /// </summary>
-public sealed class Mermaid : IMermaid
+public sealed partial class Mermaid : IMermaid
 {
 	private const string DefaultSvgId = "mermaid";
 
@@ -129,8 +130,13 @@ public sealed class Mermaid : IMermaid
 	public static IReadOnlyList<IDiagramLook> CoreLooks { get; } = new ReadOnlyCollection<IDiagramLook>([MermaidJsLook.Default, .. StmLook.All]);
 
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
-	/// <remarks>One module per line, so types added in parallel do not change the same line.</remarks>
-	public static IReadOnlyList<IDiagramModule> CoreModules { get; } = new ReadOnlyCollection<IDiagramModule>(
+	public static IReadOnlyList<IDiagramModule> CoreModules { get; } = BuildCoreModules();
+
+	// A type without a module here adds it in Diagrams/<Type>/Mermaid.<Type>.cs, which implements its Add hook, so types
+	// added in parallel do not change this file.
+	private static ReadOnlyCollection<IDiagramModule> BuildCoreModules()
+	{
+		List<IDiagramModule> modules =
 		[
 			new InfoModule(),
 			new FlowchartModule(FlowchartModule.FlowchartV2),
@@ -154,7 +160,46 @@ public sealed class Mermaid : IMermaid
 			new PacketModule(),
 			new ArchitectureModule(),
 			new VennModule(),
-		]);
+			new RadarModule(),
+		];
+		AddJourney(modules);
+		AddTimeline(modules);
+		AddKanban(modules);
+		AddTreeView(modules);
+		AddUsecase(modules);
+		AddAgentflow(modules);
+		AddGit(modules);
+		AddIshikawa(modules);
+		AddRailroad(modules);
+		AddWardley(modules);
+		AddCynefin(modules);
+		AddEventModeling(modules);
+		return modules.AsReadOnly();
+	}
+
+	static partial void AddJourney(List<IDiagramModule> modules);
+
+	static partial void AddTimeline(List<IDiagramModule> modules);
+
+	static partial void AddKanban(List<IDiagramModule> modules);
+
+	static partial void AddTreeView(List<IDiagramModule> modules);
+
+	static partial void AddUsecase(List<IDiagramModule> modules);
+
+	static partial void AddAgentflow(List<IDiagramModule> modules);
+
+	static partial void AddGit(List<IDiagramModule> modules);
+
+	static partial void AddIshikawa(List<IDiagramModule> modules);
+
+	static partial void AddRailroad(List<IDiagramModule> modules);
+
+	static partial void AddWardley(List<IDiagramModule> modules);
+
+	static partial void AddCynefin(List<IDiagramModule> modules);
+
+	static partial void AddEventModeling(List<IDiagramModule> modules);
 
 	/// <summary>
 	/// An instance with the default options, <see cref="CoreModules"/>, the default extension points and a

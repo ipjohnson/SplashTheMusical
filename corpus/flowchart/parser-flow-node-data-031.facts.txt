@@ -9,6 +9,13 @@ edge	A	B	none	arrow	solid
 edge	B	C	none	arrow	solid
 edge	B	D	none	arrow	solid
 edge	C	E	none	arrow	solid
+edge-step-dot	e1	1	4	#000000	none	parked	0s;self.end+1s	1s	remove	on-edge	transform scale 1;1 1s self.begin remove
+edge-step-dot	e2	2	4	#000000	none	parked	1s;self.end+1s	1s	remove	on-edge	transform scale 1;1 1s self.begin remove
+edge-step-dot	e3	2	4	#000000	none	parked	1s;self.end+1s	1s	remove	on-edge	transform scale 1;1 1s self.begin remove
+edge-step-highlight	e1	1	#000000	4	0.6	round	none	parked	on-edge	transform scale 1;1 1s self.begin remove
+edge-step-highlight	e2	2	#000000	4	0.6	round	none	parked	on-edge	transform scale 1;1 1s self.begin remove
+edge-step-highlight	e3	2	#000000	4	0.6	round	none	parked	on-edge	transform scale 1;1 1s self.begin remove
+media-rule	(prefers-reduced-motion: reduce)	.edge-step-dot, .edge-step-highlight	display: none;
 node	A	A	rect
 node	B	B	rect
 node	C	C	rect

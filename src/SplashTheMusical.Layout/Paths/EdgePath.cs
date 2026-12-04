@@ -18,6 +18,24 @@ internal static class EdgePath
 		return text.ToString();
 	}
 
+	/// <summary>
+	/// <c>insertEdge</c>'s <c>lineData</c>: the points without a NaN y, with the right-angle corners rounded unless the
+	/// curve is rounded, before the marker offsets.
+	/// </summary>
+	public static List<PathPoint> LineData(ReadOnlySpan<PathPoint> points, Curve curve)
+	{
+		var lineData = new List<PathPoint>(points.Length);
+		foreach (var point in points)
+		{
+			if (!double.IsNaN(point.Y))
+			{
+				lineData.Add(point);
+			}
+		}
+
+		return curve == Curve.Rounded ? lineData : FixCorners(lineData);
+	}
+
 	public static void Write(ReadOnlySpan<PathPoint> points, Curve curve, string? arrowTypeStart, string? arrowTypeEnd, StringBuilder text)
 	{
 		var lineData = new List<PathPoint>(points.Length);

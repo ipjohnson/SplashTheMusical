@@ -209,6 +209,13 @@ public sealed class StmLook : IDiagramLook, ILookRules
 		Set("relationLabelColor", p.Text);
 		Set("personBkg", p.Node.Fill);
 		Set("personBorder", p.Node.Stroke);
+		variables["packet"] = Mapping(
+			("startByteColor", MermaidValue.FromString(p.Text)),
+			("endByteColor", MermaidValue.FromString(p.Text)),
+			("labelColor", MermaidValue.FromString(p.NodeText)),
+			("titleColor", MermaidValue.FromString(p.Text)),
+			("blockStrokeColor", MermaidValue.FromString(p.Node.Stroke)),
+			("blockFillColor", MermaidValue.FromString(p.Node.Fill)));
 		return variables;
 	}
 

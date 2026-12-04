@@ -2,15 +2,35 @@ using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Cose;
 
-/// <summary>A node of a cose-bilkent layout's input: its size and the centre it starts at.</summary>
-internal readonly record struct CoseInputNode(double Width, double Height, double X = 0, double Y = 0);
+/// <summary>
+/// A node of a cose-bilkent layout's input: its size and the centre it starts at, as cytoscape's <c>position</c> and
+/// <c>layoutDimensions</c> give them.
+/// </summary>
+internal readonly record struct CoseInputNode(double Width, double Height, double X = 0, double Y = 0)
+{
+	/// <summary>The index of the compound node that holds the node, cytoscape's <c>parent</c>, or -1 for none.</summary>
+	public int Parent { get; init; } = -1;
+
+	/// <summary>
+	/// <c>parseInt</c> of the node's <c>padding</c> style, which a compound node's children keep from its border and
+	/// which tiling adds around its members. cytoscape's default style gives a compound node 10 and any other node 0.
+	/// </summary>
+	public double Padding { get; init; }
+
+	/// <summary>
+	/// The node's cytoscape id, or <c>null</c> for its index as text. Tiling keys its groups by the ids of their
+	/// compound nodes, so the ids decide the order of the groups as JavaScript's key order does.
+	/// </summary>
+	public string? Id { get; init; }
+}
 
 /// <summary>
 /// cytoscape-cose-bilkent 4.1.0's <c>run</c> with cose-base 1.0.3's <c>CoSELayout</c> and layout-base 1.0.2's
-/// <c>Layout</c> and <c>FDLayout</c>, on a graph without compound nodes: the radial start of a forest, the random start
-/// and tree reduction of any other graph, and the spring embedder, with the cooling and the grid of the FR variant. It
-/// gives the centre of each node where cytoscape puts it once the layout ends. The arithmetic follows the JavaScript's
-/// order, and <c>Math.sin</c>, <c>Math.cos</c>, <c>Math.log</c> and <c>Math.pow</c> go through <see cref="JsMath"/>.
+/// <c>Layout</c> and <c>FDLayout</c>: the nesting of compound nodes, the tiling of nodes without edges and of compound
+/// nodes whose members have none, the radial start of a forest, the random start and tree reduction of any other graph,
+/// and the spring embedder, with the cooling and the grid of the FR variant. It gives the centre of each node where
+/// cytoscape puts it once the layout ends. The arithmetic follows the JavaScript's order, and <c>Math.sin</c>,
+/// <c>Math.cos</c>, <c>Math.log</c> and <c>Math.pow</c> go through <see cref="JsMath"/>.
 /// </summary>
 internal sealed class CoseLayout
 {
@@ -42,6 +62,15 @@ internal sealed class CoseLayout
 	private readonly LayoutCheck _check;
 	private readonly CoseGraphManager _graphManager = new();
 	private readonly double[] _clip = new double[4];
+	private CoseTiling? _tiling;
+	// Marks of the nodes a surrounding update has processed, and of those in the current node's surrounding, in place
+	// of calculateRepulsionForceOfANode's sets.
+	private int _processedMark;
+	private int _surroundingMark;
+
+	// AllNodes as an array, which the force loops index without a call in a build the JIT does not optimize.
+	private CoseNode[] _nodeArray = [];
+	private List<CoseNode>? _nodeArraySource;
 
 	// The constants getUserOptions sets from the options.
 	private readonly double _defaultEdgeLength;
@@ -67,8 +96,11 @@ internal sealed class CoseLayout
 	private double _totalDisplacementThreshold;
 	private double _repulsionRange;
 
-	// The FR grid: cells of nodes, column by column.
-	private List<CoseNode>[] _cells = [];
+	// The FR grid: cells of nodes, column by column, made on first use. Only the cells in _usedCells hold nodes, so a
+	// grid update clears those and not every cell of a wide layout.
+	private static readonly List<CoseNode> EmptyCell = [];
+	private List<CoseNode>?[] _cells = [];
+	private readonly List<int> _usedCells = [];
 	private int _gridColumns;
 	private int _gridRows;
 
@@ -109,12 +141,14 @@ internal sealed class CoseLayout
 	/// <summary>
 	/// Lays out <paramref name="nodes"/> joined by <paramref name="edges"/>, index pairs into the nodes, and returns
 	/// each node's centre. An edge from a node to itself, or between two nodes an earlier edge already joins in either
-	/// direction, is left out, as cytoscape-cose-bilkent leaves it out.
+	/// direction, is left out, as cytoscape-cose-bilkent leaves it out. The centre of a compound node is that of the box
+	/// the layout gives it. cytoscape gives a compound node no position of its own, and draws it around its children.
 	/// </summary>
 	/// <param name="random">The random sources, which the layout moves on.</param>
 	/// <param name="check">Stops the layout part way, or <c>null</c> for no check.</param>
-	/// <exception cref="NotSupportedException">
-	/// <see cref="CoseOptions.Tile"/> is on and two or more nodes have no edges, which cose-base tiles in a compound node.
+	/// <exception cref="ArgumentException">A node's <see cref="CoseInputNode.Parent"/> is not a node, or is the node or one of its children.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// cose-base's tiling fails, as it does when every row of a group it tiles has no width.
 	/// </exception>
 	public static (double X, double Y)[] Run(
 		IReadOnlyList<CoseInputNode> nodes,
@@ -143,19 +177,52 @@ internal sealed class CoseLayout
 	/// <summary><c>Transform.inverseTransformX</c> with extents of 1.</summary>
 	public static double InverseTransform(double value, double worldOrg, double deviceOrg) => worldOrg + ((value - deviceOrg) * 1.0 / 1.0);
 
-	// cytoscape-cose-bilkent's processChildrenList: each node's box from its centre and size.
+	// cytoscape-cose-bilkent's getTopMostNodes and processChildrenList: the nodes without a parent in the root graph,
+	// and the children of each compound node in a graph of their own, added depth first, each in input order.
 	private CoseNode[] AddNodes(IReadOnlyList<CoseInputNode> nodes)
 	{
-		var lNodes = new CoseNode[nodes.Count];
+		var children = new List<int>?[nodes.Count];
+		var topMost = new List<int>();
 		for (var i = 0; i < nodes.Count; i++)
 		{
+			var parent = nodes[i].Parent;
+			if (parent == -1)
+			{
+				topMost.Add(i);
+				continue;
+			}
+
+			if (parent < 0 || parent >= nodes.Count)
+			{
+				throw new ArgumentException($"Node {i} has parent {parent}, which is not a node.", nameof(nodes));
+			}
+
+			(children[parent] ??= []).Add(i);
+		}
+
+		var lNodes = new CoseNode[nodes.Count];
+		AddChildren(_graphManager.Root, topMost, nodes, children, lNodes);
+		var missing = Array.IndexOf(lNodes, null);
+		if (missing >= 0)
+		{
+			throw new ArgumentException($"Node {missing} is its own ancestor.", nameof(nodes));
+		}
+
+		return lNodes;
+	}
+
+	private void AddChildren(CoseGraph graph, List<int> members, IReadOnlyList<CoseInputNode> nodes, List<int>?[] children, CoseNode[] lNodes)
+	{
+		foreach (var i in members)
+		{
 			var input = nodes[i];
-			var node = new CoseNode(i)
+			var node = new CoseNode(i, input.Id ?? i.ToString(System.Globalization.CultureInfo.InvariantCulture))
 			{
 				X = input.X - input.Width / 2,
 				Y = input.Y - input.Height / 2,
 				Width = input.Width,
 				Height = input.Height,
+				PaddingLeft = input.Padding,
 			};
 			if (double.IsNaN(node.X))
 			{
@@ -167,10 +234,12 @@ internal sealed class CoseLayout
 				node.Y = 0;
 			}
 
-			lNodes[i] = _graphManager.Root.Add(node);
+			lNodes[i] = graph.Add(node);
+			if (children[i] is { } own)
+			{
+				AddChildren(_graphManager.AddGraph(node), own, nodes, children, lNodes);
+			}
 		}
-
-		return lNodes;
 	}
 
 	private void AddEdges(CoseNode[] lNodes, IReadOnlyList<(int Source, int Target)> edges)
@@ -186,33 +255,27 @@ internal sealed class CoseLayout
 		}
 	}
 
-	// Layout.runLayout, with CoSELayout's tilingPreLayout and tilingPostLayout, which change nothing on a graph with at
-	// most one node without edges.
+	// Layout.runLayout with CoSELayout's tilingPreLayout and tilingPostLayout. A graph whose root is empty, or with an
+	// edge between a compound node and a node inside it, is not laid out, but its tiled groups are still put back.
 	private void RunLayout()
 	{
 		if (_options.Tile)
 		{
-			var zeroDegree = 0;
-			foreach (var node in _graphManager.AllNodes())
-			{
-				if (node.Edges.Count == 0 && ++zeroDegree > 1)
-				{
-					throw new NotSupportedException("cose-base tiles two or more nodes without edges in a compound node, which the port does not lay out yet.");
-				}
-			}
+			_tiling = new CoseTiling(_graphManager, _options);
+			_tiling.PreLayout();
 		}
 
 		InitParameters();
-		if (_graphManager.Root.Nodes.Count == 0 || _graphManager.IncludesInvalidEdge())
+		if (_graphManager.Root.Nodes.Count > 0 && !_graphManager.IncludesInvalidEdge())
 		{
-			return;
+			ClassicLayout();
+			if (!_incremental)
+			{
+				Transform(0, 0);
+			}
 		}
 
-		ClassicLayout();
-		if (!_incremental)
-		{
-			Transform(0, 0);
-		}
+		_tiling?.PostLayout();
 	}
 
 	private void InitParameters()
@@ -821,9 +884,9 @@ internal sealed class CoseLayout
 				_coolingAdjuster = _coolingCycle / 3.0;
 			}
 
-			_coolingFactor = Math.Max(
-				_initialCoolingFactor - JsMath.Pow(_coolingCycle, JsMath.Log(100 * (_initialCoolingFactor - _finalTemperature)) / JsMath.Log(_maxCoolingCycle)) / 100 * _coolingAdjuster,
-				_finalTemperature);
+			var exponent = JsMath.Log(100 * (_initialCoolingFactor - _finalTemperature)) / JsMath.Log(_maxCoolingCycle);
+			var power = _options.NodePow ? JsMath.Pow(_coolingCycle, exponent) : Math.Pow(_coolingCycle, exponent);
+			_coolingFactor = Math.Max(_initialCoolingFactor - power / 100 * _coolingAdjuster, _finalTemperature);
 		}
 
 		if (_isTreeGrowing)
@@ -930,98 +993,142 @@ internal sealed class CoseLayout
 			UpdateGrid();
 		}
 
-		var processed = update ? new HashSet<CoseNode>() : null;
-		var surrounding = update ? new HashSet<CoseNode>() : null;
-		foreach (var nodeA in nodes)
+		if (!ReferenceEquals(nodes, _nodeArraySource))
+		{
+			_nodeArray = [.. nodes];
+			_nodeArraySource = nodes;
+		}
+
+		var all = _nodeArray;
+		if (update)
+		{
+			var processedMark = ++_processedMark;
+			for (var i = 0; i < all.Length; i++)
+			{
+				_check.Tick();
+				UpdateSurrounding(all[i], processedMark);
+				all[i].ProcessedMark = processedMark;
+			}
+		}
+
+		// The surroundings read positions and the forces move none, so computing them all first keeps every value. The
+		// loop is calcRepulsionForce for each pair. Only the pairs of nodeA's own loop change its force, so the force is
+		// summed in locals in the same order and written back after the loop.
+		var separationBuffer = _defaultEdgeLength / 2.0;
+		var repulsionConstant = _repulsionConstant;
+		for (var i = 0; i < all.Length; i++)
 		{
 			_check.Tick();
-			if (update)
+			var nodeA = all[i];
+			var surrounding = nodeA.Surrounding;
+			var count = nodeA.SurroundingCount;
+			var aX = nodeA.X;
+			var aY = nodeA.Y;
+			var aWidth = nodeA.Width;
+			var aHeight = nodeA.Height;
+			var aChildren = nodeA.NoOfChildren;
+			var forceAX = nodeA.RepulsionForceX;
+			var forceAY = nodeA.RepulsionForceY;
+			for (var k = 0; k < count; k++)
 			{
-				UpdateSurrounding(nodeA, processed!, surrounding!);
-				processed!.Add(nodeA);
+				var nodeB = surrounding[k];
+				var bX = nodeB.X;
+				var bY = nodeB.Y;
+				var bWidth = nodeB.Width;
+				var bHeight = nodeB.Height;
+				var bChildren = nodeB.NoOfChildren;
+				double repulsionForceX;
+				double repulsionForceY;
+
+				// Intersection tests the overlap as rectA.intersects does, and gives the clip points when there is none.
+				if (CoseGeometry.Intersection(aX, aY, aWidth, aHeight, bX, bY, bWidth, bHeight, out var clipAX, out var clipAY, out var clipBX, out var clipBY))
+				{
+					CoseGeometry.SeparationAmount(aX, aY, aWidth, aHeight, bX, bY, bWidth, bHeight, separationBuffer, out var overlapX, out var overlapY);
+					repulsionForceX = 2 * overlapX;
+					repulsionForceY = 2 * overlapY;
+					var childrenConstant = aChildren * bChildren / (aChildren + bChildren);
+					forceAX -= childrenConstant * repulsionForceX;
+					forceAY -= childrenConstant * repulsionForceY;
+					nodeB.RepulsionForceX += childrenConstant * repulsionForceX;
+					nodeB.RepulsionForceY += childrenConstant * repulsionForceY;
+					continue;
+				}
+
+				var distanceX = clipBX - clipAX;
+				var distanceY = clipBY - clipAY;
+				if (Math.Abs(distanceX) < MinRepulsionDist)
+				{
+					distanceX = (distanceX > 0 ? 1 : distanceX < 0 ? -1 : 0) * MinRepulsionDist;
+				}
+
+				if (Math.Abs(distanceY) < MinRepulsionDist)
+				{
+					distanceY = (distanceY > 0 ? 1 : distanceY < 0 ? -1 : 0) * MinRepulsionDist;
+				}
+
+				var distanceSquared = distanceX * distanceX + distanceY * distanceY;
+				var distance = Math.Sqrt(distanceSquared);
+				var repulsionForce = repulsionConstant * aChildren * bChildren / distanceSquared;
+				repulsionForceX = repulsionForce * distanceX / distance;
+				repulsionForceY = repulsionForce * distanceY / distance;
+				forceAX -= repulsionForceX;
+				forceAY -= repulsionForceY;
+				nodeB.RepulsionForceX += repulsionForceX;
+				nodeB.RepulsionForceY += repulsionForceY;
 			}
 
-			foreach (var nodeB in nodeA.Surrounding)
-			{
-				CalcRepulsionForce(nodeA, nodeB);
-			}
+			nodeA.RepulsionForceX = forceAX;
+			nodeA.RepulsionForceY = forceAY;
 		}
 	}
 
 	// The part of FDLayout.calculateRepulsionForceOfANode that finds the nodes of the same graph whose boxes come within
 	// the repulsion range, in the cells around the node's, that have not found the node themselves.
-	private void UpdateSurrounding(CoseNode nodeA, HashSet<CoseNode> processed, HashSet<CoseNode> surrounding)
+	private void UpdateSurrounding(CoseNode nodeA, int processedMark)
 	{
-		surrounding.Clear();
-		nodeA.Surrounding.Clear();
+		var surroundingMark = ++_surroundingMark;
+		var owner = nodeA.Owner;
+		var centerX = nodeA.X + nodeA.Width / 2;
+		var centerY = nodeA.Y + nodeA.Height / 2;
+		var halfWidth = nodeA.Width / 2;
+		var halfHeight = nodeA.Height / 2;
+		var range = _repulsionRange;
+		var surrounding = nodeA.Surrounding;
+		var count = 0;
 		for (var i = nodeA.StartX - 1; i < nodeA.FinishX + 2; i++)
 		{
 			for (var j = nodeA.StartY - 1; j < nodeA.FinishY + 2; j++)
 			{
-				if (i < 0 || j < 0 || i >= _gridColumns || j >= _gridRows)
+				if (i < 0 || j < 0 || i >= _gridColumns || j >= _gridRows || _cells[i * _gridRows + j] is not { } cell)
 				{
 					continue;
 				}
 
-				foreach (var nodeB in Cell(i, j))
+				foreach (var nodeB in cell)
 				{
-					if (nodeA.Owner != nodeB.Owner || nodeA == nodeB || processed.Contains(nodeB) || surrounding.Contains(nodeB))
+					if (owner != nodeB.Owner || nodeA == nodeB || nodeB.ProcessedMark == processedMark || nodeB.SurroundingMark == surroundingMark)
 					{
 						continue;
 					}
 
-					var distanceX = Math.Abs(nodeA.CenterX - nodeB.CenterX) - ((nodeA.Width / 2) + (nodeB.Width / 2));
-					var distanceY = Math.Abs(nodeA.CenterY - nodeB.CenterY) - ((nodeA.Height / 2) + (nodeB.Height / 2));
-					if (distanceX <= _repulsionRange && distanceY <= _repulsionRange)
+					var distanceX = Math.Abs(centerX - (nodeB.X + nodeB.Width / 2)) - (halfWidth + (nodeB.Width / 2));
+					var distanceY = Math.Abs(centerY - (nodeB.Y + nodeB.Height / 2)) - (halfHeight + (nodeB.Height / 2));
+					if (distanceX <= range && distanceY <= range)
 					{
-						surrounding.Add(nodeB);
-						nodeA.Surrounding.Add(nodeB);
+						nodeB.SurroundingMark = surroundingMark;
+						if (count == surrounding.Length)
+						{
+							Array.Resize(ref surrounding, Math.Max(8, count * 2));
+						}
+
+						surrounding[count++] = nodeB;
 					}
 				}
 			}
 		}
-	}
 
-	private void CalcRepulsionForce(CoseNode nodeA, CoseNode nodeB)
-	{
-		double repulsionForceX;
-		double repulsionForceY;
-		if (CoseGeometry.Intersects(nodeA, nodeB))
-		{
-			var (overlapX, overlapY) = CoseGeometry.SeparationAmount(nodeA, nodeB, _defaultEdgeLength / 2.0);
-			repulsionForceX = 2 * overlapX;
-			repulsionForceY = 2 * overlapY;
-			var childrenConstant = nodeA.NoOfChildren * nodeB.NoOfChildren / (nodeA.NoOfChildren + nodeB.NoOfChildren);
-			nodeA.RepulsionForceX -= childrenConstant * repulsionForceX;
-			nodeA.RepulsionForceY -= childrenConstant * repulsionForceY;
-			nodeB.RepulsionForceX += childrenConstant * repulsionForceX;
-			nodeB.RepulsionForceY += childrenConstant * repulsionForceY;
-			return;
-		}
-
-		var clip = _clip.AsSpan();
-		CoseGeometry.Intersection(nodeA, nodeB, clip);
-		var distanceX = clip[2] - clip[0];
-		var distanceY = clip[3] - clip[1];
-		if (Math.Abs(distanceX) < MinRepulsionDist)
-		{
-			distanceX = CoseGeometry.Sign(distanceX) * MinRepulsionDist;
-		}
-
-		if (Math.Abs(distanceY) < MinRepulsionDist)
-		{
-			distanceY = CoseGeometry.Sign(distanceY) * MinRepulsionDist;
-		}
-
-		var distanceSquared = distanceX * distanceX + distanceY * distanceY;
-		var distance = Math.Sqrt(distanceSquared);
-		var repulsionForce = _repulsionConstant * nodeA.NoOfChildren * nodeB.NoOfChildren / distanceSquared;
-		repulsionForceX = repulsionForce * distanceX / distance;
-		repulsionForceY = repulsionForce * distanceY / distance;
-		nodeA.RepulsionForceX -= repulsionForceX;
-		nodeA.RepulsionForceY -= repulsionForceY;
-		nodeB.RepulsionForceX += repulsionForceX;
-		nodeB.RepulsionForceY += repulsionForceY;
+		nodeA.Surrounding = surrounding;
+		nodeA.SurroundingCount = count;
 	}
 
 	private void CalcGravitationalForces()
@@ -1099,24 +1206,18 @@ internal sealed class CoseLayout
 	private void UpdateGrid()
 	{
 		var root = _graphManager.Root;
+		foreach (var used in _usedCells)
+		{
+			_cells[used]!.Clear();
+		}
+
+		_usedCells.Clear();
 		_gridColumns = (int)Math.Ceiling((root.Right - root.Left) / _repulsionRange);
 		_gridRows = (int)Math.Ceiling((root.Bottom - root.Top) / _repulsionRange);
 		var cells = _gridColumns * _gridRows;
 		if (_cells.Length < cells)
 		{
-			var grown = new List<CoseNode>[cells];
-			_cells.CopyTo(grown, 0);
-			for (var i = _cells.Length; i < cells; i++)
-			{
-				grown[i] = [];
-			}
-
-			_cells = grown;
-		}
-
-		for (var i = 0; i < cells; i++)
-		{
-			_cells[i].Clear();
+			Array.Resize(ref _cells, cells);
 		}
 
 		foreach (var node in _graphManager.AllNodes())
@@ -1130,7 +1231,14 @@ internal sealed class CoseLayout
 			{
 				for (var j = startY; j <= finishY; j++)
 				{
-					Cell(i, j).Add(node);
+					var index = i * _gridRows + j;
+					var cell = _cells[index] ??= [];
+					if (cell.Count == 0)
+					{
+						_usedCells.Add(index);
+					}
+
+					cell.Add(node);
 				}
 			}
 
@@ -1141,7 +1249,7 @@ internal sealed class CoseLayout
 		}
 	}
 
-	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row];
+	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row] ?? EmptyCell;
 
 	private readonly record struct PrunedNode(CoseNode Node, CoseEdge Edge, CoseGraph Owner);
 }

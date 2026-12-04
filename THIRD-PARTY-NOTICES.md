@@ -155,6 +155,9 @@ THE SOFTWARE.
 `src/SplashTheMusical.Layout/Paths/CurveWriter.cs` ports the line curves of [d3/d3-shape](https://github.com/d3/d3-shape)
 3.2.1, and `PathWriter.cs` the path writer of [d3/d3-path](https://github.com/d3/d3-path) 3.1.1.
 `src/SplashTheMusical/Diagrams/Pie/PieArc.cs` ports d3-shape's `pie` and `arc` and d3-path's `arc`.
+`src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` writes d3-sankey's `sankeyLinkHorizontal` as d3-shape
+1.3.7's `linkHorizontal` and d3-path 1.0.9 write it, and holds the `schemeTableau10` colours of
+[d3/d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) 3.1.1, which is under the same license.
 
 ```
 Copyright 2010-2026 Mike Bostock (d3-shape)
@@ -373,6 +376,8 @@ folder and `paintLayoutData` of `layout-algorithms/common/index.ts`. In `src/Spl
 the swimlane layout of `packages/mermaid/src/rendering-util/layout-algorithms/swimlanes`: `helpers.ts`, `lanes.ts`,
 `pipeline.ts`, the phase files from `phase0.helpers.ts` to `phase4.coordinates.ts`, `driving-tree.ts`,
 `laneOrdering.ts`, `direction/lrTransform.ts`, and the title band passes of `direction/materializedGeometry.ts`.
+`Diagrams/Flowchart/FlowchartStepBadges.cs` and the step marks of `Diagrams/Flowchart/FlowchartRenderer.cs` port
+`packages/mermaid/src/rendering-util/rendering-elements/edgeStepAnimation.ts` and `rendering-util/edgeStep.ts`.
 `src/SplashTheMusical/Rendering/Shapes` ports the node shapes of `packages/mermaid/src/rendering-util/rendering-elements/shapes`
 and the intersections of `rendering-elements/intersect`.
 `src/SplashTheMusical/Diagrams/Requirement` ports `packages/mermaid/src/diagrams/requirement`: the grammar of
@@ -412,23 +417,39 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 `src/SplashTheMusical/Diagrams/Quadrant` ports `packages/mermaid/src/diagrams/quadrant-chart`: the lexer and grammar of
 `parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
 drawing of `quadrantRenderer.ts`.
+`src/SplashTheMusical/Diagrams/Timeline` ports `packages/mermaid/src/diagrams/timeline`: the lexer and grammar of
+`parser/timeline.jison` and the actions of `timelineDb.js`.
+`src/SplashTheMusical/Diagrams/Journey` ports `packages/mermaid/src/diagrams/user-journey`: the lexer and grammar of
+`parser/journey.jison` and the actions of `journeyDb.js`.
+`src/SplashTheMusical/Diagrams/Agentflow` ports `packages/mermaid/src/diagrams/agentflow`: the lexer and grammar of
+`parser/agentflow.jison`, the text rewrite of `parser/agentflowParser.ts`, the actions, `stripLineTrailingCommas` and
+`stripPrototypeKeys` of `agentflowDb.ts`, and the shape aliases of `shapes.ts`.
 `src/SplashTheMusical/Diagrams/Sankey` ports `packages/mermaid/src/diagrams/sankey`: the lexer and grammar of
 `parser/sankey.jison`, `prepareTextForParsing` of `sankeyUtils.ts` and the data of `sankeyDB.ts`.
+`src/SplashTheMusical/Diagrams/Sankey/SankeyLayoutStep.cs` and `SankeyRenderer.cs` port `draw` of
+`packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts`, and `SankeyStyles.cs` ports the rules of `styles.js`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
+`src/SplashTheMusical/Diagrams/Radar` ports `packages/parser/src/language/radar`: the grammar of `radar.langium` and
+its token builder, and the actions and checks of `packages/mermaid/src/diagrams/radar/db.ts`.
 `src/SplashTheMusical/Diagrams/Venn` ports `packages/mermaid/src/diagrams/venn`: the lexer and grammar of
-`parser/venn.jison` and the actions of `vennDB.ts`.
+`parser/venn.jison`, the actions of `vennDB.ts`, the drawing of `vennRenderer.ts` and the rules of `styles.ts`.
 `src/SplashTheMusical/Diagrams/Treemap` ports `packages/parser/src/language/treemap`: the grammar of `treemap.langium`
 and its value converter, and `populate` of `packages/mermaid/src/diagrams/treemap/parser.ts` with `buildHierarchy` of
 `utils.ts`.
 `src/SplashTheMusical/Icons/MermaidIcons.cs` holds `unknownIcon` of `packages/mermaid/src/rendering-util/icons.ts` and
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
+`src/SplashTheMusical/Diagrams/Kanban` ports `packages/mermaid/src/diagrams/kanban`: the lexer and grammar of
+`parser/kanban.jison`, and `addNode`, `getSection`, `decorateNode`, `getType` and `getData` of `kanbanDb.ts`.
 `src/SplashTheMusical/Diagrams/Architecture` ports `packages/parser/src/language/architecture`: the grammar of
 `architecture.langium` and `arch.langium` and the value converter, the checks of
 `packages/mermaid/src/diagrams/architecture/architectureDb.ts`, and the element ids `architectureRenderer.ts` gives
-cytoscape.
+cytoscape. It also ports `getDataStructures` of `architectureDb.ts`, `layoutArchitecture`, `getAlignments`,
+`getRelativeConstraints` and `getSegmentWeights` of `architectureRenderer.ts`, `drawEdges`, `drawGroups`,
+`drawServices` and `drawJunctions` of `svgDraw.ts`, and the rules of `architectureStyles.ts`.
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
+It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
 
 ```
 The MIT License (MIT)
@@ -646,7 +667,11 @@ THIS SOFTWARE.
 [cytoscape/cytoscape.js-cose-bilkent](https://github.com/cytoscape/cytoscape.js-cose-bilkent) 4.1.0, the `CoSELayout`,
 `CoSENode` and constants of [iVis-at-Bilkent/cose-base](https://github.com/iVis-at-Bilkent/cose-base) 1.0.3, and the
 graph model, `Layout`, `FDLayout`, `IGeometry` and `RandomSeed` of
-[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2.
+[iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) 1.0.2. `CoseBilkentLayout` there ports
+the end points of a straight edge, `intersectLineEllipse` and `shortenIntersection`, of
+[cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.35.0, which carries the same MIT License with the
+notice `Copyright (c) 2016-2025, The Cytoscape Consortium.`, and mermaid's cose-bilkent layout, under mermaid's notice
+above.
 
 ```
 Copyright (c) 2016-2018, The Cytoscape Consortium.
@@ -696,6 +721,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## d3-format and d3-scale
+
+`src/SplashTheMusical/Diagrams/Treemap/D3Format.cs` ports `format` of the default locale of
+[d3/d3-format](https://github.com/d3/d3-format) 3.1.0, and `TreemapLayoutStep.cs` the ordinal scale of
+[d3/d3-scale](https://github.com/d3/d3-scale) 4.0.2.
+
+```
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
 ## cytoscape-fcose
 
 `src/SplashTheMusical.Layout/Fcose/FcoseSpectral.cs` ports `spectralLayout` of `src/fcose/spectral.js` and
@@ -972,4 +1017,86 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## cytoscape.js
+
+`src/SplashTheMusical/Diagrams/Architecture/ArchitectureLayoutStep.cs` ports, from
+[cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.35.0, the manual edge endpoints of
+`manualEndptToPx`, the bend of `findSegmentsPoints` with `edge-distances: endpoints`, the midpoints of `storeAllpts`,
+and the box a compound node and its label get in `updateCompoundBounds`, `boundingBoxImpl` and
+`updateBoundsFromLabel`.
+
+```
+Copyright (c) 2016-2026, The Cytoscape Consortium.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+## @upsetjs/venn.js and fmin
+
+`src/SplashTheMusical.Layout/Venn` ports the layout and the circle intersections of
+[upsetjs/venn.js](https://github.com/upsetjs/venn.js) 2.0.0, and the Nelder–Mead, bisection and conjugate gradient
+optimizers of [benfred/fmin](https://github.com/benfred/fmin) 0.0.4, which it bundles.
+`src/SplashTheMusical/Diagrams/Venn/VennLayoutStep.cs` and `VennLayout.cs` port the label, colour, `wrapText` and
+`arcsToPath` code of venn.js's `VennDiagram` chart in `src/diagram.js`.
+
+```
+MIT License
+
+Copyright (c) 2013 Ben Frederickson
+Copyright (c) 2021 Samuel Gratzl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+```
+BSD 3-Clause License
+
+Copyright (c) 2016, Ben Frederickson
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```

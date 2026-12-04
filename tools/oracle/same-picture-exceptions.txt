@@ -2,6 +2,11 @@
 # its cause and its issue. A line is the case, a tab, the cause, a tab and the issue as #<number>. CI's l4 job fails on
 # a case under 0.99 this file does not name, and on a case it names that scores 0.99 or more.
 #
+# This draws 13 labels in a small canvas: five service titles and eight edge labels, two of them turned a quarter and
+# four an eighth. It scores 0.9883. Its five services with only the two horizontal edge labels score 0.9900, so the
+# attribute output's text differs a little from the stylesheet output's on each label.
+architecture/e2e-architecture-pr-check-should-render-an-architecture-diagram-with-edge-labels	the text of 13 labels, which the attribute output draws a little apart from the stylesheet output	#60
+#
 # Each of these draws italic text. The attribute output writes no font-style, because flutter_svg 2.3.0 draws italic
 # upright (tools/flutter-svg-probe/README.md). With font-style: normal in the stylesheet output as well, each scores
 # 0.9999 or 1.0000.
@@ -36,3 +41,8 @@ requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdow
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
+#
+# Each of these draws sankey links across labels. The stylesheet output multiplies the links onto what they cross with
+# mix-blend-mode, which the attribute output cannot write, so there the links lighten the labels under them.
+sankey/docs-sankey-001	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434

@@ -14,6 +14,7 @@ using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
+using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
@@ -31,7 +32,7 @@ namespace SplashTheMusical.Conformance;
 /// STM through its public services, with the site config tools/oracle/facts.mjs initializes mermaid.js with. The facts
 /// come from the parsed document and the boxes from its layout, in the formats of tools/oracle/README.md.
 /// </summary>
-public sealed class StmFactsProvider : IFactsProvider
+public sealed partial class StmFactsProvider : IFactsProvider
 {
 	public static readonly MermaidValue OracleSite = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
 	{
@@ -122,6 +123,7 @@ public sealed class StmFactsProvider : IFactsProvider
 			var module = new FlowchartModule(flowchart.DiagramType);
 			var layout = _elk is null ? module.Layout(flowchart, context) : module.LayoutFromElk(flowchart, context, _elk);
 			Flowchart(facts, flowchart, config, layout);
+			FlowchartAnimationFacts.Add(facts, flowchart, layout, svg);
 			canvas = FlowchartBoxes(boxes, layout);
 		}
 		else if (document is StateDocument state)
@@ -199,10 +201,16 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is TreemapDocument treemap)
 		{
 			TreemapFacts.Add(facts, treemap, svg);
+
+			// The treemap config is not in MermaidConfig, so the layout reads it from the styles the render resolves.
+			var context = new DiagramRenderContext(_stm.ResolveStyles(treemap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			canvas = TreemapFacts.Boxes(boxes, treemap, new TreemapModule().Layout(treemap, context));
 		}
 		else if (document is SankeyDocument sankey)
 		{
-			SankeyFacts.Add(facts, sankey);
+			SankeyFacts.Add(facts, sankey, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = SankeyFacts.Boxes(boxes, new SankeyModule().Layout(sankey, context));
 		}
 		else if (document is MindmapDocument mindmap)
 		{
@@ -211,18 +219,74 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PacketDocument packet)
 		{
 			PacketFacts.Add(facts, packet, config, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = PacketFacts.Boxes(boxes, packet, config, new PacketModule().Layout(packet, context), TextMeasurer.Default);
 		}
 		else if (document is ArchitectureDocument architecture)
 		{
 			ArchitectureFacts.Add(facts, architecture, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = ArchitectureFacts.Boxes(boxes, new ArchitectureModule().Layout(architecture, context));
 		}
 		else if (document is VennDocument venn)
 		{
 			VennFacts.Add(facts, venn, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = VennFacts.Boxes(boxes, venn, new VennModule().Layout(venn, context));
+		}
+		else if (document is RadarDocument radar)
+		{
+			RadarFacts.Add(facts, radar, svg);
+		}
+		else
+		{
+			AddedTypeFacts(document, preamble, config, svg, facts, boxes, ref canvas);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
 	}
+
+	// A type without a branch above adds its facts and boxes in StmFactsProvider.<Type>.cs, which implements its hook and
+	// returns at once for a document of another type, so types added in parallel do not change this file.
+	private void AddedTypeFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas)
+	{
+		AddJourneyFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddTimelineFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddKanbanFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddTreeViewFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddUsecaseFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddAgentflowFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddGitFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddIshikawaFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddRailroadFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddWardleyFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddCynefinFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddEventModelingFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+	}
+
+	partial void AddJourneyFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddTimelineFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddKanbanFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddTreeViewFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddUsecaseFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddAgentflowFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddGitFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddIshikawaFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddRailroadFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddWardleyFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddCynefinFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+
+	partial void AddEventModelingFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
 	/// <summary>The first line of the first error, as the oracle writes mermaid.js's.</summary>
 	private static CaseFacts Refused(IReadOnlyList<MermaidDiagnostic> diagnostics)

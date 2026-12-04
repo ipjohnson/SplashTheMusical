@@ -6,10 +6,13 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// <summary>
 /// The architecture diagram of <c>packages/mermaid/src/diagrams/architecture</c>: the detector
 /// <c>/^\s*architecture/</c> of <c>architectureDetector.ts</c>, the parser of <see cref="ArchitectureParser"/> and the
-/// writer of <see cref="ArchitectureWriter"/>. The layout and the renderer draw nothing yet.
+/// writer of <see cref="ArchitectureWriter"/>, the layout of <see cref="ArchitectureLayoutStep"/> with the port of
+/// cytoscape-fcose, and the renderer of <see cref="ArchitectureRenderer"/>.
 /// </summary>
-public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
+public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ArchitectureStyles.Rules(config);
+
 	public override string DiagramType => "architecture";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("architecture", StringComparison.Ordinal);
@@ -22,18 +25,15 @@ public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, Arc
 
 	public override void Write(ArchitectureDocument document, StringBuilder output) => ArchitectureWriter.Write(document, output);
 
-	public override ArchitectureLayout Layout(ArchitectureDocument document, DiagramRenderContext context)
+	public override ArchitectureLayout Layout(ArchitectureDocument document, DiagramRenderContext context) => ArchitectureLayoutStep.Run(document, context);
+
+	public override void Render(ArchitectureDocument document, ArchitectureLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
-		ArgumentNullException.ThrowIfNull(document);
-		if (DuplicateElementId(document) is { } id)
-		{
-			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, $"Can not create second element with ID `{id}`", 0, 0));
-		}
-
-		return new();
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(svg);
+		ArgumentNullException.ThrowIfNull(context);
+		ArchitectureRenderer.Render(layout, svg, context);
 	}
-
-	public override void Render(ArchitectureDocument document, ArchitectureLayout layout, SvgWriter svg, DiagramRenderContext context) { }
 
 	/// <summary>
 	/// The first id cytoscape refuses as <c>architectureRenderer.ts</c> adds the groups, services, junctions and edges, or
@@ -75,6 +75,3 @@ public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, Arc
 		return null;
 	}
 }
-
-/// <summary>The layout of an architecture diagram. It has no parts yet.</summary>
-public sealed class ArchitectureLayout() : DiagramLayout(0, 0);

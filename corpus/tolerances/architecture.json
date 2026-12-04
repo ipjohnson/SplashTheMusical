@@ -3,5 +3,6 @@
   "overlap": 0.8,
   "raster": 0.9,
   "rasterReportOnly": true,
-  "reason": "architecture's layout, fcose, is force-directed, so section 7 of the parity plan makes its L4 report-only"
+  "topology": true,
+  "reason": "architecture's layout, fcose, is force-directed, so section 7 of the parity plan holds it to topology at L3 and makes its L4 report-only"
 }

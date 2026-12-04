@@ -1,0 +1,5 @@
+# The recorded cose-bilkent layouts STM does not lay out as cose-bilkent does yet, as the .cose.txt file under corpus,
+# a colon and the layout number. CoseReplayTests.PositionsMatchEveryRecordedLayout skips their differences and fails
+# when a listed layout no longer differs. A line with a space names the issue of the layouts below it.
+bug #462 a root with eight children, laid out without Math.random draws
+mindmap/stm-mindmap-text.cose.txt:1
