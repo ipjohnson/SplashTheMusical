@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as d3 from 'd3-shape'
+import { curveNames as readCurveNames } from './curve-names.mjs'
 import { checkPinned } from './pinned.mjs'
 
 const [, , curvesFile, markersFile] = process.argv
@@ -54,11 +55,7 @@ function keys(name) {
 	return [...body.matchAll(/^ {2}(\w+)\b/gm)].map(m => m[1])
 }
 
-// The curve values of the config schema, from the config types mermaid generates from it.
-const types = fs.readFileSync(path.join(mermaidDir, 'dist', 'config.type.d.ts'), 'utf8')
-const curveTypes = [...types.matchAll(/^\s*curve\?: ((?:'\w+'(?: \| )?)+);$/gm)]
-if (curveTypes.length !== 1) throw new Error(`config.type.d.ts has ${curveTypes.length} curve types; expected 1`)
-const curveNames = [...curveTypes[0][1].matchAll(/'(\w+)'/g)].map(m => m[1])
+const curveNames = readCurveNames(fs.readFileSync(path.join(mermaidDir, 'dist', 'config.type.d.ts'), 'utf8'))
 
 // A selection that records the elements, attributes and styles written through it.
 function element(tag) {

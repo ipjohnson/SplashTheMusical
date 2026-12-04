@@ -47,7 +47,7 @@ internal static partial class ShapeDrawings
 		var w = OrElse(width, label.Width) + 2 * m + labelPaddingY;
 		ShapePoint[] points = [new(m, 0), new(w - m, 0), new(w, -h / 2), new(w - m, -h), new(m, -h), new(0, -h / 2)];
 		var path = string.Join(' ', $"M{N(m)},{N(0)}", $"L{N(w - m)},{N(0)}", $"L{N(w)},{N(-h / 2)}", $"L{N(w - m)},{N(-h)}", $"L{N(m)},{N(-h)}", $"L{N(0)},{N(-h / 2)}", "Z");
-		return Finish(PolygonOrRough(node, w, h, points, path), label, LabelHelperTranslate(label), ShapeIntersect.Polygon(points));
+		return Finish(PolygonOrRough(node, w, h, points, path), label, LabelHelperTranslate(label, node.CenterLabel), ShapeIntersect.Polygon(points));
 	}
 
 	public static ShapeGeometry LeanLeft(ShapeNode node) => Lean(node, left: true);
