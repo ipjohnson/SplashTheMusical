@@ -10,15 +10,7 @@ e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-w
 e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
 e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
 bug #357
-fuzz-0144fb7022afa87a
-fuzz-16e465096f2fe021
-fuzz-2ed6699a8cfe0998
-fuzz-3e42307c9dc788f2
-fuzz-72f3a983f7d0a067
 fuzz-89dfd82e4f98adc1
-fuzz-941c15a8ddc20f90
-fuzz-c323d82457ab168f
-fuzz-e0654b223d0b1d2c
 bug #358
 fuzz-4d7a0fe008c51b98
 fuzz-73e8c87f8b3ddf1a

@@ -560,7 +560,11 @@ graphs with and without compound nodes and tiled groups. `CoseLayoutTests` holds
 with the seed each layout ends on and its `Math.random` calls, and holds a tree of 1,000 nodes to the render deadline.
 `JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits. The oracle records each mindmap's layout in
 `<name>.cose.txt`, and `CoseReplayTests` in `tests/SplashTheMusical.Conformance` holds every node position and edge
-point to it within 0.01.
+point to it within 0.01. `MindmapLayoutStep` in `src/SplashTheMusical/Diagrams/Mindmap` lays a mindmap out with it
+unless the site config or the document sets `layout`, measuring each node with the shape library and rounding its size
+to a float as `getBBox` does, and `FlowchartRenderer` draws the result. `CoseReplayTests.MindmapsGiveTheLayoutTheRecordedInput`
+holds that input to each recording to the bit, because the layout carries a difference in the last bit into every
+position.
 
 `src/SplashTheMusical.Layout/Sankey` ports d3-sankey 0.12.3, the layout mermaid 12.3.0's sankey renderer runs.
 `SankeyLayout.Run` lays out a `SankeyGraph` with `SankeyOptions` in place, reads JavaScript's `undefined` as NaN, sorts

@@ -47,5 +47,5 @@ Every corpus type has a file. The starting tolerances are a `canvas` of 0.05, an
 0.9. A type may tighten them freely. A file with a larger `canvas`, a smaller `overlap` or `raster`, or
 `rasterReportOnly` or `topology` set fails `ToleranceTests` unless it has a `reason`.
 
-`mindmap` and `architecture` set `rasterReportOnly`, because their default layouts are force-directed. The plan makes
-L4 report-only for such types, and holds them to topology at L3, which `architecture` sets with `topology`.
+`mindmap` and `architecture` set `rasterReportOnly` and `topology`, because their default layouts are force-directed.
+The plan makes L4 report-only for such types, and holds them to topology at L3.

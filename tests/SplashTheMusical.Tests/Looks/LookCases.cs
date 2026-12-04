@@ -97,6 +97,10 @@ public static class LookCases
 		+ "  doing[In progress with a column title long enough to wrap]\n    c[Port the renderer so that it draws every card as mermaid.js does]@{ assigned: 'ana', priority: 'High' }\n"
 		+ "  done[Done]\n    d[Ship]@{ ticket: MC-2, priority: 'Very Low' }\n";
 
+	/// <summary>A mindmap with every node shape, a grandchild and a class.</summary>
+	public const string Mindmap =
+		"mindmap\n  root((Plan))\n    Design\n      Sketch\n    [Build]\n    :::done\n    (Test)\n    {{Ship}}\n    )Ideas(\n    ))Risks((\n";
+
 	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
 	public const string Journey =
 		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
@@ -123,6 +127,7 @@ public static class LookCases
 		("architecture", Architecture),
 		("venn", Venn),
 		("radar", Radar),
+		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),
 	];
