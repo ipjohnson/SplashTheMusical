@@ -39,8 +39,12 @@ internal ref struct YamlReader
 	private readonly int _firstLine;
 	private readonly int _firstColumn;
 	private readonly Checkpoint _checkpoint;
+	private readonly YamlSpans? _spans;
 	private SourceCursor _cursor;
 	private bool _failed;
+
+	/// <summary>The place of the node read last, which a collection records for its entry when <see cref="_spans"/> is set.</summary>
+	private YamlSpan _lastSpan;
 
 	private YamlReader(
 		ReadOnlySpan<char> source,
@@ -48,7 +52,8 @@ internal ref struct YamlReader
 		int maxDepth,
 		int firstLine,
 		int firstColumn,
-		Checkpoint checkpoint)
+		Checkpoint checkpoint,
+		YamlSpans? spans)
 	{
 		_cursor = new SourceCursor(source);
 		_diagnostics = diagnostics;
@@ -56,13 +61,15 @@ internal ref struct YamlReader
 		_firstLine = firstLine;
 		_firstColumn = firstColumn;
 		_checkpoint = checkpoint;
+		_spans = spans;
 	}
 
 	/// <summary>
 	/// Reads one YAML document. An empty document is <see cref="MermaidValue.Null"/>. On an error the result is
 	/// <c>null</c> and <paramref name="diagnostics"/> holds the error. <paramref name="firstLine"/> and
 	/// <paramref name="firstColumn"/> are the position of <paramref name="source"/> in the diagram, for the diagnostics.
-	/// <paramref name="checkpoint"/> is checked before each entry of a collection.
+	/// <paramref name="checkpoint"/> is checked before each entry of a collection. <paramref name="spans"/>, when given,
+	/// gets the place of every node.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The collections nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
 	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
@@ -72,9 +79,10 @@ internal ref struct YamlReader
 		ResourceLimits? limits = null,
 		int firstLine = 1,
 		int firstColumn = 1,
-		Checkpoint checkpoint = default)
+		Checkpoint checkpoint = default,
+		YamlSpans? spans = null)
 	{
-		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn, checkpoint);
+		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn, checkpoint, spans);
 		return reader.ReadDocument();
 	}
 
@@ -107,6 +115,11 @@ internal ref struct YamlReader
 			FailUnexpected("Unexpected content after the document.");
 		}
 
+		if (_spans is not null)
+		{
+			_spans.Root = _lastSpan;
+		}
+
 		return _failed ? null : value;
 	}
 
@@ -135,7 +148,9 @@ internal ref struct YamlReader
 	{
 		Enter(depth + 1);
 		var indent = Indent;
+		var start = Here(1);
 		var items = new List<MermaidValue>();
+		var spans = _spans is null ? null : new List<YamlSpan>();
 		while (true)
 		{
 			CheckEntry();
@@ -147,6 +162,7 @@ internal ref struct YamlReader
 			}
 
 			items.Add(item);
+			spans?.Add(_lastSpan);
 			if (_cursor.IsAtEnd || Indent < indent)
 			{
 				break;
@@ -163,24 +179,28 @@ internal ref struct YamlReader
 			}
 		}
 
-		return MermaidValue.FromItems(items);
+		return Recorded(MermaidValue.FromItems(items), spans, start);
 	}
 
 	private MermaidValue? ParseBlockMapping(int depth)
 	{
 		Enter(depth + 1);
 		var indent = Indent;
+		var start = Here(1);
 		var entries = new OrderedDictionary<string, MermaidValue>();
+		var spans = _spans is null ? null : new List<YamlSpan>();
 		while (true)
 		{
 			CheckEntry();
 			var (line, column) = Position();
+			var keyStart = _cursor.Position;
 			var key = ReadMappingKey();
 			if (key is null)
 			{
 				return null;
 			}
 
+			var keySpan = KeySpan(line, column, keyStart);
 			var value = ParseEntryValue(indent, sameIndentSequence: true, compact: false, depth + 1);
 			if (value is null)
 			{
@@ -191,6 +211,9 @@ internal ref struct YamlReader
 			{
 				return FailAt(line, column, $"Duplicate mapping key '{key}'.");
 			}
+
+			spans?.Add(keySpan);
+			spans?.Add(_lastSpan);
 
 			if (_cursor.IsAtEnd || Indent < indent)
 			{
@@ -208,7 +231,7 @@ internal ref struct YamlReader
 			}
 		}
 
-		return MermaidValue.FromEntries(entries);
+		return Recorded(MermaidValue.FromEntries(entries), spans, start);
 	}
 
 	/// <summary>
@@ -220,6 +243,7 @@ internal ref struct YamlReader
 		_cursor.SkipWhitespace();
 		if (_cursor.IsAtEnd || Current is '\r' or '\n' or '#')
 		{
+			_lastSpan = Here(0);
 			if (!FinishLine())
 			{
 				return null;
@@ -280,7 +304,9 @@ internal ref struct YamlReader
 	/// </summary>
 	private MermaidValue? ParsePlainLines(int parentIndent)
 	{
+		var start = Here(0);
 		var first = ReadPlainLine();
+		var span = start with { Length = first.Length };
 		StringBuilder? folded = null;
 		while (true)
 		{
@@ -294,6 +320,7 @@ internal ref struct YamlReader
 			var nextLine = _cursor.Line;
 			if (!SkipBlankLines() || comment || Indent <= parentIndent || IsMappingEntry() || IsDocumentMarker())
 			{
+				_lastSpan = span;
 				return _failed ? null : ResolvePlain(folded is null ? first : folded.ToString());
 			}
 
@@ -320,6 +347,21 @@ internal ref struct YamlReader
 	}
 
 	private MermaidValue? ParseInlineValue(int depth, bool flow)
+	{
+		if (_spans is null)
+		{
+			return ParseInlineNode(depth, flow);
+		}
+
+		var start = Here(0);
+		var startLine = _cursor.Line;
+		var startOffset = _cursor.Position;
+		var value = ParseInlineNode(depth, flow);
+		_lastSpan = start with { Length = _cursor.Line == startLine ? _cursor.Position - startOffset : 1 };
+		return value;
+	}
+
+	private MermaidValue? ParseInlineNode(int depth, bool flow)
 	{
 		var c = Current;
 		switch (c)
@@ -361,6 +403,7 @@ internal ref struct YamlReader
 		var close = mapping ? '}' : ']';
 		var items = mapping ? null : new List<MermaidValue>();
 		var entries = mapping ? new OrderedDictionary<string, MermaidValue>() : null;
+		var spans = _spans is null ? null : new List<YamlSpan>();
 		_cursor.Advance(1);
 		while (true)
 		{
@@ -381,14 +424,17 @@ internal ref struct YamlReader
 			if (entries is not null)
 			{
 				var (keyLine, keyColumn) = Position();
+				var keyStart = _cursor.Position;
 				var key = ReadFlowKey();
 				if (key is null)
 				{
 					return null;
 				}
 
+				var keySpan = KeySpan(keyLine, keyColumn, keyStart);
 				SkipFlowSpace();
 				var value = MermaidValue.Null;
+				var valueSpan = Here(0);
 				plain = false;
 				if (Current == ':')
 				{
@@ -404,6 +450,7 @@ internal ref struct YamlReader
 						}
 
 						value = parsed;
+						valueSpan = _lastSpan;
 					}
 				}
 
@@ -411,6 +458,9 @@ internal ref struct YamlReader
 				{
 					return FailAt(keyLine, keyColumn, $"Duplicate mapping key '{key}'.");
 				}
+
+				spans?.Add(keySpan);
+				spans?.Add(valueSpan);
 			}
 			else
 			{
@@ -421,6 +471,7 @@ internal ref struct YamlReader
 				}
 
 				items!.Add(value);
+				spans?.Add(_lastSpan);
 			}
 
 			var lineBefore = _cursor.Line;
@@ -449,7 +500,13 @@ internal ref struct YamlReader
 			return Fail($"Expected ',' or '{close}'.");
 		}
 
-		return entries is not null ? MermaidValue.FromEntries(entries) : MermaidValue.FromItems(items!);
+		var collection = entries is not null ? MermaidValue.FromEntries(entries) : MermaidValue.FromItems(items!);
+		if (spans is not null)
+		{
+			_spans!.Add(collection, spans);
+		}
+
+		return collection;
 	}
 
 	private string? ReadFlowKey()
@@ -679,6 +736,7 @@ internal ref struct YamlReader
 	/// <summary>A <c>|</c> literal or <c>&gt;</c> folded block scalar, read by YAML's indentation and chomping rules.</summary>
 	private MermaidValue? ParseBlockScalar(int parentIndent)
 	{
+		_lastSpan = Here(1);
 		var literal = Current == '|';
 		_cursor.Advance(1);
 		var chomping = 0;
@@ -940,6 +998,47 @@ internal ref struct YamlReader
 
 	private readonly (int Line, int Column) Position() =>
 		(_cursor.Line + _firstLine - 1, _cursor.Line == 1 ? _cursor.Column + _firstColumn - 1 : _cursor.Column);
+
+	/// <summary>The place at the cursor with <paramref name="length"/>, or the empty span when no spans are recorded.</summary>
+	private readonly YamlSpan Here(int length)
+	{
+		if (_spans is null)
+		{
+			return default;
+		}
+
+		var (line, column) = Position();
+		return new YamlSpan(line, column + _spans.ColumnShift, length);
+	}
+
+	/// <summary>The place of a key that starts at <paramref name="line"/> and <paramref name="column"/> and offset <paramref name="start"/>, without its <c>:</c>.</summary>
+	private readonly YamlSpan KeySpan(int line, int column, int start)
+	{
+		if (_spans is null)
+		{
+			return default;
+		}
+
+		var text = _cursor.Source[start.._cursor.Position];
+		if (text.Length > 0 && text[^1] == ':')
+		{
+			text = text[..^1];
+		}
+
+		return new YamlSpan(line, column + _spans.ColumnShift, text.TrimEnd(" \t").Length);
+	}
+
+	/// <summary>Keeps the places of <paramref name="collection"/>'s entries, and makes <paramref name="start"/> the place read last.</summary>
+	private MermaidValue Recorded(MermaidValue collection, List<YamlSpan>? spans, YamlSpan start)
+	{
+		if (spans is not null)
+		{
+			_spans!.Add(collection, spans);
+		}
+
+		_lastSpan = start;
+		return collection;
+	}
 
 	private readonly void CheckEntry()
 	{

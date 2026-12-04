@@ -90,6 +90,18 @@ public static class LookCases
 		"usecase-beta\n  actor User\n  actor Admin@{ type: hollow }\n  systemBoundary shop[\"Shop\"]\n    Browse(\"Browse items\")\n    Pay(\"Pay\")\n  end\n"
 		+ "  User --> Browse\n  User -- \"checks out\" --> Pay\n  Browse ..> : include Pay\n  Admin --> Pay\n";
 
+	/// <summary>Three columns with a wrapping title, cards with tickets in links, assignees, every priority and a wrapping label.</summary>
+	public const string Kanban =
+		"---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://example.com/#TICKET#'\n---\nkanban\n  todo[To do]\n"
+		+ "    a[Write the parser]@{ ticket: MC-1, assigned: 'knsv', priority: 'Very High' }\n    b[Measure the labels]@{ priority: 'Low' }\n"
+		+ "  doing[In progress with a column title long enough to wrap]\n    c[Port the renderer so that it draws every card as mermaid.js does]@{ assigned: 'ana', priority: 'High' }\n"
+		+ "  done[Done]\n    d[Ship]@{ ticket: MC-2, priority: 'Very Low' }\n";
+
+	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
+	public const string Journey =
+		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
+		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -111,5 +123,7 @@ public static class LookCases
 		("architecture", Architecture),
 		("venn", Venn),
 		("usecase", Usecase),
+		("kanban", Kanban),
+		("journey", Journey),
 	];
 }
