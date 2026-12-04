@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Sequence;
@@ -9,8 +10,10 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// <see cref="SequenceWriter"/>, the layout of <see cref="SequenceLayoutStep"/> and the renderer of
 /// <see cref="SequenceRenderer"/>.
 /// </summary>
-public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>, IDiagramStyles
+public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>, IDiagramStyles, IAnimatedModule
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((SequenceDocument)document);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SequenceStyles.Rules(config);
 
 	public override string DiagramType => "sequence";

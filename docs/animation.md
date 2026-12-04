@@ -1,6 +1,7 @@
 # Animated diagrams
 
-The design for ipjohnson/SplashTheMusical#414. Nothing in it is built. Its [reversible decisions](#reversible-decisions)
+The design for ipjohnson/SplashTheMusical#414. The model of the advanced syntax is built: `MermaidDocument.Animation`,
+read by `AnimationReader` in `src/SplashTheMusical/Animations`. The basic syntax and the outputs are not. Its [reversible decisions](#reversible-decisions)
 were taken without a user of the feature to ask, and each says what reversing it costs.
 
 An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
@@ -256,6 +257,7 @@ first mark, and each later step from the mark before it. The time after the last
 host's caption.
 
 A document of tracks without marks has one step, the whole cycle, so it can be played and paused but not stepped.
+The cycle lasts `duration`, or longer when a track or a mark ends after it.
 
 ### Targets
 
@@ -282,6 +284,7 @@ public sealed record DiagramAnimation                       // MermaidDocument.A
 {
 	public TimeSpan Duration { get; }
 	public bool Loop { get; }
+	public TimeSpan Hold { get; }                             // hold, or stepDuration, or 1s
 	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
 	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
 	public IReadOnlyList<AnimationProblem> Problems { get; }
@@ -322,7 +325,7 @@ public readonly record struct AnimationProblem(
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
 | `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a pie chart | The option |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time | The earlier track, from the overlap on |
-| `LimitExceeded` | Error | Past a limit of `ResourceLimits` on tracks, keyframes or the cycle's length | The whole block, so the diagram is still |
+| `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 
 These rules keep the problems few:
 
