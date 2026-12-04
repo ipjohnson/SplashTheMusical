@@ -639,12 +639,17 @@ imports the d3-shape that `package-lock.json` resolves, and the chunk of mermaid
 they write, so the rounded curve, the marker offsets, the marker ids and the marker definitions come from mermaid's own
 code. `CurveTests` and `EdgeMarkerTests` in `tests/SplashTheMusical.Conformance` check every line.
 
+From mermaid 12.4.1 `GridLayoutConfig` declares a `curve` too. `curve-names.mjs` fails unless `FlowchartDiagramConfig`
+has exactly one `curve`, every `curve?:` is a union of names, and every other `curve` lists the same names in the same
+order. `node tools/oracle/curve-names.mjs <config.type.d.ts>` prints each declaration and the names, and
+`curve-names.test.mjs` holds the rules.
+
 `curves.txt` starts with four comment lines, naming mermaid, d3-shape and d3-path. Each line that follows has
 tab-separated fields. Points are written as `x,y x,y`, with each number as JavaScript's `String()` writes it.
 
 | Line | Fields |
 |---|---|
-| `curve-name` | a `curve` value of the config schema, read from the `curve?:` type of mermaid's `config.type.d.ts`, in its order |
+| `curve-name` | a `curve` value of the config schema, read by `curve-names.mjs` from the `curve?:` type of `FlowchartDiagramConfig` in mermaid's `config.type.d.ts`, in its order |
 | `curve` | curve, points, the path. d3-shape's `line()` with that curve, or `insertEdge` with no markers for `rounded`. Empty for no path |
 | `edge` | curve, start arrow type, end arrow type, points, the path `insertEdge` draws through the points with no node or cluster to cut them |
 | `math` | function, arguments, result. V8's `Math` on seeded inputs, with `-0` for negative zero |
