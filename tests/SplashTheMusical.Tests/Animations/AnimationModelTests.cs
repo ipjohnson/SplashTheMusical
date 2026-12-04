@@ -338,7 +338,7 @@ public class AnimationModelTests
 	public void APresetNameParsesWithoutProblems()
 	{
 		var animation = Mermaid.Default.Parse("---\nanimation: build\n---\n" + Flowchart).Animation!;
-		Verify(() => animation.Problems.Count == 0 && animation.Steps.Count == 1);
+		Verify(() => animation.Problems.Count == 0 && animation.Steps.Count == 4);
 	}
 
 	internal static DiagramAnimation Animate(string block, string body, Mermaid? mermaid = null) =>
