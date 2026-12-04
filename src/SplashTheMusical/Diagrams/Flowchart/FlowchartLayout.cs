@@ -167,6 +167,9 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <summary>The box behind each edge label, or <c>null</c> for no background.</summary>
 	public EdgeLabelBackground? EdgeLabelBackground { get; init; }
 
+	/// <summary>The size the diagram's styles give an edge's centre label, or <c>null</c> for <see cref="FontSize"/>.</summary>
+	public double? EdgeLabelFontSize { get; init; }
+
 	/// <summary>
 	/// <see cref="LookOptions.CornerRadius"/>: the radius of a node's square rect outline and of a group's frame, or
 	/// <c>null</c> for mermaid.js's corners.
@@ -321,6 +324,12 @@ internal sealed class FlowchartClusterDrawing
 
 	/// <summary>A <c>swimlane</c> lane's body, which is not filled.</summary>
 	public SwimlaneBand? LaneBody { get; init; }
+
+	/// <summary>A <c>usecaseSystemBoundary</c>'s body, below its tab.</summary>
+	public SwimlaneBand? BoundaryBody { get; init; }
+
+	/// <summary>A <c>package</c> <c>usecaseSystemBoundary</c>'s tab, which holds its title.</summary>
+	public SwimlaneBand? BoundaryTab { get; init; }
 
 	/// <summary>Whether the title is turned a quarter to the left about its centre, as a left to right lane's is.</summary>
 	public bool LabelTurned { get; init; }
