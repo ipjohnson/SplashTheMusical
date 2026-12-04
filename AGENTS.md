@@ -63,6 +63,7 @@ mise run bench-layered     # rewrite docs/benchmarks/layered.md, the layered eng
 mise run layered-budget [--bytes-only]  # fail when the layered engine takes longer or allocates more than the dagre port on a graph both lay out
 mise run size              # print the sizes of SplashTheMusical.dll and the AOT stm
 mise run site-playground   # publish site/wasm, STM for the browser, into site/public/playground for the site's playground page
+mise run site-animation    # rewrite site/public/animation/*.svg, the animation guide's examples, with stm render
 mise run pack              # pack the src projects to .artifacts/package, then publish and run the sample with AOT from them
 mise run upstream-generate <checkout>          # rewrite src/SplashTheMusical/Config/Generated from mermaid's config schema
 mise run upstream-generate <checkout> --check  # fail when the generated files differ from the committed ones
@@ -696,6 +697,12 @@ CI's `l4` job runs `raster.mjs` with `STM_RASTER_DIR` and uploads the rasters an
 The site's playground page draws a source with STM and with mermaid.js in the browser. `site/wasm` is STM as a
 `browser-wasm` project, which `mise run site-playground` publishes into `site/public/playground`. The site's `mermaid`
 package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails when they differ.
+
+`site/.vitepress/theme/animation/controller.js` plays, pauses, seeks and steps an SVG of the stylesheet output through
+its `metadata` element and the Web Animations API, as docs/animation.md's stylesheet output section sets out. It
+imports nothing, so AgentDriver's React viewer can copy it, and `tools/site/animation.test.mjs` tests it against a
+stub of that API. `AnimationBar.vue` is its control bar, which the playground puts under STM's drawing and
+`site/guide/animation.md` under each example of `site/public/animation`, whose SVGs `mise run site-animation` writes.
 
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
 `facts.mjs`, `raster.mjs` and `same-picture.mjs` draw on one page per core and reuse each case's result while the hash
