@@ -16,10 +16,75 @@ namespace SplashTheMusical.Benchmarks;
 public sealed record StmStage(string Name, IReadOnlySet<string> Types, Func<string, object> Prepare, Func<object, object?> Run);
 
 /// <summary>STM's stages on the benchmark set.</summary>
-public class StmBenchmarks
+public partial class StmBenchmarks
 {
-	/// <summary>The corpus folders of the diagram types that have stages. A diagram type adds its folder when it lands.</summary>
-	public static readonly IReadOnlySet<string> Measured = new HashSet<string>(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence", "zenuml", "pie", "quadrant-chart", "xychart", "gantt", "sankey" };
+	/// <summary>The corpus folders of the diagram types that have stages.</summary>
+	public static readonly IReadOnlySet<string> Measured = BuildMeasured();
+
+	// A type adds its folder when it lands, in StmBenchmarks.<Type>.cs, which implements its Add hook, so types added in
+	// parallel do not change this file.
+	private static HashSet<string> BuildMeasured()
+	{
+		HashSet<string> measured = new(StringComparer.Ordinal) { "flowchart", "state", "class", "er", "requirement", "block", "c4", "sequence", "zenuml", "pie", "quadrant-chart", "xychart", "gantt", "sankey" };
+		AddTreemap(measured);
+		AddMindmap(measured);
+		AddPacket(measured);
+		AddArchitecture(measured);
+		AddVenn(measured);
+		AddRadar(measured);
+		AddSwimlane(measured);
+		AddJourney(measured);
+		AddTimeline(measured);
+		AddKanban(measured);
+		AddTreeView(measured);
+		AddUsecase(measured);
+		AddAgentflow(measured);
+		AddGit(measured);
+		AddIshikawa(measured);
+		AddRailroad(measured);
+		AddWardley(measured);
+		AddCynefin(measured);
+		AddEventModeling(measured);
+		return measured;
+	}
+
+	static partial void AddTreemap(HashSet<string> measured);
+
+	static partial void AddMindmap(HashSet<string> measured);
+
+	static partial void AddPacket(HashSet<string> measured);
+
+	static partial void AddArchitecture(HashSet<string> measured);
+
+	static partial void AddVenn(HashSet<string> measured);
+
+	static partial void AddRadar(HashSet<string> measured);
+
+	static partial void AddSwimlane(HashSet<string> measured);
+
+	static partial void AddJourney(HashSet<string> measured);
+
+	static partial void AddTimeline(HashSet<string> measured);
+
+	static partial void AddKanban(HashSet<string> measured);
+
+	static partial void AddTreeView(HashSet<string> measured);
+
+	static partial void AddUsecase(HashSet<string> measured);
+
+	static partial void AddAgentflow(HashSet<string> measured);
+
+	static partial void AddGit(HashSet<string> measured);
+
+	static partial void AddIshikawa(HashSet<string> measured);
+
+	static partial void AddRailroad(HashSet<string> measured);
+
+	static partial void AddWardley(HashSet<string> measured);
+
+	static partial void AddCynefin(HashSet<string> measured);
+
+	static partial void AddEventModeling(HashSet<string> measured);
 
 	private static readonly RenderOptions AttributeOutput = new() { Output = SvgOutput.Attributes };
 

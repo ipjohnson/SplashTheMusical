@@ -43,7 +43,7 @@ Each type gets a folder under `src/SplashTheMusical/Diagrams`, and its namespace
 | Styles | `src/SplashTheMusical/Diagrams/Flowchart/FlowchartStyles.cs` | The type's `styles` function as typed `CssRule`s, and `classDef`, `style` and `linkStyle` as rules on `stm-style-N` classes |
 | Labels | `src/SplashTheMusical/Diagrams/Flowchart/FlowchartLabels.cs`, `src/SplashTheMusical/Diagrams/Flowchart/FlowchartText.cs` | Markdown strings, entity codes and line breaks in labels |
 | Shapes | `src/SplashTheMusical/Diagrams/Flowchart/FlowchartShapes.cs` over `src/SplashTheMusical/Rendering/Shapes/NodeShapes.cs` | Which shape names the type accepts and which library shape each node draws |
-| Registration | `src/SplashTheMusical/Mermaid.cs` | One instance in `Mermaid.CoreModules` |
+| Registration | `src/SplashTheMusical/Diagrams/<Type>/Mermaid.<Type>.cs` | The type's `Add<Type>` hook of `Mermaid`, which adds one instance to `Mermaid.CoreModules` |
 
 Reuse what is shared rather than copy it:
 
@@ -164,8 +164,10 @@ These come from section 6 of the plan. The flowchart parser is the reference.
 dagre types, dagre files. Most types need no oracle change. STM's side is a branch in
 `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` that writes the same fact lines from the document and the
 same box kinds from the layout. Put the type's code in its own file, such as
-`tests/SplashTheMusical.Conformance/<Type>Facts.cs`, and add only the `else if` branch to `StmFactsProvider.Facts`.
-`StmFactsProvider.Flowchart` and `StmFactsProvider.FlowchartBoxes` are the example.
+`tests/SplashTheMusical.Conformance/<Type>Facts.cs`. A type with a hook in `StmFactsProvider` implements its
+`<Type>Facts` partial method in `tests/SplashTheMusical.Conformance/StmFactsProvider.<Type>.cs`, which returns at once
+for a document of another type, and does not change `StmFactsProvider.cs`. `StmFactsProvider.Flowchart` and
+`StmFactsProvider.FlowchartBoxes` are the example of the facts and boxes.
 
 When the extractor is wrong or a comparison needs a fact it does not write:
 
@@ -210,8 +212,9 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   `StmFactsProvider` facts and boxes and the same SVG. It fails when a module has no accepted case. A type may add a
   stricter test of its own model, as `tests/SplashTheMusical.Conformance/FlowchartRoundTripTests.cs` does.
 - **Generator.** Add `tests/SplashTheMusical.Tests/Generation/<Type>Generator.cs`, a static class with a
-  `Gen<<Type>Document> Document` that builds random documents the parser can give, and one line for it in
-  `DocumentGenerators.All` in `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.cs`. Then:
+  `Gen<<Type>Document> Document` that builds random documents the parser can give, and add it to
+  `DocumentGenerators.All` by implementing the type's `Add<Type>` hook in
+  `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.<Type>.cs`. Then:
   - `RoundTripPropertyTests.RandomDocumentsRoundTrip` writes 10,000 of them in the default test run and parses each
     back. `DocumentDump` compares the documents by reflection, so the type needs no dump.
   - `RoundTripPropertyTests.EveryCoreModuleHasAGenerator` fails until the type's documents come from a generator.
@@ -235,7 +238,8 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   against the oracle's `type` fact of every accepted case.
 - **Public API.** `mise run api` rewrites `docs/api/SplashTheMusical.txt` after the type adds public types.
 - **Benchmarks.** `corpus/benchmarks/cases.txt` already names a small, a medium and a large case of every type. Add
-  the type's corpus folder to `StmBenchmarks.Measured` in `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs`. Do not
+  the type's corpus folder to `StmBenchmarks.Measured` by implementing the type's `Add<Type>` hook in
+  `tests/SplashTheMusical.Benchmarks/StmBenchmarks.<Type>.cs`. Do not
   commit `docs/benchmarks/stm.md` or `docs/benchmarks/mermaider-baseline.md` in the type's pull request. A step's branch
   has no CI run until it is published, so the rows are committed afterwards from the `benchmarks` artifact of a CI run
   that measures the type. A developer's machine runs other work while it measures, so `mise run bench` is only for a
@@ -306,14 +310,20 @@ How each line is checked, and how flowchart met it:
 Parallel type issues touch these files. Keep each change to the lines of your type, and regenerate generated files
 after rebasing instead of merging them by hand.
 
+`Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All` and `StmBenchmarks.Measured` each declare a
+partial hook for every diagram type that has no entry yet, such as `Mermaid.AddJourney`, `StmFactsProvider.JourneyFacts`,
+`DocumentGenerators.AddJourney` and `StmBenchmarks.AddJourney`. A type implements its hooks in files of its own and
+does not change those four files. A partial method with no body compiles to nothing. A new type that has no hook, such
+as one a mermaid upgrade adds, adds its hooks to the four files in a pull request of its own first.
+
 | File | Change | How to keep it small |
 |---|---|---|
-| `src/SplashTheMusical/Mermaid.cs` | One module in `CoreModules` | One module per line, yours appended last |
-| `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` | One `else if` branch in `Facts` | The type's fact and box code in its own file |
+| `src/SplashTheMusical/Mermaid.cs` | None | `Mermaid.<Type>.cs` in the type's folder implements `Add<Type>` |
+| `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` | None | `StmFactsProvider.<Type>.cs` implements `<Type>Facts`, and the fact and box code is in `<Type>Facts.cs` |
 | `src/SplashTheMusical/Diagrams/DiagramDetector.cs` | Usually none. The `switch` detects every type already | Change it only to fix a detection `DetectionTests` shows wrong for your type |
 | `tests/SplashTheMusical.Conformance/OverlapLint.cs` | The type's row of `Roles`, if wrong | Only your row |
-| `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs` | The type's folder in `Measured` | One name |
-| `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.cs` | The type's generator in `All` | One generator per line, yours appended last |
+| `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs` | None | `StmBenchmarks.<Type>.cs` implements `Add<Type>` with the type's folder |
+| `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.cs` | None | `DocumentGenerators.<Type>.cs` implements `Add<Type>` |
 | `tools/oracle/extract.mjs`, `tools/oracle/README.md` | The type's extractor and rows, if wrong | Only your function and rows. A shared helper is its own pull request |
 | `src/SplashTheMusical/Rendering/SvgValues.cs` | An element or attribute the renderer needs | Only what the renderer writes |
 | `THIRD-PARTY-NOTICES.md` | A notice for ported code | One section, appended. `.gitattributes` merges it with `union` |
