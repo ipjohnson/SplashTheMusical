@@ -194,7 +194,8 @@ drawn in `MermaidJsLook`, mermaid.js's look, as it is without looks.
 
 ### STM's own looks
 
-Every `Mermaid` knows six looks of STM's own, three looks each in a light and a dark palette. A host names one:
+Every `Mermaid` knows ten looks of STM's own: three looks each in a light and a dark palette, and four that draw
+shadows, glows and sheens. A host names one:
 
 ```csharp
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm", Output = SvgOutput.Attributes });
@@ -208,10 +209,10 @@ string svg = mermaid.RenderSvg(source, new RenderOptions { Look = "calm-dark" })
 label's text, and edge labels moved off the labels and nodes they would cover. Each colours the classes `idle`,
 `active`, `done` and `blocked`, which a diagram puts on a node with `class`, and tells them apart by more than hue:
 `idle` is grey with a thin outline, `active` has a heavy outline, `done` a solid tint and `blocked` a dashed outline. A
-`classDef` of the same name wins. No look draws a shadow or a gradient, so flutter_svg draws the attribute output of
-each as Chromium draws the stylesheet output. Each writes the compact output below, so its SVG is smaller than mermaid.js
-would write for the same picture. The SVG has no background of its own: `StmLook.Background` is the colour to paint
-behind it.
+`classDef` of the same name wins. No look draws a `filter`, so flutter_svg draws the attribute output of each as
+Chromium draws the stylesheet output, shadows and sheens included. Each writes the compact output below, so its SVG is
+smaller than mermaid.js would write for the same picture. The SVG has no background of its own: `StmLook.Background` is
+the colour to paint behind it.
 
 | Look | Light | Dark |
 |---|---|---|
@@ -219,15 +220,51 @@ behind it.
 | `paper` and `paper-dark`: ink outlines on warm cream, 1 px lines, nearly square corners, dashed groups, tight spacing | ![paper](site/public/looks/paper.png) | ![paper-dark](site/public/looks/paper-dark.png) |
 | `soft` and `soft-dark`: lavender nodes, 2.5 px outlines, 12 px corners, the widest spacing | ![soft](site/public/looks/soft.png) | ![soft-dark](site/public/looks/soft-dark.png) |
 
+`lift`, `studio`, `midnight` and `neon` draw a soft shadow under each node, participant box and note, and a glow under a
+node of the class `active`. `studio`, `midnight` and `neon` also lay a gradient sheen over each fill. The effects are
+copies of each outline, so they cost SVG size: the flowchart of the pictures is 14.5 KB in `calm`, 25 KB in `lift` and
+33 KB in `neon`, in the stylesheet output.
+
+| Look | Picture |
+|---|---|
+| `lift`: white cards on pale grey, floating on a soft slate shadow, 10 px corners | ![lift](site/public/looks/lift.png) |
+| `studio`: indigo tinted cards with a white sheen and an indigo shadow, 12 px corners | ![studio](site/public/looks/studio.png) |
+| `midnight`: deep navy cards on near black, a heavy shadow and a faint top light | ![midnight](site/public/looks/midnight.png) |
+| `neon`: violet outlines and cyan lines on black, a violet glow under each node and a violet to cyan sheen | ![neon](site/public/looks/neon.png) |
+
 For an app such as AgentDriver, `calm` is the one to choose. Its nodes are white or slate, so the four state colours
 are the only strong colours in a diagram and stand out at a glance. Its slate palette sits beside an app's own grey and
 blue chrome without competing with it, in light and in dark. `paper` suits documents more than an app, and `soft`'s
 heavy outlines and wide spacing take more room than an app's panels give.
 
+### A look from a design
+
+A `LookDesign` describes a look as STM's own are described: a name, a `LookPalette` of colours, a `LookShape` of stroke
+widths, corners and spacing, a `Dark` flag, and a `LookShadow` and a `LookSheen`, which may be `null`. `ToLook` makes
+the look, with a theme of its name over mermaid's `base` theme, the classes `idle`, `active`, `done` and `blocked`, and
+the options STM's looks turn on. The host writes no theme variable and no CSS. Each look's `Design` is a starting point:
+
+```csharp
+var lift = StmLook.Lift.Design;
+var acme = (lift with
+{
+	Name = "acme",
+	Palette = lift.Palette with { Node = new LookPaint("#fff7ed", "#fdba74"), Line = "#9a3412" },
+	Shadow = new LookShadow(0, 4, 10, "#7c2d12", 0.18) { ActiveColor = "#f97316" },
+	Sheen = new LookSheen(0.7, 0),
+}).ToLook();
+
+var branded = new Mermaid(new MermaidOptions { Look = "acme", Output = SvgOutput.Attributes }, looks: [acme]);
+```
+
+`ToLook`, `LookShadow` and `LookSheen` throw `ArgumentException` on a colour STM does not read or that is not opaque, and
+on an opacity or length out of range. The text colours are the host's to choose: STM's own looks keep a contrast of 4.5
+to 1, and nothing checks a host's.
+
 ### A look of your own
 
 A host implements `IDiagramLook`, gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or
-`RenderOptions.Look`.
+`RenderOptions.Look`. Its `LookOptions` can hold a `Shadow` and a `Sheen` too.
 
 ```csharp
 sealed class CalmLook : IDiagramLook

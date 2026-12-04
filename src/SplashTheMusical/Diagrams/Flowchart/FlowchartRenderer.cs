@@ -48,6 +48,11 @@ internal static class FlowchartRenderer
 		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style, styles);
+		if (style.Sheen is { } sheen)
+		{
+			FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
 		if (title is not null)
 		{
 			svg.StartElement("text");
@@ -372,6 +377,11 @@ internal static class FlowchartRenderer
 
 		svg.EndElement();
 
+		if (style.Shadow is { } shadow)
+		{
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+		}
+
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "nodes");
 		foreach (var node in drawing.Nodes)
@@ -435,6 +445,16 @@ internal static class FlowchartRenderer
 	{
 		WriteLookDefs(svg, svgId, style, styles);
 		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing), styles);
+		if (style.Sheen is { } sheen)
+		{
+			FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
+		if (style.Shadow is { } shadow)
+		{
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+		}
+
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
 		foreach (var node in drawing.Nodes)
@@ -1009,6 +1029,11 @@ internal static class FlowchartRenderer
 		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
 			WriteShapeElement(svg, geometry.Elements[i], style, style.CornerRadius);
+		}
+
+		if (style.Sheen is not null)
+		{
+			FlowchartEffects.WriteSheen(svg, geometry, style, svgId);
 		}
 
 		if (node.Labels is { } labels)

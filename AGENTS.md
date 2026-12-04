@@ -205,13 +205,21 @@ their markers through the writer when it is on, so a compact render reads no cac
 `CompactOutputTests` holds it, `mise run same-picture-compact` and CI's `l4` job hold each corpus case's compact
 outputs to the outputs without it at 0.99 with no exceptions, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes` prints the sizes.
+`LookOptions.Shadow` and `LookOptions.Sheen`, both `null` in `MermaidJsLook`, draw a `LookShadow` under each node of
+the six graph types, a glow under a node of class `active`, and a `LookSheen` gradient over each fill, through
+`FlowchartEffects` and `FlowchartStyle`, and under and over a sequence diagram's participant boxes and notes through
+`SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. A
+look with a sheen sets `ConfigSite.LookSheen`, and `MermaidStyles` adds `MermaidStylesheet.LookSheen` after the look's
+rules, for any look. `LookEffectsTests` holds them.
 
-`StmLook` is STM's own looks, `calm`, `paper` and `soft`, each with a `-dark` look, which `Mermaid.CoreLooks` lists
+`StmLook` is a look made from a public `LookDesign`, a `LookPalette`, a `LookShape`, a `Dark` flag and the effects,
+by `LookDesign.ToLook`, and its statics are STM's own looks: `calm`, `paper` and `soft`, each with a `-dark` look, and
+`lift`, `studio`, `midnight` and `neon`, which have effects. `Mermaid.CoreLooks` lists them
 after `MermaidJsLook`, so every `Mermaid` knows them. `StmLooks` holds their palettes and shapes. Each sets a theme of
 its name, `look: classic` and spacing in its config defaults, colours the classes `idle`, `active`, `done` and
-`blocked`, turns on the five options, and adds rules through `ILookRules.TypeRules`, which `MermaidStyles` puts after
+`blocked`, turns on the five options and its design's effects, and adds rules through `ILookRules.TypeRules`, which `MermaidStyles` puts after
 the type's own rules and `ConfigSite.LookRules` keys. `StmLookTests` holds their contrast, their classes and their
-lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
+lack of filters and of gradients but the sheen's, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
 `tests/SplashTheMusical.Tests/Fixtures/Looks`, which `STM_WRITE_LOOKS=1` rewrites. `LookSvgsTests` adds `LookSpread`
 in each look to `mise run same-picture-looks`, and writes each also with `CompactOutput` off, to `plain-svg` and
 `plain-attribute-svg`, which the task and CI's `l4` job hold the compact outputs to. `stm render --look <name>` names
