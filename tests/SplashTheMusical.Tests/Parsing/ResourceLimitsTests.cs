@@ -54,12 +54,21 @@ public class ResourceLimitsTests
 		},
 	};
 
+	/// <summary>The limits a block of the front matter's <c>animation</c> passes, which drop the block with a problem instead of throwing, as <c>AnimationProblemTests</c> holds.</summary>
+	private static readonly string[] AnimationLimits =
+	[
+		nameof(ResourceLimits.MaxAnimationTracks),
+		nameof(ResourceLimits.MaxAnimationKeyframes),
+		nameof(ResourceLimits.MaxAnimationDuration),
+	];
+
 	[Test]
 	public void EveryLimitHasACase()
 	{
 		var limits = typeof(ResourceLimits).GetProperties()
 			.Where(property => !property.GetMethod!.IsStatic && property.PropertyType != typeof(TimeProvider))
-			.Select(property => property.Name);
+			.Select(property => property.Name)
+			.Except(AnimationLimits);
 		Exceeding.Keys.Should().BeEquivalentTo(limits);
 	}
 

@@ -1,3 +1,5 @@
+using SplashTheMusical.Animations;
+
 namespace SplashTheMusical;
 
 /// <summary>
@@ -26,6 +28,18 @@ public abstract class MermaidDocument
 	public MermaidValue? FrontMatterConfig { get; set; }
 
 	/// <summary>
+	/// The <c>animation</c> value of the front matter as the source wrote it, or <c>null</c> when there is none or it is
+	/// null. mermaid.js ignores it. The writer writes it back.
+	/// </summary>
+	public MermaidValue? FrontMatterAnimation { get; set; }
+
+	/// <summary>
+	/// The animation <see cref="FrontMatterAnimation"/> resolves to for this diagram, with the problems found in it, or
+	/// <c>null</c> without one. <see cref="IMermaidParser.Parse"/> sets it.
+	/// </summary>
+	public DiagramAnimation? Animation { get; set; }
+
+	/// <summary>
 	/// Every <c>%%{ }%%</c> directive in the source, in source order. mermaid.js reads directives anywhere in the text
 	/// after the front matter, and the writer puts them before the diagram.
 	/// </summary>
@@ -44,6 +58,8 @@ public abstract class MermaidDocument
 		target.Title = Title;
 		target.DisplayMode = DisplayMode;
 		target.FrontMatterConfig = FrontMatterConfig;
+		target.FrontMatterAnimation = FrontMatterAnimation;
+		target.Animation = Animation;
 		target.Directives.AddRange(Directives);
 		target.AccessibilityTitle = AccessibilityTitle;
 		target.AccessibilityDescription = AccessibilityDescription;

@@ -1,6 +1,15 @@
 # The public API of SplashTheMusical. PublicApiTests fails when it is out of date.
 
 namespace SplashTheMusical
+public sealed record AnimationOptions : IEquatable<AnimationOptions>
+  public AnimationOptions()
+  public AnimationProblemMode OnProblem { get; init; }
+  public bool Autoplay { get; init; }
+  public bool Enabled { get; init; }
+  public static AnimationOptions Default { get; }
+public enum AnimationProblemMode : int
+  Drop = 0
+  Refuse = 1
 public enum DiagnosticSeverity : int
   Error = 0
   Info = 2
@@ -28,6 +37,7 @@ public sealed class Mermaid : IMermaid
   public static IReadOnlyList<IDiagramLook> CoreLooks { get; }
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
+  public string ExpandAnimation(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)
@@ -47,6 +57,7 @@ public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>
   public int Line { get; init; }
   public override string ToString()
   public string Message { get; init; }
+  public string? Code { get; init; }
 public sealed record MermaidDirective : IEquatable<MermaidDirective>
   public MermaidDirective(string Type, MermaidValue? Arguments)
   public MermaidValue? Arguments { get; init; }
@@ -54,7 +65,9 @@ public sealed record MermaidDirective : IEquatable<MermaidDirective>
   public string? InvalidArguments { get; init; }
 public abstract class MermaidDocument
   protected MermaidDocument()
+  public DiagramAnimation? Animation { get; set; }
   public List<MermaidDirective> Directives { get; init; }
+  public MermaidValue? FrontMatterAnimation { get; set; }
   public MermaidValue? FrontMatterConfig { get; set; }
   public abstract string DiagramType { get; }
   public string? AccessibilityDescription { get; set; }
@@ -62,6 +75,7 @@ public abstract class MermaidDocument
   public string? DisplayMode { get; set; }
   public string? Title { get; set; }
 public sealed record MermaidOptions : IEquatable<MermaidOptions>
+  public AnimationOptions Animation { get; init; }
   public IReadOnlyList<string>? LockedKeys { get; init; }
   public MermaidOptions()
   public MermaidValue? SiteConfig { get; init; }
@@ -134,6 +148,7 @@ public sealed record ParseOptions : IEquatable<ParseOptions>
   public ParseOptions()
   public ResourceLimits? Limits { get; init; }
 public sealed record RenderOptions : IEquatable<RenderOptions>
+  public AnimationOptions? Animation { get; init; }
   public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
   public MermaidStyles? Styles { get; init; }
@@ -148,7 +163,10 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
 public sealed record ResourceLimits : IEquatable<ResourceLimits>
   public ResourceLimits()
   public TimeProvider TimeProvider { get; init; }
+  public TimeSpan MaxAnimationDuration { get; init; }
   public TimeSpan? RenderDeadline { get; init; }
+  public int MaxAnimationKeyframes { get; init; }
+  public int MaxAnimationTracks { get; init; }
   public int MaxElements { get; init; }
   public int MaxInputLength { get; init; }
   public int MaxLineLength { get; init; }
@@ -198,6 +216,123 @@ public sealed record WriteOptions : IEquatable<WriteOptions>
   public WriteOptions()
   public static WriteOptions Default { get; }
   public string NewLine { get; init; }
+
+namespace SplashTheMusical.Animations
+public sealed record AnimationColor : AnimationValue, IEquatable<AnimationColor>
+  public AnimationColor(string Value)
+  public bool IsInherit { get; }
+  public const string InheritValue = "inherit"
+  public static AnimationColor Inherit { get; }
+  public string Value { get; init; }
+public sealed record AnimationDash : AnimationValue, IEquatable<AnimationDash>
+  public AnimationDash(IReadOnlyList<double> Pattern, double Offset)
+  public IReadOnlyList<double> Pattern { get; init; }
+  public bool Equals(AnimationDash? other)
+  public double Offset { get; init; }
+public sealed record AnimationDot : IEquatable<AnimationDot>
+  public AnimationDot(double Radius, string? Fill)
+  public double Radius { get; init; }
+  public static AnimationDot Default { get; }
+  public string? Fill { get; init; }
+public readonly record struct AnimationEase : IEquatable<AnimationEase>
+  public AnimationEase(double X1, double Y1, double X2, double Y2)
+  public double X1 { get; init; }
+  public double X2 { get; init; }
+  public double Y1 { get; init; }
+  public double Y2 { get; init; }
+  public static AnimationEase Ease { get; }
+  public static AnimationEase EaseIn { get; }
+  public static AnimationEase EaseInOut { get; }
+  public static AnimationEase EaseOut { get; }
+  public static AnimationEase Linear { get; }
+public readonly record struct AnimationElement : IEquatable<AnimationElement>
+  public AnimationElement(string Id, AnimationElementKind Kind)
+  public AnimationElementKind Kind { get; init; }
+  public string Id { get; init; }
+public enum AnimationElementKind : int
+  Edge = 2
+  Group = 1
+  Message = 4
+  Node = 0
+  Participant = 3
+public sealed record AnimationHighlight : IEquatable<AnimationHighlight>
+  public AnimationHighlight(double Width, double Opacity, TimeSpan Until)
+  public TimeSpan Until { get; init; }
+  public double Opacity { get; init; }
+  public double Width { get; init; }
+public readonly record struct AnimationKeyframe : IEquatable<AnimationKeyframe>
+  public AnimationEase Ease { get; init; }
+  public AnimationKeyframe(TimeSpan At, AnimationValue Value, AnimationEase Ease)
+  public AnimationValue Value { get; init; }
+  public TimeSpan At { get; init; }
+public sealed record AnimationNumber : AnimationValue, IEquatable<AnimationNumber>
+  public AnimationNumber(double Value)
+  public double Value { get; init; }
+public sealed record AnimationPoint : AnimationValue, IEquatable<AnimationPoint>
+  public AnimationPoint(double X, double Y)
+  public double X { get; init; }
+  public double Y { get; init; }
+public readonly record struct AnimationProblem : IEquatable<AnimationProblem>
+  public AnimationProblem(AnimationProblemCode Code, DiagnosticSeverity Severity, string Message, int Line, int Column, int Length, string? Path, string? Suggestion)
+  public AnimationProblemCode Code { get; init; }
+  public DiagnosticSeverity Severity { get; init; }
+  public MermaidDiagnostic ToDiagnostic()
+  public int Column { get; init; }
+  public int Length { get; init; }
+  public int Line { get; init; }
+  public string CodeName { get; }
+  public string Message { get; init; }
+  public string? Path { get; init; }
+  public string? Suggestion { get; init; }
+public enum AnimationProblemCode : int
+  InvalidValue = 5
+  LimitExceeded = 8
+  OptionNotApplicable = 6
+  OverlappingTracks = 7
+  PropertyNotApplicable = 4
+  ReferenceCycle = 3
+  UnknownReference = 2
+  UnknownTarget = 1
+public enum AnimationProperty : int
+  Dash = 6
+  Fill = 3
+  Opacity = 0
+  Scale = 2
+  Stroke = 4
+  StrokeWidth = 5
+  Translate = 1
+  Travel = 7
+public sealed record AnimationStep : IEquatable<AnimationStep>
+  public AnimationStep(TimeSpan Begin, TimeSpan End, string Label, string? From, string? To)
+  public TimeSpan Begin { get; init; }
+  public TimeSpan End { get; init; }
+  public string Label { get; init; }
+  public string? From { get; init; }
+  public string? To { get; init; }
+public sealed record AnimationTrack : IEquatable<AnimationTrack>
+  public AnimationProperty Property { get; init; }
+  public AnimationTravel? Travel { get; init; }
+  public IReadOnlyList<AnimationElement> Elements { get; init; }
+  public IReadOnlyList<AnimationKeyframe> Keyframes { get; init; }
+  public TimeSpan Begin { get; init; }
+  public TimeSpan End { get; init; }
+  public string Target { get; init; }
+  public string? Id { get; init; }
+public sealed record AnimationTravel : IEquatable<AnimationTravel>
+  public AnimationDot? Dot { get; init; }
+  public AnimationEase Ease { get; init; }
+  public AnimationHighlight? Highlight { get; init; }
+  public AnimationTravel(TimeSpan Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, AnimationHighlight? Highlight)
+  public TimeSpan Begin { get; init; }
+  public TimeSpan Duration { get; init; }
+public abstract record AnimationValue : IEquatable<AnimationValue>
+public sealed record DiagramAnimation : IEquatable<DiagramAnimation>
+  public IReadOnlyList<AnimationProblem> Problems { get; init; }
+  public IReadOnlyList<AnimationStep> Steps { get; init; }
+  public IReadOnlyList<AnimationTrack> Tracks { get; init; }
+  public TimeSpan Duration { get; init; }
+  public TimeSpan Hold { get; init; }
+  public bool Loop { get; init; }
 
 namespace SplashTheMusical.Config
 public sealed class AgentflowDiagramConfig
@@ -1766,6 +1901,32 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
   public override void Render(InfoDocument document, InfoLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(InfoDocument document, StringBuilder output)
 
+namespace SplashTheMusical.Diagrams.Ishikawa
+public sealed class IshikawaBuilder
+  public IshikawaBuilder Cause(string text)
+  public IshikawaBuilder Leaf(string text)
+  public IshikawaBuilder Up()
+  public IshikawaBuilder(string effect)
+  public IshikawaDocument Build()
+public sealed class IshikawaDocument : MermaidDocument
+  public IshikawaDocument()
+  public IshikawaNode? Root { get; set; }
+  public override string DiagramType { get; }
+public sealed class IshikawaLayout : DiagramLayout
+  public IshikawaLayout()
+public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
+  public IshikawaModule()
+  public override IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override IshikawaLayout Layout(IshikawaDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(IshikawaDocument document, StringBuilder output)
+public sealed class IshikawaNode
+  public IshikawaNode(string text)
+  public List<IshikawaNode> Children { get; init; }
+  public string Text { get; set; }
+
 namespace SplashTheMusical.Diagrams.Journey
 public sealed class JourneyBuilder
   public JourneyBuilder Section(string name)
@@ -1778,7 +1939,6 @@ public sealed class JourneyDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class JourneyLayout : DiagramLayout
-  public JourneyLayout()
 public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
   public JourneyModule()
   public override JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -1809,7 +1969,6 @@ public sealed class KanbanDocument : MermaidDocument
   public List<KanbanNode> Nodes { get; init; }
   public override string DiagramType { get; }
 public sealed class KanbanLayout : DiagramLayout
-  public KanbanLayout()
 public sealed class KanbanMetadata
   public KanbanMetadata()
   public string? Assigned { get; init; }

@@ -443,6 +443,8 @@ and its value converter, and `populate` of `packages/mermaid/src/diagrams/treema
 the icons of `packages/mermaid/src/diagrams/architecture/architectureIcons.ts`.
 `src/SplashTheMusical/Diagrams/Kanban` ports `packages/mermaid/src/diagrams/kanban`: the lexer and grammar of
 `parser/kanban.jison`, and `addNode`, `getSection`, `decorateNode`, `getType` and `getData` of `kanbanDb.ts`.
+It also ports `draw` of `kanbanRenderer.ts`, `getStyles` and `genSections` of its `styles.ts`, `kanbanSection` of
+`packages/mermaid/src/rendering-util/rendering-elements/clusters.js` and `kanbanItem` of its `shapes/kanbanItem.ts`.
 `src/SplashTheMusical/Diagrams/Architecture` ports `packages/parser/src/language/architecture`: the grammar of
 `architecture.langium` and `arch.langium` and the value converter, the checks of
 `packages/mermaid/src/diagrams/architecture/architectureDb.ts`, and the element ids `architectureRenderer.ts` gives

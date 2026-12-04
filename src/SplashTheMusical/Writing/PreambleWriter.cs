@@ -15,7 +15,10 @@ internal static class PreambleWriter
 
 	public static void Write(StringBuilder builder, MermaidDocument document)
 	{
-		if (document.Title is not null || document.DisplayMode is not null || document.FrontMatterConfig is not null)
+		if (document.Title is not null
+			|| document.DisplayMode is not null
+			|| document.FrontMatterConfig is not null
+			|| document.FrontMatterAnimation is not null)
 		{
 			builder.Append("---\n");
 			if (document.Title is not null)
@@ -38,12 +41,137 @@ internal static class PreambleWriter
 				WriteAfterKey(builder, config, Indent);
 			}
 
+			if (document.FrontMatterAnimation is { } animation)
+			{
+				builder.Append("animation:");
+				WriteAfterKey(builder, animation, Indent);
+			}
+
 			builder.Append("---\n");
 		}
 
 		foreach (var directive in document.Directives)
 		{
 			WriteDirective(builder, directive);
+		}
+	}
+
+	/// <summary>A front matter entry, <c>key:</c> and its value, in the block style of <see cref="Write"/>.</summary>
+	public static void WriteEntry(StringBuilder builder, string key, MermaidValue value)
+	{
+		WriteKey(builder, key);
+		builder.Append(':');
+		WriteAfterKey(builder, value, Indent);
+	}
+
+	/// <summary>
+	/// The front matter entry <c>animation:</c> with an animation block, as the docs write one: the block's keys and each
+	/// track's keys on lines of their own, and each keyframe, mark and other value in the flow style, such as
+	/// <c>- { at: 0s, value: 0 }</c>.
+	/// </summary>
+	public static void WriteAnimation(StringBuilder builder, MermaidValue block)
+	{
+		builder.Append("animation:");
+		if (block.Kind != MermaidValueKind.Mapping || block.Entries.Count == 0)
+		{
+			builder.Append(' ');
+			WriteFlow(builder, block);
+			builder.Append('\n');
+			return;
+		}
+
+		builder.Append('\n');
+		foreach (var (key, value) in block.Entries)
+		{
+			builder.Append(Indent);
+			WriteKey(builder, key);
+			builder.Append(':');
+			if (value.Kind != MermaidValueKind.Sequence || value.Items.Count == 0)
+			{
+				builder.Append(' ');
+				WriteFlow(builder, value);
+				builder.Append('\n');
+				continue;
+			}
+
+			builder.Append('\n');
+			foreach (var item in value.Items)
+			{
+				builder.Append(Indent).Append(Indent).Append("- ");
+				if (key == "tracks" && item.Kind == MermaidValueKind.Mapping && item.Entries.Count > 0)
+				{
+					WriteTrack(builder, item, Indent + Indent + Indent);
+				}
+				else
+				{
+					WriteFlow(builder, item);
+					builder.Append('\n');
+				}
+			}
+		}
+	}
+
+	/// <summary>A track's keys, the first after <c>- </c> and the rest at <paramref name="indent"/>, with a list of keyframes one to a line.</summary>
+	private static void WriteTrack(StringBuilder builder, MermaidValue track, string indent)
+	{
+		var first = true;
+		foreach (var (key, value) in track.Entries)
+		{
+			builder.Append(first ? "" : indent);
+			first = false;
+			WriteKey(builder, key);
+			builder.Append(':');
+			if (value.Kind == MermaidValueKind.Sequence && value.Items.Count > 0)
+			{
+				builder.Append('\n');
+				foreach (var item in value.Items)
+				{
+					builder.Append(indent).Append(Indent).Append("- ");
+					WriteFlow(builder, item);
+					builder.Append('\n');
+				}
+			}
+			else
+			{
+				builder.Append(' ');
+				WriteFlow(builder, value);
+				builder.Append('\n');
+			}
+		}
+	}
+
+	/// <summary>A value in YAML's flow style, such as <c>{ at: 0s, value: [9, 5] }</c>.</summary>
+	private static void WriteFlow(StringBuilder builder, MermaidValue value)
+	{
+		switch (value.Kind)
+		{
+			case MermaidValueKind.Mapping when value.Entries.Count > 0:
+				builder.Append("{ ");
+				var first = true;
+				foreach (var (key, item) in value.Entries)
+				{
+					builder.Append(first ? "" : ", ");
+					first = false;
+					WriteKey(builder, key);
+					builder.Append(": ");
+					WriteFlow(builder, item);
+				}
+
+				builder.Append(" }");
+				break;
+			case MermaidValueKind.Sequence when value.Items.Count > 0:
+				builder.Append('[');
+				for (var i = 0; i < value.Items.Count; i++)
+				{
+					builder.Append(i > 0 ? ", " : "");
+					WriteFlow(builder, value.Items[i]);
+				}
+
+				builder.Append(']');
+				break;
+			default:
+				WriteScalar(builder, value);
+				break;
 		}
 	}
 
