@@ -196,7 +196,7 @@ rendered SVG. The comment above each extractor in `extract.mjs` says the same.
 
 | Type | Facts | Source |
 |---|---|---|
-| `flowchart-v2`, `flowchart-elk`, `swimlane` | `node` id, label, shape. `group` id, label, member ids. `edge` start, end, start end, end end, line (`solid`, `dotted`, `thick`, `invisible`), label. `icon` id, name. `image` id, url | Model for ids, shapes, members, ends and lines. DOM for labels and the icons a label draws |
+| `flowchart-v2`, `flowchart-elk`, `swimlane` | `node` id, label, shape. `group` id, label, member ids. `edge` start, end, start end, end end, line (`solid`, `dotted`, `thick`, `invisible`), label. `icon` id, name. `image` id, url. The [edge animations](#edge-animation-facts) | Model for ids, shapes, members, ends and lines. DOM for labels, the icons a label draws and the animations |
 | `stateDiagram` | `node` id, label, shape. `group` id, label, members. `note` state, text. `edge` start, end, start end, end end, `solid`, label. Start and end states are `[*]start@<parent>` and `[*]end@<parent>` | Model for structure. DOM for labels |
 | `classDiagram` | `class` id, label. `annotation`, `attribute`, `method` class, text. `namespace` id, members. `note` class, text. `relation` start, end, start end, end end, line, label, start cardinality, end cardinality | Model for structure, notes and cardinalities. DOM for class texts and relation labels |
 | `sequence` | `actor` id, label, type. `box` name, members. `message` from, to, line, head, text. `note` placement, actors, text. `block` kind, text. `divider` text | Model |
@@ -232,6 +232,26 @@ rendered SVG. The comment above each extractor in `extract.mjs` says the same.
 
 A path joins the names from the root with ` / `.
 
+### Edge animation facts
+
+`edgeAnimations` in `extract.mjs` records mermaid.js's three edge animations from the DOM, for a flowchart, so a
+drawing that plays otherwise fails L1. An animation counts only when its name is a `@keyframes` rule of the SVG,
+because no other plays.
+
+| Fact | Fields |
+|---|---|
+| `edge-animation` | edge id, the path's `edge-animation-*` classes |
+| `edge-plays` | edge id, and the animation Chromium computes for the path: name, duration, timing function, delay, iteration count, direction |
+| `class-plays` | `classDef` name, and the same fields for the first rule that selects `.<name>` and holds an animation |
+| `edge-step-dot` | edge id, step, `r`, `fill`, `stroke`, `parked` when its transform is `translate` to the path's start and `scale(0)`, its `animateMotion`'s `begin`, `dur` and `fill`, `on-edge` when the motion path is the edge's `d`, and its `animateTransform`s |
+| `edge-step-highlight` | edge id, step, `stroke`, `stroke-width`, `stroke-opacity`, `stroke-linecap`, `fill`, `parked`, `on-edge` when its `d` is the edge's, and its `animateTransform`s |
+| `media-rule` | the condition, the selectors without the SVG's id, and the declarations of an `@media` rule that selects a step mark |
+| `edge-step-badge` | edge id, step, the circle's `r` and `fill`, the number, the text's `fill`, `font-size`, `text-anchor` and `dominant-baseline`, and `pointer-events` |
+
+A mark follows its edge's path among the path's siblings. The id of a dot's `animateMotion`, which holds the SVG's id,
+is written `self` in its own and its highlight's timing. A badge carries only its step, so it is the badge of the edge
+of that step whose path passes nearest it. Each badge's circle is a `step-badge` box, so L3 holds its place.
+
 ## Boxes files
 
 The runner writes `<name>.boxes.txt` for each accepted case. It has the same header, encoding, field and sorting rules
@@ -261,7 +281,7 @@ order the extractor meets them.
 
 | Type | Box kinds and names |
 |---|---|
-| `flowchart-v2`, `flowchart-elk`, `swimlane` | `node` and `group` by id. `edge` and `edge-label` by ends |
+| `flowchart-v2`, `flowchart-elk`, `swimlane` | `node` and `group` by id. `edge`, `edge-label` and `step-badge` by ends |
 | `stateDiagram` | `node` and `group` by the names of the facts. `note` by its state. `edge` and `edge-label` by ends |
 | `classDiagram` | `class` and `namespace` by id. `note` by its text. `relation` and `relation-label` by ends |
 | `sequence` | `actor` and `actor-bottom` by id. `box` by name. `message` and `message-text` by ends. `note` by text. `block` by kind and text |

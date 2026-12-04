@@ -32,6 +32,9 @@ public static class DocumentGenerators
 		new("sankey", SankeyGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("mindmap", MindmapGenerator.Document.Select(d => (MermaidDocument)d)),
 		new("packet", PacketGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("architecture", ArchitectureGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("venn", VennGenerator.Document.Select(d => (MermaidDocument)d)),
+		new("radar", RadarGenerator.Document.Select(d => (MermaidDocument)d)),
 	];
 
 	/// <summary>The names of <see cref="All"/>, for TUnit's <c>MethodDataSource</c>.</summary>

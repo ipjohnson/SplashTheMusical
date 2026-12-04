@@ -17,6 +17,7 @@ public class PieParserTests
 	[Arguments("pie\r\n  \"a\" :\t1\r\n")]
 	[Arguments("pie\n\"a\":1\ntitle x\n\"b\":2\n")]
 	[Arguments("pie\n%%{init: {\"theme\": \"dark\"}}%%\n\"a\": 1\n")]
+	[Arguments("pie\n---\n---\n---\n\"a\": 1\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Verify(Mermaid.Default.TryParse(source, out _, out _));
 

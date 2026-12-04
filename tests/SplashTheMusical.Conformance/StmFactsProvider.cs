@@ -1,6 +1,7 @@
 using System.Xml;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -13,11 +14,13 @@ using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
+using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Treemap;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
@@ -120,6 +123,7 @@ public sealed class StmFactsProvider : IFactsProvider
 			var module = new FlowchartModule(flowchart.DiagramType);
 			var layout = _elk is null ? module.Layout(flowchart, context) : module.LayoutFromElk(flowchart, context, _elk);
 			Flowchart(facts, flowchart, config, layout);
+			FlowchartAnimationFacts.Add(facts, flowchart, layout, svg);
 			canvas = FlowchartBoxes(boxes, layout);
 		}
 		else if (document is StateDocument state)
@@ -197,10 +201,16 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is TreemapDocument treemap)
 		{
 			TreemapFacts.Add(facts, treemap, svg);
+
+			// The treemap config is not in MermaidConfig, so the layout reads it from the styles the render resolves.
+			var context = new DiagramRenderContext(_stm.ResolveStyles(treemap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			canvas = TreemapFacts.Boxes(boxes, treemap, new TreemapModule().Layout(treemap, context));
 		}
 		else if (document is SankeyDocument sankey)
 		{
-			SankeyFacts.Add(facts, sankey);
+			SankeyFacts.Add(facts, sankey, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = SankeyFacts.Boxes(boxes, new SankeyModule().Layout(sankey, context));
 		}
 		else if (document is MindmapDocument mindmap)
 		{
@@ -209,6 +219,20 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is PacketDocument packet)
 		{
 			PacketFacts.Add(facts, packet, config, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = PacketFacts.Boxes(boxes, packet, config, new PacketModule().Layout(packet, context), TextMeasurer.Default);
+		}
+		else if (document is ArchitectureDocument architecture)
+		{
+			ArchitectureFacts.Add(facts, architecture, svg);
+		}
+		else if (document is VennDocument venn)
+		{
+			VennFacts.Add(facts, venn, svg);
+		}
+		else if (document is RadarDocument radar)
+		{
+			RadarFacts.Add(facts, radar, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);
