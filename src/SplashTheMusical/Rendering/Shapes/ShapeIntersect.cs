@@ -18,6 +18,9 @@ internal abstract class ShapeIntersect
 	/// <summary><c>intersect.circle</c>.</summary>
 	public static ShapeIntersect Circle(double radius) => new EllipseIntersect(radius, radius);
 
+	/// <summary><c>intersect.ellipse</c> with the two radii.</summary>
+	public static ShapeIntersect Ellipse(double rx, double ry) => new EllipseIntersect(rx, ry);
+
 	/// <summary><c>intersect.circle</c> with half the node's width, which the state start and end read when the edge is drawn.</summary>
 	public static ShapeIntersect CircleOfWidth { get; } = new CircleOfWidthIntersect();
 

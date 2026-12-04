@@ -90,6 +90,11 @@ public static class LookCases
 		"radar-beta\n  title Skills\n  axis js[\"JavaScript\"], py[\"Python\"], go[\"Go\"], sql[\"SQL\"], ops[\"Ops\"]\n"
 		+ "  curve a[\"Alice\"]{4, 3, 2, 5, 1}\n  curve b[\"Bob\"]{2, 5, 4, 3, 3}\n  curve c[\"Carol\"]{js 3, py 2, go 5, sql 2, ops 4}\n  max 5\n";
 
+	/// <summary>Two actors, a boundary of two use cases, a labelled association and an include.</summary>
+	public const string Usecase =
+		"usecase-beta\n  actor User\n  actor Admin@{ type: hollow }\n  systemBoundary shop[\"Shop\"]\n    Browse(\"Browse items\")\n    Pay(\"Pay\")\n  end\n"
+		+ "  User --> Browse\n  User -- \"checks out\" --> Pay\n  Browse ..> : include Pay\n  Admin --> Pay\n";
+
 	/// <summary>Three columns with a wrapping title, cards with tickets in links, assignees, every priority and a wrapping label.</summary>
 	public const string Kanban =
 		"---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://example.com/#TICKET#'\n---\nkanban\n  todo[To do]\n"
@@ -127,6 +132,7 @@ public static class LookCases
 		("architecture", Architecture),
 		("venn", Venn),
 		("radar", Radar),
+		("usecase", Usecase),
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),

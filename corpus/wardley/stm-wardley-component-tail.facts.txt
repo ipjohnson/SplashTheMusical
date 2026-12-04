@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9bcb2c7514c8f416
+accept	yes
+drawn	yes
+label	A
+label	B
+label	C
+node	A	A	component	30	30	-3	-4
+node	B	B	component	40	40			yes	outsource
+node	C	C	component	60	60			yes
+type	wardley

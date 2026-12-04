@@ -40,6 +40,9 @@ internal sealed record ShapeElement
 
 	public bool Rough { get; init; }
 
+	/// <summary>Whether the renderer leaves out the theme's fill and stroke, so the element takes its group's from the stylesheet.</summary>
+	public bool Unpainted { get; init; }
+
 	/// <summary>The <c>translate</c> of the element's <c>transform</c>, or null when it has none.</summary>
 	public ShapePoint? Translate { get; init; }
 

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3305f4b5c41f584e
+accept	no
+# error Parsing failed:  Parse error on line 2, column 3: Expecting token of type 'EOF' but found `"An item needs a domain"`.
