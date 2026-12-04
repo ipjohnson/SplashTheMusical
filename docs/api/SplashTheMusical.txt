@@ -1912,7 +1912,6 @@ public sealed class IshikawaDocument : MermaidDocument
   public IshikawaNode? Root { get; set; }
   public override string DiagramType { get; }
 public sealed class IshikawaLayout : DiagramLayout
-  public IshikawaLayout()
 public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
   public IshikawaModule()
   public override IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
