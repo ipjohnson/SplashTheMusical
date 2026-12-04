@@ -194,6 +194,31 @@ public class ElkEngineEntriesTests
 		Verify(Share(scored) >= 0.85, $"{Share(scored):P1} of {scored.Count}");
 	}
 
+	private static string DifferencesPath =>
+		Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-layers-and-bends.txt");
+
+	/// <summary>
+	/// The whole engine's layers and bends on every recording, as <c>mise run baseline</c> scores them: every case that
+	/// differs from ELK's is a line of <c>Fixtures/elk-layers-and-bends.txt</c> under its issue, and every listed case
+	/// differs. The shares this holds are those the step "S6 bends and S2 layers as ELK gives them" reached.
+	/// </summary>
+	[Test]
+	public void EveryLayerAndBendDifferenceIsListed()
+	{
+		var scores = ElkBaseline.Run(CorpusCheck.CorpusRoot, (graph, _, _) => ElkBaseline.Engine(graph));
+		var differences = scores.Where(c => !c.Score.SameLayers).Select(c => $"layers\t{c.Case}")
+			.Concat(scores.Where(c => !c.Score.SameBends).Select(c => $"bends\t{c.Case}"))
+			.ToHashSet(StringComparer.Ordinal);
+		var listed = File.ReadLines(DifferencesPath).Where(l => l.Contains('\t', StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+		var problems = differences.Where(d => !listed.Contains(d)).Select(d => $"{d} differs and elk-layers-and-bends.txt does not list it")
+			.Concat(listed.Where(l => !differences.Contains(l)).Select(l => $"{l} is listed and no longer differs"))
+			.Order(StringComparer.Ordinal)
+			.ToList();
+		var shares = string.Join('\n', scores.GroupBy(c => c.Type).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
+			$"{g.Key}: layers {g.Count(c => c.Score.SameLayers)} of {g.Count()}, bends {g.Count(c => c.Score.SameBends)} of {g.Count()}"));
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}\n{shares}");
+	}
+
 	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
