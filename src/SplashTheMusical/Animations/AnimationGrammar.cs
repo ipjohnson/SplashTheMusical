@@ -274,4 +274,8 @@ internal static class AnimationGrammar
 	/// <summary>A time as a message writes it, such as <c>1.5s</c>.</summary>
 	public static string Seconds(TimeSpan time) =>
 		time.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture) + "s";
+
+	/// <summary>A time to the tick, as an expansion writes it, such as <c>0.4s</c>, which <see cref="TryDuration"/> reads back as the same time.</summary>
+	public static string ExactSeconds(TimeSpan time) =>
+		(time.Ticks / TicksPerSecond).ToString("0.#######", CultureInfo.InvariantCulture) + "s";
 }
