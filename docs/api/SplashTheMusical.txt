@@ -1767,6 +1767,37 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
   public override void Render(InfoDocument document, InfoLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(InfoDocument document, StringBuilder output)
 
+namespace SplashTheMusical.Diagrams.Journey
+public sealed class JourneyBuilder
+  public JourneyBuilder Section(string name)
+  public JourneyBuilder Task(string name, int score, params string[] people)
+  public JourneyBuilder(string? title = null)
+  public JourneyDocument Build()
+public sealed class JourneyDocument : MermaidDocument
+  public JourneyDocument()
+  public List<JourneyStatement> Statements { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class JourneyLayout : DiagramLayout
+  public JourneyLayout()
+public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
+  public JourneyModule()
+  public override JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(JourneyDocument document, StringBuilder output)
+public sealed class JourneySection : JourneyStatement
+  public JourneySection(string name)
+  public string Name { get; }
+public abstract class JourneyStatement
+  protected JourneyStatement()
+public sealed class JourneyTask : JourneyStatement
+  public JourneyTask(string name, string score)
+  public List<string> People { get; init; }
+  public string Name { get; }
+  public string Score { get; }
 namespace SplashTheMusical.Diagrams.Kanban
 public sealed class KanbanBuilder
   public KanbanBuilder Card(string? id, string text, string? assigned = null, string? ticket = null, string? priority = null)

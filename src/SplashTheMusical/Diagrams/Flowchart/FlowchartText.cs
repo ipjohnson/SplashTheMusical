@@ -365,13 +365,30 @@ internal static class FlowchartText
 			}
 
 			var name = text[(at + 1)..nameEnd];
-			output.AddRange(name.ContainsAnyExceptInRange('0', '9') ? NamedEntity : NumericEntity);
+			output.AddRange(IsDigits(name) ? NumericEntity : NamedEntity);
 			output.AddRange(name);
 			output.AddRange(EntityEnd);
 			text = text[(nameEnd + 1)..];
 		}
 
 		output.AddRange(text);
+	}
+
+	/// <summary>
+	/// Whether <paramref name="text"/> holds only ASCII digits. A loop, because <c>ContainsAnyExceptInRange</c>
+	/// allocates on the parse path.
+	/// </summary>
+	private static bool IsDigits(ReadOnlySpan<char> text)
+	{
+		foreach (var c in text)
+		{
+			if (!char.IsAsciiDigit(c))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/// <summary><c>/}\s*\n/g</c> replaced by <c>}\n</c>: the space after a <c>}</c>, up to its last line break, folds to one line break.</summary>
