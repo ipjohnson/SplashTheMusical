@@ -2606,7 +2606,6 @@ public sealed class VennDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class VennLayout : DiagramLayout
-  public VennLayout()
 public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
   public VennModule()
   public override VennDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

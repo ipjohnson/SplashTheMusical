@@ -19,7 +19,8 @@ internal sealed class VennException(string message) : Exception(message);
 /// The layout of @upsetjs/venn.js 2.0.0, from layout.js and the text centres of diagram.js, with the defaults mermaid's
 /// venn renderer leaves: the default loss function, normalized at an orientation of π/2, and scaled without a
 /// <c>scaleToFit</c>. venn.js calls <c>Math.random</c> to start its constrained MDS layout of four sets and more, which
-/// the caller gives as <c>random</c>.
+/// the caller gives as <c>random</c>. The optional <c>check</c> is called before each evaluation of a loss or a margin
+/// and at each candidate point of the greedy layout, so a caller can stop a long layout by throwing from it.
 /// </summary>
 internal static class VennLayout
 {
@@ -30,7 +31,7 @@ internal static class VennLayout
 	/// <see cref="Layout"/> does, or nothing when no area is left.
 	/// </summary>
 	public static VennSolution Chart(
-		IReadOnlyList<VennArea> data, double width, double height, double padding, Func<double> random)
+		IReadOnlyList<VennArea> data, double width, double height, double padding, Func<double> random, Action? check = null)
 	{
 		var toRemove = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var datum in data)
@@ -50,7 +51,7 @@ internal static class VennLayout
 			}
 		}
 
-		return kept.Count > 0 ? Layout(kept, width, height, padding, random) : new VennSolution(new(), new());
+		return kept.Count > 0 ? Layout(kept, width, height, padding, random, check) : new VennSolution(new(), new());
 	}
 
 	/// <summary>
@@ -58,18 +59,18 @@ internal static class VennLayout
 	/// <c>computeTextCentres</c>.
 	/// </summary>
 	public static VennSolution Layout(
-		IReadOnlyList<VennArea> data, double width, double height, double padding, Func<double> random)
+		IReadOnlyList<VennArea> data, double width, double height, double padding, Func<double> random, Action? check = null)
 	{
-		var solution = NormalizeSolution(Venn(data, random), Math.PI / 2);
+		var solution = NormalizeSolution(Venn(data, random, check), Math.PI / 2);
 		var circles = ScaleSolution(solution, width, height, padding);
-		return new VennSolution(circles, ComputeTextCentres(circles, data));
+		return new VennSolution(circles, ComputeTextCentres(circles, data, check: check));
 	}
 
 	/// <summary><c>venn</c>: circles whose pairwise overlaps come close to the sizes of the areas.</summary>
-	public static JsObject<VennCircleState> Venn(IReadOnlyList<VennArea> sets, Func<double> random)
+	public static JsObject<VennCircleState> Venn(IReadOnlyList<VennArea> sets, Func<double> random, Action? check = null)
 	{
-		var areas = AddMissingAreas(sets);
-		var circles = BestInitialLayout(areas, random);
+		var areas = AddMissingAreas(sets, check);
+		var circles = BestInitialLayout(areas, random, check);
 
 		var setIds = circles.Keys.ToArray();
 		var initial = new double[setIds.Length * 2];
@@ -85,6 +86,7 @@ internal static class VennLayout
 		var (_, positions) = Fmin.NelderMead(
 			values =>
 			{
+				check?.Invoke();
 				for (var i = 0; i < setIds.Length; ++i)
 				{
 					var circle = current[setIds[i]];
@@ -120,7 +122,7 @@ internal static class VennLayout
 	}
 
 	/// <summary><c>addMissingAreas</c>: the areas, then a pair of size 0 for each two sets no area pairs.</summary>
-	private static List<VennArea> AddMissingAreas(IReadOnlyList<VennArea> areas)
+	private static List<VennArea> AddMissingAreas(IReadOnlyList<VennArea> areas, Action? check)
 	{
 		var result = new List<VennArea>(areas);
 		var ids = new List<string>();
@@ -142,6 +144,7 @@ internal static class VennLayout
 
 		for (var i = 0; i < ids.Count; ++i)
 		{
+			check?.Invoke();
 			for (var j = i + 1; j < ids.Count; ++j)
 			{
 				if (!pairs.Contains(ids[i] + ";" + ids[j]))
@@ -252,13 +255,13 @@ internal static class VennLayout
 	/// <c>bestInitialLayout</c>: the greedy layout, or the constrained MDS layout when there are 8 areas or more and its
 	/// loss is lower.
 	/// </summary>
-	private static JsObject<VennCircleState> BestInitialLayout(List<VennArea> areas, Func<double> random)
+	private static JsObject<VennCircleState> BestInitialLayout(List<VennArea> areas, Func<double> random, Action? check)
 	{
-		var initial = GreedyLayout(areas);
+		var initial = GreedyLayout(areas, check);
 
 		if (areas.Count >= 8)
 		{
-			var constrained = ConstrainedMdsLayout(areas, random);
+			var constrained = ConstrainedMdsLayout(areas, random, check);
 			var constrainedLoss = LossFunction(constrained, areas);
 			var greedyLoss = LossFunction(initial, areas);
 
@@ -272,7 +275,7 @@ internal static class VennLayout
 	}
 
 	/// <summary><c>constrainedMDSLayout</c>: the best of 10 conjugate gradient runs from random points.</summary>
-	private static JsObject<VennCircleState> ConstrainedMdsLayout(List<VennArea> areas, Func<double> random)
+	private static JsObject<VennCircleState> ConstrainedMdsLayout(List<VennArea> areas, Func<double> random, Action? check)
 	{
 		const int Restarts = 10;
 
@@ -314,7 +317,13 @@ internal static class VennLayout
 			}
 
 			var current = Fmin.ConjugateGradient(
-				(x, fxprime) => ConstrainedMdsGradient(x, fxprime, distances, constraints), initial, maxIterations: 500);
+				(x, fxprime) =>
+				{
+					check?.Invoke();
+					return ConstrainedMdsGradient(x, fxprime, distances, constraints);
+				},
+				initial,
+				maxIterations: 500);
 			if (best is null || current.Fx < best.Value.Fx)
 			{
 				best = current;
@@ -342,7 +351,7 @@ internal static class VennLayout
 	/// <c>greedyLayout</c>: places the most overlapped set at the origin, then each next set at the candidate point
 	/// with the lowest loss against the sets placed before it.
 	/// </summary>
-	private static JsObject<VennCircleState> GreedyLayout(List<VennArea> areas)
+	private static JsObject<VennCircleState> GreedyLayout(List<VennArea> areas, Action? check)
 	{
 		var circles = new JsObject<VennCircleState>();
 		var setOverlaps = new JsObject<List<Overlap>>();
@@ -444,6 +453,7 @@ internal static class VennLayout
 			var bestPoint = points[0];
 			foreach (var point in points)
 			{
+				check?.Invoke();
 				set.X = point.X;
 				set.Y = point.Y;
 				var localLoss = LossFunction(circles, pairs);
@@ -846,7 +856,7 @@ internal static class VennLayout
 	/// interior circle, with venn.js's fallbacks when it lands outside the area.
 	/// </summary>
 	public static VennTextCentre ComputeTextCentre(
-		List<VennCircleState> interior, List<VennCircleState> exterior, bool symmetricalTextCentre = false)
+		List<VennCircleState> interior, List<VennCircleState> exterior, bool symmetricalTextCentre = false, Action? check = null)
 	{
 		var points = new List<(double X, double Y)>(interior.Count * 5);
 		foreach (var c in interior)
@@ -872,7 +882,11 @@ internal static class VennLayout
 		}
 
 		var (_, solution) = Fmin.NelderMead(
-			p => -1 * CircleMargin(p[0], p[1], interior, exterior),
+			p =>
+			{
+				check?.Invoke();
+				return -1 * CircleMargin(p[0], p[1], interior, exterior);
+			},
 			[initial.X, initial.Y],
 			maxIterations: 500,
 			minErrorDelta: 1e-10,
@@ -925,7 +939,7 @@ internal static class VennLayout
 
 		if (exterior.Count > 0)
 		{
-			return ComputeTextCentre(interior, []);
+			return ComputeTextCentre(interior, [], check: check);
 		}
 
 		var centerX = 0.0;
@@ -978,12 +992,13 @@ internal static class VennLayout
 	/// that hold one of its sets whole left out of the exterior.
 	/// </summary>
 	public static JsObject<VennTextCentre> ComputeTextCentres(
-		JsObject<VennCircleState> circles, IReadOnlyList<VennArea> areas, bool symmetricalTextCentre = false)
+		JsObject<VennCircleState> circles, IReadOnlyList<VennArea> areas, bool symmetricalTextCentre = false, Action? check = null)
 	{
 		var result = new JsObject<VennTextCentre>();
 		var overlapped = GetOverlappingCircles(circles);
 		for (var i = 0; i < areas.Count; ++i)
 		{
+			check?.Invoke();
 			var area = areas[i].Sets;
 			var areaIds = new JsObject<bool>();
 			var exclude = new JsObject<bool>();
@@ -1011,7 +1026,7 @@ internal static class VennLayout
 				}
 			}
 
-			result[string.Join(',', area)] = ComputeTextCentre(interior, exterior, symmetricalTextCentre);
+			result[string.Join(',', area)] = ComputeTextCentre(interior, exterior, symmetricalTextCentre, check);
 		}
 
 		return result;

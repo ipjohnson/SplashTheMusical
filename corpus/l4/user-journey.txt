@@ -2,10 +2,10 @@
 user-journey/docs-userJourney-001	fail
 user-journey/e2e-journey-nightly-check-left-margin-150px	fail
 user-journey/e2e-journey-nightly-check-legend-diagram-spacing-long-labels	fail
-user-journey/e2e-journey-nightly-check-single-word-hyphenation	fail
+user-journey/e2e-journey-nightly-check-single-word-hyphenation	pass
 user-journey/e2e-journey-nightly-check-title-styling	fail
 user-journey/e2e-journey-nightly-check-usemaxwidth-true	fail
-user-journey/e2e-journey-nightly-check-whitespace-wrapping-no-hyphens	fail
+user-journey/e2e-journey-nightly-check-whitespace-wrapping-no-hyphens	pass
 user-journey/e2e-journey-nightly-check-wrap-long-labels-multiline-margins	fail
 user-journey/e2e-journey-pr-check-dark-theme	fail
 user-journey/e2e-journey-pr-check-default-theme	fail
@@ -25,7 +25,7 @@ user-journey/mermaider-journey-workday	fail
 user-journey/parser-journey-001	fail
 user-journey/parser-journey-002	fail
 user-journey/parser-journey-003	fail
-user-journey/parser-journey-004	fail
+user-journey/parser-journey-004	pass
 user-journey/parser-journey-005	fail
 user-journey/parser-journey-006	fail
 user-journey/parser-journey-007	fail

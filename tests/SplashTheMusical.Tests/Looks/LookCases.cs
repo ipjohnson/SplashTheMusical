@@ -79,6 +79,12 @@ public static class LookCases
 	public const string Architecture =
 		"architecture-beta\n  group api(cloud)[API]\n  service db(database)[Database] in api\n  service web(internet)[Web] in api\n  service note \"Hi\"[Note]\n  junction j\n  db:L --> R:web\n  web:B -[calls]- T:j\n  j:R <-- L:note\n";
 
+	/// <summary>Three sets with a title, labelled unions, text nodes and a style.</summary>
+	public const string Venn =
+		"venn-beta\n  title Skills\n  set Frontend\n    text React\n  set Backend\n    text \"Node.js and SQL\"\n  set DevOps\n"
+		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
+		+ "  style DevOps fill:#45b7d1\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -98,5 +104,6 @@ public static class LookCases
 		("treemap", Treemap),
 		("packet", Packet),
 		("architecture", Architecture),
+		("venn", Venn),
 	];
 }
