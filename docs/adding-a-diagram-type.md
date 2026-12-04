@@ -165,7 +165,7 @@ dagre types, dagre files. Most types need no oracle change. STM's side is a bran
 `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` that writes the same fact lines from the document and the
 same box kinds from the layout. Put the type's code in its own file, such as
 `tests/SplashTheMusical.Conformance/<Type>Facts.cs`. A type with a hook in `StmFactsProvider` implements its
-`<Type>Facts` partial method in `tests/SplashTheMusical.Conformance/StmFactsProvider.<Type>.cs`, which returns at once
+`Add<Type>Facts` partial method in `tests/SplashTheMusical.Conformance/StmFactsProvider.<Type>.cs`, which returns at once
 for a document of another type, and does not change `StmFactsProvider.cs`. `StmFactsProvider.Flowchart` and
 `StmFactsProvider.FlowchartBoxes` are the example of the facts and boxes.
 
@@ -312,7 +312,7 @@ after rebasing instead of merging them by hand.
 
 `Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All`, `StmBenchmarks.Measured` and
 `CancellationTests.Sources` each declare a partial hook for every diagram type that has no entry yet, such as
-`Mermaid.AddJourney`, `StmFactsProvider.JourneyFacts`, `DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney` and
+`Mermaid.AddJourney`, `StmFactsProvider.AddJourneyFacts`, `DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney` and
 `CancellationTests.AddJourney`. A type implements its hooks in files of its own, named `<Class>.<Type>.cs` beside the
 class or in the type's folder, and does not change those five files. A partial method with no body compiles to
 nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the five files in a pull
@@ -321,7 +321,7 @@ request of its own first. `CrashFuzzerTests` finds a new type's corpus folder by
 | File | Change | How to keep it small |
 |---|---|---|
 | `src/SplashTheMusical/Mermaid.cs` | None | `Mermaid.<Type>.cs` in the type's folder implements `Add<Type>` |
-| `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` | None | `StmFactsProvider.<Type>.cs` implements `<Type>Facts`, and the fact and box code is in `<Type>Facts.cs` |
+| `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` | None | `StmFactsProvider.<Type>.cs` implements `Add<Type>Facts`, and the fact and box code is in `<Type>Facts.cs` |
 | `src/SplashTheMusical/Diagrams/DiagramDetector.cs` | Usually none. The `switch` detects every type already | Change it only to fix a detection `DetectionTests` shows wrong for your type |
 | `tests/SplashTheMusical.Conformance/OverlapLint.cs` | The type's row of `Roles`, if wrong | Only your row |
 | `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs` | None | `StmBenchmarks.<Type>.cs` implements `Add<Type>` with the type's folder |

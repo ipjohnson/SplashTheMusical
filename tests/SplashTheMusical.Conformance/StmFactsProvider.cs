@@ -246,43 +246,43 @@ public sealed partial class StmFactsProvider : IFactsProvider
 	// returns at once for a document of another type, so types added in parallel do not change this file.
 	private void AddedTypeFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas)
 	{
-		JourneyFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		TimelineFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		KanbanFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		TreeViewFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		UsecaseFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		AgentflowFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		GitFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		IshikawaFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		RailroadFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		WardleyFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		CynefinFacts(document, preamble, config, svg, facts, boxes, ref canvas);
-		EventModelingFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddJourneyFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddTimelineFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddKanbanFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddTreeViewFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddUsecaseFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddAgentflowFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddGitFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddIshikawaFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddRailroadFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddWardleyFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddCynefinFacts(document, preamble, config, svg, facts, boxes, ref canvas);
+		AddEventModelingFacts(document, preamble, config, svg, facts, boxes, ref canvas);
 	}
 
-	partial void JourneyFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddJourneyFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void TimelineFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddTimelineFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void KanbanFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddKanbanFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void TreeViewFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddTreeViewFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void UsecaseFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddUsecaseFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void AgentflowFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddAgentflowFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void GitFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddGitFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void IshikawaFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddIshikawaFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void RailroadFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddRailroadFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void WardleyFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddWardleyFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void CynefinFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddCynefinFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
-	partial void EventModelingFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
+	partial void AddEventModelingFacts(MermaidDocument document, MermaidValue preamble, MermaidConfig config, string svg, List<string> facts, List<string> boxes, ref string? canvas);
 
 	/// <summary>The first line of the first error, as the oracle writes mermaid.js's.</summary>
 	private static CaseFacts Refused(IReadOnlyList<MermaidDiagnostic> diagnostics)
