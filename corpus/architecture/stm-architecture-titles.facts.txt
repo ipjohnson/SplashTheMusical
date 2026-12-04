@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 88218653602e7278
+accept	yes
+drawn	yes
+edge	a	R	b	L	none	none		edge "x"
+edge	b	R	c	L	none	none		# <b>
+icon	a	server
+icon	b	server
+icon	c	server
+icon	d	server
+icon	e	server
+icon	f	server
+label	it's
+label	padded
+label	say "hi"
+label	spaced out
+label	two lines
+service	a	say "hi"
+service	b	it's
+service	c	spaced out
+service	d	padded
+service	e	two lines
+service	f
+type	architecture

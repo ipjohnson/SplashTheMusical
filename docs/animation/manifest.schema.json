@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/animation/manifest.schema.json",
+  "title": "STM animation manifest",
+  "description": "The manifest of AnimatedSvg, which a Flutter host plays over the base SVG and the layers, as docs/animation.md designs it. In the file form the base and each layer name an SVG by `svg`. In the bundle form AnimatedSvg.WriteBundle writes, they hold its text in `svgText`. Times are seconds from the start of the cycle.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "1. It changes only when a reader of an earlier version would read the manifest wrongly.",
+      "const": 1
+    },
+    "svg": {
+      "description": "The file form: the name of the base SVG, `base.svg`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "svgText": {
+      "description": "The bundle form: the base SVG's text.",
+      "type": "string",
+      "minLength": 1
+    },
+    "viewBox": {
+      "description": "The viewBox of the base and of every layer: min-x, min-y, width and height.",
+      "type": "array",
+      "prefixItems": [
+        { "type": "number" },
+        { "type": "number" },
+        { "type": "number", "minimum": 0 },
+        { "type": "number", "minimum": 0 }
+      ],
+      "minItems": 4,
+      "items": false
+    },
+    "duration": { "$ref": "#/$defs/duration" },
+    "loop": { "$ref": "#/$defs/loop" },
+    "hold": { "$ref": "#/$defs/hold" },
+    "steps": { "$ref": "#/$defs/steps" },
+    "names": { "$ref": "#/$defs/names" },
+    "layers": {
+      "description": "One layer per animated element, in the order of the elements in the still SVG. The base and the layers drawn on top of each other in this order are the still attribute output.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/layer" }
+    },
+    "tracks": {
+      "description": "In the order of the steps that give them, and within a step in the order of its actions and their targets.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/track" }
+    }
+  },
+  "required": ["version", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "title": "File form",
+      "required": ["svg"],
+      "not": { "required": ["svgText"] },
+      "properties": {
+        "layers": { "items": { "required": ["svg"] } }
+      }
+    },
+    {
+      "title": "Bundle form",
+      "required": ["svgText"],
+      "not": { "required": ["svg"] },
+      "properties": {
+        "layers": { "items": { "required": ["svgText"] } }
+      }
+    }
+  ],
+  "$defs": {
+    "seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "duration": {
+      "description": "The cycle's length: the end of the last step, without the hold.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "loop": {
+      "description": "Whether the cycle repeats after Play.",
+      "type": "boolean"
+    },
+    "hold": {
+      "description": "The time the final state stays before a loop repeats.",
+      "$ref": "#/$defs/seconds"
+    },
+    "steps": {
+      "description": "DiagramAnimation.Steps: at least one, in time order, without gaps. The first begins at 0 and the last ends at the duration.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/step" },
+      "minItems": 1
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "begin": { "$ref": "#/$defs/seconds" },
+        "end": { "$ref": "#/$defs/seconds" },
+        "label": { "type": "string" },
+        "from": {
+          "description": "The source id of the start of the step's first travel, or the mark's from.",
+          "type": ["string", "null"]
+        },
+        "to": {
+          "description": "The source id of the end of the step's first travel, or the mark's to.",
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["begin", "end", "label", "from", "to"],
+      "additionalProperties": false
+    },
+    "names": {
+      "description": "The label of every id a step's from or to names and of every layer's id, for a host's caption.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "layer": {
+      "description": "One animated element. A layer a flow, travel, dash, fill, stroke or stroke-width track animates carries what the painter needs: its path and its resolved paint.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The target's source id, or msg:<n> for a sequence message.",
+          "type": "string",
+          "minLength": 1
+        },
+        "svg": {
+          "description": "The file form: the layer's file name, layer-<index>.svg.",
+          "type": "string",
+          "minLength": 1
+        },
+        "svgText": {
+          "description": "The bundle form: the layer's SVG text.",
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "description": "SVG path data in diagram coordinates.",
+          "type": "string",
+          "minLength": 1
+        },
+        "fill": { "$ref": "#/$defs/color" },
+        "stroke": { "$ref": "#/$defs/color" },
+        "strokeWidth": { "type": "number", "minimum": 0 },
+        "dash": {
+          "description": "The path's own dash pattern. Missing when the path is solid.",
+          "$ref": "#/$defs/dash"
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "oneOf": [
+        { "required": ["svg"] },
+        { "required": ["svgText"] }
+      ]
+    },
+    "track": {
+      "oneOf": [
+        { "$ref": "#/$defs/opacityTrack" },
+        { "$ref": "#/$defs/translateTrack" },
+        { "$ref": "#/$defs/scaleTrack" },
+        { "$ref": "#/$defs/paintTrack" },
+        { "$ref": "#/$defs/strokeWidthTrack" },
+        { "$ref": "#/$defs/dashTrack" },
+        { "$ref": "#/$defs/travelTrack" }
+      ]
+    },
+    "keyedTrack": {
+      "description": "Keyframes in time order. Before the first key the value is the first key's, and after the last the last key's. Each key after the first has the ease of the change from the key before it, and the first has none.",
+      "type": "object",
+      "properties": {
+        "layer": {
+          "description": "The id of a layer.",
+          "type": "string",
+          "minLength": 1
+        },
+        "property": true,
+        "keys": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "t": { "$ref": "#/$defs/seconds" },
+                "v": true
+              },
+              "required": ["t", "v"],
+              "additionalProperties": false
+            }
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": { "$ref": "#/$defs/seconds" },
+              "v": true,
+              "ease": { "$ref": "#/$defs/ease" }
+            },
+            "required": ["t", "v", "ease"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["layer", "property", "keys"],
+      "additionalProperties": false
+    },
+    "opacityTrack": {
+      "$ref": "#/$defs/keyedTrack",
+      "properties": {
+        "property": { "const": "opacity" },
+        "keys": {
+          "prefixItems": [{ "properties": { "v": { "type": "number", "minimum": 0, "maximum": 1 } } }],
+          "items": { "properties": { "v": { "type": "number", "minimum": 0, "maximum": 1 } } }
+        }
+      }
+    },
+    "translateTrack": {
+      "$ref": "#/$defs/keyedTrack",
+      "properties": {
+        "property": { "const": "translate" },
+        "keys": {
+          "prefixItems": [{ "properties": { "v": { "$ref": "#/$defs/point" } } }],
+          "items": { "properties": { "v": { "$ref": "#/$defs/point" } } }
+        }
+      }
+    },
+    "scaleTrack": {
+      "$ref": "#/$defs/keyedTrack",
+      "properties": {
+        "property": { "const": "scale" },
+        "keys": {
+          "prefixItems": [{ "properties": { "v": { "type": "number", "minimum": 0 } } }],
+          "items": { "properties": { "v": { "type": "number", "minimum": 0 } } }
+        }
+      }
+    },
+    "paintTrack": {
+      "$ref": "#/$defs/keyedTrack",
+      "properties": {
+        "property": { "enum": ["fill", "stroke"] },
+        "keys": {
+          "prefixItems": [{ "properties": { "v": { "$ref": "#/$defs/color" } } }],
+          "items": { "properties": { "v": { "$ref": "#/$defs/color" } } }
+        }
+      }
+    },
+    "strokeWidthTrack": {
+      "$ref": "#/$defs/keyedTrack",
+      "properties": {
+        "property": { "const": "stroke-width" },
+        "keys": {
+          "prefixItems": [{ "properties": { "v": { "type": "number", "minimum": 0 } } }],
+          "items": { "properties": { "v": { "type": "number", "minimum": 0 } } }
+        }
+      }
+    },
+    "dashTrack": {
+      "$ref": "#/$defs/keyedTrack",
+      "properties": {
+        "property": { "const": "dash" },
+        "keys": {
+          "prefixItems": [{ "properties": { "v": { "$ref": "#/$defs/dash" } } }],
+          "items": { "properties": { "v": { "$ref": "#/$defs/dash" } } }
+        }
+      }
+    },
+    "travelTrack": {
+      "description": "A dot that runs along the layer's path from begin to begin + dur, drawn while begin < t < begin + dur, and a highlight of the path drawn while begin < t <= until.",
+      "type": "object",
+      "properties": {
+        "layer": { "type": "string", "minLength": 1 },
+        "property": { "const": "travel" },
+        "begin": { "$ref": "#/$defs/seconds" },
+        "dur": { "type": "number", "exclusiveMinimum": 0 },
+        "ease": { "$ref": "#/$defs/ease" },
+        "dot": {
+          "type": "object",
+          "properties": {
+            "r": { "type": "number", "exclusiveMinimum": 0 },
+            "fill": { "$ref": "#/$defs/color" }
+          },
+          "required": ["r", "fill"],
+          "additionalProperties": false
+        },
+        "highlight": {
+          "description": "A stroke over the layer's path in its stroke colour.",
+          "type": "object",
+          "properties": {
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "until": { "$ref": "#/$defs/seconds" }
+          },
+          "required": ["width", "opacity", "until"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["layer", "property", "begin", "dur", "ease"],
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["dot"] },
+        { "required": ["highlight"] }
+      ]
+    },
+    "ease": {
+      "description": "The control points x1, y1, x2 and y2 of a cubic Bézier from (0, 0) to (1, 1), as CSS's cubic-bezier() takes them. linear is [0, 0, 1, 1].",
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number" },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number" }
+      ],
+      "minItems": 4,
+      "items": false
+    },
+    "color": {
+      "description": "#rrggbb, or #rrggbbaa with an alpha below ff.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$"
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "items": false
+    },
+    "dash": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 },
+          "minItems": 1
+        },
+        "offset": { "type": "number" }
+      },
+      "required": ["pattern", "offset"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a58ea2f2e840a6a
+accept	no
+# error The service [b]'s parent is not a group

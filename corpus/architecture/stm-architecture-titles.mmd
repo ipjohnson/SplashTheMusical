@@ -1,0 +1,10 @@
+architecture-beta
+    service a(server)["say \"hi\""]
+    service b(server)['it\'s']
+    service c(server)[  spaced  out  ]
+    service d(server)["  padded  "]
+    service e(server)["two
+lines"]
+    service f(server)["]
+    a:R -["edge \"x\""]- L:b
+    b:R -[#35; &lt;b&gt;]- L:c

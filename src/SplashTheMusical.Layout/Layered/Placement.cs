@@ -705,7 +705,8 @@ internal static class Placement
 	/// The four alignments of Brandes and Köpf (2001): the type 1 conflicts of their algorithm 1, the vertical alignment
 	/// of their algorithm 2, and their balanced combination, the four aligned to the narrowest and each vertex at the
 	/// average of its two median coordinates. The compaction is the dagre port's: a longest path through the block graph,
-	/// then each block moved towards its successors as far as they allow. A block aligns the ports of the links that join
+	/// then each block moved towards its successors as far as they allow, and then each block of one vertex moved to run
+	/// a link straight where there is room, as <see cref="Straighten"/> says. A block aligns the ports of the links that join
 	/// it, not the centres of its vertices, as in layout 2 of the probe file <c>port-alignment.txt</c>, where <c>b</c>
 	/// sits over <c>e</c>'s second end rather than its centre.
 	/// </summary>
@@ -1024,11 +1025,64 @@ internal static class Placement
 				}
 			}
 
+			Straighten(vertices, root, align, offset, xs, order, queued, firstIn, firstOut, sign, down, buffers);
 			foreach (var layer in layers)
 			{
 				foreach (var v in layer)
 				{
 					result[v] = sign * (xs[root[v]] + offset[v]);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Moves each block of one vertex, in the blocks' topological order, so that one of its links to the layer the
+		/// alignment comes from runs straight, when its neighbours in its layer leave room: the closest such place. This
+		/// is the edge straightening of Rüegg, Schulze, Carstens and von Hanxleden (2015), section 4, after the compaction.
+		/// In the shape-themes flowcharts, such as
+		/// <c>flowchart/e2e-flowchart-nightly-check-shape-themes-01-connect-all-shapes-with-each-other</c>, the dummy of
+		/// <c>n11</c>'s edge to <c>n33</c> is such a block in the down-leftward alignment, and ELK runs the edge straight
+		/// down from <c>n11</c>.
+		/// </summary>
+		private static void Straighten(Vertices vertices, int[] root, int[] align, double[] offset, double[] xs, int[] order, int queued, int[] firstIn, int[] firstOut, int sign, bool down, LayeredScratch buffers)
+		{
+			for (var i = 0; i < queued; i++)
+			{
+				var block = order[i];
+				if (align[block] != block || (down ? vertices.Up[block] : vertices.Down[block]) is not { Count: > 0 } links)
+				{
+					continue;
+				}
+
+				buffers.Check.Tick();
+				var low = double.NegativeInfinity;
+				for (var e = firstIn[block]; e >= 0; e = buffers.NextIn[e])
+				{
+					low = Math.Max(low, xs[buffers.EdgeFrom[e]] + buffers.EdgeWeight[e]);
+				}
+
+				var high = double.PositiveInfinity;
+				for (var e = firstOut[block]; e >= 0; e = buffers.NextOut[e])
+				{
+					high = Math.Min(high, xs[buffers.EdgeTo[e]] - buffers.EdgeWeight[e]);
+				}
+
+				var best = double.NaN;
+				foreach (var link in links)
+				{
+					// The block is its one vertex, so the link runs straight when the vertex's centre is the other end's
+					// port less its own port's offset, counted in the alignment's direction.
+					var u = Other(vertices, down, link);
+					var target = xs[root[u]] + offset[u] + (sign * (OtherOffset(vertices, down, link) - OwnOffset(vertices, down, link)));
+					if (target >= low - Epsilon && target <= high + Epsilon && (double.IsNaN(best) || Math.Abs(target - xs[block]) < Math.Abs(best - xs[block])))
+					{
+						best = target;
+					}
+				}
+
+				if (!double.IsNaN(best))
+				{
+					xs[block] = best;
 				}
 			}
 		}

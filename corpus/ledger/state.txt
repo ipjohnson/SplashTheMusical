@@ -53,9 +53,10 @@ mermaider-spec-state-multiple-end-states	L3
 mermaider-spec-state-v1-syntax	L3
 mermaider-state-notes	L3
 parser-statediagram-016	L3
+parser-state-parser-014	L3
+parser-state-parser-015	L3
 parser-statediagram-019	L3
 parser-statediagram-027	L3
-parser-statediagram-v2-016	L3
 parser-statediagram-v2-019	L3
 parser-statediagram-v2-027	L3
 parser-statediagram-v2-028	L3

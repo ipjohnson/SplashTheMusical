@@ -282,7 +282,7 @@ state/parser-statediagram-012	pass
 state/parser-statediagram-013	pass
 state/parser-statediagram-014	pass
 state/parser-statediagram-015	pass
-state/parser-statediagram-016	fail
+state/parser-statediagram-016	pass
 state/parser-statediagram-017	fail
 state/parser-statediagram-018	pass
 state/parser-statediagram-019	pass
@@ -320,7 +320,7 @@ state/parser-statediagram-v2-012	pass
 state/parser-statediagram-v2-013	pass
 state/parser-statediagram-v2-014	pass
 state/parser-statediagram-v2-015	pass
-state/parser-statediagram-v2-016	fail
+state/parser-statediagram-v2-016	pass
 state/parser-statediagram-v2-017	fail
 state/parser-statediagram-v2-018	pass
 state/parser-statediagram-v2-019	pass

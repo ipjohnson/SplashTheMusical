@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9af619453746191e
+accept	no
+# error The junction [j]'s parent is not a group
