@@ -1,14 +1,49 @@
 # Getting started
 
-STM renders a Mermaid source to SVG through `IMermaid`. `Mermaid.Default` is a ready instance, and
-`services.AddSplashTheMusical()` registers one in a service collection.
+STM renders a Mermaid source to SVG through `IMermaid`. `Mermaid.Default` is a ready instance.
+
+## Install
+
+```bash
+dotnet add package SplashTheMusical --prerelease
+```
+
+## Render
+
+```cs
+using SplashTheMusical;
+
+string svg = Mermaid.Default.RenderSvg("""
+	flowchart TD
+	  A[Order placed] --> B{In stock?}
+	  B -->|yes| C[Ship]
+	  B -->|no| D[Back-order]
+	""");
+```
+
+`RenderOptions` changes one call, such as the look it draws in:
+
+```cs
+string calm = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "calm" });
+```
 
 ## Render through dependency injection
 
-This is the sample host in `samples/SplashTheMusical.Sample`, which CI builds with native AOT and runs on every pull
-request:
+`AddSplashTheMusical` registers `IMermaid` in a service collection:
 
-<<< @/../samples/SplashTheMusical.Sample/Program.cs{cs}
+```cs
+using Microsoft.Extensions.DependencyInjection;
+using SplashTheMusical;
+
+services.AddSplashTheMusical();
+```
+
+A class then takes `IMermaid` in its constructor and calls `RenderSvg` on it.
+
+## Next
+
+[Looks](/guide/looks) draws diagrams in STM's own looks and colour schemes.
+[SVG for viewers without CSS](/guide/attribute-output) writes SVG that flutter_svg and other viewers without CSS draw.
 
 ## How close STM is to mermaid.js
 
