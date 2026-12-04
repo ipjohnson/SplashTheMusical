@@ -116,12 +116,14 @@ internal static class SeparateRuns
 	/// </summary>
 	/// <param name="arrange">
 	/// What takes the place of S1 to S3 in each run with an edge, or null for the stages. The stage measures give ELK's
-	/// layers and order through it.
+	/// layers and order through it, the layers of a run's ports included.
 	/// </param>
 	/// <exception cref="LayeredException">An edge is one <see cref="Ends"/> finds no run for.</exception>
 	public static void Run(LayeredGraph graph, Action<LayeredGraph>? arrange = null)
 	{
 		var edgesOf = new List<(LayeredGraphEdge Edge, int Tail, int Head)>?[graph.Nodes.Count];
+		var crossingsOf = new List<Crossing>?[graph.Nodes.Count];
+		var crossings = new Dictionary<(LayeredGraphEdge Edge, int Container), Crossing>();
 		List<LayeredGraphEdge>? toHolders = null;
 		foreach (var edge in graph.Edges)
 		{
@@ -141,11 +143,17 @@ internal static class SeparateRuns
 			for (var n = edge.Target; n != head; n = graph.Nodes[n].Parent)
 			{
 				graph.Nodes[n].EnteredFromOutside = true;
+				var crossing = new Crossing(edge, LayeredPort.In, n);
+				(crossingsOf[graph.Nodes[n].Parent] ??= []).Add(crossing);
+				crossings[(edge, graph.Nodes[n].Parent)] = crossing;
 			}
 
 			for (var n = edge.Source; n != tail; n = graph.Nodes[n].Parent)
 			{
 				graph.Nodes[n].LeftToOutside = true;
+				var crossing = new Crossing(edge, LayeredPort.Out, n);
+				(crossingsOf[graph.Nodes[n].Parent] ??= []).Add(crossing);
+				crossings[(edge, graph.Nodes[n].Parent)] = crossing;
 			}
 		}
 
@@ -153,18 +161,26 @@ internal static class SeparateRuns
 		{
 			if (graph.Nodes[node].Children.Count > 0)
 			{
-				LayOut(graph, node, edgesOf[node] ?? [], arrange);
+				LayOut(graph, node, edgesOf[node] ?? [], crossingsOf[node] ?? [], crossings, arrange);
 			}
 		}
 
-		foreach (var edge in toHolders ?? [])
+		if (toHolders is not null)
 		{
-			ToHolder(graph, edge);
+			foreach (var edge in toHolders)
+			{
+				ToHolder(graph, edge);
+			}
 		}
 
 		for (var run = 0; run < graph.Nodes.Count; run++)
 		{
-			foreach (var (edge, tail, head) in edgesOf[run] ?? [])
+			if (edgesOf[run] is not { } runEdges)
+			{
+				continue;
+			}
+
+			foreach (var (edge, tail, head) in runEdges)
 			{
 				if (edge.Route is not { Points.Count: >= 2 } route || (tail == edge.Source && head == edge.Target))
 				{
@@ -172,12 +188,26 @@ internal static class SeparateRuns
 				}
 
 				var points = route.Points.ToList();
-				if (head != edge.Target)
+				var k = head;
+				while (k != edge.Target && Inner(graph, crossings, edge, k, run) is { } piece)
+				{
+					points.AddRange(piece);
+					k = crossings[(edge, k)].Inner;
+				}
+
+				if (k != edge.Target)
 				{
 					points.Add(Inside(graph, run, edge.Target, points[^2], points[^1]));
 				}
 
-				if (tail != edge.Source)
+				k = tail;
+				while (k != edge.Source && Inner(graph, crossings, edge, k, run) is { } piece)
+				{
+					points.InsertRange(0, piece);
+					k = crossings[(edge, k)].Inner;
+				}
+
+				if (k != edge.Source)
 				{
 					points.Insert(0, Inside(graph, run, edge.Source, points[1], points[0]));
 				}
@@ -185,6 +215,47 @@ internal static class SeparateRuns
 				edge.Route = route with { Points = points };
 			}
 		}
+	}
+
+	/// <summary>
+	/// Where an edge runs through the run of a container whose border it crosses, from the container's
+	/// <see cref="LayeredPort.In"/> port to the child that holds its end, or from that child to the
+	/// <see cref="LayeredPort.Out"/> port.
+	/// </summary>
+	/// <param name="Inner">The container's child that holds the edge's end.</param>
+	private sealed class Crossing(LayeredGraphEdge edge, LayeredPort side, int inner)
+	{
+		public LayeredGraphEdge Edge { get; } = edge;
+
+		public LayeredPort Side { get; } = side;
+
+		public int Inner { get; } = inner;
+
+		/// <summary>The port in the container's coordinates, once the container's run is laid out.</summary>
+		public LayeredPoint Port { get; set; }
+
+		/// <summary>The route between the port and the child in the container's coordinates, from the edge's source end.</summary>
+		public IReadOnlyList<LayeredPoint>? Route { get; set; }
+	}
+
+	/// <summary>
+	/// The edge's route through the run of <paramref name="container"/> in the coordinates of <paramref name="run"/>, or
+	/// null when the container's run did not route it.
+	/// </summary>
+	private static LayeredPoint[]? Inner(LayeredGraph graph, Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings, LayeredGraphEdge edge, int container, int run)
+	{
+		if (!crossings.TryGetValue((edge, container), out var crossing) || crossing.Route is not { Count: >= 2 } route)
+		{
+			return null;
+		}
+
+		var (x, y) = (0.0, 0.0);
+		for (var n = container; n != run; n = graph.Nodes[n].Parent)
+		{
+			(x, y) = (x + graph.Nodes[n].X, y + graph.Nodes[n].Y);
+		}
+
+		return [.. route.Select(p => new LayeredPoint(p.X + x, p.Y + y))];
 	}
 
 	/// <summary>
@@ -213,6 +284,44 @@ internal static class SeparateRuns
 	}
 
 	/// <summary>
+	/// Puts the <see cref="LayeredPort.In"/> ports of a container's run in a layer of their own before every other
+	/// node's, and its <see cref="LayeredPort.Out"/> ports in one after them, once its nodes have their layers.
+	/// </summary>
+	public static void PortLayers(LayeredGraph graph)
+	{
+		var (low, high, entered) = (int.MaxValue, int.MinValue, false);
+		for (var node = 1; node < graph.Nodes.Count; node++)
+		{
+			var n = graph.Nodes[node];
+			if (n.Port == LayeredPort.None)
+			{
+				(low, high) = (Math.Min(low, n.Layer), Math.Max(high, n.Layer));
+			}
+			else
+			{
+				entered |= n.Port == LayeredPort.In;
+			}
+		}
+
+		if (low > high)
+		{
+			(low, high) = (0, -1);
+		}
+
+		var shift = entered ? 1 : 0;
+		for (var node = 1; node < graph.Nodes.Count; node++)
+		{
+			var n = graph.Nodes[node];
+			n.Layer = n.Port switch
+			{
+				LayeredPort.In => 0,
+				LayeredPort.Out => high - low + shift + 1,
+				_ => n.Layer - low + shift,
+			};
+		}
+	}
+
+	/// <summary>
 	/// Where a route that reaches <paramref name="end"/> from <paramref name="before"/> meets the border of the node
 	/// <paramref name="node"/> inside its run's child: on along the segment to the node's side that faces it.
 	/// </summary>
@@ -230,7 +339,13 @@ internal static class SeparateRuns
 			: new LayeredPoint(end.X > before.X ? x : x + box.Width, end.Y);
 	}
 
-	private static void LayOut(LayeredGraph graph, int container, List<(LayeredGraphEdge Edge, int Tail, int Head)> edges, Action<LayeredGraph>? arrange)
+	private static void LayOut(
+		LayeredGraph graph,
+		int container,
+		List<(LayeredGraphEdge Edge, int Tail, int Head)> edges,
+		List<Crossing> ports,
+		Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings,
+		Action<LayeredGraph>? arrange)
 	{
 		var node = graph.Nodes[container];
 		var options = node.Options!;
@@ -242,21 +357,36 @@ internal static class SeparateRuns
 		var flatOptions = container == LayeredGraph.Root
 			? options
 			: options with { Direction = direction, Padding = new LayeredPadding(0, 0, 0, 0), MinimumSize = null, Header = null };
-		var parts = new List<(LayeredGraph Graph, List<int> Nodes, List<(LayeredGraphEdge Edge, int Tail, int Head)> Edges)>(groups.Count);
+		var parts = new List<(LayeredGraph Graph, List<int> Nodes, List<(LayeredGraphEdge Edge, int Tail, int Head)> Edges, List<Crossing> Ports)>(groups.Count);
 		var sizes = new List<(double Across, double Along)>(groups.Count);
 		foreach (var group in groups)
 		{
 			var members = group.ToHashSet();
 			var own = edges.Where(e => members.Contains(e.Tail)).ToList();
+			// Edges from one node outside to containers inside share one port in ELK, as mergeHierarchyEdges says, so the
+			// containers tie and keep their model order: in flowchart/mermaider-spec-flowchart-nested-subgraphs Inner2 stays
+			// before Inner1, though the edge from LB to Inner1 comes first. Edges to leaves keep their edge order, as the
+			// edges from internet to router and nat of flowchart/e2e-flowchart-visual-check-53-handle-nested-subgraphs-with-edges-in-and-out do.
+			static int Outside(Crossing c) => c.Side == LayeredPort.In ? c.Edge.Source : c.Edge.Target;
+			List<Crossing> crossed = packed ? [] : [.. ports
+				.Select((c, i) => (Crossing: c, Index: i, Group: ports.FindIndex(q => q.Side == c.Side && Outside(q) == Outside(c))))
+				.OrderBy(p => p.Group)
+				.ThenBy(p => ports.All(q => q.Side != p.Crossing.Side || Outside(q) != Outside(p.Crossing) || !graph.IsLeaf(q.Inner)) ? p.Crossing.Inner : p.Index)
+				.Select(p => p.Crossing)];
 
 			// EdgeFreePlacement spaces a root's children by the base value, and ELK spaces those of a container in its
 			// parent's run by the node spacing, as in flowchart/e2e-flowchart-visual-check-3258-should-render-subgraphs-with-large-nodespacing-and-rankspacing.
-			var partOptions = own.Count == 0 && !packed && container != LayeredGraph.Root
+			var partOptions = own.Count == 0 && crossed.Count == 0 && !packed && container != LayeredGraph.Root
 				? flatOptions with { SpacingBase = options.NodeNode ?? options.SpacingBase }
 				: flatOptions;
 			var input = new LayeredInput(
-				new LayeredNode(node.Id, 0, 0, [.. group.Select(c => Leaf(graph.Nodes[c]))], partOptions),
-				[.. own.Select(e => new LayeredEdge(e.Edge.Id, graph.Nodes[e.Tail].Id, graph.Nodes[e.Head].Id, e.Edge.Labels))]);
+				new LayeredNode(node.Id, 0, 0, [.. group.Select(c => Leaf(graph.Nodes[c])), .. crossed.Select((_, p) => new LayeredNode(PortId(p), 0, 0, []))], partOptions),
+				[
+					.. own.Select(e => new LayeredEdge(e.Edge.Id, graph.Nodes[e.Tail].Id, graph.Nodes[e.Head].Id, e.Edge.Labels)),
+					.. crossed.Select((c, p) => c.Side == LayeredPort.In
+						? new LayeredEdge(c.Edge.Id, PortId(p), graph.Nodes[c.Inner].Id, [])
+						: new LayeredEdge(c.Edge.Id, graph.Nodes[c.Inner].Id, PortId(p), [])),
+				]);
 			var part = LayeredGraph.Build(input, graph.Scratch);
 			part.Buffers.Check = graph.Buffers.Check;
 			for (var i = 0; i < group.Count; i++)
@@ -264,14 +394,37 @@ internal static class SeparateRuns
 				part.Nodes[i + 1].EnteredFromOutside = graph.Nodes[group[i]].EnteredFromOutside;
 				part.Nodes[i + 1].LeftToOutside = graph.Nodes[group[i]].LeftToOutside;
 				var child = graph.Nodes[group[i]];
-				part.Nodes[i + 1].TrackSpacing = child.Children.Count > 0 && !graph.IsSeparate(group[i]) ? new Placement.Spacing(child.Options!).EdgeNodeBetweenLayers : 0;
+				var included = child.Children.Count > 0 && !graph.IsSeparate(group[i]);
+				part.Nodes[i + 1].TrackSpacing = included ? new Placement.Spacing(child.Options!).EdgeNodeBetweenLayers : 0;
+				part.Nodes[i + 1].PortSpacing = included ? new Placement.Spacing(child.Options!).EdgeNode : 0;
+				part.Nodes[i + 1].LabelMargin = child.Options?.Header is { } header ? Math.Max(0, (header.Width - child.Width) / 2) : 0;
 			}
 
 			for (var i = 0; i < own.Count; i++)
 			{
 				var (edge, tail, head) = own[i];
-				part.Edges[i].SourceOffset = tail == edge.Source ? null : Offset(graph, tail, edge.Source, horizontal);
-				part.Edges[i].TargetOffset = head == edge.Target ? null : Offset(graph, head, edge.Target, horizontal);
+				part.Edges[i].SourceOffset = tail == edge.Source ? null : Offset(graph, crossings, edge, tail, edge.Source, horizontal);
+				part.Edges[i].TargetOffset = head == edge.Target ? null : Offset(graph, crossings, edge, head, edge.Target, horizontal);
+				part.Edges[i].SourceOnLeaf = graph.IsLeaf(edge.Source);
+				part.Edges[i].TargetOnLeaf = graph.IsLeaf(edge.Target);
+			}
+
+			for (var p = 0; p < crossed.Count; p++)
+			{
+				var c = crossed[p];
+				part.Nodes[group.Count + 1 + p].Port = c.Side;
+				var end = c.Side == LayeredPort.In ? c.Edge.Target : c.Edge.Source;
+				double? offset = c.Inner == end ? null : Offset(graph, crossings, c.Edge, c.Inner, end, horizontal);
+				if (c.Side == LayeredPort.In)
+				{
+					part.Edges[own.Count + p].TargetOffset = offset;
+					part.Edges[own.Count + p].TargetOnLeaf = graph.IsLeaf(end);
+				}
+				else
+				{
+					part.Edges[own.Count + p].SourceOffset = offset;
+					part.Edges[own.Count + p].SourceOnLeaf = graph.IsLeaf(end);
+				}
 			}
 
 			if (part.Edges.Count == 0)
@@ -284,7 +437,7 @@ internal static class SeparateRuns
 			}
 
 			var root = part.Nodes[LayeredGraph.Root];
-			parts.Add((part, group, own));
+			parts.Add((part, group, own, crossed));
 			sizes.Add(horizontal ? (root.Height, root.Width) : (root.Width, root.Height));
 		}
 
@@ -317,12 +470,19 @@ internal static class SeparateRuns
 
 		for (var g = 0; g < parts.Count; g++)
 		{
-			var (part, members, own) = parts[g];
+			var (part, members, own, crossed) = parts[g];
 			var (dx, dy) = offsets[g];
 			for (var i = 0; i < members.Count; i++)
 			{
 				var placed = part.Nodes[i + 1];
 				(graph.Nodes[members[i]].X, graph.Nodes[members[i]].Y) = (placed.X + dx, placed.Y + dy);
+			}
+
+			for (var p = 0; p < crossed.Count; p++)
+			{
+				var port = part.Nodes[members.Count + 1 + p];
+				crossed[p].Port = new LayeredPoint(port.X + dx, port.Y + dy);
+				crossed[p].Route = part.Edges[own.Count + p].Route is { } inner ? [.. inner.Points.Select(q => new LayeredPoint(q.X + dx, q.Y + dy))] : null;
 			}
 
 			for (var i = 0; i < own.Count; i++)
@@ -341,9 +501,24 @@ internal static class SeparateRuns
 
 	/// <summary>
 	/// Where an edge to <paramref name="end"/>, inside the <see cref="LayeredHierarchy.IncludeChildren"/> container
-	/// <paramref name="container"/>, meets the container in its parent's run: across from the end's centre, as the edge
-	/// runs straight on into the container in ELK's layouts of <c>flowchart/e2e-conf-and-directives-pr-check-no-config-use-default</c>.
-	/// The offset is from the container's centre across the layout direction.
+	/// <paramref name="container"/>, meets the container in its parent's run: at the container's port of the edge, or
+	/// across from the end's centre when the container's run gave none. The offset is from the container's centre across
+	/// the layout direction.
+	/// </summary>
+	private static double Offset(LayeredGraph graph, Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings, LayeredGraphEdge edge, int container, int end, bool horizontal)
+	{
+		if (crossings.TryGetValue((edge, container), out var crossing) && crossing.Route is not null)
+		{
+			var outer = graph.Nodes[container];
+			return horizontal ? crossing.Port.Y - (outer.Height / 2) : crossing.Port.X - (outer.Width / 2);
+		}
+
+		return Offset(graph, container, end, horizontal);
+	}
+
+	/// <summary>
+	/// Where an edge to <paramref name="end"/> meets <paramref name="container"/> across from the end's centre, as the
+	/// edge runs straight on into the container in ELK's layouts of <c>flowchart/e2e-conf-and-directives-pr-check-no-config-use-default</c>.
 	/// </summary>
 	private static double Offset(LayeredGraph graph, int container, int end, bool horizontal)
 	{
@@ -360,6 +535,9 @@ internal static class SeparateRuns
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
 	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer);
 
+	/// <summary>The id of the <paramref name="index"/>th port of a container's run, which no node of the input has.</summary>
+	private static string PortId(int index) => "\0port\0" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
 	/// <summary>S1 to S8 on a flat graph, with <paramref name="arrange"/> in the place of S1 to S3 when it is given.</summary>
 	public static void Flat(LayeredGraph graph, Action<LayeredGraph>? arrange = null)
 	{
@@ -367,6 +545,7 @@ internal static class SeparateRuns
 		{
 			CycleBreaking.Run(graph);
 			Layering.Run(graph);
+			PortLayers(graph);
 			Ordering.Run(graph);
 		}
 		else

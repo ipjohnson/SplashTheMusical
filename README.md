@@ -168,6 +168,8 @@ leaves out what flutter_svg 2.3.0 does not draw:
 - No `dominant-baseline`, `alignment-baseline` or `dy` on text. Each line's `y` is moved to the baseline Chromium draws
   it on.
 - No `font-style`, because flutter_svg draws italic upright (#322).
+- No `mix-blend-mode` and no `shape-rendering`, so a sankey diagram's links are drawn over the labels they cross
+  without blending, and its nodes' edges are antialiased (#434).
 
 Every `text` names the one family of `SvgOutput.FontFamily`, Liberation Sans by default, because STM sized every label
 for that font. Bundle the four Liberation Sans faces of [tools/oracle/fonts](tools/oracle/fonts) in your app under that
@@ -177,7 +179,7 @@ as [Labels in your own font](#labels-in-your-own-font) shows.
 
 CI rasterizes both outputs of every accepted corpus case in Chromium and fails a pull request when an attribute output
 scores under 0.99 against its stylesheet output, shadows and animation aside. The cases that cannot reach it are listed
-with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 267
+with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 287
 corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 
 ## Looks

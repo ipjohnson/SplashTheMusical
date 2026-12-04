@@ -27,7 +27,8 @@ mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemap
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
-mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose/spectral.txt, cytoscape-fcose's spectral layouts of the architecture graphs
+mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose, cytoscape-fcose's spectral layouts and layouts of the architecture graphs
+mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -398,11 +399,12 @@ layer or after the last. `Runs`, `BreakCycles`, `Layer` and `Order` are S1 to S3
 nodes, packing the components of a `SeparateChildren` container in rows, until S5 places nested graphs.
 `SeparateRuns`, also S9, lays out a nested graph where no edge crosses a `SeparateChildren` container's border, as
 `SeparateRuns.Fits` says: each container is a run of its own through S1 to S8, deepest first, and then one node of its
-parent's run. An edge into an `IncludeChildren` container meets it across from the node inside, as
-`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. An edge from a node to a container that holds it, as
-`SeparateRuns.LeavesToHolder` finds it, is in no run: its node sits at the far side of its layer, and it runs straight
-on to the container's border. A centre label whose text is white space takes a layer though it has no size, as
-`LayeredLabel.Blank` says. A separate container's run has no
+parent's run. An edge into an `IncludeChildren` container runs through the container's run to a `LayeredPort` node in
+a layer of its own before the first layer or after the last, which S5 places as a dummy, and the port's place fixes
+the edge's end in the parent's run through `LayeredGraphEdge.SourceOffset` and `TargetOffset`. An edge from a node to
+a container that holds it, as `SeparateRuns.LeavesToHolder` finds it, is in no run: its node sits at the far side of
+its layer, and it runs straight on to the container's border. A centre label whose text is white space takes a layer
+though it has no size, as `LayeredLabel.Blank` says. A separate container's run has no
 `LayeredGraph.ModelOrder`, so parallel edges there go in reverse edge order. `EdgeFreePlacement` lays out a graph
 without edges. `LayeredEngine.Run` sends a graph without edges to `EdgeFreePlacement`, a nested graph that `Fits` to
 `SeparateRuns`, and every other graph through `SeparateRuns.Flat`, S1 to S8, where `LayeredGraph.LeafOf` ends an edge to
@@ -564,6 +566,21 @@ the bit. `mise run fcose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/
 `tools/oracle/fcose-fixture.mjs`, which builds the cytoscape graph of every accepted architecture case and of generated
 sources from mermaid's parser and db as the renderer does, and runs fcose's own `spectralLayout` on it.
 `FcoseSpectralTests` holds every position to it within 0.01, with the number of `Math.random` calls.
+
+`FcoseLayout.Run` is one run of fcose's layout with cose-base 2.2.0, as mermaid's architecture renderer calls it:
+quality `proof`, no tiling or packing, and the `FcoseConstraints` mermaid gives, alignments and relative placements.
+It takes the `FcoseGraph`, whose `FcoseEdge`s carry what mermaid's `idealEdgeLength` and `edgeElasticity` give, which
+`FcoseLayout.MermaidEdge` computes, the `FcoseLayoutOptions`, the `Math.random`, and the centre of cytoscape's
+bounding box of the elements before the run, and returns each node's centre. It starts from the nodes' positions, or
+from `FcoseSpectral` with the Procrustes transform when `randomize` is on, enforces the constraints with
+`ConstraintHandler`'s port in `FcoseConstraintHandler.cs`, runs the incremental spring embedder with the constraints
+held at each move, and moves the result's box onto the centre. It reuses `CoseGraph.cs`, whose nodes and edges carry
+layout-base 2.0.1's `nodeRepulsion` and `edgeElasticity`, and throws `FcoseException` with V8's message where fcose
+throws, such as `Invalid array length` when contradicting placements leave a position infinite. mermaid runs it twice,
+the second time on the first's `layoutstop` from its positions with `Math.random` seeded again, and the caller does the
+same. The fixture script also writes `tests/SplashTheMusical.Tests/Fixtures/Fcose/layouts.txt`, each run of fcose's
+own layout through headless cytoscape with mermaid's constraints, and `FcoseLayoutTests` holds every run to it within
+0.01, with its `Math.random` calls, and both runs chained.
 
 `src/SplashTheMusical/Rendering/Shapes` ports mermaid's node shapes. `NodeShapes` lists one `NodeShape` per drawing
 function of the shape table, and `NodeShapes.Handler` maps every name mermaid's `shapes` map accepts. A shape takes a

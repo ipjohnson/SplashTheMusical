@@ -14,6 +14,7 @@ public class InfoModuleTests
 	[Arguments("info\r\n  showInfo\r\n")]
 	[Arguments("info\n%%{init: {\"theme\": \"dark\"}}%%\nshowInfo")]
 	[Arguments("info\ntitle\n")]
+	[Arguments("info\n---\n---\n---\nshowInfo\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Verify(Mermaid.Default.TryParse(source, out _, out _));
 

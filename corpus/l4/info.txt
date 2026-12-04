@@ -15,3 +15,4 @@ info/parser-info-003	n/a
 info/parser-langium-info-001	pass
 info/parser-langium-info-002	pass
 info/parser-state-parser-012	n/a
+info/stm-info-yaml-three-dashes	pass

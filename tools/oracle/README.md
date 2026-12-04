@@ -744,6 +744,38 @@ them. A coordinate that is not a number, such as the second node's x of a graph 
 | `at` | id, x and y, one line per key of fcose's `nodeIndexes` in its order |
 | `error` | the message of the `TypeError` fcose throws, in place of `result` and `at` |
 
+## fcose layouts
+
+`tests/SplashTheMusical.Tests/Fixtures/Fcose/layouts.txt` holds cytoscape-fcose's whole layout of the same graphs, as
+mermaid's architecture renderer runs it, and `mise run fcose-fixture` writes it with the spectral file. The script
+registers the bundle's fcose with cytoscape and calls `cy.layout` with `layoutArchitecture`'s options: the
+`idealEdgeLength` and `edgeElasticity` functions, and the alignment and relative placement constraints of mermaid's
+`getAlignments` and `getRelativeConstraints`, which it takes out of the renderer chunk with `withSeededRandom` and
+`getSegmentWeights`. It runs the layout in `withSeededRandom` and runs it again on the first `layoutstop`, after the
+renderer's segment weights, as mermaid does, so the second run starts from the first one's positions with
+`Math.random` seeded again. Each run writes the centre of `cy.$().boundingBox()` before it, which fcose moves its
+result back to. Headless cytoscape leaves labels out of that box, where the browser measures them, so the centres and
+positions differ from the browser's by a translation. That translation changes the second run's rounding, and a few
+complex cases end tens of pixels apart from the browser's boxes. Besides the spectral file's sources, the layouts have
+sources with `align` directives, contradicting ones that make fcose throw V8's `Invalid array length`, services named
+`dummy0` and `dummy1`, which fcose's constraint maps share with its alignment dummies, `randomize: true`, a small
+`numIter`, and other `idealEdgeLengthMultiplier`, `edgeElasticity` and `padding` values. `FcoseLayoutTests` holds the
+port in `src/SplashTheMusical.Layout/Fcose` to every run within 0.01, with its `Math.random` calls, and to both runs
+chained.
+
+| Line | Fields |
+|---|---|
+| `graph` | source name, `seed`, `randomize`, `nodeSeparation`, `numIter`, `iconSize`, `idealEdgeLengthMultiplier`, `edgeElasticity` |
+| `node` | id, the parent's id or empty, the width and height of `layoutDimensions()`, `parseInt(css('padding'))`, one line per node in cytoscape's order |
+| `edge` | the ids of the source and the target, what the `idealEdgeLength` and `edgeElasticity` functions give, `NaN` for a self loop, one line per edge in cytoscape's order |
+| `vertical`, `horizontal` | the ids of one alignment, in the constraint's order |
+| `relative` | `left` for a left and right placement or `top` for a top and bottom one, the two ids, the gap |
+| `run` | the x and y of the centre of cytoscape's bounding box before the run, one line per run |
+| `start` | id, x and y of `position()` before the run, one line per node |
+| `result` | the number of `Math.random` calls of the run |
+| `at` | id, x and y once the run ends, one line per node without children |
+| `error` | the message of the `RangeError` or `TypeError` fcose throws, in place of `result` and `at`, which ends the graph |
+
 ## cose-bilkent layouts
 
 `tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt` holds cytoscape-cose-bilkent's layouts of generated graphs
