@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Architecture;
@@ -212,13 +213,13 @@ public sealed partial class Mermaid : IMermaid
 	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		var limits = options?.Limits ?? _options.Limits;
-		return Parse(source, limits, Checkpoint.Start(limits, cancellationToken));
+		return Parse(source, limits, _options.Animation, Checkpoint.Start(limits, cancellationToken));
 	}
 
-	private MermaidDocument Parse(ReadOnlySpan<char> source, ResourceLimits limits, Checkpoint checkpoint)
+	private MermaidDocument Parse(ReadOnlySpan<char> source, ResourceLimits limits, AnimationOptions animation, Checkpoint checkpoint)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
-		return TryParseCore(source, limits, diagnostics, checkpoint) ?? throw new MermaidParseException(diagnostics);
+		return TryParseCore(source, limits, animation, diagnostics, checkpoint) ?? throw new MermaidParseException(diagnostics);
 	}
 
 	public bool TryParse(
@@ -233,7 +234,7 @@ public sealed partial class Mermaid : IMermaid
 		try
 		{
 			var limits = options?.Limits ?? _options.Limits;
-			document = TryParseCore(source, limits, list, Checkpoint.Start(limits, cancellationToken));
+			document = TryParseCore(source, limits, _options.Animation, list, Checkpoint.Start(limits, cancellationToken));
 		}
 		catch (MermaidParseException exception)
 		{
@@ -249,7 +250,7 @@ public sealed partial class Mermaid : IMermaid
 	{
 		var limits = options?.Limits ?? _options.Limits;
 		var checkpoint = Checkpoint.Start(limits, cancellationToken);
-		return RenderSvg(Parse(source, limits, checkpoint), options, limits, checkpoint);
+		return RenderSvg(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint), options, limits, checkpoint);
 	}
 
 	public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
@@ -321,6 +322,7 @@ public sealed partial class Mermaid : IMermaid
 	private MermaidDocument? TryParseCore(
 		ReadOnlySpan<char> source,
 		ResourceLimits limits,
+		AnimationOptions animation,
 		List<MermaidDiagnostic> diagnostics,
 		Checkpoint checkpoint)
 	{
@@ -372,7 +374,73 @@ public sealed partial class Mermaid : IMermaid
 		document.DisplayMode = preamble.DisplayMode;
 		document.FrontMatterConfig = preamble.FrontMatterConfig;
 		document.Directives.InsertRange(0, preamble.Directives);
+		if (preamble.FrontMatterAnimation is { } block)
+		{
+			document.FrontMatterAnimation = block;
+			document.Animation = ReadAnimation(source, block, document, module, limits, checkpoint);
+			if (animation is { Enabled: true, OnProblem: AnimationProblemMode.Refuse } && FirstError(document.Animation) is { } error)
+			{
+				diagnostics.Add(error.ToDiagnostic());
+				return null;
+			}
+		}
+
 		return document;
+	}
+
+	/// <summary>The animation <paramref name="block"/> gives <paramref name="document"/>, with its problems placed in <paramref name="source"/>.</summary>
+	private static DiagramAnimation ReadAnimation(
+		ReadOnlySpan<char> source,
+		MermaidValue block,
+		MermaidDocument document,
+		IDiagramModule module,
+		ResourceLimits limits,
+		Checkpoint checkpoint)
+	{
+		var scope = module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
+		return PreambleParser.ReadAnimation(source, limits, checkpoint) is var (value, span, spans)
+			? AnimationReader.Read(value, span, spans, scope, limits, checkpoint)
+			: AnimationReader.Read(block, default, null, scope, limits, checkpoint);
+	}
+
+	private static AnimationProblem? FirstError(DiagramAnimation animation)
+	{
+		foreach (var problem in animation.Problems)
+		{
+			if (problem.Severity == DiagnosticSeverity.Error)
+			{
+				return problem;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// Gives <paramref name="diagnostics"/> each problem of the document's animation, or throws on its first error when
+	/// <paramref name="options"/> refuses them. A disabled animation reports nothing.
+	/// </summary>
+	private static void ReportAnimation(MermaidDocument document, AnimationOptions options, ICollection<MermaidDiagnostic>? diagnostics)
+	{
+		if (!options.Enabled || document.Animation is not { } animation)
+		{
+			return;
+		}
+
+		if (options.OnProblem == AnimationProblemMode.Refuse && FirstError(animation) is { } error)
+		{
+			throw new MermaidParseException(error.ToDiagnostic());
+		}
+
+		if (diagnostics is null)
+		{
+			return;
+		}
+
+		foreach (var problem in animation.Problems)
+		{
+			diagnostics.Add(problem.ToDiagnostic());
+		}
 	}
 
 	/// <summary>
@@ -391,6 +459,7 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var look = LookFor(options);
+		ReportAnimation(document, options?.Animation ?? _options.Animation, options?.Diagnostics);
 		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{

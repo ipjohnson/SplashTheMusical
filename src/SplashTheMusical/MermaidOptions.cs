@@ -43,6 +43,13 @@ public sealed record MermaidOptions
 	/// </summary>
 	public StrictStyling? StrictStyling { get; init; }
 
+	/// <summary>
+	/// The host's policy for a diagram's <c>animation</c> block. It applies to <see cref="IMermaidParser.Parse"/> too, so
+	/// <see cref="AnimationProblemMode.Refuse"/> refuses a source whose block has an error. Default:
+	/// <see cref="AnimationOptions.Default"/>.
+	/// </summary>
+	public AnimationOptions Animation { get; init; } = AnimationOptions.Default;
+
 	public static MermaidOptions Default { get; } = new();
 }
 
@@ -76,6 +83,11 @@ public sealed record RenderOptions
 	public StrictStyling? StrictStyling { get; init; }
 
 	/// <summary>
+	/// The host's policy for the diagram's <c>animation</c> block. A <c>RenderSvg</c> of a source parses with it.
+	/// </summary>
+	public AnimationOptions? Animation { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.
@@ -83,8 +95,8 @@ public sealed record RenderOptions
 	public DateTimeOffset? Now { get; init; }
 
 	/// <summary>
-	/// The collection the render adds its warnings to, such as an icon no pack has, an image it does not draw or an item
-	/// <see cref="StrictStyling"/> drops.
+	/// The collection the render adds its warnings to, such as an icon no pack has, an image it does not draw, an item
+	/// <see cref="StrictStyling"/> drops or a problem of the animation block.
 	/// Default: none, and the warnings are dropped.
 	/// </summary>
 	public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
