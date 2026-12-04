@@ -91,7 +91,7 @@ internal sealed class SvgName
 		string[] dataAndAria =
 		[
 			"aria-describedby", "aria-labelledby", "aria-roledescription", "data-color-id", "data-edge", "data-et", "data-from", "data-id",
-			"data-look", "data-participant", "data-point", "data-points", "data-store", "data-to", "data-type",
+			"data-look", "data-participant", "data-point", "data-points", "data-store", "data-to", "data-type", "data-venn-sets",
 		];
 		var names = new Dictionary<string, SvgName>(StringComparer.Ordinal);
 		foreach (var text in SvgValues.Elements.Concat(SvgValues.Attributes).Concat(dataAndAria))

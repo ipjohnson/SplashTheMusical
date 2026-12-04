@@ -219,6 +219,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is VennDocument venn)
 		{
 			VennFacts.Add(facts, venn, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = VennFacts.Boxes(boxes, venn, new VennModule().Layout(venn, context));
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

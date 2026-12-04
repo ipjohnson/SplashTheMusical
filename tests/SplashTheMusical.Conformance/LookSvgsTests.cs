@@ -59,9 +59,15 @@ public class LookSvgsTests
 	{
 		foreach (var (name, source) in TestLookCases)
 		{
-			var svg = Stylesheet.RenderSvg(source, new RenderOptions { Look = TestLook.LookName });
+			var options = new RenderOptions { Look = TestLook.LookName };
+			var svg = Stylesheet.RenderSvg(source, options);
 			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
-			Verify(svg.Contains(TestLook.PrimaryColor, StringComparison.Ordinal), $"{name} lacks the look's primary colour");
+
+			// A venn diagram paints its sets with venn1 to venn8, which the theme derives from the primary colour.
+			var colour = name.EndsWith("/venn", StringComparison.Ordinal)
+				? Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["venn1"]!.String
+				: TestLook.PrimaryColor;
+			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's primary colour {colour}");
 		}
 	}
 

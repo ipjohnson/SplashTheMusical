@@ -11,6 +11,7 @@ using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 
@@ -174,6 +175,20 @@ public static class MermaiderDrawing
 					else if (statement is GanttTask task)
 					{
 						labels.Add(task.Name);
+					}
+				}
+
+				break;
+			case VennDocument venn:
+				foreach (var subset in venn.Subsets)
+				{
+					if (subset.Label is { Length: > 0 } label)
+					{
+						labels.Add(label);
+					}
+					else if (subset.Sets.Count == 1)
+					{
+						labels.Add(subset.Sets[0]);
 					}
 				}
 
