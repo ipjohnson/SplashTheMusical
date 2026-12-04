@@ -267,6 +267,69 @@ public class AnimationProblemTests
 		Verify(() => animation.Tracks[1].Keyframes.Single().At == Seconds(2));
 	}
 
+	private const string Far = "900000000000s";
+
+	private static readonly Mermaid Unlimited = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
+
+	[Test]
+	public void ATimePastTheRangeOfTimeSpanIsInvalidUnderTheDefaultLimits()
+	{
+		var animation = Animate(
+			$"tracks:\n  - id: a\n    target: API\n    opacity: [{{ at: {Far}, value: 1 }}]\n  - target: DB\n    opacity: [{{ at: a.end + {Far}, value: 1 }}]",
+			Flowchart);
+		Verify(() => animation.Problems.Single().Code == AnimationProblemCode.LimitExceeded);
+	}
+
+	[Test]
+	public void AKeyframePastTheRangeOfTimeSpanIsDropped()
+	{
+		var animation = Animate(
+			$"tracks:\n  - id: a\n    target: API\n    opacity: [{{ at: {Far}, value: 1 }}]\n  - target: DB\n    opacity: [{{ at: 1s, value: 0 }}, {{ at: a.end + {Far}, value: 1 }}]",
+			Flowchart,
+			Unlimited);
+		var problem = animation.Problems.Single();
+		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[1].opacity[1].at");
+		Verify(() => animation.Tracks[1].Keyframes.Single().At == Seconds(1));
+	}
+
+	[Test]
+	[Arguments($"begin: a.end + {Far}, dur: 1s")]
+	[Arguments($"begin: {Far}, dur: {Far}")]
+	public void ATravelPastTheRangeOfTimeSpanIsDropped(string span)
+	{
+		var animation = Animate(
+			$"tracks:\n  - id: a\n    target: API\n    opacity: [{{ at: {Far}, value: 1 }}]\n  - target: e1\n    travel: {{ {span}, dot: true }}",
+			Flowchart,
+			Unlimited);
+		var problem = animation.Problems.Single();
+		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[1].travel.begin");
+		Verify(() => animation.Tracks.Single().Target == "API");
+	}
+
+	[Test]
+	public void AHighlightPastTheRangeOfTimeSpanLastsUntilTheTravelEnds()
+	{
+		var animation = Animate(
+			$"tracks:\n  - id: a\n    target: API\n    opacity: [{{ at: {Far}, value: 1 }}]\n  - target: e1\n    travel:\n      begin: 1s\n      dur: 1s\n      highlight: {{ until: a.end + {Far} }}",
+			Flowchart,
+			Unlimited);
+		var problem = animation.Problems.Single();
+		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[1].travel.highlight.until");
+		Verify(() => animation.Tracks[1].Travel!.Highlight!.Until == Seconds(2));
+	}
+
+	[Test]
+	public void AMarkPastTheRangeOfTimeSpanIsDropped()
+	{
+		var animation = Animate(
+			$"tracks:\n  - id: a\n    target: API\n    opacity: [{{ at: {Far}, value: 1 }}]\nmarks:\n  - {{ at: a.end + {Far}, label: Lost }}\n  - {{ at: 1s, label: Kept }}",
+			Flowchart,
+			Unlimited);
+		var problem = animation.Problems.Single();
+		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "marks[0].at");
+		Verify(() => animation.Steps[0].Label == "Kept");
+	}
+
 	[Test]
 	[Arguments("duration: long", "duration")]
 	[Arguments("loop: yes please", "loop")]

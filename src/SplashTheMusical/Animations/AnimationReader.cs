@@ -1059,8 +1059,11 @@ internal sealed class AnimationReader
 		return false;
 	}
 
-	/// <summary>The absolute time of <paramref name="time"/>, whose reference, if any, names a resolved track.</summary>
-	private TimeSpan Absolute(TimeRef time)
+	/// <summary>
+	/// The absolute time of <paramref name="time"/>, whose reference, if any, names a resolved track, or <c>null</c>
+	/// with a problem when the sum is past the longest time a <see cref="TimeSpan"/> holds.
+	/// </summary>
+	private TimeSpan? Absolute(TimeRef time)
 	{
 		var at = time.Time;
 		if (at.Track is null)
@@ -1069,14 +1072,35 @@ internal sealed class AnimationReader
 		}
 
 		var track = Lookup(at.Track, time.Node, out _)!;
-		return (at.End ? track.End : track.Begin) + at.Offset;
+		return Sum(at.End ? track.End : track.Begin, at.Offset, time.Node);
+	}
+
+	/// <summary><paramref name="a"/> plus <paramref name="b"/>, or <c>null</c> with a problem on <paramref name="at"/> when the sum is out of range.</summary>
+	private TimeSpan? Sum(TimeSpan a, TimeSpan b, Node at)
+	{
+		var ticks = unchecked(a.Ticks + b.Ticks);
+		if (((a.Ticks ^ ticks) & (b.Ticks ^ ticks)) < 0)
+		{
+			Report(
+				AnimationProblemCode.InvalidValue,
+				at,
+				"the time is past the longest time STM holds: write a time within the cycle, such as 2s or intro.end + 0.5s");
+			return null;
+		}
+
+		return TimeSpan.FromTicks(ticks);
 	}
 
 	private void Resolve(TrackDraft draft)
 	{
 		if (draft.Travel is { } travel)
 		{
-			var begin = Absolute(travel.Begin);
+			if (Absolute(travel.Begin) is not { } begin)
+			{
+				draft.Failed = true;
+				return;
+			}
+
 			if (begin < TimeSpan.Zero)
 			{
 				Report(AnimationProblemCode.InvalidValue, travel.Begin.Node, $"the begin is {AnimationGrammar.Seconds(-begin)} before the start of the cycle: {TimeForms}");
@@ -1084,15 +1108,27 @@ internal sealed class AnimationReader
 				return;
 			}
 
+			if (Sum(begin, travel.Duration, travel.Begin.Node) is not { } end)
+			{
+				draft.Failed = true;
+				return;
+			}
+
 			draft.Begin = begin;
-			draft.End = begin + travel.Duration;
+			draft.End = end;
 			draft.Resolved = true;
 			return;
 		}
 
 		foreach (var key in draft.Keys)
 		{
-			key.Time = Absolute(key.At);
+			if (Absolute(key.At) is not { } time)
+			{
+				key.Dropped = true;
+				continue;
+			}
+
+			key.Time = time;
 			if (key.Time < TimeSpan.Zero)
 			{
 				Report(AnimationProblemCode.InvalidValue, key.At.Node, $"the time is {AnimationGrammar.Seconds(-key.Time)} before the start of the cycle: {TimeForms}");
@@ -1142,7 +1178,11 @@ internal sealed class AnimationReader
 				}
 			}
 
-			var time = Absolute(until);
+			if (Absolute(until) is not { } time)
+			{
+				continue;
+			}
+
 			if (time < draft.Begin)
 			{
 				Report(
@@ -1223,7 +1263,11 @@ internal sealed class AnimationReader
 				continue;
 			}
 
-			var absolute = Absolute(new TimeRef(time, atNode));
+			if (Absolute(new TimeRef(time, atNode)) is not { } absolute)
+			{
+				continue;
+			}
+
 			if (absolute < TimeSpan.Zero)
 			{
 				Report(AnimationProblemCode.InvalidValue, atNode, $"the time is {AnimationGrammar.Seconds(-absolute)} before the start of the cycle: {TimeForms}");
