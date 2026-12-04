@@ -176,12 +176,17 @@ public class CompactOutputTests
 	{
 		foreach (var (name, source) in LookCases.All.Append(("flowchart", Flowchart)).Append(("neo", "---\nconfig:\n  look: neo\n---\n" + Flowchart)))
 		{
+			var plainSvg = Mermaid.Default.RenderSvg(source);
+			var plainIds = Values(plainSvg, " id=\"", '"').ToHashSet(StringComparer.Ordinal);
 			foreach (var svg in new[] { Compact.RenderSvg(source), CompactAttributes.RenderSvg(source) })
 			{
 				SvgDocuments.Checked(svg);
 				var ids = Values(svg, " id=\"", '"').ToHashSet(StringComparer.Ordinal);
 				var named = Values(svg, "url(#", ')').ToHashSet(StringComparer.Ordinal);
-				var missing = named.Where(id => !ids.Contains(id));
+
+				// The neo look's rules name the drop shadow of the graph diagrams, which a venn diagram, drawn in neo by
+				// default, does not define, in mermaid.js's output as in the plain output.
+				var missing = named.Where(id => !ids.Contains(id) && (plainIds.Contains(id) || !plainSvg.Contains("url(#" + id + ")", StringComparison.Ordinal)));
 				var unnamed = Definitions(svg).Where(id => !named.Contains(id));
 				Verify(!missing.Any(), $"{name} names ids it does not have: {string.Join(", ", missing)}");
 				Verify(!unnamed.Any(), $"{name} has definitions nothing names: {string.Join(", ", unnamed)}");

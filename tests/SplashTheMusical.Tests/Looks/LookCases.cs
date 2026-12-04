@@ -75,6 +75,12 @@ public static class LookCases
 	/// <summary>A packet whose blocks cross a row's end, with single bits and a title, which the look's corners round.</summary>
 	public const string Packet = "packet\n  title TCP header\n  0-15: \"Source Port\"\n  16-31: \"Destination Port\"\n  32-63: \"Sequence Number\"\n  64-67: \"Offset\"\n  68-73: \"Reserved\"\n  74: \"URG\"\n  75: \"ACK\"\n  76-95: \"Window\"\n";
 
+	/// <summary>Three sets with a title, labelled unions, text nodes and a style.</summary>
+	public const string Venn =
+		"venn-beta\n  title Skills\n  set Frontend\n    text React\n  set Backend\n    text \"Node.js and SQL\"\n  set DevOps\n"
+		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
+		+ "  style DevOps fill:#45b7d1\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -93,5 +99,6 @@ public static class LookCases
 		("swimlane", Swimlane),
 		("treemap", Treemap),
 		("packet", Packet),
+		("venn", Venn),
 	];
 }

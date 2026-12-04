@@ -102,8 +102,12 @@ public static class GenText
 		}
 	}
 
-	/// <summary><paramref name="text"/> without the characters of <paramref name="removed"/>, or <c>x</c> when nothing is left.</summary>
-	public static string Without(string text, string removed) => Trim(string.Concat(text.Where(c => !removed.Contains(c))));
+	/// <summary>
+	/// <paramref name="text"/> without the characters of <paramref name="removed"/>, or <c>x</c> when nothing is left.
+	/// Taking a character out can leave a tag start, as <c>&lt;:a</c> without <c>:</c> does, so the result goes through
+	/// <see cref="WithoutTags"/>.
+	/// </summary>
+	public static string Without(string text, string removed) => WithoutTags(Trim(string.Concat(text.Where(c => !removed.Contains(c)))));
 
 	/// <summary>
 	/// The text with the whitespace removed wherever only whitespace stands between two HTML line breaks. mermaid.js

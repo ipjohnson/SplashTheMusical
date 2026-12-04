@@ -12,6 +12,7 @@ using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 
@@ -181,6 +182,20 @@ public static class MermaiderDrawing
 				break;
 			case SankeyDocument sankey:
 				labels.AddRange(sankey.Links.SelectMany(l => new[] { l.Source, l.Target }).Distinct(StringComparer.Ordinal));
+				break;
+			case VennDocument venn:
+				foreach (var subset in venn.Subsets)
+				{
+					if (subset.Label is { Length: > 0 } label)
+					{
+						labels.Add(label);
+					}
+					else if (subset.Sets.Count == 1)
+					{
+						labels.Add(subset.Sets[0]);
+					}
+				}
+
 				break;
 			default:
 				return null;
