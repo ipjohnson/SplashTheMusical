@@ -1900,6 +1900,32 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
   public override void Render(InfoDocument document, InfoLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(InfoDocument document, StringBuilder output)
 
+namespace SplashTheMusical.Diagrams.Ishikawa
+public sealed class IshikawaBuilder
+  public IshikawaBuilder Cause(string text)
+  public IshikawaBuilder Leaf(string text)
+  public IshikawaBuilder Up()
+  public IshikawaBuilder(string effect)
+  public IshikawaDocument Build()
+public sealed class IshikawaDocument : MermaidDocument
+  public IshikawaDocument()
+  public IshikawaNode? Root { get; set; }
+  public override string DiagramType { get; }
+public sealed class IshikawaLayout : DiagramLayout
+  public IshikawaLayout()
+public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
+  public IshikawaModule()
+  public override IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override IshikawaLayout Layout(IshikawaDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(IshikawaDocument document, StringBuilder output)
+public sealed class IshikawaNode
+  public IshikawaNode(string text)
+  public List<IshikawaNode> Children { get; init; }
+  public string Text { get; set; }
+
 namespace SplashTheMusical.Diagrams.Journey
 public sealed class JourneyBuilder
   public JourneyBuilder Section(string name)
@@ -1912,7 +1938,6 @@ public sealed class JourneyDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class JourneyLayout : DiagramLayout
-  public JourneyLayout()
 public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
   public JourneyModule()
   public override JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -1943,7 +1968,6 @@ public sealed class KanbanDocument : MermaidDocument
   public List<KanbanNode> Nodes { get; init; }
   public override string DiagramType { get; }
 public sealed class KanbanLayout : DiagramLayout
-  public KanbanLayout()
 public sealed class KanbanMetadata
   public KanbanMetadata()
   public string? Assigned { get; init; }
