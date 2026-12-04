@@ -165,14 +165,22 @@ internal static class SeparateRuns
 			}
 		}
 
-		foreach (var edge in toHolders ?? [])
+		if (toHolders is not null)
 		{
-			ToHolder(graph, edge);
+			foreach (var edge in toHolders)
+			{
+				ToHolder(graph, edge);
+			}
 		}
 
 		for (var run = 0; run < graph.Nodes.Count; run++)
 		{
-			foreach (var (edge, tail, head) in edgesOf[run] ?? [])
+			if (edgesOf[run] is not { } runEdges)
+			{
+				continue;
+			}
+
+			foreach (var (edge, tail, head) in runEdges)
 			{
 				if (edge.Route is not { Points.Count: >= 2 } route || (tail == edge.Source && head == edge.Target))
 				{
