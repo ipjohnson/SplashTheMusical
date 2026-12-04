@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -12,6 +13,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Mindmap;
+using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
@@ -19,6 +21,7 @@ using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Treemap;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
@@ -147,6 +150,9 @@ public sealed class Mermaid : IMermaid
 			new TreemapModule(),
 			new SankeyModule(),
 			new MindmapModule(),
+			new PacketModule(),
+			new ArchitectureModule(),
+			new VennModule(),
 		]);
 
 	/// <summary>

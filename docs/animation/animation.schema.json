@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/animation/animation.schema.json",
+  "title": "STM animation block",
+  "description": "The value of the frontmatter key `animation:`, as docs/animation.md designs it. A preset name, or a map with a preset, steps or tracks. STM checks the targets, references and colours when it parses the document, and reports what this schema cannot see as an AnimationProblem.",
+  "oneOf": [
+    { "$ref": "#/$defs/presetName" },
+    { "$ref": "#/$defs/block" }
+  ],
+  "$defs": {
+    "presetName": {
+      "description": "build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, and pulse pulses each node's outline in natural order.",
+      "enum": ["build", "trace", "flow", "pulse"]
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "preset": { "$ref": "#/$defs/presetName" },
+        "path": {
+          "description": "A route through node ids. The preset runs only along the edges between consecutive nodes of the route.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceId" },
+          "minItems": 2
+        },
+        "only": {
+          "description": "The targets the preset is limited to.",
+          "$ref": "#/$defs/targets"
+        },
+        "from": {
+          "description": "The node natural order starts from.",
+          "$ref": "#/$defs/sourceId"
+        },
+        "stepDuration": {
+          "description": "The time of one step. 1s when missing.",
+          "$ref": "#/$defs/duration"
+        },
+        "loop": {
+          "description": "Whether the cycle repeats after Play. false when missing.",
+          "type": "boolean"
+        },
+        "hold": {
+          "description": "The time the final state stays before a loop repeats. One step when missing.",
+          "$ref": "#/$defs/duration"
+        },
+        "duration": {
+          "description": "The length of the cycle of a document of tracks.",
+          "$ref": "#/$defs/duration"
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" },
+          "minItems": 1
+        },
+        "tracks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/track" },
+          "minItems": 1
+        },
+        "marks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mark" },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["preset"] },
+        { "required": ["steps"] },
+        { "required": ["tracks"] }
+      ],
+      "not": {
+        "description": "A document has a preset or steps, not both.",
+        "required": ["preset", "steps"]
+      },
+      "dependentRequired": {
+        "path": ["preset"],
+        "only": ["preset"],
+        "from": ["preset"]
+      }
+    },
+    "step": {
+      "description": "One time slot of the basic syntax. Its actions run together. Its label is `label`, or the default label of its first action.",
+      "type": "object",
+      "properties": {
+        "show": {
+          "description": "Fades the targets in. Targets no show names are visible from the start.",
+          "$ref": "#/$defs/targets"
+        },
+        "hide": {
+          "description": "Fades the targets out.",
+          "$ref": "#/$defs/targets"
+        },
+        "highlight": {
+          "description": "Pulses the targets' outline and keeps it raised until the next step begins.",
+          "$ref": "#/$defs/targets"
+        },
+        "travel": {
+          "description": "Runs a dot along the target edges or messages, with each highlighted until the next step begins.",
+          "$ref": "#/$defs/targets"
+        },
+        "flow": {
+          "description": "Marches dashes along the target edges from this step to the end of the cycle.",
+          "$ref": "#/$defs/targets"
+        },
+        "label": {
+          "description": "The step's caption.",
+          "type": "string"
+        },
+        "duration": {
+          "description": "The step's time, in place of stepDuration.",
+          "$ref": "#/$defs/duration"
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["show"] },
+        { "required": ["hide"] },
+        { "required": ["highlight"] },
+        { "required": ["travel"] },
+        { "required": ["flow"] }
+      ]
+    },
+    "track": {
+      "description": "A target and one property, with keyframes or, for travel, a span.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The name `at` and `begin` reference the track by, as `<id>.begin` or `<id>.end`. Without one, the track is referenced by its target when it is the only track on that target.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+        },
+        "target": { "$ref": "#/$defs/target" },
+        "opacity": { "$ref": "#/$defs/opacityKeys" },
+        "translate": { "$ref": "#/$defs/translateKeys" },
+        "scale": { "$ref": "#/$defs/scaleKeys" },
+        "fill": { "$ref": "#/$defs/paintKeys" },
+        "stroke": { "$ref": "#/$defs/paintKeys" },
+        "stroke-width": { "$ref": "#/$defs/strokeWidthKeys" },
+        "dash": { "$ref": "#/$defs/dashKeys" },
+        "travel": { "$ref": "#/$defs/travel" }
+      },
+      "required": ["target"],
+      "additionalProperties": false,
+      "oneOf": [
+        { "required": ["opacity"] },
+        { "required": ["translate"] },
+        { "required": ["scale"] },
+        { "required": ["fill"] },
+        { "required": ["stroke"] },
+        { "required": ["stroke-width"] },
+        { "required": ["dash"] },
+        { "required": ["travel"] }
+      ]
+    },
+    "opacityKeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "translateKeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "description": "[x, y] in diagram units.",
+            "$ref": "#/$defs/point"
+          }
+        }
+      }
+    },
+    "scaleKeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "description": "A factor about the element's centre.",
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "paintKeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "description": "A colour as a site config's theme variable takes it, or inherit for the element's own paint.",
+            "$ref": "#/$defs/color"
+          }
+        }
+      }
+    },
+    "strokeWidthKeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "description": "Diagram units.",
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "dashKeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "$ref": "#/$defs/dash" }
+        }
+      }
+    },
+    "keyframe": {
+      "description": "A value at a time. `ease` is the easing of the change from the keyframe before it, linear when missing.",
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/time" },
+        "value": true,
+        "ease": { "$ref": "#/$defs/ease" }
+      },
+      "required": ["at", "value"],
+      "additionalProperties": false
+    },
+    "travel": {
+      "description": "A span in which a dot runs along the target edge or message, with or without a highlight of the path.",
+      "type": "object",
+      "properties": {
+        "begin": { "$ref": "#/$defs/time" },
+        "dur": { "$ref": "#/$defs/duration" },
+        "ease": { "$ref": "#/$defs/ease" },
+        "dot": {
+          "description": "true for the default dot: radius 4 in the path's stroke colour.",
+          "oneOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "r": { "type": "number", "exclusiveMinimum": 0 },
+                "fill": { "$ref": "#/$defs/color" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "highlight": {
+          "description": "true for the default highlight: width 4 and opacity 0.6 in the path's stroke colour, until the span ends.",
+          "oneOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "width": { "type": "number", "exclusiveMinimum": 0 },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+                "until": { "$ref": "#/$defs/time" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["begin", "dur"],
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["dot"] },
+        { "required": ["highlight"] }
+      ]
+    },
+    "mark": {
+      "description": "The end of a step. `from` and `to` name the ends of the step's edge for a host's caption.",
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/time" },
+        "label": { "type": "string" },
+        "from": { "$ref": "#/$defs/sourceId" },
+        "to": { "$ref": "#/$defs/sourceId" }
+      },
+      "required": ["at"],
+      "additionalProperties": false
+    },
+    "targets": {
+      "oneOf": [
+        { "$ref": "#/$defs/target" },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/target" },
+          "minItems": 1
+        }
+      ]
+    },
+    "target": {
+      "description": "A source id such as A or e1, class:<name>, nodes, edges, msg:<n> from 1, or A-->B for the edges from A to B.",
+      "type": "string",
+      "pattern": "^(?:msg:[1-9][0-9]*|class:\\S+|(?!msg:|class:)\\S(?:.*\\S)?)$"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "duration": {
+      "description": "Seconds, such as 0.5s, or milliseconds, such as 500ms.",
+      "type": "string",
+      "pattern": "^[0-9]+(?:\\.[0-9]+)?(?:s|ms)$"
+    },
+    "time": {
+      "description": "A duration from the start of the cycle, or a reference to a track's begin or end plus or minus a duration, such as `request.end + 1s`.",
+      "type": "string",
+      "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?(?:s|ms)|\\S+\\.(?:begin|end)(?: *[+-] *[0-9]+(?:\\.[0-9]+)?(?:s|ms))?)$"
+    },
+    "ease": {
+      "description": "linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1.",
+      "type": "string",
+      "pattern": "^(?:linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\\( *(?:0(?:\\.[0-9]+)?|1(?:\\.0+)?) *, *-?[0-9]+(?:\\.[0-9]+)? *, *(?:0(?:\\.[0-9]+)?|1(?:\\.0+)?) *, *-?[0-9]+(?:\\.[0-9]+)? *\\))$"
+    },
+    "color": {
+      "description": "A colour as a site config's theme variable takes it: hex, rgb(), rgba(), hsl(), hsla() or a name, or inherit. STM checks it further with the stylesheet's grammar.",
+      "type": "string",
+      "pattern": "^(?:#[0-9A-Fa-f]{3,4}|#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8}|(?:rgb|rgba|hsl|hsla)\\([0-9., %+-]*\\)|[A-Za-z]+)$"
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "items": false
+    },
+    "dash": {
+      "description": "A dash pattern and its offset, in diagram units.",
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 },
+          "minItems": 1
+        },
+        "offset": { "type": "number" }
+      },
+      "required": ["pattern"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,6 +1,7 @@
 using System.Xml;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -10,6 +11,7 @@ using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Mindmap;
+using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Requirement;
@@ -17,6 +19,7 @@ using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Treemap;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Parsing;
@@ -196,6 +199,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is TreemapDocument treemap)
 		{
 			TreemapFacts.Add(facts, treemap, svg);
+
+			// The treemap config is not in MermaidConfig, so the layout reads it from the styles the render resolves.
+			var context = new DiagramRenderContext(_stm.ResolveStyles(treemap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			canvas = TreemapFacts.Boxes(boxes, treemap, new TreemapModule().Layout(treemap, context));
 		}
 		else if (document is SankeyDocument sankey)
 		{
@@ -206,6 +213,18 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is MindmapDocument mindmap)
 		{
 			MindmapFacts.Add(facts, mindmap, svg);
+		}
+		else if (document is PacketDocument packet)
+		{
+			PacketFacts.Add(facts, packet, config, svg);
+		}
+		else if (document is ArchitectureDocument architecture)
+		{
+			ArchitectureFacts.Add(facts, architecture, svg);
+		}
+		else if (document is VennDocument venn)
+		{
+			VennFacts.Add(facts, venn, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

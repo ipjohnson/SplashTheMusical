@@ -1085,6 +1085,75 @@ public readonly record struct SvgViewBox : IEquatable<SvgViewBox>
   public double X { get; init; }
   public double Y { get; init; }
 
+namespace SplashTheMusical.Diagrams.Architecture
+public sealed class ArchitectureAlignment
+  public ArchitectureAlignment(ArchitectureAlignmentDirection direction)
+  public ArchitectureAlignmentDirection Direction { get; set; }
+  public List<string> Members { get; init; }
+public enum ArchitectureAlignmentDirection : int
+  Column = 1
+  Row = 0
+public sealed class ArchitectureBuilder
+  public ArchitectureBuilder Align(ArchitectureAlignmentDirection direction, params string[] members)
+  public ArchitectureBuilder Edge(string lhsId, ArchitectureDirection lhsDir, string rhsId, ArchitectureDirection rhsDir, string? title = null, bool arrow = false)
+  public ArchitectureBuilder Group(string id, string? icon = null, string? title = null, string? parent = null)
+  public ArchitectureBuilder Junction(string id, string? parent = null)
+  public ArchitectureBuilder Service(string id, string? icon = null, string? title = null, string? parent = null)
+  public ArchitectureBuilder(string? title = null)
+  public ArchitectureDocument Build()
+public enum ArchitectureDirection : int
+  Bottom = 3
+  Left = 0
+  Right = 1
+  Top = 2
+public sealed class ArchitectureDocument : MermaidDocument
+  public ArchitectureDocument()
+  public List<ArchitectureAlignment> Alignments { get; init; }
+  public List<ArchitectureEdge> Edges { get; init; }
+  public List<ArchitectureGroup> Groups { get; init; }
+  public List<ArchitectureJunction> Junctions { get; init; }
+  public List<ArchitectureService> Services { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class ArchitectureEdge
+  public ArchitectureDirection LhsDir { get; set; }
+  public ArchitectureDirection RhsDir { get; set; }
+  public ArchitectureEdge(string lhsId, ArchitectureDirection lhsDir, string rhsId, ArchitectureDirection rhsDir)
+  public bool LhsGroup { get; set; }
+  public bool LhsInto { get; set; }
+  public bool RhsGroup { get; set; }
+  public bool RhsInto { get; set; }
+  public string LhsId { get; set; }
+  public string RhsId { get; set; }
+  public string? Title { get; set; }
+public sealed class ArchitectureGroup
+  public ArchitectureGroup(string id)
+  public string Id { get; set; }
+  public string? Icon { get; set; }
+  public string? Parent { get; set; }
+  public string? Title { get; set; }
+public sealed class ArchitectureJunction
+  public ArchitectureJunction(string id)
+  public string Id { get; set; }
+  public string? Parent { get; set; }
+public sealed class ArchitectureLayout : DiagramLayout
+  public ArchitectureLayout()
+public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
+  public ArchitectureModule()
+  public override ArchitectureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override ArchitectureLayout Layout(ArchitectureDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(ArchitectureDocument document, ArchitectureLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(ArchitectureDocument document, StringBuilder output)
+public sealed class ArchitectureService
+  public ArchitectureService(string id)
+  public string Id { get; set; }
+  public string? Icon { get; set; }
+  public string? IconText { get; set; }
+  public string? Parent { get; set; }
+  public string? Title { get; set; }
+
 namespace SplashTheMusical.Diagrams.Block
 public enum BlockArrowHead : int
   Circle = 2
@@ -1651,6 +1720,35 @@ public enum MindmapShape : int
   Rect = 2
   RoundedRect = 1
 
+namespace SplashTheMusical.Diagrams.Packet
+public sealed class PacketBlock
+  public PacketBlock()
+  public double? Bits { get; set; }
+  public double? End { get; set; }
+  public double? Start { get; set; }
+  public required string Label { get; set; }
+public sealed class PacketBuilder
+  public PacketBuilder Bits(double bits, string label)
+  public PacketBuilder Block(double bit, string label)
+  public PacketBuilder Block(double start, double end, string label)
+  public PacketBuilder(string? title = null)
+  public PacketDocument Build()
+public sealed class PacketDocument : MermaidDocument
+  public List<PacketBlock> Blocks { get; init; }
+  public PacketDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class PacketLayout : DiagramLayout
+  public PacketLayout()
+public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
+  public PacketModule()
+  public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override PacketLayout Layout(PacketDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(PacketDocument document, PacketLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(PacketDocument document, StringBuilder output)
+
 namespace SplashTheMusical.Diagrams.Pie
 public sealed class PieBuilder
   public PieBuilder Section(string label, double value)
@@ -2090,7 +2188,6 @@ public sealed class TreemapDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class TreemapLayout : DiagramLayout
-  public TreemapLayout()
 public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
   public TreemapModule()
   public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2105,6 +2202,50 @@ public sealed class TreemapNode
   public double? Value { get; set; }
   public string Name { get; set; }
   public string? ClassName { get; set; }
+
+namespace SplashTheMusical.Diagrams.Venn
+public sealed class VennBuilder
+  public VennBuilder Set(string id, string? label = null, double? size = null)
+  public VennBuilder Style(IReadOnlyList<string> targets, params ValueTuple<string, string>[] properties)
+  public VennBuilder Text(IReadOnlyList<string> sets, string id, string? label = null)
+  public VennBuilder Union(IReadOnlyList<string> sets, string? label = null, double? size = null)
+  public VennBuilder(string? title = null)
+  public VennDocument Build()
+public sealed class VennDocument : MermaidDocument
+  public List<VennStyle> Styles { get; init; }
+  public List<VennSubset> Subsets { get; init; }
+  public List<VennText> Texts { get; init; }
+  public VennDocument()
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class VennLayout : DiagramLayout
+  public VennLayout()
+public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
+  public VennModule()
+  public override VennDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override VennLayout Layout(VennDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(VennDocument document, VennLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(VennDocument document, StringBuilder output)
+public sealed class VennStyle
+  public List<VennStyleProperty> Properties { get; init; }
+  public List<string> Targets { get; init; }
+  public VennStyle(List<string> targets, List<VennStyleProperty> properties)
+public sealed class VennStyleProperty
+  public VennStyleProperty(string name, string value)
+  public string Name { get; set; }
+  public string Value { get; set; }
+public sealed class VennSubset
+  public List<string> Sets { get; init; }
+  public VennSubset(List<string> sets, string? label = null, double? size = null)
+  public double? Size { get; set; }
+  public string? Label { get; set; }
+public sealed class VennText
+  public List<string> Sets { get; init; }
+  public VennText(List<string> sets, string id, string? label = null)
+  public string Id { get; set; }
+  public string? Label { get; set; }
 
 namespace SplashTheMusical.Diagrams.XyChart
 public sealed class XyChartAxis : XyChartStatement
