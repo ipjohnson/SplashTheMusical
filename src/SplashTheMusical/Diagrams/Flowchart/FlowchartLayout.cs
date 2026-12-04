@@ -1,5 +1,6 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -82,6 +83,12 @@ public sealed class FlowchartLayout : DiagramLayout
 			if (edge.Label is { HasText: true } label)
 			{
 				boxes.Add(new FlowchartBox("edge-label", unique, edge.LabelX - (label.Width / 2) + dx, edge.LabelY - (label.Height / 2) + dy, label.Width, label.Height));
+			}
+
+			if (edge.Badge is { } badge)
+			{
+				const double R = FlowchartStepBadges.Radius;
+				boxes.Add(new FlowchartBox("step-badge", unique, badge.X - R + dx, badge.Y - R + dy, 2 * R, 2 * R));
 			}
 		}
 
@@ -277,6 +284,12 @@ internal sealed class FlowchartDrawing
 				var y = edge.LabelY - (label.Height / 2);
 				bounds = bounds.Union(new ShapeBounds(x, y, x + label.Width, y + label.Height));
 			}
+
+			if (edge.Badge is { } badge)
+			{
+				const double R = FlowchartStepBadges.Radius;
+				bounds = bounds.Union(new ShapeBounds(badge.X - R, badge.Y - R, badge.X + R, badge.Y + R));
+			}
 		}
 
 		foreach (var node in Nodes)
@@ -452,7 +465,39 @@ internal sealed class FlowchartEdgeDrawing
 
 	/// <summary>The labels at the edge's ends, such as a class relation's cardinalities, in <c>insertEdgeLabel</c>'s order.</summary>
 	public IReadOnlyList<FlowchartTerminalLabel> Terminals { get; set; } = [];
+
+	/// <summary>
+	/// <c>data-points</c>: the points once they meet the node outlines, before the cluster borders cut them, which place
+	/// the arrowheads a step badge keeps clear of.
+	/// </summary>
+	public IReadOnlyList<PathPoint> DataPoints { get; init; } = [];
+
+	/// <summary><c>insertEdge</c>'s <c>lineData</c>, which a step badge is placed along when the path has no length.</summary>
+	public IReadOnlyList<PathPoint> LinePoints { get; init; } = [];
+
+	/// <summary>The dot and highlight <c>edgeStepAnimation.ts</c> draws on a step edge, or <c>null</c>.</summary>
+	public FlowchartEdgeStep? Step { get; init; }
+
+	/// <summary>The edge's step badge, in its <c>g.root</c>'s space, which <see cref="FlowchartStepBadges"/> places.</summary>
+	public FlowchartStepBadge? Badge { get; set; }
 }
+
+/// <summary>
+/// The marks of a step edge: its step, the seconds its dot starts at, moves for and waits before it moves again, the
+/// path the dot follows, the colour of the dot and the highlight, or <c>null</c> for <c>currentColor</c>, and whether it
+/// gets a badge.
+/// </summary>
+internal sealed record FlowchartEdgeStep(int Step, double Begin, double Duration, double Gap, string MotionPath, string? Color, bool ShowNumber)
+{
+	/// <summary>The colour of the badge's circle: the edge's colour, or <c>#333333</c>.</summary>
+	public required string BadgeFill { get; init; }
+
+	/// <summary>The colour of the badge's number, readable on <see cref="BadgeFill"/>.</summary>
+	public required string BadgeText { get; init; }
+}
+
+/// <summary>A step badge's centre and step.</summary>
+internal sealed record FlowchartStepBadge(double X, double Y);
 
 /// <summary>A label at an edge's end, centred on <see cref="X"/> and <see cref="Y"/>, in the <c>.edgeTerminals</c> font size.</summary>
 internal sealed record FlowchartTerminalLabel(FlowchartLabelBox Label, double X, double Y);

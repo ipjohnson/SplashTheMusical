@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "svg": "base.svg",
+  "viewBox": [-50, -50, 877, 521],
+  "duration": 6,
+  "loop": false,
+  "hold": 1,
+  "steps": [
+    { "begin": 0, "end": 1, "label": "POST /login", "from": "Client", "to": "API" },
+    { "begin": 1, "end": 2, "label": "Check password", "from": "API", "to": "Auth" },
+    { "begin": 2, "end": 3, "label": "SELECT user", "from": "Auth", "to": "DB" },
+    { "begin": 3, "end": 4, "label": "User row", "from": "DB", "to": "Auth" },
+    { "begin": 4, "end": 5, "label": "Token", "from": "Auth", "to": "API" },
+    { "begin": 5, "end": 6, "label": "200 OK with the token", "from": "API", "to": "Client" }
+  ],
+  "names": {
+    "Client": "Browser",
+    "API": "API gateway",
+    "Auth": "Auth service",
+    "DB": "Users DB",
+    "msg:1": "POST /login",
+    "msg:2": "Check password",
+    "msg:3": "SELECT user",
+    "msg:4": "User row",
+    "msg:5": "Token",
+    "msg:6": "200 OK with the token"
+  },
+  "layers": [
+    { "id": "msg:1", "svg": "layer-0.svg", "path": "M76,117L295,117", "stroke": "#28253d", "strokeWidth": 1.5 },
+    { "id": "msg:2", "svg": "layer-1.svg", "path": "M303,161L495,161", "stroke": "#28253d", "strokeWidth": 1.5 },
+    { "id": "msg:3", "svg": "layer-2.svg", "path": "M503,205L695,205", "stroke": "#28253d", "strokeWidth": 1.5 },
+    { "id": "msg:4", "svg": "layer-3.svg", "path": "M701,249L509,249", "stroke": "#28253d", "strokeWidth": 1.5,
+      "dash": { "pattern": [3, 3], "offset": 0 } },
+    { "id": "msg:5", "svg": "layer-4.svg", "path": "M501,293L309,293", "stroke": "#28253d", "strokeWidth": 1.5,
+      "dash": { "pattern": [3, 3], "offset": 0 } },
+    { "id": "msg:6", "svg": "layer-5.svg", "path": "M301,337L82,337", "stroke": "#28253d", "strokeWidth": 1.5,
+      "dash": { "pattern": [3, 3], "offset": 0 } }
+  ],
+  "tracks": [
+    { "layer": "msg:1", "property": "travel", "begin": 0, "dur": 1, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#28253d" }, "highlight": { "width": 4, "opacity": 0.6, "until": 1 } },
+    { "layer": "msg:2", "property": "travel", "begin": 1, "dur": 1, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#28253d" }, "highlight": { "width": 4, "opacity": 0.6, "until": 2 } },
+    { "layer": "msg:3", "property": "travel", "begin": 2, "dur": 1, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#28253d" }, "highlight": { "width": 4, "opacity": 0.6, "until": 3 } },
+    { "layer": "msg:4", "property": "travel", "begin": 3, "dur": 1, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#28253d" }, "highlight": { "width": 4, "opacity": 0.6, "until": 4 } },
+    { "layer": "msg:5", "property": "travel", "begin": 4, "dur": 1, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#28253d" }, "highlight": { "width": 4, "opacity": 0.6, "until": 5 } },
+    { "layer": "msg:6", "property": "travel", "begin": 5, "dur": 1, "ease": [0, 0, 1, 1],
+      "dot": { "r": 4, "fill": "#28253d" }, "highlight": { "width": 4, "opacity": 0.6, "until": 6 } }
+  ]
+}

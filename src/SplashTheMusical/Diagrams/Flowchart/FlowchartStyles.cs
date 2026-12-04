@@ -261,6 +261,7 @@ internal static class FlowchartStyles
 		void Add(string cls, string[] selectors, string styles, bool important, bool colorAsFill) =>
 			rules.Add(new CssStyleRule([.. selectors.Select(s => CssSelector.Parse("." + cls + s))], Declarations(styles, important, colorAsFill)));
 
+		var steps = false;
 		void Walk(FlowchartDrawing drawing)
 		{
 			foreach (var cluster in drawing.Clusters)
@@ -275,6 +276,7 @@ internal static class FlowchartStyles
 
 			foreach (var edge in drawing.Edges)
 			{
+				steps |= edge.Step is { MotionPath.Length: > 0 };
 				if (edge.PathStyle.Trim(';').Length > 0)
 				{
 					Add(edge.StyleClass = Next(), [""], edge.PathStyle, important: false, colorAsFill: false);
@@ -303,6 +305,12 @@ internal static class FlowchartStyles
 		}
 
 		Walk(root);
+		if (steps)
+		{
+			// ensureReducedMotionStyle: a viewer who asks for less motion sees no step dots and highlights.
+			rules.Add(new CssReducedMotionRule(Rule([".edge-step-dot", ".edge-step-highlight"], CssDeclaration.FromTheme("display", "none"))));
+		}
+
 		return rules;
 	}
 

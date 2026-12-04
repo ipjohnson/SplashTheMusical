@@ -92,6 +92,29 @@ public class SvgSanitizerTests
 	}
 
 	[Test]
+	public void Keeps_a_step_dot_whose_animations_change_only_its_transform()
+	{
+		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><circle class="edge-step-dot" r="4" transform="translate(1,2) scale(0)"><animateMotion id="step_s" path="M1,2L3,4" dur="1s" begin="0s;step_s.end+1s" fill="remove"/><animateTransform attributeName="transform" type="scale" values="1;1" dur="1s" begin="step_s.begin" fill="remove"/></circle></svg>""";
+		var result = SvgSanitizer.Sanitize(svg);
+
+		Verify(!result.HasViolations);
+		Verify(ReferenceEquals(result.Svg, svg));
+	}
+
+	[Test]
+	[Arguments("href")]
+	[Arguments("x")]
+	[Arguments("Transform")]
+	public void Strips_an_animated_attribute_other_than_transform(string attribute)
+	{
+		var svg = $"""<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"><animateTransform attributeName="{attribute}" type="scale" values="1;1" dur="1s"/></rect></svg>""";
+		var result = SvgSanitizer.Sanitize(svg);
+
+		Verify(result.HasViolations);
+		Verify(!result.Svg.Contains("attributeName", StringComparison.Ordinal));
+	}
+
+	[Test]
 	public void Preserves_allowed_elements_and_attributes()
 	{
 		var svg =
@@ -641,7 +664,7 @@ public class SvgSanitizerTests
 	[Test]
 	public void Renderer_output_keeps_a_style_element_scoped_to_the_root()
 	{
-		var svg = """<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m .a&gt;*{fill:red;stroke:rgb(1, 2, 3)!important;}#m{filter:url(#m-drop-shadow);}@keyframes dash{from{stroke-dashoffset:0;}50.5%{opacity:0.5;}}</style></svg>""";
+		var svg = """<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m .a&gt;*{fill:red;stroke:rgb(1, 2, 3)!important;}#m{filter:url(#m-drop-shadow);}@keyframes dash{from{stroke-dashoffset:0;}50.5%{opacity:0.5;}}@media (prefers-reduced-motion: reduce){#m .b,#m .c{display:none;}#m .d{opacity:0;}}</style></svg>""";
 		var result = SvgSanitizer.SanitizeRendererOutput(svg);
 
 		Verify(!result.HasViolations);
@@ -668,6 +691,10 @@ public class SvgSanitizerTests
 	[Arguments("@keyframes dash{-1%{opacity:0;}}")]
 	[Arguments("#m{font-family:\"a;b\";}")]
 	[Arguments("#m{fill:red;")]
+	[Arguments("@media print{#m .b{display:none;}}")]
+	[Arguments("@media (prefers-reduced-motion: reduce){.b{display:none;}}")]
+	[Arguments("@media (prefers-reduced-motion: reduce){#m .b{display:none;}")]
+	[Arguments("@media (prefers-reduced-motion: reduce){@keyframes x{from{opacity:0;}}}")]
 	public void Renderer_output_strips_a_style_element_outside_the_writers_grammar(string css)
 	{
 		var result = SvgSanitizer.SanitizeRendererOutput($"<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><style>{css}</style></svg>");

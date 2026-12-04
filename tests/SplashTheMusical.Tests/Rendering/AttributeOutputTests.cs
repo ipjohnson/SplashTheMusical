@@ -148,6 +148,7 @@ public class AttributeOutputTests
 					CssDeclaration.FromTheme("filter", "drop-shadow(1px 1px 1px #000)"),
 					CssDeclaration.FromTheme("stroke", "#ff0000")),
 				new CssKeyframesRule("dash", ("to", [CssDeclaration.FromTheme("stroke-dashoffset", "0")])),
+				new CssReducedMotionRule(new CssStyleRule(CssSelector.Parse(".edge"), CssDeclaration.FromTheme("display", "none"))),
 			]);
 			writer.StartElement("defs");
 			writer.StartElement("filter");
