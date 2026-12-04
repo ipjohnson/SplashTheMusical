@@ -1241,18 +1241,17 @@ internal sealed class FlowchartDagre
 			DataPoints = dataPoints,
 			LinePoints = edge.Step is { ShowNumber: true } ? EdgePath.LineData(CollectionsMarshal.AsSpan(points), curve) : [],
 			Step = edge.Step is { } step ? StepMarks(step, data, strokeColor ?? _measure.LineColor) : null,
+			StrokePaint = Paint(strokeColor ?? _measure.LineColor),
 		};
 	}
 
 	/// <summary>
 	/// <c>insertEdgeStepDot</c>'s timing and colour: the dot starts at its step's place in the cycle, moves for one step
-	/// and waits for the other steps, in the edge's stroke colour or the theme's <c>lineColor</c>. A colour the SVG
-	/// writer does not take is left out, as a browser leaves out a paint it cannot read.
+	/// and waits for the other steps, in the edge's stroke colour or the theme's <c>lineColor</c>.
 	/// </summary>
 	private FlowchartEdgeStep StepMarks(FlowEdgeStep step, string pathData, string? color)
 	{
-		var bare = StripStroke(color)?.Trim();
-		var paint = bare is not null && Rendering.SvgValues.IsAllowedPaint(bare) ? bare : null;
+		var paint = Paint(color);
 		var badgeFill = paint ?? "#333333";
 		return new FlowchartEdgeStep(
 			step.Step,
@@ -1266,16 +1265,16 @@ internal sealed class FlowchartDagre
 			BadgeFill = badgeFill,
 			BadgeText = FlowchartStepBadges.TextColor(badgeFill, _measure.BadgeTextColors),
 		};
+	}
 
-		static string? StripStroke(string? value)
-		{
-			if (value is null || !value.StartsWith("stroke:", StringComparison.Ordinal))
-			{
-				return value;
-			}
-
-			return value["stroke:".Length..].TrimStart();
-		}
+	/// <summary>
+	/// An edge's stroke colour as a paint, without the <c>stroke:</c> the hand-drawn look keeps. A colour the SVG writer
+	/// does not take is <c>null</c>, as a browser leaves out a paint it cannot read.
+	/// </summary>
+	private static string? Paint(string? color)
+	{
+		var bare = (color is not null && color.StartsWith("stroke:", StringComparison.Ordinal) ? color["stroke:".Length..] : color)?.Trim();
+		return bare is not null && Rendering.SvgValues.IsAllowedPaint(bare) ? bare : null;
 	}
 
 	/// <summary>

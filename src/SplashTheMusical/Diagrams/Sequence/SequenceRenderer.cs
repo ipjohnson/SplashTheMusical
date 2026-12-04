@@ -3,6 +3,7 @@
 // Upstream: packages/mermaid/src/diagrams/common/svgDrawCommon.ts
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -31,7 +32,11 @@ internal static class SequenceRenderer
 
 	/// <summary>Writes the layout. The checkpoint is checked before each box, background, actor, message, note, activation and block.</summary>
 	/// <param name="styles">The styles of the render, which keep its markers, or <c>null</c> to write them.</param>
-	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each part of an animated participant
+	/// and message, or <c>null</c>.
+	/// </param>
+	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, AnimationStylesheet? animation = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -55,14 +60,14 @@ internal static class SequenceRenderer
 			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
-				WriteActorGroup(svg, layout, layout.Actors[i], bottom, i, last, footer: true, svgId);
+				WriteActorGroup(svg, layout, layout.Actors[i], bottom, i, last, footer: true, svgId, animation);
 			}
 		}
 
 		for (var i = last; i >= 0; i--)
 		{
 			checkpoint.Check();
-			WriteActorGroup(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, last, footer: false, svgId);
+			WriteActorGroup(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, last, footer: false, svgId, animation);
 		}
 
 		if (styles is not null && svg.WritesFragments)
@@ -77,13 +82,17 @@ internal static class SequenceRenderer
 		for (var i = 0; i <= last; i++)
 		{
 			checkpoint.Check();
-			WriteFigure(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, footer: false, svgId);
+			WriteFigure(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, footer: false, svgId, animation);
 		}
 
-		foreach (var message in layout.Messages)
+		for (var i = 0; i < layout.Messages.Count; i++)
 		{
 			checkpoint.Check();
-			WriteMessage(svg, message, layout.Conf, svgId);
+			var id = MessageId(i);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+			WriteMessage(svg, layout.Messages[i], layout.Conf, svgId);
+			animation?.WriteTravels(svg, id);
+			AnimationStylesheet.EndGroup(svg, animated);
 		}
 
 		for (var i = 0; i <= last; i++)
@@ -91,7 +100,7 @@ internal static class SequenceRenderer
 			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
-				WriteFigure(svg, layout, layout.Actors[i], bottom, last, footer: true, svgId);
+				WriteFigure(svg, layout, layout.Actors[i], bottom, last, footer: true, svgId, animation);
 			}
 		}
 
@@ -144,11 +153,24 @@ internal static class SequenceRenderer
 		svg.EndElement();
 	}
 
+	/// <summary>The animation id of the message at <paramref name="index"/> of the layout's messages, <c>msg:</c> and its number from 1.</summary>
+	internal static string MessageId(int index) => "msg:" + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>The index in the layout's messages of the animation id <c>msg:n</c>, or -1 for another id.</summary>
+	internal static int MessageIndex(string id) =>
+		id.StartsWith("msg:", StringComparison.Ordinal) && int.TryParse(id.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+			? number - 1
+			: -1;
+
 	/// <summary>
 	/// The group <c>drawActor</c> lowers to the front: the lifeline of a top participant, and the rectangle, stack or
 	/// cylinder of the types that draw in it, with the label.
 	/// </summary>
-	private static void WriteActorGroup(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int index, int last, bool footer, string svgId)
+	/// <remarks>
+	/// An animated participant's lifeline is in a group that only its opacity animates, and its drawing in a group of its
+	/// own, so a scale is about the drawing's centre.
+	/// </remarks>
+	private static void WriteActorGroup(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int index, int last, bool footer, string svgId, AnimationStylesheet? animation)
 	{
 		var conf = layout.Conf;
 		var neo = conf.Look == "neo";
@@ -159,14 +181,17 @@ internal static class SequenceRenderer
 		}
 
 		var positionClass = footer ? "actor actor-bottom" : "actor actor-top";
+		var animatedFooter = footer && AnimationStylesheet.StartGroup(svg, animation?.ClassOf(actor.Name));
 		svg.StartElement("g");
 		if (footer && actor.Type == "queue")
 		{
 			svg.WriteAttribute("class", positionClass);
 		}
 
+		var animatedBody = false;
 		if (!footer)
 		{
+			var animatedLine = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(actor.Name, AnimationPart.Fade));
 			var center = actor.X + (actor.Width / 2);
 			svg.StartElement("line");
 			svg.WriteAttribute("id", $"actor{index}");
@@ -180,6 +205,7 @@ internal static class SequenceRenderer
 			svg.WriteAttribute("data-et", "life-line");
 			svg.WriteAttribute("data-id", actor.Name);
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animatedLine);
 		}
 
 		if (!boxType)
@@ -191,6 +217,7 @@ internal static class SequenceRenderer
 		var shadow = neo ? "url(#" + svgId + "-drop-shadow)" : null;
 		if (!footer)
 		{
+			animatedBody = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(actor.Name));
 			svg.StartElement("g");
 			if (actor.Type == "queue")
 			{
@@ -282,22 +309,31 @@ internal static class SequenceRenderer
 		if (!footer)
 		{
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animatedBody);
 		}
 
 		svg.EndElement();
+		AnimationStylesheet.EndGroup(svg, animatedFooter);
 	}
 
 	/// <summary>
 	/// The group <c>drawActor</c> appends for <c>actor</c>, <c>boundary</c>, <c>control</c> and <c>entity</c>: the
 	/// type's figure and its label, moved by the translate the classic look gives some of them.
 	/// </summary>
-	private static void WriteFigure(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int count, bool footer, string svgId)
+	private static void WriteFigure(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int count, bool footer, string svgId, AnimationStylesheet? animation)
 	{
 		if (actor.Type is not ("actor" or "boundary" or "control" or "entity"))
 		{
 			return;
 		}
 
+		var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(actor.Name));
+		WriteFigure(svg, layout, actor, drawing, count, footer, svgId);
+		AnimationStylesheet.EndGroup(svg, animated);
+	}
+
+	private static void WriteFigure(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int count, bool footer, string svgId)
+	{
 		var conf = layout.Conf;
 		var neo = conf.Look == "neo";
 		var shadow = "url(#" + svgId + "-drop-shadow)";

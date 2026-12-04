@@ -84,12 +84,12 @@ public class AnimationOptionsTests
 	}
 
 	[Test]
-	public void ADocumentWithoutProblemsRendersAsWithoutTheBlock()
+	public void ADocumentWithoutProblemsDrawsInTheAttributeOutputAsWithoutTheBlock()
 	{
 		var animated = Source("tracks:\n  - target: API\n    opacity: [{ at: 0s, value: 0 }]", Body);
 		var diagnostics = new List<MermaidDiagnostic>();
-		var withBlock = Mermaid.Default.RenderSvg(animated, new RenderOptions { Diagnostics = diagnostics, Animation = Refuse });
-		var without = Mermaid.Default.RenderSvg(Body);
+		var withBlock = Mermaid.Default.RenderSvg(animated, new RenderOptions { Diagnostics = diagnostics, Animation = Refuse, Output = SvgOutput.Attributes });
+		var without = Mermaid.Default.RenderSvg(Body, new RenderOptions { Output = SvgOutput.Attributes });
 
 		Verify(() => diagnostics.Count == 0);
 		Verify(() => withBlock == without);

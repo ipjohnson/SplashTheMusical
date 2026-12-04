@@ -524,6 +524,16 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
+The stylesheet output draws the animation of a module that implements `IAnimatedRenderer`, the flowchart and the
+sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` builds it after the layout, only when
+`SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block
+are unchanged. It gives each element a track names a class `stm-anim-N`, which the renderer puts on a `g` around each
+part it draws, one scoped `@keyframes` rule per element and property, named `<svg id>-stm-anim-<k>`, a dot and a
+highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path, a reduced-motion rule, and the
+JSON of the root's `metadata` element. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
+`offset-distance`, `transform-box`, `transform-origin`, `translate` and `scale` declarations, which neither a theme nor
+the source can give. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
+
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
 the text nodes: the circles of each set and the text centre of each area. Nelder–Mead carries a difference in the last

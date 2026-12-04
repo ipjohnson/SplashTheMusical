@@ -492,7 +492,8 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var look = LookFor(options);
-		ReportAnimation(document, options?.Animation ?? _options.Animation, options?.Diagnostics);
+		var animationOptions = options?.Animation ?? _options.Animation;
+		ReportAnimation(document, animationOptions, options?.Diagnostics);
 		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{
@@ -516,7 +517,12 @@ public sealed partial class Mermaid : IMermaid
 		checkpoint.Check();
 
 		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch, look.Options.CompactOutput);
-		WriteStart(svg, document, layout, id, styles, MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules));
+		var animation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { } model && module is IAnimatedRenderer animated
+			? AnimationStylesheet.Build(model, ScopeOf(module, document), element => animated.Target(layout, context, element), id, animationOptions.Autoplay)
+			: null;
+		context.Animation = animation;
+		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
+		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation?.Metadata);
 		checkpoint.Check();
 		module.Render(document, layout, svg, context);
 		checkpoint.Check();
@@ -532,9 +538,10 @@ public sealed partial class Mermaid : IMermaid
 	/// <summary>
 	/// Writes the root <c>svg</c> start tag with its accessibility title and description, the stylesheet and the empty
 	/// <c>g</c> mermaid.js writes before the diagram. The stylesheet is the shared rules of <paramref name="styles"/>, then
-	/// <paramref name="own"/>. The module's render follows, then the root's end.
+	/// <paramref name="own"/>. <paramref name="metadata"/> is the JSON of an animation's <c>metadata</c> element, which
+	/// follows the stylesheet. The module's render follows, then the root's end.
 	/// </summary>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own)
+	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, string? metadata = null)
 	{
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
@@ -564,6 +571,14 @@ public sealed partial class Mermaid : IMermaid
 		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
 		WriteTextElement(svg, "desc", "chart-desc-" + id, document.AccessibilityDescription);
 		svg.WriteStyle(styles, own);
+		if (metadata is not null)
+		{
+			svg.StartElement("metadata");
+			svg.WriteAttribute("class", AnimationStylesheet.MetadataClass);
+			svg.WriteText(metadata);
+			svg.EndElement();
+		}
+
 		svg.StartElement("g");
 		svg.EndElement();
 	}
