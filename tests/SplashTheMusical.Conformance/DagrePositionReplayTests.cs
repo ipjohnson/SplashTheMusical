@@ -49,6 +49,21 @@ public class DagrePositionReplayTests
 		Verify(() => report.ToString() == "");
 	}
 
+	/// <summary>
+	/// A crash fuzz find whose subgraphs' order constraints form a cycle, so a sweep of the order phase leaves a hole in
+	/// the layer matrix. It is not a corpus case, so its recording is a fixture.
+	/// </summary>
+	[Test]
+	public void PositionsMatchALayoutWhoseClusterOrderConstraintsCycle()
+	{
+		var path = Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "Dagre", "cluster-order-cycle.dagre.txt");
+		var records = DagreRecords.Read(path);
+		var failures = records.Select(Compare).OfType<string>().ToList();
+
+		Verify(() => records.Count == 1);
+		Verify(!failures.Any(), $"{string.Join('\n', failures)}");
+	}
+
 	private static string? Compare(DagreRecord record)
 	{
 		LayoutGraph g;

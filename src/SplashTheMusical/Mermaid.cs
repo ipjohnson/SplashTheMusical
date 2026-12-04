@@ -22,6 +22,7 @@ using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Treemap;
 using SplashTheMusical.Diagrams.Usecase;
+using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
@@ -152,6 +153,7 @@ public sealed class Mermaid : IMermaid
 			new MindmapModule(),
 			new PacketModule(),
 			new ArchitectureModule(),
+			new VennModule(),
 			new UsecaseModule(),
 		]);
 
