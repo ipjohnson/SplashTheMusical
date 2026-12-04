@@ -26,7 +26,7 @@ mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
-mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
+mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts, V8's Math.log and Math.pow and Chromium's Math.sin and Math.cos
 mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose, cytoscape-fcose's spectral layouts and layouts of the architecture graphs
 mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
@@ -551,16 +551,20 @@ node's centre. `CoseGraph.cs` holds layout-base's graph model with its compound 
 functions and `CoseTiling` cose-base's tiling of nodes without edges, whose groups go in JavaScript's key order of
 their ids through `JsObject`. A `CoseRandom` holds layout-base's `RandomSeed.seed`, which a layout moves on and mermaid
 never resets, and the stand-in for `Math.random`, which cose-base calls when it puts back a pruned tree node. The
-arithmetic keeps the JavaScript's order, and `Math.sin`, `Math.cos` and `Math.log` go through `JsMath`. The cooling's
-`Math.pow` is .NET's `Math.Pow`, the platform's `pow` that Chromium 157's V8 calls, or with `CoseOptions.NodePow`
-`JsMath.Pow`, Node 22's V8, which keeps V8's change to fdlibm's last step. `CoseBilkentLayout.Execute` is mermaid's
+arithmetic keeps the JavaScript's order, and `Math.log` goes through `JsMath`. `Math.sin`, `Math.cos` and the
+cooling's `Math.pow` are Chromium 157's V8's, where the oracle's mermaid.js runs: `JsMath.ChromiumSin` and
+`JsMath.ChromiumCos`, which give the correctly rounded result as Chromium's libm functions do, and .NET's `Math.Pow`,
+the platform's `pow` Chromium calls. With `CoseOptions.NodeMath` they are Node 22's V8's: fdlibm's `JsMath.Sin` and
+`JsMath.Cos`, and `JsMath.Pow`, which keeps V8's change to fdlibm's last step. The two round some sines and cosines
+apart, and the spring embedder grows that last bit into a different layout. `CoseBilkentLayout.Execute` is mermaid's
 glue: it builds the graph from the layout data's nodes and edges by id and gives each node's position and each straight
 edge's start, middle and end on cytoscape's default 30 by 30 ellipse, and refuses parallel edges and loops, which
 cytoscape draws as curves. `mise run cose-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Cose` with
 `tools/oracle/cose-fixture.mjs`, which runs cytoscape-cose-bilkent headless in Node as mermaid configures it, on
 graphs with and without compound nodes and tiled groups. `CoseLayoutTests` holds every position to it within 0.01,
 with the seed each layout ends on and its `Math.random` calls, and holds a tree of 1,000 nodes to the render deadline.
-`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits. The oracle records each mindmap's layout in
+`JsMathLogPowTests` holds `JsMath.Log` and `JsMath.Pow` to V8's bits, and `JsMathChromiumTrigTests` holds
+`JsMath.ChromiumSin` and `JsMath.ChromiumCos` to the bits of the oracle's Chromium. The oracle records each mindmap's layout in
 `<name>.cose.txt`, and `CoseReplayTests` in `tests/SplashTheMusical.Conformance` holds every node position and edge
 point to it within 0.01. `MindmapLayoutStep` in `src/SplashTheMusical/Diagrams/Mindmap` lays a mindmap out with it
 unless the site config or the document sets `layout`, measuring each node with the shape library and rounding its size

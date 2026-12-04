@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dadc9f2a2691b950
+accept	yes
+drawn	yes
+item	clear	0	Kept
+item	complex	0	Replaces the first block
+label	Kept
+label	Replaces the first block
+type	cynefin

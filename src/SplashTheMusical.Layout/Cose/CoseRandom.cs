@@ -44,9 +44,11 @@ internal sealed class CoseRandom
 	}
 
 	/// <summary><c>RandomSeed.nextDouble</c>: the fraction of <c>Math.sin(seed++) * 10000</c>.</summary>
-	public double NextDouble()
+	/// <param name="nodeMath">Whether <c>Math.sin</c> is Node's, as <see cref="CoseOptions.NodeMath"/> says, or Chromium's.</param>
+	public double NextDouble(bool nodeMath = false)
 	{
-		var x = JsMath.Sin(Seed++) * 10000;
+		var x = (nodeMath ? JsMath.Sin(Seed) : JsMath.ChromiumSin(Seed)) * 10000;
+		Seed++;
 		return x - Math.Floor(x);
 	}
 

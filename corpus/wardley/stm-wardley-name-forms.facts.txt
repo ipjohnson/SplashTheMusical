@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 55a2d16f4304fe3c
+accept	yes
+drawn	yes
+label	R&D
+label	_x
+label	accTitlex
+label	byte pair encoding (BPE)
+label	single 'quoted'
+label	title case
+label	titles
+link	_x	title case		none
+link	byte pair encoding (BPE)	R&D		none
+link	titles	accTitlex		none
+node	A "B" ﬂ°quot¶ßCﬂ°quot¶ß	A "B" ﬂ°quot¶ßCﬂ°quot¶ß	component	70	60
+node	R&D	R&D	component	90	80
+node	_x	_x	component	40	30
+node	accTitlex	accTitlex	component	30	20
+node	byte pair encoding (BPE)	byte pair encoding (BPE)	component	80	70
+node	single 'quoted'	single 'quoted'	component	60	50
+node	title case	title case	component	50	40
+node	titles	titles	component	20	10
+type	wardley
