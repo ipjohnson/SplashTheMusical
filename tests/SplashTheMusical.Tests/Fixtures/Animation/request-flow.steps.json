@@ -1,0 +1,9 @@
+[
+  { "begin": 0, "end": 0.8, "label": "Browser", "from": null, "to": null },
+  { "begin": 0.8, "end": 1.6, "label": "The browser posts the login form", "from": "Client", "to": "API" },
+  { "begin": 1.6, "end": 2.4, "label": "Auth service", "from": "API", "to": "Auth" },
+  { "begin": 2.4, "end": 3.2, "label": "Find the user", "from": "Auth", "to": "DB" },
+  { "begin": 3.2, "end": 4, "label": "user row", "from": "DB", "to": "Auth" },
+  { "begin": 4, "end": 4.8, "label": "Token issued", "from": "Auth", "to": "API" },
+  { "begin": 4.8, "end": 6, "label": "200 OK with the token", "from": "API", "to": "Client" }
+]
