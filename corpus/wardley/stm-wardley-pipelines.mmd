@@ -1,0 +1,19 @@
+wardley-beta
+component A [0.50, 0.50] label [-0, 5]
+anchor A [0.90, 0.40]
+pipeline A {
+  component B [0.30] label [4, -6]
+
+
+  component "C D" [0.60]
+}
+pipeline A_B {
+  component E [0.80]
+}
+pipeline A {
+  component F [0.20]
+}
+evolve A_B 0.70
+evolve A_B 0.75
+C D -> E
+F +<> "A_B_E"

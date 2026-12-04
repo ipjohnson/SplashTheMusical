@@ -46,7 +46,16 @@ internal sealed class CssDeclaration
 	/// only end it.
 	/// </summary>
 	public static CssDeclaration? FromTheme(string property, string value, bool important = false) =>
-		Kind(property) is not null && TryThemeValue(value, out var text) ? new(property, text, null, string.Empty, important) : null;
+		Kind(property) is { } kind && kind != PropertyKind.AnimationOnly && TryThemeValue(value, out var text) ? new(property, text, null, string.Empty, important) : null;
+
+	/// <summary>
+	/// A declaration of the animation writer, which builds <paramref name="value"/> from the typed animation model:
+	/// <c>animation-*</c>, <c>offset-path</c>, <c>offset-distance</c>, <c>transform-box</c>,
+	/// <c>transform-origin</c>, <c>translate</c> and <c>scale</c>. Neither a theme nor the source can give one of these
+	/// properties. It is <c>null</c> for another property or a value outside the property's grammar.
+	/// </summary>
+	public static CssDeclaration? Animated(string property, string value, bool important = false) =>
+		Kind(property) == PropertyKind.AnimationOnly && IsAnimationValue(property, value, null) ? new(property, value, null, string.Empty, important) : null;
 
 	/// <summary>
 	/// <c>${value}<paramref name="unit"/></c> in a template: the value as JavaScript's <c>String</c> writes it, and
@@ -93,7 +102,7 @@ internal sealed class CssDeclaration
 
 		var name = declaration[..colon].Trim().ToString().ToLowerInvariant();
 		var value = declaration[(colon + 1)..].Trim();
-		if (Kind(name) is not { } kind || kind == PropertyKind.ThemeOnly || value.IsEmpty || value.ContainsAny(SourceForbidden))
+		if (Kind(name) is not { } kind || kind is PropertyKind.ThemeOnly or PropertyKind.AnimationOnly || value.IsEmpty || value.ContainsAny(SourceForbidden))
 		{
 			return null;
 		}
@@ -125,7 +134,8 @@ internal sealed class CssDeclaration
 	public static bool IsAllowedText(ReadOnlySpan<char> declaration, string svgId)
 	{
 		var colon = declaration.IndexOf(':');
-		if (colon <= 0 || Kind(declaration[..colon].ToString()) is null)
+		var property = colon <= 0 ? null : declaration[..colon].ToString();
+		if (property is null || Kind(property) is not { } kind)
 		{
 			return false;
 		}
@@ -134,6 +144,11 @@ internal sealed class CssDeclaration
 		if (value.EndsWith("!important", StringComparison.Ordinal))
 		{
 			value = value[..^"!important".Length];
+		}
+
+		if (kind == PropertyKind.AnimationOnly)
+		{
+			return IsAnimationValue(property, value, svgId);
 		}
 
 		var prefix = "url(#" + svgId;
@@ -175,6 +190,9 @@ internal sealed class CssDeclaration
 
 		/// <summary>Written only from mermaid's templates, never from the diagram source.</summary>
 		ThemeOnly,
+
+		/// <summary>Written only by the animation writer, as <see cref="Animated"/> checks it.</summary>
+		AnimationOnly,
 	}
 
 	private static PropertyKind? Kind(string property) => property switch
@@ -193,8 +211,99 @@ internal sealed class CssDeclaration
 		"filter" or "margin" or "--mermaid-font-family" or "--mermaid-alt-font-family" or "cursor" or "position" or "max-width" or "padding"
 			or "background" or "border" or "border-radius" or "pointer-events" or "z-index" or "height" or "overflow" or "vertical-align" or "paint-order"
 			or "shape-rendering" or "mix-blend-mode" => PropertyKind.ThemeOnly,
+		"animation-name" or "animation-duration" or "animation-timing-function" or "animation-delay" or "animation-iteration-count"
+			or "animation-fill-mode" or "animation-play-state" or "offset-path" or "offset-distance" or "transform-box" or "transform-origin"
+			or "translate" or "scale" => PropertyKind.AnimationOnly,
 		_ => null,
 	};
+
+	/// <summary>The prefix of the animation writer's <c>@keyframes</c> names, after the SVG's id.</summary>
+	public const string KeyframesPrefix = "-stm-anim-";
+
+	// The grammar of each property the animation writer writes. A name of animation-name is the SVG's id and
+	// KeyframesPrefix and a name, when svgId is given, or any identifier with KeyframesPrefix. Numbers have no exponent.
+	private static bool IsAnimationValue(string property, ReadOnlySpan<char> value, string? svgId) => property switch
+	{
+		"animation-name" => IsList(value, svgId),
+		"animation-duration" => IsTime(value, negative: false),
+		"animation-delay" => IsTime(value, negative: true),
+		"animation-timing-function" => value is "linear" or "step-end" || IsCubicBezier(value),
+		"animation-iteration-count" => value is "1" or "infinite",
+		"animation-fill-mode" => value is "both",
+		"animation-play-state" => value is "paused" or "running",
+		"offset-path" => IsPathFunction(value),
+		"offset-distance" => value.EndsWith('%') && IsPlainNumber(value[..^1], negative: false),
+		"transform-box" => value is "fill-box",
+		"transform-origin" => value is "50% 50%",
+		"translate" => value.IndexOf(' ') is var space and > 0 && IsPixels(value[..space]) && IsPixels(value[(space + 1)..]),
+		"scale" => IsPlainNumber(value, negative: true),
+		_ => false,
+	};
+
+	private static bool IsPixels(ReadOnlySpan<char> value) => value.EndsWith("px", StringComparison.Ordinal) && IsPlainNumber(value[..^2], negative: true);
+
+	private static bool IsList(ReadOnlySpan<char> value, string? svgId)
+	{
+		foreach (var range in value.Split(','))
+		{
+			var name = value[range];
+			var prefix = svgId is null ? name.IndexOf(KeyframesPrefix, StringComparison.Ordinal) : svgId.Length;
+			if (!CssText.IsIdentifier(name) || prefix <= 0 || name.Length <= prefix + KeyframesPrefix.Length
+				|| !name[prefix..].StartsWith(KeyframesPrefix, StringComparison.Ordinal)
+				|| (svgId is not null && !name.StartsWith(svgId, StringComparison.Ordinal)))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static bool IsTime(ReadOnlySpan<char> value, bool negative) =>
+		value.EndsWith('s') && IsPlainNumber(value[..^1], negative);
+
+	private static bool IsCubicBezier(ReadOnlySpan<char> value)
+	{
+		if (!value.StartsWith("cubic-bezier(", StringComparison.Ordinal) || !value.EndsWith(')'))
+		{
+			return false;
+		}
+
+		var arguments = value["cubic-bezier(".Length..^1];
+		var count = 0;
+		foreach (var range in arguments.Split(','))
+		{
+			if (!IsPlainNumber(arguments[range], negative: true))
+			{
+				return false;
+			}
+
+			count++;
+		}
+
+		return count == 4;
+	}
+
+	// path("…") with the letters, digits and separators of SVG path data and nothing else.
+	private static bool IsPathFunction(ReadOnlySpan<char> value) =>
+		value.StartsWith("path(\"", StringComparison.Ordinal) && value.EndsWith("\")", StringComparison.Ordinal) && value.Length > 8
+		&& !value[6..^2].ContainsAnyExcept(PathData);
+
+	private static readonly SearchValues<char> PathData = SearchValues.Create("MmLlHhVvCcSsQqTtAaZz0123456789.,-+eE ");
+
+	// An optional -, digits, and an optional . and digits.
+	private static bool IsPlainNumber(ReadOnlySpan<char> value, bool negative)
+	{
+		if (negative && value.StartsWith('-'))
+		{
+			value = value[1..];
+		}
+
+		var point = value.IndexOf('.');
+		var whole = point < 0 ? value : value[..point];
+		var fraction = point < 0 ? [] : value[(point + 1)..];
+		return !whole.IsEmpty && !whole.ContainsAnyExceptInRange('0', '9') && (point < 0 || (!fraction.IsEmpty && !fraction.ContainsAnyExceptInRange('0', '9')));
+	}
 
 	private static readonly SearchValues<char> SourceForbidden = SearchValues.Create(";{}()[]\\<>&!@/*`=");
 

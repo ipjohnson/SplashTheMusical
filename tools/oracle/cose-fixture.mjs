@@ -1,8 +1,10 @@
 // Lays out generated graphs, with and without compound nodes, with cytoscape-cose-bilkent, as mermaid's cose-bilkent layout calls
 // it, and writes each node's position for CoseLayoutTests. It also writes V8's Math.log and Math.pow of the values
-// cose-base's cooling gives them and of a seeded sample, for JsMathTests. tools/oracle/README.md describes the files.
+// cose-base's cooling gives them and of a seeded sample, for JsMathLogPowTests, and the Math.sin and Math.cos of the
+// Chromium puppeteer pins, which the oracle's mermaid.js runs in, for JsMathChromiumTrigTests. tools/oracle/README.md
+// describes the files.
 //
-//   node cose-fixture.mjs <layouts-file> <math-file>
+//   node cose-fixture.mjs <layouts-file> <math-file> <chromium-trig-file>
 //
 // A few cases set cose-bilkent's quality to default or draft, or randomize to false, where mermaid sets proof and leaves
 // randomize at true, so that the port's options are held too.
@@ -14,18 +16,20 @@
 // port can draw the same numbers. The compound cases nest nodes through cytoscape's parent, and with the isolated
 // cases they reach cose-base's tiling. Each node line holds the start cytoscape gives the node, which for a compound
 // node is the centre of its children, and its padding style. A layout cose-base throws on is written as an error line.
-// The Math.pow of these layouts is Node's V8's, which differs in the last bit from the Chromium the oracle runs.
+// The Math.pow, Math.sin and Math.cos of these layouts are Node's V8's, which differ in the last bit from the Chromium
+// the oracle runs on some arguments.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import cytoscape from 'cytoscape'
 import coseBilkent from 'cytoscape-cose-bilkent'
 import coseBase from 'cose-base'
+import puppeteer from 'puppeteer'
 import { checkPinned } from './pinned.mjs'
 
-const [, , layoutsFile, mathFile] = process.argv
-if (!layoutsFile || !mathFile) {
-	console.error('usage: node cose-fixture.mjs <layouts-file> <math-file>')
+const [, , layoutsFile, mathFile, trigFile] = process.argv
+if (!layoutsFile || !mathFile || !trigFile) {
+	console.error('usage: node cose-fixture.mjs <layouts-file> <math-file> <chromium-trig-file>')
 	process.exit(2)
 }
 
@@ -294,6 +298,16 @@ addCompound('compound-randomize-false', 30, sizes.mindmap, { compounds: 5, conne
 addCompound('compound-draft', 30, sizes.mixed, { compounds: 5, connected: 0.7, compoundEdges: 2 }, { quality: 'draft' })
 addCompound('compound-400', 400, sizes.mindmap, { compounds: 30, connected: 0.9, compoundEdges: 10 })
 
+// Stars of leaves of differing sizes. findCenterOfTree picks a leaf of a star, so the radial layout puts the root a ring
+// out from it and the other leaves on the next ring. The first has the node sizes of
+// corpus/mindmap/stm-mindmap-text.mmd, where Node's Math.cos and Chromium's differ in the last bit on one leaf's angle.
+const star = n => Array.from({ length: n - 1 }, (_, i) => [0, i + 1])
+const listed = list => { let i = 0; return () => list[i++ % list.length] }
+add('star-mindmap-text', 9, star(9), listed([[67.578125, 34], [127.515625, 34], [104, 44], [80.03125, 58], [72.90625, 68], [240, 58], [134.28125, 34], [136.0625, 34], [125.375, 34]]))
+for (const n of [5, 9, 13, 21]) add(`star-${n}`, n, star(n), sizes.mindmap)
+add('star-16-mixed', 16, star(16), sizes.mixed)
+add('star-12-reversed', 12, star(12).map(([s, t]) => [t, s]), sizes.mindmap)
+
 const number = n => String(n)
 const lines = [
 	"# cytoscape-cose-bilkent's layouts, with mermaid's options. Refresh with: mise run cose-fixture",
@@ -392,3 +406,46 @@ for (let i = 0; i < 1000; i++) {
 fs.mkdirSync(path.dirname(mathFile), { recursive: true })
 fs.writeFileSync(mathFile, `${math.join('\n')}\n`)
 console.log(`${math.length - 2} results written to ${mathFile}`)
+
+// Chromium builds V8 with other Math.sin and Math.cos than Node's fdlibm. The arguments are the angles
+// branchRadialLayout gives the children of a node, the RandomSeed.seed values scatter takes the sine of, and a seeded
+// sample.
+const trigArguments = []
+const twoPi = 2 * Math.PI
+for (let children = 1; children <= 40; children++) {
+	for (const [start, end] of [[0, 359], [90, 135.5], [300.25, 30.75]]) {
+		const step = Math.abs(end - start) / children
+		for (let branch = 0; branch < children; branch++) {
+			const childStart = (start + branch * step) % 360
+			const childEnd = (childStart + step) % 360
+			let half = ((childEnd - childStart) + 1) / 2
+			if (half < 0) half += 180
+			trigArguments.push((((half + childStart) % 360) * twoPi) / 360)
+		}
+	}
+}
+for (let seed = 1; seed <= 1000; seed++) trigArguments.push(seed)
+const trigSample = mulberry32(0x5179)
+for (let i = 0; i < 1000; i++) trigArguments.push([(trigSample() - 0.5) * 16, trigSample() * twoPi, (trigSample() - 0.5) * 4000, trigSample() * 1e-6][i % 4])
+const browser = await puppeteer.launch({ headless: 'shell' })
+const page = await browser.newPage()
+const trigResults = await page.evaluate(xs => {
+	const bits = x => {
+		const view = new DataView(new ArrayBuffer(8))
+		view.setFloat64(0, x)
+		return view.getBigUint64(0).toString(16).padStart(16, '0')
+	}
+	return xs.map(x => [bits(Math.sin(x)), bits(Math.cos(x))])
+}, trigArguments)
+const trig = [
+	"# Chromium's Math.sin and Math.cos, the result as the bits of the double. Refresh with: mise run cose-fixture",
+	`# ${await browser.version()}, ${process.platform} ${process.arch}`,
+]
+await browser.close()
+trigArguments.forEach((x, i) => {
+	trig.push(`sin\t${x}\t${trigResults[i][0]}`)
+	trig.push(`cos\t${x}\t${trigResults[i][1]}`)
+})
+fs.mkdirSync(path.dirname(trigFile), { recursive: true })
+fs.writeFileSync(trigFile, `${trig.join('\n')}\n`)
+console.log(`${trig.length - 2} results written to ${trigFile}`)

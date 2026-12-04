@@ -5,9 +5,11 @@ namespace SplashTheMusical.Layout.Paths;
 /// <c>log</c> and <c>pow</c> with its port of fdlibm in <c>src/base/ieee754.cc</c>, which these follow, so a value mermaid prints in full matches to the
 /// last digit. The oracle runs V8 on macOS arm64, where clang compiles that file with <c>-ffp-contract=on</c> and
 /// turns each <c>a + b * c</c> inside one expression into a fused multiply-add, taking the left product first. The
-/// ports call <see cref="Fma"/> where clang fuses.
+/// ports call <see cref="Fma"/> where clang fuses. Node 22's V8 computes <c>Math.sin</c> and <c>Math.cos</c> with
+/// fdlibm too, as <see cref="Sin"/> and <see cref="Cos"/> do. Chromium's V8 computes them otherwise, as
+/// <see cref="ChromiumSin"/> and <see cref="ChromiumCos"/> do.
 /// </summary>
-internal static class JsMath
+internal static partial class JsMath
 {
 	private static double Fma(double a, double b, double c) => Math.FusedMultiplyAdd(a, b, c);
 

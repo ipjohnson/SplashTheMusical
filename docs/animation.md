@@ -2,9 +2,9 @@
 
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
-expands the basic syntax into tracks and marks, and `stm animate`. So is the layered attribute output on flowcharts and
-sequence diagrams: `Mermaid.RenderAnimated`, `AnimatedSvg` with its `FrameAt` and `FrameAtStep`, and
-`stm render --animated`. The stylesheet output is not. Its
+expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
+sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.RenderAnimated`, `AnimatedSvg`
+with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -266,8 +266,8 @@ animation:
 | Property | Values | CSS | Flutter |
 |---|---|---|---|
 | `opacity` | 0 to 1 | `opacity` | `Opacity` on the element's layer |
-| `translate` | `[x, y]` in diagram units | `transform: translate()` | `Transform.translate` on the layer |
-| `scale` | A factor, about the element's centre | `transform: scale()` with `transform-origin` | `Transform.scale` on the layer |
+| `translate` | `[x, y]` in diagram units | `translate` | `Transform.translate` on the layer |
+| `scale` | A factor, about the element's centre | `scale` with `transform-box: fill-box` and `transform-origin` | `Transform.scale` on the layer |
 | `fill`, `stroke` | A colour as a site config's theme variable takes it, or `inherit` | `fill`, `stroke` | The element's shapes redrawn by the painter |
 | `stroke-width` | Diagram units | `stroke-width` | The painter |
 | `dash` | `{ pattern: [9, 5], offset: 0 }` | `stroke-dasharray`, `stroke-dashoffset` | The painter dashes the edge path |
@@ -417,6 +417,23 @@ another's end, so each element's start is folded into its keyframes. Every anima
 keyframe percentages place its changes in the cycle. A `travel` dot is a `circle` with `offset-path` set to the edge's
 path and `offset-distance` animated from 0% to 100%.
 
+`AnimationStylesheet` builds it:
+
+- Each element a track names gets the classes `stm-anim stm-anim-N`, numbered in document order. The renderer puts
+  them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
+  line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
+  only its opacity animates, so a `scale` does not stretch it.
+- `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
+  `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
+  inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
+  and a participant's outline, a subgraph's rectangle, and an edge's or a message's line. A keyframe of `inherit` is the
+  element's own paint as the theme gives it, because CSS's `inherit` would take the parent's.
+- A `travel` writes, after the path and in its group, a highlight, a copy of the path with `pathLength="1"` whose
+  `stroke-dashoffset` goes from 1 to 0 with the dot, and the dot. Each shows from a millisecond after its begin, so the
+  frame at the step before ends without it. The dot hides at its end, and the highlight a millisecond after its
+  `until`, or not at all when that is past the cycle.
+- A keyframe's percentage is rounded down to a millionth, so a seek to a step's end shows that step's values.
+
 Without `Autoplay`, every animation is written with `animation-play-state: paused`, a delay of minus the cycle's
 length and `animation-fill-mode: both`, so the browser draws the final state. Each runs one iteration. With `Autoplay`
 and `loop`, they run without end.
@@ -460,8 +477,11 @@ seek(meta.steps[2].end);
 A `prefers-reduced-motion: reduce` rule hides every `travel` dot and keeps the animations paused, so the browser draws
 the final state and a host's seeks still land on each step's end.
 
-`CssDeclaration` gets `offset-path`, `offset-distance`, `transform-origin` and typed `animation-*` properties, made only
-by the animation writer. `SvgValues` gets `metadata`.
+`CssDeclaration.Animated` makes `offset-path`, `offset-distance`, `transform-box`, `transform-origin`, `translate`,
+`scale` and the `animation-*` properties, each held to a grammar of its own, and only the animation writer calls it.
+Neither a theme nor the source can give one of them, and the sanitizer keeps an `animation-name` only when it starts
+with the SVG's id. `SvgValues` gets the element `metadata`, which the sanitizer keeps with its text alone, and the
+attribute `pathLength`.
 
 ## The attribute output and the Flutter player
 
