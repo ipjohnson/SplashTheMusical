@@ -1,0 +1,600 @@
+using System.Globalization;
+using System.Text;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Animations;
+
+/// <summary>What the stylesheet output needs of an element an animation names, as the layout draws it.</summary>
+/// <param name="Fill">The element's own fill, which a <c>fill</c> keyframe of <c>inherit</c> returns to, or <c>null</c>.</param>
+/// <param name="Stroke">
+/// The element's own stroke, which a <c>stroke</c> keyframe of <c>inherit</c> returns to and a travel's dot and
+/// highlight are drawn in, or <c>null</c>.
+/// </param>
+/// <param name="Path">The path data of an edge or a message, which a travel runs along, or <c>null</c>.</param>
+internal readonly record struct AnimationTarget(string? Fill, string? Stroke, string? Path);
+
+/// <summary>A module whose renderer draws an animation in the stylesheet output.</summary>
+internal interface IAnimatedRenderer
+{
+	/// <summary>What the stylesheet output needs of <paramref name="element"/>, as <paramref name="layout"/> draws it.</summary>
+	AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element);
+}
+
+/// <summary>The parts of an element a renderer puts in a group of the element's class.</summary>
+internal enum AnimationPart
+{
+	/// <summary>What the element draws, which every property of the element animates.</summary>
+	Body,
+
+	/// <summary>A part only the element's opacity animates, such as a participant's lifeline.</summary>
+	Fade,
+}
+
+/// <summary>
+/// A travel's dot and highlight, which the renderer writes after the path they run along, in the path's group. Either
+/// class is <c>null</c> when the travel has no dot or no highlight.
+/// </summary>
+internal sealed record AnimationTravelMark(
+	string Path,
+	string? DotClass,
+	double Radius,
+	string? DotFill,
+	string? HighlightClass,
+	double Width,
+	double Opacity,
+	string? Stroke);
+
+/// <summary>
+/// The animation of a diagram in the stylesheet output, as docs/animation.md designs it: a class for each element an
+/// animation names, one scoped <c>@keyframes</c> rule per animated element and property, each one cycle long with its
+/// start folded into its keyframes, and the <c>metadata</c> element's JSON. Without autoplay every animation is paused
+/// with a delay of minus the cycle, so the browser draws the final state.
+/// </summary>
+internal sealed class AnimationStylesheet
+{
+	/// <summary>The class of the root's <c>metadata</c> element, which holds <see cref="Metadata"/>.</summary>
+	public const string MetadataClass = "stm-animation";
+
+	/// <summary>The class of every animated group, dot and highlight, which the reduced-motion rule keeps paused.</summary>
+	public const string AnimatedClass = "stm-anim";
+
+	/// <summary>The class of every travel dot, which the reduced-motion rule hides.</summary>
+	public const string DotClass = "stm-anim-dot";
+
+	/// <summary>The class of every travel highlight.</summary>
+	public const string HighlightClass = "stm-anim-trail";
+
+	/// <summary>The time after a travel's begin at which its dot and highlight show, so the frame at the step before ends without them.</summary>
+	private static readonly TimeSpan Shown = TimeSpan.FromMilliseconds(1);
+
+	private readonly Dictionary<string, (string Body, string? Fade)> _classes = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, List<AnimationTravelMark>> _travels = new(StringComparer.Ordinal);
+	private readonly List<CssRule> _rules = [];
+	private readonly string _svgId;
+	private readonly double _duration;
+	private int _keyframes;
+
+	private AnimationStylesheet(string svgId, double duration, string metadata)
+	{
+		_svgId = svgId;
+		_duration = duration;
+		Metadata = metadata;
+	}
+
+	/// <summary>The rules of the animation: the keyframes, the element rules and the reduced-motion rule.</summary>
+	public IReadOnlyList<CssRule> Rules => _rules;
+
+	/// <summary>The JSON text of the <c>metadata</c> element: the manifest's version, duration, loop, hold, steps and names.</summary>
+	public string Metadata { get; }
+
+	/// <summary>The classes of the group around the part of the element with the id, or <c>null</c> when nothing animates it.</summary>
+	public string? ClassOf(string elementId, AnimationPart part = AnimationPart.Body) =>
+		_classes.TryGetValue(elementId, out var classes) ? part == AnimationPart.Body ? classes.Body : classes.Fade : null;
+
+	/// <summary>The dots and highlights of the travels along the element with the id, in track order.</summary>
+	public IReadOnlyList<AnimationTravelMark> Travels(string elementId) =>
+		_travels.TryGetValue(elementId, out var marks) ? marks : [];
+
+	/// <summary>
+	/// Starts the group around an animated part, which carries <paramref name="classes"/>, the classes
+	/// <see cref="ClassOf"/> gives, and returns whether it did. It does nothing for <c>null</c>.
+	/// </summary>
+	public static bool StartGroup(SvgWriter svg, string? classes)
+	{
+		if (classes is null)
+		{
+			return false;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, classes);
+		return true;
+	}
+
+	/// <summary>Ends the group <see cref="StartGroup"/> started, when it started one.</summary>
+	public static void EndGroup(SvgWriter svg, bool started)
+	{
+		if (started)
+		{
+			svg.EndElement();
+		}
+	}
+
+	/// <summary>
+	/// Writes the highlight and the dot of each travel along the element with the id, after its path and in its group, so
+	/// they share its coordinates. The stylesheet shows them only while their travel runs.
+	/// </summary>
+	public void WriteTravels(SvgWriter svg, string elementId)
+	{
+		foreach (var mark in Travels(elementId))
+		{
+			var paint = mark.Stroke is { } stroke && SvgValues.IsAllowedPaint(stroke) ? stroke : null;
+			if (mark.HighlightClass is { } highlight)
+			{
+				svg.StartElement(SvgName.Path);
+				svg.WriteAttribute(SvgName.Class, highlight);
+				svg.WriteAttribute("aria-hidden", "true");
+				svg.WriteAttribute(SvgName.D, mark.Path);
+				svg.WriteAttribute("pathLength", 1);
+				svg.WriteAttribute(SvgName.Fill, "none");
+				if (paint is not null)
+				{
+					svg.WriteAttribute(SvgName.Stroke, paint);
+				}
+
+				svg.WriteAttribute("stroke-width", mark.Width);
+				svg.WriteAttribute("stroke-opacity", mark.Opacity);
+				svg.WriteAttribute("stroke-linecap", "round");
+				svg.WriteAttribute("stroke-dasharray", 1);
+				svg.WriteAttribute("pointer-events", "none");
+				svg.EndElement();
+			}
+
+			if (mark.DotClass is { } dot)
+			{
+				svg.StartElement("circle");
+				svg.WriteAttribute(SvgName.Class, dot);
+				svg.WriteAttribute("aria-hidden", "true");
+				svg.WriteAttribute("r", mark.Radius);
+				if (mark.DotFill is { } fill && SvgValues.IsAllowedPaint(fill))
+				{
+					svg.WriteAttribute(SvgName.Fill, fill);
+				}
+
+				svg.WriteAttribute(SvgName.Stroke, "none");
+				svg.WriteAttribute("pointer-events", "none");
+				svg.EndElement();
+			}
+		}
+	}
+
+	/// <summary>
+	/// The animation in the stylesheet output, or <c>null</c> when it has no step to carry. <paramref name="targets"/>
+	/// gives what the renderer draws of each element.
+	/// </summary>
+	/// <param name="autoplay">Whether the animations play on load, as <see cref="AnimationOptions.Autoplay"/> asks.</param>
+	public static AnimationStylesheet? Build(
+		DiagramAnimation animation,
+		AnimationScope scope,
+		Func<AnimationElement, AnimationTarget> targets,
+		string svgId,
+		bool autoplay)
+	{
+		ArgumentNullException.ThrowIfNull(animation);
+		ArgumentNullException.ThrowIfNull(scope);
+		ArgumentNullException.ThrowIfNull(targets);
+		var duration = Seconds(animation.Duration);
+		if (animation.Steps.Count == 0 || !(duration > 0))
+		{
+			return null;
+		}
+
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope));
+		sheet.AddElements(animation, scope, targets, autoplay);
+		return sheet;
+	}
+
+	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay)
+	{
+		var timing = Timing(autoplay, animation.Loop);
+		var index = 0;
+		foreach (var scoped in scope.Elements)
+		{
+			var element = scoped.Element;
+			var tracks = animation.Tracks.Where(t => t.Elements.Contains(element)).ToList();
+			if (tracks.Count == 0)
+			{
+				continue;
+			}
+
+			var cls = "stm-anim-" + (index++).ToString(CultureInfo.InvariantCulture);
+			var target = targets(element);
+			var body = new List<string>();
+			var fade = new List<string>();
+			var paint = new List<string>();
+			foreach (var property in Enum.GetValues<AnimationProperty>())
+			{
+				var keyed = tracks.Where(t => t.Property == property && property != AnimationProperty.Travel).ToList();
+				if (keyed.Count == 0 || Keyframes(Keys(keyed, property, target)) is not { } name)
+				{
+					continue;
+				}
+
+				switch (property)
+				{
+					case AnimationProperty.Opacity:
+						body.Add(name);
+						if (element.Kind == AnimationElementKind.Participant)
+						{
+							fade.Add(name);
+						}
+
+						break;
+					case AnimationProperty.Translate or AnimationProperty.Scale:
+						body.Add(name);
+						break;
+					default:
+						paint.Add(name);
+						break;
+				}
+			}
+
+			var travels = 0;
+			foreach (var track in tracks.Where(t => t.Property == AnimationProperty.Travel))
+			{
+				AddTravel(element.Id, cls, travels++, track.Travel!, target, timing);
+			}
+
+			var transforms = tracks.Exists(t => t.Property is AnimationProperty.Translate or AnimationProperty.Scale);
+			AddRule([CssSelector.Parse("." + cls)], body, timing, transforms
+				? [CssDeclaration.Animated("transform-box", "fill-box"), CssDeclaration.Animated("transform-origin", "50% 50%")]
+				: []);
+			AddRule([CssSelector.Parse("." + cls + "-fade")], fade, timing, []);
+			AddRule(PaintSelectors(cls, element.Kind), paint, timing, []);
+			_classes[element.Id] = (AnimatedClass + " " + cls, fade.Count > 0 ? AnimatedClass + " " + cls + "-fade" : null);
+		}
+
+		if (_classes.Count > 0)
+		{
+			_rules.Add(new CssReducedMotionRule(
+				new CssStyleRule(CssSelector.Parse("." + AnimatedClass), CssDeclaration.Animated("animation-play-state", "paused", important: true)),
+				new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none"))));
+		}
+	}
+
+	// The shapes a paint property reaches inside an element's group, as each renderer draws them.
+	private static CssSelector[] PaintSelectors(string cls, AnimationElementKind kind)
+	{
+		string[] selectors = kind switch
+		{
+			AnimationElementKind.Node => [">g>:not(.label)", ">g>:not(.label) *"],
+			AnimationElementKind.Group => [">g>rect"],
+			AnimationElementKind.Participant => [">g>:not(text)", ">g>:not(text) *"],
+			AnimationElementKind.Edge => [">[data-edge]"],
+			_ => [">[data-et=\"message\"]"],
+		};
+		return [.. selectors.Select(s => CssSelector.Parse("." + cls + s))];
+	}
+
+	/// <summary>
+	/// A travel's dot, which runs along the path with <c>offset-path</c> and shows only while it moves, and its
+	/// highlight, a copy of the path drawn up to the dot with <c>stroke-dashoffset</c> and kept until its end.
+	/// </summary>
+	private void AddTravel(string elementId, string cls, int index, AnimationTravel travel, AnimationTarget target, CssDeclaration?[] timing)
+	{
+		if (target.Path is not { Length: > 0 } path || CssDeclaration.Animated("offset-path", $"path(\"{path}\")") is not { } offsetPath)
+		{
+			return;
+		}
+
+		var number = index.ToString(CultureInfo.InvariantCulture);
+		var end = travel.Begin + travel.Duration;
+		var ease = Ease(travel.Ease);
+		string? dotClass = null;
+		if (travel.Dot is not null)
+		{
+			var position = Keyframes(
+			[
+				new(travel.Begin, [CssDeclaration.Animated("offset-distance", "0%")], "linear"),
+				new(end, [CssDeclaration.Animated("offset-distance", "100%")], ease),
+			]);
+			var shown = Keyframes(Visibility(travel.Begin + Shown, end));
+			var name = $"{cls}-dot-{number}";
+			AddRule([CssSelector.Parse("." + name)], [position!, shown!], timing, [offsetPath]);
+			dotClass = $"{AnimatedClass} {DotClass} {name}";
+		}
+
+		string? highlightClass = null;
+		if (travel.Highlight is { } highlight)
+		{
+			var reveal = Keyframes(
+			[
+				new(travel.Begin, [CssDeclaration.FromTheme("stroke-dashoffset", "1")], "linear"),
+				new(end, [CssDeclaration.FromTheme("stroke-dashoffset", "0")], ease),
+			]);
+			var shown = Keyframes(Visibility(travel.Begin + Shown, highlight.Until + Shown));
+			var name = $"{cls}-trail-{number}";
+			AddRule([CssSelector.Parse("." + name)], [reveal!, shown!], timing, []);
+			highlightClass = $"{AnimatedClass} {HighlightClass} {name}";
+		}
+
+		if (dotClass is null && highlightClass is null)
+		{
+			return;
+		}
+
+		if (!_travels.TryGetValue(elementId, out var marks))
+		{
+			_travels[elementId] = marks = [];
+		}
+
+		marks.Add(new AnimationTravelMark(
+			path,
+			dotClass,
+			travel.Dot?.Radius ?? 0,
+			travel.Dot?.Fill ?? target.Stroke,
+			highlightClass,
+			travel.Highlight?.Width ?? 0,
+			travel.Highlight?.Opacity ?? 0,
+			target.Stroke));
+	}
+
+	// Opacity 0 before from, and 1 from it until to, without fading. A to after the cycle's end is left out, so the
+	// final frame shows it.
+	private List<Key> Visibility(TimeSpan from, TimeSpan to)
+	{
+		List<Key> keys =
+		[
+			new(TimeSpan.Zero, [CssDeclaration.FromTheme("opacity", "0")], "linear"),
+			new(from, [CssDeclaration.FromTheme("opacity", "1")], "step-end"),
+		];
+		if (Seconds(to) <= _duration)
+		{
+			keys.Add(new(to, [CssDeclaration.FromTheme("opacity", "0")], "step-end"));
+		}
+
+		return keys;
+	}
+
+	private void AddRule(CssSelector[] selectors, List<string> names, CssDeclaration?[] timing, CssDeclaration?[] declarations)
+	{
+		if (names.Count == 0)
+		{
+			return;
+		}
+
+		var all = new List<CssDeclaration?>(declarations)
+		{
+			CssDeclaration.Animated("animation-name", string.Join(',', names)),
+		};
+		all.AddRange(timing);
+		_rules.Add(new CssStyleRule(selectors, [.. all]));
+	}
+
+	// Every animation is one cycle long. Paused at minus the cycle, it shows its last frame.
+	private CssDeclaration?[] Timing(bool autoplay, bool loop) =>
+	[
+		CssDeclaration.Animated("animation-duration", Number(_duration) + "s"),
+		CssDeclaration.Animated("animation-timing-function", "linear"),
+		CssDeclaration.Animated("animation-delay", autoplay ? "0s" : "-" + Number(_duration) + "s"),
+		CssDeclaration.Animated("animation-iteration-count", autoplay && loop ? "infinite" : "1"),
+		CssDeclaration.Animated("animation-fill-mode", "both"),
+		CssDeclaration.Animated("animation-play-state", autoplay ? "running" : "paused"),
+	];
+
+	/// <summary>A key of a keyframes rule: its time, its declarations, and the timing function of the change into it.</summary>
+	private readonly record struct Key(TimeSpan At, CssDeclaration?[] Declarations, string Timing);
+
+	/// <summary>
+	/// The keys of the tracks of one property on one element, in time order. Between two tracks the value of the first
+	/// holds until the second begins.
+	/// </summary>
+	private static List<Key> Keys(List<AnimationTrack> tracks, AnimationProperty property, AnimationTarget target)
+	{
+		var keys = new List<Key>();
+		foreach (var track in tracks.OrderBy(t => t.Begin))
+		{
+			for (var i = 0; i < track.Keyframes.Count; i++)
+			{
+				var keyframe = track.Keyframes[i];
+				var declarations = Declarations(property, keyframe.Value, target);
+				if (declarations.Length == 0)
+				{
+					continue;
+				}
+
+				keys.Add(new Key(keyframe.At, declarations, i == 0 ? "step-end" : Ease(keyframe.Ease)));
+			}
+		}
+
+		return keys;
+	}
+
+	private static CssDeclaration[] Declarations(AnimationProperty property, AnimationValue value, AnimationTarget target)
+	{
+		CssDeclaration?[] declarations = (property, value) switch
+		{
+			(AnimationProperty.Opacity, AnimationNumber number) => [CssDeclaration.FromTheme("opacity", Number(number.Value))],
+			(AnimationProperty.Translate, AnimationPoint point) => [CssDeclaration.Animated("translate", $"{Number(point.X)}px {Number(point.Y)}px")],
+			(AnimationProperty.Scale, AnimationNumber number) => [CssDeclaration.Animated("scale", Number(number.Value))],
+			(AnimationProperty.Fill, AnimationColor color) => [Paint("fill", color, target.Fill)],
+			(AnimationProperty.Stroke, AnimationColor color) => [Paint("stroke", color, target.Stroke)],
+			(AnimationProperty.StrokeWidth, AnimationNumber number) => [CssDeclaration.FromTheme("stroke-width", Number(number.Value) + "px")],
+			(AnimationProperty.Dash, AnimationDash dash) =>
+			[
+				CssDeclaration.FromTheme("stroke-dasharray", string.Join(',', dash.Pattern.Select(d => Number(d)))),
+				CssDeclaration.FromTheme("stroke-dashoffset", Number(dash.Offset)),
+			],
+			_ => [],
+		};
+		return [.. declarations.OfType<CssDeclaration>()];
+	}
+
+	// inherit is the element's own paint, which the layout gives, because a keyframe of inherit would take the parent's.
+	private static CssDeclaration? Paint(string property, AnimationColor color, string? own) =>
+		color.IsInherit ? own is null ? null : CssDeclaration.FromTheme(property, own) : CssDeclaration.FromTheme(property, color.Value);
+
+	/// <summary>
+	/// A scoped <c>@keyframes</c> rule of the keys, with its name, or <c>null</c> when there are none. The value before the
+	/// first key is the first key's and after the last the last key's. A key's timing function is the one of the change
+	/// into the next key.
+	/// </summary>
+	private string? Keyframes(List<Key> keys)
+	{
+		if (keys.Count == 0)
+		{
+			return null;
+		}
+
+		var frames = new List<(string Frame, CssDeclaration?[] Declarations)>();
+		if (keys[0].At > TimeSpan.Zero)
+		{
+			frames.Add(("0%", [.. keys[0].Declarations, CssDeclaration.Animated("animation-timing-function", "linear")]));
+		}
+
+		for (var i = 0; i < keys.Count; i++)
+		{
+			var key = keys[i];
+			frames.Add((Percent(key.At), i + 1 < keys.Count
+				? [.. key.Declarations, CssDeclaration.Animated("animation-timing-function", keys[i + 1].Timing)]
+				: key.Declarations));
+		}
+
+		if (Seconds(keys[^1].At) < _duration)
+		{
+			frames.Add(("100%", keys[^1].Declarations));
+		}
+
+		var name = _svgId + CssDeclaration.KeyframesPrefix + (_keyframes++).ToString(CultureInfo.InvariantCulture);
+		_rules.Add(new CssKeyframesRule(name, frames));
+		return name;
+	}
+
+	// Rounded down to a millionth, so a seek to a key's time shows the key's value, as a seek to a step's end must. A
+	// percentage a hair under a millionth, such as 50.04999999999999, is that millionth.
+	private string Percent(TimeSpan at)
+	{
+		var percent = Math.Floor(Math.Round(Math.Clamp(Seconds(at) / _duration * 100, 0, 100) * 1e6, 3)) / 1e6;
+		return percent.ToString("0.######", CultureInfo.InvariantCulture) + "%";
+	}
+
+	private static string Ease(AnimationEase ease) => ease == AnimationEase.Linear
+		? "linear"
+		: $"cubic-bezier({Number(ease.X1)},{Number(ease.Y1)},{Number(ease.X2)},{Number(ease.Y2)})";
+
+	private static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
+
+	// A number without an exponent, as the animation declarations' grammar takes it.
+	private static string Number(double value)
+	{
+		var rounded = Math.Round(value, 4, MidpointRounding.AwayFromZero);
+		return rounded == 0 ? "0" : rounded.ToString("0.####", CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>The JSON of the <c>metadata</c> element, whose members equal the manifest's of the same names.</summary>
+	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope)
+	{
+		var json = new StringBuilder();
+		json.Append("{\"version\":1,\"duration\":").Append(JsNumber.ToString(Seconds(animation.Duration)))
+			.Append(",\"loop\":").Append(animation.Loop ? "true" : "false")
+			.Append(",\"hold\":").Append(JsNumber.ToString(Seconds(animation.Hold)))
+			.Append(",\"steps\":[");
+		var named = new HashSet<string>(StringComparer.Ordinal);
+		for (var i = 0; i < animation.Steps.Count; i++)
+		{
+			var step = animation.Steps[i];
+			json.Append(i == 0 ? "{" : ",{")
+				.Append("\"begin\":").Append(JsNumber.ToString(Seconds(step.Begin)))
+				.Append(",\"end\":").Append(JsNumber.ToString(Seconds(step.End)))
+				.Append(",\"label\":");
+			String(json, step.Label);
+			json.Append(",\"from\":");
+			String(json, step.From);
+			json.Append(",\"to\":");
+			String(json, step.To);
+			json.Append('}');
+			if (step.From is not null)
+			{
+				named.Add(step.From);
+			}
+
+			if (step.To is not null)
+			{
+				named.Add(step.To);
+			}
+		}
+
+		foreach (var track in animation.Tracks)
+		{
+			foreach (var element in track.Elements)
+			{
+				named.Add(element.Id);
+			}
+		}
+
+		json.Append("],\"names\":{");
+		var first = true;
+		foreach (var element in scope.Elements)
+		{
+			if (!named.Remove(element.Element.Id))
+			{
+				continue;
+			}
+
+			json.Append(first ? "" : ",");
+			first = false;
+			String(json, element.Element.Id);
+			json.Append(':');
+			String(json, Label(element, scope));
+		}
+
+		return json.Append("}}").ToString();
+	}
+
+	// An element's label, and for an edge or a message without one "from → to" with its ends' labels, as a step's label is.
+	private static string Label(ScopeElement element, AnimationScope scope) =>
+		element.Label.Length == 0 && element.From is not null && element.To is not null
+			? $"{scope.Find(element.From)?.Label ?? element.From} → {scope.Find(element.To)?.Label ?? element.To}"
+			: element.Label;
+
+	private static void String(StringBuilder json, string? value)
+	{
+		if (value is null)
+		{
+			json.Append("null");
+			return;
+		}
+
+		json.Append('"');
+		foreach (var c in value)
+		{
+			switch (c)
+			{
+				case '"':
+					json.Append("\\\"");
+					break;
+				case '\\':
+					json.Append("\\\\");
+					break;
+				case '\n':
+					json.Append("\\n");
+					break;
+				case '\r':
+					json.Append("\\r");
+					break;
+				case '\t':
+					json.Append("\\t");
+					break;
+				case < ' ':
+					json.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+					break;
+				default:
+					json.Append(c);
+					break;
+			}
+		}
+
+		json.Append('"');
+	}
+}

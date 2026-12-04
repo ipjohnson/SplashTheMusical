@@ -478,6 +478,9 @@ internal sealed class FlowchartEdgeDrawing
 	/// <summary>The dot and highlight <c>edgeStepAnimation.ts</c> draws on a step edge, or <c>null</c>.</summary>
 	public FlowchartEdgeStep? Step { get; init; }
 
+	/// <summary>The edge's stroke colour or the theme's <c>lineColor</c>, or <c>null</c> when the SVG writer does not take it.</summary>
+	public string? StrokePaint { get; init; }
+
 	/// <summary>The edge's step badge, in its <c>g.root</c>'s space, which <see cref="FlowchartStepBadges"/> places.</summary>
 	public FlowchartStepBadge? Badge { get; set; }
 }
