@@ -112,7 +112,7 @@ public class MermaidTests
 	[Arguments("info unsupported")]
 	[Arguments("info: key: value")]
 	[Arguments("info showInfo showInfo")]
-	[Arguments("cynefin-beta\ntitle a")]
+	[Arguments("railroad-beta\ntitle a")]
 	[Arguments("---\ntitle: [unclosed\n---\ninfo")]
 	[Arguments("---\nnot closed\ninfo")]
 	[Arguments("%%{init: {\"theme\": \"dark\"\ninfo")]
@@ -139,10 +139,10 @@ public class MermaidTests
 	[Test]
 	public void ParseThrowsWithTheDiagnostics()
 	{
-		var parse = () => Mermaid.Default.Parse("cynefin-beta\ntitle a");
+		var parse = () => Mermaid.Default.Parse("railroad-beta\ntitle a");
 
 		parse.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
-			.Which.Message.Should().Be("STM does not support the cynefin diagram yet.");
+			.Which.Message.Should().Be("STM does not support the railroad diagram yet.");
 	}
 
 	[Test]
