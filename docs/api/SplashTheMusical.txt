@@ -1137,7 +1137,6 @@ public sealed class ArchitectureJunction
   public string Id { get; set; }
   public string? Parent { get; set; }
 public sealed class ArchitectureLayout : DiagramLayout
-  public ArchitectureLayout()
 public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
   public ArchitectureModule()
   public override ArchitectureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

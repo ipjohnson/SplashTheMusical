@@ -214,6 +214,8 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is ArchitectureDocument architecture)
 		{
 			ArchitectureFacts.Add(facts, architecture, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = ArchitectureFacts.Boxes(boxes, new ArchitectureModule().Layout(architecture, context));
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

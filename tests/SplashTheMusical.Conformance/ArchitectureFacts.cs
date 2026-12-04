@@ -61,6 +61,45 @@ internal static class ArchitectureFacts
 		ErFacts.Labels(facts, shown, svg);
 	}
 
+	/// <summary>
+	/// The extractor's boxes over <see cref="ArchitectureLayout"/>: each group's dashed box, each service's icon and
+	/// title, each junction's square and each edge's path, named by its ends. The canvas is the viewBox.
+	/// </summary>
+	public static string Boxes(List<string> boxes, ArchitectureLayout layout)
+	{
+		var names = new Dictionary<string, int>(StringComparer.Ordinal);
+		void Add(string kind, string name, ArchitectureBox box)
+		{
+			var key = kind + "\t" + name;
+			var n = names.GetValueOrDefault(key) + 1;
+			names[key] = n;
+			boxes.Add(StmFactsProvider.Box(kind, n > 1 ? $"{name} #{n}" : name, box.X, box.Y, box.Width, box.Height));
+		}
+
+		foreach (var group in layout.Groups)
+		{
+			Add("group", group.Id, group.Box);
+		}
+
+		foreach (var service in layout.Services)
+		{
+			Add("service", service.Id, service.Box);
+		}
+
+		foreach (var junction in layout.Junctions)
+		{
+			Add("junction", junction.Id, junction.Box);
+		}
+
+		foreach (var edge in layout.Edges)
+		{
+			Add("edge", $"{edge.Source} --> {edge.Target}", edge.Box);
+		}
+
+		var viewBox = layout.ViewBox!.Value;
+		return string.Join('\t', "canvas", StmFactsProvider.Number(viewBox.X), StmFactsProvider.Number(viewBox.Y), StmFactsProvider.Number(viewBox.Width), StmFactsProvider.Number(viewBox.Height));
+	}
+
 	private static string Letter(ArchitectureDirection direction) =>
 		direction switch
 		{

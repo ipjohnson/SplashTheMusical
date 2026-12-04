@@ -42,6 +42,23 @@ public class ToleranceTests
 	}
 
 	[Test]
+	public void ATopologyToleranceNeedsAReason()
+	{
+		var problems = new List<string>();
+
+		var withReason = Tolerance.Parse("architecture.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "topology": true, "reason": "force-directed" }""", problems);
+		_ = Tolerance.Parse("mindmap.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "topology": true }""", problems);
+		_ = Tolerance.Parse("pie.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "topology": "yes" }""", problems);
+
+		Verify(() => withReason == new Tolerance(0.05, 0.8, 0.9, false, "force-directed", true));
+		LineAssert.Equal(
+			problems,
+			"mindmap.json: canvas 0.05, overlap 0.8, raster 0.9, rasterReportOnly false and topology true are looser than 0.05, 0.8, 0.9 and false, and it has no reason",
+			"pie.json: topology is not true or false"
+		);
+	}
+
+	[Test]
 	public void ALooserToleranceWithAReasonIsKept()
 	{
 		var problems = new List<string>();
@@ -73,7 +90,7 @@ public class ToleranceTests
 			"b.json: overlap is not a number from 0 to 1",
 			"b.json: rasterReportOnly is not true or false",
 			"b.json: reason is not a string",
-			"b.json: ssim is not canvas, overlap, raster, rasterReportOnly or reason",
+			"b.json: ssim is not canvas, overlap, raster, rasterReportOnly, topology or reason",
 			"b.json: needs canvas, overlap and raster"
 		);
 		Verify(() => problems[7].StartsWith("c.json: ", StringComparison.Ordinal));

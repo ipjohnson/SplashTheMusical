@@ -40,11 +40,12 @@ not linted. The roles are the `Roles` table in `OverlapLint.cs`.
 | `overlap` | The least intersection over union of a box and its counterpart, from 0 to 1 |
 | `raster` | The least structural similarity of STM's raster to mermaid.js's at L4, from 0 to 1 |
 | `rasterReportOnly` | `true` when L4 reports the type's scores and does not judge them. Optional, `false` by default |
+| `topology` | `true` when L3 checks only the order of the box centres on each axis and the overlaps `OverlapLint` finds, and not the canvas size or each box's overlap with its counterpart. Optional, `false` by default |
 | `reason` | Why the type is looser than the starting tolerances. Optional |
 
 Every corpus type has a file. The starting tolerances are a `canvas` of 0.05, an `overlap` of 0.8 and a `raster` of
 0.9. A type may tighten them freely. A file with a larger `canvas`, a smaller `overlap` or `raster`, or
-`rasterReportOnly` set fails `ToleranceTests` unless it has a `reason`.
+`rasterReportOnly` or `topology` set fails `ToleranceTests` unless it has a `reason`.
 
 `mindmap` and `architecture` set `rasterReportOnly`, because their default layouts are force-directed. The plan makes
-L4 report-only for such types.
+L4 report-only for such types, and holds them to topology at L3, which `architecture` sets with `topology`.

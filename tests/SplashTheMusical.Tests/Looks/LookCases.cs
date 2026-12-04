@@ -61,6 +61,10 @@ public static class LookCases
 	/// <summary>Two lanes with a labelled edge across them and a node outside every lane.</summary>
 	public const string Swimlane = "swimlane-beta TB\n  subgraph Sales\n    A[Order] --> B{Approved?}\n  end\n  subgraph Ops\n    C[Ship]\n  end\n  B -- yes --> C\n  C --> D[Invoice]\n";
 
+	/// <summary>A group with an icon, services with icons and with icon text, a junction, a labelled edge and arrowheads.</summary>
+	public const string Architecture =
+		"architecture-beta\n  group api(cloud)[API]\n  service db(database)[Database] in api\n  service web(internet)[Web] in api\n  service note \"Hi\"[Note]\n  junction j\n  db:L --> R:web\n  web:B -[calls]- T:j\n  j:R <-- L:note\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -76,5 +80,6 @@ public static class LookCases
 		("block", Block),
 		("c4", C4),
 		("swimlane", Swimlane),
+		("architecture", Architecture),
 	];
 }
