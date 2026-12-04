@@ -215,6 +215,10 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		else if (document is MindmapDocument mindmap)
 		{
 			MindmapFacts.Add(facts, mindmap, svg);
+
+			// The layout reads whether the document sets its layout from the styles the render resolves.
+			var context = new DiagramRenderContext(_stm.ResolveStyles(mindmap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			canvas = MindmapFacts.Boxes(boxes, mindmap, new MindmapModule().Layout(mindmap, context));
 		}
 		else if (document is PacketDocument packet)
 		{

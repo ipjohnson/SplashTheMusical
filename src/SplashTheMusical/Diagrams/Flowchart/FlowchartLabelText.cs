@@ -142,6 +142,12 @@ internal static class FlowchartLabelText
 				runs.Insert(0, new LabelRun("", false, false));
 			}
 
+			// The Markdown parser starts a paragraph at its first line with text.
+			if (markdown && lines.Count == 0 && runs.Count == 0)
+			{
+				continue;
+			}
+
 			lines.Add(runs);
 		}
 

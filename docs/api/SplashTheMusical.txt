@@ -37,6 +37,7 @@ public sealed class Mermaid : IMermaid
   public static IReadOnlyList<IDiagramLook> CoreLooks { get; }
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
   public static Mermaid Default { get; }
+  public string ExpandAnimation(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)
@@ -2012,7 +2013,6 @@ public sealed class MindmapDocument : MermaidDocument
   public MindmapNode? Root { get; set; }
   public override string DiagramType { get; }
 public sealed class MindmapLayout : DiagramLayout
-  public MindmapLayout()
 public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>
   public MindmapModule()
   public override MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

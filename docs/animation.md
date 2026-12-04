@@ -1,9 +1,10 @@
 # Animated diagrams
 
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
-and so is the model of the advanced syntax: `MermaidDocument.Animation`, read by `AnimationReader` in
-`src/SplashTheMusical/Animations`. The basic syntax and the outputs are not. Its [reversible decisions](#reversible-decisions)
-were taken without a user of the feature to ask, and each says what reversing it costs.
+and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
+expands the basic syntax into tracks and marks, and `stm animate`. The outputs are not. Its
+[reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
+reversing it costs.
 
 An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
 animation. AgentDriver plays it in Flutter, where `flutter_svg` draws no CSS and no animation. mermaid.js draws the same
@@ -143,7 +144,17 @@ animation:
 | `hold` | The time the final state stays before a loop repeats. | One step |
 
 A preset's expansion keeps one step per position of the natural order. Each step's label is the default label of its
-actions, given under [step labels](#step-labels).
+actions, given under [step labels](#step-labels). In steps, the presets are:
+
+| Preset | Its steps | With `path` |
+|---|---|---|
+| `build` | `show` of each position's elements | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
+| `trace` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together | `travel` of the edges between each two nodes of the route |
+| `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
+| `pulse` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
+
+`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `pulse` on a
+graph, and only without `path`.
 
 ### Natural order
 
@@ -152,14 +163,17 @@ the layered engine, and `stm animate --expand` needs no layout.
 
 | Type | Natural order |
 |---|---|
-| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start from the first of them in declaration order. An edge comes in the step after its source. A subgraph or composite state comes with its first child. |
-| Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in source order, with its notes and activations. |
+| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. |
+| Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in source order, with its notes and activations. Notes and activations are no target yet, so they are visible from the start. |
 | Gantt | Tasks by start, then in source order. Sections come with their first task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
 
 A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
 path in the order it happens, and breadth first would run a request and its response in one step.
+
+A diagram module gives its natural order through `IAnimationOrder`, as `AnimationOrder.Graph` and
+`AnimationOrder.Messages` build it, so a type adds its order without a change to the expansion.
 
 ### Steps
 
@@ -191,14 +205,22 @@ A step may name `duration` to take more or less than `stepDuration`, and `label`
 A `travel` dot is visible only while it moves, and a highlight lasts until the next step begins. So the frame at a
 step's end shows the step's highlights and no dot, which is the still a viewer sees when stepping.
 
-Two actions expand to tracks as follows, and the [fixtures](#contract) hold these expansions:
+The actions expand to tracks as follows, and the [fixtures](#contract) hold the expansions of `show` and `travel`:
 
 | Action | Track per target |
 |---|---|
 | `show` | `opacity` from 0 at the step's begin to 1 at the middle of the step, with `ease-out` |
+| `hide` | `opacity` from 1 at the step's begin to 0 at the middle of the step, with `ease-out` |
 | `travel` | `travel` from the step's begin for the whole step, `linear`, with a dot of radius 4 and a highlight of width 4 and opacity 0.6, both in the path's stroke colour, until the step's end |
+| `highlight` | On a node, group or participant, `scale` from 1 at the step's begin to 1.12 at a quarter of the step, with `ease-out`, and 1.06 at its middle, with `ease-in-out`, held until the next step begins and back to 1 a quarter of that step later. On an edge or a message, a `travel` without a dot. |
+| `flow` | `dash` of pattern `[9, 5]` from offset 0 at the step's begin to the end of the last step, `linear`, at mermaid's fast speed of 45 units a second rounded to whole patterns |
 
-A step's tracks follow its actions in source order, and each action's tracks follow its targets.
+A step's tracks follow its actions in source order, and each action's tracks follow its targets. The `opacity`,
+`scale` and `dash` of one target are one track, at the place of its first action. A `show` of a visible target, a
+`hide` of a hidden one and a second `flow` add nothing. A `highlight` of the target of the next step's `highlight` is
+held through both, and a `highlight` of an edge the step also travels adds nothing. Each step ends with a mark with its
+label and the ends of its first `travel`, at the sum of the durations of the steps up to it. The expansion writes
+`hold` when the block gives `hold` or `stepDuration`, and drops the preset options.
 
 ### Step labels
 
@@ -208,8 +230,10 @@ A step's label is its `label` when it has one. Otherwise it is the default label
 |---|---|
 | `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none |
 | `travel` on a sequence message | The message's text |
-| `show`, `highlight` | The first target's label |
+| `show`, `highlight` | The first target's label, as `travel` gives it for an edge or a message |
 | `hide`, `flow` | "Step n" |
+
+The first target is the first one of the first action that names an element the action applies to.
 
 ## Advanced syntax
 
@@ -282,8 +306,9 @@ The cycle lasts `duration`, or longer when a track or a mark ends after it.
 ### Mixing the two
 
 A document may have a preset or steps and tracks together. STM expands the basic form first and applies the tracks
-after it. A track replaces what the basic form gave on the same target and property. The steps are the basic form's,
-unless the document has marks, which replace them.
+after it. A track replaces what the basic form gave on the same target and property: an expanded track goes when a
+track of the same property names every element it names. The steps are the basic form's, unless the document has
+marks, which replace them. A document has a preset or steps, not both.
 
 ## The resolved model
 
@@ -306,9 +331,12 @@ public sealed record AnimationStep(TimeSpan Begin, TimeSpan End, string Label, s
 `From` and `To` are the source ids of the ends of the step's first `travel`, or of a mark's `from` and `to`.
 
 `stm animate --expand <file>` prints the source with its basic form replaced by the tracks and marks it expands to, in
-the same YAML. `stm animate --resolve <file>` prints the resolved model: the tracks with absolute times and the rendered
-element ids each target names, and the steps with their begin, end, label, `from` and `to`. The expansion is a pure
-function of the document, so two runs on one source print the same text.
+the same YAML, as `Mermaid.ExpandAnimation` gives it. It replaces the lines of the `animation:` entry and keeps every
+other line. Times are written to the tick, so the expansion parses to the same tracks and steps. `stm animate --resolve
+<file>` prints the resolved model as JSON: `duration`, `loop` and `hold` in seconds, the `steps` as the manifest writes
+them, and the `tracks`, each with its `id`, `target`, the ids of the `elements` it names, `property`, `begin` and `end`,
+and its `keys`, as the manifest writes them, or its `travel` span. The expansion is a pure function of the document, so
+two runs on one source print the same text. Both print the block's problems to stderr as `--check` does.
 
 ## Problems
 
@@ -356,9 +384,10 @@ These rules keep the problems few:
 | `Autoplay` | `false` | `true` plays the animation on load. The browser output then needs no host to move. |
 | `OnProblem` | `Drop` | `Drop` draws what is valid and adds each problem to `RenderOptions.Diagnostics` with its code. `Refuse` throws `MermaidParseException` on the first Error, for a pipeline that should fix the source before it ships. |
 
-`stm animate --check <file>` prints each problem as a compiler does,
-`flow.mmd:4:15: error STM-A001: unknown target 'e7' (did you mean 'e2'?)`, and exits with 1 on an Error. `--json`
-prints the fields of `AnimationProblem`, for an agent.
+`stm animate --check <file>` prints each problem as a compiler does, `<file>:<line>:<column>: <severity> <code>:
+<message>`, with `(did you mean 'e2'?)` after a suggestion, and exits with 1 on an Error. `--json` prints a JSON array
+of the fields of `AnimationProblem` for an agent: `code`, the code's name, `codeName`, such as `STM-A001`, `severity`,
+`message`, `line`, `column`, `length`, `path` and `suggestion`.
 
 No value from the block reaches a stylesheet as text. The CSS writer builds every rule from the typed model, as
 `CssDeclaration` requires, and colours pass `SchemeColor.Parse`.
@@ -574,7 +603,8 @@ It is the reference both players are held to.
   `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run again with
   `disableAnimations` set. STM's CI runs no Flutter player.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
-  relative times and marks, and each problem code. `FrameAt` of the cycle's end is the still attribute output, byte
+  relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
+  the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
   for byte, when no highlight lasts to the cycle's end.
 
 ## Rejected
@@ -600,6 +630,9 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `pulse`, source edge order for `trace` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
 | Whether `RenderAnimated` returns separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
 | Whether a paused diagram shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
+| How `highlight` raises a node's outline | A `scale` pulse, held until the next step begins | `stroke-width` has no `inherit`, and the expansion does not know the stroke width the render gives, so it could not end on it | Change the `highlight` expansion and its tests |
+| What `flow` draws before its step | The dashes, still, from the start of the cycle | Before its first keyframe a track holds that keyframe's value, and the expansion does not know the edge's own dash | Change the `flow` expansion and its tests |
+| What `pulse` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
 
 ## Rollout
 

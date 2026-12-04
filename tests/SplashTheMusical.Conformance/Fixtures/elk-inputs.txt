@@ -60,15 +60,8 @@ flowchart/fuzz-7c6bf18b31bb8551
 flowchart/fuzz-9ff2cf73b3e1d0b4
 flowchart/fuzz-d6d581ceedc0b888
 bug #357
-er/fuzz-0144fb7022afa87a
-er/fuzz-16e465096f2fe021
-er/fuzz-2ed6699a8cfe0998
 er/fuzz-3e42307c9dc788f2
-er/fuzz-72f3a983f7d0a067
 er/fuzz-89dfd82e4f98adc1
-er/fuzz-941c15a8ddc20f90
-er/fuzz-c323d82457ab168f
-er/fuzz-e0654b223d0b1d2c
 bug #358
 er/fuzz-4d7a0fe008c51b98
 er/fuzz-9a2b0026681e4853
@@ -90,7 +83,6 @@ bug #349
 class/fuzz-1a93c1d943238082
 class/fuzz-3dbbd9b961186c27
 class/fuzz-5a7f71bf82b2b02d
-class/fuzz-6e9ce76ea2fddc7a
 class/fuzz-90190dfec573d601
 class/fuzz-94ba939d0f24c676
 class/fuzz-95ab20e11f6296b6

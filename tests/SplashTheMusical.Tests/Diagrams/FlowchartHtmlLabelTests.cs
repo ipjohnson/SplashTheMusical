@@ -59,6 +59,14 @@ public class FlowchartHtmlLabelTests
 	}
 
 	[Test]
+	public void AMarkdownLabelStartsAtItsFirstLineWithText()
+	{
+		var lines = FlowchartLabelText.Lines("\n  \n      The root\n    ", FlowchartLabelType.Markdown, true);
+
+		SequenceAssert.Equal(lines.Select(line => string.Concat(line.Select(run => run.Text))), "The root");
+	}
+
+	[Test]
 	public void WithoutMarkdownAutoWrapAMarkdownLabelKeepsItsSpacesAndDoesNotWrap()
 	{
 		const string Label = "This is a long markdown label that would wrap";

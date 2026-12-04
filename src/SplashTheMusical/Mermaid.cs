@@ -397,10 +397,43 @@ public sealed partial class Mermaid : IMermaid
 		ResourceLimits limits,
 		Checkpoint checkpoint)
 	{
-		var scope = module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
+		var scope = ScopeOf(module, document);
+		var order = OrderOf(module, document, scope);
 		return PreambleParser.ReadAnimation(source, limits, checkpoint) is var (value, span, spans)
-			? AnimationReader.Read(value, span, spans, scope, limits, checkpoint)
-			: AnimationReader.Read(block, default, null, scope, limits, checkpoint);
+			? AnimationReader.Read(value, span, spans, scope, order, limits, checkpoint)
+			: AnimationReader.Read(block, default, null, scope, order, limits, checkpoint);
+	}
+
+	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document) =>
+		module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
+
+	private static Func<string?, AnimationOrder>? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
+		module is IAnimationOrder ordered ? from => ordered.NaturalOrder(document, scope, from) : null;
+
+	/// <summary>
+	/// The source with the preset or the steps of its front matter's <c>animation</c> block replaced by the tracks and
+	/// marks they expand to, as <c>stm animate --expand</c> prints it. The block's own tracks follow the expanded ones,
+	/// and its own marks replace theirs. The other lines of the source are kept. A source whose block has no preset and
+	/// no steps, or that has no block, is returned as it is. The same source always gives the same text, and
+	/// <see cref="Parse"/> of the text gives the animation <see cref="Parse"/> of the source gives, without the problems
+	/// the expansion dropped.
+	/// </summary>
+	/// <exception cref="MermaidParseException">The source does not parse.</exception>
+	public string ExpandAnimation(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
+	{
+		var limits = options?.Limits ?? _options.Limits;
+		var checkpoint = Checkpoint.Start(limits, cancellationToken);
+		var document = Parse(source, limits, AnimationOptions.Default, checkpoint);
+		if (document.FrontMatterAnimation is not { } block)
+		{
+			return source.ToString();
+		}
+
+		var module = ModuleFor(document);
+		var scope = ScopeOf(module, document);
+		return AnimationReader.Expand(block, scope, OrderOf(module, document, scope), limits, checkpoint) is { } expanded
+			? PreambleParser.ReplaceAnimation(source, expanded, limits, checkpoint)
+			: source.ToString();
 	}
 
 	private static AnimationProblem? FirstError(DiagramAnimation animation)
