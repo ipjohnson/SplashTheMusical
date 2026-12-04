@@ -29,3 +29,9 @@ er/mermaider-db-erd-05-building-blocks
 er/mermaider-db-erd-19-docset
 er/mermaider-db-erd-20-content
 er/mermaider-db-erd-26-api-reference
+bug #452 placement that changed with #426
+agentflow/e2e-agentflow-visual-check-15-support-triage
+agentflow/e2e-agentflow-visual-check-15-support-triage-dark-theme
+agentflow/e2e-agentflow-visual-check-15-support-triage-default-theme
+agentflow/e2e-agentflow-visual-check-15-support-triage-redux-color-theme
+agentflow/e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme
