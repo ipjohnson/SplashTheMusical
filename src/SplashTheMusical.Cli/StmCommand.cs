@@ -5,24 +5,34 @@ using SplashTheMusical.Themes;
 namespace SplashTheMusical.Cli;
 
 /// <summary>The <c>stm</c> command. Arguments are parsed by hand, so the native binary needs no reflection.</summary>
-public static class StmCommand
+public static partial class StmCommand
 {
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes]
 		       stm parse [input]
 		       stm format [input] [-o output]
+		       stm animate --expand [input]
+		       stm animate --resolve [input]
+		       stm animate --check [input] [--json]
 		       stm version
 
 		render  parses the diagram and writes its SVG
 		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse
 		format  parses the diagram and writes it back as Mermaid text
+		animate reads the animation block of the front matter:
+		        --expand prints the source with its preset or steps replaced by the tracks and marks they expand to
+		        --resolve prints the resolved animation as JSON: its steps with their labels, and its tracks with
+		        absolute times and the elements each target names
+		        --check prints each problem of the block as a compiler does, and exits with 1 on an error. --json
+		        prints the problems as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file, or stdin when it is missing or -. Output goes to stdout unless -o names a file.
 		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft or soft-dark.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
-		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg.
+		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
+		--resolve print the block's problems to stderr.
 		""";
 
 	private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -51,6 +61,24 @@ public static class StmCommand
 
 			stdout.Write($"stm {StmVersion.Value}\nmermaid.js {MermaidCompatibility.MermaidJsVersion}\n");
 			return 0;
+		}
+
+		if (command == "animate")
+		{
+			if (AnimateOptions.Parse(args, out var animateError) is not { } animate)
+			{
+				return UsageError(stderr, animateError);
+			}
+
+			try
+			{
+				return Animate(animate, stdin, stdout, stderr);
+			}
+			catch (Exception e) when (e is IOException or UnauthorizedAccessException or MermaidResourceLimitException)
+			{
+				stderr.Write($"stm: {e.Message}\n");
+				return 1;
+			}
 		}
 
 		if (command is not ("render" or "parse" or "format"))
