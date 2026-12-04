@@ -14,6 +14,7 @@ using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
+using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
@@ -225,6 +226,10 @@ public sealed class StmFactsProvider : IFactsProvider
 		else if (document is VennDocument venn)
 		{
 			VennFacts.Add(facts, venn, svg);
+		}
+		else if (document is RadarDocument radar)
+		{
+			RadarFacts.Add(facts, radar, svg);
 		}
 
 		return new CaseFacts(true, null, facts, boxes, canvas, svg);

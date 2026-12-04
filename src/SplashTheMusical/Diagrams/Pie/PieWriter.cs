@@ -73,7 +73,7 @@ internal static class PieWriter
 
 	/// <summary>
 	/// <paramref name="label"/> as a <c>STRING</c> in double quotes, with <c>style</c> and <c>classDef</c> broken by an
-	/// escape. The packet writer writes its labels with it too.
+	/// escape. The packet and radar writers write their labels with it too.
 	/// </summary>
 	internal static void WriteLabel(StringBuilder output, string label)
 	{
