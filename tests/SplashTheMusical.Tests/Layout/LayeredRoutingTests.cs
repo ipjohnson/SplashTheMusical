@@ -45,6 +45,27 @@ public class LayeredRoutingTests
 	private static Routing.Jog Jog(int link, double start, double end) => new(link, start, end);
 
 	[Test]
+	public void RunsALongEdgeStraightFromItsSourceWhenItsDummiesHaveRoom()
+	{
+		// flowchart/e2e-flowchart-nightly-check-shape-themes-01-connect-all-shapes-with-each-other, where ELK routes
+		// L_n11_n33_0 straight down from n11 and jogs once before n33. One of the four alignments leaves its first dummy a
+		// block of its own, which Brandes–Köpf's straightening moves under n11's end.
+		var ids = new[] { "n00", "n11", "n22", "n33", "n44" };
+		var nodes = new[] { Node("n00", 192, 192), Node("n11", 152, 130.5), Node("n22", 160.125, 75), Node("n33", 213, 213), Node("n44", 30, 30) };
+		var edges = ids.SelectMany((a, i) => ids.Skip(i + 1).Select(b => Edge($"{a}-{b}", a, b))).ToArray();
+		var root = new LayeredNode("root", 0, 0, nodes, new LayeredGraphOptions(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 40, PortsSurrounding: 12));
+		var graph = LayeredGraph.Build(new LayeredInput(root, edges));
+		CycleBreaking.Run(graph);
+		Layering.Run(graph);
+		Ordering.Run(graph);
+		Routing.Run(graph, Placement.Run(graph));
+
+		var points = graph.Edges.Single(e => e.Id == "n11-n33").Route!.Points;
+		Verify(() => points.Count == 4);
+		Verify(() => Math.Abs(points[0].X - points[1].X) < 0.01);
+	}
+
+	[Test]
 	public void GivesTwoJogsWhoseRunsDoNotOverlapOneTrack()
 	{
 		// order-tie.txt, layout 2, whose second layer ELK orders b, c.

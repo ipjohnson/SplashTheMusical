@@ -169,6 +169,30 @@ minutes were the `l4` job's wait for a macOS runner.
 On a developer's machine with 11 cores, `facts.mjs` wrote the whole corpus in 77 seconds, and the serial script took
 about 10 minutes for it on CI.
 
+## The macOS queue
+
+After #378 the macOS runners were still the bottleneck of pull request CI. On 2026-12-03 at 23:52 UTC, 3 macOS jobs
+were running and 49 were queued. Each pull request queued four macOS jobs: `build (macos-latest)` of 5 to 15 minutes,
+`budget (AOT)` and `budget (JIT)` of 6 to 12 minutes each, and `l4` of about 3 minutes with its cache. Pull requests of
+diagram types edit the same lists, so each merge makes the others conflict, and their next push went to the back of a
+macOS queue of 2 hours.
+
+So a pull request now queues one macOS job:
+
+- Its `build` job runs on Linux and Windows only. A push to main, the weekly run and a dispatched run still build on
+  macOS.
+- Its `budget` job runs only with the `benchmarks` label, as the `benchmarks` job does.
+- The `l4 (linux)` job runs the `l4` job's checks on Linux against Linux files: `corpus/l4-linux` and
+  `tools/oracle/same-picture-exceptions-linux.txt`. The 51 cases whose boxes files name a macOS fallback font keep their
+  committed files there through `ORACLE_KEEP_FALLBACK_CASES`. The macOS `l4` job starts on a pull request only once
+  `l4 (linux)` passes, and stays the full check against the macOS oracle.
+
+The cost is a second set of L4 outcomes and same-picture exceptions. A pull request that changes what STM draws commits
+`corpus/l4/<type>.txt`, which `mise run raster` writes on a Mac, and `corpus/l4-linux/<type>.txt`, which comes from the
+`oracle-corpus-linux` artifact of the `l4 (linux)` job. Section 2's concern holds: on Linux some unicode cases score
+differently in the same-picture test, so the Linux list is its own file and the macOS list still matches
+`mise run same-picture` on a Mac.
+
 ## Not covered
 
 The `benchmarks` job takes 54 minutes of a macOS runner on each push to main. #319 already limited it to main, the

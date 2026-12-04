@@ -1824,7 +1824,6 @@ public sealed class PacketDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class PacketLayout : DiagramLayout
-  public PacketLayout()
 public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
   public PacketModule()
   public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -1909,6 +1908,52 @@ public sealed class QuadrantPoint : QuadrantStatement
   public string? ClassName { get; init; }
 public abstract class QuadrantStatement
   protected QuadrantStatement()
+
+namespace SplashTheMusical.Diagrams.Radar
+public sealed class RadarAxis
+  public RadarAxis(string name, string? label = null)
+  public string Name { get; set; }
+  public string? Label { get; set; }
+public sealed class RadarBuilder
+  public RadarBuilder Axis(string name, string? label = null)
+  public RadarBuilder Curve(string name, string? label, scoped params ReadOnlySpan<double> values)
+  public RadarBuilder Max(double max)
+  public RadarBuilder Min(double min)
+  public RadarBuilder(string? title = null)
+  public RadarDocument Build()
+public sealed class RadarCurve
+  public List<RadarEntry> Entries { get; init; }
+  public RadarCurve(string name, string? label = null)
+  public string Name { get; set; }
+  public string? Label { get; set; }
+public sealed class RadarDocument : MermaidDocument
+  public List<RadarAxis> Axes { get; init; }
+  public List<RadarCurve> Curves { get; init; }
+  public RadarDocument()
+  public RadarGraticule? Graticule { get; set; }
+  public bool? ShowLegend { get; set; }
+  public double? Max { get; set; }
+  public double? Min { get; set; }
+  public double? Ticks { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class RadarEntry
+  public RadarEntry(string? axis, double value)
+  public double Value { get; set; }
+  public string? Axis { get; set; }
+public enum RadarGraticule : int
+  Circle = 0
+  Polygon = 1
+public sealed class RadarLayout : DiagramLayout
+  public RadarLayout()
+public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
+  public RadarModule()
+  public override RadarDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(RadarDocument document, StringBuilder output)
 
 namespace SplashTheMusical.Diagrams.Requirement
 public sealed class RequirementBuilder
@@ -2003,7 +2048,6 @@ public sealed class SankeyDocument : MermaidDocument
   public bool Beta { get; set; }
   public override string DiagramType { get; }
 public sealed class SankeyLayout : DiagramLayout
-  public SankeyLayout()
 public readonly record struct SankeyLink : IEquatable<SankeyLink>
   public SankeyLink(string Source, string Target, double Value)
   public double Value { get; init; }
@@ -2274,7 +2318,6 @@ public sealed class TreemapDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class TreemapLayout : DiagramLayout
-  public TreemapLayout()
 public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
   public TreemapModule()
   public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

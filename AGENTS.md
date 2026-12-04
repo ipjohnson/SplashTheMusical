@@ -28,6 +28,7 @@ mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
 mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts and V8's Math.log and Math.pow
 mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose, cytoscape-fcose's spectral layouts and layouts of the architecture graphs
+mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
 mise run api               # rewrite docs/api/SplashTheMusical.txt, the core's public API
 mise run parity            # .artifacts/parity/<type>.md, each type's parity from the corpus, the ledgers and corpus/l4
 mise run baseline          # .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against ELK
@@ -40,6 +41,7 @@ mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the n
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
 mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
+mise run raster-linux      # on Linux only: the same into corpus/l4-linux/<type>.txt, keeping the oracle files of the cases drawn in a macOS fallback font
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look, STM's own looks and colour schemes
@@ -98,7 +100,8 @@ when it differs from the oracle's lock file. Run it after a mermaid upgrade.
 
 The `stm` command is `StmCommand` in `src/SplashTheMusical.Cli`, which parses its arguments by hand. CI publishes it,
 the sample and the conformance runner with native AOT and `-warnaserror` on Linux x64, macOS arm64 and
-Windows x64. The `Test` step and the native conformance runner each write the corpus results to the file
+Windows x64. A pull request's `build` job leaves macOS out, because the macOS runners are CI's bottleneck, and a push to
+main, the weekly run and a dispatched run build on all three. The `Test` step and the native conformance runner each write the corpus results to the file
 `STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
 file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. A test that holds a layout or
 render to the wall-clock `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`, and the Windows
@@ -161,8 +164,8 @@ designs for flutter_svg, `SvgWriter` writes no `style` element. It holds each st
 end, and `AttributeStyles` matches the element against the `CssRule`s with `CompiledSelector` and writes what the
 cascade gives as presentation attributes. That mode takes only the names of `SvgValues.AttributeOutputElements` and
 `AttributeOutputAttributes`, and of `AttributeOutputFoldedElements` and `AttributeOutputFoldedAttributes`, which it
-reads and does not write, and it writes only those of the first two. It writes no `filter`, and writes a nested `svg`
-as a clipped `g`. It writes no `marker`:
+reads and does not write, and it writes only those of the first two. It writes no `filter` and no animation, which a
+renderer asks through `SvgWriter.WritesAnimation`, and writes a nested `svg` as a clipped `g`. It writes no `marker`:
 it keeps each one as a `RecordedMarker`, and after a `path`, `line` or `polyline` with `marker-start` or `marker-end`
 writes a `g` of the marker's shapes at the end `MarkerEnds` reads, clipped to the marker's viewport. It refuses
 `marker-mid`. It writes no `dominant-baseline`, `alignment-baseline` or `dy` on text: `TextPlacement` moves each
@@ -193,15 +196,15 @@ compiles that file and `LookCases.cs` too, writes flowcharts and the diagrams of
 every edge label through `EdgeLabelBackground.InLook`, and C4's relation texts one through `C4Renderer`, and `LookOptions.SeparateEdgeLabels` moves a label off the
 labels and nodes it overlaps with `FlowchartLabelSeparation.Apply`, after the layout and before the canvas is measured.
 Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them. `LookOptions.CornerRadius`
-rounds the square outlines of nodes, groups, sequence participants and notes through `FlowchartStyle.CornerRadius`
-and `SequenceLayout.CornerRadius`, and `LookOptions.LayeredSpacing` multiplies the spacings of the layered engine's
+rounds the square outlines of nodes, groups, sequence participants and notes and packet blocks through
+`FlowchartStyle.CornerRadius`, `SequenceLayout.CornerRadius` and `PacketLayout.CornerRadius`, and `LookOptions.LayeredSpacing` multiplies the spacings of the layered engine's
 input in `FlowchartElk.EngineInput`. `LookOptions.CompactOutput`
 makes `SvgWriter` write the document to `CompactOutput.Held` and copy it to the output at the root's end without the
 definitions no `url(#id)` names and the empty groups, with coordinates to 2 decimals, scale factors to 6 and each class
 name once, and in the attribute output one clip per marker. It is off in `MermaidJsLook`, and the renderers write
 their markers through the writer when it is on, so a compact render reads no cached marker bytes. `CompactLook` in
 `tests/SplashTheMusical.Tests/Looks`, which the conformance project compiles too, is the mermaid.js look with it on.
-`CompactOutputTests` holds it, `mise run same-picture-compact` and CI's `l4` job hold each corpus case's compact
+`CompactOutputTests` holds it, `mise run same-picture-compact` and CI's two l4 jobs hold each corpus case's compact
 outputs to the outputs without it at 0.99 with no exceptions, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes` prints the sizes.
 
@@ -213,7 +216,7 @@ the type's own rules and `ConfigSite.LookRules` keys. `StmLookTests` holds their
 lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
 `tests/SplashTheMusical.Tests/Fixtures/Looks`, which `STM_WRITE_LOOKS=1` rewrites. `LookSvgsTests` adds `LookSpread`
 in each look to `mise run same-picture-looks`, and writes each also with `CompactOutput` off, to `plain-svg` and
-`plain-attribute-svg`, which the task and CI's `l4` job hold the compact outputs to. `stm render --look <name>` names
+`plain-attribute-svg`, which the task and CI's two l4 jobs hold the compact outputs to. `stm render --look <name>` names
 a look.
 
 `ColorSchemeLook` derives every colour from a public `ColorScheme`: a background, a foreground and an optional accent,
@@ -229,10 +232,11 @@ built-in schemes and one of two colours. [docs/looks-and-svg-writers.md](docs/lo
 says what is left out.
 
 CI holds the attribute output to the stylesheet output. Its `stm-svg` job writes both outputs of every corpus case and
-of the test look's diagrams, and its `l4` job runs `tools/oracle/same-picture.mjs` on them on macOS, which fails on an
-accepted case that scores under 0.99. A case that cannot reach it
-is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and the run fails on a line
-without them and on a listed case that scores 0.99 or more, so a fix removes its line. The `l4` job runs the script
+of the test look's diagrams, and its `l4 (linux)` job and its `l4` job run `tools/oracle/same-picture.mjs` on them on
+Linux and on macOS, which fails on an accepted case that scores under 0.99. A case that cannot reach it on macOS
+is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its issue, and one that cannot on Linux a line
+of `tools/oracle/same-picture-exceptions-linux.txt`. The run fails on a line
+without them and on a listed case that scores 0.99 or more, so a fix removes its line. The two jobs run the script
 again on the test look's diagrams, with no exceptions. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
 attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
@@ -269,9 +273,10 @@ more than the noise for time, so a fix removes its line. A `render-attributes` r
 same case and job: not one byte more, and at most `Budget.AttributeTimeFactor` of its time. A type Mermaider has no
 row for, such as ZenUML, is held only to `docs/benchmarks/stm.md` by `mise run bench-compare`.
 `BudgetTests` holds the committed files' bytes to these rules. It judges no time, because the files' times come from
-separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
+separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on a pull request labelled `benchmarks`, runs `budget <baseline> --paired --jobs <job>`
 for JIT and AOT on macOS runners: it measures every held row of the committed baseline with `PairedRuns` and needs no
-BenchmarkDotNet run. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
+BenchmarkDotNet run. A pull request without the label runs neither it nor the `benchmarks` job, because the macOS
+runners are CI's bottleneck, so a change that can slow a parse or render takes the label. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
 runs STM and Mermaider on one macOS runner, holds STM's rows to that run's Mermaider rows the same way,
 and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
 judges every held row with `PairedRuns`, not with the two files, because a shared runner can run one
@@ -293,7 +298,10 @@ report and two such branches do not conflict. The reports `mise run parity`, `st
 write go to `.artifacts`, and no test compares them with a committed file. No test holds a count of corpus cases. `mise run parity` writes `.artifacts/parity/<type>.md`, the type's row and no total, with a README.
 `tools/site/parity.mjs` adds the rows up for the site's parity page, and `.github/workflows/site.yml` runs the task
 before it builds the site. `mise run raster` writes `corpus/l4/<type>.txt`, one file per type, which `RasterOutcomes`
-reads. The count of `bug` entries of a type is counted from its ledger in `corpus/ledger/<type>.txt` where it is used. `.gitattributes` merges `THIRD-PARTY-NOTICES.md` with `union`,
+reads. `corpus/l4-linux/<type>.txt` holds the same outcomes as Chromium draws them on Linux, which CI's `l4 (linux)` job
+checks and nothing else reads. A pull request that changes what STM draws commits both files of each type it changes.
+`mise run raster` on a Mac writes only the first, and the second comes from the `oracle-corpus-linux` artifact of the
+`l4 (linux)` job, or from `mise run raster-linux` on Linux. The count of `bug` entries of a type is counted from its ledger in `corpus/ledger/<type>.txt` where it is used. `.gitattributes` merges `THIRD-PARTY-NOTICES.md` with `union`,
 because branches only append to it.
 
 `src/SplashTheMusical.Layout/Dagre` ports dagre-d3-es 7.0.14, the dagre mermaid 12.3.0 uses. Its `Graph` iterates
@@ -398,11 +406,12 @@ layer or after the last. `Runs`, `BreakCycles`, `Layer` and `Order` are S1 to S3
 nodes, packing the components of a `SeparateChildren` container in rows, until S5 places nested graphs.
 `SeparateRuns`, also S9, lays out a nested graph where no edge crosses a `SeparateChildren` container's border, as
 `SeparateRuns.Fits` says: each container is a run of its own through S1 to S8, deepest first, and then one node of its
-parent's run. An edge into an `IncludeChildren` container meets it across from the node inside, as
-`LayeredGraphEdge.SourceOffset` and `TargetOffset` fix its ends. An edge from a node to a container that holds it, as
-`SeparateRuns.LeavesToHolder` finds it, is in no run: its node sits at the far side of its layer, and it runs straight
-on to the container's border. A centre label whose text is white space takes a layer though it has no size, as
-`LayeredLabel.Blank` says. A separate container's run has no
+parent's run. An edge into an `IncludeChildren` container runs through the container's run to a `LayeredPort` node in
+a layer of its own before the first layer or after the last, which S5 places as a dummy, and the port's place fixes
+the edge's end in the parent's run through `LayeredGraphEdge.SourceOffset` and `TargetOffset`. An edge from a node to
+a container that holds it, as `SeparateRuns.LeavesToHolder` finds it, is in no run: its node sits at the far side of
+its layer, and it runs straight on to the container's border. A centre label whose text is white space takes a layer
+though it has no size, as `LayeredLabel.Blank` says. A separate container's run has no
 `LayeredGraph.ModelOrder`, so parallel edges there go in reverse edge order. `EdgeFreePlacement` lays out a graph
 without edges. `LayeredEngine.Run` sends a graph without edges to `EdgeFreePlacement`, a nested graph that `Fits` to
 `SeparateRuns`, and every other graph through `SeparateRuns.Flat`, S1 to S8, where `LayeredGraph.LeafOf` ends an edge to
@@ -502,7 +511,17 @@ the 13 `curve` values of mermaid 12.3.0's schema, listed in `CurveNames`, and wr
 as d3-path does. `EdgePath` adds `insertEdge`'s corner fix and marker offsets. `src/SplashTheMusical.Layout/Markers`
 holds mermaid's edge markers and marker ids. The rounded curve prints numbers in full, so `JsMath` reproduces V8's
 `Math` on macOS arm64, fdlibm with fused multiply-adds. `CurveTests` and `EdgeMarkerTests` compare them with
-`corpus/curves.txt` and `corpus/markers.txt`.
+`corpus/curves.txt` and `corpus/markers.txt`. `PathSampler` gives a written path's length and its points by length,
+as a browser's `getTotalLength` and `getPointAtLength` do, and `PathSamplerTests` holds it.
+
+A flowchart draws mermaid.js's three edge animations, as [docs/animation.md](docs/animation.md#what-mermaidjs-has-today)
+says: an edge's `edge-animation-*` class, a `classDef` or `style` `animation`, which `CssDeclaration` takes only as a
+name of `MermaidStylesheet.KeyframeNames` with a duration, a timing keyword and an iteration count, and a `step` edge's
+dot, highlight and badge. `FlowchartStepBadges` places the badges as `chooseBadgePosition` does, and the stylesheet's
+`CssReducedMotionRule` hides the dots for a viewer who asks for less motion. `SvgValues` takes `animateMotion` and
+`animateTransform`, and `attributeName` only as `transform`. The oracle records the animations as the facts of
+[the oracle README](tools/oracle/README.md#edge-animation-facts), `FlowchartAnimationFacts` reads the same facts from
+STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them.
 
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
@@ -614,7 +633,10 @@ rule broken. Its fixture is re-recorded with `STM_FUZZ_RECORD=1` when the mutato
 changes the run's sources.
 
 `Mermaid` is the public entry point. It implements `IMermaid`, and `Mermaid.CoreModules` lists one `IDiagramModule` per
-supported diagram type. `DiagramDetector` picks the type as mermaid.js's detectors do, and `DetectionTests` checks it
+supported diagram type. A type that has no module yet has an `Add<Type>` partial hook there, and in
+`StmFactsProvider`, `DocumentGenerators`, `StmBenchmarks` and `CancellationTests`, which it implements in files of its
+own, as the shared files section of [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md#shared-files) says,
+so it does not edit those five files. `DiagramDetector` picks the type as mermaid.js's detectors do, and `DetectionTests` checks it
 against the oracle's `type` fact of every accepted corpus case. `StmFactsProvider` runs STM for the conformance report,
 so a new module changes the ledgers and `corpus/l4`. `PublicApiTests` fails when the
 public API differs from `docs/api/SplashTheMusical.txt`, which `mise run api` rewrites.
@@ -651,8 +673,18 @@ package is pinned to the oracle's, and `tools/site/playground.test.mjs` fails wh
 
 `mise install` also provides Node 22.23 for the oracle. `tools/oracle/README.md` describes its outputs.
 `facts.mjs`, `raster.mjs` and `same-picture.mjs` draw on one page per core and reuse each case's result while the hash
-of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS and its
-`oracle-roundtrip` job on Linux restore the newest of those caches, and a push to main saves them.
+of its inputs is unchanged, as the README's section on the per-case caches says. CI's `l4` job on macOS, its
+`l4 (linux)` job and its `oracle-roundtrip` job on Linux restore the newest of those caches, each its own OS's, and a
+push to main saves them.
+
+CI's `l4 (linux)` job runs after `stm-svg` and checks on Linux what the `l4` job checks on macOS: that `facts.mjs` writes
+the committed oracle output, that `raster.mjs` writes `corpus/l4-linux`, and the same-picture scores. It sets
+`ORACLE_KEEP_FALLBACK_CASES`, so `facts.mjs` keeps the committed files of a case whose boxes file names a font other
+than Liberation Sans. Those cases drew CJK or emoji text in a macOS fallback font, and only the `l4` job checks them.
+When the check fails, the job uploads the rewritten corpus files as `oracle-corpus-linux`. It uploads no comparison,
+because the site takes the macOS job's. On a pull request, the macOS `l4` job starts only once `l4 (linux)` passes, so
+a pull request queues one macOS job. On a push, the weekly run and a dispatched run it waits for `l4 (linux)` and runs
+whatever its outcome, and a push to main uploads its `comparison` artifact for the site.
 [docs/ci-speed.md](docs/ci-speed.md) records where CI's time goes.
 
 Without mise:

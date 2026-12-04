@@ -4,7 +4,6 @@ e2e-flowchart-nightly-check-dagre-with-formatting-in-a-node-2	L3
 bug #25
 docs-flowchart-007	L3
 docs-flowchart-099	L3
-docs-flowchart-100	L3
 docs-flowchart-101	L3
 e2e-flowchart-nightly-check-8292-elk-edge-label-jog	L3
 e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges	L3
@@ -57,10 +56,6 @@ e2e-flowchart-nightly-check-handdrawn-should-render-subgraphs	L3
 e2e-flowchart-nightly-check-handdrawn-should-render-subgraphs-with-a-title-starting-with-a-digit	L3
 e2e-flowchart-nightly-check-handdrawn-should-style-nodes-via-a-class	L3
 e2e-flowchart-nightly-check-handdrawn-text-color-from-classes	L3
-e2e-flowchart-nightly-check-redux-color-subgraphs-01-should-render-subgraphs-subgraph-containers	L3
-e2e-flowchart-nightly-check-redux-color-subgraphs-05-should-render-subgraphs-subgraph-containers	L3
-e2e-flowchart-nightly-check-redux-color-subgraphs-09-should-render-subgraphs-subgraph-containers	L3
-e2e-flowchart-nightly-check-redux-color-subgraphs-13-should-render-subgraphs-subgraph-containers	L3
 e2e-flowchart-nightly-check-shape-themes-01-connect-all-shapes-with-each-other	L3
 e2e-flowchart-nightly-check-shape-themes-03-connect-all-shapes-with-each-other	L3
 e2e-flowchart-nightly-check-shape-themes-05-connect-all-shapes-with-each-other	L3
@@ -87,12 +82,10 @@ e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph	L3
 e2e-flowchart-visual-check-30-possibility-to-style-text-color-of-nodes-and-subgraphs-as-well-as-apply-classes-to-subgraphs	L3
 e2e-flowchart-visual-check-5059-should-render-when-subgraph-contains-only-subgraphs-has-link-to-outside-and-itself-is-part-of-a-link	L3
 e2e-flowchart-visual-check-5064-should-render-when-subgraph-child-has-links-to-outside-node-and-subgraph	L3
-e2e-flowchart-visual-check-53-handle-nested-subgraphs-with-edges-in-and-out	L3
 e2e-flowchart-visual-check-55-handle-nested-subgraphs-with-outgoing-links-2	L3
 e2e-flowchart-visual-check-56-handle-nested-subgraphs-with-outgoing-links-3	L3
 e2e-flowchart-visual-check-57-handle-nested-subgraphs-with-outgoing-links-2	L3
 e2e-flowchart-visual-check-57-x-handle-nested-subgraphs-with-outgoing-links-5	L3
-e2e-flowchart-visual-check-59-handle-styling-of-subgraphs-and-links	L3
 e2e-flowchart-visual-check-6-should-render-a-flowchart-full-of-circles	L3
 e2e-flowchart-visual-check-62-should-render-styled-subgraphs	L3
 e2e-flowchart-visual-check-65-3-bigger-font-from-classes	L3
@@ -102,9 +95,7 @@ e2e-flowchart-visual-check-67-more-nested-subgraph-cases-rl	L3
 e2e-flowchart-visual-check-68-more-nested-subgraph-cases-bt	L3
 e2e-flowchart-visual-check-69-more-nested-subgraph-cases-lr	L3
 e2e-flowchart-visual-check-7-should-render-a-flowchart-full-of-icons	L3
-e2e-flowchart-visual-check-70-handle-nested-subgraph-cases-tb-link-out-and-link-between-subgraphs	L3
 e2e-flowchart-visual-check-71-handle-nested-subgraph-cases-rl-link-out-and-link-between-subgraphs	L3
-e2e-flowchart-visual-check-72-handle-nested-subgraph-cases-bt-link-out-and-link-between-subgraphs	L3
 e2e-flowchart-visual-check-74-handle-labels-for-multiple-edges-from-and-to-the-same-couple-of-nodes	L3
 e2e-flowchart-visual-check-dark-theme-legacy-graph	L3
 e2e-flowchart-visual-check-dark-theme-new-syntax	L3
@@ -112,7 +103,6 @@ e2e-flowchart-visual-check-default-theme-legacy-graph	L3
 e2e-flowchart-visual-check-default-theme-new-syntax	L3
 e2e-flowchart-visual-check-forest-theme-legacy-graph	L3
 e2e-flowchart-visual-check-forest-theme-new-syntax	L3
-e2e-flowchart-visual-check-issue-4648-nested-subgraph-with-external-connection	L3
 e2e-flowchart-visual-check-neutral-theme-legacy-graph	L3
 e2e-flowchart-visual-check-neutral-theme-new-syntax	L3
 e2e-flowchart-visual-check-subgraph-titles-wider-than-children	L3
@@ -139,9 +129,7 @@ mermaider-agentdriver-mcp-1	L3
 mermaider-agentdriver-queues-3	L3
 mermaider-agentdriver-runners-1	L3
 mermaider-agentdriver-work-1	L3
-mermaider-compat-flowchart-network-topology	L3
 mermaider-compat-flowchart-styled-subgraphs	L3
-mermaider-compat-flowchart-subgraph-edges-out	L3
 mermaider-db-flow-01-system	L3
 mermaider-db-flow-03-isolated	L3
 mermaider-db-flow-04-composing	L3
@@ -156,7 +144,6 @@ parser-flow-direction-004	L3
 parser-subgraph-037	L3
 parser-subgraph-038	L3
 parser-subgraph-039	L3
-parser-subgraph-040	L3
 bug #338
 fuzz-23534837f168152d	L0
 fuzz-23534837f168152d	L1

@@ -278,6 +278,110 @@ export async function extractFacts(source, name, shapes) {
 			facts.push(tab('edge', e.start, e.end, end(e.arrowTypeStart), end(e.arrowTypeEnd), line, edgeLabel(e.id)))
 			edgeBoxes(e)
 		}
+		edgeAnimations(data)
+	}
+
+	// The edge animations of insertEdge and edgeStepAnimation.ts. DOM: each edge path's edge-animation-* classes, the
+	// animation the path plays and the one each classDef rule gives, as Chromium computes their longhands, for an
+	// animation whose name is a @keyframes rule of the SVG. Each step edge's dot and highlight with their SMIL timing, the
+	// id of the dot's animateMotion read as `self`, and the reduced-motion rule. Each step badge, with its box.
+	function edgeAnimations(data) {
+		const keyframes = new Set()
+		const styleRules = []
+		const mediaRules = []
+		const walk = list => {
+			for (const rule of list) {
+				if (rule instanceof CSSKeyframesRule) keyframes.add(rule.name)
+				else if (rule instanceof CSSStyleRule) styleRules.push(rule)
+				else if (rule instanceof CSSMediaRule) mediaRules.push(rule)
+			}
+		}
+		for (const style of dom.querySelectorAll('style')) walk(style.sheet?.cssRules ?? [])
+		const plays = s => s.animationName && s.animationName.split(', ').every(n => keyframes.has(n))
+		const longhands = s => [s.animationName, s.animationDuration, s.animationTimingFunction, s.animationDelay, s.animationIterationCount, s.animationDirection]
+		const scope = `#${CSS.escape(svgId)} `
+		const unscoped = selector => selector.split(scope).join('')
+
+		const byId = new Map(data.edges.map(e => [e.id, e]))
+		const paths = [...dom.querySelectorAll('path[data-edge="true"]')]
+		for (const path of paths) {
+			const id = path.getAttribute('data-id')
+			const classes = [...path.classList].filter(c => c.startsWith('edge-animation-'))
+			if (classes.length) facts.push(tab('edge-animation', id, classes.join(' ')))
+			const computed = getComputedStyle(path)
+			if (plays(computed)) facts.push(tab('edge-plays', id, ...longhands(computed)))
+		}
+		for (const [name] of db.getClasses?.() ?? []) {
+			const prefix = scope + '.' + CSS.escape(name)
+			const rule = styleRules.find(r => r.selectorText.split(', ').some(s => s === prefix || s.startsWith(prefix + ' ')) && plays(r.style))
+			if (rule) facts.push(tab('class-plays', name, ...longhands(rule.style)))
+		}
+
+		// A step mark follows its edge's path among the path's siblings.
+		const motion = el => el.querySelector(':scope > animateMotion')
+		const self = (text, id) => id ? String(text ?? '').split(id).join('self') : String(text ?? '')
+		const shows = (el, id) => [...el.querySelectorAll(':scope > animateTransform')]
+			.map(a => ['attributeName', 'type', 'values', 'dur', 'begin', 'fill'].map(n => self(a.getAttribute(n), id)).join(' ')).join(' / ')
+		const parked = (el, d) => {
+			const start = /^m\s*(-?[\d.e]+)[\s,]+(-?[\d.e]+)/i.exec(String(d ?? '').trim())
+			const want = start ? `translate(${start[1]},${start[2]}) scale(0)` : 'scale(0)'
+			return el.getAttribute('transform') === want ? 'parked' : el.getAttribute('transform')
+		}
+		for (const path of paths) {
+			const id = path.getAttribute('data-id')
+			const d = path.getAttribute('d')
+			for (let el = path.nextElementSibling; el && !el.matches('path[data-edge="true"]'); el = el.nextElementSibling) {
+				if (el.classList.contains('edge-step-dot')) {
+					const m = motion(el)
+					const motionId = m?.id
+					facts.push(tab('edge-step-dot', id, el.getAttribute('data-step'), el.getAttribute('r'), el.getAttribute('fill'), el.getAttribute('stroke'),
+						parked(el, d), self(m?.getAttribute('begin'), motionId), m?.getAttribute('dur'), m?.getAttribute('fill'),
+						m?.getAttribute('path') === d ? 'on-edge' : 'off-edge', shows(el, motionId)))
+				} else if (el.classList.contains('edge-step-highlight')) {
+					const dot = [...el.parentElement.children].find(c => c.classList.contains('edge-step-dot') && c.getAttribute('data-step') === el.getAttribute('data-step') && motion(c) && el.querySelector(`animateTransform[begin="${motion(c).id}.begin"]`))
+					const motionId = dot ? motion(dot).id : undefined
+					facts.push(tab('edge-step-highlight', id, el.getAttribute('data-step'), el.getAttribute('stroke'), el.getAttribute('stroke-width'),
+						el.getAttribute('stroke-opacity'), el.getAttribute('stroke-linecap'), el.getAttribute('fill'), parked(el, d),
+						el.getAttribute('d') === d ? 'on-edge' : 'off-edge', shows(el, motionId)))
+				}
+			}
+		}
+		for (const media of mediaRules) {
+			for (const rule of media.cssRules) {
+				if (rule instanceof CSSStyleRule && rule.selectorText.includes('.edge-step-'))
+					facts.push(tab('media-rule', media.media.mediaText, unscoped(rule.selectorText), rule.style.cssText))
+			}
+		}
+
+		// A badge carries only its step, so it is the badge of the edge of that step whose path passes nearest to it.
+		const toUser = dom.getScreenCTM().inverse()
+		const centre = el => {
+			const r = el.getBoundingClientRect()
+			return new DOMPoint(r.left + r.width / 2, r.top + r.height / 2).matrixTransform(toUser)
+		}
+		const distance = (path, p) => {
+			const ctm = path.getScreenCTM()
+			const length = path.getTotalLength()
+			let best = Infinity
+			for (let i = 0; i <= 200; i++) {
+				const q = path.getPointAtLength(length * i / 200).matrixTransform(ctm).matrixTransform(toUser)
+				best = Math.min(best, Math.hypot(q.x - p.x, q.y - p.y))
+			}
+			return best
+		}
+		for (const badge of dom.querySelectorAll('g.edge-step-badge')) {
+			const step = badge.getAttribute('data-step')
+			const circle = badge.querySelector('circle')
+			const text = badge.querySelector('text')
+			const at = centre(circle)
+			const candidates = paths.filter(p => String(byId.get(p.getAttribute('data-id'))?.step) === step)
+			const path = candidates.map(p => [p, distance(p, at)]).sort((a, b) => a[1] - b[1])[0]?.[0]
+			const e = byId.get(path?.getAttribute('data-id'))
+			facts.push(tab('edge-step-badge', e?.id ?? '', step, circle?.getAttribute('r'), circle?.getAttribute('fill'), text?.textContent,
+				text?.getAttribute('fill'), text?.getAttribute('font-size'), text?.getAttribute('text-anchor'), text?.getAttribute('dominant-baseline'),
+				badge.getAttribute('pointer-events')))
+			box('step-badge', e ? `${e.start} --> ${e.end}` : step, circle)
+		}
 	}
 
 	// Model: ids, nesting, shapes, notes and transitions. DOM: state and transition labels. Boxes: states, composite
