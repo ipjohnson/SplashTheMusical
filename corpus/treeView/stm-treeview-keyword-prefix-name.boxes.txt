@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7b114db2ee124f39
+box	node	treeView-beta x	20	30.742	110.875	17.016
+box	node	treeView-beta x / tab child	35	57.758	59.594	17.016
+canvas	-0.5	0	135.875	81.047
+font	Liberation Sans	50

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2c7ab37b958702dc
+accept	no
+# error Parsing failed: Lexer error on line 2, column 3: unexpected character: ->i<- at offset: 16, skipped 1 characters.
