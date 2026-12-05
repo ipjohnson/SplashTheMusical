@@ -173,6 +173,18 @@ public sealed class SvgWriter
 	internal bool WritesAnimation => _output is not AttributeOutput;
 
 	/// <summary>
+	/// Whether the output takes the attribute <paramref name="name"/>: each of the writer's attributes in the stylesheet
+	/// output, and in the attribute output only those it writes or folds. An icon's content, which comes from an icon
+	/// pack, leaves out the others, such as a <c>clip-rule</c> outside a <c>clipPath</c>, which draws nothing.
+	/// </summary>
+	internal bool TakesAttribute(string name)
+	{
+		var svgName = SvgName.Of(name);
+		return svgName.IsDataOrAria
+			|| (_output is AttributeOutput ? svgName.IsAttributeOutputAttribute || svgName.IsFoldedAttribute : svgName.IsWriterAttribute);
+	}
+
+	/// <summary>
 	/// Records the elements <paramref name="write"/> writes inside a <c>g</c> of the root, with every attribute and text
 	/// checked as the writer checks them. <paramref name="write"/> passes <see cref="CssSelector.SvgId"/> where the SVG's
 	/// id goes, and <see cref="WriteFragment"/> writes the id there.

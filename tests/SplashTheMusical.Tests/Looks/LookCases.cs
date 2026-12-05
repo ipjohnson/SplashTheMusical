@@ -106,6 +106,9 @@ public static class LookCases
 		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
 		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
 
+	/// <summary>A tree view with icons, a highlighted row and a descender in a directory's name. Its descriptions would be italic, which the attribute output draws upright.</summary>
+	public const string TreeView = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  my-project/\n    src/\n      index.ts\n      App.tsx :::highlight\n    package.json\n    README.md icon(none)\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -130,5 +133,6 @@ public static class LookCases
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),
+		("treeView", TreeView),
 	];
 }

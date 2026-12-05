@@ -109,7 +109,9 @@ which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unle
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
 `src/SplashTheMusical/Text/Generated/FontTables.g.cs`, which only `upstream-fonts` writes. `FontTableWriter.Families`
-lists the families and their aliases. `TextMeasurementTests` compares the measured widths with the oracle's label
+lists the families and their aliases. The tables also hold the outline box of each printable ASCII glyph, which
+`FontTableTextMeasurer` gives through the internal `ITextInkMeasurer`, because Chromium unites an SVG text's `getBBox`
+with its glyphs' outlines. `TreeViewLayoutStep.Box` reads it. `TextMeasurementTests` compares the measured widths with the oracle's label
 boxes, and `FontTableTextMeasurerTests` fails when the generator's output differs from the committed tables. A host
 that draws in its own font builds a `FontFileTextMeasurer` from the bytes of its font files. It and the generator read
 fonts with `OpenTypeFont` in `src/SplashTheMusical/Text`, whose `FontData` throws `InvalidDataException` on a read past

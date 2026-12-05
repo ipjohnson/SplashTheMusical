@@ -14,7 +14,7 @@ namespace SplashTheMusical.Text;
 /// The first call of each face builds that face's advances and kerning of printable ASCII, so later calls look a pair
 /// up by index instead of searching the kerning table.
 /// </remarks>
-public sealed class FontTableTextMeasurer : ITextMeasurer
+public sealed class FontTableTextMeasurer : ITextMeasurer, ITextInkMeasurer
 {
 	// Each face's table for printable ASCII, made on first use.
 	private readonly AsciiWidths?[] _ascii = new AsciiWidths?[FontTables.FamilyCount * 4];
@@ -68,6 +68,58 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 
 		var scale = font.Size / face.UnitsPerEm;
 		return new TextMetrics(units * scale, face.Ascender * scale, -face.Descender * scale) { XHeight = face.XHeight * scale };
+	}
+
+	/// <summary>
+	/// The box of the outlines of the printable ASCII characters of <paramref name="text"/>, which the tables hold. Any
+	/// other character moves the pen as <see cref="Measure"/> does and adds no outline.
+	/// </summary>
+	TextInk? ITextInkMeasurer.Ink(ReadOnlySpan<char> text, in FontSpec font)
+	{
+		var face = FontTables.Face((4 * FamilyOf(font.Family)) + (font.Weight > 500 ? 1 : 0) + (font.Style == FontStyle.Normal ? 0 : 2));
+		long pen = 0;
+		int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+		var previous = '\0';
+		for (var i = 0; i < text.Length; i++)
+		{
+			var c = text[i];
+			var advance = face.Advance(c);
+			if (advance < 0)
+			{
+				previous = '\0';
+				if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+				{
+					pen += Fallback(char.ConvertToUtf32(c, text[i + 1]), face.UnitsPerEm, face.FallbackAdvance);
+					i++;
+				}
+				else
+				{
+					pen += Fallback(c, face.UnitsPerEm, face.FallbackAdvance);
+				}
+
+				continue;
+			}
+
+			pen += previous == '\0' ? 0 : face.Kerning(previous, c);
+			previous = c;
+			if (face.Ink(c, out var xMin, out var yMin, out var xMax, out var yMax) && (xMin != xMax || yMin != yMax))
+			{
+				left = (int)Math.Min(left, pen + xMin);
+				right = (int)Math.Max(right, pen + xMax);
+				top = Math.Min(top, -yMax);
+				bottom = Math.Max(bottom, -yMin);
+			}
+
+			pen += advance;
+		}
+
+		if (left > right)
+		{
+			return null;
+		}
+
+		var scale = font.Size / face.UnitsPerEm;
+		return new TextInk(left * scale, top * scale, right * scale, bottom * scale);
 	}
 
 	/// <summary>The index of the face of <see cref="FontTables.Face"/> that draws <paramref name="font"/>.</summary>
