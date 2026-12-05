@@ -3186,14 +3186,71 @@ public sealed record LookClass : IEquatable<LookClass>
   public IReadOnlyList<string> TextStyles { get; init; }
   public LookClass(string Name, IReadOnlyList<string> Styles)
   public string Name { get; init; }
+public sealed record LookDesign : IEquatable<LookDesign>
+  public LookDesign(string Name, LookPalette Palette, LookShape Shape)
+  public LookPalette Palette { get; init; }
+  public LookShadow? Shadow { get; init; }
+  public LookShape Shape { get; init; }
+  public LookSheen? Sheen { get; init; }
+  public StmLook ToLook()
+  public bool Dark { get; init; }
+  public string Name { get; init; }
 public sealed record LookOptions : IEquatable<LookOptions>
   public LookOptions()
+  public LookShadow? Shadow { get; init; }
+  public LookSheen? Sheen { get; init; }
   public bool CompactOutput { get; init; }
   public bool OpaqueEdgeLabels { get; init; }
   public bool SeparateEdgeLabels { get; init; }
   public double LayeredSpacing { get; init; }
   public double? CornerRadius { get; init; }
   public static LookOptions Default { get; }
+public readonly record struct LookPaint : IEquatable<LookPaint>
+  public LookPaint(string Fill, string Stroke)
+  public string Fill { get; init; }
+  public string Stroke { get; init; }
+public sealed record LookPalette : IEquatable<LookPalette>
+  public LookPalette()
+  public required LookPaint Active { get; init; }
+  public required LookPaint Blocked { get; init; }
+  public required LookPaint Done { get; init; }
+  public required LookPaint Group { get; init; }
+  public required LookPaint Idle { get; init; }
+  public required LookPaint Node { get; init; }
+  public required LookPaint Note { get; init; }
+  public required string Activation { get; init; }
+  public required string Background { get; init; }
+  public required string GroupTitle { get; init; }
+  public required string Lifeline { get; init; }
+  public required string Line { get; init; }
+  public required string NodeText { get; init; }
+  public required string NoteText { get; init; }
+  public required string RowEven { get; init; }
+  public required string Text { get; init; }
+public sealed record LookShadow : IEquatable<LookShadow>
+  public LookShadow(double offsetX, double offsetY, double blur, string color, double opacity)
+  public double ActiveBlur { get; init; }
+  public double ActiveOpacity { get; init; }
+  public double Blur { get; init; }
+  public double OffsetX { get; init; }
+  public double OffsetY { get; init; }
+  public double Opacity { get; init; }
+  public string Color { get; init; }
+  public string? ActiveColor { get; init; }
+public sealed record LookShape : IEquatable<LookShape>
+  public LookShape(double StrokeWidth, double GroupStrokeWidth, string? GroupDash, double CornerRadius, double RoundRadius, double Spacing)
+  public double CornerRadius { get; init; }
+  public double GroupStrokeWidth { get; init; }
+  public double RoundRadius { get; init; }
+  public double Spacing { get; init; }
+  public double StrokeWidth { get; init; }
+  public string? GroupDash { get; init; }
+public sealed record LookSheen : IEquatable<LookSheen>
+  public LookSheen(double topOpacity, double bottomOpacity)
+  public double BottomOpacity { get; init; }
+  public double TopOpacity { get; init; }
+  public string Color { get; init; }
+  public string? BottomColor { get; init; }
 public sealed class MermaidJsLook : IDiagramLook
   public MermaidValue? ConfigDefaults { get; }
   public static MermaidJsLook Default { get; }
@@ -3201,16 +3258,21 @@ public sealed class MermaidJsLook : IDiagramLook
 public sealed class StmLook : IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }
   public IThemeProvider? Themes { get; }
+  public LookDesign Design { get; }
   public LookOptions Options { get; }
   public MermaidValue? ConfigDefaults { get; }
   public bool Dark { get; }
   public static IReadOnlyList<StmLook> All { get; }
   public static StmLook Calm { get; }
   public static StmLook CalmDark { get; }
+  public static StmLook Lift { get; }
+  public static StmLook Midnight { get; }
+  public static StmLook Neon { get; }
   public static StmLook Paper { get; }
   public static StmLook PaperDark { get; }
   public static StmLook Soft { get; }
   public static StmLook SoftDark { get; }
+  public static StmLook Studio { get; }
   public string Background { get; }
   public string Name { get; }
 

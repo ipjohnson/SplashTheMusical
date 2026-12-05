@@ -68,7 +68,7 @@ internal sealed class CssDeclaration
 	/// <paramref name="before"/>, then <c>url(#id<paramref name="referenceSuffix"/>)</c> with the SVG's id, then
 	/// <paramref name="after"/>. Each part outside the reference follows <see cref="FromTheme(string, string, bool)"/>.
 	/// </summary>
-	public static CssDeclaration? WithReference(string property, string before, string referenceSuffix, string after)
+	public static CssDeclaration? WithReference(string property, string before, string referenceSuffix, string after, bool important = false)
 	{
 		if (Kind(property) is null || referenceSuffix.Length == 0 || !IsNames(referenceSuffix)
 			|| (!before.AsSpan().Trim().IsEmpty && (before.Contains(';', StringComparison.Ordinal) || !TryThemeValue(before, out _)))
@@ -83,7 +83,7 @@ internal sealed class CssDeclaration
 		CssText.AppendStylis(builder, (before + Placeholder + after).AsSpan().Trim().TrimEnd(';'));
 		var text = builder.ToString();
 		var at = text.IndexOf(Placeholder, StringComparison.Ordinal);
-		return new(property, text[..at], referenceSuffix, text[(at + Placeholder.Length)..], false);
+		return new(property, text[..at], referenceSuffix, text[(at + Placeholder.Length)..], important);
 	}
 
 	/// <summary>

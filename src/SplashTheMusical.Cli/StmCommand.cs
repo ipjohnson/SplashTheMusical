@@ -28,7 +28,8 @@ public static partial class StmCommand
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file, or stdin when it is missing or -. Output goes to stdout unless -o names a file.
-		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft or soft-dark.
+		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
+		lift, studio, midnight or neon.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
