@@ -80,6 +80,13 @@ public sealed class TestLook : IDiagramLook
 					["blockStrokeColor"] = MermaidValue.FromString(PrimaryBorderColor),
 				}),
 
+				// The base theme gives the Cynefin domains fixed backgrounds that no other variable changes.
+				["cynefin"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+				{
+					["complexBg"] = MermaidValue.FromString(PrimaryColor),
+					["confusionBg"] = MermaidValue.FromString(PrimaryColor),
+				}),
+
 				// The base theme gives the architecture diagram fixed colours that no other variable changes.
 				["archGroupBorderColor"] = MermaidValue.FromString(PrimaryColor),
 			};

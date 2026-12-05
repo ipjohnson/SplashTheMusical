@@ -192,6 +192,19 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 			["blockStrokeColor"] = MermaidValue.FromString(border),
 			["blockFillColor"] = MermaidValue.FromString(surface),
 		});
+		v["cynefin"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+		{
+			["boundaryColor"] = MermaidValue.FromString(line),
+			["cliffColor"] = MermaidValue.FromString(p.Blocked.Hex),
+			["arrowColor"] = MermaidValue.FromString(line),
+			["complexBg"] = MermaidValue.FromString(series[4].Hex),
+			["complicatedBg"] = MermaidValue.FromString(series[0].Hex),
+			["chaoticBg"] = MermaidValue.FromString(series[2].Hex),
+			["clearBg"] = MermaidValue.FromString(series[5].Hex),
+			["confusionBg"] = MermaidValue.FromString(series[6].Hex),
+			["textColor"] = MermaidValue.FromString(text),
+			["labelColor"] = MermaidValue.FromString(text),
+		});
 		return v;
 	}
 

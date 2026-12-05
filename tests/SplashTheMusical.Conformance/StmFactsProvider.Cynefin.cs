@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Cynefin;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -10,6 +13,8 @@ public sealed partial class StmFactsProvider
 		if (document is CynefinDocument cynefin)
 		{
 			CynefinFacts.Add(facts, cynefin, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = CynefinFacts.Boxes(boxes, cynefin, new CynefinModule().Layout(cynefin, context), TextMeasurer.Default);
 		}
 	}
 }
