@@ -1,0 +1,12 @@
+wardley-beta
+component titles [0.10, 0.20]
+component accTitlex [0.20, 0.30]
+component _x [0.30, 0.40]
+component "title case" [0.40, 0.50]
+component 'single \'quoted\'' [0.50, 0.60]
+component "A \"B\" #quot;C#quot;" [0.60, 0.70]
+component byte pair encoding (BPE) [0.70, 0.80]
+component R&D [0.80, 0.90]
+titles -> accTitlex
+_x -> "title case"
+byte pair encoding (BPE) -> R&D

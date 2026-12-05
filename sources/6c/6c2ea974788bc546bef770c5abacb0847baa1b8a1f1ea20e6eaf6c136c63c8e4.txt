@@ -1,0 +1,12 @@
+---
+description: >-
+  Two columns with one id. getData lists the cards of that id under each column, so each column draws all four, and
+  the second draw of a card's object starts from the height the first gave it, so a card with an assignee or a ticket
+  grows.
+---
+kanban
+  todo[To do]
+    a[Card with an assignee]@{ assigned: 'knsv' }
+  todo[Also to do]
+    b[Card with a ticket]@{ ticket: MC-1 }
+    c[Plain card]
