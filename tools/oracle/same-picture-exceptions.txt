@@ -46,3 +46,21 @@ requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdow
 # mix-blend-mode, which the attribute output cannot write, so there the links lighten the labels under them.
 sankey/docs-sankey-001	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
 sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+#
+# Each of these ends lines at a fractional pixel with mermaid's arrowhead. The attribute output's clipped copy of the
+# marker paints one faint row along the arrow's flat edge, where Chromium's marker viewport clip paints none. Every other
+# pixel is the same in both outputs. Each scores 0.987 to 0.990.
+timeline/docs-timeline-003	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-neo-dark-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-neo-dark-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-neo-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-neo-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-color-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-color-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-dark-color-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-dark-color-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-dark-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-dark-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-nightly-check-space-exploration-redux-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/e2e-timeline-pr-check-2-should-render-a-timeline-diagram-with-sections	arrowheads whose clipped edge the attribute output paints a row early	#487

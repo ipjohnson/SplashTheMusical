@@ -2589,7 +2589,6 @@ public sealed class TimelineDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class TimelineLayout : DiagramLayout
-  public TimelineLayout()
 public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
   public TimelineModule()
   public override TimelineDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
