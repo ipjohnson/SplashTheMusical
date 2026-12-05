@@ -2894,7 +2894,6 @@ public enum WardleyFlow : int
   Both = 2
   Forward = 0
 public sealed class WardleyLayout : DiagramLayout
-  public WardleyLayout()
 public sealed class WardleyLink
   public WardleyArrow? Arrow { get; set; }
   public WardleyFlow? ArrowFlow { get; set; }
