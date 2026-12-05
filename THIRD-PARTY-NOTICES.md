@@ -431,7 +431,8 @@ drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
 `src/SplashTheMusical/Diagrams/Radar` ports `packages/parser/src/language/radar`: the grammar of `radar.langium` and
-its token builder, and the actions and checks of `packages/mermaid/src/diagrams/radar/db.ts`.
+its token builder, the actions and checks of `packages/mermaid/src/diagrams/radar/db.ts`, the drawing of `renderer.ts`
+and the rules of `styles.ts`.
 `src/SplashTheMusical/Diagrams/Venn` ports `packages/mermaid/src/diagrams/venn`: the lexer and grammar of
 `parser/venn.jison`, the actions of `vennDB.ts`, the drawing of `vennRenderer.ts` and the rules of `styles.ts`.
 `src/SplashTheMusical/Diagrams/Treemap` ports `packages/parser/src/language/treemap`: the grammar of `treemap.langium`
