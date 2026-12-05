@@ -532,6 +532,19 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
+`Mermaid.RenderAnimated` writes an animated diagram's layered attribute output, an `AnimatedSvg`. A renderer marks the
+elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
+do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
+subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each
+mark's elements are in the document, and the shape, paint and transform of each layer a painter redraws.
+`LayeredDocument` in `src/SplashTheMusical/Animations` scans the still's elements and cuts it in its own order into the
+base and the layers: a run of one marked element's elements, or a `static:<n>` run of untouched ones, so the base and
+the layers stacked in manifest order draw the still. It writes the manifest of `docs/animation/manifest.schema.json` with `Utf8JsonWriter`, and writes `FrameAt` as the still
+with each layer's values at a time. `AnimatedSvgTests` holds them to the fixtures' manifests and to the schema's rules
+with `ManifestRules`, which checks the schema's rules by hand, and `StmRenderAnimatedTests` holds
+`stm render --animated` and `--bundle`. A change of the fixtures or the schema is a change of the contract AgentDriver
+builds against, and its pull request says why.
+
 The stylesheet output draws the animation of a module that implements `IAnimatedRenderer`, the flowchart and the
 sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` builds it after the layout, only when
 `SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block

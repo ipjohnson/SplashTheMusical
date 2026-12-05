@@ -115,12 +115,14 @@ stm render diagram.mmd -o diagram.svg --theme dark
 stm parse diagram.mmd
 stm format diagram.mmd
 stm animate --check diagram.mmd
+stm render --animated diagram.mmd -o diagram
 ```
 
 `stm` is a native AOT build of `src/SplashTheMusical.Cli`. `stm format` writes the diagram back as Mermaid text.
 `stm animate` reads the front matter's `animation:` block, which [docs/animation.md](docs/animation.md) designs:
 `--expand` prints the tracks and marks a preset or steps become, `--resolve` the resolved steps and tracks as JSON, and
-`--check` the block's problems.
+`--check` the block's problems. `stm render --animated` writes the layers and the manifest of an animated diagram to a
+folder, and `--bundle` the bundle, as [Animation for viewers without CSS](#animation-for-viewers-without-css) shows.
 
 ## Limits for untrusted input
 
@@ -185,6 +187,36 @@ CI rasterizes both outputs of every accepted corpus case in Chromium and fails a
 scores under 0.99 against its stylesheet output, shadows and animation aside. The cases that cannot reach it are listed
 with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 287
 corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
+
+### Animation for viewers without CSS
+
+A flowchart or sequence diagram with an `animation:` block in its front matter, which
+[docs/animation.md](docs/animation.md) designs, renders for a player without CSS with `RenderAnimated`:
+
+```csharp
+AnimatedSvg animated = Mermaid.Default.RenderAnimated(source);
+
+string background = animated.Base;          // the untouched elements the still draws first
+foreach (AnimatedLayer layer in animated.Layers)
+{
+    Draw(layer.Id, layer.Svg);              // the rest of the still in its order, drawn over the base
+}
+
+string? manifest = animated.Manifest;       // the steps, their labels and the tracks; null when nothing animates
+string bundle = animated.WriteBundle();     // the manifest with every SVG's text inlined, as one JSON document
+string still = animated.FrameAtStep(2);     // the still at the end of the third step
+string frame = animated.FrameAt(TimeSpan.FromSeconds(1.5));
+```
+
+The manifest follows [docs/animation/manifest.schema.json](docs/animation/manifest.schema.json), and
+[docs/animation.md](docs/animation.md#the-attribute-output-and-the-flutter-player) says how a player reads it. Each
+layer is a run of one animated element's elements, with the element's id, or a run of untouched elements, with the id
+`static:<n>`. An element whose elements are apart in the still, such as a flowchart edge's line and label, has a layer
+per run, and a player applies the id's tracks to each. The base and the layers stacked in order are the still
+attribute output, so a host without a player draws them as they are.
+`FrameAt` and `FrameAtStep` give the still a player should draw at a time or a step, for a host's tests or for a series
+of stills. `stm render --animated diagram.mmd -o folder` writes `base.svg`, the layers and `manifest.json`, and
+`stm render --bundle diagram.mmd` writes the bundle.
 
 ## Looks
 

@@ -1,6 +1,20 @@
 # The public API of SplashTheMusical. PublicApiTests fails when it is out of date.
 
 namespace SplashTheMusical
+public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
+  public AnimatedLayer(string Id, string FileName, string Svg)
+  public string FileName { get; init; }
+  public string Id { get; init; }
+  public string Svg { get; init; }
+public sealed class AnimatedSvg
+  public DiagramAnimation? Animation { get; }
+  public IReadOnlyList<AnimatedLayer> Layers { get; }
+  public bool IsAnimated { get; }
+  public string Base { get; }
+  public string FrameAt(TimeSpan time)
+  public string FrameAtStep(int step)
+  public string WriteBundle()
+  public string? Manifest { get; }
 public sealed record AnimationOptions : IEquatable<AnimationOptions>
   public AnimationOptions()
   public AnimationProblemMode OnProblem { get; init; }
@@ -29,6 +43,8 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
+  public AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public AnimatedSvg RenderAnimated(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null, IEnumerable<IDiagramLook>? looks = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)

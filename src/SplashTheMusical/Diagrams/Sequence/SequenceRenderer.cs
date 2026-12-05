@@ -65,14 +65,18 @@ internal static class SequenceRenderer
 			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
+				svg.BeginLayer(layout.Actors[i].Name);
 				WriteActorGroup(svg, layout, layout.Actors[i], bottom, i, last, footer: true, svgId, animation);
+				svg.EndLayer();
 			}
 		}
 
 		for (var i = last; i >= 0; i--)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(layout.Actors[i].Name);
 			WriteActorGroup(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, last, footer: false, svgId, animation);
+			svg.EndLayer();
 		}
 
 		if (styles is not null && svg.WritesFragments)
@@ -87,17 +91,21 @@ internal static class SequenceRenderer
 		for (var i = 0; i <= last; i++)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(layout.Actors[i].Name);
 			WriteFigure(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, footer: false, svgId, animation);
+			svg.EndLayer();
 		}
 
 		for (var i = 0; i < layout.Messages.Count; i++)
 		{
 			checkpoint.Check();
+			svg.BeginMessageLayer(i + 1);
 			var id = MessageId(i);
 			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			WriteMessage(svg, layout.Messages[i], layout.Conf, svgId);
 			animation?.WriteTravels(svg, id);
 			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		for (var i = 0; i <= last; i++)
@@ -105,7 +113,9 @@ internal static class SequenceRenderer
 			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
+				svg.BeginLayer(layout.Actors[i].Name);
 				WriteFigure(svg, layout, layout.Actors[i], bottom, last, footer: true, svgId, animation);
+				svg.EndLayer();
 			}
 		}
 
