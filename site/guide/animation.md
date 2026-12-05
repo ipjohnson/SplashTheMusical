@@ -1,0 +1,165 @@
+# Animated diagrams
+
+A diagram can carry an animation in its front matter's `animation:` block. STM's SVG plays it with CSS, and a host
+plays, pauses and steps it with a control bar. mermaid.js, GitHub and every other Mermaid renderer ignore the block and
+draw the finished diagram, so an animated source stays a valid Mermaid source.
+
+STM animates flowcharts and sequence diagrams. Each example below is the SVG `stm render` writes from the source shown
+above it, with the control bar this site draws. Each diagram starts paused at its final state, so a reader who never
+presses Play sees the whole diagram.
+
+- **Play** runs the animation from the start, or from where **Pause** left it.
+- **Previous** and **Next** go to the end of the previous or the next step and pause there. The left and right arrow
+  keys do the same while the bar has the focus.
+- The caption names the step, the two ends of the edge or message it follows, and its label.
+- When your system asks for reduced motion, nothing moves. Play and the step buttons jump from the end of one step to
+  the end of the next, and the bar says "Reduced motion".
+
+The [design](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation.md) holds every rule this page
+gives in short.
+
+## A preset
+
+A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
+the order the source writes them, `pulse` raises each node in turn and `flow` marches dashes along every edge. A preset
+takes options as a map, such as the time of one step and whether the animation repeats after Play.
+
+<<< @/public/animation/flowchart-preset.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-preset" />
+
+On a sequence diagram the participants are there from the start, and each message is a step:
+
+<<< @/public/animation/sequence-preset.mmd{yaml}
+
+<AnimatedDiagram name="sequence-preset" />
+
+## Steps
+
+A list of steps says what happens in which order, without times. The actions of one step run together. `show` fades
+elements in, `hide` fades them out, `travel` runs a dot along an edge or a message, `highlight` raises an outline and
+`flow` marches dashes. A step may take its own `duration` and a `label` for its caption. A step without a label takes
+the label of its first element.
+
+Edges need ids to be named in a step, which a flowchart gives them with `e1@-->`. A sequence diagram's messages are
+`msg:1`, `msg:2` and so on, in source order.
+
+<<< @/public/animation/flowchart-steps.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-steps" />
+
+<<< @/public/animation/sequence-steps.mmd{yaml}
+
+<AnimatedDiagram name="sequence-steps" />
+
+## Tracks and marks
+
+Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or
+milliseconds, or refers to another track's `begin` or `end`, such as `ask.end + 0.2s`. A travel draws its `dot`, its
+`highlight` or both. Marks end the steps a viewer steps through, and `from` and `to` name the ends the caption shows.
+
+<<< @/public/animation/flowchart-tracks.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-tracks" />
+
+<<< @/public/animation/sequence-tracks.mmd{yaml}
+
+<AnimatedDiagram name="sequence-tracks" />
+
+## Checking a block
+
+A mistake in the block does not stop the diagram from drawing. STM drops the part it is in and reports a problem with
+its code, its place in the front matter and a suggestion:
+
+```console
+$ stm animate --check diagram.mmd
+diagram.mmd:12:15: error STM-A005: the travel draws nothing: write dot: true, highlight: true or both
+```
+
+`stm animate --expand` prints the source with its preset or steps replaced by the tracks and marks they become, so an
+author can start with one word and edit the result. `stm animate --resolve` prints the steps and the tracks with
+absolute times as JSON. The [playground](/playground) draws an animated source with its control bar too, and its
+"Animated request flow" example is the steps example above.
+
+## For hosts
+
+### Rendering
+
+`RenderSvg` writes the animation into the default output, the stylesheet output, with no option set:
+
+```cs
+var mermaid = new Mermaid(new MermaidOptions
+{
+	Animation = new AnimationOptions { OnProblem = AnimationProblemMode.Refuse },
+});
+string svg = mermaid.RenderSvg(source, new RenderOptions { SvgId = "login-flow" });
+```
+
+`AnimationOptions.Enabled = false` draws the final state with no animation. `Autoplay = true` plays the animation on
+load, so a page without a controller still moves. `OnProblem = Refuse` throws a `MermaidParseException` on an error in
+the block, where the default draws what is valid and adds each problem to `RenderOptions.Diagnostics`.
+
+The `@keyframes` rules are named after the SVG's id, as `<svg id>-stm-anim-<k>`. Give each SVG on one page an id of its
+own, or put each in a shadow root, as this site does.
+
+The attribute output, for viewers without CSS such as flutter_svg, draws the final state and writes no animation.
+
+### Playing it in a browser
+
+The SVG carries its steps in a `metadata` element with the class `stm-animation`, a child of the root `svg`, whose
+text is JSON that
+[`metadata.schema.json`](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation/metadata.schema.json)
+describes:
+
+```json
+{"version":1,"duration":6,"loop":false,"hold":0.8,
+ "steps":[{"begin":0,"end":0.8,"label":"Browser","from":null,"to":null},
+          {"begin":0.8,"end":1.6,"label":"The browser posts the login form","from":"Client","to":"API"}, ...],
+ "names":{"Client":"Browser","API":"API gateway", ...}}
+```
+
+A host drives each animation of `svg.getAnimations({ subtree: true })` whose `animationName` starts with
+`<svg id>-stm-anim-`. Each is one cycle long, and the frame at time `t` of the cycle is
+`currentTime = t * 1000 + effect.getTiming().delay`. Without `Autoplay` the delay is minus the cycle's length, so the
+`currentTime` of 0 the browser starts with is the final state. To play from time `t`, call `play()` first and then set
+`currentTime`, because `play()` moves a `currentTime` before 0 to 0.
+
+This site's control bar uses
+[`controller.js`](https://github.com/ipjohnson/SplashTheMusical/blob/main/site/.vitepress/theme/animation/controller.js),
+a module with no dependencies and JSDoc types, which a host can copy into a viewer of its own:
+
+```js
+import { AnimationController } from './controller.js'
+
+// null when the SVG has no animation metadata, so the host shows no controls.
+const controller = AnimationController.attach(host.querySelector('svg'))
+controller.addEventListener('change', ({ detail }) => {
+	caption.textContent = detail.caption // "Step 2 of 7: Browser → API gateway · The browser posts the login form"
+	playButton.textContent = detail.playing ? 'Pause' : 'Play'
+	previousButton.ariaDisabled = String(!detail.canGoPrevious)
+	nextButton.ariaDisabled = String(!detail.canGoNext)
+})
+playButton.onclick = () => controller.toggle()
+previousButton.onclick = () => controller.previousStep()
+nextButton.onclick = () => controller.nextStep()
+```
+
+| Member | What it does |
+|---|---|
+| `AnimationController.attach(svg, options?)` | A controller paused at the final state, or `null` for an SVG without metadata |
+| `play()`, `pause()`, `toggle()` | Play from the start or from where Pause left the cycle, and stop where it is |
+| `seek(seconds)` | The frame at a time of the cycle, paused |
+| `nextStep()`, `previousStep()`, `goToStep(index)` | The end of a step, paused. The first two return `false` at the ends |
+| `state` | `step`, `stepCount`, `playing`, `reducedMotion`, `canGoPrevious`, `canGoNext` and `caption` |
+| `subscribe(listener)` | Calls the listener with each new `state`, as React's `useSyncExternalStore` asks, and returns the function that stops it |
+| `stepchange`, `playstatechange`, `change` | Events whose `detail` is the new `state` |
+| `setReducedMotion(value)`, `destroy()` | Override the `prefers-reduced-motion` media query, and let go of the SVG |
+
+A `loop: true` diagram repeats only after Play, waiting `hold` at its end. With reduced motion, the controller never
+plays the CSS animations: Play shows the end of each step in turn and holds it for the step's duration.
+
+### Contract
+
+[docs/animation.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation.md#contract) lists the
+schemas and the fixtures a viewer is built against: the front matter's `animation:` value, the metadata above and the
+manifest the Flutter player will read.

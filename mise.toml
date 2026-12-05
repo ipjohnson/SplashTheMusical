@@ -377,9 +377,16 @@ run = [
 description = "Publish site/wasm, STM for the browser, into site/public/playground with the oracle's font, for the playground page"
 run = "npm run playground --prefix site"
 
+[tasks.site-animation]
+description = "Rewrite the SVGs of the animation guide's examples in site/public/animation with stm render"
+run = [
+  "dotnet build src/SplashTheMusical.Cli -v q",
+  'for f in site/public/animation/*.mmd; do dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll render "$f" -o "${f%.mmd}.svg" || exit 1; done',
+]
+
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, and the playground's mermaid version"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version and the animation controller"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs"
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"

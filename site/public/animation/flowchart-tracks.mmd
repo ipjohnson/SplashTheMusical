@@ -1,0 +1,31 @@
+---
+title: A cache in front of the database
+animation:
+  tracks:
+    - target: App
+      opacity:
+        - { at: 0s, value: 0 }
+        - { at: 0.4s, value: 1, ease: ease-out }
+    - id: ask
+      target: e1
+      travel: { begin: 0.5s, dur: 0.8s, ease: ease-in-out, dot: true, highlight: true }
+    - id: miss
+      target: e2
+      travel: { begin: ask.end + 0.2s, dur: 0.8s, ease: linear, dot: true, highlight: true }
+    - target: Cache
+      stroke:
+        - { at: ask.end, value: "#d33" }
+        - { at: miss.end + 0.6s, value: inherit }
+    - id: fill
+      target: e3
+      travel: { begin: miss.end + 0.2s, dur: 0.8s, ease: linear, dot: true, highlight: true }
+  marks:
+    - { at: 0.4s, label: The app starts }
+    - { at: ask.end, label: Look up the key, from: App, to: Cache }
+    - { at: miss.end, label: A miss goes to the database, from: Cache, to: DB }
+    - { at: fill.end, label: The row fills the cache, from: DB, to: Cache }
+---
+flowchart LR
+  App[App] e1@--> Cache[(Cache)]
+  Cache e2@-->|miss| DB[(Database)]
+  DB e3@-.->|row| Cache

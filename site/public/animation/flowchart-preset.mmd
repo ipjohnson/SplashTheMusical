@@ -1,0 +1,14 @@
+---
+title: Checkout
+animation:
+  preset: build
+  stepDuration: 0.6s
+  loop: true
+  hold: 1.5s
+---
+flowchart LR
+  Cart[Cart] --> Check{Signed in?}
+  Check -->|yes| Pay[Payment]
+  Check -->|no| Login[Sign in]
+  Login --> Pay
+  Pay --> Done([Order placed])
