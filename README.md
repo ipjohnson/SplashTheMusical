@@ -1,6 +1,6 @@
 <img src="artwork/01-poster-classic.png" alt="Splash The Musical: a mermaid holding C# above the New York skyline. An AgentDriver original." width="480" />
 
-[![CI](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml)
+[![Main](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/SplashTheMusical)](https://www.nuget.org/packages/SplashTheMusical)
 
 **Mermaid diagrams in .NET, drawn the way mermaid.js draws them, with no browser, no Node and no JavaScript.**
