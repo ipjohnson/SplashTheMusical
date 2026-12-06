@@ -139,10 +139,10 @@ public class MermaidTests
 	[Test]
 	public void ParseThrowsWithTheDiagnostics()
 	{
-		var parse = () => Mermaid.Default.Parse("error");
+		var parse = () => Mermaid.Default.Parse("gitGraph\n  checkout nowhere\n");
 
 		parse.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
-			.Which.Message.Should().Be("STM does not support the error diagram yet.");
+			.Which.Message.Should().Be("Trying to checkout branch which is not yet created. (Help try using \"branch nowhere\")");
 	}
 
 	[Test]
