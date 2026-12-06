@@ -1,7 +1,8 @@
 # The parity ledger of git. corpus/ledger/README.md describes it.
-bug #44
+bug #552
 # In TB and BT a branch label's box is centred exactly 1 before its line, which is the rank tie of L3's order check.
-# mermaid.js's boxes carry float rounding that puts some of them past the tie, where STM's exact boxes stay on it.
+# Both SVGs give the label the same width, a rounding midpoint of the boxes files. Chromium's float rounding puts
+# mermaid.js's box just under it, past the tie, where STM's exact box stays on it.
 docs-gitgraph-019	L3
 e2e-git-nightly-check-20-should-render-a-simple-gitgraph-with-two-branches-and-merge-commit-vertical-branch	L3
 e2e-git-nightly-check-21-should-render-a-simple-gitgraph-with-three-branches-and-tagged-merge-commit-vertical-branch	L3
@@ -22,7 +23,8 @@ parser-gitgraph-003	L3
 parser-langium-gitgraph-025	L3
 by-design
 # mermaid.js gives a commit without an id seven random hexadecimal digits, and STM gives it digits that depend only on
-# its number, so the labels of those commits differ in width.
+# its number, so the labels of those commits differ in width. Drawn with mermaid.js's ids, these cases pass L3. #553
+# would give the comparison those ids.
 docs-gitgraph-001	L3
 docs-gitgraph-006	L3
 docs-gitgraph-011	L3
