@@ -480,7 +480,11 @@ public sealed partial class Mermaid : IMermaid
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
-	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch)
+	/// <param name="layers">
+	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, what records the animated
+	/// elements. The render is then in the attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>.
+	/// </param>
+	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -492,7 +496,8 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var look = LookFor(options);
-		ReportAnimation(document, options?.Animation ?? _options.Animation, options?.Diagnostics);
+		var animationOptions = options?.Animation ?? _options.Animation;
+		ReportAnimation(document, animationOptions, options?.Diagnostics);
 		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{
@@ -515,8 +520,19 @@ public sealed partial class Mermaid : IMermaid
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch, look.Options.CompactOutput);
-		WriteStart(svg, document, layout, id, styles, MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules));
+		var svgOutput = options?.Output ?? _options.Output;
+		if (layers is not null && !svgOutput.PresentationAttributes)
+		{
+			svgOutput = SvgOutput.Attributes;
+		}
+
+		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && layers is null, layers);
+		var animation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { } model && module is IAnimatedRenderer animated
+			? AnimationStylesheet.Build(model, ScopeOf(module, document), element => animated.Target(layout, context, element), id, animationOptions.Autoplay)
+			: null;
+		context.Animation = animation;
+		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
+		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation?.Metadata);
 		checkpoint.Check();
 		module.Render(document, layout, svg, context);
 		checkpoint.Check();
@@ -532,9 +548,10 @@ public sealed partial class Mermaid : IMermaid
 	/// <summary>
 	/// Writes the root <c>svg</c> start tag with its accessibility title and description, the stylesheet and the empty
 	/// <c>g</c> mermaid.js writes before the diagram. The stylesheet is the shared rules of <paramref name="styles"/>, then
-	/// <paramref name="own"/>. The module's render follows, then the root's end.
+	/// <paramref name="own"/>. <paramref name="metadata"/> is the JSON of an animation's <c>metadata</c> element, which
+	/// follows the stylesheet. The module's render follows, then the root's end.
 	/// </summary>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own)
+	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, string? metadata = null)
 	{
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
@@ -564,6 +581,14 @@ public sealed partial class Mermaid : IMermaid
 		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
 		WriteTextElement(svg, "desc", "chart-desc-" + id, document.AccessibilityDescription);
 		svg.WriteStyle(styles, own);
+		if (metadata is not null)
+		{
+			svg.StartElement("metadata");
+			svg.WriteAttribute("class", AnimationStylesheet.MetadataClass);
+			svg.WriteText(metadata);
+			svg.EndElement();
+		}
+
 		svg.StartElement("g");
 		svg.EndElement();
 	}
