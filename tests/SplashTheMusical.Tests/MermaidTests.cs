@@ -139,10 +139,10 @@ public class MermaidTests
 	[Test]
 	public void ParseThrowsWithTheDiagnostics()
 	{
-		var parse = () => Mermaid.Default.Parse("railroad-beta\ntitle a");
+		var parse = () => Mermaid.Default.Parse("railroad-abnf-beta\na = \"x\"");
 
 		parse.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
-			.Which.Message.Should().Be("STM does not support the railroad diagram yet.");
+			.Which.Message.Should().Be("STM does not support the railroadAbnf diagram yet.");
 	}
 
 	[Test]
