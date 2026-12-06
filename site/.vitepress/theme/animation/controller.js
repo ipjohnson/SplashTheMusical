@@ -17,8 +17,10 @@
  * @typedef {object} AnimationMetadata
  * @property {1} version
  * @property {number} duration The cycle's length in seconds.
- * @property {boolean} loop Whether the cycle repeats after Play.
+ * @property {boolean} autoplay Whether the diagram plays when it is shown.
+ * @property {boolean} loop Whether the cycle repeats from `intro` after `hold`.
  * @property {number} hold The seconds the final state stays before a loop repeats.
+ * @property {number} intro The end of the steps that play once, before the ones a loop repeats, or 0.
  * @property {AnimationStep[]} steps At least one, in time order, without gaps.
  * @property {Record<string, string>} names The label of each id a step's `from` or `to` names.
  */
@@ -27,6 +29,7 @@
  * @typedef {object} ControllerOptions
  * @property {boolean} [reducedMotion] Whether to step without motion. Left out, the controller follows the
  *   `prefers-reduced-motion: reduce` media query.
+ * @property {boolean} [autoplay] Whether to play when the controller attaches. Left out, the metadata's `autoplay`.
  */
 
 /**
@@ -79,11 +82,14 @@ export function readAnimationMetadata(svg) {
 		return null
 	}
 	if (value?.version !== 1 || !(value.duration > 0) || !Array.isArray(value.steps) || value.steps.length === 0) return null
+	const intro = typeof value.intro === 'number' && value.intro > 0 && value.intro < value.duration ? value.intro : 0
 	return {
 		version: 1,
 		duration: value.duration,
+		autoplay: value.autoplay === true,
 		loop: value.loop === true,
 		hold: typeof value.hold === 'number' && value.hold > 0 ? value.hold : 0,
+		intro,
 		steps: value.steps,
 		names: value.names ?? {},
 	}
@@ -130,10 +136,12 @@ export function animationsOf(svg) {
 const delayOf = (/** @type {PlayableAnimation} */ animation) => animation.effect?.getTiming().delay ?? 0
 
 /**
- * Drives the animation of one SVG of STM's stylesheet output. It starts paused at the final state. Play runs the cycle
- * from its start, or from where Pause left it, and repeats it after `hold` only when `loop` is true. Next and previous
- * seek to the end of the next or the previous step and pause. With reduced motion, Play jumps from step end to step
- * end, holding each step for its duration, and nothing moves.
+ * Drives the animation of one SVG of STM's stylesheet output. It plays from the start when it attaches when the
+ * metadata's `autoplay` or the options ask, and otherwise starts paused at the final state. Play runs the cycle from
+ * its start, or from where Pause left it. When `loop` is true, the final state stays for `hold`, and the cycle plays
+ * again from `intro`, so the steps before it play once. Next and previous seek to the end of the next or the previous
+ * step and pause. With reduced motion, Play jumps from step end to step end, holding each step for its duration, and
+ * loops the same way, and nothing moves.
  *
  * It dispatches `stepchange` when the current step changes, `playstatechange` when it starts or stops playing, and
  * `change` after either or any other member of {@link AnimationState} changes. Each event's `detail` is the state.
@@ -185,6 +193,7 @@ export class AnimationController extends EventTarget {
 		this.#time = metadata.duration
 		this.#frame(metadata.duration)
 		this.#state = this.#snapshot()
+		if (options.autoplay ?? metadata.autoplay) this.play()
 	}
 
 	/** @returns {AnimationMetadata} */
@@ -426,17 +435,18 @@ export class AnimationController extends EventTarget {
 		}, (step.end - step.begin) * 1000)
 	}
 
-	// The cycle reached its end while playing: it waits `hold` and starts again when it loops, and stops otherwise.
+	// The cycle reached its end while playing: it waits `hold` and starts again from `intro` when it loops, and stops
+	// otherwise.
 	#finish() {
 		clearTimeout(this.#timer)
-		const duration = this.#metadata.duration
+		const { duration, intro, steps } = this.#metadata
 		this.#time = duration
 		if (this.#metadata.loop) {
 			this.#update()
 			this.#timer = setTimeout(() => {
 				if (!this.#playing) return
-				if (this.#reduced) this.#showStep(0)
-				else this.#run(0)
+				if (this.#reduced) this.#showStep(Math.max(0, steps.findIndex(s => s.begin >= intro - epsilon)))
+				else this.#run(intro)
 				this.#update()
 			}, this.#metadata.hold * 1000)
 			return
