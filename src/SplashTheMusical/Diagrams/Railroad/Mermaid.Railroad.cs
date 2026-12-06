@@ -9,5 +9,7 @@ public sealed partial class Mermaid
 	{
 		modules.Add(new RailroadModule(RailroadNotation.Railroad));
 		modules.Add(new RailroadModule(RailroadNotation.Ebnf));
+		modules.Add(new RailroadModule(RailroadNotation.Abnf));
+		modules.Add(new RailroadModule(RailroadNotation.Peg));
 	}
 }

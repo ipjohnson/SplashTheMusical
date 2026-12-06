@@ -1,5 +1,7 @@
 // Upstream grammar: packages/parser/src/language/railroad/railroad.langium
 // Upstream grammar: packages/parser/src/language/railroad-ebnf/railroad-ebnf.langium
+// Upstream grammar: packages/parser/src/language/railroad-abnf/railroad-abnf.langium
+// Upstream grammar: packages/parser/src/language/railroad-peg/railroad-peg.langium
 using System.Globalization;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
@@ -8,8 +10,9 @@ using Kind = SplashTheMusical.Diagrams.Railroad.RailroadTokenKind;
 namespace SplashTheMusical.Diagrams.Railroad;
 
 /// <summary>
-/// The parsers of <c>railroad.langium</c> and <c>railroad-ebnf.langium</c> at mermaid 12.3.0, over the tokens of
-/// <see cref="RailroadLexer"/>, with the transforms of <c>railroadParser.ts</c> and <c>ebnfParser.ts</c>:
+/// The parsers of <c>railroad.langium</c>, <c>railroad-ebnf.langium</c>, <c>railroad-abnf.langium</c> and
+/// <c>railroad-peg.langium</c> at mermaid 12.3.0, over the tokens of <see cref="RailroadLexer"/>, with the transforms of
+/// <c>railroadParser.ts</c>, <c>ebnfParser.ts</c>, <c>abnfParser.ts</c> and <c>pegParser.ts</c>:
 /// <code>
 /// entry Railroad: 'railroad-beta' ((title=TITLE | accTitle=ACC_TITLE | accDescr=ACC_DESCR))* rules+=RailroadRule*;
 /// RailroadRule: name=RR_ID '=' definition=RailroadExpression ';';
@@ -24,9 +27,26 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// EbnfTerm: base=EbnfPrimary postfixes+=EbnfPostfix*;
 /// EbnfPrimary: EBNF_STRING | EBNF_SPECIAL_SEQUENCE | EBNF_ID | '(' EbnfChoice ')' | '[' EbnfChoice ']' | '{' EbnfChoice '}';
 /// EbnfPostfix: '?' | '*' | '+' | '-' except=EbnfPrimary;
+///
+/// entry RailroadAbnf: 'railroad-abnf-beta' ((title=TITLE | accTitle=ACC_TITLE | accDescr=ACC_DESCR))* rules+=AbnfRule*;
+/// AbnfRule: name=ABNF_RULENAME '=' definition=AbnfAlternation ';';
+/// AbnfAlternation: alternatives+=AbnfConcatenation ('/' alternatives+=AbnfConcatenation)*;
+/// AbnfConcatenation: elements+=AbnfElement+;
+/// AbnfElement: (repeat=ABNF_REPEAT | repeat=ABNF_EXACT_REPEAT)? primary=AbnfPrimary;
+/// AbnfPrimary: ABNF_STRING | ABNF_NUMVAL | ABNF_RULENAME | '(' AbnfAlternation ')' | '[' AbnfAlternation ']';
+///
+/// entry RailroadPeg: 'railroad-peg-beta' ((title=TITLE | accTitle=ACC_TITLE | accDescr=ACC_DESCR))* rules+=PegRule*;
+/// PegRule: name=PEG_ID '&lt;-' definition=PegOrderedChoice ';';
+/// PegOrderedChoice: alternatives+=PegSequence ('/' alternatives+=PegSequence)*;
+/// PegSequence: elements+=PegPrefix+;
+/// PegPrefix: (operator='&amp;' | operator='!')? suffix=PegSuffix;
+/// PegSuffix: primary=PegPrimary (operator='?' | operator='*' | operator='+')?;
+/// PegPrimary: PEG_STRING | PEG_ID | '(' PegOrderedChoice ')' | '.';
 /// </code>
 /// A repeated assignment keeps the last value. A sequence or choice of one expression is that expression, a group is
-/// what it holds, and each postfix wraps the term so far, as the transforms do. The text is prepared as mermaid.js
+/// what it holds, and each postfix wraps the term so far, as the transforms do. ABNF's <c>n*m</c> and <c>n</c> read
+/// their counts as <c>parseInt</c> does, and a count of 0 to 1 is an optional expression. ABNF reads a string and a
+/// quoted title without escapes, and a number value as a terminal of its text. The text is prepared as mermaid.js
 /// prepares every diagram's, by <see cref="FlowchartText.Prepare"/>, and the whole of it is lexed first. mermaid.js
 /// refuses the parse on any lexer or parser error.
 /// </summary>
@@ -156,7 +176,7 @@ internal ref struct RailroadParser
 				if (RailroadText.IsQuoted(title))
 				{
 					_converted.Truncate(0);
-					RailroadText.Unescape(title, ref _converted);
+					RailroadText.Unquote(title, _document.Notation, ref _converted);
 					title = _converted.AsSpan();
 				}
 
@@ -168,18 +188,34 @@ internal ref struct RailroadParser
 	private bool ParseRule()
 	{
 		var name = Take();
-		if (Peek is Kind.Equals or Kind.DefinedAs)
+		var notation = _document.Notation;
+		var defined = notation switch
+		{
+			RailroadNotation.Ebnf => Peek is Kind.Equals or Kind.DefinedAs,
+			RailroadNotation.Peg => Peek == Kind.Arrow,
+			_ => Peek == Kind.Equals,
+		};
+		if (defined)
 		{
 			_ = Take();
 		}
 		else
 		{
-			return Fail(_document.Notation == RailroadNotation.Ebnf
-				? "Expecting: one of these possible Token sequences:\n  1. [=]\n  2. [::=]\nbut found:"
-				: "Expecting token of type '=' but found");
+			return Fail(notation switch
+			{
+				RailroadNotation.Ebnf => "Expecting: one of these possible Token sequences:\n  1. [=]\n  2. [::=]\nbut found:",
+				RailroadNotation.Peg => "Expecting token of type '<-' but found",
+				_ => "Expecting token of type '=' but found",
+			});
 		}
 
-		var definition = _document.Notation == RailroadNotation.Ebnf ? ParseChoice(1) : ParseExpression(1);
+		var definition = notation switch
+		{
+			RailroadNotation.Ebnf => ParseChoice(1),
+			RailroadNotation.Abnf => ParseAbnfAlternation(1),
+			RailroadNotation.Peg => ParsePegChoice(1),
+			_ => ParseExpression(1),
+		};
 		if (definition is null)
 		{
 			return false;
@@ -396,6 +432,223 @@ internal ref struct RailroadParser
 
 	private static bool StartsPrimary(Kind kind) =>
 		kind is Kind.String or Kind.SpecialSequence or Kind.Id or Kind.OpenParen or Kind.OpenBracket or Kind.OpenBrace;
+
+	/// <summary><c>AbnfAlternation</c>, with <c>transformAlternation</c>.</summary>
+	private RailroadExpression? ParseAbnfAlternation(int depth)
+	{
+		_guard.Depth(depth, _cursor);
+		var start = _stack.Count;
+		while (true)
+		{
+			if (ParseAbnfConcatenation(depth) is not { } alternative)
+			{
+				return null;
+			}
+
+			_stack.Add(alternative);
+			if (Peek != Kind.Slash)
+			{
+				return Choice(start);
+			}
+
+			_ = Take();
+		}
+	}
+
+	/// <summary><c>AbnfConcatenation</c>, with <c>transformConcatenation</c>.</summary>
+	private RailroadExpression? ParseAbnfConcatenation(int depth)
+	{
+		var start = _stack.Count;
+		do
+		{
+			if (ParseAbnfElement(depth) is not { } element)
+			{
+				return null;
+			}
+
+			_stack.Add(element);
+		}
+		while (Peek is Kind.Repeat or Kind.ExactRepeat or Kind.String or Kind.NumVal or Kind.Id or Kind.OpenParen or Kind.OpenBracket);
+
+		return Sequence(start);
+	}
+
+	/// <summary>
+	/// <c>AbnfElement</c>, with <c>transformElement</c> and <c>parseRepeat</c>: <c>n*m</c> repeats from n, or 0, to m,
+	/// or without bound, <c>n</c> exactly n times, and 0 to 1 times is an optional expression.
+	/// </summary>
+	private RailroadExpression? ParseAbnfElement(int depth)
+	{
+		int? min = null;
+		int? max = null;
+		if (Peek is Kind.Repeat or Kind.ExactRepeat)
+		{
+			var token = Take();
+			var repeat = _text.Slice(token.Start, token.Length);
+			var star = repeat.IndexOf('*');
+			if (star < 0)
+			{
+				min = max = Count(repeat);
+			}
+			else
+			{
+				min = Count(repeat[..star]);
+				max = star + 1 < repeat.Length ? Count(repeat[(star + 1)..]) : null;
+			}
+		}
+
+		if (ParseAbnfPrimary(depth) is not { } inner)
+		{
+			return null;
+		}
+
+		if (min is not { } least)
+		{
+			return inner;
+		}
+
+		_guard.Elements(++_elements, _cursor);
+		return least == 0 && max == 1
+			? new RailroadOptional { Element = inner }
+			: new RailroadRepetition { Element = inner, Min = least, Max = max };
+	}
+
+	/// <summary><c>parseInt</c> of a run of digits, with an empty run as 0 and a count past <see cref="int.MaxValue"/> as it.</summary>
+	private static int Count(ReadOnlySpan<char> digits)
+	{
+		var count = 0L;
+		foreach (var digit in digits)
+		{
+			count = Math.Min(count * 10 + (digit - '0'), int.MaxValue);
+		}
+
+		return (int)count;
+	}
+
+	/// <summary><c>AbnfPrimary</c>, with <c>transformPrimary</c>.</summary>
+	private RailroadExpression? ParseAbnfPrimary(int depth)
+	{
+		_guard.Elements(++_elements, _cursor);
+		var token = Current;
+		switch (token.Kind)
+		{
+			case Kind.String:
+				_ = Take();
+				return new RailroadTerminal { Value = Store(_text.Slice(token.Start + 1, token.Length - 2)) };
+			case Kind.NumVal:
+				_ = Take();
+				return new RailroadTerminal { Value = Store(_text.Slice(token.Start, token.Length)) };
+			case Kind.Id:
+				_ = Take();
+				return new RailroadNonterminal { Name = Store(_text.Slice(token.Start, token.Length)) };
+			case Kind.OpenParen:
+				_ = Take();
+				var group = ParseAbnfAlternation(depth + 1);
+				return group is not null && Expect(Kind.CloseParen, ")") ? group : null;
+			case Kind.OpenBracket:
+				_ = Take();
+				var optional = ParseAbnfAlternation(depth + 1);
+				return optional is not null && Expect(Kind.CloseBracket, "]") ? new RailroadOptional { Element = optional } : null;
+			default:
+				return FailWith("Expecting: one of these possible Token sequences:\n  1. [ABNF_STRING]\n  2. [ABNF_NUMVAL]\n  3. [ABNF_RULENAME]\n  4. [(]\n  5. [[]\nbut found:");
+		}
+	}
+
+	/// <summary><c>PegOrderedChoice</c>, with <c>transformOrderedChoice</c>.</summary>
+	private RailroadExpression? ParsePegChoice(int depth)
+	{
+		_guard.Depth(depth, _cursor);
+		var start = _stack.Count;
+		while (true)
+		{
+			if (ParsePegSequence(depth) is not { } alternative)
+			{
+				return null;
+			}
+
+			_stack.Add(alternative);
+			if (Peek != Kind.Slash)
+			{
+				return Choice(start);
+			}
+
+			_ = Take();
+		}
+	}
+
+	/// <summary><c>PegSequence</c>, with <c>transformSequence</c>.</summary>
+	private RailroadExpression? ParsePegSequence(int depth)
+	{
+		var start = _stack.Count;
+		do
+		{
+			if (ParsePegPrefix(depth) is not { } element)
+			{
+				return null;
+			}
+
+			_stack.Add(element);
+		}
+		while (Peek is Kind.Ampersand or Kind.Bang or Kind.String or Kind.Id or Kind.OpenParen or Kind.Dot);
+
+		return Sequence(start);
+	}
+
+	/// <summary><c>PegPrefix</c> and <c>PegSuffix</c>, with <c>transformPrefix</c> and <c>transformSuffix</c>.</summary>
+	private RailroadExpression? ParsePegPrefix(int depth)
+	{
+		var prefix = Peek is Kind.Ampersand or Kind.Bang ? Take().Kind : (Kind?)null;
+		if (ParsePegPrimary(depth) is not { } term)
+		{
+			return null;
+		}
+
+		switch (Peek)
+		{
+			case Kind.Question:
+				_ = Take();
+				term = new RailroadOptional { Element = term };
+				_guard.Elements(++_elements, _cursor);
+				break;
+			case Kind.Star or Kind.Plus:
+				term = new RailroadRepetition { Element = term, Min = Take().Kind == Kind.Plus ? 1 : 0 };
+				_guard.Elements(++_elements, _cursor);
+				break;
+		}
+
+		if (prefix is not { } op)
+		{
+			return term;
+		}
+
+		_guard.Elements(++_elements, _cursor);
+		return new RailroadLookahead { Element = term, Negative = op == Kind.Bang };
+	}
+
+	/// <summary><c>PegPrimary</c>, with <c>transformPrimary</c>: <c>.</c> is the special node <c>.</c>.</summary>
+	private RailroadExpression? ParsePegPrimary(int depth)
+	{
+		_guard.Elements(++_elements, _cursor);
+		var token = Current;
+		switch (token.Kind)
+		{
+			case Kind.String:
+				_ = Take();
+				return new RailroadTerminal { Value = StringValue(token) };
+			case Kind.Id:
+				_ = Take();
+				return new RailroadNonterminal { Name = Store(_text.Slice(token.Start, token.Length)) };
+			case Kind.OpenParen:
+				_ = Take();
+				var group = ParsePegChoice(depth + 1);
+				return group is not null && Expect(Kind.CloseParen, ")") ? group : null;
+			case Kind.Dot:
+				_ = Take();
+				return new RailroadSpecial { Text = "." };
+			default:
+				return FailWith("Expecting: one of these possible Token sequences:\n  1. [PEG_STRING]\n  2. [PEG_ID]\n  3. [(]\n  4. [.]\nbut found:");
+		}
+	}
 
 	/// <summary>The expression on the stack from <paramref name="start"/>, or a sequence of them, taken off the stack.</summary>
 	private RailroadExpression Sequence(int start)

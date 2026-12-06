@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb6c0d641602e40c
+accept	no
+# error Parsing failed: Lexer error on line 2, column 3: unexpected character: ->_<- at offset: 21, skipped 1 characters. Parse error on line 2, column 4: Expecting token of type '=' but found `rule`.

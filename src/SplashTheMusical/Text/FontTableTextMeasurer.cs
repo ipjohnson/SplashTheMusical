@@ -19,10 +19,10 @@ public sealed class FontTableTextMeasurer : ITextMeasurer, ITextInkMeasurer
 	// Each face's table for printable ASCII, made on first use.
 	private readonly AsciiWidths?[] _ascii = new AsciiWidths?[FontTables.FamilyCount * 4];
 
-	// The font-family lists Measure read last, each with its family, so that a render that measures in a few fonts reads
-	// each list once. A new list takes the slots in turn.
-	private readonly FamilyChoice?[] _families = new FamilyChoice?[4];
-	private int _nextFamily;
+	// The first font-family lists Measure read, each with its family, so that a render that measures in a few fonts reads
+	// each list once. A list that finds every slot taken is read again on each call, which allocates nothing. No slot is
+	// evicted, so the bytes a call allocates do not depend on the fonts other threads measure in.
+	private readonly FamilyChoice?[] _families = new FamilyChoice?[8];
 
 	public TextMetrics Measure(ReadOnlySpan<char> text, in FontSpec font)
 	{
@@ -157,9 +157,17 @@ public sealed class FontTableTextMeasurer : ITextMeasurer, ITextInkMeasurer
 			}
 		}
 
-		var choice = new FamilyChoice(families, Family(families));
-		Volatile.Write(ref _families[(uint)Interlocked.Increment(ref _nextFamily) % (uint)_families.Length], choice);
-		return choice.Family;
+		var family = Family(families);
+		for (var i = 0; i < _families.Length; i++)
+		{
+			if (Volatile.Read(ref _families[i]) is null)
+			{
+				Interlocked.CompareExchange(ref _families[i], new FamilyChoice(families, family), null);
+				break;
+			}
+		}
+
+		return family;
 	}
 
 	private sealed record FamilyChoice(string Families, int Family);
