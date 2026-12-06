@@ -1,0 +1,588 @@
+using System.Text.Json;
+
+namespace SplashTheMusical.Tests.Animations;
+
+/// <summary>
+/// The rules of docs/animation/manifest.schema.json, checked by hand: the required members, their types and bounds, no
+/// member the schema does not name, and the file or bundle form throughout. It also checks what the schema says in words:
+/// the steps run from 0 to the duration without gaps, and every track names a layer.
+/// </summary>
+internal static class ManifestRules
+{
+	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"];
+	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"];
+	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
+	private static readonly string[] Layer = ["id", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
+	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "dot", "highlight"];
+
+	/// <summary>Each rule <paramref name="manifest"/> breaks, with its place.</summary>
+	public static List<string> Problems(string manifest, bool bundle)
+	{
+		using var json = JsonDocument.Parse(manifest);
+		var problems = new List<string>();
+		Check(json.RootElement, bundle, problems);
+		return problems;
+	}
+
+	private static void Check(JsonElement root, bool bundle, List<string> problems)
+	{
+		if (!Object(root, "$", Top, TopRequired, problems))
+		{
+			return;
+		}
+
+		var file = bundle ? "svgText" : "svg";
+		var other = bundle ? "svg" : "svgText";
+		Required(root, "$", file, problems);
+		Absent(root, "$", other, problems);
+		NonEmptyString(root.GetProperty(file), "$." + file, problems);
+		if (root.GetProperty("version") is not { ValueKind: JsonValueKind.Number } version || version.GetDouble() != 1)
+		{
+			problems.Add("$.version is not 1");
+		}
+
+		var viewBox = root.GetProperty("viewBox");
+		if (Numbers(viewBox, "$.viewBox", 4, problems) && (viewBox[2].GetDouble() < 0 || viewBox[3].GetDouble() < 0))
+		{
+			problems.Add("$.viewBox has a negative size");
+		}
+
+		var duration = Number(root.GetProperty("duration"), "$.duration", problems);
+		if (duration is <= 0)
+		{
+			problems.Add("$.duration is not above 0");
+		}
+
+		Boolean(root.GetProperty("loop"), "$.loop", problems);
+		Seconds(root.GetProperty("hold"), "$.hold", problems);
+		CheckSteps(root.GetProperty("steps"), duration, problems);
+		var names = root.GetProperty("names");
+		if (names.ValueKind != JsonValueKind.Object)
+		{
+			problems.Add("$.names is not an object");
+		}
+		else
+		{
+			foreach (var name in names.EnumerateObject())
+			{
+				if (name.Value.ValueKind != JsonValueKind.String)
+				{
+					problems.Add($"$.names.{name.Name} is not a string");
+				}
+			}
+		}
+
+		// An animated element's id repeats on each of its layers, a static:<n> id counts from 0, and an id's painter
+		// members are on one layer.
+		var layers = new HashSet<string>(StringComparer.Ordinal);
+		var painted = new HashSet<string>(StringComparer.Ordinal);
+		var statics = 0;
+		var layerArray = root.GetProperty("layers");
+		if (Array(layerArray, "$.layers", problems))
+		{
+			var i = 0;
+			foreach (var layer in layerArray.EnumerateArray())
+			{
+				var place = $"$.layers[{i++}]";
+				if (CheckLayer(layer, place, file, other, problems) is not { } id)
+				{
+					continue;
+				}
+
+				layers.Add(id);
+				var painter = layer.EnumerateObject().Any(p => p.Name is "path" or "fill" or "stroke" or "strokeWidth" or "dash" or "center");
+				if (id.StartsWith("static:", StringComparison.Ordinal))
+				{
+					if (id != $"static:{statics++}")
+					{
+						problems.Add($"{place}.id '{id}' is not static:{statics - 1}");
+					}
+
+					if (painter)
+					{
+						problems.Add($"{place} is static and carries a painter's member");
+					}
+				}
+				else if (painter && !painted.Add(id))
+				{
+					problems.Add($"{place} carries a painter's member that an earlier layer of '{id}' carries");
+				}
+			}
+		}
+
+		var tracks = root.GetProperty("tracks");
+		if (Array(tracks, "$.tracks", problems))
+		{
+			var i = 0;
+			foreach (var track in tracks.EnumerateArray())
+			{
+				var place = $"$.tracks[{i++}]";
+				CheckTrack(track, place, layers, problems);
+				if (track.TryGetProperty("layer", out var name) && name.GetString() is { } layer && layer.StartsWith("static:", StringComparison.Ordinal))
+				{
+					problems.Add($"{place} animates the static layer '{layer}'");
+				}
+			}
+		}
+	}
+
+	private static void CheckSteps(JsonElement steps, double? duration, List<string> problems)
+	{
+		if (!Array(steps, "$.steps", problems))
+		{
+			return;
+		}
+
+		if (steps.GetArrayLength() == 0)
+		{
+			problems.Add("$.steps is empty");
+			return;
+		}
+
+		double? previous = 0;
+		var i = 0;
+		foreach (var step in steps.EnumerateArray())
+		{
+			var place = $"$.steps[{i++}]";
+			if (!Object(step, place, Step, Step, problems))
+			{
+				previous = null;
+				continue;
+			}
+
+			var begin = Seconds(step.GetProperty("begin"), place + ".begin", problems);
+			var end = Seconds(step.GetProperty("end"), place + ".end", problems);
+			if (step.GetProperty("label").ValueKind != JsonValueKind.String)
+			{
+				problems.Add(place + ".label is not a string");
+			}
+
+			foreach (var end2 in (string[])["from", "to"])
+			{
+				if (step.GetProperty(end2).ValueKind is not (JsonValueKind.String or JsonValueKind.Null))
+				{
+					problems.Add($"{place}.{end2} is neither a string nor null");
+				}
+			}
+
+			if (previous is { } p && begin is { } b && b != p)
+			{
+				problems.Add($"{place} begins at {b}, not where the step before it ends, {p}");
+			}
+
+			if (begin is { } from && end is { } to && to < from)
+			{
+				problems.Add($"{place} ends before it begins");
+			}
+
+			previous = end;
+		}
+
+		if (previous is { } last && duration is { } d && last != d)
+		{
+			problems.Add($"the last step ends at {last}, not at the duration, {d}");
+		}
+	}
+
+	private static string? CheckLayer(JsonElement layer, string place, string file, string other, List<string> problems)
+	{
+		if (!Object(layer, place, Layer, ["id"], problems))
+		{
+			return null;
+		}
+
+		Required(layer, place, file, problems);
+		Absent(layer, place, other, problems);
+		if (layer.TryGetProperty(file, out var svg))
+		{
+			NonEmptyString(svg, $"{place}.{file}", problems);
+		}
+
+		var id = layer.GetProperty("id");
+		NonEmptyString(id, place + ".id", problems);
+		if (layer.TryGetProperty("path", out var path))
+		{
+			NonEmptyString(path, place + ".path", problems);
+		}
+
+		foreach (var paint in (string[])["fill", "stroke"])
+		{
+			if (layer.TryGetProperty(paint, out var color))
+			{
+				Color(color, $"{place}.{paint}", problems);
+			}
+		}
+
+		if (layer.TryGetProperty("strokeWidth", out var width) && Number(width, place + ".strokeWidth", problems) is < 0)
+		{
+			problems.Add(place + ".strokeWidth is negative");
+		}
+
+		if (layer.TryGetProperty("dash", out var dash))
+		{
+			Dash(dash, place + ".dash", problems);
+		}
+
+		if (layer.TryGetProperty("center", out var center))
+		{
+			Numbers(center, place + ".center", 2, problems);
+		}
+
+		return id.ValueKind == JsonValueKind.String ? id.GetString() : null;
+	}
+
+	private static void CheckTrack(JsonElement track, string place, HashSet<string> layers, List<string> problems)
+	{
+		if (track.ValueKind != JsonValueKind.Object || !track.TryGetProperty("property", out var propertyValue) || propertyValue.ValueKind != JsonValueKind.String)
+		{
+			problems.Add(place + " is not an object with a property");
+			return;
+		}
+
+		var property = propertyValue.GetString();
+		if (property == "travel")
+		{
+			if (!Object(track, place, Travel, ["layer", "property", "begin", "dur", "ease"], problems))
+			{
+				return;
+			}
+
+			Seconds(track.GetProperty("begin"), place + ".begin", problems);
+			if (Number(track.GetProperty("dur"), place + ".dur", problems) is <= 0)
+			{
+				problems.Add(place + ".dur is not above 0");
+			}
+
+			Ease(track.GetProperty("ease"), place + ".ease", problems);
+			var dot = track.TryGetProperty("dot", out var dotValue);
+			var highlight = track.TryGetProperty("highlight", out var highlightValue);
+			if (!dot && !highlight)
+			{
+				problems.Add(place + " has neither a dot nor a highlight");
+			}
+
+			if (dot && Object(dotValue, place + ".dot", ["r", "fill"], ["r", "fill"], problems))
+			{
+				if (Number(dotValue.GetProperty("r"), place + ".dot.r", problems) is <= 0)
+				{
+					problems.Add(place + ".dot.r is not above 0");
+				}
+
+				Color(dotValue.GetProperty("fill"), place + ".dot.fill", problems);
+			}
+
+			if (highlight && Object(highlightValue, place + ".highlight", ["width", "opacity", "until"], ["width", "opacity", "until"], problems))
+			{
+				if (Number(highlightValue.GetProperty("width"), place + ".highlight.width", problems) is <= 0)
+				{
+					problems.Add(place + ".highlight.width is not above 0");
+				}
+
+				if (Number(highlightValue.GetProperty("opacity"), place + ".highlight.opacity", problems) is < 0 or > 1)
+				{
+					problems.Add(place + ".highlight.opacity is not from 0 to 1");
+				}
+
+				Seconds(highlightValue.GetProperty("until"), place + ".highlight.until", problems);
+			}
+		}
+		else
+		{
+			if (property is not ("opacity" or "translate" or "scale" or "fill" or "stroke" or "stroke-width" or "dash"))
+			{
+				problems.Add($"{place}.property '{property}' is not a property of the schema");
+				return;
+			}
+
+			if (!Object(track, place, ["layer", "property", "keys"], ["layer", "property", "keys"], problems))
+			{
+				return;
+			}
+
+			var keys = track.GetProperty("keys");
+			if (!Array(keys, place + ".keys", problems) || keys.GetArrayLength() == 0)
+			{
+				problems.Add(place + ".keys is not a list of at least one key");
+				return;
+			}
+
+			var i = 0;
+			double? previous = null;
+			foreach (var key in keys.EnumerateArray())
+			{
+				var keyPlace = $"{place}.keys[{i}]";
+				string[] names = i == 0 ? ["t", "v"] : ["t", "v", "ease"];
+				i++;
+				if (!Object(key, keyPlace, names, names, problems))
+				{
+					continue;
+				}
+
+				var t = Seconds(key.GetProperty("t"), keyPlace + ".t", problems);
+				if (previous is { } p && t is { } at && at < p)
+				{
+					problems.Add(keyPlace + ".t is before the key before it");
+				}
+
+				previous = t;
+				if (key.TryGetProperty("ease", out var ease))
+				{
+					Ease(ease, keyPlace + ".ease", problems);
+				}
+
+				Value(key.GetProperty("v"), property, keyPlace + ".v", problems);
+			}
+		}
+
+		if (track.GetProperty("layer") is var layer && (layer.ValueKind != JsonValueKind.String || !layers.Contains(layer.GetString()!)))
+		{
+			problems.Add($"{place}.layer names no layer");
+		}
+	}
+
+	private static void Value(JsonElement value, string property, string place, List<string> problems)
+	{
+		switch (property)
+		{
+			case "opacity":
+				if (Number(value, place, problems) is < 0 or > 1)
+				{
+					problems.Add(place + " is not from 0 to 1");
+				}
+
+				break;
+			case "scale":
+			case "stroke-width":
+				if (Number(value, place, problems) is < 0)
+				{
+					problems.Add(place + " is negative");
+				}
+
+				break;
+			case "translate":
+				Numbers(value, place, 2, problems);
+				break;
+			case "fill":
+			case "stroke":
+				Color(value, place, problems);
+				break;
+			default:
+				Dash(value, place, problems);
+				break;
+		}
+	}
+
+	private static void Dash(JsonElement dash, string place, List<string> problems)
+	{
+		if (!Object(dash, place, ["pattern", "offset"], ["pattern", "offset"], problems))
+		{
+			return;
+		}
+
+		var pattern = dash.GetProperty("pattern");
+		if (!Array(pattern, place + ".pattern", problems) || pattern.GetArrayLength() == 0)
+		{
+			problems.Add(place + ".pattern is not a list of at least one length");
+		}
+		else
+		{
+			foreach (var length in pattern.EnumerateArray())
+			{
+				if (Number(length, place + ".pattern", problems) is < 0)
+				{
+					problems.Add(place + ".pattern has a negative length");
+				}
+			}
+		}
+
+		Number(dash.GetProperty("offset"), place + ".offset", problems);
+	}
+
+	private static void Ease(JsonElement ease, string place, List<string> problems)
+	{
+		if (Numbers(ease, place, 4, problems) && (ease[0].GetDouble() is < 0 or > 1 || ease[2].GetDouble() is < 0 or > 1))
+		{
+			problems.Add(place + " has an x outside 0 to 1");
+		}
+	}
+
+	private static void Color(JsonElement color, string place, List<string> problems)
+	{
+		var text = color.ValueKind == JsonValueKind.String ? color.GetString()! : "";
+		var hex = text.Length is 7 or 9 && text[0] == '#' && text.AsSpan(1).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0;
+		if (!hex)
+		{
+			problems.Add($"{place} '{text}' is not #rrggbb or #rrggbbaa");
+		}
+	}
+
+	private static bool Object(JsonElement value, string place, string[] allowed, string[] required, List<string> problems)
+	{
+		if (value.ValueKind != JsonValueKind.Object)
+		{
+			problems.Add(place + " is not an object");
+			return false;
+		}
+
+		foreach (var property in value.EnumerateObject())
+		{
+			if (!allowed.Contains(property.Name))
+			{
+				problems.Add($"{place} has the member '{property.Name}', which the schema does not name");
+			}
+		}
+
+		var complete = true;
+		foreach (var name in required)
+		{
+			complete &= Required(value, place, name, problems);
+		}
+
+		return complete;
+	}
+
+	private static bool Required(JsonElement value, string place, string name, List<string> problems)
+	{
+		if (value.TryGetProperty(name, out _))
+		{
+			return true;
+		}
+
+		problems.Add($"{place} has no '{name}'");
+		return false;
+	}
+
+	private static void Absent(JsonElement value, string place, string name, List<string> problems)
+	{
+		if (value.TryGetProperty(name, out _))
+		{
+			problems.Add($"{place} has '{name}', which its form does not take");
+		}
+	}
+
+	private static bool Array(JsonElement value, string place, List<string> problems)
+	{
+		if (value.ValueKind == JsonValueKind.Array)
+		{
+			return true;
+		}
+
+		problems.Add(place + " is not an array");
+		return false;
+	}
+
+	private static bool Numbers(JsonElement value, string place, int count, List<string> problems)
+	{
+		if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != count || value.EnumerateArray().Any(n => n.ValueKind != JsonValueKind.Number))
+		{
+			problems.Add($"{place} is not {count} numbers");
+			return false;
+		}
+
+		return true;
+	}
+
+	private static double? Number(JsonElement value, string place, List<string> problems)
+	{
+		if (value.ValueKind == JsonValueKind.Number)
+		{
+			return value.GetDouble();
+		}
+
+		problems.Add(place + " is not a number");
+		return null;
+	}
+
+	private static double? Seconds(JsonElement value, string place, List<string> problems)
+	{
+		var seconds = Number(value, place, problems);
+		if (seconds is < 0)
+		{
+			problems.Add(place + " is negative");
+		}
+
+		return seconds;
+	}
+
+	private static void Boolean(JsonElement value, string place, List<string> problems)
+	{
+		if (value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+		{
+			problems.Add(place + " is not a boolean");
+		}
+	}
+
+	private static void NonEmptyString(JsonElement value, string place, List<string> problems)
+	{
+		if (value.ValueKind != JsonValueKind.String || value.GetString()!.Length == 0)
+		{
+			problems.Add(place + " is not a non-empty string");
+		}
+	}
+
+	/// <summary>The places where two JSON documents differ as values: key order and whitespace do not count, array order does.</summary>
+	public static List<string> Differences(string expected, string actual)
+	{
+		using var left = JsonDocument.Parse(expected);
+		using var right = JsonDocument.Parse(actual);
+		var differences = new List<string>();
+		Compare(left.RootElement, right.RootElement, "$", differences);
+		return differences;
+	}
+
+	private static void Compare(JsonElement expected, JsonElement actual, string place, List<string> differences)
+	{
+		if (expected.ValueKind != actual.ValueKind)
+		{
+			differences.Add($"{place}: expected {expected.GetRawText()}, got {actual.GetRawText()}");
+			return;
+		}
+
+		switch (expected.ValueKind)
+		{
+			case JsonValueKind.Object:
+				var names = expected.EnumerateObject().Select(p => p.Name).Union(actual.EnumerateObject().Select(p => p.Name));
+				foreach (var name in names)
+				{
+					var inExpected = expected.TryGetProperty(name, out var e);
+					var inActual = actual.TryGetProperty(name, out var a);
+					if (inExpected && inActual)
+					{
+						Compare(e, a, $"{place}.{name}", differences);
+					}
+					else
+					{
+						differences.Add(inExpected ? $"{place}.{name} is missing" : $"{place}.{name} is not expected: {a.GetRawText()}");
+					}
+				}
+
+				break;
+			case JsonValueKind.Array:
+				if (expected.GetArrayLength() != actual.GetArrayLength())
+				{
+					differences.Add($"{place}: expected {expected.GetArrayLength()} items, got {actual.GetArrayLength()}");
+				}
+
+				for (var i = 0; i < Math.Min(expected.GetArrayLength(), actual.GetArrayLength()); i++)
+				{
+					Compare(expected[i], actual[i], $"{place}[{i}]", differences);
+				}
+
+				break;
+			case JsonValueKind.Number:
+				if (expected.GetDouble() != actual.GetDouble())
+				{
+					differences.Add($"{place}: expected {expected.GetRawText()}, got {actual.GetRawText()}");
+				}
+
+				break;
+			case JsonValueKind.String:
+				if (expected.GetString() != actual.GetString())
+				{
+					differences.Add($"{place}: expected {expected.GetRawText()}, got {actual.GetRawText()}");
+				}
+
+				break;
+		}
+	}
+}

@@ -480,7 +480,11 @@ public sealed partial class Mermaid : IMermaid
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
-	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch)
+	/// <param name="layers">
+	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, what records the animated
+	/// elements. The render is then in the attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>.
+	/// </param>
+	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -516,7 +520,13 @@ public sealed partial class Mermaid : IMermaid
 		var layout = module.Layout(document, context);
 		checkpoint.Check();
 
-		var svg = new SvgWriter(output, options?.Output ?? _options.Output, _textMeasurer, scratch, look.Options.CompactOutput);
+		var svgOutput = options?.Output ?? _options.Output;
+		if (layers is not null && !svgOutput.PresentationAttributes)
+		{
+			svgOutput = SvgOutput.Attributes;
+		}
+
+		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && layers is null, layers);
 		var animation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { } model && module is IAnimatedRenderer animated
 			? AnimationStylesheet.Build(model, ScopeOf(module, document), element => animated.Target(layout, context, element), id, animationOptions.Autoplay)
 			: null;

@@ -66,6 +66,26 @@ internal sealed class PathSampler
 		return _points[^1];
 	}
 
+	/// <summary>The box of the path's points, its curves and arcs measured as chords, or <c>null</c> for a path without points.</summary>
+	public (double MinX, double MinY, double MaxX, double MaxY)? Bounds()
+	{
+		if (_points.Count == 0)
+		{
+			return null;
+		}
+
+		var (minX, minY, maxX, maxY) = (double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
+		foreach (var point in _points)
+		{
+			minX = Math.Min(minX, point.X);
+			minY = Math.Min(minY, point.Y);
+			maxX = Math.Max(maxX, point.X);
+			maxY = Math.Max(maxY, point.Y);
+		}
+
+		return (minX, minY, maxX, maxY);
+	}
+
 	private void Add(PathPoint point, bool drawn)
 	{
 		var length = _lengths.Count == 0 ? 0 : _lengths[^1];

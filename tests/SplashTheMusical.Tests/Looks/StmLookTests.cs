@@ -12,7 +12,12 @@ public class StmLookTests
 	/// <summary>The contrast WCAG 2.2 AA asks of body text.</summary>
 	private const double BodyTextContrast = 4.5;
 
-	private static readonly string[] Names = ["calm", "calm-dark", "paper", "paper-dark", "soft", "soft-dark"];
+	private static readonly string[] Names = ["calm", "calm-dark", "paper", "paper-dark", "soft", "soft-dark", "lift", "studio", "midnight", "neon"];
+
+	private static readonly string[] DarkNames = ["calm-dark", "paper-dark", "soft-dark", "midnight", "neon"];
+
+	/// <summary>The light looks of the families that have a light and a dark look.</summary>
+	private static readonly StmLook[] Families = [StmLook.Calm, StmLook.Paper, StmLook.Soft];
 
 	/// <summary>The text colour and the fill it is drawn on, by their theme variables.</summary>
 	private static readonly (string Text, string Fill)[] TextOnFill =
@@ -40,14 +45,15 @@ public class StmLookTests
 	private static readonly Mermaid Attributes = new(new MermaidOptions { Output = SvgOutput.Attributes });
 
 	[Test]
-	public void EveryMermaidKnowsTheSixLooksByName()
+	public void EveryMermaidKnowsTheLooksByName()
 	{
 		Verify(() => StmLook.All.Select(l => l.Name).SequenceEqual(Names));
 		Verify(() => Mermaid.CoreLooks[0] == MermaidJsLook.Default);
 		Verify(() => Mermaid.CoreLooks.Skip(1).SequenceEqual(StmLook.All));
 		foreach (var look in StmLook.All)
 		{
-			Verify(look.Dark == look.Name.EndsWith("-dark", StringComparison.Ordinal), $"{look.Name} is dark: {look.Dark}");
+			Verify(look.Dark == DarkNames.Contains(look.Name), $"{look.Name} is dark: {look.Dark}");
+			Verify(look.Design.Name == look.Name, look.Name);
 			var named = new Mermaid(new MermaidOptions { Look = look.Name }).RenderSvg(LookSpread.SemanticClasses);
 			var perRender = Mermaid.Default.RenderSvg(LookSpread.SemanticClasses, new RenderOptions { Look = look.Name });
 			Verify(() => named == perRender);
@@ -58,10 +64,10 @@ public class StmLookTests
 	[Test]
 	public void EachFamilyDiffersInPaletteStrokeCornersAndSpacing()
 	{
-		var families = StmLook.All.Where(l => !l.Dark).ToArray();
+		var families = Families;
 		static string Palette(IDiagramLook look) =>
 			string.Join(',', new[] { "mainBkg", "nodeBorder", "lineColor", "background" }.Select(v => Variable(look, v)));
-		var fills = families.Select(Palette).Append(Palette(MermaidJsLook.Default)).ToArray();
+		var fills = StmLook.All.Select(Palette).Append(Palette(MermaidJsLook.Default)).ToArray();
 		var strokes = families.Select(l => Variable(l, "strokeWidth")).Append(Variable(MermaidJsLook.Default, "strokeWidth")).ToArray();
 		var corners = families.Select(l => l.Options.CornerRadius).Append(null).ToArray();
 		var spacings = families.Select(l => l.Options.LayeredSpacing).Append(1).ToArray();
@@ -77,15 +83,18 @@ public class StmLookTests
 	[Test]
 	public void ADarkLookSharesItsFamilysShapesOnADarkBackground()
 	{
-		for (var i = 0; i < StmLook.All.Count; i += 2)
+		foreach (var light in Families)
 		{
-			var light = StmLook.All[i];
-			var dark = StmLook.All[i + 1];
-			Verify(() => dark.Name == light.Name + "-dark");
+			var dark = StmLook.All.Single(l => l.Name == light.Name + "-dark");
 			Verify(() => dark.Options == light.Options);
 			Verify(() => Variable(dark, "strokeWidth") == Variable(light, "strokeWidth"));
-			Verify(() => Luminance(dark.Background) < 0.05 && Luminance(light.Background) > 0.9);
-			Verify(() => Variable(light, "background") == light.Background && Variable(dark, "background") == dark.Background);
+		}
+
+		foreach (var look in StmLook.All)
+		{
+			Verify(look.Dark ? Luminance(look.Background) < 0.05 : Luminance(look.Background) > 0.9, look.Name);
+			Verify(Variable(look, "background") == look.Background, look.Name);
+			Verify(Variable(look, "darkMode") == (look.Dark ? "true" : "false"), look.Name);
 		}
 	}
 
@@ -127,10 +136,13 @@ public class StmLookTests
 			var svg = XDocument.Parse(SvgDocuments.Checked(Render(look, LookSpread.SemanticClasses)));
 			var shapes = LookSpread.SemanticNodes.ToDictionary(n => n.Node, n => Shape(svg, n.Node));
 			var classed = LookSpread.SemanticNodes.Where(n => n.Class is not null).Select(n => shapes[n.Node]).ToArray();
-			var fills = shapes.Values.Select(s => s.Fill).ToArray();
+			var fills = classed.Select(s => s.Fill).ToArray();
 			var cues = classed.Select(s => (s.Width, s.Dash)).ToArray();
+			var plain = shapes["merged"];
 
+			// lift's active node has the plain node's white fill, and its outline and glow tell it apart.
 			Verify(() => fills.Distinct().Count() == fills.Length, $"{look.Name}: {string.Join(' ', fills)}");
+			Verify(classed.All(s => s.Fill != plain.Fill || s.Stroke != plain.Stroke), $"{look.Name}: a class draws as a plain node");
 			Verify(() => cues.Distinct().Count() == cues.Length, $"{look.Name}: {string.Join(' ', cues)}");
 			Verify(() => shapes["wait"].Dash != null && shapes["code"].Width > shapes["review"].Width, $"{look.Name}");
 			foreach (var (node, lookClass) in LookSpread.SemanticNodes.Where(n => n.Class is not null))
@@ -172,7 +184,7 @@ public class StmLookTests
 	}
 
 	[Test]
-	public void NoLookDrawsAFilterOrAGradient()
+	public void NoLookDrawsAFilterOrAGradientButItsSheen()
 	{
 		var problems = new List<string>();
 		foreach (var look in StmLook.All)
@@ -181,7 +193,10 @@ public class StmLookTests
 			{
 				var svg = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = look.Name });
 				var document = XDocument.Parse(svg);
-				if (document.Descendants().Any(e => e.Attribute("filter") is not null || e.Name.LocalName.EndsWith("Gradient", StringComparison.Ordinal))
+				var gradients = document.Descendants().Where(e => e.Name.LocalName.EndsWith("Gradient", StringComparison.Ordinal)).Select(e => (string?)e.Attribute("id")).ToArray();
+				string[] sheen = look.Options.Sheen is null ? [] : ["mermaid-stm-sheen"];
+				if (document.Descendants().Any(e => e.Attribute("filter") is not null || e.Name.LocalName == "filter")
+					|| !gradients.SequenceEqual(sheen)
 					|| svg.Contains("url(#mermaid-gradient", StringComparison.Ordinal))
 				{
 					problems.Add($"{look.Name} {name}");
@@ -209,7 +224,12 @@ public class StmLookTests
 	private static string Variable(IDiagramLook look, string name)
 	{
 		var value = Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = look.Name }).Config.ThemeVariables![name]!;
-		return value.Kind == MermaidValueKind.Number ? value.Number.ToString(CultureInfo.InvariantCulture) : value.String;
+		return value.Kind switch
+		{
+			MermaidValueKind.Number => value.Number.ToString(CultureInfo.InvariantCulture),
+			MermaidValueKind.Boolean => value.Boolean ? "true" : "false",
+			_ => value.String,
+		};
 	}
 
 	private static string Declaration(LookClass lookClass, string property) =>

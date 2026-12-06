@@ -48,6 +48,11 @@ internal static class FlowchartRenderer
 		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style, styles);
+		if (style.Sheen is { } sheen)
+		{
+			FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
 		if (title is not null)
 		{
 			svg.StartElement("text");
@@ -341,9 +346,11 @@ internal static class FlowchartRenderer
 		foreach (var cluster in drawing.Clusters)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(cluster.Id);
 			var animated = StartAnimated(svg, animation?.ClassOf(cluster.Id));
 			WriteCluster(svg, cluster, svgId, style);
 			EndAnimated(svg, animated);
+			svg.EndLayer();
 		}
 
 		svg.EndElement();
@@ -371,6 +378,11 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
+
+		if (style.Shadow is { } shadow)
+		{
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+		}
 
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "nodes");
@@ -435,6 +447,16 @@ internal static class FlowchartRenderer
 	{
 		WriteLookDefs(svg, svgId, style, styles);
 		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing), styles);
+		if (style.Sheen is { } sheen)
+		{
+			FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
+		if (style.Shadow is { } shadow)
+		{
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+		}
+
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
 		foreach (var node in drawing.Nodes)
@@ -469,6 +491,7 @@ internal static class FlowchartRenderer
 
 	private static void WriteEdgeLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
 	{
+		svg.BeginLayer(edge.Id);
 		WriteCentreLabel(svg, edge, style);
 
 		// insertEdgeLabel's g.edgeTerminals, which positionEdgeLabel moves to the label's place.
@@ -494,6 +517,8 @@ internal static class FlowchartRenderer
 			svg.EndElement();
 			svg.EndElement();
 		}
+
+		svg.EndLayer();
 	}
 
 	private static void WriteCentreLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
@@ -785,6 +810,7 @@ internal static class FlowchartRenderer
 			return;
 		}
 
+		svg.BeginLayer(edge.Id);
 		svg.StartElement(SvgName.Path);
 		svg.WriteAttribute(SvgName.D, edge.PathData);
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{edge.Id}");
@@ -824,6 +850,8 @@ internal static class FlowchartRenderer
 		{
 			WriteStepMarks(svg, edge, step, svgId);
 		}
+
+		svg.EndLayer();
 	}
 
 	/// <summary>
@@ -1021,6 +1049,7 @@ internal static class FlowchartRenderer
 			return;
 		}
 
+		svg.BeginLayer(node.Id);
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, WithStyleClass(node.Classes, node.StyleClass));
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{node.DomId}");
@@ -1039,6 +1068,11 @@ internal static class FlowchartRenderer
 		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
 			WriteShapeElement(svg, geometry.Elements[i], style, style.CornerRadius);
+		}
+
+		if (style.Sheen is not null)
+		{
+			FlowchartEffects.WriteSheen(svg, geometry, style, svgId);
 		}
 
 		if (node.Labels is { } labels)
@@ -1071,6 +1105,7 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
+		svg.EndLayer();
 	}
 
 	/// <summary>Whether a rect of a node's shape is its outline: a class of <c>label-container</c> or <c>outer-path</c>.</summary>
