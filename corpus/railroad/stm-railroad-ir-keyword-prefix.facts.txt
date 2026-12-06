@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fa09b4343a37a9c3
+accept	yes
+drawn	yes
+label	a
+label	sequence
+label	sequenceX
+label	terminals
+rule	sequenceX	"a"
+rule	terminals	<sequence>
+type	railroad
