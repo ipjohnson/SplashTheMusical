@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ca2f8fb7f4c74091
+box	domain-label	chaotic	210.667	449.635	58.666	17.959
+box	domain-label	confusion	400.46	319.635	79.081	17.959
+box	item	chaotic / 0	183.295	515	113.41	26
+box	item	confusion / 0	413.216	362	53.569	26
+box	item	confusion / 1	397.317	392	85.366	26
+box	item	confusion / 2	385.637	422	108.727	26
+box	transition	chaotic --> confusion	240	340	200	150
+box	transition	confusion --> clear	440	340	200	150
+box	transition-label	chaotic --> confusion	344.786	428.898	35.428	12.347
+canvas	0	0	880	680
+font	Liberation Sans	572

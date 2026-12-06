@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ca2f8fb7f4c74091
+accept	yes
+drawn	yes
+item	chaotic	0	Stop the bleeding
+item	confusion	0	Triage
+item	confusion	1	Gather facts
+item	confusion	2	Assign an owner
+item	confusion	3	Wait
+item	confusion	4	Escalate
+label	Assign an owner
+label	Calmer
+label	Gather facts
+label	Stop the bleeding
+label	Triage
+preamble-title	Front matter title
+transition	chaotic	confusion	Calmer
+transition	confusion	clear
+type	cynefin

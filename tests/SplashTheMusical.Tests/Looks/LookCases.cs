@@ -147,6 +147,12 @@ public static class LookCases
 	/// <summary>A tree view with icons, a highlighted row and a descender in a directory's name. Its descriptions would be italic, which the attribute output draws upright.</summary>
 	public const string TreeView = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  my-project/\n    src/\n      index.ts\n      App.tsx :::highlight\n    package.json\n    README.md icon(none)\n";
 
+	/// <summary>A title, items in every domain, confusion's items past the third, and labelled transitions.</summary>
+	public const string Cynefin =
+		"cynefin-beta\n  title Incident response\n  complex\n    \"Run experiments\"\n  complicated\n    \"Ask the experts\"\n    \"Profile the service\"\n"
+		+ "  clear\n    \"Follow the runbook\"\n  chaotic\n    \"Stop the bleeding\"\n  confusion\n    \"Triage\"\n    \"Gather facts\"\n    \"Assign an owner\"\n    \"Wait\"\n"
+		+ "  chaotic --> complex : \"Stabilised\"\n  complex --> complicated : \"Pattern found\"\n  complicated --> clear\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -177,5 +183,6 @@ public static class LookCases
 		("timeline", Timeline),
 		("ishikawa", Ishikawa),
 		("treeView", TreeView),
+		("cynefin", Cynefin),
 	];
 }
