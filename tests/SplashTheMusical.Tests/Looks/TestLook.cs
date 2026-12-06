@@ -94,6 +94,11 @@ public sealed class TestLook : IDiagramLook
 					["confusionBg"] = MermaidValue.FromString(PrimaryColor),
 				}),
 
+				// The base theme gives the event modeling boxes and lanes fixed colours that no other variable changes.
+				["emCommandFill"] = MermaidValue.FromString(PrimaryColor),
+				["emCommandStroke"] = MermaidValue.FromString(PrimaryBorderColor),
+				["emSwimlaneBackgroundStroke"] = MermaidValue.FromString(PrimaryBorderColor),
+
 				// The base theme gives the architecture diagram fixed colours that no other variable changes.
 				["archGroupBorderColor"] = MermaidValue.FromString(PrimaryColor),
 			};

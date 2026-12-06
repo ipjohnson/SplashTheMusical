@@ -1843,7 +1843,6 @@ public sealed class EventModelingGwtStatement
   public required EventModelingEntityType EntityType { get; set; }
   public required string Entity { get; set; }
 public sealed class EventModelingLayout : DiagramLayout
-  public EventModelingLayout()
 public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
   public EventModelingModule()
   public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)

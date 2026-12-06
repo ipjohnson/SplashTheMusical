@@ -153,6 +153,12 @@ public static class LookCases
 		+ "  clear\n    \"Follow the runbook\"\n  chaotic\n    \"Stop the bleeding\"\n  confusion\n    \"Triage\"\n    \"Gather facts\"\n    \"Assign an owner\"\n    \"Wait\"\n"
 		+ "  chaotic --> complex : \"Stabilised\"\n  complex --> complicated : \"Pattern found\"\n  complicated --> clear\n";
 
+	/// <summary>Every entity type, a lane of a namespace, inline data, a data block, a frame with two sources and a reset frame.</summary>
+	public const string EventModeling =
+		"eventmodeling\ntf 01 ui CartScreen\ntf 02 cmd AddItem { \"sku\": \"A-1\", \"count\": 2 }\ntf 03 evt ItemAdded [[ItemAdded]]\n"
+		+ "tf 04 rmo CartItems ->> 03\ntf 05 pcr Pricing ->> 04\ntf 06 evt Billing.InvoiceSent ->> 05 ->> 03\nrf 07 ui Receipt\n\n"
+		+ "data ItemAdded {\n  sku: string\n  count: number\n}\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -184,5 +190,6 @@ public static class LookCases
 		("ishikawa", Ishikawa),
 		("treeView", TreeView),
 		("cynefin", Cynefin),
+		("eventmodeling", EventModeling),
 	];
 }

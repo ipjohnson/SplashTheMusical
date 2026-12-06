@@ -476,7 +476,9 @@ grammars of `railroad.langium` and `railroad-ebnf.langium` and their value conve
 `src/SplashTheMusical/Diagrams/EventModeling` ports `packages/parser/src/language/eventmodeling`: the grammar of
 `event-modeling.langium` and its token builder, and `setAst`, `getState`, `calculateSwimlaneProps`,
 `findNextAvailableIndex`, `extractNamespace`, `decidePositionRelation`, `findBoxByLineIndex` and the text of
-`calculateTextProps` of `packages/mermaid/src/diagrams/eventmodeling/db.ts`.
+`calculateTextProps` of `packages/mermaid/src/diagrams/eventmodeling/db.ts`. Its layout and renderer port the rest of
+`getState`, `calculateTextProps`, `calculateEntityVisualProps`, `calculateX` and `evolveFramePositioned` of that
+`db.ts`, and `draw` of its `renderer.ts`.
 
 ```
 The MIT License (MIT)
