@@ -14,11 +14,12 @@ internal sealed class ConfigSite
 	private ConfigMerge.Initialized? _initialized;
 	private ConditionalWeakTable<MermaidValue, ThemeStyles>? _themeStyles;
 
-	public ConfigSite(MermaidValue? options, IThemeProvider themes, ILookRules? lookRules = null)
+	public ConfigSite(MermaidValue? options, IThemeProvider themes, ILookRules? lookRules = null, bool lookSheen = false)
 	{
 		Options = options;
 		Themes = themes;
 		LookRules = lookRules;
+		LookSheen = lookSheen;
 		Hash = ConfigHash.Of(options);
 	}
 
@@ -29,6 +30,9 @@ internal sealed class ConfigSite
 
 	/// <summary>The rules the look adds to every diagram type's own, or <c>null</c> for none.</summary>
 	public ILookRules? LookRules { get; }
+
+	/// <summary>Whether the look has a <see cref="LookOptions.Sheen"/>, whose rule <see cref="MermaidStylesheet.LookSheen"/> follows the look's rules.</summary>
+	public bool LookSheen { get; }
 
 	/// <summary>The hash of <see cref="Options"/> by value.</summary>
 	public int Hash { get; }
@@ -68,10 +72,14 @@ internal sealed class ConfigSite
 		return table.GetValue(themeVariables, static variables => new ThemeStyles(variables));
 	}
 
-	/// <summary>Whether the two give every diagram the same config and rules: the same themes and look rules, and equal options.</summary>
+	/// <summary>
+	/// Whether the two give every diagram the same config and rules: the same themes and look rules, the same
+	/// <see cref="LookSheen"/>, and equal options.
+	/// </summary>
 	public bool SameAs(ConfigSite other) =>
 		ReferenceEquals(this, other)
-		|| (Hash == other.Hash && ReferenceEquals(Themes, other.Themes) && ReferenceEquals(LookRules, other.LookRules) && Equals(Options, other.Options));
+		|| (Hash == other.Hash && ReferenceEquals(Themes, other.Themes) && ReferenceEquals(LookRules, other.LookRules) && LookSheen == other.LookSheen
+			&& Equals(Options, other.Options));
 }
 
 /// <summary>A hash of a <see cref="MermaidValue"/> by its whole contents, which equal values share.</summary>

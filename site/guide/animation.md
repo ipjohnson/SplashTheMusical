@@ -102,7 +102,11 @@ the block, where the default draws what is valid and adds each problem to `Rende
 The `@keyframes` rules are named after the SVG's id, as `<svg id>-stm-anim-<k>`. Give each SVG on one page an id of its
 own, or put each in a shadow root, as this site does.
 
-The attribute output, for viewers without CSS such as flutter_svg, draws the final state and writes no animation.
+The attribute output, for viewers without CSS such as flutter_svg, draws the final state. A player without CSS gets
+the animation from `RenderAnimated` instead: a base SVG, one SVG per animated element and a manifest with the steps,
+and `FrameAt` and `FrameAtStep` give the still at a time or a step. The
+[README](https://github.com/ipjohnson/SplashTheMusical#animation-for-viewers-without-css) shows it, and
+`stm render --animated diagram.mmd -o folder` writes the files.
 
 ### Playing it in a browser
 

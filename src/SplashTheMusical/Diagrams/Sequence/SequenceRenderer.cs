@@ -41,6 +41,11 @@ internal static class SequenceRenderer
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		var neo = layout.Look == "neo";
+		if (layout.Sheen is { } sheen)
+		{
+			Flowchart.FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
 		for (var i = layout.Boxes.Count - 1; i >= 0; i--)
 		{
 			checkpoint.Check();
@@ -60,14 +65,18 @@ internal static class SequenceRenderer
 			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
+				svg.BeginLayer(layout.Actors[i].Name);
 				WriteActorGroup(svg, layout, layout.Actors[i], bottom, i, last, footer: true, svgId, animation);
+				svg.EndLayer();
 			}
 		}
 
 		for (var i = last; i >= 0; i--)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(layout.Actors[i].Name);
 			WriteActorGroup(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, last, footer: false, svgId, animation);
+			svg.EndLayer();
 		}
 
 		if (styles is not null && svg.WritesFragments)
@@ -78,21 +87,25 @@ internal static class SequenceRenderer
 		{
 			WriteMarkers(svg, svgId, neo, layout.Theme);
 		}
-		WriteMessageItems(svg, layout, neo, checkpoint);
+		WriteMessageItems(svg, layout, neo, checkpoint, svgId);
 		for (var i = 0; i <= last; i++)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(layout.Actors[i].Name);
 			WriteFigure(svg, layout, layout.Actors[i], layout.Actors[i].Top, i, footer: false, svgId, animation);
+			svg.EndLayer();
 		}
 
 		for (var i = 0; i < layout.Messages.Count; i++)
 		{
 			checkpoint.Check();
+			svg.BeginMessageLayer(i + 1);
 			var id = MessageId(i);
 			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			WriteMessage(svg, layout.Messages[i], layout.Conf, svgId);
 			animation?.WriteTravels(svg, id);
 			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		for (var i = 0; i <= last; i++)
@@ -100,7 +113,9 @@ internal static class SequenceRenderer
 			checkpoint.Check();
 			if (layout.Actors[i].Bottom is { } bottom)
 			{
+				svg.BeginLayer(layout.Actors[i].Name);
 				WriteFigure(svg, layout, layout.Actors[i], bottom, last, footer: true, svgId, animation);
+				svg.EndLayer();
 			}
 		}
 
@@ -118,7 +133,7 @@ internal static class SequenceRenderer
 	/// The notes, activations and blocks, each where the message loop of <c>draw</c> appends it: a note and a block at
 	/// the message that draws them, and an activation's group at the message that starts it.
 	/// </summary>
-	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo, Checkpoint checkpoint)
+	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo, Checkpoint checkpoint, string svgId)
 	{
 		var items = new List<(int Id, object Item)>(layout.Notes.Count + layout.Activations.Count + layout.Blocks.Count);
 		items.AddRange(layout.Notes.Select(n => (n.Id, (object)n)));
@@ -130,7 +145,7 @@ internal static class SequenceRenderer
 			switch (item)
 			{
 				case SequenceNotePlace note:
-					WriteNote(svg, note, layout.Conf, neo, layout.CornerRadius);
+					WriteNote(svg, note, layout.Conf, neo, layout.CornerRadius, layout, svgId);
 					break;
 				case SequenceActivationPlace activation:
 					svg.StartElement("g");
@@ -243,7 +258,18 @@ internal static class SequenceRenderer
 		switch (actor.Type)
 		{
 			case "participant":
-				WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), layout.CornerRadius ?? (neo ? 6 : 3), neo, shadow);
+				var radius = layout.CornerRadius ?? (neo ? 6 : 3);
+				if (layout.Shadow is { } lookShadow)
+				{
+					Flowchart.FlowchartEffects.WriteRectShadow(svg, shape.X, shape.Y, shape.Width, shape.Height, radius, lookShadow);
+				}
+
+				WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), radius, neo, shadow);
+				if (layout.Sheen is not null)
+				{
+					Flowchart.FlowchartEffects.WriteRectSheen(svg, shape.X, shape.Y, shape.Width, shape.Height, radius, svgId);
+				}
+
 				WriteTspanLabel(svg, drawing.Label, conf.ActorFont, "actor actor-box", 0);
 				break;
 			case "collections":
@@ -534,12 +560,23 @@ internal static class SequenceRenderer
 	}
 
 	/// <summary><c>drawNote</c>: the note's rectangle and its text, a tspan per line.</summary>
-	private static void WriteNote(SvgWriter svg, SequenceNotePlace note, SequenceConf conf, bool neo, double? cornerRadius)
+	private static void WriteNote(SvgWriter svg, SequenceNotePlace note, SequenceConf conf, bool neo, double? cornerRadius, SequenceLayout layout, string svgId)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("data-et", "note");
 		svg.WriteAttribute("data-id", $"i{note.Id}");
+		var r = note.Rect;
+		if (layout.Shadow is { } shadow)
+		{
+			Flowchart.FlowchartEffects.WriteRectShadow(svg, r.X, r.Y, r.Width, r.Height, cornerRadius ?? 0, shadow with { Opacity = shadow.Opacity * 0.6 });
+		}
+
 		WriteRect(svg, note.Rect, NoteFill, NoteStroke, "note", cornerRadius, neo);
+		if (layout.Sheen is not null)
+		{
+			Flowchart.FlowchartEffects.WriteRectSheen(svg, r.X, r.Y, r.Width, r.Height, cornerRadius ?? 0, svgId);
+		}
+
 		var (anchor, middle) = Anchor(conf.NoteAlign);
 		foreach (var line in note.Lines)
 		{
