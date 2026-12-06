@@ -45,10 +45,17 @@
     { "id": "e6", "svg": "layer-5.svg",
       "path": "M285.234,61.814L274.798,63.357C264.362,64.901,243.49,67.988,223.277,68.085C203.064,68.183,183.51,65.291,173.734,63.845L163.957,62.399",
       "stroke": "#000000", "strokeWidth": 2, "dash": { "pattern": [2, 2], "offset": 0 } },
-    { "id": "Client", "svg": "layer-6.svg" },
-    { "id": "API", "svg": "layer-7.svg" },
-    { "id": "Auth", "svg": "layer-8.svg" },
-    { "id": "DB", "svg": "layer-9.svg" }
+    { "id": "e1", "svg": "layer-6.svg" },
+    { "id": "e2", "svg": "layer-7.svg" },
+    { "id": "e3", "svg": "layer-8.svg" },
+    { "id": "e4", "svg": "layer-9.svg" },
+    { "id": "e5", "svg": "layer-10.svg" },
+    { "id": "e6", "svg": "layer-11.svg" },
+    { "id": "Client", "svg": "layer-12.svg" },
+    { "id": "API", "svg": "layer-13.svg" },
+    { "id": "Auth", "svg": "layer-14.svg" },
+    { "id": "DB", "svg": "layer-15.svg" },
+    { "id": "static:0", "svg": "layer-16.svg" }
   ],
   "tracks": [
     { "layer": "Client", "property": "opacity",

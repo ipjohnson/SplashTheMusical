@@ -1,8 +1,8 @@
 # Looks
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
-names. With no look named, STM draws mermaid.js's own look. Every `Mermaid` also knows six looks of STM's own, three
-looks each in a light and a dark palette:
+names. With no look named, STM draws mermaid.js's own look. Every `Mermaid` also knows ten looks of STM's own: three
+looks each in a light and a dark palette, and four that draw shadows, glows and sheens:
 
 ```cs
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
@@ -23,10 +23,10 @@ string svg = mermaid.RenderSvg(source, new RenderOptions { Look = "calm-dark" })
 - The classes `idle`, `active`, `done` and `blocked`, which a diagram puts on a node with `class`, each in its own
   colour and told apart by more than hue: `idle` is grey with a thin outline, `active` has a heavy outline, `done` a
   solid tint and `blocked` a dashed outline. A `classDef` of the same name in the diagram wins.
-- No shadow and no gradient, so the [attribute output](./attribute-output) of each look draws in flutter_svg as the
-  default output draws in a browser.
+- No `filter`, so the [attribute output](./attribute-output) of each look draws in flutter_svg as the default output
+  draws in a browser, shadows and sheens included.
 
-## The six looks
+## The six light and dark looks
 
 ### calm and calm-dark
 
@@ -51,6 +51,58 @@ Lavender nodes, 2.5 px outlines, 12 px corners and the widest spacing.
 ![soft](/looks/soft.png)
 
 ![soft-dark](/looks/soft-dark.png)
+
+## The looks with effects
+
+`lift`, `studio`, `midnight` and `neon` draw a soft shadow under each node, participant box and note, and a glow under a
+node of the class `active`. `studio`, `midnight` and `neon` also lay a gradient sheen over each fill. Each effect is
+copies of an outline, with no filter, so the SVG is larger: a flowchart of 14.5 KB in `calm` is 25 KB in `lift` and
+33 KB in `neon`.
+
+### lift
+
+White cards on pale grey that float on a soft slate shadow, with 10 px corners.
+
+![lift](/looks/lift.png)
+
+### studio
+
+Indigo tinted cards with a white sheen at the top and an indigo shadow, with 12 px corners.
+
+![studio](/looks/studio.png)
+
+### midnight
+
+Deep navy cards on near black, with a heavy shadow and a faint top light.
+
+![midnight](/looks/midnight.png)
+
+### neon
+
+Violet outlines and cyan lines on black, with a violet glow under each node and a violet to cyan sheen.
+
+![neon](/looks/neon.png)
+
+## A look from a design
+
+A `LookDesign` describes a look as STM's own are described: a name, a `LookPalette`, a `LookShape`, a `Dark` flag, and
+a `LookShadow` and a `LookSheen`, which may be `null`. `ToLook` makes the look, and the host writes no theme variable and
+no CSS. Each of STM's looks gives its design, as a starting point:
+
+```cs
+var lift = StmLook.Lift.Design;
+var acme = (lift with
+{
+	Name = "acme",
+	Palette = lift.Palette with { Node = new LookPaint("#fff7ed", "#fdba74"), Line = "#9a3412" },
+	Shadow = new LookShadow(0, 4, 10, "#7c2d12", 0.18) { ActiveColor = "#f97316" },
+	Sheen = new LookSheen(0.7, 0),
+}).ToLook();
+
+var mermaid = new Mermaid(new MermaidOptions { Look = "acme" }, looks: [acme]);
+```
+
+A colour STM does not read or that is not opaque, and an opacity or length out of range, throw `ArgumentException`.
 
 ## Which to choose
 

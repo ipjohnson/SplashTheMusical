@@ -99,6 +99,12 @@ public sealed class DiagramRenderContext
 	/// </summary>
 	internal Rendering.RenderScratch? Scratch { get; init; }
 
+	/// <summary>
+	/// The animation the renderer draws in the stylesheet output, set after the layout, or <c>null</c> when it draws
+	/// none, as in the attribute output.
+	/// </summary>
+	internal Animations.AnimationStylesheet? Animation { get; set; }
+
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
 	internal bool RecordDagreInputs { get; init; }
 

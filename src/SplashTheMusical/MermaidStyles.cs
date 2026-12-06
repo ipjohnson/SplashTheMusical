@@ -149,13 +149,22 @@ public sealed class MermaidStyles
 	private IReadOnlyList<CssRule> TypeRules()
 	{
 		var own = (Key.Module as IDiagramStyles)?.StyleRules(Config) ?? [];
-		if (Key.Site.LookRules is not { } look)
+		if (Key.Site.LookRules is null && !Key.Site.LookSheen)
 		{
 			return own;
 		}
 
 		var rules = new List<CssRule>(own);
-		rules.AddRange(look.TypeRules(DiagramType, Config));
+		if (Key.Site.LookRules is { } look)
+		{
+			rules.AddRange(look.TypeRules(DiagramType, Config));
+		}
+
+		if (Key.Site.LookSheen)
+		{
+			rules.Add(MermaidStylesheet.LookSheen);
+		}
+
 		return rules;
 	}
 

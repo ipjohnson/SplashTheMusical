@@ -475,6 +475,9 @@ internal sealed partial class FlowchartElk
 				Width = node.IsGroup ? null : node.Width,
 				Height = node.IsGroup ? null : node.Height,
 				Children = node.IsGroup ? [] : null,
+				LayoutOptions = !node.IsGroup && node.SpreadPorts
+					? new(StringComparer.Ordinal) { ["elk.portAlignment.default"] = "CENTER" }
+					: null,
 			};
 			parent.Children!.Add(child);
 			graph.Nodes[node.Id] = child;

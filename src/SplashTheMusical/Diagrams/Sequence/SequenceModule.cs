@@ -10,7 +10,7 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// <see cref="SequenceWriter"/>, the layout of <see cref="SequenceLayoutStep"/> and the renderer of
 /// <see cref="SequenceRenderer"/>.
 /// </summary>
-public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder
+public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((SequenceDocument)document);
 
@@ -40,6 +40,31 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	public override void Render(SequenceDocument document, SequenceLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, context.Styles);
+		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, context.Styles, context.Animation);
+	}
+
+	/// <remarks>
+	/// A participant has the theme's <c>actorBkg</c> and <c>actorBorder</c>. A message, <c>msg:n</c>, is the
+	/// <c>n</c>th message the layout places, in the theme's <c>signalColor</c>, along its line or its self loop.
+	/// </remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var sequence = (SequenceLayout)layout;
+		if (element.Kind != AnimationElementKind.Message)
+		{
+			return new(sequence.ActorBackground, sequence.ActorBorder, null);
+		}
+
+		var signal = context.Config.ThemeVariables is { Kind: MermaidValueKind.Mapping } options && options["signalColor"] is { Kind: MermaidValueKind.String } color
+			? color.String
+			: null;
+		var index = SequenceRenderer.MessageIndex(element.Id);
+		if (index < 0 || index >= sequence.Messages.Count)
+		{
+			return new(null, signal, null);
+		}
+
+		var message = sequence.Messages[index];
+		return new(null, signal, message.SelfPath ?? $"M{JsNumber.ToString(message.X1)},{JsNumber.ToString(message.LineY)}L{JsNumber.ToString(message.X2)},{JsNumber.ToString(message.LineY)}");
 	}
 }

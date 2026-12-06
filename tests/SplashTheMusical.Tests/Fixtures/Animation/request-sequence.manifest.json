@@ -34,7 +34,8 @@
     { "id": "msg:5", "svg": "layer-4.svg", "path": "M501,293L309,293", "stroke": "#28253d", "strokeWidth": 1.5,
       "dash": { "pattern": [3, 3], "offset": 0 } },
     { "id": "msg:6", "svg": "layer-5.svg", "path": "M301,337L82,337", "stroke": "#28253d", "strokeWidth": 1.5,
-      "dash": { "pattern": [3, 3], "offset": 0 } }
+      "dash": { "pattern": [3, 3], "offset": 0 } },
+    { "id": "static:0", "svg": "layer-6.svg" }
   ],
   "tracks": [
     { "layer": "msg:1", "property": "travel", "begin": 0, "dur": 1, "ease": [0, 0, 1, 1],

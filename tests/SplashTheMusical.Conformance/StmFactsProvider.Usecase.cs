@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Usecase;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -9,7 +12,9 @@ public sealed partial class StmFactsProvider
 	{
 		if (document is UsecaseDocument usecase)
 		{
-			UsecaseFacts.Add(facts, usecase);
+			UsecaseFacts.Add(facts, usecase, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = UsecaseFacts.Boxes(boxes, usecase, UsecaseLayoutStep.Run(usecase, context, _elk));
 		}
 	}
 }
