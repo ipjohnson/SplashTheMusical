@@ -4,7 +4,10 @@ The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the f
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
 expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
 sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.RenderAnimated`, `AnimatedSvg`
-with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. Its
+with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
+documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
+plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
+playground show it with a control bar. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -432,7 +435,9 @@ path and `offset-distance` animated from 0% to 100%.
   `stroke-dashoffset` goes from 1 to 0 with the dot, and the dot. Each shows from a millisecond after its begin, so the
   frame at the step before ends without it. The dot hides at its end, and the highlight a millisecond after its
   `until`, or not at all when that is past the cycle.
-- A keyframe's percentage is rounded down to a millionth, so a seek to a step's end shows that step's values.
+- A keyframe's percentage is the millionth under its time, so a seek to a step's end shows that step's values. A
+  browser's progress at the seek can fall a hair short of the exact share: Chromium takes 4.8 s of 6 s as
+  0.7999999999999999, under a key at 80%. 0% and 100% stay.
 
 Without `Autoplay`, every animation is written with `animation-play-state: paused`, a delay of minus the cycle's
 length and `animation-fill-mode: both`, so the browser draws the final state. Each runs one iteration. With `Autoplay`
@@ -459,8 +464,9 @@ Web Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` 
 - Each of them is one cycle long. The frame at time `t` of the cycle is `currentTime = t * 1000 + delay`, where `delay`
   is the animation's `effect.getTiming().delay`. Without `Autoplay` the delay is minus the cycle's length, so the
   `currentTime` of 0 the browser starts with is the final state.
-- Pause is `pause()` on each, Play is the frame at 0 and `play()` on each, and next and previous are the frame at the
-  step's `end`, paused. When one finishes and `loop` is true, the host waits `hold` seconds, seeks to 0 and plays again.
+- Pause is `pause()` on each, Play is `play()` on each and then the frame at 0, and next and previous are the frame at
+  the step's `end`, paused. Play comes before the seek because `play()` moves a `currentTime` before 0 to 0, which the
+  negative delay makes the final state. When one finishes and `loop` is true, the host waits `hold` seconds, seeks to 0 and plays again.
 
 ```js
 const svg = host.querySelector("svg");
@@ -651,12 +657,17 @@ Every YAML example of this document validates against `animation.schema.json`, t
 `FrameAt(t)` writes the attribute SVG of the diagram at time `t` of the cycle, still, with each track's value at `t`.
 It is the reference both players are held to. It is the still attribute output with each layer that is not at rest at
 `t` changed in place: its elements wrapped in a `g` with its opacity and its translate and scale, its redrawn shape's
-start tag given its paint, stroke width and dash, and a running travel's highlight and dot drawn after that shape.
+start tag given its paint, stroke width and dash, and a running travel's highlight, dashed to end at the dot as the
+stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that shape.
 
-- **Browser:** a script in `tools/oracle` loads the stylesheet output in Chromium, pauses every animation and seeks it
-  to sampled times through the Web Animations API, and compares each raster with `FrameAt(t)`'s at 0.99, as
-  `same-picture.mjs` compares the two outputs today. It also steps with the `metadata` element's steps, and holds each
-  step to `FrameAtStep(n)`, with and without reduced motion.
+- **Browser:** `tools/oracle/same-picture-animation.mjs`, which `mise run same-picture-animation` and CI's `l4` job run,
+  loads the stylesheet output of each diagram `AnimationSvgsTests` writes in Chromium, pauses every animation of
+  `svg.getAnimations({ subtree: true })`, seeks STM's to each eighth of the cycle and each quarter of each step, and
+  compares each raster with `FrameAt(t)`'s at 0.99, as `same-picture.mjs` compares the two outputs. It also seeks to
+  each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. A
+  difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
+  differs from its own frame at the cycle's end score under 0.97, and when the travel dots Chromium shows and those of
+  the still differ in number or by more than a pixel. It has no exceptions file.
 - **Flutter:** AgentDriver holds its player to the same stills in its own tests. A paused player sought to `t` draws
   `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run again with
   `disableAnimations` set. STM's CI runs no Flutter player.

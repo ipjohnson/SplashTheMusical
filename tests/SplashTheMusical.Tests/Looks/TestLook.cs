@@ -80,6 +80,13 @@ public sealed class TestLook : IDiagramLook
 					["blockStrokeColor"] = MermaidValue.FromString(PrimaryBorderColor),
 				}),
 
+				["treeView"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+				{
+					["lineColor"] = MermaidValue.FromString(LineColor),
+					["highlightBg"] = MermaidValue.FromString(PrimaryColor),
+					["highlightStroke"] = MermaidValue.FromString(PrimaryBorderColor),
+				}),
+
 				// The base theme gives the Cynefin domains fixed backgrounds that no other variable changes.
 				["cynefin"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 				{

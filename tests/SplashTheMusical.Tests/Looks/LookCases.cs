@@ -131,6 +131,9 @@ public static class LookCases
 		"timeline\n  title Product history\n  section Early days\n    2019 : First release : Plugin system for third party extensions\n    2020 : Cloud sync\n"
 		+ "  section Growth\n    2021 : Mobile apps\n         : Offline mode\n    2022 a year of many changes : Teams\n";
 
+	/// <summary>A tree view with icons, a highlighted row and a descender in a directory's name. Its descriptions would be italic, which the attribute output draws upright.</summary>
+	public const string TreeView = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  my-project/\n    src/\n      index.ts\n      App.tsx :::highlight\n    package.json\n    README.md icon(none)\n";
+
 	/// <summary>A title, items in every domain, confusion's items past the third, and labelled transitions.</summary>
 	public const string Cynefin =
 		"cynefin-beta\n  title Incident response\n  complex\n    \"Run experiments\"\n  complicated\n    \"Ask the experts\"\n    \"Profile the service\"\n"
@@ -165,6 +168,7 @@ public static class LookCases
 		("journey", Journey),
 		("timeline", Timeline),
 		("ishikawa", Ishikawa),
+		("treeView", TreeView),
 		("cynefin", Cynefin),
 	];
 }

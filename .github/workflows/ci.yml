@@ -328,6 +328,12 @@ jobs:
           STM_LOOK_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/look
         run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"
 
+      # The animated flowcharts and sequence diagrams, with STM's stills at sampled times and at each step.
+      - name: Write STM's animated SVGs and their stills
+        env:
+          STM_ANIMATION_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/animation
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/AnimationSvgsTests/*"
+
       - name: Upload the SVGs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -434,6 +440,12 @@ jobs:
           SAME_PICTURE_CACHE=${SAME_PICTURE_CACHE:+"$SAME_PICTURE_CACHE-compact"} node tools/oracle/same-picture.mjs corpus .artifacts/stm/svg .artifacts/stm/compact-svg .artifacts/same-picture-compact/stylesheet /dev/null
           SAME_PICTURE_CACHE=${SAME_PICTURE_CACHE:+"$SAME_PICTURE_CACHE-compact-attributes"} node tools/oracle/same-picture.mjs corpus .artifacts/stm/attribute-svg .artifacts/stm/compact-attribute-svg .artifacts/same-picture-compact/attributes /dev/null
 
+      # The browser check of docs/animation.md: each animated diagram's stylesheet output, paused and sought through the
+      # Web Animations API to sampled times and to each step's end, with and without reduced motion, must draw as STM's
+      # FrameAt or FrameAtStep does, with no exceptions. mise run same-picture-animation runs it locally.
+      - name: Fail when a paused animation draws other than its still
+        run: node tools/oracle/same-picture-animation.mjs .artifacts/stm/animation .artifacts/same-picture-animation
+
       # The steps below run when the same-picture test fails, so a failing check on main still leaves the cache and the
       # comparison artifact.
       - name: Save the oracle and raster cache
@@ -504,6 +516,7 @@ jobs:
             .artifacts/same-picture-looks
             .artifacts/same-picture-looks-compact
             .artifacts/same-picture-compact
+            .artifacts/same-picture-animation
             .artifacts/corpus-oracle.log
           if-no-files-found: ignore
           retention-days: 7

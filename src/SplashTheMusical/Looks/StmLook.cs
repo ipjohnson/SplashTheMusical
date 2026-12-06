@@ -33,6 +33,7 @@ public sealed class StmLook : IDiagramLook, ILookRules
 		ArgumentNullException.ThrowIfNull(design.Shape, nameof(design));
 		Check(design.Palette, design.Shape);
 		Design = design;
+		DesignHash = design.GetHashCode();
 		var (name, shape, palette) = (design.Name, design.Shape, design.Palette);
 		_theme = new LookTheme(name, ThemeVariables(design));
 		ConfigDefaults = Defaults(name, shape);
@@ -113,6 +114,9 @@ public sealed class StmLook : IDiagramLook, ILookRules
 
 	/// <summary>The design the look was made from.</summary>
 	public LookDesign Design { get; }
+
+	/// <summary>The hash of <see cref="Design"/> by value, which equal designs share.</summary>
+	internal int DesignHash { get; }
 
 	public string Name => Design.Name;
 

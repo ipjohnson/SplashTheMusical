@@ -123,7 +123,7 @@ public class AnimationStylesheetTests
 		Verify(svg.Contains("<g class=\"stm-anim stm-anim-0\"><g class=\"node default\" id=\"login-flowchart-A-0\"", StringComparison.Ordinal));
 		Verify(svg.Contains("<g class=\"stm-anim stm-anim-1\"><g class=\"node default\" id=\"login-flowchart-B-1\"", StringComparison.Ordinal));
 		Verify(svg.Contains("<g class=\"stm-anim stm-anim-2\"><path d=\"", StringComparison.Ordinal));
-		Verify(style.Contains("@keyframes login-stm-anim-0{0%{opacity:0;animation-timing-function:cubic-bezier(0,0,0.58,1);}25%{opacity:1;}100%{opacity:1;}}", StringComparison.Ordinal));
+		Verify(style.Contains("@keyframes login-stm-anim-0{0%{opacity:0;animation-timing-function:cubic-bezier(0,0,0.58,1);}24.999999%{opacity:1;}100%{opacity:1;}}", StringComparison.Ordinal));
 		Verify(style.Contains("#login .stm-anim-0{animation-name:login-stm-anim-0;", StringComparison.Ordinal));
 		var names = style.Split("@keyframes ").Skip(1).Select(k => k[..k.IndexOf('{', StringComparison.Ordinal)]).ToList();
 		Verify(() => names.Count(n => n.StartsWith("login-stm-anim-", StringComparison.Ordinal)) == names.Count - 2, $"{string.Join(", ", names)}");
@@ -138,12 +138,26 @@ public class AnimationStylesheetTests
 		var d = (string)path.Attribute("d")!;
 
 		Verify(style.Contains($"#login .stm-anim-2-dot-0{{offset-path:path(\"{d}\");animation-name:", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{offset-distance:0%;animation-timing-function:linear;}50%{offset-distance:0%;animation-timing-function:linear;}100%{offset-distance:100%;}}", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{opacity:0;animation-timing-function:step-end;}50.05%{opacity:1;animation-timing-function:step-end;}100%{opacity:0;}}", StringComparison.Ordinal));
+		Verify(style.Contains("{0%{offset-distance:0%;animation-timing-function:linear;}49.999999%{offset-distance:0%;animation-timing-function:linear;}100%{offset-distance:100%;}}", StringComparison.Ordinal));
+		Verify(style.Contains("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;animation-timing-function:step-end;}100%{opacity:0;}}", StringComparison.Ordinal));
 		var group = path.Parent!;
 		var marks = group.Elements().Skip(1).Select(e => ((string)e.Attribute("class")!, e.Name.LocalName)).ToList();
 		Verify(() => (string?)group.Attribute("class") == "stm-anim stm-anim-2");
 		Verify(() => marks.SequenceEqual(new[] { ("stm-anim stm-anim-trail stm-anim-2-trail-0", "path"), ("stm-anim stm-anim-dot stm-anim-2-dot-0", "circle") }), $"{string.Join(", ", marks)}");
+	}
+
+	/// <summary>
+	/// The request flow's fifth travel ends at 4.8 s of 6 s, where Chromium's progress is 4.8 / 6, 0.7999999999999999, so
+	/// its dot must hide a millionth before 80% to be gone at the step's end.
+	/// </summary>
+	[Test]
+	public void AKeyIsAMillionthBeforeItsTimeSoASeekToItReachesIt()
+	{
+		var style = Style(Render(AnimationBasicTests.Fixture("request-flow.mmd")));
+
+		Verify(() => 4.8 / 6 < 0.8);
+		Verify(style.Contains("66.683333%{opacity:1;animation-timing-function:step-end;}79.999999%{opacity:0;}100%{opacity:0;}}", StringComparison.Ordinal), style);
+		Verify(!style.Contains("}80%{", StringComparison.Ordinal), style);
 	}
 
 	[Test]
@@ -151,8 +165,8 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(Steps));
 
-		Verify(style.Contains("{0%{opacity:0;animation-timing-function:step-end;}50.05%{opacity:1;}100%{opacity:1;}}", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{stroke-dashoffset:1;animation-timing-function:linear;}50%{stroke-dashoffset:1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", StringComparison.Ordinal));
+		Verify(style.Contains("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;}100%{opacity:1;}}", StringComparison.Ordinal));
+		Verify(style.Contains("{0%{stroke-dashoffset:1;animation-timing-function:linear;}49.999999%{stroke-dashoffset:1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", StringComparison.Ordinal));
 	}
 
 	[Test]
@@ -194,7 +208,7 @@ public class AnimationStylesheetTests
 		string? Wrapper(Func<XElement, bool> part) => (string?)root.Descendants().Single(part).Parent!.Attribute("class");
 
 		Verify(style.Contains("#login .stm-anim-0{transform-box:fill-box;transform-origin:50% 50%;animation-name:login-stm-anim-0;", StringComparison.Ordinal));
-		Verify(style.Contains("@keyframes login-stm-anim-0{0%{scale:1;animation-timing-function:linear;}50%{scale:1;animation-timing-function:cubic-bezier(0,0,0.58,1);}62.5%{scale:1.12;", StringComparison.Ordinal));
+		Verify(style.Contains("@keyframes login-stm-anim-0{0%{scale:1;animation-timing-function:linear;}49.999999%{scale:1;animation-timing-function:cubic-bezier(0,0,0.58,1);}62.499999%{scale:1.12;", StringComparison.Ordinal));
 		Verify(style.Contains("#login .stm-anim-1{animation-name:login-stm-anim-1;", StringComparison.Ordinal));
 		Verify(style.Contains("#login .stm-anim-1-fade{animation-name:login-stm-anim-1;", StringComparison.Ordinal));
 		Verify(!style.Contains("#login .stm-anim-0-fade", StringComparison.Ordinal));
@@ -237,7 +251,7 @@ public class AnimationStylesheetTests
 		var style = Style(Render(source));
 		var border = Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(source)).Config.ThemeVariables!["nodeBorder"]!.String;
 
-		Verify(style.Contains($"{{0%{{stroke:#dd3333;animation-timing-function:linear;}}50%{{stroke:{border};}}100%{{stroke:{border};}}}}", StringComparison.Ordinal));
+		Verify(style.Contains($"{{0%{{stroke:#dd3333;animation-timing-function:linear;}}49.999999%{{stroke:{border};}}100%{{stroke:{border};}}}}", StringComparison.Ordinal));
 		Verify(style.Contains("{0%{translate:0px 0px;animation-timing-function:linear;}100%{translate:10px -4.5px;}}", StringComparison.Ordinal));
 		Verify(style.Contains("#login .stm-anim-0>g>:not(.label),#login .stm-anim-0>g>:not(.label) *{animation-name:", StringComparison.Ordinal));
 	}

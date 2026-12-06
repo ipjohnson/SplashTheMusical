@@ -218,6 +218,16 @@ run = [
   'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-attribute-svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks-compact/attributes /dev/null',
 ]
 
+[tasks.same-picture-animation]
+description = "Draw STM's animated flowcharts and sequence diagrams in Chromium, paused and sought to sampled times and to each step's end, and fail when one draws other than STM's FrameAt or FrameAtStep"
+usage = 'arg "[cases]" help="Comma-separated case names, such as fixture/request-flow. Each frame is drawn side by side whatever its score" default=""'
+env = { STM_ANIMATION_SVG_DIR = "{{config_root}}/.artifacts/stm/animation" }
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/AnimationSvgsTests/*"',
+  'STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture-animation.mjs "$STM_ANIMATION_SVG_DIR" .artifacts/same-picture-animation',
+]
+
 [tasks.look-sheets]
 description = "Draw a sheet per look of STM's own beside mermaid.js, in Chromium and through flutter_svg, into .artifacts/look-sheets/sheets. Needs flutter on PATH"
 run = "bash tools/oracle/look-sheets.sh"
@@ -377,9 +387,16 @@ run = [
 description = "Publish site/wasm, STM for the browser, into site/public/playground with the oracle's font, for the playground page"
 run = "npm run playground --prefix site"
 
+[tasks.site-animation]
+description = "Rewrite the SVGs of the animation guide's examples in site/public/animation with stm render"
+run = [
+  "dotnet build src/SplashTheMusical.Cli -v q",
+  'for f in site/public/animation/*.mmd; do dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll render "$f" -o "${f%.mmd}.svg" || exit 1; done',
+]
+
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, and the playground's mermaid version"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version and the animation controller"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs"
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"

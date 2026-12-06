@@ -1,0 +1,131 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using SplashTheMusical.Config;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical.Looks;
+
+/// <summary>
+/// The looks the renders of one <see cref="Mermaid"/> were given in <see cref="RenderOptions.DiagramLook"/>, each
+/// resolved once against the instance's themes and site config. It keeps up to <see cref="Capacity"/> looks, and adding
+/// one more evicts the look used longest ago.
+/// </summary>
+/// <remarks>
+/// A resolved look is a pure function of the look, the themes and the site config, which are immutable, and each entry is
+/// published whole, so a thread reads an entry another thread adds or none.
+/// </remarks>
+internal sealed class ResolvedLookCache
+{
+	public const int DefaultCapacity = 64;
+
+	private readonly ConcurrentDictionary<IDiagramLook, Entry> _entries = new(LookKey.Comparer);
+	private readonly Lock _adding = new();
+	private readonly IThemeProvider _themes;
+	private readonly MermaidValue? _siteConfig;
+	private long _clock;
+
+	public ResolvedLookCache(IThemeProvider themes, MermaidValue? siteConfig, int capacity = DefaultCapacity)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
+		_themes = themes;
+		_siteConfig = siteConfig;
+		Capacity = capacity;
+	}
+
+	public int Capacity { get; }
+
+	public int Count => _entries.Count;
+
+	/// <summary>The look resolved for <paramref name="look"/> or a look equal to it, resolving it when none is kept.</summary>
+	/// <exception cref="ArgumentException">The look has no name.</exception>
+	public ResolvedLook GetOrAdd(IDiagramLook look)
+	{
+		if (_entries.TryGetValue(look, out var entry))
+		{
+			entry.Use(Interlocked.Increment(ref _clock));
+			return entry.Look;
+		}
+
+		var made = new ResolvedLook(look, _themes, _siteConfig, perCall: true);
+		lock (_adding)
+		{
+			if (_entries.TryGetValue(look, out entry))
+			{
+				entry.Use(Interlocked.Increment(ref _clock));
+				return entry.Look;
+			}
+
+			if (_entries.Count >= Capacity)
+			{
+				EvictLeastRecent();
+			}
+
+			_entries[look] = new Entry(made, Interlocked.Increment(ref _clock));
+		}
+
+		return made;
+	}
+
+	private void EvictLeastRecent()
+	{
+		IDiagramLook? oldest = null;
+		var oldestUse = long.MaxValue;
+		foreach (var (look, entry) in _entries)
+		{
+			if (entry.LastUse < oldestUse)
+			{
+				oldest = look;
+				oldestUse = entry.LastUse;
+			}
+		}
+
+		if (oldest is not null)
+		{
+			_entries.TryRemove(oldest, out _);
+		}
+	}
+
+	private sealed class Entry(ResolvedLook look, long use)
+	{
+		private long _lastUse = use;
+
+		public ResolvedLook Look { get; } = look;
+
+		public long LastUse => Volatile.Read(ref _lastUse);
+
+		public void Use(long use) => Volatile.Write(ref _lastUse, use);
+	}
+}
+
+/// <summary>
+/// When two looks draw alike for <see cref="ResolvedLookCache"/>: an <see cref="StmLook"/> by its
+/// <see cref="StmLook.Design"/>, a <see cref="ColorSchemeLook"/> by its name, colours and options, which are all it is
+/// made from, and any other look by reference.
+/// </summary>
+internal static class LookKey
+{
+	public static IEqualityComparer<IDiagramLook> Comparer { get; } = new LookComparer();
+
+	public static bool Same(IDiagramLook? x, IDiagramLook? y) =>
+		ReferenceEquals(x, y)
+		|| (x, y) switch
+		{
+			(StmLook a, StmLook b) => a.DesignHash == b.DesignHash && a.Design.Equals(b.Design),
+			(ColorSchemeLook a, ColorSchemeLook b) => string.Equals(a.Name, b.Name, StringComparison.Ordinal) && a.Colors.Equals(b.Colors) && a.Options.Equals(b.Options),
+			_ => false,
+		};
+
+	public static int Hash(IDiagramLook look) => look switch
+	{
+		StmLook stm => stm.DesignHash,
+		ColorSchemeLook scheme => HashCode.Combine(StringComparer.Ordinal.GetHashCode(scheme.Name), scheme.Colors, scheme.Options),
+		_ => RuntimeHelpers.GetHashCode(look),
+	};
+
+	private sealed class LookComparer : IEqualityComparer<IDiagramLook>
+	{
+		public bool Equals(IDiagramLook? x, IDiagramLook? y) => Same(x, y);
+
+		public int GetHashCode(IDiagramLook look) => Hash(look);
+	}
+}
