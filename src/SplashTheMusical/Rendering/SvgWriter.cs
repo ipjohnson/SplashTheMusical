@@ -175,6 +175,18 @@ public sealed class SvgWriter
 	internal bool WritesAnimation => _output is not AttributeOutput;
 
 	/// <summary>
+	/// Whether the output takes the attribute <paramref name="name"/>: each of the writer's attributes in the stylesheet
+	/// output, and in the attribute output only those it writes or folds. An icon's content, which comes from an icon
+	/// pack, leaves out the others, such as a <c>clip-rule</c> outside a <c>clipPath</c>, which draws nothing.
+	/// </summary>
+	internal bool TakesAttribute(string name)
+	{
+		var svgName = SvgName.Of(name);
+		return svgName.IsDataOrAria
+			|| (_output is AttributeOutput ? svgName.IsAttributeOutputAttribute || svgName.IsFoldedAttribute : svgName.IsWriterAttribute);
+	}
+
+	/// <summary>
 	/// Starts the elements of the element <paramref name="id"/> names, which an animation can play as one layer: the
 	/// elements the renderer writes until <see cref="EndLayer"/>. It records them only in the attribute output of
 	/// <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, and changes no output.

@@ -80,6 +80,12 @@ public sealed class TestLook : IDiagramLook
 					["blockStrokeColor"] = MermaidValue.FromString(PrimaryBorderColor),
 				}),
 
+				["treeView"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+				{
+					["lineColor"] = MermaidValue.FromString(LineColor),
+					["highlightBg"] = MermaidValue.FromString(PrimaryColor),
+					["highlightStroke"] = MermaidValue.FromString(PrimaryBorderColor),
+				}),
 				// The base theme gives the architecture diagram fixed colours that no other variable changes.
 				["archGroupBorderColor"] = MermaidValue.FromString(PrimaryColor),
 			};

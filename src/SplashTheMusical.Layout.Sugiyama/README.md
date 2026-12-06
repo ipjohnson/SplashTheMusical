@@ -69,7 +69,7 @@ result back. These parts of the graph do not reach `Sugiyama`, or reach it chang
   for it. A second centre label goes where the first does.
 - **Group padding and title height per group.** `Sugiyama` takes one of each for all groups, so every group gets the
   largest padding and the tallest title.
-- **The title's width.** `Sugiyama` 0.18.0 sizes a title from the length of its text, so the package passes a title of
+- **The title's width.** `Sugiyama` 0.19.0 sizes a title from the length of its text, so the package passes a title of
   the length that is as wide as the measured title with the padding on each side.
 - **Node outlines.** An outline becomes the closest of `Sugiyama`'s box, diamond and ellipse, or attaches edges at the
   middle of a side when it is none of them.

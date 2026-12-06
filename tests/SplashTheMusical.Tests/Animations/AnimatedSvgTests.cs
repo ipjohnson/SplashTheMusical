@@ -247,7 +247,7 @@ public class AnimatedSvgTests
 
 		var frame = animated.FrameAt(TimeSpan.FromSeconds(6));
 
-		var highlight = Regex.Match(frame, "<path d=\"[^\"]*\" fill=\"none\" stroke=\"#000000\" stroke-width=\"4\" stroke-opacity=\"0.6\"/>");
+		var highlight = Regex.Match(frame, "<path d=\"[^\"]*\" fill=\"none\" stroke=\"#000000\" stroke-width=\"4\" stroke-opacity=\"0.6\" stroke-linecap=\"round\"/>");
 		Verify(() => highlight.Success);
 		Verify(() => frame.Remove(highlight.Index, highlight.Length) == still);
 		Verify(() => !frame.Contains("<circle", StringComparison.Ordinal));
@@ -288,6 +288,9 @@ public class AnimatedSvgTests
 
 		Verify(() => frame.Contains("<circle cx=\"130.75\" cy=\"117\" r=\"4\" fill=\"#28253d\"/>", StringComparison.Ordinal), frame);
 		Verify(() => Count(frame, "stroke-width=\"4\" stroke-opacity=\"0.6\"") == 1);
+
+		// The highlight is drawn up to the dot, a quarter of the path's 219 units, as the stylesheet output's stroke-dashoffset draws it.
+		Verify(() => frame.Contains("stroke-dasharray=\"54.75,219\"", StringComparison.Ordinal), frame);
 
 		var flow = Mermaid.Default.RenderAnimated(Fixture("request-flow.mmd"));
 		var fading = SvgDocuments.Checked(flow.FrameAt(TimeSpan.FromSeconds(1)));

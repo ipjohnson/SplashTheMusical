@@ -100,7 +100,14 @@ var acme = (lift with
 }).ToLook();
 
 var mermaid = new Mermaid(new MermaidOptions { Look = "acme" }, looks: [acme]);
+
+// Or pass the look on the render, to an instance that was never given it.
+string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { DiagramLook = acme });
 ```
+
+`DiagramLook` takes a look object where `Look` takes a name, and setting both throws `ArgumentException`. A `Mermaid`
+keeps a look it was passed for its next renders, and compares a look from a design by its design, so calling `ToLook`
+on an equal design per render costs what naming the look does.
 
 A colour STM does not read or that is not opaque, and an opacity or length out of range, throw `ArgumentException`.
 

@@ -10,7 +10,8 @@ namespace SplashTheMusical.Text;
 /// assembly's data with no allocation. The characters the face maps are runs: run <c>i</c> covers <c>RangeStarts[i]</c>
 /// to <c>RangeEnds[i]</c>, and their advances start at <c>Advances[RangeOffsets[i]]</c>. Each of these is a
 /// <see cref="ushort"/>. A kerned pair is a <see cref="uint"/>, the left character shifted 16 bits left over the right
-/// one, sorted, and its kerning is the <see cref="short"/> at the same index.
+/// one, sorted, and its kerning is the <see cref="short"/> at the same index. The outline box of each printable ASCII
+/// character is four <see cref="short"/> values, xMin, yMin, xMax and yMax, in character order from the space.
 /// </remarks>
 internal readonly ref struct FontFace(
 	int unitsPerEm,
@@ -23,7 +24,8 @@ internal readonly ref struct FontFace(
 	ReadOnlySpan<byte> rangeOffsets,
 	ReadOnlySpan<byte> advances,
 	ReadOnlySpan<byte> kerningPairs,
-	ReadOnlySpan<byte> kerningValues
+	ReadOnlySpan<byte> kerningValues,
+	ReadOnlySpan<byte> ink
 )
 {
 	public int UnitsPerEm { get; } = unitsPerEm;
@@ -46,6 +48,28 @@ internal readonly ref struct FontFace(
 	private readonly ReadOnlySpan<byte> _advances = advances;
 	private readonly ReadOnlySpan<byte> _kerningPairs = kerningPairs;
 	private readonly ReadOnlySpan<byte> _kerningValues = kerningValues;
+	private readonly ReadOnlySpan<byte> _ink = ink;
+
+	/// <summary>
+	/// The box of the outline of printable ASCII <paramref name="c"/>, in design units with y up, from its <c>glyf</c>
+	/// header. A character without an outline has an empty box at 0. <c>false</c> for any other character, and for a
+	/// face whose font has no <c>glyf</c>.
+	/// </summary>
+	public bool Ink(char c, out int xMin, out int yMin, out int xMax, out int yMax)
+	{
+		var at = 8 * (c - ' ');
+		if (c is < ' ' or > '~' || at + 8 > _ink.Length)
+		{
+			xMin = yMin = xMax = yMax = 0;
+			return false;
+		}
+
+		xMin = BinaryPrimitives.ReadInt16LittleEndian(_ink[at..]);
+		yMin = BinaryPrimitives.ReadInt16LittleEndian(_ink[(at + 2)..]);
+		xMax = BinaryPrimitives.ReadInt16LittleEndian(_ink[(at + 4)..]);
+		yMax = BinaryPrimitives.ReadInt16LittleEndian(_ink[(at + 6)..]);
+		return true;
+	}
 
 	/// <summary>The advance of <paramref name="c"/>, or -1 when the face does not map it.</summary>
 	public int Advance(char c)

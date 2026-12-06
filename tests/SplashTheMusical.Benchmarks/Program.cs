@@ -153,7 +153,8 @@ static int Baseline(string output, string[] jobs)
 		Mermaider's public API has two entry points. `parse` is `MermaidRenderer.Parse`. `render` is `MermaidRenderer.RenderSvg`,
 		which parses, lays out and renders, so it is the budget for STM's parse, layout and render together. `Parse` handles only the
 		graph types, so the other types have no `parse` row. `ns` is the mean time per call and `Bytes` the bytes allocated per call.
-		The per-character columns divide them by `Chars`, the length of the source.
+		The per-character columns divide them by `Chars`, the length of the source. Both run with `ParseMode.Lenient`, because the
+		benchmark set holds sources mermaid.js accepts and Mermaider's default strict mode refuses some of them.
 		""",
 		[("Package", $"Mermaider {version}"), .. Runs.Properties(summary, jobs)],
 		rows,

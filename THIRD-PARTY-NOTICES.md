@@ -455,15 +455,25 @@ cytoscape. It also ports `getDataStructures` of `architectureDb.ts`, `layoutArch
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
+`src/SplashTheMusical/Diagrams/TreeView` ports `packages/parser/src/language/treeView`: the grammar of
+`treeView.langium` and its value converter, `preprocessBoxDrawing` of
+`packages/mermaid/src/diagrams/treeView/boxDrawingPreprocessor.ts`, `populate` of its `parser.ts` and `addNode` of its
+`db.ts`. It also ports `drawTree`, `positionLabel` and `positionLine` of its `renderer.ts`, the icons and
+`getNodeIcon` of its `icons.ts`, and `styles` of its `styles.ts`.
 `src/SplashTheMusical/Diagrams/Ishikawa` ports `packages/mermaid/src/diagrams/ishikawa`: the lexer and grammar of
 `parser/ishikawa.jison`, `addNode` of `ishikawaDb.ts`, `draw` of `ishikawaRenderer.ts` with the functions it calls,
 and the rules of `ishikawaStyles.ts`.
 `src/SplashTheMusical/Diagrams/Wardley` ports `packages/parser/src/language/wardley`: the grammar of `wardley.langium`
 and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
+`WardleyBuilder` of `wardleyBuilder.ts`. It also ports `draw` and `getTheme` of `wardleyRenderer.ts`.
 `WardleyBuilder` of `wardleyBuilder.ts`.
 `src/SplashTheMusical/Diagrams/Railroad` ports `packages/parser/src/language/railroad` and `railroad-ebnf`: the
 grammars of `railroad.langium` and `railroad-ebnf.langium` and their value converters, and the transforms of
 `packages/mermaid/src/diagrams/railroad/parser/railroadParser.ts` and `ebnfParser.ts`.
+`src/SplashTheMusical/Diagrams/EventModeling` ports `packages/parser/src/language/eventmodeling`: the grammar of
+`event-modeling.langium` and its token builder, and `setAst`, `getState`, `calculateSwimlaneProps`,
+`findNextAvailableIndex`, `extractNamespace`, `decidePositionRelation`, `findBoxByLineIndex` and the text of
+`calculateTextProps` of `packages/mermaid/src/diagrams/eventmodeling/db.ts`.
 
 ```
 The MIT License (MIT)

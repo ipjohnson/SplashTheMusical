@@ -1,6 +1,6 @@
 using System.Globalization;
-using Mermaider;
 using SplashTheMusical;
+using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Benchmarks.Paired;
 
 if (args is ["layout", .. var layout])
@@ -62,11 +62,11 @@ foreach (var (parameter, file) in pairs)
 	{
 		case "parse":
 			stm = () => Mermaid.Default.Parse(source);
-			mermaider = () => MermaidRenderer.Parse(source);
+			mermaider = () => LenientMermaider.Parse(source);
 			break;
 		case "render":
 			stm = () => Mermaid.Default.RenderSvg(source);
-			mermaider = () => MermaidRenderer.RenderSvg(source);
+			mermaider = () => LenientMermaider.RenderSvg(source);
 			break;
 		case "render-attributes":
 			stm = () => Mermaid.Default.RenderSvg(source, attributeOutput);

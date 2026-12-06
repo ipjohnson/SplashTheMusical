@@ -77,8 +77,8 @@ public sealed class AnimatedSvg
 	/// <summary>
 	/// The still attribute SVG of the diagram at <paramref name="time"/> of the cycle, with each track's value at that
 	/// time, which both players are held to. Each animated element's elements are where the still output has them, a
-	/// layer that is not at rest wrapped in a <c>g</c> with its opacity and transform, and a running travel's highlight
-	/// and dot drawn after its path. At the end of the cycle it is the still attribute output, byte for byte, unless a
+	/// layer that is not at rest wrapped in a <c>g</c> with its opacity and transform, and a running travel's highlight,
+	/// dashed to end at the dot, and the dot drawn after its path. At the end of the cycle it is the still attribute output, byte for byte, unless a
 	/// track's last value differs from the still or a highlight lasts to the end. Without an animation it is the still
 	/// attribute output.
 	/// </summary>

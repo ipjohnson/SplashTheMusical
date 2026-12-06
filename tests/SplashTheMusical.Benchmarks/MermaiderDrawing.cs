@@ -1,5 +1,4 @@
 using System.Text;
-using Mermaider;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -20,7 +19,7 @@ using SplashTheMusical.Diagrams.ZenUml;
 namespace SplashTheMusical.Benchmarks;
 
 /// <summary>Whether Mermaider draws a case: its verdict and the label words its SVG lacks.</summary>
-/// <param name="Renders">Whether <c>MermaidRenderer.RenderSvg</c> returns without an exception.</param>
+/// <param name="Renders">Whether <see cref="LenientMermaider.RenderSvg"/> returns without an exception.</param>
 /// <param name="Checked">Whether STM's document model of the case gives labels to look for.</param>
 /// <param name="Missing">The words of STM's labels that no <c>text</c> element of Mermaider's SVG holds.</param>
 public sealed record MermaiderVerdict(bool Renders, bool Checked, IReadOnlyList<string> Missing)
@@ -47,7 +46,7 @@ public static class MermaiderDrawing
 		string svg;
 		try
 		{
-			svg = MermaidRenderer.RenderSvg(source);
+			svg = LenientMermaider.RenderSvg(source);
 		}
 		catch (Exception)
 		{

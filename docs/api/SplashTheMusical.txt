@@ -92,6 +92,7 @@ public abstract class MermaidDocument
   public string? Title { get; set; }
 public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public AnimationOptions Animation { get; init; }
+  public IDiagramLook? DiagramLook { get; init; }
   public IReadOnlyList<string>? LockedKeys { get; init; }
   public MermaidOptions()
   public MermaidValue? SiteConfig { get; init; }
@@ -167,6 +168,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public AnimationOptions? Animation { get; init; }
   public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
+  public IDiagramLook? DiagramLook { get; init; }
   public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()
@@ -1779,6 +1781,84 @@ public sealed class ErSubgraph : ErStatement
   public string Id { get; }
   public string? Title { get; set; }
 
+namespace SplashTheMusical.Diagrams.EventModeling
+public sealed class EventModelingBuilder
+  public EventModelingBuilder Data(string name, string block)
+  public EventModelingBuilder ResetFrame(string name, EventModelingEntityType type, string entity, params string[] sources)
+  public EventModelingBuilder TimeFrame(string name, EventModelingEntityType type, string entity, params string[] sources)
+  public EventModelingBuilder()
+  public EventModelingDocument Build()
+public sealed class EventModelingData
+  public EventModelingData()
+  public EventModelingDataType? DataType { get; set; }
+  public required string Block { get; set; }
+  public required string Name { get; set; }
+public enum EventModelingDataType : int
+  Figma = 2
+  Html = 6
+  Jsobj = 1
+  Json = 0
+  Md = 5
+  Salt = 3
+  Text = 7
+  Uri = 4
+public sealed class EventModelingDocument : MermaidDocument
+  public EventModelingDocument()
+  public List<EventModelingData> Data { get; init; }
+  public List<EventModelingFrame> Frames { get; init; }
+  public List<EventModelingGwt> Gwts { get; init; }
+  public List<EventModelingNote> Notes { get; init; }
+  public List<string> Entities { get; init; }
+  public override string DiagramType { get; }
+public enum EventModelingEntityType : int
+  Cmd = 3
+  Command = 4
+  Event = 6
+  Evt = 5
+  Pcr = 7
+  Processor = 8
+  ReadModel = 1
+  Rmo = 0
+  Ui = 2
+public sealed class EventModelingFrame
+  public EventModelingDataType? DataType { get; set; }
+  public EventModelingFrame()
+  public EventModelingFrameKind Kind { get; set; }
+  public List<string> SourceFrames { get; init; }
+  public required EventModelingEntityType EntityType { get; set; }
+  public required string EntityIdentifier { get; set; }
+  public required string Name { get; set; }
+  public string? DataInline { get; set; }
+  public string? DataReference { get; set; }
+public enum EventModelingFrameKind : int
+  ResetFrame = 1
+  TimeFrame = 0
+public sealed class EventModelingGwt
+  public EventModelingGwt()
+  public List<EventModelingGwtStatement> Given { get; init; }
+  public List<EventModelingGwtStatement> Then { get; init; }
+  public List<EventModelingGwtStatement> When { get; init; }
+  public required string Frame { get; set; }
+public sealed class EventModelingGwtStatement
+  public EventModelingGwtStatement()
+  public required EventModelingEntityType EntityType { get; set; }
+  public required string Entity { get; set; }
+public sealed class EventModelingLayout : DiagramLayout
+  public EventModelingLayout()
+public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
+  public EventModelingModule()
+  public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override EventModelingLayout Layout(EventModelingDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(EventModelingDocument document, EventModelingLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(EventModelingDocument document, StringBuilder output)
+public sealed class EventModelingNote
+  public EventModelingDataType? DataType { get; set; }
+  public EventModelingNote()
+  public required string Block { get; set; }
+  public required string Frame { get; set; }
+
 namespace SplashTheMusical.Diagrams.Flowchart
 public sealed class FlowchartBuilder
   public FlowchartBuilder Class(string id, string className)
@@ -2699,7 +2779,6 @@ public sealed class TreeViewDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class TreeViewLayout : DiagramLayout
-  public TreeViewLayout()
 public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>
   public TreeViewModule()
   public override TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2972,7 +3051,6 @@ public enum WardleyFlow : int
   Both = 2
   Forward = 0
 public sealed class WardleyLayout : DiagramLayout
-  public WardleyLayout()
 public sealed class WardleyLink
   public WardleyArrow? Arrow { get; set; }
   public WardleyFlow? ArrowFlow { get; set; }

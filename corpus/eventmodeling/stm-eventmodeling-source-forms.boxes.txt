@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfb6ff820172a5da
+box	frame	0	250	15	113	100
+box	frame	1	293	155	113	100
+box	frame	2	336	295	113	100
+box	frame	3	379	155	113	100
+box	frame	4	422	15	112	100
+box	frame	5	464	155	111	100
+box	lane	0	0	0	600	130
+box	lane	100	0	140	600	130
+box	lane	200	0	280	600	130
+box	relation	01 --> 01	287.667	15	37.667	100
+box	relation	01 --> 02	325.333	115	5.333	40
+box	relation	02 --> 04	368.333	155	48.333	100
+box	relation	03 --> 04	411.333	255	5.333	40
+box	relation	05 --> 06	496.667	115	4.333	40
+canvas	-30	-30	660	470
+font	Liberation Sans	86

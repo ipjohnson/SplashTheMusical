@@ -44,6 +44,7 @@ mise run raster            # L4: rasterize both SVGs of every corpus case and re
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
 mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in the tests' look, STM's own looks and colour schemes
+mise run same-picture-animation [cases]  # fail when Chromium draws an animated diagram of AnimationSvgsTests, paused at a sampled time or a step's end, other than STM's FrameAt or FrameAtStep
 mise run look-sheets       # a sheet per look of STM's own beside mermaid.js, in Chromium and flutter_svg, in .artifacts/look-sheets/sheets; needs flutter on PATH
 mise run same-picture-compact [cases]  # fail when a case's output with the look option CompactOutput draws other than without it, in either output
 mise run flutter-probe-compact # draw the compact attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
@@ -110,7 +111,9 @@ which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unle
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
 `src/SplashTheMusical/Text/Generated/FontTables.g.cs`, which only `upstream-fonts` writes. `FontTableWriter.Families`
-lists the families and their aliases. `TextMeasurementTests` compares the measured widths with the oracle's label
+lists the families and their aliases. The tables also hold the outline box of each printable ASCII glyph, which
+`FontTableTextMeasurer` gives through the internal `ITextInkMeasurer`, because Chromium unites an SVG text's `getBBox`
+with its glyphs' outlines. `TreeViewLayoutStep.Box` reads it. `TextMeasurementTests` compares the measured widths with the oracle's label
 boxes, and `FontTableTextMeasurerTests` fails when the generator's output differs from the committed tables. A host
 that draws in its own font builds a `FontFileTextMeasurer` from the bytes of its font files. It and the generator read
 fonts with `OpenTypeFont` in `src/SplashTheMusical/Text`, whose `FontData` throws `InvalidDataException` on a read past
@@ -185,7 +188,10 @@ draws, and `mise run flutter-probe-corpus` draws their attribute output through 
 
 `MermaidOptions.Look` and `RenderOptions.Look` name an `IDiagramLook` of `src/SplashTheMusical/Looks`, one of the
 looks `Mermaid` takes as a constructor argument and `Services` registers from the container, or `MermaidJsLook`, which
-every `Mermaid` knows and draws in when none is named. A look gives config defaults, which `ConfigMerge.UnderSite`
+every `Mermaid` knows and draws in when none is named. `MermaidOptions.DiagramLook` and `RenderOptions.DiagramLook`
+give a look object instead, and setting both on one options record throws. `Mermaid` resolves a given look it does
+not know once and keeps it in its `ResolvedLookCache`, bounded as `MermaidStyleCache` is, which compares an `StmLook`
+by its `LookDesign`, a `ColorSchemeLook` by value and any other look by reference. `PassedLookTests` holds it. A look gives config defaults, which `ConfigMerge.UnderSite`
 puts under the site config, themes over the `IThemeProvider`'s, classes that join the diagram's where it has no
 `classDef` of the name, and the `LookOptions` of `DiagramRenderContext.Look`. A module never reads the look's name. A
 core look gives its own stylesheet through the internal `ILookRules`, because `CssRule` is internal. `LookTests` covers
@@ -554,7 +560,15 @@ part it draws, one scoped `@keyframes` rule per element and property, named `<sv
 highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path, a reduced-motion rule, and the
 JSON of the root's `metadata` element. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
 `offset-distance`, `transform-box`, `transform-origin`, `translate` and `scale` declarations, which neither a theme nor
-the source can give. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
+the source can give. Each key's percentage is the millionth under its time, so a seek to a step's end lands past it. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
+
+`AnimationSvgsTests` in `tests/SplashTheMusical.Conformance` writes the stylesheet output of the fixtures and of more
+flowcharts and sequence diagrams to the folder `STM_ANIMATION_SVG_DIR` names, with `FrameAt` at sampled times and
+`FrameAtStep` at each step. `tools/oracle/same-picture-animation.mjs` draws each in Chromium, pauses every animation of
+`svg.getAnimations({ subtree: true })`, seeks STM's to each time and to each step's end of the `metadata` element, with
+and without `prefers-reduced-motion: reduce`, and fails when a frame scores under 0.99 against the still, when the
+windows the animation changes score under 0.97, or when the travel dots differ. `mise run same-picture-animation` runs
+both, and CI's `l4` job runs the script with no exceptions file.
 
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives
