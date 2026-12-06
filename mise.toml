@@ -218,6 +218,16 @@ run = [
   'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-attribute-svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks-compact/attributes /dev/null',
 ]
 
+[tasks.same-picture-animation]
+description = "Draw STM's animated flowcharts and sequence diagrams in Chromium, paused and sought to sampled times and to each step's end, and fail when one draws other than STM's FrameAt or FrameAtStep"
+usage = 'arg "[cases]" help="Comma-separated case names, such as fixture/request-flow. Each frame is drawn side by side whatever its score" default=""'
+env = { STM_ANIMATION_SVG_DIR = "{{config_root}}/.artifacts/stm/animation" }
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/AnimationSvgsTests/*"',
+  'STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture-animation.mjs "$STM_ANIMATION_SVG_DIR" .artifacts/same-picture-animation',
+]
+
 [tasks.look-sheets]
 description = "Draw a sheet per look of STM's own beside mermaid.js, in Chromium and through flutter_svg, into .artifacts/look-sheets/sheets. Needs flutter on PATH"
 run = "bash tools/oracle/look-sheets.sh"

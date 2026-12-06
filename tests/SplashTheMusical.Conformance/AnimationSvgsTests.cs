@@ -1,0 +1,170 @@
+using SplashTheMusical.Animations;
+
+namespace SplashTheMusical.Conformance;
+
+/// <summary>
+/// Writes STM's stylesheet output of animated flowcharts and sequence diagrams, with
+/// <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for
+/// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a folder
+/// with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
+/// </summary>
+public class AnimationSvgsTests
+{
+	/// <summary>The environment variable that names the folder <c>mise run same-picture-animation</c> writes to.</summary>
+	public const string FolderVariable = "STM_ANIMATION_SVG_DIR";
+
+	private static readonly RenderOptions Refusing = new() { Animation = AnimationOptions.Default with { OnProblem = AnimationProblemMode.Refuse } };
+
+	private const string Flowchart = """
+		flowchart LR
+		  A[Start] e1@--> B[Check]
+		  A e2@--> C
+		  B e3@-->|ok| D[Done]
+		  C --> D
+		""";
+
+	private const string Sequence = """
+		sequenceDiagram
+		  participant C as Client
+		  C->>S: Hello
+		  S-->>C: Hi
+		  C->>C: Think
+		  Note over C,S: Done
+		""";
+
+	private const string Nested = """
+		%%{init: {"layout": "dagre"}}%%
+		flowchart TD
+		  subgraph one[One]
+		    subgraph inner[Inner]
+		      A[Inside] e1@--> B[Also inside]
+		    end
+		    X[In one]
+		  end
+		  X --> C[Outside]
+		  C --> D[Last]
+		""";
+
+	private const string Tracks = """
+		animation:
+		  duration: 3s
+		  tracks:
+		    - target: A
+		      scale:
+		        - { at: 0s, value: 1 }
+		        - { at: 1s, value: 1.5, ease: ease-in-out }
+		    - target: B
+		      fill:
+		        - { at: 0s, value: "#ff0000" }
+		        - { at: 2s, value: inherit }
+		    - target: B
+		      translate:
+		        - { at: 0s, value: [0, -10] }
+		        - { at: 1s, value: [0, 0] }
+		    - target: D
+		      opacity:
+		        - { at: 0s, value: 0 }
+		        - { at: 2s, value: 1 }
+		    - target: e1
+		      dash:
+		        - { at: 0s, value: { pattern: [9, 5], offset: 0 } }
+		        - { at: 3s, value: { pattern: [9, 5], offset: -42 } }
+		    - target: e1
+		      stroke-width:
+		        - { at: 0s, value: 4 }
+		        - { at: 1s, value: 1 }
+		    - target: e3
+		      stroke:
+		        - { at: 0s, value: "#0000ff" }
+		        - { at: 3s, value: inherit }
+		""";
+
+	/// <summary>Every case, by the name of its folder.</summary>
+	public static readonly (string Name, string Source)[] Cases =
+	[
+		("fixture/request-flow", Fixture("request-flow.mmd")),
+		("fixture/request-sequence", Fixture("request-sequence.mmd")),
+		.. new[] { "build", "trace", "flow", "pulse" }.SelectMany(preset => new[]
+		{
+			($"flowchart/{preset}", $"---\nanimation: {preset}\n---\n{Flowchart}"),
+			($"sequence/{preset}", $"---\nanimation: {preset}\n---\n{Sequence}"),
+		}),
+		("flowchart/path-loop", $"---\nanimation:\n  preset: build\n  path: [A, B, D]\n  loop: true\n---\n{Flowchart}"),
+		("flowchart/tracks", $"---\n{Tracks}\n---\n{Flowchart}"),
+		("flowchart/nested-build", $"---\nanimation: build\n---\n{Nested}"),
+		("flowchart/nested-steps", $"---\nanimation:\n  steps:\n    - show: [inner, one]\n    - travel: e1\n    - travel: C-->D\n    - show: [D]\n---\n{Nested}"),
+		("sequence/steps", $"---\nanimation:\n  steps:\n    - show: [C, S]\n    - travel: msg:2\n      label: The reply\n    - show: [msg:1, msg:3]\n---\n{Sequence}"),
+	];
+
+	/// <summary>
+	/// The times a case's stylesheet output is drawn at, in milliseconds: each eighth of the cycle and the quarters of each
+	/// step. The step ends are drawn through the <c>metadata</c> element's steps.
+	/// </summary>
+	public static IReadOnlyList<int> SampledTimes(DiagramAnimation animation)
+	{
+		var duration = animation.Duration.TotalMilliseconds;
+		var eighths = Enumerable.Range(0, 9).Select(k => duration * k / 8);
+		var quarters = animation.Steps.SelectMany(s => new[] { 0.25, 0.5, 0.75 }.Select(f => s.Begin.TotalMilliseconds + ((s.End - s.Begin).TotalMilliseconds * f)));
+		return [.. eighths.Concat(quarters).Select(t => (int)Math.Round(t)).Distinct().Order()];
+	}
+
+	[Test]
+	public void EveryCaseAnimates()
+	{
+		foreach (var (name, source) in Cases)
+		{
+			var animated = Mermaid.Default.RenderAnimated(source, Refusing);
+			Verify(animated.IsAnimated, name);
+			Verify(() => animated.Animation!.Steps.Count > 0, name);
+			Verify(Mermaid.Default.RenderSvg(source, Refusing).Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
+		}
+	}
+
+	/// <summary><c>mise run same-picture-animation</c> runs this with <see cref="FolderVariable"/> set. Otherwise it writes nothing.</summary>
+	[Test]
+	public void WritesTheAnimationsWhenAsked()
+	{
+		if (Environment.GetEnvironmentVariable(FolderVariable) is not { Length: > 0 } folder)
+		{
+			return;
+		}
+
+		if (Directory.Exists(folder))
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+
+		var files = 0;
+		foreach (var (name, source) in Cases)
+		{
+			var animated = Mermaid.Default.RenderAnimated(source, Refusing);
+			var animation = animated.Animation!;
+			var caseFolder = Path.Combine(folder, name);
+			Write(Path.Combine(caseFolder, "stylesheet.svg"), Mermaid.Default.RenderSvg(source, Refusing));
+			foreach (var ms in SampledTimes(animation))
+			{
+				Write(Path.Combine(caseFolder, $"time-{ms}.svg"), animated.FrameAt(TimeSpan.FromMilliseconds(ms)));
+				files++;
+			}
+
+			for (var step = 0; step < animation.Steps.Count; step++)
+			{
+				Write(Path.Combine(caseFolder, $"step-{step}.svg"), animated.FrameAtStep(step));
+				files++;
+			}
+
+			files++;
+		}
+
+		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == files);
+	}
+
+	private static string Fixture(string name) =>
+		File.ReadAllText(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Tests", "Fixtures", "Animation", name));
+
+	private static void Write(string path, string text)
+	{
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path, text);
+	}
+}
