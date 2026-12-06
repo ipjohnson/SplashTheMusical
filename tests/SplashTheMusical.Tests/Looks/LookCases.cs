@@ -90,6 +90,13 @@ public static class LookCases
 		"radar-beta\n  title Skills\n  axis js[\"JavaScript\"], py[\"Python\"], go[\"Go\"], sql[\"SQL\"], ops[\"Ops\"]\n"
 		+ "  curve a[\"Alice\"]{4, 3, 2, 5, 1}\n  curve b[\"Bob\"]{2, 5, 4, 3, 3}\n  curve c[\"Carol\"]{js 3, py 2, go 5, sql 2, ops 4}\n  max 5\n";
 
+	/// <summary>An agentflow with a flow, a collapsed flow, labelled edges and every edge kind.</summary>
+	public const string Agentflow =
+		"agentflow-beta LR\n  flow review[\"Review\"]\n    check[\"Tests pass?\"]@{ shape: decision }\n    fix[\"Fix the build\"]@{ shape: task }\n  end\n"
+		+ "  flow later[\"Later\"]\n    notes[\"Notes\"]\n  end\n  later@{ view: collapsed }\n"
+		+ "  ship[\"Ship it\"]@{ shape: action }\n  logs[\"Build logs\"]@{ shape: refdoc }\n"
+		+ "  check -- yes --> ship\n  check -- no --> fix\n  fix --x check\n  fix -.- logs\n  ship --> later\n";
+
 	/// <summary>Two actors, a boundary of two use cases, a labelled association and an include.</summary>
 	public const string Usecase =
 		"usecase-beta\n  actor User\n  actor Admin@{ type: hollow }\n  systemBoundary shop[\"Shop\"]\n    Browse(\"Browse items\")\n    Pay(\"Pay\")\n  end\n"
@@ -123,6 +130,7 @@ public static class LookCases
 		("class", Class),
 		("er", Er),
 		("requirement", Requirement),
+		("agentflow", Agentflow),
 		("block", Block),
 		("c4", C4),
 		("sankey", Sankey),

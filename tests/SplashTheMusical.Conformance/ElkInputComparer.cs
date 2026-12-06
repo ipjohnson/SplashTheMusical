@@ -1,6 +1,7 @@
 using System.Globalization;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -32,11 +33,11 @@ internal static class ElkInputComparer
 	public const double Tolerance = 0.01;
 
 	/// <summary>The types whose modules build the ELK input.</summary>
-	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "usecase"];
+	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow", "usecase"];
 
 	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 
-	/// <summary>The outcome of every recording of the five types but the hand-drawn ones, in ordinal order of the files.</summary>
+	/// <summary>The outcome of every recording of the <see cref="Types"/> but the hand-drawn ones, in ordinal order of the files.</summary>
 	public static List<ElkInputOutcome> Run(string corpus)
 	{
 		var outcomes = new List<ElkInputOutcome>();
@@ -120,7 +121,7 @@ internal static class ElkInputComparer
 		return [.. lines.Select(line => line with { Text = string.Join(' ', line.Text.Split(' ').Select(Name)) })];
 	}
 
-	/// <summary>The ELK input STM builds for the source, or null when STM refuses it or it is not of the five types.</summary>
+	/// <summary>The ELK input STM builds for the source, or null when STM refuses it or it is not of the <see cref="Types"/>.</summary>
 	public static ElkGraph? Build(string source)
 	{
 		if (!Stm.TryParse(source, out var document, out _) || document is null)
@@ -137,6 +138,7 @@ internal static class ElkInputComparer
 			ClassDocument diagram => ClassLayoutStep.ElkInput(diagram, context),
 			ErDocument er => ErLayoutStep.ElkInput(er, context),
 			RequirementDocument requirement => RequirementLayoutStep.ElkInput(requirement, context),
+			AgentflowDocument agentflow => AgentflowLayoutStep.ElkInput(agentflow, context),
 			UsecaseDocument usecase => UsecaseLayoutStep.ElkInput(usecase, context),
 			_ => null,
 		};
