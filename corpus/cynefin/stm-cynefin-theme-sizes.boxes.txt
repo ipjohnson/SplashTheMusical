@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fc18f80e4f6a44cc
+box	domain-label	clear	624.987	451.95	30.026	13.47
+box	domain-label	complex	214.657	151.95	50.686	13.715
+box	item	clear / 0	609.76	515	60.481	26
+box	item	complex / 0	211.322	215	57.357	26
+box	title	Sizes from strings	-88.766	-57.783	1057.532	135.852
+box	transition	complex --> clear	240	190	400	300
+box	transition-label	complex --> clear	374.761	382.775	40.479	13.47
+canvas	0	0	880	680
+font	Liberation Sans	482

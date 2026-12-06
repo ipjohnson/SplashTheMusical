@@ -119,3 +119,17 @@ railroad/parser-railroadrenderer-002	fail
 railroad/parser-railroadrenderer-003	fail
 railroad/parser-railroadrenderer-004	fail
 railroad/parser-railroadrenderer-005	fail
+railroad/stm-railroad-ebnf-accdescr-name	n/a
+railroad/stm-railroad-ebnf-blank-special	n/a
+railroad/stm-railroad-ebnf-comments	fail
+railroad/stm-railroad-ebnf-entities	fail
+railroad/stm-railroad-ebnf-groups	fail
+railroad/stm-railroad-ebnf-postfix-chain	fail
+railroad/stm-railroad-ebnf-question-before-special	fail
+railroad/stm-railroad-ebnf-repeated-rule	fail
+railroad/stm-railroad-ebnf-special-semicolon	n/a
+railroad/stm-railroad-ir-accessibility	fail
+railroad/stm-railroad-ir-collapse	fail
+railroad/stm-railroad-ir-keyword-prefix	fail
+railroad/stm-railroad-ir-quoted-title	fail
+railroad/stm-railroad-ir-title-after-rule	n/a
