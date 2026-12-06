@@ -1,0 +1,16 @@
+---
+config:
+  themeVariables:
+    cynefin:
+      itemFontSize: "14"
+      domainFontSize: "12"
+      complexBg: "url(#nothing)"
+      clearBg: "#123"
+---
+cynefin-beta
+  title Sizes from strings
+  complex
+    "Probe"
+  clear
+    "Follow"
+  complex --> clear : "Settled"

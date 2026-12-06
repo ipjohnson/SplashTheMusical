@@ -1,0 +1,3 @@
+eventmodeling tf 01 ui A // after
+/* between */ tf 02 cmd B %% comment
+tf 03 evt C->>02[[D]]`text`"t"
