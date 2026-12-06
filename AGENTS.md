@@ -300,6 +300,10 @@ allocates, exactly, and a row that allocates a byte more than Mermaider's fails 
 times the attribute output against STM's own `render`. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
 files come from that artifact, because a local machine runs other work while it measures.
 
+`.github/workflows/main.yml` builds and tests every push to main on Linux with no concurrency group, and the README's
+badge is its badge. GitHub's badge shows a cancelled run as failing, and CI's concurrency group cancels a run of main that
+waits behind another when a newer push arrives.
+
 Nothing compares the binaries' sizes with a committed value, because they grow with each feature. Each runner of CI's
 `build` job writes the sizes of `SplashTheMusical.dll` and its AOT `stm` to the job summary with
 `tools/benchmarks/sizes.sh`, which `mise run size` runs.
