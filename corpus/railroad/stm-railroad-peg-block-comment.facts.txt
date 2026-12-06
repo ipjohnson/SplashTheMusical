@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e1df972a3bc1289b
+accept	no
+# error Parsing failed:  Parse error on line 2, column 9: Expecting: expecting at least one iteration which starts with one of these possible Token sequences::

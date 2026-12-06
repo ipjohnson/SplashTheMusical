@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 01a462a192bce6e8
+accept	yes
+drawn	yes
+label	a
+label	b
+label	r
+rule	r	(<a> | {<b>}0..)
+type	railroadAbnf

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Pie;
@@ -12,15 +13,22 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// <c>sequence(terminal("a"), nonterminal("b"))</c>. EBNF writes a choice with <c>|</c>, a sequence with <c>,</c>, an
 /// optional expression in <c>[ ]</c>, zero or more in <c>{ }</c>, one or more with <c>+</c>, an exception with
 /// <c>-</c> and a special sequence in <c>? ?</c>, and groups an expression in <c>( )</c> where it would otherwise read
-/// as another. A string is written in double quotes, with <c>"</c>, <c>\</c>, line breaks and the second <c>%</c> of
-/// <c>%%</c> escaped. A title is written as it is when it reads back as itself, and in quotes otherwise.
+/// as another. ABNF writes a choice with <c>/</c>, a sequence with spaces, an optional expression in <c>[ ]</c> and a
+/// repetition with its counts before it, as <c>*</c>, <c>1*</c>, <c>2*5</c> or <c>3</c>. PEG writes a choice with
+/// <c>/</c>, a sequence with spaces, <c>?</c>, <c>*</c> and <c>+</c> after a primary, a lookahead with <c>&amp;</c> or
+/// <c>!</c> before it and the special <c>.</c> as <c>.</c>. Both group an expression in <c>( )</c> where it would
+/// otherwise read as another. A string is written in double quotes, with <c>"</c>, <c>\</c>, line breaks and the
+/// second <c>%</c> of <c>%%</c> escaped, except in ABNF, whose strings have no escapes. A title is written as it is
+/// when it reads back as itself, and in quotes otherwise.
 /// </summary>
 /// <remarks>
 /// A document that no text reads back as itself is refused: a sequence or choice of fewer than two expressions, a
-/// repetition other than zero or one or more, an exception in the railroad notation, a rule name or EBNF nonterminal
-/// that is not an <c>ID</c> or that the lexer reads as another token, such as <c>titles</c>, an EBNF special sequence
-/// whose text has a <c>?</c> or <c>;</c> or starts or ends with space, an accessibility text that the value converter
-/// changes, and text that mermaid.js rewrites before the lexer reads it.
+/// repetition other than zero or one or more without an upper bound outside ABNF, a repetition of 0 to 1 in ABNF, an
+/// exception outside EBNF, a lookahead outside PEG, a special sequence in ABNF and any but <c>.</c> in PEG, a rule name
+/// or nonterminal that is not a name of the notation or that the lexer reads as another token, such as
+/// <c>titles</c>, an EBNF special sequence whose text has a <c>?</c> or <c>;</c> or starts or ends with space, an ABNF
+/// string with a <c>"</c>, an accessibility text that the value converter changes, and text that mermaid.js rewrites
+/// before the lexer reads it.
 /// </remarks>
 internal static class RailroadWriter
 {
@@ -33,7 +41,7 @@ internal static class RailroadWriter
 		body.Append(RailroadLexer.Header(notation)).Append('\n');
 		if (document.DiagramTitle is { } title)
 		{
-			body.Append(TitleLine(title)).Append('\n');
+			body.Append(TitleLine(title, notation)).Append('\n');
 		}
 
 		if (document.AccessibilityTitle is { } accTitle)
@@ -55,14 +63,21 @@ internal static class RailroadWriter
 			ArgumentNullException.ThrowIfNull(rule, nameof(document));
 			ArgumentNullException.ThrowIfNull(rule.Definition, nameof(document));
 			CheckName(rule.Name, notation);
-			body.Append(rule.Name).Append(" = ");
-			if (notation == RailroadNotation.Ebnf)
+			body.Append(rule.Name).Append(notation == RailroadNotation.Peg ? " <- " : " = ");
+			switch (notation)
 			{
-				WriteChoice(body, rule.Definition);
-			}
-			else
-			{
-				WriteCall(body, rule.Definition);
+				case RailroadNotation.Ebnf:
+					WriteChoice(body, rule.Definition);
+					break;
+				case RailroadNotation.Abnf:
+					WriteAlternation(body, rule.Definition);
+					break;
+				case RailroadNotation.Peg:
+					WriteOrderedChoice(body, rule.Definition);
+					break;
+				default:
+					WriteCall(body, rule.Definition);
+					break;
 			}
 
 			body.Append(" ;\n");
@@ -105,10 +120,8 @@ internal static class RailroadWriter
 				WriteCall(body.Append(CheckMin(repetition) == 0 ? "zeroOrMore(" : "oneOrMore("), Element(repetition.Element));
 				body.Append(')');
 				break;
-			case RailroadExclusion:
-				throw new ArgumentException("The railroad notation has no exception. Write the document as EBNF, or use a sequence.", nameof(expression));
 			default:
-				throw new ArgumentException($"The expression {expression} is not one a railroad diagram holds.", nameof(expression));
+				throw Unwritable(expression, RailroadNotation.Railroad);
 		}
 	}
 
@@ -183,7 +196,7 @@ internal static class RailroadWriter
 	{
 		switch (expression)
 		{
-			case RailroadRepetition { Min: 1 } repetition:
+			case RailroadRepetition repetition when CheckMin(repetition) == 1:
 				WriteTerm(body, Element(repetition.Element));
 				body.Append('+');
 				break;
@@ -228,7 +241,7 @@ internal static class RailroadWriter
 				WriteGroup(body, expression);
 				break;
 			default:
-				throw new ArgumentException($"The expression {expression} is not one a railroad diagram holds.", nameof(expression));
+				throw Unwritable(expression, RailroadNotation.Ebnf);
 		}
 	}
 
@@ -238,6 +251,240 @@ internal static class RailroadWriter
 		WriteChoice(body, expression);
 		body.Append(" )");
 	}
+
+	/// <summary><c>AbnfAlternation</c>: concatenations with <c>/</c>, a choice among them grouped.</summary>
+	private static void WriteAlternation(StringBuilder body, RailroadExpression expression)
+	{
+		if (expression is not RailroadChoice choice)
+		{
+			WriteConcatenation(body, expression);
+			return;
+		}
+
+		CheckCount(choice.Alternatives);
+		for (var i = 0; i < choice.Alternatives.Count; i++)
+		{
+			if (i > 0)
+			{
+				body.Append(" / ");
+			}
+
+			var alternative = Element(choice.Alternatives[i]);
+			if (alternative is RailroadChoice)
+			{
+				WriteAbnfPrimary(body, alternative);
+			}
+			else
+			{
+				WriteConcatenation(body, alternative);
+			}
+		}
+	}
+
+	/// <summary><c>AbnfConcatenation</c>: elements with spaces, a sequence or choice among them grouped.</summary>
+	private static void WriteConcatenation(StringBuilder body, RailroadExpression expression)
+	{
+		if (expression is not RailroadSequence sequence)
+		{
+			WriteAbnfElement(body, expression);
+			return;
+		}
+
+		CheckCount(sequence.Elements);
+		for (var i = 0; i < sequence.Elements.Count; i++)
+		{
+			if (i > 0)
+			{
+				body.Append(' ');
+			}
+
+			WriteAbnfElement(body, Element(sequence.Elements[i]));
+		}
+	}
+
+	/// <summary><c>AbnfElement</c>: a primary, with the counts of a repetition before it.</summary>
+	private static void WriteAbnfElement(StringBuilder body, RailroadExpression expression)
+	{
+		if (expression is not RailroadRepetition repetition)
+		{
+			WriteAbnfPrimary(body, expression);
+			return;
+		}
+
+		var (min, max) = (repetition.Min, repetition.Max);
+		if (min < 0 || max < 0 || (min == 0 && max == 1))
+		{
+			throw new ArgumentException($"ABNF has no repetition of {min} to {max?.ToString(CultureInfo.InvariantCulture) ?? "any"} times. A repetition of 0 to 1 reads back as an optional expression.", nameof(expression));
+		}
+
+		if (max == min)
+		{
+			body.Append(CultureInfo.InvariantCulture, $"{min}");
+		}
+		else
+		{
+			if (min > 0)
+			{
+				body.Append(CultureInfo.InvariantCulture, $"{min}");
+			}
+
+			body.Append('*');
+			if (max is { } most)
+			{
+				body.Append(CultureInfo.InvariantCulture, $"{most}");
+			}
+		}
+
+		WriteAbnfPrimary(body, Element(repetition.Element));
+	}
+
+	/// <summary><c>AbnfPrimary</c>, with any other expression grouped.</summary>
+	private static void WriteAbnfPrimary(StringBuilder body, RailroadExpression expression)
+	{
+		switch (expression)
+		{
+			case RailroadTerminal terminal:
+				ArgumentNullException.ThrowIfNull(terminal.Value, nameof(expression));
+				if (terminal.Value.Contains('"', StringComparison.Ordinal))
+				{
+					throw new ArgumentException($"The ABNF string {terminal.Value} holds a \", which ABNF cannot escape.", nameof(expression));
+				}
+
+				body.Append('"').Append(terminal.Value).Append('"');
+				break;
+			case RailroadNonterminal nonterminal:
+				CheckName(nonterminal.Name, RailroadNotation.Abnf);
+				body.Append(nonterminal.Name);
+				break;
+			case RailroadOptional optional:
+				body.Append("[ ");
+				WriteAlternation(body, Element(optional.Element));
+				body.Append(" ]");
+				break;
+			case RailroadSequence or RailroadChoice or RailroadRepetition:
+				body.Append("( ");
+				WriteAlternation(body, expression);
+				body.Append(" )");
+				break;
+			default:
+				throw Unwritable(expression, RailroadNotation.Abnf);
+		}
+	}
+
+	/// <summary><c>PegOrderedChoice</c>: sequences with <c>/</c>, a choice among them grouped.</summary>
+	private static void WriteOrderedChoice(StringBuilder body, RailroadExpression expression)
+	{
+		if (expression is not RailroadChoice choice)
+		{
+			WritePegSequence(body, expression);
+			return;
+		}
+
+		CheckCount(choice.Alternatives);
+		for (var i = 0; i < choice.Alternatives.Count; i++)
+		{
+			if (i > 0)
+			{
+				body.Append(" / ");
+			}
+
+			var alternative = Element(choice.Alternatives[i]);
+			if (alternative is RailroadChoice)
+			{
+				WritePegPrimary(body, alternative);
+			}
+			else
+			{
+				WritePegSequence(body, alternative);
+			}
+		}
+	}
+
+	/// <summary><c>PegSequence</c>: prefixes with spaces, a sequence or choice among them grouped.</summary>
+	private static void WritePegSequence(StringBuilder body, RailroadExpression expression)
+	{
+		if (expression is not RailroadSequence sequence)
+		{
+			WritePrefix(body, expression);
+			return;
+		}
+
+		CheckCount(sequence.Elements);
+		for (var i = 0; i < sequence.Elements.Count; i++)
+		{
+			if (i > 0)
+			{
+				body.Append(' ');
+			}
+
+			WritePrefix(body, Element(sequence.Elements[i]));
+		}
+	}
+
+	/// <summary><c>PegPrefix</c>: a suffix, with the operator of a lookahead before it.</summary>
+	private static void WritePrefix(StringBuilder body, RailroadExpression expression)
+	{
+		if (expression is RailroadLookahead lookahead)
+		{
+			body.Append(lookahead.Negative ? '!' : '&');
+			expression = Element(lookahead.Element);
+		}
+
+		WriteSuffix(body, expression);
+	}
+
+	/// <summary><c>PegSuffix</c>: a primary, with <c>?</c>, <c>*</c> or <c>+</c> after it.</summary>
+	private static void WriteSuffix(StringBuilder body, RailroadExpression expression)
+	{
+		switch (expression)
+		{
+			case RailroadOptional optional:
+				WritePegPrimary(body, Element(optional.Element));
+				body.Append('?');
+				break;
+			case RailroadRepetition repetition:
+				var min = CheckMin(repetition);
+				WritePegPrimary(body, Element(repetition.Element));
+				body.Append(min == 0 ? '*' : '+');
+				break;
+			default:
+				WritePegPrimary(body, expression);
+				break;
+		}
+	}
+
+	/// <summary><c>PegPrimary</c>, with any other expression grouped.</summary>
+	private static void WritePegPrimary(StringBuilder body, RailroadExpression expression)
+	{
+		switch (expression)
+		{
+			case RailroadTerminal terminal:
+				WriteString(body, terminal.Value);
+				break;
+			case RailroadNonterminal nonterminal:
+				CheckName(nonterminal.Name, RailroadNotation.Peg);
+				body.Append(nonterminal.Name);
+				break;
+			case RailroadSpecial { Text: "." }:
+				body.Append('.');
+				break;
+			case RailroadSequence or RailroadChoice or RailroadOptional or RailroadRepetition or RailroadLookahead:
+				body.Append("( ");
+				WriteOrderedChoice(body, expression);
+				body.Append(" )");
+				break;
+			default:
+				throw Unwritable(expression, RailroadNotation.Peg);
+		}
+	}
+
+	private static ArgumentException Unwritable(RailroadExpression expression, RailroadNotation notation) => expression switch
+	{
+		RailroadExclusion => new ArgumentException($"{RailroadLexer.Header(notation)} has no exception. Write the document as EBNF, or use a sequence.", nameof(expression)),
+		RailroadLookahead => new ArgumentException($"{RailroadLexer.Header(notation)} has no lookahead. Write the document as PEG.", nameof(expression)),
+		RailroadSpecial special => new ArgumentException($"{RailroadLexer.Header(notation)} has no special sequence '{special.Text}'.", nameof(expression)),
+		_ => new ArgumentException($"The expression {expression} is not one a railroad diagram holds.", nameof(expression)),
+	};
 
 	/// <summary>
 	/// A string in double quotes. <c>decodeEscapedString</c> reads <c>\%</c> as <c>%</c>, so the second <c>%</c> of
@@ -300,23 +547,23 @@ internal static class RailroadWriter
 	/// <summary>
 	/// <c>title</c> and the title as it is when <c>TITLE</c> and its converter read it back and mermaid.js's rewrites
 	/// keep it, and otherwise the title quoted as <see cref="Quote"/> writes it, which escapes tabs and runs of spaces
-	/// because the converter folds them before it reads the quotes.
+	/// because the converter folds them before it reads the quotes. ABNF reads no escapes, so its title is quoted as it is.
 	/// </summary>
-	private static string TitleLine(string title)
+	private static string TitleLine(string title, RailroadNotation notation)
 	{
 		var line = title.Length > 0 ? "title " + title : "title";
-		if (ReadsAsTitle(line, title) && PieWriter.Survives(line))
+		if (ReadsAsTitle(line, title, notation) && PieWriter.Survives(line))
 		{
 			return line;
 		}
 
-		line = Quote(new StringBuilder("title "), title, title: true).ToString();
-		return ReadsAsTitle(line, title)
+		line = notation == RailroadNotation.Abnf ? "title \"" + title + "\"" : Quote(new StringBuilder("title "), title, title: true).ToString();
+		return ReadsAsTitle(line, title, notation)
 			? line
 			: throw new ArgumentException($"The title {title} of a railroad diagram does not read back as itself.", nameof(title));
 	}
 
-	private static bool ReadsAsTitle(string line, string title)
+	private static bool ReadsAsTitle(string line, string title, RailroadNotation notation)
 	{
 		if (CommonTerminals.Title(line) != line.Length)
 		{
@@ -333,7 +580,7 @@ internal static class RailroadWriter
 				return value.AsSpan().SequenceEqual(title);
 			}
 
-			RailroadText.Unescape(value.AsSpan(), ref read);
+			RailroadText.Unquote(value.AsSpan(), notation, ref read);
 			return read.AsSpan().SequenceEqual(title);
 		}
 		finally
@@ -374,13 +621,13 @@ internal static class RailroadWriter
 	}
 
 	/// <summary>
-	/// Refuses a name that the lexer would not read as one <c>ID</c>: <c>TITLE</c> matches the start of any word that
-	/// starts with <c>title</c>, and a keyword or the header is read as itself.
+	/// Refuses a name that the lexer would not read as one <c>ID</c>, or <c>ABNF_RULENAME</c> in ABNF: <c>TITLE</c>
+	/// matches the start of any word that starts with <c>title</c>, and a keyword or the header is read as itself.
 	/// </summary>
 	private static void CheckName(string name, RailroadNotation notation)
 	{
 		ArgumentNullException.ThrowIfNull(name);
-		if (RailroadLexer.IdLength(name) != name.Length
+		if (RailroadLexer.IdLength(name, notation) != name.Length
 			|| name.StartsWith("title", StringComparison.Ordinal)
 			|| name == RailroadLexer.Header(notation)
 			|| (notation == RailroadNotation.Railroad && RailroadLexer.Keyword(name) is not null))
@@ -413,10 +660,11 @@ internal static class RailroadWriter
 		}
 	}
 
+	/// <summary>The <see cref="RailroadRepetition.Min"/> of a repetition outside ABNF, which is 0 or 1 without an upper bound.</summary>
 	private static int CheckMin(RailroadRepetition repetition) =>
-		repetition.Min is 0 or 1
+		repetition.Min is 0 or 1 && repetition.Max is null
 			? repetition.Min
-			: throw new ArgumentException($"A railroad repetition repeats zero or more times or one or more, not {repetition.Min} or more.", nameof(repetition));
+			: throw new ArgumentException($"A railroad repetition outside ABNF repeats zero or more times or one or more, not {repetition.Min} to {repetition.Max?.ToString(CultureInfo.InvariantCulture) ?? "any"}.", nameof(repetition));
 
 	private static void CheckCount(List<RailroadExpression> items)
 	{
