@@ -184,7 +184,10 @@ draws, and `mise run flutter-probe-corpus` draws their attribute output through 
 
 `MermaidOptions.Look` and `RenderOptions.Look` name an `IDiagramLook` of `src/SplashTheMusical/Looks`, one of the
 looks `Mermaid` takes as a constructor argument and `Services` registers from the container, or `MermaidJsLook`, which
-every `Mermaid` knows and draws in when none is named. A look gives config defaults, which `ConfigMerge.UnderSite`
+every `Mermaid` knows and draws in when none is named. `MermaidOptions.DiagramLook` and `RenderOptions.DiagramLook`
+give a look object instead, and setting both on one options record throws. `Mermaid` resolves a given look it does
+not know once and keeps it in its `ResolvedLookCache`, bounded as `MermaidStyleCache` is, which compares an `StmLook`
+by its `LookDesign`, a `ColorSchemeLook` by value and any other look by reference. `PassedLookTests` holds it. A look gives config defaults, which `ConfigMerge.UnderSite`
 puts under the site config, themes over the `IThemeProvider`'s, classes that join the diagram's where it has no
 `classDef` of the name, and the `LookOptions` of `DiagramRenderContext.Look`. A module never reads the look's name. A
 core look gives its own stylesheet through the internal `ILookRules`, because `CssRule` is internal. `LookTests` covers

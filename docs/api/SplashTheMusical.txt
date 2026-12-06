@@ -92,6 +92,7 @@ public abstract class MermaidDocument
   public string? Title { get; set; }
 public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public AnimationOptions Animation { get; init; }
+  public IDiagramLook? DiagramLook { get; init; }
   public IReadOnlyList<string>? LockedKeys { get; init; }
   public MermaidOptions()
   public MermaidValue? SiteConfig { get; init; }
@@ -167,6 +168,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public AnimationOptions? Animation { get; init; }
   public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
+  public IDiagramLook? DiagramLook { get; init; }
   public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()

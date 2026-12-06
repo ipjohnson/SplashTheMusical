@@ -51,6 +51,7 @@ public sealed partial class Mermaid : IMermaid
 	private readonly FrozenDictionary<string, ResolvedLook> _looks;
 	private readonly ResolvedLook _look;
 	private readonly ResolvedLook?[] _schemes;
+	private readonly ResolvedLookCache _passedLooks;
 	private readonly MermaidValue? _siteConfig;
 	private readonly FrozenDictionary<string, IDiagramModule> _modules;
 	private readonly IDiagramModule[] _addedModules;
@@ -82,7 +83,9 @@ public sealed partial class Mermaid : IMermaid
 	/// <see cref="CoreLooks"/> and <see cref="ColorSchemeLook.BuiltIn"/>. A look of the same name as an earlier one or
 	/// a built-in scheme replaces it.
 	/// </param>
-	/// <exception cref="ArgumentException">No look answers to <see cref="MermaidOptions.Look"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// No look answers to <see cref="MermaidOptions.Look"/>, or it and <see cref="MermaidOptions.DiagramLook"/> are both set.
+	/// </exception>
 	public Mermaid(
 		MermaidOptions? options = null,
 		IEnumerable<IDiagramModule>? modules = null,
@@ -119,7 +122,12 @@ public sealed partial class Mermaid : IMermaid
 
 		_looks = byName.ToFrozenDictionary(StringComparer.Ordinal);
 		_schemes = new ResolvedLook?[ColorSchemeLook.BuiltInCount];
-		_look = LookFor(_options.Look, nameof(options));
+		_passedLooks = new ResolvedLookCache(_themes, _siteConfig);
+		_look = _options.DiagramLook is { } given
+			? _options.Look is null
+				? Known(given) ?? new ResolvedLook(given, _themes, _siteConfig)
+				: throw BothLooks(nameof(options))
+			: LookFor(_options.Look, nameof(options));
 		_styleCache = styleCache ?? new MermaidStyleCache();
 	}
 
@@ -640,12 +648,59 @@ public sealed partial class Mermaid : IMermaid
 	{
 		var look = LookFor(options);
 		var site = options?.SiteConfig is { } siteConfig ? look.SiteOf(WithLockedKeys(siteConfig, _options.LockedKeys)) : look.Site;
-		return new MermaidStyleKey(diagramType, _modules.GetValueOrDefault(diagramType), site, documentConfig, !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
+		return new MermaidStyleKey(diagramType, _modules.GetValueOrDefault(diagramType), site, documentConfig, look.PerCall || !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
 	}
 
-	/// <summary>The look the options name, or the instance's.</summary>
-	private ResolvedLook LookFor(RenderOptions? options) =>
-		options?.Look is { } name ? LookFor(name, nameof(options)) : _look;
+	/// <summary>The look the options name or give, or the instance's.</summary>
+	/// <exception cref="ArgumentException">
+	/// No look answers to <see cref="RenderOptions.Look"/>, it and <see cref="RenderOptions.DiagramLook"/> are both set,
+	/// or the given look has no name.
+	/// </exception>
+	private ResolvedLook LookFor(RenderOptions? options)
+	{
+		if (options is null)
+		{
+			return _look;
+		}
+
+		if (options.DiagramLook is { } given)
+		{
+			if (options.Look is not null)
+			{
+				throw BothLooks(nameof(options));
+			}
+
+			return LookKey.Same(_look.Look, given) ? _look : Known(given) ?? _passedLooks.GetOrAdd(given);
+		}
+
+		return options.Look is { } name ? LookFor(name, nameof(options)) : _look;
+	}
+
+	/// <summary>
+	/// The resolved look of the instance's look or built-in scheme of <paramref name="look"/>'s name when that look is
+	/// <paramref name="look"/> or draws alike, else <c>null</c>.
+	/// </summary>
+	private ResolvedLook? Known(IDiagramLook look)
+	{
+		if (look.Name is not { } name)
+		{
+			return null;
+		}
+
+		if (_looks.TryGetValue(name, out var known))
+		{
+			return LookKey.Same(known.Look, look) ? known : null;
+		}
+
+		var index = ColorSchemeLook.BuiltInIndex(name);
+		return index >= 0 && LookKey.Same(ColorSchemeLook.BuiltIn[index], look) ? LookFor(name, nameof(look)) : null;
+	}
+
+	/// <summary>The looks of <see cref="RenderOptions.DiagramLook"/> the instance keeps resolved.</summary>
+	internal ResolvedLookCache PassedLooks => _passedLooks;
+
+	private static ArgumentException BothLooks(string parameter) =>
+		new("The options set both Look and DiagramLook. Set one of them.", parameter);
 
 	/// <summary>The look of the instance named <paramref name="name"/>, else the built-in scheme, resolved on first use.</summary>
 	/// <exception cref="ArgumentException">No look answers to <paramref name="name"/>.</exception>

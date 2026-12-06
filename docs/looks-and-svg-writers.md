@@ -455,6 +455,21 @@ under [Options](#options). `LookTests` holds the test look of `tests/SplashTheMu
 theme, spacing, font family and class, and `mise run same-picture-looks`, which CI's `l4` job runs, holds its
 attribute output to its stylesheet output.
 
+A host can also pass the look object itself, so a look need not be given to the constructor or registered through
+DI. `RenderOptions.DiagramLook` gives the look of one render, and `MermaidOptions.DiagramLook` the instance's default.
+Each options record holds a name in `Look` or an object in `DiagramLook`, and `ArgumentException` is thrown when both
+are set. A render's look, named or given, wins over the instance's. A given look that the instance knows, such as
+`StmLook.Lift`, or one that draws alike, draws as its name does. `Mermaid` resolves any other given look on its first
+render and keeps the `ResolvedLook` in a `ResolvedLookCache` of its own, so the next render reuses its themes and its
+`ConfigSite` and the style cache finds the entries of the first. The cache compares an `StmLook` by its `LookDesign`
+and a `ColorSchemeLook` by its name, colours and options, which are all each is made from, and any other look by
+reference. A host that calls `ToLook` on an equal design for every render therefore hits one entry. The cache keeps
+the 64 looks used last, as `MermaidStyleCache` bounds its keys, and its entries are results of pure functions of
+immutable inputs, each published whole. The style key of a render in such a look has `HasCallConfig`, so the style
+cache keeps a bounded number of them too. `PassedLookTests` holds a given look's SVG to the same look named, equal
+designs to one entry, and renders from many threads to one thread's, and holds a render with a given look to
+allocate no more than the same render with the look named.
+
 `CssRule`, `CssSelector` and `CssDeclaration` are internal. A look in the core, such as the ones
 ipjohnson/SplashTheMusical#266 adds, supplies rules. A look a host writes supplies config defaults, a theme, classes
 and options, whose values go through the same checks as a site config and a `classDef`.
