@@ -1292,7 +1292,6 @@ public enum AgentflowLabelType : int
   String = 1
   Text = 0
 public sealed class AgentflowLayout : DiagramLayout
-  public AgentflowLayout()
 public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
   public AgentflowModule()
   public override AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -1966,7 +1965,6 @@ public sealed class IshikawaDocument : MermaidDocument
   public IshikawaNode? Root { get; set; }
   public override string DiagramType { get; }
 public sealed class IshikawaLayout : DiagramLayout
-  public IshikawaLayout()
 public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
   public IshikawaModule()
   public override IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
