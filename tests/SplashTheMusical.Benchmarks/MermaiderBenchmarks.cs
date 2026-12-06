@@ -1,12 +1,12 @@
 using BenchmarkDotNet.Attributes;
-using Mermaider;
 
 namespace SplashTheMusical.Benchmarks;
 
 /// <summary>
 /// The baseline: the Mermaider package on the benchmark set. Mermaider's public API parses, or parses, lays out and renders in one
-/// call, so its stages are <c>parse</c> and <c>render</c>, and <c>render</c> includes the other two. <c>MermaidRenderer.Parse</c>
-/// handles only some types, so a case has a <c>parse</c> row only when it succeeds.
+/// call, so its stages are <c>parse</c> and <c>render</c>, and <c>render</c> includes the other two. Both run in
+/// <see cref="LenientMermaider"/>'s lenient mode. <c>MermaidRenderer.Parse</c> handles only some types, so a case has a
+/// <c>parse</c> row only when it succeeds.
 /// </summary>
 public class MermaiderBenchmarks
 {
@@ -55,8 +55,8 @@ public class MermaiderBenchmarks
 
 	private static Func<string, object> Stage(string name) => name switch
 	{
-		"parse" => source => MermaidRenderer.Parse(source),
-		"render" => source => MermaidRenderer.RenderSvg(source),
+		"parse" => LenientMermaider.Parse,
+		"render" => LenientMermaider.RenderSvg,
 		_ => throw new ArgumentException($"Unknown stage {name}", nameof(name)),
 	};
 }
