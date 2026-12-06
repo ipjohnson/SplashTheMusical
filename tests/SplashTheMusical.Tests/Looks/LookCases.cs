@@ -126,6 +126,19 @@ public static class LookCases
 		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
 		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
 
+	/// <summary>
+	/// A Wardley map with a title, custom stages, every sourcing, inertia, a pipeline, every link form, a trend, an
+	/// annotations box, a note and both forces.
+	/// </summary>
+	public const string Wardley =
+		"wardley-beta\ntitle Tea shop\nevolution Genesis@0.2 -> Custom@0.5 -> Product@0.8 -> Commodity@1.0\n"
+		+ "anchor Business [0.95, 0.63]\ncomponent Cup of Tea [0.79, 0.61] label [-70, 4]\ncomponent Tea [0.63, 0.81] (buy)\n"
+		+ "component Hot Water [0.52, 0.80] (build) (inertia)\ncomponent Kettle [0.43, 0.35] (outsource)\ncomponent Power [0.10, 0.70] (market)\n"
+		+ "component Cups [0.30, 0.55]\npipeline Cups {\n  component Paper [0.25]\n  component Ceramic [0.60]\n}\n"
+		+ "Business -> Cup of Tea\nCup of Tea -.-> Tea; dashed\nCup of Tea +'pours'> Hot Water\nHot Water +<> Kettle\nKettle +< Power\nCup of Tea -> Cups\n"
+		+ "evolve Kettle 0.62\nannotations [0.05, 0.95]\nannotation 1,[0.48, 0.70] \"Standardise\"\nannotation 2,[0.20, 0.40] \"Outsource power\"\n"
+		+ "note \"Kettles evolve faster\" [0.30, 0.49]\naccelerator \"Cloud\" [0.20, 0.15]\ndeaccelerator \"Habit\" [0.65, 0.15]\n";
+
 	/// <summary>A timeline with a title, two sections, wrapped period and event text, and stacked events.</summary>
 	public const string Timeline =
 		"timeline\n  title Product history\n  section Early days\n    2019 : First release : Plugin system for third party extensions\n    2020 : Cloud sync\n"
@@ -133,6 +146,12 @@ public static class LookCases
 
 	/// <summary>A tree view with icons, a highlighted row and a descender in a directory's name. Its descriptions would be italic, which the attribute output draws upright.</summary>
 	public const string TreeView = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  my-project/\n    src/\n      index.ts\n      App.tsx :::highlight\n    package.json\n    README.md icon(none)\n";
+
+	/// <summary>A title, items in every domain, confusion's items past the third, and labelled transitions.</summary>
+	public const string Cynefin =
+		"cynefin-beta\n  title Incident response\n  complex\n    \"Run experiments\"\n  complicated\n    \"Ask the experts\"\n    \"Profile the service\"\n"
+		+ "  clear\n    \"Follow the runbook\"\n  chaotic\n    \"Stop the bleeding\"\n  confusion\n    \"Triage\"\n    \"Gather facts\"\n    \"Assign an owner\"\n    \"Wait\"\n"
+		+ "  chaotic --> complex : \"Stabilised\"\n  complex --> complicated : \"Pattern found\"\n  complicated --> clear\n";
 
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
@@ -160,8 +179,10 @@ public static class LookCases
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),
+		("wardley", Wardley),
 		("timeline", Timeline),
 		("ishikawa", Ishikawa),
 		("treeView", TreeView),
+		("cynefin", Cynefin),
 	];
 }

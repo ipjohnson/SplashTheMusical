@@ -66,7 +66,7 @@ public class LookSvgsTests
 			// A treemap, a radar chart and a timeline paint the colour scale and a venn diagram its sets with venn1 to venn8,
 			// which the base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour
 			// scale for its columns and outlines its cards with nodeBorder, which the base theme takes from the primary border
-			// colour.
+			// colour. A Wardley map paints with its wardley variables, and its labels take the primary text colour.
 			var colour = name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/radar", StringComparison.Ordinal)
 				|| name.EndsWith("/timeline", StringComparison.Ordinal)
 				? Stylesheet.ResolveStyles("treemap", options).Config.ThemeVariables!["cScale0"]!.String
@@ -74,7 +74,9 @@ public class LookSvgsTests
 					? Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["venn1"]!.String
 					: name.EndsWith("/kanban", StringComparison.Ordinal)
 						? TestLook.PrimaryBorderColor
-						: TestLook.PrimaryColor;
+						: name.EndsWith("/wardley", StringComparison.Ordinal)
+							? Stylesheet.ResolveStyles("wardley", options).Config.ThemeVariables!["primaryTextColor"]!.String
+							: TestLook.PrimaryColor;
 			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's colour {colour}");
 		}
 	}
