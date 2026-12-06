@@ -113,6 +113,14 @@ public static class LookCases
 	public const string Mindmap =
 		"mindmap\n  root((Plan))\n    Design\n      Sketch\n    [Build]\n    :::done\n    (Test)\n    {{Ship}}\n    )Ideas(\n    ))Risks((\n";
 
+	/// <summary>
+	/// Six causes with causes below them on both sides of the spine, a wrapped effect, a line break and an entity code.
+	/// </summary>
+	public const string Ishikawa =
+		"ishikawa-beta\n  Late #quot;release#quot; of the product\n  People\n    Too few reviewers\n      Hiring freeze\n  Process\n"
+		+ "    No release checklist\n  Tools\n    Flaky tests<br>in CI\n    Slow builds\n  Environment\n    Holiday season\n"
+		+ "  Materials\n  Measurement\n    No burndown\n";
+
 	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
 	public const string Journey =
 		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
@@ -144,5 +152,6 @@ public static class LookCases
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),
+		("ishikawa", Ishikawa),
 	];
 }
