@@ -13,7 +13,7 @@ internal static class ManifestRules
 	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
 	private static readonly string[] Layer = ["id", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
-	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "dot", "highlight"];
+	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "reverse", "dot", "highlight"];
 
 	/// <summary>Each rule <paramref name="manifest"/> breaks, with its place.</summary>
 	public static List<string> Problems(string manifest, bool bundle)
@@ -254,6 +254,11 @@ internal static class ManifestRules
 			}
 
 			Ease(track.GetProperty("ease"), place + ".ease", problems);
+			if (track.TryGetProperty("reverse", out var reverse) && reverse.ValueKind != JsonValueKind.True)
+			{
+				problems.Add(place + ".reverse is not true");
+			}
+
 			var dot = track.TryGetProperty("dot", out var dotValue);
 			var highlight = track.TryGetProperty("highlight", out var highlightValue);
 			if (!dot && !highlight)

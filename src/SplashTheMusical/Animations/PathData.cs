@@ -10,13 +10,92 @@ internal static class PathData
 	/// <c>Q</c>, <c>A</c> and <c>Z</c> commands with numbers to 3 decimals, or as it is under the identity. <c>null</c> for
 	/// data it does not read, and for an arc under a transform that does not keep it an arc.
 	/// </summary>
-	public static string? Transform(string data, Affine transform)
+	public static string? Transform(string data, Affine transform) => transform.IsIdentity ? data : Absolute(data, transform);
+
+	/// <summary>
+	/// <paramref name="data"/> drawn from its end to its start, or <c>null</c> for data <see cref="Transform"/> does not
+	/// read and for data of more than one subpath or with a <c>Z</c>.
+	/// </summary>
+	public static string? Reverse(string data)
 	{
-		if (transform.IsIdentity)
+		if (Absolute(data, Affine.Identity) is not { } absolute)
 		{
-			return data;
+			return null;
 		}
 
+		var text = absolute.AsSpan();
+		var segments = new List<(char Command, double[] Numbers)>();
+		var at = 0;
+		while (at < text.Length)
+		{
+			var command = text[at++];
+			var count = command switch
+			{
+				'M' or 'L' => 2,
+				'Q' => 4,
+				'C' => 6,
+				'A' => 7,
+				_ => -1,
+			};
+			if (count < 0 || (command == 'M') != (segments.Count == 0))
+			{
+				return null;
+			}
+
+			var numbers = new double[count];
+			if (!(command == 'A' ? ReadArc(text, ref at, numbers) : Read(text, ref at, numbers)))
+			{
+				return null;
+			}
+
+			segments.Add((command, numbers));
+			at = Skip(text, at);
+		}
+
+		if (segments.Count == 0)
+		{
+			return null;
+		}
+
+		var output = new StringBuilder(absolute.Length);
+		var end = segments[^1].Numbers.AsSpan()[^2..];
+		Pair(output, 'M', end[0], end[1]);
+		for (var i = segments.Count - 1; i > 0; i--)
+		{
+			var (command, n) = segments[i];
+			var start = segments[i - 1].Numbers.AsSpan()[^2..];
+			switch (command)
+			{
+				case 'L':
+					Pair(output, 'L', start[0], start[1]);
+					break;
+				case 'Q':
+					Pair(output, 'Q', n[0], n[1]);
+					Pair(output, ',', start[0], start[1]);
+					break;
+				case 'C':
+					Pair(output, 'C', n[2], n[3]);
+					Pair(output, ',', n[0], n[1]);
+					Pair(output, ',', start[0], start[1]);
+					break;
+				default:
+					output.Append('A');
+					Number(output, n[0]);
+					output.Append(',');
+					Number(output, n[1]);
+					output.Append(',');
+					Number(output, n[2]);
+					output.Append(',').Append(n[3] == 0 ? '0' : '1').Append(',').Append(n[4] == 0 ? '1' : '0');
+					Pair(output, ',', start[0], start[1]);
+					break;
+			}
+		}
+
+		return output.ToString();
+	}
+
+	private static string? Absolute(string data, Affine transform)
+	{
 		var text = data.AsSpan();
 		var output = new StringBuilder(data.Length + 32);
 		double x = 0, y = 0, startX = 0, startY = 0, controlX = 0, controlY = 0;
