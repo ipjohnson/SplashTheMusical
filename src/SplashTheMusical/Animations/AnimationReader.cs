@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "duration", "steps", "tracks", "marks"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks"];
 	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter"];
 	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
 	private static readonly string[] BadgeKeys = ["text", "as"];
@@ -41,10 +41,15 @@ internal sealed partial class AnimationReader
 	private readonly List<MarkDraft> _marks = [];
 	private readonly Dictionary<string, TrackDraft> _ids = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<TrackDraft>> _byTarget = new(StringComparer.Ordinal);
-	private bool _loop;
+	private bool _loop = true;
 	private TimeSpan? _duration;
 	private TimeSpan? _stepDuration;
 	private TimeSpan? _hold;
+	private TimeSpan? _intro;
+	private Node? _introNode;
+
+	/// <summary>The end of the leading steps of a basic form that play once, which <see cref="Build"/> uses when the block gives no <c>intro</c>.</summary>
+	private TimeSpan _expandedIntro;
 
 	private AnimationReader(YamlSpans? spans, AnimationScope scope, Func<string?, AnimationOrder>? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
@@ -149,6 +154,10 @@ internal sealed partial class AnimationReader
 				case "hold":
 					_hold = ReadDuration(node);
 					break;
+				case "intro":
+					_intro = ReadDuration(node);
+					_introNode = _intro is null ? null : node;
+					break;
 				case "tracks":
 					if (node.Value.Kind == MermaidValueKind.Sequence)
 					{
@@ -250,6 +259,8 @@ internal sealed partial class AnimationReader
 				_checkpoint.Check();
 				ReadMark(mark);
 			}
+
+			_expandedIntro = expansion.Intro;
 		}
 
 		TrimOverlaps();
@@ -1747,10 +1758,45 @@ internal sealed partial class AnimationReader
 			Duration = duration,
 			Loop = _loop,
 			Hold = Hold,
+			Intro = Intro(steps),
 			Tracks = tracks,
 			Steps = steps,
 			Problems = [.. _problems.OrderBy(p => p.Line).ThenBy(p => p.Column)],
 		};
+	}
+
+	/// <summary>
+	/// The block's <c>intro</c>, or the expansion's when it gives none. An <c>intro</c> that is not the end of a step
+	/// before the last is reported and dropped.
+	/// </summary>
+	private TimeSpan Intro(List<AnimationStep> steps)
+	{
+		var intro = _intro ?? _expandedIntro;
+		if (intro <= TimeSpan.Zero)
+		{
+			return TimeSpan.Zero;
+		}
+
+		for (var i = 0; i + 1 < steps.Count; i++)
+		{
+			if (steps[i].End == intro)
+			{
+				return intro;
+			}
+		}
+
+		if (_introNode is { } node)
+		{
+			var ends = string.Join(", ", steps.Take(steps.Count - 1).Select(s => AnimationGrammar.Seconds(s.End)));
+			Report(
+				AnimationProblemCode.InvalidValue,
+				node,
+				ends.Length == 0
+					? "the animation has one step, so it has no intro: remove intro"
+					: $"intro is {AnimationGrammar.Seconds(intro)}, which is not the end of a step before the last: write one of {ends}, or 0s for no intro");
+		}
+
+		return TimeSpan.Zero;
 	}
 
 	private static AnimationTrack ToTrack(TrackDraft draft) => new()

@@ -81,14 +81,20 @@ internal sealed partial class AnimationReader
 			entries["duration"] = Time(duration);
 		}
 
-		if (_loop)
+		if (!_loop)
 		{
-			entries["loop"] = MermaidValue.True;
+			entries["loop"] = MermaidValue.False;
 		}
 
 		if (_hold is not null || _stepDuration is not null)
 		{
 			entries["hold"] = Time(Hold);
+		}
+
+		// The block's own marks replace the steps the expansion's intro ends one of.
+		if ((_intro ?? (parts?.Marks is null ? expansion.Intro : TimeSpan.Zero)) is { Ticks: > 0 } intro)
+		{
+			entries["intro"] = Time(intro);
 		}
 
 		var tracks = Kept(expansion.Tracks, parts?.Tracks).Select(t => t.Node.Value).ToList();
@@ -144,7 +150,7 @@ internal sealed partial class AnimationReader
 				AnimationProblemCode.OptionNotApplicable,
 				node,
 				$"the {_scope.TypeName} diagram has no natural order yet, so the preset '{name}' animates nothing: remove it, or write tracks");
-			return new Expansion([], []);
+			return new Expansion([], [], TimeSpan.Zero);
 		}
 
 		options ??= [];
@@ -909,7 +915,7 @@ internal sealed partial class AnimationReader
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
 		}
 
-		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks);
+		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins));
 
 		// A state track starts at none, so the state shows from its step and not from the start.
 		TrackBuilder State(TargetDraft target, AnimationProperty property, Node origin, TimeSpan begin)
@@ -944,6 +950,21 @@ internal sealed partial class AnimationReader
 
 			return builder;
 		}
+	}
+
+	/// <summary>
+	/// The end of the leading steps that only <c>show</c> and have no label, which play once before the loop repeats the
+	/// steps after them, or zero when no step or every step is one of them.
+	/// </summary>
+	private static TimeSpan Intro(List<StepDraft> steps, TimeSpan[] begins)
+	{
+		var count = 0;
+		while (count < steps.Count && steps[count] is { Label: null, Actions: { Count: > 0 } actions } && actions.TrueForAll(a => a.Kind == ActionKind.Show))
+		{
+			count++;
+		}
+
+		return count > 0 && count < steps.Count ? begins[count] : TimeSpan.Zero;
 	}
 
 	/// <param name="until">The end of the highlight, when it lasts past the travel.</param>
@@ -1180,7 +1201,8 @@ internal sealed partial class AnimationReader
 	/// <summary>A track a preset or steps expand to, at the place of the action it came from.</summary>
 	private sealed record GeneratedTrack(Node Node, AnimationProperty Property, IReadOnlyList<AnimationElement> Elements);
 
-	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks);
+	/// <summary>The tracks and marks of a preset or steps, and the end of its intro, or zero.</summary>
+	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro);
 
 	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)
 	{

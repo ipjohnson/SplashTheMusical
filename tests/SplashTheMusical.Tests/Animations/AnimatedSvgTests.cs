@@ -58,6 +58,17 @@ public class AnimatedSvgTests
 	}
 
 	[Test]
+	public void TheManifestCarriesTheHostsAutoplayAndTheBlocksLoop()
+	{
+		var source = $"---\nanimation:\n  loop: false\n  steps:\n    - show: [A]\n    - travel: e1\n---\n{Flowchart}";
+		using var manifest = JsonDocument.Parse(Mermaid.Default.RenderAnimated(source, Attributes with { Animation = new AnimationOptions { Autoplay = false } }).Manifest!);
+		var root = manifest.RootElement;
+
+		Verify(() => !root.GetProperty("autoplay").GetBoolean() && !root.GetProperty("loop").GetBoolean());
+		Verify(() => root.GetProperty("intro").GetDouble() == 1);
+	}
+
+	[Test]
 	[Arguments("request-flow")]
 	[Arguments("request-sequence")]
 	public void TheFixturesKeepTheSchemasRules(string name)

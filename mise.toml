@@ -289,12 +289,12 @@ arg "[png]" help="Folder the PNGs flutter_svg draws go to" default=".artifacts/f
 run = 'bash tools/flutter-svg-probe/check.sh "${usage_svg}" "${usage_png}"'
 
 [tasks.flutter-probe-corpus]
-description = "Draw STM's attribute output of the corpus cases tools/flutter-svg-probe/cases.txt names through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
+description = "Draw STM's attribute output of the corpus cases the files of tools/flutter-svg-probe/cases name through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
 depends = ["stm-attribute-svg"]
 run = 'bash tools/flutter-svg-probe/corpus.sh "{{config_root}}/.artifacts/stm/attribute-svg"'
 
 [tasks.flutter-probe-compact]
-description = "Draw STM's attribute output with the look option CompactOutput of the corpus cases tools/flutter-svg-probe/cases.txt names through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
+description = "Draw STM's attribute output with the look option CompactOutput of the corpus cases the files of tools/flutter-svg-probe/cases name through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
 env = { STM_COMPACT_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-attribute-svg" }
 run = [
   'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheCompactOutputsWhenAsked"',

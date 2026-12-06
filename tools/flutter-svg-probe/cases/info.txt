@@ -1,0 +1,7 @@
+info/e2e-info-pr-check-should-handle-an-info-definition
+info/e2e-info-pr-check-should-handle-an-info-definition-with-showinfo
+info/e2e-state-diagram-v2-nightly-check-v2-should-render-a-simple-info
+info/parser-info-001
+info/parser-info-002
+info/parser-langium-info-001
+info/parser-langium-info-002

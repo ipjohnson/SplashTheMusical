@@ -23,9 +23,10 @@ internal sealed partial class LayeredDocument
 	/// <param name="animation">The animation the layers play, with its state tracks lowered to overlays.</param>
 	/// <param name="model">The document's animation, as the reader gave it.</param>
 	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
-	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope, Checkpoint checkpoint, DiagramAnimation? model = null, AnimationStates? states = null)
+	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, bool autoplay, AnimationScope scope, Checkpoint checkpoint, DiagramAnimation? model = null, AnimationStates? states = null)
 	{
 		_still = still;
+		Autoplay = autoplay;
 		_spans = recording.Spans;
 		Animation = animation;
 		Model = model ?? animation;
@@ -74,6 +75,9 @@ internal sealed partial class LayeredDocument
 
 	/// <summary>The document's animation, before its state tracks were lowered.</summary>
 	public DiagramAnimation Model { get; }
+
+	/// <summary>Whether a player starts playing on load, as <see cref="AnimationOptions.Autoplay"/> asks.</summary>
+	public bool Autoplay { get; }
 
 	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
 	public IReadOnlyList<Layer> Layers { get; }
@@ -252,8 +256,10 @@ internal sealed partial class LayeredDocument
 			json.WriteNumberValue(ViewBox.Height);
 			json.WriteEndArray();
 			json.WriteNumber("duration", Seconds(Animation.Duration));
+			json.WriteBoolean("autoplay", Autoplay);
 			json.WriteBoolean("loop", Animation.Loop);
 			json.WriteNumber("hold", Seconds(Animation.Hold));
+			json.WriteNumber("intro", Seconds(Animation.Intro));
 			json.WriteStartArray("steps");
 			foreach (var step in Animation.Steps)
 			{
