@@ -350,6 +350,7 @@ public sealed record DiagramAnimation : IEquatable<DiagramAnimation>
   public IReadOnlyList<AnimationTrack> Tracks { get; init; }
   public TimeSpan Duration { get; init; }
   public TimeSpan Hold { get; init; }
+  public TimeSpan Intro { get; init; }
   public bool Loop { get; init; }
 
 namespace SplashTheMusical.Config

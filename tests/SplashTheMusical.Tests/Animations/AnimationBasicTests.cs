@@ -174,6 +174,59 @@ public class AnimationBasicTests
 	}
 
 	[Test]
+	public void ABlockLoopsUnlessItSaysLoopFalse()
+	{
+		Verify(() => Animate("trace", Flowchart).Loop);
+		Verify(() => !Animate("preset: trace\nloop: false", Flowchart).Loop);
+		Verify(() => Mermaid.Default.ExpandAnimation(Source("preset: trace\nloop: false", Flowchart)).Contains("  loop: false\n", StringComparison.Ordinal));
+		Verify(() => !Mermaid.Default.ExpandAnimation(Source("trace", Flowchart)).Contains("loop:", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public void LeadingStepsThatOnlyShowWithoutALabelAreTheIntro()
+	{
+		var animation = Animate("steps:\n  - show: [A]\n  - show: [B, e1]\n    duration: 0.5s\n  - travel: e1\n  - show: [C]", Flowchart);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Intro == Seconds(1.5));
+		Verify(() => Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: e1", Flowchart)).Contains("  intro: 1s\n", StringComparison.Ordinal));
+	}
+
+	[Test]
+	[Arguments("steps:\n  - show: [A]\n    label: Start\n  - travel: e1")]
+	[Arguments("steps:\n  - show: [A]\n    travel: e1\n  - travel: e2")]
+	[Arguments("steps:\n  - travel: e1\n  - show: [B]\n  - travel: e3")]
+	[Arguments("build")]
+	[Arguments("trace")]
+	[Arguments("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1")]
+	public void ABlockWithoutLeadingShowStepsOrWithOnlyThemHasNoIntro(string block)
+	{
+		var animation = Animate(block, Flowchart);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Intro == TimeSpan.Zero, $"{animation.Intro}");
+	}
+
+	[Test]
+	public void AnIntroEndsAStepBeforeTheLast()
+	{
+		var marked = Animate("intro: 1s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]\nmarks:\n  - { at: 1s }\n  - { at: 2s }", Flowchart);
+		Verify(() => marked.Problems.Count == 0 && marked.Intro == Seconds(1));
+
+		var own = Animate("steps:\n  - show: [A]\n  - travel: e1\nmarks:\n  - { at: 0.5s }\n  - { at: 2s }", Flowchart);
+		Verify(() => own.Intro == TimeSpan.Zero, "the block's own marks replace the steps the intro ended");
+
+		foreach (var intro in new[] { "1.5s", "2s" })
+		{
+			var animation = Animate($"intro: {intro}\npreset: trace\npath: [A, B, D]", Flowchart);
+			var problem = animation.Problems.Single();
+			Verify(() => animation.Intro == TimeSpan.Zero);
+			Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "intro", $"{problem}");
+			Verify(() => problem.Message.Contains("write one of 1s, or 0s for no intro", StringComparison.Ordinal), problem.Message);
+		}
+	}
+
+	[Test]
 	public void EachActionOfAStepExpandsAsTheDesignSays()
 	{
 		var animation = Animate(
@@ -262,7 +315,7 @@ public class AnimationBasicTests
 		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
 		FixtureSteps(animation, "request-flow");
 		FixtureTracks(animation, "request-flow");
-		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(0.8) && !animation.Loop);
+		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(0.8) && animation.Loop && animation.Intro == Seconds(0.8));
 	}
 
 	[Test]
@@ -273,7 +326,7 @@ public class AnimationBasicTests
 		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
 		FixtureSteps(animation, "request-sequence");
 		FixtureTracks(animation, "request-sequence");
-		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(1) && !animation.Loop);
+		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(1) && animation.Loop && animation.Intro == TimeSpan.Zero);
 	}
 
 	[Test]
@@ -377,6 +430,9 @@ public class AnimationBasicTests
 			("pulse", Sequence),
 			("preset: trace\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
 			("steps:\n  - show: [A, e1]\n    label: \"Step: one, two\"\n  - highlight: [B, e1]\n    travel: e2\n    duration: 1.5s\n  - hide: A\n    flow: e3", Flowchart),
+			("loop: false\nsteps:\n  - show: [A]\n  - show: [B]\n    duration: 0.5s\n  - travel: e1", Flowchart),
+			("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1", Flowchart),
+			("intro: 1s\npreset: trace", Flowchart),
 		})
 		{
 			var source = Source(block, body);
@@ -387,7 +443,7 @@ public class AnimationBasicTests
 			Verify(() => after.Problems.Count == 0, $"{expanded}\n{string.Join('\n', after.Problems)}");
 			Verify(() => before.Steps.SequenceEqual(after.Steps), $"{expanded}");
 			Verify(() => Lines(before).SequenceEqual(Lines(after)), $"{expanded}");
-			Verify(() => before.Duration == after.Duration && before.Hold == after.Hold && before.Loop == after.Loop, $"{expanded}");
+			Verify(() => before.Duration == after.Duration && before.Hold == after.Hold && before.Loop == after.Loop && before.Intro == after.Intro, $"{expanded}");
 			Verify(() => Mermaid.Default.ExpandAnimation(source) == expanded);
 			Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded, $"{expanded}");
 		}

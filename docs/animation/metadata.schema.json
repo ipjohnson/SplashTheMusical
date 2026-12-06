@@ -7,11 +7,13 @@
   "properties": {
     "version": { "const": 1 },
     "duration": { "$ref": "manifest.schema.json#/$defs/duration" },
+    "autoplay": { "$ref": "manifest.schema.json#/$defs/autoplay" },
     "loop": { "$ref": "manifest.schema.json#/$defs/loop" },
     "hold": { "$ref": "manifest.schema.json#/$defs/hold" },
+    "intro": { "$ref": "manifest.schema.json#/$defs/intro" },
     "steps": { "$ref": "manifest.schema.json#/$defs/steps" },
     "names": { "$ref": "manifest.schema.json#/$defs/names" }
   },
-  "required": ["version", "duration", "loop", "hold", "steps", "names"],
+  "required": ["version", "duration", "autoplay", "loop", "hold", "intro", "steps", "names"],
   "additionalProperties": false
 }
