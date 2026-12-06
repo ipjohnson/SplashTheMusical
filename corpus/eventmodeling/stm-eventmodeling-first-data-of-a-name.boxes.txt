@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2127732dce604425
+box	frame	0	250	15	202.333	108
+box	lane	0	0	0	477.333	138
+canvas	-30	-30	537.333	198
+font	Liberation Sans	30
