@@ -175,6 +175,12 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <c>null</c> for mermaid.js's corners.
 	/// </summary>
 	public double? CornerRadius { get; init; }
+
+	/// <summary><see cref="LookOptions.Shadow"/>.</summary>
+	public LookShadow? Shadow { get; init; }
+
+	/// <summary><see cref="LookOptions.Sheen"/>.</summary>
+	public LookSheen? Sheen { get; init; }
 }
 
 /// <summary>
@@ -208,6 +214,11 @@ internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers =
 		if (look.CornerRadius is { } radius)
 		{
 			style = style with { CornerRadius = radius };
+		}
+
+		if (look.Shadow is not null || look.Sheen is not null)
+		{
+			style = style with { Shadow = look.Shadow, Sheen = look.Sheen };
 		}
 
 		if (!look.OpaqueEdgeLabels)

@@ -3,10 +3,11 @@
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
 expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
-sequence diagrams by `AnimationStylesheet`. The browser's host controls are built in the documentation site:
-`site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests, plays, pauses and steps
-the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and playground show it with a
-control bar. The attribute output's layers and manifest, and `FrameAt`, are not built. Its
+sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.RenderAnimated`, `AnimatedSvg`
+with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
+documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests, plays,
+pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and playground show
+it with a control bar. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -35,7 +36,7 @@ caption for each step. So steps are part of the model, and every output can be p
   state, with no motion.
 - The stylesheet output plays the animation with scoped CSS, and carries its steps in the SVG, so a browser host needs
   no second document.
-- The attribute output gives a Flutter host a base SVG, one SVG per animated element and a JSON manifest with the
+- The attribute output gives a Flutter host a base SVG, layers of the animated elements and a JSON manifest with the
   steps. AgentDriver's Dart player animates them through a controller the host drives. A host without the player
   draws the final state.
 - A mistake in the block is a typed problem with its code, its place in the frontmatter and a suggestion. It drops
@@ -493,15 +494,37 @@ attribute `pathLength`.
 `Mermaid.RenderAnimated` with `SvgOutput.Attributes` returns an `AnimatedSvg`, which holds three things as separate
 strings, so a host can cache the SVGs and send the manifest alone.
 
-- `Base`, an SVG with every element the animation does not touch.
-- `Layers`, one SVG per animated element by id, with the base's `viewBox` and size, holding only that element.
+- `Base`, an SVG with the elements no track touches that the still draws before the first animated element.
+- `Layers`, the rest of the still in its own order, each with the base's `viewBox` and size: a run of one animated
+  element's elements, by the element's id, or a run of elements no track touches, by the id `static:<n>`.
 - `Manifest`, a JSON document.
 
 `AnimatedSvg.WriteBundle` writes all three as one JSON document, the manifest with each layer's SVG inlined under
 `svgText`, for a host that gets one document over the wire.
 
 The base and the layers drawn on top of each other in manifest order are the final state, the same as the still
-attribute output.
+attribute output: each element of the still is in exactly one of them, with the same bytes and the same groups around
+it, and they draw in the still's order.
+
+- The renderer of each type marks the elements of each animated element with `SvgWriter.BeginLayer` and `EndLayer`,
+  and `LayerRecording` records where they are in the still attribute output. `LayeredDocument` walks the still's
+  elements in order and cuts it where the owner changes: an element inside a mark belongs to the marked element, a
+  group with a mark inside it is cut through, and any other element is untouched. The untouched elements before the
+  first animated one are the base, and each later run of untouched elements is a `static:<n>` layer, `n` counting from
+  0. An empty `g` or `defs` draws nothing, so it stays with the run before it. A flowchart marks each node, subgraph,
+  edge path with its markers and edge label, and a sequence diagram each participant's groups and each message's text,
+  line and arrowhead.
+- An animated element whose elements are apart in the still has a layer per run, each with the element's id. A
+  flowchart edge's path and its label are in different groups, so an edge has two layers. A player applies an id's
+  tracks to each layer with that id.
+- `RenderAnimated` writes the attribute output of the options, or `SvgOutput.Attributes` when they name the
+  stylesheet output, without `LookOptions.CompactOutput`, so the base and the layers are cut from the still attribute
+  output as `RenderSvg` writes it without compact output.
+- A diagram without an animation block, with `AnimationOptions.Enabled` off, or whose animation was dropped or lasts no
+  time does not animate: `Base` is the still attribute output, `Layers` is empty and `Manifest` is `null`.
+- The base, the layers and the manifest together are held to `ResourceLimits.MaxOutputLength`, and the render to the
+  deadline and the token as `RenderSvg` is.
+- `stm render --animated -o <folder>` writes `base.svg`, the layers and `manifest.json`, and `--bundle` the bundle.
 
 ### The manifest
 
@@ -520,8 +543,9 @@ attribute output.
   "names": { "Client": "Client", "API": "Auth API", "e1": "POST /login" },
   "layers": [
     { "id": "e1", "svg": "layer-0.svg", "path": "M164,34.5L200,34.5", "stroke": "#333333", "strokeWidth": 2 },
-    { "id": "Client", "svg": "layer-1.svg" },
-    { "id": "API", "svg": "layer-2.svg" }
+    { "id": "e1", "svg": "layer-1.svg" },
+    { "id": "Client", "svg": "layer-2.svg" },
+    { "id": "API", "svg": "layer-3.svg" }
   ],
   "tracks": [
     { "layer": "Client", "property": "opacity",
@@ -539,16 +563,27 @@ attribute output.
 - Times are seconds from the start of the cycle, already resolved. `duration` is the end of the last step, without
   `hold`.
 - `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id a step's `from` or `to` names and of each
-  layer's id, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login".
+  animated layer's id, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login". A
+  `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
-- Layers follow the order of their elements in the still SVG. An edge's layer holds its path, its markers and its
-  label. A sequence message's layer, whose id is `msg:<n>`, holds its line, its arrowhead and its text.
+- Layers follow the order of their elements in the still SVG, so the base and the layers stacked in manifest order
+  draw the still. An edge's path with its markers is one layer and its label another, both with the edge's id. A
+  sequence message's layer, whose id is `msg:<n>`, holds its text, its line and its arrowhead. A `static:<n>` layer
+  holds elements no track touches, and no track names it.
+- A track's `layer` names every layer with that id, and a player applies the track to each of them.
 - `ease` is always the four numbers of a cubic Bézier, so the player has one easing function. A track's first key has
   no `ease`, and each later key has the ease of the change from the key before it. Before the first key the value is
   the first key's, and after the last the last key's.
-- A layer that `flow`, `travel`, `dash`, `fill`, `stroke` or `stroke-width` animates carries the data the painter
-  needs: its path in diagram coordinates, its resolved paint, and `dash` when the path is dashed.
+- An element that `flow`, `travel`, `dash`, `fill`, `stroke` or `stroke-width` animates carries the data the painter
+  needs on the one of its layers that holds the shape: its path in diagram coordinates, its resolved paint, and `dash`
+  when the path is dashed. The shape is the element's first line or path for an edge or a message, and its first shape
+  for any other element, with the transforms of its groups applied. A line has no `fill`. The painter redraws that
+  layer, and the element's other layers keep their SVG.
+- An element that `scale` animates carries its `center`, the centre of the box of its shapes in diagram coordinates,
+  which the scale is about, on the same layer, or on its first layer when it has no path.
+- When a layer has several tracks of one property, its value at `t` is that of the track whose keys span `t`, else of
+  the last one that ended before `t`, else of the first one. `inherit` is the layer's resolved paint.
 - A `travel` dot is drawn while `begin < t < begin + dur`, and its highlight while `begin < t <= until`. So the frame
   at a step's end shows the step's highlight and not the next step's.
 - The step at time `t` is the first step whose `end` is at least `t`.
@@ -577,8 +612,8 @@ The player starts paused at the final state unless the host asks for autoplay.
 
 - It draws a `Stack` of `SvgPicture` widgets, the base first and the layers in manifest order, each in a `FittedBox`
   of the `viewBox`.
-- The controller's `AnimationController` of the cycle's length drives each layer's `Opacity` and `Transform` from its
-  tracks.
+- The controller's `AnimationController` of the cycle's length drives each layer's `Opacity` and `Transform` from the
+  tracks of its id. A `static:<n>` layer does not move.
 - A layer with a paint, dash or travel track is drawn by a `CustomPainter` instead of its `SvgPicture` while the track
   runs. The painter parses the layer's path with `path_parsing`, which `flutter_svg` already depends on. It dashes the
   path with its offset, and places the dot with `PathMetric.getTangentForOffset`.
@@ -618,7 +653,9 @@ Every YAML example of this document validates against `animation.schema.json`, t
 ## Testing
 
 `FrameAt(t)` writes the attribute SVG of the diagram at time `t` of the cycle, still, with each track's value at `t`.
-It is the reference both players are held to.
+It is the reference both players are held to. It is the still attribute output with each layer that is not at rest at
+`t` changed in place: its elements wrapped in a `g` with its opacity and its translate and scale, its redrawn shape's
+start tag given its paint, stroke width and dash, and a running travel's highlight and dot drawn after that shape.
 
 - **Browser:** a script in `tools/oracle` loads the stylesheet output in Chromium, pauses every animation and seeks it
   to sampled times through the Web Animations API, and compares each raster with `FrameAt(t)`'s at 0.99, as
@@ -630,7 +667,12 @@ It is the reference both players are held to.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
-  for byte, when no highlight lasts to the cycle's end.
+  for byte, when no highlight lasts to the cycle's end and every track ends at the still's value. `AnimatedSvgTests`
+  holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
+  each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
+  byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
+  and the limits, the deadline, the token and the allocations of `RenderAnimated`. `StmRenderAnimatedTests` holds
+  `stm render --animated` and `--bundle`.
 
 ## Rejected
 
