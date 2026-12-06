@@ -40,11 +40,15 @@
           "$ref": "#/$defs/duration"
         },
         "loop": {
-          "description": "Whether the cycle repeats after Play. false when missing.",
+          "description": "Whether the cycle repeats, from the intro's end, after the hold. true when missing.",
           "type": "boolean"
         },
         "hold": {
           "description": "The time the final state stays before a loop repeats. One step when missing.",
+          "$ref": "#/$defs/duration"
+        },
+        "intro": {
+          "description": "The end of the steps that play once before the ones a loop repeats: the end of a step before the last, or 0s for none. When missing, the end of the leading steps of a preset or steps that only show and have no label, unless every step is one of them.",
           "$ref": "#/$defs/duration"
         },
         "duration": {

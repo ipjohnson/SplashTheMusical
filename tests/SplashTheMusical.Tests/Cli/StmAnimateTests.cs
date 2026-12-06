@@ -46,7 +46,11 @@ public class StmAnimateTests
 		stderr.Should().BeEmpty();
 		var resolved = JsonNode.Parse(stdout)!;
 		JsonNode.DeepEquals(resolved["steps"], JsonNode.Parse(File.ReadAllText(Fixture(name + ".steps.json")))).Should().BeTrue(stdout);
-		resolved["duration"]!.GetValue<double>().Should().Be(6);
+		var manifest = JsonNode.Parse(File.ReadAllText(Fixture(name + ".manifest.json")))!;
+		foreach (var member in new[] { "duration", "loop", "hold", "intro" })
+		{
+			JsonNode.DeepEquals(resolved[member], manifest[member]).Should().BeTrue(member);
+		}
 	}
 
 	[Test]

@@ -48,8 +48,10 @@ internal sealed record AnimationTravelMark(
 /// <summary>
 /// The animation of a diagram in the stylesheet output, as docs/animation.md designs it: a class for each element an
 /// animation names, one scoped <c>@keyframes</c> rule per animated element and property, each one cycle long with its
-/// start folded into its keyframes, and the <c>metadata</c> element's JSON. Without autoplay every animation is paused
-/// with a delay of minus the cycle, so the browser draws the final state.
+/// start folded into its keyframes, and the <c>metadata</c> element's JSON. With autoplay every animation plays the
+/// cycle once on load, and a host repeats it as the metadata's <c>loop</c>, <c>hold</c> and <c>intro</c> say. Without
+/// autoplay, and with reduced motion, every animation is paused with a delay of minus the cycle, so the browser draws
+/// the final state.
 /// </summary>
 internal sealed class AnimationStylesheet
 {
@@ -85,7 +87,7 @@ internal sealed class AnimationStylesheet
 	/// <summary>The rules of the animation: the keyframes, the element rules and the reduced-motion rule.</summary>
 	public IReadOnlyList<CssRule> Rules => _rules;
 
-	/// <summary>The JSON text of the <c>metadata</c> element: the manifest's version, duration, loop, hold, steps and names.</summary>
+	/// <summary>The JSON text of the <c>metadata</c> element: the manifest's version, duration, autoplay, loop, hold, intro, steps and names.</summary>
 	public string Metadata { get; }
 
 	/// <summary>The classes of the group around the part of the element with the id, or <c>null</c> when nothing animates it.</summary>
@@ -190,14 +192,14 @@ internal sealed class AnimationStylesheet
 			return null;
 		}
 
-		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope));
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay));
 		sheet.AddElements(animation, scope, targets, autoplay);
 		return sheet;
 	}
 
 	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay)
 	{
-		var timing = Timing(autoplay, animation.Loop);
+		var timing = Timing(autoplay);
 		var index = 0;
 		foreach (var scoped in scope.Elements)
 		{
@@ -255,10 +257,14 @@ internal sealed class AnimationStylesheet
 			_classes[element.Id] = (AnimatedClass + " " + cls, fade.Count > 0 ? AnimatedClass + " " + cls + "-fade" : null);
 		}
 
+		// Paused at minus the cycle, an animation that autoplay started at 0 shows the final state too.
 		if (_classes.Count > 0)
 		{
 			_rules.Add(new CssReducedMotionRule(
-				new CssStyleRule(CssSelector.Parse("." + AnimatedClass), CssDeclaration.Animated("animation-play-state", "paused", important: true)),
+				new CssStyleRule(
+					CssSelector.Parse("." + AnimatedClass),
+					CssDeclaration.Animated("animation-delay", Delay(), important: true),
+					CssDeclaration.Animated("animation-play-state", "paused", important: true)),
 				new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none"))));
 		}
 	}
@@ -373,16 +379,19 @@ internal sealed class AnimationStylesheet
 		_rules.Add(new CssStyleRule(selectors, [.. all]));
 	}
 
-	// Every animation is one cycle long. Paused at minus the cycle, it shows its last frame.
-	private CssDeclaration?[] Timing(bool autoplay, bool loop) =>
+	// Every animation is one cycle long and runs it once. Paused at minus the cycle, it shows its last frame. CSS cannot
+	// wait a hold or start a repeat after the intro, so a host loops it.
+	private CssDeclaration?[] Timing(bool autoplay) =>
 	[
 		CssDeclaration.Animated("animation-duration", Number(_duration) + "s"),
 		CssDeclaration.Animated("animation-timing-function", "linear"),
-		CssDeclaration.Animated("animation-delay", autoplay ? "0s" : "-" + Number(_duration) + "s"),
-		CssDeclaration.Animated("animation-iteration-count", autoplay && loop ? "infinite" : "1"),
+		CssDeclaration.Animated("animation-delay", autoplay ? "0s" : Delay()),
+		CssDeclaration.Animated("animation-iteration-count", "1"),
 		CssDeclaration.Animated("animation-fill-mode", "both"),
 		CssDeclaration.Animated("animation-play-state", autoplay ? "running" : "paused"),
 	];
+
+	private string Delay() => "-" + Number(_duration) + "s";
 
 	/// <summary>A key of a keyframes rule: its time, its declarations, and the timing function of the change into it.</summary>
 	private readonly record struct Key(TimeSpan At, CssDeclaration?[] Declarations, string Timing);
@@ -497,12 +506,14 @@ internal sealed class AnimationStylesheet
 	}
 
 	/// <summary>The JSON of the <c>metadata</c> element, whose members equal the manifest's of the same names.</summary>
-	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope)
+	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope, bool autoplay)
 	{
 		var json = new StringBuilder();
 		json.Append("{\"version\":1,\"duration\":").Append(JsNumber.ToString(Seconds(animation.Duration)))
+			.Append(",\"autoplay\":").Append(autoplay ? "true" : "false")
 			.Append(",\"loop\":").Append(animation.Loop ? "true" : "false")
 			.Append(",\"hold\":").Append(JsNumber.ToString(Seconds(animation.Hold)))
+			.Append(",\"intro\":").Append(JsNumber.ToString(Seconds(animation.Intro)))
 			.Append(",\"steps\":[");
 		var named = new HashSet<string>(StringComparer.Ordinal);
 		for (var i = 0; i < animation.Steps.Count; i++)
