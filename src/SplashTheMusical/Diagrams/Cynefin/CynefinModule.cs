@@ -5,11 +5,14 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 
 /// <summary>
 /// The Cynefin diagram of <c>packages/mermaid/src/diagrams/cynefin</c>: the detector <c>/^\s*cynefin-beta(?:[\s:]|$)/</c>
-/// of <c>cynefinDetector.ts</c>, the parser of <see cref="CynefinParser"/> and the writer of <see cref="CynefinWriter"/>.
-/// The layout and the renderer draw nothing yet.
+/// of <c>cynefinDetector.ts</c>, the parser of <see cref="CynefinParser"/> and the writer of <see cref="CynefinWriter"/>,
+/// the layout of <see cref="CynefinLayoutStep"/> and the renderer of <see cref="CynefinRenderer"/>, which port
+/// <c>cynefinRenderer.ts</c> and <c>cynefinBoundaries.ts</c>, and the styles of <see cref="CynefinStyles"/>.
 /// </summary>
-public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
+public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => CynefinStyles.Rules(config);
+
 	public override string DiagramType => "cynefin";
 
 	public override bool Detect(ReadOnlySpan<char> text) =>
@@ -24,10 +27,7 @@ public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout
 
 	public override void Write(CynefinDocument document, StringBuilder output) => CynefinWriter.Write(document, output);
 
-	public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context) => new();
+	public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context) => CynefinLayoutStep.Run(document, context);
 
-	public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context) => CynefinRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of a Cynefin diagram. It has no parts yet.</summary>
-public sealed class CynefinLayout() : DiagramLayout(0, 0);
