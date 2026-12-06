@@ -17,7 +17,7 @@ internal static class SugiyamaInput
 	public const char EmptyPrefix = 'e';
 
 	/// <summary>
-	/// <c>Sugiyama</c> 0.18.0 sizes a group's title from the length of its text alone: <see cref="TitleCharacter"/> per
+	/// <c>Sugiyama</c> 0.19.0 sizes a group's title from the length of its text alone: <see cref="TitleCharacter"/> per
 	/// character and <see cref="TitleBase"/> on top. It gets a title of the length that is as wide as the measured one.
 	/// </summary>
 	public const double TitleCharacter = 7.8;
