@@ -7,6 +7,7 @@ using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Usecase;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering.Shapes;
@@ -232,6 +233,7 @@ public class LookOptionsTests
 			ClassLayout diagram => diagram.Root,
 			ErLayout er => er.Root,
 			RequirementLayout requirement => requirement.Root,
+			UsecaseLayout usecase => usecase.Root,
 			BlockLayout block => block.Root,
 			var other => throw new InvalidOperationException(other.GetType().Name),
 		};
