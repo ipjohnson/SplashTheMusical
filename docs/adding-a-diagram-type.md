@@ -95,9 +95,14 @@ and every look with no code of its own when its module keeps these rules:
 - **Add the type's cases to the same-picture test.** `mise run same-picture`, which CI's `l4` job runs, draws both
   outputs of every accepted corpus case and fails under 0.99, so the type's corpus cases are in it once mermaid.js
   accepts them. A case that cannot reach 0.99 is a line of `tools/oracle/same-picture-exceptions.txt` with its cause
-  and issue. Add a case of the type to `LookCases` in `tests/SplashTheMusical.Tests/Looks/LookCases.cs`, which
-  `LookSvgsTests` draws in `TestLook` for `mise run same-picture-looks`, and 20 accepted cases to
-  `tools/flutter-svg-probe/cases.txt`. `mise run same-picture-compact` holds the type's cases with
+  and issue. Add a case of the type to `LookCases` by implementing the type's `Add<Type>` hook in
+  `tests/SplashTheMusical.Tests/Looks/LookCases.<Type>.cs`, which `LookSvgsTests` draws in `TestLook` for
+  `mise run same-picture-looks`. When mermaid's `base` theme gives the type fixed colours that no other theme variable
+  changes, set them to the test look's colours in `TestLook.<Type>.cs` beside it, which implements the
+  `Add<Type>ThemeVariables` hook. `LookOptionsTests` picks the cases of the types `FlowchartLabelSeparation.Apply`
+  reaches by their diagram type, so a type that does not call it needs no change there. Write 20 accepted cases to
+  `tools/flutter-svg-probe/cases/<type>.txt` with `tools/flutter-svg-probe/corpus.sh --write-list
+  .artifacts/stm/attribute-svg corpus <type>`. `mise run same-picture-compact` holds the type's cases with
   `LookOptions.CompactOutput` on to the same picture, with no exceptions. A renderer that writes definitions from
   `MermaidStyles` with `SvgWriter.WriteFragment` writes them through the writer when `SvgWriter.WritesFragments` is
   false, as it does for the attribute output, so the compact output sees each definition.
@@ -304,13 +309,17 @@ How each line is checked, and how flowchart met it:
 Parallel type issues touch these files. Keep each change to the lines of your type, and regenerate generated files
 after rebasing instead of merging them by hand.
 
-`Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All`, `StmBenchmarks.Measured` and
-`CancellationTests.Sources` each declare a partial hook for every diagram type that has no entry yet, such as
-`Mermaid.AddJourney`, `StmFactsProvider.AddJourneyFacts`, `DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney` and
-`CancellationTests.AddJourney`. A type implements its hooks in files of its own, named `<Class>.<Type>.cs` beside the
-class or in the type's folder, and does not change those five files. A partial method with no body compiles to
-nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the five files in a pull
-request of its own first. `CrashFuzzerTests` finds a new type's corpus folder by itself and needs no change.
+`Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All`, `StmBenchmarks.Measured`,
+`CancellationTests.Sources`, `LookCases.All` and `TestLook`'s theme variables each declare a partial hook for every
+diagram type that has no entry yet, such as `Mermaid.AddJourney`, `StmFactsProvider.AddJourneyFacts`,
+`DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney`, `CancellationTests.AddJourney`, `LookCases.AddGit` and
+`TestLook.AddGitThemeVariables`. A type implements its hooks in files of its own, named `<Class>.<Type>.cs` beside the
+class or in the type's folder, and does not change those seven files. A partial method with no body compiles to
+nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the seven files in a pull
+request of its own first. The conformance project compiles `LookCases.*.cs` and `TestLook.*.cs` by a wildcard, so its
+project file needs no change. `LookOptionsTests.Cases` picks its cases by diagram type, and the flutter probe reads
+every file of `tools/flutter-svg-probe/cases`, so neither needs a change. `CrashFuzzerTests` finds a new type's corpus
+folder by itself and needs no change.
 
 | File | Change | How to keep it small |
 |---|---|---|
@@ -321,6 +330,10 @@ request of its own first. `CrashFuzzerTests` finds a new type's corpus folder by
 | `tests/SplashTheMusical.Benchmarks/StmBenchmarks.cs` | None | `StmBenchmarks.<Type>.cs` implements `Add<Type>` with the type's folder |
 | `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.cs` | None | `DocumentGenerators.<Type>.cs` implements `Add<Type>` |
 | `tests/SplashTheMusical.Tests/CancellationTests.cs` | None | `CancellationTests.<Type>.cs` implements `Add<Type>` with a small source of the type |
+| `tests/SplashTheMusical.Tests/Looks/LookCases.cs` | None | `LookCases.<Type>.cs` implements `Add<Type>` with the type's look case |
+| `tests/SplashTheMusical.Tests/Looks/TestLook.cs` | None | `TestLook.<Type>.cs` implements `Add<Type>ThemeVariables`, only when the type has fixed colours |
+| `tests/SplashTheMusical.Tests/Looks/LookOptionsTests.cs` | None, unless the type's layout calls `FlowchartLabelSeparation.Apply` | Only its diagram type in `SeparatedTypes`, and its layout in `Root` |
+| `tools/flutter-svg-probe/cases/<type>.txt` | One file per type | `corpus.sh --write-list <attribute-svg-folder> corpus <type>` writes only the type's file |
 | `tools/oracle/extract.mjs`, `tools/oracle/README.md` | The type's extractor and rows, if wrong | Only your function and rows. A shared helper is its own pull request |
 | `src/SplashTheMusical/Rendering/SvgValues.cs` | An element or attribute the renderer needs | Only what the renderer writes |
 | `THIRD-PARTY-NOTICES.md` | A notice for ported code | One section, appended. `.gitattributes` merges it with `union` |
