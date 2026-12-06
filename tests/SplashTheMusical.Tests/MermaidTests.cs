@@ -139,10 +139,10 @@ public class MermaidTests
 	[Test]
 	public void ParseThrowsWithTheDiagnostics()
 	{
-		var parse = () => Mermaid.Default.Parse("eventmodeling\ntitle a");
+		var parse = () => Mermaid.Default.Parse("gitGraph\ncommit");
 
 		parse.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
-			.Which.Message.Should().Be("STM does not support the eventmodeling diagram yet.");
+			.Which.Message.Should().Be("STM does not support the gitGraph diagram yet.");
 	}
 
 	[Test]

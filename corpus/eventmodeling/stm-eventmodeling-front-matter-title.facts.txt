@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 93ec47170aac3b2e
+accept	yes
+drawn	yes
+frame	0	01	ui	A	0
+frame	1	02	cmd	B	100
+label	A
+label	B
+label	Command/Read Model
+label	UI/Automation
+lane	0	UI/Automation
+lane	100	Command/Read Model
+preamble-title	Cart
+relation	01	02
+type	eventmodeling

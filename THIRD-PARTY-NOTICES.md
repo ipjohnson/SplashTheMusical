@@ -469,6 +469,10 @@ and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/ward
 `src/SplashTheMusical/Diagrams/Cynefin` ports `packages/mermaid/src/diagrams/cynefin`: `draw` of `cynefinRenderer.ts`,
 the boundaries and seeded random numbers of `cynefinBoundaries.ts`, `styles` of its `styles.ts`, and `setDomains` and
 `setTransitions` of `cynefinDb.ts`.
+`src/SplashTheMusical/Diagrams/EventModeling` ports `packages/parser/src/language/eventmodeling`: the grammar of
+`event-modeling.langium` and its token builder, and `setAst`, `getState`, `calculateSwimlaneProps`,
+`findNextAvailableIndex`, `extractNamespace`, `decidePositionRelation`, `findBoxByLineIndex` and the text of
+`calculateTextProps` of `packages/mermaid/src/diagrams/eventmodeling/db.ts`.
 
 ```
 The MIT License (MIT)

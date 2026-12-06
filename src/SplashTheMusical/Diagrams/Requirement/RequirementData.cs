@@ -24,8 +24,8 @@ internal static class RequirementData
 				[
 					Line("ID: ", requirement.Id),
 					Line("Text: ", requirement.Text),
-					Line("Risk: ", requirement.Risk?.ToString() ?? ""),
-					Line("Verification: ", requirement.VerifyMethod?.ToString() ?? ""),
+					Line("Risk: ", requirement.Risk is { } risk ? RiskName(risk) : ""),
+					Line("Verification: ", requirement.VerifyMethod is { } method ? VerifyMethodName(method) : ""),
 				],
 				configFont)));
 		}
@@ -44,7 +44,7 @@ internal static class RequirementData
 		{
 			var relationship = db.Relationships[i];
 			var contains = relationship.Type == RequirementRelationshipType.Contains;
-			var type = relationship.Type.ToString().ToLowerInvariant();
+			var type = RelationshipName(relationship.Type);
 			edges.Add(new FlowEdge
 			{
 				Id = $"{relationship.Source}-{relationship.Target}-{i}",
@@ -74,6 +74,41 @@ internal static class RequirementData
 		RequirementKind.PerformanceRequirement => "Performance Requirement",
 		RequirementKind.PhysicalRequirement => "Physical Requirement",
 		_ => "Design Constraint",
+	};
+
+	// The names below are the enums' own. Enum.ToString reads them from a runtime cache that a garbage collection can
+	// drop, and the next call after it builds the cache again, so a render would allocate more after a collection.
+
+	/// <summary>The db's <c>RiskLevel</c> value of a risk.</summary>
+	public static string RiskName(RequirementRisk risk) => risk switch
+	{
+		RequirementRisk.Low => "Low",
+		RequirementRisk.Medium => "Medium",
+		RequirementRisk.High => "High",
+		_ => risk.ToString(),
+	};
+
+	/// <summary>The db's <c>VerifyType</c> value of a verification method.</summary>
+	public static string VerifyMethodName(RequirementVerifyMethod method) => method switch
+	{
+		RequirementVerifyMethod.Analysis => "Analysis",
+		RequirementVerifyMethod.Demonstration => "Demonstration",
+		RequirementVerifyMethod.Inspection => "Inspection",
+		RequirementVerifyMethod.Test => "Test",
+		_ => method.ToString(),
+	};
+
+	/// <summary>The db's <c>Relationships</c> value of a relationship type, which the edge's label carries.</summary>
+	public static string RelationshipName(RequirementRelationshipType type) => type switch
+	{
+		RequirementRelationshipType.Contains => "contains",
+		RequirementRelationshipType.Copies => "copies",
+		RequirementRelationshipType.Derives => "derives",
+		RequirementRelationshipType.Satisfies => "satisfies",
+		RequirementRelationshipType.Verifies => "verifies",
+		RequirementRelationshipType.Refines => "refines",
+		RequirementRelationshipType.Traces => "traces",
+		_ => type.ToString().ToLowerInvariant(),
 	};
 
 	private static FlowNode Node(RequirementDbNode node, int index, RequirementBoxContent content) => new()
