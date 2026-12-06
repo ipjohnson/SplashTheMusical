@@ -78,7 +78,7 @@ string svg = Mermaid.Default.RenderSvg(chart);
 
 ## How close it is to mermaid.js
 
-STM draws 24 diagram types, and parses and writes 7 more. Each corpus case is compared at five levels: L0 accepts and
+STM draws 29 diagram types, and parses and writes 2 more. Each corpus case is compared at five levels: L0 accepts and
 refuses the same sources, L1 parses the same model, L2 draws the same elements, L3 places them in the same boxes within
 tolerance, and L4 compares the rasters of the two SVGs. These are the rates on the cases mermaid.js or STM accepts.
 
@@ -94,7 +94,12 @@ tolerance, and L4 compares the rasters of the two SVGs. These are the rates on t
 | sankey | 29 | 100% | 100% | 100% | 100% |
 | packet | 22 | 100% | 100% | 100% | 100% |
 | user journey | 30 | 100% | 100% | 100% | 100% |
+| timeline | 59 | 100% | 100% | 100% | 100% |
+| radar | 24 | 100% | 100% | 100% | 100% |
+| Ishikawa | 26 | 100% | 100% | 92.3% | 100% |
+| tree view | 87 | 100% | 100% | 94.3% | 94.3% |
 | venn | 45 | 100% | 100% | 97.8% | 93.3% |
+| agentflow | 195 | 100% | 100% | 92.8% | 92.8% |
 | kanban | 47 | 100% | 100% | 100% | 87.2% |
 | ZenUML | 35 | 85.7% | 88.6% | 85.7% | 85.7% |
 | block | 129 | 96.9% | 96.9% | 96.9% | 88.4% |
@@ -115,8 +120,8 @@ them out with its own layered engine, which reproduces ELK's layouts under
 laid out with a port of mermaid.js's swimlane layout, which leaves out most of its edge router. Mindmap and architecture
 are laid out with ports of cytoscape's force-directed layouts, so L4 reports their scores and does not judge them.
 
-Radar, timeline, tree view, agentflow, Ishikawa, Wardley map and Cynefin diagrams parse and write as mermaid.js reads
-them, at 100% L1. STM does not draw them yet, so `RenderSvg` throws `NotSupportedException` for them. git, railroad and
+Wardley map and Cynefin diagrams parse and write as mermaid.js reads them, at 100% L1. STM does not draw them yet, so
+`RenderSvg` throws `NotSupportedException` for them. git, railroad and
 event modeling diagrams are in the corpus and not yet supported. The
 [parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
 row, and `mise run parity` writes them to `.artifacts/parity`.
