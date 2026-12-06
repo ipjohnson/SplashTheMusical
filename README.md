@@ -287,7 +287,16 @@ var acme = (lift with
 }).ToLook();
 
 var branded = new Mermaid(new MermaidOptions { Look = "acme", Output = SvgOutput.Attributes }, looks: [acme]);
+
+// Or pass the look on the render, to an instance that was never given it.
+string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { DiagramLook = acme, Output = SvgOutput.Attributes });
 ```
+
+`RenderOptions.DiagramLook` and `MermaidOptions.DiagramLook` take a look object where `Look` takes a name, and setting
+both on one options record throws `ArgumentException`. A `Mermaid` resolves a look it does not know on its first render
+and keeps it for the next, so a render in a given look allocates no more than one in a named look. It compares an
+`StmLook` by its `Design`, so a host that calls `ToLook` on an equal design per render reuses the first. It keeps the
+64 looks used last.
 
 `ToLook`, `LookShadow` and `LookSheen` throw `ArgumentException` on a colour STM does not read or that is not opaque, and
 on an opacity or length out of range. The text colours are the host's to choose: STM's own looks keep a contrast of 4.5
@@ -296,7 +305,8 @@ to 1, and nothing checks a host's.
 ### A look of your own
 
 A host implements `IDiagramLook`, gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or
-`RenderOptions.Look`. Its `LookOptions` can hold a `Shadow` and a `Sheen` too.
+`RenderOptions.Look`, or passes the object in `DiagramLook`, where the cache compares it by reference. Its
+`LookOptions` can hold a `Shadow` and a `Sheen` too.
 
 ```csharp
 sealed class CalmLook : IDiagramLook

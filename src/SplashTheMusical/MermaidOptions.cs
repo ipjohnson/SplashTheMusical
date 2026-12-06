@@ -34,8 +34,15 @@ public sealed record MermaidOptions
 	/// <summary>
 	/// The <see cref="Looks.IDiagramLook.Name"/> of the look diagrams are drawn in, one of the looks the
 	/// <see cref="Mermaid"/> is given or <see cref="Looks.MermaidJsLook"/>'s. Default: <c>null</c>, mermaid.js's look.
+	/// It and <see cref="DiagramLook"/> are not both set.
 	/// </summary>
 	public string? Look { get; init; }
+
+	/// <summary>
+	/// The look diagrams are drawn in, which the <see cref="Mermaid"/> need not be given, such as one
+	/// <see cref="Looks.LookDesign.ToLook"/> makes. It and <see cref="Look"/> are not both set. Default: <c>null</c>.
+	/// </summary>
+	public Looks.IDiagramLook? DiagramLook { get; init; }
 
 	/// <summary>
 	/// The host's styling policy, which drops the styling a diagram's author wrote. Default: <c>null</c>, and a
@@ -76,8 +83,22 @@ public sealed record RenderOptions
 	/// <inheritdoc cref="MermaidOptions.Output"/>
 	public SvgOutput? Output { get; init; }
 
-	/// <inheritdoc cref="MermaidOptions.Look"/>
+	/// <summary>
+	/// The <see cref="Looks.IDiagramLook.Name"/> of the look the diagram is drawn in, one of the looks the
+	/// <see cref="Mermaid"/> is given or <see cref="Looks.MermaidJsLook"/>'s. It and <see cref="DiagramLook"/> are not
+	/// both set. When either is set, it overrides <see cref="MermaidOptions.Look"/> and
+	/// <see cref="MermaidOptions.DiagramLook"/>.
+	/// </summary>
 	public string? Look { get; init; }
+
+	/// <summary>
+	/// The look the diagram is drawn in, which the <see cref="Mermaid"/> need not be given. It and <see cref="Look"/> are
+	/// not both set. A look the instance knows draws as when it is named. Another is resolved on its first render and kept
+	/// for the next, by reference, or by value for a <see cref="Looks.StmLook"/>, whose <see cref="Looks.StmLook.Design"/>
+	/// is compared, and a <see cref="Looks.ColorSchemeLook"/>, so a look made again from an equal design per render costs
+	/// what a named look does. An instance keeps the 64 looks used last.
+	/// </summary>
+	public Looks.IDiagramLook? DiagramLook { get; init; }
 
 	/// <inheritdoc cref="MermaidOptions.StrictStyling"/>
 	public StrictStyling? StrictStyling { get; init; }
