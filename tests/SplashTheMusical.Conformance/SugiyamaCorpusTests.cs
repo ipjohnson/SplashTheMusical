@@ -4,7 +4,7 @@ using SplashTheMusical.Layout.Sugiyama;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Every flowchart, state, class, ER and requirement case STM draws, laid out with <c>layout: sugiyama</c>: without an
+/// Every flowchart, state, class, ER, requirement and agentflow case STM draws, laid out with <c>layout: sugiyama</c>: without an
 /// exception, inside <see cref="ResourceLimits.Default"/>'s deadline, with no two node boxes overlapping, and to the same
 /// SVG twice. The layout claims no parity with mermaid.js, so nothing is compared with the oracle.
 /// </summary>
@@ -27,6 +27,7 @@ public class SugiyamaCorpusTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	public void EveryCaseLaysOutWithSugiyama(string type)
 	{
 		var builtIn = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });

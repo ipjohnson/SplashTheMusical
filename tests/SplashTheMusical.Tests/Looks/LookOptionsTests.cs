@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
@@ -33,7 +34,7 @@ public class LookOptionsTests
 	private const string SvgLabels = "%%{init: {\"htmlLabels\": false, \"flowchart\": {\"htmlLabels\": false}}}%%\n";
 
 	/// <summary>The cases of the graph types, which <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
-	public static IEnumerable<Func<(string, string)>> Cases() => LookCases.All.Where(c => c.Name is not ("c4" or "sankey" or "treemap" or "packet" or "architecture" or "venn" or "mindmap" or "kanban" or "journey" or "timeline")).Select(c => (Func<(string, string)>)(() => c));
+	public static IEnumerable<Func<(string, string)>> Cases() => LookCases.All.Where(c => c.Name is not ("c4" or "sankey" or "treemap" or "packet" or "architecture" or "venn" or "mindmap" or "kanban" or "journey" or "timeline" or "ishikawa")).Select(c => (Func<(string, string)>)(() => c));
 
 	[Test]
 	[MethodDataSource(nameof(Cases))]
@@ -233,6 +234,7 @@ public class LookOptionsTests
 			ClassLayout diagram => diagram.Root,
 			ErLayout er => er.Root,
 			RequirementLayout requirement => requirement.Root,
+			AgentflowLayout agentflow => agentflow.Root,
 			UsecaseLayout usecase => usecase.Root,
 			BlockLayout block => block.Root,
 			var other => throw new InvalidOperationException(other.GetType().Name),

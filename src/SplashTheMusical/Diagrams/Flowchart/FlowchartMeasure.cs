@@ -220,6 +220,7 @@ internal sealed class FlowchartMeasure
 			ImageNaturalWidth = imageSide,
 			ImageNaturalHeight = imageSide,
 			WrappingWidth = _configWrappingWidth,
+			ContainerType = node.ContainerType,
 			Label = measurer,
 			Look = Look switch
 			{

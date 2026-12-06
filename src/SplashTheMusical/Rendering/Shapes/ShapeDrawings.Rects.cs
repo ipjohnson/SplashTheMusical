@@ -7,11 +7,15 @@ internal static partial class ShapeDrawings
 {
 	/// <summary>
 	/// A collapsed subgraph, <c>@{ view: collapsed }</c>: a rounded rect at least 80 wide, with the title above a dashed
-	/// separator and a row of three dots. The theme's cluster colours are left to the stylesheet.
+	/// separator and a row of three dots. The theme's cluster colours are left to the stylesheet. An agentflow
+	/// <c>flow</c>, <see cref="ShapeNode.ContainerType"/>, keeps its expanded cluster's corner radius and class, as
+	/// <c>getCollapsedStyle</c> gives them.
 	/// </summary>
 	public static ShapeGeometry CollapsedGroup(ShapeNode node)
 	{
-		const double indicatorRowHeight = 20, separatorGap = 8, minWidth = 80, radius = 8;
+		const double indicatorRowHeight = 20, separatorGap = 8, minWidth = 80;
+		var flow = node.ContainerType == "flow";
+		var radius = flow ? 10 : 8;
 		var label = Measure(node, node.Width);
 		var padding = node.Padding ?? 8;
 		var totalWidth = Math.Max(Math.Max(label.Width + padding * 2, minWidth), node.Width ?? 0);
@@ -20,7 +24,7 @@ internal static partial class ShapeDrawings
 		var y = -totalHeight / 2;
 		var labelShiftY = -(separatorGap + indicatorRowHeight) / 2;
 		var translate = label.Html ? new ShapePoint(-label.Width / 2, -label.Height / 2 + labelShiftY) : new ShapePoint(0, -label.Height / 2 + labelShiftY);
-		const string cls = "basic label-container collapsed-group";
+		var cls = flow ? "basic label-container flow-collapsed" : "basic label-container collapsed-group";
 		var rect = node.IsHandDrawn
 			? RoughPath(ShapePaths.RoundedRect(x, y, totalWidth, totalHeight, radius), cls)
 			: Rect(x, y, totalWidth, totalHeight, cls, radius);

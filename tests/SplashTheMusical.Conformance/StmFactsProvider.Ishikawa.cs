@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Ishikawa;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -10,6 +13,8 @@ public sealed partial class StmFactsProvider
 		if (document is IshikawaDocument ishikawa)
 		{
 			IshikawaFacts.Add(facts, ishikawa, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = IshikawaFacts.Boxes(boxes, ishikawa, new IshikawaModule().Layout(ishikawa, context));
 		}
 	}
 }
