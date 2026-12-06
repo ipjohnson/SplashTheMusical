@@ -418,7 +418,9 @@ ports the terminals of `packages/parser/src/language/common/common.langium` and 
 `parser/quadrant.jison`, the actions of `quadrantDb.ts` and `utils.ts`, the layout of `quadrantBuilder.ts` and the
 drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Timeline` ports `packages/mermaid/src/diagrams/timeline`: the lexer and grammar of
-`parser/timeline.jison` and the actions of `timelineDb.js`.
+`parser/timeline.jison` and the actions of `timelineDb.js`. It also ports `draw`, `drawTasks` and `drawEvents` of
+`timelineRenderer.ts` and `timelineRendererVertical.ts`, `drawNode`, `wrap`, `getVirtualNodeHeight` and `initGraphics`
+of `svgDraw.js` and `getStyles` of its `styles.js`.
 `src/SplashTheMusical/Diagrams/Journey` ports `packages/mermaid/src/diagrams/user-journey`: the lexer and grammar of
 `parser/journey.jison` and the actions of `journeyDb.js`.
 `src/SplashTheMusical/Diagrams/Agentflow` ports `packages/mermaid/src/diagrams/agentflow`: the lexer and grammar of
@@ -431,7 +433,8 @@ drawing of `quadrantRenderer.ts`.
 `src/SplashTheMusical/Diagrams/Pie/PieLayoutStep.cs` and `PieRenderer.cs` port `draw` of
 `packages/mermaid/src/diagrams/pie/pieRenderer.ts`, and `PieStyles.cs` ports the rules of `pieStyles.ts`.
 `src/SplashTheMusical/Diagrams/Radar` ports `packages/parser/src/language/radar`: the grammar of `radar.langium` and
-its token builder, and the actions and checks of `packages/mermaid/src/diagrams/radar/db.ts`.
+its token builder, the actions and checks of `packages/mermaid/src/diagrams/radar/db.ts`, the drawing of `renderer.ts`
+and the rules of `styles.ts`.
 `src/SplashTheMusical/Diagrams/Venn` ports `packages/mermaid/src/diagrams/venn`: the lexer and grammar of
 `parser/venn.jison`, the actions of `vennDB.ts`, the drawing of `vennRenderer.ts` and the rules of `styles.ts`.
 `src/SplashTheMusical/Diagrams/Treemap` ports `packages/parser/src/language/treemap`: the grammar of `treemap.langium`
@@ -452,6 +455,9 @@ cytoscape. It also ports `getDataStructures` of `architectureDb.ts`, `layoutArch
 `src/SplashTheMusical/Diagrams/Packet` ports `packages/parser/src/language/packet`: the grammar of `packet.langium` and
 its token builder, and `populate` and `getNextFittingBlock` of `packages/mermaid/src/diagrams/packet/parser.ts`.
 It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/renderer.ts` and `styles` of its `styles.ts`.
+`src/SplashTheMusical/Diagrams/Ishikawa` ports `packages/mermaid/src/diagrams/ishikawa`: the lexer and grammar of
+`parser/ishikawa.jison`, `addNode` of `ishikawaDb.ts`, `draw` of `ishikawaRenderer.ts` with the functions it calls,
+and the rules of `ishikawaStyles.ts`.
 `src/SplashTheMusical/Diagrams/Wardley` ports `packages/parser/src/language/wardley`: the grammar of `wardley.langium`
 and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
 `WardleyBuilder` of `wardleyBuilder.ts`.

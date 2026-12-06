@@ -5,11 +5,15 @@ namespace SplashTheMusical.Diagrams.Timeline;
 
 /// <summary>
 /// The timeline of <c>packages/mermaid/src/diagrams/timeline</c>: the detector <c>/^\s*timeline/</c> of
-/// <c>detector.ts</c>, the parser of <see cref="TimelineParser"/> and the writer of <see cref="TimelineWriter"/>. It
-/// does not draw yet, so its layout and its renderer throw <see cref="NotSupportedException"/>.
+/// <c>detector.ts</c>, the parser of <see cref="TimelineParser"/> and the writer of <see cref="TimelineWriter"/>, the
+/// layout of <see cref="TimelineLayoutStep"/> and the renderer of <see cref="TimelineRenderer"/>, which port
+/// <c>timelineRenderer.ts</c>, <c>timelineRendererVertical.ts</c> and <c>svgDraw.js</c>, and the styles of
+/// <see cref="TimelineStyles"/>.
 /// </summary>
-public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
+public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TimelineStyles.Rules(config);
+
 	public override string DiagramType => "timeline";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("timeline", StringComparison.Ordinal);
@@ -22,10 +26,11 @@ public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLay
 
 	public override void Write(TimelineDocument document, StringBuilder output) => TimelineWriter.Write(document, output);
 
-	public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
+	public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context) => TimelineLayoutStep.Run(document, context);
 
-	public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
+	public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		TimelineRenderer.Render(layout, svg, context.SvgId);
+	}
 }
-
-/// <summary>The layout of a timeline. It has no parts yet.</summary>
-public sealed class TimelineLayout() : DiagramLayout(0, 0);

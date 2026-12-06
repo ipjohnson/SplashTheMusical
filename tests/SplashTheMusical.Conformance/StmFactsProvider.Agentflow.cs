@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Agentflow;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -9,7 +12,9 @@ public sealed partial class StmFactsProvider
 	{
 		if (document is AgentflowDocument agentflow)
 		{
-			AgentflowFacts.Add(facts, agentflow);
+			AgentflowFacts.Add(facts, agentflow, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = AgentflowFacts.Boxes(boxes, agentflow, AgentflowLayoutStep.Run(agentflow, context, _elk));
 		}
 	}
 }

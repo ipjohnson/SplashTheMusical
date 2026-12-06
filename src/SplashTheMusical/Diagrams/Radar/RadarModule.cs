@@ -5,11 +5,14 @@ namespace SplashTheMusical.Diagrams.Radar;
 
 /// <summary>
 /// The radar chart of <c>packages/mermaid/src/diagrams/radar</c>: the detector <c>/^\s*radar-beta/</c> of
-/// <c>detector.ts</c>, the parser of <see cref="RadarParser"/> and the writer of <see cref="RadarWriter"/>. It does not
-/// draw yet, so its layout and its renderer throw <see cref="NotSupportedException"/>.
+/// <c>detector.ts</c>, the parser of <see cref="RadarParser"/> and the writer of <see cref="RadarWriter"/>, the layout
+/// of <see cref="RadarLayoutStep"/> and the renderer of <see cref="RadarRenderer"/>, which port <c>renderer.ts</c>,
+/// and the styles of <see cref="RadarStyles"/>.
 /// </summary>
-public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
+public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => RadarStyles.Rules(config);
+
 	public override string DiagramType => "radar";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("radar-beta", StringComparison.Ordinal);
@@ -22,10 +25,7 @@ public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
 
 	public override void Write(RadarDocument document, StringBuilder output) => RadarWriter.Write(document, output);
 
-	public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
+	public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context) => RadarLayoutStep.Run(document, context);
 
-	public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
+	public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context) => RadarRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of a radar chart. It has no parts yet.</summary>
-public sealed class RadarLayout() : DiagramLayout(0, 0);
