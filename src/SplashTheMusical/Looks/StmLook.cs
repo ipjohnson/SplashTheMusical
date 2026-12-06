@@ -6,9 +6,10 @@ using SplashTheMusical.Themes;
 namespace SplashTheMusical.Looks;
 
 /// <summary>
-/// STM's own looks, each in a light and a dark palette: <c>calm</c>, <c>paper</c> and <c>soft</c>, and
-/// <c>calm-dark</c>, <c>paper-dark</c> and <c>soft-dark</c>. Every <see cref="Mermaid"/> knows them, so
-/// <see cref="MermaidOptions.Look"/> or <see cref="RenderOptions.Look"/> names one.
+/// A look made from a <see cref="LookDesign"/> by <see cref="LookDesign.ToLook"/>, and STM's own looks, which every
+/// <see cref="Mermaid"/> knows, so <see cref="MermaidOptions.Look"/> or <see cref="RenderOptions.Look"/> names one:
+/// <c>calm</c>, <c>paper</c> and <c>soft</c>, each with a <c>-dark</c> look, and <c>lift</c>, <c>studio</c>,
+/// <c>midnight</c> and <c>neon</c>, which draw shadows, glows and sheens.
 /// </summary>
 /// <remarks>
 /// Each look has its own theme, of the look's name, and gives a colour to the classes <c>idle</c>, <c>active</c>,
@@ -16,22 +17,24 @@ namespace SplashTheMusical.Looks;
 /// thin outline, <c>active</c> has a heavy outline, <c>done</c> a solid tint and <c>blocked</c> a dashed outline. A
 /// <c>classDef</c> of the same name wins. Each draws edge labels on an opaque box, moves an edge label off the labels
 /// and nodes it overlaps, rounds square outlines, and writes the compact output of
-/// <see cref="LookOptions.CompactOutput"/>. A look draws no filter and no gradient, so the attribute output
-/// draws it as the stylesheet output does. The SVG has no background of its own: a host paints
-/// <see cref="Background"/> behind it.
+/// <see cref="LookOptions.CompactOutput"/>. A look draws no filter, and no gradient but the sheen of
+/// <see cref="LookOptions.Sheen"/>, so the attribute output draws it as the stylesheet output does. The SVG has no
+/// background of its own: a host paints <see cref="Background"/> behind it.
 /// </remarks>
 public sealed class StmLook : IDiagramLook, ILookRules
 {
-	private readonly StmLookPalette _palette;
-	private readonly StmLookShape _shape;
 	private readonly LookTheme _theme;
 
-	private StmLook(string name, StmLookShape shape, StmLookPalette palette)
+	internal StmLook(LookDesign design)
 	{
-		Name = name;
-		_shape = shape;
-		_palette = palette;
-		_theme = new LookTheme(name, ThemeVariables(shape, palette));
+		ArgumentNullException.ThrowIfNull(design);
+		ArgumentException.ThrowIfNullOrEmpty(design.Name, nameof(design));
+		ArgumentNullException.ThrowIfNull(design.Palette, nameof(design));
+		ArgumentNullException.ThrowIfNull(design.Shape, nameof(design));
+		Check(design.Palette, design.Shape);
+		Design = design;
+		var (name, shape, palette) = (design.Name, design.Shape, design.Palette);
+		_theme = new LookTheme(name, ThemeVariables(design));
 		ConfigDefaults = Defaults(name, shape);
 		Classes =
 		[
@@ -47,6 +50,8 @@ public sealed class StmLook : IDiagramLook, ILookRules
 			CornerRadius = shape.CornerRadius,
 			LayeredSpacing = shape.Spacing,
 			CompactOutput = true,
+			Shadow = design.Shadow,
+			Sheen = design.Sheen,
 		};
 	}
 
@@ -54,33 +59,68 @@ public sealed class StmLook : IDiagramLook, ILookRules
 	/// <c>calm</c>: white nodes with slate outlines on a cool grey, medium round corners and roomy spacing. The look
 	/// STM recommends for an app.
 	/// </summary>
-	public static StmLook Calm { get; } = new("calm", StmLooks.CalmShape, StmLooks.CalmLight);
+	public static StmLook Calm { get; } = new LookDesign("calm", StmLooks.CalmLight, StmLooks.CalmShape).ToLook();
 
 	/// <summary><c>calm-dark</c>: <see cref="Calm"/> on slate.</summary>
-	public static StmLook CalmDark { get; } = new("calm-dark", StmLooks.CalmShape, StmLooks.CalmDark);
+	public static StmLook CalmDark { get; } = new LookDesign("calm-dark", StmLooks.CalmDark, StmLooks.CalmShape) { Dark = true }.ToLook();
 
 	/// <summary><c>paper</c>: ink outlines on warm cream, thin lines, nearly square corners, dashed groups and tight spacing.</summary>
-	public static StmLook Paper { get; } = new("paper", StmLooks.PaperShape, StmLooks.PaperLight);
+	public static StmLook Paper { get; } = new LookDesign("paper", StmLooks.PaperLight, StmLooks.PaperShape).ToLook();
 
 	/// <summary><c>paper-dark</c>: <see cref="Paper"/> in light ink on warm charcoal.</summary>
-	public static StmLook PaperDark { get; } = new("paper-dark", StmLooks.PaperShape, StmLooks.PaperDark);
+	public static StmLook PaperDark { get; } = new LookDesign("paper-dark", StmLooks.PaperDark, StmLooks.PaperShape) { Dark = true }.ToLook();
 
 	/// <summary><c>soft</c>: lavender nodes with heavier outlines, very round corners and the widest spacing.</summary>
-	public static StmLook Soft { get; } = new("soft", StmLooks.SoftShape, StmLooks.SoftLight);
+	public static StmLook Soft { get; } = new LookDesign("soft", StmLooks.SoftLight, StmLooks.SoftShape).ToLook();
 
 	/// <summary><c>soft-dark</c>: <see cref="Soft"/> on deep violet.</summary>
-	public static StmLook SoftDark { get; } = new("soft-dark", StmLooks.SoftShape, StmLooks.SoftDark);
+	public static StmLook SoftDark { get; } = new LookDesign("soft-dark", StmLooks.SoftDark, StmLooks.SoftShape) { Dark = true }.ToLook();
 
-	/// <summary>The six looks, each light look before its dark one.</summary>
-	public static IReadOnlyList<StmLook> All { get; } = [Calm, CalmDark, Paper, PaperDark, Soft, SoftDark];
+	/// <summary><c>lift</c>: white cards that float on a soft shadow over pale grey.</summary>
+	public static StmLook Lift { get; } = new LookDesign("lift", StmLooks.LiftLight, StmLooks.LiftShape)
+	{
+		Shadow = new LookShadow(0, 3, 8, "#1e293b", 0.12) { ActiveColor = "#3b82f6", ActiveOpacity = 0.35, ActiveBlur = 9 },
+	}.ToLook();
 
-	public string Name { get; }
+	/// <summary><c>studio</c>: indigo tinted cards with a glossy top and a coloured shadow.</summary>
+	public static StmLook Studio { get; } = new LookDesign("studio", StmLooks.StudioLight, StmLooks.StudioShape)
+	{
+		Shadow = new LookShadow(0, 5, 10, "#4338ca", 0.2) { ActiveColor = "#6366f1", ActiveOpacity = 0.55, ActiveBlur = 12 },
+		Sheen = new LookSheen(0.85, 0) { Color = "#ffffff" },
+	}.ToLook();
+
+	/// <summary><c>midnight</c>: deep navy cards with a heavy shadow and a faint top light.</summary>
+	public static StmLook Midnight { get; } = new LookDesign("midnight", StmLooks.MidnightDark, StmLooks.MidnightShape)
+	{
+		Dark = true,
+		Shadow = new LookShadow(0, 6, 12, "#000000", 0.55) { ActiveColor = "#60a5fa", ActiveOpacity = 0.5, ActiveBlur = 12 },
+		Sheen = new LookSheen(0.1, 0) { Color = "#ffffff" },
+	}.ToLook();
+
+	/// <summary><c>neon</c>: violet outlines and cyan lines that glow on black.</summary>
+	public static StmLook Neon { get; } = new LookDesign("neon", StmLooks.NeonDark, StmLooks.NeonShape)
+	{
+		Dark = true,
+		Shadow = new LookShadow(0, 0, 12, "#a855f7", 0.4) { ActiveColor = "#22d3ee", ActiveOpacity = 0.75, ActiveBlur = 16 },
+		Sheen = new LookSheen(0.3, 0.04) { Color = "#c084fc", BottomColor = "#22d3ee" },
+	}.ToLook();
+
+	/// <summary>
+	/// STM's own looks: <c>calm</c>, <c>paper</c> and <c>soft</c>, each light look before its dark one, and then
+	/// <c>lift</c>, <c>studio</c>, <c>midnight</c> and <c>neon</c>.
+	/// </summary>
+	public static IReadOnlyList<StmLook> All { get; } = [Calm, CalmDark, Paper, PaperDark, Soft, SoftDark, Lift, Studio, Midnight, Neon];
+
+	/// <summary>The design the look was made from.</summary>
+	public LookDesign Design { get; }
+
+	public string Name => Design.Name;
 
 	/// <summary>Whether the look is drawn on a dark <see cref="Background"/>.</summary>
-	public bool Dark => _palette.Dark;
+	public bool Dark => Design.Dark;
 
-	/// <summary>The colour a host paints behind the SVG, as hex, which the look's text is readable on.</summary>
-	public string Background => _palette.Background;
+	/// <summary>The colour a host paints behind the SVG, which the look's text is readable on.</summary>
+	public string Background => Design.Palette.Background;
 
 	/// <summary>
 	/// The theme of the look's name, mermaid's <c>classic</c> look, whose shapes draw no shadow, and spacing:
@@ -101,15 +141,39 @@ public sealed class StmLook : IDiagramLook, ILookRules
 	{
 		// A group's frame is lighter than a node's outline, and an ER relation's circle is hollow on the background, where
 		// mermaid.js fills it white.
+		var (shape, palette) = (Design.Shape, Design.Palette);
 		return
 		[
-			Rule(".cluster rect", ("stroke-width", Px(_shape.GroupStrokeWidth)), ("stroke-dasharray", _shape.GroupDash ?? "0")),
-			Rule(".cluster-label text", ("fill", _palette.GroupTitle)),
-			Rule(".marker.er circle", ("fill", _palette.Background)),
+			Rule(".cluster rect", ("stroke-width", Px(shape.GroupStrokeWidth)), ("stroke-dasharray", shape.GroupDash ?? "0")),
+			Rule(".cluster-label text", ("fill", palette.GroupTitle)),
+			Rule(".marker.er circle", ("fill", palette.Background)),
 		];
 	}
 
-	private static LookClass Class(string name, StmPaint paint, double width, string? dash)
+	private static void Check(LookPalette palette, LookShape shape)
+	{
+		foreach (var (name, color) in palette.Colors())
+		{
+			ArgumentNullException.ThrowIfNull(color, name);
+			SchemeColor.Parse(color, name);
+		}
+
+		LookChecks.Length(shape.StrokeWidth, nameof(shape.StrokeWidth));
+		LookChecks.Length(shape.GroupStrokeWidth, nameof(shape.GroupStrokeWidth));
+		LookChecks.Length(shape.CornerRadius, nameof(shape.CornerRadius));
+		LookChecks.Length(shape.RoundRadius, nameof(shape.RoundRadius));
+		if (!double.IsFinite(shape.Spacing) || shape.Spacing <= 0)
+		{
+			throw new ArgumentOutOfRangeException(nameof(shape.Spacing), shape.Spacing, "The spacing is a finite factor over 0.");
+		}
+
+		if (shape.GroupDash is { } dash && CssDeclaration.FromTheme("stroke-dasharray", dash) is null)
+		{
+			throw new ArgumentException($"The group dash '{dash}' is not a stroke-dasharray STM reads.", nameof(shape.GroupDash));
+		}
+	}
+
+	private static LookClass Class(string name, LookPaint paint, double width, string? dash)
 	{
 		List<string> styles = ["fill:" + paint.Fill, "stroke:" + paint.Stroke, "stroke-width:" + Px(width)];
 		if (dash is not null)
@@ -125,7 +189,7 @@ public sealed class StmLook : IDiagramLook, ILookRules
 
 	private static string Px(double value) => value.ToString(CultureInfo.InvariantCulture) + "px";
 
-	private static MermaidValue Defaults(string theme, StmLookShape shape)
+	private static MermaidValue Defaults(string theme, LookShape shape)
 	{
 		var f = shape.Spacing;
 		var spacing = Mapping(("nodeSpacing", Number(50 * f)), ("rankSpacing", Number(50 * f)));
@@ -139,11 +203,12 @@ public sealed class StmLook : IDiagramLook, ILookRules
 			("block", Mapping(("padding", Number(8 * f)))));
 	}
 
-	private static OrderedDictionary<string, MermaidValue> ThemeVariables(StmLookShape shape, StmLookPalette p)
+	private static OrderedDictionary<string, MermaidValue> ThemeVariables(LookDesign design)
 	{
+		var (shape, p) = (design.Shape, design.Palette);
 		var variables = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
 		void Set(string name, string value) => variables[name] = MermaidValue.FromString(value);
-		variables["darkMode"] = p.Dark ? MermaidValue.True : MermaidValue.False;
+		variables["darkMode"] = design.Dark ? MermaidValue.True : MermaidValue.False;
 		variables["useGradient"] = MermaidValue.False;
 		Set("dropShadow", "none");
 		variables["radius"] = Number(shape.RoundRadius);

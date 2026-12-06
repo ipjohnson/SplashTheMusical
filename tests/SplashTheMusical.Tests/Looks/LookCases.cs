@@ -85,6 +85,11 @@ public static class LookCases
 		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
 		+ "  style DevOps fill:#45b7d1\n";
 
+	/// <summary>Two actors, a boundary of two use cases, a labelled association and an include.</summary>
+	public const string Usecase =
+		"usecase-beta\n  actor User\n  actor Admin@{ type: hollow }\n  systemBoundary shop[\"Shop\"]\n    Browse(\"Browse items\")\n    Pay(\"Pay\")\n  end\n"
+		+ "  User --> Browse\n  User -- \"checks out\" --> Pay\n  Browse ..> : include Pay\n  Admin --> Pay\n";
+
 	/// <summary>Three columns with a wrapping title, cards with tickets in links, assignees, every priority and a wrapping label.</summary>
 	public const string Kanban =
 		"---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://example.com/#TICKET#'\n---\nkanban\n  todo[To do]\n"
@@ -124,6 +129,7 @@ public static class LookCases
 		("packet", Packet),
 		("architecture", Architecture),
 		("venn", Venn),
+		("usecase", Usecase),
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),

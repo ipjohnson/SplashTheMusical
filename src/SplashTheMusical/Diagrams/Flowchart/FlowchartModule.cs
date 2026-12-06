@@ -17,7 +17,7 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
 /// The <c>layout</c> <c>swimlane</c>, a swimlane diagram's default, is drawn by <see cref="Swimlane.SwimlaneDrawing"/>.
 /// </summary>
-public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder
+public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => FlowchartStrict.Strip((FlowchartDocument)document, styler);
 
@@ -252,8 +252,11 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles);
+		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles, context.Animation);
 	}
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		FlowchartRenderer.TargetOf((FlowchartLayout)layout, element);
 
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>
 	private const double TitleFontSize = 18;
