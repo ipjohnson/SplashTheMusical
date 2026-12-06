@@ -324,7 +324,7 @@ internal static class WardleyFacts
 	/// The text as the db holds it: each <c>#name;</c> and <c>#123;</c> of <paramref name="text"/> as <c>encodeEntities</c>
 	/// writes it, <c>ﬂ°name¶ß</c> and <c>ﬂ°°123¶ß</c>.
 	/// </summary>
-	private static string Db(string text)
+	internal static string Db(string text)
 	{
 		if (!text.Contains('#', StringComparison.Ordinal))
 		{
