@@ -360,8 +360,8 @@ each case the engine fails. `SugiyamaOnElkInput.Commit` names the mermaider comm
 `Sugiyama` package. `SugiyamaLayoutEngine` maps a `LayoutGraph` to `HierarchicalLayout.Compute` with `SugiyamaInput`
 and writes the result back with `SugiyamaResult`, and `SugiyamaServices.AddSugiyamaLayout` registers it. Its README
 says what the mapping drops. It claims no parity with mermaid.js, so it has no ledger entries and no L3 or L4 rows.
-`SugiyamaCorpusTests` in `tests/SplashTheMusical.Conformance` lays out every flowchart, state, class, ER and requirement
-case STM draws with it under `ResourceLimits.Default`, and fails on an exception, two node boxes that overlap, or two
+`SugiyamaCorpusTests` in `tests/SplashTheMusical.Conformance` lays out every flowchart, state, class, ER, requirement
+and agentflow case STM draws with it under `ResourceLimits.Default`, and fails on an exception, two node boxes that overlap, or two
 renders that differ. `SugiyamaLayoutEngineTests` in `tests/SplashTheMusical.Tests` holds the mapping and the registration.
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- sugiyama` writes `.artifacts/bench/sugiyama.md`,
 `SugiyamaBenchmarks`' `render` rows of the benchmark set's flowcharts with `elk` and with `sugiyama`. No budget holds them.
@@ -450,8 +450,8 @@ holds the time. `LayeredBudgetTests` covers the rules, and the cost section of `
 
 `FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
 a module's layout data as `createGraphWithElements` does, with group labels unwrapped, and builds the `ElkGraph`
-mermaid.js gives ELK. The flowchart, state, class, ER, requirement and usecase layouts give it through their `ElkInput`
-methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
+mermaid.js gives ELK. The flowchart, state, class, ER, requirement, agentflow and usecase layouts give it through their
+`ElkInput` methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
 recording but the hand-drawn ones. `ElkInputTests` fails when a case differs that `Fixtures/elk-inputs.txt` does not
 list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
 the first row of each file `mise run stages` writes.
@@ -469,15 +469,15 @@ other name, and `elk` with a `config.elk` value outside the engine's scope, goes
 engine through `FlowchartElk.LayOut`, which builds the engine's `LayeredInput` from the `ElkGraph` with
 `FlowchartElk.EngineInput`. `FlowchartModule.Layout` chooses, with `elk` for `flowchart-elk`, and draws through
 `LayoutFromElk` or `LayoutWithDagre`. The `Run` of `StateLayoutStep`, `ClassLayoutStep`, `ErLayoutStep`,
-`RequirementLayoutStep` and `UsecaseLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
+`RequirementLayoutStep`, `AgentflowLayoutStep` and `UsecaseLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
 give one. A test that reads `DagreInputs` calls `LayoutWithDagre` or sets `layout: dagre`, as
 `StmFactsProvider.OracleDagreSite` and `tests/SplashTheMusical.Tests/Diagrams/DagreSite.cs` do. `LayeredEngine.Run`
 takes the render's `LayoutCheck`, which its stages tick through `LayeredScratch.Check`, so the token and the deadline
 stop it. `GraphLayoutChoiceTests` covers the choice. `FlowchartRenderer` draws an edge's terminal labels, such as a class
 relation's cardinalities, as `g.edgeTerminals`, at the centre the ELK output gives or by `calcTerminalLabelPosition`'s
 port, `FlowchartDagre.TerminalLabelPosition`.
-`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER, requirement and usecase
-recording through `ElkDrawing`, from ELK's recorded result and from the engine's layout as the type's module draws it,
+`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER, requirement, agentflow
+and usecase recording through `ElkDrawing`, from ELK's recorded result and from the engine's layout as the type's module draws it,
 compares L0 to L3 with the oracle's, and fails below the share each type reached. With `STM_ELK_SVG_DIR` it writes the
 SVGs to its `recorded` and `engine` subfolders, which `node tools/oracle/raster.mjs` scores at L4 with
 `STM_RASTER_CASES` set to the recordings, and with `STM_ELK_DRAWING_REPORT` each case's differences to that file with

@@ -457,6 +457,9 @@ It also ports `draw` and `drawWord` of `packages/mermaid/src/diagrams/packet/ren
 `packages/mermaid/src/diagrams/treeView/boxDrawingPreprocessor.ts`, `populate` of its `parser.ts` and `addNode` of its
 `db.ts`. It also ports `drawTree`, `positionLabel` and `positionLine` of its `renderer.ts`, the icons and
 `getNodeIcon` of its `icons.ts`, and `styles` of its `styles.ts`.
+`src/SplashTheMusical/Diagrams/Ishikawa` ports `packages/mermaid/src/diagrams/ishikawa`: the lexer and grammar of
+`parser/ishikawa.jison`, `addNode` of `ishikawaDb.ts`, `draw` of `ishikawaRenderer.ts` with the functions it calls,
+and the rules of `ishikawaStyles.ts`.
 `src/SplashTheMusical/Diagrams/Wardley` ports `packages/parser/src/language/wardley`: the grammar of `wardley.langium`
 and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
 `WardleyBuilder` of `wardleyBuilder.ts`.

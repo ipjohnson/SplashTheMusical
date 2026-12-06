@@ -57,6 +57,9 @@ internal sealed class FlowNode
 	/// <summary>Whether the node is a subgraph's, which <c>FlowDB</c> gives no <c>minWidth</c>.</summary>
 	public bool IsSubgraph { get; init; }
 
+	/// <summary><c>metadata.containerType</c>, which agentflow gives a collapsed <c>flow</c>, or null.</summary>
+	public string? ContainerType { get; init; }
+
 	/// <summary>The source's node, with the icon and image of a <c>@{ }</c> block. Null for a subgraph.</summary>
 	public FlowchartNode? Vertex { get; init; }
 

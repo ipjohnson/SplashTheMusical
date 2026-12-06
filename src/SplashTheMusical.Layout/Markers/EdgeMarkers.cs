@@ -47,6 +47,7 @@ internal enum MarkerDiagram
 	State,
 	Er,
 	Requirement,
+	Agentflow,
 	Usecase,
 	Mindmap,
 }
@@ -130,6 +131,7 @@ internal static class EdgeMarkers
 	public static ImmutableArray<string> SetsFor(MarkerDiagram diagram, bool neo) => diagram switch
 	{
 		MarkerDiagram.Flowchart => ["point", "circle", "cross"],
+		MarkerDiagram.Agentflow => ["point", "circle", "cross", "hierarchy"],
 		MarkerDiagram.Class => ["aggregation", "extension", "composition", "dependency", "lollipop"],
 		MarkerDiagram.State => neo ? ["barbNeo"] : ["barb"],
 		MarkerDiagram.Er => neo

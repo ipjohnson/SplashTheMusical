@@ -35,6 +35,13 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabel
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
 flowchart/e2e-flowchart-visual-check-should-not-auto-wrap-when-markdownautowrap-is-false	italic text, which the attribute output draws upright	#322
 flowchart/fuzz-75583d70b166ed09	italic text, which the attribute output draws upright	#322
+#
+# Each of these draws one cause label with dominant-baseline: middle in a tspan at a y of 189.4866, under a viewBox
+# that starts at y 157.7132. Chromium rounds the tspan's baseline to a whole device pixel, 32 below the viewBox's top,
+# before it moves it down by half the x-height. TextPlacement rounds it in user units, to 189, so the attribute output
+# paints the label a pixel higher. Each scores 0.985.
+ishikawa/e2e-ishikawa-pr-check-4-should-render-with-a-single-cause	a middle-baseline label rounded in user units where Chromium rounds in device pixels	#476
+ishikawa/stm-ishikawa-keyword-prefix	a middle-baseline label rounded in user units where Chromium rounds in device pixels	#476
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-default	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-elk-layout	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-handdrawn-look	italic text, which the attribute output draws upright	#322
