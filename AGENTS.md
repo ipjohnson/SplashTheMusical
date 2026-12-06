@@ -287,7 +287,7 @@ row for, such as ZenUML, is held only to `docs/benchmarks/stm.md` by `mise run b
 `BudgetTests` holds the committed files' bytes to these rules. It judges no time, because the files' times come from
 separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
 for JIT and AOT on macOS runners: it measures every held row of the committed baseline with `PairedRuns` and needs no
-BenchmarkDotNet run. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
+BenchmarkDotNet run. CI's `benchmarks` job, which runs on the weekly schedule, on `workflow_dispatch` and on a pull request labelled `benchmarks`,
 runs STM and Mermaider on one macOS runner, holds STM's rows to that run's Mermaider rows the same way,
 and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
 judges every held row with `PairedRuns`, not with the two files, because a shared runner can run one
@@ -299,6 +299,10 @@ when the median of the rounds' ratios of STM's time to Mermaider's is over 1. It
 allocates, exactly, and a row that allocates a byte more than Mermaider's fails at once. Its `render-attributes` stage
 times the attribute output against STM's own `render`. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
 files come from that artifact, because a local machine runs other work while it measures.
+
+`.github/workflows/main.yml` builds and tests every push to main on Linux with no concurrency group, and the README's
+badge is its badge. GitHub's badge shows a cancelled run as failing, and CI's concurrency group cancels a run of main that
+waits behind another when a newer push arrives.
 
 Nothing compares the binaries' sizes with a committed value, because they grow with each feature. Each runner of CI's
 `build` job writes the sizes of `SplashTheMusical.dll` and its AOT `stm` to the job summary with

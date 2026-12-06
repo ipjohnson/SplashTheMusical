@@ -257,10 +257,11 @@ jobs:
   # one benchmark process for its whole run, so the step judges each row's time with --paired: STM and Mermaider are timed
   # in 300 alternating rounds of one process per row, and the row fails when the median ratio of STM's time to
   # Mermaider's is over 1. Allocation is read from the two files, and a row that allocates more fails at once.
-  # A pull request runs it only with the benchmarks label, because it takes about 45 minutes of a macOS runner.
+  # It runs on the weekly schedule, on workflow_dispatch and on a pull request with the benchmarks label, and not on a push
+  # to main, because it takes 80 to 90 minutes of a macOS runner and the budget job already holds every pull request.
   benchmarks:
     name: benchmarks
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
