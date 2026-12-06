@@ -4,7 +4,10 @@ The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the f
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
 expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
 sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.RenderAnimated`, `AnimatedSvg`
-with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. Its
+with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
+documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
+plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
+playground show it with a control bar. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -459,8 +462,9 @@ Web Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` 
 - Each of them is one cycle long. The frame at time `t` of the cycle is `currentTime = t * 1000 + delay`, where `delay`
   is the animation's `effect.getTiming().delay`. Without `Autoplay` the delay is minus the cycle's length, so the
   `currentTime` of 0 the browser starts with is the final state.
-- Pause is `pause()` on each, Play is the frame at 0 and `play()` on each, and next and previous are the frame at the
-  step's `end`, paused. When one finishes and `loop` is true, the host waits `hold` seconds, seeks to 0 and plays again.
+- Pause is `pause()` on each, Play is `play()` on each and then the frame at 0, and next and previous are the frame at
+  the step's `end`, paused. Play comes before the seek because `play()` moves a `currentTime` before 0 to 0, which the
+  negative delay makes the final state. When one finishes and `loop` is true, the host waits `hold` seconds, seeks to 0 and plays again.
 
 ```js
 const svg = host.querySelector("svg");
