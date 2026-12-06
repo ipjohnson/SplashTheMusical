@@ -58,6 +58,17 @@ public class AnimatedSvgTests
 	}
 
 	[Test]
+	public void TheManifestCarriesTheHostsAutoplayAndTheBlocksLoop()
+	{
+		var source = $"---\nanimation:\n  loop: false\n  steps:\n    - show: [A]\n    - travel: e1\n---\n{Flowchart}";
+		using var manifest = JsonDocument.Parse(Mermaid.Default.RenderAnimated(source, Attributes with { Animation = new AnimationOptions { Autoplay = false } }).Manifest!);
+		var root = manifest.RootElement;
+
+		Verify(() => !root.GetProperty("autoplay").GetBoolean() && !root.GetProperty("loop").GetBoolean());
+		Verify(() => root.GetProperty("intro").GetDouble() == 1);
+	}
+
+	[Test]
 	[Arguments("request-flow")]
 	[Arguments("request-sequence")]
 	public void TheFixturesKeepTheSchemasRules(string name)
@@ -297,6 +308,33 @@ public class AnimatedSvgTests
 		var expected = LayeredDocument.Ease(AnimationEase.EaseOut, 0.5);
 		Verify(() => expected > 0.5 && expected < 1);
 		Verify(() => Count(fading, $"<g opacity=\"{Math.Round(expected, 6).ToString(System.Globalization.CultureInfo.InvariantCulture)}\">") == 3);
+	}
+
+	[Test]
+	public void AReplyRunsItsDotAndHighlightFromThePathsEnd()
+	{
+		var animated = Mermaid.Default.RenderAnimated("---\nanimation:\n  steps:\n    - travel: S -> C\n---\nsequenceDiagram\n  C->>S: Hello\n");
+		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
+		using var manifest = JsonDocument.Parse(animated.Manifest!);
+		var track = manifest.RootElement.GetProperty("tracks").EnumerateArray().Single();
+		Verify(() => track.GetProperty("layer").GetString() == "msg:1" && track.GetProperty("reverse").GetBoolean());
+
+		var layer = manifest.RootElement.GetProperty("layers").EnumerateArray().Single(l => l.GetProperty("id").GetString() == "msg:1");
+		var line = Regex.Match(layer.GetProperty("path").GetString()!, "^M([-0-9.]+),([-0-9.]+)L([-0-9.]+),([-0-9.]+)$");
+		Verify(() => line.Success);
+		var (x1, y, x2) = (Double(line.Groups[1].Value), Double(line.Groups[2].Value), Double(line.Groups[3].Value));
+		var length = Math.Abs(x2 - x1);
+
+		var frame = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));
+		var dot = Regex.Match(frame, "<circle cx=\"([-0-9.]+)\" cy=\"([-0-9.]+)\" r=\"4\"");
+		Verify(() => dot.Success, frame);
+		Verify(() => Math.Abs(Double(dot.Groups[1].Value) - (x2 - ((x2 - x1) * 0.25))) < 0.01 && Math.Abs(Double(dot.Groups[2].Value) - y) < 0.01, frame);
+
+		// The highlight runs from the path's end, so its dash starts at the reversed path's start and draws no dot at the other end.
+		var highlight = Regex.Match(frame, "<path d=\"M([-0-9.]+),[-0-9.]+L([-0-9.]+),[-0-9.]+\"[^>]*stroke-dasharray=\"([-0-9.]+),([-0-9.]+)\"");
+		Verify(() => highlight.Success, frame);
+		Verify(() => Math.Abs(Double(highlight.Groups[1].Value) - x2) < 0.01 && Math.Abs(Double(highlight.Groups[2].Value) - x1) < 0.01, frame);
+		Verify(() => Math.Abs(Double(highlight.Groups[3].Value) - (length * 0.25)) < 0.01, frame);
 	}
 
 	[Test]

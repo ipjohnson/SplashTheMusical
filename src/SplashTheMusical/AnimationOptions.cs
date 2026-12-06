@@ -6,8 +6,12 @@ public sealed record AnimationOptions
 	/// <summary>Whether a render animates. <c>false</c> draws the final state and writes no animation. Default: <c>true</c>.</summary>
 	public bool Enabled { get; init; } = true;
 
-	/// <summary>Whether the animation plays on load, so the browser output needs no host to move. Default: <c>false</c>.</summary>
-	public bool Autoplay { get; init; }
+	/// <summary>
+	/// Whether the animation plays on load. The stylesheet output then plays its cycle once without a host, and the
+	/// <c>metadata</c> element and the manifest tell a host's player to start playing. <c>false</c> starts paused at the
+	/// final state. Default: <c>true</c>.
+	/// </summary>
+	public bool Autoplay { get; init; } = true;
 
 	/// <summary>What a parse or a render does with the block's problems. Default: <see cref="AnimationProblemMode.Drop"/>.</summary>
 	public AnimationProblemMode OnProblem { get; init; } = AnimationProblemMode.Drop;

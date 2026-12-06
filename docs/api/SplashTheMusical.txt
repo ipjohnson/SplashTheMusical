@@ -331,6 +331,7 @@ public sealed record AnimationTrack : IEquatable<AnimationTrack>
   public AnimationProperty Property { get; init; }
   public AnimationTravel? Travel { get; init; }
   public IReadOnlyList<AnimationElement> Elements { get; init; }
+  public IReadOnlyList<AnimationElement> Reversed { get; init; }
   public IReadOnlyList<AnimationKeyframe> Keyframes { get; init; }
   public TimeSpan Begin { get; init; }
   public TimeSpan End { get; init; }
@@ -350,6 +351,7 @@ public sealed record DiagramAnimation : IEquatable<DiagramAnimation>
   public IReadOnlyList<AnimationTrack> Tracks { get; init; }
   public TimeSpan Duration { get; init; }
   public TimeSpan Hold { get; init; }
+  public TimeSpan Intro { get; init; }
   public bool Loop { get; init; }
 
 namespace SplashTheMusical.Config
@@ -2011,6 +2013,66 @@ public sealed class GanttTask : GanttStatement
   public string Data { get; }
   public string Name { get; }
 
+namespace SplashTheMusical.Diagrams.Git
+public sealed class GitBranch : GitStatement
+  public GitBranch(string name)
+  public double? Order { get; set; }
+  public string Name { get; }
+public sealed class GitBuilder
+  public GitBuilder Branch(string name, double? order = null)
+  public GitBuilder Checkout(string branch)
+  public GitBuilder CherryPick(string id, string? parent = null)
+  public GitBuilder Commit(string? id = null, string? tag = null, GitCommitType? type = null)
+  public GitBuilder Merge(string branch, string? id = null, string? tag = null)
+  public GitBuilder(GitDirection? direction = null, string? title = null)
+  public GitDocument Build()
+public sealed class GitCheckout : GitStatement
+  public GitCheckout(string branch)
+  public string Branch { get; }
+public sealed class GitCherryPick : GitStatement
+  public GitCherryPick()
+  public List<string> Tags { get; init; }
+  public string? Id { get; set; }
+  public string? Parent { get; set; }
+public sealed class GitCommit : GitStatement
+  public GitCommit()
+  public GitCommitType? Type { get; set; }
+  public List<string> Tags { get; init; }
+  public string? Id { get; set; }
+  public string? Message { get; set; }
+public enum GitCommitType : int
+  Highlight = 2
+  Normal = 0
+  Reverse = 1
+public enum GitDirection : int
+  BT = 2
+  LR = 0
+  TB = 1
+public sealed class GitDocument : MermaidDocument
+  public GitDirection? Direction { get; set; }
+  public GitDocument()
+  public List<GitStatement> Statements { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class GitLayout : DiagramLayout
+  public GitLayout()
+public sealed class GitMerge : GitStatement
+  public GitCommitType? Type { get; set; }
+  public GitMerge(string branch)
+  public List<string> Tags { get; init; }
+  public string Branch { get; }
+  public string? Id { get; set; }
+public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
+  public GitModule()
+  public override GitDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override GitLayout Layout(GitDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(GitDocument document, GitLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(GitDocument document, StringBuilder output)
+public abstract class GitStatement
+  protected GitStatement()
+
 namespace SplashTheMusical.Diagrams.Info
 public sealed class InfoDocument : MermaidDocument
   public InfoDocument()
@@ -2325,9 +2387,12 @@ public sealed class RailroadBuilder
   public RailroadDocument Build()
   public static RailroadChoice Choice(params RailroadExpression[] alternatives)
   public static RailroadExclusion Except(RailroadExpression element, RailroadExpression except)
+  public static RailroadLookahead And(RailroadExpression element)
+  public static RailroadLookahead Not(RailroadExpression element)
   public static RailroadNonterminal Nonterminal(string name)
   public static RailroadOptional Optional(RailroadExpression element)
   public static RailroadRepetition OneOrMore(RailroadExpression element)
+  public static RailroadRepetition Repeat(RailroadExpression element, int min, int? max)
   public static RailroadRepetition ZeroOrMore(RailroadExpression element)
   public static RailroadSequence Sequence(params RailroadExpression[] elements)
   public static RailroadSpecial Special(string text)
@@ -2348,6 +2413,10 @@ public sealed class RailroadExclusion : RailroadExpression
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
   public RailroadLayout()
+public sealed class RailroadLookahead : RailroadExpression
+  public RailroadLookahead()
+  public bool Negative { get; set; }
+  public required RailroadExpression Element { get; set; }
 public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
   public RailroadModule(RailroadNotation notation = 0)
   public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2361,7 +2430,9 @@ public sealed class RailroadNonterminal : RailroadExpression
   public RailroadNonterminal()
   public required string Name { get; set; }
 public enum RailroadNotation : int
+  Abnf = 2
   Ebnf = 1
+  Peg = 3
   Railroad = 0
 public sealed class RailroadOptional : RailroadExpression
   public RailroadOptional()
@@ -2369,6 +2440,7 @@ public sealed class RailroadOptional : RailroadExpression
 public sealed class RailroadRepetition : RailroadExpression
   public RailroadRepetition()
   public int Min { get; set; }
+  public int? Max { get; set; }
   public required RailroadExpression Element { get; set; }
 public sealed class RailroadRule
   public RailroadRule()

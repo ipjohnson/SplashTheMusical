@@ -1,40 +1,55 @@
 #!/usr/bin/env bash
-# Draws STM's attribute output of the corpus cases cases.txt names through flutter_svg with check.sh, and fails when
-# flutter_svg discards an element of one. README.md describes the probe.
+# Draws STM's attribute output of the corpus cases the files of cases/ name through flutter_svg with check.sh, and fails
+# when flutter_svg discards an element of one. README.md describes the probe.
 #
 #   corpus.sh <attribute-svg-folder> [png-folder]
-#   corpus.sh --write-list <attribute-svg-folder> <corpus-folder>
+#   corpus.sh --write-list <attribute-svg-folder> <corpus-folder> [type...]
 #
-# The attribute-svg folder is the one mise run stm-attribute-svg writes, with a folder per type. The first form copies
-# each listed case's SVG to .artifacts/flutter-probe/corpus/svg as <type>__<case>.svg and draws the folder. The PNGs go
-# to png-folder, .artifacts/flutter-probe/corpus/png by default. --write-list rewrites cases.txt with the first 20
-# accepted cases of each type, by name, that have an attribute output.
+# The attribute-svg folder is the one mise run stm-attribute-svg writes, with a folder per type. cases/<type>.txt names
+# the type's cases, one <type>/<case> per line. The first form copies each listed case's SVG to
+# .artifacts/flutter-probe/corpus/svg as <type>__<case>.svg and draws the folder. The PNGs go to png-folder,
+# .artifacts/flutter-probe/corpus/png by default. --write-list rewrites cases/<type>.txt with the first 20 accepted
+# cases of the type, by name, that have an attribute output: for each type named, or for every type of the folder
+# after removing the files of cases/.
 set -euo pipefail
 
 probe="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$probe/../.." && pwd)"
-list="$probe/cases.txt"
+cases="$probe/cases"
+LC_COLLATE=C
 
 if [ "${1:-}" = "--write-list" ]; then
-	if [ $# -ne 3 ]; then
-		echo "usage: corpus.sh --write-list <attribute-svg-folder> <corpus-folder>" >&2
+	if [ $# -lt 3 ]; then
+		echo "usage: corpus.sh --write-list <attribute-svg-folder> <corpus-folder> [type...]" >&2
 		exit 2
 	fi
 	svgs="$2"
 	corpus="$3"
-	{
-		echo "# The accepted corpus cases whose attribute output corpus.sh draws through flutter_svg: the first 20 of each type"
-		echo "# STM draws, by name. Rewrite it with: tools/flutter-svg-probe/corpus.sh --write-list <attribute-svg-folder> corpus"
+	shift 3
+	types=("$@")
+	if [ ${#types[@]} -eq 0 ]; then
+		rm -f "$cases"/*.txt
 		for dir in "$svgs"/*/; do
-			type="$(basename "$dir")"
-			find "$dir" -maxdepth 1 -name '*.svg' -exec basename {} .svg \; | LC_ALL=C sort | while read -r name; do
-				if grep -qx "accept	yes" "$corpus/$type/$name.facts.txt" 2>/dev/null; then
-					echo "$type/$name"
-				fi
-			done | head -n 20 || true
+			types+=("$(basename "$dir")")
 		done
-	} >"$list"
-	echo "flutter-probe: wrote $(grep -vc '^#' "$list") cases to $list"
+	fi
+	mkdir -p "$cases"
+	total=0
+	files=0
+	for type in "${types[@]}"; do
+		list="$(find "$svgs/$type" -maxdepth 1 -name '*.svg' -exec basename {} .svg \; | LC_ALL=C sort | while read -r name; do
+			if grep -qx "accept	yes" "$corpus/$type/$name.facts.txt" 2>/dev/null; then
+				echo "$type/$name"
+			fi
+		done | head -n 20 || true)"
+		rm -f "$cases/$type.txt"
+		if [ -n "$list" ]; then
+			echo "$list" >"$cases/$type.txt"
+			total=$((total + $(wc -l <"$cases/$type.txt")))
+			files=$((files + 1))
+		fi
+	done
+	echo "flutter-probe: wrote $total cases in $files files to $cases"
 	exit 0
 fi
 
@@ -56,7 +71,7 @@ while read -r name; do
 		continue
 	fi
 	cp "$svgs/$name.svg" "$folder/${name//\//__}.svg"
-done <"$list"
+done < <(cat "$cases"/*.txt)
 if [ "$missing" -ne 0 ]; then
 	exit 1
 fi

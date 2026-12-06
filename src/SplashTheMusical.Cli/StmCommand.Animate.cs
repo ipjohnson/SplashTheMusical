@@ -103,8 +103,8 @@ public static partial class StmCommand
 	}
 
 	/// <summary>
-	/// The resolved model as JSON: its duration, loop and hold, its steps as the manifest writes them, and its tracks
-	/// with absolute times in seconds and the ids of the elements each target names.
+	/// The resolved model as JSON: its duration, loop, hold and intro, its steps as the manifest writes them, and its
+	/// tracks with absolute times in seconds and the ids of the elements each target names.
 	/// </summary>
 	private static string ResolvedJson(DiagramAnimation animation)
 	{
@@ -115,6 +115,7 @@ public static partial class StmCommand
 			json.WriteNumber("duration", Seconds(animation.Duration));
 			json.WriteBoolean("loop", animation.Loop);
 			json.WriteNumber("hold", Seconds(animation.Hold));
+			json.WriteNumber("intro", Seconds(animation.Intro));
 			json.WriteStartArray("steps");
 			foreach (var step in animation.Steps)
 			{
@@ -153,6 +154,17 @@ public static partial class StmCommand
 		}
 
 		json.WriteEndArray();
+		if (track.Reversed.Count > 0)
+		{
+			json.WriteStartArray("reversed");
+			foreach (var element in track.Reversed)
+			{
+				json.WriteStringValue(element.Id);
+			}
+
+			json.WriteEndArray();
+		}
+
 		json.WriteString("property", PropertyName(track.Property));
 		json.WriteNumber("begin", Seconds(track.Begin));
 		json.WriteNumber("end", Seconds(track.End));

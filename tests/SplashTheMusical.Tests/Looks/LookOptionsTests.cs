@@ -33,8 +33,19 @@ public class LookOptionsTests
 
 	private const string SvgLabels = "%%{init: {\"htmlLabels\": false, \"flowchart\": {\"htmlLabels\": false}}}%%\n";
 
-	/// <summary>The cases of the graph types, which <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
-	public static IEnumerable<Func<(string, string)>> Cases() => LookCases.All.Where(c => c.Name is not ("c4" or "sankey" or "treemap" or "packet" or "architecture" or "venn" or "radar" or "mindmap" or "kanban" or "journey" or "timeline" or "ishikawa" or "treeView" or "cynefin" or "wardley" or "eventmodeling")).Select(c => (Func<(string, string)>)(() => c));
+	/// <summary>
+	/// The diagram types whose layout calls <see cref="FlowchartLabelSeparation.Apply"/>: the flowchart and swimlane
+	/// through <c>FlowchartModule</c>, the six graph types through <c>GraphDrawing</c>, and the block diagram. A mindmap
+	/// reaches it only with a <c>layout</c> set, which its case does not set.
+	/// </summary>
+	private static readonly HashSet<string> SeparatedTypes =
+	[
+		FlowchartModule.FlowchartV2, FlowchartModule.Swimlane, "stateDiagram", "classDiagram", "er", "requirement", "agentflow", "usecase", "block",
+	];
+
+	/// <summary>The cases of the types <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
+	public static IEnumerable<Func<(string, string)>> Cases() =>
+		LookCases.All.Where(c => SeparatedTypes.Contains(Mermaid.Default.Parse(c.Source).DiagramType)).Select(c => (Func<(string, string)>)(() => c));
 
 	[Test]
 	[MethodDataSource(nameof(Cases))]

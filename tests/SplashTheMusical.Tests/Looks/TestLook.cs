@@ -5,9 +5,10 @@ namespace SplashTheMusical.Tests.Looks;
 
 /// <summary>
 /// A look for the tests, which no mermaid.js setting draws: its own theme, wider ranks in a flowchart, a serif font,
-/// a class <c>done</c>, and opaque and separate edge labels. The conformance project compiles this file too, for the same-picture test.
+/// a class <c>done</c>, and opaque and separate edge labels. The conformance project compiles this file and its
+/// <c>TestLook.&lt;Type&gt;.cs</c> files too, for the same-picture test.
 /// </summary>
-public sealed class TestLook : IDiagramLook
+public sealed partial class TestLook : IDiagramLook
 {
 	public const string LookName = "test";
 
@@ -55,6 +56,22 @@ public sealed class TestLook : IDiagramLook
 		return MermaidValue.FromEntries(mapping);
 	}
 
+	// A type whose base theme colours no other variable changes sets them in TestLook.<Type>.cs, which implements its
+	// hook, so types added in parallel do not change this file.
+	static partial void AddPacketThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
+	static partial void AddTreeViewThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
+	static partial void AddCynefinThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
+	static partial void AddArchitectureThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
+	static partial void AddGitThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
+	static partial void AddRailroadThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
+	static partial void AddEventModelingThemeVariables(OrderedDictionary<string, MermaidValue> variables);
+
 	/// <summary>The <c>base</c> theme with the look's colours under the config's theme variables.</summary>
 	private sealed class TestThemes : IThemeProvider
 	{
@@ -74,34 +91,14 @@ public sealed class TestLook : IDiagramLook
 				["primaryColor"] = MermaidValue.FromString(PrimaryColor),
 				["primaryBorderColor"] = MermaidValue.FromString(PrimaryBorderColor),
 				["lineColor"] = MermaidValue.FromString(LineColor),
-				["packet"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
-				{
-					["blockFillColor"] = MermaidValue.FromString(PrimaryColor),
-					["blockStrokeColor"] = MermaidValue.FromString(PrimaryBorderColor),
-				}),
-
-				["treeView"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
-				{
-					["lineColor"] = MermaidValue.FromString(LineColor),
-					["highlightBg"] = MermaidValue.FromString(PrimaryColor),
-					["highlightStroke"] = MermaidValue.FromString(PrimaryBorderColor),
-				}),
-
-				// The base theme gives the Cynefin domains fixed backgrounds that no other variable changes.
-				["cynefin"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
-				{
-					["complexBg"] = MermaidValue.FromString(PrimaryColor),
-					["confusionBg"] = MermaidValue.FromString(PrimaryColor),
-				}),
-
-				// The base theme gives the event modeling boxes and lanes fixed colours that no other variable changes.
-				["emCommandFill"] = MermaidValue.FromString(PrimaryColor),
-				["emCommandStroke"] = MermaidValue.FromString(PrimaryBorderColor),
-				["emSwimlaneBackgroundStroke"] = MermaidValue.FromString(PrimaryBorderColor),
-
-				// The base theme gives the architecture diagram fixed colours that no other variable changes.
-				["archGroupBorderColor"] = MermaidValue.FromString(PrimaryColor),
 			};
+			AddPacketThemeVariables(variables);
+			AddTreeViewThemeVariables(variables);
+			AddCynefinThemeVariables(variables);
+			AddArchitectureThemeVariables(variables);
+			AddGitThemeVariables(variables);
+			AddRailroadThemeVariables(variables);
+			AddEventModelingThemeVariables(variables);
 			if (overrides is { Kind: MermaidValueKind.Mapping })
 			{
 				foreach (var (key, value) in overrides.Entries)

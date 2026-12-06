@@ -20,9 +20,10 @@ internal sealed partial class LayeredDocument
 	private readonly int[] _spanOwners;
 	private readonly IReadOnlyList<(string Id, string Label)> _names;
 
-	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope, Checkpoint checkpoint)
+	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, bool autoplay, AnimationScope scope, Checkpoint checkpoint)
 	{
 		_still = still;
+		Autoplay = autoplay;
 		_spans = recording.Spans;
 		Animation = animation;
 		ViewBox = recording.ViewBox;
@@ -67,6 +68,9 @@ internal sealed partial class LayeredDocument
 	}
 
 	public DiagramAnimation Animation { get; }
+
+	/// <summary>Whether a player starts playing on load, as <see cref="AnimationOptions.Autoplay"/> asks.</summary>
+	public bool Autoplay { get; }
 
 	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
 	public IReadOnlyList<Layer> Layers { get; }
@@ -245,8 +249,10 @@ internal sealed partial class LayeredDocument
 			json.WriteNumberValue(ViewBox.Height);
 			json.WriteEndArray();
 			json.WriteNumber("duration", Seconds(Animation.Duration));
+			json.WriteBoolean("autoplay", Autoplay);
 			json.WriteBoolean("loop", Animation.Loop);
 			json.WriteNumber("hold", Seconds(Animation.Hold));
+			json.WriteNumber("intro", Seconds(Animation.Intro));
 			json.WriteStartArray("steps");
 			foreach (var step in Animation.Steps)
 			{
@@ -353,6 +359,11 @@ internal sealed partial class LayeredDocument
 			json.WriteNumber("begin", Seconds(travel.Begin));
 			json.WriteNumber("dur", Seconds(travel.Duration));
 			Ease(json, travel.Ease);
+			if (track.Reversed.Any(e => e.Id == layer.Id))
+			{
+				json.WriteBoolean("reverse", true);
+			}
+
 			if (travel.Dot is { } dot)
 			{
 				json.WriteStartObject("dot");

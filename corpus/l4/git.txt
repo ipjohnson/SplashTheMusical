@@ -146,7 +146,7 @@ git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-
 git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-neo-theme	fail
 git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-color-theme	fail
 git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-dark-color-theme	fail
-git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-dark-theme	fail
+git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-dark-theme	pass
 git/e2e-git-visual-check-multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-theme	fail
 git/e2e-git-visual-check-showbranches-false-and-showcommitlabel-false-hiding-branch-lines-and-commit-labels-lr-neo-look-neo-dark-theme	fail
 git/e2e-git-visual-check-showbranches-false-and-showcommitlabel-false-hiding-branch-lines-and-commit-labels-lr-neo-look-neo-theme	fail

@@ -32,8 +32,10 @@
       "items": false
     },
     "duration": { "$ref": "#/$defs/duration" },
+    "autoplay": { "$ref": "#/$defs/autoplay" },
     "loop": { "$ref": "#/$defs/loop" },
     "hold": { "$ref": "#/$defs/hold" },
+    "intro": { "$ref": "#/$defs/intro" },
     "steps": { "$ref": "#/$defs/steps" },
     "names": { "$ref": "#/$defs/names" },
     "layers": {
@@ -47,7 +49,7 @@
       "items": { "$ref": "#/$defs/track" }
     }
   },
-  "required": ["version", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"],
+  "required": ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"],
   "additionalProperties": false,
   "oneOf": [
     {
@@ -77,12 +79,20 @@
       "type": "number",
       "exclusiveMinimum": 0
     },
+    "autoplay": {
+      "description": "Whether the player starts playing when it shows the diagram, as AnimationOptions.Autoplay asks. false starts paused at the final state.",
+      "type": "boolean"
+    },
     "loop": {
-      "description": "Whether the cycle repeats after Play.",
+      "description": "Whether the cycle repeats: after the final state has stayed for the hold, the player seeks to the intro's end without a fade and plays on.",
       "type": "boolean"
     },
     "hold": {
       "description": "The time the final state stays before a loop repeats.",
+      "$ref": "#/$defs/seconds"
+    },
+    "intro": {
+      "description": "The end of the steps that play once, before the ones a loop repeats: the end of a step before the last, or 0 when a loop repeats every step.",
       "$ref": "#/$defs/seconds"
     },
     "steps": {
@@ -276,6 +286,10 @@
         "begin": { "$ref": "#/$defs/seconds" },
         "dur": { "type": "number", "exclusiveMinimum": 0 },
         "ease": { "$ref": "#/$defs/ease" },
+        "reverse": {
+          "description": "The dot runs from the path's end to its start, and the highlight is drawn from the path's end up to the dot. Missing when the travel runs forwards.",
+          "const": true
+        },
         "dot": {
           "type": "object",
           "properties": {

@@ -28,7 +28,7 @@ railroad/mermaider-railroad-abnf-uri	fail
 railroad/mermaider-railroad-config	fail
 railroad/mermaider-railroad-ebnf-csv	fail
 railroad/mermaider-railroad-ebnf-edge-cases	fail
-railroad/mermaider-railroad-empty	fail
+railroad/mermaider-railroad-empty	pass
 railroad/mermaider-railroad-ir-keyword-name	n/a
 railroad/mermaider-railroad-ir-statement	fail
 railroad/mermaider-railroad-peg-list	fail
@@ -119,6 +119,14 @@ railroad/parser-railroadrenderer-002	fail
 railroad/parser-railroadrenderer-003	fail
 railroad/parser-railroadrenderer-004	fail
 railroad/parser-railroadrenderer-005	fail
+railroad/stm-railroad-abnf-comment-before-semicolon	fail
+railroad/stm-railroad-abnf-groups	fail
+railroad/stm-railroad-abnf-numval-dash	n/a
+railroad/stm-railroad-abnf-numvals	fail
+railroad/stm-railroad-abnf-repeat-counts	fail
+railroad/stm-railroad-abnf-single-quotes	n/a
+railroad/stm-railroad-abnf-slash-star	fail
+railroad/stm-railroad-abnf-underscore	n/a
 railroad/stm-railroad-ebnf-accdescr-name	n/a
 railroad/stm-railroad-ebnf-blank-special	n/a
 railroad/stm-railroad-ebnf-comments	fail
@@ -133,3 +141,8 @@ railroad/stm-railroad-ir-collapse	fail
 railroad/stm-railroad-ir-keyword-prefix	fail
 railroad/stm-railroad-ir-quoted-title	fail
 railroad/stm-railroad-ir-title-after-rule	n/a
+railroad/stm-railroad-peg-block-comment	n/a
+railroad/stm-railroad-peg-double-prefix	n/a
+railroad/stm-railroad-peg-double-suffix	n/a
+railroad/stm-railroad-peg-lookaheads	fail
+railroad/stm-railroad-peg-tight	fail

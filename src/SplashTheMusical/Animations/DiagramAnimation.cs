@@ -14,11 +14,17 @@ public sealed record DiagramAnimation
 	/// <summary>The length of one cycle: the end of the last step.</summary>
 	public TimeSpan Duration { get; init; }
 
-	/// <summary>Whether the cycle repeats after Play.</summary>
+	/// <summary>Whether the cycle repeats, from <see cref="Intro"/>, after its final state has stayed for <see cref="Hold"/>. <c>true</c> unless the block says <c>loop: false</c>.</summary>
 	public bool Loop { get; init; }
 
 	/// <summary>The time the final state stays before a loop repeats.</summary>
 	public TimeSpan Hold { get; init; }
+
+	/// <summary>
+	/// The end of the steps that play once, before the ones a loop repeats: the block's <c>intro</c>, or the leading
+	/// steps of a preset or steps that only <c>show</c> and have no label. Zero when a loop repeats every step.
+	/// </summary>
+	public TimeSpan Intro { get; init; }
 
 	/// <summary>The tracks that play, in source order, with absolute times and the elements their targets name.</summary>
 	public IReadOnlyList<AnimationTrack> Tracks { get; init; } = [];
@@ -49,11 +55,17 @@ public sealed record AnimationTrack
 	/// <summary>The <c>id</c> the source gives the track, or <c>null</c>.</summary>
 	public string? Id { get; init; }
 
-	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A--&gt;B</c>.</summary>
+	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A -&gt; B</c>.</summary>
 	public string Target { get; init; } = "";
 
-	/// <summary>The elements the target names that take <see cref="Property"/>, in document order.</summary>
+	/// <summary>The elements the target names that take <see cref="Property"/>, in the target's order.</summary>
 	public IReadOnlyList<AnimationElement> Elements { get; init; } = [];
+
+	/// <summary>
+	/// The elements of <see cref="Elements"/> a <see cref="AnimationProperty.Travel"/> track runs from their last end to
+	/// their first, because the target names them as a reply, such as <c>B -&gt; A</c> where only A has an edge to B.
+	/// </summary>
+	public IReadOnlyList<AnimationElement> Reversed { get; init; } = [];
 
 	public AnimationProperty Property { get; init; }
 
