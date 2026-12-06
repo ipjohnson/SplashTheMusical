@@ -105,6 +105,12 @@ public sealed class DiagramRenderContext
 	/// </summary>
 	internal Animations.AnimationStylesheet? Animation { get; set; }
 
+	/// <summary>
+	/// The rings, badges, counts and meters the state actions draw, which the renderer writes after each element, or
+	/// <c>null</c> when the animation has none or is off.
+	/// </summary>
+	internal Animations.StateDrawing? States { get; set; }
+
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
 	internal bool RecordDagreInputs { get; init; }
 

@@ -20,11 +20,15 @@ internal sealed partial class LayeredDocument
 	private readonly int[] _spanOwners;
 	private readonly IReadOnlyList<(string Id, string Label)> _names;
 
-	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope, Checkpoint checkpoint)
+	/// <param name="animation">The animation the layers play, with its state tracks lowered to overlays.</param>
+	/// <param name="model">The document's animation, as the reader gave it.</param>
+	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
+	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope, Checkpoint checkpoint, DiagramAnimation? model = null, AnimationStates? states = null)
 	{
 		_still = still;
 		_spans = recording.Spans;
 		Animation = animation;
+		Model = model ?? animation;
 		ViewBox = recording.ViewBox;
 
 		// An animated element per slot that has a span, in the order of its first span in the document.
@@ -63,10 +67,13 @@ internal sealed partial class LayeredDocument
 			}
 		}
 
-		_names = Names(scope, animation, byId);
+		_names = Names(scope, animation, byId, states);
 	}
 
 	public DiagramAnimation Animation { get; }
+
+	/// <summary>The document's animation, before its state tracks were lowered.</summary>
+	public DiagramAnimation Model { get; }
 
 	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
 	public IReadOnlyList<Layer> Layers { get; }
@@ -466,10 +473,25 @@ internal sealed partial class LayeredDocument
 		AnimationProperty.Stroke => "stroke",
 		AnimationProperty.StrokeWidth => "stroke-width",
 		AnimationProperty.Dash => "dash",
-		_ => "travel",
+		AnimationProperty.Travel => "travel",
+		_ => throw new InvalidOperationException($"The manifest has no {property} track: AnimationStates lowers it to opacity and stroke tracks."),
 	};
 
 	internal static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
+
+	/// <summary>The name of a state overlay: its element's label, or "from → to" for a link without one.</summary>
+	internal static string StateName(AnimationScope scope, StateOverlay overlay)
+	{
+		var element = scope.Elements.FirstOrDefault(e => e.Element == overlay.Owner);
+		if (element is null)
+		{
+			return overlay.Owner.Id;
+		}
+
+		return element.Label.Length == 0 && element.From is not null && element.To is not null
+			? $"{scope.Find(element.From)?.Label ?? element.From} → {scope.Find(element.To)?.Label ?? element.To}"
+			: element.Label;
+	}
 
 	/// <summary><c>#rrggbb</c>, or <c>#rrggbbaa</c> below full alpha, of a paint that is a colour, or <c>null</c>.</summary>
 	internal static string? Color(Paint paint, double opacity)
@@ -485,7 +507,7 @@ internal sealed partial class LayeredDocument
 	}
 
 	/// <summary>The label of each id a step's <c>from</c> or <c>to</c> names and of each layer's id, in the scope's order.</summary>
-	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers)
+	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers, AnimationStates? states)
 	{
 		var wanted = new HashSet<string>(layers.Keys, StringComparer.Ordinal);
 		foreach (var step in animation.Steps)
@@ -514,6 +536,15 @@ internal sealed partial class LayeredDocument
 				? $"{Label(element.From)} → {Label(element.To)}"
 				: element.Label;
 			names.Add((id, label));
+		}
+
+		// A state overlay is named as the element it is drawn on.
+		foreach (var overlay in states?.Overlays ?? [])
+		{
+			if (wanted.Remove(overlay.Id))
+			{
+				names.Add((overlay.Id, StateName(scope, overlay)));
+			}
 		}
 
 		// An id the scope does not hold, which no renderer draws, is named by itself.

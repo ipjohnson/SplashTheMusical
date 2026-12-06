@@ -252,6 +252,31 @@ public static partial class StmCommand
 				json.WriteNumber("offset", dash.Offset);
 				json.WriteEndObject();
 				break;
+			case AnimationNone:
+				json.WriteNullValue();
+				break;
+			case AnimationRoleValue role:
+				json.WriteStringValue(RoleName(role.Role));
+				break;
+			case AnimationBadge badge:
+				json.WriteStartObject();
+				json.WriteString("text", badge.Text);
+				Role(json, badge.Role);
+				json.WriteEndObject();
+				break;
+			case AnimationCount count:
+				json.WriteStartObject();
+				json.WriteNumber("value", count.Value);
+				json.WriteString("unit", count.Unit);
+				Role(json, count.Role);
+				json.WriteEndObject();
+				break;
+			case AnimationMeter meter:
+				json.WriteStartObject();
+				json.WriteNumber("value", meter.Value);
+				json.WriteNumber("slots", meter.Slots);
+				json.WriteEndObject();
+				break;
 		}
 	}
 
@@ -286,8 +311,32 @@ public static partial class StmCommand
 		AnimationProperty.Stroke => "stroke",
 		AnimationProperty.StrokeWidth => "stroke-width",
 		AnimationProperty.Dash => "dash",
+		AnimationProperty.Role => "role",
+		AnimationProperty.Badge => "badge",
+		AnimationProperty.Count => "count",
+		AnimationProperty.Meter => "meter",
 		_ => "travel",
 	};
+
+	private static string RoleName(AnimationRole role) => role switch
+	{
+		AnimationRole.Ok => "ok",
+		AnimationRole.Fail => "fail",
+		AnimationRole.Warn => "warn",
+		_ => "info",
+	};
+
+	private static void Role(Utf8JsonWriter json, AnimationRole? role)
+	{
+		if (role is { } named)
+		{
+			json.WriteString("as", RoleName(named));
+		}
+		else
+		{
+			json.WriteNull("as");
+		}
+	}
 
 	private static void NullableString(Utf8JsonWriter json, string name, string? value)
 	{

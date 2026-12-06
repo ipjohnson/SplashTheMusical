@@ -6,8 +6,15 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private static readonly string[] ActionNames = ["show", "hide", "highlight", "travel", "flow"];
+	private static readonly string[] ActionNames = ["show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear"];
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
+	private static readonly string[] BadgeActionKeys = ["at", "text", "as"];
+	private static readonly string[] CountActionKeys = ["at", "from", "to", "unit", "as"];
+	private static readonly string[] FillActionKeys = ["at", "value"];
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill or clear";
+
+	/// <summary>The slots of a <c>fill</c> whose value names none and whose target has no meter yet.</summary>
+	private const int DefaultSlots = 8;
 
 	/// <summary>The speed of <c>flow</c>'s dashes in diagram units a second: mermaid's <c>edge-animation-fast</c> moves them 900 in 20 s.</summary>
 	private const double FlowSpeed = 45;
@@ -28,6 +35,11 @@ internal sealed partial class AnimationReader
 		Highlight,
 		Travel,
 		Flow,
+		Mark,
+		Badge,
+		Count,
+		Fill,
+		Clear,
 	}
 
 	/// <summary>
@@ -373,7 +385,7 @@ internal sealed partial class AnimationReader
 		var steps = new List<StepDraft>();
 		if (list.Value.Kind != MermaidValueKind.Sequence)
 		{
-			Report(AnimationProblemCode.InvalidValue, list, "write steps: and a list of steps, each with show, hide, highlight, travel or flow");
+			Report(AnimationProblemCode.InvalidValue, list, $"write steps: and a list of steps, each with {ActionList}");
 			return steps;
 		}
 
@@ -397,10 +409,17 @@ internal sealed partial class AnimationReader
 				if (action >= 0)
 				{
 					acts = true;
-					var targets = ReadTargets(node, key, (ActionKind)action);
+					var kind = (ActionKind)action;
+					if (kind is ActionKind.Mark or ActionKind.Badge or ActionKind.Count or ActionKind.Fill)
+					{
+						ReadState(kind, key, node, actions);
+						continue;
+					}
+
+					var targets = ReadTargets(node, key, kind);
 					if (targets.Count > 0)
 					{
-						actions.Add(new ActionDraft((ActionKind)action, node, targets));
+						actions.Add(new ActionDraft(kind, node, targets));
 					}
 				}
 				else if (key == "duration")
@@ -423,7 +442,7 @@ internal sealed partial class AnimationReader
 					Report(
 						AnimationProblemCode.InvalidValue,
 						node,
-						$"'{key}' is not a key of a step: write show, hide, highlight, travel, flow, label and duration",
+						$"'{key}' is not a key of a step: write {ActionList.Replace(" or ", ", ", StringComparison.Ordinal)}, label and duration",
 						Suggestions.Closest(key, StepKeys),
 						onKey: true);
 				}
@@ -431,7 +450,7 @@ internal sealed partial class AnimationReader
 
 			if (!acts)
 			{
-				Report(AnimationProblemCode.InvalidValue, item, "the step does nothing: write show, hide, highlight, travel or flow and its targets");
+				Report(AnimationProblemCode.InvalidValue, item, $"the step does nothing: write {ActionList} and its targets");
 				continue;
 			}
 
@@ -439,6 +458,190 @@ internal sealed partial class AnimationReader
 		}
 
 		return steps;
+	}
+
+	/// <summary>
+	/// The actions of <c>mark</c>, a map of targets to roles, or of <c>badge</c>, <c>count</c> or <c>fill</c>, a map
+	/// with <c>at</c> and the action's keys or a list of them. A part with a problem is reported and left out.
+	/// </summary>
+	private void ReadState(ActionKind kind, string name, Node node, List<ActionDraft> actions)
+	{
+		if (kind == ActionKind.Mark)
+		{
+			if (node.Value.Kind != MermaidValueKind.Mapping || node.Value.Entries.Count == 0)
+			{
+				Report(AnimationProblemCode.InvalidValue, node, "write mark: and a map of targets to roles, such as { API: fail }, with ok, fail, warn, info or clear");
+				return;
+			}
+
+			foreach (var (key, value) in Entries(node))
+			{
+				var clear = Scalar(value.Value) is "clear" or "none";
+				var role = clear ? null : ReadRole(value, "mark");
+				if (!clear && role is null)
+				{
+					continue;
+				}
+
+				var targets = ReadTargets(new Node(MermaidValue.FromString(key), value.KeySpan, value.Path, value.KeySpan), name, kind);
+				if (targets.Count > 0)
+				{
+					actions.Add(new ActionDraft(kind, value, targets, new StateDraft { Role = role, Clear = clear }));
+				}
+			}
+
+			return;
+		}
+
+		var maps = new List<Node>();
+		if (node.Value.Kind == MermaidValueKind.Mapping)
+		{
+			maps.Add(node);
+		}
+		else if (node.Value.Kind == MermaidValueKind.Sequence && node.Value.Items.Count > 0)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				maps.Add(Item(node, i));
+			}
+		}
+
+		var (form, keys) = kind switch
+		{
+			ActionKind.Badge => ("{ at: API, text: timeout, as: fail }", BadgeActionKeys),
+			ActionKind.Count => ("{ at: API, from: 38, to: 1200, unit: ms, as: warn }", CountActionKeys),
+			_ => ("{ at: Queue, value: 6/8 }", FillActionKeys),
+		};
+		if (maps.Count == 0)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"write {name}: and a map such as {form}, or a list of them");
+			return;
+		}
+
+		foreach (var map in maps)
+		{
+			if (map.Value.Kind != MermaidValueKind.Mapping)
+			{
+				Report(AnimationProblemCode.InvalidValue, map, $"{Describe(map.Value)} is not a {name}: write a map such as {form}");
+				continue;
+			}
+
+			if (ReadStateMap(kind, name, map, form, keys) is { } action)
+			{
+				actions.Add(action);
+			}
+		}
+	}
+
+	private ActionDraft? ReadStateMap(ActionKind kind, string name, Node map, string form, string[] keys)
+	{
+		Node? at = null;
+		var state = new StateDraft();
+		var valid = true;
+		foreach (var (key, child) in Entries(map))
+		{
+			switch ((kind, key))
+			{
+				case (_, "at"):
+					at = child;
+					break;
+				case (_, "as") when kind is ActionKind.Badge or ActionKind.Count:
+					state.Role = ReadRole(child, $"the {name}");
+					valid &= state.Role is not null;
+					break;
+				case (ActionKind.Badge, "text"):
+					state.Text = Scalar(child.Value) is { Length: > 0 } text ? text : null;
+					if (state.Text is null)
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a badge's text: write a short text, such as timeout");
+						valid = false;
+					}
+
+					break;
+				case (ActionKind.Count, "from"):
+					state.From = CountNumber(child);
+					valid &= state.From is not null;
+					break;
+				case (ActionKind.Count, "to"):
+					state.To = CountNumber(child);
+					valid &= state.To is not null;
+					break;
+				case (ActionKind.Count, "unit"):
+					state.Unit = Scalar(child.Value);
+					if (state.Unit is null)
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a unit: write the text after the number, such as ms");
+						valid = false;
+					}
+
+					break;
+				case (ActionKind.Fill, "value"):
+					valid &= ReadFillValue(child, state);
+					break;
+				default:
+					Report(
+						AnimationProblemCode.InvalidValue,
+						child,
+						$"'{key}' is not a key of {name}: write a map such as {form}",
+						Suggestions.Closest(key, keys),
+						onKey: true);
+					valid = false;
+					break;
+			}
+		}
+
+		var missing = kind switch
+		{
+			ActionKind.Badge when state.Text is null && valid => "text",
+			ActionKind.Count when state.To is null && valid => "to",
+			ActionKind.Fill when state.Filled is null && valid => "value",
+			_ => null,
+		};
+		if (missing is not null)
+		{
+			Report(AnimationProblemCode.InvalidValue, map, $"the {name} has no {missing}: write a map such as {form}");
+			return null;
+		}
+
+		if (at is not { } atNode)
+		{
+			Report(AnimationProblemCode.InvalidValue, map, $"the {name} has no at: write at: and the node it is on, such as {form}");
+			return null;
+		}
+
+		if (!valid)
+		{
+			return null;
+		}
+
+		var targets = ReadTargets(atNode, name, kind);
+		return targets.Count > 0 ? new ActionDraft(kind, map, targets, state) : null;
+	}
+
+	/// <summary>A <c>fill</c>'s value: <c>6/8</c>, or a number of filled slots of the meter's slots.</summary>
+	private bool ReadFillValue(Node node, StateDraft state)
+	{
+		if (Scalar(node.Value) is { } text)
+		{
+			if (AnimationGrammar.TryMeter(text, out var filled, out var slots) && slots is >= 1 and <= MaxMeterSlots && filled <= slots)
+			{
+				state.Filled = filled;
+				state.Slots = slots;
+				return true;
+			}
+
+			if (Number(node.Value) is { } number && number >= 0 && number <= MaxMeterSlots && number == Math.Floor(number))
+			{
+				state.Filled = (int)number;
+				return true;
+			}
+		}
+
+		Report(
+			AnimationProblemCode.InvalidValue,
+			node,
+			$"{Describe(node.Value)} is not a fill: write the filled slots and the slots, such as 6/8, with 1 to {MaxMeterSlots} slots, or the filled slots alone, such as 6");
+		return false;
 	}
 
 	/// <summary>
@@ -469,6 +672,10 @@ internal sealed partial class AnimationReader
 		{
 			ActionKind.Travel => AnimationProperty.Travel,
 			ActionKind.Flow => AnimationProperty.Dash,
+			ActionKind.Mark => AnimationProperty.Role,
+			ActionKind.Badge => AnimationProperty.Badge,
+			ActionKind.Count => AnimationProperty.Count,
+			ActionKind.Fill => AnimationProperty.Meter,
 			_ => (AnimationProperty?)null,
 		};
 		var targets = new List<TargetDraft>();
@@ -576,6 +783,7 @@ internal sealed partial class AnimationReader
 
 		var builders = new List<TrackBuilder>();
 		var merged = new Dictionary<(string, AnimationProperty), TrackBuilder>();
+		var memory = new Dictionary<string, StateMemory>(StringComparer.Ordinal);
 		var marks = new List<Node>();
 		for (var i = 0; i < steps.Count; i++)
 		{
@@ -646,6 +854,43 @@ internal sealed partial class AnimationReader
 						case ActionKind.Travel:
 							builders.Add(TravelBuilder(target, action.Node, begin, duration, dot: true));
 							break;
+						case ActionKind.Mark:
+							State(target, AnimationProperty.Role, action.Node, begin)
+								.Set(begin, action.State!.Clear ? None : MermaidValue.FromString(RoleNames[(int)action.State.Role!.Value]), null);
+							break;
+						case ActionKind.Badge:
+							State(target, AnimationProperty.Badge, action.Node, begin).Set(begin, BadgeValue(action.State!.Text!, action.State.Role), null);
+							break;
+						case ActionKind.Count:
+							var counted = Memory(target.Target);
+							var from = action.State!.From ?? counted.Count ?? 0;
+							var to = action.State.To!.Value;
+							var unit = action.State.Unit ?? counted.Unit;
+							var counter = State(target, AnimationProperty.Count, action.Node, begin);
+							counter.Set(begin, CountValue(from, unit, action.State.Role), null);
+							counter.Key(half, CountValue(to, unit, action.State.Role), "ease-out");
+							(counted.Count, counted.Unit) = (to, unit);
+							break;
+						case ActionKind.Fill:
+							var metered = Memory(target.Target);
+							var slots = action.State!.Slots ?? metered.Slots ?? DefaultSlots;
+							var filled = Math.Min(action.State.Filled!.Value, slots);
+							var meter = State(target, AnimationProperty.Meter, action.Node, begin);
+							meter.Set(begin, MeterValue(metered.Slots == slots ? metered.Filled ?? 0 : 0, slots), null);
+							meter.Key(half, MeterValue(filled, slots), "ease-out");
+							(metered.Filled, metered.Slots) = (filled, slots);
+							break;
+						case ActionKind.Clear:
+							foreach (var property in (AnimationProperty[])[AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter])
+							{
+								if (merged.TryGetValue((target.Target, property), out var cleared) && cleared.Keys.Count > 0)
+								{
+									cleared.Set(begin, None, null);
+								}
+							}
+
+							memory.Remove(target.Target);
+							break;
 						default:
 							var flow = Merged(target, AnimationProperty.Dash, action.Node);
 							if (flow.Keys.Count > 0 || total <= begin)
@@ -665,6 +910,28 @@ internal sealed partial class AnimationReader
 		}
 
 		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks);
+
+		// A state track starts at none, so the state shows from its step and not from the start.
+		TrackBuilder State(TargetDraft target, AnimationProperty property, Node origin, TimeSpan begin)
+		{
+			var builder = Merged(target, property, origin);
+			if (builder.Keys.Count == 0 && begin > TimeSpan.Zero)
+			{
+				builder.Key(TimeSpan.Zero, None, null);
+			}
+
+			return builder;
+		}
+
+		StateMemory Memory(string target)
+		{
+			if (!memory.TryGetValue(target, out var remembered))
+			{
+				memory[target] = remembered = new StateMemory();
+			}
+
+			return remembered;
+		}
 
 		TrackBuilder Merged(TargetDraft target, AnimationProperty property, Node origin)
 		{
@@ -737,7 +1004,7 @@ internal sealed partial class AnimationReader
 			return text;
 		}
 
-		if (step.Actions.Count == 0 || step.Actions[0].Kind is ActionKind.Hide or ActionKind.Flow)
+		if (step.Actions.Count == 0 || step.Actions[0].Kind is ActionKind.Hide or ActionKind.Flow or ActionKind.Clear)
 		{
 			return StepLabel(number);
 		}
@@ -801,6 +1068,38 @@ internal sealed partial class AnimationReader
 
 	private static MermaidValue Time(TimeSpan time) => MermaidValue.FromString(AnimationGrammar.ExactSeconds(time));
 
+	private static MermaidValue None => MermaidValue.FromString("none");
+
+	private static MermaidValue BadgeValue(string text, AnimationRole? role)
+	{
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["text"] = MermaidValue.FromString(text) };
+		if (role is { } named)
+		{
+			entries["as"] = MermaidValue.FromString(RoleNames[(int)named]);
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	private static MermaidValue CountValue(double value, string unit, AnimationRole? role)
+	{
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["value"] = MermaidValue.FromNumber(value) };
+		if (unit.Length > 0)
+		{
+			entries["unit"] = MermaidValue.FromString(unit);
+		}
+
+		if (role is { } named)
+		{
+			entries["as"] = MermaidValue.FromString(RoleNames[(int)named]);
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	private static MermaidValue MeterValue(int filled, int slots) =>
+		MermaidValue.FromString(filled.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + slots.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
 	private static TimeSpan Half(TimeSpan duration) => TimeSpan.FromTicks(duration.Ticks / 2);
 
 	private static TimeSpan Quarter(TimeSpan duration) => TimeSpan.FromTicks(duration.Ticks / 4);
@@ -826,8 +1125,41 @@ internal sealed partial class AnimationReader
 
 	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);
 
-	/// <summary>An action of a step, with at least one target.</summary>
-	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets);
+	/// <summary>An action of a step, with at least one target, and the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c> sets.</summary>
+	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets, StateDraft? State = null);
+
+	/// <summary>What a state action sets, by its keys.</summary>
+	private sealed class StateDraft
+	{
+		public AnimationRole? Role { get; set; }
+
+		/// <summary>A <c>mark</c> of <c>clear</c>.</summary>
+		public bool Clear { get; set; }
+
+		public string? Text { get; set; }
+
+		public double? From { get; set; }
+
+		public double? To { get; set; }
+
+		public string? Unit { get; set; }
+
+		public int? Filled { get; set; }
+
+		public int? Slots { get; set; }
+	}
+
+	/// <summary>The last value the steps gave a target's count and meter, which the next <c>count</c> and <c>fill</c> start from.</summary>
+	private sealed class StateMemory
+	{
+		public double? Count { get; set; }
+
+		public string Unit { get; set; } = "";
+
+		public int? Filled { get; set; }
+
+		public int? Slots { get; set; }
+	}
 
 	/// <summary>
 	/// A target, as written or as the ids that name the same elements, with the elements it names that its action
@@ -857,6 +1189,17 @@ internal sealed partial class AnimationReader
 		public MermaidValue? Travel { get; set; }
 
 		public TimeSpan LastKey { get; private set; }
+
+		/// <summary>A key at <paramref name="at"/>, which replaces the last key when that is at the same time.</summary>
+		public void Set(TimeSpan at, MermaidValue value, string? ease)
+		{
+			if (Keys.Count > 0 && LastKey == at)
+			{
+				Keys.RemoveAt(Keys.Count - 1);
+			}
+
+			Key(at, value, ease);
+		}
 
 		public void Key(TimeSpan at, MermaidValue value, string? ease)
 		{

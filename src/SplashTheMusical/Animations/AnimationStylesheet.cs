@@ -174,12 +174,14 @@ internal sealed class AnimationStylesheet
 	/// gives what the renderer draws of each element.
 	/// </summary>
 	/// <param name="autoplay">Whether the animations play on load, as <see cref="AnimationOptions.Autoplay"/> asks.</param>
+	/// <param name="states">The lowering of the state tracks <paramref name="animation"/> holds, whose overlays get classes after the scope's elements.</param>
 	public static AnimationStylesheet? Build(
 		DiagramAnimation animation,
 		AnimationScope scope,
 		Func<AnimationElement, AnimationTarget> targets,
 		string svgId,
-		bool autoplay)
+		bool autoplay,
+		AnimationStates? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(scope);
@@ -190,18 +192,19 @@ internal sealed class AnimationStylesheet
 			return null;
 		}
 
-		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope));
-		sheet.AddElements(animation, scope, targets, autoplay);
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, states));
+		sheet.AddElements(animation, scope, targets, autoplay, states);
 		return sheet;
 	}
 
-	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay)
+	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay, AnimationStates? states)
 	{
 		var timing = Timing(autoplay, animation.Loop);
 		var index = 0;
-		foreach (var scoped in scope.Elements)
+		var elements = scope.Elements.Select(e => e.Element)
+			.Concat((states?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)));
+		foreach (var element in elements)
 		{
-			var element = scoped.Element;
 			var tracks = animation.Tracks.Where(t => t.Elements.Contains(element)).ToList();
 			if (tracks.Count == 0)
 			{
@@ -497,7 +500,7 @@ internal sealed class AnimationStylesheet
 	}
 
 	/// <summary>The JSON of the <c>metadata</c> element, whose members equal the manifest's of the same names.</summary>
-	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope)
+	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope, AnimationStates? states)
 	{
 		var json = new StringBuilder();
 		json.Append("{\"version\":1,\"duration\":").Append(JsNumber.ToString(Seconds(animation.Duration)))
@@ -551,6 +554,20 @@ internal sealed class AnimationStylesheet
 			String(json, element.Element.Id);
 			json.Append(':');
 			String(json, Label(element, scope));
+		}
+
+		foreach (var overlay in states?.Overlays ?? [])
+		{
+			if (!named.Remove(overlay.Id))
+			{
+				continue;
+			}
+
+			json.Append(first ? "" : ",");
+			first = false;
+			String(json, overlay.Id);
+			json.Append(':');
+			String(json, LayeredDocument.StateName(scope, overlay));
 		}
 
 		return json.Append("}}").ToString();

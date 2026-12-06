@@ -107,6 +107,42 @@
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
           "$ref": "#/$defs/targets"
         },
+        "mark": {
+          "description": "Gives each target a role until a clear or another mark: a ring and the role's glyph around a node or participant, or the role's colour on an edge or a message. clear removes the mark.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/role" },
+              { "const": "clear" }
+            ]
+          }
+        },
+        "badge": {
+          "description": "Pins a short text above the target nodes or participants until a clear or another badge.",
+          "oneOf": [
+            { "$ref": "#/$defs/badgeAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/badgeAction" }, "minItems": 1 }
+          ]
+        },
+        "count": {
+          "description": "Rolls a number below the target nodes or participants to `to`, through the values between, from `from`, else its last count, else 0.",
+          "oneOf": [
+            { "$ref": "#/$defs/countAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/countAction" }, "minItems": 1 }
+          ]
+        },
+        "fill": {
+          "description": "Fills or drains a meter of slots below the target nodes or participants, one slot at a time. Its last quarter warns.",
+          "oneOf": [
+            { "$ref": "#/$defs/fillAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/fillAction" }, "minItems": 1 }
+          ]
+        },
+        "clear": {
+          "description": "Removes the targets' mark, badge, count and meter.",
+          "$ref": "#/$defs/targets"
+        },
         "label": {
           "description": "The step's caption.",
           "type": "string"
@@ -122,8 +158,59 @@
         { "required": ["hide"] },
         { "required": ["highlight"] },
         { "required": ["travel"] },
-        { "required": ["flow"] }
+        { "required": ["flow"] },
+        { "required": ["mark"] },
+        { "required": ["badge"] },
+        { "required": ["count"] },
+        { "required": ["fill"] },
+        { "required": ["clear"] }
       ]
+    },
+    "role": {
+      "description": "ok, drawn with a check, fail with a cross, warn with an exclamation mark, or info with an i, each in its colour from the theme and the look.",
+      "enum": ["ok", "fail", "warn", "info"]
+    },
+    "badgeAction": {
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/targets" },
+        "text": { "type": ["string", "number"] },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["at", "text"],
+      "additionalProperties": false
+    },
+    "countAction": {
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/targets" },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "unit": { "type": "string" },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["at", "to"],
+      "additionalProperties": false
+    },
+    "fillAction": {
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/targets" },
+        "value": {
+          "description": "The filled slots and the slots, such as 6/8, or the filled slots alone, of the meter's slots or of 8.",
+          "oneOf": [
+            { "$ref": "#/$defs/meter" },
+            { "type": "integer", "minimum": 0, "maximum": 64 }
+          ]
+        }
+      },
+      "required": ["at", "value"],
+      "additionalProperties": false
+    },
+    "meter": {
+      "description": "The filled slots and the slots, from 1 to 64.",
+      "type": "string",
+      "pattern": "^ *[0-9]+ */ *[0-9]+ *$"
     },
     "track": {
       "description": "A target and one property, with keyframes or, for travel, a span.",
@@ -142,7 +229,11 @@
         "stroke": { "$ref": "#/$defs/paintKeys" },
         "stroke-width": { "$ref": "#/$defs/strokeWidthKeys" },
         "dash": { "$ref": "#/$defs/dashKeys" },
-        "travel": { "$ref": "#/$defs/travel" }
+        "travel": { "$ref": "#/$defs/travel" },
+        "role": { "$ref": "#/$defs/roleKeys" },
+        "badge": { "$ref": "#/$defs/badgeKeys" },
+        "count": { "$ref": "#/$defs/countKeys" },
+        "meter": { "$ref": "#/$defs/meterKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -154,8 +245,85 @@
         { "required": ["stroke"] },
         { "required": ["stroke-width"] },
         { "required": ["dash"] },
-        { "required": ["travel"] }
+        { "required": ["travel"] },
+        { "required": ["role"] },
+        { "required": ["badge"] },
+        { "required": ["count"] },
+        { "required": ["meter"] }
       ]
+    },
+    "roleKeys": {
+      "description": "Each key holds from just after its time: none draws no role.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "oneOf": [{ "$ref": "#/$defs/role" }, { "const": "none" }] }
+        }
+      }
+    },
+    "badgeKeys": {
+      "description": "Each key holds from just after its time: none draws no badge.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "const": "none" },
+              { "type": ["string", "number"] },
+              {
+                "type": "object",
+                "properties": {
+                  "text": { "type": ["string", "number"] },
+                  "as": { "$ref": "#/$defs/role" }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "countKeys": {
+      "description": "Each key holds from just after its time. Between two numbers the count rolls through up to 10 values between, each from just after an equal share of the span, with the later key's ease. none draws no count.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "const": "none" },
+              { "type": "number" },
+              {
+                "type": "object",
+                "properties": {
+                  "value": { "type": "number" },
+                  "unit": { "type": "string" },
+                  "as": { "$ref": "#/$defs/role" }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "meterKeys": {
+      "description": "Each key holds from just after its time. Between two meters of the same slots it fills or drains one slot at a time, with the later key's ease. none draws no meter.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "oneOf": [{ "$ref": "#/$defs/meter" }, { "const": "none" }] }
+        }
+      }
     },
     "opacityKeys": {
       "type": "array",

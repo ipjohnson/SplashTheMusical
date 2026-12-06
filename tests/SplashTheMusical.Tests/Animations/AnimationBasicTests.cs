@@ -603,6 +603,72 @@ public class AnimationBasicTests
 		Verify(() => Lines(dagre).SequenceEqual(Lines(elk)) && dagre.Steps.SequenceEqual(elk.Steps));
 	}
 
+	[Test]
+	public void StateActionsHoldFromTheirStepAndCountsAndFillsRollToTheMiddle()
+	{
+		var animation = Animate(
+			"""
+			steps:
+			  - count: { at: Check, from: 38, to: 1200, unit: ms, as: warn }
+			    fill: { at: Done, value: 6/8 }
+			  - mark: { Check: fail, e1: fail }
+			    badge: { at: Check, text: timeout, as: fail }
+			    count: { at: Check, to: 5000 }
+			  - clear: [Check]
+			    mark: { Check: ok }
+			    fill: { at: Done, value: 2 }
+			""",
+			Flowchart);
+
+		Steps(animation, "0-1 Check", "1-2 Check", "2-3 Step 3");
+		Tracks(
+			animation,
+			"B Count 0s=38ms:warn, 0.5s=1200ms:warn/ease-out, 1s=1200ms, 1.5s=5000ms/ease-out, 2s=none",
+			"D Meter 0s=0/8, 0.5s=6/8/ease-out, 2s=6/8, 2.5s=2/8/ease-out",
+			"B role 0s=none, 1s=fail, 2s=ok",
+			"e1 role 0s=none, 1s=fail",
+			"B Badge 0s=none, 1s=timeout:fail, 2s=none");
+		Verify(() => animation.Problems.Count == 0);
+	}
+
+	[Test]
+	public void AFillOfSlotsAloneKeepsTheMetersSlotsOrTakesEight()
+	{
+		var animation = Animate("steps:\n  - fill: { at: Done, value: 3 }\n  - fill: { at: Done, value: 2/4 }\n  - fill: { at: Done, value: 9 }", Flowchart);
+
+		Tracks(animation, "D Meter 0s=0/8, 0.5s=3/8/ease-out, 1s=0/4, 1.5s=2/4/ease-out, 2s=2/4, 2.5s=4/4/ease-out");
+	}
+
+	[Test]
+	public void StateActionsExpandToTracksThatReadBackTheSame()
+	{
+		var source = Source("steps:\n  - mark: { Start -> Check: ok }\n    badge: [{ at: Start, text: hi }, { at: C, text: \"#2\", as: info }]\n  - count: { at: S, to: 2.5, unit: \"%\" }", Flowchart.Replace("C --> D", "C --> D\n  S", StringComparison.Ordinal));
+		var expanded = Mermaid.Default.ExpandAnimation(source);
+		var parsed = Mermaid.Default.Parse(source).Animation!;
+		var reread = Mermaid.Default.Parse(expanded).Animation!;
+
+		Verify(() => parsed.Problems.Count == 0 && reread.Problems.Count == 0, $"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
+		Verify(() => Lines(reread).SequenceEqual(Lines(parsed)), $"{expanded}");
+		Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded);
+	}
+
+	[Test]
+	[Arguments("mark: { A: bad }", "'bad' is not a role of mark: write ok, fail, warn or info")]
+	[Arguments("mark: { one: ok }", "mark does not apply to subgraph 'one'")]
+	[Arguments("badge: { at: e1, text: x }", "badge does not apply to edge 'e1'")]
+	[Arguments("badge: { at: A }", "the badge has no text")]
+	[Arguments("count: { at: A, from: 1 }", "the count has no to")]
+	[Arguments("fill: { at: A, value: 9/8 }", "'9/8' is not a fill")]
+	[Arguments("fill: { value: 1/8 }", "the fill has no at")]
+	[Arguments("count: { at: A, to: 1, size: 2 }", "'size' is not a key of count")]
+	public void AStateActionWithAMistakeIsAProblemAndLeftOut(string action, string message)
+	{
+		var animation = Animate($"steps:\n  - {action}\n  - show: [A]", "flowchart LR\n  subgraph one\n    A e1@--> B\n  end");
+
+		Verify(() => animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Steps.Count >= 1);
+	}
+
 	internal static string Fixture(string name) =>
 		File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Animation", name));
 
@@ -703,6 +769,7 @@ public class AnimationBasicTests
 		AnimationProperty.Scale => "scale",
 		AnimationProperty.Dash => "dash",
 		AnimationProperty.Stroke => "stroke",
+		AnimationProperty.Role => "role",
 		_ => property.ToString(),
 	};
 
@@ -711,6 +778,11 @@ public class AnimationBasicTests
 		AnimationNumber number => S(number.Value),
 		AnimationColor color => color.Value,
 		AnimationDash dash => $"[{string.Join(' ', dash.Pattern.Select(S))}]@{S(dash.Offset)}",
+		AnimationNone => "none",
+		AnimationRoleValue role => role.Role.ToString().ToLowerInvariant(),
+		AnimationBadge badge => badge.Text + (badge.Role is { } r ? ":" + r.ToString().ToLowerInvariant() : ""),
+		AnimationCount count => S(count.Value) + count.Unit + (count.Role is { } r ? ":" + r.ToString().ToLowerInvariant() : ""),
+		AnimationMeter meter => $"{meter.Value}/{meter.Slots}",
 		_ => value.ToString(),
 	};
 
