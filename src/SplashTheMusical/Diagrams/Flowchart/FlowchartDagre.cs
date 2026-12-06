@@ -863,9 +863,46 @@ internal sealed class FlowchartDagre
 		"roundedWithTitle" => RoundedWithTitle(node),
 		"divider" => UntitledCluster(node, "divider"),
 		"noteGroup" => UntitledCluster(node, "noteGroup"),
+		"flowGroup" => FlowGroup(node),
 		"usecaseSystemBoundary" => UsecaseBoundary(node),
 		_ => RectCluster(node),
 	};
+
+	/// <summary>
+	/// <c>insertCluster</c>'s <c>flowGroup</c>, an agentflow <c>flow</c>, through <c>createContainerGroup</c>: a frame with
+	/// rounded corners, at least as wide as its title and the padding, with the title at its top. A flow without a title
+	/// measures none.
+	/// </summary>
+	private FlowchartClusterDrawing FlowGroup(FlowNode node)
+	{
+		var label = string.IsNullOrWhiteSpace(node.Label) ? FlowchartLabelBox.Empty(_measure.NodeHtmlLabels) : _measure.ClusterLabel(node);
+		var narrow = node.Width <= label.Width + node.Padding;
+		var width = narrow ? label.Width + node.Padding : node.Width;
+		node.Diff = narrow ? ((width - node.Width) / 2) - node.Padding : -node.Padding;
+		var height = node.Height;
+		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
+		var cluster = new FlowchartClusterDrawing
+		{
+			Id = node.Id,
+			DomId = node.Id,
+			Shape = "flowGroup",
+			Classes = ("cluster flow-cluster " + node.Classes).TrimEnd(),
+			X = node.X - (width / 2),
+			Y = node.Y - (height / 2),
+			Width = width,
+			Height = height,
+			Label = label,
+			NodeStyles = nodeStyles,
+			LabelStyles = labelStyles,
+			ColorId = ColorId(node),
+			LabelX = node.X - (label.Width / 2),
+			LabelY = node.Y - (node.Height / 2) + _titleTopMargin,
+		};
+		node.Width = width;
+		node.Height = height;
+		node.IsFrame = true;
+		return cluster;
+	}
 
 	/// <summary>
 	/// <c>insertCluster</c>'s <c>usecaseSystemBoundary</c> with <c>getUsecaseSystemBoundaryGeometry</c>: a frame at least

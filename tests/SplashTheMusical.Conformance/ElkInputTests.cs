@@ -4,7 +4,7 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// The ELK input against mermaid.js: the graph <see cref="Diagrams.Flowchart.FlowchartElk"/> builds for each
-/// flowchart, state, class, ER, requirement and usecase case against the input lines of its <c>.elk.txt</c> recording, as
+/// flowchart, state, class, ER, requirement, agentflow and usecase case against the input lines of its <c>.elk.txt</c> recording, as
 /// <see cref="ElkInputComparer"/> compares them. The cases that still differ are listed in
 /// <c>Fixtures/elk-inputs.txt</c> under the issue that tracks them. When <c>STM_DIFF_FILE</c> is set, every difference
 /// of every case is written to that file.
@@ -22,6 +22,7 @@ public class ElkInputTests
 		["class"] = 0.95,
 		["er"] = 0.95,
 		["requirement"] = 0.95,
+		["agentflow"] = 0.95,
 		["usecase"] = 0.95,
 	};
 
@@ -58,7 +59,7 @@ public class ElkInputTests
 			}
 		}
 
-		var stale = same.Concat(listed.Keys.Select(name => name + " is not a case with an ELK recording of the five types"));
+		var stale = same.Concat(listed.Keys.Select(name => name + " is not a case with an ELK recording of the compared types"));
 		Verify(!unlisted.Any(), $"{string.Join("\n", unlisted)}");
 		Verify(!stale.Any(), $"{string.Join("\n", stale)}");
 	}
