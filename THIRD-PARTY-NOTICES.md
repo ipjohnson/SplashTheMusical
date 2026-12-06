@@ -461,6 +461,9 @@ and the rules of `ishikawaStyles.ts`.
 `src/SplashTheMusical/Diagrams/Wardley` ports `packages/parser/src/language/wardley`: the grammar of `wardley.langium`
 and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
 `WardleyBuilder` of `wardleyBuilder.ts`.
+`src/SplashTheMusical/Diagrams/Git` ports `packages/parser/src/language/gitGraph`: the grammar of `gitGraph.langium` and
+`reference.langium` and its token builder, and `populate` of `packages/mermaid/src/diagrams/git/gitGraphParser.ts` and
+the actions of `gitGraphAst.ts`.
 
 ```
 The MIT License (MIT)
