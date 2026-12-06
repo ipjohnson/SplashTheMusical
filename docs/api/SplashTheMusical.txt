@@ -331,6 +331,7 @@ public sealed record AnimationTrack : IEquatable<AnimationTrack>
   public AnimationProperty Property { get; init; }
   public AnimationTravel? Travel { get; init; }
   public IReadOnlyList<AnimationElement> Elements { get; init; }
+  public IReadOnlyList<AnimationElement> Reversed { get; init; }
   public IReadOnlyList<AnimationKeyframe> Keyframes { get; init; }
   public TimeSpan Begin { get; init; }
   public TimeSpan End { get; init; }

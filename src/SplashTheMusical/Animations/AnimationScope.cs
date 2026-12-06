@@ -23,8 +23,32 @@ internal sealed record ScopeElement(
 	IReadOnlyList<string> Classes);
 
 /// <summary>
-/// The elements of one diagram that an animation's targets name: a source id, <c>class:&lt;name&gt;</c>, <c>nodes</c>,
-/// <c>edges</c>, <c>msg:&lt;n&gt;</c> and <c>A--&gt;B</c>.
+/// One hop of a route: the links from <paramref name="From"/> to <paramref name="To"/>, or, as a
+/// <paramref name="Reply"/>, the links from <paramref name="To"/> to <paramref name="From"/> travelled backwards.
+/// </summary>
+/// <param name="Text">The <c>|text|</c> the hop's links have, or <c>null</c> when the hop names every link.</param>
+internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyList<ScopeElement> Links, bool Reply, string? Text)
+{
+	/// <summary>
+	/// The target that names the hop's links in its direction: the id of its one link when it runs forwards, or the hop
+	/// with its ends' ids.
+	/// </summary>
+	public string Target => !Reply && Links is [var link] && (link.SourceId ?? (link.Element.Kind == AnimationElementKind.Message ? link.Element.Id : null)) is { } id
+		? id
+		: $"{From.SourceId}-->{To.SourceId}" + (Text is null ? "" : $" |{Text}|");
+}
+
+/// <summary>A route's hops, in order, and the <c>"text"</c> written at its end, or <c>null</c>.</summary>
+internal sealed record ScopeRoute(IReadOnlyList<ScopeHop> Hops, string? Text)
+{
+	public ScopeElement First => Hops[0].From;
+
+	public ScopeElement Last => Hops[^1].To;
+}
+
+/// <summary>
+/// The elements of one diagram that an animation's targets name: a source id or a label, <c>class:&lt;name&gt;</c>,
+/// <c>nodes</c>, <c>edges</c>, <c>msg:&lt;n&gt;</c> and routes such as <c>A -&gt; B -&gt; C</c>.
 /// </summary>
 internal sealed class AnimationScope
 {
@@ -161,9 +185,10 @@ internal sealed class AnimationScope
 
 	/// <summary>
 	/// Adds the elements <paramref name="target"/> names to <paramref name="elements"/>, or returns a message that says
-	/// why it names none.
+	/// why it names none. A route adds each link once, in the direction of its first hop, and adds the links its hops
+	/// name as replies to <paramref name="replies"/> too.
 	/// </summary>
-	public string? Resolve(string target, List<ScopeElement> elements, out string? suggestion)
+	public string? Resolve(string target, List<ScopeElement> elements, out string? suggestion, List<ScopeElement>? replies = null)
 	{
 		suggestion = null;
 		if (!Animated)
@@ -213,29 +238,337 @@ internal sealed class AnimationScope
 			return $"'{target}' names no message: write msg:<n> with n from 1 to {_messages}";
 		}
 
-		var arrow = target.IndexOf("-->", StringComparison.Ordinal);
-		if (arrow > 0)
+		if (IsRoute(target))
 		{
-			var from = target[..arrow].Trim();
-			var to = target[(arrow + 3)..].Trim();
-			AddWhere(elements, e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == from && e.To == to);
-			return elements.Count > 0 ? null : $"no edge of the {TypeName} goes from '{from}' to '{to}': write A-->B with the ids of an edge's ends";
+			var message = Route(target, out var route, out suggestion);
+			if (route is null)
+			{
+				return message;
+			}
+
+			var named = new HashSet<AnimationElement>();
+			foreach (var hop in route.Hops)
+			{
+				foreach (var link in hop.Links)
+				{
+					if (named.Add(link.Element))
+					{
+						elements.Add(link);
+						if (hop.Reply)
+						{
+							replies?.Add(link);
+						}
+					}
+				}
+			}
+
+			return null;
 		}
 
-		if (_bySourceId.TryGetValue(target, out var element))
+		var plain = target.Trim();
+		if (_bySourceId.TryGetValue(plain, out var element))
 		{
 			elements.Add(element);
 			return null;
 		}
 
-		suggestion = Suggestions.Closest(target, SourceIds);
+		var labelled = _elements.Where(e => Labelled(e, plain)).ToList();
+		if (labelled.Count == 1)
+		{
+			elements.Add(labelled[0]);
+			return null;
+		}
+
+		if (labelled.Count > 1)
+		{
+			return Ambiguous(plain, labelled);
+		}
+
+		suggestion = Suggestions.Closest(plain, Names);
 		return Sequence
-			? $"'{target}' names no participant: write a participant's id, msg:<n>, nodes, edges or A-->B"
-			: $"'{target}' names no node, subgraph or edge of the {TypeName}: write an id the source gives, class:<name>, nodes, edges or A-->B";
+			? $"'{plain}' names no participant or message: write a participant's id or label, a message's text, msg:<n>, nodes, edges or a route such as A -> B. {Has()}"
+			: $"'{plain}' names no node, subgraph or edge of the {TypeName}: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. {Has()}";
 	}
 
 	/// <summary>The element of a source id, for a mark's <c>from</c> and <c>to</c>.</summary>
 	public ScopeElement? Find(string sourceId) => _bySourceId.GetValueOrDefault(sourceId);
+
+	/// <summary>Whether <paramref name="target"/> names an element by its label, not by an id or another form.</summary>
+	public bool NamesByLabel(string target) =>
+		target is not ("nodes" or "edges")
+		&& !target.StartsWith("class:", StringComparison.Ordinal)
+		&& !target.StartsWith("msg:", StringComparison.Ordinal)
+		&& !IsRoute(target)
+		&& !_bySourceId.ContainsKey(target.Trim());
+
+	/// <summary>Whether <paramref name="target"/> is a route, a name, an arrow <c>-&gt;</c> or <c>--&gt;</c>, and a name, and so on.</summary>
+	public static bool IsRoute(string target) => target.Contains("->", StringComparison.Ordinal);
+
+	/// <summary>
+	/// The node, group or participant <paramref name="name"/> names: the one with that id, else the one with that label.
+	/// Returns <c>null</c> with a message that says why it names none.
+	/// </summary>
+	public ScopeElement? End(string name, out string? message, out string? suggestion)
+	{
+		message = null;
+		suggestion = null;
+		if (!Animated)
+		{
+			message = $"the {TypeName} diagram has no animation targets yet";
+			return null;
+		}
+
+		name = name.Trim();
+		if (_bySourceId.TryGetValue(name, out var element) && IsEnd(element))
+		{
+			return element;
+		}
+
+		var labelled = _elements.Where(e => IsEnd(e) && Labelled(e, name)).ToList();
+		if (labelled.Count == 1)
+		{
+			return labelled[0];
+		}
+
+		if (labelled.Count > 1)
+		{
+			message = Ambiguous(name, labelled);
+			return null;
+		}
+
+		var ends = _elements.Where(IsEnd).ToList();
+		suggestion = Suggestions.Closest(name, ends.Select(e => e.SourceId!).Concat(ends.Select(e => e.Label)).Where(n => n.Length > 0));
+		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.Select(e => e.SourceId!))}";
+		return null;
+	}
+
+	/// <summary>
+	/// The route <paramref name="target"/> writes, or <c>null</c> with a message that says why it names none: names
+	/// joined by <c>-&gt;</c> or <c>--&gt;</c>, each hop's end name with an optional <c>|text|</c> before or after it,
+	/// and an optional <c>"text"</c> at the end.
+	/// </summary>
+	public string? Route(string target, out ScopeRoute? route, out string? suggestion)
+	{
+		route = null;
+		suggestion = null;
+		if (!Animated)
+		{
+			return $"the {TypeName} diagram has no animation targets yet";
+		}
+
+		var rest = target.AsSpan().Trim();
+		string? text = null;
+		if (rest.Length > 1 && rest[^1] == '"')
+		{
+			var open = rest[..^1].LastIndexOf('"');
+			if (open < 0 || rest[open..].Contains("->", StringComparison.Ordinal))
+			{
+				return $"the text of '{target}' has no opening quote: write it at the route's end, such as A -> B \"GET /orders\"";
+			}
+
+			text = rest[(open + 1)..^1].ToString();
+			rest = rest[..open].TrimEnd();
+		}
+
+		var parts = new List<string>();
+		var start = 0;
+		for (var i = 0; i < rest.Length; i++)
+		{
+			if (rest[i..].StartsWith("-->", StringComparison.Ordinal) || rest[i..].StartsWith("->", StringComparison.Ordinal))
+			{
+				parts.Add(rest[start..i].ToString());
+				i += rest[i + 1] == '-' ? 2 : 1;
+				start = i + 1;
+			}
+		}
+
+		parts.Add(rest[start..].ToString());
+		var hops = new List<ScopeHop>();
+		ScopeElement? from = null;
+		string? fromName = null;
+		for (var i = 0; i < parts.Count; i++)
+		{
+			var part = parts[i].AsSpan().Trim();
+			string? label = null;
+			if (i > 0 && (ReadText(ref part, atStart: true) ?? ReadText(ref part, atStart: false)) is { } read)
+			{
+				label = read;
+			}
+
+			if (part.Contains('|'))
+			{
+				return $"'{parts[i].Trim()}' is not a name of a route: write a hop's text once, between two |, such as A -> B |miss|";
+			}
+
+			if (part.IsEmpty)
+			{
+				return $"'{target}' has an arrow without a name {(i == 0 ? "before" : "after")} it: write a route such as A -> B -> C";
+			}
+
+			var name = part.ToString();
+			if (End(name, out var message, out suggestion) is not { } end)
+			{
+				return message;
+			}
+
+			if (from is not null && Hop(from, end, label, fromName!, name, out message) is { } hop)
+			{
+				hops.Add(hop);
+			}
+			else if (from is not null)
+			{
+				return message;
+			}
+
+			from = end;
+			fromName = name;
+		}
+
+		route = new ScopeRoute(hops, text);
+		return null;
+	}
+
+	/// <summary>
+	/// The links from <paramref name="from"/> to <paramref name="to"/> with the text <paramref name="text"/>, when it is
+	/// not <c>null</c>, or, when there are none, the links back from <paramref name="to"/> to <paramref name="from"/> as a
+	/// reply. Returns <c>null</c> with a message that names the links <paramref name="from"/> has.
+	/// </summary>
+	/// <param name="fromName">The name the route gives <paramref name="from"/>, for the message.</param>
+	public ScopeHop? Hop(ScopeElement from, ScopeElement to, string? text, string fromName, string toName, out string? message)
+	{
+		message = null;
+		var forward = Links(from, to);
+		var back = Links(to, from);
+		var forwardText = forward.Where(l => text is null || Labelled(l, text)).ToList();
+		if (forwardText.Count > 0)
+		{
+			return new ScopeHop(from, to, forwardText, false, text);
+		}
+
+		var backText = back.Where(l => text is null || Labelled(l, text)).ToList();
+		if (backText.Count > 0)
+		{
+			return new ScopeHop(from, to, backText, true, text);
+		}
+
+		if (forward.Count + back.Count > 0)
+		{
+			var texts = forward.Concat(back).Select(l => l.Label.Trim()).Distinct(StringComparer.Ordinal).Select(l => l.Length > 0 ? $"'{l}'" : "no text");
+			message = $"{fromName} has no {LinkWord} to {toName} with the text '{text}'. Its {LinkWord}s with {toName} have {List(texts)}";
+			return null;
+		}
+
+		var outgoing = _elements.Where(e => IsLink(e) && e.From == from.SourceId).Select(e => e.To!).Distinct(StringComparer.Ordinal).ToList();
+		var incoming = _elements.Where(e => IsLink(e) && e.To == from.SourceId).Select(e => e.From!).Distinct(StringComparer.Ordinal).ToList();
+		var has = (outgoing.Count, incoming.Count) switch
+		{
+			(0, 0) => $"{fromName} has no {LinkWord}s",
+			(_, 0) => $"{fromName} has {LinkWord}s to {List(outgoing)}",
+			(0, _) => $"{fromName} has {LinkWord}s from {List(incoming)}",
+			_ => $"{fromName} has {LinkWord}s to {List(outgoing)}, and from {List(incoming)}",
+		};
+		message = $"{fromName} has no {LinkWord} to {toName}. {has}";
+		return null;
+	}
+
+	/// <summary>The target that names <paramref name="element"/> alone where it can: its id, <c>msg:&lt;n&gt;</c>, or a hop with its text.</summary>
+	public string NameOf(ScopeElement element)
+	{
+		if (element.SourceId is { } id)
+		{
+			return id;
+		}
+
+		if (element.Element.Kind == AnimationElementKind.Message || element.From is null || element.To is null)
+		{
+			return element.Element.Id;
+		}
+
+		var hop = $"{element.From}-->{element.To}";
+		var parallel = _elements.Count(e => IsLink(e) && e.From == element.From && e.To == element.To);
+		return parallel > 1 && element.Label.Trim().Length > 0 && !element.Label.Contains('|') ? $"{hop} |{element.Label.Trim()}|" : hop;
+	}
+
+	/// <summary>Reads a <c>|text|</c> at the start or the end of <paramref name="part"/> and takes it off.</summary>
+	private static string? ReadText(ref ReadOnlySpan<char> part, bool atStart)
+	{
+		if (part.Length < 2 || part[atStart ? 0 : ^1] != '|')
+		{
+			return null;
+		}
+
+		string text;
+		if (atStart)
+		{
+			var close = part[1..].IndexOf('|') + 1;
+			if (close == 0)
+			{
+				return null;
+			}
+
+			text = part[1..close].Trim().ToString();
+			part = part[(close + 1)..].Trim();
+		}
+		else
+		{
+			var open = part[..^1].LastIndexOf('|');
+			if (open < 0)
+			{
+				return null;
+			}
+
+			text = part[(open + 1)..^1].Trim().ToString();
+			part = part[..open].Trim();
+		}
+
+		return text;
+	}
+
+	private List<ScopeElement> Links(ScopeElement from, ScopeElement to) =>
+		[.. _elements.Where(e => IsLink(e) && e.From == from.SourceId && e.To == to.SourceId)];
+
+	private string Ambiguous(string name, List<ScopeElement> labelled) =>
+		$"'{name}' is the label of {List(labelled.Select(NameOf))}: write one of these instead";
+
+	/// <summary>What the diagram has that a name can name, for a message.</summary>
+	private string Has()
+	{
+		var ends = _elements.Where(IsEnd).Select(e => e.SourceId!).ToList();
+		return ends.Count == 0 ? $"The {TypeName} has no {EndWord}s" : $"Its {EndWord}s are {List(ends)}";
+	}
+
+	/// <summary>Every id and label a plain name can be, for a suggestion.</summary>
+	private IEnumerable<string> Names => SourceIds.Concat(_elements.Select(e => e.Label.Trim()).Where(l => l.Length > 0));
+
+	private string EndWord => Sequence ? "participant" : "node";
+
+	private string LinkWord => Sequence ? "message" : "edge";
+
+	private static bool Labelled(ScopeElement element, string text) => element.Label.Trim() == text.Trim();
+
+	private static bool IsEnd(ScopeElement element) =>
+		element.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant;
+
+	private static bool IsLink(ScopeElement element) =>
+		element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && element.From is not null && element.To is not null;
+
+	/// <summary>"A, B and C", or the first eight and how many more.</summary>
+	private static string List(IEnumerable<string> names)
+	{
+		var all = names.Distinct(StringComparer.Ordinal).ToList();
+		var shown = all.Take(8).ToList();
+		if (all.Count > shown.Count)
+		{
+			return string.Join(", ", shown) + " and " + (all.Count - shown.Count).ToString(System.Globalization.CultureInfo.InvariantCulture) + " more";
+		}
+
+		return shown.Count switch
+		{
+			0 => "none",
+			1 => shown[0],
+			_ => string.Join(", ", shown[..^1]) + " and " + shown[^1],
+		};
+	}
 
 	private void Add(ScopeElement element)
 	{

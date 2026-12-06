@@ -353,6 +353,11 @@ internal sealed partial class LayeredDocument
 			json.WriteNumber("begin", Seconds(travel.Begin));
 			json.WriteNumber("dur", Seconds(travel.Duration));
 			Ease(json, travel.Ease);
+			if (track.Reversed.Any(e => e.Id == layer.Id))
+			{
+				json.WriteBoolean("reverse", true);
+			}
+
 			if (travel.Dot is { } dot)
 			{
 				json.WriteStartObject("dot");

@@ -243,7 +243,7 @@ internal sealed class AnimationStylesheet
 			var travels = 0;
 			foreach (var track in tracks.Where(t => t.Property == AnimationProperty.Travel))
 			{
-				AddTravel(element.Id, cls, travels++, track.Travel!, target, timing);
+				AddTravel(element.Id, cls, travels++, track.Travel!, track.Reversed.Contains(element), target, timing);
 			}
 
 			var transforms = tracks.Exists(t => t.Property is AnimationProperty.Translate or AnimationProperty.Scale);
@@ -279,9 +279,10 @@ internal sealed class AnimationStylesheet
 
 	/// <summary>
 	/// A travel's dot, which runs along the path with <c>offset-path</c> and shows only while it moves, and its
-	/// highlight, a copy of the path drawn up to the dot with <c>stroke-dashoffset</c> and kept until its end.
+	/// highlight, a copy of the path drawn up to the dot with <c>stroke-dashoffset</c> and kept until its end. A
+	/// <paramref name="reverse"/> travel runs from the path's end to its start, and its highlight is drawn from the end.
 	/// </summary>
-	private void AddTravel(string elementId, string cls, int index, AnimationTravel travel, AnimationTarget target, CssDeclaration?[] timing)
+	private void AddTravel(string elementId, string cls, int index, AnimationTravel travel, bool reverse, AnimationTarget target, CssDeclaration?[] timing)
 	{
 		if (target.Path is not { Length: > 0 } path || CssDeclaration.Animated("offset-path", $"path(\"{path}\")") is not { } offsetPath)
 		{
@@ -296,8 +297,8 @@ internal sealed class AnimationStylesheet
 		{
 			var position = Keyframes(
 			[
-				new(travel.Begin, [CssDeclaration.Animated("offset-distance", "0%")], "linear"),
-				new(end, [CssDeclaration.Animated("offset-distance", "100%")], ease),
+				new(travel.Begin, [CssDeclaration.Animated("offset-distance", reverse ? "100%" : "0%")], "linear"),
+				new(end, [CssDeclaration.Animated("offset-distance", reverse ? "0%" : "100%")], ease),
 			]);
 			var shown = Keyframes(Visibility(travel.Begin + Shown, end));
 			var name = $"{cls}-dot-{number}";
@@ -310,7 +311,7 @@ internal sealed class AnimationStylesheet
 		{
 			var reveal = Keyframes(
 			[
-				new(travel.Begin, [CssDeclaration.FromTheme("stroke-dashoffset", "1")], "linear"),
+				new(travel.Begin, [CssDeclaration.FromTheme("stroke-dashoffset", reverse ? "-1" : "1")], "linear"),
 				new(end, [CssDeclaration.FromTheme("stroke-dashoffset", "0")], ease),
 			]);
 			var shown = Keyframes(Visibility(travel.Begin + Shown, highlight.Until + Shown));

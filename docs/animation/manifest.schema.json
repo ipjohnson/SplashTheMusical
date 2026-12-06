@@ -276,6 +276,10 @@
         "begin": { "$ref": "#/$defs/seconds" },
         "dur": { "type": "number", "exclusiveMinimum": 0 },
         "ease": { "$ref": "#/$defs/ease" },
+        "reverse": {
+          "description": "The dot runs from the path's end to its start, and the highlight is drawn from the path's end up to the dot. Missing when the travel runs forwards.",
+          "const": true
+        },
         "dot": {
           "type": "object",
           "properties": {

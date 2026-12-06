@@ -26,6 +26,26 @@ public class AnimationBasicTests
 		  S-->>C: Hi
 		""";
 
+	/// <summary>A flowchart whose edges have no ids, two of them parallel.</summary>
+	internal const string Routes = """
+		flowchart LR
+		  Client --> Balancer --> API
+		  API -->|miss| Cache
+		  API -->|hit| Cache
+		  API --> db[(Orders DB)]
+		""";
+
+	private const string Orders = """
+		sequenceDiagram
+		  participant C as Client
+		  participant A as API
+		  participant D as DB
+		  C->>A: GET /orders
+		  A->>D: query
+		  D-->>A: rows
+		  A-->>C: 200 OK
+		""";
+
 	[Test]
 	public void BuildShowsAFlowchartBreadthFirstFromItsRoots()
 	{
@@ -154,6 +174,141 @@ public class AnimationBasicTests
 
 		var sequence = Animate("preset: build\npath: [S, C]", Sequence);
 		Steps(sequence, "0-1 Hi");
+	}
+
+	[Test]
+	public void ARouteTravelsEachHopInOrderAndKeepsTakenHopsLit()
+	{
+		var animation = Animate("steps:\n  - travel: Client -> Balancer -> API\n    duration: 2s\n  - travel: API -> Cache", Routes);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-2 Client → API Client>API", "2-3 miss API>Cache");
+		Tracks(
+			animation,
+			"Client-->Balancer travel 0s+1s dot until 2s",
+			"Balancer-->API travel 1s+1s dot until 2s",
+			"API-->Cache travel 2s+1s dot until 3s");
+		Verify(() => animation.Tracks[2].Elements.Count == 2);
+	}
+
+	[Test]
+	public void ATextAtTheEndOfARouteLabelsItsStep()
+	{
+		var animation = Animate("steps:\n  - travel: Client -> Balancer -> API \"GET /orders\"\n  - travel: Client -> Balancer \"no\"\n    label: Mine", Routes);
+
+		Steps(animation, "0-1 GET /orders Client>API", "1-2 Mine Client>Balancer");
+	}
+
+	[Test]
+	[Arguments("API -> Cache |miss|", "API-->Cache |miss|", "miss")]
+	[Arguments("API ->|hit| Cache", "API-->Cache |hit|", "hit")]
+	[Arguments("API --> Cache | miss |", "API-->Cache |miss|", "miss")]
+	[Arguments("Balancer->API->Cache|hit|", "Balancer-->API", "Balancer → Cache")]
+	public void ATextPicksTheLinkWithThatLabel(string route, string target, string label)
+	{
+		var animation = Animate($"steps:\n  - travel: \"{route}\"", Routes);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Tracks[0].Target == target && animation.Tracks[^1].Elements.Count == 1);
+		Verify(() => animation.Steps[0].Label == label);
+	}
+
+	[Test]
+	public void ABackwardHopIsTheReplyAlongTheSameLink()
+	{
+		var animation = Animate("steps:\n  - travel: Orders DB -> API -> Balancer -> Client\n    duration: 1.5s\n  - flow: Balancer -> Client", Routes);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-1.5 Orders DB → Client db>Client", "1.5-2.5 Step 2");
+		Tracks(
+			animation,
+			"db-->API travel 0s+0.5s dot until 1.5s reverse",
+			"API-->Balancer travel 0.5s+0.5s dot until 1.5s reverse",
+			"Balancer-->Client travel 1s+0.5s dot until 1.5s reverse",
+			"Balancer-->Client dash 1.5s=[9 5]@0, 2.5s=[9 5]@42");
+		Verify(() => animation.Tracks.Take(3).All(t => t.Reversed.SequenceEqual(t.Elements)));
+		Verify(() => animation.Tracks[3].Reversed.Count == 0);
+	}
+
+	[Test]
+	public void AHopWithLinksBothWaysTakesTheForwardOne()
+	{
+		var animation = Animate("steps:\n  - travel: S -> C\n  - travel: C -> S", Sequence);
+
+		Tracks(animation, "msg:2 travel 0s+1s dot until 1s", "msg:1 travel 1s+1s dot until 2s");
+		Steps(animation, "0-1 Hi S>C", "1-2 Hello C>S");
+
+		var reply = Animate("steps:\n  - travel: S -> C", "sequenceDiagram\n  C->>S: Hello");
+		Tracks(reply, "S-->C travel 0s+1s dot until 1s reverse");
+		Steps(reply, "0-1 Hello S>C");
+	}
+
+	[Test]
+	public void APlainNameIsAnIdElseTheOneElementWithThatLabel()
+	{
+		var animation = Animate("steps:\n  - show: [Orders DB, miss, API]\n  - highlight: Hi", Routes + "\n  Hi");
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Tracks.Select(t => t.Target).SequenceEqual(new[] { "db", "API-->Cache |miss|", "API", "Hi" }), $"{string.Join(", ", animation.Tracks.Select(t => t.Target))}");
+		Verify(() => animation.Tracks[1].Elements.Single().Kind == AnimationElementKind.Edge);
+
+		var sequence = Animate("steps:\n  - highlight: Client\n  - travel: Hi", Sequence);
+		Verify(() => sequence.Tracks.Select(t => t.Target).SequenceEqual(new[] { "C", "msg:2" }));
+	}
+
+	[Test]
+	public void ARouteNamesTheMessagesOfASequenceDiagram()
+	{
+		var animation = Animate("steps:\n  - travel: Client -> API -> DB\n  - travel: DB -> API |rows| -> Client", Orders);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Tracks(
+			animation,
+			"msg:1 travel 0s+0.5s dot until 1s",
+			"msg:2 travel 0.5s+0.5s dot until 1s",
+			"msg:3 travel 1s+0.5s dot until 2s",
+			"msg:4 travel 1.5s+0.5s dot until 2s");
+		Steps(animation, "0-1 GET /orders C>D", "1-2 rows D>C");
+	}
+
+	[Test]
+	public void APathTakesARouteLabelsAndReplies()
+	{
+		var trace = Animate("preset: trace\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
+		Verify(() => trace.Problems.Count == 0, $"{string.Join('\n', trace.Problems)}");
+		Tracks(
+			trace,
+			"Client-->Balancer travel 0s+1s dot until 1s",
+			"Balancer-->API travel 1s+1s dot until 2s",
+			"API-->Cache |hit| travel 2s+1s dot until 3s");
+
+		var back = Animate("preset: pulse\npath: [Orders DB, API]", Routes);
+		Verify(() => back.Problems.Count == 0, $"{string.Join('\n', back.Problems)}");
+		Steps(back, "0-1 Orders DB", "1-2 API");
+
+		var reply = Animate("preset: trace\npath: [Orders DB, API]", Routes);
+		Tracks(reply, "db-->API travel 0s+1s dot until 1s reverse");
+	}
+
+	[Test]
+	public void ATrackTargetTakesARoute()
+	{
+		var animation = Animate(
+			"tracks:\n  - target: Orders DB -> API -> Balancer\n    travel: { begin: 0s, dur: 1s, dot: true }\n  - target: Client -> Balancer -> Client\n    opacity: [{ at: 0s, value: 0 }]",
+			Routes);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Tracks[0].Elements.Count == 2 && animation.Tracks[0].Reversed.SequenceEqual(animation.Tracks[0].Elements));
+		Verify(() => animation.Tracks[1].Elements.Count == 1 && animation.Tracks[1].Reversed.Count == 0);
+	}
+
+	[Test]
+	public void AMarkEndIsAnIdOrALabel()
+	{
+		var animation = Animate("tracks:\n  - target: API\n    opacity: [{ at: 1s, value: 1 }]\nmarks:\n  - { at: 1s, label: Read, from: Orders DB, to: API }", Routes);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-1 Read db>API");
 	}
 
 	[Test]
@@ -347,9 +502,11 @@ public class AnimationBasicTests
 		Verify(() => Animate("preset: build\npath: [A, Dx]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "path[1]", Suggestion: "D" });
 		Verify(() => Animate("preset: build\nonly: [nope]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "only[0]" });
 
-		var gap = Animate("preset: trace\npath: [A, D, C]", Flowchart);
-		Verify(() => gap.Problems.Select(p => p.Path).SequenceEqual(new[] { "path[1]", "path[2]" }), $"{string.Join('\n', gap.Problems)}");
-		Verify(() => gap.Steps.Count == 1 && gap.Tracks.Count == 0);
+		var gap = Animate("preset: trace\npath: [A, D, B]", Flowchart);
+		Verify(() => gap.Problems.Single() is { Path: "path[1]", Code: AnimationProblemCode.UnknownTarget }, $"{string.Join('\n', gap.Problems)}");
+		Verify(() => gap.Problems[0].Message == "A has no edge to D. A has edges to B and C");
+		Tracks(gap, "D-->B travel 0s+1s dot until 1s reverse");
+		Verify(() => gap.Tracks[0].Reversed.Single().Id == "e3");
 
 		var pie = Mermaid.Default.Parse("---\nanimation: pulse\n---\npie\n  \"Dogs\" : 3").Animation!;
 		Verify(() => pie.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning });
@@ -377,6 +534,9 @@ public class AnimationBasicTests
 			("pulse", Sequence),
 			("preset: trace\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
 			("steps:\n  - show: [A, e1]\n    label: \"Step: one, two\"\n  - highlight: [B, e1]\n    travel: e2\n    duration: 1.5s\n  - hide: A\n    flow: e3", Flowchart),
+			("steps:\n  - travel: Client -> Balancer -> API \"GET /orders\"\n  - travel: API -> Cache |miss|\n    show: [Orders DB, hit]\n  - travel: Orders DB -> API -> Balancer\n    flow: API -> Balancer\n  - highlight: Balancer -> Client", Routes),
+			("preset: trace\npath: Orders DB -> API -> Cache |hit|", Routes),
+			("steps:\n  - travel: Client -> API -> DB\n  - travel: DB -> API |rows| -> Client\n  - highlight: query", Orders),
 		})
 		{
 			var source = Source(block, body);
@@ -391,6 +551,17 @@ public class AnimationBasicTests
 			Verify(() => Mermaid.Default.ExpandAnimation(source) == expanded);
 			Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded, $"{expanded}");
 		}
+	}
+
+	[Test]
+	public void TheExpansionWritesTheResolvedTargets()
+	{
+		var expanded = Mermaid.Default.ExpandAnimation(Source("steps:\n  - travel: Orders DB -> API -> Cache |miss|\n  - show: [Orders DB, hit]", Routes));
+		var targets = expanded.Split('\n').Where(l => l.TrimStart().StartsWith("- target:", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
+
+		Verify(
+			() => targets.SequenceEqual(new[] { "- target: \"db-->API\"", "- target: \"API-->Cache |miss|\"", "- target: db", "- target: \"API-->Cache |hit|\"" }),
+			$"{expanded}");
 	}
 
 	[Test]
@@ -523,7 +694,7 @@ public class AnimationBasicTests
 	/// such as <c>e1 travel 0s+1s dot until 1s</c>.
 	/// </summary>
 	private static List<string> Lines(DiagramAnimation animation) => [.. animation.Tracks.Select(track => track.Travel is { } travel
-		? $"{track.Target} travel {S(travel.Begin)}s+{S(travel.Duration)}s{(travel.Dot is null ? "" : " dot")} until {(travel.Highlight is { } h ? S(h.Until) + "s" : "none")}"
+		? $"{track.Target} travel {S(travel.Begin)}s+{S(travel.Duration)}s{(travel.Dot is null ? "" : " dot")} until {(travel.Highlight is { } h ? S(h.Until) + "s" : "none")}{(track.Reversed.Count > 0 ? " reverse" : "")}"
 		: $"{track.Target} {Property(track.Property)} " + string.Join(", ", track.Keyframes.Select(k => $"{S(k.At)}s={Value(k.Value)}{EaseName(k.Ease)}")))];
 
 	private static string Property(AnimationProperty property) => property switch
