@@ -21,10 +21,9 @@ e2e-git-pr-check-30-should-render-a-simple-gitgraph-with-three-branches-custom-m
 e2e-git-pr-check-67-should-render-a-simple-gitgraph-overlapping-commits-vertical-branch-bottom-to-top	L3
 parser-gitgraph-003	L3
 parser-langium-gitgraph-025	L3
-by-design
+bug #553
 # mermaid.js gives a commit without an id seven random hexadecimal digits, and STM gives it digits that depend only on
-# its number, so the labels of those commits differ in width. Drawn with mermaid.js's ids, these cases pass L3. #553
-# would give the comparison those ids.
+# its number, so the labels of those commits differ in width. Drawn with mermaid.js's ids, these cases pass L3.
 docs-gitgraph-001	L3
 docs-gitgraph-006	L3
 docs-gitgraph-011	L3
