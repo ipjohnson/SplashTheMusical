@@ -121,6 +121,11 @@ public static class LookCases
 		"journey\n  title My working day\n  Wake up: 4: Me\n  section Go to work\n    Make tea: 5: Me\n    Go upstairs: 3: Me\n"
 		+ "    Do work: 1: Me, Cat, The neighbour's very talkative parrot\n  section Go home\n    Go downstairs: 5: Me\n";
 
+	/// <summary>A timeline with a title, two sections, wrapped period and event text, and stacked events.</summary>
+	public const string Timeline =
+		"timeline\n  title Product history\n  section Early days\n    2019 : First release : Plugin system for third party extensions\n    2020 : Cloud sync\n"
+		+ "  section Growth\n    2021 : Mobile apps\n         : Offline mode\n    2022 a year of many changes : Teams\n";
+
 	/// <summary>A tree view with icons, a highlighted row and a descender in a directory's name. Its descriptions would be italic, which the attribute output draws upright.</summary>
 	public const string TreeView = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  my-project/\n    src/\n      index.ts\n      App.tsx :::highlight\n    package.json\n    README.md icon(none)\n";
 
@@ -149,6 +154,7 @@ public static class LookCases
 		("mindmap", Mindmap),
 		("kanban", Kanban),
 		("journey", Journey),
+		("timeline", Timeline),
 		("ishikawa", Ishikawa),
 		("treeView", TreeView),
 	];
