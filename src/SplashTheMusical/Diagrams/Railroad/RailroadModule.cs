@@ -6,11 +6,14 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// <summary>
 /// The railroad diagram of <c>packages/mermaid/src/diagrams/railroad</c> in one notation: the detector
 /// <c>/^\s*railroad-beta/i</c> of <c>railroadDetector.ts</c> or <c>/^\s*railroad-ebnf-beta/i</c> of
-/// <c>ebnfDetector.ts</c>, the parser of <see cref="RailroadParser"/> and the writer of <see cref="RailroadWriter"/>.
-/// The layout and the renderer draw nothing yet.
+/// <c>ebnfDetector.ts</c>, the parser of <see cref="RailroadParser"/> and the writer of <see cref="RailroadWriter"/>,
+/// the layout of <see cref="RailroadLayoutStep"/> and the renderer of <see cref="RailroadRenderer"/>, which port
+/// <c>railroadRenderer.ts</c>, and the styles of <see cref="RailroadStyles"/>.
 /// </summary>
-public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
+public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>, IDiagramStyles
 {
+	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => RailroadStyles.Rules(config);
+
 	private readonly RailroadNotation _notation;
 
 	/// <param name="notation">The notation whose diagrams the module reads.</param>
@@ -41,10 +44,7 @@ public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLay
 
 	public override void Write(RailroadDocument document, StringBuilder output) => RailroadWriter.Write(document, output);
 
-	public override RailroadLayout Layout(RailroadDocument document, DiagramRenderContext context) => new();
+	public override RailroadLayout Layout(RailroadDocument document, DiagramRenderContext context) => RailroadLayoutStep.Run(document, context);
 
-	public override void Render(RailroadDocument document, RailroadLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(RailroadDocument document, RailroadLayout layout, SvgWriter svg, DiagramRenderContext context) => RailroadRenderer.Render(layout, svg);
 }
-
-/// <summary>The layout of a railroad diagram. It has no parts yet.</summary>
-public sealed class RailroadLayout() : DiagramLayout(0, 0);

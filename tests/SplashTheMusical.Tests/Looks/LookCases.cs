@@ -153,6 +153,12 @@ public static class LookCases
 		+ "  clear\n    \"Follow the runbook\"\n  chaotic\n    \"Stop the bleeding\"\n  confusion\n    \"Triage\"\n    \"Gather facts\"\n    \"Assign an owner\"\n    \"Wait\"\n"
 		+ "  chaotic --> complex : \"Stabilised\"\n  complex --> complicated : \"Pattern found\"\n  complicated --> clear\n";
 
+	/// <summary>Rules with every expression the EBNF notation draws: a choice, an optional, both repetitions, a special sequence and an exception.</summary>
+	public const string Railroad =
+		"railroad-ebnf-beta\n  title Numbers\n  number = [ \"-\" ] , digit , { digit } , [ \".\" , digit , { digit } ] ;\n"
+		+ "  digit = \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" ;\n"
+		+ "  word = ( letter | \"_\" ) , { letter | digit } - keyword ;\n  letter = ? any letter ? ;\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -184,5 +190,6 @@ public static class LookCases
 		("ishikawa", Ishikawa),
 		("treeView", TreeView),
 		("cynefin", Cynefin),
+		("railroad", Railroad),
 	];
 }

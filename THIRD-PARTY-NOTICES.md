@@ -473,6 +473,8 @@ the boundaries and seeded random numbers of `cynefinBoundaries.ts`, `styles` of 
 `src/SplashTheMusical/Diagrams/Railroad` ports `packages/parser/src/language/railroad` and `railroad-ebnf`: the
 grammars of `railroad.langium` and `railroad-ebnf.langium` and their value converters, and the transforms of
 `packages/mermaid/src/diagrams/railroad/parser/railroadParser.ts` and `ebnfParser.ts`.
+Its layout and drawing port `RailroadRenderer` of `packages/mermaid/src/diagrams/railroad/railroadRenderer.ts`, and
+`buildRailroadStyleOptions` and `getStyles` of its `styles.ts`.
 `src/SplashTheMusical/Diagrams/EventModeling` ports `packages/parser/src/language/eventmodeling`: the grammar of
 `event-modeling.langium` and its token builder, and `setAst`, `getState`, `calculateSwimlaneProps`,
 `findNextAvailableIndex`, `extractNamespace`, `decidePositionRelation`, `findBoxByLineIndex` and the text of

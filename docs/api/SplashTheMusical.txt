@@ -2348,7 +2348,6 @@ public sealed class RailroadExclusion : RailroadExpression
   public required RailroadExpression Except { get; set; }
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
-  public RailroadLayout()
 public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
   public RailroadModule(RailroadNotation notation = 0)
   public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
