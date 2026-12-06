@@ -2412,7 +2412,6 @@ public sealed class RailroadExclusion : RailroadExpression
   public required RailroadExpression Except { get; set; }
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
-  public RailroadLayout()
 public sealed class RailroadLookahead : RailroadExpression
   public RailroadLookahead()
   public bool Negative { get; set; }
