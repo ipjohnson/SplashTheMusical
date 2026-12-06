@@ -167,11 +167,20 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <summary>The box behind each edge label, or <c>null</c> for no background.</summary>
 	public EdgeLabelBackground? EdgeLabelBackground { get; init; }
 
+	/// <summary>The size the diagram's styles give an edge's centre label, or <c>null</c> for <see cref="FontSize"/>.</summary>
+	public double? EdgeLabelFontSize { get; init; }
+
 	/// <summary>
 	/// <see cref="LookOptions.CornerRadius"/>: the radius of a node's square rect outline and of a group's frame, or
 	/// <c>null</c> for mermaid.js's corners.
 	/// </summary>
 	public double? CornerRadius { get; init; }
+
+	/// <summary><see cref="LookOptions.Shadow"/>.</summary>
+	public LookShadow? Shadow { get; init; }
+
+	/// <summary><see cref="LookOptions.Sheen"/>.</summary>
+	public LookSheen? Sheen { get; init; }
 }
 
 /// <summary>
@@ -205,6 +214,11 @@ internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers =
 		if (look.CornerRadius is { } radius)
 		{
 			style = style with { CornerRadius = radius };
+		}
+
+		if (look.Shadow is not null || look.Sheen is not null)
+		{
+			style = style with { Shadow = look.Shadow, Sheen = look.Sheen };
 		}
 
 		if (!look.OpaqueEdgeLabels)
@@ -321,6 +335,12 @@ internal sealed class FlowchartClusterDrawing
 
 	/// <summary>A <c>swimlane</c> lane's body, which is not filled.</summary>
 	public SwimlaneBand? LaneBody { get; init; }
+
+	/// <summary>A <c>usecaseSystemBoundary</c>'s body, below its tab.</summary>
+	public SwimlaneBand? BoundaryBody { get; init; }
+
+	/// <summary>A <c>package</c> <c>usecaseSystemBoundary</c>'s tab, which holds its title.</summary>
+	public SwimlaneBand? BoundaryTab { get; init; }
 
 	/// <summary>Whether the title is turned a quarter to the left about its centre, as a left to right lane's is.</summary>
 	public bool LabelTurned { get; init; }
@@ -477,6 +497,9 @@ internal sealed class FlowchartEdgeDrawing
 
 	/// <summary>The dot and highlight <c>edgeStepAnimation.ts</c> draws on a step edge, or <c>null</c>.</summary>
 	public FlowchartEdgeStep? Step { get; init; }
+
+	/// <summary>The edge's stroke colour or the theme's <c>lineColor</c>, or <c>null</c> when the SVG writer does not take it.</summary>
+	public string? StrokePaint { get; init; }
 
 	/// <summary>The edge's step badge, in its <c>g.root</c>'s space, which <see cref="FlowchartStepBadges"/> places.</summary>
 	public FlowchartStepBadge? Badge { get; set; }

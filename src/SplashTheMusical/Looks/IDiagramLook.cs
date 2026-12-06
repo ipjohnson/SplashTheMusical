@@ -103,4 +103,100 @@ public sealed record LookOptions
 	/// the dagre port reads <c>nodeSpacing</c> and <c>rankSpacing</c> from the config instead. Default: 1.
 	/// </summary>
 	public double LayeredSpacing { get; init; } = 1;
+
+	/// <summary>
+	/// A soft shadow under each node of a flowchart, state, class, ER, requirement or block diagram, and under a
+	/// sequence diagram's participant boxes and notes, drawn as stacked copies of the outline with no <c>filter</c>, so
+	/// that both outputs draw it. A node of the class <c>active</c> gets <see cref="LookShadow.ActiveColor"/>'s glow
+	/// instead. Default: <c>null</c>, no shadow.
+	/// </summary>
+	public LookShadow? Shadow { get; init; }
+
+	/// <summary>
+	/// A vertical gradient laid over the fill of each node, participant box and note that <see cref="Shadow"/> draws
+	/// under, whatever colour the fill is. Default: <c>null</c>, a flat fill.
+	/// </summary>
+	public LookSheen? Sheen { get; init; }
+}
+
+/// <summary>
+/// A shadow under a node: its offset, how far it spreads, its colour and its opacity under the node. A colour is a CSS
+/// colour khroma reads, such as <c>#1e293b</c>, at full opacity.
+/// </summary>
+/// <remarks>
+/// The shadow is 3 to 6 copies of the node's outline, one more for each 2 units of <see cref="Blur"/>, each grown by a
+/// stroke of its own width, so the opacity falls off towards the outer edge.
+/// </remarks>
+/// <exception cref="ArgumentException">A colour is not one STM reads, or an opacity or length is out of range.</exception>
+public sealed record LookShadow
+{
+	/// <param name="offsetX">The shadow's offset to the right.</param>
+	/// <param name="offsetY">The shadow's offset downwards.</param>
+	/// <param name="blur">How far past the outline the shadow fades out.</param>
+	/// <param name="color">The shadow's colour.</param>
+	/// <param name="opacity">The opacity under the node, from 0 to 1.</param>
+	public LookShadow(double offsetX, double offsetY, double blur, string color, double opacity)
+	{
+		OffsetX = offsetX;
+		OffsetY = offsetY;
+		Blur = blur;
+		Color = color;
+		Opacity = opacity;
+	}
+
+	/// <summary>The shadow's offset to the right.</summary>
+	public double OffsetX { get; init => field = LookChecks.Offset(value, nameof(OffsetX)); }
+
+	/// <summary>The shadow's offset downwards.</summary>
+	public double OffsetY { get; init => field = LookChecks.Offset(value, nameof(OffsetY)); }
+
+	/// <summary>How far past the outline the shadow fades out. 0 draws one copy of the outline, a hard shadow.</summary>
+	public double Blur { get; init => field = LookChecks.Length(value, nameof(Blur)); }
+
+	/// <summary>The shadow's colour.</summary>
+	public string Color { get; init => field = LookChecks.Color(value, nameof(Color)); }
+
+	/// <summary>The opacity under the node, from 0 to 1.</summary>
+	public double Opacity { get; init => field = LookChecks.Opacity(value, nameof(Opacity)); }
+
+	/// <summary>
+	/// The colour of a glow centred under a node of the class <c>active</c>, which takes the place of its shadow, or
+	/// <c>null</c> to draw the node's shadow. Default: <c>null</c>.
+	/// </summary>
+	public string? ActiveColor { get; init => field = value is null ? null : LookChecks.Color(value, nameof(ActiveColor)); }
+
+	/// <summary>The opacity of the glow under the node. Default: 0.5.</summary>
+	public double ActiveOpacity { get; init => field = LookChecks.Opacity(value, nameof(ActiveOpacity)); } = 0.5;
+
+	/// <summary>How far past the outline the glow fades out. Default: 10.</summary>
+	public double ActiveBlur { get; init => field = LookChecks.Length(value, nameof(ActiveBlur)); } = 10;
+}
+
+/// <summary>
+/// A gradient laid over a fill, from <see cref="TopOpacity"/> of <see cref="Color"/> at the top to
+/// <see cref="BottomOpacity"/> of <see cref="BottomColor"/> at the bottom. A colour is a CSS colour khroma reads, at
+/// full opacity.
+/// </summary>
+/// <exception cref="ArgumentException">A colour is not one STM reads, or an opacity is out of range.</exception>
+public sealed record LookSheen
+{
+	/// <param name="topOpacity">The gradient's opacity at the top, from 0 to 1.</param>
+	/// <param name="bottomOpacity">The gradient's opacity at the bottom, from 0 to 1.</param>
+	public LookSheen(double topOpacity, double bottomOpacity)
+	{
+		TopOpacity = topOpacity;
+		BottomOpacity = bottomOpacity;
+	}
+
+	/// <summary>The gradient's opacity at the top, from 0 to 1.</summary>
+	public double TopOpacity { get; init => field = LookChecks.Opacity(value, nameof(TopOpacity)); }
+
+	/// <summary>The gradient's opacity at the bottom, from 0 to 1.</summary>
+	public double BottomOpacity { get; init => field = LookChecks.Opacity(value, nameof(BottomOpacity)); }
+
+	/// <summary>The gradient's colour. Default: <c>#ffffff</c>.</summary>
+	public string Color { get; init => field = LookChecks.Color(value, nameof(Color)); } = "#ffffff";
+
+	/// <summary>The colour at the bottom, or <c>null</c> for <see cref="Color"/>. Default: <c>null</c>.</summary>
+	public string? BottomColor { get; init => field = value is null ? null : LookChecks.Color(value, nameof(BottomColor)); }
 }

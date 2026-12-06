@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -27,13 +28,31 @@ internal static class FlowchartRenderer
 	/// checkpoint is checked before each cluster, edge, edge label and node.
 	/// </summary>
 	/// <param name="styles">The styles of the render, which keep its markers, or <c>null</c> to write them.</param>
-	public static void Render(FlowchartDrawing root, FlowchartTitle? title, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, FlowchartPictures? pictures = null, MermaidStyles? styles = null)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each part of an animated node,
+	/// subgraph and edge, or <c>null</c>.
+	/// </param>
+	public static void Render(
+		FlowchartDrawing root,
+		FlowchartTitle? title,
+		FlowchartStyle style,
+		SvgWriter svg,
+		string svgId,
+		Checkpoint checkpoint,
+		FlowchartPictures? pictures = null,
+		MermaidStyles? styles = null,
+		AnimationStylesheet? animation = null)
 	{
 		svg.StartElement("g");
 		WriteMarkers(svg, svgId, style, ColoredMarkers(root), styles);
-		WriteRoot(svg, root, svgId, style, pictures, checkpoint);
+		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style, styles);
+		if (style.Sheen is { } sheen)
+		{
+			FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
 		if (title is not null)
 		{
 			svg.StartElement("text");
@@ -317,7 +336,7 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint)
+	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "root");
@@ -327,7 +346,11 @@ internal static class FlowchartRenderer
 		foreach (var cluster in drawing.Clusters)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(cluster.Id);
+			var animated = StartAnimated(svg, animation?.ClassOf(cluster.Id));
 			WriteCluster(svg, cluster, svgId, style);
+			EndAnimated(svg, animated);
+			svg.EndLayer();
 		}
 
 		svg.EndElement();
@@ -337,7 +360,9 @@ internal static class FlowchartRenderer
 		foreach (var edge in drawing.Edges)
 		{
 			checkpoint.Check();
-			WriteEdge(svg, edge, svgId, style);
+			var animated = edge.PathData.Length > 0 && StartAnimated(svg, animation?.ClassOf(edge.Id));
+			WriteEdge(svg, edge, svgId, style, animated ? animation : null);
+			EndAnimated(svg, animated);
 		}
 
 		svg.EndElement();
@@ -347,22 +372,71 @@ internal static class FlowchartRenderer
 		foreach (var edge in drawing.Edges)
 		{
 			checkpoint.Check();
+			var animated = (edge.Label is { HasText: true } || edge.Terminals.Any(t => t.Label.HasText)) && StartAnimated(svg, animation?.ClassOf(edge.Id));
 			WriteEdgeLabel(svg, edge, style);
+			EndAnimated(svg, animated);
 		}
 
 		svg.EndElement();
+
+		if (style.Shadow is { } shadow)
+		{
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+		}
 
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "nodes");
 		foreach (var node in drawing.Nodes)
 		{
 			checkpoint.Check();
-			WriteNode(svg, node, svgId, style, pictures, checkpoint);
+			var animated = node is { Subgraph: null, IsDummy: false, Geometry: not null } && StartAnimated(svg, animation?.ClassOf(node.Id));
+			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation);
+			EndAnimated(svg, animated);
 		}
 
 		svg.EndElement();
 		WriteStepBadges(svg, drawing);
 		svg.EndElement();
+	}
+
+	private static bool StartAnimated(SvgWriter svg, string? classes) => AnimationStylesheet.StartGroup(svg, classes);
+
+	private static void EndAnimated(SvgWriter svg, bool animated) => AnimationStylesheet.EndGroup(svg, animated);
+
+	/// <summary>
+	/// What the stylesheet output's animation needs of an element: a node's and a subgraph's theme paint, and an edge's
+	/// stroke colour and path. A self loop's segments carry ids of their own, so an animation does not find them.
+	/// </summary>
+	internal static AnimationTarget TargetOf(FlowchartLayout layout, AnimationElement element)
+	{
+		var style = layout.Style;
+		return element.Kind switch
+		{
+			AnimationElementKind.Node => new(style.NodeFill, style.NodeStroke, null),
+			AnimationElementKind.Group => new(style.ClusterFill, style.ClusterStroke, null),
+			_ => FindEdge(layout.Root, element.Id) is { } edge ? new(null, edge.StrokePaint ?? style.LineColor, edge.PathData) : new(null, style.LineColor, null),
+		};
+
+		static FlowchartEdgeDrawing? FindEdge(FlowchartDrawing drawing, string id)
+		{
+			foreach (var edge in drawing.Edges)
+			{
+				if (edge.Id == id)
+				{
+					return edge;
+				}
+			}
+
+			foreach (var node in drawing.Nodes)
+			{
+				if (node.Subgraph is { } subgraph && FindEdge(subgraph, id) is { } found)
+				{
+					return found;
+				}
+			}
+
+			return null;
+		}
 	}
 
 	/// <summary>
@@ -373,6 +447,16 @@ internal static class FlowchartRenderer
 	{
 		WriteLookDefs(svg, svgId, style, styles);
 		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing), styles);
+		if (style.Sheen is { } sheen)
+		{
+			FlowchartEffects.WriteSheenGradient(svg, svgId, sheen);
+		}
+
+		if (style.Shadow is { } shadow)
+		{
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+		}
+
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
 		foreach (var node in drawing.Nodes)
@@ -407,6 +491,7 @@ internal static class FlowchartRenderer
 
 	private static void WriteEdgeLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
 	{
+		svg.BeginLayer(edge.Id);
 		WriteCentreLabel(svg, edge, style);
 
 		// insertEdgeLabel's g.edgeTerminals, which positionEdgeLabel moves to the label's place.
@@ -432,6 +517,8 @@ internal static class FlowchartRenderer
 			svg.EndElement();
 			svg.EndElement();
 		}
+
+		svg.EndLayer();
 	}
 
 	private static void WriteCentreLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
@@ -465,7 +552,7 @@ internal static class FlowchartRenderer
 			svg.EndElement();
 		}
 
-		WriteText(svg, label, style, "edgeLabel");
+		WriteText(svg, label, style, "edgeLabel", style.EdgeLabelFontSize);
 		svg.EndElement();
 		svg.EndElement();
 	}
@@ -507,6 +594,13 @@ internal static class FlowchartRenderer
 			return;
 		}
 
+		if (cluster.Shape == "usecaseSystemBoundary")
+		{
+			WriteBoundary(svg, cluster, style);
+			svg.EndElement();
+			return;
+		}
+
 		if (cluster.Shape != "rect")
 		{
 			WriteStateCluster(svg, cluster, style);
@@ -528,6 +622,37 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
 		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	/// <summary><c>usecaseSystemBoundary</c>: a package's tab, the body and the title.</summary>
+	private static void WriteBoundary(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style)
+	{
+		foreach (var (band, cls) in (ReadOnlySpan<(SwimlaneBand?, string)>)[
+			(cluster.BoundaryTab, "boundary-tab system-boundary-package-tab label-container"),
+			(cluster.BoundaryBody, "boundary-body label-container")])
+		{
+			if (band is not { } rect)
+			{
+				continue;
+			}
+
+			svg.StartElement("rect");
+			svg.WriteAttribute("class", cls);
+			svg.WriteAttribute("x", rect.X);
+			svg.WriteAttribute("y", rect.Y);
+			svg.WriteAttribute("width", rect.Width);
+			svg.WriteAttribute("height", rect.Height);
+			WriteCorners(svg, style.CornerRadius);
+			Paint(svg, "fill", style.ClusterFill);
+			Paint(svg, "stroke", style.ClusterStroke);
+			svg.EndElement();
+		}
+
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "cluster-label system-boundary-title");
+		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
+		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
 	}
 
@@ -647,13 +772,15 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static void WriteEdge(SvgWriter svg, FlowchartEdgeDrawing edge, string svgId, FlowchartStyle style)
+	/// <param name="animation">The animation whose travel dots and highlights follow the path, or <c>null</c>.</param>
+	private static void WriteEdge(SvgWriter svg, FlowchartEdgeDrawing edge, string svgId, FlowchartStyle style, AnimationStylesheet? animation = null)
 	{
 		if (edge.PathData.Length == 0)
 		{
 			return;
 		}
 
+		svg.BeginLayer(edge.Id);
 		svg.StartElement(SvgName.Path);
 		svg.WriteAttribute(SvgName.D, edge.PathData);
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{edge.Id}");
@@ -688,10 +815,13 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
+		animation?.WriteTravels(svg, edge.Id);
 		if (edge.Step is { MotionPath.Length: > 0 } step && svg.WritesAnimation)
 		{
 			WriteStepMarks(svg, edge, step, svgId);
 		}
+
+		svg.EndLayer();
 	}
 
 	/// <summary>
@@ -871,7 +1001,7 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint)
+	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null)
 	{
 		if (node.Subgraph is { } subgraph)
 		{
@@ -879,7 +1009,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("class", "root");
 			svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 			svg.WriteAttribute("transform", Translate(node.X, node.Y));
-			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint);
+			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint, animation);
 			svg.EndElement();
 			return;
 		}
@@ -889,6 +1019,7 @@ internal static class FlowchartRenderer
 			return;
 		}
 
+		svg.BeginLayer(node.Id);
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, WithStyleClass(node.Classes, node.StyleClass));
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{node.DomId}");
@@ -907,6 +1038,11 @@ internal static class FlowchartRenderer
 		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
 			WriteShapeElement(svg, geometry.Elements[i], style, style.CornerRadius);
+		}
+
+		if (style.Sheen is not null)
+		{
+			FlowchartEffects.WriteSheen(svg, geometry, style, svgId);
 		}
 
 		if (node.Labels is { } labels)
@@ -939,6 +1075,7 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
+		svg.EndLayer();
 	}
 
 	/// <summary>Whether a rect of a node's shape is its outline: a class of <c>label-container</c> or <c>outer-path</c>.</summary>
@@ -1029,7 +1166,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute(SvgName.Transform, Translate(translate.X, translate.Y));
 		}
 
-		if (element.Kind is not ShapeElementKind.Group and not ShapeElementKind.Text)
+		if (element.Kind is not ShapeElementKind.Group and not ShapeElementKind.Text && !element.Unpainted)
 		{
 			if (!Sets(element, "fill"))
 			{
@@ -1075,7 +1212,7 @@ internal static class FlowchartRenderer
 			return;
 		}
 
-		var size = fontSize ?? style.FontSize;
+		var size = fontSize ?? label.FontSize ?? style.FontSize;
 		svg.StartElement(SvgName.TextElement);
 		svg.WriteAttribute(SvgName.Class, cls);
 		svg.WriteAttribute(SvgName.TextAnchor, label.AlignStart ? "start" : "middle");

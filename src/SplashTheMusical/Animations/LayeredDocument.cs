@@ -1,0 +1,664 @@
+using System.Buffers;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Animations;
+
+/// <summary>
+/// The still attribute output of an animated diagram with the places of its animated elements, which the base, the
+/// layers, the manifest and each frame are cut from.
+/// </summary>
+internal sealed partial class LayeredDocument
+{
+	private static readonly JsonWriterOptions IndentedJson = new() { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+	private static readonly JsonWriterOptions CompactJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+	private readonly byte[] _still;
+	private readonly List<LayerSpan> _spans;
+	private readonly int[] _spanOwners;
+	private readonly IReadOnlyList<(string Id, string Label)> _names;
+
+	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, AnimationScope scope, Checkpoint checkpoint)
+	{
+		_still = still;
+		_spans = recording.Spans;
+		Animation = animation;
+		ViewBox = recording.ViewBox;
+
+		// An animated element per slot that has a span, in the order of its first span in the document.
+		var bySlot = new int[recording.Elements.Count];
+		Array.Fill(bySlot, -1);
+		var layers = new List<Layer>();
+		_spanOwners = new int[_spans.Count];
+		for (var i = 0; i < _spans.Count; i++)
+		{
+			var span = _spans[i];
+			if (bySlot[span.Layer] < 0)
+			{
+				bySlot[span.Layer] = layers.Count;
+				var element = recording.Elements[span.Layer];
+				var center = recording.Bounds[span.Layer] is { } box ? ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2) : ((double, double)?)null;
+				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center));
+			}
+
+			_spanOwners[i] = bySlot[span.Layer];
+			layers[bySlot[span.Layer]].Spans.Add(span);
+		}
+
+		Layers = layers;
+		checkpoint.Check();
+		Parts = Cut(SvgElement.Scan(still));
+		var byId = layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+		foreach (var track in animation.Tracks)
+		{
+			foreach (var element in track.Elements)
+			{
+				if (byId.TryGetValue(element.Id, out var layer))
+				{
+					Tracks.Add((layer, track));
+					layer.Tracks.Add(track);
+				}
+			}
+		}
+
+		_names = Names(scope, animation, byId);
+	}
+
+	public DiagramAnimation Animation { get; }
+
+	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
+	public IReadOnlyList<Layer> Layers { get; }
+
+	/// <summary>
+	/// The still cut in its own order: the base first, then the manifest's layers. Each is a run of untouched elements or
+	/// a run of one animated element's elements, so drawing them in this order draws the still.
+	/// </summary>
+	public IReadOnlyList<Part> Parts { get; }
+
+	/// <summary>The manifest's tracks: each track of the model once per element of it that has a layer, in the model's order.</summary>
+	public List<(Layer Layer, AnimationTrack Track)> Tracks { get; } = [];
+
+	public (double X, double Y, double Width, double Height) ViewBox { get; }
+
+	/// <summary>The still attribute output.</summary>
+	public string Still => Encoding.UTF8.GetString(_still);
+
+	/// <summary>
+	/// The part's elements inside the start tags of the groups around them, as the still has them, in the root's start
+	/// tag.
+	/// </summary>
+	public string PartSvg(Part part)
+	{
+		var output = new ArrayBufferWriterOf(1024);
+		var root = part.Root;
+		output.Write(_still.AsSpan(root.Start, root.TagEnd - root.Start));
+		var open = new List<SvgElement>();
+		foreach (var (element, groups) in part.Units)
+		{
+			var common = 0;
+			while (common < open.Count && common < groups.Count && ReferenceEquals(open[common], groups[common]))
+			{
+				common++;
+			}
+
+			Close(output, open, common);
+			for (var i = common; i < groups.Count; i++)
+			{
+				output.Write(_still.AsSpan(groups[i].Start, groups[i].TagEnd - groups[i].Start));
+				open.Add(groups[i]);
+			}
+
+			output.Write(_still.AsSpan(element.Start, element.End - element.Start));
+		}
+
+		Close(output, open, 0);
+		output.Write("</"u8);
+		output.Write(Encoding.ASCII.GetBytes(root.Name));
+		output.Write(">"u8);
+		return output.Text;
+
+		static void Close(ArrayBufferWriterOf output, List<SvgElement> open, int keep)
+		{
+			for (var i = open.Count - 1; i >= keep; i--)
+			{
+				output.Write("</"u8);
+				output.Write(Encoding.ASCII.GetBytes(open[i].Name));
+				output.Write(">"u8);
+				open.RemoveAt(i);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Cuts the still into parts. Below the root, an element inside a span is a unit of that span's animated element; one
+	/// with a span inside it is a group whose children are cut in turn; any other is an untouched unit. Consecutive units
+	/// of one owner make a part. An untouched empty <c>g</c> or <c>defs</c> draws nothing, so it joins the part before it.
+	/// </summary>
+	private List<Part> Cut(SvgElement root)
+	{
+		var parts = new List<Part> { new("base", null, root, -1) };
+		var statics = 0;
+		Walk(root, []);
+		foreach (var layer in Layers)
+		{
+			var painter = layer.Geometry is { } geometry
+				? parts.Find(p => p.Layer == layer && p.Units.Exists(u => u.Element.Start <= geometry.TagStart && geometry.TagStart < u.Element.End))
+				: null;
+			(painter ?? parts.Find(p => p.Layer == layer))!.Painter = true;
+		}
+
+		return parts;
+
+		void Walk(SvgElement group, List<SvgElement> groups)
+		{
+			foreach (var child in group.Children)
+			{
+				var owner = Owner(child);
+				if (owner < 0 && ContainsSpan(child))
+				{
+					Walk(child, [.. groups, child]);
+					continue;
+				}
+
+				var current = parts[^1];
+				var layer = owner < 0 ? null : Layers[owner];
+				if (layer is null && child.DrawsNothing)
+				{
+					current.Units.Add((child, groups));
+				}
+				else if (layer == current.Layer)
+				{
+					current.Units.Add((child, groups));
+				}
+				else
+				{
+					var id = layer?.Id ?? "static:" + (statics++).ToString(System.Globalization.CultureInfo.InvariantCulture);
+					var part = new Part(id, layer, root, parts.Count - 1);
+					part.Units.Add((child, groups));
+					parts.Add(part);
+				}
+			}
+		}
+	}
+
+	// The animated element whose span holds the element, or -1.
+	private int Owner(SvgElement element)
+	{
+		var i = LastSpanFrom(element.Start);
+		return i >= 0 && element.End <= _spans[i].End ? _spanOwners[i] : -1;
+	}
+
+	private bool ContainsSpan(SvgElement element)
+	{
+		var i = LastSpanFrom(element.End - 1);
+		return i >= 0 && _spans[i].Start >= element.TagEnd;
+	}
+
+	// The last span that starts at or before the place, or -1.
+	private int LastSpanFrom(int place)
+	{
+		int low = 0, high = _spans.Count - 1, found = -1;
+		while (low <= high)
+		{
+			var middle = (low + high) / 2;
+			if (_spans[middle].Start <= place)
+			{
+				found = middle;
+				low = middle + 1;
+			}
+			else
+			{
+				high = middle - 1;
+			}
+		}
+
+		return found;
+	}
+
+	/// <summary>
+	/// The manifest, which names the base and the layers by file in the file form, and holds their text in the bundle
+	/// form.
+	/// </summary>
+	public string Manifest(string? baseText, IReadOnlyList<string>? layerTexts)
+	{
+		var bundle = baseText is not null;
+		var buffer = new ArrayBufferWriterOf(4096);
+		using (var json = new Utf8JsonWriter(buffer, bundle ? CompactJson : IndentedJson))
+		{
+			json.WriteStartObject();
+			json.WriteNumber("version", 1);
+			if (bundle)
+			{
+				json.WriteString("svgText", baseText);
+			}
+			else
+			{
+				json.WriteString("svg", "base.svg");
+			}
+
+			json.WriteStartArray("viewBox");
+			json.WriteNumberValue(ViewBox.X);
+			json.WriteNumberValue(ViewBox.Y);
+			json.WriteNumberValue(ViewBox.Width);
+			json.WriteNumberValue(ViewBox.Height);
+			json.WriteEndArray();
+			json.WriteNumber("duration", Seconds(Animation.Duration));
+			json.WriteBoolean("loop", Animation.Loop);
+			json.WriteNumber("hold", Seconds(Animation.Hold));
+			json.WriteStartArray("steps");
+			foreach (var step in Animation.Steps)
+			{
+				json.WriteStartObject();
+				json.WriteNumber("begin", Seconds(step.Begin));
+				json.WriteNumber("end", Seconds(step.End));
+				json.WriteString("label", step.Label);
+				NullableString(json, "from", step.From);
+				NullableString(json, "to", step.To);
+				json.WriteEndObject();
+			}
+
+			json.WriteEndArray();
+			json.WriteStartObject("names");
+			foreach (var (id, label) in _names)
+			{
+				json.WriteString(id, label);
+			}
+
+			json.WriteEndObject();
+			json.WriteStartArray("layers");
+			foreach (var part in Parts)
+			{
+				if (part.Index >= 0)
+				{
+					WriteLayer(json, part, layerTexts?[part.Index]);
+				}
+			}
+
+			json.WriteEndArray();
+			json.WriteStartArray("tracks");
+			foreach (var (layer, track) in Tracks)
+			{
+				WriteTrack(json, layer, track);
+			}
+
+			json.WriteEndArray();
+			json.WriteEndObject();
+		}
+
+		return buffer.Text;
+	}
+
+	private static void WriteLayer(Utf8JsonWriter json, Part part, string? text)
+	{
+		json.WriteStartObject();
+		json.WriteString("id", part.Id);
+		if (text is not null)
+		{
+			json.WriteString("svgText", text);
+		}
+		else
+		{
+			json.WriteString("svg", part.FileName);
+		}
+
+		if (part is not { Painter: true, Layer: { } layer })
+		{
+			json.WriteEndObject();
+			return;
+		}
+
+		if (layer.Geometry is { } geometry && PathData.Transform(geometry.Outline, geometry.ToRoot) is { } path)
+		{
+			json.WriteString("path", path);
+
+			// A line has no inside to fill.
+			if (geometry.Name != "line" && Color(geometry.Fill, geometry.FillOpacity) is { } fill)
+			{
+				json.WriteString("fill", fill);
+			}
+
+			if (Color(geometry.Stroke, geometry.StrokeOpacity) is { } stroke)
+			{
+				json.WriteString("stroke", stroke);
+			}
+
+			json.WriteNumber("strokeWidth", geometry.StrokeWidth);
+			if (geometry.Dashes is { } dashes)
+			{
+				json.WritePropertyName("dash");
+				Dash(json, dashes, geometry.DashOffset);
+			}
+		}
+
+		if (layer.Center is { } center && layer.Tracks.Exists(t => t.Property == AnimationProperty.Scale))
+		{
+			json.WriteStartArray("center");
+			json.WriteNumberValue(center.X);
+			json.WriteNumberValue(center.Y);
+			json.WriteEndArray();
+		}
+
+		json.WriteEndObject();
+	}
+
+	private static void WriteTrack(Utf8JsonWriter json, Layer layer, AnimationTrack track)
+	{
+		json.WriteStartObject();
+		json.WriteString("layer", layer.Id);
+		json.WriteString("property", PropertyName(track.Property));
+		if (track.Travel is { } travel)
+		{
+			json.WriteNumber("begin", Seconds(travel.Begin));
+			json.WriteNumber("dur", Seconds(travel.Duration));
+			Ease(json, travel.Ease);
+			if (travel.Dot is { } dot)
+			{
+				json.WriteStartObject("dot");
+				json.WriteNumber("r", dot.Radius);
+				json.WriteString("fill", dot.Fill ?? layer.StrokeColor);
+				json.WriteEndObject();
+			}
+
+			if (travel.Highlight is { } highlight)
+			{
+				json.WriteStartObject("highlight");
+				json.WriteNumber("width", highlight.Width);
+				json.WriteNumber("opacity", highlight.Opacity);
+				json.WriteNumber("until", Seconds(highlight.Until));
+				json.WriteEndObject();
+			}
+		}
+		else
+		{
+			json.WriteStartArray("keys");
+			for (var i = 0; i < track.Keyframes.Count; i++)
+			{
+				var key = track.Keyframes[i];
+				json.WriteStartObject();
+				json.WriteNumber("t", Seconds(key.At));
+				json.WritePropertyName("v");
+				Value(json, layer, track.Property, key.Value);
+				if (i > 0)
+				{
+					Ease(json, key.Ease);
+				}
+
+				json.WriteEndObject();
+			}
+
+			json.WriteEndArray();
+		}
+
+		json.WriteEndObject();
+	}
+
+	private static void Value(Utf8JsonWriter json, Layer layer, AnimationProperty property, AnimationValue value)
+	{
+		switch (value)
+		{
+			case AnimationNumber number:
+				json.WriteNumberValue(number.Value);
+				break;
+			case AnimationPoint point:
+				json.WriteStartArray();
+				json.WriteNumberValue(point.X);
+				json.WriteNumberValue(point.Y);
+				json.WriteEndArray();
+				break;
+			case AnimationColor color:
+				json.WriteStringValue(color.IsInherit ? layer.OwnColor(property) : color.Value);
+				break;
+			case AnimationDash dash:
+				Dash(json, dash.Pattern, dash.Offset);
+				break;
+		}
+	}
+
+	private static void Dash(Utf8JsonWriter json, IReadOnlyList<double> pattern, double offset)
+	{
+		json.WriteStartObject();
+		json.WriteStartArray("pattern");
+		foreach (var length in pattern)
+		{
+			json.WriteNumberValue(length);
+		}
+
+		json.WriteEndArray();
+		json.WriteNumber("offset", offset);
+		json.WriteEndObject();
+	}
+
+	private static void Ease(Utf8JsonWriter json, AnimationEase ease)
+	{
+		json.WriteStartArray("ease");
+		json.WriteNumberValue(ease.X1);
+		json.WriteNumberValue(ease.Y1);
+		json.WriteNumberValue(ease.X2);
+		json.WriteNumberValue(ease.Y2);
+		json.WriteEndArray();
+	}
+
+	private static void NullableString(Utf8JsonWriter json, string name, string? value)
+	{
+		if (value is null)
+		{
+			json.WriteNull(name);
+		}
+		else
+		{
+			json.WriteString(name, value);
+		}
+	}
+
+	internal static string PropertyName(AnimationProperty property) => property switch
+	{
+		AnimationProperty.Opacity => "opacity",
+		AnimationProperty.Translate => "translate",
+		AnimationProperty.Scale => "scale",
+		AnimationProperty.Fill => "fill",
+		AnimationProperty.Stroke => "stroke",
+		AnimationProperty.StrokeWidth => "stroke-width",
+		AnimationProperty.Dash => "dash",
+		_ => "travel",
+	};
+
+	internal static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
+
+	/// <summary><c>#rrggbb</c>, or <c>#rrggbbaa</c> below full alpha, of a paint that is a colour, or <c>null</c>.</summary>
+	internal static string? Color(Paint paint, double opacity)
+	{
+		var text = paint.Text;
+		if (text.Length != 7 || text[0] != '#')
+		{
+			return null;
+		}
+
+		var alpha = (int)Math.Round(Math.Clamp(paint.Alpha * opacity, 0, 1) * 255, MidpointRounding.AwayFromZero);
+		return alpha == 255 ? text : text + alpha.ToString("x2", System.Globalization.CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>The label of each id a step's <c>from</c> or <c>to</c> names and of each layer's id, in the scope's order.</summary>
+	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers)
+	{
+		var wanted = new HashSet<string>(layers.Keys, StringComparer.Ordinal);
+		foreach (var step in animation.Steps)
+		{
+			if (step.From is not null)
+			{
+				wanted.Add(step.From);
+			}
+
+			if (step.To is not null)
+			{
+				wanted.Add(step.To);
+			}
+		}
+
+		var names = new List<(string, string)>();
+		foreach (var element in scope.Elements)
+		{
+			var id = element.Element.Id;
+			if (!wanted.Remove(id))
+			{
+				continue;
+			}
+
+			var label = element.Label.Length == 0 && element.From is not null && element.To is not null
+				? $"{Label(element.From)} → {Label(element.To)}"
+				: element.Label;
+			names.Add((id, label));
+		}
+
+		// An id the scope does not hold, which no renderer draws, is named by itself.
+		foreach (var id in wanted.Order(StringComparer.Ordinal))
+		{
+			names.Add((id, id));
+		}
+
+		return names;
+
+		string Label(string id) => scope.Find(id)?.Label ?? id;
+	}
+
+	/// <summary>
+	/// One SVG cut from the still: the base, a run of untouched elements, <c>static:&lt;n&gt;</c>, or a run of one animated
+	/// element's elements, by its id. <see cref="Index"/> is its place in the manifest's layers, or -1 for the base.
+	/// </summary>
+	internal sealed class Part(string id, Layer? layer, SvgElement root, int index)
+	{
+		public string Id { get; } = id;
+
+		/// <summary>The animated element, or <c>null</c> for untouched elements.</summary>
+		public Layer? Layer { get; } = layer;
+
+		public SvgElement Root { get; } = root;
+
+		public int Index { get; } = index;
+
+		public string FileName => "layer-" + Index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".svg";
+
+		/// <summary>Each element of the part with the groups around it below the root, in the still's order.</summary>
+		public List<(SvgElement Element, List<SvgElement> Groups)> Units { get; } = [];
+
+		/// <summary>Whether the manifest gives this part the animated element's path, paint, dash and centre.</summary>
+		public bool Painter { get; set; }
+	}
+
+	/// <summary>
+	/// An element of the still, as places in its bytes: where its start tag starts and ends and where the element ends.
+	/// <see cref="Scan"/> reads the writer's own output, whose attribute values and text escape every <c>&lt;</c> and
+	/// <c>&gt;</c>.
+	/// </summary>
+	internal sealed class SvgElement(string name, int start, int tagEnd)
+	{
+		public string Name { get; } = name;
+
+		public int Start { get; } = start;
+
+		public int TagEnd { get; } = tagEnd;
+
+		public int End { get; private set; } = tagEnd;
+
+		public List<SvgElement> Children { get; } = [];
+
+		public bool HasText { get; private set; }
+
+		/// <summary>An empty <c>g</c> or <c>defs</c>, which draws nothing wherever it is.</summary>
+		public bool DrawsNothing => Children.Count == 0 && !HasText && Name is "g" or "defs";
+
+		public static SvgElement Scan(ReadOnlySpan<byte> bytes)
+		{
+			SvgElement? root = null;
+			var open = new Stack<SvgElement>();
+			var at = 0;
+			while (at < bytes.Length)
+			{
+				if (bytes[at] != (byte)'<')
+				{
+					var next = bytes[at..].IndexOf((byte)'<');
+					if (open.TryPeek(out var parent))
+					{
+						parent.HasText = true;
+					}
+
+					at = next < 0 ? bytes.Length : at + next;
+					continue;
+				}
+
+				var close = at + bytes[at..].IndexOf((byte)'>');
+				if (bytes[at + 1] == (byte)'/')
+				{
+					open.Pop().End = close + 1;
+					at = close + 1;
+					continue;
+				}
+
+				var nameEnd = at + 1 + bytes[(at + 1)..close].IndexOfAny((byte)' ', (byte)'/');
+				nameEnd = nameEnd <= at ? close : nameEnd;
+				var element = new SvgElement(Encoding.ASCII.GetString(bytes[(at + 1)..nameEnd]), at, close + 1);
+				if (open.TryPeek(out var container))
+				{
+					container.Children.Add(element);
+				}
+				else
+				{
+					root ??= element;
+				}
+
+				if (bytes[close - 1] != (byte)'/')
+				{
+					open.Push(element);
+				}
+
+				at = close + 1;
+			}
+
+			return root ?? throw new InvalidOperationException("The still has no root element.");
+		}
+	}
+
+	/// <summary>One animated element: its spans, the shape a painter redraws, its centre and its tracks.</summary>
+	internal sealed class Layer(string id, AnimationElementKind kind, int index, LayerGeometry? geometry, (double X, double Y)? center)
+	{
+		public string Id { get; } = id;
+
+		public AnimationElementKind Kind { get; } = kind;
+
+		public int Index { get; } = index;
+
+		public LayerGeometry? Geometry { get; } = geometry;
+
+		public (double X, double Y)? Center { get; } = center;
+
+		public List<LayerSpan> Spans { get; } = [];
+
+		public List<AnimationTrack> Tracks { get; } = [];
+
+		/// <summary>The stroke a travel's dot takes when it names no fill: the path's stroke, or black.</summary>
+		public string StrokeColor => Geometry is { } g && Color(g.Stroke, g.StrokeOpacity) is { } stroke ? stroke : "#000000";
+
+		/// <summary>The element's own <c>fill</c> or <c>stroke</c>, which <c>inherit</c> names, or transparent.</summary>
+		public string OwnColor(AnimationProperty property) => Geometry is { } g
+			&& (property == AnimationProperty.Fill ? Color(g.Fill, g.FillOpacity) : Color(g.Stroke, g.StrokeOpacity)) is { } color
+				? color
+				: "#00000000";
+	}
+
+	/// <summary>A growing UTF-8 buffer whose text is the document.</summary>
+	private sealed class ArrayBufferWriterOf(int capacity) : System.Buffers.IBufferWriter<byte>
+	{
+		private readonly System.Buffers.ArrayBufferWriter<byte> _inner = new(Math.Max(capacity, 256));
+
+		public string Text => Encoding.UTF8.GetString(_inner.WrittenSpan);
+
+		public void Write(ReadOnlySpan<byte> bytes) => _inner.Write(bytes);
+
+		public void Advance(int count) => _inner.Advance(count);
+
+		public Memory<byte> GetMemory(int sizeHint = 0) => _inner.GetMemory(sizeHint);
+
+		public Span<byte> GetSpan(int sizeHint = 0) => _inner.GetSpan(sizeHint);
+	}
+}

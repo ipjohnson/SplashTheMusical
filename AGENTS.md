@@ -205,13 +205,21 @@ their markers through the writer when it is on, so a compact render reads no cac
 `CompactOutputTests` holds it, `mise run same-picture-compact` and CI's `l4` job hold each corpus case's compact
 outputs to the outputs without it at 0.99 with no exceptions, and
 `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- svg-sizes` prints the sizes.
+`LookOptions.Shadow` and `LookOptions.Sheen`, both `null` in `MermaidJsLook`, draw a `LookShadow` under each node of
+the six graph types, a glow under a node of class `active`, and a `LookSheen` gradient over each fill, through
+`FlowchartEffects` and `FlowchartStyle`, and under and over a sequence diagram's participant boxes and notes through
+`SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. A
+look with a sheen sets `ConfigSite.LookSheen`, and `MermaidStyles` adds `MermaidStylesheet.LookSheen` after the look's
+rules, for any look. `LookEffectsTests` holds them.
 
-`StmLook` is STM's own looks, `calm`, `paper` and `soft`, each with a `-dark` look, which `Mermaid.CoreLooks` lists
+`StmLook` is a look made from a public `LookDesign`, a `LookPalette`, a `LookShape`, a `Dark` flag and the effects,
+by `LookDesign.ToLook`, and its statics are STM's own looks: `calm`, `paper` and `soft`, each with a `-dark` look, and
+`lift`, `studio`, `midnight` and `neon`, which have effects. `Mermaid.CoreLooks` lists them
 after `MermaidJsLook`, so every `Mermaid` knows them. `StmLooks` holds their palettes and shapes. Each sets a theme of
 its name, `look: classic` and spacing in its config defaults, colours the classes `idle`, `active`, `done` and
-`blocked`, turns on the five options, and adds rules through `ILookRules.TypeRules`, which `MermaidStyles` puts after
+`blocked`, turns on the five options and its design's effects, and adds rules through `ILookRules.TypeRules`, which `MermaidStyles` puts after
 the type's own rules and `ConfigSite.LookRules` keys. `StmLookTests` holds their contrast, their classes and their
-lack of filters and gradients, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
+lack of filters and of gradients but the sheen's, and `StmLookSnapshotTests` holds their attribute output over `LookSpread` to
 `tests/SplashTheMusical.Tests/Fixtures/Looks`, which `STM_WRITE_LOOKS=1` rewrites. `LookSvgsTests` adds `LookSpread`
 in each look to `mise run same-picture-looks`, and writes each also with `CompactOutput` off, to `plain-svg` and
 `plain-attribute-svg`, which the task and CI's `l4` job hold the compact outputs to. `stm render --look <name>` names
@@ -440,7 +448,7 @@ holds the time. `LayeredBudgetTests` covers the rules, and the cost section of `
 
 `FlowchartElk` in `src/SplashTheMusical/Diagrams/Flowchart` ports mermaid's `buildElkGraphFromLayoutData`: it measures
 a module's layout data as `createGraphWithElements` does, with group labels unwrapped, and builds the `ElkGraph`
-mermaid.js gives ELK. The flowchart, state, class, ER and requirement layouts give it through their `ElkInput`
+mermaid.js gives ELK. The flowchart, state, class, ER, requirement and usecase layouts give it through their `ElkInput`
 methods. `ElkInputComparer` in `tests/SplashTheMusical.Conformance` compares that graph with the input lines of every
 recording but the hand-drawn ones. `ElkInputTests` fails when a case differs that `Fixtures/elk-inputs.txt` does not
 list under its issue, when a listed case no longer differs, and when a type falls below its share. The input match is
@@ -458,15 +466,15 @@ other name, and `elk` with a `config.elk` value outside the engine's scope, goes
 `GraphDrawing.Choose` asks `GraphLayoutChoice` and reports its warning, and `GraphDrawing.Engine` lays out with the
 engine through `FlowchartElk.LayOut`, which builds the engine's `LayeredInput` from the `ElkGraph` with
 `FlowchartElk.EngineInput`. `FlowchartModule.Layout` chooses, with `elk` for `flowchart-elk`, and draws through
-`LayoutFromElk` or `LayoutWithDagre`. The `Run` of `StateLayoutStep`, `ClassLayoutStep`, `ErLayoutStep` and
-`RequirementLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
+`LayoutFromElk` or `LayoutWithDagre`. The `Run` of `StateLayoutStep`, `ClassLayoutStep`, `ErLayoutStep`,
+`RequirementLayoutStep` and `UsecaseLayoutStep` draws through `GraphDrawing.Draw`, which takes an ELK result in the engine's place when the tests
 give one. A test that reads `DagreInputs` calls `LayoutWithDagre` or sets `layout: dagre`, as
 `StmFactsProvider.OracleDagreSite` and `tests/SplashTheMusical.Tests/Diagrams/DagreSite.cs` do. `LayeredEngine.Run`
 takes the render's `LayoutCheck`, which its stages tick through `LayeredScratch.Check`, so the token and the deadline
 stop it. `GraphLayoutChoiceTests` covers the choice. `FlowchartRenderer` draws an edge's terminal labels, such as a class
 relation's cardinalities, as `g.edgeTerminals`, at the centre the ELK output gives or by `calcTerminalLabelPosition`'s
 port, `FlowchartDagre.TerminalLabelPosition`.
-`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER and requirement
+`ElkDrawingTests` in `tests/SplashTheMusical.Conformance` draws every flowchart, state, class, ER, requirement and usecase
 recording through `ElkDrawing`, from ELK's recorded result and from the engine's layout as the type's module draws it,
 compares L0 to L3 with the oracle's, and fails below the share each type reached. With `STM_ELK_SVG_DIR` it writes the
 SVGs to its `recorded` and `engine` subfolders, which `node tools/oracle/raster.mjs` scores at L4 with
@@ -523,6 +531,29 @@ through `IAnimationOrder`, and the reader reads them as it reads the block's own
 expansion into the source, and `stm animate --expand`, `--resolve` and `--check` print it, the resolved model and the
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
+
+`Mermaid.RenderAnimated` writes an animated diagram's layered attribute output, an `AnimatedSvg`. A renderer marks the
+elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
+do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
+subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each
+mark's elements are in the document, and the shape, paint and transform of each layer a painter redraws.
+`LayeredDocument` in `src/SplashTheMusical/Animations` scans the still's elements and cuts it in its own order into the
+base and the layers: a run of one marked element's elements, or a `static:<n>` run of untouched ones, so the base and
+the layers stacked in manifest order draw the still. It writes the manifest of `docs/animation/manifest.schema.json` with `Utf8JsonWriter`, and writes `FrameAt` as the still
+with each layer's values at a time. `AnimatedSvgTests` holds them to the fixtures' manifests and to the schema's rules
+with `ManifestRules`, which checks the schema's rules by hand, and `StmRenderAnimatedTests` holds
+`stm render --animated` and `--bundle`. A change of the fixtures or the schema is a change of the contract AgentDriver
+builds against, and its pull request says why.
+
+The stylesheet output draws the animation of a module that implements `IAnimatedRenderer`, the flowchart and the
+sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` builds it after the layout, only when
+`SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block
+are unchanged. It gives each element a track names a class `stm-anim-N`, which the renderer puts on a `g` around each
+part it draws, one scoped `@keyframes` rule per element and property, named `<svg id>-stm-anim-<k>`, a dot and a
+highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path, a reduced-motion rule, and the
+JSON of the root's `metadata` element. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
+`offset-distance`, `transform-box`, `transform-origin`, `translate` and `scale` declarations, which neither a theme nor
+the source can give. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
 
 `src/SplashTheMusical.Layout/Venn` ports @upsetjs/venn.js 2.0.0's layout and the fmin 0.0.4 optimizers it bundles.
 `VennLayout.Chart` computes what mermaid's `VennDiagram` chart draws and `VennLayout.Layout` what its `layout()` gives

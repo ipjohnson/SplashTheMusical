@@ -40,7 +40,7 @@ internal static class SvgValues
 		StringComparer.Ordinal,
 		"svg", "g", "defs", "title", "desc", "rect", "circle", "ellipse", "polygon", "polyline", "line", "path", "text", "tspan", "marker", "image",
 		"clipPath", "mask", "linearGradient", "radialGradient", "stop", "filter", "feGaussianBlur", "feOffset", "feBlend", "feFlood", "feComposite",
-		"feMerge", "feMergeNode", "feDropShadow", "feColorMatrix", "feMorphology", "animateMotion", "animateTransform");
+		"feMerge", "feMergeNode", "feDropShadow", "feColorMatrix", "feMorphology", "animateMotion", "animateTransform", "metadata");
 
 	/// <summary>The attributes without a namespace the sanitizer keeps, besides <c>data-*</c> and <c>aria-*</c>.</summary>
 	public static readonly FrozenSet<string> Attributes = FrozenSet.Create(
@@ -54,7 +54,7 @@ internal static class SvgValues
 		"gradientUnits", "gradientTransform", "spreadMethod", "fx", "fy", "fr", "in", "in2", "result", "stdDeviation", "dx", "dy", "mode",
 		"flood-color", "flood-opacity", "operator", "k1", "k2", "k3", "k4", "type", "values", "filterUnits", "primitiveUnits", "clipPathUnits",
 		"maskUnits", "maskContentUnits", "display", "visibility", "patternUnits", "patternContentUnits", "patternTransform", "filter", "clip-path",
-		"pointer-events", "attributeName", "begin", "dur", "path");
+		"pointer-events", "attributeName", "begin", "dur", "path", "pathLength");
 
 	/// <summary>The elements <see cref="SvgWriter.StartElement"/> writes: the sanitizer's, less <c>image</c>.</summary>
 	public static readonly FrozenSet<string> WriterElements = FrozenSet.Create(StringComparer.Ordinal, [.. Elements.Where(e => e != "image")]);

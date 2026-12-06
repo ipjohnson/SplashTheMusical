@@ -37,7 +37,7 @@
     "steps": { "$ref": "#/$defs/steps" },
     "names": { "$ref": "#/$defs/names" },
     "layers": {
-      "description": "One layer per animated element, in the order of the elements in the still SVG. The base and the layers drawn on top of each other in this order are the still attribute output.",
+      "description": "The still SVG after the base, cut in its own order: each layer is a run of elements no track animates, with the id static:<n>, or a run of one animated element's elements, with its id. An animated element whose elements are apart in the still has a layer per run, each with its id. The base and the layers drawn on top of each other in this order are the still attribute output.",
       "type": "array",
       "items": { "$ref": "#/$defs/layer" }
     },
@@ -110,16 +110,16 @@
       "additionalProperties": false
     },
     "names": {
-      "description": "The label of every id a step's from or to names and of every layer's id, for a host's caption.",
+      "description": "The label of every id a step's from or to names and of every animated layer's id, for a host's caption. A static:<n> id has none.",
       "type": "object",
       "additionalProperties": { "type": "string" }
     },
     "layer": {
-      "description": "One animated element. A layer a flow, travel, dash, fill, stroke or stroke-width track animates carries what the painter needs: its path and its resolved paint.",
+      "description": "A run of the still's elements. When a flow, travel, dash, fill, stroke or stroke-width track animates an element, the one of its layers that holds the path or shape the painter redraws carries what the painter needs: its path and its resolved paint. When a scale track animates it, that layer, or its first layer when it has no path, carries its center.",
       "type": "object",
       "properties": {
         "id": {
-          "description": "The target's source id, or msg:<n> for a sequence message.",
+          "description": "The animated element's source id, or msg:<n> for a sequence message, or static:<n>, n from 0, for a run of elements no track animates. An animated element's id repeats on each layer that holds a run of its elements, and a player applies the id's tracks to each of them. A static:<n> layer has no tracks.",
           "type": "string",
           "minLength": 1
         },
@@ -144,6 +144,10 @@
         "dash": {
           "description": "The path's own dash pattern. Missing when the path is solid.",
           "$ref": "#/$defs/dash"
+        },
+        "center": {
+          "description": "The centre of the box of the layer's shapes, in diagram coordinates, which a scale track scales about. Only on a layer a scale track animates.",
+          "$ref": "#/$defs/point"
         }
       },
       "required": ["id"],
@@ -169,7 +173,7 @@
       "type": "object",
       "properties": {
         "layer": {
-          "description": "The id of a layer.",
+          "description": "The id of the layers the track animates: every layer with this id.",
           "type": "string",
           "minLength": 1
         },

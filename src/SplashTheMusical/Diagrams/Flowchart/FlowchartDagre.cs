@@ -841,9 +841,9 @@ internal sealed class FlowchartDagre
 			Labels = node.Labels,
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
-			ColorId = node.Shape is "collapsedGroup" or "classBox" or "erBox" or "requirementBox" ? ColorId(node) : null,
+			ColorId = node.Shape is "collapsedGroup" or "classBox" or "erBox" or "requirementBox" || node.Usecase is not null ? ColorId(node) : null,
 			Linked = node.Link is not null,
-			Icon = node.Vertex?.Icon,
+			Icon = node.Vertex?.Icon ?? node.Usecase?.Icon,
 			IconColor = node.Vertex?.Icon is null ? null : FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke"),
 			Image = node.Vertex?.Image,
 			IsGroup = node.IsGroup,
@@ -863,8 +863,51 @@ internal sealed class FlowchartDagre
 		"roundedWithTitle" => RoundedWithTitle(node),
 		"divider" => UntitledCluster(node, "divider"),
 		"noteGroup" => UntitledCluster(node, "noteGroup"),
+		"usecaseSystemBoundary" => UsecaseBoundary(node),
 		_ => RectCluster(node),
 	};
+
+	/// <summary>
+	/// <c>insertCluster</c>'s <c>usecaseSystemBoundary</c> with <c>getUsecaseSystemBoundaryGeometry</c>: a frame at least
+	/// as wide as its title and the padding, with the title at its top, or a <c>package</c>'s frame with the title in a
+	/// tab above its body.
+	/// </summary>
+	private FlowchartClusterDrawing UsecaseBoundary(FlowNode node)
+	{
+		var label = _measure.Text(node.Label, node.LabelType, 200, _measure.NodeHtmlLabels);
+		var package = node.Usecase?.BoundaryType == "package";
+		var tabHeight = package ? label.Height + 10 : 0;
+		var width = Math.Max(node.Width, label.Width + (package ? 20 : node.Padding));
+		var height = package ? Math.Max(node.Height, tabHeight + (node.Padding * 2)) : node.Height;
+		var x = node.X - (width / 2);
+		var y = node.Y - (height / 2);
+		var tabWidth = package ? Math.Min(width, Math.Max(80, label.Width + 20)) : 0;
+		node.Diff = node.Width <= label.Width + node.Padding ? ((width - node.Width) / 2) - node.Padding : -node.Padding;
+		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
+		var cluster = new FlowchartClusterDrawing
+		{
+			Id = node.Id,
+			DomId = node.DomId,
+			Shape = node.Shape,
+			Classes = $"cluster usecase-system-boundary usecase-system-boundary-{(package ? "package" : "rect")} {node.Classes}".TrimEnd(),
+			X = x,
+			Y = y,
+			Width = width,
+			Height = height,
+			BoundaryBody = new SwimlaneBand(x, y + tabHeight, width, height - tabHeight),
+			BoundaryTab = package ? new SwimlaneBand(x, y, tabWidth, tabHeight) : null,
+			Label = label,
+			NodeStyles = nodeStyles,
+			LabelStyles = labelStyles,
+			ColorId = ColorId(node),
+			LabelX = package ? x + ((tabWidth - label.Width) / 2) : node.X - (label.Width / 2),
+			LabelY = package ? y + ((tabHeight - label.Height) / 2) : y + _titleTopMargin,
+		};
+		node.Width = width;
+		node.Height = height;
+		node.IsFrame = true;
+		return cluster;
+	}
 
 	/// <summary>
 	/// <c>insertCluster</c>'s <c>roundedWithTitle</c>, a composite state: an outer frame at least as wide as its title
@@ -1241,18 +1284,17 @@ internal sealed class FlowchartDagre
 			DataPoints = dataPoints,
 			LinePoints = edge.Step is { ShowNumber: true } ? EdgePath.LineData(CollectionsMarshal.AsSpan(points), curve) : [],
 			Step = edge.Step is { } step ? StepMarks(step, data, strokeColor ?? _measure.LineColor) : null,
+			StrokePaint = Paint(strokeColor ?? _measure.LineColor),
 		};
 	}
 
 	/// <summary>
 	/// <c>insertEdgeStepDot</c>'s timing and colour: the dot starts at its step's place in the cycle, moves for one step
-	/// and waits for the other steps, in the edge's stroke colour or the theme's <c>lineColor</c>. A colour the SVG
-	/// writer does not take is left out, as a browser leaves out a paint it cannot read.
+	/// and waits for the other steps, in the edge's stroke colour or the theme's <c>lineColor</c>.
 	/// </summary>
 	private FlowchartEdgeStep StepMarks(FlowEdgeStep step, string pathData, string? color)
 	{
-		var bare = StripStroke(color)?.Trim();
-		var paint = bare is not null && Rendering.SvgValues.IsAllowedPaint(bare) ? bare : null;
+		var paint = Paint(color);
 		var badgeFill = paint ?? "#333333";
 		return new FlowchartEdgeStep(
 			step.Step,
@@ -1266,16 +1308,16 @@ internal sealed class FlowchartDagre
 			BadgeFill = badgeFill,
 			BadgeText = FlowchartStepBadges.TextColor(badgeFill, _measure.BadgeTextColors),
 		};
+	}
 
-		static string? StripStroke(string? value)
-		{
-			if (value is null || !value.StartsWith("stroke:", StringComparison.Ordinal))
-			{
-				return value;
-			}
-
-			return value["stroke:".Length..].TrimStart();
-		}
+	/// <summary>
+	/// An edge's stroke colour as a paint, without the <c>stroke:</c> the hand-drawn look keeps. A colour the SVG writer
+	/// does not take is <c>null</c>, as a browser leaves out a paint it cannot read.
+	/// </summary>
+	private static string? Paint(string? color)
+	{
+		var bare = (color is not null && color.StartsWith("stroke:", StringComparison.Ordinal) ? color["stroke:".Length..] : color)?.Trim();
+		return bare is not null && Rendering.SvgValues.IsAllowedPaint(bare) ? bare : null;
 	}
 
 	/// <summary>

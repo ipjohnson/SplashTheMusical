@@ -47,6 +47,7 @@ internal enum MarkerDiagram
 	State,
 	Er,
 	Requirement,
+	Usecase,
 	Mindmap,
 }
 
@@ -137,6 +138,7 @@ internal static class EdgeMarkers
 		MarkerDiagram.Requirement => neo
 			? ["requirement_contains_neo", "requirement_arrow_neo"]
 			: ["requirement_contains", "requirement_arrow"],
+		MarkerDiagram.Usecase => ["point", "circle", "cross", "extension"],
 		MarkerDiagram.Mindmap => ["point"],
 		_ => throw new ArgumentOutOfRangeException(nameof(diagram), diagram, null),
 	};
