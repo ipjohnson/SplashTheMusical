@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed7e8ceb32fced43
+accept	yes
+drawn	yes
+frame	0	01	ui	Web.Cart	1
+frame	1	02	pcr	Ops.Runner	2
+frame	2	03	cmd	Cart.AddItem	101
+frame	3	04	evt	Cart.ItemAdded	201
+frame	4	05	evt	Cart.ItemRemoved	202
+frame	5	06	evt	Stock.Changed	203
+frame	6	07	rmo	Cart.Items	102
+label	C/RM: Cart
+label	C/RM: Cart
+label	Stream: Cart
+label	Stream: Cart
+label	Stream: Stock
+label	UI/A: Ops
+label	UI/A: Web
+lane	1	UI/A: Web
+lane	101	C/RM: Cart
+lane	102	C/RM: Cart
+lane	2	UI/A: Ops
+lane	201	Stream: Cart
+lane	202	Stream: Cart
+lane	203	Stream: Stock
+relation	01	02
+relation	02	03
+relation	03	04
+relation	04	05
+relation	05	06
+relation	06	07
+type	eventmodeling

@@ -1,4 +1,3 @@
-using Mermaider;
 using SplashTheMusical.Looks;
 
 namespace SplashTheMusical.Benchmarks;
@@ -40,7 +39,7 @@ public static class SvgSizes
 	{
 		try
 		{
-			return MermaidRenderer.RenderSvg(source).Length.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+			return LenientMermaider.RenderSvg(source).Length.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 		}
 		catch (Exception)
 		{

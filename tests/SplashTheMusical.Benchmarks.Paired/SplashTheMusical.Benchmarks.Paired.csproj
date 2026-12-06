@@ -14,6 +14,9 @@
     <PackageReference Include="Mermaider" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../SplashTheMusical.Benchmarks/LenientMermaider.cs" Link="LenientMermaider.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/SplashTheMusical/SplashTheMusical.csproj" />
     <ProjectReference Include="../SplashTheMusical.Benchmarks.Layouts/SplashTheMusical.Benchmarks.Layouts.csproj" />
   </ItemGroup>

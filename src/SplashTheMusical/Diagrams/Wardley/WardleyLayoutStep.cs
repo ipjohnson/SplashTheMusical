@@ -1,0 +1,649 @@
+// Upstream: packages/mermaid/src/diagrams/wardley/wardleyRenderer.ts
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Parsing;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Diagrams.Wardley;
+
+/// <summary>
+/// <c>draw</c> in <c>wardleyRenderer.ts</c>: the map's background, title, axes, stages and grid, then the pipelines, links,
+/// trends, nodes, annotations, notes, accelerators and deaccelerators of <see cref="WardleyData"/>, each projected from
+/// its percentages onto the canvas inside the config's <c>padding</c>. A pipeline moves its parent's square to the
+/// middle of the pipeline's box, and the links, trends and nodes drawn after it read the moved position.
+/// </summary>
+/// <remarks>
+/// The colours are <c>getTheme</c>'s: the theme's <c>wardley</c> variables, else the fallbacks <c>draw</c> names.
+/// mermaid.js's <c>styles.ts</c> rules reach nothing, because <c>draw</c> removes every child of the SVG, the stylesheet
+/// included, before it draws. A text is the db's with its entity codes decoded, as the browser shows the SVG mermaid.js
+/// writes, and the title is the db's sanitized one. The annotations box is as wide as its longest line's advance, which
+/// <c>getComputedTextLength</c> gives, and its height takes half of a line's box, the font's ascent and descent each
+/// rounded to whole pixels as Chromium's <c>getBBox</c> rounds them.
+/// </remarks>
+internal static class WardleyLayoutStep
+{
+	private static readonly string[] DefaultStages = ["Genesis", "Custom Built", "Product", "Commodity"];
+
+	public static WardleyLayout Run(WardleyDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
+		var config = context.Config;
+		var c = config.WardleyBeta;
+		var padding = c.Padding ?? 48;
+		var nodeRadius = c.NodeRadius ?? 6;
+		var nodeLabelOffset = c.NodeLabelOffset ?? 8;
+		var axisFontSize = c.AxisFontSize ?? 12;
+		var labelFontSize = c.LabelFontSize ?? 10;
+		var theme = new Theme(config.ThemeVariables);
+		var squareSize = nodeRadius * 1.6;
+		var data = WardleyData.Build(document);
+		var title = !string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title;
+		var width = data.Size?.Width ?? c.Width ?? 900;
+		var height = data.Size?.Height ?? c.Height ?? 600;
+
+		var root = new WardleyGroup("wardley-map");
+		root.Children.Add(new WardleyRect("wardley-background", null, null, width, height, theme.BackgroundColor));
+		var chartWidth = width - (padding * 2);
+		var chartHeight = height - (padding * 2);
+		if (!string.IsNullOrEmpty(title))
+		{
+			root.Children.Add(new WardleyText("wardley-title", width / 2, padding / 2, EntityCodes.Decode(FlowchartLabels.Sanitized(title)), theme.AxisTextColor, axisFontSize * 1.05)
+			{
+				FontWeight = "bold",
+				Anchor = "middle",
+				Baseline = "middle",
+			});
+		}
+
+		double ProjectX(double value) => padding + (value / 100 * chartWidth);
+		double ProjectY(double value) => height - padding - (value / 100 * chartHeight);
+
+		var axes = new WardleyGroup("wardley-axes");
+		root.Children.Add(axes);
+		axes.Children.Add(new WardleyLine(null, padding, height - padding, width - padding, height - padding, theme.AxisColor, 1));
+		axes.Children.Add(new WardleyLine(null, padding, padding, padding, height - padding, theme.AxisColor, 1));
+		axes.Children.Add(new WardleyText("wardley-axis-label wardley-axis-label-x", padding + (chartWidth / 2), height - (padding / 4), "Evolution", theme.AxisTextColor, axisFontSize)
+		{
+			FontWeight = "bold",
+			Anchor = "middle",
+		});
+		axes.Children.Add(new WardleyText("wardley-axis-label wardley-axis-label-y", padding / 3, padding + (chartHeight / 2), "Visibility", theme.AxisTextColor, axisFontSize)
+		{
+			FontWeight = "bold",
+			Anchor = "middle",
+			Rotation = (-90, padding / 3, padding + (chartHeight / 2)),
+		});
+
+		AddStages(root, data, theme, padding, chartWidth, height, axisFontSize);
+		if (c.ShowGrid ?? false)
+		{
+			var grid = new WardleyGroup("wardley-grid");
+			root.Children.Add(grid);
+			for (var i = 1; i < 4; i++)
+			{
+				var ratio = i / 4.0;
+				var x = padding + (chartWidth * ratio);
+				grid.Children.Add(new WardleyLine(null, x, padding, x, height - padding, theme.GridColor, 0) { DashArray = "2 6" });
+				var y = height - padding - (chartHeight * ratio);
+				grid.Children.Add(new WardleyLine(null, padding, y, width - padding, y, theme.GridColor, 0) { DashArray = "2 6" });
+			}
+		}
+
+		var nodes = new Dictionary<string, WardleyData.Node>(StringComparer.Ordinal);
+		var positions = new Dictionary<string, Position>(StringComparer.Ordinal);
+		foreach (var node in data.Nodes)
+		{
+			nodes[node.Id] = node;
+			positions[node.Id] = new Position(ProjectX(node.X), ProjectY(node.Y));
+		}
+
+		if (data.Pipelines.Count > 0)
+		{
+			AddPipelines(root, data, nodes, positions, theme, nodeRadius, squareSize, context);
+		}
+
+		AddLinks(root, data, nodes, positions, theme, nodeRadius, squareSize, labelFontSize, context);
+
+		var trends = new WardleyGroup("wardley-trends");
+		root.Children.Add(trends);
+		foreach (var trend in data.Trends)
+		{
+			if (!positions.TryGetValue(trend.NodeId, out var origin))
+			{
+				continue;
+			}
+
+			var targetX = ProjectX(trend.TargetX);
+			var targetY = ProjectY(trend.TargetY);
+			var dx = targetX - origin.X;
+			var dy = targetY - origin.Y;
+			var distance = Math.Sqrt((dx * dx) + (dy * dy));
+			var shortenBy = nodeRadius + 2;
+			var x2 = distance > shortenBy ? targetX - (dx / distance * shortenBy) : targetX;
+			var y2 = distance > shortenBy ? targetY - (dy / distance * shortenBy) : targetY;
+			trends.Children.Add(new WardleyLine("wardley-trend", origin.X, origin.Y, x2, y2, theme.EvolutionStroke, 1)
+			{
+				DashArray = "4 4",
+				MarkerEnd = WardleyMarker.Trend,
+			});
+		}
+
+		var nodesGroup = new WardleyGroup("wardley-nodes");
+		root.Children.Add(nodesGroup);
+		foreach (var node in data.Nodes)
+		{
+			context.Checkpoint.Check();
+			nodesGroup.Children.Add(Node(node, positions[node.Id], theme, nodeRadius, nodeLabelOffset, labelFontSize, squareSize));
+		}
+
+		if (data.Annotations.Count > 0)
+		{
+			AddAnnotations(root, data, theme, padding, width, height, ProjectX, ProjectY, context);
+		}
+
+		if (data.Notes.Count > 0)
+		{
+			var notes = new WardleyGroup("wardley-notes");
+			root.Children.Add(notes);
+			foreach (var note in data.Notes)
+			{
+				notes.Children.Add(new WardleyText(null, ProjectX(note.X), ProjectY(note.Y), EntityCodes.Decode(note.Text), theme.AxisTextColor, 11)
+				{
+					Anchor = "start",
+					FontWeight = "bold",
+				});
+			}
+		}
+
+		AddForces(root, "wardley-accelerators", data.Accelerators, theme, ProjectX, ProjectY, left: false);
+		AddForces(root, "wardley-deaccelerators", data.Deaccelerators, theme, ProjectX, ProjectY, left: true);
+		return new WardleyLayout(width, height, c.UseMaxWidth ?? true, root, theme.EvolutionStroke, theme.LinkStroke);
+	}
+
+	/// <summary>
+	/// The stage labels and the dashed lines between them: the document's stages with their boundaries when every stage
+	/// has one, else <see cref="DefaultStages"/> or the document's stages spread evenly.
+	/// </summary>
+	private static void AddStages(WardleyGroup root, WardleyData data, Theme theme, double padding, double chartWidth, double height, double axisFontSize)
+	{
+		IReadOnlyList<string> stages = data.Stages.Count > 0 ? data.Stages : DefaultStages;
+		var group = new WardleyGroup("wardley-stages");
+		root.Children.Add(group);
+		var custom = data.Stages.Count > 0 && data.StageBoundaries.Count == stages.Count;
+		var previous = 0.0;
+		var stageWidth = 1.0 / stages.Count;
+		for (var index = 0; index < stages.Count; index++)
+		{
+			double start, end;
+			if (custom)
+			{
+				start = previous;
+				end = data.StageBoundaries[index];
+				previous = end;
+			}
+			else
+			{
+				start = index * stageWidth;
+				end = (index + 1) * stageWidth;
+			}
+
+			var startX = padding + (start * chartWidth);
+			var endX = padding + (end * chartWidth);
+			if (index > 0)
+			{
+				group.Children.Add(new WardleyLine(null, startX, padding, startX, height - padding, "#000", 1) { DashArray = "5 5", Opacity = 0.8 });
+			}
+
+			group.Children.Add(new WardleyText("wardley-stage-label", (startX + endX) / 2, height - (padding / 1.5), EntityCodes.Decode(stages[index]), theme.AxisTextColor, axisFontSize - 2)
+			{
+				Anchor = "middle",
+			});
+		}
+	}
+
+	/// <summary>
+	/// Each pipeline's dotted links between its components in the order of their evolution and its box around them, which
+	/// moves the parent's square to the box's top, two thirds of it outside.
+	/// </summary>
+	private static void AddPipelines(
+		WardleyGroup root,
+		WardleyData data,
+		Dictionary<string, WardleyData.Node> nodes,
+		Dictionary<string, Position> positions,
+		Theme theme,
+		double nodeRadius,
+		double squareSize,
+		DiagramRenderContext context)
+	{
+		var boxes = new WardleyGroup("wardley-pipelines");
+		var links = new WardleyGroup("wardley-pipeline-links");
+		root.Children.Add(boxes);
+		root.Children.Add(links);
+		foreach (var pipeline in data.Pipelines)
+		{
+			context.Checkpoint.Check();
+			if (pipeline.ComponentIds.Count == 0)
+			{
+				continue;
+			}
+
+			var sorted = pipeline.ComponentIds
+				.Where(id => positions.ContainsKey(id) && nodes.ContainsKey(id))
+				.OrderBy(id => nodes[id].X)
+				.ToList();
+			for (var i = 0; i < sorted.Count - 1; i++)
+			{
+				var current = positions[sorted[i]];
+				var next = positions[sorted[i + 1]];
+				links.Children.Add(new WardleyLine("wardley-pipeline-evolution-link", current.X, current.Y, next.X, next.Y, theme.LinkStroke, 1) { DashArray = "4 4" });
+			}
+
+			var minX = double.PositiveInfinity;
+			var maxX = double.NegativeInfinity;
+			var y = 0.0;
+			foreach (var id in pipeline.ComponentIds)
+			{
+				if (positions.TryGetValue(id, out var position))
+				{
+					minX = Math.Min(minX, position.X);
+					maxX = Math.Max(maxX, position.X);
+					y = position.Y;
+				}
+			}
+
+			if (double.IsPositiveInfinity(minX) || double.IsNegativeInfinity(maxX))
+			{
+				continue;
+			}
+
+			const double Padding = 15;
+			var boxHeight = nodeRadius * 4;
+			var boxTop = y - (boxHeight / 2);
+			if (positions.TryGetValue(pipeline.NodeId, out var parent))
+			{
+				parent.X = (minX + maxX) / 2;
+				parent.Y = boxTop - (squareSize / 6);
+			}
+
+			boxes.Children.Add(new WardleyRect("wardley-pipeline-box", minX - Padding, boxTop, maxX - minX + (Padding * 2), boxHeight, "none")
+			{
+				Stroke = theme.AxisColor,
+				StrokeWidth = 1.5,
+				Radius = 4,
+			});
+		}
+	}
+
+	/// <summary>
+	/// The links whose ends both have a position, except a pipeline component's link to its pipeline's parent, each from
+	/// the edge of one node to the edge of the other, then the labels of those with a label, beside the middle of the
+	/// line and turned along it.
+	/// </summary>
+	private static void AddLinks(
+		WardleyGroup root,
+		WardleyData data,
+		Dictionary<string, WardleyData.Node> nodes,
+		Dictionary<string, Position> positions,
+		Theme theme,
+		double nodeRadius,
+		double squareSize,
+		double labelFontSize,
+		DiagramRenderContext context)
+	{
+		var group = new WardleyGroup("wardley-links");
+		root.Children.Add(group);
+		var pipelines = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+		foreach (var pipeline in data.Pipelines)
+		{
+			pipelines[pipeline.NodeId] = new HashSet<string>(pipeline.ComponentIds, StringComparer.Ordinal);
+		}
+
+		var valid = data.Links
+			.Where(link => positions.ContainsKey(link.Source) && positions.ContainsKey(link.Target)
+				&& !(pipelines.TryGetValue(link.Target, out var members) && members.Contains(link.Source)))
+			.ToList();
+		double Radius(string id) => nodes[id].IsPipelineParent ? squareSize / Math.Sqrt(2) : nodeRadius;
+		foreach (var link in valid)
+		{
+			context.Checkpoint.Check();
+			var source = positions[link.Source];
+			var target = positions[link.Target];
+			var dx = target.X - source.X;
+			var dy = target.Y - source.Y;
+			var distance = Math.Sqrt((dx * dx) + (dy * dy));
+			var sourceRadius = Radius(link.Source);
+			var targetRadius = Radius(link.Target);
+			var backX = source.X - target.X;
+			var backY = source.Y - target.Y;
+			var backDistance = Math.Sqrt((backX * backX) + (backY * backY));
+			var forward = link.Flow is WardleyFlow.Forward or WardleyFlow.Both;
+			var backward = link.Flow is WardleyFlow.Backward or WardleyFlow.Both;
+			group.Children.Add(new WardleyLine(
+				link.Dashed ? "wardley-link wardley-link--dashed" : "wardley-link",
+				source.X + (dx / distance * sourceRadius),
+				source.Y + (dy / distance * sourceRadius),
+				target.X + (backX / backDistance * targetRadius),
+				target.Y + (backY / backDistance * targetRadius),
+				theme.LinkStroke,
+				1)
+			{
+				DashArray = link.Dashed ? "6 6" : null,
+				MarkerEnd = forward ? WardleyMarker.LinkEnd : WardleyMarker.None,
+				MarkerStart = backward ? WardleyMarker.LinkStart : WardleyMarker.None,
+			});
+		}
+
+		const double Offset = 8;
+		foreach (var link in valid)
+		{
+			if (string.IsNullOrEmpty(link.Label))
+			{
+				continue;
+			}
+
+			var source = positions[link.Source];
+			var target = positions[link.Target];
+			var midX = (source.X + target.X) / 2;
+			var midY = (source.Y + target.Y) / 2;
+			var dx = target.X - source.X;
+			var dy = target.Y - source.Y;
+			var distance = Math.Sqrt((dx * dx) + (dy * dy));
+			var labelX = midX + (dy / distance * Offset);
+			var labelY = midY + (-dx / distance * Offset);
+			var angle = Math.Atan2(dy, dx) * 180 / Math.PI;
+			if (angle > 90 || angle < -90)
+			{
+				angle += 180;
+			}
+
+			group.Children.Add(new WardleyText("wardley-link-label", labelX, labelY, EntityCodes.Decode(link.Label), theme.AxisTextColor, labelFontSize)
+			{
+				Anchor = "middle",
+				Baseline = "middle",
+				Rotation = (angle, labelX, labelY),
+			});
+		}
+	}
+
+	/// <summary>
+	/// A node's group: its sourcing overlay, its circle unless it is an anchor, a pipeline's parent or bought from the
+	/// market, the market's triangle of dots, a pipeline parent's square, the inertia bar and the label.
+	/// </summary>
+	private static WardleyGroup Node(WardleyData.Node node, Position position, Theme theme, double nodeRadius, double nodeLabelOffset, double labelFontSize, double squareSize)
+	{
+		var group = new WardleyGroup("wardley-node wardley-node--" + node.ClassName, node.Id);
+		var (x, y) = (position.X, position.Y);
+		var anchor = node.ClassName == "anchor";
+		switch (node.SourceStrategy)
+		{
+			case WardleyStrategy.Outsource:
+				group.Children.Add(new WardleyCircle("wardley-outsource-overlay", x, y, nodeRadius * 2, "#666", theme.ComponentStroke, 1));
+				break;
+			case WardleyStrategy.Buy:
+				group.Children.Add(new WardleyCircle("wardley-buy-overlay", x, y, nodeRadius * 2, "#ccc", theme.ComponentStroke, 1));
+				break;
+			case WardleyStrategy.Build:
+				group.Children.Add(new WardleyCircle("wardley-build-overlay", x, y, nodeRadius * 2, "#eee", "#000", 1));
+				break;
+			case WardleyStrategy.Market:
+				group.Children.Add(new WardleyCircle("wardley-market-overlay", x, y, nodeRadius * 2, "white", theme.ComponentStroke, 1));
+				break;
+		}
+
+		if (!node.IsPipelineParent && node.SourceStrategy != WardleyStrategy.Market && !anchor)
+		{
+			group.Children.Add(new WardleyCircle(null, x, y, nodeRadius, theme.ComponentFill, theme.ComponentStroke, 1));
+		}
+
+		if (node.SourceStrategy == WardleyStrategy.Market)
+		{
+			var triangleRadius = nodeRadius * 1.2;
+			var across = triangleRadius * Math.Cos(Math.PI / 6);
+			var down = triangleRadius * Math.Sin(Math.PI / 6);
+			(double X, double Y) top = (x, y - triangleRadius), left = (x - across, y + down), right = (x + across, y + down);
+			group.Children.Add(new WardleyLine("wardley-market-line", top.X, top.Y, left.X, left.Y, theme.ComponentStroke, 1));
+			group.Children.Add(new WardleyLine("wardley-market-line", left.X, left.Y, right.X, right.Y, theme.ComponentStroke, 1));
+			group.Children.Add(new WardleyLine("wardley-market-line", right.X, right.Y, top.X, top.Y, theme.ComponentStroke, 1));
+			foreach (var dot in (ReadOnlySpan<(double X, double Y)>)[top, left, right])
+			{
+				group.Children.Add(new WardleyCircle("wardley-market-dot", dot.X, dot.Y, nodeRadius * 0.7, "white", theme.ComponentStroke, 2));
+			}
+		}
+
+		if (node.IsPipelineParent)
+		{
+			group.Children.Add(new WardleyRect(null, x - (squareSize / 2), y - (squareSize / 2), squareSize, squareSize, theme.ComponentFill)
+			{
+				Stroke = theme.ComponentStroke,
+				StrokeWidth = 1,
+			});
+		}
+
+		if (node.Inertia == true)
+		{
+			var offset = node.IsPipelineParent ? (squareSize / 2) + 15 : nodeRadius + 15;
+			if (node.SourceStrategy is not null)
+			{
+				offset += nodeRadius + 10;
+			}
+
+			var lineHeight = node.IsPipelineParent ? squareSize : nodeRadius * 2;
+			group.Children.Add(new WardleyLine("wardley-inertia", x + offset, y - (lineHeight / 2), x + offset, y + (lineHeight / 2), theme.ComponentStroke, 6));
+		}
+
+		double labelX, labelY;
+		if (anchor)
+		{
+			labelX = node.LabelOffsetX is { } ax ? x + ax : x;
+			labelY = node.LabelOffsetY is { } ay ? y + ay : y - 3;
+		}
+		else
+		{
+			var defaultX = nodeLabelOffset + (node.SourceStrategy is not null && node.LabelOffsetX is null ? 10 : 0);
+			var defaultY = -nodeLabelOffset - (node.SourceStrategy is not null && node.LabelOffsetY is null ? 10 : 0);
+			labelX = x + (node.LabelOffsetX ?? defaultX);
+			labelY = y + (node.LabelOffsetY ?? defaultY);
+		}
+
+		group.Children.Add(new WardleyText("wardley-node-label", labelX, labelY, EntityCodes.Decode(node.Label), anchor ? "#000" : theme.ComponentLabelColor, labelFontSize)
+		{
+			FontWeight = anchor ? "bold" : "normal",
+			Anchor = anchor ? "middle" : "start",
+			Baseline = anchor ? "middle" : "auto",
+		});
+		return group;
+	}
+
+	/// <summary>
+	/// The numbered circle of each annotation, and with an <c>annotations</c> position the box that lists the annotations
+	/// with a text in the order of their numbers, kept inside the chart.
+	/// </summary>
+	private static void AddAnnotations(
+		WardleyGroup root,
+		WardleyData data,
+		Theme theme,
+		double mapPadding,
+		double width,
+		double height,
+		Func<double, double> projectX,
+		Func<double, double> projectY,
+		DiagramRenderContext context)
+	{
+		var group = new WardleyGroup("wardley-annotations");
+		root.Children.Add(group);
+		foreach (var annotation in data.Annotations)
+		{
+			var mark = new WardleyGroup("wardley-annotation");
+			var x = projectX(annotation.X);
+			var y = projectY(annotation.Y);
+			mark.Children.Add(new WardleyCircle(null, x, y, 10, "white", theme.AxisColor, 1.5));
+			mark.Children.Add(new WardleyText(null, x, y, JsNumber.ToString(annotation.Number), theme.AxisTextColor, 10)
+			{
+				Anchor = "middle",
+				Baseline = "central",
+				FontWeight = "bold",
+			});
+			group.Children.Add(mark);
+		}
+
+		if (data.AnnotationsBox is not { } at)
+		{
+			return;
+		}
+
+		const double Padding = 10;
+		const double LineHeight = 16;
+		const double FontSize = 11;
+		var box = new WardleyGroup("wardley-annotations-box");
+		group.Children.Add(box);
+		var lines = data.Annotations
+			.Where(annotation => annotation.Text.Length > 0)
+			.OrderBy(annotation => annotation.Number)
+			.Select(annotation => JsNumber.ToString(annotation.Number) + ". " + EntityCodes.Decode(annotation.Text))
+			.ToList();
+		if (lines.Count == 0)
+		{
+			return;
+		}
+
+		var font = new FontSpec(FontFamily(context.Config), FontSize);
+		var maxWidth = 0.0;
+		var maxHeight = 0.0;
+		foreach (var line in lines)
+		{
+			var metrics = context.TextMeasurer.Measure(Collapse(line), font);
+			maxWidth = Math.Max(maxWidth, metrics.Width);
+			maxHeight = Math.Max(maxHeight, JsMath.Round(metrics.Ascent) + JsMath.Round(metrics.Descent));
+		}
+
+		var boxWidth = maxWidth + (Padding * 2) + 105;
+		var boxHeight = (lines.Count * LineHeight) + (Padding * 2) + (maxHeight / 2);
+		var boxX = Math.Max(mapPadding, Math.Min(projectX(at.X), width - mapPadding - boxWidth));
+		var boxY = Math.Max(mapPadding, Math.Min(projectY(at.Y), height - mapPadding - boxHeight));
+		box.Children.Add(new WardleyRect(null, boxX, boxY, boxWidth, boxHeight, "white")
+		{
+			Stroke = theme.AxisColor,
+			StrokeWidth = 1.5,
+			Radius = 4,
+		});
+		for (var i = 0; i < lines.Count; i++)
+		{
+			box.Children.Add(new WardleyText(null, boxX + Padding, boxY + Padding + ((i + 1) * LineHeight), lines[i], theme.AxisTextColor, FontSize)
+			{
+				Anchor = "start",
+				Baseline = "middle",
+			});
+		}
+	}
+
+	/// <summary>The accelerators' arrows pointing right, or the deaccelerators' pointing left, each with its name below.</summary>
+	private static void AddForces(
+		WardleyGroup root,
+		string cls,
+		List<WardleyData.Mark> forces,
+		Theme theme,
+		Func<double, double> projectX,
+		Func<double, double> projectY,
+		bool left)
+	{
+		if (forces.Count == 0)
+		{
+			return;
+		}
+
+		const double ArrowWidth = 60;
+		const double ArrowHeight = 30;
+		const double ArrowHeadWidth = 20;
+		var group = new WardleyGroup(cls);
+		root.Children.Add(group);
+		foreach (var force in forces)
+		{
+			var x = projectX(force.X);
+			var y = projectY(force.Y);
+			(double X, double Y)[] points = left
+				?
+				[
+					(x + ArrowWidth, y - (ArrowHeight / 2)),
+					(x + ArrowHeadWidth, y - (ArrowHeight / 2)),
+					(x + ArrowHeadWidth, y - (ArrowHeight / 2) - 8),
+					(x, y),
+					(x + ArrowHeadWidth, y + (ArrowHeight / 2) + 8),
+					(x + ArrowHeadWidth, y + (ArrowHeight / 2)),
+					(x + ArrowWidth, y + (ArrowHeight / 2)),
+				]
+				:
+				[
+					(x, y - (ArrowHeight / 2)),
+					(x + ArrowWidth - ArrowHeadWidth, y - (ArrowHeight / 2)),
+					(x + ArrowWidth - ArrowHeadWidth, y - (ArrowHeight / 2) - 8),
+					(x + ArrowWidth, y),
+					(x + ArrowWidth - ArrowHeadWidth, y + (ArrowHeight / 2) + 8),
+					(x + ArrowWidth - ArrowHeadWidth, y + (ArrowHeight / 2)),
+					(x, y + (ArrowHeight / 2)),
+				];
+			group.Children.Add(new WardleyArrowPath(points, "white", theme.ComponentStroke));
+			group.Children.Add(new WardleyText(null, x + (ArrowWidth / 2), y + (ArrowHeight / 2) + 15, EntityCodes.Decode(force.Text), theme.AxisTextColor, 10)
+			{
+				Anchor = "middle",
+				FontWeight = "bold",
+			});
+		}
+	}
+
+	/// <summary>The theme's <c>fontFamily</c>, or the config's.</summary>
+	private static string FontFamily(MermaidConfig config)
+	{
+		var variables = config.ThemeVariables;
+		var value = variables is { Kind: MermaidValueKind.Mapping } ? variables["fontFamily"] : null;
+		return (value is { Kind: MermaidValueKind.String } font ? font.String : config.FontFamily ?? "").TrimEnd(';');
+	}
+
+	/// <summary>The text an SVG <c>text</c> draws: runs of white space as one space, with none at the ends.</summary>
+	private static string Collapse(string text) => string.Join(' ', text.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
+
+	/// <summary>A node's place on the canvas, which a pipeline moves.</summary>
+	private sealed class Position(double x, double y)
+	{
+		public double X { get; set; } = x;
+
+		public double Y { get; set; } = y;
+	}
+
+	/// <summary><c>getTheme</c>: each colour from the theme's <c>wardley</c> variables, else its fallback.</summary>
+	private sealed class Theme(MermaidValue? variables)
+	{
+		private readonly MermaidValue? _wardley = Member(variables, "wardley");
+
+		public string? BackgroundColor => Get("backgroundColor") ?? Text(Member(variables, "background")) ?? "#fff";
+
+		public string? AxisColor => Get("axisColor") ?? "#000";
+
+		public string? AxisTextColor => Get("axisTextColor") ?? Text(Member(variables, "primaryTextColor")) ?? "#222";
+
+		public string? GridColor => Get("gridColor") ?? "rgba(100, 100, 100, 0.2)";
+
+		public string? ComponentFill => Get("componentFill") ?? "#fff";
+
+		public string? ComponentStroke => Get("componentStroke") ?? "#000";
+
+		public string? ComponentLabelColor => Get("componentLabelColor") ?? Text(Member(variables, "primaryTextColor")) ?? "#222";
+
+		public string? LinkStroke => Get("linkStroke") ?? "#000";
+
+		public string? EvolutionStroke => Get("evolutionStroke") ?? "#dc3545";
+
+		private string? Get(string name) => Text(Member(_wardley, name));
+
+		private static MermaidValue? Member(MermaidValue? value, string name) => value is { Kind: MermaidValueKind.Mapping } ? value[name] : null;
+
+		private static string? Text(MermaidValue? value) =>
+			value?.Kind switch
+			{
+				MermaidValueKind.String => value.String,
+				MermaidValueKind.Number => JsNumber.ToString(value.Number),
+				_ => null,
+			};
+	}
+}
