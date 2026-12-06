@@ -211,8 +211,9 @@ renderer writes today, is not a Flutter family. The attribute mode therefore wri
 
 ### Shadows
 
-The attribute mode writes no `filter` element and no `filter` attribute, so a diagram has no shadow there.
-[Decision 2](#decisions) covers drawing one another way.
+The attribute mode writes no `filter` element and no `filter` attribute, so mermaid.js's drop shadow is not drawn
+there. A look draws a shadow another way, with `LookOptions.Shadow`, which copies each outline under the node and needs
+no filter. [Options](#options) describes it and [decision 2](#decisions) records it.
 
 ### Tests
 
@@ -256,9 +257,9 @@ site config's.
 
 ### Options
 
-Five options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
-follow, then the two ipjohnson/SplashTheMusical#266 added, and [compact output](#compact-output) has a section of its
-own.
+Seven options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
+follow, then the two ipjohnson/SplashTheMusical#266 added, then the shadow and the sheen, and
+[compact output](#compact-output) has a section of its own.
 
 - **Opaque edge labels.** `FlowchartRenderer.WriteEdgeLabel` already draws a `rect` behind a label when
   `FlowchartStyle.EdgeLabelBackground` is set. ipjohnson/SplashTheMusical#268 turns it on where mermaid.js draws a
@@ -294,6 +295,32 @@ ipjohnson/SplashTheMusical#266 added two more, which its looks needed and no con
 - **Layered spacing.** `LookOptions.LayeredSpacing` multiplies the spacings between nodes, layers and edges that
   mermaid.js's ELK input fixes, so a look's spacing reaches a graph the layered engine lays out. The dagre port reads
   `nodeSpacing` and `rankSpacing` from the config, which a look sets in its config defaults.
+
+The looks `lift`, `studio`, `midnight` and `neon` added two effects. Both are `null` by default, and neither uses a
+`filter`, so the attribute output draws them as the stylesheet output does and flutter_svg draws them.
+
+- **Shadow.** `LookOptions.Shadow` is a `LookShadow`: an offset, a blur, a colour and an opacity, and the colour,
+  opacity and blur of a glow under a node of the class `active`. `FlowchartEffects.WriteShadows` writes a
+  `g.stm-shadows` before `g.nodes`, with a `g.stm-shadow` per node, or a `g.stm-glow` centred on an active node. Each
+  holds 3 to 6 copies of the node's outline, the elements of class `label-container` or `outer-path` or else the first
+  filled element, each grown by a stroke of the shadow's colour with `stroke-linejoin: round` and drawn at opacity
+  `1 - (1 - Opacity)^(1/layers)`. The copies overlap most under the shape, so the shadow fades towards its outer edge.
+  `SequenceRenderer` draws the same under each participant box, and at 60% of the opacity under each note, through
+  `SequenceLayout.Shadow`.
+- **Sheen.** `LookOptions.Sheen` is a `LookSheen`: a vertical gradient from a colour at one opacity at the top to a
+  colour at another at the bottom. `FlowchartEffects.WriteSheen` writes a `g.stm-sheen` in each node after its outline
+  and before its label, with copies of the outline filled with `url(#<svg id>-stm-sheen)`, a `linearGradient` written
+  once per SVG. A sequence diagram's participant boxes and notes get one through `SequenceLayout.Sheen`. A type's rule
+  such as `.node rect`, and the `neo` look's `[data-look="neo"].node rect`, would paint the copies with the node's
+  fill, so `MermaidStylesheet.LookSheen`, `.node .stm-sheen * { fill: url(#…-stm-sheen) !important; stroke: none
+  !important }`, follows the look's rules whenever the resolved look has a sheen. `ConfigSite.LookSheen` keys it in the
+  style cache, so it is written for any look, a host's included.
+
+`EdgeLabelBackground.InLook` copies both into `FlowchartStyle`, so `FlowchartRenderer` draws them in a flowchart, state,
+class, ER, requirement and block diagram. The effects cost size, because each is a copy of an outline: the flowchart of
+the look sheets is 14.5 KB in `calm`, 25 KB in `lift` and 33 KB in `neon` in the stylesheet output. `LookEffectsTests`
+holds the groups, the gradient, the absence of a filter and the sheen's fill in both outputs, for STM's looks, a
+look made from a `LookDesign` and a host's own `IDiagramLook`.
 
 `TestLook` turns both label options on. `LookOptionsTests` holds the cases of `tests/SplashTheMusical.Tests/Looks/LookCases.cs`,
 among them the state diagram of #269 and `corpus/state/mermaider-compat-state-multiple-self-loops` with each engine,
@@ -387,8 +414,9 @@ the large benchmark flowchart of at least 15% in each output, and the style cach
 
 #### The style cache
 
-`MermaidStyleKey` does not hold the look's options. Two looks with the same config and themes, such as `MermaidJsLook`
-and `CompactLook`, share one `MermaidStyles`. A compact render reads only the parts of it the option does not change:
+`MermaidStyleKey` does not hold the look's options, except whether it has a sheen, which `ConfigSite.LookSheen` holds
+because the sheen adds a rule. Two looks with the same config and themes, such as `MermaidJsLook` and `CompactLook`,
+share one `MermaidStyles`. A compact render reads only the parts of it the option does not change:
 the stylesheet, the rules compiled for the attribute output and the layout value. `SvgWriter.WritesFragments` is
 false in the compact output, so the renderers write their markers and look definitions through the writer and never
 read `MermaidStyles.Markers` or `LookDefinitions`. So a render with the option on never gets the bytes a render with it
@@ -490,10 +518,15 @@ Three parts of Mermaider's design system are left out:
 ipjohnson/SplashTheMusical#266 asked for two or three candidate looks for a person to pick from. Every pick is cheap to
 reverse, so it ships three, each as two looks as [decision 6](#decisions) says, and recommends one. `StmLook` in
 `src/SplashTheMusical/Looks` holds them: `calm`, `paper` and `soft`, and `calm-dark`, `paper-dark` and `soft-dark`.
-`Mermaid.CoreLooks` lists them after `MermaidJsLook`, so every `Mermaid` knows them, and a host's look of the same name
-replaces one.
+Later it gained `lift`, `studio`, `midnight` and `neon`, which add the [shadow and sheen](#options): `lift` a shadow
+alone, the other three a sheen too, and `midnight` and `neon` are dark. `Mermaid.CoreLooks` lists them after
+`MermaidJsLook`, so every `Mermaid` knows them, and a host's look of the same name replaces one.
 
-Each is built only from what a look supplies. `StmLooks` holds the colours of each palette and the shapes of each
+Each is built only from what a look supplies, and each is made from a public `LookDesign`: a name, a `LookPalette`, a
+`LookShape`, a `Dark` flag and the effects. `LookDesign.ToLook` makes the `StmLook`, and `StmLook.Design` gives it back,
+so a host makes a look of its own the same way, without theme variables or CSS. `ToLook` checks each colour as a site
+config's theme variable is checked, and opaque, and each shape value, and throws `ArgumentException`. `LookShadow` and
+`LookSheen` check theirs when they are made. `StmLooks` holds the colours of each palette and the shapes of each
 family: stroke width, group frame, corner radii and a spacing factor.
 
 | Part | What the look sets |
@@ -502,11 +535,13 @@ family: stroke width, group frame, corner radii and a spacing factor.
 | Theme | mermaid's `base` theme with 66 variables set from the palette, `darkMode` for a dark look, `useGradient` off and `dropShadow` none |
 | Rules | A group's frame width and dash, a group's title colour, and the background colour in an ER relation's circle, which mermaid.js fills white |
 | Classes | `idle`, `active`, `done` and `blocked`: fill, stroke, stroke width, and a dash for `blocked` |
-| Options | Opaque edge labels, separate edge labels, `CornerRadius`, `LayeredSpacing` and `CompactOutput` |
+| Options | Opaque edge labels, separate edge labels, `CornerRadius`, `LayeredSpacing` and `CompactOutput`, and the design's `Shadow` and `Sheen` |
 
 The SVG has no background, as mermaid.js's has none, so `StmLook.Background` gives the colour a host paints behind it.
 `StmLookTests` holds every text colour to a contrast of 4.5 to 1 with the fill it is drawn on, the four classes to
-distinct fills and distinct stroke widths or dashes, and the looks to no `filter` attribute and no gradient.
+distinct fills and distinct stroke widths or dashes, each class apart from a plain node, and the looks to no `filter`
+and no gradient but the sheen's. `lift`'s `active` keeps the plain node's white fill, and its outline and glow tell it
+apart.
 `StmLookSnapshotTests` holds the attribute output of each look over `LookSpread`, a corpus case of each type
 AgentDriver draws and a flowchart of the four classes, to `tests/SplashTheMusical.Tests/Fixtures/Looks`.
 `LookSvgsTests` adds the same diagrams to `mise run same-picture-looks`, and `mise run look-sheets` draws a sheet per
@@ -516,7 +551,12 @@ look beside mermaid.js, in Chromium and through flutter_svg.
 
 A look does not change the outline of a shape, the route of an edge or the shape of an arrowhead, beyond what the
 config, the theme variables and the options control. If a look of ipjohnson/SplashTheMusical#266 needs one of them, it
-becomes a named option, and the renderer that draws it reads the option.
+becomes a named option, and the renderer that draws it reads the option. The shadow and the sheen are such options.
+
+A look draws no `filter`, so it has no blur, drop shadow or glow but the stacked copies of `LookShadow`, whose edge
+fades in 3 to 6 steps rather than smoothly. It has no gradient but the vertical one of `LookSheen`, laid over a fill
+and not in place of it. The shadow and the sheen reach the nodes of the six graph types and a sequence diagram's
+participant boxes and notes, and no edge, group, C4 element or other type's shape.
 
 ### Layout engines
 
@@ -566,7 +606,7 @@ The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 | # | Question | Decision | What it costs to reverse |
 |---:|---|---|---|
 | 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages are alpha until ipjohnson/SplashTheMusical#65 |
-| 2 | Shadows in the attribute output | None | Nothing. A shadow drawn as an offset copy of the shape can be added later as a look option, off by default |
+| 2 | Shadows in the attribute output | No `filter`. `LookOptions.Shadow`, off by default, draws a shadow as offset copies of the outline grown by strokes, in both outputs | Removing the option is a break for a host that sets it. Drawing it with a `filter` would lose it in flutter_svg |
 | 3 | Rules in a host's look | `CssRule`, `CssSelector` and `CssDeclaration` stay internal | Nothing. Making them public later adds API and breaks no host. The other order would break hosts |
 | 4 | The x-height for `dominant-baseline: middle` | `TextMetrics` gets an `XHeight` property that defaults to 0, and the generated font tables give it. At 0 the writer takes half the font size | Nothing for a host's `ITextMeasurer`, which compiles unchanged. Removing the property later is a break |
 | 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
