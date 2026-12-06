@@ -26,6 +26,39 @@ public class AllocationsTests
 			.Should().Throw<AllocationException>()
 			.WithMessage($"Expected the call to allocate {ObjectBytes} bytes, but it allocated {2 * ObjectBytes}.");
 
+	[Test]
+	public void MeasuresTheSameBytesAfterACollectionForACallThatKeepsNothingWeakly()
+	{
+		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => Sink = OneObject());
+
+		Verify(() => steady == ObjectBytes);
+		Verify(() => afterCollection == ObjectBytes);
+	}
+
+	[Test]
+	public void MeasuresMoreAfterACollectionForACallThatRebuildsAWeakCache()
+	{
+		var cache = new WeakReference<byte[]>(null!);
+
+		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => GC.KeepAlive(Cached(cache)));
+
+		Verify(() => steady == 0);
+		Verify(() => afterCollection > 1000);
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static byte[] Cached(WeakReference<byte[]> cache)
+	{
+		if (cache.TryGetTarget(out var kept))
+		{
+			return kept;
+		}
+
+		var made = new byte[1000];
+		cache.SetTarget(made);
+		return made;
+	}
+
 	// NoInlining and the static sink keep the JIT from allocating the objects on the stack.
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static object OneObject() => new();

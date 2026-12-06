@@ -1,3 +1,4 @@
+using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -24,6 +25,27 @@ public class MermaidBufferPoolTests
 		"pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n",
 		"info",
 	];
+
+	[Test]
+	public void ARenderAllocatesTheSameBytesAfterAGarbageCollection()
+	{
+		var mermaid = new Mermaid();
+		var problems = new List<string>();
+		foreach (var c in BenchmarkSet.Selected().Where(c => StmBenchmarks.Measured.Contains(c.Type)))
+		{
+			foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+			{
+				var options = new RenderOptions { Output = output };
+				var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => mermaid.RenderSvg(c.Source, options));
+				if (afterCollection != steady)
+				{
+					problems.Add($"{c.Id} {output}: {steady} B, {afterCollection} B after a collection");
+				}
+			}
+		}
+
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+	}
 
 	[Test]
 	public void AMermaidWithAPoolThatKeepsNothingDrawsWhatTheDefaultDraws()
