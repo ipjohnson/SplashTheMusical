@@ -103,7 +103,7 @@ public static partial class StmCommand
 		{
 			return Execute(command, options, stdin, stdout, stderr);
 		}
-		catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or MermaidResourceLimitException)
+		catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or MermaidResourceLimitException or NotSupportedException)
 		{
 			stderr.Write($"stm: {e.Message}\n");
 			return 1;
