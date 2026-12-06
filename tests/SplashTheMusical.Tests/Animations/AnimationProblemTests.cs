@@ -51,12 +51,82 @@ public class AnimationProblemTests
 	[Arguments("class:stor", "class:store")]
 	[Arguments("class:missing", null)]
 	[Arguments("msg:1", null)]
-	[Arguments("API-->Client", null)]
+	[Arguments("Client-->DB", null)]
+	[Arguments("Client -> APi", "API")]
 	public void ATargetThatNamesNothingIsUnknown(string target, string? suggestion)
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Flowchart);
 		var problem = animation.Problems.Single();
 		Verify(() => problem.Code == AnimationProblemCode.UnknownTarget && problem.Suggestion == suggestion);
+		Verify(() => animation.Tracks.Count == 0);
+	}
+
+	private const string Routes = AnimationBasicTests.Routes + "\n  Billing\n  a[Server]\n  b[Server]";
+
+	private static AnimationProblem TravelProblem(string target, string body = Routes)
+	{
+		var animation = Animate($"steps:\n  - travel: \"{target}\"", body);
+		var problem = animation.Problems.Single();
+		Verify(() => problem.Code == AnimationProblemCode.UnknownTarget && problem.Path == "steps[0].travel", $"{problem}");
+		Verify(() => animation.Tracks.Count == 0);
+		return problem;
+	}
+
+	[Test]
+	[Arguments("API -> Billing", "API has no edge to Billing. API has edges to Cache and db, and from Balancer")]
+	[Arguments("Billing -> API", "Billing has no edge to API. Billing has no edges")]
+	[Arguments("Client -> Balancer -> Cache", "Balancer has no edge to Cache. Balancer has edges to API, and from Client")]
+	[Arguments("Orders DB -> Cache", "Orders DB has no edge to Cache. Orders DB has edges from API")]
+	public void ARouteWithoutALinkNamesTheLinksOfItsFirstName(string route, string message) =>
+		Verify(() => TravelProblem(route).Message == message);
+
+	[Test]
+	public void AHopTextThatNoLinkHasListsTheirTexts() =>
+		Verify(() => TravelProblem("API -> Cache |hot|").Message == "API has no edge to Cache with the text 'hot'. Its edges with Cache have 'miss' and 'hit'");
+
+	[Test]
+	public void ANameInARouteThatNamesNoNodeListsTheNodes()
+	{
+		var problem = TravelProblem("Client -> Biling");
+		Verify(() => problem.Message == "'Biling' names no node of the flowchart: write the id or the label of one of its nodes, Client, Balancer, API, Cache, db, Billing, a and b");
+		Verify(() => problem.Suggestion == "Billing");
+
+		var sequence = TravelProblem("Client -> Server", "sequenceDiagram\n  participant C as Client\n  C->>S: Hello");
+		Verify(() => sequence.Message == "'Server' names no participant of the sequence diagram: write the id or the label of one of its participants, C and S");
+	}
+
+	[Test]
+	public void ALabelThatSeveralElementsShareListsTheirIds()
+	{
+		Verify(() => TravelProblem("Client -> Server").Message == "'Server' is the label of a and b: write one of these instead");
+
+		var animation = Animate("steps:\n  - show: Server", Routes);
+		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Message: "'Server' is the label of a and b: write one of these instead" });
+	}
+
+	[Test]
+	public void APlainNameThatNamesNothingListsTheNodes()
+	{
+		var animation = Animate("steps:\n  - show: Biling", Routes);
+		var problem = animation.Problems.Single();
+		Verify(() => problem.Suggestion == "Billing");
+		Verify(() => problem.Message.EndsWith("Its nodes are Client, Balancer, API, Cache, db, Billing, a and b", StringComparison.Ordinal), problem.Message);
+	}
+
+	[Test]
+	[Arguments("-> API")]
+	[Arguments("Client ->")]
+	[Arguments("Client -> -> API")]
+	[Arguments("Client -> Balancer |a| |b|")]
+	[Arguments("Client -> Balancer | a")]
+	[Arguments("Client -> Balancer 'GET /orders\\\"")]
+	public void AMalformedRouteIsUnknown(string route) => TravelProblem(route);
+
+	[Test]
+	public void ARouteOnATrackThatNamesNoLinkDropsTheTrack()
+	{
+		var animation = Animate("tracks:\n  - target: Client -> Cache\n    travel: { begin: 0s, dur: 1s, dot: true }", Routes);
+		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "tracks[0].target", Message: "Client has no edge to Cache. Client has edges to Balancer" });
 		Verify(() => animation.Tracks.Count == 0);
 	}
 

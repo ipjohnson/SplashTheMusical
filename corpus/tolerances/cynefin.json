@@ -1,5 +1,5 @@
 {
-  "canvas": 0.05,
-  "overlap": 0.8,
-  "raster": 0.9
+  "canvas": 0.01,
+  "overlap": 0.85,
+  "raster": 0.95
 }

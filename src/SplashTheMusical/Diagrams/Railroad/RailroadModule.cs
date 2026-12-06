@@ -1,0 +1,50 @@
+using System.Text;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Diagrams.Railroad;
+
+/// <summary>
+/// The railroad diagram of <c>packages/mermaid/src/diagrams/railroad</c> in one notation: the detector
+/// <c>/^\s*railroad-beta/i</c> of <c>railroadDetector.ts</c> or <c>/^\s*railroad-ebnf-beta/i</c> of
+/// <c>ebnfDetector.ts</c>, the parser of <see cref="RailroadParser"/> and the writer of <see cref="RailroadWriter"/>.
+/// The layout and the renderer draw nothing yet.
+/// </summary>
+public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
+{
+	private readonly RailroadNotation _notation;
+
+	/// <param name="notation">The notation whose diagrams the module reads.</param>
+	public RailroadModule(RailroadNotation notation = RailroadNotation.Railroad)
+	{
+		_ = TypeOf(notation);
+		_notation = notation;
+	}
+
+	public override string DiagramType => TypeOf(_notation);
+
+	/// <summary>mermaid.js's diagram id of <paramref name="notation"/>: <c>railroad</c> or <c>railroadEbnf</c>.</summary>
+	public static string TypeOf(RailroadNotation notation) => notation switch
+	{
+		RailroadNotation.Railroad => "railroad",
+		RailroadNotation.Ebnf => "railroadEbnf",
+		_ => throw new ArgumentOutOfRangeException(nameof(notation), notation, "The notation is not one STM reads."),
+	};
+
+	public override bool Detect(ReadOnlySpan<char> text) =>
+		text.TrimStart().StartsWith(RailroadLexer.Header(_notation), StringComparison.OrdinalIgnoreCase);
+
+	public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return RailroadParser.Parse(source, context, _notation);
+	}
+
+	public override void Write(RailroadDocument document, StringBuilder output) => RailroadWriter.Write(document, output);
+
+	public override RailroadLayout Layout(RailroadDocument document, DiagramRenderContext context) => new();
+
+	public override void Render(RailroadDocument document, RailroadLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+}
+
+/// <summary>The layout of a railroad diagram. It has no parts yet.</summary>
+public sealed class RailroadLayout() : DiagramLayout(0, 0);

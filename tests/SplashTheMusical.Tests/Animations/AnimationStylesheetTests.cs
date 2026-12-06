@@ -174,6 +174,15 @@ public class AnimationStylesheetTests
 	}
 
 	[Test]
+	public void AReplyRunsItsDotFromThePathsEndAndDrawsItsHighlightFromThere()
+	{
+		var style = Style(Render("---\nconfig:\n  layout: dagre\nanimation:\n  steps:\n    - travel: B -> A\n---\nflowchart LR\n  A e1@--> B\n"));
+
+		Verify(style.Contains("{0%{offset-distance:100%;animation-timing-function:linear;}100%{offset-distance:0%;}}", StringComparison.Ordinal), style);
+		Verify(style.Contains("{0%{stroke-dashoffset:-1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", StringComparison.Ordinal), style);
+	}
+
+	[Test]
 	public void AHighlightThatLastsToTheEndOfTheCycleIsInTheFinalFrame()
 	{
 		var style = Style(Render(Steps));

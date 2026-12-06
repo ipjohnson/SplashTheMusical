@@ -144,7 +144,7 @@ animation:
 
 | Option | Meaning | Default |
 |---|---|---|
-| `path` | A route through node ids. The preset runs only along the edges between consecutive nodes of the route. | The whole diagram |
+| `path` | A [route](#targets), such as `Client -> API -> DB`, or a list of names, such as `[Client, API]`. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it as the reply. | The whole diagram |
 | `only` | Targets the preset is limited to. | The whole diagram |
 | `from` | The node natural order starts from. | The diagram's roots |
 | `stepDuration` | The time of one step. | `1s` |
@@ -211,6 +211,20 @@ animation:
 
 A step may name `duration` to take more or less than `stepDuration`, and `label` to give its caption.
 
+Each action takes the [targets](#targets) a track takes, so a step can name what the diagram shows without ids:
+
+```yaml
+animation:
+  steps:
+    - travel: Client -> Balancer -> API "GET /orders"
+    - travel: API -> Cache |miss|
+    - travel: Orders DB -> API -> Balancer -> Client
+```
+
+A `travel` of a route runs its hops one after another, each an equal share of the step, and keeps each hop it has
+taken highlighted until the step ends. The other actions take every hop of a route at once. A reply hop runs its dot
+and its highlight from the link's end to its start, and a `flow` of one marches its dashes backwards.
+
 A `travel` dot is visible only while it moves, and a highlight lasts until the next step begins. So the frame at a
 step's end shows the step's highlights and no dot, which is the still a viewer sees when stepping.
 
@@ -228,9 +242,13 @@ A step's tracks follow its actions in source order, and each action's tracks fol
 `scale` and `dash` of one target are one track, at the place of its first action. A `show` of a visible target, a
 `hide` of a hidden one and a second `flow` add nothing. A `highlight` of the target of the next step's `highlight` is
 held through both, and a `highlight` of an edge the step also travels adds nothing. Each step ends with a mark with its
-label and the ends of its first `travel`, at the sum of the durations of the steps up to it. The expansion writes
-`hold` when the block gives `hold` or `stepDuration`, `loop: false` when the block says it, and drops the preset
-options.
+label and the ends of its first `travel`, at the sum of the durations of the steps up to it: a route's first and last
+names, or a reply's ends in the order it runs. The expansion writes `hold` when the block gives `hold` or
+`stepDuration`, `loop: false` when the block says it, and drops the preset options.
+
+The expansion writes resolved targets, so it names exactly the elements the basic form named. A name given by its label
+is written as the element's id, and a route as one track per hop, each the id of its one link, or `A-->B` with the ends'
+ids and the hop's `|text|`. A reply's track keeps the backward hop, such as `B-->A`, which resolves to the same reply.
 
 The leading steps whose actions are all `show` and that have no `label` are the intro, as Mermaider's loop has one: a
 loop plays them once and repeats only the steps after them. A step with a label is part of the story a viewer steps
@@ -241,11 +259,12 @@ replace the steps.
 
 ### Step labels
 
-A step's label is its `label` when it has one. Otherwise it is the default label of its first action:
+A step's label is its `label` when it has one, and otherwise the `"text"` at the end of the first route its actions
+name. Otherwise it is the default label of its first action:
 
 | Action | Default label |
 |---|---|
-| `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none |
+| `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
 | `show`, `highlight` | The first target's label, as `travel` gives it for an edge or a message |
 | `hide`, `flow` | "Step n" |
@@ -315,13 +334,38 @@ drops it, so a loop repeats every step.
 
 ### Targets
 
+An author or an agent names targets from the diagram as it reads it, without adding ids. mermaid gives ids only to
+flowchart edges (`A e1@--> B`), so a route is how a target names a sequence message or an edge without an id.
+
 | Target | Meaning |
 |---|---|
-| A source id, such as `A` or `e1` | That node, edge, participant or entry |
+| A plain name, such as `A`, `e1` or `Orders DB` | The element with that id, else the one node, subgraph, edge, participant or message whose label or text it is |
 | `class:<name>` | Every element with that class, by `classDef` and `class` or by `:::` |
 | `nodes`, `edges` | Every node, or every edge |
-| `msg:<n>` | The `n`th message of a sequence diagram, from 1 |
-| `A-->B` | The edges from `A` to `B`, for edges that have no id |
+| `msg:<n>` | The `n`th message of a sequence diagram, from 1. `#3` is not taken, because `- #3` is a YAML comment |
+| `A -> B` | The links from A to B: a flowchart's edges or a sequence diagram's messages. `-->` is taken too, so `A-->B` names the same |
+| `A -> B -> C` | The links of each hop, in order |
+| `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
+| `A -> B \|text\|`, or `A ->\|text\| B` | The links from A to B whose label or message text is `text` |
+| `A -> B "GET /orders"` | The route, and the text a step that travels it takes as its label |
+
+Each name of a route is a node, subgraph or participant, by its id or else its label. A hop takes the links from its
+first name to its second, and only when there are none the links back, so `B -> A` where both directions have a link
+names the link from B. A route names each link once, in the direction of the first hop that names it. A track takes
+every target, so `target: B -> A` with `travel` runs backwards too, and `AnimationTrack.Reversed` lists the elements a
+travel runs backwards. The `"text"` is the step's caption until #504 draws it on the travelling token.
+
+These are problems, of code `UnknownTarget`, and each says what the diagram has:
+
+| Cause | Message, such as |
+|---|---|
+| A name that names nothing | `'Biling' names no node of the flowchart: write the id or the label of one of its nodes, Client, API and DB`, with the suggestion `Billing` |
+| A label several elements share | `'Server' is the label of a and b: write one of these instead` |
+| A hop without a link either way | `API has no edge to Billing. API has edges to Cache and DB, and from Balancer` |
+| A hop whose links have another text | `API has no edge to Cache with the text 'hot'. Its edges with Cache have 'miss' and 'hit'` |
+| A route with an empty name, two texts on a hop, or a text without its opening quote | What to write instead |
+
+A mark's `from` and `to` and a preset's `from` take a name too, and the steps and the manifest keep the node's id.
 
 ### Mixing the two
 
@@ -361,7 +405,8 @@ two runs on one source print the same text. Both print the block's problems to s
 
 ## Problems
 
-STM checks the block when it parses the document, because every target is a source id, a class or a message number.
+STM checks the block when it parses the document, because every target is an id, a label, a class, a message number or
+a route through them.
 So an author or an agent sees each problem on `Parse`, before anything is drawn, and the same text gives the same
 problems under every layout engine and output.
 
@@ -617,6 +662,8 @@ it, and they draw in the still's order.
   the last one that ended before `t`, else of the first one. `inherit` is the layer's resolved paint.
 - A `travel` dot is drawn while `begin < t < begin + dur`, and its highlight while `begin < t <= until`. So the frame
   at a step's end shows the step's highlight and not the next step's.
+- A `travel` with `reverse: true` runs a reply: its dot goes from the path's end to its start, and its highlight is
+  drawn from the path's end up to the dot. A forward travel has no `reverse`.
 - The step at time `t` is the first step whose `end` is at least `t`.
 - Colours are `#rrggbb` or `#rrggbbaa`.
 - `version` changes only when a reader of an earlier version would read the manifest wrongly. A new member comes with

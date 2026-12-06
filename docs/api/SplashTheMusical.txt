@@ -331,6 +331,7 @@ public sealed record AnimationTrack : IEquatable<AnimationTrack>
   public AnimationProperty Property { get; init; }
   public AnimationTravel? Travel { get; init; }
   public IReadOnlyList<AnimationElement> Elements { get; init; }
+  public IReadOnlyList<AnimationElement> Reversed { get; init; }
   public IReadOnlyList<AnimationKeyframe> Keyframes { get; init; }
   public TimeSpan Begin { get; init; }
   public TimeSpan End { get; init; }
@@ -1690,7 +1691,6 @@ public sealed class CynefinDomainBlock
   public List<string> Items { get; init; }
   public required CynefinDomain Domain { get; set; }
 public sealed class CynefinLayout : DiagramLayout
-  public CynefinLayout()
 public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
   public CynefinModule()
   public override CynefinDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -1781,6 +1781,84 @@ public sealed class ErSubgraph : ErStatement
   public List<ErStatement> Statements { get; init; }
   public string Id { get; }
   public string? Title { get; set; }
+
+namespace SplashTheMusical.Diagrams.EventModeling
+public sealed class EventModelingBuilder
+  public EventModelingBuilder Data(string name, string block)
+  public EventModelingBuilder ResetFrame(string name, EventModelingEntityType type, string entity, params string[] sources)
+  public EventModelingBuilder TimeFrame(string name, EventModelingEntityType type, string entity, params string[] sources)
+  public EventModelingBuilder()
+  public EventModelingDocument Build()
+public sealed class EventModelingData
+  public EventModelingData()
+  public EventModelingDataType? DataType { get; set; }
+  public required string Block { get; set; }
+  public required string Name { get; set; }
+public enum EventModelingDataType : int
+  Figma = 2
+  Html = 6
+  Jsobj = 1
+  Json = 0
+  Md = 5
+  Salt = 3
+  Text = 7
+  Uri = 4
+public sealed class EventModelingDocument : MermaidDocument
+  public EventModelingDocument()
+  public List<EventModelingData> Data { get; init; }
+  public List<EventModelingFrame> Frames { get; init; }
+  public List<EventModelingGwt> Gwts { get; init; }
+  public List<EventModelingNote> Notes { get; init; }
+  public List<string> Entities { get; init; }
+  public override string DiagramType { get; }
+public enum EventModelingEntityType : int
+  Cmd = 3
+  Command = 4
+  Event = 6
+  Evt = 5
+  Pcr = 7
+  Processor = 8
+  ReadModel = 1
+  Rmo = 0
+  Ui = 2
+public sealed class EventModelingFrame
+  public EventModelingDataType? DataType { get; set; }
+  public EventModelingFrame()
+  public EventModelingFrameKind Kind { get; set; }
+  public List<string> SourceFrames { get; init; }
+  public required EventModelingEntityType EntityType { get; set; }
+  public required string EntityIdentifier { get; set; }
+  public required string Name { get; set; }
+  public string? DataInline { get; set; }
+  public string? DataReference { get; set; }
+public enum EventModelingFrameKind : int
+  ResetFrame = 1
+  TimeFrame = 0
+public sealed class EventModelingGwt
+  public EventModelingGwt()
+  public List<EventModelingGwtStatement> Given { get; init; }
+  public List<EventModelingGwtStatement> Then { get; init; }
+  public List<EventModelingGwtStatement> When { get; init; }
+  public required string Frame { get; set; }
+public sealed class EventModelingGwtStatement
+  public EventModelingGwtStatement()
+  public required EventModelingEntityType EntityType { get; set; }
+  public required string Entity { get; set; }
+public sealed class EventModelingLayout : DiagramLayout
+  public EventModelingLayout()
+public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
+  public EventModelingModule()
+  public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override EventModelingLayout Layout(EventModelingDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(EventModelingDocument document, EventModelingLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(EventModelingDocument document, StringBuilder output)
+public sealed class EventModelingNote
+  public EventModelingDataType? DataType { get; set; }
+  public EventModelingNote()
+  public required string Block { get; set; }
+  public required string Frame { get; set; }
 
 namespace SplashTheMusical.Diagrams.Flowchart
 public sealed class FlowchartBuilder
@@ -2242,6 +2320,72 @@ public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
   public override string DiagramType { get; }
   public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(RadarDocument document, StringBuilder output)
+
+namespace SplashTheMusical.Diagrams.Railroad
+public sealed class RailroadBuilder
+  public RailroadBuilder Rule(string name, RailroadExpression definition)
+  public RailroadBuilder(RailroadNotation notation = 0, string? title = null)
+  public RailroadDocument Build()
+  public static RailroadChoice Choice(params RailroadExpression[] alternatives)
+  public static RailroadExclusion Except(RailroadExpression element, RailroadExpression except)
+  public static RailroadNonterminal Nonterminal(string name)
+  public static RailroadOptional Optional(RailroadExpression element)
+  public static RailroadRepetition OneOrMore(RailroadExpression element)
+  public static RailroadRepetition ZeroOrMore(RailroadExpression element)
+  public static RailroadSequence Sequence(params RailroadExpression[] elements)
+  public static RailroadSpecial Special(string text)
+  public static RailroadTerminal Terminal(string value)
+public sealed class RailroadChoice : RailroadExpression
+  public List<RailroadExpression> Alternatives { get; init; }
+  public RailroadChoice()
+public sealed class RailroadDocument : MermaidDocument
+  public List<RailroadRule> Rules { get; init; }
+  public RailroadDocument()
+  public RailroadNotation Notation { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class RailroadExclusion : RailroadExpression
+  public RailroadExclusion()
+  public required RailroadExpression Element { get; set; }
+  public required RailroadExpression Except { get; set; }
+public abstract class RailroadExpression
+public sealed class RailroadLayout : DiagramLayout
+  public RailroadLayout()
+public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
+  public RailroadModule(RailroadNotation notation = 0)
+  public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override RailroadLayout Layout(RailroadDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(RailroadDocument document, RailroadLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(RailroadDocument document, StringBuilder output)
+  public static string TypeOf(RailroadNotation notation)
+public sealed class RailroadNonterminal : RailroadExpression
+  public RailroadNonterminal()
+  public required string Name { get; set; }
+public enum RailroadNotation : int
+  Ebnf = 1
+  Railroad = 0
+public sealed class RailroadOptional : RailroadExpression
+  public RailroadOptional()
+  public required RailroadExpression Element { get; set; }
+public sealed class RailroadRepetition : RailroadExpression
+  public RailroadRepetition()
+  public int Min { get; set; }
+  public required RailroadExpression Element { get; set; }
+public sealed class RailroadRule
+  public RailroadRule()
+  public required RailroadExpression Definition { get; set; }
+  public required string Name { get; set; }
+public sealed class RailroadSequence : RailroadExpression
+  public List<RailroadExpression> Elements { get; init; }
+  public RailroadSequence()
+public sealed class RailroadSpecial : RailroadExpression
+  public RailroadSpecial()
+  public required string Text { get; set; }
+public sealed class RailroadTerminal : RailroadExpression
+  public RailroadTerminal()
+  public required string Value { get; set; }
 
 namespace SplashTheMusical.Diagrams.Requirement
 public sealed class RequirementBuilder
@@ -2908,7 +3052,6 @@ public enum WardleyFlow : int
   Both = 2
   Forward = 0
 public sealed class WardleyLayout : DiagramLayout
-  public WardleyLayout()
 public sealed class WardleyLink
   public WardleyArrow? Arrow { get; set; }
   public WardleyFlow? ArrowFlow { get; set; }

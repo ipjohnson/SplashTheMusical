@@ -149,29 +149,34 @@ internal sealed partial class AnimationReader
 		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
 
 		var steps = new List<StepDraft>();
-		void Step(ActionKind kind, IEnumerable<ScopeElement> elements)
+		void Step(ActionKind kind, IEnumerable<ScopeElement> elements) => StepOf(kind, Targets(elements.Where(Keep)));
+		void StepOf(ActionKind kind, List<TargetDraft> targets)
 		{
-			var targets = Targets(elements.Where(Keep));
 			if (targets.Count > 0)
 			{
 				steps.Add(new StepDraft(node, null, null, [new ActionDraft(kind, node, targets)]));
 			}
 		}
 
-		var nodesOfPath = path is not null && path[0].Element.Kind != AnimationElementKind.Participant;
+		// A hop whose links only keeps whole is named as the hop, so a reply stays one.
+		List<TargetDraft> Hop(ScopeHop hop) => hop.Links.All(Keep)
+			? [new TargetDraft(hop.Target, [.. hop.Links], Reply: hop.Reply)]
+			: Targets(hop.Links.Where(Keep));
+
+		var nodesOfPath = path is not null && path.Nodes[0].Element.Kind != AnimationElementKind.Participant;
 		switch (name)
 		{
 			case "build" when path is not null:
 				var shown = new HashSet<string>(StringComparer.Ordinal);
 				if (nodesOfPath)
 				{
-					shown.Add(path[0].Element.Id);
-					Step(ActionKind.Show, [path[0]]);
+					shown.Add(path.Nodes[0].Element.Id);
+					Step(ActionKind.Show, [path.Nodes[0]]);
 				}
 
-				foreach (var (_, to, edges) in Pairs(path))
+				foreach (var hop in path.Hops)
 				{
-					Step(ActionKind.Show, nodesOfPath && shown.Add(to.Element.Id) ? [to, .. edges] : edges);
+					StepOf(ActionKind.Show, nodesOfPath && shown.Add(hop.To.Element.Id) ? [.. Targets(new[] { hop.To }.Where(Keep)), .. Hop(hop)] : Hop(hop));
 				}
 
 				break;
@@ -184,9 +189,9 @@ internal sealed partial class AnimationReader
 
 				break;
 			case "trace" when path is not null:
-				foreach (var (_, _, edges) in Pairs(path))
+				foreach (var hop in path.Hops)
 				{
-					Step(ActionKind.Travel, edges);
+					StepOf(ActionKind.Travel, Hop(hop));
 				}
 
 				break;
@@ -202,20 +207,24 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "flow" when path is not null:
+				var flowing = new HashSet<AnimationElement>();
+				StepOf(ActionKind.Flow, [.. path.Hops.SelectMany(Hop).Where(t => t.Elements.Count(e => flowing.Add(e.Element)) > 0)]);
+				break;
 			case "flow":
-				Step(ActionKind.Flow, path is not null ? Pairs(path).SelectMany(p => p.Edges) : order.Edges);
+				Step(ActionKind.Flow, order.Edges);
 				break;
 			case "pulse" when path is not null && nodesOfPath:
-				foreach (var element in path)
+				foreach (var element in path.Nodes)
 				{
 					Step(ActionKind.Highlight, [element]);
 				}
 
 				break;
 			case "pulse" when path is not null:
-				foreach (var (_, _, edges) in Pairs(path))
+				foreach (var hop in path.Hops)
 				{
-					Step(ActionKind.Highlight, edges);
+					StepOf(ActionKind.Highlight, Hop(hop));
 				}
 
 				break;
@@ -230,26 +239,6 @@ internal sealed partial class AnimationReader
 		}
 
 		return Generate(steps);
-	}
-
-	/// <summary>The edges and messages from each node of <paramref name="path"/> to the next, in document order. A pair without one is reported and left out.</summary>
-	private List<(ScopeElement From, ScopeElement To, List<ScopeElement> Edges)> Pairs(List<ScopeElement> path)
-	{
-		var pairs = new List<(ScopeElement, ScopeElement, List<ScopeElement>)>();
-		for (var i = 0; i + 1 < path.Count; i++)
-		{
-			var from = path[i];
-			var to = path[i + 1];
-			var edges = _scope.Elements
-				.Where(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == from.SourceId && e.To == to.SourceId)
-				.ToList();
-			if (edges.Count > 0)
-			{
-				pairs.Add((from, to, edges));
-			}
-		}
-
-		return pairs;
 	}
 
 	/// <summary>The targets of <paramref name="elements"/>, each once, with the elements each names.</summary>
@@ -287,23 +276,37 @@ internal sealed partial class AnimationReader
 		return elements.Count > 0 ? elements : null;
 	}
 
-	/// <summary>The nodes of <c>path</c>, or <c>null</c> when it is not a route of two known nodes or more.</summary>
-	private List<ScopeElement>? ReadPath(Node node)
+	/// <summary>
+	/// The nodes and hops of <c>path</c>, a route such as <c>Client -&gt; API</c> or a list of names, or <c>null</c> when
+	/// it is not a route of two known nodes or more. A hop of a list without a link is reported and left out.
+	/// </summary>
+	private PathDraft? ReadPath(Node node)
 	{
+		if (Scalar(node.Value) is { } text && AnimationScope.IsRoute(text))
+		{
+			if (_scope.Route(text, out var route, out var suggestion) is { } message)
+			{
+				Report(AnimationProblemCode.UnknownTarget, node, message, suggestion);
+				return null;
+			}
+
+			return new PathDraft([route!.First, .. route.Hops.Select(h => h.To)], [.. route.Hops]);
+		}
+
 		if (node.Value.Kind != MermaidValueKind.Sequence || node.Value.Items.Count < 2)
 		{
-			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a route: write path: and a list of two node ids or more, such as [Client, API]");
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a route: write path: and a route such as Client -> API, or a list of two nodes or more, such as [Client, API]");
 			return null;
 		}
 
-		var path = new List<ScopeElement>();
+		var nodes = new List<ScopeElement>();
 		var valid = true;
 		for (var i = 0; i < node.Value.Items.Count; i++)
 		{
 			var item = Item(node, i);
 			if (NodeOf(item) is { } element)
 			{
-				path.Add(element);
+				nodes.Add(element);
 			}
 			else
 			{
@@ -316,21 +319,22 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		var participants = path.Count(e => e.Element.Kind == AnimationElementKind.Participant);
-		for (var i = 0; i + 1 < path.Count; i++)
+		var hops = new List<ScopeHop>();
+		for (var i = 0; i + 1 < nodes.Count; i++)
 		{
-			var from = path[i].SourceId;
-			var to = path[i + 1].SourceId;
-			if (!_scope.Elements.Any(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == from && e.To == to))
+			var fromName = Scalar(Item(node, i).Value)!.Trim();
+			var toName = Scalar(Item(node, i + 1).Value)!.Trim();
+			if (_scope.Hop(nodes[i], nodes[i + 1], null, fromName, toName, out var message) is { } hop)
 			{
-				Report(
-					AnimationProblemCode.UnknownTarget,
-					Item(node, i + 1),
-					$"no {(participants > 0 ? "message" : "edge")} of the {_scope.TypeName} goes from '{from}' to '{to}': write a route whose consecutive nodes an edge joins");
+				hops.Add(hop);
+			}
+			else
+			{
+				Report(AnimationProblemCode.UnknownTarget, Item(node, i + 1), message!);
 			}
 		}
 
-		return path;
+		return new PathDraft(nodes, hops);
 	}
 
 	/// <summary>The node <c>from</c> names, or <c>null</c> when it names none or does not apply to the preset.</summary>
@@ -352,23 +356,21 @@ internal sealed partial class AnimationReader
 		return NodeOf(node) is { Element.Kind: AnimationElementKind.Node } element ? element.SourceId : null;
 	}
 
-	/// <summary>The node, group or participant whose source id <paramref name="node"/> is, or <c>null</c> with a problem.</summary>
+	/// <summary>The node, group or participant <paramref name="node"/> names by its id or its label, or <c>null</c> with a problem.</summary>
 	private ScopeElement? NodeOf(Node node)
 	{
-		var id = Scalar(node.Value);
-		if (id is not null && _scope.Find(id) is { Element.Kind: AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant } element)
+		if (Scalar(node.Value) is not { Length: > 0 } name)
+		{
+			Report(AnimationProblemCode.UnknownTarget, node, $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id or the label of a node or participant");
+			return null;
+		}
+
+		if (_scope.End(name, out var message, out var suggestion) is { } element)
 		{
 			return element;
 		}
 
-		var ids = _scope.Elements
-			.Where(e => e.SourceId is not null && e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant)
-			.Select(e => e.SourceId!);
-		Report(
-			AnimationProblemCode.UnknownTarget,
-			node,
-			$"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id of a node or participant",
-			id is null ? null : Suggestions.Closest(id, ids));
+		Report(AnimationProblemCode.UnknownTarget, node, message!, suggestion);
 		return null;
 	}
 
@@ -481,12 +483,35 @@ internal sealed partial class AnimationReader
 		{
 			if (Scalar(item.Value) is not { Length: > 0 } text)
 			{
-				Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a target: write a source id, class:<name>, nodes, edges, msg:<n> or A-->B");
+				Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a target: write an id or a label, class:<name>, nodes, edges, msg:<n> or a route such as A -> B");
 				continue;
 			}
 
 			if (!seen.Add(text))
 			{
+				continue;
+			}
+
+			if (AnimationScope.IsRoute(text))
+			{
+				if (_scope.Route(text, out var route, out var routeSuggestion) is { } routeMessage)
+				{
+					Report(AnimationProblemCode.UnknownTarget, item, routeMessage, routeSuggestion);
+					continue;
+				}
+
+				for (var hop = 0; hop < route!.Hops.Count; hop++)
+				{
+					var links = route.Hops[hop].Links.ToList();
+					if (property is { } linked && !links.Exists(e => Takes(e.Element.Kind, linked)))
+					{
+						Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(linked, name, links[0]));
+						break;
+					}
+
+					targets.Add(new TargetDraft(route.Hops[hop].Target, links, route, hop, route.Hops[hop].Reply));
+				}
+
 				continue;
 			}
 
@@ -509,7 +534,7 @@ internal sealed partial class AnimationReader
 				found = taking;
 			}
 
-			targets.Add(new TargetDraft(text, found));
+			targets.Add(new TargetDraft(_scope.NamesByLabel(text) ? _scope.NameOf(found[0]) : text, found));
 		}
 
 		return targets;
@@ -616,6 +641,14 @@ internal sealed partial class AnimationReader
 							}
 
 							break;
+						case ActionKind.Travel when target.Route is { Hops.Count: > 1 } route:
+							// The hops run one after another, each lit until the step ends.
+							var hopBegin = Add(begin, TimeSpan.FromTicks(duration.Ticks / route.Hops.Count * target.Hop));
+							var hopEnd = target.Hop + 1 == route.Hops.Count
+								? Add(begin, duration)
+								: Add(begin, TimeSpan.FromTicks(duration.Ticks / route.Hops.Count * (target.Hop + 1)));
+							builders.Add(TravelBuilder(target, action.Node, hopBegin, hopEnd - hopBegin, dot: true, until: Add(begin, duration)));
+							break;
 						case ActionKind.Travel:
 							builders.Add(TravelBuilder(target, action.Node, begin, duration, dot: true));
 							break;
@@ -628,7 +661,7 @@ internal sealed partial class AnimationReader
 
 							var patterns = Math.Max(1, Math.Round(FlowSpeed * (total - begin).TotalSeconds / (FlowDash + FlowGap)));
 							flow.Key(begin, Dash(0), null);
-							flow.Key(total, Dash(-patterns * (FlowDash + FlowGap)), "linear");
+							flow.Key(total, Dash((target.Reply ? 1 : -1) * patterns * (FlowDash + FlowGap)), "linear");
 							break;
 					}
 				}
@@ -667,7 +700,8 @@ internal sealed partial class AnimationReader
 		return count > 0 && count < steps.Count ? begins[count] : TimeSpan.Zero;
 	}
 
-	private static TrackBuilder TravelBuilder(TargetDraft target, Node origin, TimeSpan begin, TimeSpan duration, bool dot)
+	/// <param name="until">The end of the highlight, when it lasts past the travel.</param>
+	private static TrackBuilder TravelBuilder(TargetDraft target, Node origin, TimeSpan begin, TimeSpan duration, bool dot, TimeSpan? until = null)
 	{
 		var builder = new TrackBuilder(target.Target, AnimationProperty.Travel, origin, Taking(target, AnimationProperty.Travel));
 		var span = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
@@ -681,7 +715,9 @@ internal sealed partial class AnimationReader
 			span["dot"] = MermaidValue.True;
 		}
 
-		span["highlight"] = MermaidValue.True;
+		span["highlight"] = until is { } end && end > Add(begin, duration)
+			? MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["until"] = Time(end) })
+			: MermaidValue.True;
 		builder.Travel = MermaidValue.FromEntries(span);
 		return builder;
 	}
@@ -699,8 +735,7 @@ internal sealed partial class AnimationReader
 		};
 		if (step.Actions.Find(a => a.Kind == ActionKind.Travel) is { } travel)
 		{
-			var element = travel.Targets[0].Elements[0];
-			if (element.From is { } from && element.To is { } to)
+			if (travel.Targets[0].Ends is ({ } from, { } to))
 			{
 				entries["from"] = MermaidValue.FromString(from);
 				entries["to"] = MermaidValue.FromString(to);
@@ -711,20 +746,27 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The label of a step without one: the label of the first target of its first action for <c>show</c>,
-	/// <c>highlight</c> and <c>travel</c>, and "Step n" for <c>hide</c> and <c>flow</c>. An edge or a message without a
-	/// label is "from → to" with the labels of its ends.
+	/// The label of a step without one: the text at the end of the first route of its actions, or else the label of the
+	/// first target of its first action for <c>show</c>, <c>highlight</c> and <c>travel</c>, and "Step n" for
+	/// <c>hide</c> and <c>flow</c>. An edge or a message without a label is "from → to" with the labels of the ends the
+	/// target runs between.
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
+		if (step.Actions.SelectMany(a => a.Targets).FirstOrDefault(t => t.Route?.Text is not null) is { Route.Text: { } text })
+		{
+			return text;
+		}
+
 		if (step.Actions.Count == 0 || step.Actions[0].Kind is ActionKind.Hide or ActionKind.Flow)
 		{
 			return StepLabel(number);
 		}
 
-		var element = step.Actions[0].Targets[0].Elements[0];
-		var label = element.Label.Length == 0 && element.From is not null && element.To is not null
-			? $"{NodeLabel(element.From)} → {NodeLabel(element.To)}"
+		var target = step.Actions[0].Targets[0];
+		var element = target.Elements[0];
+		var label = element.Label.Length == 0 && target.Ends is ({ } from, { } to)
+			? $"{NodeLabel(from)} → {NodeLabel(to)}"
 			: element.Label;
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
 	}
@@ -808,8 +850,21 @@ internal sealed partial class AnimationReader
 	/// <summary>An action of a step, with at least one target.</summary>
 	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets);
 
-	/// <summary>A target as written, with the elements it names that its action applies to, at least one.</summary>
-	private sealed record TargetDraft(string Target, List<ScopeElement> Elements);
+	/// <summary>
+	/// A target, as written or as the ids that name the same elements, with the elements it names that its action
+	/// applies to, at least one. A hop of a route has the route and its place in it, and is a reply when it runs its
+	/// links backwards.
+	/// </summary>
+	private sealed record TargetDraft(string Target, List<ScopeElement> Elements, ScopeRoute? Route = null, int Hop = 0, bool Reply = false)
+	{
+		/// <summary>The source ids of the ends the target runs from and to: a route's first and last, or its element's in the target's direction.</summary>
+		public (string? From, string? To) Ends => Route is { } route
+			? (route.First.SourceId, route.Last.SourceId)
+			: Reply ? (Elements[0].To, Elements[0].From) : (Elements[0].From, Elements[0].To);
+	}
+
+	/// <summary>The nodes a preset's <c>path</c> names and the hops between them.</summary>
+	private sealed record PathDraft(List<ScopeElement> Nodes, List<ScopeHop> Hops);
 
 	/// <summary>A track a preset or steps expand to, at the place of the action it came from.</summary>
 	private sealed record GeneratedTrack(Node Node, AnimationProperty Property, IReadOnlyList<AnimationElement> Elements);

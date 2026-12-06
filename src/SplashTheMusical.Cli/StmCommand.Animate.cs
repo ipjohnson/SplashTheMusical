@@ -154,6 +154,17 @@ public static partial class StmCommand
 		}
 
 		json.WriteEndArray();
+		if (track.Reversed.Count > 0)
+		{
+			json.WriteStartArray("reversed");
+			foreach (var element in track.Reversed)
+			{
+				json.WriteStringValue(element.Id);
+			}
+
+			json.WriteEndArray();
+		}
+
 		json.WriteString("property", PropertyName(track.Property));
 		json.WriteNumber("begin", Seconds(track.Begin));
 		json.WriteNumber("end", Seconds(track.End));

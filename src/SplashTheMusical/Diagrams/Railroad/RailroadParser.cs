@@ -1,0 +1,504 @@
+// Upstream grammar: packages/parser/src/language/railroad/railroad.langium
+// Upstream grammar: packages/parser/src/language/railroad-ebnf/railroad-ebnf.langium
+using System.Globalization;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Parsing;
+using Kind = SplashTheMusical.Diagrams.Railroad.RailroadTokenKind;
+
+namespace SplashTheMusical.Diagrams.Railroad;
+
+/// <summary>
+/// The parsers of <c>railroad.langium</c> and <c>railroad-ebnf.langium</c> at mermaid 12.3.0, over the tokens of
+/// <see cref="RailroadLexer"/>, with the transforms of <c>railroadParser.ts</c> and <c>ebnfParser.ts</c>:
+/// <code>
+/// entry Railroad: 'railroad-beta' ((title=TITLE | accTitle=ACC_TITLE | accDescr=ACC_DESCR))* rules+=RailroadRule*;
+/// RailroadRule: name=RR_ID '=' definition=RailroadExpression ';';
+/// RailroadExpression: 'sequence' '(' elements+=RailroadExpression (',' elements+=RailroadExpression)* ')'
+///     | 'choice' '(' ... ')' | 'optional' '(' element=RailroadExpression ')' | 'oneOrMore' '(' ... ')'
+///     | 'zeroOrMore' '(' ... ')' | 'terminal' '(' value=RR_STRING ')' | 'nonterminal' '(' ... ')' | 'special' '(' ... ')';
+///
+/// entry RailroadEbnf: 'railroad-ebnf-beta' ((title=TITLE | accTitle=ACC_TITLE | accDescr=ACC_DESCR))* rules+=EbnfRule*;
+/// EbnfRule: name=EBNF_ID ('=' | '::=') definition=EbnfChoice ';';
+/// EbnfChoice: alternatives+=EbnfSequence ('|' alternatives+=EbnfSequence)*;
+/// EbnfSequence: elements+=EbnfTerm (','? elements+=EbnfTerm)*;
+/// EbnfTerm: base=EbnfPrimary postfixes+=EbnfPostfix*;
+/// EbnfPrimary: EBNF_STRING | EBNF_SPECIAL_SEQUENCE | EBNF_ID | '(' EbnfChoice ')' | '[' EbnfChoice ']' | '{' EbnfChoice '}';
+/// EbnfPostfix: '?' | '*' | '+' | '-' except=EbnfPrimary;
+/// </code>
+/// A repeated assignment keeps the last value. A sequence or choice of one expression is that expression, a group is
+/// what it holds, and each postfix wraps the term so far, as the transforms do. The text is prepared as mermaid.js
+/// prepares every diagram's, by <see cref="FlowchartText.Prepare"/>, and the whole of it is lexed first. mermaid.js
+/// refuses the parse on any lexer or parser error.
+/// </summary>
+internal ref struct RailroadParser
+{
+	private readonly ReadOnlySpan<char> _text;
+	private readonly ReadOnlySpan<RailroadToken> _tokens;
+	private readonly RailroadDocument _document;
+	private ResourceGuard _guard;
+	private SourceCursor _cursor;
+	private int _at;
+	private int _elements;
+	private string? _error;
+	private int _errorAt;
+
+	private PooledList<char> _value;
+	private PooledList<char> _converted;
+	private PooledList<char> _restored;
+	private PooledList<RailroadExpression> _stack;
+
+	private RailroadParser(ReadOnlySpan<char> text, ReadOnlySpan<RailroadToken> tokens, DiagramParseContext context, RailroadDocument document)
+	{
+		_text = text;
+		_tokens = tokens;
+		_document = document;
+		_guard = ResourceGuard.Start(text, context);
+		_cursor = new SourceCursor(text);
+	}
+
+	public static RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context, RailroadNotation notation)
+	{
+		var body = source[context.BodyStart..];
+		var text = new PooledList<char>(body.Length + 16);
+		var tokens = new PooledList<RailroadToken>(32);
+		try
+		{
+			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
+			var lexerError = RailroadLexer.Lex(text.AsSpan(), notation, ref tokens);
+			var document = new RailroadDocument { Notation = notation };
+			var parser = new RailroadParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			try
+			{
+				if (!parser.ParseDiagram() || lexerError is not null)
+				{
+					parser.Report(source, context, lexerError);
+					return null;
+				}
+
+				return document;
+			}
+			finally
+			{
+				parser.Dispose();
+			}
+		}
+		finally
+		{
+			text.Dispose();
+			tokens.Dispose();
+		}
+	}
+
+	private void Dispose()
+	{
+		_value.Dispose();
+		_converted.Dispose();
+		_restored.Dispose();
+		_stack.Dispose();
+	}
+
+	private readonly RailroadToken Current => _tokens[_at];
+
+	private readonly Kind Peek => _tokens[_at].Kind;
+
+	private RailroadToken Take()
+	{
+		var token = _tokens[_at];
+		_at = Math.Min(_at + 1, _tokens.Length - 1);
+		return token;
+	}
+
+	private bool ParseDiagram()
+	{
+		if (Peek != Kind.Header)
+		{
+			return Fail($"Expecting token of type '{RailroadLexer.Header(_document.Notation)}' but found");
+		}
+
+		_ = Take();
+		while (Peek is Kind.Title or Kind.AccTitle or Kind.AccDescr)
+		{
+			ParseTitleOrAccessibility();
+		}
+
+		while (Peek == Kind.Id)
+		{
+			if (!ParseRule())
+			{
+				return false;
+			}
+
+			_cursor.Advance(Math.Min(Current.Start, _text.Length) - _cursor.Position);
+			_guard.Statement(_cursor);
+		}
+
+		return Peek == Kind.End || Fail("Expecting token of type 'EOF' but found");
+	}
+
+	private void ParseTitleOrAccessibility()
+	{
+		var token = Take();
+		var text = _text.Slice(token.Start, token.Length);
+		_value.Truncate(0);
+		switch (token.Kind)
+		{
+			case Kind.AccDescr:
+				CommonTerminals.AccDescrValue(text, ref _value);
+				_document.AccessibilityDescription = Store(_value.AsSpan());
+				break;
+			case Kind.AccTitle:
+				CommonTerminals.AccTitleValue(text, ref _value);
+				_document.AccessibilityTitle = Store(_value.AsSpan());
+				break;
+			default:
+				CommonTerminals.TitleValue(text, ref _value);
+				var title = _value.AsSpan();
+				if (RailroadText.IsQuoted(title))
+				{
+					_converted.Truncate(0);
+					RailroadText.Unescape(title, ref _converted);
+					title = _converted.AsSpan();
+				}
+
+				_document.DiagramTitle = Store(title);
+				break;
+		}
+	}
+
+	private bool ParseRule()
+	{
+		var name = Take();
+		if (Peek is Kind.Equals or Kind.DefinedAs)
+		{
+			_ = Take();
+		}
+		else
+		{
+			return Fail(_document.Notation == RailroadNotation.Ebnf
+				? "Expecting: one of these possible Token sequences:\n  1. [=]\n  2. [::=]\nbut found:"
+				: "Expecting token of type '=' but found");
+		}
+
+		var definition = _document.Notation == RailroadNotation.Ebnf ? ParseChoice(1) : ParseExpression(1);
+		if (definition is null)
+		{
+			return false;
+		}
+
+		if (!Expect(Kind.Semicolon, ";"))
+		{
+			return false;
+		}
+
+		_document.Rules.Add(new RailroadRule { Name = Store(_text.Slice(name.Start, name.Length)), Definition = definition });
+		return true;
+	}
+
+	/// <summary><c>RailroadExpression</c>, with <c>transformExpression</c>.</summary>
+	private RailroadExpression? ParseExpression(int depth)
+	{
+		_guard.Depth(depth, _cursor);
+		_guard.Elements(++_elements, _cursor);
+		if (Peek is not (Kind.Sequence or Kind.Choice or Kind.Optional or Kind.OneOrMore or Kind.ZeroOrMore or Kind.Terminal or Kind.Nonterminal or Kind.Special))
+		{
+			return FailWith("Expecting: one of these possible Token sequences:\n  1. [sequence]\n  2. [choice]\n  3. [optional]\n  4. [oneOrMore]\n  5. [zeroOrMore]\n  6. [terminal]\n  7. [nonterminal]\n  8. [special]\nbut found:");
+		}
+
+		var keyword = Take();
+		if (!Expect(Kind.OpenParen, "("))
+		{
+			return null;
+		}
+
+		RailroadExpression? result;
+		switch (keyword.Kind)
+		{
+			case Kind.Terminal or Kind.Nonterminal or Kind.Special:
+				if (Peek != Kind.String)
+				{
+					return FailWith("Expecting token of type 'RR_STRING' but found");
+				}
+
+				var value = StringValue(Take());
+				result = keyword.Kind switch
+				{
+					Kind.Terminal => new RailroadTerminal { Value = value },
+					Kind.Nonterminal => new RailroadNonterminal { Name = value },
+					_ => new RailroadSpecial { Text = value },
+				};
+				break;
+			case Kind.Sequence or Kind.Choice:
+				var start = _stack.Count;
+				while (true)
+				{
+					if (ParseExpression(depth + 1) is not { } element)
+					{
+						return null;
+					}
+
+					_stack.Add(element);
+					if (Peek != Kind.Comma)
+					{
+						break;
+					}
+
+					_ = Take();
+				}
+
+				result = keyword.Kind == Kind.Sequence ? Sequence(start) : Choice(start);
+				break;
+			default:
+				if (ParseExpression(depth + 1) is not { } inner)
+				{
+					return null;
+				}
+
+				result = keyword.Kind switch
+				{
+					Kind.Optional => new RailroadOptional { Element = inner },
+					Kind.OneOrMore => new RailroadRepetition { Element = inner, Min = 1 },
+					_ => new RailroadRepetition { Element = inner, Min = 0 },
+				};
+				break;
+		}
+
+		return Expect(Kind.CloseParen, ")") ? result : null;
+	}
+
+	/// <summary><c>EbnfChoice</c>, with <c>transformChoice</c>.</summary>
+	private RailroadExpression? ParseChoice(int depth)
+	{
+		_guard.Depth(depth, _cursor);
+		var start = _stack.Count;
+		while (true)
+		{
+			if (ParseSequence(depth) is not { } alternative)
+			{
+				return null;
+			}
+
+			_stack.Add(alternative);
+			if (Peek != Kind.Bar)
+			{
+				return Choice(start);
+			}
+
+			_ = Take();
+		}
+	}
+
+	/// <summary><c>EbnfSequence</c>, with <c>transformSequence</c>.</summary>
+	private RailroadExpression? ParseSequence(int depth)
+	{
+		var start = _stack.Count;
+		while (true)
+		{
+			if (ParseTerm(depth) is not { } term)
+			{
+				return null;
+			}
+
+			_stack.Add(term);
+			if (Peek == Kind.Comma)
+			{
+				_ = Take();
+			}
+			else if (!StartsPrimary(Peek))
+			{
+				return Sequence(start);
+			}
+		}
+	}
+
+	/// <summary><c>EbnfTerm</c>, with <c>transformTerm</c>: each postfix wraps the term so far.</summary>
+	private RailroadExpression? ParseTerm(int depth)
+	{
+		if (ParsePrimary(depth) is not { } term)
+		{
+			return null;
+		}
+
+		while (true)
+		{
+			switch (Peek)
+			{
+				case Kind.Question:
+					_ = Take();
+					term = new RailroadOptional { Element = term };
+					break;
+				case Kind.Star:
+					_ = Take();
+					term = new RailroadRepetition { Element = term, Min = 0 };
+					break;
+				case Kind.Plus:
+					_ = Take();
+					term = new RailroadRepetition { Element = term, Min = 1 };
+					break;
+				case Kind.Minus:
+					_ = Take();
+					if (ParsePrimary(depth) is not { } except)
+					{
+						return null;
+					}
+
+					term = new RailroadExclusion { Element = term, Except = except };
+					break;
+				default:
+					return term;
+			}
+
+			_guard.Elements(++_elements, _cursor);
+		}
+	}
+
+	/// <summary><c>EbnfPrimary</c>, with <c>transformPrimary</c>.</summary>
+	private RailroadExpression? ParsePrimary(int depth)
+	{
+		_guard.Elements(++_elements, _cursor);
+		if (!StartsPrimary(Peek))
+		{
+			return FailWith("Expecting: one of these possible Token sequences:\n  1. [EBNF_STRING]\n  2. [EBNF_SPECIAL_SEQUENCE]\n  3. [EBNF_ID]\n  4. [(]\n  5. [[]\n  6. [{]\nbut found:");
+		}
+
+		var token = Take();
+		switch (token.Kind)
+		{
+			case Kind.String:
+				return new RailroadTerminal { Value = StringValue(token) };
+			case Kind.SpecialSequence:
+				var inner = _text.Slice(token.Start + 1, token.Length - 2);
+				var start = 0;
+				var end = inner.Length;
+				while (start < end && PreambleParser.IsSpace(inner[start]))
+				{
+					start++;
+				}
+
+				while (end > start && PreambleParser.IsSpace(inner[end - 1]))
+				{
+					end--;
+				}
+
+				return new RailroadSpecial { Text = Store(inner[start..end]) };
+			case Kind.Id:
+				return new RailroadNonterminal { Name = Store(_text.Slice(token.Start, token.Length)) };
+			case Kind.OpenParen:
+				var group = ParseChoice(depth + 1);
+				return group is not null && Expect(Kind.CloseParen, ")") ? group : null;
+			case Kind.OpenBracket:
+				var optional = ParseChoice(depth + 1);
+				return optional is not null && Expect(Kind.CloseBracket, "]") ? new RailroadOptional { Element = optional } : null;
+			default:
+				var repeated = ParseChoice(depth + 1);
+				return repeated is not null && Expect(Kind.CloseBrace, "}") ? new RailroadRepetition { Element = repeated, Min = 0 } : null;
+		}
+	}
+
+	private static bool StartsPrimary(Kind kind) =>
+		kind is Kind.String or Kind.SpecialSequence or Kind.Id or Kind.OpenParen or Kind.OpenBracket or Kind.OpenBrace;
+
+	/// <summary>The expression on the stack from <paramref name="start"/>, or a sequence of them, taken off the stack.</summary>
+	private RailroadExpression Sequence(int start)
+	{
+		if (_stack.Count - start == 1)
+		{
+			return Pop(start);
+		}
+
+		var sequence = new RailroadSequence();
+		sequence.Elements.AddRange(_stack.AsSpan()[start..]);
+		_stack.Truncate(start);
+		return sequence;
+	}
+
+	/// <summary>The expression on the stack from <paramref name="start"/>, or a choice of them, taken off the stack.</summary>
+	private RailroadExpression Choice(int start)
+	{
+		if (_stack.Count - start == 1)
+		{
+			return Pop(start);
+		}
+
+		var choice = new RailroadChoice();
+		choice.Alternatives.AddRange(_stack.AsSpan()[start..]);
+		_stack.Truncate(start);
+		return choice;
+	}
+
+	private RailroadExpression Pop(int start)
+	{
+		var only = _stack[start];
+		_stack.Truncate(start);
+		return only;
+	}
+
+	private bool Expect(Kind kind, string image)
+	{
+		if (Peek == kind)
+		{
+			_ = Take();
+			return true;
+		}
+
+		return Fail($"Expecting token of type '{image}' but found");
+	}
+
+	private string StringValue(RailroadToken token)
+	{
+		_converted.Truncate(0);
+		RailroadText.Unescape(_text.Slice(token.Start, token.Length), ref _converted);
+		return Store(_converted.AsSpan());
+	}
+
+	/// <summary><paramref name="value"/> as a string, with mermaid.js's entity placeholders turned back into the source's text.</summary>
+	private string Store(ReadOnlySpan<char> value)
+	{
+		if (!FlowchartText.HasPlaceholder(value))
+		{
+			return value.ToString();
+		}
+
+		_restored.Truncate(0);
+		FlowchartText.Restore(value, ref _restored);
+		return _restored.AsSpan().ToString();
+	}
+
+	private RailroadExpression? FailWith(string message)
+	{
+		_ = Fail(message);
+		return null;
+	}
+
+	private bool Fail(string message)
+	{
+		if (_error is null)
+		{
+			_error = message;
+			_errorAt = _at;
+		}
+
+		return false;
+	}
+
+	/// <summary>Adds the errors as langium's <c>MermaidParseError</c> writes them.</summary>
+	private readonly void Report(ReadOnlySpan<char> source, DiagramParseContext context, string? lexerError)
+	{
+		var (bodyLine, bodyColumn) = TextPosition.Of(source, context.BodyStart);
+		string? parserError = null;
+		if (_error is not null)
+		{
+			var token = _tokens[_errorAt];
+			if (token.Kind == Kind.End)
+			{
+				parserError = $"Parse error on line ?, column ?: {_error} ``.";
+			}
+			else
+			{
+				var (line, column) = TextPosition.Of(_text, token.Start);
+				parserError = string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}, column {column}: {_error} `{_text.Slice(token.Start, token.Length)}`.");
+			}
+		}
+
+		context.AddError($"Parsing failed: {lexerError} {parserError}".Trim(), bodyLine, bodyColumn);
+	}
+}

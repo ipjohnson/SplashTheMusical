@@ -1,6 +1,6 @@
 <img src="artwork/01-poster-classic.png" alt="Splash The Musical: a mermaid holding C# above the New York skyline. An AgentDriver original." width="480" />
 
-[![CI](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml)
+[![Main](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/SplashTheMusical)](https://www.nuget.org/packages/SplashTheMusical)
 
 **Mermaid diagrams in .NET, drawn the way mermaid.js draws them, with no browser, no Node and no JavaScript.**
@@ -185,7 +185,7 @@ as [Labels in your own font](#labels-in-your-own-font) shows.
 
 CI rasterizes both outputs of every accepted corpus case in Chromium and fails a pull request when an attribute output
 scores under 0.99 against its stylesheet output, shadows and animation aside. The cases that cannot reach it are listed
-with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 287
+with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 587
 corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 
 ### Animation for viewers without CSS

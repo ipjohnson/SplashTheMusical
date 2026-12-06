@@ -533,7 +533,8 @@ internal sealed partial class AnimationReader
 	private void ResolveTarget(TrackDraft draft)
 	{
 		var found = new List<ScopeElement>();
-		var message = _scope.Resolve(draft.Target!, found, out var suggestion);
+		var replies = new List<ScopeElement>();
+		var message = _scope.Resolve(draft.Target!, found, out var suggestion, replies);
 		if (message is not null)
 		{
 			Report(AnimationProblemCode.UnknownTarget, draft.TargetNode, message, suggestion);
@@ -546,6 +547,10 @@ internal sealed partial class AnimationReader
 			if (Takes(element.Element.Kind, draft.Property))
 			{
 				draft.Elements.Add(element.Element);
+				if (draft.Property == AnimationProperty.Travel && replies.Contains(element))
+				{
+					draft.Reversed.Add(element.Element);
+				}
 			}
 		}
 
@@ -1402,22 +1407,21 @@ internal sealed partial class AnimationReader
 		_marks.Add(new MarkDraft(absolute, label, from, to));
 	}
 
-	/// <summary>The source id of a mark's <c>from</c> or <c>to</c>, or <c>null</c> when it names no node.</summary>
+	/// <summary>The source id of the node a mark's <c>from</c> or <c>to</c> names, or <c>null</c> when it names none.</summary>
 	private string? ReadEnd(Node node)
 	{
-		var id = Scalar(node.Value);
-		if (id is not null && _scope.Find(id) is { Element.Kind: AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant })
+		if (Scalar(node.Value) is not { Length: > 0 } name)
 		{
-			return id;
+			Report(AnimationProblemCode.UnknownTarget, node, $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id or the label of a node or participant at an end of the step's edge");
+			return null;
 		}
 
-		var ids = _scope.Elements
-			.Where(e => e.SourceId is not null && e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant)
-			.Select(e => e.SourceId!);
-		var message = _scope.Animated
-			? $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id of a node or participant at an end of the step's edge"
-			: $"the {_scope.TypeName} diagram has no animation targets yet";
-		Report(AnimationProblemCode.UnknownTarget, node, message, id is null ? null : Suggestions.Closest(id, ids));
+		if (_scope.End(name, out var message, out var suggestion) is { } end)
+		{
+			return end.SourceId;
+		}
+
+		Report(AnimationProblemCode.UnknownTarget, node, message!, suggestion);
 		return null;
 	}
 
@@ -1599,6 +1603,7 @@ internal sealed partial class AnimationReader
 		Id = draft.Id,
 		Target = draft.Target!,
 		Elements = [.. draft.Elements],
+		Reversed = [.. draft.Reversed],
 		Property = draft.Property,
 		Keyframes = [.. draft.Keys.Select(k => new AnimationKeyframe(k.Time, k.Value, k.Ease))],
 		Travel = draft.Travel is { } travel
@@ -1710,6 +1715,9 @@ internal sealed partial class AnimationReader
 		public Node? PropertyNode { get; set; }
 
 		public List<AnimationElement> Elements { get; } = [];
+
+		/// <summary>The elements a travel runs backwards, as a reply.</summary>
+		public List<AnimationElement> Reversed { get; } = [];
 
 		public List<KeyDraft> Keys { get; } = [];
 
