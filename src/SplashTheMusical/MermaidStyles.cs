@@ -217,8 +217,9 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 	public MermaidValue DocumentConfig { get; }
 
 	/// <summary>
-	/// Whether the document sets config of its own or the render's <see cref="RenderOptions.SiteConfig"/> gives one. The
-	/// number of such keys has no bound, so <see cref="MermaidStyleCache"/> keeps only a bounded number of them.
+	/// Whether the document sets config of its own, the render's <see cref="RenderOptions.SiteConfig"/> gives one, or the
+	/// render's <see cref="RenderOptions.DiagramLook"/> gives a look the <see cref="Mermaid"/> does not know. The number of
+	/// such keys has no bound, so <see cref="MermaidStyleCache"/> keeps only a bounded number of them.
 	/// </summary>
 	public bool HasCallConfig { get; }
 

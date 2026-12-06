@@ -12,11 +12,13 @@ internal sealed class ResolvedLook
 {
 	private readonly StyleClass[] _classes;
 
-	public ResolvedLook(IDiagramLook look, IThemeProvider themes, MermaidValue? siteConfig)
+	/// <param name="perCall">Whether a render gave the look in <see cref="RenderOptions.DiagramLook"/>.</param>
+	public ResolvedLook(IDiagramLook look, IThemeProvider themes, MermaidValue? siteConfig, bool perCall = false)
 	{
 		ArgumentNullException.ThrowIfNull(look);
 		ArgumentNullException.ThrowIfNull(look.Name, nameof(look));
 		Look = look;
+		PerCall = perCall;
 		Themes = look.Themes is { } own ? new LookThemes(own, themes) : themes;
 		ConfigDefaults = look.ConfigDefaults;
 		Rules = look as ILookRules;
@@ -26,6 +28,12 @@ internal sealed class ResolvedLook
 	}
 
 	public IDiagramLook Look { get; }
+
+	/// <summary>
+	/// Whether a render gave the look and the instance does not know it, so the styles of its renders are
+	/// <see cref="MermaidStyleKey.HasCallConfig"/> and the style cache keeps a bounded number of them.
+	/// </summary>
+	public bool PerCall { get; }
 
 	/// <summary>The look's themes over the instance's, or the instance's when the look adds none.</summary>
 	public IThemeProvider Themes { get; }

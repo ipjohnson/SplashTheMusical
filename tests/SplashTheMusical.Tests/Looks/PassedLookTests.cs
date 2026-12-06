@@ -1,0 +1,247 @@
+using System.Collections.Concurrent;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Tests.Rendering;
+
+namespace SplashTheMusical.Tests.Looks;
+
+public class PassedLookTests
+{
+	private const string Flowchart = "flowchart TD\n  A[Start] --> B[Done]\n  B --> C[Ship]\n  class A done\n  class C active\n";
+
+	private const string Sequence = "sequenceDiagram\n  Alice->>Bob: Hello\n  Note over Bob: Thinks\n";
+
+	private const string AcmeNode = "#fff7ed";
+
+	private static readonly string[] Sources = [Flowchart, Sequence];
+
+	private static readonly RenderOptions[] Outputs = [new(), new() { Output = SvgOutput.Attributes }];
+
+	/// <summary>A look of a design no <see cref="Mermaid"/> knows, with a shadow and a sheen.</summary>
+	private static LookDesign Acme(string name = "acme") => StmLook.Lift.Design with
+	{
+		Name = name,
+		Palette = StmLook.Lift.Design.Palette with { Node = new LookPaint(AcmeNode, "#fdba74"), Line = "#9a3412" },
+		Shadow = new LookShadow(0, 4, 10, "#7c2d12", 0.18) { ActiveColor = "#f97316" },
+		Sheen = new LookSheen(0.7, 0),
+	};
+
+	[Test]
+	public void ALookPassedOnTheRenderDrawsAsTheSameLookGivenAndNamed()
+	{
+		foreach (var look in new IDiagramLook[] { TestLook.Instance, Acme().ToLook() })
+		{
+			var named = new Mermaid(looks: [look]);
+			var passed = new Mermaid();
+			foreach (var source in Sources)
+			{
+				foreach (var output in Outputs)
+				{
+					var expected = named.RenderSvg(source, output with { Look = look.Name });
+					var svg = SvgDocuments.Checked(passed.RenderSvg(source, output with { DiagramLook = look }));
+					Verify(() => svg == expected, $"{look.Name} {output.Output} {source}");
+					Verify(() => svg != Mermaid.Default.RenderSvg(source, output), $"{look.Name} {output.Output} {source}");
+				}
+			}
+		}
+	}
+
+	[Test]
+	public void APassedDesignDrawsItsColoursShadowAndSheen()
+	{
+		var svg = SvgDocuments.Checked(new Mermaid().RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme().ToLook(), Output = SvgOutput.Attributes }));
+		var named = new Mermaid(looks: [Acme().ToLook()]).RenderSvg(Flowchart, new RenderOptions { Look = "acme", Output = SvgOutput.Attributes });
+
+		Verify(() => svg.Contains(AcmeNode, StringComparison.Ordinal));
+		Verify(() => svg.Contains("#7c2d12", StringComparison.Ordinal));
+		Verify(() => svg.Contains("linearGradient", StringComparison.Ordinal));
+		Verify(() => svg == named);
+	}
+
+	[Test]
+	public void TheInstancesDiagramLookDrawsAsTheNamedLook()
+	{
+		var look = Acme().ToLook();
+		var given = new Mermaid(new MermaidOptions { DiagramLook = look });
+		var named = new Mermaid(new MermaidOptions { Look = look.Name }, looks: [look]);
+
+		Verify(() => given.RenderSvg(Flowchart) == named.RenderSvg(Flowchart));
+		Verify(() => given.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }) == named.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }));
+		Verify(() => given.RenderSvg(Flowchart, new RenderOptions { DiagramLook = MermaidJsLook.Default }) == Mermaid.Default.RenderSvg(Flowchart));
+		Verify(() => given.PassedLooks.Count == 0);
+	}
+
+	[Test]
+	public void ARendersLookWinsOverTheInstances()
+	{
+		var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
+
+		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Neon }) == Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "neon" }));
+		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }) == new Mermaid(looks: [TestLook.Instance]).RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
+	}
+
+	[Test]
+	public void EqualDesignsShareOneEntry()
+	{
+		var styles = new MermaidStyleCache();
+		var mermaid = new Mermaid(styleCache: styles);
+		var first = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme().ToLook() });
+		var stylesAfterFirst = styles.Count;
+		var second = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme().ToLook() });
+
+		Verify(() => second == first);
+		Verify(() => mermaid.PassedLooks.Count == 1);
+		Verify(() => styles.Count == stylesAfterFirst);
+
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme("acme-2").ToLook() });
+		Verify(() => mermaid.PassedLooks.Count == 2);
+	}
+
+	[Test]
+	public void EqualColourSchemeLooksShareOneEntry()
+	{
+		var mermaid = new Mermaid();
+		var scheme = new ColorScheme("#101418", "#e6edf3") { Accent = "#58a6ff" };
+		var first = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme) });
+		var second = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme with { }) });
+
+		Verify(() => second == first);
+		Verify(() => mermaid.PassedLooks.Count == 1);
+
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme) { Options = new LookOptions { CompactOutput = true } } });
+		Verify(() => mermaid.PassedLooks.Count == 2);
+	}
+
+	[Test]
+	public void ALookTheInstanceKnowsTakesNoEntry()
+	{
+		var mermaid = new Mermaid(looks: [TestLook.Instance]);
+		var scheme = ColorSchemeLook.BuiltIn[3];
+
+		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Lift }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
+		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Lift.Design.ToLook() }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
+		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
+		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = scheme }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = scheme.Name }));
+		Verify(() => mermaid.PassedLooks.Count == 0);
+		Verify(() => !mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = StmLook.Lift }).Key.HasCallConfig);
+	}
+
+	[Test]
+	public void ALookOfAKnownNameThatDrawsOtherwiseIsItsOwn()
+	{
+		var mermaid = new Mermaid();
+		var lift = StmLook.Lift.Design with { Palette = StmLook.Lift.Design.Palette with { Node = new LookPaint(AcmeNode, "#fdba74") } };
+
+		var svg = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = lift.ToLook() });
+
+		Verify(() => svg.Contains(AcmeNode, StringComparison.Ordinal));
+		Verify(() => svg != mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
+		Verify(() => mermaid.PassedLooks.Count == 1);
+	}
+
+	[Test]
+	public void APassedLooksStylesAreKeptAsACallsConfig()
+	{
+		var mermaid = new Mermaid();
+
+		Verify(() => mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = TestLook.Instance }).Key.HasCallConfig);
+		Verify(() => !mermaid.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm" }).Key.HasCallConfig);
+	}
+
+	[Test]
+	public void BothALookNameAndALookThrow()
+	{
+		var both = new RenderOptions { Look = "calm", DiagramLook = StmLook.Calm };
+
+		Throws<ArgumentException>(() => Mermaid.Default.RenderSvg(Flowchart, both));
+		Throws<ArgumentException>(() => Mermaid.Default.ResolveStyles("flowchart-v2", both));
+		Throws<ArgumentException>(() => new Mermaid(new MermaidOptions { Look = "calm", DiagramLook = StmLook.Calm }));
+	}
+
+	[Test]
+	public void ALookWithoutANameThrowsAndIsNotKept()
+	{
+		var mermaid = new Mermaid();
+
+		Throws<ArgumentException>(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new NamelessLook() }));
+		Throws<ArgumentException>(() => new Mermaid(new MermaidOptions { DiagramLook = new NamelessLook() }));
+		Verify(() => mermaid.PassedLooks.Count == 0);
+		Verify(() => mermaid.RenderSvg(Flowchart) == Mermaid.Default.RenderSvg(Flowchart));
+	}
+
+	[Test]
+	public void TheCacheEvictsTheLookUsedLongestAgo()
+	{
+		var cache = new ResolvedLookCache(Themes.MermaidThemes.Default, null, capacity: 2);
+		var (a, b, c) = (Acme("a").ToLook(), Acme("b").ToLook(), Acme("c").ToLook());
+		var resolvedA = cache.GetOrAdd(a);
+		var resolvedB = cache.GetOrAdd(b);
+		Verify(() => ReferenceEquals(cache.GetOrAdd(Acme("a").ToLook()), resolvedA));
+
+		cache.GetOrAdd(c);
+
+		Verify(() => cache.Count == 2);
+		Verify(() => ReferenceEquals(cache.GetOrAdd(a), resolvedA));
+		Verify(() => !ReferenceEquals(cache.GetOrAdd(b), resolvedB));
+		Throws<ArgumentOutOfRangeException>(() => new ResolvedLookCache(Themes.MermaidThemes.Default, null, capacity: 0));
+	}
+
+	[Test]
+	public async Task RendersFromManyThreadsWithPassedLooksAgree()
+	{
+		IDiagramLook[] Looks() => [Acme("one").ToLook(), Acme("two").ToLook(), TestLook.Instance, StmLook.Neon, new ColorSchemeLook("host", new ColorScheme("#ffffff", "#111827"))];
+		var looks = Looks();
+		var expected = looks.Select(look => Sources.Select(source => new Mermaid(looks: [look]).RenderSvg(source, new RenderOptions { Look = look.Name })).ToArray()).ToArray();
+		var mermaid = new Mermaid();
+		var failures = new ConcurrentBag<string>();
+
+		await Parallel.ForAsync(0, 400, new ParallelOptions { MaxDegreeOfParallelism = 16 }, (i, _) =>
+		{
+			var index = i % looks.Length;
+			var look = i % 2 == 0 ? looks[index] : Looks()[index];
+			var source = (i / looks.Length) % Sources.Length;
+			if (mermaid.RenderSvg(Sources[source], new RenderOptions { DiagramLook = look }) != expected[index][source])
+			{
+				failures.Add($"render {i} in {look.Name} of source {source} differs");
+			}
+
+			return ValueTask.CompletedTask;
+		});
+
+		Verify(failures.IsEmpty, $"{string.Join('\n', failures.Take(10))}");
+		// Neon is a core look. The two designs, the scheme and TestLook, which this instance was not given, take an entry each.
+		Verify(() => mermaid.PassedLooks.Count == 4);
+	}
+
+	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
+	[Test]
+	[NotInParallel]
+	public void ARenderWithAPassedLookAllocatesNoMoreThanWithTheLookNamed()
+	{
+		foreach (var source in Sources)
+		{
+			foreach (var output in Outputs)
+			{
+				var look = Acme().ToLook();
+				var named = new Mermaid(looks: [look]);
+				var namedOptions = output with { Look = look.Name };
+				var passed = new Mermaid();
+				var same = output with { DiagramLook = look };
+				var equal = new[] { output with { DiagramLook = Acme().ToLook() }, output with { DiagramLook = Acme().ToLook() } };
+				var next = 0;
+
+				var namedBytes = Allocations.Measure(() => named.RenderSvg(source, namedOptions));
+				var sameBytes = Allocations.Measure(() => passed.RenderSvg(source, same));
+				var equalBytes = Allocations.Measure(() => passed.RenderSvg(source, equal[next++ % 2]));
+
+				Verify(sameBytes <= namedBytes && equalBytes <= namedBytes, $"{output.Output} {source} named {namedBytes}, same {sameBytes}, equal {equalBytes}");
+			}
+		}
+	}
+
+	private sealed class NamelessLook : IDiagramLook
+	{
+		public string Name => null!;
+
+		public MermaidValue? ConfigDefaults => null;
+	}
+}

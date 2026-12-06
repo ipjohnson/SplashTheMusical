@@ -1,9 +1,11 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, shallowRef, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { repository, sourceUrl } from './data.js'
 import { examples } from './playground-examples.js'
 import PlaygroundSvg from './PlaygroundSvg.vue'
+import AnimationBar from './AnimationBar.vue'
+import { loadFont } from './fonts.js'
 
 const themes = ['default', 'neutral', 'dark', 'forest', 'base']
 const views = [
@@ -23,6 +25,9 @@ const example = ref(examples[0].name)
 const copied = ref('')
 const editor = ref()
 const gutter = ref()
+// STM's svg element, whose animation the control bar drives. mermaid.js ignores the animation block and draws the
+// final state.
+const stmSvg = shallowRef(null)
 
 const stm = reactive({ state: 'loading', loaded: 0, busy: false, result: undefined, message: '' })
 const mjs = reactive({ state: 'loading', version: '', busy: false, svg: '', error: '', total: 0 })
@@ -156,19 +161,6 @@ const drawMermaid = latestOnly(async request => {
 	}
 })
 
-// The oracle draws and measures every text in Liberation Sans, and STM's width tables are that font's. The page loads
-// it before mermaid.js measures anything, and playground.css sets it on what mermaid.js adds to the body to measure.
-async function loadFont() {
-	const faces = [
-		['Regular', 'normal', 'normal'],
-		['Bold', 'bold', 'normal'],
-		['Italic', 'normal', 'italic'],
-		['BoldItalic', 'bold', 'italic'],
-	].map(([file, weight, style]) =>
-		new FontFace('Liberation Sans', `url(${withBase(`/playground/fonts/LiberationSans-${file}.ttf`)})`, { weight, style }).load())
-	for (const face of await Promise.all(faces)) document.fonts.add(face)
-}
-
 function draw() {
 	const request = { source: source.value, theme: theme.value }
 	drawStm(request)
@@ -283,6 +275,8 @@ onMounted(async () => {
 	startWorker()
 	draw()
 	try {
+		// The font is loaded before mermaid.js measures anything, and playground.css sets it on what mermaid.js adds to
+		// the body to measure.
 		const [module] = await Promise.all([import('mermaid'), loadFont()])
 		mermaid = module.default
 		Object.assign(mjs, { state: 'ready', version: __MERMAID_VERSION__ })
@@ -414,8 +408,9 @@ onBeforeUnmount(() => {
 						<p v-else-if="nothingDrawn" class="pg-empty">
 							STM parses <code>{{ stm.result.type }}</code> sources and does not draw them yet.
 						</p>
-						<PlaygroundSvg v-else-if="stm.result" :svg="stm.result.svg" />
+						<PlaygroundSvg v-else-if="stm.result" :svg="stm.result.svg" @drawn="stmSvg = $event" />
 					</div>
+					<AnimationBar :svg="stmSvg" />
 				</section>
 
 				<section v-if="view === 'split'" class="pg-card">

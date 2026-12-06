@@ -1,0 +1,33 @@
+---
+title: A retried request
+animation:
+  tracks:
+    - id: first
+      target: msg:1
+      travel: { begin: 0s, dur: 0.8s, ease: linear, dot: true, highlight: true }
+    - target: msg:2
+      opacity:
+        - { at: first.end, value: 0 }
+        - { at: first.end + 0.4s, value: 1, ease: ease-out }
+    - target: msg:2
+      stroke:
+        - { at: first.end, value: "#d33" }
+    - id: retry
+      target: msg:3
+      travel: { begin: first.end + 1s, dur: 0.8s, ease: linear, dot: true, highlight: true }
+    - id: answer
+      target: msg:4
+      travel: { begin: retry.end + 0.4s, dur: 0.8s, ease: linear, dot: true, highlight: true }
+  marks:
+    - { at: first.end, label: The first try, from: Client, to: API }
+    - { at: first.end + 0.6s, label: It fails with 503, from: API, to: Client }
+    - { at: retry.end, label: The client tries again, from: Client, to: API }
+    - { at: answer.end, label: 200 OK, from: API, to: Client }
+---
+sequenceDiagram
+  participant Client
+  participant API
+  Client->>API: GET /orders
+  API-->>Client: 503 Service Unavailable
+  Client->>API: GET /orders (retry)
+  API-->>Client: 200 OK

@@ -471,11 +471,14 @@ internal sealed class AnimationStylesheet
 		return name;
 	}
 
-	// Rounded down to a millionth, so a seek to a key's time shows the key's value, as a seek to a step's end must. A
-	// percentage a hair under a millionth, such as 50.04999999999999, is that millionth.
+	// The millionth under the key's time, so a seek to that time shows the key's value, as a seek to a step's end must.
+	// A browser's progress at the seek can fall a bit short of the exact share: Chromium takes 4.8 s of 6 s as
+	// 0.7999999999999999, under a key at 80%. A percentage a hair under a millionth, such as 50.04999999999999, counts
+	// as that millionth. 0% and 100% stay.
 	private string Percent(TimeSpan at)
 	{
-		var percent = Math.Floor(Math.Round(Math.Clamp(Seconds(at) / _duration * 100, 0, 100) * 1e6, 3)) / 1e6;
+		var millionths = Math.Round(Math.Clamp(Seconds(at) / _duration * 100, 0, 100) * 1e6, 3);
+		var percent = millionths is <= 0 or >= 100e6 ? millionths / 1e6 : (Math.Ceiling(millionths) - 1) / 1e6;
 		return percent.ToString("0.######", CultureInfo.InvariantCulture) + "%";
 	}
 

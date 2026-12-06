@@ -37,6 +37,18 @@ compression, and `#case=<hash>` reads a source of the comparison data, which a c
 playground" button links to. "Report a difference" opens the comparison issue form with the case `playground`, which
 `tools/site/label-issue.mjs` gives no type label because it names no corpus case.
 
+## Animated diagrams
+
+`guide/animation.md` shows animated diagrams with a control bar. Its examples are `public/animation/<name>.svg`, which
+`mise run site-animation` writes from the `<name>.mmd` beside each with `stm render`, so run it after a change to the
+sources or to STM's animation output. `AnimatedDiagram.vue` shows one example, and `AnimationBar.vue` is the bar, which
+the playground also puts under STM's drawing of an animated source.
+
+The bar drives the SVG through `theme/animation/controller.js`, a module without Vue or any other dependency, so a
+viewer in another framework can copy it. It reads the `metadata` element of STM's stylesheet output and plays, pauses,
+seeks and steps the SVG's animations through the Web Animations API, as `docs/animation.md` sets out.
+`tools/site/animation.test.mjs` tests it against a stub of that API, and `mise run site-test` runs it.
+
 ## Comparison data
 
 The comparison section reads the data `tools/site/snapshot.mjs` writes. The site workflow keeps it in the ref
