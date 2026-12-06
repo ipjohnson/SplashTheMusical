@@ -8,6 +8,7 @@ using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Radar;
+using SplashTheMusical.Diagrams.Railroad;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
@@ -205,6 +206,14 @@ public static class MermaiderDrawing
 
 				labels.AddRange(radar.Axes.Select(a => a.Label ?? a.Name));
 				labels.AddRange(radar.Curves.Select(c => c.Label ?? c.Name));
+				break;
+			case RailroadDocument railroad:
+				foreach (var rule in railroad.Rules)
+				{
+					labels.Add(rule.Name);
+					Railroad(rule.Definition, labels);
+				}
+
 				break;
 			default:
 				return null;
@@ -471,6 +480,45 @@ public static class MermaiderDrawing
 
 		Walk(statements);
 		labels.AddRange(entities.Select(e => e.Value ?? e.Key));
+	}
+
+	/// <summary>
+	/// The text of each terminal, nonterminal and special sequence of a railroad expression. A lookahead of a group is
+	/// drawn as <c>(...)</c>, so the group's texts are not drawn.
+	/// </summary>
+	private static void Railroad(RailroadExpression expression, List<string> labels)
+	{
+		switch (expression)
+		{
+			case RailroadTerminal terminal:
+				labels.Add(terminal.Value);
+				break;
+			case RailroadNonterminal nonterminal:
+				labels.Add(nonterminal.Name);
+				break;
+			case RailroadSpecial special:
+				labels.Add(special.Text);
+				break;
+			case RailroadLookahead { Element: RailroadTerminal or RailroadNonterminal or RailroadSpecial or RailroadLookahead } lookahead:
+				Railroad(lookahead.Element, labels);
+				break;
+			case RailroadSequence sequence:
+				sequence.Elements.ForEach(e => Railroad(e, labels));
+				break;
+			case RailroadChoice choice:
+				choice.Alternatives.ForEach(e => Railroad(e, labels));
+				break;
+			case RailroadOptional optional:
+				Railroad(optional.Element, labels);
+				break;
+			case RailroadRepetition repetition:
+				Railroad(repetition.Element, labels);
+				break;
+			case RailroadExclusion exclusion:
+				Railroad(exclusion.Element, labels);
+				Railroad(exclusion.Except, labels);
+				break;
+		}
 	}
 
 	/// <summary>Each block's label, or its id when it has none, and each link's label. A composite block draws no label.</summary>

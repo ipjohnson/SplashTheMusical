@@ -2055,7 +2055,6 @@ public sealed class GitDocument : MermaidDocument
   public override string DiagramType { get; }
   public string? DiagramTitle { get; set; }
 public sealed class GitLayout : DiagramLayout
-  public GitLayout()
 public sealed class GitMerge : GitStatement
   public GitCommitType? Type { get; set; }
   public GitMerge(string branch)
@@ -2412,7 +2411,6 @@ public sealed class RailroadExclusion : RailroadExpression
   public required RailroadExpression Except { get; set; }
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
-  public RailroadLayout()
 public sealed class RailroadLookahead : RailroadExpression
   public RailroadLookahead()
   public bool Negative { get; set; }
