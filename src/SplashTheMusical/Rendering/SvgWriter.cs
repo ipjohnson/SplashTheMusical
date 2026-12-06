@@ -782,8 +782,8 @@ public sealed class SvgWriter
 				case CssStyleRule style when style.Declarations.Count > 0:
 					AppendStyleRule(css, svgId, style, holes);
 					break;
-				case CssReducedMotionRule media when media.Rules.Any(r => r.Declarations.Count > 0):
-					css.Append(CssReducedMotionRule.Prelude).Append('{');
+				case CssMediaRule media when media.Rules.Any(r => r.Declarations.Count > 0):
+					css.Append(media.Prelude).Append('{');
 					foreach (var style in media.Rules)
 					{
 						if (style.Declarations.Count > 0)
