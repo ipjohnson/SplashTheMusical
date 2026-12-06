@@ -94,6 +94,8 @@ public class AnimationSvgsTests
 		("flowchart/nested-build", $"---\nanimation: build\n---\n{Nested}"),
 		("flowchart/nested-steps", $"---\nanimation:\n  steps:\n    - show: [inner, one]\n    - travel: e1\n    - travel: C-->D\n    - show: [D]\n---\n{Nested}"),
 		("sequence/steps", $"---\nanimation:\n  steps:\n    - show: [C, S]\n    - travel: msg:2\n      label: The reply\n    - show: [msg:1, msg:3]\n---\n{Sequence}"),
+		("flowchart/routes", $"---\nanimation:\n  steps:\n    - travel: Start -> Check -> Done \"request\"\n    - travel: Done -> C -> Start\n    - highlight: D -> Check |ok|\n      flow: C -> A\n---\n{Flowchart}"),
+		("sequence/replies", "---\nanimation:\n  steps:\n    - travel: Client -> S -> Client\n    - travel: S -> Client\n---\nsequenceDiagram\n  participant C as Client\n  C->>S: Hello\n"),
 	];
 
 	/// <summary>

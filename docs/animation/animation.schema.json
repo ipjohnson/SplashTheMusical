@@ -17,10 +17,15 @@
       "properties": {
         "preset": { "$ref": "#/$defs/presetName" },
         "path": {
-          "description": "A route through node ids. The preset runs only along the edges between consecutive nodes of the route.",
-          "type": "array",
-          "items": { "$ref": "#/$defs/sourceId" },
-          "minItems": 2
+          "description": "A route, such as Client -> API -> DB, or a list of two nodes or more, each an id or a label. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it backwards as the reply.",
+          "oneOf": [
+            { "$ref": "#/$defs/target" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/sourceId" },
+              "minItems": 2
+            }
+          ]
         },
         "only": {
           "description": "The targets the preset is limited to.",
@@ -304,11 +309,12 @@
       ]
     },
     "target": {
-      "description": "A source id such as A or e1, class:<name>, nodes, edges, msg:<n> from 1, or A-->B for the edges from A to B.",
+      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
       "type": "string",
       "pattern": "^(?:msg:[1-9][0-9]*|class:\\S+|(?!msg:|class:)\\S(?:.*\\S)?)$"
     },
     "sourceId": {
+      "description": "A node's or participant's id, else its label when one node or participant has it.",
       "type": "string",
       "pattern": "^\\S(?:.*\\S)?$"
     },

@@ -49,11 +49,17 @@ public sealed record AnimationTrack
 	/// <summary>The <c>id</c> the source gives the track, or <c>null</c>.</summary>
 	public string? Id { get; init; }
 
-	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A--&gt;B</c>.</summary>
+	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A -&gt; B</c>.</summary>
 	public string Target { get; init; } = "";
 
-	/// <summary>The elements the target names that take <see cref="Property"/>, in document order.</summary>
+	/// <summary>The elements the target names that take <see cref="Property"/>, in the target's order.</summary>
 	public IReadOnlyList<AnimationElement> Elements { get; init; } = [];
+
+	/// <summary>
+	/// The elements of <see cref="Elements"/> a <see cref="AnimationProperty.Travel"/> track runs from their last end to
+	/// their first, because the target names them as a reply, such as <c>B -&gt; A</c> where only A has an edge to B.
+	/// </summary>
+	public IReadOnlyList<AnimationElement> Reversed { get; init; } = [];
 
 	public AnimationProperty Property { get; init; }
 
