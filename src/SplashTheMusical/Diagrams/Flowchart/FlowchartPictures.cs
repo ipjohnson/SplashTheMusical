@@ -98,7 +98,7 @@ internal sealed class FlowchartPictures(DiagramRenderContext context)
 			var value = !attribute.IsIdReference ? attribute.Value
 				: attribute.Name == "id" ? idPrefix + attribute.Value
 				: "url(#" + idPrefix + attribute.Value + ")";
-			if ((SvgValues.WriterAttributes.Contains(attribute.Name) || SvgValues.IsDataOrAriaName(attribute.Name)) && SvgValues.IsAllowedValue(attribute.Name, value))
+			if ((SvgValues.WriterAttributes.Contains(attribute.Name) || SvgValues.IsDataOrAriaName(attribute.Name)) && svg.TakesAttribute(attribute.Name) && SvgValues.IsAllowedValue(attribute.Name, value))
 			{
 				svg.WriteAttribute(attribute.Name, value);
 			}
