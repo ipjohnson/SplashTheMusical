@@ -8,8 +8,9 @@ namespace SplashTheMusical.Conformance;
 /// <summary>
 /// <c>extract.mjs</c>'s railroad extractor over the document, as <c>railroadDb.ts</c> holds it: the title when it is
 /// not empty, and each rule with its expression written as the extractor's <c>expr</c> writes the db's nodes. An
-/// exception is the db's sequence of the element, the terminal <c>-</c> and the exception. A text is what the
-/// extractor's <c>decode</c> makes of the db's <c>sanitizeText</c>.
+/// exception is the db's sequence of the element, the terminal <c>-</c> and the exception, and a lookahead the db's
+/// special node of <see cref="RailroadText.LookaheadText"/>. A text is what the extractor's <c>decode</c> makes of the
+/// db's <c>sanitizeText</c>.
 /// </summary>
 internal static class RailroadFacts
 {
@@ -62,6 +63,16 @@ internal static class RailroadFacts
 				output.Append('{');
 				Expression(output, repetition.Element, shown);
 				output.Append('}').Append(repetition.Min.ToString(CultureInfo.InvariantCulture)).Append("..");
+				if (repetition.Max is { } max)
+				{
+					output.Append(max.ToString(CultureInfo.InvariantCulture));
+				}
+
+				break;
+			case RailroadLookahead lookahead:
+				var text = Decode(RailroadText.LookaheadText(lookahead));
+				shown.Add(text);
+				output.Append('?').Append(text).Append('?');
 				break;
 			case RailroadExclusion exclusion:
 				output.Append('(');

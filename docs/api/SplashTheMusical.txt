@@ -2328,9 +2328,12 @@ public sealed class RailroadBuilder
   public RailroadDocument Build()
   public static RailroadChoice Choice(params RailroadExpression[] alternatives)
   public static RailroadExclusion Except(RailroadExpression element, RailroadExpression except)
+  public static RailroadLookahead And(RailroadExpression element)
+  public static RailroadLookahead Not(RailroadExpression element)
   public static RailroadNonterminal Nonterminal(string name)
   public static RailroadOptional Optional(RailroadExpression element)
   public static RailroadRepetition OneOrMore(RailroadExpression element)
+  public static RailroadRepetition Repeat(RailroadExpression element, int min, int? max)
   public static RailroadRepetition ZeroOrMore(RailroadExpression element)
   public static RailroadSequence Sequence(params RailroadExpression[] elements)
   public static RailroadSpecial Special(string text)
@@ -2351,6 +2354,10 @@ public sealed class RailroadExclusion : RailroadExpression
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
   public RailroadLayout()
+public sealed class RailroadLookahead : RailroadExpression
+  public RailroadLookahead()
+  public bool Negative { get; set; }
+  public required RailroadExpression Element { get; set; }
 public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
   public RailroadModule(RailroadNotation notation = 0)
   public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2364,7 +2371,9 @@ public sealed class RailroadNonterminal : RailroadExpression
   public RailroadNonterminal()
   public required string Name { get; set; }
 public enum RailroadNotation : int
+  Abnf = 2
   Ebnf = 1
+  Peg = 3
   Railroad = 0
 public sealed class RailroadOptional : RailroadExpression
   public RailroadOptional()
@@ -2372,6 +2381,7 @@ public sealed class RailroadOptional : RailroadExpression
 public sealed class RailroadRepetition : RailroadExpression
   public RailroadRepetition()
   public int Min { get; set; }
+  public int? Max { get; set; }
   public required RailroadExpression Element { get; set; }
 public sealed class RailroadRule
   public RailroadRule()

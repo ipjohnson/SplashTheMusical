@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1605d386922eecb5
+accept	yes
+drawn	yes
+label	!"z"
+label	!&a
+label	&"q"
+label	&"x"y"
+label	r
+rule	r	(?!&a? ?&.? ?!(...)? ?&"x"y"? ?&(...)? ?!(...)? ?&"q"? ?!"z"?)
+type	railroadPeg
