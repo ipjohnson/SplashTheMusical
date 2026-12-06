@@ -48,6 +48,25 @@ requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdow
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
+treeView/docs-treeView-002	italic text, which the attribute output draws upright	#322
+treeView/docs-treeView-005	italic text, which the attribute output draws upright	#322
+treeView/docs-treeView-010	italic text, which the attribute output draws upright	#322
+treeView/e2e-tree-view-nightly-check-should-render-combined-annotations	italic text, which the attribute output draws upright	#322
+treeView/e2e-tree-view-pr-check-should-render-descriptions	italic text, which the attribute output draws upright	#322
+treeView/mermaider-treeview-highlighted	italic text, which the attribute output draws upright	#322
+treeView/mermaider-treeview-mixed-annotations	italic text, which the attribute output draws upright	#322
+treeView/parser-langium-treeview-006	italic text, which the attribute output draws upright	#322
+treeView/parser-langium-treeview-007	italic text, which the attribute output draws upright	#322
+treeView/parser-langium-treeview-018	italic text, which the attribute output draws upright	#322
+treeView/parser-langium-treeview-019	italic text, which the attribute output draws upright	#322
+treeView/parser-parser-005	italic text, which the attribute output draws upright	#322
+treeView/parser-parser-006	italic text, which the attribute output draws upright	#322
+#
+# Each of these draws a label with dominant-baseline: middle at a y where the attribute output paints it a pixel from
+# the stylesheet output. mermaider-treeview-descriptions also draws italic descriptions, and scores 0.9858 with them
+# upright.
+treeView/e2e-tree-view-pr-check-should-pick-file-icons-from-filename-and-extension-config-maps	a label the attribute output paints a pixel from the stylesheet output	#476
+treeView/mermaider-treeview-descriptions	a label the attribute output paints a pixel from the stylesheet output, and italic text	#476
 #
 # Each of these draws sankey links across labels. The stylesheet output multiplies the links onto what they cross with
 # mix-blend-mode, which the attribute output cannot write, so there the links lighten the labels under them.

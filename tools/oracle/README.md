@@ -954,13 +954,13 @@ of a page. The ids do not change the picture.
 
 ### The CI jobs
 
-The `stm-svg` job of `.github/workflows/ci.yml` writes STM's SVGs of every case in both outputs on Linux and uploads
-them as the `stm-svg` artifact.
+The `stm-svg` job of `.github/workflows/ci.yml` writes STM's SVGs of every case in both outputs on Linux, with the
+diagrams of `LookSvgsTests` and `AnimationSvgsTests`, and uploads them as the `stm-svg` artifact.
 
 The `l4` job runs on macOS, because the committed boxes files name the macOS fonts Chromium falls back to for emoji
 and CJK text. It downloads the `stm-svg` artifact, runs `facts.mjs` on the corpus with `ORACLE_CASE_CACHE`,
-`raster.mjs` with the oracle raster folder and `STM_RASTER_CACHE`, and `same-picture.mjs` with `SAME_PICTURE_CACHE`, and
-uploads the scores and images as the `l4-raster` artifact. The same-picture test runs on macOS because the fallback fonts
+`raster.mjs` with the oracle raster folder and `STM_RASTER_CACHE`, `same-picture.mjs` with `SAME_PICTURE_CACHE`, and
+`same-picture-animation.mjs`, and uploads the scores and images as the `l4-raster` artifact. The same-picture test runs on macOS because the fallback fonts
 of emoji and CJK text change some of its scores, and `same-picture-exceptions.txt` holds the macOS ones. It fails when any file under `corpus/` then differs from the commit, which catches oracle output
 that the pinned mermaid.js no longer writes and a file of `corpus/l4` that STM's SVGs no longer give.
 
@@ -999,6 +999,35 @@ named cases are scored, and each is drawn side by side.
 `<out-dir>/scores.txt` holds a comment line, then the case, its outcome, its score and the listed cause, or `not
 drawn`. The two rasters of each case under 0.99 are drawn side by side in `<out-dir>/<name>.png`, the stylesheet
 output on the left.
+
+## The animation check
+
+`same-picture-animation.mjs` is the browser check of [the animation design](../../docs/animation.md#testing). It reads
+the folder `AnimationSvgsTests` writes when `STM_ANIMATION_SVG_DIR` is set: a folder per case with STM's stylesheet
+output, `stylesheet.svg`, `FrameAt` at each sampled time as `time-<ms>.svg`, and `FrameAtStep(n)` as `step-<n>.svg`.
+
+```bash
+mise run same-picture-animation [cases]   # writes the folder first
+node tools/oracle/same-picture-animation.mjs <animation-svg-dir> <out-dir>
+```
+
+It draws each case on the page of `raster.mjs` at its own size, pauses every animation of
+`svg.getAnimations({ subtree: true })`, and sets the `currentTime` of each one whose `animationName` starts with the
+SVG's id and `-stm-anim-` to the time plus its delay, as a host does. Each `time-<ms>.svg` is drawn at its time. Each
+step is drawn at the `end` the `metadata` element gives it, once without and once with `prefers-reduced-motion: reduce`.
+Every element gets `filter: none`. A frame fails when:
+
+- the two rasters score under 0.99, as `same-picture.mjs` scores them;
+- the windows where either raster differs from its own frame at the cycle's end score under 0.97 on average, because a
+  difference in one edge's highlight changes the whole raster's score too little;
+- the travel dots Chromium shows, `.stm-anim-dot`, and the dots of the still, its `circle` elements without a class,
+  differ in number, or one is more than a pixel from the other's, because a dot of radius 4 changes too few windows.
+
+The run also fails on a case whose `metadata` element has another number of steps than the case has step files, on a
+case without `time-<ms>.svg` at the cycle's end, and on a case none of whose animations is STM's. There is no
+exceptions file and no cache. `<out-dir>/scores.txt` holds each frame's outcome and scores, and
+`<out-dir>/<case>/<frame>.png` the two rasters of each failing frame side by side, Chromium's on the left. With
+`STM_RASTER_CASES` only the named cases are drawn, and each of their frames side by side.
 
 ## The cascade fixture
 

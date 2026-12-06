@@ -125,6 +125,14 @@ catch (OperationCanceledException)
 		Console.Error.WriteLine("The look from a design drew no shadow, no sheen or not its node colour.");
 		return 1;
 	}
+
+	// Or pass the look on the render, to an instance that was never given it.
+	string passed = Mermaid.Default.RenderSvg(source, new RenderOptions { DiagramLook = acme, Output = SvgOutput.Attributes });
+	if (passed != drawn)
+	{
+		Console.Error.WriteLine("The look passed on the render drew otherwise than the same look named.");
+		return 1;
+	}
 }
 
 Console.WriteLine(svg);

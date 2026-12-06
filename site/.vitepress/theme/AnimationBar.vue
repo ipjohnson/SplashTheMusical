@@ -1,0 +1,69 @@
+<script setup>
+import { shallowRef, watch, onBeforeUnmount } from 'vue'
+import { AnimationController } from './animation/controller.js'
+
+// The controls of an SVG of STM's stylesheet output. It shows nothing for an SVG without animation metadata.
+const props = defineProps({ svg: { type: Object, default: null } })
+const controller = shallowRef(null)
+const state = shallowRef(null)
+let unsubscribe
+
+function release() {
+	unsubscribe?.()
+	unsubscribe = undefined
+	controller.value?.destroy()
+	controller.value = null
+	state.value = null
+}
+
+watch(
+	() => props.svg,
+	svg => {
+		release()
+		const attached = svg ? AnimationController.attach(svg) : null
+		if (!attached) return
+		controller.value = attached
+		state.value = attached.state
+		unsubscribe = attached.subscribe(next => (state.value = next))
+	},
+	{ immediate: true },
+)
+onBeforeUnmount(release)
+
+// The buttons keep their focus at the ends, so they say they are disabled with aria-disabled and ignore the click.
+function previous() {
+	if (state.value?.canGoPrevious) controller.value.previousStep()
+}
+function next() {
+	if (state.value?.canGoNext) controller.value.nextStep()
+}
+
+function key(event) {
+	if (event.key === 'ArrowLeft') previous()
+	else if (event.key === 'ArrowRight') next()
+	else return
+	event.preventDefault()
+}
+</script>
+
+<template>
+	<div v-if="state" class="stm-bar" role="group" aria-label="Animation" aria-keyshortcuts="ArrowLeft ArrowRight" @keydown="key">
+		<button type="button" class="stm-bar-button" :aria-disabled="!state.canGoPrevious" @click="previous">
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2v10H4zM13 3v10L7 8z" /></svg>
+			<span>Previous</span>
+		</button>
+		<button type="button" class="stm-bar-button stm-bar-play" @click="controller.toggle()">
+			<svg v-if="state.playing" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
+			<svg v-else viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13 8z" /></svg>
+			<span>{{ state.playing ? 'Pause' : 'Play' }}</span>
+		</button>
+		<button type="button" class="stm-bar-button" :aria-disabled="!state.canGoNext" @click="next">
+			<span>Next</span>
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10l6-5zM10 3h2v10h-2z" /></svg>
+		</button>
+		<div class="stm-bar-caption" aria-live="polite">{{ state.caption }}</div>
+		<span v-if="state.reducedMotion" class="stm-bar-note" title="Your system asks for reduced motion, so each step shows its end without motion">
+			Reduced motion
+		</span>
+	</div>
+</template>

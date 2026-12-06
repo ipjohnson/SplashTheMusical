@@ -1,0 +1,25 @@
+---
+title: The playground draws a source
+animation:
+  stepDuration: 0.8s
+  steps:
+    - show: [msg:1]
+      travel: msg:1
+      label: The page sends the source to the worker
+    - show: [msg:2]
+      travel: msg:2
+      highlight: STM
+    - show: [msg:3]
+      travel: msg:3
+      label: STM returns the SVG
+    - show: [msg:4]
+      travel: msg:4
+---
+sequenceDiagram
+  participant Page
+  participant Worker
+  participant STM
+  Page->>Worker: source
+  Worker->>STM: Render(source)
+  STM-->>Worker: SVG
+  Worker-->>Page: SVG and timings

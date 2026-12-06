@@ -5,7 +5,8 @@ namespace SplashTheMusical.Looks;
 /// <summary>
 /// How diagrams are drawn: config defaults, a theme, styles for class names and options that a renderer or a layout
 /// reads. <see cref="MermaidOptions.Look"/> and <see cref="RenderOptions.Look"/> name one of the looks a
-/// <see cref="Mermaid"/> is given. With none named, a diagram is drawn in <see cref="MermaidJsLook"/>.
+/// <see cref="Mermaid"/> is given, and <see cref="MermaidOptions.DiagramLook"/> and <see cref="RenderOptions.DiagramLook"/>
+/// give any look. With none named or given, a diagram is drawn in <see cref="MermaidJsLook"/>.
 /// </summary>
 /// <remarks>
 /// A diagram module reads the config, the theme variables and <see cref="DiagramRenderContext.Look"/>, and never the

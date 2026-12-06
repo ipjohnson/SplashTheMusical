@@ -106,6 +106,10 @@ public static class FontTableWriter
 					Array($"Advances{face}", "UInt16", advances.SelectMany(value => Bytes((ushort)value))),
 					Array($"KerningPairs{face}", "UInt32", kerning.SelectMany(pair => Bytes(((uint)pair.Key.Left << 16) | pair.Key.Right))),
 					Array($"KerningValues{face}", "Int16", kerning.SelectMany(pair => Bytes((ushort)(short)pair.Value))),
+					Array($"Ink{face}", "Int16", Enumerable.Range(' ', '~' - ' ' + 1)
+						.Select(c => font.Ink.GetValueOrDefault((char)c))
+						.SelectMany(box => new[] { box.XMin, box.YMin, box.XMax, box.YMax })
+						.SelectMany(value => Bytes((ushort)(short)value))),
 				];
 				faces.Add($"\t\t{Number(face)} => new FontFace(\n\t\t\t{string.Join(",\n\t\t\t", arguments)}\n\t\t),");
 			}
