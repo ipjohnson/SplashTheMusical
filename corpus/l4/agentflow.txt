@@ -205,5 +205,5 @@ agentflow/parser-containerorder-001	fail
 agentflow/parser-containerorder-002	fail
 agentflow/parser-containerorder-003	fail
 agentflow/parser-diagnostics-001	fail
-agentflow/parser-renderer-001	pass
+agentflow/parser-renderer-001	fail
 agentflow/parser-runner-001	n/a

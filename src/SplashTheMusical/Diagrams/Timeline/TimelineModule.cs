@@ -6,7 +6,7 @@ namespace SplashTheMusical.Diagrams.Timeline;
 /// <summary>
 /// The timeline of <c>packages/mermaid/src/diagrams/timeline</c>: the detector <c>/^\s*timeline/</c> of
 /// <c>detector.ts</c>, the parser of <see cref="TimelineParser"/> and the writer of <see cref="TimelineWriter"/>. It
-/// lays out and draws nothing yet.
+/// does not draw yet, so its layout and its renderer throw <see cref="NotSupportedException"/>.
 /// </summary>
 public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
 {
@@ -22,13 +22,9 @@ public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLay
 
 	public override void Write(TimelineDocument document, StringBuilder output) => TimelineWriter.Write(document, output);
 
-	public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context)
-	{
-		ArgumentNullException.ThrowIfNull(document);
-		return new TimelineLayout();
-	}
+	public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 
-	public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 }
 
 /// <summary>The layout of a timeline. It has no parts yet.</summary>

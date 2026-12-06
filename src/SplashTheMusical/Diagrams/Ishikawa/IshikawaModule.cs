@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 
 /// <summary>
 /// The Ishikawa diagram of <c>packages/mermaid/src/diagrams/ishikawa</c>: the detector <c>/^\s*ishikawa(-beta)?\b/i</c>,
-/// the parser of <see cref="IshikawaParser"/> and the writer of <see cref="IshikawaWriter"/>. The layout and the
-/// renderer draw nothing yet.
+/// the parser of <see cref="IshikawaParser"/> and the writer of <see cref="IshikawaWriter"/>. It does not draw yet, so
+/// its layout and its renderer throw <see cref="NotSupportedException"/>.
 /// </summary>
 public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
 {
@@ -22,9 +22,9 @@ public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLay
 
 	public override void Write(IshikawaDocument document, StringBuilder output) => IshikawaWriter.Write(document, output);
 
-	public override IshikawaLayout Layout(IshikawaDocument document, DiagramRenderContext context) => new();
+	public override IshikawaLayout Layout(IshikawaDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 
-	public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 }
 
 /// <summary>The layout of an Ishikawa diagram. It has no parts yet.</summary>

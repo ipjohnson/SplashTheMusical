@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.Radar;
 
 /// <summary>
 /// The radar chart of <c>packages/mermaid/src/diagrams/radar</c>: the detector <c>/^\s*radar-beta/</c> of
-/// <c>detector.ts</c>, the parser of <see cref="RadarParser"/> and the writer of <see cref="RadarWriter"/>. The layout
-/// and the renderer draw nothing yet.
+/// <c>detector.ts</c>, the parser of <see cref="RadarParser"/> and the writer of <see cref="RadarWriter"/>. It does not
+/// draw yet, so its layout and its renderer throw <see cref="NotSupportedException"/>.
 /// </summary>
 public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
 {
@@ -22,9 +22,9 @@ public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
 
 	public override void Write(RadarDocument document, StringBuilder output) => RadarWriter.Write(document, output);
 
-	public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context) => new();
+	public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 
-	public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 }
 
 /// <summary>The layout of a radar chart. It has no parts yet.</summary>

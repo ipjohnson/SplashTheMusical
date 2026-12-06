@@ -7,7 +7,10 @@ namespace SplashTheMusical;
 public interface IMermaidRenderer
 {
 	/// <summary>The SVG of <paramref name="document"/>.</summary>
-	/// <exception cref="NotSupportedException">No diagram module draws the document's <see cref="MermaidDocument.DiagramType"/>.</exception>
+	/// <exception cref="NotSupportedException">
+	/// No diagram module draws the document's <see cref="MermaidDocument.DiagramType"/>, or its module parses and writes
+	/// the type and does not draw it yet.
+	/// </exception>
 	/// <exception cref="MermaidResourceLimitException">The SVG exceeds <see cref="ResourceLimits.MaxOutputLength"/>.</exception>
 	/// <exception cref="MermaidParseException">A theme variable is a colour mermaid.js cannot read, so it draws nothing.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled.</exception>

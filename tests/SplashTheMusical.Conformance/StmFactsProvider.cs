@@ -88,13 +88,21 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 		var type = document!.DiagramType;
 		string svg;
+		string? drawnSvg;
 		try
 		{
 			svg = _stm.RenderSvg(document, OracleRender);
+			drawnSvg = svg;
 		}
 		catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
 		{
 			return Refused(e.Diagnostics);
+		}
+		catch (DiagramNotDrawnException)
+		{
+			// The facts of the document still hold, and the ones read from the SVG are those of an SVG that draws nothing.
+			svg = NotDrawnSvg;
+			drawnSvg = null;
 		}
 		var preamble = PreambleConfig.Resolve(document, type);
 		var facts = new List<string> { ConfigLines.Line("type", type), ConfigLines.Line("drawn", Drawn(svg) ? "yes" : "no") };
@@ -247,8 +255,10 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			AddedTypeFacts(document, preamble, config, svg, facts, boxes, ref canvas);
 		}
 
-		return new CaseFacts(true, null, facts, boxes, canvas, svg);
+		return new CaseFacts(true, null, facts, boxes, canvas, drawnSvg, NotDrawn: drawnSvg is null);
 	}
+
+	private const string NotDrawnSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>";
 
 	// A type without a branch above adds its facts and boxes in StmFactsProvider.<Type>.cs, which implements its hook and
 	// returns at once for a document of another type, so types added in parallel do not change this file.

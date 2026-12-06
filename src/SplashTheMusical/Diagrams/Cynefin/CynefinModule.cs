@@ -6,7 +6,7 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// <summary>
 /// The Cynefin diagram of <c>packages/mermaid/src/diagrams/cynefin</c>: the detector <c>/^\s*cynefin-beta(?:[\s:]|$)/</c>
 /// of <c>cynefinDetector.ts</c>, the parser of <see cref="CynefinParser"/> and the writer of <see cref="CynefinWriter"/>.
-/// The layout and the renderer draw nothing yet.
+/// It does not draw yet, so its layout and its renderer throw <see cref="NotSupportedException"/>.
 /// </summary>
 public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
 {
@@ -24,9 +24,9 @@ public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout
 
 	public override void Write(CynefinDocument document, StringBuilder output) => CynefinWriter.Write(document, output);
 
-	public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context) => new();
+	public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 
-	public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 }
 
 /// <summary>The layout of a Cynefin diagram. It has no parts yet.</summary>

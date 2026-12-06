@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Conformance.Fuzzing;
 
@@ -19,15 +20,27 @@ public static class CrashFuzzer
 	/// <summary>The most finds a run keeps before it stops.</summary>
 	public const int MaxFinds = 20;
 
-	/// <summary>STM's parser and renderer under <see cref="ResourceLimits.Default"/>.</summary>
+	/// <summary>
+	/// STM's parser and renderer under <see cref="ResourceLimits.Default"/>, and its writer for a type it parses and does
+	/// not draw.
+	/// </summary>
 	public static Action<string> Stm()
 	{
 		var stm = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default });
 		return source =>
 		{
-			if (stm.TryParse(source, out var document, out _))
+			if (!stm.TryParse(source, out var document, out _))
+			{
+				return;
+			}
+
+			try
 			{
 				_ = stm.RenderSvg(document!);
+			}
+			catch (DiagramNotDrawnException)
+			{
+				_ = stm.Write(document!);
 			}
 		};
 	}

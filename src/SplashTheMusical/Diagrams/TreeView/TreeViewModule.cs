@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.TreeView;
 
 /// <summary>
 /// The tree view of <c>packages/mermaid/src/diagrams/treeView</c>: the detector <c>/^\s*treeView-beta/</c> of
-/// <c>detector.ts</c>, the parser of <see cref="TreeViewParser"/> and the writer of <see cref="TreeViewWriter"/>. The
-/// layout and the renderer draw nothing yet.
+/// <c>detector.ts</c>, the parser of <see cref="TreeViewParser"/> and the writer of <see cref="TreeViewWriter"/>. It
+/// does not draw yet, so its layout and its renderer throw <see cref="NotSupportedException"/>.
 /// </summary>
 public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>
 {
@@ -22,9 +22,9 @@ public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLay
 
 	public override void Write(TreeViewDocument document, StringBuilder output) => TreeViewWriter.Write(document, output);
 
-	public override TreeViewLayout Layout(TreeViewDocument document, DiagramRenderContext context) => new();
+	public override TreeViewLayout Layout(TreeViewDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 
-	public override void Render(TreeViewDocument document, TreeViewLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(TreeViewDocument document, TreeViewLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 }
 
 /// <summary>The layout of a tree view. It has no parts yet.</summary>

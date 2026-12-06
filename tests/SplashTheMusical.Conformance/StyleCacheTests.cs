@@ -1,3 +1,5 @@
+using SplashTheMusical.Diagrams;
+
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
@@ -37,6 +39,11 @@ public class StyleCacheTests
 			catch (MermaidParseException)
 			{
 				Throws<MermaidParseException>(() => cached.RenderSvg(document!, OracleRender));
+				continue;
+			}
+			catch (DiagramNotDrawnException)
+			{
+				Throws<DiagramNotDrawnException>(() => cached.RenderSvg(document!, OracleRender));
 				continue;
 			}
 

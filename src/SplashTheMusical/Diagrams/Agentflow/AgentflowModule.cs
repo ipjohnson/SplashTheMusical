@@ -7,7 +7,8 @@ namespace SplashTheMusical.Diagrams.Agentflow;
 /// <summary>
 /// The agentflow diagram of <c>packages/mermaid/src/diagrams/agentflow</c>: the detector
 /// <c>/^\s*agentflow-beta\b/</c> of <c>afDetector.ts</c>, the parser of <see cref="AgentflowParser"/> and the writer
-/// of <see cref="AgentflowWriter"/>. The layout and the renderer draw nothing yet.
+/// of <see cref="AgentflowWriter"/>. It does not draw yet, so its layout and its renderer throw
+/// <see cref="NotSupportedException"/>.
 /// </summary>
 public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
 {
@@ -57,10 +58,10 @@ public sealed class AgentflowModule : DiagramModule<AgentflowDocument, Agentflow
 			}
 		}
 
-		return new AgentflowLayout();
+		throw new DiagramNotDrawnException(DiagramType);
 	}
 
-	public override void Render(AgentflowDocument document, AgentflowLayout layout, SvgWriter svg, DiagramRenderContext context) { }
+	public override void Render(AgentflowDocument document, AgentflowLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 }
 
 /// <summary>The layout of an agentflow diagram. It has no parts yet.</summary>
