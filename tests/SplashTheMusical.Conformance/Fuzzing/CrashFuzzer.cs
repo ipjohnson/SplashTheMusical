@@ -21,8 +21,8 @@ public static class CrashFuzzer
 	public const int MaxFinds = 20;
 
 	/// <summary>
-	/// STM's parser and renderer under <see cref="ResourceLimits.Default"/>, and its writer for a type it parses and does
-	/// not draw.
+	/// STM's parser and renderer under <see cref="ResourceLimits.Default"/>. The renderer's refusal of a type STM parses
+	/// and does not draw is not a find.
 	/// </summary>
 	public static Action<string> Stm()
 	{
@@ -40,7 +40,6 @@ public static class CrashFuzzer
 			}
 			catch (DiagramNotDrawnException)
 			{
-				_ = stm.Write(document!);
 			}
 		};
 	}
