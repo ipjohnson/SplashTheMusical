@@ -26,6 +26,47 @@ public class AllocationsTests
 			.Should().Throw<AllocationException>()
 			.WithMessage($"Expected the call to allocate {ObjectBytes} bytes, but it allocated {2 * ObjectBytes}.");
 
+	[Test]
+	public void MeasuresTheSameBytesAfterACollectionForACallThatKeepsNothingWeakly()
+	{
+		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => Sink = OneObject());
+
+		Verify(() => steady == ObjectBytes);
+		Verify(() => afterCollection == ObjectBytes);
+	}
+
+	[Test]
+	public void MeasuresMoreAfterACollectionForACallThatRebuildsACacheACollectionDrops()
+	{
+		var cache = new CollectedCache();
+
+		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => GC.KeepAlive(cache.Get()));
+
+		Verify(() => steady == 0);
+		Verify(() => afterCollection > 1000);
+	}
+
+	// A weak reference's target can outlive a gen0 collection: one that another test's thread starts while a call holds
+	// the target promotes it. This cache drops its value at every gen0 collection instead.
+	private sealed class CollectedCache
+	{
+		private int _collections = -1;
+		private byte[]? _kept;
+
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		public byte[] Get()
+		{
+			var collections = GC.CollectionCount(0);
+			if (_kept is null || collections != _collections)
+			{
+				_collections = collections;
+				_kept = new byte[1000];
+			}
+
+			return _kept;
+		}
+	}
+
 	// NoInlining and the static sink keep the JIT from allocating the objects on the stack.
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static object OneObject() => new();
