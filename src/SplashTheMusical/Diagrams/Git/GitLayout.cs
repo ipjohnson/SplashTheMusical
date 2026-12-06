@@ -108,8 +108,11 @@ internal sealed class GitBranchPart
 {
 	public required string Name { get; init; }
 
-	/// <summary>The number of the classes <c>branchN</c>, <c>labelN</c> and <c>branch-labelN</c>.</summary>
-	public required int Color { get; init; }
+	/// <summary>
+	/// The number of the classes <c>branchN</c>, <c>labelN</c> and <c>branch-labelN</c>, which is NaN when a redux
+	/// theme's <c>THEME_COLOR_LIMIT</c> is 0 or not a number, as JavaScript's remainder gives it.
+	/// </summary>
+	public required double Color { get; init; }
 
 	public required double X1 { get; init; }
 

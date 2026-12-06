@@ -61,9 +61,23 @@ internal static class GitLayoutStep
 	/// <summary>Whether <paramref name="theme"/> is one of <c>DARK_THEMES</c>.</summary>
 	internal static bool IsDark(string? theme) => theme is "dark" or "redux-dark" or "redux-dark-color" or "neo-dark";
 
-	/// <summary><c>calcColorIndex</c>.</summary>
-	internal static int ColorIndex(int raw, int limit, bool avoidDefault) =>
+	/// <summary>
+	/// <c>calcColorIndex</c> in JavaScript's numbers, where a remainder by 0 or by NaN is NaN, which the class names
+	/// then carry as <c>NaN</c>.
+	/// </summary>
+	internal static double ColorIndex(double raw, double limit, bool avoidDefault) =>
 		avoidDefault && raw > 0 ? ((raw - 1) % (limit - 1)) + 1 : raw % limit;
+
+	/// <summary>A theme variable as JavaScript's <c>%</c> reads it: a number, a numeric string, or NaN.</summary>
+	internal static double ThemeNumber(MermaidValue? value) => value switch
+	{
+		{ Kind: MermaidValueKind.Number } number => number.Number,
+		{ Kind: MermaidValueKind.String } text when text.String.Trim().Length == 0 => 0,
+		{ Kind: MermaidValueKind.String } text when double.TryParse(text.String.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) => parsed,
+		{ Kind: MermaidValueKind.Boolean } flag => flag.Boolean ? 1 : 0,
+		{ Kind: MermaidValueKind.Null } => 0,
+		_ => double.NaN,
+	};
 
 	internal static MermaidValue? ThemeValue(MermaidConfig config, string name) =>
 		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables.Entries.TryGetValue(name, out var value) ? value : null;
@@ -392,7 +406,7 @@ internal static class GitLayoutStep
 		/// <summary><c>drawCommitBullet</c>.</summary>
 		private List<GitShape> Bullet(string id, double x, double y, string typeClass, int branchIndex, GitCommitKind kind)
 		{
-			var color = ColorIndex(branchIndex, ThemeColorLimit, _colorTheme).ToString(CultureInfo.InvariantCulture);
+			var color = JsNumber.ToString(ColorIndex(branchIndex, ThemeColorLimit, _colorTheme));
 			var shapes = new List<GitShape>();
 			if (kind == GitCommitKind.Highlight)
 			{
@@ -592,13 +606,13 @@ internal static class GitLayoutStep
 		private List<GitBranchPart> DrawBranches(List<string> branches)
 		{
 			var parts = new List<GitBranchPart>();
-			var limit = _redux && ThemeValue(_config, "THEME_COLOR_LIMIT") is { Kind: MermaidValueKind.Number } count ? (int)count.Number : ThemeColorLimit;
+			var limit = _redux ? ThemeNumber(ThemeValue(_config, "THEME_COLOR_LIMIT")) : ThemeColorLimit;
 			var neo = _config.Look == "neo";
 			var font = _redux ? _font with { Weight = FontWeight(ThemeValue(_config, "noteFontWeight")) } : _font;
 			for (var index = 0; index < branches.Count; index++)
 			{
 				var name = branches[index];
-				var color = limit > 1 || !_colorTheme ? ColorIndex(index, limit, _colorTheme) : 0;
+				var color = ColorIndex(index, limit, _colorTheme);
 				var pos = _branchPos[name].Pos;
 				var spineY = _vertical ? pos : _redux ? pos + (ReduxBranchLabelPaddingY / 2) + 1 : pos - 2;
 				var (x1, y1, x2, y2) = _dir switch
@@ -815,7 +829,7 @@ internal static class GitLayoutStep
 				Radius = radius,
 				Sweep1 = sweep1,
 				Sweep2 = sweep2,
-				Color = ColorIndex(color, ThemeColorLimit, _colorTheme),
+				Color = (int)ColorIndex(color, ThemeColorLimit, _colorTheme),
 			};
 		}
 

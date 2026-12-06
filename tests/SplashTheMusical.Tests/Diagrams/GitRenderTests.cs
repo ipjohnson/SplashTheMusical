@@ -149,6 +149,26 @@ public class GitRenderTests
 		Verify(() => layout.DropShadow is not null && layout.Branches[0].Neo && layout.Commits[0].Bullet[0].Size == 7);
 	}
 
+	[Test]
+	public void AReduxColourLimitOfZeroGivesTheBranchesTheClassesOfNaN()
+	{
+		// mermaid.js reads the branch colour as index % THEME_COLOR_LIMIT, which is NaN for 0, and draws the graph.
+		const string Source =
+			"---\nconfig:\n  theme: redux\n  themeVariables:\n    THEME_COLOR_LIMIT: 0\n  gitGraph:\n    showBranches: true\n---\ngitGraph\n  commit\n  branch dev\n  commit\n";
+		var layout = Layout(Source);
+		Verify(() => layout.Branches.Count == 2 && layout.Branches.All(b => double.IsNaN(b.Color)));
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			var svg = SvgDocuments.Checked(Render(Source, output));
+			Verify(() => svg.Contains("class=\"branch branchNaN\"", StringComparison.Ordinal), $"{svg}");
+			Verify(() => svg.Contains("class=\"branchLabelBkg labelNaN\"", StringComparison.Ordinal) && svg.Contains("class=\"label branch-labelNaN\"", StringComparison.Ordinal), $"{svg}");
+		}
+
+		// A colour theme skips colour 0, so a limit of 1 divides by 0 for every branch after the first.
+		var colour = Layout(Source.Replace("theme: redux", "theme: redux-color", StringComparison.Ordinal).Replace("LIMIT: 0", "LIMIT: 1", StringComparison.Ordinal));
+		Verify(() => colour.Branches[0].Color == 0 && double.IsNaN(colour.Branches[1].Color));
+	}
+
 	private static string Render(string source, SvgOutput? output = null) =>
 		Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output ?? SvgOutput.Stylesheet });
 

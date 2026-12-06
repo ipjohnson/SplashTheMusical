@@ -139,7 +139,7 @@ internal static class GitRenderer
 
 	private static void WriteBranch(GitBranchPart branch, SvgWriter svg)
 	{
-		var color = branch.Color.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		var color = JsNumber.ToString(branch.Color);
 		svg.StartElement("line");
 		svg.WriteAttribute("x1", branch.X1);
 		svg.WriteAttribute("y1", branch.Y1);
