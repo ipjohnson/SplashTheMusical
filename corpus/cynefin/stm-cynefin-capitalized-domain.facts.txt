@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1855c1de4c011934
+accept	no
+# error Parsing failed: Lexer error on line 2, column 3: unexpected character: ->C<- at offset: 15, skipped 7 characters. Parse error on line 3, column 5: Expecting token of type 'EOF' but found `"Domains are lower case"`.

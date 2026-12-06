@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Cose;
+using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Tests.Layout.Cose;
 
@@ -151,6 +152,28 @@ public class CoseLayoutTests
 	}
 
 	[Test]
+	public void AStarOfLeavesOfDifferentSizesTakesChromiumsCosine()
+	{
+		// The sizes of corpus/mindmap/stm-mindmap-text.mmd. The radial layout puts a leaf at 333 6/7 degrees, whose
+		// cosine Node's fdlibm rounds up and Chromium rounds down, and the spring embedder grows that last bit.
+		(double Width, double Height)[] sizes =
+		[
+			(67.578125, 34), (127.515625, 34), (104, 44), (80.03125, 58), (72.90625, 68), (240, 58), (134.28125, 34), (136.0625, 34), (125.375, 34),
+		];
+		var nodes = sizes.Select(s => new CoseInputNode(s.Width, s.Height)).ToArray();
+		var edges = Enumerable.Range(1, sizes.Length - 1).Select(i => (0, i)).ToArray();
+		var chromium = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
+		var node = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid with { NodeMath = true }, new CoseRandom());
+
+		var angle = 333.8571428571429 * (2 * Math.PI) / 360;
+		Verify(() => JsMath.ChromiumCos(angle) == 0.8976982508379435);
+		Verify(() => JsMath.Cos(angle) == 0.8976982508379436);
+		// mermaid.js in Chromium, in corpus/mindmap/stm-mindmap-text.cose.txt, and cytoscape-cose-bilkent in Node.
+		Verify(() => Math.Abs(chromium[0].X - 237.94160840040604) <= Tolerance && Math.Abs(chromium[0].Y - 150.5232190391796) <= Tolerance);
+		Verify(() => Math.Abs(node[0].X - 357.67547829257785) <= Tolerance && Math.Abs(node[0].Y - 149.33561531866644) <= Tolerance);
+	}
+
+	[Test]
 	public void LoopsAndRepeatedEdgesAreLeftOut()
 	{
 		var nodes = Enumerable.Range(0, 3).Select(_ => new CoseInputNode(50, 20)).ToArray();
@@ -243,7 +266,7 @@ public class CoseLayoutTests
 					{
 						Quality = parts[4] switch { "draft" => CoseQuality.Draft, "default" => CoseQuality.Default, _ => CoseQuality.Proof },
 						Randomize = parts[5] == "true",
-						NodePow = true,
+						NodeMath = true,
 					};
 					current = new Recording(parts[1], long.Parse(parts[2], CultureInfo.InvariantCulture), int.Parse(parts[3], CultureInfo.InvariantCulture), options, [], [], 0, 0, [], [], null);
 					recordings.Add(current);

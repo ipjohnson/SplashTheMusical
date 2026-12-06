@@ -20,6 +20,17 @@ internal static class MermaidStylesheet
 	public static readonly System.Collections.Frozen.FrozenSet<string> KeyframeNames =
 		System.Collections.Frozen.FrozenSet.Create(StringComparer.Ordinal, "edge-animation-frame", "dash");
 
+	/// <summary>
+	/// The rule of a look with <see cref="Looks.LookOptions.Sheen"/>, which follows the look's rules. A type's rule such as
+	/// <c>.node rect</c> paints every shape of a node, and the <c>neo</c> look's <c>[data-look="neo"].node rect</c> is
+	/// more specific than this selector, so its declarations are <c>!important</c>. Without it the stylesheet output
+	/// paints the sheen's copies of the outline over with the node's fill and outline.
+	/// </summary>
+	public static readonly CssRule LookSheen = new CssStyleRule(
+		CssSelector.Parse(".node ." + Diagrams.Flowchart.FlowchartEffects.SheenClass + " *"),
+		CssDeclaration.WithReference("fill", string.Empty, Diagrams.Flowchart.FlowchartEffects.SheenSuffix, string.Empty, important: true),
+		CssDeclaration.FromTheme("stroke", "none", important: true));
+
 	/// <param name="config">The resolved config, whose <see cref="MermaidConfig.ThemeVariables"/> fill the templates.</param>
 	/// <param name="diagramRules">The rules of the diagram type's own <c>styles</c> function.</param>
 	/// <param name="classes">The classes the diagram defines.</param>

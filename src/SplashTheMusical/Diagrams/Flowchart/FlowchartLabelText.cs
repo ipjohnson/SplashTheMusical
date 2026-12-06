@@ -48,6 +48,9 @@ internal sealed class FlowchartLabelBox
 	/// </summary>
 	public bool AlignStart { get; set; }
 
+	/// <summary>The size the label is measured and drawn in, or <c>null</c> for the drawing's.</summary>
+	public double? FontSize { get; set; }
+
 	/// <summary>Whether the label shows any text, which is when the oracle finds a box for it.</summary>
 	public bool HasText
 	{
@@ -84,8 +87,11 @@ internal sealed class FlowchartFont(ITextMeasurer measurer, string family, doubl
 	/// <summary>The checkpoint of the render, which the wrapping checks before each word and each split of a line.</summary>
 	public Checkpoint Checkpoint { get; init; }
 
+	/// <summary>Whether every run is bold, as a <c>font-weight</c> rule of the label makes it.</summary>
+	public bool Bold { get; init; }
+
 	public double Width(LabelRun run) =>
-		Measurer.Measure(run.Text, new FontSpec(Family, Size, run.Bold ? 700 : 400, run.Italic ? FontStyle.Italic : FontStyle.Normal)).Width;
+		Measurer.Measure(run.Text, new FontSpec(Family, Size, run.Bold || Bold ? 700 : 400, run.Italic ? FontStyle.Italic : FontStyle.Normal)).Width;
 
 	public TextMetrics Metrics(string text) => Measurer.Measure(text, new FontSpec(Family, Size));
 }

@@ -53,6 +53,12 @@ public sealed class SequenceLayout : DiagramLayout
 	/// </summary>
 	internal double? CornerRadius { get; init; }
 
+	/// <summary><see cref="Looks.LookOptions.Shadow"/>, under each participant's box and note.</summary>
+	internal Looks.LookShadow? Shadow { get; init; }
+
+	/// <summary><see cref="Looks.LookOptions.Sheen"/>, over each participant's box and note.</summary>
+	internal Looks.LookSheen? Sheen { get; init; }
+
 	/// <summary>The config's <c>theme</c>, which picks the drop shadow's colour under <c>neo</c>.</summary>
 	internal string Theme { get; }
 

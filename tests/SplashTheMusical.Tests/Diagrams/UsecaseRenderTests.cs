@@ -1,0 +1,180 @@
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Usecase;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
+using SplashTheMusical.Tests.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Tests.Diagrams;
+
+/// <summary>
+/// The use case layout and renderer: the sizes of the actor, ellipse, business, JSON table, note and rect shapes as
+/// mermaid.js gives them to ELK, the boundary frames, the boxes of the drawing and its SVG in both outputs.
+/// </summary>
+public class UsecaseRenderTests
+{
+	// corpus/usecase/docs-usecase-001.mmd.
+	private const string Ordering = """
+		usecase-beta
+		direction LR
+		actor Customer("Customer")
+		systemBoundary "Order system"
+		  Checkout("Place order")
+		end
+		Customer --> Checkout
+		""";
+
+	// corpus/usecase/docs-usecase-023.mmd, without its accessibility lines.
+	private const string Shapes = """
+		usecase-beta
+		direction LR
+		actor Customer("Customer")
+		actor Staff("Order staff")@{ type: hollow, business: true } <<Employee>>
+		systemBoundary ordering["Ordering System"]@{ type: package }:::system
+		  Browse("Browse products")
+		  Checkout("Checkout") <<Core>>:::critical
+		  Payment("Process payment")
+		  Review[Review order]
+		end
+		json OrderData@{
+		  "status": "pending",
+		  "items": [{ "name": "Book", "quantity": 1 }],
+		  "total": 29.95
+		}:::data
+		note for Checkout "`Validates the **cart** before payment`"
+		Customer starts@-- "places order" ---> Checkout
+		Customer --> Browse
+		Checkout pays@..> : include Payment
+		Staff --> Review
+		Review --> OrderData
+		classDef system stroke:#c8a02a,stroke-width:2px
+		classDef critical stroke:#c33,stroke-width:3px
+		classDef data stroke:#3572a5
+		starts@{ animation: fast }
+		style pays stroke:#6b46c1,stroke-width:2px
+		""";
+
+	[Test]
+	public void TheDrawingHasTheBoxesMermaidJsDraws()
+	{
+		// corpus/usecase/docs-usecase-001.boxes.txt.
+		var layout = Layout(Ordering);
+		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
+		void Near(string name, double x, double y, double width, double height)
+		{
+			Verify(boxes.TryGetValue(name, out var box), $"no box {name} in {string.Join(", ", boxes.Keys)}");
+			Verify(() => Math.Abs(box.X - x) <= 0.01 && Math.Abs(box.Y - y) <= 0.01, $"{name} at {box.X}, {box.Y}");
+			Verify(() => Math.Abs(box.Width - width) <= 0.01 && Math.Abs(box.Height - height) <= 0.01, $"{name} is {box.Width} by {box.Height}");
+		}
+
+		Near("node Customer", 12, 28.5, 80.688, 121);
+		Near("node Checkout", 166.688, 60, 160, 58);
+		Near("edge Customer --> Checkout", 92.688, 89, 70, 0);
+		var viewBox = layout.ViewBox!.Value;
+		Verify(() => Math.Abs(viewBox.X + 8) <= 0.01 && Math.Abs(viewBox.Width - 378.688) <= 0.01 && Math.Abs(viewBox.Height - 177.5) <= 0.01);
+	}
+
+	[Test]
+	public void TheShapesHaveTheSizesMermaidJsGivesElk()
+	{
+		// corpus/usecase/docs-usecase-023.elk.txt.
+		var graph = UsecaseLayoutStep.ElkInput(Document(Shapes), Context(Document(Shapes)));
+		void Size(string id, double width, double height)
+		{
+			var node = graph.Nodes[id];
+			Verify(() => Math.Abs(node.Width!.Value - width) <= 0.01 && Math.Abs(node.Height!.Value - height) <= 0.01, $"{id} is {node.Width} by {node.Height}");
+		}
+
+		Size("Customer", 80.6875, 121);
+		Size("Staff", 97.828125, 144);
+		Size("note-0", 140, 62);
+		Size("OrderData", 185.765625, 147);
+		Size("Browse", 160, 58);
+		Size("Checkout", 160, 76);
+		Size("Review", 152, 42);
+		Verify(() => graph.Nodes["Checkout"].LayoutOptions!["elk.portAlignment.default"] == "CENTER");
+		Verify(() => graph.Nodes["Review"].LayoutOptions is null || !graph.Nodes["Review"].LayoutOptions!.ContainsKey("elk.portAlignment.default"));
+		var include = graph.Edges.Single(edge => edge.Id == "pays").Labels[0];
+		Verify(() => include.Text == "«include»" && Math.Abs(include.Width - 46.8125) <= 0.01 && include.Height == 15);
+	}
+
+	[Test]
+	public void AnActorIsItsGlyphOverItsStereotypeAndLabel()
+	{
+		var staff = Node(Layout(Shapes), "Staff");
+		var geometry = staff.Geometry!;
+		var glyph = geometry.Elements.Single(element => element.Kind == ShapeElementKind.Group);
+		Verify(() => glyph.Class == "usecase-actor-glyph usecase-actor-hollow");
+		Verify(() => glyph.Children!.Count == 3 && glyph.Children.Last().Class == "usecase-business-marker usecase-actor-business-marker");
+		var texts = staff.Labels!.Select(label => string.Concat(label.Box.Lines.SelectMany(line => line).Select(run => run.Text))).ToList();
+		SequenceAssert.Equal(texts, "«Employee»", "Order staff");
+		Verify(() => staff.Labels!.All(label => label.Box.FontSize == 14));
+	}
+
+	[Test]
+	public void APackageBoundaryHoldsItsTitleInATab()
+	{
+		var boundary = Layout(Shapes).Root.Clusters.Single(cluster => cluster.Id == "ordering");
+		Verify(() => boundary.Shape == "usecaseSystemBoundary");
+		Verify(boundary.BoundaryTab is { } tab && boundary.BoundaryBody is { } body, "the boundary has a tab and a body");
+		var (tabRect, bodyRect) = (boundary.BoundaryTab!.Value, boundary.BoundaryBody!.Value);
+		Verify(() => Math.Abs(tabRect.Height - (boundary.Label.Height + 10)) <= 0.01);
+		Verify(() => Math.Abs(bodyRect.Y - (tabRect.Y + tabRect.Height)) <= 0.01 && bodyRect.Width == boundary.Width);
+		Verify(() => boundary.Classes.StartsWith("cluster usecase-system-boundary usecase-system-boundary-package ", StringComparison.Ordinal));
+	}
+
+	[Test]
+	[Arguments(false)]
+	[Arguments(true)]
+	public void TheSvgHasTheUsecaseMarkersShapesAndRules(bool attributes)
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Shapes, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet }));
+		var parts = new List<string>
+		{
+			"aria-roledescription=\"usecase\"",
+			"class=\"usecase-actor-glyph usecase-actor-shape usecase-actor-normal\"",
+			"class=\"boundary-tab system-boundary-package-tab label-container\"",
+			"class=\"cluster-label system-boundary-title\"",
+			"class=\"label-container usecase-json-border\"",
+			"relationship-include",
+		};
+		if (!attributes)
+		{
+			parts.AddRange(["id=\"mermaid_usecase-pointEnd-margin\"", ".usecase-element ellipse", ".relationship-include"]);
+		}
+
+		foreach (var part in parts)
+		{
+			Verify(() => svg.Contains(part, StringComparison.Ordinal), $"the SVG has no {part}");
+		}
+
+		foreach (var text in new[] { "Customer", "«Employee»", "«Core»", "Checkout", "Ordering System", "places order", "«include»", "items[0].quantity", "29.95" })
+		{
+			Verify(() => svg.Contains(">" + text + "<", StringComparison.Ordinal), $"the SVG has no text {text}");
+		}
+	}
+
+	[Test]
+	public void AnEmptyDiagramDrawsNothing()
+	{
+		var layout = Layout("usecase-beta\n");
+		Verify(() => layout.Root.Nodes.Count == 0 && layout.Root.Clusters.Count == 0);
+		_ = SvgDocuments.Checked(Mermaid.Default.RenderSvg("usecase-beta\n"));
+	}
+
+	private static UsecaseDocument Document(string source) => (UsecaseDocument)Mermaid.Default.Parse(source);
+
+	private static DiagramRenderContext Context(UsecaseDocument document) =>
+		new(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+
+	private static UsecaseLayout Layout(string source)
+	{
+		var document = Document(source);
+		return new UsecaseModule().Layout(document, Context(document));
+	}
+
+	private static FlowchartNodeDrawing Node(UsecaseLayout layout, string id) => layout.Root.Nodes.Single(node => node.Id == id);
+}

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical;
 using SplashTheMusical.Layout.Sugiyama;
+using SplashTheMusical.Looks;
 
 var services = new ServiceCollection();
 // A host's own style cache, here one that keeps up to 16 entries of diagrams with config of their own.
@@ -99,6 +100,29 @@ catch (OperationCanceledException)
 		|| light == Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes }))
 	{
 		Console.Error.WriteLine("The calm looks did not draw the flowchart differently from the mermaid.js look and from each other.");
+		return 1;
+	}
+}
+
+// The README's "A look from a design".
+{
+	var lift = StmLook.Lift.Design;
+	var acme = (lift with
+	{
+		Name = "acme",
+		Palette = lift.Palette with { Node = new LookPaint("#fff7ed", "#fdba74"), Line = "#9a3412" },
+		Shadow = new LookShadow(0, 4, 10, "#7c2d12", 0.18) { ActiveColor = "#f97316" },
+		Sheen = new LookSheen(0.7, 0),
+	}).ToLook();
+
+	var branded = new Mermaid(new MermaidOptions { Look = "acme", Output = SvgOutput.Attributes }, looks: [acme]);
+
+	string drawn = branded.RenderSvg(source);
+	if (!drawn.Contains("stm-shadow", StringComparison.Ordinal)
+		|| !drawn.Contains("url(#mermaid-stm-sheen)", StringComparison.Ordinal)
+		|| !drawn.Contains("#fff7ed", StringComparison.Ordinal))
+	{
+		Console.Error.WriteLine("The look from a design drew no shadow, no sheen or not its node colour.");
 		return 1;
 	}
 }

@@ -1,6 +1,20 @@
 # The public API of SplashTheMusical. PublicApiTests fails when it is out of date.
 
 namespace SplashTheMusical
+public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
+  public AnimatedLayer(string Id, string FileName, string Svg)
+  public string FileName { get; init; }
+  public string Id { get; init; }
+  public string Svg { get; init; }
+public sealed class AnimatedSvg
+  public DiagramAnimation? Animation { get; }
+  public IReadOnlyList<AnimatedLayer> Layers { get; }
+  public bool IsAnimated { get; }
+  public string Base { get; }
+  public string FrameAt(TimeSpan time)
+  public string FrameAtStep(int step)
+  public string WriteBundle()
+  public string? Manifest { get; }
 public sealed record AnimationOptions : IEquatable<AnimationOptions>
   public AnimationOptions()
   public AnimationProblemMode OnProblem { get; init; }
@@ -29,6 +43,8 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
+  public AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public AnimatedSvg RenderAnimated(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null, IEnumerable<IDiagramLook>? looks = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
@@ -1649,6 +1665,44 @@ public sealed class ClassStyleDefinition : ClassStatement
   public List<string> Names { get; }
   public List<string> Styles { get; }
 
+namespace SplashTheMusical.Diagrams.Cynefin
+public sealed class CynefinBuilder
+  public CynefinBuilder Domain(CynefinDomain domain, params string[] items)
+  public CynefinBuilder Transition(CynefinDomain from, CynefinDomain to, string? label = null)
+  public CynefinBuilder(string? title = null)
+  public CynefinDocument Build()
+public sealed class CynefinDocument : MermaidDocument
+  public CynefinDocument()
+  public List<CynefinDomainBlock> Domains { get; init; }
+  public List<CynefinTransition> Transitions { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public enum CynefinDomain : int
+  Chaotic = 3
+  Clear = 2
+  Complex = 0
+  Complicated = 1
+  Confusion = 4
+public sealed class CynefinDomainBlock
+  public CynefinDomainBlock()
+  public List<string> Items { get; init; }
+  public required CynefinDomain Domain { get; set; }
+public sealed class CynefinLayout : DiagramLayout
+  public CynefinLayout()
+public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
+  public CynefinModule()
+  public override CynefinDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(CynefinDocument document, StringBuilder output)
+public sealed class CynefinTransition
+  public CynefinTransition()
+  public required CynefinDomain From { get; set; }
+  public required CynefinDomain To { get; set; }
+  public string? Label { get; set; }
+
 namespace SplashTheMusical.Diagrams.Er
 public sealed class ErAttribute
   public ErAttribute(string type, string name)
@@ -2688,7 +2742,6 @@ public sealed class UsecaseJsonStatement : UsecaseStatement
   public required string Id { get; set; }
   public required string Json { get; set; }
 public sealed class UsecaseLayout : DiagramLayout
-  public UsecaseLayout()
 public sealed class UsecaseMetadataStatement : UsecaseStatement
   public List<UsecaseProperty> Properties { get; init; }
   public UsecaseMetadataStatement()
@@ -2789,6 +2842,128 @@ public sealed class VennText
   public VennText(List<string> sets, string id, string? label = null)
   public string Id { get; set; }
   public string? Label { get; set; }
+
+namespace SplashTheMusical.Diagrams.Wardley
+public sealed class WardleyAccelerator
+  public WardleyAccelerator(string name, double visibility, double evolution)
+  public double Evolution { get; set; }
+  public double Visibility { get; set; }
+  public string Name { get; set; }
+public sealed class WardleyAnchor
+  public WardleyAnchor(string name, double visibility, double evolution)
+  public double Evolution { get; set; }
+  public double Visibility { get; set; }
+  public string Name { get; set; }
+public sealed class WardleyAnnotation
+  public WardleyAnnotation(double number, double visibility, double evolution, string text)
+  public double Evolution { get; set; }
+  public double Number { get; set; }
+  public double Visibility { get; set; }
+  public string Text { get; set; }
+public enum WardleyArrow : int
+  Dashed = 2
+  Flow = 4
+  Head = 3
+  Plain = 0
+  Solid = 1
+public sealed class WardleyBuilder
+  public WardleyBuilder Anchor(string name, double visibility, double evolution)
+  public WardleyBuilder Component(string name, double visibility, double evolution, WardleyStrategy? strategy = null, bool inertia = false)
+  public WardleyBuilder Evolve(string component, double target)
+  public WardleyBuilder Link(string from, string to, string? label = null)
+  public WardleyBuilder Note(string text, double visibility, double evolution)
+  public WardleyBuilder Pipeline(string parent, params ValueTuple<string, double>[] components)
+  public WardleyBuilder Stages(params string[] names)
+  public WardleyBuilder(string? title = null)
+  public WardleyDocument Build()
+public sealed class WardleyComponent
+  public WardleyComponent(string name, double visibility, double evolution)
+  public WardleyOffset? Label { get; set; }
+  public WardleyStrategy? Strategy { get; set; }
+  public bool Inertia { get; set; }
+  public double Evolution { get; set; }
+  public double Visibility { get; set; }
+  public string Name { get; set; }
+public sealed class WardleyDocument : MermaidDocument
+  public List<WardleyAccelerator> Accelerators { get; init; }
+  public List<WardleyAccelerator> Deaccelerators { get; init; }
+  public List<WardleyAnchor> Anchors { get; init; }
+  public List<WardleyAnnotation> Annotations { get; init; }
+  public List<WardleyComponent> Components { get; init; }
+  public List<WardleyEvolve> Evolves { get; init; }
+  public List<WardleyLink> Links { get; init; }
+  public List<WardleyNote> Notes { get; init; }
+  public List<WardleyPipeline> Pipelines { get; init; }
+  public List<WardleyStage> Stages { get; init; }
+  public WardleyDocument()
+  public WardleyPosition? AnnotationsBox { get; set; }
+  public WardleySize? Size { get; set; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class WardleyEvolve
+  public WardleyEvolve(string component, double target)
+  public double Target { get; set; }
+  public string Component { get; set; }
+public enum WardleyFlow : int
+  Backward = 1
+  Both = 2
+  Forward = 0
+public sealed class WardleyLayout : DiagramLayout
+  public WardleyLayout()
+public sealed class WardleyLink
+  public WardleyArrow? Arrow { get; set; }
+  public WardleyFlow? ArrowFlow { get; set; }
+  public WardleyFlow? FromPort { get; set; }
+  public WardleyFlow? ToPort { get; set; }
+  public WardleyLink(string from, string to)
+  public string From { get; set; }
+  public string To { get; set; }
+  public string? ArrowLabel { get; set; }
+  public string? Label { get; set; }
+public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>
+  public WardleyModule()
+  public override WardleyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override WardleyLayout Layout(WardleyDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(WardleyDocument document, WardleyLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(WardleyDocument document, StringBuilder output)
+public sealed class WardleyNote
+  public WardleyNote(string text, double visibility, double evolution)
+  public double Evolution { get; set; }
+  public double Visibility { get; set; }
+  public string Text { get; set; }
+public readonly record struct WardleyOffset : IEquatable<WardleyOffset>
+  public WardleyOffset(double X, double Y)
+  public double X { get; init; }
+  public double Y { get; init; }
+public sealed class WardleyPipeline
+  public List<WardleyPipelineComponent> Components { get; init; }
+  public WardleyPipeline(string parent)
+  public string Parent { get; set; }
+public sealed class WardleyPipelineComponent
+  public WardleyOffset? Label { get; set; }
+  public WardleyPipelineComponent(string name, double evolution)
+  public double Evolution { get; set; }
+  public string Name { get; set; }
+public readonly record struct WardleyPosition : IEquatable<WardleyPosition>
+  public WardleyPosition(double Visibility, double Evolution)
+  public double Evolution { get; init; }
+  public double Visibility { get; init; }
+public readonly record struct WardleySize : IEquatable<WardleySize>
+  public WardleySize(double Width, double Height)
+  public double Height { get; init; }
+  public double Width { get; init; }
+public sealed class WardleyStage
+  public WardleyStage(string name)
+  public double? Boundary { get; set; }
+  public string Name { get; set; }
+  public string? SecondName { get; set; }
+public enum WardleyStrategy : int
+  Build = 0
+  Buy = 1
+  Market = 3
+  Outsource = 2
 
 namespace SplashTheMusical.Diagrams.XyChart
 public sealed class XyChartAxis : XyChartStatement
@@ -3026,14 +3201,71 @@ public sealed record LookClass : IEquatable<LookClass>
   public IReadOnlyList<string> TextStyles { get; init; }
   public LookClass(string Name, IReadOnlyList<string> Styles)
   public string Name { get; init; }
+public sealed record LookDesign : IEquatable<LookDesign>
+  public LookDesign(string Name, LookPalette Palette, LookShape Shape)
+  public LookPalette Palette { get; init; }
+  public LookShadow? Shadow { get; init; }
+  public LookShape Shape { get; init; }
+  public LookSheen? Sheen { get; init; }
+  public StmLook ToLook()
+  public bool Dark { get; init; }
+  public string Name { get; init; }
 public sealed record LookOptions : IEquatable<LookOptions>
   public LookOptions()
+  public LookShadow? Shadow { get; init; }
+  public LookSheen? Sheen { get; init; }
   public bool CompactOutput { get; init; }
   public bool OpaqueEdgeLabels { get; init; }
   public bool SeparateEdgeLabels { get; init; }
   public double LayeredSpacing { get; init; }
   public double? CornerRadius { get; init; }
   public static LookOptions Default { get; }
+public readonly record struct LookPaint : IEquatable<LookPaint>
+  public LookPaint(string Fill, string Stroke)
+  public string Fill { get; init; }
+  public string Stroke { get; init; }
+public sealed record LookPalette : IEquatable<LookPalette>
+  public LookPalette()
+  public required LookPaint Active { get; init; }
+  public required LookPaint Blocked { get; init; }
+  public required LookPaint Done { get; init; }
+  public required LookPaint Group { get; init; }
+  public required LookPaint Idle { get; init; }
+  public required LookPaint Node { get; init; }
+  public required LookPaint Note { get; init; }
+  public required string Activation { get; init; }
+  public required string Background { get; init; }
+  public required string GroupTitle { get; init; }
+  public required string Lifeline { get; init; }
+  public required string Line { get; init; }
+  public required string NodeText { get; init; }
+  public required string NoteText { get; init; }
+  public required string RowEven { get; init; }
+  public required string Text { get; init; }
+public sealed record LookShadow : IEquatable<LookShadow>
+  public LookShadow(double offsetX, double offsetY, double blur, string color, double opacity)
+  public double ActiveBlur { get; init; }
+  public double ActiveOpacity { get; init; }
+  public double Blur { get; init; }
+  public double OffsetX { get; init; }
+  public double OffsetY { get; init; }
+  public double Opacity { get; init; }
+  public string Color { get; init; }
+  public string? ActiveColor { get; init; }
+public sealed record LookShape : IEquatable<LookShape>
+  public LookShape(double StrokeWidth, double GroupStrokeWidth, string? GroupDash, double CornerRadius, double RoundRadius, double Spacing)
+  public double CornerRadius { get; init; }
+  public double GroupStrokeWidth { get; init; }
+  public double RoundRadius { get; init; }
+  public double Spacing { get; init; }
+  public double StrokeWidth { get; init; }
+  public string? GroupDash { get; init; }
+public sealed record LookSheen : IEquatable<LookSheen>
+  public LookSheen(double topOpacity, double bottomOpacity)
+  public double BottomOpacity { get; init; }
+  public double TopOpacity { get; init; }
+  public string Color { get; init; }
+  public string? BottomColor { get; init; }
 public sealed class MermaidJsLook : IDiagramLook
   public MermaidValue? ConfigDefaults { get; }
   public static MermaidJsLook Default { get; }
@@ -3041,16 +3273,21 @@ public sealed class MermaidJsLook : IDiagramLook
 public sealed class StmLook : IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }
   public IThemeProvider? Themes { get; }
+  public LookDesign Design { get; }
   public LookOptions Options { get; }
   public MermaidValue? ConfigDefaults { get; }
   public bool Dark { get; }
   public static IReadOnlyList<StmLook> All { get; }
   public static StmLook Calm { get; }
   public static StmLook CalmDark { get; }
+  public static StmLook Lift { get; }
+  public static StmLook Midnight { get; }
+  public static StmLook Neon { get; }
   public static StmLook Paper { get; }
   public static StmLook PaperDark { get; }
   public static StmLook Soft { get; }
   public static StmLook SoftDark { get; }
+  public static StmLook Studio { get; }
   public string Background { get; }
   public string Name { get; }
 

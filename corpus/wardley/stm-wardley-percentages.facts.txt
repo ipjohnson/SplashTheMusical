@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5f8d9466ab9a04fe
+accept	yes
+accelerator	Go	70	30
+annotation	7	25	50	Integers and decimals
+annotations	2	100
+deaccelerator	Stop	30	70
+drawn	yes
+label	A
+label	B
+label	C
+label	Go
+label	Integers and decimals
+label	Stop
+node	A	A	component	50	1.5
+node	B	B	component	100	100
+node	C	C	component	45.25	0
+type	wardley

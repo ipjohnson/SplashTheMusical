@@ -112,7 +112,7 @@ public class MermaidTests
 	[Arguments("info unsupported")]
 	[Arguments("info: key: value")]
 	[Arguments("info showInfo showInfo")]
-	[Arguments("wardley-beta\ntitle a")]
+	[Arguments("eventmodeling\ntitle a")]
 	[Arguments("---\ntitle: [unclosed\n---\ninfo")]
 	[Arguments("---\nnot closed\ninfo")]
 	[Arguments("%%{init: {\"theme\": \"dark\"\ninfo")]
@@ -139,10 +139,10 @@ public class MermaidTests
 	[Test]
 	public void ParseThrowsWithTheDiagnostics()
 	{
-		var parse = () => Mermaid.Default.Parse("wardley-beta\ntitle a");
+		var parse = () => Mermaid.Default.Parse("eventmodeling\ntitle a");
 
 		parse.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
-			.Which.Message.Should().Be("STM does not support the wardley diagram yet.");
+			.Which.Message.Should().Be("STM does not support the eventmodeling diagram yet.");
 	}
 
 	[Test]
