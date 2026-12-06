@@ -1,5 +1,5 @@
 # L4 outcomes of wardley. Refresh with: mise run raster
-wardley/docs-wardley-001	fail
+wardley/docs-wardley-001	pass
 wardley/docs-wardley-002	pass
 wardley/docs-wardley-003	pass
 wardley/docs-wardley-004	pass
@@ -17,20 +17,20 @@ wardley/docs-wardley-015	pass
 wardley/docs-wardley-016	pass
 wardley/docs-wardley-017	pass
 wardley/docs-wardley-018	pass
-wardley/docs-wardley-019	fail
-wardley/e2e-wardley-pr-check-1-should-render-tea-shop	fail
+wardley/docs-wardley-019	pass
+wardley/e2e-wardley-pr-check-1-should-render-tea-shop	pass
 wardley/e2e-wardley-pr-check-2-should-render-data-evolution-stages	pass
 wardley/e2e-wardley-pr-check-3-should-render-pipelines	pass
 wardley/e2e-wardley-pr-check-4-should-render-link-types-and-annotations	pass
 wardley/e2e-wardley-pr-check-5-should-render-custom-canvas-size	pass
-wardley/e2e-wardley-pr-check-6-should-render-gpt-tokeniser-architecture	fail
+wardley/e2e-wardley-pr-check-6-should-render-gpt-tokeniser-architecture	pass
 wardley/e2e-wardley-pr-check-theme-test-base	pass
-wardley/e2e-wardley-pr-check-theme-test-dark	fail
+wardley/e2e-wardley-pr-check-theme-test-dark	pass
 wardley/e2e-wardley-pr-check-theme-test-forest	pass
 wardley/e2e-wardley-pr-check-theme-test-neutral	pass
 wardley/mermaider-wardley-keyword-prefix	n/a
-wardley/mermaider-wardley-pipeline	fail
-wardley/mermaider-wardley-platform	fail
+wardley/mermaider-wardley-pipeline	pass
+wardley/mermaider-wardley-platform	pass
 wardley/mermaider-wardley-trend-indicator	n/a
 wardley/mermaider-wardley-unused-input	pass
 wardley/parser-wardleyparser-001	pass
@@ -68,6 +68,7 @@ wardley/stm-wardley-pipeline-missing-parent	n/a
 wardley/stm-wardley-pipelines	pass
 wardley/stm-wardley-port-then-port	n/a
 wardley/stm-wardley-repeated-statements	pass
+wardley/stm-wardley-self-link	pass
 wardley/stm-wardley-strategy-prefix	n/a
 wardley/stm-wardley-title-at-end	pass
 wardley/stm-wardley-uppercase-keyword	n/a
