@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9bd5eb0ee8c80071
+accept	no
+# error svg element not in render tree
