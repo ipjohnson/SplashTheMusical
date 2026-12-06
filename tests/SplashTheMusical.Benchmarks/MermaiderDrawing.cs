@@ -8,6 +8,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
+using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
@@ -196,6 +197,15 @@ public static class MermaiderDrawing
 					}
 				}
 
+				break;
+			case RadarDocument radar:
+				if (radar.DiagramTitle is { Length: > 0 } radarTitle)
+				{
+					labels.Add(radarTitle);
+				}
+
+				labels.AddRange(radar.Axes.Select(a => a.Label ?? a.Name));
+				labels.AddRange(radar.Curves.Select(c => c.Label ?? c.Name));
 				break;
 			default:
 				return null;
