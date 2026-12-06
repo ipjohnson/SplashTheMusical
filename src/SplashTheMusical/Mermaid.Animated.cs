@@ -73,7 +73,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, recording, animation, ScopeOf(ModuleFor(document), document), checkpoint);
+		var layered = new LayeredDocument(bytes, recording, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);

@@ -43,7 +43,7 @@ public class RailroadRenderTests
 	public void TheOptionalAndRepetitionsDrawTheirBypassAndLoop()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions));
-		Verify(() => svg.Contains("<g class=\"railroad-optional\" transform=\"translate(0, 0)\"><g class=\"railroad-terminal\" transform=\"translate(20, 20)\"><rect x=\"0\" y=\"0\" width=\"28.90625\" height=\"37\" rx=\"10\" ry=\"10\"/><text x=\"14.453125\" y=\"18.5\" dominant-baseline=\"middle\">a</text></g><path class=\"railroad-line\" d=\"M 0 38.5 L 20 38.5\"/><path class=\"railroad-line\" d=\"M 48.90625 38.5 L 68.90625 38.5\"/><path class=\"railroad-line\" d=\"M 0 38.5 A 10 10 0 0 0 10 28.5 L 10 10 A 10 10 0 0 1 20 0 L 48.90625 0 A 10 10 0 0 1 58.90625 10 L 58.90625 28.5 A 10 10 0 0 0 68.90625 38.5\"/></g>", StringComparison.Ordinal), $"{svg}");
+		Verify(() => svg.Contains("<g class=\"railroad-optional\" transform=\"translate(0, 0)\"><g class=\"railroad-terminal\" transform=\"translate(20, 20)\"><rect x=\"0\" y=\"0\" width=\"28.90625\" height=\"37\" rx=\"10\" ry=\"10\"/><text x=\"14.453125\" y=\"18.5\" dominant-baseline=\"middle\">a</text></g><path class=\"railroad-line\" d=\"M 0 38.5 L 20 38.5 M 48.90625 38.5 L 68.90625 38.5 M 0 38.5 A 10 10 0 0 0 10 28.5 L 10 10 A 10 10 0 0 1 20 0 L 48.90625 0 A 10 10 0 0 1 58.90625 10 L 58.90625 28.5 A 10 10 0 0 0 68.90625 38.5\"/></g>", StringComparison.Ordinal), $"{svg}");
 
 		var sequence = Layout(Expressions).Rules[0].Definition;
 		var (oneOrMore, zeroOrMore) = (sequence.Children[1], sequence.Children[2]);
@@ -59,7 +59,8 @@ public class RailroadRenderTests
 	public void ARuleDrawsItsNameMarkersAndLines()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions));
-		Verify(() => svg.Contains("<g class=\"railroad-rule-name-group\"><text class=\"railroad-rule-name\" x=\"0\" y=\"38.5\">r =</text></g><g class=\"railroad-start\"><circle cx=\"39.125\" cy=\"38.5\" r=\"5\"/></g><g class=\"railroad-end\"><circle cx=\"321.625\" cy=\"38.5\" r=\"5\"/></g><path class=\"railroad-line\" d=\"M 44.125 38.5 L 59.125 38.5\"/><path class=\"railroad-line\" d=\"M 311.625 38.5 L 316.625 38.5\"/></g>", StringComparison.Ordinal), $"{svg}");
+		Verify(() => svg.Contains("<g class=\"railroad-rule-name-group\"><text class=\"railroad-rule-name\" x=\"0\" y=\"38.5\">r =</text></g><g class=\"railroad-start\"><circle cx=\"39.125\" cy=\"38.5\" r=\"5\"/></g><g class=\"railroad-end\"><circle cx=\"321.625\" cy=\"38.5\" r=\"5\"/></g><path class=\"railroad-line\" d=\"M 44.125 38.5 L 59.125 38.5 M 311.625 38.5 L 316.625 38.5\"/></g>", StringComparison.Ordinal), $"{svg}");
+		Verify(() => svg.Contains("</g><path class=\"railroad-line\" d=\"M 68.90625 38.5 L 78.90625 38.5\"/><g class=\"railroad-repetition\"", StringComparison.Ordinal));
 		Verify(() => svg.Contains("<g class=\"railroad-rule\" transform=\"translate(0, 10)\"><g transform=\"translate(59.125, 0)\"><g class=\"railroad-sequence\">", StringComparison.Ordinal));
 	}
 
@@ -86,6 +87,16 @@ public class RailroadRenderTests
 		var definition = Layout("railroad-ebnf-beta\nr = a - b ;\n").Rules[0].Definition;
 		Verify(() => definition.Kind == RailroadItemKind.Sequence && definition.Children.Count == 3);
 		Verify(() => definition.Children[1].Kind == RailroadItemKind.Terminal && definition.Children[1].Text == "-");
+	}
+
+	[Test]
+	public void ALookaheadIsDrawnAsASpecialOfItsOperatorAndLabel()
+	{
+		// corpus/railroad/docs-railroad-013: pegParser.ts gives the db the special "!Keyword".
+		var definition = Layout("railroad-peg-beta\nIdentifier <- !Keyword Letter ;\n").Rules[0].Definition;
+		Verify(() => definition.Children[0].Kind == RailroadItemKind.Special && definition.Children[0].Text == "? !Keyword ?");
+		var nested = Layout("railroad-peg-beta\nr <- &(\"a\" / b) ;\n").Rules[0].Definition;
+		Verify(() => nested.Kind == RailroadItemKind.Special && nested.Text == "? &(...) ?");
 	}
 
 	[Test]

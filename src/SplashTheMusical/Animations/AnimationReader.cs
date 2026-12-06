@@ -15,7 +15,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "duration", "steps", "tracks", "marks"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks"];
 	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
 	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
@@ -37,10 +37,15 @@ internal sealed partial class AnimationReader
 	private readonly List<MarkDraft> _marks = [];
 	private readonly Dictionary<string, TrackDraft> _ids = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<TrackDraft>> _byTarget = new(StringComparer.Ordinal);
-	private bool _loop;
+	private bool _loop = true;
 	private TimeSpan? _duration;
 	private TimeSpan? _stepDuration;
 	private TimeSpan? _hold;
+	private TimeSpan? _intro;
+	private Node? _introNode;
+
+	/// <summary>The end of the leading steps of a basic form that play once, which <see cref="Build"/> uses when the block gives no <c>intro</c>.</summary>
+	private TimeSpan _expandedIntro;
 
 	private AnimationReader(YamlSpans? spans, AnimationScope scope, Func<string?, AnimationOrder>? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
@@ -145,6 +150,10 @@ internal sealed partial class AnimationReader
 				case "hold":
 					_hold = ReadDuration(node);
 					break;
+				case "intro":
+					_intro = ReadDuration(node);
+					_introNode = _intro is null ? null : node;
+					break;
 				case "tracks":
 					if (node.Value.Kind == MermaidValueKind.Sequence)
 					{
@@ -246,6 +255,8 @@ internal sealed partial class AnimationReader
 				_checkpoint.Check();
 				ReadMark(mark);
 			}
+
+			_expandedIntro = expansion.Intro;
 		}
 
 		TrimOverlaps();
@@ -522,7 +533,8 @@ internal sealed partial class AnimationReader
 	private void ResolveTarget(TrackDraft draft)
 	{
 		var found = new List<ScopeElement>();
-		var message = _scope.Resolve(draft.Target!, found, out var suggestion);
+		var replies = new List<ScopeElement>();
+		var message = _scope.Resolve(draft.Target!, found, out var suggestion, replies);
 		if (message is not null)
 		{
 			Report(AnimationProblemCode.UnknownTarget, draft.TargetNode, message, suggestion);
@@ -535,6 +547,10 @@ internal sealed partial class AnimationReader
 			if (Takes(element.Element.Kind, draft.Property))
 			{
 				draft.Elements.Add(element.Element);
+				if (draft.Property == AnimationProperty.Travel && replies.Contains(element))
+				{
+					draft.Reversed.Add(element.Element);
+				}
 			}
 		}
 
@@ -1391,22 +1407,21 @@ internal sealed partial class AnimationReader
 		_marks.Add(new MarkDraft(absolute, label, from, to));
 	}
 
-	/// <summary>The source id of a mark's <c>from</c> or <c>to</c>, or <c>null</c> when it names no node.</summary>
+	/// <summary>The source id of the node a mark's <c>from</c> or <c>to</c> names, or <c>null</c> when it names none.</summary>
 	private string? ReadEnd(Node node)
 	{
-		var id = Scalar(node.Value);
-		if (id is not null && _scope.Find(id) is { Element.Kind: AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant })
+		if (Scalar(node.Value) is not { Length: > 0 } name)
 		{
-			return id;
+			Report(AnimationProblemCode.UnknownTarget, node, $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id or the label of a node or participant at an end of the step's edge");
+			return null;
 		}
 
-		var ids = _scope.Elements
-			.Where(e => e.SourceId is not null && e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant)
-			.Select(e => e.SourceId!);
-		var message = _scope.Animated
-			? $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id of a node or participant at an end of the step's edge"
-			: $"the {_scope.TypeName} diagram has no animation targets yet";
-		Report(AnimationProblemCode.UnknownTarget, node, message, id is null ? null : Suggestions.Closest(id, ids));
+		if (_scope.End(name, out var message, out var suggestion) is { } end)
+		{
+			return end.SourceId;
+		}
+
+		Report(AnimationProblemCode.UnknownTarget, node, message!, suggestion);
 		return null;
 	}
 
@@ -1542,10 +1557,45 @@ internal sealed partial class AnimationReader
 			Duration = duration,
 			Loop = _loop,
 			Hold = Hold,
+			Intro = Intro(steps),
 			Tracks = tracks,
 			Steps = steps,
 			Problems = [.. _problems.OrderBy(p => p.Line).ThenBy(p => p.Column)],
 		};
+	}
+
+	/// <summary>
+	/// The block's <c>intro</c>, or the expansion's when it gives none. An <c>intro</c> that is not the end of a step
+	/// before the last is reported and dropped.
+	/// </summary>
+	private TimeSpan Intro(List<AnimationStep> steps)
+	{
+		var intro = _intro ?? _expandedIntro;
+		if (intro <= TimeSpan.Zero)
+		{
+			return TimeSpan.Zero;
+		}
+
+		for (var i = 0; i + 1 < steps.Count; i++)
+		{
+			if (steps[i].End == intro)
+			{
+				return intro;
+			}
+		}
+
+		if (_introNode is { } node)
+		{
+			var ends = string.Join(", ", steps.Take(steps.Count - 1).Select(s => AnimationGrammar.Seconds(s.End)));
+			Report(
+				AnimationProblemCode.InvalidValue,
+				node,
+				ends.Length == 0
+					? "the animation has one step, so it has no intro: remove intro"
+					: $"intro is {AnimationGrammar.Seconds(intro)}, which is not the end of a step before the last: write one of {ends}, or 0s for no intro");
+		}
+
+		return TimeSpan.Zero;
 	}
 
 	private static AnimationTrack ToTrack(TrackDraft draft) => new()
@@ -1553,6 +1603,7 @@ internal sealed partial class AnimationReader
 		Id = draft.Id,
 		Target = draft.Target!,
 		Elements = [.. draft.Elements],
+		Reversed = [.. draft.Reversed],
 		Property = draft.Property,
 		Keyframes = [.. draft.Keys.Select(k => new AnimationKeyframe(k.Time, k.Value, k.Ease))],
 		Travel = draft.Travel is { } travel
@@ -1664,6 +1715,9 @@ internal sealed partial class AnimationReader
 		public Node? PropertyNode { get; set; }
 
 		public List<AnimationElement> Elements { get; } = [];
+
+		/// <summary>The elements a travel runs backwards, as a reply.</summary>
+		public List<AnimationElement> Reversed { get; } = [];
 
 		public List<KeyDraft> Keys { get; } = [];
 

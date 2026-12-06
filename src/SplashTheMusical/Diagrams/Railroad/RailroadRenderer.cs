@@ -9,8 +9,15 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// holds its children in order, each followed by the lines its method draws after placing it.
 /// </summary>
 /// <remarks>
+/// <para>
 /// mermaid.js sets <c>dominant-baseline: middle</c> on the box texts in its stylesheet. STM writes it as an attribute
 /// of each, because the property is outside <see cref="CssDeclaration"/>'s allowlist.
+/// </para>
+/// <para>
+/// mermaid.js writes a <c>path.railroad-line</c> per line. STM writes the lines it draws one after another, with no box
+/// between them, as one path of a subpath each, which draws the same strokes in the same order. A path per line repeats
+/// the line's paint in the attribute output, which then allocates more than the stylesheet output.
+/// </para>
 /// </remarks>
 internal static class RailroadRenderer
 {
@@ -45,11 +52,7 @@ internal static class RailroadRenderer
 			var definitionEnd = rule.DefinitionX + rule.Definition.Width;
 			svg.StartElement("path");
 			svg.WriteAttribute("class", "railroad-line");
-			svg.WriteAttribute("d", $"M {rule.StartX + rule.MarkerRadius} {rule.BaselineY} L {rule.DefinitionX} {rule.BaselineY}");
-			svg.EndElement();
-			svg.StartElement("path");
-			svg.WriteAttribute("class", "railroad-line");
-			svg.WriteAttribute("d", $"M {definitionEnd} {rule.BaselineY} L {rule.EndX - rule.MarkerRadius} {rule.BaselineY}");
+			svg.WriteAttribute("d", $"M {rule.StartX + rule.MarkerRadius} {rule.BaselineY} L {rule.DefinitionX} {rule.BaselineY} M {definitionEnd} {rule.BaselineY} L {rule.EndX - rule.MarkerRadius} {rule.BaselineY}");
 			svg.EndElement();
 			svg.EndElement();
 		}
@@ -97,15 +100,53 @@ internal static class RailroadRenderer
 			for (var i = 0; i < item.Children.Count; i++)
 			{
 				WriteItem(svg, item.Children[i], cornerRadius);
+				var start = next;
 				while (next < item.Paths.Count && item.Paths[next].After == i)
 				{
-					WriteLine(svg, item.Paths[next].Data);
 					next++;
+				}
+
+				if (next > start)
+				{
+					svg.StartElement("path");
+					svg.WriteAttribute("class", "railroad-line");
+					svg.WriteAttribute("d", new LineRun(item.Paths, start, next - start));
+					svg.EndElement();
 				}
 			}
 		}
 
 		svg.EndElement();
+	}
+
+	/// <summary>The <c>d</c> of consecutive lines as one path, each line a subpath.</summary>
+	private readonly struct LineRun(IReadOnlyList<RailroadPath> paths, int start, int count) : ISvgValue
+	{
+		public bool TryFormat(Span<char> destination, out int written)
+		{
+			written = 0;
+			for (var i = start; i < start + count; i++)
+			{
+				if (i > start)
+				{
+					if (written >= destination.Length)
+					{
+						return false;
+					}
+
+					destination[written++] = ' ';
+				}
+
+				if (!paths[i].Data.TryFormat(destination[written..], out var length))
+				{
+					return false;
+				}
+
+				written += length;
+			}
+
+			return true;
+		}
 	}
 
 	private static void WriteMarker(SvgWriter svg, string className, double x, double y, double radius)
@@ -117,14 +158,6 @@ internal static class RailroadRenderer
 		svg.WriteAttribute("cy", y);
 		svg.WriteAttribute("r", radius);
 		svg.EndElement();
-		svg.EndElement();
-	}
-
-	private static void WriteLine(SvgWriter svg, RailroadPathData data)
-	{
-		svg.StartElement("path");
-		svg.WriteAttribute("class", "railroad-line");
-		svg.WriteAttribute("d", data);
 		svg.EndElement();
 	}
 

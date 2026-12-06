@@ -17,6 +17,10 @@ public class RailroadAllocationTests
 
 	private const string Ebnf = "railroad-ebnf-beta\ntitle Numbers\nnumber ::= [ \"-\" ], digit+ - \"00\" ;\ndigit = \"0\" | ? other ? | { x } ;\n";
 
+	private const string Abnf = "railroad-abnf-beta\ntitle \"Num bers\"\nnumber = [ \"-\" ] 1*digit / 2*3%x41 ;\ndigit = \"0\" / ( x y ) ;\n";
+
+	private const string Peg = "railroad-peg-beta\ntitle Numbers\nnumber <- !\"-\" &digit+ . / x? ;\ndigit <- '0' / ( x y )* ;\n";
+
 	private static object? Sink;
 
 	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
@@ -26,6 +30,8 @@ public class RailroadAllocationTests
 	{
 		Check(Railroad, RailroadNotation.Railroad, RailroadModel);
 		Check(Ebnf, RailroadNotation.Ebnf, EbnfModel);
+		Check(Abnf, RailroadNotation.Abnf, AbnfModel);
+		Check(Peg, RailroadNotation.Peg, PegModel);
 	}
 
 	private static void Check(string source, RailroadNotation notation, Func<RailroadDocument> build)
@@ -72,6 +78,49 @@ public class RailroadAllocationTests
 		digit.Alternatives.Add(new RailroadTerminal { Value = Copy("0") });
 		digit.Alternatives.Add(new RailroadSpecial { Text = Copy("other") });
 		digit.Alternatives.Add(new RailroadRepetition { Element = new RailroadNonterminal { Name = Copy("x") }, Min = 0 });
+		document.Rules.Add(new RailroadRule { Name = Copy("digit"), Definition = digit });
+		return document;
+	}
+
+	/// <summary>The document <see cref="Abnf"/> parses to, built with the strings and lists the parser makes.</summary>
+	private static RailroadDocument AbnfModel()
+	{
+		var document = new RailroadDocument { Notation = RailroadNotation.Abnf, DiagramTitle = Copy("Num bers") };
+		var first = new RailroadSequence();
+		first.Elements.Add(new RailroadOptional { Element = new RailroadTerminal { Value = Copy("-") } });
+		first.Elements.Add(new RailroadRepetition { Element = new RailroadNonterminal { Name = Copy("digit") }, Min = 1 });
+		var number = new RailroadChoice();
+		number.Alternatives.Add(first);
+		number.Alternatives.Add(new RailroadRepetition { Element = new RailroadTerminal { Value = Copy("%x41") }, Min = 2, Max = 3 });
+		document.Rules.Add(new RailroadRule { Name = Copy("number"), Definition = number });
+		var group = new RailroadSequence();
+		group.Elements.Add(new RailroadNonterminal { Name = Copy("x") });
+		group.Elements.Add(new RailroadNonterminal { Name = Copy("y") });
+		var digit = new RailroadChoice();
+		digit.Alternatives.Add(new RailroadTerminal { Value = Copy("0") });
+		digit.Alternatives.Add(group);
+		document.Rules.Add(new RailroadRule { Name = Copy("digit"), Definition = digit });
+		return document;
+	}
+
+	/// <summary>The document <see cref="Peg"/> parses to, built with the strings and lists the parser makes.</summary>
+	private static RailroadDocument PegModel()
+	{
+		var document = new RailroadDocument { Notation = RailroadNotation.Peg, DiagramTitle = Copy("Numbers") };
+		var first = new RailroadSequence();
+		first.Elements.Add(new RailroadLookahead { Element = new RailroadTerminal { Value = Copy("-") }, Negative = true });
+		first.Elements.Add(new RailroadLookahead { Element = new RailroadRepetition { Element = new RailroadNonterminal { Name = Copy("digit") }, Min = 1 } });
+		first.Elements.Add(new RailroadSpecial { Text = "." });
+		var number = new RailroadChoice();
+		number.Alternatives.Add(first);
+		number.Alternatives.Add(new RailroadOptional { Element = new RailroadNonterminal { Name = Copy("x") } });
+		document.Rules.Add(new RailroadRule { Name = Copy("number"), Definition = number });
+		var group = new RailroadSequence();
+		group.Elements.Add(new RailroadNonterminal { Name = Copy("x") });
+		group.Elements.Add(new RailroadNonterminal { Name = Copy("y") });
+		var digit = new RailroadChoice();
+		digit.Alternatives.Add(new RailroadTerminal { Value = Copy("0") });
+		digit.Alternatives.Add(new RailroadRepetition { Element = group, Min = 0 });
 		document.Rules.Add(new RailroadRule { Name = Copy("digit"), Definition = digit });
 		return document;
 	}

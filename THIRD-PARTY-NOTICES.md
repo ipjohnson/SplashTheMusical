@@ -467,6 +467,9 @@ and the rules of `ishikawaStyles.ts`.
 and its value converter, and `populateDb` of `packages/mermaid/src/diagrams/wardley/wardleyParser.ts` and the
 `WardleyBuilder` of `wardleyBuilder.ts`. It also ports `draw` and `getTheme` of `wardleyRenderer.ts`.
 `WardleyBuilder` of `wardleyBuilder.ts`.
+`src/SplashTheMusical/Diagrams/Git` ports `packages/parser/src/language/gitGraph`: the grammar of `gitGraph.langium` and
+`reference.langium` and its token builder, and `populate` of `packages/mermaid/src/diagrams/git/gitGraphParser.ts` and
+the actions of `gitGraphAst.ts`.
 `src/SplashTheMusical/Diagrams/Cynefin` ports `packages/mermaid/src/diagrams/cynefin`: `draw` of `cynefinRenderer.ts`,
 the boundaries and seeded random numbers of `cynefinBoundaries.ts`, `styles` of its `styles.ts`, and `setDomains` and
 `setTransitions` of `cynefinDb.ts`.
@@ -475,6 +478,8 @@ grammars of `railroad.langium` and `railroad-ebnf.langium` and their value conve
 `packages/mermaid/src/diagrams/railroad/parser/railroadParser.ts` and `ebnfParser.ts`.
 Its layout and drawing port `RailroadRenderer` of `packages/mermaid/src/diagrams/railroad/railroadRenderer.ts`, and
 `buildRailroadStyleOptions` and `getStyles` of its `styles.ts`.
+It also ports `railroad-abnf` and `railroad-peg`: the grammars of `railroad-abnf.langium` and `railroad-peg.langium` and
+their value converters, and the transforms of `abnfParser.ts` and `pegParser.ts`.
 `src/SplashTheMusical/Diagrams/EventModeling` ports `packages/parser/src/language/eventmodeling`: the grammar of
 `event-modeling.langium` and its token builder, and `setAst`, `getState`, `calculateSwimlaneProps`,
 `findNextAvailableIndex`, `extractNamespace`, `decidePositionRelation`, `findBoxByLineIndex` and the text of

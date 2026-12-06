@@ -2,8 +2,8 @@ namespace SplashTheMusical.Diagrams.Railroad;
 
 /// <summary>
 /// A railroad diagram: a header that names its notation, a title, accessibility statements and grammar rules, as
-/// <c>packages/parser/src/language/railroad</c> and <c>railroad-ebnf</c> read them. The rules hold the expressions
-/// <c>railroadDb.ts</c> keeps, which every notation shares.
+/// <c>packages/parser/src/language/railroad</c>, <c>railroad-ebnf</c>, <c>railroad-abnf</c> and <c>railroad-peg</c>
+/// read them. The rules hold the expressions <c>railroadDb.ts</c> keeps, which every notation shares.
 /// </summary>
 public sealed class RailroadDocument : MermaidDocument
 {
@@ -14,7 +14,7 @@ public sealed class RailroadDocument : MermaidDocument
 
 	/// <summary>
 	/// The value of the last <c>title</c> statement, or <c>null</c> when there is none. A title in quotes is read without
-	/// them, with its escapes read. An empty title draws no title, as when there is none.
+	/// them, with its escapes read except in ABNF. An empty title draws no title, as when there is none.
 	/// </summary>
 	public string? DiagramTitle { get; set; }
 
@@ -30,6 +30,12 @@ public enum RailroadNotation
 
 	/// <summary><c>railroad-ebnf-beta</c>: Extended Backus–Naur Form, ISO 14977 and W3C style.</summary>
 	Ebnf,
+
+	/// <summary><c>railroad-abnf-beta</c>: Augmented Backus–Naur Form, RFC 5234, with <c>;</c> ending each rule.</summary>
+	Abnf,
+
+	/// <summary><c>railroad-peg-beta</c>: a parsing expression grammar, with <c>&lt;-</c> and <c>;</c>.</summary>
+	Peg,
 }
 
 /// <summary>A rule: its name and the expression it defines.</summary>
@@ -65,7 +71,7 @@ public sealed class RailroadNonterminal : RailroadExpression
 	public required string Name { get; set; }
 }
 
-/// <summary>A special sequence, such as EBNF's <c>? any character ?</c>.</summary>
+/// <summary>A special sequence, such as EBNF's <c>? any character ?</c>, or PEG's <c>.</c>, whose text is <c>.</c>.</summary>
 public sealed class RailroadSpecial : RailroadExpression
 {
 	/// <summary>The text between the delimiters, trimmed in EBNF.</summary>
@@ -90,13 +96,22 @@ public sealed class RailroadOptional : RailroadExpression
 	public required RailroadExpression Element { get; set; }
 }
 
-/// <summary>An expression repeated <see cref="Min"/> times or more, without an upper bound.</summary>
+/// <summary>An expression repeated <see cref="Min"/> times or more, and at most <see cref="Max"/> times when it has one.</summary>
 public sealed class RailroadRepetition : RailroadExpression
 {
 	public required RailroadExpression Element { get; set; }
 
-	/// <summary>0 for zero or more, as <c>zeroOrMore</c>, <c>{ }</c> and <c>*</c> give, and 1 for one or more.</summary>
+	/// <summary>
+	/// 0 for zero or more, as <c>zeroOrMore</c>, <c>{ }</c> and <c>*</c> give, and 1 for one or more. ABNF's
+	/// <c>n*m</c> and <c>n</c> give any count, and a count past <see cref="int.MaxValue"/> is read as it.
+	/// </summary>
 	public int Min { get; set; }
+
+	/// <summary>
+	/// The most times, or <c>null</c> for no upper bound. Only ABNF writes one, and it reads <c>0*1</c> and <c>*1</c>
+	/// as an optional expression, not a repetition.
+	/// </summary>
+	public int? Max { get; set; }
 }
 
 /// <summary>
@@ -109,4 +124,17 @@ public sealed class RailroadExclusion : RailroadExpression
 	public required RailroadExpression Element { get; set; }
 
 	public required RailroadExpression Except { get; set; }
+}
+
+/// <summary>
+/// PEG's lookahead <c>&amp;e</c> or <c>!e</c>, <c>PegPrefix</c>: <see cref="Element"/> must match, or must not, and is
+/// not taken. <c>pegParser.ts</c> gives the db a special node whose text is the operator and a label of the element,
+/// and the other notations have no way to write it.
+/// </summary>
+public sealed class RailroadLookahead : RailroadExpression
+{
+	/// <summary><c>true</c> for <c>!</c>, which must not match, and <c>false</c> for <c>&amp;</c>.</summary>
+	public bool Negative { get; set; }
+
+	public required RailroadExpression Element { get; set; }
 }

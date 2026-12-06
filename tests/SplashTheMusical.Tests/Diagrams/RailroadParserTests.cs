@@ -4,8 +4,9 @@ using SplashTheMusical.Diagrams.Railroad;
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// The grammars <c>railroad.langium</c> and <c>railroad-ebnf.langium</c> and the transforms of <c>railroadParser.ts</c>
-/// and <c>ebnfParser.ts</c> of mermaid 12.3.0.
+/// The grammars <c>railroad.langium</c>, <c>railroad-ebnf.langium</c>, <c>railroad-abnf.langium</c> and
+/// <c>railroad-peg.langium</c> and the transforms of <c>railroadParser.ts</c>, <c>ebnfParser.ts</c>,
+/// <c>abnfParser.ts</c> and <c>pegParser.ts</c> of mermaid 12.3.0.
 /// </summary>
 public class RailroadParserTests
 {
@@ -27,6 +28,14 @@ public class RailroadParserTests
 	[Arguments("railroad-ebnf-beta\nr = a?? ;")]
 	[Arguments("railroad-ebnf-beta\ntitles = \"x\" ;")]
 	[Arguments("railroad-ebnf-beta\nr = accDescr , { a } ;")]
+	[Arguments("railroad-abnf-beta")]
+	[Arguments("railroad-abnf-beta\nr = a ; a comment\n/ b\n;")]
+	[Arguments("railroad-abnf-beta\nr = a /*b ;")]
+	[Arguments("railroad-abnf-beta\nr = 2 a %x30-39.41 \"x\ny\" ;")]
+	[Arguments("railroad-abnf-beta\nr=a;")]
+	[Arguments("railroad-peg-beta")]
+	[Arguments("railroad-peg-beta\n_r-1<-a/b c;# comment\ns<-'a\\'b'(c/d)+.;")]
+	[Arguments("railroad-peg-beta\nr <- !(&a) &. !a? ;")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Verify(Mermaid.Default.TryParse(source, out _, out _));
 
@@ -52,6 +61,22 @@ public class RailroadParserTests
 	[Arguments("railroad-ebnf-beta\nr : a ;")]
 	[Arguments("railroad-ebnf-beta\nr = title ;")]
 	[Arguments("railroad-ebnf-beta\nr = terminal(a) - ;")]
+	[Arguments("railroad-abnf-beta\nr = b ; comment\nnext = \"x\" ;")]
+	[Arguments("railroad-abnf-beta\nr = a ; ")]
+	[Arguments("railroad-abnf-beta\nmy_rule = a ;")]
+	[Arguments("railroad-abnf-beta\nr = 'a' ;")]
+	[Arguments("railroad-abnf-beta\nr = %x30-z ;")]
+	[Arguments("railroad-abnf-beta\nr = a /* b */ ;")]
+	[Arguments("railroad-abnf-beta\nr ::= a ;")]
+	[Arguments("railroad-abnf-beta\nr = 3 ;")]
+	[Arguments("railroad-abnf-beta\nr = ( a ;")]
+	[Arguments("RAILROAD-ABNF-BETA\nr = a ;")]
+	[Arguments("railroad-peg-beta\nr <- a** ;")]
+	[Arguments("railroad-peg-beta\nr <- !!a ;")]
+	[Arguments("railroad-peg-beta\nr <- a /* b */ ;")]
+	[Arguments("railroad-peg-beta\nr = a ;")]
+	[Arguments("railroad-peg-beta\nr <- a")]
+	[Arguments("railroad-peg-beta\nr <- < a ;")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Verify(!Mermaid.Default.TryParse(source, out _, out _));
 
@@ -105,6 +130,85 @@ public class RailroadParserTests
 		second.Elements[4].Should().BeOfType<RailroadOptional>();
 		Verify(() => ((RailroadRepetition)second.Elements[5]).Min == 0);
 		Verify(() => ((RailroadRepetition)second.Elements[6]).Min == 1);
+	}
+
+	[Test]
+	public void ReadsAbnf()
+	{
+		var document = Parse("railroad-abnf-beta\ntitle \"a\\tb\"\nr = a \"x\\\" / ( b / c ) [ d e ] %d65.66 ;\n");
+
+		Verify(() => document.Notation == RailroadNotation.Abnf);
+		Verify(() => document.DiagramType == "railroadAbnf");
+		Verify(() => document.DiagramTitle == "a\\tb");
+		var choice = document.Rules.Single().Definition.Should().BeOfType<RailroadChoice>().Subject;
+		var first = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Subject;
+		Verify(() => ((RailroadNonterminal)first.Elements[0]).Name == "a");
+		Verify(() => ((RailroadTerminal)first.Elements[1]).Value == "x\\");
+		var second = choice.Alternatives[1].Should().BeOfType<RailroadSequence>().Subject;
+		second.Elements[0].Should().BeOfType<RailroadChoice>();
+		second.Elements[1].Should().BeOfType<RailroadOptional>().Which.Element.Should().BeOfType<RailroadSequence>();
+		Verify(() => ((RailroadTerminal)second.Elements[2]).Value == "%d65.66");
+	}
+
+	[Test]
+	[Arguments("*", 0, null)]
+	[Arguments("1*", 1, null)]
+	[Arguments("007*010", 7, 10)]
+	[Arguments("*3", 0, 3)]
+	[Arguments("5*3", 5, 3)]
+	[Arguments("0", 0, 0)]
+	[Arguments("1", 1, 1)]
+	[Arguments("99999999999*", int.MaxValue, null)]
+	public void ReadsAbnfCounts(string repeat, int min, int? max)
+	{
+		var repetition = Parse($"railroad-abnf-beta\nr = {repeat}a ;\n").Rules[0].Definition.Should().BeOfType<RailroadRepetition>().Subject;
+
+		Verify(() => repetition.Min == min);
+		Verify(() => repetition.Max == max);
+	}
+
+	[Test]
+	[Arguments("0*1")]
+	[Arguments("*1")]
+	[Arguments("00*001")]
+	public void ReadsAbnfZeroToOneAsOptional(string repeat) =>
+		Parse($"railroad-abnf-beta\nr = {repeat}a ;\n").Rules[0].Definition.Should().BeOfType<RailroadOptional>();
+
+	[Test]
+	public void ReadsPeg()
+	{
+		var document = Parse("railroad-peg-beta\ntitle 'a\\tb'\nr <- !a &\"b\\\"c\"? . (d / e)* f+ / g ;\n");
+
+		Verify(() => document.Notation == RailroadNotation.Peg);
+		Verify(() => document.DiagramType == "railroadPeg");
+		Verify(() => document.DiagramTitle == "a\tb");
+		var choice = document.Rules.Single().Definition.Should().BeOfType<RailroadChoice>().Subject;
+		var sequence = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Subject;
+		var not = sequence.Elements[0].Should().BeOfType<RailroadLookahead>().Subject;
+		Verify(() => not.Negative && ((RailroadNonterminal)not.Element).Name == "a");
+		var and = sequence.Elements[1].Should().BeOfType<RailroadLookahead>().Subject;
+		Verify(() => !and.Negative);
+		Verify(() => ((RailroadTerminal)((RailroadOptional)and.Element).Element).Value == "b\"c");
+		Verify(() => ((RailroadSpecial)sequence.Elements[2]).Text == ".");
+		var repeated = sequence.Elements[3].Should().BeOfType<RailroadRepetition>().Subject;
+		Verify(() => repeated.Min == 0 && repeated.Max == null);
+		repeated.Element.Should().BeOfType<RailroadChoice>();
+		Verify(() => ((RailroadRepetition)sequence.Elements[4]).Min == 1);
+	}
+
+	[Test]
+	[Arguments("&\"a\"", "&\"a\"")]
+	[Arguments("!a", "!a")]
+	[Arguments("&.", "&.")]
+	[Arguments("!(&a)", "!&a")]
+	[Arguments("&(a b)", "&(...)")]
+	[Arguments("!a*", "!(...)")]
+	[Arguments("&(a)", "&a")]
+	public void LabelsALookaheadAsPegParserDoes(string expression, string text)
+	{
+		var lookahead = Parse($"railroad-peg-beta\nr <- {expression} ;\n").Rules[0].Definition.Should().BeOfType<RailroadLookahead>().Subject;
+
+		Verify(() => RailroadText.LookaheadText(lookahead) == text);
 	}
 
 	[Test]

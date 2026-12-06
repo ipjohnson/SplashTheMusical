@@ -7,8 +7,12 @@ import { AnimationController, readAnimationMetadata, stepCaption, stepAt } from 
 const flowSvg = fs.readFileSync(new URL('../../site/public/animation/flowchart-steps.svg', import.meta.url), 'utf8')
 const flow = JSON.parse(/<metadata class="stm-animation">([^<]*)<\/metadata>/.exec(flowSvg)[1])
 
-// A CSS animation as the Web Animations API gives it, one cycle long with the delay STM writes without Autoplay, so
-// the currentTime of 0 is the final state. Its clock is Date.now, which the tests mock with setTimeout.
+// The example's metadata as STM writes it with Autoplay off and loop: false, with no intro.
+const still = { ...flow, autoplay: false, loop: false, intro: 0 }
+
+// A CSS animation as the Web Animations API gives it, one cycle long. Without Autoplay it has the delay STM writes, so
+// the currentTime of 0 is the final state. With it, the delay is 0 and it runs from the start. Its clock is Date.now,
+// which the tests mock with setTimeout.
 class StubAnimation extends EventTarget {
 	#held
 	#at = 0
@@ -16,16 +20,22 @@ class StubAnimation extends EventTarget {
 	playState = 'paused'
 	plays = 0
 
-	constructor(animationName, seconds) {
+	constructor(animationName, seconds, autoplay = false) {
 		super()
 		this.animationName = animationName
-		this.delay = -seconds * 1000
-		this.effect = { getTiming: () => ({ delay: this.delay, duration: seconds * 1000 }) }
+		this.duration = seconds * 1000
+		this.delay = autoplay ? 0 : -seconds * 1000
+		this.effect = { getTiming: () => ({ delay: this.delay, duration: this.duration }) }
 		this.#held = 0
+		if (autoplay) {
+			this.#at = Date.now()
+			this.playState = 'running'
+			this.#schedule()
+		}
 	}
 
 	get end() {
-		return 0
+		return this.delay + this.duration
 	}
 
 	get currentTime() {
@@ -72,7 +82,10 @@ class StubAnimation extends EventTarget {
 }
 
 function stubSvg(metadata, { id = 'diagram', count = 3 } = {}) {
-	const animations = Array.from({ length: count }, (_, i) => new StubAnimation(`${id}-stm-anim-${i}`, metadata?.duration ?? 1))
+	const animations = Array.from(
+		{ length: count },
+		(_, i) => new StubAnimation(`${id}-stm-anim-${i}`, metadata?.duration ?? 1, metadata?.autoplay === true),
+	)
 	// mermaid's own edge animation, which the controller leaves alone.
 	const dash = new StubAnimation('dash', 1)
 	dash.playState = 'running'
@@ -121,7 +134,7 @@ test('the committed example carries the fixture steps', () => {
 	const fixture = JSON.parse(
 		fs.readFileSync(new URL('../../tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.steps.json', import.meta.url), 'utf8'),
 	)
-	assert.deepEqual(readAnimationMetadata(stubSvg(flow)).steps, fixture)
+	assert.deepEqual(readAnimationMetadata(stubSvg(still)).steps, fixture)
 })
 
 test('captions name the ends and the label', () => {
@@ -141,7 +154,7 @@ test('a step end belongs to its step', () => {
 })
 
 test('it starts paused at the final state', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	assert.equal(controller.playing, false)
 	assert.equal(controller.step, 6)
@@ -153,7 +166,7 @@ test('it starts paused at the final state', () => {
 })
 
 test('seek lands on step ends', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	const events = recorder(controller)
 	for (const [index, end] of ends.entries()) {
@@ -173,7 +186,7 @@ test('seek lands on step ends', () => {
 })
 
 test('next and previous walk the step ends and stop at the ends', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	assert.equal(controller.state.canGoNext, false)
 	assert.equal(controller.nextStep(), false)
@@ -196,7 +209,7 @@ test('next and previous walk the step ends and stop at the ends', () => {
 })
 
 test('play runs from the start, moves the step on and stops at the end without loop', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	const steps = []
 	controller.addEventListener('stepchange', event => steps.push(event.detail.step))
@@ -218,7 +231,7 @@ test('play runs from the start, moves the step on and stops at the end without l
 })
 
 test('pause stops where the cycle is, and play goes on from there', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	controller.play()
 	advance(1000)
@@ -236,7 +249,7 @@ test('pause stops where the cycle is, and play goes on from there', () => {
 })
 
 test('play from a step end moves on to the next step at once', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	controller.goToStep(5)
 	assert.equal(controller.step, 5)
@@ -249,7 +262,7 @@ test('play from a step end moves on to the next step at once', () => {
 })
 
 test('next and previous pause a playing diagram on a step end', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	controller.play()
 	advance(1000)
@@ -261,7 +274,7 @@ test('next and previous pause a playing diagram on a step end', () => {
 })
 
 test('a loop repeats only after Play, after its hold', () => {
-	const looped = { ...flow, loop: true, hold: 0.8 }
+	const looped = { ...still, loop: true, hold: 0.8 }
 	const svg = stubSvg(looped)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	advance(60_000)
@@ -287,7 +300,7 @@ test('a loop repeats only after Play, after its hold', () => {
 })
 
 test('pausing during the hold stops the loop at the final state', () => {
-	const svg = stubSvg({ ...flow, loop: true, hold: 2 })
+	const svg = stubSvg({ ...still, loop: true, hold: 2 })
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	controller.play()
 	advance(7000)
@@ -297,8 +310,91 @@ test('pausing during the hold stops the loop at the final state', () => {
 	assert.ok(svg.animations.every(a => a.plays === 1))
 })
 
-test('with reduced motion, play jumps from step end to step end and nothing moves', () => {
+test('the committed example plays on load, loops by default and has an intro', () => {
+	const metadata = readAnimationMetadata(stubSvg(flow))
+	assert.equal(metadata.autoplay, true)
+	assert.equal(metadata.loop, true)
+	assert.equal(metadata.intro, 0.8)
+	const older = readAnimationMetadata({ querySelector: () => ({ textContent: JSON.stringify({ ...flow, autoplay: undefined, intro: 9 }) }) })
+	assert.equal(older.autoplay, false)
+	assert.equal(older.intro, 0, 'an intro outside the cycle is none')
+})
+
+test('autoplay plays from the start on attach, and a loop repeats from the intro after its hold', () => {
 	const svg = stubSvg(flow)
+	const controller = AnimationController.attach(svg, { reducedMotion: false })
+	assert.equal(controller.playing, true)
+	assert.equal(controller.step, 0)
+	assert.equal(controller.state.caption, 'Step 1 of 7: Browser')
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 0))
+	assert.deepEqual(svg.animations.map(a => a.playState), ['running', 'running', 'running'])
+	const steps = []
+	controller.addEventListener('stepchange', event => steps.push(event.detail.step))
+	advance(6000)
+	assert.equal(controller.playing, true, 'it holds the final state while it loops')
+	assert.equal(controller.step, 6)
+	assert.deepEqual(steps, [1, 2, 3, 4, 5, 6])
+	advance(799)
+	assert.equal(controller.step, 6)
+	advance(1)
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 0.8), 'the repeat starts at the end of the intro, without a fade')
+	assert.equal(controller.step, 0)
+	advance(100)
+	assert.equal(controller.step, 1, 'the intro step does not play again')
+	advance(5100 + 800)
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 0.8))
+	assert.deepEqual(steps, [1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0])
+})
+
+test('Pause, Previous and Next work on a diagram that plays on load', () => {
+	const svg = stubSvg(flow)
+	const controller = AnimationController.attach(svg, { reducedMotion: false })
+	advance(1000)
+	controller.pause()
+	assert.equal(controller.playing, false)
+	assert.equal(controller.step, 1)
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 1))
+	assert.equal(controller.previousStep(), true)
+	assert.equal(controller.time, 0.8)
+	assert.equal(controller.nextStep(), true)
+	assert.equal(controller.time, 1.6)
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 1.6))
+	controller.play()
+	assert.equal(controller.nextStep(), true)
+	assert.equal(controller.playing, false)
+	assert.equal(controller.time, 2.4)
+	advance(10_000)
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 2.4))
+})
+
+test('the autoplay option overrides the metadata', () => {
+	const paused = AnimationController.attach(stubSvg(flow), { reducedMotion: false, autoplay: false })
+	assert.equal(paused.playing, false)
+	assert.equal(paused.time, 6)
+	const playing = AnimationController.attach(stubSvg(still), { reducedMotion: false, autoplay: true })
+	assert.equal(playing.playing, true)
+	assert.equal(playing.step, 0)
+})
+
+test('with reduced motion, autoplay steps from step end to step end and loops from the intro', () => {
+	const svg = stubSvg(flow)
+	const controller = AnimationController.attach(svg, { reducedMotion: true })
+	assert.equal(controller.playing, true)
+	assert.equal(controller.time, 0.8)
+	assert.deepEqual(cycleTimes(svg), atTime(svg, 0.8))
+	advance(800 * 6)
+	assert.equal(controller.step, 6)
+	advance(1200 + 799)
+	assert.equal(controller.step, 6, 'the last step stays for its duration and the hold')
+	assert.equal(controller.playing, true)
+	advance(1)
+	assert.equal(controller.step, 1, 'the loop starts again after the intro')
+	assert.equal(controller.time, 1.6)
+	assert.ok(svg.animations.every(a => a.playState === 'paused' || a.plays === 0))
+})
+
+test('with reduced motion, play jumps from step end to step end and nothing moves', () => {
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: true })
 	const steps = []
 	controller.addEventListener('stepchange', event => steps.push(event.detail.step))
@@ -319,7 +415,7 @@ test('with reduced motion, play jumps from step end to step end and nothing move
 })
 
 test('with reduced motion, play goes on from the step it is paused on, and steps stay still', () => {
-	const svg = stubSvg({ ...flow, loop: true, hold: 1 })
+	const svg = stubSvg({ ...still, loop: true, hold: 1 })
 	const controller = AnimationController.attach(svg, { reducedMotion: true })
 	controller.goToStep(2)
 	controller.play()
@@ -345,7 +441,7 @@ test('the reduced-motion media query decides the mode and a change pauses', () =
 		return media
 	}
 	try {
-		const svg = stubSvg(flow)
+		const svg = stubSvg(still)
 		const controller = AnimationController.attach(svg)
 		assert.equal(controller.reducedMotion, false)
 		controller.play()
@@ -365,7 +461,7 @@ test('the reduced-motion media query decides the mode and a change pauses', () =
 })
 
 test('subscribe gives each new state until it is removed', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	const states = []
 	const unsubscribe = controller.subscribe(state => states.push(state))
@@ -380,7 +476,7 @@ test('subscribe gives each new state until it is removed', () => {
 })
 
 test('destroy stops a playing diagram from moving its state on', () => {
-	const svg = stubSvg(flow)
+	const svg = stubSvg(still)
 	const controller = AnimationController.attach(svg, { reducedMotion: false })
 	const events = recorder(controller)
 	controller.play()

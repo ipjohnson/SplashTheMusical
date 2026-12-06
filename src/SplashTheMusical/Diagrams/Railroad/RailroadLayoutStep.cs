@@ -25,7 +25,8 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// </para>
 /// <para>
 /// An exception <c>a - b</c> is drawn as the sequence <c>ebnfParser.ts</c> gives the db: the element, the terminal
-/// <c>-</c> and the exception.
+/// <c>-</c> and the exception. A PEG lookahead is drawn as the special node <c>pegParser.ts</c> gives it, of
+/// <see cref="RailroadText.LookaheadText"/>.
 /// </para>
 /// </remarks>
 internal static class RailroadLayoutStep
@@ -203,6 +204,7 @@ internal static class RailroadLayoutStep
 			RailroadOptional optional => Optional(optional.Element),
 			RailroadRepetition repetition => Repetition(repetition.Element, repetition.Min),
 			RailroadExclusion exclusion => Sequence([exclusion.Element, new RailroadTerminal { Value = "-" }, exclusion.Except]),
+			RailroadLookahead lookahead => Expression(new RailroadSpecial { Text = RailroadText.LookaheadText(lookahead) }),
 			_ => throw new InvalidOperationException($"Unknown node type: {expression.GetType().Name}"),
 		};
 
