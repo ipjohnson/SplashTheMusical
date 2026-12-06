@@ -371,7 +371,17 @@ internal sealed partial class LayeredDocument
 			if (highlight && travel.Highlight is { } h)
 			{
 				output.Append("<path d=\"").Append(Escape(geometry.Outline)).Append("\" fill=\"none\" stroke=\"").Append(color[..7])
-					.Append("\" stroke-width=\"").Append(Number(h.Width)).Append("\" stroke-opacity=\"").Append(Number(h.Opacity * Alpha(color))).Append("\"/>");
+					.Append("\" stroke-width=\"").Append(Number(h.Width)).Append("\" stroke-opacity=\"").Append(Number(h.Opacity * Alpha(color)))
+					.Append("\" stroke-linecap=\"round\"");
+
+				// The stylesheet output draws the highlight up to the dot until the travel ends.
+				if (progress < 1)
+				{
+					var total = sampler.TotalLength;
+					output.Append(" stroke-dasharray=\"").Append(Number(progress * total)).Append(',').Append(Number(total)).Append('"');
+				}
+
+				output.Append("/>");
 			}
 
 			if (dot && travel.Dot is { } d && sampler.PointAtLength(progress * sampler.TotalLength) is { } point)
