@@ -36,27 +36,35 @@ public class AllocationsTests
 	}
 
 	[Test]
-	public void MeasuresMoreAfterACollectionForACallThatRebuildsAWeakCache()
+	public void MeasuresMoreAfterACollectionForACallThatRebuildsACacheACollectionDrops()
 	{
-		var cache = new WeakReference<byte[]>(null!);
+		var cache = new CollectedCache();
 
-		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => GC.KeepAlive(Cached(cache)));
+		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => GC.KeepAlive(cache.Get()));
 
 		Verify(() => steady == 0);
 		Verify(() => afterCollection > 1000);
 	}
 
-	[MethodImpl(MethodImplOptions.NoInlining)]
-	private static byte[] Cached(WeakReference<byte[]> cache)
+	// A weak reference's target can outlive a gen0 collection: one that another test's thread starts while a call holds
+	// the target promotes it. This cache drops its value at every gen0 collection instead.
+	private sealed class CollectedCache
 	{
-		if (cache.TryGetTarget(out var kept))
-		{
-			return kept;
-		}
+		private int _collections = -1;
+		private byte[]? _kept;
 
-		var made = new byte[1000];
-		cache.SetTarget(made);
-		return made;
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		public byte[] Get()
+		{
+			var collections = GC.CollectionCount(0);
+			if (_kept is null || collections != _collections)
+			{
+				_collections = collections;
+				_kept = new byte[1000];
+			}
+
+			return _kept;
+		}
 	}
 
 	// NoInlining and the static sink keep the JIT from allocating the objects on the stack.
