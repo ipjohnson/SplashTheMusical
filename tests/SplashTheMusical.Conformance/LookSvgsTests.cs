@@ -63,11 +63,12 @@ public class LookSvgsTests
 			var svg = Stylesheet.RenderSvg(source, options);
 			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
 
-			// A treemap and a timeline paint the colour scale and a venn diagram its sets with venn1 to venn8, which the
-			// base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour scale
-			// for its columns and outlines its cards with nodeBorder, which the base theme takes from the primary border
+			// A treemap, a radar chart and a timeline paint the colour scale and a venn diagram its sets with venn1 to venn8,
+			// which the base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour
+			// scale for its columns and outlines its cards with nodeBorder, which the base theme takes from the primary border
 			// colour.
-			var colour = name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/timeline", StringComparison.Ordinal)
+			var colour = name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/radar", StringComparison.Ordinal)
+				|| name.EndsWith("/timeline", StringComparison.Ordinal)
 				? Stylesheet.ResolveStyles("treemap", options).Config.ThemeVariables!["cScale0"]!.String
 				: name.EndsWith("/venn", StringComparison.Ordinal)
 					? Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["venn1"]!.String

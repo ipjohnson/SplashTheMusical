@@ -241,6 +241,8 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		else if (document is RadarDocument radar)
 		{
 			RadarFacts.Add(facts, radar, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = RadarFacts.Boxes(boxes, radar, new RadarModule().Layout(radar, context), config, TextMeasurer.Default);
 		}
 		else
 		{
