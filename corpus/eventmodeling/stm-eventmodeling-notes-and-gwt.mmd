@@ -1,0 +1,15 @@
+eventmodeling
+entity Cart.Item
+tf 01 cmd AddItem
+tf 02 evt ItemAdded
+note 02 `md` {
+# Added
+}
+gwt 02
+  given
+    cmd AddItem
+  when
+    evt ItemAdded
+  then
+    evt ItemAdded
+gwt 01 given ui A then cmd B
