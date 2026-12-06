@@ -5,8 +5,9 @@ using SplashTheMusical.Diagrams.Railroad;
 namespace SplashTheMusical.Tests.Generation;
 
 /// <summary>
-/// <see cref="RailroadGenerator"/> reaches both notations, every statement, every expression type in each notation,
-/// both repetitions, nested sequences and choices, empty strings and names that start with a keyword.
+/// <see cref="RailroadGenerator"/> reaches every notation, every statement, every expression type each notation writes,
+/// both open repetitions, ABNF's counted ones, both lookaheads, nested sequences, choices, repetitions and lookaheads,
+/// empty strings and names that start with a keyword.
 /// </summary>
 public class RailroadGeneratorTests
 {
@@ -49,22 +50,24 @@ public class RailroadGeneratorTests
 			threads: 1);
 
 		seen.Should().Contain([
-			"Railroad", "Ebnf", "no title", "empty title", "title", "accTitle", "accDescr", "accDescr block", "no rules", "rules",
-			"keyword prefix", "empty string", "escaped string",
+			"Railroad", "Ebnf", "Abnf", "Peg", "no title", "empty title", "title", "accTitle", "accDescr", "accDescr block",
+			"no rules", "rules", "keyword prefix", "empty string", "escaped string",
 		]);
-		foreach (var notation in new[] { "Railroad", "Ebnf" })
+		foreach (var notation in new[] { "Railroad", "Ebnf", "Abnf", "Peg" })
 		{
 			seen.Should().Contain([
-				$"{notation} RailroadTerminal", $"{notation} RailroadNonterminal", $"{notation} RailroadSpecial",
+				$"{notation} RailroadTerminal", $"{notation} RailroadNonterminal",
 				$"{notation} RailroadSequence", $"{notation} RailroadChoice", $"{notation} RailroadOptional",
 				$"{notation} zero or more", $"{notation} one or more",
 				$"{notation} RailroadSequence in RailroadSequence", $"{notation} RailroadChoice in RailroadChoice",
-				$"{notation} RailroadChoice in RailroadSequence",
+				$"{notation} RailroadChoice in RailroadSequence", $"{notation} RailroadRepetition in RailroadRepetition",
 			]);
 		}
 
-		seen.Should().Contain("Ebnf RailroadExclusion");
-		seen.Should().NotContain("Railroad RailroadExclusion");
+		seen.Should().Contain(["Railroad RailroadSpecial", "Ebnf RailroadSpecial", "Peg RailroadSpecial", "Ebnf RailroadExclusion"]);
+		seen.Should().Contain(["Abnf bounded", "Abnf exactly", "Abnf zero times", "Peg RailroadLookahead", "Peg negative lookahead", "Peg RailroadLookahead in RailroadLookahead"]);
+		seen.Should().NotContain(["Railroad RailroadExclusion", "Abnf RailroadExclusion", "Peg RailroadExclusion", "Abnf RailroadSpecial"]);
+		seen.Should().NotContain(["Railroad RailroadLookahead", "Ebnf RailroadLookahead", "Abnf RailroadLookahead"]);
 	}
 
 	private static void Walk(RailroadExpression expression, RailroadExpression? parent, RailroadNotation notation, List<string> parts)
@@ -100,8 +103,24 @@ public class RailroadGeneratorTests
 				Walk(optional.Element, expression, notation, parts);
 				break;
 			case RailroadRepetition repetition:
-				parts.Add($"{notation} {(repetition.Min == 0 ? "zero or more" : "one or more")}");
+				parts.Add(repetition switch
+				{
+					{ Max: null, Min: 0 } => $"{notation} zero or more",
+					{ Max: null, Min: 1 } => $"{notation} one or more",
+					{ Max: null } => $"{notation} n or more",
+					{ Max: 0 } => $"{notation} zero times",
+					_ when repetition.Max == repetition.Min => $"{notation} exactly",
+					_ => $"{notation} bounded",
+				});
 				Walk(repetition.Element, expression, notation, parts);
+				break;
+			case RailroadLookahead lookahead:
+				if (lookahead.Negative)
+				{
+					parts.Add($"{notation} negative lookahead");
+				}
+
+				Walk(lookahead.Element, expression, notation, parts);
 				break;
 			case RailroadExclusion exclusion:
 				Walk(exclusion.Element, expression, notation, parts);
