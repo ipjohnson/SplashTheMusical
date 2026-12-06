@@ -1,0 +1,137 @@
+// Upstream: packages/mermaid/src/diagrams/ishikawa/ishikawaRenderer.ts
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Diagrams.Ishikawa;
+
+/// <summary>
+/// Writes an <see cref="IshikawaLayout"/> as <c>draw</c> builds its DOM: the <c>g.ishikawa</c> with the arrowhead's
+/// marker, the spine, the head and a <c>g.ishikawa-pair</c> per two causes, with every branch and bone starting at the
+/// arrowhead.
+/// </summary>
+/// <remarks>
+/// The styles give some texts their <c>dominant-baseline</c>, which STM writes as the attribute, because the writer's
+/// stylesheet has no such property. A diagram without a root draws nothing, as <c>draw</c> returns before it.
+/// </remarks>
+internal static class IshikawaRenderer
+{
+	public static void Render(IshikawaLayout layout, SvgWriter svg)
+	{
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(svg);
+		if (layout.Drawing is not { } drawing)
+		{
+			return;
+		}
+
+		var markerUrl = "url(#" + drawing.MarkerId + ")";
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "ishikawa");
+		svg.StartElement("defs");
+		svg.StartElement("marker");
+		svg.WriteAttribute("id", drawing.MarkerId);
+		svg.WriteAttribute("viewBox", "0 0 10 10");
+		svg.WriteAttribute("refX", 0);
+		svg.WriteAttribute("refY", 5);
+		svg.WriteAttribute("markerWidth", 6);
+		svg.WriteAttribute("markerHeight", 6);
+		svg.WriteAttribute("orient", "auto");
+		svg.StartElement("path");
+		svg.WriteAttribute("d", "M 10 0 L 0 5 L 10 10 Z");
+		svg.WriteAttribute("class", "ishikawa-arrow");
+		svg.EndElement();
+		svg.EndElement();
+		svg.EndElement();
+
+		Line(svg, "ishikawa-spine", drawing.Spine, null);
+
+		var head = drawing.Head;
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "ishikawa-head-group");
+		svg.WriteAttribute("transform", $"translate(0,{head.Y})");
+		svg.StartElement("path");
+		svg.WriteAttribute("class", "ishikawa-head");
+		svg.WriteAttribute("d", $"M 0 {-head.Height / 2} L 0 {head.Height / 2} Q {head.Width * 2.4} 0 0 {-head.Height / 2} Z");
+		svg.EndElement();
+		Text(svg, head.Label, (head.LabelDx, head.LabelDy));
+		svg.EndElement();
+
+		foreach (var pair in drawing.Pairs)
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "ishikawa-pair");
+			foreach (var branch in pair.Branches)
+			{
+				Line(svg, "ishikawa-branch", branch.Line, markerUrl);
+				svg.StartElement("g");
+				svg.WriteAttribute("class", "ishikawa-label-group");
+				svg.StartElement("rect");
+				svg.WriteAttribute("class", "ishikawa-label-box");
+				svg.WriteAttribute("x", branch.LabelBox.X);
+				svg.WriteAttribute("y", branch.LabelBox.Y);
+				svg.WriteAttribute("width", branch.LabelBox.Width);
+				svg.WriteAttribute("height", branch.LabelBox.Height);
+				svg.EndElement();
+				Text(svg, branch.Label, null);
+				svg.EndElement();
+
+				foreach (var bone in branch.Bones)
+				{
+					svg.StartElement("g");
+					svg.WriteAttribute("class", "ishikawa-sub-group");
+					Line(svg, "ishikawa-sub-branch", bone.Line, markerUrl);
+					Text(svg, bone.Label, null);
+					svg.EndElement();
+				}
+			}
+
+			svg.EndElement();
+		}
+
+		svg.EndElement();
+	}
+
+	private static void Line(SvgWriter svg, string className, IshikawaLine line, string? markerUrl)
+	{
+		svg.StartElement("line");
+		svg.WriteAttribute("class", className);
+		svg.WriteAttribute("x1", line.X1);
+		svg.WriteAttribute("y1", line.Y1);
+		svg.WriteAttribute("x2", line.X2);
+		svg.WriteAttribute("y2", line.Y2);
+		if (markerUrl is not null)
+		{
+			svg.WriteAttribute("marker-start", markerUrl);
+		}
+
+		svg.EndElement();
+	}
+
+	private static void Text(SvgWriter svg, IshikawaText text, (double X, double Y)? translate)
+	{
+		svg.StartElement("text");
+		svg.WriteAttribute("class", text.ClassName);
+		svg.WriteAttribute("text-anchor", text.Anchor);
+		if (text.Baseline is { } baseline)
+		{
+			svg.WriteAttribute("dominant-baseline", baseline);
+		}
+
+		svg.WriteAttribute("x", text.X);
+		svg.WriteAttribute("y", text.Y);
+		if (translate is { } by)
+		{
+			svg.WriteAttribute("transform", $"translate({by.X},{by.Y})");
+		}
+
+		for (var i = 0; i < text.Lines.Count; i++)
+		{
+			svg.StartElement("tspan");
+			svg.WriteAttribute("x", text.X);
+			svg.WriteAttribute("dy", i == 0 ? 0 : text.LineHeight);
+			svg.WriteText(text.Lines[i]);
+			svg.EndElement();
+		}
+
+		svg.EndElement();
+	}
+}
