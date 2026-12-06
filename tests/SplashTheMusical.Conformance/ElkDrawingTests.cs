@@ -4,7 +4,7 @@ using System.Globalization;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Every flowchart, state, class, ER, requirement and usecase case with an ELK recording drawn through the ported output glue of
+/// Every flowchart, state, class, ER, requirement, agentflow and usecase case with an ELK recording drawn through the ported output glue of
 /// <c>render.ts</c>, <see cref="Diagrams.Flowchart.FlowchartElk.Draw"/>: from ELK's recorded result, which is the
 /// ceiling of the engine, and from the layered engine's result, as each type's module draws it. With
 /// <see cref="ElkDrawing.SvgFolderVariable"/> set it writes the SVGs for <c>raster.mjs</c>, and with
@@ -23,6 +23,7 @@ public class ElkDrawingTests
 		["class"] = 0.853,
 		["er"] = 0.878,
 		["requirement"] = 0.894,
+		["agentflow"] = 0.989,
 		["usecase"] = 1,
 	};
 
@@ -38,6 +39,7 @@ public class ElkDrawingTests
 		["class"] = 0.804,
 		["er"] = 0.820,
 		["requirement"] = 0.838,
+		["agentflow"] = 0.927,
 		["usecase"] = 0.741,
 	};
 
@@ -49,6 +51,7 @@ public class ElkDrawingTests
 		["class"] = 400,
 		["er"] = 350,
 		["requirement"] = 170,
+		["agentflow"] = 190,
 		["usecase"] = 110,
 	};
 
@@ -63,6 +66,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	[Arguments("usecase")]
 	public void EveryRecordingDrawsThroughTheGlue(string type)
 	{
@@ -80,6 +84,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	[Arguments("usecase")]
 	public void TheDrawingsReachTheL3Floor(string type)
 	{
@@ -95,6 +100,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	[Arguments("usecase")]
 	public void EveryRecordingDrawsWithTheEngine(string type)
 	{
@@ -112,6 +118,7 @@ public class ElkDrawingTests
 	[Arguments("class")]
 	[Arguments("er")]
 	[Arguments("requirement")]
+	[Arguments("agentflow")]
 	[Arguments("usecase")]
 	public void TheEngineDrawingsReachTheL3Floor(string type)
 	{

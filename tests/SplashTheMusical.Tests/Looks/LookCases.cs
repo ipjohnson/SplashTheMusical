@@ -85,6 +85,13 @@ public static class LookCases
 		+ "  union Frontend, Backend[\"Fullstack\"]\n    text REST\n  union Backend, DevOps\n  union Frontend, Backend, DevOps[\"All\"]\n"
 		+ "  style DevOps fill:#45b7d1\n";
 
+	/// <summary>An agentflow with a flow, a collapsed flow, labelled edges and every edge kind.</summary>
+	public const string Agentflow =
+		"agentflow-beta LR\n  flow review[\"Review\"]\n    check[\"Tests pass?\"]@{ shape: decision }\n    fix[\"Fix the build\"]@{ shape: task }\n  end\n"
+		+ "  flow later[\"Later\"]\n    notes[\"Notes\"]\n  end\n  later@{ view: collapsed }\n"
+		+ "  ship[\"Ship it\"]@{ shape: action }\n  logs[\"Build logs\"]@{ shape: refdoc }\n"
+		+ "  check -- yes --> ship\n  check -- no --> fix\n  fix --x check\n  fix -.- logs\n  ship --> later\n";
+
 	/// <summary>Two actors, a boundary of two use cases, a labelled association and an include.</summary>
 	public const string Usecase =
 		"usecase-beta\n  actor User\n  actor Admin@{ type: hollow }\n  systemBoundary shop[\"Shop\"]\n    Browse(\"Browse items\")\n    Pay(\"Pay\")\n  end\n"
@@ -100,6 +107,14 @@ public static class LookCases
 	/// <summary>A mindmap with every node shape, a grandchild and a class.</summary>
 	public const string Mindmap =
 		"mindmap\n  root((Plan))\n    Design\n      Sketch\n    [Build]\n    :::done\n    (Test)\n    {{Ship}}\n    )Ideas(\n    ))Risks((\n";
+
+	/// <summary>
+	/// Six causes with causes below them on both sides of the spine, a wrapped effect, a line break and an entity code.
+	/// </summary>
+	public const string Ishikawa =
+		"ishikawa-beta\n  Late #quot;release#quot; of the product\n  People\n    Too few reviewers\n      Hiring freeze\n  Process\n"
+		+ "    No release checklist\n  Tools\n    Flaky tests<br>in CI\n    Slow builds\n  Environment\n    Holiday season\n"
+		+ "  Materials\n  Measurement\n    No burndown\n";
 
 	/// <summary>Two sections with a title, a task before the first section, a shared task, every face and a long legend name.</summary>
 	public const string Journey =
@@ -119,6 +134,11 @@ public static class LookCases
 		+ "evolve Kettle 0.62\nannotations [0.05, 0.95]\nannotation 1,[0.48, 0.70] \"Standardise\"\nannotation 2,[0.20, 0.40] \"Outsource power\"\n"
 		+ "note \"Kettles evolve faster\" [0.30, 0.49]\naccelerator \"Cloud\" [0.20, 0.15]\ndeaccelerator \"Habit\" [0.65, 0.15]\n";
 
+	/// <summary>A timeline with a title, two sections, wrapped period and event text, and stacked events.</summary>
+	public const string Timeline =
+		"timeline\n  title Product history\n  section Early days\n    2019 : First release : Plugin system for third party extensions\n    2020 : Cloud sync\n"
+		+ "  section Growth\n    2021 : Mobile apps\n         : Offline mode\n    2022 a year of many changes : Teams\n";
+
 	/// <summary>Each case by a name, the state diagrams also with <see cref="Dagre"/>.</summary>
 	public static readonly (string Name, string Source)[] All =
 	[
@@ -131,6 +151,7 @@ public static class LookCases
 		("class", Class),
 		("er", Er),
 		("requirement", Requirement),
+		("agentflow", Agentflow),
 		("block", Block),
 		("c4", C4),
 		("sankey", Sankey),
@@ -144,5 +165,7 @@ public static class LookCases
 		("kanban", Kanban),
 		("journey", Journey),
 		("wardley", Wardley),
+		("timeline", Timeline),
+		("ishikawa", Ishikawa),
 	];
 }

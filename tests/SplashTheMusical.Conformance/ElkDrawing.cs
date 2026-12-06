@@ -1,5 +1,6 @@
 using System.Text;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -127,6 +128,7 @@ internal static class ElkDrawing
 				new RecordedModule<ClassDocument, ClassLayout>(new ClassModule(), (document, context) => ClassLayoutStep.Run(document, context, recording.Result)),
 				new RecordedModule<ErDocument, ErLayout>(new ErModule(), (document, context) => ErLayoutStep.Run(document, context, recording.Result)),
 				new RecordedModule<RequirementDocument, RequirementLayout>(new RequirementModule(), (document, context) => RequirementLayoutStep.Run(document, context, recording.Result)),
+				new RecordedModule<AgentflowDocument, AgentflowLayout>(new AgentflowModule(), (document, context) => AgentflowLayoutStep.Run(document, context, recording.Result)),
 				new RecordedModule<UsecaseDocument, UsecaseLayout>(new UsecaseModule(), (document, context) => UsecaseLayoutStep.Run(document, context, recording.Result)),
 			]);
 	}
@@ -135,7 +137,7 @@ internal static class ElkDrawing
 	/// Draws every case of <paramref name="type"/> with an ELK recording, in ordinal order: from the recorded result, or
 	/// with <paramref name="engine"/> as the type's module draws it, through the layered engine.
 	/// </summary>
-	/// <param name="type">The corpus folder: <c>flowchart</c>, <c>state</c>, <c>class</c>, <c>er</c>, <c>requirement</c> or <c>usecase</c>.</param>
+	/// <param name="type">The corpus folder: <c>flowchart</c>, <c>state</c>, <c>class</c>, <c>er</c>, <c>requirement</c>, <c>agentflow</c> or <c>usecase</c>.</param>
 	public static List<ElkDrawingOutcome> Run(string corpus, IReadOnlyList<ElkInputOutcome> inputs, string type = "flowchart", bool engine = false)
 	{
 		var recording = new Recording();
