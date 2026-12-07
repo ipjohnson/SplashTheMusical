@@ -18,6 +18,13 @@ internal static class Ports
 	public static double Inset(LayeredGraphOptions options) => Math.Max(0, (2 * options.PortsSurrounding) - (options.SpacingBase / 10));
 
 	/// <summary>
+	/// The space between the ends on a side of a <see cref="LayeredGraphNode.CenterPorts"/> node: half the graph's
+	/// <see cref="LayeredGraphOptions.SpacingBase"/>. That is 20 at the root's base of 40, as layouts 1 to 20 of the probe
+	/// file <c>port-center.txt</c> show, and 12 in a container whose base is 24, as layouts 27 to 34 show.
+	/// </summary>
+	public static double Step(LayeredGraphOptions options) => options.SpacingBase / 2;
+
+	/// <summary>
 	/// Sets <see cref="Placement.Link.UpperOffset"/> and <see cref="Placement.Link.LowerOffset"/> of every link that ends
 	/// on a node, from the order <see cref="Placement.Vertices.Position"/> gives the layers. A link that ends on a dummy,
 	/// of an edge or of its centre label, keeps the offset 0 there, because the edge runs through the dummy's centre. A
@@ -195,7 +202,8 @@ internal static class Ports
 		var links = vertices.Links;
 		var sign = vertices.ModelOrder ? 1 : -1;
 		var across = vertices.Across[v];
-		if (side.Count == 1)
+		var center = vertices.Nodes[v].CenterPorts;
+		if (side.Count == 1 && !center)
 		{
 			Set(links[side[0]], upper, Math.Max(0, (vertices.PortInset - across) / 2));
 			return;
@@ -217,10 +225,44 @@ internal static class Ports
 			sorted[j + 1] = link;
 		}
 
+		if (center)
+		{
+			Center(vertices, sorted, side.Count, upper, across);
+			return;
+		}
+
 		var gap = (across - vertices.PortInset) / (side.Count + 1);
 		for (var i = 0; i < side.Count; i++)
 		{
 			Set(links[sorted[i]], upper, (vertices.PortInset / 2) + ((i + 1) * gap) - (across / 2));
+		}
+	}
+
+	/// <summary>
+	/// The <paramref name="count"/> ends of a <see cref="LayeredGraphNode.CenterPorts"/> node's side, in their order in
+	/// <paramref name="sorted"/>: <see cref="Step"/> apart round the side's centre when that fits inside the <see cref="Inset"/>, and otherwise
+	/// from half the inset to the side's length less half of it, evenly. In <c>port-center.txt</c> three ends on a side 58
+	/// long sit at 10, 29 and 48, as on <c>Start</c> of <c>usecase/e2e-usecase-nightly-check-05-association-markers</c>,
+	/// two sit at 19 and 39, and on a side shorter than the inset a lone end sits at half the inset.
+	/// </summary>
+	private static void Center(Placement.Vertices vertices, int[] sorted, int count, bool upper, double across)
+	{
+		var inset = vertices.PortInset;
+		var step = Step(vertices.Nodes[LayeredGraph.Root].Options!);
+		if ((count - 1) * step <= across - inset)
+		{
+			for (var i = 0; i < count; i++)
+			{
+				Set(vertices.Links[sorted[i]], upper, (i - ((count - 1) / 2.0)) * step);
+			}
+
+			return;
+		}
+
+		var gap = count > 1 ? (across - inset) / (count - 1) : 0;
+		for (var i = 0; i < count; i++)
+		{
+			Set(vertices.Links[sorted[i]], upper, (inset / 2) + (i * gap) - (across / 2));
 		}
 	}
 }

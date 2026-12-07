@@ -627,7 +627,7 @@ internal static class SeparateRuns
 	}
 
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
-	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer);
+	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer, node.CenterPorts);
 
 	/// <summary>The <paramref name="count"/> ports of a container's run from the <paramref name="first"/>th on.</summary>
 	private static IEnumerable<LayeredNode> Ports(int first, int count)

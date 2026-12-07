@@ -91,8 +91,9 @@ public class ElkEngineEntriesTests
 
 	/// <summary>
 	/// S5 on every graph of ER, requirement, agentflow and usecase, flat and nested. Agentflow and usecase are held at the
-	/// shares they reached, because most of their misses need <c>elk.portAlignment.default</c> or placement rules the
-	/// design does not have yet, as <see cref="PlacementFile"/> says.
+	/// shares they reached, because their misses need placement rules the design does not have yet, as
+	/// <see cref="PlacementFile"/> says. Usecase's is the share #428 reached with <c>elk.portAlignment.default</c>
+	/// <c>CENTER</c>.
 	/// </summary>
 	[Test]
 	public void PlacementOfErRequirementAgentflowAndUsecaseReachesItsShare()

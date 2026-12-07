@@ -10,7 +10,7 @@ usecase/docs-usecase-008	pass
 usecase/docs-usecase-009	pass
 usecase/docs-usecase-010	pass
 usecase/docs-usecase-011	pass
-usecase/docs-usecase-012	fail
+usecase/docs-usecase-012	pass
 usecase/docs-usecase-013	pass
 usecase/docs-usecase-014	pass
 usecase/docs-usecase-015	pass

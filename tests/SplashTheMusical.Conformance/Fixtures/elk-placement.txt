@@ -2,11 +2,10 @@
 # ElkEngineEntries scores them with ELK's layers and order given. ElkEngineEntriesTests.EveryPlacementDifferenceIsListed
 # fails when another case differs and when a listed case no longer does. A line without a leading '#' and without a
 # space is a case under the issue line above it.
-bug #428 elk.portAlignment.default CENTER, which the design leaves out of scope
-usecase/docs-usecase-012
-usecase/e2e-usecase-nightly-check-05-association-markers
-usecase/parser-usecase-019
 bug #428 placement the rules do not give yet
+# ELK runs User's edge-2 straight onto Logout's end at 197 and Admin's edge-3 straight onto Login's at 419. The engine
+# runs neither straight, because User and Admin join the container's run by several fixed ends.
+usecase/parser-usecase-019
 agentflow/parser-diagnostics-001
 bug #422 the balanced compaction leaves a dummy of an edge into a container's port between the port and its end, so the edge takes another track
 usecase/e2e-usecase-nightly-check-02-system-boundaries
