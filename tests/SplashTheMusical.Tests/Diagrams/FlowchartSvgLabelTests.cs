@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -19,8 +20,8 @@ public class FlowchartSvgLabelTests
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(label, FlowchartLabelType.Text), Trebuchet, 200, 0, background: true);
 
-		Verify(Math.Abs(box.Width - width) <= 0.001);
-		Verify(Math.Abs(box.Height - 20) <= 1e-9);
+		Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.001);
+		Math.Abs(box.Height - 20).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -28,10 +29,10 @@ public class FlowchartSvgLabelTests
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines("Start", FlowchartLabelType.Text), Trebuchet, 120, 120, background: false);
 
-		Verify(Math.Abs(box.Width - 120) <= 1e-9);
-		Verify(Math.Abs(box.Height - 16) <= 1e-9);
-		Verify(Math.Abs(box.X - -60) <= 1e-9);
-		Verify(Math.Abs(box.Y - 1) <= 1e-9);
+		Math.Abs(box.Width - 120).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(box.Height - 16).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(box.X - -60).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(box.Y - 1).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -39,8 +40,8 @@ public class FlowchartSvgLabelTests
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines("one<br>two", FlowchartLabelType.Text), Trebuchet, 200, 0, background: true);
 
-		Verify(box.Lines.Count == 2);
-		Verify(Math.Abs(box.Height - 35.4) <= 1e-9);
+		box.Lines.Should().HaveCount(2);
+		Math.Abs(box.Height - 35.4).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -53,7 +54,7 @@ public class FlowchartSvgLabelTests
 
 		var text = string.Concat(box.Lines.SelectMany(line => line.Select(run => run.Text)));
 
-		Verify(text == "A long stadiumlabel that wrapsinto many lineswithout losing itscircular end capsor letting text crossthe border");
+		text.Should().Be("A long stadiumlabel that wrapsinto many lineswithout losing itscircular end capsor letting text crossthe border");
 	}
 
 	[Test]
@@ -61,9 +62,9 @@ public class FlowchartSvgLabelTests
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines("abcdefghijklmnop", FlowchartLabelType.Text), Trebuchet, 40, 0, background: false);
 
-		Verify(box.Lines.Count > 1);
-		Verify(string.Concat(box.Lines.SelectMany(line => line.Select(run => run.Text))) == "abcdefghijklmnop");
-		Verify(box.Lines.All(line => FlowchartLabelText.LineWidth(line, Trebuchet) <= 40));
+		box.Lines.Count.Should().BeGreaterThan(1);
+		string.Concat(box.Lines.SelectMany(line => line.Select(run => run.Text))).Should().Be("abcdefghijklmnop");
+		box.Lines.All(line => FlowchartLabelText.LineWidth(line, Trebuchet) <= 40).Should().BeTrue();
 	}
 
 	[Test]
@@ -71,7 +72,7 @@ public class FlowchartSvgLabelTests
 	{
 		var lines = FlowchartLabels.SvgLines("The **cat** in", FlowchartLabelType.Markdown);
 
-		Verify(lines.Count == 1);
+		lines.Should().HaveCount(1);
 		SequenceAssert.Equal(lines[0],
 			new LabelRun("The", false, false),
 			new LabelRun("cat", true, false),

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Animations;
 
@@ -55,10 +56,11 @@ public class AnimationFailureTests
 		var before = animated.FrameAtStep(0);
 		var after = animated.FrameAtStep(animated.Animation!.Steps.Count - 1);
 
-		Verify(() => animated.Animation.Problems.Count == 0, $"{string.Join('\n', animated.Animation.Problems)}");
+		animated.Animation.Problems.Should().BeEmpty($"{string.Join('\n', animated.Animation.Problems)}");
 		SameFrame(after, before);
-		Verify(() => ShownKinds(before).SequenceEqual(["badge"]), $"{string.Join(", ", ShownKinds(before))}");
-		Verify(() => before != animated.FrameAtStep(2) && before != animated.FrameAtStep(3));
+		ShownKinds(before).Should().Equal(["badge"], $"{string.Join(", ", ShownKinds(before))}");
+		before.Should().NotBe(animated.FrameAtStep(2));
+		before.Should().NotBe(animated.FrameAtStep(3));
 	}
 
 	[Test]
@@ -68,7 +70,7 @@ public class AnimationFailureTests
 		var animated = Mermaid.Default.Render(source).Animation!;
 
 		SameFrame(animated.FrameAtStep(2), animated.FrameAtStep(0));
-		Verify(() => ShownKinds(animated.FrameAtStep(1)).Count(k => k == "mark") == 3, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
+		ShownKinds(animated.FrameAtStep(1)).Count(k => k == "mark").Should().Be(3, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
 	}
 
 	[Test]
@@ -76,18 +78,22 @@ public class AnimationFailureTests
 	{
 		var animated = Mermaid.Default.Render(Story).Animation!;
 
-		Verify(() => ShownKinds(animated.FrameAtStep(1)).SequenceEqual(["badge", "mark", "count"]), $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
-		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["v1", "750 ms"]), $"{string.Join(", ", Shown(animated.FrameAtStep(1)))}");
-		Verify(() => ShownKinds(animated.FrameAtStep(2)).SequenceEqual(["cut", "badge", "mark", "badge"]), $"{string.Join(", ", ShownKinds(animated.FrameAtStep(2)))}");
-		Verify(() => Shown(animated.FrameAtStep(2)).SequenceEqual(["v1", "timeout"]), $"{string.Join(", ", Shown(animated.FrameAtStep(2)))}");
-		Verify(() => ShownKinds(animated.FrameAtStep(3)).Count(k => k == "link") == 2 && ShownKinds(animated.FrameAtStep(3)).Count(k => k == "mark") == 3, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(3)))}");
-		Verify(() => Shown(animated.FrameAtStep(3)).Contains("disk full"));
+		ShownKinds(animated.FrameAtStep(1)).Should().Equal(["badge", "mark", "count"], $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
+		Shown(animated.FrameAtStep(1)).Should().Equal(["v1", "750 ms"], $"{string.Join(", ", Shown(animated.FrameAtStep(1)))}");
+		ShownKinds(animated.FrameAtStep(2)).Should().Equal(["cut", "badge", "mark", "badge"], $"{string.Join(", ", ShownKinds(animated.FrameAtStep(2)))}");
+		Shown(animated.FrameAtStep(2)).Should().Equal(["v1", "timeout"], $"{string.Join(", ", Shown(animated.FrameAtStep(2)))}");
+		ShownKinds(animated.FrameAtStep(3)).Count(k => k == "link").Should().Be(2, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(3)))}");
+		ShownKinds(animated.FrameAtStep(3)).Count(k => k == "mark").Should().Be(3, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(3)))}");
+		Shown(animated.FrameAtStep(3)).Should().Contain("disk full");
 		var retrying = Shown(animated.FrameAt(TimeSpan.FromSeconds(4.5)));
-		Verify(() => retrying.Contains("2/3"), $"{string.Join(", ", retrying)}");
-		Verify(() => Shown(animated.FrameAtStep(4)).Contains("3/3") && !Shown(animated.FrameAtStep(5)).Contains("3/3"));
-		Verify(() => ShownKinds(animated.FrameAtStep(5)).Count(k => k == "cut") == 2 && ShownKinds(animated.FrameAtStep(5)).Count(k => k == "ghost") == 1, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(5)))}");
-		Verify(() => ShownKinds(animated.FrameAtStep(6)).Count(k => k == "replica") == 2 && Shown(animated.FrameAtStep(6)).Contains("×3"), $"{string.Join(", ", ShownKinds(animated.FrameAtStep(6)))}");
-		Verify(() => Opacity(animated.FrameAtStep(5), "Cache") == "0.4", $"{Opacity(animated.FrameAtStep(5), "Cache")}");
+		retrying.Should().Contain("2/3", $"{string.Join(", ", retrying)}");
+		Shown(animated.FrameAtStep(4)).Should().Contain("3/3");
+		Shown(animated.FrameAtStep(5)).Should().NotContain("3/3");
+		ShownKinds(animated.FrameAtStep(5)).Count(k => k == "cut").Should().Be(2, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(5)))}");
+		ShownKinds(animated.FrameAtStep(5)).Count(k => k == "ghost").Should().Be(1, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(5)))}");
+		ShownKinds(animated.FrameAtStep(6)).Count(k => k == "replica").Should().Be(2, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(6)))}");
+		Shown(animated.FrameAtStep(6)).Should().Contain("×3", $"{string.Join(", ", ShownKinds(animated.FrameAtStep(6)))}");
+		Opacity(animated.FrameAtStep(5), "Cache").Should().Be("0.4", $"{Opacity(animated.FrameAtStep(5), "Cache")}");
 	}
 
 	[Test]
@@ -97,13 +103,14 @@ public class AnimationFailureTests
 		var replicas = states.Of("API").Where(o => o.Kind == StateOverlayKind.Replica).ToList();
 		var tags = states.Of("API").Where(o => o.Kind == StateOverlayKind.Replicas).Select(o => o.Text).ToList();
 
-		Verify(() => replicas.Select(r => r.Slot).SequenceEqual([1, 2]));
-		Verify(() => replicas[0].Changes[0].At < replicas[1].Changes[0].At && replicas[1].Changes[0].At <= TimeSpan.FromSeconds(6.5));
-		Verify(() => replicas.All(r => r.Changes.Count == 2 && !r.ShownAtEnd));
-		Verify(() => tags.SequenceEqual(["×2", "×3"]), $"{string.Join(", ", tags)}");
+		replicas.Select(r => r.Slot).Should().Equal([1, 2]);
+		(replicas[0].Changes[0].At < replicas[1].Changes[0].At).Should().BeTrue();
+		(replicas[1].Changes[0].At <= TimeSpan.FromSeconds(6.5)).Should().BeTrue();
+		replicas.All(r => r.Changes.Count == 2 && !r.ShownAtEnd).Should().BeTrue();
+		tags.Should().Equal(["×2", "×3"], $"{string.Join(", ", tags)}");
 		var many = AnimationStates.Lower(Mermaid.Default.Parse(Story.Replace("API: 3", "API: 12", StringComparison.Ordinal)).Animation!);
-		Verify(() => many.Of("API").Count(o => o.Kind == StateOverlayKind.Replica) == AnimationStates.MaxStacked);
-		Verify(() => many.Of("API").Any(o => o.Text == "×12"));
+		many.Of("API").Count(o => o.Kind == StateOverlayKind.Replica).Should().Be(AnimationStates.MaxStacked);
+		many.Of("API").Any(o => o.Text == "×12").Should().BeTrue();
 	}
 
 	[Test]
@@ -113,16 +120,16 @@ public class AnimationFailureTests
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var properties = manifest.RootElement.GetProperty("tracks").EnumerateArray().Select(t => t.GetProperty("property").GetString()).Distinct().Order().ToList();
 
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
-		Verify(() => properties.SequenceEqual(["opacity", "scale", "travel"]), $"{string.Join(", ", properties)}");
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
+		properties.Should().Equal(["opacity", "scale", "travel"], $"{string.Join(", ", properties)}");
 		foreach (var kind in new[] { "~cut-", "~ghost-", "~replica-", "~replicas-", "~mark-", "~badge-", "~count-", "~link-" })
 		{
-			Verify(() => animated.Layers.Any(l => l.Id.Contains(kind, StringComparison.Ordinal)), kind);
+			animated.Layers.Any(l => l.Id.Contains(kind, StringComparison.Ordinal)).Should().BeTrue(kind);
 		}
 
 		var names = manifest.RootElement.GetProperty("names");
-		Verify(() => names.EnumerateObject().Any(n => n.Name.Contains("~cut-", StringComparison.Ordinal) && n.Value.GetString() == "Balancer → API"));
-		Verify(() => animated.Layers.Single(l => l.Id == "API~replica-1").Svg.Contains("<rect", StringComparison.Ordinal));
+		names.EnumerateObject().Any(n => n.Name.Contains("~cut-", StringComparison.Ordinal) && n.Value.GetString() == "Balancer → API").Should().BeTrue();
+		animated.Layers.Single(l => l.Id == "API~replica-1").Svg.Should().Contain("<rect");
 	}
 
 	[Test]
@@ -133,11 +140,12 @@ public class AnimationFailureTests
 
 		foreach (var kind in new[] { "cut", "ghost", "replica", "replicas", "mark", "badge", "count", "link" })
 		{
-			Verify(() => svg.Contains($"class=\"stm-state stm-state-{kind}\"", StringComparison.Ordinal), kind);
+			svg.Should().Contain($"class=\"stm-state stm-state-{kind}\"", kind);
 		}
 
-		Verify(() => svg.IndexOf("class=\"stm-replicas\"", StringComparison.Ordinal) < svg.IndexOf("class=\"nodes\"", StringComparison.Ordinal));
-		Verify(() => Regex.Count(still, "class=\"stm-state ") == 1 && still.Contains(">v1<", StringComparison.Ordinal), $"{still}");
+		svg.IndexOf("class=\"stm-replicas\"", StringComparison.Ordinal).Should().BeLessThan(svg.IndexOf("class=\"nodes\"", StringComparison.Ordinal));
+		Regex.Count(still, "class=\"stm-state ").Should().Be(1, $"{still}");
+		still.Should().Contain(">v1<", $"{still}");
 		SvgDocuments.Checked(svg);
 		SvgDocuments.Checked(still);
 	}
@@ -162,12 +170,12 @@ public class AnimationFailureTests
 			""";
 		var animated = Mermaid.Default.Render(Sequence).Animation!;
 
-		Verify(() => animated.Animation!.Problems.Count == 0, $"{string.Join('\n', animated.Animation!.Problems)}");
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
-		Verify(() => ShownKinds(animated.FrameAtStep(1)).Order().SequenceEqual(["badge", "cut", "ghost", "mark"]), $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
-		Verify(() => ShownKinds(animated.FrameAtStep(2)).Count == 0, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(2)))}");
+		animated.Animation!.Problems.Should().BeEmpty($"{string.Join('\n', animated.Animation!.Problems)}");
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
+		ShownKinds(animated.FrameAtStep(1)).Order().ToList().Should().Equal(["badge", "cut", "ghost", "mark"], $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
+		ShownKinds(animated.FrameAtStep(2)).Should().BeEmpty($"{string.Join(", ", ShownKinds(animated.FrameAtStep(2)))}");
 		var scaled = Mermaid.Default.Parse(Sequence.Replace("- hang: S", "- scale: { S: 2 }", StringComparison.Ordinal)).Animation!;
-		Verify(() => scaled.Problems.Any(p => p.Message.Contains("scale does not apply to participant 'S'", StringComparison.Ordinal)), $"{string.Join('\n', scaled.Problems)}");
+		scaled.Problems.Any(p => p.Message.Contains("scale does not apply to participant 'S'", StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', scaled.Problems)}");
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence));
 	}
 
@@ -196,12 +204,13 @@ public class AnimationFailureTests
 		var animation = Mermaid.Default.Parse(Source).Animation!;
 		var states = AnimationStates.Lower(animation);
 
-		Verify(() => animation.Problems.Count == 3, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
-		Verify(() => animation.Problems.Any(p => p.Message.Contains("'1.5' is not a number of replicas", StringComparison.Ordinal)));
-		Verify(() => animation.Problems.Any(p => p.Message.Contains("'yes' is not a value of cut", StringComparison.Ordinal)));
-		Verify(() => animation.Problems.Any(p => p.Message.Contains("cut does not apply to node 'Cache'", StringComparison.Ordinal)));
-		Verify(() => states.Overlays.Count(o => o.Kind == StateOverlayKind.Cut) == 1 && states.Overlays.Single(o => o.Kind == StateOverlayKind.Ghost).Initial);
-		Verify(() => states.Of("API").Count(o => o.Kind == StateOverlayKind.Replica) == AnimationStates.MaxStacked);
+		animation.Problems.Should().HaveCount(3, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
+		animation.Problems.Any(p => p.Message.Contains("'1.5' is not a number of replicas", StringComparison.Ordinal)).Should().BeTrue();
+		animation.Problems.Any(p => p.Message.Contains("'yes' is not a value of cut", StringComparison.Ordinal)).Should().BeTrue();
+		animation.Problems.Any(p => p.Message.Contains("cut does not apply to node 'Cache'", StringComparison.Ordinal)).Should().BeTrue();
+		states.Overlays.Count(o => o.Kind == StateOverlayKind.Cut).Should().Be(1);
+		states.Overlays.Single(o => o.Kind == StateOverlayKind.Ghost).Initial.Should().BeTrue();
+		states.Of("API").Count(o => o.Kind == StateOverlayKind.Replica).Should().Be(AnimationStates.MaxStacked);
 	}
 
 	// Equal frames, or a failure that names the first element that differs.
@@ -211,7 +220,7 @@ public class AnimationFailureTests
 		var expectedTags = expected.Split('>');
 		var first = Enumerable.Range(0, Math.Max(actualTags.Length, expectedTags.Length))
 			.FirstOrDefault(i => i >= actualTags.Length || i >= expectedTags.Length || actualTags[i] != expectedTags[i], -1);
-		Verify(() => first == -1, $"tag {first} differs\n    expected: {(first >= 0 && first < expectedTags.Length ? expectedTags[first] : "(none)")}\n    actual:   {(first >= 0 && first < actualTags.Length ? actualTags[first] : "(none)")}");
+		first.Should().Be(-1, $"tag {first} differs\n    expected: {(first >= 0 && first < expectedTags.Length ? expectedTags[first] : "(none)")}\n    actual:   {(first >= 0 && first < actualTags.Length ? actualTags[first] : "(none)")}");
 	}
 
 	// The opacity of the layer group of the element with the id, in a frame.

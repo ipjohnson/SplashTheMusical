@@ -1,5 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Layout.Treemaps;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -33,10 +34,10 @@ public class TreemapTests
 	{
 		var (root, leaves) = Flat(1, 6, 2, 3);
 		Treemap.Layout(root, 300, 100, NoPadding, round: false);
-		Verify(() => Box(leaves[1]) == "0,0,150,100");
-		Verify(() => Box(leaves[3]) == "150,0,275,60");
-		Verify(() => Box(leaves[2]) == "150,60,275,100");
-		Verify(() => Box(leaves[0]) == "275,0,300,100");
+		Box(leaves[1]).Should().Be("0,0,150,100");
+		Box(leaves[3]).Should().Be("150,0,275,60");
+		Box(leaves[2]).Should().Be("150,60,275,100");
+		Box(leaves[0]).Should().Be("275,0,300,100");
 	}
 
 	[Test]
@@ -46,16 +47,16 @@ public class TreemapTests
 		Treemap.Layout(root, 300, 100, NoPadding, round: false, ratio: 0.5);
 		var half = leaves.Select(Box).ToArray();
 		Treemap.Layout(root, 300, 100, NoPadding, round: false, ratio: 1);
-		Verify(() => string.Join(' ', leaves.Select(Box)) == string.Join(' ', half));
-		Verify(() => Box(leaves[3]) == "150,0,225,100");
-		Verify(() => Box(leaves[0]) == "225,66.66666666666667,300,100");
+		string.Join(' ', leaves.Select(Box)).Should().Be(string.Join(' ', half));
+		Box(leaves[3]).Should().Be("150,0,225,100");
+		Box(leaves[0]).Should().Be("225,66.66666666666667,300,100");
 	}
 
 	[Test]
 	public void SortingKeepsTiesInOrder()
 	{
 		var (root, leaves) = Flat(2, 5, 2, 5, 2);
-		Verify(() => root.Children.SequenceEqual(new[] { leaves[1], leaves[3], leaves[0], leaves[2], leaves[4] }));
+		root.Children.Should().Equal(new[] { leaves[1], leaves[3], leaves[0], leaves[2], leaves[4] });
 	}
 
 	[Test]
@@ -68,7 +69,8 @@ public class TreemapTests
 		section.Add(new TreemapNode(double.NaN));
 		root.Add(new TreemapNode(1));
 		Treemap.Sum(root);
-		Verify(() => root.Value == 2 && section.Value == 1);
+		root.Value.Should().Be(2);
+		section.Value.Should().Be(1);
 	}
 
 	[Test]
@@ -76,8 +78,8 @@ public class TreemapTests
 	{
 		var (root, leaves) = Flat(1, 1);
 		Treemap.Layout(root, 10, 10, new TreemapPadding(4, 20, 0, 0, 0), round: true);
-		Verify(() => Box(leaves[0]) == "0,15,10,15");
-		Verify(() => Box(leaves[1]) == "0,15,10,15");
+		Box(leaves[0]).Should().Be("0,15,10,15");
+		Box(leaves[1]).Should().Be("0,15,10,15");
 	}
 
 	[Test]
@@ -88,7 +90,9 @@ public class TreemapTests
 		section.Add(leaf);
 		var root = new TreemapNode(0);
 		root.Add(section);
-		Verify(() => section.Depth == 1 && leaf.Depth == 2 && leaf.Parent == section);
+		section.Depth.Should().Be(1);
+		leaf.Depth.Should().Be(2);
+		leaf.Parent.Should().BeSameAs(section);
 	}
 
 	[Test]
@@ -114,7 +118,7 @@ public class TreemapTests
 		root.Add(b);
 		a.Add(a1);
 		a.Add(a2);
-		Verify(() => Treemap.Descendants(root).SequenceEqual(new[] { root, a, b, a1, a2 }));
-		Verify(() => Treemap.Leaves(root).SequenceEqual(new[] { a1, a2, b }));
+		Treemap.Descendants(root).Should().Equal(new[] { root, a, b, a1, a2 });
+		Treemap.Leaves(root).Should().Equal(new[] { a1, a2, b });
 	}
 }

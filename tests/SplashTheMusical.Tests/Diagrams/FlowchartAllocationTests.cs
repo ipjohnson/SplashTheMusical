@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -23,9 +24,9 @@ public class FlowchartAllocationTests
 		var parse = Allocations.Measure(() => parsed = FlowchartParser.Parse(Source, context));
 		var model = Allocations.Measure(() => Sink = Model());
 
-		Verify(Describe(parsed!) == Describe((FlowchartDocument)Sink!));
-		Verify(!context.Diagnostics.Any());
-		Verify(parse == model);
+		Describe(parsed!).Should().Be(Describe((FlowchartDocument)Sink!));
+		context.Diagnostics.Should().BeEmpty();
+		parse.Should().Be(model);
 	}
 
 	/// <summary>The document <see cref="Source"/> parses to, built with the strings and lists the parser makes.</summary>

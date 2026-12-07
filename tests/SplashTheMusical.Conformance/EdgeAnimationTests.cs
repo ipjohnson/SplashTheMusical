@@ -31,9 +31,9 @@ public class EdgeAnimationTests
 		var oracle = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
 		var comparison = CorpusComparison.Run(CorpusCheck.CorpusRoot, name, new StmFactsProvider());
 
-		Verify(oracle.Facts.Any(IsAnimation), $"{name} has no animation fact");
-		Verify(comparison[Level.L1].Outcome == Outcome.Pass, $"{string.Join('\n', comparison[Level.L1].Differences)}");
-		Verify(comparison[Level.L2].Outcome == Outcome.Pass, $"{string.Join('\n', comparison[Level.L2].Differences)}");
+		oracle.Facts.Any(IsAnimation).Should().BeTrue($"{name} has no animation fact");
+		comparison[Level.L1].Outcome.Should().Be(Outcome.Pass, $"{string.Join('\n', comparison[Level.L1].Differences)}");
+		comparison[Level.L2].Outcome.Should().Be(Outcome.Pass, $"{string.Join('\n', comparison[Level.L2].Differences)}");
 	}
 
 	[Test]
@@ -46,14 +46,14 @@ public class EdgeAnimationTests
 	{
 		var source = File.ReadAllText(Path.Combine(CorpusCheck.CorpusRoot, name + ".mmd"));
 		var actual = new StmFactsProvider().Facts(source);
-		Verify(actual.Svg!.Contains(find, StringComparison.Ordinal));
-		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		NotNull(actual.Svg).Should().Contain(find);
+		Mermaid.Default.TryParse(source, out var document, out _).Should().BeTrue();
 
 		var facts = actual.Facts.Where(f => !IsAnimation(f)).ToList();
 		FlowchartAnimationFacts.Add(facts, (FlowchartDocument)document!, null, actual.Svg.Replace(find, replace, StringComparison.Ordinal));
 		var comparison = Comparer.Compare(name, OracleFiles.Read(CorpusCheck.CorpusRoot, name), actual with { Facts = facts });
 
-		Verify(comparison[Level.L1].Differences.Any(d => d.Line.StartsWith(kind + "\t", StringComparison.Ordinal)), $"{string.Join('\n', comparison[Level.L1].Differences)}");
+		comparison[Level.L1].Differences.Any(d => d.Line.StartsWith(kind + "\t", StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', comparison[Level.L1].Differences)}");
 	}
 
 	private static bool IsAnimation(string fact) => Kinds.Any(kind => fact.StartsWith(kind + "\t", StringComparison.Ordinal));

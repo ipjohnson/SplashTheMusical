@@ -47,7 +47,7 @@ public class AgentflowWriterTests
 	[Arguments("agentflow-beta\n  a --> b\n  click a href \"https://example.com\" \"tip\" _blank\n  class b hot\n  style a fill:#fff\n")]
 	public void WritesTextThatReadsBackAsTheSameDiagram(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		Mermaid.Default.TryParse(source, out var document, out _).Should().BeTrue();
 
 		RoundTripPropertyTests.AssertRoundTrips(document!);
 	}

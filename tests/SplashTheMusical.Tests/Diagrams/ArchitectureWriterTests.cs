@@ -59,7 +59,7 @@ public class ArchitectureWriterTests
 		var written = Mermaid.Default.Write(document);
 
 		((ArchitectureDocument)Mermaid.Default.Parse(written)).Services.Single().Title.Should().Be(title);
-		Verify(() => written.Contains("[" + title + "]", StringComparison.Ordinal) == (title.Length > 0 && title.AsSpan().IndexOfAny("[]\n") < 0 && title[0] is not ('"' or '\'')));
+		written.Contains("[" + title + "]", StringComparison.Ordinal).Should().Be(title.Length > 0 && title.AsSpan().IndexOfAny("[]\n") < 0 && title[0] is not ('"' or '\''));
 	}
 
 	[Test]

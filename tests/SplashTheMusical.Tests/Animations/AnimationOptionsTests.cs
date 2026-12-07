@@ -1,4 +1,5 @@
 using SplashTheMusical.Animations;
+using VerificationGlue.Fluent;
 using static SplashTheMusical.Tests.Animations.AnimationModelTests;
 
 namespace SplashTheMusical.Tests.Animations;
@@ -22,9 +23,11 @@ public class AnimationOptionsTests
 	public void TheDefaultsDropProblemsAndPlayOnLoad()
 	{
 		var options = AnimationOptions.Default;
-		Verify(() => options.Enabled && options.Autoplay && options.OnProblem == AnimationProblemMode.Drop);
-		Verify(() => MermaidOptions.Default.Animation == AnimationOptions.Default);
-		Verify(() => new RenderOptions().Animation == null);
+		options.Enabled.Should().BeTrue();
+		options.Autoplay.Should().BeTrue();
+		options.OnProblem.Should().Be(AnimationProblemMode.Drop);
+		MermaidOptions.Default.Animation.Should().Be(AnimationOptions.Default);
+		new RenderOptions().Animation.Should().BeNull();
 	}
 
 	[Test]
@@ -33,11 +36,13 @@ public class AnimationOptionsTests
 		var diagnostics = new List<MermaidDiagnostic>();
 		var svg = Mermaid.Default.RenderSvg(Broken, new RenderOptions { Diagnostics = diagnostics });
 
-		Verify(() => svg.StartsWith("<svg", StringComparison.Ordinal));
+		svg.Should().StartWith("<svg");
 		var diagnostic = diagnostics.Single();
-		Verify(() => diagnostic.Code == "STM-A001" && diagnostic.Severity == DiagnosticSeverity.Error);
-		Verify(() => diagnostic.Line == 4 && diagnostic.Column == 15);
-		Verify(() => diagnostic.Message.EndsWith("(did you mean 'Client'?)", StringComparison.Ordinal));
+		diagnostic.Code.Should().Be("STM-A001");
+		diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+		diagnostic.Line.Should().Be(4);
+		diagnostic.Column.Should().Be(15);
+		diagnostic.Message.Should().EndWith("(did you mean 'Client'?)");
 	}
 
 	[Test]
@@ -45,7 +50,7 @@ public class AnimationOptionsTests
 	{
 		var document = Mermaid.Default.Parse(Broken);
 		var exception = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(document, new RenderOptions { Animation = Refuse }));
-		Verify(() => exception.Diagnostics.Single().Code == "STM-A001");
+		exception.Diagnostics.Single().Code.Should().Be("STM-A001");
 
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(Broken, new RenderOptions { Animation = Refuse }));
 	}
@@ -54,11 +59,11 @@ public class AnimationOptionsTests
 	public void RefuseOnTheInstanceRefusesTheParse()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Animation = Refuse });
-		Verify(() => !mermaid.TryParse(Broken, out _, out var diagnostics) && diagnostics.Single().Code == "STM-A001");
+		(!mermaid.TryParse(Broken, out _, out var diagnostics) && diagnostics.Single().Code == "STM-A001").Should().BeTrue();
 		Throws<MermaidParseException>(() => mermaid.Parse(Broken));
 
 		var dropped = mermaid.RenderSvg(Broken, new RenderOptions { Animation = AnimationOptions.Default });
-		Verify(() => dropped.StartsWith("<svg", StringComparison.Ordinal));
+		dropped.Should().StartWith("<svg");
 	}
 
 	[Test]
@@ -67,7 +72,7 @@ public class AnimationOptionsTests
 		var diagnostics = new List<MermaidDiagnostic>();
 		var mermaid = new Mermaid(new MermaidOptions { Animation = Refuse });
 		mermaid.RenderSvg(Overlapping, new RenderOptions { Diagnostics = diagnostics });
-		Verify(() => diagnostics.Single() is { Code: "STM-A007", Severity: DiagnosticSeverity.Warning });
+		(diagnostics.Single() is { Code: "STM-A007", Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
 	[Test]
@@ -79,8 +84,8 @@ public class AnimationOptionsTests
 		var document = mermaid.Parse(Broken);
 		mermaid.RenderSvg(document, new RenderOptions { Diagnostics = diagnostics });
 
-		Verify(() => diagnostics.Count == 0);
-		Verify(() => document.Animation!.Problems.Count == 1);
+		diagnostics.Should().BeEmpty();
+		document.Animation!.Problems.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -91,7 +96,7 @@ public class AnimationOptionsTests
 		var withBlock = Mermaid.Default.RenderSvg(animated, new RenderOptions { Diagnostics = diagnostics, Animation = Refuse, Output = SvgOutput.Attributes });
 		var without = Mermaid.Default.RenderSvg(Body, new RenderOptions { Output = SvgOutput.Attributes });
 
-		Verify(() => diagnostics.Count == 0);
-		Verify(() => withBlock == without);
+		diagnostics.Should().BeEmpty();
+		withBlock.Should().Be(without);
 	}
 }

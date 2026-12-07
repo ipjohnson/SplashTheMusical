@@ -1,6 +1,7 @@
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -32,25 +33,28 @@ public class SequenceRenderTests
 		// One lifeline per participant, numbered in order.
 		for (var i = 0; i < 8; i++)
 		{
-			Verify(svg.Contains($"<line id=\"actor{i}\"", StringComparison.Ordinal), $"lifeline {i}");
+			svg.Should().Contain($"<line id=\"actor{i}\"", $"lifeline {i}");
 		}
 
 		foreach (var type in new[] { "participant", "actor", "boundary", "control", "entity", "database", "collections", "queue" })
 		{
-			Verify(svg.Contains($"data-type=\"{type}\"", StringComparison.Ordinal), $"{type}");
+			svg.Should().Contain($"data-type=\"{type}\"", $"{type}");
 		}
 
-		Verify(() => Count(svg, "class=\"actor actor-top\"") >= 2 && Count(svg, "class=\"actor actor-bottom\"") >= 2);
-		Verify(() => svg.Contains("id=\"actor-man-torso1\"", StringComparison.Ordinal) && svg.Contains("id=\"actor-man-arms2\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("id=\"mermaid-filled-head-control\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains(" a ", StringComparison.Ordinal), $"the cylinders are arcs");
+		Count(svg, "class=\"actor actor-top\"").Should().BeGreaterThanOrEqualTo(2);
+		Count(svg, "class=\"actor actor-bottom\"").Should().BeGreaterThanOrEqualTo(2);
+		svg.Should().Contain("id=\"actor-man-torso1\"");
+		svg.Should().Contain("id=\"actor-man-arms2\"");
+		svg.Should().Contain("id=\"mermaid-filled-head-control\"");
+		svg.Should().Contain(" a ", $"the cylinders are arcs");
 
 		// Classic draws the entity and boundary figures moved down, and the stacked rect of collections.
-		Verify(() => svg.Contains("transform=\"translate(0, 21)\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("transform=\"translate(0, 6)\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("class=\"actor\"", StringComparison.Ordinal));
+		svg.Should().Contain("transform=\"translate(0, 21)\"");
+		svg.Should().Contain("transform=\"translate(0, 6)\"");
+		svg.Should().Contain("class=\"actor\"");
 		var drawing = svg[svg.IndexOf("</style>", StringComparison.Ordinal)..];
-		Verify(() => !drawing.Contains("data-look", StringComparison.Ordinal) && !drawing.Contains("drop-shadow", StringComparison.Ordinal));
+		drawing.Should().NotContain("data-look");
+		drawing.Should().NotContain("drop-shadow");
 	}
 
 	[Test]
@@ -72,11 +76,15 @@ public class SequenceRenderTests
 		var top = svg.IndexOf("actor actor-top", StringComparison.Ordinal);
 		var markers = svg.IndexOf("id=\"mermaid-arrowhead\"", StringComparison.Ordinal);
 		var message = svg.IndexOf("class=\"messageLine0\"", StringComparison.Ordinal);
-		Verify(() => box < background && background < footer && footer < top && top < markers && markers < message);
+		box.Should().BeLessThan(background);
+		background.Should().BeLessThan(footer);
+		footer.Should().BeLessThan(top);
+		top.Should().BeLessThan(markers);
+		markers.Should().BeLessThan(message);
 
 		// The last participant is lowered last, so it comes first.
-		Verify(() => svg.IndexOf("id=\"actor1\"", StringComparison.Ordinal) < svg.IndexOf("id=\"actor0\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains(">Team</tspan>", StringComparison.Ordinal));
+		svg.IndexOf("id=\"actor1\"", StringComparison.Ordinal).Should().BeLessThan(svg.IndexOf("id=\"actor0\"", StringComparison.Ordinal));
+		svg.Should().Contain(">Team</tspan>");
 	}
 
 	[Test]
@@ -102,10 +110,10 @@ public class SequenceRenderTests
 	{
 		var svg = Render($"sequenceDiagram\nA{arrow}B: m\n");
 		var line = Element(svg, "data-et=\"message\"");
-		Verify(line.Contains($"class=\"{cls}\"", StringComparison.Ordinal), $"{line}");
-		Verify(start is null ? !line.Contains("marker-start", StringComparison.Ordinal) : line.Contains($"marker-start=\"url(#mermaid-{start})\"", StringComparison.Ordinal), $"{line}");
-		Verify(end is null ? !line.Contains("marker-end", StringComparison.Ordinal) : line.Contains($"marker-end=\"url(#mermaid-{end})\"", StringComparison.Ordinal), $"{line}");
-		Verify(svg.Contains($"id=\"mermaid-{start ?? end ?? "arrowhead"}\"", StringComparison.Ordinal));
+		line.Should().Contain($"class=\"{cls}\"", $"{line}");
+		(start is null ? !line.Contains("marker-start", StringComparison.Ordinal) : line.Contains($"marker-start=\"url(#mermaid-{start})\"", StringComparison.Ordinal)).Should().BeTrue($"{line}");
+		(end is null ? !line.Contains("marker-end", StringComparison.Ordinal) : line.Contains($"marker-end=\"url(#mermaid-{end})\"", StringComparison.Ordinal)).Should().BeTrue($"{line}");
+		svg.Should().Contain($"id=\"mermaid-{start ?? end ?? "arrowhead"}\"");
 	}
 
 	[Test]
@@ -118,11 +126,14 @@ public class SequenceRenderTests
 			B->>B: self
 			A->>()B: central
 			""");
-		Verify(() => svg.Contains("class=\"sequenceNumber\">10</text>", StringComparison.Ordinal) && svg.Contains(">15</text>", StringComparison.Ordinal) && svg.Contains(">20</text>", StringComparison.Ordinal));
-		Verify(() => Count(svg, "marker-start=\"url(#mermaid-sequencenumber)\"") == 3);
+		svg.Should().Contain("class=\"sequenceNumber\">10</text>");
+		svg.Should().Contain(">15</text>");
+		svg.Should().Contain(">20</text>");
+		Count(svg, "marker-start=\"url(#mermaid-sequencenumber)\"").Should().Be(3);
 		var self = Element(svg, "data-id=\"i2\"");
-		Verify(self.StartsWith("<path d=\"M ", StringComparison.Ordinal) && self.Contains(" C ", StringComparison.Ordinal), $"{self}");
-		Verify(() => svg.Contains("r=\"5\" width=\"10\" height=\"10\"", StringComparison.Ordinal));
+		self.Should().StartWith("<path d=\"M ", $"{self}");
+		self.Should().Contain(" C ", $"{self}");
+		svg.Should().Contain("r=\"5\" width=\"10\" height=\"10\"");
 	}
 
 	[Test]
@@ -139,16 +150,21 @@ public class SequenceRenderTests
 			end
 			B->>-A: done
 			""", look: "neo");
-		Verify(() => svg.Contains("class=\"note\"", StringComparison.Ordinal) && svg.Contains("<tspan x=", StringComparison.Ordinal) && svg.Contains(">thinking</tspan>", StringComparison.Ordinal));
-		Verify(() => svg.Contains("class=\"activation0\" data-look=\"neo\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("data-et=\"control-structure\"", StringComparison.Ordinal));
-		Verify(() => Count(svg, "class=\"loopLine\"") == 5);
-		Verify(() => svg.Contains("class=\"labelBox\"", StringComparison.Ordinal) && svg.Contains("class=\"labelText\">alt</text>", StringComparison.Ordinal));
-		Verify(() => svg.Contains(">[yes]</tspan>", StringComparison.Ordinal) && svg.Contains("class=\"sectionTitle\">[no]</text>", StringComparison.Ordinal));
+		svg.Should().Contain("class=\"note\"");
+		svg.Should().Contain("<tspan x=");
+		svg.Should().Contain(">thinking</tspan>");
+		svg.Should().Contain("class=\"activation0\" data-look=\"neo\"");
+		svg.Should().Contain("data-et=\"control-structure\"");
+		Count(svg, "class=\"loopLine\"").Should().Be(5);
+		svg.Should().Contain("class=\"labelBox\"");
+		svg.Should().Contain("class=\"labelText\">alt</text>");
+		svg.Should().Contain(">[yes]</tspan>");
+		svg.Should().Contain("class=\"sectionTitle\">[no]</text>");
 
 		// The activation's group is added at its start, before the note, and the block after both.
 		var activation = svg.IndexOf("activation0", StringComparison.Ordinal);
-		Verify(() => activation < svg.IndexOf("class=\"note\"", StringComparison.Ordinal) && activation < svg.IndexOf("control-structure", StringComparison.Ordinal));
+		activation.Should().BeLessThan(svg.IndexOf("class=\"note\"", StringComparison.Ordinal));
+		activation.Should().BeLessThan(svg.IndexOf("control-structure", StringComparison.Ordinal));
 	}
 
 	[Test]
@@ -165,28 +181,28 @@ public class SequenceRenderTests
 		var layout = SequenceLayoutTests.Layout("sequenceDiagram\nA->>B: hi\ncreate participant C\nA->>C: make\ndestroy B\nA-xB: bye\n");
 		var c = layout.Actors.Single(a => a.Name == "C");
 		var b = layout.Actors.Single(a => a.Name == "B");
-		Verify(() => c.StartY > layout.Actors[0].StartY);
-		Verify(() => b.LifelineEndY == b.StopY);
-		Verify(svg.Contains(FormattableString.Invariant($"y2=\"{b.StopY}\" class=\"actor-line 200\""), StringComparison.Ordinal), $"{svg}");
+		c.StartY.Should().BeGreaterThan(layout.Actors[0].StartY);
+		(b.LifelineEndY == b.StopY).Should().BeTrue();
+		svg.Should().Contain(FormattableString.Invariant($"y2=\"{b.StopY}\" class=\"actor-line 200\""), $"{svg}");
 	}
 
 	[Test]
 	public void TheTitleIsAText()
 	{
 		var svg = Render("---\ntitle: Hello\n---\nsequenceDiagram\nA->>B: hi\n");
-		Verify(() => svg.Contains("y=\"-25\">Hello</text>", StringComparison.Ordinal));
+		svg.Should().Contain("y=\"-25\">Hello</text>");
 	}
 
 	[Test]
 	public void TheColourThemesPaintEachParticipantFromThePalette()
 	{
 		var svg = Render("%%{init: {\"theme\": \"redux-color\"}}%%\nsequenceDiagram\nA->>+B: hi\nB->>-A: ok\n");
-		Verify(() => svg.Contains("class=\"actor actor-top stm-style-", StringComparison.Ordinal));
-		Verify(() => svg.Contains("class=\"activation0 stm-style-", StringComparison.Ordinal));
-		Verify(() => svg.Contains(".stm-style-0{stroke:", StringComparison.Ordinal));
+		svg.Should().Contain("class=\"actor actor-top stm-style-");
+		svg.Should().Contain("class=\"activation0 stm-style-");
+		svg.Should().Contain(".stm-style-0{stroke:");
 
 		var plain = Render("%%{init: {\"theme\": \"default\"}}%%\nsequenceDiagram\nA->>B: hi\n");
-		Verify(() => !plain.Contains("stm-style", StringComparison.Ordinal));
+		plain.Should().NotContain("stm-style");
 	}
 
 	[Test]
@@ -197,9 +213,9 @@ public class SequenceRenderTests
 			foreach (var look in new[] { "classic", "neo" })
 			{
 				var svg = Render($"%%{{init: {{\"theme\": \"{theme}\", \"look\": \"{look}\"}}}}%%\nsequenceDiagram\nactor A\nparticipant B@{{ \"type\": \"queue\" }}\nA->>B: hi\nNote over A: n\nloop x\nB-->>A: y\nend\n");
-				Verify(svg.Contains("#mermaid .messageLine1{", StringComparison.Ordinal), $"{theme} {look}");
-				Verify(svg.Contains("#mermaid [id$=\"-arrowhead\"] path{", StringComparison.Ordinal), $"{theme} {look}");
-				Verify(look == "neo" == svg.Contains("id=\"mermaid-drop-shadow\"", StringComparison.Ordinal), $"{theme} {look}");
+				svg.Should().Contain("#mermaid .messageLine1{", $"{theme} {look}");
+				svg.Should().Contain("#mermaid [id$=\"-arrowhead\"] path{", $"{theme} {look}");
+				(look == "neo").Should().Be(svg.Contains("id=\"mermaid-drop-shadow\"", StringComparison.Ordinal), $"{theme} {look}");
 			}
 		}
 	}
@@ -207,7 +223,7 @@ public class SequenceRenderTests
 	[Test]
 	public void AnEndsWithAttributeSelectorIsAllowed()
 	{
-		Verify(() => CssSelector.Parse("[id$=\"-arrowhead\"] path").Text == "[id$=\"-arrowhead\"] path");
+		CssSelector.Parse("[id$=\"-arrowhead\"] path").Text.Should().Be("[id$=\"-arrowhead\"] path");
 		Throws<ArgumentException>(() => CssSelector.Parse("[id^=\"x\"]"));
 		Throws<ArgumentException>(() => CssSelector.Parse("[id$=x]"));
 	}

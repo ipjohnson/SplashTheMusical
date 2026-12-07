@@ -83,7 +83,7 @@ public class MindmapRenderTests
 			{
 				var a = nodes[i].Geometry!.Bounds.Offset(new(nodes[i].X, nodes[i].Y));
 				var b = nodes[j].Geometry!.Bounds.Offset(new(nodes[j].X, nodes[j].Y));
-				Verify(() => a.MaxX <= b.MinX || b.MaxX <= a.MinX || a.MaxY <= b.MinY || b.MaxY <= a.MinY);
+				(a.MaxX <= b.MinX || b.MaxX <= a.MinX || a.MaxY <= b.MinY || b.MaxY <= a.MinY).Should().BeTrue();
 			}
 		}
 

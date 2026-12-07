@@ -3,6 +3,7 @@ using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Animations;
 
@@ -40,17 +41,25 @@ public class EdgeAnimationModelTests
 	{
 		var animation = Animated($"flowchart LR\n  A e1@--> B\n  {data}\n")!.Animation;
 
-		Verify(() => animation.Duration == TimeSpan.FromSeconds(seconds));
-		Verify(() => animation.Loop && animation.Hold == TimeSpan.Zero && animation.Intro == TimeSpan.Zero);
-		Verify(() => animation.Steps.Count == 1 && animation.Steps[0].Label == "Step 1" && animation.Steps[0].End == animation.Duration);
+		animation.Duration.Should().Be(TimeSpan.FromSeconds(seconds));
+		animation.Loop.Should().BeTrue();
+		animation.Hold.Should().Be(TimeSpan.Zero);
+		animation.Intro.Should().Be(TimeSpan.Zero);
+		animation.Steps.Should().HaveCount(1);
+		animation.Steps[0].Label.Should().Be("Step 1");
+		animation.Steps[0].End.Should().Be(animation.Duration);
 		var track = animation.Tracks.Single();
-		Verify(() => track.Property == AnimationProperty.Dash && track.Target == "e1" && track.Elements.Single().Id == "e1");
+		track.Property.Should().Be(AnimationProperty.Dash);
+		track.Target.Should().Be("e1");
+		track.Elements.Single().Id.Should().Be("e1");
 
 		// 900 units in the stylesheet's 20 s or 50 s, rounded to whole patterns of 14 so a loop does not jump.
-		Verify(() => track.Keyframes.Count == 2 && track.Keyframes[0].At == TimeSpan.Zero && track.Keyframes[1].At == animation.Duration);
-		Verify(() => track.Keyframes[0].Value == new AnimationDash([9, 5], 900));
-		Verify(() => track.Keyframes[1].Value == new AnimationDash([9, 5], 900 - (Math.Round(900 / 14.0) * 14)));
-		Verify(() => track.Keyframes[1].Ease == AnimationEase.Linear);
+		track.Keyframes.Should().HaveCount(2);
+		track.Keyframes[0].At.Should().Be(TimeSpan.Zero);
+		track.Keyframes[1].At.Should().Be(animation.Duration);
+		track.Keyframes[0].Value.Should().Be(new AnimationDash([9, 5], 900));
+		track.Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 900 - (Math.Round(900 / 14.0) * 14)));
+		track.Keyframes[1].Ease.Should().Be(AnimationEase.Linear);
 	}
 
 	[Test]
@@ -58,12 +67,12 @@ public class EdgeAnimationModelTests
 	{
 		var animation = Animated("flowchart LR\n  A e1@--> B\n  B e2@--> C\n  e1@{ animation: fast }\n  e2@{ animation: slow }\n")!.Animation;
 
-		Verify(() => animation.Duration == TimeSpan.FromSeconds(50));
-		Verify(() => animation.Tracks.Select(t => t.Target).SequenceEqual(["e1", "e2"]));
+		animation.Duration.Should().Be(TimeSpan.FromSeconds(50));
+		animation.Tracks.Select(t => t.Target).Should().Equal(["e1", "e2"]);
 
 		// 45 units a second for 50 s is 160.7 patterns, and 18 for 50 s is 64.3.
-		Verify(() => animation.Tracks[0].Keyframes[1].Value == new AnimationDash([9, 5], 900 - (161 * 14)));
-		Verify(() => animation.Tracks[1].Keyframes[1].Value == new AnimationDash([9, 5], 900 - (64 * 14)));
+		animation.Tracks[0].Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 900 - (161 * 14)));
+		animation.Tracks[1].Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 900 - (64 * 14)));
 	}
 
 	[Test]
@@ -82,14 +91,14 @@ public class EdgeAnimationModelTests
 			  linkStyle 0 stroke-dasharray: 6 4,stroke-dashoffset: -500,animation: dash 10s linear infinite
 			""")!.Animation;
 
-		Verify(() => classDef.Duration == TimeSpan.FromSeconds(25));
-		Verify(() => classDef.Tracks.Single().Keyframes[0].Value == new AnimationDash([9, 9], 900));
-		Verify(() => classDef.Tracks.Single().Keyframes[1].Value == new AnimationDash([9, 9], 0));
+		classDef.Duration.Should().Be(TimeSpan.FromSeconds(25));
+		classDef.Tracks.Single().Keyframes[0].Value.Should().Be(new AnimationDash([9, 9], 900));
+		classDef.Tracks.Single().Keyframes[1].Value.Should().Be(new AnimationDash([9, 9], 0));
 
 		// A negative offset runs the dashes backwards: 500 units in 10 s is 50 patterns of 10.
-		Verify(() => linkStyle.Duration == TimeSpan.FromSeconds(10));
-		Verify(() => linkStyle.Tracks.Single().Target == "A-->B");
-		Verify(() => linkStyle.Tracks.Single().Keyframes[1].Value == new AnimationDash([6, 4], 0));
+		linkStyle.Duration.Should().Be(TimeSpan.FromSeconds(10));
+		linkStyle.Tracks.Single().Target.Should().Be("A-->B");
+		linkStyle.Tracks.Single().Keyframes[1].Value.Should().Be(new AnimationDash([6, 4], 0));
 	}
 
 	[Test]
@@ -103,9 +112,9 @@ public class EdgeAnimationModelTests
 			""")!.Animation;
 
 		// The class's 9,5 is important, and 140 units in 2 s is 70 a second.
-		Verify(() => animation.Duration == TimeSpan.FromSeconds(2));
-		Verify(() => animation.Tracks.Single().Keyframes[0].Value == new AnimationDash([9, 5], 140));
-		Verify(() => animation.Tracks.Single().Keyframes[1].Value == new AnimationDash([9, 5], 0));
+		animation.Duration.Should().Be(TimeSpan.FromSeconds(2));
+		animation.Tracks.Single().Keyframes[0].Value.Should().Be(new AnimationDash([9, 5], 140));
+		animation.Tracks.Single().Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 0));
 	}
 
 	[Test]
@@ -119,8 +128,9 @@ public class EdgeAnimationModelTests
 		var source = $"flowchart LR\n  A e1@--> B\n  {styles}\n";
 		var rendered = Mermaid.Default.Render(source, Attributes);
 
-		Verify(() => !rendered.IsAnimated && rendered.Animation is null);
-		Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(source, Attributes));
+		rendered.IsAnimated.Should().BeFalse();
+		rendered.Animation.Should().BeNull();
+		rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(source, Attributes));
 	}
 
 	[Test]
@@ -128,21 +138,27 @@ public class EdgeAnimationModelTests
 	{
 		var animation = Animated(Steps)!.Animation;
 
-		Verify(() => animation.Duration == TimeSpan.FromSeconds(1.5) && animation.Hold == TimeSpan.Zero && animation.Loop);
-		Verify(() => animation.Steps.Select(s => (s.Begin.TotalSeconds, s.End.TotalSeconds)).SequenceEqual([(0, 0.5), (0.5, 1), (1, 1.5)]));
-		Verify(() => animation.Steps[0] is { Label: "Client → API", From: "Client", To: "API" });
-		Verify(() => animation.Steps[1] is { Label: "Step 2", From: null, To: null });
-		Verify(() => animation.Steps[2] is { Label: "lookup", From: "API", To: "Cache" });
+		animation.Duration.Should().Be(TimeSpan.FromSeconds(1.5));
+		animation.Hold.Should().Be(TimeSpan.Zero);
+		animation.Loop.Should().BeTrue();
+		animation.Steps.Select(s => (s.Begin.TotalSeconds, s.End.TotalSeconds)).Should().Equal([(0, 0.5), (0.5, 1), (1, 1.5)]);
+		(animation.Steps[0] is { Label: "Client → API", From: "Client", To: "API" }).Should().BeTrue();
+		(animation.Steps[1] is { Label: "Step 2", From: null, To: null }).Should().BeTrue();
+		(animation.Steps[2] is { Label: "lookup", From: "API", To: "Cache" }).Should().BeTrue();
 
-		Verify(() => animation.Tracks.Select(t => t.Target).SequenceEqual(["e1", "e2", "e3"]));
+		animation.Tracks.Select(t => t.Target).Should().Equal(["e1", "e2", "e3"]);
 		foreach (var track in animation.Tracks)
 		{
-			Verify(() => track.Property == AnimationProperty.Travel && track.Travel!.Dot == AnimationDot.Default && track.Travel.Ease == AnimationEase.Linear);
-			Verify(() => track.Travel!.Highlight == new AnimationHighlight(4, 0.6, track.End));
-			Verify(() => track.Travel!.Duration == TimeSpan.FromSeconds(0.5));
+			track.Property.Should().Be(AnimationProperty.Travel);
+			track.Travel!.Dot.Should().Be(AnimationDot.Default);
+			track.Travel.Ease.Should().Be(AnimationEase.Linear);
+			track.Travel!.Highlight.Should().Be(new AnimationHighlight(4, 0.6, track.End));
+			track.Travel!.Duration.Should().Be(TimeSpan.FromSeconds(0.5));
 		}
 
-		Verify(() => animation.Tracks[0].Begin == TimeSpan.Zero && animation.Tracks[1].Begin == TimeSpan.FromSeconds(1) && animation.Tracks[2].Begin == TimeSpan.FromSeconds(1));
+		animation.Tracks[0].Begin.Should().Be(TimeSpan.Zero);
+		animation.Tracks[1].Begin.Should().Be(TimeSpan.FromSeconds(1));
+		animation.Tracks[2].Begin.Should().Be(TimeSpan.FromSeconds(1));
 	}
 
 	[Test]
@@ -152,9 +168,9 @@ public class EdgeAnimationModelTests
 		var animated = Animated(source)!;
 		var still = Mermaid.Default.RenderSvg(source, Attributes);
 
-		Verify(() => Count(still, "edge-step-badge") > 0);
-		Verify(() => Count(animated.Base, "edge-step-badge") + animated.Layers.Sum(l => Count(l.Svg, "edge-step-badge")) == Count(still, "edge-step-badge"));
-		Verify(() => Count(animated.FrameAt(TimeSpan.FromSeconds(0.25)), "edge-step-badge") == Count(still, "edge-step-badge"));
+		Count(still, "edge-step-badge").Should().BeGreaterThan(0);
+		(Count(animated.Base, "edge-step-badge") + animated.Layers.Sum(l => Count(l.Svg, "edge-step-badge"))).Should().Be(Count(still, "edge-step-badge"));
+		Count(animated.FrameAt(TimeSpan.FromSeconds(0.25)), "edge-step-badge").Should().Be(Count(still, "edge-step-badge"));
 	}
 
 	[Test]
@@ -179,13 +195,18 @@ public class EdgeAnimationModelTests
 
 		// The block's two steps of 1 s, its hold and its tracks, then e3's flow over its cycle. e1's dash and e2's travel
 		// are the block's.
-		Verify(() => animation.Duration == TimeSpan.FromSeconds(2) && animation.Hold == TimeSpan.FromSeconds(1));
-		Verify(() => animation.Steps.Count == 2);
-		Verify(() => animation.Tracks.Count(t => t.Target == "e1") == 1 && animation.Tracks.Single(t => t.Target == "e1").Begin == TimeSpan.FromSeconds(1));
-		Verify(() => animation.Tracks.Count(t => t.Target == "e2") == 1 && animation.Tracks.Single(t => t.Target == "e2").Begin == TimeSpan.FromSeconds(1));
+		animation.Duration.Should().Be(TimeSpan.FromSeconds(2));
+		animation.Hold.Should().Be(TimeSpan.FromSeconds(1));
+		animation.Steps.Should().HaveCount(2);
+		animation.Tracks.Count(t => t.Target == "e1").Should().Be(1);
+		animation.Tracks.Single(t => t.Target == "e1").Begin.Should().Be(TimeSpan.FromSeconds(1));
+		animation.Tracks.Count(t => t.Target == "e2").Should().Be(1);
+		animation.Tracks.Single(t => t.Target == "e2").Begin.Should().Be(TimeSpan.FromSeconds(1));
 		var e3 = animation.Tracks[^1];
-		Verify(() => e3.Target == "e3" && e3.Property == AnimationProperty.Dash && e3.End == animation.Duration);
-		Verify(() => e3.Keyframes[1].Value == new AnimationDash([9, 5], 900 - (3 * 14)));
+		e3.Target.Should().Be("e3");
+		e3.Property.Should().Be(AnimationProperty.Dash);
+		e3.End.Should().Be(animation.Duration);
+		e3.Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 900 - (3 * 14)));
 	}
 
 	[Test]
@@ -193,11 +214,14 @@ public class EdgeAnimationModelTests
 	{
 		var animation = Animated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 4 }\n")!.Animation;
 
-		Verify(() => animation.Duration == TimeSpan.FromSeconds(4));
-		Verify(() => animation.Steps.Count == 3 && animation.Steps[2] is { Label: "Step 3", From: null, To: null });
-		Verify(() => animation.Steps[2].Begin == animation.Steps[1].End && animation.Steps[2].End == animation.Duration);
+		animation.Duration.Should().Be(TimeSpan.FromSeconds(4));
+		animation.Steps.Should().HaveCount(3);
+		(animation.Steps[2] is { Label: "Step 3", From: null, To: null }).Should().BeTrue();
+		animation.Steps[2].Begin.Should().Be(animation.Steps[1].End);
+		animation.Steps[2].End.Should().Be(animation.Duration);
 		var travel = animation.Tracks.Single(t => t.Property == AnimationProperty.Travel);
-		Verify(() => travel.Begin == TimeSpan.FromSeconds(3) && travel.End == TimeSpan.FromSeconds(4));
+		travel.Begin.Should().Be(TimeSpan.FromSeconds(3));
+		travel.End.Should().Be(TimeSpan.FromSeconds(4));
 	}
 
 	[Test]
@@ -209,8 +233,8 @@ public class EdgeAnimationModelTests
 
 			var file = ManifestRules.Problems(animated.Manifest, bundle: false);
 			var bundle = ManifestRules.Problems(animated.WriteBundle(), bundle: true);
-			Verify(() => file.Count == 0, $"{string.Join('\n', file)}");
-			Verify(() => bundle.Count == 0, $"{string.Join('\n', bundle)}");
+			file.Should().BeEmpty($"{string.Join('\n', file)}");
+			bundle.Should().BeEmpty($"{string.Join('\n', bundle)}");
 		}
 	}
 
@@ -220,11 +244,11 @@ public class EdgeAnimationModelTests
 		var animated = Animated(Fast)!;
 		var still = Mermaid.Default.RenderSvg(Fast, Attributes);
 
-		Verify(() => animated.FrameAt(TimeSpan.Zero) == still);
+		animated.FrameAt(TimeSpan.Zero).Should().Be(still);
 		var frame = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(10)));
 		var dashes = AttributeStyles.FoldDashes([9, 5], 900 - (64 * 14 / 2.0));
-		Verify(() => frame.Contains($"stroke-dasharray=\"{dashes}\"", StringComparison.Ordinal), frame);
-		Verify(() => frame != still);
+		frame.Should().Contain($"stroke-dasharray=\"{dashes}\"", frame);
+		frame.Should().NotBe(still);
 	}
 
 	[Test]
@@ -234,15 +258,15 @@ public class EdgeAnimationModelTests
 		var still = Mermaid.Default.RenderSvg(Steps, Attributes);
 
 		var moving = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));
-		Verify(() => Regex.IsMatch(moving, "<circle cx=\"[-0-9.]+\" cy=\"[-0-9.]+\" r=\"4\""), moving);
-		Verify(() => Count(moving, "stroke-width=\"4\" stroke-opacity=\"0.6\"") == 1);
+		Regex.IsMatch(moving, "<circle cx=\"[-0-9.]+\" cy=\"[-0-9.]+\" r=\"4\"").Should().BeTrue(moving);
+		Count(moving, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
 
 		// Step 3 travels e2 and e3, and its end shows their highlights and no dot.
 		var last = SvgDocuments.Checked(animated.FrameAtStep(2));
-		Verify(() => !last.Contains("<circle", StringComparison.Ordinal));
-		Verify(() => Count(last, "stroke-width=\"4\" stroke-opacity=\"0.6\"") == 2);
+		last.Should().NotContain("<circle");
+		Count(last, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(2);
 		var empty = SvgDocuments.Checked(animated.FrameAtStep(1));
-		Verify(() => empty == still);
+		empty.Should().Be(still);
 	}
 
 	[Test]
@@ -252,13 +276,14 @@ public class EdgeAnimationModelTests
 		{
 			var svg = Mermaid.Default.RenderSvg(source);
 
-			Verify(() => !svg.Contains("stm-anim", StringComparison.Ordinal) && !svg.Contains("<metadata", StringComparison.Ordinal));
-			Verify(() => Mermaid.Default.Render(source).Svg == svg);
-			Verify(() => Mermaid.Default.Render(source, Attributes).Svg == Mermaid.Default.RenderSvg(source, Attributes));
+			svg.Should().NotContain("stm-anim");
+			svg.Should().NotContain("<metadata");
+			Mermaid.Default.Render(source).Svg.Should().Be(svg);
+			Mermaid.Default.Render(source, Attributes).Svg.Should().Be(Mermaid.Default.RenderSvg(source, Attributes));
 		}
 
-		Verify(() => Mermaid.Default.RenderSvg(Fast).Contains("edge-animation-fast", StringComparison.Ordinal));
-		Verify(() => Mermaid.Default.RenderSvg(Steps).Contains("<animateMotion", StringComparison.Ordinal));
+		Mermaid.Default.RenderSvg(Fast).Should().Contain("edge-animation-fast");
+		Mermaid.Default.RenderSvg(Steps).Should().Contain("<animateMotion");
 	}
 
 	[Test]
@@ -271,12 +296,14 @@ public class EdgeAnimationModelTests
 		// With a block a flow takes the block's cycle, and a step past it makes the cycle longer.
 		var withBlock = Animated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 20 }\n", options);
 
-		Verify(() => alone is null);
-		Verify(() => withBlock is not null && withBlock.Animation.Tracks.All(t => t.Property == AnimationProperty.Opacity));
-		Verify(() => diagnostics.Count == 2 && diagnostics.TrueForAll(d => d.Severity == DiagnosticSeverity.Warning && d.Message.Contains("MaxAnimationDuration", StringComparison.Ordinal)));
+		alone.Should().BeNull();
+		NotNull(withBlock);
+		withBlock.Animation.Tracks.All(t => t.Property == AnimationProperty.Opacity).Should().BeTrue();
+		diagnostics.Should().HaveCount(2);
+		diagnostics.TrueForAll(d => d.Severity == DiagnosticSeverity.Warning && d.Message.Contains("MaxAnimationDuration", StringComparison.Ordinal)).Should().BeTrue();
 
 		var few = Animated(Steps, new RenderOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 2 } });
-		Verify(() => few is null);
+		few.Should().BeNull();
 	}
 
 	[Test]
@@ -284,7 +311,8 @@ public class EdgeAnimationModelTests
 	{
 		var rendered = Mermaid.Default.Render(Fast, Attributes with { Animation = AnimationOptions.Default with { Enabled = false } });
 
-		Verify(() => !rendered.IsAnimated && rendered.Svg == Mermaid.Default.RenderSvg(Fast, Attributes));
+		rendered.IsAnimated.Should().BeFalse();
+		rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(Fast, Attributes));
 	}
 
 	[Test]
@@ -294,8 +322,9 @@ public class EdgeAnimationModelTests
 		var animated = (FlowchartDocument)Mermaid.Default.Parse(Fast);
 		var styled = (FlowchartDocument)Mermaid.Default.Parse("flowchart LR\n  A --> B\n  linkStyle default animation: dash 2s\n");
 
-		Verify(() => !FlowchartEdgeAnimations.MayAnimate(plain));
-		Verify(() => FlowchartEdgeAnimations.MayAnimate(animated) && FlowchartEdgeAnimations.MayAnimate(styled));
+		FlowchartEdgeAnimations.MayAnimate(plain).Should().BeFalse();
+		FlowchartEdgeAnimations.MayAnimate(animated).Should().BeTrue();
+		FlowchartEdgeAnimations.MayAnimate(styled).Should().BeTrue();
 	}
 
 	[Test]
@@ -303,7 +332,7 @@ public class EdgeAnimationModelTests
 	{
 		var document = Mermaid.Default.Parse(Fast);
 
-		Verify(() => document.Animation is null);
+		document.Animation.Should().BeNull();
 	}
 
 	private static AnimatedSvg? Animated(string source, RenderOptions? options = null) => Mermaid.Default.Render(source, options).Animation;

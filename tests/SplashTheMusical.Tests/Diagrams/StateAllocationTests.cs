@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.State;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -24,8 +25,8 @@ public class StateAllocationTests
 		var model = Allocations.Measure(() => Sink = Model());
 
 		SequenceAssert.Equal(StateDump.Lines(parsed!), StateDump.Lines((StateDocument)Sink!));
-		Verify(!context.Diagnostics.Any());
-		Verify(parse == model);
+		context.Diagnostics.Should().BeEmpty();
+		parse.Should().Be(model);
 	}
 
 	/// <summary>The document <see cref="Source"/> parses to, built with the strings and lists the parser makes.</summary>

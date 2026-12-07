@@ -31,8 +31,8 @@ public class AllocationsTests
 	{
 		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => Sink = OneObject());
 
-		Verify(() => steady == ObjectBytes);
-		Verify(() => afterCollection == ObjectBytes);
+		steady.Should().Be(ObjectBytes);
+		afterCollection.Should().Be(ObjectBytes);
 	}
 
 	[Test]
@@ -42,8 +42,8 @@ public class AllocationsTests
 
 		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => GC.KeepAlive(cache.Get()));
 
-		Verify(() => steady == 0);
-		Verify(() => afterCollection > 1000);
+		steady.Should().Be(0);
+		afterCollection.Should().BeGreaterThan(1000);
 	}
 
 	// A weak reference's target can outlive a gen0 collection: one that another test's thread starts while a call holds

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Treemap;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -33,8 +34,8 @@ public class D3FormatTests
 			checkedLines++;
 		}
 
-		Verify(!problems.Take(30).Any(), $"{problems.Count} differences:\n{string.Join('\n', problems.Take(30))}");
-		Verify(() => checkedLines >= 1000);
+		problems.Take(30).Should().BeEmpty($"{problems.Count} differences:\n{string.Join('\n', problems.Take(30))}");
+		checkedLines.Should().BeGreaterThanOrEqualTo(1000);
 	}
 
 	[Test]
@@ -62,7 +63,7 @@ public class D3FormatTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -80,18 +81,18 @@ public class D3FormatTests
 	[Arguments("", 1234, "1,234")]
 	[Arguments("$,", 1234567, "$1,234,567")]
 	public void TheValueFormatIsMermaids(string format, double value, string expected) =>
-		Verify(() => TreemapValueFormat.For(MermaidValue.FromString(format), int.MaxValue).Format(value) == expected);
+		TreemapValueFormat.For(MermaidValue.FromString(format), int.MaxValue).Format(value).Should().Be(expected);
 
 	[Test]
 	public void AValueFormatThatIsNotAStringFallsBackToCommas() =>
-		Verify(() => TreemapValueFormat.For(MermaidValue.FromNumber(5), int.MaxValue).Format(1234.5) == "1,234.5");
+		TreemapValueFormat.For(MermaidValue.FromNumber(5), int.MaxValue).Format(1234.5).Should().Be("1,234.5");
 
 	[Test]
 	public void ARestD3RefusesAfterADollarFailsTheRenderWithD3sMessage()
 	{
 		var format = TreemapValueFormat.For(MermaidValue.FromString("$abc"), int.MaxValue);
 		var error = Throws<MermaidParseException>(() => format.Format(1));
-		Verify(() => error.Diagnostics[0].Message == "invalid format: abc");
+		error.Diagnostics[0].Message.Should().Be("invalid format: abc");
 	}
 
 	[Test]

@@ -1,4 +1,5 @@
 using SplashTheMusical.Benchmarks;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 
@@ -25,8 +26,8 @@ public class MermaiderDrawingTests
 			}
 		}
 
-		Verify(() => rows.Count > 0);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		rows.Count.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -36,7 +37,7 @@ public class MermaiderDrawingTests
 			.Where(c => StmBenchmarks.Measured.Contains(c.Type) && MermaiderDrawing.Labels(c.Source) is null)
 			.Select(c => c.Id)
 			.ToList();
-		Verify(!withoutLabels.Any(), $"{string.Join('\n', withoutLabels)}");
+		withoutLabels.Should().BeEmpty($"{string.Join('\n', withoutLabels)}");
 	}
 
 	[Test]
@@ -47,7 +48,8 @@ public class MermaiderDrawingTests
 	{
 		var verdict = MermaiderDrawing.Judge(BenchmarkSet.Read(Repository.Resolve("corpus"), corpusCase));
 		var lacks = string.Join(' ', verdict.Missing);
-		Verify(() => verdict.Renders && lacks == missing);
+		verdict.Renders.Should().BeTrue();
+		lacks.Should().Be(missing);
 	}
 
 	[Test]
@@ -58,21 +60,21 @@ public class MermaiderDrawingTests
 	public void AcceptsACaseMermaiderFormatsDifferently(string corpusCase)
 	{
 		var verdict = MermaiderDrawing.Judge(BenchmarkSet.Read(Repository.Resolve("corpus"), corpusCase));
-		Verify(verdict.Draws, $"{corpusCase} lacks {string.Join(' ', verdict.Missing)}");
+		verdict.Draws.Should().BeTrue($"{corpusCase} lacks {string.Join(' ', verdict.Missing)}");
 	}
 
 	[Test]
 	public void ALabelsWordsLeaveOutMarkupAndEntityCodes()
 	{
 		var words = string.Join(' ', MermaiderDrawing.Words("A <b>wide</b> one#quot;&amp;B\\nR"));
-		Verify(() => words == "a wide one b r");
+		words.Should().Be("a wide one b r");
 	}
 
 	[Test]
 	public void TheSvgsWordsAreThoseInsideTextElements()
 	{
 		var words = string.Join(' ', MermaiderDrawing.TextWords("<svg><style>.a{fill:red}</style><text x=\"1\"><tspan>Auth &amp; Service</tspan></text><g><rect/></g></svg>").Order(StringComparer.Ordinal));
-		Verify(() => words == "auth service");
+		words.Should().Be("auth service");
 	}
 
 	[Test]
@@ -80,6 +82,6 @@ public class MermaiderDrawingTests
 	{
 		var undrawn = BenchmarkSet.Load().Where(c => !MermaiderDrawing.Draws(c.Source)).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
 		var rows = MermaiderBenchmarks.Cases().Where(row => undrawn.Contains(row[..row.IndexOf('/', StringComparison.Ordinal)])).ToList();
-		Verify(!rows.Any(), $"{string.Join('\n', rows)}");
+		rows.Should().BeEmpty($"{string.Join('\n', rows)}");
 	}
 }

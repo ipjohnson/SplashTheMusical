@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Globalization;
 using System.Xml.Linq;
 using SplashTheMusical.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Rendering;
 
@@ -56,8 +57,8 @@ public class AttributeOutputTests
 			checkedValues++;
 		}
 
-		Verify(() => checkedValues > 600);
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		checkedValues.Should().BeGreaterThan(600);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -65,7 +66,7 @@ public class AttributeOutputTests
 	{
 		var computed = File.ReadLines(Path.Combine(CascadeFolder, "computed.txt")).Where(l => !l.StartsWith('#')).Select(l => l.Split('\t')[0]).ToHashSet();
 		var missing = ReadCases().Select(c => c.Name).Where(n => !computed.Contains(n)).ToList();
-		Verify(missing.Count == 0, $"Run mise run cascade-fixture: {string.Join(", ", missing)}");
+		missing.Should().BeEmpty($"Run mise run cascade-fixture: {string.Join(", ", missing)}");
 	}
 
 	[Test]
@@ -79,7 +80,7 @@ public class AttributeOutputTests
 	[Arguments("rect:nth-of-type(2n+1)", 0x000101)]
 	[Arguments(".a+.b~*", 0x000200)]
 	public void SpecificityCountsIdsClassesAndTypes(string selector, int specificity) =>
-		Verify(() => CompiledSelector.Compile(CssSelector.Parse(selector)).Specificity == specificity + 0x010000);
+		CompiledSelector.Compile(CssSelector.Parse(selector)).Specificity.Should().Be(specificity + 0x010000);
 
 	[Test]
 	public void TheRootSelectorMatchesOnlyTheSvg()
@@ -87,10 +88,10 @@ public class AttributeOutputTests
 		var root = new CssElement("svg", null);
 		var child = new CssElement("svg", root);
 		var selector = CompiledSelector.Compile(CssSelector.Root);
-		Verify(() => selector.Matches(root));
-		Verify(() => !selector.Matches(child));
-		Verify(() => CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(child));
-		Verify(() => !CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(root));
+		selector.Matches(root).Should().BeTrue();
+		selector.Matches(child).Should().BeFalse();
+		CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(child).Should().BeTrue();
+		CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(root).Should().BeFalse();
 	}
 
 	[Test]
@@ -110,7 +111,7 @@ public class AttributeOutputTests
 	[Arguments("1,0", 0, "none")]
 	[Arguments("0,0", 0, "none")]
 	public void ADashOffsetFoldsIntoTheDashArray(string dashes, double offset, string expected) =>
-		Verify(() => AttributeStyles.FoldDashes(dashes.Split(',').Select(d => double.Parse(d, CultureInfo.InvariantCulture)).ToArray(), offset) == expected);
+		AttributeStyles.FoldDashes(dashes.Split(',').Select(d => double.Parse(d, CultureInfo.InvariantCulture)).ToArray(), offset).Should().Be(expected);
 
 	[Test]
 	public void TheAttributeOutputHasNoStyleElementAndPutsTheRootRuleOnTheSvg()
@@ -131,7 +132,7 @@ public class AttributeOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\" fill=\"#333333\" font-size=\"16\"><title>Title</title><desc>Description</desc><g/></svg>");
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\" fill=\"#333333\" font-size=\"16\"><title>Title</title><desc>Description</desc><g/></svg>");
 	}
 
 	[Test]
@@ -168,7 +169,7 @@ public class AttributeOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><defs></defs><path class=\"edge\" d=\"M0 0L1 1\" stroke=\"#ff0000\"/></svg>");
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><defs></defs><path class=\"edge\" d=\"M0 0L1 1\" stroke=\"#ff0000\"/></svg>");
 	}
 
 	[Test]
@@ -193,7 +194,7 @@ public class AttributeOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g><clipPath id=\"m-viewport-1\"><rect x=\"-40\" y=\"0\" width=\"160\" height=\"80\"/></clipPath>"
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g><clipPath id=\"m-viewport-1\"><rect x=\"-40\" y=\"0\" width=\"160\" height=\"80\"/></clipPath>"
 			+ "<g transform=\"translate(12, 0) scale(0.3, 0.3)\" clip-path=\"url(#m-viewport-1)\"><path fill=\"#123456\" d=\"M0 0L80 80\"/></g></g></svg>");
 	}
 
@@ -242,7 +243,7 @@ public class AttributeOutputTests
 		});
 
 		// 1em of the initial 16px, and central's (14 - 3) / 2 of Liberation Sans's rounded ascent and descent.
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text y=\"21.5\" font-family=\"Liberation Sans\"/></svg>");
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text y=\"21.5\" font-family=\"Liberation Sans\"/></svg>");
 	}
 
 	[Test]
@@ -263,7 +264,7 @@ public class AttributeOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g fill=\"#123456\"><circle r=\"5\"/></g></svg>");
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g fill=\"#123456\"><circle r=\"5\"/></g></svg>");
 	}
 
 	[Test]
@@ -272,8 +273,9 @@ public class AttributeOutputTests
 		var svg = Mermaid.Default.RenderSvg("info", new RenderOptions { Output = SvgOutput.Attributes });
 		var root = XDocument.Parse(svg).Root!;
 
-		Verify(() => (string?)root.Attribute("width") == "400" && (string?)root.Attribute("height") == "150");
-		Verify(() => !Mermaid.Default.RenderSvg("info").Contains("height=", StringComparison.Ordinal));
+		((string?)root.Attribute("width")).Should().Be("400");
+		((string?)root.Attribute("height")).Should().Be("150");
+		Mermaid.Default.RenderSvg("info").Should().NotContain("height=");
 	}
 
 	[Test]
@@ -284,29 +286,29 @@ public class AttributeOutputTests
 		var attributes = Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Attributes });
 		var instance = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes }).RenderSvg(Source);
 
-		Verify(stylesheet.Contains("<style>", StringComparison.Ordinal));
-		Verify(!attributes.Contains("<style", StringComparison.Ordinal));
-		Verify(() => instance == attributes);
-		Verify(() => SvgDocuments.Checked(attributes) == attributes);
+		stylesheet.Should().Contain("<style>");
+		attributes.Should().NotContain("<style");
+		instance.Should().Be(attributes);
+		SvgDocuments.Checked(attributes).Should().Be(attributes);
 		var document = XDocument.Parse(attributes);
 		var node = document.Descendants().First(e => ((string?)e.Attribute("class"))?.Split(' ').Contains("hot") == true);
 		var shape = node.Elements().First(e => e.Name.LocalName is "rect" or "path" or "polygon");
-		Verify(() => Effective(shape, "fill") == "#ff9966");
-		Verify(() => Effective(shape, "stroke") == "#333333");
-		Verify(() => Effective(shape, "stroke-width") == "4");
+		Effective(shape, "fill").Should().Be("#ff9966");
+		Effective(shape, "stroke").Should().Be("#333333");
+		Effective(shape, "stroke-width").Should().Be("4");
 		var edge = document.Descendants().Single(e => e.Name.LocalName == "path" && ((string?)e.Attribute("data-edge")) == "true");
-		Verify(() => Effective(edge, "stroke") == "#ffff33");
-		Verify(() => Effective(edge, "stroke-width") == "4");
+		Effective(edge, "stroke").Should().Be("#ffff33");
+		Effective(edge, "stroke-width").Should().Be("4");
 	}
 
 	[Test]
 	public void TheStylesheetOutputIsTheDefault()
 	{
-		Verify(() => MermaidOptions.Default.Output == SvgOutput.Stylesheet);
-		Verify(() => new RenderOptions().Output == null);
-		Verify(() => SvgOutput.Attributes.ToString() == "Attributes");
+		MermaidOptions.Default.Output.Should().Be(SvgOutput.Stylesheet);
+		new RenderOptions().Output.Should().BeNull();
+		SvgOutput.Attributes.ToString().Should().Be("Attributes");
 		const string Source = "flowchart LR\n  A --> B\n";
-		Verify(() => Mermaid.Default.RenderSvg(Source) == Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Stylesheet }));
+		Mermaid.Default.RenderSvg(Source).Should().Be(Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Stylesheet }));
 	}
 
 	private static IEnumerable<CascadeCase> ReadCases()

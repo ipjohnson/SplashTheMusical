@@ -2,6 +2,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -24,8 +25,8 @@ public class FlowchartHtmlLabelTests
 		var box = Measure("V2 build\\npath_prefix: elasticsearch-fundamentals");
 
 		SequenceAssert.Equal(Texts(box), "V2 build", "path_prefix:", "elasticsearch-", "fundamentals");
-		Verify(Math.Abs(box.Width - 120) <= 1e-9);
-		Verify(Math.Abs(box.Height - 84) <= 1e-9);
+		Math.Abs(box.Width - 120).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(box.Height - 84).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -34,7 +35,7 @@ public class FlowchartHtmlLabelTests
 		var box = Measure("V1 TableOfContentNodes");
 
 		SequenceAssert.Equal(Texts(box), "V1", "TableOfContentNodes");
-		Verify(Math.Abs(box.Width - 137.75) <= 1e-9);
+		Math.Abs(box.Width - 137.75).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -71,8 +72,8 @@ public class FlowchartHtmlLabelTests
 	{
 		const string Label = "This is a long markdown label that would wrap";
 
-		Verify(Measure(Label, FlowchartLabelType.Markdown).Lines.Count > 1);
-		Verify(Measure(Label, FlowchartLabelType.Markdown, autoWrap: false).Lines.Count == 1);
+		Measure(Label, FlowchartLabelType.Markdown).Lines.Count.Should().BeGreaterThan(1);
+		Measure(Label, FlowchartLabelType.Markdown, autoWrap: false).Lines.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -80,9 +81,9 @@ public class FlowchartHtmlLabelTests
 	{
 		var box = Measure("fa:fa-circle [DBServer\\SharedDbInstance].[SupportDb]");
 
-		Verify(box.Lines.Count == 3);
-		Verify(Texts(box)[1] == "[DBServer\\SharedDbInstance].");
-		Verify(Math.Abs(box.Width - 192.219) <= 0.001);
+		box.Lines.Should().HaveCount(3);
+		Texts(box)[1].Should().Be("[DBServer\\SharedDbInstance].");
+		Math.Abs(box.Width - 192.219).Should().BeLessThanOrEqualTo(0.001);
 	}
 
 	[Test]
@@ -90,8 +91,8 @@ public class FlowchartHtmlLabelTests
 	{
 		var box = Measure("fa:fa-spinner");
 
-		Verify(Math.Abs(box.Width - 120) <= 1e-9);
-		Verify(Math.Abs(box.Height - 0) <= 1e-9);
+		Math.Abs(box.Width - 120).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(box.Height - 0).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -106,10 +107,10 @@ public class FlowchartHtmlLabelTests
 		measure.Node(withText, "TB");
 		measure.Node(broken, "TB");
 
-		Verify(Math.Abs(alone.LabelBox!.Width - 120) <= 1e-9);
-		Verify(Math.Abs(alone.LabelBox.Height - 80) <= 1e-9);
-		Verify(Math.Abs(withText.LabelBox!.Height - (withText.LabelBox.Width + withText.LabelBox.LineHeight)) <= 1e-9);
-		Verify(Math.Abs(broken.LabelBox!.Height - 0) <= 1e-9);
+		Math.Abs(alone.LabelBox!.Width - 120).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(alone.LabelBox.Height - 80).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(withText.LabelBox!.Height - (withText.LabelBox.Width + withText.LabelBox.LineHeight)).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(broken.LabelBox!.Height - 0).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -121,12 +122,12 @@ public class FlowchartHtmlLabelTests
 		var square = ShapeDrawings.IconSquare(new ShapeNode { Label = label, HasLabel = true, AssetHeight = 60, Padding = 15, LabelPosition = "t", WrappingWidth = 120 });
 		var bare = ShapeDrawings.Icon(new ShapeNode { Label = new FixedLabel(0, 0), WrappingWidth = 120 });
 
-		Verify((icon.Width, icon.Height) == (48, 81));
-		Verify(Math.Abs(square.Width - 75) <= 1e-9);
-		Verify(Math.Abs(square.Height - 108) <= 1e-9);
-		Verify(Math.Abs(bare.Width - 48) <= 1e-9);
-		Verify(Math.Abs(bare.Height - 48) <= 1e-9);
-		Verify(label.Widths.All(width => Math.Abs((width ?? 0) - 120) <= 1e-9));
+		(icon.Width, icon.Height).Should().Be((48, 81));
+		Math.Abs(square.Width - 75).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(square.Height - 108).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(bare.Width - 48).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(bare.Height - 48).Should().BeLessThanOrEqualTo(1e-9);
+		label.Widths.All(width => Math.Abs((width ?? 0) - 120) <= 1e-9).Should().BeTrue();
 	}
 
 	private sealed class FixedLabel(double width, double height) : IShapeLabelMeasurer

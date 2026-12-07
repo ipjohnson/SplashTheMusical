@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using SplashTheMusical.Animations;
+using VerificationGlue.Fluent;
 using static SplashTheMusical.Tests.Animations.AnimationModelTests;
 
 namespace SplashTheMusical.Tests.Animations;
@@ -142,8 +143,8 @@ public class AnimationBasicTests
 		var animation = Animate("build", "flowchart LR\n  R --> S\n  X --> Y\n  Y --> X\n  subgraph G\n    Y\n  end");
 
 		Steps(animation, "0-1 R", "1-2 S", "2-3 X", "3-4 Y", "4-5 Y → X");
-		Verify(() => animation.Tracks.Single(t => t.Target == "G").Begin == Seconds(3));
-		Verify(() => animation.Tracks.Single(t => t.Target == "Y-->X").Begin == Seconds(4));
+		animation.Tracks.Single(t => t.Target == "G").Begin.Should().Be(Seconds(3));
+		animation.Tracks.Single(t => t.Target == "Y-->X").Begin.Should().Be(Seconds(4));
 	}
 
 	[Test]
@@ -151,7 +152,7 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("preset: pulse\nfrom: B", Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1 Check", "1-2 Done", "2-3 Start", "3-4 C");
 	}
 
@@ -181,14 +182,14 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("steps:\n  - travel: Client -> Balancer -> API\n    duration: 2s\n  - travel: API -> Cache", Routes);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-2 Client → API Client>API", "2-3 miss API>Cache");
 		Tracks(
 			animation,
 			"Client-->Balancer travel 0s+1s dot until 2s",
 			"Balancer-->API travel 1s+1s dot until 2s",
 			"API-->Cache travel 2s+1s dot until 3s");
-		Verify(() => animation.Tracks[2].Elements.Count == 2);
+		animation.Tracks[2].Elements.Should().HaveCount(2);
 	}
 
 	[Test]
@@ -208,9 +209,10 @@ public class AnimationBasicTests
 	{
 		var animation = Animate($"steps:\n  - travel: \"{route}\"", Routes);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Tracks[0].Target == target && animation.Tracks[^1].Elements.Count == 1);
-		Verify(() => animation.Steps[0].Label == label);
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Tracks[0].Target.Should().Be(target);
+		animation.Tracks[^1].Elements.Should().HaveCount(1);
+		animation.Steps[0].Label.Should().Be(label);
 	}
 
 	[Test]
@@ -218,7 +220,7 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("steps:\n  - travel: Orders DB -> API -> Balancer -> Client\n    duration: 1.5s\n  - flow: Balancer -> Client", Routes);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1.5 Orders DB → Client db>Client", "1.5-2.5 Step 2");
 		Tracks(
 			animation,
@@ -226,8 +228,8 @@ public class AnimationBasicTests
 			"API-->Balancer travel 0.5s+0.5s dot until 1.5s reverse",
 			"Balancer-->Client travel 1s+0.5s dot until 1.5s reverse",
 			"Balancer-->Client dash 1.5s=[9 5]@0, 2.5s=[9 5]@42");
-		Verify(() => animation.Tracks.Take(3).All(t => t.Reversed.SequenceEqual(t.Elements)));
-		Verify(() => animation.Tracks[3].Reversed.Count == 0);
+		animation.Tracks.Take(3).All(t => t.Reversed.SequenceEqual(t.Elements)).Should().BeTrue();
+		animation.Tracks[3].Reversed.Should().BeEmpty();
 	}
 
 	[Test]
@@ -248,12 +250,12 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("steps:\n  - show: [Orders DB, miss, API]\n  - highlight: Hi", Routes + "\n  Hi");
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Tracks.Select(t => t.Target).SequenceEqual(new[] { "db", "API-->Cache |miss|", "API", "Hi" }), $"{string.Join(", ", animation.Tracks.Select(t => t.Target))}");
-		Verify(() => animation.Tracks[1].Elements.Single().Kind == AnimationElementKind.Edge);
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Tracks.Select(t => t.Target).Should().Equal(new[] { "db", "API-->Cache |miss|", "API", "Hi" }, $"{string.Join(", ", animation.Tracks.Select(t => t.Target))}");
+		animation.Tracks[1].Elements.Single().Kind.Should().Be(AnimationElementKind.Edge);
 
 		var sequence = Animate("steps:\n  - highlight: Client\n  - travel: Hi", Sequence);
-		Verify(() => sequence.Tracks.Select(t => t.Target).SequenceEqual(new[] { "C", "msg:2" }));
+		sequence.Tracks.Select(t => t.Target).Should().Equal(new[] { "C", "msg:2" });
 	}
 
 	[Test]
@@ -261,7 +263,7 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("steps:\n  - travel: Client -> API -> DB\n  - travel: DB -> API |rows| -> Client", Orders);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Tracks(
 			animation,
 			"msg:1 travel 0s+0.5s dot until 1s",
@@ -275,7 +277,7 @@ public class AnimationBasicTests
 	public void APathTakesARouteLabelsAndReplies()
 	{
 		var trace = Animate("preset: trace\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
-		Verify(() => trace.Problems.Count == 0, $"{string.Join('\n', trace.Problems)}");
+		trace.Problems.Should().BeEmpty($"{string.Join('\n', trace.Problems)}");
 		Tracks(
 			trace,
 			"Client-->Balancer travel 0s+1s dot until 1s",
@@ -283,7 +285,7 @@ public class AnimationBasicTests
 			"API-->Cache |hit| travel 2s+1s dot until 3s");
 
 		var back = Animate("preset: pulse\npath: [Orders DB, API]", Routes);
-		Verify(() => back.Problems.Count == 0, $"{string.Join('\n', back.Problems)}");
+		back.Problems.Should().BeEmpty($"{string.Join('\n', back.Problems)}");
 		Steps(back, "0-1 Orders DB", "1-2 API");
 
 		var reply = Animate("preset: trace\npath: [Orders DB, API]", Routes);
@@ -297,9 +299,11 @@ public class AnimationBasicTests
 			"tracks:\n  - target: Orders DB -> API -> Balancer\n    travel: { begin: 0s, dur: 1s, dot: true }\n  - target: Client -> Balancer -> Client\n    opacity: [{ at: 0s, value: 0 }]",
 			Routes);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Tracks[0].Elements.Count == 2 && animation.Tracks[0].Reversed.SequenceEqual(animation.Tracks[0].Elements));
-		Verify(() => animation.Tracks[1].Elements.Count == 1 && animation.Tracks[1].Reversed.Count == 0);
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Tracks[0].Elements.Should().HaveCount(2);
+		animation.Tracks[0].Reversed.Should().Equal(animation.Tracks[0].Elements);
+		animation.Tracks[1].Elements.Should().HaveCount(1);
+		animation.Tracks[1].Reversed.Should().BeEmpty();
 	}
 
 	[Test]
@@ -307,7 +311,7 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("tracks:\n  - target: API\n    opacity: [{ at: 1s, value: 1 }]\nmarks:\n  - { at: 1s, label: Read, from: Orders DB, to: API }", Routes);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1 Read db>API");
 	}
 
@@ -324,17 +328,19 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("preset: build\nloop: true\nhold: 3s\nstepDuration: 0.5s", Sequence);
 
-		Verify(() => animation.Loop && animation.Hold == Seconds(3) && animation.Duration == Seconds(1));
+		animation.Loop.Should().BeTrue();
+		animation.Hold.Should().Be(Seconds(3));
+		animation.Duration.Should().Be(Seconds(1));
 		Steps(animation, "0-0.5 Hello", "0.5-1 Hi");
 	}
 
 	[Test]
 	public void ABlockLoopsUnlessItSaysLoopFalse()
 	{
-		Verify(() => Animate("trace", Flowchart).Loop);
-		Verify(() => !Animate("preset: trace\nloop: false", Flowchart).Loop);
-		Verify(() => Mermaid.Default.ExpandAnimation(Source("preset: trace\nloop: false", Flowchart)).Contains("  loop: false\n", StringComparison.Ordinal));
-		Verify(() => !Mermaid.Default.ExpandAnimation(Source("trace", Flowchart)).Contains("loop:", StringComparison.Ordinal));
+		Animate("trace", Flowchart).Loop.Should().BeTrue();
+		Animate("preset: trace\nloop: false", Flowchart).Loop.Should().BeFalse();
+		Mermaid.Default.ExpandAnimation(Source("preset: trace\nloop: false", Flowchart)).Should().Contain("  loop: false\n");
+		Mermaid.Default.ExpandAnimation(Source("trace", Flowchart)).Should().NotContain("loop:");
 	}
 
 	[Test]
@@ -342,9 +348,9 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("steps:\n  - show: [A]\n  - show: [B, e1]\n    duration: 0.5s\n  - travel: e1\n  - show: [C]", Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Intro == Seconds(1.5));
-		Verify(() => Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: e1", Flowchart)).Contains("  intro: 1s\n", StringComparison.Ordinal));
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Intro.Should().Be(Seconds(1.5));
+		Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: e1", Flowchart)).Should().Contain("  intro: 1s\n");
 	}
 
 	[Test]
@@ -358,26 +364,28 @@ public class AnimationBasicTests
 	{
 		var animation = Animate(block, Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Intro == TimeSpan.Zero, $"{animation.Intro}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Intro.Should().Be(TimeSpan.Zero, $"{animation.Intro}");
 	}
 
 	[Test]
 	public void AnIntroEndsAStepBeforeTheLast()
 	{
 		var marked = Animate("intro: 1s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]\nmarks:\n  - { at: 1s }\n  - { at: 2s }", Flowchart);
-		Verify(() => marked.Problems.Count == 0 && marked.Intro == Seconds(1));
+		marked.Problems.Should().BeEmpty();
+		marked.Intro.Should().Be(Seconds(1));
 
 		var own = Animate("steps:\n  - show: [A]\n  - travel: e1\nmarks:\n  - { at: 0.5s }\n  - { at: 2s }", Flowchart);
-		Verify(() => own.Intro == TimeSpan.Zero, "the block's own marks replace the steps the intro ended");
+		own.Intro.Should().Be(TimeSpan.Zero, "the block's own marks replace the steps the intro ended");
 
 		foreach (var intro in new[] { "1.5s", "2s" })
 		{
 			var animation = Animate($"intro: {intro}\npreset: trace\npath: [A, B, D]", Flowchart);
 			var problem = animation.Problems.Single();
-			Verify(() => animation.Intro == TimeSpan.Zero);
-			Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "intro", $"{problem}");
-			Verify(() => problem.Message.Contains("write one of 1s, or 0s for no intro", StringComparison.Ordinal), problem.Message);
+			animation.Intro.Should().Be(TimeSpan.Zero);
+			problem.Code.Should().Be(AnimationProblemCode.InvalidValue, $"{problem}");
+			problem.Path.Should().Be("intro", $"{problem}");
+			problem.Message.Should().Contain("write one of 1s, or 0s for no intro", problem.Message);
 		}
 	}
 
@@ -398,7 +406,7 @@ public class AnimationBasicTests
 			""",
 			Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-2 Start", "2-3 Check A>C", "3-5 Step 3", "5-7 Check");
 		Tracks(
 			animation,
@@ -450,8 +458,8 @@ public class AnimationBasicTests
 	{
 		var animation = Animate("steps:\n  - " + step, Flowchart + "\n  class B hot");
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Steps.Single().Label == label);
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Steps.Single().Label.Should().Be(label);
 	}
 
 	[Test]
@@ -467,10 +475,13 @@ public class AnimationBasicTests
 	{
 		var animation = Mermaid.Default.Parse(Fixture("request-flow.mmd")).Animation!;
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		FixtureSteps(animation, "request-flow");
 		FixtureTracks(animation, "request-flow");
-		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(0.8) && animation.Loop && animation.Intro == Seconds(0.8));
+		animation.Duration.Should().Be(Seconds(6));
+		animation.Hold.Should().Be(Seconds(0.8));
+		animation.Loop.Should().BeTrue();
+		animation.Intro.Should().Be(Seconds(0.8));
 	}
 
 	[Test]
@@ -478,10 +489,13 @@ public class AnimationBasicTests
 	{
 		var animation = Mermaid.Default.Parse(Fixture("request-sequence.mmd")).Animation!;
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		FixtureSteps(animation, "request-sequence");
 		FixtureTracks(animation, "request-sequence");
-		Verify(() => animation.Duration == Seconds(6) && animation.Hold == Seconds(1) && animation.Loop && animation.Intro == TimeSpan.Zero);
+		animation.Duration.Should().Be(Seconds(6));
+		animation.Hold.Should().Be(Seconds(1));
+		animation.Loop.Should().BeTrue();
+		animation.Intro.Should().Be(TimeSpan.Zero);
 	}
 
 	[Test]
@@ -491,7 +505,7 @@ public class AnimationBasicTests
 			"preset: trace\ntracks:\n  - target: edges\n    travel: { begin: 0s, dur: 4s, highlight: true }\n  - target: e1\n    stroke: [{ at: 0s, value: red }]",
 			Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Tracks(animation, "edges travel 0s+4s until 4s", "e1 stroke 0s=#ff0000");
 		Steps(animation, "0-1 Start → Check A>B", "1-2 Start → C A>C", "2-3 ok B>D", "3-4 C → Done C>D");
 	}
@@ -500,8 +514,10 @@ public class AnimationBasicTests
 	public void ATrackOnAnotherPropertyOrTargetFollowsThePresetsTracks()
 	{
 		var flowchart = Animate("preset: trace\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
-		Verify(() => flowchart.Problems.Count == 0, $"{string.Join('\n', flowchart.Problems)}");
-		Verify(() => flowchart.Tracks.Count == 5 && flowchart.Tracks[^1].Target == "e2" && flowchart.Tracks[^1].Begin == Seconds(1));
+		flowchart.Problems.Should().BeEmpty($"{string.Join('\n', flowchart.Problems)}");
+		flowchart.Tracks.Should().HaveCount(5);
+		flowchart.Tracks[^1].Target.Should().Be("e2");
+		flowchart.Tracks[^1].Begin.Should().Be(Seconds(1));
 	}
 
 	[Test]
@@ -510,7 +526,7 @@ public class AnimationBasicTests
 		var animation = Animate("preset: trace\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
 
 		Steps(animation, "0-2 Half", "2-4 Done C>D");
-		Verify(() => animation.Tracks.Count == 4);
+		animation.Tracks.Should().HaveCount(4);
 	}
 
 	[Test]
@@ -531,7 +547,7 @@ public class AnimationBasicTests
 			Flowchart);
 
 		var problems = animation.Problems.Select(p => (p.Code, p.Path, p.Suggestion)).ToList();
-		Verify(() => problems.SequenceEqual(new (AnimationProblemCode, string?, string?)[]
+		problems.Should().Equal(new (AnimationProblemCode, string?, string?)[]
 		{
 			(AnimationProblemCode.UnknownTarget, "steps[0].show[1]", "B"),
 			(AnimationProblemCode.PropertyNotApplicable, "steps[0].travel", null),
@@ -539,7 +555,7 @@ public class AnimationBasicTests
 			(AnimationProblemCode.InvalidValue, "steps[2]", null),
 			(AnimationProblemCode.InvalidValue, "steps[3]", null),
 			(AnimationProblemCode.InvalidValue, "steps[4].lable", "label"),
-		}), $"{string.Join('\n', animation.Problems)}");
+		}, $"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1 Start", "1-2 Step 2", "2-3 Check");
 		Tracks(animation, "A opacity 0s=0, 0.5s=1/ease-out", "e2 opacity 1s=1, 1.5s=0/ease-out", "B opacity 2s=0, 2.5s=1/ease-out");
 	}
@@ -547,22 +563,22 @@ public class AnimationBasicTests
 	[Test]
 	public void ProblemsOfPresetOptionsAreReported()
 	{
-		Verify(() => Animate("preset: build\nsteps:\n  - show: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "steps" });
-		Verify(() => Animate("preset: biuld", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Suggestion: "build" });
-		Verify(() => Animate("preset: trace\nfrom: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Path: "from" });
-		Verify(() => Animate("preset: build\nfrom: Bx", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Suggestion: "B" });
-		Verify(() => Animate("preset: build\npath: [A]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "path" });
-		Verify(() => Animate("preset: build\npath: [A, Dx]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "path[1]", Suggestion: "D" });
-		Verify(() => Animate("preset: build\nonly: [nope]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "only[0]" });
+		(Animate("preset: build\nsteps:\n  - show: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "steps" }).Should().BeTrue();
+		(Animate("preset: biuld", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Suggestion: "build" }).Should().BeTrue();
+		(Animate("preset: trace\nfrom: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Path: "from" }).Should().BeTrue();
+		(Animate("preset: build\nfrom: Bx", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Suggestion: "B" }).Should().BeTrue();
+		(Animate("preset: build\npath: [A]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "path" }).Should().BeTrue();
+		(Animate("preset: build\npath: [A, Dx]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "path[1]", Suggestion: "D" }).Should().BeTrue();
+		(Animate("preset: build\nonly: [nope]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "only[0]" }).Should().BeTrue();
 
 		var gap = Animate("preset: trace\npath: [A, D, B]", Flowchart);
-		Verify(() => gap.Problems.Single() is { Path: "path[1]", Code: AnimationProblemCode.UnknownTarget }, $"{string.Join('\n', gap.Problems)}");
-		Verify(() => gap.Problems[0].Message == "A has no edge to D. A has edges to B and C");
+		(gap.Problems.Single() is { Path: "path[1]", Code: AnimationProblemCode.UnknownTarget }).Should().BeTrue($"{string.Join('\n', gap.Problems)}");
+		gap.Problems[0].Message.Should().Be("A has no edge to D. A has edges to B and C");
 		Tracks(gap, "D-->B travel 0s+1s dot until 1s reverse");
-		Verify(() => gap.Tracks[0].Reversed.Single().Id == "e3");
+		gap.Tracks[0].Reversed.Single().Id.Should().Be("e3");
 
 		var pie = Mermaid.Default.Parse("---\nanimation: pulse\n---\npie\n  \"Dogs\" : 3").Animation!;
-		Verify(() => pie.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning });
+		(pie.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
 	[Test]
@@ -571,8 +587,9 @@ public class AnimationBasicTests
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 3 } });
 		var animation = Animate("build", Flowchart, mermaid);
 
-		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.LimitExceeded, Path: null });
-		Verify(() => animation.Tracks.Count == 0 && animation.Steps.Count == 1);
+		(animation.Problems.Single() is { Code: AnimationProblemCode.LimitExceeded, Path: null }).Should().BeTrue();
+		animation.Tracks.Should().BeEmpty();
+		animation.Steps.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -600,12 +617,15 @@ public class AnimationBasicTests
 			var before = Mermaid.Default.Parse(source).Animation!;
 			var after = Mermaid.Default.Parse(expanded).Animation!;
 
-			Verify(() => after.Problems.Count == 0, $"{expanded}\n{string.Join('\n', after.Problems)}");
-			Verify(() => before.Steps.SequenceEqual(after.Steps), $"{expanded}");
-			Verify(() => Lines(before).SequenceEqual(Lines(after)), $"{expanded}");
-			Verify(() => before.Duration == after.Duration && before.Hold == after.Hold && before.Loop == after.Loop && before.Intro == after.Intro, $"{expanded}");
-			Verify(() => Mermaid.Default.ExpandAnimation(source) == expanded);
-			Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded, $"{expanded}");
+			after.Problems.Should().BeEmpty($"{expanded}\n{string.Join('\n', after.Problems)}");
+			before.Steps.Should().Equal(after.Steps, $"{expanded}");
+			Lines(before).Should().Equal(Lines(after), $"{expanded}");
+			before.Duration.Should().Be(after.Duration, $"{expanded}");
+			before.Hold.Should().Be(after.Hold, $"{expanded}");
+			before.Loop.Should().Be(after.Loop, $"{expanded}");
+			before.Intro.Should().Be(after.Intro, $"{expanded}");
+			Mermaid.Default.ExpandAnimation(source).Should().Be(expanded);
+			Mermaid.Default.ExpandAnimation(expanded).Should().Be(expanded, $"{expanded}");
 		}
 	}
 
@@ -615,9 +635,7 @@ public class AnimationBasicTests
 		var expanded = Mermaid.Default.ExpandAnimation(Source("steps:\n  - travel: Orders DB -> API -> Cache |miss|\n  - show: [Orders DB, hit]", Routes));
 		var targets = expanded.Split('\n').Where(l => l.TrimStart().StartsWith("- target:", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
 
-		Verify(
-			() => targets.SequenceEqual(new[] { "- target: \"db-->API\"", "- target: \"API-->Cache |miss|\"", "- target: db", "- target: \"API-->Cache |hit|\"" }),
-			$"{expanded}");
+		targets.Should().Equal(new[] { "- target: \"db-->API\"", "- target: \"API-->Cache |miss|\"", "- target: db", "- target: \"API-->Cache |hit|\"" }, $"{expanded}");
 	}
 
 	[Test]
@@ -627,7 +645,7 @@ public class AnimationBasicTests
 
 		var expanded = Mermaid.Default.ExpandAnimation(Source);
 
-		Verify(() => expanded == "---\ntitle: Login\nanimation:\n  hold: 2s\n  tracks:\n    - target: \"msg:1\"\n      travel: { begin: 0s, dur: 2s, ease: linear, dot: true, highlight: true }\n  marks:\n    - { at: 2s, label: Hello, from: C, to: S }\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n", $"{expanded}");
+		expanded.Should().Be("---\ntitle: Login\nanimation:\n  hold: 2s\n  tracks:\n    - target: \"msg:1\"\n      travel: { begin: 0s, dur: 2s, ease: linear, dot: true, highlight: true }\n  marks:\n    - { at: 2s, label: Hello, from: C, to: S }\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n", $"{expanded}");
 	}
 
 	[Test]
@@ -635,18 +653,18 @@ public class AnimationBasicTests
 	{
 		var expanded = Mermaid.Default.ExpandAnimation("---\n{ title: Hi, animation: trace }\n---\nsequenceDiagram\n  C->>S: Hello\n");
 
-		Verify(() => expanded.StartsWith("---\ntitle: Hi\nanimation:\n  tracks:\n    - target: \"msg:1\"\n", StringComparison.Ordinal), $"{expanded}");
-		Verify(() => Mermaid.Default.Parse(expanded).Animation!.Steps.Single().Label == "Hello");
+		expanded.Should().StartWith("---\ntitle: Hi\nanimation:\n  tracks:\n    - target: \"msg:1\"\n", $"{expanded}");
+		Mermaid.Default.Parse(expanded).Animation!.Steps.Single().Label.Should().Be("Hello");
 	}
 
 	[Test]
 	public void ASourceWithoutABasicFormIsNotChanged()
 	{
 		const string Tracks = "---\nanimation:\n  tracks:\n    - target: A\n      opacity: [{ at: 0s, value: 0 }]\n---\nflowchart LR\n  A --> B\n";
-		Verify(() => Mermaid.Default.ExpandAnimation(Tracks) == Tracks);
-		Verify(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A --> B\n") == "flowchart LR\n  A --> B\n");
+		Mermaid.Default.ExpandAnimation(Tracks).Should().Be(Tracks);
+		Mermaid.Default.ExpandAnimation("flowchart LR\n  A --> B\n").Should().Be("flowchart LR\n  A --> B\n");
 		const string Pie = "---\nanimation: build\n---\npie\n  \"Dogs\" : 3\n";
-		Verify(() => Mermaid.Default.ExpandAnimation(Pie) == Pie);
+		Mermaid.Default.ExpandAnimation(Pie).Should().Be(Pie);
 		Throws<MermaidParseException>(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A -->"));
 	}
 
@@ -656,7 +674,8 @@ public class AnimationBasicTests
 		var dagre = Animate("build", "%%{init: {\"layout\": \"dagre\"}}%%\n" + Flowchart);
 		var elk = Animate("build", "%%{init: {\"layout\": \"elk\"}}%%\n" + Flowchart);
 
-		Verify(() => Lines(dagre).SequenceEqual(Lines(elk)) && dagre.Steps.SequenceEqual(elk.Steps));
+		Lines(dagre).Should().Equal(Lines(elk));
+		dagre.Steps.Should().Equal(elk.Steps);
 	}
 
 	[Test]
@@ -684,7 +703,7 @@ public class AnimationBasicTests
 			"B role 0s=none, 1s=fail, 2s=ok",
 			"e1 role 0s=none, 1s=fail",
 			"B Badge 0s=none, 1s=timeout:fail, 2s=none");
-		Verify(() => animation.Problems.Count == 0);
+		animation.Problems.Should().BeEmpty();
 	}
 
 	[Test]
@@ -703,9 +722,10 @@ public class AnimationBasicTests
 		var parsed = Mermaid.Default.Parse(source).Animation!;
 		var reread = Mermaid.Default.Parse(expanded).Animation!;
 
-		Verify(() => parsed.Problems.Count == 0 && reread.Problems.Count == 0, $"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
-		Verify(() => Lines(reread).SequenceEqual(Lines(parsed)), $"{expanded}");
-		Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded);
+		parsed.Problems.Should().BeEmpty($"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
+		reread.Problems.Should().BeEmpty($"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
+		Lines(reread).Should().Equal(Lines(parsed), $"{expanded}");
+		Mermaid.Default.ExpandAnimation(expanded).Should().Be(expanded);
 	}
 
 	[Test]
@@ -721,8 +741,8 @@ public class AnimationBasicTests
 	{
 		var animation = Animate($"steps:\n  - {action}\n  - show: [A]", "flowchart LR\n  subgraph one\n    A e1@--> B\n  end");
 
-		Verify(() => animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Steps.Count >= 1);
+		animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', animation.Problems)}");
+		animation.Steps.Count.Should().BeGreaterThanOrEqualTo(1);
 	}
 
 	[Test]
@@ -739,7 +759,7 @@ public class AnimationBasicTests
 			"e1 opacity 1s=1, 1.5s=0.35/ease-out, 2s=0.35, 2.5s=1/ease-out",
 			"e1 Cut 0s=none, 1s=on, 2s=none",
 			"B scale 2s=1, 2.25s=1.12/ease-out, 2.5s=1/ease-in-out");
-		Verify(() => animation.Problems.Count == 0);
+		animation.Problems.Should().BeEmpty();
 	}
 
 	[Test]
@@ -781,7 +801,7 @@ public class AnimationBasicTests
 			"D scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1/ease-in-out",
 			"B scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1/ease-in-out",
 			"A scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1/ease-in-out");
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 	}
 
 	[Test]
@@ -798,8 +818,8 @@ public class AnimationBasicTests
 			"e1 travel 1.2857142s+0.1428572s dot until 1.4285714s",
 			"e1 travel 1.7142857s+0.1428571s dot until 1.8571428s");
 		var lost = Animate("steps:\n  - retry: Start -> Check", Flowchart);
-		Verify(() => Lines(lost)[0] == "A Badge 0s=1/3:warn, 0.3333333s=2/3:warn, 0.6666666s=3/3:warn, 0.8333333s=3/3:fail, 1s=none");
-		Verify(() => Lines(lost)[1] == "e1 role 0.1666666s=fail, 0.3333333s=none, 0.5s=fail, 0.6666666s=none, 0.8333333s=fail, 1s=none");
+		Lines(lost)[0].Should().Be("A Badge 0s=1/3:warn, 0.3333333s=2/3:warn, 0.6666666s=3/3:warn, 0.8333333s=3/3:fail, 1s=none");
+		Lines(lost)[1].Should().Be("e1 role 0.1666666s=fail, 0.3333333s=none, 0.5s=fail, 0.6666666s=none, 0.8333333s=fail, 1s=none");
 	}
 
 	[Test]
@@ -827,9 +847,10 @@ public class AnimationBasicTests
 		var parsed = Mermaid.Default.Parse(source).Animation!;
 		var reread = Mermaid.Default.Parse(expanded).Animation!;
 
-		Verify(() => parsed.Problems.Count == 0 && reread.Problems.Count == 0, $"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
-		Verify(() => Lines(reread).SequenceEqual(Lines(parsed)), $"{expanded}");
-		Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded);
+		parsed.Problems.Should().BeEmpty($"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
+		reread.Problems.Should().BeEmpty($"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
+		Lines(reread).Should().Equal(Lines(parsed), $"{expanded}");
+		Mermaid.Default.ExpandAnimation(expanded).Should().Be(expanded);
 	}
 
 	[Test]
@@ -851,8 +872,8 @@ public class AnimationBasicTests
 	{
 		var animation = Animate($"steps:\n  - {action}\n  - show: [A]", "flowchart LR\n  subgraph one\n    A e1@--> B\n  end");
 
-		Verify(() => animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Steps.Count >= 1);
+		animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', animation.Problems)}");
+		animation.Steps.Count.Should().BeGreaterThanOrEqualTo(1);
 	}
 
 	internal static string Fixture(string name) =>
@@ -870,7 +891,7 @@ public class AnimationBasicTests
 			["from"] = s.From,
 			["to"] = s.To,
 		})]);
-		Verify(() => JsonNode.DeepEquals(expected, actual), $"{actual.ToJsonString()}");
+		JsonNode.DeepEquals(expected, actual).Should().BeTrue($"{actual.ToJsonString()}");
 	}
 
 	/// <summary>
@@ -886,7 +907,7 @@ public class AnimationBasicTests
 		}
 
 		var actual = new JsonArray([.. animation.Tracks.Select(ManifestTrack)]);
-		Verify(() => JsonNode.DeepEquals(expected, actual), $"{actual.ToJsonString()}");
+		JsonNode.DeepEquals(expected, actual).Should().BeTrue($"{actual.ToJsonString()}");
 	}
 
 	private static JsonNode ManifestTrack(AnimationTrack track)
@@ -932,13 +953,13 @@ public class AnimationBasicTests
 		var actual = animation.Steps
 			.Select(s => $"{S(s.Begin)}-{S(s.End)} {s.Label}" + (s.From is null ? "" : $" {s.From}>{s.To}"))
 			.ToList();
-		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
+		actual.Should().Equal(expected, $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
 	}
 
 	private static void Tracks(DiagramAnimation animation, params string[] expected)
 	{
 		var actual = Lines(animation);
-		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
+		actual.Should().Equal(expected, $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
 	}
 
 	/// <summary>

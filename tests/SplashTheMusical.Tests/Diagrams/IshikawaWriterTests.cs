@@ -58,7 +58,7 @@ public class IshikawaWriterTests
 		var document = new IshikawaBuilder(effect).Leaf(cause).Build();
 
 		var text = Mermaid.Default.Write(document);
-		Verify(Mermaid.Default.TryParse(text, out var parsed, out _));
+		Mermaid.Default.TryParse(text, out var parsed, out _).Should().BeTrue();
 		DocumentDump.Lines(parsed!).Should().Equal(DocumentDump.Lines(document));
 	}
 

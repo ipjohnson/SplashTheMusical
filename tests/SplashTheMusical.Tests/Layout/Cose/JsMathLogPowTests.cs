@@ -1,5 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Layout.Paths;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout.Cose;
 
@@ -54,24 +55,24 @@ public class JsMathLogPowTests
 			}
 		}
 
-		Verify(() => compared > 1000);
-		Verify(() => dotnetDiffers > 0);
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(20))}");
+		compared.Should().BeGreaterThan(1000);
+		dotnetDiffers.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	[Test]
 	[Arguments(1.0, double.PositiveInfinity)]
 	[Arguments(-1.0, double.NegativeInfinity)]
 	[Arguments(2.0, double.NaN)]
-	public void JavaScriptsSpecialPowersAreKept(double x, double y) => Verify(() => double.IsNaN(JsMath.Pow(x, y)));
+	public void JavaScriptsSpecialPowersAreKept(double x, double y) => double.IsNaN(JsMath.Pow(x, y)).Should().BeTrue();
 
 	[Test]
 	public void TheEdgesOfLogAreKept()
 	{
-		Verify(() => JsMath.Log(0) == double.NegativeInfinity);
-		Verify(() => double.IsNaN(JsMath.Log(-1)));
-		Verify(() => JsMath.Log(1) == 0);
-		Verify(() => JsMath.Log(double.PositiveInfinity) == double.PositiveInfinity);
-		Verify(() => JsMath.Log(double.Epsilon) == -744.4400719213812);
+		JsMath.Log(0).Should().Be(double.NegativeInfinity);
+		double.IsNaN(JsMath.Log(-1)).Should().BeTrue();
+		JsMath.Log(1).Should().Be(0);
+		JsMath.Log(double.PositiveInfinity).Should().Be(double.PositiveInfinity);
+		JsMath.Log(double.Epsilon).Should().Be(-744.4400719213812);
 	}
 }

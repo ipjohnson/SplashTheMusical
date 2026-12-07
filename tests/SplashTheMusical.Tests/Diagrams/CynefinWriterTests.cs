@@ -44,8 +44,8 @@ public class CynefinWriterTests
 
 		text.Should().Be("cynefin-beta\n    title\n    clear --> chaotic : \"\"\n");
 		var read = (CynefinDocument)Mermaid.Default.Parse(text);
-		Verify(() => read.DiagramTitle == "");
-		Verify(() => read.Transitions[0].Label == "");
+		read.DiagramTitle.Should().Be("");
+		read.Transitions[0].Label.Should().Be("");
 	}
 
 	[Test]

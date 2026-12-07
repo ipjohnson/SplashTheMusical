@@ -72,9 +72,9 @@ public class StyleCacheTests
 			previous = styles;
 		}
 
-		Verify(() => drawn > 1000);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cache.Count <= Mermaid.CoreModules.Count * 2 + cache.Capacity);
+		drawn.Should().BeGreaterThan(1000);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cache.Count.Should().BeLessThanOrEqualTo(Mermaid.CoreModules.Count * 2 + cache.Capacity);
 	}
 
 	/// <summary>A copy of a mapping as a new object, as a host that builds its site config for each call passes it.</summary>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Layout.Paths;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout.Cose;
 
@@ -41,22 +42,22 @@ public class JsMathChromiumTrigTests
 			}
 		}
 
-		Verify(() => compared > 5000);
-		Verify(() => fdlibmDiffers > 0);
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(20))}");
+		compared.Should().BeGreaterThan(5000);
+		fdlibmDiffers.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	[Test]
 	public void TheEdgesAreKept()
 	{
-		Verify(() => double.IsNaN(JsMath.ChromiumSin(double.NaN)));
-		Verify(() => double.IsNaN(JsMath.ChromiumCos(double.PositiveInfinity)));
-		Verify(() => double.IsNegative(JsMath.ChromiumSin(-0.0)));
-		Verify(() => JsMath.ChromiumCos(-0.0) == 1);
-		Verify(() => JsMath.ChromiumSin(1e-300) == 1e-300);
-		Verify(() => JsMath.ChromiumCos(7.4e-9) == 1);
-		Verify(() => JsMath.ChromiumCos(1.4e-8) == 1 - Math.Pow(2, -53));
-		Verify(() => JsMath.ChromiumSin(Math.PI) == 1.2246467991473532e-16);
-		Verify(() => JsMath.ChromiumCos(Math.PI / 2) == 6.123233995736766e-17);
+		double.IsNaN(JsMath.ChromiumSin(double.NaN)).Should().BeTrue();
+		double.IsNaN(JsMath.ChromiumCos(double.PositiveInfinity)).Should().BeTrue();
+		double.IsNegative(JsMath.ChromiumSin(-0.0)).Should().BeTrue();
+		JsMath.ChromiumCos(-0.0).Should().Be(1);
+		JsMath.ChromiumSin(1e-300).Should().Be(1e-300);
+		JsMath.ChromiumCos(7.4e-9).Should().Be(1);
+		JsMath.ChromiumCos(1.4e-8).Should().Be(1 - Math.Pow(2, -53));
+		JsMath.ChromiumSin(Math.PI).Should().Be(1.2246467991473532e-16);
+		JsMath.ChromiumCos(Math.PI / 2).Should().Be(6.123233995736766e-17);
 	}
 }

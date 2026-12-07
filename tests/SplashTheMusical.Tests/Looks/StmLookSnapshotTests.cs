@@ -3,6 +3,7 @@ using System.Text;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Looks;
 
@@ -48,7 +49,7 @@ public class StmLookSnapshotTests
 			}
 		}
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}\nSTM_WRITE_LOOKS=1 rewrites the snapshots.");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}\nSTM_WRITE_LOOKS=1 rewrites the snapshots.");
 	}
 
 	[Test]
@@ -59,7 +60,7 @@ public class StmLookSnapshotTests
 			.Order(StringComparer.Ordinal);
 		var actual = Directory.GetFiles(Folder, "*.svg", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Folder, f)).Order(StringComparer.Ordinal);
 
-		Verify(() => actual.SequenceEqual(expected));
+		actual.ToList().Should().Equal(expected);
 	}
 
 	/// <summary>The text with each number rounded to two decimals and line endings as <c>\n</c>.</summary>

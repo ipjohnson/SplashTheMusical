@@ -1,4 +1,5 @@
 using SplashTheMusical.Animations;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Animations;
 
@@ -49,44 +50,52 @@ public class AnimationModelTests
 			""",
 			Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Duration == Seconds(6));
-		Verify(() => animation.Tracks.Count == 3);
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Duration.Should().Be(Seconds(6));
+		animation.Tracks.Should().HaveCount(3);
 
 		var fade = animation.Tracks[0];
-		Verify(() => fade.Property == AnimationProperty.Opacity && fade.Begin == TimeSpan.Zero && fade.End == Seconds(0.5));
-		Verify(() => fade.Keyframes[1] == new AnimationKeyframe(Seconds(0.5), new AnimationNumber(1), AnimationEase.EaseOut));
-		Verify(() => fade.Elements.SequenceEqual(new[] { new AnimationElement("A", AnimationElementKind.Node) }));
+		fade.Property.Should().Be(AnimationProperty.Opacity);
+		fade.Begin.Should().Be(TimeSpan.Zero);
+		fade.End.Should().Be(Seconds(0.5));
+		fade.Keyframes[1].Should().Be(new AnimationKeyframe(Seconds(0.5), new AnimationNumber(1), AnimationEase.EaseOut));
+		fade.Elements.Should().Equal(new[] { new AnimationElement("A", AnimationElementKind.Node) });
 
 		var request = animation.Tracks[1];
-		Verify(() => request.Id == "request" && request.Begin == Seconds(0.7) && request.End == Seconds(1.9));
-		Verify(() => request.Travel == new AnimationTravel(Seconds(0.7), Seconds(1.2), AnimationEase.Linear, new AnimationDot(5, "#dd3333"), null));
-		Verify(() => request.Elements.SequenceEqual(new[] { new AnimationElement("e1", AnimationElementKind.Edge) }));
+		request.Id.Should().Be("request");
+		request.Begin.Should().Be(Seconds(0.7));
+		request.End.Should().Be(Seconds(1.9));
+		request.Travel.Should().Be(new AnimationTravel(Seconds(0.7), Seconds(1.2), AnimationEase.Linear, new AnimationDot(5, "#dd3333"), null));
+		request.Elements.Should().Equal(new[] { new AnimationElement("e1", AnimationElementKind.Edge) });
 
 		var stroke = animation.Tracks[2];
-		Verify(() => stroke.Elements.Select(e => e.Id).SequenceEqual(new[] { "B", "C" }));
-		Verify(() => stroke.Keyframes.Select(k => k.At).SequenceEqual(new[] { Seconds(1.9), Seconds(2.9) }));
-		Verify(() => stroke.Keyframes[0].Value == new AnimationColor("#dd3333") && ((AnimationColor)stroke.Keyframes[1].Value).IsInherit);
+		stroke.Elements.Select(e => e.Id).Should().Equal(new[] { "B", "C" });
+		stroke.Keyframes.Select(k => k.At).Should().Equal(new[] { Seconds(1.9), Seconds(2.9) });
+		stroke.Keyframes[0].Value.Should().Be(new AnimationColor("#dd3333"));
+		((AnimationColor)stroke.Keyframes[1].Value).IsInherit.Should().BeTrue();
 
-		Verify(() => animation.Steps.SequenceEqual(new[]
+		animation.Steps.Should().Equal(new[]
 		{
 			new AnimationStep(TimeSpan.Zero, Seconds(0.5), "Client ready", null, null),
 			new AnimationStep(Seconds(0.5), Seconds(1.9), "Token issued", null, null),
 			new AnimationStep(Seconds(1.9), Seconds(6), "Step 3", null, null),
-		}));
+		});
 	}
 
 	[Test]
 	public void ADocumentWithoutABlockParsesAsBefore()
 	{
 		var document = Mermaid.Default.Parse("---\ntitle: T\n---\n" + Flowchart);
-		Verify(() => document.Animation == null && document.FrontMatterAnimation == null && document.Title == "T");
+		document.Animation.Should().BeNull();
+		document.FrontMatterAnimation.Should().BeNull();
+		document.Title.Should().Be("T");
 
 		var empty = Mermaid.Default.Parse("---\nanimation:\n---\n" + Flowchart);
-		Verify(() => empty.Animation == null && empty.FrontMatterAnimation == null);
+		empty.Animation.Should().BeNull();
+		empty.FrontMatterAnimation.Should().BeNull();
 
 		var plain = Mermaid.Default.Parse(Flowchart);
-		Verify(() => plain.Animation == null);
+		plain.Animation.Should().BeNull();
 	}
 
 	[Test]
@@ -104,9 +113,10 @@ public class AnimationModelTests
 		var written = Mermaid.Default.Write(document);
 		var again = Mermaid.Default.Parse(written);
 
-		Verify(() => written.Contains("animation:", StringComparison.Ordinal));
-		Verify(() => again.FrontMatterAnimation!.Equals(document.FrontMatterAnimation));
-		Verify(() => again.Animation!.Tracks.Count == 1 && again.Animation.Loop);
+		written.Should().Contain("animation:");
+		again.FrontMatterAnimation!.Equals(document.FrontMatterAnimation).Should().BeTrue();
+		again.Animation!.Tracks.Should().HaveCount(1);
+		again.Animation.Loop.Should().BeTrue();
 	}
 
 	[Test]
@@ -116,15 +126,16 @@ public class AnimationModelTests
 	public void ReadsANumberProperty(string property, string value, AnimationProperty expected)
 	{
 		var track = OneTrack($"target: A\n{property}:\n  - {{ at: 1s, value: {value} }}");
-		Verify(() => track.Property == expected);
-		Verify(() => track.Keyframes.Single().Value == new AnimationNumber(double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)));
+		track.Property.Should().Be(expected);
+		track.Keyframes.Single().Value.Should().Be(new AnimationNumber(double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)));
 	}
 
 	[Test]
 	public void ReadsTranslate()
 	{
 		var track = OneTrack("target: A\ntranslate:\n  - { at: 0s, value: [0, -10.5] }");
-		Verify(() => track.Property == AnimationProperty.Translate && track.Keyframes[0].Value == new AnimationPoint(0, -10.5));
+		track.Property.Should().Be(AnimationProperty.Translate);
+		track.Keyframes[0].Value.Should().Be(new AnimationPoint(0, -10.5));
 	}
 
 	[Test]
@@ -136,29 +147,32 @@ public class AnimationModelTests
 	public void ReadsAColour(string property, string target, string value, string expected)
 	{
 		var track = OneTrack($"target: {target}\n{property}:\n  - {{ at: 0s, value: {value} }}");
-		Verify(() => track.Keyframes[0].Value == new AnimationColor(expected));
+		track.Keyframes[0].Value.Should().Be(new AnimationColor(expected));
 	}
 
 	[Test]
 	public void ReadsDash()
 	{
 		var track = OneTrack("target: e1\ndash:\n  - at: 0s\n    value: { pattern: [9, 5], offset: 0 }\n  - at: 1s\n    value: { pattern: [9, 5], offset: -14 }");
-		Verify(() => track.Property == AnimationProperty.Dash);
-		Verify(() => track.Keyframes[1].Value == new AnimationDash([9, 5], -14));
+		track.Property.Should().Be(AnimationProperty.Dash);
+		track.Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], -14));
 	}
 
 	[Test]
 	public void ReadsTravelWithItsDefaults()
 	{
 		var dot = OneTrack("target: e1\ntravel: { begin: 1s, dur: 2s, dot: true }");
-		Verify(() => dot.Travel == new AnimationTravel(Seconds(1), Seconds(2), AnimationEase.Linear, AnimationDot.Default, null));
-		Verify(() => dot.Begin == Seconds(1) && dot.End == Seconds(3) && dot.Keyframes.Count == 0);
+		dot.Travel.Should().Be(new AnimationTravel(Seconds(1), Seconds(2), AnimationEase.Linear, AnimationDot.Default, null));
+		dot.Begin.Should().Be(Seconds(1));
+		dot.End.Should().Be(Seconds(3));
+		dot.Keyframes.Should().BeEmpty();
 
 		var highlight = OneTrack("target: e1\ntravel: { begin: 1s, dur: 2s, highlight: true }");
-		Verify(() => highlight.Travel!.Highlight == new AnimationHighlight(4, 0.6, Seconds(3)) && highlight.Travel.Dot == null);
+		highlight.Travel!.Highlight.Should().Be(new AnimationHighlight(4, 0.6, Seconds(3)));
+		highlight.Travel.Dot.Should().BeNull();
 
 		var until = OneTrack("id: t\ntarget: e1\ntravel:\n  begin: 0s\n  dur: 1s\n  highlight: { width: 6, opacity: 0.4, until: t.end + 0.5s }");
-		Verify(() => until.Travel!.Highlight == new AnimationHighlight(6, 0.4, Seconds(1.5)));
+		until.Travel!.Highlight.Should().Be(new AnimationHighlight(6, 0.4, Seconds(1.5)));
 	}
 
 	[Test]
@@ -189,8 +203,8 @@ public class AnimationModelTests
 			        value: 1
 			""",
 			Flowchart);
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Tracks[2].Keyframes[0].At == Seconds(seconds));
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Tracks[2].Keyframes[0].At.Should().Be(Seconds(seconds));
 	}
 
 	[Test]
@@ -210,9 +224,9 @@ public class AnimationModelTests
 			    opacity: [{ at: 1s, value: 1 }]
 			""",
 			Flowchart);
-		Verify(() => animation.Problems.Count == 0);
-		Verify(() => animation.Tracks.Select(t => t.Begin).SequenceEqual(new[] { Seconds(3), Seconds(1), Seconds(1) }));
-		Verify(() => animation.Duration == Seconds(3));
+		animation.Problems.Should().BeEmpty();
+		animation.Tracks.Select(t => t.Begin).Should().Equal(new[] { Seconds(3), Seconds(1), Seconds(1) });
+		animation.Duration.Should().Be(Seconds(3));
 	}
 
 	[Test]
@@ -226,8 +240,8 @@ public class AnimationModelTests
 	public void ReadsAnEase(string ease, double x1, double y1, double x2, double y2)
 	{
 		var track = OneTrack($"target: A\nopacity:\n  - at: 0s\n    value: 0\n  - at: 1s\n    value: 1\n    ease: \"{ease}\"");
-		Verify(() => track.Keyframes[1].Ease == new AnimationEase(x1, y1, x2, y2));
-		Verify(() => track.Keyframes[0].Ease == AnimationEase.Linear);
+		track.Keyframes[1].Ease.Should().Be(new AnimationEase(x1, y1, x2, y2));
+		track.Keyframes[0].Ease.Should().Be(AnimationEase.Linear);
 	}
 
 	[Test]
@@ -242,8 +256,8 @@ public class AnimationModelTests
 	public void ResolvesAFlowchartTarget(string target, string elements)
 	{
 		var track = OneTrack($"target: \"{target}\"\nopacity: [{{ at: 0s, value: 1 }}]");
-		Verify(() => string.Join(' ', track.Elements.Select(e => $"{e.Id}:{e.Kind}")) == elements);
-		Verify(() => track.Target == target);
+		string.Join(' ', track.Elements.Select(e => $"{e.Id}:{e.Kind}")).Should().Be(elements);
+		track.Target.Should().Be(target);
 	}
 
 	[Test]
@@ -257,8 +271,8 @@ public class AnimationModelTests
 	public void ResolvesASequenceTarget(string target, string elements)
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Sequence);
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => string.Join(' ', animation.Tracks[0].Elements.Select(e => $"{e.Id}:{e.Kind}")) == elements);
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		string.Join(' ', animation.Tracks[0].Elements.Select(e => $"{e.Id}:{e.Kind}")).Should().Be(elements);
 	}
 
 	[Test]
@@ -279,20 +293,22 @@ public class AnimationModelTests
 			    to: Auth
 			""",
 			Sequence);
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Steps.SequenceEqual(new[]
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Steps.Should().Equal(new[]
 		{
 			new AnimationStep(TimeSpan.Zero, Seconds(1), "Posted", "Client", "API"),
 			new AnimationStep(Seconds(1), Seconds(2), "Step 2", "API", "Auth"),
-		}));
+		});
 	}
 
 	[Test]
 	public void ADocumentWithoutMarksHasOneStepTheWholeCycle()
 	{
 		var animation = Animate("loop: true\nhold: 2s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }, { at: 4s, value: 1 }]", Flowchart);
-		Verify(() => animation.Steps.SequenceEqual(new[] { new AnimationStep(TimeSpan.Zero, Seconds(4), "Step 1", null, null) }));
-		Verify(() => animation.Loop && animation.Hold == Seconds(2) && animation.Duration == Seconds(4));
+		animation.Steps.Should().Equal(new[] { new AnimationStep(TimeSpan.Zero, Seconds(4), "Step 1", null, null) });
+		animation.Loop.Should().BeTrue();
+		animation.Hold.Should().Be(Seconds(2));
+		animation.Duration.Should().Be(Seconds(4));
 	}
 
 	[Test]
@@ -310,12 +326,12 @@ public class AnimationModelTests
 			  - { at: 1s, label: Same time }
 			""",
 			Flowchart);
-		Verify(() => animation.Steps.SequenceEqual(new[]
+		animation.Steps.Should().Equal(new[]
 		{
 			new AnimationStep(TimeSpan.Zero, Seconds(1), "First", "A", "B"),
 			new AnimationStep(Seconds(1), Seconds(2), "Second", null, null),
 			new AnimationStep(Seconds(2), Seconds(5), "Step 3", null, null),
-		}));
+		});
 	}
 
 	[Test]
@@ -324,21 +340,26 @@ public class AnimationModelTests
 		var animation = Animate(
 			"tracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]\nmarks:\n  - { at: 1s }\n  - { at: 2s }",
 			Flowchart);
-		Verify(() => animation.Steps.Count == 2 && animation.Steps[1].Label == "Step 2" && animation.Steps[1].End == Seconds(2));
+		animation.Steps.Should().HaveCount(2);
+		animation.Steps[1].Label.Should().Be("Step 2");
+		animation.Steps[1].End.Should().Be(Seconds(2));
 	}
 
 	[Test]
 	public void AStepDurationSetsTheHoldOfATrackDocument()
 	{
 		var animation = Animate("stepDuration: 0.8s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }]", Flowchart);
-		Verify(() => animation.Hold == Seconds(0.8) && animation.Loop && animation.Intro == TimeSpan.Zero);
+		animation.Hold.Should().Be(Seconds(0.8));
+		animation.Loop.Should().BeTrue();
+		animation.Intro.Should().Be(TimeSpan.Zero);
 	}
 
 	[Test]
 	public void APresetNameParsesWithoutProblems()
 	{
 		var animation = Mermaid.Default.Parse("---\nanimation: build\n---\n" + Flowchart).Animation!;
-		Verify(() => animation.Problems.Count == 0 && animation.Steps.Count == 4);
+		animation.Problems.Should().BeEmpty();
+		animation.Steps.Should().HaveCount(4);
 	}
 
 	internal static DiagramAnimation Animate(string block, string body, Mermaid? mermaid = null) =>
@@ -354,7 +375,7 @@ public class AnimationModelTests
 		var lines = track.Split('\n');
 		var block = "tracks:\n  - " + lines[0] + string.Concat(lines.Skip(1).Select(line => "\n    " + line));
 		var animation = Animate(block, Flowchart);
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		return animation.Tracks.Single();
 	}
 }

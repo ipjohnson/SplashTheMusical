@@ -4,6 +4,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -16,7 +17,7 @@ public class FlowchartSubgraphLayoutTests
 	private static IReadOnlyList<DagreInput> DagreInputs(string source)
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
-		Verify(mermaid.TryParse(source, out var document, out _));
+		mermaid.TryParse(source, out var document, out _).Should().BeTrue();
 		var flowchart = (FlowchartDocument)document!;
 		var config = MermaidConfig.Resolve(null, flowchart, flowchart.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { RecordDagreInputs = true };
@@ -28,12 +29,12 @@ public class FlowchartSubgraphLayoutTests
 	{
 		var inputs = DagreInputs("flowchart LR\n  A --> B\n  subgraph S\n    B --> C\n  end\n  C --> D\n  S@{ view: collapsed }\n");
 
-		Verify(inputs.Count == 1);
+		inputs.Should().HaveCount(1);
 		var graph = inputs[0];
-		Verify(graph.Nodes.Select(node => node.Id).Order(StringComparer.Ordinal).SequenceEqual(["A", "D", "S"]));
+		graph.Nodes.Select(node => node.Id).Order(StringComparer.Ordinal).ToList().Should().Equal(["A", "D", "S"]);
 		var collapsed = graph.Nodes.Single(node => node.Id == "S");
-		Verify(Math.Abs(collapsed.Width - 80) <= 1e-9);
-		Verify(collapsed.Height > collapsed.Width / 2, $"the shape adds the separator and the row of dots below the title");
+		Math.Abs(collapsed.Width - 80).Should().BeLessThanOrEqualTo(1e-9);
+		collapsed.Height.Should().BeGreaterThan(collapsed.Width / 2, $"the shape adds the separator and the row of dots below the title");
 		SequenceAssert.Equal(graph.Edges.Select(edge => (edge.V, edge.W, edge.Name)), ("A", "S", "L_A_B_0"), ("S", "D", "L_C_D_0"));
 	}
 
@@ -42,11 +43,11 @@ public class FlowchartSubgraphLayoutTests
 	{
 		var inputs = DagreInputs("flowchart TB\n  subgraph S\n  end\n  A --> B\n");
 
-		Verify(inputs.Count == 1);
+		inputs.Should().HaveCount(1);
 		var empty = inputs[0].Nodes.Single(node => node.Id == "S");
 		var vertex = inputs[0].Nodes.Single(node => node.Id == "A");
-		Verify(empty.Width < vertex.Width);
-		Verify(Math.Abs(empty.Height - vertex.Height) <= 1e-9);
+		empty.Width.Should().BeLessThan(vertex.Width);
+		Math.Abs(empty.Height - vertex.Height).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]

@@ -1,5 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Layout.Layered;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -55,8 +56,8 @@ public class LayeredLabelTests
 		// self-loop.txt, layout 1.
 		var layout = Lay([Node("a"), Node("b")], Edge("e0", "a", "b"), Edge("e1", "a", "a"));
 
-		Verify(() => Box(layout.Nodes["a"]) == "32,12 60x40");
-		Verify(() => Points(layout, "e1") == "32,29.33 12,29.33 12,34.67 32,34.67");
+		Box(layout.Nodes["a"]).Should().Be("32,12 60x40");
+		Points(layout, "e1").Should().Be("32,29.33 12,29.33 12,34.67 32,34.67");
 	}
 
 	[Test]
@@ -65,8 +66,8 @@ public class LayeredLabelTests
 		// self-loop.txt, layout 2.
 		var layout = Lay([Node("a")], Edge("e0", "a", "a"), Edge("e1", "a", "a"));
 
-		Verify(() => Points(layout, "e0") == "52,30.4 32,30.4 32,33.6 52,33.6");
-		Verify(() => Points(layout, "e1") == "52,27.2 12,27.2 12,36.8 52,36.8");
+		Points(layout, "e0").Should().Be("52,30.4 32,30.4 32,33.6 52,33.6");
+		Points(layout, "e1").Should().Be("52,27.2 12,27.2 12,36.8 52,36.8");
 	}
 
 	[Test]
@@ -75,9 +76,9 @@ public class LayeredLabelTests
 		// labels.txt, layout 3: the stack of three labels is longer than the node, which moves down by the difference's half.
 		var layout = Lay([Node("a", 80, 60)], Edge("e0", "a", "a", Centre(40), Tail(6, 16.5), Head(28, 28.5)));
 
-		Verify(() => Box(layout.Nodes["a"]) == "76,15 80x60");
-		Verify(() => Points(layout, "e0") == "76,39 56,39 56,51 76,51");
-		Verify(() => Labels(layout, "e0") == "12,12 40x21; 46,33 6x16.5; 24,49.5 28x28.5");
+		Box(layout.Nodes["a"]).Should().Be("76,15 80x60");
+		Points(layout, "e0").Should().Be("76,39 56,39 56,51 76,51");
+		Labels(layout, "e0").Should().Be("12,12 40x21; 46,33 6x16.5; 24,49.5 28x28.5");
 	}
 
 	[Test]
@@ -86,7 +87,7 @@ public class LayeredLabelTests
 		// labels.txt, layout 1.
 		var layout = Lay([Node("a"), Node("b"), Node("c"), Node("d")], Edge("e0", "a", "b"), Edge("e1", "b", "c"), Edge("e2", "c", "d"), Edge("e3", "a", "d", Centre(50)));
 
-		Verify(() => Labels(layout, "e3") == "112,101.5 50x21");
+		Labels(layout, "e3").Should().Be("112,101.5 50x21");
 	}
 
 	[Test]
@@ -95,9 +96,9 @@ public class LayeredLabelTests
 		// labels.txt, layout 2: the layer of b starts with e0's head label, and e2's label is centred on both.
 		var layout = Lay([Node("a"), Node("b"), Node("c")], Edge("e0", "a", "b", Head(18, 28.5)), Edge("e1", "b", "c"), Edge("e2", "a", "c", Centre(50)));
 
-		Verify(() => Box(layout.Nodes["b"]) == "12,124.5 60x40");
-		Verify(() => Labels(layout, "e0") == "47,92 18x28.5");
-		Verify(() => Labels(layout, "e2") == "112,117.75 50x21");
+		Box(layout.Nodes["b"]).Should().Be("12,124.5 60x40");
+		Labels(layout, "e0").Should().Be("47,92 18x28.5");
+		Labels(layout, "e2").Should().Be("112,117.75 50x21");
 	}
 
 	[Test]
@@ -106,9 +107,9 @@ public class LayeredLabelTests
 		// labels.txt, layout 4: the two ends on c are 3.33 apart, so e1's head label sits beyond e0's.
 		var layout = Lay([Node("a"), Node("b"), Node("c", 30)], Edge("e0", "a", "c", Head(16, 28.5)), Edge("e1", "b", "c", Head(16, 28.5)));
 
-		Verify(() => Box(layout.Nodes["c"]) == "77,153 30x40");
-		Verify(() => Labels(layout, "e0") == "95.33,120.5 16x28.5");
-		Verify(() => Labels(layout, "e1") == "98.67,92 16x28.5");
+		Box(layout.Nodes["c"]).Should().Be("77,153 30x40");
+		Labels(layout, "e0").Should().Be("95.33,120.5 16x28.5");
+		Labels(layout, "e1").Should().Be("98.67,92 16x28.5");
 	}
 
 	[Test]
@@ -117,10 +118,10 @@ public class LayeredLabelTests
 		// labels.txt, layout 5.
 		var layout = Lay(LayeredDirection.Right, [Node("a"), Node("b")], Edge("e0", "a", "b", Centre(50), Tail(6, 16.5)), Edge("e1", "b", "b", Centre(30)));
 
-		Verify(() => Box(layout.Nodes["b"]) == "212,57 60x40");
-		Verify(() => Labels(layout, "e0") == "122,66 50x21; 76,82 6x16.5");
-		Verify(() => Points(layout, "e1") == "236,57 236,37 248,37 248,57");
-		Verify(() => Labels(layout, "e1") == "227,12 30x21");
+		Box(layout.Nodes["b"]).Should().Be("212,57 60x40");
+		Labels(layout, "e0").Should().Be("122,66 50x21; 76,82 6x16.5");
+		Points(layout, "e1").Should().Be("236,57 236,37 248,37 248,57");
+		Labels(layout, "e1").Should().Be("227,12 30x21");
 	}
 
 	[Test]
@@ -128,8 +129,8 @@ public class LayeredLabelTests
 	{
 		var layout = Lay([Node("a"), Node("b")], Edge("e0", "a", "b", Centre(0, 0)), Edge("e1", "a", "a", Centre(0, 0)));
 
-		Verify(() => Labels(layout, "e0") == "0,0 0x0");
-		Verify(() => Labels(layout, "e1") == "0,0 0x0");
+		Labels(layout, "e0").Should().Be("0,0 0x0");
+		Labels(layout, "e1").Should().Be("0,0 0x0");
 	}
 
 	[Test]
@@ -137,6 +138,6 @@ public class LayeredLabelTests
 	{
 		var offsets = SplashTheMusical.Layout.Layered.Labels.Stack([(0, 10, 20), (20, 10, 20), (5, 10, 15), (8, 4, 6)]);
 
-		Verify(() => string.Join(" ", offsets) == "4 4 24 39");
+		string.Join(" ", offsets).Should().Be("4 4 24 39");
 	}
 }

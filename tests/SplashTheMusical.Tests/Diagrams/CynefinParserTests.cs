@@ -26,7 +26,7 @@ public class CynefinParserTests
 	[Arguments("cynefin-beta\nclear --> chaotic : \"x\ny\"\nclear \"a\nb\"")]
 	[Arguments("\n\ncynefin-beta\r\n  complex\r\n    \"a\"\r\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("cynefin-beta\ncomplexity \"a\"")]
@@ -44,14 +44,14 @@ public class CynefinParserTests
 	[Arguments("cynefin-beta\naccDescr {x} \"a\"")]
 	[Arguments("cynefin-beta\nclear \"a\\\nb\"")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void ReadsTheBlocksAndTransitionsAsWritten()
 	{
 		var document = Parse("cynefin-beta\n  title  x   y  %% c\n  complex\n    \"a\" 'b\\nc\\q\\\"d'\n  clear\n  complex \"e\"\n  complex --> clear : \"f\"\n  clear --> clear\n  chaotic --> confusion : \"\"\n");
 
-		Verify(() => document.DiagramTitle == "x y");
+		document.DiagramTitle.Should().Be("x y");
 		document.Domains.Select(d => (d.Domain, string.Join('|', d.Items))).Should().Equal(
 			(CynefinDomain.Complex, "a|b\ncq\"d"),
 			(CynefinDomain.Clear, ""),
@@ -65,9 +65,9 @@ public class CynefinParserTests
 	[Test]
 	public void KeepsTheLastTitleAndAnEmptyOne()
 	{
-		Verify(() => Parse("cynefin-beta title a\n title b\n").DiagramTitle == "b");
-		Verify(() => Parse("cynefin-beta title a\ntitle\n").DiagramTitle == "");
-		Verify(() => Parse("cynefin-beta\n").DiagramTitle == null);
+		Parse("cynefin-beta title a\n title b\n").DiagramTitle.Should().Be("b");
+		Parse("cynefin-beta title a\ntitle\n").DiagramTitle.Should().Be("");
+		Parse("cynefin-beta\n").DiagramTitle.Should().BeNull();
 	}
 
 	[Test]
@@ -75,8 +75,8 @@ public class CynefinParserTests
 	{
 		var document = Parse("cynefin-beta\n  accTitle: a  title\n  accDescr {\n    one\n\n    two   lines\n  }\nclear \"a\"\n");
 
-		Verify(() => document.AccessibilityTitle == "a title");
-		Verify(() => document.AccessibilityDescription == "one\ntwo lines");
+		document.AccessibilityTitle.Should().Be("a title");
+		document.AccessibilityDescription.Should().Be("one\ntwo lines");
 	}
 
 	[Test]
@@ -84,19 +84,19 @@ public class CynefinParserTests
 	{
 		var document = Parse("cynefin-beta\nclear \"b #35; &amp;\"\n");
 
-		Verify(() => document.Domains[0].Items[0] == "b #35; &amp;");
+		document.Domains[0].Items[0].Should().Be("b #35; &amp;");
 	}
 
 	[Test]
 	public void ReportsTheErrorAsMermaidParseErrorDoes()
 	{
-		Verify(!Mermaid.Default.TryParse("cynefin-beta\n\"a\"", out _, out var diagnostics));
-		Verify(() => diagnostics.Single().Message == "Parsing failed:  Parse error on line 2, column 1: Expecting end of file but found `\"a\"`.");
+		Mermaid.Default.TryParse("cynefin-beta\n\"a\"", out _, out var diagnostics).Should().BeFalse();
+		diagnostics.Single().Message.Should().Be("Parsing failed:  Parse error on line 2, column 1: Expecting end of file but found `\"a\"`.");
 	}
 
 	private static CynefinDocument Parse(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out var diagnostics), $"{string.Join('\n', diagnostics.Select(d => d.Message))}");
+		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeTrue($"{string.Join('\n', diagnostics.Select(d => d.Message))}");
 		return (CynefinDocument)document!;
 	}
 }

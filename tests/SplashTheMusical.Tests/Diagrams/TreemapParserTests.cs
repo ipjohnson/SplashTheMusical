@@ -25,7 +25,7 @@ public class TreemapParserTests
 	[Arguments("treemap\r\n\"A\"\r\n  \"B\": 2\r\n")]
 	[Arguments("treemap\n  %% a comment\n\"A\"\n  \"B\": 2%% a comment\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("treemapx\n\"A\"\n")]
@@ -44,14 +44,14 @@ public class TreemapParserTests
 	[Arguments("treemap\nclass myNode myClass\n")]
 	[Arguments("treemap\nclassDef x fill:red\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void BuildsTheTreeFromTheIndentation()
 	{
 		var document = Parse("treemap-beta\n\"A\"\n  \"B\": 1\n  \"C\"\n    \"D\": 2\n  \"E\": 3\n\"F\"\n");
 
-		Verify(() => document.Beta);
+		document.Beta.Should().BeTrue();
 		Lines(document).Should().Equal("A", "A/B 1", "A/C", "A/C/D 2", "A/E 3", "F");
 	}
 
@@ -84,13 +84,13 @@ public class TreemapParserTests
 	[Arguments("1.2,3", 1.23)]
 	public void ReadsAValueAsParseFloatDoes(string text, double value)
 	{
-		Verify(() => Parse($"treemap\n\"A\": {text}\n").Nodes[0].Value == value);
+		Parse($"treemap\n\"A\": {text}\n").Nodes[0].Value.Should().Be(value);
 	}
 
 	[Test]
 	public void ReadsAValueWithoutDigitsAsNaN()
 	{
-		Verify(() => double.IsNaN(Parse("treemap\n\"A\": .\n").Nodes[0].Value!.Value));
+		double.IsNaN(Parse("treemap\n\"A\": .\n").Nodes[0].Value!.Value).Should().BeTrue();
 	}
 
 	[Test]
@@ -98,11 +98,11 @@ public class TreemapParserTests
 	{
 		var document = Parse("treemap\n'say \"hi\"':::big\n  \"a #35; &amp;\": 1:::_x\n");
 
-		Verify(() => document.Nodes[0].Name == "say \"hi\"");
-		Verify(() => document.Nodes[0].ClassName == "big");
-		Verify(() => document.Nodes[0].Value == null);
-		Verify(() => document.Nodes[0].Children[0].Name == "a #35; &amp;");
-		Verify(() => document.Nodes[0].Children[0].ClassName == "_x");
+		document.Nodes[0].Name.Should().Be("say \"hi\"");
+		document.Nodes[0].ClassName.Should().Be("big");
+		document.Nodes[0].Value.Should().BeNull();
+		document.Nodes[0].Children[0].Name.Should().Be("a #35; &amp;");
+		document.Nodes[0].Children[0].ClassName.Should().Be("_x");
 	}
 
 	[Test]
@@ -119,10 +119,10 @@ public class TreemapParserTests
 	{
 		var document = Parse("treemap title a\n\"A\"\n  title  b  c\n  accTitle: a  title\n  accDescr {\n    one\n\n    two\n  }\n");
 
-		Verify(() => document.DiagramTitle == "b c");
-		Verify(() => document.AccessibilityTitle == "a title");
-		Verify(() => document.AccessibilityDescription == "one\ntwo");
-		Verify(() => !document.Beta);
+		document.DiagramTitle.Should().Be("b c");
+		document.AccessibilityTitle.Should().Be("a title");
+		document.AccessibilityDescription.Should().Be("one\ntwo");
+		document.Beta.Should().BeFalse();
 	}
 
 	[Test]
@@ -130,8 +130,8 @@ public class TreemapParserTests
 	{
 		Mermaid.Default.TryParse("treemap\n\"A\":-1", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Parsing failed: Lexer error on line 2, column 5: unexpected character: ->-<- at offset: 12, skipped 1 characters.");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Parsing failed: Lexer error on line 2, column 5: unexpected character: ->-<- at offset: 12, skipped 1 characters.");
 	}
 
 	[Test]
@@ -139,8 +139,8 @@ public class TreemapParserTests
 	{
 		Mermaid.Default.TryParse("treemap\n\"A\":::1\n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Parsing failed:  Parse error on line 2, column 7: Expecting token of type 'ID2' but found `1`.");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Parsing failed:  Parse error on line 2, column 7: Expecting token of type 'ID2' but found `1`.");
 	}
 
 	private static TreemapDocument Parse(string source) => (TreemapDocument)Mermaid.Default.Parse(source);

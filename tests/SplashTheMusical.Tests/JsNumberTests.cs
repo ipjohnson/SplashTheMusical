@@ -45,7 +45,7 @@ public class JsNumberTests
 				var text = JsNumber.ToString(value);
 				Span<char> shortest = stackalloc char[JsNumber.MaxLength];
 				var expected = new string(shortest[..JsNumber.FormatShortest(value, shortest)]);
-				Verify(text == expected, $"{value:R}: {text} against {expected}");
+				text.Should().Be(expected, $"{value:R}: {text} against {expected}");
 			},
 			iter: 1_000_000);
 

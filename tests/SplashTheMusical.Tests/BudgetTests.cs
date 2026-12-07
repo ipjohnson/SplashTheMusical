@@ -30,8 +30,8 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run(Within());
 
-		Verify(() => exit == 0, $"{string.Join('\n', lines)}");
-		Verify(() => lines[^1].StartsWith("3 rows within the budget", StringComparison.Ordinal));
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		lines[^1].Should().StartWith("3 rows within the budget");
 	}
 
 	[Test]
@@ -39,11 +39,11 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run([new("AOT", "flowchart-small", "parse", 33, 5000, 2001), .. Within(renderNanoseconds: 50000, renderBytes: 8001)[1..]]);
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small render: time judged by the paired measurement alone, 50000.0 ns to Mermaider's 5000.0 ns in the files"));
-		Verify(() => lines.Contains("AOT flowchart-small render: allocation 8001 B is over Mermaider's 8000 B"));
-		Verify(() => lines.Contains("AOT flowchart-small parse: allocation 2001 B is over Mermaider's 2000 B"));
-		Verify(() => lines[^1].StartsWith("2 rows over", StringComparison.Ordinal));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: time judged by the paired measurement alone, 50000.0 ns to Mermaider's 5000.0 ns in the files");
+		lines.Should().Contain("AOT flowchart-small render: allocation 8001 B is over Mermaider's 8000 B");
+		lines.Should().Contain("AOT flowchart-small parse: allocation 2001 B is over Mermaider's 2000 B");
+		lines[^1].Should().StartWith("2 rows over");
 	}
 
 	[Test]
@@ -51,10 +51,10 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run([]);
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small parse: missing from the run"));
-		Verify(() => lines.Contains("AOT flowchart-small render: missing from the run"));
-		Verify(() => lines.Contains("AOT flowchart-small render-attributes: missing from the run, or its render row is"));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small parse: missing from the run");
+		lines.Should().Contain("AOT flowchart-small render: missing from the run");
+		lines.Should().Contain("AOT flowchart-small render-attributes: missing from the run, or its render row is");
 	}
 
 	[Test]
@@ -62,10 +62,10 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run(Within(renderNanoseconds: 4000, attributesNanoseconds: 4000 * Budget.AttributeTimeFactor * 2, attributesBytes: 7001));
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render-attributes: time judged by the paired measurement alone", StringComparison.Ordinal)));
-		Verify(() => lines.Contains("AOT flowchart-small render-attributes: allocation 7001 B is over render's 7000 B"));
-		Verify(() => Run(Within(renderNanoseconds: 4000, attributesNanoseconds: 4000 * Budget.AttributeTimeFactor * 2, attributesBytes: 7000)).Exit == 0);
+		exit.Should().Be(1);
+		lines.Any(l => l.StartsWith("AOT flowchart-small render-attributes: time judged by the paired measurement alone", StringComparison.Ordinal)).Should().BeTrue();
+		lines.Should().Contain("AOT flowchart-small render-attributes: allocation 7001 B is over render's 7000 B");
+		Run(Within(renderNanoseconds: 4000, attributesNanoseconds: 4000 * Budget.AttributeTimeFactor * 2, attributesBytes: 7000)).Exit.Should().Be(0);
 	}
 
 	[Test]
@@ -75,8 +75,8 @@ public class BudgetTests
 
 		var (exit, lines) = Run(Within(renderNanoseconds: 9000), list);
 
-		Verify(() => exit == 0, $"{string.Join('\n', lines)}");
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render: time judged by the paired measurement alone", StringComparison.Ordinal)));
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		lines.Any(l => l.StartsWith("AOT flowchart-small render: time judged by the paired measurement alone", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
 	[Test]
@@ -89,10 +89,10 @@ public class BudgetTests
 			return Paired(render: 0.95);
 		});
 
-		Verify(() => exit == 0, $"{string.Join('\n', lines)}");
-		Verify(() => asked!.Select(r => r.Key).SequenceEqual(new[] { "AOT flowchart-small parse", RenderKey, "AOT flowchart-small render-attributes" }));
-		Verify(() => lines[0] == "Timing 3 rows in alternating rounds.");
-		Verify(() => lines.Contains("AOT flowchart-small render: within Mermaider's time, 0.950 of it, the median of 300 rounds (950.0 ns to 1000.0 ns)"));
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked!.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-small parse", RenderKey, "AOT flowchart-small render-attributes" });
+		lines[0].Should().Be("Timing 3 rows in alternating rounds.");
+		lines.Should().Contain("AOT flowchart-small render: within Mermaider's time, 0.950 of it, the median of 300 rounds (950.0 ns to 1000.0 ns)");
 	}
 
 	[Test]
@@ -100,9 +100,9 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run(Within(), [], _ => Paired(render: 1.01));
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small render: time is over Mermaider's, 1.010 of it, the median of 300 rounds (1010.0 ns to 1000.0 ns)"));
-		Verify(() => Run(Within(), [], _ => Paired(render: 1.0)).Exit == 0);
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: time is over Mermaider's, 1.010 of it, the median of 300 rounds (1010.0 ns to 1000.0 ns)");
+		Run(Within(), [], _ => Paired(render: 1.0)).Exit.Should().Be(0);
 	}
 
 	[Test]
@@ -110,19 +110,19 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run(Within(), [], _ => Paired(render: 0.5, renderBytes: 8001));
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small render: allocation 8001 B is over Mermaider's 8000 B"));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: allocation 8001 B is over Mermaider's 8000 B");
 	}
 
 	[Test]
 	public void PairedTimingHoldsTheAttributeOutputToRender()
 	{
-		Verify(() => Run(Within(), [], _ => Paired(attributes: Budget.AttributeTimeFactor)).Exit == 0);
+		Run(Within(), [], _ => Paired(attributes: Budget.AttributeTimeFactor)).Exit.Should().Be(0);
 		var (exit, lines) = Run(Within(), [], _ => Paired(attributes: 9.26, attributesBytes: 7001));
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render-attributes: 9.260 of render's time, over the factor 9.25", StringComparison.Ordinal)));
-		Verify(() => lines.Contains("AOT flowchart-small render-attributes: allocation 7001 B is over render's 7000 B"));
+		exit.Should().Be(1);
+		lines.Any(l => l.StartsWith("AOT flowchart-small render-attributes: 9.260 of render's time, over the factor 9.25", StringComparison.Ordinal)).Should().BeTrue();
+		lines.Should().Contain("AOT flowchart-small render-attributes: allocation 7001 B is over render's 7000 B");
 	}
 
 	[Test]
@@ -130,11 +130,11 @@ public class BudgetTests
 	{
 		ListedRow[] list = [new(RenderKey, "time", 1.5, "#158", "why")];
 
-		Verify(() => Run(Within(), list, _ => Paired(render: 1.5 * (1 + Budget.Noise))).Exit == 0);
-		Verify(() => Run(Within(), list, _ => Paired(render: 0.92)).Exit == 0);
+		Run(Within(), list, _ => Paired(render: 1.5 * (1 + Budget.Noise))).Exit.Should().Be(0);
+		Run(Within(), list, _ => Paired(render: 0.92)).Exit.Should().Be(0);
 		var (exit, lines) = Run(Within(), list, _ => Paired(render: 1.66));
-		Verify(() => exit == 1);
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render: time is over its listed ratio 1.500 and the noise of 10%, 1.660 of it", StringComparison.Ordinal)));
+		exit.Should().Be(1);
+		lines.Any(l => l.StartsWith("AOT flowchart-small render: time is over its listed ratio 1.500 and the noise of 10%, 1.660 of it", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
 	[Test]
@@ -144,9 +144,9 @@ public class BudgetTests
 
 		var (exit, lines) = Run(Within(), list, _ => Paired(render: 0.9));
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Any(l => l.StartsWith("AOT flowchart-small render: within Mermaider's time by more than the noise", StringComparison.Ordinal)
-			&& l.EndsWith("so remove its time row from docs/benchmarks/over-budget.txt and say so on #158", StringComparison.Ordinal)));
+		exit.Should().Be(1);
+		lines.Any(l => l.StartsWith("AOT flowchart-small render: within Mermaider's time by more than the noise", StringComparison.Ordinal)
+			&& l.EndsWith("so remove its time row from docs/benchmarks/over-budget.txt and say so on #158", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
 	[Test]
@@ -154,17 +154,17 @@ public class BudgetTests
 	{
 		ListedRow[] list = [new(RenderKey, "bytes", 9000, "#158", "why")];
 
-		Verify(() => Run(Within(), list, _ => Paired(renderBytes: 9000)).Exit == 0);
+		Run(Within(), list, _ => Paired(renderBytes: 9000)).Exit.Should().Be(0);
 		var (exit, lines) = Run(Within(), list, _ => Paired(renderBytes: 9001));
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small render: allocation 9001 B is over its listed 9000 B"));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: allocation 9001 B is over its listed 9000 B");
 
 		(exit, lines) = Run(Within(), list, _ => Paired(renderBytes: 8000));
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small render: allocation 8000 B is within Mermaider's 8000 B, so remove its bytes row from docs/benchmarks/over-budget.txt and say so on #158"));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: allocation 8000 B is within Mermaider's 8000 B, so remove its bytes row from docs/benchmarks/over-budget.txt and say so on #158");
 
 		(exit, lines) = Run(Within(renderBytes: 8000), list);
-		Verify(() => exit == 1, "the files hold a listed bytes row too");
+		exit.Should().Be(1, "the files hold a listed bytes row too");
 	}
 
 	[Test]
@@ -172,8 +172,8 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run(Within(), [new("AOT pie-small render", "time", 1.5, "#158", "why")]);
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT pie-small render: listed in docs/benchmarks/over-budget.txt, but the budget holds no such row. Remove its line."));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT pie-small render: listed in docs/benchmarks/over-budget.txt, but the budget holds no such row. Remove its line.");
 	}
 
 	[Test]
@@ -181,8 +181,8 @@ public class BudgetTests
 	{
 		var (exit, lines) = Run(Within(), [], _ => Paired()[1..]);
 
-		Verify(() => exit == 1);
-		Verify(() => lines.Contains("AOT flowchart-small parse: the paired measurement gave no row"));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small parse: the paired measurement gave no row");
 	}
 
 	[Test]
@@ -200,8 +200,8 @@ public class BudgetTests
 				return Paired();
 			});
 
-			Verify(() => exit == 0, $"{output}");
-			Verify(() => asked!.Select(r => r.Key).SequenceEqual(new[] { "AOT flowchart-small parse", RenderKey, "AOT flowchart-small render-attributes" }));
+			exit.Should().Be(0, $"{output}");
+			asked!.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-small parse", RenderKey, "AOT flowchart-small render-attributes" });
 			Throws<ArgumentException>(() => Budget.Run(baseline, null, Flowchart, [], [], output));
 
 			// A run of the JIT job alone holds none of the baseline's AOT rows, and leaves their listed rows alone.
@@ -211,8 +211,8 @@ public class BudgetTests
 				asked = rows;
 				return [];
 			}, ["JIT"]);
-			Verify(() => exit == 0, $"{output}");
-			Verify(() => asked!.Count == 0);
+			exit.Should().Be(0, $"{output}");
+			asked!.Should().BeEmpty();
 		}
 		finally
 		{
@@ -232,7 +232,7 @@ public class BudgetTests
 	public void ReadsTheListAndRefusesALineWithoutAnIssueOrAReason()
 	{
 		var list = Budget.ReadList(["# comment", "", "JIT\tstate-large\trender\ttime\t1.08\t#158\tLayout is 70% of it."]);
-		Verify(() => list.Single() == new ListedRow("JIT state-large render", "time", 1.08, "#158", "Layout is 70% of it."));
+		list.Single().Should().Be(new ListedRow("JIT state-large render", "time", 1.08, "#158", "Layout is 70% of it."));
 		Throws<FormatException>(() => Budget.ReadList(["JIT\tstate-large\trender\ttime\t1.08\t#158\t "]));
 		Throws<FormatException>(() => Budget.ReadList(["JIT\tstate-large\trender\ttime\t1.08\t158\twhy"]));
 		Throws<FormatException>(() => Budget.ReadList(["JIT\tstate-large\trender\ttime\t1.08\t#\twhy"]));

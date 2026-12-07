@@ -21,7 +21,7 @@ public class AgentflowParserTests
 	[Arguments("agentflow-beta\n  a e1@--> b\n  e1@{ instruction: \"x\" }\n")]
 	[Arguments("agentflow-beta\n  a((A)) --> b(-B-)\n")]
 	public void AcceptsWhatMermaidJsAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("agentflow-beta\n  a -->|x|  b\n")]
@@ -39,12 +39,12 @@ public class AgentflowParserTests
 	[Arguments("agentflow-beta\n  input --> call\n")]
 	[Arguments("agentflow-beta\n  subgraph s\n  end\n")]
 	public void RefusesWhatMermaidJsRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void RefusesAnEdgeToAnIdWithoutANodeWhenItDraws()
 	{
-		Verify(Mermaid.Default.TryParse("agentflow-beta\n  connectors[\"group\"]\n  connectors --> b\n", out var document, out _));
+		Mermaid.Default.TryParse("agentflow-beta\n  connectors[\"group\"]\n  connectors --> b\n", out var document, out _).Should().BeTrue();
 
 		var render = () => Mermaid.Default.RenderSvg(document!);
 
@@ -110,7 +110,7 @@ public class AgentflowParserTests
 
 	private static AgentflowDocument Parse(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out var diagnostics), $"{string.Join('\n', diagnostics.Select(d => d.Message))}");
+		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeTrue($"{string.Join('\n', diagnostics.Select(d => d.Message))}");
 		return (AgentflowDocument)document!;
 	}
 }

@@ -1,4 +1,5 @@
 using SplashTheMusical.Layout.Layered;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -33,11 +34,11 @@ public class LayeredOrderingTests
 	{
 		var graph = Build("a b c d", Edge("a", "b"), Edge("b", "c"), Edge("c", "d"), Edge("a", "d"));
 
-		Verify(() => Order(graph) == "a | b * | c * | d");
+		Order(graph).Should().Be("a | b * | c * | d");
 		var edge = graph.Edges.Single(e => e.Id == "a-d");
-		Verify(() => edge.Dummies.Count == 2);
-		Verify(() => edge.Dummies.Select(v => graph.Dummies[v - graph.Nodes.Count].Layer).SequenceEqual(new[] { 1, 2 }));
-		Verify(() => graph.Dummies.All(d => graph.Layers[d.Layer][d.Order] == graph.Nodes.Count + graph.Dummies.IndexOf(d)));
+		edge.Dummies.Should().HaveCount(2);
+		edge.Dummies.Select(v => graph.Dummies[v - graph.Nodes.Count].Layer).Should().Equal(new[] { 1, 2 });
+		graph.Dummies.All(d => graph.Layers[d.Layer][d.Order] == graph.Nodes.Count + graph.Dummies.IndexOf(d)).Should().BeTrue();
 	}
 
 	[Test]
@@ -45,7 +46,7 @@ public class LayeredOrderingTests
 	{
 		var graph = Build("a b", Edge("a", "b", labelWidth: 30));
 
-		Verify(() => Order(graph) == "a | * | b");
+		Order(graph).Should().Be("a | * | b");
 	}
 
 	[Test]
@@ -53,17 +54,17 @@ public class LayeredOrderingTests
 	{
 		var graph = Build("a b c d", Edge("a", "d"), Edge("b", "c"));
 
-		Verify(() => Order(graph) == "a b | d c");
-		Verify(() => graph.Nodes[graph.IndexOf("d")].Order == 0);
-		Verify(() => graph.Nodes[graph.IndexOf("c")].Order == 1);
+		Order(graph).Should().Be("a b | d c");
+		graph.Nodes[graph.IndexOf("d")].Order.Should().Be(0);
+		graph.Nodes[graph.IndexOf("c")].Order.Should().Be(1);
 	}
 
 	[Test]
 	public void OrdersVerticesWithEqualBarycentersByTheirEdgesModelOrder()
 	{
 		// order-tie.txt: ELK orders c b when the edges reach c first, and b c when they reach b first, whatever the nodes' order.
-		Verify(() => Order(Build("a b c", Edge("a", "c"), Edge("a", "b"))) == "a | c b");
-		Verify(() => Order(Build("a c b", Edge("a", "b"), Edge("a", "c"))) == "a | b c");
+		Order(Build("a b c", Edge("a", "c"), Edge("a", "b"))).Should().Be("a | c b");
+		Order(Build("a c b", Edge("a", "b"), Edge("a", "c"))).Should().Be("a | b c");
 	}
 
 	[Test]
@@ -80,7 +81,7 @@ public class LayeredOrderingTests
 			Edge("DELIVERY-ADDRESS", "ORDER"),
 			Edge("INVOICE", "ORDER"));
 
-		Verify(() => Order(graph) == "CUSTOMER | DELIVERY-ADDRESS * INVOICE | ORDER");
+		Order(graph).Should().Be("CUSTOMER | DELIVERY-ADDRESS * INVOICE | ORDER");
 	}
 
 	[Test]
@@ -95,7 +96,7 @@ public class LayeredOrderingTests
 			Edge("LinkRegistry", "LinkRegistryEntry"),
 			Edge("LinkRegistryEntry", "LinkManifest"));
 
-		Verify(() => Order(graph) == "Registry | LinkRegistry | DocumentationSet LinkRegistryEntry | LinkManifest");
+		Order(graph).Should().Be("Registry | LinkRegistry | DocumentationSet LinkRegistryEntry | LinkManifest");
 	}
 
 	[Test]
@@ -104,7 +105,7 @@ public class LayeredOrderingTests
 		// The component of r comes first, because its source r comes before the other component's source q.
 		var graph = Build("p r s q", Edge("q", "p"), Edge("r", "s"));
 
-		Verify(() => Order(graph) == "r q | s p");
+		Order(graph).Should().Be("r q | s p");
 	}
 
 	[Test]
@@ -116,8 +117,8 @@ public class LayeredOrderingTests
 		graph.Nodes[graph.IndexOf("c")].Layer = 0;
 		Ordering.Run(graph);
 
-		Verify(() => Layers(graph) == "a c | b");
-		Verify(() => graph.Dummies.Count == 0);
+		Layers(graph).Should().Be("a c | b");
+		graph.Dummies.Should().BeEmpty();
 	}
 
 	[Test]
@@ -131,7 +132,7 @@ public class LayeredOrderingTests
 
 		var thrown = Throws<LayeredException>(() => Ordering.Run(graph));
 
-		Verify(() => thrown.Message.Contains("enters layer 0 from layer 1", StringComparison.Ordinal));
+		thrown.Message.Should().Contain("enters layer 0 from layer 1");
 	}
 
 	[Test]
@@ -140,9 +141,9 @@ public class LayeredOrderingTests
 		var graph = Build("a b c d", Edge("a", "b"), Edge("b", "c"), Edge("c", "d"), Edge("a", "d"));
 		var first = Order(graph);
 
-		Verify(() => Order(graph) == first);
-		Verify(() => graph.Dummies.Count == 2);
-		Verify(() => graph.Edges.Single(e => e.Id == "a-d").Dummies.Count == 2);
+		Order(graph).Should().Be(first);
+		graph.Dummies.Should().HaveCount(2);
+		graph.Edges.Single(e => e.Id == "a-d").Dummies.Should().HaveCount(2);
 	}
 
 	[Test]
@@ -156,6 +157,6 @@ public class LayeredOrderingTests
 			down[v] = [3, 4, 5];
 		}
 
-		Verify(() => Ordering.Crossings(order, down, new int[6]) == 9);
+		Ordering.Crossings(order, down, new int[6]).Should().Be(9);
 	}
 }

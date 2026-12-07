@@ -2,6 +2,7 @@ using System.Xml.Linq;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Looks;
 
@@ -74,27 +75,28 @@ public class LookEffectsTests
 				var shadows = Groups(document, "stm-shadow");
 				var sheens = Groups(document, "stm-sheen");
 
-				Verify(!document.Descendants().Any(e => e.Name.LocalName == "filter" || e.Attribute("filter") is not null), at);
-				Verify(() => shadows.Length > 0, at);
-				Verify(sequence || Groups(document, "stm-shadows").Length == 1, at);
-				Verify(shadows.All(g => g.Elements().Any(e => (string?)e.Attribute("fill") == look.Options.Shadow!.Color)), at);
+				document.Descendants().Any(e => e.Name.LocalName == "filter" || e.Attribute("filter") is not null).Should().BeFalse(at);
+				shadows.Length.Should().BeGreaterThan(0, at);
+				(sequence || Groups(document, "stm-shadows").Length == 1).Should().BeTrue(at);
+				shadows.All(g => g.Elements().Any(e => (string?)e.Attribute("fill") == look.Options.Shadow!.Color)).Should().BeTrue(at);
 				if (look.Options.Sheen is { } sheen)
 				{
 					var gradient = document.Descendants(Svg + "linearGradient").SingleOrDefault(g => (string?)g.Attribute("id") == id + "-stm-sheen");
-					Verify(() => sheens.Length > 0, at);
-					Verify(sheens.All(g => g.Elements().Any() && g.Elements().All(e => (string?)e.Attribute("fill") == sheenFill)), at);
-					Verify(() => gradient != null && gradient.Elements(Svg + "stop").Count() == 2, at);
-					Verify((string?)gradient!.Elements(Svg + "stop").First().Attribute("stop-color") == sheen.Color, at);
+					sheens.Length.Should().BeGreaterThan(0, at);
+					sheens.All(g => g.Elements().Any() && g.Elements().All(e => (string?)e.Attribute("fill") == sheenFill)).Should().BeTrue(at);
+					NotNull(gradient);
+					gradient.Elements(Svg + "stop").Count().Should().Be(2, at);
+					((string?)gradient!.Elements(Svg + "stop").First().Attribute("stop-color")).Should().Be(sheen.Color, at);
 				}
 				else
 				{
-					Verify(() => sheens.Length == 0, at);
-					Verify(!document.Descendants().Any(e => e.Name.LocalName.EndsWith("Gradient", StringComparison.Ordinal)), at);
+					sheens.Should().BeEmpty(at);
+					document.Descendants().Any(e => e.Name.LocalName.EndsWith("Gradient", StringComparison.Ordinal)).Should().BeFalse(at);
 				}
 
 				if (output == SvgOutput.Stylesheet && !sequence && look.Options.Sheen is not null)
 				{
-					Verify(svg.Contains(SheenRule(id), StringComparison.Ordinal), at);
+					svg.Should().Contain(SheenRule(id), at);
 				}
 			}
 		}
@@ -110,8 +112,9 @@ public class LookEffectsTests
 			var shadows = Groups(document, "stm-shadow");
 
 			// code is active, and plan, review, wait, publish and merged cast shadows.
-			Verify(() => glows.Length == 1 && shadows.Length == 5, look.Name);
-			Verify(glows[0].Elements().All(e => (string?)e.Attribute("fill") == look.Options.Shadow!.ActiveColor), look.Name);
+			glows.Should().HaveCount(1, look.Name);
+			shadows.Should().HaveCount(5, look.Name);
+			glows[0].Elements().All(e => (string?)e.Attribute("fill") == look.Options.Shadow!.ActiveColor).Should().BeTrue(look.Name);
 		}
 	}
 
@@ -124,7 +127,9 @@ public class LookEffectsTests
 			{
 				var svg = Mermaid.Default.RenderSvg(LookSpread.SemanticClasses, new RenderOptions { Look = look.Name, Output = output });
 
-				Verify(() => !svg.Contains("stm-shadow", StringComparison.Ordinal) && !svg.Contains("stm-sheen", StringComparison.Ordinal) && !svg.Contains("stm-glow", StringComparison.Ordinal), look.Name);
+				svg.Should().NotContain("stm-shadow", look.Name);
+				svg.Should().NotContain("stm-sheen", look.Name);
+				svg.Should().NotContain("stm-glow", look.Name);
 			}
 		}
 	}
@@ -142,11 +147,12 @@ public class LookEffectsTests
 			var at = $"{output} {name}";
 			var sheenFill = $"url(#{(string)document.Root!.Attribute("id")!}-stm-sheen)";
 
-			Verify(() => Groups(document, "stm-shadow").Length > 0 && Groups(document, "stm-sheen").Length > 0, at);
-			Verify(Groups(document, "stm-sheen").SelectMany(g => g.Elements()).All(e => (string?)e.Attribute("fill") == sheenFill), at);
-			Verify(document.Descendants(Svg + "stop").Select(s => (string?)s.Attribute("stop-color")).SequenceEqual([HostSheen.Color, HostSheen.BottomColor]), at);
-			Verify(svg.Contains(HostDesign.Palette.Node.Fill, StringComparison.Ordinal), at);
-			Verify(sequence || output == SvgOutput.Attributes || svg.Contains(SheenRule((string)document.Root!.Attribute("id")!), StringComparison.Ordinal), at);
+			Groups(document, "stm-shadow").Length.Should().BeGreaterThan(0, at);
+			Groups(document, "stm-sheen").Length.Should().BeGreaterThan(0, at);
+			Groups(document, "stm-sheen").SelectMany(g => g.Elements()).All(e => (string?)e.Attribute("fill") == sheenFill).Should().BeTrue(at);
+			document.Descendants(Svg + "stop").Select(s => (string?)s.Attribute("stop-color")).Should().Equal([HostSheen.Color, HostSheen.BottomColor], at);
+			svg.Should().Contain(HostDesign.Palette.Node.Fill, at);
+			(sequence || output == SvgOutput.Attributes || svg.Contains(SheenRule((string)document.Root!.Attribute("id")!), StringComparison.Ordinal)).Should().BeTrue(at);
 		}
 	}
 
@@ -161,13 +167,14 @@ public class LookEffectsTests
 		var withoutSheen = mermaid.RenderSvg(LookSpread.SemanticClasses, new RenderOptions { Look = plain.Name });
 		var attributes = XDocument.Parse(mermaid.RenderSvg(LookSpread.SemanticClasses, new RenderOptions { Look = own.Name, Output = SvgOutput.Attributes }));
 
-		Verify(() => withSheen.Contains(SheenRule("mermaid"), StringComparison.Ordinal));
-		Verify(() => !withoutSheen.Contains("stm-sheen", StringComparison.Ordinal) && withoutSheen.Contains("stm-shadows", StringComparison.Ordinal));
-		Verify(() => Groups(attributes, "stm-sheen").Length == 6);
+		withSheen.Should().Contain(SheenRule("mermaid"));
+		withoutSheen.Should().NotContain("stm-sheen");
+		withoutSheen.Should().Contain("stm-shadows");
+		Groups(attributes, "stm-sheen").Should().HaveCount(6);
 		var sheens = Groups(attributes, "stm-sheen").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != "url(#mermaid-stm-sheen)" || (string?)e.Attribute("stroke") != "none");
 		var shadows = Groups(attributes, "stm-shadow").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != HostShadow.Color);
-		Verify(!sheens.Any(), $"{string.Join('\n', sheens)}");
-		Verify(!shadows.Any(), $"{string.Join('\n', shadows)}");
+		sheens.Should().BeEmpty($"{string.Join('\n', sheens)}");
+		shadows.Should().BeEmpty($"{string.Join('\n', shadows)}");
 	}
 
 	[Test]
@@ -175,13 +182,21 @@ public class LookEffectsTests
 	{
 		var look = HostDesign.ToLook();
 
-		Verify(() => look.Name == "acme" && look.Design == HostDesign && look.Background == HostDesign.Palette.Background && !look.Dark);
-		Verify(() => look.Options.Shadow == HostShadow && look.Options.Sheen == HostSheen && look.Options.CornerRadius == 9 && look.Options.LayeredSpacing == 1.25);
-		Verify(() => look.Options.OpaqueEdgeLabels && look.Options.SeparateEdgeLabels && look.Options.CompactOutput);
-		Verify(() => look.Classes.Select(c => c.Name).SequenceEqual(new[] { "idle", "active", "done", "blocked" }));
-		Verify(() => look.Themes!.HasTheme("acme"));
-		Verify(StmLook.All.All(l => l.Design.ToLook().Options == l.Options), "a look's design makes the same look");
-		Verify(() => (HostDesign with { Dark = true }).ToLook().Dark);
+		look.Name.Should().Be("acme");
+		look.Design.Should().Be(HostDesign);
+		look.Background.Should().Be(HostDesign.Palette.Background);
+		look.Dark.Should().BeFalse();
+		look.Options.Shadow.Should().Be(HostShadow);
+		look.Options.Sheen.Should().Be(HostSheen);
+		look.Options.CornerRadius.Should().Be(9);
+		look.Options.LayeredSpacing.Should().Be(1.25);
+		look.Options.OpaqueEdgeLabels.Should().BeTrue();
+		look.Options.SeparateEdgeLabels.Should().BeTrue();
+		look.Options.CompactOutput.Should().BeTrue();
+		look.Classes.Select(c => c.Name).Should().Equal(new[] { "idle", "active", "done", "blocked" });
+		look.Themes!.HasTheme("acme").Should().BeTrue();
+		StmLook.All.All(l => l.Design.ToLook().Options == l.Options).Should().BeTrue("a look's design makes the same look");
+		(HostDesign with { Dark = true }).ToLook().Dark.Should().BeTrue();
 	}
 
 	[Test]

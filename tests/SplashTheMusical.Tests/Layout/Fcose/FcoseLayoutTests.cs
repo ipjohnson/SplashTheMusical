@@ -1,6 +1,7 @@
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Fcose;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout.Fcose;
 
@@ -19,8 +20,8 @@ public class FcoseLayoutTests
 	[Test]
 	public void TheFixtureIsFromCytoscapeFcose220WithMermaid1230()
 	{
-		Verify(() => Lines[1] == "# mermaid 12.3.0");
-		Verify(() => Lines[2] == "# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1");
+		Lines[1].Should().Be("# mermaid 12.3.0");
+		Lines[2].Should().Be("# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1");
 	}
 
 	[Test]
@@ -36,13 +37,15 @@ public class FcoseLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases.Any(c => c.Runs.Any(r => r.Error is not null)));
-		Verify(() => cases.Any(c => c.Randomize && c.Runs.All(r => r.Error is null)));
-		Verify(() => cases.Any(c => c.Constraints.Vertical.Count > 0) && cases.Any(c => c.Constraints.Horizontal.Count > 0));
-		Verify(() => cases.Any(c => c.Constraints.Relative.Any(r => r.Horizontal)) && cases.Any(c => c.Constraints.Relative.Any(r => !r.Horizontal)));
-		Verify(() => cases.Any(c => c.Nodes.Any(n => n.Parent is not null) && c.Runs.Count == 2));
-		Verify(() => cases.Any(c => c.Runs.Any(r => r.Calls > 0)));
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Any(c => c.Runs.Any(r => r.Error is not null)).Should().BeTrue();
+		cases.Any(c => c.Randomize && c.Runs.All(r => r.Error is null)).Should().BeTrue();
+		cases.Any(c => c.Constraints.Vertical.Count > 0).Should().BeTrue();
+		cases.Any(c => c.Constraints.Horizontal.Count > 0).Should().BeTrue();
+		cases.Any(c => c.Constraints.Relative.Any(r => r.Horizontal)).Should().BeTrue();
+		cases.Any(c => c.Constraints.Relative.Any(r => !r.Horizontal)).Should().BeTrue();
+		cases.Any(c => c.Nodes.Any(n => n.Parent is not null) && c.Runs.Count == 2).Should().BeTrue();
+		cases.Any(c => c.Runs.Any(r => r.Calls > 0)).Should().BeTrue();
 	}
 
 	[Test]
@@ -78,8 +81,8 @@ public class FcoseLayoutTests
 			chained++;
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => chained > 50);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		chained.Should().BeGreaterThan(50);
 	}
 
 	[Test]
@@ -99,7 +102,7 @@ public class FcoseLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -116,8 +119,8 @@ public class FcoseLayoutTests
 		var c = Largest();
 		var calls = 0;
 		var problems = Differences(c, 0, LayOut(c, c.Runs[0].Start, c.Runs[0], new LayoutCheck(() => calls++)));
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => calls > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		calls.Should().BeGreaterThan(0);
 	}
 
 	[Test]
@@ -138,7 +141,7 @@ public class FcoseLayoutTests
 
 	[Test]
 	public void AGraphWithoutNodesGivesNoPositions() =>
-		Verify(() => FcoseLayout.Run(new FcoseGraph([], []), new FcoseConstraints(), new FcoseLayoutOptions(), () => 0.5, 0, 0).Length == 0);
+		FcoseLayout.Run(new FcoseGraph([], []), new FcoseConstraints(), new FcoseLayoutOptions(), () => 0.5, 0, 0).Should().BeEmpty();
 
 	[Test]
 	public void AMissingGapIsTheEdgeLengthAndTheHalfWidths()
@@ -150,8 +153,8 @@ public class FcoseLayoutTests
 		var options = new FcoseLayoutOptions();
 		var withMissing = FcoseLayout.Run(graph, missing, options, () => 0.5, 0, 0);
 		var withGiven = FcoseLayout.Run(graph, given, options, () => 0.5, 0, 0);
-		Verify(() => withMissing.SequenceEqual(withGiven));
-		Verify(() => withMissing[1].X - withMissing[0].X >= 129);
+		withMissing.Should().Equal(withGiven);
+		(withMissing[1].X - withMissing[0].X).Should().BeGreaterThanOrEqualTo(129);
 	}
 
 	private static Case Largest() => Cases().Where(c => c.Runs[0].Error is null && c.Constraints.Relative.Count > 0).MaxBy(c => c.Nodes.Count)!;

@@ -70,9 +70,9 @@ public class StateDagreInputTests
 		}
 
 		var stale = same.Concat(listed.Keys.Where(name => !File.Exists(Path.Combine(CorpusCheck.CorpusRoot, "state", name + ".dagre.txt"))).Select(name => name + " is not a state case with a dagre record"));
-		Verify(!unlisted.Any(), $"{string.Join("\n", unlisted)}");
-		Verify(!stale.Any(), $"{string.Join("\n", stale)}");
-		Verify(() => compared - Listed().Count >= MinimumSame);
+		unlisted.Should().BeEmpty($"{string.Join("\n", unlisted)}");
+		stale.Should().BeEmpty($"{string.Join("\n", stale)}");
+		(compared - Listed().Count).Should().BeGreaterThanOrEqualTo(MinimumSame);
 	}
 
 	/// <summary>The cases of the list, each with its issue line.</summary>
@@ -123,8 +123,8 @@ public class StateDagreInputTests
 
 		var named = Generated([graph])[0];
 
-		Verify(() => string.Join(",", named.Nodes.Select(n => n.Id + "<" + n.Parent)) == "id-generated-1<,id-generated-1_start<id-generated-1,id-x<");
-		Verify(() => named.Edges[0].V == "id-generated-1_start");
+		string.Join(",", named.Nodes.Select(n => n.Id + "<" + n.Parent)).Should().Be("id-generated-1<,id-generated-1_start<id-generated-1,id-x<");
+		named.Edges[0].V.Should().Be("id-generated-1_start");
 	}
 
 	/// <summary>

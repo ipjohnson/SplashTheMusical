@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams.State;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -9,7 +10,7 @@ public class StateParserTests
 	{
 		var document = Parse("stateDiagram-v2\n  [*] --> Idle\n  Idle --> Busy : start\n  Busy : Working hard\n  Busy --> [*]\n");
 
-		Verify(document.DiagramType == "stateDiagram");
+		document.DiagramType.Should().Be("stateDiagram");
 		SequenceAssert.Equal(StateDump.Lines(document), "keyword stateDiagram-v2", "transition [*] -> Idle label=", "transition Idle -> Busy label=start", "state Busy description=Working hard", "transition Busy -> [*] label=");
 	}
 
@@ -65,13 +66,13 @@ public class StateParserTests
 
 		var notes = document.Statements.OfType<StateNote>().ToList();
 		SequenceAssert.Equal(notes.Select(n => (n.Position, n.Id)), (StateNotePosition.LeftOf, "A"), (StateNotePosition.RightOf, "A"));
-		Verify(notes[0].Text == "on one line");
-		Verify(notes[1].Text.StartsWith("first line\n", StringComparison.Ordinal));
-		Verify(notes[1].Text.EndsWith("second line", StringComparison.Ordinal));
+		notes[0].Text.Should().Be("on one line");
+		notes[1].Text.Should().StartWith("first line\n");
+		notes[1].Text.Should().EndWith("second line");
 		var floating = document.Statements.OfType<StateFloatingNote>().ToList();
-		Verify(floating.Count == 1);
-		Verify(floating[0].Id == "N");
-		Verify(floating[0].Text == "floating");
+		floating.Should().HaveCount(1);
+		floating[0].Id.Should().Be("N");
+		floating[0].Text.Should().Be("floating");
 	}
 
 	[Test]
@@ -104,8 +105,8 @@ public class StateParserTests
 	{
 		var document = Parse("stateDiagram-v2\naccTitle: The title\naccDescr: The description\nA\n");
 
-		Verify(document.AccessibilityTitle == "The title");
-		Verify(document.AccessibilityDescription == "The description");
+		document.AccessibilityTitle.Should().Be("The title");
+		document.AccessibilityDescription.Should().Be("The description");
 		SequenceAssert.Equal(StateDump.Lines(document).Skip(1), "state A description=");
 	}
 
@@ -114,7 +115,7 @@ public class StateParserTests
 	{
 		var document = Parse("stateDiagram-v2\nA : say #quot;hi#quot;\n");
 
-		Verify(document.Statements.OfType<StateDeclaration>().Single().Description == "say #quot;hi#quot;");
+		document.Statements.OfType<StateDeclaration>().Single().Description.Should().Be("say #quot;hi#quot;");
 	}
 
 	[Test]
@@ -123,34 +124,34 @@ public class StateParserTests
 		var document = Parse("stateDiagram-v2\nA --> B\nB --> A\n");
 
 		var transitions = document.Statements.OfType<StateTransition>().ToList();
-		Verify(ReferenceEquals(transitions[1].To.Id, transitions[0].From.Id));
-		Verify(ReferenceEquals(transitions[1].From.Id, transitions[0].To.Id));
+		ReferenceEquals(transitions[1].To.Id, transitions[0].From.Id).Should().BeTrue();
+		ReferenceEquals(transitions[1].From.Id, transitions[0].To.Id).Should().BeTrue();
 	}
 
 	[Test]
 	public void AnUnclosedCompositeStateIsAParseError()
 	{
-		Verify(!Mermaid.Default.TryParse("stateDiagram-v2\nstate A {\nB\n", out _, out var diagnostics));
+		Mermaid.Default.TryParse("stateDiagram-v2\nstate A {\nB\n", out _, out var diagnostics).Should().BeFalse();
 
-		Verify(diagnostics.Count == 1);
-		Verify(diagnostics[0].Message.StartsWith("Parse error on line ", StringComparison.Ordinal));
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().StartWith("Parse error on line ");
 	}
 
 	[Test]
 	public void ALexicalErrorRefusesTheSource()
 	{
-		Verify(!Mermaid.Default.TryParse("stateDiagram-v2\nA --> B\nA --> \"quoted\"\n", out _, out var diagnostics));
+		Mermaid.Default.TryParse("stateDiagram-v2\nA --> B\nA --> \"quoted\"\n", out _, out var diagnostics).Should().BeFalse();
 
-		Verify(diagnostics.Count == 1);
+		diagnostics.Should().HaveCount(1);
 	}
 
 	[Test]
 	public void ACompositeStateWithASecondDescriptionIsRefusedAsTheDbRefusesIt()
 	{
-		Verify(!Mermaid.Default.TryParse("stateDiagram-v2\nstate \"Title\" as G {\nX\n}\nG : more\n", out _, out var diagnostics));
+		Mermaid.Default.TryParse("stateDiagram-v2\nstate \"Title\" as G {\nX\n}\nG : more\n", out _, out var diagnostics).Should().BeFalse();
 
-		Verify(diagnostics.Count == 1);
-		Verify(diagnostics[0].Message == "Group nodes can only have label. Remove the additional description for node [G]");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Group nodes can only have label. Remove the additional description for node [G]");
 	}
 
 	private static StateDocument Parse(string source) => (StateDocument)Mermaid.Default.Parse(source);

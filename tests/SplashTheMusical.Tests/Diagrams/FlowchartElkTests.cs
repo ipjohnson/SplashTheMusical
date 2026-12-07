@@ -1,6 +1,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -35,8 +36,9 @@ public class FlowchartElkTests
 		var graph = Build([Node("A")], [], "LR");
 
 		var root = graph.Root;
-		Verify(() => root.Id == "root" && root.Parent == null);
-		Verify(() => Options(root) == "elk.hierarchyHandling=INCLUDE_CHILDREN, elk.algorithm=elk.layered, "
+		root.Id.Should().Be("root");
+		root.Parent.Should().BeNull();
+		Options(root).Should().Be("elk.hierarchyHandling=INCLUDE_CHILDREN, elk.algorithm=elk.layered, "
 			+ "elk.layered.nodePlacement.strategy=BRANDES_KOEPF, elk.layered.nodePlacement.bk.fixedAlignment=BALANCED, "
 			+ "elk.layered.mergeEdges=false, elk.direction=RIGHT, spacing.baseValue=40, "
 			+ "elk.layered.crossingMinimization.forceNodeModelOrder=false, elk.layered.considerModelOrder.strategy=NODES_AND_EDGES, "
@@ -45,7 +47,9 @@ public class FlowchartElkTests
 			+ "elk.layered.wrapping.multiEdge.improveCuts=true, elk.layered.wrapping.multiEdge.improveWrappedEdges=true, "
 			+ "elk.layered.edgeRouting.selfLoopDistribution=EQUALLY, elk.layered.mergeHierarchyEdges=true, "
 			+ "elk.spacing.portsSurrounding=[top=12,left=12,bottom=12,right=12]");
-		Verify(() => root.Children!.Count == 1 && root.Children[0].Width > 0 && root.Children[0].Height > 0);
+		NotNull(root.Children).Should().HaveCount(1);
+		root.Children[0].Width.Should().BeGreaterThan(0);
+		root.Children[0].Height.Should().BeGreaterThan(0);
 	}
 
 	[Test]
@@ -55,9 +59,9 @@ public class FlowchartElkTests
 
 		var options = Build([Node("A")], [], config: config).Root.LayoutOptions!;
 
-		Verify(() => options["elk.layered.nodePlacement.strategy"] == "LINEAR_SEGMENTS");
-		Verify(() => options["elk.layered.nodePlacement.bk.fixedAlignment"] == "NONE");
-		Verify(() => options["elk.layered.cycleBreaking.strategy"] == "GREEDY");
+		options["elk.layered.nodePlacement.strategy"].Should().Be("LINEAR_SEGMENTS");
+		options["elk.layered.nodePlacement.bk.fixedAlignment"].Should().Be("NONE");
+		options["elk.layered.cycleBreaking.strategy"].Should().Be("GREEDY");
 	}
 
 	[Test]
@@ -66,29 +70,35 @@ public class FlowchartElkTests
 		var graph = Build([Group("G"), Node("A", "G"), Group("Empty")], []);
 
 		var group = graph.Nodes["G"];
-		Verify(() => group.Width == null && group.Height == null);
-		Verify(() => group.Children!.Single().Id == "A" && group.Children![0].Parent == "G");
-		Verify(() => group.Labels.Single().Text == "G" && group.Labels[0].Width > 0);
-		Verify(() => group.LayoutOptions!["nodeSize.minimum"] == "(" + JsNumber.ToString(group.Labels[0].Width + 8) + ", 0)");
-		Verify(() => group.LayoutOptions!["spacing.baseValue"] == "24" && group.LayoutOptions["elk.padding"] == "[top=24,left=24,bottom=24,right=24]");
-		Verify(() => !group.LayoutOptions!.ContainsKey("elk.hierarchyHandling"));
+		group.Width.Should().NotHaveValue();
+		group.Height.Should().NotHaveValue();
+		group.Children!.Single().Id.Should().Be("A");
+		group.Children![0].Parent.Should().Be("G");
+		group.Labels.Single().Text.Should().Be("G");
+		group.Labels[0].Width.Should().BeGreaterThan(0);
+		group.LayoutOptions!["nodeSize.minimum"].Should().Be("(" + JsNumber.ToString(group.Labels[0].Width + 8) + ", 0)");
+		group.LayoutOptions!["spacing.baseValue"].Should().Be("24");
+		group.LayoutOptions["elk.padding"].Should().Be("[top=24,left=24,bottom=24,right=24]");
+		group.LayoutOptions!.ContainsKey("elk.hierarchyHandling").Should().BeFalse();
 
 		var empty = graph.Nodes["Empty"];
-		Verify(() => empty.LayoutOptions == null && empty.Labels.Count == 0);
+		empty.LayoutOptions.Should().BeNull();
+		empty.Labels.Should().BeEmpty();
 	}
 
 	[Test]
 	public void AGroupWithADirectionIsLaidOutOnItsOwnUntilAnEdgeCrossesItsBorder()
 	{
 		var alone = Build([Group("G", dir: "LR"), Node("A", "G"), Node("B", "G")], [Edge("A", "B")]).Nodes["G"];
-		Verify(() => alone.LayoutOptions!["elk.direction"] == "RIGHT" && alone.LayoutOptions["elk.hierarchyHandling"] == "SEPARATE_CHILDREN");
+		alone.LayoutOptions!["elk.direction"].Should().Be("RIGHT");
+		alone.LayoutOptions["elk.hierarchyHandling"].Should().Be("SEPARATE_CHILDREN");
 
 		var crossed = Build([Group("G", dir: "LR"), Node("A", "G"), Node("X")], [Edge("X", "A")]);
 		var options = crossed.Nodes["G"].LayoutOptions!;
-		Verify(() => options["elk.hierarchyHandling"] == "INCLUDE_CHILDREN");
-		Verify(() => options.IndexOf("elk.hierarchyHandling") == options.Count - 1);
-		Verify(() => Options(crossed.Nodes["A"]) == "elk.hierarchyHandling=INCLUDE_CHILDREN");
-		Verify(() => Options(crossed.Nodes["X"]) == "elk.hierarchyHandling=INCLUDE_CHILDREN");
+		options["elk.hierarchyHandling"].Should().Be("INCLUDE_CHILDREN");
+		options.IndexOf("elk.hierarchyHandling").Should().Be(options.Count - 1);
+		Options(crossed.Nodes["A"]).Should().Be("elk.hierarchyHandling=INCLUDE_CHILDREN");
+		Options(crossed.Nodes["X"]).Should().Be("elk.hierarchyHandling=INCLUDE_CHILDREN");
 	}
 
 	[Test]
@@ -97,7 +107,7 @@ public class FlowchartElkTests
 		// A -> B inside G, then B -> X -> C with C inside G: the subgraph feedback edge of subgraphFeedbackEdges.ts.
 		var graph = Build([Group("G"), Node("A", "G"), Node("B", "G"), Node("C", "G"), Node("X")], [Edge("A", "B"), Edge("B", "X"), Edge("X", "C")]);
 
-		Verify(() => Ends(graph) == "A>B, B>X, C>X reversed");
+		Ends(graph).Should().Be("A>B, B>X, C>X reversed");
 	}
 
 	[Test]
@@ -107,7 +117,7 @@ public class FlowchartElkTests
 
 		var graph = Build([Group("G"), Node("A", "G"), Node("B", "G"), Node("C", "G"), Node("X")], [Edge("A", "B"), Edge("B", "X"), Edge("X", "C")], config: config);
 
-		Verify(() => Ends(graph) == "A>B, B>X, X>C");
+		Ends(graph).Should().Be("A>B, B>X, X>C");
 	}
 
 	[Test]
@@ -119,9 +129,9 @@ public class FlowchartElkTests
 		var entering = Build(nodes, [Edge("a", "outer"), Edge("a", "da")]);
 		var unrelated = Build(nodes, [Edge("a", "outer"), Edge("da", "outer")]);
 
-		Verify(() => Ends(leaving) == "da>a, outer>a");
-		Verify(() => Ends(entering) == "a>da, a>outer");
-		Verify(() => Ends(unrelated) == "a>outer, da>outer");
+		Ends(leaving).Should().Be("da>a, outer>a");
+		Ends(entering).Should().Be("a>da, a>outer");
+		Ends(unrelated).Should().Be("a>outer, da>outer");
 	}
 
 	[Test]
@@ -132,18 +142,19 @@ public class FlowchartElkTests
 		FlowEdge[] edges = [Edge("A", "B"), Edge("B", "C"), Edge("C", "A")];
 
 		var pinned = Build(nodes, edges, config: config);
-		Verify(() => Options(pinned.Nodes["A"]) == "elk.layered.layering.layerConstraint=FIRST");
-		Verify(() => pinned.Nodes["B"].LayoutOptions == null && pinned.Nodes["C"].LayoutOptions == null);
+		Options(pinned.Nodes["A"]).Should().Be("elk.layered.layering.layerConstraint=FIRST");
+		pinned.Nodes["B"].LayoutOptions.Should().BeNull();
+		pinned.Nodes["C"].LayoutOptions.Should().BeNull();
 
 		var free = Build(nodes, edges);
-		Verify(() => free.Nodes["A"].LayoutOptions == null);
+		free.Nodes["A"].LayoutOptions.Should().BeNull();
 	}
 
 	[Test]
 	public void AnAcyclicGraphNominatesNoEntry()
 	{
-		Verify(() => FlowchartElk.CyclicEntryNodes([Node("A"), Node("B")], [Edge("A", "B")]).Count == 0);
-		Verify(() => string.Join(",", FlowchartElk.CyclicEntryNodes([Node("A"), Node("B"), Node("C")], [Edge("A", "B"), Edge("B", "C"), Edge("C", "B"), Edge("B", "A")])) == "A");
+		FlowchartElk.CyclicEntryNodes([Node("A"), Node("B")], [Edge("A", "B")]).Should().BeEmpty();
+		string.Join(",", FlowchartElk.CyclicEntryNodes([Node("A"), Node("B"), Node("C")], [Edge("A", "B"), Edge("B", "C"), Edge("C", "B"), Edge("B", "A")])).Should().Be("A");
 	}
 
 	[Test]
@@ -153,14 +164,21 @@ public class FlowchartElkTests
 
 		var labels = Build([Node("A"), Node("B")], [edge]).Edges.Single().Labels;
 
-		Verify(() => labels.Count == 3);
-		Verify(() => labels[0].Text == "has" && labels[0].Width > 0 && labels[0].Terminal == null);
-		Verify(() => string.Join(",", labels[0].LayoutOptions.Select(o => o.Key + "=" + o.Value)) == "edgeLabels.inline=true,edgeLabels.placement=CENTER");
-		Verify(() => labels[1].Text == "1" && labels[1].Terminal == "startRight" && labels[1].LayoutOptions.Single().Value == "TAIL");
-		Verify(() => labels[2].Text == "*" && labels[2].Terminal == "endLeft" && labels[2].LayoutOptions.Single().Value == "HEAD");
+		labels.Should().HaveCount(3);
+		labels[0].Text.Should().Be("has");
+		labels[0].Width.Should().BeGreaterThan(0);
+		labels[0].Terminal.Should().BeNull();
+		string.Join(",", labels[0].LayoutOptions.Select(o => o.Key + "=" + o.Value)).Should().Be("edgeLabels.inline=true,edgeLabels.placement=CENTER");
+		labels[1].Text.Should().Be("1");
+		labels[1].Terminal.Should().Be("startRight");
+		labels[1].LayoutOptions.Single().Value.Should().Be("TAIL");
+		labels[2].Text.Should().Be("*");
+		labels[2].Terminal.Should().Be("endLeft");
+		labels[2].LayoutOptions.Single().Value.Should().Be("HEAD");
 
 		var unmarked = Build([Node("A"), Node("B")], [new FlowEdge { Id = "e", Start = "A", End = "B", EndLabelLeft = "*", ArrowTypeEnd = "none" }]).Edges.Single().Labels;
-		Verify(() => Math.Abs(labels[2].Width - unmarked[1].Width - 12) < 1e-9 && Math.Abs(labels[2].Height - unmarked[1].Height - 12) < 1e-9);
+		Math.Abs(labels[2].Width - unmarked[1].Width - 12).Should().BeLessThan(1e-9);
+		Math.Abs(labels[2].Height - unmarked[1].Height - 12).Should().BeLessThan(1e-9);
 	}
 
 	[Test]
@@ -168,56 +186,58 @@ public class FlowchartElkTests
 	{
 		var label = Build([Node("A"), Node("B")], [Edge("A", "B")]).Edges.Single().Labels.Single();
 
-		Verify(() => label.Text == "" && label.Width == 0 && label.Height == 0);
+		label.Text.Should().Be("");
+		label.Width.Should().Be(0);
+		label.Height.Should().Be(0);
 	}
 
 	[Test]
 	public void OnlyTheLayeredAlgorithmGetsTerminalLabels()
 	{
-		Verify(() => FlowchartElk.Algorithm("elk") == "elk.layered");
-		Verify(() => FlowchartElk.Algorithm(null) == "elk.layered");
-		Verify(() => FlowchartElk.Algorithm("elk.mrtree") == "elk.mrtree");
+		FlowchartElk.Algorithm("elk").Should().Be("elk.layered");
+		FlowchartElk.Algorithm(null).Should().Be("elk.layered");
+		FlowchartElk.Algorithm("elk.mrtree").Should().Be("elk.mrtree");
 
 		var config = new MermaidConfig { Layout = "elk.stress" };
 		var edge = new FlowEdge { Id = "e", Start = "A", End = "B", EndLabelLeft = "*" };
 		var graph = Build([Node("A"), Node("B")], [edge], config: config);
-		Verify(() => graph.Root.LayoutOptions!["elk.algorithm"] == "elk.stress");
-		Verify(() => graph.Edges.Single().Labels.Count == 1);
+		graph.Root.LayoutOptions!["elk.algorithm"].Should().Be("elk.stress");
+		graph.Edges.Single().Labels.Should().HaveCount(1);
 	}
 
 	[Test]
 	public void ALabelsTextIsTheDbsSanitizedText()
 	{
-		Verify(() => FlowchartElk.LabelText("") == "");
-		Verify(() => FlowchartElk.LabelText("plain > text") == "plain > text");
-		Verify(() => FlowchartElk.LabelText("if n < 0") == "if n &lt; 0");
-		Verify(() => FlowchartElk.LabelText("<**1**1") == "&lt;**1**1");
-		Verify(() => FlowchartElk.LabelText("a<br/>b<br />c<BR\t/>d</br>e<br>f") == "a<br>b<br>c<br>d<br>e<br>f");
-		Verify(() => FlowchartElk.LabelText("<b>bold</b>") == "<b>bold</b>");
-		Verify(() => FlowchartElk.LabelText("test({ foo#colon; 'far' })") == "test({ fooﬂ°colon¶ß 'far' })");
-		Verify(() => FlowchartElk.LabelText("#9829; and # alone;") == "ﬂ°°9829¶ß and # alone;");
+		FlowchartElk.LabelText("").Should().Be("");
+		FlowchartElk.LabelText("plain > text").Should().Be("plain > text");
+		FlowchartElk.LabelText("if n < 0").Should().Be("if n &lt; 0");
+		FlowchartElk.LabelText("<**1**1").Should().Be("&lt;**1**1");
+		FlowchartElk.LabelText("a<br/>b<br />c<BR\t/>d</br>e<br>f").Should().Be("a<br>b<br>c<br>d<br>e<br>f");
+		FlowchartElk.LabelText("<b>bold</b>").Should().Be("<b>bold</b>");
+		FlowchartElk.LabelText("test({ foo#colon; 'far' })").Should().Be("test({ fooﬂ°colon¶ß 'far' })");
+		FlowchartElk.LabelText("#9829; and # alone;").Should().Be("ﬂ°°9829¶ß and # alone;");
 	}
 
 	[Test]
 	public void AnEdgeLabelsLineBreaksAreLineFeeds()
 	{
-		Verify(() => FlowchartElk.EdgeLabelText("has<br />one<br/>two") == "has\none\ntwo");
-		Verify(() => FlowchartElk.LineBreaksToLineFeeds("x < y<br>z") == "x < y\nz");
-		Verify(() => FlowchartElk.LineBreaksToLineFeeds("<bra>") == "<bra>");
+		FlowchartElk.EdgeLabelText("has<br />one<br/>two").Should().Be("has\none\ntwo");
+		FlowchartElk.LineBreaksToLineFeeds("x < y<br>z").Should().Be("x < y\nz");
+		FlowchartElk.LineBreaksToLineFeeds("<bra>").Should().Be("<bra>");
 
 		var edge = new FlowEdge { Id = "e", Start = "A", End = "B", Label = "if n < 0<br/>then" };
 		var label = Build([Node("A"), Node("B")], [edge]).Edges.Single().Labels[0];
-		Verify(() => label.Text == "if n &lt; 0\nthen");
-		Verify(() => edge.Label == "if n < 0<br/>then");
+		label.Text.Should().Be("if n &lt; 0\nthen");
+		edge.Label.Should().Be("if n < 0<br/>then");
 	}
 
 	[Test]
 	public void TheLabelFontSizeIsTheLastPixelSizeOfTheStyles()
 	{
-		Verify(() => FlowchartStyles.LabelFontSize([], []) == null);
-		Verify(() => FlowchartStyles.LabelFontSize(["font-size:20px"], ["fill:#f9f", " font-size: 24px", "font-weight:bold"]) == 24);
-		Verify(() => FlowchartStyles.LabelFontSize(["font-size:1.5em"], []) == null);
-		Verify(() => FlowchartStyles.LabelFontSize(["font-size:0px"], []) == null);
+		FlowchartStyles.LabelFontSize([], []).Should().NotHaveValue();
+		FlowchartStyles.LabelFontSize(["font-size:20px"], ["fill:#f9f", " font-size: 24px", "font-weight:bold"]).Should().Be(24);
+		FlowchartStyles.LabelFontSize(["font-size:1.5em"], []).Should().NotHaveValue();
+		FlowchartStyles.LabelFontSize(["font-size:0px"], []).Should().NotHaveValue();
 	}
 
 	[Test]
@@ -228,7 +248,9 @@ public class FlowchartElkTests
 
 		var graph = Build([node], [edge]);
 
-		Verify(() => node.Width == 0 && edge.Width == 0);
-		Verify(() => graph.Nodes["A"].Width > 0 && graph.Edges.Single().Labels[0].Width > 0);
+		node.Width.Should().Be(0);
+		edge.Width.Should().Be(0);
+		graph.Nodes["A"].Width.Should().BeGreaterThan(0);
+		graph.Edges.Single().Labels[0].Width.Should().BeGreaterThan(0);
 	}
 }

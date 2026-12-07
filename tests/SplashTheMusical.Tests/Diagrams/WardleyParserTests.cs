@@ -32,7 +32,7 @@ public class WardleyParserTests
 	[Arguments("wardley-beta\ntitle x\ncomponent A [0.5, 0.5]\ntitle")]
 	[Arguments("wardley-beta\nA +'x\ny'> B")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("WARDLEY-BETA")]
@@ -58,7 +58,7 @@ public class WardleyParserTests
 	[Arguments("wardley-beta\nA -> B\nC")]
 	[Arguments("wardley-beta\nDatabase -.- (0.75, 0.50)")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	[Arguments("wardley-beta\ncomponent A [150.0, 0.5]", "Component \"A\" visibility must be between 0-1 (decimal) or 0-100 (percentage). Received: 150")]
@@ -71,8 +71,8 @@ public class WardleyParserTests
 	[Arguments("wardley-beta\ndeaccelerator D [0.5, 300.0]", "Deaccelerator \"D\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 300")]
 	public void RefusesWhatPopulateDbRefusesWithItsMessage(string source, string message)
 	{
-		Verify(!Mermaid.Default.TryParse(source, out _, out var diagnostics));
-		Verify(() => diagnostics.Single().Message == message);
+		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
+		diagnostics.Single().Message.Should().Be(message);
 	}
 
 	[Test]
@@ -80,7 +80,7 @@ public class WardleyParserTests
 	[Arguments("wardley-beta\nannotations [0.5, 0.5]\nannotations [200, 0.5]")]
 	[Arguments("wardley-beta\ncomponent A [0.5, 0.5]\npipeline A {\n  component B [0.3]\n}\npipeline A_B {\n  component C [0.3]\n}\nevolve A_B_C 0.9")]
 	public void AcceptsWhatPopulateDbDoesNotRead(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	public void ReadsEachStatement()

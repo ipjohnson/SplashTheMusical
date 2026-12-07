@@ -77,7 +77,7 @@ public class PieWriterTests
 		var text = Mermaid.Default.Write(new PieBuilder().Section("a", double.PositiveInfinity).Build());
 
 		text.Should().Be($"pie\n    \"a\" : 1{new string('0', 309)}\n");
-		Verify(() => double.IsPositiveInfinity(((PieDocument)Mermaid.Default.Parse(text)).Sections.Single().Value));
+		double.IsPositiveInfinity(((PieDocument)Mermaid.Default.Parse(text)).Sections.Single().Value).Should().BeTrue();
 	}
 
 	[Test]

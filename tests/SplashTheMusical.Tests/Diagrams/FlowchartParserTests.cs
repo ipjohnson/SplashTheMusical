@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams.Flowchart;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -9,9 +10,9 @@ public class FlowchartParserTests
 	{
 		var document = Parse("flowchart LR\n  A[Start] --> B{Is it?}\n  B -- Yes --> C(Done)\n  B -.->|No| D((End))\n");
 
-		Verify(document.DiagramType == "flowchart-v2");
-		Verify(document.Keyword == "flowchart");
-		Verify(document.Direction == "LR");
+		document.DiagramType.Should().Be("flowchart-v2");
+		document.Keyword.Should().Be("flowchart");
+		document.Direction.Should().Be("LR");
 		SequenceAssert.Equal(document.Nodes.Select(node => (node.Id, node.Label, node.Shape)), ("A", "Start", "square"), ("B", "Is it?", "diamond"), ("C", "Done", "round"), ("D", "End", "circle"));
 		SequenceAssert.Equal(document.Edges.Select(edge => (edge.Id, edge.Start, edge.End, edge.Label, edge.Type, edge.Stroke)), ("L_A_B_0", "A", "B", "", FlowchartEdgeType.Point, FlowchartStroke.Normal), ("L_B_C_0", "B", "C", "Yes", FlowchartEdgeType.Point, FlowchartStroke.Normal), ("L_B_D_0", "B", "D", "No", FlowchartEdgeType.Point, FlowchartStroke.Dotted));
 	}
@@ -21,13 +22,13 @@ public class FlowchartParserTests
 	{
 		var document = Parse("graph TD\nA --> B");
 
-		Verify(document.Keyword == "graph");
-		Verify(document.Direction == "TB");
+		document.Keyword.Should().Be("graph");
+		document.Direction.Should().Be("TB");
 	}
 
 	[Test]
 	public void FlowchartElkKeepsItsDetectorId() =>
-		Verify(Parse("flowchart-elk TD\nA --> B").DiagramType == "flowchart-elk");
+		Parse("flowchart-elk TD\nA --> B").DiagramType.Should().Be("flowchart-elk");
 
 	[Test]
 	public void AnAmpersandLinksEveryNodeOfOneGroupToEveryNodeOfTheNext()
@@ -40,10 +41,10 @@ public class FlowchartParserTests
 	[Test]
 	public void ALexicalErrorAfterACompleteStatementRefusesTheSource()
 	{
-		Verify(!Mermaid.Default.TryParse("flowchart TD\nA --> B\n°", out _, out var diagnostics));
+		Mermaid.Default.TryParse("flowchart TD\nA --> B\n°", out _, out var diagnostics).Should().BeFalse();
 
-		Verify(diagnostics.Count == 1);
-		Verify(diagnostics[0].Message.StartsWith("Lexical error on line 3.", StringComparison.Ordinal));
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().StartWith("Lexical error on line 3.");
 	}
 
 	[Test]
@@ -51,8 +52,8 @@ public class FlowchartParserTests
 	{
 		var document = Parse("flowchart TD\nA@{ label: a #quot; b }");
 
-		Verify(document.Nodes.Count == 1);
-		Verify(document.Nodes[0].Label == "a #quot; b");
+		document.Nodes.Should().HaveCount(1);
+		document.Nodes[0].Label.Should().Be("a #quot; b");
 	}
 
 	[Test]
@@ -60,10 +61,10 @@ public class FlowchartParserTests
 	{
 		var document = Parse("flowchart TD\nA@{ shape: hex, label: \"Hex\" }");
 
-		Verify(document.Nodes.Count == 1);
+		document.Nodes.Should().HaveCount(1);
 		var node = document.Nodes[0];
-		Verify(node.Shape == "hex");
-		Verify(node.Label == "Hex");
+		node.Shape.Should().Be("hex");
+		node.Label.Should().Be("Hex");
 	}
 
 	[Test]
@@ -91,9 +92,9 @@ public class FlowchartParserTests
 	{
 		var document = Parse("flowchart TD\nA --> B\nlinkStyle 0 interpolate basis stroke:red\n");
 
-		Verify(document.Edges.Count == 1);
+		document.Edges.Should().HaveCount(1);
 		var edge = document.Edges[0];
-		Verify(edge.Interpolate == "basis");
+		edge.Interpolate.Should().Be("basis");
 		SequenceAssert.Equal(edge.Styles!, "stroke:red", "fill:none");
 	}
 
@@ -102,7 +103,7 @@ public class FlowchartParserTests
 	{
 		var document = Parse("flowchart TD\nA:::first\nstyle A fill:#f9f,stroke:#333\nclass A second\n");
 
-		Verify(document.Nodes.Count == 1);
+		document.Nodes.Should().HaveCount(1);
 		var node = document.Nodes[0];
 		SequenceAssert.Equal(node.Styles, "fill:#f9f", "stroke:#333");
 		SequenceAssert.Equal(node.Classes, "first", "second");
@@ -120,7 +121,7 @@ public class FlowchartParserTests
 	[Arguments("flowchart TD\nA[text")]
 	[Arguments("flowchart XY\nA")]
 	public void RefusesWhatMermaidRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	[Arguments("flowchart")]
@@ -131,7 +132,7 @@ public class FlowchartParserTests
 	[Arguments("flowchart TD\nA --> B\nclick A href \"https://example.com\" \"tip\" _blank")]
 	[Arguments("flowchart TD\naccTitle: T\naccDescr { D }\nA")]
 	public void AcceptsWhatMermaidAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	private static FlowchartDocument Parse(string source) => (FlowchartDocument)Mermaid.Default.Parse(source);
 }

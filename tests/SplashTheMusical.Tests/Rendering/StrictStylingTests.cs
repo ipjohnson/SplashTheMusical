@@ -45,7 +45,7 @@ public class StrictStylingTests
 			var strict = new Mermaid().RenderSvg(StyledFlowchart, new RenderOptions { StrictStyling = Strip, Output = output, Diagnostics = diagnostics });
 			var plain = new Mermaid().RenderSvg(PlainFlowchart, new RenderOptions { Output = output });
 
-			Verify(() => strict == plain, $"{output}");
+			strict.Should().Be(plain, $"{output}");
 			diagnostics.Should().AllSatisfy(d => d.Severity.Should().Be(DiagnosticSeverity.Warning));
 			diagnostics.Select(d => d.Message).Should().Equal(
 				"Strict styling dropped config key theme.",
@@ -70,7 +70,7 @@ public class StrictStylingTests
 
 		var strict = Mermaid.Default.RenderSvg(Source, new RenderOptions { StrictStyling = Strip, Diagnostics = diagnostics });
 
-		Verify(() => strict == Mermaid.Default.RenderSvg("flowchart TD\n  A --> B\n"));
+		strict.Should().Be(Mermaid.Default.RenderSvg("flowchart TD\n  A --> B\n"));
 		diagnostics.Select(d => d.Message).Should().Equal(
 			"Strict styling dropped config key theme.",
 			"Strict styling dropped config key flowchart.fontFamily.",
@@ -90,7 +90,7 @@ public class StrictStylingTests
 
 			frontMatter.Diagnostics.Should().ContainSingle().Which.Should().Be(new MermaidDiagnostic(DiagnosticSeverity.Error, "Strict styling refuses config key theme.", 0, 0));
 			body.Diagnostics.Should().ContainSingle().Which.Message.Should().Be("Strict styling refuses classDef hot.");
-			Verify(() => Mermaid.Default.RenderSvg(PlainFlowchart, options) == Mermaid.Default.RenderSvg(PlainFlowchart, options with { StrictStyling = null }));
+			Mermaid.Default.RenderSvg(PlainFlowchart, options).Should().Be(Mermaid.Default.RenderSvg(PlainFlowchart, options with { StrictStyling = null }));
 		}
 	}
 
@@ -108,8 +108,8 @@ public class StrictStylingTests
 		svg.Should().Contain("#mermaid .done&gt;*{fill:" + TestLook.DoneFillRgb + "!important;");
 		svg.Should().Contain("class=\"node default done\"");
 		svg.Should().NotContain("rgb(255, 0, 0)");
-		Verify(() => svg == expected);
-		Verify(() => mermaid.RenderSvg(Allowed, refuse) == expected);
+		svg.Should().Be(expected);
+		mermaid.RenderSvg(Allowed, refuse).Should().Be(expected);
 		Throws<MermaidParseException>(() => mermaid.RenderSvg(Allowed + "  class B hot\n", refuse))
 			.Diagnostics.Should().ContainSingle().Which.Message.Should().Be("Strict styling refuses class hot on B.");
 	}
@@ -123,7 +123,7 @@ public class StrictStylingTests
 
 		var strict = mermaid.RenderSvg(Source + "  classDef done fill:#f00\n", options with { StrictStyling = new StrictStyling { AllowedClasses = ["done"] } });
 
-		Verify(() => strict == mermaid.RenderSvg(Source, options));
+		strict.Should().Be(mermaid.RenderSvg(Source, options));
 		strict.Should().Contain("fill=\"" + TestLook.DoneFill + "\"");
 	}
 
@@ -134,7 +134,7 @@ public class StrictStylingTests
 		var strictOptions = new RenderOptions { StrictStyling = Strip };
 		var plain = Mermaid.Default.RenderSvg(PlainFlowchart);
 		var normal = new Mermaid().RenderSvg(document);
-		Verify(() => normal != plain);
+		normal.Should().NotBe(plain);
 
 		foreach (var strictFirst in new[] { true, false })
 		{
@@ -147,10 +147,10 @@ public class StrictStylingTests
 				var second = strictFirst ? mermaid.RenderSvg(document, unstrict) : mermaid.RenderSvg(document, strict);
 				var (strictSvg, normalSvg) = strictFirst ? (first, second) : (second, first);
 
-				Verify(() => strictSvg == new Mermaid().RenderSvg(PlainFlowchart, unstrict), $"{output} {strictFirst}");
-				Verify(() => normalSvg == new Mermaid().RenderSvg(document, unstrict), $"{output} {strictFirst}");
-				Verify(() => mermaid.RenderSvg(document, strict) == strictSvg, $"{output} {strictFirst}");
-				Verify(() => mermaid.RenderSvg(document, unstrict) == normalSvg, $"{output} {strictFirst}");
+				strictSvg.Should().Be(new Mermaid().RenderSvg(PlainFlowchart, unstrict), $"{output} {strictFirst}");
+				normalSvg.Should().Be(new Mermaid().RenderSvg(document, unstrict), $"{output} {strictFirst}");
+				mermaid.RenderSvg(document, strict).Should().Be(strictSvg, $"{output} {strictFirst}");
+				mermaid.RenderSvg(document, unstrict).Should().Be(normalSvg, $"{output} {strictFirst}");
 			}
 		}
 	}
@@ -164,10 +164,10 @@ public class StrictStylingTests
 		var styles = Mermaid.Default.ResolveStyles(document, strict);
 		var normalStyles = Mermaid.Default.ResolveStyles(document);
 
-		Verify(() => styles.Key.Equals(Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(PlainFlowchart)).Key));
-		Verify(() => !styles.Key.Equals(normalStyles.Key));
-		Verify(() => Mermaid.Default.RenderSvg(document, strict with { Styles = styles }) == Mermaid.Default.RenderSvg(PlainFlowchart));
-		Verify(() => Mermaid.Default.RenderSvg(document, strict with { Styles = normalStyles }) == Mermaid.Default.RenderSvg(PlainFlowchart));
+		styles.Key.Equals(Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(PlainFlowchart)).Key).Should().BeTrue();
+		styles.Key.Equals(normalStyles.Key).Should().BeFalse();
+		Mermaid.Default.RenderSvg(document, strict with { Styles = styles }).Should().Be(Mermaid.Default.RenderSvg(PlainFlowchart));
+		Mermaid.Default.RenderSvg(document, strict with { Styles = normalStyles }).Should().Be(Mermaid.Default.RenderSvg(PlainFlowchart));
 	}
 
 	[Test]
@@ -177,8 +177,8 @@ public class StrictStylingTests
 
 		Throws<MermaidParseException>(() => mermaid.RenderSvg(StyledFlowchart));
 		var diagnostics = new List<MermaidDiagnostic>();
-		Verify(() => mermaid.RenderSvg(StyledFlowchart, new RenderOptions { StrictStyling = Strip, Diagnostics = diagnostics }) == Mermaid.Default.RenderSvg(PlainFlowchart));
-		Verify(() => diagnostics.Count == 10);
+		mermaid.RenderSvg(StyledFlowchart, new RenderOptions { StrictStyling = Strip, Diagnostics = diagnostics }).Should().Be(Mermaid.Default.RenderSvg(PlainFlowchart));
+		diagnostics.Should().HaveCount(10);
 	}
 
 	[Test]
@@ -189,8 +189,8 @@ public class StrictStylingTests
 
 		_ = Mermaid.Default.RenderSvg(document, new RenderOptions { StrictStyling = Strip });
 
-		Verify(() => Mermaid.Default.Write(document) == text);
-		Verify(() => Mermaid.Default.RenderSvg(document) == Mermaid.Default.RenderSvg(StyledFlowchart));
+		Mermaid.Default.Write(document).Should().Be(text);
+		Mermaid.Default.RenderSvg(document).Should().Be(Mermaid.Default.RenderSvg(StyledFlowchart));
 	}
 
 	[Test]
@@ -198,7 +198,7 @@ public class StrictStylingTests
 	{
 		const string Source = "flowchart TD\n  A --> B\n  click A \"https://example.com\"\n";
 
-		Verify(() => Mermaid.Default.RenderSvg(Source, new RenderOptions { StrictStyling = Refuse }) == Mermaid.Default.RenderSvg(Source));
+		Mermaid.Default.RenderSvg(Source, new RenderOptions { StrictStyling = Refuse }).Should().Be(Mermaid.Default.RenderSvg(Source));
 	}
 
 	[Test]
@@ -255,8 +255,8 @@ public class StrictStylingTests
 			var strict = new Mermaid().RenderSvg(styled, new RenderOptions { StrictStyling = Strip, Output = output, Diagnostics = diagnostics });
 			var expected = new Mermaid().RenderSvg(plain, new RenderOptions { Output = output });
 
-			Verify(() => strict == expected, $"{output}");
-			Verify(() => output == SvgOutput.Attributes || new Mermaid().RenderSvg(styled) != expected);
+			strict.Should().Be(expected, $"{output}");
+			(output == SvgOutput.Attributes || new Mermaid().RenderSvg(styled) != expected).Should().BeTrue();
 			diagnostics.Select(d => d.Message).Should().Equal(items.Split('|').Select(i => $"Strict styling dropped {i}."));
 			var refused = Throws<MermaidParseException>(() => new Mermaid().RenderSvg(styled, new RenderOptions { StrictStyling = Refuse, Output = output }));
 			refused.Diagnostics.Should().ContainSingle().Which.Message.Should().Be($"Strict styling refuses {items.Split('|')[0]}.");

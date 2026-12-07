@@ -6,6 +6,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Swimlane;
 using SplashTheMusical.Layout.Swimlane;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams.Swimlane;
 
@@ -41,11 +42,11 @@ public class SwimlaneDrawingTests
 		var diagnostics = new List<MermaidDiagnostic>();
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TopToBottom, new RenderOptions { Diagnostics = diagnostics }));
 
-		Verify(() => diagnostics.Count == 0);
-		Verify(() => svg.Contains("class=\"cluster swimlane\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("class=\"swimlane-title\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("class=\"swimlane-body\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("data-id=\"__swimlane_default__\"", StringComparison.Ordinal));
+		diagnostics.Should().BeEmpty();
+		svg.Should().Contain("class=\"cluster swimlane\"");
+		svg.Should().Contain("class=\"swimlane-title\"");
+		svg.Should().Contain("class=\"swimlane-body\"");
+		svg.Should().Contain("data-id=\"__swimlane_default__\"");
 	}
 
 	[Test]
@@ -55,21 +56,24 @@ public class SwimlaneDrawingTests
 		var clusters = layout.Root.Clusters.ToDictionary(c => c.Id);
 		var nodes = layout.Root.Nodes.ToDictionary(n => n.Id);
 
-		Verify(() => clusters.Keys.Order().SequenceEqual(new[] { "Ops", "Sales", SwimlaneDrawing.DefaultLaneId }.Order()));
-		Verify(() => clusters.Values.All(c => c.Shape == "swimlane"));
-		Verify(() => clusters.Values.Select(c => c.Height).Distinct().Count() == 1);
+		clusters.Keys.Order().ToList().Should().Equal(new[] { "Ops", "Sales", SwimlaneDrawing.DefaultLaneId }.Order());
+		clusters.Values.All(c => c.Shape == "swimlane").Should().BeTrue();
+		clusters.Values.Select(c => c.Height).Distinct().Count().Should().Be(1);
 		foreach (var (lane, node) in new[] { ("Sales", "A"), ("Sales", "B"), ("Ops", "C"), (SwimlaneDrawing.DefaultLaneId, "D") })
 		{
 			var c = clusters[lane];
 			var n = nodes[node];
-			Verify(() => n.X > c.X && n.X < c.X + c.Width && n.Y > c.Y && n.Y < c.Y + c.Height, $"{node} in {lane}");
+			n.X.Should().BeGreaterThan(c.X, $"{node} in {lane}");
+			n.X.Should().BeLessThan(c.X + c.Width, $"{node} in {lane}");
+			n.Y.Should().BeGreaterThan(c.Y, $"{node} in {lane}");
+			n.Y.Should().BeLessThan(c.Y + c.Height, $"{node} in {lane}");
 		}
 
 		var title = clusters["Sales"].LaneTitle!.Value;
 		var body = clusters["Sales"].LaneBody!.Value;
-		Verify(() => title.Y == clusters["Sales"].Y);
-		Verify(() => body.Y == title.Y + title.Height);
-		Verify(() => !clusters["Sales"].LabelTurned);
+		title.Y.Should().Be(clusters["Sales"].Y);
+		body.Y.Should().Be(title.Y + title.Height);
+		clusters["Sales"].LabelTurned.Should().BeFalse();
 	}
 
 	[Test]
@@ -77,9 +81,9 @@ public class SwimlaneDrawingTests
 	{
 		var boxes = Layout(TopToBottom).Boxes();
 
-		Verify(() => !boxes.Any(b => b.Name == SwimlaneDrawing.DefaultLaneId));
-		Verify(() => boxes.Count(b => b.Kind == "group") == 2);
-		Verify(() => boxes.Any(b => b.Kind == "edge-label" && b.Name == "B --> C"));
+		boxes.Any(b => b.Name == SwimlaneDrawing.DefaultLaneId).Should().BeFalse();
+		boxes.Count(b => b.Kind == "group").Should().Be(2);
+		boxes.Any(b => b.Kind == "edge-label" && b.Name == "B --> C").Should().BeTrue();
 	}
 
 	[Test]
@@ -88,11 +92,11 @@ public class SwimlaneDrawingTests
 		var layout = Layout("swimlane-beta LR\n  subgraph Dep1\n    A --> B\n  end\n");
 		var lane = layout.Root.Clusters.Single();
 
-		Verify(() => lane.LabelTurned);
-		Verify(() => lane.LaneTitle!.Value.Height == lane.Height);
-		Verify(() => lane.LaneBody!.Value.X == lane.LaneTitle!.Value.X + lane.LaneTitle!.Value.Width);
+		lane.LabelTurned.Should().BeTrue();
+		lane.LaneTitle!.Value.Height.Should().Be(lane.Height);
+		lane.LaneBody!.Value.X.Should().Be(lane.LaneTitle!.Value.X + lane.LaneTitle!.Value.Width);
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("swimlane-beta LR\n  subgraph Dep1\n    A --> B\n  end\n"));
-		Verify(() => svg.Contains("rotate(-90)", StringComparison.Ordinal));
+		svg.Should().Contain("rotate(-90)");
 	}
 
 	[Test]
@@ -100,7 +104,7 @@ public class SwimlaneDrawingTests
 	{
 		foreach (var edge in Layout(TopToBottom).Root.Edges)
 		{
-			Verify(() => edge.PathData.Length > 0, edge.Id);
+			edge.PathData.Length.Should().BeGreaterThan(0, edge.Id);
 		}
 	}
 
@@ -109,8 +113,8 @@ public class SwimlaneDrawingTests
 	{
 		var attributes = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TopToBottom, new RenderOptions { Output = SvgOutput.Attributes }));
 
-		Verify(() => !attributes.Contains("<style", StringComparison.Ordinal));
-		Verify(() => attributes.Contains("swimlane-title", StringComparison.Ordinal));
+		attributes.Should().NotContain("<style");
+		attributes.Should().Contain("swimlane-title");
 	}
 
 	[Test]
@@ -129,10 +133,14 @@ public class SwimlaneDrawingTests
 
 		var ab = graph.Edges[0].Points!;
 		var ac = graph.Edges[1].Points!;
-		Verify(() => ab.Count == 2 && ab[0] == new SwimlanePoint(0, 10) && ab[1] == new SwimlanePoint(0, 90));
-		Verify(() => ac[0] == new SwimlanePoint(20, 0) && ac[^1] == new SwimlanePoint(200, 90));
-		Verify(() => ac.Zip(ac.Skip(1)).All(p => p.First.X == p.Second.X || p.First.Y == p.Second.Y));
-		Verify(() => graph.Edges[2].Points is null && graph.Edges[3].Points is null);
+		ab.Should().HaveCount(2);
+		ab[0].Should().Be(new SwimlanePoint(0, 10));
+		ab[1].Should().Be(new SwimlanePoint(0, 90));
+		ac[0].Should().Be(new SwimlanePoint(20, 0));
+		ac[^1].Should().Be(new SwimlanePoint(200, 90));
+		ac.Zip(ac.Skip(1)).All(p => p.First.X == p.Second.X || p.First.Y == p.Second.Y).Should().BeTrue();
+		graph.Edges[2].Points.Should().BeNull();
+		graph.Edges[3].Points.Should().BeNull();
 	}
 
 	[Test]
@@ -146,9 +154,9 @@ public class SwimlaneDrawingTests
 
 		SwimlaneRouter.SnapEnds(graph);
 
-		Verify(() => graph.Edges[0].Points![0] == new SwimlanePoint(5, 10));
-		Verify(() => graph.Edges[0].Points![^1] == new SwimlanePoint(60, 200));
-		Verify(() => graph.Edges[1].Points![^1] == new SwimlanePoint(100, 190));
+		graph.Edges[0].Points![0].Should().Be(new SwimlanePoint(5, 10));
+		graph.Edges[0].Points![^1].Should().Be(new SwimlanePoint(60, 200));
+		graph.Edges[1].Points![^1].Should().Be(new SwimlanePoint(100, 190));
 	}
 
 	[Test]
@@ -163,7 +171,7 @@ public class SwimlaneDrawingTests
 
 		SwimlaneRouter.Route(graph);
 
-		Verify(() => graph.Edges[0].Points![^1] == new SwimlanePoint(-10, 190));
-		Verify(() => graph.Edges[1].Points![^1] == new SwimlanePoint(10, 190));
+		graph.Edges[0].Points![^1].Should().Be(new SwimlanePoint(-10, 190));
+		graph.Edges[1].Points![^1].Should().Be(new SwimlanePoint(10, 190));
 	}
 }

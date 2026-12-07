@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml.Linq;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 
@@ -48,7 +49,7 @@ public class CoreModuleRenderTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -70,13 +71,13 @@ public class CoreModuleRenderTests
 		foreach (var render in renders)
 		{
 			var thrown = Throws<NotSupportedException>(render);
-			Verify(() => thrown.Message == "STM parses and writes the box diagram but does not draw it yet.");
+			thrown.Message.Should().Be("STM parses and writes the box diagram but does not draw it yet.");
 		}
 
-		Verify(() => buffer.WrittenCount == 0);
+		buffer.WrittenCount.Should().Be(0);
 		var written = stm.Write(document);
-		Verify(() => written == source);
-		Verify(() => stm.Parse(written).DiagramType == "box");
+		written.Should().Be(source);
+		stm.Parse(written).DiagramType.Should().Be("box");
 	}
 
 	/// <summary>A type that parses and writes and refuses to draw, as a core module does before its type draws.</summary>

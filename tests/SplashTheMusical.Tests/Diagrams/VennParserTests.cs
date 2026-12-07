@@ -123,7 +123,7 @@ public class VennParserTests
 			var document = Mermaid.Default.Parse(source);
 
 			var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(document));
-			Verify(() => thrown.Diagnostics[0].Message == VennModule.NoSetMessage);
+			thrown.Diagnostics[0].Message.Should().Be(VennModule.NoSetMessage);
 		}
 	}
 

@@ -5,6 +5,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 
@@ -44,7 +45,7 @@ public class MermaidBufferPoolTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -53,11 +54,11 @@ public class MermaidBufferPoolTests
 		var unpooled = new Mermaid(bufferPool: MermaidBufferPool.None);
 		foreach (var source in Sources)
 		{
-			Verify(() => unpooled.RenderSvg(source) == Mermaid.Default.RenderSvg(source));
+			unpooled.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(source));
 		}
 
-		Verify(() => MermaidBufferPool.None.MaxRetained == 0);
-		Verify(() => MermaidBufferPool.None.Count == 0);
+		MermaidBufferPool.None.MaxRetained.Should().Be(0);
+		MermaidBufferPool.None.Count.Should().Be(0);
 	}
 
 	[Test]
@@ -67,14 +68,14 @@ public class MermaidBufferPoolTests
 		var mermaid = new Mermaid(bufferPool: pool);
 
 		var first = mermaid.RenderSvg(Flowchart);
-		Verify(() => pool.Count == 1);
+		pool.Count.Should().Be(1);
 		var again = mermaid.RenderSvg(Flowchart);
 
-		Verify(() => first == again);
-		Verify(() => first == Mermaid.Default.RenderSvg(Flowchart));
-		Verify(() => pool.Count == 1);
-		Verify(() => mermaid.BufferPool == pool);
-		Verify(() => Mermaid.Default.BufferPool != pool);
+		first.Should().Be(again);
+		first.Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		pool.Count.Should().Be(1);
+		mermaid.BufferPool.Should().BeSameAs(pool);
+		Mermaid.Default.BufferPool.Should().NotBeSameAs(pool);
 	}
 
 	[Test]
@@ -87,8 +88,8 @@ public class MermaidBufferPoolTests
 
 		mermaid.RenderSvg(document, output);
 
-		Verify(() => System.Text.Encoding.UTF8.GetString(output.WrittenSpan) == Mermaid.Default.RenderSvg(Flowchart));
-		Verify(() => pool.Count == 1);
+		System.Text.Encoding.UTF8.GetString(output.WrittenSpan).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		pool.Count.Should().Be(1);
 	}
 
 	[Test]
@@ -99,13 +100,13 @@ public class MermaidBufferPoolTests
 
 		var scratch = pool.Rent();
 
-		Verify(() => scratch.Output.WrittenSpan.Length == 0);
-		Verify(() => scratch.Output.Capacity >= PooledBufferWriter.InitialCapacity);
-		Verify(() => scratch.Dagre.HoldsNoGraph);
-		Verify(() => scratch.Dagre.Size > 0);
-		Verify(() => scratch.Path.Length == 0);
-		Verify(!scratch.SvgElements.Any(name => name is not null), $"{string.Join(',', scratch.SvgElements)}");
-		Verify(!scratch.SvgAttributes.Any(name => name is not null), $"{string.Join(',', scratch.SvgAttributes)}");
+		scratch.Output.WrittenSpan.Length.Should().Be(0);
+		scratch.Output.Capacity.Should().BeGreaterThanOrEqualTo(PooledBufferWriter.InitialCapacity);
+		scratch.Dagre.HoldsNoGraph.Should().BeTrue();
+		scratch.Dagre.Size.Should().BeGreaterThan(0);
+		scratch.Path.Length.Should().Be(0);
+		scratch.SvgElements.Any(name => name is not null).Should().BeFalse($"{string.Join(',', scratch.SvgElements)}");
+		scratch.SvgAttributes.Any(name => name is not null).Should().BeFalse($"{string.Join(',', scratch.SvgAttributes)}");
 	}
 
 	[Test]
@@ -119,7 +120,7 @@ public class MermaidBufferPoolTests
 		// Twice round, so each render follows one of another document, and a render that throws in between.
 		foreach (var source in sources.Concat(sources))
 		{
-			Verify(() => pooled.RenderSvg(source, attributes) == unpooled.RenderSvg(source, attributes));
+			pooled.RenderSvg(source, attributes).Should().Be(unpooled.RenderSvg(source, attributes));
 			Throws<ArgumentException>(() => pooled.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes, SvgId = "not an id" }));
 		}
 	}
@@ -132,15 +133,15 @@ public class MermaidBufferPoolTests
 
 		var scratch = pool.Rent();
 
-		Verify(scratch.Attributes is not null);
-		Verify(() => scratch.Attributes!.Markers.Count == 0);
-		Verify(() => scratch.Attributes!.MarkerStyles.Count == 0);
-		Verify(() => scratch.Attributes!.Elements.Length == 0);
-		Verify(!scratch.Attributes!.Nodes.Any(node => node is not null), $"{scratch.Attributes.Nodes.Count(node => node is not null)} nodes are held");
-		Verify(() => scratch.RetainedBytes > scratch.Attributes!.RetainedBytes);
+		NotNull(scratch.Attributes);
+		scratch.Attributes!.Markers.Count.Should().Be(0);
+		scratch.Attributes!.MarkerStyles.Should().BeEmpty();
+		scratch.Attributes!.Elements.Length.Should().Be(0);
+		scratch.Attributes!.Nodes.Any(node => node is not null).Should().BeFalse($"{scratch.Attributes.Nodes.Count(node => node is not null)} nodes are held");
+		scratch.RetainedBytes.Should().BeGreaterThan(scratch.Attributes!.RetainedBytes);
 
 		scratch.Trim();
-		Verify(scratch.Attributes is null);
+		scratch.Attributes.Should().BeNull();
 	}
 
 	[Test]
@@ -152,7 +153,7 @@ public class MermaidBufferPoolTests
 		{
 			var stylesheet = Allocations.Measure(() => mermaid.RenderSvg(source));
 			var attribute = Allocations.Measure(() => mermaid.RenderSvg(source, attributes));
-			Verify(() => attribute <= stylesheet, $"{source}");
+			attribute.Should().BeLessThanOrEqualTo(stylesheet, $"{source}");
 		}
 	}
 
@@ -167,7 +168,7 @@ public class MermaidBufferPoolTests
 		var (otherModule, otherDocument, otherContext) = Prepare(Other, scratch);
 		_ = otherModule.Layout(otherDocument, otherContext);
 
-		Verify(() => Draw(module, document, layout, context) == drawn);
+		Draw(module, document, layout, context).Should().Be(drawn);
 	}
 
 	[Test]
@@ -176,14 +177,14 @@ public class MermaidBufferPoolTests
 		var pool = new MermaidBufferPool(maxRetained: 1);
 		var mermaid = new Mermaid(bufferPool: pool);
 		_ = mermaid.RenderSvg(Flowchart);
-		Verify(() => pool.Count == 1);
+		pool.Count.Should().Be(1);
 
 		var tooShort = new RenderOptions { Limits = ResourceLimits.Default with { MaxOutputLength = 100 } };
 		Throws<MermaidResourceLimitException>(() => mermaid.RenderSvg(Flowchart, tooShort));
 
-		Verify(() => pool.Count == 0);
-		Verify(() => mermaid.RenderSvg(Flowchart) == Mermaid.Default.RenderSvg(Flowchart));
-		Verify(() => pool.Count == 1);
+		pool.Count.Should().Be(0);
+		mermaid.RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		pool.Count.Should().Be(1);
 	}
 
 	[Test]
@@ -194,8 +195,8 @@ public class MermaidBufferPoolTests
 
 		var scratch = pool.Rent();
 
-		Verify(() => scratch.RetainedBytes == new RenderScratch().RetainedBytes);
-		Verify(() => scratch.Dagre.Size == 0);
+		scratch.RetainedBytes.Should().Be(new RenderScratch().RetainedBytes);
+		scratch.Dagre.Size.Should().Be(0);
 	}
 
 	[Test]
@@ -207,8 +208,8 @@ public class MermaidBufferPoolTests
 
 		var scratch = pool.Rent();
 
-		Verify(() => scratch.Output.Capacity > PooledBufferWriter.InitialCapacity);
-		Verify(() => scratch.RetainedBytes <= pool.MaxRetainedBytes);
+		scratch.Output.Capacity.Should().BeGreaterThan(PooledBufferWriter.InitialCapacity);
+		scratch.RetainedBytes.Should().BeLessThanOrEqualTo(pool.MaxRetainedBytes);
 	}
 
 	[Test]
@@ -216,16 +217,16 @@ public class MermaidBufferPoolTests
 	{
 		var pool = new MermaidBufferPool(maxRetained: 2);
 		var rented = Enumerable.Range(0, 5).Select(_ => pool.Rent()).ToList();
-		Verify(() => rented.Distinct().Count() == 5);
+		rented.Distinct().Count().Should().Be(5);
 
 		foreach (var scratch in rented)
 		{
 			pool.Return(scratch);
 		}
 
-		Verify(() => pool.Count == 2);
-		Verify(() => pool.Rent() != pool.Rent());
-		Verify(() => pool.Count == 0);
+		pool.Count.Should().Be(2);
+		pool.Rent().Should().NotBeSameAs(pool.Rent());
+		pool.Count.Should().Be(0);
 	}
 
 	[Test]
@@ -255,8 +256,8 @@ public class MermaidBufferPoolTests
 			return ValueTask.CompletedTask;
 		});
 
-		Verify(failures.IsEmpty, $"{string.Join('\n', failures.Take(10))}");
-		Verify(pool.Count <= 3);
+		failures.IsEmpty.Should().BeTrue($"{string.Join('\n', failures.Take(10))}");
+		pool.Count.Should().BeLessThanOrEqualTo(3);
 	}
 
 	private static (IDiagramModule Module, MermaidDocument Document, DiagramRenderContext Context) Prepare(string source, RenderScratch scratch)

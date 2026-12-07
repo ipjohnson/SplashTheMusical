@@ -1,5 +1,6 @@
 using SplashTheMusical.Tests.Generation;
 using SplashTheMusical.Diagrams.Flowchart;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -21,7 +22,7 @@ public class FlowchartWriterTests
 
 		var written = Mermaid.Default.Write(Mermaid.Default.Parse(Source));
 
-		Verify(written == """
+		written.Should().Be("""
 			flowchart LR
 			    A[Start]
 			    B{Is it?}
@@ -76,7 +77,7 @@ public class FlowchartWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(Mermaid.Default.TryParse(written, out var again, out var diagnostics), $"{string.Join("; ", diagnostics)}\n{written}");
+		Mermaid.Default.TryParse(written, out var again, out var diagnostics).Should().BeTrue($"{string.Join("; ", diagnostics)}\n{written}");
 		SequenceAssert.Equal(DocumentDump.Lines(again!), DocumentDump.Lines(document).ToArray());
 	}
 
@@ -85,8 +86,8 @@ public class FlowchartWriterTests
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse("flowchart TD\nA o-- text --> B");
 
-		Verify(document.Edges.Single().Type == FlowchartEdgeType.Invalid);
-		Verify(Mermaid.Default.Write(document).EndsWith("    A x-- text --> B\n", StringComparison.Ordinal));
+		document.Edges.Single().Type.Should().Be(FlowchartEdgeType.Invalid);
+		Mermaid.Default.Write(document).Should().EndWith("    A x-- text --> B\n");
 	}
 
 	[Test]
@@ -94,7 +95,7 @@ public class FlowchartWriterTests
 	{
 		var document = new FlowchartDocument { Nodes = { new FlowchartNode("A") { Label = "a ] b", Shape = "round" } } };
 
-		Verify(Mermaid.Default.Write(document) == "flowchart TB\n    A(\"_\")@{ label: \"a ] b\", labelType: text }\n");
+		Mermaid.Default.Write(document).Should().Be("flowchart TB\n    A(\"_\")@{ label: \"a ] b\", labelType: text }\n");
 	}
 
 	[Test]
@@ -102,7 +103,7 @@ public class FlowchartWriterTests
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse("flowchart TD\nsubgraph A\nend\nsubgraph \"a ] b\"\nC\nend");
 
-		Verify(Mermaid.Default.Write(document).EndsWith("    subgraph A\n    end\n    subgraph \"a ] b\"\n        C\n    end\n", StringComparison.Ordinal));
+		Mermaid.Default.Write(document).Should().EndWith("    subgraph A\n    end\n    subgraph \"a ] b\"\n        C\n    end\n");
 	}
 
 	[Test]
@@ -112,7 +113,7 @@ public class FlowchartWriterTests
 
 		var writing = () => Mermaid.Default.Write(document);
 
-		Verify(Throws<ArgumentException>(() => writing()).Message.Contains("'S'", StringComparison.Ordinal));
+		Throws<ArgumentException>(() => writing()).Message.Should().Contain("'S'");
 	}
 
 	[Test]
@@ -122,7 +123,7 @@ public class FlowchartWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(written == "flowchart TB\n    A@{ label: \"say \\x22hi\\x22 100\\x25\\nnow\", labelType: markdown }\n");
+		written.Should().Be("flowchart TB\n    A@{ label: \"say \\x22hi\\x22 100\\x25\\nnow\", labelType: markdown }\n");
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
@@ -143,7 +144,7 @@ public class FlowchartWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(written.Contains("label: \"<b>ok</b> \\x3Ca~\"", StringComparison.Ordinal));
+		written.Should().Contain("label: \"<b>ok</b> \\x3Ca~\"");
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
@@ -154,7 +155,7 @@ public class FlowchartWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(written == "flowchart TB\n    A>\"_\"]@{ label: \",@!\", labelType: text }\n");
+		written.Should().Be("flowchart TB\n    A>\"_\"]@{ label: \",@!\", labelType: text }\n");
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
@@ -169,7 +170,7 @@ public class FlowchartWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(written.Contains("A -->|\"a}\nb %% c\"| B", StringComparison.Ordinal));
+		written.Should().Contain("A -->|\"a}\nb %% c\"| B");
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 }

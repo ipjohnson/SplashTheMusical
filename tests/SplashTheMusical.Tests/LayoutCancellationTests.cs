@@ -9,6 +9,7 @@ using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 using DagreGraph = SplashTheMusical.Layout.Dagre.LayoutGraph;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 
@@ -46,10 +47,10 @@ public class LayoutCancellationTests
 		var thrown = Throws<OperationCanceledException>(
 			() => Mermaid.Default.RenderSvg(DenseElk, new RenderOptions { Limits = Limits(clock) }, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(clock.Triggered);
-		Verify(() => clock.ReadsAfterTrigger == 0);
-		Verify(thrown.StackTrace!.Contains(Engine, StringComparison.Ordinal), $"{thrown.StackTrace}");
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.Triggered.Should().BeTrue();
+		clock.ReadsAfterTrigger.Should().Be(0);
+		thrown.StackTrace!.Should().Contain(Engine, $"{thrown.StackTrace}");
 	}
 
 	[Test]
@@ -60,8 +61,8 @@ public class LayoutCancellationTests
 
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(DenseElk, new RenderOptions { Limits = limits }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
-		Verify(thrown.StackTrace!.Contains(Engine, StringComparison.Ordinal), $"{thrown.StackTrace}");
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
+		thrown.StackTrace!.Should().Contain(Engine, $"{thrown.StackTrace}");
 	}
 
 	[Test]
@@ -69,8 +70,8 @@ public class LayoutCancellationTests
 	{
 		var flowchart = (FlowchartDocument)Dense;
 
-		Verify(() => flowchart.Nodes.Count == Nodes);
-		Verify(() => flowchart.Edges.Count == Edges);
+		flowchart.Nodes.Should().HaveCount(Nodes);
+		flowchart.Edges.Should().HaveCount(Edges);
 	}
 
 	[Test]
@@ -83,11 +84,11 @@ public class LayoutCancellationTests
 		var thrown = Throws<OperationCanceledException>(
 			() => Mermaid.Default.RenderSvg(Dense, new RenderOptions { Limits = Limits(clock) }, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(clock.Triggered);
-		Verify(() => clock.ReadsAfterTrigger == 0);
-		Verify(thrown.StackTrace!.Contains(DagrePort, StringComparison.Ordinal), $"{thrown.StackTrace}");
-		Verify(() => clock.Reads * 2 < full);
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.Triggered.Should().BeTrue();
+		clock.ReadsAfterTrigger.Should().Be(0);
+		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
+		(clock.Reads * 2).Should().BeLessThan(full);
 	}
 
 	[Test]
@@ -116,10 +117,10 @@ public class LayoutCancellationTests
 			() => Mermaid.Default.RenderSvg(Dense, new RenderOptions { Limits = Limits(clock) }, source.Token));
 		canceller.Wait(TimeSpan.FromSeconds(30));
 
-		Verify(() => cancelled.IsSet);
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(() => clock.ReadsAfterTrigger == 0);
-		Verify(thrown.StackTrace!.Contains(DagrePort, StringComparison.Ordinal), $"{thrown.StackTrace}");
+		cancelled.IsSet.Should().BeTrue();
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.ReadsAfterTrigger.Should().Be(0);
+		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
 	[Test]
@@ -130,10 +131,10 @@ public class LayoutCancellationTests
 		var thrown = Throws<MermaidResourceLimitException>(
 			() => Mermaid.Default.RenderSvg(Dense, new RenderOptions { Limits = ResourceLimits.Default with { TimeProvider = clock } }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
-		Verify(() => thrown.LimitValue == 5_000);
-		Verify(() => clock.ReadsAfterTrigger == 6);
-		Verify(thrown.StackTrace!.Contains(DagrePort, StringComparison.Ordinal), $"{thrown.StackTrace}");
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
+		thrown.LimitValue.Should().Be(5_000);
+		clock.ReadsAfterTrigger.Should().Be(6);
+		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
 	[Test]
@@ -144,9 +145,9 @@ public class LayoutCancellationTests
 
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Dense, new RenderOptions { Limits = limits }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
-		Verify(() => thrown.LimitValue == 3);
-		Verify(thrown.StackTrace!.Contains(DagrePort, StringComparison.Ordinal), $"{thrown.StackTrace}");
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
+		thrown.LimitValue.Should().Be(3);
+		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
 	[Test]
@@ -157,9 +158,9 @@ public class LayoutCancellationTests
 
 		var svg = Mermaid.Default.RenderSvg(Dense, options, source.Token);
 
-		Verify(() => svg == Mermaid.Default.RenderSvg(Dense, options));
-		Verify(() => Count(svg, "data-edge=\"true\"") == Edges);
-		Verify(() => Count(svg, "<g class=\"node default\"") == Nodes);
+		svg.Should().Be(Mermaid.Default.RenderSvg(Dense, options));
+		Count(svg, "data-edge=\"true\"").Should().Be(Edges);
+		Count(svg, "<g class=\"node default\"").Should().Be(Nodes);
 	}
 
 	[Test]
@@ -169,11 +170,11 @@ public class LayoutCancellationTests
 
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Dense, new RenderOptions { Limits = limits }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.MaxNodesAfterLayout));
-		Verify(() => thrown.ObservedValue > Nodes);
-		Verify(() => thrown.LimitValue == Nodes);
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.MaxNodesAfterLayout));
+		thrown.ObservedValue.Should().BeGreaterThan(Nodes);
+		thrown.LimitValue.Should().Be(Nodes);
 		var drawn = Mermaid.Default.RenderSvg(Dense, new RenderOptions { Limits = limits with { MaxNodesAfterLayout = (int)thrown.ObservedValue } });
-		Verify(() => Count(drawn, "data-edge=\"true\"") == Edges);
+		Count(drawn, "data-edge=\"true\"").Should().Be(Edges);
 	}
 
 	[Test]
@@ -201,10 +202,10 @@ public class LayoutCancellationTests
 			sum += g.NodeCount;
 		}
 
-		Verify(() => inputs.Count == 2);
+		inputs.Should().HaveCount(2);
 		var thrown = Throws<MermaidResourceLimitException>(
 			() => Mermaid.Default.RenderSvg(document, new RenderOptions { Limits = ResourceLimits.Unlimited with { MaxNodesAfterLayout = sum - 1 } }));
-		Verify(() => thrown.ObservedValue == sum);
+		thrown.ObservedValue.Should().Be(sum);
 		Mermaid.Default.RenderSvg(document, new RenderOptions { Limits = ResourceLimits.Unlimited with { MaxNodesAfterLayout = sum } });
 	}
 
@@ -220,7 +221,7 @@ public class LayoutCancellationTests
 		mermaid.RenderSvg(document, options);
 		var thrown = Throws<MermaidResourceLimitException>(() => mermaid.RenderSvg("slow", options));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
 	}
 
 	[Test]
@@ -234,9 +235,9 @@ public class LayoutCancellationTests
 		var plain = DagreLayout.Run(input);
 		var checkedLayout = DagreLayout.Run(input, check);
 
-		Verify(() => Positions(checkedLayout) == Positions(plain));
-		Verify(() => calls > 10);
-		Verify(() => nodes > 300);
+		Positions(checkedLayout).Should().Be(Positions(plain));
+		calls.Should().BeGreaterThan(10);
+		nodes.Should().BeGreaterThan(300);
 	}
 
 	[Test]
@@ -254,8 +255,8 @@ public class LayoutCancellationTests
 
 		var thrown = Throws<OperationCanceledException>(() => DagreLayout.Run(input, check));
 
-		Verify(() => calls == 5);
-		Verify(thrown.StackTrace!.Contains(DagrePort, StringComparison.Ordinal), $"{thrown.StackTrace}");
+		calls.Should().Be(5);
+		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
 	private static ResourceLimits Limits(TimeProvider clock) =>

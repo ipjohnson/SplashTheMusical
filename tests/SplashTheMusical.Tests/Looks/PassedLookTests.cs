@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Looks;
 
@@ -38,8 +39,8 @@ public class PassedLookTests
 				{
 					var expected = named.RenderSvg(source, output with { Look = look.Name });
 					var svg = SvgDocuments.Checked(passed.RenderSvg(source, output with { DiagramLook = look }));
-					Verify(() => svg == expected, $"{look.Name} {output.Output} {source}");
-					Verify(() => svg != Mermaid.Default.RenderSvg(source, output), $"{look.Name} {output.Output} {source}");
+					svg.Should().Be(expected, $"{look.Name} {output.Output} {source}");
+					svg.Should().NotBe(Mermaid.Default.RenderSvg(source, output), $"{look.Name} {output.Output} {source}");
 				}
 			}
 		}
@@ -51,10 +52,10 @@ public class PassedLookTests
 		var svg = SvgDocuments.Checked(new Mermaid().RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme().ToLook(), Output = SvgOutput.Attributes }));
 		var named = new Mermaid(looks: [Acme().ToLook()]).RenderSvg(Flowchart, new RenderOptions { Look = "acme", Output = SvgOutput.Attributes });
 
-		Verify(() => svg.Contains(AcmeNode, StringComparison.Ordinal));
-		Verify(() => svg.Contains("#7c2d12", StringComparison.Ordinal));
-		Verify(() => svg.Contains("linearGradient", StringComparison.Ordinal));
-		Verify(() => svg == named);
+		svg.Should().Contain(AcmeNode);
+		svg.Should().Contain("#7c2d12");
+		svg.Should().Contain("linearGradient");
+		svg.Should().Be(named);
 	}
 
 	[Test]
@@ -64,10 +65,10 @@ public class PassedLookTests
 		var given = new Mermaid(new MermaidOptions { DiagramLook = look });
 		var named = new Mermaid(new MermaidOptions { Look = look.Name }, looks: [look]);
 
-		Verify(() => given.RenderSvg(Flowchart) == named.RenderSvg(Flowchart));
-		Verify(() => given.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }) == named.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }));
-		Verify(() => given.RenderSvg(Flowchart, new RenderOptions { DiagramLook = MermaidJsLook.Default }) == Mermaid.Default.RenderSvg(Flowchart));
-		Verify(() => given.PassedLooks.Count == 0);
+		given.RenderSvg(Flowchart).Should().Be(named.RenderSvg(Flowchart));
+		given.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }).Should().Be(named.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }));
+		given.RenderSvg(Flowchart, new RenderOptions { DiagramLook = MermaidJsLook.Default }).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		given.PassedLooks.Count.Should().Be(0);
 	}
 
 	[Test]
@@ -75,8 +76,8 @@ public class PassedLookTests
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
 
-		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Neon }) == Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "neon" }));
-		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }) == new Mermaid(looks: [TestLook.Instance]).RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Neon }).Should().Be(Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "neon" }));
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }).Should().Be(new Mermaid(looks: [TestLook.Instance]).RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
 	}
 
 	[Test]
@@ -88,12 +89,12 @@ public class PassedLookTests
 		var stylesAfterFirst = styles.Count;
 		var second = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme().ToLook() });
 
-		Verify(() => second == first);
-		Verify(() => mermaid.PassedLooks.Count == 1);
-		Verify(() => styles.Count == stylesAfterFirst);
+		second.Should().Be(first);
+		mermaid.PassedLooks.Count.Should().Be(1);
+		styles.Count.Should().Be(stylesAfterFirst);
 
 		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme("acme-2").ToLook() });
-		Verify(() => mermaid.PassedLooks.Count == 2);
+		mermaid.PassedLooks.Count.Should().Be(2);
 	}
 
 	[Test]
@@ -104,11 +105,11 @@ public class PassedLookTests
 		var first = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme) });
 		var second = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme with { }) });
 
-		Verify(() => second == first);
-		Verify(() => mermaid.PassedLooks.Count == 1);
+		second.Should().Be(first);
+		mermaid.PassedLooks.Count.Should().Be(1);
 
 		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme) { Options = new LookOptions { CompactOutput = true } } });
-		Verify(() => mermaid.PassedLooks.Count == 2);
+		mermaid.PassedLooks.Count.Should().Be(2);
 	}
 
 	[Test]
@@ -117,12 +118,12 @@ public class PassedLookTests
 		var mermaid = new Mermaid(looks: [TestLook.Instance]);
 		var scheme = ColorSchemeLook.BuiltIn[3];
 
-		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Lift }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
-		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Lift.Design.ToLook() }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
-		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
-		Verify(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = scheme }) == mermaid.RenderSvg(Flowchart, new RenderOptions { Look = scheme.Name }));
-		Verify(() => mermaid.PassedLooks.Count == 0);
-		Verify(() => !mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = StmLook.Lift }).Key.HasCallConfig);
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Lift }).Should().Be(mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = StmLook.Lift.Design.ToLook() }).Should().Be(mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }).Should().Be(mermaid.RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = scheme }).Should().Be(mermaid.RenderSvg(Flowchart, new RenderOptions { Look = scheme.Name }));
+		mermaid.PassedLooks.Count.Should().Be(0);
+		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = StmLook.Lift }).Key.HasCallConfig.Should().BeFalse();
 	}
 
 	[Test]
@@ -133,9 +134,9 @@ public class PassedLookTests
 
 		var svg = mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = lift.ToLook() });
 
-		Verify(() => svg.Contains(AcmeNode, StringComparison.Ordinal));
-		Verify(() => svg != mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
-		Verify(() => mermaid.PassedLooks.Count == 1);
+		svg.Should().Contain(AcmeNode);
+		svg.Should().NotBe(mermaid.RenderSvg(Flowchart, new RenderOptions { Look = "lift" }));
+		mermaid.PassedLooks.Count.Should().Be(1);
 	}
 
 	[Test]
@@ -143,8 +144,8 @@ public class PassedLookTests
 	{
 		var mermaid = new Mermaid();
 
-		Verify(() => mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = TestLook.Instance }).Key.HasCallConfig);
-		Verify(() => !mermaid.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm" }).Key.HasCallConfig);
+		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = TestLook.Instance }).Key.HasCallConfig.Should().BeTrue();
+		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm" }).Key.HasCallConfig.Should().BeFalse();
 	}
 
 	[Test]
@@ -164,8 +165,8 @@ public class PassedLookTests
 
 		Throws<ArgumentException>(() => mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new NamelessLook() }));
 		Throws<ArgumentException>(() => new Mermaid(new MermaidOptions { DiagramLook = new NamelessLook() }));
-		Verify(() => mermaid.PassedLooks.Count == 0);
-		Verify(() => mermaid.RenderSvg(Flowchart) == Mermaid.Default.RenderSvg(Flowchart));
+		mermaid.PassedLooks.Count.Should().Be(0);
+		mermaid.RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
 	}
 
 	[Test]
@@ -175,13 +176,13 @@ public class PassedLookTests
 		var (a, b, c) = (Acme("a").ToLook(), Acme("b").ToLook(), Acme("c").ToLook());
 		var resolvedA = cache.GetOrAdd(a);
 		var resolvedB = cache.GetOrAdd(b);
-		Verify(() => ReferenceEquals(cache.GetOrAdd(Acme("a").ToLook()), resolvedA));
+		cache.GetOrAdd(Acme("a").ToLook()).Should().BeSameAs(resolvedA);
 
 		cache.GetOrAdd(c);
 
-		Verify(() => cache.Count == 2);
-		Verify(() => ReferenceEquals(cache.GetOrAdd(a), resolvedA));
-		Verify(() => !ReferenceEquals(cache.GetOrAdd(b), resolvedB));
+		cache.Count.Should().Be(2);
+		cache.GetOrAdd(a).Should().BeSameAs(resolvedA);
+		cache.GetOrAdd(b).Should().NotBeSameAs(resolvedB);
 		Throws<ArgumentOutOfRangeException>(() => new ResolvedLookCache(Themes.MermaidThemes.Default, null, capacity: 0));
 	}
 
@@ -207,9 +208,9 @@ public class PassedLookTests
 			return ValueTask.CompletedTask;
 		});
 
-		Verify(failures.IsEmpty, $"{string.Join('\n', failures.Take(10))}");
+		failures.IsEmpty.Should().BeTrue($"{string.Join('\n', failures.Take(10))}");
 		// Neon is a core look. The two designs, the scheme and TestLook, which this instance was not given, take an entry each.
-		Verify(() => mermaid.PassedLooks.Count == 4);
+		mermaid.PassedLooks.Count.Should().Be(4);
 	}
 
 	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
@@ -233,7 +234,8 @@ public class PassedLookTests
 				var sameBytes = Allocations.Measure(() => passed.RenderSvg(source, same));
 				var equalBytes = Allocations.Measure(() => passed.RenderSvg(source, equal[next++ % 2]));
 
-				Verify(sameBytes <= namedBytes && equalBytes <= namedBytes, $"{output.Output} {source} named {namedBytes}, same {sameBytes}, equal {equalBytes}");
+				sameBytes.Should().BeLessThanOrEqualTo(namedBytes, $"{output.Output} {source} named {namedBytes}, same {sameBytes}, equal {equalBytes}");
+				equalBytes.Should().BeLessThanOrEqualTo(namedBytes, $"{output.Output} {source} named {namedBytes}, same {sameBytes}, equal {equalBytes}");
 			}
 		}
 	}

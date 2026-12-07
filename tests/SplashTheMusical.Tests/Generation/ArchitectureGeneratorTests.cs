@@ -73,7 +73,7 @@ public class ArchitectureGeneratorTests
 					parts.Add($"align {alignment.Direction}");
 				}
 
-				Verify(() => ArchitectureModule.DuplicateElementId(document) == null);
+				ArchitectureModule.DuplicateElementId(document).Should().BeNull();
 				lock (seen)
 				{
 					seen.UnionWith(parts);

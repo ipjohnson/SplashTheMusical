@@ -5,6 +5,7 @@ using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 
@@ -95,10 +96,10 @@ public partial class CancellationTests
 		var types = string.Join(',', Mermaid.CoreModules.Select(m => m.DiagramType).Order(StringComparer.Ordinal));
 		var sources = string.Join(',', Sources.Keys.Order(StringComparer.Ordinal));
 
-		Verify(() => types == sources);
+		types.Should().Be(sources);
 		foreach (var (type, source) in Sources)
 		{
-			Verify(() => Mermaid.Default.Parse(source).DiagramType == type);
+			Mermaid.Default.Parse(source).DiagramType.Should().Be(type);
 		}
 	}
 
@@ -123,7 +124,7 @@ public partial class CancellationTests
 			foreach (var call in calls)
 			{
 				var thrown = Throws<OperationCanceledException>(call);
-				Verify(() => thrown.CancellationToken == token);
+				thrown.CancellationToken.Should().Be(token);
 			}
 		}
 	}
@@ -137,8 +138,8 @@ public partial class CancellationTests
 
 		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(LongFlowchart(), options, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(() => clock.Calls == 50);
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.Calls.Should().Be(50);
 	}
 
 	[Test]
@@ -156,8 +157,8 @@ public partial class CancellationTests
 
 		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(chart.ToString(), options, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(() => clock.Calls == 50);
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.Calls.Should().Be(50);
 	}
 
 	[Test]
@@ -175,8 +176,8 @@ public partial class CancellationTests
 
 		var thrown = Throws<OperationCanceledException>(() => Mermaid.Default.Parse(diagram.ToString(), options, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(() => clock.Calls == 50);
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.Calls.Should().Be(50);
 	}
 
 	[Test]
@@ -186,8 +187,8 @@ public partial class CancellationTests
 
 		var document = Mermaid.Default.Parse(LongFlowchart(), new ParseOptions { Limits = Limits(clock) });
 
-		Verify(() => document.DiagramType == "flowchart-v2");
-		Verify(() => clock.Calls > Statements);
+		document.DiagramType.Should().Be("flowchart-v2");
+		clock.Calls.Should().BeGreaterThan(Statements);
 	}
 
 	[Test]
@@ -201,9 +202,9 @@ public partial class CancellationTests
 		var thrown = Throws<OperationCanceledException>(
 			() => Mermaid.Default.TryParse(LongFlowchart(), out _, out diagnostics, options, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(!diagnostics!.Any(), $"{string.Join('\n', diagnostics!)}");
-		Verify(() => clock.Calls == 50);
+		thrown.CancellationToken.Should().Be(source.Token);
+		diagnostics!.Should().BeEmpty($"{string.Join('\n', diagnostics!)}");
+		clock.Calls.Should().Be(50);
 	}
 
 	[Test]
@@ -222,8 +223,8 @@ public partial class CancellationTests
 		var thrown = Throws<OperationCanceledException>(
 			() => Mermaid.Default.Parse(yaml.ToString(), new ParseOptions { Limits = Limits(clock) }, source.Token));
 
-		Verify(() => thrown.CancellationToken == source.Token);
-		Verify(() => clock.Calls == 20);
+		thrown.CancellationToken.Should().Be(source.Token);
+		clock.Calls.Should().Be(20);
 	}
 
 	[Test]
@@ -242,7 +243,7 @@ public partial class CancellationTests
 		Throws<OperationCanceledException>(
 			() => Mermaid.Default.Parse(directives.ToString(), new ParseOptions { Limits = Limits(clock) }, source.Token));
 
-		Verify(() => clock.Calls == 20);
+		clock.Calls.Should().Be(20);
 	}
 
 	[Test]
@@ -251,10 +252,10 @@ public partial class CancellationTests
 		var limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(10), TimeProvider = new SteppingClock() };
 
 		var exceeded = Throws<MermaidResourceLimitException>(() => Mermaid.Default.Parse(LongFlowchart(), new ParseOptions { Limits = limits }));
-		Verify(() => exceeded.LimitName == nameof(ResourceLimits.RenderDeadline));
+		exceeded.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
 		var parsed = Mermaid.Default.TryParse(LongFlowchart(), out _, out var diagnostics, new ParseOptions { Limits = limits });
-		Verify(() => !parsed);
-		Verify(() => diagnostics.Single().Message.Contains(nameof(ResourceLimits.RenderDeadline), StringComparison.Ordinal));
+		parsed.Should().BeFalse();
+		diagnostics.Single().Message.Should().Contain(nameof(ResourceLimits.RenderDeadline));
 
 		using var cancelled = new CancellationTokenSource();
 		cancelled.Cancel();
@@ -270,9 +271,9 @@ public partial class CancellationTests
 
 		mermaid.RenderSvg("recorded", cancellationToken: source.Token);
 
-		Verify(() => module.ParseToken == source.Token);
-		Verify(() => module.LayoutToken == source.Token);
-		Verify(() => module.RenderToken == source.Token);
+		module.ParseToken.Should().Be(source.Token);
+		module.LayoutToken.Should().Be(source.Token);
+		module.RenderToken.Should().Be(source.Token);
 	}
 
 	[Test]
@@ -290,9 +291,9 @@ public partial class CancellationTests
 			ResourceLimits.Default,
 			cancellationToken: source.Token);
 
-		Verify(() => parse.CancellationToken == source.Token);
-		Verify(() => render.CancellationToken == source.Token);
-		Verify(() => new DiagramParseContext("info", 0, ResourceLimits.Default, []).CancellationToken == CancellationToken.None);
+		parse.CancellationToken.Should().Be(source.Token);
+		render.CancellationToken.Should().Be(source.Token);
+		new DiagramParseContext("info", 0, ResourceLimits.Default, []).CancellationToken.Should().Be(CancellationToken.None);
 	}
 
 	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
@@ -307,7 +308,7 @@ public partial class CancellationTests
 		var withDefault = Allocations.Measure(() => Sink = Mermaid.Default.Parse(source));
 		var withToken = Allocations.Measure(() => Sink = Mermaid.Default.Parse(source, cancellationToken: token));
 
-		Verify(() => withToken == withDefault);
+		withToken.Should().Be(withDefault);
 	}
 
 	private static ResourceLimits Limits(TimeProvider clock) =>

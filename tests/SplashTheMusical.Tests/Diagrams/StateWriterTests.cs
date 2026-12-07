@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams.State;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -31,7 +32,7 @@ public class StateWriterTests
 			click Busy href "https://example.org"
 			""";
 
-		Verify(Write(Source) == """
+		Write(Source).Should().Be("""
 			stateDiagram-v2
 			  accTitle: Title
 			  direction LR
@@ -66,7 +67,7 @@ public class StateWriterTests
 		var document = Parse("stateDiagram-v2\nA\n" + note + "\n");
 		var written = Mermaid.Default.Write(document);
 
-		Verify(written.Contains("\n  end note\n", StringComparison.Ordinal));
+		written.Should().Contain("\n  end note\n");
 		SequenceAssert.Equal(StateDump.Lines(Parse(written)), StateDump.Lines(document));
 	}
 
@@ -99,7 +100,7 @@ public class StateWriterTests
 			.Style("Idle", "stroke:#333")
 			.Build();
 
-		Verify(Mermaid.Default.Write(document) == """
+		Mermaid.Default.Write(document).Should().Be("""
 			stateDiagram-v2
 			  direction LR
 			  [*] --> Idle
@@ -129,7 +130,7 @@ public class StateWriterTests
 	{
 		const string Source = "stateDiagram-v2\n  state s0\n  s1 --> s2\n  state s3 {\n    a\n  }\n";
 
-		Verify(Mermaid.Default.Write(Mermaid.Default.Parse(Source)) == Source);
+		Mermaid.Default.Write(Mermaid.Default.Parse(Source)).Should().Be(Source);
 	}
 
 	// stateDiagram.jison's <STATE>\w+\s+\w+.*?\{ reads `s0` and `state s1 {` on the next line as one state name.
@@ -143,8 +144,8 @@ public class StateWriterTests
 
 		var writing = () => Mermaid.Default.Write(document);
 
-		Verify(Throws<ArgumentException>(() => writing()).Message.Contains("`state s0`", StringComparison.Ordinal));
-		Verify(!Mermaid.Default.TryParse("stateDiagram-v2\n  state s0\n  state s1 {\n    a\n  }\n", out _, out _));
+		Throws<ArgumentException>(() => writing()).Message.Should().Contain("`state s0`");
+		Mermaid.Default.TryParse("stateDiagram-v2\n  state s0\n  state s1 {\n    a\n  }\n", out _, out _).Should().BeFalse();
 	}
 
 	private static StateDocument Parse(string source) => (StateDocument)Mermaid.Default.Parse(source);

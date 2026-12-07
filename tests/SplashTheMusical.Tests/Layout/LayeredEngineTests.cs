@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using SplashTheMusical.Layout.Layered;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -26,11 +27,11 @@ public class LayeredEngineTests
 	{
 		var layout = LayeredEngine.Run(Graph(Root, Leaf("a", 186, 36), Leaf("b", 204, 91), Leaf("c", 10, 10)));
 
-		Verify(() => layout.Nodes["a"] == new LayeredBox(12, 39.5, 186, 36));
-		Verify(() => layout.Nodes["b"] == new LayeredBox(238, 12, 204, 91));
-		Verify(() => layout.Nodes["c"] == new LayeredBox(482, 52.5, 10, 10));
-		Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 504, 115));
-		Verify(() => layout.Edges.Count == 0);
+		layout.Nodes["a"].Should().Be(new LayeredBox(12, 39.5, 186, 36));
+		layout.Nodes["b"].Should().Be(new LayeredBox(238, 12, 204, 91));
+		layout.Nodes["c"].Should().Be(new LayeredBox(482, 52.5, 10, 10));
+		layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 504, 115));
+		layout.Edges.Count.Should().Be(0);
 	}
 
 	[Test]
@@ -40,9 +41,9 @@ public class LayeredEngineTests
 		{
 			var layout = LayeredEngine.Run(Graph(Root with { Direction = direction }, Leaf("a", 100, 40), Leaf("b", 60, 20)));
 
-			Verify(() => layout.Nodes["a"] == new LayeredBox(12, 12, 100, 40));
-			Verify(() => layout.Nodes["b"] == new LayeredBox(32, 92, 60, 20));
-			Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 124, 124));
+			layout.Nodes["a"].Should().Be(new LayeredBox(12, 12, 100, 40));
+			layout.Nodes["b"].Should().Be(new LayeredBox(32, 92, 60, 20));
+			layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 124, 124));
 		}
 	}
 
@@ -52,10 +53,10 @@ public class LayeredEngineTests
 	{
 		var layout = LayeredEngine.Run(new LayeredInput(new LayeredNode("root", 0, 0, [Leaf("A", 152, 45), Leaf("B", 152, 45)], Root), [Edge("A", "B")]));
 
-		Verify(() => layout.Nodes["A"] == new LayeredBox(12, 12, 152, 45));
-		Verify(() => layout.Nodes["B"] == new LayeredBox(12, 97, 152, 45));
-		Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 176, 154));
-		Verify(() => layout.Edges["A-B"].Points.SequenceEqual([new LayeredPoint(88, 57), new LayeredPoint(88, 97)]));
+		layout.Nodes["A"].Should().Be(new LayeredBox(12, 12, 152, 45));
+		layout.Nodes["B"].Should().Be(new LayeredBox(12, 97, 152, 45));
+		layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 176, 154));
+		layout.Edges["A-B"].Points.Should().Equal([new LayeredPoint(88, 57), new LayeredPoint(88, 97)]);
 	}
 
 	/// <summary>flowchart/e2e-flowchart-nightly-check-8326-should-merge-repeated-subgraph-id-with-nested-subgraph.</summary>
@@ -66,10 +67,10 @@ public class LayeredEngineTests
 		var outer = new LayeredNode("S", 0, 0, [inner], Subgraph(9.34375));
 		var layout = LayeredEngine.Run(Graph(Root with { Direction = LayeredDirection.Right }, outer));
 
-		Verify(() => layout.Nodes["y"] == new LayeredBox(24, 48, 152, 45));
-		Verify(() => layout.Nodes["T"] == new LayeredBox(24, 48, 200, 117));
-		Verify(() => layout.Nodes["S"] == new LayeredBox(12, 12, 248, 189));
-		Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 272, 213));
+		layout.Nodes["y"].Should().Be(new LayeredBox(24, 48, 152, 45));
+		layout.Nodes["T"].Should().Be(new LayeredBox(24, 48, 200, 117));
+		layout.Nodes["S"].Should().Be(new LayeredBox(12, 12, 248, 189));
+		layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 272, 213));
 	}
 
 	/// <summary>flowchart/e2e-flowchart-nightly-check-8326-should-merge-repeated-subgraph-ids.</summary>
@@ -79,9 +80,9 @@ public class LayeredEngineTests
 		var subgraph = new LayeredNode("S", 0, 0, [Leaf("x", 152, 45), Leaf("y", 152, 45)], Subgraph(9.34375));
 		var layout = LayeredEngine.Run(Graph(Root with { Direction = LayeredDirection.Right }, subgraph));
 
-		Verify(() => layout.Nodes["x"] == new LayeredBox(24, 48, 152, 45));
-		Verify(() => layout.Nodes["y"] == new LayeredBox(24, 143, 152, 45));
-		Verify(() => layout.Nodes["S"] == new LayeredBox(12, 12, 200, 212));
+		layout.Nodes["x"].Should().Be(new LayeredBox(24, 48, 152, 45));
+		layout.Nodes["y"].Should().Be(new LayeredBox(24, 143, 152, 45));
+		layout.Nodes["S"].Should().Be(new LayeredBox(12, 12, 200, 212));
 	}
 
 	/// <summary>er/parser-subgraph-008.</summary>
@@ -91,10 +92,10 @@ public class LayeredEngineTests
 		var subgraph = new LayeredNode("WithRL", 0, 0, [Leaf("A", 100, 81), Leaf("B", 100, 81)], Subgraph(45.90625, LayeredHierarchy.SeparateChildren, LayeredDirection.Left));
 		var layout = LayeredEngine.Run(Graph(Root, subgraph));
 
-		Verify(() => layout.Nodes["A"] == new LayeredBox(24, 48, 100, 81));
-		Verify(() => layout.Nodes["B"] == new LayeredBox(24, 153, 100, 81));
-		Verify(() => layout.Nodes["WithRL"] == new LayeredBox(12, 12, 148, 258));
-		Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 172, 282));
+		layout.Nodes["A"].Should().Be(new LayeredBox(24, 48, 100, 81));
+		layout.Nodes["B"].Should().Be(new LayeredBox(24, 153, 100, 81));
+		layout.Nodes["WithRL"].Should().Be(new LayeredBox(12, 12, 148, 258));
+		layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 172, 282));
 	}
 
 	/// <summary>agentflow/parser-agentflow-attachment-mapping-001, whose flow has an empty label.</summary>
@@ -104,8 +105,8 @@ public class LayeredEngineTests
 		var subgraph = new LayeredNode("demo", 0, 0, [Leaf("helper", 150, 51)], Subgraph(0) with { Header = (0, 0) });
 		var layout = LayeredEngine.Run(Graph(Root, subgraph));
 
-		Verify(() => layout.Nodes["helper"] == new LayeredBox(24, 24, 150, 51));
-		Verify(() => layout.Nodes["demo"] == new LayeredBox(12, 12, 198, 99));
+		layout.Nodes["helper"].Should().Be(new LayeredBox(24, 24, 150, 51));
+		layout.Nodes["demo"].Should().Be(new LayeredBox(12, 12, 198, 99));
 	}
 
 	[Test]
@@ -114,8 +115,8 @@ public class LayeredEngineTests
 		var subgraph = new LayeredNode("S", 0, 0, [Leaf("a", 20, 20)], Subgraph(100) with { MinimumSize = (108, 100) });
 		var layout = LayeredEngine.Run(Graph(Root, subgraph));
 
-		Verify(() => layout.Nodes["a"] == new LayeredBox(44, 48, 20, 20));
-		Verify(() => layout.Nodes["S"] == new LayeredBox(12, 12, 108, 100));
+		layout.Nodes["a"].Should().Be(new LayeredBox(44, 48, 20, 20));
+		layout.Nodes["S"].Should().Be(new LayeredBox(12, 12, 108, 100));
 	}
 
 	[Test]
@@ -123,8 +124,8 @@ public class LayeredEngineTests
 	{
 		var layout = LayeredEngine.Run(Graph(Root));
 
-		Verify(() => layout.Nodes.Count == 1);
-		Verify(() => layout.Nodes["root"] == new LayeredBox(0, 0, 0, 0));
+		layout.Nodes.Count.Should().Be(1);
+		layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 0, 0));
 	}
 
 	/// <summary>class/parser-classdiagram-090: the component of Class1 has its only source, Class09, last.</summary>
@@ -138,7 +139,7 @@ public class LayeredEngineTests
 
 		var components = ConnectedComponents.Run(graph, LayeredGraph.Root).Select(k => string.Join(' ', k.Select(i => graph.Nodes[i].Id))).ToList();
 
-		Verify(() => string.Join(" | ", components) == "Class03 Class04 | Class1 Class02 Class09");
+		string.Join(" | ", components).Should().Be("Class03 Class04 | Class1 Class02 Class09");
 	}
 
 	[Test]
@@ -150,7 +151,7 @@ public class LayeredEngineTests
 
 		var components = ConnectedComponents.Run(graph, LayeredGraph.Root).Select(k => string.Join(' ', k.Select(i => graph.Nodes[i].Id))).ToList();
 
-		Verify(() => string.Join(" | ", components) == "a b | c d");
+		string.Join(" | ", components).Should().Be("a b | c d");
 	}
 
 	[Test]
@@ -163,7 +164,7 @@ public class LayeredEngineTests
 
 		var components = ConnectedComponents.Run(graph, LayeredGraph.Root).Select(k => string.Join(' ', k.Select(i => graph.Nodes[i].Id))).ToList();
 
-		Verify(() => string.Join(" | ", components) == "a | b S");
+		string.Join(" | ", components).Should().Be("a | b S");
 	}
 
 	[Test]
@@ -184,7 +185,7 @@ public class LayeredEngineTests
 
 		foreach (var (why, input) in refused)
 		{
-			Verify(Refuses(input), $"{why}");
+			Refuses(input).Should().BeTrue($"{why}");
 		}
 	}
 
@@ -209,7 +210,7 @@ public class LayeredEngineTests
 		var first = LayeredEngine.Run(input);
 		var second = LayeredEngine.Run(input);
 
-		Verify(() => first.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal).SequenceEqual(second.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal)));
+		first.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal).ToList().Should().Equal(second.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal));
 	}
 
 	/// <summary>Five thousand nodes, half of them in a chain of subgraphs 2,500 deep, inside the dagre port's deadline.</summary>
@@ -229,7 +230,7 @@ public class LayeredEngineTests
 		var layout = LayeredEngine.Run(input);
 		stopwatch.Stop();
 
-		Verify(() => layout.Nodes.Count == 1 + 2_499 + 2_500 + 2_500);
-		Verify(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value, $"{stopwatch.Elapsed}");
+		layout.Nodes.Count.Should().Be(1 + 2_499 + 2_500 + 2_500);
+		(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value).Should().BeTrue($"{stopwatch.Elapsed}");
 	}
 }

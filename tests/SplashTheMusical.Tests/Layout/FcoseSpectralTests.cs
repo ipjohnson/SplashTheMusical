@@ -1,6 +1,7 @@
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Fcose;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -18,8 +19,8 @@ public class FcoseSpectralTests
 	[Test]
 	public void TheFixtureIsFromCytoscapeFcose220WithMermaid1230()
 	{
-		Verify(() => Lines[1] == "# mermaid 12.3.0");
-		Verify(() => Lines[2] == "# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1");
+		Lines[1].Should().Be("# mermaid 12.3.0");
+		Lines[2].Should().Be("# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1");
 	}
 
 	[Test]
@@ -32,10 +33,11 @@ public class FcoseSpectralTests
 			problems.AddRange(Differences(c, LayOut(c, LayoutCheck.None)));
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases.Any(c => c.Error is not null));
-		Verify(() => cases.Any(c => c.Ids.Count > new FcoseSpectralOptions().SampleSize));
-		Verify(() => cases.Any(c => c.Ids.Count == 2) && cases.Any(c => c.Ids.Count == 1));
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Any(c => c.Error is not null).Should().BeTrue();
+		cases.Any(c => c.Ids.Count > new FcoseSpectralOptions().SampleSize).Should().BeTrue();
+		cases.Any(c => c.Ids.Count == 2).Should().BeTrue();
+		cases.Any(c => c.Ids.Count == 1).Should().BeTrue();
 	}
 
 	[Test]
@@ -44,7 +46,7 @@ public class FcoseSpectralTests
 		var c = Largest();
 		LayOut(c, LayoutCheck.None);
 		var problems = Differences(c, LayOut(c, LayoutCheck.None));
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -61,13 +63,13 @@ public class FcoseSpectralTests
 		var c = Largest();
 		var calls = 0;
 		var problems = Differences(c, LayOut(c, new LayoutCheck(() => calls++)));
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => calls > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		calls.Should().BeGreaterThan(0);
 	}
 
 	[Test]
 	public void MermaidsSeedOfZeroLeavesMathRandomUnseeded() =>
-		Verify(() => FcoseSpectral.MermaidRandom(0) == null && FcoseSpectral.MermaidRandom(-0.0) == null);
+		(FcoseSpectral.MermaidRandom(0) == null && FcoseSpectral.MermaidRandom(-0.0) == null).Should().BeTrue();
 
 	[Test]
 	public void MermaidsSeedIsTakenModulo2To32()
@@ -76,9 +78,10 @@ public class FcoseSpectralTests
 		var five = FcoseSpectral.MermaidRandom(5)!;
 		var negative = FcoseSpectral.MermaidRandom(-1)!;
 		var top = FcoseSpectral.MermaidRandom(4294967295)!;
-		Verify(() => wide() == five() && wide() == five());
-		Verify(() => negative() == top());
-		Verify(() => FcoseSpectral.MermaidRandom(double.NaN)!() == FcoseSpectral.MermaidRandom(4294967296.0)!());
+		wide().Should().Be(five());
+		wide().Should().Be(five());
+		negative().Should().Be(top());
+		FcoseSpectral.MermaidRandom(double.NaN)!().Should().Be(FcoseSpectral.MermaidRandom(4294967296.0)!());
 	}
 
 	[Test]
@@ -93,8 +96,9 @@ public class FcoseSpectralTests
 			draws++;
 			return seeded();
 		});
-		Verify(() => result.X.All(double.IsFinite) && result.Y.All(double.IsFinite));
-		Verify(() => draws >= options.SampleSize + 2 * c.Ids.Count);
+		result.X.All(double.IsFinite).Should().BeTrue();
+		result.Y.All(double.IsFinite).Should().BeTrue();
+		draws.Should().BeGreaterThanOrEqualTo(options.SampleSize + 2 * c.Ids.Count);
 	}
 
 	[Test]
@@ -102,7 +106,7 @@ public class FcoseSpectralTests
 	{
 		var c = Largest();
 		var thrown = Throws<FcoseException>(() => FcoseSpectral.Run(c.Graph(), FcoseSpectralOptions.Mermaid(double.PositiveInfinity), FcoseSpectral.MermaidRandom(1)!));
-		Verify(() => thrown.Message.Contains("does not converge", StringComparison.Ordinal));
+		thrown.Message.Should().Contain("does not converge");
 	}
 
 	[Test]

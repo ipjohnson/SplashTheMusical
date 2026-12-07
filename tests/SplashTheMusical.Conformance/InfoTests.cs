@@ -22,11 +22,11 @@ public class InfoTests
 			}
 		}
 
-		Verify(!failures.Any(), $"{string.Join('\n', failures)}");
-		Verify(() => cases.Count > 0);
+		failures.Should().BeEmpty($"{string.Join('\n', failures)}");
+		cases.Count.Should().BeGreaterThan(0);
 	}
 
 	[Test]
 	public void TheVersionIsTheOnePinnedByTheOracle() =>
-		Verify(() => MermaidCompatibility.MermaidJsVersion == CorpusCheck.PinnedMermaid());
+		CorpusCheck.PinnedMermaid().Should().Be(MermaidCompatibility.MermaidJsVersion);
 }

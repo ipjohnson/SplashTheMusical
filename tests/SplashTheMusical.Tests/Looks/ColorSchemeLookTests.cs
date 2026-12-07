@@ -124,7 +124,7 @@ public class ColorSchemeLookTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -151,7 +151,7 @@ public class ColorSchemeLookTests
 			look.Classes[0].Styles.Should().Contain("stroke-dasharray:5 4");
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]

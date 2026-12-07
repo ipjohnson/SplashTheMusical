@@ -348,9 +348,9 @@ public class AnimationSvgsTests
 		foreach (var (name, source) in Cases)
 		{
 			var rendered = Mermaid.Default.Render(source, Refusing);
-			Verify(rendered.IsAnimated, name);
-			Verify(() => rendered.Animation!.Animation.Steps.Count > 0, name);
-			Verify(rendered.Svg.Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
+			rendered.IsAnimated.Should().BeTrue(name);
+			rendered.Animation!.Animation.Steps.Count.Should().BeGreaterThan(0, name);
+			rendered.Svg.Should().Contain("class=\"stm-animation\"", $"{name} has no metadata element");
 		}
 	}
 
@@ -391,7 +391,7 @@ public class AnimationSvgsTests
 			files++;
 		}
 
-		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == files);
+		Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Should().HaveCount(files);
 	}
 
 	private static string Fixture(string name) =>

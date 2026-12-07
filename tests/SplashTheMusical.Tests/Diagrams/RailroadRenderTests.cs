@@ -5,6 +5,7 @@ using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -24,44 +25,71 @@ public class RailroadRenderTests
 		// corpus/railroad/docs-railroad-001: the rule box 0, 10, 167.047 by 442, the canvas 187.047 by 490, and the
 		// terminals at x 103.141, 45 apart, each 28.906 by 37.
 		var layout = Layout("railroad-ebnf-beta\ntitle \"Digit Definition\"\n\ndigit = \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" ;\n");
-		Verify(() => layout.ViewBox == new SvgViewBox(0, 0, 187.046875, 490));
-		Verify(() => layout.Width == 187.046875 && layout.Height is null);
+		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 187.046875, 490));
+		layout.Width.Should().Be(187.046875);
+		layout.Height.Should().NotHaveValue();
 		var rule = layout.Rules[0];
-		Verify(() => rule.Name == "digit =" && rule.Y == 10 && rule.DefinitionX == 83.140625 && rule.DefinitionY == 0 && rule.BaselineY == 221);
-		Verify(() => rule.StartX == 63.140625 && rule.EndX == 162.046875 && rule.MarkerRadius == 5);
+		rule.Name.Should().Be("digit =");
+		rule.Y.Should().Be(10);
+		rule.DefinitionX.Should().Be(83.140625);
+		rule.DefinitionY.Should().Be(0);
+		rule.BaselineY.Should().Be(221);
+		rule.StartX.Should().Be(63.140625);
+		rule.EndX.Should().Be(162.046875);
+		rule.MarkerRadius.Should().Be(5);
 		var choice = rule.Definition;
-		Verify(() => choice.Kind == RailroadItemKind.Choice && !choice.Placed && choice.Width == 68.90625 && choice.Height == 442 && choice.Up == 221);
-		Verify(() => choice.Children.Count == 10 && choice.Paths.Count == 20);
+		choice.Kind.Should().Be(RailroadItemKind.Choice);
+		choice.Placed.Should().BeFalse();
+		choice.Width.Should().Be(68.90625);
+		choice.Height.Should().Be(442);
+		choice.Up.Should().Be(221);
+		choice.Children.Should().HaveCount(10);
+		choice.Paths.Should().HaveCount(20);
 		var first = choice.Children[0];
-		Verify(() => first.Kind == RailroadItemKind.Terminal && first.Text == "0" && first.Width == 28.90625 && first.Height == 37);
-		Verify(() => first.Placed && first.X == 20 && first.Y == 0 && choice.Children[1].Y == 45);
-		Verify(() => choice.Paths[0].Data.ToString() == "M 0 221 A 10 10 0 0 0 10 211 L 10 28.5 A 10 10 0 0 1 20 18.5 L 20 18.5");
-		Verify(() => choice.Paths[1].Data.ToString() == "M 48.90625 18.5 L 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 211 A 10 10 0 0 0 68.90625 221");
+		first.Kind.Should().Be(RailroadItemKind.Terminal);
+		first.Text.Should().Be("0");
+		first.Width.Should().Be(28.90625);
+		first.Height.Should().Be(37);
+		first.Placed.Should().BeTrue();
+		first.X.Should().Be(20);
+		first.Y.Should().Be(0);
+		choice.Children[1].Y.Should().Be(45);
+		choice.Paths[0].Data.ToString().Should().Be("M 0 221 A 10 10 0 0 0 10 211 L 10 28.5 A 10 10 0 0 1 20 18.5 L 20 18.5");
+		choice.Paths[1].Data.ToString().Should().Be("M 48.90625 18.5 L 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 211 A 10 10 0 0 0 68.90625 221");
 	}
 
 	[Test]
 	public void TheOptionalAndRepetitionsDrawTheirBypassAndLoop()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions));
-		Verify(() => svg.Contains("<g class=\"railroad-optional\" transform=\"translate(0, 0)\"><g class=\"railroad-terminal\" transform=\"translate(20, 20)\"><rect x=\"0\" y=\"0\" width=\"28.90625\" height=\"37\" rx=\"10\" ry=\"10\"/><text x=\"14.453125\" y=\"18.5\" dominant-baseline=\"middle\">a</text></g><path class=\"railroad-line\" d=\"M 0 38.5 L 20 38.5 M 48.90625 38.5 L 68.90625 38.5 M 0 38.5 A 10 10 0 0 0 10 28.5 L 10 10 A 10 10 0 0 1 20 0 L 48.90625 0 A 10 10 0 0 1 58.90625 10 L 58.90625 28.5 A 10 10 0 0 0 68.90625 38.5\"/></g>", StringComparison.Ordinal), $"{svg}");
+		svg.Should().Contain("<g class=\"railroad-optional\" transform=\"translate(0, 0)\"><g class=\"railroad-terminal\" transform=\"translate(20, 20)\"><rect x=\"0\" y=\"0\" width=\"28.90625\" height=\"37\" rx=\"10\" ry=\"10\"/><text x=\"14.453125\" y=\"18.5\" dominant-baseline=\"middle\">a</text></g><path class=\"railroad-line\" d=\"M 0 38.5 L 20 38.5 M 48.90625 38.5 L 68.90625 38.5 M 0 38.5 A 10 10 0 0 0 10 28.5 L 10 10 A 10 10 0 0 1 20 0 L 48.90625 0 A 10 10 0 0 1 58.90625 10 L 58.90625 28.5 A 10 10 0 0 0 68.90625 38.5\"/></g>", $"{svg}");
 
 		var sequence = Layout(Expressions).Rules[0].Definition;
 		var (oneOrMore, zeroOrMore) = (sequence.Children[1], sequence.Children[2]);
-		Verify(() => oneOrMore.Kind == RailroadItemKind.Repetition && oneOrMore.Paths.Count == 3 && oneOrMore.Height == 57 && oneOrMore.Up == 18.5);
-		Verify(() => oneOrMore.Paths[2].Data.ToString() == "M 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 47 A 10 10 0 0 1 48.90625 57 L 20 57 A 10 10 0 0 1 10 47 L 10 28.5 A 10 10 0 0 1 20 18.5");
-		Verify(() => zeroOrMore.Paths.Count == 4 && zeroOrMore.Height == 77 && zeroOrMore.Up == 38.5);
-		Verify(() => zeroOrMore.Children[0].Kind == RailroadItemKind.Special && zeroOrMore.Children[0].Text == "? c ?");
-		Verify(() => sequence.Up == 38.5 && sequence.Down == 38.5 && sequence.Height == 77);
-		Verify(() => oneOrMore.Y == 20 && zeroOrMore.Y == 0);
+		oneOrMore.Kind.Should().Be(RailroadItemKind.Repetition);
+		oneOrMore.Paths.Should().HaveCount(3);
+		oneOrMore.Height.Should().Be(57);
+		oneOrMore.Up.Should().Be(18.5);
+		oneOrMore.Paths[2].Data.ToString().Should().Be("M 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 47 A 10 10 0 0 1 48.90625 57 L 20 57 A 10 10 0 0 1 10 47 L 10 28.5 A 10 10 0 0 1 20 18.5");
+		zeroOrMore.Paths.Should().HaveCount(4);
+		zeroOrMore.Height.Should().Be(77);
+		zeroOrMore.Up.Should().Be(38.5);
+		zeroOrMore.Children[0].Kind.Should().Be(RailroadItemKind.Special);
+		zeroOrMore.Children[0].Text.Should().Be("? c ?");
+		sequence.Up.Should().Be(38.5);
+		sequence.Down.Should().Be(38.5);
+		sequence.Height.Should().Be(77);
+		oneOrMore.Y.Should().Be(20);
+		zeroOrMore.Y.Should().Be(0);
 	}
 
 	[Test]
 	public void ARuleDrawsItsNameMarkersAndLines()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions));
-		Verify(() => svg.Contains("<g class=\"railroad-rule-name-group\"><text class=\"railroad-rule-name\" x=\"0\" y=\"38.5\">r =</text></g><g class=\"railroad-start\"><circle cx=\"39.125\" cy=\"38.5\" r=\"5\"/></g><g class=\"railroad-end\"><circle cx=\"321.625\" cy=\"38.5\" r=\"5\"/></g><path class=\"railroad-line\" d=\"M 44.125 38.5 L 59.125 38.5 M 311.625 38.5 L 316.625 38.5\"/></g>", StringComparison.Ordinal), $"{svg}");
-		Verify(() => svg.Contains("</g><path class=\"railroad-line\" d=\"M 68.90625 38.5 L 78.90625 38.5\"/><g class=\"railroad-repetition\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("<g class=\"railroad-rule\" transform=\"translate(0, 10)\"><g transform=\"translate(59.125, 0)\"><g class=\"railroad-sequence\">", StringComparison.Ordinal));
+		svg.Should().Contain("<g class=\"railroad-rule-name-group\"><text class=\"railroad-rule-name\" x=\"0\" y=\"38.5\">r =</text></g><g class=\"railroad-start\"><circle cx=\"39.125\" cy=\"38.5\" r=\"5\"/></g><g class=\"railroad-end\"><circle cx=\"321.625\" cy=\"38.5\" r=\"5\"/></g><path class=\"railroad-line\" d=\"M 44.125 38.5 L 59.125 38.5 M 311.625 38.5 L 316.625 38.5\"/></g>", $"{svg}");
+		svg.Should().Contain("</g><path class=\"railroad-line\" d=\"M 68.90625 38.5 L 78.90625 38.5\"/><g class=\"railroad-repetition\"");
+		svg.Should().Contain("<g class=\"railroad-rule\" transform=\"translate(0, 10)\"><g transform=\"translate(59.125, 0)\"><g class=\"railroad-sequence\">");
 	}
 
 	[Test]
@@ -69,24 +97,29 @@ public class RailroadRenderTests
 	{
 		// corpus/railroad/e2e-railroad-pr-check-ir-a-simple-rule draws one terminal, whose up of 18.5 is under 20.
 		var rule = Layout("railroad-beta\nr = terminal(\"a\") ;\n").Rules[0];
-		Verify(() => rule.BaselineY == 20 && rule.DefinitionY == 1.5);
+		rule.BaselineY.Should().Be(20);
+		rule.DefinitionY.Should().Be(1.5);
 	}
 
 	[Test]
 	public void ADiagramWithoutRulesIsTwoHundredByOneHundred()
 	{
 		var layout = Layout("railroad-beta\ntitle T\n");
-		Verify(() => layout.Rules.Count == 0 && layout.ViewBox == new SvgViewBox(0, 0, 200, 100) && layout.Width == 200);
+		layout.Rules.Should().BeEmpty();
+		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 200, 100));
+		layout.Width.Should().Be(200);
 		var fixedSize = Layout("---\nconfig:\n  railroad:\n    useMaxWidth: false\n---\nrailroad-beta\ntitle T\n");
-		Verify(() => fixedSize.Height == 100);
+		fixedSize.Height.Should().Be(100);
 	}
 
 	[Test]
 	public void AnExceptionIsDrawnAsASequenceWithAMinus()
 	{
 		var definition = Layout("railroad-ebnf-beta\nr = a - b ;\n").Rules[0].Definition;
-		Verify(() => definition.Kind == RailroadItemKind.Sequence && definition.Children.Count == 3);
-		Verify(() => definition.Children[1].Kind == RailroadItemKind.Terminal && definition.Children[1].Text == "-");
+		definition.Kind.Should().Be(RailroadItemKind.Sequence);
+		definition.Children.Should().HaveCount(3);
+		definition.Children[1].Kind.Should().Be(RailroadItemKind.Terminal);
+		definition.Children[1].Text.Should().Be("-");
 	}
 
 	[Test]
@@ -94,9 +127,11 @@ public class RailroadRenderTests
 	{
 		// corpus/railroad/docs-railroad-013: pegParser.ts gives the db the special "!Keyword".
 		var definition = Layout("railroad-peg-beta\nIdentifier <- !Keyword Letter ;\n").Rules[0].Definition;
-		Verify(() => definition.Children[0].Kind == RailroadItemKind.Special && definition.Children[0].Text == "? !Keyword ?");
+		definition.Children[0].Kind.Should().Be(RailroadItemKind.Special);
+		definition.Children[0].Text.Should().Be("? !Keyword ?");
 		var nested = Layout("railroad-peg-beta\nr <- &(\"a\" / b) ;\n").Rules[0].Definition;
-		Verify(() => nested.Kind == RailroadItemKind.Special && nested.Text == "? &(...) ?");
+		nested.Kind.Should().Be(RailroadItemKind.Special);
+		nested.Text.Should().Be("? &(...) ?");
 	}
 
 	[Test]
@@ -105,8 +140,9 @@ public class RailroadRenderTests
 		// corpus/railroad/stm-railroad-ebnf-entities: the special box is 137.281 wide.
 		var definition = Layout("railroad-ebnf-beta\nr = \"#amp; #9829;\" ? a #quot; b ? ;\n").Rules[0].Definition;
 		var special = definition.Children[1];
-		Verify(() => special.Text == "? a \" b ?" && Math.Abs(special.Width - 137.281) < 0.001);
-		Verify(() => definition.Children[0].Text == "& ♥");
+		special.Text.Should().Be("? a \" b ?");
+		Math.Abs(special.Width - 137.281).Should().BeLessThan(0.001);
+		definition.Children[0].Text.Should().Be("& ♥");
 	}
 
 	[Test]
@@ -117,41 +153,51 @@ public class RailroadRenderTests
 		var source = "---\nconfig:\n  railroad:\n    fontSize: 20\n    arcRadius: 4\n---\nrailroad-beta\nr = optional(special(\"x\")) ;\n";
 		var rule = Layout(source).Rules[0];
 		var special = rule.Definition.Children[0];
-		Verify(() => special.X == 20 && special.Y == 20 && special.Width == 63.359375 && special.Height == 42);
-		Verify(() => rule.DefinitionX + special.X == 83.90625);
+		special.X.Should().Be(20);
+		special.Y.Should().Be(20);
+		special.Width.Should().Be(63.359375);
+		special.Height.Should().Be(42);
+		(rule.DefinitionX + special.X).Should().Be(83.90625);
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
-		Verify(() => svg.Contains("#mermaid .railroad-special text{fill:#131300;font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:20px;text-anchor:middle;}", StringComparison.Ordinal), $"{svg}");
+		svg.Should().Contain("#mermaid .railroad-special text{fill:#131300;font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:20px;text-anchor:middle;}", $"{svg}");
 	}
 
 	[Test]
 	public void TheThemeColoursTheStylesheet()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("railroad-beta\nr = terminal(\"a\") ;\n"));
-		Verify(() => svg.Contains("#mermaid .railroad-terminal rect{fill:#ffffde;stroke:hsl(60, 60%, 83.5294117647%);stroke-width:2px;}", StringComparison.Ordinal), $"{svg}");
-		Verify(() => svg.Contains("#mermaid .railroad-nonterminal rect{fill:#ECECFF;stroke:hsl(240, 60%, 86.2745098039%);stroke-width:2px;}", StringComparison.Ordinal));
-		Verify(() => svg.Contains("#mermaid .railroad-special rect{fill:hsl(80, 100%, 96.2745098039%);stroke:hsl(80, 60%, 86.2745098039%);stroke-width:2px;stroke-dasharray:5,3;}", StringComparison.Ordinal));
-		Verify(() => svg.Contains("#mermaid .railroad-rule-name{font-weight:bold;fill:#333;", StringComparison.Ordinal));
-		Verify(() => svg.Contains("#mermaid .railroad-start circle,#mermaid .railroad-end circle{fill:#333333;}", StringComparison.Ordinal));
+		svg.Should().Contain("#mermaid .railroad-terminal rect{fill:#ffffde;stroke:hsl(60, 60%, 83.5294117647%);stroke-width:2px;}", $"{svg}");
+		svg.Should().Contain("#mermaid .railroad-nonterminal rect{fill:#ECECFF;stroke:hsl(240, 60%, 86.2745098039%);stroke-width:2px;}");
+		svg.Should().Contain("#mermaid .railroad-special rect{fill:hsl(80, 100%, 96.2745098039%);stroke:hsl(80, 60%, 86.2745098039%);stroke-width:2px;stroke-dasharray:5,3;}");
+		svg.Should().Contain("#mermaid .railroad-rule-name{font-weight:bold;fill:#333;");
+		svg.Should().Contain("#mermaid .railroad-start circle,#mermaid .railroad-end circle{fill:#333333;}");
 	}
 
 	[Test]
 	public void AConfigValueOutsideItsPatternFallsBackToTheTheme()
 	{
 		var options = RailroadStyleOptions.From(Config("---\nconfig:\n  railroad:\n    terminalFill: \"red; x\"\n    lineColor: \"rgb(1, 2, 3)\"\n    nonTerminalFill: \" teal \"\n    specialFill: \"#12345\"\n    fontFamily: \"a{b}\"\n    fontSize: -3\n---\nrailroad-beta\n"));
-		Verify(() => options.TerminalFill == "#ffffde" && options.LineColor == "rgb(1, 2, 3)" && options.NonTerminalFill == "teal");
-		Verify(() => options.SpecialFill == "hsl(80, 100%, 96.2745098039%)");
-		Verify(() => options.FontFamily == "\"trebuchet ms\", verdana, arial, sans-serif" && options.FontSize == 16 && options.Padding == 10 && options.MarkerRadius == 5);
+		options.TerminalFill.Should().Be("#ffffde");
+		options.LineColor.Should().Be("rgb(1, 2, 3)");
+		options.NonTerminalFill.Should().Be("teal");
+		options.SpecialFill.Should().Be("hsl(80, 100%, 96.2745098039%)");
+		options.FontFamily.Should().Be("\"trebuchet ms\", verdana, arial, sans-serif");
+		options.FontSize.Should().Be(16);
+		options.Padding.Should().Be(10);
+		options.MarkerRadius.Should().Be(5);
 		var dark = RailroadStyleOptions.From(Config("---\nconfig:\n  theme: dark\n---\nrailroad-beta\n"));
-		Verify(() => dark.FontSize == 16 && dark.LineColor != "#333333");
+		dark.FontSize.Should().Be(16);
+		dark.LineColor.Should().NotBe("#333333");
 	}
 
 	[Test]
 	public void TheAttributeOutputWritesTheCascade()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions, new RenderOptions { Output = SvgOutput.Attributes }));
-		Verify(() => !svg.Contains("<style", StringComparison.Ordinal) && !svg.Contains("dominant-baseline", StringComparison.Ordinal), $"{svg}");
-		Verify(() => svg.Contains("stroke-dasharray=\"5,3\"", StringComparison.Ordinal) || svg.Contains("stroke-dasharray=\"5 3\"", StringComparison.Ordinal), $"{svg}");
-		Verify(() => svg.Contains("fill=\"#ffffde\"", StringComparison.Ordinal));
+		svg.Should().NotContain("<style", $"{svg}");
+		svg.Should().NotContain("dominant-baseline", $"{svg}");
+		(svg.Contains("stroke-dasharray=\"5,3\"", StringComparison.Ordinal) || svg.Contains("stroke-dasharray=\"5 3\"", StringComparison.Ordinal)).Should().BeTrue($"{svg}");
+		svg.Should().Contain("fill=\"#ffffde\"");
 	}
 
 	[Test]
@@ -162,7 +208,7 @@ public class RailroadRenderTests
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions, new RenderOptions { Look = look }));
 		var start = svg.IndexOf("<g class=\"railroad-nonterminal\"", StringComparison.Ordinal);
 		var group = svg[start..svg.IndexOf("</g>", start, StringComparison.Ordinal)];
-		Verify(() => group.Contains(" rx=\"", StringComparison.Ordinal), $"{svg}");
+		group.Should().Contain(" rx=\"", $"{svg}");
 	}
 
 	private static MermaidConfig Config(string source)

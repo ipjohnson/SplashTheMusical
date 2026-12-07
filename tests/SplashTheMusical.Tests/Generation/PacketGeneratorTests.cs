@@ -75,6 +75,6 @@ public class PacketGeneratorTests
 			"bit", "wider than a row", "same label as the last", "empty label", "label", "escaped label",
 		];
 		expected.Should().BeSubsetOf(seen);
-		Verify(() => refused == 0);
+		refused.Should().Be(0);
 	}
 }

@@ -75,8 +75,8 @@ public class AttributeOutputCorpusTests
 		}
 
 		ResultsFile.WriteAttributesIfRequested(outcomes);
-		Verify(() => drawn > 0);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		drawn.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	private static int Count(string text, string value)

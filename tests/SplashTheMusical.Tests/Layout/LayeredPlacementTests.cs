@@ -1,4 +1,5 @@
 using SplashTheMusical.Layout.Layered;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -48,7 +49,7 @@ public class LayeredPlacementTests
 		// layer-alignment.txt, layout 1.
 		var placed = Place(AlignmentNodes, Edge("x", "b"), Edge("a", "b"));
 
-		Verify(() => placed == "root 184x204, x 12,12, a 112,72, b 62,152");
+		placed.Should().Be("root 184x204, x 12,12, a 112,72, b 62,152");
 	}
 
 	[Test]
@@ -57,7 +58,7 @@ public class LayeredPlacementTests
 		// layer-alignment.txt, layout 2.
 		var placed = Place(AlignmentNodes, Edge("b", "x"), Edge("b", "a"));
 
-		Verify(() => placed == "root 184x204, x 12,92, a 112,92, b 62,12");
+		placed.Should().Be("root 184x204, x 12,92, a 112,92, b 62,12");
 	}
 
 	[Test]
@@ -71,7 +72,7 @@ public class LayeredPlacementTests
 			Edge("p", "a"),
 			Edge("a", "b"));
 
-		Verify(() => placed == "root 184x284, x 12,92, a 112,122, p 62,12, b 62,232");
+		placed.Should().Be("root 184x284, x 12,92, a 112,122, p 62,12, b 62,232");
 	}
 
 	[Test]
@@ -85,7 +86,7 @@ public class LayeredPlacementTests
 			Edge("a", "e"),
 			Edge("b", "e"));
 
-		Verify(() => placed == "root 290.67x144, a 112,12, b 218.67,12, c 12,92, d 112,92, e 212,92");
+		placed.Should().Be("root 290.67x144, a 112,12, b 218.67,12, c 12,92, d 112,92, e 212,92");
 	}
 
 	[Test]
@@ -94,7 +95,7 @@ public class LayeredPlacementTests
 		// label-layer.txt, layout 2.
 		var placed = Place([Node("a", 60, 40), Node("b", 60, 40)], Edge("a", "b", Centre(50, 21)));
 
-		Verify(() => placed == "root 84x205, a 12,12, b 12,153");
+		placed.Should().Be("root 84x205, a 12,12, b 12,153");
 	}
 
 	[Test]
@@ -103,7 +104,7 @@ public class LayeredPlacementTests
 		// label-layer.txt, layout 3: the label shares b's layer, 40 to its right.
 		var placed = Place([Node("a", 60, 40), Node("b", 60, 40), Node("c", 60, 40)], Edge("a", "b"), Edge("a", "c", Centre(50, 21)));
 
-		Verify(() => placed == "root 179x224, a 59.5,12, b 12,92, c 107,172");
+		placed.Should().Be("root 179x224, a 59.5,12, b 12,92, c 107,172");
 	}
 
 	[Test]
@@ -114,9 +115,9 @@ public class LayeredPlacementTests
 		var up = Place(LayeredDirection.Up, AlignmentNodes, Edge("x", "b"), Edge("a", "b"));
 		var left = Place(LayeredDirection.Left, AlignmentNodes, Edge("x", "b"), Edge("a", "b"));
 
-		Verify(() => right == "root 184x204, x 12,12, a 12,152, b 112,97");
-		Verify(() => up == "root 184x204, x 12,92, a 112,92, b 62,12");
-		Verify(() => left == "root 184x204, x 112,12, a 112,152, b 12,97");
+		right.Should().Be("root 184x204, x 12,12, a 12,152, b 112,97");
+		up.Should().Be("root 184x204, x 12,92, a 112,92, b 62,12");
+		left.Should().Be("root 184x204, x 112,12, a 112,152, b 12,97");
 	}
 
 	[Test]
@@ -125,7 +126,7 @@ public class LayeredPlacementTests
 		// state/docs-stateDiagram-010: the edges leave the start circle and enter the end circle 10 from their left.
 		var placed = Place([Node("start", 14, 14), Node("s1", 136, 37), Node("end", 14.013293266296387, 14)], Edge("start", "s1"), Edge("s1", "end"));
 
-		Verify(() => placed == "root 160x169, start 70,12, s1 12,66, end 70,143");
+		placed.Should().Be("root 160x169, start 70,12, s1 12,66, end 70,143");
 	}
 
 	[Test]
@@ -140,7 +141,7 @@ public class LayeredPlacementTests
 			Edge("E", "F"),
 			Edge("E", "G"));
 
-		Verify(() => placed == "root 366x206, D 12.67,12, E 204,12, F 12,143, G 204,143");
+		placed.Should().Be("root 366x206, D 12.67,12, E 204,12, F 12,143, G 204,143");
 	}
 
 	[Test]
@@ -160,7 +161,7 @@ public class LayeredPlacementTests
 			Edge("Student", "IdCard", Labels(42.015625)),
 			Edge("Student", "Bike", Labels(30.359375)));
 
-		Verify(() => placed == "root 320.15x427, Student 87.1,12, IdCard 12,280, Bike 183.77,280");
+		placed.Should().Be("root 320.15x427, Student 87.1,12, IdCard 12,280, Bike 183.77,280");
 	}
 
 	[Test]
@@ -169,7 +170,7 @@ public class LayeredPlacementTests
 		// er/parser-erdiagram-004.
 		var placed = Place([Node("NODE", 100, 81)], new LayeredEdge("loop", "NODE", "NODE", [Centre(49.046875, 21)]));
 
-		Verify(() => placed == "root 197.05x105, NODE 85.05,12");
+		placed.Should().Be("root 197.05x105, NODE 85.05,12");
 	}
 
 	[Test]
@@ -181,7 +182,7 @@ public class LayeredPlacementTests
 			[Node("CUSTOMER", 119.859375, 81), Node("ADDRESS", 160, 102), Node("lone", 100, 81)],
 			Edge("CUSTOMER", "ADDRESS", Centre(22.578125, 21)));
 
-		Verify(() => placed == "root 303.93x308, CUSTOMER 32.07,12, ADDRESS 12,194, lone 191.93,12");
+		placed.Should().Be("root 303.93x308, CUSTOMER 32.07,12, ADDRESS 12,194, lone 191.93,12");
 	}
 
 	[Test]
@@ -197,7 +198,11 @@ public class LayeredPlacementTests
 
 		var k = graph.Nodes[graph.IndexOf("K")];
 		var a = graph.Nodes[graph.IndexOf("a")];
-		Verify(() => k.X == -12 && k.Y == -12 && k.Width == 108 && k.Height == 168);
-		Verify(() => a.X == 24 && a.Y == 24);
+		k.X.Should().Be(-12);
+		k.Y.Should().Be(-12);
+		k.Width.Should().Be(108);
+		k.Height.Should().Be(168);
+		a.X.Should().Be(24);
+		a.Y.Should().Be(24);
 	}
 }

@@ -47,7 +47,7 @@ public class EdgeMarkerTests
 
 	[Test]
 	public void TheFileIsFromThePinnedMermaid() =>
-		Verify(() => Lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
+		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
 	[Test]
 	public void TheDefinitionsAreMermaids()
@@ -80,7 +80,7 @@ public class EdgeMarkerTests
 			}
 		}
 
-		Verify(!Diff(expected, actual).Any(), $"{string.Join('\n', Diff(expected, actual))}");
+		Diff(expected, actual).Any().Should().BeFalse($"{string.Join('\n', Diff(expected, actual))}");
 	}
 
 	[Test]
@@ -99,8 +99,8 @@ public class EdgeMarkerTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => Lines.Count(line => line.StartsWith("arrow\t", StringComparison.Ordinal)) == (EdgeMarkers.ArrowTypes.Length + 4) * 2);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		Lines.Count(line => line.StartsWith("arrow\t", StringComparison.Ordinal)).Should().Be((EdgeMarkers.ArrowTypes.Length + 4) * 2);
 	}
 
 	[Test]
@@ -155,10 +155,10 @@ public class EdgeMarkerTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Count.Should().Be(0, $"{string.Join('\n', problems)}");
 		foreach (var type in new[] { "flowchart-v2", "stateDiagram", "classDiagram", "er" })
 		{
-			Verify(() => seen.Count(entry => entry.StartsWith(type + " ", StringComparison.Ordinal)) > 1);
+			seen.Count(entry => entry.StartsWith(type + " ", StringComparison.Ordinal)).Should().BeGreaterThan(1);
 		}
 	}
 

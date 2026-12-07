@@ -36,7 +36,7 @@ public class EventModelingParserTests
 	[Arguments("eventmodeling\ndata D {\n}\nfoo\n}\n")]
 	[Arguments("eventmodeling\nentity A.b\nentity A.b")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("eventmodeling\ntitle Hello world\ntf 01 ui A")]
@@ -61,7 +61,7 @@ public class EventModelingParserTests
 	[Arguments("eventmodeling\ntf 01 ui A\ntf 01 cmd B")]
 	[Arguments("eventmodeling\n        tf 01 ui UI\n        %% This comment occupies a source line.\n        rf 01 evt Event")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void ReadsTheStatementsAsWritten()
@@ -75,7 +75,7 @@ public class EventModelingParserTests
 		document.Data.Select(d => (d.Name, d.DataType, d.Block)).Should().Equal(("D", (EventModelingDataType?)EventModelingDataType.Md, "{\n  x\n}"));
 		document.Notes.Select(n => (n.Frame, n.DataType, n.Block)).Should().Equal(("02", (EventModelingDataType?)null, "{\n#quot;\n}"));
 		var gwt = document.Gwts.Should().ContainSingle().Subject;
-		Verify(() => gwt.Frame == "02");
+		gwt.Frame.Should().Be("02");
 		gwt.Given.Select(s => (s.EntityType, s.Entity)).Should().Equal((EventModelingEntityType.Evt, "A"), (EventModelingEntityType.Evt, "B"));
 		gwt.When.Should().BeEmpty();
 		gwt.Then.Select(s => (s.EntityType, s.Entity)).Should().Equal((EventModelingEntityType.Cmd, "C"));
@@ -84,7 +84,7 @@ public class EventModelingParserTests
 	[Test]
 	public void ReportsADuplicateFrameAsTheDbDoes()
 	{
-		Verify(!Mermaid.Default.TryParse("eventmodeling\ntf 01 ui A\ntf 02 cmd B\nrf 01 evt C", out _, out var diagnostics));
+		Mermaid.Default.TryParse("eventmodeling\ntf 01 ui A\ntf 02 cmd B\nrf 01 evt C", out _, out var diagnostics).Should().BeFalse();
 
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Duplicate event modeling frame ID \"01\" on line 4");
 	}
@@ -92,7 +92,7 @@ public class EventModelingParserTests
 	[Test]
 	public void ReportsAParseErrorWithItsPlace()
 	{
-		Verify(!Mermaid.Default.TryParse("eventmodeling\ntitle a", out _, out var diagnostics));
+		Mermaid.Default.TryParse("eventmodeling\ntitle a", out _, out var diagnostics).Should().BeFalse();
 
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Parsing failed:  Parse error on line 2, column 1: Expecting end of file but found `title`.");
 	}

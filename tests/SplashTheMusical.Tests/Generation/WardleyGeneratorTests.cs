@@ -142,7 +142,7 @@ public class WardleyGeneratorTests
 			"link label", "evolve", "evolve of no node", "note", "annotation", "accelerator", "deaccelerator", "annotations",
 		];
 		expected.Should().BeSubsetOf(seen);
-		Verify(() => refused == 0);
+		refused.Should().Be(0);
 	}
 
 	private static bool Bare(string name) =>

@@ -171,7 +171,7 @@ public class KanbanParserTests
 
 		var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(document));
 
-		Verify(() => thrown.Diagnostics[0].Message == "Items without section detected, found section (\"b\")");
+		thrown.Diagnostics[0].Message.Should().Be("Items without section detected, found section (\"b\")");
 	}
 
 	private static KanbanDocument Parse(string source) =>

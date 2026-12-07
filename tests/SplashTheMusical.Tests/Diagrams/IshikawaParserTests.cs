@@ -24,7 +24,7 @@ public class IshikawaParserTests
 	[Arguments("ishikawa\n  R\n\n  A\n\n\n    B\n  \n  C\n")]
 	[Arguments("ishikawa-beta\r\n  R\r\n  A\r\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("ishikawa-beta")]
@@ -34,7 +34,7 @@ public class IshikawaParserTests
 	[Arguments("ishikawa\n  R\nishikawa-beta\n")]
 	[Arguments("ishikawa\n  R\n  Ishikawa-x\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void TheFirstLineIsTheRootAndTheFirstCauseSetsTheBaseLevel()
@@ -86,14 +86,14 @@ public class IshikawaParserTests
 	[Test]
 	public void RefusesWithJisonsMessage()
 	{
-		Verify(!Mermaid.Default.TryParse("ishikawa\n  R\n  ishikawa x\n", out _, out var diagnostics));
+		Mermaid.Default.TryParse("ishikawa\n  R\n  ishikawa x\n", out _, out var diagnostics).Should().BeFalse();
 
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Parse error on line 3:\n  ishikawa x\n--^\nExpecting 'SPACELINE', 'NL', 'EOF', 'TEXT', got 'ISHIKAWA'");
 	}
 
 	private static IshikawaDocument Parse(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		Mermaid.Default.TryParse(source, out var document, out _).Should().BeTrue();
 		return (IshikawaDocument)document!;
 	}
 

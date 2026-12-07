@@ -131,8 +131,8 @@ public class ClassRenderTests
 			  }
 			""").DagreInputs).Nodes[0];
 
-		Verify(() => Math.Abs(node.Width - 177.3125) < 0.01);
-		Verify(() => node.Height == 139);
+		Math.Abs(node.Width - 177.3125).Should().BeLessThan(0.01);
+		node.Height.Should().Be(139);
 	}
 
 	[Test]
@@ -145,9 +145,9 @@ public class ClassRenderTests
 		var note = graph.Nodes.First(node => node.Id == "note0");
 		var edge = Single(graph.Edges);
 
-		Verify(() => Math.Abs(note.Width - 165.625) < 0.01);
-		Verify(() => note.Height == 54);
-		Verify(() => edge.LabelPos == "r");
+		Math.Abs(note.Width - 165.625).Should().BeLessThan(0.01);
+		note.Height.Should().Be(54);
+		edge.LabelPos.Should().Be("r");
 	}
 
 	[Test]

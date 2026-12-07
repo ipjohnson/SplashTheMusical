@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Layout.Sugiyama;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 
@@ -67,8 +68,9 @@ public class SugiyamaLayoutEngineTests
 
 		var engines = provider.GetServices<ILayoutEngine>().ToList();
 
-		Verify(() => engines.Count == 1);
-		Verify(() => engines[0] is SugiyamaLayoutEngine && engines[0].Name == "sugiyama");
+		engines.Should().HaveCount(1);
+		(engines[0] is SugiyamaLayoutEngine).Should().BeTrue();
+		engines[0].Name.Should().Be("sugiyama");
 	}
 
 	[Test]
@@ -85,9 +87,9 @@ public class SugiyamaLayoutEngineTests
 			var warnings = new List<MermaidDiagnostic>();
 			var svg = mermaid.RenderSvg(WithLayout("sugiyama", body), new RenderOptions { Diagnostics = warnings });
 
-			Verify(() => warnings.Count == 0);
-			Verify(() => svg != mermaid.RenderSvg(body));
-			Verify(() => svg == mermaid.RenderSvg(WithLayout("sugiyama", body)));
+			warnings.Should().BeEmpty();
+			svg.Should().NotBe(mermaid.RenderSvg(body));
+			svg.Should().Be(mermaid.RenderSvg(WithLayout("sugiyama", body)));
 		}
 	}
 
@@ -104,8 +106,8 @@ public class SugiyamaLayoutEngineTests
 		var withSugiyama = new Mermaid(layoutEngines: [new SugiyamaLayoutEngine()]);
 		var builtIn = new Mermaid();
 
-		Verify(() => mermaid.RenderSvg(Flowchart) == withSugiyama.RenderSvg(WithLayout("sugiyama", Flowchart)));
-		Verify(() => mermaid.RenderSvg(WithLayout("elk", Flowchart)) == builtIn.RenderSvg(Flowchart));
+		mermaid.RenderSvg(Flowchart).Should().Be(withSugiyama.RenderSvg(WithLayout("sugiyama", Flowchart)));
+		mermaid.RenderSvg(WithLayout("elk", Flowchart)).Should().Be(builtIn.RenderSvg(Flowchart));
 	}
 
 	[Test]
@@ -129,12 +131,12 @@ public class SugiyamaLayoutEngineTests
 
 		var outer = graph.Groups[0];
 		var inner = graph.Groups[1];
-		Verify(() => Holds(outer, Box(inner)));
-		Verify(() => Holds(inner, Box(graph.Nodes[1])));
-		Verify(() => Holds(inner, Box(graph.Nodes[2])));
-		Verify(() => !Holds(outer, Box(graph.Nodes[0])));
-		Verify(() => outer.Width >= outer.LabelWidth + (2 * outer.Padding));
-		Verify(() => inner.Width >= inner.LabelWidth + (2 * inner.Padding));
+		Holds(outer, Box(inner)).Should().BeTrue();
+		Holds(inner, Box(graph.Nodes[1])).Should().BeTrue();
+		Holds(inner, Box(graph.Nodes[2])).Should().BeTrue();
+		Holds(outer, Box(graph.Nodes[0])).Should().BeFalse();
+		outer.Width.Should().BeGreaterThanOrEqualTo(outer.LabelWidth + (2 * outer.Padding));
+		inner.Width.Should().BeGreaterThanOrEqualTo(inner.LabelWidth + (2 * inner.Padding));
 	}
 
 	[Test]
@@ -146,9 +148,10 @@ public class SugiyamaLayoutEngineTests
 
 		var empty = graph.Groups[2];
 		var edge = graph.Edges[2];
-		Verify(() => empty.Width > 0 && empty.Height > 0);
-		Verify(() => edge.Points.Count >= 2);
-		Verify(() => Math.Abs(edge.Points[^1].Y - (empty.Y - (empty.Height / 2))) < 1 || Holds(empty, (edge.Points[^1].X, edge.Points[^1].Y, 0, 0)));
+		empty.Width.Should().BeGreaterThan(0);
+		empty.Height.Should().BeGreaterThan(0);
+		edge.Points.Count.Should().BeGreaterThanOrEqualTo(2);
+		(Math.Abs(edge.Points[^1].Y - (empty.Y - (empty.Height / 2))) < 1 || Holds(empty, (edge.Points[^1].X, edge.Points[^1].Y, 0, 0))).Should().BeTrue();
 	}
 
 	[Test]
@@ -160,11 +163,14 @@ public class SugiyamaLayoutEngineTests
 
 		var edge = graph.Edges[0];
 		var (centre, head, tail) = (edge.Labels[0], edge.Labels[1], edge.Labels[2]);
-		Verify(() => edge.Points.Count >= 2);
-		Verify(() => double.IsFinite(centre.X) && (centre.X != 0 || centre.Y != 0));
-		Verify(() => Near(head, edge.Points[^1]) && !Near(head, edge.Points[0]));
-		Verify(() => Near(tail, edge.Points[0]) && !Near(tail, edge.Points[^1]));
-		Verify(() => graph.Nodes[0].X < graph.Nodes[1].X);
+		edge.Points.Count.Should().BeGreaterThanOrEqualTo(2);
+		double.IsFinite(centre.X).Should().BeTrue();
+		(centre.X != 0 || centre.Y != 0).Should().BeTrue();
+		Near(head, edge.Points[^1]).Should().BeTrue();
+		Near(head, edge.Points[0]).Should().BeFalse();
+		Near(tail, edge.Points[0]).Should().BeTrue();
+		Near(tail, edge.Points[^1]).Should().BeFalse();
+		graph.Nodes[0].X.Should().BeLessThan(graph.Nodes[1].X);
 	}
 
 	[Test]

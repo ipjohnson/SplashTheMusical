@@ -82,7 +82,7 @@ public class VennGeneratorTests
 			},
 			iter: 100_000);
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Distinct().Take(20))}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Distinct().Take(20))}");
 	}
 
 	[Test]

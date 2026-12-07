@@ -14,8 +14,7 @@ public class RailroadWriterTests
 			.Rule("digit", Choice(Terminal("0"), Terminal("1")))
 			.Build();
 
-		Verify(() => Mermaid.Default.Write(document) ==
-			"railroad-beta\ntitle Numbers\n"
+		Mermaid.Default.Write(document).Should().Be("railroad-beta\ntitle Numbers\n"
 			+ "number = sequence(optional(terminal(\"-\")), oneOrMore(nonterminal(\"digit\")), zeroOrMore(special(\"x\"))) ;\n"
 			+ "digit = choice(terminal(\"0\"), terminal(\"1\")) ;\n");
 	}
@@ -35,8 +34,7 @@ public class RailroadWriterTests
 				OneOrMore(Except(Nonterminal("p"), Special("any q")))))
 			.Build();
 
-		Verify(() => Mermaid.Default.Write(document) ==
-			"railroad-ebnf-beta\n"
+		Mermaid.Default.Write(document).Should().Be("railroad-ebnf-beta\n"
 			+ "r = a, \"b\" | ( c | d ), ( e, f ) | ( g | h ) | [ i | j ] | { k } | ( l | m )+ | n+ - ( o+ ) | p - ? any q ?+ ;\n");
 	}
 
@@ -55,10 +53,9 @@ public class RailroadWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(() => written ==
-			"railroad-abnf-beta\ntitle \"\"q\"\"\n"
+		written.Should().Be("railroad-abnf-beta\ntitle \"\"q\"\"\n"
 			+ "r = a \"b\\\" ( c d ) / ( e / f ) / [ g / h ] / *i 1*\"j\" 3k *5l / 2*7m 0( n / o ) *[ p ] / 1*( *q ) ;\n");
-		Verify(() => Mermaid.Default.Write(Mermaid.Default.Parse(written)) == written);
+		Mermaid.Default.Write(Mermaid.Default.Parse(written)).Should().Be(written);
 	}
 
 	[Test]
@@ -74,10 +71,9 @@ public class RailroadWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(() => written ==
-			"railroad-peg-beta\ntitle Lists\n"
+		written.Should().Be("railroad-peg-beta\ntitle Lists\n"
 			+ "r <- !\"a\\\"\" &b . c? / ( d / e ) / ( f / g )* ( h? )+ ( i j ) / !( !k ) &l+ !( m n ) ;\n");
-		Verify(() => Mermaid.Default.Write(Mermaid.Default.Parse(written)) == written);
+		Mermaid.Default.Write(Mermaid.Default.Parse(written)).Should().Be(written);
 	}
 
 	[Test]
@@ -94,8 +90,8 @@ public class RailroadWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(() => written == "railroad-beta\n" + line + "\n");
-		Verify(() => ((RailroadDocument)Mermaid.Default.Parse(written)).DiagramTitle == title);
+		written.Should().Be("railroad-beta\n" + line + "\n");
+		((RailroadDocument)Mermaid.Default.Parse(written)).DiagramTitle.Should().Be(title);
 	}
 
 	[Test]
@@ -105,8 +101,8 @@ public class RailroadWriterTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(() => written == "railroad-ebnf-beta\nr = \"a\\\"b\\\\c\\nd%\\%{e} st\\yle: #f;\" ;\n");
-		Verify(() => ((RailroadTerminal)((RailroadDocument)Mermaid.Default.Parse(written)).Rules[0].Definition).Value == "a\"b\\c\nd%%{e} style: #f;");
+		written.Should().Be("railroad-ebnf-beta\nr = \"a\\\"b\\\\c\\nd%\\%{e} st\\yle: #f;\" ;\n");
+		((RailroadTerminal)((RailroadDocument)Mermaid.Default.Parse(written)).Rules[0].Definition).Value.Should().Be("a\"b\\c\nd%%{e} style: #f;");
 	}
 
 	[Test]
@@ -149,7 +145,7 @@ public class RailroadWriterTests
 
 		var written = Mermaid.Default.Write(Mermaid.Default.Parse(Source));
 
-		Verify(() => written == "railroad-ebnf-beta\ntitle Edge cases\nrule = ? letters ?, [ other-rule ], { x }, y+ ;\nexcept = a - b, c ;\ngroup = ( a | b ), [ c ], { d } ;\n");
+		written.Should().Be("railroad-ebnf-beta\ntitle Edge cases\nrule = ? letters ?, [ other-rule ], { x }, y+ ;\nexcept = a - b, c ;\ngroup = ( a | b ), [ c ], { d } ;\n");
 	}
 
 	private static void Refused(RailroadDocument document)

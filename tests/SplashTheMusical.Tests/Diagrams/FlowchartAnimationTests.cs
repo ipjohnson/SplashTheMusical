@@ -1,6 +1,7 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -34,8 +35,8 @@ public class FlowchartAnimationTests
 	{
 		var svg = Render($"flowchart LR\n  A e1@--> B\n  {data}\n");
 
-		Verify(svg.Contains($"flowchart-link {animation}\"", StringComparison.Ordinal));
-		Verify(svg.Contains($"#s .{animation}{{stroke-dasharray:9,5!important;", StringComparison.Ordinal));
+		svg.Should().Contain($"flowchart-link {animation}\"");
+		svg.Should().Contain($"#s .{animation}{{stroke-dasharray:9,5!important;");
 	}
 
 	[Test]
@@ -43,15 +44,15 @@ public class FlowchartAnimationTests
 	[Arguments("e1@{ animation: fast }\n  e1@{ animation: false }")]
 	[Arguments("e1@{ animate: false }")]
 	public void AFalsyAnimationGivesNoClass(string data) =>
-		Verify(!Render($"flowchart LR\n  A e1@--> B\n  {data}\n").Contains("flowchart-link edge-animation", StringComparison.Ordinal));
+		Render($"flowchart LR\n  A e1@--> B\n  {data}\n").Should().NotContain("flowchart-link edge-animation");
 
 	[Test]
 	public void AClassDefAnimationReachesTheClassRuleAndTheEdge()
 	{
 		var svg = Render("flowchart LR\n  A e1@--> B\n  classDef flow animation: dash 3s ease-in-out infinite\n  class e1 flow\n");
 
-		Verify(svg.Contains("#s .flow&gt;*{animation:3s ease-in-out 0s infinite normal none running dash!important;}", StringComparison.Ordinal));
-		Verify(svg.Contains("{animation:3s ease-in-out 0s infinite normal none running dash;}", StringComparison.Ordinal));
+		svg.Should().Contain("#s .flow&gt;*{animation:3s ease-in-out 0s infinite normal none running dash!important;}");
+		svg.Should().Contain("{animation:3s ease-in-out 0s infinite normal none running dash;}");
 	}
 
 	[Test]
@@ -60,7 +61,7 @@ public class FlowchartAnimationTests
 	[Arguments("animation: edge-animation-frame infinite 1.50s", "1.5s ease 0s infinite normal none running edge-animation-frame")]
 	[Arguments("animation: inherit", "inherit")]
 	public void AnAnimationOfTheStylesheetsOwnKeyframesIsKept(string declaration, string value) =>
-		Verify(CssDeclaration.FromSource(declaration, important: false)?.Value == value);
+		(CssDeclaration.FromSource(declaration, important: false)?.Value).Should().Be(value);
 
 	[Test]
 	[Arguments("animation: spin 1s linear")]
@@ -76,22 +77,22 @@ public class FlowchartAnimationTests
 	[Arguments("animation: dash 1s}#x{fill:red")]
 	[Arguments("animation: dash 1px")]
 	public void AnyOtherAnimationIsRefused(string declaration) =>
-		Verify(() => CssDeclaration.FromSource(declaration, important: false) is null);
+		CssDeclaration.FromSource(declaration, important: false).Should().BeNull();
 
 	[Test]
 	public void AStepEdgeDrawsADotAndAHighlightThatPlayInTurn()
 	{
 		var svg = Render(Steps);
 
-		Verify(svg.Contains("<path class=\"edge-step-highlight\" aria-hidden=\"true\" d=\"M", StringComparison.Ordinal));
-		Verify(svg.Contains("<animateMotion id=\"step_s_2d_e1_2d_step\" path=\"M", StringComparison.Ordinal));
-		Verify(svg.Contains("dur=\"0.5s\" begin=\"0s;step_s_2d_e1_2d_step.end+0.5s\" fill=\"remove\"/>", StringComparison.Ordinal));
-		Verify(svg.Contains("dur=\"0.5s\" begin=\"0.5s;step_s_2d_e2_2d_step.end+0.5s\" fill=\"remove\"/>", StringComparison.Ordinal));
-		Verify(svg.Contains("<animateTransform attributeName=\"transform\" type=\"scale\" values=\"1;1\" dur=\"0.5s\" begin=\"step_s_2d_e2_2d_step.begin\" fill=\"remove\"/>", StringComparison.Ordinal));
-		Verify(svg.Contains("data-step=\"2\" fill=\"#e33\" stroke=\"none\">", StringComparison.Ordinal));
-		Verify(svg.Contains("@media (prefers-reduced-motion: reduce){#s .edge-step-dot,#s .edge-step-highlight{display:none;}}", StringComparison.Ordinal));
-		Verify(svg.Contains("<g class=\"edge-step-badges\"><g class=\"edge-step-badge\" transform=\"translate(", StringComparison.Ordinal));
-		Verify(svg.Contains("<circle r=\"9\" fill=\"#e33\"/><text text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"11\"", StringComparison.Ordinal));
+		svg.Should().Contain("<path class=\"edge-step-highlight\" aria-hidden=\"true\" d=\"M");
+		svg.Should().Contain("<animateMotion id=\"step_s_2d_e1_2d_step\" path=\"M");
+		svg.Should().Contain("dur=\"0.5s\" begin=\"0s;step_s_2d_e1_2d_step.end+0.5s\" fill=\"remove\"/>");
+		svg.Should().Contain("dur=\"0.5s\" begin=\"0.5s;step_s_2d_e2_2d_step.end+0.5s\" fill=\"remove\"/>");
+		svg.Should().Contain("<animateTransform attributeName=\"transform\" type=\"scale\" values=\"1;1\" dur=\"0.5s\" begin=\"step_s_2d_e2_2d_step.begin\" fill=\"remove\"/>");
+		svg.Should().Contain("data-step=\"2\" fill=\"#e33\" stroke=\"none\">");
+		svg.Should().Contain("@media (prefers-reduced-motion: reduce){#s .edge-step-dot,#s .edge-step-highlight{display:none;}}");
+		svg.Should().Contain("<g class=\"edge-step-badges\"><g class=\"edge-step-badge\" transform=\"translate(");
+		svg.Should().Contain("<circle r=\"9\" fill=\"#e33\"/><text text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"11\"");
 	}
 
 	[Test]
@@ -99,11 +100,11 @@ public class FlowchartAnimationTests
 	{
 		var svg = Render(Steps, SvgOutput.Attributes);
 
-		Verify(!svg.Contains("<animate", StringComparison.Ordinal));
-		Verify(!svg.Contains("edge-step-dot", StringComparison.Ordinal));
-		Verify(!svg.Contains("edge-step-highlight", StringComparison.Ordinal));
-		Verify(svg.Contains("class=\"edge-step-badge\"", StringComparison.Ordinal));
-		Verify(!svg.Contains("pointer-events", StringComparison.Ordinal));
+		svg.Should().NotContain("<animate");
+		svg.Should().NotContain("edge-step-dot");
+		svg.Should().NotContain("edge-step-highlight");
+		svg.Should().Contain("class=\"edge-step-badge\"");
+		svg.Should().NotContain("pointer-events");
 	}
 
 	[Test]
@@ -112,10 +113,10 @@ public class FlowchartAnimationTests
 		var compact = new Mermaid(new MermaidOptions { Look = Looks.CompactLook.LookName }, looks: [Looks.CompactLook.Instance]);
 		var svg = SvgDocuments.Checked(compact.RenderSvg(Steps, new RenderOptions { SvgId = "s" }));
 
-		Verify(svg.Contains("<animateMotion id=\"step_s_2d_e1_2d_step\"", StringComparison.Ordinal));
-		Verify(svg.Contains("begin=\"step_s_2d_e1_2d_step.begin\"", StringComparison.Ordinal));
-		Verify(svg.Contains("class=\"edge-step-badge\"", StringComparison.Ordinal));
-		Verify(svg.Contains("prefers-reduced-motion", StringComparison.Ordinal));
+		svg.Should().Contain("<animateMotion id=\"step_s_2d_e1_2d_step\"");
+		svg.Should().Contain("begin=\"step_s_2d_e1_2d_step.begin\"");
+		svg.Should().Contain("class=\"edge-step-badge\"");
+		svg.Should().Contain("prefers-reduced-motion");
 	}
 
 	[Test]
@@ -123,8 +124,8 @@ public class FlowchartAnimationTests
 	{
 		var svg = Render("flowchart LR\n  A e1@--> B\n  e1@{ step: 1 }\n");
 
-		Verify(svg.Contains("edge-step-dot", StringComparison.Ordinal));
-		Verify(!svg.Contains("edge-step-badge", StringComparison.Ordinal));
+		svg.Should().Contain("edge-step-dot");
+		svg.Should().NotContain("edge-step-badge");
 	}
 
 	[Test]
@@ -135,8 +136,8 @@ public class FlowchartAnimationTests
 	{
 		var svg = Render($"flowchart LR\n  A e1@--> B\n  {data}\n");
 
-		Verify(!svg.Contains("edge-step", StringComparison.Ordinal));
-		Verify(!svg.Contains("prefers-reduced-motion", StringComparison.Ordinal));
+		svg.Should().NotContain("edge-step");
+		svg.Should().NotContain("prefers-reduced-motion");
 	}
 
 	[Test]
@@ -145,7 +146,7 @@ public class FlowchartAnimationTests
 	[Arguments("é", "step__e9_")]
 	[Arguments("😀", "step__1f600_")]
 	public void AnAnimationIdKeepsLettersAndDigits(string value, string id) =>
-		Verify(FlowchartRenderer.AnimationId(value) == id);
+		FlowchartRenderer.AnimationId(value).Should().Be(id);
 
 	[Test]
 	[Arguments("M164,30.333333333333336L200,30", "translate(164,30.333333333333336) scale(0)")]
@@ -153,7 +154,7 @@ public class FlowchartAnimationTests
 	[Arguments("L1,2", "scale(0)")]
 	[Arguments("M1", "scale(0)")]
 	public void AStepMarkIsParkedAtThePathsStart(string path, string transform) =>
-		Verify(FlowchartRenderer.ParkedTransform(path) == transform);
+		FlowchartRenderer.ParkedTransform(path).Should().Be(transform);
 
 	[Test]
 	[Arguments("#333333", "white", "#131300", "white")]
@@ -161,9 +162,9 @@ public class FlowchartAnimationTests
 	[Arguments("#ffffff", "#ffffff", "#eeeeee", "#000000")]
 	[Arguments("#777777", "#808080", "#888888", "#000000")]
 	public void TheBadgeNumberIsReadableOnItsCircle(string fill, string background, string text, string expected) =>
-		Verify(FlowchartStepBadges.TextColor(fill, [background, text]) == expected);
+		FlowchartStepBadges.TextColor(fill, [background, text]).Should().Be(expected);
 
 	[Test]
 	public void AnUnreadableColourHasNoContrast() =>
-		Verify(() => FlowchartStepBadges.ContrastRatio("not a colour", "#ffffff") == 0);
+		FlowchartStepBadges.ContrastRatio("not a colour", "#ffffff").Should().Be(0);
 }

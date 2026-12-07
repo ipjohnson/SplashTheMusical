@@ -1,4 +1,5 @@
 using SplashTheMusical.Tests.Rendering;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 
@@ -40,11 +41,11 @@ public class StyleContentsTests
 			var bravo = Render(mermaid, source, "svgBravo", output);
 			var alphaAgain = Render(mermaid, source, "svgAlpha", output);
 
-			Verify(() => !alpha.Contains("svgBravo", StringComparison.Ordinal), $"{output}");
-			Verify(() => !bravo.Contains("svgAlpha", StringComparison.Ordinal), $"{output}");
-			Verify(() => bravo.Replace("svgBravo", "svgAlpha", StringComparison.Ordinal) == alpha, $"{output}");
-			Verify(() => alphaAgain == alpha, $"{output}");
-			Verify(() => bravo == Render(new Mermaid(styleCache: MermaidStyleCache.None), source, "svgBravo", output), $"{output}");
+			alpha.Should().NotContain("svgBravo", $"{output}");
+			bravo.Should().NotContain("svgAlpha", $"{output}");
+			bravo.Replace("svgBravo", "svgAlpha", StringComparison.Ordinal).Should().Be(alpha, $"{output}");
+			alphaAgain.Should().Be(alpha, $"{output}");
+			bravo.Should().Be(Render(new Mermaid(styleCache: MermaidStyleCache.None), source, "svgBravo", output), $"{output}");
 		}
 	}
 
@@ -57,12 +58,12 @@ public class StyleContentsTests
 
 		var style = bravo[(bravo.IndexOf("<style>", StringComparison.Ordinal) + 7)..bravo.IndexOf("</style>", StringComparison.Ordinal)];
 		var rules = style.Split('}', StringSplitOptions.RemoveEmptyEntries).Where(r => r.StartsWith('#')).ToList();
-		Verify(() => rules.Count > 100);
-		Verify(() => rules.All(r => r.StartsWith("#svgBravo", StringComparison.Ordinal)), $"{string.Join('\n', rules.Where(r => !r.StartsWith("#svgBravo", StringComparison.Ordinal)))}");
-		Verify(() => style.Contains("#svgBravo .hot span{fill:rgb(255, 153, 102)!important;", StringComparison.Ordinal));
-		Verify(() => style.Contains(".stm-style-", StringComparison.Ordinal));
-		Verify(() => bravo.Contains("id=\"svgBravo_flowchart-v2-pointEnd\"", StringComparison.Ordinal));
-		Verify(() => bravo.Contains("marker-end=\"url(#svgBravo_flowchart-v2-pointEnd", StringComparison.Ordinal));
+		rules.Count.Should().BeGreaterThan(100);
+		rules.All(r => r.StartsWith("#svgBravo", StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', rules.Where(r => !r.StartsWith("#svgBravo", StringComparison.Ordinal)))}");
+		style.Should().Contain("#svgBravo .hot span{fill:rgb(255, 153, 102)!important;");
+		style.Should().Contain(".stm-style-");
+		bravo.Should().Contain("id=\"svgBravo_flowchart-v2-pointEnd\"");
+		bravo.Should().Contain("marker-end=\"url(#svgBravo_flowchart-v2-pointEnd");
 	}
 
 	[Test]
@@ -72,8 +73,8 @@ public class StyleContentsTests
 		Render(mermaid, State, "svgAlpha", SvgOutput.Stylesheet);
 		var bravo = Render(mermaid, State, "svgBravo", SvgOutput.Stylesheet);
 
-		Verify(() => bravo.Contains("#svgBravo defs #svgBravo_stateDiagram-barbEnd{", StringComparison.Ordinal));
-		Verify(() => bravo.Contains("id=\"svgBravo_stateDiagram-barbEnd\"", StringComparison.Ordinal));
+		bravo.Should().Contain("#svgBravo defs #svgBravo_stateDiagram-barbEnd{");
+		bravo.Should().Contain("id=\"svgBravo_stateDiagram-barbEnd\"");
 	}
 
 	[Test]
@@ -84,7 +85,7 @@ public class StyleContentsTests
 
 		var given = mermaid.RenderSvg(Styled, new RenderOptions { Styles = styles, SvgId = "svgCharlie" });
 
-		Verify(() => given == Render(new Mermaid(styleCache: MermaidStyleCache.None), Styled, "svgCharlie", SvgOutput.Stylesheet));
+		given.Should().Be(Render(new Mermaid(styleCache: MermaidStyleCache.None), Styled, "svgCharlie", SvgOutput.Stylesheet));
 	}
 
 	private static string Render(Mermaid mermaid, string source, string id, SvgOutput output) =>

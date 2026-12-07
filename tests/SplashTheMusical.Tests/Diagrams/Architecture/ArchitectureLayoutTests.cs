@@ -3,6 +3,7 @@ using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Text;
+using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams.Architecture;
 
@@ -32,8 +33,8 @@ public class ArchitectureLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => FcoseRecord.CorpusCases.Count > 40);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FcoseRecord.CorpusCases.Count.Should().BeGreaterThan(40);
 	}
 
 	[Test]
@@ -62,8 +63,8 @@ public class ArchitectureLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => compared.Count > 20);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		compared.Count.Should().BeGreaterThan(20);
 	}
 
 	[Test]
@@ -80,7 +81,9 @@ public class ArchitectureLayoutTests
 		Near(edge.End, server.X + 80, server.Y + 40);
 		Near(edge.Middle, (db.X + server.X + 80) / 2, db.Y + 40);
 		Near((db.X - server.X, db.Y - server.Y), 100.91357551748237 + 100.91357551748237, 0);
-		Verify(() => edge.SourceArrow is null && edge.TargetArrow is null && edge.Label is null);
+		edge.SourceArrow.Should().BeNull();
+		edge.TargetArrow.Should().BeNull();
+		edge.Label.Should().BeNull();
 	}
 
 	[Test]
@@ -94,7 +97,7 @@ public class ArchitectureLayoutTests
 		Near(edge.End, b.X + 40, b.Y);
 		Near(edge.Middle, b.X + 40, a.Y + 40);
 		var arrow = edge.TargetArrow!.Value;
-		Verify(() => arrow.Points == "0,0 13.333333333333334,0 6.666666666666667,13.333333333333334");
+		arrow.Points.Should().Be("0,0 13.333333333333334,0 6.666666666666667,13.333333333333334");
 	}
 
 	[Test]
@@ -117,7 +120,8 @@ public class ArchitectureLayoutTests
 		Near(group.Start, a.X + 80 + 44, a.Y + 40);
 		Near(group.End, b.X - 44, b.Y + 40);
 		var arrow = group.TargetArrow!.Value;
-		Verify(() => arrow.X == group.End.X - (80.0 / 6) + 2 && arrow.Points == "13.333333333333334,6.666666666666667 0,13.333333333333334 0,0");
+		arrow.X.Should().Be(group.End.X - (80.0 / 6) + 2);
+		arrow.Points.Should().Be("13.333333333333334,6.666666666666667 0,13.333333333333334 0,0");
 		var junction = layout.Edges[1];
 		Near(junction.End, j.X + 40, j.Y + 40);
 	}
@@ -130,10 +134,13 @@ public class ArchitectureLayoutTests
 		var layout = Layout(Corpus("docs-architecture-001"));
 		var group = layout.Groups.Single();
 		var server = layout.Services.Single(s => s.Id == "server");
-		Verify(() => Math.Abs(group.Box.Width - 366.827) < 0.01);
-		Verify(() => Math.Abs(group.Box.Height - 382.923) < 1.5);
-		Verify(() => Math.Abs(group.Box.X - (server.X - 42.5)) < 0.01 && Math.Abs(group.Box.Y - (server.Y - 42.5)) < 0.01);
-		Verify(() => group.Icon is not null && group.IconSize == 30 && group.Title!.Box.X > group.IconX + 30);
+		Math.Abs(group.Box.Width - 366.827).Should().BeLessThan(0.01);
+		Math.Abs(group.Box.Height - 382.923).Should().BeLessThan(1.5);
+		Math.Abs(group.Box.X - (server.X - 42.5)).Should().BeLessThan(0.01);
+		Math.Abs(group.Box.Y - (server.Y - 42.5)).Should().BeLessThan(0.01);
+		NotNull(group.Icon);
+		group.IconSize.Should().Be(30);
+		group.Title!.Box.X.Should().BeGreaterThan(group.IconX + 30);
 	}
 
 	[Test]
@@ -142,8 +149,10 @@ public class ArchitectureLayoutTests
 		var layout = Layout(Corpus("docs-architecture-001"));
 		var group = layout.Groups.Single().Box;
 		var box = layout.ViewBox!.Value;
-		Verify(() => box.X == group.X - 40 && box.Y == group.Y - 40 && box.Width == group.Width + 80);
-		Verify(() => layout.Height is null);
+		box.X.Should().Be(group.X - 40);
+		box.Y.Should().Be(group.Y - 40);
+		box.Width.Should().Be(group.Width + 80);
+		layout.Height.Should().NotHaveValue();
 	}
 
 	[Test]
@@ -151,9 +160,12 @@ public class ArchitectureLayoutTests
 	{
 		var layout = Layout("architecture-beta\n  service a \"one two three four five six seven eight nine ten eleven twelve thirteen\"[A]\n  service b \"\"[B]\n  service c(nothing:here)[C]\n");
 		var a = layout.Services[0];
-		Verify(() => a.Icon is not null && a.IconText != null && a.IconText.Lines.Count == 4);
-		Verify(() => layout.Services[1].Icon is null && layout.Services[1].IconText is null);
-		Verify(() => ReferenceEquals(layout.Services[2].Icon, MermaidIcons.Unknown));
+		NotNull(a.Icon);
+		NotNull(a.IconText);
+		a.IconText.Lines.Should().HaveCount(4);
+		layout.Services[1].Icon.Should().BeNull();
+		layout.Services[1].IconText.Should().BeNull();
+		layout.Services[2].Icon.Should().BeSameAs(MermaidIcons.Unknown);
 	}
 
 	[Test]
@@ -162,10 +174,14 @@ public class ArchitectureLayoutTests
 		var layout = Layout("architecture-beta\n  service a \"say \\n hi\"[A]\n  service b \"one<br>two\"[B]\n");
 		var a = layout.Services[0].IconText!;
 		var b = layout.Services[1].IconText!;
-		Verify(() => a.Lines.Count == 1 && a.Lines[0] == "say hi");
-		Verify(() => b.Lines.Count == 2 && b.Lines[0] == "one" && b.Lines[1] == "two");
-		Verify(() => a.CenterX < 40 && b.CenterX < a.CenterX);
-		Verify(() => Math.Abs(a.FirstBaseline - b.FirstBaseline - (b.LineHeight / 2)) < 1e-9);
+		a.Lines.Should().HaveCount(1);
+		a.Lines[0].Should().Be("say hi");
+		b.Lines.Should().HaveCount(2);
+		b.Lines[0].Should().Be("one");
+		b.Lines[1].Should().Be("two");
+		a.CenterX.Should().BeLessThan(40);
+		b.CenterX.Should().BeLessThan(a.CenterX);
+		Math.Abs(a.FirstBaseline - b.FirstBaseline - (b.LineHeight / 2)).Should().BeLessThan(1e-9);
 	}
 
 	[Test]
@@ -173,9 +189,11 @@ public class ArchitectureLayoutTests
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		var layout = Layout("architecture-beta\n  service a(database)[A]\n  service b(logos:aws)[B]\n", diagnostics);
-		Verify(() => ReferenceEquals(layout.Services[0].Icon, MermaidIcons.Architecture.GetIcon("database")));
-		Verify(() => ReferenceEquals(layout.Services[1].Icon, MermaidIcons.Unknown));
-		Verify(() => diagnostics.Count == 1 && diagnostics[0].Severity == DiagnosticSeverity.Warning && diagnostics[0].Message.Contains("'logos:aws' of service 'b'", StringComparison.Ordinal));
+		layout.Services[0].Icon.Should().BeSameAs(MermaidIcons.Architecture.GetIcon("database"));
+		layout.Services[1].Icon.Should().BeSameAs(MermaidIcons.Unknown);
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Severity.Should().Be(DiagnosticSeverity.Warning);
+		diagnostics[0].Message.Should().Contain("'logos:aws' of service 'b'");
 	}
 
 	[Test]
@@ -184,14 +202,14 @@ public class ArchitectureLayoutTests
 		const string Body = "architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  service c(server)[C]\n  a:R -- L:b\n  b:B -- T:c\n";
 		var zero = Layout("---\nconfig:\n  architecture:\n    seed: 0\n---\n" + Body);
 		var one = Layout(Body);
-		Verify(() => zero.Services.Select(s => (s.X, s.Y)).SequenceEqual(one.Services.Select(s => (s.X, s.Y))));
+		zero.Services.Select(s => (s.X, s.Y)).Should().Equal(one.Services.Select(s => (s.X, s.Y)));
 	}
 
 	[Test]
 	public void ContradictingAlignmentsFailAsMermaidJsDoes()
 	{
 		var error = Throws<MermaidParseException>(() => Layout("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  service c(server)[C]\n  a:R -- L:b\n  b:R -- L:c\n  align row c a\n"));
-		Verify(() => error.Message.Contains("Architecture layout failed", StringComparison.Ordinal));
+		error.Message.Should().Contain("Architecture layout failed");
 	}
 
 	[Test]
@@ -209,7 +227,7 @@ public class ArchitectureLayoutTests
 	public void TwoEdgesWithOneIdStopTheLayout()
 	{
 		var error = Throws<MermaidParseException>(() => Layout("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  a:R -- L:b\n  a:T -- B:b\n"));
-		Verify(() => error.Message.Contains("Can not create second element with ID `a-b`", StringComparison.Ordinal));
+		error.Message.Should().Contain("Can not create second element with ID `a-b`");
 	}
 
 	internal static string Corpus(string name) => File.ReadAllText(Benchmarks.Repository.Resolve($"corpus/architecture/{name}.mmd"));
@@ -225,5 +243,5 @@ public class ArchitectureLayoutTests
 	}
 
 	private static void Near((double X, double Y) actual, double x, double y) =>
-		Verify(Math.Abs(actual.X - x) < 1e-6 && Math.Abs(actual.Y - y) < 1e-6, $"{actual} is not ({x}, {y})");
+		(Math.Abs(actual.X - x) < 1e-6 && Math.Abs(actual.Y - y) < 1e-6).Should().BeTrue($"{actual} is not ({x}, {y})");
 }
