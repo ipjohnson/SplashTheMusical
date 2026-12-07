@@ -1,0 +1,310 @@
+layout	1
+node	s	root	30	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+edge	e0	root	s	t0
+layout	2
+node	s	root	30	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	3
+node	s	root	30	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	4
+node	s	root	30	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+layout	5
+node	s	root	30	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+node	t4	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+edge	e4	root	s	t4
+layout	6
+node	s	root	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+edge	e0	root	s	t0
+layout	7
+node	s	root	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	8
+node	s	root	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	9
+node	s	root	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+layout	10
+node	s	root	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+node	t4	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+edge	e4	root	s	t4
+layout	11
+node	s	root	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+edge	e0	root	s	t0
+layout	12
+node	s	root	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	13
+node	s	root	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	14
+node	s	root	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+layout	15
+node	s	root	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+node	t4	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+edge	e4	root	s	t4
+layout	16
+node	s	root	200	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+edge	e0	root	s	t0
+layout	17
+node	s	root	200	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	18
+node	s	root	200	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	19
+node	s	root	200	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+layout	20
+node	s	root	200	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+node	t3	root	60	40
+node	t4	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+edge	e4	root	s	t4
+layout	21
+node	s	root	6	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+edge	e0	root	s	t0
+layout	22
+node	s	root	6	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	23
+node	s	root	6	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	24
+node	s	root	16	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+edge	e0	root	s	t0
+layout	25
+node	s	root	16	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	26
+node	s	root	16	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	root	60	40
+node	t1	root	60	40
+node	t2	root	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	27
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+edge	e0	root	s	t0
+layout	28
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+node	t1	c	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	29
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+node	t1	c	60	40
+node	t2	c	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	30
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	58	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+node	t1	c	60	40
+node	t2	c	60	40
+node	t3	c	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3
+layout	31
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+edge	e0	root	s	t0
+layout	32
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+node	t1	c	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+layout	33
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+node	t1	c	60	40
+node	t2	c	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+layout	34
+node	c	root	0	0
+option	node	c		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	c		spacing.baseValue	24
+node	s	c	100	40
+option	node	s		elk.portAlignment.default	CENTER
+node	t0	c	60	40
+node	t1	c	60	40
+node	t2	c	60	40
+node	t3	c	60	40
+edge	e0	root	s	t0
+edge	e1	root	s	t1
+edge	e2	root	s	t2
+edge	e3	root	s	t3

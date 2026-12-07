@@ -89,7 +89,8 @@ internal sealed partial class FlowchartElk
 			node.Height ?? 0,
 			children,
 			graph,
-			Option(options, "elk.layered.layering.layerConstraint") == "FIRST");
+			Option(options, "elk.layered.layering.layerConstraint") == "FIRST",
+			Option(options, "elk.portAlignment.default") == "CENTER");
 	}
 
 	private static LayeredLabel EngineLabel(ElkGraphLabel label)

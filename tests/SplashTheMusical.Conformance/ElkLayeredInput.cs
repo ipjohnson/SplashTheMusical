@@ -50,7 +50,8 @@ internal static class ElkLayeredInput
 				node.Height ?? 0,
 				[.. kids.Select(k => Node(k, direction))],
 				graph,
-				own.GetValueOrDefault("elk.layered.layering.layerConstraint") == "FIRST");
+				own.GetValueOrDefault("elk.layered.layering.layerConstraint") == "FIRST",
+				own.GetValueOrDefault("elk.portAlignment.default") == "CENTER");
 		}
 
 		var labelOptions = input.Options.Where(o => o.OwnerKind == "edge-label").ToLookup(o => (o.Owner, o.LabelIndex ?? 0));

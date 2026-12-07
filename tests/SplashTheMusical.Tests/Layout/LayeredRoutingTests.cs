@@ -66,6 +66,24 @@ public class LayeredRoutingTests
 	}
 
 	[Test]
+	[Arguments(58, 2, "e0 82,52 82,72 42,72 42,92; e1 102,52 102,72 142,72 142,92")]
+	[Arguments(100, 2, "e0 82,52 82,72 42,72 42,92; e1 102,52 102,72 142,72 142,92")]
+	[Arguments(58, 3, "e0 123,52 123,72 42,72 42,92; e1 142,52 142,92; e2 161,52 161,72 242,72 242,92")]
+	[Arguments(6, 3, "e0 149,52 149,92 42,92 42,112; e1 142,52 142,112; e2 135,52 135,72 242,72 242,112")]
+	public void CentresTheEndsOfACenterPortsNode(double width, int count, string expected)
+	{
+		// port-center.txt, layouts 7, 12, 8 and 23: half the base apart round the centre, or spread from 10 to the
+		// width less 10 when that does not fit.
+		var targets = Enumerable.Range(0, count).Select(i => Node($"t{i}")).ToArray();
+		var nodes = targets.Prepend(new LayeredNode("s", width, 40, [], CenterPorts: true)).ToArray();
+		var edges = targets.Select((t, i) => Edge($"e{i}", "s", t.Id)).ToArray();
+
+		var routes = Route(nodes, edges);
+
+		routes.Should().Be(expected);
+	}
+
+	[Test]
 	public void GivesTwoJogsWhoseRunsDoNotOverlapOneTrack()
 	{
 		// order-tie.txt, layout 2, whose second layer ELK orders b, c.
