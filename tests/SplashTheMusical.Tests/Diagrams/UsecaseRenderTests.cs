@@ -175,6 +175,28 @@ public class UsecaseRenderTests
 		_ = SvgDocuments.Checked(Mermaid.Default.RenderSvg("usecase-beta\n"));
 	}
 
+	[Test]
+	[Arguments("")]
+	[Arguments("@{ type: package }")]
+	public void ABoundaryWithoutMembersUnderDagreIsAParseError(string type)
+	{
+		// mermaid.js 12.3.0's dagre renderer draws the boundary as a node and refuses its shape, as in
+		// corpus/usecase/fuzz-empty-boundary-dagre. Crash fuzz source 8778 of seed 47903784727.
+		var source = $"---\nconfig:\n  layout: dagre\n---\nusecase-beta\nactor Customer\nsystemBoundary Storefront\n  Browse(\"Browse catalogue\")\nend\nsystemBoundary Fulfilment{type}\nend\nCustomer --> Browse\n";
+
+		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source)).Message.Should().Contain("No such shape: usecaseSystemBoundary. Please check your syntax.");
+	}
+
+	[Test]
+	public void ABoundaryWithoutMembersUnderElkIsAFrame()
+	{
+		// corpus/usecase/fuzz-empty-boundary-elk.
+		const string source = "usecase-beta\nactor Customer\nsystemBoundary Storefront\n  Browse(\"Browse catalogue\")\nend\nsystemBoundary Fulfilment\nend\nCustomer --> Browse\n";
+		var layout = Layout(source);
+		layout.Root.Clusters.Select(cluster => cluster.Id).ToList().Should().Contain("Fulfilment");
+		_ = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
+	}
+
 	private static UsecaseDocument Document(string source) => (UsecaseDocument)Mermaid.Default.Parse(source);
 
 	private static DiagramRenderContext Context(UsecaseDocument document) =>
