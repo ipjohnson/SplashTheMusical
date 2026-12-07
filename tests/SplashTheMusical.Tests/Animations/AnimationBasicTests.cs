@@ -927,7 +927,7 @@ public class AnimationBasicTests
 	private static JsonArray Ease(AnimationEase ease) => [ease.X1, ease.Y1, ease.X2, ease.Y2];
 
 	/// <summary>Each step as <c>begin-end label from&gt;to</c>, in seconds.</summary>
-	private static void Steps(DiagramAnimation animation, params string[] expected)
+	internal static void Steps(DiagramAnimation animation, params string[] expected)
 	{
 		var actual = animation.Steps
 			.Select(s => $"{S(s.Begin)}-{S(s.End)} {s.Label}" + (s.From is null ? "" : $" {s.From}>{s.To}"))
@@ -935,7 +935,7 @@ public class AnimationBasicTests
 		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
 	}
 
-	private static void Tracks(DiagramAnimation animation, params string[] expected)
+	internal static void Tracks(DiagramAnimation animation, params string[] expected)
 	{
 		var actual = Lines(animation);
 		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");

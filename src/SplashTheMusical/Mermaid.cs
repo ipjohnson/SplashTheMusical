@@ -419,9 +419,9 @@ public sealed partial class Mermaid : IMermaid
 		module is IAnimationOrder ordered ? from => ordered.NaturalOrder(document, scope, from) : null;
 
 	/// <summary>
-	/// The source with the preset or the steps of its front matter's <c>animation</c> block replaced by the tracks and
+	/// The source with the preset, the steps or the highlights of its front matter's <c>animation</c> block replaced by the tracks and
 	/// marks they expand to, as <c>stm animate --expand</c> prints it. The block's own tracks follow the expanded ones,
-	/// and its own marks replace theirs. The other lines of the source are kept. A source whose block has no preset and
+	/// and its own marks replace theirs. The other lines of the source are kept. A source whose block has no preset, no highlights and
 	/// no steps, or that has no block, is returned as it is. The same source always gives the same text, and
 	/// <see cref="Parse"/> of the text gives the animation <see cref="Parse"/> of the source gives, without the problems
 	/// the expansion dropped.
