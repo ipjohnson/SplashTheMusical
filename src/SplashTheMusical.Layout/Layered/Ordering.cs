@@ -14,8 +14,8 @@ namespace SplashTheMusical.Layout.Layered;
 /// fewer crossings than both. A link to a node whose edges end on nodes inside it, as <see cref="SeparateRuns"/> gives
 /// them in <see cref="LayeredGraphEdge.SourceOffset"/> and <see cref="LayeredGraphEdge.TargetOffset"/>, counts the
 /// place of the end's port on the node. Each component of <see cref="ConnectedComponents"/> is ordered on its own,
-/// and the components follow each other in each layer in its order, but the children of a container's run with ports
-/// are one component, as ELK puts <c>Browse</c> before <c>Checkout</c>, both entered from <c>Customer</c>, in the
+/// and the components follow each other in each layer in its order, but in a container's run the components that hold
+/// a port are one, as ELK puts <c>Browse</c> before <c>Checkout</c>, both entered from <c>Customer</c>, in the
 /// container <c>ordering</c> of <c>usecase/docs-usecase-023</c>. In a graph without
 /// <see cref="LayeredGraph.ModelOrder"/>, an up sweep breaks ties in the reverse of model order. The rules are tuned
 /// on the recordings, as <c>docs/layered-layout/design.md</c> records under S3.
@@ -113,18 +113,10 @@ internal static class Ordering
 
 		var offsets = ends is null ? null : Offsets(buffers, up, down, nodes, vertices);
 
-		// The children of a container's run with ports are one component, because ELK orders them with the nodes outside
-		// the container, which join them.
-		List<List<int>> components;
+		var components = ConnectedComponents.Run(graph, LayeredGraph.Root, buffers);
 		if (ported)
 		{
-			components = buffers.Components;
-			components.Clear();
-			components.Add(graph.Nodes[LayeredGraph.Root].Children);
-		}
-		else
-		{
-			components = ConnectedComponents.Run(graph, LayeredGraph.Root, buffers);
+			JoinPorted(graph, components);
 		}
 
 		var componentOf = LayeredScratch.Cleared(ref buffers.ComponentOf, vertices);
@@ -213,6 +205,84 @@ internal static class Ordering
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// Joins the components of a container's run that hold a port into the first of them, because ELK orders them with
+	/// the nodes outside the container, which join them. In <c>usecase/docs-usecase-023</c>, <c>Browse</c> comes before
+	/// <c>Checkout</c>, both entered from <c>Customer</c>, though <c>Checkout</c>'s port comes first. A component
+	/// without a port stays apart, as the lone note <c>note2</c> of
+	/// <c>class/e2e-class-diagram-nightly-check-should-add-notes-in-namespaces</c> is the node spacing from the note
+	/// beside it. When no edge joins two children, the components go in the children's model order instead, as
+	/// <c>LayeredSeparateTests</c> holds for the container of <c>usecase/parser-usecase-019</c>.
+	/// </summary>
+	private static void JoinPorted(LayeredGraph graph, List<List<int>> components)
+	{
+		var own = false;
+		for (var e = 0; e < graph.Edges.Count && !own; e++)
+		{
+			own = graph.Nodes[graph.Edges[e].Source].Port == LayeredPort.None && graph.Nodes[graph.Edges[e].Target].Port == LayeredPort.None;
+		}
+
+		if (!own)
+		{
+			// Each component holds one child, and the components go in the children's model order, which SeparateRuns
+			// gives by their edges' outside ends.
+			for (var k = 1; k < components.Count; k++)
+			{
+				var component = components[k];
+				var j = k - 1;
+				while (j >= 0 && Child(graph, components[j]) > Child(graph, component))
+				{
+					components[j + 1] = components[j];
+					j--;
+				}
+
+				components[j + 1] = component;
+			}
+
+			return;
+		}
+
+		var first = -1;
+		for (var k = 0; k < components.Count; k++)
+		{
+			var hasPort = false;
+			foreach (var child in components[k])
+			{
+				hasPort |= graph.Nodes[child].Port != LayeredPort.None;
+			}
+
+			if (!hasPort)
+			{
+				continue;
+			}
+
+			if (first < 0)
+			{
+				first = k;
+				continue;
+			}
+
+			components[first].AddRange(components[k]);
+			components.RemoveAt(k);
+			k--;
+		}
+	}
+
+	/// <summary>The least node of the component that is not a port, or <see cref="int.MaxValue"/> for none.</summary>
+	private static int Child(LayeredGraph graph, List<int> component)
+	{
+		var least = int.MaxValue;
+		foreach (var node in component)
+		{
+			if (graph.Nodes[node].Port == LayeredPort.None)
+			{
+				least = Math.Min(least, node);
+			}
+		}
+
+		return least;
 	}
 
 	/// <summary>Whether the edge joins two layers: it is ranked and its ends are in different layers.</summary>

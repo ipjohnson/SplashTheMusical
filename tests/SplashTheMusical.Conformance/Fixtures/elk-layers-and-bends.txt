@@ -49,13 +49,10 @@ bends	er/mermaider-db-erd-26-api-reference
 bends	flowchart/mermaider-agentdriver-mcp-1
 bends	flowchart/mermaider-agentdriver-runners-1
 bends	flowchart/mermaider-agentdriver-work-1
-bends	flowchart/mermaider-db-flow-03-isolated
 bends	flowchart/mermaider-db-flow-04-composing
 bends	flowchart/mermaider-rfc-build-flow
 bends	flowchart/parser-subgraph-037
 bends	state/mermaider-agentdriver-ledger-5
-bends	usecase/e2e-usecase-nightly-check-02-system-boundaries
-bends	usecase/parser-usecase-019
 bug #422
 bends	flowchart/docs-flowchart-007
 bends	flowchart/docs-flowchart-101
@@ -101,6 +98,7 @@ bends	er/e2e-er-diagram-visual-check-entities-with-aliases-elk-layout
 bends	er/e2e-er-diagram-visual-check-entities-with-aliases-handdrawn-look
 bends	er/mermaider-db-erd-15-api-search
 bends	usecase/docs-usecase-002
+bends	usecase/e2e-usecase-nightly-check-02-system-boundaries
 bends	usecase/e2e-usecase-nightly-check-themed-elements-redux-color-theme
 bends	usecase/e2e-usecase-nightly-check-themed-elements-redux-dark-color-theme
 bends	usecase/e2e-usecase-pr-check-palette-rotation-redux-color-theme
@@ -121,8 +119,10 @@ layers	usecase/parser-usecase-019
 layers	usecase/parser-usecase-parser-044
 bends	class/mermaider-cs-namespaces
 bends	flowchart/mermaider-compat-flowchart-styled-subgraphs
+bends	flowchart/mermaider-db-flow-03-isolated
 bends	flowchart/mermaider-spec-flowchart-fontawesome-labels
 bends	usecase/docs-usecase-019
 bends	usecase/docs-usecase-023
 bends	usecase/mermaider-usecase-ordering
 bends	usecase/parser-usecase-011
+bends	usecase/parser-usecase-019

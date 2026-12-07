@@ -243,8 +243,7 @@ public class ElkEngineEntriesTests
 	/// <summary>
 	/// The "Same order" of <c>mise run baseline</c> reaches 98% over every recording, and the share the ordering step
 	/// reached for each type. Flowchart, ER and requirement stay under 98% because ELK's order in the cases
-	/// <c>Fixtures/elk-order.txt</c> lists first changes with <c>randomSeed</c>, and usecase because of three cases it
-	/// lists last.
+	/// <c>Fixtures/elk-order.txt</c> lists first changes with <c>randomSeed</c>.
 	/// </summary>
 	[Test]
 	public void TheEngineGivesElksOrderInTheOrderingStepsShares()
@@ -257,7 +256,7 @@ public class ElkEngineEntriesTests
 			["flowchart"] = 0.97,
 			["requirement"] = 0.965,
 			["state"] = 0.99,
-			["usecase"] = 0.97,
+			["usecase"] = 0.99,
 		};
 		var all = Baseline.Value;
 		var total = all.Count == 0 ? 0 : (double)all.Count(c => c.Score.SameOrder) / all.Count;

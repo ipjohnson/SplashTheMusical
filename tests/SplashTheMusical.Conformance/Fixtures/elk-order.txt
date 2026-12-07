@@ -46,9 +46,6 @@ flowchart/e2e-flowchart-visual-check-5059-should-render-when-subgraph-contains-o
 flowchart/e2e-flowchart-visual-check-v2-18-should-render-nested-subgraphs-with-edge-from-cluster-containing-extractable-subgraph
 flowchart/mermaider-agentdriver-work-1
 flowchart/mermaider-db-flow-04-composing
-usecase/e2e-usecase-nightly-check-02-system-boundaries
 bug #425 ELK gives the same order at randomSeed 1 to 9, and the engine's layers differ from ELK's first, as elk-layers-and-bends.txt lists under #436 and #452, so the order is read from other layers
 flowchart/mermaider-agentdriver-runners-1
-flowchart/mermaider-db-flow-03-isolated
 flowchart/mermaider-rfc-integration-pipeline
-usecase/parser-usecase-019

@@ -159,18 +159,24 @@ public class LayeredOrderingTests
 	}
 
 	[Test]
-	public void OrdersTheChildrenOfARunWithPortsAsOneComponent()
+	public void OrdersTheComponentsOfARunThatHoldAPortAsOne()
 	{
 		// usecase/docs-usecase-023: in the container's run, the ports of the edges from outside join Browse, Checkout and
 		// Review, which have no edge between them, and ELK orders Browse before Checkout, both entered from Customer.
-		var graph = Build("Browse Checkout Review p0 p1 p2 p3", Edge("p0", "Checkout"), Edge("p1", "Browse"), Edge("p2", "Review"), Edge("p3", "Checkout"));
+		var graph = Build(
+			"Browse Checkout Payment Review p0 p1 p2 p3",
+			Edge("p0", "Checkout"),
+			Edge("p1", "Browse"),
+			Edge("p2", "Review"),
+			Edge("p3", "Checkout"),
+			Edge("Checkout", "Payment"));
 		foreach (var port in new[] { "p0", "p1", "p2", "p3" })
 		{
 			graph.Nodes[graph.IndexOf(port)].Port = LayeredPort.In;
 		}
 
 		Order(graph);
-		Verify(() => Layers(graph).EndsWith("| Browse Checkout Review", StringComparison.Ordinal));
+		Verify(() => Layers(graph).EndsWith("| Browse Checkout Review | Payment", StringComparison.Ordinal));
 	}
 
 	[Test]
