@@ -549,10 +549,11 @@ internal static class SeparateRuns
 	private static List<int> ByOutsideEnds(LayeredGraph graph, int container)
 	{
 		var children = graph.Nodes[container].Children;
+		var edges = graph.Edges;
 		var (entered, left) = (false, false);
-		foreach (var edge in graph.Edges)
+		for (var e = 0; e < edges.Count; e++)
 		{
-			var (source, target) = (graph.ChildOf(container, edge.Source), graph.ChildOf(container, edge.Target));
+			var (source, target) = (graph.ChildOf(container, edges[e].Source), graph.ChildOf(container, edges[e].Target));
 			entered |= target >= 0 && source < 0;
 			left |= source >= 0 && target < 0;
 		}
@@ -565,9 +566,9 @@ internal static class SeparateRuns
 		// The rank of each outside end, plus one, in model order among the counted edges' outside ends.
 		var buffers = graph.Buffers;
 		var rank = LayeredScratch.Cleared(ref buffers.OutsideRank, graph.Nodes.Count);
-		foreach (var edge in graph.Edges)
+		for (var e = 0; e < edges.Count; e++)
 		{
-			if (Counted(graph, container, edge, entered) is var (_, outside) && outside >= 0)
+			if (Counted(graph, container, edges[e], entered) is var (_, outside) && outside >= 0)
 			{
 				rank[outside] = 1;
 			}
@@ -587,9 +588,9 @@ internal static class SeparateRuns
 			slot[children[i]] = i;
 		}
 
-		foreach (var edge in graph.Edges)
+		for (var e = 0; e < edges.Count; e++)
 		{
-			if (Counted(graph, container, edge, entered) is var (child, outside) && outside >= 0)
+			if (Counted(graph, container, edges[e], entered) is var (child, outside) && outside >= 0)
 			{
 				sum[slot[child]] += rank[outside] - 1;
 				ends[slot[child]]++;
