@@ -80,6 +80,12 @@
           "type": "array",
           "items": { "$ref": "#/$defs/ending" },
           "minItems": 1
+        },
+        "highlights": {
+          "description": "Standing highlights that hold for the whole animation and move in whole cycles over the loop. A step leaves each alone, and a block with highlights and no steps loops them.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/highlight" },
+          "minItems": 1
         }
       },
       "additionalProperties": false,
@@ -87,7 +93,8 @@
         { "required": ["preset"] },
         { "required": ["steps"] },
         { "required": ["tracks"] },
-        { "required": ["endings"] }
+        { "required": ["endings"] },
+        { "required": ["highlights"] }
       ],
       "allOf": [
         {
@@ -140,6 +147,31 @@
         { "required": ["steps"] },
         { "required": ["tracks"] },
         { "required": ["marks"] }
+      ],
+      "additionalProperties": false
+    },
+    "highlight": {
+      "description": "One standing highlight: node, path or flow and its target, with an optional role.",
+      "type": "object",
+      "properties": {
+        "node": {
+          "description": "Rings the target nodes, subgraphs or participants in the role's colour, else info's, and breathes them.",
+          "$ref": "#/$defs/targets"
+        },
+        "path": {
+          "description": "Lights the route's links in the role's colour, else info's, with a sheen running along them each cycle.",
+          "$ref": "#/$defs/targets"
+        },
+        "flow": {
+          "description": "Marches dashes along the route's links in the direction of travel, in the role's colour when it has one.",
+          "$ref": "#/$defs/targets"
+        },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "oneOf": [
+        { "required": ["node"] },
+        { "required": ["path"] },
+        { "required": ["flow"] }
       ],
       "additionalProperties": false
     },

@@ -354,6 +354,15 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, Layere
 
 	/// <summary>Whether the node inside the container that <see cref="TargetOffset"/> fixes the end for is a leaf.</summary>
 	public bool TargetOnLeaf { get; set; }
+
+	/// <summary>
+	/// Whether <see cref="SourceOffset"/> fixes where the edge ends on its source's border, from a port of the source's
+	/// run that no edge inside joins, so that the edge does not run on inside the source.
+	/// </summary>
+	public bool SourceOnBorder { get; set; }
+
+	/// <summary>Whether <see cref="TargetOffset"/> fixes where the edge ends on its target's border, as <see cref="SourceOnBorder"/> says.</summary>
+	public bool TargetOnBorder { get; set; }
 }
 
 /// <summary>A dummy node of <see cref="LayeredGraph.Dummies"/>: where a long edge crosses a layer.</summary>

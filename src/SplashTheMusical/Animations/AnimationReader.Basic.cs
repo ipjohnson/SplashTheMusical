@@ -233,10 +233,16 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The expansion of the block's preset or steps, or <c>null</c> when it has neither or its preset is not one. With
-	/// <paramref name="ending"/>, the steps are the block's followed by the ending's.
+	/// The expansion of the block's preset or steps and its highlights, or <c>null</c> when it has none of them or its
+	/// preset is not one. With <paramref name="ending"/>, the steps are the block's followed by the ending's.
 	/// </summary>
 	private Expansion? ExpandBasic(BlockParts parts, EndingDraft? ending)
+	{
+		var expansion = ExpandSteps(parts, ending);
+		return parts.Highlights is { } highlights ? Highlight(expansion, highlights, parts) : expansion;
+	}
+
+	private Expansion? ExpandSteps(BlockParts parts, EndingDraft? ending)
 	{
 		if (parts.Preset is { } preset)
 		{
@@ -1900,7 +1906,7 @@ internal sealed partial class AnimationReader
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
 		}
 
-		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins, shared, total), shared ?? steps.Count);
+		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins, shared, total), shared ?? steps.Count, total);
 
 		// The token a message action carries, from its own token, its block token's last label or neither, and what it
 		// becomes. A role colours the token, or what it becomes when it becomes something.
@@ -2550,6 +2556,8 @@ internal sealed partial class AnimationReader
 
 		public Node? Endings { get; set; }
 
+		public Node? Highlights { get; set; }
+
 		/// <summary>The preset options that apply: <c>path</c>, <c>only</c> and <c>from</c>.</summary>
 		public Dictionary<string, Node> Options { get; } = new(StringComparer.Ordinal);
 	}
@@ -2687,9 +2695,9 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The tracks and marks of a preset or steps, and the end of its intro, or zero. <see cref="Shared"/> counts the marks
-	/// of the steps every ending shares, which come before the ending's own.
+	/// of the steps every ending shares, which come before the ending's own, and <see cref="End"/> is the end of the last step.
 	/// </summary>
-	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro, int Shared = 0);
+	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro, int Shared = 0, TimeSpan End = default);
 
 	/// <summary>A track's keys in time order, or its travel.</summary>
 	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)

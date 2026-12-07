@@ -400,7 +400,7 @@ flowchart/e2e-flowchart-visual-check-27-set-text-color-of-nodes-and-links-accord
 flowchart/e2e-flowchart-visual-check-28-apply-default-class-to-all-nodes-which-do-not-have-another-class-assigned-htmllabels-enabled	pass
 flowchart/e2e-flowchart-visual-check-2824-clipping-of-edges	pass
 flowchart/e2e-flowchart-visual-check-29-apply-default-class-to-all-nodes-which-do-not-have-another-class-assigned-htmllabels-disabled	pass
-flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph	pass
+flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph	fail
 flowchart/e2e-flowchart-visual-check-3-should-render-a-simple-flowchart-with-line-breaks	pass
 flowchart/e2e-flowchart-visual-check-30-possibility-to-style-text-color-of-nodes-and-subgraphs-as-well-as-apply-classes-to-subgraphs	pass
 flowchart/e2e-flowchart-visual-check-31-should-not-slice-off-edges-that-are-to-the-left-of-the-left-most-vertex	pass

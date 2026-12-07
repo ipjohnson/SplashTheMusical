@@ -1,6 +1,6 @@
 # L4 outcomes of agentflow. Refresh with: mise run raster
 agentflow/docs-agentflow-001	pass
-agentflow/docs-agentflow-002	fail
+agentflow/docs-agentflow-002	pass
 agentflow/docs-agentflow-003	pass
 agentflow/docs-agentflow-004	pass
 agentflow/docs-agentflow-005	pass

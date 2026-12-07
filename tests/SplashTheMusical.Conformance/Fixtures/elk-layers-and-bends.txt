@@ -69,6 +69,7 @@ bends	usecase/e2e-usecase-pr-check-themed-elements-dark-theme
 bends	usecase/e2e-usecase-pr-check-themed-elements-default-theme
 bends	usecase/e2e-usecase-pr-check-themed-elements-forest-theme
 bends	usecase/e2e-usecase-pr-check-themed-elements-neutral-theme
+bends	usecase/mermaider-usecase-ordering
 bends	usecase/parser-usecase-019
 bug #422
 bends	flowchart/docs-flowchart-101
@@ -108,9 +109,6 @@ layers	usecase/parser-usecase-011
 layers	usecase/parser-usecase-012
 layers	usecase/parser-usecase-019
 layers	usecase/parser-usecase-parser-044
-bends	class/mermaider-cs-namespaces
 bends	flowchart/mermaider-spec-flowchart-fontawesome-labels
-bends	usecase/docs-usecase-019
 bends	usecase/docs-usecase-023
-bends	usecase/mermaider-usecase-ordering
 bends	usecase/parser-usecase-011
