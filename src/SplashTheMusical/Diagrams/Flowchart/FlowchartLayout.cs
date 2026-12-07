@@ -517,6 +517,9 @@ internal sealed record FlowchartEdgeStep(int Step, double Begin, double Duration
 
 	/// <summary>The colour of the badge's number, readable on <see cref="BadgeFill"/>.</summary>
 	public required string BadgeText { get; init; }
+
+	/// <summary>The steps of the dot's cycle: the diagram's highest step, which is at least <see cref="Step"/>.</summary>
+	public int Count { get; init; }
 }
 
 /// <summary>A step badge's centre and step.</summary>

@@ -114,6 +114,33 @@ This design reads mermaid's three as basic actions: `step: N` is a `travel` in s
 is a `flow` for the whole cycle. The stylesheet output keeps drawing them as mermaid.js does, playing on load, because
 that is what mermaid.js draws.
 
+`Mermaid.Render` plays them in the layers and the manifest of `RenderedSvg.Animation`, with or without an `animation:`
+block, so a Flutter host moves them as a browser does. mermaid 13 draws `animate` and `animation` as SMIL on `stroke-dashoffset`, and
+reading the source into the model keeps the Flutter path the same whichever form mermaid.js writes.
+`FlowchartEdgeAnimations` reads each edge the layout drew, and `EdgeAnimations.With` adds its tracks to the document's
+animation. The parsed document's `Animation` and the stylesheet output are unchanged.
+
+| Source | Track |
+|---|---|
+| `animate` or `animation: fast` | `dash` of `[9, 5]` from offset 900 at 0 to the end of the cycle, `linear`, at 900 units in 20 s rounded to whole patterns |
+| `animation: slow` | The same at 900 units in 50 s |
+| A `classDef`, `style` or `linkStyle` `animation` of the `dash` keyframes | `dash` of the path's pattern from its offset, at the offset over the animation's duration, which is the speed the keyframes take the offset to 0 at |
+| `step: N` | `travel` from the start of step `N` for one `flowchart.stepDuration`, `linear`, with a dot of radius 4 and a highlight of width 4 and opacity 0.6 until the step's end, as `insertEdgeStepDot` draws them |
+
+The path's style outranks the `edge-animation-*` class for the offset and the animation, and the class's `!important`
+`9,5` outranks the style's pattern, as the cascade does. Dashes a browser does not move are no track: a path without a
+dash pattern or offset, an animation of other keyframes or of no duration. A flow is linear for the whole cycle, so it
+does not read the animation's timing function or iteration count. A step's badges are drawn in the still, so the
+layers keep them.
+
+Without a block, the cycle is mermaid.js's cycle of steps, the highest step times `stepDuration`, or else the longest
+animation of the flows. Its steps are mermaid.js's, each labelled as a `travel` of its first edge is, or one step for
+flows alone, and it loops with no hold, as mermaid.js's animations repeat. With a block, the cycle is the longer of the
+block's and the cycle of steps, and the steps, `loop`, `hold` and `intro` are the block's, with a last step "Step n"
+when the cycle of steps runs past them. A track of the block replaces an edge's track of the same property that names
+the edge, as a track replaces what a basic form gave. Edge animations that would pass `MaxAnimationTracks`,
+`MaxAnimationKeyframes` or `MaxAnimationDuration` are left out with a warning in `RenderOptions.Diagnostics`.
+
 ## Where the animation is written
 
 ```yaml
@@ -1012,9 +1039,12 @@ the final state.
 - The base and the layers are cut from the attribute output of the options, or `SvgOutput.Attributes` when they name
   the stylesheet output, without `LookOptions.CompactOutput`, as `RenderSvg` writes it without compact output. When
   that is `RenderedSvg.Svg`, which needs the attribute output, no compact output and no [state](#state-actions) or
-  [message actions](#message-actions), one render gives both. Otherwise the layers take a second render, which reports nothing to `RenderOptions.Diagnostics`.
-- A diagram without an animation block, with `AnimationOptions.Enabled` off, or whose animation was dropped or lasts no
-  time does not animate: `RenderedSvg.Animation` is `null`.
+  [message actions](#message-actions), one render gives both. Otherwise the layers take a second render, which reports
+  nothing to `RenderOptions.Diagnostics` but the warning that [mermaid.js's edge animations](#what-mermaidjs-has-today)
+  were left out. A flowchart whose source has no edge animation and no animation block is rendered once, as
+  `FlowchartEdgeAnimations.MayAnimate` reads the source without a layout.
+- A diagram without an animation block and without mermaid.js's edge animations, with `AnimationOptions.Enabled` off,
+  or whose animation was dropped or lasts no time does not animate: `RenderedSvg.Animation` is `null`.
 - `RenderedSvg.Svg`, and the base, the layers and the manifest together, are each held to
   `ResourceLimits.MaxOutputLength`, and both renders to one deadline and the token as `RenderSvg` is.
 - `stm render --animated -o <folder>` writes `base.svg`, the layers and `manifest.json`, and `--bundle` the bundle.

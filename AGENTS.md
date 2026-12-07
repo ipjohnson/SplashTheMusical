@@ -536,7 +536,11 @@ dot, highlight and badge. `FlowchartStepBadges` places the badges as `chooseBadg
 `CssReducedMotionRule` hides the dots for a viewer who asks for less motion. `SvgValues` takes `animateMotion` and
 `animateTransform`, and `attributeName` only as `transform`. The oracle records the animations as the facts of
 [the oracle README](tools/oracle/README.md#edge-animation-facts), `FlowchartAnimationFacts` reads the same facts from
-STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them.
+STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them. `Mermaid.Render` plays them in the
+layers of `RenderedSvg.Animation`: `FlowchartEdgeAnimations.MayAnimate` reads the source without a layout, so a
+flowchart without them is drawn once, `FlowchartEdgeAnimations.Of` reads the edges the layout drew, and `EdgeAnimations.With` adds a `flow` per edge
+whose dashes move and a `travel` per step edge to the document's animation, where the block's tracks win. The parsed
+document and the stylesheet output are unchanged, and `EdgeAnimationModelTests` holds them.
 
 `MermaidDocument.Animation` is the front matter's `animation:` block as `AnimationReader` in
 `src/SplashTheMusical/Animations` reads it, which [docs/animation.md](docs/animation.md) designs. `AnimationReader.Basic.cs`

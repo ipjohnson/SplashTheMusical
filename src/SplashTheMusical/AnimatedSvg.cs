@@ -79,7 +79,11 @@ public sealed class AnimatedSvg
 	/// </summary>
 	public string Manifest { get; }
 
-	/// <summary>The resolved animation the manifest holds.</summary>
+	/// <summary>
+	/// The resolved animation the manifest holds: the document's <see cref="MermaidDocument.Animation"/> with a
+	/// flowchart's edge animations of mermaid.js's own syntax added, a <c>flow</c> for each edge whose dashes move and a
+	/// <c>travel</c> for each <c>step</c> edge.
+	/// </summary>
 	public DiagramAnimation Animation => _document.Model;
 
 	/// <summary>The still attribute output the base and the layers are cut from.</summary>

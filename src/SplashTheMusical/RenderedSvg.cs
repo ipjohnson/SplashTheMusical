@@ -23,7 +23,8 @@ public readonly struct RenderedSvg
 
 	/// <summary>
 	/// The base, the layers and the manifest of the diagram's animation, or <c>null</c> when it does not animate: it has
-	/// no animation block, <see cref="AnimationOptions.Enabled"/> is off, or its animation was dropped or lasts no time.
+	/// no animation block and no edge animations of mermaid.js's own syntax, <see cref="AnimationOptions.Enabled"/> is
+	/// off, or its animation was dropped or lasts no time.
 	/// </summary>
 	public AnimatedSvg? Animation { get; }
 
