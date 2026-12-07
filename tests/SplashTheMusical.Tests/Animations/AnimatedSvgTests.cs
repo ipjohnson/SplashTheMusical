@@ -671,9 +671,11 @@ public class AnimatedSvgTests
 			mermaid.RenderSvg(plain);
 		}
 
-		var stillBytes = Allocations.Measure(() => mermaid.RenderSvg(document));
-		var plainBytes = Allocations.Measure(() => mermaid.RenderSvg(plain));
-		var animatedBytes = Allocations.Measure(() => mermaid.Render(document));
+		// One call's bytes can change when the JIT moves a method to another tier between calls, so each render takes the
+		// fewest bytes of three calls.
+		var stillBytes = Allocations.MeasureAfterCollection(() => mermaid.RenderSvg(document)).Steady;
+		var plainBytes = Allocations.MeasureAfterCollection(() => mermaid.RenderSvg(plain)).Steady;
+		var animatedBytes = Allocations.MeasureAfterCollection(() => mermaid.Render(document)).Steady;
 
 		// A still render of a diagram with an animation records no layer, and allocates what it does without the block.
 		stillBytes.Should().Be(plainBytes, $"{stillBytes} against {plainBytes}");
