@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Architecture;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -30,7 +29,7 @@ public class ArchitectureParserTests
 	[Arguments("architecture-beta\n---  \n---\n  service a")]
 	[Arguments("architecture-beta\n  service a\n---\n---\n---\n  service b")]
 	public void AcceptsWhatTheGrammarAndTheDbAccept(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("architecture-betax")]
@@ -55,7 +54,7 @@ public class ArchitectureParserTests
 	[Arguments("architecture-beta\n  service a\n---\n---x")]
 	[Arguments("architecture-beta\n  service a\n  service b\n  a:L ---\n-- R:b")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	[Arguments("architecture-beta\n  service a\n  junction a\n", "The junction id [a] is already in use by another node")]
@@ -71,7 +70,7 @@ public class ArchitectureParserTests
 	[Arguments("architecture-beta\n  service a\n  service b\n  align column a b a\n", "align column lists [a] more than once")]
 	public void RefusesWhatTheDbThrowsOn(string source, string message)
 	{
-		Verify(!Mermaid.Default.TryParse(source, out _, out var diagnostics));
+		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
 		diagnostics.Single().Message.Should().Be(message);
 	}
 
@@ -81,8 +80,8 @@ public class ArchitectureParserTests
 		var document = Mermaid.Default.Parse("architecture-beta\n  service a\n  service b\n  a:R -- L:b\n  a:T -- B:b\n");
 
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(document)).Message.Should().Contain("Can not create second element with ID `a-b`");
-		Verify(() => ArchitectureModule.DuplicateElementId(Parse("architecture-beta\n  service a\n  service b\n  a:R -- L:b\n  b:L -- R:a\n")) == null);
-		Verify(() => ArchitectureModule.DuplicateElementId(Parse("architecture-beta\n  service a\n  service b\n  service a-b\n  a:R -- L:b\n")) == "a-b");
+		ArchitectureModule.DuplicateElementId(Parse("architecture-beta\n  service a\n  service b\n  a:R -- L:b\n  b:L -- R:a\n")).Should().BeNull();
+		ArchitectureModule.DuplicateElementId(Parse("architecture-beta\n  service a\n  service b\n  service a-b\n  a:R -- L:b\n")).Should().Be("a-b");
 	}
 
 	[Test]
@@ -102,16 +101,16 @@ public class ArchitectureParserTests
 			    align row db txt j
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 
-		Verify(() => document.DiagramTitle == "Cloud view");
-		Verify(() => document.AccessibilityTitle == "a title");
-		document.Groups.Select(g => (g.Id, g.Icon, g.Title, g.Parent)).Should().Equal(("outer", "logos:aws", "Outer", null), ("inner", "cloud", null, "outer"));
-		document.Services.Select(s => (s.Id, s.Icon, s.IconText, s.Title, s.Parent)).Should().Equal(("db", "database", null, "Database", "inner"), ("txt", null, "a \"b\"\n", "Main \"API\"", null));
-		document.Junctions.Select(j => (j.Id, j.Parent)).Should().Equal(("j", "outer"));
+		document.DiagramTitle.Should().Be("Cloud view");
+		document.AccessibilityTitle.Should().Be("a title");
+		document.Groups.Select(g => (g.Id, g.Icon, g.Title, g.Parent)).Should().Equal([("outer", "logos:aws", "Outer", null), ("inner", "cloud", null, "outer")]);
+		document.Services.Select(s => (s.Id, s.Icon, s.IconText, s.Title, s.Parent)).Should().Equal([("db", "database", null, "Database", "inner"), ("txt", null, "a \"b\"\n", "Main \"API\"", null)]);
+		document.Junctions.Select(j => (j.Id, j.Parent)).Should().Equal([("j", "outer")]);
 		document.Edges.Select(e => (e.LhsId, e.LhsDir, e.LhsInto, e.LhsGroup, e.RhsId, e.RhsDir, e.RhsInto, e.RhsGroup, e.Title)).Should().Equal(
-			("db", ArchitectureDirection.Left, true, true, "txt", ArchitectureDirection.Right, false, false, "label"),
-			("txt", ArchitectureDirection.Top, false, false, "j", ArchitectureDirection.Bottom, true, false, null));
+			[("db", ArchitectureDirection.Left, true, true, "txt", ArchitectureDirection.Right, false, false, "label"),
+			("txt", ArchitectureDirection.Top, false, false, "j", ArchitectureDirection.Bottom, true, false, null)]);
 		document.Alignments.Single().Direction.Should().Be(ArchitectureAlignmentDirection.Row);
-		document.Alignments.Single().Members.Should().Equal("db", "txt", "j");
+		document.Alignments.Single().Members.Should().Equal(["db", "txt", "j"]);
 	}
 
 	[Test]
@@ -132,21 +131,21 @@ public class ArchitectureParserTests
 	{
 		var document = Parse("architecture-beta\n    service a(server)[A]\n---\nfoo\n---\n    service b(server)[B]\n");
 
-		document.Services.Select(s => s.Id).Should().Equal("a", "b");
+		document.Services.Select(s => s.Id).Should().Equal(["a", "b"]);
 	}
 
 	[Test]
 	public void KeepsTheLastTitleAndAnEmptyOne()
 	{
-		Verify(() => Parse("architecture-beta\n title a\n title b\n").DiagramTitle == "b");
-		Verify(() => Parse("architecture-beta title a\ntitle\n").DiagramTitle == "");
-		Verify(() => Parse("architecture-beta\n").DiagramTitle == null);
+		Parse("architecture-beta\n title a\n title b\n").DiagramTitle.Should().Be("b");
+		Parse("architecture-beta title a\ntitle\n").DiagramTitle.Should().Be("");
+		Parse("architecture-beta\n").DiagramTitle.Should().BeNull();
 	}
 
 	[Test]
 	public void ReportsTheFirstErrorWhereLangiumDoes()
 	{
-		Verify(!Mermaid.Default.TryParse("architecture-beta\n  service Backend(server)[B]", out _, out var diagnostics));
+		Mermaid.Default.TryParse("architecture-beta\n  service Backend(server)[B]", out _, out var diagnostics).Should().BeFalse();
 		diagnostics.Single().Message.Should().Be("Parsing failed:  Parse error on line 2, column 11: Expecting token of type 'ID' but found `B`.");
 	}
 
@@ -155,8 +154,8 @@ public class ArchitectureParserTests
 	{
 		var document = Parse("architecture-beta\n group g\n service a in g\n service b in g\n a:L -- R:b\n");
 
-		Verify(() => ReferenceEquals(document.Groups[0].Id, document.Services[0].Parent));
-		Verify(() => ReferenceEquals(document.Services[0].Id, document.Edges[0].LhsId));
+		ReferenceEquals(document.Groups[0].Id, document.Services[0].Parent).Should().BeTrue();
+		ReferenceEquals(document.Services[0].Id, document.Edges[0].LhsId).Should().BeTrue();
 	}
 
 	private static ArchitectureDocument Parse(string source) => (ArchitectureDocument)Mermaid.Default.Parse(source);

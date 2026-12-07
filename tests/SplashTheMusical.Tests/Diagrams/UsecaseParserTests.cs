@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Usecase;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -36,12 +35,12 @@ public class UsecaseParserTests
 		((UsecaseDirectionStatement)document.Statements[0]).Direction.Should().Be(UsecaseDirection.TB);
 		var customer = ((UsecaseActorStatement)document.Statements[1]).Actors.Single();
 		(customer.Id, customer.Label, customer.Stereotype).Should().Be(("Customer", new UsecaseText("A customer"), "Person"));
-		customer.Metadata!.Select(p => (p.Key, p.Value, p.Flag)).Should().Equal(("type", "hollow", null), ("business", null, true));
-		customer.Classes.Should().Equal("ext");
+		customer.Metadata!.Select(p => (p.Key, p.Value, p.Flag)).Should().Equal([("type", "hollow", null), ("business", null, true)]);
+		customer.Classes.Should().Equal(["ext"]);
 		var boundary = (UsecaseBoundaryStatement)document.Statements[2];
 		(boundary.Boundary.Id, boundary.Boundary.Label, boundary.Boundary.Square).Should().Be(("shop", new UsecaseText("Online shop"), true));
 		boundary.Children.Cast<UsecaseNodeStatement>().Select(c => (c.Node.Id, c.Node.Label!.Text, c.Node.Square))
-			.Should().Equal(("Checkout", "Place order", false), ("Archive", "Archive order", true));
+			.Should().Equal([("Checkout", "Place order", false), ("Archive", "Archive order", true)]);
 		var json = (UsecaseJsonStatement)document.Statements[3];
 		(json.Id, json.Json).Should().Be(("Data", "{\"total\": 29.95}"));
 		((UsecaseNoteStatement)document.Statements[4]).Text.Should().Be(new UsecaseText("Validates the **cart**", Markdown: true));
@@ -50,9 +49,9 @@ public class UsecaseParserTests
 			.Should().Be(("starts", UsecaseRelationshipType.Association, UsecaseArrowType.SolidArrow, new UsecaseText("places"), 2, "Checkout"));
 		var include = ((UsecaseNodeStatement)document.Statements[6]).Relation!;
 		(include.Type, include.Target.Id, include.Target.Label).Should().Be((UsecaseRelationshipType.Include, (string?)null, new UsecaseText("Process payment")));
-		((UsecaseClassDefStatement)document.Statements[7]).Styles.Should().Equal("stroke:#333", "font-family:a,b");
-		((UsecaseClassStatement)document.Statements[8]).Targets.Should().Equal("Customer", "shop");
-		((UsecaseStyleStatement)document.Statements[9]).Styles.Should().Equal("fill:red");
+		((UsecaseClassDefStatement)document.Statements[7]).Styles.Should().Equal(["stroke:#333", "font-family:a,b"]);
+		((UsecaseClassStatement)document.Statements[8]).Targets.Should().Equal(["Customer", "shop"]);
+		((UsecaseStyleStatement)document.Statements[9]).Styles.Should().Equal(["fill:red"]);
 		((UsecaseMetadataStatement)document.Statements[10]).Id.Should().Be("starts");
 	}
 
@@ -72,12 +71,12 @@ public class UsecaseParserTests
 			"""))!;
 
 		db.Direction.Should().Be("LR");
-		db.Actors.Select(a => (a.Id, a.Type)).Should().Equal(("A", "normal"));
-		db.UseCases.Select(u => (u.Id, u.ParentId)).Should().Equal(("B", null), ("C", "Order_system"), ("Order_system_2", null));
-		db.Boundaries.Single().Members.Should().Equal("C");
+		db.Actors.Select(a => (a.Id, a.Type)).Should().Equal([("A", "normal")]);
+		db.UseCases.Select(u => (u.Id, u.ParentId)).Should().Equal([("B", null), ("C", "Order_system"), ("Order_system_2", null)]);
+		db.Boundaries.Single().Members.Should().Equal(["C"]);
 		db.Relationships.Select(r => (r.Id, r.Arrow, r.Label?.Text, r.Minlen))
-			.Should().Equal(("edge-0", UsecaseArrowType.SolidArrow, null, 1), ("edge-1", UsecaseArrowType.CircleArrow, "x", 1), ("edge-2", UsecaseArrowType.BackArrow, "l", 2));
-		db.JsonNodes.Single().Rows.Should().Equal(new UsecaseJson.Row("a.z", "1000"), new UsecaseJson.Row("b", "{}"));
+			.Should().Equal([("edge-0", UsecaseArrowType.SolidArrow, null, 1), ("edge-1", UsecaseArrowType.CircleArrow, "x", 1), ("edge-2", UsecaseArrowType.BackArrow, "l", 2)]);
+		db.JsonNodes.Single().Rows.Should().Equal([new UsecaseJson.Row("a.z", "1000"), new UsecaseJson.Row("b", "{}")]);
 	}
 
 	[Test]

@@ -34,14 +34,14 @@ public class StmSvgsTests
 
 			var result = StmSvgs.Write(corpus, new PieOnly(), folder);
 
-			Verify(() => result.Written == 1);
-			Verify(() => string.Join(",", result.AcceptedWithoutSvg) == "gantt/a");
-			Verify(() => string.Join(",", result.NotDrawn) == "radar/a");
-			Verify(!(File.Exists(Path.Combine(folder, "radar", "a.svg"))));
-			Verify(() => File.ReadAllText(Path.Combine(folder, "pie", "a.svg")) == "<svg/>");
-			Verify(!(File.Exists(Path.Combine(folder, "xychart", "a.svg"))));
-			Verify(!(File.Exists(Path.Combine(folder, "gantt", "a.svg"))));
-			Verify(!(Directory.Exists(Path.Combine(folder, "old"))));
+			result.Written.Should().Be(1);
+			string.Join(",", result.AcceptedWithoutSvg).Should().Be("gantt/a");
+			string.Join(",", result.NotDrawn).Should().Be("radar/a");
+			File.Exists(Path.Combine(folder, "radar", "a.svg")).Should().BeFalse();
+			File.ReadAllText(Path.Combine(folder, "pie", "a.svg")).Should().Be("<svg/>");
+			File.Exists(Path.Combine(folder, "xychart", "a.svg")).Should().BeFalse();
+			File.Exists(Path.Combine(folder, "gantt", "a.svg")).Should().BeFalse();
+			Directory.Exists(Path.Combine(folder, "old")).Should().BeFalse();
 		}
 		finally
 		{
@@ -63,8 +63,8 @@ public class StmSvgsTests
 
 		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmFactsProvider(), folder);
 
-		Verify(() => result.Written > 0);
-		Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
+		result.Written.Should().BeGreaterThan(0);
+		result.AcceptedWithoutSvg.Should().BeEmpty($"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
 	}
 
 	/// <summary>
@@ -81,8 +81,8 @@ public class StmSvgsTests
 
 		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.AttributeOutput(), folder);
 
-		Verify(() => result.Written > 0);
-		Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
+		result.Written.Should().BeGreaterThan(0);
+		result.AcceptedWithoutSvg.Should().BeEmpty($"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
 	}
 
 	/// <summary>
@@ -102,8 +102,8 @@ public class StmSvgsTests
 
 			var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.Drawing(output, compact: true), folder);
 
-			Verify(() => result.Written > 0);
-			Verify(!result.AcceptedWithoutSvg.Any(), $"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
+			result.Written.Should().BeGreaterThan(0);
+			result.AcceptedWithoutSvg.Should().BeEmpty($"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
 		}
 	}
 }

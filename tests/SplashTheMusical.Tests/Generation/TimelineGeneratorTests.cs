@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Timeline;
 
@@ -28,7 +27,7 @@ public class TimelineGeneratorTests
 			"period before sections", "section", "period in section", "no events", "events", "period space", "event space before",
 			"event space after", "entity code", "line break tag",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Visit(TimelineDocument document, HashSet<string> seen)

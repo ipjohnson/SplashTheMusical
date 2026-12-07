@@ -47,8 +47,8 @@ public class AppliedConfigTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => checkedCases >= 3258);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		checkedCases.Should().BeGreaterThanOrEqualTo(3258);
 	}
 
 	[Test]
@@ -91,8 +91,8 @@ public class AppliedConfigTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => checkedCases >= 3249);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		checkedCases.Should().BeGreaterThanOrEqualTo(3249);
 	}
 
 	[Test]
@@ -123,8 +123,8 @@ public class AppliedConfigTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join(", ", problems)}");
-		Verify(() => themes.Count == 11);
+		problems.Should().BeEmpty($"{string.Join(", ", problems)}");
+		themes.Should().HaveCount(11);
 	}
 
 	/// <summary>

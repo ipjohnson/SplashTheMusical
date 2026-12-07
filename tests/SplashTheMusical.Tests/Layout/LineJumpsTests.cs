@@ -14,32 +14,34 @@ public class LineJumpsTests
 	public void TheHorizontalSegmentJumpsTheVerticalOne()
 	{
 		var crossings = LineJumps.FindEdgeIntersections([Vertical(), Horizontal()]);
-		Verify(() => crossings.Count == 1);
-		Verify(() => crossings[0].JumpEdgeId == "h" && crossings[0].OtherEdgeId == "v" && crossings[0].T == 0.5);
+		crossings.Should().HaveCount(1);
+		crossings[0].JumpEdgeId.Should().Be("h");
+		crossings[0].OtherEdgeId.Should().Be("v");
+		crossings[0].T.Should().Be(0.5);
 	}
 
 	[Test]
 	public void AnArcHopsTheCrossingInTheSegmentsDirection()
 	{
 		var paths = LineJumps.Apply([Horizontal(), Vertical()], 6, gap: false);
-		Verify(() => paths.Count == 1);
-		Verify(() => paths["h"] == "M0,50 L44,50 A6,6 0 0 1 56,50 L100,50");
+		paths.Count.Should().Be(1);
+		paths["h"].Should().Be("M0,50 L44,50 A6,6 0 0 1 56,50 L100,50");
 	}
 
 	[Test]
 	public void AGapBreaksTheLine() =>
-		Verify(() => LineJumps.Apply([Horizontal(), Vertical()], 6, gap: true)["h"] == "M0,50 L44,50 M56,50 L100,50");
+		LineJumps.Apply([Horizontal(), Vertical()], 6, gap: true)["h"].Should().Be("M0,50 L44,50 M56,50 L100,50");
 
 	[Test]
 	public void TheEndMarkerPullsTheEndBack() =>
-		Verify(() => LineJumps.Apply([Horizontal(end: "arrow_point"), Vertical()], 6, gap: false)["h"] == "M0,50 L44,50 A6,6 0 0 1 56,50 L96,50");
+		LineJumps.Apply([Horizontal(end: "arrow_point"), Vertical()], 6, gap: false)["h"].Should().Be("M0,50 L44,50 A6,6 0 0 1 56,50 L96,50");
 
 	[Test]
 	public void AHopTooCloseToTheEndIsDropped()
 	{
 		// 4 from the end leaves room for a hop of 2, under 0.6 of the radius.
 		var paths = LineJumps.Apply([Horizontal(), Vertical(96)], 6, gap: false);
-		Verify(() => paths["h"] == "M0,50 L100,50");
+		paths["h"].Should().Be("M0,50 L100,50");
 	}
 
 	[Test]
@@ -47,7 +49,7 @@ public class LineJumpsTests
 	{
 		LineJumps.Edge bend = new("b", [new(0, 80), new(40, 80), new(40, 120)], "rounded", null, null);
 		LineJumps.Edge line = new("c", [new(38, 60), new(38, 140)], "linear", null, null);
-		Verify(!LineJumps.FindEdgeIntersections([bend, line]).Any());
+		LineJumps.FindEdgeIntersections([bend, line]).Should().BeEmpty();
 	}
 
 	[Test]
@@ -55,15 +57,17 @@ public class LineJumpsTests
 	{
 		LineJumps.Edge bend = new("b", [new(0, 50), new(100, 50), new(100, 150)], "rounded", null, null);
 		var paths = LineJumps.Apply([Vertical(), bend], 6, gap: false);
-		Verify(() => paths["b"] == "M0,50 L44,50 A6,6 0 0 1 56,50 L92.929,50 Q100,50 100,57.071 L100,150");
+		paths["b"].Should().Be("M0,50 L44,50 A6,6 0 0 1 56,50 L92.929,50 Q100,50 100,57.071 L100,150");
 	}
 
 	[Test]
 	public void AnEndpointMeetingIsNoCrossingAndASmoothCurveIsLeftAlone()
 	{
 		LineJumps.Edge touching = new("t", [new(50, 50), new(50, 100)], "linear", null, null);
-		Verify(!LineJumps.FindEdgeIntersections([Horizontal(), touching]).Any());
-		Verify(!LineJumps.Apply([Horizontal("basis"), Vertical()], 6, gap: false).Any());
-		Verify(LineJumps.CurveSupportsLineHops(null) && LineJumps.CurveSupportsLineHops("stepAfter") && !LineJumps.CurveSupportsLineHops("monotoneX"));
+		LineJumps.FindEdgeIntersections([Horizontal(), touching]).Should().BeEmpty();
+		LineJumps.Apply([Horizontal("basis"), Vertical()], 6, gap: false).Should().BeEmpty();
+		LineJumps.CurveSupportsLineHops(null).Should().BeTrue();
+		LineJumps.CurveSupportsLineHops("stepAfter").Should().BeTrue();
+		LineJumps.CurveSupportsLineHops("monotoneX").Should().BeFalse();
 	}
 }

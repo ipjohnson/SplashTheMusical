@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 
 namespace SplashTheMusical.Tests.Generation;
@@ -65,6 +64,6 @@ public class PieGeneratorTests
 			"showData", "no title", "empty title", "title", "accTitle", "accDescr", "accDescr block", "no sections", "sections",
 			"repeated label", "empty label", "label", "escaped label", "zero", "exponent", "decimal", "whole",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 }

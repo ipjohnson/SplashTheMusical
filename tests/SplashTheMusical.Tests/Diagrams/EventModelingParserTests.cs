@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.EventModeling;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -36,7 +35,7 @@ public class EventModelingParserTests
 	[Arguments("eventmodeling\ndata D {\n}\nfoo\n}\n")]
 	[Arguments("eventmodeling\nentity A.b\nentity A.b")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("eventmodeling\ntitle Hello world\ntf 01 ui A")]
@@ -61,30 +60,30 @@ public class EventModelingParserTests
 	[Arguments("eventmodeling\ntf 01 ui A\ntf 01 cmd B")]
 	[Arguments("eventmodeling\n        tf 01 ui UI\n        %% This comment occupies a source line.\n        rf 01 evt Event")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void ReadsTheStatementsAsWritten()
 	{
 		var document = Parse("eventmodeling\n  entity Cart . Item\n  tf 01 ui CartUI\n  rf 02 command AddItem ->> 01 ->> 09 [[D]] `json` { a: #35; }\n  data D `md` {\n  x\n}\n  note 02 {\n#quot;\n}\n  gwt 02\n    given evt A evt B\n    then cmd C\n");
 
-		document.Entities.Should().Equal("Cart.Item");
+		document.Entities.Should().Equal(["Cart.Item"]);
 		document.Frames.Select(f => (f.Kind, f.Name, f.EntityType, f.EntityIdentifier, string.Join('|', f.SourceFrames), f.DataReference, f.DataType, f.DataInline)).Should().Equal(
-			(EventModelingFrameKind.TimeFrame, "01", EventModelingEntityType.Ui, "CartUI", "", (string?)null, (EventModelingDataType?)null, (string?)null),
-			(EventModelingFrameKind.ResetFrame, "02", EventModelingEntityType.Command, "AddItem", "01|09", "D", EventModelingDataType.Json, "{ a: #35; }"));
-		document.Data.Select(d => (d.Name, d.DataType, d.Block)).Should().Equal(("D", (EventModelingDataType?)EventModelingDataType.Md, "{\n  x\n}"));
-		document.Notes.Select(n => (n.Frame, n.DataType, n.Block)).Should().Equal(("02", (EventModelingDataType?)null, "{\n#quot;\n}"));
-		var gwt = document.Gwts.Should().ContainSingle().Subject;
-		Verify(() => gwt.Frame == "02");
-		gwt.Given.Select(s => (s.EntityType, s.Entity)).Should().Equal((EventModelingEntityType.Evt, "A"), (EventModelingEntityType.Evt, "B"));
+			[(EventModelingFrameKind.TimeFrame, "01", EventModelingEntityType.Ui, "CartUI", "", (string?)null, (EventModelingDataType?)null, (string?)null),
+			(EventModelingFrameKind.ResetFrame, "02", EventModelingEntityType.Command, "AddItem", "01|09", "D", EventModelingDataType.Json, "{ a: #35; }")]);
+		document.Data.Select(d => (d.Name, d.DataType, d.Block)).Should().Equal([("D", (EventModelingDataType?)EventModelingDataType.Md, "{\n  x\n}")]);
+		document.Notes.Select(n => (n.Frame, n.DataType, n.Block)).Should().Equal([("02", (EventModelingDataType?)null, "{\n#quot;\n}")]);
+		var gwt = document.Gwts.Should().ContainSingle().Which;
+		gwt.Frame.Should().Be("02");
+		gwt.Given.Select(s => (s.EntityType, s.Entity)).Should().Equal([(EventModelingEntityType.Evt, "A"), (EventModelingEntityType.Evt, "B")]);
 		gwt.When.Should().BeEmpty();
-		gwt.Then.Select(s => (s.EntityType, s.Entity)).Should().Equal((EventModelingEntityType.Cmd, "C"));
+		gwt.Then.Select(s => (s.EntityType, s.Entity)).Should().Equal([(EventModelingEntityType.Cmd, "C")]);
 	}
 
 	[Test]
 	public void ReportsADuplicateFrameAsTheDbDoes()
 	{
-		Verify(!Mermaid.Default.TryParse("eventmodeling\ntf 01 ui A\ntf 02 cmd B\nrf 01 evt C", out _, out var diagnostics));
+		Mermaid.Default.TryParse("eventmodeling\ntf 01 ui A\ntf 02 cmd B\nrf 01 evt C", out _, out var diagnostics).Should().BeFalse();
 
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Duplicate event modeling frame ID \"01\" on line 4");
 	}
@@ -92,7 +91,7 @@ public class EventModelingParserTests
 	[Test]
 	public void ReportsAParseErrorWithItsPlace()
 	{
-		Verify(!Mermaid.Default.TryParse("eventmodeling\ntitle a", out _, out var diagnostics));
+		Mermaid.Default.TryParse("eventmodeling\ntitle a", out _, out var diagnostics).Should().BeFalse();
 
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Parsing failed:  Parse error on line 2, column 1: Expecting end of file but found `title`.");
 	}
@@ -109,7 +108,7 @@ public class EventModelingParserTests
 	[Arguments("eventmodeling\ntf 01 ui A [[D]]\ndata D {\n a\n\n b\n}", false)]
 	public void RefusesToDrawTheDataTextMermaidJsCannotMeasure(string source, bool refused)
 	{
-		var render = () => Mermaid.Default.RenderSvg(source);
+		Action render = () => Mermaid.Default.RenderSvg(source);
 
 		if (refused)
 		{
@@ -128,9 +127,9 @@ public class EventModelingParserTests
 
 		var state = EventModelingState.Of(document);
 
-		state.Lanes.Select(l => (l.Index, l.Label)).Should().Equal((0, "UI/Automation"), (100, "Command/Read Model"), (101, "C/RM: Cart"), (200, "Events"), (201, "Stream: Cart"), (202, "Stream: Cart"));
-		state.BoxLanes.Should().Equal(0, 101, 201, 202, 100, 0, 200);
-		state.Relations.Select(r => (r.Source, r.Target)).Should().Equal((0, 1), (1, 2), (2, 3), (0, 5), (4, 5), (5, 6));
+		state.Lanes.Select(l => (l.Index, l.Label)).Should().Equal([(0, "UI/Automation"), (100, "Command/Read Model"), (101, "C/RM: Cart"), (200, "Events"), (201, "Stream: Cart"), (202, "Stream: Cart")]);
+		state.BoxLanes.Should().Equal([0, 101, 201, 202, 100, 0, 200]);
+		state.Relations.Select(r => (r.Source, r.Target)).Should().Equal([(0, 1), (1, 2), (2, 3), (0, 5), (4, 5), (5, 6)]);
 	}
 
 	private static EventModelingDocument Parse(string source) => (EventModelingDocument)Mermaid.Default.Parse(source);

@@ -67,8 +67,8 @@ public class LookOptionsTests
 			problems.AddRange(nodes.Where(node => FlowchartLabelSeparation.Overlap(labels[i].Box, node.Box)).Select(node => $"{labels[i].Name} overlaps node {node.Name}"));
 		}
 
-		Verify(() => labels.Count > 0, name);
-		Verify(!problems.Any(), $"{name}:\n{string.Join('\n', problems)}");
+		labels.Count.Should().BeGreaterThan(0, name);
+		problems.Should().BeEmpty($"{name}:\n{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -82,8 +82,8 @@ public class LookOptionsTests
 			.Where(pair => pair.First.Box != pair.Second.Box && Distance(pair.Second.Box, pair.Second.Path) > FlowchartLabelSeparation.Beside + 0.01)
 			.Select(pair => $"{pair.Second.Name} is {Distance(pair.Second.Box, pair.Second.Path)} from its edge");
 
-		Verify(() => before.Count == after.Count);
-		Verify(!far.Any(), $"{name}:\n{string.Join('\n', far)}");
+		before.Should().HaveCount(after.Count);
+		far.Should().BeEmpty($"{name}:\n{string.Join('\n', far)}");
 	}
 
 	[Test]
@@ -97,7 +97,7 @@ public class LookOptionsTests
 		var outside = labels.Where(label => label.Box.MinX < view.X || label.Box.MinY < view.Y || label.Box.MaxX > view.X + view.Width || label.Box.MaxY > view.Y + view.Height)
 			.Select(label => label.Name);
 
-		Verify(!outside.Any(), $"{name}: {string.Join(", ", outside)}");
+		outside.Should().BeEmpty($"{name}: {string.Join(", ", outside)}");
 	}
 
 	[Test]
@@ -107,7 +107,7 @@ public class LookOptionsTests
 		var loop = labels.Single(label => label.Name == "Running --> Running");
 		var post = labels.First(label => label.Name == "Running --> Disposing");
 
-		Verify(() => FlowchartLabelSeparation.Overlap(loop.Box, post.Box));
+		FlowchartLabelSeparation.Overlap(loop.Box, post.Box).Should().BeTrue();
 	}
 
 	[Test]
@@ -119,7 +119,8 @@ public class LookOptionsTests
 		var moved = before.Zip(after).Where(pair => pair.First.Box != pair.Second.Box).Select(pair => pair.First.Name).ToList();
 
 		// The loop's label and the POST label overlap. Moving the POST label can push the other Running --> Disposing label.
-		Verify(moved.Count > 0 && moved.All(name => name.StartsWith("Running -->", StringComparison.Ordinal)), $"moved: {string.Join(", ", moved)}");
+		moved.Count.Should().BeGreaterThan(0, $"moved: {string.Join(", ", moved)}");
+		moved.All(name => name.StartsWith("Running -->", StringComparison.Ordinal)).Should().BeTrue($"moved: {string.Join(", ", moved)}");
 	}
 
 	[Test]
@@ -131,10 +132,10 @@ public class LookOptionsTests
 		var (labels, nodes) = Collect(Root(layout));
 		var view = layout.ViewBox!.Value;
 
-		Verify(() => labels.Count == 2);
-		Verify(() => !FlowchartLabelSeparation.Overlap(labels[0].Box, labels[1].Box));
-		Verify(!labels.Any(label => nodes.Any(node => FlowchartLabelSeparation.Overlap(label.Box, node.Box))));
-		Verify(labels.All(label => label.Box.MinY >= view.Y && label.Box.MaxY <= view.Y + view.Height));
+		labels.Should().HaveCount(2);
+		FlowchartLabelSeparation.Overlap(labels[0].Box, labels[1].Box).Should().BeFalse();
+		labels.Any(label => nodes.Any(node => FlowchartLabelSeparation.Overlap(label.Box, node.Box))).Should().BeFalse();
+		labels.All(label => label.Box.MinY >= view.Y && label.Box.MaxY <= view.Y + view.Height).Should().BeTrue();
 	}
 
 	[Test]
@@ -144,7 +145,7 @@ public class LookOptionsTests
 
 		foreach (var (_, source) in LookCases.All)
 		{
-			Verify(() => mermaid.RenderSvg(source) == new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]).RenderSvg(source));
+			mermaid.RenderSvg(source).Should().Be(new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]).RenderSvg(source));
 		}
 	}
 
@@ -164,13 +165,14 @@ public class LookOptionsTests
 		{
 			var labels = Labels(svg);
 
-			Verify(() => labels.Count > 0, svg);
+			labels.Count.Should().BeGreaterThan(0, svg);
 			foreach (var label in labels)
 			{
-				Verify(() => Count(label, "<path class=\"labelBkg\" d=\"M0,0H") == 1, label);
-				Verify(() => label.Contains("fill=\"" + fill + "\"", StringComparison.Ordinal), label);
-				Verify(() => label.IndexOf("labelBkg", StringComparison.Ordinal) < label.IndexOf("<text", StringComparison.Ordinal), label);
-				Verify(() => !label.Contains("<rect", StringComparison.Ordinal) && !label.Contains("opacity", StringComparison.Ordinal), label);
+				Count(label, "<path class=\"labelBkg\" d=\"M0,0H").Should().Be(1, label);
+				label.Should().Contain("fill=\"" + fill + "\"", label);
+				label.IndexOf("labelBkg", StringComparison.Ordinal).Should().BeLessThan(label.IndexOf("<text", StringComparison.Ordinal), label);
+				label.Should().NotContain("<rect", label);
+				label.Should().NotContain("opacity", label);
 			}
 		}
 	}
@@ -181,8 +183,8 @@ public class LookOptionsTests
 		var svg = SvgDocuments.Checked(Opaque.RenderSvg(LookCases.Class));
 		var terminals = Regex.Split(svg, "<g class=\"edgeTerminals\"").Skip(1).Select(part => part[..part.IndexOf("</text>", StringComparison.Ordinal)]).ToList();
 
-		Verify(() => terminals.Count == 2);
-		Verify(terminals.All(terminal => terminal.Contains("<path class=\"labelBkg\"", StringComparison.Ordinal)), $"{string.Join('\n', terminals)}");
+		terminals.Should().HaveCount(2);
+		terminals.All(terminal => terminal.Contains("<path class=\"labelBkg\"", StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', terminals)}");
 	}
 
 	[Test]
@@ -195,11 +197,12 @@ public class LookOptionsTests
 			var boxes = Regex.Count(relations, C4Box);
 
 			// Four lines: the three relations' labels and one technology.
-			Verify(texts.Count == 4 && boxes == 4, $"{texts.Count} texts and {boxes} boxes in {relations}");
-			Verify(() => relations.LastIndexOf("stroke-width=\"1\"", StringComparison.Ordinal) < relations.IndexOf("<text", StringComparison.Ordinal), relations);
+			texts.Should().HaveCount(4, $"{texts.Count} texts and {boxes} boxes in {relations}");
+			boxes.Should().Be(4, $"{texts.Count} texts and {boxes} boxes in {relations}");
+			relations.LastIndexOf("stroke-width=\"1\"", StringComparison.Ordinal).Should().BeLessThan(relations.IndexOf("<text", StringComparison.Ordinal), relations);
 		}
 
-		Verify(() => Regex.Count(Mermaid.Default.RenderSvg(LookCases.C4), C4Box) == 0);
+		Regex.Count(Mermaid.Default.RenderSvg(LookCases.C4), C4Box).Should().Be(0);
 	}
 
 	// A box behind a line of C4 text, in the theme's edgeLabelBackground over its background.
@@ -211,8 +214,8 @@ public class LookOptionsTests
 		var svg = SvgDocuments.Checked(Opaque.RenderSvg(LookCases.Block));
 		var mermaidJs = Mermaid.Default.RenderSvg(LookCases.Block);
 
-		Verify(() => svg.LastIndexOf("<path d=\"M", StringComparison.Ordinal) < svg.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
-		Verify(() => mermaidJs.LastIndexOf("<path d=\"M", StringComparison.Ordinal) > mermaidJs.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
+		svg.LastIndexOf("<path d=\"M", StringComparison.Ordinal).Should().BeLessThan(svg.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
+		mermaidJs.LastIndexOf("<path d=\"M", StringComparison.Ordinal).Should().BeGreaterThan(mermaidJs.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
 	}
 
 	[Test]
@@ -222,7 +225,7 @@ public class LookOptionsTests
 
 		foreach (var (_, source) in LookCases.All)
 		{
-			Verify(() => mermaid.RenderSvg(source) == Mermaid.Default.RenderSvg(source));
+			mermaid.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(source));
 		}
 	}
 

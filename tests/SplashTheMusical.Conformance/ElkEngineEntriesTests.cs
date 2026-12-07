@@ -34,7 +34,7 @@ public class ElkEngineEntriesTests
 	public void CycleBreakingReachesStepFoursTarget()
 	{
 		var scored = Scored("S1");
-		Verify(Share(scored) >= 0.98, $"{Share(scored):P1} of {scored.Count}\n{Failures(scored)}");
+		Share(scored).Should().BeGreaterThanOrEqualTo(0.98, $"{Share(scored):P1} of {scored.Count}\n{Failures(scored)}");
 	}
 
 	[Test]
@@ -45,7 +45,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = flat.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -57,7 +57,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = flat.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -69,7 +69,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = flat.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -84,8 +84,8 @@ public class ElkEngineEntriesTests
 		foreach (var (type, target) in targets)
 		{
 			var part = Scored("S5").Where(o => o.Type == type).ToList();
-			Verify(() => part.Any(o => o.Nested));
-			Verify(Share(part) >= target, $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			part.Any(o => o.Nested).Should().BeTrue();
+			Share(part).Should().BeGreaterThanOrEqualTo(target, $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -103,8 +103,8 @@ public class ElkEngineEntriesTests
 		foreach (var type in PlacementTypes)
 		{
 			var part = scored.Where(o => o.Type == type).ToList();
-			Verify(() => part.Count > 0);
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			part.Count.Should().BeGreaterThan(0);
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -115,8 +115,8 @@ public class ElkEngineEntriesTests
 		var failed = Scored("S5").Where(o => PlacementTypes.Contains(o.Type) && o.Passed == false).Select(o => o.Case).ToHashSet(StringComparer.Ordinal);
 		var unlisted = failed.Where(c => !listed.Contains(c)).Order(StringComparer.Ordinal).ToList();
 		var fixedCases = listed.Where(c => !failed.Contains(c)).Order(StringComparer.Ordinal).ToList();
-		Verify(!unlisted.Any(), $"not in {PlacementFile}:\n{string.Join('\n', unlisted)}");
-		Verify(!fixedCases.Any(), $"in {PlacementFile} but placed as ELK places them:\n{string.Join('\n', fixedCases)}");
+		unlisted.Should().BeEmpty($"not in {PlacementFile}:\n{string.Join('\n', unlisted)}");
+		fixedCases.Should().BeEmpty($"in {PlacementFile} but placed as ELK places them:\n{string.Join('\n', fixedCases)}");
 	}
 
 	[Test]
@@ -127,7 +127,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = flat.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -139,7 +139,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = flat.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -147,8 +147,8 @@ public class ElkEngineEntriesTests
 	public void SelfLoopsOfFlatGraphsReachStepEightsTarget()
 	{
 		var flat = Scored("S7").Where(o => !o.Nested).ToList();
-		Verify(() => flat.Count > 0);
-		Verify(Share(flat) >= 1.0, $"{Share(flat):P1} of {flat.Count}\n{Failures(flat)}");
+		flat.Count.Should().BeGreaterThan(0);
+		Share(flat).Should().BeGreaterThanOrEqualTo(1.0, $"{Share(flat):P1} of {flat.Count}\n{Failures(flat)}");
 	}
 
 	[Test]
@@ -159,7 +159,7 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = scored.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -177,8 +177,8 @@ public class ElkEngineEntriesTests
 		foreach (var (stage, type, share) in targets)
 		{
 			var part = Scored(stage).Where(o => o.Nested && o.Type == type).ToList();
-			Verify(() => part.Count > 0);
-			Verify(Share(part) >= share, $"{stage} {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			part.Count.Should().BeGreaterThan(0);
+			Share(part).Should().BeGreaterThanOrEqualTo(share, $"{stage} {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -186,13 +186,13 @@ public class ElkEngineEntriesTests
 	public void GraphsWithASeparateContainerReachStepTensTargets()
 	{
 		var scored = Scored(ElkEngineEntries.Separate).Where(o => FiveTypes.Contains(o.Type)).ToList();
-		Verify(() => scored.Count > 0);
-		Verify(Share(scored) >= 0.80, $"{Share(scored):P1} of {scored.Count}\n{Failures(scored)}");
+		scored.Count.Should().BeGreaterThan(0);
+		Share(scored).Should().BeGreaterThanOrEqualTo(0.80, $"{Share(scored):P1} of {scored.Count}\n{Failures(scored)}");
 		foreach (var type in (string[])["flowchart", "state"])
 		{
 			var part = Scored("S9").Where(o => o.Nested && o.Type == type).ToList();
-			Verify(() => part.Count > 0);
-			Verify(Share(part) >= 0.90, $"S9 {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			part.Count.Should().BeGreaterThan(0);
+			Share(part).Should().BeGreaterThanOrEqualTo(0.90, $"S9 {type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 	}
 
@@ -204,11 +204,11 @@ public class ElkEngineEntriesTests
 		foreach (var type in FiveTypes)
 		{
 			var part = scored.Where(o => o.Type == type).ToList();
-			Verify(() => part.Count > 0);
-			Verify(Share(part) >= targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
+			part.Count.Should().BeGreaterThan(0);
+			Share(part).Should().BeGreaterThanOrEqualTo(targets[type], $"{type}: {Share(part):P1} of {part.Count}\n{Failures(part)}");
 		}
 
-		Verify(Share(scored) >= 0.85, $"{Share(scored):P1} of {scored.Count}");
+		Share(scored).Should().BeGreaterThanOrEqualTo(0.85, $"{Share(scored):P1} of {scored.Count}");
 	}
 
 	private static string DifferencesPath =>
@@ -233,27 +233,27 @@ public class ElkEngineEntriesTests
 			.ToList();
 		var shares = string.Join('\n', scores.GroupBy(c => c.Type).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
 			$"{g.Key}: layers {g.Count(c => c.Score.SameLayers)} of {g.Count()}, bends {g.Count(c => c.Score.SameBends)} of {g.Count()}"));
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}\n{shares}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}\n{shares}");
 	}
 
 	[Test]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");
-		Verify(() => scored.Count > 0);
-		Verify(Share(scored) >= 0.98, $"{Share(scored):P1}\n{Failures(scored)}");
+		scored.Count.Should().BeGreaterThan(0);
+		Share(scored).Should().BeGreaterThanOrEqualTo(0.98, $"{Share(scored):P1}\n{Failures(scored)}");
 	}
 
 	[Test]
 	public void GraphsWithoutEdgesReachStepThreesTarget()
 	{
 		var scored = Scored(ElkStageComparer.WholeEngine);
-		Verify(() => scored.Count > 0);
-		Verify(Share(scored) >= 0.95, $"{Share(scored):P1}\n{Failures(scored)}");
+		scored.Count.Should().BeGreaterThan(0);
+		Share(scored).Should().BeGreaterThanOrEqualTo(0.95, $"{Share(scored):P1}\n{Failures(scored)}");
 		foreach (var type in FiveTypes)
 		{
 			var part = scored.Where(o => o.Type == type).ToList();
-			Verify(Share(part) >= 0.90, $"{type}: {Share(part):P1}\n{Failures(part)}");
+			Share(part).Should().BeGreaterThanOrEqualTo(0.90, $"{type}: {Share(part):P1}\n{Failures(part)}");
 		}
 	}
 }

@@ -15,7 +15,7 @@ public class ComparerTests
 	{
 		var results = CorpusComparison.Run(CorpusCheck.CorpusRoot, new StubFactsProvider());
 
-		Verify(() => results.Count == CorpusCheck.Cases(CorpusCheck.CorpusRoot).Count);
+		results.Should().HaveCount(CorpusCheck.Cases(CorpusCheck.CorpusRoot).Count);
 		var wrong = new List<string>();
 		foreach (var result in results)
 		{
@@ -29,9 +29,9 @@ public class ComparerTests
 			}
 		}
 
-		Verify(wrong.Count == 0, $"{string.Join('\n', wrong)}");
-		Verify(() => results.Any(r => r[Level.L0].Outcome == Outcome.Pass));
-		Verify(() => results.Any(r => r[Level.L0].Outcome == Outcome.Fail));
+		wrong.Should().BeEmpty($"{string.Join('\n', wrong)}");
+		results.Any(r => r[Level.L0].Outcome == Outcome.Pass).Should().BeTrue();
+		results.Any(r => r[Level.L0].Outcome == Outcome.Fail).Should().BeTrue();
 	}
 
 	[Test]
@@ -48,7 +48,7 @@ public class ComparerTests
 			}
 		}
 
-		Verify(wrong.Count == 0, $"{string.Join('\n', wrong)}");
+		wrong.Should().BeEmpty($"{string.Join('\n', wrong)}");
 	}
 
 	[Test]
@@ -62,8 +62,8 @@ public class ComparerTests
 
 		var result = Comparer.Compare("flowchart/docs-flowchart-001", Oracle, actual);
 
-		Verify(() => result.Type == "flowchart");
-		Verify(() => result[Level.L0].Outcome == Outcome.Pass);
+		result.Type.Should().Be("flowchart");
+		result[Level.L0].Outcome.Should().Be(Outcome.Pass);
 		LineAssert.Equal(
 			result[Level.L1].Differences.Select(d => d.ToString()),
 			"L1 + edge\tA\tB\tnone\tarrow\tdotted",
@@ -83,10 +83,10 @@ public class ComparerTests
 		var result = Comparer.Compare("flowchart/x", Oracle, CaseFacts.Refused("no"));
 
 		LineAssert.Equal(result[Level.L0].Differences.Select(d => d.ToString()), "L0 + accept\tno", "L0 - accept\tyes");
-		Verify(() => result[Level.L1].Differences.Count() == 4);
-		Verify(() => result[Level.L1].Differences.All(d => d.Missing));
-		Verify(() => result[Level.L2].Differences.Count() == 5);
-		Verify(() => result[Level.L2].Differences.All(d => d.Missing));
+		result[Level.L1].Differences.Count().Should().Be(4);
+		result[Level.L1].Differences.All(d => d.Missing).Should().BeTrue();
+		result[Level.L2].Differences.Count().Should().Be(5);
+		result[Level.L2].Differences.All(d => d.Missing).Should().BeTrue();
 		LineAssert.Equal(result[Level.L3].Differences.Select(d => d.ToString()), "L3 - canvas\t0\t0\t64\t112");
 	}
 

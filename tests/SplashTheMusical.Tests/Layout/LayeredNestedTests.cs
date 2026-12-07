@@ -50,8 +50,8 @@ public class LayeredNestedTests
 			[Leaf("A"), Group("S", Leaf("X"), Leaf("Y")), Leaf("C"), Leaf("B")],
 			Edge("A", "X"), Edge("X", "Y"), Edge("Y", "B"), Edge("A", "C"), Edge("C", "B"));
 
-		Verify(() => Layers(graph, "root") == "A | S C | B");
-		Verify(() => Layers(graph, "S") == "X | Y");
+		Layers(graph, "root").Should().Be("A | S C | B");
+		Layers(graph, "S").Should().Be("X | Y");
 	}
 
 	[Test]
@@ -62,8 +62,8 @@ public class LayeredNestedTests
 			[Leaf("A"), Group("S", Leaf("X"), Leaf("Y"), Leaf("W"), Leaf("V")), Leaf("B")],
 			Edge("A", "X"), Edge("X", "Y"), Edge("Y", "W"), Edge("V", "B"));
 
-		Verify(() => graph.Nodes[graph.IndexOf("V")].Layer == 2);
-		Verify(() => graph.Nodes[graph.IndexOf("W")].Layer == 2);
+		graph.Nodes[graph.IndexOf("V")].Layer.Should().Be(2);
+		graph.Nodes[graph.IndexOf("W")].Layer.Should().Be(2);
 	}
 
 	[Test]
@@ -75,7 +75,10 @@ public class LayeredNestedTests
 			Edge("A", "X"), Edge("X", "Y"), Edge("Y", "W"), Edge("W", "B"), Edge("P", "Q"));
 
 		int Layer(string id) => graph.Nodes[graph.IndexOf(id)].Layer;
-		Verify(() => Layer("I") == 0 && Layer("P") == 0 && Layer("Q") == 1 && Layer("W") == 2);
+		Layer("I").Should().Be(0);
+		Layer("P").Should().Be(0);
+		Layer("Q").Should().Be(1);
+		Layer("W").Should().Be(2);
 	}
 
 	[Test]
@@ -87,7 +90,7 @@ public class LayeredNestedTests
 			[Group("Auth", Leaf("E")), Group("Backend", Leaf("C")), Group("Frontend", Leaf("A"), Leaf("B"))],
 			Edge("A", "B"), Edge("B", "C"), Edge("B", "E"));
 
-		Verify(() => Layers(graph, "root") == "Frontend | Backend Auth");
+		Layers(graph, "root").Should().Be("Frontend | Backend Auth");
 	}
 
 	[Test]
@@ -99,7 +102,7 @@ public class LayeredNestedTests
 			[Group("Outer", Group("Inner2", Leaf("B1")), Group("Inner1", Leaf("A1"))), Leaf("LB")],
 			Edge("LB", "Inner1"), Edge("LB", "Inner2"));
 
-		Verify(() => Layers(graph, "Outer") == "Inner2 Inner1");
+		Layers(graph, "Outer").Should().Be("Inner2 Inner1");
 	}
 
 	[Test]
@@ -113,11 +116,11 @@ public class LayeredNestedTests
 		Hierarchy.Sketch(graph, runs);
 
 		string Box(string id) => $"{graph.Nodes[graph.IndexOf(id)].X} {graph.Nodes[graph.IndexOf(id)].Y}";
-		Verify(() => Box("K1") == "24 24");
-		Verify(() => Box("K2") == "148 24");
-		Verify(() => Box("K3") == "24 148");
-		Verify(() => graph.Nodes[graph.IndexOf("S")].Width == 272);
-		Verify(() => graph.Nodes[graph.IndexOf("S")].Height == 272);
+		Box("K1").Should().Be("24 24");
+		Box("K2").Should().Be("148 24");
+		Box("K3").Should().Be("24 148");
+		graph.Nodes[graph.IndexOf("S")].Width.Should().Be(272);
+		graph.Nodes[graph.IndexOf("S")].Height.Should().Be(272);
 	}
 
 	[Test]
@@ -128,9 +131,9 @@ public class LayeredNestedTests
 		var options = Cluster with { Header = (24.921875, 19), MinimumSize = (232.921875, 0) };
 		var border = Hierarchy.Border(options, LayeredDirection.Down, 152, 45);
 
-		Verify(() => border.Y == 48);
-		Verify(() => border.Height == 117);
-		Verify(() => border.Width == 232.921875);
-		Verify(() => border.X == 24 + ((232.921875 - 200) / 2));
+		border.Y.Should().Be(48);
+		border.Height.Should().Be(117);
+		border.Width.Should().Be(232.921875);
+		border.X.Should().Be(24 + ((232.921875 - 200) / 2));
 	}
 }
