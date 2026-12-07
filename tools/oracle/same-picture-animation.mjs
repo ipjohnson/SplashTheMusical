@@ -7,7 +7,8 @@
 // AnimationSvgsTests writes the folder: a folder per case with stylesheet.svg, time-<ms>.svg, FrameAt at each sampled
 // time in milliseconds, the cycle's end among them, and step-<n>.svg, FrameAtStep(n). Each time is drawn without reduced
 // motion. Each step is drawn at the end the stylesheet output's metadata element gives it, without and with
-// prefers-reduced-motion: reduce. A frame fails on any of three scores:
+// prefers-reduced-motion: reduce. The print frame is drawn with the media type print and without a seek, and is held to
+// the last step's file. A frame fails on any of three scores:
 //
 // - whole: the structural similarity of the two rasters, as same-picture.mjs scores them, under 0.99.
 // - moved: the mean similarity of the windows where either raster differs from its own frame at the cycle's end, under
@@ -200,8 +201,16 @@ function dotDifference(browser, stm) {
 	return left.length ? `Chromium's dots ${format(browser)}, STM's ${format(stm)}` : undefined
 }
 
-const reducedMotion = (handle, on) =>
-	handle.page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }])
+// Sets the media type and prefers-reduced-motion in one call, because each Emulation.setEmulatedMedia replaces both.
+const sessions = new WeakMap()
+async function emulate(handle, { reduced = false, print = false } = {}) {
+	let session = sessions.get(handle.page)
+	if (!session) sessions.set(handle.page, session = await handle.page.createCDPSession())
+	await session.send('Emulation.setEmulatedMedia', {
+		media: print ? 'print' : '',
+		features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }],
+	})
+}
 
 const browserDots = '.stm-anim-dot'
 const stillDots = 'circle:not([class])'
@@ -226,7 +235,8 @@ const results = await pool(names, pages, async (name, handle) => {
 	if (!files.includes(endFile)) errors.push(`no ${endFile}, the frame at the cycle's end`)
 	if (errors.length) return { name, errors, frames: [] }
 
-	// Each frame: its name, the time it is sought to in milliseconds, whether motion is reduced, and STM's still.
+	// Each frame: its name, the time it is sought to in milliseconds, whether motion is reduced, whether the media type
+	// is print, and STM's still. The print frame is not sought, because the stylesheet's print rule picks its time.
 	const times = files.map(f => /^time-(\d+)\.svg$/.exec(f)).filter(m => m).map(m => Number(m[1])).sort((a, b) => a - b)
 	const frames = [
 		...times.map(ms => ({ frame: `time-${ms}`, ms, reduced: false, still: `time-${ms}.svg` })),
@@ -236,27 +246,28 @@ const results = await pool(names, pages, async (name, handle) => {
 			reduced,
 			still: `step-${n}.svg`,
 		}))),
+		{ frame: 'print', reduced: false, print: true, still: `step-${steps.length - 1}.svg` },
 	]
 	const { width, height } = await handle.stageOf(stylesheet)
-	await reducedMotion(handle, false)
+	await emulate(handle)
 	const browserEnd = await draw(handle, stylesheet, width, height, { ms: duration * 1000, dots: browserDots })
 	const stmEnd = await draw(handle, read(endFile), width, height, { dots: stillDots })
 	const scored = []
-	for (const { frame, ms, reduced, still } of frames) {
-		await reducedMotion(handle, reduced)
+	for (const { frame, ms, reduced, print, still } of frames) {
+		await emulate(handle, { reduced, print })
 		const browser = await draw(handle, stylesheet, width, height, { ms, dots: browserDots })
 		const reference = await draw(handle, read(still), width, height, { dots: stillDots })
+		await emulate(handle)
 		const whole = await handle.similarity(browser.png, reference.png)
 		const moved = await movedSimilarity(handle.page, browser.png, reference.png, browserEnd.png, stmEnd.png)
 		const dots = dotDifference(browser.dots, reference.dots)
 		const failed = whole < wholeFloor || moved < movedFloor || dots !== undefined
 		if (failed || wanted.size) {
-			const caption = `${frame} at ${ms} ms${reduced ? ', reduced motion' : ''}: whole ${whole.toFixed(4)}, moved ${moved.toFixed(4)}${dots ? `, ${dots}` : ''}`
+			const caption = `${frame}${ms === undefined ? '' : ` at ${ms} ms`}${reduced ? ', reduced motion' : ''}: whole ${whole.toFixed(4)}, moved ${moved.toFixed(4)}${dots ? `, ${dots}` : ''}`
 			await handle.sideBySide(path.join(outDir, name), frame, [['Chromium', browser.png], [still, reference.png]], width, height, caption)
 		}
 		scored.push({ frame, failed, whole, moved, dots })
 	}
-	await reducedMotion(handle, false)
 	return { name, errors, frames: scored }
 })
 await Promise.all(pages.map(p => p.browser.close()))

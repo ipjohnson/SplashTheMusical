@@ -559,7 +559,7 @@ public sealed partial class Mermaid : IMermaid
 			context.States = new StateDrawing(states, AnimationRoles.From(config.ThemeVariables, look.Look), _textMeasurer, FontFamily(config), all, animation);
 		}
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
-		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation?.Metadata, context.States is not null);
+		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, context.States is not null);
 		checkpoint.Check();
 		module.Render(document, layout, svg, context);
 		checkpoint.Check();
@@ -575,12 +575,18 @@ public sealed partial class Mermaid : IMermaid
 	/// <summary>
 	/// Writes the root <c>svg</c> start tag with its accessibility title and description, the stylesheet and the empty
 	/// <c>g</c> mermaid.js writes before the diagram. The stylesheet is the shared rules of <paramref name="styles"/>, then
-	/// <paramref name="own"/>. <paramref name="metadata"/> is the JSON of an animation's <c>metadata</c> element, which
-	/// follows the stylesheet. The module's render follows, then the root's end.
+	/// <paramref name="own"/>. With <paramref name="animation"/>, the description ends with its steps' labels, and its
+	/// <c>metadata</c> element follows the stylesheet. The module's render follows, then the root's end.
 	/// </summary>
 	/// <param name="states">Whether the render draws state overlays, whose <see cref="StateDrawing.Margin"/> the root grows by.</param>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, string? metadata = null, bool states = false)
+	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, AnimationStylesheet? animation = null, bool states = false)
 	{
+		var description = document.AccessibilityDescription;
+		if (animation?.Description(description) is { } story && (description is not null || story.Length > 0))
+		{
+			description = story;
+		}
+
 		var (top, right, bottom, left) = states ? StateDrawing.Margin : default;
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
@@ -602,19 +608,19 @@ public sealed partial class Mermaid : IMermaid
 			svg.WriteAttribute("aria-labelledby", "chart-title-" + id);
 		}
 
-		if (document.AccessibilityDescription is not null)
+		if (description is not null)
 		{
 			svg.WriteAttribute("aria-describedby", "chart-desc-" + id);
 		}
 
 		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
-		WriteTextElement(svg, "desc", "chart-desc-" + id, document.AccessibilityDescription);
+		WriteTextElement(svg, "desc", "chart-desc-" + id, description);
 		svg.WriteStyle(styles, own);
-		if (metadata is not null)
+		if (animation is not null)
 		{
 			svg.StartElement("metadata");
 			svg.WriteAttribute("class", AnimationStylesheet.MetadataClass);
-			svg.WriteText(metadata);
+			svg.WriteText(animation.Metadata);
 			svg.EndElement();
 		}
 

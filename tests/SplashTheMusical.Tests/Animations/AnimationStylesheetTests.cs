@@ -25,6 +25,25 @@ public class AnimationStylesheetTests
 		  A e1@--> B
 		""";
 
+	// A step with a blank label up to the mark at 1 s, and the step "Step 2" after it.
+	private const string Marked = """
+		---
+		config:
+		  layout: dagre
+		animation:
+		  duration: 4s
+		  tracks:
+		    - target: A
+		      opacity:
+		        - { at: 0s, value: 0 }
+		        - { at: 0.5s, value: 1 }
+		  marks:
+		    - { at: 1s, label: " " }
+		---
+		flowchart LR
+		  A e1@--> B
+		""";
+
 	private const string Still = """
 		---
 		config:
@@ -122,9 +141,86 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(Steps, new AnimationOptions { Autoplay = autoplay }));
 
-		Verify(style.EndsWith(
+		Verify(style.Contains(
 			"@media (prefers-reduced-motion: reduce){#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
 			StringComparison.Ordinal));
+	}
+
+	[Test]
+	[Arguments(true)]
+	[Arguments(false)]
+	public void APrintedPageShowsTheFrameAtTheLastStepsEnd(bool autoplay)
+	{
+		var style = Style(Render(Steps, new AnimationOptions { Autoplay = autoplay }));
+
+		Verify(style.EndsWith(
+			"@media print{#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
+			StringComparison.Ordinal));
+	}
+
+	/// <summary>A dash animates the edge's path inside its group, which does not carry the class <c>stm-anim</c>.</summary>
+	[Test]
+	public void ReducedMotionAndPrintAlsoPauseTheShapesAPaintTrackAnimates()
+	{
+		var style = Style(Render("---\nconfig:\n  layout: dagre\nanimation:\n  steps:\n    - flow: [e1]\n---\nflowchart LR\n  A e1@--> B\n"));
+
+		Verify(style.Contains("#login .stm-anim-0>[data-edge]{animation-name:", StringComparison.Ordinal), style);
+		Verify(style.Contains("@media (prefers-reduced-motion: reduce){#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", StringComparison.Ordinal), style);
+		Verify(style.Contains("@media print{#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", StringComparison.Ordinal), style);
+	}
+
+	[Test]
+	public void TheDescriptionHoldsTheStepLabelsInOrderAfterTheAuthorsDescription()
+	{
+		var root = Root(Render(Steps.Replace("flowchart LR\n", "flowchart LR\n  accDescr: A request from A to B\n", StringComparison.Ordinal)));
+		var desc = root.Elements().Single(e => e.Name.LocalName == "desc");
+
+		Verify(() => (string?)root.Attribute("aria-describedby") == "chart-desc-login" && (string?)desc.Attribute("id") == "chart-desc-login");
+		Verify(() => desc.Value == "A request from A to B\n1. A\n2. B", desc.Value);
+	}
+
+	[Test]
+	public void WithoutTheAuthorsDescriptionTheDescriptionIsTheSteps()
+	{
+		var svg = Render(AnimationBasicTests.Fixture("request-flow.mmd"));
+		var root = Root(svg);
+		var desc = root.Elements().Single(e => e.Name.LocalName == "desc");
+		var labels = Metadata(svg)["steps"]!.AsArray().Select((s, i) => $"{i + 1}. {s!["label"]!.GetValue<string>()}");
+
+		var expected = string.Join('\n', labels);
+
+		Verify(() => (string?)root.Attribute("aria-describedby") == "chart-desc-login");
+		Verify(() => desc.Value == expected, desc.Value);
+	}
+
+	[Test]
+	public void AStepWithABlankLabelHasNoLineInTheDescription()
+	{
+		var desc = Root(Render(Marked)).Elements().Single(e => e.Name.LocalName == "desc");
+
+		Verify(() => desc.Value == "2. Step 2", desc.Value);
+	}
+
+	[Test]
+	public void ADisabledAnimationLeavesTheDescriptionToTheAuthor()
+	{
+		var source = Steps.Replace("flowchart LR\n", "flowchart LR\n  accDescr: A request from A to B\n", StringComparison.Ordinal);
+		var desc = Root(Render(source, new AnimationOptions { Enabled = false })).Elements().Single(e => e.Name.LocalName == "desc");
+
+		Verify(() => desc.Value == "A request from A to B", desc.Value);
+	}
+
+	[Test]
+	[Arguments("request-flow")]
+	[Arguments("request-sequence")]
+	public void TheTravelDotsAndHighlightsAreHiddenFromTheAccessibilityTree(string name)
+	{
+		var marks = Root(Render(AnimationBasicTests.Fixture(name + ".mmd"))).Descendants()
+			.Where(e => ((string?)e.Attribute("class"))?.Split(' ') is { } classes && (classes.Contains("stm-anim-dot") || classes.Contains("stm-anim-trail")))
+			.ToList();
+
+		Verify(() => marks.Count > 0);
+		Verify(() => marks.TrueForAll(e => (string?)e.Attribute("aria-hidden") == "true"));
 	}
 
 	[Test]

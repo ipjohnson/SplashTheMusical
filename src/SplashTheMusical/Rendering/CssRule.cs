@@ -33,22 +33,35 @@ internal sealed class CssStyleRule : CssRule
 	public IReadOnlyList<CssDeclaration> Declarations { get; }
 }
 
-/// <summary>
-/// An <c>@media (prefers-reduced-motion: reduce)</c> rule of style rules, the one condition the writer writes, as
-/// <c>edgeStepAnimation.ts</c>'s <c>ensureReducedMotionStyle</c> gives it.
-/// </summary>
-internal sealed class CssReducedMotionRule : CssRule
+/// <summary>An <c>@media</c> rule of style rules. The writer writes the conditions of its two kinds and no other.</summary>
+internal abstract class CssMediaRule : CssRule
 {
-	/// <summary>The rule's prelude, as the writer writes it.</summary>
-	public const string Prelude = "@media (prefers-reduced-motion: reduce)";
-
-	public CssReducedMotionRule(params IReadOnlyList<CssStyleRule> rules)
+	private protected CssMediaRule(string prelude, IReadOnlyList<CssStyleRule> rules)
 	{
 		ArgumentNullException.ThrowIfNull(rules);
+		Prelude = prelude;
 		Rules = rules;
 	}
 
+	/// <summary>The rule's prelude, as the writer writes it.</summary>
+	public string Prelude { get; }
+
 	public IReadOnlyList<CssStyleRule> Rules { get; }
+}
+
+/// <summary>
+/// An <c>@media (prefers-reduced-motion: reduce)</c> rule, as <c>edgeStepAnimation.ts</c>'s
+/// <c>ensureReducedMotionStyle</c> gives it.
+/// </summary>
+internal sealed class CssReducedMotionRule(params IReadOnlyList<CssStyleRule> rules) : CssMediaRule(Condition, rules)
+{
+	public const string Condition = "@media (prefers-reduced-motion: reduce)";
+}
+
+/// <summary>An <c>@media print</c> rule.</summary>
+internal sealed class CssPrintRule(params IReadOnlyList<CssStyleRule> rules) : CssMediaRule(Condition, rules)
+{
+	public const string Condition = "@media print";
 }
 
 /// <summary>An <c>@keyframes</c> rule. mermaid's <c>compileCSS</c> leaves its name and frames unscoped.</summary>

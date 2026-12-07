@@ -664,7 +664,7 @@ public class SvgSanitizerTests
 	[Test]
 	public void Renderer_output_keeps_a_style_element_scoped_to_the_root()
 	{
-		var svg = """<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m .a&gt;*{fill:red;stroke:rgb(1, 2, 3)!important;}#m{filter:url(#m-drop-shadow);}@keyframes dash{from{stroke-dashoffset:0;}50.5%{opacity:0.5;}}@media (prefers-reduced-motion: reduce){#m .b,#m .c{display:none;}#m .d{opacity:0;}}</style></svg>""";
+		var svg = """<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m .a&gt;*{fill:red;stroke:rgb(1, 2, 3)!important;}#m{filter:url(#m-drop-shadow);}@keyframes dash{from{stroke-dashoffset:0;}50.5%{opacity:0.5;}}@media (prefers-reduced-motion: reduce){#m .b,#m .c{display:none;}#m .d{opacity:0;}}@media print{#m .b{animation-play-state:paused!important;}}</style></svg>""";
 		var result = SvgSanitizer.SanitizeRendererOutput(svg);
 
 		Verify(!result.HasViolations);
@@ -691,7 +691,8 @@ public class SvgSanitizerTests
 	[Arguments("@keyframes dash{-1%{opacity:0;}}")]
 	[Arguments("#m{font-family:\"a;b\";}")]
 	[Arguments("#m{fill:red;")]
-	[Arguments("@media print{#m .b{display:none;}}")]
+	[Arguments("@media print{.b{display:none;}}")]
+	[Arguments("@media print {#m .b{display:none;}}")]
 	[Arguments("@media (prefers-reduced-motion: reduce){.b{display:none;}}")]
 	[Arguments("@media (prefers-reduced-motion: reduce){#m .b{display:none;}")]
 	[Arguments("@media (prefers-reduced-motion: reduce){@keyframes x{from{opacity:0;}}}")]
