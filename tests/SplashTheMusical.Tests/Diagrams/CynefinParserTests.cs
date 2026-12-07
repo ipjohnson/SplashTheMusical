@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Cynefin;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -53,13 +52,13 @@ public class CynefinParserTests
 
 		document.DiagramTitle.Should().Be("x y");
 		document.Domains.Select(d => (d.Domain, string.Join('|', d.Items))).Should().Equal(
-			(CynefinDomain.Complex, "a|b\ncq\"d"),
+			[(CynefinDomain.Complex, "a|b\ncq\"d"),
 			(CynefinDomain.Clear, ""),
-			(CynefinDomain.Complex, "e"));
+			(CynefinDomain.Complex, "e")]);
 		document.Transitions.Select(t => (t.From, t.To, t.Label)).Should().Equal(
-			(CynefinDomain.Complex, CynefinDomain.Clear, "f"),
+			[(CynefinDomain.Complex, CynefinDomain.Clear, "f"),
 			(CynefinDomain.Clear, CynefinDomain.Clear, null),
-			(CynefinDomain.Chaotic, CynefinDomain.Confusion, ""));
+			(CynefinDomain.Chaotic, CynefinDomain.Confusion, "")]);
 	}
 
 	[Test]

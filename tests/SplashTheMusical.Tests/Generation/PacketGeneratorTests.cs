@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Packet;
 
@@ -74,7 +73,7 @@ public class PacketGeneratorTests
 			"no title", "empty title", "title", "accTitle", "accDescr", "accDescr block", "no blocks", "blocks", "bits", "range",
 			"bit", "wider than a row", "same label as the last", "empty label", "label", "escaped label",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 		refused.Should().Be(0);
 	}
 }

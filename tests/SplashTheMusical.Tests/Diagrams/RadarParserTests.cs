@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Radar;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -55,11 +54,11 @@ public class RadarParserTests
 	{
 		var document = Parse("radar-beta\n  axis s[\"Speed\"], p\n  curve a[\"A \\\"1\\\"\"]{1, 2.5}\n  curve b{\n    p: 4,\n    s 3\n  }\n");
 
-		document.Axes.Select(a => (a.Name, a.Label)).Should().Equal(("s", "Speed"), ("p", null));
-		document.Curves.Select(c => (c.Name, c.Label)).Should().Equal(("a", "A \"1\""), ("b", null));
-		document.Curves[0].Entries.Select(e => (e.Axis, e.Value)).Should().Equal((null, 1), (null, 2.5));
-		document.Curves[1].Entries.Select(e => (e.Axis, e.Value)).Should().Equal(("p", 4), ("s", 3));
-		RadarDb.Values(document, document.Curves[1]).Should().Equal(3, 4);
+		document.Axes.Select(a => (a.Name, a.Label)).Should().Equal([("s", "Speed"), ("p", null)]);
+		document.Curves.Select(c => (c.Name, c.Label)).Should().Equal([("a", "A \"1\""), ("b", null)]);
+		document.Curves[0].Entries.Select(e => (e.Axis, e.Value)).Should().Equal([(null, 1), (null, 2.5)]);
+		document.Curves[1].Entries.Select(e => (e.Axis, e.Value)).Should().Equal([("p", 4), ("s", 3)]);
+		RadarDb.Values(document, document.Curves[1]).Should().Equal([3, 4]);
 	}
 
 	[Test]
@@ -67,7 +66,7 @@ public class RadarParserTests
 	{
 		var document = Parse("radar-beta\naxis A\ncurve c{A 1}\n");
 
-		document.Axes[0].Name.Should().BeSameAs(document.Curves[0].Entries[0].Axis);
+		ReferenceEquals(document.Axes[0].Name, document.Curves[0].Entries[0].Axis).Should().BeTrue();
 	}
 
 	[Test]
@@ -78,7 +77,7 @@ public class RadarParserTests
 		document.DiagramTitle.Should().Be("b c");
 		document.Ticks.Should().Be(4);
 		document.Max.Should().Be(5);
-		document.Min.Should().BeNull();
+		document.Min.Should().NotHaveValue();
 		document.ShowLegend.Should().Be(false);
 		document.Graticule.Should().Be(RadarGraticule.Polygon);
 	}

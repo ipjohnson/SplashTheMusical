@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Mindmap;
@@ -89,7 +88,7 @@ public class MindmapRenderTests
 
 		layout.Root.Edges.Should().HaveCount(7);
 		layout.ViewBox.Should().NotBeNull();
-		layout.Height.Should().BeNull("useMaxWidth leaves the height to the browser");
+		layout.Height.Should().NotHaveValue("useMaxWidth leaves the height to the browser");
 	}
 
 	[Test]

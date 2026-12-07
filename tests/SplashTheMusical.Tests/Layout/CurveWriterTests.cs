@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Layout.Paths;
 

@@ -6,7 +6,6 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Swimlane;
 using SplashTheMusical.Layout.Swimlane;
 using SplashTheMusical.Tests.Rendering;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams.Swimlane;
 

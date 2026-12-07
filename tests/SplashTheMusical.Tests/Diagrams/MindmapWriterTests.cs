@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Mindmap;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -54,7 +53,7 @@ public class MindmapWriterTests
 
 		written.Should().Be("mindmap\n  root\n          deep\n      shallow\n        child\n");
 		var parsed = (MindmapDocument)Mermaid.Default.Parse(written);
-		parsed.Root!.Children.Select(c => c.Level).Should().Equal(8, 4);
+		parsed.Root!.Children.Select(c => c.Level).Should().Equal([8, 4]);
 		parsed.Root.Children[1].Children.Single().Level.Should().Be(6);
 	}
 
@@ -97,7 +96,7 @@ public class MindmapWriterTests
 	{
 		var document = new MindmapDocument { Root = new MindmapNode(label, MindmapShape.Rect) };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

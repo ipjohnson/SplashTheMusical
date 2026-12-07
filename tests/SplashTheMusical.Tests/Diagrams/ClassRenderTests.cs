@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Class;
@@ -51,7 +50,7 @@ public class ClassRenderTests
 	public void TheClassBoxIsAsLargeAsMermaidJsMakesIt()
 	{
 		// The node sizes of corpus/class/docs-classDiagram-002.dagre.txt: the name, an annotation, attributes and methods.
-		var nodes = Layout(Orders).DagreInputs.Should().ContainSingle().Subject.Nodes.ToDictionary(node => node.Id);
+		var nodes = Layout(Orders).DagreInputs.Should().ContainSingle().Which.Nodes.ToDictionary(node => node.Id);
 
 		foreach (var (id, width, height) in new[] { ("Customer", 140.3515625, 135.0), ("Order", 140.71875, 156.0), ("LineItem", 128.6796875, 114.0), ("Payment", 171.875, 141.0) })
 		{
@@ -64,7 +63,7 @@ public class ClassRenderTests
 	public void ANamespaceIsACompoundNodeThatHoldsItsClasses()
 	{
 		// The relation from User crosses Shop's border, so dagre lays out the whole diagram in one graph.
-		var graph = Layout(Namespaced).DagreInputs.Should().ContainSingle().Subject;
+		var graph = Layout(Namespaced).DagreInputs.Should().ContainSingle().Which;
 		var parents = graph.Nodes.ToDictionary(node => node.Id, node => node.Parent);
 
 		parents["Cart"].Should().Be("Shop");
@@ -80,7 +79,7 @@ public class ClassRenderTests
 		var inputs = Layout("classDiagram\n  namespace Shop {\n    class Cart\n  }\n").DagreInputs;
 
 		inputs.Should().HaveCount(2);
-		inputs[0].Nodes.Select(node => (node.Id, node.Parent)).Should().Equal(("Cart", "Shop"), ("Shop", null));
+		inputs[0].Nodes.Select(node => (node.Id, node.Parent)).Should().Equal([("Cart", "Shop"), ("Shop", null)]);
 		inputs[1].Nodes.Should().ContainSingle().Which.Id.Should().Be("Shop");
 	}
 
@@ -107,9 +106,9 @@ public class ClassRenderTests
 	public void ANoteIsANodeWithADottedEdgeToItsClass()
 	{
 		var layout = Layout("classDiagram\n  class Duck\n  note for Duck \"can fly\"\n");
-		var graph = layout.DagreInputs.Should().ContainSingle().Subject;
+		var graph = layout.DagreInputs.Should().ContainSingle().Which;
 
-		graph.Nodes.Select(node => node.Id).Should().Equal("Duck", "note0");
+		graph.Nodes.Select(node => node.Id).Should().Equal(["Duck", "note0"]);
 		graph.Edges.Should().ContainSingle().Which.Name.Should().Be("edgeNote0");
 	}
 

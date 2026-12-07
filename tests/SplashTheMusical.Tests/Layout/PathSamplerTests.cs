@@ -1,5 +1,4 @@
 using SplashTheMusical.Layout.Paths;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

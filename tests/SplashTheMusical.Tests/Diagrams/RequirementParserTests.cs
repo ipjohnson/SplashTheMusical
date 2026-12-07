@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Requirement;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -30,12 +29,12 @@ public class RequirementParserTests
 		var login = (RequirementDefinition)document.Statements[0];
 		(login.Name, login.Kind, login.Id, login.Text).Should().Be(("login", RequirementKind.FunctionalRequirement, "R1", "Users: sign in"));
 		(login.Risk, login.VerifyMethod).Should().Be((RequirementRisk.High, RequirementVerifyMethod.Test));
-		login.Classes.Should().Equal("c1", "c2");
+		login.Classes.Should().Equal(["c1", "c2"]);
 		var element = (RequirementElement)document.Statements[1];
 		(element.Name, element.Type, element.DocRef).Should().Be(("auth service", "service", "design/auth.md"));
 		document.Statements.Skip(3).Cast<RequirementRelationship>().Select(r => (r.Source, r.Type, r.Target)).Should().Equal(
-			("auth service", RequirementRelationshipType.Satisfies, "login"),
-			("tests", RequirementRelationshipType.Verifies, "login"));
+			[("auth service", RequirementRelationshipType.Satisfies, "login"),
+			("tests", RequirementRelationshipType.Verifies, "login")]);
 	}
 
 	[Test]
@@ -54,9 +53,10 @@ public class RequirementParserTests
 		var document = Parse("requirementDiagram\nrequirement a {\n}\nclassDef c1 fill:#f96, color:red\nstyle a,\"b c\" stroke:#333\nclass a c1,c2\na:::c3\ndirection LR\n");
 
 		var definition = (RequirementClassDefinition)document.Statements[1];
-		(definition.Names, definition.Styles).Should().BeEquivalentTo((new[] { "c1" }, new[] { "fill:#f96", "color:red" }));
-		((RequirementStyle)document.Statements[2]).Ids.Should().Equal("a", "b c");
-		((RequirementClassAssignment)document.Statements[3]).Classes.Should().Equal("c1", "c2");
+		definition.Names.Should().Equal(["c1"]);
+		definition.Styles.Should().Equal(["fill:#f96", "color:red"]);
+		((RequirementStyle)document.Statements[2]).Ids.Should().Equal(["a", "b c"]);
+		((RequirementClassAssignment)document.Statements[3]).Classes.Should().Equal(["c1", "c2"]);
 		var shorthand = (RequirementClassAssignment)document.Statements[4];
 		(shorthand.Ids.Single(), shorthand.Classes.Single()).Should().Be(("a", "c3"));
 		((RequirementDirection)document.Statements[5]).Direction.Should().Be("LR");
@@ -78,7 +78,7 @@ public class RequirementParserTests
 
 		mermaid.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
 		document.Should().BeNull();
-		diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
 	[Test]
@@ -113,9 +113,9 @@ public class RequirementParserTests
 
 		var a = db.Requirements.Single();
 		(a.Id, string.Join(' ', a.Classes)).Should().Be(("1", "default c"));
-		a.CssStyles.Should().Equal("fill:red", "color:blue", "fill:green");
-		db.Elements.Single().CssStyles.Should().Equal("color:blue", "fill:green");
-		db.Classes.Single().TextStyles.Should().Equal("color:blue");
+		a.CssStyles.Should().Equal(["fill:red", "color:blue", "fill:green"]);
+		db.Elements.Single().CssStyles.Should().Equal(["color:blue", "fill:green"]);
+		db.Classes.Single().TextStyles.Should().Equal(["color:blue"]);
 		db.Direction.Should().Be("RL");
 	}
 

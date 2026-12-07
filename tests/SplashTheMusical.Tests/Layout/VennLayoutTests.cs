@@ -1,5 +1,4 @@
 using SplashTheMusical.Layout.Venn;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

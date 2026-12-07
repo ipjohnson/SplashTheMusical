@@ -4,7 +4,6 @@ using System.Xml.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Animations;
 

@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Layout.Sugiyama;
 using SplashTheMusical.Tests.Rendering;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

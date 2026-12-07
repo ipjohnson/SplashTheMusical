@@ -3,7 +3,6 @@ using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Text;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams.Architecture;
 

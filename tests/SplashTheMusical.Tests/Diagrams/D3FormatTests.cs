@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Treemap;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

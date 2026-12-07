@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Git;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -97,7 +96,7 @@ public class GitParserTests
 		((GitCommit)document.Statements[2]).Id.Should().BeNull();
 		((GitCheckout)document.Statements[3]).Branch.Should().Be("main");
 		var merge = (GitMerge)document.Statements[4];
-		merge.Branch.Should().BeSameAs(branch.Name);
+		ReferenceEquals(merge.Branch, branch.Name).Should().BeTrue();
 		merge.Id.Should().Be("M");
 		merge.Type.Should().Be(GitCommitType.Normal);
 		merge.Tags.Single().Should().Be("m");
@@ -125,11 +124,11 @@ public class GitParserTests
 		string.Join(",", data.Branches.Select(b => b.Name)).Should().Be("main,b,c");
 		var lines = data.Commits.Select(c => $"{c.Id}|{c.Branch}|{c.Kind}|{string.Join(";", c.Tags)}|{c.MergedFrom}").ToList();
 		lines.Should().Equal(
-			"A|b|Normal||",
+			["A|b|Normal||",
 			"Z|b|Normal||",
 			"|main|Normal||",
 			"|main|Merge|m|b",
 			"|c|CherryPick|cherry-pick:A|",
-			"|c|CherryPick||");
+			"|c|CherryPick||"]);
 	}
 }

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 
@@ -30,7 +29,7 @@ public class MermaidConfigResolveTests
 
 		config.SecurityLevel.Should().Be("strict");
 		config.MaxTextSize.Should().Be(50000);
-		config.Secure.Should().Equal("secure", "securityLevel", "startOnLoad", "maxTextSize", "suppressErrorRendering", "maxEdges");
+		config.Secure.Should().Equal(["secure", "securityLevel", "startOnLoad", "maxTextSize", "suppressErrorRendering", "maxEdges"]);
 		config.Theme.Should().Be("dark");
 	}
 
@@ -43,7 +42,7 @@ public class MermaidConfigResolveTests
 		config.FontFamily.Should().Be("Arial");
 		config.Sequence.MessageFontSize.Should().Be(MermaidValue.FromNumber(16));
 		config.Sequence.NoteFontSize.Should().Be(MermaidValue.FromNumber(20));
-		config.Secure.Should().Contain(["maxTextSize", "fontFamily", "messageFontSize"]);
+		config.Secure.Should().Contain("maxTextSize").And.Contain("fontFamily").And.Contain("messageFontSize");
 	}
 
 	[Test]
@@ -71,7 +70,7 @@ public class MermaidConfigResolveTests
 		var config = Resolve(null, "%%{init: {\"flowchart\": {\"rankSpacing\": \"100\", \"nodeSpacing\": \"wide\"}}}%%\nflowchart LR\n", "flowchart-v2");
 
 		config.Flowchart.RankSpacing.Should().Be(100);
-		config.Flowchart.NodeSpacing.Should().BeNull();
+		config.Flowchart.NodeSpacing.Should().NotHaveValue();
 	}
 
 	private static MermaidConfig Resolve(MermaidValue? site, string source, string diagramType = "pie")

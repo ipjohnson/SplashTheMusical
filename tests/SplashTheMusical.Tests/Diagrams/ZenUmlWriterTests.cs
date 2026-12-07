@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Tests.Generation;
 
@@ -121,9 +120,9 @@ public class ZenUmlWriterTests
 		var content = new ZenUmlDocument { Statements = [new ZenUmlAsyncMessage { To = "A", Content = "a\nb" }] };
 		var accessibility = new ZenUmlDocument { AccessibilityTitle = "t" };
 
-		FluentActions.Invoking(() => Mermaid.Default.Write(name)).Should().Throw<ArgumentException>();
-		FluentActions.Invoking(() => Mermaid.Default.Write(content)).Should().Throw<ArgumentException>();
-		FluentActions.Invoking(() => Mermaid.Default.Write(accessibility)).Should().Throw<ArgumentException>();
+		Throws<ArgumentException>(() => Mermaid.Default.Write(name));
+		Throws<ArgumentException>(() => Mermaid.Default.Write(content));
+		Throws<ArgumentException>(() => Mermaid.Default.Write(accessibility));
 	}
 
 	[Test]

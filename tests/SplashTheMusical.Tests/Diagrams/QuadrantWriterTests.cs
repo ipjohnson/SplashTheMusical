@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Quadrant;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -81,7 +80,7 @@ public class QuadrantWriterTests
 
 		foreach (var document in documents)
 		{
-			var write = () => Mermaid.Default.Write(document);
+			Action write = () => Mermaid.Default.Write(document);
 			write.Should().Throw<ArgumentException>();
 		}
 	}
@@ -91,8 +90,8 @@ public class QuadrantWriterTests
 	{
 		var document = new QuadrantBuilder().Point("a", 0, 1).Point("b", 0.125, 0.5).Build();
 
-		document.Statements.Cast<QuadrantPoint>().Select(p => (p.X, p.Y)).Should().Equal(("0", "1"), ("0.125", "0.5"));
-		var outside = () => new QuadrantBuilder().Point("a", 1.5, 0);
+		document.Statements.Cast<QuadrantPoint>().Select(p => (p.X, p.Y)).Should().Equal([("0", "1"), ("0.125", "0.5")]);
+		Action outside = () => new QuadrantBuilder().Point("a", 1.5, 0);
 		outside.Should().Throw<ArgumentOutOfRangeException>();
 	}
 }

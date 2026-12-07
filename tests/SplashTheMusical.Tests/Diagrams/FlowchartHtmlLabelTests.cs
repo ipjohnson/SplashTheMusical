@@ -2,7 +2,6 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

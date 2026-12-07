@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Tests.Looks;
 
 namespace SplashTheMusical.Tests.Rendering;
@@ -46,9 +45,12 @@ public class StrictStylingTests
 			var plain = new Mermaid().RenderSvg(PlainFlowchart, new RenderOptions { Output = output });
 
 			strict.Should().Be(plain, $"{output}");
-			diagnostics.Should().AllSatisfy(d => d.Severity.Should().Be(DiagnosticSeverity.Warning));
+			foreach (var d in diagnostics)
+			{
+				d.Severity.Should().Be(DiagnosticSeverity.Warning);
+			}
 			diagnostics.Select(d => d.Message).Should().Equal(
-				"Strict styling dropped config key theme.",
+				["Strict styling dropped config key theme.",
 				"Strict styling dropped config key themeVariables.",
 				"Strict styling dropped config key themeCSS.",
 				"Strict styling dropped config key look.",
@@ -57,7 +59,7 @@ public class StrictStylingTests
 				"Strict styling dropped class hot on A.",
 				"Strict styling dropped style on B.",
 				"Strict styling dropped class cold on C.",
-				"Strict styling dropped linkStyle 0.");
+				"Strict styling dropped linkStyle 0."]);
 		}
 	}
 
@@ -72,10 +74,10 @@ public class StrictStylingTests
 
 		strict.Should().Be(Mermaid.Default.RenderSvg("flowchart TD\n  A --> B\n"));
 		diagnostics.Select(d => d.Message).Should().Equal(
-			"Strict styling dropped config key theme.",
+			["Strict styling dropped config key theme.",
 			"Strict styling dropped config key flowchart.fontFamily.",
 			"Strict styling dropped config key themeVariables.",
-			"Strict styling dropped linkStyle default.");
+			"Strict styling dropped linkStyle default."]);
 	}
 
 	[Test]

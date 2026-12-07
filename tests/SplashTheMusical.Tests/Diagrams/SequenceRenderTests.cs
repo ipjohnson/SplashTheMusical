@@ -1,7 +1,6 @@
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.TreeView;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -48,21 +47,21 @@ public class TreeViewParserTests
 	{
 		var document = Parse("treeView-beta\n    src/\n        index.js\n        lib/\n            a.ts\n      b.ts\n    package.json\nREADME.md\n");
 
-		Lines(document).Should().Equal("src/", "src/index.js", "src/lib/", "src/lib/a.ts", "src/b.ts", "package.json", "README.md");
+		Lines(document).Should().Equal(["src/", "src/index.js", "src/lib/", "src/lib/a.ts", "src/b.ts", "package.json", "README.md"]);
 	}
 
 	[Test]
 	public void ComparesIndentationsByLengthWithATabAsOne()
 	{
-		Lines(Parse("treeView-beta\na\n\tb\n  c\n")).Should().Equal("a", "a/b", "a/b/c");
+		Lines(Parse("treeView-beta\na\n\tb\n  c\n")).Should().Equal(["a", "a/b", "a/b/c"]);
 	}
 
 	[Test]
 	public void TakesTheSpaceAtALinesEndAsTheNextRowsIndentation()
 	{
-		Lines(Parse("treeView-beta\na\n   \nb\n")).Should().Equal("a", "a/b");
-		Lines(Parse("treeView-beta\n\"a\" \"b\"\n")).Should().Equal("a", "a/b");
-		Lines(Parse("treeView-beta\na  \n  b\n")).Should().Equal("a", "a/b");
+		Lines(Parse("treeView-beta\na\n   \nb\n")).Should().Equal(["a", "a/b"]);
+		Lines(Parse("treeView-beta\n\"a\" \"b\"\n")).Should().Equal(["a", "a/b"]);
+		Lines(Parse("treeView-beta\na  \n  b\n")).Should().Equal(["a", "a/b"]);
 	}
 
 	[Test]
@@ -70,7 +69,7 @@ public class TreeViewParserTests
 	{
 		var document = Parse("treeView-beta\n  title  The tree\nroot/\n├── Section ─ A.txt\n│   └── deep\n│\n└──\ttabbed ## note\nTop ─ level\n");
 
-		Lines(document).Should().Equal("root/", "root/Section ─ A.txt", "root/Section ─ A.txt/deep", "root/tabbed", "Top ─ level");
+		Lines(document).Should().Equal(["root/", "root/Section ─ A.txt", "root/Section ─ A.txt/deep", "root/tabbed", "Top ─ level"]);
 		document.DiagramTitle.Should().Be("The tree");
 		document.Nodes[0].Children[1].Description.Should().Be("note");
 	}
@@ -78,8 +77,8 @@ public class TreeViewParserTests
 	[Test]
 	public void ReadsTheLevelWidthFromTheFirstIndentedBranch()
 	{
-		Lines(Parse("treeView-beta\n├━ a\n  ┣━ b\n    ┗━ c\n\t├ d\n")).Should().Equal("a", "a/b", "a/b/c", "a/b/d");
-		Lines(Parse("treeView-beta\n┣━━ a\n┃   ┗━━ b\n")).Should().Equal("a", "a/b");
+		Lines(Parse("treeView-beta\n├━ a\n  ┣━ b\n    ┗━ c\n\t├ d\n")).Should().Equal(["a", "a/b", "a/b/c", "a/b/d"]);
+		Lines(Parse("treeView-beta\n┣━━ a\n┃   ┗━━ b\n")).Should().Equal(["a", "a/b"]);
 	}
 
 	[Test]
@@ -89,13 +88,13 @@ public class TreeViewParserTests
 		var nodes = document.Nodes;
 
 		nodes.Select(n => (n.Name, n.NodeType)).Should().Equal(
-			("my file.js", TreeViewNodeType.File),
+			[("my file.js", TreeViewNodeType.File),
 			("my folder", TreeViewNodeType.Directory),
 			("But  _  _ton💓.tsx", TreeViewNodeType.File),
 			("", TreeViewNodeType.File),
 			("", TreeViewNodeType.Directory),
 			("a\nb", TreeViewNodeType.File),
-			("e#quot;f", TreeViewNodeType.File));
+			("e#quot;f", TreeViewNodeType.File)]);
 	}
 
 	[Test]
@@ -123,7 +122,7 @@ public class TreeViewParserTests
 	[Test]
 	public void ReadsAQuotedNameFollowedByASlashAsTwoRows()
 	{
-		Lines(Parse("treeView-beta\n    \"my project\"/\n        \"src\"\n")).Should().Equal("my project", "/", "/src");
+		Lines(Parse("treeView-beta\n    \"my project\"/\n        \"src\"\n")).Should().Equal(["my project", "/", "/src"]);
 	}
 
 	[Test]
@@ -132,7 +131,7 @@ public class TreeViewParserTests
 		var document = Parse("treeView-beta\ntitles.md\n");
 
 		document.DiagramTitle.Should().Be("");
-		Lines(document).Should().Equal("s.md");
+		Lines(document).Should().Equal(["s.md"]);
 	}
 
 	[Test]

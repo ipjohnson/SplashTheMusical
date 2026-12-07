@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using AwesomeAssertions;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Wardley;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -112,7 +111,7 @@ public class WardleyParserTests
 		document.DiagramTitle.Should().Be("Tea Shop");
 		document.AccessibilityTitle.Should().Be("an accessible title");
 		document.Size.Should().Be(new WardleySize(1200, 900));
-		document.Stages.Select(s => (s.Name, s.Boundary, s.SecondName)).Should().Equal(("Gen esis ", 0.3, "Concept"), ("_x", null, null), ("y z", null, "Done"));
+		document.Stages.Select(s => (s.Name, s.Boundary, s.SecondName)).Should().Equal([("Gen esis ", 0.3, "Concept"), ("_x", null, null), ("y z", null, "Done")]);
 		document.Anchors.Single().Name.Should().Be("Business");
 		var cup = document.Components[0];
 		(cup.Name, cup.Visibility, cup.Evolution, cup.Strategy, cup.Inertia).Should().Be(("Cup of Tea", 0.79, 0.61, WardleyStrategy.Buy, true));
@@ -159,14 +158,14 @@ public class WardleyParserTests
 		var data = WardleyData.Build(document);
 
 		data.Nodes.Select(n => (n.Id, n.ClassName, n.X, n.Y, n.LabelOffsetX, n.Inertia, n.IsPipelineParent, n.InPipeline)).Should().Equal(
-			("A", "component", 50.0, 50.0, (double?)1, (bool?)false, true, false),
+			[("A", "component", 50.0, 50.0, (double?)1, (bool?)false, true, false),
 			("B", "component", 20.0, 20.0, null, false, false, false),
 			("A_P", "pipeline-component", 30.0, 50.0, null, null, false, true),
-			("A_Q", "pipeline-component", 60.0, 50.0, null, null, false, true));
-		data.Pipelines.Single().ComponentIds.Should().Equal("A_Q");
+			("A_Q", "pipeline-component", 60.0, 50.0, null, null, false, true)]);
+		data.Pipelines.Single().ComponentIds.Should().Equal(["A_Q"]);
 		data.Links.Should().Equal(
-			new WardleyData.Link("B", "A_P", false, "a<>b", WardleyFlow.Both),
-			new WardleyData.Link("B", "Ghost", true, null, null));
-		data.Trends.Should().Equal(new WardleyData.Trend("A", 70, 50));
+			[new WardleyData.Link("B", "A_P", false, "a<>b", WardleyFlow.Both),
+			new WardleyData.Link("B", "Ghost", true, null, null)]);
+		data.Trends.Should().Equal([new WardleyData.Trend("A", 70, 50)]);
 	}
 }

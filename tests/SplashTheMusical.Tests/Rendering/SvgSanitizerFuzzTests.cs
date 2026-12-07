@@ -1,6 +1,5 @@
 using System.Text;
 using System.Xml.Linq;
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Rendering;
 
@@ -121,12 +120,12 @@ public class SvgSanitizerFuzzTests
 		result.HasViolations.Should().Be(result.Violations.Count > 0);
 		if (!result.HasViolations)
 		{
-			result.Svg.Should().BeSameAs(input);
+			ReferenceEquals(result.Svg, input).Should().BeTrue();
 		}
 
 		var secondPass = SvgSanitizer.Sanitize(result.Svg);
 		secondPass.HasViolations.Should().BeFalse();
-		secondPass.Svg.Should().BeSameAs(result.Svg);
+		ReferenceEquals(secondPass.Svg, result.Svg).Should().BeTrue();
 
 		var doc = XDocument.Parse(result.Svg);
 		doc.Declaration.Should().BeNull();

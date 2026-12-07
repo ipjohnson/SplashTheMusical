@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Tests.Rendering;
-using VerificationGlue.Fluent;
 using static SplashTheMusical.Tests.Animations.AnimationBasicTests;
 
 namespace SplashTheMusical.Tests.Animations;

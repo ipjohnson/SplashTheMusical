@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Journey;
@@ -38,17 +37,17 @@ public class JourneyRenderTests
 		layout.Height.Should().Be(565);
 		var sections = drawing.Parts.OfType<JourneySectionPart>().ToList();
 		sections.Select(s => (s.Name, s.Rect.X, s.Rect.Width, s.Rect.Class)).Should().Equal(
-			("Go to work", 150.0, 550.0, "journey-section section-type-0"),
-			("Go home", 750.0, 350.0, "journey-section section-type-1"));
+			[("Go to work", 150.0, 550.0, "journey-section section-type-0"),
+			("Go home", 750.0, 350.0, "journey-section section-type-1")]);
 		var tasks = drawing.Parts.OfType<JourneyTaskPart>().ToList();
 		tasks.Select(t => (t.Rect.X, t.Face.Cy, t.Face.Mood)).Should().Equal(
-			(150.0, 300.0, JourneyMood.Smile),
+			[(150.0, 300.0, JourneyMood.Smile),
 			(350.0, 360.0, JourneyMood.Ambivalent),
 			(550.0, 420.0, JourneyMood.Sad),
 			(750.0, 300.0, JourneyMood.Smile),
-			(950.0, 300.0, JourneyMood.Smile));
-		tasks[2].People.Select(p => (p.Title, p.Cx, p.Position, p.Fill)).Should().Equal(("Me", 564.0, 1, "#7CFC00"), ("Cat", 574.0, 0, "#8FBC8F"));
-		drawing.Legend.Select(e => (e.Person, e.Circle.Cy, e.Lines[0].Y)).Should().Equal(("Cat", 60.0, 67.0), ("Me", 80.0, 87.0));
+			(950.0, 300.0, JourneyMood.Smile)]);
+		tasks[2].People.Select(p => (p.Title, p.Cx, p.Position, p.Fill)).Should().Equal([("Me", 564.0, 1, "#7CFC00"), ("Cat", 574.0, 0, "#8FBC8F")]);
+		drawing.Legend.Select(e => (e.Person, e.Circle.Cy, e.Lines[0].Y)).Should().Equal([("Cat", 60.0, 67.0), ("Me", 80.0, 87.0)]);
 		drawing.ActivityLine.Should().Be(new JourneyActivityLine(150, 200, 1146));
 		drawing.Title!.FontSize.Should().Be(4 * 1082.0 / 2048 * 16);
 		Math.Abs(drawing.Title!.Box.Width - 253.647).Should().BeLessThan(0.01);

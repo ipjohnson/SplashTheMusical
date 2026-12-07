@@ -6,7 +6,6 @@ using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Text;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

@@ -1,5 +1,4 @@
 using SplashTheMusical.Diagrams.State;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

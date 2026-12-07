@@ -1,7 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Fcose;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Architecture;
 
@@ -88,6 +87,6 @@ public class ArchitectureGeneratorTests
 			"junction in group", "side Left", "side Right", "side Top", "side Bottom", "left arrow", "no left arrow", "right arrow",
 			"no right arrow", "group end", "edge", "edge title", "quoted title", "plain title", "align Row", "align Column",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 }

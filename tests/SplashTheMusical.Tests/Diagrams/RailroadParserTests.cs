@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Railroad;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -87,12 +86,12 @@ public class RailroadParserTests
 
 		document.Notation.Should().Be(RailroadNotation.Railroad);
 		document.DiagramType.Should().Be("railroad");
-		var rule = document.Rules.Should().ContainSingle().Subject;
+		var rule = document.Rules.Should().ContainSingle().Which;
 		rule.Name.Should().Be("r");
-		var sequence = rule.Definition.Should().BeOfType<RailroadSequence>().Subject;
+		var sequence = rule.Definition.Should().BeOfType<RailroadSequence>().Which;
 		sequence.Elements.Should().HaveCount(5);
 		((RailroadTerminal)sequence.Elements[0]).Value.Should().Be("a\nb");
-		var choice = sequence.Elements[1].Should().BeOfType<RailroadChoice>().Subject;
+		var choice = sequence.Elements[1].Should().BeOfType<RailroadChoice>().Which;
 		((RailroadNonterminal)choice.Alternatives[0]).Name.Should().Be("x");
 		((RailroadSpecial)choice.Alternatives[1]).Text.Should().Be("y");
 		((RailroadTerminal)((RailroadOptional)sequence.Elements[2]).Element).Value.Should().Be("c");
@@ -116,12 +115,12 @@ public class RailroadParserTests
 
 		document.Notation.Should().Be(RailroadNotation.Ebnf);
 		document.DiagramType.Should().Be("railroadEbnf");
-		var choice = document.Rules.Should().ContainSingle().Subject.Definition.Should().BeOfType<RailroadChoice>().Subject;
+		var choice = document.Rules.Should().ContainSingle().Which.Definition.Should().BeOfType<RailroadChoice>().Which;
 		choice.Alternatives.Should().HaveCount(2);
-		var first = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Subject;
+		var first = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Which;
 		((RailroadNonterminal)first.Elements[0]).Name.Should().Be("a");
 		((RailroadTerminal)first.Elements[1]).Value.Should().Be("b");
-		var second = choice.Alternatives[1].Should().BeOfType<RailroadSequence>().Subject;
+		var second = choice.Alternatives[1].Should().BeOfType<RailroadSequence>().Which;
 		second.Elements.Should().HaveCount(7);
 		second.Elements[0].Should().BeOfType<RailroadChoice>();
 		second.Elements[1].Should().BeOfType<RailroadOptional>();
@@ -140,11 +139,11 @@ public class RailroadParserTests
 		document.Notation.Should().Be(RailroadNotation.Abnf);
 		document.DiagramType.Should().Be("railroadAbnf");
 		document.DiagramTitle.Should().Be("a\\tb");
-		var choice = document.Rules.Single().Definition.Should().BeOfType<RailroadChoice>().Subject;
-		var first = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Subject;
+		var choice = document.Rules.Single().Definition.Should().BeOfType<RailroadChoice>().Which;
+		var first = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Which;
 		((RailroadNonterminal)first.Elements[0]).Name.Should().Be("a");
 		((RailroadTerminal)first.Elements[1]).Value.Should().Be("x\\");
-		var second = choice.Alternatives[1].Should().BeOfType<RailroadSequence>().Subject;
+		var second = choice.Alternatives[1].Should().BeOfType<RailroadSequence>().Which;
 		second.Elements[0].Should().BeOfType<RailroadChoice>();
 		second.Elements[1].Should().BeOfType<RailroadOptional>().Which.Element.Should().BeOfType<RailroadSequence>();
 		((RailroadTerminal)second.Elements[2]).Value.Should().Be("%d65.66");
@@ -161,7 +160,7 @@ public class RailroadParserTests
 	[Arguments("99999999999*", int.MaxValue, null)]
 	public void ReadsAbnfCounts(string repeat, int min, int? max)
 	{
-		var repetition = Parse($"railroad-abnf-beta\nr = {repeat}a ;\n").Rules[0].Definition.Should().BeOfType<RailroadRepetition>().Subject;
+		var repetition = Parse($"railroad-abnf-beta\nr = {repeat}a ;\n").Rules[0].Definition.Should().BeOfType<RailroadRepetition>().Which;
 
 		repetition.Min.Should().Be(min);
 		repetition.Max.Should().Be(max);
@@ -182,18 +181,18 @@ public class RailroadParserTests
 		document.Notation.Should().Be(RailroadNotation.Peg);
 		document.DiagramType.Should().Be("railroadPeg");
 		document.DiagramTitle.Should().Be("a\tb");
-		var choice = document.Rules.Single().Definition.Should().BeOfType<RailroadChoice>().Subject;
-		var sequence = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Subject;
-		var not = sequence.Elements[0].Should().BeOfType<RailroadLookahead>().Subject;
+		var choice = document.Rules.Single().Definition.Should().BeOfType<RailroadChoice>().Which;
+		var sequence = choice.Alternatives[0].Should().BeOfType<RailroadSequence>().Which;
+		var not = sequence.Elements[0].Should().BeOfType<RailroadLookahead>().Which;
 		not.Negative.Should().BeTrue();
 		((RailroadNonterminal)not.Element).Name.Should().Be("a");
-		var and = sequence.Elements[1].Should().BeOfType<RailroadLookahead>().Subject;
+		var and = sequence.Elements[1].Should().BeOfType<RailroadLookahead>().Which;
 		and.Negative.Should().BeFalse();
 		((RailroadTerminal)((RailroadOptional)and.Element).Element).Value.Should().Be("b\"c");
 		((RailroadSpecial)sequence.Elements[2]).Text.Should().Be(".");
-		var repeated = sequence.Elements[3].Should().BeOfType<RailroadRepetition>().Subject;
+		var repeated = sequence.Elements[3].Should().BeOfType<RailroadRepetition>().Which;
 		repeated.Min.Should().Be(0);
-		repeated.Max.Should().BeNull();
+		repeated.Max.Should().NotHaveValue();
 		repeated.Element.Should().BeOfType<RailroadChoice>();
 		((RailroadRepetition)sequence.Elements[4]).Min.Should().Be(1);
 	}
@@ -208,7 +207,7 @@ public class RailroadParserTests
 	[Arguments("&(a)", "&a")]
 	public void LabelsALookaheadAsPegParserDoes(string expression, string text)
 	{
-		var lookahead = Parse($"railroad-peg-beta\nr <- {expression} ;\n").Rules[0].Definition.Should().BeOfType<RailroadLookahead>().Subject;
+		var lookahead = Parse($"railroad-peg-beta\nr <- {expression} ;\n").Rules[0].Definition.Should().BeOfType<RailroadLookahead>().Which;
 
 		RailroadText.LookaheadText(lookahead).Should().Be(text);
 	}
@@ -218,8 +217,8 @@ public class RailroadParserTests
 	{
 		var definition = Parse("railroad-ebnf-beta\nr = a? - b + ;\n").Rules[0].Definition;
 
-		var repetition = definition.Should().BeOfType<RailroadRepetition>().Subject;
-		var exclusion = repetition.Element.Should().BeOfType<RailroadExclusion>().Subject;
+		var repetition = definition.Should().BeOfType<RailroadRepetition>().Which;
+		var exclusion = repetition.Element.Should().BeOfType<RailroadExclusion>().Which;
 		exclusion.Element.Should().BeOfType<RailroadOptional>();
 		((RailroadNonterminal)exclusion.Except).Name.Should().Be("b");
 	}
@@ -229,7 +228,7 @@ public class RailroadParserTests
 	{
 		var definition = Parse("railroad-ebnf-beta\nr = a? b? ;\n").Rules[0].Definition;
 
-		var sequence = definition.Should().BeOfType<RailroadSequence>().Subject;
+		var sequence = definition.Should().BeOfType<RailroadSequence>().Which;
 		((RailroadNonterminal)sequence.Elements[0]).Name.Should().Be("a");
 		((RailroadSpecial)sequence.Elements[1]).Text.Should().Be("b");
 	}
@@ -259,7 +258,7 @@ public class RailroadParserTests
 	{
 		var document = Parse("railroad-ebnf-beta\nr = a ;\nr = b ;\n");
 
-		document.Rules.Select(r => ((RailroadNonterminal)r.Definition).Name).Should().Equal("a", "b");
+		document.Rules.Select(r => ((RailroadNonterminal)r.Definition).Name).Should().Equal(["a", "b"]);
 	}
 
 	[Test]
@@ -286,7 +285,7 @@ public class RailroadParserTests
 	{
 		var source = "railroad-beta\nr = " + string.Concat(Enumerable.Repeat("optional(", 100)) + "terminal(\"a\")" + new string(')', 100) + " ;\n";
 
-		var parse = () => Mermaid.Default.Parse(source);
+		Action parse = () => Mermaid.Default.Parse(source);
 
 		parse.Should().Throw<MermaidResourceLimitException>();
 	}

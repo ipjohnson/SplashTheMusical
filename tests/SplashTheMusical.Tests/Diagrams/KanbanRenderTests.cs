@@ -5,7 +5,6 @@ using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

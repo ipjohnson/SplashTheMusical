@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Radar;
@@ -24,10 +23,10 @@ public class RadarRenderTests
 		var layout = Layout(ThreeAxes);
 		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 700, 700));
 		layout.Width.Should().Be(700);
-		layout.Height.Should().BeNull();
+		layout.Height.Should().NotHaveValue();
 		layout.Center.X.Should().Be(350);
 		layout.Center.Y.Should().Be(350);
-		layout.Rings.Should().Equal(60, 120, 180, 240, 300);
+		layout.Rings.Should().Equal([60, 120, 180, 240, 300]);
 		layout.TitleY.Should().Be(-350);
 
 		var sized = Layout("---\nconfig:\n  radar:\n    width: 400\n    height: 300\n    marginTop: 100\n    useMaxWidth: false\n---\n" + ThreeAxes);
@@ -45,9 +44,9 @@ public class RadarRenderTests
 		// renderer.ts's drawAxes in Node 22 on axes A, B and C.
 		var layout = Layout(ThreeAxes);
 		layout.Axes.Select(a => $"{N(a.End.X)},{N(a.End.Y)} {N(a.LabelAt.X)},{N(a.LabelAt.Y)} {a.Anchor} {a.Baseline}").Should().Equal(
-			"1.8369701987210297e-14,-300 1.9533116446400285e-14,-319 middle auto",
+			["1.8369701987210297e-14,-300 1.9533116446400285e-14,-319 middle auto",
 			"259.8076211353316,149.99999999999994 276.2621038072359,159.49999999999994 start hanging",
-			"-259.80762113533154,150.0000000000001 -276.26210380723586,159.5000000000001 end hanging");
+			"-259.80762113533154,150.0000000000001 -276.26210380723586,159.5000000000001 end hanging"]);
 	}
 
 	[Test]
@@ -85,7 +84,7 @@ public class RadarRenderTests
 	public void ValuesAreClippedToMinAndMax()
 	{
 		var layout = Layout("radar-beta\n  axis A, B, C, D\n  curve c{0, 5, 10, 20}\n  min 5\n  max 10\n");
-		layout.Curves[0].Points.Select(p => Math.Round(Math.Sqrt((p.X * p.X) + (p.Y * p.Y)), 9)).Should().Equal(0, 0, 300, 300);
+		layout.Curves[0].Points.Select(p => Math.Round(Math.Sqrt((p.X * p.X) + (p.Y * p.Y)), 9)).Should().Equal([0, 0, 300, 300]);
 		RadarLayoutStep.RelativeRadius(7.5, 5, 10, 300).Should().Be(150);
 	}
 
@@ -103,16 +102,16 @@ public class RadarRenderTests
 		Layout(ThreeAxes + "  ticks 50\n").Rings.Should().HaveCount(32);
 		Layout(ThreeAxes + "  ticks 0\n").Rings.Should().BeEmpty();
 		var fractional = Layout(ThreeAxes + "  ticks 2.5\n");
-		fractional.Rings.Should().Equal(120, 240, 360);
+		fractional.Rings.Should().Equal([120, 240, 360]);
 	}
 
 	[Test]
 	public void ACurveWithoutAValuePerAxisIsNotDrawnButKeepsItsLegend()
 	{
 		var layout = Layout("radar-beta\n  axis A, B, C\n  curve short{1, 2}\n  curve full[\"Full\"]{1, 2, 3}\n");
-		layout.Curves.Select(c => c.Index).Should().Equal(1);
-		layout.Legend.Select(e => e.Label).Should().Equal("short", "Full");
-		layout.Legend.Select(e => (e.At.X, e.At.Y)).Should().Equal((262.5, -262.5), (262.5, -242.5));
+		layout.Curves.Select(c => c.Index).Should().Equal([1]);
+		layout.Legend.Select(e => e.Label).Should().Equal(["short", "Full"]);
+		layout.Legend.Select(e => (e.At.X, e.At.Y)).Should().Equal([(262.5, -262.5), (262.5, -242.5)]);
 	}
 
 	[Test]

@@ -1,5 +1,3 @@
-using VerificationGlue.Fluent;
-
 namespace SplashTheMusical.Tests;
 
 /// <summary>Compares sequences, and lists both sides one item per line in the failure.</summary>

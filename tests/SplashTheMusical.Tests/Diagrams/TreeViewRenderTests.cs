@@ -4,7 +4,6 @@ using SplashTheMusical.Diagrams.TreeView;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

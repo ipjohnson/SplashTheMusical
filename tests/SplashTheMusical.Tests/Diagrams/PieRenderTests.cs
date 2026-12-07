@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Pie;
@@ -22,20 +21,20 @@ public class PieRenderTests
 		// arc().innerRadius(92.5).outerRadius(92.5), as corpus/pie/docs-pie-002 draws them.
 		var angles = PieArc.Pie([42.96, 50.05, 10.01, 5]);
 		angles.Select(a => PieArc.Path(37, 185, a)).Should().Equal(
-			"M0,-185A185,185,0,0,1,110.888,148.084L22.178,29.617A37,37,0,0,0,0,-37Z",
+			["M0,-185A185,185,0,0,1,110.888,148.084L22.178,29.617A37,37,0,0,0,0,-37Z",
 			"M110.888,148.084A185,185,0,0,1,-141.768,-118.856L-28.354,-23.771A37,37,0,0,0,22.178,29.617Z",
 			"M-141.768,-118.856A185,185,0,0,1,-53.049,-177.231L-10.61,-35.446A37,37,0,0,0,-28.354,-23.771Z",
-			"M-53.049,-177.231A185,185,0,0,1,0,-185L0,-37A37,37,0,0,0,-10.61,-35.446Z");
+			"M-53.049,-177.231A185,185,0,0,1,0,-185L0,-37A37,37,0,0,0,-10.61,-35.446Z"]);
 		angles.Select(a => PieArc.Centroid(92.5, 92.5, a)).Select(c => $"{JsNumber.ToString(c.X)},{JsNumber.ToString(c.Y)}").Should().Equal(
-			"87.76427315133017,-29.21784314795852",
+			["87.76427315133017,-29.21784314795852",
 			"-67.18009568557264,63.58525570977367",
 			"-50.843731452688694,-77.27331345274948",
-			"-13.40373233897587,-91.52371255245873");
+			"-13.40373233897587,-91.52371255245873"]);
 
 		PieArc.Pie([386, 85, 15]).Select(a => PieArc.Path(0, 185, a)).Should().Equal(
-			"M0,-185A185,185,0,1,1,-177.899,-50.763L0,0Z",
+			["M0,-185A185,185,0,1,1,-177.899,-50.763L0,0Z",
 			"M-177.899,-50.763A185,185,0,0,1,-35.652,-181.532L0,0Z",
-			"M-35.652,-181.532A185,185,0,0,1,0,-185L0,0Z");
+			"M-35.652,-181.532A185,185,0,0,1,0,-185L0,0Z"]);
 
 		var whole = PieArc.Pie([100])[0];
 		PieArc.Path(0, 185, whole).Should().Be("M0,-185A185,185,0,1,1,0,185A185,185,0,1,1,0,-185Z");
@@ -62,7 +61,7 @@ public class PieRenderTests
 		layout.Slices.Should().HaveCount(1);
 		layout.Slices[0].Percent.Should().Be("100%");
 		layout.Slices[0].Path.Should().Be("M0,-185A185,185,0,1,1,0,185A185,185,0,1,1,0,-185Z");
-		layout.Legend.Select(e => e.Text).Should().Equal("Big", "Tiny");
+		layout.Legend.Select(e => e.Text).Should().Equal(["Big", "Tiny"]);
 		layout.Legend[0].Transform.Should().Be("translate(216,-22)");
 		layout.Legend[1].Transform.Should().Be("translate(216,0)");
 	}
@@ -71,14 +70,14 @@ public class PieRenderTests
 	public void PercentagesRoundTiesUp()
 	{
 		var layout = Layout("pie\n\"A\" : 1\n\"B\" : 1\n\"C\" : 2\n\"D\" : 4\n");
-		layout.Slices.Select(s => s.Percent).Should().Equal("13%", "13%", "25%", "50%");
+		layout.Slices.Select(s => s.Percent).Should().Equal(["13%", "13%", "25%", "50%"]);
 	}
 
 	[Test]
 	public void ShowDataAddsTheValueToTheLegend()
 	{
 		var layout = Layout("pie showData\n\"Dogs\" : 50\n\"Cats\" : 25.5\n");
-		layout.Legend.Select(e => e.Text).Should().Equal("Dogs [50]", "Cats [25.5]");
+		layout.Legend.Select(e => e.Text).Should().Equal(["Dogs [50]", "Cats [25.5]"]);
 	}
 
 	[Test]
@@ -160,7 +159,7 @@ public class PieRenderTests
 	[Test]
 	public void UseMaxWidthFalseGivesTheHeight()
 	{
-		Layout("pie\n\"A\" : 1\n").Height.Should().BeNull();
+		Layout("pie\n\"A\" : 1\n").Height.Should().NotHaveValue();
 		Layout("---\nconfig:\n  pie:\n    useMaxWidth: false\n---\npie\n\"A\" : 1\n").Height.Should().Be(450);
 	}
 

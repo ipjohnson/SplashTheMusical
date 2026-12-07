@@ -1,7 +1,6 @@
 using System.Collections.Frozen;
 using System.Text;
 using System.Xml.Linq;
-using AwesomeAssertions;
 
 namespace SplashTheMusical.Tests.Rendering;
 
@@ -98,7 +97,7 @@ public class SvgSanitizerTests
 		var result = SvgSanitizer.Sanitize(svg);
 
 		result.HasViolations.Should().BeFalse();
-		result.Svg.Should().BeSameAs(svg);
+		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
 	[Test]
@@ -122,7 +121,7 @@ public class SvgSanitizerTests
 		var result = SvgSanitizer.Sanitize(svg);
 
 		result.HasViolations.Should().BeFalse();
-		result.Svg.Should().BeSameAs(svg);
+		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
 	[Test]
@@ -132,7 +131,7 @@ public class SvgSanitizerTests
 		var result = SvgSanitizer.Sanitize(svg);
 
 		result.HasViolations.Should().BeFalse();
-		result.Svg.Should().BeSameAs(svg);
+		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
 	[Test]
@@ -259,7 +258,7 @@ public class SvgSanitizerTests
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><g><rect x="0" y="0" width="10" height="10" fill="#fff"/><text x="5" y="5">ok</text></g></svg>""";
 
-		SvgSanitizer.Sanitize(svg, SanitizeMode.Block).Svg.Should().BeSameAs(svg);
+		ReferenceEquals(SvgSanitizer.Sanitize(svg, SanitizeMode.Block).Svg, svg).Should().BeTrue();
 	}
 
 	[Test]
@@ -441,7 +440,7 @@ public class SvgSanitizerTests
 		var result = SvgSanitizer.Sanitize(svg);
 
 		result.HasViolations.Should().BeFalse();
-		result.Svg.Should().BeSameAs(svg);
+		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
 	[Test]
@@ -668,7 +667,7 @@ public class SvgSanitizerTests
 		var result = SvgSanitizer.SanitizeRendererOutput(svg);
 
 		result.HasViolations.Should().BeFalse();
-		result.Svg.Should().BeSameAs(svg);
+		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
 	[Test]

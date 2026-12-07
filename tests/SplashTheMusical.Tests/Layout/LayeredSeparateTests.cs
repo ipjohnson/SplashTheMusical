@@ -1,6 +1,5 @@
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Layered;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

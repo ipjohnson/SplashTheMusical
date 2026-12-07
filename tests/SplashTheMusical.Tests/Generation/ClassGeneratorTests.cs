@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Class;
 
@@ -21,43 +20,44 @@ public class ClassGeneratorTests
 
 	[Test]
 	public void TheDocumentsUseEveryStatement() =>
-		Statements.Value.Select(s => s.GetType()).Distinct().Should().BeEquivalentTo(
-			typeof(ClassStatement).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(ClassStatement)) && !t.IsAbstract));
+		VerifyEquivalent(
+			Statements.Value.Select(s => s.GetType()).ToHashSet(),
+			typeof(ClassStatement).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(ClassStatement)) && !t.IsAbstract).ToHashSet());
 
 	[Test]
 	public void TheRelationsUseEveryEndAndLine()
 	{
 		var relations = Statements.Value.OfType<ClassRelation>().ToList();
-		relations.Select(r => r.FromEnd).Distinct().Should().BeEquivalentTo(Enum.GetValues<ClassRelationEnd>());
-		relations.Select(r => r.ToEnd).Distinct().Should().BeEquivalentTo(Enum.GetValues<ClassRelationEnd>());
-		relations.Select(r => r.Line).Distinct().Should().BeEquivalentTo(Enum.GetValues<ClassLineStyle>());
-		relations.Should().Contain(r => r.FromCardinality != null && r.ToCardinality != null && r.Label != null);
+		VerifyEquivalent(relations.Select(r => r.FromEnd).ToHashSet(), Enum.GetValues<ClassRelationEnd>().ToHashSet());
+		VerifyEquivalent(relations.Select(r => r.ToEnd).ToHashSet(), Enum.GetValues<ClassRelationEnd>().ToHashSet());
+		VerifyEquivalent(relations.Select(r => r.Line).ToHashSet(), Enum.GetValues<ClassLineStyle>().ToHashSet());
+		relations.Where(r => r.FromCardinality != null && r.ToCardinality != null && r.Label != null).Should().NotBeEmpty();
 	}
 
 	[Test]
 	public void TheInteractionsUseEveryKind()
 	{
 		var interactions = Statements.Value.OfType<ClassInteraction>().ToList();
-		interactions.Select(i => i.Kind).Distinct().Should().BeEquivalentTo(Enum.GetValues<ClassInteractionKind>());
-		interactions.Should().Contain(i => i.Tooltip != null && i.LinkTarget != null);
-		interactions.Should().Contain(i => i.Arguments != null);
+		VerifyEquivalent(interactions.Select(i => i.Kind).ToHashSet(), Enum.GetValues<ClassInteractionKind>().ToHashSet());
+		interactions.Where(i => i.Tooltip != null && i.LinkTarget != null).Should().NotBeEmpty();
+		interactions.Where(i => i.Arguments != null).Should().NotBeEmpty();
 	}
 
 	[Test]
 	public void TheClassesUseEveryFormAndName()
 	{
 		var definitions = Statements.Value.OfType<ClassDefinition>().ToList();
-		definitions.Should().Contain(d => d.Label != null && d.CssClass != null && d.Members != null && d.Members.Count == 0);
-		definitions.Should().Contain(d => d.Annotation != null && d.Members != null && d.Members.Count > 1);
-		definitions.Should().Contain(d => d.Members != null && d.Members.Any(m => m.Contains(')', StringComparison.Ordinal)));
-		definitions.Select(d => d.Name).Should().Contain(["List~int~", "my class", "Ünïcödé"]);
+		definitions.Where(d => d.Label != null && d.CssClass != null && d.Members != null && d.Members.Count == 0).Should().NotBeEmpty();
+		definitions.Where(d => d.Annotation != null && d.Members != null && d.Members.Count > 1).Should().NotBeEmpty();
+		definitions.Where(d => d.Members != null && d.Members.Any(m => m.Contains(')', StringComparison.Ordinal))).Should().NotBeEmpty();
+		definitions.Select(d => d.Name).Should().Contain("List~int~").And.Contain("my class").And.Contain("Ünïcödé");
 	}
 
 	[Test]
 	public void TheNamespacesNest() =>
-		Statements.Value.OfType<ClassNamespace>().Should().Contain(
-			n => n.Statements.OfType<ClassNamespace>().Any(m => m.Statements.OfType<ClassNamespace>().Any()),
-			"a namespace holds a namespace that holds a namespace");
+		Statements.Value.OfType<ClassNamespace>()
+			.Where(n => n.Statements.OfType<ClassNamespace>().Any(m => m.Statements.OfType<ClassNamespace>().Any()))
+			.Should().NotBeEmpty("a namespace holds a namespace that holds a namespace");
 
 	[Test]
 	public void TheTextHoldsHardCharacters()
@@ -66,11 +66,11 @@ public class ClassGeneratorTests
 			.Concat(Statements.Value.OfType<ClassDefinition>().Select(d => d.Label).OfType<string>()).ToList();
 		foreach (var text in new[] { "'", "[", "]", "{", "}", "#quot;", "&amp;", "<br>", "\n", "日本語", "😀" })
 		{
-			quoted.Should().Contain(label => label.Contains(text, StringComparison.Ordinal), $"a quoted text holds {text}");
+			quoted.Where(label => label.Contains(text, StringComparison.Ordinal)).Should().NotBeEmpty($"a quoted text holds {text}");
 		}
 
-		Sample.Value.Select(d => d.Keyword).Distinct().Should().BeEquivalentTo(["classDiagram", "classDiagram-v2"]);
-		Sample.Value.Should().Contain(d => d.AccessibilityTitle != null && d.AccessibilityDescription != null && d.AccessibilityDescription.Contains('\n'));
+		VerifyEquivalent(Sample.Value.Select(d => d.Keyword).ToHashSet(), new HashSet<string> { "classDiagram", "classDiagram-v2" });
+		Sample.Value.Where(d => d.AccessibilityTitle != null && d.AccessibilityDescription != null && d.AccessibilityDescription.Contains('\n')).Should().NotBeEmpty();
 	}
 
 	/// <summary>

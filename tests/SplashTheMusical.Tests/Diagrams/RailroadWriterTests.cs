@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Railroad;
 using static SplashTheMusical.Diagrams.Railroad.RailroadBuilder;
 
@@ -150,7 +149,7 @@ public class RailroadWriterTests
 
 	private static void Refused(RailroadDocument document)
 	{
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 		write.Should().Throw<ArgumentException>();
 	}
 }

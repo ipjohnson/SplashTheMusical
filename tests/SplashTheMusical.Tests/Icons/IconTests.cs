@@ -1,5 +1,4 @@
 using System.Text;
-using AwesomeAssertions;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Tests.Rendering;
 
@@ -32,7 +31,7 @@ public class IconTests
 		var pack = IconPack.FromIconifyJson(Pack);
 
 		pack.Prefix.Should().Be("test");
-		pack.Names.Order(StringComparer.Ordinal).Should().Equal("star", "star-again", "star-mirrored", "wide");
+		pack.Names.Order(StringComparer.Ordinal).ToList().Should().Equal(["star", "star-again", "star-mirrored", "wide"]);
 		var star = pack.GetIcon("star")!;
 		(star.Width, star.Height, star.Left).Should().Be((24, 24, 0));
 		star.Body.Should().Be("""<path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="currentColor"/>""");
@@ -95,7 +94,7 @@ public class IconTests
 		var icon = new MermaidIcon("<g><script>alert(1)</script><circle r=\"3\" fill=\"currentColor\"/></g>", 8, 8);
 
 		icon.Body.Should().Be("""<g><circle r="3" fill="currentColor"/></g>""");
-		icon.Removed.Should().Equal(new SvgViolation("element", "script"));
+		icon.Removed.Should().Equal([new SvgViolation("element", "script")]);
 	}
 
 	[Test]
@@ -116,7 +115,7 @@ public class IconTests
 	[Test]
 	public void TheBuiltInArchitectureIconsAreRegisteredByDefault()
 	{
-		IconRegistry.Default.Prefixes.Should().Equal("mermaid-architecture");
+		IconRegistry.Default.Prefixes.Should().Equal(["mermaid-architecture"]);
 		var database = IconRegistry.Default.GetIcon("mermaid-architecture:database")!;
 
 		database.Removed.Should().BeEmpty();
@@ -154,7 +153,7 @@ public class IconTests
 	[Arguments("""{ "icons": {} }""")]
 	public void AMalformedPackIsAFormatException(string json)
 	{
-		var read = () => IconPack.FromIconifyJson(json);
+		Action read = () => IconPack.FromIconifyJson(json);
 
 		read.Should().Throw<FormatException>();
 	}

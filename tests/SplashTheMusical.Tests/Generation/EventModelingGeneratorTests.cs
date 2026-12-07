@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.EventModeling;
 
@@ -87,6 +86,6 @@ public class EventModelingGeneratorTests
 			"qualified name", "plain name", "leading zero", "missing source", "earlier source", "later source", "data reference",
 			"inline {", "inline \"", "inline '", "data", "filled block", "blank block", "note", "gwt without when", "gwt with when",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 }

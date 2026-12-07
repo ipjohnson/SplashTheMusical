@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Venn;
@@ -39,17 +38,17 @@ public class VennRenderTests
 		layout.Title.Y.Should().Be(16);
 		layout.Title.FontSize.Should().Be("16px");
 		layout.Areas.Select(a => a.ClassName).Should().Equal(
-			"venn-area venn-circle venn-set-0",
+			["venn-area venn-circle venn-set-0",
 			"venn-area venn-circle venn-set-1",
 			"venn-area venn-circle venn-set-2",
 			"venn-area venn-intersection",
 			"venn-area venn-intersection",
 			"venn-area venn-intersection",
-			"venn-area venn-intersection");
+			"venn-area venn-intersection"]);
 		layout.Areas.Select(a => string.Join('_', a.Sets)).Should().Equal(
-			"Frontend", "Backend", "DevOps", "Backend_Frontend", "Backend_DevOps", "DevOps_Frontend", "Backend_DevOps_Frontend");
+			["Frontend", "Backend", "DevOps", "Backend_Frontend", "Backend_DevOps", "DevOps_Frontend", "Backend_DevOps_Frontend"]);
 		layout.Areas.Select(a => (a.Label, a.LabelX, a.LabelY)).Should().Equal(
-			("Frontend", 276d, 307d), ("Backend", 523d, 307d), ("DevOps", 399d, 93d), ("Fullstack", 399d, 312d), ("", 466d, 198d), ("", 333d, 198d), ("", 400d, 236d));
+			[("Frontend", 276d, 307d), ("Backend", 523d, 307d), ("DevOps", 399d, 93d), ("Fullstack", 399d, 312d), ("", 466d, 198d), ("", 333d, 198d), ("", 400d, 236d)]);
 
 		Near(Box(layout.Areas[0]), 191.169, 155.016, 255.984, 255.984);
 		Near(Box(layout.Areas[3]), 352.847, 183.776, 94.305, 198.464);
@@ -92,13 +91,16 @@ public class VennRenderTests
 		// corpus/venn/e2e-venn-pr-check-6-...: mermaid.js's foreignObject boxes.
 		var layout = Layout("venn-beta\n  set A\n    text \"Item 1\"\n    text \"Item 2\"\n  set B\n    text \"Item 3\"\n  union A, B\n    text \"Shared\"\n");
 		layout.HasTextNodes.Should().BeTrue();
-		layout.TextAreas.Select(a => a.Nodes.Count).Should().Equal(2, 1, 1);
-		layout.TextAreas.Should().AllSatisfy(a => a.FontSize.Should().Be("20px"));
+		layout.TextAreas.Select(a => a.Nodes.Count).Should().Equal([2, 1, 1]);
+		foreach (var a in layout.TextAreas)
+		{
+			a.FontSize.Should().Be("20px");
+		}
 		Near(layout.TextAreas[0].Nodes[0], 58.698, 122.240, 117.760, 235.520);
 		Near(layout.TextAreas[0].Nodes[1], 189.542, 122.240, 117.760, 235.520);
 		Near(layout.TextAreas[1].Nodes[0], 499.240, 122.240, 235.520, 235.520);
 		Near(layout.TextAreas[2].Nodes[0], 332.225, 172.225, 135.550, 135.550);
-		layout.TextAreas[2].Nodes[0].Lines.Select(l => l.Text).Should().Equal("Shared");
+		layout.TextAreas[2].Nodes[0].Lines.Select(l => l.Text).Should().Equal(["Shared"]);
 
 		var middle = 172.225 + (135.550 / 2);
 		Math.Abs(layout.TextAreas[2].Nodes[0].Lines[0].Baseline - (middle - 11 + 18)).Should().BeLessThan(0.001);
@@ -112,8 +114,14 @@ public class VennRenderTests
 		node.Lines.Count.Should().BeGreaterThan(1);
 		string.Join(' ', node.Lines.Select(l => l.Text)).Should().Be("one two three four five six seven eight nine ten eleven twelve");
 		var font = new FontSpec("\"Recursive Variable\",arial,sans-serif", 20);
-		node.Lines.Should().AllSatisfy(l => TextMeasurer.Default.Measure(l.Text, font).Width.Should().BeLessThanOrEqualTo(node.Width));
-		node.Lines.Zip(node.Lines.Skip(1)).Should().AllSatisfy(p => (p.Second.Baseline - p.First.Baseline).Should().Be(22));
+		foreach (var l in node.Lines)
+		{
+			TextMeasurer.Default.Measure(l.Text, font).Width.Should().BeLessThanOrEqualTo(node.Width);
+		}
+		foreach (var p in node.Lines.Zip(node.Lines.Skip(1)))
+		{
+			(p.Second.Baseline - p.First.Baseline).Should().Be(22);
+		}
 	}
 
 	[Test]
@@ -121,7 +129,7 @@ public class VennRenderTests
 	{
 		var document = (VennDocument)Mermaid.Default.Parse("venn-beta\n  set C:8\n  set A:20\n  set B\n  union A, C\n  union C, B, A\n");
 		VennLayoutStep.RenderSets(document).Select(s => (string.Join(',', s.Sets), s.Size, s.Label)).Should().Equal(
-			("C", 8d, (string?)null), ("A", 20d, null), ("B", 10d, null), ("A,C", 2.5, null), ("A,B,C", 10d / 9, null), ("A,B", 2.5, ""), ("B,C", 2d, ""));
+			[("C", 8d, (string?)null), ("A", 20d, null), ("B", 10d, null), ("A,C", 2.5, null), ("A,B,C", 10d / 9, null), ("A,B", 2.5, ""), ("B,C", 2d, "")]);
 	}
 
 	[Test]
@@ -138,7 +146,7 @@ public class VennRenderTests
 	public void ALabelledSetNamedAfterAnObjectMethodIsDrawn()
 	{
 		var layout = Layout("venn-beta\n  set constructor[\"C\"]\n  set B\n");
-		layout.Areas.Select(a => a.Label).Should().Equal("C", "B");
+		layout.Areas.Select(a => a.Label).Should().Equal(["C", "B"]);
 	}
 
 	[Test]

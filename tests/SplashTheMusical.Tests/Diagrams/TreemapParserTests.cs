@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Treemap;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -52,26 +51,26 @@ public class TreemapParserTests
 		var document = Parse("treemap-beta\n\"A\"\n  \"B\": 1\n  \"C\"\n    \"D\": 2\n  \"E\": 3\n\"F\"\n");
 
 		document.Beta.Should().BeTrue();
-		Lines(document).Should().Equal("A", "A/B 1", "A/C", "A/C/D 2", "A/E 3", "F");
+		Lines(document).Should().Equal(["A", "A/B 1", "A/C", "A/C/D 2", "A/E 3", "F"]);
 	}
 
 	[Test]
 	public void GivesANodeBelowALeafToTheLeafsSection()
 	{
-		Lines(Parse("treemap\n\"A\"\n  \"B\": 1\n    \"C\": 2\n")).Should().Equal("A", "A/B 1", "A/C 2");
+		Lines(Parse("treemap\n\"A\"\n  \"B\": 1\n    \"C\": 2\n")).Should().Equal(["A", "A/B 1", "A/C 2"]);
 	}
 
 	[Test]
 	public void ComparesIndentationsByLength()
 	{
-		Lines(Parse("treemap\n  \"A\"\n      \"B\"\n    \"C\": 1\n\t\"D\": 2\n")).Should().Equal("A", "A/B", "A/C 1", "D 2");
+		Lines(Parse("treemap\n  \"A\"\n      \"B\"\n    \"C\": 1\n\t\"D\": 2\n")).Should().Equal(["A", "A/B", "A/C 1", "D 2"]);
 	}
 
 	[Test]
 	public void TakesTheSpaceAtALinesEndAsTheNextRowsIndentation()
 	{
-		Lines(Parse("treemap\n\"A\"   \n\"B\": 1\n")).Should().Equal("A", "A/B 1");
-		Lines(Parse("treemap\n\"A\" \"B\": 1\n")).Should().Equal("A", "A/B 1");
+		Lines(Parse("treemap\n\"A\"   \n\"B\": 1\n")).Should().Equal(["A", "A/B 1"]);
+		Lines(Parse("treemap\n\"A\" \"B\": 1\n")).Should().Equal(["A", "A/B 1"]);
 	}
 
 	[Test]
@@ -100,7 +99,7 @@ public class TreemapParserTests
 
 		document.Nodes[0].Name.Should().Be("say \"hi\"");
 		document.Nodes[0].ClassName.Should().Be("big");
-		document.Nodes[0].Value.Should().BeNull();
+		document.Nodes[0].Value.Should().NotHaveValue();
 		document.Nodes[0].Children[0].Name.Should().Be("a #35; &amp;");
 		document.Nodes[0].Children[0].ClassName.Should().Be("_x");
 	}
@@ -110,8 +109,8 @@ public class TreemapParserTests
 	{
 		var document = Parse("treemap\n\"A\"\nclassDef ab fill:#f00,stroke:blue  ;\n  classDef ab color:red\nclassDef cd;\nclassDef ef\n\"X\": 1\n");
 
-		document.ClassDefs.Select(c => (c.Name, c.Styles)).Should().Equal(("ab", "fill:#f00,stroke:blue  "), ("ab", "color:red"), ("cd", ""), ("ef", "\"X\": 1"));
-		Lines(document).Should().Equal("A");
+		document.ClassDefs.Select(c => (c.Name, c.Styles)).Should().Equal([("ab", "fill:#f00,stroke:blue  "), ("ab", "color:red"), ("cd", ""), ("ef", "\"X\": 1")]);
+		Lines(document).Should().Equal(["A"]);
 	}
 
 	[Test]

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Git;
 
@@ -53,14 +52,7 @@ public class GitGeneratorTests
 			iter: 3000);
 
 		refused.Should().Be(0);
-		seen.Should().Contain(
-		[
-			"direction none", "direction LR", "direction TB", "direction BT", "no title", "empty title", "title", "accTitle",
-			"accDescr", "accDescr block", "commit", "commit id", "commit msg", "commit tag", "commit type", "branch reference",
-			"branch string", "branch order", "checkout", "merge", "merge id", "merge tag", "merge type", "cherry-pick",
-			"cherry-pick parent", "cherry-pick tag", "cherry-pick empty tag", "db Normal", "db Reverse", "db Highlight",
-			"db Merge", "db CherryPick",
-		]);
+		seen.ToList().Should().Contain("direction none").And.Contain("direction LR").And.Contain("direction TB").And.Contain("direction BT").And.Contain("no title").And.Contain("empty title").And.Contain("title").And.Contain("accTitle").And.Contain("accDescr").And.Contain("accDescr block").And.Contain("commit").And.Contain("commit id").And.Contain("commit msg").And.Contain("commit tag").And.Contain("commit type").And.Contain("branch reference").And.Contain("branch string").And.Contain("branch order").And.Contain("checkout").And.Contain("merge").And.Contain("merge id").And.Contain("merge tag").And.Contain("merge type").And.Contain("cherry-pick").And.Contain("cherry-pick parent").And.Contain("cherry-pick tag").And.Contain("cherry-pick empty tag").And.Contain("db Normal").And.Contain("db Reverse").And.Contain("db Highlight").And.Contain("db Merge").And.Contain("db CherryPick");
 	}
 
 	private static IEnumerable<string> Parts(GitStatement statement)

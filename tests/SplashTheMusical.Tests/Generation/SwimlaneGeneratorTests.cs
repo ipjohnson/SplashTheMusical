@@ -1,6 +1,5 @@
 using CsCheck;
 using SplashTheMusical.Diagrams.Flowchart;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Generation;
 

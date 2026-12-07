@@ -2,7 +2,6 @@ using System.Buffers;
 using System.Globalization;
 using System.Xml.Linq;
 using SplashTheMusical.Rendering;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Rendering;
 

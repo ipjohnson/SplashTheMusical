@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Architecture;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -104,14 +103,14 @@ public class ArchitectureParserTests
 
 		document.DiagramTitle.Should().Be("Cloud view");
 		document.AccessibilityTitle.Should().Be("a title");
-		document.Groups.Select(g => (g.Id, g.Icon, g.Title, g.Parent)).Should().Equal(("outer", "logos:aws", "Outer", null), ("inner", "cloud", null, "outer"));
-		document.Services.Select(s => (s.Id, s.Icon, s.IconText, s.Title, s.Parent)).Should().Equal(("db", "database", null, "Database", "inner"), ("txt", null, "a \"b\"\n", "Main \"API\"", null));
-		document.Junctions.Select(j => (j.Id, j.Parent)).Should().Equal(("j", "outer"));
+		document.Groups.Select(g => (g.Id, g.Icon, g.Title, g.Parent)).Should().Equal([("outer", "logos:aws", "Outer", null), ("inner", "cloud", null, "outer")]);
+		document.Services.Select(s => (s.Id, s.Icon, s.IconText, s.Title, s.Parent)).Should().Equal([("db", "database", null, "Database", "inner"), ("txt", null, "a \"b\"\n", "Main \"API\"", null)]);
+		document.Junctions.Select(j => (j.Id, j.Parent)).Should().Equal([("j", "outer")]);
 		document.Edges.Select(e => (e.LhsId, e.LhsDir, e.LhsInto, e.LhsGroup, e.RhsId, e.RhsDir, e.RhsInto, e.RhsGroup, e.Title)).Should().Equal(
-			("db", ArchitectureDirection.Left, true, true, "txt", ArchitectureDirection.Right, false, false, "label"),
-			("txt", ArchitectureDirection.Top, false, false, "j", ArchitectureDirection.Bottom, true, false, null));
+			[("db", ArchitectureDirection.Left, true, true, "txt", ArchitectureDirection.Right, false, false, "label"),
+			("txt", ArchitectureDirection.Top, false, false, "j", ArchitectureDirection.Bottom, true, false, null)]);
 		document.Alignments.Single().Direction.Should().Be(ArchitectureAlignmentDirection.Row);
-		document.Alignments.Single().Members.Should().Equal("db", "txt", "j");
+		document.Alignments.Single().Members.Should().Equal(["db", "txt", "j"]);
 	}
 
 	[Test]
@@ -132,7 +131,7 @@ public class ArchitectureParserTests
 	{
 		var document = Parse("architecture-beta\n    service a(server)[A]\n---\nfoo\n---\n    service b(server)[B]\n");
 
-		document.Services.Select(s => s.Id).Should().Equal("a", "b");
+		document.Services.Select(s => s.Id).Should().Equal(["a", "b"]);
 	}
 
 	[Test]
@@ -155,8 +154,8 @@ public class ArchitectureParserTests
 	{
 		var document = Parse("architecture-beta\n group g\n service a in g\n service b in g\n a:L -- R:b\n");
 
-		document.Groups[0].Id.Should().BeSameAs(document.Services[0].Parent);
-		document.Services[0].Id.Should().BeSameAs(document.Edges[0].LhsId);
+		ReferenceEquals(document.Groups[0].Id, document.Services[0].Parent).Should().BeTrue();
+		ReferenceEquals(document.Services[0].Id, document.Edges[0].LhsId).Should().BeTrue();
 	}
 
 	private static ArchitectureDocument Parse(string source) => (ArchitectureDocument)Mermaid.Default.Parse(source);

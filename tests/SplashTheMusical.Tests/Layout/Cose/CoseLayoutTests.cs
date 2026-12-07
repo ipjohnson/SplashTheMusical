@@ -3,7 +3,6 @@ using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Cose;
 using SplashTheMusical.Layout.Paths;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout.Cose;
 

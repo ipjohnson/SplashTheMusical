@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Railroad;
 
@@ -49,25 +48,16 @@ public class RailroadGeneratorTests
 			iter: 3_000,
 			threads: 1);
 
-		seen.Should().Contain([
-			"Railroad", "Ebnf", "Abnf", "Peg", "no title", "empty title", "title", "accTitle", "accDescr", "accDescr block",
-			"no rules", "rules", "keyword prefix", "empty string", "escaped string",
-		]);
+		seen.ToList().Should().Contain("Railroad").And.Contain("Ebnf").And.Contain("Abnf").And.Contain("Peg").And.Contain("no title").And.Contain("empty title").And.Contain("title").And.Contain("accTitle").And.Contain("accDescr").And.Contain("accDescr block").And.Contain("no rules").And.Contain("rules").And.Contain("keyword prefix").And.Contain("empty string").And.Contain("escaped string");
 		foreach (var notation in new[] { "Railroad", "Ebnf", "Abnf", "Peg" })
 		{
-			seen.Should().Contain([
-				$"{notation} RailroadTerminal", $"{notation} RailroadNonterminal",
-				$"{notation} RailroadSequence", $"{notation} RailroadChoice", $"{notation} RailroadOptional",
-				$"{notation} zero or more", $"{notation} one or more",
-				$"{notation} RailroadSequence in RailroadSequence", $"{notation} RailroadChoice in RailroadChoice",
-				$"{notation} RailroadChoice in RailroadSequence", $"{notation} RailroadRepetition in RailroadRepetition",
-			]);
+			seen.ToList().Should().Contain($"{notation} RailroadTerminal").And.Contain($"{notation} RailroadNonterminal").And.Contain($"{notation} RailroadSequence").And.Contain($"{notation} RailroadChoice").And.Contain($"{notation} RailroadOptional").And.Contain($"{notation} zero or more").And.Contain($"{notation} one or more").And.Contain($"{notation} RailroadSequence in RailroadSequence").And.Contain($"{notation} RailroadChoice in RailroadChoice").And.Contain($"{notation} RailroadChoice in RailroadSequence").And.Contain($"{notation} RailroadRepetition in RailroadRepetition");
 		}
 
-		seen.Should().Contain(["Railroad RailroadSpecial", "Ebnf RailroadSpecial", "Peg RailroadSpecial", "Ebnf RailroadExclusion"]);
-		seen.Should().Contain(["Abnf bounded", "Abnf exactly", "Abnf zero times", "Peg RailroadLookahead", "Peg negative lookahead", "Peg RailroadLookahead in RailroadLookahead"]);
-		seen.Should().NotContain(["Railroad RailroadExclusion", "Abnf RailroadExclusion", "Peg RailroadExclusion", "Abnf RailroadSpecial"]);
-		seen.Should().NotContain(["Railroad RailroadLookahead", "Ebnf RailroadLookahead", "Abnf RailroadLookahead"]);
+		seen.ToList().Should().Contain("Railroad RailroadSpecial").And.Contain("Ebnf RailroadSpecial").And.Contain("Peg RailroadSpecial").And.Contain("Ebnf RailroadExclusion");
+		seen.ToList().Should().Contain("Abnf bounded").And.Contain("Abnf exactly").And.Contain("Abnf zero times").And.Contain("Peg RailroadLookahead").And.Contain("Peg negative lookahead").And.Contain("Peg RailroadLookahead in RailroadLookahead");
+		seen.ToList().Should().NotContain("Railroad RailroadExclusion").And.NotContain("Abnf RailroadExclusion").And.NotContain("Peg RailroadExclusion").And.NotContain("Abnf RailroadSpecial");
+		seen.ToList().Should().NotContain("Railroad RailroadLookahead").And.NotContain("Ebnf RailroadLookahead").And.NotContain("Abnf RailroadLookahead");
 	}
 
 	private static void Walk(RailroadExpression expression, RailroadExpression? parent, RailroadNotation notation, List<string> parts)

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Packet;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -64,9 +63,9 @@ public class PacketParserTests
 
 		document.DiagramTitle.Should().Be("x y");
 		document.Blocks.Select(b => (b.Start, b.End, b.Bits, b.Label)).Should().Equal(
-			(0, 15, null, "a"),
+			[(0, 15, null, "a"),
 			(16, null, null, "b\ncq\"d"),
-			(null, null, 8, "e"));
+			(null, null, 8, "e")]);
 	}
 
 	[Test]
@@ -110,11 +109,11 @@ public class PacketParserTests
 		var words = PacketData.Words(document, 16);
 
 		words.Select(w => string.Join(' ', w.Select(p => $"{p.Start}-{p.End}:{p.Label}"))).Should().Equal(
-			"0-9:a 10-15:b",
+			["0-9:a 10-15:b",
 			"16-31:b",
 			"32-39:b 40-47:c",
 			"48-63:c",
-			"64-79:c");
+			"64-79:c"]);
 	}
 
 	[Test]

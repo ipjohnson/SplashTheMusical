@@ -9,7 +9,6 @@ using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 using DagreGraph = SplashTheMusical.Layout.Dagre.LayoutGraph;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 

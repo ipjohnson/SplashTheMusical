@@ -1,6 +1,5 @@
 using System.Globalization;
 using SplashTheMusical.Diagrams.Gantt;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Diagrams;
 

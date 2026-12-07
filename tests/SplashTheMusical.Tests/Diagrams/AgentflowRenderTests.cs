@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Agentflow;
@@ -76,14 +75,14 @@ public class AgentflowRenderTests
 	{
 		var (nodes, edges) = Data(Collapsed);
 
-		nodes.Select(n => n.Id).Should().Equal("outer", "start", "mail");
+		nodes.Select(n => n.Id).Should().Equal(["outer", "start", "mail"]);
 		var outer = nodes[0];
 		outer.Shape.Should().Be("collapsedGroup");
 		outer.IsGroup.Should().BeFalse();
 		outer.ContainerType.Should().Be("flow");
 
 		// a --> b lies inside the collapsed flow and goes, and the edges that cross its border end on it.
-		edges.Select(e => e.Start + " " + e.End).Should().Equal("start outer", "outer start");
+		edges.Select(e => e.Start + " " + e.End).Should().Equal(["start outer", "outer start"]);
 		edges[1].Stroke.Should().Be(FlowchartStroke.Dotted);
 		edges[1].ArrowTypeEnd.Should().Be("none");
 		edges[0].ArrowTypeEnd.Should().Be("arrow_point");
@@ -190,10 +189,10 @@ public class AgentflowRenderTests
 
 		strict.Should().Be(new Mermaid().RenderSvg(Plain));
 		diagnostics.Select(d => d.Message).Should().Equal(
-			"Strict styling dropped classDef hot.",
+			["Strict styling dropped classDef hot.",
 			"Strict styling dropped class hot on a.",
 			"Strict styling dropped style on b.",
-			"Strict styling dropped linkStyle 0.");
+			"Strict styling dropped linkStyle 0."]);
 	}
 
 	private static (List<FlowNode> Nodes, List<FlowEdge> Edges) Data(string source)

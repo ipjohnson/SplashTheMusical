@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Wardley;
 
@@ -141,7 +140,7 @@ public class WardleyGeneratorTests
 			"from port Both", "to port Forward", "to port Backward", "to port Both", "no link label", "empty link label",
 			"link label", "evolve", "evolve of no node", "note", "annotation", "accelerator", "deaccelerator", "annotations",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 		refused.Should().Be(0);
 	}
 

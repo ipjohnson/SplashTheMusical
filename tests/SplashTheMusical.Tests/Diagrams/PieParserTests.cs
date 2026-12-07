@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Pie;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -49,7 +48,7 @@ public class PieParserTests
 
 		document.ShowData.Should().BeTrue();
 		document.DiagramTitle.Should().Be("x y");
-		document.Sections.Select(s => (s.Label, s.Value)).Should().Equal(("a", 1), ("b\ncq\"d", 0.5), ("a", 2));
+		document.Sections.Select(s => (s.Label, s.Value)).Should().Equal([("a", 1), ("b\ncq\"d", 0.5), ("a", 2)]);
 	}
 
 	[Test]

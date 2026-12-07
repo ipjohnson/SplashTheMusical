@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Sankey;
@@ -19,10 +18,10 @@ public class SankeyRenderTests
 	{
 		// corpus/sankey/docs-sankey-003: the oracle's node boxes, and a viewBox that the label of Losses opens upward.
 		var layout = Layout("sankey\n\nBio-conversion,Losses,26.862\nBio-conversion,Solid,280.322\nBio-conversion,Gas,81.144\n");
-		layout.Nodes.Select(n => n.Id).Should().Equal("Bio-conversion", "Losses", "Solid", "Gas");
+		layout.Nodes.Select(n => n.Id).Should().Equal(["Bio-conversion", "Losses", "Solid", "Gas"]);
 		Near(Box(layout.Nodes[0]), 0, 35.261, 10, 346);
 		Near(Box(layout.Nodes[1]), 590, 0, 10, 23.934);
-		layout.Labels.Select(l => l.Text).Should().Equal("Bio-conversion 388.33", "Losses 26.86", "Solid 280.32", "Gas 81.14");
+		layout.Labels.Select(l => l.Text).Should().Equal(["Bio-conversion 388.33", "Losses 26.86", "Solid 280.32", "Gas 81.14"]);
 		layout.Labels[0].AnchorEnd.Should().BeFalse();
 		layout.Labels[0].X.Should().Be(16);
 		layout.Labels[1].AnchorEnd.Should().BeTrue();
@@ -43,19 +42,19 @@ public class SankeyRenderTests
 		// largest, and every label is after its node.
 		var layout = Layout("---\nconfig:\n  sankey:\n    labelStyle: outlined\n---\nsankey\n  a,b,10\n  b,c,10\n");
 		layout.Outlined.Should().BeTrue();
-		layout.Labels.Select(l => l.AnchorEnd).Should().Equal(false, false, false);
+		layout.Labels.Select(l => l.AnchorEnd).Should().Equal([false, false, false]);
 		Math.Abs(layout.ViewBox!.Value.Width - 632.469).Should().BeLessThan(0.001, $"{layout.ViewBox}");
 
 		// b and c both have 30, and b comes first, so a's label is before it.
 		var centred = Layout("---\nconfig:\n  sankey:\n    labelStyle: outlined\n---\nsankey\n  a,b,10\n  b,c,30\n");
-		centred.Labels.Select(l => l.AnchorEnd).Should().Equal(true, false, false);
+		centred.Labels.Select(l => l.AnchorEnd).Should().Equal([true, false, false]);
 	}
 
 	[Test]
 	public void WithoutValuesALabelIsTheIdMovedDown()
 	{
 		var layout = Layout("---\nconfig:\n  sankey:\n    showValues: false\n---\nsankey\n  a,b,10\n");
-		layout.Labels.Select(l => l.Text).Should().Equal("a", "b");
+		layout.Labels.Select(l => l.Text).Should().Equal(["a", "b"]);
 		layout.LabelDy.Should().Be("0.35em");
 	}
 
@@ -63,7 +62,7 @@ public class SankeyRenderTests
 	public void ValuesAreRoundedToHundredthsBetweenThePrefixAndSuffix()
 	{
 		var layout = Layout("---\nconfig:\n  sankey:\n    prefix: $\n    suffix: B\n---\nsankey\n  a,b,1.239\n");
-		layout.Labels.Select(l => l.Text).Should().Equal("a $1.24B", "b $1.24B");
+		layout.Labels.Select(l => l.Text).Should().Equal(["a $1.24B", "b $1.24B"]);
 	}
 
 	[Test]
@@ -72,11 +71,11 @@ public class SankeyRenderTests
 		// corpus/sankey/e2e-sankey-nightly-check-fallback-colors-for-unspecified-nodes: a is red, and b and c take
 		// schemeTableau10's first two colours, because a never reaches the scale.
 		var layout = Layout("---\nconfig:\n  sankey:\n    nodeColors:\n      a: '#ff0000'\n---\nsankey\n  a,b,10\n  b,c,20\n");
-		layout.Nodes.Select(n => n.Fill).Should().Equal("#ff0000", "#4e79a7", "#f28e2c");
+		layout.Nodes.Select(n => n.Fill).Should().Equal(["#ff0000", "#4e79a7", "#f28e2c"]);
 		layout.Links[0].StartColor.Should().Be("#ff0000");
 		layout.Links[0].EndColor.Should().Be("#4e79a7");
 		layout.Links[0].Stroke.Should().Be("url(#mermaid-linearGradient-4)");
-		layout.Nodes.Select(n => n.ElementId).Should().Equal("mermaid-node-1", "mermaid-node-2", "mermaid-node-3");
+		layout.Nodes.Select(n => n.ElementId).Should().Equal(["mermaid-node-1", "mermaid-node-2", "mermaid-node-3"]);
 	}
 
 	[Test]
@@ -102,7 +101,7 @@ public class SankeyRenderTests
 	[Test]
 	public void UseMaxWidthFalseGivesTheHeight()
 	{
-		Layout("sankey\n  a,b,1\n").Height.Should().BeNull();
+		Layout("sankey\n  a,b,1\n").Height.Should().NotHaveValue();
 		Layout("---\nconfig:\n  sankey:\n    useMaxWidth: false\n---\nsankey\n  a,b,1\n").Height.Should().Be(400);
 	}
 

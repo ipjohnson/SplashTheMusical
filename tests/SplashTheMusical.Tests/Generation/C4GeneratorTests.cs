@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.C4;
 
@@ -37,7 +36,7 @@ public class C4GeneratorTests
 		expected.AddRange(Enum.GetValues<C4UpdateKind>().Select(k => $"update {k}"));
 		expected.AddRange(["depth 2", "named", "empty", "line break", "entity code",
 			"form title", "form accTitle:", "form accDescription", "form accDescr:", "form accDescr {"]);
-		seen.Should().Contain(expected);
+		expected.Except(seen).Should().BeEmpty();
 
 		void Walk(List<C4Statement> statements, int depth)
 		{
@@ -83,7 +82,7 @@ public class C4GeneratorTests
 			db.RelWithUnknownEnd().Should().BeNull("mermaid.js fails to draw a relation whose end is no element or boundary");
 			var aliases = new List<string>();
 			Boundaries(document.Statements, aliases);
-			aliases.Should().OnlyHaveUniqueItems("mermaid.js recurses for ever on a boundary inside one of its own alias");
+			aliases.Should().HaveCount(aliases.Distinct().Count(), "mermaid.js recurses for ever on a boundary inside one of its own alias");
 		}, iter: 1_000, threads: 1);
 
 		static void Boundaries(List<C4Statement> statements, List<string> aliases)

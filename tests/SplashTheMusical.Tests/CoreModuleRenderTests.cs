@@ -3,7 +3,6 @@ using System.Text;
 using System.Xml.Linq;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Rendering;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 

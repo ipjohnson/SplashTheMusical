@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Tests.Generation;
 
@@ -67,7 +66,7 @@ public class GanttWriterTests
 	{
 		var document = new GanttDocument { Statements = [new GanttTask(name, "1d")] };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>(reason);
 	}
@@ -80,7 +79,7 @@ public class GanttWriterTests
 	{
 		var document = new GanttDocument { Statements = [new GanttTask("x", data)] };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -97,14 +96,14 @@ public class GanttWriterTests
 			.Task("Test", null, "2d")
 			.Build();
 
-		document.Statements.OfType<GanttTask>().Select(t => t.Data).Should().Equal("design, 2024-01-01, 5d", "crit, after design, 10d", "2d");
+		document.Statements.OfType<GanttTask>().Select(t => t.Data).Should().Equal(["design, 2024-01-01, 5d", "crit, after design, 10d", "2d"]);
 		Mermaid.Default.Write(document).Should().Contain("\n  Implement:crit, after design, 10d\n");
 	}
 
 	[Test]
 	public void TheBuilderRefusesAnIdWithoutAStart()
 	{
-		var task = () => new GanttBuilder().Task("a", null, "1d", id: "a");
+		Action task = () => new GanttBuilder().Task("a", null, "1d", id: "a");
 
 		task.Should().Throw<ArgumentException>();
 	}

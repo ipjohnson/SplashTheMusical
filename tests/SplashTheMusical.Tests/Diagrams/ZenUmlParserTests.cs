@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.ZenUml;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -26,7 +25,7 @@ public class ZenUmlParserTests
 		(service.Name, service.Stereotype, service.Emoji, service.Width, service.Label, service.Color).Should().Be(("Book Service", "Repo", "db", "200", "BS label", "#ff0000"));
 		var group = (ZenUmlGroup)document.Declarations[2];
 		group.Name.Should().Be("Backend");
-		group.Participants!.Select(p => p.Name).Should().Equal("API", "Worker");
+		group.Participants!.Select(p => p.Name).Should().Equal(["API", "Worker"]);
 		document.Starter!.Name.Should().Be("Alice");
 		document.Statements.Should().ContainSingle().Which.Should().BeOfType<ZenUmlAsyncMessage>();
 	}
@@ -36,8 +35,8 @@ public class ZenUmlParserTests
 	{
 		var document = Parse("zenuml\n  A\n  B\n  B.m()\n  C->D: x\n");
 
-		document.Declarations.Cast<ZenUmlParticipant>().Select(p => p.Name).Should().Equal("A", "B");
-		document.Statements.Select(s => s.GetType().Name).Should().Equal(nameof(ZenUmlMessage), nameof(ZenUmlAsyncMessage));
+		document.Declarations.Cast<ZenUmlParticipant>().Select(p => p.Name).Should().Equal(["A", "B"]);
+		document.Statements.Select(s => s.GetType().Name).Should().Equal([nameof(ZenUmlMessage), nameof(ZenUmlAsyncMessage)]);
 	}
 
 	[Test]
@@ -138,13 +137,13 @@ public class ZenUmlParserTests
 		(alt.Condition, alt.ElseIfs.Single().Condition, alt.Else!.Statements!.Count).Should().Be(("x > 1", "y", 0));
 		var fragments = document.Statements.Skip(1).Take(7).Cast<ZenUmlFragment>().Select(f => (f.Kind, f.Condition, f.Statements?.Count));
 		fragments.Should().Equal(
-			(ZenUmlFragmentKind.Loop, "i < 10", 1),
+			[(ZenUmlFragmentKind.Loop, "i < 10", 1),
 			(ZenUmlFragmentKind.Loop, null, 1),
 			(ZenUmlFragmentKind.Opt, null, null),
 			(ZenUmlFragmentKind.Par, null, 2),
 			(ZenUmlFragmentKind.Critical, "now", 1),
 			(ZenUmlFragmentKind.Section, "s1", 1),
-			(ZenUmlFragmentKind.Section, null, 1));
+			(ZenUmlFragmentKind.Section, null, 1)]);
 		var @try = (ZenUmlTry)document.Statements[8];
 		(@try.Statements.Count, @try.Catches.Single().Condition, @try.Finally!.Count).Should().Be((1, "Timeout e", 0));
 		((ZenUmlRef)document.Statements[9]).Text.Should().Be("Login, A, B");

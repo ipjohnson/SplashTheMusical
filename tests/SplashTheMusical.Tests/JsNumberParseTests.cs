@@ -1,6 +1,5 @@
 using System.Globalization;
 using CsCheck;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests;
 

@@ -1,6 +1,5 @@
 using System.Globalization;
 using SplashTheMusical.Layout.Treemaps;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

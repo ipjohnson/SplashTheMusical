@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.C4;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -24,15 +23,17 @@ public class C4ParserTests
 		(document.DiagramType, document.Kind, document.DiagramTitle).Should().Be(("c4", C4DiagramKind.Container, "Container diagram"));
 		var person = (C4Element)document.Statements[0];
 		person.Kind.Should().Be(C4ElementKind.Person);
-		Values(person).Should().Equal("customer", "Customer", "A customer");
+		Values(person).Should().Equal(["customer", "Customer", "A customer"]);
 		var boundary = (C4Boundary)document.Statements[1];
-		(boundary.Kind, Values(boundary)).Should().BeEquivalentTo((C4BoundaryKind.SystemBoundary, new[] { "c1", "Internet Banking" }));
+		boundary.Kind.Should().Be(C4BoundaryKind.SystemBoundary);
+		Values(boundary).Should().Equal(["c1", "Internet Banking"]);
 		var spa = (C4Element)boundary.Statements[0];
 		(spa.Arguments[3].Name, spa.Arguments[3].Value).Should().Be(("sprite", "browser"));
 		((C4Element)boundary.Statements[1]).Kind.Should().Be(C4ElementKind.ContainerDb);
 		var relation = (C4Relation)document.Statements[2];
-		(relation.Kind, Values(relation)).Should().BeEquivalentTo((C4RelationKind.RelBack, new[] { "spa", "customer", "Uses", "HTTPS" }));
-		document.Statements.Skip(3).Cast<C4Update>().Select(u => u.Kind).Should().Equal(C4UpdateKind.RelStyle, C4UpdateKind.LayoutConfig);
+		relation.Kind.Should().Be(C4RelationKind.RelBack);
+		Values(relation).Should().Equal(["spa", "customer", "Uses", "HTTPS"]);
+		document.Statements.Skip(3).Cast<C4Update>().Select(u => u.Kind).Should().Equal([C4UpdateKind.RelStyle, C4UpdateKind.LayoutConfig]);
 	}
 
 	[Test]
@@ -49,9 +50,9 @@ public class C4ParserTests
 	{
 		var document = Parse("C4Context\nPerson(,a, b, \"\",, \"c d\" , $k = \"  v \")\nSystem( , \"x\")\n");
 
-		Values((C4Statement)document.Statements[0]).Should().Equal("", "a", "b", "", "", "c d", "", "v");
+		Values((C4Statement)document.Statements[0]).Should().Equal(["", "a", "b", "", "", "c d", "", "v"]);
 		((C4Statement)document.Statements[0]).Arguments[^1].Name.Should().Be("k");
-		Values(document.Statements[1]).Should().Equal("", "x");
+		Values(document.Statements[1]).Should().Equal(["", "x"]);
 	}
 
 	[Test]
@@ -59,7 +60,7 @@ public class C4ParserTests
 	{
 		var document = Parse("C4Context\nPerson(a, b)\nSystem(c, \"d\")\n");
 
-		Values(document.Statements.Single()).Should().Equal("a", "b)\nSystem(c", "d");
+		Values(document.Statements.Single()).Should().Equal(["a", "b)\nSystem(c", "d"]);
 	}
 
 	[Test]
@@ -109,7 +110,7 @@ public class C4ParserTests
 
 		mermaid.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
 		document.Should().BeNull();
-		diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
 	[Test]
@@ -133,13 +134,13 @@ public class C4ParserTests
 		var mermaid = new Mermaid();
 		var document = mermaid.Parse("C4Context\nPerson(a, \"A\")\nRel(a, b, \"uses\")\n");
 
-		var render = () => mermaid.RenderSvg(document);
+		Action render = () => mermaid.RenderSvg(document);
 
 		render.Should().Throw<MermaidParseException>().Which.Message.Should().Contain("C4 rel \"a\" -> \"b\" references an unknown shape or boundary");
 		mermaid.RenderSvg(mermaid.Parse("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n}\nRel(a, b, \"uses\")\n")).Should().NotBeNull();
 
 		// mermaid.js never draws the global boundary, so a relation to it has no outline to meet.
-		var global = () => mermaid.RenderSvg(mermaid.Parse("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n}\nRel(a, global, \"x\")\n"));
+		Action global = () => mermaid.RenderSvg(mermaid.Parse("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n}\nRel(a, global, \"x\")\n"));
 		global.Should().Throw<MermaidParseException>().Which.Message.Should().Contain("C4 element \"global\" has no intersect function");
 	}
 

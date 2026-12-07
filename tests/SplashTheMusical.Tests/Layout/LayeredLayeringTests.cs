@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Layout.Layered;
-using VerificationGlue.Fluent;
 
 namespace SplashTheMusical.Tests.Layout;
 

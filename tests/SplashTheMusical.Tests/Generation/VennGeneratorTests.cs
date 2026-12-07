@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 
 namespace SplashTheMusical.Tests.Generation;
@@ -56,7 +55,7 @@ public class VennGeneratorTests
 			"whole", "plain id", "quoted id", "text of a subset", "text of other sets", "text without label", "text with label",
 			"style of one", "style of a union", "value", "value of words",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	[Test]

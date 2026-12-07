@@ -1,5 +1,4 @@
 using System.Globalization;
-using AwesomeAssertions;
 using SplashTheMusical.Layout.Dagre;
 
 namespace SplashTheMusical.Tests.Layout;

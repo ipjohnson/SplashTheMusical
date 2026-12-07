@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Ishikawa;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -42,7 +41,7 @@ public class IshikawaParserTests
 		var document = Parse("ishikawa-beta\n        Effect\n  Cause A\n    Subcause A1\n  Cause B\n");
 
 		document.Root!.Text.Should().Be("Effect");
-		Lines(document).Should().Equal("Cause A", "Cause A / Subcause A1", "Cause B");
+		Lines(document).Should().Equal(["Cause A", "Cause A / Subcause A1", "Cause B"]);
 	}
 
 	[Test]
@@ -50,13 +49,13 @@ public class IshikawaParserTests
 	{
 		var document = Parse("ishikawa-beta\n  Effect\n      A\n    B\n  C\n        C1\n      C2\n    D\n");
 
-		Lines(document).Should().Equal("A", "B", "C", "C / C1", "C2", "D");
+		Lines(document).Should().Equal(["A", "B", "C", "C / C1", "C2", "D"]);
 	}
 
 	[Test]
 	public void ComparesIndentationsByLengthWithATabAsOne()
 	{
-		Lines(Parse("ishikawa\n\tEffect\n\tA\n\t\tA1\n  \tA2\n\tB\n")).Should().Equal("A", "A / A1", "A / A1 / A2", "B");
+		Lines(Parse("ishikawa\n\tEffect\n\tA\n\t\tA1\n  \tA2\n\tB\n")).Should().Equal(["A", "A / A1", "A / A1 / A2", "B"]);
 	}
 
 	[Test]
@@ -65,7 +64,7 @@ public class IshikawaParserTests
 		var document = Parse("ishikawa-beta Effect\n  A\n");
 
 		document.Root!.Text.Should().Be("Effect");
-		Lines(document).Should().Equal("A");
+		Lines(document).Should().Equal(["A"]);
 	}
 
 	[Test]
@@ -74,7 +73,7 @@ public class IshikawaParserTests
 		var document = Parse("ishikawa-beta\n  #quot;Effect#quot; &amp; <b>bold</b>  \n  a %% b\t\n  Line<br>break\n");
 
 		document.Root!.Text.Should().Be("#quot;Effect#quot; &amp; <b>bold</b>");
-		Lines(document).Should().Equal("a %% b", "Line<br>break");
+		Lines(document).Should().Equal(["a %% b", "Line<br>break"]);
 	}
 
 	[Test]
