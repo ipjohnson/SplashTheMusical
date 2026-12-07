@@ -23,6 +23,7 @@ internal sealed partial class LayeredDocument
 	/// <param name="animation">The animation the layers play, with its state tracks lowered to overlays.</param>
 	/// <param name="model">The document's animation, as the reader gave it.</param>
 	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
+	/// <param name="messages">The lowering of the travels, whose overlays are named by their link, or <c>null</c>.</param>
 	/// <param name="view">The keys of the view a close focus moves, or none.</param>
 	public LayeredDocument(
 		byte[] still,
@@ -33,6 +34,7 @@ internal sealed partial class LayeredDocument
 		Checkpoint checkpoint,
 		DiagramAnimation? model = null,
 		AnimationStates? states = null,
+		AnimationMessages? messages = null,
 		IReadOnlyList<ViewKey>? view = null)
 	{
 		_still = still;
@@ -79,7 +81,7 @@ internal sealed partial class LayeredDocument
 			}
 		}
 
-		_names = Names(scope, animation, byId, states);
+		_names = Names(scope, animation, byId, states, messages);
 	}
 
 	public DiagramAnimation Animation { get; }
@@ -244,85 +246,124 @@ internal sealed partial class LayeredDocument
 
 	/// <summary>
 	/// The manifest, which names the base and the layers by file in the file form, and holds their text in the bundle
-	/// form.
+	/// form. <paramref name="others"/> gives the render of each ending this one does not play, by its place among the
+	/// endings, whose manifest is that ending's <c>manifest</c>.
 	/// </summary>
-	public string Manifest(string? baseText, IReadOnlyList<string>? layerTexts)
+	public string Manifest(string? baseText, IReadOnlyList<string>? layerTexts, IReadOnlyList<AnimatedSvg?>? others = null)
 	{
-		var bundle = baseText is not null;
 		var buffer = new ArrayBufferWriterOf(4096);
-		using (var json = new Utf8JsonWriter(buffer, bundle ? CompactJson : IndentedJson))
+		using (var json = new Utf8JsonWriter(buffer, baseText is not null ? CompactJson : IndentedJson))
 		{
-			json.WriteStartObject();
-			json.WriteNumber("version", 1);
-			if (bundle)
-			{
-				json.WriteString("svgText", baseText);
-			}
-			else
-			{
-				json.WriteString("svg", "base.svg");
-			}
-
-			json.WriteStartArray("viewBox");
-			json.WriteNumberValue(ViewBox.X);
-			json.WriteNumberValue(ViewBox.Y);
-			json.WriteNumberValue(ViewBox.Width);
-			json.WriteNumberValue(ViewBox.Height);
-			json.WriteEndArray();
-			json.WriteNumber("duration", Seconds(Animation.Duration));
-			json.WriteBoolean("autoplay", Autoplay);
-			json.WriteBoolean("loop", Animation.Loop);
-			json.WriteNumber("hold", Seconds(Animation.Hold));
-			json.WriteNumber("intro", Seconds(Animation.Intro));
-			json.WriteStartArray("steps");
-			foreach (var step in Animation.Steps)
-			{
-				json.WriteStartObject();
-				json.WriteNumber("begin", Seconds(step.Begin));
-				json.WriteNumber("end", Seconds(step.End));
-				json.WriteString("label", step.Label);
-				NullableString(json, "from", step.From);
-				NullableString(json, "to", step.To);
-				json.WriteEndObject();
-			}
-
-			json.WriteEndArray();
-			json.WriteStartObject("names");
-			foreach (var (id, label) in _names)
-			{
-				json.WriteString(id, label);
-			}
-
-			json.WriteEndObject();
-			json.WriteStartArray("layers");
-			foreach (var part in Parts)
-			{
-				if (part.Index >= 0)
-				{
-					WriteLayer(json, part, layerTexts?[part.Index]);
-				}
-			}
-
-			json.WriteEndArray();
-			json.WriteStartArray("tracks");
-			foreach (var (layer, track) in Tracks)
-			{
-				WriteTrack(json, layer, track);
-			}
-
-			json.WriteEndArray();
-			if (View.Count > 0)
-			{
-				WriteView(json);
-			}
-
-			json.WriteEndObject();
+			WriteManifest(json, baseText, layerTexts, "", others);
 		}
 
 		return buffer.Text;
 	}
 
-	private static void WriteLayer(Utf8JsonWriter json, Part part, string? text)
+	/// <summary>
+	/// Writes the manifest, as <see cref="Manifest"/> gives it, with the names of its files in the file form preceded by
+	/// <paramref name="folder"/>.
+	/// </summary>
+	public void WriteManifest(Utf8JsonWriter json, string? baseText, IReadOnlyList<string>? layerTexts, string folder, IReadOnlyList<AnimatedSvg?>? others)
+	{
+		var bundle = baseText is not null;
+		json.WriteStartObject();
+		json.WriteNumber("version", 1);
+		if (bundle)
+		{
+			json.WriteString("svgText", baseText);
+		}
+		else
+		{
+			json.WriteString("svg", folder + "base.svg");
+		}
+
+		json.WriteStartArray("viewBox");
+		json.WriteNumberValue(ViewBox.X);
+		json.WriteNumberValue(ViewBox.Y);
+		json.WriteNumberValue(ViewBox.Width);
+		json.WriteNumberValue(ViewBox.Height);
+		json.WriteEndArray();
+		json.WriteNumber("duration", Seconds(Animation.Duration));
+		json.WriteBoolean("autoplay", Autoplay);
+		json.WriteBoolean("loop", Animation.Loop);
+		json.WriteNumber("hold", Seconds(Animation.Hold));
+		json.WriteNumber("intro", Seconds(Animation.Intro));
+		json.WriteStartArray("steps");
+		foreach (var step in Animation.Steps)
+		{
+			json.WriteStartObject();
+			json.WriteNumber("begin", Seconds(step.Begin));
+			json.WriteNumber("end", Seconds(step.End));
+			json.WriteString("label", step.Label);
+			NullableString(json, "from", step.From);
+			NullableString(json, "to", step.To);
+			json.WriteEndObject();
+		}
+
+		json.WriteEndArray();
+		json.WriteStartObject("names");
+		foreach (var (id, label) in _names)
+		{
+			json.WriteString(id, label);
+		}
+
+		json.WriteEndObject();
+		json.WriteStartArray("layers");
+		foreach (var part in Parts)
+		{
+			if (part.Index >= 0)
+			{
+				WriteLayer(json, part, layerTexts?[part.Index], folder);
+			}
+		}
+
+		json.WriteEndArray();
+		json.WriteStartArray("tracks");
+		foreach (var (layer, track) in Tracks)
+		{
+			WriteTrack(json, layer, track);
+		}
+
+		json.WriteEndArray();
+		if (View.Count > 0)
+		{
+			WriteView(json);
+		}
+
+		if (Model.Endings.Count > 0)
+		{
+			WriteEndings(json, bundle, others);
+		}
+
+		json.WriteEndObject();
+	}
+
+	// The ending this manifest plays, and every ending with the manifest of each other one that animates.
+	private void WriteEndings(Utf8JsonWriter json, bool bundle, IReadOnlyList<AnimatedSvg?>? others)
+	{
+		json.WriteNumber("ending", Model.Playing);
+		json.WriteStartArray("endings");
+		for (var i = 0; i < Model.Endings.Count; i++)
+		{
+			var ending = Model.Endings[i];
+			json.WriteStartObject();
+			json.WriteString("name", ending.Name);
+			NullableString(json, "as", ending.Role is { } role ? AnimationRoles.Name(role) : null);
+			json.WriteNumber("begin", Seconds(ending.Begin));
+			if (others is not null && i < others.Count && others[i] is { } other)
+			{
+				json.WritePropertyName("manifest");
+				other.WriteManifest(json, bundle, "ending-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/");
+			}
+
+			json.WriteEndObject();
+		}
+
+		json.WriteEndArray();
+	}
+
+	private static void WriteLayer(Utf8JsonWriter json, Part part, string? text, string folder)
 	{
 		json.WriteStartObject();
 		json.WriteString("id", part.Id);
@@ -332,7 +373,7 @@ internal sealed partial class LayeredDocument
 		}
 		else
 		{
-			json.WriteString("svg", part.FileName);
+			json.WriteString("svg", folder + part.FileName);
 		}
 
 		if (part is not { Painter: true, Layer: { } layer })
@@ -535,17 +576,16 @@ internal sealed partial class LayeredDocument
 	/// The name of a state overlay: its element's label, or "from → to" for a link without one, and for a group or a
 	/// reason <see cref="AttentionDrawing.Name"/>.
 	/// </summary>
-	internal static string StateName(AnimationScope scope, StateOverlay overlay)
-	{
-		if (overlay.Kind is StateOverlayKind.Group or StateOverlayKind.Because)
-		{
-			return AttentionDrawing.Name(scope, overlay);
-		}
+	internal static string StateName(AnimationScope scope, StateOverlay overlay) =>
+		overlay.Kind is StateOverlayKind.Group or StateOverlayKind.Because ? AttentionDrawing.Name(scope, overlay) : OwnerName(scope, overlay.Owner);
 
-		var element = scope.Elements.FirstOrDefault(e => e.Element == overlay.Owner);
+	/// <summary>The name of an overlay's element: its label, or "from → to" for a link without one.</summary>
+	internal static string OwnerName(AnimationScope scope, AnimationElement owner)
+	{
+		var element = scope.Elements.FirstOrDefault(e => e.Element == owner);
 		if (element is null)
 		{
-			return overlay.Owner.Id;
+			return owner.Id;
 		}
 
 		return element.Label.Length == 0 && element.From is not null && element.To is not null
@@ -567,7 +607,7 @@ internal sealed partial class LayeredDocument
 	}
 
 	/// <summary>The label of each id a step's <c>from</c> or <c>to</c> names and of each layer's id, in the scope's order.</summary>
-	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers, AnimationStates? states)
+	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers, AnimationStates? states, AnimationMessages? messages)
 	{
 		var wanted = new HashSet<string>(layers.Keys, StringComparer.Ordinal);
 		foreach (var step in animation.Steps)
@@ -598,12 +638,20 @@ internal sealed partial class LayeredDocument
 			names.Add((id, label));
 		}
 
-		// A state overlay is named as the element it is drawn on.
+		// A state or message overlay is named as the element it is drawn on.
 		foreach (var overlay in states?.Overlays ?? [])
 		{
 			if (wanted.Remove(overlay.Id))
 			{
 				names.Add((overlay.Id, StateName(scope, overlay)));
+			}
+		}
+
+		foreach (var overlay in messages?.Overlays ?? [])
+		{
+			if (wanted.Remove(overlay.Id))
+			{
+				names.Add((overlay.Id, OwnerName(scope, overlay.Owner)));
 			}
 		}
 

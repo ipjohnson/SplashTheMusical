@@ -31,7 +31,7 @@ public class PublicApiTests
 	{
 		var api = PublicApi.Write(typeof(Mermaid).Assembly);
 
-		api.Should().Contain("public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter\n  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)\n");
+		api.Should().Contain("public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter\n  public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)\n  public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)\n");
 		api.Should().Contain("  public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)\n");
 		api.Should().Contain("public sealed class Mermaid : IMermaid\n");
 		api.Should().Contain("  public static Mermaid Default { get; }\n");

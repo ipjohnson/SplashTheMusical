@@ -99,6 +99,34 @@ A step can point the viewer at what matters. Each of these holds until the step 
 
 <AnimatedDiagram name="flowchart-attention" />
 
+## Messages
+
+A `travel` written as a map says more about its message. `token` runs a pill with a text in place of the dot, a name
+under the block's `tokens` or the text itself, and `becomes` changes it halfway. `from` and `to` with a list fan the
+message out, together or, with `each: true`, one after another. `ends: lost` drops it halfway and `ends: stall` stops
+it short. `speed: slow` or `fast` changes its pace. `ping` sends a request and its reply back, `stream` runs a
+continuous flow for the step or, with `always: true`, for the whole animation, and `draw` and `erase` draw a link from
+its source, its arrowhead landing on arrival, and take it away.
+
+<<< @/public/animation/flowchart-messages.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-messages" />
+
+## Endings
+
+One diagram often tells several stories: the request that succeeds and the one that times out. The steps under
+`steps:` are the beginning every story shares, and each item of `endings:` names its outcome, takes an optional role
+with `as`, and holds the steps after the shared ones. Each ending is a whole animation of its own. A count or a meter
+goes on from where the shared steps left it.
+
+<<< @/public/animation/flowchart-endings.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-endings" />
+
+The SVG plays the first ending. `AnimationOptions.Ending`, or `stm render --ending "API 1 times out"`, plays another.
+The `metadata` element lists every ending with its role and the time its own steps begin, so a host can offer the
+choice, and a screen reader hears the ending's name before its steps.
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or
@@ -153,8 +181,9 @@ The `@keyframes` rules are named after the SVG's id, as `<svg id>-stm-anim-<k>`.
 own, or put each in a shadow root, as this site does.
 
 The attribute output, for viewers without CSS such as flutter_svg, draws the final state. A player without CSS gets
-the animation from `RenderAnimated` instead: a base SVG, one SVG per animated element and a manifest with the steps,
-and `FrameAt` and `FrameAtStep` give the still at a time or a step. The
+the animation from `Render`, which takes every diagram and gives its SVG and, when it animates, its `Animation`: a base
+SVG, one SVG per animated element and a manifest with the steps. `FrameAt` and `FrameAtStep` give the still at a time
+or a step. The
 [README](https://github.com/ipjohnson/SplashTheMusical#animation-for-viewers-without-css) shows it, and
 `stm render --animated diagram.mmd -o folder` writes the files.
 

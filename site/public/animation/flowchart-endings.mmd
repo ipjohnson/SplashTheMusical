@@ -1,0 +1,26 @@
+---
+animation:
+  steps:
+    - label: A request reaches API 1
+      travel: Client -> Balancer -> API 1 "GET /orders"
+  endings:
+    - name: Happy path
+      as: ok
+      steps:
+        - travel: API 1 -> Orders DB "query"
+        - travel: Orders DB -> API 1 -> Balancer -> Client "200 OK"
+    - name: API 1 times out
+      as: fail
+      steps:
+        - label: API 1 hangs
+          highlight: API 1
+        - label: The balancer gives up
+          mark: { API 1: fail, Balancer -> API 1: fail }
+          badge: { at: API 1, text: timeout, as: fail }
+---
+flowchart LR
+  Client --> Balancer --> api1[API 1]
+  api1 --> db[(Orders DB)]
+  db --> api1
+  api1 --> Balancer
+  Balancer --> Client

@@ -37,6 +37,10 @@ internal static class FlowchartRenderer
 	/// The state actions' drawings, which follow each edge's path and, in a <c>g.stm-states</c> after the nodes of a
 	/// root, its nodes, or <c>null</c>.
 	/// </param>
+	/// <param name="messages">
+	/// The travels' drawings, trails and streams, which follow each edge's path, and their tokens, in a
+	/// <c>g.stm-tokens</c> after the nodes and states of a root, or <c>null</c>.
+	/// </param>
 	public static void Render(
 		FlowchartDrawing root,
 		FlowchartTitle? title,
@@ -47,11 +51,12 @@ internal static class FlowchartRenderer
 		FlowchartPictures? pictures = null,
 		MermaidStyles? styles = null,
 		AnimationStylesheet? animation = null,
-		StateDrawing? states = null)
+		StateDrawing? states = null,
+		MessageDrawing? messages = null)
 	{
 		svg.StartElement("g");
 		WriteMarkers(svg, svgId, style, ColoredMarkers(root), styles);
-		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation, states);
+		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation, states, messages);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style, styles);
 		if (style.Sheen is { } sheen)
@@ -342,7 +347,7 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation, StateDrawing? states)
+	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation, StateDrawing? states, MessageDrawing? messages)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "root");
@@ -373,6 +378,8 @@ internal static class FlowchartRenderer
 			{
 				states.WriteLink(svg, edge.Id, edge.PathData, edge.Thick ? 3.5 : 1, edge.Classes.Contains("edge-pattern-dotted", StringComparison.Ordinal) ? "3" : null);
 			}
+
+			messages?.WriteLink(svg, edge.Id);
 		}
 
 		svg.EndElement();
@@ -404,12 +411,13 @@ internal static class FlowchartRenderer
 		{
 			checkpoint.Check();
 			var animated = node is { Subgraph: null, IsDummy: false, Geometry: not null } && StartAnimated(svg, animation?.ClassOf(node.Id));
-			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation, states, shadowEach);
+			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation, states, messages, shadowEach);
 			EndAnimated(svg, animated);
 		}
 
 		svg.EndElement();
 		WriteStates(svg, drawing, states);
+		WriteTokens(svg, drawing, messages);
 		WriteStepBadges(svg, drawing);
 		svg.EndElement();
 	}
@@ -430,6 +438,24 @@ internal static class FlowchartRenderer
 			{
 				states.WriteOn(svg, node.Id, node.X, node.Y, geometry.Width, geometry.Height);
 			}
+		}
+
+		svg.EndElement();
+	}
+
+	// The travels' tokens along the edges of one root, after its nodes and states, so no node is drawn over them.
+	private static void WriteTokens(SvgWriter svg, FlowchartDrawing drawing, MessageDrawing? messages)
+	{
+		if (messages is null || !drawing.Edges.Exists(e => messages.DrawsTokens(e.Id)))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-tokens");
+		foreach (var edge in drawing.Edges)
+		{
+			messages.WriteTokens(svg, edge.Id);
 		}
 
 		svg.EndElement();
@@ -471,7 +497,9 @@ internal static class FlowchartRenderer
 		{
 			AnimationElementKind.Node => new(style.NodeFill, style.NodeStroke, null),
 			AnimationElementKind.Group => new(style.ClusterFill, style.ClusterStroke, null),
-			_ => FindEdge(layout.Root, element.Id) is { } edge ? new(null, edge.StrokePaint ?? style.LineColor, edge.PathData) : new(null, style.LineColor, null),
+			_ => FindEdge(layout.Root, element.Id) is { } edge
+				? new(null, edge.StrokePaint ?? style.LineColor, edge.PathData, edge.Invisible ? 0 : edge.Thick ? 3.5 : 1)
+				: new(null, style.LineColor, null),
 		};
 
 		static FlowchartEdgeDrawing? FindEdge(FlowchartDrawing drawing, string id)
@@ -1171,7 +1199,7 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null, StateDrawing? states = null, Looks.LookShadow? shadow = null)
+	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null, StateDrawing? states = null, MessageDrawing? messages = null, Looks.LookShadow? shadow = null)
 	{
 		if (node.Subgraph is { } subgraph)
 		{
@@ -1179,7 +1207,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("class", "root");
 			svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 			svg.WriteAttribute("transform", Translate(node.X, node.Y));
-			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint, animation, states);
+			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint, animation, states, messages);
 			svg.EndElement();
 			return;
 		}

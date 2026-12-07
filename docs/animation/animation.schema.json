@@ -55,6 +55,11 @@
           "description": "The length of the cycle of a document of tracks.",
           "$ref": "#/$defs/duration"
         },
+        "tokens": {
+          "description": "Tokens by name, each its text or { text, as }. A step's travel names one with token, and it keeps what it becomes for the later steps.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/token" }
+        },
         "steps": {
           "type": "array",
           "items": { "$ref": "#/$defs/step" },
@@ -69,23 +74,74 @@
           "type": "array",
           "items": { "$ref": "#/$defs/mark" },
           "minItems": 1
+        },
+        "endings": {
+          "description": "The outcomes after the steps every ending shares. Each ending is a whole animation: the block's steps followed by its own, its tracks after the block's, and its marks, or its steps' marks, after the block's marks, or the shared steps' marks. The SVG plays the first, and the metadata and the manifest list them all.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ending" },
+          "minItems": 1
         }
       },
       "additionalProperties": false,
       "anyOf": [
         { "required": ["preset"] },
         { "required": ["steps"] },
-        { "required": ["tracks"] }
+        { "required": ["tracks"] },
+        { "required": ["endings"] }
       ],
-      "not": {
-        "description": "A document has a preset or steps, not both.",
-        "required": ["preset", "steps"]
-      },
+      "allOf": [
+        {
+          "not": {
+            "description": "A document has a preset or steps, not both.",
+            "required": ["preset", "steps"]
+          }
+        },
+        {
+          "not": {
+            "description": "A document has a preset or endings, not both.",
+            "required": ["preset", "endings"]
+          }
+        }
+      ],
       "dependentRequired": {
         "path": ["preset"],
         "only": ["preset"],
         "from": ["preset"]
       }
+    },
+    "ending": {
+      "description": "One outcome, such as the request that succeeds or the one that times out, with its own steps after the shared ones.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "What the ending shows, such as Happy path. A host offers it as a choice, and a screen reader hears it before the ending's steps. Each ending has its own.",
+          "type": "string",
+          "minLength": 1
+        },
+        "as": {
+          "description": "The ending's role, such as ok for a happy path or fail for a timeout.",
+          "$ref": "#/$defs/role"
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "tracks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/track" }
+        },
+        "marks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mark" }
+        }
+      },
+      "required": ["name"],
+      "anyOf": [
+        { "required": ["steps"] },
+        { "required": ["tracks"] },
+        { "required": ["marks"] }
+      ],
+      "additionalProperties": false
     },
     "step": {
       "description": "One time slot of the basic syntax. Its actions run together. Its label is `label`, or the default label of its first action.",
@@ -104,7 +160,32 @@
           "$ref": "#/$defs/targets"
         },
         "travel": {
-          "description": "Runs a dot along the target edges or messages, with each highlighted until the next step begins.",
+          "description": "Runs a dot along the target edges or messages, with each highlighted until the next step begins. A route's \"text\" runs as a token with that text. As a map it carries a token, fans out with from and to, and can be lost or stall.",
+          "oneOf": [
+            { "$ref": "#/$defs/targets" },
+            { "$ref": "#/$defs/travelAction" }
+          ]
+        },
+        "ping": {
+          "description": "Sends a request along the links in the first half of the step and its reply back in the second.",
+          "oneOf": [
+            { "$ref": "#/$defs/targets" },
+            { "$ref": "#/$defs/pingAction" }
+          ]
+        },
+        "stream": {
+          "description": "Runs a continuous flow of tokens along the links for the step, or with always for the whole animation.",
+          "oneOf": [
+            { "$ref": "#/$defs/targets" },
+            { "$ref": "#/$defs/streamAction" }
+          ]
+        },
+        "draw": {
+          "description": "Draws the target links from their source, the arrowhead landing on arrival. The links are hidden until then.",
+          "$ref": "#/$defs/targets"
+        },
+        "erase": {
+          "description": "Takes the target links back to their source and hides them.",
           "$ref": "#/$defs/targets"
         },
         "flow": {
@@ -275,7 +356,11 @@
         { "required": ["retry"] },
         { "required": ["scale"] },
         { "required": ["recover"] },
-        { "required": ["ghost"] }
+        { "required": ["ghost"] },
+        { "required": ["ping"] },
+        { "required": ["stream"] },
+        { "required": ["draw"] },
+        { "required": ["erase"] }
       ]
     },
     "route": {
@@ -694,14 +779,136 @@
               "additionalProperties": false
             }
           ]
+        },
+        "token": {
+          "description": "What runs in place of the dot: a pill with the text, or with `as` a pill or a dot in the role's colours.",
+          "$ref": "#/$defs/token"
+        },
+        "becomes": {
+          "description": "What the token becomes halfway along the travel.",
+          "$ref": "#/$defs/token"
+        },
+        "ends": {
+          "description": "arrives, the default; lost, dropped halfway, where it falls and fades; or stall, stopped at seven tenths of the path, where it stays until the highlight ends.",
+          "enum": ["arrives", "lost", "stall"]
+        },
+        "stream": {
+          "description": "A continuous flow of tokens along the path for the span: one every 48, 24 or 12 units.",
+          "enum": ["trickle", "steady", "busy"]
+        },
+        "draw": {
+          "description": "The link is hidden until the span, drawn from its start during it, and its arrowhead lands at its end.",
+          "type": "boolean"
+        },
+        "erase": {
+          "description": "The link loses its arrowhead as the span begins, is taken back to its start during it, and is hidden after.",
+          "type": "boolean"
         }
       },
       "required": ["begin", "dur"],
       "additionalProperties": false,
+      "not": { "required": ["draw", "erase"] },
       "anyOf": [
         { "required": ["dot"] },
-        { "required": ["highlight"] }
+        { "required": ["highlight"] },
+        { "required": ["token"] },
+        { "required": ["becomes"] },
+        { "required": ["stream"] },
+        { "required": ["draw"] },
+        { "required": ["erase"] }
       ]
+    },
+    "token": {
+      "oneOf": [
+        { "type": ["string", "number"] },
+        {
+          "type": "object",
+          "properties": {
+            "text": { "type": ["string", "number"] },
+            "as": { "$ref": "#/$defs/role" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "links": {
+      "description": "The links of a message action: a route such as Topic -> Billing, or from and to, each a name or a list of names, which name the links from each `from` to each `to`.",
+      "properties": {
+        "route": { "$ref": "#/$defs/targets" },
+        "from": { "$ref": "#/$defs/names" },
+        "to": { "$ref": "#/$defs/names" }
+      },
+      "oneOf": [
+        { "required": ["route"] },
+        { "required": ["from", "to"] }
+      ]
+    },
+    "names": {
+      "oneOf": [
+        { "$ref": "#/$defs/sourceId" },
+        { "type": "array", "items": { "$ref": "#/$defs/sourceId" }, "minItems": 1 }
+      ]
+    },
+    "speed": {
+      "description": "slow takes twice a step, fast half of one. A step without its own duration lasts as long as its slowest message.",
+      "enum": ["slow", "normal", "fast"]
+    },
+    "travelAction": {
+      "type": "object",
+      "$ref": "#/$defs/links",
+      "properties": {
+        "route": true,
+        "from": true,
+        "to": true,
+        "token": {
+          "description": "The name of a token of the block's tokens, whose label it carries on from step to step, or the token's text.",
+          "type": ["string", "number"]
+        },
+        "becomes": {
+          "description": "What the token becomes halfway along: its text. A token of the block keeps it after the step.",
+          "type": ["string", "number"]
+        },
+        "as": {
+          "description": "The role of the token, or of what it becomes.",
+          "$ref": "#/$defs/role"
+        },
+        "each": {
+          "description": "Whether the targets run one after another, each an equal share of the step, rather than together.",
+          "type": "boolean"
+        },
+        "ends": { "enum": ["arrives", "lost", "stall"] },
+        "speed": { "$ref": "#/$defs/speed" }
+      },
+      "additionalProperties": false
+    },
+    "pingAction": {
+      "type": "object",
+      "$ref": "#/$defs/links",
+      "properties": {
+        "route": true,
+        "from": true,
+        "to": true,
+        "request": { "type": ["string", "number"] },
+        "reply": { "type": ["string", "number"] },
+        "as": { "$ref": "#/$defs/role" },
+        "speed": { "$ref": "#/$defs/speed" }
+      },
+      "additionalProperties": false
+    },
+    "streamAction": {
+      "type": "object",
+      "$ref": "#/$defs/links",
+      "properties": {
+        "route": true,
+        "from": true,
+        "to": true,
+        "rate": { "enum": ["trickle", "steady", "busy"] },
+        "always": {
+          "description": "Whether the stream runs for the whole animation rather than for its step.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     },
     "mark": {
       "description": "The end of a step. `from` and `to` name the ends of the step's edge for a host's caption.",

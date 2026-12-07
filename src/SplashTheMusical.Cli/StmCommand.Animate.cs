@@ -104,7 +104,9 @@ public static partial class StmCommand
 
 	/// <summary>
 	/// The resolved model as JSON: its duration, loop, hold and intro, its steps as the manifest writes them, and its
-	/// tracks with absolute times in seconds and the ids of the elements each target names.
+	/// tracks with absolute times in seconds and the ids of the elements each target names. A block with endings also
+	/// has <c>endings</c>, each with its name, its role, the time its own steps begin, and its duration, intro, steps and
+	/// tracks as the block's are written.
 	/// </summary>
 	private static string ResolvedJson(DiagramAnimation animation)
 	{
@@ -116,30 +118,54 @@ public static partial class StmCommand
 			json.WriteBoolean("loop", animation.Loop);
 			json.WriteNumber("hold", Seconds(animation.Hold));
 			json.WriteNumber("intro", Seconds(animation.Intro));
-			json.WriteStartArray("steps");
-			foreach (var step in animation.Steps)
+			WriteSteps(json, animation);
+			if (animation.Endings.Count > 0)
 			{
-				json.WriteStartObject();
-				json.WriteNumber("begin", Seconds(step.Begin));
-				json.WriteNumber("end", Seconds(step.End));
-				json.WriteString("label", step.Label);
-				NullableString(json, "from", step.From);
-				NullableString(json, "to", step.To);
-				json.WriteEndObject();
+				json.WriteStartArray("endings");
+				foreach (var ending in animation.Endings)
+				{
+					json.WriteStartObject();
+					json.WriteString("name", ending.Name);
+					NullableString(json, "as", ending.Role is { } role ? RoleName(role) : null);
+					json.WriteNumber("begin", Seconds(ending.Begin));
+					json.WriteNumber("duration", Seconds(ending.Animation.Duration));
+					json.WriteNumber("intro", Seconds(ending.Animation.Intro));
+					WriteSteps(json, ending.Animation);
+					json.WriteEndObject();
+				}
+
+				json.WriteEndArray();
 			}
 
-			json.WriteEndArray();
-			json.WriteStartArray("tracks");
-			foreach (var track in animation.Tracks)
-			{
-				WriteTrack(json, track);
-			}
-
-			json.WriteEndArray();
 			json.WriteEndObject();
 		}
 
 		return Encoding.UTF8.GetString(buffer.ToArray());
+	}
+
+	/// <summary>The steps and the tracks of <paramref name="animation"/>.</summary>
+	private static void WriteSteps(Utf8JsonWriter json, DiagramAnimation animation)
+	{
+		json.WriteStartArray("steps");
+		foreach (var step in animation.Steps)
+		{
+			json.WriteStartObject();
+			json.WriteNumber("begin", Seconds(step.Begin));
+			json.WriteNumber("end", Seconds(step.End));
+			json.WriteString("label", step.Label);
+			NullableString(json, "from", step.From);
+			NullableString(json, "to", step.To);
+			json.WriteEndObject();
+		}
+
+		json.WriteEndArray();
+		json.WriteStartArray("tracks");
+		foreach (var track in animation.Tracks)
+		{
+			WriteTrack(json, track);
+		}
+
+		json.WriteEndArray();
 	}
 
 	private static void WriteTrack(Utf8JsonWriter json, AnimationTrack track)
@@ -199,6 +225,11 @@ public static partial class StmCommand
 				json.WriteNull("highlight");
 			}
 
+			Token(json, "token", travel.Token);
+			Token(json, "becomes", travel.Becomes);
+			json.WriteString("ends", travel.Ends.ToString().ToLowerInvariant());
+			NullableString(json, "stream", travel.Stream?.ToString().ToLowerInvariant());
+			NullableString(json, "link", travel.Link?.ToString().ToLowerInvariant());
 			json.WriteEndObject();
 		}
 		else
@@ -368,6 +399,20 @@ public static partial class StmCommand
 		{
 			json.WriteString(name, value);
 		}
+	}
+
+	private static void Token(Utf8JsonWriter json, string name, AnimationToken? token)
+	{
+		if (token is null)
+		{
+			json.WriteNull(name);
+			return;
+		}
+
+		json.WriteStartObject(name);
+		json.WriteString("text", token.Text);
+		NullableString(json, "as", token.Role?.ToString().ToLowerInvariant());
+		json.WriteEndObject();
 	}
 
 	private static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;

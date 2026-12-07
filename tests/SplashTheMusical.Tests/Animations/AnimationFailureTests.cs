@@ -51,7 +51,7 @@ public class AnimationFailureTests
 	[Test]
 	public void TheFrameAfterRecoverIsTheFrameBeforeTheFailure()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Story);
+		var animated = Mermaid.Default.Render(Story).Animation!;
 		var before = animated.FrameAtStep(0);
 		var after = animated.FrameAtStep(animated.Animation!.Steps.Count - 1);
 
@@ -65,7 +65,7 @@ public class AnimationFailureTests
 	public void RecoverUndoesAFailAndACascadeAlone()
 	{
 		var source = "---\nanimation:\n  steps:\n    - badge: { at: Client, text: v1 }\n    - fail: API\n      cascade: DB -> API -> Balancer\n    - recover: [Balancer, DB, API]\n---\n" + Flowchart;
-		var animated = Mermaid.Default.RenderAnimated(source);
+		var animated = Mermaid.Default.Render(source).Animation!;
 
 		SameFrame(animated.FrameAtStep(2), animated.FrameAtStep(0));
 		Verify(() => ShownKinds(animated.FrameAtStep(1)).Count(k => k == "mark") == 3, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
@@ -74,7 +74,7 @@ public class AnimationFailureTests
 	[Test]
 	public void EachStepsFrameDrawsItsActionsStill()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Story);
+		var animated = Mermaid.Default.Render(Story).Animation!;
 
 		Verify(() => ShownKinds(animated.FrameAtStep(1)).SequenceEqual(["badge", "mark", "count"]), $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
 		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["v1", "750 ms"]), $"{string.Join(", ", Shown(animated.FrameAtStep(1)))}");
@@ -109,7 +109,7 @@ public class AnimationFailureTests
 	[Test]
 	public void TheManifestHasALayerPerOverlayAndOnlyPropertiesBothPlayersDraw()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Story);
+		var animated = Mermaid.Default.Render(Story).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var properties = manifest.RootElement.GetProperty("tracks").EnumerateArray().Select(t => t.GetProperty("property").GetString()).Distinct().Order().ToList();
 
@@ -160,7 +160,7 @@ public class AnimationFailureTests
 			  C->>S: Hello
 			  S-->>C: Hi
 			""";
-		var animated = Mermaid.Default.RenderAnimated(Sequence);
+		var animated = Mermaid.Default.Render(Sequence).Animation!;
 
 		Verify(() => animated.Animation!.Problems.Count == 0, $"{string.Join('\n', animated.Animation!.Problems)}");
 		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);

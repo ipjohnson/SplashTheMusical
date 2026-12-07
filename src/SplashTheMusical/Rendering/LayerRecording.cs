@@ -4,7 +4,7 @@ using SplashTheMusical.Layout.Paths;
 namespace SplashTheMusical.Rendering;
 
 /// <summary>
-/// What the attribute output records for <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>:
+/// What the attribute output records for <see cref="Mermaid.Render(MermaidDocument, RenderOptions?, CancellationToken)"/>:
 /// the places in the document of the elements each animated element's renderer writes between
 /// <see cref="SvgWriter.BeginLayer(string)"/> and <see cref="SvgWriter.EndLayer"/>, and the shape and paint of each
 /// layer that a painter redraws.

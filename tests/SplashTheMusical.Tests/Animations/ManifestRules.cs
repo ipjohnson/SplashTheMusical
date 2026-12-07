@@ -9,7 +9,9 @@ namespace SplashTheMusical.Tests.Animations;
 /// </summary>
 internal static class ManifestRules
 {
-	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks", "view"];
+	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks", "view", "ending", "endings"];
+	private static readonly string[] Ending = ["name", "as", "begin", "manifest"];
+	private static readonly string[] Roles = ["ok", "fail", "warn", "info"];
 	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
 	private static readonly string[] Layer = ["id", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
@@ -20,11 +22,12 @@ internal static class ManifestRules
 	{
 		using var json = JsonDocument.Parse(manifest);
 		var problems = new List<string>();
-		Check(json.RootElement, bundle, problems);
+		Check(json.RootElement, bundle, problems, null);
 		return problems;
 	}
 
-	private static void Check(JsonElement root, bool bundle, List<string> problems)
+	/// <param name="folder">The folder of a nested manifest's files, <c>ending-&lt;n&gt;/</c>, or <c>null</c> for the top's.</param>
+	private static void Check(JsonElement root, bool bundle, List<string> problems, string? folder)
 	{
 		if (!Object(root, "$", Top, TopRequired, problems))
 		{
@@ -139,6 +142,81 @@ internal static class ManifestRules
 		if (root.TryGetProperty("view", out var view))
 		{
 			CheckView(view, duration, problems);
+		}
+
+		if (!bundle && folder is not null)
+		{
+			var files = layerArray.ValueKind == JsonValueKind.Array ? layerArray.EnumerateArray().Select(l => l.TryGetProperty("svg", out var f) ? f.GetString() : null) : [];
+			if (root.GetProperty("svg").GetString() is not { } svg || !svg.StartsWith(folder, StringComparison.Ordinal) || files.Any(f => f?.StartsWith(folder, StringComparison.Ordinal) != true))
+			{
+				problems.Add($"$ names a file outside {folder}");
+			}
+		}
+
+		var hasEnding = root.TryGetProperty("ending", out var ending);
+		if (hasEnding != root.TryGetProperty("endings", out var endings))
+		{
+			problems.Add("$ has one of ending and endings without the other");
+		}
+		else if (hasEnding)
+		{
+			CheckEndings(ending, endings, bundle, folder is not null, problems);
+		}
+	}
+
+	// The endings: each with its name, role and begin, the played one by ending, and the manifest of each other one in
+	// the same form with its files in ending-<n>/, except in a manifest that is itself an ending's.
+	private static void CheckEndings(JsonElement ending, JsonElement endings, bool bundle, bool nested, List<string> problems)
+	{
+		if (!Array(endings, "$.endings", problems) || endings.GetArrayLength() == 0)
+		{
+			problems.Add("$.endings is not a list of at least one ending");
+			return;
+		}
+
+		var played = ending.ValueKind == JsonValueKind.Number && ending.TryGetInt32(out var index) && index >= 0 && index < endings.GetArrayLength() ? index : -1;
+		if (played < 0)
+		{
+			problems.Add("$.ending is not the index of an ending");
+		}
+
+		var names = new HashSet<string>(StringComparer.Ordinal);
+		var i = 0;
+		foreach (var item in endings.EnumerateArray())
+		{
+			var place = $"$.endings[{i}]";
+			if (Object(item, place, Ending, ["name", "as", "begin"], problems))
+			{
+				NonEmptyString(item.GetProperty("name"), place + ".name", problems);
+				if (item.GetProperty("name").GetString() is { } name && !names.Add(name))
+				{
+					problems.Add($"{place}.name '{name}' is the name of an earlier ending");
+				}
+
+				if (item.GetProperty("as") is var role && role.ValueKind != JsonValueKind.Null && !(role.ValueKind == JsonValueKind.String && Roles.Contains(role.GetString())))
+				{
+					problems.Add($"{place}.as is not a role or null");
+				}
+
+				Seconds(item.GetProperty("begin"), place + ".begin", problems);
+				if (item.TryGetProperty("manifest", out var manifest))
+				{
+					if (nested || i == played)
+					{
+						problems.Add($"{place}.manifest is in a manifest that is an ending's, or of the ending the manifest plays");
+					}
+
+					var inner = new List<string>();
+					Check(manifest, bundle, inner, $"ending-{i}/");
+					problems.AddRange(inner.Select(p => place + ".manifest" + p[1..]));
+					if (!manifest.TryGetProperty("ending", out var own) || own.ValueKind != JsonValueKind.Number || own.GetInt32() != i)
+					{
+						problems.Add($"{place}.manifest does not play ending {i}");
+					}
+				}
+			}
+
+			i++;
 		}
 	}
 

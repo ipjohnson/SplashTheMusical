@@ -541,7 +541,11 @@ dot, highlight and badge. `FlowchartStepBadges` places the badges as `chooseBadg
 `CssReducedMotionRule` hides the dots for a viewer who asks for less motion. `SvgValues` takes `animateMotion` and
 `animateTransform`, and `attributeName` only as `transform`. The oracle records the animations as the facts of
 [the oracle README](tools/oracle/README.md#edge-animation-facts), `FlowchartAnimationFacts` reads the same facts from
-STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them.
+STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them. `Mermaid.Render` plays them in the
+layers of `RenderedSvg.Animation`: `FlowchartEdgeAnimations.MayAnimate` reads the source without a layout, so a
+flowchart without them is drawn once, `FlowchartEdgeAnimations.Of` reads the edges the layout drew, and `EdgeAnimations.With` adds a `flow` per edge
+whose dashes move and a `travel` per step edge to the document's animation, where the block's tracks win. The parsed
+document and the stylesheet output are unchanged, and `EdgeAnimationModelTests` holds them.
 
 `MermaidDocument.Animation` is the front matter's `animation:` block as `AnimationReader` in
 `src/SplashTheMusical/Animations` reads it, which [docs/animation.md](docs/animation.md) designs. `AnimationReader.Basic.cs`
@@ -551,7 +555,11 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
-`Mermaid.RenderAnimated` writes an animated diagram's layered attribute output, an `AnimatedSvg`. A renderer marks the
+`Mermaid.Render` is the one call a host makes for every diagram. Its `RenderedSvg`, a struct, holds the SVG
+`RenderSvg` gives and, when the diagram animates, its layered attribute output, an `AnimatedSvg`, so a still diagram
+allocates no more than `RenderSvg`, as `AnimatedSvgTests` holds. A second render writes the layers unless the SVG is
+already the attribute output without compact output and the animation has no state or message actions, which the
+layers draw and the still attribute output does not. A renderer marks the
 elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
 do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
 subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each
@@ -563,6 +571,13 @@ with each layer's values at a time. `AnimatedSvgTests` holds them to the fixture
 with `ManifestRules`, which checks the schema's rules by hand, and `StmRenderAnimatedTests` holds
 `stm render --animated` and `--bundle`. A change of the fixtures or the schema is a change of the contract AgentDriver
 builds against, and its pull request says why.
+
+A block's `endings` are outcomes after its shared `steps`. `AnimationReader.ReadEndings` reads each as a whole animation
+with a reader of its own, reports a problem the endings share once, and holds them to the limits together, and
+`DiagramAnimation.Endings` holds them, the block's own steps and tracks being the first's. `AnimationEndings.Played`
+picks the ending `AnimationOptions.Ending` names, which `Mermaid`'s render plays in place of the document's animation,
+and `Render` renders each other ending into `AnimatedSvg.Endings` and the manifest's `endings`.
+`AnimationEndingTests` holds them.
 
 The stylesheet output draws the animation of a module that implements `IAnimatedRenderer`, the flowchart and the
 sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` builds it after the layout, only when

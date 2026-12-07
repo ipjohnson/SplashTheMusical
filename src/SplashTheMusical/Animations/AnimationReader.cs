@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings"];
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
@@ -29,11 +29,14 @@ internal sealed partial class AnimationReader
 	private static readonly string[] CountKeys = ["value", "unit", "as"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
 	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
-	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight"];
+	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight", "token", "becomes", "ends", "stream", "draw", "erase"];
+	private static readonly string[] EndNames = ["arrives", "lost", "stall"];
+	private static readonly string[] RateNames = ["trickle", "steady", "busy"];
 	private static readonly string[] DotKeys = ["r", "fill"];
 	private static readonly string[] HighlightKeys = ["width", "opacity", "until"];
 	private static readonly string[] DashKeys = ["pattern", "offset"];
 	private static readonly string[] MarkKeys = ["at", "label", "from", "to"];
+	private static readonly string[] EndingKeys = ["name", "as", "steps", "tracks", "marks"];
 	private static readonly string[] Presets = ["build", "trace", "flow", "pulse"];
 	private static readonly string[] EaseNames = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
@@ -47,6 +50,9 @@ internal sealed partial class AnimationReader
 	private readonly List<MarkDraft> _marks = [];
 	private readonly Dictionary<string, TrackDraft> _ids = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<TrackDraft>> _byTarget = new(StringComparer.Ordinal);
+
+	/// <summary>The block's <c>tokens</c>, by name, which a step's <c>token</c> names.</summary>
+	private readonly Dictionary<string, AnimationToken> _tokens = new(StringComparer.Ordinal);
 	private bool _loop = true;
 	private TimeSpan? _duration;
 	private TimeSpan? _stepDuration;
@@ -56,6 +62,18 @@ internal sealed partial class AnimationReader
 
 	/// <summary>The end of the leading steps of a basic form that play once, which <see cref="Build"/> uses when the block gives no <c>intro</c>.</summary>
 	private TimeSpan _expandedIntro;
+
+	/// <summary>The end of the steps the endings share, the latest of the block's marks or of the shared steps' marks.</summary>
+	private TimeSpan _sharedEnd;
+
+	/// <summary>The tracks and the keyframes and marks the endings read before this reader's ending, held to the limits with its own.</summary>
+	private (long Tracks, long Keyframes) _used;
+
+	/// <summary><see cref="_used"/> with this reader's ending.</summary>
+	private (long Tracks, long Keyframes) _counted;
+
+	/// <summary>Whether a limit made the block still, so the endings after it are not read.</summary>
+	private bool _exceeded;
 
 	private AnimationReader(YamlSpans? spans, AnimationScope scope, Func<string?, AnimationOrder>? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
@@ -110,7 +128,7 @@ internal sealed partial class AnimationReader
 			case MermaidValueKind.Mapping:
 				break;
 			case MermaidValueKind.String when Presets.Contains(root.Value.String):
-				return ReadExpanded(root, ExpandPreset(root, root.Value.String, null), null, null);
+				return ReadExpanded(root, ExpandPreset(root, root.Value.String, null), null, null, null);
 			case MermaidValueKind.String:
 				Report(
 					AnimationProblemCode.InvalidValue,
@@ -129,7 +147,199 @@ internal sealed partial class AnimationReader
 		}
 
 		var parts = ReadOptions(root);
-		return ReadExpanded(root, ExpandBasic(parts), parts.Tracks, parts.Marks);
+		var endings = parts.Endings is { } list ? ReadEndingList(list, parts.Marks is not null) : [];
+		return endings.Count == 0
+			? ReadExpanded(root, ExpandBasic(parts, null), parts.Tracks, parts.Marks, null)
+			: ReadEndings(root, parts, endings);
+	}
+
+	/// <summary>
+	/// Reads each ending as a whole animation, as <see cref="ReadExpanded"/> reads it with the ending, each by a reader of
+	/// its own with the block's options. The first ending's is the block's animation, and a problem the endings share, in
+	/// the shared steps or the block's tracks, is reported once.
+	/// </summary>
+	private DiagramAnimation ReadEndings(Node root, BlockParts parts, List<EndingDraft> drafts)
+	{
+		var endings = new List<AnimationEnding>(drafts.Count);
+		var problems = new List<AnimationProblem>();
+		var reported = new HashSet<(AnimationProblemCode, string?, int, int, int)>();
+		DiagramAnimation? first = null;
+		var reader = this;
+		foreach (var draft in drafts)
+		{
+			_checkpoint.Check();
+			if (first is not null)
+			{
+				reader = Fork(reader);
+			}
+
+			var animation = reader.ReadExpanded(root, reader.ExpandBasic(parts, draft), parts.Tracks, parts.Marks, draft);
+			if (reader._exceeded)
+			{
+				return animation;
+			}
+
+			foreach (var problem in animation.Problems)
+			{
+				if (reported.Add((problem.Code, problem.Path, problem.Line, problem.Column, problem.Length)))
+				{
+					problems.Add(problem);
+				}
+			}
+
+			first ??= animation;
+			endings.Add(new AnimationEnding
+			{
+				Name = draft.Name,
+				Role = draft.Role,
+				Begin = reader._sharedEnd,
+				Animation = animation with { Problems = [] },
+			});
+		}
+
+		return first! with { Endings = endings, Problems = [.. problems.OrderBy(p => p.Line).ThenBy(p => p.Column)] };
+	}
+
+	/// <summary>A reader of the next ending, with the block's options and tokens and the tracks and keyframes the endings so far read.</summary>
+	private AnimationReader Fork(AnimationReader previous)
+	{
+		var fork = new AnimationReader(_spans, _scope, _order, _limits, _checkpoint)
+		{
+			_loop = _loop,
+			_duration = _duration,
+			_stepDuration = _stepDuration,
+			_hold = _hold,
+			_intro = _intro,
+			_introNode = _introNode,
+			_used = previous._counted,
+		};
+		foreach (var (name, token) in _tokens)
+		{
+			fork._tokens[name] = token;
+		}
+
+		return fork;
+	}
+
+	/// <summary>
+	/// The endings of <c>endings</c>, each with a name no ending before it has. An ending with a problem in its name or
+	/// without steps, tracks or marks is reported and left out. With <paramref name="blockMarks"/>, the steps of every
+	/// ending are reported and dropped, and the ending with them when it has no tracks and no marks.
+	/// </summary>
+	private List<EndingDraft> ReadEndingList(Node list, bool blockMarks)
+	{
+		var endings = new List<EndingDraft>();
+		var names = new HashSet<string>(StringComparer.Ordinal);
+		for (var i = 0; i < list.Value.Items.Count; i++)
+		{
+			_checkpoint.Check();
+			var item = Item(list, i);
+			if (item.Value.Kind != MermaidValueKind.Mapping)
+			{
+				Report(AnimationProblemCode.InvalidValue, item, $"an ending is a map with a name and its steps, such as - name: Happy path, not a {Kind(item.Value)}");
+				continue;
+			}
+
+			string? name = null;
+			var named = false;
+			Node nameNode = default;
+			AnimationRole? role = null;
+			Node? steps = null;
+			Node? tracks = null;
+			Node? marks = null;
+			foreach (var (key, node) in Entries(item))
+			{
+				switch (key)
+				{
+					case "name":
+						named = true;
+						if (Scalar(node.Value) is { } text && !string.IsNullOrWhiteSpace(text))
+						{
+							(name, nameNode) = (text, node);
+						}
+						else
+						{
+							Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a name: write what the ending shows as text, such as Happy path");
+						}
+
+						break;
+					case "as":
+						role = ReadRole(node, "an ending");
+						break;
+					case "steps":
+						steps = ListOf(node, "write steps: and a list of the steps after the shared ones");
+						break;
+					case "tracks":
+						tracks = ListOf(node, "write tracks: and a list of tracks, each with a target and one property");
+						break;
+					case "marks":
+						marks = ListOf(node, "write marks: and a list of marks, each with an at");
+						break;
+					default:
+						Report(
+							AnimationProblemCode.InvalidValue,
+							node,
+							$"'{key}' is not a key of an ending: write name, as, steps, tracks and marks",
+							Suggestions.Closest(key, EndingKeys),
+							onKey: true);
+						break;
+				}
+			}
+
+			if (name is null)
+			{
+				if (!named)
+				{
+					Report(AnimationProblemCode.InvalidValue, item, "the ending has no name: write name: and what the ending shows, such as Happy path");
+				}
+
+				continue;
+			}
+
+			if (!names.Add(name))
+			{
+				Report(AnimationProblemCode.InvalidValue, nameNode, $"two endings are named '{name}': give each its own name");
+				continue;
+			}
+
+			if (steps is null && tracks is null && marks is null)
+			{
+				Report(AnimationProblemCode.InvalidValue, item, $"the ending '{name}' has no steps: write steps: and the steps after the shared ones");
+				continue;
+			}
+
+			// The block's marks replace the shared steps' marks, so the ending's steps, which begin where the shared
+			// steps end, would play before the block's marks end, whatever marks the ending gives them.
+			if (blockMarks && steps is { } placed)
+			{
+				Report(
+					AnimationProblemCode.InvalidValue,
+					placed,
+					$"the block has marks, so the steps of the ending '{name}' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
+					onKey: true);
+				steps = null;
+				if (tracks is null && marks is null)
+				{
+					continue;
+				}
+			}
+
+			endings.Add(new EndingDraft(name, role, steps, tracks, marks));
+		}
+
+		return endings;
+	}
+
+	/// <summary><paramref name="node"/> when it is a list, or <c>null</c> with <paramref name="message"/>.</summary>
+	private Node? ListOf(Node node, string message)
+	{
+		if (node.Value.Kind == MermaidValueKind.Sequence)
+		{
+			return node;
+		}
+
+		Report(AnimationProblemCode.InvalidValue, node, message);
+		return null;
 	}
 
 	/// <summary>The options of a block that is a map, and its parts the other passes read.</summary>
@@ -198,8 +408,27 @@ internal sealed partial class AnimationReader
 				case "preset":
 					parts.Preset = node;
 					break;
+				case "tokens":
+					if (node.Value.Kind != MermaidValueKind.Mapping)
+					{
+						Report(AnimationProblemCode.InvalidValue, node, "write tokens: and a map of names to texts, such as { order: \"order #42\" }");
+						break;
+					}
+
+					foreach (var (name, value) in Entries(node))
+					{
+						if (ReadToken(value, "token") is { } token)
+						{
+							_tokens[name] = token;
+						}
+					}
+
+					break;
 				case "steps":
 					parts.Steps = node;
+					break;
+				case "endings":
+					parts.Endings = ListOf(node, "write endings: and a list of endings, each with a name and the steps after the shared ones");
 					break;
 				default:
 					Report(
@@ -222,17 +451,30 @@ internal sealed partial class AnimationReader
 			parts.Steps = null;
 		}
 
+		if (parts is { Preset: not null, Endings: { } endings })
+		{
+			Report(
+				AnimationProblemCode.InvalidValue,
+				endings,
+				"a block has a preset or endings, not both: write the shared beginning as steps, or remove endings",
+				onKey: true);
+			parts.Endings = null;
+		}
+
 		return parts;
 	}
 
 	/// <summary>
 	/// Reads the tracks a preset or steps expand to, if any, then the block's own <paramref name="tracks"/>, and makes
-	/// steps of the block's own <paramref name="marks"/>, or of the expansion's when the block has none.
+	/// steps of the block's own <paramref name="marks"/>, or of the expansion's when the block has none. With
+	/// <paramref name="ending"/>, the steps are the shared ones followed by the ending's, its tracks follow the block's,
+	/// and its marks, or else the marks of its steps, follow the block's marks, or else the marks of the shared steps.
 	/// </summary>
-	private DiagramAnimation ReadExpanded(Node root, Expansion? expansion, Node? tracks, Node? marks)
+	private DiagramAnimation ReadExpanded(Node root, Expansion? expansion, Node? tracks, Node? marks, EndingDraft? ending)
 	{
-		var generated = expansion is null ? new List<GeneratedTrack>() : Kept(expansion.Tracks, tracks);
-		if (expansion is not null && ExceedsExpanded(root, generated, expansion, tracks, marks) is { } exceeded)
+		Node?[] own = [tracks, ending?.Tracks];
+		var generated = expansion is null ? new List<GeneratedTrack>() : Kept(expansion.Tracks, own);
+		if ((expansion is not null || ending is not null) && ExceedsExpanded(root, generated, expansion, own, marks, ending) is { } exceeded)
 		{
 			return exceeded;
 		}
@@ -243,34 +485,60 @@ internal sealed partial class AnimationReader
 			ReadTrack(track.Node);
 		}
 
-		if (tracks is { } trackList)
+		foreach (var list in own)
 		{
-			ReadTracks(trackList);
+			if (list is { } trackList)
+			{
+				ReadTracks(trackList);
+			}
 		}
 
 		ResolveTimes();
 		ResolveHighlights();
+		var shared = ending is null ? expansion?.Marks.Count ?? 0 : expansion?.Shared ?? 0;
 		if (marks is { } markList)
 		{
-			for (var i = 0; i < markList.Value.Items.Count; i++)
-			{
-				_checkpoint.Check();
-				ReadMark(Item(markList, i));
-			}
+			ReadMarks(markList);
 		}
 		else if (expansion is not null)
 		{
-			foreach (var mark in expansion.Marks)
-			{
-				_checkpoint.Check();
-				ReadMark(mark);
-			}
-
+			ReadMarks(expansion.Marks.Take(shared));
 			_expandedIntro = expansion.Intro;
+		}
+
+		if (ending is not null)
+		{
+			_sharedEnd = _marks.Count > 0 ? _marks.Max(m => m.At) : TimeSpan.Zero;
+			if (ending.Marks is { } endingMarks)
+			{
+				ReadMarks(endingMarks);
+			}
+			else if (expansion is not null)
+			{
+				ReadMarks(expansion.Marks.Skip(shared));
+			}
 		}
 
 		TrimOverlaps();
 		return Build(root);
+	}
+
+	private void ReadMarks(Node list)
+	{
+		for (var i = 0; i < list.Value.Items.Count; i++)
+		{
+			_checkpoint.Check();
+			ReadMark(Item(list, i));
+		}
+	}
+
+	private void ReadMarks(IEnumerable<Node> marks)
+	{
+		foreach (var mark in marks)
+		{
+			_checkpoint.Check();
+			ReadMark(mark);
+		}
 	}
 
 	/// <summary>The still block of a block past <see cref="ResourceLimits.MaxAnimationTracks"/> or <see cref="ResourceLimits.MaxAnimationKeyframes"/>, or <c>null</c>.</summary>
@@ -292,6 +560,37 @@ internal sealed partial class AnimationReader
 		if (Entry(root, "marks") is { Value.Kind: MermaidValueKind.Sequence } marks)
 		{
 			keyframes += marks.Value.Items.Count;
+		}
+
+		// An ending's own tracks and marks, which are read once per ending as the block's are.
+		if (Entry(root, "endings") is { Value.Kind: MermaidValueKind.Sequence } endings)
+		{
+			var count = (long)(Entry(root, "tracks") is { Value.Kind: MermaidValueKind.Sequence } shared ? shared.Value.Items.Count : 0);
+			foreach (var ending in endings.Value.Items)
+			{
+				if (ending.Kind != MermaidValueKind.Mapping)
+				{
+					continue;
+				}
+
+				if (ending["tracks"] is { Kind: MermaidValueKind.Sequence } own)
+				{
+					count += own.Items.Count;
+					keyframes += Keyframes(own.Items);
+				}
+
+				if (ending["marks"] is { Kind: MermaidValueKind.Sequence } endingMarks)
+				{
+					keyframes += endingMarks.Items.Count;
+				}
+			}
+
+			if (count > _limits.MaxAnimationTracks)
+			{
+				return Exceeded(
+					endings,
+					$"the block and its endings have {count} tracks, more than ResourceLimits.MaxAnimationTracks, {_limits.MaxAnimationTracks}: animate fewer elements, or raise the limit");
+			}
 		}
 
 		return keyframes > _limits.MaxAnimationKeyframes
@@ -324,29 +623,37 @@ internal sealed partial class AnimationReader
 		return keyframes;
 	}
 
-	/// <summary>The still block of an expansion that, with the block's own tracks and marks, is past a limit, or <c>null</c>.</summary>
-	private DiagramAnimation? ExceedsExpanded(Node root, List<GeneratedTrack> generated, Expansion expansion, Node? tracks, Node? marks)
+	/// <summary>
+	/// The still block of an expansion that, with the block's own tracks and marks, is past a limit, or <c>null</c>. The
+	/// endings are held to the limits together: each adds its tracks, keyframes and marks to those of the endings before it.
+	/// </summary>
+	private DiagramAnimation? ExceedsExpanded(Node root, List<GeneratedTrack> generated, Expansion? expansion, Node?[] own, Node? marks, EndingDraft? ending)
 	{
-		var authored = tracks?.Value.Items ?? [];
-		var count = (long)generated.Count + authored.Count;
+		var authored = own.SelectMany(l => l?.Value.Items ?? []).ToList();
+		var what = ending is null ? "the block expands" : "the block's endings expand";
+		var count = _used.Tracks + generated.Count + authored.Count;
 		if (count > _limits.MaxAnimationTracks)
 		{
 			return Exceeded(
 				root,
-				$"the block expands to {count} tracks, more than ResourceLimits.MaxAnimationTracks, {_limits.MaxAnimationTracks}: animate fewer elements with only or path, or raise the limit");
+				$"{what} to {count} tracks, more than ResourceLimits.MaxAnimationTracks, {_limits.MaxAnimationTracks}: animate fewer elements with only or path, or raise the limit");
 		}
 
-		var keyframes = Keyframes(generated.Select(g => g.Node.Value)) + Keyframes(authored)
-			+ (marks?.Value.Items.Count ?? expansion.Marks.Count);
+		var expanded = expansion?.Marks.Count ?? 0;
+		var shared = ending is null ? expanded : expansion?.Shared ?? 0;
+		var markCount = (marks?.Value.Items.Count ?? shared) + (ending is null ? 0 : ending.Marks?.Value.Items.Count ?? expanded - shared);
+		var keyframes = _used.Keyframes + Keyframes(generated.Select(g => g.Node.Value)) + Keyframes(authored) + markCount;
+		_counted = (count, keyframes);
 		return keyframes > _limits.MaxAnimationKeyframes
 			? Exceeded(
 				root,
-				$"the block expands to {keyframes} keyframes and marks, more than ResourceLimits.MaxAnimationKeyframes, {_limits.MaxAnimationKeyframes}: animate fewer elements with only or path, or raise the limit")
+				$"{what} to {keyframes} keyframes and marks, more than ResourceLimits.MaxAnimationKeyframes, {_limits.MaxAnimationKeyframes}: animate fewer elements with only or path, or raise the limit")
 			: null;
 	}
 
 	private DiagramAnimation Exceeded(Node at, string message)
 	{
+		_exceeded = true;
 		_problems.Clear();
 		Report(AnimationProblemCode.LimitExceeded, at, message);
 		return new DiagramAnimation
@@ -1237,6 +1544,11 @@ internal sealed partial class AnimationReader
 		var ease = AnimationEase.Linear;
 		AnimationDot? dot = null;
 		HighlightDraft? highlight = null;
+		AnimationToken? token = null;
+		AnimationToken? becomes = null;
+		var ends = AnimationTravelEnd.Arrives;
+		AnimationStreamRate? stream = null;
+		AnimationLinkChange? link = null;
 		var drawingDropped = false;
 		foreach (var (key, child) in Entries(node))
 		{
@@ -1259,11 +1571,44 @@ internal sealed partial class AnimationReader
 					highlight = ReadHighlight(child);
 					drawingDropped |= highlight is null;
 					break;
+				case "token":
+					token = ReadToken(child, "token");
+					drawingDropped |= token is null;
+					break;
+				case "becomes":
+					becomes = ReadToken(child, "becomes");
+					break;
+				case "ends":
+					ends = ReadEnds(child);
+					break;
+				case "stream":
+					stream = ReadRate(child);
+					drawingDropped |= stream is null;
+					break;
+				case "draw" or "erase":
+					if (child.Value.Kind == MermaidValueKind.Boolean)
+					{
+						if (child.Value.Boolean && link is not null)
+						{
+							Report(AnimationProblemCode.InvalidValue, child, "a travel draws its link or erases it, not both: remove draw or erase", onKey: true);
+						}
+						else if (child.Value.Boolean)
+						{
+							link = key == "draw" ? AnimationLinkChange.Draw : AnimationLinkChange.Erase;
+						}
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"write {key}: true or {key}: false");
+						drawingDropped = true;
+					}
+
+					break;
 				default:
 					Report(
 						AnimationProblemCode.InvalidValue,
 						child,
-						$"'{key}' is not a key of travel: write begin, dur, ease, dot and highlight",
+						$"'{key}' is not a key of travel: write {string.Join(", ", TravelKeys[..^1])} and {TravelKeys[^1]}",
 						Suggestions.Closest(key, TravelKeys),
 						onKey: true);
 					break;
@@ -1290,18 +1635,104 @@ internal sealed partial class AnimationReader
 			Report(AnimationProblemCode.InvalidValue, node, "the travel has no dur: write dur: and a duration such as 1s");
 		}
 
-		if (dot is null && highlight is null && !drawingDropped)
+		var draws = dot is not null || highlight is not null || token is not null || becomes is not null || stream is not null || link is not null;
+		if (!draws && !drawingDropped)
 		{
-			Report(AnimationProblemCode.InvalidValue, node, "the travel draws nothing: write dot: true, highlight: true or both");
+			Report(AnimationProblemCode.InvalidValue, node, "the travel draws nothing: write dot: true, highlight: true, token, stream or draw");
 		}
 
-		if (beginTime is not { } time || duration is not { } length || (dot is null && highlight is null))
+		if (beginTime is not { } time || duration is not { } length || !draws)
 		{
 			draft.Failed = true;
 			return;
 		}
 
-		draft.Travel = new TravelDraft(new TimeRef(time, begin!.Value), length, ease, dot, highlight);
+		draft.Travel = new TravelDraft(new TimeRef(time, begin!.Value), length, ease, dot, highlight)
+		{
+			Token = token,
+			Becomes = becomes,
+			Ends = ends,
+			Stream = stream,
+			Link = link,
+		};
+	}
+
+	/// <summary>A token: its text, or a map of an optional <c>text</c> and <c>as</c>. <c>null</c> with a problem otherwise.</summary>
+	private AnimationToken? ReadToken(Node node, string name)
+	{
+		if (Scalar(node.Value) is { Length: > 0 } text)
+		{
+			return new AnimationToken(text, null);
+		}
+
+		if (node.Value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a {name}: write its text, such as \"GET /orders\", or {{ text: rejected, as: fail }}");
+			return null;
+		}
+
+		var label = "";
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			switch (key)
+			{
+				case "text":
+					if (Scalar(child.Value) is { } written)
+					{
+						label = written;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a {name}'s text: write a short text, such as \"GET /orders\"");
+					}
+
+					break;
+				case "as":
+					role = ReadRole(child, $"the {name}");
+					break;
+				default:
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a {name}: write text and as", Suggestions.Closest(key, BadgeKeys), onKey: true);
+					break;
+			}
+		}
+
+		return new AnimationToken(label, role);
+	}
+
+	private AnimationTravelEnd ReadEnds(Node node)
+	{
+		switch (Scalar(node.Value))
+		{
+			case "arrives":
+				return AnimationTravelEnd.Arrives;
+			case "lost":
+				return AnimationTravelEnd.Lost;
+			case "stall":
+				return AnimationTravelEnd.Stall;
+			case var written:
+				Report(
+					AnimationProblemCode.InvalidValue,
+					node,
+					$"{Describe(node.Value)} is not an end of a travel: write arrives, lost or stall",
+					written is null ? null : Suggestions.Closest(written, EndNames));
+				return AnimationTravelEnd.Arrives;
+		}
+	}
+
+	private AnimationStreamRate? ReadRate(Node node)
+	{
+		if (Scalar(node.Value) is { } text && Array.IndexOf(RateNames, text) is var index and >= 0)
+		{
+			return (AnimationStreamRate)index;
+		}
+
+		Report(
+			AnimationProblemCode.InvalidValue,
+			node,
+			$"{Describe(node.Value)} is not a rate of a stream: write trickle, steady or busy",
+			Scalar(node.Value) is { } written ? Suggestions.Closest(written, RateNames) : null);
+		return null;
 	}
 
 	private AnimationDot? ReadDot(Node node)
@@ -1811,7 +2242,8 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private void TrimOverlaps()
 	{
-		var groups = new Dictionary<(string, AnimationProperty), List<TrackDraft>>();
+		// A stream, a drawing of the link and a travel that runs along it draw apart, so only travels of one kind overlap.
+		var groups = new Dictionary<(string, AnimationProperty, int), List<TrackDraft>>();
 		foreach (var draft in _tracks)
 		{
 			if (!draft.Plays || !draft.Resolved)
@@ -1819,7 +2251,12 @@ internal sealed partial class AnimationReader
 				continue;
 			}
 
-			var key = (draft.Target!, draft.Property);
+			var key = (draft.Target!, draft.Property, draft.Travel switch
+			{
+				{ Stream: not null } => 1,
+				{ Link: not null } => 2,
+				_ => 0,
+			});
 			if (!groups.TryGetValue(key, out var group))
 			{
 				groups[key] = group = [];
@@ -1993,6 +2430,13 @@ internal sealed partial class AnimationReader
 				travel.Ease,
 				travel.Dot,
 				travel.Highlight is { } h ? new AnimationHighlight(h.Width, h.Opacity, h.Resolved) : null)
+			{
+				Token = travel.Token,
+				Becomes = travel.Becomes,
+				Ends = travel.Ends,
+				Stream = travel.Stream,
+				Link = travel.Link,
+			}
 			: null,
 		Begin = draft.Begin,
 		End = draft.End,
@@ -2144,7 +2588,18 @@ internal sealed partial class AnimationReader
 		public bool Dropped { get; set; }
 	}
 
-	private sealed record TravelDraft(TimeRef Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, HighlightDraft? Highlight);
+	private sealed record TravelDraft(TimeRef Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, HighlightDraft? Highlight)
+	{
+		public AnimationToken? Token { get; init; }
+
+		public AnimationToken? Becomes { get; init; }
+
+		public AnimationTravelEnd Ends { get; init; }
+
+		public AnimationStreamRate? Stream { get; init; }
+
+		public AnimationLinkChange? Link { get; init; }
+	}
 
 	private sealed class HighlightDraft(double width, double opacity, TimeRef? until)
 	{
@@ -2158,4 +2613,7 @@ internal sealed partial class AnimationReader
 	}
 
 	private sealed record MarkDraft(TimeSpan At, string? Label, string? From, string? To);
+
+	/// <summary>An ending of <c>endings</c>: its name and role, and its own steps, tracks and marks, any of which may be missing.</summary>
+	private sealed record EndingDraft(string Name, AnimationRole? Role, Node? Steps, Node? Tracks, Node? Marks);
 }

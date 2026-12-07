@@ -305,7 +305,7 @@ The looks `lift`, `studio`, `midnight` and `neon` added two effects. Both are `n
   copies of the node's outline, the elements of class `label-container` or `outer-path` or else the first filled
   element, each grown by a stroke of the shadow's colour with `stroke-linejoin: round` and drawn at opacity
   `1 - (1 - Opacity)^(1/layers)`. The copies overlap most under the shape, so the shadow fades towards its outer edge.
-  The shadow is inside the node's layer mark, so it is a span of the node's layer in `Mermaid.RenderAnimated`'s output,
+  The shadow is inside the node's layer mark, so it is a span of the node's layer in `RenderedSvg.Animation`,
   and inside the node's group of `stm-anim-N` classes in the stylesheet output, so it shows, fades and scales with the
   node. A shadow written after an earlier node would draw over that node where it reaches it. So where
   `FlowchartEffects.ShadowOverlapsANode` holds for a `g.root`, `FlowchartEffects.WriteShadows` instead writes every
