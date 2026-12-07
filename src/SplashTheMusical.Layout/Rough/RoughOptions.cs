@@ -81,6 +81,12 @@ internal sealed record RoughOptions
 	/// </summary>
 	public bool NodeMath { get; init; }
 
+	/// <summary>
+	/// How much <c>path</c> simplifies a path's points before it strokes them as linear paths. 0 stands for roughjs's
+	/// unset option, and a value of 1 or more strokes the path's own segments.
+	/// </summary>
+	public double Simplification { get; init; }
+
 	/// <summary>The stand-in for <c>Math.random</c>, which roughjs draws from when <see cref="Seed"/> is 0.</summary>
 	public Func<double>? Unseeded { get; init; }
 
