@@ -481,7 +481,7 @@ internal sealed class FlowchartMeasure
 
 			if (ExtraLines > 0)
 			{
-				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height + (ExtraLines * Box.LineHeight), Box.LineHeight, Box.Html);
+				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height + (ExtraLines * Box.LineHeight), Box.LineHeight, Box.Html) { LineShifts = Box.LineShifts };
 			}
 
 			if (Images.WithSource + Images.WithoutSource > 0)

@@ -48,6 +48,13 @@ internal sealed class FlowchartLabelBox
 	/// </summary>
 	public bool AlignStart { get; set; }
 
+	/// <summary>
+	/// How far each line's centre sits right of the box's centre, or <c>null</c> when every line is centred. A wrapped
+	/// HTML label has <c>white-space: break-spaces</c>, so the space a line breaks at takes room at its end, and the
+	/// centred line sits left by half that space.
+	/// </summary>
+	public IReadOnlyList<double>? LineShifts { get; init; }
+
 	/// <summary>The size the label is measured and drawn in, or <c>null</c> for the drawing's.</summary>
 	public double? FontSize { get; set; }
 
@@ -213,12 +220,21 @@ internal static class FlowchartLabelText
 
 			var width = Math.Max(wrapWidth, minContent + (2 * inset));
 			var wrappedLines = new List<IReadOnlyList<LabelRun>>();
+			List<double>? shifts = null;
 			foreach (var line in lines)
 			{
-				wrappedLines.AddRange(Wrap(line, font, width - (2 * inset)));
+				wrappedLines.AddRange(Wrap(line, font, width - (2 * inset), ref shifts, wrappedLines.Count));
 			}
 
-			return new FlowchartLabelBox(wrappedLines, Math.Max(width, minWidth), (lineHeight * wrappedLines.Count) + (2 * inset), lineHeight, true);
+			while (shifts is not null && shifts.Count < wrappedLines.Count)
+			{
+				shifts.Add(0);
+			}
+
+			return new FlowchartLabelBox(wrappedLines, Math.Max(width, minWidth), (lineHeight * wrappedLines.Count) + (2 * inset), lineHeight, true)
+			{
+				LineShifts = shifts,
+			};
 		}
 
 		var wrapped = new List<IReadOnlyList<LabelRun>>();
@@ -419,6 +435,17 @@ internal static class FlowchartLabelText
 	/// </summary>
 	private static List<IReadOnlyList<LabelRun>> Wrap(List<LabelRun> line, FlowchartFont font, double width)
 	{
+		List<double>? shifts = null;
+		return Wrap(line, font, width, ref shifts, 0);
+	}
+
+	/// <param name="shifts">
+	/// The <see cref="FlowchartLabelBox.LineShifts"/> of the label's lines under <c>break-spaces</c>, made at the first
+	/// line that has one.
+	/// </param>
+	/// <param name="first">The index of the line's first part among the label's lines.</param>
+	private static List<IReadOnlyList<LabelRun>> Wrap(List<LabelRun> line, FlowchartFont font, double width, ref List<double>? shifts, int first)
+	{
 		if (double.IsPositiveInfinity(width) || LineWidth(line, font) <= width)
 		{
 			return [line];
@@ -426,6 +453,7 @@ internal static class FlowchartLabelText
 
 		var result = new List<IReadOnlyList<LabelRun>>();
 		var current = new List<LabelRun>();
+		var trailing = 0.0;
 		foreach (var word in Words(line, font))
 		{
 			font.Checkpoint.Check();
@@ -434,6 +462,17 @@ internal static class FlowchartLabelText
 			if (current.Count > 0 && LineWidth(candidate, font) + word.Trailing > width)
 			{
 				result.Add(current);
+				if (word.Spaced && trailing > 0)
+				{
+					shifts ??= [];
+					while (shifts.Count < first + result.Count - 1)
+					{
+						shifts.Add(0);
+					}
+
+					shifts.Add(-trailing / 2);
+				}
+
 				current = [];
 				Append(current, word.Runs, false);
 			}
@@ -441,6 +480,8 @@ internal static class FlowchartLabelText
 			{
 				current = candidate;
 			}
+
+			trailing = word.Trailing;
 		}
 
 		if (current.Count > 0)

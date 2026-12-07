@@ -1,6 +1,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
+using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -83,6 +84,62 @@ public class FlowchartHtmlLabelTests
 		box.Lines.Should().HaveCount(3);
 		Texts(box)[1].Should().Be("[DBServer\\SharedDbInstance].");
 		Math.Abs(box.Width - 192.219).Should().BeLessThanOrEqualTo(0.001);
+	}
+
+	[Test]
+	public void AWrappedLineSitsLeftByHalfTheSpaceItBreaksAt()
+	{
+		var box = Measure("This is the text in the box");
+		var space = Recursive.Width(new LabelRun(" ", false, false));
+
+		var shifts = NotNull(box.LineShifts);
+		shifts.Should().HaveCount(box.Lines.Count);
+		box.Lines.Count.Should().BeGreaterThan(1);
+		for (var i = 0; i < shifts.Count - 1; i++)
+		{
+			Math.Abs(shifts[i] + (space / 2)).Should().BeLessThanOrEqualTo(1e-9);
+		}
+
+		shifts[^1].Should().Be(0);
+		Measure("Start").LineShifts.Should().BeNull();
+	}
+
+	[Test]
+	public void AWrappedLabelIsDrawnWithItsLinesShifted()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("flowchart LR\n  id1[[This is the text in the box]]\n"));
+
+		var xs = TspanXs(svg);
+		xs.Count.Should().BeGreaterThan(1);
+		xs[^1].Should().Be(60, $"the last line ends at no space");
+		for (var i = 0; i < xs.Count - 1; i++)
+		{
+			xs[i].Should().BeLessThan(60, $"line {i} ends at the space it breaks at");
+		}
+	}
+
+	[Test]
+	public void TheTextAfterAnIconCarriesTheLinesPosition()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("flowchart TD\n  B[\"fa:fa-twitter for peace\"]\n"));
+
+		svg.Should().NotContain("></tspan>", $"the icon's empty run is not written");
+		var text = svg.IndexOf("> for peace</tspan>", StringComparison.Ordinal);
+		text.Should().BeGreaterThan(0);
+		svg[svg.LastIndexOf("<tspan", text, StringComparison.Ordinal)..text].Should().Contain(" x=\"");
+	}
+
+	// The x of each tspan that has one, in document order.
+	private static List<double> TspanXs(string svg)
+	{
+		var xs = new List<double>();
+		for (var at = svg.IndexOf("<tspan x=\"", StringComparison.Ordinal); at >= 0; at = svg.IndexOf("<tspan x=\"", at + 1, StringComparison.Ordinal))
+		{
+			var start = at + "<tspan x=\"".Length;
+			xs.Add(double.Parse(svg[start..svg.IndexOf('"', start)], System.Globalization.CultureInfo.InvariantCulture));
+		}
+
+		return xs;
 	}
 
 	[Test]

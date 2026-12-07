@@ -50,11 +50,14 @@ usecase/e2e-usecase-pr-check-empty-diagram	pass
 usecase/e2e-usecase-pr-check-palette-rotation-redux-color-theme	fail
 usecase/e2e-usecase-pr-check-palette-rotation-redux-dark-color-theme	fail
 usecase/e2e-usecase-pr-check-small-representative-visual-snapshot	n/a
-usecase/e2e-usecase-pr-check-themed-elements-base-theme	fail
+usecase/e2e-usecase-pr-check-themed-elements-base-theme	pass
 usecase/e2e-usecase-pr-check-themed-elements-dark-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-default-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-forest-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-neutral-theme	fail
+usecase/fuzz-empty-boundary-dagre	n/a
+usecase/fuzz-empty-boundary-elk	pass
+usecase/fuzz-empty-boundary-nested	n/a
 usecase/mermaider-parser-usecase-parser-049	pass
 usecase/mermaider-usecase-ordering	pass
 usecase/mermaider-usecase-relationships	pass

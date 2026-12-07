@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0629b9ff124703e6
+accept	yes
+actor	Customer	Customer	normal
+boundary	Fulfilment	Fulfilment	rect
+boundary	Storefront	Storefront	rect	Browse
+config	look	"neo"
+config	theme	"redux-color"
+direction	LR
+drawn	yes
+label	Browse catalogue
+label	Customer
+label	Fulfilment
+label	Storefront
+relation	Customer	Browse	association	none	arrow		1
+type	usecase
+usecase	Browse	Browse catalogue	ellipse			Storefront

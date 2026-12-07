@@ -1,0 +1,12 @@
+---
+config:
+  layout: dagre
+---
+usecase-beta
+actor Customer
+systemBoundary Storefront
+  Browse("Browse catalogue")
+  systemBoundary Fulfilment
+  end
+end
+Customer --> Browse
