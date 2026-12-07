@@ -3,8 +3,8 @@
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
 expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
-sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.RenderAnimated`, `AnimatedSvg`
-with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
+sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.Render`, whose `RenderedSvg`
+holds an `AnimatedSvg` with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
 documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
 plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
 playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
@@ -964,8 +964,24 @@ attribute `pathLength`.
 
 ### What STM writes
 
-`Mermaid.RenderAnimated` with `SvgOutput.Attributes` returns an `AnimatedSvg`, which holds three things as separate
-strings, so a host can cache the SVGs and send the manifest alone.
+A host calls `Mermaid.Render` for every diagram, with no option that says whether it animates, and reads the result:
+
+```csharp
+RenderedSvg rendered = mermaid.Render(source, new RenderOptions { Output = SvgOutput.Attributes });
+if (rendered.IsAnimated)
+{
+    Play(rendered.Animation.Base, rendered.Animation.Layers, rendered.Animation.Manifest);
+}
+else
+{
+    Draw(rendered.Svg);
+}
+```
+
+`RenderedSvg.Svg` is the SVG of the output the options name, the string `RenderSvg` gives, which in the stylesheet
+output plays the animation with CSS. `RenderedSvg` is a struct, so a diagram that does not animate allocates what
+`RenderSvg` does, which `AnimatedSvgTests` holds. When the diagram animates, `RenderedSvg.Animation` is an
+`AnimatedSvg`, which holds three things as separate strings, so a host can cache the SVGs and send the manifest alone.
 
 - `Base`, an SVG with the elements no track touches that the still draws before the first animated element.
 - `Layers`, the rest of the still in its own order, each with the base's `viewBox` and size: a run of one animated
@@ -993,16 +1009,17 @@ the final state.
 - An animated element whose elements are apart in the still has a layer per run, each with the element's id. A
   flowchart edge's path and its label are in different groups, so an edge has two layers. A player applies an id's
   tracks to each layer with that id.
-- `RenderAnimated` writes the attribute output of the options, or `SvgOutput.Attributes` when they name the
-  stylesheet output, without `LookOptions.CompactOutput`, so the base and the layers are cut from the still attribute
-  output as `RenderSvg` writes it without compact output.
+- The base and the layers are cut from the attribute output of the options, or `SvgOutput.Attributes` when they name
+  the stylesheet output, without `LookOptions.CompactOutput`, as `RenderSvg` writes it without compact output. When
+  that is `RenderedSvg.Svg`, which needs the attribute output, no compact output and no [state](#state-actions) or
+  [message actions](#message-actions), one render gives both. Otherwise the layers take a second render, which reports nothing to `RenderOptions.Diagnostics`.
 - A diagram without an animation block, with `AnimationOptions.Enabled` off, or whose animation was dropped or lasts no
-  time does not animate: `Base` is the still attribute output, `Layers` is empty and `Manifest` is `null`.
-- The base, the layers and the manifest together are held to `ResourceLimits.MaxOutputLength`, and the render to the
-  deadline and the token as `RenderSvg` is.
+  time does not animate: `RenderedSvg.Animation` is `null`.
+- `RenderedSvg.Svg`, and the base, the layers and the manifest together, are each held to
+  `ResourceLimits.MaxOutputLength`, and both renders to one deadline and the token as `RenderSvg` is.
 - `stm render --animated -o <folder>` writes `base.svg`, the layers and `manifest.json`, and `--bundle` the bundle.
-- Of a block with endings, `RenderAnimated` plays the ending `AnimationOptions.Ending` names, or the first, and renders
-  each other ending as an `AnimatedSvg` of its own. `AnimatedSvg.Endings` lists every ending with its name, role,
+- Of a block with endings, `Render` plays the ending `AnimationOptions.Ending` names, or the first, and renders each
+  other ending as an `AnimatedSvg` of its own, in a render that reports nothing to `RenderOptions.Diagnostics`. `AnimatedSvg.Endings` lists every ending with its name, role,
   `Begin` and the `AnimatedSvg` that plays it, and every render of the list has the same list. `stm render --animated`
   writes each other ending's files to the folder `ending-<n>`, `n` counting the endings from 0.
 
@@ -1184,8 +1201,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
-  and the limits, the deadline, the token and the allocations of `RenderAnimated`. `StmRenderAnimatedTests` holds
-  `stm render --animated` and `--bundle`.
+  the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
+  no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
 
 ## Rejected
 
@@ -1207,7 +1224,7 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 |---|---|---|---|
 | Whether `build` shows a sequence diagram's participants at the start or each with its first message | At the start, as no step | A step of only participants carries no message, and the lifelines frame what follows | Change the sequence expansion and its tests |
 | Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `pulse`, source edge order for `trace` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
-| Whether `RenderAnimated` returns separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
+| Whether `RenderedSvg.Animation` holds separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
 | Whether a diagram plays on load | It plays, unless the host sets `AnimationOptions.Autoplay = false` | AgentDriver wants its diagrams moving in a chat, and a host that wants a still start has the option | Change the default of `AnimationOptions.Autoplay` and its tests. The metadata, the manifest and the controller follow it |
 | Whether a diagram repeats unless the source says otherwise | It loops, holding the final state for `hold` and returning to the end of the intro without a fade | A moving diagram that stops after one cycle leaves a reader who looked late with a still | Change the reader's default of `loop`, the expansion's `loop: false` and their tests |
 | Which steps a loop repeats | The steps after the leading steps that only `show` and have no label, as Mermaider's loop does | Replaying a reveal before every repeat hides the flow the loop is for, and a labelled step is part of that flow | Change `Intro` in the basic expansion and its tests. The block's own `intro` overrides it either way |
@@ -1228,7 +1245,7 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a focus dims | `opacity` of 0.25, multiplied into the element's own opacity, one track per element | Both players already draw `opacity`, and one track per element keeps the manifest's rule of one value per property | Change `FocusLowering` and its tests |
 | How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
 | Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
-| How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `RenderAnimated` and the manifest's writer |
+| How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `Render` and the manifest's writer |
 | Which steps an ending's intro may cover | Only the shared steps | Every ending then has the same intro, which the expansion writes once | Compute the intro per ending, and give an ending an `intro` of its own |
 
 ## Rollout

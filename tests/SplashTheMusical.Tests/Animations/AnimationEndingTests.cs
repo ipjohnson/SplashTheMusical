@@ -376,9 +376,26 @@ public class AnimationEndingTests
 	}
 
 	[Test]
+	[Arguments(false)]
+	[Arguments(true)]
+	public void RenderWarnsOfAnEndingTheAnimationLacksOnce(bool attributes)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		var rendered = Mermaid.Default.Render(Endings, new RenderOptions
+		{
+			Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+			Animation = new AnimationOptions { Ending = "Sad path" },
+			Diagnostics = diagnostics,
+		});
+
+		Verify(() => rendered.IsAnimated && rendered.Animation.Endings.Count == 2);
+		Verify(() => diagnostics.Count(d => d.Message.StartsWith("The animation has no ending named 'Sad path'", StringComparison.Ordinal)) == 1, $"{string.Join('\n', diagnostics)}");
+	}
+
+	[Test]
 	public void TheManifestPlaysOneEndingAndCarriesTheOthers()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Endings);
+		var animated = Mermaid.Default.Render(Endings).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var root = manifest.RootElement;
 		var other = animated.Endings[1].Svg!;
@@ -400,8 +417,8 @@ public class AnimationEndingTests
 	[Test]
 	public void AnotherEndingsRenderIsTheRenderThatPlaysIt()
 	{
-		var first = Mermaid.Default.RenderAnimated(Endings);
-		var chosen = Mermaid.Default.RenderAnimated(Endings, new RenderOptions { Animation = new AnimationOptions { Ending = TimesOut } });
+		var first = Mermaid.Default.Render(Endings).Animation!;
+		var chosen = Mermaid.Default.Render(Endings, new RenderOptions { Animation = new AnimationOptions { Ending = TimesOut } }).Animation!;
 		var other = first.Endings[1].Svg!;
 
 		Verify(() => JsonDocument.Parse(chosen.Manifest!).RootElement.GetProperty("ending").GetInt32() == 1);
@@ -415,7 +432,7 @@ public class AnimationEndingTests
 	[Test]
 	public void ADiagramWithoutEndingsHasNoEndingsMembers()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source("steps:\n  - show: [DB]", Body));
+		var animated = Mermaid.Default.Render(Source("steps:\n  - show: [DB]", Body)).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 
 		Verify(() => animated.Endings.Count == 0);

@@ -165,48 +165,50 @@ public static partial class StmCommand
 			return 1;
 		}
 
-		if (options.Animated || options.Bundle)
+		if (command == "render")
 		{
-			return WriteAnimated(mermaid.RenderAnimated(document!), options, stdout, stderr);
+			var rendered = mermaid.Render(document!);
+			if (options.Animated || options.Bundle)
+			{
+				return WriteAnimated(rendered, options, stdout, stderr);
+			}
+
+			Write(rendered.Svg + "\n", options.Output, stdout);
+			return 0;
 		}
 
-		var text = command == "render" ? mermaid.RenderSvg(document!) + "\n" : mermaid.Write(document!);
-		if (options.Output is null or "-")
+		Write(mermaid.Write(document!), options.Output, stdout);
+		return 0;
+	}
+
+	private static void Write(string text, string? output, TextWriter stdout)
+	{
+		if (output is null or "-")
 		{
 			stdout.Write(text);
 		}
 		else
 		{
-			File.WriteAllText(options.Output, text, Utf8);
+			File.WriteAllText(output, text, Utf8);
 		}
-
-		return 0;
 	}
 
 	/// <summary>
 	/// The bundle to the output, or base.svg, the layers and manifest.json to the folder the output names, which is made
 	/// when it is missing.
 	/// </summary>
-	private static int WriteAnimated(AnimatedSvg animated, Options options, TextWriter stdout, TextWriter stderr)
+	private static int WriteAnimated(RenderedSvg rendered, Options options, TextWriter stdout, TextWriter stderr)
 	{
-		if (!animated.IsAnimated)
+		if (!rendered.IsAnimated)
 		{
 			stderr.Write($"stm: {options.Input ?? "<stdin>"} does not animate: it has no animation block, or nothing in it plays\n");
 			return 1;
 		}
 
+		var animated = rendered.Animation;
 		if (options.Bundle)
 		{
-			var bundle = animated.WriteBundle() + "\n";
-			if (options.Output is null or "-")
-			{
-				stdout.Write(bundle);
-			}
-			else
-			{
-				File.WriteAllText(options.Output, bundle, Utf8);
-			}
-
+			Write(animated.WriteBundle() + "\n", options.Output, stdout);
 			return 0;
 		}
 

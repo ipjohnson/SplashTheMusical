@@ -64,7 +64,8 @@ public class CoreModuleRenderTests
 			() => stm.RenderSvg(document),
 			() => stm.RenderSvg(document, buffer),
 			() => stm.RenderSvg(document, new RenderOptions { Output = SvgOutput.Attributes }),
-			() => stm.RenderAnimated(document),
+			() => stm.Render(document),
+			() => stm.Render(source),
 		];
 		foreach (var render in renders)
 		{
