@@ -1,0 +1,25 @@
+---
+animation:
+  tokens:
+    order: "order #42"
+  steps:
+    - label: Orders stream into the topic
+      stream: { route: Producers -> Topic, rate: steady }
+    - label: One order fans out
+      travel: { from: Topic, to: [Billing, Shipping], token: order, each: true }
+    - label: Billing rejects it
+      travel: { route: Billing -> Dead letters, token: order, becomes: rejected, as: fail }
+    - label: Billing asks the bank
+      ping: { route: Billing -> Bank, request: charge, reply: declined }
+    - label: A retry is lost
+      travel: { route: Topic -> Billing, ends: lost, speed: fast }
+    - label: Shipping gets a link of its own
+      draw: Shipping -> Dead letters
+---
+flowchart LR
+  Producers --> Topic
+  Topic --> Billing
+  Topic --> Shipping
+  Billing --> dl[Dead letters]
+  Billing --> Bank
+  Shipping -.-> dl

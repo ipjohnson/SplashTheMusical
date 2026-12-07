@@ -37,10 +37,44 @@ public sealed partial class Mermaid
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var model = (options?.Animation ?? _options.Animation).Enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
-		var states = model is not null && AnimationStates.HasStates(model) && ModuleFor(document) is IAnimatedRenderer
-			? AnimationStates.Lower(model, ScopeOf(ModuleFor(document), document))
-			: null;
-		var animation = states?.Lowered ?? model;
+		var capture = new AnimatedCapture(model);
+		var scratch = _bufferPool.Rent();
+		Render(document, scratch.Output, options, limits, checkpoint, scratch, capture);
+		var bytes = scratch.Output.WrittenSpan.ToArray();
+		_bufferPool.Return(scratch);
+		var still = Encoding.UTF8.GetString(bytes);
+		long total = still.Length;
+		ResourceGuard.OutputLength(total, limits);
+		if (capture.Animation is not { } animation || model is null)
+		{
+			return new AnimatedSvg(still, limits);
+		}
+
+		checkpoint.Check();
+		var layered = new LayeredDocument(bytes, capture.Recording!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, model, capture.States, capture.Messages, capture.Attention?.View);
+		var @base = layered.PartSvg(layered.Parts[0]);
+		total = @base.Length;
+		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
+		foreach (var part in layered.Parts.Skip(1))
+		{
+			checkpoint.Check();
+			var svg = layered.PartSvg(part);
+			total += svg.Length;
+			ResourceGuard.OutputLength(total, limits);
+			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg));
+		}
+
+		var manifest = layered.Manifest(null, null);
+		ResourceGuard.OutputLength(total + manifest.Length, limits);
+		return new AnimatedSvg(layered, still, @base, layers, manifest, limits);
+	}
+
+	/// <summary>
+	/// The recording of the elements <paramref name="animation"/>'s tracks name, each with whether a painter redraws it
+	/// and whether a track scales it.
+	/// </summary>
+	private static LayerRecording Record(DiagramAnimation? animation, PooledBufferWriter document)
+	{
 		var elements = new List<AnimationElement>();
 		var painted = new List<bool>();
 		var scaled = new List<bool>();
@@ -63,35 +97,28 @@ public sealed partial class Mermaid
 			}
 		}
 
-		var scratch = _bufferPool.Rent();
-		var recording = new LayerRecording(elements, [.. painted], [.. scaled], scratch.Output);
-		var attention = Render(document, scratch.Output, options, limits, checkpoint, scratch, recording, states);
-		var bytes = scratch.Output.WrittenSpan.ToArray();
-		_bufferPool.Return(scratch);
-		var still = Encoding.UTF8.GetString(bytes);
-		long total = still.Length;
-		ResourceGuard.OutputLength(total, limits);
-		if (animation is null || model is null)
-		{
-			return new AnimatedSvg(still, limits);
-		}
+		return new LayerRecording(elements, [.. painted], [.. scaled], document);
+	}
 
-		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, recording, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, model, states, attention?.View);
-		var @base = layered.PartSvg(layered.Parts[0]);
-		total = @base.Length;
-		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
-		foreach (var part in layered.Parts.Skip(1))
-		{
-			checkpoint.Check();
-			var svg = layered.PartSvg(part);
-			total += svg.Length;
-			ResourceGuard.OutputLength(total, limits);
-			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg));
-		}
+	/// <summary>
+	/// What a render for <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> gives the
+	/// layers: <see cref="Model"/> with its states and travels lowered, the lowerings, the placed callouts, groups and
+	/// reasons, and the recording of the elements the lowered animation names.
+	/// </summary>
+	/// <param name="model">The document's animation, or <c>null</c> when it is off or lasts no time.</param>
+	private sealed class AnimatedCapture(DiagramAnimation? model)
+	{
+		public DiagramAnimation? Model { get; } = model;
 
-		var manifest = layered.Manifest(null, null);
-		ResourceGuard.OutputLength(total + manifest.Length, limits);
-		return new AnimatedSvg(layered, still, @base, layers, manifest, limits);
+		public DiagramAnimation? Animation { get; set; }
+
+		public AnimationStates? States { get; set; }
+
+		public AnimationMessages? Messages { get; set; }
+
+		/// <summary>The placed callouts, groups and reasons and the view of a close focus, or <c>null</c> when it draws none.</summary>
+		public AttentionDrawing? Attention { get; set; }
+
+		public LayerRecording? Recording { get; set; }
 	}
 }
