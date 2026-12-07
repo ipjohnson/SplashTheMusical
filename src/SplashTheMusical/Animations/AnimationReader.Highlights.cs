@@ -102,6 +102,7 @@ internal sealed partial class AnimationReader
 						node,
 						$"the {_scope.TypeName} diagram has no data for {key} to pick: write node, path or flow",
 						onKey: true);
+					kind ??= key;
 					break;
 				default:
 					Report(
@@ -117,6 +118,11 @@ internal sealed partial class AnimationReader
 		if (kind is null)
 		{
 			Report(AnimationProblemCode.InvalidValue, item, "a highlight names node, path or flow: write node: API, path: A -> B or flow: A -> B");
+			return;
+		}
+
+		if (kind is "biggest" or "lowest")
+		{
 			return;
 		}
 

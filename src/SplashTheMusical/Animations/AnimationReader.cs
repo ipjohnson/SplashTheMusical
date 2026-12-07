@@ -2255,7 +2255,8 @@ internal sealed partial class AnimationReader
 		var groups = new Dictionary<(string, AnimationProperty, int), List<TrackDraft>>();
 		foreach (var draft in _tracks)
 		{
-			if (!draft.Plays || !draft.Resolved)
+			// A travel that only lights its path, as a highlight's sheen does, draws beside any other.
+			if (!draft.Plays || !draft.Resolved || draft.Travel is { Dot: null, Token: null, Becomes: null, Stream: null, Link: null })
 			{
 				continue;
 			}
