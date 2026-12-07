@@ -11,15 +11,17 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count or meter";
+	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group or because";
 	private const string RoleForms = "write ok, fail, warn or info";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
 	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks"];
-	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter"];
+	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter", "focus", "callout", "group", "because"];
 	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
 	private static readonly string[] BadgeKeys = ["text", "as"];
+	private static readonly string[] GroupKeys = ["label", "as"];
+	private static readonly string[] FocusValues = ["on", "close", "none"];
 	private static readonly string[] CountKeys = ["value", "unit", "as"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
 	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
@@ -470,7 +472,7 @@ internal sealed partial class AnimationReader
 
 		if (target is { } targetNode)
 		{
-			if (Scalar(targetNode.Value) is { Length: > 0 } text)
+			if (TargetText(targetNode.Value) is { Length: > 0 } text)
 			{
 				draft.Target = text;
 				draft.TargetNode = targetNode;
@@ -483,7 +485,7 @@ internal sealed partial class AnimationReader
 			}
 			else
 			{
-				Report(AnimationProblemCode.InvalidValue, targetNode, $"{Describe(targetNode.Value)} is not a target: write a source id, class:<name>, nodes, edges, msg:<n> or A-->B");
+				Report(AnimationProblemCode.InvalidValue, targetNode, $"{Describe(targetNode.Value)} is not a target: write a source id, class:<name>, nodes, edges, msg:<n>, A-->B or a list of them");
 				draft.Failed = true;
 			}
 		}
@@ -554,12 +556,44 @@ internal sealed partial class AnimationReader
 		return true;
 	}
 
+	/// <summary>
+	/// The text of a track's target: a scalar, or the items of a list of scalars joined by <c>", "</c>, or <c>null</c>
+	/// for another value or a list with an empty item.
+	/// </summary>
+	private static string? TargetText(MermaidValue value)
+	{
+		if (value.Kind != MermaidValueKind.Sequence)
+		{
+			return Scalar(value);
+		}
+
+		var items = value.Items.Select(Scalar).ToList();
+		return items.Count == 0 || items.Exists(i => i is not { Length: > 0 }) ? null : string.Join(", ", items);
+	}
+
 	/// <summary>Gives the track the elements its target names that take its property, or reports why there are none.</summary>
 	private void ResolveTarget(TrackDraft draft)
 	{
 		var found = new List<ScopeElement>();
 		var replies = new List<ScopeElement>();
-		var message = _scope.Resolve(draft.Target!, found, out var suggestion, replies);
+		string? message = null;
+		string? suggestion = null;
+		if (draft.Property == AnimationProperty.Because)
+		{
+			message = _scope.Pair(draft.Target!, found, out suggestion);
+		}
+		else if (draft.TargetNode.Value.Kind == MermaidValueKind.Sequence)
+		{
+			foreach (var item in draft.TargetNode.Value.Items)
+			{
+				message ??= _scope.Resolve(Scalar(item)!, found, out suggestion, replies);
+			}
+		}
+		else
+		{
+			message = _scope.Resolve(draft.Target!, found, out suggestion, replies);
+		}
+
 		if (message is not null)
 		{
 			Report(AnimationProblemCode.UnknownTarget, draft.TargetNode, message, suggestion);
@@ -567,8 +601,13 @@ internal sealed partial class AnimationReader
 			return;
 		}
 
-		foreach (var element in found)
+		foreach (var element in found.Distinct())
 		{
+			if (draft.Elements.Contains(element.Element))
+			{
+				continue;
+			}
+
 			if (Takes(element.Element.Kind, draft.Property))
 			{
 				draft.Elements.Add(element.Element);
@@ -596,7 +635,8 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Dash or AnimationProperty.Travel => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
 		AnimationProperty.Role => kind is not AnimationElementKind.Group,
 		AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => kind is AnimationElementKind.Node or AnimationElementKind.Participant,
-		_ => true,
+		AnimationProperty.Group or AnimationProperty.Because => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant,
+		_ => kind is not AnimationElementKind.Overlay,
 	};
 
 	/// <param name="name">The property, or the action of a step that animates it, such as <c>flow</c>.</param>
@@ -615,6 +655,8 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Fill => "fill colours nodes: write stroke for the colour of an edge",
 			AnimationProperty.Role => $"{name} marks nodes, participants, edges and messages: target one of those",
 			AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => $"{name} is drawn on a node or a participant: target one of those",
+			AnimationProperty.Group => $"{name} draws an outline around nodes, subgraphs or participants: name those",
+			AnimationProperty.Because => $"{name} draws a line between two nodes or participants: write a route of two, such as Cron -> DB",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
 		return $"{name} does not apply to {what}: {hint}";
@@ -792,6 +834,10 @@ internal sealed partial class AnimationReader
 				return ReadCount(node);
 			case AnimationProperty.Meter:
 				return ReadMeter(node);
+			case AnimationProperty.Focus:
+				return ReadFocus(node);
+			case AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because:
+				return ReadNote(property, node);
 			default:
 				return ReadDash(node);
 		}
@@ -877,6 +923,100 @@ internal sealed partial class AnimationReader
 		}
 
 		return new AnimationBadge(text, role);
+	}
+
+	private AnimationValue? ReadFocus(Node node)
+	{
+		switch (Scalar(node.Value))
+		{
+			case "on":
+				return AnimationFocus.On;
+			case "close":
+				return AnimationFocus.CloseIn;
+			case "none":
+				return AnimationNone.Instance;
+			case var other:
+				Report(
+					AnimationProblemCode.InvalidValue,
+					node,
+					$"{Describe(node.Value)} is not a focus: write on, close to move the view in too, or none",
+					other is null ? null : Suggestions.Closest(other, FocusValues));
+				return null;
+		}
+	}
+
+	/// <summary>
+	/// The value of <c>callout</c> and <c>because</c>, a text or <c>{ text, as }</c>, or of <c>group</c>, a label or
+	/// <c>{ label, as }</c>, or <c>none</c>. Only a callout needs its text.
+	/// </summary>
+	private AnimationValue? ReadNote(AnimationProperty property, Node node)
+	{
+		var (name, textKey, keys) = property switch
+		{
+			AnimationProperty.Callout => ("callout", "text", BadgeKeys),
+			AnimationProperty.Group => ("group", "label", GroupKeys),
+			_ => ("because", "text", BadgeKeys),
+		};
+		var form = property switch
+		{
+			AnimationProperty.Callout => "write a short text, { text: pool exhausted, as: fail } with as ok, fail, warn or info, or none",
+			AnimationProperty.Group => "write a label, { label: Payments, as: info } with as ok, fail, warn or info, or none",
+			_ => "write a reason, { text: table locks, as: warn } with as ok, fail, warn or info, or none",
+		};
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (Scalar(value) is { Length: > 0 } plain)
+		{
+			return new AnimationNote(plain, null);
+		}
+
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a {name}: {form}");
+			return null;
+		}
+
+		string? text = null;
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			if (key == textKey)
+			{
+				if (Scalar(child.Value) is not { } written)
+				{
+					Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not the {textKey} of a {name}: {form}");
+					return null;
+				}
+
+				text = written;
+			}
+			else if (key == "as")
+			{
+				if (ReadRole(child, $"the {name}") is not { } read)
+				{
+					return null;
+				}
+
+				role = read;
+			}
+			else
+			{
+				Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a {name}: {form}", Suggestions.Closest(key, keys), onKey: true);
+				return null;
+			}
+		}
+
+		if (property == AnimationProperty.Callout && string.IsNullOrWhiteSpace(text))
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"the callout has no text: {form}");
+			return null;
+		}
+
+		return new AnimationNote(text ?? "", role);
 	}
 
 	private AnimationValue? ReadCount(Node node)
@@ -1994,6 +2134,10 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Badge => "{ text: timeout, as: fail }",
 		AnimationProperty.Count => "{ value: 1200, unit: ms }",
 		AnimationProperty.Meter => "6/8",
+		AnimationProperty.Focus => "on",
+		AnimationProperty.Callout => "{ text: pool exhausted, as: fail }",
+		AnimationProperty.Group => "{ label: Payments }",
+		AnimationProperty.Because => "{ text: table locks }",
 		_ => "1",
 	};
 

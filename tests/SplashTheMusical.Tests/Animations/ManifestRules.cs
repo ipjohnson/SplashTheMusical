@@ -9,7 +9,7 @@ namespace SplashTheMusical.Tests.Animations;
 /// </summary>
 internal static class ManifestRules
 {
-	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
+	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks", "view"];
 	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
 	private static readonly string[] Layer = ["id", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
@@ -134,6 +134,61 @@ internal static class ManifestRules
 					problems.Add($"{place} animates the static layer '{layer}'");
 				}
 			}
+		}
+
+		if (root.TryGetProperty("view", out var view))
+		{
+			CheckView(view, duration, problems);
+		}
+	}
+
+	// The view's keys: the first at 0 without an ease, each later one with one, in time order, each [x, y, scale] with a
+	// scale above 0.
+	private static void CheckView(JsonElement view, double? duration, List<string> problems)
+	{
+		if (!Object(view, "$.view", ["keys"], ["keys"], problems))
+		{
+			return;
+		}
+
+		var keys = view.GetProperty("keys");
+		if (!Array(keys, "$.view.keys", problems) || keys.GetArrayLength() < 2)
+		{
+			problems.Add("$.view.keys is not a list of at least two keys");
+			return;
+		}
+
+		var i = 0;
+		double? previous = null;
+		foreach (var key in keys.EnumerateArray())
+		{
+			var place = $"$.view.keys[{i}]";
+			string[] names = i == 0 ? ["t", "v"] : ["t", "v", "ease"];
+			if (!Object(key, place, names, names, problems))
+			{
+				i++;
+				continue;
+			}
+
+			var t = Seconds(key.GetProperty("t"), place + ".t", problems);
+			if ((i == 0 && t is not 0) || (previous is { } p && t is { } at && at < p) || (t is { } late && duration is { } d && late > d))
+			{
+				problems.Add($"{place}.t is not 0 for the first key, in time order, or within the duration");
+			}
+
+			previous = t;
+			if (key.TryGetProperty("ease", out var ease))
+			{
+				Ease(ease, place + ".ease", problems);
+			}
+
+			var v = key.GetProperty("v");
+			if (Numbers(v, place + ".v", 3, problems) && !(v[2].GetDouble() > 0))
+			{
+				problems.Add($"{place}.v has a scale that is not above 0");
+			}
+
+			i++;
 		}
 	}
 

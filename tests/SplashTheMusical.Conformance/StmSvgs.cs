@@ -1,3 +1,4 @@
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Tests.Looks;
 
 namespace SplashTheMusical.Conformance;
@@ -12,8 +13,9 @@ public static class StmSvgs
 
 	/// <summary>What <see cref="Write"/> wrote.</summary>
 	/// <param name="Written">The number of SVGs written.</param>
-	/// <param name="AcceptedWithoutSvg">The cases the provider accepted and drew no SVG for.</param>
-	public sealed record Result(int Written, IReadOnlyList<string> AcceptedWithoutSvg);
+	/// <param name="AcceptedWithoutSvg">The cases the provider accepted and drew no SVG for, besides those of <paramref name="NotDrawn"/>.</param>
+	/// <param name="NotDrawn">The cases the provider accepted and refused to draw, because it does not draw their type.</param>
+	public sealed record Result(int Written, IReadOnlyList<string> AcceptedWithoutSvg, IReadOnlyList<string> NotDrawn);
 
 	/// <summary>
 	/// The environment variable that names the folder <c>mise run stm-attribute-svg</c> writes the attribute output of
@@ -70,6 +72,10 @@ public static class StmSvgs
 			{
 				return CaseFacts.Refused("render");
 			}
+			catch (DiagramNotDrawnException)
+			{
+				return new CaseFacts(true, null, [], [], NotDrawn: true);
+			}
 		}
 	}
 
@@ -86,6 +92,7 @@ public static class StmSvgs
 		Directory.CreateDirectory(folder);
 		var written = 0;
 		var acceptedWithoutSvg = new List<string>();
+		var notDrawn = new List<string>();
 		foreach (var name in CorpusCheck.Cases(corpus))
 		{
 			var facts = provider.Facts(CorpusComparison.Source(corpus, name));
@@ -93,7 +100,7 @@ public static class StmSvgs
 			{
 				if (facts.Accepted)
 				{
-					acceptedWithoutSvg.Add(name);
+					(facts.NotDrawn ? notDrawn : acceptedWithoutSvg).Add(name);
 				}
 
 				continue;
@@ -105,6 +112,6 @@ public static class StmSvgs
 			written++;
 		}
 
-		return new Result(written, acceptedWithoutSvg);
+		return new Result(written, acceptedWithoutSvg, notDrawn);
 	}
 }

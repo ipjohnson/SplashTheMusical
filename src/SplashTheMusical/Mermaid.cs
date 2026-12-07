@@ -490,8 +490,9 @@ public sealed partial class Mermaid : IMermaid
 	/// </summary>
 	/// <param name="capture">
 	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, what the render gives the
-	/// layers: the animation with its states and travels lowered, and the recording of its animated elements. The render
-	/// is then in the attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>.
+	/// layers: the animation with its states and travels lowered, the placed callouts, groups and reasons, and the
+	/// recording of its animated elements. The render is then in the attribute output, without
+	/// <see cref="Looks.LookOptions.CompactOutput"/>.
 	/// </param>
 	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, AnimatedCapture? capture = null)
 	{
@@ -540,7 +541,7 @@ public sealed partial class Mermaid : IMermaid
 		var animated = module as IAnimatedRenderer;
 		var model = animationOptions.Enabled && animated is not null ? document.Animation : null;
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
-		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model) : null;
+		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
 		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered) ? AnimationMessages.Lower(lowered, Target) : null;
@@ -555,26 +556,46 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && capture is null, layers);
+		var writesAnimation = svg.WritesAnimation && model is { Steps.Count: > 0, Duration.Ticks: > 0 };
+
+		// An output that plays the animation draws every state, and a still output the states of the final frame.
+		var all = states is not null && (writesAnimation || (capture is not null && states.Lowered.Duration > TimeSpan.Zero));
+		var roles = states is not null || messages is not null ? AnimationRoles.From(config.ThemeVariables, look.Look) : null;
+		var attention = states is not null && roles is not null && animated is not null && layout.ViewBox is { } diagram && AttentionDrawing.Draws(states)
+			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all)
+			: null;
 		var animation = svg.WritesAnimation && lowered is not null
-			? AnimationStylesheet.Build(lowered, ScopeOf(module, document), Target, id, animationOptions.Autoplay, states, messages)
+			? AnimationStylesheet.Build(lowered, ScopeOf(module, document), Target, id, animationOptions.Autoplay, states, messages, attention?.View)
 			: null;
 		context.Animation = animation;
-		var roles = states is not null || messages is not null ? AnimationRoles.From(config.ThemeVariables, look.Look) : null;
-		if (states is not null)
+		if (states is not null && roles is not null)
 		{
-			// An output that plays the animation draws every state, and a still output the states of the final frame.
-			var all = animation is not null || (capture is not null && states.Lowered.Duration > TimeSpan.Zero);
-			context.States = new StateDrawing(states, roles!, _textMeasurer, FontFamily(config), all, animation);
+			context.States = new StateDrawing(states, roles, _textMeasurer, FontFamily(config), all, animation);
 		}
 
-		if (messages is not null && (animation is not null || capture is not null))
+		if (messages is not null && roles is not null && (animation is not null || capture is not null))
 		{
-			context.Messages = new MessageDrawing(messages, roles!, _textMeasurer, FontFamily(config), animation);
+			context.Messages = new MessageDrawing(messages, roles, _textMeasurer, FontFamily(config), animation);
 		}
+
+		if (attention is not null)
+		{
+			attention.Sheet = animation;
+		}
+
+		if (capture is not null)
+		{
+			capture.Attention = attention;
+		}
+
+		var margin = attention?.Margin ?? (states is { HasElementOverlays: true } ? StateDrawing.Margin : default);
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
-		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, context.States is not null);
+		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, margin);
 		checkpoint.Check();
+		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		module.Render(document, layout, svg, context);
+		attention?.Write(svg);
+		AnimationStylesheet.EndGroup(svg, view);
 		checkpoint.Check();
 		svg.EndElement();
 		if (!svg.IsComplete)
@@ -591,8 +612,16 @@ public sealed partial class Mermaid : IMermaid
 	/// <paramref name="own"/>. With <paramref name="animation"/>, the description ends with its steps' labels, and its
 	/// <c>metadata</c> element follows the stylesheet. The module's render follows, then the root's end.
 	/// </summary>
-	/// <param name="states">Whether the render draws state overlays, whose <see cref="StateDrawing.Margin"/> the root grows by.</param>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, AnimationStylesheet? animation = null, bool states = false)
+	/// <param name="margin">How far the root's size and view box grow past the layout's, for the overlays of the animation's actions.</param>
+	internal static void WriteStart(
+		SvgWriter svg,
+		MermaidDocument document,
+		DiagramLayout layout,
+		string id,
+		MermaidStyles styles,
+		IReadOnlyList<CssRule> own,
+		AnimationStylesheet? animation = null,
+		(double Top, double Right, double Bottom, double Left) margin = default)
 	{
 		var description = document.AccessibilityDescription;
 		if (animation?.Description(description) is { } story && (description is not null || story.Length > 0))
@@ -600,7 +629,7 @@ public sealed partial class Mermaid : IMermaid
 			description = story;
 		}
 
-		var (top, right, bottom, left) = states ? StateDrawing.Margin : default;
+		var (top, right, bottom, left) = margin;
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width + left + right);

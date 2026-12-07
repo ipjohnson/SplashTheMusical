@@ -51,7 +51,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, capture.Recording!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, model, capture.States, capture.Messages);
+		var layered = new LayeredDocument(bytes, capture.Recording!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, model, capture.States, capture.Messages, capture.Attention?.View);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
@@ -102,8 +102,8 @@ public sealed partial class Mermaid
 
 	/// <summary>
 	/// What a render for <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> gives the
-	/// layers: <see cref="Model"/> with its states and travels lowered, the lowerings, and the recording of the elements
-	/// the lowered animation names.
+	/// layers: <see cref="Model"/> with its states and travels lowered, the lowerings, the placed callouts, groups and
+	/// reasons, and the recording of the elements the lowered animation names.
 	/// </summary>
 	/// <param name="model">The document's animation, or <c>null</c> when it is off or lasts no time.</param>
 	private sealed class AnimatedCapture(DiagramAnimation? model)
@@ -115,6 +115,9 @@ public sealed partial class Mermaid
 		public AnimationStates? States { get; set; }
 
 		public AnimationMessages? Messages { get; set; }
+
+		/// <summary>The placed callouts, groups and reasons and the view of a close focus, or <c>null</c> when it draws none.</summary>
+		public AttentionDrawing? Attention { get; set; }
 
 		public LayerRecording? Recording { get; set; }
 	}

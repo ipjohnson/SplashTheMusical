@@ -48,6 +48,12 @@ internal sealed partial class LayeredDocument
 		events.Sort((a, b) => a.At != b.At ? a.At.CompareTo(b.At) : a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Layer.CompareTo(b.Layer));
 		var output = new StringBuilder(_still.Length + (events.Count * 64));
 		var at = 0;
+		if (ViewAt(time) is { } view)
+		{
+			var root = Parts[0].Root;
+			output.Append(MovedRoot(Encoding.UTF8.GetString(_still, root.Start, root.TagEnd - root.Start), view));
+			at = root.TagEnd;
+		}
 		foreach (var (position, order, index, span) in events)
 		{
 			Append(output, at, position);
@@ -74,6 +80,63 @@ internal sealed partial class LayeredDocument
 
 		Append(output, at, _still.Length);
 		return output.ToString();
+	}
+
+	/// <summary>The view's transform at the time, read from its keys as a track's, or <c>null</c> when the view is at rest.</summary>
+	private (double X, double Y, double Scale)? ViewAt(TimeSpan time)
+	{
+		if (View.Count == 0)
+		{
+			return null;
+		}
+
+		var (x, y, scale) = (View[^1].X, View[^1].Y, View[^1].Scale);
+		if (time <= View[0].At)
+		{
+			(x, y, scale) = (View[0].X, View[0].Y, View[0].Scale);
+		}
+		else
+		{
+			for (var i = 1; i < View.Count; i++)
+			{
+				if (time < View[i].At)
+				{
+					var (from, to) = (View[i - 1], View[i]);
+					var length = (to.At - from.At).Ticks;
+					var p = Ease(to.Ease, length == 0 ? 1 : (time - from.At).Ticks / (double)length);
+					(x, y, scale) = (Lerp(from.X, to.X, p), Lerp(from.Y, to.Y, p), Lerp(from.Scale, to.Scale, p));
+					break;
+				}
+			}
+		}
+
+		return x == 0 && y == 0 && scale == 1 ? null : (x, y, scale);
+	}
+
+	/// <summary>
+	/// The root's start tag with its view box moved so the diagram is drawn as the view's transform draws it: the part of
+	/// the diagram that the transform maps onto the view box.
+	/// </summary>
+	private static string MovedRoot(string tag, (double X, double Y, double Scale) view)
+	{
+		const string Name = " viewBox=\"";
+		var start = tag.IndexOf(Name, StringComparison.Ordinal);
+		if (start < 0 || !(view.Scale > 0))
+		{
+			return tag;
+		}
+
+		start += Name.Length;
+		var end = tag.IndexOf('"', start);
+		var parts = tag[start..end].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+		if (parts.Length != 4)
+		{
+			return tag;
+		}
+
+		var box = parts.Select(p => double.Parse(p, NumberStyles.Float, CultureInfo.InvariantCulture)).ToArray();
+		var moved = $"{Number((box[0] - view.X) / view.Scale)} {Number((box[1] - view.Y) / view.Scale)} {Number(box[2] / view.Scale)} {Number(box[3] / view.Scale)}";
+		return tag[..start] + moved + tag[end..];
 	}
 
 	private void Append(StringBuilder output, int from, int to)

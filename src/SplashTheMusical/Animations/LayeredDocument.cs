@@ -24,10 +24,22 @@ internal sealed partial class LayeredDocument
 	/// <param name="model">The document's animation, as the reader gave it.</param>
 	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
 	/// <param name="messages">The lowering of the travels, whose overlays are named by their link, or <c>null</c>.</param>
-	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, bool autoplay, AnimationScope scope, Checkpoint checkpoint, DiagramAnimation? model = null, AnimationStates? states = null, AnimationMessages? messages = null)
+	/// <param name="view">The keys of the view a close focus moves, or none.</param>
+	public LayeredDocument(
+		byte[] still,
+		LayerRecording recording,
+		DiagramAnimation animation,
+		bool autoplay,
+		AnimationScope scope,
+		Checkpoint checkpoint,
+		DiagramAnimation? model = null,
+		AnimationStates? states = null,
+		AnimationMessages? messages = null,
+		IReadOnlyList<ViewKey>? view = null)
 	{
 		_still = still;
 		Autoplay = autoplay;
+		View = view ?? [];
 		_spans = recording.Spans;
 		Animation = animation;
 		Model = model ?? animation;
@@ -79,6 +91,9 @@ internal sealed partial class LayeredDocument
 
 	/// <summary>Whether a player starts playing on load, as <see cref="AnimationOptions.Autoplay"/> asks.</summary>
 	public bool Autoplay { get; }
+
+	/// <summary>The keys of the view a close focus moves, the first at 0, or none when the view stays.</summary>
+	public IReadOnlyList<ViewKey> View { get; }
 
 	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
 	public IReadOnlyList<Layer> Layers { get; }
@@ -298,6 +313,11 @@ internal sealed partial class LayeredDocument
 			}
 
 			json.WriteEndArray();
+			if (View.Count > 0)
+			{
+				WriteView(json);
+			}
+
 			json.WriteEndObject();
 		}
 
@@ -413,6 +433,33 @@ internal sealed partial class LayeredDocument
 		json.WriteEndObject();
 	}
 
+	// The view's keys, each [x, y, scale]: a point p of the diagram is drawn at (x, y) + scale p in the view box.
+	private void WriteView(Utf8JsonWriter json)
+	{
+		json.WriteStartObject("view");
+		json.WriteStartArray("keys");
+		for (var i = 0; i < View.Count; i++)
+		{
+			var key = View[i];
+			json.WriteStartObject();
+			json.WriteNumber("t", Seconds(key.At));
+			json.WriteStartArray("v");
+			json.WriteNumberValue(key.X);
+			json.WriteNumberValue(key.Y);
+			json.WriteNumberValue(key.Scale);
+			json.WriteEndArray();
+			if (i > 0)
+			{
+				Ease(json, key.Ease);
+			}
+
+			json.WriteEndObject();
+		}
+
+		json.WriteEndArray();
+		json.WriteEndObject();
+	}
+
 	private static void Value(Utf8JsonWriter json, Layer layer, AnimationProperty property, AnimationValue value)
 	{
 		switch (value)
@@ -486,8 +533,12 @@ internal sealed partial class LayeredDocument
 
 	internal static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
 
-	/// <summary>The name of a state overlay: its element's label, or "from → to" for a link without one.</summary>
-	internal static string StateName(AnimationScope scope, StateOverlay overlay) => OwnerName(scope, overlay.Owner);
+	/// <summary>
+	/// The name of a state overlay: its element's label, or "from → to" for a link without one, and for a group or a
+	/// reason <see cref="AttentionDrawing.Name"/>.
+	/// </summary>
+	internal static string StateName(AnimationScope scope, StateOverlay overlay) =>
+		overlay.Kind is StateOverlayKind.Group or StateOverlayKind.Because ? AttentionDrawing.Name(scope, overlay) : OwnerName(scope, overlay.Owner);
 
 	/// <summary>The name of an overlay's element: its label, or "from → to" for a link without one.</summary>
 	internal static string OwnerName(AnimationScope scope, AnimationElement owner)

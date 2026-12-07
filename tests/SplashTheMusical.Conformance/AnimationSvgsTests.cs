@@ -99,6 +99,9 @@ public class AnimationSvgsTests
 		("flowchart/states", $"---\n{States}\n---\n{Flowchart}"),
 		("flowchart/state-tracks", $"---\n{StateTracks}\n---\n{Nested}"),
 		("sequence/states", $"---\n{SequenceStates}\n---\n{Sequence}"),
+		("flowchart/attention", $"---\n{Attention}\n---\n{AttentionFlowchart}"),
+		("flowchart/attention-tracks", $"---\n{AttentionTracks}\n---\n{Flowchart}"),
+		("sequence/attention", $"---\n{SequenceAttention}\n---\n{Sequence}"),
 		("flowchart/messages", $"---\n{Messages}\n---\n{Flowchart}"),
 		("sequence/messages", $"---\n{SequenceMessages}\n---\n{Sequence}"),
 		("flowchart/message-tracks", $"---\n{MessageTracks}\n---\n{Nested}"),
@@ -147,6 +150,64 @@ public class AnimationSvgsTests
 		      travel: { begin: 1s, dur: 2s, stream: busy }
 		  marks:
 		    - { at: 1.5s, label: Half }
+		""";
+
+	private const string AttentionFlowchart = """
+		flowchart LR
+		  Client --> API --> Orders[(Orders DB)]
+		  API --> Billing --> Ledger
+		  Cron --> Ledger
+		""";
+
+	private const string Attention = """
+		animation:
+		  steps:
+		    - label: The pool runs out
+		      focus: [API, Orders DB]
+		      callout: { at: Orders DB, text: pool exhausted after 30 s of waiting for a connection, as: fail }
+		    - label: Billing and the ledger belong together
+		      group: { nodes: [Billing, Ledger], label: Payments }
+		      because: { route: Cron -> Orders DB, text: table locks }
+		    - label: Close in
+		      focus: { at: [Billing, Ledger], close: true }
+		      callout: [{ at: Billing, text: charges the card }, { at: Ledger, text: writes the entry, as: ok }, { at: Billing -> Ledger, text: one transaction }]
+		    - focus: all
+		      travel: Client -> API
+		""";
+
+	private const string AttentionTracks = """
+		animation:
+		  duration: 3s
+		  tracks:
+		    - target: D
+		      opacity:
+		        - { at: 0s, value: 0 }
+		        - { at: 1s, value: 1, ease: ease-in-out }
+		    - target: [B, D]
+		      focus:
+		        - { at: 0.5s, value: close }
+		        - { at: 2s, value: none }
+		    - target: [A, C]
+		      group:
+		        - { at: 0s, value: none }
+		        - { at: 1s, value: { label: Left side, as: info } }
+		    - target: B -> C
+		      because:
+		        - { at: 0s, value: { text: shared cache, as: warn } }
+		        - { at: 2.5s, value: none }
+		  marks:
+		    - { at: 1.5s, label: Close }
+		""";
+
+	private const string SequenceAttention = """
+		animation:
+		  steps:
+		    - focus: { at: msg:1, close: true }
+		      callout: { at: msg:1, text: the first request }
+		    - group: { nodes: [Client, S], label: Both ends, as: info }
+		      callout: { at: S, text: answers at once, as: ok }
+		    - because: { route: S -> Client, text: it was asked }
+		      focus: [Client]
 		""";
 
 	private const string States = """
