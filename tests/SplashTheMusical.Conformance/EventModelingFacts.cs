@@ -1,4 +1,3 @@
-using System.Text;
 using SplashTheMusical.Diagrams.EventModeling;
 using SplashTheMusical.Diagrams.Flowchart;
 
@@ -32,7 +31,7 @@ internal static class EventModelingFacts
 				EventModelingLexer.Name(frame.EntityType),
 				frame.EntityIdentifier,
 				Number(state.BoxLanes[i]),
-				frame.DataInline is { } inline ? Encode(inline) : ""));
+				frame.DataInline is { } inline ? EventModelingLayoutStep.Encoded(inline) : ""));
 			shown.Add(frame.EntityIdentifier);
 		}
 
@@ -44,35 +43,42 @@ internal static class EventModelingFacts
 		ErFacts.Labels(facts, shown, svg);
 	}
 
+	/// <summary>
+	/// The extractor's boxes over <see cref="EventModelingLayout"/>: each lane's group, which its <c>rect</c> bounds, by
+	/// its index, each frame's group, which its <c>rect</c> bounds, by the frame's index, and each relation's path by its
+	/// frames' names. The canvas is the viewBox.
+	/// </summary>
+	public static string Boxes(List<string> boxes, EventModelingDocument document, EventModelingLayout layout)
+	{
+		foreach (var lane in layout.Lanes)
+		{
+			boxes.Add(StmFactsProvider.Box("lane", Number(lane.Index), 0, lane.Y, layout.LaneWidth, lane.Height));
+		}
+
+		foreach (var box in layout.Boxes)
+		{
+			boxes.Add(StmFactsProvider.Box("frame", Number(box.Index), box.X, box.Y, box.Width, box.Height));
+		}
+
+		var names = new Dictionary<string, int>(StringComparer.Ordinal);
+		foreach (var relation in layout.Relations)
+		{
+			var name = $"{document.Frames[relation.Source].Name} --> {document.Frames[relation.Target].Name}";
+			var count = names[name] = names.GetValueOrDefault(name) + 1;
+			boxes.Add(StmFactsProvider.Box(
+				"relation",
+				count > 1 ? $"{name} #{count}" : name,
+				Math.Min(relation.X1, relation.X2),
+				Math.Min(relation.Y1, relation.Y2),
+				Math.Abs(relation.X2 - relation.X1),
+				Math.Abs(relation.Y2 - relation.Y1)));
+		}
+
+		var viewBox = layout.ViewBox!.Value;
+		return string.Join('\t', "canvas", StmFactsProvider.Number(viewBox.X), StmFactsProvider.Number(viewBox.Y), StmFactsProvider.Number(viewBox.Width), StmFactsProvider.Number(viewBox.Height));
+	}
+
 	private static string Number(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
 	private static string Decode(string text) => FlowchartLabels.HtmlTextOf(text);
-
-	/// <summary><c>encodeEntities</c>' <c>/#\w+;/g</c>: <c>#name;</c> becomes <c>ﬂ°name¶ß</c> and <c>#123;</c> becomes <c>ﬂ°°123¶ß</c>.</summary>
-	private static string Encode(string text)
-	{
-		var encoded = new StringBuilder(text.Length);
-		var at = 0;
-		while (at < text.Length)
-		{
-			var end = at + 1;
-			while (text[at] == '#' && end < text.Length && FlowchartText.IsWordChar(text[end]))
-			{
-				end++;
-			}
-
-			if (text[at] == '#' && end > at + 1 && end < text.Length && text[end] == ';')
-			{
-				var name = text.AsSpan(at + 1, end - at - 1);
-				encoded.Append(name.ContainsAnyExceptInRange('0', '9') ? "ﬂ°" : "ﬂ°°").Append(name).Append("¶ß");
-				at = end + 1;
-				continue;
-			}
-
-			encoded.Append(text[at]);
-			at++;
-		}
-
-		return encoded.ToString();
-	}
 }
