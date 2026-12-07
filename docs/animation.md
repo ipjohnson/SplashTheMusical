@@ -7,7 +7,8 @@ sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: 
 with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
 documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
 plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
-playground show it with a control bar. Its
+playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
+ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -210,6 +211,11 @@ animation:
 | `highlight` | Pulses the targets' outline, and keeps the outline raised until the next step begins. |
 | `travel` | Runs a dot along the target edges, with the edge highlighted from the step's begin until the next step begins. |
 | `flow` | Marches dashes along the target edges from this step to the end of the cycle. |
+| `mark` | Gives each target a role, `ok`, `fail`, `warn` or `info`, until a `clear` or another `mark`. A node or participant gets a ring and the role's glyph, an edge or a message the role's colour. |
+| `badge` | Pins a short text above the target nodes or participants until a `clear` or another `badge`. |
+| `count` | Rolls a number below the target nodes or participants to a new value, through the values between. |
+| `fill` | Fills or drains a meter of slots below the target nodes or participants, one slot at a time. |
+| `clear` | Removes the targets' mark, badge, count and meter. |
 
 A step may name `duration` to take more or less than `stepDuration`, and `label` to give its caption.
 
@@ -239,9 +245,15 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `travel` | `travel` from the step's begin for the whole step, `linear`, with a dot of radius 4 and a highlight of width 4 and opacity 0.6, both in the path's stroke colour, until the step's end |
 | `highlight` | On a node, group or participant, `scale` from 1 at the step's begin to 1.12 at a quarter of the step, with `ease-out`, and 1.06 at its middle, with `ease-in-out`, held until the next step begins and back to 1 a quarter of that step later. On an edge or a message, a `travel` without a dot. |
 | `flow` | `dash` of pattern `[9, 5]` from offset 0 at the step's begin to the end of the last step, `linear`, at mermaid's fast speed of 45 units a second rounded to whole patterns |
+| `mark` | `role` of the role, or `none` for `clear`, at the step's begin |
+| `badge` | `badge` of the text and its `as` at the step's begin |
+| `count` | `count` of `from`, else the target's last count, else 0, at the step's begin, and of `to` at the middle of the step, with `ease-out`. The unit is the action's, else the last count's |
+| `fill` | `meter` of the target's last filled slots, or 0 when the slots change, at the step's begin, and of the new value at the middle of the step, with `ease-out` |
+| `clear` | `none` at the step's begin on each `role`, `badge`, `count` and `meter` track the target has |
 
 A step's tracks follow its actions in source order, and each action's tracks follow its targets. The `opacity`,
-`scale` and `dash` of one target are one track, at the place of its first action. A `show` of a visible target, a
+`scale`, `dash`, `role`, `badge`, `count` and `meter` of one target are one track, at the place of its first action, and
+a state track whose first step begins after 0 starts with `none` at 0. A `show` of a visible target, a
 `hide` of a hidden one and a second `flow` add nothing. A `highlight` of the target of the next step's `highlight` is
 held through both, and a `highlight` of an edge the step also travels adds nothing. Each step ends with a mark with its
 label and the ends of its first `travel`, at the sum of the durations of the steps up to it: a route's first and last
@@ -259,6 +271,54 @@ cycle. The expansion writes `intro` with the end of the last of them, or the blo
 `intro: 0s` to repeat every step. A block with its own marks has no intro unless it gives one, because its marks
 replace the steps.
 
+### State actions
+
+A step shows how things stand, not only how they move:
+
+```yaml
+animation:
+  steps:
+    - label: The API slows down
+      count: { at: API, from: 38, to: 1200, unit: ms, as: warn }
+      fill: { at: Queue, value: 6/8 }
+    - label: It stops answering
+      mark: { API: fail, Client -> API: fail }
+      badge: { at: API, text: timeout, as: fail }
+    - label: It recovers
+      clear: [API, Client -> API]
+      mark: { API: ok }
+```
+
+| Action | Form |
+|---|---|
+| `mark` | A map of targets to a role or `clear`, such as `{ API: fail, e1: ok }` |
+| `badge` | `{ at, text, as }`, or a list of them. `as` is optional |
+| `count` | `{ at, from, to, unit, as }`, or a list of them. Only `at` and `to` are required |
+| `fill` | `{ at, value }`, or a list of them. `value` is `6/8`, filled slots and slots from 1 to 64, or `6`, of the meter's slots or of 8 |
+| `clear` | Targets, as `show` takes them |
+
+A state holds from just after its step's begin, so the frame at the end of the step before shows the state before it.
+The roles are drawn as follows:
+
+- `ok` has a check, `fail` a cross, `warn` an exclamation mark and `info` an i, white or black on a disc of the role's
+  colour at the top right corner of a ring 4 units outside the node's box.
+- On an edge or a message, the role draws its line again in the role's colour, dashed as the line is.
+- A badge is a pill above the node, a meter a row of slots under it, and a count a pill under the meter or the node. A
+  badge or a count with `as` is the role's colour with its text, and without it the theme's background with its text in
+  a border of the line colour.
+- A count rolls through at most 10 values between two numbers, each from an equal share of the span, with the decimals
+  of the more precise number and the unit after it, spaced when it starts with a letter.
+- A meter fills or drains one slot at a time. Its first three quarters fill in `info`'s colour and its last quarter in
+  `warn`'s.
+- The text and the glyph are white, or moved towards black until they are readable on the role's colour.
+
+The roles' colours come from the theme and the look, as `AnimationRoles` gives them. `ok`, `fail` and `info` take the
+outline of the look's `done`, `blocked` and `active` classes in STM's looks and the colour scheme looks, and Mermaider's
+green, red and blue otherwise, brighter on a dark background. `warn` is Mermaider's orange. Each is moved towards black
+or white until it has a contrast of 3 to 1 with the theme's `background`, and its text and glyph have 4.5 to 1 on it.
+`AnimationStateTests` holds the contrast in every look of `Mermaid.CoreLooks` and `ColorSchemeLook.BuiltIn`, and in each
+of mermaid's themes.
+
 ### Step labels
 
 A step's label is its `label` when it has one, and otherwise the `"text"` at the end of the first route its actions
@@ -268,8 +328,8 @@ name. Otherwise it is the default label of its first action:
 |---|---|
 | `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
-| `show`, `highlight` | The first target's label, as `travel` gives it for an edge or a message |
-| `hide`, `flow` | "Step n" |
+| `show`, `highlight`, `mark`, `badge`, `count`, `fill` | The first target's label, as `travel` gives it for an edge or a message |
+| `hide`, `flow`, `clear` | "Step n" |
 
 The first target is the first one of the first action that names an element the action applies to.
 
@@ -308,8 +368,23 @@ animation:
 | `stroke-width` | Diagram units | `stroke-width` | The painter |
 | `dash` | `{ pattern: [9, 5], offset: 0 }` | `stroke-dasharray`, `stroke-dashoffset` | The painter dashes the edge path |
 | `travel` | A span with `dot` or `highlight` | `offset-path` and `offset-distance` on the dot, `stroke-dashoffset` on the highlight | `PathMetric.getTangentForOffset` |
+| `role` | `ok`, `fail`, `warn`, `info` or `none` | `opacity` of each role's overlay | `Opacity` on each role's layer |
+| `badge` | A text, `{ text, as }` or `none` | `opacity` of each badge's overlay | `Opacity` on each badge's layer |
+| `count` | A number, `{ value, unit, as }` or `none` | `opacity` of each value's overlay | `Opacity` on each value's layer |
+| `meter` | `6/8` or `none` | `opacity` of the meter's and each slot's overlay | `Opacity` on their layers |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
+
+`role`, `badge`, `count` and `meter` hold each key's value from just after its time until the next key, and before the
+first key the first key's value. Between two counts a count rolls through the values between, and between two meters of
+the same slots a meter fills or drains, as [state actions](#state-actions) says. A text cannot be interpolated, so
+`AnimationStates` lowers each state track before a render: every state an element takes is an overlay the renderer
+draws after the element, such as `API~badge-0` or `API~count-3`, and an `opacity` track steps the overlay from 0 to 1,
+or back, in the millisecond after each change. Both outputs and `FrameAt` read the lowered tracks, so they hold no
+property of their own for a state. A flowchart writes a root's overlays in a `g.stm-states` after its nodes, and each
+role line after its edge's path. A sequence diagram writes each role line after its message, and the overlays of the
+participants' top boxes after the bottom ones. The root's size and view box grow by `StateDrawing.Margin`, so a badge
+above the top node is inside them.
 
 ### Times
 
@@ -491,7 +566,8 @@ path and `offset-distance` animated from 0% to 100%.
 - Each element a track names gets the classes `stm-anim stm-anim-N`, numbered in document order. The renderer puts
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
-  only its opacity animates, so a `scale` does not stretch it.
+  only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
+  scope's elements, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -588,7 +664,10 @@ strings, so a host can cache the SVGs and send the manifest alone.
 
 The base and the layers drawn on top of each other in manifest order are the final state, the same as the still
 attribute output: each element of the still is in exactly one of them, with the same bytes and the same groups around
-it, and they draw in the still's order.
+it, and they draw in the still's order. A diagram with [state actions](#state-actions) is the exception: its base and
+layers draw every state an action gives, each a layer of its overlay's id whose `opacity` track the player applies, and
+the still attribute output draws only the states that show at the end of the cycle, so a host without the player draws
+the final state.
 
 - The renderer of each type marks the elements of each animated element with `SvgWriter.BeginLayer` and `EndLayer`,
   and `LayerRecording` records where they are in the still attribute output. `LayeredDocument` walks the still's
@@ -653,7 +732,7 @@ it, and they draw in the still's order.
   without a fade and plays on. `intro` is 0 or the end of a step before the last.
 - `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id a step's `from` or `to` names and of each
   animated layer's id, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login". A
-  `static:<n>` id has no name.
+  state overlay's id has the label of the element it is drawn on. A `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
 - Layers follow the order of their elements in the still SVG, so the base and the layers stacked in manifest order
@@ -766,7 +845,9 @@ stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that s
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
-  for byte, when no highlight lasts to the cycle's end and every track ends at the still's value. `AnimatedSvgTests`
+  for byte, when no highlight lasts to the cycle's end, every track ends at the still's value and no action draws a
+  state. `AnimationStateTests` holds the state actions: their rolls and steps, each step's frame, the manifest, the
+  stylesheet output, the still and the roles' contrast. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
@@ -802,6 +883,8 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How `highlight` raises a node's outline | A `scale` pulse, held until the next step begins | `stroke-width` has no `inherit`, and the expansion does not know the stroke width the render gives, so it could not end on it | Change the `highlight` expansion and its tests |
 | What `flow` draws before its step | The dashes, still, from the start of the cycle | Before its first keyframe a track holds that keyframe's value, and the expansion does not know the edge's own dash | Change the `flow` expansion and its tests |
 | What `pulse` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
+| How `mark` colours a node | A ring around its box and a glyph, not its fill and outline | A ring and a glyph are an overlay both players draw alike, and a node's own paint would have to keep its label readable on every role's tint | Change `StateDrawing` and its tests |
+| What `clear` removes | The mark, the badge, the count and the meter, and the count's next roll starts from 0 | One word to reset a node is easier to write than one per state | Change the `clear` expansion and its tests |
 
 ## Rollout
 

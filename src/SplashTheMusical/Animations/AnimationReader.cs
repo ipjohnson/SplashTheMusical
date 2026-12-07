@@ -11,12 +11,16 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash or travel";
+	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count or meter";
+	private const string RoleForms = "write ok, fail, warn or info";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
 	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks"];
-	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel"];
+	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter"];
+	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
+	private static readonly string[] BadgeKeys = ["text", "as"];
+	private static readonly string[] CountKeys = ["value", "unit", "as"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
 	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
 	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight"];
@@ -569,6 +573,8 @@ internal sealed partial class AnimationReader
 	{
 		AnimationProperty.Fill => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant,
 		AnimationProperty.Dash or AnimationProperty.Travel => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
+		AnimationProperty.Role => kind is not AnimationElementKind.Group,
+		AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => kind is AnimationElementKind.Node or AnimationElementKind.Participant,
 		_ => true,
 	};
 
@@ -583,9 +589,13 @@ internal sealed partial class AnimationReader
 			AnimationElementKind.Participant => $"participant '{element.Element.Id}'",
 			_ => $"message '{element.Element.Id}'",
 		};
-		var hint = property == AnimationProperty.Fill
-			? "fill colours nodes: write stroke for the colour of an edge"
-			: $"{name} runs along edges and messages: target an edge, such as A-->B";
+		var hint = property switch
+		{
+			AnimationProperty.Fill => "fill colours nodes: write stroke for the colour of an edge",
+			AnimationProperty.Role => $"{name} marks nodes, participants, edges and messages: target one of those",
+			AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => $"{name} is drawn on a node or a participant: target one of those",
+			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
+		};
 		return $"{name} does not apply to {what}: {hint}";
 	}
 
@@ -748,9 +758,200 @@ internal sealed partial class AnimationReader
 			case AnimationProperty.Fill:
 			case AnimationProperty.Stroke:
 				return ReadColor(node) is { } color ? new AnimationColor(color) : null;
+			case AnimationProperty.Role:
+				if (IsNone(value))
+				{
+					return AnimationNone.Instance;
+				}
+
+				return ReadRole(node, "role") is { } role ? new AnimationRoleValue(role) : null;
+			case AnimationProperty.Badge:
+				return ReadBadge(node);
+			case AnimationProperty.Count:
+				return ReadCount(node);
+			case AnimationProperty.Meter:
+				return ReadMeter(node);
 			default:
 				return ReadDash(node);
 		}
+	}
+
+	/// <summary>The most slots a meter has.</summary>
+	internal const int MaxMeterSlots = 64;
+
+	/// <summary>The largest count, past which a number is no longer written in full.</summary>
+	internal const double MaxCount = 1e15;
+
+	private static bool IsNone(MermaidValue value) => value.Kind == MermaidValueKind.String && value.String == "none";
+
+	/// <param name="what">What the role is of, such as <c>role</c> or <c>the badge's as</c>.</param>
+	private AnimationRole? ReadRole(Node node, string what)
+	{
+		if (Scalar(node.Value) is { } text && Array.IndexOf(RoleNames, text) is var index and >= 0)
+		{
+			return (AnimationRole)index;
+		}
+
+		Report(
+			AnimationProblemCode.InvalidValue,
+			node,
+			$"{Describe(node.Value)} is not a role of {what}: {RoleForms}",
+			Scalar(node.Value) is { } written ? Suggestions.Closest(written, RoleNames) : null);
+		return null;
+	}
+
+	private AnimationValue? ReadBadge(Node node)
+	{
+		const string Form = "write a short text, { text: timeout, as: fail } with as ok, fail, warn or info, or none";
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (Scalar(value) is { Length: > 0 } plain)
+		{
+			return new AnimationBadge(plain, null);
+		}
+
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a badge: {Form}");
+			return null;
+		}
+
+		string? text = null;
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			switch (key)
+			{
+				case "text":
+					if (Scalar(child.Value) is not { Length: > 0 } written)
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a badge's text: write a short text, such as timeout");
+						return null;
+					}
+
+					text = written;
+					break;
+				case "as":
+					if (ReadRole(child, "the badge") is not { } read)
+					{
+						return null;
+					}
+
+					role = read;
+					break;
+				default:
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a badge: {Form}", Suggestions.Closest(key, BadgeKeys), onKey: true);
+					return null;
+			}
+		}
+
+		if (text is null)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"the badge has no text: {Form}");
+			return null;
+		}
+
+		return new AnimationBadge(text, role);
+	}
+
+	private AnimationValue? ReadCount(Node node)
+	{
+		const string Form = "write a number, { value: 1200, unit: ms, as: warn } with as ok, fail, warn or info, or none";
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (value.Kind == MermaidValueKind.Number)
+		{
+			return CountNumber(node) is { } plain ? new AnimationCount(plain, "", null) : null;
+		}
+
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a count: {Form}");
+			return null;
+		}
+
+		double? number = null;
+		var unit = "";
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			switch (key)
+			{
+				case "value":
+					if (CountNumber(child) is not { } read)
+					{
+						return null;
+					}
+
+					number = read;
+					break;
+				case "unit":
+					if (Scalar(child.Value) is not { } written)
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a unit: write the text after the number, such as ms");
+						return null;
+					}
+
+					unit = written;
+					break;
+				case "as":
+					if (ReadRole(child, "the count") is not { } readRole)
+					{
+						return null;
+					}
+
+					role = readRole;
+					break;
+				default:
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a count: {Form}", Suggestions.Closest(key, CountKeys), onKey: true);
+					return null;
+			}
+		}
+
+		if (number is null)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"the count has no value: {Form}");
+			return null;
+		}
+
+		return new AnimationCount(number.Value, unit, role);
+	}
+
+	private double? CountNumber(Node node)
+	{
+		if (Number(node.Value) is { } number && Math.Abs(number) <= MaxCount)
+		{
+			return number;
+		}
+
+		Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a count: write a number between -1e15 and 1e15, such as 1200");
+		return null;
+	}
+
+	private AnimationValue? ReadMeter(Node node)
+	{
+		var form = $"write the filled slots and the slots, such as 6/8, with 1 to {MaxMeterSlots} slots, or none";
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (Scalar(value) is { } text && AnimationGrammar.TryMeter(text, out var filled, out var slots) && slots is >= 1 and <= MaxMeterSlots && filled <= slots)
+		{
+			return new AnimationMeter(filled, slots);
+		}
+
+		Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a meter: {form}");
+		return null;
 	}
 
 	private string? ReadColor(Node node)
@@ -1631,6 +1832,10 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Dash => "{ pattern: [9, 5] }",
 		AnimationProperty.Scale => "1.2",
 		AnimationProperty.StrokeWidth => "2",
+		AnimationProperty.Role => "fail",
+		AnimationProperty.Badge => "{ text: timeout, as: fail }",
+		AnimationProperty.Count => "{ value: 1200, unit: ms }",
+		AnimationProperty.Meter => "6/8",
 		_ => "1",
 	};
 

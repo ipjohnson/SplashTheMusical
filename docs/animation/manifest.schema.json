@@ -120,7 +120,7 @@
       "additionalProperties": false
     },
     "names": {
-      "description": "The label of every id a step's from or to names and of every animated layer's id, for a host's caption. A static:<n> id has none.",
+      "description": "The label of every id a step's from or to names and of every animated layer's id, for a host's caption. A state's id has the label of the element it is drawn on. A static:<n> id has none.",
       "type": "object",
       "additionalProperties": { "type": "string" }
     },
@@ -129,7 +129,7 @@
       "type": "object",
       "properties": {
         "id": {
-          "description": "The animated element's source id, or msg:<n> for a sequence message, or static:<n>, n from 0, for a run of elements no track animates. An animated element's id repeats on each layer that holds a run of its elements, and a player applies the id's tracks to each of them. A static:<n> layer has no tracks.",
+          "description": "The animated element's source id, or msg:<n> for a sequence message, or <element id>~<kind>-<n>, such as API~badge-0, for one state a mark, badge, count or fill draws on an element, which only an opacity track animates, or static:<n>, n from 0, for a run of elements no track animates. An animated element's id repeats on each layer that holds a run of its elements, and a player applies the id's tracks to each of them. A static:<n> layer has no tracks.",
           "type": "string",
           "minLength": 1
         },

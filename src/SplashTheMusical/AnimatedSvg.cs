@@ -58,7 +58,7 @@ public sealed class AnimatedSvg
 	public bool IsAnimated => _document is not null;
 
 	/// <summary>The resolved animation the manifest holds, or <c>null</c> when the diagram does not animate.</summary>
-	public DiagramAnimation? Animation => _document?.Animation;
+	public DiagramAnimation? Animation => _document?.Model;
 
 	/// <summary>
 	/// The manifest in its bundle form: one JSON document with the base's text under <c>svgText</c> and each layer's text

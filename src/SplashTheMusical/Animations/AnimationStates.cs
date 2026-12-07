@@ -1,0 +1,459 @@
+using System.Globalization;
+
+namespace SplashTheMusical.Animations;
+
+/// <summary>What a state overlay draws.</summary>
+internal enum StateOverlayKind
+{
+	/// <summary>A <c>role</c> on a node or participant: a ring around it and the role's glyph at its corner.</summary>
+	Ring,
+
+	/// <summary>A <c>role</c> on an edge or a message: its line again, in the role's colour.</summary>
+	Link,
+
+	/// <summary>A <c>meter</c>'s empty slots.</summary>
+	Meter,
+
+	/// <summary>One filled slot of a <c>meter</c>.</summary>
+	Slot,
+
+	/// <summary>A <c>badge</c>, above the node.</summary>
+	Badge,
+
+	/// <summary>One value of a <c>count</c>, below the node.</summary>
+	Count,
+}
+
+/// <summary>
+/// One drawing of a state of an element, which shows while the element is in that state: a role's ring or line, a
+/// badge's text, one value a count shows, a meter's empty slots or one of its filled slots. Its id names its layer.
+/// </summary>
+internal sealed class StateOverlay(string id, AnimationElement owner, StateOverlayKind kind)
+{
+	public string Id { get; } = id;
+
+	public AnimationElement Owner { get; } = owner;
+
+	public StateOverlayKind Kind { get; } = kind;
+
+	/// <summary>The role whose colours it takes, or <c>null</c> for the theme's.</summary>
+	public AnimationRole? Role { get; init; }
+
+	/// <summary>The text of a badge or a count.</summary>
+	public string Text { get; init; } = "";
+
+	/// <summary>The slots of a meter or a slot's meter.</summary>
+	public int Slots { get; init; }
+
+	/// <summary>A slot's place in its meter, from 1.</summary>
+	public int Slot { get; init; }
+
+	/// <summary>Whether it shows at 0 and before.</summary>
+	public bool Initial { get; set; }
+
+	/// <summary>The times it starts or stops showing, each from just after the time.</summary>
+	public List<(TimeSpan At, bool Shown)> Changes { get; } = [];
+
+	/// <summary>Whether it shows at the end of the cycle, the final state.</summary>
+	public bool ShownAtEnd => Changes.Count > 0 ? Changes[^1].Shown : Initial;
+}
+
+/// <summary>
+/// The tracks of <c>role</c>, <c>badge</c>, <c>count</c> and <c>meter</c> lowered to what both players draw: a
+/// <see cref="StateOverlay"/> per state an element shows, drawn by the renderer after the element, and an
+/// <c>opacity</c> track that steps it in and out. A state holds from just after its key's time, so the frame at a
+/// step's end shows the step's states. Between two counts a count rolls through the values between in up to
+/// <see cref="MaxRolls"/> steps, and between two meters of the same slots a meter fills or drains one slot a step,
+/// each step an equal share of the span from the first key.
+/// </summary>
+internal sealed class AnimationStates
+{
+	/// <summary>The most values a count shows between two keys.</summary>
+	public const int MaxRolls = 10;
+
+	/// <summary>How long a state takes to show or hide: the opacity goes from one to the other in this time.</summary>
+	public static readonly TimeSpan Step = TimeSpan.FromMilliseconds(1);
+
+	// The shortest share of a span a roll takes, so each roll's key and the next are apart.
+	private static readonly TimeSpan ShortestRoll = TimeSpan.FromMilliseconds(4);
+
+	private static readonly AnimationProperty[] StateProperties = [AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter];
+
+	private readonly Dictionary<string, List<StateOverlay>> _byOwner;
+	private readonly Dictionary<string, StateOverlay> _byId;
+
+	private AnimationStates(DiagramAnimation lowered, List<StateOverlay> overlays)
+	{
+		Lowered = lowered;
+		Overlays = overlays;
+		_byOwner = new Dictionary<string, List<StateOverlay>>(StringComparer.Ordinal);
+		_byId = new Dictionary<string, StateOverlay>(StringComparer.Ordinal);
+		foreach (var overlay in overlays)
+		{
+			_byId[overlay.Id] = overlay;
+			if (!_byOwner.TryGetValue(overlay.Owner.Id, out var list))
+			{
+				_byOwner[overlay.Owner.Id] = list = [];
+			}
+
+			list.Add(overlay);
+		}
+	}
+
+	/// <summary>The animation with the state tracks replaced by the overlays' opacity tracks, after the other tracks.</summary>
+	public DiagramAnimation Lowered { get; }
+
+	/// <summary>The overlays each state track gives, by owner in the order of the tracks, and by kind for each owner.</summary>
+	public IReadOnlyList<StateOverlay> Overlays { get; }
+
+	/// <summary>The overlays of the element with the id, in drawing order.</summary>
+	public IReadOnlyList<StateOverlay> Of(string ownerId) => _byOwner.TryGetValue(ownerId, out var list) ? list : [];
+
+	/// <summary>The overlay with the id, or <c>null</c>.</summary>
+	public StateOverlay? Find(string id) => _byId.GetValueOrDefault(id);
+
+	/// <summary>Whether the animation has a track of <c>role</c>, <c>badge</c>, <c>count</c> or <c>meter</c>.</summary>
+	public static bool HasStates(DiagramAnimation animation)
+	{
+		ArgumentNullException.ThrowIfNull(animation);
+		return animation.Tracks.Any(t => IsState(t.Property));
+	}
+
+	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter;
+
+	/// <summary>The lowering of <paramref name="animation"/>'s state tracks.</summary>
+	public static AnimationStates Lower(DiagramAnimation animation)
+	{
+		ArgumentNullException.ThrowIfNull(animation);
+		var owners = new List<AnimationElement>();
+		var byElement = new Dictionary<(string, AnimationProperty), List<AnimationTrack>>();
+		foreach (var track in animation.Tracks)
+		{
+			if (!IsState(track.Property))
+			{
+				continue;
+			}
+
+			foreach (var element in track.Elements)
+			{
+				if (!owners.Contains(element))
+				{
+					owners.Add(element);
+				}
+
+				if (!byElement.TryGetValue((element.Id, track.Property), out var tracks))
+				{
+					byElement[(element.Id, track.Property)] = tracks = [];
+				}
+
+				tracks.Add(track);
+			}
+		}
+
+		var overlays = new List<StateOverlay>();
+		foreach (var owner in owners)
+		{
+			foreach (var property in StateProperties)
+			{
+				if (byElement.TryGetValue((owner.Id, property), out var tracks))
+				{
+					AddOverlays(overlays, owner, property, Combine(tracks), animation.Duration);
+				}
+			}
+		}
+
+		var lowered = new List<AnimationTrack>(animation.Tracks.Where(t => !IsState(t.Property)));
+		foreach (var overlay in overlays)
+		{
+			if (Opacity(overlay, animation.Duration) is { } track)
+			{
+				lowered.Add(track);
+			}
+		}
+
+		return new AnimationStates(animation with { Tracks = lowered }, overlays);
+	}
+
+	/// <summary>A value that holds from just after each change, and <see cref="Initial"/> before the first.</summary>
+	private sealed record Timeline(AnimationValue Initial, List<(TimeSpan At, AnimationValue Value)> Changes)
+	{
+		public AnimationValue At(TimeSpan time)
+		{
+			var value = Initial;
+			foreach (var (at, changed) in Changes)
+			{
+				if (at >= time)
+				{
+					break;
+				}
+
+				value = changed;
+			}
+
+			return value;
+		}
+	}
+
+	/// <summary>
+	/// One timeline of several tracks of a property on an element, as a player reads them: at each time the value of
+	/// the track whose keys span it, else of the last one that ended before it, else of the first one.
+	/// </summary>
+	private static Timeline Combine(List<AnimationTrack> tracks)
+	{
+		var lines = tracks.Select(t => (Track: t, Line: Line(t))).ToList();
+		if (lines.Count == 1)
+		{
+			return lines[0].Line;
+		}
+
+		var points = lines.SelectMany(l => l.Line.Changes.Select(c => c.At)).Distinct().Order().ToList();
+		if (points.Count == 0)
+		{
+			return lines[0].Line;
+		}
+
+		var initial = ValueAt(points[0]);
+		var changes = new List<(TimeSpan, AnimationValue)>();
+		var last = initial;
+		foreach (var point in points)
+		{
+			var value = ValueAt(point + TimeSpan.FromTicks(1));
+			if (!value.Equals(last))
+			{
+				changes.Add((point, value));
+				last = value;
+			}
+		}
+
+		return new Timeline(initial, changes);
+
+		AnimationValue ValueAt(TimeSpan time)
+		{
+			(AnimationTrack Track, Timeline Line)? spanning = null, ended = null, first = null;
+			foreach (var line in lines)
+			{
+				var (track, _) = line;
+				if (track.Begin <= time && time <= track.End)
+				{
+					spanning = line;
+				}
+				else if (track.End < time && (ended is null || track.End >= ended.Value.Track.End))
+				{
+					ended = line;
+				}
+
+				if (first is null || track.Begin < first.Value.Track.Begin)
+				{
+					first = line;
+				}
+			}
+
+			return (spanning ?? ended ?? first)!.Value.Line.At(time);
+		}
+	}
+
+	/// <summary>
+	/// The timeline of one track: each key's value from just after its time, a count's keys as their texts, and the
+	/// rolls between two counts or two meters of the same slots.
+	/// </summary>
+	private static Timeline Line(AnimationTrack track)
+	{
+		var keys = track.Keyframes;
+		var changes = new List<(TimeSpan, AnimationValue)>();
+		for (var i = 0; i < keys.Count; i++)
+		{
+			var key = keys[i];
+			var next = i + 1 < keys.Count ? keys[i + 1] : (AnimationKeyframe?)null;
+			switch (key.Value, next?.Value)
+			{
+				case (AnimationCount from, AnimationCount to):
+					var decimals = Math.Max(Decimals(from.Value), Decimals(to.Value));
+					var span = next!.Value.At - key.At;
+					var rolls = Rolls(Math.Abs(to.Value - from.Value) * Math.Pow(10, decimals), span);
+					changes.Add((key.At, Text(from, from.Value, decimals)));
+					for (var j = 1; j < rolls; j++)
+					{
+						var progress = LayeredDocument.Ease(next.Value.Ease, j / (double)rolls);
+						var value = from.Value + ((to.Value - from.Value) * progress);
+						changes.Add((key.At + TimeSpan.FromTicks(span.Ticks * j / rolls), Text(to, value, decimals)));
+					}
+
+					break;
+				case (AnimationMeter from, AnimationMeter to) when from.Slots == to.Slots:
+					var meterSpan = next!.Value.At - key.At;
+					var steps = Rolls(Math.Abs(to.Value - from.Value), meterSpan);
+					changes.Add((key.At, from));
+					for (var j = 1; j < steps; j++)
+					{
+						var progress = LayeredDocument.Ease(next.Value.Ease, j / (double)steps);
+						var filled = (int)Math.Round(from.Value + ((to.Value - from.Value) * progress), MidpointRounding.AwayFromZero);
+						changes.Add((key.At + TimeSpan.FromTicks(meterSpan.Ticks * j / steps), new AnimationMeter(filled, from.Slots)));
+					}
+
+					break;
+				case (AnimationCount count, _):
+					changes.Add((key.At, Text(count, count.Value, Decimals(count.Value))));
+					break;
+				default:
+					changes.Add((key.At, key.Value));
+					break;
+			}
+		}
+
+		var initial = changes[0].Item2;
+		var kept = new List<(TimeSpan, AnimationValue)>();
+		var last = initial;
+		foreach (var (at, value) in changes)
+		{
+			if (!value.Equals(last))
+			{
+				kept.Add((at, value));
+				last = value;
+			}
+		}
+
+		return new Timeline(initial, kept);
+	}
+
+	private static int Rolls(double distance, TimeSpan span)
+	{
+		var rolls = (int)Math.Min(Math.Ceiling(distance), MaxRolls);
+		var fit = span.Ticks / ShortestRoll.Ticks;
+		return (int)Math.Max(1, Math.Min(rolls, fit));
+	}
+
+	// A count's text, as a badge of its role, which a count overlay draws.
+	private static AnimationBadge Text(AnimationCount count, double value, int decimals)
+	{
+		var rounded = Math.Round(value, decimals, MidpointRounding.AwayFromZero);
+		var text = (rounded == 0 ? 0 : rounded).ToString("F" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+		var unit = count.Unit;
+		if (unit.Length > 0)
+		{
+			text += char.IsLetter(unit[0]) ? " " + unit : unit;
+		}
+
+		return new AnimationBadge(text, count.Role);
+	}
+
+	// The digits after the point of the shortest text of the number.
+	private static int Decimals(double value)
+	{
+		var text = JsNumber.ToString(value);
+		var dot = text.IndexOf('.', StringComparison.Ordinal);
+		return dot < 0 || text.Contains('e', StringComparison.Ordinal) ? 0 : Math.Min(text.Length - dot - 1, 6);
+	}
+
+	private static void AddOverlays(List<StateOverlay> overlays, AnimationElement owner, AnimationProperty property, Timeline line, TimeSpan duration)
+	{
+		// A change at the end of the cycle or after it is never drawn.
+		line = line with { Changes = [.. line.Changes.Where(c => c.At < duration)] };
+		var values = new List<AnimationValue> { line.Initial };
+		values.AddRange(line.Changes.Select(c => c.Value));
+		var link = owner.Kind is AnimationElementKind.Edge or AnimationElementKind.Message;
+		var counter = 0;
+		switch (property)
+		{
+			case AnimationProperty.Role:
+				foreach (var role in values.OfType<AnimationRoleValue>().Distinct())
+				{
+					Add(new StateOverlay(Name(link ? "link" : "mark"), owner, link ? StateOverlayKind.Link : StateOverlayKind.Ring) { Role = role.Role }, v => v.Equals(role));
+				}
+
+				break;
+			case AnimationProperty.Badge or AnimationProperty.Count:
+				var kind = property == AnimationProperty.Badge ? StateOverlayKind.Badge : StateOverlayKind.Count;
+				foreach (var badge in values.OfType<AnimationBadge>().Distinct())
+				{
+					Add(new StateOverlay(Name(property == AnimationProperty.Badge ? "badge" : "count"), owner, kind) { Role = badge.Role, Text = badge.Text }, v => v.Equals(badge));
+				}
+
+				break;
+			default:
+				foreach (var slots in values.OfType<AnimationMeter>().Select(m => m.Slots).Distinct())
+				{
+					Add(new StateOverlay(Name("meter"), owner, StateOverlayKind.Meter) { Slots = slots }, v => v is AnimationMeter m && m.Slots == slots);
+					for (var slot = 1; slot <= slots; slot++)
+					{
+						var place = slot;
+						Add(
+							new StateOverlay(Name("slot"), owner, StateOverlayKind.Slot)
+							{
+								Slots = slots,
+								Slot = slot,
+								Role = slot * 4 > slots * 3 ? AnimationRole.Warn : AnimationRole.Info,
+							},
+							v => v is AnimationMeter m && m.Slots == slots && m.Value >= place);
+					}
+				}
+
+				break;
+		}
+
+		string Name(string what) => owner.Id + "~" + what + "-" + (counter++).ToString(CultureInfo.InvariantCulture);
+
+		void Add(StateOverlay overlay, Func<AnimationValue, bool> shows)
+		{
+			overlay.Initial = shows(line.Initial);
+			var shown = overlay.Initial;
+			var ever = shown;
+			foreach (var (at, value) in line.Changes)
+			{
+				var now = shows(value);
+				if (now != shown)
+				{
+					overlay.Changes.Add((at, now));
+					shown = now;
+					ever |= now;
+				}
+			}
+
+			if (ever)
+			{
+				overlays.Add(overlay);
+			}
+		}
+	}
+
+	/// <summary>
+	/// The opacity track that steps an overlay in and out, from its value at each change to the other one
+	/// <see cref="Step"/> later, or <c>null</c> when it always shows.
+	/// </summary>
+	private static AnimationTrack? Opacity(StateOverlay overlay, TimeSpan duration)
+	{
+		if (overlay.Changes.Count == 0)
+		{
+			return null;
+		}
+
+		var keys = new List<AnimationKeyframe>();
+		var shown = overlay.Initial;
+		foreach (var (at, now) in overlay.Changes)
+		{
+			if (keys.Count > 0 && at <= keys[^1].At)
+			{
+				keys[^1] = keys[^1] with { Value = Number(now) };
+			}
+			else
+			{
+				keys.Add(new AnimationKeyframe(at, Number(shown), AnimationEase.Linear));
+				keys.Add(new AnimationKeyframe(at + Step < duration ? at + Step : duration, Number(now), AnimationEase.Linear));
+			}
+
+			shown = now;
+		}
+
+		var element = new AnimationElement(overlay.Id, AnimationElementKind.Overlay);
+		return new AnimationTrack
+		{
+			Target = overlay.Id,
+			Elements = [element],
+			Property = AnimationProperty.Opacity,
+			Keyframes = keys,
+			Begin = keys[0].At,
+			End = keys[^1].At,
+		};
+
+		static AnimationNumber Number(bool shown) => new(shown ? 1 : 0);
+	}
+}

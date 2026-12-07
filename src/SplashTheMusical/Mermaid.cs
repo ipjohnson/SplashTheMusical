@@ -492,7 +492,11 @@ public sealed partial class Mermaid : IMermaid
 	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, what records the animated
 	/// elements. The render is then in the attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>.
 	/// </param>
-	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null)
+	/// <param name="states">
+	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> of an animation with state
+	/// tracks, their lowering, whose overlays the recording records.
+	/// </param>
+	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null, AnimationStates? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -535,12 +539,27 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && layers is null, layers);
+		states ??= animationOptions.Enabled && document.Animation is { } stated && module is IAnimatedRenderer && AnimationStates.HasStates(stated)
+			? AnimationStates.Lower(stated)
+			: null;
 		var animation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { } model && module is IAnimatedRenderer animated
-			? AnimationStylesheet.Build(model, ScopeOf(module, document), element => animated.Target(layout, context, element), id, animationOptions.Autoplay)
+			? AnimationStylesheet.Build(
+				states?.Lowered ?? model,
+				ScopeOf(module, document),
+				element => element.Kind == AnimationElementKind.Overlay ? default : animated.Target(layout, context, element),
+				id,
+				animationOptions.Autoplay,
+				states)
 			: null;
 		context.Animation = animation;
+		if (states is not null)
+		{
+			// An output that plays the animation draws every state, and a still output the states of the final frame.
+			var all = animation is not null || (layers is not null && states.Lowered.Duration > TimeSpan.Zero);
+			context.States = new StateDrawing(states, AnimationRoles.From(config.ThemeVariables, look.Look), _textMeasurer, FontFamily(config), all, animation);
+		}
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
-		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation);
+		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, context.States is not null);
 		checkpoint.Check();
 		module.Render(document, layout, svg, context);
 		checkpoint.Check();
@@ -559,7 +578,8 @@ public sealed partial class Mermaid : IMermaid
 	/// <paramref name="own"/>. With <paramref name="animation"/>, the description ends with its steps' labels, and its
 	/// <c>metadata</c> element follows the stylesheet. The module's render follows, then the root's end.
 	/// </summary>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, AnimationStylesheet? animation = null)
+	/// <param name="states">Whether the render draws state overlays, whose <see cref="StateDrawing.Margin"/> the root grows by.</param>
+	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, AnimationStylesheet? animation = null, bool states = false)
 	{
 		var description = document.AccessibilityDescription;
 		if (animation?.Description(description) is { } story && (description is not null || story.Length > 0))
@@ -567,17 +587,18 @@ public sealed partial class Mermaid : IMermaid
 			description = story;
 		}
 
+		var (top, right, bottom, left) = states ? StateDrawing.Margin : default;
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
-		svg.WriteAttribute("width", layout.Width);
+		svg.WriteAttribute("width", layout.Width + left + right);
 		if (layout.Height is { } height)
 		{
-			svg.WriteAttribute("height", height);
+			svg.WriteAttribute("height", height + top + bottom);
 		}
 
 		if (layout.ViewBox is { } box)
 		{
-			svg.WriteAttribute("viewBox", $"{box.X} {box.Y} {box.Width} {box.Height}");
+			svg.WriteAttribute("viewBox", $"{box.X - left} {box.Y - top} {box.Width + left + right} {box.Height + top + bottom}");
 		}
 
 		svg.WriteAttribute("role", "graphics-document document");
@@ -606,6 +627,12 @@ public sealed partial class Mermaid : IMermaid
 		svg.StartElement("g");
 		svg.EndElement();
 	}
+
+	/// <summary>The theme's <c>fontFamily</c>, which the state actions' text is measured in.</summary>
+	private static string FontFamily(Config.MermaidConfig config) =>
+		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables["fontFamily"] is { Kind: MermaidValueKind.String } family
+			? family.String
+			: config.FontFamily ?? "\"trebuchet ms\", verdana, arial, sans-serif";
 
 	private static void WriteTextElement(SvgWriter svg, string name, string id, string? text)
 	{

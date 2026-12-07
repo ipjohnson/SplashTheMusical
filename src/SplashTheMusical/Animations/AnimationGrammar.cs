@@ -271,6 +271,39 @@ internal static class AnimationGrammar
 			((int)Math.Round(Math.Clamp(value, 0, 255), MidpointRounding.AwayFromZero)).ToString("x2", CultureInfo.InvariantCulture);
 	}
 
+	/// <summary>A meter's value, <c>&lt;filled&gt;/&lt;slots&gt;</c> in whole numbers, with spaces around the slash allowed, such as <c>6/8</c>.</summary>
+	public static bool TryMeter(string text, out int filled, out int slots)
+	{
+		filled = 0;
+		slots = 0;
+		var span = text.AsSpan().Trim();
+		var slash = span.IndexOf('/');
+		return slash > 0
+			&& Whole(span[..slash].TrimEnd(), out filled)
+			&& Whole(span[(slash + 1)..].TrimStart(), out slots);
+
+		static bool Whole(ReadOnlySpan<char> digits, out int value)
+		{
+			value = 0;
+			if (digits.Length is 0 or > 6)
+			{
+				return false;
+			}
+
+			foreach (var c in digits)
+			{
+				if (!char.IsAsciiDigit(c))
+				{
+					return false;
+				}
+
+				value = (value * 10) + (c - '0');
+			}
+
+			return true;
+		}
+	}
+
 	/// <summary>A time as a message writes it, such as <c>1.5s</c>.</summary>
 	public static string Seconds(TimeSpan time) =>
 		time.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture) + "s";

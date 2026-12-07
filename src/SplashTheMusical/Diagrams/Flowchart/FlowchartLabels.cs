@@ -575,7 +575,7 @@ internal static class FlowchartLabels
 	}
 
 	/// <summary>The text a browser shows for <paramref name="html"/>, with each <c>br</c> read as a space.</summary>
-	private static string HtmlText(ReadOnlySpan<char> html)
+	internal static string HtmlText(ReadOnlySpan<char> html)
 	{
 		var output = new StringBuilder(html.Length);
 		var i = 0;

@@ -96,7 +96,62 @@ public class AnimationSvgsTests
 		("sequence/steps", $"---\nanimation:\n  steps:\n    - show: [C, S]\n    - travel: msg:2\n      label: The reply\n    - show: [msg:1, msg:3]\n---\n{Sequence}"),
 		("flowchart/routes", $"---\nanimation:\n  steps:\n    - travel: Start -> Check -> Done \"request\"\n    - travel: Done -> C -> Start\n    - highlight: D -> Check |ok|\n      flow: C -> A\n---\n{Flowchart}"),
 		("sequence/replies", "---\nanimation:\n  steps:\n    - travel: Client -> S -> Client\n    - travel: S -> Client\n---\nsequenceDiagram\n  participant C as Client\n  C->>S: Hello\n"),
+		("flowchart/states", $"---\n{States}\n---\n{Flowchart}"),
+		("flowchart/state-tracks", $"---\n{StateTracks}\n---\n{Nested}"),
+		("sequence/states", $"---\n{SequenceStates}\n---\n{Sequence}"),
 	];
+
+	private const string States = """
+		animation:
+		  steps:
+		    - label: The check slows down
+		      count: { at: Check, from: 38, to: 1200, unit: ms, as: warn }
+		      fill: { at: Done, value: 6/8 }
+		    - label: It stops answering
+		      mark: { Check: fail, e1: fail }
+		      badge: { at: Check, text: timeout, as: fail }
+		      count: { at: Check, to: 5000 }
+		    - label: It recovers
+		      clear: [Check, e1]
+		      mark: { Check: ok, C: info, D -> Check |ok|: warn }
+		      fill: { at: Done, value: 2 }
+		""";
+
+	private const string StateTracks = """
+		animation:
+		  duration: 2s
+		  tracks:
+		    - target: A
+		      role:
+		        - { at: 0s, value: none }
+		        - { at: 0.5s, value: warn }
+		        - { at: 1.5s, value: none }
+		    - target: B
+		      badge:
+		        - { at: 0s, value: none }
+		        - { at: 1s, value: { text: done, as: ok } }
+		    - target: X
+		      meter:
+		        - { at: 0s, value: 8/8 }
+		        - { at: 1s, value: 0/8, ease: linear }
+		    - target: C
+		      count:
+		        - { at: 0s, value: 0.5 }
+		        - { at: 2s, value: { value: 2.5, unit: "%" } }
+		  marks:
+		    - { at: 1s, label: Half }
+		""";
+
+	private const string SequenceStates = """
+		animation:
+		  steps:
+		    - mark: { Client: info, msg:1: ok }
+		      count: { at: S, to: 3, unit: requests }
+		    - badge: { at: Client, text: waiting }
+		      fill: { at: S, value: 3/4 }
+		      mark: { S -> Client: fail }
+		    - clear: Client
+		""";
 
 	/// <summary>
 	/// The times a case's stylesheet output is drawn at, in milliseconds: each eighth of the cycle and the quarters of each

@@ -21,7 +21,7 @@ namespace SplashTheMusical.Looks;
 /// <see cref="LookOptions.Sheen"/>, so the attribute output draws it as the stylesheet output does. The SVG has no
 /// background of its own: a host paints <see cref="Background"/> behind it.
 /// </remarks>
-public sealed class StmLook : IDiagramLook, ILookRules
+public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
 {
 	private readonly LookTheme _theme;
 
@@ -122,6 +122,13 @@ public sealed class StmLook : IDiagramLook, ILookRules
 
 	/// <summary>Whether the look is drawn on a dark <see cref="Background"/>.</summary>
 	public bool Dark => Design.Dark;
+
+	/// <summary>The outlines of <c>done</c>, <c>blocked</c> and <c>active</c> for ok, fail and info.</summary>
+	Animations.RoleColors Animations.ILookRoles.Roles => new(
+		Design.Palette.Done.Stroke,
+		Design.Palette.Blocked.Stroke,
+		Animations.AnimationRoles.Warn(Dark),
+		Design.Palette.Active.Stroke);
 
 	/// <summary>The colour a host paints behind the SVG, which the look's text is readable on.</summary>
 	public string Background => Design.Palette.Background;

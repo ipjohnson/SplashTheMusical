@@ -36,7 +36,7 @@ internal static class SequenceRenderer
 	/// The animation of the stylesheet output, whose classes go on a group around each part of an animated participant
 	/// and message, or <c>null</c>.
 	/// </param>
-	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, AnimationStylesheet? animation = null)
+	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -106,6 +106,11 @@ internal static class SequenceRenderer
 			animation?.WriteTravels(svg, id);
 			AnimationStylesheet.EndGroup(svg, animated);
 			svg.EndLayer();
+			if (states is not null)
+			{
+				var message = layout.Messages[i];
+				states.WriteLink(svg, id, MessagePath(message), 2, IsDotted((SequenceArrow)message.Type) ? "3, 3" : null);
+			}
 		}
 
 		for (var i = 0; i <= last; i++)
@@ -117,6 +122,19 @@ internal static class SequenceRenderer
 				WriteFigure(svg, layout, layout.Actors[i], bottom, last, footer: true, svgId, animation);
 				svg.EndLayer();
 			}
+		}
+
+		if (states is not null && layout.Actors.Any(a => states.Draws(a.Name)))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var actor in layout.Actors)
+			{
+				var shape = actor.Top.Shape;
+				states.WriteOn(svg, actor.Name, shape.X + (shape.Width / 2), shape.Y + (shape.Height / 2), shape.Width, shape.Height);
+			}
+
+			svg.EndElement();
 		}
 
 		if (layout.Title is { } title)
@@ -170,6 +188,10 @@ internal static class SequenceRenderer
 
 	/// <summary>The animation id of the message at <paramref name="index"/> of the layout's messages, <c>msg:</c> and its number from 1.</summary>
 	internal static string MessageId(int index) => "msg:" + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>The path of a message's line or self loop, in the diagram's coordinates.</summary>
+	internal static string MessagePath(SequenceMessagePlace message) =>
+		message.SelfPath ?? $"M{JsNumber.ToString(message.X1)},{JsNumber.ToString(message.LineY)}L{JsNumber.ToString(message.X2)},{JsNumber.ToString(message.LineY)}";
 
 	/// <summary>The index in the layout's messages of the animation id <c>msg:n</c>, or -1 for another id.</summary>
 	internal static int MessageIndex(string id) =>

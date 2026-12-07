@@ -236,12 +236,21 @@ public sealed record WriteOptions : IEquatable<WriteOptions>
   public string NewLine { get; init; }
 
 namespace SplashTheMusical.Animations
+public sealed record AnimationBadge : AnimationValue, IEquatable<AnimationBadge>
+  public AnimationBadge(string Text, AnimationRole? Role)
+  public AnimationRole? Role { get; init; }
+  public string Text { get; init; }
 public sealed record AnimationColor : AnimationValue, IEquatable<AnimationColor>
   public AnimationColor(string Value)
   public bool IsInherit { get; }
   public const string InheritValue = "inherit"
   public static AnimationColor Inherit { get; }
   public string Value { get; init; }
+public sealed record AnimationCount : AnimationValue, IEquatable<AnimationCount>
+  public AnimationCount(double Value, string Unit, AnimationRole? Role)
+  public AnimationRole? Role { get; init; }
+  public double Value { get; init; }
+  public string Unit { get; init; }
 public sealed record AnimationDash : AnimationValue, IEquatable<AnimationDash>
   public AnimationDash(IReadOnlyList<double> Pattern, double Offset)
   public IReadOnlyList<double> Pattern { get; init; }
@@ -272,6 +281,7 @@ public enum AnimationElementKind : int
   Group = 1
   Message = 4
   Node = 0
+  Overlay = 5
   Participant = 3
 public sealed record AnimationHighlight : IEquatable<AnimationHighlight>
   public AnimationHighlight(double Width, double Opacity, TimeSpan Until)
@@ -283,6 +293,12 @@ public readonly record struct AnimationKeyframe : IEquatable<AnimationKeyframe>
   public AnimationKeyframe(TimeSpan At, AnimationValue Value, AnimationEase Ease)
   public AnimationValue Value { get; init; }
   public TimeSpan At { get; init; }
+public sealed record AnimationMeter : AnimationValue, IEquatable<AnimationMeter>
+  public AnimationMeter(int Value, int Slots)
+  public int Slots { get; init; }
+  public int Value { get; init; }
+public sealed record AnimationNone : AnimationValue, IEquatable<AnimationNone>
+  public static AnimationNone Instance { get; }
 public sealed record AnimationNumber : AnimationValue, IEquatable<AnimationNumber>
   public AnimationNumber(double Value)
   public double Value { get; init; }
@@ -312,14 +328,26 @@ public enum AnimationProblemCode : int
   UnknownReference = 2
   UnknownTarget = 1
 public enum AnimationProperty : int
+  Badge = 9
+  Count = 10
   Dash = 6
   Fill = 3
+  Meter = 11
   Opacity = 0
+  Role = 8
   Scale = 2
   Stroke = 4
   StrokeWidth = 5
   Translate = 1
   Travel = 7
+public enum AnimationRole : int
+  Fail = 1
+  Info = 3
+  Ok = 0
+  Warn = 2
+public sealed record AnimationRoleValue : AnimationValue, IEquatable<AnimationRoleValue>
+  public AnimationRole Role { get; init; }
+  public AnimationRoleValue(AnimationRole Role)
 public sealed record AnimationStep : IEquatable<AnimationStep>
   public AnimationStep(TimeSpan Begin, TimeSpan End, string Label, string? From, string? To)
   public TimeSpan Begin { get; init; }
@@ -1845,7 +1873,6 @@ public sealed class EventModelingGwtStatement
   public required EventModelingEntityType EntityType { get; set; }
   public required string Entity { get; set; }
 public sealed class EventModelingLayout : DiagramLayout
-  public EventModelingLayout()
 public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
   public EventModelingModule()
   public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2412,7 +2439,6 @@ public sealed class RailroadExclusion : RailroadExpression
   public required RailroadExpression Except { get; set; }
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
-  public RailroadLayout()
 public sealed class RailroadLookahead : RailroadExpression
   public RailroadLookahead()
   public bool Negative { get; set; }
