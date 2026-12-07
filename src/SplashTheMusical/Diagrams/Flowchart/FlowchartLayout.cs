@@ -152,6 +152,13 @@ internal readonly record struct SwimlaneBand(double X, double Y, double Width, d
 /// <summary>A copy of the marker <paramref name="BaseId"/>, as <paramref name="Id"/>, with its paths stroked, and filled when <paramref name="Fill"/>, in <paramref name="Color"/>.</summary>
 internal sealed record ColoredMarker(string BaseId, string Id, string Color, bool Fill);
 
+/// <summary>
+/// The <c>rx</c> and <c>ry</c> of the state diagram's stylesheet: <paramref name="State"/> on the <c>rect.basic</c> and
+/// <c>.title-state</c> of a <c>.statediagram-state</c>, and <paramref name="Cluster"/> on the <c>rect.outer</c> of a
+/// <c>.statediagram-cluster</c>. The <c>.inner</c> frame and a note's rect get none.
+/// </summary>
+internal readonly record struct StateCorners(double State, double Cluster);
+
 /// <summary>The theme values the renderer writes as presentation attributes, which the flowchart stylesheet overrides.</summary>
 internal sealed record FlowchartStyle(string DiagramType, string Look, string? NodeFill, string? NodeStroke, string? ClusterFill, string? ClusterStroke, string? LineColor, string? TextColor, double FontSize)
 {
@@ -175,6 +182,12 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <c>null</c> for mermaid.js's corners.
 	/// </summary>
 	public double? CornerRadius { get; init; }
+
+	/// <summary>
+	/// The corners the state diagram's stylesheet gives its frames, which win over their <c>rx</c> and <c>ry</c>
+	/// attributes, or <c>null</c> for another type. A look's <see cref="CornerRadius"/> wins over them.
+	/// </summary>
+	public StateCorners? StateCorners { get; init; }
 
 	/// <summary><see cref="LookOptions.Shadow"/>.</summary>
 	public LookShadow? Shadow { get; init; }

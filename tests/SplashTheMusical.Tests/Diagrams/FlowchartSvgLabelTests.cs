@@ -77,4 +77,16 @@ public class FlowchartSvgLabelTests
 			new LabelRun("cat", true, false),
 			new LabelRun("in", false, false));
 	}
+
+	[Test]
+	public void ANodesTextIsCentredOnTheNode()
+	{
+		// mermaid.js translates the label's group by (0, y), starts each line at x 0 with text-anchor middle, and puts the
+		// first baseline 1em below the group's origin.
+		var svg = Rendering.SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  htmlLabels: false\n  themeVariables:\n    fontSize: 14px\n---\nflowchart LR\n  A[Start] --> B[A label that wraps onto more lines]\n"));
+
+		var nodes = svg[svg.IndexOf("class=\"nodes\"", StringComparison.Ordinal)..];
+		nodes.Should().Contain("<tspan x=\"0\" y=\"14\">Start</tspan>");
+		nodes.Should().NotContain("<tspan x=\"60\"");
+	}
 }
