@@ -382,14 +382,15 @@ internal sealed class AnimationStylesheet
 		new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none")),
 	];
 
-	// The shapes a paint property reaches inside an element's group, as each renderer draws them.
+	// The shapes a paint property reaches inside an element's group, as each renderer draws them. A node's shadow or glow
+	// is a group of its own with the node's classes, and a participant's is inside its group, and neither is repainted.
 	private static CssSelector[] PaintSelectors(string cls, AnimationElementKind kind)
 	{
 		string[] selectors = kind switch
 		{
-			AnimationElementKind.Node => [">g>:not(.label)", ">g>:not(.label) *"],
+			AnimationElementKind.Node => [">g:not(.stm-shadow):not(.stm-glow)>:not(.label)", ">g:not(.stm-shadow):not(.stm-glow)>:not(.label) *"],
 			AnimationElementKind.Group => [">g>rect"],
-			AnimationElementKind.Participant => [">g>:not(text)", ">g>:not(text) *"],
+			AnimationElementKind.Participant => [">g>:not(text):not(.stm-shadow)", ">g>:not(text):not(.stm-shadow) *"],
 			AnimationElementKind.Edge => [">[data-edge]"],
 			AnimationElementKind.Overlay => [">g>path"],
 			_ => [">[data-et=\"message\"]"],
