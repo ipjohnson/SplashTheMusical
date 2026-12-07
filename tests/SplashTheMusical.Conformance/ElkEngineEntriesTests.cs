@@ -276,7 +276,7 @@ public class ElkEngineEntriesTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	/// <summary>Every case the engine orders differently from ELK is listed in <c>Fixtures/elk-order.txt</c>, and every listed case still differs.</summary>
@@ -309,7 +309,7 @@ public class ElkEngineEntriesTests
 
 		stale.AddRange(listed.Select(name => $"{name} is not a case with an ELK recording"));
 		var problems = unlisted.Concat(stale).ToList();
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]

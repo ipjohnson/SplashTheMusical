@@ -111,7 +111,7 @@ public class LayeredOrderingTests
 			Edge("note0", "Formatted"),
 			Edge("note1", "Reviewer"));
 
-		Verify(() => Order(graph) == "note1 | Reviewer | * Literal Quoted note0 | Formatted");
+		Order(graph).Should().Be("note1 | Reviewer | * Literal Quoted note0 | Formatted");
 	}
 
 	[Test]
@@ -126,8 +126,8 @@ public class LayeredOrderingTests
 			Edge("test_req", "test_req3", labelWidth: 30),
 			Edge("test_entity2", "test_req", labelWidth: 30));
 
-		Verify(() => Order(graph) == "test_entity2 | * | test_req test_entity | * * * | test_req3 test_req2");
-		Verify(() => graph.Layers[3].Select(v => graph.Dummies[v - graph.Nodes.Count].Edge.Id).SequenceEqual(new[] { "test_req-test_req3", "test_req-test_req2", "test_entity-test_req2" }));
+		Order(graph).Should().Be("test_entity2 | * | test_req test_entity | * * * | test_req3 test_req2");
+		graph.Layers[3].Select(v => graph.Dummies[v - graph.Nodes.Count].Edge.Id).Should().Equal(new[] { "test_req-test_req3", "test_req-test_req2", "test_entity-test_req2" });
 	}
 
 	[Test]
@@ -139,14 +139,14 @@ public class LayeredOrderingTests
 		entered.Edges[0].TargetOffset = -40;
 		entered.Edges[1].TargetOffset = 40;
 		entered.Edges[2].TargetOffset = -40;
-		Verify(() => Order(entered) == "Normal note0 Hollow | C");
+		Order(entered).Should().Be("Normal note0 Hollow | C");
 
 		// flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph: P5, whose edge leaves the
 		// container P itself, comes after P4 and P6, whose edges leave nodes inside it.
 		var left = Build("P P5 P4 P6", Edge("P", "P5"), Edge("P", "P4"), Edge("P", "P6"));
 		left.Edges[1].SourceOffset = -100;
 		left.Edges[2].SourceOffset = 100;
-		Verify(() => Order(left) == "P | P4 P6 P5");
+		Order(left).Should().Be("P | P4 P6 P5");
 	}
 
 	[Test]
@@ -176,7 +176,7 @@ public class LayeredOrderingTests
 		}
 
 		Order(graph);
-		Verify(() => Layers(graph).EndsWith("| Browse Checkout Review | Payment", StringComparison.Ordinal));
+		Layers(graph).Should().EndWith("| Browse Checkout Review | Payment");
 	}
 
 	[Test]
@@ -190,9 +190,9 @@ public class LayeredOrderingTests
 				new LayeredNode("root", 0, 0, [.. nodes.Split(' ').Select(id => new LayeredNode(id, 10, 10, []))], Root with { Hierarchy = LayeredHierarchy.SeparateChildren }),
 				edges));
 
-		Verify(() => Order(Separate("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))) == "fork | State3 State2 | join");
-		Verify(() => Order(Separate("a t1 t2", Edge("a", "t1"), Edge("a", "t2"))) == "a | t1 t2");
-		Verify(() => Order(Build("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))) == "fork | State2 State3 | join");
+		Order(Separate("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))).Should().Be("fork | State3 State2 | join");
+		Order(Separate("a t1 t2", Edge("a", "t1"), Edge("a", "t2"))).Should().Be("a | t1 t2");
+		Order(Build("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))).Should().Be("fork | State2 State3 | join");
 	}
 
 	[Test]
