@@ -1,5 +1,5 @@
 // Writes the drawables of roughjs's generator for every case RoughTests and RoughPathTests check, from the roughjs that
-// the pinned mermaid depends on.
+// the pinned mermaid depends on, and the fills RoughFillTests checks to fills.txt in the folder of ops.txt.
 //
 //   node rough-fixture.mjs <ops.txt> <paths.txt>
 //
@@ -147,6 +147,145 @@ const inputs = [
 
 for (const [optionName, options] of Object.entries(optionSets)) {
 	for (const [inputName, method, args, pointLists] of inputs) run(`${inputName}/${optionName}`, method, options, args, pointLists)
+}
+
+// fills.txt, beside ops.txt, holds the fills RoughFillTests checks: each fill style on a rectangle, an ellipse, a
+// polygon, a closed arc and a path, under option sets of the fill options. A case's "options" line adds hachureAngle,
+// hachureGap, fillWeight, strokeWidth, dashOffset, dashGap, zigzagOffset, disableMultiStrokeFill, fillLineDash and
+// strokeLineDash (comma-joined, "-" for none), fillLineDashOffset and strokeLineDashOffset. After the sets and the
+// seed, an "svg" line per path RoughSVG.draw makes, each followed by an "attr" line per attribute in the order it sets
+// them, with the attribute d only on rectangles, because it repeats the ops. A path case is the fill of generator.path alone: its "points" lines are the sets pointsOnPath gives, which the
+// port does not compute, its "start" line the seed the outline leaves before the fill, and its one set the fill.
+// generator.path fills a solid path of one set from svgPath's outline, so those cases are left out, and so are paths
+// with seed 0, whose outline draws from Math.random.
+const fillLines = [
+	`# roughjs ${version} fills. Refresh with: mise run rough-fixture`,
+	'# Math.random is mulberry32 from seed 1 for each call',
+]
+
+const list = values => (values ? values.join(',') : '-')
+const svgDocument = {
+	createElementNS: (namespace, name) => ({
+		name,
+		attributes: [],
+		childNodes: [],
+		setAttribute(key, value) {
+			this.attributes.push([key, String(value)])
+		},
+		appendChild(child) {
+			this.childNodes.push(child)
+		},
+	}),
+}
+const roughSvg = rough.svg({ ownerDocument: svgDocument })
+
+function writeOptions(o) {
+	fillLines.push(
+		`options ${o.maxRandomnessOffset} ${o.roughness} ${o.bowing} ${o.curveFitting} ${o.curveTightness} ${o.curveStepCount} ${o.seed} ` +
+			`${flag(o.disableMultiStroke)} ${flag(o.preserveVertices)} ${o.fill ?? '-'} ${o.fillStyle} ${o.stroke} ` +
+			`${o.hachureAngle} ${o.hachureGap} ${o.fillWeight} ${o.strokeWidth} ${o.dashOffset} ${o.dashGap} ${o.zigzagOffset} ` +
+			`${flag(o.disableMultiStrokeFill)} ${list(o.fillLineDash)} ${list(o.strokeLineDash)} ${o.fillLineDashOffset ?? 0} ${o.strokeLineDashOffset ?? 0}`,
+	)
+}
+
+function writeSets(sets) {
+	for (const set of sets) {
+		fillLines.push(`set ${set.type}`)
+		for (const op of set.ops) fillLines.push(`op ${op.op} ${op.data.join(' ')}`)
+	}
+}
+
+function fillCase(name, method, options, args, pointLists = []) {
+	fillLines.push(`case ${name} ${method}`)
+	const drawable = withSeed(() =>
+		method === 'polygon' ? generator.polygon(pointLists[0], options) : generator[method](...args, options),
+	)
+	writeOptions(drawable.options)
+	fillLines.push(`args ${args.map(a => (typeof a === 'boolean' ? flag(a) : a)).join(' ')}`.trimEnd())
+	for (const points of pointLists) fillLines.push(`points ${points.flat().join(' ')}`.trimEnd())
+	writeSets(drawable.sets)
+	const o = drawable.options
+	fillLines.push(`seed ${o.randomizer ? o.randomizer.seed : o.seed}`)
+	for (const element of roughSvg.draw(drawable).childNodes) writeSvg(element, method === 'rectangle')
+}
+
+function writeSvg(element, withPath) {
+	fillLines.push('svg')
+	for (const [key, value] of element.attributes) {
+		if (key !== 'd' || withPath) fillLines.push(`attr ${key}${value === '' ? '' : ' ' + value}`)
+	}
+}
+
+function pathFillCase(name, d, options) {
+	const merged = { ...generator.defaultOptions, ...options }
+	const sets = pointsOnPath(d, 1, (1 + merged.roughness) / 2)
+	const outlineOnly = withSeed(() => generator.path(d, { ...options, fill: undefined }))
+	const drawable = withSeed(() => generator.path(d, options))
+	const outline = JSON.stringify(outlineOnly.sets.at(-1))
+	if (merged.stroke !== 'none' && JSON.stringify(drawable.sets.at(-1)) !== outline) {
+		throw new Error(`${name}: the outline of the filled path differs from the outline alone`)
+	}
+
+	fillLines.push(`case ${name} path`)
+	writeOptions(drawable.options)
+	fillLines.push(`d ${d}`)
+	for (const points of sets) fillLines.push(`points ${points.flat().join(' ')}`)
+	fillLines.push(`start ${outlineOnly.options.randomizer.seed}`)
+	writeSets([drawable.sets[0]])
+	fillLines.push(`seed ${drawable.options.randomizer.seed}`)
+}
+
+const fillStyles = ['hachure', 'solid', 'zigzag', 'cross-hatch', 'dots', 'dashed', 'zigzag-line']
+const fillOptionSets = {
+	defaults: { seed: 1, hachureGap: 6 },
+	handDrawn: { seed: 42, roughness: 0.7, hachureGap: 6 },
+	rough: { seed: 5, roughness: 1.5, hachureGap: 7, hachureAngle: 30 },
+	smooth: { seed: 7, roughness: 0, hachureAngle: 0, hachureGap: 8 },
+	unseeded: { seed: 0, hachureGap: 6 },
+	weighted: {
+		seed: 9,
+		strokeWidth: 2,
+		fillWeight: 3,
+		fillLineDash: [4, 2],
+		fillLineDashOffset: 1.5,
+		strokeLineDash: [6, 1],
+		strokeLineDashOffset: 2,
+	},
+	fine: { seed: 13, hachureGap: 0.3, dashOffset: 2, dashGap: 3, zigzagOffset: 3 },
+	single: { seed: 3, disableMultiStrokeFill: true, hachureAngle: -90, hachureGap: 7 },
+	dashes: { seed: 21, hachureGap: 6, hachureAngle: 90, dashOffset: 3, dashGap: 2, zigzagOffset: 3 },
+	fillOnly: { seed: 23, stroke: 'none', hachureGap: 6 },
+}
+const fillInputs = [
+	['rectangle', 'rectangle', [5, 10, 24, 18]],
+	['rectangle-flipped', 'rectangle', [29, 28, -24, -18]],
+	['ellipse', 'ellipse', [20, 20, 30, 18]],
+	['polygon', 'polygon', [], [[[0, 0], [30, 0], [15, 12], [30, 27], [0, 27]]]],
+	['polygon-two', 'polygon', [], [[[5, 5], [25, 18]]]],
+	['arc', 'arc', [20, 20, 30, 24, -Math.PI / 4, Math.PI, true]],
+]
+const fillPaths = [
+	['path', 'M6 6 L 30 6 C 39 15 39 24 30 33 L 6 33 Z'],
+	['path-ring', 'M0 0 L24 0 L24 24 L0 24 Z M6 6 L18 6 L18 18 L6 18 Z'],
+]
+
+// Every input under the defaults, and the other option sets on the shapes whose fills they change most.
+const otherInputs = new Set(['ellipse', 'polygon', 'path-ring'])
+for (const [optionName, baseOptions] of Object.entries(fillOptionSets)) {
+	const all = optionName === 'defaults'
+	const styles = all ? [...fillStyles, 'sketchy'] : fillStyles
+	for (const fillStyle of styles) {
+		const options = { fill: '#f00', ...baseOptions, fillStyle }
+		for (const [inputName, method, args, pointLists] of fillInputs) {
+			if (all || otherInputs.has(inputName)) fillCase(`${inputName}/${optionName}/${fillStyle}`, method, options, args, pointLists)
+		}
+
+		for (const [pathName, d] of fillPaths) {
+			const oneSet = pointsOnPath(d, 1, 1).length === 1
+			if (!(all || otherInputs.has(pathName)) || baseOptions.seed === 0 || (fillStyle === 'solid' && oneSet)) continue
+			pathFillCase(`${pathName}/${optionName}/${fillStyle}`, d, options)
+		}
+	}
 }
 
 // The d builders of mermaid 12.3.0's shapes, as its bundle writes them.
@@ -297,7 +436,11 @@ for (const [optionName, options] of Object.entries(pathOptionSets)) {
 }
 for (const [inputName, d] of pathErrors) runPath(`${inputName}/defaults`, d, pathOptionSets.defaults)
 
-for (const [file, content] of [[outFile, lines], [pathsFile, pathLines]]) {
+for (const [file, content] of [
+	[outFile, lines],
+	[pathsFile, pathLines],
+	[path.join(path.dirname(outFile), 'fills.txt'), fillLines],
+]) {
 	fs.mkdirSync(path.dirname(file), { recursive: true })
 	fs.writeFileSync(file, content.join('\n') + '\n')
 }
