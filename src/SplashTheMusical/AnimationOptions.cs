@@ -16,6 +16,13 @@ public sealed record AnimationOptions
 	/// <summary>What a parse or a render does with the block's problems. Default: <see cref="AnimationProblemMode.Drop"/>.</summary>
 	public AnimationProblemMode OnProblem { get; init; } = AnimationProblemMode.Drop;
 
+	/// <summary>
+	/// The name of the ending a render plays, of an animation with <c>endings</c>. <c>null</c>, the default, plays the
+	/// first. A name the animation has no ending of plays the first, with a warning in
+	/// <see cref="RenderOptions.Diagnostics"/>.
+	/// </summary>
+	public string? Ending { get; init; }
+
 	public static AnimationOptions Default { get; } = new();
 }
 

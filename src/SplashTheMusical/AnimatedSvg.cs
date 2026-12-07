@@ -14,8 +14,14 @@ public sealed class AnimatedSvg
 {
 	private readonly LayeredDocument _document;
 	private readonly ResourceLimits _limits;
+	private readonly IReadOnlyList<AnimatedSvg?> _others = [];
 
-	internal AnimatedSvg(LayeredDocument document, string still, string @base, IReadOnlyList<AnimatedLayer> layers, string manifest, ResourceLimits limits)
+	/// <param name="others">
+	/// Of an animation with endings, the render of each ending this one does not play, by its place among the endings, or
+	/// <c>null</c> for this one's and for an ending that does not animate. Each of them gets this one's
+	/// <see cref="Endings"/>.
+	/// </param>
+	internal AnimatedSvg(LayeredDocument document, string still, string @base, IReadOnlyList<AnimatedLayer> layers, string manifest, ResourceLimits limits, IReadOnlyList<AnimatedSvg?>? others = null)
 	{
 		_document = document;
 		_limits = limits;
@@ -23,7 +29,36 @@ public sealed class AnimatedSvg
 		Base = @base;
 		Layers = layers;
 		Manifest = manifest;
+		_others = others ?? [];
+		if (others is null)
+		{
+			return;
+		}
+
+		var model = document.Model;
+		var endings = new AnimatedEnding[model.Endings.Count];
+		for (var i = 0; i < endings.Length; i++)
+		{
+			var ending = model.Endings[i];
+			endings[i] = new AnimatedEnding(ending.Name, ending.Role, ending.Begin, i == model.Playing ? this : others[i]);
+		}
+
+		Endings = endings;
+		foreach (var other in others)
+		{
+			if (other is not null)
+			{
+				other.Endings = endings;
+			}
+		}
 	}
+
+	/// <summary>
+	/// Of an animation with endings, every ending in source order, with the render that plays it: this one for the
+	/// ending it plays, and for each other its own base, layers and manifest, or <c>null</c> when that ending does not
+	/// animate. Every render of the list has the same list. Empty for an animation without endings.
+	/// </summary>
+	public IReadOnlyList<AnimatedEnding> Endings { get; private set; } = [];
 
 	/// <summary>
 	/// The SVG of the elements no track animates that the still draws before the first animated element, the manifest's
@@ -56,15 +91,20 @@ public sealed class AnimatedSvg
 
 	/// <summary>
 	/// The manifest in its bundle form: one JSON document with the base's text under <c>svgText</c> and each layer's text
-	/// under its own <c>svgText</c>, for a host that gets one document over the wire.
+	/// under its own <c>svgText</c>, for a host that gets one document over the wire. Of an animation with endings, the
+	/// manifest of each other ending is in its bundle form too.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The bundle is longer than <see cref="ResourceLimits.MaxOutputLength"/>.</exception>
 	public string WriteBundle()
 	{
-		var bundle = _document.Manifest(Base, [.. Layers.Select(l => l.Svg)]);
+		var bundle = _document.Manifest(Base, [.. Layers.Select(l => l.Svg)], _others);
 		ResourceGuard.OutputLength(bundle.Length, _limits);
 		return bundle;
 	}
+
+	/// <summary>This render's manifest as the value of an ending's <c>manifest</c> in another's, its files in the folder <paramref name="folder"/>.</summary>
+	internal void WriteManifest(System.Text.Json.Utf8JsonWriter json, bool bundle, string folder) =>
+		_document.WriteManifest(json, bundle ? Base : null, bundle ? [.. Layers.Select(l => l.Svg)] : null, folder, null);
 
 	/// <summary>
 	/// The still attribute SVG of the diagram at <paramref name="time"/> of the cycle, with each track's value at that
@@ -94,6 +134,13 @@ public sealed class AnimatedSvg
 		return FrameAt(steps[step].End);
 	}
 }
+
+/// <summary>One ending of an animated diagram, as <see cref="AnimatedSvg.Endings"/> lists it.</summary>
+/// <param name="Name">The ending's <c>name</c>.</param>
+/// <param name="Role">The ending's <c>as</c>, or <c>null</c>.</param>
+/// <param name="Begin">The end of the steps every ending shares, where the ending's own steps begin.</param>
+/// <param name="Svg">The render that plays the ending, or <c>null</c> when the ending does not animate.</param>
+public sealed record AnimatedEnding(string Name, AnimationRole? Role, TimeSpan Begin, AnimatedSvg? Svg);
 
 /// <summary>One layer of an <see cref="AnimatedSvg"/>: a run of the still's elements.</summary>
 /// <param name="Id">

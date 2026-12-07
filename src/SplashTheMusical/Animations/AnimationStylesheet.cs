@@ -88,14 +88,16 @@ internal sealed class AnimationStylesheet
 	private readonly string _svgId;
 	private readonly double _duration;
 	private readonly IReadOnlyList<AnimationStep> _steps;
+	private readonly AnimationEnding? _ending;
 	private int _keyframes;
 
-	private AnimationStylesheet(string svgId, double duration, string metadata, IReadOnlyList<AnimationStep> steps)
+	private AnimationStylesheet(string svgId, double duration, string metadata, IReadOnlyList<AnimationStep> steps, AnimationEnding? ending)
 	{
 		_svgId = svgId;
 		_duration = duration;
 		Metadata = metadata;
 		_steps = steps;
+		_ending = ending;
 	}
 
 	/// <summary>The rules of the animation: the keyframes, the element rules, the reduced-motion rule and the print rule.</summary>
@@ -107,27 +109,45 @@ internal sealed class AnimationStylesheet
 	/// <summary>
 	/// The text of the root's <c>desc</c>: <paramref name="accessibilityDescription"/>, the document's <c>accDescr</c>,
 	/// then a line per step with its number and label, in step order, so a screen reader hears the steps once. A step
-	/// whose label is blank has no line.
+	/// whose label is blank has no line. Of an animation with endings, a line with the played ending's name comes before
+	/// its own steps.
 	/// </summary>
 	public string Description(string? accessibilityDescription)
 	{
 		var text = new StringBuilder(accessibilityDescription);
+		var named = _ending is null;
 		for (var i = 0; i < _steps.Count; i++)
 		{
+			if (!named && _steps[i].Begin >= _ending!.Begin)
+			{
+				Line(text, "Ending: " + _ending.Name);
+				named = true;
+			}
+
 			if (string.IsNullOrWhiteSpace(_steps[i].Label))
 			{
 				continue;
 			}
 
+			Line(text, (i + 1).ToString(CultureInfo.InvariantCulture) + ". " + _steps[i].Label);
+		}
+
+		if (!named)
+		{
+			Line(text, "Ending: " + _ending!.Name);
+		}
+
+		return text.ToString();
+
+		static void Line(StringBuilder text, string line)
+		{
 			if (text.Length > 0)
 			{
 				text.Append('\n');
 			}
 
-			text.Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append(". ").Append(_steps[i].Label);
+			text.Append(line);
 		}
-
-		return text.ToString();
 	}
 
 	/// <summary>The classes of the group around the part of the element with the id, or <c>null</c> when nothing animates it.</summary>
@@ -238,7 +258,8 @@ internal sealed class AnimationStylesheet
 			return null;
 		}
 
-		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states, messages), animation.Steps);
+		var ending = animation.Endings.Count > 0 ? animation.Endings[animation.Playing] : null;
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states, messages), animation.Steps, ending);
 		sheet.AddView(view ?? [], autoplay);
 		sheet.AddElements(animation, scope, targets, autoplay, states, messages);
 		return sheet;
@@ -685,7 +706,24 @@ internal sealed class AnimationStylesheet
 			String(json, LayeredDocument.OwnerName(scope, overlay.Owner));
 		}
 
-		return json.Append("}}").ToString();
+		json.Append('}');
+		if (animation.Endings.Count > 0)
+		{
+			json.Append(",\"ending\":").Append(animation.Playing.ToString(CultureInfo.InvariantCulture)).Append(",\"endings\":[");
+			for (var i = 0; i < animation.Endings.Count; i++)
+			{
+				var ending = animation.Endings[i];
+				json.Append(i == 0 ? "{" : ",{").Append("\"name\":");
+				String(json, ending.Name);
+				json.Append(",\"as\":");
+				String(json, ending.Role is { } role ? AnimationRoles.Name(role) : null);
+				json.Append(",\"begin\":").Append(JsNumber.ToString(Seconds(ending.Begin))).Append('}');
+			}
+
+			json.Append(']');
+		}
+
+		return json.Append('}').ToString();
 	}
 
 	// An element's label, and for an edge or a message without one "from → to" with its ends' labels, as a step's label is.

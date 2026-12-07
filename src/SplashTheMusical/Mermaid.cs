@@ -508,6 +508,7 @@ public sealed partial class Mermaid : IMermaid
 		var look = LookFor(options);
 		var animationOptions = options?.Animation ?? _options.Animation;
 		ReportAnimation(document, animationOptions, options?.Diagnostics);
+		var chosen = AnimationEndings.Played(document.Animation, animationOptions, options?.Diagnostics);
 		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{
@@ -542,10 +543,11 @@ public sealed partial class Mermaid : IMermaid
 		var animated = module as IAnimatedRenderer;
 		if (capture is not null)
 		{
-			capture.Model = animationOptions.Enabled ? Played(document, module, layout, limits, capture.Diagnostics) : null;
+			capture.Model = animationOptions.Enabled ? Played(capture.Source, document, module, layout, limits, capture.Diagnostics) : null;
 		}
 
-		var model = animationOptions.Enabled && animated is not null ? capture?.Model ?? document.Animation : null;
+		var played = capture is null ? chosen : capture.Model;
+		var model = animationOptions.Enabled && animated is not null ? played : null;
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;

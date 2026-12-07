@@ -102,12 +102,45 @@ public class AnimationSvgsTests
 		("flowchart/attention", $"---\n{Attention}\n---\n{AttentionFlowchart}"),
 		("flowchart/attention-tracks", $"---\n{AttentionTracks}\n---\n{Flowchart}"),
 		("sequence/attention", $"---\n{SequenceAttention}\n---\n{Sequence}"),
+		("flowchart/endings", $"---\n{Endings(HappyPath, TimesOut)}\n---\n{EndingsFlowchart}"),
+		("flowchart/endings-timeout", $"---\n{Endings(TimesOut, HappyPath)}\n---\n{EndingsFlowchart}"),
 		("flowchart/failure", $"---\n{Failure}\n---\n{Flowchart}"),
 		("sequence/failure", $"---\n{SequenceFailure}\n---\n{Sequence}"),
 		("flowchart/messages", $"---\n{Messages}\n---\n{Flowchart}"),
 		("sequence/messages", $"---\n{SequenceMessages}\n---\n{Sequence}"),
 		("flowchart/message-tracks", $"---\n{MessageTracks}\n---\n{Nested}"),
 	];
+
+	private const string EndingsFlowchart = """
+		flowchart LR
+		  Client --> Balancer --> a1[API 1]
+		  a1 --> db[(Orders DB)]
+		  db --> a1
+		  a1 --> Balancer
+		  Balancer --> Client
+		""";
+
+	private const string HappyPath = """
+		    - name: Happy path
+		      as: ok
+		      steps:
+		        - travel: API 1 -> Orders DB "query"
+		        - travel: Orders DB -> API 1 -> Balancer -> Client "200 OK"
+		""";
+
+	private const string TimesOut = """
+		    - name: API 1 times out
+		      as: fail
+		      steps:
+		        - label: API 1 hangs
+		          highlight: API 1
+		        - mark: { API 1: fail, Balancer -> API 1: fail }
+		          badge: { at: API 1, text: timeout, as: fail }
+		""";
+
+	// The block whose first ending the SVG plays.
+	private static string Endings(string first, string second) =>
+		$"animation:\n  steps:\n    - label: A request reaches API 1\n      travel: Client -> Balancer -> API 1 \"GET /orders\"\n  endings:\n{first}\n{second}";
 
 	private const string Messages = """
 		animation:

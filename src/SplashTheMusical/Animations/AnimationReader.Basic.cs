@@ -109,6 +109,7 @@ internal sealed partial class AnimationReader
 
 		Expansion? expansion;
 		BlockParts? parts = null;
+		List<EndingDraft> endings = [];
 		if (root.Value.Kind == MermaidValueKind.String && Presets.Contains(root.Value.String))
 		{
 			expansion = ExpandPreset(root, root.Value.String, null);
@@ -116,7 +117,14 @@ internal sealed partial class AnimationReader
 		else if (root.Value.Kind == MermaidValueKind.Mapping)
 		{
 			parts = ReadOptions(root);
-			expansion = ExpandBasic(parts);
+			endings = parts.Endings is { } list ? ReadEndingList(list, parts.Marks is not null) : [];
+			expansion = ExpandBasic(parts, endings.Count > 0 ? endings[0] : null);
+
+			// The first ending may have no steps of its own where a later one has.
+			if (expansion is null && endings.Exists(e => e.Steps is not null))
+			{
+				expansion = new Expansion([], [], TimeSpan.Zero);
+			}
 		}
 		else
 		{
@@ -150,7 +158,13 @@ internal sealed partial class AnimationReader
 			entries["intro"] = Time(intro);
 		}
 
-		var tracks = Kept(expansion.Tracks, parts?.Tracks).Select(t => t.Node.Value).ToList();
+		if (endings.Count > 0)
+		{
+			ExpandEndings(entries, parts!, endings, expansion);
+			return MermaidValue.FromEntries(entries);
+		}
+
+		var tracks = Kept(expansion.Tracks, [parts?.Tracks]).Select(t => t.Node.Value).ToList();
 		if (parts?.Tracks is { } own)
 		{
 			tracks.AddRange(own.Value.Items);
@@ -170,8 +184,59 @@ internal sealed partial class AnimationReader
 		return MermaidValue.FromEntries(entries);
 	}
 
-	/// <summary>The expansion of the block's preset or steps, or <c>null</c> when it has neither or its preset is not one.</summary>
-	private Expansion? ExpandBasic(BlockParts parts)
+	/// <summary>
+	/// Adds the expansion of a block with endings to <paramref name="entries"/>: the marks of the shared steps, or the
+	/// block's own, as the block's marks, and each ending with its name and role, all its tracks, the block's own after
+	/// the expanded ones and its own after those, and its marks, or the marks of its steps. An ending without either has
+	/// an empty list of marks, so it stays an ending.
+	/// </summary>
+	private void ExpandEndings(OrderedDictionary<string, MermaidValue> entries, BlockParts parts, List<EndingDraft> endings, Expansion first)
+	{
+		var shared = parts.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : first.Marks.Take(first.Shared).Select(m => m.Value).ToList();
+		if (shared.Count > 0)
+		{
+			entries["marks"] = MermaidValue.FromItems(shared);
+		}
+
+		var written = new List<MermaidValue>(endings.Count);
+		for (var i = 0; i < endings.Count; i++)
+		{
+			_checkpoint.Check();
+			var ending = endings[i];
+			var expansion = i == 0 ? first : ExpandBasic(parts, ending);
+			var item = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["name"] = MermaidValue.FromString(ending.Name) };
+			if (ending.Role is { } role)
+			{
+				item["as"] = MermaidValue.FromString(RoleNames[(int)role]);
+			}
+
+			var tracks = expansion is null ? [] : Kept(expansion.Tracks, [parts.Tracks, ending.Tracks]).Select(t => t.Node.Value).ToList();
+			tracks.AddRange(parts.Tracks?.Value.Items ?? []);
+			tracks.AddRange(ending.Tracks?.Value.Items ?? []);
+			if (tracks.Count > 0)
+			{
+				item["tracks"] = MermaidValue.FromItems(tracks);
+			}
+
+			List<MermaidValue> marks = ending.Marks is { } endingMarks
+				? [.. endingMarks.Value.Items]
+				: expansion?.Marks.Skip(expansion.Shared).Select(m => m.Value).ToList() ?? [];
+			if (marks.Count > 0 || tracks.Count == 0)
+			{
+				item["marks"] = MermaidValue.FromItems(marks);
+			}
+
+			written.Add(MermaidValue.FromEntries(item));
+		}
+
+		entries["endings"] = MermaidValue.FromItems(written);
+	}
+
+	/// <summary>
+	/// The expansion of the block's preset or steps, or <c>null</c> when it has neither or its preset is not one. With
+	/// <paramref name="ending"/>, the steps are the block's followed by the ending's.
+	/// </summary>
+	private Expansion? ExpandBasic(BlockParts parts, EndingDraft? ending)
 	{
 		if (parts.Preset is { } preset)
 		{
@@ -188,7 +253,24 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		return parts.Steps is { } steps ? Generate(ReadSteps(steps)) : null;
+		if (ending is null)
+		{
+			return parts.Steps is { } steps ? Generate(ReadSteps(steps)) : null;
+		}
+
+		if (parts.Steps is null && ending.Steps is null)
+		{
+			return null;
+		}
+
+		var all = parts.Steps is { } sharedSteps ? ReadSteps(sharedSteps) : [];
+		var shared = all.Count;
+		if (ending.Steps is { } own)
+		{
+			all.AddRange(ReadSteps(own));
+		}
+
+		return Generate(all, shared);
 	}
 
 	/// <summary>
@@ -1502,9 +1584,10 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// The tracks and marks of <paramref name="steps"/>, which follow one another from 0. A step's tracks follow its
 	/// actions in source order, and each action's tracks follow its targets. The opacity, scale and dash of one target
-	/// are one track, at the place of its first action. Each step ends with a mark.
+	/// are one track, at the place of its first action. Each step ends with a mark. The first <paramref name="shared"/>
+	/// steps are the ones every ending shares, and the intro is only among them.
 	/// </summary>
-	private Expansion Generate(List<StepDraft> steps)
+	private Expansion Generate(List<StepDraft> steps, int? shared = null)
 	{
 		var stepDuration = _stepDuration ?? TimeSpan.FromSeconds(1);
 		var begins = new TimeSpan[steps.Count];
@@ -1817,7 +1900,7 @@ internal sealed partial class AnimationReader
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
 		}
 
-		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins));
+		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins, shared, total), shared ?? steps.Count);
 
 		// The token a message action carries, from its own token, its block token's last label or neither, and what it
 		// becomes. A role colours the token, or what it becomes when it becomes something.
@@ -2106,17 +2189,23 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The end of the leading steps that only <c>show</c> and have no label, which play once before the loop repeats the
-	/// steps after them, or zero when no step or every step is one of them.
+	/// steps after them, or zero when no step or every step is one of them. With endings, only the <paramref name="shared"/>
+	/// steps can be one of them, and when every step is one, the intro is their end, which an ending whose tracks or marks
+	/// give a later step keeps.
 	/// </summary>
-	private static TimeSpan Intro(List<StepDraft> steps, TimeSpan[] begins)
+	private static TimeSpan Intro(List<StepDraft> steps, TimeSpan[] begins, int? shared, TimeSpan total)
 	{
+		var limit = shared ?? steps.Count;
 		var count = 0;
-		while (count < steps.Count && steps[count] is { Label: null, Actions: { Count: > 0 } actions } && actions.TrueForAll(a => a.Kind == ActionKind.Show))
+		while (count < limit && steps[count] is { Label: null, Actions: { Count: > 0 } actions } && actions.TrueForAll(a => a.Kind == ActionKind.Show))
 		{
 			count++;
 		}
 
-		return count > 0 && count < steps.Count ? begins[count] : TimeSpan.Zero;
+		return count == 0 ? TimeSpan.Zero
+			: count < steps.Count ? begins[count]
+			: shared is null ? TimeSpan.Zero
+			: total;
 	}
 
 	/// <summary>
@@ -2341,15 +2430,15 @@ internal sealed partial class AnimationReader
 	/// The expanded tracks that no track of the block replaces. A track of the block replaces an expanded track of the
 	/// same property when its target names every element the expanded one names.
 	/// </summary>
-	private List<GeneratedTrack> Kept(List<GeneratedTrack> generated, Node? tracks)
+	private List<GeneratedTrack> Kept(List<GeneratedTrack> generated, IReadOnlyList<Node?> lists)
 	{
-		if (tracks is not { } list || generated.Count == 0)
+		if (generated.Count == 0 || lists.All(l => l is null))
 		{
 			return generated;
 		}
 
 		var own = new List<(AnimationProperty Property, HashSet<AnimationElement> Elements)>();
-		foreach (var track in list.Value.Items)
+		foreach (var track in lists.SelectMany(l => l?.Value.Items ?? []))
 		{
 			if (track.Kind != MermaidValueKind.Mapping || track["target"] is not { } target || Scalar(target) is not { Length: > 0 } text)
 			{
@@ -2458,6 +2547,8 @@ internal sealed partial class AnimationReader
 		public Node? Tracks { get; set; }
 
 		public Node? Marks { get; set; }
+
+		public Node? Endings { get; set; }
 
 		/// <summary>The preset options that apply: <c>path</c>, <c>only</c> and <c>from</c>.</summary>
 		public Dictionary<string, Node> Options { get; } = new(StringComparer.Ordinal);
@@ -2594,8 +2685,11 @@ internal sealed partial class AnimationReader
 	/// <summary>A track a preset or steps expand to, at the place of the action it came from.</summary>
 	private sealed record GeneratedTrack(Node Node, AnimationProperty Property, IReadOnlyList<AnimationElement> Elements);
 
-	/// <summary>The tracks and marks of a preset or steps, and the end of its intro, or zero.</summary>
-	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro);
+	/// <summary>
+	/// The tracks and marks of a preset or steps, and the end of its intro, or zero. <see cref="Shared"/> counts the marks
+	/// of the steps every ending shares, which come before the ending's own.
+	/// </summary>
+	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro, int Shared = 0);
 
 	/// <summary>A track's keys in time order, or its travel.</summary>
 	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)
