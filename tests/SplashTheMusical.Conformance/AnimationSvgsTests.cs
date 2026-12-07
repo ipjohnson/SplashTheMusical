@@ -104,6 +104,8 @@ public class AnimationSvgsTests
 		("sequence/attention", $"---\n{SequenceAttention}\n---\n{Sequence}"),
 		("flowchart/endings", $"---\n{Endings(HappyPath, TimesOut)}\n---\n{EndingsFlowchart}"),
 		("flowchart/endings-timeout", $"---\n{Endings(TimesOut, HappyPath)}\n---\n{EndingsFlowchart}"),
+		("flowchart/failure", $"---\n{Failure}\n---\n{Flowchart}"),
+		("sequence/failure", $"---\n{SequenceFailure}\n---\n{Sequence}"),
 	];
 
 	private const string EndingsFlowchart = """
@@ -136,6 +138,39 @@ public class AnimationSvgsTests
 	// The block whose first ending the SVG plays.
 	private static string Endings(string first, string second) =>
 		$"animation:\n  steps:\n    - label: A request reaches API 1\n      travel: Client -> Balancer -> API 1 \"GET /orders\"\n  endings:\n{first}\n{second}";
+
+	private const string Failure = """
+		animation:
+		  steps:
+		    - label: Check stops answering
+		      hang: Check
+		    - label: It times out
+		      fail: Check
+		    - label: Done's disk fills
+		      cascade: { route: Done -> Check -> Start, reason: disk full }
+		    - label: Start retries
+		      retry: { route: Start -> C, times: 3, backoff: true, succeeds: true }
+		    - label: C scales out and its link drops
+		      scale: { C: 3 }
+		      cut: C -> Done
+		      ghost: [e3]
+		    - label: Everything recovers
+		      recover: [Check, Done, Start]
+		      restore: C -> Done
+		      ghost: { e3: clear }
+		      scale: { C: 1 }
+		""";
+
+	private const string SequenceFailure = """
+		animation:
+		  steps:
+		    - hang: S
+		    - fail: { S: timeout }
+		      ghost: [Hello]
+		    - retry: { route: Client -> S, times: 2, succeeds: true }
+		    - recover: S
+		      ghost: { Hello: clear }
+		""";
 
 	private const string AttentionFlowchart = """
 		flowchart LR

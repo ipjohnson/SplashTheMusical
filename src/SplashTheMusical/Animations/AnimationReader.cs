@@ -17,7 +17,11 @@ internal sealed partial class AnimationReader
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
 	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks", "endings"];
-	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter", "focus", "callout", "group", "because"];
+	private static readonly string[] PropertyNames =
+	[
+		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
+		"focus", "callout", "group", "because", "cut", "ghost", "replicas",
+	];
 	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
 	private static readonly string[] BadgeKeys = ["text", "as"];
 	private static readonly string[] GroupKeys = ["label", "as"];
@@ -892,6 +896,9 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Role => kind is not AnimationElementKind.Group,
 		AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => kind is AnimationElementKind.Node or AnimationElementKind.Participant,
 		AnimationProperty.Group or AnimationProperty.Because => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant,
+		AnimationProperty.Cut => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
+		AnimationProperty.Ghost => kind is not (AnimationElementKind.Group or AnimationElementKind.Overlay),
+		AnimationProperty.Replicas => kind is AnimationElementKind.Node,
 		_ => kind is not AnimationElementKind.Overlay,
 	};
 
@@ -913,6 +920,9 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => $"{name} is drawn on a node or a participant: target one of those",
 			AnimationProperty.Group => $"{name} draws an outline around nodes, subgraphs or participants: name those",
 			AnimationProperty.Because => $"{name} draws a line between two nodes or participants: write a route of two, such as Cron -> DB",
+			AnimationProperty.Ghost => $"{name} fades nodes, participants, edges and messages: target one of those",
+			AnimationProperty.Replicas => $"{name} stacks copies of a flowchart node: target a node",
+			AnimationProperty.Cut => $"{name} breaks edges and messages: target an edge, such as A-->B",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
 		return $"{name} does not apply to {what}: {hint}";
@@ -1090,6 +1100,32 @@ internal sealed partial class AnimationReader
 				return ReadCount(node);
 			case AnimationProperty.Meter:
 				return ReadMeter(node);
+			case AnimationProperty.Cut or AnimationProperty.Ghost:
+				if (IsNone(value) || value is { Kind: MermaidValueKind.Boolean, Boolean: false })
+				{
+					return AnimationNone.Instance;
+				}
+
+				if (value is { Kind: MermaidValueKind.Boolean, Boolean: true })
+				{
+					return AnimationOn.Instance;
+				}
+
+				Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a value of {PropertyNames[(int)property]}: write true, or none");
+				return null;
+			case AnimationProperty.Replicas:
+				if (IsNone(value))
+				{
+					return AnimationNone.Instance;
+				}
+
+				if (Number(value) is { } replicas && replicas >= 1 && replicas <= MaxReplicas && replicas == Math.Floor(replicas))
+				{
+					return new AnimationNumber(replicas);
+				}
+
+				Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a number of replicas: write a whole number from 1 to {MaxReplicas}, or none");
+				return null;
 			case AnimationProperty.Focus:
 				return ReadFocus(node);
 			case AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because:
@@ -1098,6 +1134,9 @@ internal sealed partial class AnimationReader
 				return ReadDash(node);
 		}
 	}
+
+	/// <summary>The most replicas a node runs as.</summary>
+	internal const int MaxReplicas = 99;
 
 	/// <summary>The most slots a meter has.</summary>
 	internal const int MaxMeterSlots = 64;
@@ -2257,6 +2296,8 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Callout => "{ text: pool exhausted, as: fail }",
 		AnimationProperty.Group => "{ label: Payments }",
 		AnimationProperty.Because => "{ text: table locks }",
+		AnimationProperty.Cut or AnimationProperty.Ghost => "true",
+		AnimationProperty.Replicas => "3",
 		_ => "1",
 	};
 
