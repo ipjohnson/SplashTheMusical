@@ -10,8 +10,8 @@ public class MutatorTests
 	[Arguments("graph TD\n  A((😀)) -.-> B{{b}}\r")]
 	public void SplitsASourceIntoTokensThatJoinBackToIt(string source)
 	{
-		Verify(() => string.Concat(SourceTokens.Split(source).Select(t => t.Text)) == source);
-		Verify(() => string.Concat(SourceTokens.Lines(source)) == source);
+		string.Concat(SourceTokens.Split(source).Select(t => t.Text)).Should().Be(source);
+		string.Concat(SourceTokens.Lines(source)).Should().Be(source);
 	}
 
 	[Test]
@@ -20,7 +20,7 @@ public class MutatorTests
 		var tokens = SourceTokens.Split("A-->B[x]\r\n");
 
 		var joined = string.Join(",", tokens.Select(t => $"{t.Kind}:{Mutator.Escape(t.Text)}"));
-		Verify(() => joined == "Word:A,Arrow:-->,Word:B,Bracket:[,Word:x,Bracket:],Newline:\\r\\n");
+		joined.Should().Be("Word:A,Arrow:-->,Word:B,Bracket:[,Word:x,Bracket:],Newline:\\r\\n");
 	}
 
 	[Test]
@@ -31,9 +31,9 @@ public class MutatorTests
 		var first = Enumerable.Range(0, 50).Select(i => Mutator.Mutate(Source, FuzzRandom.For(7, i))).ToList();
 		var second = Enumerable.Range(0, 50).Select(i => Mutator.Mutate(Source, FuzzRandom.For(7, i))).ToList();
 
-		Verify(() => string.Join("|", first) == string.Join("|", second));
-		Verify(() => first.Distinct(StringComparer.Ordinal).Count() > 40);
-		Verify(() => first.Count(m => m != Source) > 45);
+		string.Join("|", first).Should().Be(string.Join("|", second));
+		first.Distinct(StringComparer.Ordinal).Count().Should().BeGreaterThan(40);
+		first.Count(m => m != Source).Should().BeGreaterThan(45);
 	}
 
 	[Test]
@@ -43,9 +43,9 @@ public class MutatorTests
 		{
 			var mutated = Mutator.Apply("A-->B", MutatorEdit.ChangeArrow, FuzzRandom.For(1, i));
 
-			Verify(() => mutated[0] == 'A');
-			Verify(() => mutated[^1] == 'B');
-			Verify(() => Mutator.Arrows.Contains(mutated[1..^1]));
+			mutated[0].Should().Be('A');
+			mutated[^1].Should().Be('B');
+			Mutator.Arrows.Should().Contain(mutated[1..^1]);
 		}
 	}
 
@@ -59,7 +59,7 @@ public class MutatorTests
 			var changed = mutated.StartsWith("A[x", StringComparison.Ordinal)
 				? mutated[3..]
 				: mutated[1..mutated.IndexOf('x', StringComparison.Ordinal)];
-			Verify(() => Mutator.Brackets.Contains(changed));
+			Mutator.Brackets.Should().Contain(changed);
 		}
 	}
 
@@ -68,7 +68,7 @@ public class MutatorTests
 	{
 		var mutated = Mutator.Apply("A B", MutatorEdit.ChangeArrow, FuzzRandom.For(3, 0));
 
-		Verify(() => Mutator.Arrows.Any(a => mutated.Contains(a, StringComparison.Ordinal)));
+		Mutator.Arrows.Any(a => mutated.Contains(a, StringComparison.Ordinal)).Should().BeTrue();
 	}
 
 	[Test]
@@ -85,7 +85,7 @@ public class MutatorTests
 			_ => Mutator.LineBreaks,
 		};
 
-		Verify(inserted.Any(text => RemoveOnce(mutated, text) == "A-->B"));
+		inserted.Any(text => RemoveOnce(mutated, text) == "A-->B").Should().BeTrue();
 	}
 
 	[Test]
@@ -95,9 +95,9 @@ public class MutatorTests
 		var duplicated = Mutator.Apply("A --> B", MutatorEdit.Duplicate, FuzzRandom.For(2, 0));
 		var swapped = Mutator.Apply("A --> B", MutatorEdit.Swap, FuzzRandom.For(2, 1));
 
-		Verify(() => SourceTokens.Split(deleted).Count == 4);
-		Verify(() => SourceTokens.Split(duplicated).Count >= 5);
-		Verify(() => string.Concat(swapped.Order()) == string.Concat("A --> B".Order()));
+		SourceTokens.Split(deleted).Should().HaveCount(4);
+		SourceTokens.Split(duplicated).Count.Should().BeGreaterThanOrEqualTo(5);
+		string.Concat(swapped.Order()).Should().Be(string.Concat("A --> B".Order()));
 	}
 
 	private static string RemoveOnce(string text, string part)

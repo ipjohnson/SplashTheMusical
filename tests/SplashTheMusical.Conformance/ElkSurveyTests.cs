@@ -47,12 +47,22 @@ public class ElkSurveyTests
 	{
 		var shape = ElkSurvey.Shape(ElkRecords.Parse(Graph, "inline"));
 
-		Verify(() => shape.Nodes == 6 && shape.Edges == 6 && shape.Containers == 1 && shape.Depth == 2);
-		Verify(() => shape.Ports == 1 && shape.NodeLabels == 1 && shape.LabelledEdges == 1);
-		Verify(() => shape.SelfLoops == 1 && shape.ParallelEdges == 2 && shape.ReverseEdgePairs == 0);
-		Verify(() => shape.HasCycle);
-		Verify(() => shape.Components == 3);
-		Verify(() => shape.CrossHierarchyEdges == 3 && shape.ContainerEdges == 0 && shape.NestedEdges == 1 && shape.Hyperedges == 0);
+		shape.Nodes.Should().Be(6);
+		shape.Edges.Should().Be(6);
+		shape.Containers.Should().Be(1);
+		shape.Depth.Should().Be(2);
+		shape.Ports.Should().Be(1);
+		shape.NodeLabels.Should().Be(1);
+		shape.LabelledEdges.Should().Be(1);
+		shape.SelfLoops.Should().Be(1);
+		shape.ParallelEdges.Should().Be(2);
+		shape.ReverseEdgePairs.Should().Be(0);
+		shape.HasCycle.Should().BeTrue();
+		shape.Components.Should().Be(3);
+		shape.CrossHierarchyEdges.Should().Be(3);
+		shape.ContainerEdges.Should().Be(0);
+		shape.NestedEdges.Should().Be(1);
+		shape.Hyperedges.Should().Be(0);
 	}
 
 	[Test]
@@ -62,7 +72,8 @@ public class ElkSurveyTests
 			["layout\t1", "node\troot", "node\ta\troot", "node\tb\troot", "edge\te1\troot\ta\tb", "node\tc\troot", "edge\te2\troot\tb\tc", "edge\te3\troot\ta\tc", "result"],
 			"inline"));
 
-		Verify(() => !shape.HasCycle && shape.Components == 1);
+		shape.HasCycle.Should().BeFalse();
+		shape.Components.Should().Be(1);
 	}
 
 	[Test]
@@ -73,11 +84,11 @@ public class ElkSurveyTests
 			[new ElkSurveyCase("flowchart/a", "flowchart", records), new ElkSurveyCase("flowchart/b", "flowchart", records), new ElkSurveyCase("state/c", "state", records)],
 			"12.3.0").Split('\n');
 
-		Verify(lines.Contains("| `elk.layered` | 3 | 0 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| `elk.box` | 0 | 3 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| root | `elk.direction` | `DOWN` | 3 | 3 | 2 | 1 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| Self loops | 3 | 100.0% | 3 edges | 2 | 1 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| Disconnected components | 3 | 100.0% |  | 2 | 1 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| 1 | `flowchart/a` | 6 | 6 | 1 | 2 | 3 | 1 |"), $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| `elk.layered` | 3 | 0 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| `elk.box` | 0 | 3 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| root | `elk.direction` | `DOWN` | 3 | 3 | 2 | 1 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| Self loops | 3 | 100.0% | 3 edges | 2 | 1 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| Disconnected components | 3 | 100.0% |  | 2 | 1 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| 1 | `flowchart/a` | 6 | 6 | 1 | 2 | 3 | 1 |", $"{string.Join('\n', lines)}");
 	}
 }

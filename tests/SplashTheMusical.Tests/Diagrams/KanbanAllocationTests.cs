@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Kanban;
 using SplashTheMusical.Tests.Generation;

@@ -41,8 +41,8 @@ public class TextBaselineTests
 			compared++;
 		}
 
-		Verify(() => compared >= 60);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		compared.Should().BeGreaterThanOrEqualTo(60);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -70,8 +70,8 @@ public class TextBaselineTests
 			compared++;
 		}
 
-		Verify(() => compared >= 50);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		compared.Should().BeGreaterThanOrEqualTo(50);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -79,7 +79,7 @@ public class TextBaselineTests
 	{
 		var named = Expected().Select(e => e.Name).ToHashSet();
 		var missing = Cases().Keys.Where(name => !named.Contains(name)).ToList();
-		Verify(!missing.Any(), $"{string.Join(", ", missing)}");
+		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
 	}
 
 	[Test]
@@ -88,7 +88,8 @@ public class TextBaselineTests
 		foreach (var markup in Cases().Values)
 		{
 			var svg = Render(markup);
-			Verify(!svg.Contains("baseline", StringComparison.Ordinal) && !svg.Contains(" dy=", StringComparison.Ordinal), $"{svg}");
+			svg.Should().NotContain("baseline", $"{svg}");
+			svg.Should().NotContain(" dy=", $"{svg}");
 		}
 	}
 
@@ -97,7 +98,7 @@ public class TextBaselineTests
 	{
 		var svg = Render("""<text x="0" y="50" font-size="20" dominant-baseline="middle">A</text>""", new NoXHeight());
 
-		Verify(() => Y(XElement.Parse(svg).Elements().Single()) == 55);
+		Y(XElement.Parse(svg).Elements().Single()).Should().Be(55);
 	}
 
 	[Test]
@@ -109,8 +110,8 @@ public class TextBaselineTests
 			output: output);
 		var root = XElement.Parse(svg);
 
-		Verify(() => root.Descendants().Count(e => e.Attribute("font-family") is not null) == 2);
-		Verify(root.Descendants().Where(e => e.Name.LocalName == "text").All(e => (string?)e.Attribute("font-family") == "Libre Franklin"));
+		root.Descendants().Count(e => e.Attribute("font-family") is not null).Should().Be(2);
+		root.Descendants().Where(e => e.Name.LocalName == "text").All(e => (string?)e.Attribute("font-family") == "Libre Franklin").Should().BeTrue();
 	}
 
 	[Test]
@@ -121,9 +122,9 @@ public class TextBaselineTests
 		var root = XElement.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source, options)));
 		var texts = root.Descendants().Where(e => e.Name.LocalName == "text").ToList();
 
-		Verify(() => texts.Count >= 6);
-		Verify(texts.All(e => (string?)e.Attribute("font-family") == "Roboto"));
-		Verify(() => root.Descendants().Count(e => e.Attribute("font-family") is not null) == texts.Count);
+		texts.Count.Should().BeGreaterThanOrEqualTo(6);
+		texts.All(e => (string?)e.Attribute("font-family") == "Roboto").Should().BeTrue();
+		root.Descendants().Count(e => e.Attribute("font-family") is not null).Should().Be(texts.Count);
 	}
 
 	[Test]
@@ -137,14 +138,14 @@ public class TextBaselineTests
 
 	[Test]
 	public void TheDefaultFamilyIsTheOneStmMeasuresWith() =>
-		Verify(() => SvgOutput.Attributes.FontFamily == "Liberation Sans" && SvgOutput.Stylesheet.FontFamily == "Liberation Sans");
+		(SvgOutput.Attributes.FontFamily == "Liberation Sans" && SvgOutput.Stylesheet.FontFamily == "Liberation Sans").Should().BeTrue();
 
 	[Test]
 	public void AnInnerTspanIsWrittenAsItsText()
 	{
 		var svg = Render("""<text><tspan class="outer" x="0" y="5" dy="10"><tspan class="inner">Two</tspan><tspan class="inner"> words</tspan></tspan></text>""");
 
-		Verify(() => svg == """<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text y="0" font-family="Liberation Sans"><tspan class="outer" x="0" y="15">Two words</tspan></text></svg>""");
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text y="0" font-family="Liberation Sans"><tspan class="outer" x="0" y="15">Two words</tspan></text></svg>""");
 	}
 
 	[Test]
@@ -189,7 +190,7 @@ public class TextBaselineTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == """<svg xmlns="http://www.w3.org/2000/svg"><text dominant-baseline="central" dy="1em">A</text></svg>""");
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg"><text dominant-baseline="central" dy="1em">A</text></svg>""");
 	}
 
 	// The y flutter_svg draws the element's first character at: its own y, or the y of the text or tspan before it,

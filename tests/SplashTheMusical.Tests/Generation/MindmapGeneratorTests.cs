@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Mindmap;
 
@@ -76,6 +75,6 @@ public class MindmapGeneratorTests
 			"empty", "quoted label", "bare label", "id", "no id", "icon", "class", "depth 3", "line break", "usual level",
 			"deeper level", "shallower level", "siblings going down", .. Enum.GetNames<MindmapShape>(),
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 }

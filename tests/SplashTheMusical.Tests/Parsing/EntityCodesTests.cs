@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Tests.Parsing;

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 
 namespace SplashTheMusical.Tests.Generation;
@@ -30,7 +29,7 @@ public class RoundTripPropertyTests
 			generator.Documents.Sample(d => { lock (types) { _ = types.Add(d.DiagramType); } }, iter: 1_000, threads: 1);
 		}
 
-		Mermaid.CoreModules.Select(m => m.DiagramType).Should().BeSubsetOf(types, "every diagram type with a writer has a generator in DocumentGenerators");
+		Mermaid.CoreModules.Select(m => m.DiagramType).Except(types).Should().BeEmpty("every diagram type with a writer has a generator in DocumentGenerators");
 	}
 
 	/// <summary><see cref="ResourceLimits.Default"/> without the deadline, because the tests check text and a slow runner must not fail them.</summary>

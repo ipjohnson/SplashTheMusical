@@ -24,18 +24,18 @@ public class FlowchartElkOutputTests
 		List<PathPoint> route = [new(0, 0), new(0, 20), new(10, 20), new(10, 100), new(50, 100)];
 		var (points, runs) = FlowchartElk.StraightenTerminalJogs(route);
 		SequenceAssert.Equal(points, new PathPoint(0, 0), new PathPoint(0, 100), new PathPoint(50, 100));
-		Verify(() => runs.Count == 1);
-		Verify(() => runs[0] == new FlowchartElk.StraightenedRun(new(10, 20), new(10, 100), new(0, 20), new(0, 100)));
-		Verify(() => FlowchartElk.ProjectLabelOntoStraightenedRun(new PathPoint(12, 60), runs) == new PathPoint(0, 60));
+		runs.Should().HaveCount(1);
+		runs[0].Should().Be(new FlowchartElk.StraightenedRun(new(10, 20), new(10, 100), new(0, 20), new(0, 100)));
+		FlowchartElk.ProjectLabelOntoStraightenedRun(new PathPoint(12, 60), runs).Should().Be(new PathPoint(0, 60));
 	}
 
 	[Test]
 	public void AStepFarFromTheNodeOrARunThatReachesTheOtherEndStays()
 	{
 		List<PathPoint> far = [new(0, 0), new(0, 40), new(10, 40), new(10, 100), new(50, 100)];
-		Verify(ReferenceEquals(FlowchartElk.StraightenTerminalJogs(far).Points, far));
+		ReferenceEquals(FlowchartElk.StraightenTerminalJogs(far).Points, far).Should().BeTrue();
 		List<PathPoint> toTheEnd = [new(0, 0), new(0, 20), new(10, 20), new(10, 100), new(10, 140)];
-		Verify(ReferenceEquals(FlowchartElk.StraightenTerminalJogs(toTheEnd).Points, toTheEnd));
+		ReferenceEquals(FlowchartElk.StraightenTerminalJogs(toTheEnd).Points, toTheEnd).Should().BeTrue();
 	}
 
 	[Test]
@@ -46,12 +46,12 @@ public class FlowchartElkOutputTests
 		var other = Edge("C", "D");
 		other.Points = [new(-10, 60), new(5, 60)];
 		var changed = FlowchartElk.StraightenEdgeTerminals([stepped, other]);
-		Verify(!changed.Any());
-		Verify(() => stepped.Points.Count == 5);
+		changed.Should().BeEmpty();
+		stepped.Points.Should().HaveCount(5);
 
 		other.Points = [new(-10, 60), new(-5, 60)];
-		Verify(() => FlowchartElk.StraightenEdgeTerminals([stepped, other]).Count == 1);
-		Verify(() => stepped.Points.Count == 3);
+		FlowchartElk.StraightenEdgeTerminals([stepped, other]).Should().HaveCount(1);
+		stepped.Points.Should().HaveCount(3);
 	}
 
 	[Test]
@@ -60,7 +60,7 @@ public class FlowchartElkOutputTests
 		var bounds = new FlowchartElk.Bounds(0, 70, 40, 40);
 		List<PathPoint> points = [new(0, 0), new(0, 50), new(3, 53)];
 		SequenceAssert.Equal(FlowchartElk.EnsureEndMarkerSegmentLength(points, bounds, 4), new PathPoint(0, 0), new PathPoint(3, 53));
-		Verify(ReferenceEquals(FlowchartElk.EnsureEndMarkerSegmentLength(points, bounds, 0), points));
+		ReferenceEquals(FlowchartElk.EnsureEndMarkerSegmentLength(points, bounds, 0), points).Should().BeTrue();
 		var start = new FlowchartElk.Bounds(0, -20, 40, 40);
 		List<PathPoint> fromStart = [new(3, -3), new(0, 0), new(0, 50)];
 		SequenceAssert.Equal(FlowchartElk.EnsureStartMarkerSegmentLength(fromStart, start, 4), new PathPoint(3, -3), new PathPoint(0, 50));
@@ -72,12 +72,14 @@ public class FlowchartElkOutputTests
 		var ab = Edge("A", "B", "x", 100, 50, 20, 10);
 		var ba = Edge("B", "A", "y", 110, 52, 20, 10);
 		FlowchartElk.SeparateOppositeEdgeLabels([ab, ba]);
-		Verify(() => ab.X == 93 && ba.X == 117);
+		ab.X.Should().Be(93);
+		ba.X.Should().Be(117);
 
 		var high = Edge("C", "D", "x", 100, 50, 20, 10);
 		var low = Edge("D", "C", "y", 110, 80, 20, 10);
 		FlowchartElk.SeparateOppositeEdgeLabels([high, low]);
-		Verify(() => high.X == 100 && low.X == 110);
+		high.X.Should().Be(100);
+		low.X.Should().Be(110);
 	}
 
 	[Test]
@@ -88,10 +90,10 @@ public class FlowchartElkOutputTests
 		edge.TerminalLabelSizes = [("endRight", (8, 8))];
 		edge.TerminalLabelCenters = new(StringComparer.Ordinal) { ["endRight"] = new PathPoint(10, 90) };
 		FlowchartElk.PutTerminalLabelsOnTheirSide([edge], []);
-		Verify(() => edge.TerminalLabelCenters["endRight"] == new PathPoint(-10, 90));
+		edge.TerminalLabelCenters["endRight"].Should().Be(new PathPoint(-10, 90));
 
 		FlowchartElk.FollowMovedEndpoints(edge, new PathPoint(0, 0), new PathPoint(0, 95));
-		Verify(() => edge.TerminalLabelCenters["endRight"] == new PathPoint(-10, 95));
+		edge.TerminalLabelCenters["endRight"].Should().Be(new PathPoint(-10, 95));
 	}
 
 	[Test]
@@ -104,7 +106,8 @@ public class FlowchartElkOutputTests
 		edge.TerminalLabelCenters = new(StringComparer.Ordinal) { ["startLeft"] = new PathPoint(25, 50) };
 		FlowchartElk.SlideTerminalLabelsOffFrames([edge], [group]);
 		var moved = edge.TerminalLabelCenters["startLeft"];
-		Verify(() => moved.X == 25 && Math.Abs(moved.Y - 50) > 3 + 2);
+		moved.X.Should().Be(25);
+		Math.Abs(moved.Y - 50).Should().BeGreaterThan(3 + 2);
 	}
 
 	[Test]
@@ -151,9 +154,11 @@ public class FlowchartElkOutputTests
 
 		var y = ay + (ah / 2);
 		var drawn = layout.Root.Edges.Single();
-		Verify(() => drawn.PathData == string.Create(CultureInfo.InvariantCulture, $"M{ax + aw},{y}L{bx - 4},{y}"));
-		Verify(() => drawn.LabelX == ax + aw + 40 + (drawn.Label!.Width / 2) && drawn.LabelY == y);
+		drawn.PathData.Should().Be(string.Create(CultureInfo.InvariantCulture, $"M{ax + aw},{y}L{bx - 4},{y}"));
+		drawn.LabelX.Should().Be(ax + aw + 40 + (drawn.Label!.Width / 2));
+		drawn.LabelY.Should().Be(y);
 		var nodeA = layout.Root.Nodes.Single(node => node.Id == "A");
-		Verify(() => nodeA.X == ax + (aw / 2) && nodeA.Y == y);
+		nodeA.X.Should().Be(ax + (aw / 2));
+		nodeA.Y.Should().Be(y);
 	}
 }

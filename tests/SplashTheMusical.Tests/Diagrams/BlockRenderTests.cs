@@ -46,8 +46,10 @@ public class BlockRenderTests
 		Near(boxes, "node db", 303.821, -148.358, 40.716, 40.716);
 		Near(boxes, "edge C --> D", 374.303, 20, 129.978, 77.943);
 		Near(boxes, "edge ID --> D", 324.18, 28, 0, 68);
-		Verify(() => Math.Abs(viewBox.X + 5) <= 0.01 && Math.Abs(viewBox.Y + 153.358) <= 0.01);
-		Verify(() => Math.Abs(viewBox.Width - 658.359) <= 0.01 && Math.Abs(viewBox.Height - 314.358) <= 0.01);
+		Math.Abs(viewBox.X + 5).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Y + 153.358).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Width - 658.359).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Height - 314.358).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -78,7 +80,8 @@ public class BlockRenderTests
 		Near(boxes, "node B", 152.016, -20, 42.672, 40);
 		Near(boxes, "edge A --> B", 42.672, 0, 105.344, 0);
 		Near(boxes, "edge-label A --> B", 92.008, -12, 10.672, 24);
-		Verify(() => Math.Abs(viewBox.Width - 204.688) <= 0.01 && Math.Abs(viewBox.Height - 50) <= 0.01);
+		Math.Abs(viewBox.Width - 204.688).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Height - 50).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -90,8 +93,9 @@ public class BlockRenderTests
 			  columns 3
 			  a b c:2 d
 			""").Root.Nodes.ToDictionary(node => node.Id);
-		Verify(() => nodes["c"].Y == nodes["a"].Y);
-		Verify(() => nodes["d"].Y > nodes["a"].Y && nodes["d"].X == nodes["a"].X);
+		nodes["c"].Y.Should().Be(nodes["a"].Y);
+		nodes["d"].Y.Should().BeGreaterThan(nodes["a"].Y);
+		nodes["d"].X.Should().Be(nodes["a"].X);
 	}
 
 	[Test]
@@ -106,8 +110,10 @@ public class BlockRenderTests
 			  end
 			""").Root.Nodes;
 		var children = nodes.Where(node => node.Id is "a" or "b" or "c").ToList();
-		Verify(() => children.Count == 3 && children.All(node => node.Y == children[0].Y));
-		Verify(() => children[0].X < children[1].X && children[1].X < children[2].X);
+		children.Should().HaveCount(3);
+		children.All(node => node.Y == children[0].Y).Should().BeTrue();
+		children[0].X.Should().BeLessThan(children[1].X);
+		children[1].X.Should().BeLessThan(children[2].X);
 	}
 
 	[Test]
@@ -118,7 +124,7 @@ public class BlockRenderTests
 			  columns 0
 			  a b
 			"""));
-		Verify(() => thrown.Diagnostics[0].Message == "Columns must be an integer !== 0.");
+		thrown.Diagnostics[0].Message.Should().Be("Columns must be an integer !== 0.");
 	}
 
 	[Test]
@@ -128,18 +134,19 @@ public class BlockRenderTests
 			string.Join(' ', BlockShapes.ArrowPoints(directions, 10, 20, 8, null).Select(point => $"{point.X},{point.Y}"));
 
 		// x is right and left, y is up and down, and the order the directions come in does not matter.
-		Verify(() => Key("x") == Key("left", "right"));
-		Verify(() => Key("y") == Key("down", "up"));
-		Verify(() => Key("x", "y") == Key("right", "left", "up", "down"));
-		Verify(() => BlockShapes.ArrowPoints(["right", "left", "up", "down"], 10, 20, 8, null).Length == 16);
+		Key("x").Should().Be(Key("left", "right"));
+		Key("y").Should().Be(Key("down", "up"));
+		Key("x", "y").Should().Be(Key("right", "left", "up", "down"));
+		BlockShapes.ArrowPoints(["right", "left", "up", "down"], 10, 20, 8, null).Should().HaveCount(16);
 
 		// The lexer leaves the space of "( right)" in the direction, which getArrowPoints does not know.
-		Verify(() => Key(" right") == "0,0");
-		Verify(() => Key() == "0,0");
+		Key(" right").Should().Be("0,0");
+		Key().Should().Be("0,0");
 
 		// The natural width is the label and two arrowheads of half the height, which is the label and the padding.
 		var down = BlockShapes.ArrowPoints(["down"], 10, 20, 8, null);
-		Verify(() => down.Max(point => point.X) == 10 + 36 + 8 && down.Min(point => point.Y) == -36 + 4);
+		down.Max(point => point.X).Should().Be(10 + 36 + 8);
+		down.Min(point => point.Y).Should().Be(-36 + 4);
 	}
 
 	[Test]
@@ -155,9 +162,9 @@ public class BlockRenderTests
 		var polygon = nodes["arrow"].Geometry!.Elements.Single();
 		var row = nodes["c"].X + (nodes["c"].Geometry!.Width / 2) - (nodes["a"].X - (nodes["a"].Geometry!.Width / 2));
 		var right = polygon.Points!.Max(point => point.X);
-		Verify(() => polygon.Kind == ShapeElementKind.Polygon);
-		Verify(() => Math.Abs(right - row) <= 0.01, $"the arrow ends at {right} and the row is {row} wide");
-		Verify(() => Math.Abs(polygon.Translate!.Value.X + (row / 2)) <= 0.01);
+		polygon.Kind.Should().Be(ShapeElementKind.Polygon);
+		Math.Abs(right - row).Should().BeLessThanOrEqualTo(0.01, $"the arrow ends at {right} and the row is {row} wide");
+		Math.Abs(polygon.Translate!.Value.X + (row / 2)).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -171,10 +178,10 @@ public class BlockRenderTests
 			""");
 		var group = layout.Root.Nodes.Single(node => node.Id == "group");
 		var rect = group.Geometry!.Elements.Single();
-		Verify(() => rect.Class == "basic cluster composite label-container");
-		Verify(() => group.Classes == "node default flowchart-label default flowchart-label");
+		rect.Class.Should().Be("basic cluster composite label-container");
+		group.Classes.Should().Be("node default flowchart-label default flowchart-label");
 		var a = layout.Root.Nodes.Single(node => node.Id == "a");
-		Verify(() => Math.Abs(rect.Width - ((2 * (a.Geometry!.Width + 8)) + 8)) <= 0.01);
+		Math.Abs(rect.Width - ((2 * (a.Geometry!.Width + 8)) + 8)).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -191,8 +198,8 @@ public class BlockRenderTests
 			  A space:2 B
 			  A-- "X" -->B
 			""");
-		Verify(() => Math.Abs(layout.Height.GetValueOrDefault() - 51) <= 0.01);
-		Verify(() => Layout("block\n  A\n").Height is null);
+		Math.Abs(layout.Height.GetValueOrDefault() - 51).Should().BeLessThanOrEqualTo(0.01);
+		Layout("block\n  A\n").Height.Should().NotHaveValue();
 	}
 
 	[Test]
@@ -211,10 +218,10 @@ public class BlockRenderTests
 			    b
 			  end
 			"""));
-		Verify(() => svg.Contains("data-id=\"one\" data-look=\"classic\" data-color-id=\"color-0\"", StringComparison.Ordinal));
-		Verify(() => svg.Contains("data-id=\"two\" data-look=\"classic\" data-color-id=\"color-1\"", StringComparison.Ordinal));
-		Verify(() => !svg.Contains("data-id=\"a\" data-look=\"classic\" data-color-id", StringComparison.Ordinal));
-		Verify(() => svg.Contains("[data-look=\"classic\"][data-color-id=\"color-0\"].node rect.composite{", StringComparison.Ordinal));
+		svg.Should().Contain("data-id=\"one\" data-look=\"classic\" data-color-id=\"color-0\"");
+		svg.Should().Contain("data-id=\"two\" data-look=\"classic\" data-color-id=\"color-1\"");
+		svg.Should().NotContain("data-id=\"a\" data-look=\"classic\" data-color-id");
+		svg.Should().Contain("[data-look=\"classic\"][data-color-id=\"color-0\"].node rect.composite{");
 	}
 
 	[Test]
@@ -246,13 +253,14 @@ public class BlockRenderTests
 			".hot&gt;*{",
 		})
 		{
-			Verify(() => svg.Contains(part, StringComparison.Ordinal), $"the SVG has no {part}");
+			svg.Should().Contain(part, $"the SVG has no {part}");
 		}
 
-		Verify(() => svg.Contains(">to b<", StringComparison.Ordinal));
+		svg.Should().Contain(">to b<");
 		var lastNode = svg.IndexOf("id=\"mermaid-d\"", StringComparison.Ordinal);
 		var firstEdge = svg.IndexOf("data-edge=\"true\"", StringComparison.Ordinal);
-		Verify(() => lastNode > 0 && firstEdge > lastNode, $"the first edge is at {firstEdge} and the last block at {lastNode}");
+		lastNode.Should().BeGreaterThan(0, $"the first edge is at {firstEdge} and the last block at {lastNode}");
+		firstEdge.Should().BeGreaterThan(lastNode, $"the first edge is at {firstEdge} and the last block at {lastNode}");
 	}
 
 	private static Dictionary<string, FlowchartBox> Boxes(string source, out SvgViewBox viewBox)
@@ -264,9 +272,11 @@ public class BlockRenderTests
 
 	private static void Near(Dictionary<string, FlowchartBox> boxes, string name, double x, double y, double width, double height)
 	{
-		Verify(boxes.TryGetValue(name, out var box), $"no box {name} in {string.Join(", ", boxes.Keys)}");
-		Verify(() => Math.Abs(box.X - x) <= 0.01 && Math.Abs(box.Y - y) <= 0.01, $"{name} at {box.X}, {box.Y}");
-		Verify(() => Math.Abs(box.Width - width) <= 0.01 && Math.Abs(box.Height - height) <= 0.01, $"{name} is {box.Width} by {box.Height}");
+		boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
+		Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+		Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+		Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
+		Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
 	}
 
 	private static BlockLayout Layout(string source)

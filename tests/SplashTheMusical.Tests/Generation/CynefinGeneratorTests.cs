@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Cynefin;
 
@@ -72,7 +71,7 @@ public class CynefinGeneratorTests
 			"second block of a domain", "no transitions", "transitions", "no label", "empty label", "label", "self loop",
 			"escaped label",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static string Label(string label) => label.AsSpan().IndexOfAny("\"\\\n") >= 0 ? "escaped label" : "plain label";

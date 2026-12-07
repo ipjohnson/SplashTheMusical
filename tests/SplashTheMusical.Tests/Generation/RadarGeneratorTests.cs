@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Radar;
 
@@ -86,7 +85,7 @@ public class RadarGeneratorTests
 			"showLegend", "ticks", "max", "min", "graticule", "no label", "empty label", "label", "escaped label", "entries by position",
 			"entries by axis", "extra entries", "entries out of order", "zero", "exponent", "decimal", "whole",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void AddOption<T>(List<string> parts, string name, T? value)

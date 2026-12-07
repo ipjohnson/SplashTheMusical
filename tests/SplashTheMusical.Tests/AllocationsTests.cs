@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using AwesomeAssertions;
 
 namespace SplashTheMusical.Tests;
 
@@ -18,21 +17,20 @@ public class AllocationsTests
 
 	[Test]
 	public void PassesWhenTheCallAllocatesExactlyTheBytes() =>
-		FluentActions.Invoking(() => Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = OneObject())).Should().NotThrow();
+		Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = OneObject());
 
 	[Test]
 	public void FailsWhenTheCallAllocatesOneMoreObject() =>
-		FluentActions.Invoking(() => Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = TwoObjects()))
-			.Should().Throw<AllocationException>()
-			.WithMessage($"Expected the call to allocate {ObjectBytes} bytes, but it allocated {2 * ObjectBytes}.");
+		Throws<AllocationException>(() => Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = TwoObjects()))
+			.Message.Should().Be($"Expected the call to allocate {ObjectBytes} bytes, but it allocated {2 * ObjectBytes}.");
 
 	[Test]
 	public void MeasuresTheSameBytesAfterACollectionForACallThatKeepsNothingWeakly()
 	{
 		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => Sink = OneObject());
 
-		Verify(() => steady == ObjectBytes);
-		Verify(() => afterCollection == ObjectBytes);
+		steady.Should().Be(ObjectBytes);
+		afterCollection.Should().Be(ObjectBytes);
 	}
 
 	[Test]
@@ -42,8 +40,8 @@ public class AllocationsTests
 
 		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => GC.KeepAlive(cache.Get()));
 
-		Verify(() => steady == 0);
-		Verify(() => afterCollection > 1000);
+		steady.Should().Be(0);
+		afterCollection.Should().BeGreaterThan(1000);
 	}
 
 	// A weak reference's target can outlive a gen0 collection: one that another test's thread starts while a call holds

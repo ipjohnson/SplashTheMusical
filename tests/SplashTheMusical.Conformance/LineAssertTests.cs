@@ -12,9 +12,9 @@ public class LineAssertTests
 	{
 		var failure = Throws<VerifyException>(() => LineAssert.Equal(["node\tA", "edge\tA\tB", "node\tC"], "node\tA", "edge\tA\tC", "node\tD"));
 
-		Verify(failure.Message.Contains("line 2 of 3 expected, 3 actual, differs", StringComparison.Ordinal), $"{failure.Message}");
-		Verify(failure.Message.Contains("expected: \"edge\tA\tC\"", StringComparison.Ordinal), $"{failure.Message}");
-		Verify(failure.Message.Contains("actual:   \"edge\tA\tB\"", StringComparison.Ordinal), $"{failure.Message}");
+		failure.Message.Should().Contain("line 2 of 3 expected, 3 actual, differs", $"{failure.Message}");
+		failure.Message.Should().Contain("expected: \"edge\tA\tC\"", $"{failure.Message}");
+		failure.Message.Should().Contain("actual:   \"edge\tA\tB\"", $"{failure.Message}");
 	}
 
 	[Test]
@@ -22,7 +22,7 @@ public class LineAssertTests
 	{
 		var failure = Throws<VerifyException>(() => LineAssert.Equal(["a"], ["a", "b"], "the reason"));
 
-		Verify(failure.Message.Contains("the reason\n    line 2 of 2 expected, 1 actual, differs", StringComparison.Ordinal), $"{failure.Message}");
-		Verify(failure.Message.Contains("actual:   (none)", StringComparison.Ordinal), $"{failure.Message}");
+		failure.Message.Should().Contain("the reason\n    line 2 of 2 expected, 1 actual, differs", $"{failure.Message}");
+		failure.Message.Should().Contain("actual:   (none)", $"{failure.Message}");
 	}
 }

@@ -6,14 +6,14 @@ public class CorpusTests
 	public void EveryCaseHasOracleOutputOfItsCurrentText()
 	{
 		var corpusProblems = CorpusCheck.Problems(CorpusCheck.CorpusRoot, CorpusCheck.PinnedMermaid());
-		Verify(corpusProblems.Count == 0, $"{string.Join('\n', corpusProblems)}");
+		corpusProblems.Should().BeEmpty($"{string.Join('\n', corpusProblems)}");
 	}
 
 	[Test]
 	public void TheCorpusHoldsEveryCaseOfMermaider()
 	{
 		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Count;
-		Verify(() => cases >= 4364);
+		cases.Should().BeGreaterThanOrEqualTo(4364);
 	}
 
 	[Test]
@@ -26,16 +26,16 @@ public class CorpusTests
 			var refused = Copy(corpus, "pie/parser-pie-010");
 			var untouched = Copy(corpus, "flowchart/docs-flowchart-001");
 			var corpusProblems = CorpusCheck.Problems(corpus, CorpusCheck.PinnedMermaid());
-			Verify(corpusProblems.Count == 0, $"{string.Join('\n', corpusProblems)}");
+			corpusProblems.Should().BeEmpty($"{string.Join('\n', corpusProblems)}");
 
 			File.AppendAllText(Path.Combine(corpus, accepted + ".mmd"), "\n%% edited\n");
 			File.Delete(Path.Combine(corpus, refused + ".facts.txt"));
 			File.Delete(Path.Combine(corpus, untouched + ".mmd"));
 
 			var problems = CorpusCheck.Problems(corpus, CorpusCheck.PinnedMermaid());
-			Verify(() => problems.Count() == 6);
-			Verify(() => problems[0].StartsWith(accepted + ".facts.txt: source ", StringComparison.Ordinal));
-			Verify(() => problems[1].StartsWith(accepted + ".boxes.txt: source ", StringComparison.Ordinal));
+			problems.Count().Should().Be(6);
+			problems[0].Should().StartWith(accepted + ".facts.txt: source ");
+			problems[1].Should().StartWith(accepted + ".boxes.txt: source ");
 			LineAssert.Equal(
 				problems.Skip(2),
 				refused + ": no facts file",

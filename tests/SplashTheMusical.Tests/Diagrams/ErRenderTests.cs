@@ -61,17 +61,17 @@ public class ErRenderTests
 			      string author FK
 			    }
 			""").DagreInputs;
-		Verify(() => inputs.Count == 1);
+		inputs.Should().HaveCount(1);
 		var nodes = inputs[0].Nodes.ToDictionary(node => node.Id);
 		var book = nodes["entity-BOOK-1"];
 		var author = nodes["entity-AUTHOR_WITH_LONG_ENTITY_NAME-0"];
 
-		Verify(() => Math.Abs(book.Width - 312.453125) <= 0.01);
-		Verify(() => Math.Abs(book.Height - 173.75) <= 0.01);
+		Math.Abs(book.Width - 312.453125).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(book.Height - 173.75).Should().BeLessThanOrEqualTo(0.01);
 
 		// The underscores between letters are text, so they count in the name's width.
-		Verify(() => Math.Abs(author.Width - 305.9375) <= 0.01);
-		Verify(() => Math.Abs(author.Height - 69.5) <= 0.01);
+		Math.Abs(author.Width - 305.9375).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(author.Height - 69.5).Should().BeLessThanOrEqualTo(0.01);
 
 		SequenceAssert.Equal(inputs[0].Edges.Select(edge => (edge.V, edge.W)), ("entity-AUTHOR_WITH_LONG_ENTITY_NAME-0", "entity-BOOK-1"));
 	}
@@ -90,8 +90,8 @@ public class ErRenderTests
 			""").DagreInputs;
 		var customer = inputs[0].Nodes.Single();
 
-		Verify(() => Math.Abs(customer.Width - 129.859375) <= 0.01);
-		Verify(() => Math.Abs(customer.Height - 119.25) <= 0.01);
+		Math.Abs(customer.Width - 129.859375).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(customer.Height - 119.25).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -107,10 +107,10 @@ public class ErRenderTests
 			""").DagreInputs;
 		var nodes = inputs[0].Nodes.ToDictionary(node => node.Id);
 
-		Verify(() => Math.Abs(nodes["entity-ORDER-0"].Width - 100) <= 0.01);
-		Verify(() => Math.Abs(nodes["entity-PERSON-1"].Width - 99.125) <= 0.01);
-		Verify(() => Math.Abs(nodes["entity-DELIVERY-ADDRESS-2"].Width - 160) <= 0.01);
-		Verify(() => Math.Abs(nodes["entity-DELIVERY-ADDRESS-2"].Height - 102) <= 0.01);
+		Math.Abs(nodes["entity-ORDER-0"].Width - 100).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(nodes["entity-PERSON-1"].Width - 99.125).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(nodes["entity-DELIVERY-ADDRESS-2"].Width - 160).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(nodes["entity-DELIVERY-ADDRESS-2"].Height - 102).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -129,8 +129,8 @@ public class ErRenderTests
 			""").DagreInputs;
 		var edge = inputs[0].Edges.Single();
 
-		Verify(() => Math.Abs(edge.Width - 40.46875) <= 0.01);
-		Verify(() => Math.Abs(edge.Height - 21) <= 0.01);
+		Math.Abs(edge.Width - 40.46875).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(edge.Height - 21).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -148,9 +148,9 @@ public class ErRenderTests
 	{
 		var nodes = Layout("erDiagram\n  A\n").DagreInputs.Single().Nodes;
 
-		Verify(() => nodes.Count == 1);
-		Verify(() => nodes[0].Width == 100);
-		Verify(() => nodes[0].Height == 81);
+		nodes.Should().HaveCount(1);
+		nodes[0].Width.Should().Be(100);
+		nodes[0].Height.Should().Be(81);
 	}
 
 	[Test]
@@ -159,7 +159,7 @@ public class ErRenderTests
 		var car = Node(Layout(Drivers), "entity-CAR-0");
 		var elements = car.Geometry!.Elements;
 
-		Verify(() => elements[0].Class == "outer-path");
+		elements[0].Class.Should().Be("outer-path");
 		SequenceAssert.Equal(
 			elements.Where(element => element.Class?.StartsWith("row-rect", StringComparison.Ordinal) == true).Select(element => element.Class),
 			"row-rect-odd",
@@ -168,7 +168,7 @@ public class ErRenderTests
 			"row-rect-even");
 
 		// The name, then a type, a name, keys and a comment for each attribute.
-		Verify(() => car.Labels!.Count == 1 + (4 * 4));
+		car.Labels!.Should().HaveCount(1 + (4 * 4));
 	}
 
 	[Test]
@@ -177,9 +177,9 @@ public class ErRenderTests
 		var layout = Layout(Drivers);
 
 		// Each box has the name's line twice and the type's column. CAR adds keys, PERSON keys and comments.
-		Verify(() => Dividers(Node(layout, "entity-CAR-0")) == 4);
-		Verify(() => Dividers(Node(layout, "entity-PERSON-2")) == 5);
-		Verify(() => Dividers(Node(Layout("erDiagram\n  A {\n    int id\n  }\n"), "entity-A-0")) == 3);
+		Dividers(Node(layout, "entity-CAR-0")).Should().Be(4);
+		Dividers(Node(layout, "entity-PERSON-2")).Should().Be(5);
+		Dividers(Node(Layout("erDiagram\n  A {\n    int id\n  }\n"), "entity-A-0")).Should().Be(3);
 	}
 
 	[Test]
@@ -189,9 +189,9 @@ public class ErRenderTests
 		var graph = layout.DagreInputs.Single();
 
 		// The entity and the two points of its loop, joined by three edges that the renderer merges.
-		Verify(() => graph.Nodes.Count == 3);
-		Verify(() => graph.Edges.Count == 3);
-		Verify(() => layout.Root.Edges.Count == 1);
+		graph.Nodes.Should().HaveCount(3);
+		graph.Edges.Should().HaveCount(3);
+		layout.Root.Edges.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -201,10 +201,10 @@ public class ErRenderTests
 
 		foreach (var name in new[] { "node entity-CAR-0", "node entity-PERSON-2", "node entity-NAMED-DRIVER-1", "node entity-MANUFACTURER-3" })
 		{
-			Verify(() => boxes.Contains(name), $"{name} has no box in {string.Join(", ", boxes)}");
+			boxes.Should().Contain(name, $"{name} has no box in {string.Join(", ", boxes)}");
 		}
 
-		Verify(() => boxes.Count(box => box.StartsWith("edge ", StringComparison.Ordinal)) == 3);
+		boxes.Count(box => box.StartsWith("edge ", StringComparison.Ordinal)).Should().Be(3);
 	}
 
 	[Test]
@@ -243,12 +243,12 @@ public class ErRenderTests
 			"class=\"erDiagramTitleText\"",
 		})
 		{
-			Verify(() => svg.Contains(part, StringComparison.Ordinal), $"the SVG has no {part}");
+			svg.Should().Contain(part, $"the SVG has no {part}");
 		}
 
 		foreach (var text in new[] { "CAR", "DRIVER", "string", "reg", "PK", "plate", "make", "allows", "rents", "tows", "Fleet" })
 		{
-			Verify(() => svg.Contains(">" + text + "<", StringComparison.Ordinal), $"the SVG has no text {text}");
+			svg.Should().Contain(">" + text + "<", $"the SVG has no text {text}");
 		}
 	}
 
@@ -272,7 +272,7 @@ public class ErRenderTests
 		if (refused)
 		{
 			var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source));
-			Verify(() => thrown.Message.Contains("svg element not in render tree", StringComparison.Ordinal));
+			thrown.Message.Should().Contain("svg element not in render tree");
 		}
 		else
 		{

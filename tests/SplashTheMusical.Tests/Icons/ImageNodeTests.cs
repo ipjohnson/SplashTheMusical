@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Tests.Rendering;
 
 namespace SplashTheMusical.Tests.Icons;
@@ -44,8 +43,8 @@ public class ImageNodeTests
 		// SvgDocuments.Checked cannot pass here. This is the one place STM's output goes beyond SvgSanitizer: the
 		// sanitizer keeps only data: hrefs, because it cannot know the host trusts a remote URL, and a host that sets
 		// AllowRemoteImages has said it does. The image's href must be the only thing the sanitizer removes.
-		SvgSanitizer.SanitizeRendererOutput(svg).Violations.Should().Equal(new SvgViolation("attribute", "href", "image"));
-		SvgSanitizer.SanitizeRendererOutput(other).Violations.Should().Equal(new SvgViolation("attribute", "href", "image"));
+		SvgSanitizer.SanitizeRendererOutput(svg).Violations.Should().Equal([new SvgViolation("attribute", "href", "image")]);
+		SvgSanitizer.SanitizeRendererOutput(other).Violations.Should().Equal([new SvgViolation("attribute", "href", "image")]);
 	}
 
 	[Test]

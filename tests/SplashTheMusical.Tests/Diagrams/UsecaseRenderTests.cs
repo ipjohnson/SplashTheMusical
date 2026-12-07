@@ -65,16 +65,20 @@ public class UsecaseRenderTests
 		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
 		void Near(string name, double x, double y, double width, double height)
 		{
-			Verify(boxes.TryGetValue(name, out var box), $"no box {name} in {string.Join(", ", boxes.Keys)}");
-			Verify(() => Math.Abs(box.X - x) <= 0.01 && Math.Abs(box.Y - y) <= 0.01, $"{name} at {box.X}, {box.Y}");
-			Verify(() => Math.Abs(box.Width - width) <= 0.01 && Math.Abs(box.Height - height) <= 0.01, $"{name} is {box.Width} by {box.Height}");
+			boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
+			Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+			Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+			Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
+			Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
 		}
 
 		Near("node Customer", 12, 28.5, 80.688, 121);
 		Near("node Checkout", 166.688, 60, 160, 58);
 		Near("edge Customer --> Checkout", 92.688, 89, 70, 0);
 		var viewBox = layout.ViewBox!.Value;
-		Verify(() => Math.Abs(viewBox.X + 8) <= 0.01 && Math.Abs(viewBox.Width - 378.688) <= 0.01 && Math.Abs(viewBox.Height - 177.5) <= 0.01);
+		Math.Abs(viewBox.X + 8).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Width - 378.688).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Height - 177.5).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -85,7 +89,8 @@ public class UsecaseRenderTests
 		void Size(string id, double width, double height)
 		{
 			var node = graph.Nodes[id];
-			Verify(() => Math.Abs(node.Width!.Value - width) <= 0.01 && Math.Abs(node.Height!.Value - height) <= 0.01, $"{id} is {node.Width} by {node.Height}");
+			Math.Abs(node.Width!.Value - width).Should().BeLessThanOrEqualTo(0.01, $"{id} is {node.Width} by {node.Height}");
+			Math.Abs(node.Height!.Value - height).Should().BeLessThanOrEqualTo(0.01, $"{id} is {node.Width} by {node.Height}");
 		}
 
 		Size("Customer", 80.6875, 121);
@@ -95,10 +100,12 @@ public class UsecaseRenderTests
 		Size("Browse", 160, 58);
 		Size("Checkout", 160, 76);
 		Size("Review", 152, 42);
-		Verify(() => graph.Nodes["Checkout"].LayoutOptions!["elk.portAlignment.default"] == "CENTER");
-		Verify(() => graph.Nodes["Review"].LayoutOptions is null || !graph.Nodes["Review"].LayoutOptions!.ContainsKey("elk.portAlignment.default"));
+		graph.Nodes["Checkout"].LayoutOptions!["elk.portAlignment.default"].Should().Be("CENTER");
+		(graph.Nodes["Review"].LayoutOptions is null || !graph.Nodes["Review"].LayoutOptions!.ContainsKey("elk.portAlignment.default")).Should().BeTrue();
 		var include = graph.Edges.Single(edge => edge.Id == "pays").Labels[0];
-		Verify(() => include.Text == "«include»" && Math.Abs(include.Width - 46.8125) <= 0.01 && include.Height == 15);
+		include.Text.Should().Be("«include»");
+		Math.Abs(include.Width - 46.8125).Should().BeLessThanOrEqualTo(0.01);
+		include.Height.Should().Be(15);
 	}
 
 	[Test]
@@ -107,23 +114,25 @@ public class UsecaseRenderTests
 		var staff = Node(Layout(Shapes), "Staff");
 		var geometry = staff.Geometry!;
 		var glyph = geometry.Elements.Single(element => element.Kind == ShapeElementKind.Group);
-		Verify(() => glyph.Class == "usecase-actor-glyph usecase-actor-hollow");
-		Verify(() => glyph.Children!.Count == 3 && glyph.Children.Last().Class == "usecase-business-marker usecase-actor-business-marker");
+		glyph.Class.Should().Be("usecase-actor-glyph usecase-actor-hollow");
+		NotNull(glyph.Children).Should().HaveCount(3);
+		glyph.Children.Last().Class.Should().Be("usecase-business-marker usecase-actor-business-marker");
 		var texts = staff.Labels!.Select(label => string.Concat(label.Box.Lines.SelectMany(line => line).Select(run => run.Text))).ToList();
 		SequenceAssert.Equal(texts, "«Employee»", "Order staff");
-		Verify(() => staff.Labels!.All(label => label.Box.FontSize == 14));
+		staff.Labels!.All(label => label.Box.FontSize == 14).Should().BeTrue();
 	}
 
 	[Test]
 	public void APackageBoundaryHoldsItsTitleInATab()
 	{
 		var boundary = Layout(Shapes).Root.Clusters.Single(cluster => cluster.Id == "ordering");
-		Verify(() => boundary.Shape == "usecaseSystemBoundary");
-		Verify(boundary.BoundaryTab is { } tab && boundary.BoundaryBody is { } body, "the boundary has a tab and a body");
+		boundary.Shape.Should().Be("usecaseSystemBoundary");
+		(boundary.BoundaryTab is { } tab && boundary.BoundaryBody is { } body).Should().BeTrue("the boundary has a tab and a body");
 		var (tabRect, bodyRect) = (boundary.BoundaryTab!.Value, boundary.BoundaryBody!.Value);
-		Verify(() => Math.Abs(tabRect.Height - (boundary.Label.Height + 10)) <= 0.01);
-		Verify(() => Math.Abs(bodyRect.Y - (tabRect.Y + tabRect.Height)) <= 0.01 && bodyRect.Width == boundary.Width);
-		Verify(() => boundary.Classes.StartsWith("cluster usecase-system-boundary usecase-system-boundary-package ", StringComparison.Ordinal));
+		Math.Abs(tabRect.Height - (boundary.Label.Height + 10)).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(bodyRect.Y - (tabRect.Y + tabRect.Height)).Should().BeLessThanOrEqualTo(0.01);
+		bodyRect.Width.Should().Be(boundary.Width);
+		boundary.Classes.Should().StartWith("cluster usecase-system-boundary usecase-system-boundary-package ");
 	}
 
 	[Test]
@@ -148,12 +157,12 @@ public class UsecaseRenderTests
 
 		foreach (var part in parts)
 		{
-			Verify(() => svg.Contains(part, StringComparison.Ordinal), $"the SVG has no {part}");
+			svg.Should().Contain(part, $"the SVG has no {part}");
 		}
 
 		foreach (var text in new[] { "Customer", "«Employee»", "«Core»", "Checkout", "Ordering System", "places order", "«include»", "items[0].quantity", "29.95" })
 		{
-			Verify(() => svg.Contains(">" + text + "<", StringComparison.Ordinal), $"the SVG has no text {text}");
+			svg.Should().Contain(">" + text + "<", $"the SVG has no text {text}");
 		}
 	}
 
@@ -161,7 +170,8 @@ public class UsecaseRenderTests
 	public void AnEmptyDiagramDrawsNothing()
 	{
 		var layout = Layout("usecase-beta\n");
-		Verify(() => layout.Root.Nodes.Count == 0 && layout.Root.Clusters.Count == 0);
+		layout.Root.Nodes.Should().BeEmpty();
+		layout.Root.Clusters.Should().BeEmpty();
 		_ = SvgDocuments.Checked(Mermaid.Default.RenderSvg("usecase-beta\n"));
 	}
 

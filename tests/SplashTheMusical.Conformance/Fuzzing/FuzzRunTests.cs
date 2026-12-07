@@ -61,7 +61,7 @@ public class FuzzRunTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join("\n", problems)}");
+		problems.Should().BeEmpty($"{string.Join("\n", problems)}");
 	}
 
 	[Test]
@@ -95,7 +95,7 @@ public class FuzzRunTests
 		DifferentialReport.Write(folder, runs, seed, CorpusCheck.PinnedMermaid());
 		Console.WriteLine($"Wrote {Path.Combine(folder, DifferentialReport.ReportFile)}");
 
-		Verify(() => runs.All(r => r.Compared > 0));
+		runs.All(r => r.Compared > 0).Should().BeTrue();
 	}
 
 	private static long Seed() =>

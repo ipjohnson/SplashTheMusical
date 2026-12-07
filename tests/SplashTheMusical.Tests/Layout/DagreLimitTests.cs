@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using AwesomeAssertions;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
@@ -52,7 +51,7 @@ public class DagreLimitTests
 			deadline *= CiAllowance;
 		}
 
-		Verify(fastest < deadline);
+		(fastest < deadline).Should().BeTrue();
 		var placed = 0;
 		foreach (var v in g!.Nodes())
 		{
@@ -63,7 +62,7 @@ public class DagreLimitTests
 			}
 		}
 
-		Verify(placed == 5_000);
-		Verify(checks > Runs * 100);
+		placed.Should().Be(5_000);
+		checks.Should().BeGreaterThan(Runs * 100);
 	}
 }

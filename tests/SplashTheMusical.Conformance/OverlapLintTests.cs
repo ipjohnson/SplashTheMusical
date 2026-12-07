@@ -45,9 +45,9 @@ public class OverlapLintTests
 		];
 
 		var classFindings = OverlapLint.Run("class", Canvas, boxes);
-		Verify(classFindings.Count == 0, $"{string.Join('\n', classFindings)}");
+		classFindings.Should().BeEmpty($"{string.Join('\n', classFindings)}");
 		var vennFindings = OverlapLint.Run("venn", Canvas, [NewBox("set", "A", 0, 0, 10, 10), NewBox("set", "B", 5, 5, 10, 10)]);
-		Verify(vennFindings.Count == 0, $"{string.Join('\n', vennFindings)}");
+		vennFindings.Should().BeEmpty($"{string.Join('\n', vennFindings)}");
 	}
 
 	[Test]
@@ -93,7 +93,7 @@ public class OverlapLintTests
 			}
 		}
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	private static Box NewBox(string kind, string name, double x, double y, double width, double height) =>

@@ -54,9 +54,9 @@ public class CoseReplayTests
 			}
 		}
 
-		Verify(() => layouts >= 75);
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(40))}");
-		Verify(!fixedLayouts.Any(), $"in {DifferencesFile} but laid out as cose-bilkent does:\n{string.Join('\n', fixedLayouts)}");
+		layouts.Should().BeGreaterThanOrEqualTo(75);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(40))}");
+		fixedLayouts.Should().BeEmpty($"in {DifferencesFile} but laid out as cose-bilkent does:\n{string.Join('\n', fixedLayouts)}");
 	}
 
 	/// <summary>
@@ -87,9 +87,9 @@ public class CoseReplayTests
 			}
 		}
 
-		Verify(() => compared >= 75);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(!fixedCases.Any(), $"in {InputDifferencesFile} but given the recorded input:\n{string.Join('\n', fixedCases)}");
+		compared.Should().BeGreaterThanOrEqualTo(75);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		fixedCases.Should().BeEmpty($"in {InputDifferencesFile} but given the recorded input:\n{string.Join('\n', fixedCases)}");
 	}
 
 	private const string InputDifferencesFile = "Fixtures/mindmap-cose-inputs.txt";
@@ -103,7 +103,7 @@ public class CoseReplayTests
 	{
 		var problems = new List<string>();
 		var record = Read(file).Single();
-		Verify(stm.TryParse(File.ReadAllText(Path.Combine(CorpusCheck.CorpusRoot, "mindmap", name + ".mmd")), out var document, out _));
+		stm.TryParse(File.ReadAllText(Path.Combine(CorpusCheck.CorpusRoot, "mindmap", name + ".mmd")), out var document, out _).Should().BeTrue();
 		var mindmap = (Diagrams.Mindmap.MindmapDocument)document!;
 		var context = new DiagramRenderContext(stm.ResolveStyles(mindmap), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
 		var (nodes, edges) = Diagrams.Mindmap.MindmapLayoutStep.CoseInput(mindmap, context);
@@ -139,8 +139,8 @@ public class CoseReplayTests
 		var mindmaps = Path.Combine(CorpusCheck.CorpusRoot, "mindmap");
 		var recorded = Directory.EnumerateFiles(mindmaps, "*.cose.txt").Count();
 		var drawn = Directory.EnumerateFiles(mindmaps, "*.boxes.txt").Count();
-		Verify(() => recorded > 0);
-		Verify(() => recorded <= drawn);
+		recorded.Should().BeGreaterThan(0);
+		recorded.Should().BeLessThanOrEqualTo(drawn);
 	}
 
 	private static IEnumerable<string> Compare(CoseRecord record)

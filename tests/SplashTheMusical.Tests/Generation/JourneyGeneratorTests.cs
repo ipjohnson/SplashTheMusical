@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Journey;
 
@@ -52,10 +51,6 @@ public class JourneyGeneratorTests
 			}
 		}, iter: 2_000, threads: 1);
 
-		seen.Should().Contain([
-			"title ", "title  ", "accTitle: ", "accDescr: ", "accDescr {", "section ", "section  ",
-			"task in a section", "task before a section", "no people", "one empty person", "one person", "people",
-			"empty score", "number", "not a number", "space before the colon", "entity code",
-		]);
+		seen.ToList().Should().Contain("title ").And.Contain("title  ").And.Contain("accTitle: ").And.Contain("accDescr: ").And.Contain("accDescr {").And.Contain("section ").And.Contain("section  ").And.Contain("task in a section").And.Contain("task before a section").And.Contain("no people").And.Contain("one empty person").And.Contain("one person").And.Contain("people").And.Contain("empty score").And.Contain("number").And.Contain("not a number").And.Contain("space before the colon").And.Contain("entity code");
 	}
 }

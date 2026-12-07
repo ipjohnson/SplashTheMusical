@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Tests.Parsing;
@@ -35,7 +34,7 @@ public class YamlReaderTests
 	public void AMappingKeepsItsKeysInSourceOrder()
 	{
 		var value = Read("z: 1\na: 2\nm: 3");
-		value.Entries.Keys.Should().Equal("z", "a", "m");
+		value.Entries.Keys.Should().Equal(["z", "a", "m"]);
 	}
 
 	[Test]
@@ -244,11 +243,11 @@ public class YamlReaderTests
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		YamlReader.Read("{ a: &x }", diagnostics, firstLine: 3, firstColumn: 10);
-		diagnostics.Should().Equal(new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 15));
+		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 15)]);
 
 		diagnostics.Clear();
 		YamlReader.Read("a: 1\nb: &x", diagnostics, firstLine: 2, firstColumn: 10);
-		diagnostics.Should().Equal(new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 4));
+		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 4)]);
 	}
 
 	[Test]
@@ -257,11 +256,11 @@ public class YamlReaderTests
 		var limits = new ResourceLimits { MaxRecursionDepth = 3 };
 		Json("a: [[1]]", limits).Should().Be("""{"a":[[1]]}""");
 
-		var act = () => YamlReader.Read("a: [[[1]]]", [], limits);
+		Action act = () => YamlReader.Read("a: [[[1]]]", [], limits);
 		act.Should().Throw<MermaidResourceLimitException>()
 			.Which.LimitName.Should().Be(nameof(ResourceLimits.MaxRecursionDepth));
 
-		var block = () => YamlReader.Read("a:\n b:\n  c:\n   d: 1", [], limits);
+		Action block = () => YamlReader.Read("a:\n b:\n  c:\n   d: 1", [], limits);
 		block.Should().Throw<MermaidResourceLimitException>();
 	}
 
@@ -269,7 +268,7 @@ public class YamlReaderTests
 	public void DeepFlowNestingThrowsBeforeTheStackOverflows()
 	{
 		var deep = new string('[', 100_000) + new string(']', 100_000);
-		var act = () => YamlReader.Read(deep, []);
+		Action act = () => YamlReader.Read(deep, []);
 		act.Should().Throw<MermaidResourceLimitException>();
 	}
 
@@ -287,6 +286,6 @@ public class YamlReaderTests
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		YamlReader.Read(yaml, diagnostics).Should().BeNull();
-		return diagnostics.Should().ContainSingle().Subject;
+		return diagnostics.Should().ContainSingle().Which;
 	}
 }

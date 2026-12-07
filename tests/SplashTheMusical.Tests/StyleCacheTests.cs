@@ -22,10 +22,10 @@ public class StyleCacheTests
 		mermaid.RenderSvg("flowchart TD\n  C --> D\n");
 		var again = mermaid.RenderSvg(Flowchart);
 
-		Verify(() => cache.Created == 1);
-		Verify(() => cache.Asked == 3);
-		Verify(() => again == first);
-		Verify(() => first == new Mermaid(styleCache: MermaidStyleCache.None).RenderSvg(Flowchart));
+		cache.Created.Should().Be(1);
+		cache.Asked.Should().Be(3);
+		again.Should().Be(first);
+		first.Should().Be(new Mermaid(styleCache: MermaidStyleCache.None).RenderSvg(Flowchart));
 	}
 
 	[Test]
@@ -36,10 +36,10 @@ public class StyleCacheTests
 		var one = mermaid.ResolveStyles(mermaid.Parse(Dark));
 		var two = mermaid.ResolveStyles(mermaid.Parse(Dark.Replace("title: One", "title: Two", StringComparison.Ordinal)));
 
-		Verify(() => ReferenceEquals(one, two));
-		Verify(() => one.Key.HasCallConfig);
-		Verify(() => one.Config.Theme == "dark");
-		Verify(() => one.DiagramType == "flowchart-v2");
+		one.Should().BeSameAs(two);
+		one.Key.HasCallConfig.Should().BeTrue();
+		one.Config.Theme.Should().Be("dark");
+		one.DiagramType.Should().Be("flowchart-v2");
 	}
 
 	[Test]
@@ -51,12 +51,12 @@ public class StyleCacheTests
 		var dark = mermaid.ResolveStyles(mermaid.Parse(Dark));
 		var forest = mermaid.ResolveStyles(mermaid.Parse("%%{init: {\"theme\": \"forest\"}}%%\n" + Flowchart));
 
-		Verify(() => !plain.Key.HasCallConfig);
-		Verify(() => plain.Config.Theme == "redux-color");
-		Verify(() => dark.Config.Theme == "dark");
-		Verify(() => forest.Config.Theme == "forest");
-		Verify(() => forest.Key.HasCallConfig);
-		Verify(() => ReferenceEquals(plain, mermaid.ResolveStyles("flowchart-v2")));
+		plain.Key.HasCallConfig.Should().BeFalse();
+		plain.Config.Theme.Should().Be("redux-color");
+		dark.Config.Theme.Should().Be("dark");
+		forest.Config.Theme.Should().Be("forest");
+		forest.Key.HasCallConfig.Should().BeTrue();
+		plain.Should().BeSameAs(mermaid.ResolveStyles("flowchart-v2"));
 	}
 
 	[Test]
@@ -71,8 +71,8 @@ public class StyleCacheTests
 
 		var svg = mermaid.RenderSvg(document, new RenderOptions { Styles = styles });
 
-		Verify(() => cache.Asked == asked);
-		Verify(() => svg == expected);
+		cache.Asked.Should().Be(asked);
+		svg.Should().Be(expected);
 	}
 
 	[Test]
@@ -90,10 +90,10 @@ public class StyleCacheTests
 		var withDark = mermaid.RenderSvg(document, new RenderOptions { Styles = dark });
 		var fromOtherThemes = mermaid.RenderSvg(document, new RenderOptions { Styles = new Mermaid(themes: new RenamedThemes()).ResolveStyles("flowchart-v2") });
 
-		Verify(() => cache.Asked == asked + 3);
-		Verify(() => withPie == expected);
-		Verify(() => withDark == expected);
-		Verify(() => fromOtherThemes == expected);
+		cache.Asked.Should().Be(asked + 3);
+		withPie.Should().Be(expected);
+		withDark.Should().Be(expected);
+		fromOtherThemes.Should().Be(expected);
 	}
 
 	[Test]
@@ -105,9 +105,9 @@ public class StyleCacheTests
 		var first = mermaid.RenderSvg(Flowchart);
 		var second = mermaid.RenderSvg(Flowchart);
 
-		Verify(() => cache.Created == 2);
-		Verify(() => second == first);
-		Verify(() => !ReferenceEquals(mermaid.ResolveStyles("pie"), mermaid.ResolveStyles("pie")));
+		cache.Created.Should().Be(2);
+		second.Should().Be(first);
+		mermaid.ResolveStyles("pie").Should().NotBeSameAs(mermaid.ResolveStyles("pie"));
 	}
 
 	[Test]
@@ -121,8 +121,8 @@ public class StyleCacheTests
 			mermaid.RenderSvg(Flowchart, new RenderOptions { SiteConfig = Site("dark") });
 		}
 
-		Verify(() => cache.Count == 1);
-		Verify(() => mermaid.ResolveStyles("flowchart-v2", new RenderOptions { SiteConfig = Site("dark") }).Config.Theme == "dark");
+		cache.Count.Should().Be(1);
+		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { SiteConfig = Site("dark") }).Config.Theme.Should().Be("dark");
 	}
 
 	[Test]
@@ -142,10 +142,10 @@ public class StyleCacheTests
 		var kept = cache.Created;
 		Resolve("forest");
 
-		Verify(() => created == 3);
-		Verify(() => kept == 3);
-		Verify(() => cache.Created == 4);
-		Verify(() => ((MermaidStyleCache)cache.Inner).Count == 2);
+		created.Should().Be(3);
+		kept.Should().Be(3);
+		cache.Created.Should().Be(4);
+		((MermaidStyleCache)cache.Inner).Count.Should().Be(2);
 	}
 
 	[Test]
@@ -158,7 +158,7 @@ public class StyleCacheTests
 		mermaid.RenderSvg(Dark);
 		mermaid.RenderSvg(Flowchart, new RenderOptions { SiteConfig = Site("dark") });
 
-		Verify(() => cache.Count == 1);
+		cache.Count.Should().Be(1);
 	}
 
 	[Test]
@@ -170,9 +170,9 @@ public class StyleCacheTests
 		var styles = mermaid.ResolveStyles(document, new RenderOptions { SiteConfig = Site("dark") });
 		var unlocked = new Mermaid().ResolveStyles(document, new RenderOptions { SiteConfig = Site("dark") });
 
-		Verify(() => styles.Config.Theme == "dark");
-		Verify(() => unlocked.Config.Theme == "forest");
-		Verify(() => styles.Key.SiteConfig!["secure"]!.Items.Count == 1);
+		styles.Config.Theme.Should().Be("dark");
+		unlocked.Config.Theme.Should().Be("forest");
+		styles.Key.SiteConfig!["secure"]!.Items.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -186,9 +186,9 @@ public class StyleCacheTests
 		var night = renamed.ResolveStyles(renamed.Parse(source));
 		var unknown = mermaid.ResolveStyles(mermaid.Parse(source));
 
-		Verify(() => night.Config.Theme == "night");
-		Verify(() => unknown.Config.Theme == "default");
-		Verify(() => cache.Count == 2);
+		night.Config.Theme.Should().Be("night");
+		unknown.Config.Theme.Should().Be("default");
+		cache.Count.Should().Be(2);
 	}
 
 	[Test]
@@ -198,8 +198,8 @@ public class StyleCacheTests
 		var one = new Mermaid(new MermaidOptions { SiteConfig = Site("dark") }, styleCache: cache);
 		var two = new Mermaid(new MermaidOptions { SiteConfig = Site("dark"), Output = SvgOutput.Attributes }, styleCache: cache);
 
-		Verify(() => ReferenceEquals(one.ResolveStyles("pie"), two.ResolveStyles("pie")));
-		Verify(() => cache.Count == 1);
+		one.ResolveStyles("pie").Should().BeSameAs(two.ResolveStyles("pie"));
+		cache.Count.Should().Be(1);
 	}
 
 	[Test]
@@ -212,7 +212,7 @@ public class StyleCacheTests
 		Throws<MermaidParseException>(() => mermaid.RenderSvg(source));
 		Throws<MermaidParseException>(() => mermaid.RenderSvg(source));
 
-		Verify(() => cache.Count == 0);
+		cache.Count.Should().Be(0);
 	}
 
 	[Test]
@@ -242,11 +242,11 @@ public class StyleCacheTests
 		var coreStyles = core.ResolveStyles("pie");
 		var hostedStyles = hosted.ResolveStyles("pie");
 
-		Verify(() => !ReferenceEquals(coreStyles, hostedStyles));
-		Verify(() => !coreStyles.Key.Equals(hostedStyles.Key));
-		Verify(() => ReferenceEquals(coreStyles, other.ResolveStyles("pie")));
-		Verify(() => cache.Count == 2);
-		Verify(() => hosted.RenderSvg("pie\n  \"a\": 1\n", new RenderOptions { Styles = coreStyles }) == new Mermaid(modules: [new SplashTheMusical.Diagrams.Pie.PieModule()], styleCache: MermaidStyleCache.None).RenderSvg("pie\n  \"a\": 1\n"));
+		coreStyles.Should().NotBeSameAs(hostedStyles);
+		coreStyles.Key.Equals(hostedStyles.Key).Should().BeFalse();
+		coreStyles.Should().BeSameAs(other.ResolveStyles("pie"));
+		cache.Count.Should().Be(2);
+		hosted.RenderSvg("pie\n  \"a\": 1\n", new RenderOptions { Styles = coreStyles }).Should().Be(new Mermaid(modules: [new SplashTheMusical.Diagrams.Pie.PieModule()], styleCache: MermaidStyleCache.None).RenderSvg("pie\n  \"a\": 1\n"));
 	}
 
 	[Test]
@@ -260,7 +260,7 @@ public class StyleCacheTests
 		await Task.WhenAll(Enumerable.Range(0, svgs.Length).Select(i => Task.Run(() => svgs[i] = mermaid.RenderSvg(sources[i % sources.Length]))));
 
 		var wrong = Enumerable.Range(0, svgs.Length).Where(i => svgs[i] != expected[i % sources.Length]).ToList();
-		Verify(!wrong.Any(), $"{string.Join(", ", wrong)}");
+		wrong.Should().BeEmpty($"{string.Join(", ", wrong)}");
 	}
 
 	[Test]
@@ -270,9 +270,9 @@ public class StyleCacheTests
 
 		var context = new DiagramRenderContext(config, "id", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Default);
 
-		Verify(() => ReferenceEquals(context.Config, config));
-		Verify(() => ReferenceEquals(context.Styles.Config, config));
-		Verify(() => !context.Styles.Key.Equals(new Mermaid().ResolveStyles("flowchart-v2").Key));
+		context.Config.Should().BeSameAs(config);
+		context.Styles.Config.Should().BeSameAs(config);
+		context.Styles.Key.Equals(new Mermaid().ResolveStyles("flowchart-v2").Key).Should().BeFalse();
 	}
 
 	private static MermaidValue Site(string theme) => MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>

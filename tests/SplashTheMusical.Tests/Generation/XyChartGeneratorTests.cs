@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.XyChart;
 
@@ -27,7 +26,7 @@ public class XyChartGeneratorTests
 			"accDescr line", "accDescr lines", "X categories", "X range", "X title only", "Y range", "Y title only", "untitled axis",
 			"plot Line", "plot Bar", "titled plot", "untitled plot", "point label", "axis after plot", "multi-line text",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Visit(XyChartDocument document, HashSet<string> seen)

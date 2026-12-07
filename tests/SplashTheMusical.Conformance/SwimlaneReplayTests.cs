@@ -28,8 +28,8 @@ public class SwimlaneReplayTests
 			}
 		}
 
-		Verify(() => layouts > 0);
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(40))}");
+		layouts.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(40))}");
 	}
 
 	[Test]
