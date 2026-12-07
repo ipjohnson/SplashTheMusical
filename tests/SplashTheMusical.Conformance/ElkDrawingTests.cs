@@ -18,7 +18,7 @@ public class ElkDrawingTests
 	/// </summary>
 	private static readonly Dictionary<string, double> L3Floors = new(StringComparer.Ordinal)
 	{
-		["flowchart"] = 0.92,
+		["flowchart"] = 0.921,
 		["state"] = 0.756,
 		["class"] = 0.853,
 		["er"] = 0.878,
@@ -29,13 +29,14 @@ public class ElkDrawingTests
 
 	/// <summary>
 	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout, at the step that put
-	/// the ports of crossed container borders into S5, and for usecase at the step that read
-	/// <c>elk.portAlignment.default</c> <c>CENTER</c> (#428). Each only rises.
+	/// the ports of crossed container borders into S5, for usecase at the step that read
+	/// <c>elk.portAlignment.default</c> <c>CENTER</c> (#428), and for flowchart and state at the step that fixed their
+	/// biggest drawing and raster-only causes. Each only rises.
 	/// </summary>
 	private static readonly Dictionary<string, double> EngineL3Floors = new(StringComparer.Ordinal)
 	{
-		["flowchart"] = 0.819,
-		["state"] = 0.635,
+		["flowchart"] = 0.834,
+		["state"] = 0.666,
 		["class"] = 0.804,
 		["er"] = 0.820,
 		["requirement"] = 0.838,

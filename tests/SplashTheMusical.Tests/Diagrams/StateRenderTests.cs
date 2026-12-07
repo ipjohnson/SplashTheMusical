@@ -173,6 +173,31 @@ public class StateRenderTests
 		svg.Should().Contain($"<path d=\"M-35,-5 L35,-5 L35,5 L-35,5 Z\" fill=\"{lineColor}\" stroke=\"{lineColor}\" stroke-width=\"1.3\"/>", $"the fork bar is filled with lineColor");
 	}
 
+	[Test]
+	[Arguments("classic", "default", "5")]
+	[Arguments("neo", "redux", "12")]
+	[Arguments("neo", "neo", "3")]
+	public void TheFramesTakeTheCornersOfTheStylesheet(string look, string theme, string cluster)
+	{
+		// The rx and ry rules of mermaid.js's state stylesheet, which win over the attributes of its shapes.
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
+			$"---\nconfig:\n  look: {look}\n  theme: {theme}\n---\nstateDiagram-v2\n  state Busy {{\n    Run --> Done\n  }}\n  Idle : waiting\n  Idle : for work\n  [*] --> Idle\n  Idle --> Busy\n"));
+
+		Tag(svg, "class=\"basic label-container\"").Should().Contain(" rx=\"5\" ry=\"5\" ");
+		Tag(svg, "class=\"outer title-state\"").Should().Contain(" rx=\"5\" ry=\"5\" ");
+		Tag(svg, "<rect class=\"outer\"").Should().Contain($" rx=\"{cluster}\" ry=\"{cluster}\" ");
+		Tag(svg, "<rect class=\"inner\"").Should().NotContain(" rx=");
+	}
+
+	// The start tag that holds the text.
+	private static string Tag(string svg, string text)
+	{
+		var at = svg.IndexOf(text, StringComparison.Ordinal);
+		at.Should().BeGreaterThanOrEqualTo(0, $"no tag holds {text}");
+		var start = svg.LastIndexOf('<', at);
+		return svg[start..(svg.IndexOf('>', at) + 1)];
+	}
+
 	private static StateLayout Layout(string source)
 	{
 		var document = (StateDocument)Mermaid.Default.Parse(source);

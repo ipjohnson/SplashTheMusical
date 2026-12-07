@@ -1,3 +1,4 @@
+using System.Globalization;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
@@ -11,7 +12,7 @@ namespace SplashTheMusical.Diagrams.State;
 /// </summary>
 /// <remarks>
 /// The template's <c>rx</c> and <c>ry</c> declarations are not in the stylesheet's property list, so the renderer writes
-/// them on the frames as attributes. Its <c>url(&lt;id&gt;-gradient)</c> stroke and <c>url(&lt;id&gt;-drop-shadow)</c>
+/// <see cref="Corners"/> on the frames as attributes. Its <c>url(&lt;id&gt;-gradient)</c> stroke and <c>url(&lt;id&gt;-drop-shadow)</c>
 /// filter have no <c>#</c>, so a browser drops them, and STM leaves them out. The stylesheet takes no <c>$=</c>
 /// attribute selector, so <c>[id$="-barbEnd"]</c> is the marker's own id, and the <c>dependencyStart</c> and
 /// <c>dependencyEnd</c> rule, for markers a state diagram never draws, is left out.
@@ -88,6 +89,26 @@ internal static class StateStyles
 		var shadow = Option("dropShadow") is { } dropShadow && PreambleParser.IsTruthy(dropShadow) ? PreambleParser.ToJsString(dropShadow) : "none";
 		rules.Add(Rule(["[data-look=\"neo\"].statediagram-cluster rect.outer"], CssDeclaration.FromTheme("filter", shadow)));
 		return rules;
+	}
+
+	/// <summary>
+	/// The template's <c>rx</c> and <c>ry</c> rules: 5px on a state's frame and a composite state's outer frame, and
+	/// <c>${options.radius}px</c> on the outer frame of a neo cluster, which a value that is no length drops.
+	/// </summary>
+	public static StateCorners Corners(MermaidConfig config, string look)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		const double Radius = 5;
+		var cluster = Radius;
+		if (look == "neo"
+			&& config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables
+			&& variables["radius"] is { Kind: MermaidValueKind.Number or MermaidValueKind.String } value
+			&& double.TryParse(PreambleParser.ToJsString(value), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var radius))
+		{
+			cluster = radius;
+		}
+
+		return new StateCorners(Radius, cluster);
 	}
 
 	/// <summary><c>StateDB.getClasses</c>: the top-level <c>classDef</c> classes, in the order the source first defines them.</summary>
