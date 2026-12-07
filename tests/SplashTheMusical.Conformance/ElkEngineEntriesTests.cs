@@ -74,13 +74,13 @@ public class ElkEngineEntriesTests
 	}
 
 	/// <summary>
-	/// S5 on every flowchart and state recording, flat and nested, at the shares the step that placed nested graphs reached.
-	/// The cases it misses are listed under ipjohnson/SplashTheMusical#422.
+	/// S5 on every flowchart and state recording, flat and nested, at the 98% the size-aware compaction and edge
+	/// straightening of ipjohnson/SplashTheMusical#422 reached. The cases it misses are listed under that issue.
 	/// </summary>
 	[Test]
 	public void PlacementOfFlowchartsAndStatesHoldsItsShare()
 	{
-		var targets = new Dictionary<string, double> { ["flowchart"] = 0.967, ["state"] = 0.929 };
+		var targets = new Dictionary<string, double> { ["flowchart"] = 0.98, ["state"] = 0.98 };
 		foreach (var (type, target) in targets)
 		{
 			var part = Scored("S5").Where(o => o.Type == type).ToList();
@@ -97,7 +97,7 @@ public class ElkEngineEntriesTests
 	[Test]
 	public void PlacementOfErRequirementAgentflowAndUsecaseReachesItsShare()
 	{
-		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.953, ["usecase"] = 0.861 };
+		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.989, ["usecase"] = 0.962 };
 		var scored = Scored("S5");
 		foreach (var type in PlacementTypes)
 		{

@@ -3,7 +3,7 @@ agentflow/docs-agentflow-001	pass
 agentflow/docs-agentflow-002	fail
 agentflow/docs-agentflow-003	pass
 agentflow/docs-agentflow-004	pass
-agentflow/docs-agentflow-005	fail
+agentflow/docs-agentflow-005	pass
 agentflow/docs-agentflow-006	pass
 agentflow/docs-agentflow-007	pass
 agentflow/docs-agentflow-008	pass
@@ -31,7 +31,7 @@ agentflow/e2e-agentflow-pr-check-should-render-every-container-kind	fail
 agentflow/e2e-agentflow-pr-check-should-render-several-collapsed-containers	fail
 agentflow/e2e-agentflow-visual-check-01-basic-example	pass
 agentflow/e2e-agentflow-visual-check-02-nodes-and-shapes	pass
-agentflow/e2e-agentflow-visual-check-03-edges	fail
+agentflow/e2e-agentflow-visual-check-03-edges	pass
 agentflow/e2e-agentflow-visual-check-04-containers	pass
 agentflow/e2e-agentflow-visual-check-05-the-global-block	pass
 agentflow/e2e-agentflow-visual-check-06-collapsing-a-container	pass

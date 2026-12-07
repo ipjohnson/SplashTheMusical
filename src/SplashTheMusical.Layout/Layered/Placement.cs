@@ -3,8 +3,8 @@ namespace SplashTheMusical.Layout.Layered;
 /// <summary>
 /// S5 of <c>docs/layered-layout/design.md</c>: the coordinates of every leaf and dummy once <see cref="Ordering"/> has
 /// ordered the layers. Across the layout direction it is the balanced placement of Brandes and Köpf (2001), with the
-/// block graph compaction of the dagre port's <c>BrandesKopf</c>, and with each edge's ends at the ports of S4's rule
-/// rather than at the nodes' centres. Along it the layers follow each other with the spacing read from the recordings,
+/// size- and port-aware compaction and the edge straightening of Rüegg, Schulze, Carstens and von Hanxleden (2015), and
+/// with each edge's ends at the ports of S4's rule rather than at the nodes' centres. Along it the layers follow each other with the spacing read from the recordings,
 /// and a gap grows by a track for each run of jogging edges that cannot share one. The components of
 /// <see cref="ConnectedComponents"/> share the layers, in the order <see cref="Ordering"/> gives them, and are placed in
 /// one run: in <c>er/parser-erdiagram-044</c> a lone node follows another component's node of its layer by the node
@@ -14,8 +14,6 @@ internal static class Placement
 {
 	/// <summary>The space between a node and a head or tail label of its edges along the layout direction.</summary>
 	public const double EndLabelSpacing = 4;
-
-	private const double Epsilon = 0.01;
 
 	/// <summary>
 	/// Sets <see cref="LayeredGraphNode.X"/> and <see cref="LayeredGraphNode.Y"/> of every node relative to its parent,
@@ -704,11 +702,10 @@ internal static class Placement
 	/// <summary>
 	/// The four alignments of Brandes and Köpf (2001): the type 1 conflicts of their algorithm 1, the vertical alignment
 	/// of their algorithm 2, and their balanced combination, the four aligned to the narrowest and each vertex at the
-	/// average of its two median coordinates. The compaction is the dagre port's: a longest path through the block graph,
-	/// then each block moved towards its successors as far as they allow, and then each block of one vertex moved to run
-	/// a link straight where there is room, as <see cref="Straighten"/> says. A block aligns the ports of the links that join
-	/// it, not the centres of its vertices, as in layout 2 of the probe file <c>port-alignment.txt</c>, where <c>b</c>
-	/// sits over <c>e</c>'s second end rather than its centre.
+	/// average of its two median coordinates. The compaction is the one of Rüegg, Schulze, Carstens and von Hanxleden
+	/// (2015), section 4, as <see cref="Compactor"/> says. A block aligns the ports of the links that join it, not the
+	/// centres of its vertices, as in layout 2 of the probe file <c>port-alignment.txt</c>, where <c>b</c> sits over
+	/// <c>e</c>'s second end rather than its centre.
 	/// </summary>
 	internal static class BrandesKopf
 	{
@@ -900,189 +897,334 @@ internal static class Placement
 				}
 			}
 
-			// The block graph: an edge from the block of each vertex to the block of the next one in its layer, as far
-			// apart as their sizes, their space and their offsets in their blocks ask.
-			// Each block's edges are a list in the order their heads were first reached, as the dagre port's dictionaries
-			// keep them, and each block counts its predecessors.
-			var firstOut = LayeredScratch.Sized(ref buffers.FirstOut, count);
-			var lastOut = LayeredScratch.Sized(ref buffers.LastOut, count);
-			var firstIn = LayeredScratch.Sized(ref buffers.FirstIn, count);
-			var predecessors = LayeredScratch.Cleared(ref buffers.Predecessors, count);
-			var xs = LayeredScratch.Sized(ref buffers.BlockX, count);
-			foreach (var layer in layers)
-			{
-				foreach (var v in layer)
-				{
-					(firstOut[v], lastOut[v], firstIn[v]) = (-1, -1, -1);
-				}
-			}
-
-			var edgeCount = 0;
-			foreach (var layer in layers)
-			{
-				for (var j = 1; j < layer.Count; j++)
-				{
-					var (a, b) = leftward ? (layer[j - 1], layer[j]) : (layer[layer.Count - j], layer[layer.Count - 1 - j]);
-					var loops = leftward ? vertices.Loops[b] : vertices.Loops[a];
-					var weight = offset[a] + ((vertices.Across[a] + vertices.Across[b]) / 2) + vertices.Margin[a] + vertices.Margin[b] + vertices.Space(a, b, spacing) + loops - offset[b];
-					var (from, to) = (root[a], root[b]);
-					var e = firstOut[from];
-					while (e >= 0 && buffers.EdgeTo[e] != to)
-					{
-						e = buffers.NextOut[e];
-					}
-
-					if (e >= 0)
-					{
-						if (weight > buffers.EdgeWeight[e])
-						{
-							buffers.EdgeWeight[e] = weight;
-						}
-
-						continue;
-					}
-
-					e = edgeCount++;
-					LayeredScratch.Grown(ref buffers.EdgeFrom, edgeCount)[e] = from;
-					LayeredScratch.Grown(ref buffers.EdgeTo, edgeCount)[e] = to;
-					LayeredScratch.Grown(ref buffers.EdgeWeight, edgeCount)[e] = weight;
-					LayeredScratch.Grown(ref buffers.NextOut, edgeCount)[e] = -1;
-					LayeredScratch.Grown(ref buffers.NextIn, edgeCount)[e] = firstIn[to];
-					firstIn[to] = e;
-					if (lastOut[from] >= 0)
-					{
-						buffers.NextOut[lastOut[from]] = e;
-					}
-					else
-					{
-						firstOut[from] = e;
-					}
-
-					lastOut[from] = e;
-					predecessors[to]++;
-				}
-			}
-
-			// The blocks in a topological order, from those without predecessors in the layers' order.
-			var order = LayeredScratch.Sized(ref buffers.BlockQueue, count);
-			var queued = 0;
-			foreach (var layer in layers)
-			{
-				foreach (var v in layer)
-				{
-					if (root[v] == v && predecessors[v] == 0)
-					{
-						order[queued++] = v;
-					}
-				}
-			}
-
-			for (var next = 0; next < queued; next++)
-			{
-				buffers.Check.Tick();
-				for (var e = firstOut[order[next]]; e >= 0; e = buffers.NextOut[e])
-				{
-					if (--predecessors[buffers.EdgeTo[e]] == 0)
-					{
-						order[queued++] = buffers.EdgeTo[e];
-					}
-				}
-			}
-
-			for (var i = 0; i < queued; i++)
-			{
-				var block = order[i];
-				var x = 0.0;
-				if (firstIn[block] >= 0)
-				{
-					x = double.NegativeInfinity;
-					for (var e = firstIn[block]; e >= 0; e = buffers.NextIn[e])
-					{
-						x = Math.Max(x, xs[buffers.EdgeFrom[e]] + buffers.EdgeWeight[e]);
-					}
-				}
-
-				xs[block] = x;
-			}
-
-			for (var i = queued - 1; i >= 0; i--)
-			{
-				var block = order[i];
-				if (firstOut[block] < 0)
-				{
-					continue;
-				}
-
-				var least = double.PositiveInfinity;
-				for (var e = firstOut[block]; e >= 0; e = buffers.NextOut[e])
-				{
-					least = Math.Min(least, xs[buffers.EdgeTo[e]] - buffers.EdgeWeight[e]);
-				}
-
-				if (least > xs[block])
-				{
-					xs[block] = least;
-				}
-			}
-
-			Straighten(vertices, root, align, offset, xs, order, queued, firstIn, firstOut, sign, down, buffers);
-			foreach (var layer in layers)
-			{
-				foreach (var v in layer)
-				{
-					result[v] = sign * (xs[root[v]] + offset[v]);
-				}
-			}
+			var compactor = new Compactor(layers, vertices, spacing, root, align, offset, place, sign, down, leftward, buffers);
+			compactor.Run(result);
 		}
 
 		/// <summary>
-		/// Moves each block of one vertex, in the blocks' topological order, so that one of its links to the layer the
-		/// alignment comes from runs straight, when its neighbours in its layer leave room: the closest such place. This
-		/// is the edge straightening of Rüegg, Schulze, Carstens and von Hanxleden (2015), section 4, after the compaction.
-		/// In the shape-themes flowcharts, such as
-		/// <c>flowchart/e2e-flowchart-nightly-check-shape-themes-01-connect-all-shapes-with-each-other</c>, the dummy of
-		/// <c>n11</c>'s edge to <c>n33</c> is such a block in the down-leftward alignment, and ELK runs the edge straight
-		/// down from <c>n11</c>.
+		/// The horizontal compaction of one alignment, in the alignment's coordinates, where a layer runs from the vertex
+		/// <paramref name="place"/> puts first: section 4 of Rüegg, Schulze, Carstens and von Hanxleden (2015). A block's
+		/// coordinate is its root's centre, and each vertex sits at its block's coordinate plus its offset, their Algorithm
+		/// 1's inner shift measured from the root's centre. <see cref="PlaceBlock"/> is their Algorithm 2 with the
+		/// threshold of Algorithm 3, <see cref="ShiftClasses"/> moves each class as the erratum of Brandes, Walter and Zink
+		/// (2020) does, and <see cref="PostProcess"/> straightens the links Algorithm 3 queued.
 		/// </summary>
-		private static void Straighten(Vertices vertices, int[] root, int[] align, double[] offset, double[] xs, int[] order, int queued, int[] firstIn, int[] firstOut, int sign, bool down, LayeredScratch buffers)
+		private struct Compactor(List<List<int>> layers, Vertices vertices, Spacing spacing, int[] root, int[] align, double[] offset, int[] place, int sign, bool down, bool leftward, LayeredScratch buffers)
 		{
-			for (var i = 0; i < queued; i++)
+			private const byte Started = 1;
+
+			private const byte Done = 2;
+
+			private int[] _layerOf = [];
+			private int[] _sink = [];
+			private double[] _shift = [];
+			private double[] _x = [];
+			private byte[] _placed = [];
+			private int _queued;
+			private int _constraints;
+
+			/// <summary>
+			/// Writes the centre of each vertex to <paramref name="result"/>. The roots are placed in the layers' order from
+			/// the first layer, whichever way the alignment runs, and in each layer in the alignment's order. Taking the layers
+			/// from the alignment's first layer instead loses the four
+			/// <c>state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-*</c> cases,
+			/// <c>flowchart/mermaider-agentdriver-mcp-1</c> and <c>er/mermaider-db-erd-25-release-notes</c>, because which
+			/// blocks are placed decides which thresholds a block gets.
+			/// </summary>
+			public void Run(double[] result)
 			{
-				var block = order[i];
-				if (align[block] != block || (down ? vertices.Up[block] : vertices.Down[block]) is not { Count: > 0 } links)
+				var count = vertices.Count;
+				_layerOf = LayeredScratch.Sized(ref buffers.VertexLayer, count);
+				_sink = LayeredScratch.Sized(ref buffers.Sink, count);
+				_shift = LayeredScratch.Sized(ref buffers.Shift, count);
+				_x = LayeredScratch.Sized(ref buffers.BlockX, count);
+				_placed = LayeredScratch.Cleared(ref buffers.Placed, count);
+				var first = LayeredScratch.Sized(ref buffers.FirstConstraint, count);
+				var pending = LayeredScratch.Cleared(ref buffers.PendingConstraints, count);
+				LayeredScratch.Sized(ref buffers.StraightenQueue, 2 * count);
+				LayeredScratch.Sized(ref buffers.ClassConstraints, count);
+				(_queued, _constraints) = (0, 0);
+				for (var i = 0; i < layers.Count; i++)
 				{
-					continue;
-				}
-
-				buffers.Check.Tick();
-				var low = double.NegativeInfinity;
-				for (var e = firstIn[block]; e >= 0; e = buffers.NextIn[e])
-				{
-					low = Math.Max(low, xs[buffers.EdgeFrom[e]] + buffers.EdgeWeight[e]);
-				}
-
-				var high = double.PositiveInfinity;
-				for (var e = firstOut[block]; e >= 0; e = buffers.NextOut[e])
-				{
-					high = Math.Min(high, xs[buffers.EdgeTo[e]] - buffers.EdgeWeight[e]);
-				}
-
-				var best = double.NaN;
-				foreach (var link in links)
-				{
-					// The block is its one vertex, so the link runs straight when the vertex's centre is the other end's
-					// port less its own port's offset, counted in the alignment's direction.
-					var u = Other(vertices, down, link);
-					var target = xs[root[u]] + offset[u] + (sign * (OtherOffset(vertices, down, link) - OwnOffset(vertices, down, link)));
-					if (target >= low - Epsilon && target <= high + Epsilon && (double.IsNaN(best) || Math.Abs(target - xs[block]) < Math.Abs(best - xs[block])))
+					foreach (var v in layers[i])
 					{
-						best = target;
+						_layerOf[v] = i;
+						_sink[v] = v;
+						_shift[v] = double.PositiveInfinity;
+						first[v] = -1;
 					}
 				}
 
-				if (!double.IsNaN(best))
+				foreach (var layer in layers)
 				{
-					xs[block] = best;
+					for (var j = 0; j < layer.Count; j++)
+					{
+						var v = layer[leftward ? j : layer.Count - 1 - j];
+						if (root[v] == v)
+						{
+							PlaceBlock(v);
+						}
+					}
+				}
+
+				ShiftClasses(first, pending);
+				PostProcess();
+				foreach (var layer in layers)
+				{
+					foreach (var v in layer)
+					{
+						result[v] = sign * (_x[root[v]] + offset[v]);
+					}
+				}
+			}
+
+			/// <summary>
+			/// Moves each class by its shift. A class that is beside no class with a higher sink keeps its place, and each
+			/// other class sits as close to the classes beside it as their separations allow, those classes' own shifts
+			/// counted. Algorithm 2 keeps the least separation alone, which can put two classes on top of each other, as the
+			/// erratum of Brandes, Walter and Zink (2020) shows. The shifts are resolved in a topological order of the classes,
+			/// from those that no constraint moves.
+			/// </summary>
+			private readonly void ShiftClasses(int[] first, int[] pending)
+			{
+				var constraints = buffers.ClassConstraints;
+				for (var k = 0; k < _constraints; k++)
+				{
+					var to = constraints[k].To;
+					constraints[k].Next = first[to];
+					first[to] = k;
+					pending[constraints[k].From]++;
+				}
+
+				var queue = LayeredScratch.Sized(ref buffers.ClassQueue, vertices.Count);
+				var queued = 0;
+				foreach (var layer in layers)
+				{
+					foreach (var v in layer)
+					{
+						if (root[v] == v && _sink[v] == v && pending[v] == 0)
+						{
+							queue[queued++] = v;
+						}
+					}
+				}
+
+				for (var next = 0; next < queued; next++)
+				{
+					buffers.Check.Tick();
+					var sink = queue[next];
+					var shift = _shift[sink] < double.PositiveInfinity ? _shift[sink] : 0;
+					_shift[sink] = shift;
+					for (var k = first[sink]; k >= 0; k = constraints[k].Next)
+					{
+						var from = constraints[k].From;
+						_shift[from] = Math.Min(_shift[from], shift + constraints[k].Slack);
+						if (--pending[from] == 0)
+						{
+							queue[queued++] = from;
+						}
+					}
+				}
+
+				foreach (var layer in layers)
+				{
+					foreach (var v in layer)
+					{
+						if (root[v] == v && _shift[_sink[v]] < double.PositiveInfinity)
+						{
+							_x[v] += _shift[_sink[v]];
+						}
+					}
+				}
+			}
+
+			/// <summary>The vertex before <paramref name="w"/> in its layer in the alignment's order, or -1.</summary>
+			private readonly int Pred(int w)
+			{
+				var layer = layers[_layerOf[w]];
+				var p = place[w];
+				return p == 0 ? -1 : layer[leftward ? p - 1 : layer.Count - p];
+			}
+
+			/// <summary>The vertex after <paramref name="w"/> in its layer in the alignment's order, or -1.</summary>
+			private readonly int Succ(int w)
+			{
+				var layer = layers[_layerOf[w]];
+				var p = place[w] + 1;
+				return p == layer.Count ? -1 : layer[leftward ? p : layer.Count - 1 - p];
+			}
+
+			/// <summary>How far apart the centres of <paramref name="a"/> and the vertex after it, <paramref name="b"/>, are at least.</summary>
+			private readonly double Separation(int a, int b) =>
+				((vertices.Across[a] + vertices.Across[b]) / 2) + vertices.Margin[a] + vertices.Margin[b] + vertices.Space(a, b, spacing)
+				+ (leftward ? vertices.Loops[b] : vertices.Loops[a]);
+
+			/// <summary>Where the link meets <paramref name="v"/>, from its centre, in the alignment's direction.</summary>
+			private readonly double Port(int link, int v)
+			{
+				var l = vertices.Links[link];
+				return sign * (l.Upper == v ? l.UpperOffset : l.LowerOffset);
+			}
+
+			private readonly int OtherEnd(int link, int v) => vertices.Links[link].Upper == v ? vertices.Links[link].Lower : vertices.Links[link].Upper;
+
+			/// <summary>
+			/// Algorithm 2 with Algorithm 3's threshold, without recursion: a frame per block being placed. A block sits as
+			/// close after the blocks before its vertices in their layers as their sizes, inner shifts and separations allow,
+			/// and no closer than its threshold. A block before it in another class gives a constraint on that class's shift.
+			/// </summary>
+			private void PlaceBlock(int start)
+			{
+				if (_placed[start] != 0)
+				{
+					return;
+				}
+
+				var depth = 0;
+				_placed[start] = Started;
+				_x[start] = 0;
+				var frames = LayeredScratch.Grown(ref buffers.PlaceFrames, depth + 1);
+				frames[depth++] = (start, start, true, double.NegativeInfinity, false);
+				while (depth > 0)
+				{
+					buffers.Check.Tick();
+					ref var f = ref frames[depth - 1];
+					var (v, w) = (f.V, f.W);
+					var n = Pred(w);
+					if (n >= 0)
+					{
+						var u = root[n];
+						if (!f.Returned)
+						{
+							f.Returned = true;
+							if (_placed[u] == 0)
+							{
+								_placed[u] = Started;
+								_x[u] = 0;
+								frames = LayeredScratch.Grown(ref buffers.PlaceFrames, depth + 1);
+								frames[depth++] = (u, u, true, double.NegativeInfinity, false);
+								continue;
+							}
+						}
+
+						f.Threshold = Threshold(v, w, f.Threshold);
+						if (_sink[v] == v)
+						{
+							_sink[v] = _sink[u];
+						}
+
+						var separation = Separation(n, w);
+						if (_sink[v] != _sink[u])
+						{
+							buffers.ClassConstraints[_constraints++] = (_sink[u], _sink[v], _x[v] + offset[w] - _x[u] - offset[n] - separation, -1);
+						}
+						else
+						{
+							var s = Math.Max(f.Threshold, _x[u] + offset[n] + separation - offset[w]);
+							_x[v] = f.Initial ? s : Math.Max(_x[v], s);
+							f.Initial = false;
+						}
+					}
+					else
+					{
+						f.Threshold = Threshold(v, w, f.Threshold);
+					}
+
+					f.W = align[w];
+					f.Returned = false;
+					if (f.W == v)
+					{
+						_placed[v] = Done;
+						depth--;
+					}
+				}
+			}
+
+			/// <summary>
+			/// Algorithm 3's <c>calculate_threshold</c> at <paramref name="w"/>, a vertex of the block of <paramref name="v"/>,
+			/// given the block's <paramref name="threshold"/> so far.
+			/// </summary>
+			private double Threshold(int v, int w, double threshold)
+			{
+				if (v == w)
+				{
+					threshold = Threshold(w, incoming: true);
+				}
+
+				if (double.IsNegativeInfinity(threshold) && align[w] == v)
+				{
+					threshold = Threshold(w, incoming: false);
+				}
+
+				return threshold;
+			}
+
+			/// <summary>
+			/// Where the block of <paramref name="w"/>, its root or its last vertex, sits for its first link to the layer the
+			/// alignment comes from, when <paramref name="incoming"/>, or to the next layer, to run straight: the first in edge
+			/// order whose other end's block is placed, or negative infinity. A block counts as placed once
+			/// <see cref="PlaceBlock"/> has finished it, which gives ELK's boxes in <c>flowchart/mermaider-agentdriver-work-1</c>,
+			/// where counting a block from its start does not. When no other end is placed, the first link is queued for
+			/// <see cref="PostProcess"/>.
+			/// </summary>
+			private double Threshold(int w, bool incoming)
+			{
+				var links = incoming == down ? vertices.Up[w] : vertices.Down[w];
+				if (links is not { Count: > 0 })
+				{
+					return double.NegativeInfinity;
+				}
+
+				foreach (var link in links)
+				{
+					var o = OtherEnd(link, w);
+					if (_placed[root[o]] == Done)
+					{
+						return _x[root[o]] + offset[o] + Port(link, o) - offset[w] - Port(link, w);
+					}
+				}
+
+				buffers.StraightenQueue[_queued++] = (w, links[0]);
+				return double.NegativeInfinity;
+			}
+
+			/// <summary>
+			/// Algorithm 3's <c>post_process</c>: in the order they were queued, the block of each queued link moves to run the
+			/// link straight, or as far towards that as the vertices beside the block's vertices in their layers leave room. A
+			/// block with a vertex at the end of its layer on the side it would move to stays: moving it outward gave other
+			/// boxes than ELK's in the four neo-look state cases, <c>flowchart/mermaider-rfc-build-flow</c> and
+			/// <c>flowchart/mermaider-agentdriver-mcp-1</c>.
+			/// </summary>
+			private readonly void PostProcess()
+			{
+				for (var i = 0; i < _queued; i++)
+				{
+					buffers.Check.Tick();
+					var (w, link) = buffers.StraightenQueue[i];
+					var r = root[w];
+					var o = OtherEnd(link, w);
+					var move = _x[root[o]] + offset[o] + Port(link, o) - (_x[r] + offset[w] + Port(link, w));
+					var room = double.PositiveInfinity;
+					var z = r;
+					do
+					{
+						var beside = move > 0 ? Succ(z) : Pred(z);
+						if (move == 0 || beside < 0)
+						{
+							room = 0;
+							break;
+						}
+
+						var gap = move > 0
+							? _x[root[beside]] + offset[beside] - (_x[r] + offset[z]) - Separation(z, beside)
+							: _x[r] + offset[z] - (_x[root[beside]] + offset[beside]) - Separation(beside, z);
+						room = Math.Min(room, gap);
+						z = align[z];
+					}
+					while (z != r);
+
+					room = Math.Max(0, room);
+					_x[r] += Math.Abs(move) < room ? move : Math.Sign(move) * room;
 				}
 			}
 		}
