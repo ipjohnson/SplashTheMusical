@@ -61,8 +61,8 @@ public class LayeredRoutingTests
 		Routing.Run(graph, Placement.Run(graph));
 
 		var points = graph.Edges.Single(e => e.Id == "n11-n33").Route!.Points;
-		Verify(() => points.Count == 4);
-		Verify(() => Math.Abs(points[0].X - points[1].X) < 0.01);
+		points.Should().HaveCount(4);
+		Math.Abs(points[0].X - points[1].X).Should().BeLessThan(0.01);
 	}
 
 	[Test]
@@ -71,7 +71,7 @@ public class LayeredRoutingTests
 		// order-tie.txt, layout 2, whose second layer ELK orders b, c.
 		var routes = Route(LayeredDirection.Down, [Node("a"), Node("c"), Node("b")], [Edge("e0", "a", "b"), Edge("e1", "a", "c")], ["a", "b", "c"]);
 
-		Verify(() => routes == "e0 85.33,52 85.33,72 42,72 42,92; e1 98.67,52 98.67,72 142,72 142,92");
+		routes.Should().Be("e0 85.33,52 85.33,72 42,72 42,92; e1 98.67,52 98.67,72 142,72 142,92");
 	}
 
 	[Test]
@@ -80,7 +80,7 @@ public class LayeredRoutingTests
 		// routing.txt, layout 1.
 		var routes = Route([Node("a"), Node("b")], Edge("e0", "a", "b", new LayeredLabel(10, 18, LabelPlacement.Center, true)));
 
-		Verify(() => routes == "e0 42,52 42,150");
+		routes.Should().Be("e0 42,52 42,150");
 	}
 
 	[Test]
@@ -89,7 +89,7 @@ public class LayeredRoutingTests
 		// routing.txt, layout 2.
 		var routes = Route([Node("a"), Node("b", 100)], Edge("e0", "a", "b"), Edge("e1", "b", "a"));
 
-		Verify(() => routes == "e0 55.33,52 55.33,72 48.67,72 48.67,92; e1 75.33,92 75.33,72 68.67,72 68.67,52");
+		routes.Should().Be("e0 55.33,52 55.33,72 48.67,72 48.67,92; e1 75.33,92 75.33,72 68.67,72 68.67,52");
 	}
 
 	[Test]
@@ -98,7 +98,7 @@ public class LayeredRoutingTests
 		// routing.txt, layout 3, whose second layer ELK orders b, c.
 		var routes = Route(LayeredDirection.Up, [Node("a"), Node("c"), Node("b")], [Edge("e0", "a", "b"), Edge("e1", "a", "c")], ["a", "b", "c"]);
 
-		Verify(() => routes == "e0 85.33,92 85.33,72 42,72 42,52; e1 98.67,92 98.67,72 142,72 142,52");
+		routes.Should().Be("e0 85.33,92 85.33,72 42,72 42,52; e1 98.67,92 98.67,72 142,72 142,52");
 	}
 
 	[Test]
@@ -111,7 +111,7 @@ public class LayeredRoutingTests
 			[Edge("e1", "b", "d"), Edge("e0", "a", "c"), Edge("e2", "a", "d"), Edge("e3", "b", "c")],
 			["a", "b", "d", "c"]);
 
-		Verify(() => routes == "e1 135.33,52 135.33,72 92,72 92,112 48.67,112 48.67,132; e0 48.67,52 48.67,92 135.33,92 135.33,132; e2 35.33,52 35.33,132; e3 148.67,52 148.67,132");
+		routes.Should().Be("e1 135.33,52 135.33,72 92,72 92,112 48.67,112 48.67,132; e0 48.67,52 48.67,92 135.33,92 135.33,132; e2 35.33,52 35.33,132; e3 148.67,52 148.67,132");
 	}
 
 	[Test]
@@ -120,7 +120,7 @@ public class LayeredRoutingTests
 		// routing.txt, layout 5: b to c is split though a to d comes first in model order.
 		var routes = Route([Node("a", 152, 45), Node("b", 152, 45), Node("c", 152, 45), Node("d", 152, 45)], Edge("e0", "a", "c"), Edge("e1", "a", "d"), Edge("e2", "b", "c"), Edge("e3", "b", "d"));
 
-		Verify(() => routes == "e0 66,57 66,137; e1 110,57 110,97 258,97 258,137; e2 258,57 258,77 184,77 184,117 110,117 110,137; e3 302,57 302,137");
+		routes.Should().Be("e0 66,57 66,137; e1 110,57 110,97 258,97 258,137; e2 258,57 258,77 184,77 184,117 110,117 110,137; e3 302,57 302,137");
 	}
 
 	[Test]
@@ -130,7 +130,9 @@ public class LayeredRoutingTests
 		// the earlier track both cross, and with the second there neither does.
 		var plan = Routing.Tracks([Jog(0, 40, 228), Jog(1, 168, 230)], 20);
 
-		Verify(() => plan.Count == 2 && plan.Track[0] == 1 && plan.Track[1] == 0);
+		plan.Count.Should().Be(2);
+		plan.Track[0].Should().Be(1);
+		plan.Track[1].Should().Be(0);
 	}
 
 	[Test]
@@ -139,7 +141,10 @@ public class LayeredRoutingTests
 		// state/docs-stateDiagram-001: each order crosses one end, and ELK puts edge5, the later jog, on the earlier track.
 		var plan = Routing.Tracks([Jog(0, 12, 73), Jog(1, 101, 71)], 20);
 
-		Verify(() => plan.Count == 2 && plan.Track[0] == 1 && plan.Track[1] == 0 && plan.Split.All(s => s < 0));
+		plan.Count.Should().Be(2);
+		plan.Track[0].Should().Be(1);
+		plan.Track[1].Should().Be(0);
+		plan.Split.All(s => s < 0).Should().BeTrue();
 	}
 
 	[Test]
@@ -147,7 +152,8 @@ public class LayeredRoutingTests
 	{
 		var plan = Routing.Tracks([Jog(0, 85, 42), Jog(1, 99, 142)], 20);
 
-		Verify(() => plan.Count == 1 && plan.Track.All(t => t == 0));
+		plan.Count.Should().Be(1);
+		plan.Track.All(t => t == 0).Should().BeTrue();
 	}
 
 	[Test]
@@ -158,7 +164,10 @@ public class LayeredRoutingTests
 		// second. Its jog to n11, which leaves the other way, shares the first.
 		var plan = Routing.Tracks([Jog(0, 128.5, 88), Jog(1, 161, 184), Jog(2, 193.5, 214.25)], 20);
 
-		Verify(() => plan.Count == 2 && plan.Track[0] == 0 && plan.Track[1] == 1 && plan.Track[2] == 0);
+		plan.Count.Should().Be(2);
+		plan.Track[0].Should().Be(0);
+		plan.Track[1].Should().Be(1);
+		plan.Track[2].Should().Be(0);
 	}
 
 	[Test]
@@ -168,6 +177,9 @@ public class LayeredRoutingTests
 		// 7.7 apart, and ELK routes both on one track each, edge7 first.
 		var plan = Routing.Tracks([Jog(0, 180.6, 257), Jog(1, 239.6, 188.33)], 20);
 
-		Verify(() => plan.Count == 2 && plan.Track[0] == 0 && plan.Track[1] == 1 && plan.Split.All(s => s < 0));
+		plan.Count.Should().Be(2);
+		plan.Track[0].Should().Be(0);
+		plan.Track[1].Should().Be(1);
+		plan.Split.All(s => s < 0).Should().BeTrue();
 	}
 }

@@ -14,15 +14,15 @@ public class CurveTests
 
 	[Test]
 	public void TheFileIsFromThePinnedMermaid() =>
-		Verify(() => Lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
+		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
 	[Test]
 	public void TheCurvesAreTheSchemasCurveValues()
 	{
 		var schema = Records("curve-name").Select(fields => fields[1]).ToArray();
 		var ported = CurveNames.All.Select(entry => entry.Name).ToArray();
-		Verify(() => string.Join(' ', ported) == string.Join(' ', schema));
-		Verify(() => Enum.GetValues<Curve>().Length == schema.Length);
+		string.Join(' ', ported).Should().Be(string.Join(' ', schema));
+		Enum.GetValues<Curve>().Should().HaveCount(schema.Length);
 	}
 
 	[Test]
@@ -47,10 +47,10 @@ public class CurveTests
 			}
 		}
 
-		Verify(!problems.Take(20).Any(), $"{string.Join('\n', problems.Take(20))}");
+		problems.Take(20).Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 		foreach (var (name, _) in CurveNames.All)
 		{
-			Verify(() => counts.GetValueOrDefault(name) >= 20);
+			counts.GetValueOrDefault(name).Should().BeGreaterThanOrEqualTo(20);
 		}
 	}
 
@@ -70,8 +70,8 @@ public class CurveTests
 			}
 		}
 
-		Verify(!problems.Take(20).Any(), $"{string.Join('\n', problems.Take(20))}");
-		Verify(() => count >= 1000);
+		problems.Take(20).Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
+		count.Should().BeGreaterThanOrEqualTo(1000);
 	}
 
 	[Test]
@@ -100,18 +100,18 @@ public class CurveTests
 			}
 		}
 
-		Verify(!problems.Take(20).Any(), $"{string.Join('\n', problems.Take(20))}");
+		problems.Take(20).Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 		foreach (var name in new[] { "acos", "atan", "atan2", "sin", "cos", "hypot" })
 		{
-			Verify(() => counts.GetValueOrDefault(name) > 1000);
+			counts.GetValueOrDefault(name).Should().BeGreaterThan(1000);
 		}
 	}
 
 	[Test]
 	public void TheMarkerOffsetsAreMermaids()
 	{
-		Verify(() => Offsets(MarkerOffsets.Line) == Offsets(Records("marker-offset")));
-		Verify(() => Offsets(MarkerOffsets.Dash) == Offsets(Records("dash-offset")));
+		Offsets(MarkerOffsets.Line).Should().Be(Offsets(Records("marker-offset")));
+		Offsets(MarkerOffsets.Dash).Should().Be(Offsets(Records("dash-offset")));
 	}
 
 	private static IEnumerable<string[]> Records(string kind) =>

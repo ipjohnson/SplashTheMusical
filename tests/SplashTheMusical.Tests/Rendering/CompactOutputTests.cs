@@ -51,7 +51,7 @@ public class CompactOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg.Contains($" {name}=\"{written}\"", StringComparison.Ordinal), svg);
+		svg.Should().Contain($" {name}=\"{written}\"", svg);
 	}
 
 	[Test]
@@ -92,12 +92,12 @@ public class CompactOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg.Contains("<marker id=\"used\"", StringComparison.Ordinal), svg);
-		Verify(() => svg.Contains("<linearGradient id=\"fade\"/>", StringComparison.Ordinal), svg);
-		Verify(!svg.Contains("unused", StringComparison.Ordinal), svg);
-		Verify(!svg.Contains("shadow", StringComparison.Ordinal), svg);
-		Verify(!svg.Contains("other", StringComparison.Ordinal), svg);
-		Verify(() => svg.Split("<defs>").Length == 2, svg);
+		svg.Should().Contain("<marker id=\"used\"", svg);
+		svg.Should().Contain("<linearGradient id=\"fade\"/>", svg);
+		svg.Should().NotContain("unused", svg);
+		svg.Should().NotContain("shadow", svg);
+		svg.Should().NotContain("other", svg);
+		svg.Split("<defs>").Should().HaveCount(2, svg);
 	}
 
 	[Test]
@@ -131,7 +131,7 @@ public class CompactOutputTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\"><g class=\"nodes\"><text>A</text></g><g class=\"labels\"><text/></g></svg>", svg);
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\"><g class=\"nodes\"><text>A</text></g><g class=\"labels\"><text/></g></svg>", svg);
 	}
 
 	[Test]
@@ -152,7 +152,7 @@ public class CompactOutputTests
 
 		var svg = Encoding.UTF8.GetString(buffer.WrittenSpan);
 		const string Document = "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"1.23\"/></svg>";
-		Verify(() => svg == Document + Document, svg);
+		svg.Should().Be(Document + Document, svg);
 	}
 
 	[Test]
@@ -163,11 +163,11 @@ public class CompactOutputTests
 
 		var ends = Count(plain, "clip-path=\"url(#mermaid-marker-clip-");
 		var shared = Values(compact, "clip-path=\"url(#", ')').Distinct().Count();
-		Verify(() => ends == 3, plain);
-		Verify(() => Count(plain, "<clipPath") == ends, plain);
-		Verify(() => Count(compact, "clip-path=\"url(#mermaid-marker-clip-") == ends, compact);
-		Verify(() => shared == 1, compact);
-		Verify(() => Count(compact, "<clipPath") == shared, compact);
+		ends.Should().Be(3, plain);
+		Count(plain, "<clipPath").Should().Be(ends, plain);
+		Count(compact, "clip-path=\"url(#mermaid-marker-clip-").Should().Be(ends, compact);
+		shared.Should().Be(1, compact);
+		Count(compact, "<clipPath").Should().Be(shared, compact);
 		SvgDocuments.Checked(compact);
 	}
 
@@ -188,9 +188,9 @@ public class CompactOutputTests
 				// default, does not define, in mermaid.js's output as in the plain output.
 				var missing = named.Where(id => !ids.Contains(id) && (plainIds.Contains(id) || !plainSvg.Contains("url(#" + id + ")", StringComparison.Ordinal)));
 				var unnamed = Definitions(svg).Where(id => !named.Contains(id));
-				Verify(!missing.Any(), $"{name} names ids it does not have: {string.Join(", ", missing)}");
-				Verify(!unnamed.Any(), $"{name} has definitions nothing names: {string.Join(", ", unnamed)}");
-				Verify(!svg.Contains("<g/>", StringComparison.Ordinal), $"{name} has an empty group");
+				missing.Should().BeEmpty($"{name} names ids it does not have: {string.Join(", ", missing)}");
+				unnamed.Should().BeEmpty($"{name} has definitions nothing names: {string.Join(", ", unnamed)}");
+				svg.Should().NotContain("<g/>", $"{name} has an empty group");
 			}
 		}
 	}
@@ -202,10 +202,10 @@ public class CompactOutputTests
 		var compact = Compact.RenderSvg(Flowchart);
 
 		var named = Values(compact, "marker-end=\"url(#", ')').Distinct().Count();
-		Verify(() => Count(plain, "<marker") == 12);
-		Verify(() => named == 1, compact);
-		Verify(() => Count(compact, "<marker") == named, compact);
-		Verify(() => compact.Length < plain.Length);
+		Count(plain, "<marker").Should().Be(12);
+		named.Should().Be(1, compact);
+		Count(compact, "<marker").Should().Be(named, compact);
+		compact.Length.Should().BeLessThan(plain.Length);
 	}
 
 	/// <summary>
@@ -253,20 +253,20 @@ public class CompactOutputTests
 					foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 					{
 						var svg = shared.RenderSvg(source, new RenderOptions { Look = look, Output = output });
-						Verify(() => svg == fresh[look + output.PresentationAttributes + source], $"{look} {output.PresentationAttributes} after {string.Join(",", order)}:\n{source}");
+						svg.Should().Be(fresh[look + output.PresentationAttributes + source], $"{look} {output.PresentationAttributes} after {string.Join(",", order)}:\n{source}");
 					}
 				}
 
 				var styles = shared.ResolveStyles(shared.Parse(source), new RenderOptions { Look = order[0] });
 				var withStyles = shared.RenderSvg(source, new RenderOptions { Look = order[1], Styles = styles });
-				Verify(() => withStyles == fresh[order[1] + false + source], $"{order[1]} with the styles of {order[0]}:\n{source}");
+				withStyles.Should().Be(fresh[order[1] + false + source], $"{order[1]} with the styles of {order[0]}:\n{source}");
 			}
 		}
 
 		foreach (var source in sources)
 		{
-			Verify(() => fresh[compact + false + source] != fresh[plain + false + source], source);
-			Verify(() => fresh[compact + false + source].Length < fresh[plain + false + source].Length, source);
+			fresh[compact + false + source].Should().NotBe(fresh[plain + false + source], source);
+			fresh[compact + false + source].Length.Should().BeLessThan(fresh[plain + false + source].Length, source);
 		}
 	}
 
@@ -315,7 +315,7 @@ public class CompactOutputTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -326,7 +326,7 @@ public class CompactOutputTests
 		{
 			var plain = Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output }).Length;
 			var compact = Compact.RenderSvg(source, new RenderOptions { Output = output }).Length;
-			Verify(() => compact <= plain * 0.85, $"{(output.PresentationAttributes ? "attributes" : "stylesheet")}: {compact} of {plain}");
+			(compact <= plain * 0.85).Should().BeTrue($"{(output.PresentationAttributes ? "attributes" : "stylesheet")}: {compact} of {plain}");
 		}
 	}
 
@@ -335,7 +335,7 @@ public class CompactOutputTests
 		var buffer = new ArrayBufferWriter<byte>();
 		var writer = new SvgWriter(buffer, SvgOutput.Stylesheet, compact: true);
 		write(writer);
-		Verify(writer.IsComplete);
+		writer.IsComplete.Should().BeTrue();
 		return SvgDocuments.Checked(Encoding.UTF8.GetString(buffer.WrittenSpan));
 	}
 

@@ -20,7 +20,7 @@ public class TreemapTests
 
 	[Test]
 	public void TheFileIsFromThePinnedMermaid() =>
-		Verify(() => Lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
+		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
 	[Test]
 	public void EveryRectangleIsD3sWithinTolerance()
@@ -42,9 +42,9 @@ public class TreemapTests
 			nodes += treemap.Nodes.Count;
 		}
 
-		Verify(!problems.Take(20).Any(), $"{problems.Count} differences:\n{string.Join('\n', problems.Take(20))}");
-		Verify(() => treemaps.Count >= 100);
-		Verify(() => nodes >= 1000);
+		problems.Take(20).Should().BeEmpty($"{problems.Count} differences:\n{string.Join('\n', problems.Take(20))}");
+		treemaps.Count.Should().BeGreaterThanOrEqualTo(100);
+		nodes.Should().BeGreaterThanOrEqualTo(1000);
 	}
 
 	[Test]
@@ -69,7 +69,7 @@ public class TreemapTests
 			}
 		}
 
-		Verify(!problems.Take(20).Any(), $"{string.Join('\n', problems.Take(20))}");
+		problems.Take(20).Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	private static void Compare(TreemapRecord treemap, Func<NodeRecord, double[]> expected, string kind, List<string> problems)

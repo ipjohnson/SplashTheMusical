@@ -72,13 +72,13 @@ public class AnimationStylesheetTests
 		var steps = JsonNode.Parse(AnimationBasicTests.Fixture(name + ".steps.json"));
 		var manifest = JsonNode.Parse(AnimationBasicTests.Fixture(name + ".manifest.json"))!;
 
-		Verify(() => JsonNode.DeepEquals(metadata["steps"], steps), $"{metadata["steps"]!.ToJsonString()}");
+		JsonNode.DeepEquals(metadata["steps"], steps).Should().BeTrue($"{metadata["steps"]!.ToJsonString()}");
 		foreach (var member in new[] { "version", "duration", "autoplay", "loop", "hold", "intro", "names" })
 		{
-			Verify(() => JsonNode.DeepEquals(metadata[member], manifest[member]), $"{member}: {metadata[member]?.ToJsonString()}");
+			JsonNode.DeepEquals(metadata[member], manifest[member]).Should().BeTrue($"{member}: {metadata[member]?.ToJsonString()}");
 		}
 
-		Verify(() => metadata.AsObject().Count == 8);
+		metadata.AsObject().Count.Should().Be(8);
 	}
 
 	[Test]
@@ -86,7 +86,7 @@ public class AnimationStylesheetTests
 	{
 		var names = Root(Render(Steps)).Elements().Select(e => e.Name.LocalName).ToList();
 
-		Verify(() => names.IndexOf("metadata") == names.IndexOf("style") + 1);
+		names.IndexOf("metadata").Should().Be(names.IndexOf("style") + 1);
 	}
 
 	[Test]
@@ -96,15 +96,13 @@ public class AnimationStylesheetTests
 		var svg = Render(Steps, animation);
 		var rules = AnimatedRules(Style(svg));
 
-		Verify(() => rules.Count >= 4);
+		rules.Count.Should().BeGreaterThanOrEqualTo(4);
 		foreach (var rule in rules)
 		{
-			Verify(
-				() => rule.Contains("animation-duration:2s;animation-timing-function:linear;animation-delay:-2s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:paused;", StringComparison.Ordinal),
-				rule);
+			rule.Should().Contain("animation-duration:2s;animation-timing-function:linear;animation-delay:-2s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:paused;", rule);
 		}
 
-		Verify(() => !Metadata(svg)["autoplay"]!.GetValue<bool>());
+		Metadata(svg)["autoplay"]!.GetValue<bool>().Should().BeFalse();
 	}
 
 	[Test]
@@ -113,15 +111,13 @@ public class AnimationStylesheetTests
 		var svg = Render(Steps);
 		var rules = AnimatedRules(Style(svg));
 
-		Verify(() => rules.Count >= 4);
+		rules.Count.Should().BeGreaterThanOrEqualTo(4);
 		foreach (var rule in rules)
 		{
-			Verify(
-				() => rule.Contains("animation-duration:2s;animation-timing-function:linear;animation-delay:0s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:running;", StringComparison.Ordinal),
-				rule);
+			rule.Should().Contain("animation-duration:2s;animation-timing-function:linear;animation-delay:0s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:running;", rule);
 		}
 
-		Verify(() => Metadata(svg)["autoplay"]!.GetValue<bool>());
+		Metadata(svg)["autoplay"]!.GetValue<bool>().Should().BeTrue();
 	}
 
 	[Test]
@@ -130,8 +126,11 @@ public class AnimationStylesheetTests
 		var metadata = Metadata(Render(Steps));
 		var once = Metadata(Render(Steps.Replace("animation:\n", "animation:\n  loop: false\n", StringComparison.Ordinal)));
 
-		Verify(() => metadata["loop"]!.GetValue<bool>() && metadata["hold"]!.GetValue<double>() == 1 && metadata["intro"]!.GetValue<double>() == 1);
-		Verify(() => !once["loop"]!.GetValue<bool>() && once["intro"]!.GetValue<double>() == 1);
+		metadata["loop"]!.GetValue<bool>().Should().BeTrue();
+		metadata["hold"]!.GetValue<double>().Should().Be(1);
+		metadata["intro"]!.GetValue<double>().Should().Be(1);
+		once["loop"]!.GetValue<bool>().Should().BeFalse();
+		once["intro"]!.GetValue<double>().Should().Be(1);
 	}
 
 	[Test]
@@ -141,9 +140,7 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(Steps, new AnimationOptions { Autoplay = autoplay }));
 
-		Verify(style.Contains(
-			"@media (prefers-reduced-motion: reduce){#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
-			StringComparison.Ordinal));
+		style.Should().Contain("@media (prefers-reduced-motion: reduce){#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}");
 	}
 
 	[Test]
@@ -153,9 +150,7 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(Steps, new AnimationOptions { Autoplay = autoplay }));
 
-		Verify(style.EndsWith(
-			"@media print{#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
-			StringComparison.Ordinal));
+		style.Should().EndWith("@media print{#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}");
 	}
 
 	/// <summary>A dash animates the edge's path inside its group, which does not carry the class <c>stm-anim</c>.</summary>
@@ -164,9 +159,9 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render("---\nconfig:\n  layout: dagre\nanimation:\n  steps:\n    - flow: [e1]\n---\nflowchart LR\n  A e1@--> B\n"));
 
-		Verify(style.Contains("#login .stm-anim-0>[data-edge]{animation-name:", StringComparison.Ordinal), style);
-		Verify(style.Contains("@media (prefers-reduced-motion: reduce){#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", StringComparison.Ordinal), style);
-		Verify(style.Contains("@media print{#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", StringComparison.Ordinal), style);
+		style.Should().Contain("#login .stm-anim-0>[data-edge]{animation-name:", style);
+		style.Should().Contain("@media (prefers-reduced-motion: reduce){#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", style);
+		style.Should().Contain("@media print{#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", style);
 	}
 
 	[Test]
@@ -175,8 +170,9 @@ public class AnimationStylesheetTests
 		var root = Root(Render(Steps.Replace("flowchart LR\n", "flowchart LR\n  accDescr: A request from A to B\n", StringComparison.Ordinal)));
 		var desc = root.Elements().Single(e => e.Name.LocalName == "desc");
 
-		Verify(() => (string?)root.Attribute("aria-describedby") == "chart-desc-login" && (string?)desc.Attribute("id") == "chart-desc-login");
-		Verify(() => desc.Value == "A request from A to B\n1. A\n2. B", desc.Value);
+		((string?)root.Attribute("aria-describedby")).Should().Be("chart-desc-login");
+		((string?)desc.Attribute("id")).Should().Be("chart-desc-login");
+		desc.Value.Should().Be("A request from A to B\n1. A\n2. B", desc.Value);
 	}
 
 	[Test]
@@ -189,8 +185,8 @@ public class AnimationStylesheetTests
 
 		var expected = string.Join('\n', labels);
 
-		Verify(() => (string?)root.Attribute("aria-describedby") == "chart-desc-login");
-		Verify(() => desc.Value == expected, desc.Value);
+		((string?)root.Attribute("aria-describedby")).Should().Be("chart-desc-login");
+		desc.Value.Should().Be(expected, desc.Value);
 	}
 
 	[Test]
@@ -198,7 +194,7 @@ public class AnimationStylesheetTests
 	{
 		var desc = Root(Render(Marked)).Elements().Single(e => e.Name.LocalName == "desc");
 
-		Verify(() => desc.Value == "2. Step 2", desc.Value);
+		desc.Value.Should().Be("2. Step 2", desc.Value);
 	}
 
 	[Test]
@@ -207,7 +203,7 @@ public class AnimationStylesheetTests
 		var source = Steps.Replace("flowchart LR\n", "flowchart LR\n  accDescr: A request from A to B\n", StringComparison.Ordinal);
 		var desc = Root(Render(source, new AnimationOptions { Enabled = false })).Elements().Single(e => e.Name.LocalName == "desc");
 
-		Verify(() => desc.Value == "A request from A to B", desc.Value);
+		desc.Value.Should().Be("A request from A to B", desc.Value);
 	}
 
 	[Test]
@@ -219,8 +215,8 @@ public class AnimationStylesheetTests
 			.Where(e => ((string?)e.Attribute("class"))?.Split(' ') is { } classes && (classes.Contains("stm-anim-dot") || classes.Contains("stm-anim-trail")))
 			.ToList();
 
-		Verify(() => marks.Count > 0);
-		Verify(() => marks.TrueForAll(e => (string?)e.Attribute("aria-hidden") == "true"));
+		marks.Count.Should().BeGreaterThan(0);
+		marks.TrueForAll(e => (string?)e.Attribute("aria-hidden") == "true").Should().BeTrue();
 	}
 
 	[Test]
@@ -229,13 +225,13 @@ public class AnimationStylesheetTests
 		var svg = Render(Steps);
 		var style = Style(svg);
 
-		Verify(svg.Contains("<g class=\"stm-anim stm-anim-0\"><g class=\"node default\" id=\"login-flowchart-A-0\"", StringComparison.Ordinal));
-		Verify(svg.Contains("<g class=\"stm-anim stm-anim-1\"><g class=\"node default\" id=\"login-flowchart-B-1\"", StringComparison.Ordinal));
-		Verify(svg.Contains("<g class=\"stm-anim stm-anim-2\"><path d=\"", StringComparison.Ordinal));
-		Verify(style.Contains("@keyframes login-stm-anim-0{0%{opacity:0;animation-timing-function:cubic-bezier(0,0,0.58,1);}24.999999%{opacity:1;}100%{opacity:1;}}", StringComparison.Ordinal));
-		Verify(style.Contains("#login .stm-anim-0{animation-name:login-stm-anim-0;", StringComparison.Ordinal));
+		svg.Should().Contain("<g class=\"stm-anim stm-anim-0\"><g class=\"node default\" id=\"login-flowchart-A-0\"");
+		svg.Should().Contain("<g class=\"stm-anim stm-anim-1\"><g class=\"node default\" id=\"login-flowchart-B-1\"");
+		svg.Should().Contain("<g class=\"stm-anim stm-anim-2\"><path d=\"");
+		style.Should().Contain("@keyframes login-stm-anim-0{0%{opacity:0;animation-timing-function:cubic-bezier(0,0,0.58,1);}24.999999%{opacity:1;}100%{opacity:1;}}");
+		style.Should().Contain("#login .stm-anim-0{animation-name:login-stm-anim-0;");
 		var names = style.Split("@keyframes ").Skip(1).Select(k => k[..k.IndexOf('{', StringComparison.Ordinal)]).ToList();
-		Verify(() => names.Count(n => n.StartsWith("login-stm-anim-", StringComparison.Ordinal)) == names.Count - 2, $"{string.Join(", ", names)}");
+		names.Count(n => n.StartsWith("login-stm-anim-", StringComparison.Ordinal)).Should().Be(names.Count - 2, $"{string.Join(", ", names)}");
 	}
 
 	[Test]
@@ -246,13 +242,13 @@ public class AnimationStylesheetTests
 		var path = Root(svg).Descendants().Single(e => (string?)e.Attribute("data-id") == "e1" && e.Name.LocalName == "path");
 		var d = (string)path.Attribute("d")!;
 
-		Verify(style.Contains($"#login .stm-anim-2-dot-0{{offset-path:path(\"{d}\");animation-name:", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{offset-distance:0%;animation-timing-function:linear;}49.999999%{offset-distance:0%;animation-timing-function:linear;}100%{offset-distance:100%;}}", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;animation-timing-function:step-end;}100%{opacity:0;}}", StringComparison.Ordinal));
+		style.Should().Contain($"#login .stm-anim-2-dot-0{{offset-path:path(\"{d}\");animation-name:");
+		style.Should().Contain("{0%{offset-distance:0%;animation-timing-function:linear;}49.999999%{offset-distance:0%;animation-timing-function:linear;}100%{offset-distance:100%;}}");
+		style.Should().Contain("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;animation-timing-function:step-end;}100%{opacity:0;}}");
 		var group = path.Parent!;
 		var marks = group.Elements().Skip(1).Select(e => ((string)e.Attribute("class")!, e.Name.LocalName)).ToList();
-		Verify(() => (string?)group.Attribute("class") == "stm-anim stm-anim-2");
-		Verify(() => marks.SequenceEqual(new[] { ("stm-anim stm-anim-trail stm-anim-2-trail-0", "path"), ("stm-anim stm-anim-dot stm-anim-2-dot-0", "circle") }), $"{string.Join(", ", marks)}");
+		((string?)group.Attribute("class")).Should().Be("stm-anim stm-anim-2");
+		marks.Should().Equal(new[] { ("stm-anim stm-anim-trail stm-anim-2-trail-0", "path"), ("stm-anim stm-anim-dot stm-anim-2-dot-0", "circle") }, $"{string.Join(", ", marks)}");
 	}
 
 	/// <summary>
@@ -264,9 +260,9 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(AnimationBasicTests.Fixture("request-flow.mmd")));
 
-		Verify(() => 4.8 / 6 < 0.8);
-		Verify(style.Contains("66.683333%{opacity:1;animation-timing-function:step-end;}79.999999%{opacity:0;}100%{opacity:0;}}", StringComparison.Ordinal), style);
-		Verify(!style.Contains("}80%{", StringComparison.Ordinal), style);
+		(4.8 / 6).Should().BeLessThan(0.8);
+		style.Should().Contain("66.683333%{opacity:1;animation-timing-function:step-end;}79.999999%{opacity:0;}100%{opacity:0;}}", style);
+		style.Should().NotContain("}80%{", style);
 	}
 
 	[Test]
@@ -274,8 +270,8 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render("---\nconfig:\n  layout: dagre\nanimation:\n  steps:\n    - travel: B -> A\n---\nflowchart LR\n  A e1@--> B\n"));
 
-		Verify(style.Contains("{0%{offset-distance:100%;animation-timing-function:linear;}100%{offset-distance:0%;}}", StringComparison.Ordinal), style);
-		Verify(style.Contains("{0%{stroke-dashoffset:-1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", StringComparison.Ordinal), style);
+		style.Should().Contain("{0%{offset-distance:100%;animation-timing-function:linear;}100%{offset-distance:0%;}}", style);
+		style.Should().Contain("{0%{stroke-dashoffset:-1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", style);
 	}
 
 	[Test]
@@ -283,19 +279,19 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(Steps));
 
-		Verify(style.Contains("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;}100%{opacity:1;}}", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{stroke-dashoffset:1;animation-timing-function:linear;}49.999999%{stroke-dashoffset:1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", StringComparison.Ordinal));
+		style.Should().Contain("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;}100%{opacity:1;}}");
+		style.Should().Contain("{0%{stroke-dashoffset:1;animation-timing-function:linear;}49.999999%{stroke-dashoffset:1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}");
 	}
 
 	[Test]
 	public void TheAttributeOutputOfAnAnimatedDiagramIsTheStillDiagramsOutput() =>
-		Verify(Render(Steps, output: SvgOutput.Attributes) == Render(Still, output: SvgOutput.Attributes));
+		Render(Steps, output: SvgOutput.Attributes).Should().Be(Render(Still, output: SvgOutput.Attributes));
 
 	[Test]
 	public void ADisabledAnimationWritesTheStillDiagram()
 	{
 		var disabled = new AnimationOptions { Enabled = false };
-		Verify(Render(Steps, disabled) == Render(Still));
+		Render(Steps, disabled).Should().Be(Render(Still));
 	}
 
 	[Test]
@@ -303,8 +299,8 @@ public class AnimationStylesheetTests
 	{
 		var svg = Render(Still);
 
-		Verify(!svg.Contains("stm-anim", StringComparison.Ordinal));
-		Verify(!svg.Contains("<metadata", StringComparison.Ordinal));
+		svg.Should().NotContain("stm-anim");
+		svg.Should().NotContain("<metadata");
 	}
 
 	[Test]
@@ -325,14 +321,14 @@ public class AnimationStylesheetTests
 		var root = Root(svg);
 		string? Wrapper(Func<XElement, bool> part) => (string?)root.Descendants().Single(part).Parent!.Attribute("class");
 
-		Verify(style.Contains("#login .stm-anim-0{transform-box:fill-box;transform-origin:50% 50%;animation-name:login-stm-anim-0;", StringComparison.Ordinal));
-		Verify(style.Contains("@keyframes login-stm-anim-0{0%{scale:1;animation-timing-function:linear;}49.999999%{scale:1;animation-timing-function:cubic-bezier(0,0,0.58,1);}62.499999%{scale:1.12;", StringComparison.Ordinal));
-		Verify(style.Contains("#login .stm-anim-1{animation-name:login-stm-anim-1;", StringComparison.Ordinal));
-		Verify(style.Contains("#login .stm-anim-1-fade{animation-name:login-stm-anim-1;", StringComparison.Ordinal));
-		Verify(!style.Contains("#login .stm-anim-0-fade", StringComparison.Ordinal));
-		Verify(() => Wrapper(e => (string?)e.Attribute("data-et") == "life-line" && (string?)e.Attribute("data-id") == "Bob") == "stm-anim stm-anim-1-fade");
-		Verify(() => Wrapper(e => (string?)e.Attribute("data-et") == "participant" && (string?)e.Attribute("data-id") == "Alice") == "stm-anim stm-anim-0");
-		Verify(() => Wrapper(e => (string?)e.Attribute("data-et") == "life-line" && (string?)e.Attribute("data-id") == "Alice") is null);
+		style.Should().Contain("#login .stm-anim-0{transform-box:fill-box;transform-origin:50% 50%;animation-name:login-stm-anim-0;");
+		style.Should().Contain("@keyframes login-stm-anim-0{0%{scale:1;animation-timing-function:linear;}49.999999%{scale:1;animation-timing-function:cubic-bezier(0,0,0.58,1);}62.499999%{scale:1.12;");
+		style.Should().Contain("#login .stm-anim-1{animation-name:login-stm-anim-1;");
+		style.Should().Contain("#login .stm-anim-1-fade{animation-name:login-stm-anim-1;");
+		style.Should().NotContain("#login .stm-anim-0-fade");
+		Wrapper(e => (string?)e.Attribute("data-et") == "life-line" && (string?)e.Attribute("data-id") == "Bob").Should().Be("stm-anim stm-anim-1-fade");
+		Wrapper(e => (string?)e.Attribute("data-et") == "participant" && (string?)e.Attribute("data-id") == "Alice").Should().Be("stm-anim stm-anim-0");
+		Wrapper(e => (string?)e.Attribute("data-et") == "life-line" && (string?)e.Attribute("data-id") == "Alice").Should().BeNull();
 	}
 
 	[Test]
@@ -342,9 +338,9 @@ public class AnimationStylesheetTests
 		var line = Root(svg).Descendants().Single(e => (string?)e.Attribute("data-et") == "message" && (string?)e.Attribute("data-from") == "Client");
 		var parts = line.Parent!.Elements().Select(e => e.Name.LocalName).ToList();
 
-		Verify(() => (string?)line.Parent!.Attribute("class") == "stm-anim stm-anim-0");
-		Verify(() => parts.SequenceEqual(new[] { "text", "line", "path", "circle" }), $"{string.Join(", ", parts)}");
-		Verify(Style(svg).Contains($"#login .stm-anim-0-dot-0{{offset-path:path(\"M{line.Attribute("x1")!.Value},{line.Attribute("y1")!.Value}L{line.Attribute("x2")!.Value},{line.Attribute("y1")!.Value}\");", StringComparison.Ordinal));
+		((string?)line.Parent!.Attribute("class")).Should().Be("stm-anim stm-anim-0");
+		parts.Should().Equal(new[] { "text", "line", "path", "circle" }, $"{string.Join(", ", parts)}");
+		Style(svg).Should().Contain($"#login .stm-anim-0-dot-0{{offset-path:path(\"M{line.Attribute("x1")!.Value},{line.Attribute("y1")!.Value}L{line.Attribute("x2")!.Value},{line.Attribute("y1")!.Value}\");");
 	}
 
 	[Test]
@@ -369,9 +365,9 @@ public class AnimationStylesheetTests
 		var style = Style(Render(source));
 		var border = Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(source)).Config.ThemeVariables!["nodeBorder"]!.String;
 
-		Verify(style.Contains($"{{0%{{stroke:#dd3333;animation-timing-function:linear;}}49.999999%{{stroke:{border};}}100%{{stroke:{border};}}}}", StringComparison.Ordinal));
-		Verify(style.Contains("{0%{translate:0px 0px;animation-timing-function:linear;}100%{translate:10px -4.5px;}}", StringComparison.Ordinal));
-		Verify(style.Contains("#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label),#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label) *{animation-name:", StringComparison.Ordinal));
+		style.Should().Contain($"{{0%{{stroke:#dd3333;animation-timing-function:linear;}}49.999999%{{stroke:{border};}}100%{{stroke:{border};}}}}");
+		style.Should().Contain("{0%{translate:0px 0px;animation-timing-function:linear;}100%{translate:10px -4.5px;}}");
+		style.Should().Contain("#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label),#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label) *{animation-name:");
 	}
 
 	[Test]
@@ -379,17 +375,20 @@ public class AnimationStylesheetTests
 	{
 		var (a, b, glow, shadow) = Effects(Steps + "\n  class A active");
 
-		Verify(() => (string?)a.Parent!.Attribute("class") == "stm-anim stm-anim-0" && (string?)b.Parent!.Attribute("class") == "stm-anim stm-anim-1");
-		Verify(() => glow.Parent == a.Parent && shadow.Parent == b.Parent);
-		Verify(() => glow.IsBefore(a) && shadow.IsBefore(b));
+		((string?)a.Parent!.Attribute("class")).Should().Be("stm-anim stm-anim-0");
+		((string?)b.Parent!.Attribute("class")).Should().Be("stm-anim stm-anim-1");
+		glow.Parent.Should().BeSameAs(a.Parent);
+		shadow.Parent.Should().BeSameAs(b.Parent);
+		glow.IsBefore(a).Should().BeTrue();
+		shadow.IsBefore(b).Should().BeTrue();
 
 		// A paint track's selectors reach the node's shapes and not its shadow's.
 		var painted = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
 			"---\nanimation:\n  tracks:\n    - target: A\n      fill:\n        - { at: 0s, value: \"#dd3333\" }\n        - { at: 1s, value: inherit }\n---\nflowchart LR\n  A --> B\n",
 			new RenderOptions { SvgId = "login", Look = "midnight" }));
 		var wrappers = Root(painted).Descendants().Where(e => (string?)e.Attribute("class") == "stm-shadow").Select(e => (string?)e.Parent!.Attribute("class")).ToList();
-		Verify(() => Style(painted).Contains("#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label)", StringComparison.Ordinal));
-		Verify(() => wrappers.SequenceEqual(["stm-anim stm-anim-0", "nodes"]), $"{string.Join(", ", wrappers)}");
+		Style(painted).Should().Contain("#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label)");
+		wrappers.Should().Equal(["stm-anim stm-anim-0", "nodes"], $"{string.Join(", ", wrappers)}");
 	}
 
 	[Test]
@@ -399,8 +398,12 @@ public class AnimationStylesheetTests
 		var source = Steps.Replace("layout: dagre\n", "layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\n", StringComparison.Ordinal) + "\n  class A active";
 		var (a, b, glow, shadow) = Effects(source);
 
-		Verify(() => (string?)glow.Parent!.Attribute("class") == "stm-anim stm-anim-0" && (string?)shadow.Parent!.Attribute("class") == "stm-anim stm-anim-1");
-		Verify(() => (string?)glow.Parent!.Parent!.Attribute("class") == "stm-shadows" && glow.IsBefore(a) && shadow.IsBefore(a) && b.Parent!.Parent == a.Parent!.Parent);
+		((string?)glow.Parent!.Attribute("class")).Should().Be("stm-anim stm-anim-0");
+		((string?)shadow.Parent!.Attribute("class")).Should().Be("stm-anim stm-anim-1");
+		((string?)glow.Parent!.Parent!.Attribute("class")).Should().Be("stm-shadows");
+		glow.IsBefore(a).Should().BeTrue();
+		shadow.IsBefore(a).Should().BeTrue();
+		b.Parent!.Parent.Should().BeSameAs(a.Parent!.Parent);
 
 		// Each group starts with an unpainted rect centred on its node, so a scale moves the shadow with the node.
 		foreach (var (node, effect) in new[] { (a, glow), (b, shadow) })
@@ -408,8 +411,11 @@ public class AnimationStylesheetTests
 			var rect = effect.Parent!.Elements().First();
 			var at = ((string)node.Attribute("transform")!)["translate(".Length..^1].Split(", ").Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 			double Value(string name) => double.Parse((string)rect.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
-			Verify(() => rect.Name.LocalName == "rect" && (string?)rect.Attribute("fill") == "none" && (string?)rect.Attribute("stroke") == "none");
-			Verify(() => Math.Abs(Value("x") + (Value("width") / 2) - at[0]) < 0.01 && Math.Abs(Value("y") + (Value("height") / 2) - at[1]) < 0.01);
+			rect.Name.LocalName.Should().Be("rect");
+			((string?)rect.Attribute("fill")).Should().Be("none");
+			((string?)rect.Attribute("stroke")).Should().Be("none");
+			Math.Abs(Value("x") + (Value("width") / 2) - at[0]).Should().BeLessThan(0.01);
+			Math.Abs(Value("y") + (Value("height") / 2) - at[1]).Should().BeLessThan(0.01);
 		}
 	}
 
@@ -432,8 +438,8 @@ public class AnimationStylesheetTests
 			var steps = Steps + "\n  class A active";
 			var still = Still + "\n  class A active";
 
-			Verify(() => Draw(steps, new AnimationOptions { Enabled = false }, SvgOutput.Stylesheet) == Draw(still, null, SvgOutput.Stylesheet), look);
-			Verify(() => Draw(steps, null, SvgOutput.Attributes) == Draw(still, null, SvgOutput.Attributes), look);
+			Draw(steps, new AnimationOptions { Enabled = false }, SvgOutput.Stylesheet).Should().Be(Draw(still, null, SvgOutput.Stylesheet), look);
+			Draw(steps, null, SvgOutput.Attributes).Should().Be(Draw(still, null, SvgOutput.Attributes), look);
 		}
 	}
 
@@ -460,7 +466,7 @@ public class AnimationStylesheetTests
 	[Arguments("animation-play-state", "paused", true)]
 	[Arguments("opacity", "0", false)]
 	public void AnAnimationDeclarationTakesOnlyItsGrammar(string property, string value, bool allowed) =>
-		Verify(() => (CssDeclaration.Animated(property, value) is not null) == allowed);
+		(CssDeclaration.Animated(property, value) is not null).Should().Be(allowed);
 
 	[Test]
 	[Arguments("animation-name: login-stm-anim-0")]
@@ -471,17 +477,17 @@ public class AnimationStylesheetTests
 	[Arguments("translate: 1px 2px")]
 	public void TheSourceCannotGiveAnAnimationDeclaration(string declaration)
 	{
-		Verify(CssDeclaration.FromSource(declaration, important: false) is null);
+		CssDeclaration.FromSource(declaration, important: false).Should().BeNull();
 		var colon = declaration.IndexOf(':', StringComparison.Ordinal);
-		Verify(CssDeclaration.FromTheme(declaration[..colon], declaration[(colon + 1)..]) is null);
+		CssDeclaration.FromTheme(declaration[..colon], declaration[(colon + 1)..]).Should().BeNull();
 	}
 
 	[Test]
 	public void TheSanitizerKeepsOnlyKeyframeNamesOfTheSvgsOwnId()
 	{
-		Verify(CssDeclaration.IsAllowedText("animation-name:login-stm-anim-0", "login"));
-		Verify(!CssDeclaration.IsAllowedText("animation-name:other-stm-anim-0", "login"));
-		Verify(!CssDeclaration.IsAllowedText("animation-name:dash", "login"));
+		CssDeclaration.IsAllowedText("animation-name:login-stm-anim-0", "login").Should().BeTrue();
+		CssDeclaration.IsAllowedText("animation-name:other-stm-anim-0", "login").Should().BeFalse();
+		CssDeclaration.IsAllowedText("animation-name:dash", "login").Should().BeFalse();
 	}
 
 	[Test]
@@ -490,8 +496,8 @@ public class AnimationStylesheetTests
 		const string svg = """<svg xmlns="http://www.w3.org/2000/svg"><metadata class="stm-animation">{"a":1}<rect width="1"/></metadata></svg>""";
 		var result = SvgSanitizer.Sanitize(svg);
 
-		Verify(result.Svg.Contains("<metadata class=\"stm-animation\">{\"a\":1}</metadata>", StringComparison.Ordinal), result.Svg);
-		Verify(() => result.Violations.Count == 1);
+		result.Svg.Should().Contain("<metadata class=\"stm-animation\">{\"a\":1}</metadata>", result.Svg);
+		result.Violations.Should().HaveCount(1);
 	}
 
 	// The style rules that start animations, without the reduced-motion rule.

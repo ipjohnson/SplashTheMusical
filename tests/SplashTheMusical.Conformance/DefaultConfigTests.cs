@@ -43,7 +43,7 @@ public class DefaultConfigTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => expected.Count >= 524);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		expected.Count.Should().BeGreaterThanOrEqualTo(524);
 	}
 }

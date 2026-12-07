@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
@@ -143,9 +142,9 @@ public class ServicesTests
 		});
 
 		var options = provider.GetRequiredService<MermaidOptions>();
-		options.LockedKeys.Should().Equal("theme", "fontSize");
+		options.LockedKeys.Should().Equal(["theme", "fontSize"]);
 		options.Limits.MaxInputLength.Should().Be(4);
-		provider.GetRequiredService<IMermaid>().Invoking(mermaid => mermaid.RenderSvg("info\n")).Should().Throw<MermaidResourceLimitException>();
+		Throws<MermaidResourceLimitException>(() => provider.GetRequiredService<IMermaid>().RenderSvg("info\n"));
 	}
 
 	[Test]
@@ -181,7 +180,7 @@ public class ServicesTests
 		var project = File.ReadAllLines(Path.Combine(Repository(), "src", "SplashTheMusical", "SplashTheMusical.csproj"));
 
 		project.Where(line => line.Contains("PackageReference", StringComparison.Ordinal)).Select(line => line.Trim())
-			.Should().Equal("<PackageReference Include=\"Microsoft.Extensions.DependencyInjection.Abstractions\" />");
+			.Should().Equal(["<PackageReference Include=\"Microsoft.Extensions.DependencyInjection.Abstractions\" />"]);
 	}
 
 	private static void AssertBoxIsMeasuredBy(ServiceProvider provider, FixedMeasurer measurer)

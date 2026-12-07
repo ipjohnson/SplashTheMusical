@@ -58,7 +58,7 @@ public class AnimationMessageTests
 	{
 		var animation = Animate(Orders, Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(
 			animation,
 			"0-1 Orders stream into the topic P>T",
@@ -92,10 +92,10 @@ public class AnimationMessageTests
 	{
 		var animation = Animate("steps:\n  - travel: { route: Producers -> Topic -> Billing \"GET\", becomes: done }\n  - travel: Topic -> Shipping \"ship\"", Flowchart);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Travels(animation, "e0 0+0.5 until 1 token 'GET'", "e1 0.5+0.5 until 1 token 'done'", "e2 1+1 until 2 token 'ship'");
 		var odd = Animate("steps:\n  - travel: { route: Producers -> Topic -> Billing -> Dead letters, token: a, becomes: b }", Flowchart);
-		Verify(() => Line(odd.Tracks[1]) == "e1 0.333+0.333 until 1 token 'a' becomes 'b'", $"{string.Join('\n', odd.Tracks.Select(Line))}");
+		Line(odd.Tracks[1]).Should().Be("e1 0.333+0.333 until 1 token 'a' becomes 'b'", $"{string.Join('\n', odd.Tracks.Select(Line))}");
 	}
 
 	[Test]
@@ -105,7 +105,7 @@ public class AnimationMessageTests
 			"steps:\n  - stream: Client -> S\n  - travel: { from: Client, to: [S, Client], token: hi, each: true, ends: lost }\n  - ping: Client -> S\n  - draw: S -> Client\n  - erase: Client -> Client",
 			Sequence);
 
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Travels(
 			animation,
 			"msg:1 0+1 stream steady",
@@ -127,10 +127,10 @@ public class AnimationMessageTests
 			var before = Mermaid.Default.Parse(source).Animation!;
 			var after = Mermaid.Default.Parse(expanded).Animation!;
 
-			Verify(() => after.Problems.Count == 0, $"{expanded}\n{string.Join('\n', after.Problems)}");
-			Verify(() => before.Steps.SequenceEqual(after.Steps), $"{expanded}");
-			Verify(() => before.Tracks.Select(Line).SequenceEqual(after.Tracks.Select(Line)), $"{expanded}");
-			Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded, $"{expanded}");
+			after.Problems.Should().BeEmpty($"{expanded}\n{string.Join('\n', after.Problems)}");
+			before.Steps.Should().Equal(after.Steps, $"{expanded}");
+			before.Tracks.Select(Line).Should().Equal(after.Tracks.Select(Line), $"{expanded}");
+			Mermaid.Default.ExpandAnimation(expanded).Should().Be(expanded, $"{expanded}");
 		}
 	}
 
@@ -149,8 +149,8 @@ public class AnimationMessageTests
 	{
 		var animation = Animate($"steps:\n  - {action}\n  - show: [Topic]", Flowchart);
 
-		Verify(() => animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', animation.Problems)}");
-		Verify(() => animation.Steps.Count >= 1);
+		animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', animation.Problems)}");
+		animation.Steps.Count.Should().BeGreaterThanOrEqualTo(1);
 	}
 
 	[Test]
@@ -164,7 +164,7 @@ public class AnimationMessageTests
 	{
 		var animation = Animate($"tracks:\n  - target: e1\n    travel: {span}", Flowchart);
 
-		Verify(() => animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', animation.Problems)}");
+		animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', animation.Problems)}");
 	}
 
 	[Test]
@@ -173,36 +173,43 @@ public class AnimationMessageTests
 		var animation = Mermaid.Default.Parse(Source(Orders, Flowchart)).Animation!;
 		var messages = AnimationMessages.Lower(animation, Target);
 
-		Verify(() => !messages.Lowered.Tracks.Any(t => t.Property == AnimationProperty.Travel && AnimationMessages.Lowers(t.Travel!)));
+		messages.Lowered.Tracks.Any(t => t.Property == AnimationProperty.Travel && AnimationMessages.Lowers(t.Travel!)).Should().BeFalse();
 		var overlays = messages.Lowered.Tracks.Where(t => t.Elements[0].Kind == AnimationElementKind.Overlay).ToList();
-		Verify(() => overlays.All(t => t.Property is AnimationProperty.Opacity or AnimationProperty.Translate or AnimationProperty.Dash));
-		Verify(() => messages.Of("e3").Select(o => o.Id).SequenceEqual(["e3~trail-0", "e3~token-0", "e3~token-1", "e3~trail-1", "e3~token-2", "e3~stream-0"]), $"{string.Join(", ", messages.Of("e3").Select(o => o.Id))}");
+		overlays.All(t => t.Property is AnimationProperty.Opacity or AnimationProperty.Translate or AnimationProperty.Dash).Should().BeTrue();
+		messages.Of("e3").Select(o => o.Id).Should().Equal(["e3~trail-0", "e3~token-0", "e3~token-1", "e3~trail-1", "e3~token-2", "e3~stream-0"], $"{string.Join(", ", messages.Of("e3").Select(o => o.Id))}");
 		var rejected = messages.Of("e3")[2];
-		Verify(() => rejected.Token == new AnimationToken("rejected", AnimationRole.Fail));
+		rejected.Token.Should().Be(new AnimationToken("rejected", AnimationRole.Fail));
 
 		// A token starts at the path's start and its last translate key is the path's end, and a reply runs from the end.
 		var token = messages.Of("e1")[1];
 		var moves = Keys(messages, token.Id, AnimationProperty.Translate);
-		Verify(() => token.Start == (0, 0) && moves[0] == new AnimationPoint(0, 0) && moves[^1] == new AnimationPoint(100, 0), $"{token.Start} {string.Join(", ", moves)}");
+		token.Start.Should().Be((0, 0), $"{token.Start} {string.Join(", ", moves)}");
+		moves[0].Should().Be(new AnimationPoint(0, 0), $"{token.Start} {string.Join(", ", moves)}");
+		moves[^1].Should().Be(new AnimationPoint(100, 0), $"{token.Start} {string.Join(", ", moves)}");
 		var reply = messages.Overlays.Single(o => o.Kind == MessageOverlayKind.Token && o.Token.Text == "no");
-		Verify(() => reply.Start == (100, 0) && Keys(messages, reply.Id, AnimationProperty.Translate)[^1] == new AnimationPoint(-100, 0));
+		reply.Start.Should().Be((100, 0));
+		Keys(messages, reply.Id, AnimationProperty.Translate)[^1].Should().Be(new AnimationPoint(-100, 0));
 
 		// The draw hides the link until it arrives, and the erase hides it from its begin.
 		var link = messages.Lowered.Tracks.Where(t => t.Elements[0].Id == "e4" && t.Property == AnimationProperty.Opacity).ToList();
-		Verify(() => link.Count == 2 && link[0].End == Seconds(7.5) && link[1].Begin == Seconds(7.5));
+		link.Should().HaveCount(2);
+		link[0].End.Should().Be(Seconds(7.5));
+		link[1].Begin.Should().Be(Seconds(7.5));
 		var drawn = Keys(messages, "e4~draw-0", AnimationProperty.Dash).Cast<AnimationDash>().ToList();
-		Verify(() => drawn[0].Offset == 101 && drawn[^1].Offset == 0 && drawn[0].Pattern.SequenceEqual([101.0, 101.0]));
+		drawn[0].Offset.Should().Be(101);
+		drawn[^1].Offset.Should().Be(0);
+		drawn[0].Pattern.Should().Equal([101.0, 101.0]);
 
 		// A lost token falls and fades at the middle, and a stalled one stays at seven tenths.
 		var lost = messages.Overlays.Single(o => o.Owner.Id == "e2" && o.Kind == MessageOverlayKind.Token && Keys(messages, o.Id, AnimationProperty.Translate).Count > 0 && messages.Lowered.Tracks.Any(t => t.Target == o.Id && t.Begin == Seconds(5)));
-		Verify(() => Keys(messages, lost.Id, AnimationProperty.Translate)[^1] == new AnimationPoint(50, AnimationMessages.Fall));
-		Verify(() => ((AnimationNumber)Keys(messages, lost.Id, AnimationProperty.Opacity)[^1]).Value == 0);
+		Keys(messages, lost.Id, AnimationProperty.Translate)[^1].Should().Be(new AnimationPoint(50, AnimationMessages.Fall));
+		((AnimationNumber)Keys(messages, lost.Id, AnimationProperty.Opacity)[^1]).Value.Should().Be(0);
 		var stalled = messages.Of("e3")[4];
-		Verify(() => Keys(messages, stalled.Id, AnimationProperty.Translate)[^1] == new AnimationPoint(70, 0));
+		Keys(messages, stalled.Id, AnimationProperty.Translate)[^1].Should().Be(new AnimationPoint(70, 0));
 
 		// An always stream shows from the start and never hides.
 		var always = messages.Of("e3")[^1];
-		Verify(() => !messages.Lowered.Tracks.Any(t => t.Target == always.Id && t.Property == AnimationProperty.Opacity));
+		messages.Lowered.Tracks.Any(t => t.Target == always.Id && t.Property == AnimationProperty.Opacity).Should().BeFalse();
 
 		static AnimationTarget Target(AnimationElement element) => new(null, "#333333", "M0,0L100,0", 1);
 	}
@@ -213,19 +220,22 @@ public class AnimationMessageTests
 		var animated = Mermaid.Default.Render(Source(Orders, Flowchart)).Animation!;
 
 		// A token shows while it runs, with its text, and not at its step's end.
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(1.25))).SequenceEqual(["trail", "stream", "token:order #42"]), $"{string.Join(", ", Shown(animated.FrameAt(TimeSpan.FromSeconds(1.25))))}");
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(2.25))).Contains("token:order #42") && Shown(animated.FrameAt(TimeSpan.FromSeconds(2.75))).Contains("token:rejected"));
-		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["trail", "trail", "stream"]), $"{string.Join(", ", Shown(animated.FrameAtStep(1)))}");
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(1.25))).Should().Equal(["trail", "stream", "token:order #42"], $"{string.Join(", ", Shown(animated.FrameAt(TimeSpan.FromSeconds(1.25))))}");
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(2.25))).Should().Contain("token:order #42");
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(2.75))).Should().Contain("token:rejected");
+		Shown(animated.FrameAtStep(1)).Should().Equal(["trail", "trail", "stream"], $"{string.Join(", ", Shown(animated.FrameAtStep(1)))}");
 
 		// A ping's reply runs in the second half, a lost token is gone at its step's end, a stalled one stays.
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(4.75))).Contains("token:no"));
-		Verify(() => !Shown(animated.FrameAtStep(5)).Any(s => s.StartsWith("token", StringComparison.Ordinal)), $"{string.Join(", ", Shown(animated.FrameAtStep(5)))}");
-		Verify(() => Shown(animated.FrameAtStep(6)).Contains("token:"), $"{string.Join(", ", Shown(animated.FrameAtStep(6)))}");
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(4.75))).Should().Contain("token:no");
+		Shown(animated.FrameAtStep(5)).Any(s => s.StartsWith("token", StringComparison.Ordinal)).Should().BeFalse($"{string.Join(", ", Shown(animated.FrameAtStep(5)))}");
+		Shown(animated.FrameAtStep(6)).Should().Contain("token:", $"{string.Join(", ", Shown(animated.FrameAtStep(6)))}");
 
 		// The link shows when its drawing arrives and hides when its erasing begins.
-		Verify(() => LinkHidden(animated.FrameAt(TimeSpan.FromSeconds(7))) && Shown(animated.FrameAt(TimeSpan.FromSeconds(7))).Contains("draw"));
-		Verify(() => !LinkHidden(animated.FrameAtStep(7)));
-		Verify(() => LinkHidden(animated.FrameAtStep(8)) && LinkHidden(animated.FrameAt(TimeSpan.FromSeconds(1))));
+		LinkHidden(animated.FrameAt(TimeSpan.FromSeconds(7))).Should().BeTrue();
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(7))).Should().Contain("draw");
+		LinkHidden(animated.FrameAtStep(7)).Should().BeFalse();
+		LinkHidden(animated.FrameAtStep(8)).Should().BeTrue();
+		LinkHidden(animated.FrameAt(TimeSpan.FromSeconds(1))).Should().BeTrue();
 	}
 
 	[Test]
@@ -235,20 +245,22 @@ public class AnimationMessageTests
 		var animated = Mermaid.Default.Render(source).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
 		var properties = manifest.RootElement.GetProperty("tracks").EnumerateArray().Select(t => t.GetProperty("property").GetString()).Distinct().Order().ToList();
-		Verify(() => properties.SequenceEqual(["dash", "opacity", "translate"]), $"{string.Join(", ", properties)}");
-		Verify(() => animated.Layers.Any(l => l.Id == "e3~token-1" && l.Svg.Contains(">rejected<", StringComparison.Ordinal)));
-		Verify(() => manifest.RootElement.GetProperty("names").GetProperty("e3~token-1").GetString() == "Billing → Dead letters");
+		properties.Should().Equal(["dash", "opacity", "translate"], $"{string.Join(", ", properties)}");
+		animated.Layers.Any(l => l.Id == "e3~token-1" && l.Svg.Contains(">rejected<", StringComparison.Ordinal)).Should().BeTrue();
+		manifest.RootElement.GetProperty("names").GetProperty("e3~token-1").GetString().Should().Be("Billing → Dead letters");
 		var painted = manifest.RootElement.GetProperty("layers").EnumerateArray().Single(l => l.GetProperty("id").GetString() == "e4~draw-0");
-		Verify(() => painted.TryGetProperty("path", out _) && painted.GetProperty("strokeWidth").GetDouble() == 1);
+		painted.TryGetProperty("path", out _).Should().BeTrue();
+		painted.GetProperty("strokeWidth").GetDouble().Should().Be(1);
 
 		var svg = Mermaid.Default.RenderSvg(source);
 		var metadata = Regex.Match(svg, "<metadata class=\"stm-animation\">(.*?)</metadata>").Groups[1].Value.Replace("&quot;", "\"", StringComparison.Ordinal);
 		using var json = JsonDocument.Parse(metadata);
-		Verify(() => JsonElement.DeepEquals(json.RootElement.GetProperty("names"), manifest.RootElement.GetProperty("names")));
-		Verify(() => Regex.Count(svg, "class=\"stm-message stm-message-token\" aria-hidden=\"true\"") == animated.Layers.Count(l => l.Id.Contains("~token-", StringComparison.Ordinal)));
-		Verify(() => svg.Contains("class=\"stm-tokens\"", StringComparison.Ordinal) && svg.Contains("translate:", StringComparison.Ordinal));
+		JsonElement.DeepEquals(json.RootElement.GetProperty("names"), manifest.RootElement.GetProperty("names")).Should().BeTrue();
+		Regex.Count(svg, "class=\"stm-message stm-message-token\" aria-hidden=\"true\"").Should().Be(animated.Layers.Count(l => l.Id.Contains("~token-", StringComparison.Ordinal)));
+		svg.Should().Contain("class=\"stm-tokens\"");
+		svg.Should().Contain("translate:");
 		SvgDocuments.Checked(svg);
 	}
 
@@ -260,9 +272,9 @@ public class AnimationMessageTests
 		{
 			var rendered = Mermaid.Default.Render(source, options);
 
-			Verify(() => rendered.IsAnimated);
-			Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(source, options));
-			Verify(() => rendered.Animation!.Layers.Any(l => l.Id == "e3~token-1"));
+			rendered.IsAnimated.Should().BeTrue();
+			rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(source, options));
+			rendered.Animation!.Layers.Any(l => l.Id == "e3~token-1").Should().BeTrue();
 		}
 	}
 
@@ -272,11 +284,11 @@ public class AnimationMessageTests
 		var source = Source("steps:\n  - stream: Client -> S\n  - travel: { route: Client -> S, token: hello, becomes: hi, as: ok }\n  - ping: Client -> S\n  - travel: { route: S -> Client, ends: stall }\n  - draw: S -> Client\n  - erase: Client -> Client", Sequence);
 		var animated = Mermaid.Default.Render(source).Animation!;
 
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(0.5))).SequenceEqual(["stream"]));
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(1.75))).Contains("token:hi"), $"{string.Join(", ", Shown(animated.FrameAt(TimeSpan.FromSeconds(1.75))))}");
-		Verify(() => Shown(animated.FrameAtStep(3)).Contains("token:"));
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(4.5))).Contains("draw"));
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(0.5))).Should().Equal(["stream"]);
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(1.75))).Should().Contain("token:hi", $"{string.Join(", ", Shown(animated.FrameAt(TimeSpan.FromSeconds(1.75))))}");
+		Shown(animated.FrameAtStep(3)).Should().Contain("token:");
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(4.5))).Should().Contain("draw");
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
 	}
 
@@ -284,11 +296,12 @@ public class AnimationMessageTests
 	public void AStillOutputAndAPlainTravelDrawNoOverlays()
 	{
 		var source = Source(Orders, Flowchart);
-		Verify(() => !Mermaid.Default.RenderSvg(source, Attributes).Contains("stm-message", StringComparison.Ordinal));
+		Mermaid.Default.RenderSvg(source, Attributes).Should().NotContain("stm-message");
 		var off = new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } };
-		Verify(() => !Mermaid.Default.RenderSvg(source, off).Contains("stm-message", StringComparison.Ordinal));
+		Mermaid.Default.RenderSvg(source, off).Should().NotContain("stm-message");
 		var plain = Mermaid.Default.RenderSvg(Source("steps:\n  - travel: Topic -> Billing", Flowchart));
-		Verify(() => !plain.Contains("stm-message", StringComparison.Ordinal) && plain.Contains("stm-anim-dot", StringComparison.Ordinal));
+		plain.Should().NotContain("stm-message");
+		plain.Should().Contain("stm-anim-dot");
 	}
 
 	[Test]
@@ -318,13 +331,13 @@ public class AnimationMessageTests
 	private static void Steps(DiagramAnimation animation, params string[] expected)
 	{
 		var actual = animation.Steps.Select(s => $"{S(s.Begin.TotalSeconds)}-{S(s.End.TotalSeconds)} {s.Label}" + (s.From is null ? "" : $" {s.From}>{s.To}")).ToList();
-		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
+		actual.Should().Equal(expected, $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
 	}
 
 	private static void Travels(DiagramAnimation animation, params string[] expected)
 	{
 		var actual = animation.Tracks.Where(t => t.Travel is not null).Select(Line).ToList();
-		Verify(() => actual.SequenceEqual(expected), $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
+		actual.Should().Equal(expected, $"{string.Join('\n', actual)}\n{string.Join('\n', animation.Problems)}");
 	}
 
 	/// <summary>A travel as <c>target begin+dur until</c> and its message members.</summary>

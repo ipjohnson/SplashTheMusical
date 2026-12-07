@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Sequence;
 
@@ -74,18 +73,16 @@ public class SequenceGeneratorTests
 			}
 		}, iter: 2_000, threads: 1);
 
-		statements.Should().BeEquivalentTo(
+		VerifyEquivalent(statements.ToHashSet(), new HashSet<string>
+		{
 			nameof(SequenceParticipant), nameof(SequenceDestroy), nameof(SequenceBox), nameof(SequenceMessage), nameof(SequenceNote),
-			nameof(SequenceActivation), nameof(SequenceAutonumber), nameof(SequenceActorData), nameof(SequenceBlock));
-		arrows.Should().BeEquivalentTo(Enum.GetValues<SequenceArrow>());
-		modifiers.Should().BeEquivalentTo(Enum.GetValues<SequenceMessageModifier>());
-		blocks.Should().BeEquivalentTo(Enum.GetValues<SequenceBlockKind>());
-		placements.Should().BeEquivalentTo(Enum.GetValues<SequenceNotePlacement>());
-		data.Should().BeEquivalentTo(Enum.GetValues<SequenceActorDataKind>());
-		forms.Should().Contain(
-		[
-			"Participant", "Actor", "created", "declared", "metadata", "description", "wrap", "nowrap", "note on one", "note on two",
-			"autonumber", "autonumber off", "autonumber start", "autonumber step", "sections",
-		]);
+			nameof(SequenceActivation), nameof(SequenceAutonumber), nameof(SequenceActorData), nameof(SequenceBlock),
+		});
+		VerifyEquivalent(arrows.ToHashSet(), Enum.GetValues<SequenceArrow>().ToHashSet());
+		VerifyEquivalent(modifiers.ToHashSet(), Enum.GetValues<SequenceMessageModifier>().ToHashSet());
+		VerifyEquivalent(blocks.ToHashSet(), Enum.GetValues<SequenceBlockKind>().ToHashSet());
+		VerifyEquivalent(placements.ToHashSet(), Enum.GetValues<SequenceNotePlacement>().ToHashSet());
+		VerifyEquivalent(data.ToHashSet(), Enum.GetValues<SequenceActorDataKind>().ToHashSet());
+		forms.ToList().Should().Contain("Participant").And.Contain("Actor").And.Contain("created").And.Contain("declared").And.Contain("metadata").And.Contain("description").And.Contain("wrap").And.Contain("nowrap").And.Contain("note on one").And.Contain("note on two").And.Contain("autonumber").And.Contain("autonumber off").And.Contain("autonumber start").And.Contain("autonumber step").And.Contain("sections");
 	}
 }

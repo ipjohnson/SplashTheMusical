@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Text;
 using SplashTheMusical.Upstream;
 
@@ -17,11 +16,11 @@ public class FontTableTextMeasurerTests
 	[Test]
 	public void MeasuresTheAdvancesOfTheHarnessFont() =>
 		// Chromium measured 180.563 for this message text in the oracle's corpus/sequence/docs-sequenceDiagram-001.
-		Verify(Math.Abs(Width("Hello John, how are you?", Regular) - 180.563) <= 0.05);
+		Math.Abs(Width("Hello John, how are you?", Regular) - 180.563).Should().BeLessThanOrEqualTo(0.05);
 
 	[Test]
 	public void AppliesKerning() =>
-		Verify(Width("AV", Regular) < Width("A", Regular) + Width("V", Regular));
+		Width("AV", Regular).Should().BeLessThan(Width("A", Regular) + Width("V", Regular));
 
 	[Test]
 	public void MeasuresEveryPrintableAsciiPairAsTheFaceGivesIt()
@@ -46,7 +45,7 @@ public class FontTableTextMeasurerTests
 			}
 		}
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems.Take(20))}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	[Test]
@@ -72,7 +71,7 @@ public class FontTableTextMeasurerTests
 				previous = c;
 			}
 
-			Verify(Width(text, Regular).Equals(units * scale), text);
+			Width(text, Regular).Equals(units * scale).Should().BeTrue(text);
 		}
 	}
 
@@ -82,7 +81,7 @@ public class FontTableTextMeasurerTests
 		var bold = Width("Hello", Regular with { Weight = 600 });
 		var medium = Width("Hello", Regular with { Weight = 500 });
 
-		Verify(bold > medium);
+		bold.Should().BeGreaterThan(medium);
 	}
 
 	[Test]
@@ -95,7 +94,7 @@ public class FontTableTextMeasurerTests
 	{
 		var font = Regular with { Weight = weight, Style = style };
 
-		Verify(FontTableTextMeasurer.FaceIndex(font) == face);
+		FontTableTextMeasurer.FaceIndex(font).Should().Be(face);
 	}
 
 	[Test]
@@ -103,7 +102,7 @@ public class FontTableTextMeasurerTests
 	{
 		var doubled = Width("Hello", Regular with { Size = 32 });
 
-		Verify(Math.Abs(doubled - (2 * Width("Hello", Regular))) <= 1e-9);
+		Math.Abs(doubled - (2 * Width("Hello", Regular))).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -116,29 +115,29 @@ public class FontTableTextMeasurerTests
 	{
 		var font = Regular with { Family = family };
 
-		Verify(Math.Abs(Width("Hello", font) - Width("Hello", Regular)) <= 1e-9);
+		Math.Abs(Width("Hello", font) - Width("Hello", Regular)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
 	public void GivesTheLineBoxOfTheFont()
 	{
 		var metrics = TextMeasurer.Default.Measure("Hello", Regular);
-		Verify(Math.Abs(metrics.Ascent - (1854.0 / 2048 * 16)) <= 1e-9);
-		Verify(Math.Abs(metrics.Descent - (434.0 / 2048 * 16)) <= 1e-9);
+		Math.Abs(metrics.Ascent - (1854.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(metrics.Descent - (434.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
-	public void GivesWideCharactersOneEm() => Verify(Math.Abs(Width("漢字", Regular) - 32) <= 1e-9);
+	public void GivesWideCharactersOneEm() => Math.Abs(Width("漢字", Regular) - 32).Should().BeLessThanOrEqualTo(1e-9);
 
 	[Test]
-	public void GivesAnEmojiOneEm() => Verify(Math.Abs(Width("\U0001F600", Regular) - 16) <= 1e-9);
+	public void GivesAnEmojiOneEm() => Math.Abs(Width("\U0001F600", Regular) - 16).Should().BeLessThanOrEqualTo(1e-9);
 
 	[Test]
-	public void GivesMarksAndFormatCharactersNoWidth() => Verify(Math.Abs(Width("é‍", Regular) - Width("e", Regular)) <= 1e-9);
+	public void GivesMarksAndFormatCharactersNoWidth() => Math.Abs(Width("é‍", Regular) - Width("e", Regular)).Should().BeLessThanOrEqualTo(1e-9);
 
 	[Test]
 	public void GivesOtherScriptsTheMeanLetterWidth() =>
-		Verify(Math.Abs(Width("क", Regular) - (1003.0 / 2048 * 16)) <= 1e-9);
+		Math.Abs(Width("क", Regular) - (1003.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
 
 	[Test]
 	public void MeasuringAStringAllocatesNothing()
@@ -165,8 +164,8 @@ public class FontTableTextMeasurerTests
 	[Test]
 	public void TheTablesAreStaticData()
 	{
-		Verify(typeof(FontTableTextMeasurer).TypeInitializer is null);
-		Verify(typeof(FontTables).TypeInitializer is null);
+		typeof(FontTableTextMeasurer).TypeInitializer.Should().BeNull();
+		typeof(FontTables).TypeInitializer.Should().BeNull();
 	}
 
 	[Test]
@@ -174,7 +173,7 @@ public class FontTableTextMeasurerTests
 	{
 		var repository = Repository();
 		var committed = File.ReadAllText(Path.Combine(repository, "src", "SplashTheMusical", "Text", "Generated", "FontTables.g.cs"));
-		Verify(FontTableWriter.Write(repository, FontTableWriter.Families) == committed);
+		FontTableWriter.Write(repository, FontTableWriter.Families).Should().Be(committed);
 	}
 
 	private static string Repository()

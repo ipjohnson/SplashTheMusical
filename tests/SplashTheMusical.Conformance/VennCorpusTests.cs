@@ -58,7 +58,7 @@ public class VennCorpusTests
 			File.WriteAllLines(diffFile, [$"{passing[Level.L2]} of {cases} pass L2, {passing[Level.L3]} pass L3", .. all]);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().BeGreaterThan(0);
 	}
 }

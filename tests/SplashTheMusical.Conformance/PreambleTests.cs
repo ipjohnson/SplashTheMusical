@@ -51,8 +51,8 @@ public class PreambleTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => checkedCases >= 1546);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		checkedCases.Should().BeGreaterThanOrEqualTo(1546);
 	}
 
 	[Test]
@@ -86,8 +86,8 @@ public class PreambleTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => checkedCases >= 1606);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		checkedCases.Should().BeGreaterThanOrEqualTo(1606);
 	}
 
 	/// <summary>The source as the oracle reads it, keeping a byte order mark, which mermaid.js sees as a space.</summary>

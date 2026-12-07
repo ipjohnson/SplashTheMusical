@@ -12,21 +12,24 @@ public class YamlSpansTests
 		var spans = new YamlSpans();
 		var root = YamlReader.Read(yaml, [], firstLine: 3, spans: spans)!;
 
-		Verify(() => spans.Root == new YamlSpan(3, 1, 1));
-		Verify(() => spans.Key(root, 0) == new YamlSpan(3, 1, 1) && spans.Value(root, 0) == new YamlSpan(3, 4, 1));
-		Verify(() => spans.Key(root, 1) == new YamlSpan(4, 1, 4));
+		spans.Root.Should().Be(new YamlSpan(3, 1, 1));
+		spans.Key(root, 0).Should().Be(new YamlSpan(3, 1, 1));
+		spans.Value(root, 0).Should().Be(new YamlSpan(3, 4, 1));
+		spans.Key(root, 1).Should().Be(new YamlSpan(4, 1, 4));
 
 		var list = root["list"]!;
-		Verify(() => spans.Value(root, 1) == new YamlSpan(5, 3, 1));
-		Verify(() => spans.Item(list, 0) == new YamlSpan(5, 5, 10));
-		Verify(() => spans.Item(list, 1) == new YamlSpan(6, 5, 22));
+		spans.Value(root, 1).Should().Be(new YamlSpan(5, 3, 1));
+		spans.Item(list, 0).Should().Be(new YamlSpan(5, 5, 10));
+		spans.Item(list, 1).Should().Be(new YamlSpan(6, 5, 22));
 
 		var map = list.Items[1];
-		Verify(() => spans.Key(map, 0) == new YamlSpan(6, 7, 1) && spans.Value(map, 0) == new YamlSpan(6, 10, 3));
-		Verify(() => spans.Item(map["n"]!, 1) == new YamlSpan(6, 22, 2));
+		spans.Key(map, 0).Should().Be(new YamlSpan(6, 7, 1));
+		spans.Value(map, 0).Should().Be(new YamlSpan(6, 10, 3));
+		spans.Item(map["n"]!, 1).Should().Be(new YamlSpan(6, 22, 2));
 
-		Verify(() => spans.Key(root, 2) == new YamlSpan(7, 1, 7) && spans.Value(root, 2).Length == 0);
-		Verify(() => spans.Value(root, 3) == new YamlSpan(8, 4, 1));
+		spans.Key(root, 2).Should().Be(new YamlSpan(7, 1, 7));
+		spans.Value(root, 2).Length.Should().Be(0);
+		spans.Value(root, 3).Should().Be(new YamlSpan(8, 4, 1));
 	}
 
 	[Test]
@@ -34,7 +37,7 @@ public class YamlSpansTests
 	{
 		var spans = new YamlSpans(columnShift: 2);
 		var root = YamlReader.Read("a: b\n", [], spans: spans)!;
-		Verify(() => spans.Value(root, 0) == new YamlSpan(1, 6, 1));
+		spans.Value(root, 0).Should().Be(new YamlSpan(1, 6, 1));
 	}
 
 	[Test]
@@ -42,7 +45,7 @@ public class YamlSpansTests
 	{
 		var withSpans = YamlReader.Read("a: [1, { b: c }]\nd:\n  - e\n", [], spans: new YamlSpans());
 		var without = YamlReader.Read("a: [1, { b: c }]\nd:\n  - e\n", []);
-		Verify(() => withSpans!.Equals(without));
+		withSpans!.Equals(without).Should().BeTrue();
 	}
 
 	[Test]
@@ -50,12 +53,12 @@ public class YamlSpansTests
 	{
 		const string source = "---\ntitle: T\nanimation:\n  loop: true\n---\npie\n";
 		var document = new Preamble();
-		Verify(() => PreambleParser.TryParse(source, document, [], ResourceLimits.Default, out _));
-		Verify(() => document.FrontMatterAnimation!["loop"] == MermaidValue.True);
+		PreambleParser.TryParse(source, document, [], ResourceLimits.Default, out _).Should().BeTrue();
+		document.FrontMatterAnimation!["loop"].Should().BeSameAs(MermaidValue.True);
 
 		var read = PreambleParser.ReadAnimation(source, ResourceLimits.Default);
-		Verify(() => read is { Span.Line: 4, Span.Column: 3 });
-		Verify(() => read!.Value.Value.Equals(document.FrontMatterAnimation));
+		(read is { Span.Line: 4, Span.Column: 3 }).Should().BeTrue();
+		read!.Value.Value.Equals(document.FrontMatterAnimation).Should().BeTrue();
 	}
 
 	[Test]
@@ -63,7 +66,7 @@ public class YamlSpansTests
 	{
 		const string source = "  ---\n  animation:\n    loop: true\n  ---\npie\n";
 		var read = PreambleParser.ReadAnimation(source, ResourceLimits.Default);
-		Verify(() => read is { Span.Line: 3, Span.Column: 5 });
+		(read is { Span.Line: 3, Span.Column: 5 }).Should().BeTrue();
 	}
 
 	private sealed class Preamble : MermaidDocument

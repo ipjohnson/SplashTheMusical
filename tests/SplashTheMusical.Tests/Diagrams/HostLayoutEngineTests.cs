@@ -76,7 +76,7 @@ public class HostLayoutEngineTests
 
 		var root = Root(WithLayout("grid", body), engine);
 
-		Verify(() => engine.Graphs.Count == 1);
+		engine.Graphs.Should().HaveCount(1);
 		VerifyPlaced(root, engine.Graphs[0]);
 	}
 
@@ -89,19 +89,21 @@ public class HostLayoutEngineTests
 
 		var graph = engine.Graphs[0];
 		var group = graph.Groups.Single();
-		Verify(() => group.Id == "G");
-		Verify(() => group.Nodes.Select(n => graph.Nodes[n].Id).SequenceEqual(new[] { "C", "D" }));
-		Verify(() => group.LabelWidth > 0 && group.LabelHeight > 0);
-		Verify(() => group.Padding == 24);
-		Verify(() => graph.Direction == LayoutDirection.TopToBottom);
-		Verify(() => graph.NodeSpacing == 50 && graph.RankSpacing == 50);
-		Verify(() => graph.Nodes.Single(n => n.Id == "D").Outline!.Count == 24);
-		Verify(() => graph.Nodes.Single(n => n.Id == "A").Outline == null);
+		group.Id.Should().Be("G");
+		group.Nodes.Select(n => graph.Nodes[n].Id).Should().Equal(new[] { "C", "D" });
+		group.LabelWidth.Should().BeGreaterThan(0);
+		group.LabelHeight.Should().BeGreaterThan(0);
+		group.Padding.Should().Be(24);
+		graph.Direction.Should().Be(LayoutDirection.TopToBottom);
+		graph.NodeSpacing.Should().Be(50);
+		graph.RankSpacing.Should().Be(50);
+		graph.Nodes.Single(n => n.Id == "D").Outline!.Should().HaveCount(24);
+		graph.Nodes.Single(n => n.Id == "A").Outline.Should().BeNull();
 		var toGroup = graph.Edges.Single(e => e.TargetGroup >= 0);
-		Verify(() => graph.Nodes[toGroup.Source].Id == "B");
-		Verify(() => graph.Groups[toGroup.TargetGroup].Id == "G");
-		Verify(() => toGroup.Target == -1);
-		Verify(() => graph.Edges.Single(e => e.Labels[0].Width > 0 && e.Target >= 0 && graph.Nodes[e.Target].Id == "B").Labels[0].Placement == LayoutLabelPlacement.Center);
+		graph.Nodes[toGroup.Source].Id.Should().Be("B");
+		graph.Groups[toGroup.TargetGroup].Id.Should().Be("G");
+		toGroup.Target.Should().Be(-1);
+		graph.Edges.Single(e => e.Labels[0].Width > 0 && e.Target >= 0 && graph.Nodes[e.Target].Id == "B").Labels[0].Placement.Should().Be(LayoutLabelPlacement.Center);
 	}
 
 	[Test]
@@ -112,9 +114,9 @@ public class HostLayoutEngineTests
 		var root = Root(WithLayout("grid", Class), engine);
 
 		var edge = engine.Graphs[0].Edges.Single(e => e.Labels.Count == 3);
-		Verify(() => edge.Labels.Select(l => l.Placement).SequenceEqual(new[] { LayoutLabelPlacement.Center, LayoutLabelPlacement.Tail, LayoutLabelPlacement.Head }));
-		Verify(() => edge.Labels.All(l => l.Width > 0));
-		Verify(() => root.Edges.Single(e => e.Id == edge.Id).Label!.HasText);
+		edge.Labels.Select(l => l.Placement).Should().Equal(new[] { LayoutLabelPlacement.Center, LayoutLabelPlacement.Tail, LayoutLabelPlacement.Head });
+		edge.Labels.All(l => l.Width > 0).Should().BeTrue();
+		root.Edges.Single(e => e.Id == edge.Id).Label!.HasText.Should().BeTrue();
 	}
 
 	[Test]
@@ -128,7 +130,7 @@ public class HostLayoutEngineTests
 		var edge = graph.Edges.Single(e => e.Source >= 0 && e.Target >= 0 && graph.Nodes[e.Source].Id == "A");
 		var bend = edge.Points[1];
 		var path = root.Edges.Single(e => e.Id == edge.Id).PathData;
-		Verify(path.Contains(Number(bend.X) + "," + Number(bend.Y), StringComparison.Ordinal), $"{path} has no {bend}");
+		path.Should().Contain(Number(bend.X) + "," + Number(bend.Y), $"{path} has no {bend}");
 	}
 
 	[Test]
@@ -138,7 +140,7 @@ public class HostLayoutEngineTests
 
 		var root = Root(WithLayout("dagre", Flowchart), engine);
 
-		Verify(() => engine.Graphs.Count == 1);
+		engine.Graphs.Should().HaveCount(1);
 		VerifyPlaced(root, engine.Graphs[0]);
 	}
 
@@ -160,9 +162,9 @@ public class HostLayoutEngineTests
 		var withEngine = Mermaid(engine).RenderSvg(WithLayout("dagre", Flowchart));
 		var stateWithEngine = Mermaid(engine).RenderSvg(State);
 
-		Verify(() => engine.Graphs.Count == 0);
-		Verify(() => withEngine == global::SplashTheMusical.Mermaid.Default.RenderSvg(WithLayout("dagre", Flowchart)));
-		Verify(() => stateWithEngine == global::SplashTheMusical.Mermaid.Default.RenderSvg(State));
+		engine.Graphs.Should().BeEmpty();
+		withEngine.Should().Be(global::SplashTheMusical.Mermaid.Default.RenderSvg(WithLayout("dagre", Flowchart)));
+		stateWithEngine.Should().Be(global::SplashTheMusical.Mermaid.Default.RenderSvg(State));
 	}
 
 	[Test]
@@ -172,10 +174,10 @@ public class HostLayoutEngineTests
 		var context = Context([engine]);
 		var none = Context([]);
 
-		Verify(() => GraphLayoutChoice.For("dagre", new ElkConfig(), context) == new GraphLayoutChoice(GraphLayoutEngine.Host, null, engine));
-		Verify(() => GraphLayoutChoice.For("elk", new ElkConfig(), context) == GraphLayoutChoice.For("elk", new ElkConfig()));
-		Verify(() => GraphLayoutChoice.For("dagre", new ElkConfig(), none) == GraphLayoutChoice.For("dagre", new ElkConfig()));
-		Verify(() => GraphLayoutChoice.HostEngine(null, context) == null);
+		GraphLayoutChoice.For("dagre", new ElkConfig(), context).Should().Be(new GraphLayoutChoice(GraphLayoutEngine.Host, null, engine));
+		GraphLayoutChoice.For("elk", new ElkConfig(), context).Should().Be(GraphLayoutChoice.For("elk", new ElkConfig()));
+		GraphLayoutChoice.For("dagre", new ElkConfig(), none).Should().Be(GraphLayoutChoice.For("dagre", new ElkConfig()));
+		GraphLayoutChoice.HostEngine(null, context).Should().BeNull();
 	}
 
 	[Test]
@@ -187,11 +189,11 @@ public class HostLayoutEngineTests
 		var locked = new Mermaid(new MermaidOptions { SiteConfig = site, LockedKeys = ["layout"] }, layoutEngines: [engine]);
 
 		open.RenderSvg(Er);
-		Verify(() => engine.Graphs.Count == 1);
+		engine.Graphs.Should().HaveCount(1);
 		open.RenderSvg(WithLayout("dagre", Er));
-		Verify(() => engine.Graphs.Count == 1);
+		engine.Graphs.Should().HaveCount(1);
 		locked.RenderSvg(WithLayout("dagre", Er));
-		Verify(() => engine.Graphs.Count == 2);
+		engine.Graphs.Should().HaveCount(2);
 	}
 
 	[Test]
@@ -206,10 +208,11 @@ public class HostLayoutEngineTests
 		var third = mermaid.RenderSvg(WithLayout("tall", Flowchart));
 		var fourth = mermaid.RenderSvg(WithLayout("wide", Flowchart));
 
-		Verify(() => first != second);
-		Verify(() => first == third);
-		Verify(() => second == fourth);
-		Verify(() => tall.Graphs.Count == 2 && wide.Graphs.Count == 2);
+		first.Should().NotBe(second);
+		first.Should().Be(third);
+		second.Should().Be(fourth);
+		tall.Graphs.Should().HaveCount(2);
+		wide.Graphs.Should().HaveCount(2);
 		SvgDocuments.Checked(first);
 		SvgDocuments.Checked(second);
 	}
@@ -221,8 +224,8 @@ public class HostLayoutEngineTests
 
 		var thrown = Throws<InvalidOperationException>(() => Mermaid(engine).RenderSvg(WithLayout("broken", Flowchart)));
 
-		Verify(thrown.Message.Contains("broken", StringComparison.Ordinal), thrown.Message);
-		Verify(thrown.Message.Contains("not finite", StringComparison.Ordinal), thrown.Message);
+		thrown.Message.Should().Contain("broken", thrown.Message);
+		thrown.Message.Should().Contain("not finite", thrown.Message);
 	}
 
 	[Test]
@@ -232,7 +235,7 @@ public class HostLayoutEngineTests
 
 		var thrown = Throws<InvalidOperationException>(() => Mermaid(engine).RenderSvg(WithLayout("grid", Flowchart)));
 
-		Verify(thrown.Message.Contains("grid", StringComparison.Ordinal), thrown.Message);
+		thrown.Message.Should().Contain("grid", thrown.Message);
 	}
 
 	[Test]
@@ -243,8 +246,8 @@ public class HostLayoutEngineTests
 
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid(engine).RenderSvg(WithLayout("grid", Flowchart), new RenderOptions { Limits = limits }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.MaxNodesAfterLayout));
-		Verify(() => engine.Graphs.Count == 0);
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.MaxNodesAfterLayout));
+		engine.Graphs.Should().BeEmpty();
 	}
 
 	[Test]
@@ -255,7 +258,7 @@ public class HostLayoutEngineTests
 
 		Throws<OperationCanceledException>(() => Mermaid(engine).RenderSvg(WithLayout("grid", Flowchart), new RenderOptions { Limits = ResourceLimits.Unlimited }, source.Token));
 
-		Verify(() => engine.Graphs.Count == 1);
+		engine.Graphs.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -268,9 +271,9 @@ public class HostLayoutEngineTests
 
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid(engine).RenderSvg(WithLayout("grid", Flowchart), new RenderOptions { Limits = limits }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
-		Verify(() => engine.Graphs.Count == 1);
-		Verify(() => DateTime.UtcNow - started < TimeSpan.FromSeconds(20));
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
+		engine.Graphs.Should().HaveCount(1);
+		(DateTime.UtcNow - started < TimeSpan.FromSeconds(20)).Should().BeTrue();
 	}
 
 	[Test]
@@ -282,8 +285,8 @@ public class HostLayoutEngineTests
 
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid(engine).RenderSvg(WithLayout("grid", Flowchart), new RenderOptions { Limits = limits }));
 
-		Verify(() => thrown.LimitName == nameof(ResourceLimits.RenderDeadline));
-		Verify(() => engine.Graphs.Count == 1);
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
+		engine.Graphs.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -330,8 +333,8 @@ public class HostLayoutEngineTests
 			}
 		}
 
-		Verify(() => graph.Nodes.Count > 0);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		graph.Nodes.Count.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	private static bool Near(double a, double b) => Math.Abs(a - b) < 0.01;

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Tests.Parsing;
@@ -69,7 +68,7 @@ public class ResourceLimitsTests
 			.Where(property => !property.GetMethod!.IsStatic && property.PropertyType != typeof(TimeProvider))
 			.Select(property => property.Name)
 			.Except(AnimationLimits);
-		Exceeding.Keys.Should().BeEquivalentTo(limits);
+		VerifyEquivalent(Exceeding.Keys.ToHashSet(), limits.ToHashSet());
 	}
 
 	[Test]
@@ -77,8 +76,7 @@ public class ResourceLimitsTests
 	{
 		foreach (var (name, action) in Exceeding)
 		{
-			FluentActions.Invoking(action).Should().ThrowExactly<MermaidResourceLimitException>()
-				.Which.LimitName.Should().Be(name);
+			ThrowsExactly<MermaidResourceLimitException>(action).LimitName.Should().Be(name);
 		}
 	}
 
@@ -96,12 +94,12 @@ public class ResourceLimitsTests
 	[Test]
 	public void TheExceptionIsAParseExceptionWithThePosition()
 	{
-		var exception = FluentActions.Invoking(Exceeding[nameof(ResourceLimits.MaxLines)])
-			.Should().Throw<MermaidParseException>().Which;
+		var exception = Throws<MermaidParseException>(Exceeding[nameof(ResourceLimits.MaxLines)]);
 		exception.Diagnostics.Should().ContainSingle();
 		var diagnostic = exception.Diagnostics[0];
 		diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
-		(diagnostic.Line, diagnostic.Column).Should().Be((3, 2));
+		diagnostic.Line.Should().Be(3);
+		diagnostic.Column.Should().Be(2);
 		exception.Message.Should().Be(
 			"3:2: error: Resource limit exceeded. MaxLines: 3 > 2. Raise the limit, or use ResourceLimits.Unlimited for trusted input.");
 	}
@@ -130,7 +128,7 @@ public class ResourceLimitsTests
 		{
 			limits.MaxInputLength, limits.MaxLines, limits.MaxLineLength, limits.MaxElements, limits.MaxNodesAfterLayout,
 			limits.MaxRecursionDepth, limits.MaxOutputLength,
-		}.Should().AllBeEquivalentTo(int.MaxValue);
+		}.Distinct().Should().Equal([int.MaxValue]);
 	}
 
 	private sealed class ManualClock : TimeProvider

@@ -76,9 +76,9 @@ public class ErDagreInputTests
 		}
 
 		var stale = same.Concat(listed.Keys.Select(name => name + " is not an ER case with a dagre record"));
-		Verify(!unlisted.Any(), $"{string.Join("\n", unlisted)}");
-		Verify(!stale.Any(), $"{string.Join("\n", stale)}");
-		Verify(() => compared - Listed().Count >= MinimumSame);
+		unlisted.Should().BeEmpty($"{string.Join("\n", unlisted)}");
+		stale.Should().BeEmpty($"{string.Join("\n", stale)}");
+		(compared - Listed().Count).Should().BeGreaterThanOrEqualTo(MinimumSame);
 	}
 
 	/// <summary>The cases of the list, each with its issue line.</summary>

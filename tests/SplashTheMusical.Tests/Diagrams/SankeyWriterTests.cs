@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Tests.Generation;
 
@@ -61,7 +60,7 @@ public class SankeyWriterTests
 
 		foreach (var document in documents)
 		{
-			var write = () => new Mermaid().Write(document);
+			Action write = () => new Mermaid().Write(document);
 			write.Should().Throw<ArgumentException>();
 		}
 	}

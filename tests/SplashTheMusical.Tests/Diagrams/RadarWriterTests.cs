@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Radar;
 
 namespace SplashTheMusical.Tests.Diagrams;

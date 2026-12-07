@@ -16,7 +16,7 @@ public class JsNumberParseTests
 	[Arguments("4503599627370496", 4503599627370496d)]
 	public void ReadsExactNumbers(string text, double expected)
 	{
-		Verify(() => JsNumberParse.TryExact(text, out var value) && value.Equals(expected) && double.IsNegative(value) == double.IsNegative(expected));
+		(JsNumberParse.TryExact(text, out var value) && value.Equals(expected) && double.IsNegative(value) == double.IsNegative(expected)).Should().BeTrue();
 	}
 
 	[Test]
@@ -29,7 +29,7 @@ public class JsNumberParseTests
 	[Arguments("1e23")]
 	[Arguments("0.12345678901234567")]
 	[Arguments("90071992547409931")]
-	public void LeavesOtherTextToDoubleParse(string text) => Verify(() => !JsNumberParse.TryExact(text, out _));
+	public void LeavesOtherTextToDoubleParse(string text) => JsNumberParse.TryExact(text, out _).Should().BeFalse();
 
 	[Test]
 	public void ReadsWhatItReadsAsDoubleParseDoes() =>
@@ -50,7 +50,7 @@ public class JsNumberParseTests
 			if (JsNumberParse.TryExact(text, out var exact))
 			{
 				var parsed = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
-				Verify(BitConverter.DoubleToInt64Bits(exact) == BitConverter.DoubleToInt64Bits(parsed), $"{text}: {exact:R}, double.Parse {parsed:R}");
+				BitConverter.DoubleToInt64Bits(exact).Should().Be(BitConverter.DoubleToInt64Bits(parsed), $"{text}: {exact:R}, double.Parse {parsed:R}");
 			}
 		}, iter: 200_000);
 }

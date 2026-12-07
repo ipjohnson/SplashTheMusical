@@ -24,7 +24,7 @@ public class FlowchartBuilderTests
 
 		var written = Mermaid.Default.Write(document);
 
-		Verify(written == """
+		written.Should().Be("""
 			flowchart LR
 			    A([Start])
 			    B{"Is it (really)?"}
@@ -83,7 +83,7 @@ public class FlowchartBuilderTests
 	{
 		var adding = () => new FlowchartBuilder().Subgraph("S", title, "C");
 
-		Verify(Throws<ArgumentException>(() => adding()).ParamName == "title");
+		Throws<ArgumentException>(() => adding()).ParamName.Should().Be("title");
 	}
 
 	[Test]

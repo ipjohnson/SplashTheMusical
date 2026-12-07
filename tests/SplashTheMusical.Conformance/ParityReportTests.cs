@@ -22,7 +22,7 @@ public class ParityReportTests
 			new StmFactsProvider().Name,
 			CorpusCheck.PinnedMermaid()
 		);
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 		ParityReport.Write(ParityReport.Folder, reports);
 		Console.WriteLine($"wrote {reports.Count} reports to {ParityReport.Folder}");
 	}
@@ -69,7 +69,7 @@ public class ParityReportTests
 			Rows(reports["mindmap"]),
 			"| mindmap | 1 | 0 | 100.0% (1 of 1) | 100.0% (1 of 1) | 100.0% (1 of 1) | 100.0% (1 of 1) | report-only | 0 | 0 | 0 |"
 		);
-		Verify(() => reports["pie"].Contains(ParityReport.Header));
+		reports["pie"].Should().Contain(ParityReport.Header);
 	}
 
 	[Test]
@@ -84,8 +84,8 @@ public class ParityReportTests
 			ParityReport.Write(folder, new Dictionary<string, string> { ["pie"] = "pie report" });
 
 			LineAssert.Equal(ParityReport.Types(folder), "pie");
-			Verify(() => File.ReadAllText(Path.Combine(folder, "pie.md")) == "pie report");
-			Verify(() => File.ReadAllText(Path.Combine(folder, "README.md")) == ParityReport.Readme);
+			File.ReadAllText(Path.Combine(folder, "pie.md")).Should().Be("pie report");
+			File.ReadAllText(Path.Combine(folder, "README.md")).Should().Be(ParityReport.Readme);
 		}
 		finally
 		{
