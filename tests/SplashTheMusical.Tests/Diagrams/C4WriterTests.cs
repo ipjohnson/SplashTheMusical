@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Tests.Generation;
 
@@ -48,9 +47,9 @@ public class C4WriterTests
 		};
 
 		documents.Select(Write).Should().Equal(
-			"C4Context\n  title  spaced #quot;\n  accDescription one line\n",
+			["C4Context\n  title  spaced #quot;\n  accDescription one line\n",
 			"C4Context\n  accTitle: a # b; c\n  accDescr: x;\n",
-			"C4Context\n  accDescr {\ntwo\n  lines\n  }\n");
+			"C4Context\n  accDescr {\ntwo\n  lines\n  }\n"]);
 		foreach (var document in documents)
 		{
 			RoundTripPropertyTests.AssertRoundTrips(document);
@@ -95,7 +94,7 @@ public class C4WriterTests
 
 	private static void Refuses(C4Document document)
 	{
-		var write = () => Write(document);
+		Action write = () => Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

@@ -55,7 +55,7 @@ public class AnimatedSvgTests
 
 		var differences = ManifestRules.Differences(Fixture(name + ".manifest.json"), animated.Manifest!);
 
-		Verify(() => differences.Count == 0, $"{string.Join('\n', differences)}");
+		differences.Should().BeEmpty($"{string.Join('\n', differences)}");
 	}
 
 	[Test]
@@ -65,8 +65,9 @@ public class AnimatedSvgTests
 		using var manifest = JsonDocument.Parse(Mermaid.Default.Render(source, Attributes with { Animation = new AnimationOptions { Autoplay = false } }).Animation!.Manifest);
 		var root = manifest.RootElement;
 
-		Verify(() => !root.GetProperty("autoplay").GetBoolean() && !root.GetProperty("loop").GetBoolean());
-		Verify(() => root.GetProperty("intro").GetDouble() == 1);
+		root.GetProperty("autoplay").GetBoolean().Should().BeFalse();
+		root.GetProperty("loop").GetBoolean().Should().BeFalse();
+		root.GetProperty("intro").GetDouble().Should().Be(1);
 	}
 
 	[Test]
@@ -76,7 +77,7 @@ public class AnimatedSvgTests
 	{
 		var problems = ManifestRules.Problems(Fixture(name + ".manifest.json"), bundle: false);
 
-		Verify(() => problems.Count == 0, $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -100,9 +101,9 @@ public class AnimatedSvgTests
 		var file = ManifestRules.Problems(animated.Manifest!, bundle: false);
 		var bundle = ManifestRules.Problems(animated.WriteBundle(), bundle: true);
 
-		Verify(() => file.Count == 0, $"{string.Join('\n', file)}");
-		Verify(() => bundle.Count == 0, $"{string.Join('\n', bundle)}");
-		Verify(() => animated.Layers.Count > 0);
+		file.Should().BeEmpty($"{string.Join('\n', file)}");
+		bundle.Should().BeEmpty($"{string.Join('\n', bundle)}");
+		animated.Layers.Count.Should().BeGreaterThan(0);
 	}
 
 	private const string Advanced = """
@@ -139,18 +140,18 @@ public class AnimatedSvgTests
 		using var bundle = JsonDocument.Parse(animated.WriteBundle());
 		var root = bundle.RootElement;
 
-		Verify(() => root.GetProperty("svgText").GetString() == animated.Base);
-		Verify(() => !root.TryGetProperty("svg", out _));
+		root.GetProperty("svgText").GetString().Should().Be(animated.Base);
+		root.TryGetProperty("svg", out _).Should().BeFalse();
 		var layers = root.GetProperty("layers").EnumerateArray().ToList();
-		Verify(() => layers.Count == animated.Layers.Count);
+		layers.Should().HaveCount(animated.Layers.Count);
 		for (var i = 0; i < layers.Count; i++)
 		{
-			Verify(() => layers[i].GetProperty("id").GetString() == animated.Layers[i].Id);
-			Verify(() => layers[i].GetProperty("svgText").GetString() == animated.Layers[i].Svg);
+			layers[i].GetProperty("id").GetString().Should().Be(animated.Layers[i].Id);
+			layers[i].GetProperty("svgText").GetString().Should().Be(animated.Layers[i].Svg);
 		}
 
 		var withoutText = ManifestRules.Differences(WithoutSvgs(animated.Manifest!), WithoutSvgs(animated.WriteBundle()));
-		Verify(() => withoutText.Count == 0, $"{string.Join('\n', withoutText)}");
+		withoutText.Should().BeEmpty($"{string.Join('\n', withoutText)}");
 	}
 
 	// A subgraph whose filled box the still draws before its nodes, which no track touches.
@@ -180,7 +181,7 @@ public class AnimatedSvgTests
 		var still = Mermaid.Default.RenderSvg(source, Attributes);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var files = manifest.RootElement.GetProperty("layers").EnumerateArray().Select(l => l.GetProperty("svg").GetString()).ToList();
-		Verify(() => files.SequenceEqual(animated.Layers.Select(l => l.FileName)));
+		files.Should().Equal(animated.Layers.Select(l => l.FileName));
 
 		var parts = new List<string> { animated.Base };
 		parts.AddRange(animated.Layers.Select(l => l.Svg));
@@ -188,11 +189,12 @@ public class AnimatedSvgTests
 		var whole = ElementsInOrder(still);
 
 		var first = Enumerable.Range(0, Math.Min(stacked.Count, whole.Count)).FirstOrDefault(i => stacked[i] != whole[i], -1);
-		Verify(() => stacked.Count == whole.Count && first < 0, first < 0 ? $"{stacked.Count} against {whole.Count}" : $"at {first}:\n{stacked[first]}\n---\n{whole[first]}");
+		stacked.Should().HaveCount(whole.Count, first < 0 ? $"{stacked.Count} against {whole.Count}" : $"at {first}:\n{stacked[first]}\n---\n{whole[first]}");
+		first.Should().BeLessThan(0, first < 0 ? $"{stacked.Count} against {whole.Count}" : $"at {first}:\n{stacked[first]}\n---\n{whole[first]}");
 		var root = RootTag(still);
 		foreach (var part in parts)
 		{
-			Verify(() => RootTag(part) == root);
+			RootTag(part).Should().Be(root);
 			SvgDocuments.Checked(part);
 		}
 	}
@@ -202,10 +204,11 @@ public class AnimatedSvgTests
 	{
 		var animated = Mermaid.Default.Render(AnimatedSubgraph).Animation!;
 
-		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["one", "static:0"]));
-		Verify(() => !animated.Base.Contains("Alpha", StringComparison.Ordinal));
-		Verify(() => animated.Layers[1].Svg.Contains(">Alpha<", StringComparison.Ordinal) && animated.Layers[1].Svg.Contains(">Beta<", StringComparison.Ordinal));
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		animated.Layers.Select(l => l.Id).Should().Equal(["one", "static:0"]);
+		animated.Base.Should().NotContain("Alpha");
+		animated.Layers[1].Svg.Should().Contain(">Alpha<");
+		animated.Layers[1].Svg.Should().Contain(">Beta<");
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
 	[Test]
@@ -213,14 +216,14 @@ public class AnimatedSvgTests
 	{
 		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
 
-		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]));
-		Verify(() => animated.Layers.Select(l => l.FileName).SequenceEqual(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg")));
+		animated.Layers.Select(l => l.Id).Should().Equal(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]);
+		animated.Layers.Select(l => l.FileName).Should().Equal(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg"));
 		var first = XDocument.Parse(animated.Layers[0].Svg).Root!;
-		Verify(() => first.Elements().Select(e => e.Name.LocalName).SequenceEqual(["text", "line", "clipPath", "g"]));
-		Verify(() => first.Element(Svg("text"))!.Value == "POST /login");
-		Verify(() => !animated.Base.Contains("POST /login", StringComparison.Ordinal));
-		Verify(() => animated.Base.Contains("Users DB", StringComparison.Ordinal));
-		Verify(() => XDocument.Parse(animated.Layers[6].Svg).Root!.Elements().Single().Value == "Login request");
+		first.Elements().Select(e => e.Name.LocalName).Should().Equal(["text", "line", "clipPath", "g"]);
+		first.Element(Svg("text"))!.Value.Should().Be("POST /login");
+		animated.Base.Should().NotContain("POST /login");
+		animated.Base.Should().Contain("Users DB");
+		XDocument.Parse(animated.Layers[6].Svg).Root!.Elements().Single().Value.Should().Be("Login request");
 	}
 
 	[Test]
@@ -230,14 +233,15 @@ public class AnimatedSvgTests
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var layers = manifest.RootElement.GetProperty("layers").EnumerateArray().ToList();
 
-		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["e1", "e2", "e1", "e2", "static:0"]), $"{string.Join(", ", animated.Layers.Select(l => l.Id))}");
+		animated.Layers.Select(l => l.Id).Should().Equal(["e1", "e2", "e1", "e2", "static:0"], $"{string.Join(", ", animated.Layers.Select(l => l.Id))}");
 		var path = XDocument.Parse(animated.Layers[0].Svg).Descendants().Where(e => !e.HasElements).Select(e => e.Name.LocalName).ToList();
 		var label = XDocument.Parse(animated.Layers[2].Svg).Descendants().Where(e => !e.HasElements).Select(e => e.Name.LocalName).ToList();
-		Verify(() => path.SequenceEqual(["path", "rect", "path"]), $"{string.Join(", ", path)}");
-		Verify(() => label.SequenceEqual(["path", "tspan"]), $"{string.Join(", ", label)}");
-		Verify(() => XDocument.Parse(animated.Layers[2].Svg).Descendants(Svg("tspan")).Single().Value == "first");
-		Verify(() => layers[0].TryGetProperty("path", out _) && !layers[2].TryGetProperty("path", out _));
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		path.Should().Equal(["path", "rect", "path"], $"{string.Join(", ", path)}");
+		label.Should().Equal(["path", "tspan"], $"{string.Join(", ", label)}");
+		XDocument.Parse(animated.Layers[2].Svg).Descendants(Svg("tspan")).Single().Value.Should().Be("first");
+		layers[0].TryGetProperty("path", out _).Should().BeTrue();
+		layers[2].TryGetProperty("path", out _).Should().BeFalse();
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
 	[Test]
@@ -246,11 +250,13 @@ public class AnimatedSvgTests
 		var animated = Animate(Mermaid.Default, Shadowed, "neon");
 		var ids = animated.Layers.Select(l => l.Id).ToList();
 
-		Verify(() => ids.SequenceEqual(["e1", "A", "B", "static:0"]), $"{string.Join(", ", ids)}");
-		Verify(() => Before(animated.Layers[1].Svg, "class=\"stm-glow\"", "data-id=\"A\""));
-		Verify(() => Before(animated.Layers[2].Svg, "class=\"stm-shadow\"", "data-id=\"B\""));
-		Verify(() => !HasEffect(animated.Base) && !HasEffect(animated.Layers[0].Svg) && !HasEffect(animated.Layers[3].Svg));
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		ids.Should().Equal(["e1", "A", "B", "static:0"], $"{string.Join(", ", ids)}");
+		Before(animated.Layers[1].Svg, "class=\"stm-glow\"", "data-id=\"A\"").Should().BeTrue();
+		Before(animated.Layers[2].Svg, "class=\"stm-shadow\"", "data-id=\"B\"").Should().BeTrue();
+		HasEffect(animated.Base).Should().BeFalse();
+		HasEffect(animated.Layers[0].Svg).Should().BeFalse();
+		HasEffect(animated.Layers[3].Svg).Should().BeFalse();
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, Shadowed);
 	}
 
@@ -262,11 +268,14 @@ public class AnimatedSvgTests
 		var animated = Animate(Mermaid.Default, source, "neon");
 		var ids = animated.Layers.Select(l => l.Id).ToList();
 
-		Verify(() => ids.SequenceEqual(["e1", "A", "B", "A", "B", "static:0"]), $"{string.Join(", ", ids)}");
-		Verify(() => animated.Layers[1].Svg.Contains("class=\"stm-glow\"", StringComparison.Ordinal) && !animated.Layers[1].Svg.Contains("data-id=\"A\"", StringComparison.Ordinal));
-		Verify(() => animated.Layers[2].Svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal) && !animated.Layers[2].Svg.Contains("data-id=\"B\"", StringComparison.Ordinal));
-		Verify(() => !HasEffect(animated.Layers[3].Svg) && !HasEffect(animated.Layers[4].Svg));
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		ids.Should().Equal(["e1", "A", "B", "A", "B", "static:0"], $"{string.Join(", ", ids)}");
+		animated.Layers[1].Svg.Should().Contain("class=\"stm-glow\"");
+		animated.Layers[1].Svg.Should().NotContain("data-id=\"A\"");
+		animated.Layers[2].Svg.Should().Contain("class=\"stm-shadow\"");
+		animated.Layers[2].Svg.Should().NotContain("data-id=\"B\"");
+		HasEffect(animated.Layers[3].Svg).Should().BeFalse();
+		HasEffect(animated.Layers[4].Svg).Should().BeFalse();
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, source);
 	}
 
@@ -282,9 +291,10 @@ public class AnimatedSvgTests
 		string Center(AnimatedSvg svg) =>
 			JsonDocument.Parse(svg.Manifest!).RootElement.GetProperty("layers").EnumerateArray().Single(l => l.TryGetProperty("center", out _)).GetProperty("center").ToString();
 
-		Verify(() => animated.Layers.Count(l => l.Id == "A") == 2 && animated.Layers.First(l => l.Id == "A").Svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal));
+		animated.Layers.Count(l => l.Id == "A").Should().Be(2);
+		animated.Layers.First(l => l.Id == "A").Svg.Should().Contain("class=\"stm-shadow\"");
 		var flatAnimated = Animate(mermaid, Source, flat.Name);
-		Verify(() => Center(animated) == Center(flatAnimated));
+		Center(animated).Should().Be(Center(flatAnimated));
 	}
 
 	[Test]
@@ -300,9 +310,9 @@ public class AnimatedSvgTests
 		string? PathOf(JsonDocument document) =>
 			document.RootElement.GetProperty("layers").EnumerateArray().Single(l => l.GetProperty("id").GetString() == "B").GetProperty("path").GetString();
 
-		Verify(() => animated.Layers.Single(l => l.Id == "B").Svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal));
-		Verify(() => PathOf(manifest) == PathOf(flatManifest));
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		animated.Layers.Single(l => l.Id == "B").Svg.Should().Contain("class=\"stm-shadow\"");
+		PathOf(manifest).Should().Be(PathOf(flatManifest));
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
 	private static AnimatedSvg Animate(Mermaid mermaid, string source, string look) =>
@@ -322,16 +332,19 @@ public class AnimatedSvgTests
 		var plainAnimated = Animate(plain, source, "neon-plain");
 		var still = plain.RenderSvg(source, new RenderOptions { Look = "neon-plain", Output = SvgOutput.Attributes });
 		var stacked = new[] { plainAnimated.Base }.Concat(plainAnimated.Layers.Select(l => l.Svg)).SelectMany(ElementsInOrder).ToList();
-		Verify(() => plainAnimated.Layers.Select(l => l.Id).SequenceEqual(animated.Layers.Select(l => l.Id)));
-		Verify(() => stacked.SequenceEqual(ElementsInOrder(still)));
+		plainAnimated.Layers.Select(l => l.Id).Should().Equal(animated.Layers.Select(l => l.Id));
+		stacked.Should().Equal(ElementsInOrder(still));
 
 		// Before the first step's end A and its glow fade in together, and B and its shadow stay hidden to the second's.
 		var start = XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)));
-		Verify(() => Hidden(Effect(start, "stm-glow")) && Hidden(Effect(start, "stm-shadow")));
+		Hidden(Effect(start, "stm-glow")).Should().BeTrue();
+		Hidden(Effect(start, "stm-shadow")).Should().BeTrue();
 		var first = XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(0)));
-		Verify(() => !Hidden(Effect(first, "stm-glow")) && Hidden(Effect(first, "stm-shadow")));
+		Hidden(Effect(first, "stm-glow")).Should().BeFalse();
+		Hidden(Effect(first, "stm-shadow")).Should().BeTrue();
 		var last = XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(1)));
-		Verify(() => !Hidden(Effect(last, "stm-glow")) && !Hidden(Effect(last, "stm-shadow")));
+		Hidden(Effect(last, "stm-glow")).Should().BeFalse();
+		Hidden(Effect(last, "stm-shadow")).Should().BeFalse();
 
 		static XElement Effect(XDocument frame, string name) => frame.Descendants(Svg("g")).Single(g => (string?)g.Attribute("class") == name);
 		static bool Hidden(XElement element) => element.Ancestors().Any(a => (string?)a.Attribute("opacity") == "0");
@@ -346,8 +359,8 @@ public class AnimatedSvgTests
 			var animated = Mermaid.Default.Render(source).Animation!;
 			var still = Mermaid.Default.RenderSvg(source, Attributes);
 
-			Verify(() => animated.FrameAt(animated.Animation!.Duration) == still, block);
-			Verify(() => animated.FrameAt(animated.Animation!.Duration + TimeSpan.FromSeconds(5)) == still, block);
+			animated.FrameAt(animated.Animation!.Duration).Should().Be(still, block);
+			animated.FrameAt(animated.Animation!.Duration + TimeSpan.FromSeconds(5)).Should().Be(still, block);
 		}
 	}
 
@@ -360,9 +373,9 @@ public class AnimatedSvgTests
 		var frame = animated.FrameAt(TimeSpan.FromSeconds(6));
 
 		var highlight = Regex.Match(frame, "<path d=\"[^\"]*\" fill=\"none\" stroke=\"#000000\" stroke-width=\"4\" stroke-opacity=\"0.6\" stroke-linecap=\"round\"/>");
-		Verify(() => highlight.Success);
-		Verify(() => frame.Remove(highlight.Index, highlight.Length) == still);
-		Verify(() => !frame.Contains("<circle", StringComparison.Ordinal));
+		highlight.Success.Should().BeTrue();
+		frame.Remove(highlight.Index, highlight.Length).Should().Be(still);
+		frame.Should().NotContain("<circle");
 	}
 
 	[Test]
@@ -372,14 +385,14 @@ public class AnimatedSvgTests
 
 		var frame = SvgDocuments.Checked(animated.FrameAtStep(1));
 
-		Verify(() => frame == animated.FrameAt(TimeSpan.FromSeconds(1.6)));
-		Verify(() => Count(frame, "stroke-width=\"4\" stroke-opacity=\"0.6\"") == 1);
-		Verify(() => !frame.Contains("<circle", StringComparison.Ordinal));
+		frame.Should().Be(animated.FrameAt(TimeSpan.FromSeconds(1.6)));
+		Count(frame, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
+		frame.Should().NotContain("<circle");
 
 		// Auth and DB have a span each, and e2 to e6 their path and their label.
-		Verify(() => Count(frame, "<g opacity=\"0\">") == 12);
+		Count(frame, "<g opacity=\"0\">").Should().Be(12);
 		var highlight = Regex.Match(frame, "<path d=\"([^\"]*)\" fill=\"none\" stroke=\"#000000\" stroke-width=\"4\"");
-		Verify(() => highlight.Groups[1].Value.StartsWith("M160,39.335L170.436", StringComparison.Ordinal));
+		highlight.Groups[1].Value.Should().StartWith("M160,39.335L170.436");
 
 		for (var step = 0; step < animated.Animation!.Steps.Count; step++)
 		{
@@ -398,44 +411,48 @@ public class AnimatedSvgTests
 		// msg:1 runs linearly along M76,117L295,117 from 0s to 1s.
 		var frame = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));
 
-		Verify(() => frame.Contains("<circle cx=\"130.75\" cy=\"117\" r=\"4\" fill=\"#28253d\"/>", StringComparison.Ordinal), frame);
-		Verify(() => Count(frame, "stroke-width=\"4\" stroke-opacity=\"0.6\"") == 1);
+		frame.Should().Contain("<circle cx=\"130.75\" cy=\"117\" r=\"4\" fill=\"#28253d\"/>", frame);
+		Count(frame, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
 
 		// The highlight is drawn up to the dot, a quarter of the path's 219 units, as the stylesheet output's stroke-dashoffset draws it.
-		Verify(() => frame.Contains("stroke-dasharray=\"54.75,219\"", StringComparison.Ordinal), frame);
+		frame.Should().Contain("stroke-dasharray=\"54.75,219\"", frame);
 
 		var flow = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
 		var fading = SvgDocuments.Checked(flow.FrameAt(TimeSpan.FromSeconds(1)));
 		var expected = LayeredDocument.Ease(AnimationEase.EaseOut, 0.5);
-		Verify(() => expected > 0.5 && expected < 1);
-		Verify(() => Count(fading, $"<g opacity=\"{Math.Round(expected, 6).ToString(System.Globalization.CultureInfo.InvariantCulture)}\">") == 3);
+		expected.Should().BeGreaterThan(0.5);
+		expected.Should().BeLessThan(1);
+		Count(fading, $"<g opacity=\"{Math.Round(expected, 6).ToString(System.Globalization.CultureInfo.InvariantCulture)}\">").Should().Be(3);
 	}
 
 	[Test]
 	public void AReplyRunsItsDotAndHighlightFromThePathsEnd()
 	{
 		var animated = Mermaid.Default.Render("---\nanimation:\n  steps:\n    - travel: S -> C\n---\nsequenceDiagram\n  C->>S: Hello\n").Animation!;
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var track = manifest.RootElement.GetProperty("tracks").EnumerateArray().Single();
-		Verify(() => track.GetProperty("layer").GetString() == "msg:1" && track.GetProperty("reverse").GetBoolean());
+		track.GetProperty("layer").GetString().Should().Be("msg:1");
+		track.GetProperty("reverse").GetBoolean().Should().BeTrue();
 
 		var layer = manifest.RootElement.GetProperty("layers").EnumerateArray().Single(l => l.GetProperty("id").GetString() == "msg:1");
 		var line = Regex.Match(layer.GetProperty("path").GetString()!, "^M([-0-9.]+),([-0-9.]+)L([-0-9.]+),([-0-9.]+)$");
-		Verify(() => line.Success);
+		line.Success.Should().BeTrue();
 		var (x1, y, x2) = (Double(line.Groups[1].Value), Double(line.Groups[2].Value), Double(line.Groups[3].Value));
 		var length = Math.Abs(x2 - x1);
 
 		var frame = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));
 		var dot = Regex.Match(frame, "<circle cx=\"([-0-9.]+)\" cy=\"([-0-9.]+)\" r=\"4\"");
-		Verify(() => dot.Success, frame);
-		Verify(() => Math.Abs(Double(dot.Groups[1].Value) - (x2 - ((x2 - x1) * 0.25))) < 0.01 && Math.Abs(Double(dot.Groups[2].Value) - y) < 0.01, frame);
+		dot.Success.Should().BeTrue(frame);
+		Math.Abs(Double(dot.Groups[1].Value) - (x2 - ((x2 - x1) * 0.25))).Should().BeLessThan(0.01, frame);
+		Math.Abs(Double(dot.Groups[2].Value) - y).Should().BeLessThan(0.01, frame);
 
 		// The highlight runs from the path's end, so its dash starts at the reversed path's start and draws no dot at the other end.
 		var highlight = Regex.Match(frame, "<path d=\"M([-0-9.]+),[-0-9.]+L([-0-9.]+),[-0-9.]+\"[^>]*stroke-dasharray=\"([-0-9.]+),([-0-9.]+)\"");
-		Verify(() => highlight.Success, frame);
-		Verify(() => Math.Abs(Double(highlight.Groups[1].Value) - x2) < 0.01 && Math.Abs(Double(highlight.Groups[2].Value) - x1) < 0.01, frame);
-		Verify(() => Math.Abs(Double(highlight.Groups[3].Value) - (length * 0.25)) < 0.01, frame);
+		highlight.Success.Should().BeTrue(frame);
+		Math.Abs(Double(highlight.Groups[1].Value) - x2).Should().BeLessThan(0.01, frame);
+		Math.Abs(Double(highlight.Groups[2].Value) - x1).Should().BeLessThan(0.01, frame);
+		Math.Abs(Double(highlight.Groups[3].Value) - (length * 0.25)).Should().BeLessThan(0.01, frame);
 	}
 
 	[Test]
@@ -449,22 +466,22 @@ public class AnimatedSvgTests
 
 		// A is inside the group's root, so its g is placed in the root's coordinates and scales about A's centre.
 		var wrapper = Regex.Match(frame, "<g transform=\"translate\\(([-0-9.e]+), ([-0-9.e]+)\\) scale\\(1.5, 1.5\\)\">");
-		Verify(() => wrapper.Success, frame);
+		wrapper.Success.Should().BeTrue(frame);
 		var still = Mermaid.Default.RenderSvg($"---\n{Advanced}\n---\n{Nested}", Attributes);
 		var rootOffset = Regex.Match(still, "<g class=\"root\" id=\"[^\"]*\" transform=\"translate\\(([-0-9.e]+), ([-0-9.e]+)\\)\"");
-		Verify(() => rootOffset.Success);
+		rootOffset.Success.Should().BeTrue();
 		var (rx, ry) = (Double(rootOffset.Groups[1].Value), Double(rootOffset.Groups[2].Value));
 		var (cx, cy) = (center[0].GetDouble() - rx, center[1].GetDouble() - ry);
-		Verify(() => Math.Abs(Double(wrapper.Groups[1].Value) - (cx * -0.5)) < 1e-6);
-		Verify(() => Math.Abs(Double(wrapper.Groups[2].Value) - (cy * -0.5)) < 1e-6);
+		Math.Abs(Double(wrapper.Groups[1].Value) - (cx * -0.5)).Should().BeLessThan(1e-6);
+		Math.Abs(Double(wrapper.Groups[2].Value) - (cy * -0.5)).Should().BeLessThan(1e-6);
 
 		// B's fill goes from red back to its own, half way at 1s, and it has arrived from 10 units above.
-		Verify(() => frame.Contains("fill=\"#", StringComparison.Ordinal));
+		frame.Should().Contain("fill=\"#");
 		var atStart = SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero));
-		Verify(() => atStart.Contains("fill=\"#ff0000\" fill-opacity=\"1\"", StringComparison.Ordinal));
-		Verify(() => atStart.Contains("<g transform=\"translate(0, -10)\">", StringComparison.Ordinal));
-		Verify(() => atStart.Contains("stroke-width=\"4\"", StringComparison.Ordinal));
-		Verify(() => atStart.Contains("stroke-dasharray=\"9,5\"", StringComparison.Ordinal));
+		atStart.Should().Contain("fill=\"#ff0000\" fill-opacity=\"1\"");
+		atStart.Should().Contain("<g transform=\"translate(0, -10)\">");
+		atStart.Should().Contain("stroke-width=\"4\"");
+		atStart.Should().Contain("stroke-dasharray=\"9,5\"");
 	}
 
 	[Test]
@@ -482,12 +499,12 @@ public class AnimatedSvgTests
 			.Select(t => Regex.Match(t, "translate\\(([-0-9.e]+), ([-0-9.e]+)\\)"))
 			.Aggregate((X: 0.0, Y: 0.0), (sum, m) => (sum.X + Double(m.Groups[1].Value), sum.Y + Double(m.Groups[2].Value)));
 
-		Verify(() => offset != (0, 0));
+		offset.Should().NotBe((0, 0));
 		var first = Regex.Match(drawn.Attribute("d")!.Value, "^M([-0-9.]+),([-0-9.]+)");
 		var moved = Regex.Match(path, "^M([-0-9.]+),([-0-9.]+)");
-		Verify(() => Math.Abs(Double(moved.Groups[1].Value) - (Double(first.Groups[1].Value) + offset.X)) < 0.001, path);
-		Verify(() => Math.Abs(Double(moved.Groups[2].Value) - (Double(first.Groups[2].Value) + offset.Y)) < 0.001, path);
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		Math.Abs(Double(moved.Groups[1].Value) - (Double(first.Groups[1].Value) + offset.X)).Should().BeLessThan(0.001, path);
+		Math.Abs(Double(moved.Groups[2].Value) - (Double(first.Groups[2].Value) + offset.Y)).Should().BeLessThan(0.001, path);
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
 	[Test]
@@ -497,9 +514,10 @@ public class AnimatedSvgTests
 
 		var ids = animated.Layers.Select(l => l.Id).ToList();
 
-		Verify(() => ids.Contains("inner") && ids.Contains("one"), $"{string.Join(", ", ids)}");
-		Verify(() => ids.Exists(id => id.StartsWith("L_C_D", StringComparison.Ordinal)), $"{string.Join(", ", ids)}");
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
+		ids.Should().Contain("inner", $"{string.Join(", ", ids)}");
+		ids.Should().Contain("one", $"{string.Join(", ", ids)}");
+		ids.Exists(id => id.StartsWith("L_C_D", StringComparison.Ordinal)).Should().BeTrue($"{string.Join(", ", ids)}");
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
 	[Test]
@@ -517,8 +535,9 @@ public class AnimatedSvgTests
 		foreach (var (source, options) in cases)
 		{
 			var rendered = Mermaid.Default.Render(source, options);
-			Verify(() => !rendered.IsAnimated && rendered.Animation is null);
-			Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(source, options));
+			rendered.IsAnimated.Should().BeFalse();
+			rendered.Animation.Should().BeNull();
+			rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(source, options));
 		}
 	}
 
@@ -530,11 +549,11 @@ public class AnimatedSvgTests
 		foreach (var (mermaid, options) in new[] { (Mermaid.Default, new RenderOptions()), (Mermaid.Default, Attributes), (calm, Attributes) })
 		{
 			var rendered = mermaid.Render(source, options);
-			Verify(() => rendered.IsAnimated);
-			Verify(() => rendered.Svg == mermaid.RenderSvg(source, options));
+			rendered.IsAnimated.Should().BeTrue();
+			rendered.Svg.Should().Be(mermaid.RenderSvg(source, options));
 		}
 
-		Verify(() => Mermaid.Default.Render(source).Svg.Contains("class=\"stm-animation\"", StringComparison.Ordinal));
+		Mermaid.Default.Render(source).Svg.Should().Contain("class=\"stm-animation\"");
 	}
 
 	[Test]
@@ -548,8 +567,9 @@ public class AnimatedSvgTests
 			var diagnostics = new List<MermaidDiagnostic>();
 			var rendered = Mermaid.Default.Render(source, new RenderOptions { Output = output, Diagnostics = diagnostics });
 
-			Verify(() => rendered.IsAnimated && expected.Count > 0);
-			Verify(() => diagnostics.Select(d => d.ToString()).SequenceEqual(expected.Select(d => d.ToString())), $"{string.Join('\n', diagnostics)}");
+			rendered.IsAnimated.Should().BeTrue();
+			expected.Count.Should().BeGreaterThan(0);
+			diagnostics.Select(d => d.ToString()).Should().Equal(expected.Select(d => d.ToString()), $"{string.Join('\n', diagnostics)}");
 		}
 	}
 
@@ -563,11 +583,11 @@ public class AnimatedSvgTests
 		var compact = new Mermaid(new MermaidOptions { Look = "calm" }).Render(source, Attributes).Animation!;
 		var calmStill = new Mermaid(new MermaidOptions { Look = "calm" }).RenderSvg(source, Attributes);
 
-		Verify(() => fromStylesheet.FrameAt(TimeSpan.FromSeconds(4.8)) == Mermaid.Default.Render(source, Attributes).Animation!.FrameAt(TimeSpan.FromSeconds(4.8)));
-		Verify(() => !fromStylesheet.Base.Contains("<style", StringComparison.Ordinal));
-		Verify(() => DrawnElements(still).Count == DrawnElements(fromStylesheet.Base).Count + fromStylesheet.Layers.Sum(l => DrawnElements(l.Svg).Count));
-		Verify(() => compact.Base.Length + compact.Layers.Sum(l => l.Svg.Length) > calmStill.Length);
-		Verify(() => ManifestRules.Problems(compact.Manifest, bundle: false).Count == 0);
+		fromStylesheet.FrameAt(TimeSpan.FromSeconds(4.8)).Should().Be(Mermaid.Default.Render(source, Attributes).Animation!.FrameAt(TimeSpan.FromSeconds(4.8)));
+		fromStylesheet.Base.Should().NotContain("<style");
+		DrawnElements(still).Should().HaveCount(DrawnElements(fromStylesheet.Base).Count + fromStylesheet.Layers.Sum(l => DrawnElements(l.Svg).Count));
+		(compact.Base.Length + compact.Layers.Sum(l => l.Svg.Length)).Should().BeGreaterThan(calmStill.Length);
+		ManifestRules.Problems(compact.Manifest, bundle: false).Should().BeEmpty();
 	}
 
 	[Test]
@@ -582,12 +602,12 @@ public class AnimatedSvgTests
 			var tooLong = Throws<MermaidResourceLimitException>(() => Mermaid.Default.Render(
 				document,
 				new RenderOptions { Output = output, Limits = ResourceLimits.Default with { MaxOutputLength = still.Length + 100 } }));
-			Verify(() => tooLong.LimitName == nameof(ResourceLimits.MaxOutputLength));
+			tooLong.LimitName.Should().Be(nameof(ResourceLimits.MaxOutputLength));
 
 			var late = Throws<MermaidResourceLimitException>(() => Mermaid.Default.Render(
 				document,
 				new RenderOptions { Output = output, Limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(10), TimeProvider = new SteppingClock() } }));
-			Verify(() => late.LimitName == nameof(ResourceLimits.RenderDeadline));
+			late.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
 		}
 
 		using var cancelled = new CancellationTokenSource();
@@ -631,7 +651,7 @@ public class AnimatedSvgTests
 		{
 			var renderBytes = Allocations.Measure(render);
 			var svgBytes = Allocations.Measure(renderSvg);
-			Verify(() => renderBytes <= svgBytes, $"{name}: {renderBytes} against {svgBytes}");
+			renderBytes.Should().BeLessThanOrEqualTo(svgBytes, $"{name}: {renderBytes} against {svgBytes}");
 		}
 	}
 
@@ -656,8 +676,8 @@ public class AnimatedSvgTests
 		var animatedBytes = Allocations.Measure(() => mermaid.Render(document));
 
 		// A still render of a diagram with an animation records no layer, and allocates what it does without the block.
-		Verify(() => stillBytes == plainBytes, $"{stillBytes} against {plainBytes}");
-		Verify(() => animatedBytes < stillBytes * 4, $"{animatedBytes} against {stillBytes}");
+		stillBytes.Should().Be(plainBytes, $"{stillBytes} against {plainBytes}");
+		animatedBytes.Should().BeLessThan(stillBytes * 4, $"{animatedBytes} against {stillBytes}");
 	}
 
 	private static AnimatedSvg Render(string block, string diagram) => Mermaid.Default.Render($"---\n{block}\n---\n{diagram}").Animation!;

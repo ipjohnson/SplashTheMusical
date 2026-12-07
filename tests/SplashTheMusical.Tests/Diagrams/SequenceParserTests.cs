@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Sequence;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -20,18 +19,18 @@ public class SequenceParserTests
 
 		var participants = document.Statements.OfType<SequenceParticipant>().ToList();
 		participants.Select(p => (p.Id, p.Kind, p.Description, p.Wrap, p.Metadata, p.Created)).Should().Equal(
-			("A", SequenceParticipantKind.Participant, "Alice the first", true, null, false),
+			[("A", SequenceParticipantKind.Participant, "Alice the first", true, null, false),
 			("B", SequenceParticipantKind.Actor, null, null, null, false),
 			("DB", SequenceParticipantKind.Participant, "User Database", null, "\"type\": \"database\"", false),
 			("Harry", SequenceParticipantKind.Participant, null, null, "type: queue", false),
-			("C", SequenceParticipantKind.Actor, null, null, null, true));
+			("C", SequenceParticipantKind.Actor, null, null, null, true)]);
 		var db = SequenceDb.From(document);
 		db.Actors.Select(a => (a.Name, a.Description, a.Type)).Should().Equal(
-			("A", "Alice the first", "participant"),
+			[("A", "Alice the first", "participant"),
 			("B", "B", "actor"),
 			("DB", "User Database", "database"),
 			("Harry", "Harry", "queue"),
-			("C", "C", "actor"));
+			("C", "C", "actor")]);
 		db.CreatedActors.Should().ContainKey("C");
 	}
 
@@ -45,11 +44,11 @@ public class SequenceParserTests
 
 		messages.Take(arrows.Count).Select(m => (m.Arrow, m.Text)).Should().Equal(SequenceLexer.Arrows.Select(a => (a.Arrow, a.Pattern)));
 		messages.Skip(arrows.Count).Select(m => (m.From, m.To, m.Modifier)).Should().Equal(
-			("A", "B", SequenceMessageModifier.Activate),
+			[("A", "B", SequenceMessageModifier.Activate),
 			("B", "A", SequenceMessageModifier.Deactivate),
 			("A", "B", SequenceMessageModifier.CentralConnection),
 			("A", "B", SequenceMessageModifier.CentralConnectionReverse),
-			("A", "B", SequenceMessageModifier.CentralConnectionDual));
+			("A", "B", SequenceMessageModifier.CentralConnectionDual)]);
 	}
 
 	[Test]
@@ -73,16 +72,16 @@ public class SequenceParserTests
 		var autonumber = (SequenceAutonumber)document.Statements[0];
 		(autonumber.Start, autonumber.Step, autonumber.Visible).Should().Be((10d, 5d, true));
 		document.Statements.OfType<SequenceNote>().Select(n => (n.Placement, n.Actor, n.SecondActor, n.Text, n.Wrap)).Should().Equal(
-			(SequenceNotePlacement.LeftOf, "A", null, "one", false),
+			[(SequenceNotePlacement.LeftOf, "A", null, "one", false),
 			(SequenceNotePlacement.RightOf, "B", null, "two", null),
-			(SequenceNotePlacement.Over, "A", "B", "three", null));
-		document.Statements.OfType<SequenceActivation>().Select(a => a.Active).Should().Equal(true, false);
+			(SequenceNotePlacement.Over, "A", "B", "three", null)]);
+		document.Statements.OfType<SequenceActivation>().Select(a => a.Active).Should().Equal([true, false]);
 		((SequenceAutonumber)document.Statements[6]).Visible.Should().BeFalse();
 		document.Statements.OfType<SequenceActorData>().Select(d => (d.Kind, d.Text)).Should().Equal(
-			(SequenceActorDataKind.Link, "Wiki @ https://x.org"),
+			[(SequenceActorDataKind.Link, "Wiki @ https://x.org"),
 			(SequenceActorDataKind.Links, "{\"Repo\": \"https://x.org/r\"}"),
 			(SequenceActorDataKind.Properties, "{\"class\": \"internal\"}"),
-			(SequenceActorDataKind.Details, "menu-1"));
+			(SequenceActorDataKind.Details, "menu-1")]);
 	}
 
 	[Test]
@@ -116,14 +115,14 @@ public class SequenceParserTests
 
 		var alt = (SequenceBlock)document.Statements[0];
 		(alt.Kind, alt.Text).Should().Be((SequenceBlockKind.Alt, "is sick"));
-		alt.Sections.Select(s => (s.Text, s.Statements.Count)).Should().Equal(("is well", 1), ("", 0));
+		alt.Sections.Select(s => (s.Text, s.Statements.Count)).Should().Equal([("is well", 1), ("", 0)]);
 		var parOver = (SequenceBlock)document.Statements[1];
 		(parOver.Kind, ((SequenceBlock)parOver.Sections.Single().Statements.Single()).Kind).Should().Be((SequenceBlockKind.ParOver, SequenceBlockKind.Loop));
 		((SequenceBlock)document.Statements[2]).Sections.Single().Text.Should().Be("timeout");
 		var rect = (SequenceBlock)document.Statements[3];
 		(rect.Kind, rect.Text).Should().Be((SequenceBlockKind.Rect, "rgb(0, 255, 0)"));
 		var db = SequenceDb.From(document);
-		db.Messages.Select(m => m.Type).Should().Equal(12, 0, 13, 0, 13, 14, 32, 0, 20, 10, 0, 11, 21, 27, 28, 29, 22, 30, 15, 16, 31, 23);
+		db.Messages.Select(m => m.Type).Should().Equal([12, 0, 13, 0, 13, 14, 32, 0, 20, 10, 0, 11, 21, 27, 28, 29, 22, 30, 15, 16, 31, 23]);
 	}
 
 	[Test]
@@ -139,7 +138,7 @@ public class SequenceParserTests
 
 		var box = (SequenceBox)document.Statements.Single();
 		(box.Color, box.Title).Should().Be((color, title));
-		SequenceDb.From(document).Boxes.Single().ActorKeys.Should().Equal("A");
+		SequenceDb.From(document).Boxes.Single().ActorKeys.Should().Equal(["A"]);
 	}
 
 	[Test]
@@ -158,7 +157,7 @@ public class SequenceParserTests
 	{
 		var document = Parse("sequenceDiagram\nPARTICIPANT A\nA->>B: x; B->>A: y\n");
 
-		document.Statements.OfType<SequenceMessage>().Select(m => m.Text).Should().Equal("x", "y");
+		document.Statements.OfType<SequenceMessage>().Select(m => m.Text).Should().Equal(["x", "y"]);
 		((SequenceParticipant)document.Statements[0]).Id.Should().Be("A");
 	}
 
@@ -185,7 +184,7 @@ public class SequenceParserTests
 
 		mermaid.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
 		document.Should().BeNull();
-		diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
 	[Test]
@@ -215,9 +214,9 @@ public class SequenceParserTests
 			"""));
 
 		db.Actors.Select(a => (a.Name, a.Description, a.Type)).Should().Equal(
-			("A", "A", "participant"),
+			[("A", "A", "participant"),
 			("B", "Bob", "participant"),
-			("API", "Public API", "boundary"));
+			("API", "Public API", "boundary")]);
 	}
 
 	private static SequenceDocument Parse(string source) => (SequenceDocument)new Mermaid().Parse(source);

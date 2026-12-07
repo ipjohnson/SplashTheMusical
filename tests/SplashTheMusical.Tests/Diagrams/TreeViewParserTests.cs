@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.TreeView;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -23,7 +22,7 @@ public class TreeViewParserTests
 	[Arguments("treeView-beta\r\n├── src/\r\n│   └── a\r\n")]
 	[Arguments("treeView-beta\ntitle t\naccTitle: at\naccDescr {\n  d\n}\na\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("treeView-beta  \nsrc/\n")]
@@ -41,28 +40,28 @@ public class TreeViewParserTests
 	[Arguments("treeView-beta\n├── a\n├── \n")]
 	[Arguments("treeView-beta\n├── a\n  b\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void BuildsTheTreeFromTheIndentation()
 	{
 		var document = Parse("treeView-beta\n    src/\n        index.js\n        lib/\n            a.ts\n      b.ts\n    package.json\nREADME.md\n");
 
-		Lines(document).Should().Equal("src/", "src/index.js", "src/lib/", "src/lib/a.ts", "src/b.ts", "package.json", "README.md");
+		Lines(document).Should().Equal(["src/", "src/index.js", "src/lib/", "src/lib/a.ts", "src/b.ts", "package.json", "README.md"]);
 	}
 
 	[Test]
 	public void ComparesIndentationsByLengthWithATabAsOne()
 	{
-		Lines(Parse("treeView-beta\na\n\tb\n  c\n")).Should().Equal("a", "a/b", "a/b/c");
+		Lines(Parse("treeView-beta\na\n\tb\n  c\n")).Should().Equal(["a", "a/b", "a/b/c"]);
 	}
 
 	[Test]
 	public void TakesTheSpaceAtALinesEndAsTheNextRowsIndentation()
 	{
-		Lines(Parse("treeView-beta\na\n   \nb\n")).Should().Equal("a", "a/b");
-		Lines(Parse("treeView-beta\n\"a\" \"b\"\n")).Should().Equal("a", "a/b");
-		Lines(Parse("treeView-beta\na  \n  b\n")).Should().Equal("a", "a/b");
+		Lines(Parse("treeView-beta\na\n   \nb\n")).Should().Equal(["a", "a/b"]);
+		Lines(Parse("treeView-beta\n\"a\" \"b\"\n")).Should().Equal(["a", "a/b"]);
+		Lines(Parse("treeView-beta\na  \n  b\n")).Should().Equal(["a", "a/b"]);
 	}
 
 	[Test]
@@ -70,16 +69,16 @@ public class TreeViewParserTests
 	{
 		var document = Parse("treeView-beta\n  title  The tree\nroot/\n├── Section ─ A.txt\n│   └── deep\n│\n└──\ttabbed ## note\nTop ─ level\n");
 
-		Lines(document).Should().Equal("root/", "root/Section ─ A.txt", "root/Section ─ A.txt/deep", "root/tabbed", "Top ─ level");
-		Verify(() => document.DiagramTitle == "The tree");
-		Verify(() => document.Nodes[0].Children[1].Description == "note");
+		Lines(document).Should().Equal(["root/", "root/Section ─ A.txt", "root/Section ─ A.txt/deep", "root/tabbed", "Top ─ level"]);
+		document.DiagramTitle.Should().Be("The tree");
+		document.Nodes[0].Children[1].Description.Should().Be("note");
 	}
 
 	[Test]
 	public void ReadsTheLevelWidthFromTheFirstIndentedBranch()
 	{
-		Lines(Parse("treeView-beta\n├━ a\n  ┣━ b\n    ┗━ c\n\t├ d\n")).Should().Equal("a", "a/b", "a/b/c", "a/b/d");
-		Lines(Parse("treeView-beta\n┣━━ a\n┃   ┗━━ b\n")).Should().Equal("a", "a/b");
+		Lines(Parse("treeView-beta\n├━ a\n  ┣━ b\n    ┗━ c\n\t├ d\n")).Should().Equal(["a", "a/b", "a/b/c", "a/b/d"]);
+		Lines(Parse("treeView-beta\n┣━━ a\n┃   ┗━━ b\n")).Should().Equal(["a", "a/b"]);
 	}
 
 	[Test]
@@ -89,13 +88,13 @@ public class TreeViewParserTests
 		var nodes = document.Nodes;
 
 		nodes.Select(n => (n.Name, n.NodeType)).Should().Equal(
-			("my file.js", TreeViewNodeType.File),
+			[("my file.js", TreeViewNodeType.File),
 			("my folder", TreeViewNodeType.Directory),
 			("But  _  _ton💓.tsx", TreeViewNodeType.File),
 			("", TreeViewNodeType.File),
 			("", TreeViewNodeType.Directory),
 			("a\nb", TreeViewNodeType.File),
-			("e#quot;f", TreeViewNodeType.File));
+			("e#quot;f", TreeViewNodeType.File)]);
 	}
 
 	[Test]
@@ -103,10 +102,10 @@ public class TreeViewParserTests
 	{
 		var node = Parse("treeView-beta\na :::x :::\ty icon(p) icon(q:r) ## first ## second  \n").Nodes[0];
 
-		Verify(() => node.Name == "a");
-		Verify(() => node.CssClass == "y");
-		Verify(() => node.Icon == "q:r");
-		Verify(() => node.Description == "first ## second");
+		node.Name.Should().Be("a");
+		node.CssClass.Should().Be("y");
+		node.Icon.Should().Be("q:r");
+		node.Description.Should().Be("first ## second");
 	}
 
 	[Test]
@@ -114,16 +113,16 @@ public class TreeViewParserTests
 	{
 		var nodes = Parse("treeView-beta\na ##   \nb icon()\nc icon(none) ## x #amp; y\n").Nodes;
 
-		Verify(() => nodes[0].Description == null);
-		Verify(() => nodes[1].Icon == "none");
-		Verify(() => nodes[2].Icon == "none");
-		Verify(() => nodes[2].Description == "x #amp; y");
+		nodes[0].Description.Should().BeNull();
+		nodes[1].Icon.Should().Be("none");
+		nodes[2].Icon.Should().Be("none");
+		nodes[2].Description.Should().Be("x #amp; y");
 	}
 
 	[Test]
 	public void ReadsAQuotedNameFollowedByASlashAsTwoRows()
 	{
-		Lines(Parse("treeView-beta\n    \"my project\"/\n        \"src\"\n")).Should().Equal("my project", "/", "/src");
+		Lines(Parse("treeView-beta\n    \"my project\"/\n        \"src\"\n")).Should().Equal(["my project", "/", "/src"]);
 	}
 
 	[Test]
@@ -131,8 +130,8 @@ public class TreeViewParserTests
 	{
 		var document = Parse("treeView-beta\ntitles.md\n");
 
-		Verify(() => document.DiagramTitle == "");
-		Lines(document).Should().Equal("s.md");
+		document.DiagramTitle.Should().Be("");
+		Lines(document).Should().Equal(["s.md"]);
 	}
 
 	[Test]
@@ -140,9 +139,9 @@ public class TreeViewParserTests
 	{
 		var document = Parse("treeView-beta\ntitle a\n  title  b  c\n  accTitle: a  title\n  accDescr {\n    one\n\n    two\n  }\nx\n");
 
-		Verify(() => document.DiagramTitle == "b c");
-		Verify(() => document.AccessibilityTitle == "a title");
-		Verify(() => document.AccessibilityDescription == "one\ntwo");
+		document.DiagramTitle.Should().Be("b c");
+		document.AccessibilityTitle.Should().Be("a title");
+		document.AccessibilityDescription.Should().Be("one\ntwo");
 	}
 
 	[Test]
@@ -150,8 +149,8 @@ public class TreeViewParserTests
 	{
 		Mermaid.Default.TryParse("treeView-beta\na icon(x y)\n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Parsing failed: Lexer error on line 2, column 3: unexpected character: ->i<- at offset: 16, skipped 1 characters.");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Parsing failed: Lexer error on line 2, column 3: unexpected character: ->i<- at offset: 16, skipped 1 characters.");
 	}
 
 	[Test]
@@ -159,8 +158,8 @@ public class TreeViewParserTests
 	{
 		Mermaid.Default.TryParse("treeView-beta\na\ntitle x\n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Parsing failed:  Parse error on line 3, column 1: Expecting end of file but found `title x`.");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Parsing failed:  Parse error on line 3, column 1: Expecting end of file but found `title x`.");
 	}
 
 	[Test]
@@ -168,8 +167,8 @@ public class TreeViewParserTests
 	{
 		Mermaid.Default.TryParse("treeView-beta\n├── a\n├── \n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Line 3: Empty node — expected a filename or directory name after the box-drawing prefix");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Line 3: Empty node — expected a filename or directory name after the box-drawing prefix");
 	}
 
 	[Test]
@@ -177,8 +176,8 @@ public class TreeViewParserTests
 	{
 		Mermaid.Default.TryParse("treeView-beta\n│\n├── a\n├── b icon(\n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message.StartsWith("Parsing failed: Lexer error on line 4,", StringComparison.Ordinal), diagnostics[0].Message);
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().StartWith("Parsing failed: Lexer error on line 4,", diagnostics[0].Message);
 	}
 
 	private static TreeViewDocument Parse(string source) => (TreeViewDocument)Mermaid.Default.Parse(source);

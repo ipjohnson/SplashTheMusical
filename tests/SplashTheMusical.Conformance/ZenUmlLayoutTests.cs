@@ -56,7 +56,7 @@ public class ZenUmlLayoutTests
 			File.WriteAllLines(diffFile, [$"{passing} of {cases} pass L3", .. all]);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases >= 30);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().BeGreaterThanOrEqualTo(30);
 	}
 }

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Quadrant;
 
@@ -26,7 +25,7 @@ public class QuadrantGeneratorTests
 			.Concat(Enum.GetValues<QuadrantAxisKind>().SelectMany(a => new[] { $"{a} start", $"{a} arrow", $"{a} end" }))
 			.Concat(Enumerable.Range(1, 4).Select(q => $"quadrant {q}"))
 			.Concat(["class", "styles", "title", "empty title", "accTitle", "accDescr", "accDescr multiline", "bare text", "quoted text"]);
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Visit(QuadrantDocument document, string written, HashSet<string> seen)

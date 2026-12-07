@@ -47,17 +47,17 @@ public class StmLookTests
 	[Test]
 	public void EveryMermaidKnowsTheLooksByName()
 	{
-		Verify(() => StmLook.All.Select(l => l.Name).SequenceEqual(Names));
-		Verify(() => Mermaid.CoreLooks[0] == MermaidJsLook.Default);
-		Verify(() => Mermaid.CoreLooks.Skip(1).SequenceEqual(StmLook.All));
+		StmLook.All.Select(l => l.Name).Should().Equal(Names);
+		Mermaid.CoreLooks[0].Should().BeSameAs(MermaidJsLook.Default);
+		Mermaid.CoreLooks.Skip(1).Should().Equal(StmLook.All);
 		foreach (var look in StmLook.All)
 		{
-			Verify(look.Dark == DarkNames.Contains(look.Name), $"{look.Name} is dark: {look.Dark}");
-			Verify(look.Design.Name == look.Name, look.Name);
+			look.Dark.Should().Be(DarkNames.Contains(look.Name), $"{look.Name} is dark: {look.Dark}");
+			look.Design.Name.Should().Be(look.Name, look.Name);
 			var named = new Mermaid(new MermaidOptions { Look = look.Name }).RenderSvg(LookSpread.SemanticClasses);
 			var perRender = Mermaid.Default.RenderSvg(LookSpread.SemanticClasses, new RenderOptions { Look = look.Name });
-			Verify(() => named == perRender);
-			Verify(named != Mermaid.Default.RenderSvg(LookSpread.SemanticClasses), $"{look.Name} draws as the mermaid.js look");
+			named.Should().Be(perRender);
+			named.Should().NotBe(Mermaid.Default.RenderSvg(LookSpread.SemanticClasses), $"{look.Name} draws as the mermaid.js look");
 		}
 	}
 
@@ -73,11 +73,11 @@ public class StmLookTests
 		var spacings = families.Select(l => l.Options.LayeredSpacing).Append(1).ToArray();
 		var heights = families.Select(l => ViewBox(Render(l, Spread("flowchart/mermaider-rfc-build-flow"))).Height).ToArray();
 
-		Verify(() => fills.Distinct().Count() == fills.Length, $"{string.Join(' ', fills)}");
-		Verify(() => strokes.Distinct().Count() == strokes.Length, $"{string.Join(' ', strokes)}");
-		Verify(() => corners.Distinct().Count() == corners.Length, $"{string.Join(' ', corners)}");
-		Verify(() => spacings.Distinct().Count() == spacings.Length, $"{string.Join(' ', spacings)}");
-		Verify(() => heights.Distinct().Count() == heights.Length, $"{string.Join(' ', heights)}");
+		fills.Distinct().Count().Should().Be(fills.Length, $"{string.Join(' ', fills)}");
+		strokes.Distinct().Count().Should().Be(strokes.Length, $"{string.Join(' ', strokes)}");
+		corners.Distinct().Count().Should().Be(corners.Length, $"{string.Join(' ', corners)}");
+		spacings.Distinct().Count().Should().Be(spacings.Length, $"{string.Join(' ', spacings)}");
+		heights.Distinct().Count().Should().Be(heights.Length, $"{string.Join(' ', heights)}");
 	}
 
 	[Test]
@@ -86,15 +86,15 @@ public class StmLookTests
 		foreach (var light in Families)
 		{
 			var dark = StmLook.All.Single(l => l.Name == light.Name + "-dark");
-			Verify(() => dark.Options == light.Options);
-			Verify(() => Variable(dark, "strokeWidth") == Variable(light, "strokeWidth"));
+			dark.Options.Should().Be(light.Options);
+			Variable(dark, "strokeWidth").Should().Be(Variable(light, "strokeWidth"));
 		}
 
 		foreach (var look in StmLook.All)
 		{
-			Verify(look.Dark ? Luminance(look.Background) < 0.05 : Luminance(look.Background) > 0.9, look.Name);
-			Verify(Variable(look, "background") == look.Background, look.Name);
-			Verify(Variable(look, "darkMode") == (look.Dark ? "true" : "false"), look.Name);
+			(look.Dark ? Luminance(look.Background) < 0.05 : Luminance(look.Background) > 0.9).Should().BeTrue(look.Name);
+			Variable(look, "background").Should().Be(look.Background, look.Name);
+			Variable(look, "darkMode").Should().Be(look.Dark ? "true" : "false", look.Name);
 		}
 	}
 
@@ -116,7 +116,7 @@ public class StmLookTests
 			}
 		}
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 
 		void Check(string look, string textName, string text, string fillName, string fill)
 		{
@@ -141,14 +141,16 @@ public class StmLookTests
 			var plain = shapes["merged"];
 
 			// lift's active node has the plain node's white fill, and its outline and glow tell it apart.
-			Verify(() => fills.Distinct().Count() == fills.Length, $"{look.Name}: {string.Join(' ', fills)}");
-			Verify(classed.All(s => s.Fill != plain.Fill || s.Stroke != plain.Stroke), $"{look.Name}: a class draws as a plain node");
-			Verify(() => cues.Distinct().Count() == cues.Length, $"{look.Name}: {string.Join(' ', cues)}");
-			Verify(() => shapes["wait"].Dash != null && shapes["code"].Width > shapes["review"].Width, $"{look.Name}");
+			fills.Distinct().Count().Should().Be(fills.Length, $"{look.Name}: {string.Join(' ', fills)}");
+			classed.All(s => s.Fill != plain.Fill || s.Stroke != plain.Stroke).Should().BeTrue($"{look.Name}: a class draws as a plain node");
+			cues.Distinct().Count().Should().Be(cues.Length, $"{look.Name}: {string.Join(' ', cues)}");
+			NotNull(shapes["wait"].Dash);
+			shapes["code"].Width.Should().BeGreaterThan(shapes["review"].Width, $"{look.Name}");
 			foreach (var (node, lookClass) in LookSpread.SemanticNodes.Where(n => n.Class is not null))
 			{
 				var expected = look.Classes.Single(c => c.Name == lookClass);
-				Verify(() => shapes[node].Fill == Declaration(expected, "fill") && shapes[node].Stroke == Declaration(expected, "stroke"), $"{look.Name} {node}");
+				shapes[node].Fill.Should().Be(Declaration(expected, "fill"), $"{look.Name} {node}");
+				shapes[node].Stroke.Should().Be(Declaration(expected, "stroke"), $"{look.Name} {node}");
 			}
 		}
 	}
@@ -158,8 +160,8 @@ public class StmLookTests
 	{
 		var svg = XDocument.Parse(SvgDocuments.Checked(Render(StmLook.Calm, LookSpread.SemanticClasses + "  classDef done fill:#ff0000\n")));
 
-		Verify(() => Shape(svg, "plan").Fill == "#ff0000");
-		Verify(() => Shape(svg, "code").Fill == Declaration(StmLook.Calm.Classes.Single(c => c.Name == "active"), "fill"));
+		Shape(svg, "plan").Fill.Should().Be("#ff0000");
+		Shape(svg, "code").Fill.Should().Be(Declaration(StmLook.Calm.Classes.Single(c => c.Name == "active"), "fill"));
 	}
 
 	[Test]
@@ -167,7 +169,8 @@ public class StmLookTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			Verify(() => look.Options.OpaqueEdgeLabels && look.Options.SeparateEdgeLabels);
+			look.Options.OpaqueEdgeLabels.Should().BeTrue();
+			look.Options.SeparateEdgeLabels.Should().BeTrue();
 			var radius = look.Options.CornerRadius!.Value.ToString(CultureInfo.InvariantCulture);
 			var flowchart = XDocument.Parse(Render(look, LookSpread.SemanticClasses));
 			var sequence = XDocument.Parse(Render(look, Spread("sequence/mermaider-sequence-full")));
@@ -175,11 +178,13 @@ public class StmLookTests
 			var actors = sequence.Descendants(Svg + "rect").Where(r => ((string?)r.Attribute("class"))?.Contains("actor-top", StringComparison.Ordinal) == true).ToArray();
 			var notes = sequence.Descendants(Svg + "rect").Where(r => (string?)r.Attribute("class") == "note").ToArray();
 
-			Verify(() => flowchart.Descendants(Svg + "path").Count(p => (string?)p.Attribute("class") == "labelBkg") == 3, look.Name);
-			Verify(() => rects.Where(r => (string?)r.Attribute("class") == "basic label-container").All(r => (string?)r.Attribute("rx") == radius), look.Name);
-			Verify(() => rects.Count(r => r.Parent?.Attribute("class")?.Value.Contains("cluster", StringComparison.Ordinal) == true && (string?)r.Attribute("rx") == radius) == 1, look.Name);
-			Verify(() => actors.Length == 3 && actors.All(r => (string?)r.Attribute("rx") == radius), look.Name);
-			Verify(() => notes.Length == 2 && notes.All(r => (string?)r.Attribute("rx") == radius), look.Name);
+			flowchart.Descendants(Svg + "path").Count(p => (string?)p.Attribute("class") == "labelBkg").Should().Be(3, look.Name);
+			rects.Where(r => (string?)r.Attribute("class") == "basic label-container").All(r => (string?)r.Attribute("rx") == radius).Should().BeTrue(look.Name);
+			rects.Count(r => r.Parent?.Attribute("class")?.Value.Contains("cluster", StringComparison.Ordinal) == true && (string?)r.Attribute("rx") == radius).Should().Be(1, look.Name);
+			actors.Should().HaveCount(3, look.Name);
+			actors.All(r => (string?)r.Attribute("rx") == radius).Should().BeTrue(look.Name);
+			notes.Should().HaveCount(2, look.Name);
+			notes.All(r => (string?)r.Attribute("rx") == radius).Should().BeTrue(look.Name);
 		}
 	}
 
@@ -204,7 +209,7 @@ public class StmLookTests
 			}
 		}
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -212,8 +217,8 @@ public class StmLookTests
 	{
 		var forest = Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm", SiteConfig = TestLook.Mapping(("theme", MermaidValue.FromString("forest"))) });
 
-		Verify(() => forest.Config.Theme == "forest");
-		Verify(() => Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm" }).Config.Theme == "calm");
+		forest.Config.Theme.Should().Be("forest");
+		Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm" }).Config.Theme.Should().Be("calm");
 	}
 
 	private static string Render(IDiagramLook look, string source) =>
@@ -262,7 +267,7 @@ public class StmLookTests
 	/// <summary>The relative luminance WCAG 2.2 defines, of an opaque colour.</summary>
 	private static double Luminance(string color)
 	{
-		Verify(Khroma.TryRgba(color, out var r, out var g, out var b, out var a) && a >= 1, $"{color} is not an opaque colour");
+		(Khroma.TryRgba(color, out var r, out var g, out var b, out var a) && a >= 1).Should().BeTrue($"{color} is not an opaque colour");
 		static double Channel(double value)
 		{
 			var c = value / 255;

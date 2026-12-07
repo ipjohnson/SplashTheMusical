@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Treemap;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -83,7 +82,7 @@ public class TreemapWriterTests
 	{
 		var text = Mermaid.Default.Write(new TreemapBuilder().Leaf("a", double.PositiveInfinity).Build());
 
-		Verify(() => double.IsPositiveInfinity(((TreemapDocument)Mermaid.Default.Parse(text)).Nodes[0].Value!.Value));
+		double.IsPositiveInfinity(((TreemapDocument)Mermaid.Default.Parse(text)).Nodes[0].Value!.Value).Should().BeTrue();
 	}
 
 	[Test]

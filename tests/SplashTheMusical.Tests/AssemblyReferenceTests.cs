@@ -1,5 +1,3 @@
-using AwesomeAssertions;
-
 namespace SplashTheMusical.Tests;
 
 public class AssemblyReferenceTests
@@ -10,12 +8,11 @@ public class AssemblyReferenceTests
 	/// </summary>
 	[Test]
 	public void CoreReferencesOnlyTheRuntimeTheLayoutProjectAndTheDependencyInjectionAbstractions() =>
-		ReferencedAssemblies("SplashTheMusical").Should().OnlyContain(name =>
-			IsRuntimeAssembly(name) || name == "SplashTheMusical.Layout" || name == "Microsoft.Extensions.DependencyInjection.Abstractions");
+		ReferencedAssemblies("SplashTheMusical").Where(name => !(IsRuntimeAssembly(name) || name == "SplashTheMusical.Layout" || name == "Microsoft.Extensions.DependencyInjection.Abstractions")).Should().BeEmpty();
 
 	[Test]
 	public void LayoutReferencesOnlyTheRuntime() =>
-		ReferencedAssemblies("SplashTheMusical.Layout").Should().OnlyContain(name => IsRuntimeAssembly(name));
+		ReferencedAssemblies("SplashTheMusical.Layout").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
 
 	[Test]
 	public void CoreDoesNotReferenceRegularExpressions() =>

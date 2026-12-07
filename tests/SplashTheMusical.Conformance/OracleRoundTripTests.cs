@@ -13,7 +13,7 @@ public class OracleRoundTripTests
 
 		var written = OracleRoundTrip.WriteCases(CorpusCheck.CorpusRoot, folder);
 
-		Verify(() => written > 0);
+		written.Should().BeGreaterThan(0);
 	}
 
 	/// <summary>The step of <c>mise run oracle-roundtrip</c> after the oracle has written the facts of the folder, before it runs on <c>&lt;folder&gt;/original</c>.</summary>
@@ -27,7 +27,7 @@ public class OracleRoundTripTests
 
 		OracleRoundTrip.CopyDifferingOriginals(CorpusCheck.CorpusRoot, folder);
 
-		Verify(() => Directory.Exists(Path.Combine(folder, OracleRoundTrip.OriginalFolder)));
+		Directory.Exists(Path.Combine(folder, OracleRoundTrip.OriginalFolder)).Should().BeTrue();
 	}
 
 	/// <summary>The last step of <c>mise run oracle-roundtrip</c>, after the oracle has written the facts of <c>&lt;folder&gt;/original</c>.</summary>
@@ -40,7 +40,7 @@ public class OracleRoundTripTests
 		}
 
 		var roundTripProblems = OracleRoundTrip.Problems(CorpusCheck.CorpusRoot, folder);
-		Verify(!roundTripProblems.Any(), $"{string.Join("\n", roundTripProblems)}");
+		roundTripProblems.Should().BeEmpty($"{string.Join("\n", roundTripProblems)}");
 	}
 
 	[Test]
@@ -68,7 +68,7 @@ public class OracleRoundTripTests
 
 			var problems = OracleRoundTrip.Problems(corpus, folder);
 
-			Verify(string.Join("\n", problems) == "corpus/flowchart/other: mermaid.js reads the written text differently\n  expected node\tA\tA\trect\n    actual node\tA\tB\trect\n"
+			string.Join("\n", problems).Should().Be("corpus/flowchart/other: mermaid.js reads the written text differently\n  expected node\tA\tA\trect\n    actual node\tA\tB\trect\n"
 				+ "corpus/flowchart/refused: mermaid.js refused the written text: Parse error\n"
 				+ "corpus/flowchart/unread: the oracle wrote no facts\n"
 				+ "random/flowchart/0002 (STM_ORACLE_SEED=42): mermaid.js refused the written text: Lexical error", $"was {string.Join("\n", problems)}");
@@ -101,14 +101,14 @@ public class OracleRoundTripTests
 
 			var copied = OracleRoundTrip.CopyDifferingOriginals(corpus, folder);
 
-			Verify(() => copied == 3);
-			Verify(() => string.Join(",", CorpusCheck.Cases(original).Select(n => n.Replace('\\', '/'))) == "flowchart/fonts,flowchart/unread,flowchart/writer");
-			Verify(!(Directory.Exists(Path.Combine(original, "stale"))));
+			copied.Should().Be(3);
+			string.Join(",", CorpusCheck.Cases(original).Select(n => n.Replace('\\', '/'))).Should().Be("flowchart/fonts,flowchart/unread,flowchart/writer");
+			Directory.Exists(Path.Combine(original, "stale")).Should().BeFalse();
 
 			File.WriteAllText(Path.Combine(original, "flowchart/fonts.facts.txt"), "accept\tyes\nedge-label\tA\n");
 			File.WriteAllText(Path.Combine(original, "flowchart/writer.facts.txt"), "accept\tyes\nnode\tA\tA\trect\n");
 
-			Verify(string.Join("\n", OracleRoundTrip.Problems(corpus, folder)) == "original/flowchart/unread: the oracle wrote no facts\n"
+			string.Join("\n", OracleRoundTrip.Problems(corpus, folder)).Should().Be("original/flowchart/unread: the oracle wrote no facts\n"
 				+ "corpus/flowchart/writer: mermaid.js reads the written text differently\n  expected node\tA\tA\trect\n    actual node\tA\tB\trect", $"was {string.Join("\n", OracleRoundTrip.Problems(corpus, folder))}");
 		}
 		finally
@@ -125,8 +125,8 @@ public class OracleRoundTripTests
 		{
 			var problems = OracleRoundTrip.Problems(root, Path.Combine(root, "out"));
 
-			Verify(() => problems.Count == 1);
-			Verify(problems[0].Contains("no written cases"), $"{problems[0]}");
+			problems.Should().HaveCount(1);
+			problems[0].Should().Contain("no written cases", $"{problems[0]}");
 		}
 		finally
 		{

@@ -17,7 +17,7 @@ public class SankeyLayoutTests
 
 	[Test]
 	public void TheFixtureIsFromD3Sankey0123() =>
-		Verify(() => Lines[0] == "# d3-sankey 0.12.3 layouts. Refresh with: mise run sankey-fixture");
+		Lines[0].Should().Be("# d3-sankey 0.12.3 layouts. Refresh with: mise run sankey-fixture");
 
 	[Test]
 	public void EveryCaseGivesD3SankeysLayout()
@@ -40,8 +40,8 @@ public class SankeyLayoutTests
 			problems.AddRange(Differences(c, graph, thrown));
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases.Count(c => c.Error is not null) == 3);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Count(c => c.Error is not null).Should().Be(3);
 	}
 
 	[Test]
@@ -52,7 +52,7 @@ public class SankeyLayoutTests
 		SankeyLayout.Run(graph, c.Options);
 		SankeyLayout.Run(graph, c.Options);
 		var problems = Differences(c, graph, null);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -71,8 +71,8 @@ public class SankeyLayoutTests
 		var graph = c.Graph();
 		SankeyLayout.Run(graph, c.Options, new LayoutCheck(() => calls++));
 		var problems = Differences(c, graph, null);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => calls > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		calls.Should().BeGreaterThan(0);
 	}
 
 	private static List<string> Differences(Case c, SankeyGraph graph, Exception? thrown)

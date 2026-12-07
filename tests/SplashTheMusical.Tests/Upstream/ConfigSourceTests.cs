@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Upstream;
 
 namespace SplashTheMusical.Tests.Upstream;
@@ -40,7 +39,7 @@ public class ConfigSourceTests
 		var source = ConfigSource.Read(fixture.Root);
 
 		source.SchemaPath.Should().Be(ConfigSource.V12SchemaPath);
-		source.DiagramKeys.Should().Equal("pie", "gantt");
+		source.DiagramKeys.Should().Equal(["pie", "gantt"]);
 	}
 
 	[Test]
@@ -69,7 +68,7 @@ public class ConfigSourceTests
 		WritePackage(fixture, "xychart", configDefaults: true, """{ "plugin": "diagram", "id": "xychart", "section": "xyChart" }""");
 		WritePackage(fixture, "info", configDefaults: true, """{ "plugin": "renderer", "id": "info" }""");
 
-		DiagramKeys.ReadPackages(fixture.Root).Should().Equal("wardley-beta", "xyChart", "swimlane");
+		DiagramKeys.ReadPackages(fixture.Root).Should().Equal(["wardley-beta", "xyChart", "swimlane"]);
 	}
 
 	[Test]
@@ -77,7 +76,7 @@ public class ConfigSourceTests
 	{
 		using var fixture = new UpstreamFixture();
 
-		var read = () => ConfigSource.Read(fixture.Root);
+		Action read = () => ConfigSource.Read(fixture.Root);
 
 		read.Should().Throw<FileNotFoundException>().WithMessage("*has neither*");
 	}

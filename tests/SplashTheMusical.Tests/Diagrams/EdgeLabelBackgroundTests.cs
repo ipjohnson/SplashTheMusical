@@ -25,10 +25,10 @@ public class EdgeLabelBackgroundTests
 		var label = Label(svg);
 
 		var box = "class=\"labelBkg\" d=\"M0,0H";
-		Verify(() => Count(label, box) == layers, $"{label}");
-		Verify(() => Count(label, "fill=\"" + paint + "\"") == layers, $"{label}");
-		Verify(() => !label.Contains("<rect", StringComparison.Ordinal), $"{label}");
-		Verify(() => label.IndexOf(box, StringComparison.Ordinal) < label.IndexOf("<text", StringComparison.Ordinal), $"{label}");
+		Count(label, box).Should().Be(layers, $"{label}");
+		Count(label, "fill=\"" + paint + "\"").Should().Be(layers, $"{label}");
+		label.Should().NotContain("<rect", $"{label}");
+		label.IndexOf(box, StringComparison.Ordinal).Should().BeLessThan(label.IndexOf("<text", StringComparison.Ordinal), $"{label}");
 	}
 
 	[Test]
@@ -43,9 +43,9 @@ public class EdgeLabelBackgroundTests
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(SvgLabels + source));
 		var label = Label(svg);
 
-		Verify(() => Count(label, "<rect class=\"background\"") == 1, $"{label}");
-		Verify(() => label.Contains("fill=\"" + paint + "\"", StringComparison.Ordinal), $"{label}");
-		Verify(() => !label.Contains("labelBkg", StringComparison.Ordinal), $"{label}");
+		Count(label, "<rect class=\"background\"").Should().Be(1, $"{label}");
+		label.Should().Contain("fill=\"" + paint + "\"", $"{label}");
+		label.Should().NotContain("labelBkg", $"{label}");
 	}
 
 	[Test]
@@ -53,8 +53,8 @@ public class EdgeLabelBackgroundTests
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("flowchart LR\n  A --> B\n"));
 
-		Verify(() => !svg.Contains("class=\"labelBkg\"", StringComparison.Ordinal));
-		Verify(() => !svg.Contains("class=\"background\"", StringComparison.Ordinal));
+		svg.Should().NotContain("class=\"labelBkg\"");
+		svg.Should().NotContain("class=\"background\"");
 	}
 
 	[Test]
@@ -69,14 +69,14 @@ public class EdgeLabelBackgroundTests
 			    J --> R["the reply text<br/>a few KB"]
 			"""));
 
-		Verify(() => Count(svg, "<path class=\"labelBkg\"") == 4);
+		Count(svg, "<path class=\"labelBkg\"").Should().Be(4);
 	}
 
 	/// <summary>The first <c>g.edgeLabel</c>'s inner <c>g.label</c>, from its start to the end of its text.</summary>
 	private static string Label(string svg)
 	{
 		var start = svg.IndexOf("<g class=\"edgeLabel", StringComparison.Ordinal);
-		Verify(() => start >= 0, $"{svg}");
+		start.Should().BeGreaterThanOrEqualTo(0, $"{svg}");
 		var end = svg.IndexOf("</text>", start, StringComparison.Ordinal);
 		return svg[start..end];
 	}

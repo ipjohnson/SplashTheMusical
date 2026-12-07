@@ -34,9 +34,9 @@ public class RoundTripTests
 		var problems = result.Problems.Where(p => !Known.ContainsKey(p[..p.IndexOf(": ", StringComparison.Ordinal)].Replace('\\', '/')))
 			.Concat(Known.Keys.Where(k => !failing.Contains(k)).Select(k => $"{k} round trips now, so its entry for {Known[k]} can go"))
 			.ToList();
-		Verify(!problems.Any(), $"{string.Join("\n\n", problems)}");
+		problems.Should().BeEmpty($"{string.Join("\n\n", problems)}");
 		var missing = Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => result.Checked.GetValueOrDefault(t) == 0).ToList();
-		Verify(!missing.Any(), $"{string.Join(", ", missing)}");
+		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
 	}
 
 	[Test]
@@ -44,8 +44,8 @@ public class RoundTripTests
 	{
 		var result = RoundTrip.Run(CorpusCheck.CorpusRoot, [.. Mermaid.CoreModules, new LossyInfoModule()], name => name.Split('/', '\\')[0] == "info");
 
-		Verify(() => result.Checked.GetValueOrDefault("info") > 0);
-		Verify(() => result.Problems.Count == result.Checked["info"]);
+		result.Checked.GetValueOrDefault("info").Should().BeGreaterThan(0);
+		result.Problems.Should().HaveCount(result.Checked["info"]);
 	}
 
 	/// <summary>An <c>info</c> module whose writer adds an accessibility title, which the round trip must notice.</summary>

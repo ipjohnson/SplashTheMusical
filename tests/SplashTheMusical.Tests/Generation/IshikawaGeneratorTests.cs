@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Ishikawa;
 
@@ -72,6 +71,6 @@ public class IshikawaGeneratorTests
 			},
 			iter: 3_000);
 
-		seen.Should().BeEquivalentTo("no effect", "no causes", "depth 4", "entity code", "HTML line break", "%%", "keyword");
+		VerifyEquivalent(seen, new HashSet<string> { "no effect", "no causes", "depth 4", "entity code", "HTML line break", "%%", "keyword" });
 	}
 }

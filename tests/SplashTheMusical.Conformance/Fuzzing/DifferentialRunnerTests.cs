@@ -15,15 +15,15 @@ public class DifferentialRunnerTests
 
 		var run = runner.Run("flowchart", [Seed], null, seed: 1, maxSources: 2000, TimeSpan.FromMinutes(5));
 
-		Verify(() => run.Finds.Count == 1);
+		run.Finds.Should().HaveCount(1);
 		var find = run.Finds[0];
-		Verify(find.Minimized.Contains("==>", StringComparison.Ordinal), $"{find.Minimized}");
-		Verify(() => find.Minimized.Length < find.Original.Length);
-		Verify(() => SourceTokens.Lines(find.Minimized).Count <= 2);
-		Verify(() => find.Disagreement.Signature == "L1 edge");
-		Verify(runner.Disagree(find.Minimized)?.Shows("L1 edge") == true);
-		Verify(() => find.Name == CorpusCheck.SourceHash(find.Minimized));
-		Verify(() => DifferentialRunner.Source([Seed], null, 1, find.Index) == find.Original);
+		find.Minimized.Should().Contain("==>", $"{find.Minimized}");
+		find.Minimized.Length.Should().BeLessThan(find.Original.Length);
+		SourceTokens.Lines(find.Minimized).Count.Should().BeLessThanOrEqualTo(2);
+		find.Disagreement.Signature.Should().Be("L1 edge");
+		(runner.Disagree(find.Minimized)?.Shows("L1 edge")).Should().Be(true);
+		find.Name.Should().Be(CorpusCheck.SourceHash(find.Minimized));
+		DifferentialRunner.Source([Seed], null, 1, find.Index).Should().Be(find.Original);
 	}
 
 	[Test]
@@ -34,9 +34,9 @@ public class DifferentialRunnerTests
 
 		var run = runner.Run("flowchart", [Seed], null, seed: 1, maxSources: 100, TimeSpan.FromMinutes(5));
 
-		Verify(() => run.Finds.Count == 0);
-		Verify(() => run.Sources == 100);
-		Verify(() => run.Compared == 100);
+		run.Finds.Should().BeEmpty();
+		run.Sources.Should().Be(100);
+		run.Compared.Should().Be(100);
 	}
 
 	[Test]
@@ -46,8 +46,8 @@ public class DifferentialRunnerTests
 
 		var run = runner.Run("flowchart", [Seed], null, seed: 1, maxSources: 10, TimeSpan.FromMinutes(1));
 
-		Verify(() => run.Compared == 0);
-		Verify(() => run.Finds.Count == 0);
+		run.Compared.Should().Be(0);
+		run.Finds.Should().BeEmpty();
 	}
 
 	[Test]
@@ -57,9 +57,9 @@ public class DifferentialRunnerTests
 		var refusing = new DifferentialRunner(_ => CaseFacts.Refused("Parse error"), stm.Facts);
 		var throwing = new DifferentialRunner(stm.Facts, _ => throw new InvalidOperationException("broken"));
 
-		Verify(() => refusing.Disagree(Seed)?.Signature == "L0 STM-accepts");
-		Verify(() => refusing.Disagree("flowchart LR\n  A-->") is null);
-		Verify(() => throwing.Disagree(Seed)?.Signature == "exception InvalidOperationException");
+		(refusing.Disagree(Seed)?.Signature).Should().Be("L0 STM-accepts");
+		refusing.Disagree("flowchart LR\n  A-->").Should().BeNull();
+		(throwing.Disagree(Seed)?.Signature).Should().Be("exception InvalidOperationException");
 	}
 
 	[Test]
@@ -74,15 +74,15 @@ public class DifferentialRunnerTests
 
 			DifferentialReport.Write(folder, [new DifferentialRun("flowchart", 3, 100, 90, [find]), new DifferentialRun("state", 2, 50, 50, [])], 9, "12.3.0");
 
-			Verify(() => File.ReadAllText(Path.Combine(folder, "finds", "flowchart", "0123456789abcdef.mmd")) == "flowchart\nA==>B");
-			Verify(() => File.ReadAllText(Path.Combine(folder, "original", "flowchart", "0123456789abcdef.mmd")) == "flowchart LR\n  A==>B\n  C\n");
-			Verify(!(Directory.Exists(Path.Combine(folder, "finds", "stale"))));
+			File.ReadAllText(Path.Combine(folder, "finds", "flowchart", "0123456789abcdef.mmd")).Should().Be("flowchart\nA==>B");
+			File.ReadAllText(Path.Combine(folder, "original", "flowchart", "0123456789abcdef.mmd")).Should().Be("flowchart LR\n  A==>B\n  C\n");
+			Directory.Exists(Path.Combine(folder, "finds", "stale")).Should().BeFalse();
 			var report = File.ReadAllText(Path.Combine(folder, DifferentialReport.ReportFile));
-			Verify(() => report.StartsWith("Differential fuzzing of STM against mermaid.js 12.3.0 with seed 9: 1 find.\n", StringComparison.Ordinal));
-			Verify(report.Contains("| `flowchart` | 3 | 100 | 90 | 1 |\n| `state` | 2 | 50 | 50 | 0 |\n"), $"{report}");
-			Verify(report.Contains("## `flowchart/0123456789abcdef`: L1 edge\n\nSource 42 of the run, minimized from 3 lines to 2 in 17 tests.\n\n```text\nflowchart\nA==>B\n```\n", StringComparison.Ordinal), $"{report}");
-			Verify(report.Contains("```text\n- edge\tA\tB\n+ edge\tA\tC\n```\n"), $"{report}");
-			Verify(DifferentialReport.Markdown([new DifferentialRun("info", 1, 10, 10, [])], 1, "12.3.0").Contains("with seed 1: no finds."), $"{DifferentialReport.Markdown([new DifferentialRun("info", 1, 10, 10, [])], 1, "12.3.0")}");
+			report.Should().StartWith("Differential fuzzing of STM against mermaid.js 12.3.0 with seed 9: 1 find.\n");
+			report.Should().Contain("| `flowchart` | 3 | 100 | 90 | 1 |\n| `state` | 2 | 50 | 50 | 0 |\n", $"{report}");
+			report.Should().Contain("## `flowchart/0123456789abcdef`: L1 edge\n\nSource 42 of the run, minimized from 3 lines to 2 in 17 tests.\n\n```text\nflowchart\nA==>B\n```\n", $"{report}");
+			report.Should().Contain("```text\n- edge\tA\tB\n+ edge\tA\tC\n```\n", $"{report}");
+			DifferentialReport.Markdown([new DifferentialRun("info", 1, 10, 10, [])], 1, "12.3.0").Should().Contain("with seed 1: no finds.", $"{DifferentialReport.Markdown([new DifferentialRun("info", 1, 10, 10, [])], 1, "12.3.0")}");
 		}
 		finally
 		{
@@ -96,11 +96,11 @@ public class DifferentialRunnerTests
 		var accepted = OracleProcess.Parse(["# mermaid.js facts", "# mermaid 12.3.0", "accept\tyes", "node\tA\tA\trect"]);
 		var refused = OracleProcess.Parse(["accept\tno", "# error Parse error on line 3:"]);
 
-		Verify(accepted!.Accepted);
-		Verify(() => string.Join("|", accepted.Facts) == "node\tA\tA\trect");
-		Verify(!(refused!.Accepted));
-		Verify(() => refused.Error == "Parse error on line 3:");
-		Verify(() => OracleProcess.Parse(["# unknown-type zenuml"]) is null);
-		Verify(() => OracleProcess.Parse(["# oracle-error Target closed"]) is null);
+		accepted!.Accepted.Should().BeTrue();
+		string.Join("|", accepted.Facts).Should().Be("node\tA\tA\trect");
+		refused!.Accepted.Should().BeFalse();
+		refused.Error.Should().Be("Parse error on line 3:");
+		OracleProcess.Parse(["# unknown-type zenuml"]).Should().BeNull();
+		OracleProcess.Parse(["# oracle-error Target closed"]).Should().BeNull();
 	}
 }

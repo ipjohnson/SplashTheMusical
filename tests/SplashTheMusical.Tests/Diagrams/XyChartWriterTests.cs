@@ -1,5 +1,4 @@
 using System.Text;
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Tests.Generation;
 
@@ -80,7 +79,7 @@ public class XyChartWriterTests
 
 		foreach (var document in documents)
 		{
-			var write = () => new Mermaid().Write(document);
+			Action write = () => new Mermaid().Write(document);
 			write.Should().Throw<ArgumentException>();
 		}
 	}

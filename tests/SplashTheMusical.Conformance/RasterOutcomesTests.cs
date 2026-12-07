@@ -9,9 +9,9 @@ public class RasterOutcomesTests
 
 		var outcomes = RasterOutcomes.Read(RasterOutcomes.Folder, problems);
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 		var outcomeProblems = RasterOutcomes.Problems(outcomes, CorpusCheck.Cases(CorpusCheck.CorpusRoot));
-		Verify(outcomeProblems.Count == 0, $"{string.Join('\n', outcomeProblems)}");
+		outcomeProblems.Should().BeEmpty($"{string.Join('\n', outcomeProblems)}");
 	}
 
 	[Test]
@@ -24,10 +24,10 @@ public class RasterOutcomesTests
 			problems
 		);
 
-		Verify(() => outcomes["pie/a"] == Outcome.Pass);
-		Verify(() => outcomes["pie/b"] == Outcome.Fail);
-		Verify(() => outcomes["pie/c"] == Outcome.NotApplicable);
-		Verify(() => outcomes["mindmap/a"] == Outcome.ReportOnly);
+		outcomes["pie/a"].Should().Be(Outcome.Pass);
+		outcomes["pie/b"].Should().Be(Outcome.Fail);
+		outcomes["pie/c"].Should().Be(Outcome.NotApplicable);
+		outcomes["mindmap/a"].Should().Be(Outcome.ReportOnly);
 		LineAssert.Equal(
 			problems,
 			"line 6: pie/d\tgood is not a case, a tab and pass, fail, n/a or report",

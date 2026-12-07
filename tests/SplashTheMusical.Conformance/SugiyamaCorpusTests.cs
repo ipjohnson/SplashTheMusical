@@ -79,8 +79,8 @@ public class SugiyamaCorpusTests
 			problems.AddRange(engine.Problems);
 		}
 
-		Verify(() => drawn > 50);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		drawn.Should().BeGreaterThan(50);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	/// <summary>The layout <c>sugiyama</c>, which notes each case's node boxes that overlap.</summary>

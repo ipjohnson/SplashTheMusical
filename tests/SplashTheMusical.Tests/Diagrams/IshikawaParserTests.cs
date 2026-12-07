@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Ishikawa;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -24,7 +23,7 @@ public class IshikawaParserTests
 	[Arguments("ishikawa\n  R\n\n  A\n\n\n    B\n  \n  C\n")]
 	[Arguments("ishikawa-beta\r\n  R\r\n  A\r\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("ishikawa-beta")]
@@ -34,7 +33,7 @@ public class IshikawaParserTests
 	[Arguments("ishikawa\n  R\nishikawa-beta\n")]
 	[Arguments("ishikawa\n  R\n  Ishikawa-x\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void TheFirstLineIsTheRootAndTheFirstCauseSetsTheBaseLevel()
@@ -42,7 +41,7 @@ public class IshikawaParserTests
 		var document = Parse("ishikawa-beta\n        Effect\n  Cause A\n    Subcause A1\n  Cause B\n");
 
 		document.Root!.Text.Should().Be("Effect");
-		Lines(document).Should().Equal("Cause A", "Cause A / Subcause A1", "Cause B");
+		Lines(document).Should().Equal(["Cause A", "Cause A / Subcause A1", "Cause B"]);
 	}
 
 	[Test]
@@ -50,13 +49,13 @@ public class IshikawaParserTests
 	{
 		var document = Parse("ishikawa-beta\n  Effect\n      A\n    B\n  C\n        C1\n      C2\n    D\n");
 
-		Lines(document).Should().Equal("A", "B", "C", "C / C1", "C2", "D");
+		Lines(document).Should().Equal(["A", "B", "C", "C / C1", "C2", "D"]);
 	}
 
 	[Test]
 	public void ComparesIndentationsByLengthWithATabAsOne()
 	{
-		Lines(Parse("ishikawa\n\tEffect\n\tA\n\t\tA1\n  \tA2\n\tB\n")).Should().Equal("A", "A / A1", "A / A1 / A2", "B");
+		Lines(Parse("ishikawa\n\tEffect\n\tA\n\t\tA1\n  \tA2\n\tB\n")).Should().Equal(["A", "A / A1", "A / A1 / A2", "B"]);
 	}
 
 	[Test]
@@ -65,7 +64,7 @@ public class IshikawaParserTests
 		var document = Parse("ishikawa-beta Effect\n  A\n");
 
 		document.Root!.Text.Should().Be("Effect");
-		Lines(document).Should().Equal("A");
+		Lines(document).Should().Equal(["A"]);
 	}
 
 	[Test]
@@ -74,7 +73,7 @@ public class IshikawaParserTests
 		var document = Parse("ishikawa-beta\n  #quot;Effect#quot; &amp; <b>bold</b>  \n  a %% b\t\n  Line<br>break\n");
 
 		document.Root!.Text.Should().Be("#quot;Effect#quot; &amp; <b>bold</b>");
-		Lines(document).Should().Equal("a %% b", "Line<br>break");
+		Lines(document).Should().Equal(["a %% b", "Line<br>break"]);
 	}
 
 	[Test]
@@ -86,14 +85,14 @@ public class IshikawaParserTests
 	[Test]
 	public void RefusesWithJisonsMessage()
 	{
-		Verify(!Mermaid.Default.TryParse("ishikawa\n  R\n  ishikawa x\n", out _, out var diagnostics));
+		Mermaid.Default.TryParse("ishikawa\n  R\n  ishikawa x\n", out _, out var diagnostics).Should().BeFalse();
 
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Parse error on line 3:\n  ishikawa x\n--^\nExpecting 'SPACELINE', 'NL', 'EOF', 'TEXT', got 'ISHIKAWA'");
 	}
 
 	private static IshikawaDocument Parse(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		Mermaid.Default.TryParse(source, out var document, out _).Should().BeTrue();
 		return (IshikawaDocument)document!;
 	}
 

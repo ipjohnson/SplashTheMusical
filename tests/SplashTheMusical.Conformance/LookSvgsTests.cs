@@ -61,7 +61,7 @@ public class LookSvgsTests
 		{
 			var options = new RenderOptions { Look = TestLook.LookName };
 			var svg = Stylesheet.RenderSvg(source, options);
-			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
+			svg.Should().NotBe(Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
 
 			// A treemap, a radar chart and a timeline paint the colour scale and a venn diagram its sets with venn1 to venn8,
 			// which the base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour
@@ -77,7 +77,7 @@ public class LookSvgsTests
 						: name.EndsWith("/wardley", StringComparison.Ordinal)
 							? Stylesheet.ResolveStyles("wardley", options).Config.ThemeVariables!["primaryTextColor"]!.String
 							: TestLook.PrimaryColor;
-			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the look's colour {colour}");
+			svg.Should().Contain(colour, $"{name} lacks the look's colour {colour}");
 		}
 	}
 
@@ -89,8 +89,8 @@ public class LookSvgsTests
 			var options = new RenderOptions { Look = look };
 			var svg = Stylesheet.RenderSvg(source, options);
 			var colour = Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["mainBkg"]!.String;
-			Verify(svg != Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
-			Verify(svg.Contains(colour, StringComparison.Ordinal), $"{name} lacks the scheme's node colour {colour}");
+			svg.Should().NotBe(Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
+			svg.Should().Contain(colour, $"{name} lacks the scheme's node colour {colour}");
 		}
 	}
 
@@ -126,7 +126,7 @@ public class LookSvgsTests
 		// The background each of STM's looks is drawn on, for tools/oracle/look-sheets.mjs.
 		Write(Path.Combine(folder, "looks.txt"), string.Concat(StmLook.All.Select(l => $"{l.Name}\t{l.Background}\n")));
 
-		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == Cases.Length * 5);
+		Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Should().HaveCount(Cases.Length * 5);
 	}
 
 	/// <summary>STM's own looks turn <see cref="LookOptions.CompactOutput"/> on, and their SVGs differ from those of the look with it off.</summary>
@@ -138,8 +138,8 @@ public class LookSvgsTests
 			var source = LookSpread.Cases(CorpusCheck.CorpusRoot).First().Source;
 			var compact = Stylesheet.RenderSvg(source, new RenderOptions { Look = look.Name });
 			var plain = Stylesheet.RenderSvg(source, new RenderOptions { Look = PlainLooks[look.Name].Name });
-			Verify(look.Options.CompactOutput, look.Name);
-			Verify(() => compact.Length < plain.Length, look.Name);
+			look.Options.CompactOutput.Should().BeTrue(look.Name);
+			compact.Length.Should().BeLessThan(plain.Length, look.Name);
 		}
 	}
 

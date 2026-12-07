@@ -59,15 +59,16 @@ public class AnimationAttentionTests
 	{
 		var expanded = Mermaid.Default.ExpandAnimation(Source);
 
-		Verify(() => expanded.Contains("- target: API\n      focus:\n        - { at: 0s, value: on }\n        - { at: 1s, value: none }", StringComparison.Ordinal), expanded);
-		Verify(() => expanded.Contains("callout:\n        - { at: 0s, value: { text: pool exhausted after 30 s of waiting for a connection, as: fail } }\n        - { at: 1s, value: none }", StringComparison.Ordinal), expanded);
-		Verify(() => expanded.Contains("- target:\n        - Billing\n        - Ledger\n      group:\n        - { at: 0s, value: none }\n        - { at: 1s, value: Payments }\n        - { at: 2s, value: none }", StringComparison.Ordinal), expanded);
-		Verify(() => expanded.Contains("- target: \"Cron -> Orders\"\n      because:", StringComparison.Ordinal), expanded);
-		Verify(() => expanded.Contains("- { at: 2s, value: close }", StringComparison.Ordinal), expanded);
+		expanded.Should().Contain("- target: API\n      focus:\n        - { at: 0s, value: on }\n        - { at: 1s, value: none }", expanded);
+		expanded.Should().Contain("callout:\n        - { at: 0s, value: { text: pool exhausted after 30 s of waiting for a connection, as: fail } }\n        - { at: 1s, value: none }", expanded);
+		expanded.Should().Contain("- target:\n        - Billing\n        - Ledger\n      group:\n        - { at: 0s, value: none }\n        - { at: 1s, value: Payments }\n        - { at: 2s, value: none }", expanded);
+		expanded.Should().Contain("- target: \"Cron -> Orders\"\n      because:", expanded);
+		expanded.Should().Contain("- { at: 2s, value: close }", expanded);
 		var expandedAnimation = Mermaid.Default.Parse(expanded).Animation!;
 		var animation = Mermaid.Default.Parse(Source).Animation!;
-		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
-		Verify(() => expandedAnimation.Tracks.Count == animation.Tracks.Count && expandedAnimation.Steps.SequenceEqual(animation.Steps));
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
+		expandedAnimation.Tracks.Should().HaveCount(animation.Tracks.Count);
+		expandedAnimation.Steps.Should().Equal(animation.Steps);
 	}
 
 	[Test]
@@ -76,8 +77,8 @@ public class AnimationAttentionTests
 		var steps = Mermaid.Default.Parse(Source).Animation!.Steps;
 		var sequence = Mermaid.Default.Parse(Sequence).Animation!.Steps;
 
-		Verify(() => steps.Select(s => s.Label).SequenceEqual(["The pool runs out", "Payments", "Billing", "Step 4"]), $"{string.Join(", ", steps.Select(s => s.Label))}");
-		Verify(() => sequence.Select(s => s.Label).SequenceEqual(["Hello", "Both ends", "it was asked"]), $"{string.Join(", ", sequence.Select(s => s.Label))}");
+		steps.Select(s => s.Label).Should().Equal(["The pool runs out", "Payments", "Billing", "Step 4"], $"{string.Join(", ", steps.Select(s => s.Label))}");
+		sequence.Select(s => s.Label).Should().Equal(["Hello", "Both ends", "it was asked"], $"{string.Join(", ", sequence.Select(s => s.Label))}");
 	}
 
 	[Test]
@@ -100,7 +101,8 @@ public class AnimationAttentionTests
 		var animation = Mermaid.Default.Parse(Held).Animation!;
 		var states = AnimationStates.Lower(animation, ScopeOf(Held));
 
-		Verify(() => states.Focus.Count == 1 && states.Focus[0].Lit.Count > 0, "the track focuses A from the start");
+		states.Focus.Should().HaveCount(1, "the track focuses A from the start");
+		states.Focus[0].Lit.Count.Should().BeGreaterThan(0, "the track focuses A from the start");
 		const string Lifted = """
 			---
 			animation:
@@ -115,7 +117,7 @@ public class AnimationAttentionTests
 			  A --> B
 			""";
 		var lifted = AnimationStates.Lower(Mermaid.Default.Parse(Lifted).Animation!, ScopeOf(Lifted));
-		Verify(() => lifted.Focus.Select(f => (f.At.TotalSeconds, f.Lit.Count)).SequenceEqual([(0.0, 1), (2.0, 0)]), $"{string.Join(", ", lifted.Focus.Select(f => $"{f.At.TotalSeconds}:{f.Lit.Count}"))}");
+		lifted.Focus.Select(f => (f.At.TotalSeconds, f.Lit.Count)).Should().Equal([(0.0, 1), (2.0, 0)], $"{string.Join(", ", lifted.Focus.Select(f => $"{f.At.TotalSeconds}:{f.Lit.Count}"))}");
 	}
 
 	[Test]
@@ -124,19 +126,22 @@ public class AnimationAttentionTests
 		var states = AnimationStates.Lower(Mermaid.Default.Parse(Source).Animation!, ScopeOf(Source));
 		var first = states.Focus[0];
 
-		Verify(() => first.Lit.Select(e => e.Id).Order(StringComparer.Ordinal).SequenceEqual(["API", "L_API_Orders_0", "Orders"]), $"{string.Join(", ", first.Lit.Select(e => e.Id))}");
-		Verify(() => !first.Close && states.Focus.Any(f => f.Close));
+		first.Lit.Select(e => e.Id).Order(StringComparer.Ordinal).ToList().Should().Equal(["API", "L_API_Orders_0", "Orders"], $"{string.Join(", ", first.Lit.Select(e => e.Id))}");
+		first.Close.Should().BeFalse();
+		states.Focus.Any(f => f.Close).Should().BeTrue();
 		var cron = states.Lowered.Tracks.Single(t => t.Property == AnimationProperty.Opacity && t.Elements.SequenceEqual([new AnimationElement("Cron", AnimationElementKind.Node)]));
-		Verify(() => Opacity(cron, TimeSpan.Zero) == FocusLowering.Dimmed, $"{Opacity(cron, TimeSpan.Zero)}");
-		Verify(() => Opacity(cron, TimeSpan.FromSeconds(1)) == FocusLowering.Dimmed);
-		Verify(() => Opacity(cron, TimeSpan.FromSeconds(1.5)) == 1);
+		Opacity(cron, TimeSpan.Zero).Should().Be(FocusLowering.Dimmed, $"{Opacity(cron, TimeSpan.Zero)}");
+		Opacity(cron, TimeSpan.FromSeconds(1)).Should().Be(FocusLowering.Dimmed);
+		Opacity(cron, TimeSpan.FromSeconds(1.5)).Should().Be(1);
 
 		// Client is shown in the last step: its own fade is kept, multiplied by the dims before it.
 		var client = states.Lowered.Tracks.Single(t => t.Property == AnimationProperty.Opacity && t.Elements.SequenceEqual([new AnimationElement("Client", AnimationElementKind.Node)]));
-		Verify(() => Opacity(client, TimeSpan.Zero) == 0 && Opacity(client, TimeSpan.FromSeconds(3)) == 0 && Opacity(client, TimeSpan.FromSeconds(3.5)) == 1);
-		Verify(() => !states.Lowered.Tracks.Any(t => t.Property == AnimationProperty.Opacity && t != client && t.Elements.Any(e => e.Id == "Client")), "Client's own opacity track gives way to the merged one");
+		Opacity(client, TimeSpan.Zero).Should().Be(0);
+		Opacity(client, TimeSpan.FromSeconds(3)).Should().Be(0);
+		Opacity(client, TimeSpan.FromSeconds(3.5)).Should().Be(1);
+		states.Lowered.Tracks.Any(t => t.Property == AnimationProperty.Opacity && t != client && t.Elements.Any(e => e.Id == "Client")).Should().BeFalse("Client's own opacity track gives way to the merged one");
 		var api = states.Lowered.Tracks.Where(t => t.Elements.Any(e => e.Id == "API")).ToList();
-		Verify(() => api.All(t => t.Property != AnimationProperty.Opacity || Opacity(t, TimeSpan.Zero) == 1));
+		api.All(t => t.Property != AnimationProperty.Opacity || Opacity(t, TimeSpan.Zero) == 1).Should().BeTrue();
 	}
 
 	[Test]
@@ -144,11 +149,11 @@ public class AnimationAttentionTests
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
 
-		Verify(() => Shown(animated.FrameAtStep(0)).SequenceEqual(["callout:pool exhausted after 30 s of waiting for a connection"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(0)))}");
-		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["group:Payments", "because:table locks"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(1)))}");
-		Verify(() => Shown(animated.FrameAtStep(2)).SequenceEqual(["callout:charges the card", "callout:writes the entry"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(2)))}");
-		Verify(() => Shown(animated.FrameAtStep(3)).Count == 0);
-		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(2.5))).SequenceEqual(Shown(animated.FrameAtStep(2))), "a callout shows from just after its step's begin until the next step begins");
+		Shown(animated.FrameAtStep(0)).Should().Equal(["callout:pool exhausted after 30 s of waiting for a connection"], $"{string.Join(" | ", Shown(animated.FrameAtStep(0)))}");
+		Shown(animated.FrameAtStep(1)).Should().Equal(["group:Payments", "because:table locks"], $"{string.Join(" | ", Shown(animated.FrameAtStep(1)))}");
+		Shown(animated.FrameAtStep(2)).Should().Equal(["callout:charges the card", "callout:writes the entry"], $"{string.Join(" | ", Shown(animated.FrameAtStep(2)))}");
+		Shown(animated.FrameAtStep(3)).Should().BeEmpty();
+		Shown(animated.FrameAt(TimeSpan.FromSeconds(2.5))).Should().Equal(Shown(animated.FrameAtStep(2)), "a callout shows from just after its step's begin until the next step begins");
 	}
 
 	[Test]
@@ -157,10 +162,10 @@ public class AnimationAttentionTests
 		var animated = Mermaid.Default.Render(Source).Animation!;
 
 		// Client is hidden until the last step, so its opacity is 0, not the dim.
-		Verify(() => DimmedNodes(animated.FrameAtStep(0)).SequenceEqual(["Billing", "Cron", "Ledger"]), $"{string.Join(", ", DimmedNodes(animated.FrameAtStep(0)))}");
-		Verify(() => DimmedNodes(animated.FrameAtStep(1)).Count == 0, $"{string.Join(", ", DimmedNodes(animated.FrameAtStep(1)))}");
-		Verify(() => DimmedNodes(animated.FrameAtStep(2)).SequenceEqual(["API", "Cron", "Orders"]), $"{string.Join(", ", DimmedNodes(animated.FrameAtStep(2)))}");
-		Verify(() => DimmedNodes(animated.FrameAtStep(3)).Count == 0);
+		DimmedNodes(animated.FrameAtStep(0)).Should().Equal(["Billing", "Cron", "Ledger"], $"{string.Join(", ", DimmedNodes(animated.FrameAtStep(0)))}");
+		DimmedNodes(animated.FrameAtStep(1)).Should().BeEmpty($"{string.Join(", ", DimmedNodes(animated.FrameAtStep(1)))}");
+		DimmedNodes(animated.FrameAtStep(2)).Should().Equal(["API", "Cron", "Orders"], $"{string.Join(", ", DimmedNodes(animated.FrameAtStep(2)))}");
+		DimmedNodes(animated.FrameAtStep(3)).Should().BeEmpty();
 	}
 
 	[Test]
@@ -171,14 +176,18 @@ public class AnimationAttentionTests
 		var close = ViewBox(animated.FrameAtStep(2));
 		var after = ViewBox(animated.FrameAtStep(3));
 
-		Verify(() => close[2] < still[2] && close[3] < still[3], $"{string.Join(' ', close)} in {string.Join(' ', still)}");
-		Verify(() => Math.Abs((close[2] / close[3]) - (still[2] / still[3])) < 1e-3, "the view keeps the root's aspect");
-		Verify(() => close[0] >= still[0] - 1e-6 && close[0] + close[2] <= still[0] + still[2] + 1e-6, "the view stays inside the diagram");
-		Verify(() => after.SequenceEqual(still));
-		Verify(() => ViewBox(animated.FrameAtStep(1)).SequenceEqual(still));
+		close[2].Should().BeLessThan(still[2], $"{string.Join(' ', close)} in {string.Join(' ', still)}");
+		close[3].Should().BeLessThan(still[3], $"{string.Join(' ', close)} in {string.Join(' ', still)}");
+		Math.Abs((close[2] / close[3]) - (still[2] / still[3])).Should().BeLessThan(1e-3, "the view keeps the root's aspect");
+		close[0].Should().BeGreaterThanOrEqualTo(still[0] - 1e-6, "the view stays inside the diagram");
+		(close[0] + close[2]).Should().BeLessThanOrEqualTo(still[0] + still[2] + 1e-6, "the view stays inside the diagram");
+		after.Should().Equal(still);
+		ViewBox(animated.FrameAtStep(1)).Should().Equal(still);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var keys = manifest.RootElement.GetProperty("view").GetProperty("keys");
-		Verify(() => keys.GetArrayLength() >= 3 && keys[0].GetProperty("t").GetDouble() == 0 && keys[0].GetProperty("v")[2].GetDouble() == 1);
+		keys.GetArrayLength().Should().BeGreaterThanOrEqualTo(3);
+		keys[0].GetProperty("t").GetDouble().Should().Be(0);
+		keys[0].GetProperty("v")[2].GetDouble().Should().Be(1);
 	}
 
 	[Test]
@@ -189,14 +198,14 @@ public class AnimationAttentionTests
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var names = manifest.RootElement.GetProperty("names");
 
-		Verify(() => problems.Count == 0, $"{string.Join('\n', problems)}");
-		Verify(() => animated.Layers.Any(l => l.Id == "Orders~callout-0" && l.Svg.Contains(">pool exhausted after 30 s of", StringComparison.Ordinal)));
-		Verify(() => names.GetProperty("Orders~callout-0").GetString() == "Orders DB");
-		Verify(() => names.GetProperty("Billing~group-0").GetString() == "Payments");
-		Verify(() => names.GetProperty("Cron~because-0").GetString() == "Cron → Orders DB");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		animated.Layers.Any(l => l.Id == "Orders~callout-0" && l.Svg.Contains(">pool exhausted after 30 s of", StringComparison.Ordinal)).Should().BeTrue();
+		names.GetProperty("Orders~callout-0").GetString().Should().Be("Orders DB");
+		names.GetProperty("Billing~group-0").GetString().Should().Be("Payments");
+		names.GetProperty("Cron~because-0").GetString().Should().Be("Cron → Orders DB");
 		var properties = manifest.RootElement.GetProperty("tracks").EnumerateArray().Select(t => t.GetProperty("property").GetString()).Distinct().ToList();
-		Verify(() => properties.SequenceEqual(["opacity"]), $"{string.Join(", ", properties)}");
-		Verify(() => ManifestRules.Problems(animated.WriteBundle(), bundle: true).Count == 0);
+		properties.Should().Equal(["opacity"], $"{string.Join(", ", properties)}");
+		ManifestRules.Problems(animated.WriteBundle(), bundle: true).Should().BeEmpty();
 	}
 
 	[Test]
@@ -208,12 +217,15 @@ public class AnimationAttentionTests
 		using var json = JsonDocument.Parse(metadata);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 
-		Verify(() => Regex.Count(svg, "class=\"stm-attention stm-attention-callout\"") == 3);
-		Verify(() => Regex.Count(svg, "class=\"stm-attention stm-attention-group\"") == 1 && Regex.Count(svg, "class=\"stm-attention stm-attention-because\"") == 1);
-		Verify(() => svg.Contains("<g class=\"stm-anim stm-anim-view\">", StringComparison.Ordinal));
-		Verify(() => svg.Contains("translate:", StringComparison.Ordinal) && svg.Contains("scale:", StringComparison.Ordinal) && svg.Contains("transform-origin:0 0", StringComparison.Ordinal), "the view's keyframes");
-		Verify(() => JsonElement.DeepEquals(json.RootElement.GetProperty("names"), manifest.RootElement.GetProperty("names")));
-		Verify(() => ViewBox(svg).SequenceEqual(ViewBox(animated.Base)), "both outputs grow the root alike");
+		Regex.Count(svg, "class=\"stm-attention stm-attention-callout\"").Should().Be(3);
+		Regex.Count(svg, "class=\"stm-attention stm-attention-group\"").Should().Be(1);
+		Regex.Count(svg, "class=\"stm-attention stm-attention-because\"").Should().Be(1);
+		svg.Should().Contain("<g class=\"stm-anim stm-anim-view\">");
+		svg.Should().Contain("translate:", "the view's keyframes");
+		svg.Should().Contain("scale:", "the view's keyframes");
+		svg.Should().Contain("transform-origin:0 0", "the view's keyframes");
+		JsonElement.DeepEquals(json.RootElement.GetProperty("names"), manifest.RootElement.GetProperty("names")).Should().BeTrue();
+		ViewBox(svg).Should().Equal(ViewBox(animated.Base), "both outputs grow the root alike");
 		SvgDocuments.Checked(svg);
 	}
 
@@ -228,9 +240,9 @@ public class AnimationAttentionTests
 			.ToList();
 		var plain = ViewBox(Mermaid.Default.RenderSvg(Source.AsSpan(Source.LastIndexOf("---", StringComparison.Ordinal) + 4), Attributes));
 
-		Verify(() => boxes.Count == 2);
-		Verify(() => !Overlap(boxes[0], boxes[1]), $"{boxes[0]} and {boxes[1]}");
-		Verify(() => boxes.All(b => b.X > plain[0] + plain[2] || b.X + b.Width < plain[0] || b.Y > plain[1] + plain[3] || b.Y + b.Height < plain[1]), $"{string.Join(", ", boxes)} against {string.Join(' ', plain)}");
+		boxes.Should().HaveCount(2);
+		Overlap(boxes[0], boxes[1]).Should().BeFalse($"{boxes[0]} and {boxes[1]}");
+		boxes.All(b => b.X > plain[0] + plain[2] || b.X + b.Width < plain[0] || b.Y > plain[1] + plain[3] || b.Y + b.Height < plain[1]).Should().BeTrue($"{string.Join(", ", boxes)} against {string.Join(' ', plain)}");
 	}
 
 	[Test]
@@ -250,9 +262,10 @@ public class AnimationAttentionTests
 		var still = Mermaid.Default.RenderSvg(Last, Attributes);
 		var off = new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } };
 
-		Verify(() => still.Contains(">last<", StringComparison.Ordinal) && !still.Contains(">first<", StringComparison.Ordinal));
-		Verify(() => !Mermaid.Default.RenderSvg(Last, off).Contains("stm-attention", StringComparison.Ordinal));
-		Verify(() => !Mermaid.Default.RenderSvg(Last, off).Contains("stm-anim-view", StringComparison.Ordinal));
+		still.Should().Contain(">last<");
+		still.Should().NotContain(">first<");
+		Mermaid.Default.RenderSvg(Last, off).Should().NotContain("stm-attention");
+		Mermaid.Default.RenderSvg(Last, off).Should().NotContain("stm-anim-view");
 		SvgDocuments.Checked(still);
 	}
 
@@ -262,15 +275,16 @@ public class AnimationAttentionTests
 		var animated = Mermaid.Default.Render(Sequence).Animation!;
 		var problems = ManifestRules.Problems(animated.Manifest!, bundle: false);
 
-		Verify(() => Mermaid.Default.Parse(Sequence).Animation!.Problems.Count == 0);
-		Verify(() => problems.Count == 0, $"{string.Join('\n', problems)}");
-		Verify(() => Shown(animated.FrameAtStep(0)).SequenceEqual(["callout:the first request"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(0)))}");
-		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["callout:answers at once", "group:Both ends"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(1)))}");
-		Verify(() => Shown(animated.FrameAtStep(2)).SequenceEqual(["because:it was asked"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(2)))}");
-		Verify(() => ViewBox(animated.FrameAtStep(0))[2] < ViewBox(animated.Base)[2], "the close focus on the first message moves the view in");
-		Verify(() => ViewBox(animated.FrameAtStep(1)).SequenceEqual(ViewBox(animated.Base)));
+		Mermaid.Default.Parse(Sequence).Animation!.Problems.Should().BeEmpty();
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		Shown(animated.FrameAtStep(0)).Should().Equal(["callout:the first request"], $"{string.Join(" | ", Shown(animated.FrameAtStep(0)))}");
+		Shown(animated.FrameAtStep(1)).Should().Equal(["callout:answers at once", "group:Both ends"], $"{string.Join(" | ", Shown(animated.FrameAtStep(1)))}");
+		Shown(animated.FrameAtStep(2)).Should().Equal(["because:it was asked"], $"{string.Join(" | ", Shown(animated.FrameAtStep(2)))}");
+		ViewBox(animated.FrameAtStep(0))[2].Should().BeLessThan(ViewBox(animated.Base)[2], "the close focus on the first message moves the view in");
+		ViewBox(animated.FrameAtStep(1)).Should().Equal(ViewBox(animated.Base));
 		var svg = Mermaid.Default.RenderSvg(Sequence);
-		Verify(() => svg.Contains("stm-anim-view", StringComparison.Ordinal) && svg.Contains("stm-attention-because", StringComparison.Ordinal));
+		svg.Should().Contain("stm-anim-view");
+		svg.Should().Contain("stm-attention-because");
 		SvgDocuments.Checked(svg);
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence, Attributes));
 	}
@@ -289,7 +303,7 @@ public class AnimationAttentionTests
 		var source = $"---\nanimation:\n  steps:\n    - {action}\n    - show: API\n---\nflowchart LR\n  API --> DB\n";
 		var problems = Mermaid.Default.Parse(source).Animation!.Problems;
 
-		Verify(() => problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', problems.Select(p => p.Message))}");
+		problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', problems.Select(p => p.Message))}");
 	}
 
 	[Test]
@@ -324,18 +338,20 @@ public class AnimationAttentionTests
 			""";
 		var animation = Mermaid.Default.Parse(Tracks).Animation!;
 
-		Verify(() => animation.Tracks.Count == 4, $"{animation.Tracks.Count}");
-		Verify(() => animation.Tracks[0].Elements.Select(e => e.Id).SequenceEqual(["A", "B"]) && animation.Tracks[0].Target == "A, B");
-		Verify(() => animation.Tracks[1].Elements.Select(e => e.Id).SequenceEqual(["A", "C"]), "because needs no edge");
-		Verify(() => animation.Tracks[2].Keyframes[0].Value == new AnimationNote("look here", null));
-		Verify(() => animation.Tracks[3].Keyframes[0].Value == AnimationFocus.CloseIn);
-		Verify(() => animation.Problems.Count == 1 && animation.Problems[0].Code == AnimationProblemCode.PropertyNotApplicable, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
+		animation.Tracks.Should().HaveCount(4, $"{animation.Tracks.Count}");
+		animation.Tracks[0].Elements.Select(e => e.Id).Should().Equal(["A", "B"]);
+		animation.Tracks[0].Target.Should().Be("A, B");
+		animation.Tracks[1].Elements.Select(e => e.Id).Should().Equal(["A", "C"], "because needs no edge");
+		animation.Tracks[2].Keyframes[0].Value.Should().Be(new AnimationNote("look here", null));
+		animation.Tracks[3].Keyframes[0].Value.Should().Be(AnimationFocus.CloseIn);
+		animation.Problems.Should().HaveCount(1, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
+		animation.Problems[0].Code.Should().Be(AnimationProblemCode.PropertyNotApplicable, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
 		var animated = Mermaid.Default.Render(Tracks).Animation!;
 
 		// The group and the callout show for the whole cycle, so they need no layer of their own.
-		Verify(() => animated.Layers.Any(l => l.Id == "A~because-0" && l.Svg.Contains(">shared cache<", StringComparison.Ordinal)));
-		Verify(() => animated.Layers.Any(l => l.Id.StartsWith("static:", StringComparison.Ordinal) && l.Svg.Contains(">Pair<", StringComparison.Ordinal) && l.Svg.Contains(">look here<", StringComparison.Ordinal)));
-		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
+		animated.Layers.Any(l => l.Id == "A~because-0" && l.Svg.Contains(">shared cache<", StringComparison.Ordinal)).Should().BeTrue();
+		animated.Layers.Any(l => l.Id.StartsWith("static:", StringComparison.Ordinal) && l.Svg.Contains(">Pair<", StringComparison.Ordinal) && l.Svg.Contains(">look here<", StringComparison.Ordinal)).Should().BeTrue();
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
 	}
 
 	private static AnimationScope ScopeOf(string source) =>

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Git;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -27,7 +26,7 @@ public class GitParserTests
 	[Arguments("gitGraph\ncommit id: \"A\"\nbranch b\ncommit\ncherry-pick id: \"A\" tag: \"\"\n")]
 	[Arguments("gitGraph\ncommit\n%%{init: {\"theme\": \"dark\"}}%%\ncommit\n")]
 	public void AcceptsWhatTheGrammarAndTheDbAccept(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("gitGraphx\n")]
@@ -46,7 +45,7 @@ public class GitParserTests
 	[Arguments("gitGraph\ncommit id:\"1\" commit id:\"2\"\n")]
 	[Arguments("commit\ngitGraph\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	[Arguments("gitGraph\ncheckout b\n", "Trying to checkout branch which is not yet created. (Help try using \"branch b\")")]
@@ -65,15 +64,15 @@ public class GitParserTests
 	[Arguments("gitGraph\ncommit id: \"Z\"\nbranch b\ncommit id: \"A\"\ncheckout main\nmerge b id: \"M\"\nbranch c\ncherry-pick id: \"M\"\n", "Incorrect usage of cherry-pick: If the source commit is a merge commit, an immediate parent commit must be specified.")]
 	public void RefusesWhatTheDbRefusesWithItsMessage(string source, string message)
 	{
-		Verify(!Mermaid.Default.TryParse(source, out _, out var diagnostics));
-		Verify(() => diagnostics.Single().Message == message);
+		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
+		diagnostics.Single().Message.Should().Be(message);
 	}
 
 	[Test]
 	public void ReportsAParseErrorBeforeADbError()
 	{
-		Verify(!Mermaid.Default.TryParse("gitGraph\ncheckout b\ncommit oops\n", out _, out var diagnostics));
-		Verify(() => diagnostics.Single().Message.StartsWith("Parsing failed:", StringComparison.Ordinal));
+		Mermaid.Default.TryParse("gitGraph\ncheckout b\ncommit oops\n", out _, out var diagnostics).Should().BeFalse();
+		diagnostics.Single().Message.Should().StartWith("Parsing failed:");
 	}
 
 	[Test]
@@ -81,48 +80,55 @@ public class GitParserTests
 	{
 		const string Source = "gitGraph BT:\n  title My  graph\n  commit id: \"A\" msg: \"first\" \"second\" tag: \"t1\" tag: \"t2\" type: REVERSE type: HIGHLIGHT\n  branch \"dev elop\" order: 2\n  commit\n  switch main\n  merge \"dev elop\" id: \"M\" tag: \"m\" type: NORMAL\n  branch c\n  cherry-pick id: \"M\" parent: \"A\" tag: \"x\"\n";
 
-		Verify(Mermaid.Default.TryParse(Source, out var parsed, out _));
+		Mermaid.Default.TryParse(Source, out var parsed, out _).Should().BeTrue();
 		var document = (GitDocument)parsed!;
-		Verify(() => document.Direction == GitDirection.BT);
-		Verify(() => document.DiagramTitle == "My graph");
-		Verify(() => document.Statements.Count == 7);
+		document.Direction.Should().Be(GitDirection.BT);
+		document.DiagramTitle.Should().Be("My graph");
+		document.Statements.Should().HaveCount(7);
 		var commit = (GitCommit)document.Statements[0];
-		Verify(() => commit.Id == "A" && commit.Message == "second" && commit.Type == GitCommitType.Highlight);
-		Verify(() => string.Join(",", commit.Tags) == "t1,t2");
+		commit.Id.Should().Be("A");
+		commit.Message.Should().Be("second");
+		commit.Type.Should().Be(GitCommitType.Highlight);
+		string.Join(",", commit.Tags).Should().Be("t1,t2");
 		var branch = (GitBranch)document.Statements[1];
-		Verify(() => branch.Name == "dev elop" && branch.Order == 2);
-		Verify(() => ((GitCommit)document.Statements[2]).Id == null);
-		Verify(() => ((GitCheckout)document.Statements[3]).Branch == "main");
+		branch.Name.Should().Be("dev elop");
+		branch.Order.Should().Be(2);
+		((GitCommit)document.Statements[2]).Id.Should().BeNull();
+		((GitCheckout)document.Statements[3]).Branch.Should().Be("main");
 		var merge = (GitMerge)document.Statements[4];
-		Verify(() => ReferenceEquals(merge.Branch, branch.Name));
-		Verify(() => merge.Id == "M" && merge.Type == GitCommitType.Normal && merge.Tags.Single() == "m");
+		ReferenceEquals(merge.Branch, branch.Name).Should().BeTrue();
+		merge.Id.Should().Be("M");
+		merge.Type.Should().Be(GitCommitType.Normal);
+		merge.Tags.Single().Should().Be("m");
 		var cherryPick = (GitCherryPick)document.Statements[6];
-		Verify(() => cherryPick.Id == "M" && cherryPick.Parent == "A" && cherryPick.Tags.Single() == "x");
+		cherryPick.Id.Should().Be("M");
+		cherryPick.Parent.Should().Be("A");
+		cherryPick.Tags.Single().Should().Be("x");
 	}
 
 	[Test]
 	public void KeepsEntityCodesAndReadsEscapes()
 	{
-		Verify(Mermaid.Default.TryParse("gitGraph\ncommit id: \"a#quot;b\" tag: \"x\\ny\"\n", out var parsed, out _));
+		Mermaid.Default.TryParse("gitGraph\ncommit id: \"a#quot;b\" tag: \"x\\ny\"\n", out var parsed, out _).Should().BeTrue();
 		var commit = (GitCommit)((GitDocument)parsed!).Statements[0];
-		Verify(() => commit.Id == "a#quot;b");
-		Verify(() => commit.Tags.Single() == "x\ny");
+		commit.Id.Should().Be("a#quot;b");
+		commit.Tags.Single().Should().Be("x\ny");
 	}
 
 	[Test]
 	public void GivesTheCommitsAndBranchesOfTheDb()
 	{
-		Verify(Mermaid.Default.TryParse("gitGraph\ncommit id: \"Z\"\nbranch b\ncommit id: \"A\"\ncommit id: \"Z\"\ncheckout main\ncommit\nmerge b tag: \"m\"\nbranch c\ncherry-pick id: \"A\"\ncherry-pick id: \"Z\" tag: \"\"\n", out var parsed, out _));
+		Mermaid.Default.TryParse("gitGraph\ncommit id: \"Z\"\nbranch b\ncommit id: \"A\"\ncommit id: \"Z\"\ncheckout main\ncommit\nmerge b tag: \"m\"\nbranch c\ncherry-pick id: \"A\"\ncherry-pick id: \"Z\" tag: \"\"\n", out var parsed, out _).Should().BeTrue();
 		var data = GitData.Build((GitDocument)parsed!);
 
-		Verify(() => string.Join(",", data.Branches.Select(b => b.Name)) == "main,b,c");
+		string.Join(",", data.Branches.Select(b => b.Name)).Should().Be("main,b,c");
 		var lines = data.Commits.Select(c => $"{c.Id}|{c.Branch}|{c.Kind}|{string.Join(";", c.Tags)}|{c.MergedFrom}").ToList();
 		lines.Should().Equal(
-			"A|b|Normal||",
+			["A|b|Normal||",
 			"Z|b|Normal||",
 			"|main|Normal||",
 			"|main|Merge|m|b",
 			"|c|CherryPick|cherry-pick:A|",
-			"|c|CherryPick||");
+			"|c|CherryPick||"]);
 	}
 }

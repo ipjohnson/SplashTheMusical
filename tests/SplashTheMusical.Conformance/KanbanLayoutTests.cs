@@ -60,7 +60,7 @@ public class KanbanLayoutTests
 			File.WriteAllLines(diffFile, [$"{cases} cases, {passing[0]} pass L1, {passing[1]} pass L2, {passing[2]} pass L3", .. all]);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().BeGreaterThan(0);
 	}
 }

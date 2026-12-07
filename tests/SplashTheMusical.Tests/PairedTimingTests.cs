@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Benchmarks.Paired;
 
 namespace SplashTheMusical.Tests;

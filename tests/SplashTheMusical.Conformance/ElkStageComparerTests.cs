@@ -74,7 +74,8 @@ public class ElkStageComparerTests
 			.Select(m => m.Id)
 			.ToList();
 		var unknown = Entries.Where(e => !ElkStageComparer.Measures.Any(m => m.Id == e.Stage)).Select(e => e.Stage).ToList();
-		Verify(!missing.Any() && !unknown.Any(), $"{string.Join(' ', missing.Concat(unknown))}");
+		missing.Should().BeEmpty($"{string.Join(' ', missing.Concat(unknown))}");
+		unknown.Should().BeEmpty($"{string.Join(' ', missing.Concat(unknown))}");
 	}
 
 	[Test]
@@ -104,35 +105,35 @@ public class ElkStageComparerTests
 			}
 		}
 
-		Verify(() => Corpus.Value.Count > 2000);
-		Verify(!failures.Any(), $"{string.Join('\n', failures.Take(20))}");
+		Corpus.Value.Count.Should().BeGreaterThan(2000);
+		failures.Should().BeEmpty($"{string.Join('\n', failures.Take(20))}");
 	}
 
 	[Test]
 	public void CycleBreakingAppliesWhenAnEdgeIsReversed()
 	{
 		var c = Case();
-		Verify(() => ElkStageComparer.CycleBreaking(c, new HashSet<string>()) == null);
-		Verify(() => ElkStageComparer.CycleBreaking(c, new HashSet<string> { "AB" }) == false);
+		ElkStageComparer.CycleBreaking(c, new HashSet<string>()).Should().Be(null);
+		ElkStageComparer.CycleBreaking(c, new HashSet<string> { "AB" }).Should().Be(false);
 	}
 
 	[Test]
 	public void LayeringAndOrderingCompareWithElksLayers()
 	{
 		var c = Case();
-		Verify(() => ElkStageComparer.Layering(c, [["A"], ["B", "C"]]) == true);
-		Verify(() => ElkStageComparer.Layering(c, [["A", "B"], ["C"]]) == false);
-		Verify(() => ElkStageComparer.Ordering(c, [["A"], ["B", "C"]]) == true);
-		Verify(() => ElkStageComparer.Ordering(c, [["A"], ["C", "B"]]) == false);
+		ElkStageComparer.Layering(c, [["A"], ["B", "C"]]).Should().Be(true);
+		ElkStageComparer.Layering(c, [["A", "B"], ["C"]]).Should().Be(false);
+		ElkStageComparer.Ordering(c, [["A"], ["B", "C"]]).Should().Be(true);
+		ElkStageComparer.Ordering(c, [["A"], ["C", "B"]]).Should().Be(false);
 	}
 
 	[Test]
 	public void PortsHoldEachEndToHalfAUnitAcross()
 	{
 		var c = Case();
-		Verify(() => ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30.4, 30), ["AC"] = (40, 110) }) == true);
-		Verify(() => ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30.6, 30), ["AC"] = (40, 110) }) == false);
-		Verify(() => ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30, 30) }) == false);
+		ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30.4, 30), ["AC"] = (40, 110) }).Should().Be(true);
+		ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30.6, 30), ["AC"] = (40, 110) }).Should().Be(false);
+		ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30, 30) }).Should().Be(false);
 	}
 
 	[Test]
@@ -144,26 +145,26 @@ public class ElkStageComparerTests
 			["AB"] = [(30, 30), (30, 70)],
 			["AC"] = [(40, 30), (110, 70)],
 		};
-		Verify(() => ElkStageComparer.Routing(c, c.Elk.Edges) == true);
-		Verify(() => ElkStageComparer.Routing(c, straight) == false);
-		Verify(() => ElkStageComparer.SelfLoops(c, c.Elk.Edges) == null);
+		ElkStageComparer.Routing(c, c.Elk.Edges).Should().Be(true);
+		ElkStageComparer.Routing(c, straight).Should().Be(false);
+		ElkStageComparer.SelfLoops(c, c.Elk.Edges).Should().Be(null);
 	}
 
 	[Test]
 	public void ClusterBoxesOverlapElksByTheComparersShare()
 	{
 		var c = Case();
-		Verify(() => ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox> { ["K"] = new(82, 60, 60, 40) }) == true);
-		Verify(() => ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox> { ["K"] = new(100, 60, 60, 40) }) == false);
-		Verify(() => ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox>()) == false);
+		ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox> { ["K"] = new(82, 60, 60, 40) }).Should().Be(true);
+		ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox> { ["K"] = new(100, 60, 60, 40) }).Should().Be(false);
+		ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox>()).Should().Be(false);
 	}
 
 	[Test]
 	public void LabelsAndComponentsApplyOnlyWhenTheGraphHasThem()
 	{
 		var c = Case();
-		Verify(() => ElkStageComparer.Labels(c, new Dictionary<string, LayoutBox>()) == null);
-		Verify(() => ElkStageComparer.Components(c, []) == null);
-		Verify(() => ElkStageComparer.Placement(c, c.Elk) == true);
+		ElkStageComparer.Labels(c, new Dictionary<string, LayoutBox>()).Should().Be(null);
+		ElkStageComparer.Components(c, []).Should().Be(null);
+		ElkStageComparer.Placement(c, c.Elk).Should().Be(true);
 	}
 }

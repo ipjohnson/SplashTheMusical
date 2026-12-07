@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Tests.Parsing;
@@ -218,7 +217,7 @@ public class SourceCursorTests
 	{
 		var source = "  A-->B[\"x\"] %% c\r\n\"`md`\"";
 		Kinds(source).Should().Equal(
-			(TokenKind.Identifier, "A"),
+			[(TokenKind.Identifier, "A"),
 			(TokenKind.Operator, "-->"),
 			(TokenKind.Identifier, "B"),
 			(TokenKind.Punctuation, "["),
@@ -227,7 +226,7 @@ public class SourceCursorTests
 			(TokenKind.Comment, " c"),
 			(TokenKind.LineBreak, "\r\n"),
 			(TokenKind.MarkdownString, "md"),
-			(TokenKind.End, ""));
+			(TokenKind.End, "")]);
 	}
 
 	[Test]

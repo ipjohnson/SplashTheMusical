@@ -48,8 +48,8 @@ public class ElkLayoutComparerTests
 			}
 		}
 
-		Verify(() => calls > 2000);
-		Verify(failures.Count == 0, $"{string.Join('\n', failures.Take(20))}");
+		calls.Should().BeGreaterThan(2000);
+		failures.Should().BeEmpty($"{string.Join('\n', failures.Take(20))}");
 	}
 
 	[Test]
@@ -59,7 +59,7 @@ public class ElkLayoutComparerTests
 		var graph = new ElkInputGraph(record.Input);
 		var layers = ElkLayoutComparer.Layers(graph, ElkLayoutComparer.ElkLayout(record, graph));
 
-		Verify(() => string.Join(" | ", layers.Select(l => string.Join(' ', l))) == "A | B C");
+		string.Join(" | ", layers.Select(l => string.Join(' ', l))).Should().Be("A | B C");
 	}
 
 	[Test]
@@ -69,7 +69,7 @@ public class ElkLayoutComparerTests
 		var graph = new ElkInputGraph(record.Input);
 		var layers = ElkLayoutComparer.Layers(graph, ElkLayoutComparer.ElkLayout(record, graph));
 
-		Verify(() => string.Join(" | ", layers.Select(l => string.Join(' ', l))) == "B C | A");
+		string.Join(" | ", layers.Select(l => string.Join(' ', l))).Should().Be("B C | A");
 	}
 
 	[Test]
@@ -79,7 +79,7 @@ public class ElkLayoutComparerTests
 		var graph = new ElkInputGraph(record.Input);
 		var score = ElkLayoutComparer.Score(record, ElkLayoutComparer.ElkLayout(record, graph));
 
-		Verify(() => score.All);
+		score.All.Should().BeTrue();
 	}
 
 	[Test]
@@ -98,30 +98,32 @@ public class ElkLayoutComparerTests
 			},
 		};
 		var order = ElkLayoutComparer.Score(record, swapped);
-		Verify(() => order.SameLayers);
-		Verify(() => order.OrderFailure == "layer 1 is in the order C B, ELK's is B C");
-		Verify(() => order.BoxFailure == "the box of 'B' overlaps ELK's by 0%");
+		order.SameLayers.Should().BeTrue();
+		order.OrderFailure.Should().Be("layer 1 is in the order C B, ELK's is B C");
+		order.BoxFailure.Should().Be("the box of 'B' overlaps ELK's by 0%");
 
 		var lowered = elk with
 		{
 			Boxes = new Dictionary<string, LayoutBox>(elk.Boxes, StringComparer.Ordinal) { ["A"] = elk.Boxes["A"] with { Y = 70 } },
 		};
-		Verify(() => ElkLayoutComparer.Score(record, lowered).LayerFailure == "node 'B' is in layer 0, ELK's is 1");
+		ElkLayoutComparer.Score(record, lowered).LayerFailure.Should().Be("node 'B' is in layer 0, ELK's is 1");
 
 		var wide = elk with { Width = 211 };
-		Verify(() => ElkLayoutComparer.Score(record, wide).BoxFailure == "the canvas is 211 x 100, ELK's is 200 x 100");
-		Verify(() => ElkLayoutComparer.Score(record, elk with { Width = 209 }).BoxesOverlap);
+		ElkLayoutComparer.Score(record, wide).BoxFailure.Should().Be("the canvas is 211 x 100, ELK's is 200 x 100");
+		ElkLayoutComparer.Score(record, elk with { Width = 209 }).BoxesOverlap.Should().BeTrue();
 
 		var straight = elk with
 		{
 			Edges = new Dictionary<string, IReadOnlyList<(double X, double Y)>>(elk.Edges, StringComparer.Ordinal) { ["AC"] = [(40, 30), (110, 70)] },
 		};
 		var bends = ElkLayoutComparer.Score(record, straight);
-		Verify(() => bends.BendFailure == "edge 'AC' has 0 bends, ELK's has 2");
-		Verify(() => bends.SameLayers && bends.SameOrder && bends.BoxesOverlap);
+		bends.BendFailure.Should().Be("edge 'AC' has 0 bends, ELK's has 2");
+		bends.SameLayers.Should().BeTrue();
+		bends.SameOrder.Should().BeTrue();
+		bends.BoxesOverlap.Should().BeTrue();
 
 		var missing = elk with { Edges = new Dictionary<string, IReadOnlyList<(double X, double Y)>>(StringComparer.Ordinal) };
-		Verify(() => ElkLayoutComparer.Score(record, missing).BendFailure == "the layout has no route for edge 'AB'");
+		ElkLayoutComparer.Score(record, missing).BendFailure.Should().Be("the layout has no route for edge 'AB'");
 	}
 
 	[Test]
@@ -130,38 +132,40 @@ public class ElkLayoutComparerTests
 		var record = Record();
 		var empty = new CandidateLayout(0, 0, new Dictionary<string, LayoutBox>(), new Dictionary<string, IReadOnlyList<(double X, double Y)>>(), [["A"], ["B", "C"]]);
 		var score = ElkLayoutComparer.Score(record, empty);
-		Verify(() => score.SameLayers && score.SameOrder);
-		Verify(() => !score.BoxesOverlap && !score.SameBends);
+		score.SameLayers.Should().BeTrue();
+		score.SameOrder.Should().BeTrue();
+		score.BoxesOverlap.Should().BeFalse();
+		score.SameBends.Should().BeFalse();
 
 		var reordered = empty with { Layers = [["A"], ["C", "B"]] };
-		Verify(() => ElkLayoutComparer.Score(record, reordered).OrderFailure == "layer 1 is in the order C B, ELK's is B C");
+		ElkLayoutComparer.Score(record, reordered).OrderFailure.Should().Be("layer 1 is in the order C B, ELK's is B C");
 
 		var flat = empty with { Layers = [["A", "B", "C"]] };
-		Verify(() => ElkLayoutComparer.Score(record, flat).LayerFailure == "node 'B' is in layer 0, ELK's is 1");
+		ElkLayoutComparer.Score(record, flat).LayerFailure.Should().Be("node 'B' is in layer 0, ELK's is 1");
 
 		var partial = empty with { Layers = [["A"], ["B"]] };
-		Verify(() => ElkLayoutComparer.Score(record, partial).LayerFailure == "the layout has no node 'C'");
+		ElkLayoutComparer.Score(record, partial).LayerFailure.Should().Be("the layout has no node 'C'");
 	}
 
 	[Test]
 	public void BendsAreTurns()
 	{
-		Verify(() => ElkLayoutComparer.Bends([]) == 0);
-		Verify(() => ElkLayoutComparer.Bends([(0, 0), (0, 10)]) == 0);
-		Verify(() => ElkLayoutComparer.Bends([(0, 0), (0, 5), (0, 5), (0, 10)]) == 0);
-		Verify(() => ElkLayoutComparer.Bends([(0, 0), (0, 10), (10, 10)]) == 1);
-		Verify(() => ElkLayoutComparer.Bends([(0, 0), (0, 10), (5, 10), (10, 10), (10, 20)]) == 2);
-		Verify(() => ElkLayoutComparer.Bends([(0, 0), (0, 10), (0, 5)]) == 1);
+		ElkLayoutComparer.Bends([]).Should().Be(0);
+		ElkLayoutComparer.Bends([(0, 0), (0, 10)]).Should().Be(0);
+		ElkLayoutComparer.Bends([(0, 0), (0, 5), (0, 5), (0, 10)]).Should().Be(0);
+		ElkLayoutComparer.Bends([(0, 0), (0, 10), (10, 10)]).Should().Be(1);
+		ElkLayoutComparer.Bends([(0, 0), (0, 10), (5, 10), (10, 10), (10, 20)]).Should().Be(2);
+		ElkLayoutComparer.Bends([(0, 0), (0, 10), (0, 5)]).Should().Be(1);
 	}
 
 	[Test]
 	public void OverlapIsTheShareOfTheLargerBox()
 	{
 		var box = new LayoutBox(0, 0, 10, 10);
-		Verify(() => ElkLayoutComparer.Overlap(box, box) == 1);
-		Verify(() => ElkLayoutComparer.Overlap(box, box with { X = 2 }) == 0.8);
-		Verify(() => ElkLayoutComparer.Overlap(box, box with { Width = 20 }) == 0.5);
-		Verify(() => ElkLayoutComparer.Overlap(box, box with { X = 10 }) == 0);
-		Verify(() => ElkLayoutComparer.Overlap(new LayoutBox(5, 5, 0, 0), new LayoutBox(5, 5, 0, 0)) == 1);
+		ElkLayoutComparer.Overlap(box, box).Should().Be(1);
+		ElkLayoutComparer.Overlap(box, box with { X = 2 }).Should().Be(0.8);
+		ElkLayoutComparer.Overlap(box, box with { Width = 20 }).Should().Be(0.5);
+		ElkLayoutComparer.Overlap(box, box with { X = 10 }).Should().Be(0);
+		ElkLayoutComparer.Overlap(new LayoutBox(5, 5, 0, 0), new LayoutBox(5, 5, 0, 0)).Should().Be(1);
 	}
 }

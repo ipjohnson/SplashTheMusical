@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Sankey;
 
@@ -29,7 +28,7 @@ public class SankeyGeneratorTests
 			"beta True", "beta False", "bare text", "quote", "comma", "line break", "empty text", "shared node", "many links",
 			"fraction", "negative zero",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 		cycles.Should().Be(0);
 	}
 

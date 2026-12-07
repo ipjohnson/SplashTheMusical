@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Agentflow;
@@ -52,9 +51,11 @@ public class AgentflowRenderTests
 		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
 		void Near(string name, double x, double y, double width, double height)
 		{
-			Verify(boxes.TryGetValue(name, out var box), $"no box {name} in {string.Join(", ", boxes.Keys)}");
-			Verify(() => Math.Abs(box.X - x) <= 0.01 && Math.Abs(box.Y - y) <= 0.01, $"{name} at {box.X}, {box.Y}");
-			Verify(() => Math.Abs(box.Width - width) <= 0.01 && Math.Abs(box.Height - height) <= 0.01, $"{name} is {box.Width} by {box.Height}");
+			boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
+			Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+			Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+			Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
+			Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
 		}
 
 		Near("group reviewer", 12, 12, 234, 435);
@@ -63,7 +64,10 @@ public class AgentflowRenderTests
 		Near("node lint", 47, 195, 164, 33);
 		Near("node ok", 44, 252, 171, 171);
 		var viewBox = layout.ViewBox!.Value;
-		Verify(() => viewBox.X == 4 && viewBox.Y == 4 && viewBox.Width == 250 && viewBox.Height == 451);
+		viewBox.X.Should().Be(4);
+		viewBox.Y.Should().Be(4);
+		viewBox.Width.Should().Be(250);
+		viewBox.Height.Should().Be(451);
 	}
 
 	[Test]
@@ -71,14 +75,17 @@ public class AgentflowRenderTests
 	{
 		var (nodes, edges) = Data(Collapsed);
 
-		nodes.Select(n => n.Id).Should().Equal("outer", "start", "mail");
+		nodes.Select(n => n.Id).Should().Equal(["outer", "start", "mail"]);
 		var outer = nodes[0];
-		Verify(() => outer.Shape == "collapsedGroup" && !outer.IsGroup && outer.ContainerType == "flow");
+		outer.Shape.Should().Be("collapsedGroup");
+		outer.IsGroup.Should().BeFalse();
+		outer.ContainerType.Should().Be("flow");
 
 		// a --> b lies inside the collapsed flow and goes, and the edges that cross its border end on it.
-		edges.Select(e => e.Start + " " + e.End).Should().Equal("start outer", "outer start");
-		Verify(() => edges[1].Stroke == FlowchartStroke.Dotted && edges[1].ArrowTypeEnd == "none");
-		Verify(() => edges[0].ArrowTypeEnd == "arrow_point");
+		edges.Select(e => e.Start + " " + e.End).Should().Equal(["start outer", "outer start"]);
+		edges[1].Stroke.Should().Be(FlowchartStroke.Dotted);
+		edges[1].ArrowTypeEnd.Should().Be("none");
+		edges[0].ArrowTypeEnd.Should().Be("arrow_point");
 	}
 
 	[Test]
@@ -101,15 +108,17 @@ public class AgentflowRenderTests
 		var byId = nodes.ToDictionary(n => n.Id);
 
 		// redux-color's palette has 12 borders, so the 7 kinds leave 5 container slots, from 7 in depth-first order.
-		Verify(() => byId["outer"].ColorIndex == 7 && byId["inner"].ColorIndex == 8);
-		Verify(() => byId["t"].Classes == "default af-kind-tool");
-		Verify(() => byId["d"].Classes == "default af-kind-decision");
-		Verify(() => byId["i"].Classes == "default af-kind-input");
-		Verify(() => byId["r"].Classes == "default af-kind-refdoc");
-		Verify(() => byId["x"].Classes == "default af-kind-action");
-		Verify(() => byId["p"].Classes == "default af-kind-task");
-		Verify(() => byId["mail"].Classes == "default af-kind-connector");
-		Verify(() => AgentflowData.ContainerSlot(5, 12) == 7 && AgentflowData.ContainerSlot(0, 0) == 7);
+		byId["outer"].ColorIndex.Should().Be(7);
+		byId["inner"].ColorIndex.Should().Be(8);
+		byId["t"].Classes.Should().Be("default af-kind-tool");
+		byId["d"].Classes.Should().Be("default af-kind-decision");
+		byId["i"].Classes.Should().Be("default af-kind-input");
+		byId["r"].Classes.Should().Be("default af-kind-refdoc");
+		byId["x"].Classes.Should().Be("default af-kind-action");
+		byId["p"].Classes.Should().Be("default af-kind-task");
+		byId["mail"].Classes.Should().Be("default af-kind-connector");
+		AgentflowData.ContainerSlot(5, 12).Should().Be(7);
+		AgentflowData.ContainerSlot(0, 0).Should().Be(7);
 	}
 
 	[Test]
@@ -123,7 +132,7 @@ public class AgentflowRenderTests
 	[Arguments("cylinder", "roundedRect")]
 	[Arguments("cloud", "roundedRect")]
 	public void NormaliseNodeShapesKeepsTheAgentflowVocabulary(string? type, string drawn) =>
-		Verify(() => AgentflowData.DrawnShape(type) == drawn);
+		AgentflowData.DrawnShape(type).Should().Be(drawn);
 
 	[Test]
 	public void TheSvgHasTheFlowContainersTheKindsAndTheAgentflowMarkers()
@@ -178,12 +187,12 @@ public class AgentflowRenderTests
 		var diagnostics = new List<MermaidDiagnostic>();
 		var strict = new Mermaid().RenderSvg(Styled, new RenderOptions { StrictStyling = new StrictStyling(), Diagnostics = diagnostics });
 
-		Verify(() => strict == new Mermaid().RenderSvg(Plain));
+		strict.Should().Be(new Mermaid().RenderSvg(Plain));
 		diagnostics.Select(d => d.Message).Should().Equal(
-			"Strict styling dropped classDef hot.",
+			["Strict styling dropped classDef hot.",
 			"Strict styling dropped class hot on a.",
 			"Strict styling dropped style on b.",
-			"Strict styling dropped linkStyle 0.");
+			"Strict styling dropped linkStyle 0."]);
 	}
 
 	private static (List<FlowNode> Nodes, List<FlowEdge> Edges) Data(string source)

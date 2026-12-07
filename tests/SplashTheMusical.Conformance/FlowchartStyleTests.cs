@@ -59,9 +59,9 @@ public class FlowchartStyleTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases.Count == 13);
-		Verify(() => compared > 50);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().HaveCount(13);
+		compared.Should().BeGreaterThan(50);
 	}
 
 	// A node's DOM id ends in mermaid.js's vertexCounter, which counts every addVertex call, where STM counts nodes, so

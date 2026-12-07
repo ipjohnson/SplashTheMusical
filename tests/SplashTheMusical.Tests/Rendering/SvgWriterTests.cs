@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Globalization;
 using System.Text;
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
@@ -28,7 +27,7 @@ public class SvgWriterTests
 		writer.StartElement("svg");
 
 		var failure = Throws<ArgumentException>(() => writer.StartElement(name));
-		Verify(failure.Message.Contains($"<{name}>", StringComparison.Ordinal), $"{failure.Message}");
+		failure.Message.Should().Contain($"<{name}>", $"{failure.Message}");
 	}
 
 	[Test]
@@ -49,7 +48,7 @@ public class SvgWriterTests
 		writer.StartElement("svg");
 
 		var failure = Throws<ArgumentException>(() => writer.WriteAttribute(name, "x"));
-		Verify(failure.Message.Contains($"'{name}'", StringComparison.Ordinal), $"{failure.Message}");
+		failure.Message.Should().Contain($"'{name}'", $"{failure.Message}");
 	}
 
 	[Test]
@@ -120,11 +119,10 @@ public class SvgWriterTests
 			writer.EndElement();
 		});
 
-		Verify(svg ==
-			Root + " aria-label=\"a&lt;b &amp; &quot;c&quot; &lt;script&gt;alert('x')&lt;/script&gt;\">"
+		svg.Should().Be(Root + " aria-label=\"a&lt;b &amp; &quot;c&quot; &lt;script&gt;alert('x')&lt;/script&gt;\">"
 			+ "<text class=\"a&lt;b &amp; &quot;c&quot; &lt;script&gt;alert('x')&lt;/script&gt;\">"
 			+ "a&lt;b &amp; \"c\" &lt;script&gt;alert('x')&lt;/script&gt;</text></svg>");
-		Verify(System.Xml.Linq.XDocument.Parse(svg).Root!.Value == Hostile);
+		System.Xml.Linq.XDocument.Parse(svg).Root!.Value.Should().Be(Hostile);
 	}
 
 	[Test]
@@ -138,10 +136,10 @@ public class SvgWriterTests
 			writer.EndElement();
 		});
 
-		Verify(svg == Root + " data-x=\"a&#9;b&#10;c&#13;d\">e&#13;\nf</svg>");
+		svg.Should().Be(Root + " data-x=\"a&#9;b&#10;c&#13;d\">e&#13;\nf</svg>");
 		var root = System.Xml.Linq.XDocument.Parse(svg).Root!;
-		Verify(root.Attribute("data-x")!.Value == "a\tb\nc\rd");
-		Verify(root.Value == "e\r\nf");
+		root.Attribute("data-x")!.Value.Should().Be("a\tb\nc\rd");
+		root.Value.Should().Be("e\r\nf");
 	}
 
 	[Test]
@@ -155,7 +153,7 @@ public class SvgWriterTests
 			writer.EndElement();
 		});
 
-		Verify(svg == Root + " data-x=\"a�b�c�\">�d�</svg>");
+		svg.Should().Be(Root + " data-x=\"a�b�c�\">�d�</svg>");
 	}
 
 	[Test]
@@ -173,7 +171,7 @@ public class SvgWriterTests
 			writer.EndElement();
 		});
 
-		Verify(svg == Root + "><g class=\"nodes\"><rect width=\"10\"/></g></svg>");
+		svg.Should().Be(Root + "><g class=\"nodes\"><rect width=\"10\"/></g></svg>");
 	}
 
 	[Test]
@@ -192,7 +190,7 @@ public class SvgWriterTests
 			writer.EndElement();
 		});
 
-		Verify(svg.Contains("marker-end=\"url(#mermaid-1_flowchart-pointEnd)\"", StringComparison.Ordinal));
+		svg.Should().Contain("marker-end=\"url(#mermaid-1_flowchart-pointEnd)\"");
 	}
 
 	[Test]
@@ -206,7 +204,7 @@ public class SvgWriterTests
 				writer.EndElement();
 			});
 
-			Verify(svg == Root + " width=\"" + JsNumber.ToString(value) + "\"/>");
+			svg.Should().Be(Root + " width=\"" + JsNumber.ToString(value) + "\"/>");
 		});
 
 	[Test]
@@ -222,11 +220,11 @@ public class SvgWriterTests
 				bytes[name] = SvgDocuments.WriteBytes(CultureDocument);
 			}
 
-			Verify((bytes["tr-TR"]).SequenceEqual(bytes["de-DE"]));
-			Verify((bytes["tr-TR"]).SequenceEqual(bytes[""]));
+			bytes["tr-TR"].Should().Equal(bytes["de-DE"]);
+			bytes["tr-TR"].Should().Equal(bytes[""]);
 			var svg = Encoding.UTF8.GetString(bytes["tr-TR"]);
-			Verify(svg.StartsWith(Root + " id=\"DIAGRAM-I\" width=\"1234.5\" height=\"0.000001\"><style>#DIAGRAM-I{font-family:", StringComparison.Ordinal));
-			Verify(svg.Contains("<rect x=\"1e+21\" y=\"0.30000000000000004\" rx=\"1.5e-7\" stroke-width=\"-1234567.891\" class=\"IiIı\"/>", StringComparison.Ordinal));
+			svg.Should().StartWith(Root + " id=\"DIAGRAM-I\" width=\"1234.5\" height=\"0.000001\"><style>#DIAGRAM-I{font-family:");
+			svg.Should().Contain("<rect x=\"1e+21\" y=\"0.30000000000000004\" rx=\"1.5e-7\" stroke-width=\"-1234567.891\" class=\"IiIı\"/>");
 		}
 		finally
 		{
@@ -265,9 +263,9 @@ public class SvgWriterTests
 			HundredElements(writer);
 		});
 
-		Verify(writer.IsComplete);
+		writer.IsComplete.Should().BeTrue();
 		var svg = SvgDocuments.Checked(Encoding.UTF8.GetString(buffer.WrittenSpan));
-		Verify(System.Xml.Linq.XDocument.Parse(svg).Root!.DescendantsAndSelf().Count() == 100);
+		System.Xml.Linq.XDocument.Parse(svg).Root!.DescendantsAndSelf().Count().Should().Be(100);
 	}
 
 	private static void HundredElements(SvgWriter writer)
@@ -307,7 +305,7 @@ public class SvgWriterTests
 		writer.StartElement("svg");
 		writer.EndElement();
 
-		Verify(SvgDocuments.Checked(Encoding.UTF8.GetString(buffer.WrittenSpan)) == Root + "/>");
+		SvgDocuments.Checked(Encoding.UTF8.GetString(buffer.WrittenSpan)).Should().Be(Root + "/>");
 	}
 
 	[Test]
@@ -325,8 +323,8 @@ public class SvgWriterTests
 			writer.EndElement();
 		});
 
-		Verify(svg.Contains("<style>#mermaid-7{", StringComparison.Ordinal));
-		Verify(svg.Contains("filter:url(#mermaid-7-drop-shadow)", StringComparison.Ordinal));
+		svg.Should().Contain("<style>#mermaid-7{");
+		svg.Should().Contain("filter:url(#mermaid-7-drop-shadow)");
 	}
 
 	[Test]
