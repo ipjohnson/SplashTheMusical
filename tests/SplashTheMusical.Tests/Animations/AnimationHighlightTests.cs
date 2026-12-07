@@ -74,7 +74,7 @@ public class AnimationHighlightTests
 		var roles = animation.Tracks.Where(t => t.Property == AnimationProperty.Role).ToList();
 		roles.Should().HaveCount(2);
 		roles.TrueForAll(t => t.Keyframes.Single().Value == new AnimationRoleValue(AnimationRole.Info)).Should().BeTrue();
-		roles.Select(t => t.Target).Should().Equal(new[] { "Client", "API1-->DB" });
+		roles.Select(t => t.Target).Should().Equal(["Client", "API1-->DB"]);
 	}
 
 	[Test]
@@ -100,7 +100,8 @@ public class AnimationHighlightTests
 		var moved = ((AnimationDash)dash.Keyframes[^1].Value).Offset - ((AnimationDash)dash.Keyframes[0].Value).Offset;
 		dash.Keyframes[0].At.Should().Be(Seconds(0.5));
 		dash.Keyframes[^1].At.Should().Be(Seconds(3));
-		(moved % 14 == 0 && moved < 0).Should().BeTrue($"{moved}");
+		(moved % 14).Should().Be(0);
+		moved.Should().BeLessThan(0);
 	}
 
 	[Test]
@@ -178,7 +179,7 @@ public class AnimationHighlightTests
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		var ends = animation.Endings.Select(e => e.Animation.Tracks.Single(t => t.Property == AnimationProperty.Scale).Keyframes[^1].At).ToList();
-		ends.Should().Equal(new[] { Seconds(2), Seconds(4) });
+		ends.Should().Equal([Seconds(2), Seconds(4)]);
 	}
 
 	[Test]
@@ -188,8 +189,7 @@ public class AnimationHighlightTests
 
 		var codes = animation.Problems.Select(p => p.Code).ToList();
 		codes.Should().Equal(
-			new[]
-			{
+			[
 				AnimationProblemCode.UnknownTarget,
 				AnimationProblemCode.PropertyNotApplicable,
 				AnimationProblemCode.PropertyNotApplicable,
@@ -197,7 +197,7 @@ public class AnimationHighlightTests
 				AnimationProblemCode.PropertyNotApplicable,
 				AnimationProblemCode.InvalidValue,
 				AnimationProblemCode.InvalidValue,
-			},
+			],
 			$"{string.Join('\n', animation.Problems)}");
 		animation.Problems[2].Message.Should().Contain("biggest");
 		animation.Problems[3].Suggestion.Should().BeNull();
@@ -212,8 +212,7 @@ public class AnimationHighlightTests
 	{
 		var animation = Animate("highlights: API 1", Cluster);
 
-		animation.Problems.Should().HaveCount(1);
-		animation.Problems[0].Code.Should().Be(AnimationProblemCode.InvalidValue);
+		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.InvalidValue);
 	}
 
 	[Test]
@@ -226,13 +225,13 @@ public class AnimationHighlightTests
 			var animation = Mermaid.Default.Parse(source).Animation!;
 			var again = Mermaid.Default.Parse(expanded).Animation!;
 
-			expanded.Should().NotContain("highlights");
+			expanded.Should().NotContain("highlights", expanded);
 			again.Problems.Should().BeEmpty($"{string.Join('\n', again.Problems)}");
 			again.Hold.Should().Be(animation.Hold, expanded);
 			again.Intro.Should().Be(animation.Intro, expanded);
 			again.Duration.Should().Be(animation.Duration, expanded);
 			again.Steps.Should().Equal(animation.Steps, expanded);
-			again.Tracks.Select(Line).Should().Equal(animation.Tracks.Select(Line).ToArray(), expanded);
+			again.Tracks.Select(Line).Should().Equal(animation.Tracks.Select(Line), expanded);
 		}
 	}
 
