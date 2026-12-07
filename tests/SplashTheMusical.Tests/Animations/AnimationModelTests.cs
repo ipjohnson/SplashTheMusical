@@ -331,7 +331,7 @@ public class AnimationModelTests
 	public void AStepDurationSetsTheHoldOfATrackDocument()
 	{
 		var animation = Animate("stepDuration: 0.8s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }]", Flowchart);
-		Verify(() => animation.Hold == Seconds(0.8) && !animation.Loop);
+		Verify(() => animation.Hold == Seconds(0.8) && animation.Loop && animation.Intro == TimeSpan.Zero);
 	}
 
 	[Test]

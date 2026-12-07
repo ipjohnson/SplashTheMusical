@@ -1,5 +1,5 @@
-# Draws STM's attribute output, SvgOutput.Attributes, of the corpus cases tools/flutter-svg-probe/cases.txt names
-# through flutter_svg, which mise run flutter-probe-corpus runs locally, and fails when flutter_svg discards an element,
+# Draws STM's attribute output, SvgOutput.Attributes, of the corpus cases the files of tools/flutter-svg-probe/cases
+# name through flutter_svg, which mise run flutter-probe-corpus runs locally, and fails when flutter_svg discards an element,
 # prints a warning or cannot draw a file. It is weekly rather than on each pull request because it installs the Flutter
 # SDK. tools/flutter-svg-probe/pubspec.yaml pins flutter_svg and the vector_graphics packages, so only the SDK moves.
 # docs/looks-and-svg-writers.md describes the probe and tools/flutter-svg-probe/README.md the check.

@@ -39,7 +39,7 @@ mise run stages            # a file per type in .artifacts/layered-layout/stages
 mise run stage-totals      # the stage scores of .artifacts/layered-layout/stages added up over every type
 mise run screenshots <cases>  # mermaid.js and STM side by side as PNGs of the named corpus cases, written to .artifacts/screenshots
 mise run flutter-probe <svg folder>  # draw SVG files through flutter_svg 2.3.0, fail when it discards an element; needs flutter on PATH
-mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
+mise run flutter-probe-corpus  # draw STM's attribute output of the cases in tools/flutter-svg-probe/cases through flutter_svg; needs flutter on PATH
 mise run raster            # L4: rasterize both SVGs of every corpus case and rewrite corpus/l4/<type>.txt
 mise run stm-attribute-svg # STM's attribute output of every corpus case, written to .artifacts/stm/attribute-svg
 mise run same-picture [cases]  # fail when STM's attribute output of a case draws other than its stylesheet output in Chromium, and the case is not in tools/oracle/same-picture-exceptions.txt
@@ -47,7 +47,7 @@ mise run same-picture-looks    # the same on the diagrams LookSvgsTests draws in
 mise run same-picture-animation [cases]  # fail when Chromium draws an animated diagram of AnimationSvgsTests, paused at a sampled time or a step's end, other than STM's FrameAt or FrameAtStep
 mise run look-sheets       # a sheet per look of STM's own beside mermaid.js, in Chromium and flutter_svg, in .artifacts/look-sheets/sheets; needs flutter on PATH
 mise run same-picture-compact [cases]  # fail when a case's output with the look option CompactOutput draws other than without it, in either output
-mise run flutter-probe-compact # draw the compact attribute output of the cases in tools/flutter-svg-probe/cases.txt through flutter_svg; needs flutter on PATH
+mise run flutter-probe-compact # draw the compact attribute output of the cases in tools/flutter-svg-probe/cases through flutter_svg; needs flutter on PATH
 mise run cascade-fixture   # rewrite tests/SplashTheMusical.Tests/Fixtures/Cascade/computed.txt, Chromium's computed styles of the cascade cases
 mise run marker-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Markers/ends.txt, Chromium's end points and directions of the marker cases
 mise run text-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Text/baselines.txt, Chromium's baselines of the text cases
@@ -183,8 +183,8 @@ render in the stylesheet output, as the `render` and `render-attributes` rows of
 `tests/SplashTheMusical.Tests/Fixtures/Cascade`, `MarkerTests` compares the ends with Chromium's in
 `Fixtures/Markers`, which `mise run marker-fixture` rewrites, `TextBaselineTests` compares the baselines with
 Chromium's in `Fixtures/Text`, which `mise run text-fixture` rewrites, and `mise run same-picture` compares the two
-outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases.txt` names 20 accepted cases of each type STM
-draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
+outputs' rasters of every accepted case. `tools/flutter-svg-probe/cases/<type>.txt` names 20 accepted cases of each
+type STM draws, and `mise run flutter-probe-corpus` draws their attribute output through flutter_svg.
 
 `MermaidOptions.Look` and `RenderOptions.Look` name an `IDiagramLook` of `src/SplashTheMusical/Looks`, one of the
 looks `Mermaid` takes as a constructor argument and `Services` registers from the container, or `MermaidJsLook`, which
@@ -197,7 +197,10 @@ puts under the site config, themes over the `IThemeProvider`'s, classes that joi
 core look gives its own stylesheet through the internal `ILookRules`, because `CssRule` is internal. `LookTests` covers
 them with `tests/SplashTheMusical.Tests/Looks/TestLook.cs`, and `LookSvgsTests` in the conformance project, which
 compiles that file and `LookCases.cs` too, writes flowcharts and the diagrams of `LookCases` in it for
-`mise run same-picture-looks`. `LookOptions.OpaqueEdgeLabels` gives the six graph types' renders an opaque box behind
+`mise run same-picture-looks`. A type adds its look case in `LookCases.<Type>.cs` and its fixed theme colours in
+`TestLook.<Type>.cs`, through the partial hooks of the shared files section of
+[docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md#shared-files), and the conformance project compiles them
+by a wildcard. `LookOptions.OpaqueEdgeLabels` gives the six graph types' renders an opaque box behind
 every edge label through `EdgeLabelBackground.InLook`, and C4's relation texts one through `C4Renderer`, and `LookOptions.SeparateEdgeLabels` moves a label off the
 labels and nodes it overlaps with `FlowchartLabelSeparation.Apply`, after the layout and before the canvas is measured.
 Both are off in `MermaidJsLook` and on in `TestLook`, and `LookOptionsTests` holds them. `LookOptions.CornerRadius`
@@ -251,7 +254,7 @@ is a line of `tools/oracle/same-picture-exceptions.txt` with its cause and its i
 without them and on a listed case that scores 0.99 or more, so a fix removes its line. The `l4` job runs the script
 again on the test look's diagrams, with no exceptions. The weekly
 `.github/workflows/flutter-probe.yml`, which also runs on `workflow_dispatch`, installs the Flutter SDK and draws the
-attribute output of the cases of `tools/flutter-svg-probe/cases.txt` through flutter_svg with
+attribute output of the cases of `tools/flutter-svg-probe/cases` through flutter_svg with
 `tools/flutter-svg-probe/corpus.sh`, and fails on `unhandled element`, a warning or a file it cannot draw.
 `tools/flutter-svg-probe/pubspec.yaml` pins flutter_svg and the `vector_graphics` packages to AgentDriver's versions,
 and dependabot proposes their bumps. The README's "SVG for viewers without CSS" and `site/guide/attribute-output.md`
@@ -287,7 +290,7 @@ row for, such as ZenUML, is held only to `docs/benchmarks/stm.md` by `mise run b
 `BudgetTests` holds the committed files' bytes to these rules. It judges no time, because the files' times come from
 separate processes, and their ratio swings past 1 on rows the paired measurement puts well under it. CI's `budget` job, on every pull request, runs `budget <baseline> --paired --jobs <job>`
 for JIT and AOT on macOS runners: it measures every held row of the committed baseline with `PairedRuns` and needs no
-BenchmarkDotNet run. CI's `benchmarks` job, which runs on main, on the weekly schedule and on a pull request labelled `benchmarks`,
+BenchmarkDotNet run. CI's `benchmarks` job, which runs on the weekly schedule, on `workflow_dispatch` and on a pull request labelled `benchmarks`,
 runs STM and Mermaider on one macOS runner, holds STM's rows to that run's Mermaider rows the same way,
 and uploads the two files as its `benchmarks` artifact. Its `budget --paired`
 judges every held row with `PairedRuns`, not with the two files, because a shared runner can run one
@@ -299,6 +302,10 @@ when the median of the rounds' ratios of STM's time to Mermaider's is over 1. It
 allocates, exactly, and a row that allocates a byte more than Mermaider's fails at once. Its `render-attributes` stage
 times the attribute output against STM's own `render`. `STM_BENCH_PARAMETERS` limits a run to the `case/stage` parameters it lists. The committed
 files come from that artifact, because a local machine runs other work while it measures.
+
+`.github/workflows/main.yml` builds and tests every push to main on Linux with no concurrency group, and the README's
+badge is its badge. GitHub's badge shows a cancelled run as failing, and CI's concurrency group cancels a run of main that
+waits behind another when a newer push arrives.
 
 Nothing compares the binaries' sizes with a committed value, because they grow with each feature. Each runner of CI's
 `build` job writes the sizes of `SplashTheMusical.dll` and its AOT `stm` to the job summary with
@@ -557,8 +564,9 @@ sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` bui
 `SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block
 are unchanged. It gives each element a track names a class `stm-anim-N`, which the renderer puts on a `g` around each
 part it draws, one scoped `@keyframes` rule per element and property, named `<svg id>-stm-anim-<k>`, a dot and a
-highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path, a reduced-motion rule, and the
-JSON of the root's `metadata` element. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
+highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path with `aria-hidden`, a
+reduced-motion rule, a `CssPrintRule` that pauses at the last step's end, and the JSON of the root's `metadata`
+element. `AnimationStylesheet.Description` adds a line per step label to the root's `desc` after the `accDescr`. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
 `offset-distance`, `transform-box`, `transform-origin`, `translate` and `scale` declarations, which neither a theme nor
 the source can give. Each key's percentage is the millionth under its time, so a seek to a step's end lands past it. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
 
@@ -566,7 +574,8 @@ the source can give. Each key's percentage is the millionth under its time, so a
 flowcharts and sequence diagrams to the folder `STM_ANIMATION_SVG_DIR` names, with `FrameAt` at sampled times and
 `FrameAtStep` at each step. `tools/oracle/same-picture-animation.mjs` draws each in Chromium, pauses every animation of
 `svg.getAnimations({ subtree: true })`, seeks STM's to each time and to each step's end of the `metadata` element, with
-and without `prefers-reduced-motion: reduce`, and fails when a frame scores under 0.99 against the still, when the
+and without `prefers-reduced-motion: reduce`, and draws it unsought in the media type `print` against the last step's
+still. It fails when a frame scores under 0.99 against the still, when the
 windows the animation changes score under 0.97, or when the travel dots differ. `mise run same-picture-animation` runs
 both, and CI's `l4` job runs the script with no exceptions file.
 

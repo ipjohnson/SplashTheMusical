@@ -1,6 +1,6 @@
 <img src="artwork/01-poster-classic.png" alt="Splash The Musical: a mermaid holding C# above the New York skyline. An AgentDriver original." width="480" />
 
-[![CI](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/ci.yml)
+[![Main](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/SplashTheMusical)](https://www.nuget.org/packages/SplashTheMusical)
 
 **Mermaid diagrams in .NET, drawn the way mermaid.js draws them, with no browser, no Node and no JavaScript.**
@@ -78,9 +78,9 @@ string svg = Mermaid.Default.RenderSvg(chart);
 
 ## How close it is to mermaid.js
 
-STM draws 31 diagram types, and parses and writes 2 more. Each corpus case is compared at five levels: L0 accepts and
-refuses the same sources, L1 parses the same model, L2 draws the same elements, L3 places them in the same boxes within
-tolerance, and L4 compares the rasters of the two SVGs. These are the rates on the cases mermaid.js or STM accepts.
+STM draws 34 diagram types. Each corpus case is compared at five levels: L0 accepts and refuses the same sources, L1
+parses the same model, L2 draws the same elements, L3 places them in the same boxes within tolerance, and L4 compares
+the rasters of the two SVGs. These are the rates on the cases mermaid.js or STM accepts.
 
 | Type | Cases | L1 model | L2 elements | L3 geometry | L4 raster |
 |---|---:|---:|---:|---:|---:|
@@ -99,7 +99,10 @@ tolerance, and L4 compares the rasters of the two SVGs. These are the rates on t
 | Ishikawa | 26 | 100% | 100% | 92.3% | 100% |
 | Wardley map | 61 | 100% | 100% | 98.4% | 100% |
 | Cynefin | 39 | 100% | 100% | 100% | 100% |
+| event modeling | 47 | 100% | 100% | 100% | 100% |
+| railroad | 123 | 100% | 100% | 100% | 100% |
 | tree view | 87 | 100% | 100% | 94.3% | 94.3% |
+| git | 226 | 100% | 100% | 83.6% | 93.4% |
 | venn | 45 | 100% | 100% | 97.8% | 93.3% |
 | agentflow | 195 | 100% | 100% | 92.8% | 92.8% |
 | kanban | 47 | 100% | 100% | 100% | 87.2% |
@@ -122,10 +125,7 @@ them out with its own layered engine, which reproduces ELK's layouts under
 laid out with a port of mermaid.js's swimlane layout, which leaves out most of its edge router. Mindmap and architecture
 are laid out with ports of cytoscape's force-directed layouts, so L4 reports their scores and does not judge them.
 
-Event modeling and railroad diagrams parse and write as mermaid.js reads them, at 100% and 68.1% L1. STM does not draw
-them yet, so `RenderSvg` throws `NotSupportedException` for them. git diagrams are in the corpus and not yet supported.
-The
-[parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
+The [parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
 row, and `mise run parity` writes them to `.artifacts/parity`.
 
 ## The `stm` command
@@ -205,7 +205,7 @@ as [Labels in your own font](#labels-in-your-own-font) shows.
 
 CI rasterizes both outputs of every accepted corpus case in Chromium and fails a pull request when an attribute output
 scores under 0.99 against its stylesheet output, shadows and animation aside. The cases that cannot reach it are listed
-with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 587
+with their issue in `tools/oracle/same-picture-exceptions.txt`. A weekly workflow draws the attribute output of 627
 corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 
 ### Animation for viewers without CSS

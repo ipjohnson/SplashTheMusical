@@ -69,7 +69,7 @@ public class CrashFuzzerTests
 		var folders = FuzzTypes.Folders(corpus);
 
 		// FuzzTypes.Folders finds a new type's folder by itself, so the check only holds that no type fuzzed here drops out.
-		string[] fuzzed = ["architecture", "block", "c4", "class", "er", "flowchart", "gantt", "info", "mindmap", "packet", "pie", "quadrant-chart", "radar", "requirement", "sankey", "sequence", "state", "swimlanes", "treemap", "venn", "xychart", "zenuml"];
+		string[] fuzzed = ["architecture", "block", "c4", "class", "er", "flowchart", "gantt", "git", "info", "mindmap", "packet", "pie", "quadrant-chart", "radar", "requirement", "sankey", "sequence", "state", "swimlanes", "treemap", "venn", "xychart", "zenuml"];
 		Verify(() => fuzzed.All(folders.Contains), $"{string.Join(",", folders)}");
 		foreach (var folder in folders)
 		{

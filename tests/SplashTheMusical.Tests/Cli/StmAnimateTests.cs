@@ -46,7 +46,11 @@ public class StmAnimateTests
 		stderr.Should().BeEmpty();
 		var resolved = JsonNode.Parse(stdout)!;
 		JsonNode.DeepEquals(resolved["steps"], JsonNode.Parse(File.ReadAllText(Fixture(name + ".steps.json")))).Should().BeTrue(stdout);
-		resolved["duration"]!.GetValue<double>().Should().Be(6);
+		var manifest = JsonNode.Parse(File.ReadAllText(Fixture(name + ".manifest.json")))!;
+		foreach (var member in new[] { "duration", "loop", "hold", "intro" })
+		{
+			JsonNode.DeepEquals(resolved[member], manifest[member]).Should().BeTrue(member);
+		}
 	}
 
 	[Test]
@@ -71,6 +75,17 @@ public class StmAnimateTests
 	}
 
 	[Test]
+	public void ResolvePrintsTheElementsAReplyRunsBackwards()
+	{
+		var (code, stdout, _) = Run("---\nanimation:\n  steps:\n    - travel: B -> A\n---\nflowchart LR\n  A e1@--> B\n", "animate", "--resolve");
+
+		code.Should().Be(0);
+		var track = JsonNode.Parse(stdout)!["tracks"]![0]!;
+		track["target"]!.GetValue<string>().Should().Be("B-->A");
+		JsonNode.DeepEquals(track["reversed"], JsonNode.Parse("[\"e1\"]")).Should().BeTrue(stdout);
+	}
+
+	[Test]
 	public void ResolveFailsWithoutAnAnimationBlock()
 	{
 		Run("flowchart LR\n  A --> B", "animate", "--resolve").Should().Be((1, "", "stm: <stdin> has no animation block\n"));
@@ -90,8 +105,8 @@ public class StmAnimateTests
 			code.Should().Be(1);
 			stderr.Should().BeEmpty();
 			stdout.Should().Be(
-				$"{path}:4:19: error STM-A001: 'Clinet' names no node, subgraph or edge of the flowchart: write an id the source gives, class:<name>, nodes, edges or A-->B (did you mean 'Client'?)\n"
-				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, label and duration\n");
+				$"{path}:4:19: error STM-A001: 'Clinet' names no node, subgraph or edge of the flowchart: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. Its nodes are Client, API and DB (did you mean 'Client'?)\n"
+				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, label and duration\n");
 		}
 		finally
 		{
@@ -120,7 +135,7 @@ public class StmAnimateTests
 		problems.Count.Should().Be(2);
 		JsonNode.DeepEquals(problems[0], JsonNode.Parse("""
 			{ "code": "UnknownTarget", "codeName": "STM-A001", "severity": "error",
-			  "message": "'Clinet' names no node, subgraph or edge of the flowchart: write an id the source gives, class:<name>, nodes, edges or A-->B",
+			  "message": "'Clinet' names no node, subgraph or edge of the flowchart: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. Its nodes are Client, API and DB",
 			  "line": 4, "column": 19, "length": 6, "path": "steps[0].show[1]", "suggestion": "Client" }
 			""")).Should().BeTrue(stdout);
 	}

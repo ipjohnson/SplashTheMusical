@@ -11,12 +11,16 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash or travel";
+	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count or meter";
+	private const string RoleForms = "write ok, fail, warn or info";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "duration", "steps", "tracks", "marks"];
-	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks"];
+	private static readonly string[] PropertyNames = ["opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter"];
+	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
+	private static readonly string[] BadgeKeys = ["text", "as"];
+	private static readonly string[] CountKeys = ["value", "unit", "as"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
 	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
 	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight"];
@@ -37,10 +41,15 @@ internal sealed partial class AnimationReader
 	private readonly List<MarkDraft> _marks = [];
 	private readonly Dictionary<string, TrackDraft> _ids = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<TrackDraft>> _byTarget = new(StringComparer.Ordinal);
-	private bool _loop;
+	private bool _loop = true;
 	private TimeSpan? _duration;
 	private TimeSpan? _stepDuration;
 	private TimeSpan? _hold;
+	private TimeSpan? _intro;
+	private Node? _introNode;
+
+	/// <summary>The end of the leading steps of a basic form that play once, which <see cref="Build"/> uses when the block gives no <c>intro</c>.</summary>
+	private TimeSpan _expandedIntro;
 
 	private AnimationReader(YamlSpans? spans, AnimationScope scope, Func<string?, AnimationOrder>? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
@@ -145,6 +154,10 @@ internal sealed partial class AnimationReader
 				case "hold":
 					_hold = ReadDuration(node);
 					break;
+				case "intro":
+					_intro = ReadDuration(node);
+					_introNode = _intro is null ? null : node;
+					break;
 				case "tracks":
 					if (node.Value.Kind == MermaidValueKind.Sequence)
 					{
@@ -246,6 +259,8 @@ internal sealed partial class AnimationReader
 				_checkpoint.Check();
 				ReadMark(mark);
 			}
+
+			_expandedIntro = expansion.Intro;
 		}
 
 		TrimOverlaps();
@@ -522,7 +537,8 @@ internal sealed partial class AnimationReader
 	private void ResolveTarget(TrackDraft draft)
 	{
 		var found = new List<ScopeElement>();
-		var message = _scope.Resolve(draft.Target!, found, out var suggestion);
+		var replies = new List<ScopeElement>();
+		var message = _scope.Resolve(draft.Target!, found, out var suggestion, replies);
 		if (message is not null)
 		{
 			Report(AnimationProblemCode.UnknownTarget, draft.TargetNode, message, suggestion);
@@ -535,6 +551,10 @@ internal sealed partial class AnimationReader
 			if (Takes(element.Element.Kind, draft.Property))
 			{
 				draft.Elements.Add(element.Element);
+				if (draft.Property == AnimationProperty.Travel && replies.Contains(element))
+				{
+					draft.Reversed.Add(element.Element);
+				}
 			}
 		}
 
@@ -553,6 +573,8 @@ internal sealed partial class AnimationReader
 	{
 		AnimationProperty.Fill => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant,
 		AnimationProperty.Dash or AnimationProperty.Travel => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
+		AnimationProperty.Role => kind is not AnimationElementKind.Group,
+		AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => kind is AnimationElementKind.Node or AnimationElementKind.Participant,
 		_ => true,
 	};
 
@@ -567,9 +589,13 @@ internal sealed partial class AnimationReader
 			AnimationElementKind.Participant => $"participant '{element.Element.Id}'",
 			_ => $"message '{element.Element.Id}'",
 		};
-		var hint = property == AnimationProperty.Fill
-			? "fill colours nodes: write stroke for the colour of an edge"
-			: $"{name} runs along edges and messages: target an edge, such as A-->B";
+		var hint = property switch
+		{
+			AnimationProperty.Fill => "fill colours nodes: write stroke for the colour of an edge",
+			AnimationProperty.Role => $"{name} marks nodes, participants, edges and messages: target one of those",
+			AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => $"{name} is drawn on a node or a participant: target one of those",
+			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
+		};
 		return $"{name} does not apply to {what}: {hint}";
 	}
 
@@ -732,9 +758,200 @@ internal sealed partial class AnimationReader
 			case AnimationProperty.Fill:
 			case AnimationProperty.Stroke:
 				return ReadColor(node) is { } color ? new AnimationColor(color) : null;
+			case AnimationProperty.Role:
+				if (IsNone(value))
+				{
+					return AnimationNone.Instance;
+				}
+
+				return ReadRole(node, "role") is { } role ? new AnimationRoleValue(role) : null;
+			case AnimationProperty.Badge:
+				return ReadBadge(node);
+			case AnimationProperty.Count:
+				return ReadCount(node);
+			case AnimationProperty.Meter:
+				return ReadMeter(node);
 			default:
 				return ReadDash(node);
 		}
+	}
+
+	/// <summary>The most slots a meter has.</summary>
+	internal const int MaxMeterSlots = 64;
+
+	/// <summary>The largest count, past which a number is no longer written in full.</summary>
+	internal const double MaxCount = 1e15;
+
+	private static bool IsNone(MermaidValue value) => value.Kind == MermaidValueKind.String && value.String == "none";
+
+	/// <param name="what">What the role is of, such as <c>role</c> or <c>the badge's as</c>.</param>
+	private AnimationRole? ReadRole(Node node, string what)
+	{
+		if (Scalar(node.Value) is { } text && Array.IndexOf(RoleNames, text) is var index and >= 0)
+		{
+			return (AnimationRole)index;
+		}
+
+		Report(
+			AnimationProblemCode.InvalidValue,
+			node,
+			$"{Describe(node.Value)} is not a role of {what}: {RoleForms}",
+			Scalar(node.Value) is { } written ? Suggestions.Closest(written, RoleNames) : null);
+		return null;
+	}
+
+	private AnimationValue? ReadBadge(Node node)
+	{
+		const string Form = "write a short text, { text: timeout, as: fail } with as ok, fail, warn or info, or none";
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (Scalar(value) is { Length: > 0 } plain)
+		{
+			return new AnimationBadge(plain, null);
+		}
+
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a badge: {Form}");
+			return null;
+		}
+
+		string? text = null;
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			switch (key)
+			{
+				case "text":
+					if (Scalar(child.Value) is not { Length: > 0 } written)
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a badge's text: write a short text, such as timeout");
+						return null;
+					}
+
+					text = written;
+					break;
+				case "as":
+					if (ReadRole(child, "the badge") is not { } read)
+					{
+						return null;
+					}
+
+					role = read;
+					break;
+				default:
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a badge: {Form}", Suggestions.Closest(key, BadgeKeys), onKey: true);
+					return null;
+			}
+		}
+
+		if (text is null)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"the badge has no text: {Form}");
+			return null;
+		}
+
+		return new AnimationBadge(text, role);
+	}
+
+	private AnimationValue? ReadCount(Node node)
+	{
+		const string Form = "write a number, { value: 1200, unit: ms, as: warn } with as ok, fail, warn or info, or none";
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (value.Kind == MermaidValueKind.Number)
+		{
+			return CountNumber(node) is { } plain ? new AnimationCount(plain, "", null) : null;
+		}
+
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a count: {Form}");
+			return null;
+		}
+
+		double? number = null;
+		var unit = "";
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			switch (key)
+			{
+				case "value":
+					if (CountNumber(child) is not { } read)
+					{
+						return null;
+					}
+
+					number = read;
+					break;
+				case "unit":
+					if (Scalar(child.Value) is not { } written)
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a unit: write the text after the number, such as ms");
+						return null;
+					}
+
+					unit = written;
+					break;
+				case "as":
+					if (ReadRole(child, "the count") is not { } readRole)
+					{
+						return null;
+					}
+
+					role = readRole;
+					break;
+				default:
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a count: {Form}", Suggestions.Closest(key, CountKeys), onKey: true);
+					return null;
+			}
+		}
+
+		if (number is null)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"the count has no value: {Form}");
+			return null;
+		}
+
+		return new AnimationCount(number.Value, unit, role);
+	}
+
+	private double? CountNumber(Node node)
+	{
+		if (Number(node.Value) is { } number && Math.Abs(number) <= MaxCount)
+		{
+			return number;
+		}
+
+		Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a count: write a number between -1e15 and 1e15, such as 1200");
+		return null;
+	}
+
+	private AnimationValue? ReadMeter(Node node)
+	{
+		var form = $"write the filled slots and the slots, such as 6/8, with 1 to {MaxMeterSlots} slots, or none";
+		var value = node.Value;
+		if (IsNone(value))
+		{
+			return AnimationNone.Instance;
+		}
+
+		if (Scalar(value) is { } text && AnimationGrammar.TryMeter(text, out var filled, out var slots) && slots is >= 1 and <= MaxMeterSlots && filled <= slots)
+		{
+			return new AnimationMeter(filled, slots);
+		}
+
+		Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a meter: {form}");
+		return null;
 	}
 
 	private string? ReadColor(Node node)
@@ -1391,22 +1608,21 @@ internal sealed partial class AnimationReader
 		_marks.Add(new MarkDraft(absolute, label, from, to));
 	}
 
-	/// <summary>The source id of a mark's <c>from</c> or <c>to</c>, or <c>null</c> when it names no node.</summary>
+	/// <summary>The source id of the node a mark's <c>from</c> or <c>to</c> names, or <c>null</c> when it names none.</summary>
 	private string? ReadEnd(Node node)
 	{
-		var id = Scalar(node.Value);
-		if (id is not null && _scope.Find(id) is { Element.Kind: AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant })
+		if (Scalar(node.Value) is not { Length: > 0 } name)
 		{
-			return id;
+			Report(AnimationProblemCode.UnknownTarget, node, $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id or the label of a node or participant at an end of the step's edge");
+			return null;
 		}
 
-		var ids = _scope.Elements
-			.Where(e => e.SourceId is not null && e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant)
-			.Select(e => e.SourceId!);
-		var message = _scope.Animated
-			? $"{Describe(node.Value)} names no node of the {_scope.TypeName}: write the id of a node or participant at an end of the step's edge"
-			: $"the {_scope.TypeName} diagram has no animation targets yet";
-		Report(AnimationProblemCode.UnknownTarget, node, message, id is null ? null : Suggestions.Closest(id, ids));
+		if (_scope.End(name, out var message, out var suggestion) is { } end)
+		{
+			return end.SourceId;
+		}
+
+		Report(AnimationProblemCode.UnknownTarget, node, message!, suggestion);
 		return null;
 	}
 
@@ -1542,10 +1758,45 @@ internal sealed partial class AnimationReader
 			Duration = duration,
 			Loop = _loop,
 			Hold = Hold,
+			Intro = Intro(steps),
 			Tracks = tracks,
 			Steps = steps,
 			Problems = [.. _problems.OrderBy(p => p.Line).ThenBy(p => p.Column)],
 		};
+	}
+
+	/// <summary>
+	/// The block's <c>intro</c>, or the expansion's when it gives none. An <c>intro</c> that is not the end of a step
+	/// before the last is reported and dropped.
+	/// </summary>
+	private TimeSpan Intro(List<AnimationStep> steps)
+	{
+		var intro = _intro ?? _expandedIntro;
+		if (intro <= TimeSpan.Zero)
+		{
+			return TimeSpan.Zero;
+		}
+
+		for (var i = 0; i + 1 < steps.Count; i++)
+		{
+			if (steps[i].End == intro)
+			{
+				return intro;
+			}
+		}
+
+		if (_introNode is { } node)
+		{
+			var ends = string.Join(", ", steps.Take(steps.Count - 1).Select(s => AnimationGrammar.Seconds(s.End)));
+			Report(
+				AnimationProblemCode.InvalidValue,
+				node,
+				ends.Length == 0
+					? "the animation has one step, so it has no intro: remove intro"
+					: $"intro is {AnimationGrammar.Seconds(intro)}, which is not the end of a step before the last: write one of {ends}, or 0s for no intro");
+		}
+
+		return TimeSpan.Zero;
 	}
 
 	private static AnimationTrack ToTrack(TrackDraft draft) => new()
@@ -1553,6 +1804,7 @@ internal sealed partial class AnimationReader
 		Id = draft.Id,
 		Target = draft.Target!,
 		Elements = [.. draft.Elements],
+		Reversed = [.. draft.Reversed],
 		Property = draft.Property,
 		Keyframes = [.. draft.Keys.Select(k => new AnimationKeyframe(k.Time, k.Value, k.Ease))],
 		Travel = draft.Travel is { } travel
@@ -1580,6 +1832,10 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Dash => "{ pattern: [9, 5] }",
 		AnimationProperty.Scale => "1.2",
 		AnimationProperty.StrokeWidth => "2",
+		AnimationProperty.Role => "fail",
+		AnimationProperty.Badge => "{ text: timeout, as: fail }",
+		AnimationProperty.Count => "{ value: 1200, unit: ms }",
+		AnimationProperty.Meter => "6/8",
 		_ => "1",
 	};
 
@@ -1664,6 +1920,9 @@ internal sealed partial class AnimationReader
 		public Node? PropertyNode { get; set; }
 
 		public List<AnimationElement> Elements { get; } = [];
+
+		/// <summary>The elements a travel runs backwards, as a reply.</summary>
+		public List<AnimationElement> Reversed { get; } = [];
 
 		public List<KeyDraft> Keys { get; } = [];
 

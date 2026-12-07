@@ -30,10 +30,12 @@ attribute. `SvgValues.AttributeOutputAttributes` holds the attribute output to t
 
 ## The corpus cases
 
-`cases.txt` names 20 accepted corpus cases of each type STM draws, the first by name, and all 7 of `info`.
-`mise run flutter-probe-corpus` writes STM's attribute output of every corpus case, copies the listed ones to
-`.artifacts/flutter-probe/corpus/svg` as `<type>__<case>.svg`, and draws them with `check.sh`. `corpus.sh --write-list
-<attribute-svg-folder> corpus` rewrites the list. `.github/workflows/flutter-probe.yml` runs `corpus.sh` weekly and on
+`cases/<type>.txt` names 20 accepted corpus cases of the type, the first by name, one `<type>/<case>` per line, and
+`cases/info.txt` all 7 of `info`. There is a file for each type STM draws, so a type's pull request adds only its own.
+`mise run flutter-probe-corpus` writes STM's attribute output of every corpus case, copies the cases of every file of
+`cases` to `.artifacts/flutter-probe/corpus/svg` as `<type>__<case>.svg`, and draws them with `check.sh`.
+`corpus.sh --write-list <attribute-svg-folder> corpus <type>...` rewrites the files of the types named, and without a
+type it removes every file and writes one for each type of the attribute-svg folder. `.github/workflows/flutter-probe.yml` runs `corpus.sh` weekly and on
 `workflow_dispatch`, on the Flutter SDK's stable channel, and uploads the PNGs and the log as its `flutter-probe`
 artifact.
 

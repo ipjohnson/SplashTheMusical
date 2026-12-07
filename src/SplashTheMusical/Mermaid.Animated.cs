@@ -36,7 +36,9 @@ public sealed partial class Mermaid
 	private AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var animation = (options?.Animation ?? _options.Animation).Enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
+		var model = (options?.Animation ?? _options.Animation).Enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
+		var states = model is not null && AnimationStates.HasStates(model) && ModuleFor(document) is IAnimatedRenderer ? AnimationStates.Lower(model) : null;
+		var animation = states?.Lowered ?? model;
 		var elements = new List<AnimationElement>();
 		var painted = new List<bool>();
 		var scaled = new List<bool>();
@@ -61,19 +63,19 @@ public sealed partial class Mermaid
 
 		var scratch = _bufferPool.Rent();
 		var recording = new LayerRecording(elements, [.. painted], [.. scaled], scratch.Output);
-		Render(document, scratch.Output, options, limits, checkpoint, scratch, recording);
+		Render(document, scratch.Output, options, limits, checkpoint, scratch, recording, states);
 		var bytes = scratch.Output.WrittenSpan.ToArray();
 		_bufferPool.Return(scratch);
 		var still = Encoding.UTF8.GetString(bytes);
 		long total = still.Length;
 		ResourceGuard.OutputLength(total, limits);
-		if (animation is null)
+		if (animation is null || model is null)
 		{
 			return new AnimatedSvg(still, limits);
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, recording, animation, ScopeOf(ModuleFor(document), document), checkpoint);
+		var layered = new LayeredDocument(bytes, recording, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, model, states);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);

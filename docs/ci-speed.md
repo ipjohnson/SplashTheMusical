@@ -20,7 +20,7 @@ The numbers come from the jobs of 12 `ci.yml` runs between 2026-11-28 and 2026-1
 | `crash-fuzz` | Linux | 2.5 min | 3 min | 0 | 0 |
 | `layered-budget` | Linux | 2 min | 2.4 min | 0 | 0 |
 | `packages` | Linux | 1.6 min | 1.7 min | 0 | 0 |
-| `benchmarks` (main only) | macOS | 54 min | 54 min | 23 min | 23 min |
+| `benchmarks` (schedule, dispatch and label) | macOS | 54 min | 54 min | 23 min | 23 min |
 
 The `l4` job is the critical path of every pull request. Its steps, from run 46455843018, the first with the
 same-picture step of #331:
@@ -171,9 +171,10 @@ about 10 minutes for it on CI.
 
 ## Not covered
 
-The `benchmarks` job takes 54 minutes of a macOS runner on each push to main. #319 already limited it to main, the
-weekly schedule and labelled pull requests. Running it only on the schedule, or after a burst of merges settles, would
-free a macOS runner for pull requests.
+The `benchmarks` job took 80 to 90 minutes of a macOS runner on each push to main in December 2026. On 6 December the
+`l4` job of main's run waited more than two and a half hours for a macOS runner behind the pull requests' jobs, and
+main's later pushes were cancelled while they waited. It now runs only on the weekly schedule, on `workflow_dispatch`
+and on a pull request with the `benchmarks` label. The `budget` job holds every pull request's rows meanwhile.
 
 `fuzz-differential.yml` takes 50 to 90 minutes of a macOS runner each night. It runs at 03:43 UTC and does not compete
 with daytime pull requests today.

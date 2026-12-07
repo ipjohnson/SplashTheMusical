@@ -3,8 +3,10 @@
   "svg": "base.svg",
   "viewBox": [0, -49.294921875, 1026.96875, 150.44362075975835],
   "duration": 6,
-  "loop": false,
+  "autoplay": true,
+  "loop": true,
   "hold": 0.8,
+  "intro": 0.8,
   "steps": [
     { "begin": 0, "end": 0.8, "label": "Browser", "from": null, "to": null },
     { "begin": 0.8, "end": 1.6, "label": "The browser posts the login form", "from": "Client", "to": "API" },

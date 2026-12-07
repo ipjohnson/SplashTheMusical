@@ -63,6 +63,18 @@ public sealed class RailroadBuilder
 	public static RailroadRepetition OneOrMore(RailroadExpression element) =>
 		new() { Element = element ?? throw new ArgumentNullException(nameof(element)), Min = 1 };
 
+	/// <summary>ABNF's <c>min*max element</c>, with <c>null</c> for no upper bound.</summary>
+	public static RailroadRepetition Repeat(RailroadExpression element, int min, int? max) =>
+		new() { Element = element ?? throw new ArgumentNullException(nameof(element)), Min = min, Max = max };
+
+	/// <summary>PEG's <c>&amp;element</c>.</summary>
+	public static RailroadLookahead And(RailroadExpression element) =>
+		new() { Element = element ?? throw new ArgumentNullException(nameof(element)) };
+
+	/// <summary>PEG's <c>!element</c>.</summary>
+	public static RailroadLookahead Not(RailroadExpression element) =>
+		new() { Element = element ?? throw new ArgumentNullException(nameof(element)), Negative = true };
+
 	/// <summary>EBNF's <c>element - except</c>.</summary>
 	public static RailroadExclusion Except(RailroadExpression element, RailroadExpression except) =>
 		new()

@@ -116,7 +116,7 @@ internal sealed partial class LayeredDocument
 				if (showsDot || showsHighlight)
 				{
 					var progress = Ease(travel.Ease, (time - begin).Ticks / (double)travel.Duration.Ticks);
-					state.Marks.Add((travel, showsDot, showsHighlight, progress));
+					state.Marks.Add((travel, showsDot, showsHighlight, progress, track.Reversed.Any(e => e.Id == layer.Id)));
 				}
 			}
 		}
@@ -366,25 +366,41 @@ internal sealed partial class LayeredDocument
 			output.Append("<g transform=\"").Append(Escape(own)).Append("\">");
 		}
 
-		foreach (var (travel, dot, highlight, progress) in state.Marks)
+		foreach (var (travel, dot, highlight, progress, reverse) in state.Marks)
 		{
 			if (highlight && travel.Highlight is { } h)
 			{
-				output.Append("<path d=\"").Append(Escape(geometry.Outline)).Append("\" fill=\"none\" stroke=\"").Append(color[..7])
+				// The stylesheet output draws the highlight up to the dot until the travel ends, from the path's end on a
+				// reverse travel. A dash array that starts with a gap would start with an empty dash, which a round cap
+				// draws as a dot, so a reverse highlight draws the path backwards.
+				var total = sampler.TotalLength;
+				var outline = geometry.Outline;
+				var dashes = progress < 1 ? $"{Number(progress * total)},{Number(total)}" : null;
+				if (reverse && dashes is not null)
+				{
+					if (PathData.Reverse(outline) is { } backwards)
+					{
+						outline = backwards;
+					}
+					else
+					{
+						dashes = AttributeStyles.FoldDashes([progress * total, total], -(1 - progress) * total);
+					}
+				}
+
+				output.Append("<path d=\"").Append(Escape(outline)).Append("\" fill=\"none\" stroke=\"").Append(color[..7])
 					.Append("\" stroke-width=\"").Append(Number(h.Width)).Append("\" stroke-opacity=\"").Append(Number(h.Opacity * Alpha(color)))
 					.Append("\" stroke-linecap=\"round\"");
-
-				// The stylesheet output draws the highlight up to the dot until the travel ends.
-				if (progress < 1)
+				if (dashes is not null)
 				{
-					var total = sampler.TotalLength;
-					output.Append(" stroke-dasharray=\"").Append(Number(progress * total)).Append(',').Append(Number(total)).Append('"');
+					output.Append(" stroke-dasharray=\"").Append(dashes).Append('"');
 				}
 
 				output.Append("/>");
 			}
 
-			if (dot && travel.Dot is { } d && sampler.PointAtLength(progress * sampler.TotalLength) is { } point)
+			var along = reverse ? 1 - progress : progress;
+			if (dot && travel.Dot is { } d && sampler.PointAtLength(along * sampler.TotalLength) is { } point)
 			{
 				var fill = d.Fill ?? color;
 				output.Append("<circle cx=\"").Append(Number(point.X)).Append("\" cy=\"").Append(Number(point.Y)).Append("\" r=\"").Append(Number(d.Radius))
@@ -485,7 +501,7 @@ internal sealed partial class LayeredDocument
 
 		public List<(string Name, string Value)> Paint { get; } = [];
 
-		public List<(AnimationTravel Travel, bool Dot, bool Highlight, double Progress)> Marks { get; } = [];
+		public List<(AnimationTravel Travel, bool Dot, bool Highlight, double Progress, bool Reverse)> Marks { get; } = [];
 
 		public bool Wraps => Opacity < 1 || Translate != default || Scale != 1;
 

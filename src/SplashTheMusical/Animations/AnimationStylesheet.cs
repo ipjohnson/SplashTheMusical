@@ -48,8 +48,11 @@ internal sealed record AnimationTravelMark(
 /// <summary>
 /// The animation of a diagram in the stylesheet output, as docs/animation.md designs it: a class for each element an
 /// animation names, one scoped <c>@keyframes</c> rule per animated element and property, each one cycle long with its
-/// start folded into its keyframes, and the <c>metadata</c> element's JSON. Without autoplay every animation is paused
-/// with a delay of minus the cycle, so the browser draws the final state.
+/// start folded into its keyframes, and the <c>metadata</c> element's JSON. With autoplay every animation plays the
+/// cycle once on load, and a host repeats it as the metadata's <c>loop</c>, <c>hold</c> and <c>intro</c> say. Without
+/// autoplay, and with reduced motion, every animation is paused with a delay of minus the cycle, so the browser draws
+/// the final state. In print every animation is paused with a delay of minus the last step's end, so a printed page
+/// shows the frame <c>FrameAtStep</c> gives for the last step.
 /// </summary>
 internal sealed class AnimationStylesheet
 {
@@ -71,22 +74,54 @@ internal sealed class AnimationStylesheet
 	private readonly Dictionary<string, (string Body, string? Fade)> _classes = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<AnimationTravelMark>> _travels = new(StringComparer.Ordinal);
 	private readonly List<CssRule> _rules = [];
+
+	// What the reduced-motion and print rules pause: every animated group, dot and highlight, and the shapes a paint
+	// track animates inside a group.
+	private readonly List<CssSelector> _paused = [CssSelector.Parse("." + AnimatedClass)];
 	private readonly string _svgId;
 	private readonly double _duration;
+	private readonly IReadOnlyList<AnimationStep> _steps;
 	private int _keyframes;
 
-	private AnimationStylesheet(string svgId, double duration, string metadata)
+	private AnimationStylesheet(string svgId, double duration, string metadata, IReadOnlyList<AnimationStep> steps)
 	{
 		_svgId = svgId;
 		_duration = duration;
 		Metadata = metadata;
+		_steps = steps;
 	}
 
-	/// <summary>The rules of the animation: the keyframes, the element rules and the reduced-motion rule.</summary>
+	/// <summary>The rules of the animation: the keyframes, the element rules, the reduced-motion rule and the print rule.</summary>
 	public IReadOnlyList<CssRule> Rules => _rules;
 
-	/// <summary>The JSON text of the <c>metadata</c> element: the manifest's version, duration, loop, hold, steps and names.</summary>
+	/// <summary>The JSON text of the <c>metadata</c> element: the manifest's version, duration, autoplay, loop, hold, intro, steps and names.</summary>
 	public string Metadata { get; }
+
+	/// <summary>
+	/// The text of the root's <c>desc</c>: <paramref name="accessibilityDescription"/>, the document's <c>accDescr</c>,
+	/// then a line per step with its number and label, in step order, so a screen reader hears the steps once. A step
+	/// whose label is blank has no line.
+	/// </summary>
+	public string Description(string? accessibilityDescription)
+	{
+		var text = new StringBuilder(accessibilityDescription);
+		for (var i = 0; i < _steps.Count; i++)
+		{
+			if (string.IsNullOrWhiteSpace(_steps[i].Label))
+			{
+				continue;
+			}
+
+			if (text.Length > 0)
+			{
+				text.Append('\n');
+			}
+
+			text.Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append(". ").Append(_steps[i].Label);
+		}
+
+		return text.ToString();
+	}
 
 	/// <summary>The classes of the group around the part of the element with the id, or <c>null</c> when nothing animates it.</summary>
 	public string? ClassOf(string elementId, AnimationPart part = AnimationPart.Body) =>
@@ -174,12 +209,14 @@ internal sealed class AnimationStylesheet
 	/// gives what the renderer draws of each element.
 	/// </summary>
 	/// <param name="autoplay">Whether the animations play on load, as <see cref="AnimationOptions.Autoplay"/> asks.</param>
+	/// <param name="states">The lowering of the state tracks <paramref name="animation"/> holds, whose overlays get classes after the scope's elements.</param>
 	public static AnimationStylesheet? Build(
 		DiagramAnimation animation,
 		AnimationScope scope,
 		Func<AnimationElement, AnimationTarget> targets,
 		string svgId,
-		bool autoplay)
+		bool autoplay,
+		AnimationStates? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(scope);
@@ -190,18 +227,19 @@ internal sealed class AnimationStylesheet
 			return null;
 		}
 
-		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope));
-		sheet.AddElements(animation, scope, targets, autoplay);
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states), animation.Steps);
+		sheet.AddElements(animation, scope, targets, autoplay, states);
 		return sheet;
 	}
 
-	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay)
+	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay, AnimationStates? states)
 	{
-		var timing = Timing(autoplay, animation.Loop);
+		var timing = Timing(autoplay);
 		var index = 0;
-		foreach (var scoped in scope.Elements)
+		var elements = scope.Elements.Select(e => e.Element)
+			.Concat((states?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)));
+		foreach (var element in elements)
 		{
-			var element = scoped.Element;
 			var tracks = animation.Tracks.Where(t => t.Elements.Contains(element)).ToList();
 			if (tracks.Count == 0)
 			{
@@ -243,7 +281,7 @@ internal sealed class AnimationStylesheet
 			var travels = 0;
 			foreach (var track in tracks.Where(t => t.Property == AnimationProperty.Travel))
 			{
-				AddTravel(element.Id, cls, travels++, track.Travel!, target, timing);
+				AddTravel(element.Id, cls, travels++, track.Travel!, track.Reversed.Contains(element), target, timing);
 			}
 
 			var transforms = tracks.Exists(t => t.Property is AnimationProperty.Translate or AnimationProperty.Scale);
@@ -251,17 +289,33 @@ internal sealed class AnimationStylesheet
 				? [CssDeclaration.Animated("transform-box", "fill-box"), CssDeclaration.Animated("transform-origin", "50% 50%")]
 				: []);
 			AddRule([CssSelector.Parse("." + cls + "-fade")], fade, timing, []);
-			AddRule(PaintSelectors(cls, element.Kind), paint, timing, []);
+			if (paint.Count > 0)
+			{
+				var selectors = PaintSelectors(cls, element.Kind);
+				AddRule(selectors, paint, timing, []);
+				_paused.AddRange(selectors);
+			}
+
 			_classes[element.Id] = (AnimatedClass + " " + cls, fade.Count > 0 ? AnimatedClass + " " + cls + "-fade" : null);
 		}
 
+		// Paused at minus the cycle, an animation that autoplay started at 0 shows the final state too. A printed page
+		// shows the frame at the last step's end.
 		if (_classes.Count > 0)
 		{
-			_rules.Add(new CssReducedMotionRule(
-				new CssStyleRule(CssSelector.Parse("." + AnimatedClass), CssDeclaration.Animated("animation-play-state", "paused", important: true)),
-				new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none"))));
+			_rules.Add(new CssReducedMotionRule(Paused(Delay())));
+			_rules.Add(new CssPrintRule(Paused("-" + Number(Seconds(animation.Steps[^1].End)) + "s")));
 		}
 	}
+
+	private CssStyleRule[] Paused(string delay) =>
+	[
+		new CssStyleRule(
+			[.. _paused],
+			CssDeclaration.Animated("animation-delay", delay, important: true),
+			CssDeclaration.Animated("animation-play-state", "paused", important: true)),
+		new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none")),
+	];
 
 	// The shapes a paint property reaches inside an element's group, as each renderer draws them.
 	private static CssSelector[] PaintSelectors(string cls, AnimationElementKind kind)
@@ -279,9 +333,10 @@ internal sealed class AnimationStylesheet
 
 	/// <summary>
 	/// A travel's dot, which runs along the path with <c>offset-path</c> and shows only while it moves, and its
-	/// highlight, a copy of the path drawn up to the dot with <c>stroke-dashoffset</c> and kept until its end.
+	/// highlight, a copy of the path drawn up to the dot with <c>stroke-dashoffset</c> and kept until its end. A
+	/// <paramref name="reverse"/> travel runs from the path's end to its start, and its highlight is drawn from the end.
 	/// </summary>
-	private void AddTravel(string elementId, string cls, int index, AnimationTravel travel, AnimationTarget target, CssDeclaration?[] timing)
+	private void AddTravel(string elementId, string cls, int index, AnimationTravel travel, bool reverse, AnimationTarget target, CssDeclaration?[] timing)
 	{
 		if (target.Path is not { Length: > 0 } path || CssDeclaration.Animated("offset-path", $"path(\"{path}\")") is not { } offsetPath)
 		{
@@ -296,8 +351,8 @@ internal sealed class AnimationStylesheet
 		{
 			var position = Keyframes(
 			[
-				new(travel.Begin, [CssDeclaration.Animated("offset-distance", "0%")], "linear"),
-				new(end, [CssDeclaration.Animated("offset-distance", "100%")], ease),
+				new(travel.Begin, [CssDeclaration.Animated("offset-distance", reverse ? "100%" : "0%")], "linear"),
+				new(end, [CssDeclaration.Animated("offset-distance", reverse ? "0%" : "100%")], ease),
 			]);
 			var shown = Keyframes(Visibility(travel.Begin + Shown, end));
 			var name = $"{cls}-dot-{number}";
@@ -310,7 +365,7 @@ internal sealed class AnimationStylesheet
 		{
 			var reveal = Keyframes(
 			[
-				new(travel.Begin, [CssDeclaration.FromTheme("stroke-dashoffset", "1")], "linear"),
+				new(travel.Begin, [CssDeclaration.FromTheme("stroke-dashoffset", reverse ? "-1" : "1")], "linear"),
 				new(end, [CssDeclaration.FromTheme("stroke-dashoffset", "0")], ease),
 			]);
 			var shown = Keyframes(Visibility(travel.Begin + Shown, highlight.Until + Shown));
@@ -372,16 +427,19 @@ internal sealed class AnimationStylesheet
 		_rules.Add(new CssStyleRule(selectors, [.. all]));
 	}
 
-	// Every animation is one cycle long. Paused at minus the cycle, it shows its last frame.
-	private CssDeclaration?[] Timing(bool autoplay, bool loop) =>
+	// Every animation is one cycle long and runs it once. Paused at minus the cycle, it shows its last frame. CSS cannot
+	// wait a hold or start a repeat after the intro, so a host loops it.
+	private CssDeclaration?[] Timing(bool autoplay) =>
 	[
 		CssDeclaration.Animated("animation-duration", Number(_duration) + "s"),
 		CssDeclaration.Animated("animation-timing-function", "linear"),
-		CssDeclaration.Animated("animation-delay", autoplay ? "0s" : "-" + Number(_duration) + "s"),
-		CssDeclaration.Animated("animation-iteration-count", autoplay && loop ? "infinite" : "1"),
+		CssDeclaration.Animated("animation-delay", autoplay ? "0s" : Delay()),
+		CssDeclaration.Animated("animation-iteration-count", "1"),
 		CssDeclaration.Animated("animation-fill-mode", "both"),
 		CssDeclaration.Animated("animation-play-state", autoplay ? "running" : "paused"),
 	];
+
+	private string Delay() => "-" + Number(_duration) + "s";
 
 	/// <summary>A key of a keyframes rule: its time, its declarations, and the timing function of the change into it.</summary>
 	private readonly record struct Key(TimeSpan At, CssDeclaration?[] Declarations, string Timing);
@@ -496,12 +554,14 @@ internal sealed class AnimationStylesheet
 	}
 
 	/// <summary>The JSON of the <c>metadata</c> element, whose members equal the manifest's of the same names.</summary>
-	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope)
+	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope, bool autoplay, AnimationStates? states)
 	{
 		var json = new StringBuilder();
 		json.Append("{\"version\":1,\"duration\":").Append(JsNumber.ToString(Seconds(animation.Duration)))
+			.Append(",\"autoplay\":").Append(autoplay ? "true" : "false")
 			.Append(",\"loop\":").Append(animation.Loop ? "true" : "false")
 			.Append(",\"hold\":").Append(JsNumber.ToString(Seconds(animation.Hold)))
+			.Append(",\"intro\":").Append(JsNumber.ToString(Seconds(animation.Intro)))
 			.Append(",\"steps\":[");
 		var named = new HashSet<string>(StringComparer.Ordinal);
 		for (var i = 0; i < animation.Steps.Count; i++)
@@ -550,6 +610,20 @@ internal sealed class AnimationStylesheet
 			String(json, element.Element.Id);
 			json.Append(':');
 			String(json, Label(element, scope));
+		}
+
+		foreach (var overlay in states?.Overlays ?? [])
+		{
+			if (!named.Remove(overlay.Id))
+			{
+				continue;
+			}
+
+			json.Append(first ? "" : ",");
+			first = false;
+			String(json, overlay.Id);
+			json.Append(':');
+			String(json, LayeredDocument.StateName(scope, overlay));
 		}
 
 		return json.Append("}}").ToString();

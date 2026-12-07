@@ -322,7 +322,7 @@ the look sheets is 14.5 KB in `calm`, 25 KB in `lift` and 33 KB in `neon` in the
 holds the groups, the gradient, the absence of a filter and the sheen's fill in both outputs, for STM's looks, a
 look made from a `LookDesign` and a host's own `IDiagramLook`.
 
-`TestLook` turns both label options on. `LookOptionsTests` holds the cases of `tests/SplashTheMusical.Tests/Looks/LookCases.cs`,
+`TestLook` turns both label options on. `LookOptionsTests` holds the cases of `LookCases` the option reaches,
 among them the state diagram of #269 and `corpus/state/mermaider-compat-state-multiple-self-loops` with each engine,
 to no overlapping label boxes and to each moved label beside its own edge, and `LookSvgsTests` adds them to
 `mise run same-picture-looks`. With `layout: dagre` the #269 diagram is `corpus/state/issue-269-self-transition-dagre`,
@@ -399,7 +399,7 @@ with no exceptions. That pair draws both SVGs with their filters and with a rule
 compact output lost would show. CI's `l4` job runs it. At the commit that added the option, all 3,180 accepted cases STM
 draws scored 0.99 or more in both outputs, the lowest 0.9937, `flowchart/docs-flowchart-067`, a one-node diagram whose
 values all moved by less than 0.005. `mise run flutter-probe-compact` draws the compact attribute output of the cases
-of `tools/flutter-svg-probe/cases.txt` through flutter_svg, and the weekly `flutter-probe.yml` does too. All 267 drew
+of `tools/flutter-svg-probe/cases` through flutter_svg, and the weekly `flutter-probe.yml` does too. All 267 drew
 in full.
 
 STM's own looks turn the option on. `LookSvgsTests` writes each of their diagrams also in the same look with the option
@@ -609,7 +609,7 @@ after step 5, in the mermaid.js look.
 - Baseline folding is held to Chromium at a scale of 1. Chromium rounds the ascent and descent in device pixels, so at
   another scale its baselines move by up to half a device pixel, and flutter_svg draws a baseline up to 1 px lower.
 - The probe drew three diagrams. Step 4 drew 20 accepted cases of each type STM draws, all 7 of `info`, which
-  `tools/flutter-svg-probe/cases.txt` names.
+  the files of `tools/flutter-svg-probe/cases` name.
 - No run compared a Flutter app's picture with Chromium's pixel by pixel. The same-picture test compares the two
   outputs in Chromium, and the allowlist holds the attribute output to what `flutter_svg` draws.
 

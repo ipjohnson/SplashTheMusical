@@ -17,10 +17,15 @@
       "properties": {
         "preset": { "$ref": "#/$defs/presetName" },
         "path": {
-          "description": "A route through node ids. The preset runs only along the edges between consecutive nodes of the route.",
-          "type": "array",
-          "items": { "$ref": "#/$defs/sourceId" },
-          "minItems": 2
+          "description": "A route, such as Client -> API -> DB, or a list of two nodes or more, each an id or a label. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it backwards as the reply.",
+          "oneOf": [
+            { "$ref": "#/$defs/target" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/sourceId" },
+              "minItems": 2
+            }
+          ]
         },
         "only": {
           "description": "The targets the preset is limited to.",
@@ -35,11 +40,15 @@
           "$ref": "#/$defs/duration"
         },
         "loop": {
-          "description": "Whether the cycle repeats after Play. false when missing.",
+          "description": "Whether the cycle repeats, from the intro's end, after the hold. true when missing.",
           "type": "boolean"
         },
         "hold": {
           "description": "The time the final state stays before a loop repeats. One step when missing.",
+          "$ref": "#/$defs/duration"
+        },
+        "intro": {
+          "description": "The end of the steps that play once before the ones a loop repeats: the end of a step before the last, or 0s for none. When missing, the end of the leading steps of a preset or steps that only show and have no label, unless every step is one of them.",
           "$ref": "#/$defs/duration"
         },
         "duration": {
@@ -102,6 +111,42 @@
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
           "$ref": "#/$defs/targets"
         },
+        "mark": {
+          "description": "Gives each target a role until a clear or another mark: a ring and the role's glyph around a node or participant, or the role's colour on an edge or a message. clear removes the mark.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/role" },
+              { "const": "clear" }
+            ]
+          }
+        },
+        "badge": {
+          "description": "Pins a short text above the target nodes or participants until a clear or another badge.",
+          "oneOf": [
+            { "$ref": "#/$defs/badgeAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/badgeAction" }, "minItems": 1 }
+          ]
+        },
+        "count": {
+          "description": "Rolls a number below the target nodes or participants to `to`, through the values between, from `from`, else its last count, else 0.",
+          "oneOf": [
+            { "$ref": "#/$defs/countAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/countAction" }, "minItems": 1 }
+          ]
+        },
+        "fill": {
+          "description": "Fills or drains a meter of slots below the target nodes or participants, one slot at a time. Its last quarter warns.",
+          "oneOf": [
+            { "$ref": "#/$defs/fillAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/fillAction" }, "minItems": 1 }
+          ]
+        },
+        "clear": {
+          "description": "Removes the targets' mark, badge, count and meter.",
+          "$ref": "#/$defs/targets"
+        },
         "label": {
           "description": "The step's caption.",
           "type": "string"
@@ -117,8 +162,59 @@
         { "required": ["hide"] },
         { "required": ["highlight"] },
         { "required": ["travel"] },
-        { "required": ["flow"] }
+        { "required": ["flow"] },
+        { "required": ["mark"] },
+        { "required": ["badge"] },
+        { "required": ["count"] },
+        { "required": ["fill"] },
+        { "required": ["clear"] }
       ]
+    },
+    "role": {
+      "description": "ok, drawn with a check, fail with a cross, warn with an exclamation mark, or info with an i, each in its colour from the theme and the look.",
+      "enum": ["ok", "fail", "warn", "info"]
+    },
+    "badgeAction": {
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/targets" },
+        "text": { "type": ["string", "number"] },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["at", "text"],
+      "additionalProperties": false
+    },
+    "countAction": {
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/targets" },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "unit": { "type": "string" },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["at", "to"],
+      "additionalProperties": false
+    },
+    "fillAction": {
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "#/$defs/targets" },
+        "value": {
+          "description": "The filled slots and the slots, such as 6/8, or the filled slots alone, of the meter's slots or of 8.",
+          "oneOf": [
+            { "$ref": "#/$defs/meter" },
+            { "type": "integer", "minimum": 0, "maximum": 64 }
+          ]
+        }
+      },
+      "required": ["at", "value"],
+      "additionalProperties": false
+    },
+    "meter": {
+      "description": "The filled slots and the slots, from 1 to 64.",
+      "type": "string",
+      "pattern": "^ *[0-9]+ */ *[0-9]+ *$"
     },
     "track": {
       "description": "A target and one property, with keyframes or, for travel, a span.",
@@ -137,7 +233,11 @@
         "stroke": { "$ref": "#/$defs/paintKeys" },
         "stroke-width": { "$ref": "#/$defs/strokeWidthKeys" },
         "dash": { "$ref": "#/$defs/dashKeys" },
-        "travel": { "$ref": "#/$defs/travel" }
+        "travel": { "$ref": "#/$defs/travel" },
+        "role": { "$ref": "#/$defs/roleKeys" },
+        "badge": { "$ref": "#/$defs/badgeKeys" },
+        "count": { "$ref": "#/$defs/countKeys" },
+        "meter": { "$ref": "#/$defs/meterKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -149,8 +249,85 @@
         { "required": ["stroke"] },
         { "required": ["stroke-width"] },
         { "required": ["dash"] },
-        { "required": ["travel"] }
+        { "required": ["travel"] },
+        { "required": ["role"] },
+        { "required": ["badge"] },
+        { "required": ["count"] },
+        { "required": ["meter"] }
       ]
+    },
+    "roleKeys": {
+      "description": "Each key holds from just after its time: none draws no role.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "oneOf": [{ "$ref": "#/$defs/role" }, { "const": "none" }] }
+        }
+      }
+    },
+    "badgeKeys": {
+      "description": "Each key holds from just after its time: none draws no badge.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "const": "none" },
+              { "type": ["string", "number"] },
+              {
+                "type": "object",
+                "properties": {
+                  "text": { "type": ["string", "number"] },
+                  "as": { "$ref": "#/$defs/role" }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "countKeys": {
+      "description": "Each key holds from just after its time. Between two numbers the count rolls through up to 10 values between, each from just after an equal share of the span, with the later key's ease. none draws no count.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "const": "none" },
+              { "type": "number" },
+              {
+                "type": "object",
+                "properties": {
+                  "value": { "type": "number" },
+                  "unit": { "type": "string" },
+                  "as": { "$ref": "#/$defs/role" }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "meterKeys": {
+      "description": "Each key holds from just after its time. Between two meters of the same slots it fills or drains one slot at a time, with the later key's ease. none draws no meter.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "oneOf": [{ "$ref": "#/$defs/meter" }, { "const": "none" }] }
+        }
+      }
     },
     "opacityKeys": {
       "type": "array",
@@ -304,11 +481,12 @@
       ]
     },
     "target": {
-      "description": "A source id such as A or e1, class:<name>, nodes, edges, msg:<n> from 1, or A-->B for the edges from A to B.",
+      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
       "type": "string",
       "pattern": "^(?:msg:[1-9][0-9]*|class:\\S+|(?!msg:|class:)\\S(?:.*\\S)?)$"
     },
     "sourceId": {
+      "description": "A node's or participant's id, else its label when one node or participant has it.",
       "type": "string",
       "pattern": "^\\S(?:.*\\S)?$"
     },

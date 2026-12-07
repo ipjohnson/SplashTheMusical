@@ -25,6 +25,25 @@ public class AnimationStylesheetTests
 		  A e1@--> B
 		""";
 
+	// A step with a blank label up to the mark at 1 s, and the step "Step 2" after it.
+	private const string Marked = """
+		---
+		config:
+		  layout: dagre
+		animation:
+		  duration: 4s
+		  tracks:
+		    - target: A
+		      opacity:
+		        - { at: 0s, value: 0 }
+		        - { at: 0.5s, value: 1 }
+		  marks:
+		    - { at: 1s, label: " " }
+		---
+		flowchart LR
+		  A e1@--> B
+		""";
+
 	private const string Still = """
 		---
 		config:
@@ -54,12 +73,12 @@ public class AnimationStylesheetTests
 		var manifest = JsonNode.Parse(AnimationBasicTests.Fixture(name + ".manifest.json"))!;
 
 		Verify(() => JsonNode.DeepEquals(metadata["steps"], steps), $"{metadata["steps"]!.ToJsonString()}");
-		foreach (var member in new[] { "version", "duration", "loop", "hold", "names" })
+		foreach (var member in new[] { "version", "duration", "autoplay", "loop", "hold", "intro", "names" })
 		{
 			Verify(() => JsonNode.DeepEquals(metadata[member], manifest[member]), $"{member}: {metadata[member]?.ToJsonString()}");
 		}
 
-		Verify(() => metadata.AsObject().Count == 6);
+		Verify(() => metadata.AsObject().Count == 8);
 	}
 
 	[Test]
@@ -73,8 +92,9 @@ public class AnimationStylesheetTests
 	[Test]
 	public void WithoutAutoplayEveryAnimationIsPausedAtTheEndOfOneCycle()
 	{
-		var style = Style(Render(Steps));
-		var rules = AnimatedRules(style);
+		var animation = new AnimationOptions { Autoplay = false };
+		var svg = Render(Steps, animation);
+		var rules = AnimatedRules(Style(svg));
 
 		Verify(() => rules.Count >= 4);
 		foreach (var rule in rules)
@@ -83,36 +103,125 @@ public class AnimationStylesheetTests
 				() => rule.Contains("animation-duration:2s;animation-timing-function:linear;animation-delay:-2s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:paused;", StringComparison.Ordinal),
 				rule);
 		}
+
+		Verify(() => !Metadata(svg)["autoplay"]!.GetValue<bool>());
 	}
 
 	[Test]
-	public void AutoplayPlaysOnceOnLoad()
+	public void ByDefaultEveryAnimationPlaysTheCycleOnceOnLoad()
 	{
-		foreach (var rule in AnimatedRules(Style(Render(Steps, new AnimationOptions { Autoplay = true }))))
+		var svg = Render(Steps);
+		var rules = AnimatedRules(Style(svg));
+
+		Verify(() => rules.Count >= 4);
+		foreach (var rule in rules)
 		{
 			Verify(
-				() => rule.Contains("animation-delay:0s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:running;", StringComparison.Ordinal),
+				() => rule.Contains("animation-duration:2s;animation-timing-function:linear;animation-delay:0s;animation-iteration-count:1;animation-fill-mode:both;animation-play-state:running;", StringComparison.Ordinal),
 				rule);
 		}
+
+		Verify(() => Metadata(svg)["autoplay"]!.GetValue<bool>());
 	}
 
 	[Test]
-	public void AutoplayRepeatsALoop()
+	public void TheMetadataCarriesTheLoopItsHoldAndItsIntroForAHost()
 	{
-		var source = Steps.Replace("animation:\n", "animation:\n  loop: true\n", StringComparison.Ordinal);
-		var autoplay = AnimatedRules(Style(Render(source, new AnimationOptions { Autoplay = true })));
-		var paused = AnimatedRules(Style(Render(source)));
+		var metadata = Metadata(Render(Steps));
+		var once = Metadata(Render(Steps.Replace("animation:\n", "animation:\n  loop: false\n", StringComparison.Ordinal)));
 
-		Verify(() => autoplay.TrueForAll(r => r.Contains("animation-iteration-count:infinite;", StringComparison.Ordinal)));
-		Verify(() => paused.TrueForAll(r => r.Contains("animation-iteration-count:1;", StringComparison.Ordinal)));
-		Verify(() => Metadata(Render(source))["loop"]!.GetValue<bool>());
+		Verify(() => metadata["loop"]!.GetValue<bool>() && metadata["hold"]!.GetValue<double>() == 1 && metadata["intro"]!.GetValue<double>() == 1);
+		Verify(() => !once["loop"]!.GetValue<bool>() && once["intro"]!.GetValue<double>() == 1);
 	}
 
 	[Test]
-	public void ReducedMotionKeepsTheAnimationsPausedAndHidesTheDots() =>
-		Verify(Style(Render(Steps)).EndsWith(
-			"@media (prefers-reduced-motion: reduce){#login .stm-anim{animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
+	[Arguments(true)]
+	[Arguments(false)]
+	public void ReducedMotionKeepsTheAnimationsPausedAtTheFinalStateAndHidesTheDots(bool autoplay)
+	{
+		var style = Style(Render(Steps, new AnimationOptions { Autoplay = autoplay }));
+
+		Verify(style.Contains(
+			"@media (prefers-reduced-motion: reduce){#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
 			StringComparison.Ordinal));
+	}
+
+	[Test]
+	[Arguments(true)]
+	[Arguments(false)]
+	public void APrintedPageShowsTheFrameAtTheLastStepsEnd(bool autoplay)
+	{
+		var style = Style(Render(Steps, new AnimationOptions { Autoplay = autoplay }));
+
+		Verify(style.EndsWith(
+			"@media print{#login .stm-anim{animation-delay:-2s!important;animation-play-state:paused!important;}#login .stm-anim-dot{display:none;}}",
+			StringComparison.Ordinal));
+	}
+
+	/// <summary>A dash animates the edge's path inside its group, which does not carry the class <c>stm-anim</c>.</summary>
+	[Test]
+	public void ReducedMotionAndPrintAlsoPauseTheShapesAPaintTrackAnimates()
+	{
+		var style = Style(Render("---\nconfig:\n  layout: dagre\nanimation:\n  steps:\n    - flow: [e1]\n---\nflowchart LR\n  A e1@--> B\n"));
+
+		Verify(style.Contains("#login .stm-anim-0>[data-edge]{animation-name:", StringComparison.Ordinal), style);
+		Verify(style.Contains("@media (prefers-reduced-motion: reduce){#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", StringComparison.Ordinal), style);
+		Verify(style.Contains("@media print{#login .stm-anim,#login .stm-anim-0>[data-edge]{animation-delay:", StringComparison.Ordinal), style);
+	}
+
+	[Test]
+	public void TheDescriptionHoldsTheStepLabelsInOrderAfterTheAuthorsDescription()
+	{
+		var root = Root(Render(Steps.Replace("flowchart LR\n", "flowchart LR\n  accDescr: A request from A to B\n", StringComparison.Ordinal)));
+		var desc = root.Elements().Single(e => e.Name.LocalName == "desc");
+
+		Verify(() => (string?)root.Attribute("aria-describedby") == "chart-desc-login" && (string?)desc.Attribute("id") == "chart-desc-login");
+		Verify(() => desc.Value == "A request from A to B\n1. A\n2. B", desc.Value);
+	}
+
+	[Test]
+	public void WithoutTheAuthorsDescriptionTheDescriptionIsTheSteps()
+	{
+		var svg = Render(AnimationBasicTests.Fixture("request-flow.mmd"));
+		var root = Root(svg);
+		var desc = root.Elements().Single(e => e.Name.LocalName == "desc");
+		var labels = Metadata(svg)["steps"]!.AsArray().Select((s, i) => $"{i + 1}. {s!["label"]!.GetValue<string>()}");
+
+		var expected = string.Join('\n', labels);
+
+		Verify(() => (string?)root.Attribute("aria-describedby") == "chart-desc-login");
+		Verify(() => desc.Value == expected, desc.Value);
+	}
+
+	[Test]
+	public void AStepWithABlankLabelHasNoLineInTheDescription()
+	{
+		var desc = Root(Render(Marked)).Elements().Single(e => e.Name.LocalName == "desc");
+
+		Verify(() => desc.Value == "2. Step 2", desc.Value);
+	}
+
+	[Test]
+	public void ADisabledAnimationLeavesTheDescriptionToTheAuthor()
+	{
+		var source = Steps.Replace("flowchart LR\n", "flowchart LR\n  accDescr: A request from A to B\n", StringComparison.Ordinal);
+		var desc = Root(Render(source, new AnimationOptions { Enabled = false })).Elements().Single(e => e.Name.LocalName == "desc");
+
+		Verify(() => desc.Value == "A request from A to B", desc.Value);
+	}
+
+	[Test]
+	[Arguments("request-flow")]
+	[Arguments("request-sequence")]
+	public void TheTravelDotsAndHighlightsAreHiddenFromTheAccessibilityTree(string name)
+	{
+		var marks = Root(Render(AnimationBasicTests.Fixture(name + ".mmd"))).Descendants()
+			.Where(e => ((string?)e.Attribute("class"))?.Split(' ') is { } classes && (classes.Contains("stm-anim-dot") || classes.Contains("stm-anim-trail")))
+			.ToList();
+
+		Verify(() => marks.Count > 0);
+		Verify(() => marks.TrueForAll(e => (string?)e.Attribute("aria-hidden") == "true"));
+	}
 
 	[Test]
 	public void EachAnimatedElementGetsAClassAndScopedKeyframes()
@@ -158,6 +267,15 @@ public class AnimationStylesheetTests
 		Verify(() => 4.8 / 6 < 0.8);
 		Verify(style.Contains("66.683333%{opacity:1;animation-timing-function:step-end;}79.999999%{opacity:0;}100%{opacity:0;}}", StringComparison.Ordinal), style);
 		Verify(!style.Contains("}80%{", StringComparison.Ordinal), style);
+	}
+
+	[Test]
+	public void AReplyRunsItsDotFromThePathsEndAndDrawsItsHighlightFromThere()
+	{
+		var style = Style(Render("---\nconfig:\n  layout: dagre\nanimation:\n  steps:\n    - travel: B -> A\n---\nflowchart LR\n  A e1@--> B\n"));
+
+		Verify(style.Contains("{0%{offset-distance:100%;animation-timing-function:linear;}100%{offset-distance:0%;}}", StringComparison.Ordinal), style);
+		Verify(style.Contains("{0%{stroke-dashoffset:-1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}", StringComparison.Ordinal), style);
 	}
 
 	[Test]

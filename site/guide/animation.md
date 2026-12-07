@@ -5,15 +5,18 @@ plays, pauses and steps it with a control bar. mermaid.js, GitHub and every othe
 draw the finished diagram, so an animated source stays a valid Mermaid source.
 
 STM animates flowcharts and sequence diagrams. Each example below is the SVG `stm render` writes from the source shown
-above it, with the control bar this site draws. Each diagram starts paused at its final state, so a reader who never
-presses Play sees the whole diagram.
+above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
+holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 
-- **Play** runs the animation from the start, or from where **Pause** left it.
+- **Pause** stops it where it is, and **Play** runs it on from there, or from the start at the final state.
 - **Previous** and **Next** go to the end of the previous or the next step and pause there. The left and right arrow
   keys do the same while the bar has the focus.
 - The caption names the step, the two ends of the edge or message it follows, and its label.
 - When your system asks for reduced motion, nothing moves. Play and the step buttons jump from the end of one step to
   the end of the next, and the bar says "Reduced motion".
+- A screen reader reads the diagram's `accDescr` and then each step's label in order. The travelling dots are hidden
+  from it.
+- An SVG printed without a player, such as one opened on its own, shows the diagram at the end of its last step.
 
 The [design](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation.md) holds every rule this page
 gives in short.
@@ -22,7 +25,7 @@ gives in short.
 
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
 the order the source writes them, `pulse` raises each node in turn and `flow` marches dashes along every edge. A preset
-takes options as a map, such as the time of one step and whether the animation repeats after Play.
+takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
 
@@ -51,6 +54,18 @@ Edges need ids to be named in a step, which a flowchart gives them with `e1@-->`
 <<< @/public/animation/sequence-steps.mmd{yaml}
 
 <AnimatedDiagram name="sequence-steps" />
+
+## State
+
+A step can also show how things stand. `mark` gives a node a role, `ok`, `fail`, `warn` or `info`, with a ring and a
+check, a cross, an exclamation mark or an i, and gives an edge or a message the role's colour. `badge` pins a short text
+above a node, `count` rolls a number under it to a new value, and `fill` fills or drains a meter of slots under it,
+whose last quarter warns. Each stays until a `clear` or the next action of its kind. The roles' colours come from the
+theme and the look.
+
+<<< @/public/animation/flowchart-states.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-states" />
 
 ## Tracks and marks
 
@@ -95,8 +110,11 @@ var mermaid = new Mermaid(new MermaidOptions
 string svg = mermaid.RenderSvg(source, new RenderOptions { SvgId = "login-flow" });
 ```
 
-`AnimationOptions.Enabled = false` draws the final state with no animation. `Autoplay = true` plays the animation on
-load, so a page without a controller still moves. `OnProblem = Refuse` throws a `MermaidParseException` on an error in
+`AnimationOptions.Enabled = false` draws the final state with no animation. By default the animation plays on load,
+so a page without a controller still moves through the cycle once, and a controller loops it. `Autoplay = false`
+starts it paused at the final state. A block loops unless it says `loop: false`: after the last step the final state
+stays for `hold`, and the loop plays again from the end of the intro, the leading steps that only `show` and have no
+label. `intro: 0s` repeats every step. `OnProblem = Refuse` throws a `MermaidParseException` on an error in
 the block, where the default draws what is valid and adds each problem to `RenderOptions.Diagnostics`.
 
 The `@keyframes` rules are named after the SVG's id, as `<svg id>-stm-anim-<k>`. Give each SVG on one page an id of its
@@ -116,7 +134,7 @@ text is JSON that
 describes:
 
 ```json
-{"version":1,"duration":6,"loop":false,"hold":0.8,
+{"version":1,"duration":6,"autoplay":true,"loop":true,"hold":0.8,"intro":0.8,
  "steps":[{"begin":0,"end":0.8,"label":"Browser","from":null,"to":null},
           {"begin":0.8,"end":1.6,"label":"The browser posts the login form","from":"Client","to":"API"}, ...],
  "names":{"Client":"Browser","API":"API gateway", ...}}
@@ -124,9 +142,11 @@ describes:
 
 A host drives each animation of `svg.getAnimations({ subtree: true })` whose `animationName` starts with
 `<svg id>-stm-anim-`. Each is one cycle long, and the frame at time `t` of the cycle is
-`currentTime = t * 1000 + effect.getTiming().delay`. Without `Autoplay` the delay is minus the cycle's length, so the
-`currentTime` of 0 the browser starts with is the final state. To play from time `t`, call `play()` first and then set
-`currentTime`, because `play()` moves a `currentTime` before 0 to 0.
+`currentTime = t * 1000 + effect.getTiming().delay`. Without `Autoplay`, and with reduced motion, the delay is minus
+the cycle's length, so the `currentTime` of 0 the browser starts with is the final state. To play from time `t`, call
+`play()` first and then set `currentTime`, because `play()` moves a `currentTime` before 0 to 0. When `autoplay` is
+true the host plays from 0 as it shows the diagram, and when `loop` is true it waits `hold` at the end and plays again
+from `intro`, because CSS alone plays the cycle once.
 
 This site's control bar uses
 [`controller.js`](https://github.com/ipjohnson/SplashTheMusical/blob/main/site/.vitepress/theme/animation/controller.js),
@@ -150,7 +170,7 @@ nextButton.onclick = () => controller.nextStep()
 
 | Member | What it does |
 |---|---|
-| `AnimationController.attach(svg, options?)` | A controller paused at the final state, or `null` for an SVG without metadata |
+| `AnimationController.attach(svg, options?)` | A controller that plays from the start when the metadata's `autoplay` or `options.autoplay` says so, and is otherwise paused at the final state, or `null` for an SVG without metadata |
 | `play()`, `pause()`, `toggle()` | Play from the start or from where Pause left the cycle, and stop where it is |
 | `seek(seconds)` | The frame at a time of the cycle, paused |
 | `nextStep()`, `previousStep()`, `goToStep(index)` | The end of a step, paused. The first two return `false` at the ends |
@@ -159,8 +179,9 @@ nextButton.onclick = () => controller.nextStep()
 | `stepchange`, `playstatechange`, `change` | Events whose `detail` is the new `state` |
 | `setReducedMotion(value)`, `destroy()` | Override the `prefers-reduced-motion` media query, and let go of the SVG |
 
-A `loop: true` diagram repeats only after Play, waiting `hold` at its end. With reduced motion, the controller never
-plays the CSS animations: Play shows the end of each step in turn and holds it for the step's duration.
+A looping diagram waits `hold` at its end and plays again from `intro`. With reduced motion, the controller never
+plays the CSS animations: Play shows the end of each step in turn and holds it for the step's duration, and a loop
+starts again at the first step after the intro.
 
 ### Contract
 

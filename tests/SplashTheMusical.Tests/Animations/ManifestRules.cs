@@ -9,11 +9,11 @@ namespace SplashTheMusical.Tests.Animations;
 /// </summary>
 internal static class ManifestRules
 {
-	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"];
-	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "loop", "hold", "steps", "names", "layers", "tracks"];
+	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
+	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
 	private static readonly string[] Layer = ["id", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
-	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "dot", "highlight"];
+	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "reverse", "dot", "highlight"];
 
 	/// <summary>Each rule <paramref name="manifest"/> breaks, with its place.</summary>
 	public static List<string> Problems(string manifest, bool bundle)
@@ -53,9 +53,20 @@ internal static class ManifestRules
 			problems.Add("$.duration is not above 0");
 		}
 
+		Boolean(root.GetProperty("autoplay"), "$.autoplay", problems);
 		Boolean(root.GetProperty("loop"), "$.loop", problems);
 		Seconds(root.GetProperty("hold"), "$.hold", problems);
+		var intro = Number(root.GetProperty("intro"), "$.intro", problems);
 		CheckSteps(root.GetProperty("steps"), duration, problems);
+		if (intro is > 0 && root.GetProperty("steps") is { ValueKind: JsonValueKind.Array } steps
+			&& !steps.EnumerateArray().SkipLast(1).Any(s => s.TryGetProperty("end", out var end) && end.ValueKind == JsonValueKind.Number && end.GetDouble() == intro))
+		{
+			problems.Add($"$.intro {intro} is not the end of a step before the last");
+		}
+		else if (intro is < 0)
+		{
+			problems.Add("$.intro is below 0");
+		}
 		var names = root.GetProperty("names");
 		if (names.ValueKind != JsonValueKind.Object)
 		{
@@ -254,6 +265,11 @@ internal static class ManifestRules
 			}
 
 			Ease(track.GetProperty("ease"), place + ".ease", problems);
+			if (track.TryGetProperty("reverse", out var reverse) && reverse.ValueKind != JsonValueKind.True)
+			{
+				problems.Add(place + ".reverse is not true");
+			}
+
 			var dot = track.TryGetProperty("dot", out var dotValue);
 			var highlight = track.TryGetProperty("highlight", out var highlightValue);
 			if (!dot && !highlight)

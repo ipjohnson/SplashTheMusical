@@ -117,7 +117,7 @@ public class EventModelingParserTests
 		}
 		else
 		{
-			render.Should().Throw<NotSupportedException>().WithMessage("STM parses and writes the eventmodeling diagram but does not draw it yet.");
+			render.Should().NotThrow();
 		}
 	}
 

@@ -1,5 +1,8 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.EventModeling;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Conformance;
 
@@ -10,6 +13,8 @@ public sealed partial class StmFactsProvider
 		if (document is EventModelingDocument eventModeling)
 		{
 			EventModelingFacts.Add(facts, eventModeling, svg);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			canvas = EventModelingFacts.Boxes(boxes, eventModeling, new EventModelingModule().Layout(eventModeling, context));
 		}
 	}
 }

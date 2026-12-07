@@ -1,7 +1,8 @@
 using System.Buffers;
+using System.Text;
 using System.Xml.Linq;
-using SplashTheMusical.Cli;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Tests;
 
@@ -53,66 +54,46 @@ public class CoreModuleRenderTests
 	[Test]
 	public void ATypeThatIsNotDrawnFailsEveryRenderWithItsNameAndStillParsesAndWrites()
 	{
-		var refused = 0;
-		foreach (var (type, source) in CancellationTests.Sources)
+		var stm = new Mermaid(modules: [new UndrawnModule()]);
+		const string source = "box not drawn\n";
+		var document = stm.Parse(source);
+		var buffer = new ArrayBufferWriter<byte>();
+		Action[] renders =
+		[
+			() => stm.RenderSvg(source),
+			() => stm.RenderSvg(document),
+			() => stm.RenderSvg(document, buffer),
+			() => stm.RenderSvg(document, new RenderOptions { Output = SvgOutput.Attributes }),
+			() => stm.RenderAnimated(document),
+		];
+		foreach (var render in renders)
 		{
-			var document = Mermaid.Default.Parse(source);
-			if (!Refuses(document))
-			{
-				continue;
-			}
-
-			refused++;
-			var message = $"STM parses and writes the {type} diagram but does not draw it yet.";
-			var buffer = new ArrayBufferWriter<byte>();
-			Action[] renders =
-			[
-				() => Mermaid.Default.RenderSvg(source),
-				() => Mermaid.Default.RenderSvg(document),
-				() => Mermaid.Default.RenderSvg(document, buffer),
-				() => Mermaid.Default.RenderSvg(document, new RenderOptions { Output = SvgOutput.Attributes }),
-				() => Mermaid.Default.RenderAnimated(document),
-			];
-			foreach (var render in renders)
-			{
-				var thrown = Throws<NotSupportedException>(render);
-				Verify(() => thrown.Message == message);
-			}
-
-			Verify(() => buffer.WrittenCount == 0);
-			var written = Mermaid.Default.Write(document);
-			Verify(() => Mermaid.Default.Write(Mermaid.Default.Parse(written)) == written);
-			Verify(() => Mermaid.Default.Parse(written).DiagramType == type);
+			var thrown = Throws<NotSupportedException>(render);
+			Verify(() => thrown.Message == "STM parses and writes the box diagram but does not draw it yet.");
 		}
 
-		Verify(() => refused > 0);
+		Verify(() => buffer.WrittenCount == 0);
+		var written = stm.Write(document);
+		Verify(() => written == source);
+		Verify(() => stm.Parse(written).DiagramType == "box");
 	}
 
-	[Test]
-	public void StmRenderReportsTheRefusal()
+	/// <summary>A type that parses and writes and refuses to draw, as a core module does before its type draws.</summary>
+	private sealed class UndrawnModule : DiagramModule<MermaidTests.BoxDocument, DiagramLayout>
 	{
-		var (type, source) = CancellationTests.Sources.First(s => Refuses(Mermaid.Default.Parse(s.Value)));
-		using var stdout = new StringWriter();
-		using var stderr = new StringWriter();
+		private readonly MermaidTests.BoxModule _box = new();
 
-		var code = StmCommand.Run(["render"], () => new StringReader(source), stdout, stderr);
+		public override string DiagramType => _box.DiagramType;
 
-		Verify(() => code == 1);
-		Verify(() => stdout.ToString().Length == 0);
-		Verify(() => stderr.ToString() == $"stm: STM parses and writes the {type} diagram but does not draw it yet.\n");
-	}
+		public override bool Detect(ReadOnlySpan<char> text) => _box.Detect(text);
 
-	private static bool Refuses(MermaidDocument document)
-	{
-		try
-		{
-			_ = Mermaid.Default.RenderSvg(document);
-			return false;
-		}
-		catch (DiagramNotDrawnException)
-		{
-			return true;
-		}
+		public override MermaidTests.BoxDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => _box.Parse(source, context);
+
+		public override void Write(MermaidTests.BoxDocument document, StringBuilder output) => _box.Write(document, output);
+
+		public override DiagramLayout Layout(MermaidTests.BoxDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
+
+		public override void Render(MermaidTests.BoxDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
 	}
 
 	/// <summary>Whether the SVG has a shape, or a text with text, outside the elements a browser does not draw.</summary>

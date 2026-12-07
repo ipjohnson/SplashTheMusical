@@ -7,7 +7,8 @@ sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: 
 with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
 documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
 plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
-playground show it with a control bar. Its
+playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
+ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -30,10 +31,13 @@ caption for each step. So steps are part of the model, and every output can be p
   edit the result.
 - Every form resolves to a list of steps, each with a begin, an end and a label, which a host shows as "Step 3 of 6"
   with previous and next buttons.
-- A diagram starts paused and shows its final state until the host or the viewer plays it. It repeats only after Play,
-  and only when the source asks for it.
+- A diagram plays as soon as it is shown. After its last step it holds the final state for a rest, returns to the
+  start of its loop without a fade and plays again. Leading steps that only reveal the diagram play once as an intro.
+  `loop: false` plays it once, and a host that wants a still start sets `AnimationOptions.Autoplay = false`.
 - A viewer who asks for reduced motion can still step through the diagram. Each step shows its highlights and its end
   state, with no motion.
+- A screen reader reads the step labels in order after the author's `accDescr`, and skips the travel dots. A printed
+  page shows the frame at the last step's end.
 - The stylesheet output plays the animation with scoped CSS, and carries its steps in the SVG, so a browser host needs
   no second document.
 - The attribute output gives a Flutter host a base SVG, layers of the animated elements and a JSON manifest with the
@@ -53,8 +57,10 @@ caption for each step. So steps are part of the model, and every output can be p
 | How basic relates to advanced | Basic expands to advanced exactly, and `stm animate --expand` prints the expansion |
 | What the players read | Only the resolved model: tracks with absolute times, and steps with their labels |
 | What a host steps through | The resolved steps. Basic forms give them, and marks give them to tracks |
-| How a diagram starts | Paused, showing its final state, unless the host asks for autoplay |
-| Whether it repeats | Only when the source says `loop: true`, and only after Play |
+| How a diagram starts | Playing, unless the host sets `AnimationOptions.Autoplay = false`, which starts it paused at its final state |
+| Whether it repeats | Unless the source says `loop: false`: it holds the final state for `hold`, returns to the end of its intro without a fade and plays again |
+| What a loop repeats | The steps after the intro: the leading steps that only `show` and have no label, or the block's `intro` |
+| Who repeats it | The host's player, from the `metadata` element or the manifest. The stylesheet output alone plays the cycle once |
 | What reduced motion does | Steps without motion: each step jumps to its end state with its highlights |
 | Which properties can be animated | Only those CSS and a Flutter `CustomPainter` both draw the same way |
 | How the browser plays it | Scoped `@keyframes` in the stylesheet output, with the steps in a `metadata` element |
@@ -141,12 +147,13 @@ animation:
 
 | Option | Meaning | Default |
 |---|---|---|
-| `path` | A route through node ids. The preset runs only along the edges between consecutive nodes of the route. | The whole diagram |
+| `path` | A [route](#targets), such as `Client -> API -> DB`, or a list of names, such as `[Client, API]`. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it as the reply. | The whole diagram |
 | `only` | Targets the preset is limited to. | The whole diagram |
 | `from` | The node natural order starts from. | The diagram's roots |
 | `stepDuration` | The time of one step. | `1s` |
-| `loop` | Whether the cycle repeats after Play. | `false` |
+| `loop` | Whether the cycle repeats, from the end of the intro. | `true` |
 | `hold` | The time the final state stays before a loop repeats. | One step |
+| `intro` | The end of the steps that play once, before the ones a loop repeats: the end of a step before the last, or `0s` for none. | The end of the leading steps that only `show` and have no label |
 
 A preset's expansion keeps one step per position of the natural order. Each step's label is the default label of its
 actions, given under [step labels](#step-labels). In steps, the presets are:
@@ -204,8 +211,27 @@ animation:
 | `highlight` | Pulses the targets' outline, and keeps the outline raised until the next step begins. |
 | `travel` | Runs a dot along the target edges, with the edge highlighted from the step's begin until the next step begins. |
 | `flow` | Marches dashes along the target edges from this step to the end of the cycle. |
+| `mark` | Gives each target a role, `ok`, `fail`, `warn` or `info`, until a `clear` or another `mark`. A node or participant gets a ring and the role's glyph, an edge or a message the role's colour. |
+| `badge` | Pins a short text above the target nodes or participants until a `clear` or another `badge`. |
+| `count` | Rolls a number below the target nodes or participants to a new value, through the values between. |
+| `fill` | Fills or drains a meter of slots below the target nodes or participants, one slot at a time. |
+| `clear` | Removes the targets' mark, badge, count and meter. |
 
 A step may name `duration` to take more or less than `stepDuration`, and `label` to give its caption.
+
+Each action takes the [targets](#targets) a track takes, so a step can name what the diagram shows without ids:
+
+```yaml
+animation:
+  steps:
+    - travel: Client -> Balancer -> API "GET /orders"
+    - travel: API -> Cache |miss|
+    - travel: Orders DB -> API -> Balancer -> Client
+```
+
+A `travel` of a route runs its hops one after another, each an equal share of the step, and keeps each hop it has
+taken highlighted until the step ends. The other actions take every hop of a route at once. A reply hop runs its dot
+and its highlight from the link's end to its start, and a `flow` of one marches its dashes backwards.
 
 A `travel` dot is visible only while it moves, and a highlight lasts until the next step begins. So the frame at a
 step's end shows the step's highlights and no dot, which is the still a viewer sees when stepping.
@@ -219,24 +245,91 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `travel` | `travel` from the step's begin for the whole step, `linear`, with a dot of radius 4 and a highlight of width 4 and opacity 0.6, both in the path's stroke colour, until the step's end |
 | `highlight` | On a node, group or participant, `scale` from 1 at the step's begin to 1.12 at a quarter of the step, with `ease-out`, and 1.06 at its middle, with `ease-in-out`, held until the next step begins and back to 1 a quarter of that step later. On an edge or a message, a `travel` without a dot. |
 | `flow` | `dash` of pattern `[9, 5]` from offset 0 at the step's begin to the end of the last step, `linear`, at mermaid's fast speed of 45 units a second rounded to whole patterns |
+| `mark` | `role` of the role, or `none` for `clear`, at the step's begin |
+| `badge` | `badge` of the text and its `as` at the step's begin |
+| `count` | `count` of `from`, else the target's last count, else 0, at the step's begin, and of `to` at the middle of the step, with `ease-out`. The unit is the action's, else the last count's |
+| `fill` | `meter` of the target's last filled slots, or 0 when the slots change, at the step's begin, and of the new value at the middle of the step, with `ease-out` |
+| `clear` | `none` at the step's begin on each `role`, `badge`, `count` and `meter` track the target has |
 
 A step's tracks follow its actions in source order, and each action's tracks follow its targets. The `opacity`,
-`scale` and `dash` of one target are one track, at the place of its first action. A `show` of a visible target, a
+`scale`, `dash`, `role`, `badge`, `count` and `meter` of one target are one track, at the place of its first action, and
+a state track whose first step begins after 0 starts with `none` at 0. A `show` of a visible target, a
 `hide` of a hidden one and a second `flow` add nothing. A `highlight` of the target of the next step's `highlight` is
 held through both, and a `highlight` of an edge the step also travels adds nothing. Each step ends with a mark with its
-label and the ends of its first `travel`, at the sum of the durations of the steps up to it. The expansion writes
-`hold` when the block gives `hold` or `stepDuration`, and drops the preset options.
+label and the ends of its first `travel`, at the sum of the durations of the steps up to it: a route's first and last
+names, or a reply's ends in the order it runs. The expansion writes `hold` when the block gives `hold` or
+`stepDuration`, `loop: false` when the block says it, and drops the preset options.
+
+The expansion writes resolved targets, so it names exactly the elements the basic form named. A name given by its label
+is written as the element's id, and a route as one track per hop, each the id of its one link, or `A-->B` with the ends'
+ids and the hop's `|text|`. A reply's track keeps the backward hop, such as `B-->A`, which resolves to the same reply.
+
+The leading steps whose actions are all `show` and that have no `label` are the intro, as Mermaider's loop has one: a
+loop plays them once and repeats only the steps after them. A step with a label is part of the story a viewer steps
+through, so it repeats. When every step is such a step, as in `build`, there is no intro and a loop repeats the whole
+cycle. The expansion writes `intro` with the end of the last of them, or the block's own `intro`, so an author writes
+`intro: 0s` to repeat every step. A block with its own marks has no intro unless it gives one, because its marks
+replace the steps.
+
+### State actions
+
+A step shows how things stand, not only how they move:
+
+```yaml
+animation:
+  steps:
+    - label: The API slows down
+      count: { at: API, from: 38, to: 1200, unit: ms, as: warn }
+      fill: { at: Queue, value: 6/8 }
+    - label: It stops answering
+      mark: { API: fail, Client -> API: fail }
+      badge: { at: API, text: timeout, as: fail }
+    - label: It recovers
+      clear: [API, Client -> API]
+      mark: { API: ok }
+```
+
+| Action | Form |
+|---|---|
+| `mark` | A map of targets to a role or `clear`, such as `{ API: fail, e1: ok }` |
+| `badge` | `{ at, text, as }`, or a list of them. `as` is optional |
+| `count` | `{ at, from, to, unit, as }`, or a list of them. Only `at` and `to` are required |
+| `fill` | `{ at, value }`, or a list of them. `value` is `6/8`, filled slots and slots from 1 to 64, or `6`, of the meter's slots or of 8 |
+| `clear` | Targets, as `show` takes them |
+
+A state holds from just after its step's begin, so the frame at the end of the step before shows the state before it.
+The roles are drawn as follows:
+
+- `ok` has a check, `fail` a cross, `warn` an exclamation mark and `info` an i, white or black on a disc of the role's
+  colour at the top right corner of a ring 4 units outside the node's box.
+- On an edge or a message, the role draws its line again in the role's colour, dashed as the line is.
+- A badge is a pill above the node, a meter a row of slots under it, and a count a pill under the meter or the node. A
+  badge or a count with `as` is the role's colour with its text, and without it the theme's background with its text in
+  a border of the line colour.
+- A count rolls through at most 10 values between two numbers, each from an equal share of the span, with the decimals
+  of the more precise number and the unit after it, spaced when it starts with a letter.
+- A meter fills or drains one slot at a time. Its first three quarters fill in `info`'s colour and its last quarter in
+  `warn`'s.
+- The text and the glyph are white, or moved towards black until they are readable on the role's colour.
+
+The roles' colours come from the theme and the look, as `AnimationRoles` gives them. `ok`, `fail` and `info` take the
+outline of the look's `done`, `blocked` and `active` classes in STM's looks and the colour scheme looks, and Mermaider's
+green, red and blue otherwise, brighter on a dark background. `warn` is Mermaider's orange. Each is moved towards black
+or white until it has a contrast of 3 to 1 with the theme's `background`, and its text and glyph have 4.5 to 1 on it.
+`AnimationStateTests` holds the contrast in every look of `Mermaid.CoreLooks` and `ColorSchemeLook.BuiltIn`, and in each
+of mermaid's themes.
 
 ### Step labels
 
-A step's label is its `label` when it has one. Otherwise it is the default label of its first action:
+A step's label is its `label` when it has one, and otherwise the `"text"` at the end of the first route its actions
+name. Otherwise it is the default label of its first action:
 
 | Action | Default label |
 |---|---|
-| `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none |
+| `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
-| `show`, `highlight` | The first target's label, as `travel` gives it for an edge or a message |
-| `hide`, `flow` | "Step n" |
+| `show`, `highlight`, `mark`, `badge`, `count`, `fill` | The first target's label, as `travel` gives it for an edge or a message |
+| `hide`, `flow`, `clear` | "Step n" |
 
 The first target is the first one of the first action that names an element the action applies to.
 
@@ -275,8 +368,23 @@ animation:
 | `stroke-width` | Diagram units | `stroke-width` | The painter |
 | `dash` | `{ pattern: [9, 5], offset: 0 }` | `stroke-dasharray`, `stroke-dashoffset` | The painter dashes the edge path |
 | `travel` | A span with `dot` or `highlight` | `offset-path` and `offset-distance` on the dot, `stroke-dashoffset` on the highlight | `PathMetric.getTangentForOffset` |
+| `role` | `ok`, `fail`, `warn`, `info` or `none` | `opacity` of each role's overlay | `Opacity` on each role's layer |
+| `badge` | A text, `{ text, as }` or `none` | `opacity` of each badge's overlay | `Opacity` on each badge's layer |
+| `count` | A number, `{ value, unit, as }` or `none` | `opacity` of each value's overlay | `Opacity` on each value's layer |
+| `meter` | `6/8` or `none` | `opacity` of the meter's and each slot's overlay | `Opacity` on their layers |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
+
+`role`, `badge`, `count` and `meter` hold each key's value from just after its time until the next key, and before the
+first key the first key's value. Between two counts a count rolls through the values between, and between two meters of
+the same slots a meter fills or drains, as [state actions](#state-actions) says. A text cannot be interpolated, so
+`AnimationStates` lowers each state track before a render: every state an element takes is an overlay the renderer
+draws after the element, such as `API~badge-0` or `API~count-3`, and an `opacity` track steps the overlay from 0 to 1,
+or back, in the millisecond after each change. Both outputs and `FrameAt` read the lowered tracks, so they hold no
+property of their own for a state. A flowchart writes a root's overlays in a `g.stm-states` after its nodes, and each
+role line after its edge's path. A sequence diagram writes each role line after its message, and the overlays of the
+participants' top boxes after the bottom ones. The root's size and view box grow by `StateDrawing.Margin`, so a badge
+above the top node is inside them.
 
 ### Times
 
@@ -298,15 +406,43 @@ host's caption.
 A document of tracks without marks has one step, the whole cycle, so it can be played and paused but not stepped.
 The cycle lasts `duration`, or longer when a track or a mark ends after it.
 
+`intro` takes a duration, and is the end of a step before the last. Another value is an `InvalidValue` problem, which
+drops it, so a loop repeats every step.
+
 ### Targets
+
+An author or an agent names targets from the diagram as it reads it, without adding ids. mermaid gives ids only to
+flowchart edges (`A e1@--> B`), so a route is how a target names a sequence message or an edge without an id.
 
 | Target | Meaning |
 |---|---|
-| A source id, such as `A` or `e1` | That node, edge, participant or entry |
+| A plain name, such as `A`, `e1` or `Orders DB` | The element with that id, else the one node, subgraph, edge, participant or message whose label or text it is |
 | `class:<name>` | Every element with that class, by `classDef` and `class` or by `:::` |
 | `nodes`, `edges` | Every node, or every edge |
-| `msg:<n>` | The `n`th message of a sequence diagram, from 1 |
-| `A-->B` | The edges from `A` to `B`, for edges that have no id |
+| `msg:<n>` | The `n`th message of a sequence diagram, from 1. `#3` is not taken, because `- #3` is a YAML comment |
+| `A -> B` | The links from A to B: a flowchart's edges or a sequence diagram's messages. `-->` is taken too, so `A-->B` names the same |
+| `A -> B -> C` | The links of each hop, in order |
+| `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
+| `A -> B \|text\|`, or `A ->\|text\| B` | The links from A to B whose label or message text is `text` |
+| `A -> B "GET /orders"` | The route, and the text a step that travels it takes as its label |
+
+Each name of a route is a node, subgraph or participant, by its id or else its label. A hop takes the links from its
+first name to its second, and only when there are none the links back, so `B -> A` where both directions have a link
+names the link from B. A route names each link once, in the direction of the first hop that names it. A track takes
+every target, so `target: B -> A` with `travel` runs backwards too, and `AnimationTrack.Reversed` lists the elements a
+travel runs backwards. The `"text"` is the step's caption until #504 draws it on the travelling token.
+
+These are problems, of code `UnknownTarget`, and each says what the diagram has:
+
+| Cause | Message, such as |
+|---|---|
+| A name that names nothing | `'Biling' names no node of the flowchart: write the id or the label of one of its nodes, Client, API and DB`, with the suggestion `Billing` |
+| A label several elements share | `'Server' is the label of a and b: write one of these instead` |
+| A hop without a link either way | `API has no edge to Billing. API has edges to Cache and DB, and from Balancer` |
+| A hop whose links have another text | `API has no edge to Cache with the text 'hot'. Its edges with Cache have 'miss' and 'hit'` |
+| A route with an empty name, two texts on a hop, or a text without its opening quote | What to write instead |
+
+A mark's `from` and `to` and a preset's `from` take a name too, and the steps and the manifest keep the node's id.
 
 ### Mixing the two
 
@@ -323,8 +459,9 @@ Every form resolves to one model, which the players read and which the parsed do
 public sealed record DiagramAnimation                       // MermaidDocument.Animation, null without a block
 {
 	public TimeSpan Duration { get; }
-	public bool Loop { get; }
+	public bool Loop { get; }                                 // true unless loop: false
 	public TimeSpan Hold { get; }                             // hold, or stepDuration, or 1s
+	public TimeSpan Intro { get; }                            // the end of a step before the last, or 0
 	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
 	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
 	public IReadOnlyList<AnimationProblem> Problems { get; }
@@ -338,14 +475,15 @@ public sealed record AnimationStep(TimeSpan Begin, TimeSpan End, string Label, s
 `stm animate --expand <file>` prints the source with its basic form replaced by the tracks and marks it expands to, in
 the same YAML, as `Mermaid.ExpandAnimation` gives it. It replaces the lines of the `animation:` entry and keeps every
 other line. Times are written to the tick, so the expansion parses to the same tracks and steps. `stm animate --resolve
-<file>` prints the resolved model as JSON: `duration`, `loop` and `hold` in seconds, the `steps` as the manifest writes
+<file>` prints the resolved model as JSON: `duration`, `loop`, and `hold` and `intro` in seconds, the `steps` as the manifest writes
 them, and the `tracks`, each with its `id`, `target`, the ids of the `elements` it names, `property`, `begin` and `end`,
 and its `keys`, as the manifest writes them, or its `travel` span. The expansion is a pure function of the document, so
 two runs on one source print the same text. Both print the block's problems to stderr as `--check` does.
 
 ## Problems
 
-STM checks the block when it parses the document, because every target is a source id, a class or a message number.
+STM checks the block when it parses the document, because every target is an id, a label, a class, a message number or
+a route through them.
 So an author or an agent sees each problem on `Parse`, before anything is drawn, and the same text gives the same
 problems under every layout engine and output.
 
@@ -386,7 +524,7 @@ These rules keep the problems few:
 | Option | Default | Meaning |
 |---|---|---|
 | `Enabled` | `true` | `false` draws the final state and writes no animation. |
-| `Autoplay` | `false` | `true` plays the animation on load. The browser output then needs no host to move. |
+| `Autoplay` | `true` | The animation plays on load: the stylesheet output plays its cycle once with no host, and the `metadata` element and the manifest say `"autoplay": true`, so a host's player plays and loops it. `false` starts paused at the final state. |
 | `OnProblem` | `Drop` | `Drop` draws what is valid and adds each problem to `RenderOptions.Diagnostics` with its code. `Refuse` throws `MermaidParseException` on the first Error, for a pipeline that should fix the source before it ships. |
 
 `stm animate --check <file>` prints each problem as a compiler does, `<file>:<line>:<column>: <severity> <code>:
@@ -401,13 +539,16 @@ No value from the block reaches a stylesheet as text. The CSS writer builds ever
 
 A host with controls plays, pauses, seeks and steps the same way in both outputs:
 
-- The diagram starts paused at its final state, so a reader who never presses Play sees the whole diagram, and a chat
-  with several diagrams has none moving on its own. A host that wants the first frame instead seeks to 0 when it shows
-  the diagram, so no option is needed for it.
-- Play seeks to 0 and plays. A `loop` diagram repeats after it, waiting `hold` at its end.
-- Next and previous seek to the end of the next or the previous step, and pause.
+- The diagram plays from 0 as soon as it is shown when `autoplay` is true, which is `AnimationOptions.Autoplay`'s
+  default, so a diagram in a chat moves without a click. With `autoplay` false it starts paused at its final state, so
+  a reader who never presses Play sees the whole diagram. A host that wants the first frame instead seeks to 0.
+- Play plays on from where Pause left it, or from 0 at the final state.
+- At the end of the cycle, a `loop` diagram holds the final state for `hold`, seeks to `intro` without a fade and plays
+  on, so the intro plays once per Play. A diagram without `loop` stops at its final state.
+- Pause stops where the cycle is. Next and previous seek to the end of the next or the previous step, and pause.
 - With reduced motion, Play and next and previous jump from step end to step end with no motion between, holding each
-  step for its duration while playing.
+  step for its duration while playing. A loop holds the last step for `hold` and jumps to the end of the first step
+  after the intro.
 
 `FrameAtStep(n)` is `FrameAt(Steps[n].End)`, the still a viewer sees at step `n`. It serves reduced motion, and a host
 that exports or prints a flow as a series of stills.
@@ -425,7 +566,8 @@ path and `offset-distance` animated from 0% to 100%.
 - Each element a track names gets the classes `stm-anim stm-anim-N`, numbered in document order. The renderer puts
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
-  only its opacity animates, so a `scale` does not stretch it.
+  only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
+  scope's elements, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -439,18 +581,21 @@ path and `offset-distance` animated from 0% to 100%.
   browser's progress at the seek can fall a hair short of the exact share: Chromium takes 4.8 s of 6 s as
   0.7999999999999999, under a key at 80%. 0% and 100% stay.
 
-Without `Autoplay`, every animation is written with `animation-play-state: paused`, a delay of minus the cycle's
-length and `animation-fill-mode: both`, so the browser draws the final state. Each runs one iteration. With `Autoplay`
-and `loop`, they run without end.
+With `Autoplay`, the default, every animation is written with `animation-play-state: running`, a delay of 0 and
+`animation-fill-mode: both`, so the browser plays the cycle once on load and stays at the final state. Without it, each
+is written paused with a delay of minus the cycle's length, so the browser draws the final state. Each runs one
+iteration either way. CSS cannot wait `hold` between iterations or start one at `intro`, so the stylesheet output does
+not loop by itself: a host loops it as the next paragraphs say. ipjohnson/SplashTheMusical#509 decides whether a
+player without script ships.
 
 The SVG carries its steps in a `metadata` element with the class `stm-animation`, holding the manifest's `version`,
-`duration`, `loop`, `hold`, `steps` and `names` as JSON. A browser host reads it and drives the animations through the
-Web Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` and `currentTime`. It loops by seeking to
-0 when the last animation finishes.
+`duration`, `autoplay`, `loop`, `hold`, `intro`, `steps` and `names` as JSON. A browser host reads it and drives the
+animations through the Web Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` and
+`currentTime`. It loops by seeking to `intro` after `hold` when the last animation finishes.
 
 ```html
 <svg id="login" ...>
-  <metadata class="stm-animation">{"version":1,"duration":1.6,"loop":false,"hold":0.8,"steps":[{"begin":0,"end":0.8,"label":"Client","from":null,"to":null},{"begin":0.8,"end":1.6,"label":"POST /login","from":"Client","to":"API"}],"names":{"Client":"Client","API":"Auth API","e1":"POST /login"}}</metadata>
+  <metadata class="stm-animation">{"version":1,"duration":1.6,"autoplay":true,"loop":true,"hold":0.8,"intro":0.8,"steps":[{"begin":0,"end":0.8,"label":"Client","from":null,"to":null},{"begin":0.8,"end":1.6,"label":"POST /login","from":"Client","to":"API"}],"names":{"Client":"Client","API":"Auth API","e1":"POST /login"}}</metadata>
   ...
 </svg>
 ```
@@ -462,11 +607,12 @@ Web Animations API: `svg.getAnimations({ subtree: true })`, `pause()`, `play()` 
   `<svg id>-stm-anim-`, the names of the scoped `@keyframes` rules. mermaid's own `dash` and step animations are not
   among them.
 - Each of them is one cycle long. The frame at time `t` of the cycle is `currentTime = t * 1000 + delay`, where `delay`
-  is the animation's `effect.getTiming().delay`. Without `Autoplay` the delay is minus the cycle's length, so the
-  `currentTime` of 0 the browser starts with is the final state.
-- Pause is `pause()` on each, Play is `play()` on each and then the frame at 0, and next and previous are the frame at
-  the step's `end`, paused. Play comes before the seek because `play()` moves a `currentTime` before 0 to 0, which the
-  negative delay makes the final state. When one finishes and `loop` is true, the host waits `hold` seconds, seeks to 0 and plays again.
+  is the animation's `effect.getTiming().delay`. Without `Autoplay`, and with reduced motion, the delay is minus the
+  cycle's length, so the `currentTime` of 0 the browser starts with is the final state.
+- When `autoplay` is true the host plays from 0 as it attaches. Pause is `pause()` on each, Play is `play()` on each and
+  then the frame at 0, and next and previous are the frame at the step's `end`, paused. Play comes before the seek
+  because `play()` moves a `currentTime` before 0 to 0, which a negative delay makes the final state. When the last one
+  finishes and `loop` is true, the host waits `hold` seconds, plays each and seeks it to `intro`.
 
 ```js
 const svg = host.querySelector("svg");
@@ -480,8 +626,20 @@ const seek = t => animations.forEach(a => {
 seek(meta.steps[2].end);
 ```
 
-A `prefers-reduced-motion: reduce` rule hides every `travel` dot and keeps the animations paused, so the browser draws
-the final state and a host's seeks still land on each step's end.
+A `prefers-reduced-motion: reduce` rule hides every `travel` dot and keeps the animations paused with a delay of minus
+the cycle: those of each `stm-anim` group, dot and highlight, and those of the shapes a paint track animates inside a
+group, with `!important`, so the browser draws the final state with or without `Autoplay`, and a host's seeks
+still land on each step's end.
+
+An `@media print` rule, after it, does the same with a delay of minus the last step's end, so a printed page shows how
+the story ends, `FrameAtStep` of the last step, and not whichever frame was playing. CSS no longer sets the play state of an
+animation a host has paused or played through the Web Animations API, so such a host picks its own print frame.
+
+A screen reader hears the story once, in order. The root's `desc`, which mermaid.js writes from `accDescr`, gets a line
+per step after the author's text, `1. ` and the step's label, and a step whose label is blank has none. The root's
+`aria-describedby` names it, also when the document has no `accDescr`. Each travel's dot and highlight carries
+`aria-hidden="true"`, so the accessibility tree has neither. The attribute output, and an animation that is not
+`Enabled`, keep the author's `desc` alone, because they draw no story.
 
 `CssDeclaration.Animated` makes `offset-path`, `offset-distance`, `transform-box`, `transform-origin`, `translate`,
 `scale` and the `animation-*` properties, each held to a grammar of its own, and only the animation writer calls it.
@@ -506,7 +664,10 @@ strings, so a host can cache the SVGs and send the manifest alone.
 
 The base and the layers drawn on top of each other in manifest order are the final state, the same as the still
 attribute output: each element of the still is in exactly one of them, with the same bytes and the same groups around
-it, and they draw in the still's order.
+it, and they draw in the still's order. A diagram with [state actions](#state-actions) is the exception: its base and
+layers draw every state an action gives, each a layer of its overlay's id whose `opacity` track the player applies, and
+the still attribute output draws only the states that show at the end of the cycle, so a host without the player draws
+the final state.
 
 - The renderer of each type marks the elements of each animated element with `SvgWriter.BeginLayer` and `EndLayer`,
   and `LayerRecording` records where they are in the still attribute output. `LayeredDocument` walks the still's
@@ -536,8 +697,10 @@ it, and they draw in the still's order.
   "svg": "base.svg",
   "viewBox": [0, 0, 420, 120],
   "duration": 1.6,
-  "loop": false,
+  "autoplay": true,
+  "loop": true,
   "hold": 0.8,
+  "intro": 0.8,
   "steps": [
     { "begin": 0, "end": 0.8, "label": "Client", "from": null, "to": null },
     { "begin": 0.8, "end": 1.6, "label": "POST /login", "from": "Client", "to": "API" }
@@ -564,9 +727,12 @@ it, and they draw in the still's order.
 
 - Times are seconds from the start of the cycle, already resolved. `duration` is the end of the last step, without
   `hold`.
+- `autoplay` is `AnimationOptions.Autoplay` of the render: whether the player plays when it shows the diagram. `loop`,
+  `hold` and `intro` are `DiagramAnimation`'s: a looping player holds the final state for `hold`, seeks to `intro`
+  without a fade and plays on. `intro` is 0 or the end of a step before the last.
 - `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id a step's `from` or `to` names and of each
   animated layer's id, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login". A
-  `static:<n>` id has no name.
+  state overlay's id has the label of the element it is drawn on. A `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
 - Layers follow the order of their elements in the still SVG, so the base and the layers stacked in manifest order
@@ -588,6 +754,8 @@ it, and they draw in the still's order.
   the last one that ended before `t`, else of the first one. `inherit` is the layer's resolved paint.
 - A `travel` dot is drawn while `begin < t < begin + dur`, and its highlight while `begin < t <= until`. So the frame
   at a step's end shows the step's highlight and not the next step's.
+- A `travel` with `reverse: true` runs a reply: its dot goes from the path's end to its start, and its highlight is
+  drawn from the path's end up to the dot. A forward travel has no `reverse`.
 - The step at time `t` is the first step whose `end` is at least `t`.
 - Colours are `#rrggbb` or `#rrggbbaa`.
 - `version` changes only when a reader of an earlier version would read the manifest wrongly. A new member comes with
@@ -610,7 +778,9 @@ The host drives it through a controller, which it passes in or reads from the pl
 | `isPlaying` | A listenable flag, for the Play and Pause button |
 | `steps`, `names` | The manifest's, for the caption |
 
-The player starts paused at the final state unless the host asks for autoplay.
+The player plays from 0 when it shows the diagram when the manifest's `autoplay` is true, and otherwise starts paused
+at the final state. It loops as the manifest's `loop`, `hold` and `intro` say, as [playing, pausing and
+stepping](#playing-pausing-and-stepping) sets out.
 
 - It draws a `Stack` of `SvgPicture` widgets, the base first and the layers in manifest order, each in a `FittedBox`
   of the `viewBox`.
@@ -664,7 +834,8 @@ stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that s
   loads the stylesheet output of each diagram `AnimationSvgsTests` writes in Chromium, pauses every animation of
   `svg.getAnimations({ subtree: true })`, seeks STM's to each eighth of the cycle and each quarter of each step, and
   compares each raster with `FrameAt(t)`'s at 0.99, as `same-picture.mjs` compares the two outputs. It also seeks to
-  each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. A
+  each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. It
+  draws the diagram once more with the media type `print` and no seek, and holds it to `FrameAtStep` of the last step. A
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
   differs from its own frame at the cycle's end score under 0.97, and when the travel dots Chromium shows and those of
   the still differ in number or by more than a pixel. It has no exceptions file.
@@ -674,7 +845,9 @@ stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that s
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
-  for byte, when no highlight lasts to the cycle's end and every track ends at the still's value. `AnimatedSvgTests`
+  for byte, when no highlight lasts to the cycle's end, every track ends at the still's value and no action draws a
+  state. `AnimationStateTests` holds the state actions: their rolls and steps, each step's frame, the manifest, the
+  stylesheet output, the still and the roles' contrast. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
@@ -691,7 +864,6 @@ stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that s
 | SMIL in the stylesheet output | `flutter_svg` draws it no more than CSS, and the Web Animations API seeks CSS animations. mermaid's own step dots stay SMIL for parity. |
 | Problems only as `RenderOptions.Diagnostics` messages | A host or an agent would match message text, and would see them only after a render. |
 | Reduced motion as the final state alone | It removes the walk-through, which is the reason to animate a request flow. |
-| Playing on load by default | A chat with several diagrams that start moving on their own is distracting. |
 | The control bar in the player | Each host draws its controls in its own look. |
 
 ## Reversible decisions
@@ -703,10 +875,16 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | Whether `build` shows a sequence diagram's participants at the start or each with its first message | At the start, as no step | A step of only participants carries no message, and the lifelines frame what follows | Change the sequence expansion and its tests |
 | Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `pulse`, source edge order for `trace` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
 | Whether `RenderAnimated` returns separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
-| Whether a paused diagram shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
+| Whether a diagram plays on load | It plays, unless the host sets `AnimationOptions.Autoplay = false` | AgentDriver wants its diagrams moving in a chat, and a host that wants a still start has the option | Change the default of `AnimationOptions.Autoplay` and its tests. The metadata, the manifest and the controller follow it |
+| Whether a diagram repeats unless the source says otherwise | It loops, holding the final state for `hold` and returning to the end of the intro without a fade | A moving diagram that stops after one cycle leaves a reader who looked late with a still | Change the reader's default of `loop`, the expansion's `loop: false` and their tests |
+| Which steps a loop repeats | The steps after the leading steps that only `show` and have no label, as Mermaider's loop does | Replaying a reveal before every repeat hides the flow the loop is for, and a labelled step is part of that flow | Change `Intro` in the basic expansion and its tests. The block's own `intro` overrides it either way |
+| Who repeats the stylesheet output | The host's player. Without one the browser plays the cycle once | CSS cannot wait `hold` between iterations or start one at `intro` with one animation per element and property, which the hosts seek | Write a second animation per element and property for the repeats, and teach the controller and `same-picture-animation.mjs` to seek both |
+| Whether a diagram without autoplay shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
 | How `highlight` raises a node's outline | A `scale` pulse, held until the next step begins | `stroke-width` has no `inherit`, and the expansion does not know the stroke width the render gives, so it could not end on it | Change the `highlight` expansion and its tests |
 | What `flow` draws before its step | The dashes, still, from the start of the cycle | Before its first keyframe a track holds that keyframe's value, and the expansion does not know the edge's own dash | Change the `flow` expansion and its tests |
 | What `pulse` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
+| How `mark` colours a node | A ring around its box and a glyph, not its fill and outline | A ring and a glyph are an overlay both players draw alike, and a node's own paint would have to keep its label readable on every role's tint | Change `StateDrawing` and its tests |
+| What `clear` removes | The mark, the badge, the count and the meter, and the count's next roll starts from 0 | One word to reset a node is easier to write than one per state | Change the `clear` expansion and its tests |
 
 ## Rollout
 
@@ -721,4 +899,5 @@ Each step says what a person sees when it is done.
 | The Dart player, in AgentDriver | AgentDriver plays the manifest of a flowchart and a sequence diagram through the controller. | AgentDriver's |
 | Host controls | A host pauses, resumes, steps forward and back, and shows each step's caption, in the browser, with and without reduced motion. AgentDriver does the same in Flutter. | s |
 | The checks | CI fails when the browser draws a sampled time or a step other than `FrameAt(t)` or `FrameAtStep(n)`. AgentDriver holds its Flutter player the same way. | s |
+| Play on load and loop | A diagram moves as soon as it is shown, holds its final state for a rest and plays again from the end of its intro, in the site's controller and in AgentDriver's player from the manifest. | s |
 | Other types | Each type STM draws gets its natural order, its targets and its step labels. | s each |

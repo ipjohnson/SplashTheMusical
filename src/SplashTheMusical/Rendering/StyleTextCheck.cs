@@ -10,8 +10,8 @@ internal static class StyleTextCheck
 {
 	/// <summary>
 	/// Whether <paramref name="css"/> is a run of style rules whose selectors each start with
-	/// <c>#<paramref name="svgId"/></c>, of <c>@keyframes</c> rules and of <see cref="CssReducedMotionRule"/>s of such
-	/// style rules, and whose declarations each pass <see cref="CssDeclaration.IsAllowedText"/>.
+	/// <c>#<paramref name="svgId"/></c>, of <c>@keyframes</c> rules and of <see cref="CssReducedMotionRule"/>s and
+	/// <see cref="CssPrintRule"/>s of such style rules, and whose declarations each pass <see cref="CssDeclaration.IsAllowedText"/>.
 	/// </summary>
 	public static bool IsAllowed(ReadOnlySpan<char> css, string svgId)
 	{
@@ -37,7 +37,7 @@ internal static class StyleTextCheck
 					return false;
 				}
 			}
-			else if (prelude.SequenceEqual(CssReducedMotionRule.Prelude))
+			else if (prelude.SequenceEqual(CssReducedMotionRule.Condition) || prelude.SequenceEqual(CssPrintRule.Condition))
 			{
 				if (!StyleRules(ref css, svgId))
 				{

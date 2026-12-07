@@ -19,10 +19,10 @@ public class AnimationOptionsTests
 	private static readonly AnimationOptions Refuse = new() { OnProblem = AnimationProblemMode.Refuse };
 
 	[Test]
-	public void TheDefaultsDropProblemsAndStartPaused()
+	public void TheDefaultsDropProblemsAndPlayOnLoad()
 	{
 		var options = AnimationOptions.Default;
-		Verify(() => options.Enabled && !options.Autoplay && options.OnProblem == AnimationProblemMode.Drop);
+		Verify(() => options.Enabled && options.Autoplay && options.OnProblem == AnimationProblemMode.Drop);
 		Verify(() => MermaidOptions.Default.Animation == AnimationOptions.Default);
 		Verify(() => new RenderOptions().Animation == null);
 	}

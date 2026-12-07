@@ -14,11 +14,17 @@ public sealed record DiagramAnimation
 	/// <summary>The length of one cycle: the end of the last step.</summary>
 	public TimeSpan Duration { get; init; }
 
-	/// <summary>Whether the cycle repeats after Play.</summary>
+	/// <summary>Whether the cycle repeats, from <see cref="Intro"/>, after its final state has stayed for <see cref="Hold"/>. <c>true</c> unless the block says <c>loop: false</c>.</summary>
 	public bool Loop { get; init; }
 
 	/// <summary>The time the final state stays before a loop repeats.</summary>
 	public TimeSpan Hold { get; init; }
+
+	/// <summary>
+	/// The end of the steps that play once, before the ones a loop repeats: the block's <c>intro</c>, or the leading
+	/// steps of a preset or steps that only <c>show</c> and have no label. Zero when a loop repeats every step.
+	/// </summary>
+	public TimeSpan Intro { get; init; }
 
 	/// <summary>The tracks that play, in source order, with absolute times and the elements their targets name.</summary>
 	public IReadOnlyList<AnimationTrack> Tracks { get; init; } = [];
@@ -49,11 +55,17 @@ public sealed record AnimationTrack
 	/// <summary>The <c>id</c> the source gives the track, or <c>null</c>.</summary>
 	public string? Id { get; init; }
 
-	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A--&gt;B</c>.</summary>
+	/// <summary>The target as the source wrote it, such as <c>A</c>, <c>class:hot</c> or <c>A -&gt; B</c>.</summary>
 	public string Target { get; init; } = "";
 
-	/// <summary>The elements the target names that take <see cref="Property"/>, in document order.</summary>
+	/// <summary>The elements the target names that take <see cref="Property"/>, in the target's order.</summary>
 	public IReadOnlyList<AnimationElement> Elements { get; init; } = [];
+
+	/// <summary>
+	/// The elements of <see cref="Elements"/> a <see cref="AnimationProperty.Travel"/> track runs from their last end to
+	/// their first, because the target names them as a reply, such as <c>B -&gt; A</c> where only A has an edge to B.
+	/// </summary>
+	public IReadOnlyList<AnimationElement> Reversed { get; init; } = [];
 
 	public AnimationProperty Property { get; init; }
 
@@ -96,6 +108,40 @@ public enum AnimationProperty
 
 	/// <summary><c>travel</c>, a dot run along an edge or message, with or without a highlight of its path.</summary>
 	Travel,
+
+	/// <summary>
+	/// <c>role</c>, an <see cref="AnimationRoleValue"/> or <see cref="AnimationNone"/>: a ring and a glyph around a node
+	/// or participant, or the colour of an edge or a message, in the role's colour.
+	/// </summary>
+	Role,
+
+	/// <summary><c>badge</c>, an <see cref="AnimationBadge"/> or <see cref="AnimationNone"/>: a short text pinned above a node or participant.</summary>
+	Badge,
+
+	/// <summary>
+	/// <c>count</c>, an <see cref="AnimationCount"/> or <see cref="AnimationNone"/>: a number below a node or
+	/// participant, which rolls through the values between two keys.
+	/// </summary>
+	Count,
+
+	/// <summary><c>meter</c>, an <see cref="AnimationMeter"/> or <see cref="AnimationNone"/>: a row of slots below a node or participant, filled one by one between two keys.</summary>
+	Meter,
+}
+
+/// <summary>The role a <c>mark</c> gives an element, and the colours of a badge or a count.</summary>
+public enum AnimationRole
+{
+	/// <summary>Success, drawn with a check.</summary>
+	Ok,
+
+	/// <summary>Failure, drawn with a cross.</summary>
+	Fail,
+
+	/// <summary>A warning, drawn with an exclamation mark.</summary>
+	Warn,
+
+	/// <summary>Information, drawn with an i.</summary>
+	Info,
 }
 
 /// <summary>An element a target names: its id in the source, or <c>msg:&lt;n&gt;</c> for a sequence message.</summary>
@@ -117,12 +163,22 @@ public enum AnimationElementKind
 
 	/// <summary>A sequence diagram's message.</summary>
 	Message,
+
+	/// <summary>
+	/// What a <c>role</c>, <c>badge</c>, <c>count</c> or <c>meter</c> draws on another element, by an id such as
+	/// <c>API~badge-0</c>. No target names it: it is a layer of the outputs, whose opacity steps it in and out.
+	/// </summary>
+	Overlay,
 }
 
 /// <summary>A value at a time. <paramref name="Ease"/> is the easing of the change from the keyframe before it.</summary>
 public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Value, AnimationEase Ease);
 
-/// <summary>A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/> or <see cref="AnimationDash"/>.</summary>
+/// <summary>
+/// A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/>,
+/// <see cref="AnimationDash"/>, <see cref="AnimationRoleValue"/>, <see cref="AnimationBadge"/>,
+/// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/> or <see cref="AnimationNone"/>.
+/// </summary>
 public abstract record AnimationValue
 {
 	private protected AnimationValue()
@@ -157,6 +213,34 @@ public sealed record AnimationDash(IReadOnlyList<double> Pattern, double Offset)
 
 	public override int GetHashCode() => HashCode.Combine(Offset, Pattern.Count);
 }
+
+/// <summary>
+/// The value <c>none</c> of <c>role</c>, <c>badge</c>, <c>count</c> and <c>meter</c>: nothing is drawn. A key holds its
+/// value from just after its time, so <c>none</c> clears what the key before it drew.
+/// </summary>
+public sealed record AnimationNone : AnimationValue
+{
+	private AnimationNone()
+	{
+	}
+
+	public static AnimationNone Instance { get; } = new();
+}
+
+/// <summary>The value of <c>role</c>.</summary>
+public sealed record AnimationRoleValue(AnimationRole Role) : AnimationValue;
+
+/// <summary>The value of <c>badge</c>: its text, and the role whose colours it takes, or <c>null</c> for the theme's.</summary>
+public sealed record AnimationBadge(string Text, AnimationRole? Role) : AnimationValue;
+
+/// <summary>
+/// The value of <c>count</c>: a finite number, the unit written after it, which may be empty, and the role whose
+/// colours it takes, or <c>null</c> for the theme's.
+/// </summary>
+public sealed record AnimationCount(double Value, string Unit, AnimationRole? Role) : AnimationValue;
+
+/// <summary>The value of <c>meter</c>: <paramref name="Value"/> of <paramref name="Slots"/> slots filled.</summary>
+public sealed record AnimationMeter(int Value, int Slots) : AnimationValue;
 
 /// <summary>A cubic Bézier easing from (0, 0) to (1, 1), as CSS's <c>cubic-bezier</c> takes it.</summary>
 public readonly record struct AnimationEase(double X1, double Y1, double X2, double Y2)

@@ -236,12 +236,21 @@ public sealed record WriteOptions : IEquatable<WriteOptions>
   public string NewLine { get; init; }
 
 namespace SplashTheMusical.Animations
+public sealed record AnimationBadge : AnimationValue, IEquatable<AnimationBadge>
+  public AnimationBadge(string Text, AnimationRole? Role)
+  public AnimationRole? Role { get; init; }
+  public string Text { get; init; }
 public sealed record AnimationColor : AnimationValue, IEquatable<AnimationColor>
   public AnimationColor(string Value)
   public bool IsInherit { get; }
   public const string InheritValue = "inherit"
   public static AnimationColor Inherit { get; }
   public string Value { get; init; }
+public sealed record AnimationCount : AnimationValue, IEquatable<AnimationCount>
+  public AnimationCount(double Value, string Unit, AnimationRole? Role)
+  public AnimationRole? Role { get; init; }
+  public double Value { get; init; }
+  public string Unit { get; init; }
 public sealed record AnimationDash : AnimationValue, IEquatable<AnimationDash>
   public AnimationDash(IReadOnlyList<double> Pattern, double Offset)
   public IReadOnlyList<double> Pattern { get; init; }
@@ -272,6 +281,7 @@ public enum AnimationElementKind : int
   Group = 1
   Message = 4
   Node = 0
+  Overlay = 5
   Participant = 3
 public sealed record AnimationHighlight : IEquatable<AnimationHighlight>
   public AnimationHighlight(double Width, double Opacity, TimeSpan Until)
@@ -283,6 +293,12 @@ public readonly record struct AnimationKeyframe : IEquatable<AnimationKeyframe>
   public AnimationKeyframe(TimeSpan At, AnimationValue Value, AnimationEase Ease)
   public AnimationValue Value { get; init; }
   public TimeSpan At { get; init; }
+public sealed record AnimationMeter : AnimationValue, IEquatable<AnimationMeter>
+  public AnimationMeter(int Value, int Slots)
+  public int Slots { get; init; }
+  public int Value { get; init; }
+public sealed record AnimationNone : AnimationValue, IEquatable<AnimationNone>
+  public static AnimationNone Instance { get; }
 public sealed record AnimationNumber : AnimationValue, IEquatable<AnimationNumber>
   public AnimationNumber(double Value)
   public double Value { get; init; }
@@ -312,14 +328,26 @@ public enum AnimationProblemCode : int
   UnknownReference = 2
   UnknownTarget = 1
 public enum AnimationProperty : int
+  Badge = 9
+  Count = 10
   Dash = 6
   Fill = 3
+  Meter = 11
   Opacity = 0
+  Role = 8
   Scale = 2
   Stroke = 4
   StrokeWidth = 5
   Translate = 1
   Travel = 7
+public enum AnimationRole : int
+  Fail = 1
+  Info = 3
+  Ok = 0
+  Warn = 2
+public sealed record AnimationRoleValue : AnimationValue, IEquatable<AnimationRoleValue>
+  public AnimationRole Role { get; init; }
+  public AnimationRoleValue(AnimationRole Role)
 public sealed record AnimationStep : IEquatable<AnimationStep>
   public AnimationStep(TimeSpan Begin, TimeSpan End, string Label, string? From, string? To)
   public TimeSpan Begin { get; init; }
@@ -331,6 +359,7 @@ public sealed record AnimationTrack : IEquatable<AnimationTrack>
   public AnimationProperty Property { get; init; }
   public AnimationTravel? Travel { get; init; }
   public IReadOnlyList<AnimationElement> Elements { get; init; }
+  public IReadOnlyList<AnimationElement> Reversed { get; init; }
   public IReadOnlyList<AnimationKeyframe> Keyframes { get; init; }
   public TimeSpan Begin { get; init; }
   public TimeSpan End { get; init; }
@@ -350,6 +379,7 @@ public sealed record DiagramAnimation : IEquatable<DiagramAnimation>
   public IReadOnlyList<AnimationTrack> Tracks { get; init; }
   public TimeSpan Duration { get; init; }
   public TimeSpan Hold { get; init; }
+  public TimeSpan Intro { get; init; }
   public bool Loop { get; init; }
 
 namespace SplashTheMusical.Config
@@ -1843,7 +1873,6 @@ public sealed class EventModelingGwtStatement
   public required EventModelingEntityType EntityType { get; set; }
   public required string Entity { get; set; }
 public sealed class EventModelingLayout : DiagramLayout
-  public EventModelingLayout()
 public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
   public EventModelingModule()
   public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2011,6 +2040,65 @@ public sealed class GanttTask : GanttStatement
   public GanttTask(string name, string data)
   public string Data { get; }
   public string Name { get; }
+
+namespace SplashTheMusical.Diagrams.Git
+public sealed class GitBranch : GitStatement
+  public GitBranch(string name)
+  public double? Order { get; set; }
+  public string Name { get; }
+public sealed class GitBuilder
+  public GitBuilder Branch(string name, double? order = null)
+  public GitBuilder Checkout(string branch)
+  public GitBuilder CherryPick(string id, string? parent = null)
+  public GitBuilder Commit(string? id = null, string? tag = null, GitCommitType? type = null)
+  public GitBuilder Merge(string branch, string? id = null, string? tag = null)
+  public GitBuilder(GitDirection? direction = null, string? title = null)
+  public GitDocument Build()
+public sealed class GitCheckout : GitStatement
+  public GitCheckout(string branch)
+  public string Branch { get; }
+public sealed class GitCherryPick : GitStatement
+  public GitCherryPick()
+  public List<string> Tags { get; init; }
+  public string? Id { get; set; }
+  public string? Parent { get; set; }
+public sealed class GitCommit : GitStatement
+  public GitCommit()
+  public GitCommitType? Type { get; set; }
+  public List<string> Tags { get; init; }
+  public string? Id { get; set; }
+  public string? Message { get; set; }
+public enum GitCommitType : int
+  Highlight = 2
+  Normal = 0
+  Reverse = 1
+public enum GitDirection : int
+  BT = 2
+  LR = 0
+  TB = 1
+public sealed class GitDocument : MermaidDocument
+  public GitDirection? Direction { get; set; }
+  public GitDocument()
+  public List<GitStatement> Statements { get; init; }
+  public override string DiagramType { get; }
+  public string? DiagramTitle { get; set; }
+public sealed class GitLayout : DiagramLayout
+public sealed class GitMerge : GitStatement
+  public GitCommitType? Type { get; set; }
+  public GitMerge(string branch)
+  public List<string> Tags { get; init; }
+  public string Branch { get; }
+  public string? Id { get; set; }
+public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
+  public GitModule()
+  public override GitDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override GitLayout Layout(GitDocument document, DiagramRenderContext context)
+  public override bool Detect(ReadOnlySpan<char> text)
+  public override string DiagramType { get; }
+  public override void Render(GitDocument document, GitLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void Write(GitDocument document, StringBuilder output)
+public abstract class GitStatement
+  protected GitStatement()
 
 namespace SplashTheMusical.Diagrams.Info
 public sealed class InfoDocument : MermaidDocument
@@ -2326,9 +2414,12 @@ public sealed class RailroadBuilder
   public RailroadDocument Build()
   public static RailroadChoice Choice(params RailroadExpression[] alternatives)
   public static RailroadExclusion Except(RailroadExpression element, RailroadExpression except)
+  public static RailroadLookahead And(RailroadExpression element)
+  public static RailroadLookahead Not(RailroadExpression element)
   public static RailroadNonterminal Nonterminal(string name)
   public static RailroadOptional Optional(RailroadExpression element)
   public static RailroadRepetition OneOrMore(RailroadExpression element)
+  public static RailroadRepetition Repeat(RailroadExpression element, int min, int? max)
   public static RailroadRepetition ZeroOrMore(RailroadExpression element)
   public static RailroadSequence Sequence(params RailroadExpression[] elements)
   public static RailroadSpecial Special(string text)
@@ -2348,7 +2439,10 @@ public sealed class RailroadExclusion : RailroadExpression
   public required RailroadExpression Except { get; set; }
 public abstract class RailroadExpression
 public sealed class RailroadLayout : DiagramLayout
-  public RailroadLayout()
+public sealed class RailroadLookahead : RailroadExpression
+  public RailroadLookahead()
+  public bool Negative { get; set; }
+  public required RailroadExpression Element { get; set; }
 public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
   public RailroadModule(RailroadNotation notation = 0)
   public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -2362,7 +2456,9 @@ public sealed class RailroadNonterminal : RailroadExpression
   public RailroadNonterminal()
   public required string Name { get; set; }
 public enum RailroadNotation : int
+  Abnf = 2
   Ebnf = 1
+  Peg = 3
   Railroad = 0
 public sealed class RailroadOptional : RailroadExpression
   public RailroadOptional()
@@ -2370,6 +2466,7 @@ public sealed class RailroadOptional : RailroadExpression
 public sealed class RailroadRepetition : RailroadExpression
   public RailroadRepetition()
   public int Min { get; set; }
+  public int? Max { get; set; }
   public required RailroadExpression Element { get; set; }
 public sealed class RailroadRule
   public RailroadRule()
