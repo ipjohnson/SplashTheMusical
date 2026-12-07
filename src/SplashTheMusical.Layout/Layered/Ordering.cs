@@ -338,10 +338,17 @@ internal static class Ordering
 					sideOf[slot] = ++sides;
 				}
 
+				// The distinct offsets of the side, kept sorted.
 				var known = buffers.OrderSideFixed[sideOf[slot] - 1];
-				if (!known.Contains(offset))
+				var at = 0;
+				while (at < known.Count && known[at] < offset)
 				{
-					known.Add(offset);
+					at++;
+				}
+
+				if (at == known.Count || !known[at].Equals(offset))
+				{
+					known.Insert(at, offset);
 				}
 			}
 		}
@@ -353,11 +360,6 @@ internal static class Ordering
 			{
 				own[side - 1] = true;
 			}
-		}
-
-		for (var s = 0; s < sides; s++)
-		{
-			buffers.OrderSideFixed[s].Sort();
 		}
 
 		var offsets = LayeredScratch.Cleared(ref buffers.OrderOffsets, vertices);
@@ -372,7 +374,16 @@ internal static class Ordering
 
 			var known = buffers.OrderSideFixed[side];
 			var ports = known.Count + (own[side] ? 1 : 0);
-			var port = end.Offset is { } offset ? known.IndexOf(offset) : ports - 1;
+			var port = ports - 1;
+			if (end.Offset is { } offset)
+			{
+				port = 0;
+				while (!known[port].Equals(offset))
+				{
+					port++;
+				}
+			}
+
 			ref var pair = ref offsets[end.Vertex];
 			var list = end.Up
 				? pair.Up ??= Zeros(buffers.OrderOffsetLists, ref used, up[end.Vertex]!.Count)
