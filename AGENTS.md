@@ -26,7 +26,7 @@ mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
-mise run rough-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt, roughjs's drawables of the calls RoughTests checks
+mise run rough-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt and paths.txt, roughjs's drawables of the calls RoughTests and RoughPathTests check
 mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts, V8's Math.log and Math.pow and Chromium's Math.sin and Math.cos
 mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose, cytoscape-fcose's spectral layouts and layouts of the architecture graphs
 mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
@@ -665,11 +665,18 @@ own, and `EndSeed` is the seed the call leaves. `RoughRenderer` holds the render
 `rectangle`, `ellipse`, `arc` and `curve` with roughness, bowing, multiple strokes and `preserveVertices`, and
 `RoughGenerator` the generator's methods of the same shapes and `circle`, which return a `RoughDrawable` of
 `RoughOpSet`s, with a solid fill before the outline. It refuses roughjs's pattern fills, which are not ported. Each
-draw and each sum keeps roughjs's order, so a seeded call gives roughjs's ops. `mise run rough-fixture` writes
-`tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt` with `tools/oracle/rough-fixture.mjs`, which calls the pinned
-roughjs's generator on each method over seeds, options and fills, with `Math.random` as mulberry32 from seed 1 for each
-call. `RoughTests` in `tests/SplashTheMusical.Tests/Layout` holds every op to it within 0.01, and the seed each call ends
-on exactly. `ShapeElement.Bounds` measures a rough circle with `PathBounds.Measure` on the drawable of
+draw and each sum keeps roughjs's order, so a seeded call gives roughjs's ops. `RoughGenerator.Path` draws an SVG
+path's `d` as roughjs's `path` does, with `RoughRenderer.SvgPath` and `RoughOptions.Simplification`. It reads the `d`
+with `PathData`, the port of path-data-parser 0.1.0, which turns relative commands absolute and arcs, quadratic and
+smooth curves into cubic ones, and flattens it with `PointsOnPath` and `PointsOnCurve`, the ports of points-on-path
+0.2.1 and points-on-curve 0.2.0. It throws `FormatException` on a `d` roughjs cannot read or never finishes reading,
+and `ArgumentException` where points-on-curve recurses without end, on a curve that never gets flat or a negative
+distance.
+`mise run rough-fixture` writes `tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt` and `paths.txt` with
+`tools/oracle/rough-fixture.mjs`, which calls the pinned roughjs's generator on each method over seeds, options and
+fills, and its `path` on the `d` of mermaid's shapes and on every command, with `Math.random` as mulberry32 from seed 1
+for each call. `RoughTests` and `RoughPathTests` in `tests/SplashTheMusical.Tests/Layout` hold every op and flattened
+point to them within 0.01, and the seed each call ends on exactly. `ShapeElement.Bounds` measures a rough circle with `PathBounds.Measure` on the drawable of
 `RoughGenerator.Circle` at roughness 0, as the classic look draws it.
 
 `src/SplashTheMusical.Layout/Fcose` ports the spectral layout of cytoscape-fcose 2.2.0, with layout-base 2.0.1's

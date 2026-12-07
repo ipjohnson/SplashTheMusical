@@ -1,10 +1,10 @@
 namespace SplashTheMusical.Layout.Rough;
 
 /// <summary>
-/// roughjs 4.6.6's <c>RoughGenerator</c> for lines, rectangles, ellipses, circles, linear paths, polygons, arcs and
-/// curves, with solid fills. A drawable's outline is computed first and drawn last, after its fill, as roughjs orders
-/// them. The caller gives each call its own <see cref="RoughOptions"/>, which stand for the generator's merge of its
-/// defaults and the call's options.
+/// roughjs 4.6.6's <c>RoughGenerator</c> for lines, rectangles, ellipses, circles, linear paths, polygons, arcs,
+/// curves and SVG paths, with solid fills. A drawable's outline is computed first and drawn last, after its fill, as
+/// roughjs orders them. The caller gives each call its own <see cref="RoughOptions"/>, which stand for the generator's
+/// merge of its defaults and the call's options.
 /// </summary>
 internal static class RoughGenerator
 {
@@ -90,6 +90,91 @@ internal static class RoughGenerator
 
 		return Outlined("curve", paths, outline, o);
 	}
+
+	/// <summary>
+	/// <c>path</c> of an SVG path's <c>d</c>. A solid fill follows the path's own segments when it has one subpath, and
+	/// fills the flattened points of each subpath otherwise. With <see cref="RoughOptions.Simplification"/> under 1 the
+	/// outline is a linear path through each subpath's simplified points. It throws <see cref="FormatException"/> on a
+	/// <c>d</c> roughjs cannot read.
+	/// </summary>
+	public static RoughDrawable Path(string? d, RoughOptions o)
+	{
+		var paths = new List<RoughOpSet>(2);
+		if (string.IsNullOrEmpty(d))
+		{
+			return new RoughDrawable("path", paths, o);
+		}
+
+		var normalized = PathData.Normalize(PathData.Absolutize(PathData.Parse(CleanPath(d))));
+		var hasFill = Filled(o) && o.Fill != "transparent" && o.Fill != None;
+		var hasStroke = o.Stroke != None;
+		var simplified = o.Simplification != 0 && o.Simplification < 1;
+		var distance = simplified ? 4 - 4 * o.Simplification : (1 + o.Roughness) / 2;
+		var sets = PointsOnPath.Run(normalized, 1, distance);
+		var shape = RoughRenderer.SvgPath(normalized, o);
+		if (hasFill)
+		{
+			var solid = Solid(o);
+			if (sets.Count == 1)
+			{
+				var fillShape = RoughRenderer.SvgPath(normalized, solid with
+				{
+					DisableMultiStroke = true,
+					Roughness = o.Roughness != 0 && !double.IsNaN(o.Roughness) ? o.Roughness + o.FillShapeRoughnessGain : 0,
+				});
+				paths.Add(new RoughOpSet(RoughOpSetType.FillPath, MergedShape(fillShape.Ops)));
+			}
+			else
+			{
+				paths.Add(RoughRenderer.SolidFillPolygon([.. sets], solid));
+			}
+		}
+
+		if (hasStroke)
+		{
+			if (simplified)
+			{
+				foreach (var set in sets)
+				{
+					paths.Add(RoughRenderer.LinearPath(set, false, o));
+				}
+			}
+			else
+			{
+				paths.Add(shape);
+			}
+		}
+
+		return new RoughDrawable("path", paths, o);
+	}
+
+	/// <summary>
+	/// The replacements <c>path</c> makes before it reads <c>d</c>: each line feed as a space, and each white space after
+	/// a minus sign dropped. Its third replacement is given the string <c>'/(\s\s)/g'</c>, which JavaScript reads as
+	/// <c>/(ss)/g</c>, and not a regular expression, so it replaces the first occurrence of that text.
+	/// </summary>
+	internal static string CleanPath(string d)
+	{
+		var text = new System.Text.StringBuilder(d.Length);
+		for (var i = 0; i < d.Length; i++)
+		{
+			var c = d[i] == '\n' ? ' ' : d[i];
+			text.Append(c);
+			if (c == '-' && i + 1 < d.Length && IsJsWhiteSpace(d[i + 1]))
+			{
+				i++;
+			}
+		}
+
+		var cleaned = text.ToString();
+		const string Literal = "/(ss)/g";
+		var at = cleaned.IndexOf(Literal, StringComparison.Ordinal);
+		return at < 0 ? cleaned : string.Concat(cleaned.AsSpan(0, at), " ", cleaned.AsSpan(at + Literal.Length));
+	}
+
+	/// <summary>Whether a character matches JavaScript's <c>\s</c>.</summary>
+	private static bool IsJsWhiteSpace(char c) =>
+		(int)c is (>= 0x09 and <= 0x0D) or 0x20 or 0xA0 or 0x1680 or (>= 0x2000 and <= 0x200A) or 0x2028 or 0x2029 or 0x202F or 0x205F or 0x3000 or 0xFEFF;
 
 	private static RoughDrawable Outlined(string shape, List<RoughOpSet> paths, RoughOpSet outline, RoughOptions o)
 	{

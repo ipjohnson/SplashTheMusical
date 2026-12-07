@@ -2,7 +2,7 @@ namespace SplashTheMusical.Layout.Rough;
 
 /// <summary>
 /// The strokes of roughjs 4.6.6's <c>renderer.ts</c>: <c>line</c>, <c>linearPath</c>, <c>polygon</c>,
-/// <c>rectangle</c>, <c>ellipse</c>, <c>arc</c> and <c>curve</c> with their private helpers. Each draw of the random
+/// <c>rectangle</c>, <c>ellipse</c>, <c>arc</c>, <c>curve</c> and <c>svgPath</c> with their private helpers. Each draw of the random
 /// generator and each sum keeps roughjs's order, so a seeded call gives roughjs's ops and leaves its seed.
 /// </summary>
 internal static class RoughRenderer
@@ -185,6 +185,42 @@ internal static class RoughRenderer
 		return Path(ops);
 	}
 
+	/// <summary><c>svgPath</c> of a path's <c>d</c>.</summary>
+	public static RoughOpSet SvgPath(string path, RoughOptions o) =>
+		SvgPath(PathData.Normalize(PathData.Absolutize(PathData.Parse(path))), o);
+
+	/// <summary><c>svgPath</c> of a path already normalized by <see cref="PathData.Normalize"/>: each line and closing line as a double line, and each cubic curve as two rough curves.</summary>
+	public static RoughOpSet SvgPath(List<PathSegment> normalized, RoughOptions o)
+	{
+		var ops = new List<RoughOp>();
+		var first = new RoughPoint(0, 0);
+		var current = new RoughPoint(0, 0);
+		foreach (var (key, data) in normalized)
+		{
+			switch (key)
+			{
+				case 'M':
+					current = new(data[0], data[1]);
+					first = current;
+					break;
+				case 'L':
+					ops.AddRange(DoubleLine(current.X, current.Y, data[0], data[1], o));
+					current = new(data[0], data[1]);
+					break;
+				case 'C':
+					BezierTo(data[0], data[1], data[2], data[3], data[4], data[5], current, o, ops);
+					current = new(data[4], data[5]);
+					break;
+				case 'Z':
+					ops.AddRange(DoubleLine(current.X, current.Y, first.X, first.Y, o));
+					current = first;
+					break;
+			}
+		}
+
+		return Path(ops);
+	}
+
 	private static RoughOpSet Path(List<RoughOp> ops) => new(RoughOpSetType.Path, ops);
 
 	private static double Offset(double min, double max, RoughOptions o, double roughnessGain = 1) =>
@@ -241,6 +277,31 @@ internal static class RoughRenderer
 			x2 + (preserveVertices ? 0 : OffsetOpt(vertexOffset, o, roughnessGain)),
 			y2 + (preserveVertices ? 0 : OffsetOpt(vertexOffset, o, roughnessGain))));
 		return ops;
+	}
+
+	/// <summary><c>_bezierTo</c>: a curve from <paramref name="current"/>, the second one with its start moved too.</summary>
+	private static void BezierTo(double x1, double y1, double x2, double y2, double x, double y, RoughPoint current, RoughOptions o, List<RoughOp> ops)
+	{
+		var maxOffset = o.MaxRandomnessOffset != 0 && !double.IsNaN(o.MaxRandomnessOffset) ? o.MaxRandomnessOffset : 1;
+		ReadOnlySpan<double> ros = [maxOffset, maxOffset + 0.3];
+		var iterations = o.DisableMultiStroke ? 1 : 2;
+		var preserveVertices = o.PreserveVertices;
+		for (var i = 0; i < iterations; i++)
+		{
+			ops.Add(i == 0
+				? RoughOp.Move(current.X, current.Y)
+				: RoughOp.Move(
+					current.X + (preserveVertices ? 0 : OffsetOpt(ros[0], o)),
+					current.Y + (preserveVertices ? 0 : OffsetOpt(ros[0], o))));
+			var (fx, fy) = preserveVertices ? (x, y) : (x + OffsetOpt(ros[i], o), y + OffsetOpt(ros[i], o));
+			ops.Add(RoughOp.BCurveTo(
+				x1 + OffsetOpt(ros[i], o),
+				y1 + OffsetOpt(ros[i], o),
+				x2 + OffsetOpt(ros[i], o),
+				y2 + OffsetOpt(ros[i], o),
+				fx,
+				fy));
+		}
 	}
 
 	private static List<RoughOp> CurveWithOffset(IReadOnlyList<RoughPoint> points, double offset, RoughOptions o)
