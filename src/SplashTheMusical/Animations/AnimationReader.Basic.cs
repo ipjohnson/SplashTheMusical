@@ -71,7 +71,7 @@ internal sealed partial class AnimationReader
 		else if (root.Value.Kind == MermaidValueKind.Mapping)
 		{
 			parts = ReadOptions(root);
-			endings = parts.Endings is { } list ? ReadEndingList(list) : [];
+			endings = parts.Endings is { } list ? ReadEndingList(list, parts.Marks is not null) : [];
 			expansion = ExpandBasic(parts, endings.Count > 0 ? endings[0] : null);
 
 			// The first ending may have no steps of its own where a later one has.

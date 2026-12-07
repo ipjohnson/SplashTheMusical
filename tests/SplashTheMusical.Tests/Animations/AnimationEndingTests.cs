@@ -127,6 +127,52 @@ public class AnimationEndingTests
 	}
 
 	[Test]
+	public void AnEndingsStepsHaveNoPlaceAfterTheBlocksMarks()
+	{
+		var animation = Animate(
+			"""
+			tracks:
+			  - target: Client
+			    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]
+			marks:
+			  - { at: 2s, label: Client shows }
+			endings:
+			  - name: One
+			    steps:
+			      - label: Balancer shows
+			        show: [Balancer]
+			  - name: Two
+			    steps:
+			      - show: [DB]
+			    tracks:
+			      - target: DB
+			        opacity: [{ at: 2s, value: 0 }, { at: 3s, value: 1 }]
+			  - name: Three
+			    steps:
+			      - show: [DB]
+			    marks:
+			      - { at: 3s, label: DB shows }
+			""",
+			Body);
+
+		var problems = animation.Problems.Select(p => $"{p.Path}: {p.Message}").ToList();
+		Verify(() => problems.SequenceEqual(new[]
+		{
+			"endings[0].steps: the block has marks, so the steps of the ending 'One' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
+			"endings[1].steps: the block has marks, so the steps of the ending 'Two' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
+		}), $"{string.Join('\n', problems)}");
+		Verify(() => animation.Problems.All(p => p.Line > 0));
+		Verify(() => animation.Endings.Select(e => e.Name).SequenceEqual(new[] { "Two", "Three" }));
+		var (two, three) = (animation.Endings[0], animation.Endings[1]);
+		Verify(() => Spans(two.Animation).SequenceEqual(new[] { "0-2 Client shows", "2-3 Step 2" }), $"{string.Join('\n', Spans(two.Animation))}");
+		Verify(() => two.Begin == Seconds(2) && two.Animation.Tracks.Select(t => t.Target).SequenceEqual(new[] { "Client", "DB" }));
+		Verify(() => Spans(three.Animation).SequenceEqual(new[] { "0-2 Client shows", "2-3 DB shows" }), $"{string.Join('\n', Spans(three.Animation))}");
+		Verify(() => Desc(Render(Source(
+			"tracks:\n  - target: Client\n    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]\nmarks:\n  - { at: 2s, label: Client shows }\nendings:\n  - name: Three\n    marks:\n      - { at: 3s, label: DB shows }",
+			Body))) == "1. Client shows\nEnding: Three\n2. DB shows");
+	}
+
+	[Test]
 	public void TheIntroIsOnlyAmongTheSharedSteps()
 	{
 		var shared = Animate("steps:\n  - show: [Client]\nendings:\n  - name: One\n    steps:\n      - show: [Balancer]\n      - travel: Client -> Balancer", Body);

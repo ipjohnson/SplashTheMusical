@@ -138,7 +138,7 @@ internal sealed partial class AnimationReader
 		}
 
 		var parts = ReadOptions(root);
-		var endings = parts.Endings is { } list ? ReadEndingList(list) : [];
+		var endings = parts.Endings is { } list ? ReadEndingList(list, parts.Marks is not null) : [];
 		return endings.Count == 0
 			? ReadExpanded(root, ExpandBasic(parts, null), parts.Tracks, parts.Marks, null)
 			: ReadEndings(root, parts, endings);
@@ -205,9 +205,10 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The endings of <c>endings</c>, each with a name no ending before it has. An ending with a problem in its name or
-	/// without steps, tracks or marks is reported and left out.
+	/// without steps, tracks or marks is reported and left out. With <paramref name="blockMarks"/>, the steps of an
+	/// ending without marks are reported and dropped, and the ending with them when it has no tracks.
 	/// </summary>
-	private List<EndingDraft> ReadEndingList(Node list)
+	private List<EndingDraft> ReadEndingList(Node list, bool blockMarks)
 	{
 		var endings = new List<EndingDraft>();
 		var names = new HashSet<string>(StringComparer.Ordinal);
@@ -287,6 +288,22 @@ internal sealed partial class AnimationReader
 			{
 				Report(AnimationProblemCode.InvalidValue, item, $"the ending '{name}' has no steps: write steps: and the steps after the shared ones");
 				continue;
+			}
+
+			// The block's marks replace the shared steps' marks, so the ending's steps, which begin where the shared
+			// steps end, would end before the block's marks.
+			if (blockMarks && steps is { } placed && marks is null)
+			{
+				Report(
+					AnimationProblemCode.InvalidValue,
+					placed,
+					$"the block has marks, so the steps of the ending '{name}' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
+					onKey: true);
+				steps = null;
+				if (tracks is null)
+				{
+					continue;
+				}
 			}
 
 			endings.Add(new EndingDraft(name, role, steps, tracks, marks));
