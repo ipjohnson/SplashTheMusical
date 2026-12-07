@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Gantt;
 
@@ -32,14 +31,14 @@ public class GanttParserTests
 			.Should().Be(("gantt", "A Gantt Diagram", "YYYY-MM-DD", "%d/%m", "1week"));
 		document.TodayMarker.Should().Be("stroke-width:5px,stroke:#0f0");
 		(document.InclusiveEndDates, document.Weekday, document.WeekendStart).Should().Be((true, DayOfWeek.Monday, DayOfWeek.Friday));
-		document.Excludes.Should().Equal("weekends");
-		document.Includes.Should().Equal("2014-01-11");
+		document.Excludes.Should().Equal(["weekends"]);
+		document.Includes.Should().Equal(["2014-01-11"]);
 		document.Statements.Select(Line).Should().Equal(
-			"section Section",
+			["section Section",
 			"task A task          |a1, 2014-01-01, 30d",
 			"task Another task    |after a1, 20d",
 			"section Another",
-			"task another task    | 24d");
+			"task another task    | 24d"]);
 	}
 
 	[Test]
@@ -48,7 +47,7 @@ public class GanttParserTests
 		var document = Parse("gantt\ndateFormat YYYY\ntitle One\ndateFormat  DD-MM\ntitle Two\nexcludes weekends\nexcludes 2024-01-01, friday\n");
 
 		(document.DateFormat, document.DiagramTitle).Should().Be((" DD-MM", "Two"));
-		document.Excludes.Should().Equal("weekends", "2024-01-01, friday");
+		document.Excludes.Should().Equal(["weekends", "2024-01-01, friday"]);
 	}
 
 	[Test]
@@ -65,11 +64,11 @@ public class GanttParserTests
 			""");
 
 		document.Statements.OfType<GanttClick>().Select(c => $"{c.Ids}|{c.Callback}|{c.CallbackArguments}|{c.Href}").Should().Equal(
-			"t1|cb||",
+			["t1|cb||",
 			"t1|cb|\"x\", y|",
 			"t1|||https://a.org",
 			"t1|cb|z|https://b.org",
-			"t1,t2|cb|w|https://c.org");
+			"t1,t2|cb|w|https://c.org"]);
 	}
 
 	[Test]
@@ -78,7 +77,7 @@ public class GanttParserTests
 		var document = Parse("GANTT\n%% a comment\nTitle T\nSECTION S\nx%% the rest of a line that starts with one character\nb :1d\n");
 
 		document.DiagramTitle.Should().Be("T");
-		document.Statements.Select(Line).Should().Equal("section S", "task b |1d");
+		document.Statements.Select(Line).Should().Equal(["section S", "task b |1d"]);
 	}
 
 	[Test]
@@ -95,7 +94,7 @@ public class GanttParserTests
 	{
 		var document = Parse("gantt\nsection #35; and #quot;\nTask #9829; :a, 2024-01-01, 1d\n");
 
-		document.Statements.Select(Line).Should().Equal("section #35; and #quot;", "task Task #9829; |a, 2024-01-01, 1d");
+		document.Statements.Select(Line).Should().Equal(["section #35; and #quot;", "task Task #9829; |a, 2024-01-01, 1d"]);
 	}
 
 	[Test]
@@ -103,7 +102,7 @@ public class GanttParserTests
 	{
 		var document = Parse("gantt\na :x, 2024-01-01, 1d;b :2d\n");
 
-		document.Statements.Select(Line).Should().Equal("task a |x, 2024-01-01, 1d", "task ;b |2d");
+		document.Statements.Select(Line).Should().Equal(["task a |x, 2024-01-01, 1d", "task ;b |2d"]);
 	}
 
 	[Test]
@@ -122,7 +121,7 @@ public class GanttParserTests
 		var document = GanttParser.Parse(source, new DiagramParseContext("gantt", 0, ResourceLimits.Default, diagnostics));
 
 		document.Should().BeNull(reason);
-		diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
 	[Test]

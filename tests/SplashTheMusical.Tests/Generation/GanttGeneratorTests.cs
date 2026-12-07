@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Gantt;
 
@@ -50,12 +49,6 @@ public class GanttGeneratorTests
 			}
 		}, iter: 2_000, threads: 1);
 
-		seen.Should().Contain([
-			"title", "dateFormat", "axisFormat", "tickInterval", "todayMarker", "inclusiveEndDates", "weekday", "weekend", "excludes", "includes",
-			"accTitle:", "accDescr:", "accDescr {", "section",
-			"items PreviousTaskEnd", "items StartDate", "items StartDate id", "after", "start date", "until", "end date",
-			"duration d", "duration w", "duration h", "duration m", "duration s", "duration ms", "duration M", "duration y",
-			"active", "done", "crit", "milestone", "vert", "click call", "click href", "click both", "click arguments",
-		]);
+		seen.ToList().Should().Contain("title").And.Contain("dateFormat").And.Contain("axisFormat").And.Contain("tickInterval").And.Contain("todayMarker").And.Contain("inclusiveEndDates").And.Contain("weekday").And.Contain("weekend").And.Contain("excludes").And.Contain("includes").And.Contain("accTitle:").And.Contain("accDescr:").And.Contain("accDescr {").And.Contain("section").And.Contain("items PreviousTaskEnd").And.Contain("items StartDate").And.Contain("items StartDate id").And.Contain("after").And.Contain("start date").And.Contain("until").And.Contain("end date").And.Contain("duration d").And.Contain("duration w").And.Contain("duration h").And.Contain("duration m").And.Contain("duration s").And.Contain("duration ms").And.Contain("duration M").And.Contain("duration y").And.Contain("active").And.Contain("done").And.Contain("crit").And.Contain("milestone").And.Contain("vert").And.Contain("click call").And.Contain("click href").And.Contain("click both").And.Contain("click arguments");
 	}
 }

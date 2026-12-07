@@ -48,7 +48,7 @@ public class GanttTimeTests
 
 		var years = new GanttTimeScale(JsDate.Utc(1900, 0, 1), JsDate.Utc(1935, 0, 1), 0, 250);
 		SequenceAssert.Equal(years.Ticks(null).Select(Iso), "1900-01-01", "1905-01-01", "1910-01-01", "1915-01-01", "1920-01-01", "1925-01-01", "1930-01-01", "1935-01-01");
-		Verify(() => years[JsDate.Utc(1913, 0, 1)] == 93);
+		years[JsDate.Utc(1913, 0, 1)].Should().Be(93);
 
 		SequenceAssert.Equal(new GanttTimeScale(1000, 1040, 0, 634).Ticks(null).Select(JsNumber.ToString), "1000", "1005", "1010", "1015", "1020", "1025", "1030", "1035", "1040");
 	}
@@ -61,15 +61,16 @@ public class GanttTimeTests
 		SequenceAssert.Equal(
 			scale.Ticks(GanttTimeInterval.DayInterval.Every(10)).Select(Iso),
 			"2014-01-01", "2014-01-11", "2014-01-21", "2014-01-31", "2014-02-01", "2014-02-11");
-		Verify(() => GanttTimeInterval.DayInterval.Every(0) == null);
+		GanttTimeInterval.DayInterval.Every(0).Should().BeNull();
 	}
 
 	[Test]
 	public void ADomainOfOneDateMapsToTheMiddle()
 	{
 		var scale = new GanttTimeScale(5, 5, 0, 634);
-		Verify(() => scale[5] == 317 && scale[1e9] == 317);
-		Verify(() => double.IsNaN(scale[double.NaN]));
+		scale[5].Should().Be(317);
+		scale[1e9].Should().Be(317);
+		double.IsNaN(scale[double.NaN]).Should().BeTrue();
 	}
 
 	private static string Iso(double time) =>

@@ -39,6 +39,6 @@ public class JourneyLayoutTests
 			File.WriteAllLines(diffFile, all);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 }

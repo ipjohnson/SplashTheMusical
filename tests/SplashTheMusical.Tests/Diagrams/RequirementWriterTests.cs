@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Tests.Generation;
 
@@ -87,7 +86,7 @@ public class RequirementWriterTests
 	{
 		var document = new RequirementBuilder().Requirement("r", text: value).Build();
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -97,7 +96,7 @@ public class RequirementWriterTests
 	{
 		var document = new RequirementDocument { Statements = [new RequirementStyle(["a"], ["fill:#f96;"])] };
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

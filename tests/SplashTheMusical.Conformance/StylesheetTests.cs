@@ -83,9 +83,9 @@ public class StylesheetTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
-		Verify(() => cases.Count == 26);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
+		cases.Should().HaveCount(26);
 	}
 
 	private static string ClassLine(string id, IReadOnlyList<string> styles, IReadOnlyList<string> textStyles) =>

@@ -60,8 +60,8 @@ public class ElkInputTests
 		}
 
 		var stale = same.Concat(listed.Keys.Select(name => name + " is not a case with an ELK recording of the compared types"));
-		Verify(!unlisted.Any(), $"{string.Join("\n", unlisted)}");
-		Verify(!stale.Any(), $"{string.Join("\n", stale)}");
+		unlisted.Should().BeEmpty($"{string.Join("\n", unlisted)}");
+		stale.Should().BeEmpty($"{string.Join("\n", stale)}");
 	}
 
 	/// <summary>
@@ -83,7 +83,7 @@ public class ElkInputTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join("\n", problems)}");
+		problems.Should().BeEmpty($"{string.Join("\n", problems)}");
 	}
 
 	/// <summary>The cases of the list, each with its issue line.</summary>

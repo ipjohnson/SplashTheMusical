@@ -10,7 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="TUnit" />
-    <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="CsCheck" />
     <PackageReference Include="VerificationGlue" />
     <PackageReference Include="VerificationGlue.Mocks" />

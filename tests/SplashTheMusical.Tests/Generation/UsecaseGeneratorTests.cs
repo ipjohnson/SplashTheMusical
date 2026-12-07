@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Usecase;
 
@@ -32,7 +31,7 @@ public class UsecaseGeneratorTests
 			"classes", "flag", "relation id", "relation label", "relation length",
 			.. Enum.GetNames<UsecaseRelationshipType>(), .. Enum.GetNames<UsecaseArrowType>(),
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Visit(UsecaseDocument document, HashSet<string> seen)

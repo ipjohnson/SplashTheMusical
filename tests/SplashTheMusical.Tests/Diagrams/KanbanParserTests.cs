@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Kanban;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -24,10 +23,10 @@ public class KanbanParserTests
 
 		document.DiagramType.Should().Be("kanban");
 		document.Nodes.Select(n => (n.Indent, n.Id, n.Description, n.Shape)).Should().Equal(
-			(2, "todo", "To do", KanbanNodeShape.Rect),
+			[(2, "todo", "To do", KanbanNodeShape.Rect),
 			(4, "a", "Write docs", KanbanNodeShape.RoundedRect),
 			(4, null, "Circle", KanbanNodeShape.Circle),
-			(4, "b", null, KanbanNodeShape.Default));
+			(4, "b", null, KanbanNodeShape.Default)]);
 		var card = document.Nodes[1];
 		(card.Icon, card.CssClasses).Should().Be(("star", "urgent wide"));
 		var metadata = card.Metadata!;
@@ -97,7 +96,7 @@ public class KanbanParserTests
 		parsed.Should().Be(accepted, string.Join('\n', diagnostics));
 		if (!accepted)
 		{
-			diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+			diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 		}
 	}
 
@@ -144,12 +143,12 @@ public class KanbanParserTests
 		var data = KanbanData.From(document).Nodes;
 
 		data.Select(n => (n.IsGroup, n.ParentId, n.Id, n.Label)).Should().Equal(
-			(true, (string?)null, "a", "a"),
+			[(true, (string?)null, "a", "a"),
 			(false, "a", "b", "b"),
 			(true, null, "a", "a"),
 			(false, "a", "b", "b"),
 			(true, null, "x", "x"),
-			(false, "x", "y", "<b>z</b>"));
+			(false, "x", "y", "<b>z</b>")]);
 		(data[^1].Assigned, data[^1].Icon).Should().Be(("knsv", "<i>i</i>"));
 	}
 
@@ -161,7 +160,7 @@ public class KanbanParserTests
 			Nodes = [new KanbanNode(2, "<script>x</script>"), new KanbanNode(4, null, "<script>y</script>"), new KanbanNode(4, "c")],
 		};
 
-		KanbanData.From(document).Nodes.Select(n => (n.Id, n.ParentId)).Should().Equal(("kbn0", null), ("kbn1", "kbn0"), ("c", "kbn0"));
+		KanbanData.From(document).Nodes.Select(n => (n.Id, n.ParentId)).Should().Equal([("kbn0", null), ("kbn1", "kbn0"), ("c", "kbn0")]);
 	}
 
 	[Test]
@@ -171,7 +170,7 @@ public class KanbanParserTests
 
 		var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(document));
 
-		Verify(() => thrown.Diagnostics[0].Message == "Items without section detected, found section (\"b\")");
+		thrown.Diagnostics[0].Message.Should().Be("Items without section detected, found section (\"b\")");
 	}
 
 	private static KanbanDocument Parse(string source) =>

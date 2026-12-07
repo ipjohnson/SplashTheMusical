@@ -27,9 +27,9 @@ public class ElkRecordsTests
 			}
 		}
 
-		Verify(() => files > 0);
-		Verify(() => layouts >= files);
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems");
+		files.Should().BeGreaterThan(0);
+		layouts.Should().BeGreaterThanOrEqualTo(files);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems");
 	}
 
 	[Test]
@@ -51,7 +51,7 @@ public class ElkRecordsTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -85,23 +85,28 @@ public class ElkRecordsTests
 
 		var records = ElkRecords.Parse(lines, "inline");
 
-		Verify(() => records.Count == 2);
+		records.Should().HaveCount(2);
 		var first = records[0];
-		Verify(() => first.Input.Nodes[1] == new ElkNodeInput("a b", "root", 10.5, 20, null, null));
-		Verify(() => first.Input.Ports[0].Node == "a b");
-		Verify(() => first.Input.Labels[0].Text == "line\none");
-		Verify(() => first.Input.Edges[0].Sources.Single() == "a b" && first.Input.Edges[0].Targets.Single() == "p");
-		Verify(() => first.Input.Options.Count == 3);
-		Verify(() => first.Input.Options[0] == new ElkOption(false, "node", "root", null, "elk.direction", "DOWN"));
-		Verify(() => first.Input.Options[1].LabelIndex == 0 && first.Input.Options[2].IsProperty);
-		Verify(() => first.Output.Places[1] == new ElkPlace("a b", "root", 12, 12, 10.5, 20));
-		Verify(() => first.Output.Ports[0].X == 1);
+		first.Input.Nodes[1].Should().Be(new ElkNodeInput("a b", "root", 10.5, 20, null, null));
+		first.Input.Ports[0].Node.Should().Be("a b");
+		first.Input.Labels[0].Text.Should().Be("line\none");
+		first.Input.Edges[0].Sources.Single().Should().Be("a b");
+		first.Input.Edges[0].Targets.Single().Should().Be("p");
+		first.Input.Options.Should().HaveCount(3);
+		first.Input.Options[0].Should().Be(new ElkOption(false, "node", "root", null, "elk.direction", "DOWN"));
+		first.Input.Options[1].LabelIndex.Should().Be(0);
+		first.Input.Options[2].IsProperty.Should().BeTrue();
+		first.Output.Places[1].Should().Be(new ElkPlace("a b", "root", 12, 12, 10.5, 20));
+		first.Output.Ports[0].X.Should().Be(1);
 		var section = first.Output.Routes[0].Sections.Single();
-		Verify(() => section.Start == (1, 2) && section.End == (3, 4) && section.BendPoints.Count == 2);
-		Verify(() => section.IncomingShapes.Single() == "a b" && section.OutgoingShapes.Single() == "p");
-		Verify(() => first.Output.Routes[0].JunctionPoints.Single() == (1, 2));
-		Verify(() => first.Output.Labels[0].X == 5);
-		Verify(() => records[1].Number == 2);
+		section.Start.Should().Be((1, 2));
+		section.End.Should().Be((3, 4));
+		section.BendPoints.Should().HaveCount(2);
+		section.IncomingShapes.Single().Should().Be("a b");
+		section.OutgoingShapes.Single().Should().Be("p");
+		first.Output.Routes[0].JunctionPoints.Single().Should().Be((1, 2));
+		first.Output.Labels[0].X.Should().Be(5);
+		records[1].Number.Should().Be(2);
 	}
 
 	[Test]

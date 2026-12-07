@@ -1,5 +1,4 @@
 using System.Globalization;
-using AwesomeAssertions;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Themes;
@@ -72,8 +71,10 @@ public class ColorSchemeLookTests
 			var css = SvgDocuments.Checked(stylesheet.RenderSvg(source));
 			var flat = SvgDocuments.Checked(attributes.RenderSvg(source));
 
-			css.Should().Contain("fill:" + surface, name).And.Contain(text, name).And.NotContainEquivalentOf("fill:" + MermaidJsSurface(source), name);
-			flat.Should().Contain("fill=\"" + surface + "\"", name).And.Contain("fill=\"" + text + "\"", name).And.NotContainEquivalentOf("fill=\"" + MermaidJsSurface(source) + "\"", name);
+			css.Should().Contain("fill:" + surface, name).And.Contain(text, name);
+			css.Contains("fill:" + MermaidJsSurface(source), StringComparison.OrdinalIgnoreCase).Should().BeFalse(name);
+			flat.Should().Contain("fill=\"" + surface + "\"", name).And.Contain("fill=\"" + text + "\"", name);
+			flat.Contains("fill=\"" + MermaidJsSurface(source) + "\"", StringComparison.OrdinalIgnoreCase).Should().BeFalse(name);
 			flat.Should().NotContain("<style", name);
 		}
 	}
@@ -83,8 +84,9 @@ public class ColorSchemeLookTests
 	{
 		var names = ColorSchemeLook.BuiltIn.Select(l => l.Name).ToList();
 
-		names.Should().HaveCount(ColorSchemeLook.BuiltInCount).And.OnlyHaveUniqueItems();
-		names.Should().Contain(["scheme-zinc-light", "scheme-zinc-dark", "scheme-tokyo-night", "scheme-nord", "scheme-dracula", "scheme-one-dark"]);
+		names.Should().HaveCount(ColorSchemeLook.BuiltInCount);
+		names.Distinct().Should().HaveCount(ColorSchemeLook.BuiltInCount);
+		names.Should().Contain("scheme-zinc-light").And.Contain("scheme-zinc-dark").And.Contain("scheme-tokyo-night").And.Contain("scheme-nord").And.Contain("scheme-dracula").And.Contain("scheme-one-dark");
 		foreach (var name in names)
 		{
 			name.Should().StartWith(ColorSchemeLook.BuiltInPrefix);
@@ -124,7 +126,7 @@ public class ColorSchemeLookTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -151,7 +153,7 @@ public class ColorSchemeLookTests
 			look.Classes[0].Styles.Should().Contain("stroke-dasharray:5 4");
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -240,8 +242,8 @@ public class ColorSchemeLookTests
 	{
 		foreach (var color in new[] { "", "notacolor", "#12", "red;stroke:blue", "url(#x)", "rgba(0, 0, 0, 0.5)", "transparent" })
 		{
-			var background = () => new ColorSchemeLook("bad", new ColorScheme(color, "#000"));
-			var accent = () => new ColorSchemeLook("bad", new ColorScheme("#fff", "#000") { Accent = color });
+			Action background = () => new ColorSchemeLook("bad", new ColorScheme(color, "#000"));
+			Action accent = () => new ColorSchemeLook("bad", new ColorScheme("#fff", "#000") { Accent = color });
 
 			background.Should().Throw<ArgumentException>(color).WithMessage("*Background*");
 			accent.Should().Throw<ArgumentException>(color).WithMessage("*Accent*");
@@ -286,7 +288,7 @@ public class ColorSchemeLookTests
 
 	private static (int R, int G, int B) Channels(string hex)
 	{
-		hex.Should().MatchRegex("^#[0-9a-fA-F]{6}$");
+		(hex.Length == 7 && hex[0] == '#' && hex.Skip(1).All(char.IsAsciiHexDigit)).Should().BeTrue(hex);
 		return (Convert.ToInt32(hex[1..3], 16), Convert.ToInt32(hex[3..5], 16), Convert.ToInt32(hex[5..7], 16));
 	}
 

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Block;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -13,8 +12,8 @@ public class BlockParserTests
 		document.DiagramType.Should().Be("block");
 		((BlockColumns)document.Statements[0]).Columns.Should().Be(3);
 		var nodes = document.Statements.Skip(1).Take(4).Cast<BlockNode>().Select(n => (n.Id, n.Label, n.Shape, n.Width));
-		nodes.Should().Equal(("a", "A label", BlockShape.Square, 1), ("b", null, BlockShape.Na, 2), ("c", "round", BlockShape.Round, 1), ("d", null, BlockShape.Na, 0));
-		((BlockColumns)document.Statements[5]).Columns.Should().BeNull();
+		nodes.Should().Equal([("a", "A label", BlockShape.Square, 1), ("b", null, BlockShape.Na, 2), ("c", "round", BlockShape.Round, 1), ("d", null, BlockShape.Na, 0)]);
+		((BlockColumns)document.Statements[5]).Columns.Should().NotHaveValue();
 	}
 
 	[Test]
@@ -27,9 +26,9 @@ public class BlockParserTests
 			""");
 
 		document.Statements.Cast<BlockNode>().Select(n => n.Shape).Should().Equal(
-			BlockShape.Square, BlockShape.Round, BlockShape.Circle, BlockShape.RectLeftInvArrow, BlockShape.Diamond,
+			[BlockShape.Square, BlockShape.Round, BlockShape.Circle, BlockShape.RectLeftInvArrow, BlockShape.Diamond,
 			BlockShape.Hexagon, BlockShape.Stadium, BlockShape.Subroutine, BlockShape.Cylinder, BlockShape.DoubleCircle,
-			BlockShape.LeanRight, BlockShape.LeanLeft, BlockShape.Trapezoid, BlockShape.InvTrapezoid, BlockShape.Na, BlockShape.Na);
+			BlockShape.LeanRight, BlockShape.LeanLeft, BlockShape.Trapezoid, BlockShape.InvTrapezoid, BlockShape.Na, BlockShape.Na]);
 	}
 
 	[Test]
@@ -38,7 +37,7 @@ public class BlockParserTests
 		var arrow = (BlockNode)Parse("block\n  a<[\"go\"]>( right, x y):2\n").Statements[0];
 
 		(arrow.Shape, arrow.Label, arrow.Width).Should().Be((BlockShape.BlockArrow, "go", 2));
-		arrow.Directions.Should().Equal(" right", "x ", "y");
+		arrow.Directions.Should().Equal([" right", "x ", "y"]);
 	}
 
 	[Test]
@@ -48,12 +47,12 @@ public class BlockParserTests
 
 		var links = document.Statements.Cast<BlockEdge>().Select(e => e.Links.Single()).Select(l => (l.Label, l.Start, l.End, l.Stroke));
 		links.Should().Equal(
-			("x", BlockArrowHead.Cross, BlockArrowHead.Circle, BlockStroke.Normal),
+			[("x", BlockArrowHead.Cross, BlockArrowHead.Circle, BlockStroke.Normal),
 			("y", BlockArrowHead.None, BlockArrowHead.Point, BlockStroke.Normal),
 			(null, BlockArrowHead.None, BlockArrowHead.Point, BlockStroke.Thick),
 			(null, BlockArrowHead.None, BlockArrowHead.None, BlockStroke.Dotted),
 			(null, BlockArrowHead.None, BlockArrowHead.None, BlockStroke.Normal),
-			(null, BlockArrowHead.Point, BlockArrowHead.Point, BlockStroke.Normal));
+			(null, BlockArrowHead.Point, BlockArrowHead.Point, BlockStroke.Normal)]);
 	}
 
 	[Test]
@@ -61,7 +60,7 @@ public class BlockParserTests
 	{
 		var edge = (BlockEdge)Parse("block\n  A:2 --> B(\"b\") --> C\n").Statements.Single();
 
-		edge.Nodes.Select(n => (n.Id, n.Width, n.Shape)).Should().Equal(("A", 2, BlockShape.Na), ("B", 1, BlockShape.Round), ("C", 1, BlockShape.Na));
+		edge.Nodes.Select(n => (n.Id, n.Width, n.Shape)).Should().Equal([("A", 2, BlockShape.Na), ("B", 1, BlockShape.Round), ("C", 1, BlockShape.Na)]);
 		edge.Links.Should().HaveCount(2);
 	}
 
@@ -88,9 +87,9 @@ public class BlockParserTests
 		var definition = (BlockClassDefinition)document.Statements[2];
 		(definition.Name, string.Join("|", definition.Styles)).Should().Be(("blue", "fill:#6e6ce6|stroke:#333"));
 		var assignment = (BlockClassAssignment)document.Statements[3];
-		assignment.Ids.Should().Equal("A", " B");
+		assignment.Ids.Should().Equal(["A", " B"]);
 		assignment.ClassName.Should().Be("blue");
-		((BlockStyle)document.Statements[4]).Styles.Should().Equal("fill:#969");
+		((BlockStyle)document.Statements[4]).Styles.Should().Equal(["fill:#969"]);
 		var dashed = (BlockStyle)document.Statements[5];
 		(dashed.Id, dashed.Styles.Single()).Should().Be(("a", "-b fill:red"));
 	}
@@ -147,7 +146,7 @@ public class BlockParserTests
 	{
 		var document = Parse("block\n  columns 0\n  A B\n");
 
-		var render = () => Mermaid.Default.RenderSvg(document);
+		Action render = () => Mermaid.Default.RenderSvg(document);
 
 		render.Should().Throw<MermaidParseException>().Which.Message.Should().Contain("Columns must be an integer !== 0.");
 	}

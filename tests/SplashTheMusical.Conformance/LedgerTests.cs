@@ -15,7 +15,7 @@ public class LedgerTests
 		}
 
 		var ledgerProblems = LedgerFolder.Problems(LedgerFolder.Root, results);
-		Verify(ledgerProblems.Count == 0, $"{string.Join('\n', ledgerProblems)}");
+		ledgerProblems.Should().BeEmpty($"{string.Join('\n', ledgerProblems)}");
 	}
 
 	[Test]
@@ -59,7 +59,7 @@ public class LedgerTests
 
 			LineAssert.Equal(Directory.EnumerateFiles(folder).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal), "pie.txt");
 			var ledgerProblems = LedgerFolder.Problems(folder, worse);
-			Verify(ledgerProblems.Count == 0, $"{string.Join('\n', ledgerProblems)}");
+			ledgerProblems.Should().BeEmpty($"{string.Join('\n', ledgerProblems)}");
 		});
 
 	[Test]
@@ -113,7 +113,7 @@ public class LedgerTests
 				"a\tL1"
 			);
 			var ledgerProblems = LedgerFolder.Problems(folder, results);
-			Verify(ledgerProblems.Count == 0, $"{string.Join('\n', ledgerProblems)}");
+			ledgerProblems.Should().BeEmpty($"{string.Join('\n', ledgerProblems)}");
 		});
 
 	[Test]
@@ -124,8 +124,8 @@ public class LedgerTests
 
 		var ledger = Ledger.Parse("pie", "pie.txt", lines, problems);
 
-		Verify(() => ledger.Entries.Count() == 1);
-		Verify(() => ledger.Entries[0] == new LedgerEntry("a", Level.L1, LedgerCategory.Bug, "#13"));
+		ledger.Entries.Count().Should().Be(1);
+		ledger.Entries[0].Should().Be(new LedgerEntry("a", Level.L1, LedgerCategory.Bug, "#13"));
 		LineAssert.Equal(
 			problems,
 			"pie.txt:1: a is not under a category",

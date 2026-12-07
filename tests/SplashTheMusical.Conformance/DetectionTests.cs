@@ -41,8 +41,8 @@ public class DetectionTests
 			checkedCases++;
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => checkedCases > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		checkedCases.Should().BeGreaterThan(0);
 	}
 
 	[Test]
@@ -50,39 +50,39 @@ public class DetectionTests
 	{
 		var parsed = Mermaid.Default.TryParse("%%{init: {}}%%\n%% a comment\nnot a diagram %% trailing\nsecond line", out var document, out var diagnostics);
 
-		Verify(() => !parsed);
-		Verify(() => document is null);
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "No diagram type detected matching given configuration for text: not a diagram\nsecond line");
-		Verify(() => diagnostics[0].Line == 3);
+		parsed.Should().BeFalse();
+		document.Should().BeNull();
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("No diagram type detected matching given configuration for text: not a diagram\nsecond line");
+		diagnostics[0].Line.Should().Be(3);
 	}
 
 	[Test]
 	public void TheC4KeywordsAfterTheFirstMatchAnywhereOutsideComments()
 	{
-		Verify(() => Detect("flowchart LR\n  a[C4Container] --> b") == "c4");
-		Verify(() => Detect("flowchart LR\n  %% C4Container\n  a --> b") == "flowchart-v2");
-		Verify(() => Detect("%%{init: {\"x\": \"C4Dynamic\"}}%%\nflowchart LR") == "flowchart-v2");
-		Verify(() => Detect("mindmap\n  C4Container") == "mindmap");
+		Detect("flowchart LR\n  a[C4Container] --> b").Should().Be("c4");
+		Detect("flowchart LR\n  %% C4Container\n  a --> b").Should().Be("flowchart-v2");
+		Detect("%%{init: {\"x\": \"C4Dynamic\"}}%%\nflowchart LR").Should().Be("flowchart-v2");
+		Detect("mindmap\n  C4Container").Should().Be("mindmap");
 	}
 
 	[Test]
 	public void KeywordsMatchAsMermaidsExpressionsDo()
 	{
-		Verify(() => Detect("graphs") == "flowchart-v2");
-		Verify(() => Detect("flowchart-elk TD") == "flowchart-elk");
-		Verify(() => Detect("agentflow-betax") is null);
-		Verify(() => Detect("agentflow-beta%% c\n") == "agentflow");
-		Verify(() => Detect("ISHIKAWA-beta") == "ishikawa");
-		Verify(() => Detect("ishikawas") is null);
-		Verify(() => Detect("Railroad-EBNF-beta") == "railroadEbnf");
-		Verify(() => Detect("usecase-beta:") is null);
-		Verify(() => Detect("cynefin-beta:") == "cynefin");
-		Verify(() => Detect("  Error  \n") == "error");
-		Verify(() => Detect("---\nx") == "---");
-		Verify(() => Detect("%%\ninfo") == "info");
-		Verify(() => Detect("%%{} not a directive\ninfo") == "info");
-		Verify(() => Detect("%%{ word as a directive\ninfo") is null);
+		Detect("graphs").Should().Be("flowchart-v2");
+		Detect("flowchart-elk TD").Should().Be("flowchart-elk");
+		Detect("agentflow-betax").Should().BeNull();
+		Detect("agentflow-beta%% c\n").Should().Be("agentflow");
+		Detect("ISHIKAWA-beta").Should().Be("ishikawa");
+		Detect("ishikawas").Should().BeNull();
+		Detect("Railroad-EBNF-beta").Should().Be("railroadEbnf");
+		Detect("usecase-beta:").Should().BeNull();
+		Detect("cynefin-beta:").Should().Be("cynefin");
+		Detect("  Error  \n").Should().Be("error");
+		Detect("---\nx").Should().Be("---");
+		Detect("%%\ninfo").Should().Be("info");
+		Detect("%%{} not a directive\ninfo").Should().Be("info");
+		Detect("%%{ word as a directive\ninfo").Should().BeNull();
 	}
 
 	private static string? Detect(string source)

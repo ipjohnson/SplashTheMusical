@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Git;
 using SplashTheMusical.Tests.Generation;
 
@@ -79,7 +78,7 @@ public class GitWriterTests
 	{
 		var document = new GitBuilder().Checkout("nowhere").Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>().WithMessage("*Trying to checkout branch which is not yet created*");
 	}
@@ -91,7 +90,7 @@ public class GitWriterTests
 	{
 		var document = new GitBuilder().Branch("b", order).Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -101,7 +100,7 @@ public class GitWriterTests
 	{
 		var document = new GitDocument { DiagramTitle = "a %% b" };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

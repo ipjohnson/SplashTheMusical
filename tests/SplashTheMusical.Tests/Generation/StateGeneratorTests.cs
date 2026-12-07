@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.State;
 
@@ -23,7 +22,7 @@ public class StateGeneratorTests
 					switch (statement)
 					{
 						case StateNote note:
-							created.Should().Contain(note.Id, "mermaid.js refuses a note on a state no earlier statement creates");
+							created.ToList().Should().Contain(note.Id, "mermaid.js refuses a note on a state no earlier statement creates");
 							notes++;
 							break;
 						case StateDeclaration declaration:

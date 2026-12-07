@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Tests.Parsing;
@@ -79,10 +78,11 @@ public class DirectiveReaderTests
 		DirectiveReader.TryRead(ref cursor, diagnostics, ResourceLimits.Default, out var directive).Should().BeTrue();
 		directive.Should().Be(new MermaidDirective("init", null) { InvalidArguments = text });
 		cursor.Remaining.ToString().Should().Be("\nA");
-		var warning = diagnostics.Should().ContainSingle().Subject;
+		var warning = diagnostics.Should().ContainSingle().Which;
 		warning.Severity.Should().Be(DiagnosticSeverity.Warning);
 		warning.Message.Should().StartWith("The 'init' directive is ignored because its arguments are not valid JSON.");
-		(warning.Line, warning.Column).Should().Be((1, 1));
+		warning.Line.Should().Be(1);
+		warning.Column.Should().Be(1);
 	}
 
 	[Test]

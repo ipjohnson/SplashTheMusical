@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Journey;
 using SplashTheMusical.Tests.Generation;
 
@@ -52,7 +51,7 @@ public class JourneyWriterTests
 	{
 		var document = new JourneyDocument { Statements = [new JourneyTask(name, "1")] };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>(reason);
 	}
@@ -65,7 +64,7 @@ public class JourneyWriterTests
 	{
 		var document = new JourneyDocument { Statements = [new JourneyTask("a", score)] };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>(reason);
 	}
@@ -78,7 +77,7 @@ public class JourneyWriterTests
 	{
 		var document = new JourneyDocument { Statements = [new JourneyTask("a", "1") { People = [person] }] };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>(reason);
 	}
@@ -88,7 +87,7 @@ public class JourneyWriterTests
 	{
 		var document = new JourneyDocument { DiagramTitle = "a; b" };
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

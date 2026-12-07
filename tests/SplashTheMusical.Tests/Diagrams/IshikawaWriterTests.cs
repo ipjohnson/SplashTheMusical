@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Ishikawa;
 using SplashTheMusical.Tests.Generation;
 
@@ -42,7 +41,7 @@ public class IshikawaWriterTests
 	{
 		var builder = new IshikawaBuilder("Effect");
 
-		builder.Invoking(b => b.Up()).Should().Throw<InvalidOperationException>();
+		Throws<InvalidOperationException>(() => builder.Up());
 	}
 
 	[Test]
@@ -58,7 +57,7 @@ public class IshikawaWriterTests
 		var document = new IshikawaBuilder(effect).Leaf(cause).Build();
 
 		var text = Mermaid.Default.Write(document);
-		Verify(Mermaid.Default.TryParse(text, out var parsed, out _));
+		Mermaid.Default.TryParse(text, out var parsed, out _).Should().BeTrue();
 		DocumentDump.Lines(parsed!).Should().Equal(DocumentDump.Lines(document));
 	}
 
@@ -78,7 +77,7 @@ public class IshikawaWriterTests
 	{
 		var document = new IshikawaBuilder("Effect").Leaf(text).Build();
 
-		document.Invoking(d => Mermaid.Default.Write(d)).Should().Throw<ArgumentException>();
+		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
 	[Test]
@@ -87,7 +86,7 @@ public class IshikawaWriterTests
 		var document = new IshikawaBuilder("Effect").Build();
 		document.AccessibilityTitle = "title";
 
-		document.Invoking(d => Mermaid.Default.Write(d)).Should().Throw<ArgumentException>();
+		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
 	[Test]
@@ -96,6 +95,6 @@ public class IshikawaWriterTests
 		var document = new IshikawaBuilder("Effect").Leaf("a").Build();
 		document.Root!.Children.Add(document.Root.Children[0]);
 
-		document.Invoking(d => Mermaid.Default.Write(d)).Should().Throw<ArgumentException>();
+		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 }

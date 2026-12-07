@@ -48,17 +48,17 @@ public class LayeredSeparateTests
 			Edge("edge4", "NamedComposite_start", "namedSimple"),
 			Edge("edge5", "namedSimple", "NamedComposite_end"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 432, 283), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["root_start"], 209, 12, 14, 14), $"{layout.Nodes["root_start"]}");
-		Verify(Near(layout.Nodes["First"], 12, 86, 184, 185), $"{layout.Nodes["First"]}");
-		Verify(Near(layout.Nodes["First_start"], 81.2, 48, 14, 14), $"{layout.Nodes["First_start"]}");
-		Verify(Near(layout.Nodes["second"], 24, 86, 136, 37), $"{layout.Nodes["second"]}");
-		Verify(Near(layout.Nodes["NamedComposite"], 236, 86, 184, 185), $"{layout.Nodes["NamedComposite"]}");
-		Verify(() => layout.Edges["edge0"].Container == "root");
-		Verify(() => Points(layout.Edges["edge0"]) == "217,26 217,66 104,66 104,86");
-		Verify(() => Points(layout.Edges["edge3"]) == "215,26 215,46 328,46 328,86");
-		Verify(() => layout.Edges["edge1"].Container == "First");
-		Verify(() => Points(layout.Edges["edge1"]) == "92,62 92,86");
+		Near(layout.Nodes["root"], 0, 0, 432, 283).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["root_start"], 209, 12, 14, 14).Should().BeTrue($"{layout.Nodes["root_start"]}");
+		Near(layout.Nodes["First"], 12, 86, 184, 185).Should().BeTrue($"{layout.Nodes["First"]}");
+		Near(layout.Nodes["First_start"], 81.2, 48, 14, 14).Should().BeTrue($"{layout.Nodes["First_start"]}");
+		Near(layout.Nodes["second"], 24, 86, 136, 37).Should().BeTrue($"{layout.Nodes["second"]}");
+		Near(layout.Nodes["NamedComposite"], 236, 86, 184, 185).Should().BeTrue($"{layout.Nodes["NamedComposite"]}");
+		layout.Edges["edge0"].Container.Should().Be("root");
+		Points(layout.Edges["edge0"]).Should().Be("217,26 217,66 104,66 104,86");
+		Points(layout.Edges["edge3"]).Should().Be("215,26 215,46 328,46 328,86");
+		layout.Edges["edge1"].Container.Should().Be("First");
+		Points(layout.Edges["edge1"]).Should().Be("92,62 92,86");
 	}
 
 	/// <summary>
@@ -80,12 +80,14 @@ public class LayeredSeparateTests
 		Routing.Run(flat, geometry);
 		Labels.Run(flat, geometry);
 		var atRoot = flat.Edges.ToDictionary(e => e.Id, e => e.Route!.Labels[0].X);
-		Verify(() => atRoot["e1"] == 12 && atRoot["e2"] == 111 && atRoot["e3"] == 265);
+		atRoot["e1"].Should().Be(12);
+		atRoot["e2"].Should().Be(111);
+		atRoot["e3"].Should().Be(265);
 
 		var layout = Run(new LayeredNode("root", 0, 0, [Group("C", State(27.21875, 0), Nodes())], Root), edges);
-		Verify(() => layout.Edges["e1"].Container == "C");
+		layout.Edges["e1"].Container.Should().Be("C");
 		var inC = string.Join(' ', new[] { "e1", "e2", "e3" }.Select(e => Math.Round(layout.Edges[e].Labels[0].X, 2)));
-		Verify(() => inC == "316 162 24");
+		inC.Should().Be("316 162 24");
 	}
 
 	/// <summary>
@@ -105,12 +107,12 @@ public class LayeredSeparateTests
 				Edge("e3", "a", "t3"));
 			var a = layout.Nodes["a"];
 			var starts = string.Join(' ', new[] { "e1", "e2", "e3" }.Select(e => Math.Round(layout.Edges[e].Points[0].X - a.X, 2)).Order());
-			Verify(starts == offsets, $"{width}: {starts}");
+			starts.Should().Be(offsets, $"{width}: {starts}");
 		}
 
-		Verify(() => Ports.Inset(Root) == 20);
-		Verify(() => Ports.Inset(State(10)) == 21.6);
-		Verify(() => Ports.Inset(State(10) with { PortsSurrounding = 0 }) == 0);
+		Ports.Inset(Root).Should().Be(20);
+		Ports.Inset(State(10)).Should().Be(21.6);
+		Ports.Inset(State(10) with { PortsSurrounding = 0 }).Should().Be(0);
 	}
 
 	/// <summary>
@@ -123,10 +125,10 @@ public class LayeredSeparateTests
 		var region = Group("region", State(0, 0) with { MinimumSize = null }, Leaf("text", 136, 37), Leaf("end", 14.013293266296387, 14));
 		var layout = Run(new LayeredNode("root", 0, 0, [Group("First", State(27.21875), Leaf("divider", 0, 0), region)], Root), Edge("edge0", "text", "end"));
 
-		Verify(Near(layout.Nodes["First"], 12, 12, 256, 195), $"{layout.Nodes["First"]}");
-		Verify(Near(layout.Nodes["divider"], 24, 48, 0, 0), $"{layout.Nodes["divider"]}");
-		Verify(Near(layout.Nodes["region"], 48, 48, 184, 123), $"{layout.Nodes["region"]}");
-		Verify(Near(layout.Nodes["root"], 0, 0, 280, 219), $"{layout.Nodes["root"]}");
+		Near(layout.Nodes["First"], 12, 12, 256, 195).Should().BeTrue($"{layout.Nodes["First"]}");
+		Near(layout.Nodes["divider"], 24, 48, 0, 0).Should().BeTrue($"{layout.Nodes["divider"]}");
+		Near(layout.Nodes["region"], 48, 48, 184, 123).Should().BeTrue($"{layout.Nodes["region"]}");
+		Near(layout.Nodes["root"], 0, 0, 280, 219).Should().BeTrue($"{layout.Nodes["root"]}");
 	}
 
 	/// <summary>
@@ -142,12 +144,12 @@ public class LayeredSeparateTests
 		var x = Group("X", options with { Hierarchy = LayeredHierarchy.SeparateChildren }, Leaf("A", 152, 45), Leaf("C", 152, 45));
 		var layout = Run(new LayeredNode("root", 0, 0, [y, x], Root with { Direction = LayeredDirection.Right }), new LayeredEdge("L_X_Y_0", "X", "Y", []));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 464, 236), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["Y"], 252, 12, 200, 212), $"{layout.Nodes["Y"]}");
-		Verify(Near(layout.Nodes["D"], 24, 143, 152, 45), $"{layout.Nodes["D"]}");
-		Verify(Near(layout.Nodes["X"], 12, 25, 200, 186), $"{layout.Nodes["X"]}");
-		Verify(Near(layout.Nodes["C"], 24, 117, 152, 45), $"{layout.Nodes["C"]}");
-		Verify(() => Points(layout.Edges["L_X_Y_0"]) == "212,118 252,118");
+		Near(layout.Nodes["root"], 0, 0, 464, 236).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["Y"], 252, 12, 200, 212).Should().BeTrue($"{layout.Nodes["Y"]}");
+		Near(layout.Nodes["D"], 24, 143, 152, 45).Should().BeTrue($"{layout.Nodes["D"]}");
+		Near(layout.Nodes["X"], 12, 25, 200, 186).Should().BeTrue($"{layout.Nodes["X"]}");
+		Near(layout.Nodes["C"], 24, 117, 152, 45).Should().BeTrue($"{layout.Nodes["C"]}");
+		Points(layout.Edges["L_X_Y_0"]).Should().Be("212,118 252,118");
 	}
 
 	/// <summary>
@@ -165,9 +167,11 @@ public class LayeredSeparateTests
 		var route = layout.Edges["e0"];
 		var group = layout.Nodes["S----parent"];
 		var inside = layout.Nodes["note"];
-		Verify(() => route.Container == "root");
-		Verify(() => route.Points.Count == 3 && route.Points.All(p => p.X == route.Points[0].X));
-		Verify(() => route.Points[1].Y == group.Y && route.Points[2].Y == group.Y + inside.Y);
+		route.Container.Should().Be("root");
+		route.Points.Should().HaveCount(3);
+		route.Points.All(p => p.X == route.Points[0].X).Should().BeTrue();
+		route.Points[1].Y.Should().Be(group.Y);
+		route.Points[2].Y.Should().Be(group.Y + inside.Y);
 	}
 
 	/// <summary>
@@ -189,8 +193,8 @@ public class LayeredSeparateTests
 		{
 			var layout = LayeredEngine.Run(input);
 
-			Verify(layout.Edges.ContainsKey("e") == routed, $"{why}");
-			Verify(layout.Nodes.Count == input.Root.Children.Sum(c => 1 + c.Children.Count) + 1, $"{why}");
+			layout.Edges.ContainsKey("e").Should().Be(routed, $"{why}");
+			layout.Nodes.Count.Should().Be(input.Root.Children.Sum(c => 1 + c.Children.Count) + 1, $"{why}");
 		}
 	}
 
@@ -207,15 +211,15 @@ public class LayeredSeparateTests
 		var mid = Group("mid", Flow(22.5625), leafFlow, Leaf("m", 150, 51));
 		var layout = Run(new LayeredNode("root", 0, 0, [Group("top", Flow(22.578125), mid)], Root), Edge("L_m_mid_0", "m", "mid"));
 
-		Verify(() => Near(layout.Nodes["root"], 0, 0, 518, 291));
-		Verify(() => Near(layout.Nodes["top"], 12, 12, 494, 267));
-		Verify(() => Near(layout.Nodes["mid"], 24, 48, 446, 195));
-		Verify(() => Near(layout.Nodes["leafFlow"], 24, 48, 198, 123));
-		Verify(() => Near(layout.Nodes["c"], 24, 48, 150, 51));
-		Verify(() => Near(layout.Nodes["m"], 272, 120, 150, 51));
-		Verify(() => layout.Edges["L_m_mid_0"].Container == "mid");
-		Verify(() => Points(layout.Edges["L_m_mid_0"]) == "347,171 347,195");
-		Verify(() => layout.Edges["L_m_mid_0"].Labels.Count == 1);
+		Near(layout.Nodes["root"], 0, 0, 518, 291).Should().BeTrue();
+		Near(layout.Nodes["top"], 12, 12, 494, 267).Should().BeTrue();
+		Near(layout.Nodes["mid"], 24, 48, 446, 195).Should().BeTrue();
+		Near(layout.Nodes["leafFlow"], 24, 48, 198, 123).Should().BeTrue();
+		Near(layout.Nodes["c"], 24, 48, 150, 51).Should().BeTrue();
+		Near(layout.Nodes["m"], 272, 120, 150, 51).Should().BeTrue();
+		layout.Edges["L_m_mid_0"].Container.Should().Be("mid");
+		Points(layout.Edges["L_m_mid_0"]).Should().Be("347,171 347,195");
+		layout.Edges["L_m_mid_0"].Labels.Should().HaveCount(1);
 	}
 
 	/// <summary>
@@ -229,14 +233,14 @@ public class LayeredSeparateTests
 		var section = Group("section", State(44.359375, 19, LayeredHierarchy.IncludeChildren), Leaf("B", 186, 36), Leaf("C", 152, 45));
 		var layout = Run(new LayeredNode("root", 0, 0, [section, Leaf("A", 150, 51)], Root), Edge("L_A_B_0", "A", "B"), Edge("L_A_C_0", "A", "C"));
 
-		Verify(() => Near(layout.Nodes["A"], 163.5, 12, 150, 51));
-		Verify(() => Near(layout.Nodes["section"], 12, 113, 436, 117));
-		Verify(() => Near(layout.Nodes["B"], 24, 48, 186, 36));
-		Verify(() => Near(layout.Nodes["C"], 260, 48, 152, 45));
-		Verify(() => Near(layout.Nodes["root"], 0, 0, 460, 242));
+		Near(layout.Nodes["A"], 163.5, 12, 150, 51).Should().BeTrue();
+		Near(layout.Nodes["section"], 12, 113, 436, 117).Should().BeTrue();
+		Near(layout.Nodes["B"], 24, 48, 186, 36).Should().BeTrue();
+		Near(layout.Nodes["C"], 260, 48, 152, 45).Should().BeTrue();
+		Near(layout.Nodes["root"], 0, 0, 460, 242).Should().BeTrue();
 		// The point on the cluster's border lies on a straight run, as 129,103 of ELK's route does.
-		Verify(() => Points(layout.Edges["L_A_B_0"]) == "216.83,63 216.83,83 129,83 129,113 129,161");
-		Verify(() => Points(layout.Edges["L_A_C_0"]) == "260.17,63 260.17,83 348,83 348,113 348,161");
+		Points(layout.Edges["L_A_B_0"]).Should().Be("216.83,63 216.83,83 129,83 129,113 129,161");
+		Points(layout.Edges["L_A_C_0"]).Should().Be("260.17,63 260.17,83 348,83 348,113 348,161");
 	}
 
 	/// <summary>
@@ -250,10 +254,10 @@ public class LayeredSeparateTests
 		var state = Group("P", State(9.34375), Leaf("divider", 0, 0), region);
 		var layout = Run(new LayeredNode("root", 0, 0, [state], Root));
 
-		Verify(() => Near(layout.Nodes["P"], 12, 12, 232, 181));
-		Verify(() => Near(layout.Nodes["divider"], 24, 48, 0, 0));
-		Verify(() => Near(layout.Nodes["region"], 24, 72, 184, 85));
-		Verify(() => Near(layout.Nodes["%"], 24, 24, 136, 37));
+		Near(layout.Nodes["P"], 12, 12, 232, 181).Should().BeTrue();
+		Near(layout.Nodes["divider"], 24, 48, 0, 0).Should().BeTrue();
+		Near(layout.Nodes["region"], 24, 72, 184, 85).Should().BeTrue();
+		Near(layout.Nodes["%"], 24, 24, 136, 37).Should().BeTrue();
 	}
 
 	/// <summary>An edge without labels, as the probe files give them.</summary>
@@ -279,14 +283,14 @@ public class LayeredSeparateTests
 			Edge("L_S1_S2_0", "S1", "S2"),
 			Edge("L_sub1_sub4_0", "sub1", "sub4"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 312, 423), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["S1"], 12, 12, 244, 222), $"{layout.Nodes["S1"]}");
-		Verify(Near(layout.Nodes["sub1"], 68, 48, 152, 45), $"{layout.Nodes["sub1"]}");
-		Verify(Near(layout.Nodes["sub2"], 24, 153, 152, 45), $"{layout.Nodes["sub2"]}");
-		Verify(Near(layout.Nodes["S2"], 100, 294, 200, 117), $"{layout.Nodes["S2"]}");
-		Verify(Near(layout.Nodes["sub4"], 24, 48, 152, 45), $"{layout.Nodes["sub4"]}");
-		Verify(() => layout.Edges["L_S1_S2_0"].Points[0] == new LayeredPoint(212, 234));
-		Verify(() => layout.Edges["L_sub1_sub4_0"].Points[^1] == new LayeredPoint(200, 342));
+		Near(layout.Nodes["root"], 0, 0, 312, 423).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["S1"], 12, 12, 244, 222).Should().BeTrue($"{layout.Nodes["S1"]}");
+		Near(layout.Nodes["sub1"], 68, 48, 152, 45).Should().BeTrue($"{layout.Nodes["sub1"]}");
+		Near(layout.Nodes["sub2"], 24, 153, 152, 45).Should().BeTrue($"{layout.Nodes["sub2"]}");
+		Near(layout.Nodes["S2"], 100, 294, 200, 117).Should().BeTrue($"{layout.Nodes["S2"]}");
+		Near(layout.Nodes["sub4"], 24, 48, 152, 45).Should().BeTrue($"{layout.Nodes["sub4"]}");
+		layout.Edges["L_S1_S2_0"].Points[0].Should().Be(new LayeredPoint(212, 234));
+		layout.Edges["L_sub1_sub4_0"].Points[^1].Should().Be(new LayeredPoint(200, 342));
 	}
 
 	/// <summary>
@@ -303,11 +307,11 @@ public class LayeredSeparateTests
 			Bare("e1", "S1", "z"),
 			Bare("e2", "y", "z"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 224, 301), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["S1"], 12, 12, 200, 162), $"{layout.Nodes["S1"]}");
-		Verify(Near(layout.Nodes["z"], 37, 244, 152, 45), $"{layout.Nodes["z"]}");
-		Verify(() => layout.Edges["e1"].Points[0] == new LayeredPoint(124, 174));
-		Verify(() => layout.Edges["e2"].Points[0] == new LayeredPoint(112, 150));
+		Near(layout.Nodes["root"], 0, 0, 224, 301).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["S1"], 12, 12, 200, 162).Should().BeTrue($"{layout.Nodes["S1"]}");
+		Near(layout.Nodes["z"], 37, 244, 152, 45).Should().BeTrue($"{layout.Nodes["z"]}");
+		layout.Edges["e1"].Points[0].Should().Be(new LayeredPoint(124, 174));
+		layout.Edges["e2"].Points[0].Should().Be(new LayeredPoint(112, 150));
 	}
 
 	/// <summary>A flowchart subgraph's options with mermaid's surrounding space for ports, as the probe file <c>free-ports.txt</c> gives them.</summary>
@@ -327,11 +331,11 @@ public class LayeredSeparateTests
 			Bare("e1", "x", "y"),
 			Bare("e2", "y", "b"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 276, 366), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["S1"], 52, 97, 212, 162), $"{layout.Nodes["S1"]}");
-		Verify(Near(layout.Nodes["y"], 36, 93, 152, 45), $"{layout.Nodes["y"]}");
-		Verify(Near(layout.Nodes["a"], 12, 12, 152, 45), $"{layout.Nodes["a"]}");
-		Verify(() => Points(layout.Edges["e0"]) == "88,57 88,97");
+		Near(layout.Nodes["root"], 0, 0, 276, 366).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["S1"], 52, 97, 212, 162).Should().BeTrue($"{layout.Nodes["S1"]}");
+		Near(layout.Nodes["y"], 36, 93, 152, 45).Should().BeTrue($"{layout.Nodes["y"]}");
+		Near(layout.Nodes["a"], 12, 12, 152, 45).Should().BeTrue($"{layout.Nodes["a"]}");
+		Points(layout.Edges["e0"]).Should().Be("88,57 88,97");
 	}
 
 	/// <summary>Layout 2 of <c>free-ports.txt</c>: two edges that end on <c>S1</c> meet it 12 apart, round <c>y</c>'s left.</summary>
@@ -345,11 +349,11 @@ public class LayeredSeparateTests
 			Bare("e2", "y", "b"),
 			Bare("e3", "c", "S1"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 372, 366), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["S1"], 142, 97, 218, 162), $"{layout.Nodes["S1"]}");
-		Verify(Near(layout.Nodes["y"], 42, 93, 152, 45), $"{layout.Nodes["y"]}");
-		Verify(() => layout.Edges["e0"].Points[^1] == new LayeredPoint(178, 97));
-		Verify(() => layout.Edges["e3"].Points[^1] == new LayeredPoint(190, 97));
+		Near(layout.Nodes["root"], 0, 0, 372, 366).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["S1"], 142, 97, 218, 162).Should().BeTrue($"{layout.Nodes["S1"]}");
+		Near(layout.Nodes["y"], 42, 93, 152, 45).Should().BeTrue($"{layout.Nodes["y"]}");
+		layout.Edges["e0"].Points[^1].Should().Be(new LayeredPoint(178, 97));
+		layout.Edges["e3"].Points[^1].Should().Be(new LayeredPoint(190, 97));
 	}
 
 	/// <summary>
@@ -365,11 +369,11 @@ public class LayeredSeparateTests
 			Bare("e1", "x", "y"),
 			Bare("e2", "y", "b"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 313, 366), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["S1"], 27, 97, 274, 162), $"{layout.Nodes["S1"]}");
-		Verify(Near(layout.Nodes["z"], 24, 26.5, 40, 40), $"{layout.Nodes["z"]}");
-		Verify(Near(layout.Nodes["y"], 98, 93, 152, 45), $"{layout.Nodes["y"]}");
-		Verify(() => Points(layout.Edges["e0"]) == "88,57 88,97");
+		Near(layout.Nodes["root"], 0, 0, 313, 366).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["S1"], 27, 97, 274, 162).Should().BeTrue($"{layout.Nodes["S1"]}");
+		Near(layout.Nodes["z"], 24, 26.5, 40, 40).Should().BeTrue($"{layout.Nodes["z"]}");
+		Near(layout.Nodes["y"], 98, 93, 152, 45).Should().BeTrue($"{layout.Nodes["y"]}");
+		Points(layout.Edges["e0"]).Should().Be("88,57 88,97");
 	}
 
 	/// <summary>
@@ -389,15 +393,15 @@ public class LayeredSeparateTests
 			Bare("e3", "t", "w"));
 
 		var routes = string.Join(' ', layout.Edges.Select(e => $"{e.Key}: {Points(e.Value)}"));
-		Verify(Near(layout.Nodes["root"], 0, 0, 560, 432), $"{layout.Nodes["root"]}");
-		Verify(new[] { "u", "v", "w" }.All(n => Math.Abs(layout.Nodes[n].Y - 375) < Tolerance), routes);
+		Near(layout.Nodes["root"], 0, 0, 560, 432).Should().BeTrue($"{layout.Nodes["root"]}");
+		new[] { "u", "v", "w" }.All(n => Math.Abs(layout.Nodes[n].Y - 375) < Tolerance).Should().BeTrue(routes);
 		foreach (var id in (string[])["e1", "e2"])
 		{
 			var points = layout.Edges[id].Points;
-			Verify(Math.Abs(points[0].Y - 301) < Tolerance && points.Where(p => p.Y < 355 - Tolerance).All(p => p.X == points[0].X), routes);
+			(Math.Abs(points[0].Y - 301) < Tolerance && points.Where(p => p.Y < 355 - Tolerance).All(p => p.X == points[0].X)).Should().BeTrue(routes);
 		}
 
-		Verify(() => Math.Abs(layout.Edges["e2"].Points[0].X - layout.Edges["e1"].Points[0].X) is var apart && Math.Abs(apart - 46.13) < Tolerance);
+		Math.Abs(layout.Edges["e2"].Points[0].X - layout.Edges["e1"].Points[0].X).Should().BeApproximately(46.13, Tolerance);
 	}
 
 	/// <summary>
@@ -415,10 +419,11 @@ public class LayeredSeparateTests
 			Bare("e1", "b", "p"));
 
 		var s1 = layout.Nodes["S1"];
-		Verify(Near(s1, s1.X, 108, 260, 90), $"{s1}");
-		Verify(Near(layout.Nodes["p"], 84, 24, 152, 42), $"{layout.Nodes["p"]}");
-		Verify(() => Math.Abs(layout.Edges["e0"].Points[^2].X - s1.X - 54) < Tolerance);
-		Verify(() => Math.Abs(layout.Edges["e0"].Points[^1].Y - 149.6) < Tolerance && Math.Abs(layout.Edges["e1"].Points[^1].Y - 156.4) < Tolerance);
+		Near(s1, s1.X, 108, 260, 90).Should().BeTrue($"{s1}");
+		Near(layout.Nodes["p"], 84, 24, 152, 42).Should().BeTrue($"{layout.Nodes["p"]}");
+		(layout.Edges["e0"].Points[^2].X - s1.X).Should().BeApproximately(54, Tolerance);
+		layout.Edges["e0"].Points[^1].Y.Should().BeApproximately(149.6, Tolerance);
+		layout.Edges["e1"].Points[^1].Y.Should().BeApproximately(156.4, Tolerance);
 	}
 
 	/// <summary>
@@ -435,11 +440,11 @@ public class LayeredSeparateTests
 			Bare("e0", "a", "p"),
 			Bare("e1", "b", "p"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 362, 306), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["S1"], 142, 100, 208, 106), $"{layout.Nodes["S1"]}");
-		Verify(Near(layout.Nodes["p"], 24, 24, 160, 58), $"{layout.Nodes["p"]}");
-		Verify(() => Points(layout.Edges["e0"]) == "92,72.5 112,72.5 112,146.93 142,146.93 166,146.93");
-		Verify(() => Points(layout.Edges["e1"]) == "92,233.5 112,233.5 112,159.07 142,159.07 166,159.07");
+		Near(layout.Nodes["root"], 0, 0, 362, 306).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["S1"], 142, 100, 208, 106).Should().BeTrue($"{layout.Nodes["S1"]}");
+		Near(layout.Nodes["p"], 24, 24, 160, 58).Should().BeTrue($"{layout.Nodes["p"]}");
+		Points(layout.Edges["e0"]).Should().Be("92,72.5 112,72.5 112,146.93 142,146.93 166,146.93");
+		Points(layout.Edges["e1"]).Should().Be("92,233.5 112,233.5 112,159.07 142,159.07 166,159.07");
 	}
 
 	/// <summary>
@@ -455,9 +460,9 @@ public class LayeredSeparateTests
 			Edge("e0", "State1", "State1----note-0"),
 			Edge("edge1", "State1", "State2"));
 
-		Verify(Near(layout.Nodes["root"], 0, 0, 525.34, 297), $"{layout.Nodes["root"]}");
-		Verify(Near(layout.Nodes["State1----parent"], 75.67, 99, 198, 186), $"{layout.Nodes["State1----parent"]}");
-		Verify(Near(layout.Nodes["State2"], 377.34, 99, 136, 37), $"{layout.Nodes["State2"]}");
+		Near(layout.Nodes["root"], 0, 0, 525.34, 297).Should().BeTrue($"{layout.Nodes["root"]}");
+		Near(layout.Nodes["State1----parent"], 75.67, 99, 198, 186).Should().BeTrue($"{layout.Nodes["State1----parent"]}");
+		Near(layout.Nodes["State2"], 377.34, 99, 136, 37).Should().BeTrue($"{layout.Nodes["State2"]}");
 	}
 
 	[Test]
@@ -478,8 +483,8 @@ public class LayeredSeparateTests
 		foreach (var pass in new[] { 1, 2 })
 		{
 			var actual = LayeredEngine.Run(input, scratch);
-			Verify(actual.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal).SequenceEqual(expected.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal)), $"pass {pass}");
-			Verify(expected.Edges.All(p => Points(actual.Edges[p.Key]) == Points(p.Value)), $"pass {pass}");
+			actual.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal).ToList().Should().Equal(expected.Nodes.OrderBy(p => p.Key, StringComparer.Ordinal), $"pass {pass}");
+			expected.Edges.All(p => Points(actual.Edges[p.Key]) == Points(p.Value)).Should().BeTrue($"pass {pass}");
 		}
 	}
 }

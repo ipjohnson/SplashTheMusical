@@ -17,7 +17,7 @@ public class FlowchartLabelsTests
 	[Arguments("#35; and #9829;", "# and ♥")]
 	[Arguments("a &amp; b &lt; c", "a & b < c")]
 	public void HtmlLabelIsTheTextTheBrowserShows(string label, string expected) =>
-		Verify(FlowchartLabels.Text(label, FlowchartLabelType.Text) == expected);
+		FlowchartLabels.Text(label, FlowchartLabelType.Text).Should().Be(expected);
 
 	[Test]
 	[Arguments("one<br>two", "one two")]
@@ -25,7 +25,7 @@ public class FlowchartLabelsTests
 	[Arguments("one\ntwo", "one two")]
 	[Arguments("one\\ntwo", "one two")]
 	public void HtmlLabelReadsALineBreakAsASpace(string label, string expected) =>
-		Verify(FlowchartLabels.Text(label, FlowchartLabelType.Text) == expected);
+		FlowchartLabels.Text(label, FlowchartLabelType.Text).Should().Be(expected);
 
 	[Test]
 	public void HtmlLabelTakesOutIcons()
@@ -34,7 +34,7 @@ public class FlowchartLabelsTests
 
 		var text = FlowchartLabels.Text("fa:fa-car Car fab:fa-github", FlowchartLabelType.Text, icons: icons);
 
-		Verify(text == " Car ");
+		text.Should().Be(" Car ");
 		SequenceAssert.Equal(icons, "fa:fa-car", "fab:fa-github");
 	}
 
@@ -45,7 +45,7 @@ public class FlowchartLabelsTests
 	[Arguments("one\n   two", "one two")]
 	[Arguments("a * b", "a * b")]
 	public void MarkdownLabelTakesOffTheMarkers(string label, string expected) =>
-		Verify(FlowchartLabels.Text(label, FlowchartLabelType.Markdown) == expected);
+		FlowchartLabels.Text(label, FlowchartLabelType.Markdown).Should().Be(expected);
 
 	[Test]
 	[Arguments("one<br>two", "onetwo")]
@@ -53,7 +53,7 @@ public class FlowchartLabelsTests
 	[Arguments("one\ntwo", "onetwo")]
 	[Arguments("one\\ntwo", "onetwo")]
 	public void SvgLabelRunsItsLinesTogether(string label, string expected) =>
-		Verify(FlowchartLabels.Text(label, FlowchartLabelType.Text, htmlLabels: false) == expected);
+		FlowchartLabels.Text(label, FlowchartLabelType.Text, htmlLabels: false).Should().Be(expected);
 
 	[Test]
 	[Arguments("one   two", "one two")]
@@ -61,12 +61,12 @@ public class FlowchartLabelsTests
 	[Arguments("<11", "<11")]
 	[Arguments("a &amp; b", "a & b")]
 	public void SvgLabelDrawsItsWordsAndTagsAsText(string label, string expected) =>
-		Verify(FlowchartLabels.Text(label, FlowchartLabelType.Text, htmlLabels: false) == expected);
+		FlowchartLabels.Text(label, FlowchartLabelType.Text, htmlLabels: false).Should().Be(expected);
 
 	[Test]
 	[Arguments("<**1**1", "< 1 1")]
 	[Arguments("**bold** words", "bold words")]
 	[Arguments("one\ntwo", "onetwo")]
 	public void SvgMarkdownLabelMakesStrongAndEmphasisTheirOwnWords(string label, string expected) =>
-		Verify(FlowchartLabels.Text(label, FlowchartLabelType.Markdown, htmlLabels: false) == expected);
+		FlowchartLabels.Text(label, FlowchartLabelType.Markdown, htmlLabels: false).Should().Be(expected);
 }

@@ -52,9 +52,11 @@ public class RequirementRenderTests
 		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
 		void Near(string name, double x, double y, double width, double height)
 		{
-			Verify(boxes.TryGetValue(name, out var box), $"no box {name} in {string.Join(", ", boxes.Keys)}");
-			Verify(() => Math.Abs(box.X - x) <= 0.01 && Math.Abs(box.Y - y) <= 0.01, $"{name} at {box.X}, {box.Y}");
-			Verify(() => Math.Abs(box.Width - width) <= 0.01 && Math.Abs(box.Height - height) <= 0.01, $"{name} is {box.Width} by {box.Height}");
+			boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
+			Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+			Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
+			Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
+			Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
 		}
 
 		Near("node checkout_req", 8, 8, 280.578, 184);
@@ -63,7 +65,8 @@ public class RequirementRenderTests
 		Near("edge-label checkout_req --> payment_req", 99.805, 217, 96.969, 24);
 		Near("edge-label checkout_service --> payment_req", 368.148, 217, 95.172, 24);
 		var viewBox = layout.ViewBox!.Value;
-		Verify(() => Math.Abs(viewBox.Width - 500.891) <= 0.01 && Math.Abs(viewBox.Height - 458) <= 0.01);
+		Math.Abs(viewBox.Width - 500.891).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Height - 458).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -75,12 +78,14 @@ public class RequirementRenderTests
 		SequenceAssert.Equal(texts, "<<Requirement>>", "checkout_req", "ID: 1", "Text: Orders must be payable online.", "Risk: High", "Verification: Test");
 
 		// The name is bold, and the body lines start 10 inside the frame, under the divider.
-		Verify(() => labels[1].Box.Lines[0].All(run => run.Bold));
-		Verify(() => labels.Skip(2).All(label => label.Box.AlignStart && Math.Abs(label.X - (-140.2890625 + 10)) <= 0.01));
-		Verify(() => !labels[0].Box.AlignStart && !labels[1].Box.AlignStart);
+		labels[1].Box.Lines[0].All(run => run.Bold).Should().BeTrue();
+		labels.Skip(2).All(label => label.Box.AlignStart && Math.Abs(label.X - (-140.2890625 + 10)) <= 0.01).Should().BeTrue();
+		labels[0].Box.AlignStart.Should().BeFalse();
+		labels[1].Box.AlignStart.Should().BeFalse();
 		var divider = node.Geometry!.Elements.Single(element => element.Class == "divider");
 		var line = divider.Children!.Single();
-		Verify(() => line.Kind == ShapeElementKind.Line && line.Y == -24);
+		line.Kind.Should().Be(ShapeElementKind.Line);
+		line.Y.Should().Be(-24);
 	}
 
 	[Test]
@@ -100,9 +105,9 @@ public class RequirementRenderTests
 			    type: service
 			  }
 			""");
-		Verify(() => Dividers(Node(layout, "only_verify")) == 0);
-		Verify(() => Dividers(Node(layout, "only_docref")) == 0);
-		Verify(() => Dividers(Node(layout, "with_type")) == 1);
+		Dividers(Node(layout, "only_verify")).Should().Be(0);
+		Dividers(Node(layout, "only_docref")).Should().Be(0);
+		Dividers(Node(layout, "with_type")).Should().Be(1);
 	}
 
 	[Test]
@@ -125,9 +130,9 @@ public class RequirementRenderTests
 			class test_entity important
 			""").DagreInputs[0].Nodes.ToDictionary(node => node.Id);
 
-		Verify(() => Math.Abs(nodes["test_req"].Width - 200.265625) <= 0.01);
-		Verify(() => Math.Abs(nodes["test_entity"].Width - 130.203125) <= 0.01);
-		Verify(() => Math.Abs(nodes["test_entity"].Height - 103) <= 0.01);
+		Math.Abs(nodes["test_req"].Width - 200.265625).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(nodes["test_entity"].Width - 130.203125).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(nodes["test_entity"].Height - 103).Should().BeLessThanOrEqualTo(0.01);
 	}
 
 	[Test]
@@ -151,7 +156,8 @@ public class RequirementRenderTests
 			  }
 			  a - traces -> b
 			""").DagreInputs[0];
-		Verify(() => input.Options.NodeSep == 70 && input.Options.RankSep == 90);
+		input.Options.NodeSep.Should().Be(70);
+		input.Options.RankSep.Should().Be(90);
 	}
 
 	[Test]
@@ -194,12 +200,12 @@ public class RequirementRenderTests
 			"class=\"requirementDiagramTitleText\"",
 		})
 		{
-			Verify(() => svg.Contains(part, StringComparison.Ordinal), $"the SVG has no {part}");
+			svg.Should().Contain(part, $"the SVG has no {part}");
 		}
 
 		foreach (var text in new[] { "&lt;&lt;Requirement&gt;&gt;", "&lt;&lt;Element&gt;&gt;", "checkout_req", "ID: 1", "Type: service", "&lt;&lt;contains&gt;&gt;", "&lt;&lt;satisfies&gt;&gt;", "Checkout" })
 		{
-			Verify(() => svg.Contains(">" + text + "<", StringComparison.Ordinal), $"the SVG has no text {text}");
+			svg.Should().Contain(">" + text + "<", $"the SVG has no text {text}");
 		}
 	}
 

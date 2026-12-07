@@ -363,17 +363,17 @@ public class AnimationSvgsTests
 		foreach (var (name, source, options) in All())
 		{
 			var rendered = Mermaid.Default.Render(source, options);
-			Verify(rendered.IsAnimated, name);
-			Verify(() => rendered.Animation!.Animation.Steps.Count > 0, name);
-			Verify(rendered.Svg.Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
+			rendered.IsAnimated.Should().BeTrue(name);
+			rendered.Animation!.Animation.Steps.Count.Should().BeGreaterThan(0, name);
+			rendered.Svg.Should().Contain("class=\"stm-animation\"", $"{name} has no metadata element");
 		}
 
 		foreach (var (name, look, source) in LookCases)
 		{
 			var svg = Mermaid.Default.Render(source, Refusing with { Look = look }).Svg;
-			Verify(svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal), $"{name} has no shadow");
+			svg.Should().Contain("class=\"stm-shadow\"", $"{name} has no shadow");
 			var everyShadowFirst = svg.Contains("class=\"stm-shadows\"", StringComparison.Ordinal);
-			Verify(everyShadowFirst == name.EndsWith("every-shadow-first", StringComparison.Ordinal), $"{name} writes its shadows in the other order");
+			everyShadowFirst.Should().Be(name.EndsWith("every-shadow-first", StringComparison.Ordinal), $"{name} writes its shadows in the other order");
 		}
 	}
 
@@ -414,7 +414,7 @@ public class AnimationSvgsTests
 			files++;
 		}
 
-		Verify(() => Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Length == files);
+		Directory.GetFiles(folder, "*.svg", SearchOption.AllDirectories).Should().HaveCount(files);
 	}
 
 	private static string Fixture(string name) =>

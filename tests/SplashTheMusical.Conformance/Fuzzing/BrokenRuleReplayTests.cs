@@ -39,17 +39,17 @@ public class BrokenRuleReplayTests
 			oracle.Write(FixturePath);
 		}
 
-		Verify(oracle.Misses == 0, $"the run asked for sources the fixture lacks. Rewrite it with {RecordVariable}=1, was {oracle.Misses}");
+		oracle.Misses.Should().Be(0, $"the run asked for sources the fixture lacks. Rewrite it with {RecordVariable}=1, was {oracle.Misses}");
 		var find = run.Finds.FirstOrDefault(ShowsTheBreak);
-		Verify(find is not null);
+		NotNull(find);
 		Console.WriteLine($"Source {find!.Index} of {run.Sources}, minimized from {SourceTokens.Lines(find.Original).Count} lines in {find.Tests} tests: {Mutator.Escape(find.Minimized)}");
-		Verify(() => find.Disagreement.Signature == "L1 edge");
-		Verify(find.Minimized.Contains("=="), $"{find.Minimized}");
-		Verify(() => SourceTokens.Lines(find.Minimized).Count < SourceTokens.Lines(find.Original).Count);
-		Verify(() => SourceTokens.Lines(find.Minimized).Count <= 3);
-		Verify(runner.Disagree(find.Minimized)?.Shows("L1 edge") == true);
+		find.Disagreement.Signature.Should().Be("L1 edge");
+		find.Minimized.Should().Contain("==", $"{find.Minimized}");
+		SourceTokens.Lines(find.Minimized).Count.Should().BeLessThan(SourceTokens.Lines(find.Original).Count);
+		SourceTokens.Lines(find.Minimized).Count.Should().BeLessThanOrEqualTo(3);
+		(runner.Disagree(find.Minimized)?.Shows("L1 edge")).Should().Be(true);
 		var unbroken = new DifferentialRunner(oracle.Facts, new StmFactsProvider().Facts).Disagree(find.Minimized);
-		Verify(() => unbroken is null);
+		unbroken.Should().BeNull();
 	}
 
 	/// <summary>Whether mermaid.js has a thick edge STM lacks.</summary>

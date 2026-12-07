@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Timeline;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -55,7 +54,7 @@ public class TimelineWriterTests
 	{
 		var document = new TimelineBuilder().Period(text, "e").Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -65,7 +64,7 @@ public class TimelineWriterTests
 	{
 		var document = new TimelineBuilder().Period("title").Period("2002").Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>().WithMessage("*title*");
 	}
@@ -79,7 +78,7 @@ public class TimelineWriterTests
 	{
 		var document = new TimelineBuilder().Period("2002", text).Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -101,7 +100,7 @@ public class TimelineWriterTests
 	{
 		var document = new TimelineBuilder().Section(text).Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -111,7 +110,7 @@ public class TimelineWriterTests
 	{
 		var document = new TimelineBuilder("a\nb").Build();
 
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Text;
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Rendering;
@@ -122,7 +121,7 @@ public class MermaidTests
 
 		parsed.Should().BeFalse();
 		document.Should().BeNull();
-		diagnostics.Should().Contain(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().NotBeEmpty();
 	}
 
 	[Test]
@@ -139,7 +138,7 @@ public class MermaidTests
 	[Test]
 	public void ParseThrowsWithTheDiagnostics()
 	{
-		var parse = () => Mermaid.Default.Parse("gitGraph\n  checkout nowhere\n");
+		Action parse = () => Mermaid.Default.Parse("gitGraph\n  checkout nowhere\n");
 
 		parse.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
 			.Which.Message.Should().Be("Trying to checkout branch which is not yet created. (Help try using \"branch nowhere\")");
@@ -150,7 +149,7 @@ public class MermaidTests
 	{
 		const string Source = "%%{init: {\"theme\": \"base\", \"themeVariables\": {\"primaryColor\": \"411d4e\"}}}%%\nflowchart LR\n  A --> B";
 
-		var render = () => Mermaid.Default.RenderSvg(Source);
+		Action render = () => Mermaid.Default.RenderSvg(Source);
 
 		render.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
 			.Which.Message.Should().Be("Unsupported color format: \"411d4e\"");
@@ -162,7 +161,7 @@ public class MermaidTests
 		// mermaid.js 12.3.0 with layout: dagre throws in dagre's ranking, because the edge ends at subgraph B.
 		const string Source = "---\nconfig:\n  layout: dagre\n---\nflowchart\nb-->B\nsubgraph O\nA\nend\nsubgraph B\nc\nend\nsubgraph A\nb\nB\nend\n";
 
-		var render = () => Mermaid.Default.RenderSvg(Source);
+		Action render = () => Mermaid.Default.RenderSvg(Source);
 
 		render.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
 			.Which.Message.Should().Be("Cannot set properties of undefined (setting 'rank')");
@@ -174,7 +173,7 @@ public class MermaidTests
 		// TOP is a member of B2, which is a member of TOP, and graphlib's setParent refuses the cycle.
 		const string Source = "flowchart\nsubgraph TOP\nsubgraph B2\nTOP-->f2\nend\nend\n";
 
-		var render = () => Mermaid.Default.RenderSvg(Source);
+		Action render = () => Mermaid.Default.RenderSvg(Source);
 
 		render.Should().Throw<MermaidParseException>().Which.Diagnostics.Should().ContainSingle()
 			.Which.Message.Should().Be("Setting TOP as parent of B2 would create a cycle");
@@ -223,8 +222,8 @@ public class MermaidTests
 	[Test]
 	public void ADocumentOfATypeNoModuleHandlesIsRefused()
 	{
-		var render = () => Mermaid.Default.RenderSvg(new BoxDocument("x"));
-		var write = () => Mermaid.Default.Write(new BoxDocument("x"));
+		Action render = () => Mermaid.Default.RenderSvg(new BoxDocument("x"));
+		Action write = () => Mermaid.Default.Write(new BoxDocument("x"));
 
 		render.Should().Throw<NotSupportedException>();
 		write.Should().Throw<NotSupportedException>();

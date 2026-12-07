@@ -1,5 +1,4 @@
 using System.Globalization;
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Gantt;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -27,10 +26,10 @@ public class GanttDbTests
 			""");
 
 		tasks.Should().Equal(
-			"Section|A task|a1|2014-01-01 00:00|2014-01-31 00:00",
+			["Section|A task|a1|2014-01-01 00:00|2014-01-31 00:00",
 			"Section|Another task|task1|2014-01-31 00:00|2014-02-20 00:00",
 			"Another|Task in Another|task2|2014-01-12 00:00|2014-01-24 00:00",
-			"Another|another task|task3|2014-01-24 00:00|2014-02-17 00:00");
+			"Another|another task|task3|2014-01-24 00:00|2014-02-17 00:00"]);
 	}
 
 	[Test]
@@ -136,7 +135,7 @@ public class GanttDbTests
 	public void TimestampFormatsReadMilliseconds()
 	{
 		Tasks("gantt\ndateFormat x\na :000, 120\n")[0].Should().Be("|a|task1|1970-01-01 00:00|1970-01-01 00:00");
-		Times("gantt\ndateFormat X\na :a, 60, 120\n").Should().Equal(60, 120_000);
+		Times("gantt\ndateFormat X\na :a, 60, 120\n").Should().Equal([60, 120_000]);
 	}
 
 	[Test]
@@ -148,7 +147,7 @@ public class GanttDbTests
 	{
 		var document = (GanttDocument)Mermaid.Default.Parse(source);
 
-		var resolve = () => GanttDb.Resolve(document, Now);
+		Action resolve = () => GanttDb.Resolve(document, Now);
 
 		resolve.Should().Throw<GanttScriptException>(reason);
 	}
@@ -160,8 +159,8 @@ public class GanttDbTests
 
 		var db = GanttDb.Resolve(document, Now);
 
-		db.Links.Should().BeEquivalentTo(new Dictionary<string, string> { ["a"] = "/late", ["b"] = "/late" });
-		db.Tasks.Select(t => t.Classes.Count).Should().Equal(1, 1);
+		VerifyEquivalent(db.Links, new Dictionary<string, string> { ["a"] = "/late", ["b"] = "/late" });
+		db.Tasks.Select(t => t.Classes.Count).Should().Equal([1, 1]);
 	}
 
 	[Test]

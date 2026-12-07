@@ -14,10 +14,10 @@ internal static class LineAssert
 	{
 		var actualLines = actual.ToList();
 		var expectedLines = expected.ToList();
-		var firstDifference = FirstDifference(actualLines, expectedLines);
-		Verify(
-			firstDifference is null,
-			$"{reason}{(reason is null ? "" : "\n    ")}line {firstDifference + 1} of {expectedLines.Count} expected, {actualLines.Count} actual, differs\n    expected: {Line(expectedLines, firstDifference)}\n    actual:   {Line(actualLines, firstDifference)}");
+		if (FirstDifference(actualLines, expectedLines) is { } firstDifference)
+		{
+			Fail($"{reason}{(reason is null ? "" : "\n    ")}line {firstDifference + 1} of {expectedLines.Count} expected, {actualLines.Count} actual, differs\n    expected: {Line(expectedLines, firstDifference)}\n    actual:   {Line(actualLines, firstDifference)}");
+		}
 	}
 
 	private static int? FirstDifference(List<string> actual, List<string> expected)
@@ -34,6 +34,6 @@ internal static class LineAssert
 		return null;
 	}
 
-	private static string Line(List<string> lines, int? index) =>
-		index is { } i && i < lines.Count ? $"\"{lines[i]}\"" : "(none)";
+	private static string Line(List<string> lines, int index) =>
+		index < lines.Count ? $"\"{lines[index]}\"" : "(none)";
 }

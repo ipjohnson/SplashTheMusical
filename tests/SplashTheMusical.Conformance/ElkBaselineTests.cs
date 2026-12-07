@@ -25,7 +25,7 @@ public class ElkBaselineTests
 	{
 		var props = File.ReadAllText(Path.Combine(CorpusCheck.RepositoryRoot, "Directory.Packages.props"));
 		var pin = $"<PackageVersion Include=\"Sugiyama\" Version=\"{SugiyamaOnElkInput.PackageVersion}\" />";
-		Verify(props.Contains(pin, StringComparison.Ordinal), $"Directory.Packages.props does not pin {pin}. Update SugiyamaOnElkInput's version and commit.");
+		props.Should().Contain(pin, $"Directory.Packages.props does not pin {pin}. Update SugiyamaOnElkInput's version and commit.");
 	}
 
 	/// <summary>No project under src references Mermaider, and only SplashTheMusical.Layout.Sugiyama references its <c>Sugiyama</c> package.</summary>
@@ -42,7 +42,7 @@ public class ElkBaselineTests
 			})
 			.Select(path => Path.GetRelativePath(CorpusCheck.RepositoryRoot, path))
 			.ToList();
-		Verify(references.Count == 0, $"{string.Join('\n', references)}");
+		references.Should().BeEmpty($"{string.Join('\n', references)}");
 	}
 
 	[Test]
@@ -71,15 +71,15 @@ public class ElkBaselineTests
 
 		var lines = ElkBaseline.Render(dagre, sugiyama, engine, "12.3.0").Split('\n');
 
-		Verify(lines.Contains("| flowchart | 2 | 100.0% (2 of 2) | 50.0% (1 of 2) | 100.0% (2 of 2) | 50.0% (1 of 2) | 50.0% (1 of 2) |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| **Total** | 3 | 66.7% (2 of 3) | 33.3% (1 of 3) | 66.7% (2 of 3) | 33.3% (1 of 3) | 33.3% (1 of 3) |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("2 of the 3 cases have more than one layer in ELK's layout. The coordinates are"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("Of all recorded cases, `Sugiyama` passes same order (3 cases against 1), boxes and canvas (3 cases against 2) and same bends (3 cases against 1) more often than the dagre port, and same layers (1 case against 2) less often. It passes all four (1 case against 1) as often."), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| er | 0 | +1 | +1 | +1 | 0 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| dagre port | 1 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| Sugiyama | 0 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| layered engine | 1 |"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("| flowchart | 2 | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) |"), $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| flowchart | 2 | 100.0% (2 of 2) | 50.0% (1 of 2) | 100.0% (2 of 2) | 50.0% (1 of 2) | 50.0% (1 of 2) |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| **Total** | 3 | 66.7% (2 of 3) | 33.3% (1 of 3) | 66.7% (2 of 3) | 33.3% (1 of 3) | 33.3% (1 of 3) |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("2 of the 3 cases have more than one layer in ELK's layout. The coordinates are", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("Of all recorded cases, `Sugiyama` passes same order (3 cases against 1), boxes and canvas (3 cases against 2) and same bends (3 cases against 1) more often than the dagre port, and same layers (1 case against 2) less often. It passes all four (1 case against 1) as often.", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| er | 0 | +1 | +1 | +1 | 0 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| dagre port | 1 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| Sugiyama | 0 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| layered engine | 1 |", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("| flowchart | 2 | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) |", $"{string.Join('\n', lines)}");
 	}
 
 	[Test]
@@ -93,7 +93,7 @@ public class ElkBaselineTests
 
 		var lines = ElkBaseline.Failures(scores).Split('\n');
 
-		Verify(lines.Contains("- `flowchart/b` order: b before a"), $"{string.Join('\n', lines)}");
-		Verify(!lines.Any(l => l.Contains("flowchart/a", StringComparison.Ordinal)), $"{string.Join('\n', lines)}");
+		lines.Should().Contain("- `flowchart/b` order: b before a", $"{string.Join('\n', lines)}");
+		lines.Any(l => l.Contains("flowchart/a", StringComparison.Ordinal)).Should().BeFalse($"{string.Join('\n', lines)}");
 	}
 }

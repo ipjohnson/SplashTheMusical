@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Timeline;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -30,11 +29,11 @@ public class TimelineParserTests
 		document.Direction.Should().Be(TimelineDirection.TopDown);
 		(document.AccessibilityTitle, document.AccessibilityDescription, document.DiagramTitle)
 			.Should().Be(("Platforms", "When each platform started", "History of Social Media Platform"));
-		document.Periods.Select(p => p.Text).Should().Equal("2001");
+		document.Periods.Select(p => p.Text).Should().Equal(["2001"]);
 		document.Periods[0].Events.Should().BeEmpty();
-		document.Sections.Select(s => s.Text).Should().Equal("Early", "Video");
-		document.Sections[0].Periods.Select(p => (p.Text, string.Join("|", p.Events))).Should().Equal(("2002 ", "LinkedIn"), ("2004 ", "Facebook|Google"));
-		document.Sections[1].Periods.Select(p => (p.Text, string.Join("|", p.Events))).Should().Equal(("2005 ", "YouTube |Vimeo"));
+		document.Sections.Select(s => s.Text).Should().Equal(["Early", "Video"]);
+		document.Sections[0].Periods.Select(p => (p.Text, string.Join("|", p.Events))).Should().Equal([("2002 ", "LinkedIn"), ("2004 ", "Facebook|Google")]);
+		document.Sections[1].Periods.Select(p => (p.Text, string.Join("|", p.Events))).Should().Equal([("2005 ", "YouTube |Vimeo")]);
 	}
 
 	[Test]
@@ -88,7 +87,7 @@ public class TimelineParserTests
 		var document = Parse("timeline TDX\n  a\n");
 
 		document.Direction.Should().BeNull();
-		document.Periods.Select(p => p.Text).Should().Equal("TDX", "a");
+		document.Periods.Select(p => p.Text).Should().Equal(["TDX", "a"]);
 	}
 
 	[Test]
@@ -97,8 +96,8 @@ public class TimelineParserTests
 		var period = Parse("timeline\n  2002 : a : b:c : d\n").Periods.Single();
 
 		period.Text.Should().Be("2002 ");
-		period.Events.Should().Equal("a ", "b:c ", "d");
-		Parse("timeline\n  2002 :  spaced  \n").Periods[0].Events.Should().Equal(" spaced  ");
+		period.Events.Should().Equal(["a ", "b:c ", "d"]);
+		Parse("timeline\n  2002 :  spaced  \n").Periods[0].Events.Should().Equal([" spaced  "]);
 	}
 
 	[Test]
@@ -106,8 +105,8 @@ public class TimelineParserTests
 	{
 		Parse("timeline\n  title\n  2002\n").DiagramTitle.Should().Be("  2002");
 		Parse("timeline\n  section\n  2002\n").Sections.Single().Text.Should().Be("  2002");
-		Parse("timeline\n  2002 :\n  2003\n").Periods.Single().Events.Should().Equal("  2003");
-		Parse("timeline\n  2002 : x::\n  2003\n").Periods.Single().Events.Should().Equal("x:", "  2003");
+		Parse("timeline\n  2002 :\n  2003\n").Periods.Single().Events.Should().Equal(["  2003"]);
+		Parse("timeline\n  2002 : x::\n  2003\n").Periods.Single().Events.Should().Equal(["x:", "  2003"]);
 		Parse("timeline\n  accTitle:\n  2002\n").AccessibilityTitle.Should().Be("2002");
 	}
 
@@ -124,7 +123,7 @@ public class TimelineParserTests
 	{
 		var document = Parse("timeline\n  2001\n  Section s : a\n");
 
-		document.Periods.Single().Events.Should().Equal("a");
+		document.Periods.Single().Events.Should().Equal(["a"]);
 		document.Sections.Single().Text.Should().Be("s ");
 		document.Sections[0].Periods.Should().BeEmpty();
 	}
@@ -133,7 +132,7 @@ public class TimelineParserTests
 	public void SkipsCommentsAsTheLexerDoes()
 	{
 		Parse("timeline\n  2002 # c : x\n").Periods.Single().Events.Should().BeEmpty();
-		Parse("timeline\n  2002 : a # b\n").Periods.Single().Events.Should().Equal("a # b");
+		Parse("timeline\n  2002 : a # b\n").Periods.Single().Events.Should().Equal(["a # b"]);
 		Parse("timeline\n  a%%b\n").Periods.Should().BeEmpty();
 		Parse("timeline\n  2002 :%% x\n").Periods.Single().Events.Should().BeEmpty();
 		Parse("timeline\n  }%% x\n").Periods.Single().Text.Should().Be("}%% x");
@@ -154,7 +153,7 @@ public class TimelineParserTests
 
 		document.DiagramTitle.Should().Be("#my#title#");
 		document.Sections[0].Text.Should().Be("#a#bc-123#");
-		document.Sections[0].Periods[0].Events.Should().Equal("#ev#ent1# ", "a #35; b");
+		document.Sections[0].Periods[0].Events.Should().Equal(["#ev#ent1# ", "a #35; b"]);
 	}
 
 	private static TimelineDocument Parse(string source)

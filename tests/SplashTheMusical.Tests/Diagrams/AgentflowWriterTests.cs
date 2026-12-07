@@ -1,5 +1,4 @@
 using System.Text;
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Tests.Generation;
 
@@ -22,7 +21,7 @@ public class AgentflowWriterTests
 			.Build();
 
 		Written(document).Split('\n').Should().Equal(
-			"agentflow-beta LR",
+			["agentflow-beta LR",
 			"  connector db[\"Store\"]",
 			"  a[\"Gather\"]@{ \"shape\": \"input\" }",
 			"  b[\"Clean?\"]@{ \"shape\": \"decision\" }",
@@ -33,7 +32,7 @@ public class AgentflowWriterTests
 			"  a --> b",
 			"  b --x|\"no\"| a",
 			"  a -.- db",
-			"");
+			""]);
 		RoundTripPropertyTests.AssertRoundTrips(document);
 	}
 
@@ -47,7 +46,7 @@ public class AgentflowWriterTests
 	[Arguments("agentflow-beta\n  a --> b\n  click a href \"https://example.com\" \"tip\" _blank\n  class b hot\n  style a fill:#fff\n")]
 	public void WritesTextThatReadsBackAsTheSameDiagram(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		Mermaid.Default.TryParse(source, out var document, out _).Should().BeTrue();
 
 		RoundTripPropertyTests.AssertRoundTrips(document!);
 	}

@@ -1,6 +1,5 @@
 using System.Text;
 using System.Xml.Linq;
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Rendering;
 
@@ -118,64 +117,64 @@ public class SvgSanitizerFuzzTests
 
 	private static void AssertSafeAndIdempotent(string input, SvgSanitizeResult result)
 	{
-		Verify(result.HasViolations == result.Violations.Count > 0);
+		result.HasViolations.Should().Be(result.Violations.Count > 0);
 		if (!result.HasViolations)
 		{
-			Verify(ReferenceEquals(result.Svg, input));
+			ReferenceEquals(result.Svg, input).Should().BeTrue();
 		}
 
 		var secondPass = SvgSanitizer.Sanitize(result.Svg);
-		Verify(!secondPass.HasViolations);
-		Verify(ReferenceEquals(secondPass.Svg, result.Svg));
+		secondPass.HasViolations.Should().BeFalse();
+		ReferenceEquals(secondPass.Svg, result.Svg).Should().BeTrue();
 
 		var doc = XDocument.Parse(result.Svg);
-		Verify(doc.Declaration is null);
+		doc.Declaration.Should().BeNull();
 		var root = doc.Root!;
-		Verify(root.Name.LocalName == "svg");
-		Verify(root.Name.NamespaceName == "" || root.Name.NamespaceName == SvgValues.SvgNamespace);
-		Verify(root.DescendantsAndSelf().All(e => SvgSanitizer.DefaultAllowedElements.Contains(e.Name.LocalName)));
-		Verify(!root.DescendantsAndSelf().Any(e => e.Name.LocalName == "style"));
-		Verify(!root.DescendantNodes().Any(node => node is XProcessingInstruction));
+		root.Name.LocalName.Should().Be("svg");
+		(root.Name.NamespaceName == "" || root.Name.NamespaceName == SvgValues.SvgNamespace).Should().BeTrue();
+		root.DescendantsAndSelf().All(e => SvgSanitizer.DefaultAllowedElements.Contains(e.Name.LocalName)).Should().BeTrue();
+		root.DescendantsAndSelf().Any(e => e.Name.LocalName == "style").Should().BeFalse();
+		root.DescendantNodes().Any(node => node is XProcessingInstruction).Should().BeFalse();
 
 		foreach (var element in root.DescendantsAndSelf())
 		{
 			if (element.Name.LocalName == "image")
 			{
-				Verify(!element.Nodes().Any());
+				element.Nodes().Should().BeEmpty();
 			}
 
 			if (element.Name.LocalName is "title" or "desc")
 			{
-				Verify(element.Nodes().All(node => node is XText));
+				element.Nodes().All(node => node is XText).Should().BeTrue();
 			}
 
 			foreach (var attribute in element.Attributes())
 			{
 				if (attribute.IsNamespaceDeclaration)
 				{
-					Verify(attribute.Value == SvgValues.SvgNamespace || attribute.Value == SvgValues.XLinkNamespace);
+					(attribute.Value == SvgValues.SvgNamespace || attribute.Value == SvgValues.XLinkNamespace).Should().BeTrue();
 					continue;
 				}
 
 				if (attribute.Name.LocalName == "href")
 				{
-					Verify(element.Name.LocalName == "image");
-					Verify(attribute.Value.StartsWith("data:image/svg+xml;base64,", StringComparison.Ordinal)
-						|| attribute.Value.StartsWith("data:image/png;base64,", StringComparison.Ordinal));
+					element.Name.LocalName.Should().Be("image");
+					(attribute.Value.StartsWith("data:image/svg+xml;base64,", StringComparison.Ordinal)
+						|| attribute.Value.StartsWith("data:image/png;base64,", StringComparison.Ordinal)).Should().BeTrue();
 					continue;
 				}
 
-				Verify(!attribute.Name.NamespaceName.Any());
+				attribute.Name.NamespaceName.Any().Should().BeFalse();
 				var name = attribute.Name.LocalName;
-				Verify((SvgSanitizer.DefaultAllowedAttributes.Contains(name) || name.StartsWith("data-", StringComparison.Ordinal) || name.StartsWith("aria-", StringComparison.Ordinal)));
+				(SvgSanitizer.DefaultAllowedAttributes.Contains(name) || name.StartsWith("data-", StringComparison.Ordinal) || name.StartsWith("aria-", StringComparison.Ordinal)).Should().BeTrue();
 				if (PaintAttributes.Contains(name))
 				{
-					Verify(SvgValues.IsAllowedPaint(attribute.Value));
+					SvgValues.IsAllowedPaint(attribute.Value).Should().BeTrue();
 				}
 
 				if (LocalReferenceAttributes.Contains(name))
 				{
-					Verify(SvgValues.IsAllowedLocalReference(attribute.Value));
+					SvgValues.IsAllowedLocalReference(attribute.Value).Should().BeTrue();
 				}
 			}
 		}
