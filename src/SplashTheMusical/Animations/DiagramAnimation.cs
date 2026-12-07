@@ -127,6 +127,27 @@ public enum AnimationProperty
 	/// <summary><c>meter</c>, an <see cref="AnimationMeter"/> or <see cref="AnimationNone"/>: a row of slots below a node or participant, filled one by one between two keys.</summary>
 	Meter,
 
+	/// <summary>
+	/// <c>focus</c>, an <see cref="AnimationFocus"/> or <see cref="AnimationNone"/>: while an element has it, every
+	/// element the focus does not light is dimmed, and a close focus moves the view in on the lit elements.
+	/// </summary>
+	Focus,
+
+	/// <summary>
+	/// <c>callout</c>, an <see cref="AnimationNote"/> or <see cref="AnimationNone"/>: a short text clear of the diagram
+	/// with a leader line to a node, a subgraph, an edge, a participant or a message.
+	/// </summary>
+	Callout,
+
+	/// <summary><c>group</c>, an <see cref="AnimationNote"/> or <see cref="AnimationNone"/>: a labelled outline around the nodes or participants the target names.</summary>
+	Group,
+
+	/// <summary>
+	/// <c>because</c>, an <see cref="AnimationNote"/> or <see cref="AnimationNone"/>: a curved line from the first node
+	/// of a route of two to the second, with its reason beside the bend.
+	/// </summary>
+	Because,
+
 	/// <summary><c>cut</c>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>: a break with a cross at the middle of an edge or a message.</summary>
 	Cut,
 
@@ -180,7 +201,8 @@ public enum AnimationElementKind
 	Message,
 
 	/// <summary>
-	/// What a state property, such as <c>role</c>, <c>badge</c> or <c>cut</c>, draws on another element, by an id such as
+	/// What a <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>callout</c>, <c>group</c>, <c>because</c>,
+	/// <c>cut</c>, <c>ghost</c> or <c>replicas</c> draws on or beside other elements, by an id such as
 	/// <c>API~badge-0</c>. No target names it: it is a layer of the outputs, whose opacity steps it in and out.
 	/// </summary>
 	Overlay,
@@ -192,7 +214,8 @@ public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Valu
 /// <summary>
 /// A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/>,
 /// <see cref="AnimationDash"/>, <see cref="AnimationRoleValue"/>, <see cref="AnimationBadge"/>,
-/// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
+/// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/>, <see cref="AnimationFocus"/>,
+/// <see cref="AnimationNote"/>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
 /// </summary>
 public abstract record AnimationValue
 {
@@ -230,8 +253,8 @@ public sealed record AnimationDash(IReadOnlyList<double> Pattern, double Offset)
 }
 
 /// <summary>
-/// The value <c>none</c> of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>cut</c>, <c>ghost</c> and
-/// <c>replicas</c>: nothing is drawn. A key holds its
+/// The value <c>none</c> of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>focus</c>, <c>callout</c>,
+/// <c>group</c>, <c>because</c>, <c>cut</c>, <c>ghost</c> and <c>replicas</c>: nothing is drawn. A key holds its
 /// value from just after its time, so <c>none</c> clears what the key before it drew.
 /// </summary>
 public sealed record AnimationNone : AnimationValue
@@ -267,6 +290,21 @@ public sealed record AnimationCount(double Value, string Unit, AnimationRole? Ro
 
 /// <summary>The value of <c>meter</c>: <paramref name="Value"/> of <paramref name="Slots"/> slots filled.</summary>
 public sealed record AnimationMeter(int Value, int Slots) : AnimationValue;
+
+/// <summary>The value of <c>focus</c>: <c>on</c>, or <c>close</c>, which also moves the view in.</summary>
+public sealed record AnimationFocus(bool Close) : AnimationValue
+{
+	public static AnimationFocus On { get; } = new(false);
+
+	public static AnimationFocus CloseIn { get; } = new(true);
+}
+
+/// <summary>
+/// The value of <c>callout</c>, <c>group</c> and <c>because</c>: the callout's text, the group's label or the reason,
+/// which is empty for a group or a reason without one, and the role whose colours it takes, or <c>null</c> for the
+/// theme's.
+/// </summary>
+public sealed record AnimationNote(string Text, AnimationRole? Role) : AnimationValue;
 
 /// <summary>A cubic Bézier easing from (0, 0) to (1, 1), as CSS's <c>cubic-bezier</c> takes it.</summary>
 public readonly record struct AnimationEase(double X1, double Y1, double X2, double Y2)

@@ -281,6 +281,15 @@ public static partial class StmCommand
 				json.WriteNumber("slots", meter.Slots);
 				json.WriteEndObject();
 				break;
+			case AnimationFocus focus:
+				json.WriteStringValue(focus.Close ? "close" : "on");
+				break;
+			case AnimationNote note:
+				json.WriteStartObject();
+				json.WriteString("text", note.Text);
+				Role(json, note.Role);
+				json.WriteEndObject();
+				break;
 		}
 	}
 
@@ -319,6 +328,10 @@ public static partial class StmCommand
 		AnimationProperty.Badge => "badge",
 		AnimationProperty.Count => "count",
 		AnimationProperty.Meter => "meter",
+		AnimationProperty.Focus => "focus",
+		AnimationProperty.Callout => "callout",
+		AnimationProperty.Group => "group",
+		AnimationProperty.Because => "because",
 		AnimationProperty.Cut => "cut",
 		AnimationProperty.Ghost => "ghost",
 		AnimationProperty.Replicas => "replicas",

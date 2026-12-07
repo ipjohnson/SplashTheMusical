@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Markers;
+using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -490,6 +491,89 @@ internal static class FlowchartRenderer
 
 			return null;
 		}
+	}
+
+	/// <summary>
+	/// Where a node, a subgraph or an edge of <paramref name="drawing"/> is drawn, in the coordinates of the root that
+	/// <paramref name="dx"/> and <paramref name="dy"/> move the drawing by: a node's shape, a subgraph's frame, or an
+	/// edge's path and label with its label's centre, or the middle of its path, as the anchor.
+	/// </summary>
+	internal static AttentionPlace? PlaceOf(FlowchartDrawing drawing, AnimationElement element, double dx, double dy)
+	{
+		var offset = new ShapePoint(dx, dy);
+		switch (element.Kind)
+		{
+			case AnimationElementKind.Node:
+				foreach (var node in drawing.Nodes)
+				{
+					if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry } && node.Id == element.Id)
+					{
+						var box = geometry.Bounds.Offset(new ShapePoint(node.X + dx, node.Y + dy));
+						return new AttentionPlace(box, box);
+					}
+				}
+
+				break;
+			case AnimationElementKind.Group:
+				foreach (var cluster in drawing.Clusters)
+				{
+					if (cluster.Id == element.Id)
+					{
+						var box = new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height).Offset(offset);
+						return new AttentionPlace(box, box);
+					}
+				}
+
+				foreach (var node in drawing.Nodes)
+				{
+					if (node.Subgraph is { } extracted && node.Id == element.Id && extracted.Bounds() is { IsEmpty: false } bounds)
+					{
+						var box = bounds.Offset(new ShapePoint(node.X + dx, node.Y + dy));
+						return new AttentionPlace(box, box);
+					}
+				}
+
+				break;
+			default:
+				foreach (var edge in drawing.Edges)
+				{
+					if (edge.Id != element.Id || edge.Invisible)
+					{
+						continue;
+					}
+
+					var box = edge.PathBounds;
+					ShapeBounds anchor;
+					if (edge.Label is { HasText: true } label)
+					{
+						var labelBox = new ShapeBounds(edge.LabelX - (label.Width / 2), edge.LabelY - (label.Height / 2), edge.LabelX + (label.Width / 2), edge.LabelY + (label.Height / 2));
+						box = box.Union(labelBox);
+						anchor = new ShapeBounds(edge.LabelX, edge.LabelY, edge.LabelX, edge.LabelY);
+					}
+					else if (PathSampler.Read(edge.PathData) is { } sampler && sampler.PointAtLength(sampler.TotalLength / 2) is { } middle)
+					{
+						anchor = new ShapeBounds(middle.X, middle.Y, middle.X, middle.Y);
+					}
+					else
+					{
+						anchor = box;
+					}
+
+					return box.IsEmpty ? null : new AttentionPlace(box.Offset(offset), anchor.Offset(offset));
+				}
+
+				break;
+		}
+
+		foreach (var node in drawing.Nodes)
+		{
+			if (node.Subgraph is { } subgraph && PlaceOf(subgraph, element, dx + node.X, dy + node.Y) is { } found)
+			{
+				return found;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>

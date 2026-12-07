@@ -258,6 +258,9 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		FlowchartRenderer.TargetOf((FlowchartLayout)layout, element);
 
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+		FlowchartRenderer.PlaceOf(((FlowchartLayout)layout).Root, element, 0, 0);
+
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>
 	private const double TitleFontSize = 18;
 

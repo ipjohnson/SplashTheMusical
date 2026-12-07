@@ -147,6 +147,43 @@
           "description": "Removes the targets' mark, badge, count and meter.",
           "$ref": "#/$defs/targets"
         },
+        "focus": {
+          "description": "Dims every element the focus does not light until the step ends. close: true also moves the view in on the lit elements, and all lifts every focus.",
+          "oneOf": [
+            { "const": "all" },
+            { "$ref": "#/$defs/targets" },
+            {
+              "type": "object",
+              "properties": {
+                "at": { "$ref": "#/$defs/targets" },
+                "close": { "type": "boolean" }
+              },
+              "required": ["at"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "callout": {
+          "description": "Puts a short text clear of the diagram, with a leader line to a node, a subgraph, an edge, a participant or a message, until the step ends.",
+          "oneOf": [
+            { "$ref": "#/$defs/badgeAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/badgeAction" }, "minItems": 1 }
+          ]
+        },
+        "group": {
+          "description": "Draws a labelled outline around nodes, subgraphs or participants the diagram does not group, until the step ends.",
+          "oneOf": [
+            { "$ref": "#/$defs/groupAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/groupAction" }, "minItems": 1 }
+          ]
+        },
+        "because": {
+          "description": "Draws a curved line from one node or participant to another that no link has to join, with its reason beside the bend, until the step ends.",
+          "oneOf": [
+            { "$ref": "#/$defs/becauseAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/becauseAction" }, "minItems": 1 }
+          ]
+        },
         "hang": {
           "description": "The target nodes or participants wait with no answer: warn's ring, and a count of the wait in milliseconds through three quarters of the step.",
           "$ref": "#/$defs/targets"
@@ -226,6 +263,10 @@
         { "required": ["count"] },
         { "required": ["fill"] },
         { "required": ["clear"] },
+        { "required": ["focus"] },
+        { "required": ["callout"] },
+        { "required": ["group"] },
+        { "required": ["because"] },
         { "required": ["hang"] },
         { "required": ["fail"] },
         { "required": ["cut"] },
@@ -271,6 +312,30 @@
           "additionalProperties": false
         }
       ]
+    },
+    "groupAction": {
+      "type": "object",
+      "properties": {
+        "nodes": { "$ref": "#/$defs/targets" },
+        "label": { "type": ["string", "number"] },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["nodes"],
+      "additionalProperties": false
+    },
+    "becauseAction": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "description": "The cause and its effect, two nodes or participants by id or label, such as Cron -> Orders DB.",
+          "type": "string",
+          "pattern": "^[^>]+-?->[^>]+$"
+        },
+        "text": { "type": ["string", "number"] },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["route"],
+      "additionalProperties": false
     },
     "role": {
       "description": "ok, drawn with a check, fail with a cross, warn with an exclamation mark, or info with an i, each in its colour from the theme and the look.",
@@ -327,7 +392,13 @@
           "type": "string",
           "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
         },
-        "target": { "$ref": "#/$defs/target" },
+        "target": {
+          "description": "One target, or a list of them, which names the elements of each. A because track's target is two nodes or participants, cause -> effect.",
+          "oneOf": [
+            { "$ref": "#/$defs/target" },
+            { "type": "array", "items": { "$ref": "#/$defs/target" }, "minItems": 1 }
+          ]
+        },
         "opacity": { "$ref": "#/$defs/opacityKeys" },
         "translate": { "$ref": "#/$defs/translateKeys" },
         "scale": { "$ref": "#/$defs/scaleKeys" },
@@ -340,6 +411,10 @@
         "badge": { "$ref": "#/$defs/badgeKeys" },
         "count": { "$ref": "#/$defs/countKeys" },
         "meter": { "$ref": "#/$defs/meterKeys" },
+        "focus": { "$ref": "#/$defs/focusKeys" },
+        "callout": { "$ref": "#/$defs/noteKeys" },
+        "group": { "$ref": "#/$defs/noteKeys" },
+        "because": { "$ref": "#/$defs/noteKeys" },
         "cut": { "$ref": "#/$defs/flagKeys" },
         "ghost": { "$ref": "#/$defs/flagKeys" },
         "replicas": { "$ref": "#/$defs/replicaKeys" }
@@ -359,6 +434,10 @@
         { "required": ["badge"] },
         { "required": ["count"] },
         { "required": ["meter"] },
+        { "required": ["focus"] },
+        { "required": ["callout"] },
+        { "required": ["group"] },
+        { "required": ["because"] },
         { "required": ["cut"] },
         { "required": ["ghost"] },
         { "required": ["replicas"] }
@@ -383,6 +462,42 @@
         "$ref": "#/$defs/keyframe",
         "properties": {
           "value": { "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 99 }, { "const": "none" }] }
+        }
+      }
+    },
+    "focusKeys": {
+      "description": "Each key holds from just after its time: on dims what the focus does not light, close also moves the view in, none lifts it.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "enum": ["on", "close", "none"] }
+        }
+      }
+    },
+    "noteKeys": {
+      "description": "Each key holds from just after its time: a callout's text, a group's label or a reason, with as for its role's colours, or none to draw nothing. A callout needs its text.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "const": "none" },
+              { "type": ["string", "number"] },
+              {
+                "type": "object",
+                "properties": {
+                  "text": { "type": ["string", "number"] },
+                  "label": { "type": ["string", "number"] },
+                  "as": { "$ref": "#/$defs/role" }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
         }
       }
     },

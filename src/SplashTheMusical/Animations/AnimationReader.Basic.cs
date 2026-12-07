@@ -9,6 +9,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] ActionNames =
 	[
 		"show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear",
+		"focus", "callout", "group", "because",
 		"hang", "fail", "cut", "restore", "cascade", "retry", "scale", "recover", "ghost",
 	];
 
@@ -16,9 +17,12 @@ internal sealed partial class AnimationReader
 	private static readonly string[] BadgeActionKeys = ["at", "text", "as"];
 	private static readonly string[] CountActionKeys = ["at", "from", "to", "unit", "as"];
 	private static readonly string[] FillActionKeys = ["at", "value"];
+	private static readonly string[] FocusActionKeys = ["at", "close"];
+	private static readonly string[] GroupActionKeys = ["nodes", "label", "as"];
+	private static readonly string[] BecauseActionKeys = ["route", "text", "as"];
 	private static readonly string[] CascadeKeys = ["route", "reason"];
 	private static readonly string[] RetryKeys = ["route", "times", "backoff", "succeeds"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, hang, fail, cut, restore, cascade, retry, scale, recover or ghost";
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover or ghost";
 
 	/// <summary>The opacity a <c>cut</c> fades its link to.</summary>
 	private const double CutOpacity = 0.35;
@@ -62,6 +66,10 @@ internal sealed partial class AnimationReader
 		Count,
 		Fill,
 		Clear,
+		Focus,
+		Callout,
+		Group,
+		Because,
 		Hang,
 		Fail,
 		Cut,
@@ -453,6 +461,12 @@ internal sealed partial class AnimationReader
 						continue;
 					}
 
+					if (kind is ActionKind.Focus or ActionKind.Callout or ActionKind.Group or ActionKind.Because)
+					{
+						ReadAttention(kind, key, node, actions);
+						continue;
+					}
+
 					if (kind is ActionKind.Fail or ActionKind.Scale or ActionKind.Ghost)
 					{
 						ReadMapped(kind, key, node, actions);
@@ -661,6 +675,184 @@ internal sealed partial class AnimationReader
 		if (!valid)
 		{
 			return null;
+		}
+
+		var targets = ReadTargets(atNode, name, kind);
+		return targets.Count > 0 ? new ActionDraft(kind, map, targets, state) : null;
+	}
+
+	/// <summary>
+	/// The actions of <c>focus</c>, targets, <c>{ at, close }</c> or <c>all</c>, and of <c>callout</c>, <c>group</c> and
+	/// <c>because</c>, a map with their keys or a list of them. A part with a problem is reported and left out.
+	/// </summary>
+	private void ReadAttention(ActionKind kind, string name, Node node, List<ActionDraft> actions)
+	{
+		if (kind == ActionKind.Focus)
+		{
+			ReadFocusAction(name, node, actions);
+			return;
+		}
+
+		var (form, keys) = kind switch
+		{
+			ActionKind.Callout => ("{ at: Orders DB, text: pool exhausted, as: fail }", BadgeActionKeys),
+			ActionKind.Group => ("{ nodes: [Billing, Ledger], label: Payments }", GroupActionKeys),
+			_ => ("{ route: Cron -> Orders DB, text: table locks }", BecauseActionKeys),
+		};
+		var maps = new List<Node>();
+		if (node.Value.Kind == MermaidValueKind.Mapping)
+		{
+			maps.Add(node);
+		}
+		else if (node.Value.Kind == MermaidValueKind.Sequence && node.Value.Items.Count > 0)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				maps.Add(Item(node, i));
+			}
+		}
+		else
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"write {name}: and a map such as {form}, or a list of them");
+			return;
+		}
+
+		foreach (var map in maps)
+		{
+			if (map.Value.Kind != MermaidValueKind.Mapping)
+			{
+				Report(AnimationProblemCode.InvalidValue, map, $"{Describe(map.Value)} is not a {name}: write a map such as {form}");
+				continue;
+			}
+
+			if (ReadAttentionMap(kind, name, map, form, keys) is { } action)
+			{
+				actions.Add(action);
+			}
+		}
+	}
+
+	private void ReadFocusAction(string name, Node node, List<ActionDraft> actions)
+	{
+		const string Form = "focus: [API, Orders DB], focus: { at: [API, Orders DB], close: true } or focus: all";
+		if (Scalar(node.Value) == "all")
+		{
+			actions.Add(new ActionDraft(ActionKind.Focus, node, [], new StateDraft { All = true }));
+			return;
+		}
+
+		var at = node;
+		var close = false;
+		if (node.Value.Kind == MermaidValueKind.Mapping)
+		{
+			Node? targets = null;
+			foreach (var (key, child) in Entries(node))
+			{
+				switch (key)
+				{
+					case "at":
+						targets = child;
+						break;
+					case "close" when child.Value.Kind == MermaidValueKind.Boolean:
+						close = child.Value.Boolean;
+						break;
+					case "close":
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not whether the view moves in: write close: true or close: false");
+						break;
+					default:
+						Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of focus: write {Form}", Suggestions.Closest(key, FocusActionKeys), onKey: true);
+						break;
+				}
+			}
+
+			if (targets is not { } named)
+			{
+				Report(AnimationProblemCode.InvalidValue, node, $"the focus has no at: write {Form}");
+				return;
+			}
+
+			at = named;
+		}
+
+		var found = ReadTargets(at, name, ActionKind.Focus);
+		if (found.Count > 0)
+		{
+			actions.Add(new ActionDraft(ActionKind.Focus, node, found, new StateDraft { Close = close }));
+		}
+	}
+
+	private ActionDraft? ReadAttentionMap(ActionKind kind, string name, Node map, string form, string[] keys)
+	{
+		Node? at = null;
+		var state = new StateDraft();
+		var valid = true;
+		var textKey = kind == ActionKind.Group ? "label" : "text";
+		var atKey = kind switch
+		{
+			ActionKind.Callout => "at",
+			ActionKind.Group => "nodes",
+			_ => "route",
+		};
+		foreach (var (key, child) in Entries(map))
+		{
+			if (key == atKey)
+			{
+				at = child;
+			}
+			else if (key == "as")
+			{
+				state.Role = ReadRole(child, $"the {name}");
+				valid &= state.Role is not null;
+			}
+			else if (key == textKey)
+			{
+				state.Text = Scalar(child.Value);
+				if (state.Text is null || (kind == ActionKind.Callout && string.IsNullOrWhiteSpace(state.Text)))
+				{
+					Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not the {textKey} of a {name}: write a short text, such as {form}");
+					valid = false;
+				}
+			}
+			else
+			{
+				Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of {name}: write a map such as {form}", Suggestions.Closest(key, keys), onKey: true);
+				valid = false;
+			}
+		}
+
+		if (kind == ActionKind.Callout && state.Text is null && valid)
+		{
+			Report(AnimationProblemCode.InvalidValue, map, $"the {name} has no text: write a map such as {form}");
+			return null;
+		}
+
+		if (at is not { } atNode)
+		{
+			Report(AnimationProblemCode.InvalidValue, map, $"the {name} has no {atKey}: write a map such as {form}");
+			return null;
+		}
+
+		if (!valid)
+		{
+			return null;
+		}
+
+		if (kind == ActionKind.Because)
+		{
+			var pair = new List<ScopeElement>();
+			if (Scalar(atNode.Value) is not { Length: > 0 } route)
+			{
+				Report(AnimationProblemCode.InvalidValue, atNode, $"{Describe(atNode.Value)} is not a route: write the cause and its effect, such as {form}");
+				return null;
+			}
+
+			if (_scope.Pair(route, pair, out var suggestion) is { } message)
+			{
+				Report(AnimationProblemCode.UnknownTarget, atNode, message, suggestion);
+				return null;
+			}
+
+			return new ActionDraft(kind, map, [new TargetDraft($"{_scope.NameOf(pair[0])} -> {_scope.NameOf(pair[1])}", pair)], state);
 		}
 
 		var targets = ReadTargets(atNode, name, kind);
@@ -911,6 +1103,9 @@ internal sealed partial class AnimationReader
 			ActionKind.Badge => AnimationProperty.Badge,
 			ActionKind.Count => AnimationProperty.Count,
 			ActionKind.Fill => AnimationProperty.Meter,
+			ActionKind.Focus => AnimationProperty.Focus,
+			ActionKind.Callout => AnimationProperty.Callout,
+			ActionKind.Group => AnimationProperty.Group,
 			ActionKind.Hang or ActionKind.Fail or ActionKind.Recover => AnimationProperty.Badge,
 			ActionKind.Cut or ActionKind.Restore => AnimationProperty.Cut,
 			ActionKind.Ghost => AnimationProperty.Ghost,
@@ -1064,6 +1259,42 @@ internal sealed partial class AnimationReader
 					continue;
 				}
 
+				if (action.Kind == ActionKind.Focus && action.State is { All: true })
+				{
+					foreach (var lifted in builders.Where(b => b.Property == AnimationProperty.Focus && b.Keys.Count > 0 && b.Keys[^1]["value"] is not { Kind: MermaidValueKind.String, String: "none" }))
+					{
+						lifted.Set(begin, None, null);
+					}
+
+					continue;
+				}
+
+				if (action.Kind is ActionKind.Group or ActionKind.Because)
+				{
+					// A group or a reason is a track of its own, which holds for the rest of its step.
+					var property = action.Kind == ActionKind.Group ? AnimationProperty.Group : AnimationProperty.Because;
+					var elements = action.Targets.SelectMany(t => Taking(t, property)).Distinct().ToList();
+					var attention = new TrackBuilder(action.Targets[0].Target, property, action.Node, elements);
+					if (action.Kind == ActionKind.Group)
+					{
+						attention.TargetValue = MermaidValue.FromItems([.. action.Targets.Select(t => MermaidValue.FromString(t.Target))]);
+					}
+
+					if (begin > TimeSpan.Zero)
+					{
+						attention.Key(TimeSpan.Zero, None, null);
+					}
+
+					attention.Key(begin, NoteValue(action.Kind == ActionKind.Group ? "label" : "text", action.State!.Text, action.State.Role), null);
+					if (!last)
+					{
+						attention.Key(begins[i + 1], None, null);
+					}
+
+					builders.Add(attention);
+					continue;
+				}
+
 				foreach (var target in action.Targets)
 				{
 					switch (action.Kind)
@@ -1128,6 +1359,24 @@ internal sealed partial class AnimationReader
 							foreach (var element in Each(target))
 							{
 								Ghost(element, action.Node, begin, half, !action.State!.Clear);
+							}
+
+							break;
+						case ActionKind.Focus:
+							var focus = State(target, AnimationProperty.Focus, action.Node, begin);
+							focus.Set(begin, MermaidValue.FromString(action.State!.Close ? "close" : "on"), null);
+							if (!last)
+							{
+								focus.Key(begins[i + 1], None, null);
+							}
+
+							break;
+						case ActionKind.Callout:
+							var callout = State(target, AnimationProperty.Callout, action.Node, begin);
+							callout.Set(begin, NoteValue("text", action.State!.Text, action.State.Role), null);
+							if (!last)
+							{
+								callout.Key(begins[i + 1], None, null);
 							}
 
 							break;
@@ -1572,9 +1821,10 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The label of a step without one: the text at the end of the first route of its actions, or else the label of the
-	/// first target of its first action, and "Step n" for <c>hide</c>, <c>flow</c> and <c>clear</c>. An edge or a message
-	/// without a label, and the route of a <c>cascade</c> or a <c>retry</c>, is "from → to" with the labels of the ends the
-	/// target runs between.
+	/// first target of its first action, and "Step n" for <c>hide</c>, <c>flow</c>, <c>clear</c> and <c>focus: all</c>.
+	/// A <c>callout</c>, a <c>group</c> or a <c>because</c> gives its text or label, and a <c>because</c> without one
+	/// "cause → effect". An edge or a message without a label, and the route of a <c>cascade</c> or a <c>retry</c>, is
+	/// "from → to" with the labels of the ends the target runs between.
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
@@ -1583,9 +1833,19 @@ internal sealed partial class AnimationReader
 			return text;
 		}
 
-		if (step.Actions.Count == 0 || step.Actions[0].Kind is ActionKind.Hide or ActionKind.Flow or ActionKind.Clear)
+		if (step.Actions.Count == 0 || step.Actions[0] is { Kind: ActionKind.Hide or ActionKind.Flow or ActionKind.Clear } or { State.All: true })
 		{
 			return StepLabel(number);
+		}
+
+		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
+		{
+			return note;
+		}
+
+		if (step.Actions[0] is { Kind: ActionKind.Because, Targets: [{ Elements: [var cause, var effect] }] })
+		{
+			return $"{cause.Label} → {effect.Label}";
 		}
 
 		var target = step.Actions[0].Targets[0];
@@ -1652,6 +1912,28 @@ internal sealed partial class AnimationReader
 	private static MermaidValue BadgeValue(string text, AnimationRole? role)
 	{
 		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["text"] = MermaidValue.FromString(text) };
+		if (role is { } named)
+		{
+			entries["as"] = MermaidValue.FromString(RoleNames[(int)named]);
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	/// <summary>A callout's or a reason's <c>{ text, as }</c>, or a group's <c>{ label, as }</c>, or its text alone.</summary>
+	private static MermaidValue NoteValue(string key, string? text, AnimationRole? role)
+	{
+		if (role is null && text is { Length: > 0 } plain && plain != "none")
+		{
+			return MermaidValue.FromString(plain);
+		}
+
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+		if (text is not null)
+		{
+			entries[key] = MermaidValue.FromString(text);
+		}
+
 		if (role is { } named)
 		{
 			entries["as"] = MermaidValue.FromString(RoleNames[(int)named]);
@@ -1735,6 +2017,12 @@ internal sealed partial class AnimationReader
 		public int? Filled { get; set; }
 
 		public int? Slots { get; set; }
+
+		/// <summary>A <c>focus</c> that also moves the view in.</summary>
+		public bool Close { get; set; }
+
+		/// <summary>A <c>focus</c> of <c>all</c>, which lifts every focus.</summary>
+		public bool All { get; set; }
 	}
 
 	/// <summary>What the failure actions did to a node, which a <c>recover</c> of it undoes.</summary>
@@ -1788,6 +2076,11 @@ internal sealed partial class AnimationReader
 	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)
 	{
 		private readonly List<TimeSpan> _times = [];
+
+		public AnimationProperty Property => property;
+
+		/// <summary>The target as a value, such as the list of a group's nodes, in place of the target's text.</summary>
+		public MermaidValue? TargetValue { get; set; }
 
 		public List<MermaidValue> Keys { get; } = [];
 
@@ -1857,7 +2150,7 @@ internal sealed partial class AnimationReader
 
 			var track = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 			{
-				["target"] = MermaidValue.FromString(target),
+				["target"] = TargetValue ?? MermaidValue.FromString(target),
 				[PropertyNames[(int)property]] = Travel ?? MermaidValue.FromItems(Keys),
 			});
 			return new GeneratedTrack(new Node(track, origin.Span, origin.Path), property, elements);

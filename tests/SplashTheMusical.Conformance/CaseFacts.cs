@@ -10,13 +10,15 @@ namespace SplashTheMusical.Conformance;
 /// <param name="Boxes">The <c>box</c> lines of the boxes file.</param>
 /// <param name="Canvas">The <c>canvas</c> line of the boxes file, or null when there is none.</param>
 /// <param name="Svg">The SVG the renderer drew, which L4 rasterizes, or null when it drew none.</param>
+/// <param name="NotDrawn">Whether the renderer accepts the source and refuses to draw its type, as STM does for a type it only parses and writes.</param>
 public sealed record CaseFacts(
 	bool Accepted,
 	string? Error,
 	IReadOnlyList<string> Facts,
 	IReadOnlyList<string> Boxes,
 	string? Canvas = null,
-	string? Svg = null
+	string? Svg = null,
+	bool NotDrawn = false
 )
 {
 	public static CaseFacts Refused(string error) => new(false, error, [], []);

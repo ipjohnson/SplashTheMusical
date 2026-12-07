@@ -9,8 +9,9 @@ documentation site: `site/.vitepress/theme/animation/controller.js`, which `tool
 plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
 playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
 ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`, and
-so are the [failure actions](#failure-actions) `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and
-`ghost` of ipjohnson/SplashTheMusical#503. Its
+so are the [attention actions](#attention-actions) `focus`, `callout`, `group` and `because` of
+ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, and the [failure actions](#failure-actions)
+`hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -219,6 +220,10 @@ animation:
 | `fill` | Fills or drains a meter of slots below the target nodes or participants, one slot at a time. |
 | `clear` | Removes the targets' mark, badge, count and meter. |
 | `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover`, `ghost` | The [failure actions](#failure-actions): a node waits, fails, scales out or comes back, a link breaks or is restored, a failure spreads, attempts are retried, and a target fades as planned or missing. |
+| `focus` | Dims every element the focus does not light until the step ends. `close: true` also moves the view in, and `focus: all` lifts every focus. |
+| `callout` | Puts a short text clear of the diagram, with a leader line to a node, an edge or a message, until the step ends. |
+| `group` | Draws a labelled outline around nodes or participants the diagram does not group, until the step ends. |
+| `because` | Draws a curved line from one node or participant to another that no link joins, with its reason beside the bend, until the step ends. |
 
 A step may name `duration` to take more or less than `stepDuration`, and `label` to give its caption.
 
@@ -253,13 +258,17 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `count` | `count` of `from`, else the target's last count, else 0, at the step's begin, and of `to` at the middle of the step, with `ease-out`. The unit is the action's, else the last count's |
 | `fill` | `meter` of the target's last filled slots, or 0 when the slots change, at the step's begin, and of the new value at the middle of the step, with `ease-out` |
 | `clear` | `none` at the step's begin on each `role`, `badge`, `count` and `meter` track the target has |
+| `focus` | `focus` of `on`, or `close` with `close: true`, at the step's begin, and `none` at the next step's begin. `focus: all` writes `none` at the step's begin on each `focus` track that does not end in `none` |
+| `callout` | `callout` of the text and its `as` at the step's begin, and `none` at the next step's begin |
+| `group` | One track of all the nodes, a list target: `group` of the label and its `as` at the step's begin, and `none` at the next step's begin |
+| `because` | One track of the route `cause -> effect` with the ends' ids: `because` of the reason and its `as` at the step's begin, and `none` at the next step's begin |
 
 The failure actions expand as [failure actions](#failure-actions) says.
 
 A step's tracks follow its actions in source order, and each action's tracks follow its targets. The `opacity`,
-`scale`, `dash`, `role`, `badge`, `count`, `meter`, `cut`, `ghost` and `replicas` of one target are one track, at the
-place of its first action, with its keys in time order, and a state track whose first step begins after 0 starts with
-`none` at 0. A `show` of a visible target, a
+`scale`, `dash`, `role`, `badge`, `count`, `meter`, `focus`, `callout`, `cut`, `ghost` and `replicas` of one target are
+one track, at the place of its first action, with its keys in time order, and a state track whose first step begins
+after 0 starts with `none` at 0. A `show` of a visible target, a
 `hide` of a hidden one and a second `flow` add nothing. A `highlight` of the target of the next step's `highlight` is
 held through both, and a `highlight` of an edge the step also travels adds nothing. Each step ends with a mark with its
 label and the ends of its first `travel`, at the sum of the durations of the steps up to it: a route's first and last
@@ -385,6 +394,61 @@ that step them. Between two numbers of replicas the stack grows or shrinks one r
 take the theme's `mainBkg` and `nodeBorder`. `scale` applies to flowchart nodes only, because a sequence diagram's
 participants have no layer behind them.
 
+### Attention actions
+
+A step points the viewer at what matters:
+
+```yaml
+animation:
+  steps:
+    - label: The pool runs out
+      focus: [API, Orders DB]
+      callout: { at: Orders DB, text: pool exhausted after 30 s, as: fail }
+    - label: Billing and the ledger belong together
+      group: { nodes: [Billing, Ledger], label: Payments }
+      because: { route: Cron -> Orders DB, text: table locks }
+    - focus: { at: [Billing, Ledger], close: true }
+    - focus: all
+```
+
+| Action | Form |
+|---|---|
+| `focus` | Targets, as `show` takes them, `{ at, close }` with `close` true or false, or `all` |
+| `callout` | `{ at, text, as }`, or a list of them. `at` is a node, a subgraph, an edge, a participant or a message, and `as` is optional |
+| `group` | `{ nodes, label, as }`, or a list of them. `nodes` are targets of nodes, subgraphs or participants. `label` and `as` are optional |
+| `because` | `{ route, text, as }`, or a list of them. `route` is two nodes or participants, `cause -> effect`, which no link has to join. `text` and `as` are optional |
+
+Each holds from just after its step's begin until the next step begins, as a state does, so the frame at a step's end
+shows the step's callouts and focus and the frame at the step before shows none of them. They are drawn as follows:
+
+- A focus lights its elements, the ends of the edges and messages among them, and the edges and messages between two
+  of them. Every other element of the scope, and the state overlays drawn on it, fades to an opacity of 0.25,
+  `FocusLowering.Dimmed`, over 250 ms, and back when the focus ends. Notes, activations, titles and the other parts no
+  target names keep their opacity.
+- A close focus moves the view in on the boxes of the lit elements and of the callouts, groups and reasons that show
+  while it holds, with a padding of 24 units, at most 3 times, kept inside the diagram, eased over 400 ms. The view
+  goes back to the whole diagram when the focus ends or is no longer close.
+- A callout is its text in lines of at most 160 units, broken between words, on a box clear of the diagram's box,
+  joined to its element by a leader line with a dot at its element. It takes the first side of right, left, above and
+  below whose leader crosses no other node or participant box, else the side whose leader crosses fewest, and moves
+  along that side past the callouts already placed that show at the same time. A node's leader starts at its box, a
+  participant's at its top box, and an edge's or a message's at its label or the middle of its line.
+- A group is a dashed outline 10 units outside the boxes of its members, a participant's being its column from its top
+  box to its bottom box, with its label on a pill across its top left corner.
+- A reason is a dashed quadratic curve from the edge of the cause's box towards the effect's, with an arrowhead at the
+  effect and the reason on a pill beside the bend. It bends away from the diagram's centre first, then towards it,
+  each time further, and takes the first bend whose curve and reason cover no other node.
+- With `as`, a callout's box, a group's outline and a reason's line take the role's colour and its text the role's text
+  colour. Without it they take the theme's background and the border colour, as a badge does.
+
+A callout, a group and a reason are overlays as the states' are: `AnimationStates` lowers each value a track shows to
+a `StateOverlay` of kind `Callout`, `Group` or `Because` and an `opacity` track that steps it, by an id such as
+`Orders~callout-0`, `Billing~group-0` or `Cron~because-0`. `AttentionDrawing` places them from the layout and the
+measurer, through `IAnimatedRenderer.Place`, and writes them after the module's drawing, in the root's coordinates.
+The root's size and view box grow to hold them. `FocusLowering` multiplies the dim into each dimmed element's own
+`opacity`, one track per element, so both players and `FrameAt` read one opacity. The manifest's `view` and the
+stylesheet output's view group carry the view.
+
 ### Step labels
 
 A step's label is its `label` when it has one, and otherwise the `"text"` at the end of the first route its actions
@@ -394,9 +458,11 @@ name. Otherwise it is the default label of its first action:
 |---|---|
 | `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
-| `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
+| `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
+| `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
+| `group` | Its label, or the first node's label |
 | `cascade`, `retry` | "from → to" with the labels of the route's first and last nodes |
-| `hide`, `flow`, `clear` | "Step n" |
+| `hide`, `flow`, `clear`, `focus: all` | "Step n" |
 
 The first target is the first one of the first action that names an element the action applies to.
 
@@ -439,13 +505,20 @@ animation:
 | `badge` | A text, `{ text, as }` or `none` | `opacity` of each badge's overlay | `Opacity` on each badge's layer |
 | `count` | A number, `{ value, unit, as }` or `none` | `opacity` of each value's overlay | `Opacity` on each value's layer |
 | `meter` | `6/8` or `none` | `opacity` of the meter's and each slot's overlay | `Opacity` on their layers |
+| `focus` | `on`, `close` or `none` | `opacity` of each element it dims, and the view group's `translate` and `scale` | `Opacity` on their layers, and the manifest's `view` on the whole stack |
+| `callout` | A text, `{ text, as }` or `none` | `opacity` of each callout's overlay | `Opacity` on each callout's layer |
+| `group` | A label, `{ label, as }` or `none`, on a target of the nodes it outlines | `opacity` of each group's overlay | `Opacity` on each group's layer |
+| `because` | A text, `{ text, as }` or `none`, on a target `cause -> effect` | `opacity` of each reason's overlay | `Opacity` on each reason's layer |
 | `cut` | `true`, or `false` or `none` | `opacity` of the cut's overlay on an edge or a message | `Opacity` on its layer |
 | `ghost` | `true`, or `false` or `none` | `opacity` of the ghost's overlay | `Opacity` on its layer |
 | `replicas` | A whole number from 1 to 99, or `none` for 1, on a flowchart node | `opacity` of each replica's and each tag's overlay | `Opacity` on their layers |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
 
-`role`, `badge`, `count`, `meter`, `cut`, `ghost` and `replicas` hold each key's value from just after its time until the next key, and before the
+A track's `target` is one target or a list of them, such as `[Billing, Ledger]`, which names the elements of each.
+A `because` track's target is two nodes or participants, `Cron -> Orders DB`, which no link has to join.
+
+`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group`, `because`, `cut`, `ghost` and `replicas` hold each key's value from just after its time until the next key, and before the
 first key the first key's value. Between two counts a count rolls through the values between, and between two meters of
 the same slots a meter fills or drains, as [state actions](#state-actions) says. A text cannot be interpolated, so
 `AnimationStates` lowers each state track before a render: every state an element takes is an overlay the renderer
@@ -651,6 +724,11 @@ path and `offset-distance` animated from 0% to 100%.
   browser's progress at the seek can fall a hair short of the exact share: Chromium takes 4.8 s of 6 s as
   0.7999999999999999, under a key at 80%. 0% and 100% stay.
 
+A close focus wraps the module's drawing and the overlays beside it in a `g` with the classes
+`stm-anim stm-anim-view`, after the `metadata` element, whose one animation moves `translate` and `scale` with
+`transform-box: view-box` and `transform-origin: 0 0`, so a point `p` is drawn at `translate + scale · p` in the root's
+view box. Its keyframes are the manifest's `view` keys.
+
 With `Autoplay`, the default, every animation is written with `animation-play-state: running`, a delay of 0 and
 `animation-fill-mode: both`, so the browser plays the cycle once on load and stays at the final state. Without it, each
 is written paused with a delay of minus the cycle's length, so the browser draws the final state. Each runs one
@@ -827,6 +905,9 @@ the final state.
 - A `travel` with `reverse: true` runs a reply: its dot goes from the path's end to its start, and its highlight is
   drawn from the path's end up to the dot. A forward travel has no `reverse`.
 - The step at time `t` is the first step whose `end` is at least `t`.
+- `view`, present only when a close focus moves the view, is `{ "keys": [ { "t": 0, "v": [x, y, scale] }, ... ] }`:
+  the player draws a point `p` of the diagram at `(x, y) + scale · p` in the `viewBox`, moving the base and every layer
+  alike. The keys read as a track's, the first at 0 without an `ease`, and each number is interpolated on its own.
 - Colours are `#rrggbb` or `#rrggbbaa`.
 - `version` changes only when a reader of an earlier version would read the manifest wrongly. A new member comes with
   a change of the schema, and a reader ignores a member it does not know.
@@ -898,7 +979,8 @@ Every YAML example of this document validates against `animation.schema.json`, t
 It is the reference both players are held to. It is the still attribute output with each layer that is not at rest at
 `t` changed in place: its elements wrapped in a `g` with its opacity and its translate and scale, its redrawn shape's
 start tag given its paint, stroke width and dash, and a running travel's highlight, dashed to end at the dot as the
-stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that shape.
+stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that shape. When the view is not at rest,
+the root's `viewBox` is moved to the part of the diagram the view's transform maps onto it.
 
 - **Browser:** `tools/oracle/same-picture-animation.mjs`, which `mise run same-picture-animation` and CI's `l4` job run,
   loads the stylesheet output of each diagram `AnimationSvgsTests` writes in Chromium, pauses every animation of
@@ -915,9 +997,12 @@ stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that s
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
-  for byte, when no highlight lasts to the cycle's end, every track ends at the still's value and no action draws a
-  state. `AnimationStateTests` holds the state actions: their rolls and steps, each step's frame, the manifest, the
-  stylesheet output, the still and the roles' contrast. `AnimatedSvgTests`
+  for byte, when no highlight lasts to the cycle's end, every track ends at the still's value, no action draws a
+  state, a callout, a group or a reason, and no focus holds at the end. `AnimationStateTests` holds the state actions: their rolls and steps, each step's frame, the manifest, the
+  stylesheet output, the still and the roles' contrast. `AnimationAttentionTests` holds the attention actions: their
+  expansion, labels and problems, the dims and the view, each step's frame, the manifest and the stylesheet output on
+  a flowchart and a sequence diagram, and the browser check draws `flowchart/attention`, `flowchart/attention-tracks`
+  and `sequence/attention`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
@@ -960,6 +1045,11 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | What `recover` of one node in a `cascade` clears | The hop that reached that node, besides the node's own states | Each node is recovered in its own words, and recovering every node of the cascade undoes it all | Change `Recover` in the basic expansion and its tests |
 | Whether `recover` pulses a participant | No, only a flowchart node | A participant's `scale` grows its layer about one centre in `FrameAt` and each box about its own in CSS, so the two outputs would differ | Scale each participant box about its own centre in `FrameAt`, and drop the node check in `Recover` |
 | How many replicas `scale` stacks | Up to 3 behind the node, with the number on its tag | More copies leave the diagram's margin and add little | Change `AnimationStates.MaxStacked` and `StateDrawing.Margin` |
+| How long a `focus`, `callout`, `group` or `because` lasts | Until the next step begins, and `focus: all` lifts a focus a track holds longer | Mermaider's README gives each "for the rest of its step", and a still at each step's end shows them | Change the attention expansions and their tests |
+| What a focus lights besides its elements | The ends of the edges and messages it names, and the edges and messages between two of its elements | `focus: [API, DB]` reads as the two and their link, and a focused link without its ends floats | Change `FocusLowering.Changes` and its tests |
+| How a focus dims | `opacity` of 0.25, multiplied into the element's own opacity, one track per element | Both players already draw `opacity`, and one track per element keeps the manifest's rule of one value per property | Change `FocusLowering` and its tests |
+| How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
+| Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
 
 ## Rollout
 

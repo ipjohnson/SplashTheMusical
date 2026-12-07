@@ -57,7 +57,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	{
 		foreach (var overlay in states.Of(ownerId))
 		{
-			if ((overlay.Kind == StateOverlayKind.Replica) == behind && (all || overlay.ShownAtEnd))
+			if (overlay.OnElement && (overlay.Kind == StateOverlayKind.Replica) == behind && (all || overlay.ShownAtEnd))
 			{
 				return true;
 			}
