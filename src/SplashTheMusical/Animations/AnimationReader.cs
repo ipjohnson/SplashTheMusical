@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
@@ -430,6 +430,9 @@ internal sealed partial class AnimationReader
 				case "endings":
 					parts.Endings = ListOf(node, "write endings: and a list of endings, each with a name and the steps after the shared ones");
 					break;
+				case "highlights":
+					parts.Highlights = ListOf(node, "write highlights: and a list of highlights, each node, path or flow and a target, such as flow: A -> B");
+					break;
 				default:
 					Report(
 						AnimationProblemCode.InvalidValue,
@@ -459,6 +462,12 @@ internal sealed partial class AnimationReader
 				"a block has a preset or endings, not both: write the shared beginning as steps, or remove endings",
 				onKey: true);
 			parts.Endings = null;
+		}
+
+		// Highlights alone loop without a pause, because no step has a final state to hold.
+		if (parts is { Highlights: not null, Preset: null, Steps: null, Endings: null, Marks: null })
+		{
+			_hold ??= TimeSpan.Zero;
 		}
 
 		return parts;
