@@ -127,17 +127,17 @@ internal sealed class LayeredScratch
 	internal double[] Offset = [];
 	internal int[] Place = [];
 	internal int[] Sorted = [];
-	internal int[] FirstOut = [];
-	internal int[] LastOut = [];
-	internal int[] FirstIn = [];
-	internal int[] Predecessors = [];
-	internal int[] BlockQueue = [];
+	internal int[] VertexLayer = [];
+	internal int[] Sink = [];
+	internal double[] Shift = [];
 	internal double[] BlockX = [];
-	internal int[] EdgeFrom = [];
-	internal int[] EdgeTo = [];
-	internal int[] NextOut = [];
-	internal int[] NextIn = [];
-	internal double[] EdgeWeight = [];
+	internal byte[] Placed = [];
+	internal (int V, int W, bool Initial, double Threshold, bool Returned)[] PlaceFrames = [];
+	internal (int Vertex, int Link)[] StraightenQueue = [];
+	internal (int From, int To, double Slack, int Next)[] ClassConstraints = [];
+	internal int[] FirstConstraint = [];
+	internal int[] PendingConstraints = [];
+	internal int[] ClassQueue = [];
 
 	// S6, with the jogs and tracks S5 also counts.
 	internal readonly List<Routing.Jog> Jogs = [];
@@ -188,8 +188,9 @@ internal sealed class LayeredScratch
 				+ EnteredFromOutside.Length + LeftToOutside.Length + TrackSpacing.Length + VertexUp.Length + VertexDown.Length + Nested(LinkLists) + Position.Length + LinkPool.Capacity + Links.Capacity + EndLabels.Capacity
 				+ EndLabelDone.Length + StackItems.Length + StackOffsets.Length + PortOrder.Length + PlacedLayers.Capacity + Centre.Length
 				+ AcrossStart.Length + AlongStart.Length + Gaps.Length + Spans.Length + Absolute.Length + BalancedX.Length + Conflicts.Length
-				+ Root.Length + Align.Length + Offset.Length + Place.Length + Sorted.Length + FirstOut.Length + LastOut.Length + FirstIn.Length
-				+ Predecessors.Length + BlockQueue.Length + BlockX.Length + EdgeFrom.Length + EdgeTo.Length + NextOut.Length + NextIn.Length + EdgeWeight.Length;
+				+ Root.Length + Align.Length + Offset.Length + Place.Length + Sorted.Length + VertexLayer.Length + Sink.Length + Shift.Length
+				+ BlockX.Length + Placed.Length + PlaceFrames.Length + StraightenQueue.Length + ClassConstraints.Length + FirstConstraint.Length
+				+ PendingConstraints.Length + ClassQueue.Length;
 			foreach (var alignment in Alignments)
 			{
 				size += alignment.Length;
