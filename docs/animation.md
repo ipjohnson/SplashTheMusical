@@ -38,6 +38,8 @@ caption for each step. So steps are part of the model, and every output can be p
   `loop: false` plays it once, and a host that wants a still start sets `AnimationOptions.Autoplay = false`.
 - A viewer who asks for reduced motion can still step through the diagram. Each step shows its highlights and its end
   state, with no motion.
+- A screen reader reads the step labels in order after the author's `accDescr`, and skips the travel dots. A printed
+  page shows the frame at the last step's end.
 - The stylesheet output plays the animation with scoped CSS, and carries its steps in the SVG, so a browser host needs
   no second document.
 - The attribute output gives a Flutter host a base SVG, layers of the animated elements and a JSON manifest with the
@@ -704,8 +706,19 @@ seek(meta.steps[2].end);
 ```
 
 A `prefers-reduced-motion: reduce` rule hides every `travel` dot and keeps the animations paused with a delay of minus
-the cycle, with `!important`, so the browser draws the final state with or without `Autoplay`, and a host's seeks
+the cycle: those of each `stm-anim` group, dot and highlight, and those of the shapes a paint track animates inside a
+group, with `!important`, so the browser draws the final state with or without `Autoplay`, and a host's seeks
 still land on each step's end.
+
+An `@media print` rule, after it, does the same with a delay of minus the last step's end, so a printed page shows how
+the story ends, `FrameAtStep` of the last step, and not whichever frame was playing. CSS no longer sets the play state of an
+animation a host has paused or played through the Web Animations API, so such a host picks its own print frame.
+
+A screen reader hears the story once, in order. The root's `desc`, which mermaid.js writes from `accDescr`, gets a line
+per step after the author's text, `1. ` and the step's label, and a step whose label is blank has none. The root's
+`aria-describedby` names it, also when the document has no `accDescr`. Each travel's dot and highlight carries
+`aria-hidden="true"`, so the accessibility tree has neither. The attribute output, and an animation that is not
+`Enabled`, keep the author's `desc` alone, because they draw no story.
 
 `CssDeclaration.Animated` makes `offset-path`, `offset-distance`, `transform-box`, `transform-origin`, `translate`,
 `scale` and the `animation-*` properties, each held to a grammar of its own, and only the animation writer calls it.
@@ -904,7 +917,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   loads the stylesheet output of each diagram `AnimationSvgsTests` writes in Chromium, pauses every animation of
   `svg.getAnimations({ subtree: true })`, seeks STM's to each eighth of the cycle and each quarter of each step, and
   compares each raster with `FrameAt(t)`'s at 0.99, as `same-picture.mjs` compares the two outputs. It also seeks to
-  each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. A
+  each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. It
+  draws the diagram once more with the media type `print` and no seek, and holds it to `FrameAtStep` of the last step. A
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
   differs from its own frame at the cycle's end score under 0.97, and when the travel dots Chromium shows and those of
   the still differ in number or by more than a pixel. It has no exceptions file.

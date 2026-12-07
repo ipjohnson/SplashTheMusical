@@ -14,6 +14,9 @@ holds the final state for a rest and plays again, without the leading steps that
 - The caption names the step, the two ends of the edge or message it follows, and its label.
 - When your system asks for reduced motion, nothing moves. Play and the step buttons jump from the end of one step to
   the end of the next, and the bar says "Reduced motion".
+- A screen reader reads the diagram's `accDescr` and then each step's label in order. The travelling dots are hidden
+  from it.
+- An SVG printed without a player, such as one opened on its own, shows the diagram at the end of its last step.
 
 The [design](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation.md) holds every rule this page
 gives in short.

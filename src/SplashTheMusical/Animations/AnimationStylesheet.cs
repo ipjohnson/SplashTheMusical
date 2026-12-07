@@ -57,7 +57,8 @@ internal sealed record AnimationTravelMark(
 /// start folded into its keyframes, and the <c>metadata</c> element's JSON. With autoplay every animation plays the
 /// cycle once on load, and a host repeats it as the metadata's <c>loop</c>, <c>hold</c> and <c>intro</c> say. Without
 /// autoplay, and with reduced motion, every animation is paused with a delay of minus the cycle, so the browser draws
-/// the final state.
+/// the final state. In print every animation is paused with a delay of minus the last step's end, so a printed page
+/// shows the frame <c>FrameAtStep</c> gives for the last step.
 /// </summary>
 internal sealed class AnimationStylesheet
 {
@@ -79,22 +80,54 @@ internal sealed class AnimationStylesheet
 	private readonly Dictionary<string, (string Body, string? Fade)> _classes = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<AnimationTravelMark>> _travels = new(StringComparer.Ordinal);
 	private readonly List<CssRule> _rules = [];
+
+	// What the reduced-motion and print rules pause: every animated group, dot and highlight, and the shapes a paint
+	// track animates inside a group.
+	private readonly List<CssSelector> _paused = [CssSelector.Parse("." + AnimatedClass)];
 	private readonly string _svgId;
 	private readonly double _duration;
+	private readonly IReadOnlyList<AnimationStep> _steps;
 	private int _keyframes;
 
-	private AnimationStylesheet(string svgId, double duration, string metadata)
+	private AnimationStylesheet(string svgId, double duration, string metadata, IReadOnlyList<AnimationStep> steps)
 	{
 		_svgId = svgId;
 		_duration = duration;
 		Metadata = metadata;
+		_steps = steps;
 	}
 
-	/// <summary>The rules of the animation: the keyframes, the element rules and the reduced-motion rule.</summary>
+	/// <summary>The rules of the animation: the keyframes, the element rules, the reduced-motion rule and the print rule.</summary>
 	public IReadOnlyList<CssRule> Rules => _rules;
 
 	/// <summary>The JSON text of the <c>metadata</c> element: the manifest's version, duration, autoplay, loop, hold, intro, steps and names.</summary>
 	public string Metadata { get; }
+
+	/// <summary>
+	/// The text of the root's <c>desc</c>: <paramref name="accessibilityDescription"/>, the document's <c>accDescr</c>,
+	/// then a line per step with its number and label, in step order, so a screen reader hears the steps once. A step
+	/// whose label is blank has no line.
+	/// </summary>
+	public string Description(string? accessibilityDescription)
+	{
+		var text = new StringBuilder(accessibilityDescription);
+		for (var i = 0; i < _steps.Count; i++)
+		{
+			if (string.IsNullOrWhiteSpace(_steps[i].Label))
+			{
+				continue;
+			}
+
+			if (text.Length > 0)
+			{
+				text.Append('\n');
+			}
+
+			text.Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append(". ").Append(_steps[i].Label);
+		}
+
+		return text.ToString();
+	}
 
 	/// <summary>The classes of the group around the part of the element with the id, or <c>null</c> when nothing animates it.</summary>
 	public string? ClassOf(string elementId, AnimationPart part = AnimationPart.Body) =>
@@ -202,7 +235,7 @@ internal sealed class AnimationStylesheet
 			return null;
 		}
 
-		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states));
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states), animation.Steps);
 		sheet.AddView(view ?? [], autoplay);
 		sheet.AddElements(animation, scope, targets, autoplay, states);
 		return sheet;
@@ -295,21 +328,33 @@ internal sealed class AnimationStylesheet
 				? [CssDeclaration.Animated("transform-box", "fill-box"), CssDeclaration.Animated("transform-origin", "50% 50%")]
 				: []);
 			AddRule([CssSelector.Parse("." + cls + "-fade")], fade, timing, []);
-			AddRule(PaintSelectors(cls, element.Kind), paint, timing, []);
+			if (paint.Count > 0)
+			{
+				var selectors = PaintSelectors(cls, element.Kind);
+				AddRule(selectors, paint, timing, []);
+				_paused.AddRange(selectors);
+			}
+
 			_classes[element.Id] = (AnimatedClass + " " + cls, fade.Count > 0 ? AnimatedClass + " " + cls + "-fade" : null);
 		}
 
-		// Paused at minus the cycle, an animation that autoplay started at 0 shows the final state too.
+		// Paused at minus the cycle, an animation that autoplay started at 0 shows the final state too. A printed page
+		// shows the frame at the last step's end.
 		if (_classes.Count > 0 || ViewClass is not null)
 		{
-			_rules.Add(new CssReducedMotionRule(
-				new CssStyleRule(
-					CssSelector.Parse("." + AnimatedClass),
-					CssDeclaration.Animated("animation-delay", Delay(), important: true),
-					CssDeclaration.Animated("animation-play-state", "paused", important: true)),
-				new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none"))));
+			_rules.Add(new CssReducedMotionRule(Paused(Delay())));
+			_rules.Add(new CssPrintRule(Paused("-" + Number(Seconds(animation.Steps[^1].End)) + "s")));
 		}
 	}
+
+	private CssStyleRule[] Paused(string delay) =>
+	[
+		new CssStyleRule(
+			[.. _paused],
+			CssDeclaration.Animated("animation-delay", delay, important: true),
+			CssDeclaration.Animated("animation-play-state", "paused", important: true)),
+		new CssStyleRule(CssSelector.Parse("." + DotClass), CssDeclaration.FromTheme("display", "none")),
+	];
 
 	// The shapes a paint property reaches inside an element's group, as each renderer draws them.
 	private static CssSelector[] PaintSelectors(string cls, AnimationElementKind kind)

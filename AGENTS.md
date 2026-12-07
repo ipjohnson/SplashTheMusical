@@ -564,8 +564,9 @@ sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` bui
 `SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block
 are unchanged. It gives each element a track names a class `stm-anim-N`, which the renderer puts on a `g` around each
 part it draws, one scoped `@keyframes` rule per element and property, named `<svg id>-stm-anim-<k>`, a dot and a
-highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path, a reduced-motion rule, and the
-JSON of the root's `metadata` element. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
+highlight per travel, which `AnimationStylesheet.WriteTravels` writes after the path with `aria-hidden`, a
+reduced-motion rule, a `CssPrintRule` that pauses at the last step's end, and the JSON of the root's `metadata`
+element. `AnimationStylesheet.Description` adds a line per step label to the root's `desc` after the `accDescr`. `CssDeclaration.Animated` makes the `animation-*`, `offset-path`,
 `offset-distance`, `transform-box`, `transform-origin`, `translate` and `scale` declarations, which neither a theme nor
 the source can give. Each key's percentage is the millionth under its time, so a seek to a step's end lands past it. `AnimationStylesheetTests` holds the rules and the metadata against the fixtures.
 
@@ -573,7 +574,8 @@ the source can give. Each key's percentage is the millionth under its time, so a
 flowcharts and sequence diagrams to the folder `STM_ANIMATION_SVG_DIR` names, with `FrameAt` at sampled times and
 `FrameAtStep` at each step. `tools/oracle/same-picture-animation.mjs` draws each in Chromium, pauses every animation of
 `svg.getAnimations({ subtree: true })`, seeks STM's to each time and to each step's end of the `metadata` element, with
-and without `prefers-reduced-motion: reduce`, and fails when a frame scores under 0.99 against the still, when the
+and without `prefers-reduced-motion: reduce`, and draws it unsought in the media type `print` against the last step's
+still. It fails when a frame scores under 0.99 against the still, when the
 windows the animation changes score under 0.97, or when the travel dots differ. `mise run same-picture-animation` runs
 both, and CI's `l4` job runs the script with no exceptions file.
 
