@@ -691,6 +691,19 @@ style on a rectangle, an ellipse, a polygon, a closed arc and the point sets of 
 rough circle with `PathBounds.Measure` on the drawable of
 `RoughGenerator.Circle` at roughness 0, as the classic look draws it.
 
+The flowchart, state, swimlane, agentflow and usecase layouts draw the `handDrawn` look through the port. Their
+`FlowchartMeasure.HandDrawn`, a `HandDrawn` in `src/SplashTheMusical/Rendering/Shapes`, holds `handDrawnSeed`, the
+theme colours and the render's stand-in for `Math.random`, mulberry32 from the internal
+`RenderOptions.MathRandomSeed`, 0 for a host. `HandDrawn.Apply` draws each `Rough` element of a node's shape with
+`userNodeOverrides` under the element's `ShapeRough` options, in `RoughOrder`, stores the `RoughDrawable` on the element
+and sizes the node by it. `FlowchartDagre.Roughen` draws the clusters' frames and `InsertEdge` the edges, roughness 0.3,
+and `FlowchartRenderer` writes each drawable as the `g` of paths `RoughSVG.draw` makes. mermaid.js draws every node at
+measure time, then the clusters, then the edges, from one `Math.random`, and the layouts call the port in that order.
+A state diagram first skips the two draws per divider region its two parses' `generateId` make. `StmFactsProvider`
+seeds each case's render with `OracleSeed`, the oracle's `seedOf` of the case's name, and `HandDrawnTests` holds node
+strokes to mermaid.js's to the last digit. `CompactOutput` keeps 3 decimals in a roughjs path's `d`, because a hachure
+fill drawn from 2 decimals scores under 0.99 against its full numbers.
+
 `src/SplashTheMusical.Layout/Fcose` ports the spectral layout of cytoscape-fcose 2.2.0, with layout-base 2.0.1's
 `Matrix` and `SVD`, the start fcose gives its spring embedder when `randomize` is true. `FcoseSpectral.Run` takes a
 `FcoseGraph` of `FcoseNode`s and `FcoseEdge`s in cytoscape's orders, `FcoseSpectralOptions`, whose `Mermaid` is what

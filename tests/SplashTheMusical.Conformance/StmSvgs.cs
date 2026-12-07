@@ -17,6 +17,12 @@ public static class StmSvgs
 	/// </summary>
 	public const string CasesVariable = "STM_SVG_CASES";
 
+	/// <summary>The cases <see cref="CasesVariable"/> names, or null when it is not set.</summary>
+	public static IReadOnlySet<string>? CasesFromEnvironment() =>
+		Environment.GetEnvironmentVariable(CasesVariable) is { Length: > 0 } list
+			? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal)
+			: null;
+
 	/// <summary>What <see cref="Write"/> wrote.</summary>
 	/// <param name="Written">The number of SVGs written.</param>
 	/// <param name="AcceptedWithoutSvg">The cases the provider accepted and drew no SVG for, besides those of <paramref name="NotDrawn"/>.</param>
@@ -92,7 +98,8 @@ public static class StmSvgs
 	/// <summary>
 	/// Empties the folder, then writes <c>&lt;name&gt;.svg</c> for each case the provider draws, in the case's subfolder.
 	/// </summary>
-	public static Result Write(string corpus, IFactsProvider provider, string folder)
+	/// <param name="only">The cases to write, or null for every case.</param>
+	public static Result Write(string corpus, IFactsProvider provider, string folder, IReadOnlySet<string>? only = null)
 	{
 		if (Directory.Exists(folder))
 		{
@@ -103,10 +110,9 @@ public static class StmSvgs
 		var written = 0;
 		var acceptedWithoutSvg = new List<string>();
 		var notDrawn = new List<string>();
-		var only = Environment.GetEnvironmentVariable(CasesVariable) is { Length: > 0 } list ? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal) : null;
 		foreach (var name in CorpusCheck.Cases(corpus))
 		{
-			if (only is not null && !only.Contains(name))
+			if (only?.Contains(name) == false)
 			{
 				continue;
 			}

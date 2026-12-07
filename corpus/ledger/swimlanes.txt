@@ -30,8 +30,6 @@ e2e-swimlanes-pr-check-6-legal-constr-sales	L3
 e2e-swimlanes-pr-check-7-car-sales-constr	L3
 e2e-swimlanes-pr-check-8-query-process-2	L3
 e2e-swimlanes-pr-check-9-edge-labels	L3
-e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-color-theme	L3
-e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-dark-color-theme	L3
 e2e-swimlanes-pr-check-commant	L3
 e2e-swimlanes-pr-check-intake-review-complete	L3
 e2e-swimlanes-pr-check-issue-7802-1	L3
@@ -49,7 +47,6 @@ e2e-swimlanes-pr-check-shared-node-in-two-lanes	L1
 e2e-swimlanes-pr-check-shared-node-in-two-lanes	L2
 e2e-swimlanes-pr-check-shared-node-in-two-lanes	L3
 e2e-swimlanes-pr-check-simple-2	L3
-e2e-swimlanes-pr-check-synthetic-default-lane-handdrawn	L3
 e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L1
 e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L2
 e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L3
