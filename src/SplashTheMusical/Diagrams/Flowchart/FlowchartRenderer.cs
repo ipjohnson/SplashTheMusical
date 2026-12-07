@@ -393,6 +393,7 @@ internal static class FlowchartRenderer
 			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
 		}
 
+		WriteReplicas(svg, drawing, states);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "nodes");
 		foreach (var node in drawing.Nodes)
@@ -424,6 +425,27 @@ internal static class FlowchartRenderer
 			if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry })
 			{
 				states.WriteOn(svg, node.Id, node.X, node.Y, geometry.Width, geometry.Height);
+			}
+		}
+
+		svg.EndElement();
+	}
+
+	// The replicas of the nodes of one root, before all its nodes, so every node is drawn over them.
+	private static void WriteReplicas(SvgWriter svg, FlowchartDrawing drawing, StateDrawing? states)
+	{
+		if (states is null || !drawing.Nodes.Exists(n => n is { Subgraph: null, IsDummy: false, Geometry: not null } && states.DrawsBehind(n.Id)))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-replicas");
+		foreach (var node in drawing.Nodes)
+		{
+			if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry })
+			{
+				states.WriteBehind(svg, node.Id, node.X, node.Y, geometry.Width, geometry.Height);
 			}
 		}
 

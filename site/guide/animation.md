@@ -67,6 +67,21 @@ theme and the look.
 
 <AnimatedDiagram name="flowchart-states" />
 
+## Failure and recovery
+
+A step can tell what goes wrong and how the system copes. `hang` shows a node waiting, with the wait counting up, and
+`fail` marks it with a cross and its reason, or `timeout` after a `hang`, and cuts the links into it. `cut` breaks a
+link and `restore` brings it back. `cascade` fails the first node of a route, then runs the failure along each link to
+the next node. `retry` sends numbered attempts along a route, each lost but the last with `succeeds: true`, the wait
+doubling with `backoff: true`. `scale` stacks a node's replicas behind it with a ×n tag, and folds them back with 1.
+`ghost` fades a planned or missing node or link with a dashed outline until `ghost: { Cache: clear }`. `recover` clears
+a node's mark and badge and undoes what its `hang`, `fail` and the cascades that reached it did, so recovering every
+node of a failure brings back the diagram as it was before.
+
+<<< @/public/animation/flowchart-failure.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-failure" />
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or

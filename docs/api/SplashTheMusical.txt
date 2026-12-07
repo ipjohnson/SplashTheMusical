@@ -302,6 +302,8 @@ public sealed record AnimationNone : AnimationValue, IEquatable<AnimationNone>
 public sealed record AnimationNumber : AnimationValue, IEquatable<AnimationNumber>
   public AnimationNumber(double Value)
   public double Value { get; init; }
+public sealed record AnimationOn : AnimationValue, IEquatable<AnimationOn>
+  public static AnimationOn Instance { get; }
 public sealed record AnimationPoint : AnimationValue, IEquatable<AnimationPoint>
   public AnimationPoint(double X, double Y)
   public double X { get; init; }
@@ -330,10 +332,13 @@ public enum AnimationProblemCode : int
 public enum AnimationProperty : int
   Badge = 9
   Count = 10
+  Cut = 12
   Dash = 6
   Fill = 3
+  Ghost = 13
   Meter = 11
   Opacity = 0
+  Replicas = 14
   Role = 8
   Scale = 2
   Stroke = 4
