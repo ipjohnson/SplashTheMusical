@@ -77,7 +77,8 @@ internal static class Ordering
 			anyFixed = graph.Edges[e].SourceOffset is not null || graph.Edges[e].TargetOffset is not null;
 		}
 
-		var ends = anyFixed ? new List<EndLink>() : null;
+		var ends = anyFixed ? buffers.OrderEnds : null;
+		ends?.Clear();
 		for (var e = 0; e < graph.Edges.Count; e++)
 		{
 			var edge = graph.Edges[e];
@@ -110,7 +111,7 @@ internal static class Ordering
 			}
 		}
 
-		var offsets = ends is null ? null : Offsets(ends, up, down, vertices);
+		var offsets = ends is null ? null : Offsets(buffers, up, down, nodes, vertices);
 
 		// The children of a container's run with ports are one component, because ELK orders them with the nodes outside
 		// the container, which join them.
@@ -236,7 +237,7 @@ internal static class Ordering
 	/// The link of an edge's end to the node <see cref="End"/>: the <see cref="Link"/>th entry of the up or down list of
 	/// <see cref="Vertex"/>. <see cref="Offset"/> is the end's fixed offset, or null when the edge ends on the node itself.
 	/// </summary>
-	private readonly record struct EndLink(int Vertex, bool Up, int Link, int End, double? Offset);
+	internal readonly record struct EndLink(int Vertex, bool Up, int Link, int End, double? Offset);
 
 	/// <summary>
 	/// The offsets of <see cref="Sweep"/> for the links to a node with fixed ends, as on ports of one side of the node.
@@ -250,48 +251,78 @@ internal static class Ordering
 	/// <c>flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph</c> <c>P5</c>, whose edge
 	/// leaves the container <c>P1.5</c> itself, comes after <c>P4</c> and <c>P6</c>.
 	/// </summary>
-	private static (List<double>? Up, List<double>? Down)[] Offsets(List<EndLink> ends, List<int>?[] up, List<int>?[] down, int vertices)
+	private static (List<double>? Up, List<double>? Down)[] Offsets(LayeredScratch buffers, List<int>?[] up, List<int>?[] down, int nodes, int vertices)
 	{
-		var sides = new Dictionary<(int End, bool Up), (List<double> Fixed, bool Own)>();
+		// Side Up of node n is slot 2n + 1 and the other side slot 2n. A slot holds its side's number plus one, or 0.
+		var ends = buffers.OrderEnds;
+		var sideOf = LayeredScratch.Cleared(ref buffers.OrderSideOf, 2 * nodes);
+		var sides = 0;
 		foreach (var end in ends)
 		{
 			if (end.Offset is { } offset)
 			{
-				var side = sides.TryGetValue((end.End, end.Up), out var known) ? known : ([], false);
-				if (!side.Fixed.Contains(offset))
+				var slot = (2 * end.End) + (end.Up ? 1 : 0);
+				if (sideOf[slot] == 0)
 				{
-					side.Fixed.Add(offset);
+					LayeredScratch.List(buffers.OrderSideFixed, sides);
+					sideOf[slot] = ++sides;
 				}
 
-				sides[(end.End, end.Up)] = side;
+				var known = buffers.OrderSideFixed[sideOf[slot] - 1];
+				if (!known.Contains(offset))
+				{
+					known.Add(offset);
+				}
 			}
 		}
 
+		var own = LayeredScratch.Cleared(ref buffers.OrderSideOwn, sides);
 		foreach (var end in ends)
 		{
-			if (end.Offset is null && sides.TryGetValue((end.End, end.Up), out var side))
+			if (end.Offset is null && sideOf[(2 * end.End) + (end.Up ? 1 : 0)] is > 0 and var side)
 			{
-				sides[(end.End, end.Up)] = side with { Own = true };
+				own[side - 1] = true;
 			}
 		}
 
-		var offsets = new (List<double>? Up, List<double>? Down)[vertices];
+		for (var s = 0; s < sides; s++)
+		{
+			buffers.OrderSideFixed[s].Sort();
+		}
+
+		var offsets = LayeredScratch.Cleared(ref buffers.OrderOffsets, vertices);
+		var used = 0;
 		foreach (var end in ends)
 		{
-			if (!sides.TryGetValue((end.End, end.Up), out var side))
+			var side = sideOf[(2 * end.End) + (end.Up ? 1 : 0)] - 1;
+			if (side < 0)
 			{
 				continue;
 			}
 
-			side.Fixed.Sort();
-			var ports = side.Fixed.Count + (side.Own ? 1 : 0);
-			var port = end.Offset is { } offset ? side.Fixed.IndexOf(offset) : ports - 1;
-			ref var own = ref offsets[end.Vertex];
-			var list = end.Up ? (own.Up ??= [.. new double[up[end.Vertex]!.Count]]) : (own.Down ??= [.. new double[down[end.Vertex]!.Count]]);
+			var known = buffers.OrderSideFixed[side];
+			var ports = known.Count + (own[side] ? 1 : 0);
+			var port = end.Offset is { } offset ? known.IndexOf(offset) : ports - 1;
+			ref var pair = ref offsets[end.Vertex];
+			var list = end.Up
+				? pair.Up ??= Zeros(buffers.OrderOffsetLists, ref used, up[end.Vertex]!.Count)
+				: pair.Down ??= Zeros(buffers.OrderOffsetLists, ref used, down[end.Vertex]!.Count);
 			list[end.Link] = ((port + 1.0) / (ports + 1)) - 0.5;
 		}
 
 		return offsets;
+	}
+
+	/// <summary>A list of <paramref name="count"/> zeros, taken from the pool at <paramref name="used"/>.</summary>
+	private static List<double> Zeros(List<List<double>> pool, ref int used, int count)
+	{
+		var list = LayeredScratch.List(pool, used++);
+		for (var i = 0; i < count; i++)
+		{
+			list.Add(0);
+		}
+
+		return list;
 	}
 
 	/// <summary>

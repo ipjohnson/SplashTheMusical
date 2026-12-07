@@ -549,39 +549,90 @@ internal static class SeparateRuns
 	private static List<int> ByOutsideEnds(LayeredGraph graph, int container)
 	{
 		var children = graph.Nodes[container].Children;
-		var (into, outOf) = (new List<(int Child, int Outside)>(), new List<(int Child, int Outside)>());
+		var (entered, left) = (false, false);
 		foreach (var edge in graph.Edges)
 		{
 			var (source, target) = (graph.ChildOf(container, edge.Source), graph.ChildOf(container, edge.Target));
-			if (source >= 0 && target < 0)
-			{
-				outOf.Add((source, edge.Target));
-			}
-			else if (target >= 0 && source < 0)
-			{
-				into.Add((target, edge.Source));
-			}
+			entered |= target >= 0 && source < 0;
+			left |= source >= 0 && target < 0;
 		}
 
-		var ends = into.Count > 0 ? into : outOf;
-		if (ends.Count == 0)
+		if (!entered && !left)
 		{
 			return children;
 		}
 
-		var ranks = ends.Select(e => e.Outside).Distinct().Order().ToList();
-		return
-		[
-			.. children
-				.Select((child, index) =>
-				{
-					var own = ends.Where(e => e.Child == child).ToList();
-					return (Child: child, Index: index, Key: own.Count == 0 ? -1 : own.Average(e => ranks.IndexOf(e.Outside)));
-				})
-				.OrderBy(c => c.Key)
-				.ThenBy(c => c.Index)
-				.Select(c => c.Child),
-		];
+		// The rank of each outside end, plus one, in model order among the counted edges' outside ends.
+		var buffers = graph.Buffers;
+		var rank = LayeredScratch.Cleared(ref buffers.OutsideRank, graph.Nodes.Count);
+		foreach (var edge in graph.Edges)
+		{
+			if (Counted(graph, container, edge, entered) is var (_, outside) && outside >= 0)
+			{
+				rank[outside] = 1;
+			}
+		}
+
+		for (int node = 0, next = 0; node < graph.Nodes.Count; node++)
+		{
+			rank[node] = rank[node] == 0 ? 0 : ++next;
+		}
+
+		var count = children.Count;
+		var slot = LayeredScratch.Sized(ref buffers.ChildSlot, graph.Nodes.Count);
+		var sum = LayeredScratch.Cleared(ref buffers.ChildSum, count);
+		var ends = LayeredScratch.Cleared(ref buffers.ChildEnds, count);
+		for (var i = 0; i < count; i++)
+		{
+			slot[children[i]] = i;
+		}
+
+		foreach (var edge in graph.Edges)
+		{
+			if (Counted(graph, container, edge, entered) is var (child, outside) && outside >= 0)
+			{
+				sum[slot[child]] += rank[outside] - 1;
+				ends[slot[child]]++;
+			}
+		}
+
+		// A stable insertion sort by key, a child without counted ends first.
+		var order = LayeredScratch.Sized(ref buffers.ChildOrder, count);
+		for (var i = 0; i < count; i++)
+		{
+			var key = Key(i);
+			var j = i - 1;
+			while (j >= 0 && Key(order[j]) > key)
+			{
+				order[j + 1] = order[j];
+				j--;
+			}
+
+			order[j + 1] = i;
+		}
+
+		var result = buffers.ChildrenInOrder;
+		result.Clear();
+		for (var i = 0; i < count; i++)
+		{
+			result.Add(children[order[i]]);
+		}
+
+		return result;
+
+		double Key(int i) => ends[i] == 0 ? -1 : sum[i] / ends[i];
+	}
+
+	/// <summary>
+	/// The child of <paramref name="container"/> and the outside end of an edge that enters it when
+	/// <paramref name="entered"/>, or that leaves it otherwise, and (-1, -1) for any other edge.
+	/// </summary>
+	private static (int Child, int Outside) Counted(LayeredGraph graph, int container, LayeredGraphEdge edge, bool entered)
+	{
+		var (source, target) = (graph.ChildOf(container, edge.Source), graph.ChildOf(container, edge.Target));
+		return entered
+			? target >= 0 && source < 0 ? (target, edge.Source) : (-1, -1)
+			: source >= 0 && target < 0 ? (source, edge.Target) : (-1, -1);
 	}
 
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
