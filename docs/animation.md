@@ -567,6 +567,57 @@ The root's size and view box grow to hold them. `FocusLowering` multiplies the d
 `opacity`, one track per element, so both players and `FrameAt` read one opacity. The manifest's `view` and the
 stylesheet output's view group carry the view.
 
+### Highlights
+
+A diagram can make its point without a story. `highlights` lists standing highlights, which hold for the whole
+animation and move without end. A block with highlights and no steps loops them.
+
+```yaml
+animation:
+  highlights:
+    - flow: Client -> Balancer -> API 1 -> DB
+    - node: API 2
+      as: fail
+    - path: Client -> Balancer -> API 1
+      as: ok
+```
+
+| Highlight | Target | What the viewer sees |
+|---|---|---|
+| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring |
+| `path` | A [route](#targets) or links | The links lit in the role's colour, else `info`'s, and a sheen running along the route each cycle, its hops one after another |
+| `flow` | A route or links | Dashes marching along the links in the direction of travel, backwards on a reply hop, and the role's colour on the links when it has `as` |
+
+`as` is optional and takes `ok`, `fail`, `warn` or `info`. `biggest` and `lowest`, which pick a mark from a chart's
+data, are not drawn on a flowchart or a sequence diagram, and are a `PropertyNotApplicable` problem there.
+
+Each highlight moves in whole cycles over the loop, from the intro's end to the end of the last step, so the loop
+restarts on the value it ends on. A breath or a sheen takes about `AnimationReader.HighlightCycle`, 2 s, rounded so the
+loop holds a whole number of them, and a flow's dashes move a whole number of patterns, at the `flow` action's speed
+rounded. Before the intro's end the highlight holds still. Without steps the loop is the block's `duration`, else
+`AnimationReader.HighlightLoop`, 4 s, and `hold` is 0 unless the block gives one, so the loop has no pause. With steps,
+a loop holds the final state for `hold` as before, and the highlight rests there. A block of tracks without steps takes
+its `duration` as the loop, and a track that runs past it makes the cycle longer than the highlights' whole cycles.
+
+The highlights expand to tracks after the steps' tracks, as the steps do, and `stm animate --expand` writes them:
+
+| Highlight | Tracks per target |
+|---|---|
+| `node` | `role` of the role, else `info`, from 0 on each node or participant, and `scale` of 1 at the intro's end, 1.05 at the middle of each cycle and 1 at its end, each with `ease-in-out` |
+| `path` | `role` of the role, else `info`, from 0 on each hop, and per cycle and hop a `travel` without a dot over the hop's equal share of the cycle, highlighted until the cycle ends |
+| `flow` | `dash` of pattern `[9, 5]` from offset 0 at the intro's end to the end of the last step, `linear`, and `role` of the role from 0 when it has `as` |
+
+A step leaves a highlight alone: a highlight's `role`, `scale` or `dash` track replaces each step track of the same
+property whose elements it names, as a block's own track replaces an expanded one. A story's `travel` keeps running
+beside a `path`'s sheen, because a travel without a dot, which only lights its path, overlaps no other travel. A block's
+own track replaces a highlight's in the same way. When two highlights name one target and property, the first keeps
+it.
+
+The highlights are ordinary tracks, so both outputs and `FrameAt` play them. A ring or a lit link that never changes
+is drawn in the still, and in the attribute output's `static:<n>` layer. Under reduced motion the stylesheet output
+shows the final state, where each breath is at rest and the dashes stand, and the manifest's host does the same. The
+step action `highlight` stays a pulse within one step.
+
 ### Endings
 
 One diagram often has several stories: the request that succeeds, the one that times out, the one that finds the
@@ -769,7 +820,8 @@ A mark's `from` and `to` and a preset's `from` take a name too, and the steps an
 A document may have a preset or steps and tracks together. STM expands the basic form first and applies the tracks
 after it. A track replaces what the basic form gave on the same target and property: an expanded track goes when a
 track of the same property names every element it names. The steps are the basic form's, unless the document has
-marks, which replace them. A document has a preset or steps, not both.
+marks, which replace them. A document has a preset or steps, not both. The basic form includes the
+[highlights](#highlights), whose tracks follow the steps' and replace them as a block's own track does.
 
 ## The resolved model
 
@@ -835,7 +887,7 @@ public readonly record struct AnimationProblem(
 | `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
 | `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a pie chart | The option |
-| `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time | The earlier track, from the overlap on |
+| `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time. A travel without a dot, a token, a stream or a link change only lights its path and overlaps nothing | The earlier track, from the overlap on |
 | `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 
 These rules keep the problems few:

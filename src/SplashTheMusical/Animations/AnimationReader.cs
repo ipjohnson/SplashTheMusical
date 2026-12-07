@@ -106,8 +106,8 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The block of tracks and marks a preset or steps in <paramref name="value"/> expand to, with the block's own tracks
-	/// after them and its own marks in place of theirs, or <c>null</c> when the block has no preset and no steps.
+	/// The block of tracks and marks a preset, steps or highlights in <paramref name="value"/> expand to, with the block's own tracks
+	/// after them and its own marks in place of theirs, or <c>null</c> when the block has no preset, no steps and no highlights.
 	/// <see cref="Read"/> of the result gives the tracks and steps <see cref="Read"/> of <paramref name="value"/> gives.
 	/// </summary>
 	public static MermaidValue? Expand(
