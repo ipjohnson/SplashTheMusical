@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Cynefin;
 using SplashTheMusical.Tests.Generation;

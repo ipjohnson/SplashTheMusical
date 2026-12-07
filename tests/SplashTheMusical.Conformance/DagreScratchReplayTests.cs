@@ -35,8 +35,8 @@ public class DagreScratchReplayTests
 			}
 		}
 
-		Verify(() => layouts > 1000);
-		Verify(!failures.Any(), $"{string.Join('\n', failures.Take(20))}");
+		layouts.Should().BeGreaterThan(1000);
+		failures.Should().BeEmpty($"{string.Join('\n', failures.Take(20))}");
 	}
 
 	private static string Dump(DagreInput input, DagreScratch? scratch)

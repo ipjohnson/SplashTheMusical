@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Packet;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -24,7 +23,7 @@ public class PacketParserTests
 	[Arguments("packet\n%%{init: {\"theme\": \"dark\"}}%%\n0: \"a\"\n")]
 	[Arguments("packet\n0-0: \"a\"\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("packet\n0-1:\"a\" 2: \"b\"\n")]
@@ -42,7 +41,7 @@ public class PacketParserTests
 	[Arguments("packet\n0:\"a\"\npacket\n")]
 	[Arguments("packet\n0: \"a\\\nb\"\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	[Arguments("packet\n    0-16: \"test\"\n    18-20: \"error\"\n", "Packet block 18 - 20 is not contiguous. It should start from 17.")]
@@ -53,8 +52,8 @@ public class PacketParserTests
 	[Arguments("packet\n99999999999999999999999: \"a\"\n", "Packet block 1e+23 - 1e+23 is not contiguous. It should start from 0.")]
 	public void RefusesTheBlocksPopulateRefusesWithItsMessage(string source, string message)
 	{
-		Verify(!Mermaid.Default.TryParse(source, out _, out var diagnostics));
-		Verify(() => diagnostics.Single().Message == message);
+		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
+		diagnostics.Single().Message.Should().Be(message);
 	}
 
 	[Test]
@@ -62,19 +61,19 @@ public class PacketParserTests
 	{
 		var document = Parse("packet-beta title  x   y  %% c\n0-15: \"a\"\n  16 : 'b\\nc\\q\\\"d'\n+8: \"e\"\n");
 
-		Verify(() => document.DiagramTitle == "x y");
+		document.DiagramTitle.Should().Be("x y");
 		document.Blocks.Select(b => (b.Start, b.End, b.Bits, b.Label)).Should().Equal(
-			(0, 15, null, "a"),
+			[(0, 15, null, "a"),
 			(16, null, null, "b\ncq\"d"),
-			(null, null, 8, "e"));
+			(null, null, 8, "e")]);
 	}
 
 	[Test]
 	public void KeepsTheLastTitleAndAnEmptyOne()
 	{
-		Verify(() => Parse("packet title a\n title b\n").DiagramTitle == "b");
-		Verify(() => Parse("packet title a\ntitle\n").DiagramTitle == "");
-		Verify(() => Parse("packet\n").DiagramTitle == null);
+		Parse("packet title a\n title b\n").DiagramTitle.Should().Be("b");
+		Parse("packet title a\ntitle\n").DiagramTitle.Should().Be("");
+		Parse("packet\n").DiagramTitle.Should().BeNull();
 	}
 
 	[Test]
@@ -82,8 +81,8 @@ public class PacketParserTests
 	{
 		var document = Parse("packet\n  accTitle: a  title\n  accDescr {\n    one\n\n    two   lines\n  }\n0: \"a\"\n");
 
-		Verify(() => document.AccessibilityTitle == "a title");
-		Verify(() => document.AccessibilityDescription == "one\ntwo lines");
+		document.AccessibilityTitle.Should().Be("a title");
+		document.AccessibilityDescription.Should().Be("one\ntwo lines");
 	}
 
 	[Test]
@@ -91,7 +90,7 @@ public class PacketParserTests
 	{
 		var document = Parse("packet\n0: \"a\r\nb #35; &amp;\"\n");
 
-		Verify(() => document.Blocks[0].Label == "a\nb #35; &amp;");
+		document.Blocks[0].Label.Should().Be("a\nb #35; &amp;");
 	}
 
 	[Test]
@@ -99,7 +98,7 @@ public class PacketParserTests
 	{
 		var document = Parse("packet\n0-99999999999999999999999: \"a\"\n");
 
-		Verify(() => document.Blocks[0].End == 1e23);
+		document.Blocks[0].End.Should().Be(1e23);
 	}
 
 	[Test]
@@ -110,11 +109,11 @@ public class PacketParserTests
 		var words = PacketData.Words(document, 16);
 
 		words.Select(w => string.Join(' ', w.Select(p => $"{p.Start}-{p.End}:{p.Label}"))).Should().Equal(
-			"0-9:a 10-15:b",
+			["0-9:a 10-15:b",
 			"16-31:b",
 			"32-39:b 40-47:c",
 			"48-63:c",
-			"64-79:c");
+			"64-79:c"]);
 	}
 
 	[Test]
@@ -124,13 +123,13 @@ public class PacketParserTests
 
 		var words = PacketData.Words(document, 32);
 
-		Verify(() => words.Count == PacketData.MaxPacketSize);
-		Verify(() => words[^1].Single().End == (PacketData.MaxPacketSize * 32) - 1);
+		words.Should().HaveCount(PacketData.MaxPacketSize);
+		words[^1].Single().End.Should().Be((PacketData.MaxPacketSize * 32) - 1);
 	}
 
 	private static PacketDocument Parse(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out var diagnostics), $"{string.Join('\n', diagnostics.Select(d => d.Message))}");
+		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeTrue($"{string.Join('\n', diagnostics.Select(d => d.Message))}");
 		return (PacketDocument)document!;
 	}
 }

@@ -63,8 +63,9 @@ public class SequenceLayoutTests
 				.. all]);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => passing[0] >= MinimumPassing && passing[1] >= MinimumPassing);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		passing[0].Should().BeGreaterThanOrEqualTo(MinimumPassing);
+		passing[1].Should().BeGreaterThanOrEqualTo(MinimumPassing);
 	}
 
 	/// <summary>

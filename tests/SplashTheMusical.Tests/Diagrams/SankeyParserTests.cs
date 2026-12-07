@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Sankey;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -18,8 +17,8 @@ public class SankeyParserTests
 
 		(document.DiagramType, document.Beta).Should().Be(("sankey", true));
 		document.Links.Should().Equal(
-			new SankeyLink("Agricultural 'waste'", "Bio-conversion", 124.729),
-			new SankeyLink("Bio-conversion", "Losses, \"heat\"", 26.862));
+			[new SankeyLink("Agricultural 'waste'", "Bio-conversion", 124.729),
+			new SankeyLink("Bio-conversion", "Losses, \"heat\"", 26.862)]);
 	}
 
 	[Test]
@@ -34,7 +33,7 @@ public class SankeyParserTests
 	{
 		var document = Parse("sankey\na,b,1\nb,c,2\n");
 
-		document.Links[0].Target.Should().BeSameAs(document.Links[1].Source);
+		ReferenceEquals(document.Links[0].Target, document.Links[1].Source).Should().BeTrue();
 	}
 
 	[Test]
@@ -42,7 +41,7 @@ public class SankeyParserTests
 	{
 		var document = Parse("sankey\n\"a\n\n\nb\",\" c\n\",1\n");
 
-		document.Links.Should().Equal(new SankeyLink("a\nb", "c", 1));
+		document.Links.Should().Equal([new SankeyLink("a\nb", "c", 1)]);
 	}
 
 	[Test]
@@ -104,7 +103,7 @@ public class SankeyParserTests
 
 		mermaid.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
 		document.Should().BeNull();
-		diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
 	[Test]
@@ -112,10 +111,10 @@ public class SankeyParserTests
 	{
 		var mermaid = new Mermaid();
 
-		var render = () => mermaid.RenderSvg(mermaid.Parse("sankey\na,b,1\nb,c,1\nc,a,1"));
+		Action render = () => mermaid.RenderSvg(mermaid.Parse("sankey\na,b,1\nb,c,1\nc,a,1"));
 
 		render.Should().Throw<MermaidParseException>().Which.Message.Should().Contain("circular link");
-		var selfLink = () => mermaid.RenderSvg(mermaid.Parse("sankey\na,a,1"));
+		Action selfLink = () => mermaid.RenderSvg(mermaid.Parse("sankey\na,a,1"));
 		selfLink.Should().Throw<MermaidParseException>();
 		mermaid.RenderSvg(mermaid.Parse("sankey\na,b,1\nb,c,1\na,c,1")).Should().NotBeNull();
 	}

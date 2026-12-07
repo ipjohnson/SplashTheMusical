@@ -44,8 +44,8 @@ public class MarkerTests
 			}
 		}
 
-		Verify(() => compared >= 40);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		compared.Should().BeGreaterThanOrEqualTo(40);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -98,10 +98,10 @@ public class MarkerTests
 		});
 
 		var document = XDocument.Parse(svg);
-		Verify(() => !document.Descendants().Any(e => e.Name.LocalName == "marker"));
-		Verify(() => !document.Descendants().Attributes().Any(a => a.Name.LocalName.StartsWith("marker", StringComparison.Ordinal)));
+		document.Descendants().Any(e => e.Name.LocalName == "marker").Should().BeFalse();
+		document.Descendants().Attributes().Any(a => a.Name.LocalName.StartsWith("marker", StringComparison.Ordinal)).Should().BeFalse();
 		var groups = document.Root!.Elements().Where(e => e.Name.LocalName == "g").ToList();
-		Verify(() => groups.Count == 2);
+		groups.Should().HaveCount(2);
 
 		// The viewBox of 20 by 10 meets a viewport of 8 by 8 at 0.4.
 		var k = 0.4 * (units == "userSpaceOnUse" ? 1 : StrokeWidth);
@@ -114,16 +114,25 @@ public class MarkerTests
 				_ => double.Parse(orient.Replace("deg", "", StringComparison.Ordinal), CultureInfo.InvariantCulture),
 			};
 			var transform = Transform((string)groups[expected.AtStart ? 0 : 1].Attribute("transform")!);
-			Verify(() => transform.Count == 4);
-			Verify(() => transform[0].Name == "translate" && Math.Abs(transform[0].Values[0] - expected.X) < PointTolerance && Math.Abs(transform[0].Values[1] - expected.Y) < PointTolerance);
-			Verify(() => transform[1].Name == "rotate" && AngleDifference(transform[1].Values[0], angle) < AngleTolerance);
-			Verify(() => transform[2].Name == "scale" && Math.Abs(transform[2].Values[0] - k) < 1e-9);
-			Verify(() => transform[3].Name == "translate" && transform[3].Values[0] == -18 && transform[3].Values[1] == -5);
+			transform.Should().HaveCount(4);
+			transform[0].Name.Should().Be("translate");
+			Math.Abs(transform[0].Values[0] - expected.X).Should().BeLessThan(PointTolerance);
+			Math.Abs(transform[0].Values[1] - expected.Y).Should().BeLessThan(PointTolerance);
+			transform[1].Name.Should().Be("rotate");
+			AngleDifference(transform[1].Values[0], angle).Should().BeLessThan(AngleTolerance);
+			transform[2].Name.Should().Be("scale");
+			Math.Abs(transform[2].Values[0] - k).Should().BeLessThan(1e-9);
+			transform[3].Name.Should().Be("translate");
+			transform[3].Values[0].Should().Be(-18);
+			transform[3].Values[1].Should().Be(-5);
 		}
 
 		// The clip is the viewport in the marker's content: 8 by 8 at 0.4 is 20 by 20, centred on the viewBox.
 		var rect = document.Root.Elements().First(e => e.Name.LocalName == "clipPath").Elements().Single();
-		Verify(() => (string?)rect.Attribute("x") == "0" && (string?)rect.Attribute("y") == "-5" && (string?)rect.Attribute("width") == "20" && (string?)rect.Attribute("height") == "20");
+		((string?)rect.Attribute("x")).Should().Be("0");
+		((string?)rect.Attribute("y")).Should().Be("-5");
+		((string?)rect.Attribute("width")).Should().Be("20");
+		((string?)rect.Attribute("height")).Should().Be("20");
 	}
 
 	[Test]
@@ -131,7 +140,7 @@ public class MarkerTests
 	{
 		var svg = Marked("<marker id=\"m-end\" refX=\"3\" refY=\"4\" markerWidth=\"10\" markerHeight=\"9\" orient=\"auto\"><path d=\"M0,0L6,4L0,8z\"/></marker>", "<path d=\"M0,0L10,0\" stroke-width=\"2\" marker-end=\"url(#m-end)\"/>");
 
-		Verify(() => svg.Contains("<clipPath id=\"m-marker-clip-1\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"9\"/></clipPath><g transform=\"translate(10, 0) rotate(0) scale(2) translate(-3, -4)\" clip-path=\"url(#m-marker-clip-1)\"><path d=\"M0,0L6,4L0,8z\"/></g>", StringComparison.Ordinal), $"{svg}");
+		svg.Should().Contain("<clipPath id=\"m-marker-clip-1\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"9\"/></clipPath><g transform=\"translate(10, 0) rotate(0) scale(2) translate(-3, -4)\" clip-path=\"url(#m-marker-clip-1)\"><path d=\"M0,0L6,4L0,8z\"/></g>", $"{svg}");
 	}
 
 	[Test]
@@ -161,9 +170,13 @@ public class MarkerTests
 
 		// The shapes inherit from the marker, so the edge's stroke and the g's width are undone on each group.
 		var groups = XDocument.Parse(svg).Descendants().Where(e => e.Name.LocalName == "g" && e.Attribute("clip-path") is not null).ToList();
-		Verify(() => groups.Count == 2);
-		Verify(() => (string?)groups[0].Attribute("fill") == "#112233" && (string?)groups[0].Attribute("stroke") == "#445566" && (string?)groups[0].Attribute("stroke-width") == "1");
-		Verify(() => (string?)groups[1].Attribute("fill") == "#778899" && groups[1].Attribute("stroke") is null && (string?)groups[1].Attribute("stroke-width") == "1");
+		groups.Should().HaveCount(2);
+		((string?)groups[0].Attribute("fill")).Should().Be("#112233");
+		((string?)groups[0].Attribute("stroke")).Should().Be("#445566");
+		((string?)groups[0].Attribute("stroke-width")).Should().Be("1");
+		((string?)groups[1].Attribute("fill")).Should().Be("#778899");
+		groups[1].Attribute("stroke").Should().BeNull();
+		((string?)groups[1].Attribute("stroke-width")).Should().Be("1");
 	}
 
 	[Test]
@@ -173,7 +186,7 @@ public class MarkerTests
 			"<marker id=\"m-end\" refX=\"0\" refY=\"0\" markerUnits=\"userSpaceOnUse\" orient=\"172.5\"><path d=\"M0,0L1,1\"/></marker>",
 			"<line transform=\"translate(5, 6)\" opacity=\"0.5\" marker-end=\"url(#m-end)\"/>");
 
-		Verify(() => svg.Contains("<g transform=\"translate(5, 6) translate(0, 0) rotate(172.5) scale(1) translate(0, 0)\" clip-path=\"url(#m-marker-clip-1)\" opacity=\"0.5\">", StringComparison.Ordinal), $"{svg}");
+		svg.Should().Contain("<g transform=\"translate(5, 6) translate(0, 0) rotate(172.5) scale(1) translate(0, 0)\" clip-path=\"url(#m-marker-clip-1)\" opacity=\"0.5\">", $"{svg}");
 	}
 
 	[Test]
@@ -185,7 +198,8 @@ public class MarkerTests
 	{
 		var svg = Marked("<marker id=\"m-end\" refX=\"0\" refY=\"0\" orient=\"auto\"><path d=\"M0,0L1,1\"/></marker>", element);
 
-		Verify(() => !svg.Contains("<g", StringComparison.Ordinal) && !svg.Contains("clipPath", StringComparison.Ordinal), $"{svg}");
+		svg.Should().NotContain("<g", $"{svg}");
+		svg.Should().NotContain("clipPath", $"{svg}");
 	}
 
 	[Test]
@@ -223,7 +237,7 @@ public class MarkerTests
 			writer.EndElement();
 		});
 
-		Verify(() => svg == "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><marker id=\"m-end\"/><path d=\"M0,0L1,0\" marker-end=\"url(#m-end)\"/></svg>");
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><marker id=\"m-end\"/><path d=\"M0,0L1,0\" marker-end=\"url(#m-end)\"/></svg>");
 	}
 
 	private static string Marked(string marker, string element) => SvgDocuments.WriteAttributes(writer =>

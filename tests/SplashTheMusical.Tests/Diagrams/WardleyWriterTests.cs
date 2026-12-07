@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Wardley;
 using SplashTheMusical.Tests.Generation;
 
@@ -153,7 +152,7 @@ public class WardleyWriterTests
 
 	private static void Refuses(WardleyDocument document)
 	{
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 		write.Should().Throw<ArgumentException>();
 	}
 }

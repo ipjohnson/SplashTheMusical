@@ -33,11 +33,11 @@ public class KhromaTests
 			}
 		}
 
-		Verify(!problems.Take(40).Any(), $"{string.Join('\n', problems.Take(40))}");
-		Verify(() => lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
+		problems.Take(40).Should().BeEmpty($"{string.Join('\n', problems.Take(40))}");
+		lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 		foreach (var function in new[] { "adjust", "darken", "lighten", "invert", "isDark", "rgba", "mkBorder" })
 		{
-			Verify(() => calls.GetValueOrDefault(function) > 100);
+			calls.GetValueOrDefault(function).Should().BeGreaterThan(100);
 		}
 	}
 

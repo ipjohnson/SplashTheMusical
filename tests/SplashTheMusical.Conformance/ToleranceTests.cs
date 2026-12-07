@@ -8,7 +8,7 @@ public class ToleranceTests
 		var types = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Select(n => n.Split('/', '\\')[0]).Distinct(StringComparer.Ordinal);
 
 		var toleranceProblems = Tolerance.Problems(Tolerance.Root, types);
-		Verify(toleranceProblems.Count == 0, $"{string.Join('\n', toleranceProblems)}");
+		toleranceProblems.Should().BeEmpty($"{string.Join('\n', toleranceProblems)}");
 	}
 
 	[Test]
@@ -18,8 +18,8 @@ public class ToleranceTests
 
 		var tolerance = Tolerance.Parse("pie.json", """{ "canvas": 0.02, "overlap": 0.9, "raster": 0.95 }""", problems);
 
-		Verify(() => tolerance == new Tolerance(0.02, 0.9, 0.95));
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		tolerance.Should().Be(new Tolerance(0.02, 0.9, 0.95));
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -50,7 +50,7 @@ public class ToleranceTests
 		_ = Tolerance.Parse("mindmap.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "topology": true }""", problems);
 		_ = Tolerance.Parse("pie.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "topology": "yes" }""", problems);
 
-		Verify(() => withReason == new Tolerance(0.05, 0.8, 0.9, false, "force-directed", true));
+		withReason.Should().Be(new Tolerance(0.05, 0.8, 0.9, false, "force-directed", true));
 		LineAssert.Equal(
 			problems,
 			"mindmap.json: canvas 0.05, overlap 0.8, raster 0.9, rasterReportOnly false and topology true are looser than 0.05, 0.8, 0.9 and false, and it has no reason",
@@ -69,8 +69,8 @@ public class ToleranceTests
 			problems
 		);
 
-		Verify(() => tolerance == new Tolerance(0.2, 0.5, 0.9, true, "force-directed"));
-		Verify(problems.Count == 0, $"{string.Join('\n', problems)}");
+		tolerance.Should().Be(new Tolerance(0.2, 0.5, 0.9, true, "force-directed"));
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -82,7 +82,7 @@ public class ToleranceTests
 		_ = Tolerance.Parse("b.json", """{ "canvas": 2, "overlap": "high", "rasterReportOnly": 1, "reason": 1, "ssim": 0.9 }""", problems);
 		_ = Tolerance.Parse("c.json", "{", problems);
 
-		Verify(() => problems.Count() == 8);
+		problems.Count().Should().Be(8);
 		LineAssert.Equal(
 			problems.Take(7),
 			"a.json: is not a JSON object",
@@ -93,7 +93,7 @@ public class ToleranceTests
 			"b.json: ssim is not canvas, overlap, raster, rasterReportOnly, topology or reason",
 			"b.json: needs canvas, overlap and raster"
 		);
-		Verify(() => problems[7].StartsWith("c.json: ", StringComparison.Ordinal));
+		problems[7].Should().StartWith("c.json: ");
 	}
 
 	[Test]

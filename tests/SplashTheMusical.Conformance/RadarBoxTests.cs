@@ -49,8 +49,8 @@ public class RadarBoxTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases >= 20);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().BeGreaterThanOrEqualTo(20);
 	}
 
 	/// <summary>A box line's kind and name, and its left, top, right and bottom.</summary>

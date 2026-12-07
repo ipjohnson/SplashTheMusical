@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Flowchart;
 
@@ -25,7 +24,7 @@ public class FlowchartGeneratorTests
 			.Select(fields => fields[1])
 			.Where(name => name == name.ToLowerInvariant() && !name.Contains('_'));
 
-		FlowchartGenerator.BlockShapes.Should().BeEquivalentTo(keys);
+		VerifyEquivalent(FlowchartGenerator.BlockShapes.ToHashSet(), keys.ToHashSet());
 		foreach (var shape in FlowchartGenerator.Shapes)
 		{
 			var source = FlowchartGenerator.BracketShapes.Contains(shape)
@@ -38,17 +37,18 @@ public class FlowchartGeneratorTests
 
 	[Test]
 	public void TheDocumentsUseEveryNodeShape() =>
-		Sample.Value.SelectMany(d => d.Nodes).Select(n => n.Shape).OfType<string>().Distinct()
-			.Should().BeEquivalentTo(FlowchartGenerator.Shapes);
+		VerifyEquivalent(
+			Sample.Value.SelectMany(d => d.Nodes).Select(n => n.Shape).OfType<string>().ToHashSet(),
+			FlowchartGenerator.Shapes.ToHashSet());
 
 	[Test]
 	public void TheDocumentsUseEveryEdgeTypeAndStroke()
 	{
 		var edges = Sample.Value.SelectMany(d => d.Edges).ToList();
-		edges.Select(e => e.Type).Distinct().Should().BeEquivalentTo(Enum.GetValues<FlowchartEdgeType>());
-		edges.Select(e => e.Stroke).Distinct().Should().BeEquivalentTo(Enum.GetValues<FlowchartStroke>());
-		edges.Select(e => (e.Type, e.Stroke)).Distinct().Should().BeEquivalentTo(FlowchartGenerator.EdgeKinds);
-		edges.Select(e => e.Length).Distinct().Should().Contain([1, 10, null]);
+		VerifyEquivalent(edges.Select(e => e.Type).ToHashSet(), Enum.GetValues<FlowchartEdgeType>().ToHashSet());
+		VerifyEquivalent(edges.Select(e => e.Stroke).ToHashSet(), Enum.GetValues<FlowchartStroke>().ToHashSet());
+		VerifyEquivalent(edges.Select(e => (e.Type, e.Stroke)).ToHashSet(), FlowchartGenerator.EdgeKinds.ToHashSet());
+		edges.Select(e => e.Length).Distinct().Should().Contain(1).And.Contain(10).And.Contain(null);
 		edges.Select(e => e.IsUserDefinedId).Distinct().Should().HaveCount(2);
 	}
 
@@ -58,14 +58,14 @@ public class FlowchartGeneratorTests
 		var nodes = Sample.Value.SelectMany(d => d.Nodes).ToList();
 		var edges = Sample.Value.SelectMany(d => d.Edges).ToList();
 		var subgraphs = Sample.Value.SelectMany(d => d.Subgraphs).ToList();
-		nodes.Select(n => n.LabelType).Distinct().Should().BeEquivalentTo(Enum.GetValues<FlowchartLabelType>());
-		edges.Where(e => e.Label.Length > 0).Select(e => e.LabelType).Distinct().Should().BeEquivalentTo(Enum.GetValues<FlowchartLabelType>());
-		subgraphs.Where(s => s.Title != s.Id).Select(s => s.LabelType).Distinct().Should().BeEquivalentTo(Enum.GetValues<FlowchartLabelType>());
+		VerifyEquivalent(nodes.Select(n => n.LabelType).ToHashSet(), Enum.GetValues<FlowchartLabelType>().ToHashSet());
+		VerifyEquivalent(edges.Where(e => e.Label.Length > 0).Select(e => e.LabelType).ToHashSet(), Enum.GetValues<FlowchartLabelType>().ToHashSet());
+		VerifyEquivalent(subgraphs.Where(s => s.Title != s.Id).Select(s => s.LabelType).ToHashSet(), Enum.GetValues<FlowchartLabelType>().ToHashSet());
 
 		var labels = nodes.Select(n => n.Label).Concat(edges.Select(e => e.Label)).ToList();
 		foreach (var text in new[] { "\"", "'", "[", "]", "(", ")", "{", "}", "#quot;", "#35;", "&amp;", "<br>", "\n", "日本語", "😀" })
 		{
-			labels.Should().Contain(label => label.Contains(text, StringComparison.Ordinal), $"a label holds {text}");
+			labels.Where(label => label.Contains(text, StringComparison.Ordinal)).Should().NotBeEmpty($"a label holds {text}");
 		}
 	}
 
@@ -73,13 +73,13 @@ public class FlowchartGeneratorTests
 	public void TheDocumentsNestSubgraphsAndUseTheStatements()
 	{
 		var documents = Sample.Value;
-		documents.Select(d => d.DiagramType).Distinct().Should().BeEquivalentTo(["flowchart-v2", "flowchart-elk"]);
-		documents.Should().Contain(d => d.Subgraphs.Any(s => s.Nodes.Any(m => d.Subgraphs.Any(t => t.Id == m))), "a subgraph holds a subgraph");
-		documents.Should().Contain(d => d.Nodes.Any(n => n.Styles.Count > 0 && n.Classes.Count > 0));
-		documents.Should().Contain(d => d.Edges.Any(e => e.Styles != null && e.Interpolate != null && e.Classes.Count > 0 && e.Animate != null));
-		documents.Should().Contain(d => d.Classes.Any(c => c.TextStyles.Count > 0));
-		documents.Should().Contain(d => d.DefaultInterpolate != null && d.DefaultEdgeStyles != null);
-		documents.Should().Contain(d => d.AccessibilityDescription != null && d.AccessibilityDescription.Contains('\n'));
+		VerifyEquivalent(documents.Select(d => d.DiagramType).ToHashSet(), new HashSet<string> { "flowchart-v2", "flowchart-elk" });
+		documents.Where(d => d.Subgraphs.Any(s => s.Nodes.Any(m => d.Subgraphs.Any(t => t.Id == m)))).Should().NotBeEmpty("a subgraph holds a subgraph");
+		documents.Where(d => d.Nodes.Any(n => n.Styles.Count > 0 && n.Classes.Count > 0)).Should().NotBeEmpty();
+		documents.Where(d => d.Edges.Any(e => e.Styles != null && e.Interpolate != null && e.Classes.Count > 0 && e.Animate != null)).Should().NotBeEmpty();
+		documents.Where(d => d.Classes.Any(c => c.TextStyles.Count > 0)).Should().NotBeEmpty();
+		documents.Where(d => d.DefaultInterpolate != null && d.DefaultEdgeStyles != null).Should().NotBeEmpty();
+		documents.Where(d => d.AccessibilityDescription != null && d.AccessibilityDescription.Contains('\n')).Should().NotBeEmpty();
 	}
 
 	private static string Repository()

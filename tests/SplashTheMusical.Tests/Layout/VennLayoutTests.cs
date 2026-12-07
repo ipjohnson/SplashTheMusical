@@ -14,9 +14,9 @@ public class VennLayoutTests
 	public void Mulberry32GivesTheOraclesNumbers()
 	{
 		var random = new Mulberry32(1);
-		Verify(() => random.Next() == 0.6270739405881613);
-		Verify(() => random.Next() == 0.002735721180215478);
-		Verify(() => random.Next() == 0.5274470399599522);
+		random.Next().Should().Be(0.6270739405881613);
+		random.Next().Should().Be(0.002735721180215478);
+		random.Next().Should().Be(0.5274470399599522);
 	}
 
 	[Test]
@@ -28,28 +28,30 @@ public class VennLayoutTests
 			values[key] = values.Count;
 		}
 
-		Verify(() => string.Join(' ', values.Keys) == "2 10 b a 02");
-		Verify(() => values["b"] == 5);
+		string.Join(' ', values.Keys).Should().Be("2 10 b a 02");
+		values["b"].Should().Be(5);
 	}
 
 	[Test]
 	public void InFindsTheKeysOfObjectPrototype()
 	{
 		var values = new JsObject<bool>();
-		Verify(() => values.In("constructor") && values.In("toString"));
-		Verify(() => !values.HasOwn("constructor") && !values.In("A"));
+		values.In("constructor").Should().BeTrue();
+		values.In("toString").Should().BeTrue();
+		values.HasOwn("constructor").Should().BeFalse();
+		values.In("A").Should().BeFalse();
 	}
 
 	[Test]
 	public void ANegativeOverlapStopsTheBisection()
 	{
 		var thrown = Throws<VennException>(() => VennLayout.DistanceFromIntersectArea(1, 1, -1));
-		Verify(() => thrown.Message == "Initial bisect points must have opposite signs");
+		thrown.Message.Should().Be("Initial bisect points must have opposite signs");
 	}
 
 	[Test]
 	public void AnOverlapAsLargeAsTheSmallerCircleNestsIt() =>
-		Verify(() => VennLayout.DistanceFromIntersectArea(3, 1, Math.PI) == 2);
+		VennLayout.DistanceFromIntersectArea(3, 1, Math.PI).Should().Be(2);
 
 	[Test]
 	public void NoAreasCannotBeLaidOut() =>
@@ -59,7 +61,8 @@ public class VennLayoutTests
 	public void TheChartOfNoAreasIsEmpty()
 	{
 		var solution = VennLayout.Chart([new VennArea(["A"], 0)], 800, 450, 15, Random);
-		Verify(() => solution.Circles.Count == 0 && solution.TextCentres.Count == 0);
+		solution.Circles.Count.Should().Be(0);
+		solution.TextCentres.Count.Should().Be(0);
 	}
 
 	[Test]
@@ -71,8 +74,10 @@ public class VennLayoutTests
 	{
 		var solution = VennLayout.Layout([new VennArea(["A"], 10)], 800, 450, 15, Random);
 		var circle = solution.Circles["A"];
-		Verify(() => circle.X == 400 && circle.Y == 225 && circle.Radius == 210);
-		Verify(() => solution.TextCentres["A"] == new VennTextCentre(400, 225, false));
+		circle.X.Should().Be(400);
+		circle.Y.Should().Be(225);
+		circle.Radius.Should().Be(210);
+		solution.TextCentres["A"].Should().Be(new VennTextCentre(400, 225, false));
 	}
 
 	[Test]
@@ -81,8 +86,8 @@ public class VennLayoutTests
 		VennArea[] areas = [new(["A"], 10), new(["B"], 0), new(["A", "B"], 0)];
 		var chart = VennLayout.Chart(areas, 800, 450, 15, Random);
 		var layout = VennLayout.Layout(areas, 800, 450, 15, Random);
-		Verify(() => string.Join(' ', chart.Circles.Keys) == "A");
-		Verify(() => string.Join(' ', layout.Circles.Keys) == "A B");
+		string.Join(' ', chart.Circles.Keys).Should().Be("A");
+		string.Join(' ', layout.Circles.Keys).Should().Be("A B");
 	}
 
 	[Test]
@@ -99,6 +104,6 @@ public class VennLayoutTests
 			calls++;
 			return 0.5;
 		});
-		Verify(() => calls == 10 * 8);
+		calls.Should().Be(10 * 8);
 	}
 }

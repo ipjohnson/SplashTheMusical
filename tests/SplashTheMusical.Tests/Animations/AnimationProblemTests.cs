@@ -37,12 +37,15 @@ public class AnimationProblemTests
 		var animation = Mermaid.Default.Parse(source).Animation!;
 
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.UnknownTarget && problem.Severity == DiagnosticSeverity.Error);
-		Verify(() => problem.Line == 4 && problem.Column == 15 && problem.Length == 6);
-		Verify(() => problem.Path == "tracks[0].target");
-		Verify(() => problem.Suggestion == "Client");
-		Verify(() => problem.CodeName == "STM-A001");
-		Verify(() => animation.Tracks.Single().Target == "API");
+		problem.Code.Should().Be(AnimationProblemCode.UnknownTarget);
+		problem.Severity.Should().Be(DiagnosticSeverity.Error);
+		problem.Line.Should().Be(4);
+		problem.Column.Should().Be(15);
+		problem.Length.Should().Be(6);
+		problem.Path.Should().Be("tracks[0].target");
+		problem.Suggestion.Should().Be("Client");
+		problem.CodeName.Should().Be("STM-A001");
+		animation.Tracks.Single().Target.Should().Be("API");
 	}
 
 	[Test]
@@ -57,8 +60,9 @@ public class AnimationProblemTests
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.UnknownTarget && problem.Suggestion == suggestion);
-		Verify(() => animation.Tracks.Count == 0);
+		problem.Code.Should().Be(AnimationProblemCode.UnknownTarget);
+		problem.Suggestion.Should().Be(suggestion);
+		animation.Tracks.Should().BeEmpty();
 	}
 
 	private const string Routes = AnimationBasicTests.Routes + "\n  Billing\n  a[Server]\n  b[Server]";
@@ -67,8 +71,9 @@ public class AnimationProblemTests
 	{
 		var animation = Animate($"steps:\n  - travel: \"{target}\"", body);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.UnknownTarget && problem.Path == "steps[0].travel", $"{problem}");
-		Verify(() => animation.Tracks.Count == 0);
+		problem.Code.Should().Be(AnimationProblemCode.UnknownTarget, $"{problem}");
+		problem.Path.Should().Be("steps[0].travel", $"{problem}");
+		animation.Tracks.Should().BeEmpty();
 		return problem;
 	}
 
@@ -78,30 +83,30 @@ public class AnimationProblemTests
 	[Arguments("Client -> Balancer -> Cache", "Balancer has no edge to Cache. Balancer has edges to API, and from Client")]
 	[Arguments("Orders DB -> Cache", "Orders DB has no edge to Cache. Orders DB has edges from API")]
 	public void ARouteWithoutALinkNamesTheLinksOfItsFirstName(string route, string message) =>
-		Verify(() => TravelProblem(route).Message == message);
+		TravelProblem(route).Message.Should().Be(message);
 
 	[Test]
 	public void AHopTextThatNoLinkHasListsTheirTexts() =>
-		Verify(() => TravelProblem("API -> Cache |hot|").Message == "API has no edge to Cache with the text 'hot'. Its edges with Cache have 'miss' and 'hit'");
+		TravelProblem("API -> Cache |hot|").Message.Should().Be("API has no edge to Cache with the text 'hot'. Its edges with Cache have 'miss' and 'hit'");
 
 	[Test]
 	public void ANameInARouteThatNamesNoNodeListsTheNodes()
 	{
 		var problem = TravelProblem("Client -> Biling");
-		Verify(() => problem.Message == "'Biling' names no node of the flowchart: write the id or the label of one of its nodes, Client, Balancer, API, Cache, db, Billing, a and b");
-		Verify(() => problem.Suggestion == "Billing");
+		problem.Message.Should().Be("'Biling' names no node of the flowchart: write the id or the label of one of its nodes, Client, Balancer, API, Cache, db, Billing, a and b");
+		problem.Suggestion.Should().Be("Billing");
 
 		var sequence = TravelProblem("Client -> Server", "sequenceDiagram\n  participant C as Client\n  C->>S: Hello");
-		Verify(() => sequence.Message == "'Server' names no participant of the sequence diagram: write the id or the label of one of its participants, C and S");
+		sequence.Message.Should().Be("'Server' names no participant of the sequence diagram: write the id or the label of one of its participants, C and S");
 	}
 
 	[Test]
 	public void ALabelThatSeveralElementsShareListsTheirIds()
 	{
-		Verify(() => TravelProblem("Client -> Server").Message == "'Server' is the label of a and b: write one of these instead");
+		TravelProblem("Client -> Server").Message.Should().Be("'Server' is the label of a and b: write one of these instead");
 
 		var animation = Animate("steps:\n  - show: Server", Routes);
-		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Message: "'Server' is the label of a and b: write one of these instead" });
+		(animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Message: "'Server' is the label of a and b: write one of these instead" }).Should().BeTrue();
 	}
 
 	[Test]
@@ -109,8 +114,8 @@ public class AnimationProblemTests
 	{
 		var animation = Animate("steps:\n  - show: Biling", Routes);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Suggestion == "Billing");
-		Verify(() => problem.Message.EndsWith("Its nodes are Client, Balancer, API, Cache, db, Billing, a and b", StringComparison.Ordinal), problem.Message);
+		problem.Suggestion.Should().Be("Billing");
+		problem.Message.Should().EndWith("Its nodes are Client, Balancer, API, Cache, db, Billing, a and b", problem.Message);
 	}
 
 	[Test]
@@ -126,15 +131,15 @@ public class AnimationProblemTests
 	public void ARouteOnATrackThatNamesNoLinkDropsTheTrack()
 	{
 		var animation = Animate("tracks:\n  - target: Client -> Cache\n    travel: { begin: 0s, dur: 1s, dot: true }", Routes);
-		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "tracks[0].target", Message: "Client has no edge to Cache. Client has edges to Balancer" });
-		Verify(() => animation.Tracks.Count == 0);
+		(animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "tracks[0].target", Message: "Client has no edge to Cache. Client has edges to Balancer" }).Should().BeTrue();
+		animation.Tracks.Should().BeEmpty();
 	}
 
 	[Test]
 	public void ATwoIdsAwaySuggestNothing()
 	{
 		var animation = Animate("tracks:\n  - target: e3\n    opacity: [{ at: 0s, value: 1 }]", Flowchart);
-		Verify(() => animation.Problems.Single().Suggestion == null);
+		animation.Problems.Single().Suggestion.Should().BeNull();
 	}
 
 	[Test]
@@ -145,7 +150,7 @@ public class AnimationProblemTests
 	public void ASequenceTargetThatNamesNothingIsUnknown(string target)
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Sequence);
-		Verify(() => animation.Problems.Single().Code == AnimationProblemCode.UnknownTarget);
+		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
 	[Test]
@@ -153,7 +158,8 @@ public class AnimationProblemTests
 	{
 		var animation = Animate("tracks:\n  - target: Dogs\n    opacity: [{ at: 0s, value: 1 }]", "pie\n  \"Dogs\" : 3");
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.UnknownTarget && problem.Message.Contains("pie", StringComparison.Ordinal));
+		problem.Code.Should().Be(AnimationProblemCode.UnknownTarget);
+		problem.Message.Should().Contain("pie");
 	}
 
 	[Test]
@@ -172,9 +178,10 @@ public class AnimationProblemTests
 			""",
 			Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.UnknownReference && problem.Suggestion == "request");
-		Verify(() => problem.Path == "tracks[1].opacity[0].at");
-		Verify(() => animation.Tracks.Select(t => t.Target).SequenceEqual(new[] { "e1", "DB" }));
+		problem.Code.Should().Be(AnimationProblemCode.UnknownReference);
+		problem.Suggestion.Should().Be("request");
+		problem.Path.Should().Be("tracks[1].opacity[0].at");
+		animation.Tracks.Select(t => t.Target).Should().Equal(new[] { "e1", "DB" });
 	}
 
 	[Test]
@@ -192,8 +199,9 @@ public class AnimationProblemTests
 			""",
 			Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.UnknownReference && problem.Message.Contains("2 tracks", StringComparison.Ordinal));
-		Verify(() => animation.Tracks.Count == 2);
+		problem.Code.Should().Be(AnimationProblemCode.UnknownReference);
+		problem.Message.Should().Contain("2 tracks");
+		animation.Tracks.Should().HaveCount(2);
 	}
 
 	[Test]
@@ -202,7 +210,7 @@ public class AnimationProblemTests
 		var animation = Animate(
 			"tracks:\n  - id: a\n    target: API\n    opacity: [{ at: 0s, value: 1 }]\n  - target: DB\n    opacity: [{ at: API.end, value: 1 }]",
 			Flowchart);
-		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.UnknownReference, Suggestion: "a" });
+		(animation.Problems.Single() is { Code: AnimationProblemCode.UnknownReference, Suggestion: "a" }).Should().BeTrue();
 	}
 
 	[Test]
@@ -223,17 +231,18 @@ public class AnimationProblemTests
 			    opacity: [{ at: 1s, value: 1 }]
 			""",
 			Flowchart);
-		Verify(() => animation.Problems.Count == 2);
-		Verify(() => animation.Problems.All(p => p.Code == AnimationProblemCode.ReferenceCycle && p.Message.Contains("a, b", StringComparison.Ordinal)));
-		Verify(() => animation.Problems.Select(p => p.Path).SequenceEqual(new[] { "tracks[0].opacity[0].at", "tracks[1].opacity[0].at" }));
-		Verify(() => animation.Tracks.Single().Target == "e1");
+		animation.Problems.Should().HaveCount(2);
+		animation.Problems.All(p => p.Code == AnimationProblemCode.ReferenceCycle && p.Message.Contains("a, b", StringComparison.Ordinal)).Should().BeTrue();
+		animation.Problems.Select(p => p.Path).Should().Equal(new[] { "tracks[0].opacity[0].at", "tracks[1].opacity[0].at" });
+		animation.Tracks.Single().Target.Should().Be("e1");
 	}
 
 	[Test]
 	public void ATrackThatReferencesItselfIsACycle()
 	{
 		var animation = Animate("tracks:\n  - id: a\n    target: API\n    opacity: [{ at: 0s, value: 0 }, { at: a.begin + 1s, value: 1 }]", Flowchart);
-		Verify(() => animation.Problems.Single().Code == AnimationProblemCode.ReferenceCycle && animation.Tracks.Count == 0);
+		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.ReferenceCycle);
+		animation.Tracks.Should().BeEmpty();
 	}
 
 	[Test]
@@ -244,17 +253,18 @@ public class AnimationProblemTests
 	{
 		var animation = Animate($"tracks:\n  - target: {target}\n    {property}", Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.PropertyNotApplicable && problem.Message.StartsWith(message, StringComparison.Ordinal));
-		Verify(() => problem.Path == "tracks[0]." + property[..property.IndexOf(':')]);
-		Verify(() => animation.Tracks.Count == 0);
+		problem.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable);
+		problem.Message.Should().StartWith(message);
+		problem.Path.Should().Be("tracks[0]." + property[..property.IndexOf(':')]);
+		animation.Tracks.Should().BeEmpty();
 	}
 
 	[Test]
 	public void AMixedTargetKeepsTheElementsThatTakeTheProperty()
 	{
 		var animation = Animate("tracks:\n  - target: class:store\n    fill: [{ at: 0s, value: red }]", Flowchart + "\n  class e1 store");
-		Verify(() => animation.Problems.Count == 0);
-		Verify(() => animation.Tracks.Single().Elements.Select(e => e.Id).SequenceEqual(new[] { "DB" }));
+		animation.Problems.Should().BeEmpty();
+		animation.Tracks.Single().Elements.Select(e => e.Id).Should().Equal(new[] { "DB" });
 	}
 
 	[Test]
@@ -270,9 +280,12 @@ public class AnimationProblemTests
 			""",
 			Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[0].fill[0].value");
-		Verify(() => problem.Line == 6 && problem.Column == 28 && problem.Length == 6);
-		Verify(() => animation.Tracks.Single().Keyframes.Single().Value == new AnimationColor("#123456"));
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Path.Should().Be("tracks[0].fill[0].value");
+		problem.Line.Should().Be(6);
+		problem.Column.Should().Be(28);
+		problem.Length.Should().Be(6);
+		animation.Tracks.Single().Keyframes.Single().Value.Should().Be(new AnimationColor("#123456"));
 	}
 
 	[Test]
@@ -297,7 +310,8 @@ public class AnimationProblemTests
 	{
 		var animation = Animate($"tracks:\n  - target: API\n    {property}", Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == path, $"{problem}");
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue, $"{problem}");
+		problem.Path.Should().Be(path, $"{problem}");
 	}
 
 	[Test]
@@ -305,10 +319,13 @@ public class AnimationProblemTests
 	{
 		var animation = Animate("tracks:\n  - target: API\n    opactiy: [{ at: 0s, value: 1 }]", Flowchart);
 		var key = animation.Problems.Single(p => p.Path == "tracks[0].opactiy");
-		Verify(() => key.Code == AnimationProblemCode.InvalidValue && key.Suggestion == "opacity");
-		Verify(() => key.Line == 5 && key.Column == 7 && key.Length == 7);
+		key.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		key.Suggestion.Should().Be("opacity");
+		key.Line.Should().Be(5);
+		key.Column.Should().Be(7);
+		key.Length.Should().Be(7);
 		var track = animation.Problems.Single(p => p.Path == "tracks[0]");
-		Verify(() => track.Message.StartsWith("the track animates nothing", StringComparison.Ordinal));
+		track.Message.Should().StartWith("the track animates nothing");
 	}
 
 	[Test]
@@ -323,7 +340,8 @@ public class AnimationProblemTests
 	{
 		var animation = Animate($"tracks:\n  - target: e1\n    {travel}", Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Message.StartsWith(message, StringComparison.Ordinal), $"{problem}");
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue, $"{problem}");
+		problem.Message.Should().StartWith(message, $"{problem}");
 	}
 
 	[Test]
@@ -333,8 +351,9 @@ public class AnimationProblemTests
 			"tracks:\n  - id: a\n    target: API\n    opacity: [{ at: 1s, value: 1 }]\n  - target: DB\n    opacity: [{ at: a.begin - 2s, value: 0 }, { at: 2s, value: 1 }]",
 			Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Message.StartsWith("the time is 1s before the start", StringComparison.Ordinal));
-		Verify(() => animation.Tracks[1].Keyframes.Single().At == Seconds(2));
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Message.Should().StartWith("the time is 1s before the start");
+		animation.Tracks[1].Keyframes.Single().At.Should().Be(Seconds(2));
 	}
 
 	private const string Far = "900000000000s";
@@ -347,7 +366,7 @@ public class AnimationProblemTests
 		var animation = Animate(
 			$"tracks:\n  - id: a\n    target: API\n    opacity: [{{ at: {Far}, value: 1 }}]\n  - target: DB\n    opacity: [{{ at: a.end + {Far}, value: 1 }}]",
 			Flowchart);
-		Verify(() => animation.Problems.Single().Code == AnimationProblemCode.LimitExceeded);
+		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.LimitExceeded);
 	}
 
 	[Test]
@@ -358,8 +377,9 @@ public class AnimationProblemTests
 			Flowchart,
 			Unlimited);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[1].opacity[1].at");
-		Verify(() => animation.Tracks[1].Keyframes.Single().At == Seconds(1));
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Path.Should().Be("tracks[1].opacity[1].at");
+		animation.Tracks[1].Keyframes.Single().At.Should().Be(Seconds(1));
 	}
 
 	[Test]
@@ -372,8 +392,9 @@ public class AnimationProblemTests
 			Flowchart,
 			Unlimited);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[1].travel.begin");
-		Verify(() => animation.Tracks.Single().Target == "API");
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Path.Should().Be("tracks[1].travel.begin");
+		animation.Tracks.Single().Target.Should().Be("API");
 	}
 
 	[Test]
@@ -384,8 +405,9 @@ public class AnimationProblemTests
 			Flowchart,
 			Unlimited);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "tracks[1].travel.highlight.until");
-		Verify(() => animation.Tracks[1].Travel!.Highlight!.Until == Seconds(2));
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Path.Should().Be("tracks[1].travel.highlight.until");
+		animation.Tracks[1].Travel!.Highlight!.Until.Should().Be(Seconds(2));
 	}
 
 	[Test]
@@ -396,8 +418,9 @@ public class AnimationProblemTests
 			Flowchart,
 			Unlimited);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == "marks[0].at");
-		Verify(() => animation.Steps[0].Label == "Kept");
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Path.Should().Be("marks[0].at");
+		animation.Steps[0].Label.Should().Be("Kept");
 	}
 
 	[Test]
@@ -410,17 +433,19 @@ public class AnimationProblemTests
 	{
 		var animation = Animate(option, Flowchart);
 		var problem = animation.Problems.Single();
-		Verify(() => problem.Code == AnimationProblemCode.InvalidValue && problem.Path == path);
+		problem.Code.Should().Be(AnimationProblemCode.InvalidValue);
+		problem.Path.Should().Be(path);
 	}
 
 	[Test]
 	public void ABlockThatIsNotAMapOrAPresetIsInvalid()
 	{
 		var word = Mermaid.Default.Parse("---\nanimation: biuld\n---\n" + Flowchart).Animation!;
-		Verify(() => word.Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Suggestion: "build", Path: null });
+		(word.Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Suggestion: "build", Path: null }).Should().BeTrue();
 
 		var list = Mermaid.Default.Parse("---\nanimation: [1, 2]\n---\n" + Flowchart).Animation!;
-		Verify(() => list.Problems.Single().Code == AnimationProblemCode.InvalidValue && list.Tracks.Count == 0);
+		list.Problems.Single().Code.Should().Be(AnimationProblemCode.InvalidValue);
+		list.Tracks.Should().BeEmpty();
 	}
 
 	[Test]
@@ -438,10 +463,10 @@ public class AnimationProblemTests
 			  - { at: 2s, label: Second }
 			""",
 			Flowchart);
-		Verify(() => animation.Problems.Select(p => p.Code).SequenceEqual(new[] { AnimationProblemCode.UnknownReference, AnimationProblemCode.UnknownTarget }));
-		Verify(() => animation.Problems[1] is { Path: "marks[1].from", Suggestion: "Client" });
-		Verify(() => animation.Steps.Select(s => s.Label).SequenceEqual(new[] { "First", "Second", "Step 3" }));
-		Verify(() => animation.Steps[0].From == null);
+		animation.Problems.Select(p => p.Code).Should().Equal(new[] { AnimationProblemCode.UnknownReference, AnimationProblemCode.UnknownTarget });
+		(animation.Problems[1] is { Path: "marks[1].from", Suggestion: "Client" }).Should().BeTrue();
+		animation.Steps.Select(s => s.Label).Should().Equal(new[] { "First", "Second", "Step 3" });
+		animation.Steps[0].From.Should().BeNull();
 	}
 
 	[Test]
@@ -464,10 +489,11 @@ public class AnimationProblemTests
 			  - { at: broken.end }
 			""",
 			Flowchart);
-		Verify(() => animation.Problems.Select(p => p.Code).SequenceEqual(new[] { AnimationProblemCode.InvalidValue, AnimationProblemCode.UnknownTarget }));
+		animation.Problems.Select(p => p.Code).Should().Equal(new[] { AnimationProblemCode.InvalidValue, AnimationProblemCode.UnknownTarget });
 		var client = animation.Tracks.Single();
-		Verify(() => client.Target == "Client" && client.Begin == Seconds(2));
-		Verify(() => animation.Steps.Count == 1);
+		client.Target.Should().Be("Client");
+		client.Begin.Should().Be(Seconds(2));
+		animation.Steps.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -486,13 +512,14 @@ public class AnimationProblemTests
 			    travel: { begin: 1s, dur: 1s, dot: true }
 			""",
 			Flowchart);
-		Verify(() => animation.Problems.Count == 2);
-		Verify(() => animation.Problems.All(p => p is { Code: AnimationProblemCode.OverlappingTracks, Severity: DiagnosticSeverity.Warning }));
-		Verify(() => animation.Problems[0].Path == "tracks[0].opacity");
-		Verify(() => animation.Tracks[0].Keyframes.Select(k => k.At).SequenceEqual(new[] { TimeSpan.Zero, Seconds(1) }));
-		Verify(() => animation.Tracks[0].End == Seconds(1));
-		Verify(() => animation.Tracks[2].Travel!.Duration == Seconds(1) && animation.Tracks[2].Travel!.Highlight!.Until == Seconds(1));
-		Verify(() => animation.Tracks.Count == 4);
+		animation.Problems.Should().HaveCount(2);
+		animation.Problems.All(p => p is { Code: AnimationProblemCode.OverlappingTracks, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
+		animation.Problems[0].Path.Should().Be("tracks[0].opacity");
+		animation.Tracks[0].Keyframes.Select(k => k.At).Should().Equal(new[] { TimeSpan.Zero, Seconds(1) });
+		animation.Tracks[0].End.Should().Be(Seconds(1));
+		animation.Tracks[2].Travel!.Duration.Should().Be(Seconds(1));
+		animation.Tracks[2].Travel!.Highlight!.Until.Should().Be(Seconds(1));
+		animation.Tracks.Should().HaveCount(4);
 	}
 
 	[Test]
@@ -501,7 +528,8 @@ public class AnimationProblemTests
 		var animation = Animate(
 			"tracks:\n  - target: API\n    opacity: [{ at: 0s, value: 0 }, { at: 1s, value: 1 }]\n  - target: API\n    opacity: [{ at: 1s, value: 1 }, { at: 2s, value: 0 }]",
 			Flowchart);
-		Verify(() => animation.Problems.Count == 0 && animation.Tracks.Count == 2);
+		animation.Problems.Should().BeEmpty();
+		animation.Tracks.Should().HaveCount(2);
 	}
 
 	[Test]
@@ -511,7 +539,7 @@ public class AnimationProblemTests
 	public void APresetOptionThatDoesNotApplyIsAWarning(string block, string body)
 	{
 		var animation = Animate(block, body);
-		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning });
+		(animation.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
 	[Test]
@@ -522,8 +550,10 @@ public class AnimationProblemTests
 			"tracks:\n  - target: Nowhere\n    opacity: [{ at: 0s, value: 1 }]\n  - target: API\n    opacity: [{ at: 0s, value: 1 }]",
 			Flowchart,
 			mermaid);
-		Verify(() => animation.Problems.Single() is { Code: AnimationProblemCode.LimitExceeded, Path: "tracks" });
-		Verify(() => animation.Tracks.Count == 0 && animation.Duration == TimeSpan.Zero && animation.Steps.Count == 1);
+		(animation.Problems.Single() is { Code: AnimationProblemCode.LimitExceeded, Path: "tracks" }).Should().BeTrue();
+		animation.Tracks.Should().BeEmpty();
+		animation.Duration.Should().Be(TimeSpan.Zero);
+		animation.Steps.Should().HaveCount(1);
 	}
 
 	[Test]
@@ -534,7 +564,8 @@ public class AnimationProblemTests
 			"tracks:\n  - target: API\n    opacity: [{ at: 0s, value: 1 }, { at: 1s, value: 0 }]\nmarks:\n  - { at: 1s }",
 			Flowchart,
 			mermaid);
-		Verify(() => animation.Problems.Single().Code == AnimationProblemCode.LimitExceeded && animation.Tracks.Count == 0);
+		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.LimitExceeded);
+		animation.Tracks.Should().BeEmpty();
 	}
 
 	[Test]
@@ -542,7 +573,8 @@ public class AnimationProblemTests
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationDuration = TimeSpan.FromSeconds(10) } });
 		var animation = Animate("tracks:\n  - target: API\n    opacity: [{ at: 0s, value: 1 }, { at: 11s, value: 0 }]", Flowchart, mermaid);
-		Verify(() => animation.Problems.Single().Code == AnimationProblemCode.LimitExceeded && animation.Tracks.Count == 0);
+		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.LimitExceeded);
+		animation.Tracks.Should().BeEmpty();
 	}
 
 	[Test]
@@ -551,7 +583,7 @@ public class AnimationProblemTests
 		var animation = Animate(
 			"tracks:\n  - id: a\n    target: X\n    opacity: [{ at: b.end, value: 1 }]\n  - id: b\n    target: Y\n    opacity: [{ at: a.end, value: 1 }]",
 			Flowchart);
-		Verify(() => animation.Problems.Select(p => p.Line).SequenceEqual(animation.Problems.Select(p => p.Line).Order()));
+		animation.Problems.Select(p => p.Line).Should().Equal(animation.Problems.Select(p => p.Line).Order());
 	}
 
 	[Test]
@@ -559,14 +591,14 @@ public class AnimationProblemTests
 	{
 		var problem = new AnimationProblem(AnimationProblemCode.UnknownTarget, DiagnosticSeverity.Error, "unknown target 'e7'", 4, 15, 2, "tracks[0].target", "e2");
 		var diagnostic = problem.ToDiagnostic();
-		Verify(() => diagnostic.Code == "STM-A001");
-		Verify(() => diagnostic.ToString() == "4:15: error STM-A001: unknown target 'e7' (did you mean 'e2'?)");
+		diagnostic.Code.Should().Be("STM-A001");
+		diagnostic.ToString().Should().Be("4:15: error STM-A001: unknown target 'e7' (did you mean 'e2'?)");
 	}
 
 	[Test]
 	public void EachCodeHasItsName()
 	{
 		var names = Enum.GetValues<AnimationProblemCode>().Select(code => new AnimationProblem(code, DiagnosticSeverity.Error, "", 0, 0, 0, null, null).CodeName);
-		Verify(() => names.SequenceEqual(new[] { "STM-A001", "STM-A002", "STM-A003", "STM-A004", "STM-A005", "STM-A006", "STM-A007", "STM-A008" }));
+		names.Should().Equal(new[] { "STM-A001", "STM-A002", "STM-A003", "STM-A004", "STM-A005", "STM-A006", "STM-A007", "STM-A008" });
 	}
 }

@@ -48,7 +48,7 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("b", "c"), Edge("c", "a"));
 
-		Verify(() => Reversed(graph) == "c-a");
+		Reversed(graph).Should().Be("c-a");
 	}
 
 	[Test]
@@ -57,7 +57,7 @@ public class LayeredLayeringTests
 		// From b in model order the search would reverse c-b. Starting from the source a it reaches c first.
 		var graph = Build("b c a", Edge("b", "c"), Edge("c", "b"), Edge("a", "c"));
 
-		Verify(() => Reversed(graph) == "b-c");
+		Reversed(graph).Should().Be("b-c");
 	}
 
 	[Test]
@@ -65,7 +65,7 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("b a", Edge("a", "b"), Edge("b", "a"));
 
-		Verify(() => Reversed(graph) == "a-b");
+		Reversed(graph).Should().Be("a-b");
 	}
 
 	[Test]
@@ -73,7 +73,7 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("a b c", Edge("a", "c"), Edge("a", "b"), Edge("c", "b"), Edge("b", "c"));
 
-		Verify(() => Reversed(graph) == "b-c");
+		Reversed(graph).Should().Be("b-c");
 	}
 
 	[Test]
@@ -81,7 +81,7 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("a", "c"), Edge("b", "c"), Edge("c", "c"));
 
-		Verify(() => Reversed(graph) == "");
+		Reversed(graph).Should().Be("");
 	}
 
 	/// <summary>flowchart/e2e-flowchart-visual-check-should-keep-the-true-entry-on-top-when-a-back-edge-feeds-it-79.</summary>
@@ -98,8 +98,8 @@ public class LayeredLayeringTests
 			Edge("end_decision", "format_json", 23),
 			Edge("end_decision", "stockholm", 20));
 
-		Verify(() => Reversed(graph) == "end_decision-stockholm");
-		Verify(() => Layers(graph) == "0: stockholm | 1: new_york | 2: san_francisco | 3: decide | 4: end_decision | 6: format_json");
+		Reversed(graph).Should().Be("end_decision-stockholm");
+		Layers(graph).Should().Be("0: stockholm | 1: new_york | 2: san_francisco | 3: decide | 4: end_decision | 6: format_json");
 	}
 
 	[Test]
@@ -108,9 +108,9 @@ public class LayeredLayeringTests
 		var subgraph = new LayeredNode("S", 0, 0, [new LayeredNode("T", 0, 0, [Leaf("y")], Subgraph), Leaf("x")], Subgraph);
 		var graph = Build([Leaf("a"), subgraph], Edge("a", "S"), Edge("y", "a"));
 
-		Verify(() => graph.Nodes[graph.Edges[0].Head].Id == "x");
-		Verify(() => graph.Nodes[graph.Edges[1].Tail].Id == "y");
-		Verify(() => Reversed(graph) == "");
+		graph.Nodes[graph.Edges[0].Head].Id.Should().Be("x");
+		graph.Nodes[graph.Edges[1].Tail].Id.Should().Be("y");
+		Reversed(graph).Should().Be("");
 	}
 
 	[Test]
@@ -121,7 +121,7 @@ public class LayeredLayeringTests
 			ids.Select(id => Leaf(id)),
 			[.. ids.Skip(1).Select((id, i) => Edge(ids[i], id)), Edge(ids[^1], ids[0])]);
 
-		Verify(() => Reversed(graph) == ids[^1] + "-" + ids[0]);
+		Reversed(graph).Should().Be(ids[^1] + "-" + ids[0]);
 	}
 
 	[Test]
@@ -129,16 +129,16 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("a b c d", Edge("a", "b"), Edge("b", "c"), Edge("a", "d"), Edge("d", "c"));
 
-		Verify(() => Layers(graph) == "0: a | 1: b d | 2: c");
+		Layers(graph).Should().Be("0: a | 1: b d | 2: c");
 	}
 
 	/// <summary>The probe file <c>label-layer.txt</c>: a sized centre label adds a layer, an empty one or an end label does not.</summary>
 	[Test]
 	public void ASizedCentreLabelTakesALayer()
 	{
-		Verify(() => Layers(Build("a b", Edge("a", "b", 30))) == "0: a | 2: b");
-		Verify(() => Layers(Build("a b", Edge("a", "b"))) == "0: a | 1: b");
-		Verify(() => Layers(Build("a b", Edge("a", "b", 30, LabelPlacement.Head))) == "0: a | 1: b");
+		Layers(Build("a b", Edge("a", "b", 30))).Should().Be("0: a | 2: b");
+		Layers(Build("a b", Edge("a", "b"))).Should().Be("0: a | 1: b");
+		Layers(Build("a b", Edge("a", "b", 30, LabelPlacement.Head))).Should().Be("0: a | 1: b");
 	}
 
 	[Test]
@@ -146,7 +146,7 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("b", "c"), Edge("c", "a"));
 
-		Verify(() => Layers(graph) == "0: a | 1: b | 2: c");
+		Layers(graph).Should().Be("0: a | 1: b | 2: c");
 	}
 
 	[Test]
@@ -155,7 +155,7 @@ public class LayeredLayeringTests
 		// Longest path puts b in layer 0. Network simplex pulls it next to c, which shortens b-c from 2 to 1.
 		var graph = Build("a x c b", Edge("a", "x"), Edge("x", "c"), Edge("b", "c"));
 
-		Verify(() => Layers(graph) == "0: a | 1: x b | 2: c");
+		Layers(graph).Should().Be("0: a | 1: x b | 2: c");
 	}
 
 	/// <summary>state/mermaider-spec-state-order-workflow, where Cancelled moves from the layer of Refunded to that of Shipped's label.</summary>
@@ -175,7 +175,7 @@ public class LayeredLayeringTests
 			Edge("Returned", "Refunded", 50),
 			Edge("Refunded", "root_end"));
 
-		Verify(() => Layers(graph) == "0: root_start | 1: Pending | 3: Confirmed | 4: Cancelled | 5: Shipped | 7: Returned | 8: Delivered | 9: Refunded | 10: root_end");
+		Layers(graph).Should().Be("0: root_start | 1: Pending | 3: Confirmed | 4: Cancelled | 5: Shipped | 7: Returned | 8: Delivered | 9: Refunded | 10: root_end");
 	}
 
 	[Test]
@@ -183,7 +183,7 @@ public class LayeredLayeringTests
 	{
 		var graph = Build("a b c d e", Edge("a", "b"), Edge("c", "d"), Edge("d", "e"));
 
-		Verify(() => Layers(graph) == "0: a c | 1: b d | 2: e");
+		Layers(graph).Should().Be("0: a c | 1: b d | 2: e");
 	}
 
 	[Test]
@@ -193,7 +193,7 @@ public class LayeredLayeringTests
 
 		var thrown = Throws<LayeredException>(() => Layering.Run(graph));
 
-		Verify(() => thrown.Message.Contains("form a cycle", StringComparison.Ordinal));
+		thrown.Message.Should().Contain("form a cycle");
 	}
 
 	/// <summary>
@@ -233,9 +233,9 @@ public class LayeredLayeringTests
 			deadline *= 2;
 		}
 
-		Verify(() => graph.Edges.Where(e => e.Tail != e.Head).All(e => graph.Nodes[e.To].Layer - graph.Nodes[e.From].Layer >= Layering.MinimumLength(e)));
-		Verify(() => graph.Edges.Any(e => e.Reversed));
-		Verify(() => graph.Layers.Sum(l => l.Count) == flowchart.Nodes.Count + graph.Dummies.Count);
-		Verify(fastest < deadline, $"{fastest}");
+		graph.Edges.Where(e => e.Tail != e.Head).All(e => graph.Nodes[e.To].Layer - graph.Nodes[e.From].Layer >= Layering.MinimumLength(e)).Should().BeTrue();
+		graph.Edges.Any(e => e.Reversed).Should().BeTrue();
+		graph.Layers.Sum(l => l.Count).Should().Be(flowchart.Nodes.Count + graph.Dummies.Count);
+		(fastest < deadline).Should().BeTrue($"{fastest}");
 	}
 }

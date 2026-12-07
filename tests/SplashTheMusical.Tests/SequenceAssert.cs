@@ -1,6 +1,6 @@
 namespace SplashTheMusical.Tests;
 
-/// <summary>Compares sequences with a <see cref="VerificationGlue.VerifySyntax.Verify(bool, string?)"/> that lists both sides, which a list's own text does not.</summary>
+/// <summary>Compares sequences, and lists both sides one item per line in the failure.</summary>
 internal static class SequenceAssert
 {
 	public static void Equal<T>(IEnumerable<T> actual, params T[] expected) => Equal(actual, (IEnumerable<T>)expected);
@@ -9,8 +9,6 @@ internal static class SequenceAssert
 	{
 		var expectedItems = expected.ToArray();
 		var actualItems = actual.ToArray();
-		Verify(
-			actualItems.SequenceEqual(expectedItems),
-			$"expected:\n{string.Join('\n', expectedItems)}\nactual:\n{string.Join('\n', actualItems)}");
+		actualItems.Should().Equal(expectedItems, $"expected:\n{string.Join('\n', expectedItems)}\nactual:\n{string.Join('\n', actualItems)}");
 	}
 }

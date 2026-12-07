@@ -40,8 +40,8 @@ public class ShapeTests
 			.Select(fields => fields[1] + " (" + fields[5] + ")")
 			.ToList();
 
-		Verify(() => ShapeLines("shape").Count() >= 53);
-		Verify(!missing.Any(), $"{string.Join("\n", missing)}");
+		ShapeLines("shape").Count().Should().BeGreaterThanOrEqualTo(53);
+		missing.Should().BeEmpty($"{string.Join("\n", missing)}");
 	}
 
 	[Test]
@@ -53,9 +53,9 @@ public class ShapeTests
 			.Select(fields => $"{fields[1]}: {NodeShapes.Handler(fields[1]) ?? "none"}, the table's {fields[2]}")
 			.ToList();
 
-		Verify(() => keys.Count > 0);
-		Verify(!wrong.Any(), $"{string.Join("\n", wrong)}");
-		Verify(() => NodeShapes.Handler("rect-ish") is null);
+		keys.Count.Should().BeGreaterThan(0);
+		wrong.Should().BeEmpty($"{string.Join("\n", wrong)}");
+		NodeShapes.Handler("rect-ish").Should().BeNull();
 	}
 
 	/// <summary>
@@ -142,9 +142,9 @@ public class ShapeTests
 		}
 
 		var notCompared = ShapeLines("shape").Select(fields => fields[5]).Where(handler => !checkedShapes.Contains(handler)).ToList();
-		Verify(() => compared >= MinimumSample);
-		Verify(!misses.Any(), $"{string.Join("\n", misses)}");
-		Verify(!notCompared.Any(), $"{string.Join(", ", notCompared)}");
+		compared.Should().BeGreaterThanOrEqualTo(MinimumSample);
+		misses.Should().BeEmpty($"{string.Join("\n", misses)}");
+		notCompared.Should().BeEmpty($"{string.Join(", ", notCompared)}");
 	}
 
 	/// <summary>The lines of a kind in <c>corpus/shapes.txt</c>, split at tabs.</summary>

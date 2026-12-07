@@ -74,8 +74,8 @@ public class ElkDrawingTests
 		Write(outcomes, type, "recorded");
 		var failed = outcomes.Where(o => o.Error is not null).Select(o => o.Case + ": " + o.Error).ToList();
 		var least = Counts[type];
-		Verify(() => outcomes.Count >= least);
-		Verify(!failed.Any(), $"{string.Join('\n', failed)}");
+		outcomes.Count.Should().BeGreaterThanOrEqualTo(least);
+		failed.Should().BeEmpty($"{string.Join('\n', failed)}");
 	}
 
 	[Test]
@@ -91,7 +91,7 @@ public class ElkDrawingTests
 		var outcomes = Outcomes(type, engine: false);
 		var share = (double)outcomes.Count(o => o.PassesL3) / outcomes.Count;
 		var floor = L3Floors[type];
-		Verify(share >= floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
+		share.Should().BeGreaterThanOrEqualTo(floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
 	}
 
 	[Test]
@@ -108,8 +108,8 @@ public class ElkDrawingTests
 		Write(outcomes, type, "engine");
 		var failed = outcomes.Where(o => o.Error is not null).Select(o => o.Case + ": " + o.Error).ToList();
 		var least = Counts[type];
-		Verify(() => outcomes.Count >= least);
-		Verify(!failed.Any(), $"{string.Join('\n', failed)}");
+		outcomes.Count.Should().BeGreaterThanOrEqualTo(least);
+		failed.Should().BeEmpty($"{string.Join('\n', failed)}");
 	}
 
 	[Test]
@@ -125,7 +125,7 @@ public class ElkDrawingTests
 		var outcomes = Outcomes(type, engine: true);
 		var share = (double)outcomes.Count(o => o.PassesL3) / outcomes.Count;
 		var floor = EngineL3Floors[type];
-		Verify(share >= floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
+		share.Should().BeGreaterThanOrEqualTo(floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
 	}
 
 	/// <param name="drawing"><c>recorded</c> or <c>engine</c>, the subfolder of the SVGs and the suffix of the report.</param>

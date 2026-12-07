@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Kanban;
 
@@ -25,7 +24,7 @@ public class KanbanGeneratorTests
 		var expected = Enum.GetValues<KanbanNodeShape>().Select(s => $"shape {s}")
 			.Concat(["id", "text", "id and text", "card", "last below the first", "repeated id", "empty block"])
 			.Concat(["label", "icon", "assigned", "ticket", "priority", "::icon", ":::", "plain text", "quoted text", "line break"]);
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Visit(KanbanDocument document, string written, HashSet<string> seen)

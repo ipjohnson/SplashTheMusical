@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Quadrant;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -34,15 +33,15 @@ public class QuadrantParserTests
 		var y = (QuadrantAxis)document.Statements[1];
 		(y.Axis, y.Start, y.Arrow, y.End).Should().Be((QuadrantAxisKind.Y, "Engagement", true, (string?)null));
 		document.Statements.Skip(2).Take(2).Cast<QuadrantLabel>().Select(l => (l.Quadrant, l.Text))
-			.Should().Equal((1, "We should expand"), (4, "May be: improved"));
+			.Should().Equal([(1, "We should expand"), (4, "May be: improved")]);
 		var a = (QuadrantPoint)document.Statements[4];
 		(a.Text, a.ClassName, a.X, a.Y, a.Styles.Count).Should().Be(("Campaign A", (string?)null, "0.3", "0.6", 0));
 		var b = (QuadrantPoint)document.Statements[5];
 		(b.Text, b.ClassName, b.X, b.Y).Should().Be(("Campaign B", "class1", "0.45", "0.23"));
-		b.Styles.Should().Equal("radius: 10", "color : #ff0000");
+		b.Styles.Should().Equal(["radius: 10", "color : #ff0000"]);
 		var classDef = (QuadrantClassDef)document.Statements[6];
 		classDef.Name.Should().Be("class1");
-		classDef.Styles.Should().Equal("stroke-color: #310085", "stroke-width: 10px");
+		classDef.Styles.Should().Equal(["stroke-color: #310085", "stroke-width: 10px"]);
 	}
 
 	[Test]
@@ -145,8 +144,8 @@ public class QuadrantParserTests
 			"""));
 
 		(db.XAxisLeft, db.XAxisRight, db.YAxisBottom, db.YAxisTop).Should().Be(("c", "b", "d ⟶", ""));
-		db.Quadrants.Should().Equal("", "two", "", "");
-		db.Points.Select(p => (p.Text, p.ClassName, p.X, p.Y)).Should().Equal(("Q", "k", "1", "0"), ("P", "", "0.1", "0.2"));
+		db.Quadrants.Should().Equal(["", "two", "", ""]);
+		db.Points.Select(p => (p.Text, p.ClassName, p.X, p.Y)).Should().Equal([("Q", "k", "1", "0"), ("P", "", "0.1", "0.2")]);
 		db.Points[1].Styles.Radius.Should().Be(7);
 		db.Classes["k"].Should().Be(new QuadrantStyles(StrokeWidth: "2px"));
 	}

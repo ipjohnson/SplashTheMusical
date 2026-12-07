@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.ZenUml;
 
@@ -145,7 +144,8 @@ public class ZenUmlGeneratorTests
 			}
 		});
 
-		seen.Should().Contain([
+		string[] expected =
+		[
 			"title", "starter", "starter without name", "group", "group without braces", "participant", "type", "stereotype",
 			"emoji", "width", "label", "color", "quoted name", "comment", nameof(ZenUmlMessage), nameof(ZenUmlAsyncMessage),
 			nameof(ZenUmlReturnMessage), nameof(ZenUmlReturn), nameof(ZenUmlCreation), nameof(ZenUmlDivider), nameof(ZenUmlRef),
@@ -153,6 +153,7 @@ public class ZenUmlGeneratorTests
 			"message with sender", "assignment", "typed assignment", "message block", "reply", "async to receiver",
 			"async without colon", "async", "new alone", "new without parameters", "new with parameters", "if", "else if",
 			"else", "try", "catch", "finally", .. Enum.GetNames<ZenUmlFragmentKind>(),
-		]);
+		];
+		expected.Except(seen).Should().BeEmpty();
 	}
 }

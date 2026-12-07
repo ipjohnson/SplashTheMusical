@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Agentflow;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -21,7 +20,7 @@ public class AgentflowParserTests
 	[Arguments("agentflow-beta\n  a e1@--> b\n  e1@{ instruction: \"x\" }\n")]
 	[Arguments("agentflow-beta\n  a((A)) --> b(-B-)\n")]
 	public void AcceptsWhatMermaidJsAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("agentflow-beta\n  a -->|x|  b\n")]
@@ -39,14 +38,14 @@ public class AgentflowParserTests
 	[Arguments("agentflow-beta\n  input --> call\n")]
 	[Arguments("agentflow-beta\n  subgraph s\n  end\n")]
 	public void RefusesWhatMermaidJsRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void RefusesAnEdgeToAnIdWithoutANodeWhenItDraws()
 	{
-		Verify(Mermaid.Default.TryParse("agentflow-beta\n  connectors[\"group\"]\n  connectors --> b\n", out var document, out _));
+		Mermaid.Default.TryParse("agentflow-beta\n  connectors[\"group\"]\n  connectors --> b\n", out var document, out _).Should().BeTrue();
 
-		var render = () => Mermaid.Default.RenderSvg(document!);
+		Action render = () => Mermaid.Default.RenderSvg(document!);
 
 		render.Should().Throw<MermaidParseException>().WithMessage("*Referenced shape does not exist: connectors*");
 	}
@@ -59,18 +58,18 @@ public class AgentflowParserTests
 
 		document.Direction.Should().Be("LR");
 		document.Nodes.Select(n => (n.Id, n.Label, n.LabelType, n.Shape, n.IsConnector)).Should().Equal(
-			("db", "Store", AgentflowLabelType.Text, null, true),
+			[("db", "Store", AgentflowLabelType.Text, null, true),
 			("a", "Gather", AgentflowLabelType.String, "lean-right", false),
-			("b", "Clean?", AgentflowLabelType.Text, "diamond", false));
+			("b", "Clean?", AgentflowLabelType.Text, "diamond", false)]);
 		document.Nodes[1].Metadata!["shape"]!.String.Should().Be("input");
 		document.Flows.Should().ContainSingle();
-		document.Flows[0].Nodes.Should().Equal("b", "a");
+		document.Flows[0].Nodes.Should().Equal(["b", "a"]);
 		document.Flows[0].Direction.Should().Be("TD");
 		document.Edges.Select(e => (e.Id, e.Kind, e.Length, e.Label)).Should().Equal(
-			("L_a_b_0", AgentflowEdgeKind.Sequence, 1, ""),
+			[("L_a_b_0", AgentflowEdgeKind.Sequence, 1, ""),
 			("L_b_a_0", AgentflowEdgeKind.Failure, 1, "no"),
-			("L_a_db_0", AgentflowEdgeKind.Reference, 2, ""));
-		document.Edges[0].Styles.Should().Equal("stroke:red", "fill:none");
+			("L_a_db_0", AgentflowEdgeKind.Reference, 2, "")]);
+		document.Edges[0].Styles.Should().Equal(["stroke:red", "fill:none"]);
 	}
 
 	[Test]
@@ -78,8 +77,8 @@ public class AgentflowParserTests
 	{
 		var document = Parse("agentflow-beta\n  flow f\n    a --> b\n  end\n  global\n    b\n  end\n");
 
-		document.Flows[0].Nodes.Should().Equal("a");
-		document.GlobalNodes.Should().Equal("b");
+		document.Flows[0].Nodes.Should().Equal(["a"]);
+		document.GlobalNodes.Should().Equal(["b"]);
 	}
 
 	[Test]
@@ -105,12 +104,12 @@ public class AgentflowParserTests
 	{
 		var document = Parse("agentflow-beta\n  a[\"A\"]\n  b\n  connector a\n");
 
-		document.Nodes.Select(n => (n.Id, n.Label, n.IsConnector)).Should().Equal(("a", "a", true), ("b", "b", false));
+		document.Nodes.Select(n => (n.Id, n.Label, n.IsConnector)).Should().Equal([("a", "a", true), ("b", "b", false)]);
 	}
 
 	private static AgentflowDocument Parse(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out var diagnostics), $"{string.Join('\n', diagnostics.Select(d => d.Message))}");
+		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeTrue($"{string.Join('\n', diagnostics.Select(d => d.Message))}");
 		return (AgentflowDocument)document!;
 	}
 }

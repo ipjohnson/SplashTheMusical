@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Upstream;
 
 namespace SplashTheMusical.Tests.Upstream;
@@ -15,7 +14,10 @@ public class GrammarHeaderTests
 		{
 			var paths = GrammarHeaders.Read(File.ReadAllText(source));
 			paths.Should().NotBeEmpty($"{source} starts with a \"{GrammarHeaders.Prefix}<path>\" line per upstream file it implements");
-			paths.Should().AllSatisfy(p => p.Should().StartWith("packages/", "the path is relative to the root of mermaid-js/mermaid"));
+			foreach (var p in paths)
+			{
+				p.Should().StartWith("packages/", "the path is relative to the root of mermaid-js/mermaid");
+			}
 		}
 	}
 
@@ -24,14 +26,12 @@ public class GrammarHeaderTests
 		GrammarHeaders
 			.Read("// Upstream grammar: a.jison\n// Upstream grammar:  b.langium \nusing System;\n// Upstream grammar: c.jison\n")
 			.Should()
-			.Equal("a.jison", "b.langium");
+			.Equal(["a.jison", "b.langium"]);
 
 	[Test]
 	public void TheMapNamesTheParserOfEachGrammar() =>
 		GrammarHeaders
-			.Map(UpstreamFixture.Repository())
+			.Map(UpstreamFixture.Repository())["packages/parser/src/language/info/info.langium"]
 			.Should()
-			.ContainKey("packages/parser/src/language/info/info.langium")
-			.WhoseValue.Should()
-			.Equal("src/SplashTheMusical/Diagrams/Info/InfoParser.cs");
+			.Equal(["src/SplashTheMusical/Diagrams/Info/InfoParser.cs"]);
 }

@@ -50,8 +50,8 @@ public class TextMeasurementTests
 			.Select(pair => string.Create(CultureInfo.InvariantCulture, $"{pair.label.Case}: \"{pair.label.Text}\" is {pair.measured:0.###}, the oracle's {pair.label.Width}"))
 			.ToList();
 
-		Verify(() => sample.Count >= MinimumSample);
-		Verify(!misses.Any(), $"{string.Join("\n", misses)}");
+		sample.Count.Should().BeGreaterThanOrEqualTo(MinimumSample);
+		misses.Should().BeEmpty($"{string.Join("\n", misses)}");
 	}
 
 	/// <summary>A host's measurer built from the files the default tables are generated from measures what the default measures.</summary>
@@ -80,8 +80,8 @@ public class TextMeasurementTests
 			}
 		}
 
-		Verify(() => sample.Count >= MinimumSample);
-		Verify(!misses.Any(), $"{string.Join("\n", misses)}");
+		sample.Count.Should().BeGreaterThanOrEqualTo(MinimumSample);
+		misses.Should().BeEmpty($"{string.Join("\n", misses)}");
 	}
 
 	/// <summary>The message texts whose box the facts name without doubt: the only message between its two actors.</summary>

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Block;
 
@@ -27,7 +26,7 @@ public class BlockGeneratorTests
 			.Concat(Enum.GetValues<BlockArrowHead>().Select(h => $"end {h}"))
 			.Concat(["BlockNode", "BlockEdge", "BlockComposite", "BlockColumns", "BlockSpace", "BlockClassDefinition", "BlockClassAssignment", "BlockStyle"])
 			.Concat(["header none", "header BlockNode", "header BlockEdge", "chain", "labelled link", "nested composite", "columns auto"]);
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Visit(List<BlockStatement> statements, HashSet<string> seen, int depth = 0)

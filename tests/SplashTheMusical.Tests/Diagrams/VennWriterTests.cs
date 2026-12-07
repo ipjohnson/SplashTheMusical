@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Venn;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -34,7 +33,7 @@ public class VennWriterTests
 			    style A, B color:rgb(1, 2, 3)
 
 			""".Replace("\r", "", StringComparison.Ordinal));
-		((VennDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document))).Should().BeEquivalentTo(document, o => o.WithStrictOrdering());
+		VerifyEquivalent((VennDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document)), document);
 	}
 
 	[Test]
@@ -93,7 +92,7 @@ public class VennWriterTests
 
 		written.Should().StartWith("venn-beta\n    set A[\" \"]:-0\n    set B:15000000000000000000000000\n    set C:-0.00000025\n    set D:1000");
 		var parsed = (VennDocument)Mermaid.Default.Parse(written);
-		parsed.Subsets.Select(s => (s.Label, s.Size)).Should().Equal(("", -0.0), (null, 1.5e25), (null, -2.5e-7), (null, double.PositiveInfinity));
+		parsed.Subsets.Select(s => (s.Label, s.Size)).Should().Equal([("", -0.0), (null, 1.5e25), (null, -2.5e-7), (null, double.PositiveInfinity)]);
 		double.IsNegative(parsed.Subsets[0].Size!.Value).Should().BeTrue();
 	}
 
@@ -122,7 +121,7 @@ public class VennWriterTests
 
 		foreach (var document in documents)
 		{
-			var write = () => Mermaid.Default.Write(document);
+			Action write = () => Mermaid.Default.Write(document);
 			write.Should().Throw<ArgumentException>();
 		}
 	}

@@ -71,12 +71,13 @@ public class ZenUmlRenderTests
 			"class=\"stereotype-label\"", "class=\"participant-icon\"", "class=\"fragment-separator\"",
 		})
 		{
-			Verify(svg.Contains(part, StringComparison.Ordinal), $"{part}");
+			svg.Should().Contain(part, $"{part}");
 		}
 
-		Verify(() => svg.Contains(">The Store<", StringComparison.Ordinal) && svg.Contains(">«Repo»<", StringComparison.Ordinal));
-		Verify(() => svg.Contains(">Phase two<", StringComparison.Ordinal));
-		Verify(() => svg.Contains("fill:#ffeecc", StringComparison.Ordinal), $"the participant's colour is a rule of its class");
+		svg.Should().Contain(">The Store<");
+		svg.Should().Contain(">«Repo»<");
+		svg.Should().Contain(">Phase two<");
+		svg.Should().Contain("fill:#ffeecc", $"the participant's colour is a rule of its class");
 	}
 
 	[Test]
@@ -91,11 +92,18 @@ public class ZenUmlRenderTests
 			""");
 
 		// Liberation Sans: the message's width of 176 plus the arrow head and occurrence widths sets John's gap.
-		Verify(() => layout.Participants.Count == 2 && layout.Participants[0].X == 50 && layout.Participants[1].X == 251);
-		Verify(() => layout.Participants[0].Y == 28 && layout.Participants[0].Width == 80);
-		Verify(() => layout.Messages.Count == 3 && layout.Messages[0].Y == 87.5 && layout.Messages[1].Y == 119.5 && layout.Messages[2].Y == 151.5);
-		Verify(() => layout.ViewBox == new SvgViewBox(0, 0, 323, 243) && layout.Height is null);
-		Verify(() => layout.Boxes[0] == new ZenUmlBox("title", "Demo", new ZenUmlRect(5, 8.25, 44.453125, 17)));
+		layout.Participants.Should().HaveCount(2);
+		layout.Participants[0].X.Should().Be(50);
+		layout.Participants[1].X.Should().Be(251);
+		layout.Participants[0].Y.Should().Be(28);
+		layout.Participants[0].Width.Should().Be(80);
+		layout.Messages.Should().HaveCount(3);
+		layout.Messages[0].Y.Should().Be(87.5);
+		layout.Messages[1].Y.Should().Be(119.5);
+		layout.Messages[2].Y.Should().Be(151.5);
+		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 323, 243));
+		layout.Height.Should().NotHaveValue();
+		layout.Boxes[0].Should().Be(new ZenUmlBox("title", "Demo", new ZenUmlRect(5, 8.25, 44.453125, 17)));
 	}
 
 	[Test]
@@ -103,10 +111,13 @@ public class ZenUmlRenderTests
 	{
 		var layout = Layout("zenuml\n");
 
-		Verify(() => layout.Participants.Count == 1 && layout.Participants[0].IsStarter && layout.Participants[0].Width == 80);
-		Verify(() => layout.Messages.Count == 0 && layout.Fragments.Count == 0);
+		layout.Participants.Should().HaveCount(1);
+		layout.Participants[0].IsStarter.Should().BeTrue();
+		layout.Participants[0].Width.Should().Be(80);
+		layout.Messages.Should().BeEmpty();
+		layout.Fragments.Should().BeEmpty();
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("zenuml\n"));
-		Verify(() => svg.Contains("class=\"participant participant-starter\"", StringComparison.Ordinal));
+		svg.Should().Contain("class=\"participant participant-starter\"");
 	}
 
 	[Test]
@@ -114,7 +125,7 @@ public class ZenUmlRenderTests
 	{
 		var layout = Layout("%%{init: {\"sequence\": {\"useMaxWidth\": false}}}%%\nzenuml\nA->B: hi\n");
 
-		Verify(() => layout.Height == layout.ViewBox!.Value.Height);
+		layout.Height.Should().Be(layout.ViewBox!.Value.Height);
 	}
 
 	[Test]
@@ -122,8 +133,10 @@ public class ZenUmlRenderTests
 	{
 		var layout = Layout("zenuml\nnew A1\nnew A2(with, parameters)\n");
 
-		Verify(() => layout.Creations.Count == 2 && layout.Participants[1].Y == 72 && layout.Participants[2].Y == 150);
-		Verify(() => layout.Creations[1].Message.Label == "«with,parameters»");
+		layout.Creations.Should().HaveCount(2);
+		layout.Participants[1].Y.Should().Be(72);
+		layout.Participants[2].Y.Should().Be(150);
+		layout.Creations[1].Message.Label.Should().Be("«with,parameters»");
 	}
 
 	[Test]
@@ -132,8 +145,10 @@ public class ZenUmlRenderTests
 		var flat = Layout("zenuml\nA->B: x\nif(c) { A->B: y }\n");
 		var nested = Layout("zenuml\nA->B: x\nif(c) { while(d) { A->B: y } }\n");
 
-		Verify(() => flat.ContentX == 21 && nested.ContentX == 31);
-		Verify(() => nested.Fragments.Count == 2 && nested.Fragments[1].X == nested.Fragments[0].X + 10);
+		flat.ContentX.Should().Be(21);
+		nested.ContentX.Should().Be(31);
+		nested.Fragments.Should().HaveCount(2);
+		nested.Fragments[1].X.Should().Be(nested.Fragments[0].X + 10);
 	}
 
 	[Test]
@@ -147,7 +162,9 @@ public class ZenUmlRenderTests
 
 		var positions = ZenUmlLayoutStep.FindOptimal(matrix, 3);
 
-		Verify(() => positions[0] == 0 && positions[1] == 150 && positions[2] == 300);
+		positions[0].Should().Be(0);
+		positions[1].Should().Be(150);
+		positions[2].Should().Be(300);
 	}
 
 	[Test]
@@ -160,12 +177,13 @@ public class ZenUmlRenderTests
 
 		var positions = ZenUmlLayoutStep.FindOptimal(matrix, 3);
 
-		Verify(() => positions[1] == 250 && positions[2] == 350);
+		positions[1].Should().Be(250);
+		positions[2].Should().Be(350);
 	}
 
 	private static ZenUmlLayout Layout(string source)
 	{
-		Verify(Mermaid.Default.TryParse(source, out var document, out _));
+		Mermaid.Default.TryParse(source, out var document, out _).Should().BeTrue();
 		var config = SplashTheMusical.Config.MermaidConfig.Resolve(null, document!, "zenuml");
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 		return new ZenUmlModule().Layout((ZenUmlDocument)document!, context);

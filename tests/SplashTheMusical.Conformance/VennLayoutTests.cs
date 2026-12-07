@@ -18,7 +18,7 @@ public class VennLayoutTests
 
 	[Test]
 	public void TheFileIsFromThePinnedMermaid() =>
-		Verify(() => Lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
+		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
 	[Test]
 	public void EveryAcceptedVennCaseHasALayout()
@@ -31,7 +31,7 @@ public class VennLayoutTests
 			.ToArray();
 		var recorded = Cases.Select(c => c.Name).Where(name => !name.StartsWith("extra-", StringComparison.Ordinal)).ToArray();
 		LineAssert.Equal(accepted, recorded);
-		Verify(() => accepted.Length > 0);
+		accepted.Length.Should().BeGreaterThan(0);
 	}
 
 	[Test]
@@ -58,7 +58,7 @@ public class VennLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(20))}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	[Test]
@@ -91,14 +91,14 @@ public class VennLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems.Take(20))}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	[Test]
 	public void TheFileCoversFourSetsAndMore()
 	{
 		var most = Cases.Max(c => c.Areas.Count(a => a.Sets.Count == 1));
-		Verify(() => most >= 6);
+		most.Should().BeGreaterThanOrEqualTo(6);
 	}
 
 	private static void CompareCircles(

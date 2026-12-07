@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.C4;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -18,9 +17,9 @@ public class C4DbTests
 			""");
 
 		db.Shapes.Select(s => (s.StringOf("alias"), s.TextOf("typeC4Shape"), s.TextOf("label"), s.TextOf("techn"), s.TextOf("descr"))).Should().Equal(
-			("a", "person", "A again", null, "first"),
+			[("a", "person", "A again", null, "first"),
 			("c", "container", "C", "Java", "runs"),
-			("s", "system", "S", "Go", null));
+			("s", "system", "S", "Go", null)]);
 		db.Shapes[2].StringOf("tags").Should().Be("v1");
 	}
 
@@ -44,13 +43,13 @@ public class C4DbTests
 			""");
 
 		db.Boundaries.Select(b => (b.StringOf("alias"), b.TextOf("label"), b.TextOf("type"), b.StringOf("parentBoundary"))).Should().Equal(
-			("global", "global", "global", ""),
+			[("global", "global", "global", ""),
 			("e", "ENTERPRISE", "system", "global"),
 			("s", "S", "SYSTEM", "e"),
 			("c", "C", "CONTAINER", "e"),
-			("n", "N", "Ubuntu", "global"));
+			("n", "N", "Ubuntu", "global")]);
 		db.Boundaries[4].StringOf("nodeType").Should().Be("node");
-		db.Shapes.Select(s => s.StringOf("parentBoundary")).Should().Equal("s", "c", "n", "global");
+		db.Shapes.Select(s => s.StringOf("parentBoundary")).Should().Equal(["s", "c", "n", "global"]);
 	}
 
 	[Test]
@@ -68,8 +67,8 @@ public class C4DbTests
 			""");
 
 		db.Rels.Select(r => (r.StringOf("type"), r.StringOf("from"), r.StringOf("to"), r.TextOf("label"), r.TextOf("techn"))).Should().Equal(
-			("birel", "a", "b", "second", "HTTP"),
-			("rel", "b", "a", "back", ""));
+			[("birel", "a", "b", "second", "HTTP"),
+			("rel", "b", "a", "back", "")]);
 		var rel = db.Rels[0];
 		(rel.StringOf("textColor"), rel.StringOf("lineColor"), rel.StringOf("offsetX"), rel.StringOf("offsetY")).Should().Be(("blue", "red", "16", "7"));
 	}

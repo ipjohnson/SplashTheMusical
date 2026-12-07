@@ -32,8 +32,8 @@ public class SankeyCorpusTests
 			Compare(name, oracle.Boxes.Select(Box.Parse).ToList(), Boxes(graph, names), problems);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases > 0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().BeGreaterThan(0);
 	}
 
 	[Test]
@@ -41,9 +41,9 @@ public class SankeyCorpusTests
 	{
 		var name = "sankey/parser-sankey-004";
 		var (graph, _) = SankeyCorpusInput.Graph(CorpusComparison.Source(CorpusCheck.CorpusRoot, name));
-		Verify(() => !OracleFiles.Read(CorpusCheck.CorpusRoot, name).Accepted);
+		OracleFiles.Read(CorpusCheck.CorpusRoot, name).Accepted.Should().BeFalse();
 		var thrown = Throws<SankeyException>(() => SankeyLayout.Run(graph, SankeyCorpusInput.Options([])));
-		Verify(() => thrown.Message == SankeyException.CircularLink);
+		thrown.Message.Should().Be(SankeyException.CircularLink);
 	}
 
 	private static List<Box> Boxes(SankeyGraph graph, List<string> names)

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Mindmap;
@@ -83,13 +82,13 @@ public class MindmapRenderTests
 			{
 				var a = nodes[i].Geometry!.Bounds.Offset(new(nodes[i].X, nodes[i].Y));
 				var b = nodes[j].Geometry!.Bounds.Offset(new(nodes[j].X, nodes[j].Y));
-				Verify(() => a.MaxX <= b.MinX || b.MaxX <= a.MinX || a.MaxY <= b.MinY || b.MaxY <= a.MinY);
+				(a.MaxX <= b.MinX || b.MaxX <= a.MinX || a.MaxY <= b.MinY || b.MaxY <= a.MinY).Should().BeTrue();
 			}
 		}
 
 		layout.Root.Edges.Should().HaveCount(7);
 		layout.ViewBox.Should().NotBeNull();
-		layout.Height.Should().BeNull("useMaxWidth leaves the height to the browser");
+		layout.Height.Should().NotHaveValue("useMaxWidth leaves the height to the browser");
 	}
 
 	[Test]

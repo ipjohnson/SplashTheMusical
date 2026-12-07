@@ -12,12 +12,14 @@ public class GrammarTests
 		for (var i = 0; i < 20; i++)
 		{
 			var call = Sample("\"call\"[\\s]+", true, i);
-			Verify(call.StartsWith("call", StringComparison.Ordinal) && call.Length > 4 && call[4..].All(char.IsWhiteSpace));
-			Verify(Sample("[0-9]+", false, i).All(char.IsAsciiDigit));
-			Verify(!(Sample("[^\"\\s]+", false, i).Any(c => c == '"' || char.IsWhiteSpace(c))));
-			Verify(() => Sample("(?!x)a{2}\\u0041$", false, i) == "aaA");
-			Verify(Sample("(?:ab|cd)", false, i) is "ab" or "cd");
-			Verify(() => Sample("\\s*\"{\"[^}]*\\}", true, i).Trim()[0] == '{');
+			call.Should().StartWith("call");
+			call.Length.Should().BeGreaterThan(4);
+			call[4..].All(char.IsWhiteSpace).Should().BeTrue();
+			Sample("[0-9]+", false, i).All(char.IsAsciiDigit).Should().BeTrue();
+			Sample("[^\"\\s]+", false, i).Any(c => c == '"' || char.IsWhiteSpace(c)).Should().BeFalse();
+			Sample("(?!x)a{2}\\u0041$", false, i).Should().Be("aaA");
+			(Sample("(?:ab|cd)", false, i) is "ab" or "cd").Should().BeTrue();
+			Sample("\\s*\"{\"[^}]*\\}", true, i).Trim()[0].Should().Be('{');
 		}
 	}
 
@@ -51,11 +53,11 @@ public class GrammarTests
 
 		var sentences = Enumerable.Range(0, 100).Select(i => grammar.Sentence(FuzzRandom.For(3, i))).ToList();
 
-		Verify(sentences.All(s => s.StartsWith("graph", StringComparison.Ordinal)));
-		Verify(sentences.All(s => s.Count(c => c == '"') % 2 == 0));
-		Verify(sentences.Any(s => s.Contains(" --> ", StringComparison.Ordinal)));
-		Verify(sentences.Any(s => s.Contains(" & ", StringComparison.Ordinal)));
-		Verify(sentences.Any(s => s.Contains('"', StringComparison.Ordinal)));
+		sentences.All(s => s.StartsWith("graph", StringComparison.Ordinal)).Should().BeTrue();
+		sentences.All(s => s.Count(c => c == '"') % 2 == 0).Should().BeTrue();
+		sentences.Any(s => s.Contains(" --> ", StringComparison.Ordinal)).Should().BeTrue();
+		sentences.Any(s => s.Contains(" & ", StringComparison.Ordinal)).Should().BeTrue();
+		sentences.Any(s => s.Contains('"', StringComparison.Ordinal)).Should().BeTrue();
 	}
 
 	[Test]
@@ -85,11 +87,11 @@ public class GrammarTests
 
 			var sentences = Enumerable.Range(0, 50).Select(i => grammar.Sentence(FuzzRandom.For(5, i))).ToList();
 
-			Verify(sentences.All(s => s.Trim().StartsWith("main", StringComparison.Ordinal)));
-			Verify(sentences.Any(s => s.Contains(" : ", StringComparison.Ordinal)));
+			sentences.All(s => s.Trim().StartsWith("main", StringComparison.Ordinal)).Should().BeTrue();
+			sentences.Any(s => s.Contains(" : ", StringComparison.Ordinal)).Should().BeTrue();
 			var item = sentences.SelectMany(s => s.Split('\n')).First(l => l.Contains(':', StringComparison.Ordinal)).Trim().Split(' ');
-			Verify(() => item[0].All(char.IsAsciiLetterLower));
-			Verify(() => item[2].All(char.IsAsciiDigit));
+			item[0].All(char.IsAsciiLetterLower).Should().BeTrue();
+			item[2].All(char.IsAsciiDigit).Should().BeTrue();
 		}
 		finally
 		{
@@ -118,7 +120,7 @@ public class GrammarTests
 			var accepted = Enumerable.Range(0, 300).Count(i => stm.TryParse(grammar.Sentence(FuzzRandom.For(1, i)), out _, out _));
 			Console.WriteLine($"{type}: STM accepts {accepted} of 300 sentences");
 
-			Verify(() => accepted > 0);
+			accepted.Should().BeGreaterThan(0);
 		}
 	}
 
@@ -127,13 +129,13 @@ public class GrammarTests
 	{
 		var root = CorpusCheck.RepositoryRoot;
 
-		Verify(() => FuzzTypes.GrammarPath(root, "flowchart") == "packages/mermaid/src/diagrams/flowchart/parser/flow.jison");
-		Verify(() => FuzzTypes.GrammarPath(root, "info") == "packages/parser/src/language/info/info.langium");
-		Verify(() => FuzzTypes.GrammarPath(root, "gantt") == "packages/mermaid/src/diagrams/gantt/parser/gantt.jison");
-		Verify(() => FuzzTypes.GrammarPath(root, "packet") == "packages/parser/src/language/packet/packet.langium");
-		Verify(() => FuzzTypes.GrammarPath(root, "git") == "packages/parser/src/language/gitGraph/gitGraph.langium");
-		Verify(() => FuzzTypes.GrammarPath(root, "journey") == "packages/mermaid/src/diagrams/user-journey/parser/journey.jison");
-		Verify(() => FuzzTypes.GrammarPath(root, "timeline") == "packages/mermaid/src/diagrams/timeline/parser/timeline.jison");
-		Verify(() => FuzzTypes.GrammarPath(root, "zenuml") is null);
+		FuzzTypes.GrammarPath(root, "flowchart").Should().Be("packages/mermaid/src/diagrams/flowchart/parser/flow.jison");
+		FuzzTypes.GrammarPath(root, "info").Should().Be("packages/parser/src/language/info/info.langium");
+		FuzzTypes.GrammarPath(root, "gantt").Should().Be("packages/mermaid/src/diagrams/gantt/parser/gantt.jison");
+		FuzzTypes.GrammarPath(root, "packet").Should().Be("packages/parser/src/language/packet/packet.langium");
+		FuzzTypes.GrammarPath(root, "git").Should().Be("packages/parser/src/language/gitGraph/gitGraph.langium");
+		FuzzTypes.GrammarPath(root, "journey").Should().Be("packages/mermaid/src/diagrams/user-journey/parser/journey.jison");
+		FuzzTypes.GrammarPath(root, "timeline").Should().Be("packages/mermaid/src/diagrams/timeline/parser/timeline.jison");
+		FuzzTypes.GrammarPath(root, "zenuml").Should().BeNull();
 	}
 }

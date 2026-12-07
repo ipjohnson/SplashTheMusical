@@ -42,8 +42,8 @@ public class StateRoundTripTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join("\n\n", problems)}");
-		Verify(() => checkedCases > 0);
+		problems.Should().BeEmpty($"{string.Join("\n\n", problems)}");
+		checkedCases.Should().BeGreaterThan(0);
 	}
 }
 

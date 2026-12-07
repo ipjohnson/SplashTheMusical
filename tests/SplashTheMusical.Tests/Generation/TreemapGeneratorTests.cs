@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Treemap;
 
@@ -50,7 +49,7 @@ public class TreemapGeneratorTests
 			"nodes", "section", "empty section", "nested section", "leaf", "class", "empty name", "double quote",
 			"single quote", "line break", "zero", "exponent", "decimal", "whole", "classDef", "classDef without styles",
 		];
-		expected.Should().BeSubsetOf(seen);
+		expected.Except(seen).Should().BeEmpty();
 	}
 
 	private static void Node(TreemapNode node, int depth, List<string> parts)

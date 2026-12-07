@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Packet;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -65,8 +64,8 @@ public class PacketWriterTests
 
 		text.Should().Be($"packet\n    0-15000000000000000000000000: \"a\"\n    +1{new string('0', 309)}: \"b\"\n");
 		var blocks = ((PacketDocument)Mermaid.Default.Parse(text)).Blocks;
-		Verify(() => blocks[0].End == 1.5e25);
-		Verify(() => double.IsPositiveInfinity(blocks[1].Bits!.Value));
+		blocks[0].End.Should().Be(1.5e25);
+		double.IsPositiveInfinity(blocks[1].Bits!.Value).Should().BeTrue();
 	}
 
 	[Test]

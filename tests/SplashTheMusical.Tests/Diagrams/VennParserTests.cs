@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Venn;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -28,11 +27,11 @@ public class VennParserTests
 
 		(document.DiagramType, document.DiagramTitle).Should().Be(("venn", "Team overlap"));
 		document.Subsets.Select(s => (string.Join(",", s.Sets), s.Label, s.Size))
-			.Should().Equal(("A", "Frontend", 20), ("Back end", null, null), ("Back end,A", "Shared", 3.5));
+			.Should().Equal([("A", "Frontend", 20), ("Back end", null, null), ("Back end,A", "Shared", 3.5)]);
 		document.Texts.Select(t => (string.Join(",", t.Sets), t.Id, t.Label))
-			.Should().Equal(("A", "A1", "React"), ("A", "Design Systems", null), ("Back end,A", "42", null), ("A,B", "note", "spaced"));
+			.Should().Equal([("A", "A1", "React"), ("A", "Design Systems", null), ("Back end,A", "42", null), ("A,B", "note", "spaced")]);
 		document.Styles.Select(s => (string.Join(",", s.Targets), string.Join(";", s.Properties.Select(p => $"{p.Name}={p.Value}"))))
-			.Should().Equal(("A", "fill=#ff6b6b;stroke-width=1 px solid"), ("A1", "color=red"));
+			.Should().Equal([("A", "fill=#ff6b6b;stroke-width=1 px solid"), ("A1", "color=red")]);
 	}
 
 	[Test]
@@ -75,7 +74,7 @@ public class VennParserTests
 	{
 		var document = Parse("venn-beta\n  set A:-5\n  set B[\"\"]\n  set C[ ]\n  set D[\"  d  \"]:+.5\n  set E[ e e ]\n");
 
-		document.Subsets.Select(s => (s.Label, s.Size)).Should().Equal((null, -5), (null, null), (null, null), ("d", 0.5), ("e e", null));
+		document.Subsets.Select(s => (s.Label, s.Size)).Should().Equal([(null, -5), (null, null), (null, null), ("d", 0.5), ("e e", null)]);
 	}
 
 	[Test]
@@ -83,7 +82,7 @@ public class VennParserTests
 	{
 		var document = Parse("venn-beta\n  set A\n\ttext x\n  TEXT y\n  union A, A\n     text z\n");
 
-		document.Texts.Select(t => (string.Join(",", t.Sets), t.Id)).Should().Equal(("A", "x"), ("A", "y"), ("A,A", "z"));
+		document.Texts.Select(t => (string.Join(",", t.Sets), t.Id)).Should().Equal([("A", "x"), ("A", "y"), ("A,A", "z")]);
 	}
 
 	[Test]
@@ -101,7 +100,7 @@ public class VennParserTests
 		var document = Parse("venn-beta\n  title a %% b\n  set A[\"#amp; x\"]\n  set \"a #35; b\"\n  style A fill:#abc;\n");
 
 		document.DiagramTitle.Should().Be("a %% b");
-		document.Subsets.Select(s => (s.Sets[0], s.Label)).Should().Equal(("A", "#amp; x"), ("a #35; b", null));
+		document.Subsets.Select(s => (s.Sets[0], s.Label)).Should().Equal([("A", "#amp; x"), ("a #35; b", null)]);
 		document.Styles[0].Properties[0].Value.Should().Be("#abc");
 	}
 
@@ -110,9 +109,9 @@ public class VennParserTests
 	{
 		var document = Parse("venn-beta\n  set A\n  set \"B\"\n  union A, B\ntext B, A x\n  style A fill:red\n");
 
-		document.Subsets[2].Sets[0].Should().BeSameAs(document.Subsets[0].Sets[0]);
-		document.Subsets[2].Sets[1].Should().BeSameAs(document.Subsets[1].Sets[0]);
-		document.Texts[0].Sets[1].Should().BeSameAs(document.Subsets[0].Sets[0]);
+		ReferenceEquals(document.Subsets[2].Sets[0], document.Subsets[0].Sets[0]).Should().BeTrue();
+		ReferenceEquals(document.Subsets[2].Sets[1], document.Subsets[1].Sets[0]).Should().BeTrue();
+		ReferenceEquals(document.Texts[0].Sets[1], document.Subsets[0].Sets[0]).Should().BeTrue();
 	}
 
 	[Test]
@@ -123,7 +122,7 @@ public class VennParserTests
 			var document = Mermaid.Default.Parse(source);
 
 			var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(document));
-			Verify(() => thrown.Diagnostics[0].Message == VennModule.NoSetMessage);
+			thrown.Diagnostics[0].Message.Should().Be(VennModule.NoSetMessage);
 		}
 	}
 

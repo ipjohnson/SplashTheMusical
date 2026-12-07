@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Mindmap;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -25,7 +24,7 @@ public class MindmapParserTests
 		document.DiagramType.Should().Be("mindmap");
 		var root = document.Root!;
 		(root.Id, root.Label, root.Shape, root.Level).Should().Be(("root", "Plans", MindmapShape.Circle, (int?)0));
-		root.Children.Select(c => (c.Label, c.Level)).Should().Equal(("Work", (int?)2), ("Home", 2));
+		root.Children.Select(c => (c.Label, c.Level)).Should().Equal([("Work", (int?)2), ("Home", 2)]);
 		var ship = root.Children[0].Children.Single();
 		(ship.Id, ship.Label, ship.Shape, ship.Level, ship.Icon).Should().Be(("ship", "Ship it", MindmapShape.Rect, (int?)4, "fa fa-ship"));
 		root.Children[1].Class.Should().Be("warm cozy");
@@ -49,8 +48,8 @@ public class MindmapParserTests
 			""").Root!;
 
 		root.Children.Select(c => c.Shape).Should().Equal(
-			MindmapShape.Rect, MindmapShape.RoundedRect, MindmapShape.Circle, MindmapShape.Cloud, MindmapShape.Bang,
-			MindmapShape.Hexagon, MindmapShape.Default, MindmapShape.Cloud, MindmapShape.Circle);
+			[MindmapShape.Rect, MindmapShape.RoundedRect, MindmapShape.Circle, MindmapShape.Cloud, MindmapShape.Bang,
+			MindmapShape.Hexagon, MindmapShape.Default, MindmapShape.Cloud, MindmapShape.Circle]);
 	}
 
 	[Test]
@@ -58,7 +57,7 @@ public class MindmapParserTests
 	{
 		var root = Parse("mindmap\n  root\n          deep first\n      shallower sibling\n        its child\n    shallowest sibling\n").Root!;
 
-		root.Children.Select(c => (c.Label, c.Level)).Should().Equal(("deep first", (int?)8), ("shallower sibling", 4), ("shallowest sibling", 2));
+		root.Children.Select(c => (c.Label, c.Level)).Should().Equal([("deep first", (int?)8), ("shallower sibling", 4), ("shallowest sibling", 2)]);
 		root.Children[1].Children.Single().Level.Should().Be(6);
 	}
 
@@ -68,7 +67,7 @@ public class MindmapParserTests
 		var root = Parse("mindmap\n  r(\"a ) b\")\n    g[\"`Markdown **string**`\"]\n    [Two\n  lines]\n    entity #quot; code\n").Root!;
 
 		root.Label.Should().Be("a ) b");
-		root.Children.Select(c => c.Label).Should().Equal("Markdown **string**", "Two\n  lines", "entity #quot; code");
+		root.Children.Select(c => c.Label).Should().Equal(["Markdown **string**", "Two\n  lines", "entity #quot; code"]);
 	}
 
 	[Test]
@@ -131,7 +130,7 @@ public class MindmapParserTests
 		var source = "mindmap\n" + string.Concat(Enumerable.Range(0, 5).Select(i => new string(' ', i + 1) + "n\n"));
 		var options = new ParseOptions { Limits = ResourceLimits.Default with { MaxRecursionDepth = 4 } };
 
-		var parse = () => Mermaid.Default.Parse(source, options);
+		Action parse = () => Mermaid.Default.Parse(source, options);
 
 		parse.Should().Throw<MermaidResourceLimitException>().Which.LimitName.Should().Be(nameof(ResourceLimits.MaxRecursionDepth));
 	}

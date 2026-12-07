@@ -19,11 +19,11 @@ public class CrashFuzzerTests
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "refused", 1, 1));
 		}, TimeSpan.FromSeconds(5), threads: 4);
 
-		Verify(() => run.Finds.Count == CrashFuzzer.MaxFinds);
+		run.Finds.Should().HaveCount(CrashFuzzer.MaxFinds);
 		foreach (var find in run.Finds)
 		{
-			Verify(() => find.Problem.StartsWith("System.InvalidOperationException: broken", StringComparison.Ordinal));
-			Verify(() => find.Source == CrashFuzzer.Source(Seeds, 3, find.Index));
+			find.Problem.Should().StartWith("System.InvalidOperationException: broken");
+			find.Source.Should().Be(CrashFuzzer.Source(Seeds, 3, find.Index));
 		}
 	}
 
@@ -38,8 +38,8 @@ public class CrashFuzzerTests
 			}
 		}, TimeSpan.FromMilliseconds(200), threads: 2);
 
-		Verify(() => run.Finds.Count > 0);
-		Verify(run.Finds[0].Problem.Contains("past the 0.2 s deadline"), $"{run.Finds[0].Problem}");
+		run.Finds.Count.Should().BeGreaterThan(0);
+		run.Finds[0].Problem.Should().Contain("past the 0.2 s deadline", $"{run.Finds[0].Problem}");
 	}
 
 	[Test]
@@ -55,9 +55,9 @@ public class CrashFuzzerTests
 		}, TimeSpan.FromMilliseconds(100), threads: 2);
 		release.Set();
 
-		Verify(() => run.Finds.Count > 0);
-		Verify(() => run.Finds[^1].Problem == "did not return within 0.2 s");
-		Verify(() => run.Sources < 1_000_000);
+		run.Finds.Count.Should().BeGreaterThan(0);
+		run.Finds[^1].Problem.Should().Be("did not return within 0.2 s");
+		run.Sources.Should().BeLessThan(1_000_000);
 	}
 
 	/// <summary>A render past <see cref="ResourceLimits.Default"/>'s deadline is a find, so the test is in the <c>Deadline</c> category.</summary>
@@ -70,13 +70,13 @@ public class CrashFuzzerTests
 
 		// FuzzTypes.Folders finds a new type's folder by itself, so the check only holds that no type fuzzed here drops out.
 		string[] fuzzed = ["architecture", "block", "c4", "class", "er", "flowchart", "gantt", "git", "info", "mindmap", "packet", "pie", "quadrant-chart", "radar", "requirement", "sankey", "sequence", "state", "swimlanes", "treemap", "venn", "xychart", "zenuml"];
-		Verify(() => fuzzed.All(folders.Contains), $"{string.Join(",", folders)}");
+		fuzzed.All(folders.Contains).Should().BeTrue($"{string.Join(",", folders)}");
 		foreach (var folder in folders)
 		{
 			var run = CrashFuzzer.Run(folder, FuzzTypes.Sources(corpus, folder), 300, 1, CrashFuzzer.Stm, ResourceLimits.Default.RenderDeadline!.Value, Environment.ProcessorCount);
 
-			Verify(!run.Finds.Select(f => $"{f.Index}: {f.Problem}\n{Mutator.Escape(f.Source)}").Any(), $"{(string.Join("\n", run.Finds.Select(f => $"{f.Index}: {f.Problem}\n{Mutator.Escape(f.Source)}")))}");
-			Verify(() => run.Sources == 300);
+			run.Finds.Select(f => $"{f.Index}: {f.Problem}\n{Mutator.Escape(f.Source)}").Should().BeEmpty($"{(string.Join("\n", run.Finds.Select(f => $"{f.Index}: {f.Problem}\n{Mutator.Escape(f.Source)}")))}");
+			run.Sources.Should().Be(300);
 		}
 	}
 }

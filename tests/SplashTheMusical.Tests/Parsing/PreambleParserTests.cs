@@ -1,5 +1,4 @@
 using System.Text;
-using AwesomeAssertions;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Writing;
 
@@ -30,7 +29,7 @@ public class PreambleParserTests
 		document.Title.Should().Be("Sales");
 		document.DisplayMode.Should().Be("compact");
 		ValueJson.Write(document.FrontMatterConfig!).Should().Be("""{"theme":"dark","flowchart":{"curve":"basis"}}""");
-		document.Directives.Select(d => d.Type).Should().Equal("init", "wrap");
+		document.Directives.Select(d => d.Type).Should().Equal(["init", "wrap"]);
 		source[bodyStart..].Should().StartWith("flowchart TD");
 	}
 
@@ -101,7 +100,7 @@ public class PreambleParserTests
 		var document = new TestDocument();
 		var diagnostics = new List<MermaidDiagnostic>();
 		PreambleParser.TryParse("---\ntitle: [a\n---\npie\n", document, diagnostics, ResourceLimits.Default, out _).Should().BeFalse();
-		var error = diagnostics.Should().ContainSingle().Subject;
+		var error = diagnostics.Should().ContainSingle().Which;
 		error.Severity.Should().Be(DiagnosticSeverity.Error);
 		error.Line.Should().BeGreaterThanOrEqualTo(2);
 	}
@@ -110,7 +109,7 @@ public class PreambleParserTests
 	public void AnInvalidDirectiveIsKept()
 	{
 		var (document, _, diagnostics) = Parse("%%{init: {theme: dark}}%%\npie\n");
-		document.Directives.Should().Equal(new MermaidDirective("init", null) { InvalidArguments = "{theme: dark}" });
+		document.Directives.Should().Equal([new MermaidDirective("init", null) { InvalidArguments = "{theme: dark}" }]);
 		diagnostics.Should().ContainSingle().Which.Severity.Should().Be(DiagnosticSeverity.Warning);
 	}
 

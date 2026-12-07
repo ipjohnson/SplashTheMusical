@@ -16,8 +16,8 @@ public class GraphLayoutChoiceTests
 	{
 		var choice = GraphLayoutChoice.For("elk", new ElkConfig());
 
-		Verify(() => choice.Engine == GraphLayoutEngine.Layered);
-		Verify(() => choice.Warning == null);
+		choice.Engine.Should().Be(GraphLayoutEngine.Layered);
+		choice.Warning.Should().BeNull();
 	}
 
 	[Test]
@@ -25,7 +25,7 @@ public class GraphLayoutChoiceTests
 	{
 		var choice = GraphLayoutChoice.For(new MermaidConfig());
 
-		Verify(() => choice.Engine == GraphLayoutEngine.Layered);
+		choice.Engine.Should().Be(GraphLayoutEngine.Layered);
 	}
 
 	[Test]
@@ -33,8 +33,8 @@ public class GraphLayoutChoiceTests
 	{
 		var choice = GraphLayoutChoice.For("dagre", new ElkConfig());
 
-		Verify(() => choice.Engine == GraphLayoutEngine.Dagre);
-		Verify(() => choice.Warning == null);
+		choice.Engine.Should().Be(GraphLayoutEngine.Dagre);
+		choice.Warning.Should().BeNull();
 	}
 
 	[Test]
@@ -46,8 +46,8 @@ public class GraphLayoutChoiceTests
 	{
 		var choice = GraphLayoutChoice.For(layout, new ElkConfig());
 
-		Verify(() => choice.Engine == GraphLayoutEngine.Dagre);
-		Verify(() => choice.Warning == $"STM does not have the layout {layout}, so the diagram is laid out with dagre.");
+		choice.Engine.Should().Be(GraphLayoutEngine.Dagre);
+		choice.Warning.Should().Be($"STM does not have the layout {layout}, so the diagram is laid out with dagre.");
 	}
 
 	[Test]
@@ -55,28 +55,28 @@ public class GraphLayoutChoiceTests
 	{
 		var choice = GraphLayoutChoice.For("sideways", new ElkConfig());
 
-		Verify(() => choice.Engine == GraphLayoutEngine.Dagre);
-		Verify(() => choice.Warning == "Layout algorithm sideways is not registered. Using dagre as fallback.");
+		choice.Engine.Should().Be(GraphLayoutEngine.Dagre);
+		choice.Warning.Should().Be("Layout algorithm sideways is not registered. Using dagre as fallback.");
 	}
 
 	[Test]
 	public void AnElkOptionOutsideTheScopeGoesToTheDagrePortAndIsNamed()
 	{
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig { MergeEdges = true }) == "mergeEdges=true");
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig { Preset = "legacy" }) == "preset=legacy");
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig { NodePlacementStrategy = "LINEAR_SEGMENTS" }) == "nodePlacementStrategy=LINEAR_SEGMENTS");
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig { ConsiderModelOrder = "NONE" }) == "considerModelOrder=NONE");
+		GraphLayoutChoice.OutOfScope(new ElkConfig { MergeEdges = true }).Should().Be("mergeEdges=true");
+		GraphLayoutChoice.OutOfScope(new ElkConfig { Preset = "legacy" }).Should().Be("preset=legacy");
+		GraphLayoutChoice.OutOfScope(new ElkConfig { NodePlacementStrategy = "LINEAR_SEGMENTS" }).Should().Be("nodePlacementStrategy=LINEAR_SEGMENTS");
+		GraphLayoutChoice.OutOfScope(new ElkConfig { ConsiderModelOrder = "NONE" }).Should().Be("considerModelOrder=NONE");
 		var choice = GraphLayoutChoice.For("elk", new ElkConfig { CycleBreakingStrategy = "GREEDY" });
-		Verify(() => choice.Engine == GraphLayoutEngine.Dagre);
-		Verify(() => choice.Warning!.Contains("cycleBreakingStrategy=GREEDY", StringComparison.Ordinal));
+		choice.Engine.Should().Be(GraphLayoutEngine.Dagre);
+		choice.Warning!.Should().Contain("cycleBreakingStrategy=GREEDY");
 	}
 
 	[Test]
 	public void TheDefaultPresetSpelledOutAndAnUnknownPresetStayInScope()
 	{
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig()) == null);
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig { Preset = "nonsense" }) == null);
-		Verify(() => GraphLayoutChoice.OutOfScope(new ElkConfig { NodePlacementStrategy = "BRANDES_KOEPF", NodePlacementAlignment = "BALANCED", CycleBreakingStrategy = "DEPTH_FIRST", LayeringStrategy = "NETWORK_SIMPLEX" }) == null);
+		GraphLayoutChoice.OutOfScope(new ElkConfig()).Should().BeNull();
+		GraphLayoutChoice.OutOfScope(new ElkConfig { Preset = "nonsense" }).Should().BeNull();
+		GraphLayoutChoice.OutOfScope(new ElkConfig { NodePlacementStrategy = "BRANDES_KOEPF", NodePlacementAlignment = "BALANCED", CycleBreakingStrategy = "DEPTH_FIRST", LayeringStrategy = "NETWORK_SIMPLEX" }).Should().BeNull();
 	}
 
 	[Test]
@@ -84,8 +84,8 @@ public class GraphLayoutChoiceTests
 	{
 		var (layout, diagnostics) = Layout(Body);
 
-		Verify(() => layout.DagreInputs.Count == 0);
-		Verify(() => diagnostics.Count == 0);
+		layout.DagreInputs.Should().BeEmpty();
+		diagnostics.Should().BeEmpty();
 	}
 
 	[Test]
@@ -93,8 +93,8 @@ public class GraphLayoutChoiceTests
 	{
 		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: dagre\n---\n" + Body);
 
-		Verify(() => layout.DagreInputs.Count > 0);
-		Verify(() => diagnostics.Count == 0);
+		layout.DagreInputs.Count.Should().BeGreaterThan(0);
+		diagnostics.Should().BeEmpty();
 	}
 
 	[Test]
@@ -102,10 +102,10 @@ public class GraphLayoutChoiceTests
 	{
 		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: sideways\n---\n" + Body);
 
-		Verify(() => layout.DagreInputs.Count > 0);
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Severity == DiagnosticSeverity.Warning);
-		Verify(() => diagnostics[0].Message == "Layout algorithm sideways is not registered. Using dagre as fallback.");
+		layout.DagreInputs.Count.Should().BeGreaterThan(0);
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Severity.Should().Be(DiagnosticSeverity.Warning);
+		diagnostics[0].Message.Should().Be("Layout algorithm sideways is not registered. Using dagre as fallback.");
 	}
 
 	[Test]
@@ -114,8 +114,8 @@ public class GraphLayoutChoiceTests
 		var diagnostics = new List<MermaidDiagnostic>();
 		Mermaid.Default.RenderSvg("---\nconfig:\n  layout: elk.force\n---\n" + Body, new RenderOptions { Diagnostics = diagnostics });
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "STM does not have the layout elk.force, so the diagram is laid out with dagre.");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("STM does not have the layout elk.force, so the diagram is laid out with dagre.");
 	}
 
 	[Test]
@@ -123,8 +123,8 @@ public class GraphLayoutChoiceTests
 	{
 		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: dagre\n---\nflowchart-elk TD\n  A --> B\n");
 
-		Verify(() => layout.DagreInputs.Count == 0);
-		Verify(() => diagnostics.Count == 0);
+		layout.DagreInputs.Should().BeEmpty();
+		diagnostics.Should().BeEmpty();
 	}
 
 	[Test]
@@ -136,22 +136,22 @@ public class GraphLayoutChoiceTests
 		var input = FlowchartElk.EngineInput(new FlowchartModule().ElkInput(document, context));
 
 		var root = input.Root;
-		Verify(() => root.Graph!.Direction == LayeredDirection.Down);
-		Verify(() => root.Graph!.SpacingBase == 40);
-		Verify(() => root.Graph!.PortsSurrounding == 12);
+		root.Graph!.Direction.Should().Be(LayeredDirection.Down);
+		root.Graph!.SpacingBase.Should().Be(40);
+		root.Graph!.PortsSurrounding.Should().Be(12);
 		var group = root.Children.Single(n => n.Id == "S");
-		Verify(() => group.Graph!.Direction == LayeredDirection.Right);
-		Verify(() => group.Graph!.SpacingBase == 24);
-		Verify(() => group.Graph!.NodeNode == 50);
-		Verify(() => group.Graph!.EdgeEdge == 20);
-		Verify(() => group.Graph!.EdgeNodeBetweenLayers == 30);
-		Verify(() => group.Graph!.Padding == new LayeredPadding(24, 24, 24, 24));
-		Verify(() => group.Graph!.MinimumSize!.Value.Width > 0);
-		Verify(() => group.Graph!.Header != null);
+		group.Graph!.Direction.Should().Be(LayeredDirection.Right);
+		group.Graph!.SpacingBase.Should().Be(24);
+		group.Graph!.NodeNode.Should().Be(50);
+		group.Graph!.EdgeEdge.Should().Be(20);
+		group.Graph!.EdgeNodeBetweenLayers.Should().Be(30);
+		group.Graph!.Padding.Should().Be(new LayeredPadding(24, 24, 24, 24));
+		group.Graph!.MinimumSize!.Value.Width.Should().BeGreaterThan(0);
+		NotNull(group.Graph!.Header);
 		var edge = input.Edges.Single(e => e.Source == "A");
-		Verify(() => edge.Labels.Length == 1);
-		Verify(() => edge.Labels[0].Placement == LabelPlacement.Center);
-		Verify(() => edge.Labels[0].Inline);
+		edge.Labels.Should().HaveCount(1);
+		edge.Labels[0].Placement.Should().Be(LabelPlacement.Center);
+		edge.Labels[0].Inline.Should().BeTrue();
 	}
 
 	private static (FlowchartLayout Layout, List<MermaidDiagnostic> Diagnostics) Layout(string source)

@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Tests.Generation;
 
@@ -109,7 +108,7 @@ public class SequenceWriterTests
 	{
 		var document = new SequenceDocument { Statements = [new SequenceMessage(id, "B")] };
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -119,7 +118,7 @@ public class SequenceWriterTests
 	{
 		var document = new SequenceDocument { Statements = [new SequenceMessage("A-B", "C", SequenceArrow.SolidArrowTopReverse)] };
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -134,7 +133,7 @@ public class SequenceWriterTests
 	{
 		var document = new SequenceDocument { Statements = [new SequenceMessage("A", "B") { Text = text }] };
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -144,7 +143,7 @@ public class SequenceWriterTests
 	{
 		var document = new SequenceDocument { Statements = [new SequenceBox { Color = "rgb(1, 2, 3)", Title = "(x)" }] };
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}
@@ -154,7 +153,7 @@ public class SequenceWriterTests
 	{
 		var document = new SequenceDocument { Statements = [new SequenceParticipant("John Doe") { Description = "J" }] };
 
-		var write = () => new Mermaid().Write(document);
+		Action write = () => new Mermaid().Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

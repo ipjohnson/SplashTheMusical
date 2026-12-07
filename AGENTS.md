@@ -849,17 +849,20 @@ Tests may use reflection to check these rules.
 - Tabs, Allman braces, file-scoped namespaces and `var`. `.editorconfig` holds the full rules, and `mise run check`
   enforces them.
 - `_camelCase` private instance fields, PascalCase static and constant fields.
-- TUnit for tests, AwesomeAssertions for assertions and CsCheck for property tests, as in ipjohnson/mermaider. Both test
-  projects reference VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`.
-- `tests/SplashTheMusical.Conformance` publishes with native AOT, so its checks are VerificationGlue's `Verify`, `Check`,
-  `Throws` and `ThrowsAsync`, which `GlobalUsings.cs` imports from `VerificationGlue.VerifySyntax`. Their messages are
-  generated at compile time and are the same under JIT and AOT.
-- Write a check as `Verify(() => cases.Count == 9)`, whose failure lists the value of each part, also in a TUnit test
-  body. Keep `Verify(condition)` when the condition awaits, or when the next lines rely on a null check in it, such as
-  `Verify(accepted!.Accepted)`. A list prints as its type name, so a check on a list of problems joins them in an
-  interpolated message: `Verify(!problems.Any(), $"{string.Join('\n', problems)}")`. A plain string is the message too,
-  and the failure keeps the condition's text in both forms. Compare lines with `LineAssert.Equal`, whose failure names the first
-  differing line with both values. A test with no `await` is a `void` method.
+- TUnit for tests, VerificationGlue for assertions and CsCheck for property tests. Both test projects reference
+  VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`, and their `GlobalUsings.cs` imports
+  the fluent checks from `VerificationGlue.Fluent` and `Throws`, `ThrowsAsync`, `Single`, `NotNull`, `Fail` and
+  `VerifyEquivalent` from `VerificationGlue.VerifySyntax`. The checks take their text, file and line from the compiler,
+  so their messages are the same under JIT and under the native AOT that `tests/SplashTheMusical.Conformance` publishes
+  with.
+- Write a check with the call that names the relation, such as `cases.Should().HaveCount(9)`, `width.Should().Be(80)`
+  or `svg.Should().Contain(text)`, so the failure shows both values, also in a TUnit test body. Use
+  `condition.Should().BeTrue()` only where no fluent call fits. A check does not tell the compiler that a value is not
+  null, so write `NotNull(value)` where the next lines rely on it. `VerifyEquivalent` compares lists in order and
+  refuses a lazy sequence, so compare two collections without order as sets: `VerifyEquivalent(seen.ToHashSet(),
+  expected.ToHashSet())`. A check on a list of problems joins them in its reason:
+  `problems.Should().BeEmpty($"{string.Join('\n', problems)}")`. Compare lines with `LineAssert.Equal`, whose failure
+  names the first differing line with both values. A test with no `await` is a `void` method.
 - In test files, `Assembly` is ambiguous with TUnit's `HookType.Assembly`. Write `System.Reflection.Assembly`.
 - Code derived from another project is listed in `THIRD-PARTY-NOTICES.md` with its license.
 - A pull request that changes what STM draws shows it. `mise run screenshots <cases>` writes mermaid.js's raster and
