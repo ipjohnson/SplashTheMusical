@@ -130,7 +130,7 @@ internal sealed class LayeredGraph
 			}
 
 			var number = nodes.Count;
-			nodes.Add(new LayeredGraphNode(node.Id, parent, node.Width, node.Height, node.Graph, node.FirstLayer));
+			nodes.Add(new LayeredGraphNode(node.Id, parent, node.Width, node.Height, node.Graph, node.FirstLayer, node.CenterPorts));
 			if (parent >= 0)
 			{
 				nodes[parent].Children.Add(number);
@@ -233,7 +233,7 @@ internal enum LayeredPort
 
 /// <summary>A node of <see cref="LayeredGraph"/>.</summary>
 /// <param name="parent">The index of the node's parent, or -1 for the root.</param>
-internal sealed class LayeredGraphNode(string id, int parent, double width, double height, LayeredGraphOptions? options, bool firstLayer)
+internal sealed class LayeredGraphNode(string id, int parent, double width, double height, LayeredGraphOptions? options, bool firstLayer, bool centerPorts)
 {
 	public string Id { get; } = id;
 
@@ -250,6 +250,9 @@ internal sealed class LayeredGraphNode(string id, int parent, double width, doub
 	public LayeredGraphOptions? Options { get; } = options;
 
 	public bool FirstLayer { get; } = firstLayer;
+
+	/// <summary>The node's <see cref="LayeredNode.CenterPorts"/>.</summary>
+	public bool CenterPorts { get; } = centerPorts;
 
 	/// <summary>The node's left edge, relative to its parent.</summary>
 	public double X { get; set; }

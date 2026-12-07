@@ -533,7 +533,7 @@ internal static class SeparateRuns
 	}
 
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
-	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer);
+	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer, node.CenterPorts);
 
 	/// <summary>The id of the <paramref name="index"/>th port of a container's run, which no node of the input has.</summary>
 	private static string PortId(int index) => "\0port\0" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);

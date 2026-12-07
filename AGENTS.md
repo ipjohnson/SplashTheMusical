@@ -407,8 +407,9 @@ The engine is `src/SplashTheMusical.Layout/Layered`. `LayeredEngine.Run` takes a
 `ConnectedComponents` is S0, `CycleBreaking` S1 and `Layering` S2, which ranks with the dagre port's `NetworkSimplex`.
 `Ordering` is S3. It gives each long edge a dummy per layer it crosses in `LayeredGraph.Dummies`, and fills
 `LayeredGraph.Layers` with barycenter sweeps and the bilayer crossing count of Barth, Jünger and Mutzel.
-`Ports` is S4. It spreads the ends of the edges on each side of a node in the order of their other ends, and
-`Placement.Vertices` calls it. `Placement` is S5. It places the layers' vertices across the layout direction with
+`Ports` is S4. It spreads the ends of the edges on each side of a node in the order of their other ends, or centres
+them half the base value apart on a node with `LayeredNode.CenterPorts`, which usecase's
+`elk.portAlignment.default` `CENTER` sets, and `Placement.Vertices` calls it. `Placement` is S5. It places the layers' vertices across the layout direction with
 balanced Brandes–Köpf on the edges' ends, and along it with gaps that grow by the tracks of jogging edges and by head
 and tail labels. It returns a `Placement.Geometry`, which `Routing`, S6, routes the edges through: straight where the
 ends line up, else across on a track of the gap, with the tracks of `Routing.Tracks` after Sander (2003).

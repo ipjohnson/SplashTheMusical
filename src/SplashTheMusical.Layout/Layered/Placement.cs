@@ -343,6 +343,7 @@ internal static class Placement
 			_horizontal = horizontal;
 			ModelOrder = graph.ModelOrder;
 			PortInset = Ports.Inset(graph.Nodes[LayeredGraph.Root].Options!);
+			PortStep = Ports.Step(graph.Nodes[LayeredGraph.Root].Options!);
 			Count = nodes + graph.Dummies.Count;
 			var buffers = graph.Buffers;
 			_buffers = buffers;
@@ -524,6 +525,9 @@ internal static class Placement
 		/// <summary>The <see cref="Ports.Inset"/> of the graph's root.</summary>
 		public double PortInset { get; }
 
+		/// <summary>The <see cref="Ports.Step"/> of the graph's root.</summary>
+		public double PortStep { get; }
+
 		private readonly List<(int Node, bool Upper, int Link, LayeredLabel Label)> _endLabels;
 
 		private readonly bool _horizontal;
@@ -695,10 +699,13 @@ internal static class Placement
 		/// <summary>
 		/// The space between two neighbours of a layer. Two dummies, of edges or labels, are as far apart as two edges,
 		/// as the centre labels of <c>er/e2e-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-neo-theme</c>
-		/// are. A label's dummy and a node are as far apart as two nodes, as in the probe file <c>label-layer.txt</c>.
+		/// are. A label's dummy and a node are as far apart as two nodes, as in the probe file <c>label-layer.txt</c>. Two
+		/// ports keep no space, because ELK keeps none between edges where they cross a container's border: in
+		/// <c>usecase/e2e-usecase-pr-check-themed-elements-default-theme</c> two edges cross into the container 12 apart,
+		/// onto <c>Login</c>'s centred ends, though the container's <c>elk.spacing.edgeEdge</c> is 20.
 		/// </summary>
 		public double Space(int a, int b, Spacing spacing) =>
-			IsDummy[a] && IsDummy[b] ? spacing.EdgeEdge : IsEdge[a] || IsEdge[b] ? spacing.EdgeNode : spacing.NodeNode;
+			IsPort(a) && IsPort(b) ? 0 : IsDummy[a] && IsDummy[b] ? spacing.EdgeEdge : IsEdge[a] || IsEdge[b] ? spacing.EdgeNode : spacing.NodeNode;
 	}
 
 	/// <summary>

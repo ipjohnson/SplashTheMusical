@@ -29,8 +29,8 @@ public class ElkDrawingTests
 
 	/// <summary>
 	/// The share of each type's cases that pass L0 to L3 when drawn from the layered engine's layout, at the step that put
-	/// the ports of crossed container borders into S5, and for usecase at the step that drew it, before the engine reads
-	/// <c>elk.portAlignment.default</c>. Each only rises.
+	/// the ports of crossed container borders into S5, and for usecase at the step that read
+	/// <c>elk.portAlignment.default</c> <c>CENTER</c> (#428). Each only rises.
 	/// </summary>
 	private static readonly Dictionary<string, double> EngineL3Floors = new(StringComparer.Ordinal)
 	{
@@ -40,7 +40,7 @@ public class ElkDrawingTests
 		["er"] = 0.820,
 		["requirement"] = 0.838,
 		["agentflow"] = 0.927,
-		["usecase"] = 0.741,
+		["usecase"] = 0.821,
 	};
 
 	/// <summary>The fewest recordings each type has.</summary>

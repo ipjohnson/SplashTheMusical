@@ -36,6 +36,8 @@ bends	state/mermaider-spec-state-branching-transitions
 bends	state/mermaider-spec-state-v1-syntax
 bends	state/parser-statediagram-014
 bends	state/parser-statediagram-v2-014
+bends	usecase/docs-usecase-012
+bends	usecase/e2e-usecase-nightly-check-05-association-markers
 bug #425
 bends	class/docs-classDiagram-001
 bends	class/mermaider-agentdriver-ledger-2
@@ -127,9 +129,6 @@ layers	usecase/parser-usecase-011
 layers	usecase/parser-usecase-012
 layers	usecase/parser-usecase-019
 layers	usecase/parser-usecase-parser-044
-bends	class/mermaider-cs-namespaces
 bends	flowchart/mermaider-spec-flowchart-fontawesome-labels
-bends	usecase/docs-usecase-019
 bends	usecase/docs-usecase-023
-bends	usecase/mermaider-usecase-ordering
 bends	usecase/parser-usecase-011
