@@ -151,7 +151,7 @@ $ stm animate --check diagram.mmd
 diagram.mmd:12:15: error STM-A005: the travel draws nothing: write dot: true, highlight: true or both
 ```
 
-`stm animate --expand` prints the source with its preset or steps replaced by the tracks and marks they become, so an
+`stm animate --expand` prints the source with its preset, steps or highlights replaced by the tracks and marks they become, so an
 author can start with one word and edit the result. `stm animate --resolve` prints the steps and the tracks with
 absolute times as JSON. The [playground](/playground) draws an animated source with its control bar too, and its
 "Animated request flow" example is the steps example above.

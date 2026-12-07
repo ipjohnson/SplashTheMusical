@@ -2,9 +2,6 @@
 # ElkEngineEntries scores them with ELK's layers and order given. ElkEngineEntriesTests.EveryPlacementDifferenceIsListed
 # fails when another case differs and when a listed case no longer does. A line without a leading '#' and without a
 # space is a case under the issue line above it.
-bug #428 edges across the border of an including container, which ELK routes through the container's layers
-agentflow/docs-agentflow-002
-usecase/e2e-usecase-nightly-check-02-system-boundaries
 bug #428 placement the rules do not give yet
 # In both, the centre label of the edge from Customer to Checkout sits at 152.25 in ELK's layer before the container,
 # and at 110.75 in the engine's. note-0 and Staff stack under it 42 above ELK's, so their jogs overlap the label's and
@@ -22,9 +19,3 @@ er/mermaider-db-erd-05-building-blocks
 er/mermaider-db-erd-19-docset
 er/mermaider-db-erd-20-content
 er/mermaider-db-erd-26-api-reference
-bug #452 placement that changed with #426
-agentflow/e2e-agentflow-visual-check-15-support-triage
-agentflow/e2e-agentflow-visual-check-15-support-triage-dark-theme
-agentflow/e2e-agentflow-visual-check-15-support-triage-default-theme
-agentflow/e2e-agentflow-visual-check-15-support-triage-redux-color-theme
-agentflow/e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme

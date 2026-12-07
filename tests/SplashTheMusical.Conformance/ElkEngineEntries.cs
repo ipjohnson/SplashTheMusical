@@ -628,8 +628,12 @@ internal static class ElkEngineEntries
 			if (!run.IsDummy(vertex) && run.Nodes[vertex].Port is var port and not LayeredPort.None)
 			{
 				// A port goes where ELK's route crosses the container's border, or lines up with its neighbour in the next
-				// layer when the route does not cross it.
-				var edge = run.Edges.First(e => e.From == vertex || e.To == vertex);
+				// layer when the route does not cross it. A port no edge of the run joins keeps its place.
+				if (run.Edges.FirstOrDefault(e => e.From == vertex || e.To == vertex) is not { } edge)
+				{
+					return double.NaN;
+				}
+
 				if (c.Elk.Boxes.TryGetValue(run.Nodes[LayeredGraph.Root].Id, out var container)
 					&& c.Elk.Edges.TryGetValue(edge.Id, out var route)
 					&& AcrossAt(route, port == LayeredPort.In ? Extent(container).Start : Extent(container).End) is { } border)

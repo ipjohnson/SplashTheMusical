@@ -91,14 +91,14 @@ public class ElkEngineEntriesTests
 
 	/// <summary>
 	/// S5 on every graph of ER, requirement, agentflow and usecase, flat and nested. Agentflow and usecase are held at the
-	/// shares they reached, because their misses need edges routed through an including container's layers and placement
-	/// the rules do not give yet, as <see cref="PlacementFile"/> says. Usecase's is the share #428 reached with
-	/// <c>elk.portAlignment.default</c> <c>CENTER</c>.
+	/// shares they reached, because their misses need placement rules the design does not have yet, as
+	/// <see cref="PlacementFile"/> says. Usecase's is the share #428 reached with <c>elk.portAlignment.default</c>
+	/// <c>CENTER</c>.
 	/// </summary>
 	[Test]
 	public void PlacementOfErRequirementAgentflowAndUsecaseReachesItsShare()
 	{
-		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.953, ["usecase"] = 0.962 };
+		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.984, ["usecase"] = 0.962 };
 		var scored = Scored("S5");
 		foreach (var type in PlacementTypes)
 		{
