@@ -205,8 +205,8 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The endings of <c>endings</c>, each with a name no ending before it has. An ending with a problem in its name or
-	/// without steps, tracks or marks is reported and left out. With <paramref name="blockMarks"/>, the steps of an
-	/// ending without marks are reported and dropped, and the ending with them when it has no tracks.
+	/// without steps, tracks or marks is reported and left out. With <paramref name="blockMarks"/>, the steps of every
+	/// ending are reported and dropped, and the ending with them when it has no tracks and no marks.
 	/// </summary>
 	private List<EndingDraft> ReadEndingList(Node list, bool blockMarks)
 	{
