@@ -2,9 +2,7 @@
 bug #428
 docs-usecase-002	L3
 docs-usecase-012	L3
-docs-usecase-023	L3
 e2e-usecase-nightly-check-02-system-boundaries	L3
-e2e-usecase-nightly-check-04-labels-and-notes	L3
 e2e-usecase-nightly-check-themed-elements-redux-color-theme	L3
 e2e-usecase-nightly-check-themed-elements-redux-dark-color-theme	L3
 e2e-usecase-pr-check-palette-rotation-redux-color-theme	L3
@@ -14,7 +12,6 @@ e2e-usecase-pr-check-themed-elements-dark-theme	L3
 e2e-usecase-pr-check-themed-elements-default-theme	L3
 e2e-usecase-pr-check-themed-elements-forest-theme	L3
 e2e-usecase-pr-check-themed-elements-neutral-theme	L3
-mermaider-usecase-ordering	L3
 parser-usecase-011	L3
 parser-usecase-012	L3
 parser-usecase-019	L3

@@ -3,7 +3,7 @@ requirement/docs-requirementDiagram-001	pass
 requirement/docs-requirementDiagram-002	pass
 requirement/docs-requirementDiagram-003	pass
 requirement/docs-requirementDiagram-004	pass
-requirement/docs-requirementDiagram-005	fail
+requirement/docs-requirementDiagram-005	pass
 requirement/docs-requirementDiagram-006	pass
 requirement/docs-requirementDiagram-007	fail
 requirement/docs-requirementDiagram-008	pass
@@ -20,8 +20,8 @@ requirement/e2e-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-
 requirement/e2e-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-dark-color-theme	pass
 requirement/e2e-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-dark-theme	pass
 requirement/e2e-requirement-nightly-check-a-diagram-with-a-title-neo-look-redux-theme	pass
-requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-default	fail
-requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-elk-layout	fail
+requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-default	pass
+requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-elk-layout	pass
 requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-handdrawn-look	fail
 requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-htmllabels-default	fail
 requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-htmllabels-elk-layout	fail
@@ -176,7 +176,7 @@ requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-
 requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-style-statement-neo-look-redux-dark-color-theme	pass
 requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-style-statement-neo-look-redux-dark-theme	pass
 requirement/e2e-requirement-nightly-check-requirements-with-styles-applied-from-style-statement-neo-look-redux-theme	pass
-requirement/e2e-requirement-pr-check-sample	fail
+requirement/e2e-requirement-pr-check-sample	pass
 requirement/e2e-requirement-pr-check-should-render-a-basic-requirement-diagram-with-relationship-in-classic-look-and-default-theme	fail
 requirement/e2e-requirement-visual-check-with-a-theme-default	n/a
 requirement/e2e-requirement-visual-check-with-a-title-default	n/a

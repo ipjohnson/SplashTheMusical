@@ -76,6 +76,13 @@ internal sealed class LayeredScratch
 	internal int[] LayerStarts = [];
 	internal int[] SweepFirst = [];
 	internal int[] SweepOther = [];
+	internal int[] SweepThird = [];
+	internal readonly List<Ordering.EndLink> OrderEnds = [];
+	internal int[] OrderSideOf = [];
+	internal readonly List<List<double>> OrderSideFixed = [];
+	internal bool[] OrderSideOwn = [];
+	internal (List<double>? Up, List<double>? Down)[] OrderOffsets = [];
+	internal readonly List<List<double>> OrderOffsetLists = [];
 	internal int[] SweepBest = [];
 	internal (double Key, int Link, int Tie, int Vertex)[] Keys = [];
 	internal (int Upper, int Lower)[] CrossLinks = [];
@@ -149,6 +156,14 @@ internal sealed class LayeredScratch
 	internal readonly List<(LayeredGraphEdge Edge, LayeredBox[] Boxes)> Routed = [];
 	internal readonly List<((int Node, int Outward) Key, LayeredBox[] Boxes, int Index, double End, double Side, LayeredLabel Label)> Ends = [];
 
+	// S9, for the order of a container's children without edges.
+	internal int[] OutsideRank = [];
+	internal int[] ChildSlot = [];
+	internal double[] ChildSum = [];
+	internal int[] ChildEnds = [];
+	internal int[] ChildOrder = [];
+	internal readonly List<int> ChildrenInOrder = [];
+
 	/// <summary>The slots of the collections and arrays, which a caller that keeps the instance can limit.</summary>
 	public long Size
 	{
@@ -167,7 +182,8 @@ internal sealed class LayeredScratch
 			size += Slot.Length + ComponentParent.Length + EnteredNodes.Length + GroupOf.Length + Places.Length + GroupOrder.Length
 				+ LeafStack.Capacity + Nested(Groups) + Components.Capacity;
 			size += OrderUp.Length + OrderDown.Length + Nested(AdjacencyLists) + ComponentOf.Length + OrderPosition.Length + OrderLinkUp.Length + Nested(OrderLayers)
-				+ OrderView.Capacity + LayerStarts.Length + SweepFirst.Length + SweepOther.Length + SweepBest.Length + Keys.Length + CrossLinks.Length + Tree.Length;
+				+ OrderView.Capacity + LayerStarts.Length + SweepFirst.Length + SweepOther.Length + SweepThird.Length + SweepBest.Length + Keys.Length + CrossLinks.Length + Tree.Length
+				+ OrderEnds.Capacity + OrderSideOf.Length + Nested(OrderSideFixed) + OrderSideOwn.Length + OrderOffsets.Length + Nested(OrderOffsetLists);
 			size += Across.Length + Along.Length + Before.Length + After.Length + Loops.Length + Overhang.Length + Margin.Length + IsDummy.Length + IsEdge.Length
 				+ EnteredFromOutside.Length + LeftToOutside.Length + TrackSpacing.Length + VertexUp.Length + VertexDown.Length + Nested(LinkLists) + Position.Length + LinkPool.Capacity + Links.Capacity + EndLabels.Capacity
 				+ EndLabelDone.Length + StackItems.Length + StackOffsets.Length + PortOrder.Length + PlacedLayers.Capacity + Centre.Length
@@ -183,6 +199,7 @@ internal sealed class LayeredScratch
 			size += Jogs.Capacity + Nested(Above) + Owner.Capacity + Depth.Length + DepthState.Length + Track.Length + Split.Length
 				+ BendKind.Length + Bends.Length + Points.Capacity;
 			size += LayerOf.Length + Routed.Capacity + Ends.Capacity;
+			size += OutsideRank.Length + ChildSlot.Length + ChildSum.Length + ChildEnds.Length + ChildOrder.Length + ChildrenInOrder.Capacity;
 			return size;
 		}
 	}
@@ -217,6 +234,8 @@ internal sealed class LayeredScratch
 		Array.Clear(VertexDown);
 		Components.Clear();
 		OrderView.Clear();
+		OrderEnds.Clear();
+		Array.Clear(OrderOffsets);
 		PlacedLayers.Clear();
 		Links.Clear();
 		EndLabels.Clear();

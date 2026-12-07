@@ -117,7 +117,6 @@ e2e-flowchart-visual-check-30-possibility-to-style-text-color-of-nodes-and-subgr
 e2e-flowchart-visual-check-5064-should-render-when-subgraph-child-has-links-to-outside-node-and-subgraph	L3
 e2e-flowchart-visual-check-56-handle-nested-subgraphs-with-outgoing-links-3	L3
 e2e-flowchart-visual-check-57-handle-nested-subgraphs-with-outgoing-links-2	L3
-e2e-flowchart-visual-check-57-x-handle-nested-subgraphs-with-outgoing-links-5	L3
 e2e-flowchart-visual-check-62-should-render-styled-subgraphs	L3
 e2e-flowchart-visual-check-66-more-nested-subgraph-cases-tb	L3
 e2e-flowchart-visual-check-67-more-nested-subgraph-cases-rl	L3
@@ -177,7 +176,6 @@ e2e-flowchart-nightly-check-handdrawn-should-render-subgraphs-with-a-title-start
 e2e-flowchart-nightly-check-handdrawn-should-style-nodes-via-a-class	L3
 e2e-flowchart-nightly-check-handdrawn-text-color-from-classes	L3
 bug #425
-e2e-flowchart-pr-check-52-handle-nested-subgraphs-in-several-levels	L3
 e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph	L3
 e2e-flowchart-visual-check-5059-should-render-when-subgraph-contains-only-subgraphs-has-link-to-outside-and-itself-is-part-of-a-link	L3
 e2e-flowchart-visual-check-74-handle-labels-for-multiple-edges-from-and-to-the-same-couple-of-nodes	L3
@@ -195,10 +193,7 @@ mermaider-agentdriver-mcp-1	L3
 mermaider-agentdriver-work-1	L3
 mermaider-db-flow-04-composing	L3
 mermaider-rfc-build-flow	L3
-parser-flow-direction-004	L3
 parser-subgraph-037	L3
-parser-subgraph-038	L3
-parser-subgraph-039	L3
 bug #436
 e2e-flowchart-visual-check-55-handle-nested-subgraphs-with-outgoing-links-2	L3
 e2e-flowchart-visual-check-6-should-render-a-flowchart-full-of-circles	L3

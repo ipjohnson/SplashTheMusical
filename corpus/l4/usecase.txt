@@ -21,12 +21,12 @@ usecase/docs-usecase-019	pass
 usecase/docs-usecase-020	pass
 usecase/docs-usecase-021	pass
 usecase/docs-usecase-022	pass
-usecase/docs-usecase-023	fail
+usecase/docs-usecase-023	pass
 usecase/docs-usecase-024	pass
 usecase/e2e-usecase-nightly-check-01-basic-use-cases	pass
 usecase/e2e-usecase-nightly-check-02-system-boundaries	fail
 usecase/e2e-usecase-nightly-check-03-actor-variants	pass
-usecase/e2e-usecase-nightly-check-04-labels-and-notes	fail
+usecase/e2e-usecase-nightly-check-04-labels-and-notes	pass
 usecase/e2e-usecase-nightly-check-05-association-markers	fail
 usecase/e2e-usecase-nightly-check-06-uml-relationships	pass
 usecase/e2e-usecase-nightly-check-07-edge-styles-and-animation	pass
@@ -56,7 +56,7 @@ usecase/e2e-usecase-pr-check-themed-elements-default-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-forest-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-neutral-theme	fail
 usecase/mermaider-parser-usecase-parser-049	pass
-usecase/mermaider-usecase-ordering	fail
+usecase/mermaider-usecase-ordering	pass
 usecase/mermaider-usecase-relationships	pass
 usecase/parser-usecase-001	pass
 usecase/parser-usecase-002	pass
