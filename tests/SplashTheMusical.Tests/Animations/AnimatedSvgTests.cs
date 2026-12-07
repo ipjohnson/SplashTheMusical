@@ -632,8 +632,8 @@ public class AnimatedSvgTests
 		var plain = mermaid.Parse(plainSource);
 		var off = disabled.Parse(source);
 
-		// The pooled scratch and the caches grow on the first renders.
-		for (var i = 0; i < 3; i++)
+		// The pooled scratch and the caches grow on the first renders: an instance's bytes settle at its 11th.
+		for (var i = 0; i < 6; i++)
 		{
 			mermaid.Render(plain);
 			mermaid.RenderSvg(plain);
@@ -663,19 +663,17 @@ public class AnimatedSvgTests
 		var body = Fixture("request-flow.mmd");
 		var plain = mermaid.Parse("---\ntitle: Login request\nconfig:\n  layout: dagre\n---\n" + body.Substring(body.IndexOf("flowchart", StringComparison.Ordinal)));
 
-		// The pooled scratch and the caches grow on the first renders.
-		for (var i = 0; i < 3; i++)
+		// The pooled scratch and the caches grow on the first renders: an instance's bytes settle at its 11th.
+		for (var i = 0; i < 4; i++)
 		{
 			mermaid.Render(document);
 			mermaid.RenderSvg(document);
 			mermaid.RenderSvg(plain);
 		}
 
-		// One call's bytes can change when the JIT moves a method to another tier between calls, so each render takes the
-		// fewest bytes of three calls.
-		var stillBytes = Allocations.MeasureAfterCollection(() => mermaid.RenderSvg(document)).Steady;
-		var plainBytes = Allocations.MeasureAfterCollection(() => mermaid.RenderSvg(plain)).Steady;
-		var animatedBytes = Allocations.MeasureAfterCollection(() => mermaid.Render(document)).Steady;
+		var stillBytes = Allocations.Measure(() => mermaid.RenderSvg(document));
+		var plainBytes = Allocations.Measure(() => mermaid.RenderSvg(plain));
+		var animatedBytes = Allocations.Measure(() => mermaid.Render(document));
 
 		// A still render of a diagram with an animation records no layer, and allocates what it does without the block.
 		stillBytes.Should().Be(plainBytes, $"{stillBytes} against {plainBytes}");
