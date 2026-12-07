@@ -139,9 +139,11 @@ internal static class ErLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.Er,
+			Gradient = FlowchartStyles.LookGradient(config),
+			MarkerStrokeWidth = FlowchartStyles.StrokeWidth(config),
 
-			// An HTML label's span has the .edgeLabel background, and an SVG label's rect the .edgeLabel .label rect fill.
-			EdgeLabelBackground = EdgeLabelBackground.Of(Theme(config, ErStyles.EdgeLabelBackgroundName(config)), Theme(config, ErStyles.EdgeLabelBackgroundName(config)), measure.EdgeHtmlLabels),
+			// An HTML label's div has the .labelBkg background, and an SVG label's rect the .edgeLabel .label rect fill.
+			EdgeLabelBackground = EdgeLabelBackground.Of(ErStyles.HtmlLabelBackground(config), Theme(config, ErStyles.EdgeLabelBackgroundName(config)), measure.EdgeHtmlLabels),
 		};
 		return new ErLayout(
 			width,

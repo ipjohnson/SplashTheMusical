@@ -34,6 +34,31 @@ internal static class ErStyles
 			: "edgeLabelBackground";
 	}
 
+	/// <summary>
+	/// The <c>.labelBkg</c> background of an HTML edge label's div: <c>erEdgeLabelBackground</c> in a colour theme that
+	/// sets it, and <c>tertiaryColor</c> at half opacity otherwise. The span inside it holds a block <c>p</c>, so its
+	/// <c>.edgeLabel</c> background paints nothing.
+	/// </summary>
+	public static string? HtmlLabelBackground(MermaidConfig config)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		var options = config.ThemeVariables is { Kind: MermaidValueKind.Mapping } mapping ? mapping : null;
+		string? Option(string name) => options?[name] is { Kind: MermaidValueKind.String } value ? value.String : null;
+		if (EdgeLabelBackgroundName(config) == "erEdgeLabelBackground")
+		{
+			return Option("erEdgeLabelBackground");
+		}
+
+		try
+		{
+			return Option("tertiaryColor") is { } tertiary ? Themes.Khroma.Fade(tertiary, 0.5) : null;
+		}
+		catch (FormatException)
+		{
+			return null;
+		}
+	}
+
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's <c>theme</c> and <c>look</c>.</summary>
 	public static List<CssRule> Rules(MermaidConfig config)
 	{

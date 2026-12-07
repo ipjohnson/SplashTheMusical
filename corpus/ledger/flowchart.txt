@@ -55,7 +55,6 @@ fuzz-4da07481c61f02e4	L1
 fuzz-4da07481c61f02e4	L3
 fuzz-6d5620ca62542de8	L1
 fuzz-75583d70b166ed09	L1
-fuzz-75583d70b166ed09	L3
 fuzz-75d7e945c1eecdd2	L1
 fuzz-774f1754aad38777	L1
 fuzz-e5897e81ba9048ac	L1
@@ -66,7 +65,6 @@ fuzz-1ee482c3cdfc290c	L1
 fuzz-5130f16484ce6712	L1
 fuzz-9ffa165993514084	L1
 fuzz-afa31c09f8559554	L1
-fuzz-afa31c09f8559554	L3
 fuzz-d70b688e31402aa9	L1
 fuzz-e56f6aa0d6750f3d	L1
 bug #342

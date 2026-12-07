@@ -280,9 +280,85 @@ public class ErRenderTests
 		}
 	}
 
+	// addText reads a type's ~ pairs as < and >, and sets the text of the label to what its Markdown shows.
+	[Test]
+	[Arguments(true)]
+	[Arguments(false)]
+	public void AGenericAttributeTypeIsDrawnWithAngleBracketsAsPlainText(bool html)
+	{
+		var book = Node(Layout($$"""
+			---
+			config:
+			  htmlLabels: {{(html ? "true" : "false")}}
+			---
+			erDiagram
+			  BOOK {
+			    type~T~ kind
+			    *List~int~* items
+			  }
+			"""), "entity-BOOK-0");
+
+		// The name, then a type, a name, keys and a comment for each attribute.
+		var labels = book.Labels!;
+		VerifyEquivalent(labels[1].Box.Lines.SelectMany(line => line).ToList(), new List<LabelRun> { new("type<T>", false, false) });
+		VerifyEquivalent(labels[5].Box.Lines.SelectMany(line => line).ToList(), new List<LabelRun> { new("List<int>", false, false) });
+		labels[1].Box.AlignStart.Should().BeTrue();
+	}
+
+	[Test]
+	public void AStyledEntityNameIsDrawnInItsFontSizeAndAnSvgLabelKeepsItsOwnWeight()
+	{
+		const string Source = """
+			erDiagram
+			  c[CUSTOMER]
+			  classDef bold font-size:24px, font-weight: bold
+			  class c bold
+			""";
+		var html = Node(Layout(Source), "entity-c-0").Labels!.Single().Box;
+		html.FontSize.Should().Be(24);
+
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  htmlLabels: false\n---\n" + Source));
+		svg.Should().Contain("font-weight=\"normal\" font-style=\"normal\">CUSTOME<");
+	}
+
+	// The div of an HTML label has .labelBkg's background, tertiaryColor faded to half outside the colour themes. Its span
+	// holds a block p, so the span's .edgeLabel background paints nothing.
+	[Test]
+	[Arguments("redux", "rgba(255, 255, 255, 0.5)")]
+	[Arguments("redux-color", "#FFFFFF")]
+	public void AnHtmlEdgeLabelHasTheLabelBkgBackground(string theme, string paint)
+	{
+		var layout = Layout($"---\nconfig:\n  theme: {theme}\n---\nerDiagram\n  A ||--o{{ B : has\n");
+		layout.Style.EdgeLabelBackground!.Paint.Should().Be(paint);
+	}
+
+	// mermaid.js draws the box, its rows and its dividers through roughjs, as paths the neo look's rules stroke with the
+	// theme's gradient.
+	[Test]
+	public void TheBoxRowsAndDividersAreRoughjsPathsStrokedWithTheGradient()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
+			---
+			config:
+			  look: neo
+			  theme: neo
+			---
+			erDiagram
+			  CAR {
+			    string reg PK
+			  }
+			"""));
+
+		svg.Should().Contain("<linearGradient id=\"mermaid-gradient\"");
+		svg.Should().Contain("<g class=\"outer-path\"><path d=\"M");
+		svg.Should().Contain("<g class=\"row-rect-odd\"><path d=\"M");
+		svg.Should().Contain("<g class=\"divider\"><path d=\"M");
+		svg.Should().NotContain("<line ");
+	}
+
 	private static FlowchartNodeDrawing Node(ErLayout layout, string id) => layout.Root.Nodes.Single(node => node.Id == id);
 
-	private static int Dividers(FlowchartNodeDrawing node) => node.Geometry!.Elements.Count(element => element.Kind == ShapeElementKind.Line && element.Class == "divider");
+	private static int Dividers(FlowchartNodeDrawing node) => node.Geometry!.Elements.Count(element => element.Kind == ShapeElementKind.Polygon && element.Class == "divider");
 
 	private static ErLayout Layout(string source)
 	{

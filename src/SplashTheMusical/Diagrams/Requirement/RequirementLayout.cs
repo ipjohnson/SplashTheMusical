@@ -121,6 +121,8 @@ internal static class RequirementLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.Requirement,
+			Gradient = FlowchartStyles.LookGradient(config),
+			MarkerStrokeWidth = FlowchartStyles.StrokeWidth(config),
 
 			// An HTML label's div has the .labelBkg background, and an SVG label's rect the .edgeLabel .label rect fill.
 			EdgeLabelBackground = EdgeLabelBackground.Of(

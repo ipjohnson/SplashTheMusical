@@ -51,6 +51,21 @@ internal sealed class FlowchartLabelBox
 	/// <summary>The size the label is measured and drawn in, or <c>null</c> for the drawing's.</summary>
 	public double? FontSize { get; set; }
 
+	/// <summary>
+	/// Whether each run sets its own <c>font-weight</c> and <c>font-style</c>, <c>normal</c> ones too, as the tspans of
+	/// <c>createText</c>'s SVG label do, so that a weight or style of the node's does not reach the text.
+	/// </summary>
+	public bool RunsSetStyle { get; set; }
+
+	/// <summary>
+	/// Whether an SVG label is drawn at <c>createText</c>'s origin, as a shape's <c>addText</c> places it, so line i's
+	/// baseline is at (1.1i + 1)em below the label's place.
+	/// </summary>
+	public bool AtTextOrigin { get; set; }
+
+	/// <summary>Whether the label is underlined, as a static class member's <c>text-decoration:underline</c> draws it.</summary>
+	public bool Underline { get; set; }
+
 	/// <summary>Whether the label shows any text, which is when the oracle finds a box for it.</summary>
 	public bool HasText
 	{

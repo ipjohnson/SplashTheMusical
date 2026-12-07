@@ -20,8 +20,11 @@ internal sealed record ClassBoxContent(
 	bool HideEmptyMembersBox,
 	bool UseGradient);
 
-/// <summary>A member or method line: its text and whether its classifier makes it italic, as an abstract one is.</summary>
-internal readonly record struct ClassBoxLine(string Text, bool Italic);
+/// <summary>
+/// A member or method line: its text, and whether its classifier makes it italic, as an abstract one is, or underlines
+/// it, as a static one is.
+/// </summary>
+internal readonly record struct ClassBoxLine(string Text, bool Italic, bool Underline = false);
 
 /// <summary>
 /// <c>classBox</c> with <c>textHelper</c>: the annotation, the bold name and the members and methods, each through
@@ -53,7 +56,7 @@ internal static class ClassBox
 		var yOffset = 0.0;
 		foreach (var member in content.Members)
 		{
-			yOffset += memberGroup.Add(Text(measure, member.Text, false, member.Italic), yOffset) + textPadding;
+			yOffset += memberGroup.Add(Text(measure, member.Text, false, member.Italic, member.Underline), yOffset) + textPadding;
 		}
 
 		var membersHeight = memberGroup.Bounds.IsEmpty || memberGroup.Bounds.Height <= 0 ? gap / 2 : memberGroup.Bounds.Height;
@@ -62,7 +65,7 @@ internal static class ClassBox
 		var methodsOffset = 0.0;
 		foreach (var method in content.Methods)
 		{
-			methodsOffset += methodGroup.Add(Text(measure, method.Text, false, method.Italic), methodsOffset) + textPadding;
+			methodsOffset += methodGroup.Add(Text(measure, method.Text, false, method.Italic, method.Underline), methodsOffset) + textPadding;
 		}
 
 		var annotationHeight = annotation.Height;
@@ -142,16 +145,17 @@ internal static class ClassBox
 
 		var neoLine = measure.Look == "neo" && !content.UseGradient;
 		var dividerClass = neoLine ? "divider neo-line" : "divider";
+		var paint = RoughOutline.Paint(node);
 		var elements = new List<ShapeElement>
 		{
-			new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight },
+			new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Roughjs = paint },
 		};
 		if (!empty || renderExtraBox)
 		{
 			var firstLineY = annotationGroupHeight + labelGroupHeight + top + padding;
 			var secondLineY = annotationGroupHeight + labelGroupHeight + membersGroupHeight + top + (gap * 2) + padding;
-			elements.Add(Divider(dividerClass, rectX, rectWidth, firstLineY));
-			elements.Add(Divider(dividerClass, rectX, rectWidth, secondLineY));
+			elements.Add(Divider(dividerClass, rectX, rectWidth, firstLineY, paint));
+			elements.Add(Divider(dividerClass, rectX, rectWidth, secondLineY, paint));
 		}
 
 		var labels = new List<(FlowchartLabelBox Box, double X, double Y)>();
@@ -178,14 +182,15 @@ internal static class ClassBox
 	}
 
 	/// <summary>A divider line across the frame, its end 0.001 lower so a gradient stroke has a box to paint.</summary>
-	private static ShapeElement Divider(string cls, double x, double width, double y) =>
-		new() { Kind = ShapeElementKind.Line, Class = cls, X = x, Y = y, Width = x + width, Height = y + 0.001 };
+	private static ShapeElement Divider(string cls, double x, double width, double y, RoughPaint paint) =>
+		new() { Kind = ShapeElementKind.Line, Class = cls, X = x, Y = y, Width = x + width, Height = y + 0.001, Roughjs = paint };
 
 	/// <summary>
 	/// <c>addText</c>'s label: the text with the backslash before an SVG label's visibility left out, through
-	/// <c>createText</c> at a width it does not reach, in bold for the name and italic for an abstract member.
+	/// <c>createText</c> at a width it does not reach, in bold for the name, italic for an abstract member and underlined
+	/// for a static one.
 	/// </summary>
-	private static FlowchartLabelBox Text(FlowchartMeasure measure, string text, bool bold, bool italic)
+	private static FlowchartLabelBox Text(FlowchartMeasure measure, string text, bool bold, bool italic, bool underline = false)
 	{
 		var html = measure.NodeHtmlLabels;
 		if (!html && text.StartsWith('\\'))
@@ -209,9 +214,12 @@ internal static class ClassBox
 			}
 		}
 
-		return html
+		var box = html
 			? FlowchartLabelText.Measure(lines, measure.Font, double.PositiveInfinity, 0, true)
 			: FlowchartLabelText.MeasureSvg(lines, measure.Font, double.PositiveInfinity, 0, false);
+		box.Underline = underline;
+		box.AtTextOrigin = !html;
+		return box;
 	}
 
 	/// <summary>A <c>g</c> of <c>textHelper</c>: its texts, each at <c>translate(0, -height / (2 * lines) + yOffset)</c>.</summary>

@@ -187,6 +187,53 @@ public class ClassRenderTests
 		}
 	}
 
+	// mermaid.js draws the frame and the dividers through roughjs, as paths the neo look's rules stroke 2px wide, in the
+	// theme's gradient where it has one.
+	[Test]
+	[Arguments("neo", true)]
+	[Arguments("redux", false)]
+	public void TheFrameAndDividersAreRoughjsPaths(string theme, bool gradient)
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg($$"""
+			---
+			config:
+			  look: neo
+			  theme: {{theme}}
+			---
+			classDiagram
+			  class Duck {
+			    +int age
+			    +swim()
+			  }
+			"""));
+
+		svg.Should().Contain("<g class=\"basic label-container outer-path\"><path d=\"M");
+		svg.Should().Contain(gradient ? "<g class=\"divider\"><path d=\"M" : "<g class=\"divider neo-line\"><path d=\"M");
+		svg.Contains("<linearGradient id=\"mermaid-gradient\"", StringComparison.Ordinal).Should().Be(gradient);
+		svg.Should().NotContain("<line ");
+	}
+
+	[Test]
+	[Arguments(true)]
+	[Arguments(false)]
+	public void AStaticMemberIsUnderlined(bool html)
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg($$"""
+			---
+			config:
+			  htmlLabels: {{(html ? "true" : "false")}}
+			---
+			classDiagram
+			  class Worker {
+			    +Create()$
+			    +int count
+			  }
+			"""));
+
+		svg.Should().Contain("text-decoration=\"underline\"");
+		svg.Split("text-decoration=\"underline\"").Length.Should().Be(2, "only the static member is underlined");
+	}
+
 	private static ClassLayout Layout(string source)
 	{
 		var document = (ClassDocument)Mermaid.Default.Parse(source);
