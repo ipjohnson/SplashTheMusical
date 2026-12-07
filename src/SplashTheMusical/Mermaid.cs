@@ -496,8 +496,23 @@ public sealed partial class Mermaid : IMermaid
 	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> of an animation with state
 	/// tracks, their lowering, whose overlays the recording records.
 	/// </param>
+	/// <param name="played">
+	/// The animation the render plays, which <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>
+	/// chose, or <c>null</c> for none.
+	/// </param>
+	/// <param name="choose">Whether the render chooses the animation it plays: the document's, or its ending <see cref="AnimationOptions.Ending"/> names.</param>
 	/// <returns>The placed callouts, groups and reasons and the view of a close focus, or <c>null</c> when it draws none.</returns>
-	private AttentionDrawing? Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null, AnimationStates? states = null)
+	private AttentionDrawing? Render(
+		MermaidDocument document,
+		IBufferWriter<byte> output,
+		RenderOptions? options,
+		ResourceLimits limits,
+		Checkpoint checkpoint,
+		RenderScratch scratch,
+		LayerRecording? layers = null,
+		AnimationStates? states = null,
+		DiagramAnimation? played = null,
+		bool choose = true)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -511,6 +526,11 @@ public sealed partial class Mermaid : IMermaid
 		var look = LookFor(options);
 		var animationOptions = options?.Animation ?? _options.Animation;
 		ReportAnimation(document, animationOptions, options?.Diagnostics);
+		if (choose)
+		{
+			played = AnimationEndings.Played(document.Animation, animationOptions, options?.Diagnostics);
+		}
+
 		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{
@@ -540,10 +560,10 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && layers is null, layers);
-		states ??= animationOptions.Enabled && document.Animation is { } stated && module is IAnimatedRenderer && AnimationStates.HasStates(stated)
+		states ??= animationOptions.Enabled && played is { } stated && module is IAnimatedRenderer && AnimationStates.HasStates(stated)
 			? AnimationStates.Lower(stated, ScopeOf(module, document))
 			: null;
-		var writesAnimation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { Steps.Count: > 0, Duration.Ticks: > 0 };
+		var writesAnimation = svg.WritesAnimation && animationOptions.Enabled && played is { Steps.Count: > 0, Duration.Ticks: > 0 };
 
 		// An output that plays the animation draws every state, and a still output the states of the final frame.
 		var all = states is not null && (writesAnimation || (layers is not null && states.Lowered.Duration > TimeSpan.Zero));
@@ -551,7 +571,7 @@ public sealed partial class Mermaid : IMermaid
 		var attention = states is not null && roles is not null && module is IAnimatedRenderer placing && layout.ViewBox is { } diagram && AttentionDrawing.Draws(states)
 			? new AttentionDrawing(states, ScopeOf(module, document), element => placing.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all)
 			: null;
-		var animation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { } model && module is IAnimatedRenderer animated
+		var animation = svg.WritesAnimation && animationOptions.Enabled && played is { } model && module is IAnimatedRenderer animated
 			? AnimationStylesheet.Build(
 				states?.Lowered ?? model,
 				ScopeOf(module, document),

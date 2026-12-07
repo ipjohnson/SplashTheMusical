@@ -63,6 +63,46 @@ public class StmRenderAnimatedTests
 	}
 
 	[Test]
+	public void AnimatedWritesEachEndingItDoesNotPlayToAFolderOfItsOwn()
+	{
+		var source = AnimationModelTests.Source(AnimationEndingTests.Block, AnimationEndingTests.Body);
+		var folder = Directory.CreateTempSubdirectory("stm-endings-").FullName;
+		try
+		{
+			var (code, _, stderr) = Run(source, "render", "--animated", "-o", folder, "--ending", "API 1 times out");
+
+			code.Should().Be(0);
+			stderr.Should().BeEmpty();
+			var animated = Mermaid.Default.RenderAnimated(source, new RenderOptions { Animation = new AnimationOptions { Ending = "API 1 times out" } });
+			var other = animated.Endings[0].Svg!;
+			File.ReadAllText(Path.Combine(folder, "manifest.json")).Should().Be(animated.Manifest + "\n");
+			File.ReadAllText(Path.Combine(folder, "ending-0", "manifest.json")).Should().Be(other.Manifest + "\n");
+			File.ReadAllText(Path.Combine(folder, "ending-0", "base.svg")).Should().Be(other.Base + "\n");
+			Directory.GetFiles(Path.Combine(folder, "ending-0")).Should().HaveCount(other.Layers.Count + 2);
+			Directory.GetDirectories(folder).Select(Path.GetFileName).Should().Equal("ending-0");
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	[Test]
+	public void EndingNamesAnEndingTheDiagramHas()
+	{
+		var source = AnimationModelTests.Source(AnimationEndingTests.Block, AnimationEndingTests.Body);
+
+		var (code, stdout, stderr) = Run(source, "render", "--ending", "Sad path");
+		var still = Run("flowchart LR\n  A --> B\n", "render", "--ending", "Sad path");
+
+		code.Should().Be(1);
+		stdout.Should().BeEmpty();
+		stderr.Should().Be("stm: <stdin> has no ending named 'Sad path': its endings are 'Happy path', 'API 1 times out'\n");
+		still.Should().Be((1, "", "stm: <stdin> has no endings, so --ending does not apply\n"));
+		Run(source, "render", "--ending", "API 1 times out").Stdout.Should().Contain("\"ending\":1");
+	}
+
+	[Test]
 	public void ADiagramThatDoesNotAnimateFails()
 	{
 		var (code, stdout, stderr) = Run("flowchart LR\n  A --> B\n", "render", "--bundle");

@@ -36,7 +36,55 @@ public sealed partial class Mermaid
 	private AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var model = (options?.Animation ?? _options.Animation).Enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
+		var played = AnimationEndings.Played(document.Animation, options?.Animation ?? _options.Animation, options?.Diagnostics);
+		var (layered, still, @base, layers, total) = RenderLayers(document, options, limits, checkpoint, played);
+		if (layered is null)
+		{
+			return new AnimatedSvg(still, limits);
+		}
+
+		if (layered.Model.Endings.Count == 0)
+		{
+			var single = layered.Manifest(null, null);
+			ResourceGuard.OutputLength(total + single.Length, limits);
+			return new AnimatedSvg(layered, still, @base, layers, single, limits);
+		}
+
+		// Each ending the render does not play is a render of its own, whose diagnostics the first already gave.
+		var others = new AnimatedSvg?[layered.Model.Endings.Count];
+		var quiet = options is null ? null : options with { Diagnostics = null };
+		foreach (var (index, animation) in AnimationEndings.Others(layered.Model))
+		{
+			checkpoint.Check();
+			var other = RenderLayers(document, quiet, limits, checkpoint, animation);
+			if (other.Layered is null)
+			{
+				continue;
+			}
+
+			var own = other.Layered.Manifest(null, null);
+			total += other.Length + own.Length;
+			ResourceGuard.OutputLength(total, limits);
+			others[index] = new AnimatedSvg(other.Layered, other.Still, other.Base, other.Layers, own, limits);
+		}
+
+		var manifest = layered.Manifest(null, null, others);
+		ResourceGuard.OutputLength(total + manifest.Length, limits);
+		return new AnimatedSvg(layered, still, @base, layers, manifest, limits, others);
+	}
+
+	/// <summary>
+	/// The still attribute output of <paramref name="played"/> cut into the base and the layers, with their length, or
+	/// the still alone when it does not animate.
+	/// </summary>
+	private (LayeredDocument? Layered, string Still, string Base, List<AnimatedLayer> Layers, long Length) RenderLayers(
+		MermaidDocument document,
+		RenderOptions? options,
+		ResourceLimits limits,
+		Checkpoint checkpoint,
+		DiagramAnimation? played)
+	{
+		var model = (options?.Animation ?? _options.Animation).Enabled && played is { Duration.Ticks: > 0 } resolved ? resolved : null;
 		var states = model is not null && AnimationStates.HasStates(model) && ModuleFor(document) is IAnimatedRenderer
 			? AnimationStates.Lower(model, ScopeOf(ModuleFor(document), document))
 			: null;
@@ -65,7 +113,7 @@ public sealed partial class Mermaid
 
 		var scratch = _bufferPool.Rent();
 		var recording = new LayerRecording(elements, [.. painted], [.. scaled], scratch.Output);
-		var attention = Render(document, scratch.Output, options, limits, checkpoint, scratch, recording, states);
+		var attention = Render(document, scratch.Output, options, limits, checkpoint, scratch, recording, states, played, choose: false);
 		var bytes = scratch.Output.WrittenSpan.ToArray();
 		_bufferPool.Return(scratch);
 		var still = Encoding.UTF8.GetString(bytes);
@@ -73,7 +121,7 @@ public sealed partial class Mermaid
 		ResourceGuard.OutputLength(total, limits);
 		if (animation is null || model is null)
 		{
-			return new AnimatedSvg(still, limits);
+			return (null, still, still, [], total);
 		}
 
 		checkpoint.Check();
@@ -90,8 +138,6 @@ public sealed partial class Mermaid
 			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg));
 		}
 
-		var manifest = layered.Manifest(null, null);
-		ResourceGuard.OutputLength(total + manifest.Length, limits);
-		return new AnimatedSvg(layered, still, @base, layers, manifest, limits);
+		return (layered, still, @base, layers, total);
 	}
 }

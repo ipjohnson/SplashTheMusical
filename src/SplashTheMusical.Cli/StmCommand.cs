@@ -8,9 +8,9 @@ namespace SplashTheMusical.Cli;
 public static partial class StmCommand
 {
 	public const string Usage = """
-		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes]
-		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file]
-		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file]
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name]
+		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
+		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
 		       stm parse [input]
 		       stm format [input] [-o output]
 		       stm animate --expand [input]
@@ -40,7 +40,9 @@ public static partial class StmCommand
 		attribute output, cut in the still's order: base.svg, layer-<n>.svg for each later run of one animated element or
 		of untouched elements, and manifest.json with the steps and the tracks, all in the folder -o names. --bundle
 		writes the manifest with each SVG's text inlined, as one JSON document. Both exit with 1 when the diagram does
-		not animate.
+		not animate. Of an animation with endings, --animated also writes the files of each ending it does not play to
+		the folder ending-<n>, n counting the endings from 0.
+		--ending names the ending of the animation block that plays, instead of the first.
 		""";
 
 	private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -135,6 +137,7 @@ public static partial class StmCommand
 			SiteConfig = site,
 			Look = options.Look,
 			Output = options.Attributes || options.Animated || options.Bundle ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+			Animation = new AnimationOptions { Ending = options.Ending },
 		});
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		var report = command == "parse" ? stdout : stderr;
@@ -151,6 +154,15 @@ public static partial class StmCommand
 		if (command == "parse")
 		{
 			return 0;
+		}
+
+		if (options.Ending is { } ending && document!.Animation?.Endings.Any(e => e.Name == ending) != true)
+		{
+			var endings = document.Animation?.Endings ?? [];
+			stderr.Write(endings.Count == 0
+				? $"stm: {options.Input ?? "<stdin>"} has no endings, so --ending does not apply\n"
+				: $"stm: {options.Input ?? "<stdin>"} has no ending named '{ending}': its endings are {string.Join(", ", endings.Select(e => $"'{e.Name}'"))}\n");
+			return 1;
 		}
 
 		if (options.Animated || options.Bundle)
@@ -198,16 +210,28 @@ public static partial class StmCommand
 			return 0;
 		}
 
-		var folder = options.Output!;
-		Directory.CreateDirectory(folder);
-		File.WriteAllText(Path.Combine(folder, "base.svg"), animated.Base + "\n", Utf8);
-		foreach (var layer in animated.Layers)
+		WriteFiles(options.Output!, animated);
+		for (var i = 0; i < animated.Endings.Count; i++)
 		{
-			File.WriteAllText(Path.Combine(folder, layer.FileName), layer.Svg + "\n", Utf8);
+			if (animated.Endings[i].Svg is { } other && other != animated)
+			{
+				WriteFiles(Path.Combine(options.Output!, "ending-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)), other);
+			}
 		}
 
-		File.WriteAllText(Path.Combine(folder, "manifest.json"), animated.Manifest + "\n", Utf8);
 		return 0;
+
+		static void WriteFiles(string folder, AnimatedSvg animated)
+		{
+			Directory.CreateDirectory(folder);
+			File.WriteAllText(Path.Combine(folder, "base.svg"), animated.Base + "\n", Utf8);
+			foreach (var layer in animated.Layers)
+			{
+				File.WriteAllText(Path.Combine(folder, layer.FileName), layer.Svg + "\n", Utf8);
+			}
+
+			File.WriteAllText(Path.Combine(folder, "manifest.json"), animated.Manifest + "\n", Utf8);
+		}
 	}
 
 	/// <summary>The JSON object of the config file, with <c>theme</c> set to <paramref name="theme"/> when it is given.</summary>
@@ -271,11 +295,11 @@ public static partial class StmCommand
 		return 2;
 	}
 
-	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle)
+	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending)
 	{
 		public static Options? Parse(string command, IReadOnlyList<string> args, out string? error)
 		{
-			string? input = null, output = null, look = null, theme = null, config = null;
+			string? input = null, output = null, look = null, theme = null, config = null, ending = null;
 			bool attributes = false, animated = false, bundle = false;
 			error = null;
 			for (var i = 1; i < args.Count && error is null; i++)
@@ -294,6 +318,9 @@ public static partial class StmCommand
 						break;
 					case "--config" when command == "render":
 						error = Next(args, ref i, ref config);
+						break;
+					case "--ending" when command == "render":
+						error = Next(args, ref i, ref ending);
 						break;
 					case "--attributes" when command == "render":
 						error = attributes ? $"{arg} is given twice" : null;
@@ -322,7 +349,7 @@ public static partial class StmCommand
 				error = "--animated needs -o with the folder it writes the SVGs and the manifest to";
 			}
 
-			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle) : null;
+			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending) : null;
 		}
 
 		// The value after the option at i, or the error when it is missing or the option was given before.

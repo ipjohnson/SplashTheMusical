@@ -10,7 +10,8 @@ plays, pauses and steps the stylesheet output, and the site's [animation guide](
 playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
 ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`, and
 so are the [attention actions](#attention-actions) `focus`, `callout`, `group` and `because` of
-ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`. Its
+ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, and the [endings](#endings) of
+ipjohnson/SplashTheMusical#506, by `AnimationReader` and `AnimationEndings`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -29,6 +30,8 @@ caption for each step. So steps are part of the model, and every output can be p
   an optional label.
 - An author who wants exact control writes tracks: a target, a property, and keyframes or a span with times and
   easing. Marks between the tracks give it steps.
+- An author who has several outcomes writes the steps they share and an ending per outcome. A host offers the endings
+  as a choice.
 - `stm animate --expand` prints the tracks and marks any basic form becomes, so an author can start with a word and
   edit the result.
 - Every form resolves to a list of steps, each with a begin, an end and a label, which a host shows as "Step 3 of 6"
@@ -71,6 +74,7 @@ caption for each step. So steps are part of the model, and every output can be p
 | How problems are reported | `DiagramAnimation.Problems` on the parsed document, each typed, and a copy in `RenderOptions.Diagnostics` |
 | What holds the two players to each other | `FrameAt(t)`, STM's still frame of the diagram at time `t`, and `FrameAtStep(n)` |
 | What mermaid.js draws | The final state |
+| What an ending is | A whole animation: the shared steps followed by its own. The SVG plays the first, or the one `AnimationOptions.Ending` names |
 
 ## What mermaid.js has today
 
@@ -384,6 +388,61 @@ The root's size and view box grow to hold them. `FocusLowering` multiplies the d
 `opacity`, one track per element, so both players and `FrameAt` read one opacity. The manifest's `view` and the
 stylesheet output's view group carry the view.
 
+### Endings
+
+One diagram often has several stories: the request that succeeds, the one that times out, the one that finds the
+database slow. The steps under `steps:` are the beginning every ending shares, and each ending names its outcome and
+holds the steps after it:
+
+```yaml
+animation:
+  steps:
+    - label: A request reaches API 1
+      travel: Client -> Balancer -> API 1 "GET /orders"
+  endings:
+    - name: Happy path
+      as: ok
+      steps:
+        - travel: API 1 -> Orders DB "query"
+        - travel: Orders DB -> API 1 -> Balancer -> Client "200 OK"
+    - name: API 1 times out
+      as: fail
+      steps:
+        - label: API 1 hangs
+          highlight: API 1
+        - mark: { API 1: fail }
+          badge: { at: API 1, text: timeout, as: fail }
+```
+
+| Key | Meaning |
+|---|---|
+| `name` | What the ending shows. A host offers it as a choice, and a screen reader hears it before the ending's steps. Each ending has its own |
+| `as` | The ending's role, `ok`, `fail`, `warn` or `info`. Optional |
+| `steps` | The steps after the shared ones |
+| `tracks` | Tracks only this ending plays, after the block's own |
+| `marks` | Marks that replace the marks of the ending's steps, as the block's `marks` replace those of the shared steps |
+
+Each ending is a whole animation of its own, shared beginning included: the block read with its `steps` followed by the
+ending's. So its state goes on from the shared steps: a `count` rolls from the count the shared steps left, and a
+`show` of an element the shared steps showed adds nothing. The block's own tracks play in every ending. An ending's
+steps are the block's marks, or else the shared steps' marks, followed by its own marks, or else its steps' marks. Its
+`Begin` is the end of the shared part, the latest of those first marks. The intro is only ever among the shared steps,
+so every ending has the same, and an ending with no step after it has none.
+
+`DiagramAnimation.Endings` holds the endings in source order, and the block's own `Duration`, `Intro`, `Tracks` and
+`Steps` are the first ending's. A block has a preset or endings, not both. An ending without a name, with the name of an
+ending before it, or without steps, tracks or marks is an `InvalidValue` problem, which drops it. A problem in the shared
+steps or the block's tracks is reported once, not once per ending. The endings are held to
+`ResourceLimits.MaxAnimationTracks` and `MaxAnimationKeyframes` together, as each ending's tracks and marks are read.
+
+The stylesheet output plays the first ending, or the one `AnimationOptions.Ending` names. A name the block has no ending
+of plays the first, with a warning in `RenderOptions.Diagnostics`. `stm render --ending <name>` refuses such a name. The
+`metadata` element and the manifest list every ending with its role and its `begin`, so a host offers the choice, and
+the manifest carries the manifest of each other ending, so a Flutter host switches without a second render.
+
+`stm animate --expand` writes the block's marks, or the shared steps' marks, as the block's `marks`, and each ending
+with its name and role, all its tracks and its own marks, so the expansion keeps every ending's tracks and steps.
+
 ### Step labels
 
 A step's label is its `label` when it has one, and otherwise the `"text"` at the end of the first route its actions
@@ -539,9 +598,18 @@ public sealed record DiagramAnimation                       // MermaidDocument.A
 	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
 	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
 	public IReadOnlyList<AnimationProblem> Problems { get; }
+	public IReadOnlyList<AnimationEnding> Endings { get; }    // none without endings; the block's own are the first's
 }
 
 public sealed record AnimationStep(TimeSpan Begin, TimeSpan End, string Label, string? From, string? To);
+
+public sealed record AnimationEnding
+{
+	public string Name { get; }
+	public AnimationRole? Role { get; }                       // as
+	public TimeSpan Begin { get; }                            // the end of the shared steps
+	public DiagramAnimation Animation { get; }                // the ending played whole, without endings or problems
+}
 ```
 
 `From` and `To` are the source ids of the ends of the step's first `travel`, or of a mark's `from` and `to`.
@@ -551,7 +619,8 @@ the same YAML, as `Mermaid.ExpandAnimation` gives it. It replaces the lines of t
 other line. Times are written to the tick, so the expansion parses to the same tracks and steps. `stm animate --resolve
 <file>` prints the resolved model as JSON: `duration`, `loop`, and `hold` and `intro` in seconds, the `steps` as the manifest writes
 them, and the `tracks`, each with its `id`, `target`, the ids of the `elements` it names, `property`, `begin` and `end`,
-and its `keys`, as the manifest writes them, or its `travel` span. The expansion is a pure function of the document, so
+and its `keys`, as the manifest writes them, or its `travel` span. A block with endings also has `endings`, each with
+its `name`, `as`, `begin`, `duration`, `intro`, `steps` and `tracks`. The expansion is a pure function of the document, so
 two runs on one source print the same text. Both print the block's problems to stderr as `--check` does.
 
 ## Problems
@@ -600,6 +669,7 @@ These rules keep the problems few:
 | `Enabled` | `true` | `false` draws the final state and writes no animation. |
 | `Autoplay` | `true` | The animation plays on load: the stylesheet output plays its cycle once with no host, and the `metadata` element and the manifest say `"autoplay": true`, so a host's player plays and loops it. `false` starts paused at the final state. |
 | `OnProblem` | `Drop` | `Drop` draws what is valid and adds each problem to `RenderOptions.Diagnostics` with its code. `Refuse` throws `MermaidParseException` on the first Error, for a pipeline that should fix the source before it ships. |
+| `Ending` | `null` | The name of the [ending](#endings) the render plays. `null` plays the first, and so does a name the block has no ending of, with a warning in `RenderOptions.Diagnostics`. |
 
 `stm animate --check <file>` prints each problem as a compiler does, `<file>:<line>:<column>: <severity> <code>:
 <message>`, with `(did you mean 'e2'?)` after a suggestion, and exits with 1 on an Error. `--json` prints a JSON array
@@ -682,6 +752,9 @@ animations through the Web Animations API: `svg.getAnimations({ subtree: true })
 - The element is a child of the root `svg`, and there is one, only in the stylesheet output of a document with an
   animation and `AnimationOptions.Enabled`. Its text is the JSON, escaped as XML text, so `textContent` returns it.
   `metadata.schema.json` is its schema, and each member equals the manifest's of the same name.
+- Of a block with endings, it also holds `ending`, the index of the ending the SVG plays, and `endings`, each with its
+  `name`, `as` and `begin`, as the manifest has them without their manifests. A host that offers another ending renders
+  the diagram again with `AnimationOptions.Ending`.
 - The host drives each animation of `svg.getAnimations({ subtree: true })` whose `animationName` starts with
   `<svg id>-stm-anim-`, the names of the scoped `@keyframes` rules. mermaid's own `dash` and step animations are not
   among them.
@@ -716,7 +789,8 @@ animation a host has paused or played through the Web Animations API, so such a 
 
 A screen reader hears the story once, in order. The root's `desc`, which mermaid.js writes from `accDescr`, gets a line
 per step after the author's text, `1. ` and the step's label, and a step whose label is blank has none. The root's
-`aria-describedby` names it, also when the document has no `accDescr`. Each travel's dot and highlight carries
+`aria-describedby` names it, also when the document has no `accDescr`. Of a block with endings, a line `Ending: ` and
+the played ending's name comes before the first of its own steps. Each travel's dot and highlight carries
 `aria-hidden="true"`, so the accessibility tree has neither. The attribute output, and an animation that is not
 `Enabled`, keep the author's `desc` alone, because they draw no story.
 
@@ -767,6 +841,10 @@ the final state.
 - The base, the layers and the manifest together are held to `ResourceLimits.MaxOutputLength`, and the render to the
   deadline and the token as `RenderSvg` is.
 - `stm render --animated -o <folder>` writes `base.svg`, the layers and `manifest.json`, and `--bundle` the bundle.
+- Of a block with endings, `RenderAnimated` plays the ending `AnimationOptions.Ending` names, or the first, and renders
+  each other ending as an `AnimatedSvg` of its own. `AnimatedSvg.Endings` lists every ending with its name, role,
+  `Begin` and the `AnimatedSvg` that plays it, and every render of the list has the same list. `stm render --animated`
+  writes each other ending's files to the folder `ending-<n>`, `n` counting the endings from 0.
 
 ### The manifest
 
@@ -840,6 +918,11 @@ the final state.
   the player draws a point `p` of the diagram at `(x, y) + scale · p` in the `viewBox`, moving the base and every layer
   alike. The keys read as a track's, the first at 0 without an `ease`, and each number is interpolated on its own.
 - Colours are `#rrggbb` or `#rrggbbaa`.
+- `ending` and `endings`, present only for a block with [endings](#endings): `ending` is the index of the ending the
+  manifest's steps and tracks play, and `endings` lists every ending in source order with its `name`, its `as` or
+  `null`, and its `begin`, the end of the shared steps. Each other ending that animates has its `manifest`: a whole
+  manifest in the same form, whose files are in the folder `ending-<n>`, such as `ending-1/base.svg`, and whose own
+  `endings` have no `manifest`. A player switches endings by playing that manifest.
 - `version` changes only when a reader of an earlier version would read the manifest wrongly. A new member comes with
   a change of the schema, and a reader ignores a member it does not know.
 
@@ -933,7 +1016,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   stylesheet output, the still and the roles' contrast. `AnimationAttentionTests` holds the attention actions: their
   expansion, labels and problems, the dims and the view, each step's frame, the manifest and the stylesheet output on
   a flowchart and a sequence diagram, and the browser check draws `flowchart/attention`, `flowchart/attention-tracks`
-  and `sequence/attention`. `AnimatedSvgTests`
+  and `sequence/attention`. `AnimationEndingTests` holds the endings: each ending's steps, tracks and state, the
+  shared marks, the intro, the problems and the limits, the expansion, the ending the stylesheet output plays, its
+  `metadata` and its `desc`, and the manifest with each other ending's. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
@@ -976,6 +1061,8 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a focus dims | `opacity` of 0.25, multiplied into the element's own opacity, one track per element | Both players already draw `opacity`, and one track per element keeps the manifest's rule of one value per property | Change `FocusLowering` and its tests |
 | How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
 | Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
+| How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `RenderAnimated` and the manifest's writer |
+| Which steps an ending's intro may cover | Only the shared steps | Every ending then has the same intro, which the expansion writes once | Compute the intro per ending, and give an ending an `intro` of its own |
 
 ## Rollout
 

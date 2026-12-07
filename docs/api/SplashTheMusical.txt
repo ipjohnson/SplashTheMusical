@@ -1,6 +1,12 @@
 # The public API of SplashTheMusical. PublicApiTests fails when it is out of date.
 
 namespace SplashTheMusical
+public sealed record AnimatedEnding : IEquatable<AnimatedEnding>
+  public AnimatedEnding(string Name, AnimationRole? Role, TimeSpan Begin, AnimatedSvg? Svg)
+  public AnimatedSvg? Svg { get; init; }
+  public AnimationRole? Role { get; init; }
+  public TimeSpan Begin { get; init; }
+  public string Name { get; init; }
 public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public AnimatedLayer(string Id, string FileName, string Svg)
   public string FileName { get; init; }
@@ -8,6 +14,7 @@ public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public string Svg { get; init; }
 public sealed class AnimatedSvg
   public DiagramAnimation? Animation { get; }
+  public IReadOnlyList<AnimatedEnding> Endings { get; }
   public IReadOnlyList<AnimatedLayer> Layers { get; }
   public bool IsAnimated { get; }
   public string Base { get; }
@@ -21,6 +28,7 @@ public sealed record AnimationOptions : IEquatable<AnimationOptions>
   public bool Autoplay { get; init; }
   public bool Enabled { get; init; }
   public static AnimationOptions Default { get; }
+  public string? Ending { get; init; }
 public enum AnimationProblemMode : int
   Drop = 0
   Refuse = 1
@@ -283,6 +291,11 @@ public enum AnimationElementKind : int
   Node = 0
   Overlay = 5
   Participant = 3
+public sealed record AnimationEnding : IEquatable<AnimationEnding>
+  public AnimationRole? Role { get; init; }
+  public DiagramAnimation Animation { get; init; }
+  public TimeSpan Begin { get; init; }
+  public string Name { get; init; }
 public sealed record AnimationFocus : AnimationValue, IEquatable<AnimationFocus>
   public AnimationFocus(bool Close)
   public bool Close { get; init; }
@@ -387,6 +400,7 @@ public sealed record AnimationTravel : IEquatable<AnimationTravel>
   public TimeSpan Duration { get; init; }
 public abstract record AnimationValue : IEquatable<AnimationValue>
 public sealed record DiagramAnimation : IEquatable<DiagramAnimation>
+  public IReadOnlyList<AnimationEnding> Endings { get; init; }
   public IReadOnlyList<AnimationProblem> Problems { get; init; }
   public IReadOnlyList<AnimationStep> Steps { get; init; }
   public IReadOnlyList<AnimationTrack> Tracks { get; init; }

@@ -37,6 +37,15 @@ internal sealed class AnimationRoles
 
 	private readonly RolePaint[] _roles;
 
+	/// <summary>The role's name in the block, the manifest and the metadata: <c>ok</c>, <c>fail</c>, <c>warn</c> or <c>info</c>.</summary>
+	public static string Name(AnimationRole role) => role switch
+	{
+		AnimationRole.Ok => "ok",
+		AnimationRole.Fail => "fail",
+		AnimationRole.Warn => "warn",
+		_ => "info",
+	};
+
 	private AnimationRoles(SchemeColor background, RolePaint[] roles, RolePaint neutral, string border)
 	{
 		Background = background.Hex;

@@ -34,6 +34,39 @@ public sealed record DiagramAnimation
 
 	/// <summary>The problems found in the block, in source order. Each one dropped only the part it is in.</summary>
 	public IReadOnlyList<AnimationProblem> Problems { get; init; } = [];
+
+	/// <summary>
+	/// The block's endings in source order, each a whole animation of the shared steps and its own, or none for a block
+	/// without <c>endings</c>. With endings, <see cref="Duration"/>, <see cref="Intro"/>, <see cref="Tracks"/> and
+	/// <see cref="Steps"/> are those of the first.
+	/// </summary>
+	public IReadOnlyList<AnimationEnding> Endings { get; init; } = [];
+
+	/// <summary>The index in <see cref="Endings"/> of the ending a render plays, which the render's <see cref="AnimationOptions.Ending"/> chose.</summary>
+	internal int Playing { get; init; }
+}
+
+/// <summary>
+/// One outcome of an animation with endings: its name, its role, and the animation it plays, the steps every ending
+/// shares followed by its own.
+/// </summary>
+public sealed record AnimationEnding
+{
+	internal AnimationEnding()
+	{
+	}
+
+	/// <summary>The ending's <c>name</c>, which a host offers as a choice and a screen reader hears before its steps.</summary>
+	public string Name { get; init; } = "";
+
+	/// <summary>The ending's <c>as</c>, such as <see cref="AnimationRole.Ok"/> for a happy path, or <c>null</c>.</summary>
+	public AnimationRole? Role { get; init; }
+
+	/// <summary>The end of the steps every ending shares, where the ending's own steps begin.</summary>
+	public TimeSpan Begin { get; init; }
+
+	/// <summary>The ending played whole, with its own duration, intro, tracks and steps. Its <see cref="DiagramAnimation.Endings"/> and <see cref="DiagramAnimation.Problems"/> are empty.</summary>
+	public DiagramAnimation Animation { get; init; } = new();
 }
 
 /// <summary>

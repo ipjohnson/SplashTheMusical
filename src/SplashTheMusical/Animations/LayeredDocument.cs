@@ -244,85 +244,124 @@ internal sealed partial class LayeredDocument
 
 	/// <summary>
 	/// The manifest, which names the base and the layers by file in the file form, and holds their text in the bundle
-	/// form.
+	/// form. <paramref name="others"/> gives the render of each ending this one does not play, by its place among the
+	/// endings, whose manifest is that ending's <c>manifest</c>.
 	/// </summary>
-	public string Manifest(string? baseText, IReadOnlyList<string>? layerTexts)
+	public string Manifest(string? baseText, IReadOnlyList<string>? layerTexts, IReadOnlyList<AnimatedSvg?>? others = null)
 	{
-		var bundle = baseText is not null;
 		var buffer = new ArrayBufferWriterOf(4096);
-		using (var json = new Utf8JsonWriter(buffer, bundle ? CompactJson : IndentedJson))
+		using (var json = new Utf8JsonWriter(buffer, baseText is not null ? CompactJson : IndentedJson))
 		{
-			json.WriteStartObject();
-			json.WriteNumber("version", 1);
-			if (bundle)
-			{
-				json.WriteString("svgText", baseText);
-			}
-			else
-			{
-				json.WriteString("svg", "base.svg");
-			}
-
-			json.WriteStartArray("viewBox");
-			json.WriteNumberValue(ViewBox.X);
-			json.WriteNumberValue(ViewBox.Y);
-			json.WriteNumberValue(ViewBox.Width);
-			json.WriteNumberValue(ViewBox.Height);
-			json.WriteEndArray();
-			json.WriteNumber("duration", Seconds(Animation.Duration));
-			json.WriteBoolean("autoplay", Autoplay);
-			json.WriteBoolean("loop", Animation.Loop);
-			json.WriteNumber("hold", Seconds(Animation.Hold));
-			json.WriteNumber("intro", Seconds(Animation.Intro));
-			json.WriteStartArray("steps");
-			foreach (var step in Animation.Steps)
-			{
-				json.WriteStartObject();
-				json.WriteNumber("begin", Seconds(step.Begin));
-				json.WriteNumber("end", Seconds(step.End));
-				json.WriteString("label", step.Label);
-				NullableString(json, "from", step.From);
-				NullableString(json, "to", step.To);
-				json.WriteEndObject();
-			}
-
-			json.WriteEndArray();
-			json.WriteStartObject("names");
-			foreach (var (id, label) in _names)
-			{
-				json.WriteString(id, label);
-			}
-
-			json.WriteEndObject();
-			json.WriteStartArray("layers");
-			foreach (var part in Parts)
-			{
-				if (part.Index >= 0)
-				{
-					WriteLayer(json, part, layerTexts?[part.Index]);
-				}
-			}
-
-			json.WriteEndArray();
-			json.WriteStartArray("tracks");
-			foreach (var (layer, track) in Tracks)
-			{
-				WriteTrack(json, layer, track);
-			}
-
-			json.WriteEndArray();
-			if (View.Count > 0)
-			{
-				WriteView(json);
-			}
-
-			json.WriteEndObject();
+			WriteManifest(json, baseText, layerTexts, "", others);
 		}
 
 		return buffer.Text;
 	}
 
-	private static void WriteLayer(Utf8JsonWriter json, Part part, string? text)
+	/// <summary>
+	/// Writes the manifest, as <see cref="Manifest"/> gives it, with the names of its files in the file form preceded by
+	/// <paramref name="folder"/>.
+	/// </summary>
+	public void WriteManifest(Utf8JsonWriter json, string? baseText, IReadOnlyList<string>? layerTexts, string folder, IReadOnlyList<AnimatedSvg?>? others)
+	{
+		var bundle = baseText is not null;
+		json.WriteStartObject();
+		json.WriteNumber("version", 1);
+		if (bundle)
+		{
+			json.WriteString("svgText", baseText);
+		}
+		else
+		{
+			json.WriteString("svg", folder + "base.svg");
+		}
+
+		json.WriteStartArray("viewBox");
+		json.WriteNumberValue(ViewBox.X);
+		json.WriteNumberValue(ViewBox.Y);
+		json.WriteNumberValue(ViewBox.Width);
+		json.WriteNumberValue(ViewBox.Height);
+		json.WriteEndArray();
+		json.WriteNumber("duration", Seconds(Animation.Duration));
+		json.WriteBoolean("autoplay", Autoplay);
+		json.WriteBoolean("loop", Animation.Loop);
+		json.WriteNumber("hold", Seconds(Animation.Hold));
+		json.WriteNumber("intro", Seconds(Animation.Intro));
+		json.WriteStartArray("steps");
+		foreach (var step in Animation.Steps)
+		{
+			json.WriteStartObject();
+			json.WriteNumber("begin", Seconds(step.Begin));
+			json.WriteNumber("end", Seconds(step.End));
+			json.WriteString("label", step.Label);
+			NullableString(json, "from", step.From);
+			NullableString(json, "to", step.To);
+			json.WriteEndObject();
+		}
+
+		json.WriteEndArray();
+		json.WriteStartObject("names");
+		foreach (var (id, label) in _names)
+		{
+			json.WriteString(id, label);
+		}
+
+		json.WriteEndObject();
+		json.WriteStartArray("layers");
+		foreach (var part in Parts)
+		{
+			if (part.Index >= 0)
+			{
+				WriteLayer(json, part, layerTexts?[part.Index], folder);
+			}
+		}
+
+		json.WriteEndArray();
+		json.WriteStartArray("tracks");
+		foreach (var (layer, track) in Tracks)
+		{
+			WriteTrack(json, layer, track);
+		}
+
+		json.WriteEndArray();
+		if (View.Count > 0)
+		{
+			WriteView(json);
+		}
+
+		if (Model.Endings.Count > 0)
+		{
+			WriteEndings(json, bundle, others);
+		}
+
+		json.WriteEndObject();
+	}
+
+	// The ending this manifest plays, and every ending with the manifest of each other one that animates.
+	private void WriteEndings(Utf8JsonWriter json, bool bundle, IReadOnlyList<AnimatedSvg?>? others)
+	{
+		json.WriteNumber("ending", Model.Playing);
+		json.WriteStartArray("endings");
+		for (var i = 0; i < Model.Endings.Count; i++)
+		{
+			var ending = Model.Endings[i];
+			json.WriteStartObject();
+			json.WriteString("name", ending.Name);
+			NullableString(json, "as", ending.Role is { } role ? AnimationRoles.Name(role) : null);
+			json.WriteNumber("begin", Seconds(ending.Begin));
+			if (others is not null && i < others.Count && others[i] is { } other)
+			{
+				json.WritePropertyName("manifest");
+				other.WriteManifest(json, bundle, "ending-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/");
+			}
+
+			json.WriteEndObject();
+		}
+
+		json.WriteEndArray();
+	}
+
+	private static void WriteLayer(Utf8JsonWriter json, Part part, string? text, string folder)
 	{
 		json.WriteStartObject();
 		json.WriteString("id", part.Id);
@@ -332,7 +371,7 @@ internal sealed partial class LayeredDocument
 		}
 		else
 		{
-			json.WriteString("svg", part.FileName);
+			json.WriteString("svg", folder + part.FileName);
 		}
 
 		if (part is not { Painter: true, Layer: { } layer })

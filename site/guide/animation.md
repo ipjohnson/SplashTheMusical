@@ -84,6 +84,21 @@ A step can point the viewer at what matters. Each of these holds until the step 
 
 <AnimatedDiagram name="flowchart-attention" />
 
+## Endings
+
+One diagram often tells several stories: the request that succeeds and the one that times out. The steps under
+`steps:` are the beginning every story shares, and each item of `endings:` names its outcome, takes an optional role
+with `as`, and holds the steps after the shared ones. Each ending is a whole animation of its own. A count or a meter
+goes on from where the shared steps left it.
+
+<<< @/public/animation/flowchart-endings.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-endings" />
+
+The SVG plays the first ending. `AnimationOptions.Ending`, or `stm render --ending "API 1 times out"`, plays another.
+The `metadata` element lists every ending with its role and the time its own steps begin, so a host can offer the
+choice, and a screen reader hears the ending's name before its steps.
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or

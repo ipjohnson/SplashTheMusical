@@ -69,23 +69,74 @@
           "type": "array",
           "items": { "$ref": "#/$defs/mark" },
           "minItems": 1
+        },
+        "endings": {
+          "description": "The outcomes after the steps every ending shares. Each ending is a whole animation: the block's steps followed by its own, its tracks after the block's, and its marks, or its steps' marks, after the block's marks, or the shared steps' marks. The SVG plays the first, and the metadata and the manifest list them all.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ending" },
+          "minItems": 1
         }
       },
       "additionalProperties": false,
       "anyOf": [
         { "required": ["preset"] },
         { "required": ["steps"] },
-        { "required": ["tracks"] }
+        { "required": ["tracks"] },
+        { "required": ["endings"] }
       ],
-      "not": {
-        "description": "A document has a preset or steps, not both.",
-        "required": ["preset", "steps"]
-      },
+      "allOf": [
+        {
+          "not": {
+            "description": "A document has a preset or steps, not both.",
+            "required": ["preset", "steps"]
+          }
+        },
+        {
+          "not": {
+            "description": "A document has a preset or endings, not both.",
+            "required": ["preset", "endings"]
+          }
+        }
+      ],
       "dependentRequired": {
         "path": ["preset"],
         "only": ["preset"],
         "from": ["preset"]
       }
+    },
+    "ending": {
+      "description": "One outcome, such as the request that succeeds or the one that times out, with its own steps after the shared ones.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "What the ending shows, such as Happy path. A host offers it as a choice, and a screen reader hears it before the ending's steps. Each ending has its own.",
+          "type": "string",
+          "minLength": 1
+        },
+        "as": {
+          "description": "The ending's role, such as ok for a happy path or fail for a timeout.",
+          "$ref": "#/$defs/role"
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "tracks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/track" }
+        },
+        "marks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mark" }
+        }
+      },
+      "required": ["name"],
+      "anyOf": [
+        { "required": ["steps"] },
+        { "required": ["tracks"] },
+        { "required": ["marks"] }
+      ],
+      "additionalProperties": false
     },
     "step": {
       "description": "One time slot of the basic syntax. Its actions run together. Its label is `label`, or the default label of its first action.",
