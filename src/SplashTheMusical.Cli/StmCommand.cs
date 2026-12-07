@@ -22,7 +22,7 @@ public static partial class StmCommand
 		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse
 		format  parses the diagram and writes it back as Mermaid text
 		animate reads the animation block of the front matter:
-		        --expand prints the source with its preset or steps replaced by the tracks and marks they expand to
+		        --expand prints the source with its preset, steps or highlights replaced by the tracks and marks they expand to
 		        --resolve prints the resolved animation as JSON: its steps with their labels, and its tracks with
 		        absolute times and the elements each target names
 		        --check prints each problem of the block as a compiler does, and exits with 1 on an error. --json

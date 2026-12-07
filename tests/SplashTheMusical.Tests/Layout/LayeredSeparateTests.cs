@@ -336,6 +336,138 @@ public class LayeredSeparateTests
 		Verify(() => layout.Edges["e2"].Points[0] == new LayeredPoint(112, 150));
 	}
 
+	/// <summary>A flowchart subgraph's options with mermaid's surrounding space for ports, as the probe file <c>free-ports.txt</c> gives them.</summary>
+	private static readonly LayeredGraphOptions Ported = Subgraph with { PortsSurrounding = 12 };
+
+	/// <summary>
+	/// Layout 1 of the probe file <c>free-ports.txt</c>: the edge from <c>a</c> ends on <c>S1</c>, whose child <c>y</c> has
+	/// an edge out of it, so it meets <c>S1</c> at <c>y</c>'s left, and <c>S1</c> keeps 12 free before that. <c>a</c>
+	/// lines up with it.
+	/// </summary>
+	[Test]
+	public void MeetsAContainerAtTheLeftOfItsChildrenWhenItsCrossingsLeaveOnTheOtherSide()
+	{
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S1", Ported, Leaf("x", 120, 45), Leaf("y", 152, 45)), Leaf("a", 152, 45), Leaf("b", 152, 45)], Root),
+			Bare("e0", "a", "S1"),
+			Bare("e1", "x", "y"),
+			Bare("e2", "y", "b"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 276, 366), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["S1"], 52, 97, 212, 162), $"{layout.Nodes["S1"]}");
+		Verify(Near(layout.Nodes["y"], 36, 93, 152, 45), $"{layout.Nodes["y"]}");
+		Verify(Near(layout.Nodes["a"], 12, 12, 152, 45), $"{layout.Nodes["a"]}");
+		Verify(() => Points(layout.Edges["e0"]) == "88,57 88,97");
+	}
+
+	/// <summary>Layout 2 of <c>free-ports.txt</c>: two edges that end on <c>S1</c> meet it 12 apart, round <c>y</c>'s left.</summary>
+	[Test]
+	public void SpacesTheEdgesThatEndOnAContainerByHalfItsBaseValue()
+	{
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S1", Ported, Leaf("x", 120, 45), Leaf("y", 152, 45)), Leaf("a", 152, 45), Leaf("c", 152, 45), Leaf("b", 152, 45)], Root),
+			Bare("e0", "a", "S1"),
+			Bare("e1", "x", "y"),
+			Bare("e2", "y", "b"),
+			Bare("e3", "c", "S1"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 372, 366), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["S1"], 142, 97, 218, 162), $"{layout.Nodes["S1"]}");
+		Verify(Near(layout.Nodes["y"], 42, 93, 152, 45), $"{layout.Nodes["y"]}");
+		Verify(() => layout.Edges["e0"].Points[^1] == new LayeredPoint(178, 97));
+		Verify(() => layout.Edges["e3"].Points[^1] == new LayeredPoint(190, 97));
+	}
+
+	/// <summary>
+	/// Layout 3 of <c>free-ports.txt</c>: with <c>z</c> beside <c>x</c>, the edge from <c>a</c> meets <c>S1</c> halfway
+	/// between the lefts of <c>z</c> and <c>y</c>, the blocks next to the port from either side.
+	/// </summary>
+	[Test]
+	public void MeetsAContainerBetweenTheBlocksNextToItsPort()
+	{
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S1", Ported, Leaf("z", 40, 40), Leaf("x", 120, 45), Leaf("y", 152, 45)), Leaf("a", 152, 45), Leaf("b", 152, 45)], Root),
+			Bare("e0", "a", "S1"),
+			Bare("e1", "x", "y"),
+			Bare("e2", "y", "b"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 313, 366), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["S1"], 27, 97, 274, 162), $"{layout.Nodes["S1"]}");
+		Verify(Near(layout.Nodes["z"], 24, 26.5, 40, 40), $"{layout.Nodes["z"]}");
+		Verify(Near(layout.Nodes["y"], 98, 93, 152, 45), $"{layout.Nodes["y"]}");
+		Verify(() => Points(layout.Edges["e0"]) == "88,57 88,97");
+	}
+
+	/// <summary>
+	/// Layout 4 of <c>free-ports.txt</c>, the shape of <c>agentflow/e2e-agentflow-visual-check-15-support-triage</c>: both
+	/// edges from <c>s</c> leave <c>S1</c> straight down from their ends on <c>s</c>, 46.13 apart, so their jogs and the
+	/// one from <c>t</c> share one track below <c>S1</c>, and <c>u</c>, <c>v</c> and <c>w</c> start 62 below it. The
+	/// engine orders the bottom layer otherwise than ELK, so the test holds the rule and not ELK's boxes.
+	/// </summary>
+	[Test]
+	public void RunsEachEdgeOutOfAContainerStraightToItsPort()
+	{
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S1", Ported, Leaf("t", 152, 45), Leaf("s", 160, 160)), Leaf("u", 152, 45), Leaf("v", 152, 45), Leaf("w", 152, 45)], Root),
+			Bare("e0", "t", "s"),
+			Bare("e1", "s", "u"),
+			Bare("e2", "s", "v"),
+			Bare("e3", "t", "w"));
+
+		var routes = string.Join(' ', layout.Edges.Select(e => $"{e.Key}: {Points(e.Value)}"));
+		Verify(Near(layout.Nodes["root"], 0, 0, 560, 432), $"{layout.Nodes["root"]}");
+		Verify(new[] { "u", "v", "w" }.All(n => Math.Abs(layout.Nodes[n].Y - 375) < Tolerance), routes);
+		foreach (var id in (string[])["e1", "e2"])
+		{
+			var points = layout.Edges[id].Points;
+			Verify(Math.Abs(points[0].Y - 301) < Tolerance && points.Where(p => p.Y < 355 - Tolerance).All(p => p.X == points[0].X), routes);
+		}
+
+		Verify(() => Math.Abs(layout.Edges["e2"].Points[0].X - layout.Edges["e1"].Points[0].X) is var apart && Math.Abs(apart - 46.13) < Tolerance);
+	}
+
+	/// <summary>
+	/// Layout 5 of <c>free-ports.txt</c>, as in <c>usecase/e2e-usecase-nightly-check-02-system-boundaries</c>: <c>S1</c>'s
+	/// ports for the edges into <c>p</c> are 12 apart and <c>p</c>'s ends 6.8, so both edges jog past the ports, 30 from
+	/// them, and <c>p</c> starts 60 past them.
+	/// </summary>
+	[Test]
+	public void GivesTheJogsPastAContainersPortsATrack()
+	{
+		var ported = Ported with { Direction = LayeredDirection.Right, EdgeEdge = null };
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S1", ported, Leaf("p", 152, 42)), Leaf("a", 108, 121), Leaf("b", 80, 121)], Root with { Direction = LayeredDirection.Right }),
+			Bare("e0", "a", "p"),
+			Bare("e1", "b", "p"));
+
+		var s1 = layout.Nodes["S1"];
+		Verify(Near(s1, s1.X, 108, 260, 90), $"{s1}");
+		Verify(Near(layout.Nodes["p"], 84, 24, 152, 42), $"{layout.Nodes["p"]}");
+		Verify(() => Math.Abs(layout.Edges["e0"].Points[^2].X - s1.X - 54) < Tolerance);
+		Verify(() => Math.Abs(layout.Edges["e0"].Points[^1].Y - 149.6) < Tolerance && Math.Abs(layout.Edges["e1"].Points[^1].Y - 156.4) < Tolerance);
+	}
+
+	/// <summary>
+	/// Layout 6 of <c>free-ports.txt</c>, as in <c>usecase/docs-usecase-002</c>: <c>S1</c>'s ports are 12, half its base
+	/// value, apart though its <c>edgeEdge</c> is 20, so both follow <c>p</c>'s ends 12.13 apart, the edges run straight
+	/// through them, and <c>p</c> starts at <c>S1</c>'s padding.
+	/// </summary>
+	[Test]
+	public void SpacesAContainersPortsByHalfItsBaseValue()
+	{
+		var ported = Ported with { Direction = LayeredDirection.Right };
+		var layout = Run(
+			new LayeredNode("root", 0, 0, [Group("S1", ported, Leaf("p", 160, 58)), Leaf("a", 80, 121), Leaf("b", 76, 121)], Root with { Direction = LayeredDirection.Right }),
+			Bare("e0", "a", "p"),
+			Bare("e1", "b", "p"));
+
+		Verify(Near(layout.Nodes["root"], 0, 0, 362, 306), $"{layout.Nodes["root"]}");
+		Verify(Near(layout.Nodes["S1"], 142, 100, 208, 106), $"{layout.Nodes["S1"]}");
+		Verify(Near(layout.Nodes["p"], 24, 24, 160, 58), $"{layout.Nodes["p"]}");
+		Verify(() => Points(layout.Edges["e0"]) == "92,72.5 112,72.5 112,146.93 142,146.93 166,146.93");
+		Verify(() => Points(layout.Edges["e1"]) == "92,233.5 112,233.5 112,159.07 142,159.07 166,159.07");
+	}
+
 	/// <summary>
 	/// <c>state/parser-state-parser-014</c>: the note's group is 198 wide under a header 325.34 wide, so it keeps 63.67 free
 	/// on its left and on its right, from the canvas's edge and from <c>State2</c>.

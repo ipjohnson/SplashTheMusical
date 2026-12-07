@@ -1,0 +1,122 @@
+#  S5 probes of the ports of an including container's run, from agentflow/docs-agentflow-002,
+# agentflow/e2e-agentflow-visual-check-15-support-triage and usecase/e2e-usecase-nightly-check-02-system-boundaries.
+# 1: the edge from a ends on S1, and the edge from y inside S1 leaves it. 2: as 1, with a second edge, from c, that ends
+# on S1. 3: as 1, with a node z beside x that no edge joins. 4: an edge from t inside S1 passes s, which has two edges
+# out of S1. 5: laid out right, a and b have edges to p inside S1, whose two ends there are closer than S1's ports.
+# 6: as 5, with p's ends 12.13 apart, which S1's ports can follow though S1's edgeEdge is 20, as in
+# usecase/docs-usecase-002.
+# Each S1 sets the options mermaid sets on a container, among them elk.layered.nodePlacement.bk.fixedAlignment BALANCED.
+# Without it ELK places S1's run with one alignment, the option reference's default NONE, and layout 3 meets S1 at z's
+# left.
+layout	1
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	S1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	S1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+node	x	S1	120	45
+node	y	S1	152	45
+node	a	root	152	45
+node	b	root	152	45
+edge	e0	root	a	S1
+edge	e1	root	x	y
+edge	e2	root	y	b
+layout	2
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	S1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	S1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+node	x	S1	120	45
+node	y	S1	152	45
+node	a	root	152	45
+node	c	root	152	45
+node	b	root	152	45
+edge	e0	root	a	S1
+edge	e1	root	x	y
+edge	e2	root	y	b
+edge	e3	root	c	S1
+layout	3
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	S1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	S1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+node	z	S1	40	40
+node	x	S1	120	45
+node	y	S1	152	45
+node	a	root	152	45
+node	b	root	152	45
+edge	e0	root	a	S1
+edge	e1	root	x	y
+edge	e2	root	y	b
+layout	4
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	S1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	S1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+node	t	S1	152	45
+node	s	S1	160	160
+node	u	root	152	45
+node	v	root	152	45
+node	w	root	152	45
+edge	e0	root	t	s
+edge	e1	root	s	u
+edge	e2	root	s	v
+edge	e3	root	t	w
+layout	5
+node	root
+option	node	root		elk.direction	RIGHT
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	S1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	S1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+node	p	S1	152	42
+node	a	root	108	121
+node	b	root	80	121
+edge	e0	root	a	p
+edge	e1	root	b	p
+layout	6
+node	root
+option	node	root		elk.direction	RIGHT
+node	S1	root
+option	node	S1		spacing.baseValue	24
+option	node	S1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	S1		elk.spacing.edgeEdge	20
+option	node	S1		spacing.nodeNode	50
+option	node	S1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	S1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	S1		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	S1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	S1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+node	p	S1	160	58
+node	a	root	80	121
+node	b	root	76	121
+edge	e0	root	a	p
+edge	e1	root	b	p
