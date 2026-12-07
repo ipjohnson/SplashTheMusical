@@ -300,7 +300,7 @@ internal static class ErBox
 		return svgBox;
 	}
 
-	/// <summary>A divider: <c>lineToPolygon</c>'s polygon 0.0001 thick.</summary>
+	/// <summary>A divider: <c>lineToPolygon</c>'s polygon, <see cref="RoughOutline.DividerThickness"/> thick.</summary>
 	private static ShapeElement Divider(double x1, double y1, double x2, double y2, RoughPaint paint) =>
-		new() { Kind = ShapeElementKind.Polygon, Class = "divider", Points = RoughOutline.Thick(x1, y1, x2, y2, 1e-4), Roughjs = paint };
+		new() { Kind = ShapeElementKind.Polygon, Class = "divider", Points = RoughOutline.Thick(x1, y1, x2, y2, RoughOutline.DividerThickness), Roughjs = paint };
 }

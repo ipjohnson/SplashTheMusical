@@ -181,9 +181,12 @@ internal static class ClassBox
 		node.Height = rectHeight;
 	}
 
-	/// <summary>A divider line across the frame, its end 0.001 lower so a gradient stroke has a box to paint.</summary>
+	/// <summary>
+	/// A divider line across the frame, its end <see cref="RoughOutline.DividerThickness"/> lower so a gradient stroke has a
+	/// box to paint.
+	/// </summary>
 	private static ShapeElement Divider(string cls, double x, double width, double y, RoughPaint paint) =>
-		new() { Kind = ShapeElementKind.Line, Class = cls, X = x, Y = y, Width = x + width, Height = y + 0.001, Roughjs = paint };
+		new() { Kind = ShapeElementKind.Line, Class = cls, X = x, Y = y, Width = x + width, Height = y + RoughOutline.DividerThickness, Roughjs = paint };
 
 	/// <summary>
 	/// <c>addText</c>'s label: the text with the backslash before an SVG label's visibility left out, through

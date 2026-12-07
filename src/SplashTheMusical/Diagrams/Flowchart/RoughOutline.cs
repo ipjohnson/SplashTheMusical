@@ -16,6 +16,13 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </remarks>
 internal static class RoughOutline
 {
+	/// <summary>
+	/// The thickness of a divider. mermaid.js draws a divider 0.001 or 0.0001 thick, so that a gradient stroke has a box to
+	/// paint. Compact output writes two decimals, which would leave such a box no height, so STM's dividers are 0.02 thick,
+	/// which their stroke covers.
+	/// </summary>
+	public const double DividerThickness = 0.02;
+
 	/// <summary><c>userNodeOverrides(node, {})</c>: the fill, stroke, stroke width and dash array of the node's styles.</summary>
 	public static RoughPaint Paint(FlowNode node)
 	{
@@ -27,10 +34,7 @@ internal static class RoughOutline
 		return new RoughPaint(Color("fill"), Color("stroke"), strokeWidth, Dash(Style("stroke-dasharray")));
 	}
 
-	/// <summary>
-	/// <c>lineToPolygon</c>: the line widened to the thickness, as mermaid.js draws a divider so that a gradient stroke has
-	/// a box to paint.
-	/// </summary>
+	/// <summary><c>lineToPolygon</c>: the line widened to the thickness, as mermaid.js draws a divider.</summary>
 	public static ShapePoint[] Thick(double x1, double y1, double x2, double y2, double thickness)
 	{
 		var length = Math.Sqrt(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)));

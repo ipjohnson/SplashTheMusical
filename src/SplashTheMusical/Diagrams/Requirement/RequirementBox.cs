@@ -95,14 +95,15 @@ internal static class RequirementBox
 		};
 		if (accumulated > typeHeight + nameHeight + Gap)
 		{
-			// The neo look draws the divider as a polygon 0.001 thick, so that a gradient stroke has a box to paint.
+			// The neo look draws the divider as a thin polygon, so that a gradient stroke has a box to paint.
 			var lineY = y0 + typeHeight + nameHeight + Gap;
+			const double Thickness = RoughOutline.DividerThickness;
 			elements.Add(measure.Look == "neo"
 				? new ShapeElement
 				{
 					Kind = ShapeElementKind.Polygon,
 					Class = "divider",
-					Points = [new(x0, lineY), new(x0 + totalWidth, lineY), new(x0 + totalWidth, lineY + 0.001), new(x0, lineY + 0.001)],
+					Points = [new(x0, lineY), new(x0 + totalWidth, lineY), new(x0 + totalWidth, lineY + Thickness), new(x0, lineY + Thickness)],
 					Roughjs = paint,
 				}
 				: new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Roughjs = paint });
