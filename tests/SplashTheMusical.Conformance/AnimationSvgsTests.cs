@@ -99,7 +99,55 @@ public class AnimationSvgsTests
 		("flowchart/states", $"---\n{States}\n---\n{Flowchart}"),
 		("flowchart/state-tracks", $"---\n{StateTracks}\n---\n{Nested}"),
 		("sequence/states", $"---\n{SequenceStates}\n---\n{Sequence}"),
+		("flowchart/messages", $"---\n{Messages}\n---\n{Flowchart}"),
+		("sequence/messages", $"---\n{SequenceMessages}\n---\n{Sequence}"),
+		("flowchart/message-tracks", $"---\n{MessageTracks}\n---\n{Nested}"),
 	];
+
+	private const string Messages = """
+		animation:
+		  tokens:
+		    request: "GET /orders"
+		  steps:
+		    - label: Requests stream in
+		      stream: { route: Start -> Check, rate: busy, always: true }
+		    - label: One fans out
+		      travel: { from: Start, to: [Check, C], token: request, each: true }
+		    - label: Check rejects it
+		      travel: { route: Check -> Done, token: request, becomes: rejected, as: fail }
+		    - ping: { route: C -> Done, request: ask, reply: "no" }
+		    - travel: { route: Start -> C, ends: lost, speed: fast }
+		    - travel: { route: Start -> Check -> Done, ends: stall, as: warn }
+		    - draw: C -> Done
+		    - erase: Start -> C
+		      stream: { route: Check -> Done, rate: trickle }
+		""";
+
+	private const string SequenceMessages = """
+		animation:
+		  steps:
+		    - stream: { route: Client -> S, rate: steady }
+		    - travel: { route: Client -> S, token: Hello, becomes: hi, as: ok }
+		    - ping: { route: Client -> S, request: ping, reply: pong }
+		    - travel: { from: Client, to: [S, Client], ends: lost, each: true }
+		    - travel: { route: Client -> Client, ends: stall, speed: slow }
+		    - draw: Client -> S
+		    - erase: S -> Client
+		""";
+
+	private const string MessageTracks = """
+		animation:
+		  duration: 3s
+		  tracks:
+		    - target: e1
+		      travel: { begin: 0s, dur: 2s, ease: ease-in-out, token: { text: inside, as: info }, highlight: true }
+		    - target: X --> C
+		      travel: { begin: 0.5s, dur: 1s, draw: true, dot: true }
+		    - target: C --> D
+		      travel: { begin: 1s, dur: 2s, stream: busy }
+		  marks:
+		    - { at: 1.5s, label: Half }
+		""";
 
 	private const string States = """
 		animation:

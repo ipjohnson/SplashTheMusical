@@ -23,7 +23,8 @@ internal sealed partial class LayeredDocument
 	/// <param name="animation">The animation the layers play, with its state tracks lowered to overlays.</param>
 	/// <param name="model">The document's animation, as the reader gave it.</param>
 	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
-	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, bool autoplay, AnimationScope scope, Checkpoint checkpoint, DiagramAnimation? model = null, AnimationStates? states = null)
+	/// <param name="messages">The lowering of the travels, whose overlays are named by their link, or <c>null</c>.</param>
+	public LayeredDocument(byte[] still, LayerRecording recording, DiagramAnimation animation, bool autoplay, AnimationScope scope, Checkpoint checkpoint, DiagramAnimation? model = null, AnimationStates? states = null, AnimationMessages? messages = null)
 	{
 		_still = still;
 		Autoplay = autoplay;
@@ -68,7 +69,7 @@ internal sealed partial class LayeredDocument
 			}
 		}
 
-		_names = Names(scope, animation, byId, states);
+		_names = Names(scope, animation, byId, states, messages);
 	}
 
 	public DiagramAnimation Animation { get; }
@@ -486,12 +487,15 @@ internal sealed partial class LayeredDocument
 	internal static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
 
 	/// <summary>The name of a state overlay: its element's label, or "from → to" for a link without one.</summary>
-	internal static string StateName(AnimationScope scope, StateOverlay overlay)
+	internal static string StateName(AnimationScope scope, StateOverlay overlay) => OwnerName(scope, overlay.Owner);
+
+	/// <summary>The name of an overlay's element: its label, or "from → to" for a link without one.</summary>
+	internal static string OwnerName(AnimationScope scope, AnimationElement owner)
 	{
-		var element = scope.Elements.FirstOrDefault(e => e.Element == overlay.Owner);
+		var element = scope.Elements.FirstOrDefault(e => e.Element == owner);
 		if (element is null)
 		{
-			return overlay.Owner.Id;
+			return owner.Id;
 		}
 
 		return element.Label.Length == 0 && element.From is not null && element.To is not null
@@ -513,7 +517,7 @@ internal sealed partial class LayeredDocument
 	}
 
 	/// <summary>The label of each id a step's <c>from</c> or <c>to</c> names and of each layer's id, in the scope's order.</summary>
-	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers, AnimationStates? states)
+	private static List<(string, string)> Names(AnimationScope scope, DiagramAnimation animation, Dictionary<string, Layer> layers, AnimationStates? states, AnimationMessages? messages)
 	{
 		var wanted = new HashSet<string>(layers.Keys, StringComparer.Ordinal);
 		foreach (var step in animation.Steps)
@@ -544,12 +548,20 @@ internal sealed partial class LayeredDocument
 			names.Add((id, label));
 		}
 
-		// A state overlay is named as the element it is drawn on.
+		// A state or message overlay is named as the element it is drawn on.
 		foreach (var overlay in states?.Overlays ?? [])
 		{
 			if (wanted.Remove(overlay.Id))
 			{
 				names.Add((overlay.Id, StateName(scope, overlay)));
+			}
+		}
+
+		foreach (var overlay in messages?.Overlays ?? [])
+		{
+			if (wanted.Remove(overlay.Id))
+			{
+				names.Add((overlay.Id, OwnerName(scope, overlay.Owner)));
 			}
 		}
 

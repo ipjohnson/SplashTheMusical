@@ -252,7 +252,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles, context.Animation, context.States);
+		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles, context.Animation, context.States, context.Messages);
 	}
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>

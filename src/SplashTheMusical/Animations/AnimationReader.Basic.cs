@@ -6,12 +6,21 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private static readonly string[] ActionNames = ["show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear"];
+	private static readonly string[] ActionNames = ["show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear", "ping", "stream", "draw", "erase"];
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
 	private static readonly string[] BadgeActionKeys = ["at", "text", "as"];
 	private static readonly string[] CountActionKeys = ["at", "from", "to", "unit", "as"];
 	private static readonly string[] FillActionKeys = ["at", "value"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill or clear";
+	private static readonly string[] TravelActionKeys = ["route", "from", "to", "token", "becomes", "as", "each", "ends", "speed"];
+	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
+	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, ping, stream, draw or erase";
+
+	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
+	private const double SlowSpeed = 2;
+
+	/// <summary>How much of a step a <c>speed: fast</c> message takes.</summary>
+	private const double FastSpeed = 0.5;
 
 	/// <summary>The slots of a <c>fill</c> whose value names none and whose target has no meter yet.</summary>
 	private const int DefaultSlots = 8;
@@ -40,6 +49,10 @@ internal sealed partial class AnimationReader
 		Count,
 		Fill,
 		Clear,
+		Ping,
+		Stream,
+		Draw,
+		Erase,
 	}
 
 	/// <summary>
@@ -422,10 +435,16 @@ internal sealed partial class AnimationReader
 						continue;
 					}
 
+					if (kind == ActionKind.Ping || (kind is ActionKind.Travel or ActionKind.Stream && node.Value.Kind == MermaidValueKind.Mapping))
+					{
+						ReadMessage(kind, key, node, actions);
+						continue;
+					}
+
 					var targets = ReadTargets(node, key, kind);
 					if (targets.Count > 0)
 					{
-						actions.Add(new ActionDraft(kind, node, targets));
+						actions.Add(new ActionDraft(kind, node, targets, Message: kind == ActionKind.Stream ? new MessageDraft { Rate = AnimationStreamRate.Steady } : null));
 					}
 				}
 				else if (key == "duration")
@@ -651,6 +670,309 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// A <c>travel</c> or <c>stream</c> written as a map, or a <c>ping</c>: its links, by <c>route</c> or by <c>from</c>
+	/// and <c>to</c>, each a name or a list of names, and what the message carries. A <c>ping</c> is two travels, the
+	/// request along its links in the first half of its span and the reply back in the second.
+	/// </summary>
+	private void ReadMessage(ActionKind kind, string name, Node node, List<ActionDraft> actions)
+	{
+		var keys = kind switch
+		{
+			ActionKind.Ping => PingActionKeys,
+			ActionKind.Stream => StreamActionKeys,
+			_ => TravelActionKeys,
+		};
+		var form = kind switch
+		{
+			ActionKind.Ping => "{ route: Client -> API, request: GET, reply: \"200\" }",
+			ActionKind.Stream => "{ route: Producers -> Topic, rate: steady }",
+			_ => "{ from: Topic, to: [Billing, Shipping], token: order }",
+		};
+		var message = new MessageDraft { Rate = kind == ActionKind.Stream ? AnimationStreamRate.Steady : null };
+		Node? route = null, from = null, to = null;
+		string? request = null, reply = null;
+		AnimationRole? role = null;
+		var valid = true;
+		if (node.Value.Kind != MermaidValueKind.Mapping)
+		{
+			route = node;
+		}
+		else
+		{
+			foreach (var (key, child) in Entries(node))
+			{
+				if (Array.IndexOf(keys, key) < 0)
+				{
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of {name}: write {string.Join(", ", keys[..^1])} or {keys[^1]}", Suggestions.Closest(key, keys), onKey: true);
+					continue;
+				}
+
+				switch (key)
+				{
+					case "route":
+						route = child;
+						break;
+					case "from":
+						from = child;
+						break;
+					case "to":
+						to = child;
+						break;
+					case "token":
+						if (Scalar(child.Value) is { Length: > 0 } token)
+						{
+							if (_tokens.ContainsKey(token))
+							{
+								message.TokenName = token;
+							}
+							else
+							{
+								message.Token = new AnimationToken(token, null);
+							}
+						}
+						else
+						{
+							Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a token: write the name of a token under tokens:, or its text, such as \"GET /orders\"");
+							valid = false;
+						}
+
+						break;
+					case "becomes" or "request" or "reply":
+						if (Scalar(child.Value) is not { Length: > 0 } text)
+						{
+							Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a token's text: write a short text, such as rejected");
+							valid = false;
+						}
+						else if (key == "becomes")
+						{
+							message.Becomes = text;
+						}
+						else if (key == "request")
+						{
+							request = text;
+						}
+						else
+						{
+							reply = text;
+						}
+
+						break;
+					case "as":
+						role = ReadRole(child, name);
+						valid &= role is not null;
+						break;
+					case "each" or "always":
+						if (child.Value.Kind != MermaidValueKind.Boolean)
+						{
+							Report(AnimationProblemCode.InvalidValue, child, $"write {key}: true or {key}: false");
+							valid = false;
+						}
+						else if (key == "each")
+						{
+							message.Each = child.Value.Boolean;
+						}
+						else
+						{
+							message.Always = child.Value.Boolean;
+						}
+
+						break;
+					case "ends":
+						message.Ends = ReadEnds(child);
+						break;
+					case "speed":
+						switch (Scalar(child.Value))
+						{
+							case "slow":
+								message.Speed = SlowSpeed;
+								break;
+							case "fast":
+								message.Speed = FastSpeed;
+								break;
+							case "normal":
+								break;
+							case var written:
+								Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a speed: write slow, normal or fast", written is null ? null : Suggestions.Closest(written, ["slow", "normal", "fast"]));
+								valid = false;
+								break;
+						}
+
+						break;
+					default:
+						message.Rate = ReadRate(child);
+						valid &= message.Rate is not null;
+						break;
+				}
+			}
+		}
+
+		if (!valid)
+		{
+			return;
+		}
+
+		List<TargetDraft> targets;
+		if (route is { } routeNode)
+		{
+			if (from is not null || to is not null)
+			{
+				Report(AnimationProblemCode.InvalidValue, node, $"the {name} has a route and from and to: write one of them, such as {form}");
+				return;
+			}
+
+			targets = ReadTargets(routeNode, name, kind);
+		}
+		else if (from is { } fromNode && to is { } toNode)
+		{
+			targets = FanOut(fromNode, toNode);
+		}
+		else
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"the {name} has no links: write route: and a route, or from: and to:, such as {form}");
+			return;
+		}
+
+		if (targets.Count == 0)
+		{
+			return;
+		}
+
+		message.Role = role;
+		if (message.Each)
+		{
+			Share(targets);
+		}
+
+		if (kind != ActionKind.Ping)
+		{
+			actions.Add(new ActionDraft(kind, node, targets, Message: message));
+			return;
+		}
+
+		var replies = Replies(targets, node);
+		message.Token = request is null ? null : new AnimationToken(request, null);
+		message.Window = (0, 0.5);
+		actions.Add(new ActionDraft(ActionKind.Travel, node, targets, Message: message));
+		if (replies.Count > 0)
+		{
+			var back = message.With(reply is null ? null : new AnimationToken(reply, null), (0.5, 0.5));
+			actions.Add(new ActionDraft(ActionKind.Travel, node, replies, Message: back));
+		}
+	}
+
+	/// <summary>The links from each node <paramref name="fromNode"/> names to each node <paramref name="toNode"/> names, one target per pair.</summary>
+	private List<TargetDraft> FanOut(Node fromNode, Node toNode)
+	{
+		var froms = Names(fromNode);
+		var tos = Names(toNode);
+		var targets = new List<TargetDraft>();
+		foreach (var (fromItem, fromElement) in froms)
+		{
+			foreach (var (toItem, toElement) in tos)
+			{
+				if (_scope.Hop(fromElement, toElement, null, Scalar(fromItem.Value)!.Trim(), Scalar(toItem.Value)!.Trim(), out var problem) is { } hop)
+				{
+					targets.Add(new TargetDraft(hop.Target, [.. hop.Links], Reply: hop.Reply));
+				}
+				else
+				{
+					Report(AnimationProblemCode.UnknownTarget, toItem, problem!);
+				}
+			}
+		}
+
+		return targets;
+
+		List<(Node, ScopeElement)> Names(Node node)
+		{
+			var names = new List<(Node, ScopeElement)>();
+			var items = node.Value.Kind == MermaidValueKind.Sequence
+				? Enumerable.Range(0, node.Value.Items.Count).Select(i => Item(node, i))
+				: [node];
+			foreach (var item in items)
+			{
+				if (NodeOf(item) is { } element)
+				{
+					names.Add((item, element));
+				}
+			}
+
+			return names;
+		}
+	}
+
+	/// <summary>
+	/// The links back along <paramref name="targets"/>, last hop first, each the links the other way or the same links as
+	/// a reply. A link whose ends the scope does not hold has none.
+	/// </summary>
+	private List<TargetDraft> Replies(List<TargetDraft> targets, Node node)
+	{
+		var hops = new List<ScopeHop>();
+		for (var i = targets.Count - 1; i >= 0; i--)
+		{
+			var target = targets[i];
+			ScopeElement? from, to;
+			if (target.Route is { } route)
+			{
+				(from, to) = (route.Hops[target.Hop].From, route.Hops[target.Hop].To);
+			}
+			else
+			{
+				var link = target.Elements[0];
+				(from, to) = (link.From is { } f ? _scope.Find(f) : null, link.To is { } t ? _scope.Find(t) : null);
+				if (target.Reply)
+				{
+					(from, to) = (to, from);
+				}
+			}
+
+			if (from is null || to is null)
+			{
+				continue;
+			}
+
+			if (_scope.Hop(to, from, null, _scope.NameOf(to), _scope.NameOf(from), out var problem) is { } hop)
+			{
+				hops.Add(hop);
+			}
+			else
+			{
+				Report(AnimationProblemCode.UnknownTarget, node, problem!);
+			}
+		}
+
+		if (hops.Count == 0)
+		{
+			return [];
+		}
+
+		var back = new ScopeRoute(hops, null);
+		return [.. hops.Select((hop, i) => new TargetDraft(hop.Target, [.. hop.Links], back, i, hop.Reply))];
+	}
+
+	/// <summary>Gives each written target of <paramref name="targets"/>, a route's hops together, an equal share of the action's time, one after another.</summary>
+	private static void Share(List<TargetDraft> targets)
+	{
+		var groups = new int[targets.Count];
+		var count = 0;
+		for (var i = 0; i < targets.Count; i++)
+		{
+			if (i > 0 && targets[i].Route is { } route && ReferenceEquals(route, targets[i - 1].Route))
+			{
+				groups[i] = groups[i - 1];
+				continue;
+			}
+
+			groups[i] = count++;
+		}
+
+		for (var i = 0; i < targets.Count; i++)
+		{
+			targets[i] = targets[i] with { Share = (groups[i], count) };
+		}
+	}
+
+	/// <summary>
 	/// The targets of an action or of <c>only</c>: one target or a list. A target that names nothing, or only elements
 	/// the action does not apply to, is reported and left out.
 	/// </summary>
@@ -676,7 +998,7 @@ internal sealed partial class AnimationReader
 
 		var property = action switch
 		{
-			ActionKind.Travel => AnimationProperty.Travel,
+			ActionKind.Travel or ActionKind.Ping or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase => AnimationProperty.Travel,
 			ActionKind.Flow => AnimationProperty.Dash,
 			ActionKind.Mark => AnimationProperty.Role,
 			ActionKind.Badge => AnimationProperty.Badge,
@@ -757,13 +1079,18 @@ internal sealed partial class AnimationReader
 		var stepDuration = _stepDuration ?? TimeSpan.FromSeconds(1);
 		var begins = new TimeSpan[steps.Count];
 		var durations = new TimeSpan[steps.Count];
+		var bases = new TimeSpan[steps.Count];
 		var total = TimeSpan.Zero;
 		for (var i = 0; i < steps.Count; i++)
 		{
-			durations[i] = steps[i].Duration ?? stepDuration;
+			// A step without its own duration takes as long as its slowest message.
+			bases[i] = steps[i].Duration ?? stepDuration;
+			durations[i] = steps[i].Duration ?? Scale(stepDuration, steps[i].Actions.Count == 0 ? 1 : steps[i].Actions.Max(a => a.Message?.Speed ?? 1));
 			begins[i] = total;
 			total = Add(total, durations[i]);
 		}
+
+		var declared = new Dictionary<string, AnimationToken>(_tokens, StringComparer.Ordinal);
 
 		// Targets that no show names are visible from the start.
 		var visible = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -806,6 +1133,7 @@ internal sealed partial class AnimationReader
 				.ToHashSet(StringComparer.Ordinal);
 			foreach (var action in step.Actions)
 			{
+				var (token, becomes) = Tokens(action.Message);
 				foreach (var target in action.Targets)
 				{
 					switch (action.Kind)
@@ -849,16 +1177,8 @@ internal sealed partial class AnimationReader
 							}
 
 							break;
-						case ActionKind.Travel when target.Route is { Hops.Count: > 1 } route:
-							// The hops run one after another, each lit until the step ends.
-							var hopBegin = Add(begin, TimeSpan.FromTicks(duration.Ticks / route.Hops.Count * target.Hop));
-							var hopEnd = target.Hop + 1 == route.Hops.Count
-								? Add(begin, duration)
-								: Add(begin, TimeSpan.FromTicks(duration.Ticks / route.Hops.Count * (target.Hop + 1)));
-							builders.Add(TravelBuilder(target, action.Node, hopBegin, hopEnd - hopBegin, dot: true, until: Add(begin, duration)));
-							break;
-						case ActionKind.Travel:
-							builders.Add(TravelBuilder(target, action.Node, begin, duration, dot: true));
+						case ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase:
+							builders.Add(MessageBuilder(action, target, token, becomes, begin, duration, bases[i], total));
 							break;
 						case ActionKind.Mark:
 							State(target, AnimationProperty.Role, action.Node, begin)
@@ -910,12 +1230,36 @@ internal sealed partial class AnimationReader
 							break;
 					}
 				}
+
+				// A token of the block carries on with what it became and the role it took.
+				if (action.Message is { TokenName: { } name } && (becomes ?? token) is { } carried)
+				{
+					declared[name] = carried;
+				}
 			}
 
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
 		}
 
 		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins));
+
+		// The token a message action carries, from its own token, its block token's last label or neither, and what it
+		// becomes. A role colours the token, or what it becomes when it becomes something.
+		(AnimationToken?, AnimationToken?) Tokens(MessageDraft? message)
+		{
+			if (message is null)
+			{
+				return (null, null);
+			}
+
+			var carried = message.TokenName is { } name ? declared[name] : message.Token;
+			if (message.Becomes is { } text)
+			{
+				return (carried, new AnimationToken(text, message.Role ?? carried?.Role));
+			}
+
+			return (message.Role is { } role ? (carried ?? new AnimationToken("", null)) with { Role = role } : carried, null);
+		}
 
 		// A state track starts at none, so the state shows from its step and not from the start.
 		TrackBuilder State(TargetDraft target, AnimationProperty property, Node origin, TimeSpan begin)
@@ -967,8 +1311,86 @@ internal sealed partial class AnimationReader
 		return count > 0 && count < steps.Count ? begins[count] : TimeSpan.Zero;
 	}
 
+	/// <summary>
+	/// The travel of a <c>travel</c>, <c>stream</c>, <c>draw</c> or <c>erase</c> on one target. The action takes its
+	/// speed's share of the step, a ping's half its window of that, and a target of <c>each</c> its share of the rest.
+	/// A route's hops run one after another in it, each lit until the step ends: the token becomes what it becomes
+	/// halfway along the route, and only the last hop is lost or stalls. A stream with <c>always</c> runs for the whole
+	/// cycle.
+	/// </summary>
+	private static TrackBuilder MessageBuilder(ActionDraft action, TargetDraft target, AnimationToken? token, AnimationToken? becomes, TimeSpan begin, TimeSpan duration, TimeSpan basis, TimeSpan total)
+	{
+		var message = action.Message;
+		var span = message is null ? duration : Min(duration, Scale(basis, message.Speed));
+		var (windowStart, windowLength) = message?.Window ?? (0, 1);
+		var start = Add(begin, Scale(span, windowStart));
+		var length = Scale(span, windowLength);
+		(start, length) = Part(start, length, target.Share.Index, target.Share.Count);
+		var (hop, hops) = target.Route is { } route ? (target.Hop, route.Hops.Count) : (0, 1);
+		(start, length) = Part(start, length, hop, hops);
+		var until = Add(begin, duration);
+		if (action.Kind == ActionKind.Stream)
+		{
+			return message!.Always
+				? TravelBuilder(target, action.Node, TimeSpan.Zero, total, dot: false, highlight: false, stream: message.Rate)
+				: TravelBuilder(target, action.Node, start, length, dot: false, highlight: false, stream: message.Rate);
+		}
+
+		if (action.Kind is ActionKind.Draw or ActionKind.Erase)
+		{
+			return TravelBuilder(target, action.Node, start, length, dot: false, highlight: false, link: action.Kind == ActionKind.Draw ? AnimationLinkChange.Draw : AnimationLinkChange.Erase);
+		}
+
+		if (token is null && target.Route?.Text is { } text)
+		{
+			token = new AnimationToken(text, null);
+		}
+
+		// Halfway along the route: the hops before it carry the token, the ones after what it became, and the hop it
+		// falls in, on a route of an odd number of hops, both.
+		if (becomes is not null && hops > 1)
+		{
+			if (2 * (hop + 1) <= hops)
+			{
+				becomes = null;
+			}
+			else if (2 * hop >= hops)
+			{
+				(token, becomes) = (becomes, null);
+			}
+		}
+
+		var ends = hop + 1 == hops ? message?.Ends ?? AnimationTravelEnd.Arrives : AnimationTravelEnd.Arrives;
+		return TravelBuilder(target, action.Node, start, length, dot: token is null, until: until, token: token, becomes: becomes, ends: ends);
+	}
+
+	/// <summary>The <paramref name="index"/>th of <paramref name="count"/> equal parts of a span, the last to its end.</summary>
+	private static (TimeSpan Start, TimeSpan Length) Part(TimeSpan start, TimeSpan length, int index, int count)
+	{
+		if (count <= 1)
+		{
+			return (start, length);
+		}
+
+		var from = Add(start, TimeSpan.FromTicks(length.Ticks / count * index));
+		var to = index + 1 == count ? Add(start, length) : Add(start, TimeSpan.FromTicks(length.Ticks / count * (index + 1)));
+		return (from, to - from);
+	}
+
 	/// <param name="until">The end of the highlight, when it lasts past the travel.</param>
-	private static TrackBuilder TravelBuilder(TargetDraft target, Node origin, TimeSpan begin, TimeSpan duration, bool dot, TimeSpan? until = null)
+	private static TrackBuilder TravelBuilder(
+		TargetDraft target,
+		Node origin,
+		TimeSpan begin,
+		TimeSpan duration,
+		bool dot,
+		TimeSpan? until = null,
+		bool highlight = true,
+		AnimationToken? token = null,
+		AnimationToken? becomes = null,
+		AnimationTravelEnd ends = AnimationTravelEnd.Arrives,
+		AnimationStreamRate? stream = null,
+		AnimationLinkChange? link = null)
 	{
 		var builder = new TrackBuilder(target.Target, AnimationProperty.Travel, origin, Taking(target, AnimationProperty.Travel));
 		var span = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
@@ -982,12 +1404,68 @@ internal sealed partial class AnimationReader
 			span["dot"] = MermaidValue.True;
 		}
 
-		span["highlight"] = until is { } end && end > Add(begin, duration)
-			? MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["until"] = Time(end) })
-			: MermaidValue.True;
+		if (highlight)
+		{
+			span["highlight"] = until is { } end && end > Add(begin, duration)
+				? MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["until"] = Time(end) })
+				: MermaidValue.True;
+		}
+
+		if (token is not null)
+		{
+			span["token"] = TokenValue(token);
+		}
+
+		if (becomes is not null)
+		{
+			span["becomes"] = TokenValue(becomes);
+		}
+
+		if (ends != AnimationTravelEnd.Arrives)
+		{
+			span["ends"] = MermaidValue.FromString(EndNames[(int)ends]);
+		}
+
+		if (stream is { } rate)
+		{
+			span["stream"] = MermaidValue.FromString(RateNames[(int)rate]);
+		}
+
+		if (link is { } change)
+		{
+			span[change == AnimationLinkChange.Draw ? "draw" : "erase"] = MermaidValue.True;
+		}
+
 		builder.Travel = MermaidValue.FromEntries(span);
 		return builder;
 	}
+
+	/// <summary>A token as its text, or as a map of its text, when it has one, and its role.</summary>
+	private static MermaidValue TokenValue(AnimationToken token)
+	{
+		if (token.Role is null && token.Text.Length > 0)
+		{
+			return MermaidValue.FromString(token.Text);
+		}
+
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+		if (token.Text.Length > 0)
+		{
+			entries["text"] = MermaidValue.FromString(token.Text);
+		}
+
+		if (token.Role is { } role)
+		{
+			entries["as"] = MermaidValue.FromString(RoleNames[(int)role]);
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	private static TimeSpan Scale(TimeSpan time, double factor) =>
+		factor == 1 ? time : TimeSpan.FromTicks((long)Math.Min(Math.Round(time.Ticks * factor), TimeSpan.MaxValue.Ticks));
+
+	private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
 
 	private static List<AnimationElement> Taking(TargetDraft target, AnimationProperty property) =>
 		[.. target.Elements.Where(e => Takes(e.Element.Kind, property)).Select(e => e.Element)];
@@ -1000,7 +1478,7 @@ internal sealed partial class AnimationReader
 			["at"] = Time(end),
 			["label"] = MermaidValue.FromString(step.Label ?? DefaultLabel(step, number)),
 		};
-		if (step.Actions.Find(a => a.Kind == ActionKind.Travel) is { } travel)
+		if (step.Actions.Find(a => a.Kind is ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase) is { } travel)
 		{
 			if (travel.Targets[0].Ends is ({ } from, { } to))
 			{
@@ -1146,8 +1624,51 @@ internal sealed partial class AnimationReader
 
 	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);
 
-	/// <summary>An action of a step, with at least one target, and the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c> sets.</summary>
-	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets, StateDraft? State = null);
+	/// <summary>
+	/// An action of a step, with at least one target, the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c>
+	/// sets, and what a <c>travel</c>, <c>ping</c> or <c>stream</c> carries.
+	/// </summary>
+	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets, StateDraft? State = null, MessageDraft? Message = null);
+
+	/// <summary>What a message action carries, by its keys.</summary>
+	private sealed class MessageDraft
+	{
+		/// <summary>The token's text and role as written, or <c>null</c>.</summary>
+		public AnimationToken? Token { get; set; }
+
+		/// <summary>The name of a token of the block's <c>tokens</c>, whose label the steps carry on, or <c>null</c>.</summary>
+		public string? TokenName { get; set; }
+
+		public string? Becomes { get; set; }
+
+		/// <summary>The role of the token, or of what it becomes when it becomes something.</summary>
+		public AnimationRole? Role { get; set; }
+
+		public AnimationTravelEnd Ends { get; set; }
+
+		/// <summary>The share of a step the message takes: 2 for slow, 0.5 for fast.</summary>
+		public double Speed { get; set; } = 1;
+
+		/// <summary>Whether the targets run one after another, each an equal share of the time.</summary>
+		public bool Each { get; set; }
+
+		public AnimationStreamRate? Rate { get; set; }
+
+		/// <summary>Whether a stream runs for the whole animation.</summary>
+		public bool Always { get; set; }
+
+		/// <summary>The part of the message's time the action takes: the first half of a ping, or its second.</summary>
+		public (double Start, double Length) Window { get; set; } = (0, 1);
+
+		public MessageDraft With(AnimationToken? token, (double, double) window) => new()
+		{
+			Token = token,
+			Role = Role,
+			Speed = Speed,
+			Each = Each,
+			Window = window,
+		};
+	}
 
 	/// <summary>What a state action sets, by its keys.</summary>
 	private sealed class StateDraft
@@ -1189,6 +1710,9 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private sealed record TargetDraft(string Target, List<ScopeElement> Elements, ScopeRoute? Route = null, int Hop = 0, bool Reply = false)
 	{
+		/// <summary>The target's place among the ones that run one after another, and their number.</summary>
+		public (int Index, int Count) Share { get; init; } = (0, 1);
+
 		/// <summary>The source ids of the ends the target runs from and to: a route's first and last, or its element's in the target's direction.</summary>
 		public (string? From, string? To) Ends => Route is { } route
 			? (route.First.SourceId, route.Last.SourceId)

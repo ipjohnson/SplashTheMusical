@@ -166,7 +166,9 @@ public enum AnimationElementKind
 
 	/// <summary>
 	/// What a <c>role</c>, <c>badge</c>, <c>count</c> or <c>meter</c> draws on another element, by an id such as
-	/// <c>API~badge-0</c>. No target names it: it is a layer of the outputs, whose opacity steps it in and out.
+	/// <c>API~badge-0</c>, or what a travel's token, trail, stream or drawing draws along a link, such as
+	/// <c>e1~token-0</c>. No target names it: it is a layer of the outputs, which its opacity, translate and dash tracks
+	/// animate.
 	/// </summary>
 	Overlay,
 }
@@ -258,9 +260,66 @@ public readonly record struct AnimationEase(double X1, double Y1, double X2, dou
 
 /// <summary>
 /// The span of a <c>travel</c> track: a dot runs along the path from <paramref name="Begin"/> for
-/// <paramref name="Duration"/>, and a highlight of the path lasts until its <see cref="AnimationHighlight.Until"/>.
+/// <paramref name="Duration"/>, and a highlight of the path lasts until its <see cref="AnimationHighlight.Until"/>. A
+/// travel with a token, a <see cref="Becomes"/>, an end other than <see cref="AnimationTravelEnd.Arrives"/>, a stream or a
+/// link change is drawn by overlays of its link, which the outputs move with opacity, translate and dash alone.
 /// </summary>
-public sealed record AnimationTravel(TimeSpan Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, AnimationHighlight? Highlight);
+public sealed record AnimationTravel(TimeSpan Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, AnimationHighlight? Highlight)
+{
+	/// <summary>The token that runs in place of the dot, a pill with its text or a dot in its role's colour, or <c>null</c>.</summary>
+	public AnimationToken? Token { get; init; }
+
+	/// <summary>What the token becomes halfway along the travel, or <c>null</c>.</summary>
+	public AnimationToken? Becomes { get; init; }
+
+	/// <summary>Whether the dot or token arrives, is lost halfway, or stalls short of the end.</summary>
+	public AnimationTravelEnd Ends { get; init; }
+
+	/// <summary>The rate of a continuous flow of tokens along the path for the span, or <c>null</c>.</summary>
+	public AnimationStreamRate? Stream { get; init; }
+
+	/// <summary>Whether the travel draws the link from its start or erases it back to its start, or <c>null</c>.</summary>
+	public AnimationLinkChange? Link { get; init; }
+}
+
+/// <summary>A travelling token: its text, empty for a dot, and the role whose colours it takes, or <c>null</c> for the theme's.</summary>
+public sealed record AnimationToken(string Text, AnimationRole? Role);
+
+/// <summary>How a travel ends.</summary>
+public enum AnimationTravelEnd
+{
+	/// <summary>The dot or token reaches the path's end.</summary>
+	Arrives,
+
+	/// <summary>The dot or token is dropped halfway: it falls and fades there.</summary>
+	Lost,
+
+	/// <summary>The dot or token stops short, at seven tenths of the path, and stays there.</summary>
+	Stall,
+}
+
+/// <summary>How many tokens a stream runs along a path.</summary>
+public enum AnimationStreamRate
+{
+	/// <summary>One token every 48 diagram units.</summary>
+	Trickle,
+
+	/// <summary>One token every 24 diagram units.</summary>
+	Steady,
+
+	/// <summary>One token every 12 diagram units.</summary>
+	Busy,
+}
+
+/// <summary>What a travel does to its link.</summary>
+public enum AnimationLinkChange
+{
+	/// <summary>The link is hidden until the travel, drawn from its start during it, and its arrowhead lands at its end.</summary>
+	Draw,
+
+	/// <summary>The link loses its arrowhead as the travel begins, is taken back to its start during it, and is hidden after.</summary>
+	Erase,
+}
 
 /// <summary>A travel's dot. <paramref name="Fill"/> is <c>#rrggbb</c> or <c>#rrggbbaa</c>, or <c>null</c> for the path's stroke colour.</summary>
 public sealed record AnimationDot(double Radius, string? Fill)

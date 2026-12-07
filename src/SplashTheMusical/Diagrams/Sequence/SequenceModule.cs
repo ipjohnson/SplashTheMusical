@@ -40,7 +40,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	public override void Render(SequenceDocument document, SequenceLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, context.Styles, context.Animation, context.States);
+		SequenceRenderer.Render(layout, svg, context.SvgId, context.Checkpoint, context.Styles, context.Animation, context.States, context.Messages);
 	}
 
 	/// <remarks>
@@ -65,6 +65,6 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 		}
 
 		var message = sequence.Messages[index];
-		return new(null, signal, SequenceRenderer.MessagePath(message));
+		return new(null, signal, SequenceRenderer.MessagePath(message), 1.5);
 	}
 }

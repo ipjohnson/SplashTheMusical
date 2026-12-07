@@ -67,6 +67,19 @@ theme and the look.
 
 <AnimatedDiagram name="flowchart-states" />
 
+## Messages
+
+A `travel` written as a map says more about its message. `token` runs a pill with a text in place of the dot, a name
+under the block's `tokens` or the text itself, and `becomes` changes it halfway. `from` and `to` with a list fan the
+message out, together or, with `each: true`, one after another. `ends: lost` drops it halfway and `ends: stall` stops
+it short. `speed: slow` or `fast` changes its pace. `ping` sends a request and its reply back, `stream` runs a
+continuous flow for the step or, with `always: true`, for the whole animation, and `draw` and `erase` draw a link from
+its source, its arrowhead landing on arrival, and take it away.
+
+<<< @/public/animation/flowchart-messages.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-messages" />
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or

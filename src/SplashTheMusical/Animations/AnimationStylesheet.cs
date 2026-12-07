@@ -12,7 +12,8 @@ namespace SplashTheMusical.Animations;
 /// highlight are drawn in, or <c>null</c>.
 /// </param>
 /// <param name="Path">The path data of an edge or a message, which a travel runs along, or <c>null</c>.</param>
-internal readonly record struct AnimationTarget(string? Fill, string? Stroke, string? Path);
+/// <param name="StrokeWidth">The stroke width of an edge's or a message's line, which a drawing of it takes.</param>
+internal readonly record struct AnimationTarget(string? Fill, string? Stroke, string? Path, double StrokeWidth = 1);
 
 /// <summary>A module whose renderer draws an animation in the stylesheet output.</summary>
 internal interface IAnimatedRenderer
@@ -216,7 +217,8 @@ internal sealed class AnimationStylesheet
 		Func<AnimationElement, AnimationTarget> targets,
 		string svgId,
 		bool autoplay,
-		AnimationStates? states = null)
+		AnimationStates? states = null,
+		AnimationMessages? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(scope);
@@ -227,17 +229,19 @@ internal sealed class AnimationStylesheet
 			return null;
 		}
 
-		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states), animation.Steps);
-		sheet.AddElements(animation, scope, targets, autoplay, states);
+		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states, messages), animation.Steps);
+		sheet.AddElements(animation, scope, targets, autoplay, states, messages);
 		return sheet;
 	}
 
-	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay, AnimationStates? states)
+	/// <param name="messages">The lowering of the travels <paramref name="animation"/> held, whose overlays get classes after the state overlays.</param>
+	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay, AnimationStates? states, AnimationMessages? messages)
 	{
 		var timing = Timing(autoplay);
 		var index = 0;
 		var elements = scope.Elements.Select(e => e.Element)
-			.Concat((states?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)));
+			.Concat((states?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)))
+			.Concat((messages?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)));
 		foreach (var element in elements)
 		{
 			var tracks = animation.Tracks.Where(t => t.Elements.Contains(element)).ToList();
@@ -326,6 +330,7 @@ internal sealed class AnimationStylesheet
 			AnimationElementKind.Group => [">g>rect"],
 			AnimationElementKind.Participant => [">g>:not(text)", ">g>:not(text) *"],
 			AnimationElementKind.Edge => [">[data-edge]"],
+			AnimationElementKind.Overlay => [">g>path"],
 			_ => [">[data-et=\"message\"]"],
 		};
 		return [.. selectors.Select(s => CssSelector.Parse("." + cls + s))];
@@ -554,7 +559,7 @@ internal sealed class AnimationStylesheet
 	}
 
 	/// <summary>The JSON of the <c>metadata</c> element, whose members equal the manifest's of the same names.</summary>
-	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope, bool autoplay, AnimationStates? states)
+	private static string MetadataJson(DiagramAnimation animation, AnimationScope scope, bool autoplay, AnimationStates? states, AnimationMessages? messages)
 	{
 		var json = new StringBuilder();
 		json.Append("{\"version\":1,\"duration\":").Append(JsNumber.ToString(Seconds(animation.Duration)))
@@ -624,6 +629,20 @@ internal sealed class AnimationStylesheet
 			String(json, overlay.Id);
 			json.Append(':');
 			String(json, LayeredDocument.StateName(scope, overlay));
+		}
+
+		foreach (var overlay in messages?.Overlays ?? [])
+		{
+			if (!named.Remove(overlay.Id))
+			{
+				continue;
+			}
+
+			json.Append(first ? "" : ",");
+			first = false;
+			String(json, overlay.Id);
+			json.Append(':');
+			String(json, LayeredDocument.OwnerName(scope, overlay.Owner));
 		}
 
 		return json.Append("}}").ToString();
