@@ -248,7 +248,7 @@ internal static class Ports
 	private static void Center(Placement.Vertices vertices, int[] sorted, int count, bool upper, double across)
 	{
 		var inset = vertices.PortInset;
-		var step = vertices.PortStep;
+		var step = Step(vertices.Nodes[LayeredGraph.Root].Options!);
 		if ((count - 1) * step <= across - inset)
 		{
 			for (var i = 0; i < count; i++)

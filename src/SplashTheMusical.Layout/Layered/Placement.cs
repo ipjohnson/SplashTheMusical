@@ -352,7 +352,6 @@ internal static class Placement
 			_horizontal = horizontal;
 			ModelOrder = graph.ModelOrder;
 			PortInset = Ports.Inset(graph.Nodes[LayeredGraph.Root].Options!);
-			PortStep = Ports.Step(graph.Nodes[LayeredGraph.Root].Options!);
 			Count = nodes + graph.Dummies.Count;
 			var buffers = graph.Buffers;
 			_buffers = buffers;
@@ -543,9 +542,6 @@ internal static class Placement
 
 		/// <summary>The <see cref="Ports.Inset"/> of the graph's root.</summary>
 		public double PortInset { get; }
-
-		/// <summary>The <see cref="Ports.Step"/> of the graph's root.</summary>
-		public double PortStep { get; }
 
 		private readonly List<(int Node, bool Upper, int Link, LayeredLabel Label)> _endLabels;
 
