@@ -210,7 +210,7 @@ public class AnimationMessageTests
 	[Test]
 	public void EachStepsFrameShowsItsMessages()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source(Orders, Flowchart));
+		var animated = Mermaid.Default.Render(Source(Orders, Flowchart)).Animation!;
 
 		// A token shows while it runs, with its text, and not at its step's end.
 		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(1.25))).SequenceEqual(["trail", "stream", "token:order #42"]), $"{string.Join(", ", Shown(animated.FrameAt(TimeSpan.FromSeconds(1.25))))}");
@@ -232,7 +232,7 @@ public class AnimationMessageTests
 	public void TheManifestAndTheStylesheetOutputCarryTheOverlays()
 	{
 		var source = Source(Orders, Flowchart);
-		var animated = Mermaid.Default.RenderAnimated(source);
+		var animated = Mermaid.Default.Render(source).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 
 		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
@@ -253,10 +253,24 @@ public class AnimationMessageTests
 	}
 
 	[Test]
+	public void RenderGivesTheSvgOfEachOutputBesideTheOverlays()
+	{
+		var source = Source(Orders, Flowchart);
+		foreach (var options in new[] { new RenderOptions(), Attributes })
+		{
+			var rendered = Mermaid.Default.Render(source, options);
+
+			Verify(() => rendered.IsAnimated);
+			Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(source, options));
+			Verify(() => rendered.Animation!.Layers.Any(l => l.Id == "e3~token-1"));
+		}
+	}
+
+	[Test]
 	public void ASequenceDiagramDrawsEachMessageActionInBothOutputs()
 	{
 		var source = Source("steps:\n  - stream: Client -> S\n  - travel: { route: Client -> S, token: hello, becomes: hi, as: ok }\n  - ping: Client -> S\n  - travel: { route: S -> Client, ends: stall }\n  - draw: S -> Client\n  - erase: Client -> Client", Sequence);
-		var animated = Mermaid.Default.RenderAnimated(source);
+		var animated = Mermaid.Default.Render(source).Animation!;
 
 		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
 		Verify(() => Shown(animated.FrameAt(TimeSpan.FromSeconds(0.5))).SequenceEqual(["stream"]));

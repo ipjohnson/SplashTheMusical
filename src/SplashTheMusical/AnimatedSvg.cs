@@ -4,31 +4,22 @@ using SplashTheMusical.Parsing;
 namespace SplashTheMusical;
 
 /// <summary>
-/// An animated diagram in the attribute output, as <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>
-/// writes it for a player without CSS, such as a Flutter host: the still attribute output cut in its own order into a base
-/// SVG and layers, each a run of one animated element's elements or a run of untouched elements, and a JSON manifest
-/// with the steps and the tracks, as <c>docs/animation/manifest.schema.json</c> fixes it. The base and the layers drawn on
-/// top of each other in manifest order are the still attribute output.
+/// The animation of an animated diagram in the attribute output, which <see cref="RenderedSvg.Animation"/> gives for a
+/// player without CSS, such as a Flutter host: the still attribute output cut in its own order into a base SVG and
+/// layers, each a run of one animated element's elements or a run of untouched elements, and a JSON manifest with the
+/// steps and the tracks, as <c>docs/animation/manifest.schema.json</c> fixes it. The base and the layers drawn on top of
+/// each other in manifest order are the still attribute output.
 /// </summary>
 public sealed class AnimatedSvg
 {
-	private readonly LayeredDocument? _document;
-	private readonly string _still;
+	private readonly LayeredDocument _document;
 	private readonly ResourceLimits _limits;
-
-	internal AnimatedSvg(string still, ResourceLimits limits)
-	{
-		_still = still;
-		_limits = limits;
-		Base = still;
-		Layers = [];
-	}
 
 	internal AnimatedSvg(LayeredDocument document, string still, string @base, IReadOnlyList<AnimatedLayer> layers, string manifest, ResourceLimits limits)
 	{
 		_document = document;
-		_still = still;
 		_limits = limits;
+		Still = still;
 		Base = @base;
 		Layers = layers;
 		Manifest = manifest;
@@ -36,7 +27,7 @@ public sealed class AnimatedSvg
 
 	/// <summary>
 	/// The SVG of the elements no track animates that the still draws before the first animated element, the manifest's
-	/// <c>base.svg</c>. Without an animation, the still attribute output.
+	/// <c>base.svg</c>.
 	/// </summary>
 	public string Base { get; }
 
@@ -49,27 +40,24 @@ public sealed class AnimatedSvg
 
 	/// <summary>
 	/// The manifest in its file form, which names the base <c>base.svg</c> and each layer by its
-	/// <see cref="AnimatedLayer.FileName"/>. <c>null</c> when the diagram does not animate: it has no animation block,
-	/// <see cref="AnimationOptions.Enabled"/> is off, or its animation was dropped or lasts no time.
+	/// <see cref="AnimatedLayer.FileName"/>.
 	/// </summary>
-	public string? Manifest { get; }
+	public string Manifest { get; }
 
-	/// <summary>Whether the diagram animates, so <see cref="Manifest"/> and <see cref="Animation"/> are set.</summary>
-	public bool IsAnimated => _document is not null;
+	/// <summary>The resolved animation the manifest holds.</summary>
+	public DiagramAnimation Animation => _document.Model;
 
-	/// <summary>The resolved animation the manifest holds, or <c>null</c> when the diagram does not animate.</summary>
-	public DiagramAnimation? Animation => _document?.Model;
+	/// <summary>The still attribute output the base and the layers are cut from.</summary>
+	internal string Still { get; }
 
 	/// <summary>
 	/// The manifest in its bundle form: one JSON document with the base's text under <c>svgText</c> and each layer's text
 	/// under its own <c>svgText</c>, for a host that gets one document over the wire.
 	/// </summary>
-	/// <exception cref="InvalidOperationException">The diagram does not animate.</exception>
 	/// <exception cref="MermaidResourceLimitException">The bundle is longer than <see cref="ResourceLimits.MaxOutputLength"/>.</exception>
 	public string WriteBundle()
 	{
-		var document = Document();
-		var bundle = document.Manifest(Base, [.. Layers.Select(l => l.Svg)]);
+		var bundle = _document.Manifest(Base, [.. Layers.Select(l => l.Svg)]);
 		ResourceGuard.OutputLength(bundle.Length, _limits);
 		return bundle;
 	}
@@ -79,17 +67,11 @@ public sealed class AnimatedSvg
 	/// time, which both players are held to. Each animated element's elements are where the still output has them, a
 	/// layer that is not at rest wrapped in a <c>g</c> with its opacity and transform, and a running travel's highlight,
 	/// dashed to end at the dot, and the dot drawn after its path. At the end of the cycle it is the still attribute output, byte for byte, unless a
-	/// track's last value differs from the still or a highlight lasts to the end. Without an animation it is the still
-	/// attribute output.
+	/// track's last value differs from the still or a highlight lasts to the end.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The frame is longer than <see cref="ResourceLimits.MaxOutputLength"/>.</exception>
 	public string FrameAt(TimeSpan time)
 	{
-		if (_document is null)
-		{
-			return _still;
-		}
-
 		var frame = _document.FrameAt(time);
 		ResourceGuard.OutputLength(frame.Length, _limits);
 		return frame;
@@ -99,18 +81,14 @@ public sealed class AnimatedSvg
 	/// <see cref="FrameAt"/> at the end of the step <paramref name="step"/>, from 0: the still a viewer sees at that step,
 	/// with the step's highlights.
 	/// </summary>
-	/// <exception cref="InvalidOperationException">The diagram does not animate.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="step"/> is not the index of a step.</exception>
 	public string FrameAtStep(int step)
 	{
-		var steps = Document().Animation.Steps;
+		var steps = _document.Animation.Steps;
 		ArgumentOutOfRangeException.ThrowIfNegative(step);
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(step, steps.Count);
 		return FrameAt(steps[step].End);
 	}
-
-	private LayeredDocument Document() =>
-		_document ?? throw new InvalidOperationException("The diagram does not animate, so it has no manifest and no steps.");
 }
 
 /// <summary>One layer of an <see cref="AnimatedSvg"/>: a run of the still's elements.</summary>
