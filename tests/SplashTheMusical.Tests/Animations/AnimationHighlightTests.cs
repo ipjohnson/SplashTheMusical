@@ -123,11 +123,11 @@ public class AnimationHighlightTests
 	{
 		var animation = Animate("highlights:\n  - node: Server\n    as: warn\n  - path: Client -> Server\n  - flow: Client -> Server -> Client", Sequence);
 
+		// A participant takes the ring without the breath.
 		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
 		Tracks(
 			animation,
 			"S role 0s=warn",
-			"S scale 0s=1, 1s=1.05/ease-in-out, 2s=1/ease-in-out, 3s=1.05/ease-in-out, 4s=1/ease-in-out",
 			"msg:1 role 0s=info",
 			"msg:1 travel 0s+2s until 2s",
 			"msg:1 travel 2s+2s until 4s",

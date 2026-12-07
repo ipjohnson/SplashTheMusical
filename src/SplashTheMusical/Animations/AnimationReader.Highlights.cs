@@ -144,7 +144,10 @@ internal sealed partial class AnimationReader
 						Lit(nodes, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
 					}
 
-					Lit(nodes, AnimationProperty.Scale, target, taken, lit, b =>
+					// A participant's boxes are one layer of the manifest, which scales about one centre where the stylesheet
+					// scales each box about its own, so a participant keeps its ring without the breath.
+					var breathing = nodes with { Elements = nodes.Elements.Where(e => e.Element.Kind != AnimationElementKind.Participant).ToList() };
+					Lit(breathing, AnimationProperty.Scale, target, taken, lit, b =>
 					{
 						b.Key(intro, MermaidValue.FromNumber(1), null);
 						for (var k = 0; k < cycles; k++)

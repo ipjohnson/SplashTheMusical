@@ -584,7 +584,7 @@ animation:
 
 | Highlight | Target | What the viewer sees |
 |---|---|---|
-| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring |
+| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring. A participant takes no breath, because its boxes are one layer of the manifest, which scales about one centre where the stylesheet scales each box about its own |
 | `path` | A [route](#targets) or links | The links lit in the role's colour, else `info`'s, and a sheen running along the route each cycle, its hops one after another |
 | `flow` | A route or links | Dashes marching along the links in the direction of travel, backwards on a reply hop, and the role's colour on the links when it has `as` |
 
@@ -603,7 +603,7 @@ The highlights expand to tracks after the steps' tracks, as the steps do, and `s
 
 | Highlight | Tracks per target |
 |---|---|
-| `node` | `role` of the role, else `info`, from 0 on each node or participant, and `scale` of 1 at the intro's end, 1.05 at the middle of each cycle and 1 at its end, each with `ease-in-out` |
+| `node` | `role` of the role, else `info`, from 0 on each node or participant, and on each node or subgraph `scale` of 1 at the intro's end, 1.05 at the middle of each cycle and 1 at its end, each with `ease-in-out` |
 | `path` | `role` of the role, else `info`, from 0 on each hop, and per cycle and hop a `travel` without a dot over the hop's equal share of the cycle, highlighted until the cycle ends |
 | `flow` | `dash` of pattern `[9, 5]` from offset 0 at the intro's end to the end of the last step, `linear`, and `role` of the role from 0 when it has `as` |
 

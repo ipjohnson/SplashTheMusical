@@ -109,6 +109,9 @@ public class AnimationSvgsTests
 		("flowchart/messages", $"---\n{Messages}\n---\n{Flowchart}"),
 		("sequence/messages", $"---\n{SequenceMessages}\n---\n{Sequence}"),
 		("flowchart/message-tracks", $"---\n{MessageTracks}\n---\n{Nested}"),
+		("flowchart/highlights", $"---\nanimation:\n  highlights:\n    - flow: Start -> Check -> Done\n    - node: C\n      as: fail\n    - path: Start -> C -> D\n      as: ok\n---\n{Flowchart}"),
+		("flowchart/highlights-steps", $"---\nanimation:\n  steps:\n    - show: [B]\n    - travel: Start -> Check\n      label: Checked\n    - highlight: Done\n  highlights:\n    - node: Check\n    - path: Start -> Check -> Done\n---\n{Flowchart}"),
+		("sequence/highlights", $"---\nanimation:\n  highlights:\n    - node: S\n      as: warn\n    - path: Client -> S\n    - flow: S -> Client\n---\n{Sequence}"),
 	];
 
 	private const string EndingsFlowchart = """
