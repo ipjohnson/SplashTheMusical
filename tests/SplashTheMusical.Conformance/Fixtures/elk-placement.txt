@@ -2,22 +2,10 @@
 # ElkEngineEntries scores them with ELK's layers and order given. ElkEngineEntriesTests.EveryPlacementDifferenceIsListed
 # fails when another case differs and when a listed case no longer does. A line without a leading '#' and without a
 # space is a case under the issue line above it.
-bug #428 edges across the border of an including container, which ELK routes through the container's layers
-agentflow/docs-agentflow-002
-usecase/e2e-usecase-nightly-check-02-system-boundaries
 bug #428 elk.portAlignment.default CENTER, which the design leaves out of scope
 usecase/docs-usecase-012
 usecase/docs-usecase-023
 usecase/e2e-usecase-nightly-check-05-association-markers
-usecase/e2e-usecase-nightly-check-themed-elements-redux-color-theme
-usecase/e2e-usecase-nightly-check-themed-elements-redux-dark-color-theme
-usecase/e2e-usecase-pr-check-palette-rotation-redux-color-theme
-usecase/e2e-usecase-pr-check-palette-rotation-redux-dark-color-theme
-usecase/e2e-usecase-pr-check-themed-elements-base-theme
-usecase/e2e-usecase-pr-check-themed-elements-dark-theme
-usecase/e2e-usecase-pr-check-themed-elements-default-theme
-usecase/e2e-usecase-pr-check-themed-elements-forest-theme
-usecase/e2e-usecase-pr-check-themed-elements-neutral-theme
 usecase/mermaider-usecase-ordering
 usecase/parser-usecase-019
 bug #428 placement the rules do not give yet
@@ -29,9 +17,3 @@ er/mermaider-db-erd-05-building-blocks
 er/mermaider-db-erd-19-docset
 er/mermaider-db-erd-20-content
 er/mermaider-db-erd-26-api-reference
-bug #452 placement that changed with #426
-agentflow/e2e-agentflow-visual-check-15-support-triage
-agentflow/e2e-agentflow-visual-check-15-support-triage-dark-theme
-agentflow/e2e-agentflow-visual-check-15-support-triage-default-theme
-agentflow/e2e-agentflow-visual-check-15-support-triage-redux-color-theme
-agentflow/e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme
