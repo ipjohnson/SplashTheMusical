@@ -7,14 +7,13 @@ public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public string Id { get; init; }
   public string Svg { get; init; }
 public sealed class AnimatedSvg
-  public DiagramAnimation? Animation { get; }
+  public DiagramAnimation Animation { get; }
   public IReadOnlyList<AnimatedLayer> Layers { get; }
-  public bool IsAnimated { get; }
   public string Base { get; }
   public string FrameAt(TimeSpan time)
   public string FrameAtStep(int step)
+  public string Manifest { get; }
   public string WriteBundle()
-  public string? Manifest { get; }
 public sealed record AnimationOptions : IEquatable<AnimationOptions>
   public AnimationOptions()
   public AnimationProblemMode OnProblem { get; init; }
@@ -29,6 +28,7 @@ public enum DiagnosticSeverity : int
   Info = 2
   Warning = 1
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
+  public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidParser
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
@@ -36,6 +36,7 @@ public interface IMermaidParser
 public interface IMermaidRenderer
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
+  public RenderedSvg Render(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidStyleCache
@@ -43,12 +44,12 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
-  public AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
-  public AnimatedSvg RenderAnimated(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null, IEnumerable<IDiagramLook>? looks = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
+  public RenderedSvg Render(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+  public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public bool TryParse(ReadOnlySpan<char> source, out MermaidDocument? document, out IReadOnlyList<MermaidDiagnostic> diagnostics, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public static IReadOnlyList<IDiagramLook> CoreLooks { get; }
   public static IReadOnlyList<IDiagramModule> CoreModules { get; }
@@ -178,6 +179,10 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public bool? AllowRemoteImages { get; init; }
   public string? Look { get; init; }
   public string? SvgId { get; init; }
+public readonly struct RenderedSvg
+  public AnimatedSvg? Animation { get; }
+  public bool IsAnimated { get; }
+  public string Svg { get; }
 public sealed record ResourceLimits : IEquatable<ResourceLimits>
   public ResourceLimits()
   public TimeProvider TimeProvider { get; init; }

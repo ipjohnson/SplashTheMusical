@@ -546,7 +546,10 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
-`Mermaid.RenderAnimated` writes an animated diagram's layered attribute output, an `AnimatedSvg`. A renderer marks the
+`Mermaid.Render` is the one call a host makes for every diagram. Its `RenderedSvg`, a struct, holds the SVG
+`RenderSvg` gives and, when the diagram animates, its layered attribute output, an `AnimatedSvg`, so a still diagram
+allocates no more than `RenderSvg`, as `AnimatedSvgTests` holds. A second render writes the layers unless the SVG is
+already the attribute output without compact output and the animation has no state actions. A renderer marks the
 elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
 do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
 subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each

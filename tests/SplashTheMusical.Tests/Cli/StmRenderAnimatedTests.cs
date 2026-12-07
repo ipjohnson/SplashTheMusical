@@ -20,7 +20,7 @@ public class StmRenderAnimatedTests
 			code.Should().Be(0);
 			stdout.Should().BeEmpty();
 			stderr.Should().BeEmpty();
-			var animated = Mermaid.Default.RenderAnimated(File.ReadAllText(source));
+			var animated = Mermaid.Default.Render(File.ReadAllText(source)).Animation!;
 			File.ReadAllText(Path.Combine(output, "base.svg")).Should().Be(animated.Base + "\n");
 			File.ReadAllText(Path.Combine(output, "manifest.json")).Should().Be(animated.Manifest + "\n");
 			foreach (var layer in animated.Layers)
@@ -41,7 +41,7 @@ public class StmRenderAnimatedTests
 	public void BundleWritesOneDocumentToStdoutOrAFile()
 	{
 		var source = File.ReadAllText(Fixture("request-sequence.mmd"));
-		var expected = Mermaid.Default.RenderAnimated(source).WriteBundle() + "\n";
+		var expected = Mermaid.Default.Render(source).Animation!.WriteBundle() + "\n";
 
 		var (code, stdout, stderr) = Run(source, "render", "--bundle");
 
@@ -60,6 +60,21 @@ public class StmRenderAnimatedTests
 		{
 			File.Delete(file);
 		}
+	}
+
+	[Test]
+	[Arguments(false)]
+	[Arguments(true)]
+	public void RenderWritesTheSvgOfAnAnimatedDiagram(bool attributes)
+	{
+		var source = File.ReadAllText(Fixture("request-flow.mmd"));
+		var output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet;
+
+		var (code, stdout, stderr) = Run(source, attributes ? ["render", "--attributes"] : ["render"]);
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be(Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output }) + "\n");
 	}
 
 	[Test]

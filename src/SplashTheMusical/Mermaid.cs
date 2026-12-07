@@ -271,7 +271,7 @@ public sealed partial class Mermaid : IMermaid
 	private string RenderSvg(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		var scratch = _bufferPool.Rent();
-		Render(document, scratch.Output, options, limits, checkpoint, scratch);
+		Draw(document, scratch.Output, options, limits, checkpoint, scratch);
 		var svg = Encoding.UTF8.GetString(scratch.Output.WrittenSpan);
 		ResourceGuard.OutputLength(svg.Length, limits);
 		_bufferPool.Return(scratch);
@@ -288,7 +288,7 @@ public sealed partial class Mermaid : IMermaid
 		var counter = new CountingBufferWriter(utf8Destination);
 		var limits = options?.Limits ?? _options.Limits;
 		var scratch = _bufferPool.Rent();
-		Render(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
+		Draw(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
 		ResourceGuard.OutputLength(counter.Written, limits);
 		_bufferPool.Return(scratch);
 	}
@@ -489,15 +489,15 @@ public sealed partial class Mermaid : IMermaid
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
 	/// <param name="layers">
-	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, what records the animated
+	/// For the animation of <see cref="Render(MermaidDocument, RenderOptions?, CancellationToken)"/>, what records the animated
 	/// elements. The render is then in the attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>.
 	/// </param>
 	/// <param name="states">
-	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> of an animation with state
+	/// For the animation of <see cref="Render(MermaidDocument, RenderOptions?, CancellationToken)"/> with state
 	/// tracks, their lowering, whose overlays the recording records.
 	/// </param>
 	/// <returns>The placed callouts, groups and reasons and the view of a close focus, or <c>null</c> when it draws none.</returns>
-	private AttentionDrawing? Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null, AnimationStates? states = null)
+	private AttentionDrawing? Draw(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null, AnimationStates? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);

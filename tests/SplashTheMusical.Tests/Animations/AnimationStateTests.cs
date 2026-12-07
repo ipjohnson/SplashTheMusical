@@ -82,7 +82,7 @@ public class AnimationStateTests
 	[Test]
 	public void EachStepsFrameShowsTheStatesOfThatStep()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 
 		Verify(() => Shown(animated.FrameAtStep(0)).SequenceEqual(["1200 ms"]), $"{string.Join(", ", Shown(animated.FrameAtStep(0)))}");
 		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["timeout", "1200 ms"]), $"{string.Join(", ", Shown(animated.FrameAtStep(1)))}");
@@ -97,7 +97,7 @@ public class AnimationStateTests
 	[Test]
 	public void TheManifestHasALayerPerStateNamedByItsElement()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var names = manifest.RootElement.GetProperty("names");
 
@@ -114,7 +114,7 @@ public class AnimationStateTests
 	public void TheStylesheetOutputDrawsEveryStateAndNamesItInTheMetadata()
 	{
 		var svg = Mermaid.Default.RenderSvg(Source);
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 		var metadata = Regex.Match(svg, "<metadata class=\"stm-animation\">(.*?)</metadata>").Groups[1].Value.Replace("&quot;", "\"", StringComparison.Ordinal);
 		using var json = JsonDocument.Parse(metadata);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
@@ -136,20 +136,30 @@ public class AnimationStateTests
 	}
 
 	[Test]
+	public void RenderGivesTheStillOfTheFinalStatesBesideTheAnimation()
+	{
+		var attributes = new RenderOptions { Output = SvgOutput.Attributes };
+		var rendered = Mermaid.Default.Render(Source, attributes);
+
+		Verify(() => rendered.IsAnimated);
+		Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(Source, attributes));
+	}
+
+	[Test]
 	public void TheStatesOffDrawNothing()
 	{
 		var off = new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } };
 		var plain = Mermaid.Default.RenderSvg("flowchart LR\n  Client --> API --> Queue");
 
 		Verify(() => !Mermaid.Default.RenderSvg(Source, off).Contains("stm-state", StringComparison.Ordinal));
-		Verify(() => Mermaid.Default.RenderAnimated(Source, off).Base == Mermaid.Default.RenderSvg(Source, off with { Output = SvgOutput.Attributes }));
+		Verify(() => !Mermaid.Default.Render(Source, off).IsAnimated);
 		Verify(() => !plain.Contains("stm-state", StringComparison.Ordinal));
 	}
 
 	[Test]
 	public void ASequenceDiagramDrawsStatesOnItsParticipantsAndMessages()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Sequence);
+		var animated = Mermaid.Default.Render(Sequence).Animation!;
 
 		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0);
 		Verify(() => ShownKinds(animated.FrameAtStep(0)).SequenceEqual(["link", "mark", "count"]), $"{string.Join(", ", ShownKinds(animated.FrameAtStep(0)))}");

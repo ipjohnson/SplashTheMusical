@@ -266,10 +266,10 @@ public class AnimationSvgsTests
 	{
 		foreach (var (name, source) in Cases)
 		{
-			var animated = Mermaid.Default.RenderAnimated(source, Refusing);
-			Verify(animated.IsAnimated, name);
-			Verify(() => animated.Animation!.Steps.Count > 0, name);
-			Verify(Mermaid.Default.RenderSvg(source, Refusing).Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
+			var rendered = Mermaid.Default.Render(source, Refusing);
+			Verify(rendered.IsAnimated, name);
+			Verify(() => rendered.Animation!.Animation.Steps.Count > 0, name);
+			Verify(rendered.Svg.Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
 		}
 	}
 
@@ -290,10 +290,11 @@ public class AnimationSvgsTests
 		var files = 0;
 		foreach (var (name, source) in Cases)
 		{
-			var animated = Mermaid.Default.RenderAnimated(source, Refusing);
-			var animation = animated.Animation!;
+			var rendered = Mermaid.Default.Render(source, Refusing);
+			var animated = rendered.Animation!;
+			var animation = animated.Animation;
 			var caseFolder = Path.Combine(folder, name);
-			Write(Path.Combine(caseFolder, "stylesheet.svg"), Mermaid.Default.RenderSvg(source, Refusing));
+			Write(Path.Combine(caseFolder, "stylesheet.svg"), rendered.Svg);
 			foreach (var ms in SampledTimes(animation))
 			{
 				Write(Path.Combine(caseFolder, $"time-{ms}.svg"), animated.FrameAt(TimeSpan.FromMilliseconds(ms)));
