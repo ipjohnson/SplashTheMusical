@@ -78,34 +78,54 @@ string svg = Mermaid.Default.RenderSvg(chart);
 
 ## How close it is to mermaid.js
 
-STM supports 15 diagram types. Each corpus case is compared at five levels: L0 accepts and refuses the same sources, L1
+STM draws 34 diagram types. Each corpus case is compared at five levels: L0 accepts and refuses the same sources, L1
 parses the same model, L2 draws the same elements, L3 places them in the same boxes within tolerance, and L4 compares
-the rasters of the two SVGs. These are the rates on the cases mermaid.js accepts.
+the rasters of the two SVGs. These are the rates on the cases mermaid.js or STM accepts.
 
 | Type | Cases | L1 model | L2 elements | L3 geometry | L4 raster |
 |---|---:|---:|---:|---:|---:|
-| sequence | 415 | 100% | 100% | 94.2% | 100% |
+| sequence | 425 | 98.1% | 99.3% | 93.2% | 99.5% |
 | gantt | 84 | 100% | 100% | 100% | 100% |
 | pie | 65 | 100% | 100% | 100% | 100% |
 | xychart | 76 | 100% | 100% | 97.4% | 100% |
 | quadrant chart | 51 | 100% | 100% | 100% | 100% |
 | C4 | 63 | 100% | 100% | 92.1% | 100% |
-| ZenUML | 30 | 100% | 100% | 100% | 100% |
-| info | 7 | 100% | 100% | 100% | 100% |
-| block | 124 | 100% | 100% | 100% | 91.1% |
-| flowchart | 875 | 99.5% | 100% | 25.6% | 20.6% |
-| class | 440 | 100% | 100% | 48.9% | 17.3% |
-| ER | 351 | 100% | 100% | 42.7% | 33.9% |
-| state | 285 | 87.0% | 86.3% | 13.3% | 3.9% |
-| requirement | 180 | 100% | 100% | 18.3% | 1.7% |
-| swimlane | 70 | 90.0% | 94.3% | 1.4% | 1.4% |
+| treemap | 51 | 100% | 100% | 100% | 100% |
+| sankey | 29 | 100% | 100% | 100% | 100% |
+| packet | 22 | 100% | 100% | 100% | 100% |
+| user journey | 30 | 100% | 100% | 100% | 100% |
+| timeline | 59 | 100% | 100% | 100% | 100% |
+| radar | 24 | 100% | 100% | 100% | 100% |
+| Ishikawa | 26 | 100% | 100% | 92.3% | 100% |
+| Wardley map | 61 | 100% | 100% | 98.4% | 100% |
+| Cynefin | 39 | 100% | 100% | 100% | 100% |
+| event modeling | 47 | 100% | 100% | 100% | 100% |
+| railroad | 123 | 100% | 100% | 100% | 100% |
+| tree view | 87 | 100% | 100% | 94.3% | 94.3% |
+| git | 226 | 100% | 100% | 83.6% | 93.4% |
+| venn | 45 | 100% | 100% | 97.8% | 93.3% |
+| agentflow | 195 | 100% | 100% | 92.8% | 92.8% |
+| kanban | 47 | 100% | 100% | 100% | 87.2% |
+| ZenUML | 35 | 85.7% | 88.6% | 85.7% | 85.7% |
+| block | 129 | 96.9% | 96.9% | 96.9% | 88.4% |
+| info | 14 | 57.1% | 57.1% | 57.1% | 57.1% |
+| flowchart | 921 | 96.1% | 98.5% | 83.3% | 81.1% |
+| state | 328 | 83.2% | 79.3% | 83.8% | 80.8% |
+| use case | 113 | 100% | 100% | 74.3% | 81.4% |
+| class | 481 | 91.7% | 96.9% | 85.0% | 75.7% |
+| ER | 364 | 96.7% | 97.0% | 84.6% | 69.8% |
+| requirement | 182 | 99.5% | 99.5% | 83.5% | 53.3% |
+| swimlane | 70 | 90.0% | 94.3% | 35.7% | 52.9% |
+| mindmap | 87 | 100% | 100% | 81.6% | report-only |
+| architecture | 71 | 100% | 100% | 98.6% | report-only |
 
-The graph types draw every node, edge and label mermaid.js draws, but their layout still differs. A swimlane is read
-and written as mermaid.js does, and is laid out with dagre until STM has mermaid.js's swimlane layout. mermaid.js lays out
-many of these cases with ELK. STM lays them out with its own layered engine, which reproduces ELK's layouts under
-[docs/layered-layout](docs/layered-layout/design.md), and with a port of dagre-d3-es for `layout: dagre`. The other diagram
-types of mermaid.js are in the corpus and not yet supported. The
-[parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
+The layouts of the graph types still differ from mermaid.js's. mermaid.js lays out many of these cases with ELK. STM lays
+them out with its own layered engine, which reproduces ELK's layouts under
+[docs/layered-layout](docs/layered-layout/design.md), and with a port of dagre-d3-es for `layout: dagre`. A swimlane is
+laid out with a port of mermaid.js's swimlane layout, which leaves out most of its edge router. Mindmap and architecture
+are laid out with ports of cytoscape's force-directed layouts, so L4 reports their scores and does not judge them.
+
+The [parity page of the documentation site](https://ipjohnson.github.io/SplashTheMusical/parity) shows each type's full
 row, and `mise run parity` writes them to `.artifacts/parity`.
 
 ## The `stm` command

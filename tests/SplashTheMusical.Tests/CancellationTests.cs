@@ -12,8 +12,11 @@ public partial class CancellationTests
 {
 	private const int Statements = 2_000;
 
-	/// <summary>A small diagram of each core module's type, by <see cref="IDiagramModule.DiagramType"/>.</summary>
-	private static readonly Dictionary<string, string> Sources = BuildSources();
+	/// <summary>
+	/// A small diagram of each core module's type, by <see cref="IDiagramModule.DiagramType"/>, which
+	/// <see cref="CoreModuleRenderTests"/> also draws.
+	/// </summary>
+	internal static readonly Dictionary<string, string> Sources = BuildSources();
 
 	// A type without a source here adds it in CancellationTests.<Type>.cs, which implements its Add hook, so types added
 	// in parallel do not change this file.
