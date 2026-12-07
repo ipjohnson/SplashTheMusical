@@ -214,6 +214,64 @@
             { "type": "array", "items": { "$ref": "#/$defs/becauseAction" }, "minItems": 1 }
           ]
         },
+        "hang": {
+          "description": "The target nodes or participants wait with no answer: warn's ring, and a count of the wait in milliseconds through three quarters of the step.",
+          "$ref": "#/$defs/targets"
+        },
+        "fail": {
+          "description": "The target nodes or participants fail: fail's ring and cross, the reason as a badge, or timeout after a hang, and the links into them cut, or the links out of one nothing leads into.",
+          "oneOf": [
+            { "$ref": "#/$defs/targets" },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": ["string", "number", "null"] }
+            }
+          ]
+        },
+        "cut": {
+          "description": "The target edges or messages break: they fade to 0.35 with a cross at their middle until a restore.",
+          "$ref": "#/$defs/targets"
+        },
+        "restore": {
+          "description": "The target edges or messages come back from a cut.",
+          "$ref": "#/$defs/targets"
+        },
+        "cascade": {
+          "description": "A failure spreads along the route from its first node: the cause fails with the reason, then a dot runs each hop and each link and node fail as it arrives.",
+          "oneOf": [
+            { "$ref": "#/$defs/cascadeAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/cascadeAction" }, "minItems": 1 }
+          ]
+        },
+        "retry": {
+          "description": "Numbered attempts along the route, each lost but the last with succeeds, the wait doubling with backoff. The badge and the links' colours last until the step ends.",
+          "oneOf": [
+            { "$ref": "#/$defs/retryAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/retryAction" }, "minItems": 1 }
+          ]
+        },
+        "scale": {
+          "description": "Each flowchart node runs as that many replicas: up to 3 copies stack out behind it with a ×n tag, and fold back with 1.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 99 }
+        },
+        "recover": {
+          "description": "The target nodes or participants come back: their mark and badge clear, and what their hang, fail and the cascades that reached them did is undone. A flowchart node pulses.",
+          "$ref": "#/$defs/targets"
+        },
+        "ghost": {
+          "description": "The targets fade to 0.4 with a dashed outline, as planned, missing or removed, until a ghost of clear.",
+          "oneOf": [
+            { "$ref": "#/$defs/targets" },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "enum": [true, false, "true", "false", "clear", "none"] }
+            }
+          ]
+        },
         "label": {
           "description": "The step's caption.",
           "type": "string"
@@ -239,10 +297,54 @@
         { "required": ["callout"] },
         { "required": ["group"] },
         { "required": ["because"] },
+        { "required": ["hang"] },
+        { "required": ["fail"] },
+        { "required": ["cut"] },
+        { "required": ["restore"] },
+        { "required": ["cascade"] },
+        { "required": ["retry"] },
+        { "required": ["scale"] },
+        { "required": ["recover"] },
+        { "required": ["ghost"] },
         { "required": ["ping"] },
         { "required": ["stream"] },
         { "required": ["draw"] },
         { "required": ["erase"] }
+      ]
+    },
+    "route": {
+      "description": "Two nodes or participants or more joined by ->, such as DB -> API -> Balancer.",
+      "type": "string",
+      "pattern": "->"
+    },
+    "cascadeAction": {
+      "oneOf": [
+        { "$ref": "#/$defs/route" },
+        {
+          "type": "object",
+          "properties": {
+            "route": { "$ref": "#/$defs/route" },
+            "reason": { "type": ["string", "number"] }
+          },
+          "required": ["route"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "retryAction": {
+      "oneOf": [
+        { "$ref": "#/$defs/route" },
+        {
+          "type": "object",
+          "properties": {
+            "route": { "$ref": "#/$defs/route" },
+            "times": { "type": "integer", "minimum": 1, "maximum": 10, "default": 3 },
+            "backoff": { "type": "boolean", "default": false },
+            "succeeds": { "type": "boolean", "default": false }
+          },
+          "required": ["route"],
+          "additionalProperties": false
+        }
       ]
     },
     "groupAction": {
@@ -346,7 +448,10 @@
         "focus": { "$ref": "#/$defs/focusKeys" },
         "callout": { "$ref": "#/$defs/noteKeys" },
         "group": { "$ref": "#/$defs/noteKeys" },
-        "because": { "$ref": "#/$defs/noteKeys" }
+        "because": { "$ref": "#/$defs/noteKeys" },
+        "cut": { "$ref": "#/$defs/flagKeys" },
+        "ghost": { "$ref": "#/$defs/flagKeys" },
+        "replicas": { "$ref": "#/$defs/replicaKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -366,8 +471,33 @@
         { "required": ["focus"] },
         { "required": ["callout"] },
         { "required": ["group"] },
-        { "required": ["because"] }
+        { "required": ["because"] },
+        { "required": ["cut"] },
+        { "required": ["ghost"] },
+        { "required": ["replicas"] }
       ]
+    },
+    "flagKeys": {
+      "description": "cut on an edge or a message, or ghost on any element but a subgraph. Each key holds from just after its time: true draws it, and false or none does not.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "enum": [true, false, "none"] }
+        }
+      }
+    },
+    "replicaKeys": {
+      "description": "On a flowchart node. Each key holds from just after its time. Between two numbers the stack grows or shrinks one replica at a time, with the later key's ease. none is 1.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 99 }, { "const": "none" }] }
+        }
+      }
     },
     "focusKeys": {
       "description": "Each key holds from just after its time: on dims what the focus does not light, close also moves the view in, none lifts it.",

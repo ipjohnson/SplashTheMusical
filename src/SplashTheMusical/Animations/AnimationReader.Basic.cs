@@ -6,7 +6,14 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private static readonly string[] ActionNames = ["show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear", "focus", "callout", "group", "because", "ping", "stream", "draw", "erase"];
+	private static readonly string[] ActionNames =
+	[
+		"show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear",
+		"focus", "callout", "group", "because",
+		"hang", "fail", "cut", "restore", "cascade", "retry", "scale", "recover", "ghost",
+		"ping", "stream", "draw", "erase",
+	];
+
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
 	private static readonly string[] BadgeActionKeys = ["at", "text", "as"];
 	private static readonly string[] CountActionKeys = ["at", "from", "to", "unit", "as"];
@@ -14,16 +21,33 @@ internal sealed partial class AnimationReader
 	private static readonly string[] FocusActionKeys = ["at", "close"];
 	private static readonly string[] GroupActionKeys = ["nodes", "label", "as"];
 	private static readonly string[] BecauseActionKeys = ["route", "text", "as"];
+	private static readonly string[] CascadeKeys = ["route", "reason"];
+	private static readonly string[] RetryKeys = ["route", "times", "backoff", "succeeds"];
 	private static readonly string[] TravelActionKeys = ["route", "from", "to", "token", "becomes", "as", "each", "ends", "speed"];
 	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
 	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, ping, stream, draw or erase";
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw or erase";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
 	private const double SlowSpeed = 2;
 
 	/// <summary>How much of a step a <c>speed: fast</c> message takes.</summary>
 	private const double FastSpeed = 0.5;
+
+	/// <summary>The opacity a <c>cut</c> fades its link to.</summary>
+	private const double CutOpacity = 0.35;
+
+	/// <summary>The opacity a <c>ghost</c> fades its target to.</summary>
+	private const double GhostOpacity = 0.4;
+
+	/// <summary>The most attempts a <c>retry</c> makes.</summary>
+	internal const int MaxRetries = 10;
+
+	/// <summary>The attempts of a <c>retry</c> that names none.</summary>
+	private const int DefaultRetries = 3;
+
+	/// <summary>The share of its step a <c>hang</c>'s wait rolls through, so the step's end shows the wait.</summary>
+	private const double HangShare = 0.75;
 
 	/// <summary>The slots of a <c>fill</c> whose value names none and whose target has no meter yet.</summary>
 	private const int DefaultSlots = 8;
@@ -56,6 +80,15 @@ internal sealed partial class AnimationReader
 		Callout,
 		Group,
 		Because,
+		Hang,
+		Fail,
+		Cut,
+		Restore,
+		Cascade,
+		Retry,
+		Scale,
+		Recover,
+		Ghost,
 		Ping,
 		Stream,
 		Draw,
@@ -445,6 +478,18 @@ internal sealed partial class AnimationReader
 					if (kind is ActionKind.Focus or ActionKind.Callout or ActionKind.Group or ActionKind.Because)
 					{
 						ReadAttention(kind, key, node, actions);
+						continue;
+					}
+
+					if (kind is ActionKind.Fail or ActionKind.Scale or ActionKind.Ghost)
+					{
+						ReadMapped(kind, key, node, actions);
+						continue;
+					}
+
+					if (kind is ActionKind.Cascade or ActionKind.Retry)
+					{
+						ReadRouted(kind, key, node, actions);
 						continue;
 					}
 
@@ -1164,6 +1209,192 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// The actions of <c>fail</c>, targets or a map of targets to reasons, of <c>scale</c>, a map of nodes to their
+	/// replicas, or of <c>ghost</c>, targets or a map of targets to <c>true</c> or <c>clear</c>. A part with a problem is
+	/// reported and left out.
+	/// </summary>
+	private void ReadMapped(ActionKind kind, string name, Node node, List<ActionDraft> actions)
+	{
+		if (node.Value.Kind != MermaidValueKind.Mapping)
+		{
+			if (kind == ActionKind.Scale)
+			{
+				Report(AnimationProblemCode.InvalidValue, node, $"write scale: and a map of nodes to replicas, such as {{ API: 3 }}, with 1 to {MaxReplicas}");
+				return;
+			}
+
+			var targets = ReadTargets(node, name, kind);
+			if (targets.Count > 0)
+			{
+				actions.Add(new ActionDraft(kind, node, targets, new StateDraft()));
+			}
+
+			return;
+		}
+
+		foreach (var (key, value) in Entries(node))
+		{
+			var state = new StateDraft();
+			switch (kind)
+			{
+				case ActionKind.Fail when value.Value.Kind == MermaidValueKind.Null:
+					break;
+				case ActionKind.Fail:
+					state.Text = Scalar(value.Value) is { Length: > 0 } reason ? reason : null;
+					if (state.Text is null)
+					{
+						Report(AnimationProblemCode.InvalidValue, value, $"{Describe(value.Value)} is not a reason: write fail: and a map of nodes to short reasons, such as {{ API: timeout }}");
+						continue;
+					}
+
+					break;
+				case ActionKind.Scale:
+					if (Number(value.Value) is not { } replicas || replicas < 1 || replicas > MaxReplicas || replicas != Math.Floor(replicas))
+					{
+						Report(AnimationProblemCode.InvalidValue, value, $"{Describe(value.Value)} is not a number of replicas: write a whole number from 1 to {MaxReplicas}, such as {{ API: 3 }}");
+						continue;
+					}
+
+					state.Replicas = (int)replicas;
+					break;
+				default:
+					if (Scalar(value.Value) is "clear" or "none" or "false")
+					{
+						state.Clear = true;
+					}
+					else if (Scalar(value.Value) is not "true")
+					{
+						Report(AnimationProblemCode.InvalidValue, value, $"{Describe(value.Value)} is not a value of ghost: write true, or clear to bring the target back");
+						continue;
+					}
+
+					break;
+			}
+
+			var targets = ReadTargets(new Node(MermaidValue.FromString(key), value.KeySpan, value.Path, value.KeySpan), name, kind);
+			if (targets.Count > 0)
+			{
+				actions.Add(new ActionDraft(kind, value, targets, state));
+			}
+		}
+	}
+
+	/// <summary>
+	/// The actions of <c>cascade</c> or <c>retry</c>: a route, a map with <c>route</c> and the action's keys, or a list of
+	/// them. Each action's targets are its route's hops, in order.
+	/// </summary>
+	private void ReadRouted(ActionKind kind, string name, Node node, List<ActionDraft> actions)
+	{
+		var (form, keys) = kind == ActionKind.Cascade
+			? ("{ route: DB -> API -> Balancer, reason: disk full }", CascadeKeys)
+			: ("{ route: Balancer -> API, times: 3, backoff: true, succeeds: true }", RetryKeys);
+		var items = new List<Node>();
+		if (node.Value.Kind == MermaidValueKind.Sequence && node.Value.Items.Count > 0)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				items.Add(Item(node, i));
+			}
+		}
+		else
+		{
+			items.Add(node);
+		}
+
+		foreach (var item in items)
+		{
+			Node? route = null;
+			var state = new StateDraft { Times = DefaultRetries };
+			var valid = true;
+			if (Scalar(item.Value) is not null)
+			{
+				route = item;
+			}
+			else if (item.Value.Kind == MermaidValueKind.Mapping)
+			{
+				foreach (var (key, child) in Entries(item))
+				{
+					switch ((kind, key))
+					{
+						case (_, "route"):
+							route = child;
+							break;
+						case (ActionKind.Cascade, "reason"):
+							state.Text = Scalar(child.Value) is { Length: > 0 } reason ? reason : null;
+							if (state.Text is null)
+							{
+								Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a reason: write a short text, such as disk full");
+								valid = false;
+							}
+
+							break;
+						case (ActionKind.Retry, "times"):
+							if (Number(child.Value) is { } times && times >= 1 && times <= MaxRetries && times == Math.Floor(times))
+							{
+								state.Times = (int)times;
+							}
+							else
+							{
+								Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a number of attempts: write a whole number from 1 to {MaxRetries}");
+								valid = false;
+							}
+
+							break;
+						case (ActionKind.Retry, "backoff" or "succeeds"):
+							if (child.Value.Kind != MermaidValueKind.Boolean)
+							{
+								Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not true or false: write {key}: true or {key}: false");
+								valid = false;
+							}
+							else if (key == "backoff")
+							{
+								state.Backoff = child.Value.Boolean;
+							}
+							else
+							{
+								state.Succeeds = child.Value.Boolean;
+							}
+
+							break;
+						default:
+							Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of {name}: write a map such as {form}", Suggestions.Closest(key, keys), onKey: true);
+							valid = false;
+							break;
+					}
+				}
+			}
+			else
+			{
+				Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a {name}: write a route, or a map such as {form}");
+				continue;
+			}
+
+			if (route is not { } routeNode)
+			{
+				Report(AnimationProblemCode.InvalidValue, item, $"the {name} has no route: write a map such as {form}");
+				continue;
+			}
+
+			if (Scalar(routeNode.Value) is not { } text || !AnimationScope.IsRoute(text))
+			{
+				Report(AnimationProblemCode.InvalidValue, routeNode, $"{Describe(routeNode.Value)} is not a route: write the nodes it runs through, such as {(kind == ActionKind.Cascade ? "DB -> API" : "Balancer -> API")}");
+				continue;
+			}
+
+			if (!valid)
+			{
+				continue;
+			}
+
+			var targets = ReadTargets(routeNode, name, kind);
+			if (targets.Count > 0 && targets[0].Route is { } read && targets.Count == read.Hops.Count)
+			{
+				actions.Add(new ActionDraft(kind, item, targets, state));
+			}
+		}
+	}
+
+	/// <summary>
 	/// The targets of an action or of <c>only</c>: one target or a list. A target that names nothing, or only elements
 	/// the action does not apply to, is reported and left out.
 	/// </summary>
@@ -1198,6 +1429,11 @@ internal sealed partial class AnimationReader
 			ActionKind.Focus => AnimationProperty.Focus,
 			ActionKind.Callout => AnimationProperty.Callout,
 			ActionKind.Group => AnimationProperty.Group,
+			ActionKind.Hang or ActionKind.Fail or ActionKind.Recover => AnimationProperty.Badge,
+			ActionKind.Cut or ActionKind.Restore => AnimationProperty.Cut,
+			ActionKind.Ghost => AnimationProperty.Ghost,
+			ActionKind.Scale => AnimationProperty.Replicas,
+			ActionKind.Cascade or ActionKind.Retry => AnimationProperty.Travel,
 			_ => (AnimationProperty?)null,
 		};
 		var targets = new List<TargetDraft>();
@@ -1288,10 +1524,13 @@ internal sealed partial class AnimationReader
 
 		// Targets that no show names are visible from the start.
 		var visible = new Dictionary<string, bool>(StringComparer.Ordinal);
+		// A recover pulses its node too, so a highlight of the step before holds into it.
 		var highlighted = new HashSet<string>[steps.Count];
+		var pulsed = new HashSet<string>[steps.Count];
 		for (var i = 0; i < steps.Count; i++)
 		{
 			highlighted[i] = new HashSet<string>(StringComparer.Ordinal);
+			pulsed[i] = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var action in steps[i].Actions)
 			{
 				foreach (var target in action.Targets)
@@ -1303,6 +1542,11 @@ internal sealed partial class AnimationReader
 					else if (action.Kind == ActionKind.Highlight)
 					{
 						highlighted[i].Add(target.Target);
+						pulsed[i].Add(target.Target);
+					}
+					else if (action.Kind == ActionKind.Recover)
+					{
+						highlighted[i].UnionWith(Each(target).Select(t => t.Target));
 					}
 				}
 			}
@@ -1311,6 +1555,10 @@ internal sealed partial class AnimationReader
 		var builders = new List<TrackBuilder>();
 		var merged = new Dictionary<(string, AnimationProperty), TrackBuilder>();
 		var memory = new Dictionary<string, StateMemory>(StringComparer.Ordinal);
+		var failures = new Dictionary<string, Failure>(StringComparer.Ordinal);
+		var cut = new HashSet<string>(StringComparer.Ordinal);
+		var ghosted = new HashSet<string>(StringComparer.Ordinal);
+		var replicas = new Dictionary<string, int>(StringComparer.Ordinal);
 		var marks = new List<Node>();
 		for (var i = 0; i < steps.Count; i++)
 		{
@@ -1327,6 +1575,18 @@ internal sealed partial class AnimationReader
 				.ToHashSet(StringComparer.Ordinal);
 			foreach (var action in step.Actions)
 			{
+				if (action.Kind == ActionKind.Cascade)
+				{
+					Cascade(action, begin, duration);
+					continue;
+				}
+
+				if (action.Kind == ActionKind.Retry)
+				{
+					Retry(action, begin, duration);
+					continue;
+				}
+
 				if (action.Kind == ActionKind.Focus && action.State is { All: true })
 				{
 					foreach (var lifted in builders.Where(b => b.Property == AnimationProperty.Focus && b.Keys.Count > 0 && b.Keys[^1]["value"] is not { Kind: MermaidValueKind.String, String: "none" }))
@@ -1368,6 +1628,69 @@ internal sealed partial class AnimationReader
 				{
 					switch (action.Kind)
 					{
+						case ActionKind.Hang:
+							foreach (var node in Each(target))
+							{
+								var waited = Math.Round(TimeSpan.FromTicks((long)(duration.Ticks * HangShare)).TotalMilliseconds);
+								State(node, AnimationProperty.Role, action.Node, begin).Set(begin, RoleValue(AnimationRole.Warn), null);
+								var wait = State(node, AnimationProperty.Count, action.Node, begin);
+								wait.Set(begin, CountValue(0, "ms", AnimationRole.Warn), null);
+								wait.Key(Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * HangShare))), CountValue(waited, "ms", AnimationRole.Warn), "linear");
+								(Memory(node.Target).Count, Memory(node.Target).Unit) = (waited, "ms");
+								FailureOf(node.Target).Hung = true;
+							}
+
+							break;
+						case ActionKind.Fail:
+							foreach (var node in Each(target))
+							{
+								Fail(node, action.Node, begin, half, action.State!.Text);
+							}
+
+							break;
+						case ActionKind.Cut:
+							foreach (var link in Each(target))
+							{
+								Cut(link, action.Node, begin, half);
+							}
+
+							break;
+						case ActionKind.Restore:
+							foreach (var link in Each(target))
+							{
+								Restore(link, action.Node, begin, half);
+							}
+
+							break;
+						case ActionKind.Scale:
+							foreach (var node in Each(target))
+							{
+								var running = replicas.GetValueOrDefault(node.Target, 1);
+								var scaled = action.State!.Replicas!.Value;
+								if (running != scaled)
+								{
+									var stack = State(node, AnimationProperty.Replicas, action.Node, begin);
+									stack.Set(begin, MermaidValue.FromNumber(running), null);
+									stack.Key(half, MermaidValue.FromNumber(scaled), "ease-out");
+									replicas[node.Target] = scaled;
+								}
+							}
+
+							break;
+						case ActionKind.Recover:
+							foreach (var node in Each(target))
+							{
+								Recover(node, action.Node, i);
+							}
+
+							break;
+						case ActionKind.Ghost:
+							foreach (var element in Each(target))
+							{
+								Ghost(element, action.Node, begin, half, !action.State!.Clear);
+							}
+
+							break;
 						case ActionKind.Focus:
 							var focus = State(target, AnimationProperty.Focus, action.Node, begin);
 							focus.Set(begin, MermaidValue.FromString(action.State!.Close ? "close" : "on"), null);
@@ -1464,6 +1787,11 @@ internal sealed partial class AnimationReader
 							}
 
 							memory.Remove(target.Target);
+							if (failures.TryGetValue(target.Target, out var waiting))
+							{
+								waiting.Hung = false;
+							}
+
 							break;
 						default:
 							var flow = Merged(target, AnimationProperty.Dash, action.Node);
@@ -1542,7 +1870,239 @@ internal sealed partial class AnimationReader
 
 			return builder;
 		}
+
+		// A state track the target has keys on, which a key of none at begin clears.
+		void Clear(TargetDraft target, AnimationProperty property, TimeSpan begin)
+		{
+			if (merged.TryGetValue((target.Target, property), out var builder) && builder.Keys.Count > 0)
+			{
+				builder.Set(begin, None, null);
+			}
+		}
+
+		Failure FailureOf(string target)
+		{
+			if (!failures.TryGetValue(target, out var failure))
+			{
+				failures[target] = failure = new Failure();
+			}
+
+			return failure;
+		}
+
+		// The opacity from the target's last key, or 1, to the value at the middle of the step. A second fade in one
+		// step changes where the first one ends.
+		void Fade(TargetDraft target, Node origin, TimeSpan begin, TimeSpan half, double to)
+		{
+			var fade = Merged(target, AnimationProperty.Opacity, origin);
+			var from = fade.Keys.Count > 0 && fade.ValueAt(begin) is { Kind: MermaidValueKind.Number } last ? last.Number : 1;
+			if (fade.Keys.Count == 0 || fade.LastKey < begin)
+			{
+				fade.Key(begin, MermaidValue.FromNumber(from), null);
+			}
+
+			fade.Set(half, MermaidValue.FromNumber(to), "ease-out");
+		}
+
+		void Fail(TargetDraft node, Node origin, TimeSpan begin, TimeSpan half, string? reason, bool cuts = true)
+		{
+			var failure = FailureOf(node.Target);
+			State(node, AnimationProperty.Role, origin, begin).Set(begin, RoleValue(AnimationRole.Fail), null);
+			if ((reason ?? (failure.Hung ? "timeout" : null)) is { } text)
+			{
+				State(node, AnimationProperty.Badge, origin, begin).Set(begin, BadgeValue(text, AnimationRole.Fail), null);
+			}
+
+			if (failure.Hung)
+			{
+				Clear(node, AnimationProperty.Count, begin);
+				memory.Remove(node.Target);
+				failure.Hung = false;
+			}
+
+			if (!cuts)
+			{
+				return;
+			}
+
+			// What leads into the node, or what leaves it where the flow starts.
+			var id = node.Elements[0].SourceId;
+			var links = _scope.Elements.Where(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.To == id).ToList();
+			if (links.Count == 0)
+			{
+				links = [.. _scope.Elements.Where(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == id)];
+			}
+
+			foreach (var link in Targets(links))
+			{
+				if (Cut(link, origin, begin, half))
+				{
+					failure.Cuts.Add(link);
+				}
+			}
+		}
+
+		bool Cut(TargetDraft link, Node origin, TimeSpan begin, TimeSpan half)
+		{
+			if (!cut.Add(link.Target))
+			{
+				return false;
+			}
+
+			Fade(link, origin, begin, half, ghosted.Contains(link.Target) ? Math.Min(CutOpacity, GhostOpacity) : CutOpacity);
+			State(link, AnimationProperty.Cut, origin, begin).Set(begin, MermaidValue.True, null);
+			return true;
+		}
+
+		void Restore(TargetDraft link, Node origin, TimeSpan begin, TimeSpan half)
+		{
+			if (cut.Remove(link.Target))
+			{
+				Fade(link, origin, begin, half, ghosted.Contains(link.Target) ? GhostOpacity : 1);
+				State(link, AnimationProperty.Cut, origin, begin).Set(begin, None, null);
+			}
+		}
+
+		void Ghost(TargetDraft target, Node origin, TimeSpan begin, TimeSpan half, bool on)
+		{
+			if (on ? !ghosted.Add(target.Target) : !ghosted.Remove(target.Target))
+			{
+				return;
+			}
+
+			Fade(target, origin, begin, half, on ? (cut.Contains(target.Target) ? Math.Min(CutOpacity, GhostOpacity) : GhostOpacity) : (cut.Contains(target.Target) ? CutOpacity : 1));
+			State(target, AnimationProperty.Ghost, origin, begin).Set(begin, on ? MermaidValue.True : None, null);
+		}
+
+		// Undoes what hang, fail and cascade did to the node, and pulses a flowchart node back to its size by the middle
+		// of the step.
+		void Recover(TargetDraft node, Node origin, int step)
+		{
+			var begin = begins[step];
+			var duration = durations[step];
+			var half = Add(begin, Half(duration));
+			Clear(node, AnimationProperty.Role, begin);
+			Clear(node, AnimationProperty.Badge, begin);
+			if (failures.Remove(node.Target, out var failure))
+			{
+				if (failure.Hung)
+				{
+					Clear(node, AnimationProperty.Count, begin);
+					memory.Remove(node.Target);
+				}
+
+				foreach (var link in failure.Cuts)
+				{
+					Restore(link, origin, begin, half);
+				}
+
+				foreach (var link in failure.Links)
+				{
+					Clear(link, AnimationProperty.Role, begin);
+				}
+			}
+
+			// A participant's scale grows its whole layer about one centre in FrameAt, and each of its boxes in CSS.
+			if (pulsed[step].Contains(node.Target) || node.Elements[0].Element.Kind != AnimationElementKind.Node)
+			{
+				return;
+			}
+
+			var pulse = Merged(node, AnimationProperty.Scale, origin);
+			if (pulse.Keys.Count == 0 || pulse.LastKey != begin)
+			{
+				pulse.Key(begin, MermaidValue.FromNumber(1), null);
+			}
+
+			pulse.Key(Add(begin, Quarter(duration)), MermaidValue.FromNumber(PulsePeak), "ease-out");
+			pulse.Key(half, MermaidValue.FromNumber(1), "ease-in-out");
+		}
+
+		// The cause fails, then a dot runs each hop in turn, and each link and the node it reaches fail as it arrives.
+		void Cascade(ActionDraft action, TimeSpan begin, TimeSpan duration)
+		{
+			var route = action.Targets[0].Route!;
+			var share = duration.Ticks / (double)(action.Targets.Count + 1);
+			Fail(Targets([route.First])[0], action.Node, begin, Add(begin, Half(duration)), action.State!.Text, cuts: false);
+			foreach (var hop in action.Targets)
+			{
+				var hopBegin = Add(begin, TimeSpan.FromTicks((long)(share * hop.Hop)));
+				var arrived = Add(begin, TimeSpan.FromTicks((long)(share * (hop.Hop + 1))));
+				builders.Add(TravelBuilder(hop, action.Node, hopBegin, arrived - hopBegin, dot: true));
+				var reached = FailureOf(TargetOf(route.Hops[hop.Hop].To));
+				foreach (var link in Each(hop))
+				{
+					State(link, AnimationProperty.Role, action.Node, begin).Set(arrived, RoleValue(AnimationRole.Fail), null);
+					reached.Links.Add(link);
+				}
+
+				State(Targets([route.Hops[hop.Hop].To])[0], AnimationProperty.Role, action.Node, begin).Set(arrived, RoleValue(AnimationRole.Fail), null);
+			}
+		}
+
+		// Numbered attempts along the route, each lost but the last with succeeds, the wait after each doubling with
+		// backoff. The badge and the links' colours last until the step ends.
+		void Retry(ActionDraft action, TimeSpan begin, TimeSpan duration)
+		{
+			var state = action.State!;
+			var route = action.Targets[0].Route!;
+			var times = state.Times;
+			var units = times + 1.0;
+			for (var k = 0; k + 1 < times; k++)
+			{
+				units += state.Backoff ? Math.Pow(2, k) : 1;
+			}
+
+			TimeSpan At(double unit) => Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * unit / units)));
+			var end = Add(begin, duration);
+			var first = Targets([route.First])[0];
+			var badge = State(first, AnimationProperty.Badge, action.Node, begin);
+			var badgeBefore = badge.ValueAt(begin) ?? None;
+			var links = action.Targets.SelectMany(Each).ToList();
+			var roles = links.Select(l => State(l, AnimationProperty.Role, action.Node, begin)).ToList();
+			var rolesBefore = roles.Select(r => r.ValueAt(begin) ?? None).ToList();
+			var unit = 0.0;
+			for (var k = 0; k < times; k++)
+			{
+				var last = k + 1 == times;
+				var counted = $"{k + 1}/{times}";
+				badge.Set(At(unit), BadgeValue(counted, AnimationRole.Warn), null);
+				foreach (var hop in action.Targets)
+				{
+					var hopBegin = At(unit + (hop.Hop / (double)action.Targets.Count));
+					var hopEnd = At(unit + ((hop.Hop + 1) / (double)action.Targets.Count));
+					builders.Add(TravelBuilder(hop, action.Node, hopBegin, hopEnd - hopBegin, dot: true));
+				}
+
+				unit++;
+				var arrived = At(unit);
+				var role = last && state.Succeeds ? AnimationRole.Ok : AnimationRole.Fail;
+				roles.ForEach(r => r.Set(arrived, RoleValue(role), null));
+				if (last)
+				{
+					badge.Set(arrived, BadgeValue(counted, role), null);
+					break;
+				}
+
+				unit += state.Backoff ? Math.Pow(2, k) : 1;
+				roles.ForEach(r => r.Set(At(unit), None, null));
+			}
+
+			badge.Set(end, badgeBefore, null);
+			for (var r = 0; r < roles.Count; r++)
+			{
+				roles[r].Set(end, rolesBefore[r], null);
+			}
+		}
 	}
+
+	/// <summary>
+	/// The targets that name one element each of <paramref name="target"/>'s, by its source id, or <c>A--&gt;B</c> for an
+	/// edge without one, which also names its parallel edges.
+	/// </summary>
+	private List<TargetDraft> Each(TargetDraft target) => Targets(target.Elements);
+
+	private static MermaidValue RoleValue(AnimationRole role) => MermaidValue.FromString(RoleNames[(int)role]);
 
 	/// <summary>
 	/// The end of the leading steps that only <c>show</c> and have no label, which play once before the loop repeats the
@@ -1740,10 +2300,10 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The label of a step without one: the text at the end of the first route of its actions, or else the label of the
-	/// first target of its first action for <c>show</c>, <c>highlight</c> and <c>travel</c>, and "Step n" for
-	/// <c>hide</c>, <c>flow</c>, <c>clear</c> and <c>focus: all</c>. A <c>callout</c>, a <c>group</c> or a
-	/// <c>because</c> gives its text or label, and a <c>because</c> without one "cause → effect". An edge or a message
-	/// without a label is "from → to" with the labels of the ends the target runs between.
+	/// first target of its first action, and "Step n" for <c>hide</c>, <c>flow</c>, <c>clear</c> and <c>focus: all</c>.
+	/// A <c>callout</c>, a <c>group</c> or a <c>because</c> gives its text or label, and a <c>because</c> without one
+	/// "cause → effect". An edge or a message without a label, and the route of a <c>cascade</c> or a <c>retry</c>, is
+	/// "from → to" with the labels of the ends the target runs between.
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
@@ -1769,7 +2329,7 @@ internal sealed partial class AnimationReader
 
 		var target = step.Actions[0].Targets[0];
 		var element = target.Elements[0];
-		var label = element.Label.Length == 0 && target.Ends is ({ } from, { } to)
+		var label = (element.Label.Length == 0 || step.Actions[0].Kind is ActionKind.Cascade or ActionKind.Retry) && target.Ends is ({ } from, { } to)
 			? $"{NodeLabel(from)} → {NodeLabel(to)}"
 			: element.Label;
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
@@ -1956,10 +2516,19 @@ internal sealed partial class AnimationReader
 	{
 		public AnimationRole? Role { get; set; }
 
-		/// <summary>A <c>mark</c> of <c>clear</c>.</summary>
+		/// <summary>A <c>mark</c> or a <c>ghost</c> of <c>clear</c>.</summary>
 		public bool Clear { get; set; }
 
+		/// <summary>A badge's text, or the reason of a <c>fail</c> or a <c>cascade</c>.</summary>
 		public string? Text { get; set; }
+
+		public int? Replicas { get; set; }
+
+		public int Times { get; set; }
+
+		public bool Backoff { get; set; }
+
+		public bool Succeeds { get; set; }
 
 		public double? From { get; set; }
 
@@ -1976,6 +2545,19 @@ internal sealed partial class AnimationReader
 
 		/// <summary>A <c>focus</c> of <c>all</c>, which lifts every focus.</summary>
 		public bool All { get; set; }
+	}
+
+	/// <summary>What the failure actions did to a node, which a <c>recover</c> of it undoes.</summary>
+	private sealed class Failure
+	{
+		/// <summary>Whether a <c>hang</c>'s wait shows as the node's count.</summary>
+		public bool Hung { get; set; }
+
+		/// <summary>The links a <c>fail</c> of the node cut.</summary>
+		public List<TargetDraft> Cuts { get; } = [];
+
+		/// <summary>The links a <c>cascade</c> marked on its way to the node.</summary>
+		public List<TargetDraft> Links { get; } = [];
 	}
 
 	/// <summary>The last value the steps gave a target's count and meter, which the next <c>count</c> and <c>fill</c> start from.</summary>
@@ -2015,8 +2597,11 @@ internal sealed partial class AnimationReader
 	/// <summary>The tracks and marks of a preset or steps, and the end of its intro, or zero.</summary>
 	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro);
 
+	/// <summary>A track's keys in time order, or its travel.</summary>
 	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)
 	{
+		private readonly List<TimeSpan> _times = [];
+
 		public AnimationProperty Property => property;
 
 		/// <summary>The target as a value, such as the list of a group's nodes, in place of the target's text.</summary>
@@ -2026,19 +2611,39 @@ internal sealed partial class AnimationReader
 
 		public MermaidValue? Travel { get; set; }
 
-		public TimeSpan LastKey { get; private set; }
+		/// <summary>The time of the latest key.</summary>
+		public TimeSpan LastKey => _times.Count > 0 ? _times[^1] : TimeSpan.Zero;
 
-		/// <summary>A key at <paramref name="at"/>, which replaces the last key when that is at the same time.</summary>
+		/// <summary>The value of the latest key at or before <paramref name="at"/>, or <c>null</c>.</summary>
+		public MermaidValue? ValueAt(TimeSpan at)
+		{
+			for (var i = _times.Count - 1; i >= 0; i--)
+			{
+				if (_times[i] <= at)
+				{
+					return Keys[i]["value"];
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>A key at <paramref name="at"/>, which replaces the keys at the same time.</summary>
 		public void Set(TimeSpan at, MermaidValue value, string? ease)
 		{
-			if (Keys.Count > 0 && LastKey == at)
+			for (var i = _times.Count - 1; i >= 0; i--)
 			{
-				Keys.RemoveAt(Keys.Count - 1);
+				if (_times[i] == at)
+				{
+					_times.RemoveAt(i);
+					Keys.RemoveAt(i);
+				}
 			}
 
 			Key(at, value, ease);
 		}
 
+		/// <summary>A key at <paramref name="at"/>, after the keys at or before it.</summary>
 		public void Key(TimeSpan at, MermaidValue value, string? ease)
 		{
 			var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
@@ -2051,8 +2656,14 @@ internal sealed partial class AnimationReader
 				entries["ease"] = MermaidValue.FromString(ease);
 			}
 
-			Keys.Add(MermaidValue.FromEntries(entries));
-			LastKey = at;
+			var index = _times.Count;
+			while (index > 0 && _times[index - 1] > at)
+			{
+				index--;
+			}
+
+			_times.Insert(index, at);
+			Keys.Insert(index, MermaidValue.FromEntries(entries));
 		}
 
 		public GeneratedTrack? ToTrack()

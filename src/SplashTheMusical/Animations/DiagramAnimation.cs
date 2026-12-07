@@ -147,6 +147,21 @@ public enum AnimationProperty
 	/// of a route of two to the second, with its reason beside the bend.
 	/// </summary>
 	Because,
+
+	/// <summary><c>cut</c>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>: a break with a cross at the middle of an edge or a message.</summary>
+	Cut,
+
+	/// <summary>
+	/// <c>ghost</c>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>: a dashed outline around a node or
+	/// participant, or the gaps of a dashed line over an edge or a message.
+	/// </summary>
+	Ghost,
+
+	/// <summary>
+	/// <c>replicas</c>, an <see cref="AnimationNumber"/> of 1 or more, or <see cref="AnimationNone"/> for 1: copies of a
+	/// node's box stacked behind it with a ×n tag, added or removed one by one between two keys.
+	/// </summary>
+	Replicas,
 }
 
 /// <summary>The role a <c>mark</c> gives an element, and the colours of a badge or a count.</summary>
@@ -186,10 +201,11 @@ public enum AnimationElementKind
 	Message,
 
 	/// <summary>
-	/// What a <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>callout</c>, <c>group</c> or <c>because</c>
-	/// draws on or beside other elements, by an id such as <c>API~badge-0</c>, or what a travel's token, trail, stream or
-	/// drawing draws along a link, such as <c>e1~token-0</c>. No target names it: it is a layer of the outputs, which its
-	/// opacity, translate and dash tracks animate.
+	/// What a <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>callout</c>, <c>group</c>, <c>because</c>,
+	/// <c>cut</c>, <c>ghost</c> or <c>replicas</c> draws on or beside other elements, by an id such as
+	/// <c>API~badge-0</c>, or what a travel's token, trail, stream or drawing draws along a link, such as
+	/// <c>e1~token-0</c>. No target names it: it is a layer of the outputs, which its opacity, translate and dash tracks
+	/// animate.
 	/// </summary>
 	Overlay,
 }
@@ -201,7 +217,7 @@ public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Valu
 /// A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/>,
 /// <see cref="AnimationDash"/>, <see cref="AnimationRoleValue"/>, <see cref="AnimationBadge"/>,
 /// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/>, <see cref="AnimationFocus"/>,
-/// <see cref="AnimationNote"/> or <see cref="AnimationNone"/>.
+/// <see cref="AnimationNote"/>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
 /// </summary>
 public abstract record AnimationValue
 {
@@ -240,7 +256,7 @@ public sealed record AnimationDash(IReadOnlyList<double> Pattern, double Offset)
 
 /// <summary>
 /// The value <c>none</c> of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>focus</c>, <c>callout</c>,
-/// <c>group</c> and <c>because</c>: nothing is drawn. A key holds its
+/// <c>group</c>, <c>because</c>, <c>cut</c>, <c>ghost</c> and <c>replicas</c>: nothing is drawn. A key holds its
 /// value from just after its time, so <c>none</c> clears what the key before it drew.
 /// </summary>
 public sealed record AnimationNone : AnimationValue
@@ -250,6 +266,16 @@ public sealed record AnimationNone : AnimationValue
 	}
 
 	public static AnimationNone Instance { get; } = new();
+}
+
+/// <summary>The value <c>true</c> of <c>cut</c> and <c>ghost</c>: the state is drawn.</summary>
+public sealed record AnimationOn : AnimationValue
+{
+	private AnimationOn()
+	{
+	}
+
+	public static AnimationOn Instance { get; } = new();
 }
 
 /// <summary>The value of <c>role</c>.</summary>

@@ -261,6 +261,9 @@ public static partial class StmCommand
 			case AnimationNone:
 				json.WriteNullValue();
 				break;
+			case AnimationOn:
+				json.WriteBooleanValue(true);
+				break;
 			case AnimationRoleValue role:
 				json.WriteStringValue(RoleName(role.Role));
 				break;
@@ -334,6 +337,9 @@ public static partial class StmCommand
 		AnimationProperty.Callout => "callout",
 		AnimationProperty.Group => "group",
 		AnimationProperty.Because => "because",
+		AnimationProperty.Cut => "cut",
+		AnimationProperty.Ghost => "ghost",
+		AnimationProperty.Replicas => "replicas",
 		_ => "travel",
 	};
 
