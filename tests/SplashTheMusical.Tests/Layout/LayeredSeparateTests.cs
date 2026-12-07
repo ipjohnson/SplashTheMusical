@@ -420,16 +420,11 @@ public class LayeredSeparateTests
 
 		var routes = string.Join(' ', layout.Edges.Select(e => $"{e.Key}: {Points(e.Value)}"));
 		Near(layout.Nodes["root"], 0, 0, 560, 432).Should().BeTrue($"{layout.Nodes["root"]}");
-		foreach (var n in (string[])["u", "v", "w"])
-		{
-			layout.Nodes[n].Y.Should().BeApproximately(375, Tolerance, routes);
-		}
-
+		new[] { "u", "v", "w" }.All(n => Math.Abs(layout.Nodes[n].Y - 375) < Tolerance).Should().BeTrue(routes);
 		foreach (var id in (string[])["e1", "e2"])
 		{
 			var points = layout.Edges[id].Points;
-			points[0].Y.Should().BeApproximately(301, Tolerance, routes);
-			points.Where(p => p.Y < 355 - Tolerance).All(p => p.X == points[0].X).Should().BeTrue(routes);
+			(Math.Abs(points[0].Y - 301) < Tolerance && points.Where(p => p.Y < 355 - Tolerance).All(p => p.X == points[0].X)).Should().BeTrue(routes);
 		}
 
 		Math.Abs(layout.Edges["e2"].Points[0].X - layout.Edges["e1"].Points[0].X).Should().BeApproximately(46.13, Tolerance);
