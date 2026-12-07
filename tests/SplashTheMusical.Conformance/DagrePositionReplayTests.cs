@@ -45,8 +45,8 @@ public class DagrePositionReplayTests
 			report.Append(CultureInfo.InvariantCulture, $"and {failures.Count - MaxReported} more of {layouts} layouts\n");
 		}
 
-		Verify(() => string.Join(' ', types) == "class er flowchart state");
-		Verify(() => report.ToString() == "");
+		string.Join(' ', types).Should().Be("class er flowchart state");
+		report.ToString().Should().Be("");
 	}
 
 	/// <summary>
@@ -60,8 +60,8 @@ public class DagrePositionReplayTests
 		var records = DagreRecords.Read(path);
 		var failures = records.Select(Compare).OfType<string>().ToList();
 
-		Verify(() => records.Count == 1);
-		Verify(!failures.Any(), $"{string.Join('\n', failures)}");
+		records.Should().HaveCount(1);
+		failures.Should().BeEmpty($"{string.Join('\n', failures)}");
 	}
 
 	private static string? Compare(DagreRecord record)

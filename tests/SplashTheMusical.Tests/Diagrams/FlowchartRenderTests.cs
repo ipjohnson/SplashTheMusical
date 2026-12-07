@@ -35,14 +35,14 @@ public class FlowchartRenderTests
 		foreach (var name in new[] { "node B", "node C" })
 		{
 			var node = boxes[name];
-			Verify(node.X >= group.X);
-			Verify(node.Y >= group.Y);
-			Verify((node.X + node.Width) <= group.X + group.Width);
-			Verify((node.Y + node.Height) <= group.Y + group.Height);
+			node.X.Should().BeGreaterThanOrEqualTo(group.X);
+			node.Y.Should().BeGreaterThanOrEqualTo(group.Y);
+			(node.X + node.Width).Should().BeLessThanOrEqualTo(group.X + group.Width);
+			(node.Y + node.Height).Should().BeLessThanOrEqualTo(group.Y + group.Height);
 		}
 
 		var outside = boxes["node A"];
-		Verify((outside.X + outside.Width <= group.X || outside.X >= group.X + group.Width));
+		(outside.X + outside.Width <= group.X || outside.X >= group.X + group.Width).Should().BeTrue();
 	}
 
 	[Test]
@@ -52,9 +52,9 @@ public class FlowchartRenderTests
 		var boxes = layout.Boxes();
 		var viewBox = layout.ViewBox!.Value;
 
-		Verify(Math.Abs(viewBox.X - (boxes.Min(b => b.X) - 8)) <= 1e-9);
-		Verify(Math.Abs(viewBox.Y - (boxes.Min(b => b.Y) - 8)) <= 1e-9);
-		Verify(Math.Abs(layout.Width - viewBox.Width) <= 1e-9);
+		Math.Abs(viewBox.X - (boxes.Min(b => b.X) - 8)).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(viewBox.Y - (boxes.Min(b => b.Y) - 8)).Should().BeLessThanOrEqualTo(1e-9);
+		Math.Abs(layout.Width - viewBox.Width).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
 	[Test]
@@ -62,10 +62,10 @@ public class FlowchartRenderTests
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source));
 
-		Verify(svg.Contains("aria-roledescription=\"flowchart-v2\"", StringComparison.Ordinal));
+		svg.Should().Contain("aria-roledescription=\"flowchart-v2\"");
 		foreach (var text in new[] { "Start", "Markdown", "Choice", "Group", "go" })
 		{
-			Verify(svg.Contains(">" + text + "<", StringComparison.Ordinal));
+			svg.Should().Contain(">" + text + "<");
 		}
 	}
 

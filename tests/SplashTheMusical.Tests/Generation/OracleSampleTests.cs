@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 
 namespace SplashTheMusical.Tests.Generation;
@@ -63,7 +62,7 @@ public class OracleSampleTests
 		foreach (var generator in DocumentGenerators.All)
 		{
 			Texts(generator, 7).Should().Equal(Texts(generator, 7), generator.Name);
-			Texts(generator, 7).Should().NotEqual(Texts(generator, 8), generator.Name);
+			Texts(generator, 7).SequenceEqual(Texts(generator, 8)).Should().BeFalse(generator.Name);
 		}
 	}
 
@@ -73,7 +72,7 @@ public class OracleSampleTests
 		Seed(null).Should().Be(DefaultSeed);
 		Seed("").Should().Be(DefaultSeed);
 		Seed(" 46157044208 ").Should().Be(46157044208UL);
-		FluentActions.Invoking(() => Seed("x1")).Should().Throw<ArgumentException>().WithMessage($"*{SeedVariable}*");
+		Throws<ArgumentException>(() => Seed("x1")).Message.Should().Contain(SeedVariable);
 	}
 
 	/// <summary>The seed <paramref name="value"/> gives, or <see cref="DefaultSeed"/> when it is empty.</summary>

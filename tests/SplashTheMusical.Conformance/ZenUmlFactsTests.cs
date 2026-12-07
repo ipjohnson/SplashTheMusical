@@ -13,7 +13,7 @@ public class ZenUmlFactsTests
 		var problems = new List<string>();
 		var provider = new StmFactsProvider();
 		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.Split('/', '\\')[0] == "zenuml").ToList();
-		Verify(() => cases.Count >= 30);
+		cases.Count.Should().BeGreaterThanOrEqualTo(30);
 		var listed = new Dictionary<Level, IReadOnlySet<string>> { [Level.L0] = LedgerFolder.ListedBugs(Level.L0), [Level.L1] = LedgerFolder.ListedBugs(Level.L1) };
 		foreach (var name in cases)
 		{
@@ -24,6 +24,6 @@ public class ZenUmlFactsTests
 			}
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 }

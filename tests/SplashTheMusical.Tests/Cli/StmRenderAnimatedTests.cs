@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Cli;
 using SplashTheMusical.Tests.Animations;
 
@@ -79,7 +78,7 @@ public class StmRenderAnimatedTests
 			File.ReadAllText(Path.Combine(folder, "ending-0", "manifest.json")).Should().Be(other.Manifest + "\n");
 			File.ReadAllText(Path.Combine(folder, "ending-0", "base.svg")).Should().Be(other.Base + "\n");
 			Directory.GetFiles(Path.Combine(folder, "ending-0")).Should().HaveCount(other.Layers.Count + 2);
-			Directory.GetDirectories(folder).Select(Path.GetFileName).Should().Equal("ending-0");
+			Directory.GetDirectories(folder).Select(Path.GetFileName).Should().Equal(["ending-0"]);
 		}
 		finally
 		{

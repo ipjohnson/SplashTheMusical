@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Layout.Dagre;
 
 namespace SplashTheMusical.Tests.Layout;
@@ -16,7 +15,7 @@ public class DagreGraphTests
 	[Arguments("1.5", -1L)]
 	[Arguments("", -1L)]
 	[Arguments("a1", -1L)]
-	public void ReadsArrayIndexKeys(string key, long expected) => Verify(JsKeys.ArrayIndex(key) == expected);
+	public void ReadsArrayIndexKeys(string key, long expected) => JsKeys.ArrayIndex(key).Should().Be(expected);
 
 	[Test]
 	public void ListsArrayIndexNamesFirstInNumericOrder()
@@ -27,7 +26,7 @@ public class DagreGraphTests
 			g.SetNode(name, new object());
 		}
 
-		Verify((Names(g, g.Nodes())).SequenceEqual(["2", "10", "b", "a", "02"]));
+		Names(g, g.Nodes()).Should().Equal(["2", "10", "b", "a", "02"]);
 	}
 
 	[Test]
@@ -42,7 +41,7 @@ public class DagreGraphTests
 		g.RemoveNode(g.NodeHandle("a"));
 		g.SetNode("a", new object());
 
-		Verify((Names(g, g.Nodes())).SequenceEqual(["b", "c", "a"]));
+		Names(g, g.Nodes()).Should().Equal(["b", "c", "a"]);
 	}
 
 	[Test]
@@ -58,9 +57,9 @@ public class DagreGraphTests
 		g.SetEdge(b, c, new object());
 		g.SetEdge(b, one, new object());
 
-		Verify(g.EdgeV(e) == a);
-		Verify(g.FindEdge(a, b) == e);
-		Verify((Names(g, [.. g.Neighbors(b)])).SequenceEqual(["1", "a", "c"]));
+		g.EdgeV(e).Should().Be(a);
+		g.FindEdge(a, b).Should().Be(e);
+		Names(g, [.. g.Neighbors(b)]).Should().Equal(["1", "a", "c"]);
 	}
 
 	[Test]
@@ -71,9 +70,9 @@ public class DagreGraphTests
 			[new("a", "C", 1, 1), new("b", null, 1, 1), new("C", null, 0, 0)],
 			[]));
 
-		Verify((Names(g, g.Nodes())).SequenceEqual(["a", "C", "b"]));
-		Verify((Names(g, g.Children())).SequenceEqual(["b", "C"]));
-		Verify((Names(g, g.Children(g.NodeHandle("C")))).SequenceEqual(["a"]));
+		Names(g, g.Nodes()).Should().Equal(["a", "C", "b"]);
+		Names(g, g.Children()).Should().Equal(["b", "C"]);
+		Names(g, g.Children(g.NodeHandle("C"))).Should().Equal(["a"]);
 	}
 
 	[Test]
@@ -91,11 +90,11 @@ public class DagreGraphTests
 		}
 
 		order.Add(0, -1);
-		Verify(!(order.Add(1, -1)));
+		order.Add(1, -1).Should().BeFalse();
 
 		var expected = Enumerable.Range(0, 40).Where(key => key % 2 == 1).Append(0).ToArray();
-		Verify(order.ToArray().SequenceEqual(expected));
-		Verify(order.First() == 1);
+		order.ToArray().Should().Equal(expected);
+		order.First().Should().Be(1);
 	}
 
 	[Test]
@@ -131,9 +130,9 @@ public class DagreGraphTests
 			if (random.Next(5) == 0)
 			{
 				var keys = expected.OrderBy(entry => entry.Index).Select(entry => entry.Key).Concat(others).ToArray();
-				Verify(order.ToArray().SequenceEqual(keys), $"step {step}");
+				order.ToArray().Should().Equal(keys, $"step {step}");
 				int[] walked = [.. order.Walk()];
-				Verify(walked.SequenceEqual(keys), $"step {step}");
+				walked.Should().Equal(keys, $"step {step}");
 			}
 		}
 	}
@@ -170,15 +169,15 @@ public class DagreGraphTests
 		var two = g.AddNode("2", 2, new object());
 		var a = g.SetNode("a", new object());
 
-		Verify(g.NodeHandle("b") == b);
-		Verify(g.HasNode("2"));
-		Verify(g.EnsureNode("2") == two);
-		Verify((Names(g, g.Nodes())).SequenceEqual(["2", "b", "a"]));
+		g.NodeHandle("b").Should().Be(b);
+		g.HasNode("2").Should().BeTrue();
+		g.EnsureNode("2").Should().Be(two);
+		Names(g, g.Nodes()).Should().Equal(["2", "b", "a"]);
 
 		var c = g.AddNode("c", -1, new object());
 		g.RemoveNode(c);
-		Verify(!g.HasNode("c"));
-		Verify(g.NodeHandle("a") == a);
+		g.HasNode("c").Should().BeFalse();
+		g.NodeHandle("a").Should().Be(a);
 	}
 
 	[Test]
@@ -186,13 +185,13 @@ public class DagreGraphTests
 	{
 		var map = new HandleMap().Start(4);
 		map[1] = 7;
-		Verify(map[1] == 7);
-		Verify(map[2] == -1);
+		map[1].Should().Be(7);
+		map[2].Should().Be(-1);
 
 		map.Start(4);
-		Verify(map[1] == -1);
+		map[1].Should().Be(-1);
 		map.Start(100);
-		Verify(map[99] == -1);
+		map[99].Should().Be(-1);
 	}
 
 	private static IEnumerable<string> Names<TNode, TEdge>(Graph<TNode, TEdge> g, int[] nodes)

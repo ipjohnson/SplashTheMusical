@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.Agentflow;
 
@@ -49,13 +48,6 @@ public class AgentflowGeneratorTests
 			},
 			iter: 3_000);
 
-		seen.Should().Contain(
-		[
-			"connector", "metadata", "global", "flow", "anonymous flow", "nested flow", "edge id", "edge auto id",
-			"edge Sequence", "edge Failure", "edge Reference", "node label Text", "node label String", "node label Markdown",
-			"shape square", "shape round", "shape circle", "shape doublecircle", "shape ellipse", "shape stadium", "shape subroutine",
-			"shape cylinder", "shape diamond", "shape hexagon", "shape odd", "shape trapezoid", "shape inv_trapezoid",
-			"shape lean_right", "shape lean_left", "shape roundedRect", "shape lean-right", "shape lin-doc", "shape rect", "shape none",
-		]);
+		seen.ToList().Should().Contain("connector").And.Contain("metadata").And.Contain("global").And.Contain("flow").And.Contain("anonymous flow").And.Contain("nested flow").And.Contain("edge id").And.Contain("edge auto id").And.Contain("edge Sequence").And.Contain("edge Failure").And.Contain("edge Reference").And.Contain("node label Text").And.Contain("node label String").And.Contain("node label Markdown").And.Contain("shape square").And.Contain("shape round").And.Contain("shape circle").And.Contain("shape doublecircle").And.Contain("shape ellipse").And.Contain("shape stadium").And.Contain("shape subroutine").And.Contain("shape cylinder").And.Contain("shape diamond").And.Contain("shape hexagon").And.Contain("shape odd").And.Contain("shape trapezoid").And.Contain("shape inv_trapezoid").And.Contain("shape lean_right").And.Contain("shape lean_left").And.Contain("shape roundedRect").And.Contain("shape lean-right").And.Contain("shape lin-doc").And.Contain("shape rect").And.Contain("shape none");
 	}
 }

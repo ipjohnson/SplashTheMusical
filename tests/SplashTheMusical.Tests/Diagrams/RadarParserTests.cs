@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Radar;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -22,7 +21,7 @@ public class RadarParserTests
 	[Arguments("radar-beta\naxis A\ncurve c{A 1, Z 2}\n")]
 	[Arguments("radar-beta\r\n  title x\r\n  axis A\r\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
-		Verify(Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
 	[Test]
 	[Arguments("radar-betas\n")]
@@ -48,18 +47,18 @@ public class RadarParserTests
 	[Arguments("radar-beta\ngraticule square\n")]
 	[Arguments("radar-beta\naccDescr {x} axis A\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
-		Verify(!Mermaid.Default.TryParse(source, out _, out _));
+		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
 	[Test]
 	public void ReadsTheAxesAndCurves()
 	{
 		var document = Parse("radar-beta\n  axis s[\"Speed\"], p\n  curve a[\"A \\\"1\\\"\"]{1, 2.5}\n  curve b{\n    p: 4,\n    s 3\n  }\n");
 
-		document.Axes.Select(a => (a.Name, a.Label)).Should().Equal(("s", "Speed"), ("p", null));
-		document.Curves.Select(c => (c.Name, c.Label)).Should().Equal(("a", "A \"1\""), ("b", null));
-		document.Curves[0].Entries.Select(e => (e.Axis, e.Value)).Should().Equal((null, 1), (null, 2.5));
-		document.Curves[1].Entries.Select(e => (e.Axis, e.Value)).Should().Equal(("p", 4), ("s", 3));
-		RadarDb.Values(document, document.Curves[1]).Should().Equal(3, 4);
+		document.Axes.Select(a => (a.Name, a.Label)).Should().Equal([("s", "Speed"), ("p", null)]);
+		document.Curves.Select(c => (c.Name, c.Label)).Should().Equal([("a", "A \"1\""), ("b", null)]);
+		document.Curves[0].Entries.Select(e => (e.Axis, e.Value)).Should().Equal([(null, 1), (null, 2.5)]);
+		document.Curves[1].Entries.Select(e => (e.Axis, e.Value)).Should().Equal([("p", 4), ("s", 3)]);
+		RadarDb.Values(document, document.Curves[1]).Should().Equal([3, 4]);
 	}
 
 	[Test]
@@ -67,7 +66,7 @@ public class RadarParserTests
 	{
 		var document = Parse("radar-beta\naxis A\ncurve c{A 1}\n");
 
-		Verify(() => ReferenceEquals(document.Axes[0].Name, document.Curves[0].Entries[0].Axis));
+		ReferenceEquals(document.Axes[0].Name, document.Curves[0].Entries[0].Axis).Should().BeTrue();
 	}
 
 	[Test]
@@ -75,12 +74,12 @@ public class RadarParserTests
 	{
 		var document = Parse("radar-beta\ntitle a\nticks 3, max 5\nticks 4\nshowLegend true\nshowLegend false\ngraticule circle\ngraticule polygon\ntitle  b  c\n");
 
-		Verify(() => document.DiagramTitle == "b c");
-		Verify(() => document.Ticks == 4);
-		Verify(() => document.Max == 5);
-		Verify(() => document.Min == null);
-		Verify(() => document.ShowLegend == false);
-		Verify(() => document.Graticule == RadarGraticule.Polygon);
+		document.DiagramTitle.Should().Be("b c");
+		document.Ticks.Should().Be(4);
+		document.Max.Should().Be(5);
+		document.Min.Should().NotHaveValue();
+		document.ShowLegend.Should().Be(false);
+		document.Graticule.Should().Be(RadarGraticule.Polygon);
 	}
 
 	[Test]
@@ -88,8 +87,8 @@ public class RadarParserTests
 	{
 		var document = Parse("radar-beta\n  accTitle: a  title\n  accDescr {\n    one\n\n    two   lines\n  }\naxis A\n");
 
-		Verify(() => document.AccessibilityTitle == "a title");
-		Verify(() => document.AccessibilityDescription == "one\ntwo lines");
+		document.AccessibilityTitle.Should().Be("a title");
+		document.AccessibilityDescription.Should().Be("one\ntwo lines");
 	}
 
 	[Test]
@@ -97,8 +96,8 @@ public class RadarParserTests
 	{
 		Mermaid.Default.TryParse("radar-beta\n  axis my-axis my-axis2\n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Parsing failed:  Parse error on line 2, column 16: Expecting token of type 'EOF' but found `my-axis2`.");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Parsing failed:  Parse error on line 2, column 16: Expecting token of type 'EOF' but found `my-axis2`.");
 	}
 
 	[Test]
@@ -106,8 +105,8 @@ public class RadarParserTests
 	{
 		Mermaid.Default.TryParse("radar-beta\naxis A, B[\"Bee\"]\ncurve c{A 1}\n", out _, out var diagnostics);
 
-		Verify(() => diagnostics.Count == 1);
-		Verify(() => diagnostics[0].Message == "Missing entry for axis Bee");
+		diagnostics.Should().HaveCount(1);
+		diagnostics[0].Message.Should().Be("Missing entry for axis Bee");
 	}
 
 	private static RadarDocument Parse(string source) => (RadarDocument)Mermaid.Default.Parse(source);

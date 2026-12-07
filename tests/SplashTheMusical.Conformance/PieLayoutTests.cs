@@ -61,7 +61,7 @@ public class PieLayoutTests
 			File.WriteAllLines(diffFile, [$"{passingL2} of {cases} pass L2, {passingL3} pass L3", .. all]);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => cases >= 60);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		cases.Should().BeGreaterThanOrEqualTo(60);
 	}
 }

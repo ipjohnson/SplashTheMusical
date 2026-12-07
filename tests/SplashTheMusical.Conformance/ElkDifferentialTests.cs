@@ -74,7 +74,7 @@ public class ElkDifferentialTests
 		}
 
 		Console.WriteLine($"{run.Compared} of {run.Graphs} graphs compared with seed {seed}, {run.NestedCompared} of them nested, {run.Finds.Count} finds, {run.Finds.Count(x => x.Original.Nested)} on nested graphs, {run.Finds.Count(x => x.Smallest.Nested)} still nested when shrunk. Wrote {Path.Combine(folder, ElkDifferentialReport.ReportFile)}");
-		Verify(() => run.Compared > 0);
+		run.Compared.Should().BeGreaterThan(0);
 	}
 
 	[Test]
@@ -83,24 +83,24 @@ public class ElkDifferentialTests
 		var first = ElkDifferential.Generate(7, 3).Text();
 		var nested = ElkDifferential.Generate(7, 3, 1).Text();
 
-		Verify(() => ElkDifferential.Generate(7, 3).Text() == first);
-		Verify(() => ElkDifferential.Generate(7, 3, 1).Text() == nested);
-		Verify(() => Enumerable.Range(0, 20).Select(i => ElkDifferential.Generate(7, i).Text()).Distinct().Count() > 15);
-		Verify(() => Enumerable.Range(0, 20).Select(i => ElkDifferential.Generate(7, i, 1).Text()).Distinct().Count() > 15);
+		ElkDifferential.Generate(7, 3).Text().Should().Be(first);
+		ElkDifferential.Generate(7, 3, 1).Text().Should().Be(nested);
+		Enumerable.Range(0, 20).Select(i => ElkDifferential.Generate(7, i).Text()).Distinct().Count().Should().BeGreaterThan(15);
+		Enumerable.Range(0, 20).Select(i => ElkDifferential.Generate(7, i, 1).Text()).Distinct().Count().Should().BeGreaterThan(15);
 	}
 
 	[Test]
 	public void AGraphThatStaysFlatIsTheOneTheSeedGaveBeforeNestedGraphs()
 	{
-		Verify(() => Hash(1, 0) == FlatSeed1);
-		Verify(() => Hash(7, 0) == FlatSeed7);
+		Hash(1, 0).Should().Be(FlatSeed1);
+		Hash(7, 0).Should().Be(FlatSeed7);
 		foreach (var share in new[] { 0.25, 0.5, 0.9 })
 		{
 			var changed = Enumerable.Range(0, 500)
 				.Select(i => (Flat: ElkDifferential.Generate(1, i), Graph: ElkDifferential.Generate(1, i, share)))
 				.Where(p => !p.Graph.Nested && p.Graph.Text() != p.Flat.Text())
 				.ToList();
-			Verify(() => changed.Count == 0);
+			changed.Should().BeEmpty();
 		}
 
 		static string Hash(long seed, double nested) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
@@ -112,10 +112,10 @@ public class ElkDifferentialTests
 	{
 		int Nested(double share) => Enumerable.Range(0, 1000).Count(i => ElkDifferential.Generate(3, i, share).Nested);
 
-		Verify(() => Nested(0) == 0);
-		Verify(() => Nested(1) == 1000);
-		Verify(() => Nested(0.5) is > 450 and < 550);
-		Verify(() => Nested(0.2) is > 160 and < 240);
+		Nested(0).Should().Be(0);
+		Nested(1).Should().Be(1000);
+		(Nested(0.5) is > 450 and < 550).Should().BeTrue();
+		(Nested(0.2) is > 160 and < 240).Should().BeTrue();
 	}
 
 	[Test]
@@ -125,21 +125,21 @@ public class ElkDifferentialTests
 		var texts = graphs.Select(g => g.Text()).ToList();
 		bool IsContainer(ProbeGraph g, string id) => g.Containers.Any(c => c.Id == id);
 
-		Verify(() => graphs.All(g => g.Containers.All(c => g.Nodes.Any(n => g.Holds(c.Id, n.Id)))));
-		Verify(() => graphs.All(g => g.Edges.All(e => !g.Holds(e.Source, e.Target) && !g.Holds(e.Target, e.Source))));
-		Verify(() => graphs.Count(g => g.Edges.Any(e => !IsContainer(g, e.Source) && !IsContainer(g, e.Target) && g.ParentOf(e.Source) != g.ParentOf(e.Target))) > 100);
-		Verify(() => graphs.Count(g => g.Edges.Any(e => g.Edges.Count > 0 && !IsContainer(g, e.Source) && g.ParentOf(e.Source) == g.ParentOf(e.Target) && g.ParentOf(e.Source) != ProbeGraph.Root)) > 50);
-		Verify(() => graphs.Count(g => g.Edges.Any(e => IsContainer(g, e.Source) || IsContainer(g, e.Target))) > 100);
-		Verify(() => graphs.Count(g => g.Containers.Any(c => c.Parent != ProbeGraph.Root && g.ParentOf(c.Parent) != ProbeGraph.Root)) > 20);
-		Verify(() => texts.Count(t => t.Contains("\telk.hierarchyHandling\tSEPARATE_CHILDREN\n", StringComparison.Ordinal)) > 40);
-		Verify(() => texts.Count(t => t.Contains("\telk.hierarchyHandling\tINCLUDE_CHILDREN\n", StringComparison.Ordinal)) > 100);
-		Verify(() => texts.Count(t => t.Contains("\tnodeSize.minimum\t", StringComparison.Ordinal)) > 300);
-		Verify(() => graphs.Count(g => g.Containers.Any(c => !c.Titled)) > 20);
+		graphs.All(g => g.Containers.All(c => g.Nodes.Any(n => g.Holds(c.Id, n.Id)))).Should().BeTrue();
+		graphs.All(g => g.Edges.All(e => !g.Holds(e.Source, e.Target) && !g.Holds(e.Target, e.Source))).Should().BeTrue();
+		graphs.Count(g => g.Edges.Any(e => !IsContainer(g, e.Source) && !IsContainer(g, e.Target) && g.ParentOf(e.Source) != g.ParentOf(e.Target))).Should().BeGreaterThan(100);
+		graphs.Count(g => g.Edges.Any(e => g.Edges.Count > 0 && !IsContainer(g, e.Source) && g.ParentOf(e.Source) == g.ParentOf(e.Target) && g.ParentOf(e.Source) != ProbeGraph.Root)).Should().BeGreaterThan(50);
+		graphs.Count(g => g.Edges.Any(e => IsContainer(g, e.Source) || IsContainer(g, e.Target))).Should().BeGreaterThan(100);
+		graphs.Count(g => g.Containers.Any(c => c.Parent != ProbeGraph.Root && g.ParentOf(c.Parent) != ProbeGraph.Root)).Should().BeGreaterThan(20);
+		texts.Count(t => t.Contains("\telk.hierarchyHandling\tSEPARATE_CHILDREN\n", StringComparison.Ordinal)).Should().BeGreaterThan(40);
+		texts.Count(t => t.Contains("\telk.hierarchyHandling\tINCLUDE_CHILDREN\n", StringComparison.Ordinal)).Should().BeGreaterThan(100);
+		texts.Count(t => t.Contains("\tnodeSize.minimum\t", StringComparison.Ordinal)).Should().BeGreaterThan(300);
+		graphs.Count(g => g.Containers.Any(c => !c.Titled)).Should().BeGreaterThan(20);
 		foreach (var text in texts)
 		{
 			var input = Input(text);
 			var graph = new ElkInputGraph(input);
-			Verify(graph.Clusters.Count > 0, text);
+			graph.Clusters.Count.Should().BeGreaterThan(0, text);
 			LayeredGraph.Build(ElkLayeredInput.From(input));
 		}
 	}
@@ -163,7 +163,7 @@ public class ElkDifferentialTests
 			}
 		}
 
-		Verify(!refused.Any(), $"{string.Join('\n', refused)}");
+		refused.Should().BeEmpty($"{string.Join('\n', refused)}");
 	}
 
 	[Test]
@@ -178,18 +178,18 @@ public class ElkDifferentialTests
 		var lines = graph.Text().Split('\n');
 		var input = new ElkInputGraph(Input(graph.Text()));
 
-		Verify(lines.Contains("node\tg2\troot"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("option\tnode\tg2\t\tnodeSize.minimum\t(74.171875, 0)"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("option\tnode\tg2\t\telk.padding\t[top=24,left=24,bottom=24,right=24]"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("option\tnode\tg2\t\telk.hierarchyHandling\tINCLUDE_CHILDREN"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("option\tnode\tg1\t\telk.hierarchyHandling\tSEPARATE_CHILDREN"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("option\tnode\ttop2\t\telk.hierarchyHandling\tINCLUDE_CHILDREN"), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("option\tnode\toutside\t\telk.hierarchyHandling\tINCLUDE_CHILDREN"), $"{string.Join('\n', lines)}");
-		Verify(!lines.Any(l => l.StartsWith("option\tnode\ttop1\t", StringComparison.Ordinal)), $"{string.Join('\n', lines)}");
-		Verify(lines.Contains("label\tnode\tg1\t0\tg1\t66.171875\t19"), $"{string.Join('\n', lines)}");
-		Verify(() => string.Join(' ', input.Clusters) == "g2 g1");
-		Verify(() => string.Join(' ', input.Leaves) == "top2 top1 outside");
-		Verify(() => input.Edges[0].TargetCluster == "g1");
+		lines.Should().Contain("node\tg2\troot", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("option\tnode\tg2\t\tnodeSize.minimum\t(74.171875, 0)", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("option\tnode\tg2\t\telk.padding\t[top=24,left=24,bottom=24,right=24]", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("option\tnode\tg2\t\telk.hierarchyHandling\tINCLUDE_CHILDREN", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("option\tnode\tg1\t\telk.hierarchyHandling\tSEPARATE_CHILDREN", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("option\tnode\ttop2\t\telk.hierarchyHandling\tINCLUDE_CHILDREN", $"{string.Join('\n', lines)}");
+		lines.Should().Contain("option\tnode\toutside\t\telk.hierarchyHandling\tINCLUDE_CHILDREN", $"{string.Join('\n', lines)}");
+		lines.Any(l => l.StartsWith("option\tnode\ttop1\t", StringComparison.Ordinal)).Should().BeFalse($"{string.Join('\n', lines)}");
+		lines.Should().Contain("label\tnode\tg1\t0\tg1\t66.171875\t19", $"{string.Join('\n', lines)}");
+		string.Join(' ', input.Clusters).Should().Be("g2 g1");
+		string.Join(' ', input.Leaves).Should().Be("top2 top1 outside");
+		input.Edges[0].TargetCluster.Should().Be("g1");
 	}
 
 	[Test]
@@ -202,11 +202,11 @@ public class ElkDifferentialTests
 
 		var input = new ElkInputGraph(Input(graph.Text()));
 
-		Verify(() => input.Direction == "RIGHT");
-		Verify(() => string.Join(' ', input.Leaves) == "a b");
-		Verify(() => input.Edges.Count == 2);
-		Verify(() => input.Edges[0].LabelWidth == 30);
-		Verify(() => input.Edges[1].LabelWidth == 0);
+		input.Direction.Should().Be("RIGHT");
+		string.Join(' ', input.Leaves).Should().Be("a b");
+		input.Edges.Should().HaveCount(2);
+		input.Edges[0].LabelWidth.Should().Be(30);
+		input.Edges[1].LabelWidth.Should().Be(0);
 	}
 
 	[Test]
@@ -219,9 +219,9 @@ public class ElkDifferentialTests
 
 		var smaller = graph.WithNodes([graph.Nodes[0], graph.Nodes[1]]);
 
-		Verify(() => smaller.Nodes.Count == 2);
-		Verify(() => smaller.Edges.Count == 1);
-		Verify(() => smaller.Edges[0].Id == "e0");
+		smaller.Nodes.Should().HaveCount(2);
+		smaller.Edges.Should().HaveCount(1);
+		smaller.Edges[0].Id.Should().Be("e0");
 	}
 
 	[Test]
@@ -231,8 +231,8 @@ public class ElkDifferentialTests
 
 		var smaller = graph.WithNodes([graph.Nodes[0], graph.Nodes[2]]);
 
-		Verify(() => string.Join(' ', smaller.Containers.Select(c => c.Id)) == "g0");
-		Verify(() => string.Join(' ', smaller.Edges.Select(e => e.Id)) == "e0 e2");
+		string.Join(' ', smaller.Containers.Select(c => c.Id)).Should().Be("g0");
+		string.Join(' ', smaller.Edges.Select(e => e.Id)).Should().Be("e0 e2");
 	}
 
 	[Test]
@@ -242,11 +242,11 @@ public class ElkDifferentialTests
 
 		var smaller = graph.WithContainers([graph.Containers[1]]);
 
-		Verify(() => smaller.Containers.Count == 1);
-		Verify(() => smaller.Containers[0].Parent == ProbeGraph.Root);
-		Verify(() => smaller.ParentOf("a") == ProbeGraph.Root);
-		Verify(() => smaller.ParentOf("b") == "g1");
-		Verify(() => string.Join(' ', smaller.Edges.Select(e => e.Id)) == "e0 e1");
+		smaller.Containers.Should().HaveCount(1);
+		smaller.Containers[0].Parent.Should().Be(ProbeGraph.Root);
+		smaller.ParentOf("a").Should().Be(ProbeGraph.Root);
+		smaller.ParentOf("b").Should().Be("g1");
+		string.Join(' ', smaller.Edges.Select(e => e.Id)).Should().Be("e0 e1");
 	}
 
 	[Test]
@@ -254,18 +254,18 @@ public class ElkDifferentialTests
 	{
 		var run = ElkDifferential.Run(40, 1, 0, BendsIntoAJoin, Dagre, [.. ElkDiffTarget.ComparerMeasures], 400);
 
-		Verify(() => run.Compared == 40);
-		Verify(() => run.NestedCompared == 0);
-		Verify(() => run.Finds.Count > 0);
+		run.Compared.Should().Be(40);
+		run.NestedCompared.Should().Be(0);
+		run.Finds.Count.Should().BeGreaterThan(0);
 		foreach (var find in run.Finds)
 		{
-			Verify(() => find.Measure == "bends");
-			Verify(() => find.Smallest.Edges.Count == 2);
-			Verify(() => find.Smallest.Edges[0].Target == find.Smallest.Edges[1].Target);
-			Verify(() => find.Smallest.Nodes.Count <= 3);
-			Verify(() => find.Smallest.Edges.All(e => e.LabelWidth == 0));
-			Verify(() => find.Smallest.Direction == "DOWN");
-			Verify(() => find.Tests > 0);
+			find.Measure.Should().Be("bends");
+			find.Smallest.Edges.Should().HaveCount(2);
+			find.Smallest.Edges[0].Target.Should().Be(find.Smallest.Edges[1].Target);
+			find.Smallest.Nodes.Count.Should().BeLessThanOrEqualTo(3);
+			find.Smallest.Edges.All(e => e.LabelWidth == 0).Should().BeTrue();
+			find.Smallest.Direction.Should().Be("DOWN");
+			find.Tests.Should().BeGreaterThan(0);
 		}
 	}
 
@@ -274,12 +274,14 @@ public class ElkDifferentialTests
 	{
 		var run = ElkDifferential.Run(30, 1, 1, WiderWhenNested, Dagre, ["boxes"], 400);
 
-		Verify(() => run.NestedCompared == 30);
-		Verify(() => run.Finds.Count > 20);
+		run.NestedCompared.Should().Be(30);
+		run.Finds.Count.Should().BeGreaterThan(20);
 		foreach (var find in run.Finds)
 		{
-			Verify(find.Smallest.Containers.Count == 1 && find.Smallest.Nodes.Count == 1 && find.Smallest.Edges.Count == 0, find.Smallest.Text());
-			Verify(find.Smallest.Containers[0].Direction is null, find.Smallest.Text());
+			find.Smallest.Containers.Should().HaveCount(1, find.Smallest.Text());
+			find.Smallest.Nodes.Should().HaveCount(1, find.Smallest.Text());
+			find.Smallest.Edges.Should().BeEmpty(find.Smallest.Text());
+			find.Smallest.Containers[0].Direction.Should().BeNull(find.Smallest.Text());
 		}
 	}
 
@@ -288,8 +290,8 @@ public class ElkDifferentialTests
 	{
 		var run = ElkDifferential.Run(30, 1, 0, WiderWhenNested, Dagre, ["boxes"], 400);
 
-		Verify(() => run.Compared == 30);
-		Verify(() => run.Finds.Count == 0);
+		run.Compared.Should().Be(30);
+		run.Finds.Should().BeEmpty();
 	}
 
 	[Test]
@@ -297,8 +299,8 @@ public class ElkDifferentialTests
 	{
 		var run = ElkDifferential.Run(20, 1, 0, Agreeing, Dagre, [.. ElkDiffTarget.ComparerMeasures], 400);
 
-		Verify(() => run.Compared == 20);
-		Verify(() => run.Finds.Count == 0);
+		run.Compared.Should().Be(20);
+		run.Finds.Should().BeEmpty();
 	}
 
 	[Test]
@@ -306,8 +308,8 @@ public class ElkDifferentialTests
 	{
 		var run = ElkDifferential.Run(5, 1, 0.5, _ => null, Dagre, [.. ElkDiffTarget.ComparerMeasures], 400);
 
-		Verify(() => run.Refused == 5);
-		Verify(() => run.Compared == 0);
+		run.Refused.Should().Be(5);
+		run.Compared.Should().Be(0);
 	}
 
 	[Test]
@@ -315,7 +317,7 @@ public class ElkDifferentialTests
 	{
 		var run = ElkDifferential.Run(40, 1, 0, BendsIntoAJoin, Dagre, ["layers", "order"], 400);
 
-		Verify(() => run.Finds.Count == 0);
+		run.Finds.Should().BeEmpty();
 	}
 
 	[Test]
@@ -325,18 +327,18 @@ public class ElkDifferentialTests
 
 		var run = ElkDifferential.Run(3, 1, 0, Agreeing, target, [ElkDifferential.Error], 50);
 
-		Verify(() => run.Finds.Count == 3);
-		Verify(() => run.Finds.All(f => f.Measure == ElkDifferential.Error && f.Failure == "InvalidOperationException: no layout"));
-		Verify(() => run.Finds.All(f => f.Smallest.Nodes.Count == 1 && f.Smallest.Edges.Count == 0));
+		run.Finds.Should().HaveCount(3);
+		run.Finds.All(f => f.Measure == ElkDifferential.Error && f.Failure == "InvalidOperationException: no layout").Should().BeTrue();
+		run.Finds.All(f => f.Smallest.Nodes.Count == 1 && f.Smallest.Edges.Count == 0).Should().BeTrue();
 	}
 
 	[Test]
 	public void TheCommandLineNamesTheDagrePortTheLayeredEngineOrOneStage()
 	{
-		Verify(() => ElkDiffTarget.Parse("dagre").Measures.SequenceEqual(["layers", "order", "boxes", "bends", ElkDifferential.Error]));
-		Verify(() => ElkDiffTarget.Parse("layered").Measures.SequenceEqual([.. ElkDiffTarget.Stages, ElkDifferential.Error]));
-		Verify(() => ElkDiffTarget.Parse("S5").Measures.SequenceEqual(["S5", ElkDifferential.Error]));
-		Verify(() => ElkDiffTarget.Parse("S5").Name == "layered engine's S5");
+		ElkDiffTarget.Parse("dagre").Measures.Should().Equal(["layers", "order", "boxes", "bends", ElkDifferential.Error]);
+		ElkDiffTarget.Parse("layered").Measures.Should().Equal([.. ElkDiffTarget.Stages, ElkDifferential.Error]);
+		ElkDiffTarget.Parse("S5").Measures.Should().Equal(["S5", ElkDifferential.Error]);
+		ElkDiffTarget.Parse("S5").Name.Should().Be("layered engine's S5");
 		Throws<ArgumentException>(() => ElkDiffTarget.Parse("S9"));
 		Throws<ArgumentException>(() => ElkDiffTarget.Parse("elk"));
 	}
@@ -353,12 +355,12 @@ public class ElkDifferentialTests
 		var passing = Target(Entry("S2", true), Entry("S3", null)).Difference(record, ["S2", "S3"]);
 		var thrown = Target(new ElkStageEntry("S4", "thrower", _ => throw new InvalidOperationException("no ports"))).Difference(record, ["S4"]);
 
-		Verify(() => later?.Measure == "S2");
-		Verify(() => later?.Failure == "Layering, fake S2, fails Same layers");
-		Verify(() => outside?.Measure == "S3");
-		Verify(() => passing == null);
-		Verify(() => thrown?.Measure == "S4");
-		Verify(() => thrown?.Failure == "Ports, thrower, throws InvalidOperationException: no ports");
+		(later?.Measure).Should().Be("S2");
+		(later?.Failure).Should().Be("Layering, fake S2, fails Same layers");
+		(outside?.Measure).Should().Be("S3");
+		passing.Should().BeNull();
+		(thrown?.Measure).Should().Be("S4");
+		(thrown?.Failure).Should().Be("Ports, thrower, throws InvalidOperationException: no ports");
 	}
 
 	[Test]
@@ -374,9 +376,9 @@ public class ElkDifferentialTests
 
 		var run = ElkDifferential.Run(10, 2, 1, text => probe.Layout(text, out _), target, target.Measures, 60);
 
-		Verify(() => run.Compared == 10);
-		Verify(() => run.NestedCompared == 10);
-		Verify(() => run.Finds.All(f => target.Measures.Contains(f.Measure)));
+		run.Compared.Should().Be(10);
+		run.NestedCompared.Should().Be(10);
+		run.Finds.All(f => target.Measures.Contains(f.Measure)).Should().BeTrue();
 	}
 
 	[Test]
@@ -394,13 +396,13 @@ public class ElkDifferentialTests
 		var text = ElkDifferentialReport.Render(run, Dagre);
 		var lines = text.Split('\n');
 
-		Verify(lines.Contains("Seed 9, nested share 0.5: 10 random graphs, 9 laid out by ELK and 1 refused by elkjs. The dagre port differs from ELK on 3 of them, which shrink to 2 distinct graphs."), text);
-		Verify(lines.Contains("Of the compared graphs 4 have a container. The dagre port differs on 1 of those, and 1 finds shrink to a graph that still has one."), text);
-		Verify(lines.Contains("## boxes"), text);
-		Verify(lines.Contains("the canvas is 1 x 1, ELK's is 2 x 2. From graph 2, 4, shrunk from 2 nodes, 0 edges and 0 containers to 1 nodes, 0 edges and 0 containers in 5 tests, `finds/boxes/2.txt`:"), text);
-		Verify(() => text.IndexOf("graph 5", StringComparison.Ordinal) < text.IndexOf("graph 2, 4", StringComparison.Ordinal));
-		Verify(() => lines.Count(l => l == "node\tn0\troot\t60\t45") == 1);
-		Verify(() => ElkDifferentialReport.FindText(run, run.Finds[0]).StartsWith("# elk-diff seed 9 nested 0.5 graph 2: boxes: ", StringComparison.Ordinal));
+		lines.Should().Contain("Seed 9, nested share 0.5: 10 random graphs, 9 laid out by ELK and 1 refused by elkjs. The dagre port differs from ELK on 3 of them, which shrink to 2 distinct graphs.", text);
+		lines.Should().Contain("Of the compared graphs 4 have a container. The dagre port differs on 1 of those, and 1 finds shrink to a graph that still has one.", text);
+		lines.Should().Contain("## boxes", text);
+		lines.Should().Contain("the canvas is 1 x 1, ELK's is 2 x 2. From graph 2, 4, shrunk from 2 nodes, 0 edges and 0 containers to 1 nodes, 0 edges and 0 containers in 5 tests, `finds/boxes/2.txt`:", text);
+		text.IndexOf("graph 5", StringComparison.Ordinal).Should().BeLessThan(text.IndexOf("graph 2, 4", StringComparison.Ordinal));
+		lines.Count(l => l == "node\tn0\troot\t60\t45").Should().Be(1);
+		ElkDifferentialReport.FindText(run, run.Finds[0]).Should().StartWith("# elk-diff seed 9 nested 0.5 graph 2: boxes: ");
 	}
 
 	[Test]
@@ -418,12 +420,12 @@ public class ElkDifferentialTests
 		var record = probe.Layout(File.ReadAllText(path), out var error);
 		var refused = probe.Layout("node\troot\nedge\te\troot\ta\tb\n", out var refusal);
 
-		Verify(() => error == null);
-		Verify(record is not null);
-		Verify(() => record!.Output.Places.SequenceEqual(recorded.Output.Places));
-		Verify(() => record!.Output.Routes.Count == recorded.Output.Routes.Count);
-		Verify(() => refused == null);
-		Verify(() => refusal != null);
+		error.Should().BeNull();
+		NotNull(record);
+		record!.Output.Places.Should().Equal(recorded.Output.Places);
+		record!.Output.Routes.Should().HaveCount(recorded.Output.Routes.Count);
+		refused.Should().BeNull();
+		NotNull(refusal);
 	}
 
 	/// <summary>g0 in the root holds a and g1, which holds b. c is in the root, with an edge from a and edges to and from the containers.</summary>

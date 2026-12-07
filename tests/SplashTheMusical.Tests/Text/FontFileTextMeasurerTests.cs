@@ -50,10 +50,10 @@ public class FontFileTextMeasurerTests
 			var expected = TextMeasurer.Default.Measure(text, font);
 			var measured = Liberation.Value.Measure(text, font);
 
-			Verify(() => Math.Abs(measured.Width - expected.Width) <= 1e-9, $"{text}: {measured} and {expected}");
-			Verify(() => Math.Abs(measured.Ascent - expected.Ascent) <= 1e-9, $"{text}: {measured} and {expected}");
-			Verify(() => Math.Abs(measured.Descent - expected.Descent) <= 1e-9, $"{text}: {measured} and {expected}");
-			Verify(() => Math.Abs(measured.XHeight - expected.XHeight) <= 1e-9, $"{text}: {measured} and {expected}");
+			Math.Abs(measured.Width - expected.Width).Should().BeLessThanOrEqualTo(1e-9, $"{text}: {measured} and {expected}");
+			Math.Abs(measured.Ascent - expected.Ascent).Should().BeLessThanOrEqualTo(1e-9, $"{text}: {measured} and {expected}");
+			Math.Abs(measured.Descent - expected.Descent).Should().BeLessThanOrEqualTo(1e-9, $"{text}: {measured} and {expected}");
+			Math.Abs(measured.XHeight - expected.XHeight).Should().BeLessThanOrEqualTo(1e-9, $"{text}: {measured} and {expected}");
 		}
 	}
 
@@ -79,12 +79,12 @@ public class FontFileTextMeasurerTests
 			}
 		}
 
-		Verify(problems.Count == 0, $"{string.Join('\n', problems.Take(20))}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
 	[Test]
 	public void ReadsTheXHeightOfOs2() =>
-		Verify(Math.Abs(Liberation.Value.Measure("x", new FontSpec(MermaidFamily, 16)).XHeight - (1082.0 / 2048 * 16)) <= 1e-9);
+		Math.Abs(Liberation.Value.Measure("x", new FontSpec(MermaidFamily, 16)).XHeight - (1082.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
 
 	[Test]
 	public void AStreamGivesWhatItsBytesGive()
@@ -96,10 +96,10 @@ public class FontFileTextMeasurerTests
 		foreach (var weight in new[] { 400, 700 })
 		{
 			var font = new FontSpec(LibreFranklin, 14, weight);
-			Verify(() => measurer.Measure(Texts[1], font) == Franklin.Value.Measure(Texts[1], font));
+			measurer.Measure(Texts[1], font).Should().Be(Franklin.Value.Measure(Texts[1], font));
 		}
 
-		Verify(() => measurer.Family == LibreFranklin);
+		measurer.Family.Should().Be(LibreFranklin);
 	}
 
 	[Test]
@@ -109,8 +109,8 @@ public class FontFileTextMeasurerTests
 		var franklin = Franklin.Value.Measure("Hello John, how are you?", font);
 		var liberation = Liberation.Value.Measure("Hello John, how are you?", font);
 
-		Verify(() => Math.Abs(franklin.Width - liberation.Width) > 1, $"{franklin} and {liberation}");
-		Verify(() => franklin.Width == Franklin.Value.Measure("Hello John, how are you?", font with { Family = "Anything" }).Width);
+		Math.Abs(franklin.Width - liberation.Width).Should().BeGreaterThan(1, $"{franklin} and {liberation}");
+		franklin.Width.Should().Be(Franklin.Value.Measure("Hello John, how are you?", font with { Family = "Anything" }).Width);
 	}
 
 	[Test]
@@ -119,8 +119,8 @@ public class FontFileTextMeasurerTests
 		var font = new FontSpec(LibreFranklin, 16);
 		var measurer = Franklin.Value;
 
-		Verify(() => measurer.Measure("AV", font).Width < measurer.Measure("A", font).Width + measurer.Measure("V", font).Width);
-		Verify(() => measurer.Measure("To", font).Width < measurer.Measure("T", font).Width + measurer.Measure("o", font).Width);
+		measurer.Measure("AV", font).Width.Should().BeLessThan(measurer.Measure("A", font).Width + measurer.Measure("V", font).Width);
+		measurer.Measure("To", font).Width.Should().BeLessThan(measurer.Measure("T", font).Width + measurer.Measure("o", font).Width);
 	}
 
 	[Test]
@@ -132,9 +132,9 @@ public class FontFileTextMeasurerTests
 	[Arguments(900, 1)]
 	public void TakesTheFaceCssFontMatchingPicks(int weight, int face)
 	{
-		Verify(() => Franklin.Value.FaceIndex(weight, FontStyle.Normal) == face);
+		Franklin.Value.FaceIndex(weight, FontStyle.Normal).Should().Be(face);
 		// The family has no italic, so an italic takes the upright face of its weight.
-		Verify(() => Franklin.Value.FaceIndex(weight, FontStyle.Italic) == face);
+		Franklin.Value.FaceIndex(weight, FontStyle.Italic).Should().Be(face);
 	}
 
 	[Test]
@@ -143,9 +143,9 @@ public class FontFileTextMeasurerTests
 		var light = File.ReadAllBytes(FranklinFile("Regular"));
 		var measurer = FontFileTextMeasurer.FromBytes(LibreFranklin, File.ReadAllBytes(FranklinFile("Bold")), light);
 
-		Verify(() => measurer.FaceIndex(300, FontStyle.Normal) == 1);
-		Verify(() => measurer.FaceIndex(450, FontStyle.Normal) == 1);
-		Verify(() => measurer.FaceIndex(1000, FontStyle.Normal) == 0);
+		measurer.FaceIndex(300, FontStyle.Normal).Should().Be(1);
+		measurer.FaceIndex(450, FontStyle.Normal).Should().Be(1);
+		measurer.FaceIndex(1000, FontStyle.Normal).Should().Be(0);
 	}
 
 	/// <summary>
@@ -171,26 +171,27 @@ public class FontFileTextMeasurerTests
 		var franklin = layout.Boxes().Where(box => box.Kind == "node").ToDictionary(box => box.Name);
 		var liberation = Layout(source, TextMeasurer.Default).Boxes().Where(box => box.Kind == "node").ToDictionary(box => box.Name);
 
-		Verify(() => franklin.Count == 7);
+		franklin.Count.Should().Be(7);
 		foreach (var name in changed.Select(c => c.ToString()))
 		{
 			var (a, b) = (franklin[name], liberation[name]);
-			Verify(Math.Abs(a.Width - b.Width) + Math.Abs(a.Height - b.Height) > 0.5, $"{name}: {a} and {b}");
+			(Math.Abs(a.Width - b.Width) + Math.Abs(a.Height - b.Height)).Should().BeGreaterThan(0.5, $"{name}: {a} and {b}");
 		}
 
 		foreach (var node in layout.Root.Nodes.Where(node => node.Label is not null))
 		{
 			var label = node.Label!;
 			var box = franklin[node.Id];
-			Verify(() => label.Lines.Count > 0, $"{node.Id}");
+			label.Lines.Count.Should().BeGreaterThan(0, $"{node.Id}");
 			foreach (var line in label.Lines)
 			{
 				var text = string.Concat(line.Select(run => run.Text)).Trim();
 				var width = Franklin.Value.Measure(text, new FontSpec(LibreFranklin, layout.Style.FontSize)).Width;
-				Verify(width <= label.Width + 0.01 && label.Width <= box.Width, $"{node.Id}: \"{text}\" is {width} in a label of {label.Width} and a box of {box.Width}");
+				width.Should().BeLessThanOrEqualTo(label.Width + 0.01, $"{node.Id}: \"{text}\" is {width} in a label of {label.Width} and a box of {box.Width}");
+				label.Width.Should().BeLessThanOrEqualTo(box.Width, $"{node.Id}: \"{text}\" is {width} in a label of {label.Width} and a box of {box.Width}");
 			}
 
-			Verify(label.Height <= box.Height, $"{node.Id}: a label {label.Height} high in a box of {box.Height}");
+			label.Height.Should().BeLessThanOrEqualTo(box.Height, $"{node.Id}: a label {label.Height} high in a box of {box.Height}");
 		}
 	}
 
@@ -208,13 +209,13 @@ public class FontFileTextMeasurerTests
 		var texts = document.Descendants().Where(element => element.Name.LocalName == "text").ToList();
 		var families = document.Descendants().Select(element => (string?)element.Attribute("font-family")).OfType<string>().Distinct().ToList();
 
-		Verify(() => !svg.Contains("<style", StringComparison.Ordinal), $"{svg}");
-		Verify(() => texts.Count == 3, $"{svg}");
-		Verify(families.SequenceEqual(["Libre Franklin"]), $"{string.Join(", ", families)}");
-		Verify(texts.All(text => (string?)text.Attribute("font-family") == "Libre Franklin"), $"{svg}");
+		svg.Should().NotContain("<style", $"{svg}");
+		texts.Should().HaveCount(3, $"{svg}");
+		families.Should().Equal(["Libre Franklin"], $"{string.Join(", ", families)}");
+		texts.All(text => (string?)text.Attribute("font-family") == "Libre Franklin").Should().BeTrue($"{svg}");
 
 		var unmeasured = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes with { FontFamily = "Libre Franklin" } }).RenderSvg(source);
-		Verify(() => svg != unmeasured);
+		svg.Should().NotBe(unmeasured);
 	}
 
 	[Test]
@@ -233,7 +234,7 @@ public class FontFileTextMeasurerTests
 		Throws<ArgumentException>(() => FontFileTextMeasurer.FromBytes(" ", regular));
 		Throws<ArgumentException>(() => FontFileTextMeasurer.FromBytes(LibreFranklin, Array.Empty<byte[]>()));
 		var twice = Throws<ArgumentException>(() => FontFileTextMeasurer.FromBytes(LibreFranklin, regular, regular));
-		Verify(() => twice.Message.Contains("weight 400", StringComparison.Ordinal), $"{twice.Message}");
+		twice.Message.Should().Contain("weight 400", $"{twice.Message}");
 	}
 
 	[Test]
@@ -245,8 +246,8 @@ public class FontFileTextMeasurerTests
 	{
 		var exception = Throws<InvalidDataException>(() => FontFileTextMeasurer.FromBytes(LibreFranklin, file));
 
-		Verify(() => exception.Message.StartsWith("Font file 1 of Libre Franklin cannot be read: ", StringComparison.Ordinal), $"{exception.Message}");
-		Verify(() => exception.Message.Contains(problem, StringComparison.Ordinal), $"{exception.Message}");
+		exception.Message.Should().StartWith("Font file 1 of Libre Franklin cannot be read: ", $"{exception.Message}");
+		exception.Message.Should().Contain(problem, $"{exception.Message}");
 	}
 
 	[Test]
@@ -309,17 +310,17 @@ public class FontFileTextMeasurerTests
 		}
 		catch (InvalidDataException exception)
 		{
-			Verify(() => exception.Message.Length > 0, $"{description}");
+			exception.Message.Length.Should().BeGreaterThan(0, $"{description}");
 			return;
 		}
 
 		foreach (var text in Texts.Append(Printable()))
 		{
 			var metrics = measurer.Measure(text, new FontSpec(LibreFranklin, 16));
-			Verify(() => double.IsFinite(metrics.Width), $"{description}: {text} is {metrics.Width}");
+			double.IsFinite(metrics.Width).Should().BeTrue($"{description}: {text} is {metrics.Width}");
 		}
 
-		Verify(() => clock.Elapsed < TimeSpan.FromSeconds(2), $"{description} took {clock.Elapsed}");
+		(clock.Elapsed < TimeSpan.FromSeconds(2)).Should().BeTrue($"{description} took {clock.Elapsed}");
 	}
 
 	/// <summary>The table directory and each table the reader reads, as start and length in the file.</summary>

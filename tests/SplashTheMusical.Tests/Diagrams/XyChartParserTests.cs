@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.XyChart;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -25,15 +24,15 @@ public class XyChartParserTests
 		(document.AccessibilityTitle, document.AccessibilityDescription).Should().Be(("Revenue", "By month"));
 		var x = (XyChartAxis)document.Statements[0];
 		(x.Axis, x.Title, x.Range).Should().Be((XyChartAxisKind.X, "Months", null));
-		x.Categories.Should().Equal("jan", "feb", "mar");
+		x.Categories.Should().Equal(["jan", "feb", "mar"]);
 		var y = (XyChartAxis)document.Statements[1];
 		(y.Axis, y.Title, y.Categories, y.Range).Should().Be((XyChartAxisKind.Y, "Revenue (in $)", null, new XyChartRange(4000, 11000)));
 		var bar = (XyChartPlot)document.Statements[2];
 		(bar.Kind, bar.Title).Should().Be((XyChartPlotKind.Bar, null));
-		bar.Points.Should().Equal(new XyChartPoint(5000), new XyChartPoint(6000.5), new XyChartPoint(-7500));
+		bar.Points.Should().Equal([new XyChartPoint(5000), new XyChartPoint(6000.5), new XyChartPoint(-7500)]);
 		var line = (XyChartPlot)document.Statements[3];
 		(line.Kind, line.Title).Should().Be((XyChartPlotKind.Line, "Target"));
-		line.Points.Should().Equal(new XyChartPoint(8200, "high"), new XyChartPoint(9500));
+		line.Points.Should().Equal([new XyChartPoint(8200, "high"), new XyChartPoint(9500)]);
 	}
 
 	[Test]
@@ -50,7 +49,7 @@ public class XyChartParserTests
 		Parse("xychart HORIZONTAL\nTITLE a\nLINE [1]\n").Orientation.Should().Be(XyChartOrientation.Vertical);
 		Parse("xychart horizontal\nline [1]\n").Orientation.Should().Be(XyChartOrientation.Horizontal);
 		Parse("xychart\nline [1]\n").Orientation.Should().BeNull();
-		Parse("xychart xychart-beta vertical\nline [1]\n").Should().Match<XyChartDocument>(d => !d.Beta && d.Orientation == XyChartOrientation.Vertical);
+		VerifyEquivalent(Parse("xychart xychart-beta vertical\nline [1]\n"), new { Beta = false, Orientation = XyChartOrientation.Vertical });
 	}
 
 	[Test]
@@ -62,7 +61,7 @@ public class XyChartParserTests
 		(axis.Title, axis.Categories![0]).Should().Be(("  spaced  ", " a "));
 		var plot = (XyChartPlot)document.Statements[1];
 		plot.Title.Should().BeNull();
-		plot.Points.Select(p => p.Value).Should().Equal(0.5, 2, -0.0);
+		plot.Points.Select(p => p.Value).Should().Equal([0.5, 2, -0.0]);
 		double.IsNegative(plot.Points[2].Value).Should().BeTrue();
 	}
 
@@ -101,7 +100,7 @@ public class XyChartParserTests
 
 		mermaid.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
 		document.Should().BeNull();
-		diagnostics.Should().ContainSingle(d => d.Severity == DiagnosticSeverity.Error);
+		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
 	[Test]
@@ -119,7 +118,7 @@ public class XyChartParserTests
 		var mermaid = new Mermaid();
 		var document = mermaid.Parse("xychart\ntitle t\nx-axis [a, b]\n");
 
-		var render = () => mermaid.RenderSvg(document);
+		Action render = () => mermaid.RenderSvg(document);
 
 		render.Should().Throw<MermaidParseException>().Which.Message.Should().Contain("Cannot read properties of undefined (reading 'data')");
 		mermaid.RenderSvg(mermaid.Parse("xychart\nline [1]\n")).Should().NotBeNull();

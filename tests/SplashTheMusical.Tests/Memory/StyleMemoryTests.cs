@@ -50,8 +50,8 @@ public class StyleMemoryTests
 		var report = Measure(attributes: false);
 		WriteReport(report, attributes: false);
 		var over = report.Entries.Where(e => e.Value > (IsColorFlowchart(e.Key) ? ColorFlowchartLimit : EntryLimit)).ToList();
-		Verify(() => over.Count == 0, $"{string.Join('\n', over)}");
-		Verify(() => report.ThemeShared.All(t => t.Value <= ThemeLimit), $"{string.Join('\n', report.ThemeShared.Where(t => t.Value > ThemeLimit))}");
+		over.Should().BeEmpty($"{string.Join('\n', over)}");
+		report.ThemeShared.All(t => t.Value <= ThemeLimit).Should().BeTrue($"{string.Join('\n', report.ThemeShared.Where(t => t.Value > ThemeLimit))}");
 	}
 
 	/// <summary>
@@ -68,7 +68,7 @@ public class StyleMemoryTests
 	{
 		var report = Measure(attributes: true);
 		WriteReport(report, attributes: true);
-		Verify(() => report.Entries.Count == Sources.Length * Themes.Length);
+		report.Entries.Count.Should().Be(Sources.Length * Themes.Length);
 	}
 
 	internal sealed record Report(Dictionary<(string Type, string Theme), long> Entries, Dictionary<string, long> Themes, Dictionary<string, long> ThemeShared);

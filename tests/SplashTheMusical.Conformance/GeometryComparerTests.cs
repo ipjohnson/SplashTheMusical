@@ -9,8 +9,8 @@ public class GeometryComparerTests
 	{
 		var result = Compare("pass");
 
-		Verify(() => result.Outcome == Outcome.Pass);
-		Verify(result.Differences.Count == 0, $"{string.Join('\n', result.Differences)}");
+		result.Outcome.Should().Be(Outcome.Pass);
+		result.Differences.Should().BeEmpty($"{string.Join('\n', result.Differences)}");
 	}
 
 	[Test]
@@ -42,7 +42,7 @@ public class GeometryComparerTests
 
 		var result = Comparer.Compare("class/fixture", overlapping, overlapping)[Level.L3];
 
-		Verify(() => result.Outcome == Outcome.Pass);
+		result.Outcome.Should().Be(Outcome.Pass);
 	}
 
 	[Test]
@@ -50,7 +50,7 @@ public class GeometryComparerTests
 	{
 		var result = Comparer.Compare("class/fixture", Read("oracle"), Read("canvas"), new Tolerance(0.1, 0.8, 0.9, Reason: "wider"))[Level.L3];
 
-		Verify(() => result.Outcome == Outcome.Pass);
+		result.Outcome.Should().Be(Outcome.Pass);
 	}
 
 	[Test]
@@ -58,8 +58,8 @@ public class GeometryComparerTests
 	{
 		var topology = new Tolerance(0.05, 0.8, 0.9, Reason: "force-directed", Topology: true);
 
-		Verify(() => Comparer.Compare("class/fixture", Read("oracle"), Read("canvas"), topology)[Level.L3].Outcome == Outcome.Pass);
-		Verify(() => Comparer.Compare("class/fixture", Read("oracle"), Read("overlap"), topology)[Level.L3].Outcome == Outcome.Pass);
+		Comparer.Compare("class/fixture", Read("oracle"), Read("canvas"), topology)[Level.L3].Outcome.Should().Be(Outcome.Pass);
+		Comparer.Compare("class/fixture", Read("oracle"), Read("overlap"), topology)[Level.L3].Outcome.Should().Be(Outcome.Pass);
 	}
 
 	[Test]

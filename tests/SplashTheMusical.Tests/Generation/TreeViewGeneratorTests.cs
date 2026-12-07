@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using CsCheck;
 using SplashTheMusical.Diagrams.TreeView;
 
@@ -94,8 +93,10 @@ public class TreeViewGeneratorTests
 			},
 			iter: 3_000);
 
-		seen.Should().BeEquivalentTo(
+		VerifyEquivalent(seen, new HashSet<string>
+		{
 			"File", "Directory", "bare name", "double-quoted name", "single-quoted name", "empty name", "multi-line name", "class", "icon",
-			"no icon", "description", "depth 3", "title", "accTitle", "accDescr", "empty", "box-drawn");
+			"no icon", "description", "depth 3", "title", "accTitle", "accDescr", "empty", "box-drawn",
+		});
 	}
 }

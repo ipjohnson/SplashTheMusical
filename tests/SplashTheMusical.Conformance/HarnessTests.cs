@@ -4,5 +4,5 @@ public class HarnessTests
 {
 	[Test]
 	public void LoadsTheCore() =>
-		Verify(() => System.Reflection.Assembly.Load("SplashTheMusical").GetName().Name == "SplashTheMusical");
+		System.Reflection.Assembly.Load("SplashTheMusical").GetName().Name.Should().Be("SplashTheMusical");
 }

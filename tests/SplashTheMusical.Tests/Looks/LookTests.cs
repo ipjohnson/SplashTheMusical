@@ -1,5 +1,4 @@
 using System.Globalization;
-using AwesomeAssertions;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Looks;
@@ -121,8 +120,8 @@ public class LookTests
 	[Test]
 	public void ALookNoOneKnowsIsRefused()
 	{
-		var create = () => new Mermaid(new MermaidOptions { Look = "missing" });
-		var render = () => Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "missing" });
+		Action create = () => new Mermaid(new MermaidOptions { Look = "missing" });
+		Action render = () => Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "missing" });
 
 		create.Should().Throw<ArgumentException>().WithMessage("*missing*");
 		render.Should().Throw<ArgumentException>().WithMessage("*missing*");

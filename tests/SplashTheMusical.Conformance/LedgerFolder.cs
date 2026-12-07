@@ -40,7 +40,7 @@ public static class LedgerFolder
 				.Where(e => e.Level == level && e.Category == LedgerCategory.Bug && e.Issue is not (null or "#13"))
 				.Select(e => l.Type + "/" + e.Case))
 			.ToHashSet(StringComparer.Ordinal);
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 		return cases;
 	}
 

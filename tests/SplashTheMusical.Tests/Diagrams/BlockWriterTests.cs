@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Block;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -57,7 +56,7 @@ public class BlockWriterTests
 
 		written.Should().Contain("  style A fill:#f9f;;\n");
 		Mermaid.Default.TryParse(written, out var again, out _).Should().BeTrue();
-		((BlockStyle)((BlockDocument)again!).Statements[1]).Styles.Should().Equal("fill:#f9f;");
+		((BlockStyle)((BlockDocument)again!).Statements[1]).Styles.Should().Equal(["fill:#f9f;"]);
 	}
 
 	[Test]
@@ -93,7 +92,7 @@ public class BlockWriterTests
 	[MethodDataSource(nameof(Unwritable))]
 	public void RefusesWhatDoesNotReadBackAsItself(BlockDocument document)
 	{
-		var write = () => Mermaid.Default.Write(document);
+		Action write = () => Mermaid.Default.Write(document);
 
 		write.Should().Throw<ArgumentException>();
 	}

@@ -80,18 +80,18 @@ public class StateDataTests
 		document.Statements.Add(new StateBlock("G") { Description = "Title", Statements = [new StateDeclaration(new StateRef("X"))] });
 		document.Statements.Add(new StateDeclaration(new StateRef("G")) { Description = "more" });
 
-		Verify(StateData.MayFail(document));
-		Verify(StateData.From(document, null).Error == "Group nodes can only have label. Remove the additional description for node [G]");
+		StateData.MayFail(document).Should().BeTrue();
+		StateData.From(document, null).Error.Should().Be("Group nodes can only have label. Remove the additional description for node [G]");
 	}
 
 	[Test]
 	public void ADocumentWithoutACompositeStateCannotFail() =>
-		Verify(!StateData.MayFail(Parse("stateDiagram-v2\nA : one\nA : two\n")));
+		StateData.MayFail(Parse("stateDiagram-v2\nA : one\nA : two\n")).Should().BeFalse();
 
 	private static StateData Data(string source)
 	{
 		var data = StateData.From(Parse(source), null);
-		Verify(data.Error is null);
+		data.Error.Should().BeNull();
 		return data;
 	}
 

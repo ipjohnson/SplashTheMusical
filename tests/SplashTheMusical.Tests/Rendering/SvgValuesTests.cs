@@ -8,14 +8,14 @@ public class SvgValuesTests
 	public void TheAttributeOutputElementsAreWriterElements()
 	{
 		var outside = SvgValues.AttributeOutputElements.Where(e => !SvgValues.WriterElements.Contains(e)).ToList();
-		Verify(outside.Count == 0, $"{string.Join(", ", outside)}");
+		outside.Should().BeEmpty($"{string.Join(", ", outside)}");
 	}
 
 	[Test]
 	public void TheAttributeOutputAttributesAreWriterAttributes()
 	{
 		var outside = SvgValues.AttributeOutputAttributes.Where(a => !SvgValues.WriterAttributes.Contains(a)).ToList();
-		Verify(outside.Count == 0, $"{string.Join(", ", outside)}");
+		outside.Should().BeEmpty($"{string.Join(", ", outside)}");
 	}
 
 	[Test]
@@ -25,7 +25,7 @@ public class SvgValuesTests
 	[Arguments("feDropShadow")]
 	[Arguments("image")]
 	public void TheAttributeOutputLeavesOutWhatFlutterSvgDiscards(string element) =>
-		Verify(() => !SvgValues.AttributeOutputElements.Contains(element));
+		SvgValues.AttributeOutputElements.Contains(element).Should().BeFalse();
 
 	[Test]
 	[Arguments("dominant-baseline")]
@@ -37,5 +37,5 @@ public class SvgValuesTests
 	[Arguments("font-style")]
 	[Arguments("color")]
 	public void TheAttributeOutputLeavesOutWhatFlutterSvgIgnores(string attribute) =>
-		Verify(() => !SvgValues.AttributeOutputAttributes.Contains(attribute));
+		SvgValues.AttributeOutputAttributes.Contains(attribute).Should().BeFalse();
 }

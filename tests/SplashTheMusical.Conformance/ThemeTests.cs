@@ -29,9 +29,9 @@ public class ThemeTests
 			Compare(problems, theme.Key, [.. theme], [.. stm.Select(line => "theme\t" + line)]);
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => lines[1] == "# mermaid " + CorpusCheck.PinnedMermaid());
-		Verify(() => oracle.Count == 11);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
+		oracle.Should().HaveCount(11);
 	}
 
 	/// <summary>
@@ -73,15 +73,15 @@ public class ThemeTests
 			checkedCases++;
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
-		Verify(() => checkedCases >= 29);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		checkedCases.Should().BeGreaterThanOrEqualTo(29);
 	}
 
 	[Test]
 	public void AThemeNoThemeHasGivesNull()
 	{
-		Verify(() => Theme.Variables("null", null) is null);
-		Verify(() => Theme.Variables("Default", null) is null);
+		Theme.Variables("null", null).Should().BeNull();
+		Theme.Variables("Default", null).Should().BeNull();
 	}
 
 	/// <summary>Adds each line only one side has, under <paramref name="name"/>.</summary>

@@ -62,23 +62,23 @@ public class CoseLayoutTests
 			}
 		}
 
-		Verify(!problems.Any(), $"worst difference {worst}\n{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"worst difference {worst}\n{string.Join('\n', problems)}");
 	}
 
 	[Test]
 	public void TheRecordingsReachEveryStart()
 	{
 		var recordings = Recordings();
-		Verify(() => recordings.Any(r => r.MathRandomCalls > 0));
-		Verify(() => recordings.Any(r => r.NextSeed > r.Seed));
-		Verify(() => recordings.Any(r => r.NextSeed == r.Seed && r.Options.Randomize));
-		Verify(() => recordings.Any(r => !r.Options.Randomize));
-		Verify(() => recordings.Any(r => r.Nodes.Count > 1000 && r.Options.Randomize && r.NextSeed > r.Seed));
-		Verify(() => recordings.Select(r => r.Options.Quality).Distinct().Count() == 3);
-		Verify(() => recordings.Count(r => r.Parents.Count > 0 && r.Error is null) >= 30);
-		Verify(() => recordings.Any(r => r.Nodes.Any(n => n.Parent >= 0 && r.Nodes[n.Parent].Parent >= 0)));
-		Verify(() => recordings.Count(r => Enumerable.Range(0, r.Nodes.Count).Count(i => r.Nodes[i].Parent == -1 && !r.Parents.Contains(i) && !r.Edges.Any(e => e.Source == i || e.Target == i)) > 1) >= 10);
-		Verify(() => recordings.Any(r => r.Error is not null));
+		recordings.Any(r => r.MathRandomCalls > 0).Should().BeTrue();
+		recordings.Any(r => r.NextSeed > r.Seed).Should().BeTrue();
+		recordings.Any(r => r.NextSeed == r.Seed && r.Options.Randomize).Should().BeTrue();
+		recordings.Any(r => !r.Options.Randomize).Should().BeTrue();
+		recordings.Any(r => r.Nodes.Count > 1000 && r.Options.Randomize && r.NextSeed > r.Seed).Should().BeTrue();
+		recordings.Select(r => r.Options.Quality).Distinct().Count().Should().Be(3);
+		recordings.Count(r => r.Parents.Count > 0 && r.Error is null).Should().BeGreaterThanOrEqualTo(30);
+		recordings.Any(r => r.Nodes.Any(n => n.Parent >= 0 && r.Nodes[n.Parent].Parent >= 0)).Should().BeTrue();
+		recordings.Count(r => Enumerable.Range(0, r.Nodes.Count).Count(i => r.Nodes[i].Parent == -1 && !r.Parents.Contains(i) && !r.Edges.Any(e => e.Source == i || e.Target == i)) > 1).Should().BeGreaterThanOrEqualTo(10);
+		recordings.Any(r => r.Error is not null).Should().BeTrue();
 	}
 
 	[Test]
@@ -96,8 +96,8 @@ public class CoseLayoutTests
 			new(30, 30) { Parent = 3 },
 		];
 		var centers = CoseLayout.Run(nodes, [(1, 2), (4, 5), (0, 3)], CoseOptions.Mermaid, new CoseRandom());
-		Verify(() => centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
-		Verify(() => Math.Abs(centers[1].X - centers[2].X) + Math.Abs(centers[1].Y - centers[2].Y) < Math.Abs(centers[1].X - centers[4].X) + Math.Abs(centers[1].Y - centers[4].Y));
+		centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)).Should().BeTrue();
+		(Math.Abs(centers[1].X - centers[2].X) + Math.Abs(centers[1].Y - centers[2].Y)).Should().BeLessThan(Math.Abs(centers[1].X - centers[4].X) + Math.Abs(centers[1].Y - centers[4].Y));
 	}
 
 	/// <summary>A tree of 1,000 nodes the sizes of mindmap nodes, as mermaid lays out a mindmap, inside the render deadline.</summary>
@@ -113,8 +113,8 @@ public class CoseLayoutTests
 		var centers = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
 		stopwatch.Stop();
 
-		Verify(() => centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
-		Verify(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value, $"{stopwatch.Elapsed}");
+		centers.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)).Should().BeTrue();
+		(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value).Should().BeTrue($"{stopwatch.Elapsed}");
 	}
 
 	[Test]
@@ -136,9 +136,9 @@ public class CoseLayoutTests
 
 		var fresh = CoseLayout.Run(nodes, square, CoseOptions.Mermaid, new CoseRandom(afterFirst));
 		var fromOne = CoseLayout.Run(nodes, square, CoseOptions.Mermaid, new CoseRandom(1));
-		Verify(() => afterFirst == 1 + 2 * nodes.Length);
-		Verify(() => second.SequenceEqual(fresh));
-		Verify(() => !second.SequenceEqual(fromOne));
+		afterFirst.Should().Be(1 + 2 * nodes.Length);
+		second.Should().Equal(fresh);
+		second.SequenceEqual(fromOne).Should().BeFalse();
 	}
 
 	[Test]
@@ -147,8 +147,8 @@ public class CoseLayoutTests
 		var nodes = Enumerable.Range(0, 5).Select(_ => new CoseInputNode(60, 30)).ToArray();
 		var random = new CoseRandom(7);
 		CoseLayout.Run(nodes, [(0, 1), (0, 2), (2, 3), (2, 4)], CoseOptions.Mermaid, random);
-		Verify(() => random.Seed == 7);
-		Verify(() => random.MathRandomCalls == 0);
+		random.Seed.Should().Be(7);
+		random.MathRandomCalls.Should().Be(0);
 	}
 
 	[Test]
@@ -166,11 +166,13 @@ public class CoseLayoutTests
 		var node = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid with { NodeMath = true }, new CoseRandom());
 
 		var angle = 333.8571428571429 * (2 * Math.PI) / 360;
-		Verify(() => JsMath.ChromiumCos(angle) == 0.8976982508379435);
-		Verify(() => JsMath.Cos(angle) == 0.8976982508379436);
+		JsMath.ChromiumCos(angle).Should().Be(0.8976982508379435);
+		JsMath.Cos(angle).Should().Be(0.8976982508379436);
 		// mermaid.js in Chromium, in corpus/mindmap/stm-mindmap-text.cose.txt, and cytoscape-cose-bilkent in Node.
-		Verify(() => Math.Abs(chromium[0].X - 237.94160840040604) <= Tolerance && Math.Abs(chromium[0].Y - 150.5232190391796) <= Tolerance);
-		Verify(() => Math.Abs(node[0].X - 357.67547829257785) <= Tolerance && Math.Abs(node[0].Y - 149.33561531866644) <= Tolerance);
+		Math.Abs(chromium[0].X - 237.94160840040604).Should().BeLessThanOrEqualTo(Tolerance);
+		Math.Abs(chromium[0].Y - 150.5232190391796).Should().BeLessThanOrEqualTo(Tolerance);
+		Math.Abs(node[0].X - 357.67547829257785).Should().BeLessThanOrEqualTo(Tolerance);
+		Math.Abs(node[0].Y - 149.33561531866644).Should().BeLessThanOrEqualTo(Tolerance);
 	}
 
 	[Test]
@@ -179,7 +181,7 @@ public class CoseLayoutTests
 		var nodes = Enumerable.Range(0, 3).Select(_ => new CoseInputNode(50, 20)).ToArray();
 		var plain = CoseLayout.Run(nodes, [(0, 1), (1, 2)], CoseOptions.Mermaid, new CoseRandom());
 		var noisy = CoseLayout.Run(nodes, [(0, 1), (1, 1), (1, 0), (0, 1), (1, 2), (2, 1)], CoseOptions.Mermaid, new CoseRandom());
-		Verify(() => plain.SequenceEqual(noisy));
+		plain.Should().Equal(noisy);
 	}
 
 	[Test]
@@ -188,20 +190,20 @@ public class CoseLayoutTests
 		var nodes = Enumerable.Range(0, 4).Select(_ => new CoseInputNode(50, 20)).ToArray();
 		(int, int)[] edges = [(0, 1)];
 		var tiled = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
-		Verify(() => tiled[2].X == tiled[3].X);
-		Verify(() => Math.Abs(tiled[3].Y - tiled[2].Y) == 20 + 10);
+		tiled[2].X.Should().Be(tiled[3].X);
+		Math.Abs(tiled[3].Y - tiled[2].Y).Should().Be(20 + 10);
 
 		var untiled = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid with { Tile = false }, new CoseRandom());
-		Verify(() => untiled.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)));
-		Verify(() => !untiled.SequenceEqual(tiled));
+		untiled.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)).Should().BeTrue();
+		untiled.SequenceEqual(tiled).Should().BeFalse();
 	}
 
 	[Test]
 	public void AnEmptyGraphHasNoPositions()
 	{
 		var random = new CoseRandom();
-		Verify(() => CoseLayout.Run([], [], CoseOptions.Mermaid, random).Length == 0);
-		Verify(() => random.Seed == 1);
+		CoseLayout.Run([], [], CoseOptions.Mermaid, random).Should().BeEmpty();
+		random.Seed.Should().Be(1);
 	}
 
 	[Test]
@@ -221,7 +223,7 @@ public class CoseLayoutTests
 
 		var plain = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
 		var checkedRun = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom(), new LayoutCheck(() => { }));
-		Verify(() => plain.SequenceEqual(checkedRun));
+		plain.Should().Equal(checkedRun);
 	}
 
 	[Test]
@@ -229,9 +231,9 @@ public class CoseLayoutTests
 	{
 		// mulberry32(1) in node: the first three draws.
 		var draw = CoseRandom.Mulberry32(1);
-		Verify(() => draw() == 0.6270739405881613);
-		Verify(() => draw() == 0.002735721180215478);
-		Verify(() => draw() == 0.5274470399599522);
+		draw().Should().Be(0.6270739405881613);
+		draw().Should().Be(0.002735721180215478);
+		draw().Should().Be(0.5274470399599522);
 	}
 
 	private sealed record Recording(

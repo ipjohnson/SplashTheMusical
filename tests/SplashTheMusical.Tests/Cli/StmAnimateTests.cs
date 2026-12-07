@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using AwesomeAssertions;
 using SplashTheMusical.Cli;
 using SplashTheMusical.Tests.Animations;
 
@@ -96,10 +95,10 @@ public class StmAnimateTests
 		stderr.Should().BeEmpty();
 		var resolved = JsonNode.Parse(stdout)!;
 		var endings = resolved["endings"]!.AsArray();
-		endings.Select(e => $"{e!["name"]} {e["as"]} {e["begin"]} {e["duration"]} {e!["steps"]!.AsArray().Count}").Should().Equal("Happy path ok 1 3 3", "API 1 times out fail 1 3 3");
+		endings.Select(e => $"{e!["name"]} {e["as"]} {e["begin"]} {e["duration"]} {e!["steps"]!.AsArray().Count}").Should().Equal(["Happy path ok 1 3 3", "API 1 times out fail 1 3 3"]);
 		JsonNode.DeepEquals(endings[0]!["steps"], resolved["steps"]).Should().BeTrue(stdout);
 		JsonNode.DeepEquals(endings[0]!["tracks"], resolved["tracks"]).Should().BeTrue(stdout);
-		endings[1]!["tracks"]!.AsArray().Select(t => t!["property"]!.GetValue<string>()).Should().Contain(["role", "badge"]);
+		endings[1]!["tracks"]!.AsArray().Select(t => t!["property"]!.GetValue<string>()).Should().Contain("role").And.Contain("badge");
 		JsonNode.Parse(Run("---\nanimation: trace\n---\nflowchart LR\n  A --> B\n", "animate", "--resolve").Stdout)!["endings"].Should().BeNull();
 	}
 

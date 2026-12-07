@@ -19,10 +19,9 @@
   <ItemGroup>
     <!-- Test dependencies -->
     <PackageVersion Include="TUnit" Version="1.87.12" />
-    <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
     <PackageVersion Include="CsCheck" Version="5.0.1" />
-    <PackageVersion Include="VerificationGlue" Version="0.7.0-preview.1" />
-    <PackageVersion Include="VerificationGlue.Mocks" Version="0.7.0-preview.1" />
+    <PackageVersion Include="VerificationGlue" Version="0.9.0-preview.1" />
+    <PackageVersion Include="VerificationGlue.Mocks" Version="0.9.0-preview.1" />
   </ItemGroup>
   <ItemGroup>
     <!-- Benchmark dependencies -->

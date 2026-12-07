@@ -27,19 +27,19 @@ public class SwimlaneTests
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse(Source);
 
-		Verify(() => document.DiagramType == "swimlane");
-		Verify(() => document.Keyword == "swimlane-beta");
-		Verify(() => document.Direction == "LR");
-		Verify(() => string.Join(',', document.Subgraphs.Select(s => s.Id + ":" + string.Join(' ', s.Nodes))) == "Customer:Pay Browse,Warehouse:Pick");
-		Verify(() => string.Join(',', document.Edges.Select(e => e.Start + ">" + e.End)) == "Browse>Pay,Pay>Pick");
+		document.DiagramType.Should().Be("swimlane");
+		document.Keyword.Should().Be("swimlane-beta");
+		document.Direction.Should().Be("LR");
+		string.Join(',', document.Subgraphs.Select(s => s.Id + ":" + string.Join(' ', s.Nodes))).Should().Be("Customer:Pay Browse,Warehouse:Pick");
+		string.Join(',', document.Edges.Select(e => e.Start + ">" + e.End)).Should().Be("Browse>Pay,Pay>Pick");
 	}
 
 	[Test]
 	public void TheKeywordNeedsAWordBoundary()
 	{
-		Verify(!Mermaid.Default.TryParse("swimlane-betas LR\n  A --> B\n", out _, out var diagnostics));
-		Verify(() => diagnostics[0].Message.StartsWith("No diagram type detected", StringComparison.Ordinal));
-		Verify(() => Mermaid.Default.Parse("swimlane-beta\n  A --> B\n").DiagramType == "swimlane");
+		Mermaid.Default.TryParse("swimlane-betas LR\n  A --> B\n", out _, out var diagnostics).Should().BeFalse();
+		diagnostics[0].Message.Should().StartWith("No diagram type detected");
+		Mermaid.Default.Parse("swimlane-beta\n  A --> B\n").DiagramType.Should().Be("swimlane");
 	}
 
 	[Test]
@@ -48,12 +48,12 @@ public class SwimlaneTests
 		var swimlane = new FlowchartModule(FlowchartModule.Swimlane);
 		var flowchart = new FlowchartModule(FlowchartModule.FlowchartV2);
 
-		Verify(swimlane.Detect("swimlane-beta LR"));
-		Verify(swimlane.Detect("swimlane-beta"));
-		Verify(!swimlane.Detect("swimlane-beta_x"));
-		Verify(!swimlane.Detect("flowchart LR"));
-		Verify(!flowchart.Detect("swimlane-beta LR"));
-		Verify(!new FlowchartModule(FlowchartModule.FlowchartElk).Detect("swimlane-beta LR"));
+		swimlane.Detect("swimlane-beta LR").Should().BeTrue();
+		swimlane.Detect("swimlane-beta").Should().BeTrue();
+		swimlane.Detect("swimlane-beta_x").Should().BeFalse();
+		swimlane.Detect("flowchart LR").Should().BeFalse();
+		flowchart.Detect("swimlane-beta LR").Should().BeFalse();
+		new FlowchartModule(FlowchartModule.FlowchartElk).Detect("swimlane-beta LR").Should().BeFalse();
 	}
 
 	[Test]
@@ -61,7 +61,7 @@ public class SwimlaneTests
 	{
 		var thrown = Throws<ArgumentException>(() => new FlowchartModule("swimlanes"));
 
-		Verify(() => thrown.Message.StartsWith("A flowchart module's type is flowchart-v2, flowchart-elk or swimlane, not 'swimlanes'.", StringComparison.Ordinal));
+		thrown.Message.Should().StartWith("A flowchart module's type is flowchart-v2, flowchart-elk or swimlane, not 'swimlanes'.");
 	}
 
 	[Test]
@@ -69,8 +69,8 @@ public class SwimlaneTests
 	{
 		var written = Mermaid.Default.Write(Mermaid.Default.Parse(Source));
 
-		Verify(() => written.StartsWith("swimlane-beta LR\n", StringComparison.Ordinal));
-		Verify(() => Mermaid.Default.Parse(written).DiagramType == "swimlane");
+		written.Should().StartWith("swimlane-beta LR\n");
+		Mermaid.Default.Parse(written).DiagramType.Should().Be("swimlane");
 	}
 
 	[Test]
@@ -78,10 +78,10 @@ public class SwimlaneTests
 	{
 		var swimlane = new FlowchartDocument(FlowchartModule.Swimlane) { Nodes = { new FlowchartNode("A") } };
 
-		Verify(() => swimlane.Keyword == "swimlane-beta");
-		Verify(() => new FlowchartDocument(FlowchartModule.FlowchartElk).Keyword == "flowchart-elk");
-		Verify(() => new FlowchartDocument().Keyword == "flowchart");
-		Verify(() => Mermaid.Default.Parse(Mermaid.Default.Write(swimlane)).DiagramType == "swimlane");
+		swimlane.Keyword.Should().Be("swimlane-beta");
+		new FlowchartDocument(FlowchartModule.FlowchartElk).Keyword.Should().Be("flowchart-elk");
+		new FlowchartDocument().Keyword.Should().Be("flowchart");
+		Mermaid.Default.Parse(Mermaid.Default.Write(swimlane)).DiagramType.Should().Be("swimlane");
 	}
 
 	[Test]
@@ -90,9 +90,9 @@ public class SwimlaneTests
 		var document = Mermaid.Default.Parse(Source);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 
-		Verify(() => config.Theme == "redux-color");
-		Verify(() => config.Look == "neo");
-		Verify(() => config.Layout == "swimlane");
+		config.Theme.Should().Be("redux-color");
+		config.Look.Should().Be("neo");
+		config.Layout.Should().Be("swimlane");
 	}
 
 	[Test]
@@ -103,7 +103,7 @@ public class SwimlaneTests
 	{
 		var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source));
 
-		Verify(() => thrown.Diagnostics[0].Message == "Cannot read properties of undefined (reading 'filter')");
+		thrown.Diagnostics[0].Message.Should().Be("Cannot read properties of undefined (reading 'filter')");
 	}
 
 	[Test]
@@ -114,6 +114,6 @@ public class SwimlaneTests
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
 
-		Verify(() => svg.Contains("aria-roledescription=\"swimlane\"", StringComparison.Ordinal));
+		svg.Should().Contain("aria-roledescription=\"swimlane\"");
 	}
 }

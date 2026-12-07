@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Tests.Generation;
 
@@ -118,7 +117,7 @@ public class ErWriterTests
 	[MethodDataSource(nameof(UnwritableCases))]
 	public void RefusesValuesNoTextReadsBackAsItself(string name)
 	{
-		var write = () => new Mermaid().Write(Unwritable[name]());
+		Action write = () => new Mermaid().Write(Unwritable[name]());
 
 		write.Should().Throw<ArgumentException>();
 	}
