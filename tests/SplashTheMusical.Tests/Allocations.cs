@@ -4,15 +4,21 @@ namespace SplashTheMusical.Tests;
 public static class Allocations
 {
 	/// <summary>
-	/// The bytes the second of two calls allocates. The first call runs the static constructors and the JIT, which allocate
-	/// on the same thread.
+	/// The fewest bytes one of three calls allocates, after a first call. The first call runs the static constructors and
+	/// the JIT, which allocate on the same thread. When memory is short, a gen2 collection another thread starts makes
+	/// the runtime trim <c>ArrayPool&lt;T&gt;.Shared</c>, and the next call allocates the arrays it rents. The fewest of
+	/// three leaves that call out.
 	/// </summary>
 	public static long Measure(Action action)
 	{
 		action();
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		action();
-		return GC.GetAllocatedBytesForCurrentThread() - before;
+		var fewest = long.MaxValue;
+		for (var i = 0; i < 3; i++)
+		{
+			fewest = Math.Min(fewest, Once(action));
+		}
+
+		return fewest;
 	}
 
 	/// <summary>

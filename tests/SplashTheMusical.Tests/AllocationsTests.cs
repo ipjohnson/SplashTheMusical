@@ -16,6 +16,24 @@ public class AllocationsTests
 	public void MeasuresNothingForACallThatDoesNotAllocate() => Allocations.Measure(() => Sink = null).Should().Be(0);
 
 	[Test]
+	public void LeavesOutACallThatAllocatesMoreOnce()
+	{
+		var calls = 0;
+
+		var bytes = Allocations.Measure(() =>
+		{
+			if (++calls == 2)
+			{
+				Sink = TwoObjects();
+			}
+
+			Sink = OneObject();
+		});
+
+		bytes.Should().Be(ObjectBytes);
+	}
+
+	[Test]
 	public void PassesWhenTheCallAllocatesExactlyTheBytes() =>
 		Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = OneObject());
 

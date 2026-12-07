@@ -62,7 +62,8 @@ internal static class UsecaseShapes
 				JsonTable(measure, content, node);
 				break;
 			default:
-				throw new InvalidOperationException($"A use case boundary is a group, not a node: {node.Id}.");
+				// dagre draws a boundary without members as a node, and insertNode has no shape of the name.
+				throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "No such shape: usecaseSystemBoundary. Please check your syntax.", 0, 0));
 		}
 	}
 

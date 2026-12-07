@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 07c8d8545cfd60b4
+accept	no
+# error Error parsing usecase diagram: Expecting token of type --> END <-- but found --> 'systemBoundary' <-- at line 5, column 3 [85,99)

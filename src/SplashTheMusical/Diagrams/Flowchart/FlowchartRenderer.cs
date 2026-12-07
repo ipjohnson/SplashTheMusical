@@ -929,7 +929,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("height", cluster.Height);
 		if (cluster.Shape != "divider")
 		{
-			WriteCorners(svg, style.CornerRadius);
+			WriteCorners(svg, style.CornerRadius ?? style.StateCorners?.Cluster);
 		}
 
 		svg.WriteAttribute("data-look", style.Look);
@@ -1239,9 +1239,10 @@ internal static class FlowchartRenderer
 		}
 
 		svg.WriteAttribute(SvgName.Transform, Translate(node.X, node.Y));
+		var stateRadius = style.CornerRadius is null && style.StateCorners is { } corners && HasClass(node.Classes, "statediagram-state") ? corners.State : (double?)null;
 		for (var i = 0; i < geometry.Elements.Count; i++)
 		{
-			WriteShapeElement(svg, geometry.Elements[i], style, style.CornerRadius);
+			WriteShapeElement(svg, geometry.Elements[i], style, style.CornerRadius, stateRadius);
 		}
 
 		if (style.Sheen is not null)
@@ -1269,7 +1270,7 @@ internal static class FlowchartRenderer
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "label");
 			svg.WriteAttribute(SvgName.Transform, Translate(geometry.LabelTranslate.X, geometry.LabelTranslate.Y));
-			WriteText(svg, label, style, "nodeLabel");
+			WriteText(svg, label, style, "nodeLabel", atShapeOrigin: true);
 			svg.EndElement();
 		}
 
@@ -1283,12 +1284,13 @@ internal static class FlowchartRenderer
 	}
 
 	/// <summary>Whether a rect of a node's shape is its outline: a class of <c>label-container</c> or <c>outer-path</c>.</summary>
-	private static bool IsOutline(string? classes)
+	private static bool IsOutline(string? classes) => HasClass(classes, "label-container") || HasClass(classes, "outer-path");
+
+	private static bool HasClass(string? classes, string name)
 	{
 		foreach (var range in (classes ?? "").AsSpan().Split(' '))
 		{
-			var name = classes.AsSpan()[range];
-			if (name.SequenceEqual("label-container") || name.SequenceEqual("outer-path"))
+			if (classes.AsSpan()[range].SequenceEqual(name))
 			{
 				return true;
 			}
@@ -1298,7 +1300,8 @@ internal static class FlowchartRenderer
 	}
 
 	/// <param name="cornerRadius">The radius a square outline of the node gets, or <c>null</c>.</param>
-	private static void WriteShapeElement(SvgWriter svg, ShapeElement element, FlowchartStyle style, double? cornerRadius = null)
+	/// <param name="stateRadius">The <see cref="StateCorners.State"/> of a state's node, or <c>null</c>.</param>
+	private static void WriteShapeElement(SvgWriter svg, ShapeElement element, FlowchartStyle style, double? cornerRadius = null, double? stateRadius = null)
 	{
 		// A look that rounds the outline keeps it a rect.
 		if (element.Roughjs is { } paint && !(cornerRadius is not null && element.Kind == ShapeElementKind.Rect && IsOutline(element.Class)))
@@ -1331,7 +1334,12 @@ internal static class FlowchartRenderer
 				svg.WriteAttribute(SvgName.Y, element.Y);
 				svg.WriteAttribute(SvgName.Width, element.Width);
 				svg.WriteAttribute(SvgName.Height, element.Height);
-				if (element.Rx != 0)
+				if (stateRadius is { } state && (HasClass(element.Class, "basic") || HasClass(element.Class, "title-state")))
+				{
+					svg.WriteAttribute("rx", state);
+					svg.WriteAttribute("ry", state);
+				}
+				else if (element.Rx != 0)
 				{
 					svg.WriteAttribute("rx", element.Rx);
 					svg.WriteAttribute("ry", element.Ry);
@@ -1421,7 +1429,7 @@ internal static class FlowchartRenderer
 
 		foreach (var child in element.Children ?? [])
 		{
-			WriteShapeElement(svg, child, style);
+			WriteShapeElement(svg, child, style, stateRadius: stateRadius);
 		}
 
 		svg.EndElement();
@@ -1432,7 +1440,12 @@ internal static class FlowchartRenderer
 	/// as a browser sets an HTML label's lines.
 	/// </summary>
 	/// <param name="fontSize">The size of the text, or null for the style's.</param>
-	private static void WriteText(SvgWriter svg, FlowchartLabelBox label, FlowchartStyle style, string cls, double? fontSize = null)
+	/// <param name="atShapeOrigin">
+	/// Whether the label's group is placed by a shape's label translate, which takes off an SVG label's
+	/// <see cref="FlowchartLabelBox.X"/> and <see cref="FlowchartLabelBox.Y"/>. The group's origin is then the text's, so a
+	/// centred SVG label's lines are centred on x 0 and line i's baseline is at <c>createTspan</c>'s (1.1i + 1)em.
+	/// </param>
+	private static void WriteText(SvgWriter svg, FlowchartLabelBox label, FlowchartStyle style, string cls, double? fontSize = null, bool atShapeOrigin = false)
 	{
 		if (!label.HasText)
 		{
@@ -1453,18 +1466,28 @@ internal static class FlowchartRenderer
 
 		// A classDef's ".class>*" rule strokes the label's group, which mermaid.js's HTML label ignores and SVG text would inherit.
 		svg.WriteAttribute(SvgName.Stroke, "none");
-		var baseline = label.AtTextOrigin && !label.Html ? size : (label.LineHeight / 2) + (size * 0.35);
+		var svgText = !label.Html && ((atShapeOrigin && !label.AlignStart) || label.AtTextOrigin);
+		var left = atShapeOrigin ? label.X : 0;
+		var baseline = svgText ? size : (label.LineHeight / 2) + (size * 0.35);
 		for (var i = 0; i < label.Lines.Count; i++)
 		{
 			var line = label.Lines[i];
+			var placed = false;
 			for (var j = 0; j < line.Count; j++)
 			{
+				// An empty run, such as an icon's place, has no character to carry the line's position.
 				var run = line[j];
-				svg.StartElement(SvgName.Tspan);
-				if (j == 0)
+				if (run.Text.Length == 0)
 				{
-					svg.WriteAttribute(SvgName.X, label.AlignStart ? 0 : label.Width / 2);
+					continue;
+				}
+
+				svg.StartElement(SvgName.Tspan);
+				if (!placed)
+				{
+					svg.WriteAttribute(SvgName.X, left + (label.AlignStart ? 0 : (label.Width / 2) + (label.LineShifts?[i] ?? 0)));
 					svg.WriteAttribute(SvgName.Y, (i * label.LineHeight) + baseline);
+					placed = true;
 				}
 
 				if (run.Bold || label.RunsSetStyle)

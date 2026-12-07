@@ -2,7 +2,7 @@ namespace SplashTheMusical.Layout.Rough;
 
 /// <summary>
 /// roughjs 4.6.6's <c>RoughGenerator</c> for lines, rectangles, ellipses, circles, linear paths, polygons, arcs,
-/// curves and SVG paths, with solid fills. A drawable's outline is computed first and drawn last, after its fill, as
+/// curves and SVG paths, with their fills. A drawable's outline is computed first and drawn last, after its fill, as
 /// roughjs orders them. The caller gives each call its own <see cref="RoughOptions"/>, which stand for the generator's
 /// merge of its defaults and the call's options.
 /// </summary>
@@ -19,7 +19,8 @@ internal static class RoughGenerator
 		var outline = RoughRenderer.Rectangle(x, y, width, height, o);
 		if (Filled(o))
 		{
-			paths.Add(RoughRenderer.SolidFillPolygon([[new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)]], Solid(o)));
+			RoughPoint[] points = [new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)];
+			paths.Add(Solid(o) ? RoughRenderer.SolidFillPolygon([points], o) : RoughRenderer.PatternFillPolygons([points], o));
 		}
 
 		return Outlined("rectangle", paths, outline, o);
@@ -29,10 +30,12 @@ internal static class RoughGenerator
 	{
 		var paths = new List<RoughOpSet>(2);
 		var ellipseParams = RoughRenderer.GenerateEllipseParams(width, height, o);
-		var outline = RoughRenderer.EllipseWithParams(x, y, o, ellipseParams);
+		var outline = RoughRenderer.EllipseWithParams(x, y, o, ellipseParams, out var estimatedPoints);
 		if (Filled(o))
 		{
-			paths.Add(RoughRenderer.EllipseWithParams(x, y, Solid(o), ellipseParams) with { Type = RoughOpSetType.FillPath });
+			paths.Add(Solid(o)
+				? RoughRenderer.EllipseWithParams(x, y, o, ellipseParams) with { Type = RoughOpSetType.FillPath }
+				: RoughRenderer.PatternFillPolygons([estimatedPoints], o));
 		}
 
 		return Outlined("ellipse", paths, outline, o);
@@ -50,7 +53,7 @@ internal static class RoughGenerator
 		var outline = RoughRenderer.LinearPath(points, true, o);
 		if (Filled(o))
 		{
-			paths.Add(RoughRenderer.SolidFillPolygon([points], Solid(o)));
+			paths.Add(Solid(o) ? RoughRenderer.SolidFillPolygon([points], o) : RoughRenderer.PatternFillPolygons([points], o));
 		}
 
 		return Outlined("polygon", paths, outline, o);
@@ -63,8 +66,15 @@ internal static class RoughGenerator
 		var outline = RoughRenderer.Arc(x, y, width, height, start, stop, closed, true, o);
 		if (closed && Filled(o))
 		{
-			var fillOptions = Solid(o) with { DisableMultiStroke = true };
-			paths.Add(RoughRenderer.Arc(x, y, width, height, start, stop, true, false, fillOptions) with { Type = RoughOpSetType.FillPath });
+			if (Solid(o))
+			{
+				var fillOptions = o with { DisableMultiStroke = true };
+				paths.Add(RoughRenderer.Arc(x, y, width, height, start, stop, true, false, fillOptions) with { Type = RoughOpSetType.FillPath });
+			}
+			else
+			{
+				paths.Add(RoughRenderer.PatternFillArc(x, y, width, height, start, stop, o));
+			}
 		}
 
 		return Outlined("arc", paths, outline, o);
@@ -73,14 +83,22 @@ internal static class RoughGenerator
 	public static RoughDrawable Curve(IReadOnlyList<RoughPoint> points, RoughOptions o) =>
 		points.Count == 0 ? Curve(Array.Empty<IReadOnlyList<RoughPoint>>(), o) : Curve([points], o);
 
-	/// <summary><c>curve</c> of several lists of points, as one path.</summary>
+	/// <summary>
+	/// <c>curve</c> of several lists of points, as one path. Only its solid fill is ported, because its pattern fills
+	/// fill the points of points-on-curve's <c>pointsOnBezierCurves</c>.
+	/// </summary>
 	public static RoughDrawable Curve(IReadOnlyList<IReadOnlyList<RoughPoint>> pointsList, RoughOptions o)
 	{
 		var paths = new List<RoughOpSet>(2);
 		var outline = RoughRenderer.Curve(pointsList, o);
 		if (Filled(o) && o.Fill != None)
 		{
-			var fillShape = RoughRenderer.Curve(pointsList, Solid(o) with
+			if (!Solid(o))
+			{
+				throw new NotSupportedException($"roughjs's '{o.FillStyle}' fill of a curve fills points-on-curve's points, which are not ported.");
+			}
+
+			var fillShape = RoughRenderer.Curve(pointsList, o with
 			{
 				DisableMultiStroke = true,
 				Roughness = o.Roughness != 0 ? o.Roughness + o.FillShapeRoughnessGain : 0,
@@ -114,10 +132,13 @@ internal static class RoughGenerator
 		var shape = RoughRenderer.SvgPath(normalized, o);
 		if (hasFill)
 		{
-			var solid = Solid(o);
-			if (sets.Count == 1)
+			if (!Solid(o))
 			{
-				var fillShape = RoughRenderer.SvgPath(normalized, solid with
+				paths.Add(RoughRenderer.PatternFillPolygons([.. sets], o));
+			}
+			else if (sets.Count == 1)
+			{
+				var fillShape = RoughRenderer.SvgPath(normalized, o with
 				{
 					DisableMultiStroke = true,
 					Roughness = o.Roughness != 0 && !double.IsNaN(o.Roughness) ? o.Roughness + o.FillShapeRoughnessGain : 0,
@@ -126,7 +147,7 @@ internal static class RoughGenerator
 			}
 			else
 			{
-				paths.Add(RoughRenderer.SolidFillPolygon([.. sets], solid));
+				paths.Add(RoughRenderer.SolidFillPolygon([.. sets], o));
 			}
 		}
 
@@ -189,9 +210,7 @@ internal static class RoughGenerator
 	/// <summary>Whether roughjs's <c>o.fill</c> is truthy.</summary>
 	private static bool Filled(RoughOptions o) => !string.IsNullOrEmpty(o.Fill);
 
-	/// <summary>The options of a fill, which roughjs draws only in its solid style here.</summary>
-	private static RoughOptions Solid(RoughOptions o) =>
-		o.FillStyle == "solid" ? o : throw new NotSupportedException($"roughjs's fill style '{o.FillStyle}' is not ported.");
+	private static bool Solid(RoughOptions o) => o.FillStyle == "solid";
 
 	/// <summary><c>_mergedShape</c>: the ops without each move but the first.</summary>
 	private static List<RoughOp> MergedShape(List<RoughOp> input)
