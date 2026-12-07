@@ -1,0 +1,63 @@
+namespace SplashTheMusical.Layout.Rough;
+
+internal readonly record struct RoughPoint(double X, double Y);
+
+/// <summary>roughjs's <c>OpType</c>.</summary>
+internal enum RoughOpKind
+{
+	Move,
+	BCurveTo,
+	LineTo,
+}
+
+/// <summary>
+/// roughjs's <c>Op</c>. A <c>move</c> or a <c>lineTo</c> has the data <c>[x, y]</c>, and a <c>bcurveTo</c> the data
+/// <c>[x1, y1, x2, y2, x, y]</c>, its two control points and its end.
+/// </summary>
+internal readonly record struct RoughOp(RoughOpKind Kind, double X1, double Y1, double X2, double Y2, double X, double Y)
+{
+	public static RoughOp Move(double x, double y) => new(RoughOpKind.Move, 0, 0, 0, 0, x, y);
+
+	public static RoughOp LineTo(double x, double y) => new(RoughOpKind.LineTo, 0, 0, 0, 0, x, y);
+
+	public static RoughOp BCurveTo(double x1, double y1, double x2, double y2, double x, double y) => new(RoughOpKind.BCurveTo, x1, y1, x2, y2, x, y);
+
+	/// <summary>The length of roughjs's <c>data</c> array.</summary>
+	public int Count => Kind == RoughOpKind.BCurveTo ? 6 : 2;
+
+	/// <summary>The value at an index of roughjs's <c>data</c> array.</summary>
+	public double this[int index] => Kind == RoughOpKind.BCurveTo
+		? index switch
+		{
+			0 => X1,
+			1 => Y1,
+			2 => X2,
+			3 => Y2,
+			4 => X,
+			5 => Y,
+			_ => throw new ArgumentOutOfRangeException(nameof(index)),
+		}
+		: index switch
+		{
+			0 => X,
+			1 => Y,
+			_ => throw new ArgumentOutOfRangeException(nameof(index)),
+		};
+}
+
+/// <summary>roughjs's <c>OpSetType</c>.</summary>
+internal enum RoughOpSetType
+{
+	Path,
+	FillPath,
+	FillSketch,
+}
+
+/// <summary>roughjs's <c>OpSet</c>: the ops of one path.</summary>
+internal sealed record RoughOpSet(RoughOpSetType Type, List<RoughOp> Ops);
+
+/// <summary>What <c>generateEllipseParams</c> gives: the angle between the ellipse's points and its radii with their random offsets.</summary>
+internal readonly record struct RoughEllipseParams(double Increment, double Rx, double Ry);
+
+/// <summary>roughjs's <c>Drawable</c>: the generator's shape name, its op sets in drawing order, and the options it drew with.</summary>
+internal sealed record RoughDrawable(string Shape, List<RoughOpSet> Sets, RoughOptions Options);
