@@ -10,7 +10,8 @@ plays, pauses and steps the stylesheet output, and the site's [animation guide](
 playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
 ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`, and
 so are the [attention actions](#attention-actions) `focus`, `callout`, `group` and `because` of
-ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`. Its
+ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, and the [failure actions](#failure-actions)
+`hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -218,6 +219,7 @@ animation:
 | `count` | Rolls a number below the target nodes or participants to a new value, through the values between. |
 | `fill` | Fills or drains a meter of slots below the target nodes or participants, one slot at a time. |
 | `clear` | Removes the targets' mark, badge, count and meter. |
+| `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover`, `ghost` | The [failure actions](#failure-actions): a node waits, fails, scales out or comes back, a link breaks or is restored, a failure spreads, attempts are retried, and a target fades as planned or missing. |
 | `focus` | Dims every element the focus does not light until the step ends. `close: true` also moves the view in, and `focus: all` lifts every focus. |
 | `callout` | Puts a short text clear of the diagram, with a leader line to a node, an edge or a message, until the step ends. |
 | `group` | Draws a labelled outline around nodes or participants the diagram does not group, until the step ends. |
@@ -261,9 +263,12 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `group` | One track of all the nodes, a list target: `group` of the label and its `as` at the step's begin, and `none` at the next step's begin |
 | `because` | One track of the route `cause -> effect` with the ends' ids: `because` of the reason and its `as` at the step's begin, and `none` at the next step's begin |
 
+The failure actions expand as [failure actions](#failure-actions) says.
+
 A step's tracks follow its actions in source order, and each action's tracks follow its targets. The `opacity`,
-`scale`, `dash`, `role`, `badge`, `count`, `meter`, `focus` and `callout` of one target are one track, at the place of its first action, and
-a state track whose first step begins after 0 starts with `none` at 0. A `show` of a visible target, a
+`scale`, `dash`, `role`, `badge`, `count`, `meter`, `focus`, `callout`, `cut`, `ghost` and `replicas` of one target are
+one track, at the place of its first action, with its keys in time order, and a state track whose first step begins
+after 0 starts with `none` at 0. A `show` of a visible target, a
 `hide` of a hidden one and a second `flow` add nothing. A `highlight` of the target of the next step's `highlight` is
 held through both, and a `highlight` of an edge the step also travels adds nothing. Each step ends with a mark with its
 label and the ends of its first `travel`, at the sum of the durations of the steps up to it: a route's first and last
@@ -329,6 +334,66 @@ or white until it has a contrast of 3 to 1 with the theme's `background`, and it
 `AnimationStateTests` holds the contrast in every look of `Mermaid.CoreLooks` and `ColorSchemeLook.BuiltIn`, and in each
 of mermaid's themes.
 
+### Failure actions
+
+A request-flow diagram can tell what goes wrong and how the system copes:
+
+```yaml
+animation:
+  steps:
+    - label: API 1 stops answering
+      hang: API 1
+    - label: The balancer gives up on it
+      fail: { API 1: timeout }
+    - label: The disk fills
+      cascade: { route: DB -> API 2 -> Balancer, reason: disk full }
+    - label: The client retries
+      retry: { route: Client -> Balancer, times: 3, backoff: true, succeeds: true }
+    - label: Traffic moves to API 3
+      scale: { API 3: 2 }
+      ghost: [Cache]
+    - label: Everything recovers
+      recover: [API 1, API 2, DB, Balancer]
+      ghost: { Cache: clear }
+```
+
+| Action | Form | What the viewer sees |
+|---|---|---|
+| `hang` | Nodes or participants, as `show` takes targets | The node takes `warn`'s ring, and a count below it rolls the wait in milliseconds through three quarters of the step |
+| `fail` | Nodes or participants, or a map of them to reasons, such as `{ API: timeout }` | The node takes `fail`'s ring and cross, and the reason as a `fail` badge, or `timeout` after a `hang`. The `hang`'s wait clears. Its links in are cut, or its links out when nothing leads into it |
+| `cut`, `restore` | Edges or messages | The link fades to 0.35 with a cross in a disc at its middle, and comes back |
+| `cascade` | A route, `{ route, reason }`, or a list of them | The route's first node fails with the reason as its badge. Then a dot runs each hop in turn, along the link or against it, and the link and the node it reaches take `fail` as it arrives |
+| `retry` | A route, `{ route, times, backoff, succeeds }`, or a list of them. `times` is 1 to 10 and 3 by default | Numbered attempts: a badge `1/3`, `2/3` on the route's first node and a dot along the route each. Each lost attempt turns the route's links `fail` until the next one starts. With `backoff` each wait is twice the one before. The last attempt arrives `ok` with `succeeds`, and `fail` without it. The badge and the links' colours return to what they were at the step's end |
+| `scale` | A map of nodes to a number of replicas from 1 to 99, such as `{ API: 3 }` | Up to 3 copies of the node's box stack out behind it, up and right, one by one, with a `×3` tag on its bottom left corner. `1` folds them back |
+| `recover` | Nodes or participants | The node's mark and badge clear, the wait of its `hang`, the links its `fail` cut and the links a `cascade` marked on its way to it come back, and a flowchart node pulses back to its size by the middle of the step |
+| `ghost` | Targets, or a map of them to `true` or `clear` | The node fades to 0.4 with a dashed outline, or the link fades with gaps over it, until `clear` |
+
+`recover` undoes exactly what `hang`, `fail` and `cascade` did to its nodes, so recovering every node a failure reached
+leaves the frame at the step's end equal to the frame before the failure. `AnimationFailureTests` holds that. A
+`cascade` is undone link by link: each node's `recover` clears the hop that reached it, and the cause's clears its own
+mark and badge. A `cut` of its own stays until its `restore`.
+
+They expand to tracks per element, each named by its source id or `A-->B`:
+
+| Action | Tracks |
+|---|---|
+| `hang` | `role` of `warn` at the step's begin, and `count` from `{ value: 0, unit: ms, as: warn }` at the begin to the waited milliseconds at three quarters of the step, `linear` |
+| `fail` | `role` of `fail` and `badge` of the reason at the step's begin, `count` of `none` after a `hang`, and a `cut` of each link |
+| `cut` | `opacity` from the link's last value at the step's begin to 0.35 at its middle, `ease-out`, and `cut` of `true` at the begin |
+| `restore` | `opacity` back to 1, or to 0.4 on a ghost, and `cut` of `none` |
+| `cascade` | The cause's `role` and `badge`, then per hop, each an equal share of the step with a last share left for the still: a `travel` with a dot, and `role` of `fail` on the hop's links and its last node at the hop's end |
+| `retry` | Per attempt a `badge` of `k/n` and a `travel` per hop. After it, `role` of `fail` on the links, or the last one's result, and `none` when the next attempt starts. Attempts take a unit each, waits a unit or a doubling one, and one more unit holds the result |
+| `scale` | `replicas` from the last number at the step's begin to the new one at its middle, `ease-out` |
+| `recover` | `none` on the node's `role` and `badge`, the `hang`'s `count` and the `cascade`'s link roles, a `restore` of its `fail`'s cuts, and `scale` from 1 at the begin to 1.12 at a quarter of the step and back to 1 at its middle on a flowchart node the step does not highlight |
+| `ghost` | `opacity` to 0.4, or back with `clear`, as `cut` does, and `ghost` of `true` or `none` |
+
+`cut`, `ghost` and `replicas` are state properties as `role` is: `AnimationStates` lowers each to overlays, `API~cut-0`,
+`API~ghost-0`, `API~replica-1` to `API~replica-3` and `API~replicas-0` for each number's tag, and the opacity tracks
+that step them. Between two numbers of replicas the stack grows or shrinks one replica at a time, as a meter fills.
+`StateDrawing.WriteBehind` writes a flowchart root's replicas in a `g.stm-replicas` before its nodes, and the replicas
+take the theme's `mainBkg` and `nodeBorder`. `scale` applies to flowchart nodes only, because a sequence diagram's
+participants have no layer behind them.
+
 ### Attention actions
 
 A step points the viewer at what matters:
@@ -393,9 +458,10 @@ name. Otherwise it is the default label of its first action:
 |---|---|
 | `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
-| `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus` | The first target's label, as `travel` gives it for an edge or a message |
+| `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
+| `cascade`, `retry` | "from → to" with the labels of the route's first and last nodes |
 | `hide`, `flow`, `clear`, `focus: all` | "Step n" |
 
 The first target is the first one of the first action that names an element the action applies to.
@@ -443,13 +509,16 @@ animation:
 | `callout` | A text, `{ text, as }` or `none` | `opacity` of each callout's overlay | `Opacity` on each callout's layer |
 | `group` | A label, `{ label, as }` or `none`, on a target of the nodes it outlines | `opacity` of each group's overlay | `Opacity` on each group's layer |
 | `because` | A text, `{ text, as }` or `none`, on a target `cause -> effect` | `opacity` of each reason's overlay | `Opacity` on each reason's layer |
+| `cut` | `true`, or `false` or `none` | `opacity` of the cut's overlay on an edge or a message | `Opacity` on its layer |
+| `ghost` | `true`, or `false` or `none` | `opacity` of the ghost's overlay | `Opacity` on its layer |
+| `replicas` | A whole number from 1 to 99, or `none` for 1, on a flowchart node | `opacity` of each replica's and each tag's overlay | `Opacity` on their layers |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
 
 A track's `target` is one target or a list of them, such as `[Billing, Ledger]`, which names the elements of each.
 A `because` track's target is two nodes or participants, `Cron -> Orders DB`, which no link has to join.
 
-`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group` and `because` hold each key's value from just after its time until the next key, and before the
+`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group`, `because`, `cut`, `ghost` and `replicas` hold each key's value from just after its time until the next key, and before the
 first key the first key's value. Between two counts a count rolls through the values between, and between two meters of
 the same slots a meter fills or drains, as [state actions](#state-actions) says. A text cannot be interpolated, so
 `AnimationStates` lowers each state track before a render: every state an element takes is an overlay the renderer
@@ -971,6 +1040,11 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | What `pulse` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
 | How `mark` colours a node | A ring around its box and a glyph, not its fill and outline | A ring and a glyph are an overlay both players draw alike, and a node's own paint would have to keep its label readable on every role's tint | Change `StateDrawing` and its tests |
 | What `clear` removes | The mark, the badge, the count and the meter, and the count's next roll starts from 0 | One word to reset a node is easier to write than one per state | Change the `clear` expansion and its tests |
+| How `hang` shows the wait | `warn`'s ring and a count of milliseconds rolling through three quarters of the step | A count is a state both players already draw, and ending it before the step's end puts the wait in the step's still | Change the `hang` expansion and its tests |
+| How a lost `retry` attempt shows | Its dot runs the whole route and the links turn `fail` until the next attempt | A travel has no end short of its path, and stopping a dot partway would add a member to the manifest every player must read | Add a travel's end to the model, the manifest and the players, and change the `retry` expansion |
+| What `recover` of one node in a `cascade` clears | The hop that reached that node, besides the node's own states | Each node is recovered in its own words, and recovering every node of the cascade undoes it all | Change `Recover` in the basic expansion and its tests |
+| Whether `recover` pulses a participant | No, only a flowchart node | A participant's `scale` grows its layer about one centre in `FrameAt` and each box about its own in CSS, so the two outputs would differ | Scale each participant box about its own centre in `FrameAt`, and drop the node check in `Recover` |
+| How many replicas `scale` stacks | Up to 3 behind the node, with the number on its tag | More copies leave the diagram's margin and add little | Change `AnimationStates.MaxStacked` and `StateDrawing.Margin` |
 | How long a `focus`, `callout`, `group` or `because` lasts | Until the next step begins, and `focus: all` lifts a focus a track holds longer | Mermaider's README gives each "for the rest of its step", and a still at each step's end shows them | Change the attention expansions and their tests |
 | What a focus lights besides its elements | The ends of the edges and messages it names, and the edges and messages between two of its elements | `focus: [API, DB]` reads as the two and their link, and a focused link without its ends floats | Change `FocusLowering.Changes` and its tests |
 | How a focus dims | `opacity` of 0.25, multiplied into the element's own opacity, one track per element | Both players already draw `opacity`, and one track per element keeps the manifest's rule of one value per property | Change `FocusLowering` and its tests |

@@ -1,0 +1,25 @@
+---
+animation:
+  steps:
+    - label: API 1 stops answering
+      hang: API 1
+    - label: The balancer gives up on it
+      fail: { API 1: timeout }
+    - label: The disk under API 2 fills
+      cascade: { route: DB -> API 2 -> Balancer, reason: disk full }
+    - label: The client retries
+      retry: { route: Client -> Balancer, times: 3, backoff: true, succeeds: true }
+    - label: API 3 takes the traffic
+      scale: { API 3: 3 }
+      ghost: [Cache]
+    - label: Everything recovers
+      recover: [API 1, API 2, DB, Balancer]
+      ghost: { Cache: clear }
+---
+flowchart LR
+  Client --> Balancer
+  Balancer --> A1[API 1]
+  Balancer --> A2[API 2]
+  Balancer --> A3[API 3]
+  A2 --> DB
+  A3 --> Cache

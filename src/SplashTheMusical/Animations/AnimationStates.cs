@@ -31,6 +31,18 @@ internal enum StateOverlayKind
 
 	/// <summary>A <c>because</c>'s curved line from its first member to its second, with its reason.</summary>
 	Because,
+
+	/// <summary>A <c>cut</c>: a break with a cross at the middle of the edge or message.</summary>
+	Cut,
+
+	/// <summary>A <c>ghost</c>: a dashed outline around a node or participant, or the gaps of a dashed line over a link.</summary>
+	Ghost,
+
+	/// <summary>One copy of a node's box, stacked behind it while the node runs as more <c>replicas</c> than its place.</summary>
+	Replica,
+
+	/// <summary>The ×n tag of one number of <c>replicas</c>, at the node's bottom left corner.</summary>
+	Replicas,
 }
 
 /// <summary>
@@ -60,7 +72,7 @@ internal sealed class StateOverlay(string id, AnimationElement owner, StateOverl
 	/// <summary>The slots of a meter or a slot's meter.</summary>
 	public int Slots { get; init; }
 
-	/// <summary>A slot's place in its meter, from 1.</summary>
+	/// <summary>A slot's place in its meter, or a replica's in its stack, from 1.</summary>
 	public int Slot { get; init; }
 
 	/// <summary>Whether it shows at 0 and before.</summary>
@@ -74,11 +86,12 @@ internal sealed class StateOverlay(string id, AnimationElement owner, StateOverl
 }
 
 /// <summary>
-/// The tracks of <c>role</c>, <c>badge</c>, <c>count</c> and <c>meter</c> lowered to what both players draw: a
-/// <see cref="StateOverlay"/> per state an element shows, drawn by the renderer after the element, and an
-/// <c>opacity</c> track that steps it in and out. A state holds from just after its key's time, so the frame at a
-/// step's end shows the step's states. Between two counts a count rolls through the values between in up to
-/// <see cref="MaxRolls"/> steps, and between two meters of the same slots a meter fills or drains one slot a step,
+/// The tracks of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>cut</c>, <c>ghost</c> and <c>replicas</c>
+/// lowered to what both players draw: a <see cref="StateOverlay"/> per state an element shows, drawn by the renderer
+/// after the element, or before it for a replica, and an <c>opacity</c> track that steps it in and out. A state holds
+/// from just after its key's time, so the frame at a step's end shows the step's states. Between two counts a count
+/// rolls through the values between in up to <see cref="MaxRolls"/> steps, between two meters of the same slots a meter
+/// fills or drains one slot a step, and between two numbers of replicas the stack grows or shrinks one replica a step,
 /// each step an equal share of the span from the first key.
 /// </summary>
 internal sealed class AnimationStates
@@ -86,13 +99,20 @@ internal sealed class AnimationStates
 	/// <summary>The most values a count shows between two keys.</summary>
 	public const int MaxRolls = 10;
 
+	/// <summary>The most copies stacked behind a node, however many replicas its tag counts.</summary>
+	public const int MaxStacked = 3;
+
 	/// <summary>How long a state takes to show or hide: the opacity goes from one to the other in this time.</summary>
 	public static readonly TimeSpan Step = TimeSpan.FromMilliseconds(1);
 
 	// The shortest share of a span a roll takes, so each roll's key and the next are apart.
 	private static readonly TimeSpan ShortestRoll = TimeSpan.FromMilliseconds(4);
 
-	private static readonly AnimationProperty[] StateProperties = [AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter, AnimationProperty.Callout];
+	private static readonly AnimationProperty[] StateProperties =
+	[
+		AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter, AnimationProperty.Callout,
+		AnimationProperty.Cut, AnimationProperty.Ghost, AnimationProperty.Replicas,
+	];
 
 	private readonly Dictionary<string, List<StateOverlay>> _byOwner;
 	private readonly Dictionary<string, StateOverlay> _byId;
@@ -154,7 +174,8 @@ internal sealed class AnimationStates
 	}
 
 	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count
-		or AnimationProperty.Meter or AnimationProperty.Focus or AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because;
+		or AnimationProperty.Meter or AnimationProperty.Focus or AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because
+		or AnimationProperty.Cut or AnimationProperty.Ghost or AnimationProperty.Replicas;
 
 	/// <summary>
 	/// The lowering of <paramref name="animation"/>'s state tracks. A focus dims the elements of <paramref name="scope"/>
@@ -380,7 +401,10 @@ internal sealed class AnimationStates
 	/// </summary>
 	private static Timeline Line(AnimationTrack track)
 	{
-		var keys = track.Keyframes;
+		// A node without replicas runs as one.
+		IReadOnlyList<AnimationKeyframe> keys = track.Property == AnimationProperty.Replicas
+			? [.. track.Keyframes.Select(k => k.Value is AnimationNone ? k with { Value = new AnimationNumber(1) } : k)]
+			: track.Keyframes;
 		var changes = new List<(TimeSpan, AnimationValue)>();
 		for (var i = 0; i < keys.Count; i++)
 		{
@@ -388,6 +412,17 @@ internal sealed class AnimationStates
 			var next = i + 1 < keys.Count ? keys[i + 1] : (AnimationKeyframe?)null;
 			switch (key.Value, next?.Value)
 			{
+				case (AnimationNumber from, AnimationNumber to):
+					var stackSpan = next!.Value.At - key.At;
+					var stacked = Rolls(Math.Abs(to.Value - from.Value), stackSpan);
+					changes.Add((key.At, from));
+					for (var j = 1; j < stacked; j++)
+					{
+						var progress = LayeredDocument.Ease(next.Value.Ease, j / (double)stacked);
+						changes.Add((key.At + TimeSpan.FromTicks(stackSpan.Ticks * j / stacked), new AnimationNumber(Math.Round(from.Value + ((to.Value - from.Value) * progress), MidpointRounding.AwayFromZero))));
+					}
+
+					break;
 				case (AnimationCount from, AnimationCount to):
 					var decimals = Math.Max(Decimals(from.Value), Decimals(to.Value));
 					var span = next!.Value.At - key.At;
@@ -495,6 +530,25 @@ internal sealed class AnimationStates
 				foreach (var note in values.OfType<AnimationNote>().Distinct())
 				{
 					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v.Equals(note));
+				}
+
+				break;
+			case AnimationProperty.Cut or AnimationProperty.Ghost:
+				var cut = property == AnimationProperty.Cut;
+				Add(new StateOverlay(Name(cut ? "cut" : "ghost"), owner, cut ? StateOverlayKind.Cut : StateOverlayKind.Ghost), v => v is AnimationOn);
+				break;
+			case AnimationProperty.Replicas:
+				var numbers = values.OfType<AnimationNumber>().Select(n => (int)n.Value).ToList();
+				for (var copy = 1; copy <= Math.Min(numbers.Max() - 1, MaxStacked); copy++)
+				{
+					var place = copy;
+					Add(new StateOverlay(Name("replica"), owner, StateOverlayKind.Replica) { Slot = place }, v => v is AnimationNumber n && n.Value > place);
+				}
+
+				foreach (var number in numbers.Where(n => n > 1).Distinct())
+				{
+					var tag = number;
+					Add(new StateOverlay(Name("replicas"), owner, StateOverlayKind.Replicas) { Text = "×" + tag.ToString(CultureInfo.InvariantCulture) }, v => v is AnimationNumber n && (int)n.Value == tag);
 				}
 
 				break;

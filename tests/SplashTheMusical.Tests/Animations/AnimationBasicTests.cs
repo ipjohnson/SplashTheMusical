@@ -725,6 +725,136 @@ public class AnimationBasicTests
 		Verify(() => animation.Steps.Count >= 1);
 	}
 
+	[Test]
+	public void HangFailAndRecoverExpandToAWaitAFailureWithItsCutsAndAPulse()
+	{
+		var animation = Animate("steps:\n  - hang: Check\n  - fail: Check\n  - recover: Check", Flowchart);
+
+		Steps(animation, "0-1 Check", "1-2 Check", "2-3 Check");
+		Tracks(
+			animation,
+			"B role 0s=warn, 1s=fail, 2s=none",
+			"B Count 0s=0ms:warn, 0.75s=750ms:warn, 1s=none",
+			"B Badge 0s=none, 1s=timeout:fail, 2s=none",
+			"e1 opacity 1s=1, 1.5s=0.35/ease-out, 2s=0.35, 2.5s=1/ease-out",
+			"e1 Cut 0s=none, 1s=on, 2s=none",
+			"B scale 2s=1, 2.25s=1.12/ease-out, 2.5s=1/ease-in-out");
+		Verify(() => animation.Problems.Count == 0);
+	}
+
+	[Test]
+	public void AFailGivesItsReasonAndCutsWhatLeavesANodeNothingEnters()
+	{
+		var animation = Animate("steps:\n  - fail: { Start: no power, Done: }", Flowchart);
+
+		Tracks(
+			animation,
+			"A role 0s=fail",
+			"A Badge 0s=no power:fail",
+			"e1 opacity 0s=1, 0.5s=0.35/ease-out",
+			"e1 Cut 0s=on",
+			"e2 opacity 0s=1, 0.5s=0.35/ease-out",
+			"e2 Cut 0s=on",
+			"D role 0s=fail",
+			"e3 opacity 0s=1, 0.5s=0.35/ease-out",
+			"e3 Cut 0s=on",
+			"C-->D opacity 0s=1, 0.5s=0.35/ease-out",
+			"C-->D Cut 0s=on");
+	}
+
+	[Test]
+	public void ACascadeFailsItsCauseThenEachHopAndNodeAsItArrives()
+	{
+		var animation = Animate("steps:\n  - cascade: { route: Done -> Check -> Start, reason: disk full }\n  - recover: [Done, Check, Start]", Flowchart);
+
+		Steps(animation, "0-1 Done → Start", "1-2 Done");
+		Tracks(
+			animation,
+			"D role 0s=fail, 1s=none",
+			"D Badge 0s=disk full:fail, 1s=none",
+			"D-->B travel 0s+0.3333333s dot until 0.3333333s reverse",
+			"e3 role 0.3333333s=fail, 1s=none",
+			"B role 0.3333333s=fail, 1s=none",
+			"B-->A travel 0.3333333s+0.3333333s dot until 0.6666666s reverse",
+			"e1 role 0.6666666s=fail, 1s=none",
+			"A role 0.6666666s=fail, 1s=none",
+			"D scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1/ease-in-out",
+			"B scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1/ease-in-out",
+			"A scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1/ease-in-out");
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+	}
+
+	[Test]
+	public void ARetryNumbersItsAttemptsLosesEachButTheLastAndDoublesItsWaitWithBackoff()
+	{
+		var animation = Animate("steps:\n  - mark: { e1: info }\n  - retry: { route: Start -> Check, times: 3, backoff: true, succeeds: true }", Flowchart);
+
+		Steps(animation, "0-1 Start → Check", "1-2 Start → Check");
+		Tracks(
+			animation,
+			"e1 role 0s=info, 1.1428571s=fail, 1.2857142s=none, 1.4285714s=fail, 1.7142857s=none, 1.8571428s=ok, 2s=info",
+			"A Badge 0s=none, 1s=1/3:warn, 1.2857142s=2/3:warn, 1.7142857s=3/3:warn, 1.8571428s=3/3:ok, 2s=none",
+			"e1 travel 1s+0.1428571s dot until 1.1428571s",
+			"e1 travel 1.2857142s+0.1428572s dot until 1.4285714s",
+			"e1 travel 1.7142857s+0.1428571s dot until 1.8571428s");
+		var lost = Animate("steps:\n  - retry: Start -> Check", Flowchart);
+		Verify(() => Lines(lost)[0] == "A Badge 0s=1/3:warn, 0.3333333s=2/3:warn, 0.6666666s=3/3:warn, 0.8333333s=3/3:fail, 1s=none");
+		Verify(() => Lines(lost)[1] == "e1 role 0.1666666s=fail, 0.3333333s=none, 0.5s=fail, 0.6666666s=none, 0.8333333s=fail, 1s=none");
+	}
+
+	[Test]
+	public void ScaleGhostCutAndRestoreHoldUntilTheyAreUndone()
+	{
+		var animation = Animate("steps:\n  - scale: { Check: 3 }\n    ghost: [C]\n    cut: Start -> Check\n  - scale: { Check: 1 }\n    ghost: { C: clear }\n    restore: e1", Flowchart);
+
+		Steps(animation, "0-1 Check", "1-2 Check");
+		Tracks(
+			animation,
+			"B Replicas 0s=1, 0.5s=3/ease-out, 1s=3, 1.5s=1/ease-out",
+			"C opacity 0s=1, 0.5s=0.4/ease-out, 1s=0.4, 1.5s=1/ease-out",
+			"C Ghost 0s=on, 1s=none",
+			"e1 opacity 0s=1, 0.5s=0.35/ease-out, 1s=0.35, 1.5s=1/ease-out",
+			"e1 Cut 0s=on, 1s=none");
+	}
+
+	[Test]
+	public void FailureActionsExpandToTracksThatReadBackTheSame()
+	{
+		var source = Source(
+			"steps:\n  - hang: Check\n  - fail: { Check: timeout }\n  - cascade: Done -> Check\n  - retry: { route: Start -> C, times: 2, backoff: true }\n  - scale: { C: 2 }\n    ghost: [D, e3]\n    cut: e2\n  - recover: [Check, Done]\n    restore: e2\n    ghost: { D: clear }",
+			Flowchart);
+		var expanded = Mermaid.Default.ExpandAnimation(source);
+		var parsed = Mermaid.Default.Parse(source).Animation!;
+		var reread = Mermaid.Default.Parse(expanded).Animation!;
+
+		Verify(() => parsed.Problems.Count == 0 && reread.Problems.Count == 0, $"{string.Join('\n', parsed.Problems.Concat(reread.Problems))}");
+		Verify(() => Lines(reread).SequenceEqual(Lines(parsed)), $"{expanded}");
+		Verify(() => Mermaid.Default.ExpandAnimation(expanded) == expanded);
+	}
+
+	[Test]
+	[Arguments("hang: e1", "hang does not apply to edge 'e1'")]
+	[Arguments("fail: { A: [x] }", "is not a reason")]
+	[Arguments("cut: A", "cut does not apply to node 'A'")]
+	[Arguments("restore: one", "restore does not apply to subgraph 'one'")]
+	[Arguments("scale: [A]", "write scale: and a map of nodes to replicas")]
+	[Arguments("scale: { A: 0 }", "'0' is not a number of replicas")]
+	[Arguments("scale: { e1: 2 }", "scale does not apply to edge 'e1'")]
+	[Arguments("ghost: { A: maybe }", "'maybe' is not a value of ghost")]
+	[Arguments("cascade: A", "'A' is not a route")]
+	[Arguments("cascade: { route: A -> B, why: x }", "'why' is not a key of cascade")]
+	[Arguments("retry: { route: A -> B, times: 11 }", "'11' is not a number of attempts")]
+	[Arguments("retry: { times: 2 }", "the retry has no route")]
+	[Arguments("retry: { route: A -> B, backoff: 2 }", "'2' is not true or false")]
+	[Arguments("recover: B -> A", "recover does not apply to edge 'e1'")]
+	public void AFailureActionWithAMistakeIsAProblemAndLeftOut(string action, string message)
+	{
+		var animation = Animate($"steps:\n  - {action}\n  - show: [A]", "flowchart LR\n  subgraph one\n    A e1@--> B\n  end");
+
+		Verify(() => animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)), $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Steps.Count >= 1);
+	}
+
 	internal static string Fixture(string name) =>
 		File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Animation", name));
 
@@ -839,6 +969,7 @@ public class AnimationBasicTests
 		AnimationBadge badge => badge.Text + (badge.Role is { } r ? ":" + r.ToString().ToLowerInvariant() : ""),
 		AnimationCount count => S(count.Value) + count.Unit + (count.Role is { } r ? ":" + r.ToString().ToLowerInvariant() : ""),
 		AnimationMeter meter => $"{meter.Value}/{meter.Slots}",
+		AnimationOn => "on",
 		_ => value.ToString(),
 	};
 

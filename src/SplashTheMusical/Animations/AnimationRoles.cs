@@ -37,9 +37,10 @@ internal sealed class AnimationRoles
 
 	private readonly RolePaint[] _roles;
 
-	private AnimationRoles(SchemeColor background, RolePaint[] roles, RolePaint neutral, string border)
+	private AnimationRoles(SchemeColor background, RolePaint[] roles, RolePaint neutral, string border, RolePaint node)
 	{
 		Background = background.Hex;
+		Node = node;
 		_roles = roles;
 		Neutral = neutral;
 		Border = border;
@@ -53,6 +54,9 @@ internal sealed class AnimationRoles
 
 	/// <summary>The outline of a neutral badge or count and of a meter's empty slots.</summary>
 	public string Border { get; }
+
+	/// <summary>A replica of a node: the theme's node fill in <see cref="RolePaint.Color"/> and its outline in <see cref="RolePaint.On"/>.</summary>
+	public RolePaint Node { get; }
 
 	public RolePaint this[AnimationRole role] => _roles[(int)role];
 
@@ -69,7 +73,9 @@ internal sealed class AnimationRoles
 		var line = Opaque(Variable(themeVariables, "lineColor"), text);
 		RolePaint[] roles = [.. new[] { colors.Ok, colors.Fail, colors.Warn, colors.Info }.Select(c => Paint(Opaque(c, text), background))];
 		var neutral = new RolePaint(background.Hex, SchemeColor.Readable(text, [background], TextContrast).Hex);
-		return new AnimationRoles(background, roles, neutral, SchemeColor.Readable(line, [background], GraphicContrast).Hex);
+		var fill = Opaque(Variable(themeVariables, "mainBkg") ?? Variable(themeVariables, "primaryColor"), background);
+		var outline = Opaque(Variable(themeVariables, "nodeBorder") ?? Variable(themeVariables, "primaryBorderColor"), line);
+		return new AnimationRoles(background, roles, neutral, SchemeColor.Readable(line, [background], GraphicContrast).Hex, new RolePaint(fill.Hex, outline.Hex));
 	}
 
 	/// <summary>The base colour of <c>warn</c>, which no look's class gives.</summary>

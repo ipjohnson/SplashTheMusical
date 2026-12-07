@@ -102,7 +102,42 @@ public class AnimationSvgsTests
 		("flowchart/attention", $"---\n{Attention}\n---\n{AttentionFlowchart}"),
 		("flowchart/attention-tracks", $"---\n{AttentionTracks}\n---\n{Flowchart}"),
 		("sequence/attention", $"---\n{SequenceAttention}\n---\n{Sequence}"),
+		("flowchart/failure", $"---\n{Failure}\n---\n{Flowchart}"),
+		("sequence/failure", $"---\n{SequenceFailure}\n---\n{Sequence}"),
 	];
+
+	private const string Failure = """
+		animation:
+		  steps:
+		    - label: Check stops answering
+		      hang: Check
+		    - label: It times out
+		      fail: Check
+		    - label: Done's disk fills
+		      cascade: { route: Done -> Check -> Start, reason: disk full }
+		    - label: Start retries
+		      retry: { route: Start -> C, times: 3, backoff: true, succeeds: true }
+		    - label: C scales out and its link drops
+		      scale: { C: 3 }
+		      cut: C -> Done
+		      ghost: [e3]
+		    - label: Everything recovers
+		      recover: [Check, Done, Start]
+		      restore: C -> Done
+		      ghost: { e3: clear }
+		      scale: { C: 1 }
+		""";
+
+	private const string SequenceFailure = """
+		animation:
+		  steps:
+		    - hang: S
+		    - fail: { S: timeout }
+		      ghost: [Hello]
+		    - retry: { route: Client -> S, times: 2, succeeds: true }
+		    - recover: S
+		      ghost: { Hello: clear }
+		""";
 
 	private const string AttentionFlowchart = """
 		flowchart LR
