@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Layout.Rough;
 
 namespace SplashTheMusical.Rendering.Shapes;
 
@@ -11,6 +12,25 @@ namespace SplashTheMusical.Rendering.Shapes;
 /// </summary>
 internal static class PathBounds
 {
+	/// <summary>The box of a roughjs drawable's op sets, as the paths roughjs writes for them draw.</summary>
+	public static ShapeBounds Measure(RoughDrawable drawable)
+	{
+		var bounds = ShapeBounds.None;
+		foreach (var set in drawable.Sets)
+		{
+			double x = 0, y = 0;
+			foreach (var op in set.Ops)
+			{
+				bounds = op.Kind == RoughOpKind.BCurveTo
+					? Cubic(bounds, x, y, op.X1, op.Y1, op.X2, op.Y2, op.X, op.Y)
+					: bounds.Add(op.X, op.Y);
+				(x, y) = (op.X, op.Y);
+			}
+		}
+
+		return bounds;
+	}
+
 	public static ShapeBounds Measure(string data)
 	{
 		var reader = new Reader(data);

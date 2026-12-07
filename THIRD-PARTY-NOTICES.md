@@ -192,9 +192,10 @@ is preserved.
 
 ## roughjs
 
-`src/SplashTheMusical/Rendering/Shapes/RoughEllipse.cs` ports the roughness-0 ellipse of
-[rough-stuff/rough](https://github.com/rough-stuff/rough) 4.6.6, the version mermaid 12.3.0 uses: `generateEllipseParams`,
-`_computeEllipsePoints` and `_curve` in `bin/renderer.js`.
+`src/SplashTheMusical.Layout/Rough` ports [rough-stuff/rough](https://github.com/rough-stuff/rough) 4.6.6, the version
+mermaid 12.3.0 uses: `Random` in `bin/math.js`, the options, op sets and stroke functions of `bin/renderer.js` with
+their private helpers, `solidFillPolygon`, and the line, rectangle, ellipse, circle, linear path, polygon, arc and curve
+methods of `RoughGenerator` in `bin/generator.js` with their solid fills.
 
 ```
 MIT License
