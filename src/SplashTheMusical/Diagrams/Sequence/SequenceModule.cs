@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Sequence;
 
@@ -66,5 +67,50 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 
 		var message = sequence.Messages[index];
 		return new(null, signal, SequenceRenderer.MessagePath(message));
+	}
+
+	/// <remarks>
+	/// A participant is its column, from its top box to its bottom box, anchored at its top box. A message is its line
+	/// and its text, anchored at the middle of its line.
+	/// </remarks>
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
+	{
+		var sequence = (SequenceLayout)layout;
+		if (element.Kind == AnimationElementKind.Participant)
+		{
+			foreach (var actor in sequence.Actors)
+			{
+				if (actor.Name != element.Id)
+				{
+					continue;
+				}
+
+				var top = Bounds(actor.Top.Shape);
+				var bottom = actor.Bottom is { } drawn ? Bounds(drawn.Shape) : (ShapeBounds?)null;
+				var column = bottom is { } foot ? top.Union(foot) : top.Add((top.MinX + top.MaxX) / 2, actor.LifelineEndY);
+				return new AttentionPlace(column, top, bottom);
+			}
+
+			return null;
+		}
+
+		var index = SequenceRenderer.MessageIndex(element.Id);
+		if (index < 0 || index >= sequence.Messages.Count)
+		{
+			return null;
+		}
+
+		var message = sequence.Messages[index];
+		var box = Bounds(message.Line);
+		foreach (var line in message.Text)
+		{
+			box = box.Union(Bounds(line.Box));
+		}
+
+		var y = message.SelfPath is null ? message.LineY : (message.Line.Y + message.Line.Bottom) / 2;
+		var x = message.SelfPath is null ? (message.X1 + message.X2) / 2 : message.Line.Right;
+		return new AttentionPlace(box, new ShapeBounds(x, y, x, y));
+
+		static ShapeBounds Bounds(SequenceRect rect) => new(rect.X, rect.Y, rect.Right, rect.Bottom);
 	}
 }

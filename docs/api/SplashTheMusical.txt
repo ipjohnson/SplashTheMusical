@@ -283,6 +283,11 @@ public enum AnimationElementKind : int
   Node = 0
   Overlay = 5
   Participant = 3
+public sealed record AnimationFocus : AnimationValue, IEquatable<AnimationFocus>
+  public AnimationFocus(bool Close)
+  public bool Close { get; init; }
+  public static AnimationFocus CloseIn { get; }
+  public static AnimationFocus On { get; }
 public sealed record AnimationHighlight : IEquatable<AnimationHighlight>
   public AnimationHighlight(double Width, double Opacity, TimeSpan Until)
   public TimeSpan Until { get; init; }
@@ -299,6 +304,10 @@ public sealed record AnimationMeter : AnimationValue, IEquatable<AnimationMeter>
   public int Value { get; init; }
 public sealed record AnimationNone : AnimationValue, IEquatable<AnimationNone>
   public static AnimationNone Instance { get; }
+public sealed record AnimationNote : AnimationValue, IEquatable<AnimationNote>
+  public AnimationNote(string Text, AnimationRole? Role)
+  public AnimationRole? Role { get; init; }
+  public string Text { get; init; }
 public sealed record AnimationNumber : AnimationValue, IEquatable<AnimationNumber>
   public AnimationNumber(double Value)
   public double Value { get; init; }
@@ -329,9 +338,13 @@ public enum AnimationProblemCode : int
   UnknownTarget = 1
 public enum AnimationProperty : int
   Badge = 9
+  Because = 15
+  Callout = 13
   Count = 10
   Dash = 6
   Fill = 3
+  Focus = 12
+  Group = 14
   Meter = 11
   Opacity = 0
   Role = 8

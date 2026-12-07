@@ -47,6 +47,38 @@
       "description": "In the order of the steps that give them, and within a step in the order of its actions and their targets.",
       "type": "array",
       "items": { "$ref": "#/$defs/track" }
+    },
+    "view": {
+      "description": "Present only when a close focus moves the view. A point p of the diagram is drawn at (x, y) + scale p in the viewBox, the base and every layer alike. The keys read as a track's keys, the first at 0 without an ease, and each number is interpolated on its own.",
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": { "type": "number", "minimum": 0 },
+              "v": {
+                "description": "x, y and scale.",
+                "type": "array",
+                "prefixItems": [
+                  { "type": "number" },
+                  { "type": "number" },
+                  { "type": "number", "exclusiveMinimum": 0 }
+                ],
+                "minItems": 3,
+                "items": false
+              },
+              "ease": { "$ref": "#/$defs/ease" }
+            },
+            "required": ["t", "v"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["keys"],
+      "additionalProperties": false
     }
   },
   "required": ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"],

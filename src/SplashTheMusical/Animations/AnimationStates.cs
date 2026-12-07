@@ -22,6 +22,15 @@ internal enum StateOverlayKind
 
 	/// <summary>One value of a <c>count</c>, below the node.</summary>
 	Count,
+
+	/// <summary>A <c>callout</c>'s text clear of the diagram, with a leader line to its element.</summary>
+	Callout,
+
+	/// <summary>A <c>group</c>'s outline around its members, with its label.</summary>
+	Group,
+
+	/// <summary>A <c>because</c>'s curved line from its first member to its second, with its reason.</summary>
+	Because,
 }
 
 /// <summary>
@@ -36,10 +45,16 @@ internal sealed class StateOverlay(string id, AnimationElement owner, StateOverl
 
 	public StateOverlayKind Kind { get; } = kind;
 
+	/// <summary>The elements a group outlines or a reason runs between, in their order. Its owner is the first.</summary>
+	public IReadOnlyList<AnimationElement> Members { get; init; } = [owner];
+
+	/// <summary>Whether the renderer draws it on its element, not beside the diagram as a callout, group or reason.</summary>
+	public bool OnElement => Kind is not (StateOverlayKind.Callout or StateOverlayKind.Group or StateOverlayKind.Because);
+
 	/// <summary>The role whose colours it takes, or <c>null</c> for the theme's.</summary>
 	public AnimationRole? Role { get; init; }
 
-	/// <summary>The text of a badge or a count.</summary>
+	/// <summary>The text of a badge, a count, a callout or a reason, or a group's label.</summary>
 	public string Text { get; init; } = "";
 
 	/// <summary>The slots of a meter or a slot's meter.</summary>
@@ -77,15 +92,16 @@ internal sealed class AnimationStates
 	// The shortest share of a span a roll takes, so each roll's key and the next are apart.
 	private static readonly TimeSpan ShortestRoll = TimeSpan.FromMilliseconds(4);
 
-	private static readonly AnimationProperty[] StateProperties = [AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter];
+	private static readonly AnimationProperty[] StateProperties = [AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter, AnimationProperty.Callout];
 
 	private readonly Dictionary<string, List<StateOverlay>> _byOwner;
 	private readonly Dictionary<string, StateOverlay> _byId;
 
-	private AnimationStates(DiagramAnimation lowered, List<StateOverlay> overlays)
+	private AnimationStates(DiagramAnimation lowered, List<StateOverlay> overlays, IReadOnlyList<FocusChange> focus)
 	{
 		Lowered = lowered;
 		Overlays = overlays;
+		Focus = focus;
 		_byOwner = new Dictionary<string, List<StateOverlay>>(StringComparer.Ordinal);
 		_byId = new Dictionary<string, StateOverlay>(StringComparer.Ordinal);
 		foreach (var overlay in overlays)
@@ -103,8 +119,23 @@ internal sealed class AnimationStates
 	/// <summary>The animation with the state tracks replaced by the overlays' opacity tracks, after the other tracks.</summary>
 	public DiagramAnimation Lowered { get; }
 
-	/// <summary>The overlays each state track gives, by owner in the order of the tracks, and by kind for each owner.</summary>
+	/// <summary>
+	/// The overlays each state track gives, by owner in the order of the tracks, and by kind for each owner, then those of
+	/// each <c>group</c> and <c>because</c> track in track order.
+	/// </summary>
 	public IReadOnlyList<StateOverlay> Overlays { get; }
+
+	/// <summary>
+	/// The elements the focus lights from just after each time, the first at 0, and whether the view moves in on them.
+	/// Empty when no track focuses.
+	/// </summary>
+	public IReadOnlyList<FocusChange> Focus { get; }
+
+	/// <summary>Whether a close focus moves the view.</summary>
+	public bool MovesView => Focus.Any(f => f.Close);
+
+	/// <summary>Whether an overlay is drawn on a node, a participant, an edge or a message, which grows the root by <see cref="StateDrawing.Margin"/>.</summary>
+	public bool HasElementOverlays => Overlays.Any(o => o.OnElement);
 
 	/// <summary>The overlays of the element with the id, in drawing order.</summary>
 	public IReadOnlyList<StateOverlay> Of(string ownerId) => _byOwner.TryGetValue(ownerId, out var list) ? list : [];
@@ -112,25 +143,58 @@ internal sealed class AnimationStates
 	/// <summary>The overlay with the id, or <c>null</c>.</summary>
 	public StateOverlay? Find(string id) => _byId.GetValueOrDefault(id);
 
-	/// <summary>Whether the animation has a track of <c>role</c>, <c>badge</c>, <c>count</c> or <c>meter</c>.</summary>
+	/// <summary>
+	/// Whether the animation has a track of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>focus</c>,
+	/// <c>callout</c>, <c>group</c> or <c>because</c>.
+	/// </summary>
 	public static bool HasStates(DiagramAnimation animation)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		return animation.Tracks.Any(t => IsState(t.Property));
 	}
 
-	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter;
+	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count
+		or AnimationProperty.Meter or AnimationProperty.Focus or AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because;
 
-	/// <summary>The lowering of <paramref name="animation"/>'s state tracks.</summary>
-	public static AnimationStates Lower(DiagramAnimation animation)
+	/// <summary>
+	/// The lowering of <paramref name="animation"/>'s state tracks. A focus dims the elements of <paramref name="scope"/>
+	/// it does not light, and without a scope dims nothing.
+	/// </summary>
+	public static AnimationStates Lower(DiagramAnimation animation, AnimationScope? scope = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		var owners = new List<AnimationElement>();
 		var byElement = new Dictionary<(string, AnimationProperty), List<AnimationTrack>>();
+		var spanning = new List<AnimationTrack>();
+		var focused = new List<(AnimationElement Element, List<AnimationTrack> Tracks)>();
 		foreach (var track in animation.Tracks)
 		{
 			if (!IsState(track.Property))
 			{
+				continue;
+			}
+
+			if (track.Property is AnimationProperty.Group or AnimationProperty.Because)
+			{
+				spanning.Add(track);
+				continue;
+			}
+
+			if (track.Property == AnimationProperty.Focus)
+			{
+				foreach (var element in track.Elements)
+				{
+					var index = focused.FindIndex(f => f.Element == element);
+					if (index < 0)
+					{
+						focused.Add((element, [track]));
+					}
+					else
+					{
+						focused[index].Tracks.Add(track);
+					}
+				}
+
 				continue;
 			}
 
@@ -162,6 +226,12 @@ internal sealed class AnimationStates
 			}
 		}
 
+		var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
+		foreach (var track in spanning)
+		{
+			AddSpanning(overlays, track, numbers, animation.Duration);
+		}
+
 		var lowered = new List<AnimationTrack>(animation.Tracks.Where(t => !IsState(t.Property)));
 		foreach (var overlay in overlays)
 		{
@@ -171,11 +241,63 @@ internal sealed class AnimationStates
 			}
 		}
 
-		return new AnimationStates(animation with { Tracks = lowered }, overlays);
+		var focus = FocusLowering.Changes([.. focused.Select(f => (f.Element, Combine(f.Tracks)))], scope, animation.Duration);
+		if (scope is not null && focus.Count > 0)
+		{
+			lowered = FocusLowering.Dim(lowered, focus, scope, overlays, animation.Duration);
+		}
+
+		return new AnimationStates(animation with { Tracks = lowered }, overlays, focus);
+	}
+
+	/// <summary>The overlays of a <c>group</c> or <c>because</c> track: one per value it shows, owned by its first element.</summary>
+	private static void AddSpanning(List<StateOverlay> overlays, AnimationTrack track, Dictionary<string, int> numbers, TimeSpan duration)
+	{
+		if (track.Elements.Count == 0 || (track.Property == AnimationProperty.Because && track.Elements.Count != 2))
+		{
+			return;
+		}
+
+		var line = Line(track);
+		line = line with { Changes = [.. line.Changes.Where(c => c.At < duration)] };
+		var values = new List<AnimationValue> { line.Initial };
+		values.AddRange(line.Changes.Select(c => c.Value));
+		var owner = track.Elements[0];
+		var (what, kind) = track.Property == AnimationProperty.Group ? ("group", StateOverlayKind.Group) : ("because", StateOverlayKind.Because);
+		foreach (var note in values.OfType<AnimationNote>().Distinct())
+		{
+			var key = owner.Id + "~" + what;
+			var number = numbers.GetValueOrDefault(key);
+			numbers[key] = number + 1;
+			var overlay = new StateOverlay(key + "-" + number.ToString(CultureInfo.InvariantCulture), owner, kind)
+			{
+				Members = track.Elements,
+				Role = note.Role,
+				Text = note.Text,
+			};
+			overlay.Initial = line.Initial.Equals(note);
+			var shown = overlay.Initial;
+			var ever = shown;
+			foreach (var (at, value) in line.Changes)
+			{
+				var now = value.Equals(note);
+				if (now != shown)
+				{
+					overlay.Changes.Add((at, now));
+					shown = now;
+					ever |= now;
+				}
+			}
+
+			if (ever)
+			{
+				overlays.Add(overlay);
+			}
+		}
 	}
 
 	/// <summary>A value that holds from just after each change, and <see cref="Initial"/> before the first.</summary>
-	private sealed record Timeline(AnimationValue Initial, List<(TimeSpan At, AnimationValue Value)> Changes)
+	internal sealed record Timeline(AnimationValue Initial, List<(TimeSpan At, AnimationValue Value)> Changes)
 	{
 		public AnimationValue At(TimeSpan time)
 		{
@@ -366,6 +488,13 @@ internal sealed class AnimationStates
 				foreach (var badge in values.OfType<AnimationBadge>().Distinct())
 				{
 					Add(new StateOverlay(Name(property == AnimationProperty.Badge ? "badge" : "count"), owner, kind) { Role = badge.Role, Text = badge.Text }, v => v.Equals(badge));
+				}
+
+				break;
+			case AnimationProperty.Callout:
+				foreach (var note in values.OfType<AnimationNote>().Distinct())
+				{
+					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v.Equals(note));
 				}
 
 				break;

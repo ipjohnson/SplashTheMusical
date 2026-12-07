@@ -19,6 +19,12 @@ internal interface IAnimatedRenderer
 {
 	/// <summary>What the stylesheet output needs of <paramref name="element"/>, as <paramref name="layout"/> draws it.</summary>
 	AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element);
+
+	/// <summary>
+	/// Where <paramref name="layout"/> draws <paramref name="element"/> in the root's coordinates, for a callout, a group,
+	/// a reason and a close focus, or <c>null</c> when it draws nothing of it.
+	/// </summary>
+	AttentionPlace? Place(DiagramLayout layout, AnimationElement element);
 }
 
 /// <summary>The parts of an element a renderer puts in a group of the element's class.</summary>
@@ -210,13 +216,15 @@ internal sealed class AnimationStylesheet
 	/// </summary>
 	/// <param name="autoplay">Whether the animations play on load, as <see cref="AnimationOptions.Autoplay"/> asks.</param>
 	/// <param name="states">The lowering of the state tracks <paramref name="animation"/> holds, whose overlays get classes after the scope's elements.</param>
+	/// <param name="view">The keys of the view a close focus moves, which a group around the whole drawing plays, or none.</param>
 	public static AnimationStylesheet? Build(
 		DiagramAnimation animation,
 		AnimationScope scope,
 		Func<AnimationElement, AnimationTarget> targets,
 		string svgId,
 		bool autoplay,
-		AnimationStates? states = null)
+		AnimationStates? states = null,
+		IReadOnlyList<ViewKey>? view = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(scope);
@@ -228,8 +236,39 @@ internal sealed class AnimationStylesheet
 		}
 
 		var sheet = new AnimationStylesheet(svgId, duration, MetadataJson(animation, scope, autoplay, states), animation.Steps);
+		sheet.AddView(view ?? [], autoplay);
 		sheet.AddElements(animation, scope, targets, autoplay, states);
 		return sheet;
+	}
+
+	/// <summary>The classes of the group around the whole drawing that moves the view, or <c>null</c> when the view stays.</summary>
+	public string? ViewClass { get; private set; }
+
+	// The view's translate and scale about the root's origin, which map a point p to (x, y) + scale p.
+	private void AddView(IReadOnlyList<ViewKey> view, bool autoplay)
+	{
+		if (view.Count == 0)
+		{
+			return;
+		}
+
+		var keys = new List<Key>();
+		for (var i = 0; i < view.Count; i++)
+		{
+			var key = view[i];
+			keys.Add(new Key(
+				key.At,
+				[CssDeclaration.Animated("translate", $"{Number(key.X)}px {Number(key.Y)}px"), CssDeclaration.Animated("scale", Number(key.Scale))],
+				i == 0 ? "step-end" : Ease(key.Ease)));
+		}
+
+		var name = Keyframes(keys)!;
+		AddRule(
+			[CssSelector.Parse(".stm-anim-view")],
+			[name],
+			Timing(autoplay),
+			[CssDeclaration.Animated("transform-box", "view-box"), CssDeclaration.Animated("transform-origin", "0 0")]);
+		ViewClass = AnimatedClass + " stm-anim-view";
 	}
 
 	private void AddElements(DiagramAnimation animation, AnimationScope scope, Func<AnimationElement, AnimationTarget> targets, bool autoplay, AnimationStates? states)
@@ -301,7 +340,7 @@ internal sealed class AnimationStylesheet
 
 		// Paused at minus the cycle, an animation that autoplay started at 0 shows the final state too. A printed page
 		// shows the frame at the last step's end.
-		if (_classes.Count > 0)
+		if (_classes.Count > 0 || ViewClass is not null)
 		{
 			_rules.Add(new CssReducedMotionRule(Paused(Delay())));
 			_rules.Add(new CssPrintRule(Paused("-" + Number(Seconds(animation.Steps[^1].End)) + "s")));
