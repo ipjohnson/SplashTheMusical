@@ -42,12 +42,13 @@ usecase/parser-usecase-parser-053
 bug #418 ELK gives the same order at randomSeed 1 to 9, and no rule of the recordings gives it yet
 class/mermaider-spec-class-complex-class-hierarchy
 er/parser-subgraph-016
-flowchart/docs-flowchart-007
 flowchart/e2e-flowchart-visual-check-5059-should-render-when-subgraph-contains-only-subgraphs-has-link-to-outside-and-itself-is-part-of-a-link
 flowchart/e2e-flowchart-visual-check-v2-18-should-render-nested-subgraphs-with-edge-from-cluster-containing-extractable-subgraph
-flowchart/mermaider-agentdriver-runners-1
 flowchart/mermaider-agentdriver-work-1
 flowchart/mermaider-db-flow-04-composing
+usecase/e2e-usecase-nightly-check-02-system-boundaries
+bug #425 ELK gives the same order at randomSeed 1 to 9, and the engine's layers differ from ELK's first, as elk-layers-and-bends.txt lists under #436 and #452, so the order is read from other layers
+flowchart/mermaider-agentdriver-runners-1
+flowchart/mermaider-db-flow-03-isolated
 flowchart/mermaider-rfc-integration-pipeline
-state/e2e-state-diagram-pr-check-should-render-forks-in-composit-states
-state/e2e-state-diagram-v2-nightly-check-v2-should-render-forks-in-composite-states
+usecase/parser-usecase-019

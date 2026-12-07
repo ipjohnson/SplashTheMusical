@@ -159,6 +159,37 @@ public class LayeredOrderingTests
 	}
 
 	[Test]
+	public void OrdersTheChildrenOfARunWithPortsAsOneComponent()
+	{
+		// usecase/docs-usecase-023: in the container's run, the ports of the edges from outside join Browse, Checkout and
+		// Review, which have no edge between them, and ELK orders Browse before Checkout, both entered from Customer.
+		var graph = Build("Browse Checkout Review p0 p1 p2 p3", Edge("p0", "Checkout"), Edge("p1", "Browse"), Edge("p2", "Review"), Edge("p3", "Checkout"));
+		foreach (var port in new[] { "p0", "p1", "p2", "p3" })
+		{
+			graph.Nodes[graph.IndexOf(port)].Port = LayeredPort.In;
+		}
+
+		Order(graph);
+		Verify(() => Layers(graph).EndsWith("| Browse Checkout Review", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public void BreaksUpSweepTiesAgainstModelOrderWithoutModelOrder()
+	{
+		// state/e2e-state-diagram-pr-check-should-render-forks-in-composit-states and layouts 1 and 4 of the probe file
+		// separate-ties.txt: in a separate container, ELK puts State3 before State2 between a fork and a join, and keeps
+		// two sinks of one node in model order.
+		static LayeredGraph Separate(string nodes, params LayeredEdge[] edges) =>
+			LayeredGraph.Build(new LayeredInput(
+				new LayeredNode("root", 0, 0, [.. nodes.Split(' ').Select(id => new LayeredNode(id, 10, 10, []))], Root with { Hierarchy = LayeredHierarchy.SeparateChildren }),
+				edges));
+
+		Verify(() => Order(Separate("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))) == "fork | State3 State2 | join");
+		Verify(() => Order(Separate("a t1 t2", Edge("a", "t1"), Edge("a", "t2"))) == "a | t1 t2");
+		Verify(() => Order(Build("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))) == "fork | State2 State3 | join");
+	}
+
+	[Test]
 	public void LeavesAnEdgeWithinOneLayerOut()
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("a", "c"));

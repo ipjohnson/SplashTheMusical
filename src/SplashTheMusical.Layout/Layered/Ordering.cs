@@ -14,8 +14,11 @@ namespace SplashTheMusical.Layout.Layered;
 /// fewer crossings than both. A link to a node whose edges end on nodes inside it, as <see cref="SeparateRuns"/> gives
 /// them in <see cref="LayeredGraphEdge.SourceOffset"/> and <see cref="LayeredGraphEdge.TargetOffset"/>, counts the
 /// place of the end's port on the node. Each component of <see cref="ConnectedComponents"/> is ordered on its own,
-/// and the components follow each other in each layer in its order. The rules are tuned on the recordings, as
-/// <c>docs/layered-layout/design.md</c> records under S3.
+/// and the components follow each other in each layer in its order, but the children of a container's run with ports
+/// are one component, as ELK puts <c>Browse</c> before <c>Checkout</c>, both entered from <c>Customer</c>, in the
+/// container <c>ordering</c> of <c>usecase/docs-usecase-023</c>. In a graph without
+/// <see cref="LayeredGraph.ModelOrder"/>, an up sweep breaks ties in the reverse of model order. The rules are tuned
+/// on the recordings, as <c>docs/layered-layout/design.md</c> records under S3.
 /// </summary>
 internal static class Ordering
 {
@@ -35,11 +38,13 @@ internal static class Ordering
 		graph.Dummies.Clear();
 		var nodes = graph.Nodes.Count;
 		var height = 0;
+		var ported = false;
 		for (var node = 0; node < nodes; node++)
 		{
 			if (graph.IsLeaf(node))
 			{
 				height = Math.Max(height, graph.Nodes[node].Layer + 1);
+				ported |= graph.Nodes[node].Port != LayeredPort.None;
 			}
 		}
 
@@ -107,7 +112,20 @@ internal static class Ordering
 
 		var offsets = ends is null ? null : Offsets(ends, up, down, vertices);
 
-		var components = ConnectedComponents.Run(graph, LayeredGraph.Root, buffers);
+		// The children of a container's run with ports are one component, because ELK orders them with the nodes outside
+		// the container, which join them.
+		List<List<int>> components;
+		if (ported)
+		{
+			components = buffers.Components;
+			components.Clear();
+			components.Add(graph.Nodes[LayeredGraph.Root].Children);
+		}
+		else
+		{
+			components = ConnectedComponents.Run(graph, LayeredGraph.Root, buffers);
+		}
+
 		var componentOf = LayeredScratch.Cleared(ref buffers.ComponentOf, vertices);
 		for (var k = 0; k < components.Count; k++)
 		{
@@ -293,7 +311,11 @@ internal static class Ordering
 	/// </param>
 	/// <param name="reversedFrom">
 	/// The first dummy vertex when ties between dummies go in the reverse of their edge order, as in a graph without
-	/// <see cref="LayeredGraph.ModelOrder"/>, or <see cref="int.MaxValue"/> when every tie goes in model order.
+	/// <see cref="LayeredGraph.ModelOrder"/>, or <see cref="int.MaxValue"/> when every tie goes in model order. Below
+	/// <see cref="int.MaxValue"/>, ties between leaves in an up sweep also go in the reverse of model order, as ELK puts
+	/// <c>State3</c> before <c>State2</c> between a fork and a join in the separate container <c>TV</c> of
+	/// <c>state/e2e-state-diagram-pr-check-should-render-forks-in-composit-states</c>, and two or three sources of one
+	/// node, or branches that join again, come last first in the probe file <c>separate-ties.txt</c>.
 	/// </param>
 	/// <param name="linkUp">
 	/// For each vertex, the first edge in model order that joins it to the layer above. A down sweep breaks ties by it,
@@ -436,8 +458,10 @@ internal static class Ordering
 						}
 
 						// The vertex numbers are the model order: leaves in pre-order, then dummies in edge order, or
-						// dummies in the reverse of edge order from reversedFrom on.
-						var tie = vertex < reversedFrom ? vertex : int.MaxValue - (vertex - reversedFrom);
+						// dummies in the reverse of edge order from reversedFrom on, where an up sweep also reverses the leaves.
+						var tie = vertex >= reversedFrom ? int.MaxValue - (vertex - reversedFrom)
+							: !downward && reversedFrom != int.MaxValue ? -vertex
+							: vertex;
 						var link = linkUp is null ? int.MaxValue : !downward ? i : neighbours[vertex] is { Count: > 0 } ? linkUp[vertex] : -1;
 						if (reverseTies && downward)
 						{

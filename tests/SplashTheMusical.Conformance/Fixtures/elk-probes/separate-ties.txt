@@ -1,0 +1,129 @@
+layout	1
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+edge	e1	root	a	t1
+edge	e2	root	a	t2
+layout	2
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+edge	e1	root	a	t1
+edge	e2	root	a	t2
+edge	e3	root	a	t3
+layout	3
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+node	t4	C	60	40
+edge	e1	root	a	t1
+edge	e2	root	a	t2
+edge	e3	root	a	t3
+edge	e4	root	a	t4
+layout	4
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	z	C	60	40
+edge	e1	root	a	t1
+edge	j1	root	t1	z
+edge	e2	root	a	t2
+edge	j2	root	t2	z
+layout	5
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+node	z	C	60	40
+edge	e1	root	a	t1
+edge	j1	root	t1	z
+edge	e2	root	a	t2
+edge	j2	root	t2	z
+edge	e3	root	a	t3
+edge	j3	root	t3	z
+layout	6
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+node	t4	C	60	40
+node	z	C	60	40
+edge	e1	root	a	t1
+edge	j1	root	t1	z
+edge	e2	root	a	t2
+edge	j2	root	t2	z
+edge	e3	root	a	t3
+edge	j3	root	t3	z
+edge	e4	root	a	t4
+edge	j4	root	t4	z
+layout	7
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+edge	e1	root	t1	a
+edge	e2	root	t2	a
+layout	8
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+edge	e1	root	t1	a
+edge	e2	root	t2	a
+edge	e3	root	t3	a
+layout	9
+node	root
+option	node	root		elk.direction	DOWN
+node	C	root
+option	node	C		elk.direction	DOWN
+option	node	C		elk.hierarchyHandling	SEPARATE_CHILDREN
+node	a	C	60	40
+node	t1	C	60	40
+node	t2	C	60	40
+node	t3	C	60	40
+node	t4	C	60	40
+edge	e1	root	t1	a
+edge	e2	root	t2	a
+edge	e3	root	t3	a
+edge	e4	root	t4	a

@@ -241,9 +241,10 @@ public class ElkEngineEntriesTests
 	}
 
 	/// <summary>
-	/// The "Same order" of <c>mise run baseline</c> reaches the share the ordering step reached for each type. Flowchart,
-	/// ER and requirement stay under 99% because ELK's order in the cases <c>Fixtures/elk-order.txt</c> lists first
-	/// changes with <c>randomSeed</c>.
+	/// The "Same order" of <c>mise run baseline</c> reaches 98% over every recording, and the share the ordering step
+	/// reached for each type. Flowchart, ER and requirement stay under 98% because ELK's order in the cases
+	/// <c>Fixtures/elk-order.txt</c> lists first changes with <c>randomSeed</c>, and usecase because of three cases it
+	/// lists last.
 	/// </summary>
 	[Test]
 	public void TheEngineGivesElksOrderInTheOrderingStepsShares()
@@ -256,9 +257,16 @@ public class ElkEngineEntriesTests
 			["flowchart"] = 0.97,
 			["requirement"] = 0.965,
 			["state"] = 0.99,
-			["usecase"] = 0.99,
+			["usecase"] = 0.97,
 		};
+		var all = Baseline.Value;
+		var total = all.Count == 0 ? 0 : (double)all.Count(c => c.Score.SameOrder) / all.Count;
 		var problems = new List<string>();
+		if (total < 0.98)
+		{
+			problems.Add($"all: {total:P1} of {all.Count}, target 98.0%");
+		}
+
 		foreach (var (type, target) in targets)
 		{
 			var part = Baseline.Value.Where(c => c.Type == type).ToList();
@@ -301,8 +309,8 @@ public class ElkEngineEntriesTests
 		}
 
 		stale.AddRange(listed.Select(name => $"{name} is not a case with an ELK recording"));
-		Verify(!unlisted.Any(), $"{string.Join('\n', unlisted)}");
-		Verify(!stale.Any(), $"{string.Join('\n', stale)}");
+		var problems = unlisted.Concat(stale).ToList();
+		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
 	}
 
 	[Test]
