@@ -282,7 +282,19 @@ internal sealed class FlowchartDrawing
 		var bounds = ShapeBounds.None;
 		foreach (var cluster in Clusters)
 		{
-			bounds = bounds.Union(new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height));
+			if (cluster.Rough is { } frames)
+			{
+				// The roughjs strokes stand in for the frame, and stray past its box.
+				foreach (var frame in frames)
+				{
+					bounds = bounds.Union(frame.Bounds());
+				}
+			}
+			else
+			{
+				bounds = bounds.Union(new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height));
+			}
+
 			if (cluster.Label.HasText)
 			{
 				bounds = bounds.Union(new ShapeBounds(cluster.LabelX, cluster.LabelY, cluster.LabelX + cluster.Label.Width, cluster.LabelY + cluster.Label.Height));
@@ -329,6 +341,12 @@ internal sealed class FlowchartClusterDrawing
 
 	/// <summary>The top and height of a <c>roundedWithTitle</c> frame's inner rectangle, below its title.</summary>
 	public (double Y, double Height)? Inner { get; init; }
+
+	/// <summary>
+	/// The roughjs frames of a cluster in the <c>handDrawn</c> look, each with its <see cref="Rendering.Shapes.ShapeElement.Drawable"/>,
+	/// which are written in place of the frame's rects, or <c>null</c> in any other look.
+	/// </summary>
+	public IReadOnlyList<Rendering.Shapes.ShapeElement>? Rough { get; set; }
 
 	/// <summary>A <c>swimlane</c> lane's title band, which the theme fills.</summary>
 	public SwimlaneBand? LaneTitle { get; init; }

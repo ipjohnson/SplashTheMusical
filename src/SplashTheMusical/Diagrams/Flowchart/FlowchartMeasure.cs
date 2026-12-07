@@ -134,6 +134,12 @@ internal sealed class FlowchartMeasure
 	/// <summary>The <c>er</c> config and theme values an entity's <c>erBox</c> reads, or <c>null</c> outside an ER diagram.</summary>
 	public Er.ErBoxSettings? ErBox { get; init; }
 
+	/// <summary>
+	/// The roughjs state the shapes, clusters and edges of a diagram in the <c>handDrawn</c> look are drawn with, or
+	/// <c>null</c> when they are written as plain elements, as in any other look and in the types that do not set it.
+	/// </summary>
+	public HandDrawn? HandDrawn { get; init; }
+
 	/// <summary><c>createText</c>'s label of <paramref name="text"/> at <paramref name="wrapWidth"/>, as HTML or as SVG text.</summary>
 	public FlowchartLabelBox Text(string text, FlowchartLabelType type, double wrapWidth, bool html, FlowchartFont? font = null) =>
 		html
@@ -239,6 +245,11 @@ internal sealed class FlowchartMeasure
 			FlowchartHtmlLabels = _flowchartHtmlLabels,
 		};
 		var geometry = shape is not null ? shape.Draw(shapeNode) : draw!(shapeNode);
+		if (HandDrawn is { } handDrawn)
+		{
+			geometry = handDrawn.Apply(geometry, node.CssCompiledStyles, node.CssStyles);
+		}
+
 		node.Geometry = geometry;
 		node.LabelBox = geometry.Label is null ? null : measurer.Box;
 		node.Width = geometry.Width;

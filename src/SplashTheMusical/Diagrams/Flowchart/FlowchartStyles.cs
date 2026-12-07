@@ -271,6 +271,22 @@ internal static class FlowchartStyles
 					var cls = cluster.StyleClass = Next();
 					Add(cls, [">rect"], cluster.NodeStyles, important: true, colorAsFill: false);
 					Add(cls, [">.cluster-label text"], cluster.LabelStyles, important: true, colorAsFill: true);
+					if (cluster is { Rough: not null, Shape: "rect" or "swimlane" })
+					{
+						// The handDrawn rect and lane title style the first path of the frame's roughjs group with the
+						// background styles, fill turned to stroke, and the second with the border styles.
+						var frame = cluster.Shape == "swimlane" ? ">.swimlane-title>path" : ">g>path";
+						var styles = cluster.NodeStyles.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+						var background = string.Join(';', styles.Where(s => s.Split(':')[0].Trim() == "fill").Select(s => "stroke" + s[s.IndexOf(':', StringComparison.Ordinal)..]));
+						var border = string.Join(';', styles.Where(s => s.Split(':')[0].Contains("stroke", StringComparison.Ordinal)));
+						foreach (var (selector, declarations) in (ReadOnlySpan<(string, string)>)[(":first-of-type", background), (":nth-of-type(2)", border)])
+						{
+							if (declarations.Length > 0)
+							{
+								Add(cls, [frame + selector], declarations, important: true, colorAsFill: false);
+							}
+						}
+					}
 				}
 			}
 
@@ -298,7 +314,10 @@ internal static class FlowchartStyles
 				else if (node.NodeStyles.Length > 0 || node.LabelStyles.Length > 0)
 				{
 					var cls = node.StyleClass = Next();
-					Add(cls, [">:not(.label)", ">:not(.label) *"], node.NodeStyles, important: true, colorAsFill: false);
+
+					// A roughjs group's style reaches its paths only by inheritance, under their own stroke and fill.
+					string[] selectors = node.Geometry?.Elements.Any(e => e.Drawable is not null) == true ? [">:not(.label)"] : [">:not(.label)", ">:not(.label) *"];
+					Add(cls, selectors, node.NodeStyles, important: true, colorAsFill: false);
 					Add(cls, [">.label text"], node.LabelStyles, important: true, colorAsFill: true);
 				}
 			}

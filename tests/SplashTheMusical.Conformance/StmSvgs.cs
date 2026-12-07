@@ -11,6 +11,12 @@ public static class StmSvgs
 	/// <summary>The environment variable that names the folder <c>mise run stm-svg</c> writes to.</summary>
 	public const string FolderVariable = "STM_SVG_DIR";
 
+	/// <summary>
+	/// The environment variable that limits <see cref="Write"/> to the cases it names, comma-separated, such as
+	/// <c>flowchart/basic,state/notes</c>, as <c>STM_RASTER_CASES</c> limits tools/oracle/raster.mjs.
+	/// </summary>
+	public const string CasesVariable = "STM_SVG_CASES";
+
 	/// <summary>What <see cref="Write"/> wrote.</summary>
 	/// <param name="Written">The number of SVGs written.</param>
 	/// <param name="AcceptedWithoutSvg">The cases the provider accepted and drew no SVG for, besides those of <paramref name="NotDrawn"/>.</param>
@@ -57,7 +63,10 @@ public static class StmSvgs
 
 		public string Name => "stm-" + (output.PresentationAttributes ? "attributes" : "stylesheet") + (compact ? "-compact" : "");
 
-		public CaseFacts Facts(string source)
+		public CaseFacts Facts(string source) => Facts(source, null);
+
+		/// <param name="name">The case, whose name seeds the render's <c>Math.random</c> as the oracle's, or null for a host's seed.</param>
+		public CaseFacts Facts(string source, string? name)
 		{
 			if (!_stm.TryParse(source, out var document, out _))
 			{
@@ -66,7 +75,8 @@ public static class StmSvgs
 
 			try
 			{
-				return new CaseFacts(true, null, [], [], Svg: _stm.RenderSvg(document!, OracleRender));
+				var render = name is null ? OracleRender : OracleRender with { MathRandomSeed = StmFactsProvider.OracleSeed(name) };
+				return new CaseFacts(true, null, [], [], Svg: _stm.RenderSvg(document!, render));
 			}
 			catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
 			{
@@ -93,9 +103,15 @@ public static class StmSvgs
 		var written = 0;
 		var acceptedWithoutSvg = new List<string>();
 		var notDrawn = new List<string>();
+		var only = Environment.GetEnvironmentVariable(CasesVariable) is { Length: > 0 } list ? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal) : null;
 		foreach (var name in CorpusCheck.Cases(corpus))
 		{
-			var facts = provider.Facts(CorpusComparison.Source(corpus, name));
+			if (only is not null && !only.Contains(name))
+			{
+				continue;
+			}
+
+			var facts = provider.Facts(CorpusComparison.Source(corpus, name), name);
 			if (facts.Svg is not { } svg)
 			{
 				if (facts.Accepted)

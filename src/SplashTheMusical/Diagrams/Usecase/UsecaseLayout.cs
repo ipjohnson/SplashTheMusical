@@ -81,6 +81,7 @@ internal static class UsecaseLayoutStep
 		{
 			EdgeLabelFontSize = EdgeLabelFontSize,
 			EdgeLabelPaddingX = 2,
+			HandDrawn = HandDrawn.For(config, context.MathRandomSeed),
 		};
 		var db = UsecaseModelBuilder.Build(document) ?? throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "The use case diagram's model is invalid.", 0, 0));
 		var actorFont = Font(measure, usecase.ActorFontFamily, usecase.ActorFontSize ?? 14, usecase.ActorFontWeight);

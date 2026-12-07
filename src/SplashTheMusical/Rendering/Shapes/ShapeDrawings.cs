@@ -61,6 +61,22 @@ internal static partial class ShapeDrawings
 	/// </summary>
 	private static ShapeGeometry Finish(IReadOnlyList<ShapeElement> elements, ShapeLabel? label, ShapePoint labelTranslate, ShapeIntersect intersect)
 	{
+		var bounds = BoundsOf(elements, label, labelTranslate);
+		return new ShapeGeometry
+		{
+			Width = bounds.Width,
+			Height = bounds.Height,
+			Bounds = bounds,
+			Elements = elements,
+			Label = label,
+			LabelTranslate = labelTranslate,
+			Intersect = intersect,
+		};
+	}
+
+	/// <summary>The <c>getBBox</c> of a node's group: the elements after their translates and the label's box.</summary>
+	internal static ShapeBounds BoundsOf(IReadOnlyList<ShapeElement> elements, ShapeLabel? label, ShapePoint labelTranslate)
+	{
 		var bounds = ShapeBounds.None;
 		foreach (var element in elements)
 		{
@@ -75,16 +91,7 @@ internal static partial class ShapeDrawings
 			bounds = bounds.Union(new ShapeBounds(x, y, x + box.Width, y + box.Height));
 		}
 
-		return new ShapeGeometry
-		{
-			Width = bounds.Width,
-			Height = bounds.Height,
-			Bounds = bounds,
-			Elements = elements,
-			Label = label,
-			LabelTranslate = labelTranslate,
-			Intersect = intersect,
-		};
+		return bounds;
 	}
 
 	private static string N(double value) => ShapePaths.N(value);

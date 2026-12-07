@@ -81,7 +81,10 @@ internal static class AgentflowLayoutStep
 			DiagramType,
 			context.TextMeasurer,
 			nodeLabels: (agentflow.WrappingWidth, agentflow.MinNodeWidth),
-			checkpoint: context.Checkpoint);
+			checkpoint: context.Checkpoint)
+		{
+			HandDrawn = HandDrawn.For(config, context.MathRandomSeed),
+		};
 		var (nodes, edges) = AgentflowData.Get(document, config);
 		return (measure, nodes, edges);
 	}

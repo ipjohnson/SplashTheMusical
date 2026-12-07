@@ -755,6 +755,29 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("data-color-id", colorId);
 		}
 
+		if (cluster.Rough is { } frames)
+		{
+			// roundedWithTitle appends its inner frame after its title, and the other clusters put their title last.
+			var beforeLabel = cluster.Shape == "roundedWithTitle" ? Math.Min(1, frames.Count) : frames.Count;
+			for (var i = 0; i < frames.Count; i++)
+			{
+				if (i == beforeLabel)
+				{
+					WriteClusterLabel(svg, cluster, style);
+				}
+
+				WriteShapeElement(svg, frames[i], style);
+			}
+
+			if (beforeLabel == frames.Count && cluster.Shape != "divider")
+			{
+				WriteClusterLabel(svg, cluster, style);
+			}
+
+			svg.EndElement();
+			return;
+		}
+
 		if (cluster.Shape == "swimlane")
 		{
 			WriteLane(svg, cluster, style);
@@ -797,6 +820,24 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
 		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	/// <summary>A cluster's title, turned a quarter to the left in a left to right lane.</summary>
+	private static void WriteClusterLabel(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style)
+	{
+		svg.StartElement("g");
+		svg.WriteAttribute("class", cluster.Shape == "swimlane" ? "cluster-label swimlane-label" : "cluster-label");
+		if (cluster.LabelTurned)
+		{
+			svg.WriteAttribute("transform", $"translate({cluster.LabelX}, {cluster.LabelY}) rotate(-90) translate({-cluster.Label.Width / 2}, {-cluster.Label.Height / 2})");
+		}
+		else
+		{
+			svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
+		}
+
+		WriteText(svg, cluster.Label, style, "nodeLabel");
 		svg.EndElement();
 	}
 
@@ -1299,6 +1340,38 @@ internal static class FlowchartRenderer
 	/// <param name="cornerRadius">The radius a square outline of the node gets, or <c>null</c>.</param>
 	private static void WriteShapeElement(SvgWriter svg, ShapeElement element, FlowchartStyle style, double? cornerRadius = null)
 	{
+		if (element.Drawable is { } drawable)
+		{
+			svg.StartElement(SvgName.G);
+			if (element.Class is { } roughClass)
+			{
+				svg.WriteAttribute(SvgName.Class, roughClass);
+			}
+
+			if (element.Translate is { } roughTranslate)
+			{
+				svg.WriteAttribute(SvgName.Transform, Translate(roughTranslate.X, roughTranslate.Y));
+			}
+
+			// The fill, stroke and stroke width are the classic drawing's, which roughjs's options replace.
+			foreach (var (key, value) in element.Attributes ?? [])
+			{
+				if (key is not ("fill" or "stroke" or "stroke-width"))
+				{
+					WriteChecked(svg, key, value);
+				}
+			}
+
+			RoughElements.WritePaths(svg, drawable);
+			foreach (var child in element.Children ?? [])
+			{
+				WriteShapeElement(svg, child, style);
+			}
+
+			svg.EndElement();
+			return;
+		}
+
 		switch (element.Kind)
 		{
 			case ShapeElementKind.Rect:
