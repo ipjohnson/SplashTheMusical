@@ -194,8 +194,8 @@ is preserved.
 
 `src/SplashTheMusical.Layout/Rough` ports [rough-stuff/rough](https://github.com/rough-stuff/rough) 4.6.6, the version
 mermaid 12.3.0 uses: `Random` in `bin/math.js`, the options, op sets and stroke functions of `bin/renderer.js` with
-their private helpers, `solidFillPolygon`, and the line, rectangle, ellipse, circle, linear path, polygon, arc and curve
-methods of `RoughGenerator` in `bin/generator.js` with their solid fills.
+their private helpers, `svgPath`, `solidFillPolygon`, and the line, rectangle, ellipse, circle, linear path, polygon,
+arc, curve and path methods of `RoughGenerator` in `bin/generator.js` with their solid fills.
 
 ```
 MIT License
@@ -1136,4 +1136,37 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## path-data-parser, points-on-curve and points-on-path
+
+`PathData`, `PointsOnCurve` and `PointsOnPath` in `src/SplashTheMusical.Layout/Rough` port
+[pshihn/path-data-parser](https://github.com/pshihn/path-data-parser) 0.1.0, `parsePath`, `absolutize` and `normalize`
+with its arc conversion, [pshihn/bezier-points](https://github.com/pshihn/bezier-points)'s points-on-curve 0.2.0,
+`pointsOnBezierCurves` and `simplify`, and [pshihn/points-on-path](https://github.com/pshihn/points-on-path) 0.2.1,
+`pointsOnPath`, the versions roughjs 4.6.6 uses in mermaid 12.3.0. Each is under this license, with the copyright line
+`Copyright (c) 2020 Preet Shihn`, which points-on-path writes as `Copyright (c) 2020 Preet`.
+
+```
+MIT License
+
+Copyright (c) 2020 Preet Shihn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
