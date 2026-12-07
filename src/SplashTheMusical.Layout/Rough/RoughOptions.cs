@@ -24,18 +24,62 @@ internal sealed record RoughOptions
 
 	public bool DisableMultiStroke { get; init; }
 
+	/// <summary>Whether a pattern fill draws each of its lines once, where <see cref="DisableMultiStroke"/> is the outline's.</summary>
+	public bool DisableMultiStrokeFill { get; init; }
+
 	public bool PreserveVertices { get; init; }
 
 	/// <summary>The fill colour, or null for none. The generator fills a shape whose fill is set.</summary>
 	public string? Fill { get; init; }
 
-	/// <summary>The fill style. Only <c>solid</c> is ported, and <see cref="RoughGenerator"/> refuses another with a fill.</summary>
+	/// <summary>
+	/// The fill style: <c>solid</c>, <c>hachure</c>, <c>zigzag</c>, <c>cross-hatch</c>, <c>dots</c>, <c>dashed</c> or
+	/// <c>zigzag-line</c>. roughjs fills with <c>hachure</c> in any other.
+	/// </summary>
 	public string FillStyle { get; init; } = "hachure";
 
 	/// <summary>The stroke colour. The generator leaves out a shape's outline when it is <c>none</c>.</summary>
 	public string Stroke { get; init; } = "#000";
 
+	public double StrokeWidth { get; init; } = 1;
+
+	/// <summary>The width of a pattern fill's lines and of its dots, or, when negative, half <see cref="StrokeWidth"/>.</summary>
+	public double FillWeight { get; init; } = -1;
+
+	/// <summary>The angle of the hachure lines in degrees.</summary>
+	public double HachureAngle { get; init; } = -41;
+
+	/// <summary>The distance between hachure lines, or, when negative, 4 times <see cref="StrokeWidth"/>.</summary>
+	public double HachureGap { get; init; } = -1;
+
+	/// <summary>A dash's length in the <c>dashed</c> style, or, when negative, the hachure gap.</summary>
+	public double DashOffset { get; init; } = -1;
+
+	/// <summary>The gap between dashes in the <c>dashed</c> style, or, when negative, the hachure gap.</summary>
+	public double DashGap { get; init; } = -1;
+
+	/// <summary>A tooth's length in the <c>zigzag-line</c> style, or, when negative, the hachure gap.</summary>
+	public double ZigzagOffset { get; init; } = -1;
+
+	/// <summary>The <c>stroke-dasharray</c> of the outline's paths, or null for none.</summary>
+	public IReadOnlyList<double>? StrokeLineDash { get; init; }
+
+	public double StrokeLineDashOffset { get; init; }
+
+	/// <summary>The <c>stroke-dasharray</c> of a pattern fill's path, or null for none.</summary>
+	public IReadOnlyList<double>? FillLineDash { get; init; }
+
+	public double FillLineDashOffset { get; init; }
+
 	public double FillShapeRoughnessGain { get; init; } = 0.8;
+
+	/// <summary>
+	/// Whether the pattern fills take <c>Math.sin</c> and <c>Math.cos</c> as Node 22's V8 computes them,
+	/// <see cref="Paths.JsMath.Sin"/> and <see cref="Paths.JsMath.Cos"/>, in which <c>tools/oracle/rough-fixture.mjs</c>
+	/// records its fills. When it is false, the default, they take them as Chromium's V8 computes them, where mermaid.js
+	/// runs: <see cref="Paths.JsMath.ChromiumSin"/> and <see cref="Paths.JsMath.ChromiumCos"/>.
+	/// </summary>
+	public bool NodeMath { get; init; }
 
 	/// <summary>The stand-in for <c>Math.random</c>, which roughjs draws from when <see cref="Seed"/> is 0.</summary>
 	public Func<double>? Unseeded { get; init; }
@@ -50,4 +94,9 @@ internal sealed record RoughOptions
 	internal RoughOptions AlterSeed() => this with { Randomizer = null, Seed = Seed != 0 ? unchecked(Seed + 1) : 0 };
 
 	internal double Random() => (Randomizer ??= new RoughRandom(Seed, Unseeded)).Next();
+
+	/// <summary>A draw of <c>Math.random</c>, which the pattern fills make whatever the seed.</summary>
+	internal double MathRandom() => Unseeded is { } random
+		? random()
+		: throw new InvalidOperationException("roughjs's pattern fill draws from Math.random, and RoughOptions.Unseeded is not set.");
 }

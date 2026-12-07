@@ -1,8 +1,11 @@
+using SplashTheMusical.Layout.Rough.Fill;
+
 namespace SplashTheMusical.Layout.Rough;
 
 /// <summary>
 /// The strokes of roughjs 4.6.6's <c>renderer.ts</c>: <c>line</c>, <c>linearPath</c>, <c>polygon</c>,
-/// <c>rectangle</c>, <c>ellipse</c>, <c>arc</c> and <c>curve</c> with their private helpers. Each draw of the random
+/// <c>rectangle</c>, <c>ellipse</c>, <c>arc</c> and <c>curve</c> with their private helpers, and its fills:
+/// <c>solidFillPolygon</c>, <c>patternFillPolygons</c> and <c>patternFillArc</c>. Each draw of the random
 /// generator and each sum keeps roughjs's order, so a seeded call gives roughjs's ops and leaves its seed.
 /// </summary>
 internal static class RoughRenderer
@@ -100,22 +103,79 @@ internal static class RoughRenderer
 		return new RoughEllipseParams(increment, rx, ry);
 	}
 
-	/// <summary>
-	/// <c>ellipseWithParams</c>'s op set. Its estimated points, which only roughjs's pattern fills read, are left out.
-	/// </summary>
-	public static RoughOpSet EllipseWithParams(double x, double y, RoughOptions o, RoughEllipseParams ellipseParams)
+	/// <summary><c>ellipseWithParams</c>'s op set.</summary>
+	public static RoughOpSet EllipseWithParams(double x, double y, RoughOptions o, RoughEllipseParams ellipseParams) =>
+		EllipseWithParams(x, y, o, ellipseParams, out _);
+
+	/// <summary><c>ellipseWithParams</c>: the op set and the estimated points, which roughjs's pattern fills fill.</summary>
+	public static RoughOpSet EllipseWithParams(double x, double y, RoughOptions o, RoughEllipseParams ellipseParams, out List<RoughPoint> estimatedPoints)
 	{
+		estimatedPoints = [];
 		var ap1 = ComputeEllipsePoints(
-			ellipseParams.Increment, x, y, ellipseParams.Rx, ellipseParams.Ry, 1, ellipseParams.Increment * Offset(0.1, Offset(0.4, 1, o), o), o);
+			ellipseParams.Increment, x, y, ellipseParams.Rx, ellipseParams.Ry, 1, ellipseParams.Increment * Offset(0.1, Offset(0.4, 1, o), o), o, estimatedPoints);
 		var o1 = CurveOps(ap1, o);
 		if (!o.DisableMultiStroke && o.Roughness != 0)
 		{
-			var ap2 = ComputeEllipsePoints(ellipseParams.Increment, x, y, ellipseParams.Rx, ellipseParams.Ry, 1.5, 0, o);
+			var ap2 = ComputeEllipsePoints(ellipseParams.Increment, x, y, ellipseParams.Rx, ellipseParams.Ry, 1.5, 0, o, null);
 			o1.AddRange(CurveOps(ap2, o));
 		}
 
 		return Path(o1);
 	}
+
+	/// <summary>
+	/// <c>patternFillPolygons</c>: the fill of <see cref="RoughOptions.FillStyle"/>, which is not <c>solid</c>, through
+	/// <see cref="RoughFiller"/>. roughjs's fillers rotate the given points in place, and this rotates copies.
+	/// </summary>
+	public static RoughOpSet PatternFillPolygons(IReadOnlyList<IReadOnlyList<RoughPoint>> polygonList, RoughOptions o)
+	{
+		var polygons = new RoughPoint[polygonList.Count][];
+		for (var i = 0; i < polygons.Length; i++)
+		{
+			polygons[i] = [.. polygonList[i]];
+		}
+
+		return RoughFiller.FillPolygons(polygons, o);
+	}
+
+	/// <summary><c>patternFillArc</c>: the pattern fill of a closed arc's points and centre, whose angles are in radians.</summary>
+	public static RoughOpSet PatternFillArc(double x, double y, double width, double height, double start, double stop, RoughOptions o)
+	{
+		var cx = x;
+		var cy = y;
+		var rx = Math.Abs(width / 2);
+		var ry = Math.Abs(height / 2);
+		rx += OffsetOpt(rx * 0.01, o);
+		ry += OffsetOpt(ry * 0.01, o);
+		var strt = start;
+		var stp = stop;
+		while (strt < 0)
+		{
+			strt += Math.PI * 2;
+			stp += Math.PI * 2;
+		}
+
+		if (stp - strt > Math.PI * 2)
+		{
+			strt = 0;
+			stp = Math.PI * 2;
+		}
+
+		var increment = (stp - strt) / o.CurveStepCount;
+		var points = new List<RoughPoint>();
+		for (var angle = strt; angle <= stp; angle += increment)
+		{
+			points.Add(new(cx + rx * Math.Cos(angle), cy + ry * Math.Sin(angle)));
+		}
+
+		points.Add(new(cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp)));
+		points.Add(new(cx, cy));
+		return PatternFillPolygons([points], o);
+	}
+
+	/// <summary><c>doubleLineFillOps</c>: a line of a pattern fill, drawn once when <see cref="RoughOptions.DisableMultiStrokeFill"/> is set.</summary>
+	public static List<RoughOp> DoubleLineFillOps(double x1, double y1, double x2, double y2, RoughOptions o) =>
+		DoubleLine(x1, y1, x2, y2, o, true);
 
 	/// <summary><c>solidFillPolygon</c>: each list of more than two points as a move and lines, each point moved by up to <see cref="RoughOptions.MaxRandomnessOffset"/>.</summary>
 	public static RoughOpSet SolidFillPolygon(IReadOnlyList<IReadOnlyList<RoughPoint>> polygonList, RoughOptions o)
@@ -192,10 +252,10 @@ internal static class RoughRenderer
 
 	private static double OffsetOpt(double x, RoughOptions o, double roughnessGain = 1) => Offset(-x, x, o, roughnessGain);
 
-	private static List<RoughOp> DoubleLine(double x1, double y1, double x2, double y2, RoughOptions o)
+	private static List<RoughOp> DoubleLine(double x1, double y1, double x2, double y2, RoughOptions o, bool filling = false)
 	{
 		var o1 = LineOps(x1, y1, x2, y2, o, true, false);
-		if (o.DisableMultiStroke)
+		if (filling ? o.DisableMultiStrokeFill : o.DisableMultiStroke)
 		{
 			return o1;
 		}
@@ -301,8 +361,9 @@ internal static class RoughRenderer
 		return ops;
 	}
 
+	/// <summary><c>_computeEllipsePoints</c>'s points, with its core points added to <paramref name="corePoints"/> when it is given.</summary>
 	private static List<RoughPoint> ComputeEllipsePoints(
-		double increment, double cx, double cy, double rx, double ry, double offset, double overlap, RoughOptions o)
+		double increment, double cx, double cy, double rx, double ry, double offset, double overlap, RoughOptions o, List<RoughPoint>? corePoints)
 	{
 		var allPoints = new List<RoughPoint>();
 		if (o.Roughness == 0)
@@ -311,7 +372,9 @@ internal static class RoughRenderer
 			allPoints.Add(new(cx + rx * Math.Cos(-increment), cy + ry * Math.Sin(-increment)));
 			for (var angle = 0.0; angle <= Tau; angle += increment)
 			{
-				allPoints.Add(new(cx + rx * Math.Cos(angle), cy + ry * Math.Sin(angle)));
+				var p = new RoughPoint(cx + rx * Math.Cos(angle), cy + ry * Math.Sin(angle));
+				corePoints?.Add(p);
+				allPoints.Add(p);
 			}
 
 			allPoints.Add(new(cx + rx * Math.Cos(0), cy + ry * Math.Sin(0)));
@@ -326,9 +389,11 @@ internal static class RoughRenderer
 			var endAngle = Tau + radOffset - 0.01;
 			for (var angle = radOffset; angle < endAngle; angle += increment)
 			{
-				allPoints.Add(new(
+				var p = new RoughPoint(
 					OffsetOpt(offset, o) + cx + rx * Math.Cos(angle),
-					OffsetOpt(offset, o) + cy + ry * Math.Sin(angle)));
+					OffsetOpt(offset, o) + cy + ry * Math.Sin(angle));
+				corePoints?.Add(p);
+				allPoints.Add(p);
 			}
 
 			allPoints.Add(new(

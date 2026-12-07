@@ -83,10 +83,6 @@ public class RoughTests
 		Throws<InvalidOperationException>(() => RoughRenderer.Line(0, 0, 10, 10, new RoughOptions()));
 
 	[Test]
-	public void APatternFillIsRefused() =>
-		Throws<NotSupportedException>(() => RoughGenerator.Rectangle(0, 0, 10, 10, new RoughOptions { Seed = 1, Fill = "#fff" }));
-
-	[Test]
 	public void OptionsDrawOnlyForTheirOwnCall()
 	{
 		var first = new RoughOptions { Seed = 5 };
