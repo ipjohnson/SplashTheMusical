@@ -5,11 +5,17 @@ namespace SplashTheMusical.Animations;
 
 /// <summary>
 /// A module whose source can animate its edges without an <c>animation</c> block, as mermaid.js's own syntax does, which
-/// <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> plays with the block's
-/// tracks.
+/// the animation of <see cref="Mermaid.Render(MermaidDocument, RenderOptions?, CancellationToken)"/> plays with the
+/// block's tracks.
 /// </summary>
 internal interface IEdgeAnimations
 {
+	/// <summary>
+	/// Whether the source of <paramref name="document"/> may animate an edge, read without a layout, so a diagram that
+	/// cannot is drawn once.
+	/// </summary>
+	bool MayAnimateEdges(MermaidDocument document);
+
 	/// <summary>The edges <paramref name="layout"/> draws that mermaid.js animates, or <c>null</c> when it animates none.</summary>
 	EdgeAnimations? EdgeAnimations(DiagramLayout layout);
 }

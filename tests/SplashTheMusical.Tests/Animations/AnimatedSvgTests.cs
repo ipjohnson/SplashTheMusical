@@ -8,9 +8,9 @@ using static SplashTheMusical.Tests.Animations.AnimationBasicTests;
 namespace SplashTheMusical.Tests.Animations;
 
 /// <summary>
-/// <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>: the base, the layers and the
-/// manifest of docs/animation.md's attribute output, held to the contract's fixtures and to manifest.schema.json's rules,
-/// and <see cref="AnimatedSvg.FrameAt"/> and <see cref="AnimatedSvg.FrameAtStep"/>.
+/// <see cref="Mermaid.Render(MermaidDocument, RenderOptions?, CancellationToken)"/>: its SVG, and the base, the layers
+/// and the manifest of docs/animation.md's attribute output, held to the contract's fixtures and to manifest.schema.json's
+/// rules, and <see cref="AnimatedSvg.FrameAt"/> and <see cref="AnimatedSvg.FrameAtStep"/>.
 /// </summary>
 public class AnimatedSvgTests
 {
@@ -50,7 +50,7 @@ public class AnimatedSvgTests
 	[Arguments("request-sequence")]
 	public void TheManifestIsTheFixtures(string name)
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture(name + ".mmd"));
+		var animated = Mermaid.Default.Render(Fixture(name + ".mmd")).Animation!;
 
 		var differences = ManifestRules.Differences(Fixture(name + ".manifest.json"), animated.Manifest!);
 
@@ -61,7 +61,7 @@ public class AnimatedSvgTests
 	public void TheManifestCarriesTheHostsAutoplayAndTheBlocksLoop()
 	{
 		var source = $"---\nanimation:\n  loop: false\n  steps:\n    - show: [A]\n    - travel: e1\n---\n{Flowchart}";
-		using var manifest = JsonDocument.Parse(Mermaid.Default.RenderAnimated(source, Attributes with { Animation = new AnimationOptions { Autoplay = false } }).Manifest!);
+		using var manifest = JsonDocument.Parse(Mermaid.Default.Render(source, Attributes with { Animation = new AnimationOptions { Autoplay = false } }).Animation!.Manifest);
 		var root = manifest.RootElement;
 
 		Verify(() => !root.GetProperty("autoplay").GetBoolean() && !root.GetProperty("loop").GetBoolean());
@@ -133,7 +133,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void TheBundleHoldsTheBaseAndEachLayersText()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture("request-flow.mmd"));
+		var animated = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
 
 		using var bundle = JsonDocument.Parse(animated.WriteBundle());
 		var root = bundle.RootElement;
@@ -172,7 +172,7 @@ public class AnimatedSvgTests
 	public void TheBaseAndTheLayersStackedInManifestOrderAreTheStillsElementsInOrder(string source)
 	{
 		source = source.EndsWith(".mmd", StringComparison.Ordinal) ? Fixture(source) : source;
-		var animated = Mermaid.Default.RenderAnimated(source);
+		var animated = Mermaid.Default.Render(source).Animation!;
 		var still = Mermaid.Default.RenderSvg(source, Attributes);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var files = manifest.RootElement.GetProperty("layers").EnumerateArray().Select(l => l.GetProperty("svg").GetString()).ToList();
@@ -196,7 +196,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void UntouchedElementsAfterAnAnimatedOneAreAStaticLayerAboveIt()
 	{
-		var animated = Mermaid.Default.RenderAnimated(AnimatedSubgraph);
+		var animated = Mermaid.Default.Render(AnimatedSubgraph).Animation!;
 
 		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["one", "static:0"]));
 		Verify(() => !animated.Base.Contains("Alpha", StringComparison.Ordinal));
@@ -207,7 +207,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void LayersFollowTheirElementsInTheStillAndHoldWhatTheyDraw()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture("request-sequence.mmd"));
+		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
 
 		Verify(() => animated.Layers.Select(l => l.Id).SequenceEqual(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]));
 		Verify(() => animated.Layers.Select(l => l.FileName).SequenceEqual(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg")));
@@ -222,7 +222,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void AnEdgesPathAndLabelAreTwoLayersWithItsIdAndThePainterDataOnThePath()
 	{
-		var animated = Mermaid.Default.RenderAnimated(TwoEdges);
+		var animated = Mermaid.Default.Render(TwoEdges).Animation!;
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var layers = manifest.RootElement.GetProperty("layers").EnumerateArray().ToList();
 
@@ -242,7 +242,7 @@ public class AnimatedSvgTests
 		foreach (var (block, diagram) in new[] { ("animation: build", Flowchart), ("animation: build", Sequence), ("animation: build", Nested), ("animation:\n  steps:\n    - travel: e1\n    - show: [D]", Nested) })
 		{
 			var source = $"---\n{block}\n---\n{diagram}";
-			var animated = Mermaid.Default.RenderAnimated(source);
+			var animated = Mermaid.Default.Render(source).Animation!;
 			var still = Mermaid.Default.RenderSvg(source, Attributes);
 
 			Verify(() => animated.FrameAt(animated.Animation!.Duration) == still, block);
@@ -253,7 +253,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void AFrameAtTheEndOfTheFixtureIsTheStillWithItsLastHighlight()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture("request-flow.mmd"));
+		var animated = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
 		var still = Mermaid.Default.RenderSvg(Fixture("request-flow.mmd"), Attributes);
 
 		var frame = animated.FrameAt(TimeSpan.FromSeconds(6));
@@ -267,7 +267,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void EachStepsFrameShowsItsHighlightAndHidesTheStepsAfterIt()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture("request-flow.mmd"));
+		var animated = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
 
 		var frame = SvgDocuments.Checked(animated.FrameAtStep(1));
 
@@ -292,7 +292,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void AFrameInAStepShowsItsDotOnThePathAndItsFadesPart()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fixture("request-sequence.mmd"));
+		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
 
 		// msg:1 runs linearly along M76,117L295,117 from 0s to 1s.
 		var frame = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));
@@ -303,7 +303,7 @@ public class AnimatedSvgTests
 		// The highlight is drawn up to the dot, a quarter of the path's 219 units, as the stylesheet output's stroke-dashoffset draws it.
 		Verify(() => frame.Contains("stroke-dasharray=\"54.75,219\"", StringComparison.Ordinal), frame);
 
-		var flow = Mermaid.Default.RenderAnimated(Fixture("request-flow.mmd"));
+		var flow = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
 		var fading = SvgDocuments.Checked(flow.FrameAt(TimeSpan.FromSeconds(1)));
 		var expected = LayeredDocument.Ease(AnimationEase.EaseOut, 0.5);
 		Verify(() => expected > 0.5 && expected < 1);
@@ -313,7 +313,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void AReplyRunsItsDotAndHighlightFromThePathsEnd()
 	{
-		var animated = Mermaid.Default.RenderAnimated("---\nanimation:\n  steps:\n    - travel: S -> C\n---\nsequenceDiagram\n  C->>S: Hello\n");
+		var animated = Mermaid.Default.Render("---\nanimation:\n  steps:\n    - travel: S -> C\n---\nsequenceDiagram\n  C->>S: Hello\n").Animation!;
 		Verify(() => ManifestRules.Problems(animated.Manifest!, bundle: false).Count == 0, $"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var track = manifest.RootElement.GetProperty("tracks").EnumerateArray().Single();
@@ -370,7 +370,7 @@ public class AnimatedSvgTests
 	public void APaintedLayerCarriesItsPathInTheRootsCoordinates()
 	{
 		var source = "---\nanimation: trace\n---\n" + Nested;
-		var animated = Mermaid.Default.RenderAnimated(source);
+		var animated = Mermaid.Default.Render(source).Animation!;
 		var still = XDocument.Parse(Mermaid.Default.RenderSvg(source, Attributes));
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 
@@ -402,21 +402,53 @@ public class AnimatedSvgTests
 	}
 
 	[Test]
-	public void ADiagramThatDoesNotAnimateGivesItsStill()
+	public void ADiagramThatDoesNotAnimateGivesItsSvgAlone()
 	{
-		var plain = Mermaid.Default.RenderAnimated(Flowchart);
-		var disabled = Mermaid.Default.RenderAnimated(
-			"---\nanimation: build\n---\n" + Flowchart,
-			new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } });
-
-		foreach (var animated in new[] { plain, disabled })
+		var disabled = new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } };
+		var cases = new (string Source, RenderOptions Options)[]
 		{
-			Verify(() => !animated.IsAnimated);
-			Verify(() => animated.Manifest is null && animated.Animation is null && animated.Layers.Count == 0);
-			Verify(() => animated.Base == Mermaid.Default.RenderSvg(Flowchart, Attributes));
-			Verify(() => animated.FrameAt(TimeSpan.FromSeconds(1)) == animated.Base);
-			Throws<InvalidOperationException>(() => animated.WriteBundle());
-			Throws<InvalidOperationException>(() => animated.FrameAtStep(0));
+			(Flowchart, new RenderOptions()),
+			(Flowchart, Attributes),
+			("---\nanimation: build\n---\n" + Flowchart, disabled),
+			("---\nanimation: build\n---\n" + Flowchart, disabled with { Output = SvgOutput.Attributes }),
+		};
+
+		foreach (var (source, options) in cases)
+		{
+			var rendered = Mermaid.Default.Render(source, options);
+			Verify(() => !rendered.IsAnimated && rendered.Animation is null);
+			Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(source, options));
+		}
+	}
+
+	[Test]
+	public void TheSvgIsWhatRenderSvgWritesInTheOutputTheOptionsName()
+	{
+		var source = Fixture("request-flow.mmd");
+		var calm = new Mermaid(new MermaidOptions { Look = "calm" });
+		foreach (var (mermaid, options) in new[] { (Mermaid.Default, new RenderOptions()), (Mermaid.Default, Attributes), (calm, Attributes) })
+		{
+			var rendered = mermaid.Render(source, options);
+			Verify(() => rendered.IsAnimated);
+			Verify(() => rendered.Svg == mermaid.RenderSvg(source, options));
+		}
+
+		Verify(() => Mermaid.Default.Render(source).Svg.Contains("class=\"stm-animation\"", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public void BothRendersReportTheAnimationsProblemsOnce()
+	{
+		var source = "---\nanimation:\n  steps:\n    - show: [A]\n    - travel: nowhere\n---\n" + Flowchart;
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			var expected = new List<MermaidDiagnostic>();
+			Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output, Diagnostics = expected });
+			var diagnostics = new List<MermaidDiagnostic>();
+			var rendered = Mermaid.Default.Render(source, new RenderOptions { Output = output, Diagnostics = diagnostics });
+
+			Verify(() => rendered.IsAnimated && expected.Count > 0);
+			Verify(() => diagnostics.Select(d => d.ToString()).SequenceEqual(expected.Select(d => d.ToString())), $"{string.Join('\n', diagnostics)}");
 		}
 	}
 
@@ -426,15 +458,15 @@ public class AnimatedSvgTests
 		var source = Fixture("request-flow.mmd");
 		var still = Mermaid.Default.RenderSvg(source, Attributes);
 
-		var fromStylesheet = Mermaid.Default.RenderAnimated(source, new RenderOptions { Output = SvgOutput.Stylesheet });
-		var compact = new Mermaid(new MermaidOptions { Look = "calm" }).RenderAnimated(source);
+		var fromStylesheet = Mermaid.Default.Render(source, new RenderOptions { Output = SvgOutput.Stylesheet }).Animation!;
+		var compact = new Mermaid(new MermaidOptions { Look = "calm" }).Render(source, Attributes).Animation!;
 		var calmStill = new Mermaid(new MermaidOptions { Look = "calm" }).RenderSvg(source, Attributes);
 
-		Verify(() => fromStylesheet.FrameAt(TimeSpan.FromSeconds(4.8)) == Mermaid.Default.RenderAnimated(source).FrameAt(TimeSpan.FromSeconds(4.8)));
+		Verify(() => fromStylesheet.FrameAt(TimeSpan.FromSeconds(4.8)) == Mermaid.Default.Render(source, Attributes).Animation!.FrameAt(TimeSpan.FromSeconds(4.8)));
 		Verify(() => !fromStylesheet.Base.Contains("<style", StringComparison.Ordinal));
 		Verify(() => DrawnElements(still).Count == DrawnElements(fromStylesheet.Base).Count + fromStylesheet.Layers.Sum(l => DrawnElements(l.Svg).Count));
 		Verify(() => compact.Base.Length + compact.Layers.Sum(l => l.Svg.Length) > calmStill.Length);
-		Verify(() => ManifestRules.Problems(compact.Manifest!, bundle: false).Count == 0);
+		Verify(() => ManifestRules.Problems(compact.Manifest, bundle: false).Count == 0);
 	}
 
 	[Test]
@@ -444,20 +476,62 @@ public class AnimatedSvgTests
 		var document = Mermaid.Default.Parse(source);
 		var still = Mermaid.Default.RenderSvg(document, Attributes);
 
-		var tooLong = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderAnimated(
-			document,
-			new RenderOptions { Limits = ResourceLimits.Default with { MaxOutputLength = still.Length + 100 } }));
-		Verify(() => tooLong.LimitName == nameof(ResourceLimits.MaxOutputLength));
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			var tooLong = Throws<MermaidResourceLimitException>(() => Mermaid.Default.Render(
+				document,
+				new RenderOptions { Output = output, Limits = ResourceLimits.Default with { MaxOutputLength = still.Length + 100 } }));
+			Verify(() => tooLong.LimitName == nameof(ResourceLimits.MaxOutputLength));
 
-		var late = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderAnimated(
-			document,
-			new RenderOptions { Limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(10), TimeProvider = new SteppingClock() } }));
-		Verify(() => late.LimitName == nameof(ResourceLimits.RenderDeadline));
+			var late = Throws<MermaidResourceLimitException>(() => Mermaid.Default.Render(
+				document,
+				new RenderOptions { Output = output, Limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(10), TimeProvider = new SteppingClock() } }));
+			Verify(() => late.LimitName == nameof(ResourceLimits.RenderDeadline));
+		}
 
 		using var cancelled = new CancellationTokenSource();
 		cancelled.Cancel();
-		Throws<OperationCanceledException>(() => Mermaid.Default.RenderAnimated(document, cancellationToken: cancelled.Token));
-		Throws<OperationCanceledException>(() => Mermaid.Default.RenderAnimated(source, cancellationToken: cancelled.Token));
+		Throws<OperationCanceledException>(() => Mermaid.Default.Render(document, cancellationToken: cancelled.Token));
+		Throws<OperationCanceledException>(() => Mermaid.Default.Render(source, cancellationToken: cancelled.Token));
+	}
+
+	[Test]
+	[Arguments(false)]
+	[Arguments(true)]
+	public void AStillDiagramThroughRenderAllocatesNoMoreThanRenderSvg(bool attributes)
+	{
+		var mermaid = new Mermaid(new MermaidOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+		var disabled = new Mermaid(new MermaidOptions
+		{
+			Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+			Animation = AnimationOptions.Default with { Enabled = false },
+		});
+		var source = Fixture("request-flow.mmd");
+		var plainSource = "---\ntitle: Login request\nconfig:\n  layout: dagre\n---\n" + source.Substring(source.IndexOf("flowchart", StringComparison.Ordinal));
+		var plain = mermaid.Parse(plainSource);
+		var off = disabled.Parse(source);
+
+		// The pooled scratch and the caches grow on the first renders.
+		for (var i = 0; i < 3; i++)
+		{
+			mermaid.Render(plain);
+			mermaid.RenderSvg(plain);
+			disabled.Render(off);
+			disabled.RenderSvg(off);
+		}
+
+		var cases = new (string Name, Action Render, Action RenderSvg)[]
+		{
+			("document", () => mermaid.Render(plain), () => mermaid.RenderSvg(plain)),
+			("source", () => mermaid.Render(plainSource), () => mermaid.RenderSvg(plainSource)),
+			("disabled", () => disabled.Render(off), () => disabled.RenderSvg(off)),
+		};
+		foreach (var (name, render, renderSvg) in cases)
+		{
+			var renderBytes = Allocations.Measure(render);
+			var svgBytes = Allocations.Measure(renderSvg);
+			Verify(() => renderBytes <= svgBytes, $"{name}: {renderBytes} against {svgBytes}");
+		}
 	}
 
 	[Test]
@@ -471,21 +545,21 @@ public class AnimatedSvgTests
 		// The pooled scratch and the caches grow on the first renders.
 		for (var i = 0; i < 3; i++)
 		{
-			mermaid.RenderAnimated(document);
+			mermaid.Render(document);
 			mermaid.RenderSvg(document);
 			mermaid.RenderSvg(plain);
 		}
 
 		var stillBytes = Allocations.Measure(() => mermaid.RenderSvg(document));
 		var plainBytes = Allocations.Measure(() => mermaid.RenderSvg(plain));
-		var animatedBytes = Allocations.Measure(() => mermaid.RenderAnimated(document));
+		var animatedBytes = Allocations.Measure(() => mermaid.Render(document));
 
 		// A still render of a diagram with an animation records no layer, and allocates what it does without the block.
 		Verify(() => stillBytes == plainBytes, $"{stillBytes} against {plainBytes}");
 		Verify(() => animatedBytes < stillBytes * 4, $"{animatedBytes} against {stillBytes}");
 	}
 
-	private static AnimatedSvg Render(string block, string diagram) => Mermaid.Default.RenderAnimated($"---\n{block}\n---\n{diagram}");
+	private static AnimatedSvg Render(string block, string diagram) => Mermaid.Default.Render($"---\n{block}\n---\n{diagram}").Animation!;
 
 	// The manifest without the members that name or hold the SVGs, in which its two forms differ.
 	private static string WithoutSvgs(string manifest)

@@ -271,7 +271,7 @@ public sealed partial class Mermaid : IMermaid
 	private string RenderSvg(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		var scratch = _bufferPool.Rent();
-		Render(document, scratch.Output, options, limits, checkpoint, scratch);
+		Draw(document, scratch.Output, options, limits, checkpoint, scratch);
 		var svg = Encoding.UTF8.GetString(scratch.Output.WrittenSpan);
 		ResourceGuard.OutputLength(svg.Length, limits);
 		_bufferPool.Return(scratch);
@@ -288,7 +288,7 @@ public sealed partial class Mermaid : IMermaid
 		var counter = new CountingBufferWriter(utf8Destination);
 		var limits = options?.Limits ?? _options.Limits;
 		var scratch = _bufferPool.Rent();
-		Render(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
+		Draw(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
 		ResourceGuard.OutputLength(counter.Written, limits);
 		_bufferPool.Return(scratch);
 	}
@@ -489,12 +489,12 @@ public sealed partial class Mermaid : IMermaid
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
 	/// <param name="capture">
-	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, what the render gives the
-	/// layers: the animation with its states and travels lowered, the placed callouts, groups and reasons, and the
+	/// For the layers of <see cref="Render(MermaidDocument, RenderOptions?, CancellationToken)"/>, what the render gives
+	/// them: the animation with its states and travels lowered, the placed callouts, groups and reasons, and the
 	/// recording of its animated elements. The render is then in the attribute output, without
 	/// <see cref="Looks.LookOptions.CompactOutput"/>.
 	/// </param>
-	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, AnimatedCapture? capture = null)
+	private void Draw(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, AnimatedCapture? capture = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -536,13 +536,13 @@ public sealed partial class Mermaid : IMermaid
 			svgOutput = SvgOutput.Attributes;
 		}
 
-		// The stylesheet output plays the animation, and the layers of RenderAnimated play the one it gives with the edge
-		// animations of mermaid.js's own syntax, which the stylesheet output draws as mermaid.js does. A travel that draws
-		// overlays is lowered only for an output that plays it, from the links the layout drew.
+		// The stylesheet output plays the animation, and the layers of Render's animation play the one it gives with the
+		// edge animations of mermaid.js's own syntax, which the stylesheet output draws as mermaid.js does. A travel that
+		// draws overlays is lowered only for an output that plays it, from the links the layout drew.
 		var animated = module as IAnimatedRenderer;
 		if (capture is not null)
 		{
-			capture.Model = capture.Enabled ? Played(document, module, layout, context, limits) : null;
+			capture.Model = animationOptions.Enabled ? Played(document, module, layout, limits, capture.Diagnostics) : null;
 		}
 
 		var model = animationOptions.Enabled && animated is not null ? capture?.Model ?? document.Animation : null;

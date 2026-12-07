@@ -1,12 +1,13 @@
 using System.Text.RegularExpressions;
 using SplashTheMusical.Animations;
+using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
 
 namespace SplashTheMusical.Tests.Animations;
 
 /// <summary>
-/// mermaid.js's own edge animations in <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>:
+/// mermaid.js's own edge animations in the animation of <see cref="Mermaid.Render(MermaidDocument, RenderOptions?, CancellationToken)"/>:
 /// <c>animate</c>, <c>animation</c> and a <c>classDef</c> or <c>style</c> animation of the <c>dash</c> keyframes are
 /// <c>flow</c> tracks, and <c>step</c> edges are <c>travel</c> tracks in their steps, merged with the animation block's.
 /// </summary>
@@ -37,7 +38,7 @@ public class EdgeAnimationModelTests
 	[Arguments("e1@{ animation: slow }", 50)]
 	public void AnimateAndAnimationAreAFlowForTheCycleAtMermaidsSpeed(string data, int seconds)
 	{
-		var animation = Mermaid.Default.RenderAnimated($"flowchart LR\n  A e1@--> B\n  {data}\n").Animation!;
+		var animation = Animated($"flowchart LR\n  A e1@--> B\n  {data}\n")!.Animation;
 
 		Verify(() => animation.Duration == TimeSpan.FromSeconds(seconds));
 		Verify(() => animation.Loop && animation.Hold == TimeSpan.Zero && animation.Intro == TimeSpan.Zero);
@@ -55,7 +56,7 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void FlowsOfTwoSpeedsShareTheLongerCycle()
 	{
-		var animation = Mermaid.Default.RenderAnimated("flowchart LR\n  A e1@--> B\n  B e2@--> C\n  e1@{ animation: fast }\n  e2@{ animation: slow }\n").Animation!;
+		var animation = Animated("flowchart LR\n  A e1@--> B\n  B e2@--> C\n  e1@{ animation: fast }\n  e2@{ animation: slow }\n")!.Animation;
 
 		Verify(() => animation.Duration == TimeSpan.FromSeconds(50));
 		Verify(() => animation.Tracks.Select(t => t.Target).SequenceEqual(["e1", "e2"]));
@@ -69,17 +70,17 @@ public class EdgeAnimationModelTests
 	public void AClassDefOrStyleAnimationOfTheDashKeyframesIsAFlowAtItsDuration()
 	{
 		// mermaid splits a classDef at its commas, so the dash array is 9, which SVG repeats.
-		var classDef = Mermaid.Default.RenderAnimated("""
+		var classDef = Animated("""
 			flowchart LR
 			  A e1@--> B
 			  classDef animate stroke-dasharray: 9,5,stroke-dashoffset: 900,animation: dash 25s linear infinite;
 			  class e1 animate
-			""").Animation!;
-		var linkStyle = Mermaid.Default.RenderAnimated("""
+			""")!.Animation;
+		var linkStyle = Animated("""
 			flowchart LR
 			  A --> B
 			  linkStyle 0 stroke-dasharray: 6 4,stroke-dashoffset: -500,animation: dash 10s linear infinite
-			""").Animation!;
+			""")!.Animation;
 
 		Verify(() => classDef.Duration == TimeSpan.FromSeconds(25));
 		Verify(() => classDef.Tracks.Single().Keyframes[0].Value == new AnimationDash([9, 9], 900));
@@ -94,12 +95,12 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void AStyleReplacesTheAnimationClassesOffsetAndAnimationButNotItsPattern()
 	{
-		var animation = Mermaid.Default.RenderAnimated("""
+		var animation = Animated("""
 			flowchart LR
 			  A e1@--> B
 			  e1@{ animate: true }
 			  linkStyle 0 stroke-dasharray: 3,stroke-dashoffset: 140,animation: dash 2s linear infinite
-			""").Animation!;
+			""")!.Animation;
 
 		// The class's 9,5 is important, and 140 units in 2 s is 70 a second.
 		Verify(() => animation.Duration == TimeSpan.FromSeconds(2));
@@ -115,15 +116,17 @@ public class EdgeAnimationModelTests
 	[Arguments("e1@{ animate: true }\n  linkStyle 0 animation: dash 0s linear infinite")]
 	public void DashesABrowserDoesNotMoveAreNoFlow(string styles)
 	{
-		var animated = Mermaid.Default.RenderAnimated($"flowchart LR\n  A e1@--> B\n  {styles}\n");
+		var source = $"flowchart LR\n  A e1@--> B\n  {styles}\n";
+		var rendered = Mermaid.Default.Render(source, Attributes);
 
-		Verify(() => !animated.IsAnimated && animated.Manifest is null);
+		Verify(() => !rendered.IsAnimated && rendered.Animation is null);
+		Verify(() => rendered.Svg == Mermaid.Default.RenderSvg(source, Attributes));
 	}
 
 	[Test]
 	public void StepEdgesAreTravelsInTheirStepsAtTheStepDuration()
 	{
-		var animation = Mermaid.Default.RenderAnimated(Steps).Animation!;
+		var animation = Animated(Steps)!.Animation;
 
 		Verify(() => animation.Duration == TimeSpan.FromSeconds(1.5) && animation.Hold == TimeSpan.Zero && animation.Loop);
 		Verify(() => animation.Steps.Select(s => (s.Begin.TotalSeconds, s.End.TotalSeconds)).SequenceEqual([(0, 0.5), (0.5, 1), (1, 1.5)]));
@@ -146,10 +149,9 @@ public class EdgeAnimationModelTests
 	public void StepNumbersKeepTheirBadgesInTheLayers()
 	{
 		var source = Steps.Replace("stepDuration: 0.5", "stepDuration: 0.5\n    stepNumbers: true", StringComparison.Ordinal);
-		var animated = Mermaid.Default.RenderAnimated(source);
+		var animated = Animated(source)!;
 		var still = Mermaid.Default.RenderSvg(source, Attributes);
 
-		Verify(() => animated.IsAnimated);
 		Verify(() => Count(still, "edge-step-badge") > 0);
 		Verify(() => Count(animated.Base, "edge-step-badge") + animated.Layers.Sum(l => Count(l.Svg, "edge-step-badge")) == Count(still, "edge-step-badge"));
 		Verify(() => Count(animated.FrameAt(TimeSpan.FromSeconds(0.25)), "edge-step-badge") == Count(still, "edge-step-badge"));
@@ -158,7 +160,7 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void TheBlocksTracksWinOnTheSameTargetAndProperty()
 	{
-		var animation = Mermaid.Default.RenderAnimated("""
+		var animation = Animated("""
 			---
 			animation:
 			  steps:
@@ -173,7 +175,7 @@ public class EdgeAnimationModelTests
 			  C e3@--> D
 			  e2@{ step: 1 }
 			  e3@{ animation: slow }
-			""").Animation!;
+			""")!.Animation;
 
 		// The block's two steps of 1 s, its hold and its tracks, then e3's flow over its cycle. e1's dash and e2's travel
 		// are the block's.
@@ -189,7 +191,7 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void StepsPastTheBlockAddALastStep()
 	{
-		var animation = Mermaid.Default.RenderAnimated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 4 }\n").Animation!;
+		var animation = Animated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 4 }\n")!.Animation;
 
 		Verify(() => animation.Duration == TimeSpan.FromSeconds(4));
 		Verify(() => animation.Steps.Count == 3 && animation.Steps[2] is { Label: "Step 3", From: null, To: null });
@@ -203,9 +205,9 @@ public class EdgeAnimationModelTests
 	{
 		foreach (var source in new[] { Fast, Steps, Steps.Replace("---\nconfig:", "---\nanimation: trace\nconfig:", StringComparison.Ordinal) })
 		{
-			var animated = Mermaid.Default.RenderAnimated(source);
+			var animated = Animated(source)!;
 
-			var file = ManifestRules.Problems(animated.Manifest!, bundle: false);
+			var file = ManifestRules.Problems(animated.Manifest, bundle: false);
 			var bundle = ManifestRules.Problems(animated.WriteBundle(), bundle: true);
 			Verify(() => file.Count == 0, $"{string.Join('\n', file)}");
 			Verify(() => bundle.Count == 0, $"{string.Join('\n', bundle)}");
@@ -215,7 +217,7 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void AFlowsFramesMoveTheDashesFromTheStill()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fast);
+		var animated = Animated(Fast)!;
 		var still = Mermaid.Default.RenderSvg(Fast, Attributes);
 
 		Verify(() => animated.FrameAt(TimeSpan.Zero) == still);
@@ -228,7 +230,7 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void AStepsFramesRunItsDotAndShowItsHighlight()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Steps);
+		var animated = Animated(Steps)!;
 		var still = Mermaid.Default.RenderSvg(Steps, Attributes);
 
 		var moving = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));
@@ -251,6 +253,8 @@ public class EdgeAnimationModelTests
 			var svg = Mermaid.Default.RenderSvg(source);
 
 			Verify(() => !svg.Contains("stm-anim", StringComparison.Ordinal) && !svg.Contains("<metadata", StringComparison.Ordinal));
+			Verify(() => Mermaid.Default.Render(source).Svg == svg);
+			Verify(() => Mermaid.Default.Render(source, Attributes).Svg == Mermaid.Default.RenderSvg(source, Attributes));
 		}
 
 		Verify(() => Mermaid.Default.RenderSvg(Fast).Contains("edge-animation-fast", StringComparison.Ordinal));
@@ -263,24 +267,35 @@ public class EdgeAnimationModelTests
 		var diagnostics = new List<MermaidDiagnostic>();
 		var options = new RenderOptions { Limits = ResourceLimits.Default with { MaxAnimationDuration = TimeSpan.FromSeconds(10) }, Diagnostics = diagnostics };
 
-		var alone = Mermaid.Default.RenderAnimated(Fast, options);
+		var alone = Animated(Fast, options);
 		// With a block a flow takes the block's cycle, and a step past it makes the cycle longer.
-		var withBlock = Mermaid.Default.RenderAnimated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 20 }\n", options);
+		var withBlock = Animated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 20 }\n", options);
 
-		Verify(() => !alone.IsAnimated);
-		Verify(() => withBlock.IsAnimated && withBlock.Animation!.Tracks.All(t => t.Property == AnimationProperty.Opacity));
+		Verify(() => alone is null);
+		Verify(() => withBlock is not null && withBlock.Animation.Tracks.All(t => t.Property == AnimationProperty.Opacity));
 		Verify(() => diagnostics.Count == 2 && diagnostics.TrueForAll(d => d.Severity == DiagnosticSeverity.Warning && d.Message.Contains("MaxAnimationDuration", StringComparison.Ordinal)));
 
-		var few = Mermaid.Default.RenderAnimated(Steps, new RenderOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 2 } });
-		Verify(() => !few.IsAnimated);
+		var few = Animated(Steps, new RenderOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 2 } });
+		Verify(() => few is null);
 	}
 
 	[Test]
 	public void ADisabledAnimationDrawsTheStill()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Fast, new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } });
+		var rendered = Mermaid.Default.Render(Fast, Attributes with { Animation = AnimationOptions.Default with { Enabled = false } });
 
-		Verify(() => !animated.IsAnimated && animated.Base == Mermaid.Default.RenderSvg(Fast, Attributes));
+		Verify(() => !rendered.IsAnimated && rendered.Svg == Mermaid.Default.RenderSvg(Fast, Attributes));
+	}
+
+	[Test]
+	public void AFlowchartWithoutEdgeAnimationsMayNotAnimateItsEdges()
+	{
+		var plain = (FlowchartDocument)Mermaid.Default.Parse("flowchart LR\n  A e1@--> B\n  classDef hot fill:#f00\n  class A hot\n");
+		var animated = (FlowchartDocument)Mermaid.Default.Parse(Fast);
+		var styled = (FlowchartDocument)Mermaid.Default.Parse("flowchart LR\n  A --> B\n  linkStyle default animation: dash 2s\n");
+
+		Verify(() => !FlowchartEdgeAnimations.MayAnimate(plain));
+		Verify(() => FlowchartEdgeAnimations.MayAnimate(animated) && FlowchartEdgeAnimations.MayAnimate(styled));
 	}
 
 	[Test]
@@ -290,6 +305,8 @@ public class EdgeAnimationModelTests
 
 		Verify(() => document.Animation is null);
 	}
+
+	private static AnimatedSvg? Animated(string source, RenderOptions? options = null) => Mermaid.Default.Render(source, options).Animation;
 
 	private static int Count(string text, string part) => (text.Length - text.Replace(part, "", StringComparison.Ordinal).Length) / part.Length;
 }

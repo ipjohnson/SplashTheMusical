@@ -188,8 +188,9 @@ public sealed class SvgWriter
 
 	/// <summary>
 	/// Starts the elements of the element <paramref name="id"/> names, which an animation can play as one layer: the
-	/// elements the renderer writes until <see cref="EndLayer"/>. It records them only in the attribute output of
-	/// <see cref="Mermaid.RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/>, and changes no output.
+	/// elements the renderer writes until <see cref="EndLayer"/>. It records them only in the layered attribute output
+	/// of the animation of <see cref="Mermaid.Render(MermaidDocument, RenderOptions?, CancellationToken)"/>, and changes
+	/// no output.
 	/// </summary>
 	internal void BeginLayer(string id)
 	{

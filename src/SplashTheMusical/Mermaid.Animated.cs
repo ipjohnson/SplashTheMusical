@@ -8,52 +8,68 @@ namespace SplashTheMusical;
 
 public sealed partial class Mermaid
 {
-	/// <summary>
-	/// Renders the diagram's animation for a player without CSS: <see cref="AnimatedSvg"/>'s base SVG, one SVG per
-	/// animated element and the manifest, all in the attribute output. It writes the attribute output of
-	/// <see cref="RenderOptions.Output"/> or <see cref="MermaidOptions.Output"/>, or <see cref="SvgOutput.Attributes"/>
-	/// when that is the stylesheet output, and leaves out <see cref="Looks.LookOptions.CompactOutput"/>, so the base and the
-	/// layers are cut from the still attribute output as <see cref="RenderSvg(MermaidDocument, RenderOptions?, CancellationToken)"/>
-	/// writes it without compact output.
-	/// </summary>
-	/// <remarks>
-	/// The parse and the render share one <see cref="ResourceLimits.RenderDeadline"/>, and the base, the layers and the
-	/// manifest together are held to <see cref="ResourceLimits.MaxOutputLength"/>.
-	/// </remarks>
-	public AnimatedSvg RenderAnimated(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
+	/// <inheritdoc cref="IMermaid.Render(ReadOnlySpan{char}, RenderOptions?, CancellationToken)"/>
+	public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		var limits = options?.Limits ?? _options.Limits;
 		var checkpoint = Checkpoint.Start(limits, cancellationToken);
-		return RenderAnimated(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint), options, limits, checkpoint);
+		return Render(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint), options, limits, checkpoint);
 	}
 
-	/// <inheritdoc cref="RenderAnimated(ReadOnlySpan{char}, RenderOptions?, CancellationToken)"/>
-	public AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
+	/// <inheritdoc cref="IMermaidRenderer.Render(MermaidDocument, RenderOptions?, CancellationToken)"/>
+	public RenderedSvg Render(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		var limits = options?.Limits ?? _options.Limits;
-		return RenderAnimated(document, options, limits, Checkpoint.Start(limits, cancellationToken));
+		return Render(document, options, limits, Checkpoint.Start(limits, cancellationToken));
 	}
 
-	private AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
+	private RenderedSvg Render(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var capture = new AnimatedCapture((options?.Animation ?? _options.Animation).Enabled);
+		var enabled = (options?.Animation ?? _options.Animation).Enabled;
+		var model = enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
+		var edges = enabled && ModuleFor(document) is IEdgeAnimations edgeModule && edgeModule.MayAnimateEdges(document);
+		if (model is null && !edges)
+		{
+			return new RenderedSvg(RenderSvg(document, options, limits, checkpoint), null);
+		}
+
+		// The layered render is the still attribute output without compact output, which draws every state and every
+		// message overlay. When the options ask for that output and the animation has neither, it is also the SVG, so
+		// one render gives both. The edge animations of mermaid.js's own syntax add neither.
+		var shared = (options?.Output ?? _options.Output).PresentationAttributes
+			&& !LookFor(options).Options.CompactOutput
+			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)));
+		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
+		var layerOptions = !shared && options is { Diagnostics: not null } ? options with { Diagnostics = null } : options;
+		var (still, animated) = RenderLayers(document, layerOptions, limits, checkpoint, options?.Diagnostics);
+		return new RenderedSvg(svg ?? still, animated);
+	}
+
+	/// <summary>
+	/// The still attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>, and the animation it plays, as
+	/// <see cref="Played"/> gives it, cut from it into the base and the layers, with the manifest. The animation is held
+	/// to <see cref="ResourceLimits.MaxOutputLength"/> as a whole, and is <c>null</c> when the render lowers none.
+	/// </summary>
+	/// <param name="diagnostics">Where the warning goes when the edge animations are left out.</param>
+	private (string Still, AnimatedSvg? Animation) RenderLayers(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, ICollection<MermaidDiagnostic>? diagnostics)
+	{
+		var capture = new AnimatedCapture(diagnostics);
 		var scratch = _bufferPool.Rent();
-		Render(document, scratch.Output, options, limits, checkpoint, scratch, capture);
+		Draw(document, scratch.Output, options, limits, checkpoint, scratch, capture);
 		var bytes = scratch.Output.WrittenSpan.ToArray();
 		_bufferPool.Return(scratch);
 		var still = Encoding.UTF8.GetString(bytes);
-		long total = still.Length;
-		ResourceGuard.OutputLength(total, limits);
+		ResourceGuard.OutputLength(still.Length, limits);
 		if (capture.Animation is not { } animation || capture.Model is not { } model)
 		{
-			return new AnimatedSvg(still, limits);
+			return (still, null);
 		}
 
 		checkpoint.Check();
 		var layered = new LayeredDocument(bytes, capture.Recording!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, model, capture.States, capture.Messages, capture.Attention?.View);
 		var @base = layered.PartSvg(layered.Parts[0]);
-		total = @base.Length;
+		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
 		foreach (var part in layered.Parts.Skip(1))
 		{
@@ -66,7 +82,7 @@ public sealed partial class Mermaid
 
 		var manifest = layered.Manifest(null, null);
 		ResourceGuard.OutputLength(total + manifest.Length, limits);
-		return new AnimatedSvg(layered, still, @base, layers, manifest, limits);
+		return (still, new AnimatedSvg(layered, still, @base, layers, manifest, limits));
 	}
 
 	/// <summary>
@@ -74,7 +90,7 @@ public sealed partial class Mermaid
 	/// <paramref name="layout"/> draws, or <c>null</c> when it lasts no time. Edge animations past the limits are left
 	/// out with a warning.
 	/// </summary>
-	private static DiagramAnimation? Played(MermaidDocument document, IDiagramModule module, DiagramLayout layout, DiagramRenderContext context, ResourceLimits limits)
+	private static DiagramAnimation? Played(MermaidDocument document, IDiagramModule module, DiagramLayout layout, ResourceLimits limits, ICollection<MermaidDiagnostic>? diagnostics)
 	{
 		var model = document.Animation;
 		if (module is IEdgeAnimations source && source.EdgeAnimations(layout) is { } edges)
@@ -82,7 +98,7 @@ public sealed partial class Mermaid
 			model = edges.With(model, ScopeOf(module, document), limits, out var dropped);
 			if (dropped is not null)
 			{
-				context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, dropped, 0, 0));
+				diagnostics?.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, dropped, 0, 0));
 			}
 		}
 
@@ -121,14 +137,14 @@ public sealed partial class Mermaid
 	}
 
 	/// <summary>
-	/// What a render for <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> gives the
-	/// layers: <see cref="Model"/> with its states and travels lowered, the lowerings, the placed callouts, groups and
+	/// What a render for the layers of <see cref="Render(MermaidDocument, RenderOptions?, CancellationToken)"/> gives
+	/// them: <see cref="Model"/> with its states and travels lowered, the lowerings, the placed callouts, groups and
 	/// reasons, and the recording of the elements the lowered animation names.
 	/// </summary>
-	/// <param name="enabled">Whether <see cref="AnimationOptions.Enabled"/> lets the render animate.</param>
-	private sealed class AnimatedCapture(bool enabled)
+	/// <param name="diagnostics">Where the warning goes when the edge animations are left out.</param>
+	private sealed class AnimatedCapture(ICollection<MermaidDiagnostic>? diagnostics)
 	{
-		public bool Enabled { get; } = enabled;
+		public ICollection<MermaidDiagnostic>? Diagnostics { get; } = diagnostics;
 
 		/// <summary>The animation the layers play, as <see cref="Played"/> gives it, or <c>null</c> when it is off or lasts no time.</summary>
 		public DiagramAnimation? Model { get; set; }

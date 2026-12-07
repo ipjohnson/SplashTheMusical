@@ -263,6 +263,8 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 	EdgeAnimations? IEdgeAnimations.EdgeAnimations(DiagramLayout layout) => FlowchartEdgeAnimations.Of((FlowchartLayout)layout);
 
+	bool IEdgeAnimations.MayAnimateEdges(MermaidDocument document) => FlowchartEdgeAnimations.MayAnimate((FlowchartDocument)document);
+
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>
 	private const double TitleFontSize = 18;
 

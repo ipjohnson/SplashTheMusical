@@ -45,6 +45,19 @@ internal static class FlowchartEdgeAnimations
 			: new EdgeAnimations(flows, steps, TimeSpan.FromSeconds(stepDuration), stepCount);
 	}
 
+	/// <summary>
+	/// Whether an edge has <c>animate</c>, <c>animation</c> or <c>step</c>, or an edge style, <c>linkStyle default</c> or
+	/// <c>classDef</c> holds an <c>animation</c>, which <see cref="Of"/> then reads from the drawn edges.
+	/// </summary>
+	public static bool MayAnimate(FlowchartDocument document)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		static bool Animates(IEnumerable<string>? styles) => styles?.Any(s => s.Contains("animation", StringComparison.OrdinalIgnoreCase)) == true;
+		return document.Edges.Exists(e => e.Animate == true || e.Animation is not null || e.Step is not null || Animates(e.Styles))
+			|| Animates(document.DefaultEdgeStyles)
+			|| document.Classes.Exists(c => Animates(c.Styles));
+	}
+
 	private static void Collect(FlowchartDrawing drawing, List<FlowchartEdgeDrawing> edges)
 	{
 		edges.AddRange(drawing.Edges);

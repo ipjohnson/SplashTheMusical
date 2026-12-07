@@ -142,7 +142,7 @@ public class AnimationAttentionTests
 	[Test]
 	public void EachStepsFrameShowsItsCalloutsGroupsAndReasons()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 
 		Verify(() => Shown(animated.FrameAtStep(0)).SequenceEqual(["callout:pool exhausted after 30 s of waiting for a connection"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(0)))}");
 		Verify(() => Shown(animated.FrameAtStep(1)).SequenceEqual(["group:Payments", "because:table locks"]), $"{string.Join(" | ", Shown(animated.FrameAtStep(1)))}");
@@ -154,7 +154,7 @@ public class AnimationAttentionTests
 	[Test]
 	public void AFrameDimsWhatTheFocusDoesNotLight()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 
 		// Client is hidden until the last step, so its opacity is 0, not the dim.
 		Verify(() => DimmedNodes(animated.FrameAtStep(0)).SequenceEqual(["Billing", "Cron", "Ledger"]), $"{string.Join(", ", DimmedNodes(animated.FrameAtStep(0)))}");
@@ -166,7 +166,7 @@ public class AnimationAttentionTests
 	[Test]
 	public void ACloseFocusMovesTheViewInAndBack()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 		var still = ViewBox(animated.Base);
 		var close = ViewBox(animated.FrameAtStep(2));
 		var after = ViewBox(animated.FrameAtStep(3));
@@ -184,7 +184,7 @@ public class AnimationAttentionTests
 	[Test]
 	public void TheManifestHasALayerPerOverlayNamedByWhatItIsDrawnFor()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 		var problems = ManifestRules.Problems(animated.Manifest!, bundle: false);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
 		var names = manifest.RootElement.GetProperty("names");
@@ -203,7 +203,7 @@ public class AnimationAttentionTests
 	public void TheStylesheetOutputPlaysEachActionAndMovesTheView()
 	{
 		var svg = Mermaid.Default.RenderSvg(Source);
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 		var metadata = Regex.Match(svg, "<metadata class=\"stm-animation\">(.*?)</metadata>").Groups[1].Value.Replace("&quot;", "\"", StringComparison.Ordinal);
 		using var json = JsonDocument.Parse(metadata);
 		using var manifest = JsonDocument.Parse(animated.Manifest!);
@@ -220,7 +220,7 @@ public class AnimationAttentionTests
 	[Test]
 	public void CalloutsOfOneStepStackApartAndClearOfTheDiagram()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Source);
+		var animated = Mermaid.Default.Render(Source).Animation!;
 		var frame = XDocument.Parse(animated.FrameAtStep(2));
 		var boxes = Groups(frame, "stm-attention-callout")
 			.Where(g => !g.Ancestors().Any(a => a.Attribute("opacity")?.Value == "0"))
@@ -259,7 +259,7 @@ public class AnimationAttentionTests
 	[Test]
 	public void ASequenceDiagramPlaysEachAction()
 	{
-		var animated = Mermaid.Default.RenderAnimated(Sequence);
+		var animated = Mermaid.Default.Render(Sequence).Animation!;
 		var problems = ManifestRules.Problems(animated.Manifest!, bundle: false);
 
 		Verify(() => Mermaid.Default.Parse(Sequence).Animation!.Problems.Count == 0);
@@ -330,7 +330,7 @@ public class AnimationAttentionTests
 		Verify(() => animation.Tracks[2].Keyframes[0].Value == new AnimationNote("look here", null));
 		Verify(() => animation.Tracks[3].Keyframes[0].Value == AnimationFocus.CloseIn);
 		Verify(() => animation.Problems.Count == 1 && animation.Problems[0].Code == AnimationProblemCode.PropertyNotApplicable, $"{string.Join('\n', animation.Problems.Select(p => p.Message))}");
-		var animated = Mermaid.Default.RenderAnimated(Tracks);
+		var animated = Mermaid.Default.Render(Tracks).Animation!;
 
 		// The group and the callout show for the whole cycle, so they need no layer of their own.
 		Verify(() => animated.Layers.Any(l => l.Id == "A~because-0" && l.Svg.Contains(">shared cache<", StringComparison.Ordinal)));

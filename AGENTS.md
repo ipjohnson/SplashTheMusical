@@ -536,8 +536,9 @@ dot, highlight and badge. `FlowchartStepBadges` places the badges as `chooseBadg
 `CssReducedMotionRule` hides the dots for a viewer who asks for less motion. `SvgValues` takes `animateMotion` and
 `animateTransform`, and `attributeName` only as `transform`. The oracle records the animations as the facts of
 [the oracle README](tools/oracle/README.md#edge-animation-facts), `FlowchartAnimationFacts` reads the same facts from
-STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them. `Mermaid.RenderAnimated` plays them in
-the layers: `FlowchartEdgeAnimations` reads the edges the layout drew, and `EdgeAnimations.With` adds a `flow` per edge
+STM's SVG, and `EdgeAnimationTests` and `FlowchartAnimationTests` hold them. `Mermaid.Render` plays them in the
+layers of `RenderedSvg.Animation`: `FlowchartEdgeAnimations.MayAnimate` reads the source without a layout, so a
+flowchart without them is drawn once, `FlowchartEdgeAnimations.Of` reads the edges the layout drew, and `EdgeAnimations.With` adds a `flow` per edge
 whose dashes move and a `travel` per step edge to the document's animation, where the block's tracks win. The parsed
 document and the stylesheet output are unchanged, and `EdgeAnimationModelTests` holds them.
 
@@ -549,7 +550,11 @@ expansion into the source, and `stm animate --expand`, `--resolve` and `--check`
 problems. `AnimationModelTests`, `AnimationProblemTests` and `AnimationBasicTests` hold the model, the last of them
 against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation`, and `StmAnimateTests` the command.
 
-`Mermaid.RenderAnimated` writes an animated diagram's layered attribute output, an `AnimatedSvg`. A renderer marks the
+`Mermaid.Render` is the one call a host makes for every diagram. Its `RenderedSvg`, a struct, holds the SVG
+`RenderSvg` gives and, when the diagram animates, its layered attribute output, an `AnimatedSvg`, so a still diagram
+allocates no more than `RenderSvg`, as `AnimatedSvgTests` holds. A second render writes the layers unless the SVG is
+already the attribute output without compact output and the animation has no state or message actions, which the
+layers draw and the still attribute output does not. A renderer marks the
 elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
 do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
 subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each

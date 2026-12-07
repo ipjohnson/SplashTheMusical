@@ -211,22 +211,36 @@ corpus cases through flutter_svg 2.3.0 and fails when it discards an element.
 ### Animation for viewers without CSS
 
 A flowchart or sequence diagram with an `animation:` block in its front matter, which
-[docs/animation.md](docs/animation.md) designs, renders for a player without CSS with `RenderAnimated`:
+[docs/animation.md](docs/animation.md) designs, animates. `Render` takes every diagram, and its result says whether
+it animates:
 
 ```csharp
-AnimatedSvg animated = Mermaid.Default.RenderAnimated(source);
+var options = new RenderOptions { Output = SvgOutput.Attributes };
+RenderedSvg rendered = Mermaid.Default.Render(source, options);
 
+if (!rendered.IsAnimated)
+{
+    Draw(rendered.Svg);                     // what RenderSvg writes, and all a still diagram allocates
+    return;
+}
+
+AnimatedSvg animated = rendered.Animation;
 string background = animated.Base;          // the untouched elements the still draws first
 foreach (AnimatedLayer layer in animated.Layers)
 {
     Draw(layer.Id, layer.Svg);              // the rest of the still in its order, drawn over the base
 }
 
-string? manifest = animated.Manifest;       // the steps, their labels and the tracks; null when nothing animates
+string manifest = animated.Manifest;        // the steps, their labels and the tracks
 string bundle = animated.WriteBundle();     // the manifest with every SVG's text inlined, as one JSON document
 string still = animated.FrameAtStep(2);     // the still at the end of the third step
 string frame = animated.FrameAt(TimeSpan.FromSeconds(1.5));
 ```
+
+`rendered.Svg` is the SVG of the output the options name, the string `RenderSvg` gives. In the stylesheet output it
+plays the animation with CSS in a browser. The base, the layers and the manifest are always in the attribute output
+without `CompactOutput`. When the options name that output and the animation has no state or message actions, one
+render gives the SVG and the layers. Otherwise the layers take a second render.
 
 The manifest follows [docs/animation/manifest.schema.json](docs/animation/manifest.schema.json), and
 [docs/animation.md](docs/animation.md#the-attribute-output-and-the-flutter-player) says how a player reads it. Each
