@@ -111,6 +111,12 @@ public sealed class DiagramRenderContext
 	/// </summary>
 	internal Animations.StateDrawing? States { get; set; }
 
+	/// <summary>
+	/// The tokens, trails, streams and drawings of the travels, which the renderer writes after each link and after the
+	/// nodes, or <c>null</c> when the output plays no animation or it has none.
+	/// </summary>
+	internal Animations.MessageDrawing? Messages { get; set; }
+
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
 	internal bool RecordDagreInputs { get; init; }
 

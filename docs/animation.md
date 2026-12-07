@@ -12,7 +12,9 @@ ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by
 so are the [attention actions](#attention-actions) `focus`, `callout`, `group` and `because` of
 ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, the [failure actions](#failure-actions)
 `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503,
-and the [endings](#endings) of ipjohnson/SplashTheMusical#506, by `AnimationReader` and `AnimationEndings`. Its
+the [message actions](#message-actions) of ipjohnson/SplashTheMusical#504, by `AnimationMessages` and
+`MessageDrawing`, and the [endings](#endings) of ipjohnson/SplashTheMusical#506, by `AnimationReader` and
+`AnimationEndings`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -228,6 +230,12 @@ animation:
 | `callout` | Puts a short text clear of the diagram, with a leader line to a node, an edge or a message, until the step ends. |
 | `group` | Draws a labelled outline around nodes or participants the diagram does not group, until the step ends. |
 | `because` | Draws a curved line from one node or participant to another that no link joins, with its reason beside the bend, until the step ends. |
+| `ping` | Runs a request along the target links in the first half of the step and its reply back in the second. |
+| `stream` | Runs a continuous flow of tokens along the target links for the step, or for the whole animation. |
+| `draw` | Draws the target links from their source, their arrowheads landing on arrival. They are hidden until then. |
+| `erase` | Takes the target links back to their source and hides them. |
+
+`travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
 
 A step may name `duration` to take more or less than `stepDuration`, and `label` to give its caption.
 
@@ -242,7 +250,7 @@ animation:
 ```
 
 A `travel` of a route runs its hops one after another, each an equal share of the step, and keeps each hop it has
-taken highlighted until the step ends. The other actions take every hop of a route at once. A reply hop runs its dot
+taken highlighted until the step ends. The route's `"text"` runs along it as a token with that text. The other actions take every hop of a route at once. A reply hop runs its dot
 and its highlight from the link's end to its start, and a `flow` of one marches its dashes backwards.
 
 A `travel` dot is visible only while it moves, and a highlight lasts until the next step begins. So the frame at a
@@ -266,6 +274,9 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `callout` | `callout` of the text and its `as` at the step's begin, and `none` at the next step's begin |
 | `group` | One track of all the nodes, a list target: `group` of the label and its `as` at the step's begin, and `none` at the next step's begin |
 | `because` | One track of the route `cause -> effect` with the ends' ids: `because` of the reason and its `as` at the step's begin, and `none` at the next step's begin |
+| `travel` as a map, `ping` | `travel` as a plain `travel` gives it, with its `token`, `becomes` and `ends`, as [message actions](#message-actions) says |
+| `stream` | `travel` from the step's begin for the whole step, or from 0 for the cycle with `always`, with `stream` of its rate |
+| `draw`, `erase` | `travel` from the step's begin for the whole step, a route's hops one after another, with `draw: true` or `erase: true` |
 
 The failure actions expand as [failure actions](#failure-actions) says.
 
@@ -337,6 +348,82 @@ green, red and blue otherwise, brighter on a dark background. `warn` is Mermaide
 or white until it has a contrast of 3 to 1 with the theme's `background`, and its text and glyph have 4.5 to 1 on it.
 `AnimationStateTests` holds the contrast in every look of `Mermaid.CoreLooks` and `ColorSchemeLook.BuiltIn`, and in each
 of mermaid's themes.
+
+### Message actions
+
+A message in a real system has more to say than a dot:
+
+```yaml
+animation:
+  tokens:
+    order: "order #42"
+  steps:
+    - label: Orders stream into the topic
+      stream: { route: Producers -> Topic, rate: steady }
+    - label: One order fans out
+      travel: { from: Topic, to: [Billing, Shipping], token: order, each: true }
+    - label: Billing rejects it
+      travel: { route: Billing -> Dead letters, token: order, becomes: rejected, as: fail }
+    - label: Billing asks the bank
+      ping: { route: Billing -> Bank, request: charge, reply: declined }
+    - label: A retry is lost
+      travel: { route: Topic -> Billing, ends: lost, speed: fast }
+    - label: Shipping gets a link of its own
+      draw: Shipping -> Dead letters
+```
+
+| Key | Of | Meaning |
+|---|---|---|
+| `route` | `travel`, `ping`, `stream` | The links, as a target or a list of targets |
+| `from`, `to` | `travel`, `ping`, `stream` | Each a name or a list of names, in place of `route`: the links from each `from` to each `to` |
+| `token` | `travel` | The name of a token of the block's `tokens`, or the token's text. Without it a route's `"text"` is the token |
+| `becomes` | `travel` | The text the token becomes halfway along. A token of the block keeps it for the later steps |
+| `as` | `travel`, `ping` | The role of the token, or of what it becomes |
+| `each` | `travel` | Whether the targets run one after another, each an equal share of the time, rather than together |
+| `ends` | `travel` | `arrives`, the default, `lost` or `stall` |
+| `speed` | `travel`, `ping` | `slow` takes twice a step, `fast` half of one. A step without its own `duration` lasts as long as its slowest message |
+| `request`, `reply` | `ping` | The texts of the request's and the reply's tokens |
+| `rate` | `stream` | `trickle`, `steady`, the default, or `busy`: a token every 48, 24 or 12 units |
+| `always` | `stream` | Whether the stream runs for the whole animation rather than for its step |
+
+`tokens` is a key of the block: a map of names to a text or `{ text, as }`. A YAML comment starts at ` #`, so a text
+with one is quoted.
+
+Each expands to `travel` tracks, whose span takes these members besides `dot` and `highlight`:
+
+| Member | Values | What the outputs draw |
+|---|---|---|
+| `token` | A text, or `{ text, as }` | In place of the dot, a pill with the text in the role's colours, or the theme's as a badge has them, or a dot in the role's colour when it has no text |
+| `becomes` | The same | A second token, which takes the first one's place halfway through the span |
+| `ends` | `arrives`, `lost` or `stall` | A lost token reaches the middle of the path at the travel's pace, then falls 10 units and fades by three quarters of the span. A stalled one stops at seven tenths and stays until its highlight ends. The highlight stops with it |
+| `stream` | `trickle`, `steady` or `busy` | 4 units long dashes, 4 wide, in the link's colour, running along the path at 60 units a second for the span |
+| `draw`, `erase` | `true` | The link drawn from its start during the span, and its arrowhead and label shown at its end. An erase hides the link at its begin and takes the drawing back to its start |
+
+A route's hops run one after another and stay lit until the step ends, as a plain `travel`'s do. The token becomes what
+it becomes halfway along the route: the hops before the middle carry the token, those after it what it became, and the
+middle hop of an odd number of hops both. Only the last hop is lost or stalls. A `ping` is two travels, the request in
+the first half and the reply, the links back last hop first, in the second. A `draw` or `erase` of a route draws its hops
+one after another.
+
+A travel with any of these members is lowered after the layout by `AnimationMessages`, as `AnimationStates` lowers the
+states, so both players draw it with the properties they have. Each drawing is an overlay of the link, a layer of an id
+such as `e1~token-0`, `e1~trail-0`, `e1~stream-0` or `e1~draw-0`, named in the manifest as its link:
+
+- A token is drawn at the start of the path it runs along, a reply's at the path's end, and a `translate` track moves it
+  through keys at most 6 units apart along the path, linear between them, at most 64 per travel. An `opacity` track
+  shows it from a millisecond after the span's begin and hides it at its end.
+- The highlight, a trail, the drawing and the stream are the link's path again, a reply's backwards, which a `dash`
+  track runs. The trail and the drawing take a pattern of a dash and a gap each a unit longer than the path, and
+  move its offset from the gap to the dash, so the dash grows from the start with the token. The stream moves the
+  offset of its short dashes.
+- A drawing or an erasing adds an `opacity` track to the link itself: a drawn link shows from its span's end, and an
+  erased one hides a millisecond after its begin. The link's path, arrowhead and label are one layer, so the arrowhead
+  lands as the drawing arrives.
+
+A flowchart draws the drawing, the trail and the stream after the edge's path, and a root's tokens in a `g.stm-tokens`
+after its nodes and states, so no node covers them. A sequence diagram draws them after each message, and its tokens
+after the participants' states. The still attribute output draws none of them, as it draws no travel dot. A travel
+without these members draws its dot and highlight as before.
 
 ### Failure actions
 
@@ -520,6 +607,7 @@ name. Otherwise it is the default label of its first action:
 |---|---|
 | `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
+| `ping`, `stream`, `draw`, `erase` | As `travel` |
 | `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
@@ -562,7 +650,7 @@ animation:
 | `fill`, `stroke` | A colour as a site config's theme variable takes it, or `inherit` | `fill`, `stroke` | The element's shapes redrawn by the painter |
 | `stroke-width` | Diagram units | `stroke-width` | The painter |
 | `dash` | `{ pattern: [9, 5], offset: 0 }` | `stroke-dasharray`, `stroke-dashoffset` | The painter dashes the edge path |
-| `travel` | A span with `dot` or `highlight` | `offset-path` and `offset-distance` on the dot, `stroke-dashoffset` on the highlight | `PathMetric.getTangentForOffset` |
+| `travel` | A span with `dot` or `highlight`, or with the [message](#message-actions) members `token`, `becomes`, `ends`, `stream`, `draw` or `erase` | `offset-path` and `offset-distance` on the dot, `stroke-dashoffset` on the highlight. A span with a message member is lowered to overlays of `opacity`, `translate` and `dash` | `PathMetric.getTangentForOffset`, or the overlays' layers |
 | `role` | `ok`, `fail`, `warn`, `info` or `none` | `opacity` of each role's overlay | `Opacity` on each role's layer |
 | `badge` | A text, `{ text, as }` or `none` | `opacity` of each badge's overlay | `Opacity` on each badge's layer |
 | `count` | A number, `{ value, unit, as }` or `none` | `opacity` of each value's overlay | `Opacity` on each value's layer |
@@ -635,7 +723,7 @@ Each name of a route is a node, subgraph or participant, by its id or else its l
 first name to its second, and only when there are none the links back, so `B -> A` where both directions have a link
 names the link from B. A route names each link once, in the direction of the first hop that names it. A track takes
 every target, so `target: B -> A` with `travel` runs backwards too, and `AnimationTrack.Reversed` lists the elements a
-travel runs backwards. The `"text"` is the step's caption until #504 draws it on the travelling token.
+travel runs backwards. The `"text"` is the step's caption and the travelling token's text.
 
 These are problems, of code `UnknownTarget`, and each says what the diagram has:
 
@@ -1088,9 +1176,11 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   stylesheet output, the still and the roles' contrast. `AnimationAttentionTests` holds the attention actions: their
   expansion, labels and problems, the dims and the view, each step's frame, the manifest and the stylesheet output on
   a flowchart and a sequence diagram, and the browser check draws `flowchart/attention`, `flowchart/attention-tracks`
-  and `sequence/attention`. `AnimationEndingTests` holds the endings: each ending's steps, tracks and state, the
-  shared marks, the intro, the problems and the limits, the expansion, the ending the stylesheet output plays, its
-  `metadata` and its `desc`, and the manifest with each other ending's. `AnimatedSvgTests`
+  and `sequence/attention`. `AnimationMessageTests` holds the message actions: their expansion on a flowchart and a
+  sequence diagram, its round trip, their problems, their overlays and tracks, each step's frame, the manifest and the
+  stylesheet output. `AnimationEndingTests` holds the endings: each ending's steps, tracks and state, the shared
+  marks, the intro, the problems and the limits, the expansion, the ending the stylesheet output plays, its `metadata`
+  and its `desc`, and the manifest with each other ending's. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,

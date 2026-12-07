@@ -72,6 +72,29 @@ public class AnimationEndingTests
 	}
 
 	[Test]
+	public void EveryEndingNamesTheBlocksTokens()
+	{
+		var animation = Animate(
+			"""
+			tokens:
+			  request: "order #42"
+			steps:
+			  - travel: Client -> Balancer
+			endings:
+			  - name: One
+			    steps:
+			      - travel: { route: Balancer -> API 1, token: request }
+			  - name: Two
+			    steps:
+			      - travel: { route: Balancer -> API 1, token: request }
+			""",
+			Body);
+
+		Verify(() => animation.Problems.Count == 0, $"{string.Join('\n', animation.Problems)}");
+		Verify(() => animation.Endings.All(e => e.Animation.Tracks.Any(t => t.Travel?.Token?.Text == "order #42")));
+	}
+
+	[Test]
 	public void AnEndingsStatesGoOnFromTheSharedSteps()
 	{
 		var animation = Animate(

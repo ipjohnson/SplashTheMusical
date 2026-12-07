@@ -225,6 +225,11 @@ public static partial class StmCommand
 				json.WriteNull("highlight");
 			}
 
+			Token(json, "token", travel.Token);
+			Token(json, "becomes", travel.Becomes);
+			json.WriteString("ends", travel.Ends.ToString().ToLowerInvariant());
+			NullableString(json, "stream", travel.Stream?.ToString().ToLowerInvariant());
+			NullableString(json, "link", travel.Link?.ToString().ToLowerInvariant());
 			json.WriteEndObject();
 		}
 		else
@@ -394,6 +399,20 @@ public static partial class StmCommand
 		{
 			json.WriteString(name, value);
 		}
+	}
+
+	private static void Token(Utf8JsonWriter json, string name, AnimationToken? token)
+	{
+		if (token is null)
+		{
+			json.WriteNull(name);
+			return;
+		}
+
+		json.WriteStartObject(name);
+		json.WriteString("text", token.Text);
+		NullableString(json, "as", token.Role?.ToString().ToLowerInvariant());
+		json.WriteEndObject();
 	}
 
 	private static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
