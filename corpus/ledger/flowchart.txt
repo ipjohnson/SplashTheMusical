@@ -76,7 +76,6 @@ e2e-flowchart-nightly-check-shape-themes-33-connect-all-shapes-with-each-other	L
 e2e-flowchart-nightly-check-shape-themes-35-connect-all-shapes-with-each-other	L3
 e2e-flowchart-nightly-check-shape-themes-38-connect-all-shapes-with-each-other	L3
 e2e-flowchart-nightly-check-shape-themes-40-connect-all-shapes-with-each-other	L3
-e2e-flowchart-pr-check-52-handle-nested-subgraphs-in-several-levels	L3
 e2e-flowchart-visual-check-11-should-render-styled-subgraphs	L3
 e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph	L3
 e2e-flowchart-visual-check-30-possibility-to-style-text-color-of-nodes-and-subgraphs-as-well-as-apply-classes-to-subgraphs	L3
@@ -85,7 +84,6 @@ e2e-flowchart-visual-check-5064-should-render-when-subgraph-child-has-links-to-o
 e2e-flowchart-visual-check-55-handle-nested-subgraphs-with-outgoing-links-2	L3
 e2e-flowchart-visual-check-56-handle-nested-subgraphs-with-outgoing-links-3	L3
 e2e-flowchart-visual-check-57-handle-nested-subgraphs-with-outgoing-links-2	L3
-e2e-flowchart-visual-check-57-x-handle-nested-subgraphs-with-outgoing-links-5	L3
 e2e-flowchart-visual-check-6-should-render-a-flowchart-full-of-circles	L3
 e2e-flowchart-visual-check-62-should-render-styled-subgraphs	L3
 e2e-flowchart-visual-check-65-3-bigger-font-from-classes	L3
@@ -140,10 +138,7 @@ mermaider-spec-flowchart-complex-decision-flow	L3
 mermaider-spec-flowchart-edge-labels-pipe-syntax	L3
 mermaider-spec-flowchart-fontawesome-labels	L3
 mermaider-spec-flowchart-network-topology	L3
-parser-flow-direction-004	L3
 parser-subgraph-037	L3
-parser-subgraph-038	L3
-parser-subgraph-039	L3
 bug #338
 fuzz-23534837f168152d	L0
 fuzz-23534837f168152d	L1

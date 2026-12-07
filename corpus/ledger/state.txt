@@ -13,7 +13,6 @@ e2e-state-diagram-nightly-check-forest-theme	L3
 e2e-state-diagram-nightly-check-neutral-theme	L3
 e2e-state-diagram-nightly-check-should-group-all-state-elements-under-a-single-root-g-wrapper	L3
 e2e-state-diagram-pr-check-should-render-a-state-with-a-note-together-with-another-state	L3
-e2e-state-diagram-pr-check-should-render-forks-in-composit-states	L3
 e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-dark-theme	L3
 e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-theme	L3
 e2e-state-diagram-v2-nightly-check-basic-states-neo-look-redux-dark-theme	L3
@@ -30,7 +29,6 @@ e2e-state-diagram-v2-nightly-check-redux-theme	L3
 e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly	L3
 e2e-state-diagram-v2-nightly-check-v2-can-have-multiple-classes-applied-to-multiple-states	L3
 e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-with-a-note-together-with-another-state	L3
-e2e-state-diagram-v2-nightly-check-v2-should-render-forks-in-composite-states	L3
 e2e-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-state	L3
 e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transitions	L3
 e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself	L3
