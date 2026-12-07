@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -22,7 +23,10 @@ internal static class FlowchartEffects
 	/// <summary>The class of the group of the glow under a node of the class <c>active</c>.</summary>
 	public const string GlowClass = "stm-glow";
 
-	/// <summary>The class of the group of every node's shadow, written before the nodes.</summary>
+	/// <summary>
+	/// The class of the group of every node's shadow, written before the nodes where <see cref="ShadowOverlapsANode"/>
+	/// holds.
+	/// </summary>
 	public const string ShadowsClass = "stm-shadows";
 
 	/// <summary>The vertical gradient a sheen fills with.</summary>
@@ -47,35 +51,95 @@ internal static class FlowchartEffects
 		svg.EndElement();
 	}
 
-	/// <summary>A group of the shadows of the drawing's nodes, written before the nodes.</summary>
-	public static void WriteShadows(SvgWriter svg, FlowchartDrawing drawing, FlowchartStyle style, LookShadow shadow)
+	/// <summary>
+	/// A group of the shadows of the drawing's nodes, written before the nodes, so a shadow that reaches past its node
+	/// is drawn under every node. Each node's shadow is in the node's layer and, with <paramref name="animation"/>, in a
+	/// group of the node's animated classes, so the node's tracks show and move it with the node.
+	/// </summary>
+	public static void WriteShadows(SvgWriter svg, FlowchartDrawing drawing, FlowchartStyle style, LookShadow shadow, AnimationStylesheet? animation = null)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", ShadowsClass);
 		foreach (var node in drawing.Nodes)
 		{
-			if (node.Subgraph is not null || node.IsDummy || node.Geometry is not { } geometry)
+			if (node.Subgraph is not null || node.IsDummy || node.Geometry is null)
 			{
 				continue;
 			}
 
-			var outlines = Outlines(geometry);
-			if (outlines.Count == 0)
-			{
-				continue;
-			}
-
-			if (shadow.ActiveColor is { } glow && HasClass(node.Classes, "active"))
-			{
-				WriteLayers(svg, GlowClass, outlines, style.CornerRadius, node.X, node.Y, shadow.ActiveBlur, glow, shadow.ActiveOpacity);
-			}
-			else
-			{
-				WriteLayers(svg, ShadowClass, outlines, style.CornerRadius, node.X + shadow.OffsetX, node.Y + shadow.OffsetY, shadow.Blur, shadow.Color, shadow.Opacity);
-			}
+			svg.BeginLayer(node.Id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(node.Id));
+			WriteShadow(svg, node, style, shadow);
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		svg.EndElement();
+	}
+
+	/// <summary>The shadow of one node, or its glow when it is of the class <c>active</c>.</summary>
+	public static void WriteShadow(SvgWriter svg, FlowchartNodeDrawing node, FlowchartStyle style, LookShadow shadow)
+	{
+		if (node.Geometry is not { } geometry)
+		{
+			return;
+		}
+
+		var outlines = Outlines(geometry);
+		if (outlines.Count == 0)
+		{
+			return;
+		}
+
+		if (shadow.ActiveColor is { } glow && HasClass(node.Classes, "active"))
+		{
+			WriteLayers(svg, GlowClass, outlines, style.CornerRadius, node.X, node.Y, shadow.ActiveBlur, glow, shadow.ActiveOpacity);
+		}
+		else
+		{
+			WriteLayers(svg, ShadowClass, outlines, style.CornerRadius, node.X + shadow.OffsetX, node.Y + shadow.OffsetY, shadow.Blur, shadow.Color, shadow.Opacity);
+		}
+	}
+
+	/// <summary>
+	/// Whether a node's shadow or glow may reach a node or nested drawing written before it, by their boxes. A drawing
+	/// where none does draws each shadow just before its node, in the node's group, and draws the same picture as with
+	/// every shadow before every node.
+	/// </summary>
+	public static bool ShadowOverlapsANode(FlowchartDrawing drawing, LookShadow shadow)
+	{
+		var nodes = drawing.Nodes;
+		for (var k = 0; k < nodes.Count; k++)
+		{
+			if (nodes[k] is not { Subgraph: null, IsDummy: false, Geometry: { } geometry } node || geometry.Bounds.IsEmpty)
+			{
+				continue;
+			}
+
+			var glow = shadow.ActiveColor is not null && HasClass(node.Classes, "active");
+			var reach = glow ? shadow.ActiveBlur : shadow.Blur;
+			var dx = node.X + (glow ? 0 : shadow.OffsetX);
+			var dy = node.Y + (glow ? 0 : shadow.OffsetY);
+			var cast = new ShapeBounds(geometry.Bounds.MinX + dx - reach, geometry.Bounds.MinY + dy - reach, geometry.Bounds.MaxX + dx + reach, geometry.Bounds.MaxY + dy + reach);
+			for (var j = 0; j < k; j++)
+			{
+				if (Box(nodes[j]) is { IsEmpty: false } box
+					&& Math.Min(cast.MaxX, box.MaxX) > Math.Max(cast.MinX, box.MinX)
+					&& Math.Min(cast.MaxY, box.MaxY) > Math.Max(cast.MinY, box.MinY))
+				{
+					return true;
+				}
+			}
+		}
+
+		return false;
+
+		static ShapeBounds? Box(FlowchartNodeDrawing node) => node switch
+		{
+			{ Subgraph: { } subgraph } => subgraph.Bounds().Offset(new ShapePoint(node.X, node.Y)),
+			{ IsDummy: false, Geometry: { } geometry } => geometry.Bounds.Offset(new ShapePoint(node.X, node.Y)),
+			_ => null,
+		};
 	}
 
 	/// <summary>The sheen over a node's fill: its outlines again, filled with the sheen gradient.</summary>
@@ -121,6 +185,7 @@ internal static class FlowchartEffects
 		// opacity falls off towards the outer edge.
 		var layers = blur <= 0 ? 1 : Math.Clamp((int)Math.Round(blur / 2), 3, 6);
 		var each = 1 - Math.Pow(1 - opacity, 1.0 / layers);
+		svg.BeginEffect();
 		svg.StartElement("g");
 		svg.WriteAttribute("class", className);
 		svg.WriteAttribute(SvgName.Transform, new SvgTranslate(dx, dy));
@@ -134,6 +199,7 @@ internal static class FlowchartEffects
 		}
 
 		svg.EndElement();
+		svg.EndEffect();
 	}
 
 	private static void WriteCopy(SvgWriter svg, ShapeElement element, double? cornerRadius, string fill, string? stroke, double strokeWidth, double opacity)

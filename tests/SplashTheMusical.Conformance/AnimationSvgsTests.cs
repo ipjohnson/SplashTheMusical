@@ -106,6 +106,17 @@ public class AnimationSvgsTests
 		("sequence/failure", $"---\n{SequenceFailure}\n---\n{Sequence}"),
 	];
 
+	/// <summary>Cases drawn in a look whose nodes and participants cast shadows, by the name of its folder.</summary>
+	public static readonly (string Name, string Look, string Source)[] LookCases =
+	[
+		("look/neon-steps", "neon", "---\nanimation:\n  steps:\n    - show: [A]\n    - show: [B, e1]\n      travel: e1\n---\nflowchart LR\n  A e1@--> B\n  class A active\n"),
+		("look/midnight-tracks", "midnight", $"---\n{Tracks}\n---\n{Flowchart}"),
+		("look/lift-sequence-steps", "lift", $"---\nanimation:\n  steps:\n    - show: [C]\n    - show: [S]\n    - travel: msg:2\n---\n{Sequence}"),
+	];
+
+	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>
+		Cases.Select(c => (c.Name, c.Source, Refusing)).Concat(LookCases.Select(c => (c.Name, c.Source, Refusing with { Look = c.Look })));
+
 	private const string Failure = """
 		animation:
 		  steps:
@@ -264,12 +275,18 @@ public class AnimationSvgsTests
 	[Test]
 	public void EveryCaseAnimates()
 	{
-		foreach (var (name, source) in Cases)
+		foreach (var (name, source, options) in All())
 		{
-			var animated = Mermaid.Default.RenderAnimated(source, Refusing);
+			var animated = Mermaid.Default.RenderAnimated(source, options);
 			Verify(animated.IsAnimated, name);
 			Verify(() => animated.Animation!.Steps.Count > 0, name);
-			Verify(Mermaid.Default.RenderSvg(source, Refusing).Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
+			Verify(Mermaid.Default.RenderSvg(source, options).Contains("class=\"stm-animation\"", StringComparison.Ordinal), $"{name} has no metadata element");
+		}
+
+		foreach (var (name, look, source) in LookCases)
+		{
+			var svg = Mermaid.Default.RenderSvg(source, Refusing with { Look = look });
+			Verify(svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal), $"{name} has no shadow");
 		}
 	}
 
@@ -288,12 +305,12 @@ public class AnimationSvgsTests
 		}
 
 		var files = 0;
-		foreach (var (name, source) in Cases)
+		foreach (var (name, source, options) in All())
 		{
-			var animated = Mermaid.Default.RenderAnimated(source, Refusing);
+			var animated = Mermaid.Default.RenderAnimated(source, options);
 			var animation = animated.Animation!;
 			var caseFolder = Path.Combine(folder, name);
-			Write(Path.Combine(caseFolder, "stylesheet.svg"), Mermaid.Default.RenderSvg(source, Refusing));
+			Write(Path.Combine(caseFolder, "stylesheet.svg"), Mermaid.Default.RenderSvg(source, options));
 			foreach (var ms in SampledTimes(animation))
 			{
 				Write(Path.Combine(caseFolder, $"time-{ms}.svg"), animated.FrameAt(TimeSpan.FromMilliseconds(ms)));

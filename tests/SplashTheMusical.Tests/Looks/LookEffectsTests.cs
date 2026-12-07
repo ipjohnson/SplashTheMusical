@@ -76,7 +76,7 @@ public class LookEffectsTests
 
 				Verify(!document.Descendants().Any(e => e.Name.LocalName == "filter" || e.Attribute("filter") is not null), at);
 				Verify(() => shadows.Length > 0, at);
-				Verify(sequence || Groups(document, "stm-shadows").Length == 1, at);
+				Verify(sequence || shadows.Concat(Groups(document, "stm-glow")).All(UnderItsNode), at);
 				Verify(shadows.All(g => g.Elements().Any(e => (string?)e.Attribute("fill") == look.Options.Shadow!.Color)), at);
 				if (look.Options.Sheen is { } sheen)
 				{
@@ -162,7 +162,7 @@ public class LookEffectsTests
 		var attributes = XDocument.Parse(mermaid.RenderSvg(LookSpread.SemanticClasses, new RenderOptions { Look = own.Name, Output = SvgOutput.Attributes }));
 
 		Verify(() => withSheen.Contains(SheenRule("mermaid"), StringComparison.Ordinal));
-		Verify(() => !withoutSheen.Contains("stm-sheen", StringComparison.Ordinal) && withoutSheen.Contains("stm-shadows", StringComparison.Ordinal));
+		Verify(() => !withoutSheen.Contains("stm-sheen", StringComparison.Ordinal) && withoutSheen.Contains("class=\"stm-shadow\"", StringComparison.Ordinal));
 		Verify(() => Groups(attributes, "stm-sheen").Length == 6);
 		var sheens = Groups(attributes, "stm-sheen").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != "url(#mermaid-stm-sheen)" || (string?)e.Attribute("stroke") != "none");
 		var shadows = Groups(attributes, "stm-shadow").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != HostShadow.Color);
@@ -206,6 +206,12 @@ public class LookEffectsTests
 
 	/// <summary>The stylesheet's rule that paints a sheen over the node's own rules, in the SVG of <paramref name="id"/>.</summary>
 	private static string SheenRule(string id) => $"#{id} .node .stm-sheen *{{fill:url(#{id}-stm-sheen)!important;stroke:none!important;}}";
+
+	// A node's shadow or glow is written just before the node's g, or with every other shadow before all the nodes where
+	// one would cover a node written before it.
+	private static bool UnderItsNode(XElement effect) =>
+		(string?)effect.Parent?.Attribute("class") == "stm-shadows"
+		|| effect.ElementsAfterSelf().FirstOrDefault() is { } next && next.Name == Svg + "g" && next.Attribute("data-id") is not null;
 
 	private static XElement[] Groups(XDocument document, string className) =>
 		[.. document.Descendants(Svg + "g").Where(g => ((string?)g.Attribute("class"))?.Split(' ').Contains(className) == true)];

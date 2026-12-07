@@ -305,6 +305,11 @@ The looks `lift`, `studio`, `midnight` and `neon` added two effects. Both are `n
   holds 3 to 6 copies of the node's outline, the elements of class `label-container` or `outer-path` or else the first
   filled element, each grown by a stroke of the shadow's colour with `stroke-linejoin: round` and drawn at opacity
   `1 - (1 - Opacity)^(1/layers)`. The copies overlap most under the shape, so the shadow fades towards its outer edge.
+  The shadows stay before every node, because a shadow can reach past its node onto another, as a mindmap's close
+  nodes show. In an animated diagram each node's shadow is a span of the node's layer in
+  `Mermaid.RenderAnimated`'s output, and in the stylesheet output it is in a group of the node's `stm-anim-N` classes,
+  so it shows and moves with the node. A paint track's selectors leave out `g.stm-shadow` and `g.stm-glow`, and the
+  layer's painter shape is the node's outline, because `SvgWriter.BeginEffect` keeps the copies out of it.
   `SequenceRenderer` draws the same under each participant box, and at 60% of the opacity under each note, through
   `SequenceLayout.Shadow`.
 - **Sheen.** `LookOptions.Sheen` is a `LookSheen`: a vertical gradient from a colour at one opacity at the top to a

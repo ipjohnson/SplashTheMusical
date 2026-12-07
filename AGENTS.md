@@ -218,7 +218,9 @@ outputs to the outputs without it at 0.99 with no exceptions, and
 `LookOptions.Shadow` and `LookOptions.Sheen`, both `null` in `MermaidJsLook`, draw a `LookShadow` under each node of
 the six graph types, a glow under a node of class `active`, and a `LookSheen` gradient over each fill, through
 `FlowchartEffects` and `FlowchartStyle`, and under and over a sequence diagram's participant boxes and notes through
-`SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. A
+`SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. The
+shadows are written before every node, and in an animated diagram each node's shadow is a span of the node's layer
+and is in a group of its `stm-anim-N` classes, which `AnimatedSvgTests` and `AnimationStylesheetTests` hold. A
 look with a sheen sets `ConfigSite.LookSheen`, and `MermaidStyles` adds `MermaidStylesheet.LookSheen` after the look's
 rules, for any look. `LookEffectsTests` holds them.
 

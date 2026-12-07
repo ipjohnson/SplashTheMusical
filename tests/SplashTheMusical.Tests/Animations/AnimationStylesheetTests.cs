@@ -371,7 +371,60 @@ public class AnimationStylesheetTests
 
 		Verify(style.Contains($"{{0%{{stroke:#dd3333;animation-timing-function:linear;}}49.999999%{{stroke:{border};}}100%{{stroke:{border};}}}}", StringComparison.Ordinal));
 		Verify(style.Contains("{0%{translate:0px 0px;animation-timing-function:linear;}100%{translate:10px -4.5px;}}", StringComparison.Ordinal));
-		Verify(style.Contains("#login .stm-anim-0>g>:not(.label),#login .stm-anim-0>g>:not(.label) *{animation-name:", StringComparison.Ordinal));
+		Verify(style.Contains("#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label),#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label) *{animation-name:", StringComparison.Ordinal));
+	}
+
+	[Test]
+	public void ANodesShadowOrGlowIsInItsNodesGroupUnderTheNode()
+	{
+		var (a, b, glow, shadow) = Effects(Steps + "\n  class A active");
+
+		Verify(() => (string?)a.Parent!.Attribute("class") == "stm-anim stm-anim-0" && (string?)b.Parent!.Attribute("class") == "stm-anim stm-anim-1");
+		Verify(() => glow.Parent == a.Parent && shadow.Parent == b.Parent);
+		Verify(() => glow.IsBefore(a) && shadow.IsBefore(b));
+
+		// A paint track's selectors reach the node's shapes and not its shadow's.
+		var painted = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
+			"---\nanimation:\n  tracks:\n    - target: A\n      fill:\n        - { at: 0s, value: \"#dd3333\" }\n        - { at: 1s, value: inherit }\n---\nflowchart LR\n  A --> B\n",
+			new RenderOptions { SvgId = "login", Look = "midnight" }));
+		var wrappers = Root(painted).Descendants().Where(e => (string?)e.Attribute("class") == "stm-shadow").Select(e => (string?)e.Parent!.Attribute("class")).ToList();
+		Verify(() => Style(painted).Contains("#login .stm-anim-0>g:not(.stm-shadow):not(.stm-glow)>:not(.label)", StringComparison.Ordinal));
+		Verify(() => wrappers.SequenceEqual(["stm-anim stm-anim-0", "nodes"]), $"{string.Join(", ", wrappers)}");
+	}
+
+	[Test]
+	public void WhereAShadowWouldCoverAnEarlierNodeEachShadowIsInAGroupOfItsNodesClassesBeforeEveryNode()
+	{
+		// Nodes 2 apart, which neon's glow and shadow reach past.
+		var source = Steps.Replace("layout: dagre\n", "layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\n", StringComparison.Ordinal) + "\n  class A active";
+		var (a, b, glow, shadow) = Effects(source);
+
+		Verify(() => (string?)glow.Parent!.Attribute("class") == "stm-anim stm-anim-0" && (string?)shadow.Parent!.Attribute("class") == "stm-anim stm-anim-1");
+		Verify(() => (string?)glow.Parent!.Parent!.Attribute("class") == "stm-shadows" && glow.IsBefore(a) && shadow.IsBefore(a) && b.Parent!.Parent == a.Parent!.Parent);
+	}
+
+	// The g of nodes A and B, and the groups of A's glow and B's shadow, in neon.
+	private static (XElement A, XElement B, XElement Glow, XElement Shadow) Effects(string source)
+	{
+		var root = Root(SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { SvgId = "login", Look = "neon" })));
+		XElement Node(string id) => root.Descendants().Single(e => (string?)e.Attribute("data-id") == id && e.Name.LocalName == "g");
+		XElement Effect(string name) => root.Descendants().Single(e => (string?)e.Attribute("class") == name);
+		return (Node("A"), Node("B"), Effect("stm-glow"), Effect("stm-shadow"));
+	}
+
+	[Test]
+	public void InALookWithAShadowTheStillOfAnAnimatedDiagramIsTheStillDiagram()
+	{
+		foreach (var look in new[] { "lift", "neon" })
+		{
+			string Draw(string source, AnimationOptions? animation, SvgOutput output) =>
+				SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { SvgId = "login", Look = look, Animation = animation, Output = output }));
+			var steps = Steps + "\n  class A active";
+			var still = Still + "\n  class A active";
+
+			Verify(() => Draw(steps, new AnimationOptions { Enabled = false }, SvgOutput.Stylesheet) == Draw(still, null, SvgOutput.Stylesheet), look);
+			Verify(() => Draw(steps, null, SvgOutput.Attributes) == Draw(still, null, SvgOutput.Attributes), look);
+		}
 	}
 
 	[Test]

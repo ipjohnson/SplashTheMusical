@@ -218,6 +218,27 @@ public sealed class SvgWriter
 	}
 
 	/// <summary>
+	/// Starts the elements of a look's effect inside a layer, such as a shadow, which a painter does not redraw as the
+	/// layer's shape. It changes no output.
+	/// </summary>
+	internal void BeginEffect()
+	{
+		if (_output is AttributeOutput { Layers: { } layers })
+		{
+			layers.BeginEffect();
+		}
+	}
+
+	/// <summary>Ends the elements <see cref="BeginEffect"/> started.</summary>
+	internal void EndEffect()
+	{
+		if (_output is AttributeOutput { Layers: { } layers })
+		{
+			layers.EndEffect();
+		}
+	}
+
+	/// <summary>
 	/// Records the elements <paramref name="write"/> writes inside a <c>g</c> of the root, with every attribute and text
 	/// checked as the writer checks them. <paramref name="write"/> passes <see cref="CssSelector.SvgId"/> where the SVG's
 	/// id goes, and <see cref="WriteFragment"/> writes the id there.

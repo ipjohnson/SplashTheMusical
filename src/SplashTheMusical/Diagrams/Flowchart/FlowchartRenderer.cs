@@ -389,9 +389,12 @@ internal static class FlowchartRenderer
 
 		svg.EndElement();
 
-		if (style.Shadow is { } shadow)
+		// Each node's shadow goes in its group, under its shapes, unless a shadow would then cover a node written earlier.
+		var shadowEach = style.Shadow;
+		if (style.Shadow is { } shadow && FlowchartEffects.ShadowOverlapsANode(drawing, shadow))
 		{
-			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow, animation);
+			shadowEach = null;
 		}
 
 		WriteReplicas(svg, drawing, states);
@@ -401,7 +404,7 @@ internal static class FlowchartRenderer
 		{
 			checkpoint.Check();
 			var animated = node is { Subgraph: null, IsDummy: false, Geometry: not null } && StartAnimated(svg, animation?.ClassOf(node.Id));
-			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation, states);
+			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation, states, shadowEach);
 			EndAnimated(svg, animated);
 		}
 
@@ -1168,7 +1171,7 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null, StateDrawing? states = null)
+	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null, StateDrawing? states = null, Looks.LookShadow? shadow = null)
 	{
 		if (node.Subgraph is { } subgraph)
 		{
@@ -1187,6 +1190,11 @@ internal static class FlowchartRenderer
 		}
 
 		svg.BeginLayer(node.Id);
+		if (shadow is not null)
+		{
+			FlowchartEffects.WriteShadow(svg, node, style, shadow);
+		}
+
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, WithStyleClass(node.Classes, node.StyleClass));
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{node.DomId}");
