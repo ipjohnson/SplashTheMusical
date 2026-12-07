@@ -17,7 +17,7 @@ public class RoughTests
 
 	[Test]
 	public void TheFixtureIsFromRoughjs466() =>
-		Verify(() => Lines[0] == "# roughjs 4.6.6 drawables. Refresh with: mise run rough-fixture");
+		Lines[0].Should().Be("# roughjs 4.6.6 drawables. Refresh with: mise run rough-fixture");
 
 	[Test]
 	public void EveryCaseGivesRoughjssDrawable()
@@ -30,7 +30,7 @@ public class RoughTests
 			problems.AddRange(Differences(c, drawable));
 		}
 
-		Verify(!problems.Any(), $"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[Test]
@@ -47,8 +47,11 @@ public class RoughTests
 
 		static RoughOptions Seeded() => new() { Seed = 17 };
 
-		static void Same(RoughOpSet generated, RoughOpSet rendered) =>
-			Verify(() => generated.Type == rendered.Type && generated.Ops.SequenceEqual(rendered.Ops));
+		static void Same(RoughOpSet generated, RoughOpSet rendered)
+		{
+			generated.Type.Should().Be(rendered.Type);
+			generated.Ops.Should().Equal(rendered.Ops);
+		}
 	}
 
 	[Test]
@@ -56,12 +59,12 @@ public class RoughTests
 	{
 		var random = new RoughRandom(1, null);
 		var first = random.Next();
-		Verify(() => random.Seed == 48271);
-		Verify(() => first == 48271 / 2147483648.0);
+		random.Seed.Should().Be(48271);
+		first.Should().Be(48271 / 2147483648.0);
 
 		var wrapped = new RoughRandom(int.MaxValue, null);
 		wrapped.Next();
-		Verify(() => wrapped.Seed == unchecked(int.MaxValue * 48271));
+		wrapped.Seed.Should().Be(unchecked(int.MaxValue * 48271));
 	}
 
 	[Test]
@@ -70,9 +73,9 @@ public class RoughTests
 		var draws = 0;
 		var random = new RoughRandom(0, () => ++draws / 10.0);
 
-		Verify(() => random.Next() == 0.1);
-		Verify(() => random.Next() == 0.2);
-		Verify(() => random.Seed == 0);
+		random.Next().Should().Be(0.1);
+		random.Next().Should().Be(0.2);
+		random.Seed.Should().Be(0);
 	}
 
 	[Test]
@@ -91,8 +94,9 @@ public class RoughTests
 		var a = RoughGenerator.Line(0, 0, 40, 40, first);
 		var b = RoughGenerator.Line(0, 0, 40, 40, second);
 
-		Verify(() => a.Sets[0].Ops.SequenceEqual(b.Sets[0].Ops));
-		Verify(() => first.EndSeed == second.EndSeed && first.EndSeed != 5);
+		a.Sets[0].Ops.Should().Equal(b.Sets[0].Ops);
+		first.EndSeed.Should().Be(second.EndSeed);
+		first.EndSeed.Should().NotBe(5);
 	}
 
 	private static List<string> Differences(Case c, RoughDrawable drawable)
