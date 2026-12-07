@@ -1,0 +1,16 @@
+---
+animation:
+  steps:
+    - label: The API slows down
+      count: { at: API, from: 38, to: 1200, unit: ms, as: warn }
+      fill: { at: Queue, value: 6/8 }
+    - label: It stops answering
+      mark: { API: fail, Gateway -> API: fail }
+      badge: { at: API, text: timeout, as: fail }
+    - label: It recovers
+      clear: [API, Gateway -> API]
+      mark: { API: ok }
+      fill: { at: Queue, value: 2 }
+---
+flowchart LR
+  Gateway --> API --> Queue

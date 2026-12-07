@@ -52,6 +52,18 @@ Edges need ids to be named in a step, which a flowchart gives them with `e1@-->`
 
 <AnimatedDiagram name="sequence-steps" />
 
+## State
+
+A step can also show how things stand. `mark` gives a node a role, `ok`, `fail`, `warn` or `info`, with a ring and a
+check, a cross, an exclamation mark or an i, and gives an edge or a message the role's colour. `badge` pins a short text
+above a node, `count` rolls a number under it to a new value, and `fill` fills or drains a meter of slots under it,
+whose last quarter warns. Each stays until a `clear` or the next action of its kind. The roles' colours come from the
+theme and the look.
+
+<<< @/public/animation/flowchart-states.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-states" />
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or

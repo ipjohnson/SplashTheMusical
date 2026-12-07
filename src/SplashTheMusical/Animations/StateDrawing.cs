@@ -1,0 +1,251 @@
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Animations;
+
+/// <summary>
+/// Draws the <see cref="StateOverlay"/>s of an element after the element, each in a layer of its own id and, in the
+/// stylesheet output, in a group of its animated class. A ring is 4 units outside the element's box with the role's
+/// glyph on a disc at its top right corner, a badge is a pill above the box, a meter a row of slots under it and a count
+/// a pill under the meter or the box. A line takes its link's path again in the role's colour.
+/// </summary>
+/// <param name="all">
+/// Whether every overlay is drawn, for an output that plays the animation. Otherwise only those that show at the end of
+/// the cycle are, so a still output draws the final state.
+/// </param>
+internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles, ITextMeasurer measurer, string fontFamily, bool all, AnimationStylesheet? sheet)
+{
+	public const double FontSize = 12;
+	private const double PillHeight = 18;
+	private const double PillPadding = 7;
+	private const double Gap = 4;
+	private const double RingGap = 4;
+	private const double GlyphRadius = 8;
+	private const double SlotHeight = 6;
+	private const double SlotGap = 2;
+
+	/// <summary>
+	/// How far the overlays reach past the diagram's box, which the root's size and view box grow by: a badge above a
+	/// ring, a meter and a count under it, and a glyph or a pill past either side.
+	/// </summary>
+	public static (double Top, double Right, double Bottom, double Left) Margin { get; } =
+		(Gap + RingGap + PillHeight + 2, RingGap + GlyphRadius + 2, Gap + RingGap + SlotHeight + Gap + PillHeight + 2, RingGap + GlyphRadius + 2);
+
+	public AnimationRoles Roles => roles;
+
+	/// <summary>Whether the element with the id has an overlay to draw.</summary>
+	public bool Draws(string ownerId)
+	{
+		foreach (var overlay in states.Of(ownerId))
+		{
+			if (all || overlay.ShownAtEnd)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// Writes the rings, meters, badges and counts of the node or participant with the id, whose box has its centre at
+	/// (<paramref name="cx"/>, <paramref name="cy"/>) in the writer's current coordinates.
+	/// </summary>
+	public void WriteOn(SvgWriter svg, string ownerId, double cx, double cy, double width, double height)
+	{
+		var overlays = states.Of(ownerId);
+		var top = cy - (height / 2);
+		var bottom = cy + (height / 2);
+		var ring = overlays.Any(o => o.Kind == StateOverlayKind.Ring);
+		var meter = overlays.Any(o => o.Kind == StateOverlayKind.Meter);
+		foreach (var kind in (StateOverlayKind[])[StateOverlayKind.Ring, StateOverlayKind.Meter, StateOverlayKind.Slot, StateOverlayKind.Badge, StateOverlayKind.Count])
+		{
+			foreach (var overlay in overlays)
+			{
+				if (overlay.Kind != kind || !(all || overlay.ShownAtEnd))
+				{
+					continue;
+				}
+
+				Begin(svg, overlay);
+				switch (kind)
+				{
+					case StateOverlayKind.Ring:
+						WriteRing(svg, overlay, cx, cy, width, height);
+						break;
+					case StateOverlayKind.Meter or StateOverlayKind.Slot:
+						WriteSlots(svg, overlay, cx, bottom + Gap + (ring ? RingGap : 0), width);
+						break;
+					case StateOverlayKind.Badge:
+						WritePill(svg, overlay, cx, top - Gap - (ring ? RingGap : 0) - (PillHeight / 2));
+						break;
+					default:
+						var below = bottom + Gap + (ring ? RingGap : 0) + (meter ? SlotHeight + Gap : 0);
+						WritePill(svg, overlay, cx, below + (PillHeight / 2));
+						break;
+				}
+
+				End(svg, overlay);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Writes the role lines of the edge or message with the id: its <paramref name="path"/> again, in the writer's
+	/// current coordinates, at <paramref name="strokeWidth"/> and with <paramref name="dashes"/>, in the role's colour.
+	/// </summary>
+	public void WriteLink(SvgWriter svg, string ownerId, string path, double strokeWidth, string? dashes)
+	{
+		if (path.Length == 0 || strokeWidth <= 0)
+		{
+			return;
+		}
+
+		foreach (var overlay in states.Of(ownerId))
+		{
+			if (overlay.Kind != StateOverlayKind.Link || !(all || overlay.ShownAtEnd))
+			{
+				continue;
+			}
+
+			Begin(svg, overlay);
+			svg.StartElement(SvgName.Path);
+			svg.WriteAttribute(SvgName.D, path);
+			svg.WriteAttribute(SvgName.Fill, "none");
+			svg.WriteAttribute(SvgName.Stroke, roles.Of(overlay.Role).Color);
+			svg.WriteAttribute("stroke-width", Math.Max(strokeWidth, 2));
+			if (dashes is not null)
+			{
+				svg.WriteAttribute("stroke-dasharray", dashes);
+			}
+
+			svg.EndElement();
+			End(svg, overlay);
+		}
+	}
+
+	private void Begin(SvgWriter svg, StateOverlay overlay)
+	{
+		svg.BeginLayer(overlay.Id);
+		if (sheet?.ClassOf(overlay.Id) is { } classes)
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, classes);
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, overlay.Kind switch
+		{
+			StateOverlayKind.Ring => "stm-state stm-state-mark",
+			StateOverlayKind.Link => "stm-state stm-state-link",
+			StateOverlayKind.Meter => "stm-state stm-state-meter",
+			StateOverlayKind.Slot => "stm-state stm-state-slot",
+			StateOverlayKind.Badge => "stm-state stm-state-badge",
+			_ => "stm-state stm-state-count",
+		});
+	}
+
+	private void End(SvgWriter svg, StateOverlay overlay)
+	{
+		svg.EndElement();
+		if (sheet?.ClassOf(overlay.Id) is not null)
+		{
+			svg.EndElement();
+		}
+
+		svg.EndLayer();
+	}
+
+	private void WriteRing(SvgWriter svg, StateOverlay overlay, double cx, double cy, double width, double height)
+	{
+		var paint = roles.Of(overlay.Role);
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.X, cx - (width / 2) - RingGap);
+		svg.WriteAttribute(SvgName.Y, cy - (height / 2) - RingGap);
+		svg.WriteAttribute(SvgName.Width, width + (2 * RingGap));
+		svg.WriteAttribute(SvgName.Height, height + (2 * RingGap));
+		svg.WriteAttribute("rx", 6);
+		svg.WriteAttribute("ry", 6);
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, paint.Color);
+		svg.WriteAttribute("stroke-width", 2);
+		svg.EndElement();
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Transform, $"translate({cx + (width / 2) + RingGap}, {cy - (height / 2) - RingGap})");
+		svg.StartElement("circle");
+		svg.WriteAttribute(SvgName.Class, "stm-state-glyph");
+		svg.WriteAttribute("r", GlyphRadius);
+		svg.WriteAttribute(SvgName.Fill, paint.Color);
+		svg.WriteAttribute(SvgName.Stroke, roles.Background);
+		svg.WriteAttribute("stroke-width", 1.5);
+		svg.EndElement();
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, overlay.Role switch
+		{
+			AnimationRole.Ok => "M-3.5,0.2L-1,2.8L3.8,-2.6",
+			AnimationRole.Fail => "M-3,-3L3,3M3,-3L-3,3",
+			AnimationRole.Warn => "M0,-4L0,0.8M0,3.6L0,3.7",
+			_ => "M0,-3.7L0,-3.6M0,-0.8L0,4",
+		});
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, paint.On);
+		svg.WriteAttribute("stroke-width", 2);
+		svg.WriteAttribute("stroke-linecap", "round");
+		svg.WriteAttribute("stroke-linejoin", "round");
+		svg.EndElement();
+		svg.EndElement();
+	}
+
+	// A meter's empty slots, or one filled slot, in a row centred under the box.
+	private void WriteSlots(SvgWriter svg, StateOverlay overlay, double cx, double y, double width)
+	{
+		var slots = overlay.Slots;
+		var slotWidth = Math.Clamp((width - 8 - ((slots - 1) * SlotGap)) / slots, 4, 12);
+		var left = cx - (((slots * slotWidth) + ((slots - 1) * SlotGap)) / 2);
+		var (first, last) = overlay.Kind == StateOverlayKind.Slot ? (overlay.Slot, overlay.Slot) : (1, slots);
+		var paint = roles.Of(overlay.Role);
+		for (var slot = first; slot <= last; slot++)
+		{
+			svg.StartElement(SvgName.Rect);
+			svg.WriteAttribute(SvgName.X, left + ((slot - 1) * (slotWidth + SlotGap)));
+			svg.WriteAttribute(SvgName.Y, y);
+			svg.WriteAttribute(SvgName.Width, slotWidth);
+			svg.WriteAttribute(SvgName.Height, SlotHeight);
+			svg.WriteAttribute("rx", 1.5);
+			svg.WriteAttribute("ry", 1.5);
+			svg.WriteAttribute(SvgName.Fill, overlay.Kind == StateOverlayKind.Slot ? paint.Color : roles.Background);
+			svg.WriteAttribute(SvgName.Stroke, overlay.Kind == StateOverlayKind.Slot ? paint.Color : roles.Border);
+			svg.WriteAttribute("stroke-width", 1);
+			svg.EndElement();
+		}
+	}
+
+	// A badge's or a count's text on a pill centred at (cx, cy).
+	private void WritePill(SvgWriter svg, StateOverlay overlay, double cx, double cy)
+	{
+		var paint = roles.Of(overlay.Role);
+		var width = measurer.Measure(overlay.Text, new FontSpec(fontFamily, FontSize)).Width + (2 * PillPadding);
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Transform, $"translate({cx}, {cy})");
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.X, -width / 2);
+		svg.WriteAttribute(SvgName.Y, -PillHeight / 2);
+		svg.WriteAttribute(SvgName.Width, width);
+		svg.WriteAttribute(SvgName.Height, PillHeight);
+		svg.WriteAttribute("rx", PillHeight / 2);
+		svg.WriteAttribute("ry", PillHeight / 2);
+		svg.WriteAttribute(SvgName.Fill, paint.Color);
+		svg.WriteAttribute(SvgName.Stroke, overlay.Role is null ? roles.Border : paint.Color);
+		svg.WriteAttribute("stroke-width", 1);
+		svg.EndElement();
+		svg.StartElement(SvgName.TextElement);
+		svg.WriteAttribute(SvgName.TextAnchor, "middle");
+		svg.WriteAttribute("dominant-baseline", "central");
+		svg.WriteAttribute(SvgName.FontSize, FontSize);
+		svg.WriteAttribute(SvgName.Fill, paint.On);
+		svg.WriteText(overlay.Text);
+		svg.EndElement();
+		svg.EndElement();
+	}
+}

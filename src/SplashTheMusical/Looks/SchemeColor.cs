@@ -32,6 +32,9 @@ internal readonly record struct SchemeColor(byte R, byte G, byte B)
 		return From(r, g, b);
 	}
 
+	/// <summary>The colour of channels from 0 to 255, rounded to whole channels.</summary>
+	public static SchemeColor FromRgb(double r, double g, double b) => From(r, g, b);
+
 	/// <summary>A colour khroma wrote, such as the result of <see cref="Khroma.Lighten"/>.</summary>
 	public static SchemeColor FromKhroma(string color) =>
 		Khroma.TryRgba(color, out var r, out var g, out var b, out _) ? From(r, g, b) : throw new FormatException($"Unsupported color format: \"{color}\"");

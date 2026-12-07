@@ -32,6 +32,10 @@ internal static class FlowchartRenderer
 	/// The animation of the stylesheet output, whose classes go on a group around each part of an animated node,
 	/// subgraph and edge, or <c>null</c>.
 	/// </param>
+	/// <param name="states">
+	/// The state actions' drawings, which follow each edge's path and, in a <c>g.stm-states</c> after the nodes of a
+	/// root, its nodes, or <c>null</c>.
+	/// </param>
 	public static void Render(
 		FlowchartDrawing root,
 		FlowchartTitle? title,
@@ -41,11 +45,12 @@ internal static class FlowchartRenderer
 		Checkpoint checkpoint,
 		FlowchartPictures? pictures = null,
 		MermaidStyles? styles = null,
-		AnimationStylesheet? animation = null)
+		AnimationStylesheet? animation = null,
+		StateDrawing? states = null)
 	{
 		svg.StartElement("g");
 		WriteMarkers(svg, svgId, style, ColoredMarkers(root), styles);
-		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation);
+		WriteRoot(svg, root, svgId, style, pictures, checkpoint, animation, states);
 		svg.EndElement();
 		WriteLookDefs(svg, svgId, style, styles);
 		if (style.Sheen is { } sheen)
@@ -336,7 +341,7 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation)
+	private static void WriteRoot(SvgWriter svg, FlowchartDrawing drawing, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation, StateDrawing? states)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "root");
@@ -363,6 +368,10 @@ internal static class FlowchartRenderer
 			var animated = edge.PathData.Length > 0 && StartAnimated(svg, animation?.ClassOf(edge.Id));
 			WriteEdge(svg, edge, svgId, style, animated ? animation : null);
 			EndAnimated(svg, animated);
+			if (states is not null && !edge.Invisible)
+			{
+				states.WriteLink(svg, edge.Id, edge.PathData, edge.Thick ? 3.5 : 1, edge.Classes.Contains("edge-pattern-dotted", StringComparison.Ordinal) ? "3" : null);
+			}
 		}
 
 		svg.EndElement();
@@ -390,12 +399,34 @@ internal static class FlowchartRenderer
 		{
 			checkpoint.Check();
 			var animated = node is { Subgraph: null, IsDummy: false, Geometry: not null } && StartAnimated(svg, animation?.ClassOf(node.Id));
-			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation);
+			WriteNode(svg, node, svgId, style, pictures, checkpoint, animation, states);
 			EndAnimated(svg, animated);
 		}
 
 		svg.EndElement();
+		WriteStates(svg, drawing, states);
 		WriteStepBadges(svg, drawing);
+		svg.EndElement();
+	}
+
+	// The state actions' drawings on the nodes of one root, after all its nodes, so no node is drawn over them.
+	private static void WriteStates(SvgWriter svg, FlowchartDrawing drawing, StateDrawing? states)
+	{
+		if (states is null || !drawing.Nodes.Exists(n => n is { Subgraph: null, IsDummy: false, Geometry: not null } && states.Draws(n.Id)))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-states");
+		foreach (var node in drawing.Nodes)
+		{
+			if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry })
+			{
+				states.WriteOn(svg, node.Id, node.X, node.Y, geometry.Width, geometry.Height);
+			}
+		}
+
 		svg.EndElement();
 	}
 
@@ -1031,7 +1062,7 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null)
+	private static void WriteNode(SvgWriter svg, FlowchartNodeDrawing node, string svgId, FlowchartStyle style, FlowchartPictures? pictures, Checkpoint checkpoint, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		if (node.Subgraph is { } subgraph)
 		{
@@ -1039,7 +1070,7 @@ internal static class FlowchartRenderer
 			svg.WriteAttribute("class", "root");
 			svg.WriteAttribute("id", $"{svgId}-{node.DomId}");
 			svg.WriteAttribute("transform", Translate(node.X, node.Y));
-			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint, animation);
+			WriteRoot(svg, subgraph, svgId, style, pictures, checkpoint, animation, states);
 			svg.EndElement();
 			return;
 		}
