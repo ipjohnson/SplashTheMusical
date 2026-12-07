@@ -106,8 +106,9 @@ Windows x64. The `Test` step and the native conformance runner each write the co
 `STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
 file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. A test that holds a layout or
 render to the wall-clock `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`, and the Windows
-job's two test steps leave that category out, because its Debug build misses the deadline. A test that checks text
-lifts the deadline, as `RoundTripPropertyTests.WithoutDeadline` does. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
+and macOS jobs' two test steps leave that category out, because their Debug builds miss the deadline. Linux runs it.
+A test that checks text lifts the deadline, as `RoundTripPropertyTests.WithoutDeadline` does. CI also publishes `stm`
+with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
