@@ -632,8 +632,8 @@ public class AnimatedSvgTests
 		var plain = mermaid.Parse(plainSource);
 		var off = disabled.Parse(source);
 
-		// The pooled scratch and the caches grow on the first renders.
-		for (var i = 0; i < 3; i++)
+		// The pooled scratch and the caches grow on the first renders: an instance's bytes settle at its 11th.
+		for (var i = 0; i < 6; i++)
 		{
 			mermaid.Render(plain);
 			mermaid.RenderSvg(plain);
@@ -663,8 +663,8 @@ public class AnimatedSvgTests
 		var body = Fixture("request-flow.mmd");
 		var plain = mermaid.Parse("---\ntitle: Login request\nconfig:\n  layout: dagre\n---\n" + body.Substring(body.IndexOf("flowchart", StringComparison.Ordinal)));
 
-		// The pooled scratch and the caches grow on the first renders.
-		for (var i = 0; i < 3; i++)
+		// The pooled scratch and the caches grow on the first renders: an instance's bytes settle at its 11th.
+		for (var i = 0; i < 4; i++)
 		{
 			mermaid.Render(document);
 			mermaid.RenderSvg(document);
