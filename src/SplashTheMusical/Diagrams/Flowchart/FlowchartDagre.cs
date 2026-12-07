@@ -1344,6 +1344,7 @@ internal sealed class FlowchartDagre
 		{
 			BadgeFill = badgeFill,
 			BadgeText = FlowchartStepBadges.TextColor(badgeFill, _measure.BadgeTextColors),
+			Count = Math.Max(step.Count, step.Step),
 		};
 	}
 

@@ -49,15 +49,20 @@ public sealed class AnimatedSvg
 
 	/// <summary>
 	/// The manifest in its file form, which names the base <c>base.svg</c> and each layer by its
-	/// <see cref="AnimatedLayer.FileName"/>. <c>null</c> when the diagram does not animate: it has no animation block,
-	/// <see cref="AnimationOptions.Enabled"/> is off, or its animation was dropped or lasts no time.
+	/// <see cref="AnimatedLayer.FileName"/>. <c>null</c> when the diagram does not animate: it has no animation block and
+	/// no edge animations of mermaid.js's own syntax, <see cref="AnimationOptions.Enabled"/> is off, or its animation was
+	/// dropped or lasts no time.
 	/// </summary>
 	public string? Manifest { get; }
 
 	/// <summary>Whether the diagram animates, so <see cref="Manifest"/> and <see cref="Animation"/> are set.</summary>
 	public bool IsAnimated => _document is not null;
 
-	/// <summary>The resolved animation the manifest holds, or <c>null</c> when the diagram does not animate.</summary>
+	/// <summary>
+	/// The resolved animation the manifest holds, or <c>null</c> when the diagram does not animate. It is the document's
+	/// <see cref="MermaidDocument.Animation"/> with a flowchart's edge animations of mermaid.js's own syntax added: a
+	/// <c>flow</c> for each edge whose dashes move and a <c>travel</c> for each <c>step</c> edge.
+	/// </summary>
 	public DiagramAnimation? Animation => _document?.Model;
 
 	/// <summary>

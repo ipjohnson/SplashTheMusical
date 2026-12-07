@@ -1,5 +1,6 @@
 using System.Text;
 using SplashTheMusical.Animations;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
 
@@ -36,8 +37,7 @@ public sealed partial class Mermaid
 	private AnimatedSvg RenderAnimated(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var model = (options?.Animation ?? _options.Animation).Enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
-		var capture = new AnimatedCapture(model);
+		var capture = new AnimatedCapture((options?.Animation ?? _options.Animation).Enabled);
 		var scratch = _bufferPool.Rent();
 		Render(document, scratch.Output, options, limits, checkpoint, scratch, capture);
 		var bytes = scratch.Output.WrittenSpan.ToArray();
@@ -45,7 +45,7 @@ public sealed partial class Mermaid
 		var still = Encoding.UTF8.GetString(bytes);
 		long total = still.Length;
 		ResourceGuard.OutputLength(total, limits);
-		if (capture.Animation is not { } animation || model is null)
+		if (capture.Animation is not { } animation || capture.Model is not { } model)
 		{
 			return new AnimatedSvg(still, limits);
 		}
@@ -67,6 +67,26 @@ public sealed partial class Mermaid
 		var manifest = layered.Manifest(null, null);
 		ResourceGuard.OutputLength(total + manifest.Length, limits);
 		return new AnimatedSvg(layered, still, @base, layers, manifest, limits);
+	}
+
+	/// <summary>
+	/// The animation the layers play: the document's, with the edge animations of mermaid.js's own syntax that
+	/// <paramref name="layout"/> draws, or <c>null</c> when it lasts no time. Edge animations past the limits are left
+	/// out with a warning.
+	/// </summary>
+	private static DiagramAnimation? Played(MermaidDocument document, IDiagramModule module, DiagramLayout layout, DiagramRenderContext context, ResourceLimits limits)
+	{
+		var model = document.Animation;
+		if (module is IEdgeAnimations source && source.EdgeAnimations(layout) is { } edges)
+		{
+			model = edges.With(model, ScopeOf(module, document), limits, out var dropped);
+			if (dropped is not null)
+			{
+				context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, dropped, 0, 0));
+			}
+		}
+
+		return model is { Duration.Ticks: > 0 } ? model : null;
 	}
 
 	/// <summary>
@@ -105,10 +125,13 @@ public sealed partial class Mermaid
 	/// layers: <see cref="Model"/> with its states and travels lowered, the lowerings, the placed callouts, groups and
 	/// reasons, and the recording of the elements the lowered animation names.
 	/// </summary>
-	/// <param name="model">The document's animation, or <c>null</c> when it is off or lasts no time.</param>
-	private sealed class AnimatedCapture(DiagramAnimation? model)
+	/// <param name="enabled">Whether <see cref="AnimationOptions.Enabled"/> lets the render animate.</param>
+	private sealed class AnimatedCapture(bool enabled)
 	{
-		public DiagramAnimation? Model { get; } = model;
+		public bool Enabled { get; } = enabled;
+
+		/// <summary>The animation the layers play, as <see cref="Played"/> gives it, or <c>null</c> when it is off or lasts no time.</summary>
+		public DiagramAnimation? Model { get; set; }
 
 		public DiagramAnimation? Animation { get; set; }
 

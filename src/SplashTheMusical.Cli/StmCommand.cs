@@ -36,7 +36,8 @@ public static partial class StmCommand
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
 		--resolve print the block's problems to stderr.
-		render --animated writes the animation of the diagram's animation block for a player without CSS, in the
+		render --animated writes the animation of the diagram's animation block and of a flowchart's mermaid.js edge
+		animations for a player without CSS, in the
 		attribute output, cut in the still's order: base.svg, layer-<n>.svg for each later run of one animated element or
 		of untouched elements, and manifest.json with the steps and the tracks, all in the folder -o names. --bundle
 		writes the manifest with each SVG's text inlined, as one JSON document. Both exit with 1 when the diagram does
@@ -179,7 +180,7 @@ public static partial class StmCommand
 	{
 		if (!animated.IsAnimated)
 		{
-			stderr.Write($"stm: {options.Input ?? "<stdin>"} does not animate: it has no animation block, or nothing in it plays\n");
+			stderr.Write($"stm: {options.Input ?? "<stdin>"} does not animate: it has no animation block or edge animation, or nothing in them plays\n");
 			return 1;
 		}
 

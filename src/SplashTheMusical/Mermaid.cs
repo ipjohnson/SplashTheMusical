@@ -536,10 +536,16 @@ public sealed partial class Mermaid : IMermaid
 			svgOutput = SvgOutput.Attributes;
 		}
 
-		// The stylesheet output plays the animation, and the layers of RenderAnimated play the one it gives. A travel
-		// that draws overlays is lowered only for an output that plays it, from the links the layout drew.
+		// The stylesheet output plays the animation, and the layers of RenderAnimated play the one it gives with the edge
+		// animations of mermaid.js's own syntax, which the stylesheet output draws as mermaid.js does. A travel that draws
+		// overlays is lowered only for an output that plays it, from the links the layout drew.
 		var animated = module as IAnimatedRenderer;
-		var model = animationOptions.Enabled && animated is not null ? document.Animation : null;
+		if (capture is not null)
+		{
+			capture.Model = capture.Enabled ? Played(document, module, layout, context, limits) : null;
+		}
+
+		var model = animationOptions.Enabled && animated is not null ? capture?.Model ?? document.Animation : null;
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;
