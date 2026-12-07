@@ -46,7 +46,6 @@ mermaider-db-erd-16-relationships-overview	L3
 mermaider-db-erd-18-source	L3
 mermaider-db-erd-19-docset	L3
 mermaider-db-erd-20-content	L3
-mermaider-db-erd-21-navigation	L3
 mermaider-db-erd-23-publishing	L3
 mermaider-db-erd-25-release-notes	L3
 mermaider-db-erd-26-api-reference	L3

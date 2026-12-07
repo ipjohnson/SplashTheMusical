@@ -3,19 +3,9 @@
 # fails when another case differs and when a listed case no longer does. A line without a leading '#' and without a
 # space is a case under the issue line above it.
 bug #428 placement the rules do not give yet
-# In both, the centre label of the edge from Customer to Checkout sits at 152.25 in ELK's layer before the container,
-# and at 110.75 in the engine's. note-0 and Staff stack under it 42 above ELK's, so their jogs overlap the label's and
-# take a second track.
-usecase/docs-usecase-023
-usecase/mermaider-usecase-ordering
 # ELK runs User's edge-2 straight onto Logout's end at 197 and Admin's edge-3 straight onto Login's at 419. The engine
 # runs neither straight, because User and Admin join the container's run by several fixed ends.
 usecase/parser-usecase-019
-agentflow/docs-agentflow-005
-agentflow/e2e-agentflow-visual-check-03-edges
 agentflow/parser-diagnostics-001
-er/mermaider-agentdriver-ledger-4
-er/mermaider-db-erd-05-building-blocks
-er/mermaider-db-erd-19-docset
-er/mermaider-db-erd-20-content
-er/mermaider-db-erd-26-api-reference
+bug #422 the balanced compaction leaves a dummy of an edge into a container's port between the port and its end, so the edge takes another track
+usecase/e2e-usecase-nightly-check-02-system-boundaries
