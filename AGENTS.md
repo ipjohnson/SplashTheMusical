@@ -218,7 +218,12 @@ outputs to the outputs without it at 0.99 with no exceptions, and
 `LookOptions.Shadow` and `LookOptions.Sheen`, both `null` in `MermaidJsLook`, draw a `LookShadow` under each node of
 the six graph types, a glow under a node of class `active`, and a `LookSheen` gradient over each fill, through
 `FlowchartEffects` and `FlowchartStyle`, and under and over a sequence diagram's participant boxes and notes through
-`SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. A
+`SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. The
+shadow of a node is written just before the node's `g`, inside its layer mark and its group of `stm-anim-N` classes,
+so an animation shows and moves it with the node. Where `FlowchartEffects.ShadowOverlapsANode` holds for a root,
+because a shadow could reach what an earlier node draws, `FlowchartEffects.WriteShadows` writes every shadow of the
+root in one `g.stm-shadows` before its nodes, each still in its node's layer and in a group of its node's classes.
+`AnimatedSvgTests`, `AnimationStylesheetTests` and `LookEffectsTests` hold both orders. A
 look with a sheen sets `ConfigSite.LookSheen`, and `MermaidStyles` adds `MermaidStylesheet.LookSheen` after the look's
 rules, for any look. `LookEffectsTests` holds them.
 
@@ -828,18 +833,18 @@ Tests may use reflection to check these rules.
 - Tabs, Allman braces, file-scoped namespaces and `var`. `.editorconfig` holds the full rules, and `mise run check`
   enforces them.
 - `_camelCase` private instance fields, PascalCase static and constant fields.
-- TUnit for tests, AwesomeAssertions for assertions and CsCheck for property tests, as in ipjohnson/mermaider. Both test
-  projects reference VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`.
-- `tests/SplashTheMusical.Conformance` publishes with native AOT, so its checks are VerificationGlue's fluent checks,
-  which `GlobalUsings.cs` imports from `VerificationGlue.Fluent`, and `Throws`, `ThrowsAsync`, `NotNull` and `Fail`,
-  which it imports from `VerificationGlue.VerifySyntax`. They take the check's text, file and line from the compiler, so
-  their messages are the same under JIT and AOT.
+- TUnit for tests, VerificationGlue for assertions and CsCheck for property tests. Both test projects reference
+  VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`, and their `GlobalUsings.cs` imports
+  the fluent checks from `VerificationGlue.Fluent` and `Throws`, `ThrowsAsync`, `Single`, `NotNull`, `Fail` and
+  `VerifyEquivalent` from `VerificationGlue.VerifySyntax`. The checks take their text, file and line from the compiler,
+  so their messages are the same under JIT and under the native AOT that `tests/SplashTheMusical.Conformance` publishes
+  with.
 - Write a check with the call that names the relation, such as `cases.Should().HaveCount(9)`, `width.Should().Be(80)`
   or `svg.Should().Contain(text)`, so the failure shows both values, also in a TUnit test body. Use
   `condition.Should().BeTrue()` only where no fluent call fits. A check does not tell the compiler that a value is not
-  null, so write `NotNull(value)` where the next lines rely on it. A test file of `tests/SplashTheMusical.Tests` that
-  uses AwesomeAssertions takes its `Should()` from AwesomeAssertions, and any other file imports `VerificationGlue.Fluent`,
-  because the two `Should()` calls are ambiguous in one file. A check on a list of problems joins them in its reason:
+  null, so write `NotNull(value)` where the next lines rely on it. `VerifyEquivalent` compares lists in order and
+  refuses a lazy sequence, so compare two collections without order as sets: `VerifyEquivalent(seen.ToHashSet(),
+  expected.ToHashSet())`. A check on a list of problems joins them in its reason:
   `problems.Should().BeEmpty($"{string.Join('\n', problems)}")`. Compare lines with `LineAssert.Equal`, whose failure
   names the first differing line with both values. A test with no `await` is a `void` method.
 - In test files, `Assembly` is ambiguous with TUnit's `HookType.Assembly`. Write `System.Reflection.Assembly`.

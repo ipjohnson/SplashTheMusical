@@ -76,7 +76,7 @@ public class LookEffectsTests
 
 				document.Descendants().Any(e => e.Name.LocalName == "filter" || e.Attribute("filter") is not null).Should().BeFalse(at);
 				shadows.Length.Should().BeGreaterThan(0, at);
-				(sequence || Groups(document, "stm-shadows").Length == 1).Should().BeTrue(at);
+				(sequence || shadows.Concat(Groups(document, "stm-glow")).All(UnderItsNode)).Should().BeTrue(at);
 				shadows.All(g => g.Elements().Any(e => (string?)e.Attribute("fill") == look.Options.Shadow!.Color)).Should().BeTrue(at);
 				if (look.Options.Sheen is { } sheen)
 				{
@@ -114,6 +114,29 @@ public class LookEffectsTests
 			glows.Should().HaveCount(1, look.Name);
 			shadows.Should().HaveCount(5, look.Name);
 			glows[0].Elements().All(e => (string?)e.Attribute("fill") == look.Options.Shadow!.ActiveColor).Should().BeTrue(look.Name);
+		}
+	}
+
+	[Test]
+	public void AShadowThatCouldReachTheTextOfAnEarlierNodeKeepsEveryShadowBeforeTheNodes()
+	{
+		// A's label of the corpus case e2e-katex-pr-check-2, with B active. A's outline ends 56 before B's, past neon's
+		// glow, but in that case Chromium draws A's label in courier from x -32.9 to 629.3, where STM measured 68.1 to
+		// 528.2, and B's glow starts at 628.35.
+		const string Wide = "---\nconfig:\n  fontFamily: courier\n---\ngraph LR\n  A[\"$$\\alpha\\beta\\gamma\\delta\\epsilon\\zeta\\eta\\theta\\iota\\kappa\\lambda\\mu\\nu\\xi\\omicron\\pi\\rho\\sigma\\tau\\upsilon\\phi\\chi\\psi\\omega$$\"] --> B[\"$$\\Alpha\\Beta\\Gamma$$\"]\n  class B active\n";
+		const string Narrow = "graph LR\n  A[alpha] --> B[beta]\n  class B active\n";
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			var wide = XDocument.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Wide, new RenderOptions { Look = "neon", Output = output })));
+			var narrow = XDocument.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Narrow, new RenderOptions { Look = "neon", Output = output })));
+			var nodes = wide.Descendants(Svg + "g").Where(g => g.Attribute("data-id") is not null).ToList();
+			var everyShadow = Groups(wide, "stm-shadows").SingleOrDefault();
+
+			NotNull(everyShadow);
+			everyShadow.IsBefore(nodes[0]).Should().BeTrue($"{output}");
+			everyShadow!.Elements().Select(e => (string?)e.Attribute("class")).Should().Equal(["stm-shadow", "stm-glow"], $"{output}");
+			Groups(narrow, "stm-shadows").Should().BeEmpty($"{output}");
+			Groups(narrow, "stm-shadow").Concat(Groups(narrow, "stm-glow")).All(UnderItsNode).Should().BeTrue($"{output}");
 		}
 	}
 
@@ -168,7 +191,7 @@ public class LookEffectsTests
 
 		withSheen.Should().Contain(SheenRule("mermaid"));
 		withoutSheen.Should().NotContain("stm-sheen");
-		withoutSheen.Should().Contain("stm-shadows");
+		withoutSheen.Should().Contain("class=\"stm-shadow\"");
 		Groups(attributes, "stm-sheen").Should().HaveCount(6);
 		var sheens = Groups(attributes, "stm-sheen").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != "url(#mermaid-stm-sheen)" || (string?)e.Attribute("stroke") != "none");
 		var shadows = Groups(attributes, "stm-shadow").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != HostShadow.Color);
@@ -220,6 +243,12 @@ public class LookEffectsTests
 
 	/// <summary>The stylesheet's rule that paints a sheen over the node's own rules, in the SVG of <paramref name="id"/>.</summary>
 	private static string SheenRule(string id) => $"#{id} .node .stm-sheen *{{fill:url(#{id}-stm-sheen)!important;stroke:none!important;}}";
+
+	// A node's shadow or glow is written just before the node's g, or with every other shadow before all the nodes where
+	// one would cover a node written before it.
+	private static bool UnderItsNode(XElement effect) =>
+		(string?)effect.Parent?.Attribute("class") == "stm-shadows"
+		|| effect.ElementsAfterSelf().FirstOrDefault() is { } next && next.Name == Svg + "g" && next.Attribute("data-id") is not null;
 
 	private static XElement[] Groups(XDocument document, string className) =>
 		[.. document.Descendants(Svg + "g").Where(g => ((string?)g.Attribute("class"))?.Split(' ').Contains(className) == true)];

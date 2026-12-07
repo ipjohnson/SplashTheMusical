@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using SplashTheMusical.Animations;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
 using static SplashTheMusical.Tests.Animations.AnimationBasicTests;
 
@@ -159,6 +160,9 @@ public class AnimatedSvgTests
 	// Two edges with labels, whose paths the still draws before both labels.
 	private const string TwoEdges = "---\nanimation:\n  steps:\n    - travel: e1\n    - travel: e2\n---\nflowchart LR\n  A e1@-->|first| B\n  B e2@-->|second| C\n";
 
+	// Two nodes that show one after the other, A of the class active, which a look with a shadow gives a glow.
+	private const string Shadowed = "---\nanimation:\n  steps:\n    - show: [A]\n    - show: [B, e1]\n      travel: e1\n---\nflowchart LR\n  A e1@--> B\n  class A active\n";
+
 	// A sequence diagram where one message moves and the participants do not.
 	private const string OneMessage = "---\nanimation:\n  steps:\n    - travel: msg:2\n---\n" + Sequence;
 
@@ -238,6 +242,112 @@ public class AnimatedSvgTests
 		layers[0].TryGetProperty("path", out _).Should().BeTrue();
 		layers[2].TryGetProperty("path", out _).Should().BeFalse();
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
+	}
+
+	[Test]
+	public void ANodesShadowOrGlowIsInItsLayerUnderItAndHiddenUntilTheNodeShows()
+	{
+		var animated = Animate(Mermaid.Default, Shadowed, "neon");
+		var ids = animated.Layers.Select(l => l.Id).ToList();
+
+		ids.Should().Equal(["e1", "A", "B", "static:0"], $"{string.Join(", ", ids)}");
+		Before(animated.Layers[1].Svg, "class=\"stm-glow\"", "data-id=\"A\"").Should().BeTrue();
+		Before(animated.Layers[2].Svg, "class=\"stm-shadow\"", "data-id=\"B\"").Should().BeTrue();
+		HasEffect(animated.Base).Should().BeFalse();
+		HasEffect(animated.Layers[0].Svg).Should().BeFalse();
+		HasEffect(animated.Layers[3].Svg).Should().BeFalse();
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
+		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, Shadowed);
+	}
+
+	[Test]
+	public void WhereAShadowWouldCoverAnEarlierNodeTheShadowsStayBeforeEveryNodeInTheirNodesLayers()
+	{
+		// Nodes 2 apart, which neon's glow and shadow reach past.
+		var source = Shadowed.Replace("---\nanimation:", "---\nconfig:\n  layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\nanimation:", StringComparison.Ordinal);
+		var animated = Animate(Mermaid.Default, source, "neon");
+		var ids = animated.Layers.Select(l => l.Id).ToList();
+
+		ids.Should().Equal(["e1", "A", "B", "A", "B", "static:0"], $"{string.Join(", ", ids)}");
+		animated.Layers[1].Svg.Should().Contain("class=\"stm-glow\"");
+		animated.Layers[1].Svg.Should().NotContain("data-id=\"A\"");
+		animated.Layers[2].Svg.Should().Contain("class=\"stm-shadow\"");
+		animated.Layers[2].Svg.Should().NotContain("data-id=\"B\"");
+		HasEffect(animated.Layers[3].Svg).Should().BeFalse();
+		HasEffect(animated.Layers[4].Svg).Should().BeFalse();
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
+		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, source);
+	}
+
+	[Test]
+	public void ANodeScalesAboutItsOwnCentreWhenItsShadowIsWrittenBeforeEveryNode()
+	{
+		// Nodes 2 apart, so the shadows go before every node, with A scaled.
+		const string Source = "---\nconfig:\n  layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\nanimation:\n  tracks:\n    - target: A\n      scale:\n        - { at: 0s, value: 1 }\n        - { at: 1s, value: 1.5 }\n---\nflowchart LR\n  A --> B\n";
+		var shadowed = new OptionsLook("shadowed", StmLook.Midnight.Options);
+		var flat = new OptionsLook("flat", StmLook.Midnight.Options with { Shadow = null });
+		var mermaid = new Mermaid(looks: [shadowed, flat]);
+		var animated = Animate(mermaid, Source, shadowed.Name);
+		string Center(AnimatedSvg svg) =>
+			JsonDocument.Parse(svg.Manifest!).RootElement.GetProperty("layers").EnumerateArray().Single(l => l.TryGetProperty("center", out _)).GetProperty("center").ToString();
+
+		animated.Layers.Count(l => l.Id == "A").Should().Be(2);
+		animated.Layers.First(l => l.Id == "A").Svg.Should().Contain("class=\"stm-shadow\"");
+		var flatAnimated = Animate(mermaid, Source, flat.Name);
+		Center(animated).Should().Be(Center(flatAnimated));
+	}
+
+	[Test]
+	public void APaintedNodesPainterIsItsOutlineAndNotItsShadow()
+	{
+		var source = $"---\n{Advanced}\n---\n{Nested}";
+		var shadowed = new OptionsLook("shadowed", StmLook.Midnight.Options);
+		var flat = new OptionsLook("flat", StmLook.Midnight.Options with { Shadow = null });
+		var mermaid = new Mermaid(looks: [shadowed, flat]);
+		var animated = Animate(mermaid, source, shadowed.Name);
+		using var manifest = JsonDocument.Parse(animated.Manifest!);
+		using var flatManifest = JsonDocument.Parse(Animate(mermaid, source, flat.Name).Manifest!);
+		string? PathOf(JsonDocument document) =>
+			document.RootElement.GetProperty("layers").EnumerateArray().Single(l => l.GetProperty("id").GetString() == "B").GetProperty("path").GetString();
+
+		animated.Layers.Single(l => l.Id == "B").Svg.Should().Contain("class=\"stm-shadow\"");
+		PathOf(manifest).Should().Be(PathOf(flatManifest));
+		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
+	}
+
+	private static AnimatedSvg Animate(Mermaid mermaid, string source, string look) =>
+		mermaid.Render(source, new RenderOptions { Look = look }).Animation!;
+
+	private static bool HasEffect(string svg) =>
+		svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal) || svg.Contains("class=\"stm-glow\"", StringComparison.Ordinal);
+
+	private static bool Before(string svg, string first, string second) =>
+		svg.IndexOf(first, StringComparison.Ordinal) is >= 0 and var at && at < svg.IndexOf(second, StringComparison.Ordinal);
+
+	// The layers of Shadowed in neon stack up to the still, and A's glow and B's shadow show only with their nodes.
+	private static void HoldsTheStillAndHidesTheEffectsWithTheirNodes(AnimatedSvg animated, string source)
+	{
+		// The animated render writes no compact output, so the still it stacks up to is that of neon's options without it.
+		var plain = new Mermaid(looks: [new OptionsLook("neon-plain", StmLook.Neon.Options with { CompactOutput = false })]);
+		var plainAnimated = Animate(plain, source, "neon-plain");
+		var still = plain.RenderSvg(source, new RenderOptions { Look = "neon-plain", Output = SvgOutput.Attributes });
+		var stacked = new[] { plainAnimated.Base }.Concat(plainAnimated.Layers.Select(l => l.Svg)).SelectMany(ElementsInOrder).ToList();
+		plainAnimated.Layers.Select(l => l.Id).Should().Equal(animated.Layers.Select(l => l.Id));
+		stacked.Should().Equal(ElementsInOrder(still));
+
+		// Before the first step's end A and its glow fade in together, and B and its shadow stay hidden to the second's.
+		var start = XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)));
+		Hidden(Effect(start, "stm-glow")).Should().BeTrue();
+		Hidden(Effect(start, "stm-shadow")).Should().BeTrue();
+		var first = XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(0)));
+		Hidden(Effect(first, "stm-glow")).Should().BeFalse();
+		Hidden(Effect(first, "stm-shadow")).Should().BeTrue();
+		var last = XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(1)));
+		Hidden(Effect(last, "stm-glow")).Should().BeFalse();
+		Hidden(Effect(last, "stm-shadow")).Should().BeFalse();
+
+		static XElement Effect(XDocument frame, string name) => frame.Descendants(Svg("g")).Single(g => (string?)g.Attribute("class") == name);
+		static bool Hidden(XElement element) => element.Ancestors().Any(a => (string?)a.Attribute("opacity") == "0");
 	}
 
 	[Test]
@@ -571,6 +681,15 @@ public class AnimatedSvgTests
 	}
 
 	private static AnimatedSvg Render(string block, string diagram) => Mermaid.Default.Render($"---\n{block}\n---\n{diagram}").Animation!;
+
+	private sealed class OptionsLook(string name, LookOptions options) : IDiagramLook
+	{
+		public string Name => name;
+
+		public MermaidValue? ConfigDefaults => null;
+
+		public LookOptions Options => options;
+	}
 
 	// The manifest without the members that name or hold the SVGs, in which its two forms differ.
 	private static string WithoutSvgs(string manifest)

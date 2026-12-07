@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- The native runner checks the corpus with the same tests as dotnet test. AwesomeAssertions is not trim safe, so
-         these tests use VerificationGlue's checks, which take their text, file and line from the compiler. -->
+    <!-- The native runner checks the corpus with the same tests as dotnet test. VerificationGlue's checks take their
+         text, file and line from the compiler, so they give the same messages under native AOT. -->
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>

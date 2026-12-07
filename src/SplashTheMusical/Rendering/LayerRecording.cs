@@ -26,6 +26,8 @@ internal sealed class LayerRecording
 	private int _spanDepth;
 	private Affine _spanParent;
 	private int _geometryDepth = -1;
+	private int _effects;
+	private int _apartEffects;
 
 	/// <param name="ids">The id of each animated element, by its layer's slot.</param>
 	/// <param name="painted">By slot, whether a painter redraws the layer, so it needs its shape and paint.</param>
@@ -96,6 +98,23 @@ internal sealed class LayerRecording
 		_geometryDepth = -1;
 	}
 
+	/// <summary>
+	/// Starts the elements of an effect, whose shapes are not the layer's <see cref="Geometry"/>. An effect
+	/// <paramref name="apart"/> from the element's other shapes is not in its <see cref="Bounds"/> either.
+	/// </summary>
+	public void BeginEffect(bool apart)
+	{
+		_effects++;
+		_apartEffects += apart ? 1 : 0;
+	}
+
+	/// <summary>Ends the elements <see cref="BeginEffect"/> started.</summary>
+	public void EndEffect(bool apart)
+	{
+		_effects--;
+		_apartEffects -= apart ? 1 : 0;
+	}
+
 	/// <summary>An element starts at <paramref name="depth"/>, after its parent's start tag was written to the document.</summary>
 	public void ElementStarts(int depth, bool toDocument)
 	{
@@ -148,7 +167,7 @@ internal sealed class LayerRecording
 			return;
 		}
 
-		if (Painted[_active] && Geometry[_active] is null && IsGeometry(Elements[_active].Kind, name))
+		if (Painted[_active] && _effects == 0 && Geometry[_active] is null && IsGeometry(Elements[_active].Kind, name))
 		{
 			var outline = PathData.Outline(name, a => Attribute(resolved, a));
 			if (outline is not null)
@@ -163,7 +182,7 @@ internal sealed class LayerRecording
 			}
 		}
 
-		if (Scaled[_active] && PathData.Outline(name, a => Attribute(resolved, a)) is { } path && PathSampler.Read(path)?.Bounds() is { } box)
+		if (Scaled[_active] && _apartEffects == 0 && PathData.Outline(name, a => Attribute(resolved, a)) is { } path && PathSampler.Read(path)?.Bounds() is { } box)
 		{
 			var m = _matrix[depth];
 			var bounds = Bounds[_active];

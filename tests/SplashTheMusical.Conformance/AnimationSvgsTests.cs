@@ -111,6 +111,18 @@ public class AnimationSvgsTests
 		("flowchart/message-tracks", $"---\n{MessageTracks}\n---\n{Nested}"),
 	];
 
+	/// <summary>Cases drawn in a look whose nodes and participants cast shadows, by the name of its folder.</summary>
+	public static readonly (string Name, string Look, string Source)[] LookCases =
+	[
+		("look/neon-steps", "neon", "---\nanimation:\n  steps:\n    - show: [A]\n    - show: [B, e1]\n      travel: e1\n---\nflowchart LR\n  A e1@--> B\n  class A active\n"),
+		("look/midnight-tracks", "midnight", $"---\n{Tracks}\n---\n{Flowchart}"),
+		("look/midnight-tracks-every-shadow-first", "midnight", $"---\nconfig:\n  layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\n{Tracks}\n---\n{Flowchart}"),
+		("look/lift-sequence-steps", "lift", $"---\nanimation:\n  steps:\n    - show: [C]\n    - show: [S]\n    - travel: msg:2\n---\n{Sequence}"),
+	];
+
+	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>
+		Cases.Select(c => (c.Name, c.Source, Refusing)).Concat(LookCases.Select(c => (c.Name, c.Source, Refusing with { Look = c.Look })));
+
 	private const string EndingsFlowchart = """
 		flowchart LR
 		  Client --> Balancer --> a1[API 1]
@@ -345,12 +357,20 @@ public class AnimationSvgsTests
 	[Test]
 	public void EveryCaseAnimates()
 	{
-		foreach (var (name, source) in Cases)
+		foreach (var (name, source, options) in All())
 		{
-			var rendered = Mermaid.Default.Render(source, Refusing);
+			var rendered = Mermaid.Default.Render(source, options);
 			rendered.IsAnimated.Should().BeTrue(name);
 			rendered.Animation!.Animation.Steps.Count.Should().BeGreaterThan(0, name);
 			rendered.Svg.Should().Contain("class=\"stm-animation\"", $"{name} has no metadata element");
+		}
+
+		foreach (var (name, look, source) in LookCases)
+		{
+			var svg = Mermaid.Default.Render(source, Refusing with { Look = look }).Svg;
+			svg.Should().Contain("class=\"stm-shadow\"", $"{name} has no shadow");
+			var everyShadowFirst = svg.Contains("class=\"stm-shadows\"", StringComparison.Ordinal);
+			everyShadowFirst.Should().Be(name.EndsWith("every-shadow-first", StringComparison.Ordinal), $"{name} writes its shadows in the other order");
 		}
 	}
 
@@ -369,9 +389,9 @@ public class AnimationSvgsTests
 		}
 
 		var files = 0;
-		foreach (var (name, source) in Cases)
+		foreach (var (name, source, options) in All())
 		{
-			var rendered = Mermaid.Default.Render(source, Refusing);
+			var rendered = Mermaid.Default.Render(source, options);
 			var animated = rendered.Animation!;
 			var animation = animated.Animation;
 			var caseFolder = Path.Combine(folder, name);
