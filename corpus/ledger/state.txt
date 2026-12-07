@@ -54,8 +54,6 @@ e2e-state-diagram-nightly-check-dark-theme	L3
 e2e-state-diagram-nightly-check-default-theme	L3
 e2e-state-diagram-nightly-check-forest-theme	L3
 e2e-state-diagram-nightly-check-neutral-theme	L3
-e2e-state-diagram-pr-check-should-render-forks-in-composit-states	L3
-e2e-state-diagram-v2-nightly-check-v2-should-render-forks-in-composite-states	L3
 mermaider-agentdriver-ledger-5	L3
 parser-statediagram-027	L3
 parser-statediagram-v2-027	L3

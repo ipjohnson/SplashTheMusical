@@ -26,7 +26,7 @@ mise run curves            # rewrite corpus/curves.txt and corpus/markers.txt, d
 mise run treemaps          # rewrite corpus/treemaps.txt, d3-hierarchy's treemaps with mermaid's tiling and padding
 mise run venn              # rewrite corpus/venn-layouts.txt, @upsetjs/venn.js's circles and text centres on the venn cases
 mise run sankey-fixture    # rewrite tests/SplashTheMusical.Tests/Fixtures/Sankey/layouts.txt, d3-sankey's layouts of the sankey cases
-mise run rough-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt and paths.txt, roughjs's drawables of the calls RoughTests and RoughPathTests check
+mise run rough-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt, paths.txt and fills.txt, roughjs's drawables of the calls RoughTests, RoughPathTests and RoughFillTests check
 mise run cose-fixture      # rewrite tests/SplashTheMusical.Tests/Fixtures/Cose, cytoscape-cose-bilkent's layouts, V8's Math.log and Math.pow and Chromium's Math.sin and Math.cos
 mise run fcose-fixture     # rewrite tests/SplashTheMusical.Tests/Fixtures/Fcose, cytoscape-fcose's spectral layouts and layouts of the architecture graphs
 mise run d3-format-fixture # rewrite tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt, the d3-format mermaid bundles on D3FormatTests' specifiers
@@ -106,8 +106,9 @@ Windows x64. The `Test` step and the native conformance runner each write the co
 `STM_RESULTS_FILE` names, and `AttributeOutputCorpusTests` writes the SHA-256 of each case's attribute output to the
 file `STM_ATTRIBUTE_RESULTS_FILE` names. CI fails when the JIT and native files differ. A test that holds a layout or
 render to the wall-clock `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`, and the Windows
-job's two test steps leave that category out, because its Debug build misses the deadline. A test that checks text
-lifts the deadline, as `RoundTripPropertyTests.WithoutDeadline` does. CI also publishes `stm` with `-p:StmReflectionProbe=true`,
+and macOS jobs' two test steps leave that category out, because their Debug builds miss the deadline. Linux runs it.
+A test that checks text lifts the deadline, as `RoundTripPropertyTests.WithoutDeadline` does. CI also publishes `stm`
+with `-p:StmReflectionProbe=true`,
 which compiles `Probe/ReflectionProbe.cs` with the analyzers off, and fails unless ILC refuses it.
 
 Text is measured through `ITextMeasurer`. The default, `FontTableTextMeasurer`, reads the advance widths and kerning in
@@ -448,7 +449,9 @@ comparer's "All four" on the calls the entry lays out, and `ElkEngineEntries.Ass
 no stage held still. The S5 entry lays out a nested graph through `SeparateRuns` with each run's layers and order
 held to ELK's. `ElkEngineEntriesTests` holds the shares the rollout steps
 reached and counts no cases. It fails when an ER, requirement, agentflow or usecase case whose S5 boxes and canvas
-differ from ELK's is missing from `Fixtures/elk-placement.txt`, and when a listed case no longer differs.
+differ from ELK's is missing from `Fixtures/elk-placement.txt`, and when a listed case no longer differs. It also holds
+the baseline's "Same order" to `Fixtures/elk-order.txt`, which lists each case the engine orders differently from ELK
+under its cause, and fails on an unlisted difference and on a listed case that gets ELK's order.
 `LayeredEngineTests` in `tests/SplashTheMusical.Tests/Layout` holds the engine's own cases.
 
 `LayeredEngine.Run` takes the caller's `DagreScratch`. `LayeredGraph.Build` takes its collections from
@@ -662,8 +665,8 @@ defaults and, like roughjs's options object, the `Randomizer` its first draw mak
 own, and `EndSeed` is the seed the call leaves. `RoughRenderer` holds the renderer's `line`, `linearPath`, `polygon`,
 `rectangle`, `ellipse`, `arc` and `curve` with roughness, bowing, multiple strokes and `preserveVertices`, and
 `RoughGenerator` the generator's methods of the same shapes and `circle`, which return a `RoughDrawable` of
-`RoughOpSet`s, with a solid fill before the outline. It refuses roughjs's pattern fills, which are not ported. Each
-draw and each sum keeps roughjs's order, so a seeded call gives roughjs's ops. `RoughGenerator.Path` draws an SVG
+`RoughOpSet`s, with the fill before the outline. Each draw and each sum keeps roughjs's order, so a seeded call gives
+roughjs's ops. `RoughGenerator.Path` draws an SVG
 path's `d` as roughjs's `path` does, with `RoughRenderer.SvgPath` and `RoughOptions.Simplification`. It reads the `d`
 with `PathData`, the port of path-data-parser 0.1.0, which turns relative commands absolute and arcs, quadratic and
 smooth curves into cubic ones, and flattens it with `PointsOnPath` and `PointsOnCurve`, the ports of points-on-path
@@ -674,7 +677,18 @@ distance.
 `tools/oracle/rough-fixture.mjs`, which calls the pinned roughjs's generator on each method over seeds, options and
 fills, and its `path` on the `d` of mermaid's shapes and on every command, with `Math.random` as mulberry32 from seed 1
 for each call. `RoughTests` and `RoughPathTests` in `tests/SplashTheMusical.Tests/Layout` hold every op and flattened
-point to them within 0.01, and the seed each call ends on exactly. `ShapeElement.Bounds` measures a rough circle with `PathBounds.Measure` on the drawable of
+point to them within 0.01, and the seed each call ends on exactly. `src/SplashTheMusical.Layout/Rough/Fill` holds the
+pattern fills: `HachureFill` ports hachure-fill 0.5.2's `hachureLines`, which rotates the polygons in place as
+hachure-fill does, and `RoughFiller` roughjs's `getFiller`, `polygonHachureLines` and the `hachure` and `cross-hatch`
+fillers, with `ZigZagFiller`, `DotFiller`, `DashedFiller` and `ZigZagLineFiller`. `RoughRenderer.PatternFillPolygons`
+and `PatternFillArc` call them, and `RoughGenerator` fills a rectangle, an ellipse, a polygon, a closed arc and a path
+in every style. It refuses a curve's pattern fills. The dots draw from `Math.random` whatever the seed, and
+`RoughOptions.NodeMath` chooses Node's or Chromium's `Math.sin` and `Math.cos` for the fills, as
+`CoseOptions.NodeMath` does. `RoughSvg.Draw` gives the attributes of the paths `RoughSVG.draw` makes, with
+`fillWeight` and `fillLineDash` on a pattern fill. The fixture script also writes `Fixtures/Rough/fills.txt`, each
+style on a rectangle, an ellipse, a polygon, a closed arc and the point sets of a path, which `RoughFillTests` in
+`tests/SplashTheMusical.Tests/Layout/Rough` holds within 0.01 with Node's functions. `ShapeElement.Bounds` measures a
+rough circle with `PathBounds.Measure` on the drawable of
 `RoughGenerator.Circle` at roughness 0, as the classic look draws it.
 
 `src/SplashTheMusical.Layout/Fcose` ports the spectral layout of cytoscape-fcose 2.2.0, with layout-base 2.0.1's

@@ -259,7 +259,7 @@ er/mermaider-compat-er-blog-schema	fail
 er/mermaider-compat-er-cardinality-types	n/a
 er/mermaider-compat-er-identifying	pass
 er/mermaider-compat-er-one-relation	pass
-er/mermaider-db-erd-02-shared-vocab	fail
+er/mermaider-db-erd-02-shared-vocab	pass
 er/mermaider-db-erd-05-building-blocks	fail
 er/mermaider-db-erd-06-catalog	pass
 er/mermaider-db-erd-07-source	pass

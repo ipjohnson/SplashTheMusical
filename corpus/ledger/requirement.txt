@@ -23,15 +23,9 @@ e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from
 e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-default-class-and-other-styles-handdrawn-look	L3
 e2e-requirement-nightly-check-requirements-and-elements-with-styles-applied-from-the-default-class-and-other-styles-without-htmllabels-handdrawn-look	L3
 bug #425
-docs-requirementDiagram-005	L3
 e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-dark-theme	L3
 e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-theme	L3
 e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-color-theme	L3
 e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-color-theme	L3
 e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-theme	L3
 e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-theme	L3
-e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-default	L3
-e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-elk-layout	L3
-e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-htmllabels-default	L3
-e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-without-htmllabels-elk-layout	L3
-e2e-requirement-pr-check-sample	L3
