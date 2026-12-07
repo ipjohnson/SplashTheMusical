@@ -291,8 +291,8 @@ internal sealed partial class AnimationReader
 			}
 
 			// The block's marks replace the shared steps' marks, so the ending's steps, which begin where the shared
-			// steps end, would end before the block's marks.
-			if (blockMarks && steps is { } placed && marks is null)
+			// steps end, would play before the block's marks end, whatever marks the ending gives them.
+			if (blockMarks && steps is { } placed)
 			{
 				Report(
 					AnimationProblemCode.InvalidValue,
@@ -300,7 +300,7 @@ internal sealed partial class AnimationReader
 					$"the block has marks, so the steps of the ending '{name}' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
 					onKey: true);
 				steps = null;
-				if (tracks is null)
+				if (tracks is null && marks is null)
 				{
 					continue;
 				}

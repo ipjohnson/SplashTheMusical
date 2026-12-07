@@ -431,10 +431,10 @@ so every ending has the same, and an ending with no step after it has none.
 
 `DiagramAnimation.Endings` holds the endings in source order, and the block's own `Duration`, `Intro`, `Tracks` and
 `Steps` are the first ending's. A block has a preset or endings, not both. An ending without a name, with the name of an
-ending before it, or without steps, tracks or marks is an `InvalidValue` problem, which drops it. The steps of an ending
-without marks, in a block with marks, are an `InvalidValue` problem, which drops them, and the ending when it has no
-tracks: the ending's steps begin where the shared steps end, but the block's marks, which replace the shared steps'
-marks, can end later, so the ending's steps would come before them. A problem in the shared
+ending before it, or without steps, tracks or marks is an `InvalidValue` problem, which drops it. The steps of an ending in
+a block with marks are an `InvalidValue` problem, which drops them, and the ending when it has no tracks or marks: the
+ending's steps begin where the shared steps end, but the block's marks, which replace the shared steps' marks, can end
+later, so the ending's steps would play before them, even when the ending's own marks come after. A problem in the shared
 steps or the block's tracks is reported once, not once per ending. The endings are held to
 `ResourceLimits.MaxAnimationTracks` and `MaxAnimationKeyframes` together, as each ending's tracks and marks are read.
 

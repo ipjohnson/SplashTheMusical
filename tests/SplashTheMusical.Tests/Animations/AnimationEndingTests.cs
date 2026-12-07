@@ -160,6 +160,7 @@ public class AnimationEndingTests
 		{
 			"endings[0].steps: the block has marks, so the steps of the ending 'One' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
 			"endings[1].steps: the block has marks, so the steps of the ending 'Two' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
+			"endings[2].steps: the block has marks, so the steps of the ending 'Three' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks",
 		}), $"{string.Join('\n', problems)}");
 		Verify(() => animation.Problems.All(p => p.Line > 0));
 		Verify(() => animation.Endings.Select(e => e.Name).SequenceEqual(new[] { "Two", "Three" }));
@@ -167,6 +168,7 @@ public class AnimationEndingTests
 		Verify(() => Spans(two.Animation).SequenceEqual(new[] { "0-2 Client shows", "2-3 Step 2" }), $"{string.Join('\n', Spans(two.Animation))}");
 		Verify(() => two.Begin == Seconds(2) && two.Animation.Tracks.Select(t => t.Target).SequenceEqual(new[] { "Client", "DB" }));
 		Verify(() => Spans(three.Animation).SequenceEqual(new[] { "0-2 Client shows", "2-3 DB shows" }), $"{string.Join('\n', Spans(three.Animation))}");
+		Verify(() => three.Begin == Seconds(2) && three.Animation.Tracks.Select(t => t.Target).SequenceEqual(new[] { "Client" }));
 		Verify(() => Desc(Render(Source(
 			"tracks:\n  - target: Client\n    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]\nmarks:\n  - { at: 2s, label: Client shows }\nendings:\n  - name: Three\n    marks:\n      - { at: 3s, label: DB shows }",
 			Body))) == "1. Client shows\nEnding: Three\n2. DB shows");
