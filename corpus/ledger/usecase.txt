@@ -4,7 +4,6 @@ docs-usecase-002	L3
 docs-usecase-005	L3
 docs-usecase-012	L3
 docs-usecase-014	L3
-docs-usecase-019	L3
 docs-usecase-023	L3
 e2e-usecase-nightly-check-02-system-boundaries	L3
 e2e-usecase-nightly-check-03-actor-variants	L3

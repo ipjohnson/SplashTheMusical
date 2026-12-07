@@ -3,7 +3,6 @@ bug #452
 # The layered engine orders or places these differently from ELK. Drawn from ELK's recorded result, all but the two
 # hand-drawn cases pass L3. Those two also differ by roughjs's edge strokes, and docs-agentflow-012 asks for the
 # container algorithm elk.rectpacking, which the engine leaves out.
-docs-agentflow-002	L3
 docs-agentflow-005	L3
 docs-agentflow-012	L3
 e2e-agentflow-pr-check-13-should-render-the-short-input-form	L3

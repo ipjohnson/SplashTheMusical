@@ -157,11 +157,43 @@ internal static class SeparateRuns
 			}
 		}
 
+		// The ports of the edges that end on a container itself. Each is in crossings under the container, its Inner.
+		List<Crossing>?[]? freeOf = null;
+		for (var run = 0; run < graph.Nodes.Count; run++)
+		{
+			if (edgesOf[run] is not { } runEdges)
+			{
+				continue;
+			}
+
+			foreach (var (edge, tail, head) in runEdges)
+			{
+				if (edge.Source == edge.Target)
+				{
+					continue;
+				}
+
+				if (head == edge.Target && FreeSide(crossingsOf[head], LayeredPort.In))
+				{
+					var free = new Crossing(edge, LayeredPort.In, head);
+					((freeOf ??= new List<Crossing>?[graph.Nodes.Count])[head] ??= []).Add(free);
+					crossings[(edge, head)] = free;
+				}
+
+				if (tail == edge.Source && FreeSide(crossingsOf[tail], LayeredPort.Out))
+				{
+					var free = new Crossing(edge, LayeredPort.Out, tail);
+					((freeOf ??= new List<Crossing>?[graph.Nodes.Count])[tail] ??= []).Add(free);
+					crossings[(edge, tail)] = free;
+				}
+			}
+		}
+
 		for (var node = graph.Nodes.Count - 1; node >= 0; node--)
 		{
 			if (graph.Nodes[node].Children.Count > 0)
 			{
-				LayOut(graph, node, edgesOf[node] ?? [], crossingsOf[node] ?? [], crossings, arrange);
+				LayOut(graph, node, edgesOf[node] ?? [], crossingsOf[node] ?? [], freeOf?[node], crossings, arrange);
 			}
 		}
 
@@ -215,6 +247,33 @@ internal static class SeparateRuns
 				edge.Route = route with { Points = points };
 			}
 		}
+	}
+
+	/// <summary>
+	/// Whether an edge that ends on an <see cref="LayeredHierarchy.IncludeChildren"/> container, on the side
+	/// <paramref name="side"/>, meets the container at a port of the container's run of its own: when edges from inside
+	/// cross the container's border only on the other side. In <c>agentflow/docs-agentflow-002</c> the edge from
+	/// <c>writer</c> ends on <c>reviewer</c>, whose child <c>ok</c> has an edge out of it, and ELK meets <c>reviewer</c>
+	/// at the left of <c>ok</c>, not at its centre, as <c>Placement.BrandesKopf.PlaceFree</c> says, and <c>reviewer</c>
+	/// keeps its <see cref="LayeredGraphOptions.PortsSurrounding"/> free before the port. Without such crossings the end
+	/// is spread over the side as on a leaf, and with crossings on its side it follows them, as <see cref="Ports"/> says.
+	/// </summary>
+	private static bool FreeSide(List<Crossing>? crossings, LayeredPort side)
+	{
+		if (crossings is not { Count: > 0 })
+		{
+			return false;
+		}
+
+		foreach (var crossing in crossings)
+		{
+			if (crossing.Side == side)
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/// <summary>
@@ -344,6 +403,7 @@ internal static class SeparateRuns
 		int container,
 		List<(LayeredGraphEdge Edge, int Tail, int Head)> edges,
 		List<Crossing> ports,
+		List<Crossing>? free,
 		Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings,
 		Action<LayeredGraph>? arrange)
 	{
@@ -379,8 +439,14 @@ internal static class SeparateRuns
 			var partOptions = own.Count == 0 && crossed.Count == 0 && !packed && container != LayeredGraph.Root
 				? flatOptions with { SpacingBase = options.NodeNode ?? options.SpacingBase }
 				: flatOptions;
+			IReadOnlyList<LayeredNode> nodes = [.. group.Select(c => Leaf(graph.Nodes[c])), .. crossed.Select((_, p) => new LayeredNode(PortId(p), 0, 0, []))];
+			if (free is not null)
+			{
+				nodes = [.. nodes, .. Ports(crossed.Count, free.Count)];
+			}
+
 			var input = new LayeredInput(
-				new LayeredNode(node.Id, 0, 0, [.. group.Select(c => Leaf(graph.Nodes[c])), .. crossed.Select((_, p) => new LayeredNode(PortId(p), 0, 0, []))], partOptions),
+				new LayeredNode(node.Id, 0, 0, nodes, partOptions),
 				[
 					.. own.Select(e => new LayeredEdge(e.Edge.Id, graph.Nodes[e.Tail].Id, graph.Nodes[e.Head].Id, e.Edge.Labels)),
 					.. crossed.Select((c, p) => c.Side == LayeredPort.In
@@ -403,10 +469,17 @@ internal static class SeparateRuns
 			for (var i = 0; i < own.Count; i++)
 			{
 				var (edge, tail, head) = own[i];
-				part.Edges[i].SourceOffset = tail == edge.Source ? null : Offset(graph, crossings, edge, tail, edge.Source, horizontal);
-				part.Edges[i].TargetOffset = head == edge.Target ? null : Offset(graph, crossings, edge, head, edge.Target, horizontal);
+				part.Edges[i].SourceOffset = tail == edge.Source ? Border(graph, crossings, edge, tail, horizontal) : Offset(graph, crossings, edge, tail, edge.Source, horizontal);
+				part.Edges[i].TargetOffset = head == edge.Target ? Border(graph, crossings, edge, head, horizontal) : Offset(graph, crossings, edge, head, edge.Target, horizontal);
 				part.Edges[i].SourceOnLeaf = graph.IsLeaf(edge.Source);
 				part.Edges[i].TargetOnLeaf = graph.IsLeaf(edge.Target);
+				part.Edges[i].SourceOnBorder = tail == edge.Source && part.Edges[i].SourceOffset is not null;
+				part.Edges[i].TargetOnBorder = head == edge.Target && part.Edges[i].TargetOffset is not null;
+			}
+
+			for (var p = 0; p < (free?.Count ?? 0); p++)
+			{
+				part.Nodes[group.Count + crossed.Count + 1 + p].Port = free![p].Side;
 			}
 
 			for (var p = 0; p < crossed.Count; p++)
@@ -485,6 +558,12 @@ internal static class SeparateRuns
 				crossed[p].Route = part.Edges[own.Count + p].Route is { } inner ? [.. inner.Points.Select(q => new LayeredPoint(q.X + dx, q.Y + dy))] : null;
 			}
 
+			for (var p = 0; p < (free?.Count ?? 0); p++)
+			{
+				var port = part.Nodes[members.Count + crossed.Count + 1 + p];
+				free![p].Port = new LayeredPoint(port.X + dx, port.Y + dy);
+			}
+
 			for (var i = 0; i < own.Count; i++)
 			{
 				if (part.Edges[i].Route is { } route)
@@ -497,6 +576,21 @@ internal static class SeparateRuns
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// Where an edge that ends on <paramref name="container"/> itself meets it in its parent's run, from the container's
+	/// centre across the layout direction, when <see cref="FreeSide"/> gave it a port of the container's run. Null otherwise.
+	/// </summary>
+	private static double? Border(LayeredGraph graph, Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings, LayeredGraphEdge edge, int container, bool horizontal)
+	{
+		if (graph.Nodes[container].Children.Count == 0 || !crossings.TryGetValue((edge, container), out var border) || border.Inner != container)
+		{
+			return null;
+		}
+
+		var node = graph.Nodes[container];
+		return horizontal ? border.Port.Y - (node.Height / 2) : border.Port.X - (node.Width / 2);
 	}
 
 	/// <summary>
@@ -534,6 +628,15 @@ internal static class SeparateRuns
 
 	/// <summary>The child as a leaf of its parent's run: a container with the size its own run gave it.</summary>
 	private static LayeredNode Leaf(LayeredGraphNode node) => new(node.Id, node.Width, node.Height, [], null, node.FirstLayer);
+
+	/// <summary>The <paramref name="count"/> ports of a container's run from the <paramref name="first"/>th on.</summary>
+	private static IEnumerable<LayeredNode> Ports(int first, int count)
+	{
+		for (var p = first; p < first + count; p++)
+		{
+			yield return new LayeredNode(PortId(p), 0, 0, []);
+		}
+	}
 
 	/// <summary>The id of the <paramref name="index"/>th port of a container's run, which no node of the input has.</summary>
 	private static string PortId(int index) => "\0port\0" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);

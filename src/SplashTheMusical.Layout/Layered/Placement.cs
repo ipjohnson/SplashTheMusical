@@ -133,7 +133,10 @@ internal static class Placement
 	/// <paramref name="gaps"/> is the stretch between two layers, past those labels, that holds the tracks, and each of
 	/// <paramref name="spans"/> is a layer with those labels. A centre label's dummy is centred on its layer's span, as
 	/// <see cref="Labels.Centred"/> gives. A node with a <see cref="Vertices.TrackSpacing"/> keeps the room
-	/// <see cref="BorderMargin"/> gives on a side, which counts as part of the node in its layer.
+	/// <see cref="BorderMargin"/> gives on a side, which counts as part of the node in its layer. The gap beside a layer of
+	/// a container's ports has no length, so the ports lie on the container's border, unless edges jog there. Then it holds
+	/// their tracks as any gap does: in <c>usecase/e2e-usecase-nightly-check-02-system-boundaries</c> the two edges into
+	/// <c>Process</c> jog 30 past <c>admin</c>'s ports, and <c>Process</c> starts 60 past them.
 	/// </summary>
 	private static double Along(List<List<int>> layers, Vertices vertices, Spacing spacing, double[] x, double[] along, (double Start, double End)[] gaps, (double Start, double End)[] spans, LayeredScratch buffers)
 	{
@@ -168,14 +171,20 @@ internal static class Placement
 					: spanStart + before + Offset(vertices, v, thickness - band);
 			}
 
-			// A layer of ports lies on the run's edge, where the container's border is.
-			if (i + 1 < layers.Count && (vertices.IsPort(layers[i][0]) || vertices.IsPort(layers[i + 1][0])))
+			if (i + 1 >= layers.Count)
+			{
+				continue;
+			}
+
+			var tracks = Routing.Tracks(buffers, Routing.Jogs(layers[i], vertices, x, buffers.Jogs), spacing.EdgeEdge);
+
+			// A layer of ports lies on the run's edge, where the container's border is, unless edges jog beside it.
+			if (tracks == 0 && (vertices.IsPort(layers[i][0]) || vertices.IsPort(layers[i + 1][0])))
 			{
 				gaps[i] = (start, start);
 			}
-			else if (i + 1 < layers.Count)
+			else
 			{
-				var tracks = Routing.Tracks(buffers, Routing.Jogs(layers[i], vertices, x, buffers.Jogs), spacing.EdgeEdge);
 				var last = 0.0;
 				foreach (var v in layers[i + 1])
 				{
@@ -461,6 +470,14 @@ internal static class Placement
 				}
 			}
 
+			for (var node = 1; node < nodes; node++)
+			{
+				if (IsFree(node))
+				{
+					Margin[node] = graph.Nodes[LayeredGraph.Root].Options!.PortsSurrounding;
+				}
+			}
+
 			Margins(null);
 
 			foreach (var layer in graph.Layers)
@@ -511,7 +528,9 @@ internal static class Placement
 			foreach (var l in side)
 			{
 				var edge = Edges[Links[l].Edge];
-				var (from, to) = edge.Reversed ? (edge.TargetOffset, edge.SourceOffset) : (edge.SourceOffset, edge.TargetOffset);
+				var source = edge.SourceOnBorder ? null : edge.SourceOffset;
+				var target = edge.TargetOnBorder ? null : edge.TargetOffset;
+				var (from, to) = edge.Reversed ? (target, source) : (source, target);
 				if ((upper ? from : to) is not null)
 				{
 					return true;
@@ -632,7 +651,11 @@ internal static class Placement
 		/// </summary>
 		public double[] Loops { get; }
 
-		/// <summary>The room each node keeps free on both sides across the layout direction, its <see cref="LayeredGraphNode.LabelMargin"/>.</summary>
+		/// <summary>
+		/// The room each node keeps free on both sides across the layout direction: its
+		/// <see cref="LayeredGraphNode.LabelMargin"/>, or the graph's <see cref="LayeredGraphOptions.PortsSurrounding"/>
+		/// for a port that <see cref="IsFree"/>.
+		/// </summary>
 		public double[] Margin { get; }
 
 		/// <summary>Whether the vertex is a dummy, of an edge or of its centre label, or a <see cref="LayeredGraphNode.Port"/>.</summary>
@@ -640,6 +663,12 @@ internal static class Placement
 
 		/// <summary>Whether the vertex is a <see cref="LayeredGraphNode.Port"/>: a node placed as a dummy.</summary>
 		public bool IsPort(int v) => v < _nodes && IsDummy[v];
+
+		/// <summary>
+		/// Whether the vertex is a <see cref="LayeredGraphNode.Port"/> that no link joins: where an edge that ends on the
+		/// run's container meets its border, which <see cref="SeparateRuns"/> adds.
+		/// </summary>
+		public bool IsFree(int v) => IsPort(v) && Up[v] is not { Count: > 0 } && Down[v] is not { Count: > 0 };
 
 		/// <summary>Whether the vertex is the dummy of an edge, not of a label.</summary>
 		public bool[] IsEdge { get; }
@@ -695,10 +724,15 @@ internal static class Placement
 		/// <summary>
 		/// The space between two neighbours of a layer. Two dummies, of edges or labels, are as far apart as two edges,
 		/// as the centre labels of <c>er/e2e-er-diagram-visual-check-er-diagram-with-all-relationship-types-neo-look-neo-theme</c>
-		/// are. A label's dummy and a node are as far apart as two nodes, as in the probe file <c>label-layer.txt</c>.
+		/// are. A label's dummy and a node are as far apart as two nodes, as in the probe file <c>label-layer.txt</c>. Two
+		/// ports of a container's run are half its base value apart, whatever its <see cref="LayeredGraphOptions.EdgeEdge"/>:
+		/// the edges into <c>Process</c> cross <c>admin</c>'s border 12 apart in
+		/// <c>usecase/e2e-usecase-nightly-check-02-system-boundaries</c>, and probes of <c>agentflow/docs-agentflow-002</c>
+		/// give 12 at a base of 24 and 20 at a base of 40 with an <c>edgeEdge</c> of 5 or 20.
 		/// </summary>
 		public double Space(int a, int b, Spacing spacing) =>
-			IsDummy[a] && IsDummy[b] ? spacing.EdgeEdge : IsEdge[a] || IsEdge[b] ? spacing.EdgeNode : spacing.NodeNode;
+			IsPort(a) && IsPort(b) ? spacing.EdgeNode
+			: IsDummy[a] && IsDummy[b] ? spacing.EdgeEdge : IsEdge[a] || IsEdge[b] ? spacing.EdgeNode : spacing.NodeNode;
 	}
 
 	/// <summary>
@@ -1026,6 +1060,7 @@ internal static class Placement
 			}
 
 			Straighten(vertices, root, align, offset, xs, order, queued, firstIn, firstOut, sign, down, buffers);
+			PlaceFree(layers, vertices, spacing, root, offset, xs, sign, leftward);
 			foreach (var layer in layers)
 			{
 				foreach (var v in layer)
@@ -1042,14 +1077,30 @@ internal static class Placement
 		/// In the shape-themes flowcharts, such as
 		/// <c>flowchart/e2e-flowchart-nightly-check-shape-themes-01-connect-all-shapes-with-each-other</c>, the dummy of
 		/// <c>n11</c>'s edge to <c>n33</c> is such a block in the down-leftward alignment, and ELK runs the edge straight
-		/// down from <c>n11</c>.
+		/// down from <c>n11</c>. A block without links to that layer straightens one of its links to the other side. In
+		/// <c>agentflow/e2e-agentflow-visual-check-15-support-triage</c> the port where <c>severity</c>'s edge to
+		/// <c>escalate</c> leaves <c>triage</c> has no link below it, and ELK runs the edge straight down from
+		/// <c>severity</c> to it, so that it shares the gap's one track with the other edges out of <c>triage</c>.
 		/// </summary>
 		private static void Straighten(Vertices vertices, int[] root, int[] align, double[] offset, double[] xs, int[] order, int queued, int[] firstIn, int[] firstOut, int sign, bool down, LayeredScratch buffers)
 		{
 			for (var i = 0; i < queued; i++)
 			{
 				var block = order[i];
-				if (align[block] != block || (down ? vertices.Up[block] : vertices.Down[block]) is not { Count: > 0 } links)
+				if (align[block] != block)
+				{
+					continue;
+				}
+
+				var toward = down;
+				var links = down ? vertices.Up[block] : vertices.Down[block];
+				if (links is not { Count: > 0 })
+				{
+					toward = !down;
+					links = down ? vertices.Down[block] : vertices.Up[block];
+				}
+
+				if (links is not { Count: > 0 })
 				{
 					continue;
 				}
@@ -1072,8 +1123,8 @@ internal static class Placement
 				{
 					// The block is its one vertex, so the link runs straight when the vertex's centre is the other end's
 					// port less its own port's offset, counted in the alignment's direction.
-					var u = Other(vertices, down, link);
-					var target = xs[root[u]] + offset[u] + (sign * (OtherOffset(vertices, down, link) - OwnOffset(vertices, down, link)));
+					var u = Other(vertices, toward, link);
+					var target = xs[root[u]] + offset[u] + (sign * (OtherOffset(vertices, toward, link) - OwnOffset(vertices, toward, link)));
 					if (target >= low - Epsilon && target <= high + Epsilon && (double.IsNaN(best) || Math.Abs(target - xs[block]) < Math.Abs(best - xs[block])))
 					{
 						best = target;
@@ -1083,6 +1134,48 @@ internal static class Placement
 				if (!double.IsNaN(best))
 				{
 					xs[block] = best;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Places the ports of a layer of <see cref="Vertices.IsFree"/> ports, the first or the last layer of a container's
+		/// run, at the left of the block of the next layer's first vertex in the alignment's direction, and the others
+		/// <see cref="Spacing.EdgeNode"/> apart on from it in that direction. The balanced result centres a side's free ports
+		/// on the left of that block when the four alignments give it one place. In <c>agentflow/docs-agentflow-002</c> the
+		/// edge from <c>writer</c> meets <c>reviewer</c> at the left of <c>ok</c>, and probes of it with two and three such
+		/// edges put their ends 12 apart round that point. A probe with a node beside <c>check</c> puts the end halfway
+		/// between that node's left and <c>ok</c>'s, the blocks of the first vertex from either side, and the end of the
+		/// edge from <c>one</c> to <c>two</c> of <c>flowchart/docs-flowchart-101</c> lands where ELK's does.
+		/// </summary>
+		private static void PlaceFree(List<List<int>> layers, Vertices vertices, Spacing spacing, int[] root, double[] offset, double[] xs, int sign, bool leftward)
+		{
+			for (var i = 0; i < layers.Count; i++)
+			{
+				var layer = layers[i];
+				var next = i == 0 ? 1 : i - 1;
+				if (!vertices.IsFree(layer[0]) || next >= layers.Count)
+				{
+					continue;
+				}
+
+				var neighbour = layers[next];
+				var block = root[leftward ? neighbour[0] : neighbour[^1]];
+				var left = double.PositiveInfinity;
+				foreach (var other in layers)
+				{
+					foreach (var v in other)
+					{
+						if (root[v] == block)
+						{
+							left = Math.Min(left, (sign * (xs[block] + offset[v])) - (vertices.Across[v] / 2));
+						}
+					}
+				}
+
+				for (var j = 0; j < layer.Count; j++)
+				{
+					xs[layer[leftward ? j : layer.Count - 1 - j]] = sign * (left + (sign * j * spacing.EdgeNode));
 				}
 			}
 		}

@@ -63,7 +63,6 @@ bends	requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-
 bends	requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-theme
 bends	requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-theme
 bends	state/mermaider-agentdriver-ledger-5
-bends	usecase/e2e-usecase-nightly-check-02-system-boundaries
 bends	usecase/e2e-usecase-nightly-check-themed-elements-redux-color-theme
 bends	usecase/e2e-usecase-nightly-check-themed-elements-redux-dark-color-theme
 bends	usecase/e2e-usecase-pr-check-palette-rotation-redux-color-theme
@@ -78,9 +77,7 @@ bug #422
 bends	flowchart/docs-flowchart-101
 bends	flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges
 bends	flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges
-bends	flowchart/e2e-flowchart-nightly-check-handdrawn-fontawesome-icons-in-edge-labels-3
 bends	flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-icons
-bends	flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-05-connect-all-shapes-with-each-other
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-08-connect-all-shapes-with-each-other
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-14-connect-all-shapes-with-each-other
@@ -89,11 +86,9 @@ bends	flowchart/e2e-flowchart-nightly-check-shape-themes-25-connect-all-shapes-w
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-28-connect-all-shapes-with-each-other
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-35-connect-all-shapes-with-each-other
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-38-connect-all-shapes-with-each-other
-bends	flowchart/e2e-flowchart-visual-check-11-should-render-styled-subgraphs
 bends	flowchart/e2e-flowchart-visual-check-5064-should-render-when-subgraph-child-has-links-to-outside-node-and-subgraph
 bends	flowchart/e2e-flowchart-visual-check-56-handle-nested-subgraphs-with-outgoing-links-3
 bends	flowchart/e2e-flowchart-visual-check-57-handle-nested-subgraphs-with-outgoing-links-2
-bends	flowchart/e2e-flowchart-visual-check-62-should-render-styled-subgraphs
 bends	flowchart/e2e-flowchart-visual-check-7-should-render-a-flowchart-full-of-icons
 bends	flowchart/mermaider-spec-flowchart-network-topology
 bends	state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-dark-theme
@@ -107,11 +102,6 @@ bends	state/parser-statediagram-v2-028
 bug #428
 bends	agentflow/docs-agentflow-005
 bends	agentflow/e2e-agentflow-visual-check-03-edges
-bends	agentflow/e2e-agentflow-visual-check-15-support-triage-dark-theme
-bends	agentflow/e2e-agentflow-visual-check-15-support-triage-default-theme
-bends	agentflow/e2e-agentflow-visual-check-15-support-triage-redux-color-theme
-bends	agentflow/e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme
-bends	agentflow/e2e-agentflow-visual-check-15-support-triage
 bends	agentflow/parser-diagnostics-001
 bends	er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases
 bends	er/e2e-er-diagram-visual-check-entities-with-aliases-elk-layout
@@ -127,9 +117,6 @@ layers	usecase/parser-usecase-011
 layers	usecase/parser-usecase-012
 layers	usecase/parser-usecase-019
 layers	usecase/parser-usecase-parser-044
-bends	class/mermaider-cs-namespaces
 bends	flowchart/mermaider-spec-flowchart-fontawesome-labels
-bends	usecase/docs-usecase-019
 bends	usecase/docs-usecase-023
-bends	usecase/mermaider-usecase-ordering
 bends	usecase/parser-usecase-011
