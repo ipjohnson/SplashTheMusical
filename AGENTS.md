@@ -563,6 +563,13 @@ with `ManifestRules`, which checks the schema's rules by hand, and `StmRenderAni
 `stm render --animated` and `--bundle`. A change of the fixtures or the schema is a change of the contract AgentDriver
 builds against, and its pull request says why.
 
+A block's `endings` are outcomes after its shared `steps`. `AnimationReader.ReadEndings` reads each as a whole animation
+with a reader of its own, reports a problem the endings share once, and holds them to the limits together, and
+`DiagramAnimation.Endings` holds them, the block's own steps and tracks being the first's. `AnimationEndings.Played`
+picks the ending `AnimationOptions.Ending` names, which `Mermaid`'s render plays in place of the document's animation,
+and `Render` renders each other ending into `AnimatedSvg.Endings` and the manifest's `endings`.
+`AnimationEndingTests` holds them.
+
 The stylesheet output draws the animation of a module that implements `IAnimatedRenderer`, the flowchart and the
 sequence diagram. `AnimationStylesheet` in `src/SplashTheMusical/Animations` builds it after the layout, only when
 `SvgWriter.WritesAnimation` and `AnimationOptions.Enabled` hold, so the attribute output and a document without a block

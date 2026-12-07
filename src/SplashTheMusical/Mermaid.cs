@@ -508,6 +508,8 @@ public sealed partial class Mermaid : IMermaid
 		var look = LookFor(options);
 		var animationOptions = options?.Animation ?? _options.Animation;
 		ReportAnimation(document, animationOptions, options?.Diagnostics);
+		var chosen = AnimationEndings.Played(document.Animation, animationOptions, options?.Diagnostics);
+		var played = capture is null ? chosen : capture.Model;
 		var documentConfig = PreambleConfig.Resolve(document, document.DiagramType);
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{
@@ -539,7 +541,7 @@ public sealed partial class Mermaid : IMermaid
 		// The stylesheet output plays the animation, and the layers of Render's animation play the one it gives. A travel
 		// that draws overlays is lowered only for an output that plays it, from the links the layout drew.
 		var animated = module as IAnimatedRenderer;
-		var model = animationOptions.Enabled && animated is not null ? document.Animation : null;
+		var model = animationOptions.Enabled && animated is not null ? played : null;
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;

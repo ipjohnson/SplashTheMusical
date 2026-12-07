@@ -25,7 +25,11 @@ public sealed partial class Mermaid
 	private RenderedSvg Render(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var model = (options?.Animation ?? _options.Animation).Enabled && document.Animation is { Duration.Ticks: > 0 } resolved ? resolved : null;
+		var animationOptions = options?.Animation ?? _options.Animation;
+
+		// Draw reports an ending the options name that the animation lacks.
+		var played = AnimationEndings.Played(document.Animation, animationOptions, null);
+		var model = animationOptions.Enabled && played is { Duration.Ticks: > 0 } resolved ? resolved : null;
 		if (model is null)
 		{
 			return new RenderedSvg(RenderSvg(document, options, limits, checkpoint), null);
@@ -40,16 +44,59 @@ public sealed partial class Mermaid
 			&& !AnimationMessages.HasMessages(model);
 		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
 		var layerOptions = !shared && options is { Diagnostics: not null } ? options with { Diagnostics = null } : options;
-		var (still, animated) = RenderLayers(document, layerOptions, limits, checkpoint, model);
-		return new RenderedSvg(svg ?? still, animated);
+		var (still, layered, @base, layers, total) = RenderLayers(document, layerOptions, limits, checkpoint, model);
+		if (layered is null)
+		{
+			return new RenderedSvg(svg ?? still, null);
+		}
+
+		if (model.Endings.Count == 0)
+		{
+			var single = layered.Manifest(null, null);
+			ResourceGuard.OutputLength(total + single.Length, limits);
+			return new RenderedSvg(svg ?? still, new AnimatedSvg(layered, still, @base, layers, single, limits));
+		}
+
+		// Each ending the render does not play is a render of its own, whose diagnostics the first already gave.
+		var others = new AnimatedSvg?[model.Endings.Count];
+		var quiet = options is null ? null : options with { Diagnostics = null };
+		foreach (var (index, animation) in AnimationEndings.Others(model))
+		{
+			checkpoint.Check();
+			if (animation.Duration.Ticks <= 0)
+			{
+				continue;
+			}
+
+			var other = RenderLayers(document, quiet, limits, checkpoint, animation);
+			if (other.Layered is null)
+			{
+				continue;
+			}
+
+			var own = other.Layered.Manifest(null, null);
+			total += other.Length + own.Length;
+			ResourceGuard.OutputLength(total, limits);
+			others[index] = new AnimatedSvg(other.Layered, other.Still, other.Base, other.Layers, own, limits);
+		}
+
+		var manifest = layered.Manifest(null, null, others);
+		ResourceGuard.OutputLength(total + manifest.Length, limits);
+		return new RenderedSvg(svg ?? still, new AnimatedSvg(layered, still, @base, layers, manifest, limits, others));
 	}
 
 	/// <summary>
-	/// The still attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>, and the animation of
-	/// <paramref name="model"/> cut from it into the base and the layers, with the manifest. The animation is held to
-	/// <see cref="ResourceLimits.MaxOutputLength"/> as a whole, and is <c>null</c> when the render lowers none.
+	/// The still attribute output, without <see cref="Looks.LookOptions.CompactOutput"/>, of a render that plays
+	/// <paramref name="model"/>, and the animation cut from it into the base and the layers, with their length. The
+	/// layers are held to <see cref="ResourceLimits.MaxOutputLength"/> as a whole, and the animation is <c>null</c> when
+	/// the render lowers none.
 	/// </summary>
-	private (string Still, AnimatedSvg? Animation) RenderLayers(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, DiagramAnimation model)
+	private (string Still, LayeredDocument? Layered, string Base, List<AnimatedLayer> Layers, long Length) RenderLayers(
+		MermaidDocument document,
+		RenderOptions? options,
+		ResourceLimits limits,
+		Checkpoint checkpoint,
+		DiagramAnimation model)
 	{
 		var capture = new AnimatedCapture(model);
 		var scratch = _bufferPool.Rent();
@@ -60,7 +107,7 @@ public sealed partial class Mermaid
 		ResourceGuard.OutputLength(still.Length, limits);
 		if (capture.Animation is not { } animation)
 		{
-			return (still, null);
+			return (still, null, still, [], 0);
 		}
 
 		checkpoint.Check();
@@ -77,9 +124,7 @@ public sealed partial class Mermaid
 			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg));
 		}
 
-		var manifest = layered.Manifest(null, null);
-		ResourceGuard.OutputLength(total + manifest.Length, limits);
-		return (still, new AnimatedSvg(layered, still, @base, layers, manifest, limits));
+		return (still, layered, @base, layers, total);
 	}
 
 	/// <summary>
@@ -118,7 +163,7 @@ public sealed partial class Mermaid
 	/// them: <see cref="Model"/> with its states and travels lowered, the lowerings, the placed callouts, groups and
 	/// reasons, and the recording of the elements the lowered animation names.
 	/// </summary>
-	/// <param name="model">The document's animation, or <c>null</c> when it is off or lasts no time.</param>
+	/// <param name="model">The animation the render plays, the document's or one of its endings, or <c>null</c> when it is off or lasts no time.</param>
 	private sealed class AnimatedCapture(DiagramAnimation? model)
 	{
 		public DiagramAnimation? Model { get; } = model;

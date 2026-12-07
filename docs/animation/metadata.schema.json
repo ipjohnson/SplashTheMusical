@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/animation/metadata.schema.json",
   "title": "STM animation metadata",
-  "description": "The JSON text of the `metadata` element with the class `stm-animation` in the stylesheet output. Each member is the manifest's member of the same name, with the same value.",
+  "description": "The JSON text of the `metadata` element with the class `stm-animation` in the stylesheet output. Each member is the manifest's member of the same name, with the same value, but endings, whose items have no manifest.",
   "type": "object",
   "properties": {
     "version": { "const": 1 },
@@ -12,7 +12,21 @@
     "hold": { "$ref": "manifest.schema.json#/$defs/hold" },
     "intro": { "$ref": "manifest.schema.json#/$defs/intro" },
     "steps": { "$ref": "manifest.schema.json#/$defs/steps" },
-    "names": { "$ref": "manifest.schema.json#/$defs/names" }
+    "names": { "$ref": "manifest.schema.json#/$defs/names" },
+    "ending": { "$ref": "manifest.schema.json#/$defs/endingIndex" },
+    "endings": {
+      "description": "Present only for an animation with endings: every ending in source order. The SVG plays the one ending names, and a host renders it again with AnimationOptions.Ending to play another.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "manifest.schema.json#/$defs/ending",
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "dependentRequired": {
+    "ending": ["endings"],
+    "endings": ["ending"]
   },
   "required": ["version", "duration", "autoplay", "loop", "hold", "intro", "steps", "names"],
   "additionalProperties": false

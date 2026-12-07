@@ -79,7 +79,31 @@
       },
       "required": ["keys"],
       "additionalProperties": false
+    },
+    "ending": { "$ref": "#/$defs/endingIndex" },
+    "endings": {
+      "description": "Present only for an animation with endings: every ending in source order. The ending the manifest does not play that animates has its own manifest, in the same form, with its files in the folder ending-<n>, n being its index.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/ending" },
+          {
+            "properties": {
+              "manifest": {
+                "description": "The manifest that plays this ending, which has the same ending and endings members without manifests.",
+                "$ref": "#"
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      }
     }
+  },
+  "dependentRequired": {
+    "ending": ["endings"],
+    "endings": ["ending"]
   },
   "required": ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"],
   "additionalProperties": false,
@@ -155,6 +179,23 @@
       "description": "The label of every id a step's from or to names and of every animated layer's id, for a host's caption. A state's id has the label of the element it is drawn on. A static:<n> id has none.",
       "type": "object",
       "additionalProperties": { "type": "string" }
+    },
+    "endingIndex": {
+      "description": "The index in endings of the ending the steps and the tracks play.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "ending": {
+      "description": "One ending: its name, its role, and the end of the steps every ending shares, where its own steps begin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "as": {
+          "enum": ["ok", "fail", "warn", "info", null]
+        },
+        "begin": { "$ref": "#/$defs/seconds" }
+      },
+      "required": ["name", "as", "begin"]
     },
     "layer": {
       "description": "A run of the still's elements. When a flow, travel, dash, fill, stroke or stroke-width track animates an element, the one of its layers that holds the path or shape the painter redraws carries what the painter needs: its path and its resolved paint. When a scale track animates it, that layer, or its first layer when it has no path, carries its center.",
