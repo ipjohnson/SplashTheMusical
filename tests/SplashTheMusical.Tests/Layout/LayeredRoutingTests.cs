@@ -80,7 +80,7 @@ public class LayeredRoutingTests
 
 		var routes = Route(nodes, edges);
 
-		Verify(() => routes == expected);
+		routes.Should().Be(expected);
 	}
 
 	[Test]
