@@ -1082,7 +1082,7 @@ internal static class Placement
 		/// <c>escalate</c> leaves <c>triage</c> has no link below it, and ELK runs the edge straight down from
 		/// <c>severity</c> to it, so that it shares the gap's one track with the other edges out of <c>triage</c>.
 		/// </summary>
-		private static void Straighten(Vertices vertices,int[] root, int[] align, double[] offset, double[] xs, int[] order, int queued, int[] firstIn, int[] firstOut, int sign, bool down, LayeredScratch buffers)
+		private static void Straighten(Vertices vertices, int[] root, int[] align, double[] offset, double[] xs, int[] order, int queued, int[] firstIn, int[] firstOut, int sign, bool down, LayeredScratch buffers)
 		{
 			for (var i = 0; i < queued; i++)
 			{
