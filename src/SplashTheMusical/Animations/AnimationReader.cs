@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "steps", "tracks", "marks"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks"];
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
@@ -29,7 +29,9 @@ internal sealed partial class AnimationReader
 	private static readonly string[] CountKeys = ["value", "unit", "as"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
 	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
-	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight"];
+	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight", "token", "becomes", "ends", "stream", "draw", "erase"];
+	private static readonly string[] EndNames = ["arrives", "lost", "stall"];
+	private static readonly string[] RateNames = ["trickle", "steady", "busy"];
 	private static readonly string[] DotKeys = ["r", "fill"];
 	private static readonly string[] HighlightKeys = ["width", "opacity", "until"];
 	private static readonly string[] DashKeys = ["pattern", "offset"];
@@ -47,6 +49,9 @@ internal sealed partial class AnimationReader
 	private readonly List<MarkDraft> _marks = [];
 	private readonly Dictionary<string, TrackDraft> _ids = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, List<TrackDraft>> _byTarget = new(StringComparer.Ordinal);
+
+	/// <summary>The block's <c>tokens</c>, by name, which a step's <c>token</c> names.</summary>
+	private readonly Dictionary<string, AnimationToken> _tokens = new(StringComparer.Ordinal);
 	private bool _loop = true;
 	private TimeSpan? _duration;
 	private TimeSpan? _stepDuration;
@@ -197,6 +202,22 @@ internal sealed partial class AnimationReader
 					break;
 				case "preset":
 					parts.Preset = node;
+					break;
+				case "tokens":
+					if (node.Value.Kind != MermaidValueKind.Mapping)
+					{
+						Report(AnimationProblemCode.InvalidValue, node, "write tokens: and a map of names to texts, such as { order: \"order #42\" }");
+						break;
+					}
+
+					foreach (var (name, value) in Entries(node))
+					{
+						if (ReadToken(value, "token") is { } token)
+						{
+							_tokens[name] = token;
+						}
+					}
+
 					break;
 				case "steps":
 					parts.Steps = node;
@@ -1237,6 +1258,11 @@ internal sealed partial class AnimationReader
 		var ease = AnimationEase.Linear;
 		AnimationDot? dot = null;
 		HighlightDraft? highlight = null;
+		AnimationToken? token = null;
+		AnimationToken? becomes = null;
+		var ends = AnimationTravelEnd.Arrives;
+		AnimationStreamRate? stream = null;
+		AnimationLinkChange? link = null;
 		var drawingDropped = false;
 		foreach (var (key, child) in Entries(node))
 		{
@@ -1259,11 +1285,44 @@ internal sealed partial class AnimationReader
 					highlight = ReadHighlight(child);
 					drawingDropped |= highlight is null;
 					break;
+				case "token":
+					token = ReadToken(child, "token");
+					drawingDropped |= token is null;
+					break;
+				case "becomes":
+					becomes = ReadToken(child, "becomes");
+					break;
+				case "ends":
+					ends = ReadEnds(child);
+					break;
+				case "stream":
+					stream = ReadRate(child);
+					drawingDropped |= stream is null;
+					break;
+				case "draw" or "erase":
+					if (child.Value.Kind == MermaidValueKind.Boolean)
+					{
+						if (child.Value.Boolean && link is not null)
+						{
+							Report(AnimationProblemCode.InvalidValue, child, "a travel draws its link or erases it, not both: remove draw or erase", onKey: true);
+						}
+						else if (child.Value.Boolean)
+						{
+							link = key == "draw" ? AnimationLinkChange.Draw : AnimationLinkChange.Erase;
+						}
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"write {key}: true or {key}: false");
+						drawingDropped = true;
+					}
+
+					break;
 				default:
 					Report(
 						AnimationProblemCode.InvalidValue,
 						child,
-						$"'{key}' is not a key of travel: write begin, dur, ease, dot and highlight",
+						$"'{key}' is not a key of travel: write {string.Join(", ", TravelKeys[..^1])} and {TravelKeys[^1]}",
 						Suggestions.Closest(key, TravelKeys),
 						onKey: true);
 					break;
@@ -1290,18 +1349,104 @@ internal sealed partial class AnimationReader
 			Report(AnimationProblemCode.InvalidValue, node, "the travel has no dur: write dur: and a duration such as 1s");
 		}
 
-		if (dot is null && highlight is null && !drawingDropped)
+		var draws = dot is not null || highlight is not null || token is not null || becomes is not null || stream is not null || link is not null;
+		if (!draws && !drawingDropped)
 		{
-			Report(AnimationProblemCode.InvalidValue, node, "the travel draws nothing: write dot: true, highlight: true or both");
+			Report(AnimationProblemCode.InvalidValue, node, "the travel draws nothing: write dot: true, highlight: true, token, stream or draw");
 		}
 
-		if (beginTime is not { } time || duration is not { } length || (dot is null && highlight is null))
+		if (beginTime is not { } time || duration is not { } length || !draws)
 		{
 			draft.Failed = true;
 			return;
 		}
 
-		draft.Travel = new TravelDraft(new TimeRef(time, begin!.Value), length, ease, dot, highlight);
+		draft.Travel = new TravelDraft(new TimeRef(time, begin!.Value), length, ease, dot, highlight)
+		{
+			Token = token,
+			Becomes = becomes,
+			Ends = ends,
+			Stream = stream,
+			Link = link,
+		};
+	}
+
+	/// <summary>A token: its text, or a map of an optional <c>text</c> and <c>as</c>. <c>null</c> with a problem otherwise.</summary>
+	private AnimationToken? ReadToken(Node node, string name)
+	{
+		if (Scalar(node.Value) is { Length: > 0 } text)
+		{
+			return new AnimationToken(text, null);
+		}
+
+		if (node.Value.Kind != MermaidValueKind.Mapping)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a {name}: write its text, such as \"GET /orders\", or {{ text: rejected, as: fail }}");
+			return null;
+		}
+
+		var label = "";
+		AnimationRole? role = null;
+		foreach (var (key, child) in Entries(node))
+		{
+			switch (key)
+			{
+				case "text":
+					if (Scalar(child.Value) is { } written)
+					{
+						label = written;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a {name}'s text: write a short text, such as \"GET /orders\"");
+					}
+
+					break;
+				case "as":
+					role = ReadRole(child, $"the {name}");
+					break;
+				default:
+					Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of a {name}: write text and as", Suggestions.Closest(key, BadgeKeys), onKey: true);
+					break;
+			}
+		}
+
+		return new AnimationToken(label, role);
+	}
+
+	private AnimationTravelEnd ReadEnds(Node node)
+	{
+		switch (Scalar(node.Value))
+		{
+			case "arrives":
+				return AnimationTravelEnd.Arrives;
+			case "lost":
+				return AnimationTravelEnd.Lost;
+			case "stall":
+				return AnimationTravelEnd.Stall;
+			case var written:
+				Report(
+					AnimationProblemCode.InvalidValue,
+					node,
+					$"{Describe(node.Value)} is not an end of a travel: write arrives, lost or stall",
+					written is null ? null : Suggestions.Closest(written, EndNames));
+				return AnimationTravelEnd.Arrives;
+		}
+	}
+
+	private AnimationStreamRate? ReadRate(Node node)
+	{
+		if (Scalar(node.Value) is { } text && Array.IndexOf(RateNames, text) is var index and >= 0)
+		{
+			return (AnimationStreamRate)index;
+		}
+
+		Report(
+			AnimationProblemCode.InvalidValue,
+			node,
+			$"{Describe(node.Value)} is not a rate of a stream: write trickle, steady or busy",
+			Scalar(node.Value) is { } written ? Suggestions.Closest(written, RateNames) : null);
+		return null;
 	}
 
 	private AnimationDot? ReadDot(Node node)
@@ -1811,7 +1956,8 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private void TrimOverlaps()
 	{
-		var groups = new Dictionary<(string, AnimationProperty), List<TrackDraft>>();
+		// A stream, a drawing of the link and a travel that runs along it draw apart, so only travels of one kind overlap.
+		var groups = new Dictionary<(string, AnimationProperty, int), List<TrackDraft>>();
 		foreach (var draft in _tracks)
 		{
 			if (!draft.Plays || !draft.Resolved)
@@ -1819,7 +1965,12 @@ internal sealed partial class AnimationReader
 				continue;
 			}
 
-			var key = (draft.Target!, draft.Property);
+			var key = (draft.Target!, draft.Property, draft.Travel switch
+			{
+				{ Stream: not null } => 1,
+				{ Link: not null } => 2,
+				_ => 0,
+			});
 			if (!groups.TryGetValue(key, out var group))
 			{
 				groups[key] = group = [];
@@ -1993,6 +2144,13 @@ internal sealed partial class AnimationReader
 				travel.Ease,
 				travel.Dot,
 				travel.Highlight is { } h ? new AnimationHighlight(h.Width, h.Opacity, h.Resolved) : null)
+			{
+				Token = travel.Token,
+				Becomes = travel.Becomes,
+				Ends = travel.Ends,
+				Stream = travel.Stream,
+				Link = travel.Link,
+			}
 			: null,
 		Begin = draft.Begin,
 		End = draft.End,
@@ -2144,7 +2302,18 @@ internal sealed partial class AnimationReader
 		public bool Dropped { get; set; }
 	}
 
-	private sealed record TravelDraft(TimeRef Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, HighlightDraft? Highlight);
+	private sealed record TravelDraft(TimeRef Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, HighlightDraft? Highlight)
+	{
+		public AnimationToken? Token { get; init; }
+
+		public AnimationToken? Becomes { get; init; }
+
+		public AnimationTravelEnd Ends { get; init; }
+
+		public AnimationStreamRate? Stream { get; init; }
+
+		public AnimationLinkChange? Link { get; init; }
+	}
 
 	private sealed class HighlightDraft(double width, double opacity, TimeRef? until)
 	{

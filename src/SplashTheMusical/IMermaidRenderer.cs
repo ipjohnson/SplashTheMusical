@@ -27,7 +27,7 @@ public interface IMermaidRenderer
 	/// A document animates when it has an animation block, <see cref="AnimationOptions.Enabled"/> is on, and its
 	/// animation lasts some time. The animation is cut from the still attribute output without
 	/// <see cref="Looks.LookOptions.CompactOutput"/>. When the options name that output and the animation has no state
-	/// actions, the SVG is that still and one render gives both. Otherwise the animation takes a second render, which
+	/// or message actions, the SVG is that still and one render gives both. Otherwise the animation takes a second render, which
 	/// reports nothing to <see cref="RenderOptions.Diagnostics"/>. The SVG, and the base, the layers and the manifest
 	/// together, are each held to <see cref="ResourceLimits.MaxOutputLength"/>, and both renders to one
 	/// <see cref="ResourceLimits.RenderDeadline"/>.

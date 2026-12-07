@@ -36,7 +36,11 @@ internal static class SequenceRenderer
 	/// The animation of the stylesheet output, whose classes go on a group around each part of an animated participant
 	/// and message, or <c>null</c>.
 	/// </param>
-	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, AnimationStylesheet? animation = null, StateDrawing? states = null)
+	/// <param name="messages">
+	/// The travels' drawings, trails and streams, which follow each message, and their tokens, after the participants'
+	/// states, or <c>null</c>.
+	/// </param>
+	public static void Render(SequenceLayout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, AnimationStylesheet? animation = null, StateDrawing? states = null, MessageDrawing? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -111,6 +115,8 @@ internal static class SequenceRenderer
 				var message = layout.Messages[i];
 				states.WriteLink(svg, id, MessagePath(message), 2, IsDotted((SequenceArrow)message.Type) ? "3, 3" : null);
 			}
+
+			messages?.WriteLink(svg, id);
 		}
 
 		for (var i = 0; i <= last; i++)
@@ -132,6 +138,18 @@ internal static class SequenceRenderer
 			{
 				var shape = actor.Top.Shape;
 				states.WriteOn(svg, actor.Name, shape.X + (shape.Width / 2), shape.Y + (shape.Height / 2), shape.Width, shape.Height);
+			}
+
+			svg.EndElement();
+		}
+
+		if (messages is not null && Enumerable.Range(0, layout.Messages.Count).Any(i => messages.DrawsTokens(MessageId(i))))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-tokens");
+			for (var i = 0; i < layout.Messages.Count; i++)
+			{
+				messages.WriteTokens(svg, MessageId(i));
 			}
 
 			svg.EndElement();

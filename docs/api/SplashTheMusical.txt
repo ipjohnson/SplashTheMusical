@@ -303,6 +303,9 @@ public readonly record struct AnimationKeyframe : IEquatable<AnimationKeyframe>
   public AnimationKeyframe(TimeSpan At, AnimationValue Value, AnimationEase Ease)
   public AnimationValue Value { get; init; }
   public TimeSpan At { get; init; }
+public enum AnimationLinkChange : int
+  Draw = 0
+  Erase = 1
 public sealed record AnimationMeter : AnimationValue, IEquatable<AnimationMeter>
   public AnimationMeter(int Value, int Slots)
   public int Slots { get; init; }
@@ -378,6 +381,14 @@ public sealed record AnimationStep : IEquatable<AnimationStep>
   public string Label { get; init; }
   public string? From { get; init; }
   public string? To { get; init; }
+public enum AnimationStreamRate : int
+  Busy = 2
+  Steady = 1
+  Trickle = 0
+public sealed record AnimationToken : IEquatable<AnimationToken>
+  public AnimationRole? Role { get; init; }
+  public AnimationToken(string Text, AnimationRole? Role)
+  public string Text { get; init; }
 public sealed record AnimationTrack : IEquatable<AnimationTrack>
   public AnimationProperty Property { get; init; }
   public AnimationTravel? Travel { get; init; }
@@ -392,9 +403,18 @@ public sealed record AnimationTravel : IEquatable<AnimationTravel>
   public AnimationDot? Dot { get; init; }
   public AnimationEase Ease { get; init; }
   public AnimationHighlight? Highlight { get; init; }
+  public AnimationLinkChange? Link { get; init; }
+  public AnimationStreamRate? Stream { get; init; }
+  public AnimationToken? Becomes { get; init; }
+  public AnimationToken? Token { get; init; }
   public AnimationTravel(TimeSpan Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, AnimationHighlight? Highlight)
+  public AnimationTravelEnd Ends { get; init; }
   public TimeSpan Begin { get; init; }
   public TimeSpan Duration { get; init; }
+public enum AnimationTravelEnd : int
+  Arrives = 0
+  Lost = 1
+  Stall = 2
 public abstract record AnimationValue : IEquatable<AnimationValue>
 public sealed record DiagramAnimation : IEquatable<DiagramAnimation>
   public IReadOnlyList<AnimationProblem> Problems { get; init; }

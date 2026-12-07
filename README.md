@@ -239,8 +239,8 @@ string frame = animated.FrameAt(TimeSpan.FromSeconds(1.5));
 
 `rendered.Svg` is the SVG of the output the options name, the string `RenderSvg` gives. In the stylesheet output it
 plays the animation with CSS in a browser. The base, the layers and the manifest are always in the attribute output
-without `CompactOutput`. When the options name that output and the animation has no state actions, one render gives
-the SVG and the layers. Otherwise the layers take a second render.
+without `CompactOutput`. When the options name that output and the animation has no state or message actions, one
+render gives the SVG and the layers. Otherwise the layers take a second render.
 
 The manifest follows [docs/animation/manifest.schema.json](docs/animation/manifest.schema.json), and
 [docs/animation.md](docs/animation.md#the-attribute-output-and-the-flutter-player) says how a player reads it. Each

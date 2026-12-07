@@ -66,7 +66,8 @@ public class StmAnimateTests
 		JsonNode.DeepEquals(tracks[0], JsonNode.Parse("""
 			{ "id": null, "target": "e1", "elements": ["e1"], "property": "travel", "begin": 0, "end": 1,
 			  "travel": { "begin": 0, "dur": 1, "ease": [0, 0, 1, 1], "dot": { "r": 4, "fill": null },
-			              "highlight": { "width": 4, "opacity": 0.6, "until": 1 } } }
+			              "highlight": { "width": 4, "opacity": 0.6, "until": 1 },
+			              "token": null, "becomes": null, "ends": "arrives", "stream": null, "link": null } }
 			""")).Should().BeTrue(stdout);
 		JsonNode.DeepEquals(tracks[2], JsonNode.Parse("""
 			{ "id": null, "target": "class:hot", "elements": ["B", "C"], "property": "stroke", "begin": 0, "end": 1,
@@ -83,6 +84,18 @@ public class StmAnimateTests
 		var track = JsonNode.Parse(stdout)!["tracks"]![0]!;
 		track["target"]!.GetValue<string>().Should().Be("B-->A");
 		JsonNode.DeepEquals(track["reversed"], JsonNode.Parse("[\"e1\"]")).Should().BeTrue(stdout);
+	}
+
+	[Test]
+	public void ResolvePrintsWhatATravelCarries()
+	{
+		var (code, stdout, _) = Run("---\nanimation:\n  steps:\n    - travel: { route: A -> B, token: order, becomes: rejected, as: fail, ends: stall }\n---\nflowchart LR\n  A e1@--> B\n", "animate", "--resolve");
+
+		code.Should().Be(0);
+		var travel = JsonNode.Parse(stdout)!["tracks"]![0]!["travel"]!;
+		JsonNode.DeepEquals(travel["token"], JsonNode.Parse("""{ "text": "order", "as": null }""")).Should().BeTrue(stdout);
+		JsonNode.DeepEquals(travel["becomes"], JsonNode.Parse("""{ "text": "rejected", "as": "fail" }""")).Should().BeTrue(stdout);
+		travel["ends"]!.GetValue<string>().Should().Be("stall");
 	}
 
 	[Test]
@@ -106,7 +119,7 @@ public class StmAnimateTests
 			stderr.Should().BeEmpty();
 			stdout.Should().Be(
 				$"{path}:4:19: error STM-A001: 'Clinet' names no node, subgraph or edge of the flowchart: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. Its nodes are Client, API and DB (did you mean 'Client'?)\n"
-				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, label and duration\n");
+				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, label and duration\n");
 		}
 		finally
 		{

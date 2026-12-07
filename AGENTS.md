@@ -549,7 +549,8 @@ against the steps and tracks of `tests/SplashTheMusical.Tests/Fixtures/Animation
 `Mermaid.Render` is the one call a host makes for every diagram. Its `RenderedSvg`, a struct, holds the SVG
 `RenderSvg` gives and, when the diagram animates, its layered attribute output, an `AnimatedSvg`, so a still diagram
 allocates no more than `RenderSvg`, as `AnimatedSvgTests` holds. A second render writes the layers unless the SVG is
-already the attribute output without compact output and the animation has no state actions. A renderer marks the
+already the attribute output without compact output and the animation has no state or message actions, which the
+layers draw and the still attribute output does not. A renderer marks the
 elements of each element an animation can name with `SvgWriter.BeginLayer`, `BeginMessageLayer` and `EndLayer`, which
 do nothing unless the render's `SvgWriter.AttributeOutput` holds a `LayerRecording`. `FlowchartRenderer` marks nodes,
 subgraphs, edge paths and edge labels, and `SequenceRenderer` participants and messages. The recording keeps where each
