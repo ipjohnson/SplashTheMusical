@@ -64,7 +64,7 @@ public class PathBoundsTests
 	[Test]
 	public void ARoughCircleBulgesPastItsEllipse()
 	{
-		var bounds = RoughEllipse.Bounds(0, 0, 14, 14);
+		var bounds = new ShapeElement { Kind = ShapeElementKind.Circle, Rough = true, Rx = 7 }.Bounds();
 
 		Math.Abs(bounds.Width - 14.013).Should().BeLessThanOrEqualTo(0.0005);
 		Math.Abs(bounds.Height - 14).Should().BeLessThanOrEqualTo(0.0005);

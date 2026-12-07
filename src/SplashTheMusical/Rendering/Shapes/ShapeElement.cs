@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Rough;
+
 namespace SplashTheMusical.Rendering.Shapes;
 
 /// <summary>The SVG element a shape draws, or the roughjs call that draws it.</summary>
@@ -94,7 +96,7 @@ internal sealed record ShapeElement
 			case ShapeElementKind.Path:
 				return PathBounds.Measure(PathData!);
 			case ShapeElementKind.Circle when Rough:
-				return RoughEllipse.Bounds(X, Y, Rx * 2, Rx * 2);
+				return PathBounds.Measure(RoughGenerator.Circle(X, Y, Rx * 2, ClassicRoughOptions()));
 			case ShapeElementKind.Circle:
 				return new ShapeBounds(X - Rx, Y - Rx, X + Rx, Y + Rx);
 			case ShapeElementKind.Ellipse:
@@ -113,6 +115,14 @@ internal sealed record ShapeElement
 				return ShapeBounds.None;
 		}
 	}
+
+	/// <summary>
+	/// The options mermaid.js gives roughjs for a circle in the classic look: roughness 0, a solid fill and the default
+	/// <c>handDrawnSeed</c> of 0. Roughness 0 multiplies every draw by 0, so the stand-in for <c>Math.random</c> changes
+	/// nothing.
+	/// </summary>
+	private static RoughOptions ClassicRoughOptions() =>
+		new() { Roughness = 0, Fill = "#fff", FillStyle = "solid", Seed = 0, Unseeded = static () => 0 };
 }
 
 /// <summary>An axis-aligned box by its edges. <see cref="None"/> is empty, and a union with it is the other box.</summary>
