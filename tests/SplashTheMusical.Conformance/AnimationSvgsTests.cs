@@ -111,6 +111,7 @@ public class AnimationSvgsTests
 	[
 		("look/neon-steps", "neon", "---\nanimation:\n  steps:\n    - show: [A]\n    - show: [B, e1]\n      travel: e1\n---\nflowchart LR\n  A e1@--> B\n  class A active\n"),
 		("look/midnight-tracks", "midnight", $"---\n{Tracks}\n---\n{Flowchart}"),
+		("look/midnight-tracks-every-shadow-first", "midnight", $"---\nconfig:\n  layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\n{Tracks}\n---\n{Flowchart}"),
 		("look/lift-sequence-steps", "lift", $"---\nanimation:\n  steps:\n    - show: [C]\n    - show: [S]\n    - travel: msg:2\n---\n{Sequence}"),
 	];
 
@@ -287,6 +288,8 @@ public class AnimationSvgsTests
 		{
 			var svg = Mermaid.Default.RenderSvg(source, Refusing with { Look = look });
 			Verify(svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal), $"{name} has no shadow");
+			var everyShadowFirst = svg.Contains("class=\"stm-shadows\"", StringComparison.Ordinal);
+			Verify(everyShadowFirst == name.EndsWith("every-shadow-first", StringComparison.Ordinal), $"{name} writes its shadows in the other order");
 		}
 	}
 

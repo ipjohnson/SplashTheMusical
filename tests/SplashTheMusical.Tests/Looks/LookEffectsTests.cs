@@ -116,6 +116,27 @@ public class LookEffectsTests
 	}
 
 	[Test]
+	public void AShadowThatCouldReachTheTextOfAnEarlierNodeKeepsEveryShadowBeforeTheNodes()
+	{
+		// A's label of the corpus case e2e-katex-pr-check-2, with B active. A's outline ends 56 before B's, past neon's
+		// glow, but in that case Chromium draws A's label in courier from x -32.9 to 629.3, where STM measured 68.1 to
+		// 528.2, and B's glow starts at 628.35.
+		const string Wide = "---\nconfig:\n  fontFamily: courier\n---\ngraph LR\n  A[\"$$\\alpha\\beta\\gamma\\delta\\epsilon\\zeta\\eta\\theta\\iota\\kappa\\lambda\\mu\\nu\\xi\\omicron\\pi\\rho\\sigma\\tau\\upsilon\\phi\\chi\\psi\\omega$$\"] --> B[\"$$\\Alpha\\Beta\\Gamma$$\"]\n  class B active\n";
+		const string Narrow = "graph LR\n  A[alpha] --> B[beta]\n  class B active\n";
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			var wide = XDocument.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Wide, new RenderOptions { Look = "neon", Output = output })));
+			var narrow = XDocument.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Narrow, new RenderOptions { Look = "neon", Output = output })));
+			var nodes = wide.Descendants(Svg + "g").Where(g => g.Attribute("data-id") is not null).ToList();
+			var everyShadow = Groups(wide, "stm-shadows").SingleOrDefault();
+
+			Verify(() => everyShadow != null && everyShadow.IsBefore(nodes[0]), $"{output}");
+			Verify(() => everyShadow!.Elements().Select(e => (string?)e.Attribute("class")).SequenceEqual(["stm-shadow", "stm-glow"]), $"{output}");
+			Verify(() => Groups(narrow, "stm-shadows").Length == 0 && Groups(narrow, "stm-shadow").Concat(Groups(narrow, "stm-glow")).All(UnderItsNode), $"{output}");
+		}
+	}
+
+	[Test]
 	public void TheMermaidJsLookAndTheLooksWithoutEffectsDrawNone()
 	{
 		foreach (var look in new IDiagramLook[] { MermaidJsLook.Default, StmLook.Calm, StmLook.PaperDark })

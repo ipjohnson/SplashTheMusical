@@ -271,6 +271,22 @@ public class AnimatedSvgTests
 	}
 
 	[Test]
+	public void ANodeScalesAboutItsOwnCentreWhenItsShadowIsWrittenBeforeEveryNode()
+	{
+		// Nodes 2 apart, so the shadows go before every node, with A scaled.
+		const string Source = "---\nconfig:\n  layout: dagre\n  flowchart:\n    nodeSpacing: 2\n    rankSpacing: 2\nanimation:\n  tracks:\n    - target: A\n      scale:\n        - { at: 0s, value: 1 }\n        - { at: 1s, value: 1.5 }\n---\nflowchart LR\n  A --> B\n";
+		var shadowed = new OptionsLook("shadowed", StmLook.Midnight.Options);
+		var flat = new OptionsLook("flat", StmLook.Midnight.Options with { Shadow = null });
+		var mermaid = new Mermaid(looks: [shadowed, flat]);
+		var animated = mermaid.RenderAnimated(Source, new RenderOptions { Look = shadowed.Name });
+		string Center(AnimatedSvg svg) =>
+			JsonDocument.Parse(svg.Manifest!).RootElement.GetProperty("layers").EnumerateArray().Single(l => l.TryGetProperty("center", out _)).GetProperty("center").ToString();
+
+		Verify(() => animated.Layers.Count(l => l.Id == "A") == 2 && animated.Layers.First(l => l.Id == "A").Svg.Contains("class=\"stm-shadow\"", StringComparison.Ordinal));
+		Verify(() => Center(animated) == Center(mermaid.RenderAnimated(Source, new RenderOptions { Look = flat.Name })));
+	}
+
+	[Test]
 	public void APaintedNodesPainterIsItsOutlineAndNotItsShadow()
 	{
 		var source = $"---\n{Advanced}\n---\n{Nested}";

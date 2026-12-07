@@ -300,16 +300,25 @@ The looks `lift`, `studio`, `midnight` and `neon` added two effects. Both are `n
 `filter`, so the attribute output draws them as the stylesheet output does and flutter_svg draws them.
 
 - **Shadow.** `LookOptions.Shadow` is a `LookShadow`: an offset, a blur, a colour and an opacity, and the colour,
-  opacity and blur of a glow under a node of the class `active`. `FlowchartEffects.WriteShadows` writes a
-  `g.stm-shadows` before `g.nodes`, with a `g.stm-shadow` per node, or a `g.stm-glow` centred on an active node. Each
-  holds 3 to 6 copies of the node's outline, the elements of class `label-container` or `outer-path` or else the first
-  filled element, each grown by a stroke of the shadow's colour with `stroke-linejoin: round` and drawn at opacity
+  opacity and blur of a glow under a node of the class `active`. `FlowchartEffects.WriteShadow` writes a
+  `g.stm-shadow` per node, or a `g.stm-glow` centred on an active node, just before the node's `g`. Each holds 3 to 6
+  copies of the node's outline, the elements of class `label-container` or `outer-path` or else the first filled
+  element, each grown by a stroke of the shadow's colour with `stroke-linejoin: round` and drawn at opacity
   `1 - (1 - Opacity)^(1/layers)`. The copies overlap most under the shape, so the shadow fades towards its outer edge.
-  The shadows stay before every node, because a shadow can reach past its node onto another, as a mindmap's close
-  nodes show. In an animated diagram each node's shadow is a span of the node's layer in
-  `Mermaid.RenderAnimated`'s output, and in the stylesheet output it is in a group of the node's `stm-anim-N` classes,
-  so it shows and moves with the node. A paint track's selectors leave out `g.stm-shadow` and `g.stm-glow`, and the
-  layer's painter shape is the node's outline, because `SvgWriter.BeginEffect` keeps the copies out of it.
+  The shadow is inside the node's layer mark, so it is a span of the node's layer in `Mermaid.RenderAnimated`'s output,
+  and inside the node's group of `stm-anim-N` classes in the stylesheet output, so it shows, fades and scales with the
+  node. A shadow written after an earlier node would draw over that node where it reaches it. So where
+  `FlowchartEffects.ShadowOverlapsANode` holds for a `g.root`, `FlowchartEffects.WriteShadows` instead writes every
+  shadow of the root in one `g.stm-shadows` before its `g.nodes`, each still in its node's layer and in a group of its
+  node's classes. The check widens what each earlier node draws by its stroke, by its label's text in a font up to
+  twice as wide as the measured one, because the stylesheet output draws text in whatever font its CSS names, and for
+  a nested root by its edges' markers and its own shadows. A mindmap's close nodes, and a label in a wider font such as
+  a `fontFamily: courier` flowchart's, take it. A player scales every layer of an element about one `center`, so in
+  that order `SvgWriter.BeginEffect` keeps the shadow out of the box the centre is taken from. The stylesheet output
+  starts each animated node's shadow group with an unpainted `rect` around the node's box, grown by the shadow's offset
+  on each side, so the group scales about the node's centre too. A paint track's selectors leave out `g.stm-shadow`
+  and `g.stm-glow`, and the layer's painter shape is the node's outline, because `SvgWriter.BeginEffect` keeps the
+  copies out of it.
   `SequenceRenderer` draws the same under each participant box, and at 60% of the opacity under each note, through
   `SequenceLayout.Shadow`.
 - **Sheen.** `LookOptions.Sheen` is a `LookSheen`: a vertical gradient from a colour at one opacity at the top to a

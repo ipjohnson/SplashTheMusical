@@ -401,6 +401,16 @@ public class AnimationStylesheetTests
 
 		Verify(() => (string?)glow.Parent!.Attribute("class") == "stm-anim stm-anim-0" && (string?)shadow.Parent!.Attribute("class") == "stm-anim stm-anim-1");
 		Verify(() => (string?)glow.Parent!.Parent!.Attribute("class") == "stm-shadows" && glow.IsBefore(a) && shadow.IsBefore(a) && b.Parent!.Parent == a.Parent!.Parent);
+
+		// Each group starts with an unpainted rect centred on its node, so a scale moves the shadow with the node.
+		foreach (var (node, effect) in new[] { (a, glow), (b, shadow) })
+		{
+			var rect = effect.Parent!.Elements().First();
+			var at = ((string)node.Attribute("transform")!)["translate(".Length..^1].Split(", ").Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+			double Value(string name) => double.Parse((string)rect.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+			Verify(() => rect.Name.LocalName == "rect" && (string?)rect.Attribute("fill") == "none" && (string?)rect.Attribute("stroke") == "none");
+			Verify(() => Math.Abs(Value("x") + (Value("width") / 2) - at[0]) < 0.01 && Math.Abs(Value("y") + (Value("height") / 2) - at[1]) < 0.01);
+		}
 	}
 
 	// The g of nodes A and B, and the groups of A's glow and B's shadow, in neon.

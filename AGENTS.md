@@ -219,8 +219,11 @@ outputs to the outputs without it at 0.99 with no exceptions, and
 the six graph types, a glow under a node of class `active`, and a `LookSheen` gradient over each fill, through
 `FlowchartEffects` and `FlowchartStyle`, and under and over a sequence diagram's participant boxes and notes through
 `SequenceLayout.Shadow` and `Sheen`. Both are copies of the outline with no `filter`, so both outputs draw them. The
-shadows are written before every node, and in an animated diagram each node's shadow is a span of the node's layer
-and is in a group of its `stm-anim-N` classes, which `AnimatedSvgTests` and `AnimationStylesheetTests` hold. A
+shadow of a node is written just before the node's `g`, inside its layer mark and its group of `stm-anim-N` classes,
+so an animation shows and moves it with the node. Where `FlowchartEffects.ShadowOverlapsANode` holds for a root,
+because a shadow could reach what an earlier node draws, `FlowchartEffects.WriteShadows` writes every shadow of the
+root in one `g.stm-shadows` before its nodes, each still in its node's layer and in a group of its node's classes.
+`AnimatedSvgTests`, `AnimationStylesheetTests` and `LookEffectsTests` hold both orders. A
 look with a sheen sets `ConfigSite.LookSheen`, and `MermaidStyles` adds `MermaidStylesheet.LookSheen` after the look's
 rules, for any look. `LookEffectsTests` holds them.
 
