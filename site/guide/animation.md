@@ -64,6 +64,23 @@ theme and the look.
 
 <AnimatedDiagram name="flowchart-states" />
 
+## Attention
+
+A step can point the viewer at what matters. Each of these holds until the step ends:
+
+- `focus` dims everything but its elements, the edges between them and the ends of the edges it names. With
+  `close: true` the view also moves in on them. `focus: all` lifts a focus.
+- `callout` puts a short text clear of the diagram, with a leader line to a node, an edge or a message. It takes the
+  side its leader reaches without crossing a node, wraps a long text, and stacks clear of the step's other callouts.
+- `group` draws a labelled outline around nodes the diagram does not group.
+- `because` draws a curved line from one node to another that no edge joins, with its reason beside the bend.
+
+`callout`, `group` and `because` take `as` with a role for their colours, as `badge` does.
+
+<<< @/public/animation/flowchart-attention.mmd{yaml}
+
+<AnimatedDiagram name="flowchart-attention" />
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or

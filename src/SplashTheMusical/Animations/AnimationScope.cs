@@ -290,6 +290,51 @@ internal sealed class AnimationScope
 			: $"'{plain}' names no node, subgraph or edge of the {TypeName}: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. {Has()}";
 	}
 
+	/// <summary>
+	/// Adds the two nodes, subgraphs or participants of <paramref name="target"/>, a route of two names such as
+	/// <c>Cron -&gt; Orders DB</c>, to <paramref name="elements"/>, whether a link joins them or not, or returns a message
+	/// that says why it names none.
+	/// </summary>
+	public string? Pair(string target, List<ScopeElement> elements, out string? suggestion)
+	{
+		suggestion = null;
+		if (!Animated)
+		{
+			return $"the {TypeName} diagram has no animation targets yet";
+		}
+
+		var parts = target.Split("->");
+		if (parts.Length != 2)
+		{
+			return $"'{target}' is not a route of two {EndWord}s: write the cause and its effect, such as Cron -> DB";
+		}
+
+		var names = parts.Select(p => p.Trim().TrimEnd('-').Trim()).ToArray();
+		if (Array.Exists(names, n => n.Length == 0))
+		{
+			return $"'{target}' has an arrow without a name on one side: write the cause and its effect, such as Cron -> DB";
+		}
+
+		if (End(names[0], out var message, out suggestion) is not { } from)
+		{
+			return message;
+		}
+
+		if (End(names[1], out message, out suggestion) is not { } to)
+		{
+			return message;
+		}
+
+		if (from == to)
+		{
+			return $"'{target}' runs from {names[0]} to itself: name two {EndWord}s";
+		}
+
+		elements.Add(from);
+		elements.Add(to);
+		return null;
+	}
+
 	/// <summary>The element of a source id, for a mark's <c>from</c> and <c>to</c>.</summary>
 	public ScopeElement? Find(string sourceId) => _bySourceId.GetValueOrDefault(sourceId);
 

@@ -496,7 +496,8 @@ public sealed partial class Mermaid : IMermaid
 	/// For <see cref="RenderAnimated(MermaidDocument, RenderOptions?, CancellationToken)"/> of an animation with state
 	/// tracks, their lowering, whose overlays the recording records.
 	/// </param>
-	private void Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null, AnimationStates? states = null)
+	/// <returns>The placed callouts, groups and reasons and the view of a close focus, or <c>null</c> when it draws none.</returns>
+	private AttentionDrawing? Render(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, LayerRecording? layers = null, AnimationStates? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -540,7 +541,15 @@ public sealed partial class Mermaid : IMermaid
 
 		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && layers is null, layers);
 		states ??= animationOptions.Enabled && document.Animation is { } stated && module is IAnimatedRenderer && AnimationStates.HasStates(stated)
-			? AnimationStates.Lower(stated)
+			? AnimationStates.Lower(stated, ScopeOf(module, document))
+			: null;
+		var writesAnimation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { Steps.Count: > 0, Duration.Ticks: > 0 };
+
+		// An output that plays the animation draws every state, and a still output the states of the final frame.
+		var all = states is not null && (writesAnimation || (layers is not null && states.Lowered.Duration > TimeSpan.Zero));
+		var roles = states is null ? null : AnimationRoles.From(config.ThemeVariables, look.Look);
+		var attention = states is not null && roles is not null && module is IAnimatedRenderer placing && layout.ViewBox is { } diagram && AttentionDrawing.Draws(states)
+			? new AttentionDrawing(states, ScopeOf(module, document), element => placing.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all)
 			: null;
 		var animation = svg.WritesAnimation && animationOptions.Enabled && document.Animation is { } model && module is IAnimatedRenderer animated
 			? AnimationStylesheet.Build(
@@ -549,19 +558,28 @@ public sealed partial class Mermaid : IMermaid
 				element => element.Kind == AnimationElementKind.Overlay ? default : animated.Target(layout, context, element),
 				id,
 				animationOptions.Autoplay,
-				states)
+				states,
+				attention?.View)
 			: null;
 		context.Animation = animation;
-		if (states is not null)
+		if (states is not null && roles is not null)
 		{
-			// An output that plays the animation draws every state, and a still output the states of the final frame.
-			var all = animation is not null || (layers is not null && states.Lowered.Duration > TimeSpan.Zero);
-			context.States = new StateDrawing(states, AnimationRoles.From(config.ThemeVariables, look.Look), _textMeasurer, FontFamily(config), all, animation);
+			context.States = new StateDrawing(states, roles, _textMeasurer, FontFamily(config), all, animation);
 		}
+
+		if (attention is not null)
+		{
+			attention.Sheet = animation;
+		}
+
+		var margin = attention?.Margin ?? (states is { HasElementOverlays: true } ? StateDrawing.Margin : default);
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
-		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation?.Metadata, context.States is not null);
+		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation?.Metadata, margin);
 		checkpoint.Check();
+		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		module.Render(document, layout, svg, context);
+		attention?.Write(svg);
+		AnimationStylesheet.EndGroup(svg, view);
 		checkpoint.Check();
 		svg.EndElement();
 		if (!svg.IsComplete)
@@ -570,6 +588,7 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		svg.GiveStacks(scratch);
+		return attention;
 	}
 
 	/// <summary>
@@ -578,10 +597,18 @@ public sealed partial class Mermaid : IMermaid
 	/// <paramref name="own"/>. <paramref name="metadata"/> is the JSON of an animation's <c>metadata</c> element, which
 	/// follows the stylesheet. The module's render follows, then the root's end.
 	/// </summary>
-	/// <param name="states">Whether the render draws state overlays, whose <see cref="StateDrawing.Margin"/> the root grows by.</param>
-	internal static void WriteStart(SvgWriter svg, MermaidDocument document, DiagramLayout layout, string id, MermaidStyles styles, IReadOnlyList<CssRule> own, string? metadata = null, bool states = false)
+	/// <param name="margin">How far the root's size and view box grow past the layout's, for the overlays of the animation's actions.</param>
+	internal static void WriteStart(
+		SvgWriter svg,
+		MermaidDocument document,
+		DiagramLayout layout,
+		string id,
+		MermaidStyles styles,
+		IReadOnlyList<CssRule> own,
+		string? metadata = null,
+		(double Top, double Right, double Bottom, double Left) margin = default)
 	{
-		var (top, right, bottom, left) = states ? StateDrawing.Margin : default;
+		var (top, right, bottom, left) = margin;
 		svg.StartElement("svg");
 		svg.WriteAttribute("id", id);
 		svg.WriteAttribute("width", layout.Width + left + right);

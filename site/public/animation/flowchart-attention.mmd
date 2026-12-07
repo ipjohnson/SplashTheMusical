@@ -1,0 +1,17 @@
+---
+animation:
+  steps:
+    - label: The pool runs out
+      focus: [API, Orders DB]
+      callout: { at: Orders DB, text: pool exhausted after 30 s, as: fail }
+    - label: Billing and the ledger belong together
+      group: { nodes: [Billing, Ledger], label: Payments }
+      because: { route: Cron -> Orders DB, text: table locks }
+    - label: Each write is one transaction
+      focus: { at: [Billing, Ledger], close: true }
+      callout: { at: Ledger, text: writes the entry, as: ok }
+---
+flowchart LR
+  Client --> API --> Orders[(Orders DB)]
+  API --> Billing --> Ledger
+  Cron --> Ledger
