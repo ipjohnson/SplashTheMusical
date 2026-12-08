@@ -12,7 +12,7 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// only a sender, receiver or starter of <c>""</c>, on which <c>Participants.Add</c> throws. It reads the tokens of
 /// <see cref="ZenUmlLexer"/> on the default channel by recursive descent over:
 /// <code>
-/// prog: title? head? block? EOF
+/// prog: title? EOF | title? head EOF | title? head? block EOF
 /// title: TITLE TITLE_CONTENT? TITLE_END?
 /// head: (group | participant)+ | (group | participant)* starterExp
 /// group: GROUP name? (OBRACE participant* CBRACE?)?
@@ -41,7 +41,9 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// on a few tokens of lookahead instead: a name in the head is a participant unless the token after it can only
 /// continue a statement, and an <c>assignment</c> is <c>type? assignee =</c>. A parameter list, a condition and an
 /// expression are read only to find where they end, and kept as written. A token no statement starts with is skipped,
-/// as ANTLR's single token deletion skips it.
+/// as ANTLR's single token deletion skips it. Before the decision of <c>prog</c>, ANTLR's <c>sync</c> deletes a first
+/// token <c>prog</c> cannot start with when the second can, and otherwise <c>prog</c>'s recovery consumes the whole
+/// input, as it does when the decision's prediction fails. The document is then empty.
 /// </summary>
 internal ref struct ZenUmlParser
 {
@@ -158,6 +160,21 @@ internal ref struct ZenUmlParser
 
 	private void ParseProg()
 	{
+		if (!StartsProg(Peek))
+		{
+			if (!StartsProg(PeekAt(1)))
+			{
+				return;
+			}
+
+			Take();
+		}
+
+		if (!Predicts())
+		{
+			return;
+		}
+
 		if (Peek == Kind.Title)
 		{
 			Take();
@@ -180,6 +197,205 @@ internal ref struct ZenUmlParser
 		_document.Declarations.AddRange(_declarations.AsSpan());
 		_document.Statements.AddRange(_statements.AsSpan());
 	}
+
+	/// <summary>
+	/// Whether the adaptive prediction of <c>prog</c> picks an alternative. Alternatives 2 and 3 stay open while the
+	/// tokens after the title can be a <c>head</c>, so prediction ends at the first token no <c>head</c> holds. That
+	/// token picks alternative 3 when it starts a <c>stat</c> after a whole head, or continues a statement that the
+	/// name before it starts, and ends the input when the head is whole. Otherwise prediction fails, and the recovery
+	/// of <c>prog</c> consumes the input, title included.
+	/// </summary>
+	private readonly bool Predicts()
+	{
+		var at = 0;
+		if (PeekAt(at) == Kind.Title)
+		{
+			at++;
+			if (PeekAt(at) == Kind.TitleContent)
+			{
+				at++;
+			}
+
+			if (PeekAt(at) == Kind.TitleEnd)
+			{
+				at++;
+			}
+		}
+
+		var states = HeadState.Boundary;
+		var inGroup = false;
+		var nameStarts = false;
+		while (HeadStep(states, PeekAt(at), ref inGroup) is not HeadState.None and var next)
+		{
+			nameStarts = IsName(PeekAt(at)) && (states & ~(HeadState.EmojiOpen | HeadState.StarterOpen)) != 0;
+			states = next;
+			at++;
+		}
+
+		var kind = PeekAt(at);
+		var whole = (states & ~HeadState.Incomplete) != 0;
+		if (kind == Kind.EndOfFile || StartsStatement(kind))
+		{
+			return whole;
+		}
+
+		return nameStarts && kind is Kind.Dot or Kind.OpenParen or Kind.Assign or Kind.Comma or Kind.Arrow or Kind.Minus
+			or Kind.Colon or Kind.ReturnArrow or Kind.Semicolon;
+	}
+
+	/// <summary>
+	/// The states of a <c>head</c> after <paramref name="kind"/>, from any of <paramref name="states"/>, or
+	/// <see cref="HeadState.None"/> when no <c>head</c> holds it there.
+	/// </summary>
+	private static HeadState HeadStep(HeadState states, Kind kind, ref bool inGroup)
+	{
+		var next = HeadState.None;
+		if ((states & HeadState.Name) != 0)
+		{
+			next |= kind switch
+			{
+				Kind.Int => HeadState.Width,
+				Kind.As => HeadState.As,
+				_ => HeadState.None,
+			};
+		}
+
+		if ((states & HeadState.Width) != 0 && kind == Kind.As)
+		{
+			next |= HeadState.As;
+		}
+
+		if ((states & (HeadState.Name | HeadState.Width | HeadState.As | HeadState.Label)) != 0 && kind == Kind.Color)
+		{
+			next |= HeadState.Boundary;
+		}
+
+		if ((states & HeadState.As) != 0 && IsName(kind))
+		{
+			next |= HeadState.Label;
+		}
+
+		if ((states & HeadState.StereotypeOpen) != 0 && IsName(kind))
+		{
+			next |= HeadState.StereotypeName;
+		}
+
+		if ((states & (HeadState.StereotypeOpen | HeadState.StereotypeName | HeadState.Less)) != 0 && kind is Kind.Greater or Kind.StereotypeClose)
+		{
+			next |= HeadState.Boundary;
+		}
+
+		if ((states & HeadState.EmojiOpen) != 0 && IsName(kind))
+		{
+			next |= HeadState.EmojiName;
+		}
+
+		if ((states & HeadState.EmojiName) != 0 && kind == Kind.RightBracket)
+		{
+			next |= HeadState.EmojiClose;
+		}
+
+		if ((states & HeadState.EmojiClose) != 0 && IsName(kind))
+		{
+			next |= HeadState.Name;
+		}
+
+		if ((states & HeadState.Group) != 0 && IsName(kind))
+		{
+			next |= HeadState.GroupName;
+		}
+
+		var opensGroup = (states & (HeadState.Group | HeadState.GroupName)) != 0 && kind == Kind.OpenBrace;
+		var closesGroup = inGroup && (states & ~HeadState.Incomplete & ~HeadState.Starter & ~HeadState.Ended) != 0 && kind == Kind.CloseBrace;
+		if (opensGroup || closesGroup)
+		{
+			next |= HeadState.Boundary;
+		}
+
+		if ((states & HeadState.Starter) != 0 && kind == Kind.OpenParen)
+		{
+			next |= HeadState.StarterOpen;
+		}
+
+		if ((states & HeadState.StarterOpen) != 0 && IsName(kind))
+		{
+			next |= HeadState.StarterName;
+		}
+
+		if ((states & (HeadState.StarterOpen | HeadState.StarterName)) != 0 && kind == Kind.CloseParen)
+		{
+			next |= HeadState.Ended;
+		}
+
+		// Every state that ends a participant or a group can start the next one.
+		if ((states & HeadState.Boundaries) != 0)
+		{
+			next |= kind switch
+			{
+				Kind.Group => HeadState.Group,
+				Kind.Starter => HeadState.Starter,
+				Kind.Annotation => HeadState.Boundary,
+				Kind.StereotypeOpen => HeadState.StereotypeOpen,
+				Kind.Less => HeadState.Less,
+				Kind.LeftBracket => HeadState.EmojiOpen,
+				_ when IsName(kind) => HeadState.Name,
+				_ => HeadState.None,
+			};
+		}
+
+		if (opensGroup)
+		{
+			inGroup = true;
+		}
+		else if (closesGroup || kind is Kind.Group or Kind.Starter)
+		{
+			inGroup = false;
+		}
+
+		return next;
+	}
+
+	/// <summary>The places in a <c>head</c> the parse of <see cref="Predicts"/> can be at, as a set.</summary>
+	[Flags]
+	private enum HeadState
+	{
+		None = 0,
+		Boundary = 1 << 0,
+		Name = 1 << 1,
+		Width = 1 << 2,
+		As = 1 << 3,
+		Label = 1 << 4,
+		StereotypeOpen = 1 << 5,
+		StereotypeName = 1 << 6,
+		Less = 1 << 7,
+		EmojiOpen = 1 << 8,
+		EmojiName = 1 << 9,
+		EmojiClose = 1 << 10,
+		Group = 1 << 11,
+		GroupName = 1 << 12,
+		Starter = 1 << 13,
+		StarterOpen = 1 << 14,
+		StarterName = 1 << 15,
+		Ended = 1 << 16,
+
+		/// <summary>The states inside an emoji or the parentheses of a starter, where the <c>head</c> cannot end.</summary>
+		Incomplete = EmojiOpen | EmojiName | EmojiClose | StarterOpen | StarterName,
+
+		/// <summary>The states after which a participant, a group or a starter may begin.</summary>
+		Boundaries = Boundary | Name | Width | As | Label | StereotypeOpen | StereotypeName | Less | Group | GroupName,
+	}
+
+	/// <summary>The tokens <c>stat</c> starts with.</summary>
+	private static bool StartsStatement(Kind kind) => kind is Kind.LeftBracket or Kind.OpenBrace or Kind.True or Kind.False
+		or Kind.Nil or Kind.If or Kind.While or Kind.Return or Kind.New or Kind.Par or Kind.Opt or Kind.Critical
+		or Kind.Section or Kind.Ref or Kind.Try or Kind.AnnotationReturn or Kind.Int or Kind.Float or Kind.Money
+		or Kind.NumberUnit or Kind.Divider
+		|| IsName(kind);
+
+	/// <summary>The tokens <c>prog</c> starts with, which the <c>sync</c> before its decision checks the first token against.</summary>
+	private static bool StartsProg(Kind kind) => kind is Kind.EndOfFile or Kind.Title or Kind.StereotypeOpen or Kind.Less
+		or Kind.Group or Kind.Starter or Kind.Annotation
+		|| StartsStatement(kind);
 
 	private void ParseHead()
 	{
@@ -653,7 +869,10 @@ internal ref struct ZenUmlParser
 					(target, targetEmoji) = TakeEndpoint(targetLength);
 				}
 
-				return new ZenUmlReturnMessage(sender) { Comment = comment, FromEmoji = senderEmoji, To = target, ToEmoji = targetEmoji, Content = Content() };
+				var content = Content();
+				return sender.Length == 0
+					? null
+					: new ZenUmlReturnMessage(sender) { Comment = comment, FromEmoji = senderEmoji, To = target, ToEmoji = targetEmoji, Content = content };
 			default:
 				return new ZenUmlMessage { Comment = comment, Signature = Func(), Statements = Terminator() };
 		}

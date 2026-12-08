@@ -195,7 +195,7 @@ git/parser-gitgraph-029	pass
 git/parser-gitgraph-030	pass
 git/parser-gitgraph-031	pass
 git/parser-gitgraph-032	pass
-git/parser-gitgraph-033	fail
+git/parser-gitgraph-033	pass
 git/parser-gitgraph-034	pass
 git/parser-gitgraph-035	pass
 git/parser-gitgraph-036	pass

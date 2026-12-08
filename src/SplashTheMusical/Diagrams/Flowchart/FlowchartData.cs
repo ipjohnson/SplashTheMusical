@@ -405,7 +405,7 @@ internal static class FlowchartData
 			nodes.Add(new FlowNode
 			{
 				Id = subgraph.Id,
-				Label = subgraph.Title,
+				Label = FlowchartLabels.SubgraphTitle(subgraph.Title),
 				LabelType = subgraph.LabelType,
 				ParentId = parents.GetValueOrDefault(subgraph.Id),
 				Padding = 8,
@@ -441,7 +441,7 @@ internal static class FlowchartData
 			nodes.Add(new FlowNode
 			{
 				Id = vertex.Id,
-				Label = vertex.Label,
+				Label = FlowchartLabels.Sanitized(vertex.Label),
 				LabelType = vertex.LabelType,
 				ParentId = parents.GetValueOrDefault(vertex.Id),
 				Padding = padding,
@@ -495,7 +495,7 @@ internal static class FlowchartData
 				Index = index,
 				Start = start,
 				End = end,
-				Label = raw.Label,
+				Label = FlowchartLabels.Sanitized(raw.Label),
 				LabelType = raw.LabelType,
 				MinLen = raw.Length ?? 1,
 				ArrowTypeStart = arrowStart,

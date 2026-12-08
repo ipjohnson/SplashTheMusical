@@ -57,6 +57,16 @@ public class PairedTimingTests
 	}
 
 	[Test]
+	public void TheWarmupOnItsOwnLastsAsLongAsTheWarmupOfAMeasurement()
+	{
+		var clock = new FakeClock();
+		var warmup = PairedTiming.WarmUp(() => clock.Advance(1e5), () => clock.Advance(1e5), TimeSpan.FromMilliseconds(1), clock.Now,
+			() => (long)Math.Min(clock.Now(), 4e9) / 100_000_000);
+
+		warmup.Should().BeApproximately(5e9, 1e6);
+	}
+
+	[Test]
 	public void AJitThatNeverGoesQuietEndsTheWarmupAtItsLongest()
 	{
 		var clock = new FakeClock();

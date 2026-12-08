@@ -5,6 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { fixedDigits, generatedCommits, sameGeneratedIds } from './generated-ids.mjs'
+import { startThreshold } from './tolerances.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 
@@ -218,4 +220,142 @@ test('fails on a named case that is not in the corpus', () => {
 	const result = run(dir, { cases: 'pie/same,pie/missing' })
 	assert.equal(result.status, 1)
 	assert.match(result.stderr, /not corpus cases: pie\/missing/)
+})
+
+// A corpus of cases given as { source, accepted, oracle, stm }, with the tolerance files given by type.
+function corpus(cases, tolerances) {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stm-raster-'))
+	for (const [name, c] of Object.entries(cases)) {
+		for (const sub of ['corpus', 'oracle', 'stm']) fs.mkdirSync(path.join(dir, sub, path.dirname(name)), { recursive: true })
+		fs.writeFileSync(path.join(dir, 'corpus', name + '.mmd'), c.source)
+		fs.writeFileSync(path.join(dir, 'corpus', name + '.facts.txt'), facts(true))
+		fs.writeFileSync(path.join(dir, 'oracle', name + '.svg'), c.oracle)
+		if (c.stm !== undefined) fs.writeFileSync(path.join(dir, 'stm', name + '.svg'), c.stm)
+	}
+	fs.mkdirSync(path.join(dir, 'corpus', 'tolerances'))
+	for (const [type, json] of Object.entries(tolerances)) fs.writeFileSync(path.join(dir, 'corpus', 'tolerances', type + '.json'), JSON.stringify(json))
+	return dir
+}
+
+// Each case's outcome, mean, worst region and the worst region's block from scores.txt.
+const readRows = dir => Object.fromEntries(readScores(dir).trim().split('\n').slice(1).map(l => {
+	const [name, outcome, mean, worst, x, y, side] = l.split('\t')
+	return [name, { outcome, mean: Number(mean), worst: Number(worst), region: { x: Number(x), y: Number(y), side: Number(side) } }]
+}))
+
+// What a one-word change in a label drawn at its own size scores at most in its block. The planted changes of the
+// measurement in tools/oracle/README.md's L4 section scored about 0.42 to 0.6.
+const changedBlock = 0.6
+
+const unchanged = { mean: 1, worst: 1 }
+
+// Flowcharts at the size mermaid.js draws them: boxes with 16px labels joined by arrows.
+const flowchart = labels => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${labels.length * 160} 110">${labels.map((label, i) =>
+	`<rect x="${i * 160 + 10}" y="30" width="130" height="50" rx="5" fill="#ECECFF" stroke="#9370DB"/>`
+	+ `<text x="${i * 160 + 75}" y="61" font-size="16" text-anchor="middle" fill="#333">${label}</text>`
+	+ (i ? `<path d="M${i * 160 - 20} 55 H${i * 160 + 6}" stroke="#333" stroke-width="2"/>` : '')).join('')}</svg>`
+
+test('reports the block of a label with one word changed, and passes or fails the drawing by its mean', () => {
+	const labels = ['Start', 'Check order', 'Ship parcel', 'Done']
+	// Each changed drawing with the index of its changed label.
+	const planted = {
+		'flowchart/start': [0, ['Begin', 'Check order', 'Ship parcel', 'Done']],
+		'flowchart/check': [1, ['Start', 'Pack order', 'Ship parcel', 'Done']],
+		'flowchart/ship': [2, ['Start', 'Check order', 'Send parcel', 'Done']],
+		'flowchart/done': [3, ['Start', 'Check order', 'Ship parcel', 'Stop']],
+	}
+	const cases = { 'flowchart/same': { source: 'flowchart LR\n', oracle: flowchart(labels), stm: flowchart(labels) } }
+	for (const [name, [, stm]] of Object.entries(planted)) cases[name] = { source: 'flowchart LR\n', oracle: flowchart(labels), stm: flowchart(stm) }
+	const dir = corpus(cases, { flowchart: { canvas: 0.05, overlap: 0.8, raster: startThreshold } })
+	const result = run(dir, { cases: Object.keys(cases).join(',') })
+	assert.equal(result.status, 0, result.stderr)
+
+	const rows = readRows(dir)
+	assert.deepEqual({ ...rows['flowchart/same'], region: undefined }, { outcome: 'pass', ...unchanged, region: undefined })
+	for (const [name, [changed]] of Object.entries(planted)) {
+		const { outcome, mean, worst, region } = rows[name]
+		assert.ok(mean >= startThreshold, `${name}: the mean ${mean}`)
+		assert.equal(outcome, 'pass', `${name}: the outcome follows the mean`)
+		assert.ok(worst < changedBlock, `${name}: worst region ${worst}`)
+		assert.equal(region.side, 32, name)
+		// The block overlaps the changed label's box, which spans x from changed * 160 + 10 to changed * 160 + 140.
+		assert.ok(region.x + region.side > changed * 160 + 10 && region.x < changed * 160 + 140, `${name}: block at ${region.x}, ${region.y}`)
+		assert.ok(region.y + region.side > 30 && region.y < 80, `${name}: block at ${region.x}, ${region.y}`)
+		assert.ok(isPng(path.join(dir, 'images', name + '.png')), name)
+	}
+})
+
+// A gitGraph drawn as mermaid.js draws its commits, each label under its bullet. A label of null draws no text.
+const gitGraph = labels => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${labels.length * 100} 80">${labels.map((label, i) =>
+	`<circle cx="${i * 100 + 50}" cy="25" r="10" fill="#0000ff"/>`
+	+ `<rect class="commit-label-bkg" x="${i * 100 + 15}" y="45" width="70" height="17" fill="#ffffde"/>`
+	+ (label === null ? '' : `<text x="${i * 100 + 50}" y="58" font-size="12" text-anchor="middle" class="commit-label">${label}</text>`)).join('')}</svg>`
+
+test('passes a gitGraph whose only difference is its generated commit ids, and still compares their labels', () => {
+	const source = 'gitGraph\n  commit\n  commit id: "1-abcdef0"\n  commit\n'
+	const oracle = gitGraph(['0-7c3f9a1', '1-abcdef0', '2-fc0e8d2'])
+	const dir = corpus({
+		'git/generated': { source, oracle, stm: gitGraph(['0-3149be7', '1-abcdef0', '2-b4a31b2']) },
+		'git/no-label': { source, oracle, stm: gitGraph([null, '1-abcdef0', '2-b4a31b2']) },
+		'git/other-sequence': { source, oracle, stm: gitGraph(['5-3149be7', '1-abcdef0', '2-b4a31b2']) },
+	}, { git: { canvas: 0.05, overlap: 0.8, raster: startThreshold } })
+	const result = run(dir, { cases: 'git/generated,git/no-label,git/other-sequence' })
+	assert.equal(result.status, 0, result.stderr)
+
+	const rows = readRows(dir)
+	assert.deepEqual({ ...rows['git/generated'], region: undefined }, { outcome: 'pass', ...unchanged, region: undefined })
+	const noLabel = rows['git/no-label']
+	assert.equal(noLabel.outcome, noLabel.mean >= startThreshold ? 'pass' : 'fail', 'the outcome follows the mean')
+	assert.ok(noLabel.worst < changedBlock, `${noLabel.worst}`)
+	// The missing label is the first commit's, under the bullet at x 50.
+	assert.ok(noLabel.region.x < 85 && noLabel.region.y + noLabel.region.side > 45, `block at ${noLabel.region.x}, ${noLabel.region.y}`)
+	// A label whose sequence number differs keeps its digits, and its text is compared.
+	assert.ok(rows['git/other-sequence'].worst < 0.9, `${rows['git/other-sequence'].worst}`)
+})
+
+test('takes the commits with generated ids from the source', () => {
+	const source = [
+		'---',
+		'title: commit',
+		'---',
+		'gitGraph LR:',
+		'  accDescr {',
+		'    commit',
+		'  }',
+		'  %% commit',
+		'  commit',
+		'  commit id: "1-abcdef0" tag: "v1"',
+		'  branch develop',
+		'  commit msg: "id: kept" type: HIGHLIGHT',
+		'  commit id: ""',
+		'  checkout main',
+		'  merge develop',
+		'  merge develop id: "m"',
+		"  cherry-pick id: '1-abcdef0'",
+		'  commit id:"x"',
+		'  commit',
+	].join('\r\n')
+	const { seqs, given } = generatedCommits(source)
+	assert.deepEqual([...seqs], [0, 2, 3, 8])
+	assert.deepEqual([...given].sort(), ['1-abcdef0', 'm', 'x'])
+})
+
+test('rewrites the digits of generated ids only, in a gitGraph only', () => {
+	const source = 'gitGraph\n  commit\n  commit id: "0-abcdef0"\n  commit id: "2-abcdef0"\n'
+	const svg = [
+		'<text x="1" class="commit-label">0-7c3f9a1</text>',
+		'<text class="commit-label" transform="rotate(-45)">\n0-abcdef0\n</text>',
+		'<text class="commit-label">2-abcdef0</text>',
+		'<text class="tag-label">0-7c3f9a1</text>',
+		'<text class="commit-label">0-7c3f9a1x</text>',
+	].join('')
+	assert.equal(sameGeneratedIds('git', source, svg), [
+		`<text x="1" class="commit-label">0-${fixedDigits}</text>`,
+		'<text class="commit-label" transform="rotate(-45)">\n0-abcdef0\n</text>',
+		'<text class="commit-label">2-abcdef0</text>',
+		'<text class="tag-label">0-7c3f9a1</text>',
+		'<text class="commit-label">0-7c3f9a1x</text>',
+	].join(''))
+	assert.equal(sameGeneratedIds('flowchart', source, svg), svg)
+	assert.equal(sameGeneratedIds('git', source, undefined), undefined)
 })

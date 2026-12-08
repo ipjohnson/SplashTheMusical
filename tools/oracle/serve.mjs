@@ -6,12 +6,12 @@
 // It reads one request per line from stdin: the case's name, a tab, and the source as base64 of its UTF-8. For each it
 // writes the lines of the facts file facts.mjs would write for that source, then a line holding only a period. It does
 // not record dagre layouts. A source with a type extract.mjs has no extractor for answers `# unknown-type <type>`, and
-// one the page fails on answers `# oracle-error <message>`. It prints `ready` once mermaid.js has loaded.
+// one the page fails on or takes longer than ORACLE_CASE_TIMEOUT on answers `# oracle-error <message>`. It prints `ready` once mermaid.js has loaded.
 import readline from 'node:readline'
 import { exitUnlessPinned, openOracle } from './oracle.mjs'
 
 exitUnlessPinned()
-const oracle = await openOracle()
+let oracle = await openOracle()
 const write = text => new Promise(resolve => process.stdout.write(text, resolve))
 await write('ready\n')
 
@@ -26,6 +26,7 @@ for await (const line of readline.createInterface({ input: process.stdin, crlfDe
 		answer = result.unknownType ? `# unknown-type ${result.unknownType}\n` : result.facts
 	} catch (e) {
 		answer = `# oracle-error ${String(e.message).split('\n')[0]}\n`
+		if (e.timedOut) oracle = await openOracle()
 	}
 	await write(answer + '.\n')
 }

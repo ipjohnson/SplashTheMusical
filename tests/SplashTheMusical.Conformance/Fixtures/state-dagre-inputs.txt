@@ -9,12 +9,8 @@ e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-wi
 mermaider-rfc-migration-lifecycle
 # A note line that starts with an unfinished tag keeps other text than mermaid.js, so the note has another size.
 bug #334
-fuzz-39425ec09eabea56
 fuzz-84b5d01ea030dd20
 fuzz-b2a4be051b4d2640
-# mermaid.js draws an empty label for a state id with < or >, so the node has another size.
-bug #335
-fuzz-13d5e04098581aef
 # A state id written as an entity code keeps mermaid.js's placeholder as its id.
 bug #336
 fuzz-3561f81d5ead6553

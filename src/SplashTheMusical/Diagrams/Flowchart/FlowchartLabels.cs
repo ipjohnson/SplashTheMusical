@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
@@ -214,12 +215,27 @@ internal static class FlowchartLabels
 		return output.ToString();
 	}
 
+	/// <summary><c>addSubGraph</c>'s title: the text after <see cref="Sanitized"/>, trimmed.</summary>
+	public static string SubgraphTitle(string title)
+	{
+		var sanitized = Sanitized(title);
+		return ReferenceEquals(sanitized, title) ? title : sanitized.Trim();
+	}
+
 	/// <summary>
-	/// DOMPurify's sanitize: a text without <c>&lt;</c> is returned as it is. Any other text is parsed as HTML and
-	/// written back. Character references are decoded, and
-	/// <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> in text are written as references. Tags stay, and comments and the
-	/// elements DOMPurify drops with their content are taken out.
+	/// <c>sanitizeText</c>: DOMPurify's sanitize, which mermaid.js runs twice, the second time with <c>style</c>
+	/// forbidden. A text without <c>&lt;</c> is returned as it is. Any other text is parsed as HTML in a body and the
+	/// tree is written back. Character references are decoded, and <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> in text are
+	/// written as references. A tag is written with its name and attribute names in lower case and each value quoted.
+	/// Comments, end tags without an open element and the elements DOMPurify drops with their content are taken out.
+	/// An element DOMPurify does not allow loses its tags and keeps its content, unless its content is forbidden too. An
+	/// SVG or MathML element outside <c>svg</c> and <c>math</c> is in the HTML namespace, where DOMPurify removes it with
+	/// its content. An element left open is closed at the end.
 	/// </summary>
+	/// <remarks>
+	/// The parse is a stack of open elements. It does not reproduce the HTML tree builder's other rules, such as a
+	/// <c>p</c> closing the one before it, and it keeps the attributes DOMPurify would remove.
+	/// </remarks>
 	private static void Sanitize(ReadOnlySpan<char> html, StringBuilder output)
 	{
 		if (!html.Contains('<'))
@@ -228,6 +244,8 @@ internal static class FlowchartLabels
 			return;
 		}
 
+		var open = new List<OpenElement>();
+		var removing = 0;
 		var text = new StringBuilder();
 		var i = 0;
 		while (i < html.Length)
@@ -237,29 +255,56 @@ internal static class FlowchartLabels
 			{
 				text.Clear();
 				i += Entity(html[i..], text);
-				Escaped(text.ToString(), output);
+				if (removing == 0)
+				{
+					Escaped(text.ToString(), output);
+				}
+
 				continue;
 			}
 
 			var tag = c == '<' ? Tag(html, i) : default;
 			if (tag.End == 0)
 			{
-				Escaped(c.ToString(), output);
+				if (removing == 0)
+				{
+					Escaped(c.ToString(), output);
+				}
+
 				i++;
 				continue;
 			}
 
 			if (tag.End < 0)
 			{
-				return;
+				break;
+			}
+
+			if (tag.Kind == TagKind.DroppedElement)
+			{
+				i = SkipElement(html, tag.End + 1, tag.Name(html));
+				continue;
 			}
 
 			if (tag.Kind == TagKind.Element)
 			{
-				output.Append(html[i..(tag.End + 1)]);
+				var name = tag.Name(html).ToString().ToLowerInvariant();
+				if (html[i + 1] == '/')
+				{
+					EndTag(name, open, ref removing, output);
+				}
+				else
+				{
+					StartTag(html, tag, name, open, ref removing, output);
+				}
 			}
 
-			i = tag.Kind == TagKind.DroppedElement ? SkipElement(html, tag.End + 1, tag.Name(html)) : tag.End + 1;
+			i = tag.End + 1;
+		}
+
+		for (var e = open.Count - 1; e >= 0; e--)
+		{
+			Close(open[e], ref removing, output);
 		}
 
 		static void Escaped(string text, StringBuilder output)
@@ -276,6 +321,284 @@ internal static class FlowchartLabels
 			}
 		}
 	}
+
+	private enum ElementAction
+	{
+		/// <summary>The element and its content stay.</summary>
+		Keep,
+
+		/// <summary>The element's tags are taken out, and its content stays.</summary>
+		Unwrap,
+
+		/// <summary>The element is taken out with its content.</summary>
+		Remove,
+	}
+
+	private enum ElementNamespace
+	{
+		Html,
+		Svg,
+		MathMl,
+	}
+
+	private readonly record struct OpenElement(string Name, ElementNamespace Namespace, ElementAction Action);
+
+	private static void StartTag(ReadOnlySpan<char> html, TagToken tag, string name, List<OpenElement> open, ref int removing, StringBuilder output)
+	{
+		var parent = open.Count > 0 ? open[^1].Namespace : ElementNamespace.Html;
+		if (parent == ElementNamespace.Html)
+		{
+			if (IgnoredInBody.Contains(name))
+			{
+				return;
+			}
+
+			// The tree builder reads an image start tag as img.
+			if (name == "image")
+			{
+				name = "img";
+			}
+		}
+
+		var ns = parent != ElementNamespace.Html ? parent
+			: name == "svg" ? ElementNamespace.Svg
+			: name == "math" ? ElementNamespace.MathMl
+			: ElementNamespace.Html;
+
+		// _checkValidNamespace, for a parse in which foreign content holds only elements of its own namespace.
+		var validNamespace = ns switch
+		{
+			ElementNamespace.Svg => parent == ElementNamespace.Html ? name == "svg" : AllSvgTags.Contains(name),
+			ElementNamespace.MathMl => parent == ElementNamespace.Html ? name == "math" : AllMathMlTags.Contains(name),
+			_ => !AllMathMlTags.Contains(name) && (CommonSvgAndHtmlTags.Contains(name) || !AllSvgTags.Contains(name)),
+		};
+		var action = !AllowedTags.Contains(name) ? (ForbidContents.Contains(name) ? ElementAction.Remove : ElementAction.Unwrap)
+			: validNamespace ? ElementAction.Keep
+			: ElementAction.Remove;
+
+		if (action == ElementAction.Keep && removing == 0)
+		{
+			output.Append('<').Append(name);
+			Attributes(html[tag.NameEnd..tag.End], output);
+			output.Append('>');
+		}
+
+		var empty = ns == ElementNamespace.Html ? VoidTags.Contains(name) : html[tag.End - 1] == '/';
+		if (!empty)
+		{
+			open.Add(new OpenElement(name, ns, action));
+			if (action == ElementAction.Remove)
+			{
+				removing++;
+			}
+		}
+	}
+
+	/// <summary>Closes the open element <paramref name="name"/> and those opened after it. An end tag without one is dropped.</summary>
+	private static void EndTag(string name, List<OpenElement> open, ref int removing, StringBuilder output)
+	{
+		var at = open.FindLastIndex(e => e.Name == name);
+		if (at < 0)
+		{
+			// The tree builder reads </br> as <br>, and </p> without a p as <p></p>.
+			if (removing == 0 && (open.Count == 0 || open[^1].Namespace == ElementNamespace.Html))
+			{
+				_ = name switch
+				{
+					"br" => output.Append("<br>"),
+					"p" => output.Append("<p></p>"),
+					_ => output,
+				};
+			}
+
+			return;
+		}
+
+		for (var e = open.Count - 1; e >= at; e--)
+		{
+			Close(open[e], ref removing, output);
+			open.RemoveAt(e);
+		}
+	}
+
+	private static void Close(OpenElement element, ref int removing, StringBuilder output)
+	{
+		if (element.Action == ElementAction.Remove)
+		{
+			removing--;
+		}
+		else if (element.Action == ElementAction.Keep && removing == 0)
+		{
+			output.Append("</").Append(element.Name).Append('>');
+		}
+	}
+
+	/// <summary>Writes the attributes of a start tag as the serializer does: ` name="value"`, the first of each name.</summary>
+	private static void Attributes(ReadOnlySpan<char> tag, StringBuilder output)
+	{
+		List<string>? seen = null;
+		var value = new StringBuilder();
+		var i = 0;
+		while (i < tag.Length)
+		{
+			if (char.IsWhiteSpace(tag[i]) || tag[i] == '/')
+			{
+				i++;
+				continue;
+			}
+
+			var nameStart = i;
+			i++;
+			while (i < tag.Length && !char.IsWhiteSpace(tag[i]) && tag[i] is not ('/' or '='))
+			{
+				i++;
+			}
+
+			var name = tag[nameStart..i].ToString().ToLowerInvariant();
+			while (i < tag.Length && char.IsWhiteSpace(tag[i]))
+			{
+				i++;
+			}
+
+			value.Clear();
+			if (i < tag.Length && tag[i] == '=')
+			{
+				i++;
+				while (i < tag.Length && char.IsWhiteSpace(tag[i]))
+				{
+					i++;
+				}
+
+				var quote = i < tag.Length && tag[i] is '"' or '\'' ? tag[i] : '\0';
+				var start = quote != '\0' ? i + 1 : i;
+				var end = start;
+				while (end < tag.Length && (quote != '\0' ? tag[end] != quote : !char.IsWhiteSpace(tag[end])))
+				{
+					end++;
+				}
+
+				var raw = tag[start..end];
+				var at = 0;
+				while (at < raw.Length)
+				{
+					if (raw[at] == '&')
+					{
+						at += Entity(raw[at..], value);
+					}
+					else
+					{
+						value.Append(raw[at]);
+						at++;
+					}
+				}
+
+				i = quote != '\0' && end < tag.Length ? end + 1 : end;
+			}
+
+			seen ??= [];
+			if (seen.Contains(name))
+			{
+				continue;
+			}
+
+			seen.Add(name);
+			output.Append(' ').Append(name).Append("=\"");
+			foreach (var c in value.ToString())
+			{
+				_ = c switch
+				{
+					'&' => output.Append("&amp;"),
+					'"' => output.Append("&quot;"),
+					'<' => output.Append("&lt;"),
+					'>' => output.Append("&gt;"),
+					(char)0xA0 => output.Append("&nbsp;"),
+					_ => output.Append(c),
+				};
+			}
+
+			output.Append('"');
+		}
+	}
+
+	/// <summary>DOMPurify's default <c>ALLOWED_TAGS</c>: its HTML, SVG, SVG filter and MathML elements.</summary>
+	private static readonly FrozenSet<string> AllowedTags = FrozenSet.Create(StringComparer.Ordinal,
+	[
+		"a", "abbr", "acronym", "address", "area", "article", "aside", "audio", "b", "bdi", "bdo", "big", "blink",
+		"blockquote", "body", "br", "button", "canvas", "caption", "center", "cite", "code", "col", "colgroup", "content",
+		"data", "datalist", "dd", "decorator", "del", "details", "dfn", "dialog", "dir", "div", "dl", "dt", "element", "em",
+		"fieldset", "figcaption", "figure", "font", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header",
+		"hgroup", "hr", "html", "i", "img", "input", "ins", "kbd", "label", "legend", "li", "main", "map", "mark",
+		"marquee", "menu", "menuitem", "meter", "nav", "nobr", "ol", "optgroup", "option", "output", "p", "picture", "pre",
+		"progress", "q", "rp", "rt", "ruby", "s", "samp", "search", "section", "select", "shadow", "slot", "small",
+		"source", "spacer", "span", "strike", "strong", "style", "sub", "summary", "sup", "table", "tbody", "td",
+		"template", "textarea", "tfoot", "th", "thead", "time", "tr", "track", "tt", "u", "ul", "var", "video", "wbr",
+		.. SvgTags, .. SvgFilterTags, .. MathMlTags,
+	]);
+
+	// Only the static sets read these lists, once each.
+	private static string[] SvgTags =>
+	[
+		"svg", "a", "altglyph", "altglyphdef", "altglyphitem", "animatecolor", "animatemotion", "animatetransform",
+		"circle", "clippath", "defs", "desc", "ellipse", "filter", "font", "g", "glyph", "glyphref", "hkern", "image",
+		"line", "lineargradient", "marker", "mask", "metadata", "mpath", "path", "pattern", "polygon", "polyline",
+		"radialgradient", "rect", "stop", "style", "switch", "symbol", "text", "textpath", "title", "tref", "tspan", "view",
+		"vkern",
+	];
+
+	private static string[] SvgFilterTags =>
+	[
+		"feblend", "fecolormatrix", "fecomponenttransfer", "fecomposite", "feconvolvematrix", "fediffuselighting",
+		"fedisplacementmap", "fedistantlight", "fedropshadow", "feflood", "fefunca", "fefuncb", "fefuncg", "fefuncr",
+		"fegaussianblur", "feimage", "femerge", "femergenode", "femorphology", "feoffset", "fepointlight",
+		"fespecularlighting", "fespotlight", "fetile", "feturbulence",
+	];
+
+	private static string[] SvgDisallowedTags =>
+	[
+		"animate", "color-profile", "cursor", "discard", "font-face", "font-face-format", "font-face-name",
+		"font-face-src", "font-face-uri", "foreignobject", "hatch", "hatchpath", "mesh", "meshgradient", "meshpatch",
+		"meshrow", "missing-glyph", "script", "set", "solidcolor", "unknown", "use",
+	];
+
+	private static string[] MathMlTags =>
+	[
+		"math", "menclose", "merror", "mfenced", "mfrac", "mglyph", "mi", "mlabeledtr", "mmultiscripts", "mn", "mo",
+		"mover", "mpadded", "mphantom", "mroot", "mrow", "ms", "mspace", "msqrt", "mstyle", "msub", "msup", "msubsup",
+		"mtable", "mtd", "mtext", "mtr", "munder", "munderover", "mprescripts",
+	];
+
+	private static string[] MathMlDisallowedTags =>
+	[
+		"maction", "maligngroup", "malignmark", "mlongdiv", "mscarries", "mscarry", "msgroup", "mstack", "msline", "msrow",
+		"semantics", "annotation", "annotation-xml", "mprescripts", "none",
+	];
+
+	private static readonly FrozenSet<string> AllSvgTags = FrozenSet.Create(StringComparer.Ordinal, [.. SvgTags, .. SvgFilterTags, .. SvgDisallowedTags]);
+
+	private static readonly FrozenSet<string> AllMathMlTags = FrozenSet.Create(StringComparer.Ordinal, [.. MathMlTags, .. MathMlDisallowedTags]);
+
+	private static readonly FrozenSet<string> CommonSvgAndHtmlTags = FrozenSet.Create(StringComparer.Ordinal, ["title", "style", "font", "a", "script"]);
+
+	/// <summary>DOMPurify's default <c>FORBID_CONTENTS</c>: a disallowed element of these names goes with its content.</summary>
+	private static readonly FrozenSet<string> ForbidContents = FrozenSet.Create(StringComparer.Ordinal,
+	[
+		"annotation-xml", "audio", "colgroup", "desc", "foreignobject", "head", "iframe", "math", "mi", "mn", "mo", "ms",
+		"mtext", "noembed", "noframes", "noscript", "plaintext", "script", "selectedcontent", "style", "svg", "template",
+		"thead", "title", "video", "xmp",
+	]);
+
+	/// <summary>The HTML elements without content, which the tree builder does not leave open.</summary>
+	private static readonly FrozenSet<string> VoidTags = FrozenSet.Create(StringComparer.Ordinal,
+	[
+		"area", "base", "basefont", "bgsound", "br", "col", "embed", "frame", "hr", "img", "input", "keygen", "link", "meta",
+		"param", "source", "track", "wbr",
+	]);
+
+	/// <summary>The start tags the tree builder ignores in a body.</summary>
+	private static readonly FrozenSet<string> IgnoredInBody = FrozenSet.Create(StringComparer.Ordinal,
+	[
+		"body", "caption", "col", "colgroup", "frame", "head", "html", "tbody", "td", "tfoot", "th", "thead", "tr",
+	]);
 
 	/// <summary><c>encodeEntities</c> and <c>decodeEntities</c>: <c>#name;</c> becomes <c>&amp;name;</c> and <c>#123;</c> becomes <c>&amp;#123;</c>.</summary>
 	private static void WithHtmlEntities(ReadOnlySpan<char> text, StringBuilder output)
@@ -651,7 +974,8 @@ internal static class FlowchartLabels
 			return new(TagKind.Ignored, end < 0 ? -1 : at + end, 0, 0);
 		}
 
-		if (!char.IsAsciiLetter(next) && next != '/')
+		// The tokenizer emits a < that starts no tag, and a </ at the end, as text.
+		if ((!char.IsAsciiLetter(next) && next != '/') || (next == '/' && at + 2 == html.Length))
 		{
 			return default;
 		}
@@ -752,6 +1076,13 @@ internal static class FlowchartLabels
 					return semicolon + 1;
 				}
 			}
+		}
+
+		var legacy = LegacyCharacterReferences.Match(text[1..], out var legacyValue);
+		if (legacy > 0)
+		{
+			output.Append(legacyValue);
+			return legacy + 1;
 		}
 
 		output.Append('&');
