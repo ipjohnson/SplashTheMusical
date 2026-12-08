@@ -174,7 +174,7 @@ state/fuzz-2da412f910397035	n/a
 state/fuzz-31f500c33d0ec807	pass
 state/fuzz-3561f81d5ead6553	pass
 state/fuzz-38057d84ad5666ec	fail
-state/fuzz-39425ec09eabea56	fail
+state/fuzz-39425ec09eabea56	pass
 state/fuzz-3b7056c66d8d4912	n/a
 state/fuzz-3c9bcee95c9ca014	n/a
 state/fuzz-3ffcae73fa3c274c	pass

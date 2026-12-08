@@ -14,16 +14,8 @@ namespace SplashTheMusical.Conformance;
 /// </remarks>
 public class RoundTripTests
 {
-	/// <summary>
-	/// The cases whose written text does not round trip, with the issue of the cause. The parser reads a ZenUML
-	/// statement that starts with <c>%</c> or <c>;</c> on the header's line as a message, and the writer writes it as a
-	/// name, which reads back as a participant.
-	/// </summary>
-	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal)
-	{
-		["zenuml/fuzz-61d15d8b779a83bb"] = "#368",
-		["zenuml/fuzz-975fb7d26af731a8"] = "#368",
-	};
+	/// <summary>The cases whose written text does not round trip, with the issue of the cause.</summary>
+	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal);
 
 	[Test]
 	public void EveryAcceptedCaseOfEveryModuleRoundTrips()

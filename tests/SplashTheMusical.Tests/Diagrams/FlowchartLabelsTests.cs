@@ -72,4 +72,83 @@ public class FlowchartLabelsTests
 	[Arguments("one\ntwo", "onetwo")]
 	public void SvgMarkdownLabelMakesStrongAndEmphasisTheirOwnWords(string label, string expected) =>
 		FlowchartLabels.Text(label, FlowchartLabelType.Markdown, htmlLabels: false).Should().Be(expected);
+
+	/// <summary>The expected text is what DOMPurify 3.4.18 in Chromium writes for mermaid.js's <c>sanitizeText</c>.</summary>
+	[Test]
+	[Arguments("<img\n>", "<img>")]
+	[Arguments("</", "&lt;/")]
+	[Arguments("<br-.->", "")]
+	[Arguments("<Line>Line", "")]
+	[Arguments("<br/\t>", "<br>")]
+	[Arguments("<br-->>", "&gt;")]
+	[Arguments("a<line>b</line>c", "ac")]
+	[Arguments("a<line>b", "a")]
+	[Arguments("<b>x", "<b>x</b>")]
+	[Arguments("<b/>x", "<b>x</b>")]
+	[Arguments("<IMG SRC=a\nALT='b c'>", "<img src=\"a\" alt=\"b c\">")]
+	[Arguments("<img src=\"a<b\">", "<img src=\"a&lt;b\">")]
+	[Arguments("<use>x</use>", "x")]
+	[Arguments("<desc>x</desc>y", "y")]
+	[Arguments("<my-tag>x</my-tag>", "x")]
+	[Arguments("<foo>x</foo>", "x")]
+	[Arguments("<image src=a>", "<img src=\"a\">")]
+	[Arguments("</foo>x", "x")]
+	[Arguments("</b>x", "x")]
+	[Arguments("<svg><line>x</line></svg>", "<svg><line>x</line></svg>")]
+	[Arguments("<math><mi>x</mi></math>", "<math><mi>x</mi></math>")]
+	[Arguments("<p>x", "<p>x</p>")]
+	[Arguments("a</>b", "ab")]
+	[Arguments("<noembed>x</noembed>y", "y")]
+	[Arguments("<font>x</font>", "<font>x</font>")]
+	[Arguments("<a href=x>y</a>", "<a href=\"x\">y</a>")]
+	[Arguments("<mi>x</mi>y", "y")]
+	[Arguments("x<feBlend>y</feBlend>z", "xz")]
+	[Arguments("a &amp; <b>c</b>", "a &amp; <b>c</b>")]
+	[Arguments("<b>x</b >", "<b>x</b>")]
+	[Arguments("<rect/>x", "")]
+	[Arguments("a<script>x</script>b", "ab")]
+	public void SanitizedIsWhatDomPurifyWrites(string text, string expected) =>
+		FlowchartLabels.Sanitized(text).Should().Be(expected);
+
+	[Test]
+	[Arguments("  <foo> x ", "x")]
+	[Arguments(" kept ", " kept ")]
+	public void SubgraphTitleIsTrimmedAfterSanitizing(string title, string expected) =>
+		FlowchartLabels.SubgraphTitle(title).Should().Be(expected);
+
+	[Test]
+	public void ImageTagWithANewlineIsAnImageWithoutText()
+	{
+		var node = Single(Data("flowchart\nB[<img\n>]").Nodes);
+
+		node.Label.Should().Be("<img>");
+		FlowchartLabels.Text(node.Label, node.LabelType).Should().Be("");
+		FlowchartLabels.Images(node.Label).Should().Be((0, 1));
+	}
+
+	[Test]
+	[Arguments("graph\na[\"</\"]")]
+	[Arguments("flowchart\nC([</])")]
+	public void EndTagOpenAtTheEndIsText(string source)
+	{
+		var node = Single(Data(source).Nodes);
+
+		FlowchartLabels.Text(node.Label, node.LabelType).Should().Be("</");
+		FlowchartLabels.Text(node.Label, node.LabelType, htmlLabels: false).Should().Be("</");
+	}
+
+	[Test]
+	[Arguments("graph\nA1[Line]-->|<br-.->|B1(Line)", false, "")]
+	[Arguments("graph\nE1[Line]-->|<br/\t>|F1", false, "")]
+	[Arguments("graph\nA2[Line]-->|<br-->>|B2(Line)", false, ">")]
+	[Arguments("graph\nA2[Multi]-->|<Line>Line|B2", true, "")]
+	public void EdgeLabelIsTheSanitizedText(string source, bool htmlLabels, string expected)
+	{
+		var edge = Single(Data(source).Edges);
+
+		FlowchartLabels.Text(edge.Label, edge.LabelType, htmlLabels).Should().Be(expected);
+	}
+
+	private static (List<FlowNode> Nodes, List<FlowEdge> Edges) Data(string source) =>
+		FlowchartData.Get((FlowchartDocument)Mermaid.Default.Parse(source), 8, null);
 }

@@ -562,8 +562,8 @@ jobs:
             .artifacts/corpus/raster
           key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
 
-      # .github/workflows/site.yml adds these rasters and scores to the site's comparison data as a snapshot of this
-      # commit, also when a later step of this job fails.
+      # .github/workflows/site.yml, which the site job starts when this job ends, adds these rasters and scores to the
+      # site's comparison data as a snapshot of this commit, also when a later step of this job fails.
       - name: Upload the comparison artifact
         if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name == 'push' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -665,7 +665,7 @@ jobs:
 
   # main owns corpus/l4. When the l4 job of a run on main rewrote it, this job commits the rewritten files on the branch
   # records/l4 and opens one pull request, or updates the open one. When corpus/l4 is current, it closes the open one.
-  # It runs no code of the commit, only git and gh, so it is the only job of this workflow that may write.
+  # It runs no code of the commit, only git and gh, so the l4 job, which runs the commit's code, needs no write access.
   #
   # A pull request or push of GITHUB_TOKEN starts no workflow. With the secret RECORDS_PR_TOKEN, a fine-grained token
   # with contents and pull requests write access, the job pushes and opens the pull request with it, and CI runs as on
@@ -747,6 +747,27 @@ jobs:
           if [ "$DISPATCH_CI" = true ]; then
             gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
           fi
+
+  # Starts .github/workflows/site.yml once the l4 job ends, so the site gets this commit's comparison artifact without
+  # waiting for the macOS build and the own-budget job. A run whose gate failed has no artifact, and the site is then
+  # deployed with the data it has.
+  site:
+    name: start the site deploy
+    needs: l4
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Start the site workflow
+        env:
+          COMMIT_DATE: ${{ github.event.head_commit.timestamp }}
+        run: |
+          gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f ci-run="$GITHUB_RUN_ID" -f commit="$GITHUB_SHA" -f commit-date="$COMMIT_DATE"
 
   # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js must read
   # STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample of random
