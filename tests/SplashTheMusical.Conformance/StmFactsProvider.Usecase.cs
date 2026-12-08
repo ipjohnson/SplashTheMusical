@@ -13,7 +13,7 @@ public sealed partial class StmFactsProvider
 		if (document is UsecaseDocument usecase)
 		{
 			UsecaseFacts.Add(facts, usecase, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = Context(config);
 			canvas = UsecaseFacts.Boxes(boxes, usecase, UsecaseLayoutStep.Run(usecase, context, _elk));
 		}
 	}

@@ -76,6 +76,20 @@ public class SwimlaneDrawingTests
 	}
 
 	[Test]
+	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nend", "lane1")]
+	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\nsubgraph inner\na\nend\nend\nsubgraph lane2[B]\na\nend", "inner,lane1")]
+	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nb\nend", "lane1,lane2")]
+	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nend\na --> lane2", "lane1,lane2")]
+	[Arguments("swimlane-beta LR\nsubgraph lane2[B]\nend\nsubgraph lane1[A]\na\nend", "lane1,lane2")]
+	public void ALaneLeftEmptyByANodeAnotherLaneKeepsIsNotDrawn(string source, string clusters)
+	{
+		var layout = Layout(source);
+
+		string.Join(",", layout.Root.Clusters.Select(c => c.Id).Order(StringComparer.Ordinal)).Should().Be(clusters);
+		layout.Root.Nodes.Select(n => n.Id).Should().Contain("a");
+	}
+
+	[Test]
 	public void TheDefaultLaneHasNoBox()
 	{
 		var boxes = Layout(TopToBottom).Boxes();

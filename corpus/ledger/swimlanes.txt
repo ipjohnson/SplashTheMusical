@@ -2,12 +2,8 @@
 bug #61
 # The handDrawn look: mermaid.js draws the nodes' and edges' outlines with rough.js, which moves their boxes.
 e2e-swimlanes-nightly-check-handdrawn-4-car-fun-sales-tb	L3
-e2e-swimlanes-nightly-check-handdrawn-9-edge-labels	L3
 e2e-swimlanes-nightly-check-handdrawn-intake-review-complete	L3
 e2e-swimlanes-pr-check-16-intake-cycle-lr	L3
-e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-color-theme	L3
-e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-dark-color-theme	L3
-e2e-swimlanes-pr-check-synthetic-default-lane-handdrawn	L3
 bug #628
 # STM measures edge labels 4 px wider and 1 px shorter than mermaid.js, and wraps some at other widths, which moves
 # lanes and layers.
@@ -37,17 +33,3 @@ bug #629
 e2e-swimlanes-pr-check-mermaid-work	L1
 e2e-swimlanes-pr-check-mermaid-work	L3
 parser-swimlanesdiagram-005	L3
-bug #630
-# mermaid.js draws no lane that a node listed in another lane leaves empty.
-e2e-swimlanes-pr-check-shared-node-in-two-lanes	L1
-e2e-swimlanes-pr-check-shared-node-in-two-lanes	L2
-e2e-swimlanes-pr-check-shared-node-in-two-lanes	L3
-e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L1
-e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L2
-e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L3
-parser-swimlanesdiagram-003	L1
-parser-swimlanesdiagram-003	L2
-parser-swimlanesdiagram-003	L3
-parser-swimlanesdiagram-004	L1
-parser-swimlanesdiagram-004	L2
-parser-swimlanesdiagram-004	L3

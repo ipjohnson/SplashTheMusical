@@ -56,9 +56,20 @@ Each run writes these files to the facts folder:
 ## Fuzzing
 
 ```bash
+mise run fuzz-crash [sources] [seed]  # STM alone, output in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # tools/fuzz/differential.sh, output in .artifacts/fuzz/differential
 mise run fuzz-add [finds]             # node tools/oracle/add.mjs <find.mmd or folder>
 ```
+
+The crash fuzzer needs no oracle. It feeds sources mutated from the corpus to STM's parser and renderer under
+`ResourceLimits.Default`, and keeps one find per signature: the exception type and the method of the first stack frame
+in STM's code, or `deadline` for a source that misses the render deadline on two renders. A find keeps the shortest
+source with its signature and the number of sources that hit it, and a type stops at 50 signatures.
+`STM_FUZZ_TYPES=usecase mise run fuzz-crash 4568 123` runs one type up to source 4567 of seed 123.
+`.github/workflows/fuzz-crash.yml` runs it each night in 8 Linux shards of 1,000,000 sources per type, each with a
+seed of its own. No pull request or push runs it. Its last job lists each signature that the open issue
+`Crash fuzz finds` does not list yet in a comment there, with the seed, index and source that reproduce it, and fails
+the run when it posts one. The workflow's header comment describes its jobs.
 
 The differential fuzzer in `tests/SplashTheMusical.Conformance/Fuzzing` asks `serve.mjs` for the facts of each source
 it makes. `serve.mjs` loads mermaid.js once, as `facts.mjs` does, and answers one source per line on stdin with the
@@ -70,10 +81,15 @@ A run writes `report.md`, each minimized find as `finds/<type>/<name>.mmd` and t
 dagre and ELK files, and skips one whose text is already a case of its type. Fix the difference or
 list it in the type's ledger, then run `mise run raster`.
 
-`.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds adds
-them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and rewrites
-`corpus/l4`, and opens one pull request with them through
-`tools/fuzz/pull-request.sh`. A run without finds says so in its summary. The workflow's header comment describes its
+A type keeps at most `STM_FUZZ_MAX_FINDS` finds, 5 when it is not set, and one per `Disagreement.Signature`: the level,
+the first kind of fact and, for a fact difference, the first differing field or key, such as `L1 edge field 6`.
+
+`.github/workflows/fuzz-differential.yml` runs the fuzzer nightly on macOS in 5 parallel shards of the types, which
+`tools/fuzz/shards.sh` splits from the corpus folders. Each shard runs 1500 seconds per type with a seed of its own and
+keeps 25 finds per type. The corpus job merges the shards' finds and reports with `tools/fuzz/merge.sh`. A run with
+finds adds them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and
+rewrites `corpus/l4`, and opens one pull request with them through `tools/fuzz/pull-request.sh`, or adds them to the
+open one. A run without finds says so in its summary. The workflow's header comment describes its
 jobs and the token it needs, and [corpus/ledger/README.md](../../corpus/ledger/README.md#differential-fuzz-finds) the
 triage of the entries.
 

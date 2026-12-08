@@ -4,6 +4,9 @@ namespace SplashTheMusical.Rendering.Shapes;
 // waveEdgedRectangle,multiWaveEdgedRectangle,linedWaveEdgedRect,taggedWaveEdgedRectangle,waveRectangle}.ts
 internal static partial class ShapeDrawings
 {
+	/// <summary><c>userNodeOverrides(node, { fill: 'none' })</c>, the options of a cylinder's inner line.</summary>
+	private static readonly ShapeRough UnfilledLine = new() { Fill = "none" };
+
 	public static ShapeGeometry Cylinder(ShapeNode node)
 	{
 		var nodePadding = node.Padding ?? 0;
@@ -38,7 +41,7 @@ internal static partial class ShapeDrawings
 			var outer = string.Join(' ', $"M{N(0)},{N(ry)}", $"M{N(w)},{N(ry)}", $"a{N(rx)},{N(ry)} 0,0,0 {N(-w)},0", $"l0,{N(h)}", $"a{N(rx)},{N(ry)} 0,0,0 {N(w)},0", $"l0,{N(-h)}");
 			var inner = string.Join(' ', $"M{N(-w / 2)},{N(-h / 2)}", $"a{N(rx)},{N(ry)} 0,0,0 {N(w)},0");
 			cylinder = RoughPath(outer, LabelContainer, translate) with { Attributes = offset };
-			elements = [cylinder, RoughPath(inner)];
+			elements = [cylinder, RoughPath(inner) with { RoughCall = UnfilledLine }];
 		}
 		else
 		{
@@ -130,7 +133,7 @@ internal static partial class ShapeDrawings
 			var outer = string.Join(' ', $"M{N(0)},{N(0)}", $"M{N(w)},{N(0)}", $"a{N(rx)},{N(ry)} 0,0,0 {N(0)},{N(-h)}", $"l{N(-w)},0", $"a{N(rx)},{N(ry)} 0,0,0 {N(0)},{N(h)}", $"l{N(w)},0");
 			var inner = string.Join(' ', $"M{N(w / 2)},{N(-h / 2)}", $"a{N(rx)},{N(ry)} 0,0,0 0,{N(h)}");
 			cylinder = RoughPath(outer, LabelContainer, translate) with { Attributes = offset };
-			elements = [cylinder, RoughPath(inner)];
+			elements = [cylinder, RoughPath(inner) with { RoughCall = UnfilledLine }];
 		}
 		else
 		{

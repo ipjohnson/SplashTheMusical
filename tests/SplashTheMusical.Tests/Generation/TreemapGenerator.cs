@@ -9,15 +9,16 @@ namespace SplashTheMusical.Tests.Generation;
 /// one kind, line breaks and entity codes, which <c>STRING2</c> holds as they are, and no HTML tag but
 /// <c>&lt;br&gt;</c>, because mermaid.js rewrites a tag's attributes before it parses. A name has no escapes, so one
 /// with both quotes loses its single quotes, and one with <c>%%</c> loses every <c>%</c>, because
-/// <c>removeDirectives</c> takes <c>%%{</c> and the text after it out. Values are whole, decimal, zero, and large and
-/// small enough that JavaScript writes them with an exponent.
+/// <c>removeDirectives</c> takes <c>%%{</c> and the text after it out, and <c>cleanupComments</c> takes out a line that
+/// starts with <c>%%</c>. The <c>%</c> go last, because taking out a quote can join two of them. Values are whole,
+/// decimal, zero, and large and small enough that JavaScript writes them with an exponent.
 /// </summary>
 public static class TreemapGenerator
 {
 	private static readonly Gen<string> Line = GenText.Line.Select(GenText.Folded);
 
 	private static readonly Gen<string> Name = Gen.Frequency(
-		(8, GenText.Label.Select(GenText.WithoutTags).Select(WithoutDirectives).Select(OneQuoteKind)),
+		(8, GenText.Label.Select(NameFrom)),
 		(1, Gen.Const("")),
 		(1, Gen.OneOf(Gen.Const("Products"), Gen.Const("Phones"))));
 
@@ -62,6 +63,9 @@ public static class TreemapGenerator
 			: Gen.Frequency(
 				(2, Leaf),
 				(1, Gen.Select(Name, ClassName, Node(depth - 1).List[0, 4], (name, className, children) => new TreemapNode(name) { ClassName = className, Children = children })));
+
+	/// <summary>The name the generator makes of <paramref name="label"/>.</summary>
+	public static string NameFrom(string label) => WithoutDirectives(OneQuoteKind(GenText.WithoutTags(label)));
 
 	private static string WithoutDirectives(string name) =>
 		name.Contains("%%", StringComparison.Ordinal) ? GenText.Without(name, "%") : name;

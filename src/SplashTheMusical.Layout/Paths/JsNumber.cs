@@ -119,8 +119,20 @@ internal static class JsNumber
 		Math.Abs(value).TryFormat(buffer, out var length, "R", CultureInfo.InvariantCulture);
 		ReadOnlySpan<char> text = buffer[..length];
 		var exponentAt = text.IndexOf('E');
-		var exponent = exponentAt < 0 ? 0 : int.Parse(text[(exponentAt + 1)..], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
-		var mantissa = exponentAt < 0 ? text : text[..exponentAt];
+		if (exponentAt < 0)
+		{
+			// "R" writes no exponent only on a value JavaScript also writes without one, and then in the same digits.
+			var sign = 0;
+			if (value < 0)
+			{
+				destination[sign++] = '-';
+			}
+
+			return sign + Copy(text, destination[sign..]);
+		}
+
+		var exponent = int.Parse(text[(exponentAt + 1)..], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+		var mantissa = text[..exponentAt];
 		var dot = mantissa.IndexOf('.');
 		Span<char> digitBuffer = stackalloc char[MaxLength];
 		var count = 0;

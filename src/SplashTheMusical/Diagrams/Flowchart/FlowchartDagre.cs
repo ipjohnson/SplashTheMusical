@@ -6,6 +6,7 @@ using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
 using DagreGraph = SplashTheMusical.Layout.Dagre.Graph<SplashTheMusical.Diagrams.Flowchart.FlowNode, SplashTheMusical.Diagrams.Flowchart.FlowEdge>;
 
@@ -833,7 +834,7 @@ internal sealed class FlowchartDagre
 		{
 			Id = node.Id,
 			DomId = node.DomId,
-			Classes = node.IsGroup ? "node cluster" : ("node " + node.Classes).TrimEnd(),
+			Classes = node.IsGroup ? "node cluster" : ((RoughNodeClass(node) ? "rough-node " : "node ") + node.Classes).TrimEnd(),
 			X = node.X,
 			Y = node.Y,
 			Geometry = node.Geometry,
@@ -850,6 +851,14 @@ internal sealed class FlowchartDagre
 			IsDummy = node.IsDummy,
 		};
 	}
+
+	/// <summary>
+	/// Whether the node's group has <c>getNodeClasses</c>' <c>rough-node</c> class, as a node of a shape that takes its
+	/// classes from it has in the <c>handDrawn</c> look.
+	/// </summary>
+	private bool RoughNodeClass(FlowNode node) =>
+		_measure.HandDrawn is not null
+		&& node.Shape is not ("stateStart" or "stateEnd" or "rectWithTitle" or "labelRect" or "icon" or "iconCircle" or "iconRounded" or "iconSquare" or "imageSquare");
 
 	/// <summary>
 	/// <c>insertEdge</c> with <c>skipIntersect</c>, as the ELK renderer paints: the edge's points are drawn as they are,
@@ -874,15 +883,86 @@ internal sealed class FlowchartDagre
 	}
 
 	/// <summary><c>insertCluster</c>'s <c>rect</c>: a frame at least as wide as its title and the padding, with the title at its top.</summary>
-	internal FlowchartClusterDrawing InsertCluster(FlowNode node) => node.Shape switch
+	internal FlowchartClusterDrawing InsertCluster(FlowNode node) => Roughen(
+		node.Shape switch
+		{
+			"roundedWithTitle" => RoundedWithTitle(node),
+			"divider" => UntitledCluster(node, "divider"),
+			"noteGroup" => UntitledCluster(node, "noteGroup"),
+			"flowGroup" => FlowGroup(node),
+			"usecaseSystemBoundary" => UsecaseBoundary(node),
+			_ => RectCluster(node),
+		},
+		node);
+
+	/// <summary>
+	/// The cluster with its frames drawn through roughjs, as <c>insertCluster</c>'s shapes draw them in the
+	/// <c>handDrawn</c> look, or the cluster as it is in any other look. A cluster is painted after every node is
+	/// measured and before any edge, so its draws of <c>Math.random</c> come in that order.
+	/// </summary>
+	internal FlowchartClusterDrawing Roughen(FlowchartClusterDrawing cluster, FlowNode node)
 	{
-		"roundedWithTitle" => RoundedWithTitle(node),
-		"divider" => UntitledCluster(node, "divider"),
-		"noteGroup" => UntitledCluster(node, "noteGroup"),
-		"flowGroup" => FlowGroup(node),
-		"usecaseSystemBoundary" => UsecaseBoundary(node),
-		_ => RectCluster(node),
-	};
+		if (_measure.HandDrawn is not { } hand)
+		{
+			return cluster;
+		}
+
+		ShapeElement Frame(string? cls, RoughDrawable drawable) => new() { Kind = ShapeElementKind.Path, Rough = true, Class = cls, Drawable = drawable };
+		RoughOptions Over(ShapeRough rough) => hand.Options(rough, node.CssCompiledStyles, node.CssStyles);
+		string Fill(string? color) => color ?? ShapeRough.NoFill;
+		var (x, y, width, height) = (cluster.X, cluster.Y, cluster.Width, cluster.Height);
+		switch (cluster.Shape)
+		{
+			case "rect":
+				var rect = Over(new ShapeRough { Roughness = 0.7, Fill = Fill(hand.Theme("clusterBkg")), Stroke = hand.Theme("clusterBorder"), FillWeight = 3 });
+				cluster.Rough = [Frame(null, RoughGenerator.Path(ShapePaths.RoundedRect(x, y, width, height, 0), rect))];
+				break;
+			case "roundedWithTitle" when cluster.Inner is { } inner:
+				var nodeBorder = hand.Theme("nodeBorder");
+				var outer = hand.Defaults() with { Roughness = 0.7, Fill = hand.Theme("compositeTitleBackground"), FillStyle = "solid", Stroke = nodeBorder ?? "#000" };
+				var alt = node.Classes.Contains("statediagram-cluster-alt", StringComparison.Ordinal);
+				var body = hand.Defaults() with
+				{
+					Fill = hand.Theme(alt ? "altBackground" : "compositeBackground"),
+					FillStyle = alt ? "hachure" : "solid",
+					Stroke = nodeBorder ?? "#000",
+				};
+				var outerDrawn = RoughGenerator.Path(ShapePaths.RoundedRect(x, y, width, height, 10), outer);
+				cluster.Rough = [Frame("outer", outerDrawn), Frame("inner", RoughGenerator.Rectangle(x, inner.Y, width, inner.Height, body))];
+				break;
+			case "divider":
+				var divider = hand.Defaults() with
+				{
+					Fill = hand.Theme("altBackground") ?? "#efefef",
+					FillStyle = "solid",
+					Roughness = 0.5,
+					StrokeLineDash = [5],
+					Stroke = hand.Theme("nodeBorder") ?? "#000",
+				};
+				cluster.Rough = [Frame("divider", RoughGenerator.Rectangle(x, y, width, height, divider))];
+				break;
+			case "flowGroup":
+				var flow = Over(new ShapeRough
+				{
+					Roughness = 0.7,
+					Fill = "none",
+					Stroke = hand.Theme("flowContainerStroke") ?? hand.Theme("secondaryBorderColor"),
+					StrokeWidth = 0.75,
+					FillWeight = 0,
+				});
+				cluster.Rough = [Frame(null, RoughGenerator.Path(ShapePaths.RoundedRect(x, y, width, height, 10), flow))];
+				break;
+			case "swimlane" when cluster.LaneTitle is { } title && cluster.LaneBody is { } lane:
+				var border = hand.Theme("clusterBorder");
+				var titleOptions = Over(new ShapeRough { Roughness = 0.7, Fill = Fill(hand.Theme("clusterBkg")), Stroke = border, FillWeight = cluster.LabelTurned ? null : 3 });
+				var titleDrawn = RoughGenerator.Rectangle(title.X, title.Y, title.Width, title.Height, titleOptions);
+				var bodyDrawn = RoughGenerator.Rectangle(lane.X, lane.Y, lane.Width, lane.Height, Over(new ShapeRough { Roughness = 0.7, Fill = "none", Stroke = border }));
+				cluster.Rough = [Frame("swimlane-body", bodyDrawn), Frame("swimlane-title", titleDrawn)];
+				break;
+		}
+
+		return cluster;
+	}
 
 	/// <summary>
 	/// <c>insertCluster</c>'s <c>flowGroup</c>, an agentflow <c>flow</c>, through <c>createContainerGroup</c>: a frame with
@@ -1284,11 +1364,14 @@ internal sealed class FlowchartDagre
 			data = _path.ToString();
 			_path.Clear();
 		}
-		var classes = " " + StrokeClasses(edge) + (edge.Classes.Length > 0 ? " " + edge.Classes : "") + (edge.AnimationClass is { } animation ? " " + animation : "");
+		// The handDrawn branch of insertEdge draws the path through roughjs and keeps the drawable's one path.
+		var hand = look == "handDrawn" ? _measure.HandDrawn : null;
+		var drawn = hand is not null && data.Length > 0 ? RoughSvg.OpsToPath(RoughGenerator.Path(data, hand.Defaults() with { Roughness = 0.3 }).Sets[0]) : data;
+		var classes = " " + StrokeClasses(edge) + (hand is not null ? " transition" : "") + (edge.Classes.Length > 0 ? " " + edge.Classes : "") + (edge.AnimationClass is { } animation ? " " + animation : "");
 		var useMargin = !edge.Animated && look == "neo";
 		var markerStart = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeStart, MarkerEnd.Start, useMargin);
 		var markerEnd = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeEnd, MarkerEnd.End, useMargin);
-		var pathStyle = FlowchartStyles.EdgeStyle(edge.CssCompiledStyles, edge.Styles);
+		var pathStyle = hand is not null ? string.Concat(edge.Styles.Select(s => ";" + s)) : FlowchartStyles.EdgeStyle(edge.CssCompiledStyles, edge.Styles);
 
 		// The handDrawn branch of insertEdge takes the whole first "stroke:" style as the colour.
 		var strokeColor = look == "handDrawn"
@@ -1320,8 +1403,8 @@ internal sealed class FlowchartDagre
 			Index = edge.Index,
 			Start = edge.Start,
 			End = edge.End,
-			PathData = data,
-			PathBounds = data.Length > 0 ? PathBounds.Measure(data) : ShapeBounds.None,
+			PathData = drawn,
+			PathBounds = drawn.Length > 0 ? PathBounds.Measure(drawn) : ShapeBounds.None,
 			Classes = classes,
 			MarkerStart = markerStart,
 			MarkerEnd = markerEnd,

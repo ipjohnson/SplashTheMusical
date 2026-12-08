@@ -38,8 +38,10 @@ internal static class DotFiller
 			var offset = length - count * gap;
 			var x = (line.Start.X + line.End.X) / 2 - gap / 4;
 			var minY = Math.Min(line.Start.Y, line.End.Y);
+			o.Budget.Add(count);
 			for (var i = 0; i < count; i++)
 			{
+				o.Check.Tick();
 				var y = minY + offset + i * gap;
 				var cx = x - ro + o.MathRandom() * 2 * ro;
 				var cy = y - ro + o.MathRandom() * 2 * ro;

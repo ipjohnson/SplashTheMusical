@@ -54,6 +54,12 @@ public sealed class FlowchartDocument : MermaidDocument
 	/// </summary>
 	public List<FlowchartSubgraph> Subgraphs { get; init; } = [];
 
+	/// <summary>
+	/// The members a subgraph lists that an earlier subgraph, not nested in it, already holds, in the order
+	/// <c>recordDroppedMembers</c> notes them. The <c>swimlane</c> layout removes a lane they leave with no node.
+	/// </summary>
+	public List<FlowchartDroppedMember> DroppedSubgraphMembers { get; init; } = [];
+
 	/// <summary>The <c>classDef</c> classes, in the order the source first defines them.</summary>
 	public List<FlowchartClass> Classes { get; init; } = [];
 
@@ -289,6 +295,12 @@ public sealed class FlowchartSubgraph
 	/// <summary>The <c>@{ }</c> block of a <c>id@{ }</c> statement after the subgraph, such as <c>view: collapsed</c>.</summary>
 	public MermaidValue? Metadata { get; set; }
 }
+
+/// <summary>A member that <paramref name="DroppedFrom"/> lists and <paramref name="KeptBy"/>, an earlier subgraph, holds.</summary>
+/// <param name="Node">The id of the member.</param>
+/// <param name="KeptBy">The id of the subgraph that holds the member.</param>
+/// <param name="DroppedFrom">The id of the subgraph that lists the member and does not hold it.</param>
+public sealed record FlowchartDroppedMember(string Node, string KeptBy, string DroppedFrom);
 
 /// <summary>A <c>classDef</c> class.</summary>
 public sealed class FlowchartClass
