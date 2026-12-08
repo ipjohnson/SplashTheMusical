@@ -1,0 +1,99 @@
+# Performance
+
+A `Mermaid` keeps two things between calls: the styles it resolved, in its `IMermaidStyleCache`, and the buffers its
+renders reuse, in its `MermaidBufferPool`. Both are safe on any number of threads. So keep one `Mermaid` for the life
+of the app, as `Mermaid.Default` and the singleton `AddSplashTheMusical` registers are, and do not make one per call.
+
+## The style cache
+
+A render resolves the config and the theme of its diagram type, which costs more than drawing a small diagram. Each
+`Mermaid` keeps the result in an `IMermaidStyleCache`, so only the first render of a type and config pays for it. The
+default `MermaidStyleCache` keeps one entry per diagram type for the instance's own config. It also keeps the 64 most
+recently used entries of diagrams that set config in front matter or a directive, and of calls that pass a
+`SiteConfig`.
+
+```csharp
+using SplashTheMusical;
+
+// One cache for several instances, or one that keeps nothing.
+var shared = new MermaidStyleCache(capacity: 256);
+var light = new Mermaid(styleCache: shared);
+var dark = new Mermaid(new MermaidOptions { Look = "calm-dark" }, styleCache: shared);
+var uncached = new Mermaid(styleCache: MermaidStyleCache.None);
+```
+
+`MermaidStyleCache.Clear` empties a cache, and `Count` gives how many entries it holds. A host with dependency
+injection registers its own `IMermaidStyleCache` before or after `AddSplashTheMusical`, and the `Mermaid` it registers
+takes it:
+
+```csharp
+services.AddSingleton<IMermaidStyleCache>(new MermaidStyleCache(capacity: 16));
+services.AddSplashTheMusical();
+```
+
+A host can also implement `IMermaidStyleCache` itself. Its one method, `GetOrAdd`, serves many threads at once, and
+returns for a key styles that `create` made for an equal key. It may call `create` more than once for a key, because
+`create` is a pure function of the key.
+
+## Resolve the styles once
+
+`ResolveStyles` resolves a document's styles through the cache. A later render that passes them in
+`RenderOptions.Styles` uses them without asking the cache:
+
+```csharp
+var document = light.Parse(source);
+MermaidStyles styles = light.ResolveStyles(document);
+string svg = light.RenderSvg(document, new RenderOptions { Styles = styles });
+```
+
+A render uses passed-in styles when their `Key` equals the document's: the same diagram type, site config, themes and
+config of the document's own. Otherwise it ignores them and asks the cache, so styles of another document never draw
+the wrong diagram.
+
+## The buffer pool
+
+A render takes a set of buffers from its `Mermaid`'s `MermaidBufferPool`: the output buffer, the SVG writer's stacks
+and the layout's graphs. It gives the set back when it ends, so a render that follows another allocates little more
+than the string it returns. A render that throws drops its set, because it may have stopped half way.
+
+The pool keeps at most `MaxRetained` sets, `Environment.ProcessorCount` by default. A set that holds more than
+`MaxRetainedBytes` when it comes back, 1 MiB by default, is cut back to the size of a new one first, so one large
+diagram does not leave the pool holding a large buffer. `MermaidBufferPool.None` keeps nothing:
+
+```csharp
+// A pool for a server that renders up to 32 diagrams at once, each set kept under 4 MiB.
+var pooled = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 32, maxRetainedBytes: 4 << 20));
+
+// Every render makes its buffers and leaves them to the garbage collector.
+var unpooled = new Mermaid(bufferPool: MermaidBufferPool.None);
+```
+
+With dependency injection, register a `MermaidBufferPool` before or after `AddSplashTheMusical` to replace the default.
+
+## Render to a buffer
+
+`RenderSvg(document, IBufferWriter<byte>)` writes the SVG as UTF-8 and returns no string. A host that writes the SVG to
+a stream or a response saves the string, which takes two bytes per character, and the time to encode it:
+
+```csharp
+using System.Buffers;
+
+var buffer = new ArrayBufferWriter<byte>();
+Mermaid.Default.RenderSvg(Mermaid.Default.Parse(source), buffer);
+output.Write(buffer.WrittenSpan);
+```
+
+## Native AOT
+
+A host that publishes with native AOT renders about 9% faster with
+`<OptimizationPreference>Speed</OptimizationPreference>` in its project, for about 4% more binary. The `stm` command is
+published that way.
+
+## How it is measured
+
+CI's budget job compares STM's parse and render benchmarks with [Mermaider](https://github.com/nullean/mermaider)'s on
+each pull request, and fails a row that is slower or allocates more. The rows that are over the budget for a known
+reason are listed with their cause in `docs/benchmarks/over-budget.txt`. The
+[render performance design](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/render-performance.md) records
+what each part costs and why, and
+[docs/benchmarks](https://github.com/ipjohnson/SplashTheMusical/tree/main/docs/benchmarks) holds the latest results.

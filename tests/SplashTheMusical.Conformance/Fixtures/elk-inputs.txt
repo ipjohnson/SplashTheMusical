@@ -68,8 +68,6 @@ bug #334
 state/fuzz-39425ec09eabea56
 state/fuzz-84b5d01ea030dd20
 state/fuzz-b2a4be051b4d2640
-bug #335
-state/fuzz-13d5e04098581aef
 bug #336
 state/fuzz-3561f81d5ead6553
 state/fuzz-d1f62f22d550d903

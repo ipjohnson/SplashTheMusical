@@ -157,13 +157,17 @@ author can start with one word and edit the result. `stm animate --resolve` prin
 absolute times as JSON. The [playground](/playground) draws an animated source with its control bar too, and its
 "Animated request flow" example is the steps example above.
 
+The `SplashTheMusical` package carries an agent skill, `skills/splashthemusical-animate/SKILL.md`, which tells an agent
+how to write an `animation:` block: which action tells which story, how to name targets without ids, the YAML traps,
+and how to check the block.
+
 ## For hosts
 
 ### Rendering
 
 `RenderSvg` writes the animation into the default output, the stylesheet output, with no option set:
 
-```cs
+```csharp
 var mermaid = new Mermaid(new MermaidOptions
 {
 	Animation = new AnimationOptions { OnProblem = AnimationProblemMode.Refuse },
@@ -181,12 +185,51 @@ the block, where the default draws what is valid and adds each problem to `Rende
 The `@keyframes` rules are named after the SVG's id, as `<svg id>-stm-anim-<k>`. Give each SVG on one page an id of its
 own, or put each in a shadow root, as this site does.
 
-The attribute output, for viewers without CSS such as flutter_svg, draws the final state. A player without CSS gets
-the animation from `Render`, which takes every diagram and gives its SVG and, when it animates, its `Animation`: a base
-SVG, one SVG per animated element and a manifest with the steps. `FrameAt` and `FrameAtStep` give the still at a time
-or a step. The
-[README](https://github.com/ipjohnson/SplashTheMusical#animation-for-viewers-without-css) shows it, and
-`stm render --animated diagram.mmd -o folder` writes the files.
+### A player without CSS
+
+The [attribute output](/guide/attribute-output), for viewers without CSS such as flutter_svg, draws the final state. A
+player without CSS gets the animation from `Render`, which takes every diagram, and whose result says whether it
+animates:
+
+```csharp
+var options = new RenderOptions { Output = SvgOutput.Attributes };
+RenderedSvg rendered = Mermaid.Default.Render(source, options);
+
+if (!rendered.IsAnimated)
+{
+	Draw(rendered.Svg); // What RenderSvg writes, and all a still diagram allocates.
+	return;
+}
+
+AnimatedSvg animated = rendered.Animation;
+string background = animated.Base; // The untouched elements the still draws first.
+foreach (AnimatedLayer layer in animated.Layers)
+{
+	Draw(layer.Svg); // The rest of the still in its order, drawn over the base. layer.Id names its element.
+}
+
+string manifest = animated.Manifest; // The steps, their labels and the tracks.
+string bundle = animated.WriteBundle(); // The manifest with every SVG's text inlined, as one JSON document.
+string still = animated.FrameAtStep(2); // The still at the end of the third step.
+string frame = animated.FrameAt(TimeSpan.FromSeconds(1.5));
+```
+
+`rendered.Svg` is the SVG of the output the options name, the string `RenderSvg` gives. In the stylesheet output it
+plays the animation with CSS in a browser. The base, the layers and the manifest are always in the attribute output
+without `CompactOutput`. When the options name that output and the animation has no state or message actions, one
+render gives the SVG and the layers. Otherwise the layers take a second render.
+
+The manifest follows
+[manifest.schema.json](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation/manifest.schema.json),
+and the [design](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/animation.md#the-attribute-output-and-the-flutter-player)
+says how a player reads it. Each layer is a run of one animated element's elements, with the element's id, or a run of
+untouched elements, with the id `static:<n>`. An element whose elements are apart in the still, such as a flowchart
+edge's line and label, has a layer per run, and a player applies the id's tracks to each. The base and the layers
+stacked in order are the still attribute output, so a host without a player draws them as they are.
+
+`FrameAt` and `FrameAtStep` give the still a player should draw at a time or a step, for a host's tests or for a
+series of stills. `stm render --animated diagram.mmd -o folder` writes `base.svg`, the layers and `manifest.json`, and
+`stm render --bundle diagram.mmd` writes the bundle, as [the `stm` command](/guide/cli) says.
 
 ### Playing it in a browser
 
