@@ -74,11 +74,7 @@ fuzz-76fdb31d9e8f7429	L2
 fuzz-d1834efe2283b3fb	L1
 fuzz-d1834efe2283b3fb	L2
 bug #351
-fuzz-282d5877766fe737	L1
-fuzz-37729ca8665972d4	L1
-fuzz-5af21efbc43b06bc	L1
 fuzz-ccf07391c8fd42a2	L1
-fuzz-f0516acedb5e55fc	L1
 bug #352
 fuzz-7955d90ad30f19cd	L1
 fuzz-7d3fbe19f0df6bed	L1

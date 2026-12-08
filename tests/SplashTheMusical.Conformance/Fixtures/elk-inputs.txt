@@ -44,14 +44,6 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-tex
 er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout
-bug #342
-flowchart/fuzz-14d2d530062261f9
-flowchart/fuzz-28704b78ae672aa4
-flowchart/fuzz-31a7740dfdb3acb8
-flowchart/fuzz-773a730b60ccee16
-flowchart/fuzz-7c6bf18b31bb8551
-flowchart/fuzz-9ff2cf73b3e1d0b4
-flowchart/fuzz-d6d581ceedc0b888
 bug #357
 er/fuzz-3e42307c9dc788f2
 er/fuzz-89dfd82e4f98adc1
@@ -59,11 +51,8 @@ bug #358
 er/fuzz-4d7a0fe008c51b98
 er/fuzz-9a2b0026681e4853
 bug #334
-state/fuzz-39425ec09eabea56
 state/fuzz-84b5d01ea030dd20
 state/fuzz-b2a4be051b4d2640
-bug #335
-state/fuzz-13d5e04098581aef
 bug #336
 state/fuzz-3561f81d5ead6553
 state/fuzz-d1f62f22d550d903
@@ -88,8 +77,6 @@ class/fuzz-115741e3e18acb8d
 class/fuzz-152ad74f46b40f20
 class/fuzz-76fdb31d9e8f7429
 bug #351
-class/fuzz-5af21efbc43b06bc
 class/fuzz-ccf07391c8fd42a2
-class/fuzz-f0516acedb5e55fc
 bug #353
 class/fuzz-21afb6d6987d8a0b

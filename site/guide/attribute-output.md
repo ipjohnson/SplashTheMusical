@@ -3,15 +3,15 @@
 mermaid.js styles its SVG with a `style` element, which viewers such as flutter_svg ignore. `SvgOutput.Attributes`
 writes SVG that such a viewer draws as a browser draws the default output. Choose it for an instance, or for one render:
 
-```cs
+```csharp
 var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
 
 // Or keep the default and choose it per call.
 string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes });
 ```
 
-`stm render --attributes` does the same on the command line. The default stays `SvgOutput.Stylesheet`, mermaid.js's
-own output with its scoped stylesheet.
+`stm render --attributes` does the same on the command line. The default stays the
+[stylesheet output](./stylesheet-output), mermaid.js's own output with its scoped stylesheet.
 
 ## What it leaves out
 
@@ -40,9 +40,9 @@ that family name. They are under the SIL Open Font License 1.1, in
 which lets you bundle them with the license text.
 
 To draw in another font, build an `ITextMeasurer` from that font's files, one file per face, and name the same family
-in `SvgOutput.FontFamily`:
+in `SvgOutput.FontFamily`, as [Labels in your own font](/guide/fonts) describes:
 
-```cs
+```csharp
 var faces = new[] { "IBMPlexSans-Regular.ttf", "IBMPlexSans-Bold.ttf" }.Select(File.ReadAllBytes);
 var measurer = FontFileTextMeasurer.FromBytes("IBM Plex Sans", faces);
 var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes with { FontFamily = "IBM Plex Sans" } }, textMeasurer: measurer);

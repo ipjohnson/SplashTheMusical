@@ -6,25 +6,28 @@
 //
 // The rasters and scores are what tools/oracle/raster.mjs writes with an oracle-raster-dir and STM_RASTER_DIR. Images
 // and sources are stored once under their SHA-256, so a snapshot adds only what changed. A case's history gets an entry
-// only when its images, source, score or outcome differ from its last one. A snapshot of a commit the data already has,
-// or of a commit dated before the newest snapshot, changes nothing.
+// only when its images, source, score, worst region or outcome differ from its last one. An entry written before
+// scores.txt had a worst region has no worst and no region. A snapshot of a commit the data already has, or of a commit
+// dated before the newest snapshot, changes nothing.
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { rasterTolerance } from '../oracle/tolerances.mjs'
 
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 
 const readJson = (file, fallback) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback
 
+const sorted = v => Array.isArray(v)
+	? v.map(sorted)
+	: v && typeof v === 'object'
+		? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])]))
+		: v
+
 // Writes JSON with sorted keys, so an unchanged file is byte for byte the same.
 const writeJson = (file, value) => {
-	const sorted = v => Array.isArray(v)
-		? v.map(sorted)
-		: v && typeof v === 'object'
-			? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])]))
-			: v
 	fs.mkdirSync(path.dirname(file), { recursive: true })
 	fs.writeFileSync(file, JSON.stringify(sorted(value)) + '\n')
 }
@@ -44,17 +47,19 @@ export function readScores(file) {
 	return fs.readFileSync(file, 'utf8').split('\n')
 		.filter(line => line && !line.startsWith('#'))
 		.map(line => {
-			const [name, outcome, score] = line.split('\t')
-			return { name, outcome, score: score ? Number(score) : null }
+			const [name, outcome, score, worst, x, y, side] = line.split('\t')
+			return {
+				name,
+				outcome,
+				score: score ? Number(score) : null,
+				worst: worst ? Number(worst) : null,
+				region: side ? { x: Number(x), y: Number(y), side: Number(side) } : null,
+			}
 		})
 }
 
-const threshold = (corpusDir, type) => {
-	const json = readJson(path.join(corpusDir, 'tolerances', type + '.json'), {})
-	return { threshold: json.raster ?? 0.9, reportOnly: json.rasterReportOnly === true }
-}
-
-const sameEntry = (a, b) => ['oracle', 'stm', 'source', 'score', 'outcome', 'removed'].every(k => (a[k] ?? null) === (b[k] ?? null))
+const sameEntry = (a, b) =>
+	['oracle', 'stm', 'source', 'score', 'worst', 'region', 'outcome', 'removed'].every(k => JSON.stringify(sorted(a[k] ?? null)) === JSON.stringify(sorted(b[k] ?? null)))
 
 export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile, dataDir, commit, date, mermaid }) {
 	const index = readJson(path.join(dataDir, 'snapshots.json'), { snapshots: [] })
@@ -78,8 +83,8 @@ export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile,
 		const rows = byType.get(type) ?? []
 		const historyFile = path.join(dataDir, 'history', type + '.json')
 		const history = readJson(historyFile, { cases: {} })
-		const { threshold: limit, reportOnly } = threshold(corpusDir, type)
-		history.threshold = limit
+		const { threshold, reportOnly } = rasterTolerance(corpusDir, type)
+		history.threshold = threshold
 		history.reportOnly = reportOnly
 		const counts = { pass: 0, fail: 0, report: 0, 'n/a': 0 }
 		let total = 0
@@ -101,6 +106,8 @@ export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile,
 				snapshot: id,
 				outcome: row.outcome,
 				score: row.score,
+				worst: row.worst,
+				region: row.region,
 				oracle: image(oracleRasterDir),
 				stm: image(stmRasterDir),
 				source: fs.existsSync(sourceFile) ? store(dataDir, 'sources', '.txt', fs.readFileSync(sourceFile)) : null,
