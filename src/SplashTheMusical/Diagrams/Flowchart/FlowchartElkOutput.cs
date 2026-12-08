@@ -194,9 +194,10 @@ internal sealed partial class FlowchartElk
 	/// <summary>Every layout node is <see cref="FlowNode.Unplaced"/> until <see cref="ApplyNodePositions"/> writes it.</summary>
 	private static void MarkUnplaced(ElkGraph graph)
 	{
-		foreach (var node in graph.LayoutNodes)
+		var nodes = graph.LayoutNodes;
+		for (var i = 0; i < nodes.Count; i++)
 		{
-			node.Unplaced = true;
+			nodes[i].Unplaced = true;
 		}
 	}
 
@@ -249,7 +250,7 @@ internal sealed partial class FlowchartElk
 	{
 		foreach (var elk in nodes)
 		{
-			if (!output.Result.Nodes.TryGetValue(elk.EngineId, out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
+			if (!output.Result.Nodes.TryGetValue(output.Graph.EngineId(elk), out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
 			{
 				continue;
 			}

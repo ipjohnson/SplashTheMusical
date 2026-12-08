@@ -14,16 +14,6 @@ internal sealed class ElkGraphNode
 {
 	public required string Id { get; init; }
 
-	/// <summary>
-	/// The node's id in the layered engine's graph and result: <see cref="Id"/>, or another id when an earlier node of the
-	/// tree has it. ELK lays out a namespace and a class of one id as two nodes, where the engine wants an id each.
-	/// </summary>
-	public string EngineId
-	{
-		get => field ?? Id;
-		init;
-	}
-
 	/// <summary>The id of the parent in the graph, or null for the root.</summary>
 	public string? Parent { get; init; }
 
@@ -73,6 +63,9 @@ internal sealed class ElkGraph
 	/// <summary><c>nodeDb</c>: every node of the graph but the root, by id.</summary>
 	public Dictionary<string, ElkGraphNode> Nodes { get; } = new(StringComparer.Ordinal);
 
+	/// <summary>The ids made for the nodes whose id an earlier node of the tree has, or null when no id repeats.</summary>
+	public Dictionary<ElkGraphNode, string>? MadeEngineIds { get; set; }
+
 	/// <summary><c>parentLookupDb.parentById</c>: the group of each node a group holds.</summary>
 	public Dictionary<string, string> ParentById { get; } = new(StringComparer.Ordinal);
 
@@ -81,6 +74,13 @@ internal sealed class ElkGraph
 
 	/// <summary><c>data4Layout.edges</c>: the measured layout edges, in the layout data's order, which the output step routes.</summary>
 	public IReadOnlyList<FlowEdge> LayoutEdges { get; init; } = [];
+
+	/// <summary>
+	/// The node's id in the layered engine's graph and result: its <see cref="ElkGraphNode.Id"/>, or the id made for it
+	/// when an earlier node of the tree has that id. ELK lays out a namespace and a class of one id as two nodes, where
+	/// the engine wants an id each.
+	/// </summary>
+	public string EngineId(ElkGraphNode node) => MadeEngineIds is { } made && made.TryGetValue(node, out var id) ? id : node.Id;
 }
 
 /// <summary>
@@ -405,7 +405,7 @@ internal sealed partial class FlowchartElk
 		var graph = new ElkGraph { Root = CreateRoot(elk, algorithm), LayoutNodes = nodes, LayoutEdges = edges };
 		graph.Root.LayoutOptions!["elk.direction"] = ElkDirection(direction);
 		AddSubGraphs(nodes, graph);
-		AddVertices(nodes, graph.Root, graph, null, new HashSet<string>(StringComparer.Ordinal));
+		AddVertices(nodes, graph.Root, graph, null);
 		AddEdges(edges, texts, graph, algorithm);
 		ConfigureSubgraphNodes(nodes, graph, elk, algorithm);
 		ConfigureCrossHierarchyEdges(graph);
@@ -481,15 +481,13 @@ internal sealed partial class FlowchartElk
 	/// children. A group's children are the nodes whose parent has its id, so a class in the namespace of its own id is
 	/// the namespace's child, and <c>nodeDb</c> keeps the class.
 	/// </summary>
-	/// <param name="engineIds">The <see cref="ElkGraphNode.EngineId"/> of each node added so far.</param>
-	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId, HashSet<string> engineIds)
+	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId)
 	{
 		foreach (var node in nodes.Where(node => ParentOf(node) == parentId))
 		{
 			var child = new ElkGraphNode
 			{
 				Id = node.Id,
-				EngineId = EngineId(node.Id, nodes, engineIds),
 				Parent = parent.Id,
 				Node = node,
 				Width = node.IsGroup ? null : node.Width,
@@ -500,28 +498,33 @@ internal sealed partial class FlowchartElk
 					: null,
 			};
 			parent.Children!.Add(child);
+			if (graph.Nodes.ContainsKey(node.Id))
+			{
+				MakeEngineId(child, nodes, graph);
+			}
+
 			graph.Nodes[node.Id] = child;
 			if (node.IsGroup)
 			{
-				AddVertices(nodes, child, graph, node.Id, engineIds);
+				AddVertices(nodes, child, graph, node.Id);
 			}
 		}
 	}
 
-	/// <summary><paramref name="id"/>, or when a node added before has it, <c>id#2</c>, <c>id#3</c> and on, past the layout nodes' ids.</summary>
-	private static string EngineId(string id, List<FlowNode> nodes, HashSet<string> engineIds)
+	/// <summary>
+	/// Gives <paramref name="child"/>, whose id a node added before has, the engine id <c>id#2</c>, <c>id#3</c> or on,
+	/// past the layout nodes' ids and the ids made before.
+	/// </summary>
+	private static void MakeEngineId(ElkGraphNode child, List<FlowNode> nodes, ElkGraph graph)
 	{
-		if (engineIds.Add(id))
-		{
-			return id;
-		}
-
+		var made = graph.MadeEngineIds ??= new(ReferenceEqualityComparer.Instance);
 		for (var n = 2; ; n++)
 		{
-			var candidate = id + "#" + n.ToString(CultureInfo.InvariantCulture);
-			if (!nodes.Exists(node => node.Id == candidate) && engineIds.Add(candidate))
+			var candidate = child.Id + "#" + n.ToString(CultureInfo.InvariantCulture);
+			if (!nodes.Exists(node => node.Id == candidate) && !made.ContainsValue(candidate))
 			{
-				return candidate;
+				made.Add(child, candidate);
+				return;
 			}
 		}
 	}

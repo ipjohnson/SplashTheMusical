@@ -112,6 +112,28 @@ public class StateRenderTests
 	}
 
 	[Test]
+	public void AClimbFollowsEveryParentOfAnId()
+	{
+		List<FlowNode> nodes =
+		[
+			new() { Id = "p", IsGroup = true },
+			new() { Id = "q", IsGroup = true, ParentId = "x" },
+			new() { Id = "x", ParentId = "p" },
+			new() { Id = "x", ParentId = "q" },
+		];
+		List<FlowNode> acyclic =
+		[
+			new() { Id = "p", IsGroup = true },
+			new() { Id = "q", IsGroup = true },
+			new() { Id = "x", ParentId = "p" },
+			new() { Id = "x", ParentId = "q" },
+		];
+
+		GraphDrawing.EdgeClimbsParentCycle(nodes, [new() { Id = "xy", Start = "x", End = "y" }]).Should().BeTrue();
+		GraphDrawing.EdgeClimbsParentCycle(acyclic, [new() { Id = "xy", Start = "x", End = "y" }]).Should().BeFalse();
+	}
+
+	[Test]
 	[Arguments("stateDiagram-v2\nnote right of A : hello\n")]
 	[Arguments("stateDiagram-v2\nnote right of A\nend note\n")]
 	[Arguments("stateDiagram-v2\nnote right of A : hello\nA --> B\n")]

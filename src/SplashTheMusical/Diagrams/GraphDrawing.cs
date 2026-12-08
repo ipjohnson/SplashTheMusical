@@ -140,6 +140,54 @@ internal static class GraphDrawing
 	/// </summary>
 	public static bool EdgeClimbsParentCycle(List<FlowNode> nodes, List<FlowEdge> edges)
 	{
+		if (edges.Count == 0)
+		{
+			return false;
+		}
+
+		// The first parent of each id. While no id has a second, each climb is one chain, which the parents' count bounds.
+		var parents = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			if (!string.IsNullOrEmpty(node.ParentId) && !parents.TryAdd(node.Id, node.ParentId) && parents[node.Id] != node.ParentId)
+			{
+				return EdgeClimbsParentCycleOfMany(nodes, edges);
+			}
+		}
+
+		if (parents.Count == 0)
+		{
+			return false;
+		}
+
+		foreach (var edge in edges)
+		{
+			if (ChainClimbsCycle(edge.Start, parents) || ChainClimbsCycle(edge.End, parents))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool ChainClimbsCycle(string start, Dictionary<string, string> parents)
+	{
+		var steps = 0;
+		for (var id = start; parents.TryGetValue(id, out var parent); id = parent)
+		{
+			if (++steps > parents.Count)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary><see cref="EdgeClimbsParentCycle"/> where an id has more than one parent, so a climb branches.</summary>
+	private static bool EdgeClimbsParentCycleOfMany(List<FlowNode> nodes, List<FlowEdge> edges)
+	{
 		var parents = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 		foreach (var node in nodes)
 		{

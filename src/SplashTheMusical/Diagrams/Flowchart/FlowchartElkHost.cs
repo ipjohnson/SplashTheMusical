@@ -65,7 +65,7 @@ internal sealed partial class FlowchartElk
 		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing };
 		var nodes = new Dictionary<string, int>(StringComparer.Ordinal);
 		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
-		AddHostChildren(graph.Root, -1, host, nodes, groups);
+		AddHostChildren(graph, graph.Root, -1, host, nodes, groups);
 		foreach (var edge in graph.Edges)
 		{
 			// The input step reverses some edges for ELK. The host gets each edge as the diagram gives it.
@@ -92,7 +92,7 @@ internal sealed partial class FlowchartElk
 		return (host, groups);
 	}
 
-	private static void AddHostChildren(ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups)
+	private static void AddHostChildren(ElkGraph graph, ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups)
 	{
 		var firstRank = -1;
 		foreach (var child in parent.Children ?? [])
@@ -104,7 +104,7 @@ internal sealed partial class FlowchartElk
 				var index = host.Groups.Count;
 				host.Groups.Add(new LayoutGroup
 				{
-					Id = child.EngineId,
+					Id = graph.EngineId(child),
 					Group = group,
 					LabelWidth = labelWidth,
 					LabelHeight = labelHeight,
@@ -121,16 +121,17 @@ internal sealed partial class FlowchartElk
 					host.Groups[group].Groups.Add(index);
 				}
 
-				AddHostChildren(child, index, host, nodes, groups);
+				AddHostChildren(graph, child, index, host, nodes, groups);
 			}
 			else
 			{
 				var index = host.Nodes.Count;
-				host.Nodes.Add(new LayoutNode { Id = child.EngineId, Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
+				host.Nodes.Add(new LayoutNode { Id = graph.EngineId(child), Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
 				if (!groups.ContainsKey(child.Id))
 				{
 					nodes.TryAdd(child.Id, index);
 				}
+
 				if (group >= 0)
 				{
 					host.Groups[group].Nodes.Add(index);
