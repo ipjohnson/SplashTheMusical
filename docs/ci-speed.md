@@ -196,3 +196,18 @@ Windows runner. A green pull request's `l4` job starts after the gate's build, t
 minutes later than it started after `stm-svg`. A run with failures in both the gate and `l4` now shows the second only
 after the first is fixed.
 
+## The committed L4 outcomes
+
+The `l4` job used to fail when any file under `corpus/` differed after `raster.mjs`, whether a case got better or worse.
+Most pull requests that change rendering rewrite a `corpus/l4/<type>.txt`, so such a pull request went stale whenever
+another one merged, and one whose author did not run `mise run raster` failed once on every change. Each failure cost
+another macOS run.
+
+The oracle output under `corpus/` is still checked as strictly as before, because it depends only on the pinned
+mermaid.js and the case. `corpus/l4` is compared with `tools/oracle/l4-compare.mjs` instead, and a pull request fails
+only when a case is worse than its committed outcome. main owns `corpus/l4`: when a run on main finds it stale, the
+`l4-records` job opens or updates one pull request from the branch `records/l4` with the rewritten files. A pull request
+may still commit `corpus/l4` from `mise run raster`. The
+[oracle README](../tools/oracle/README.md#the-committed-outcomes-and-mains-pull-request) describes the comparison and
+the records pull request.
+
