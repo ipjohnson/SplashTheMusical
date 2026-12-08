@@ -9,6 +9,7 @@ public class LedgerTests
 	{
 		var results = StmCorpusResults.All;
 		ResultsFile.WriteIfRequested(results);
+		LabelReport.WriteIfRequested(results);
 		if (Environment.GetEnvironmentVariable(LedgerFolder.WriteVariable) is { Length: > 0 } issue)
 		{
 			LedgerFolder.Write(LedgerFolder.Root, results, issue);

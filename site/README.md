@@ -53,14 +53,16 @@ seeks and steps the SVG's animations through the Web Animations API, as `docs/an
 
 The comparison section reads the data `tools/site/snapshot.mjs` writes. The site workflow keeps it in the ref
 `refs/site-data`, which is not a branch, so a clone of the repository does not fetch it. On each push to main, CI's
-`l4` job uploads the rasters and scores as the `comparison` artifact. The site workflow adds them to the data as a
-snapshot, pushes the ref, copies the data to `public/data` and deploys the site. CI runs on main can finish out of order, so the
-workflow builds the site from main's latest commit and leaves out a snapshot of a commit older than the newest one.
+`gate` job writes the label report, `stm/labels.json`, with STM's SVGs, and its `l4` job uploads the rasters, scores
+and label report as the `comparison` artifact. The site workflow adds them to the data as a snapshot, pushes the ref,
+copies the data to `public/data` and deploys the site. CI runs on main can finish out of order, so the workflow builds
+the site from main's latest commit and leaves out a snapshot of a commit older than the newest one. Locally,
+`mise run label-report` writes the label report that `mise run site-snapshot` reads.
 
 | File | Holds |
 |---|---|
 | `snapshots.json` | One entry per snapshot: its id, commit, date, mermaid.js version and per type the outcome counts and mean score |
-| `history/<type>.json` | The threshold and report-only flag of the type, and per case its entries. A case gets an entry when its images, source, score, worst region or outcome change |
+| `history/<type>.json` | The threshold and report-only flag of the type, and per case its entries. A case gets an entry when its images, source, score, worst region, label differences or outcome change |
 | `images/<hh>/<sha256>.png` | Each raster once, by the SHA-256 of its bytes |
 | `sources/<hh>/<sha256>.txt` | Each case source once, by the SHA-256 of its bytes |
 | `issues.json` | The open comparison issues per case, written at deploy time |
@@ -70,3 +72,13 @@ hashes. `score` is the similarity, which decides the outcome. `worst` is the sim
 pixel block and `region` that block's `x`, `y` and `side` in raster pixels, which the case page marks on both images when `worst` is under 1.
 All three are null when a side drew nothing. An entry of a snapshot taken before the worst region has no `worst` and no
 `region`, and the pages then show the similarity alone. A case that leaves the corpus gets one entry with `removed`.
+
+`labels` lists the labels that read differently in STM's facts and mermaid.js's, and is empty when every label matches.
+`LabelReport` in `tests/SplashTheMusical.Conformance` takes them from the L1 and L2 differences of the case: its `label`
+facts, and for flowchart, state, swimlanes, class and sequence, which have none, the text field of the facts that hold
+drawn text, such as a class's `attribute`. Each item has `level`, `fact`, the fact's kind and the fields that name what
+the text belongs to, `oracle` and `stm`, each side's text or null when that side has no text to pair with the other's,
+and `ledger`, the `category`, `issue` and `comment` of the ledger entry of the case and level, or null. gitGraph's
+generated commit ids are left out, because mermaid.js draws random digits there. The case page lists the differences,
+and the type page marks the cases that have any and filters for them, whatever their outcome. An entry of a snapshot
+taken before the label report has no `labels`, and the pages then say the labels were not compared.

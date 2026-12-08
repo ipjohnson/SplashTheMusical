@@ -142,7 +142,7 @@ internal static class GitFacts
 		name.Length > 6 && name.StartsWith("commit", StringComparison.Ordinal) && (name[6] == '-' || char.IsAsciiDigit(name[6]));
 
 	/// <summary>The extractor's <c>/^\d+-[0-9a-f]{7}$/</c>.</summary>
-	private static bool LooksGenerated(string id)
+	internal static bool LooksGenerated(string id)
 	{
 		var dash = id.IndexOf('-', StringComparison.Ordinal);
 		return dash > 0

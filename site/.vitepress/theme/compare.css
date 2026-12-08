@@ -59,6 +59,10 @@
 }
 .compare-step.active { border-color: var(--vp-c-brand-1); }
 .compare-step img, .compare-step .compare-missing { height: 80px; width: 100%; object-fit: contain; background: #fff; }
+.compare-none { font-style: italic; color: var(--vp-c-text-2); }
+.vp-doc .compare-labels code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare-ledger-comment { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--vp-c-text-2); }
+.compare-labels-differ { color: var(--vp-c-yellow-1); font-weight: 600; }
 .compare-source { max-height: 400px; overflow: auto; }
 .vp-doc .compare-source code { white-space: pre; }
 

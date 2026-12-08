@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, passRule, worstText } from './data.js'
+import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, hasLabels, labelsDiffer, passRule, worstText } from './data.js'
 
 const props = defineProps({ type: { type: String, required: true } })
 
@@ -14,6 +14,7 @@ onMounted(async () => {
 })
 
 const outcome = ref('all')
+const labels = ref('all')
 const order = ref('score')
 const query = ref('')
 const shown = ref(48)
@@ -26,9 +27,29 @@ const counts = computed(() => {
 })
 const changed = name => (history.value.cases[name]?.length ?? 0) > 1
 
+// A case's label state: differ, match, or unknown when its last entry comes from a snapshot without the label report.
+const labelState = c => (labelsDiffer(c) ? 'differ' : hasLabels(c) ? 'match' : 'unknown')
+const labelOptions = [
+	['all', 'all'],
+	['differ', 'differ'],
+	['match', 'match'],
+	['unknown', 'not compared'],
+]
+const labelCounts = computed(() => {
+	const c = { all: cases.value.length }
+	for (const x of cases.value) c[labelState(x)] = (c[labelState(x)] ?? 0) + 1
+	return c
+})
+const labelTitle = c => c.labels.map(d => `${d.fact}: mermaid.js ${d.oracle ?? 'none'}, STM ${d.stm ?? 'none'}`).join('\n')
+
 const filtered = computed(() => {
 	const q = query.value.trim().toLowerCase()
-	const list = cases.value.filter(c => (outcome.value === 'all' || c.outcome === outcome.value) && (!q || c.name.toLowerCase().includes(q)))
+	const list = cases.value.filter(
+		c =>
+			(outcome.value === 'all' || c.outcome === outcome.value) &&
+			(labels.value === 'all' || labelState(c) === labels.value) &&
+			(!q || c.name.toLowerCase().includes(q)),
+	)
 	// A case without a score, because a side drew nothing, comes after the scored ones in either score order.
 	const byScore = sign => (a, b) =>
 		(a.score === null) - (b.score === null) || sign * ((a.score ?? 0) - (b.score ?? 0)) || a.name.localeCompare(b.name)
@@ -55,6 +76,13 @@ const shortName = name => name.slice(props.type.length + 1)
 					</option>
 				</select>
 			</label>
+			<label title="Whether a label reads differently from mermaid.js's, whatever the outcome">Labels
+				<select v-model="labels">
+					<option v-for="[value, text] in labelOptions" :key="value" :value="value" :disabled="!labelCounts[value]">
+						{{ text }} ({{ labelCounts[value] ?? 0 }})
+					</option>
+				</select>
+			</label>
 			<label>Order
 				<select v-model="order">
 					<option value="score">Lowest score first</option>
@@ -77,6 +105,9 @@ const shortName = name => name.slice(props.type.length + 1)
 					<span :class="['compare-outcome', c.outcome.replace('/', '')]">{{ c.outcome }}</span>
 					<span>{{ formatScore(c.score) }}</span>
 					<span v-if="hasWorst(c)" :title="worstText(c) + '. It does not decide the outcome.'">block {{ formatScore(c.worst) }}</span>
+					<span v-if="labelsDiffer(c)" class="compare-labels-differ" :title="labelTitle(c)">
+						{{ c.labels.length }} {{ c.labels.length === 1 ? 'label differs' : 'labels differ' }}
+					</span>
 					<span v-if="changed(c.name)" title="This case has more than one snapshot">history</span>
 					<span v-if="issues[c.name]?.length">{{ issues[c.name].length }} open {{ issues[c.name].length === 1 ? 'issue' : 'issues' }}</span>
 				</div>
