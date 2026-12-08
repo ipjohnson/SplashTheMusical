@@ -295,6 +295,12 @@ internal sealed class FlowchartDrawing
 
 	public List<FlowchartNodeDrawing> Nodes { get; } = [];
 
+	/// <summary>
+	/// The <see cref="FlowNode.Background"/> groups, which mermaid.js inserts before any node's own group because it
+	/// inserts them before its first <c>await</c>.
+	/// </summary>
+	public List<FlowchartNodeDrawing> Backgrounds { get; } = [];
+
 	/// <summary>The <c>getBBox</c> of the <c>g.root</c>: what it draws, without the edges' markers and empty labels.</summary>
 	public ShapeBounds Bounds()
 	{
@@ -480,6 +486,9 @@ internal sealed class FlowchartNodeDrawing
 
 	/// <summary>One of the two nodes a self loop is laid out through, which draw nothing.</summary>
 	public bool IsDummy { get; init; }
+
+	/// <summary>Whether the group is a <see cref="FlowchartDrawing.Backgrounds"/> one, which has no <c>data-look</c>, no <c>data-id</c> and no layer.</summary>
+	public bool IsBackground { get; init; }
 
 	public FlowchartDrawing? Subgraph { get; init; }
 }

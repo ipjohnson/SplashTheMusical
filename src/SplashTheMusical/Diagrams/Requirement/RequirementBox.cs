@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/requirementBox.ts
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
@@ -88,15 +89,57 @@ internal static class RequirementBox
 			labels.Add((box, i < 2 ? x : x0 + (Padding / 2), y - (totalHeight / 2) + Padding));
 		}
 
+		var divided = accumulated > typeHeight + nameHeight + Gap;
+		var lineY = y0 + typeHeight + nameHeight + Gap;
+		node.Labels = labels;
+		if (measure.HandDrawn is { } hand)
+		{
+			// addText measures the type, the name and each body line, empty or not.
+			hand.Queue(2 + content.Body.Count, () =>
+			{
+				var options = hand.NodeOverrides(node.CssCompiledStyles, node.CssStyles);
+				var rect = RoughGenerator.Rectangle(x0, y0, totalWidth, totalHeight, options);
+				List<ShapeElement> rough = [new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = x0, Y = y0, Width = totalWidth, Height = totalHeight, Drawable = rect }];
+				if (divided)
+				{
+					var line = RoughGenerator.Line(x0, lineY, x0 + totalWidth, lineY, options);
+					rough.Add(new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", Rough = true, X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Drawable = line });
+				}
+
+				// The node is as large as its group, whose strokes stray past the rectangle.
+				Place(node, ShapeDrawings.BoundsOf(rough, null, default), rough);
+			});
+			return;
+		}
+
+		Place(node, new ShapeBounds(x0, y0, x0 + totalWidth, y0 + totalHeight), Classic(measure, node, x0, y0, totalWidth, totalHeight, divided, lineY));
+	}
+
+	private static void Place(FlowNode node, ShapeBounds bounds, List<ShapeElement> elements)
+	{
+		node.Geometry = new ShapeGeometry
+		{
+			Width = bounds.Width,
+			Height = bounds.Height,
+			Bounds = bounds,
+			Elements = elements,
+			Intersect = ShapeIntersect.Rect,
+		};
+		node.Width = bounds.Width;
+		node.Height = bounds.Height;
+	}
+
+	/// <summary>The rectangle and divider roughjs draws at roughness 0 with a solid fill, in any look but <c>handDrawn</c>.</summary>
+	private static List<ShapeElement> Classic(FlowchartMeasure measure, FlowNode node, double x0, double y0, double totalWidth, double totalHeight, bool divided, double lineY)
+	{
 		var paint = RoughOutline.Paint(node);
 		var elements = new List<ShapeElement>
 		{
 			new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = x0, Y = y0, Width = totalWidth, Height = totalHeight, Roughjs = paint },
 		};
-		if (accumulated > typeHeight + nameHeight + Gap)
+		if (divided)
 		{
 			// The neo look draws the divider as a thin polygon, so that a gradient stroke has a box to paint.
-			var lineY = y0 + typeHeight + nameHeight + Gap;
 			const double Thickness = RoughOutline.DividerThickness;
 			elements.Add(measure.Look == "neo"
 				? new ShapeElement
@@ -109,17 +152,7 @@ internal static class RequirementBox
 				: new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Roughjs = paint });
 		}
 
-		node.Geometry = new ShapeGeometry
-		{
-			Width = totalWidth,
-			Height = totalHeight,
-			Bounds = new ShapeBounds(x0, y0, x0 + totalWidth, y0 + totalHeight),
-			Elements = elements,
-			Intersect = ShapeIntersect.Rect,
-		};
-		node.Labels = labels;
-		node.Width = totalWidth;
-		node.Height = totalHeight;
+		return elements;
 	}
 
 	/// <summary>Whether a <c>font-weight</c> value draws a bold face: <c>bold</c>, <c>bolder</c> or a weight of 600 or more.</summary>

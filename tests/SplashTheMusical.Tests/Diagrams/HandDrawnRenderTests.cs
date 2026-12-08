@@ -1,4 +1,9 @@
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Tests.Rendering;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
@@ -119,6 +124,115 @@ public class HandDrawnRenderTests
 
 		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
 		thrown.StackTrace!.Should().Contain("SplashTheMusical.Layout.Rough.Fill", $"{thrown.StackTrace}");
+	}
+
+	[Test]
+	public void AClassBoxDrawsItsFrameAndDividersThroughRoughjs()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource("""
+			classDiagram
+			  class Animal {
+			    +name
+			    +eat()
+			  }
+			  Animal <|-- Dog
+			"""), new RenderOptions { SvgId = "h" }));
+
+		svg.Should().Contain("<g class=\"rough-node default\"");
+		svg.Should().Contain("<g class=\"basic label-container outer-path\"><path d=\"M");
+		Path(svg, "<g class=\"divider\"><path d=\"").Should().Contain(" C");
+	}
+
+	[Test]
+	public void AnEntityHasABackgroundCopyBeforeTheRoughNodes()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource("""
+			erDiagram
+			  CUSTOMER ||--o{ ORDER : places
+			  CUSTOMER { string name }
+			"""), new RenderOptions { SvgId = "h" }));
+
+		var background = svg.IndexOf("-background\"", StringComparison.Ordinal);
+		var plainBackground = svg.IndexOf("ORDER-1-background\"", StringComparison.Ordinal);
+		var rough = svg.IndexOf("<g class=\"rough-node default\"", StringComparison.Ordinal);
+		background.Should().BeGreaterThan(0);
+		plainBackground.Should().BeGreaterThan(0);
+		rough.Should().BeGreaterThan(plainBackground);
+		var tag = svg[svg.LastIndexOf("<g ", background, StringComparison.Ordinal)..svg.IndexOf('>', background)];
+		tag.Should().StartWith("<g class=\"node default");
+		tag.Should().NotContain("data-look");
+		Path(svg[rough..], "<g class=\"outer-path\"><path d=\"").Should().Contain(" C");
+	}
+
+	[Test]
+	public void ARequirementDrawsItsFrameAndDividerThroughRoughjs()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource("""
+			requirementDiagram
+			  requirement test_req {
+			    id: 1
+			    text: the test text.
+			  }
+			  element test_entity {
+			    type: simulation
+			  }
+			  test_entity - satisfies -> test_req
+			"""), new RenderOptions { SvgId = "h" }));
+
+		svg.Should().Contain("<g class=\"rough-node default\"");
+		Path(svg, "<g class=\"basic label-container outer-path\"><path d=\"").Should().Contain(" C");
+		Path(svg, "<g class=\"divider\"><path d=\"").Should().Contain(" C");
+	}
+
+	[Test]
+	public void VennDrawsItsCirclesAndAStyledIntersectionThroughRoughjs()
+	{
+		const string Venn = """
+			venn-beta
+			  set A
+			  set B
+			  union A, B
+			  style A,B fill:#ffe66d
+			""";
+
+		var hand = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource(Venn), new RenderOptions { SvgId = "h" }));
+		var classic = Mermaid.Default.RenderSvg(Venn, new RenderOptions { SvgId = "h" });
+
+		hand.Should().Contain("data-venn-sets=\"A\"><g><path d=\"M");
+		hand.Should().Contain("data-venn-sets=\"A_B\"><g><path d=\"M");
+		hand.Should().Contain("stroke=\"rgba(255, 230, 109, 0.7)\"");
+		classic.Should().Contain("data-venn-sets=\"A\"><path d=\"");
+	}
+
+	[Test]
+	public void QueuedCallsRunFewestTextsFirstAndThenInTheirOrder()
+	{
+		var config = new MermaidConfig { Look = "handDrawn" };
+		var hand = HandDrawn.For(config, new DiagramRenderContext(config, "id", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Default));
+		NotNull(hand);
+		var order = new List<string>();
+
+		hand.BeginQueue();
+		hand.Queue(3, () => order.Add("a"));
+		hand.Queue(1, () => order.Add("b"));
+		hand.Queue(3, () => order.Add("c"));
+		hand.Queue(2, () => order.Add("d"));
+		order.Should().BeEmpty();
+		hand.DrawQueued();
+		hand.Queue(1, () => order.Add("e"));
+
+		VerifyEquivalent(order, ["b", "d", "a", "c", "e"]);
+	}
+
+	private static string HandDrawnSource(string diagram) => "---\nconfig:\n  look: handDrawn\n---\n" + diagram;
+
+	/// <summary>The <c>d</c> of the first path that follows <paramref name="prefix"/>.</summary>
+	private static string Path(string svg, string prefix)
+	{
+		var at = svg.IndexOf(prefix, StringComparison.Ordinal);
+		at.Should().BeGreaterThan(0, $"no {prefix}");
+		at += prefix.Length;
+		return svg[at..svg.IndexOf('"', at)];
 	}
 
 	/// <summary>A flowchart whose node is <paramref name="width"/> wide, whose hachure has a line per 1.5 of its width.</summary>

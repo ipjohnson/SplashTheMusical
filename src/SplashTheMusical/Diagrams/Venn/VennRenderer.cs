@@ -39,14 +39,23 @@ internal static class VennRenderer
 			svg.WriteAttribute("class", area.ClassName);
 			svg.WriteAttribute("data-venn-sets", string.Join('_', area.Sets));
 
-			svg.StartElement("path");
-			svg.WriteAttribute("d", area.Path);
-			if (area.PathStyleClass is { } pathClass)
+			if (area.Rough is { } rough)
 			{
-				svg.WriteAttribute("class", pathClass);
+				svg.StartElement("g");
+				RoughElements.WritePaths(svg, rough);
+				svg.EndElement();
 			}
+			else
+			{
+				svg.StartElement("path");
+				svg.WriteAttribute("d", area.Path);
+				if (area.PathStyleClass is { } pathClass)
+				{
+					svg.WriteAttribute("class", pathClass);
+				}
 
-			svg.EndElement();
+				svg.EndElement();
+			}
 
 			svg.StartElement("text");
 			svg.WriteAttribute("class", area.LabelStyleClass is { } labelClass ? "label " + labelClass : "label");

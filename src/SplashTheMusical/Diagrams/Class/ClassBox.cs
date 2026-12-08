@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/classBox.ts
 // Upstream: packages/mermaid/src/diagrams/class/shapeUtil.ts
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Class;
@@ -145,19 +146,9 @@ internal static class ClassBox
 
 		var neoLine = measure.Look == "neo" && !content.UseGradient;
 		var dividerClass = neoLine ? "divider neo-line" : "divider";
-		var paint = RoughOutline.Paint(node);
-		var elements = new List<ShapeElement>
-		{
-			new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Roughjs = paint },
-		};
-		if (!empty || renderExtraBox)
-		{
-			var firstLineY = annotationGroupHeight + labelGroupHeight + top + padding;
-			var secondLineY = annotationGroupHeight + labelGroupHeight + membersGroupHeight + top + (gap * 2) + padding;
-			elements.Add(Divider(dividerClass, rectX, rectWidth, firstLineY, paint));
-			elements.Add(Divider(dividerClass, rectX, rectWidth, secondLineY, paint));
-		}
-
+		var dividers = !empty || renderExtraBox;
+		var firstLineY = annotationGroupHeight + labelGroupHeight + top + padding;
+		var secondLineY = annotationGroupHeight + labelGroupHeight + membersGroupHeight + top + (gap * 2) + padding;
 		var labels = new List<(FlowchartLabelBox Box, double X, double Y)>();
 		foreach (var (group, x, y) in groups)
 		{
@@ -167,18 +158,60 @@ internal static class ClassBox
 			}
 		}
 
-		var bounds = new ShapeBounds(rectX, rectY, rectX + rectWidth, rectY + rectHeight);
+		node.Labels = labels;
+		if (measure.HandDrawn is { } hand)
+		{
+			var texts = (content.Annotation is null ? 1 : 2) + members + methods;
+			hand.Queue(texts, () =>
+			{
+				// The dividers span the drawn rectangle's box, which also sizes the node.
+				var options = hand.NodeOverrides(node.CssCompiledStyles, node.CssStyles);
+				var rect = RoughGenerator.Rectangle(rectX, rectY, rectWidth, rectHeight, options);
+				var drawn = PathBounds.Measure(rect);
+				List<ShapeElement> rough = [new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Drawable = rect }];
+				if (dividers)
+				{
+					rough.Add(RoughDivider(dividerClass, drawn, firstLineY, options));
+					rough.Add(RoughDivider(dividerClass, drawn, secondLineY, options));
+				}
+
+				// The node is as large as its group, whose strokes stray past the rectangle.
+				Place(node, ShapeDrawings.BoundsOf(rough, null, default), rough);
+			});
+			return;
+		}
+
+		var paint = RoughOutline.Paint(node);
+		List<ShapeElement> elements = [new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Roughjs = paint }];
+		if (dividers)
+		{
+			elements.Add(Divider(dividerClass, rectX, rectWidth, firstLineY, paint));
+			elements.Add(Divider(dividerClass, rectX, rectWidth, secondLineY, paint));
+		}
+
+		Place(node, new ShapeBounds(rectX, rectY, rectX + rectWidth, rectY + rectHeight), elements);
+	}
+
+	private static void Place(FlowNode node, ShapeBounds bounds, List<ShapeElement> elements)
+	{
 		node.Geometry = new ShapeGeometry
 		{
-			Width = rectWidth,
-			Height = rectHeight,
+			Width = bounds.Width,
+			Height = bounds.Height,
 			Bounds = bounds,
 			Elements = elements,
 			Intersect = ShapeIntersect.Rect,
 		};
-		node.Labels = labels;
-		node.Width = rectWidth;
-		node.Height = rectHeight;
+		node.Width = bounds.Width;
+		node.Height = bounds.Height;
+	}
+
+	/// <summary>roughjs's <c>line</c> of a divider across the drawn rectangle's box, its end 0.001 lower, as <c>classBox</c> draws it.</summary>
+	private static ShapeElement RoughDivider(string cls, ShapeBounds rect, double y, RoughOptions options)
+	{
+		var right = rect.MinX + rect.Width;
+		var line = RoughGenerator.Line(rect.MinX, y, right, y + 0.001, options);
+		return new() { Kind = ShapeElementKind.Line, Class = cls, Rough = true, X = rect.MinX, Y = y, Width = right, Height = y + 0.001, Drawable = line };
 	}
 
 	/// <summary>

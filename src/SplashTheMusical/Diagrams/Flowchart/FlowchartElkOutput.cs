@@ -163,7 +163,7 @@ internal sealed partial class FlowchartElk
 		{
 			if (!node.IsGroup)
 			{
-				drawing.Nodes.Add(painter.NodeDrawing(node));
+				painter.AddNode(drawing, node);
 			}
 		}
 
