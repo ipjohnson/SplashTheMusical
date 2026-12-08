@@ -258,7 +258,7 @@ const results = await pool(names, pages, async (name, handle) => {
 		const browser = await draw(handle, stylesheet, width, height, { ms, dots: browserDots })
 		const reference = await draw(handle, read(still), width, height, { dots: stillDots })
 		await emulate(handle)
-		const whole = await handle.similarity(browser.png, reference.png)
+		const whole = (await handle.similarity(browser.png, reference.png)).mean
 		const moved = await movedSimilarity(handle.page, browser.png, reference.png, browserEnd.png, stmEnd.png)
 		const dots = dotDifference(browser.dots, reference.dots)
 		const failed = whole < wholeFloor || moved < movedFloor || dots !== undefined

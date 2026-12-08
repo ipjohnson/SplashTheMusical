@@ -60,10 +60,13 @@ workflow builds the site from main's latest commit and leaves out a snapshot of 
 | File | Holds |
 |---|---|
 | `snapshots.json` | One entry per snapshot: its id, commit, date, mermaid.js version and per type the outcome counts and mean score |
-| `history/<type>.json` | The threshold of the type and per case its entries. A case gets an entry when its images, source, score or outcome change |
+| `history/<type>.json` | The threshold and report-only flag of the type, and per case its entries. A case gets an entry when its images, source, score, worst region or outcome change |
 | `images/<hh>/<sha256>.png` | Each raster once, by the SHA-256 of its bytes |
 | `sources/<hh>/<sha256>.txt` | Each case source once, by the SHA-256 of its bytes |
 | `issues.json` | The open comparison issues per case, written at deploy time |
 
-An entry holds `snapshot`, `outcome`, `score`, `oracle`, `stm` and `source`, the last three as hashes. A case that
-leaves the corpus gets one entry with `removed`.
+An entry holds `snapshot`, `outcome`, `score`, `worst`, `region`, `oracle`, `stm` and `source`, the last three as
+hashes. `score` is the similarity, which decides the outcome. `worst` is the similarity of the least similar 32 by 32
+pixel block and `region` that block's `x`, `y` and `side` in raster pixels, which the case page marks on both images when `worst` is under 1.
+All three are null when a side drew nothing. An entry of a snapshot taken before the worst region has no `worst` and no
+`region`, and the pages then show the similarity alone. A case that leaves the corpus gets one entry with `removed`.

@@ -105,7 +105,7 @@ const results = await pool(names, pages, async (name, page) => {
 		const { width, height } = await page.stageOf(stylesheet)
 		const before = await page.rasterize(paused(stylesheet), width, height, firstOptions)
 		const after = await page.rasterize(paused(attributes), width, height, secondOptions)
-		score = await page.similarity(before, after)
+		score = (await page.similarity(before, after)).mean
 		cache.set(name, key, score)
 		drawn = { before, after, width, height }
 	}
