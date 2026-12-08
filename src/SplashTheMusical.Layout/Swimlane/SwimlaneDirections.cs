@@ -79,9 +79,16 @@ internal static class SwimlaneDirections
 		{
 			if (edge.Points is { } points)
 			{
-				for (var i = 0; i < points.Count; i++)
+				foreach (var point in points)
 				{
-					points[i] = horizontal ? points[i] with { X = Mirror(points[i].X) } : points[i] with { Y = Mirror(points[i].Y) };
+					if (horizontal)
+					{
+						point.X = Mirror(point.X);
+					}
+					else
+					{
+						point.Y = Mirror(point.Y);
+					}
 				}
 			}
 		}
@@ -178,9 +185,12 @@ internal static class SwimlaneDirections
 		{
 			if (edge.Points is { } points)
 			{
-				for (var i = 0; i < points.Count; i++)
+				foreach (var point in points)
 				{
-					points[i] = new SwimlanePoint(((points[i].Y - minY) * stretch) + LaneTitleBand, points[i].X - minX);
+					var x0 = point.X;
+					var y0 = point.Y;
+					point.X = ((y0 - minY) * stretch) + LaneTitleBand;
+					point.Y = x0 - minX;
 				}
 			}
 		}

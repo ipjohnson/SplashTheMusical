@@ -2,13 +2,15 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Layout.Swimlane;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Swimlane;
 
 /// <summary>
 /// mermaid.js's <c>swimlane</c> layout of a flowchart's layout data, <c>layout-algorithms/swimlanes/index.ts</c>:
 /// <c>prepareLayoutForSwimlanes</c> and <c>createEdgeLabelNodes</c>, the measuring, <see cref="SwimlaneLayout.Run"/>,
-/// and the common layout renderer's paint, which draws each lane with <c>clusters/swimlane.js</c>.
+/// and the common layout renderer's paint, which draws each lane with <c>clusters/swimlane.js</c> and docks each edge on
+/// its nodes, and its <c>afterPaint</c>, <c>applySwimlaneLineJumps</c>.
 /// </summary>
 internal static class SwimlaneDrawing
 {
@@ -16,6 +18,7 @@ internal static class SwimlaneDrawing
 	public const string DefaultLaneId = "__swimlane_default__";
 
 	private const double DefaultLanePadding = 20;
+	private const double JumpRadius = 6;
 
 	/// <summary>Lays out and paints the nodes and edges, which must hold no self loop.</summary>
 	public static FlowchartDrawing Draw(List<FlowNode> nodes, List<FlowEdge> edges, string direction, MermaidConfig config, FlowchartMeasure measure, FlowchartDagre painter, Checkpoint checkpoint)
@@ -84,6 +87,7 @@ internal static class SwimlaneDrawing
 
 		var labelled = new List<(FlowEdge Edge, string LabelId)>();
 		var layoutOnly = new List<SwimlaneEdge>();
+		var routedEdges = new List<SwimlaneEdge>();
 		foreach (var edge in edges)
 		{
 			checkpoint.Check();
@@ -105,7 +109,9 @@ internal static class SwimlaneDrawing
 				layoutOnly.Add(new SwimlaneEdge { Id = edge.Id + "-from-label", Start = labelId, End = edge.End, IsLayoutOnly = true });
 			}
 
-			graph.Edges.Add(new SwimlaneEdge { Id = edge.Id, Start = edge.Start, End = edge.End, LabelNodeId = labelId });
+			var layoutEdge = new SwimlaneEdge { Id = edge.Id, Start = edge.Start, End = edge.End, LabelNodeId = labelId };
+			graph.Edges.Add(layoutEdge);
+			routedEdges.Add(layoutEdge);
 		}
 
 		graph.Edges.AddRange(layoutOnly);
@@ -141,11 +147,12 @@ internal static class SwimlaneDrawing
 		}
 
 		var labels = labelled.ToDictionary(l => l.Edge, l => placed[l.LabelId]);
+		var jumpEdges = new List<(FlowchartEdgeDrawing Path, LineJumps.Edge Geometry)>();
 		for (var i = 0; i < edges.Count; i++)
 		{
 			checkpoint.Check();
 			var edge = edges[i];
-			var routed = graph.Edges[i];
+			var routed = routedEdges[i];
 			edge.Points = routed.Points is { } points ? [.. points.Select(p => new PathPoint(p.X, p.Y))] : [];
 			if (edge.Curve is null or "basis")
 			{
@@ -158,10 +165,45 @@ internal static class SwimlaneDrawing
 				edge.Y = label.Y ?? 0;
 			}
 
-			drawing.Edges.Add(painter.SkipIntersectEdge(edge));
+			var path = painter.SwimlaneEdge(edge, byId.GetValueOrDefault(edge.Start), byId.GetValueOrDefault(edge.End), out var docked);
+			drawing.Edges.Add(path);
+			if (edge.Points.Count >= 2)
+			{
+				jumpEdges.Add((path, new LineJumps.Edge(edge.Id, docked, edge.Curve, edge.ArrowTypeStart, edge.ArrowTypeEnd)));
+			}
 		}
 
+		ApplyLineJumps(jumpEdges, config.Swimlane.LineHops);
 		return drawing;
+	}
+
+	/// <summary>
+	/// <c>applySwimlaneLineJumps</c>: arcs, or gaps when <c>swimlane.lineHops</c> is <c>gap</c>, where edges cross, on the
+	/// points each path was drawn from. The first path of an id carries them, as mermaid finds paths by <c>data-id</c>.
+	/// </summary>
+	private static void ApplyLineJumps(List<(FlowchartEdgeDrawing Path, LineJumps.Edge Geometry)> edges, MermaidValue? lineHops)
+	{
+		if (lineHops is { Kind: MermaidValueKind.Boolean, Boolean: false })
+		{
+			return;
+		}
+
+		var gap = lineHops is { Kind: MermaidValueKind.String, String: "gap" };
+		var paths = new Dictionary<string, FlowchartEdgeDrawing>(StringComparer.Ordinal);
+		var firstPoints = new Dictionary<string, List<PathPoint>>(StringComparer.Ordinal);
+		foreach (var (path, geometry) in edges)
+		{
+			paths.TryAdd(path.Id, path);
+			firstPoints.TryAdd(geometry.Id, geometry.Points);
+		}
+
+		var geometries = edges.Select(e => e.Geometry with { Points = firstPoints[e.Geometry.Id] }).ToList();
+		foreach (var (id, data) in LineJumps.Apply(geometries, JumpRadius, gap))
+		{
+			var path = paths[id];
+			path.PathData = data;
+			path.PathBounds = data.Length > 0 ? PathBounds.Measure(data) : ShapeBounds.None;
+		}
 	}
 
 	/// <summary><c>runSwimlaneLayoutCore</c>'s options.</summary>
