@@ -30,11 +30,64 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
 
 jobs:
+  # Every other job needs this one, so a pull request that fails to build, fails a test or is not formatted holds no
+  # macOS or Windows runner. It also writes STM's SVGs of every corpus case in the stylesheet output and the attribute
+  # output for the l4 job, so the macOS job needs no .NET.
+  gate:
+    name: gate (build, test, format, STM's SVGs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build SplashTheMusical.slnx
+
+      - name: Test
+        run: dotnet test --solution SplashTheMusical.slnx --no-build
+
+      - name: Check formatting
+        run: dotnet format SplashTheMusical.slnx --verify-no-changes --no-restore
+
+      - name: Write STM's SVGs in the stylesheet output and the attribute output, without and with compact output
+        env:
+          STM_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/svg
+          STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
+          STM_COMPACT_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-svg
+          STM_COMPACT_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-attribute-svg
+        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --treenode-filter "/*/*/StmSvgsTests/*"
+
+      # The flowcharts in a look of the tests, which mermaid.js does not have, so they are no corpus cases.
+      - name: Write STM's SVGs of the test look's diagrams
+        env:
+          STM_LOOK_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/look
+        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --treenode-filter "/*/*/LookSvgsTests/*"
+
+      # The animated flowcharts and sequence diagrams, with STM's stills at sampled times and at each step.
+      - name: Write STM's animated SVGs and their stills
+        env:
+          STM_ANIMATION_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/animation
+        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --treenode-filter "/*/*/AnimationSvgsTests/*"
+
+      - name: Upload the SVGs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stm-svg
+          path: .artifacts/stm
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     name: build (${{ matrix.os }})
+    needs: gate
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         # The tests of the Deadline category hold a layout or render to ResourceLimits.Default's wall-clock deadline,
@@ -64,11 +117,6 @@ jobs:
           STM_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/jit.txt
           STM_ATTRIBUTE_RESULTS_FILE: ${{ github.workspace }}/.artifacts/results/jit-attributes.txt
         run: dotnet test --solution SplashTheMusical.slnx --no-build ${{ matrix.test-filter }}
-
-      # Formatting and ILC's refusal of reflection do not depend on the OS, so only Linux checks them.
-      - name: Check formatting
-        if: matrix.os == 'ubuntu-latest'
-        run: dotnet format SplashTheMusical.slnx --verify-no-changes --no-restore
 
       # -warnaserror fails each publish on any warning, MSBuild's included. Trim, AOT and ILC warnings are errors anyway.
       - name: Publish stm with native AOT
@@ -120,8 +168,9 @@ jobs:
           compare jit-attributes.txt aot-attributes.txt "attribute outputs"
           exit $status
 
-      # ReflectionProbe.cs makes a reflection call, and the analyzers are off, so only ILC can refuse it. The publish
-      # has its own artifacts path, so it shares no native object file with the publish above.
+      # Only Linux checks ILC's refusal of reflection, because it does not depend on the OS. ReflectionProbe.cs makes a
+      # reflection call, and the analyzers are off, so only ILC can refuse it. The publish has its own artifacts path, so
+      # it shares no native object file with the publish above.
       - name: Fail unless ILC refuses a reflection call
         if: matrix.os == 'ubuntu-latest'
         shell: bash
@@ -150,6 +199,7 @@ jobs:
   # are the run's packages artifact. release.yml publishes the packages of a tag.
   packages:
     name: packages
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -174,6 +224,7 @@ jobs:
   # exact on any runner. The benchmarks job also holds the time.
   layered-budget:
     name: layered engine bytes
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -196,11 +247,11 @@ jobs:
   # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request.
   budget:
     name: budget (${{ matrix.job }})
+    needs: gate
     if: github.event_name == 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
-      fail-fast: false
       matrix:
         job: [JIT, AOT]
     steps:
@@ -225,6 +276,7 @@ jobs:
   # to main, because it takes 80 to 90 minutes of a macOS runner and the budget job already holds every pull request.
   benchmarks:
     name: benchmarks
+    needs: gate
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 120
@@ -264,49 +316,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # STM's SVGs of every corpus case in the stylesheet output and the attribute output, written once on Linux for the l4
-  # job, so the macOS job needs no .NET.
-  stm-svg:
-    name: STM's corpus SVGs
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Write STM's SVGs in the stylesheet output and the attribute output, without and with compact output
-        env:
-          STM_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/svg
-          STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
-          STM_COMPACT_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-svg
-          STM_COMPACT_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-attribute-svg
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
-
-      # The flowcharts in a look of the tests, which mermaid.js does not have, so they are no corpus cases.
-      - name: Write STM's SVGs of the test look's diagrams
-        env:
-          STM_LOOK_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/look
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"
-
-      # The animated flowcharts and sequence diagrams, with STM's stills at sampled times and at each step.
-      - name: Write STM's animated SVGs and their stills
-        env:
-          STM_ANIMATION_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/animation
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/AnimationSvgsTests/*"
-
-      - name: Upload the SVGs
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: stm-svg
-          path: .artifacts/stm
-          if-no-files-found: error
-          retention-days: 1
-
   # L4 of the parity plan and the check that the committed oracle output is what the pinned mermaid.js writes. It runs on
   # macOS because the committed boxes files name the macOS fonts Chromium falls back to for emoji and CJK text.
   #
@@ -316,7 +325,7 @@ jobs:
   # back to without changing ImageOS.
   l4:
     name: l4 and oracle freshness
-    needs: stm-svg
+    needs: gate
     runs-on: macos-latest
     timeout-minutes: 120
     env:
@@ -494,6 +503,7 @@ jobs:
   # runs on Linux. Its cache of the oracle's facts follows the l4 job's rules.
   oracle-roundtrip:
     name: oracle round trip
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
