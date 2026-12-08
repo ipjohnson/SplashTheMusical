@@ -3,8 +3,8 @@
 # Each source where acceptance or facts differ is minimized, and a type keeps up to 25 finds, one per signature.
 #
 # - The shards job splits the corpus folders with cases into 5 shards with tools/fuzz/shards.sh, so a new type joins a
-#   shard without an edit here. 5 is the number of macOS jobs GitHub runs at once for the repository.
-# - The differential job runs each shard on its own macOS runner, with the seed of the input or the run id times the
+#   shard without an edit here.
+# - The differential job runs each shard on its own macOS runner, at most 2 at once, with the seed of the input or the run id times the
 #   number of shards plus the shard's index, and keeps the shard's finds and report as its fuzz-differential-<shard>
 #   artifact.
 #
@@ -29,8 +29,11 @@
 name: Differential fuzz
 
 on:
+  # GitHub creates a scheduled run up to 11 hours after its cron time. 00:00 UTC is 7pm in New York, so a late run still
+  # starts in the night there. GitHub runs 5 macOS jobs at once for the repository, and the differential job takes 2 of
+  # them, so pull requests keep 3.
   schedule:
-    - cron: "41 3 * * *"
+    - cron: "0 0 * * *"
   workflow_dispatch:
     inputs:
       seconds:
@@ -91,6 +94,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.shards.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
