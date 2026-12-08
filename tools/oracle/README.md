@@ -56,9 +56,20 @@ Each run writes these files to the facts folder:
 ## Fuzzing
 
 ```bash
+mise run fuzz-crash [sources] [seed]  # STM alone, output in .artifacts/fuzz/crash
 mise run fuzz-diff [seconds] [seed]   # tools/fuzz/differential.sh, output in .artifacts/fuzz/differential
 mise run fuzz-add [finds]             # node tools/oracle/add.mjs <find.mmd or folder>
 ```
+
+The crash fuzzer needs no oracle. It feeds sources mutated from the corpus to STM's parser and renderer under
+`ResourceLimits.Default`, and keeps one find per signature: the exception type and the method of the first stack frame
+in STM's code, or `deadline` for a source that misses the render deadline on two renders. A find keeps the shortest
+source with its signature and the number of sources that hit it, and a type stops at 50 signatures.
+`STM_FUZZ_TYPES=usecase mise run fuzz-crash 4568 123` runs one type up to source 4567 of seed 123.
+`.github/workflows/fuzz-crash.yml` runs it each night in 8 Linux shards of 1,000,000 sources per type, each with a
+seed of its own. No pull request or push runs it. Its last job lists each signature that the open issue
+`Crash fuzz finds` does not list yet in a comment there, with the seed, index and source that reproduce it, and fails
+the run when it posts one. The workflow's header comment describes its jobs.
 
 The differential fuzzer in `tests/SplashTheMusical.Conformance/Fuzzing` asks `serve.mjs` for the facts of each source
 it makes. `serve.mjs` loads mermaid.js once, as `facts.mjs` does, and answers one source per line on stdin with the
