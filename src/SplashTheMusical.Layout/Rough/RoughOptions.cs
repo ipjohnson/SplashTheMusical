@@ -82,6 +82,15 @@ internal sealed record RoughOptions
 	public bool NodeMath { get; init; }
 
 	/// <summary>
+	/// Ticked once per scan line and per line of a pattern fill, whose count grows with the shape's size, so the render's
+	/// token and deadline stop the fill of a large shape.
+	/// </summary>
+	public LayoutCheck Check { get; init; } = LayoutCheck.None;
+
+	/// <summary>Counts the strokes of the pattern fills, which a render shares across its calls.</summary>
+	public RoughStrokeBudget Budget { get; init; } = RoughStrokeBudget.None;
+
+	/// <summary>
 	/// How much <c>path</c> simplifies a path's points before it strokes them as linear paths. 0 stands for roughjs's
 	/// unset option, and a value of 1 or more strokes the path's own segments.
 	/// </summary>

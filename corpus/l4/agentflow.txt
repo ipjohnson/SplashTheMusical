@@ -27,8 +27,8 @@ agentflow/e2e-agentflow-pr-check-3-should-render-a-decision-with-labeled-branche
 agentflow/e2e-agentflow-pr-check-4-should-render-collapsed-view	pass
 agentflow/e2e-agentflow-pr-check-5-should-render-the-v08-node-shapes	pass
 agentflow/e2e-agentflow-pr-check-6-should-render-the-coffee-website-builder-diagram	pass
-agentflow/e2e-agentflow-pr-check-should-render-every-container-kind	fail
-agentflow/e2e-agentflow-pr-check-should-render-several-collapsed-containers	fail
+agentflow/e2e-agentflow-pr-check-should-render-every-container-kind	pass
+agentflow/e2e-agentflow-pr-check-should-render-several-collapsed-containers	pass
 agentflow/e2e-agentflow-visual-check-01-basic-example	pass
 agentflow/e2e-agentflow-visual-check-02-nodes-and-shapes	pass
 agentflow/e2e-agentflow-visual-check-03-edges	pass

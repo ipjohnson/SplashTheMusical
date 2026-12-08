@@ -527,6 +527,7 @@ public sealed partial class Mermaid : IMermaid
 			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
 			Scratch = scratch,
 			Look = look.Options,
+			MathRandomSeed = options?.MathRandomSeed ?? 0,
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();

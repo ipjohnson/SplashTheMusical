@@ -23,12 +23,12 @@ internal static class RoughRenderer
 			var ops = new List<RoughOp>();
 			for (var i = 0; i < len - 1; i++)
 			{
-				ops.AddRange(DoubleLine(points[i].X, points[i].Y, points[i + 1].X, points[i + 1].Y, o));
+				DoubleLine(points[i].X, points[i].Y, points[i + 1].X, points[i + 1].Y, o, false, ops);
 			}
 
 			if (close)
 			{
-				ops.AddRange(DoubleLine(points[len - 1].X, points[len - 1].Y, points[0].X, points[0].Y, o));
+				DoubleLine(points[len - 1].X, points[len - 1].Y, points[0].X, points[0].Y, o, false, ops);
 			}
 
 			return Path(ops);
@@ -174,8 +174,8 @@ internal static class RoughRenderer
 	}
 
 	/// <summary><c>doubleLineFillOps</c>: a line of a pattern fill, drawn once when <see cref="RoughOptions.DisableMultiStrokeFill"/> is set.</summary>
-	public static List<RoughOp> DoubleLineFillOps(double x1, double y1, double x2, double y2, RoughOptions o) =>
-		DoubleLine(x1, y1, x2, y2, o, true);
+	public static void DoubleLineFillOps(double x1, double y1, double x2, double y2, RoughOptions o, List<RoughOp> ops) =>
+		DoubleLine(x1, y1, x2, y2, o, true, ops);
 
 	/// <summary><c>solidFillPolygon</c>: each list of more than two points as a move and lines, each point moved by up to <see cref="RoughOptions.MaxRandomnessOffset"/>.</summary>
 	public static RoughOpSet SolidFillPolygon(IReadOnlyList<IReadOnlyList<RoughPoint>> polygonList, RoughOptions o)
@@ -232,8 +232,8 @@ internal static class RoughRenderer
 		{
 			if (roughClosure)
 			{
-				ops.AddRange(DoubleLine(cx, cy, cx + rx * Math.Cos(strt), cy + ry * Math.Sin(strt), o));
-				ops.AddRange(DoubleLine(cx, cy, cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp), o));
+				DoubleLine(cx, cy, cx + rx * Math.Cos(strt), cy + ry * Math.Sin(strt), o, false, ops);
+				DoubleLine(cx, cy, cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp), o, false, ops);
 			}
 			else
 			{
@@ -264,7 +264,7 @@ internal static class RoughRenderer
 					first = current;
 					break;
 				case 'L':
-					ops.AddRange(DoubleLine(current.X, current.Y, data[0], data[1], o));
+					DoubleLine(current.X, current.Y, data[0], data[1], o, false, ops);
 					current = new(data[0], data[1]);
 					break;
 				case 'C':
@@ -272,7 +272,7 @@ internal static class RoughRenderer
 					current = new(data[4], data[5]);
 					break;
 				case 'Z':
-					ops.AddRange(DoubleLine(current.X, current.Y, first.X, first.Y, o));
+					DoubleLine(current.X, current.Y, first.X, first.Y, o, false, ops);
 					current = first;
 					break;
 			}
@@ -288,19 +288,27 @@ internal static class RoughRenderer
 
 	private static double OffsetOpt(double x, RoughOptions o, double roughnessGain = 1) => Offset(-x, x, o, roughnessGain);
 
-	private static List<RoughOp> DoubleLine(double x1, double y1, double x2, double y2, RoughOptions o, bool filling = false)
+	private static List<RoughOp> DoubleLine(double x1, double y1, double x2, double y2, RoughOptions o)
 	{
-		var o1 = LineOps(x1, y1, x2, y2, o, true, false);
-		if (filling ? o.DisableMultiStrokeFill : o.DisableMultiStroke)
-		{
-			return o1;
-		}
-
-		o1.AddRange(LineOps(x1, y1, x2, y2, o, true, true));
-		return o1;
+		var ops = new List<RoughOp>(4);
+		DoubleLine(x1, y1, x2, y2, o, false, ops);
+		return ops;
 	}
 
-	private static List<RoughOp> LineOps(double x1, double y1, double x2, double y2, RoughOptions o, bool move, bool overlay)
+	/// <summary><c>_doubleLine</c>, its ops added to <paramref name="ops"/>.</summary>
+	private static void DoubleLine(double x1, double y1, double x2, double y2, RoughOptions o, bool filling, List<RoughOp> ops)
+	{
+		LineOps(x1, y1, x2, y2, o, true, false, ops);
+		if (filling ? o.DisableMultiStrokeFill : o.DisableMultiStroke)
+		{
+			return;
+		}
+
+		LineOps(x1, y1, x2, y2, o, true, true, ops);
+	}
+
+	/// <summary><c>_line</c>, its ops added to <paramref name="ops"/>.</summary>
+	private static void LineOps(double x1, double y1, double x2, double y2, RoughOptions o, bool move, bool overlay, List<RoughOp> ops)
 	{
 		var lengthSq = Math.Pow(x1 - x2, 2) + Math.Pow(y1 - y2, 2);
 		var length = Math.Sqrt(lengthSq);
@@ -321,7 +329,6 @@ internal static class RoughRenderer
 		midDispY = OffsetOpt(midDispY, o, roughnessGain);
 		var preserveVertices = o.PreserveVertices;
 		var vertexOffset = overlay ? halfOffset : offset;
-		var ops = new List<RoughOp>(2);
 		if (move)
 		{
 			ops.Add(RoughOp.Move(
@@ -336,7 +343,6 @@ internal static class RoughRenderer
 			midDispY + y1 + 2 * (y2 - y1) * divergePoint + OffsetOpt(vertexOffset, o, roughnessGain),
 			x2 + (preserveVertices ? 0 : OffsetOpt(vertexOffset, o, roughnessGain)),
 			y2 + (preserveVertices ? 0 : OffsetOpt(vertexOffset, o, roughnessGain))));
-		return ops;
 	}
 
 	/// <summary><c>_bezierTo</c>: a curve from <paramref name="current"/>, the second one with its start moved too.</summary>
@@ -416,7 +422,7 @@ internal static class RoughRenderer
 		}
 		else if (len == 2)
 		{
-			ops.AddRange(LineOps(points[0].X, points[0].Y, points[1].X, points[1].Y, o, true, true));
+			LineOps(points[0].X, points[0].Y, points[1].X, points[1].Y, o, true, true, ops);
 		}
 
 		return ops;

@@ -23,7 +23,10 @@ internal static partial class ShapeDrawings
 		var innerRadius = (Truthy(node.Width) ? node.Width!.Value / 2 : labelRadius) + labelPadding;
 		var outerRadius = innerRadius + gap;
 		var group = node.IsHandDrawn
-			? Group(null, Circle(0, 0, outerRadius, rough: true), Circle(0, 0, innerRadius, rough: true))
+			? Group(
+				null,
+				Circle(0, 0, outerRadius, rough: true) with { RoughCall = new ShapeRough { Roughness = 0.2, StrokeWidth = 2.5 } },
+				Circle(0, 0, innerRadius, rough: true) with { RoughCall = new ShapeRough { Roughness = 0.2, StrokeWidth = 1.5 } })
 			: Group(null, Circle(0, 0, outerRadius, "outer-circle"), Circle(0, 0, innerRadius, "inner-circle"));
 		return Finish(group, label, LabelHelperTranslate(label), ShapeIntersect.Circle(outerRadius));
 	}
@@ -37,7 +40,26 @@ internal static partial class ShapeDrawings
 	public static ShapeGeometry StateStart(ShapeNode node)
 	{
 		var width = StateSize(node.Width, node.Height);
-		var circle = new ShapeElement { Kind = ShapeElementKind.Circle, Rx = width / 2, Class = "state-start", Rough = node.IsHandDrawn };
+		var lineColor = node.Colors.LineColor;
+		var circle = new ShapeElement
+		{
+			Kind = ShapeElementKind.Circle,
+			Rx = width / 2,
+			Class = "state-start",
+			Rough = node.IsHandDrawn,
+
+			// solidStateFill
+			RoughCall = new ShapeRough
+			{
+				NodeOverrides = false,
+				Fill = lineColor ?? ShapeRough.NoFill,
+				HachureAngle = 120,
+				HachureGap = 1.5,
+				FillWeight = 1.5,
+				Roughness = 0.7,
+				Stroke = lineColor,
+			},
+		};
 		return Finish(circle, null, default, ShapeIntersect.CircleOfWidth);
 	}
 
@@ -46,8 +68,16 @@ internal static partial class ShapeDrawings
 		var width = StateSize(node.Width, node.Height);
 		var colors = node.Colors;
 		var innerColor = colors.StateBorder ?? colors.NodeBorder;
-		var outer = Circle(0, 0, width / 2, rough: true) with { Attributes = Paints(colors.MainBackground, colors.LineColor, "2") };
-		var inner = Circle(0, 0, width * 5 / 14 / 2, rough: true) with { Attributes = Paints(innerColor, innerColor, "2") };
+		var outer = Circle(0, 0, width / 2, rough: true) with
+		{
+			Attributes = Paints(colors.MainBackground, colors.LineColor, "2"),
+			RoughCall = new ShapeRough { Stroke = colors.LineColor, StrokeWidth = 2 },
+		};
+		var inner = Circle(0, 0, width * 5 / 14 / 2, rough: true) with
+		{
+			Attributes = Paints(innerColor, innerColor, "2"),
+			RoughCall = new ShapeRough { Fill = innerColor ?? ShapeRough.NoFill, Stroke = innerColor, StrokeWidth = 2, FillStyle = "solid" },
+		};
 		var group = Group(node.IsHandDrawn ? null : "outer-path", outer, inner);
 		return Finish(group, null, default, ShapeIntersect.CircleOfWidth);
 	}
