@@ -17,6 +17,8 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Messages(scope);
 
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("trace");
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SequenceStyles.Rules(config);
 
 	public override string DiagramType => "sequence";

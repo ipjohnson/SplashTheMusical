@@ -37,12 +37,13 @@ internal sealed partial class AnimationReader
 	private static readonly string[] DashKeys = ["pattern", "offset"];
 	private static readonly string[] MarkKeys = ["at", "label", "from", "to"];
 	private static readonly string[] EndingKeys = ["name", "as", "steps", "tracks", "marks"];
-	private static readonly string[] Presets = ["build", "trace", "flow", "pulse"];
+	private static readonly string[] Presets = ["auto", "build", "trace", "flow", "pulse"];
+	private const string PresetList = "auto, build, trace, flow or pulse";
 	private static readonly string[] EaseNames = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
 	private readonly YamlSpans? _spans;
 	private readonly AnimationScope _scope;
-	private readonly Func<string?, AnimationOrder>? _order;
+	private readonly DiagramOrder? _order;
 	private readonly ResourceLimits _limits;
 	private readonly Checkpoint _checkpoint;
 	private readonly List<AnimationProblem> _problems = [];
@@ -75,7 +76,7 @@ internal sealed partial class AnimationReader
 	/// <summary>Whether a limit made the block still, so the endings after it are not read.</summary>
 	private bool _exceeded;
 
-	private AnimationReader(YamlSpans? spans, AnimationScope scope, Func<string?, AnimationOrder>? order, ResourceLimits limits, Checkpoint checkpoint)
+	private AnimationReader(YamlSpans? spans, AnimationScope scope, DiagramOrder? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		_spans = spans;
 		_scope = scope;
@@ -87,8 +88,8 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// The animation <paramref name="value"/> gives the diagram <paramref name="scope"/> holds. <paramref name="span"/>
 	/// and <paramref name="spans"/> place the problems in the source, and are empty when the value has no source.
-	/// <paramref name="order"/> gives the diagram's natural order from a node, or the roots for <c>null</c>, and is
-	/// <c>null</c> for a type that has none.
+	/// <paramref name="order"/> gives the diagram's natural order and its <c>auto</c>, and is <c>null</c> for a type that
+	/// has none.
 	/// </summary>
 	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
 	/// <exception cref="MermaidResourceLimitException">The checkpoint's deadline passes.</exception>
@@ -97,7 +98,7 @@ internal sealed partial class AnimationReader
 		YamlSpan span,
 		YamlSpans? spans,
 		AnimationScope scope,
-		Func<string?, AnimationOrder>? order,
+		DiagramOrder? order,
 		ResourceLimits limits,
 		Checkpoint checkpoint = default)
 	{
@@ -113,7 +114,7 @@ internal sealed partial class AnimationReader
 	public static MermaidValue? Expand(
 		MermaidValue value,
 		AnimationScope scope,
-		Func<string?, AnimationOrder>? order,
+		DiagramOrder? order,
 		ResourceLimits limits,
 		Checkpoint checkpoint = default)
 	{
@@ -133,11 +134,11 @@ internal sealed partial class AnimationReader
 				Report(
 					AnimationProblemCode.InvalidValue,
 					root,
-					$"'{root.Value.String}' is not a preset: write build, trace, flow or pulse, or a map with tracks",
+					$"'{root.Value.String}' is not a preset: write {PresetList}, or a map with tracks",
 					Suggestions.Closest(root.Value.String, Presets));
 				return Build();
 			default:
-				Report(AnimationProblemCode.InvalidValue, root, $"the animation block is a {Kind(root.Value)}: write a preset such as build, or a map with tracks");
+				Report(AnimationProblemCode.InvalidValue, root, $"the animation block is a {Kind(root.Value)}: write a preset such as auto, or a map with tracks");
 				return Build();
 		}
 
@@ -685,7 +686,7 @@ internal sealed partial class AnimationReader
 		string message;
 		if (Entry(root, "preset") is null)
 		{
-			message = $"'{key}' applies only to a preset: write preset: and build, trace, flow or pulse, or remove {key}";
+			message = $"'{key}' applies only to a preset: write preset: and {PresetList}, or remove {key}";
 		}
 		else if (!_scope.Animated || _order is null)
 		{
