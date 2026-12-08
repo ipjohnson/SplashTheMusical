@@ -19,6 +19,15 @@ export const typeUrl = type => withBase('/compare/' + type)
 export const absolute = url => new URL(url, window.location.href).href
 
 export const formatScore = score => (score === null || score === undefined ? 'no score' : score.toFixed(4))
+
+// An entry of a snapshot taken before scores.txt had the worst region has no worst.
+export const hasWorst = entry => entry.worst !== null && entry.worst !== undefined
+
+// The L4 pass rule of a type, with its threshold and floor. A history written before the floor states only the threshold.
+export const passRule = history =>
+	history.floor === undefined
+		? `A case passes when its similarity is at least ${history.threshold}.`
+		: `A case passes when its similarity is at least ${history.threshold} and its worst region, the least similar 32 by 32 pixel block of the raster, is at least ${history.floor}.`
 export const percent = (part, whole) => (whole ? ((100 * part) / whole).toFixed(1) + '%' : '-')
 
 // The last entry of each case that is still in the corpus.
@@ -28,13 +37,14 @@ export const latest = history =>
 		.filter(c => !c.removed)
 
 // The GitHub link that opens the comparison issue form with the case filled in.
-export function issueUrl({ name, entry, snapshot, threshold, source }) {
+export function issueUrl({ name, entry, snapshot, history, source }) {
 	const params = new URLSearchParams()
 	params.set('template', 'comparison.yml')
 	params.set('title', `[${name}] `)
 	params.set('case', name)
 	params.set('snapshot', snapshot ? `${snapshot.id} (${repository}/commit/${snapshot.commit}), mermaid.js ${snapshot.mermaid}` : entry.snapshot)
-	params.set('score', `${formatScore(entry.score)} against a threshold of ${threshold}, outcome ${entry.outcome}`)
+	const worst = hasWorst(entry) ? `, worst region ${formatScore(entry.worst)} against a floor of ${history.floor}` : ''
+	params.set('score', `${formatScore(entry.score)} against a threshold of ${history.threshold}${worst}, outcome ${entry.outcome}`)
 	const images = [
 		entry.oracle ? `mermaid.js:\n![mermaid.js](${absolute(imageUrl(entry.oracle))})` : 'mermaid.js: no drawing',
 		entry.stm ? `STM:\n![STM](${absolute(imageUrl(entry.stm))})` : 'STM: no drawing',

@@ -39,13 +39,18 @@ not linted. The roles are the `Roles` table in `OverlapLint.cs`.
 | `canvas` | How far the canvas width and height may differ, from 0 to 1 |
 | `overlap` | The least intersection over union of a box and its counterpart, from 0 to 1 |
 | `raster` | The least structural similarity of STM's raster to mermaid.js's at L4, from 0 to 1 |
+| `rasterFloor` | The least structural similarity of the worst 32 by 32 pixel region of STM's raster at L4, from 0 to 1. Optional, 0.6 by default |
 | `rasterReportOnly` | `true` when L4 reports the type's scores and does not judge them. Optional, `false` by default |
 | `topology` | `true` when L3 checks only the order of the box centres on each axis and the overlaps `OverlapLint` finds, and not the canvas size or each box's overlap with its counterpart. Optional, `false` by default |
 | `reason` | Why the type is looser than the starting tolerances. Optional |
 
-Every corpus type has a file. The starting tolerances are a `canvas` of 0.05, an `overlap` of 0.8 and a `raster` of
-0.9. A type may tighten them freely. A file with a larger `canvas`, a smaller `overlap` or `raster`, or
-`rasterReportOnly` or `topology` set fails `ToleranceTests` unless it has a `reason`.
+Every corpus type has a file. The starting tolerances are a `canvas` of 0.05, an `overlap` of 0.8, a `raster` of 0.9 and
+a `rasterFloor` of 0.6. A type may tighten them freely. A file with a larger `canvas`, a smaller `overlap`, `raster` or
+`rasterFloor`, or `rasterReportOnly` or `topology` set fails `ToleranceTests` unless it has a `reason`. The starting
+floor is `startFloor` in `tools/oracle/tolerances.mjs`, and `ToleranceTests` fails when `Tolerance.StartRasterFloor`
+differs from it.
+
+`git` and `cynefin` lower `rasterFloor`, each for the by-design cause its `reason` names.
 
 `mindmap` and `architecture` set `rasterReportOnly` and `topology`, because their default layouts are force-directed.
 The plan makes L4 report-only for such types, and holds them to topology at L3.

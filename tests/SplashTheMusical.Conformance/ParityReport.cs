@@ -34,7 +34,7 @@ public static class ParityReport
 		+ "| L1 Model | STM parses the same nodes, edges, labels and options. | Exact |\n"
 		+ "| L2 Structure | STM draws the same elements, shapes, markers and labels. | Exact |\n"
 		+ "| L3 Geometry | STM's boxes are in the same order, rank and place, at about the same size. | The type's tolerance. By default the canvas is within 5%, each box overlaps its counterpart by at least 80%, and STM has no overlap that mermaid.js does not have. |\n"
-		+ "| L4 Visual | A raster of STM's SVG looks like mermaid.js's, both drawn in the same Chromium. | Structural similarity of at least the type's threshold, 0.90 by default. A force-directed type is report-only, and its scores are not judged. |\n\n"
+		+ "| L4 Visual | A raster of STM's SVG looks like mermaid.js's, both drawn in the same Chromium. | Structural similarity of at least the type's threshold, 0.90 by default, and in its least similar 32 by 32 pixel region of at least the type's floor, 0.60 by default. A force-directed type is report-only, and its scores are not judged. |\n\n"
 		+ "The last three columns count the entries of the type's ledger, one per case and level where STM differs:\n\n"
 		+ "| Column | What it counts |\n"
 		+ "|---|---|\n"

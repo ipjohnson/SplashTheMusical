@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace SplashTheMusical.Conformance;
 
 public class ToleranceTests
@@ -16,10 +18,33 @@ public class ToleranceTests
 	{
 		var problems = new List<string>();
 
-		var tolerance = Tolerance.Parse("pie.json", """{ "canvas": 0.02, "overlap": 0.9, "raster": 0.95 }""", problems);
+		var tolerance = Tolerance.Parse("pie.json", """{ "canvas": 0.02, "overlap": 0.9, "raster": 0.95, "rasterFloor": 0.7 }""", problems);
 
-		tolerance.Should().Be(new Tolerance(0.02, 0.9, 0.95));
+		tolerance.Should().Be(new Tolerance(0.02, 0.9, 0.95, RasterFloor: 0.7));
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	public void AFileWithoutRasterFloorHasTheStartingFloor()
+	{
+		var problems = new List<string>();
+
+		var tolerance = Tolerance.Parse("pie.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9 }""", problems);
+
+		NotNull(tolerance);
+		tolerance.RasterFloor.Should().Be(Tolerance.StartRasterFloor);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	public void TheStartingFloorIsTheOraclesStartingFloor()
+	{
+		var file = Path.Combine(CorpusCheck.RepositoryRoot, "tools", "oracle", "tolerances.mjs");
+		var line = File.ReadLines(file).Single(l => l.StartsWith("export const startFloor = ", StringComparison.Ordinal));
+
+		var floor = double.Parse(line["export const startFloor = ".Length..], CultureInfo.InvariantCulture);
+
+		floor.Should().Be(Tolerance.StartRasterFloor);
 	}
 
 	[Test]
@@ -31,13 +56,15 @@ public class ToleranceTests
 		_ = Tolerance.Parse("xychart.json", """{ "canvas": 0.05, "overlap": 0.7, "raster": 0.9 }""", problems);
 		_ = Tolerance.Parse("radar.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.85 }""", problems);
 		_ = Tolerance.Parse("venn.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "rasterReportOnly": true }""", problems);
+		_ = Tolerance.Parse("git.json", """{ "canvas": 0.05, "overlap": 0.8, "raster": 0.9, "rasterFloor": 0.4 }""", problems);
 
 		LineAssert.Equal(
 			problems,
-			"pie.json: canvas 0.08, overlap 0.8, raster 0.9 and rasterReportOnly false are looser than 0.05, 0.8, 0.9 and false, and it has no reason",
-			"xychart.json: canvas 0.05, overlap 0.7, raster 0.9 and rasterReportOnly false are looser than 0.05, 0.8, 0.9 and false, and it has no reason",
-			"radar.json: canvas 0.05, overlap 0.8, raster 0.85 and rasterReportOnly false are looser than 0.05, 0.8, 0.9 and false, and it has no reason",
-			"venn.json: canvas 0.05, overlap 0.8, raster 0.9 and rasterReportOnly true are looser than 0.05, 0.8, 0.9 and false, and it has no reason"
+			"pie.json: canvas 0.08, overlap 0.8, raster 0.9, rasterFloor 0.6 and rasterReportOnly false are looser than 0.05, 0.8, 0.9, 0.6 and false, and it has no reason",
+			"xychart.json: canvas 0.05, overlap 0.7, raster 0.9, rasterFloor 0.6 and rasterReportOnly false are looser than 0.05, 0.8, 0.9, 0.6 and false, and it has no reason",
+			"radar.json: canvas 0.05, overlap 0.8, raster 0.85, rasterFloor 0.6 and rasterReportOnly false are looser than 0.05, 0.8, 0.9, 0.6 and false, and it has no reason",
+			"venn.json: canvas 0.05, overlap 0.8, raster 0.9, rasterFloor 0.6 and rasterReportOnly true are looser than 0.05, 0.8, 0.9, 0.6 and false, and it has no reason",
+			"git.json: canvas 0.05, overlap 0.8, raster 0.9, rasterFloor 0.4 and rasterReportOnly false are looser than 0.05, 0.8, 0.9, 0.6 and false, and it has no reason"
 		);
 	}
 
@@ -53,7 +80,7 @@ public class ToleranceTests
 		withReason.Should().Be(new Tolerance(0.05, 0.8, 0.9, false, "force-directed", true));
 		LineAssert.Equal(
 			problems,
-			"mindmap.json: canvas 0.05, overlap 0.8, raster 0.9, rasterReportOnly false and topology true are looser than 0.05, 0.8, 0.9 and false, and it has no reason",
+			"mindmap.json: canvas 0.05, overlap 0.8, raster 0.9, rasterFloor 0.6, rasterReportOnly false and topology true are looser than 0.05, 0.8, 0.9, 0.6 and false, and it has no reason",
 			"pie.json: topology is not true or false"
 		);
 	}
@@ -79,21 +106,22 @@ public class ToleranceTests
 		var problems = new List<string>();
 
 		_ = Tolerance.Parse("a.json", "[]", problems);
-		_ = Tolerance.Parse("b.json", """{ "canvas": 2, "overlap": "high", "rasterReportOnly": 1, "reason": 1, "ssim": 0.9 }""", problems);
+		_ = Tolerance.Parse("b.json", """{ "canvas": 2, "overlap": "high", "rasterFloor": -1, "rasterReportOnly": 1, "reason": 1, "ssim": 0.9 }""", problems);
 		_ = Tolerance.Parse("c.json", "{", problems);
 
-		problems.Count().Should().Be(8);
+		problems.Count().Should().Be(9);
 		LineAssert.Equal(
-			problems.Take(7),
+			problems.Take(8),
 			"a.json: is not a JSON object",
 			"b.json: canvas is not a number from 0 to 1",
 			"b.json: overlap is not a number from 0 to 1",
+			"b.json: rasterFloor is not a number from 0 to 1",
 			"b.json: rasterReportOnly is not true or false",
 			"b.json: reason is not a string",
-			"b.json: ssim is not canvas, overlap, raster, rasterReportOnly, topology or reason",
+			"b.json: ssim is not canvas, overlap, raster, rasterFloor, rasterReportOnly, topology or reason",
 			"b.json: needs canvas, overlap and raster"
 		);
-		problems[7].Should().StartWith("c.json: ");
+		problems[8].Should().StartWith("c.json: ");
 	}
 
 	[Test]

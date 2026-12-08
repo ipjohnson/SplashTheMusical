@@ -15,8 +15,20 @@ namespace SplashTheMusical.Conformance;
 /// True when L3 judges only the topology of the type's boxes, the order of their centres on each axis and the overlaps
 /// <see cref="OverlapLint"/> finds, and not the size of the canvas or how far each box overlaps its counterpart.
 /// </param>
-public sealed record Tolerance(double Canvas, double Overlap, double Raster, bool RasterReportOnly = false, string? Reason = null, bool Topology = false)
+/// <param name="RasterFloor">The least structural similarity of the worst region of STM's raster at L4.</param>
+public sealed record Tolerance(
+	double Canvas,
+	double Overlap,
+	double Raster,
+	bool RasterReportOnly = false,
+	string? Reason = null,
+	bool Topology = false,
+	double RasterFloor = Tolerance.StartRasterFloor
+)
 {
+	/// <summary>The starting floor of the worst region, <c>startFloor</c> in tools/oracle/raster.mjs.</summary>
+	public const double StartRasterFloor = 0.6;
+
 	/// <summary>The starting tolerances of section 7 of docs/mermaid-parity-plan.md. A type may only be tighter without a reason.</summary>
 	public static Tolerance Start { get; } = new(0.05, 0.8, 0.9);
 
@@ -24,7 +36,8 @@ public sealed record Tolerance(double Canvas, double Overlap, double Raster, boo
 
 	public static string FileName(string type) => type + ".json";
 
-	public bool IsLooserThanStart => Canvas > Start.Canvas || Overlap < Start.Overlap || Raster < Start.Raster || RasterReportOnly || Topology;
+	public bool IsLooserThanStart =>
+		Canvas > Start.Canvas || Overlap < Start.Overlap || Raster < Start.Raster || RasterFloor < Start.RasterFloor || RasterReportOnly || Topology;
 
 	/// <param name="file">The name problems are reported against.</param>
 	public static Tolerance? Parse(string file, string json, List<string> problems)
@@ -51,6 +64,7 @@ public sealed record Tolerance(double Canvas, double Overlap, double Raster, boo
 			double? canvas = null;
 			double? overlap = null;
 			double? raster = null;
+			var rasterFloor = StartRasterFloor;
 			var reportOnly = false;
 			var topology = false;
 			string? reason = null;
@@ -66,6 +80,9 @@ public sealed record Tolerance(double Canvas, double Overlap, double Raster, boo
 						break;
 					case "raster":
 						raster = Fraction(file, property, problems);
+						break;
+					case "rasterFloor":
+						rasterFloor = Fraction(file, property, problems) ?? rasterFloor;
 						break;
 					case "rasterReportOnly" when property.Value.ValueKind is JsonValueKind.True or JsonValueKind.False:
 						reportOnly = property.Value.GetBoolean();
@@ -86,7 +103,7 @@ public sealed record Tolerance(double Canvas, double Overlap, double Raster, boo
 						problems.Add($"{file}: reason is not a string");
 						break;
 					default:
-						problems.Add($"{file}: {property.Name} is not canvas, overlap, raster, rasterReportOnly, topology or reason");
+						problems.Add($"{file}: {property.Name} is not canvas, overlap, raster, rasterFloor, rasterReportOnly, topology or reason");
 						break;
 				}
 			}
@@ -97,7 +114,7 @@ public sealed record Tolerance(double Canvas, double Overlap, double Raster, boo
 				return null;
 			}
 
-			var tolerance = new Tolerance(canvas.Value, overlap.Value, raster.Value, reportOnly, string.IsNullOrWhiteSpace(reason) ? null : reason, topology);
+			var tolerance = new Tolerance(canvas.Value, overlap.Value, raster.Value, reportOnly, string.IsNullOrWhiteSpace(reason) ? null : reason, topology, rasterFloor);
 			if (tolerance.IsLooserThanStart && tolerance.Reason is null)
 			{
 				var reportOnlyText = tolerance.RasterReportOnly ? "true" : "false";
@@ -105,7 +122,7 @@ public sealed record Tolerance(double Canvas, double Overlap, double Raster, boo
 				problems.Add(
 					string.Create(
 						CultureInfo.InvariantCulture,
-						$"{file}: canvas {tolerance.Canvas}, overlap {tolerance.Overlap}, raster {tolerance.Raster}{flags} are looser than {Start.Canvas}, {Start.Overlap}, {Start.Raster} and false, and it has no reason"
+						$"{file}: canvas {tolerance.Canvas}, overlap {tolerance.Overlap}, raster {tolerance.Raster}, rasterFloor {tolerance.RasterFloor}{flags} are looser than {Start.Canvas}, {Start.Overlap}, {Start.Raster}, {Start.RasterFloor} and false, and it has no reason"
 					)
 				);
 			}

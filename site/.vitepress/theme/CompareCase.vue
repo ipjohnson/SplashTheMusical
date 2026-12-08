@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { load, imageUrl, sourceUrl, typeUrl, issueUrl, formatScore, repository } from './data.js'
+import { load, imageUrl, sourceUrl, typeUrl, issueUrl, formatScore, hasWorst, passRule, repository } from './data.js'
 
 const name = ref('')
 const history = ref()
@@ -39,7 +39,7 @@ watch(entry, async e => {
 })
 
 const report = computed(() =>
-	entry.value && issueUrl({ name: name.value, entry: entry.value, snapshot: snapshot.value, threshold: history.value.threshold, source: source.value }),
+	entry.value && issueUrl({ name: name.value, entry: entry.value, snapshot: snapshot.value, history: history.value, source: source.value }),
 )
 const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`is:issue label:comparison in:title "[${name.value}]"`)}`)
 </script>
@@ -57,7 +57,12 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 			Snapshot <a :href="`${repository}/commit/${snapshot?.commit}`">{{ entry.snapshot }}</a>,
 			mermaid.js {{ snapshot?.mermaid }}.
 			Similarity <strong>{{ formatScore(entry.score) }}</strong> against a threshold of {{ history.threshold }},
+			<template v-if="hasWorst(entry)">worst region <strong>{{ formatScore(entry.worst) }}</strong> against a floor of {{ history.floor }},</template>
+			<template v-else-if="entry.score !== null">no worst-region score in this snapshot,</template>
 			<span :class="['compare-outcome', entry.outcome.replace('/', '')]">{{ entry.outcome }}</span>.
+		</p>
+		<p>
+			{{ passRule(history) }}<span v-if="history.reportOnly"> {{ type }} is report-only, so its scores are not judged.</span>
 		</p>
 		<div class="compare-actions">
 			<a class="compare-button brand" :href="report" target="_blank" rel="noopener">Report a difference</a>
@@ -93,6 +98,7 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 					<span v-else class="compare-missing">nothing</span>
 					<span>{{ e.snapshot }}</span>
 					<span>{{ formatScore(e.score) }}</span>
+					<span v-if="hasWorst(e)">worst {{ formatScore(e.worst) }}</span>
 				</button>
 			</div>
 		</template>
