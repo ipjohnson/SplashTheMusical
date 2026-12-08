@@ -532,7 +532,6 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		}
 	}
 
-	/// <summary>The measured SVG labels of the drawing's nodes, by id, and of its edges, by their place in the document.</summary>
 	/// <summary>The ids of the clusters <paramref name="drawing"/> and the subgraph drawings in it draw.</summary>
 	private static void ClusterIds(FlowchartDrawing drawing, HashSet<string> ids)
 	{
@@ -550,6 +549,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		}
 	}
 
+	/// <summary>The measured SVG labels of the drawing's nodes, by id, and of its edges, by their place in the document.</summary>
 	private static void SvgLabels(FlowchartDrawing drawing, Dictionary<string, FlowchartLabelBox> nodes, Dictionary<int, FlowchartLabelBox> edges)
 	{
 		foreach (var edge in drawing.Edges)
