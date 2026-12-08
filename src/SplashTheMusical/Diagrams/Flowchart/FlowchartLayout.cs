@@ -180,6 +180,9 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <summary>The box behind each edge label, or <c>null</c> for no background.</summary>
 	public EdgeLabelBackground? EdgeLabelBackground { get; init; }
 
+	/// <summary>The box behind the label of an icon or image shape, or <c>null</c> for no background.</summary>
+	public PictureLabelBackground? PictureLabelBackground { get; init; }
+
 	/// <summary>The size the diagram's styles give an edge's centre label, or <c>null</c> for <see cref="FontSize"/>.</summary>
 	public double? EdgeLabelFontSize { get; init; }
 
@@ -281,6 +284,38 @@ internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers =
 		&& variables.Entries.TryGetValue(name, out var value) && value.Kind == MermaidValueKind.String
 			? value.String
 			: null;
+}
+
+/// <summary>
+/// The box <c>labelHelper</c>'s <c>addBackground</c> gives the label of an icon or image shape. An HTML label's
+/// <c>div.labelBkg</c> paints <paramref name="Faded"/>, and its <c>p</c>, which fills the div, the
+/// <c>.icon-shape p</c> rule's <paramref name="Paint"/>. Both are background colours no <c>rect</c> rule reaches, so
+/// they are <c>path</c>s. An SVG label's box is <c>createFormattedText</c>'s <c>rect.background</c>, which the
+/// <c>.icon-shape .label rect</c> rule paints.
+/// </summary>
+internal sealed record PictureLabelBackground(string? Faded, string Paint)
+{
+	/// <summary>The background of the theme's <c>edgeLabelBackground</c>, or <c>null</c> when the theme has none.</summary>
+	public static PictureLabelBackground? Of(string? edgeLabelBackground)
+	{
+		if (edgeLabelBackground is null)
+		{
+			return null;
+		}
+
+		// khroma throws on a colour it cannot read, and the stylesheet's .labelBkg rule is then left without it.
+		string? faded;
+		try
+		{
+			faded = Themes.Khroma.Fade(edgeLabelBackground, 0.5);
+		}
+		catch (FormatException)
+		{
+			faded = null;
+		}
+
+		return new PictureLabelBackground(faded, edgeLabelBackground);
+	}
 }
 
 /// <summary><c>insertTitle</c>'s text: the front matter title, centred over the drawing, with the diagram's title class.</summary>

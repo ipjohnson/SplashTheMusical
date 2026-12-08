@@ -726,6 +726,30 @@ internal static class FlowchartRenderer
 		svg.EndElement();
 	}
 
+	private static void WritePictureLabelBackground(SvgWriter svg, FlowchartLabelBox label, PictureLabelBackground background)
+	{
+		if (label.Html)
+		{
+			if (background.Faded is { } faded)
+			{
+				WriteLabelBox(svg, label, faded);
+			}
+
+			WriteLabelBox(svg, label, background.Paint);
+			return;
+		}
+
+		// The measure took the background's 2 px on each side into the label's box.
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.Class, "background");
+		svg.WriteAttribute(SvgName.X, label.X);
+		svg.WriteAttribute(SvgName.Y, label.Y);
+		svg.WriteAttribute(SvgName.Width, label.Width);
+		svg.WriteAttribute(SvgName.Height, label.Height);
+		svg.WriteAttribute(SvgName.Stroke, "none");
+		svg.EndElement();
+	}
+
 	// A path, which the stylesheets' .edgeLabel rect rules do not match.
 	private static void WriteLabelBox(SvgWriter svg, FlowchartLabelBox label, string paint)
 	{
@@ -1270,6 +1294,11 @@ internal static class FlowchartRenderer
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "label");
 			svg.WriteAttribute(SvgName.Transform, Translate(geometry.LabelTranslate.X, geometry.LabelTranslate.Y));
+			if (style.PictureLabelBackground is { } background && (HasClass(node.Classes, "icon-shape") || HasClass(node.Classes, "image-shape")))
+			{
+				WritePictureLabelBackground(svg, label, background);
+			}
+
 			WriteText(svg, label, style, "nodeLabel", atShapeOrigin: true);
 			svg.EndElement();
 		}
@@ -1468,7 +1497,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Stroke, "none");
 		var svgText = !label.Html && ((atShapeOrigin && !label.AlignStart) || label.AtTextOrigin);
 		var left = atShapeOrigin ? label.X : 0;
-		var baseline = svgText ? size : (label.LineHeight / 2) + (size * 0.35);
+		var baseline = svgText ? size : label.Inset + (label.LineHeight / 2) + (size * 0.35);
 		for (var i = 0; i < label.Lines.Count; i++)
 		{
 			var line = label.Lines[i];

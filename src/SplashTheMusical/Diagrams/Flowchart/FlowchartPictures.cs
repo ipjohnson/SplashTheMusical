@@ -45,8 +45,8 @@ internal sealed class FlowchartPictures(DiagramRenderContext context)
 
 		var idPrefix = context.SvgId + "-icon" + _icons++.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-";
 		var (left, top, width, height, transform) = icon.Drawing();
+		// No class: the neo look's .icon-shape .icon rule would fill and shadow it, and mermaid.js's group has none.
 		svg.StartElement("g");
-		svg.WriteAttribute("class", "icon");
 		svg.WriteAttribute("transform", new SvgTranslate(picture.MinX, picture.MinY));
 		var color = node.IconColor is { } stroke && SvgValues.IsAllowedPaint(stroke) ? stroke : style.NodeStroke;
 		if (color is not null && SvgValues.IsAllowedPaint(color))

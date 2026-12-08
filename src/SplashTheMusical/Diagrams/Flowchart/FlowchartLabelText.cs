@@ -42,6 +42,9 @@ internal sealed class FlowchartLabelBox
 	/// <summary>The top of an SVG label's <c>getBBox</c>, below the text's origin. It is 0 for an HTML label.</summary>
 	public double Y { get; init; }
 
+	/// <summary>The padding of each side of an HTML label's <c>p</c>, which moves its lines down, or 0.</summary>
+	public double Inset { get; init; }
+
 	/// <summary>
 	/// Whether the renderer starts each line at the box's left rather than centring it, as a label with
 	/// <c>text-align: left</c> or <c>text-anchor: start</c> shows.
@@ -217,7 +220,7 @@ internal static class FlowchartLabelText
 			if (unwrapped < wrapWidth)
 			{
 				// The lines are the label's, which no caller changes after measuring.
-				return new FlowchartLabelBox(lines, Math.Max(unwrapped, minWidth), (lineHeight * lines.Count) + (2 * inset), lineHeight, true);
+				return new FlowchartLabelBox(lines, Math.Max(unwrapped, minWidth), (lineHeight * lines.Count) + (2 * inset), lineHeight, true) { Inset = inset };
 			}
 
 			// A piece's width is the distance between its ends, each placed on the line and rounded up.
@@ -249,6 +252,7 @@ internal static class FlowchartLabelText
 			return new FlowchartLabelBox(wrappedLines, Math.Max(width, minWidth), (lineHeight * wrappedLines.Count) + (2 * inset), lineHeight, true)
 			{
 				LineShifts = shifts,
+				Inset = inset,
 			};
 		}
 
