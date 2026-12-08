@@ -43,6 +43,8 @@ To draw in another font, build an `ITextMeasurer` from that font's files, one fi
 in `SvgOutput.FontFamily`, as [Labels in your own font](/guide/fonts) describes:
 
 ```csharp
+using SplashTheMusical.Text;
+
 var faces = new[] { "IBMPlexSans-Regular.ttf", "IBMPlexSans-Bold.ttf" }.Select(File.ReadAllBytes);
 var measurer = FontFileTextMeasurer.FromBytes("IBM Plex Sans", faces);
 var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes with { FontFamily = "IBM Plex Sans" } }, textMeasurer: measurer);

@@ -208,6 +208,11 @@ string manifest = animated.Manifest; // The steps, their labels and the tracks.
 string bundle = animated.WriteBundle(); // The manifest with every SVG's text inlined, as one JSON document.
 string still = animated.FrameAtStep(2); // The still at the end of the third step.
 string frame = animated.FrameAt(TimeSpan.FromSeconds(1.5));
+
+// The host's own drawing, such as flutter_svg's SvgPicture.string.
+static void Draw(string svg)
+{
+}
 ```
 
 `rendered.Svg` is the SVG of the output the options name, the string `RenderSvg` gives. In the stylesheet output it
