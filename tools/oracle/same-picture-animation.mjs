@@ -13,7 +13,8 @@
 // - whole: the structural similarity of the two rasters, as same-picture.mjs scores them, under 0.99.
 // - moved: the mean similarity of the windows where either raster differs from its own frame at the cycle's end, under
 //   0.97. The whole score dilutes a difference in one edge's highlight with the rest of the diagram.
-// - dots: the travel dots Chromium shows, .stm-anim-dot, and those FrameAt draws, circles without a class, differ in
+// - dots: the travel dots Chromium shows, .stm-anim-dot, and those FrameAt draws, circles without a class outside a
+//   node, differ in
 //   number or a centre moves by more than a pixel. A dot of radius 4 changes too few windows for either similarity.
 //
 // The run also fails on a case whose steps differ in number from its step files, and on a case without an animation of
@@ -213,7 +214,8 @@ async function emulate(handle, { reduced = false, print = false } = {}) {
 }
 
 const browserDots = '.stm-anim-dot'
-const stillDots = 'circle:not([class])'
+// A state diagram's end state is two circles without a class in its node.
+const stillDots = 'circle:not([class]):not(g.node circle)'
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })
