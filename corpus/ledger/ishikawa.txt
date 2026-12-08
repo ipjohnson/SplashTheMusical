@@ -1,5 +1,7 @@
 # The parity ledger of ishikawa. corpus/ledger/README.md describes it.
-bug #61
-e2e-ishikawa-pr-check-6-should-render-with-handdrawn-look	L3
 bug #191
 stm-ishikawa-text	L3
+bug #61
+e2e-ishikawa-pr-check-6-should-render-with-handdrawn-look	L3
+bug #644
+gh-xo-zuzu-1	L3

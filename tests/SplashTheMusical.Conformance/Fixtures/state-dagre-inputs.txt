@@ -15,3 +15,9 @@ fuzz-b2a4be051b4d2640
 bug #336
 fuzz-3561f81d5ead6553
 fuzz-d1f62f22d550d903
+# Third-party cases not yet sorted by cause.
+bug #644
+gh-itismyfield-agentdesk-2
+gh-lienjack-learn-agent-1
+gh-lienjack-learn-agent-2
+gh-murex-tcr-2
