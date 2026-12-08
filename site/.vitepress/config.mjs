@@ -32,8 +32,21 @@ export default defineConfig({
 					text: 'Guide',
 					items: [
 						{ text: 'Getting started', link: '/guide/getting-started' },
-						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+						{ text: 'Parsing and diagnostics', link: '/guide/parsing' },
+						{ text: 'Generating and writing', link: '/guide/generating' },
+						{ text: 'The stm command', link: '/guide/cli' },
+						{ text: 'Limits for untrusted input', link: '/guide/untrusted-input' },
+						{ text: 'Layout engines', link: '/guide/layout-engines' },
+						{ text: 'Strict styling', link: '/guide/strict-styling' },
+						{ text: 'Performance', link: '/guide/performance' },
+					],
+				},
+				{
+					text: 'Drawing',
+					items: [
 						{ text: 'Looks', link: '/guide/looks' },
+						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+						{ text: 'Labels in your own font', link: '/guide/fonts' },
 						{ text: 'Animated diagrams', link: '/guide/animation' },
 					],
 				},
