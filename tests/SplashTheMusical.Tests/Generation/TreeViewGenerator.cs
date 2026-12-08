@@ -13,7 +13,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <remarks>
 /// No name holds an HTML tag but <c>&lt;br&gt;</c>, because mermaid.js rewrites a tag's attributes before it parses,
 /// or <c>%</c> where it holds <c>%%</c>, which would start a comment or a directive. A name with both quotes that is not
-/// a bare name loses its single quotes, and a file's name loses the <c>/</c> at its end, because no form could hold
+/// a bare name before an icon loses its single quotes, and a file's name loses the <c>/</c> at its end, because no form could hold
 /// them. A box-drawn document has no tab or line break in a name or description, which the box-drawing step rewrites,
 /// and no branch character, which it reads as a row's prefix.
 /// </remarks>
@@ -130,7 +130,7 @@ public static class TreeViewGenerator
 			}
 
 			var token = nodeType == TreeViewNodeType.Directory ? next + "/" : next;
-			if (next.Contains('"', StringComparison.Ordinal) && next.Contains('\'', StringComparison.Ordinal) && !TreeViewWriter.IsBare(token))
+			if (next.Contains('"', StringComparison.Ordinal) && next.Contains('\'', StringComparison.Ordinal) && !TreeViewWriter.IsBare(token, " icon(none)"))
 			{
 				next = GenText.Without(next, "'");
 			}
