@@ -215,7 +215,7 @@ public class SwimlaneReplayTests
 		return shapes;
 	}
 
-	private static IEnumerable<string> Boxes(string kind,List<RecordedBox> expected, Dictionary<string, SwimlaneNode> byId, bool includeLabels)
+	private static IEnumerable<string> Boxes(string kind, List<RecordedBox> expected, Dictionary<string, SwimlaneNode> byId, bool includeLabels)
 	{
 		foreach (var box in expected)
 		{
