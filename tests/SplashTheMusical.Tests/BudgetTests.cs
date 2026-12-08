@@ -278,8 +278,55 @@ public class BudgetTests
 		VerifyEquivalent(keys, (
 			from job in Runs.AllJobs
 			from id in own.Unlike.Keys
-			from kind in new[] { "bytes", "time" }
+			from kind in keys.Contains($"{job} {id} render {Budget.OpenKind}") ? new[] { Budget.OpenKind } : new[] { "bytes", "time" }
 			select $"{job} {id} render {kind}").ToHashSet());
+	}
+
+	[Test]
+	public void MeasuresAndPrintsARowWithAnOpenLineWithoutHoldingIt()
+	{
+		var open = Own([new OwnRow(OwnKey, Budget.OpenKind, 0, "why", "#623")]);
+		var (exit, lines, asked) = RunOwn(open, ratio: 30, bytes: 5_700_000);
+
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Contain("AOT flowchart-medium render-classic");
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render: open under #623 in docs/benchmarks/own-budget.txt, so not held: allocation 5700000 B to 5000 B in the classic look, 30.000 of STM's render in the classic look", StringComparison.Ordinal)).Should().BeTrue();
+	}
+
+	[Test]
+	public void TheFilesSayARowWithAnOpenLineIsNotHeld()
+	{
+		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		var run = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		try
+		{
+			ResultFile.Write(baseline, "Baseline", "", [], OwnBaseline);
+			ResultFile.Write(run, "Run", "", [],
+			[
+				new("AOT", "flowchart-medium", "parse", 50, 900, 2000),
+				new("AOT", "flowchart-medium", "render", 50, 90000, 90000),
+				new("AOT", "flowchart-medium", "render-attributes", 50, 90000, 80000),
+			]);
+			var output = new StringWriter();
+			var exit = Budget.Run(baseline, run, Flowchart, ["flowchart-medium"], [], output, own: Own([new OwnRow(OwnKey, Budget.OpenKind, 0, "why", "#623")]));
+
+			exit.Should().Be(0, $"{output}");
+			output.ToString().Should().Contain("AOT flowchart-medium render: open under #623 in docs/benchmarks/own-budget.txt, so not held");
+		}
+		finally
+		{
+			File.Delete(baseline);
+			File.Delete(run);
+		}
+	}
+
+	[Test]
+	public void FailsAnOpenLineOfARowTheRuleDoesNotCover()
+	{
+		var (exit, lines, _) = RunOwn(OwnLinesWith(new OwnRow("AOT flowchart-small render", Budget.OpenKind, 0, "why", "#623")));
+
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: has an open line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
 	}
 
 	[Test]
@@ -428,6 +475,23 @@ public class BudgetTests
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\t#614\twhy"]));
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\twhy", "JIT\tstate-medium\trender\ttime\t1.1\twhy"]));
 		_ = Budget.ReadOwn();
+	}
+
+	[Test]
+	public void ReadsAnOpenLineAndRefusesOneWithoutAnIssueOrBesideAnotherLine()
+	{
+		Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\tlook handDrawn."]).Should().Equal(new[]
+		{
+			new OwnRow("JIT swimlanes-medium render", Budget.OpenKind, 0, "look handDrawn.", "#623"),
+		});
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t623\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\t "]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\tparse\topen\t#623\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\twhy", "JIT\tswimlanes-medium\trender\tbytes\t9000\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\ttime\t2\twhy", "JIT\tswimlanes-medium\trender\topen\t#623\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\twhy", "JIT\tswimlanes-medium\trender\topen\t#624\twhy"]));
 	}
 
 	private const string OwnKey = "AOT flowchart-medium render";
