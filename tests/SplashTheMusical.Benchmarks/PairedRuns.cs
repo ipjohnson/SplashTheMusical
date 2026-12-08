@@ -73,7 +73,16 @@ public static class PairedRuns
 	}
 
 	/// <summary>Measures the rows' cases and stages under the jobs they name.</summary>
-	public static IReadOnlyList<PairedRow> Measure(IReadOnlyList<ResultRow> rows)
+	public static IReadOnlyList<PairedRow> Measure(IReadOnlyList<ResultRow> rows) => Measure(rows, false);
+
+	/// <summary>
+	/// Counts the bytes of the rows' cases and stages under the jobs they name, with the paired program's
+	/// <c>--bytes-only</c>: each row warms up as <see cref="Measure(IReadOnlyList{ResultRow})"/>'s does and is not timed,
+	/// so its rounds and times are 0.
+	/// </summary>
+	public static IReadOnlyList<PairedRow> MeasureBytes(IReadOnlyList<ResultRow> rows) => Measure(rows, true);
+
+	private static List<PairedRow> Measure(IReadOnlyList<ResultRow> rows, bool bytesOnly)
 	{
 		var results = new List<PairedRow>();
 		foreach (var job in rows.Select(r => r.Job).Distinct().Order(StringComparer.Ordinal))
@@ -95,6 +104,7 @@ public static class PairedRuns
 					"--warmup-ms", warmup.ToString(CultureInfo.InvariantCulture),
 					"--rounds", Rounds.ToString(CultureInfo.InvariantCulture),
 					"--round-ms", RoundMilliseconds.ToString(CultureInfo.InvariantCulture),
+					.. bytesOnly ? new[] { "--bytes-only" } : [],
 					row.Case + "/" + row.Stage,
 					Repository.Resolve("corpus/" + BenchmarkSet.Find(row.Case).CorpusCase + ".mmd"),
 				];

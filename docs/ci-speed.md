@@ -176,6 +176,13 @@ The `benchmarks` job took 80 to 90 minutes of a macOS runner on each push to mai
 main's later pushes were cancelled while they waited. It now runs only on the weekly schedule, on `workflow_dispatch`
 and on a pull request with the `benchmarks` label. The `budget` job holds every pull request's rows meanwhile.
 
+The `budget` job fails a pull request only on a row that got worse. Before, a bytes line of
+`docs/benchmarks/own-budget.txt` also failed one byte under its limit, and only CI's macOS runner gives the exact
+number, so each pull request that made a handDrawn render allocate less took a second CI run to commit it. Now the
+`own-budget-bytes` job counts those bytes on each push to main, in a few minutes of one macOS runner, and the
+`own-budget-record` job opens one pull request on `records/own-budget` when they changed.
+[The render budget](render-performance.md#only-a-regression-fails) describes both.
+
 `fuzz-differential.yml` holds all 5 macOS runners for about 3 hours each night, one shard of the diagram types on each.
 It starts at 03:41 UTC, so it ends before most daytime pull requests start.
 
