@@ -211,6 +211,20 @@ internal static class SwimlaneGeometry
 		return Touches(first, second, tolerance) || Touches(second, first, tolerance);
 	}
 
+	/// <summary>True when <see cref="DedupeConsecutivePoints"/> keeps every point.</summary>
+	public static bool HasNoConsecutiveRepeats(IReadOnlyList<SwimlanePoint> points, double epsilon = Epsilon)
+	{
+		for (var i = 1; i < points.Count; i++)
+		{
+			if (SamePoint(points[i - 1], points[i], epsilon))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	/// <summary>The points without consecutive repeats, each a new object.</summary>
 	public static List<SwimlanePoint> DedupeConsecutivePoints(IReadOnlyList<SwimlanePoint> points, double epsilon = Epsilon)
 	{
@@ -627,6 +641,23 @@ internal static class SwimlaneGeometry
 		}
 
 		return deduped;
+	}
+
+	/// <summary>
+	/// True when <see cref="SimplifyPolyline"/> keeps every point: its first pass changes nothing, so it returns the same
+	/// points in a new list.
+	/// </summary>
+	public static bool IsSimplified(IReadOnlyList<SwimlanePoint> pts)
+	{
+		for (var i = 1; i < pts.Count - 1; i++)
+		{
+			if (SamePoint(pts[i - 1], pts[i + 1]) || IsCollinearIntermediate(pts[i - 1], pts[i], pts[i + 1]))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/// <summary><c>simplifyPolyline</c>. A route of fewer than three points comes back as the same list.</summary>
