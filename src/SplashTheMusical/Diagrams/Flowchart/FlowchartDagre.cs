@@ -1041,6 +1041,12 @@ internal sealed class FlowchartDagre
 		var y = node.Y - (height / 2);
 		var innerY = node.Y - (node.Height / 2) + label.Height + 2;
 		var innerHeight = node.Height - label.Height - 6;
+		var (labelX, labelY) = (node.X - (label.Width / 2), y + 1 - (label.Html ? 0 : 3));
+		if (node.Unplaced)
+		{
+			(x, y, width, height, innerY, innerHeight, labelX, labelY) = (0, 0, 0, 0, 0, 0, 0, 0);
+		}
+
 		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
 		var cluster = new FlowchartClusterDrawing
 		{
@@ -1057,8 +1063,8 @@ internal sealed class FlowchartDagre
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
 			ColorId = ColorId(node),
-			LabelX = node.X - (label.Width / 2),
-			LabelY = y + 1 - (label.Html ? 0 : 3),
+			LabelX = labelX,
+			LabelY = labelY,
 		};
 		node.Width = width;
 		node.Height = height;
@@ -1105,6 +1111,12 @@ internal sealed class FlowchartDagre
 		var height = node.Height;
 		var x = node.X - (width / 2);
 		var y = node.Y - (height / 2);
+		var (labelX, labelY) = (node.X - (label.Width / 2), node.Y - (node.Height / 2) + _titleTopMargin);
+		if (node.Unplaced)
+		{
+			(x, y, width, height, labelX, labelY) = (0, 0, 0, 0, 0, 0);
+		}
+
 		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
 		var cluster = new FlowchartClusterDrawing
 		{
@@ -1119,8 +1131,8 @@ internal sealed class FlowchartDagre
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
 			ColorId = ColorId(node),
-			LabelX = node.X - (label.Width / 2),
-			LabelY = node.Y - (node.Height / 2) + _titleTopMargin,
+			LabelX = labelX,
+			LabelY = labelY,
 		};
 		node.Width = width;
 		node.Height = height;

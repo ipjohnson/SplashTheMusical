@@ -40,6 +40,14 @@ fuzz-3561f81d5ead6553	L1
 fuzz-3561f81d5ead6553	L2
 fuzz-d1f62f22d550d903	L1
 fuzz-d1f62f22d550d903	L2
+bug #425
+e2e-state-diagram-nightly-check-dark-theme	L3
+e2e-state-diagram-nightly-check-default-theme	L3
+e2e-state-diagram-nightly-check-forest-theme	L3
+e2e-state-diagram-nightly-check-neutral-theme	L3
+mermaider-agentdriver-ledger-5	L3
+parser-statediagram-027	L3
+parser-statediagram-v2-027	L3
 bug #436
 docs-stateDiagram-001	L3
 docs-stateDiagram-002	L3
@@ -49,14 +57,6 @@ docs-stateDiagram-021	L3
 e2e-state-diagram-nightly-check-should-group-all-state-elements-under-a-single-root-g-wrapper	L3
 e2e-state-diagram-v2-nightly-check-v2-can-have-multiple-classes-applied-to-multiple-states	L3
 mermaider-spec-state-v1-syntax	L3
-bug #425
-e2e-state-diagram-nightly-check-dark-theme	L3
-e2e-state-diagram-nightly-check-default-theme	L3
-e2e-state-diagram-nightly-check-forest-theme	L3
-e2e-state-diagram-nightly-check-neutral-theme	L3
-mermaider-agentdriver-ledger-5	L3
-parser-statediagram-027	L3
-parser-statediagram-v2-027	L3
 bug #590
 e2e-state-diagram-pr-check-should-render-a-state-with-a-note-together-with-another-state	L3
 e2e-state-diagram-v2-nightly-check-elk-elk-notes-keep-their-layout	L3
@@ -78,11 +78,6 @@ parser-statediagram-v2-028	L3
 bug #61
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme	L3
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-dark-color-theme	L3
-bug #589
-fuzz-047c5ed6c9d2e9eb	L0
-fuzz-047c5ed6c9d2e9eb	L1
-fuzz-047c5ed6c9d2e9eb	L2
-fuzz-047c5ed6c9d2e9eb	L3
 by-design
 docs-stateDiagram-017	L2
 e2e-state-diagram-nightly-check-dark-theme	L2

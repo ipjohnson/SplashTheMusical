@@ -84,7 +84,7 @@ internal sealed partial class FlowchartElk
 		}
 
 		return new LayeredNode(
-			node.Id,
+			node.EngineId,
 			node.Width ?? 0,
 			node.Height ?? 0,
 			children,

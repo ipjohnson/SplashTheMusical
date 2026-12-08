@@ -73,11 +73,6 @@ state/fuzz-13d5e04098581aef
 bug #336
 state/fuzz-3561f81d5ead6553
 state/fuzz-d1f62f22d550d903
-bug #347
-class/fuzz-123fb30a7756c89b
-class/fuzz-19b221aa64829d0f
-class/fuzz-47c5685bbbc1348e
-class/fuzz-6f220ee96d5de966
 bug #349
 class/fuzz-1a93c1d943238082
 class/fuzz-3dbbd9b961186c27

@@ -142,6 +142,7 @@ internal sealed partial class FlowchartElk
 	public static FlowchartDrawing DrawPlaced(ElkGraph graph, LayeredLayout result, FlowchartDagre painter)
 	{
 		var output = new Output(graph, result);
+		MarkUnplaced(graph);
 		ApplyNodePositions(graph.Root.Children ?? [], output, 0, 0);
 		ApplyEdgeLayout(output, straightenEdges: false, placed: true);
 		return Paint(graph, painter);
@@ -184,9 +185,19 @@ internal sealed partial class FlowchartElk
 	{
 		var output = new Output(graph, result);
 		var children = graph.Root.Children ?? [];
+		MarkUnplaced(graph);
 		ApplyNodePositions(children, output, 0, 0);
 		EvenGroupFrames(children, output);
 		ApplyEdgeLayout(output, straightenEdges, placed: false);
+	}
+
+	/// <summary>Every layout node is <see cref="FlowNode.Unplaced"/> until <see cref="ApplyNodePositions"/> writes it.</summary>
+	private static void MarkUnplaced(ElkGraph graph)
+	{
+		foreach (var node in graph.LayoutNodes)
+		{
+			node.Unplaced = true;
+		}
 	}
 
 	/// <summary>
@@ -224,16 +235,31 @@ internal sealed partial class FlowchartElk
 		return depth;
 	}
 
-	/// <summary><c>applyElkNodePositions</c>: each node's box from its parent's corner, and each layout node's centre.</summary>
+	/// <summary>
+	/// <c>applyElkNodePositions</c>: each node's box from its parent's corner, and each layout node's centre. The box goes
+	/// to the vertex and the layout node of the node's id, which are another node's when a later node has the same id,
+	/// and whether the node is a group is its own.
+	/// </summary>
+	/// <remarks>
+	/// ELK returns the nodes mermaid.js gave it, so the node of a vertex is the vertex. When an earlier node of the same
+	/// id, such as a namespace around its class, already wrote the vertex, the node's own pass reads that centre and size
+	/// as its result.
+	/// </remarks>
 	private static void ApplyNodePositions(List<ElkGraphNode> nodes, Output output, double relX, double relY)
 	{
 		foreach (var elk in nodes)
 		{
-			if (!output.Result.Nodes.TryGetValue(elk.Id, out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
+			if (!output.Result.Nodes.TryGetValue(elk.EngineId, out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
 			{
 				continue;
 			}
 
+			if (vertex.HasOffset && ReferenceEquals(vertex.Elk, elk))
+			{
+				box = new LayeredBox(vertex.X, vertex.Y, vertex.Width, vertex.Height);
+			}
+
+			var isGroup = elk.Node!.IsGroup;
 			vertex.HasOffset = true;
 			vertex.PosX = box.X + relX;
 			vertex.PosY = box.Y + relY;
@@ -243,13 +269,14 @@ internal sealed partial class FlowchartElk
 			vertex.Height = box.Height;
 			if (output.NodeById.TryGetValue(elk.Id, out var layoutNode))
 			{
+				layoutNode.Unplaced = false;
 				layoutNode.X = vertex.X;
 				layoutNode.Y = vertex.Y;
-				layoutNode.Width = vertex.IsGroup ? Math.Max(box.Width, LabelData(vertex.Node).Width) : box.Width;
+				layoutNode.Width = isGroup ? Math.Max(box.Width, LabelData(elk.Node).Width) : box.Width;
 				layoutNode.Height = box.Height;
 			}
 
-			if (vertex.IsGroup)
+			if (isGroup)
 			{
 				ApplyNodePositions(elk.Children ?? [], output, vertex.PosX, vertex.PosY);
 			}
@@ -356,7 +383,7 @@ internal sealed partial class FlowchartElk
 			var right = Math.Min(originX + group.Width, maxX + SubgraphPaddingValue);
 			var bottom = Math.Min(originY + group.Height, maxY + SubgraphPaddingValue);
 			var top = originY;
-			var labelFloor = GroupTitleWidth(group.Node);
+			var labelFloor = GroupTitleWidth(elk.Node);
 			var x = left;
 			var width = right - left;
 			if (width < labelFloor)

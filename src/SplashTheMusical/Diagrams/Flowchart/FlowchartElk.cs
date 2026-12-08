@@ -4,6 +4,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/find-common-ancestor.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
 // Upstream: packages/mermaid/src/rendering-util/createGraph.ts
+using System.Globalization;
 using SplashTheMusical.Config;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
@@ -12,6 +13,16 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 internal sealed class ElkGraphNode
 {
 	public required string Id { get; init; }
+
+	/// <summary>
+	/// The node's id in the layered engine's graph and result: <see cref="Id"/>, or another id when an earlier node of the
+	/// tree has it. ELK lays out a namespace and a class of one id as two nodes, where the engine wants an id each.
+	/// </summary>
+	public string EngineId
+	{
+		get => field ?? Id;
+		init;
+	}
 
 	/// <summary>The id of the parent in the graph, or null for the root.</summary>
 	public string? Parent { get; init; }
@@ -87,6 +98,9 @@ internal sealed partial class FlowchartElk
 
 	/// <summary><c>SUBGRAPH_PADDING</c> as an ELK padding.</summary>
 	private const string SubgraphPadding = "[top=24,left=24,bottom=24,right=24]";
+
+	/// <summary>The width and height <c>configureSubgraphNodes</c> gives the label of a node without <c>labelData</c>.</summary>
+	private const double UnmeasuredLabelSize = 50;
 
 	/// <summary><c>TERMINAL_LABEL_MARKER_CLEARANCE</c>: half the width of the relation markers.</summary>
 	private const double TerminalLabelMarkerClearance = 6;
@@ -391,7 +405,7 @@ internal sealed partial class FlowchartElk
 		var graph = new ElkGraph { Root = CreateRoot(elk, algorithm), LayoutNodes = nodes, LayoutEdges = edges };
 		graph.Root.LayoutOptions!["elk.direction"] = ElkDirection(direction);
 		AddSubGraphs(nodes, graph);
-		AddVertices(nodes, graph.Root, graph, null);
+		AddVertices(nodes, graph.Root, graph, null, new HashSet<string>(StringComparer.Ordinal));
 		AddEdges(edges, texts, graph, algorithm);
 		ConfigureSubgraphNodes(nodes, graph, elk, algorithm);
 		ConfigureCrossHierarchyEdges(graph);
@@ -462,14 +476,20 @@ internal sealed partial class FlowchartElk
 		}
 	}
 
-	/// <summary><c>addVertices</c> and <c>addVertex</c>: the nodes whose parent is <paramref name="parentId"/>, each with its children.</summary>
-	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId)
+	/// <summary>
+	/// <c>addVertices</c> and <c>addVertex</c>: the nodes whose parent is <paramref name="parentId"/>, each with its
+	/// children. A group's children are the nodes whose parent has its id, so a class in the namespace of its own id is
+	/// the namespace's child, and <c>nodeDb</c> keeps the class.
+	/// </summary>
+	/// <param name="engineIds">The <see cref="ElkGraphNode.EngineId"/> of each node added so far.</param>
+	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId, HashSet<string> engineIds)
 	{
 		foreach (var node in nodes.Where(node => ParentOf(node) == parentId))
 		{
 			var child = new ElkGraphNode
 			{
 				Id = node.Id,
+				EngineId = EngineId(node.Id, nodes, engineIds),
 				Parent = parent.Id,
 				Node = node,
 				Width = node.IsGroup ? null : node.Width,
@@ -483,7 +503,25 @@ internal sealed partial class FlowchartElk
 			graph.Nodes[node.Id] = child;
 			if (node.IsGroup)
 			{
-				AddVertices(nodes, child, graph, node.Id);
+				AddVertices(nodes, child, graph, node.Id, engineIds);
+			}
+		}
+	}
+
+	/// <summary><paramref name="id"/>, or when a node added before has it, <c>id#2</c>, <c>id#3</c> and on, past the layout nodes' ids.</summary>
+	private static string EngineId(string id, List<FlowNode> nodes, HashSet<string> engineIds)
+	{
+		if (engineIds.Add(id))
+		{
+			return id;
+		}
+
+		for (var n = 2; ; n++)
+		{
+			var candidate = id + "#" + n.ToString(CultureInfo.InvariantCulture);
+			if (!nodes.Exists(node => node.Id == candidate) && engineIds.Add(candidate))
+			{
+				return candidate;
 			}
 		}
 	}
@@ -536,8 +574,10 @@ internal sealed partial class FlowchartElk
 				continue;
 			}
 
+			// addVertex gives a group its labelData, and a class that shares a namespace's id takes the label's default.
 			var source = node.Node!;
-			var (labelWidth, labelHeight) = LabelData(source);
+			var (labelWidth, labelHeight) = source.IsGroup ? LabelData(source) : (UnmeasuredLabelSize, UnmeasuredLabelSize);
+			node.Labels.Clear();
 			node.Labels.Add(new ElkGraphLabel(LabelText(source.Label), labelWidth, labelHeight, []));
 			node.LayoutOptions = SubgraphOptions(source, labelWidth, elk, algorithm);
 			node.Width = null;

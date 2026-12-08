@@ -57,8 +57,10 @@ internal static class GraphDrawing
 
 		elk ??= Choose(config.Layout, context);
 
-		// The ELK glue climbs the parents without end. The dagre port refuses the graph as graphlib's setParent does.
-		if (elk is not null && !HasParentCycle(nodes))
+		// The ELK glue climbs the parents of an edge's ends without end. The dagre port refuses the graph as graphlib's
+		// setParent does. A group that is its own parent and touches no edge is left out of ELK's graph, as mermaid.js
+		// leaves it out.
+		if (elk is not null && !EdgeClimbsParentCycle(nodes, edges))
 		{
 			var graph = new FlowchartElk(measure).Input(nodes, edges, direction, config);
 			return FlowchartElk.Draw(graph, elk(graph), painter, config);
@@ -125,6 +127,86 @@ internal static class GraphDrawing
 				{
 					return true;
 				}
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// Whether an edge's end, climbing the <see cref="FlowNode.ParentId"/> of every node of its id, comes to a node that
+	/// is its own ancestor. <c>findCommonAncestor</c> and <c>setIncludeChildrenPolicy</c> in mermaid.js's ELK glue climb
+	/// from an edge's ends and do not stop on such a graph.
+	/// </summary>
+	public static bool EdgeClimbsParentCycle(List<FlowNode> nodes, List<FlowEdge> edges)
+	{
+		var parents = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			if (string.IsNullOrEmpty(node.ParentId))
+			{
+				continue;
+			}
+
+			if (!parents.TryGetValue(node.Id, out var ids))
+			{
+				ids = [];
+				parents.Add(node.Id, ids);
+			}
+
+			if (!ids.Contains(node.ParentId))
+			{
+				ids.Add(node.ParentId);
+			}
+		}
+
+		if (parents.Count == 0)
+		{
+			return false;
+		}
+
+		// False while the id is on the climb, true once nothing above it is its own ancestor.
+		var done = new Dictionary<string, bool>(StringComparer.Ordinal);
+		var stack = new Stack<(string Id, int Next)>();
+		foreach (var edge in edges)
+		{
+			if (ClimbsCycle(edge.Start, parents, done, stack) || ClimbsCycle(edge.End, parents, done, stack))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool ClimbsCycle(string start, Dictionary<string, List<string>> parents, Dictionary<string, bool> done, Stack<(string Id, int Next)> stack)
+	{
+		if (!done.TryAdd(start, false))
+		{
+			return false;
+		}
+
+		stack.Clear();
+		stack.Push((start, 0));
+		while (stack.Count > 0)
+		{
+			var (id, next) = stack.Pop();
+			if (!parents.TryGetValue(id, out var ids) || next == ids.Count)
+			{
+				done[id] = true;
+				continue;
+			}
+
+			stack.Push((id, next + 1));
+			var parent = ids[next];
+			if (!done.TryGetValue(parent, out var finished))
+			{
+				done.Add(parent, false);
+				stack.Push((parent, 0));
+			}
+			else if (!finished)
+			{
+				return true;
 			}
 		}
 
