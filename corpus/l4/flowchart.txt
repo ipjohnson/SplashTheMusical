@@ -523,7 +523,7 @@ flowchart/e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmlla
 flowchart/e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	fail
 flowchart/e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	fail
 flowchart/e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	fail
-flowchart/fuzz-03180f3e17018d73	fail
+flowchart/fuzz-03180f3e17018d73	pass
 flowchart/fuzz-0cdbc37c23c80a2d	pass
 flowchart/fuzz-0e92c22ed1dc771d	pass
 flowchart/fuzz-14d2d530062261f9	pass
@@ -537,7 +537,7 @@ flowchart/fuzz-3a05ff452fa3d925	pass
 flowchart/fuzz-41e2ab51edd301f0	pass
 flowchart/fuzz-45e66a4d6e3ac6a8	pass
 flowchart/fuzz-486e5cac920fcb52	pass
-flowchart/fuzz-4da07481c61f02e4	fail
+flowchart/fuzz-4da07481c61f02e4	pass
 flowchart/fuzz-4f46c0439dafb945	fail
 flowchart/fuzz-5130f16484ce6712	pass
 flowchart/fuzz-6d5620ca62542de8	pass
@@ -563,7 +563,7 @@ flowchart/fuzz-d70b688e31402aa9	pass
 flowchart/fuzz-e1d63db3f380d3c7	pass
 flowchart/fuzz-e56f6aa0d6750f3d	pass
 flowchart/fuzz-e5897e81ba9048ac	pass
-flowchart/fuzz-ebc305608a6e2123	fail
+flowchart/fuzz-ebc305608a6e2123	pass
 flowchart/fuzz-edb6e8d88535bd11	fail
 flowchart/fuzz-fe65ab29a4e4538d	fail
 flowchart/gh-adwait-meng-25-crust-1	fail

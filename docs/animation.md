@@ -37,6 +37,10 @@ caption for each step. So steps are part of the model, and every output can be p
   as a choice.
 - `stm animate --expand` prints the tracks and marks any basic form becomes, so an author can start with a word and
   edit the result.
+- An agent that has the `SplashTheMusical` package finds the skill `skills/splashthemusical-animate/SKILL.md` in it,
+  which says which action tells which story, how to name targets and which YAML values need quotes. Its source is
+  `src/SplashTheMusical/skills/splashthemusical-animate/SKILL.md`. A change that adds a preset or an action adds its
+  row to the skill's tables.
 - Every form resolves to a list of steps, each with a begin, an end and a label, which a host shows as "Step 3 of 6"
   with previous and next buttons.
 - A diagram plays as soon as it is shown. After its last step it holds the final state for a rest, returns to the
@@ -1306,6 +1310,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
   the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
+  `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
+  fails when the skill has no table row for a preset or an action the reader takes.
 
 ## Rejected
 

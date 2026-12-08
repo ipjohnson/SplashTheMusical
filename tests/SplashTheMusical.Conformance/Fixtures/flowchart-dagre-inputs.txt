@@ -20,12 +20,9 @@ bug #152
 e2e-flowchart-nightly-check-dagre-sub-graphs-and-markdown-strings-2
 e2e-flowchart-visual-check-sub-graphs-and-markdown-strings-2
 bug #187
-fuzz-03180f3e17018d73
 fuzz-4da07481c61f02e4
 fuzz-774f1754aad38777
 fuzz-e5897e81ba9048ac
-bug #341
-fuzz-ebc305608a6e2123
 # Third-party cases not yet sorted by cause.
 bug #644
 gh-caskeycoding-ballast-1

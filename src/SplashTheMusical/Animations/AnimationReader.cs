@@ -37,7 +37,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] DashKeys = ["pattern", "offset"];
 	private static readonly string[] MarkKeys = ["at", "label", "from", "to"];
 	private static readonly string[] EndingKeys = ["name", "as", "steps", "tracks", "marks"];
-	private static readonly string[] Presets = ["auto", "build", "trace", "flow", "pulse"];
+	internal static readonly string[] Presets = ["auto", "build", "trace", "flow", "pulse"];
 	private const string PresetList = "auto, build, trace, flow or pulse";
 	private static readonly string[] EaseNames = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
