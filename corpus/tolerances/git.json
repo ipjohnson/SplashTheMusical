@@ -1,5 +1,7 @@
 {
   "canvas": 0.05,
   "overlap": 0.8,
-  "raster": 0.9
+  "raster": 0.9,
+  "rasterFloor": 0.45,
+  "reason": "mermaid.js places a rotated commit label from the width of its generated id, whose random digits c and f are narrower than the digits STM draws, so the label of a commit without an id sits up to a pixel or two apart even after raster.mjs draws the same digits on both sides"
 }

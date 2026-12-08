@@ -613,8 +613,13 @@ mermaid.js accepts 4,055 of today's 4,364 cases and refuses 309. The refused one
   and order of nodes per axis, each box overlapping its counterpart by at least 80%, and no overlap that mermaid.js
   does not have. Tolerances are set per diagram type and only tighten.
 - **L4** rasterizes both SVGs in the same Chromium, so differences come from the SVG and not from the rasterizer. It
-  scores structural similarity. The starting threshold is 0.90 for types on a ported layout, and L4 is report-only for
-  force-directed types.
+  scores structural similarity twice: the mean over the whole raster, and the worst region, the least mean over one
+  32 by 32 pixel block. A local difference, such as one label with another text, changes few windows and barely moves
+  the mean, so a case passes only when the mean is at least the type's threshold and the worst region at least the
+  type's floor. The starting threshold is 0.90 for types on a ported layout and the starting floor is 0.60, measured by
+  planting a one-word label change in passing cases. L4 is report-only for force-directed types. Random text that
+  mermaid.js draws by design, gitGraph's generated commit ids, is drawn the same on both sides before scoring.
+  `tools/oracle/README.md` describes both scores.
 
 ### Font control
 

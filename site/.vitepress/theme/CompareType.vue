@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { load, latest, imageUrl, caseUrl, formatScore } from './data.js'
+import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, passRule } from './data.js'
 
 const props = defineProps({ type: { type: String, required: true } })
 
@@ -45,7 +45,7 @@ const shortName = name => name.slice(props.type.length + 1)
 	<p v-else-if="!history">There is no comparison data for {{ type }} yet.</p>
 	<template v-else>
 		<p>
-			{{ cases.length }} cases. A case passes when its similarity is at least {{ history.threshold }}<span v-if="history.reportOnly">, but {{ type }} is report-only, so its scores are not judged</span>.
+			{{ cases.length }} cases. {{ passRule(history) }}<span v-if="history.reportOnly"> {{ type }} is report-only, so its scores are not judged.</span>
 		</p>
 		<div class="compare-filters">
 			<label>Outcome
@@ -76,6 +76,7 @@ const shortName = name => name.slice(props.type.length + 1)
 					<span class="compare-name">{{ shortName(c.name) }}</span>
 					<span :class="['compare-outcome', c.outcome.replace('/', '')]">{{ c.outcome }}</span>
 					<span>{{ formatScore(c.score) }}</span>
+					<span v-if="hasWorst(c)" title="The worst region's similarity">worst {{ formatScore(c.worst) }}</span>
 					<span v-if="changed(c.name)" title="This case has more than one snapshot">history</span>
 					<span v-if="issues[c.name]?.length">{{ issues[c.name].length }} open {{ issues[c.name].length === 1 ? 'issue' : 'issues' }}</span>
 				</div>

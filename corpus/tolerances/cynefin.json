@@ -1,5 +1,7 @@
 {
   "canvas": 0.01,
   "overlap": 0.85,
-  "raster": 0.95
+  "raster": 0.95,
+  "rasterFloor": 0.3,
+  "reason": "Without a configured seed, the boundary waves are seeded by the hash of the SVG's id, which is the oracle's render id for mermaid.js and mermaid for STM's corpus SVGs, so the waves differ by design"
 }

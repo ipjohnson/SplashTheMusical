@@ -6,7 +6,7 @@ xychart/docs-xyChart-004	pass
 xychart/docs-xyChart-005	pass
 xychart/docs-xyChart-006	pass
 xychart/docs-xyChart-007	pass
-xychart/docs-xyChart-008	pass
+xychart/docs-xyChart-008	fail
 xychart/e2e-xychart-nightly-check-correct-distances-between-data-points	pass
 xychart/e2e-xychart-nightly-check-data-labels-single-bar-horizontal	pass
 xychart/e2e-xychart-nightly-check-data-labels-single-bar-vertical	pass
@@ -42,7 +42,7 @@ xychart/e2e-xychart-nightly-check-should-render-vertical-bar-chart-with-labels-o
 xychart/e2e-xychart-nightly-check-should-render-vertical-bar-chart-without-labels-by-default	pass
 xychart/e2e-xychart-nightly-check-should-use-all-the-config-from-directive	pass
 xychart/e2e-xychart-nightly-check-should-use-all-the-config-from-yaml	pass
-xychart/e2e-xychart-nightly-check-x-axis-range-same-value	pass
+xychart/e2e-xychart-nightly-check-x-axis-range-same-value	fail
 xychart/e2e-xychart-nightly-check-x-axis-title-not-required	pass
 xychart/e2e-xychart-nightly-check-y-axis-title-not-required	pass
 xychart/e2e-xychart-pr-check-decimals-and-negative-numbers-are-supported	pass
@@ -108,7 +108,7 @@ xychart/parser-xychart-jison-048	n/a
 xychart/parser-xychart-jison-049	n/a
 xychart/parser-xychart-jison-050	n/a
 xychart/parser-xychart-jison-051	pass
-xychart/parser-xychart-jison-052	pass
+xychart/parser-xychart-jison-052	fail
 xychart/parser-xychart-jison-053	pass
 xychart/parser-xychart-jison-054	pass
 xychart/parser-xychart-jison-055	pass

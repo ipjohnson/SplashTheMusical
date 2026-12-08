@@ -1,17 +1,17 @@
 # L4 outcomes of kanban. Refresh with: mise run raster
 kanban/docs-kanban-001	pass
 kanban/docs-kanban-002	fail
-kanban/docs-kanban-003	pass
+kanban/docs-kanban-003	fail
 kanban/e2e-kanban-nightly-check-7-should-handle-prioritization	pass
-kanban/e2e-kanban-pr-check-1-should-render-a-kanban-with-a-single-section	pass
+kanban/e2e-kanban-pr-check-1-should-render-a-kanban-with-a-single-section	fail
 kanban/e2e-kanban-pr-check-10-full-example	pass
-kanban/e2e-kanban-pr-check-2-should-render-a-kanban-with-multiple-sections	pass
+kanban/e2e-kanban-pr-check-2-should-render-a-kanban-with-multiple-sections	fail
 kanban/e2e-kanban-pr-check-3-should-render-a-kanban-with-a-single-wrapping-node	fail
 kanban/e2e-kanban-pr-check-4-should-handle-the-height-of-a-section-with-a-wrapping-node-at-the-end	fail
 kanban/e2e-kanban-pr-check-5-should-handle-the-height-of-a-section-with-a-wrapping-node-at-the-top	fail
-kanban/e2e-kanban-pr-check-6-should-handle-assignments	pass
-kanban/e2e-kanban-pr-check-6-should-handle-the-height-of-a-section-with-a-wrapping-node-in-the-middle	pass
-kanban/e2e-kanban-pr-check-7-should-handle-external-tickets	pass
+kanban/e2e-kanban-pr-check-6-should-handle-assignments	fail
+kanban/e2e-kanban-pr-check-6-should-handle-the-height-of-a-section-with-a-wrapping-node-in-the-middle	fail
+kanban/e2e-kanban-pr-check-7-should-handle-external-tickets	fail
 kanban/e2e-kanban-pr-check-8-should-handle-assignments-prioritization-and-tickets-ids-in-the-same-item	fail
 kanban/mermaider-kanban-bare-columns	pass
 kanban/mermaider-kanban-long-titles	fail
@@ -46,4 +46,4 @@ kanban/parser-kanban-024	pass
 kanban/parser-kanban-025	pass
 kanban/parser-kanban-026	pass
 kanban/parser-kanban-027	pass
-kanban/stm-kanban-shared-column-id	pass
+kanban/stm-kanban-shared-column-id	fail
