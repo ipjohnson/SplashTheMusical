@@ -428,7 +428,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			if (!hidden.Contains(subgraph.Id))
 			{
 				var collapsed = IsCollapsed(subgraph.Id);
-				nodes.Add((subgraph.Id, !collapsed, subgraph.Title, subgraph.LabelType, collapsed ? "collapsedGroup" : "rect", null));
+				nodes.Add((subgraph.Id, !collapsed, FlowchartLabels.SubgraphTitle(subgraph.Title), subgraph.LabelType, collapsed ? "collapsedGroup" : "rect", null));
 				_ = nodeIds.Add(subgraph.Id);
 			}
 		}
@@ -442,7 +442,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 			// An icon or image node's shape is its frame.
 			var shape = node.Icon is not null || node.Image is not null ? "rect" : ShortShapeName(FlowchartShapes.Drawn(node));
-			nodes.Add((node.Id, false, node.Label, node.LabelType, shape, node));
+			nodes.Add((node.Id, false, FlowchartLabels.Sanitized(node.Label), node.LabelType, shape, node));
 		}
 
 		var members = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -522,7 +522,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 				FlowchartStroke.Dotted => "dotted",
 				_ => "solid",
 			};
-			var edgeLabel = !htmlEdgeLabels && edgeLabels.TryGetValue(index, out var edgeBox) ? SvgText(edgeBox) : FlowchartLabels.Text(edge.Label, edge.LabelType, htmlEdgeLabels);
+			var edgeLabel = !htmlEdgeLabels && edgeLabels.TryGetValue(index, out var edgeBox) ? SvgText(edgeBox) : FlowchartLabels.Text(FlowchartLabels.Sanitized(edge.Label), edge.LabelType, htmlEdgeLabels);
 			facts.Add(ConfigLines.Line("edge", start, end, startEnd, endEnd, line, edgeLabel));
 		}
 	}
