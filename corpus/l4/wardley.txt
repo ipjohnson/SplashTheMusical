@@ -14,7 +14,7 @@ wardley/docs-wardley-012	pass
 wardley/docs-wardley-013	pass
 wardley/docs-wardley-014	pass
 wardley/docs-wardley-015	pass
-wardley/docs-wardley-016	fail
+wardley/docs-wardley-016	pass
 wardley/docs-wardley-017	pass
 wardley/docs-wardley-018	pass
 wardley/docs-wardley-019	pass
@@ -39,7 +39,7 @@ wardley/parser-wardleyparser-003	pass
 wardley/parser-wardleyparser-004	pass
 wardley/parser-wardleyparser-005	pass
 wardley/parser-wardleyparser-006	pass
-wardley/parser-wardleyparser-007	fail
+wardley/parser-wardleyparser-007	pass
 wardley/parser-wardleyparser-008	pass
 wardley/parser-wardleyparser-009	pass
 wardley/parser-wardleyparser-010	pass

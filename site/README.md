@@ -67,6 +67,6 @@ workflow builds the site from main's latest commit and leaves out a snapshot of 
 
 An entry holds `snapshot`, `outcome`, `score`, `worst`, `region`, `oracle`, `stm` and `source`, the last three as
 hashes. `score` is the similarity, which decides the outcome. `worst` is the similarity of the least similar 32 by 32
-pixel block and `region` that block's `x`, `y` and `side` in raster pixels, which the case page marks on both images.
+pixel block and `region` that block's `x`, `y` and `side` in raster pixels, which the case page marks on both images when `worst` is under 1.
 All three are null when a side drew nothing. An entry of a snapshot taken before the worst region has no `worst` and no
 `region`, and the pages then show the similarity alone. A case that leaves the corpus gets one entry with `removed`.

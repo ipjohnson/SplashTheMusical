@@ -213,10 +213,12 @@ await pool(imageCases, pages, async (r, page) => {
 		height = stage.height
 	}
 	const stmPng = r.stm && (await stmRaster(page, r.name, r.stm, r.oracle, oraclePng, width, height)).png
+	// Rasters that score 1 in every block have no block to mark.
+	const region = r.score?.worst < 1 ? r.score.region : undefined
 	const caption = r.score === undefined
 		? r.oracle === undefined ? 'mermaid.js refuses it' : 'STM drew nothing'
-		: `similarity ${r.score.mean.toFixed(4)}, threshold ${r.threshold}; least similar ${regionSide} by ${regionSide} block ${r.score.worst.toFixed(4)}, marked in red`
-	await page.sideBySide(imagesDir, r.name, [['mermaid.js', oraclePng], ['STM', stmPng]], width, height, caption, r.score?.region)
+		: `similarity ${r.score.mean.toFixed(4)}, threshold ${r.threshold}; least similar ${regionSide} by ${regionSide} block ${r.score.worst.toFixed(4)}${region ? ', marked in red' : ''}`
+	await page.sideBySide(imagesDir, r.name, [['mermaid.js', oraclePng], ['STM', stmPng]], width, height, caption, region)
 })
 await closePages()
 const stmPruned = wanted.size ? 0 : stmCache.prune()

@@ -33,14 +33,16 @@ const snapshotOf = id => index.value?.snapshots.find(s => s.id === id)
 const snapshot = computed(() => entry.value && snapshotOf(entry.value.snapshot))
 const openIssues = computed(() => issues.value[name.value] ?? [])
 
-// The natural size of each shown image, by its hash, which the mark over the worst region is placed by.
+// The natural size of each shown image, by its hash, which the mark over the worst region is placed by. Rasters that
+// score 1 in every block have no block to mark.
 const sizes = ref({})
 const measured = e => {
 	sizes.value = { ...sizes.value, [e.target.dataset.hash]: [e.target.naturalWidth, e.target.naturalHeight] }
 }
+const marked = computed(() => Boolean(entry.value?.region) && entry.value.worst < 1)
 const mark = hash => {
 	const size = sizes.value[hash]
-	return entry.value?.region && size ? regionStyle(entry.value.region, ...size) : undefined
+	return marked.value && size ? regionStyle(entry.value.region, ...size) : undefined
 }
 
 watch(entry, async e => {
@@ -73,7 +75,7 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 			{{ passRule(history) }}<span v-if="history.reportOnly"> {{ type }} is report-only, so its scores are not judged.</span>
 		</p>
 		<p v-if="hasWorst(entry)">
-			{{ worstText(entry) }}<template v-if="entry.region"> (marked on the images)</template>.
+			{{ worstText(entry) }}<template v-if="marked"> (marked on the images)</template>.
 		</p>
 		<p v-else-if="entry.score !== null">This snapshot has no score for the least similar block.</p>
 		<div class="compare-actions">

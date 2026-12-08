@@ -1,14 +1,14 @@
 # L4 outcomes of c4. Refresh with: mise run raster
-c4/docs-c4-001	fail
-c4/docs-c4-002	fail
+c4/docs-c4-001	pass
+c4/docs-c4-002	pass
 c4/docs-c4-003	pass
-c4/docs-c4-004	fail
+c4/docs-c4-004	pass
 c4/docs-c4-005	pass
 c4/docs-c4-006	pass
-c4/e2e-c4-nightly-check-boundaries-enterprise-boundary	fail
+c4/e2e-c4-nightly-check-boundaries-enterprise-boundary	pass
 c4/e2e-c4-nightly-check-boundaries-generic-boundary	pass
-c4/e2e-c4-nightly-check-boundaries-nested-boundaries	fail
-c4/e2e-c4-nightly-check-boundaries-system-boundary	fail
+c4/e2e-c4-nightly-check-boundaries-nested-boundaries	pass
+c4/e2e-c4-nightly-check-boundaries-system-boundary	pass
 c4/e2e-c4-nightly-check-c4-4-should-render-a-simple-c4dynamic-diagram	pass
 c4/e2e-c4-nightly-check-c4-5-should-render-a-simple-c4deployment-diagram	pass
 c4/e2e-c4-nightly-check-description-wrapping	pass

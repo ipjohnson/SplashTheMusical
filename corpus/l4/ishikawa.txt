@@ -9,7 +9,7 @@ ishikawa/e2e-ishikawa-pr-check-2-should-render-with-many-causes-on-both-sides	pa
 ishikawa/e2e-ishikawa-pr-check-3-should-render-with-deeply-nested-causes	pass
 ishikawa/e2e-ishikawa-pr-check-4-should-render-with-a-single-cause	pass
 ishikawa/e2e-ishikawa-pr-check-5-should-render-with-no-children-root-only	pass
-ishikawa/e2e-ishikawa-pr-check-6-should-render-with-handdrawn-look	fail
+ishikawa/e2e-ishikawa-pr-check-6-should-render-with-handdrawn-look	pass
 ishikawa/e2e-ishikawa-pr-check-7-should-render-with-forest-theme	pass
 ishikawa/e2e-ishikawa-pr-check-8-should-render-with-dark-theme	pass
 ishikawa/e2e-ishikawa-pr-check-9-should-render-with-custom-diagrampadding	pass
@@ -27,4 +27,4 @@ ishikawa/stm-ishikawa-keyword-prefix	pass
 ishikawa/stm-ishikawa-keyword-words	pass
 ishikawa/stm-ishikawa-levels	pass
 ishikawa/stm-ishikawa-tabs	pass
-ishikawa/stm-ishikawa-text	fail
+ishikawa/stm-ishikawa-text	pass

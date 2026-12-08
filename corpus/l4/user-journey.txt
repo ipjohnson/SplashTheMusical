@@ -6,7 +6,7 @@ user-journey/e2e-journey-nightly-check-single-word-hyphenation	pass
 user-journey/e2e-journey-nightly-check-title-styling	pass
 user-journey/e2e-journey-nightly-check-usemaxwidth-true	pass
 user-journey/e2e-journey-nightly-check-whitespace-wrapping-no-hyphens	pass
-user-journey/e2e-journey-nightly-check-wrap-long-labels-multiline-margins	fail
+user-journey/e2e-journey-nightly-check-wrap-long-labels-multiline-margins	pass
 user-journey/e2e-journey-pr-check-dark-theme	pass
 user-journey/e2e-journey-pr-check-default-theme	pass
 user-journey/e2e-journey-pr-check-forest-theme	pass

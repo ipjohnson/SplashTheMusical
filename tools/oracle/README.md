@@ -940,7 +940,7 @@ The run writes these files:
 |---|---|
 | `<outcomes-dir>/<type>.txt`, in `corpus/l4` for `mise run raster` | A comment line, then case and outcome per case of the type, sorted by UTF-16 code unit. A run of every case deletes the file of a type without cases |
 | `<images-dir>/scores.txt` | A comment line, then per case the case, outcome, similarity and worst region to 4 decimals, and the worst region's left, top and side in raster pixels. The scores and the region are left out when one side has no SVG |
-| `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases under the threshold of each type, under a caption with the similarity, the threshold and the worst region. A red square marks the worst region on both sides. A side without an SVG is grey |
+| `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases under the threshold of each type, under a caption with the similarity, the threshold and the worst region. A red square marks the worst region on both sides when it scores under 1. A side without an SVG is grey |
 | `$STM_RASTER_DIR/<name>.png` | With `STM_RASTER_DIR` set, STM's raster of every case STM draws, at the size of mermaid.js's raster. The site's comparison section takes them, with mermaid.js's rasters from oracle-raster-dir |
 
 `corpus/l4` is committed, one file per type, so branches that change different types change different files.
