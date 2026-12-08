@@ -178,7 +178,6 @@ internal static class ClassFacts
 	private static string Text(string text, bool html) =>
 		FlowchartLabels.Text(!html && text.StartsWith('\\') ? text[1..] : text, FlowchartLabelType.Markdown, html);
 
-	/// <summary>The extractor's <c>decode</c>: entity codes and HTML entities decoded, tags dropped and <c>&lt;br&gt;</c> read as a space.</summary>
 	/// <summary>
 	/// The oracle's <c>decode</c>: each <c>&lt;br&gt;</c>, <c>&lt;br/&gt;</c> or <c>&lt;br /&gt;</c> becomes a space, and
 	/// the text is set as innerHTML and read back as textContent, so <c>\n</c> stays text.
