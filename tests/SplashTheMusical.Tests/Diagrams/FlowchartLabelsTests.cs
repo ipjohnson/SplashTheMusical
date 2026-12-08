@@ -16,6 +16,9 @@ public class FlowchartLabelsTests
 	[Arguments("#quot;quoted#quot;", "\"quoted\"")]
 	[Arguments("#35; and #9829;", "# and ♥")]
 	[Arguments("a &amp; b &lt; c", "a & b < c")]
+	[Arguments("&nbsp", " ")]
+	[Arguments("a &lt b &ampx c", "a < b &x c")]
+	[Arguments("&notit; &frac34 &fracx", "¬it; ¾ &fracx")]
 	public void HtmlLabelIsTheTextTheBrowserShows(string label, string expected) =>
 		FlowchartLabels.Text(label, FlowchartLabelType.Text).Should().Be(expected);
 
