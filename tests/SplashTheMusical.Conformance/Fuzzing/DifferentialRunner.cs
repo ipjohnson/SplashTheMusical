@@ -8,13 +8,75 @@ namespace SplashTheMusical.Conformance.Fuzzing;
 /// <param name="Lines">The differing facts, each after <c>-</c> when only mermaid.js has it and <c>+</c> when only STM has it.</param>
 public sealed record Disagreement(string Level, IReadOnlySet<string> Kinds, IReadOnlyList<string> Lines)
 {
-	/// <summary>The level and the first kind, which a minimized source must still show.</summary>
-	public string Signature => Level + " " + Kinds.Order(StringComparer.Ordinal).First();
+	/// <summary>
+	/// The level and the first kind, and for L1 the cause of that kind's first differing fact, such as <c>L1 edge field 6</c>.
+	/// A minimized source must still show it, and a run keeps one find per signature.
+	/// </summary>
+	public string Signature => SignatureOf(Kinds.Order(StringComparer.Ordinal).First());
 
-	public bool Shows(string signature)
+	/// <summary>Whether one of the kinds has the signature.</summary>
+	public bool Shows(string signature) => Kinds.Any(kind => SignatureOf(kind) == signature);
+
+	private string SignatureOf(string kind) => Level == "L1" ? $"{Level} {kind} {Cause(kind)}" : $"{Level} {kind}";
+
+	/// <summary>
+	/// The key of a kind whose first field is a key, such as <c>config</c>. Otherwise <c>mermaid.js-only</c> or
+	/// <c>STM-only</c> when one side has no differing fact of the kind, and else <c>field n</c>: the first field after the
+	/// kind, counted from 1, where the kind's first fact of mermaid.js differs from the fact of STM that agrees with it longest.
+	/// </summary>
+	private string Cause(string kind)
 	{
-		var space = signature.IndexOf(' ', StringComparison.Ordinal);
-		return Level == signature[..space] && Kinds.Contains(signature[(space + 1)..]);
+		string[]? first = null;
+		string[]? expected = null;
+		var actual = new List<string[]>();
+		foreach (var line in Lines)
+		{
+			var fields = line[2..].Split('\t');
+			if (fields[0] != kind)
+			{
+				continue;
+			}
+
+			first ??= fields;
+			if (line[0] == '-')
+			{
+				expected ??= fields;
+			}
+			else
+			{
+				actual.Add(fields);
+			}
+		}
+
+		if (first is null)
+		{
+			return "none";
+		}
+
+		if (IsKeyed(kind) && first.Length > 1)
+		{
+			return first[1];
+		}
+
+		if (expected is null)
+		{
+			return "STM-only";
+		}
+
+		return actual.Count == 0 ? "mermaid.js-only" : $"field {actual.Max(fields => Agreeing(expected, fields))}";
+	}
+
+	private static bool IsKeyed(string kind) => kind is "config" or "preamble-config" or "theme-variable";
+
+	private static int Agreeing(string[] expected, string[] actual)
+	{
+		var count = 0;
+		while (count < expected.Length && count < actual.Length && expected[count] == actual[count])
+		{
+			count++;
+		}
+
+		return count;
 	}
 }
 

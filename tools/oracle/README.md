@@ -70,10 +70,15 @@ A run writes `report.md`, each minimized find as `finds/<type>/<name>.mmd` and t
 dagre and ELK files, and skips one whose text is already a case of its type. Fix the difference or
 list it in the type's ledger, then run `mise run raster`.
 
-`.github/workflows/fuzz-differential.yml` runs the fuzzer daily on macOS for 600 seconds per type. A run with finds adds
-them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and rewrites
-`corpus/l4`, and opens one pull request with them through
-`tools/fuzz/pull-request.sh`. A run without finds says so in its summary. The workflow's header comment describes its
+A type keeps at most `STM_FUZZ_MAX_FINDS` finds, 5 when it is not set, and one per `Disagreement.Signature`: the level,
+the first kind of fact and, for a fact difference, the first differing field or key, such as `L1 edge field 6`.
+
+`.github/workflows/fuzz-differential.yml` runs the fuzzer nightly on macOS in 5 parallel shards of the types, which
+`tools/fuzz/shards.sh` splits from the corpus folders. Each shard runs 1500 seconds per type with a seed of its own and
+keeps 25 finds per type. The corpus job merges the shards' finds and reports with `tools/fuzz/merge.sh`. A run with
+finds adds them with `tools/fuzz/add-finds.sh`, which also lists each new difference in its ledger under `bug #286` and
+rewrites `corpus/l4`, and opens one pull request with them through `tools/fuzz/pull-request.sh`, or adds them to the
+open one. A run without finds says so in its summary. The workflow's header comment describes its
 jobs and the token it needs, and [corpus/ledger/README.md](../../corpus/ledger/README.md#differential-fuzz-finds) the
 triage of the entries.
 
