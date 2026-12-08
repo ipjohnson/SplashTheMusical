@@ -28,8 +28,6 @@ fuzz-115741e3e18acb8d
 fuzz-152ad74f46b40f20
 fuzz-76fdb31d9e8f7429
 bug #351
-fuzz-5af21efbc43b06bc
 fuzz-ccf07391c8fd42a2
-fuzz-f0516acedb5e55fc
 bug #353
 fuzz-21afb6d6987d8a0b

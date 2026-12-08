@@ -754,6 +754,13 @@ internal static class FlowchartLabels
 			}
 		}
 
+		var legacy = LegacyCharacterReferences.Match(text[1..], out var legacyValue);
+		if (legacy > 0)
+		{
+			output.Append(legacyValue);
+			return legacy + 1;
+		}
+
 		output.Append('&');
 		return 1;
 	}
