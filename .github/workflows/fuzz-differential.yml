@@ -8,6 +8,11 @@
 #   number of shards plus the shard's index, and keeps the shard's finds and report as its fuzz-differential-<shard>
 #   artifact.
 #
+# GitHub can create a scheduled run hours after its cron time. A run in the day holds the 5 macOS runners that every
+# pull request's macOS jobs wait for, so a scheduled run fuzzes only when its shards job starts between 00:00 and
+# 08:00 UTC. Outside that window the shards job says why it skips, and the later jobs are skipped. A run started with
+# workflow_dispatch always fuzzes.
+#
 # The corpus job merges the shards' finds and reports with tools/fuzz/merge.sh, also when a shard failed. A run without
 # finds says so in its summary and opens nothing. A run with finds adds them to the corpus in one pull request from the
 # branch fuzz/<branch of the run>, which tools/fuzz/pull-request.sh makes:
@@ -62,9 +67,27 @@ jobs:
     permissions:
       contents: read
     outputs:
+      fuzz: ${{ steps.window.outputs.fuzz }}
       matrix: ${{ steps.shards.outputs.matrix }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Skip a scheduled run outside the night
+        id: window
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          now="$(date -u +%H:%M)"
+          if [ "$EVENT" = schedule ] && [ "$((10#${now%%:*}))" -ge 8 ]; then
+            message="The scheduled run started at $now UTC, outside the night window of 00:00 to 08:00 UTC, so it skips the fuzzing and leaves the macOS runners to pull requests."
+            echo "$message"
+            { echo "## Differential fuzz: skipped"; echo; echo "$message"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "fuzz=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "fuzz=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.window.outputs.fuzz == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -73,6 +96,7 @@ jobs:
 
       - name: Split the diagram types into shards
         id: shards
+        if: steps.window.outputs.fuzz == 'true'
         shell: bash
         run: |
           matrix="$(bash tools/fuzz/shards.sh 5)"
@@ -85,6 +109,7 @@ jobs:
   differential:
     name: differential (${{ matrix.shard }})
     needs: shards
+    if: needs.shards.outputs.fuzz == 'true'
     runs-on: macos-latest
     timeout-minutes: 300
     permissions:
@@ -135,7 +160,7 @@ jobs:
   # can write. It runs when a shard failed too, so the finds of the others are kept.
   corpus:
     needs: [shards, differential]
-    if: ${{ !cancelled() && needs.shards.result == 'success' }}
+    if: ${{ !cancelled() && needs.shards.result == 'success' && needs.shards.outputs.fuzz == 'true' }}
     runs-on: macos-latest
     timeout-minutes: 180
     permissions:

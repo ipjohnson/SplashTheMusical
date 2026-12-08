@@ -177,7 +177,10 @@ main's later pushes were cancelled while they waited. It now runs only on the we
 and on a pull request with the `benchmarks` label. The `budget` job holds every pull request's rows meanwhile.
 
 `fuzz-differential.yml` holds all 5 macOS runners for about 3 hours each night, one shard of the diagram types on each.
-It starts at 03:41 UTC, so it ends before most daytime pull requests start.
+Its cron is 03:41 UTC, so it ends before most daytime pull requests start. From 5 to 8 December 2026 GitHub created
+the scheduled runs between 12:34 and 14:52 UTC instead, and every pull request's macOS jobs queued behind them. A
+scheduled run now fuzzes only when it starts between 00:00 and 08:00 UTC, and a later one skips its shards. A run
+started with `workflow_dispatch` always fuzzes.
 
 The `crash-fuzz` job of the table above left `ci.yml`, because new seeds on main found crashes the push did not cause.
 `fuzz-crash.yml` runs the crash fuzzer at 01:17 UTC on 8 Linux runners.
