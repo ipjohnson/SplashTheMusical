@@ -1,0 +1,184 @@
+# The crash fuzzing of the parity plan's section 7, which mise run fuzz-crash runs locally. Sources mutated from the
+# corpus go through STM's parser and renderer under ResourceLimits.Default. A find is a source on which STM throws an
+# exception other than MermaidParseException, or misses the render deadline on two renders. No pull request or push
+# runs it, so a find never fails a change that did not cause it.
+#
+# - The shard jobs each run every diagram type with the sources of the input and a seed of their own, the base seed
+#   times 8 plus the shard's index. The base seed is the input or the run id. CrashFuzzer keeps one find per signature,
+#   the exception type and the first frame in STM's code or "deadline", with the shortest source and the number of
+#   sources that hit it. Each shard uploads its finds as the artifact crash-fuzz-<index>.
+# - The merge job keeps one find per type and signature over the shards, reads the open issue "Crash fuzz finds" and
+#   its comments, and writes the summary and the comments of the signatures the issue does not list yet. It can only
+#   read, and hands them on as the artifact crash-fuzz-report.
+# - The report job is the only one that may write. It writes the summary, creates the issue when none is open, and
+#   posts the comments. It fails when it posts a new signature, so the run shows red, and passes otherwise.
+#
+# Each entry of a comment gives the type, seed and index, and the mise run fuzz-crash command that reproduces it at the
+# run's commit.
+name: Crash fuzz
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: Sources per diagram type in each shard.
+        required: false
+        default: "1000000"
+      seed:
+        description: The base seed. Empty means the run id.
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-crash
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  ISSUE_TITLE: Crash fuzz finds
+
+jobs:
+  # A shard of 1,000,000 sources per type took 11 to 13 minutes of fuzzing by the rate of CI's earlier crash-fuzz job,
+  # which ran 100,000 sources of each of 34 types in 66 s.
+  shard:
+    name: shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build the conformance runner
+        run: dotnet build tests/SplashTheMusical.Conformance -c Release
+
+      # The shard passes with finds. The merge job judges them against the issue.
+      - name: Fuzz the parser and renderer
+        shell: bash
+        env:
+          STM_FUZZ_CRASH_SOURCES: ${{ inputs.sources || '1000000' }}
+          BASE_SEED: ${{ inputs.seed || github.run_id }}
+          SHARD: ${{ matrix.shard }}
+          STM_FUZZ_CRASH_FINDS_FAIL: "false"
+          STM_FUZZ_DIR: ${{ github.workspace }}/.artifacts/fuzz
+        run: |
+          STM_FUZZ_SEED=$(( BASE_SEED * 8 + SHARD ))
+          export STM_FUZZ_SEED
+          echo "shard $SHARD: seed $STM_FUZZ_SEED, $STM_FUZZ_CRASH_SOURCES sources per type"
+          dotnet run --project tests/SplashTheMusical.Conformance -c Release --no-build -- --treenode-filter "/*/*/FuzzRunTests/CrashFuzzesWhenAsked" --output Detailed
+
+      # A shard that times out still uploads the types it finished.
+      - name: Upload the finds
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crash-fuzz-${{ matrix.shard }}
+          path: .artifacts/fuzz/crash
+          if-no-files-found: warn
+          retention-days: 30
+
+  merge:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: crash-fuzz-*
+          path: .artifacts/fuzz/shards
+
+      - name: Read the issue and its comments
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .artifacts/fuzz
+          : > .artifacts/fuzz/listed.md
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number,title --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+          if [ -n "$number" ]; then
+            echo "issue #$number"
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq .body >> .artifacts/fuzz/listed.md
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments" --jq '.[].body' >> .artifacts/fuzz/listed.md
+          fi
+
+      - name: Build the conformance runner
+        run: dotnet build tests/SplashTheMusical.Conformance -c Release
+
+      - name: Merge the shards' finds
+        env:
+          STM_FUZZ_CRASH_MERGE: ${{ github.workspace }}/.artifacts/fuzz/shards
+          STM_FUZZ_CRASH_LISTED: ${{ github.workspace }}/.artifacts/fuzz/listed.md
+          STM_FUZZ_DIR: ${{ github.workspace }}/.artifacts/fuzz
+        run: dotnet run --project tests/SplashTheMusical.Conformance -c Release --no-build -- --treenode-filter "/*/*/FuzzRunTests/MergesCrashFindsWhenAsked" --output Detailed
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crash-fuzz-report
+          path: .artifacts/fuzz/crash-report
+          if-no-files-found: error
+          retention-days: 30
+
+  report:
+    needs: merge
+    if: ${{ !cancelled() && needs.merge.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: crash-fuzz-report
+          path: report
+
+      - name: Post the new signatures to the issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          shopt -s nullglob
+          comments=(report/comment-*.md)
+          if [ ${#comments[@]} -eq 0 ]; then
+            echo "No new signatures."
+            exit 0
+          fi
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number,title --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+          if [ -z "$number" ]; then
+            url=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body "The crash fuzzer's finds, one entry per diagram type and signature. .github/workflows/fuzz-crash.yml adds a comment each night with the signatures this issue does not list yet. Fix a cause and leave its entry, so the run does not post it again.")
+            number=${url##*/}
+          fi
+          for i in $(seq 1 ${#comments[@]}); do
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "report/comment-$i.md"
+          done
+          echo "::error::Posted new crash fuzz signatures to $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/$number"
+          exit 1

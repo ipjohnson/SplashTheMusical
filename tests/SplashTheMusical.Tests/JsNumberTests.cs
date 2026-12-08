@@ -58,4 +58,37 @@ public class JsNumberTests
 			return value;
 		}
 	}
+
+	/// <summary>
+	/// ECMA-262's Number::toString: the shortest digits that round-trip, with an exponent below 10^-6 and from 10^21 up,
+	/// checked without the formatter's own steps.
+	/// </summary>
+	[Test]
+	public void TheShortestDigitsTakeJavaScriptsLayout()
+	{
+		var scaled = Gen.Select(Gen.Double[1, 10], Gen.Int[-9, 23], Gen.Bool, (m, e, negative) => (negative ? -1 : 1) * m * Math.Pow(10, e));
+		Gen.OneOf(scaled, Gen.Double).Sample(
+			value =>
+			{
+				if (value == 0 || !double.IsFinite(value))
+				{
+					return;
+				}
+
+				var text = JsNumber.ToString(value);
+				var magnitude = Math.Abs(value);
+				var reason = $"{value:R} written {text}";
+				double.Parse(text, System.Globalization.CultureInfo.InvariantCulture).Should().Be(value, reason);
+				text.Contains('e', StringComparison.Ordinal).Should().Be(magnitude < 1e-6 || magnitude >= 1e21, reason);
+				Digits(text).Should().Be(Digits(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)), reason);
+			},
+			iter: 1_000_000);
+
+		// The significant digits, without the sign, the point, the exponent and the zeros at either end.
+		static string Digits(string text)
+		{
+			var mantissa = text.Split('e', 'E')[0];
+			return mantissa.Replace("-", "", StringComparison.Ordinal).Replace(".", "", StringComparison.Ordinal).Trim('0');
+		}
+	}
 }

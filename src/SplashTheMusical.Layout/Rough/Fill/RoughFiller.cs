@@ -51,20 +51,26 @@ internal static class RoughFiller
 			}
 		}
 
-		return HachureFill.Lines(polygonList, gap, angle, skipOffset == 0 || double.IsNaN(skipOffset) ? 1 : skipOffset, o.NodeMath);
+		return HachureFill.Lines(polygonList, gap, angle, skipOffset == 0 || double.IsNaN(skipOffset) ? 1 : skipOffset, o.NodeMath, o.Check);
 	}
 
 	/// <summary><c>HachureFiller.renderLines</c>: each line drawn as a fill's double line.</summary>
 	public static List<RoughOp> RenderLines(List<RoughLine> lines, RoughOptions o)
 	{
-		var ops = new List<RoughOp>();
+		o.Budget.Add(lines.Count * StrokesPerLine(o));
+		// Each stroke is a move and a curve.
+		var ops = new List<RoughOp>(lines.Count * StrokesPerLine(o) * 2);
 		foreach (var line in lines)
 		{
-			ops.AddRange(RoughRenderer.DoubleLineFillOps(line.Start.X, line.Start.Y, line.End.X, line.End.Y, o));
+			o.Check.Tick();
+			RoughRenderer.DoubleLineFillOps(line.Start.X, line.Start.Y, line.End.X, line.End.Y, o, ops);
 		}
 
 		return ops;
 	}
+
+	/// <summary>The strokes <see cref="RoughRenderer.DoubleLineFillOps"/> draws per line.</summary>
+	public static int StrokesPerLine(RoughOptions o) => o.DisableMultiStrokeFill ? 1 : 2;
 
 	private static RoughOpSet HachureFillPolygons(RoughPoint[][] polygonList, RoughOptions o) =>
 		new(RoughOpSetType.FillSketch, RenderLines(PolygonHachureLines(polygonList, o), o));

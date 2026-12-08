@@ -32,6 +32,7 @@ public class CompactOutputTests
 	[Arguments("d", "M1.5-0.001", "M1.5 0")]
 	[Arguments("d", "M1.004.5", "M1 0.5")]
 	[Arguments("d", "M 0 0 L 10 5 L 0 10 z", "M 0 0 L 10 5 L 0 10 z")]
+	[Arguments("d", "M-90.13106857927826 -25.34922284721895 C-38.920022547524425 -26.28087574541569, 12.0937 -26.1, 90.28 -24.65", "M-90.131 -25.349 C-38.92 -26.281, 12.094 -26.1, 90.28 -24.65")]
 	[Arguments("points", "0,7 11.4999,14.00001 -0.333,0", "0,7 11.5,14 -0.33,0")]
 	[Arguments("transform", "translate(1.23456, 2) rotate(10.123456) scale(0.0234375)", "translate(1.23, 2) rotate(10.12) scale(0.023438)")]
 	[Arguments("transform", "scale(0.9130434782608695, -1) translate(-11.5, -7)", "scale(0.913043, -1) translate(-11.5, -7)")]
