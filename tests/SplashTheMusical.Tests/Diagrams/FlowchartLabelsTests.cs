@@ -115,6 +115,14 @@ public class FlowchartLabelsTests
 	[Arguments("<b>x</b >", "<b>x</b>")]
 	[Arguments("<rect/>x", "")]
 	[Arguments("a<script>x</script>b", "ab")]
+	[Arguments("<<interface", "&lt;")]
+	[Arguments("<<abstract", "&lt;")]
+	[Arguments("<<abstract>>()", "&lt;&gt;()")]
+	[Arguments("<<interface>>()", "&lt;&gt;()")]
+	[Arguments("test()<<interface", "test()&lt;")]
+	[Arguments("<<List)", "&lt;")]
+	[Arguments("List<int>", "List")]
+	[Arguments("\\nDo", "\\nDo")]
 	public void SanitizedIsWhatDomPurifyWrites(string text, string expected) =>
 		FlowchartLabels.Sanitized(text).Should().Be(expected);
 

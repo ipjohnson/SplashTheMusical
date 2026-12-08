@@ -208,7 +208,7 @@ internal static class ClassLayoutStep
 			{
 				Id = note.Id,
 				// labelHelper sanitizes the label before createText.
-				Label = LabelSanitizer.SanitizeText(note.Text),
+				Label = FlowchartLabels.Sanitized(note.Text),
 				LabelType = FlowchartLabelType.Markdown,
 				Shape = "note",
 				Padding = padding ?? 6,

@@ -1055,7 +1055,7 @@ internal static class FlowchartLabels
 
 	/// <summary>Decodes the character reference at the start of <paramref name="text"/>, or writes the <c>&amp;</c>.</summary>
 	/// <returns>The number of characters read.</returns>
-	internal static int Entity(ReadOnlySpan<char> text, StringBuilder output)
+	private static int Entity(ReadOnlySpan<char> text, StringBuilder output)
 	{
 		var semicolon = text.IndexOf(';');
 		if (semicolon > 1)

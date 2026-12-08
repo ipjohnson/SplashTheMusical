@@ -55,7 +55,7 @@ internal sealed class ClassData
 				{
 					case ClassAnnotation:
 						return true;
-					case ClassMemberStatement { Member: { } member } when ClassMemberText.IsUnreadableMethod(LabelSanitizer.SanitizeText(member)):
+					case ClassMemberStatement { Member: { } member } when ClassMemberText.IsUnreadableMethod(FlowchartLabels.Sanitized(member)):
 						return true;
 					case ClassDefinition definition when IsBlank(definition.Label) || IsBlank(definition.Name):
 						return true;
@@ -127,7 +127,7 @@ internal sealed class ClassData
 				return ReadDefinition(definition);
 			case ClassMemberStatement { Member: { } member } memberStatement:
 				// cleanupLabel sanitizes the text after the colon before addMember reads it.
-				return AddMember(memberStatement.ClassName, LabelSanitizer.SanitizeText(member));
+				return AddMember(memberStatement.ClassName, FlowchartLabels.Sanitized(member));
 			case ClassMemberStatement:
 				return true;
 			case ClassAnnotation annotation:
@@ -284,12 +284,12 @@ internal sealed class ClassData
 		var text = ClassMemberText.Trim(member);
 		if (text.StartsWith("<<", StringComparison.Ordinal) && text.EndsWith(">>", StringComparison.Ordinal) && text.Length >= 4)
 		{
-			node.Annotations.Add(LabelSanitizer.SanitizeText(text[2..^2]));
+			node.Annotations.Add(FlowchartLabels.Sanitized(text[2..^2]));
 		}
 		else if (text.IndexOf(')', StringComparison.Ordinal) > 0)
 		{
 			// ClassMember's constructor sanitizes the member before parseMember reads it.
-			if (ClassMemberText.Method(LabelSanitizer.SanitizeText(text)) is not { } method)
+			if (ClassMemberText.Method(FlowchartLabels.Sanitized(text)) is not { } method)
 			{
 				Error = "Cannot read properties of undefined (reading 'startsWith')";
 				return false;
@@ -299,7 +299,7 @@ internal sealed class ClassData
 		}
 		else if (text.Length > 0)
 		{
-			node.Attributes.Add(ClassMemberText.Attribute(LabelSanitizer.SanitizeText(text)));
+			node.Attributes.Add(ClassMemberText.Attribute(FlowchartLabels.Sanitized(text)));
 		}
 
 		return true;
@@ -336,7 +336,7 @@ internal sealed class ClassData
 			Type1 = type1,
 			Type2 = type2,
 			Line = relation.Line,
-			Title = relation.Label is { } label ? LabelSanitizer.SanitizeText(label) : null,
+			Title = relation.Label is { } label ? FlowchartLabels.Sanitized(label) : null,
 		});
 	}
 

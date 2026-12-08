@@ -206,7 +206,7 @@ internal static class ClassBox
 			text = text[1..];
 		}
 
-		text = LabelSanitizer.SanitizeText(text);
+		text = FlowchartLabels.Sanitized(text);
 		var lines = html
 			? FlowchartLabelText.Lines(text, FlowchartLabelType.Markdown, true, measure.MarkdownAutoWrap)
 			: FlowchartLabels.SvgLines(text, FlowchartLabelType.Markdown);
