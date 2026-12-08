@@ -84,6 +84,15 @@ internal ref struct SvgText(Span<char> destination)
 		Length += JsNumber.Format(value, _destination[Length..]);
 	}
 
+	/// <summary>Drops the trailing <paramref name="character"/>s written.</summary>
+	public void TrimEnd(char character)
+	{
+		while (!Overflowed && Length > 0 && _destination[Length - 1] == character)
+		{
+			Length--;
+		}
+	}
+
 	/// <summary>The value as a string, for a caller that needs one.</summary>
 	public static string Format<T>(T value)
 		where T : ISvgValue

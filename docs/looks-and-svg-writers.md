@@ -201,7 +201,7 @@ AgentDriver bundles Liberation Sans, which is under the SIL Open Font License 1.
 registers it under the family `SvgOutput.FontFamily` names. A host that draws in another font builds an
 `ITextMeasurer` for that font with `FontFileTextMeasurer.FromBytes` or `FromStreams`, from the bytes of one font file
 per face, and names the same family in `SvgOutput.FontFamily`, which the attribute output writes on every `text`, as
-the README shows. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
+the site's [Labels in your own font](../site/guide/fonts.md) shows. The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature
 or the `kern` table, and the line box of `hhea` or `OS/2`, so TrueType and CFF fonts both work. A variable font is
 measured at its default instance. It reads the x-height of `OS/2` too, which it gives in `TextMetrics.XHeight`. Built from the
 Liberation Sans files, it measures what `FontTableTextMeasurer` measures.

@@ -102,6 +102,8 @@ after(() => {
 const dagreCases = ['classDiagram', 'er', 'flowchart-v2', 'stateDiagram']
 // The cases mermaid.js lays out with ELK, its default layout at 12.3.0 for these types.
 const elkCases = ['agentflow', 'classDiagram', 'er', 'flowchart-elk', 'flowchart-v2', 'requirement', 'stateDiagram', 'usecase']
+const coseCases = ['mindmap']
+const swimlaneCases = ['swimlane']
 const dumpFiles = ['config.txt', 'shapes.txt', 'styles.txt', 'themes.txt']
 
 test('two runs write a facts file per case, a boxes file per accepted case, the dagre, ELK and global dumps, cover every diagram type and write identical files, also on three pages', () => {
@@ -110,7 +112,8 @@ test('two runs write a facts file per case, a boxes file per accepted case, the 
 	assert.equal(boxes.length, names.length - 1)
 	const dagre = dagreCases.map(n => n + '.dagre.txt')
 	const elk = elkCases.map(n => n + '.elk.txt')
-	assert.deepEqual(fs.readdirSync(path.join(first, 'facts')).sort(), [...names, ...boxes, ...dagre, ...elk, ...dumpFiles].sort())
+	const layouts = [...coseCases.map(n => n + '.cose.txt'), ...swimlaneCases.map(n => n + '.swimlane.txt')]
+	assert.deepEqual(fs.readdirSync(path.join(first, 'facts')).sort(), [...names, ...boxes, ...dagre, ...elk, ...layouts, ...dumpFiles].sort())
 	for (const dir of ['facts', 'svg']) {
 		const files = fs.readdirSync(path.join(first, dir)).sort()
 		assert.deepEqual(fs.readdirSync(path.join(second, dir)).sort(), files)
@@ -332,6 +335,52 @@ test('a state diagram\'s generated region ids do not depend on the cases drawn b
 		const facts = cases => fs.readFileSync(path.join(dir, cases + '-out', 'facts', 'b.facts.txt'), 'utf8')
 		assert.match(facts('alone'), /divider-id-/)
 		assert.equal(facts('both'), facts('alone'))
+	} finally {
+		fs.rmSync(dir, { recursive: true, force: true })
+	}
+})
+
+test('a gitGraph case after one whose init directive sets mainBranchName gets the facts it gets alone', () => {
+	const dir = temp()
+	try {
+		const master = '%%{init: {"gitGraph": {"mainBranchName": "master"}}}%%\ngitGraph\n  commit\n'
+		const main = 'gitGraph\n  commit\n  branch develop\n  commit\n  checkout main\n  merge develop\n'
+		for (const cases of ['both', 'alone']) fs.mkdirSync(path.join(dir, cases))
+		fs.writeFileSync(path.join(dir, 'both', 'a.mmd'), master)
+		fs.writeFileSync(path.join(dir, 'both', 'b.mmd'), main)
+		fs.writeFileSync(path.join(dir, 'alone', 'b.mmd'), main)
+		for (const cases of ['both', 'alone']) {
+			const result = run(root, path.join(dir, cases), path.join(dir, cases + '-out'), 1)
+			assert.equal(result.status, 0, result.stderr)
+		}
+		const facts = cases => fs.readFileSync(path.join(dir, cases + '-out', 'facts', 'b.facts.txt'), 'utf8')
+		assert.match(facts('alone'), /^accept\tyes$/m)
+		assert.equal(facts('both'), facts('alone'))
+	} finally {
+		fs.rmSync(dir, { recursive: true, force: true })
+	}
+})
+
+test('a case that takes longer than ORACLE_CASE_TIMEOUT ends the run with its name, and the other pages finish theirs', () => {
+	const source = fs.readFileSync(path.join(root, 'extract.mjs'), 'utf8')
+	const start = 'export async function extractFacts(source, name, shapes) {\n'
+	const extract = source.replace(start, start + '\tif (name === \'hang\') for (;;) {}\n')
+	assert.notEqual(extract, source, 'extractFacts no longer starts where the test expects it')
+	const dir = copyOfRunner({ extract })
+	try {
+		const only = path.join(dir, 'cases')
+		fs.mkdirSync(only)
+		fs.copyFileSync(path.join(cases, 'pie.mmd'), path.join(only, 'hang.mmd'))
+		fs.copyFileSync(path.join(cases, 'pie.mmd'), path.join(only, 'pie.mmd'))
+		const out = path.join(dir, 'out')
+		const result = spawnSync(process.execPath, [path.join(dir, 'facts.mjs'), only, out], {
+			encoding: 'utf8',
+			env: { ...process.env, ORACLE_PAGES: '2', ORACLE_CASE_TIMEOUT: '3000' },
+		})
+		assert.equal(result.status, 1, result.stderr)
+		assert.match(result.stderr, /^hang: mermaid\.js did not finish the case in 3 s/m)
+		assert.equal(fs.existsSync(path.join(out, 'hang.facts.txt')), false)
+		assert.equal(fs.existsSync(path.join(out, 'pie.facts.txt')), true)
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true })
 	}

@@ -917,9 +917,29 @@ and the three rows closest to 1 within 0.02:
 | state-medium | 0.761 | 0.751 |
 | state-small | 0.641 | 0.608 |
 
-A listed row fails above its limit by more than `Budget.Noise`, 10%. It also fails when it is more than 10% under 1,
-below 0.909, because then its line must go. An unlisted row fails over 1. So a row under 1 is listed when it is closer
-to 1 than to 0.909, and left out when it is closer to 0.909, which keeps the wider of its two margins.
+A listed row fails above its limit by more than `Budget.Noise`, 10%. When it is more than 10% under 1, below 0.909,
+its line can go, and `budget` says so and passes. An unlisted row fails over 1. So a row under 1 is listed when it is
+closer to 1 than to 0.909, and left out when it is closer to 0.909, which keeps the wider of its two margins.
+
+### Only a regression fails
+
+A pull request fails the `budget` job only on a row that got worse: a time over its limit and the noise, or a byte
+over its line. A row under its line passes, and the log prints the line to set. Until December 2026 a bytes line of
+`docs/benchmarks/own-budget.txt` also failed one byte under its limit, and a listed row failed once it came under the
+budget. The exact bytes of a handDrawn render come only from CI's macOS runner, so every pull request that made such a
+render allocate less failed once, and then committed the number CI printed.
+
+Main owns the bytes lines of `docs/benchmarks/own-budget.txt`. After each push to main, CI's `own-budget-bytes` job
+runs `mise run own-budget-bytes` on macos-latest. The task is `budget --bytes-only --write-own`, which counts the bytes
+of each row with a bytes line through the paired program's `--bytes-only` and rewrites only those lines. Each row runs
+in a process of its own and warms up as a timed row does, with `PairedTiming.WarmUp`, because tier-1 code can allocate
+less than tier-0 code. The JIT rows run with `PairedRuns.WithoutDynamicPgo`, as the `budget` job's do. When the file
+changed, the `own-budget-record` job pushes it to `records/own-budget`, `Budget.RecordBranch`, and opens one pull
+request or updates the open one. When it did not change, the job closes an open one. Without the secret
+`RECORDS_PR_TOKEN` the job pushes with `GITHUB_TOKEN` and starts `ci.yml` on the branch with `workflow_dispatch`,
+because a push or pull request of `GITHUB_TOKEN` starts no workflow. That dispatch runs the `budget` jobs and not the
+`benchmarks` job. Time lines and the rows of `docs/benchmarks/over-budget.txt` have no such job, so their lines stay
+until a pull request changes them.
 
 CI's run 46743385882, the first with the new warmup, warmed the JIT rows up for 3 to 18 s. It put every JIT parse and
 render row at 0.86 or under, so the runner's JIT is faster against Mermaider's than the M3 Pro's. JIT state-large

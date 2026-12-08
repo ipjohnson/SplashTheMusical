@@ -1,3 +1,5 @@
+using SplashTheMusical.Diagrams.Flowchart;
+
 namespace SplashTheMusical.Diagrams.State;
 
 /// <summary>
@@ -46,6 +48,9 @@ internal sealed class StateData
 
 	/// <summary><c>getDir</c> of the root document: the last direction statement at the top level, or <c>TB</c>.</summary>
 	public string RootDirection { get; private set; } = "TB";
+
+	/// <summary>How many regions <c>docTranslator</c> named with <c>generateId</c>, each of which draws once from <c>Math.random</c>.</summary>
+	public int GeneratedIds => _generated;
 
 	/// <summary>The error <c>extract</c> throws, which refuses the diagram, or <c>null</c>.</summary>
 	public string? Error { get; private set; }
@@ -391,10 +396,10 @@ internal sealed class StateData
 					node.Shape = "rectWithTitle";
 					AddDescription(list, item);
 				}
-				else if (node.Description is { Length: > 0 } existing)
+				else if (node.Description is { } existing && FlowchartLabels.Sanitized(existing) is { Length: > 0 } sanitized)
 				{
 					node.Shape = "rectWithTitle";
-					node.Descriptions = existing == itemId ? [] : [existing];
+					node.Descriptions = sanitized == itemId ? [] : [existing];
 					node.Description = null;
 					AddDescription(node.Descriptions, item);
 				}

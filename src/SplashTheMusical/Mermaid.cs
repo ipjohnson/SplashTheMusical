@@ -415,8 +415,8 @@ public sealed partial class Mermaid : IMermaid
 	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document) =>
 		module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
 
-	private static Func<string?, AnimationOrder>? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
-		module is IAnimationOrder ordered ? from => ordered.NaturalOrder(document, scope, from) : null;
+	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
+		module is IAnimationOrder ordered ? new DiagramOrder(ordered, document, scope) : null;
 
 	/// <summary>
 	/// The source with the preset, the steps or the highlights of its front matter's <c>animation</c> block replaced by the tracks and
@@ -527,6 +527,7 @@ public sealed partial class Mermaid : IMermaid
 			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
 			Scratch = scratch,
 			Look = look.Options,
+			MathRandomSeed = options?.MathRandomSeed ?? 0,
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();

@@ -11,6 +11,18 @@ public static class StmSvgs
 	/// <summary>The environment variable that names the folder <c>mise run stm-svg</c> writes to.</summary>
 	public const string FolderVariable = "STM_SVG_DIR";
 
+	/// <summary>
+	/// The environment variable that limits <see cref="Write"/> to the cases it names, comma-separated, such as
+	/// <c>flowchart/basic,state/notes</c>, as <c>STM_RASTER_CASES</c> limits tools/oracle/raster.mjs.
+	/// </summary>
+	public const string CasesVariable = "STM_SVG_CASES";
+
+	/// <summary>The cases <see cref="CasesVariable"/> names, or null when it is not set.</summary>
+	public static IReadOnlySet<string>? CasesFromEnvironment() =>
+		Environment.GetEnvironmentVariable(CasesVariable) is { Length: > 0 } list
+			? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal)
+			: null;
+
 	/// <summary>What <see cref="Write"/> wrote.</summary>
 	/// <param name="Written">The number of SVGs written.</param>
 	/// <param name="AcceptedWithoutSvg">The cases the provider accepted and drew no SVG for, besides those of <paramref name="NotDrawn"/>.</param>
@@ -57,7 +69,10 @@ public static class StmSvgs
 
 		public string Name => "stm-" + (output.PresentationAttributes ? "attributes" : "stylesheet") + (compact ? "-compact" : "");
 
-		public CaseFacts Facts(string source)
+		public CaseFacts Facts(string source) => Facts(source, null);
+
+		/// <param name="name">The case, whose name seeds the render's <c>Math.random</c> as the oracle's, or null for a host's seed.</param>
+		public CaseFacts Facts(string source, string? name)
 		{
 			if (!_stm.TryParse(source, out var document, out _))
 			{
@@ -66,7 +81,8 @@ public static class StmSvgs
 
 			try
 			{
-				return new CaseFacts(true, null, [], [], Svg: _stm.RenderSvg(document!, OracleRender));
+				var render = name is null ? OracleRender : OracleRender with { MathRandomSeed = StmFactsProvider.OracleSeed(name) };
+				return new CaseFacts(true, null, [], [], Svg: _stm.RenderSvg(document!, render));
 			}
 			catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
 			{
@@ -82,7 +98,8 @@ public static class StmSvgs
 	/// <summary>
 	/// Empties the folder, then writes <c>&lt;name&gt;.svg</c> for each case the provider draws, in the case's subfolder.
 	/// </summary>
-	public static Result Write(string corpus, IFactsProvider provider, string folder)
+	/// <param name="only">The cases to write, or null for every case.</param>
+	public static Result Write(string corpus, IFactsProvider provider, string folder, IReadOnlySet<string>? only = null)
 	{
 		if (Directory.Exists(folder))
 		{
@@ -95,7 +112,12 @@ public static class StmSvgs
 		var notDrawn = new List<string>();
 		foreach (var name in CorpusCheck.Cases(corpus))
 		{
-			var facts = provider.Facts(CorpusComparison.Source(corpus, name));
+			if (only?.Contains(name) == false)
+			{
+				continue;
+			}
+
+			var facts = provider.Facts(CorpusComparison.Source(corpus, name), name);
 			if (facts.Svg is not { } svg)
 			{
 				if (facts.Accepted)

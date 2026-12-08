@@ -166,7 +166,7 @@ internal static class ElkDrawing
 			recording.Current = records.Count == 1 ? records[0] : null;
 			try
 			{
-				var facts = provider.Facts(CorpusComparison.Source(corpus, name));
+				var facts = provider.Facts(CorpusComparison.Source(corpus, name), name);
 				var comparison = Comparer.Compare(name, OracleFiles.Read(corpus, name), facts, tolerances.GetValueOrDefault(type));
 				outcomes.Add(new ElkDrawingOutcome(name, inputSame.GetValueOrDefault(name), null, comparison, facts.Svg));
 			}

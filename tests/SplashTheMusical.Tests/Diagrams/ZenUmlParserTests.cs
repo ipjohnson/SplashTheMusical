@@ -213,7 +213,7 @@ public class ZenUmlParserTests
 	[Test]
 	public void RefusesAnEmptySenderReceiverOrStarterAsMermaidJsDoes()
 	{
-		foreach (var source in new[] { "zenuml\n  \"\".m()", "zenuml\n  A->\"\": x", "zenuml\n  @Starter(\"\")\n  A.m()" })
+		foreach (var source in new[] { "zenuml\n  \"\".m()", "zenuml\n  A->\"\": x", "zenuml\n  @Starter(\"\")\n  A.m()", "zenuml\n  \"\" --> A: x", "zenuml\"\"-->||\n    ==" })
 		{
 			Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse(source);
 			diagnostics.Should().ContainSingle().Which.Message.Should().Be("Participant name is required");

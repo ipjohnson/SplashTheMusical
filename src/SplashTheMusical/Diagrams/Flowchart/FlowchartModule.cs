@@ -34,6 +34,9 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
 
 	public const string FlowchartV2 = "flowchart-v2";
@@ -164,7 +167,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		}
 
 		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
-		var root = Diagrams.Swimlane.SwimlaneDrawing.Draw(nodes, edges, direction, context.Config, measure, painter, context.Checkpoint);
+		var root = Diagrams.Swimlane.SwimlaneDrawing.Draw(nodes, edges, document.DroppedSubgraphMembers, direction, context.Config, measure, painter, context.Checkpoint);
 		return Finish(document, context, measure, root, []);
 	}
 
@@ -281,7 +284,10 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		var config = context.Config;
 		var flowchart = config.Flowchart;
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes, checkpoint: context.Checkpoint);
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes, checkpoint: context.Checkpoint)
+		{
+			HandDrawn = HandDrawn.For(config, context),
+		};
 		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve, flowchart.StepDuration, flowchart.StepNumbers == true);
 		var direction = Direction(document.Direction);
 		if (flowchart.InheritDir == true)

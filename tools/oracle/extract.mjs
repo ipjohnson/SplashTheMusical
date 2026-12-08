@@ -20,6 +20,11 @@ export async function extractFacts(source, name, shapes) {
 	const num = v => v === undefined || v === null || v === '' ? '' : String(Math.round(Number(v) * 1000) / 1000)
 	const shape = s => shapes[s] ?? s
 
+	// getDiagramFromText parses under the current config, and render leaves the directives and front matter of the case
+	// it drew in it. reset() goes back to the site config, so a case does not parse under the config of the case before
+	// it on the page, such as a gitGraph mainBranchName that the db's clear() reads. render() applies the case's own
+	// config, so this first parse is the only one under the site config.
+	mermaid.mermaidAPI.reset()
 	let diagram
 	try {
 		diagram = await mermaid.mermaidAPI.getDiagramFromText(source)

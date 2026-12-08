@@ -16,15 +16,11 @@ fuzz-7f01108488fcf776	L1
 fuzz-bd0d203bc502d930	L1
 fuzz-bfafa571db9bb2f5	L1
 bug #334
-fuzz-39425ec09eabea56	L1
-fuzz-39425ec09eabea56	L3
 fuzz-84b5d01ea030dd20	L1
 fuzz-84b5d01ea030dd20	L3
 fuzz-b2a4be051b4d2640	L1
 fuzz-b2a4be051b4d2640	L3
 bug #335
-fuzz-13d5e04098581aef	L1
-fuzz-13d5e04098581aef	L3
 fuzz-3ffcae73fa3c274c	L1
 fuzz-3ffcae73fa3c274c	L2
 fuzz-49e48f73eceec9b4	L1
@@ -76,8 +72,6 @@ parser-statediagram-v2-028	L3
 bug #61
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme	L3
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-dark-color-theme	L3
-e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-color-theme	L3
-e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-dark-color-theme	L3
 bug #589
 fuzz-047c5ed6c9d2e9eb	L0
 fuzz-047c5ed6c9d2e9eb	L1

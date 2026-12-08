@@ -1963,6 +1963,7 @@ public sealed class FlowchartDocument : MermaidDocument
   public FlowchartDocument()
   public FlowchartDocument(string diagramType)
   public List<FlowchartClass> Classes { get; init; }
+  public List<FlowchartDroppedMember> DroppedSubgraphMembers { get; init; }
   public List<FlowchartEdge> Edges { get; init; }
   public List<FlowchartNode> Nodes { get; init; }
   public List<FlowchartSubgraph> Subgraphs { get; init; }
@@ -1972,6 +1973,11 @@ public sealed class FlowchartDocument : MermaidDocument
   public string Direction { get; set; }
   public string Keyword { get; set; }
   public string? DefaultInterpolate { get; set; }
+public sealed record FlowchartDroppedMember : IEquatable<FlowchartDroppedMember>
+  public FlowchartDroppedMember(string Node, string KeptBy, string DroppedFrom)
+  public string DroppedFrom { get; init; }
+  public string KeptBy { get; init; }
+  public string Node { get; init; }
 public sealed class FlowchartEdge
   public FlowchartEdge(string start, string end, string id)
   public FlowchartEdgeType Type { get; set; }

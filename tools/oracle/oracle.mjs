@@ -21,6 +21,9 @@ const seedOf = name => crypto.createHash('sha256').update(name, 'utf8').digest()
 // The types whose cases are rendered a second time with `layout: dagre`, to record dagre's inputs and outputs.
 const dagreTypes = new Set(['flowchart-v2', 'stateDiagram', 'classDiagram', 'er'])
 export const init = { startOnLoad: false, securityLevel: 'strict' }
+// How long one case may take, ORACLE_CASE_TIMEOUT milliseconds or a minute. mermaid.js loops forever on some sources,
+// and puppeteer gives up on the page only after its protocol timeout of three minutes, with an error that names no case.
+const caseTimeout = Number(process.env.ORACLE_CASE_TIMEOUT) || 60_000
 
 // The bundled font, Liberation Sans 2.1.5 under the SIL Open Font License (fonts/LICENSE). All four faces are bundled so
 // Chromium never synthesizes bold or italic.
@@ -166,7 +169,31 @@ export async function openOracle() {
 	// layouts of an accepted case it lays out with cose-bilkent, and with `dagre` the dagre layouts of an accepted case of a type in dagreTypes, each as its text,
 	// or null when the case has none. unknownType names a type extract.mjs has no extractor for, and then nothing else is
 	// set. `name` is the case's file name without .mmd, which seeds the page's Math.random and names the SVG.
-	async function run(source, name, { dagre = true } = {}) {
+	// A case that takes longer than caseTimeout throws an error with `timedOut` set and closes the browser, whose page
+	// runs the case on and answers nothing else.
+	let closed = false
+	const close = async () => {
+		if (closed) return
+		closed = true
+		await browser.close()
+	}
+	async function run(source, name, options) {
+		if (closed) throw new Error('the oracle\'s browser is closed')
+		const work = runCase(source, name, options)
+		let timer
+		const limit = new Promise(resolve => { timer = setTimeout(resolve, caseTimeout) })
+		try {
+			const done = await Promise.race([work.then(result => ({ result })), limit])
+			if (done) return done.result
+		} finally {
+			clearTimeout(timer)
+		}
+		work.catch(() => {})
+		await close()
+		throw Object.assign(new Error(`mermaid.js did not finish the case in ${caseTimeout / 1000} s`), { timedOut: true })
+	}
+
+	async function runCase(source, name, { dagre = true } = {}) {
 		await page.evaluate(seed => globalThis.__oracleSeed(seed), seedOf(name))
 		// The ELK recorder is set for the case's own render only, which lays it out as its config says. The dagre render
 		// below sets `layout: dagre`, so it calls ELK only for a case whose config asks for an ELK algorithm itself.
@@ -216,7 +243,7 @@ export async function openOracle() {
 		return { error: result.error, facts, boxes, dagre: dagreText, dagreError, elk: elkText, swimlane: swimlaneText, cose: coseText, svg: result.svg }
 	}
 
-	return { version, page, shapeTable, themeNames, run, close: () => browser.close() }
+	return { version, page, shapeTable, themeNames, run, close }
 }
 
 // The files of a folder and its subfolders, as paths relative to it with / between folders.

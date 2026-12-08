@@ -195,9 +195,9 @@ public class FontFileTextMeasurerTests
 		}
 	}
 
-	/// <summary>The three lines of the README's "Labels in your own font".</summary>
+	/// <summary>The first sample of site/guide/fonts.md.</summary>
 	[Test]
-	public void TheReadmeExampleDrawsInTheHostsFamily()
+	public void TheFontsGuideExampleDrawsInTheHostsFamily()
 	{
 		var faces = new[] { "Regular", "Bold" }.Select(FranklinFile).Select(File.ReadAllBytes);
 		var measurer = FontFileTextMeasurer.FromBytes("Libre Franklin", faces);

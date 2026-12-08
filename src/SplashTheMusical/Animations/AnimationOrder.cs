@@ -8,6 +8,25 @@ internal interface IAnimationOrder
 	/// <paramref name="from"/> is the source id of a node the order starts from, or <c>null</c> for the diagram's roots.
 	/// </summary>
 	AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from);
+
+	/// <summary>
+	/// The preset <c>auto</c> becomes on <paramref name="document"/>, or <c>null</c> when the type has no auto yet.
+	/// <paramref name="from"/> is the source id of a node the auto starts from, or <c>null</c> for the diagram's roots.
+	/// </summary>
+	AnimationAuto? Auto(MermaidDocument document, AnimationScope scope, string? from);
+}
+
+/// <summary>What the preset <c>auto</c> becomes: one of the other presets, along <paramref name="Path"/> when it is not <c>null</c>.</summary>
+/// <param name="Preset"><c>build</c>, <c>trace</c>, <c>flow</c> or <c>pulse</c>.</param>
+/// <param name="Path">The source ids of the nodes of a route of two nodes or more, each linked to the next.</param>
+internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path = null);
+
+/// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
+internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument document, AnimationScope scope)
+{
+	public AnimationOrder Natural(string? from) => module.NaturalOrder(document, scope, from);
+
+	public AnimationAuto? Auto(string? from) => module.Auto(document, scope, from);
 }
 
 /// <summary>
@@ -29,42 +48,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
 		var groups = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group).ToList();
 		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
-
-		var vertices = new List<string>();
-		var known = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var node in nodes)
-		{
-			if (known.Add(node.Element.Id))
-			{
-				vertices.Add(node.Element.Id);
-			}
-		}
-
-		var outgoing = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-		var entered = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var edge in edges)
-		{
-			foreach (var end in (ReadOnlySpan<string?>)[edge.From, edge.To])
-			{
-				if (end is not null && known.Add(end))
-				{
-					vertices.Add(end);
-				}
-			}
-
-			if (edge.From is null || edge.To is null)
-			{
-				continue;
-			}
-
-			if (!outgoing.TryGetValue(edge.From, out var targets))
-			{
-				outgoing[edge.From] = targets = [];
-			}
-
-			targets.Add(edge.To);
-			entered.Add(edge.To);
-		}
+		var (vertices, known, outgoing, entered) = Adjacency(nodes, edges);
 
 		var level = new Dictionary<string, int>(StringComparer.Ordinal);
 		var visits = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -165,6 +149,152 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 
 			return positions[position];
 		}
+	}
+
+	/// <summary>
+	/// The source ids of the nodes of the longest path of a graph, which the flowchart's <c>auto</c> flows along. The
+	/// path starts at <paramref name="from"/>, or else at a root, a node no edge enters, or at the first node no pass
+	/// from the roots reaches, as <see cref="Graph"/> starts its passes. A depth-first pass from each start leaves out
+	/// each edge back to a node the pass is still in, so the path visits each node once. Of the longest paths, the one
+	/// with the earliest start and then the earliest declared edges is taken. A start no edge leaves is a path of one node.
+	/// </summary>
+	public static IReadOnlyList<string> LongestPath(AnimationScope scope, string? from)
+	{
+		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node);
+		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge);
+		var (vertices, known, outgoing, entered) = Adjacency(nodes, edges);
+		if (vertices.Count == 0)
+		{
+			return [];
+		}
+
+		var done = new Dictionary<string, bool>(StringComparer.Ordinal);
+		var length = new Dictionary<string, int>(StringComparer.Ordinal);
+		var next = new Dictionary<string, string?>(StringComparer.Ordinal);
+		var starts = new List<string>();
+		if (from is not null && known.Contains(from))
+		{
+			Search(from);
+		}
+		else
+		{
+			foreach (var root in vertices.Where(v => !entered.Contains(v)))
+			{
+				Search(root);
+			}
+
+			foreach (var vertex in vertices)
+			{
+				Search(vertex);
+			}
+		}
+
+		var start = starts[0];
+		foreach (var candidate in starts)
+		{
+			if (length[candidate] > length[start])
+			{
+				start = candidate;
+			}
+		}
+
+		var path = new List<string> { start };
+		while (next[path[^1]] is { } step)
+		{
+			path.Add(step);
+		}
+
+		return path;
+
+		void Search(string root)
+		{
+			if (!done.TryAdd(root, false))
+			{
+				return;
+			}
+
+			starts.Add(root);
+			var stack = new Stack<(string Vertex, int Edge)>();
+			stack.Push((root, 0));
+			while (stack.TryPop(out var top))
+			{
+				var targets = outgoing.GetValueOrDefault(top.Vertex);
+				if (targets is not null && top.Edge < targets.Count)
+				{
+					stack.Push((top.Vertex, top.Edge + 1));
+					var target = targets[top.Edge];
+					if (done.TryAdd(target, false))
+					{
+						stack.Push((target, 0));
+					}
+
+					continue;
+				}
+
+				// A target not done yet is a node the pass is still in, so its edge is left out.
+				var best = 1;
+				string? bestNext = null;
+				foreach (var target in targets ?? [])
+				{
+					if (done[target] && length[target] + 1 > best)
+					{
+						best = length[target] + 1;
+						bestNext = target;
+					}
+				}
+
+				done[top.Vertex] = true;
+				length[top.Vertex] = best;
+				next[top.Vertex] = bestNext;
+			}
+		}
+	}
+
+	/// <summary>
+	/// The vertices of a graph, its nodes and then the ends of its edges no node declares, in declaration order, and the
+	/// targets of each vertex's edges in declaration order.
+	/// </summary>
+	private static (List<string> Vertices, HashSet<string> Known, Dictionary<string, List<string>> Outgoing, HashSet<string> Entered) Adjacency(
+		IEnumerable<ScopeElement> nodes,
+		IEnumerable<ScopeElement> edges)
+	{
+		var vertices = new List<string>();
+		var known = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			if (known.Add(node.Element.Id))
+			{
+				vertices.Add(node.Element.Id);
+			}
+		}
+
+		var outgoing = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		var entered = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var edge in edges)
+		{
+			foreach (var end in (ReadOnlySpan<string?>)[edge.From, edge.To])
+			{
+				if (end is not null && known.Add(end))
+				{
+					vertices.Add(end);
+				}
+			}
+
+			if (edge.From is null || edge.To is null)
+			{
+				continue;
+			}
+
+			if (!outgoing.TryGetValue(edge.From, out var targets))
+			{
+				outgoing[edge.From] = targets = [];
+			}
+
+			targets.Add(edge.To);
+			entered.Add(edge.To);
+		}
+
+		return (vertices, known, outgoing, entered);
 	}
 
 	/// <summary>The order of a sequence diagram: each message is a position, in source order, and the participants none.</summary>

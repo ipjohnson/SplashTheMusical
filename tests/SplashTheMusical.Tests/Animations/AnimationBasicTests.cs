@@ -137,6 +137,84 @@ public class AnimationBasicTests
 	}
 
 	[Test]
+	public void AutoFlowsAlongTheLongestPathOfAFlowchartFromItsRoot()
+	{
+		var auto = Animate("auto", Flowchart);
+
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		Tracks(auto, "e1 dash 0s=[9 5]@0, 1s=[9 5]@-42", "e3 dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		var flow = Animate("preset: flow\npath: [A, B, D]", Flowchart);
+		Lines(auto).Should().Equal(Lines(flow));
+		auto.Steps.Should().Equal(flow.Steps);
+	}
+
+	[Test]
+	[Arguments("flowchart LR\n  A --> B\n  A --> C\n  C --> D\n  D --> B", "A-->C, C-->D, D-->B")]
+	[Arguments("flowchart LR\n  A --> B\n  B --> C\n  C --> A\n  C --> D", "A-->B, B-->C, C-->D")]
+	[Arguments("flowchart LR\n  X --> Y\n  R --> S\n  S --> T", "R-->S, S-->T")]
+	[Arguments("flowchart LR\n  A --> B\n  B --> B\n  B --> A", "A-->B")]
+	[Arguments("flowchart LR\n  A -->|one| B\n  A -->|two| B", "A-->B")]
+	public void AutoTakesTheLongestPathThatVisitsEachNodeOnce(string flowchart, string targets)
+	{
+		var animation = Animate("auto", flowchart);
+
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		string.Join(", ", animation.Tracks.Select(t => t.Target)).Should().Be(targets);
+	}
+
+	[Test]
+	public void AutoStartsAtFromOrRunsAlongAPathOrFlowsNothingWithoutEdges()
+	{
+		Tracks(Animate("preset: auto\nfrom: C", Flowchart), "C-->D dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Tracks(Animate("preset: auto\npath: [A, C, D]", Flowchart), "e2 dash 0s=[9 5]@0, 1s=[9 5]@-42", "C-->D dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Tracks(Animate("preset: auto\nonly: [e1]", Flowchart), "e1 dash 0s=[9 5]@0, 1s=[9 5]@-42");
+
+		var still = Animate("auto", "flowchart LR\n  A\n  B");
+		still.Problems.Should().BeEmpty($"{string.Join('\n', still.Problems)}");
+		still.Tracks.Should().BeEmpty();
+	}
+
+	[Test]
+	public void AutoTracesEachMessageOfASequenceDiagram()
+	{
+		var auto = Animate("auto", Orders);
+		var trace = Animate("trace", Orders);
+
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		Steps(auto, "0-1 GET /orders C>A", "1-2 query A>D", "2-3 rows D>A", "3-4 200 OK A>C");
+		Lines(auto).Should().Equal(Lines(trace));
+		auto.Steps.Should().Equal(trace.Steps);
+
+		var path = Animate("preset: auto\npath: C -> A -> D", Orders);
+		Steps(path, "0-1 GET /orders C>A", "1-2 query A>D");
+	}
+
+	[Test]
+	public void AutoOnATypeWithoutOneIsAProblemThatNamesThePresets()
+	{
+		var document = Mermaid.Default.Parse("flowchart LR\n  A --> B\n");
+		var scope = AnimationScope.Of((SplashTheMusical.Diagrams.Flowchart.FlowchartDocument)document);
+		var order = new DiagramOrder(new NoAuto(), document, scope);
+
+		var animation = AnimationReader.Read(MermaidValue.FromString("auto"), default, null, scope, order, ResourceLimits.Default);
+
+		var problem = animation.Problems.Single();
+		problem.Code.Should().Be(AnimationProblemCode.OptionNotApplicable);
+		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow or pulse");
+		animation.Tracks.Should().BeEmpty();
+
+		var pie = Mermaid.Default.Parse("---\nanimation: auto\n---\npie\n  \"Dogs\" : 3").Animation!;
+		pie.Problems.Single().Message.Should().Be("the pie diagram has no natural order yet, so the preset 'auto' animates nothing: remove it, or write tracks");
+	}
+
+	private sealed class NoAuto : IAnimationOrder
+	{
+		public AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Graph(scope, new Dictionary<string, IReadOnlyList<string>>(), from);
+
+		public AnimationAuto? Auto(MermaidDocument document, AnimationScope scope, string? from) => null;
+	}
+
+	[Test]
 	public void NodesNoEdgeReachesStartAPassAfterTheRoots()
 	{
 		var animation = Animate("build", "flowchart LR\n  R --> S\n  X --> Y\n  Y --> X\n  subgraph G\n    Y\n  end");
@@ -596,6 +674,9 @@ public class AnimationBasicTests
 	{
 		foreach (var (block, body) in new[]
 		{
+			("auto", Flowchart),
+			("auto", Orders),
+			("preset: auto\nfrom: C", Flowchart),
 			("build", Flowchart),
 			("trace", Flowchart),
 			("flow", Sequence),

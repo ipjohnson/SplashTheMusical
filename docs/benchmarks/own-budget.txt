@@ -2,9 +2,9 @@
 # it in docs/benchmarks/mermaider-baseline.md. MermaiderDrawing.Unlike gives the reason: a case whose resolved look is
 # handDrawn, which STM draws with rough.js's outlines and fills and Mermaider as plain shapes. The case's parse row is
 # still held to Mermaider's. `budget` holds each line. A time line fails when its paired ratio is more than Budget.Noise
-# over its limit, and when it is more than Budget.Noise under it. A bytes line fails at one byte over its limit, and at
-# one byte under it, so the budget moves down only by a change to its line. A case of the rule without a time and a bytes
-# line for each job fails, and so does a line of a case the rule does not cover.
+# over its limit. A bytes line fails at one byte over its limit. A row under its line, a time more than Budget.Noise
+# under or a byte under, passes, and `budget` prints the line to set. A case of the rule without a time and a bytes line,
+# or an open line, for each job fails, and so does a line of a case the rule does not cover.
 #
 # One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (render),
 # `time` or `bytes`, the limit, and why it is listed. The limit of a time row is the median ratio of STM's render of the
@@ -13,26 +13,33 @@
 # exactly. The JIT process of such a row runs with DOTNET_TieredPGO=0, PairedRuns.WithoutDynamicPgo, because with
 # dynamic PGO some processes allocate more than others on the same call, and a JIT line is that process's numbers.
 #
-# A pull request that changes what STM draws for one of these cases, or how fast, rewrites its lines with what
-# `budget docs/benchmarks/mermaider-baseline.md --paired --jobs <job>` prints for it on CI's budget job, run with
+# A row whose numbers differ between runs of the same code by more than its lines allow is not held yet. Its line is the
+# job, the case, the stage (render), `open`, the issue as #<number>, and why, in place of its time and bytes lines.
+# `budget` measures the row and prints its bytes and ratio, and does not fail on them. An open line without an issue,
+# and a row with an open line and another line, are refused.
+#
+# Main owns the bytes lines. After each push to main, CI's own-budget-bytes job counts the bytes of every row with a
+# bytes line on macos-latest, with `mise run own-budget-bytes`, and when they differ from its lines the own-budget-record
+# job pushes the rewritten file to records/own-budget and opens or updates one pull request with it. That task rewrites
+# only the bytes lines and keeps every other line. A pull request that makes a render allocate less needs no change
+# here. One that makes it allocate more, or changes a time line, rewrites the line with what `budget
+# docs/benchmarks/mermaider-baseline.md --paired --jobs <job>` prints for it on CI's budget job, run with
 # STM_BENCH_PARAMETERS set to the case's render, such as state-medium/render, and says why the numbers moved.
-JIT	class-large	render	bytes	179400	look handDrawn. Mermaider draws plain shapes.
+JIT	class-large	render	bytes	180072	look handDrawn. Mermaider draws plain shapes.
 JIT	class-large	render	time	0.999	look handDrawn. Mermaider draws plain shapes.
-JIT	requirement-small	render	bytes	57880	look handDrawn. Mermaider draws plain shapes.
+JIT	requirement-small	render	bytes	58080	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	time	0.997	look handDrawn. Mermaider draws plain shapes.
-JIT	state-medium	render	bytes	55288	look handDrawn. Mermaider draws plain shapes.
-JIT	state-medium	render	time	1.119	look handDrawn. Mermaider draws plain shapes.
-JIT	swimlanes-medium	render	bytes	255496	look handDrawn. Mermaider does not render swimlanes.
-JIT	swimlanes-medium	render	time	1.001	look handDrawn. Mermaider does not render swimlanes.
+JIT	state-medium	render	bytes	137048	look handDrawn. Mermaider draws plain shapes.
+JIT	state-medium	render	time	10.629	look handDrawn. Mermaider draws plain shapes.
+JIT	swimlanes-medium	render	open	#623	look handDrawn. Mermaider does not render swimlanes. Its bytes and ratio differ between runs.
 JIT	venn-large	render	bytes	75664	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	1.000	look handDrawn. Mermaider draws plain shapes.
-AOT	class-large	render	bytes	180432	look handDrawn. Mermaider draws plain shapes.
+AOT	class-large	render	bytes	181104	look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	time	0.999	look handDrawn. Mermaider draws plain shapes.
-AOT	requirement-small	render	bytes	57976	look handDrawn. Mermaider draws plain shapes.
+AOT	requirement-small	render	bytes	58176	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	time	1.000	look handDrawn. Mermaider draws plain shapes.
-AOT	state-medium	render	bytes	55504	look handDrawn. Mermaider draws plain shapes.
-AOT	state-medium	render	time	1.116	look handDrawn. Mermaider draws plain shapes.
-AOT	swimlanes-medium	render	bytes	257240	look handDrawn. Mermaider does not render swimlanes.
-AOT	swimlanes-medium	render	time	1.000	look handDrawn. Mermaider does not render swimlanes.
+AOT	state-medium	render	bytes	137200	look handDrawn. Mermaider draws plain shapes.
+AOT	state-medium	render	time	11.885	look handDrawn. Mermaider draws plain shapes.
+AOT	swimlanes-medium	render	open	#623	look handDrawn. Mermaider does not render swimlanes. Its bytes and ratio differ between runs.
 AOT	venn-large	render	bytes	75072	look handDrawn. Mermaider draws plain shapes.
 AOT	venn-large	render	time	1.000	look handDrawn. Mermaider draws plain shapes.

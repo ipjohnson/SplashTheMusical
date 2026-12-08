@@ -69,7 +69,7 @@ state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-dark-theme	fa
 state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-theme	fail
 state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-redux-dark-theme	fail
 state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-redux-theme	fail
-state/e2e-state-diagram-v2-nightly-check-clickable-state-with-tooltip-handdrawn-look	fail
+state/e2e-state-diagram-v2-nightly-check-clickable-state-with-tooltip-handdrawn-look	pass
 state/e2e-state-diagram-v2-nightly-check-clickable-state-with-tooltip	pass
 state/e2e-state-diagram-v2-nightly-check-composite-states-neo-look-neo-dark-theme	pass
 state/e2e-state-diagram-v2-nightly-check-composite-states-neo-look-neo-theme	pass
@@ -91,7 +91,7 @@ state/e2e-state-diagram-v2-nightly-check-elk-elk-composite-entry-default-centeri
 state/e2e-state-diagram-v2-nightly-check-elk-elk-notes-keep-their-layout	pass
 state/e2e-state-diagram-v2-nightly-check-elk-elk-start-end-edge-centering	pass
 state/e2e-state-diagram-v2-nightly-check-forest-theme	pass
-state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-color-theme	fail
+state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-color-theme	pass
 state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-dark-color-theme	fail
 state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-redux-color-theme	pass
 state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-redux-dark-color-theme	pass
@@ -168,13 +168,13 @@ state/e2e-state-diagram-v2-pr-check-v2-states-can-have-a-class-applied	pass
 state/fuzz-0064da32fd6cb3d4	pass
 state/fuzz-047c5ed6c9d2e9eb	fail
 state/fuzz-0d9d473878ae5176	pass
-state/fuzz-13d5e04098581aef	fail
+state/fuzz-13d5e04098581aef	pass
 state/fuzz-1c82acac807b5d87	pass
 state/fuzz-2da412f910397035	n/a
 state/fuzz-31f500c33d0ec807	pass
 state/fuzz-3561f81d5ead6553	pass
 state/fuzz-38057d84ad5666ec	fail
-state/fuzz-39425ec09eabea56	fail
+state/fuzz-39425ec09eabea56	pass
 state/fuzz-3b7056c66d8d4912	n/a
 state/fuzz-3c9bcee95c9ca014	n/a
 state/fuzz-3ffcae73fa3c274c	pass

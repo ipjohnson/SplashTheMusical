@@ -1,8 +1,10 @@
 # The parse and render rows where STM is over its budget of section 6 of docs/mermaid-parity-plan.md, or too close to it
 # to hold: no slower and no more bytes than Mermaider's row of docs/benchmarks/mermaider-baseline.md on the same case,
 # job and stage. `budget` holds a listed row to its limit instead. A time row fails when its paired ratio is more than
-# Budget.Noise over its limit, and when it is more than Budget.Noise under 1, because then it is within the budget and
-# its line must go. A bytes row fails at one byte over its limit, and when it is within Mermaider's bytes.
+# Budget.Noise over its limit. A bytes row fails at one byte over its limit. A time row more than Budget.Noise under 1,
+# or a bytes row within Mermaider's bytes, is within the budget: it passes, and `budget` prints that its line can go and
+# names its issue. A pull request fails only on a row that got worse, so such a line stays until a pull request removes
+# it.
 #
 # One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (parse or
 # render), `time` or `bytes`, the limit, the issue that tracks it, and why it is listed. The limit of a time row is the
@@ -10,4 +12,5 @@
 # limit of a bytes row is the bytes one call of STM allocates, exactly.
 #
 # A row whose ratio is under 1 but closer to 1 than to 1 / (1 + Budget.Noise), 0.909, is listed too. Unlisted, it would
-# fail on a run that puts it a few percent higher. Listed, it fails only more than 10% over its ratio or under 0.909.
+# fail on a run that puts it a few percent higher. Listed, it fails only more than 10% over its ratio, and under 0.909
+# `budget` says its line can go.

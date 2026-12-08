@@ -121,6 +121,24 @@ public class TreemapWriterTests
 	public void RefusesANameMermaidRewritesBeforeItParses() =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapBuilder().Section("style a:#b;").Build()));
 
+	/// <summary>
+	/// The document of seed <c>a8xMVWmaB8e8</c>. The third name's line break puts <c>%%</c> at the start of a line in
+	/// either quote, and mermaid.js's <c>cleanupComments</c> takes that line out before the lexer reads it.
+	/// </summary>
+	[Test]
+	public void RefusesANameWithALineThatStartsWithAComment()
+	{
+		var document = new TreemapBuilder()
+			.Leaf("مرحبا]#quot;$", 981.52, "_leaf1")
+			.Leaf(")/&lt;@.", 559.8)
+			.Leaf("\"مرحبا \n %%", 0)
+			.ClassDef("important", "fill:#f96")
+			.ClassDef("important", "fill:#f96")
+			.Build();
+
+		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
+	}
+
 	[Test]
 	public void RefusesATitleThatDoesNotReadBack() =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapDocument { DiagramTitle = "a %% b" }));

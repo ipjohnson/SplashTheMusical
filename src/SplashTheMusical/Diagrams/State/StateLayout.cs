@@ -147,8 +147,15 @@ internal static class StateLayoutStep
 	{
 		var config = context.Config;
 		var state = config.State;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.StateDiagramType, context.TextMeasurer, null, (state.WrappingWidth, state.MinNodeWidth), context.Checkpoint);
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.StateDiagramType, context.TextMeasurer, null, (state.WrappingWidth, state.MinNodeWidth), context.Checkpoint)
+		{
+			HandDrawn = HandDrawn.For(config, context),
+		};
 		var data = StateData.From(document, measure.Look);
+
+		// mermaid.js parses the source twice before it draws, once for getDiagramFromText and once in render, and each
+		// parse's generateId draws from Math.random.
+		measure.HandDrawn?.Skip(2 * data.GeneratedIds);
 		var (nodes, edges) = Get(data, config.Flowchart.Padding, config.Flowchart.Curve);
 		return (measure, data, nodes, edges);
 	}

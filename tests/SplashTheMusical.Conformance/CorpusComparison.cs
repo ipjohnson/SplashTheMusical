@@ -23,7 +23,7 @@ public static class CorpusComparison
 	private static CaseComparison Run(string corpus, string name, IFactsProvider provider, IReadOnlyDictionary<string, Tolerance> tolerances)
 	{
 		var type = name.Split('/', '\\')[0];
-		return Comparer.Compare(name, OracleFiles.Read(corpus, name), provider.Facts(Source(corpus, name)), tolerances.GetValueOrDefault(type));
+		return Comparer.Compare(name, OracleFiles.Read(corpus, name), provider.Facts(Source(corpus, name), name), tolerances.GetValueOrDefault(type));
 	}
 
 	private static IReadOnlyDictionary<string, Tolerance> Tolerances(string corpus) => Tolerance.Read(Path.Combine(corpus, "tolerances"), []);

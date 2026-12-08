@@ -138,19 +138,19 @@ public class BudgetTests
 	}
 
 	[Test]
-	public void FailsAListedTimeRowThatComesUnderTheBudget()
+	public void PassesAListedTimeRowThatComesUnderTheBudgetAndSaysToRemoveIt()
 	{
 		ListedRow[] list = [new(RenderKey, "time", 1.5, "#158", "why")];
 
 		var (exit, lines) = Run(Within(), list, _ => Paired(render: 0.9));
 
-		exit.Should().Be(1);
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
 		lines.Any(l => l.StartsWith("AOT flowchart-small render: within Mermaider's time by more than the noise", StringComparison.Ordinal)
 			&& l.EndsWith("so remove its time row from docs/benchmarks/over-budget.txt and say so on #158", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
 	[Test]
-	public void HoldsAListedBytesRowToItsLimitAndFailsItWithinMermaiders()
+	public void HoldsAListedBytesRowToItsLimitAndPassesItWithinMermaidersSayingToRemoveIt()
 	{
 		ListedRow[] list = [new(RenderKey, "bytes", 9000, "#158", "why")];
 
@@ -160,11 +160,13 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small render: allocation 9001 B is over its listed 9000 B");
 
 		(exit, lines) = Run(Within(), list, _ => Paired(renderBytes: 8000));
-		exit.Should().Be(1);
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
 		lines.Should().Contain("AOT flowchart-small render: allocation 8000 B is within Mermaider's 8000 B, so remove its bytes row from docs/benchmarks/over-budget.txt and say so on #158");
 
 		(exit, lines) = Run(Within(renderBytes: 8000), list);
-		exit.Should().Be(1, "the files hold a listed bytes row too");
+		exit.Should().Be(0, "the files judge a listed bytes row by the same rule");
+		lines.Should().Contain("AOT flowchart-small render: allocation 8000 B is within Mermaider's 8000 B, so remove its bytes row from docs/benchmarks/over-budget.txt and say so on #158");
+		Run(Within(renderBytes: 9001), list).Exit.Should().Be(1);
 	}
 
 	[Test]
@@ -278,8 +280,55 @@ public class BudgetTests
 		VerifyEquivalent(keys, (
 			from job in Runs.AllJobs
 			from id in own.Unlike.Keys
-			from kind in new[] { "bytes", "time" }
+			from kind in keys.Contains($"{job} {id} render {Budget.OpenKind}") ? new[] { Budget.OpenKind } : new[] { "bytes", "time" }
 			select $"{job} {id} render {kind}").ToHashSet());
+	}
+
+	[Test]
+	public void MeasuresAndPrintsARowWithAnOpenLineWithoutHoldingIt()
+	{
+		var open = Own([new OwnRow(OwnKey, Budget.OpenKind, 0, "why", "#623")]);
+		var (exit, lines, asked) = RunOwn(open, ratio: 30, bytes: 5_700_000);
+
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Contain("AOT flowchart-medium render-classic");
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render: open under #623 in docs/benchmarks/own-budget.txt, so not held: allocation 5700000 B to 5000 B in the classic look, 30.000 of STM's render in the classic look", StringComparison.Ordinal)).Should().BeTrue();
+	}
+
+	[Test]
+	public void TheFilesSayARowWithAnOpenLineIsNotHeld()
+	{
+		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		var run = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		try
+		{
+			ResultFile.Write(baseline, "Baseline", "", [], OwnBaseline);
+			ResultFile.Write(run, "Run", "", [],
+			[
+				new("AOT", "flowchart-medium", "parse", 50, 900, 2000),
+				new("AOT", "flowchart-medium", "render", 50, 90000, 90000),
+				new("AOT", "flowchart-medium", "render-attributes", 50, 90000, 80000),
+			]);
+			var output = new StringWriter();
+			var exit = Budget.Run(baseline, run, Flowchart, ["flowchart-medium"], [], output, own: Own([new OwnRow(OwnKey, Budget.OpenKind, 0, "why", "#623")]));
+
+			exit.Should().Be(0, $"{output}");
+			output.ToString().Should().Contain("AOT flowchart-medium render: open under #623 in docs/benchmarks/own-budget.txt, so not held");
+		}
+		finally
+		{
+			File.Delete(baseline);
+			File.Delete(run);
+		}
+	}
+
+	[Test]
+	public void FailsAnOpenLineOfARowTheRuleDoesNotCover()
+	{
+		var (exit, lines, _) = RunOwn(OwnLinesWith(new OwnRow("AOT flowchart-small render", Budget.OpenKind, 0, "why", "#623")));
+
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: has an open line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
 	}
 
 	[Test]
@@ -295,19 +344,21 @@ public class BudgetTests
 	}
 
 	[Test]
-	public void FailsAnOwnBytesLineOneByteOverAndOneByteUnder()
+	public void FailsAnOwnBytesLineOneByteOverAndPassesOneByteUnderWithTheLineToSet()
 	{
 		var (exit, lines, _) = RunOwn(OwnLines(), bytes: 9001);
 		exit.Should().Be(1);
 		lines.Should().Contain("AOT flowchart-medium render: allocation 9001 B is over its line's 9000 B in docs/benchmarks/own-budget.txt");
+		lines[^1].Should().StartWith("1 rows over");
 
 		(exit, lines, _) = RunOwn(OwnLines(), bytes: 8999);
-		exit.Should().Be(1);
-		lines.Should().Contain("AOT flowchart-medium render: allocation 8999 B is under its line's 9000 B in docs/benchmarks/own-budget.txt, so lower the line to 8999");
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		lines.Should().Contain("AOT flowchart-medium render: allocation 8999 B is under its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B in the classic look, so the line to set is 8999. The records/own-budget pull request sets it after the merge to main.");
+		lines[^1].Should().StartWith("3 rows within the budget");
 	}
 
 	[Test]
-	public void HoldsAnOwnTimeLineToItsRatioAndTheNoiseOnBothSides()
+	public void HoldsAnOwnTimeLineToItsRatioAndTheNoiseAndPassesOneUnderWithTheLineToSet()
 	{
 		RunOwn(OwnLines(), ratio: 2.0 * (1 + Budget.Noise)).Exit.Should().Be(0);
 		RunOwn(OwnLines(), ratio: 1.82).Exit.Should().Be(0);
@@ -317,9 +368,67 @@ public class BudgetTests
 		lines.Any(l => l.StartsWith("AOT flowchart-medium render: time is over its line's ratio 2.000 in docs/benchmarks/own-budget.txt and the noise of 10%, 2.210 of", StringComparison.Ordinal)).Should().BeTrue();
 
 		(exit, lines, _) = RunOwn(OwnLines(), ratio: 1.8);
-		exit.Should().Be(1);
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
 		lines.Any(l => l.StartsWith("AOT flowchart-medium render: time is under its line's ratio 2.000 in docs/benchmarks/own-budget.txt by more than the noise, 1.800 of", StringComparison.Ordinal)
-			&& l.EndsWith("so lower the line to 1.800", StringComparison.Ordinal)).Should().BeTrue();
+			&& l.EndsWith("so the line to set is 1.800", StringComparison.Ordinal)).Should().BeTrue();
+	}
+
+	[Test]
+	public void TheWriterSetsOnlyTheBytesLinesOfItsJobsToTheMeasuredBytes()
+	{
+		string[] file =
+		[
+			"# header",
+			"",
+			"JIT\tstate-medium\trender\tbytes\t137048\tlook handDrawn.",
+			"JIT\tstate-medium\trender\ttime\t10.629\tlook handDrawn.",
+			"JIT\tswimlanes-medium\trender\topen\t#623\tlook handDrawn.",
+			"AOT\tstate-medium\trender\tbytes\t137200\tlook handDrawn.",
+			"AOT\tstate-medium\trender\ttime\t11.885\tlook handDrawn.",
+		];
+		IReadOnlyList<ResultRow> asked = [];
+		var output = new StringWriter();
+
+		var written = Budget.WriteOwnBytes(file, ["JIT"], rows =>
+		{
+			asked = rows;
+			return [.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, 136000, 52200))];
+		}, output);
+
+		asked.Should().Equal(new[] { new ResultRow("JIT", "state-medium", Budget.OwnStage, 0, 0, 0) });
+		SequenceAssert.Equal(written, [.. file[..2], "JIT\tstate-medium\trender\tbytes\t136000\tlook handDrawn.", .. file[3..]]);
+		output.ToString().Should().Contain("JIT state-medium render: bytes line 137048 B, measured 136000 B");
+
+		written = Budget.WriteOwnBytes(file, ["JIT", "AOT"], rows => [.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, r.Job == "AOT" ? 137100 : 137048, 0))], TextWriter.Null);
+		SequenceAssert.Equal(written, [.. file[..5], "AOT\tstate-medium\trender\tbytes\t137100\tlook handDrawn.", file[6]]);
+	}
+
+	[Test]
+	public void CiPushesTheWritersLinesToTheRecordBranch()
+	{
+		var ci = File.ReadAllText(Repository.Resolve(".github/workflows/ci.yml"));
+
+		ci.Should().Contain($"BRANCH: {Budget.RecordBranch}\n");
+		ci.Should().Contain("budget --bytes-only --write-own --jobs JIT,AOT");
+	}
+
+	[Test]
+	public void TheWriterRefusesABudgetItCannotReadAndARowTheMeasurementLeavesOut()
+	{
+		Throws<FormatException>(() => Budget.WriteOwnBytes(["JIT\tstate-medium\trender\tbytes\tmany\twhy"], ["JIT"], rows => [], TextWriter.Null));
+		Throws<InvalidOperationException>(() => Budget.WriteOwnBytes(["JIT\tstate-medium\trender\tbytes\t9000\twhy"], ["JIT"], rows => [], TextWriter.Null));
+	}
+
+	[Test]
+	public void TheWriterKeepsTheCommittedBudgetAsItIsWhenEveryRowAllocatesItsLine()
+	{
+		var file = File.ReadAllLines(Repository.Resolve(Budget.OwnPath));
+		var bytes = Budget.ReadOwn(file).Where(l => l.Kind == "bytes").ToDictionary(l => l.Key, l => (long)l.Limit, StringComparer.Ordinal);
+
+		var written = Budget.WriteOwnBytes(file, Runs.AllJobs, rows =>
+			[.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, bytes[(r with { Stage = "render" }).Key], 0))], TextWriter.Null);
+
+		SequenceAssert.Equal(written, file);
 	}
 
 	[Test]
@@ -428,6 +537,23 @@ public class BudgetTests
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\t#614\twhy"]));
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\twhy", "JIT\tstate-medium\trender\ttime\t1.1\twhy"]));
 		_ = Budget.ReadOwn();
+	}
+
+	[Test]
+	public void ReadsAnOpenLineAndRefusesOneWithoutAnIssueOrBesideAnotherLine()
+	{
+		Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\tlook handDrawn."]).Should().Equal(new[]
+		{
+			new OwnRow("JIT swimlanes-medium render", Budget.OpenKind, 0, "look handDrawn.", "#623"),
+		});
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t623\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\t "]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\tparse\topen\t#623\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\twhy", "JIT\tswimlanes-medium\trender\tbytes\t9000\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\ttime\t2\twhy", "JIT\tswimlanes-medium\trender\topen\t#623\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\twhy", "JIT\tswimlanes-medium\trender\topen\t#624\twhy"]));
 	}
 
 	private const string OwnKey = "AOT flowchart-medium render";

@@ -12,6 +12,20 @@ public class FuzzRunTests
 	/// <summary>The sources per type of a crash fuzz run.</summary>
 	public const string CrashSourcesVariable = "STM_FUZZ_CRASH_SOURCES";
 
+	/// <summary>
+	/// <c>false</c> lets a crash fuzz run pass with finds, as the shards of <c>fuzz-crash.yml</c> do, since its merge job
+	/// judges them against the issue.
+	/// </summary>
+	public const string CrashFindsFailVariable = "STM_FUZZ_CRASH_FINDS_FAIL";
+
+	/// <summary>The folder that holds the crash folders of the shards of a run, which <see cref="MergesCrashFindsWhenAsked"/> merges.</summary>
+	public const string CrashMergeVariable = "STM_FUZZ_CRASH_MERGE";
+
+	/// <summary>A file with the text of the issue <see cref="CrashReport.IssueTitle"/> and its comments.</summary>
+	public const string CrashListedVariable = "STM_FUZZ_CRASH_LISTED";
+
+	private const string CrashFolder = "crash";
+
 	/// <summary>The seconds per type of a differential run.</summary>
 	public const string DifferentialSecondsVariable = "STM_FUZZ_DIFF_SECONDS";
 
@@ -41,21 +55,24 @@ public class FuzzRunTests
 		var count = long.Parse(sources, CultureInfo.InvariantCulture);
 		var seed = Seed();
 		var corpus = CorpusCheck.CorpusRoot;
-		var folder = Path.Combine(Folder(), "crash");
+		var folder = Path.Combine(Folder(), CrashFolder);
+		if (Directory.Exists(folder))
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+
 		var problems = new List<string>();
 		foreach (var type in Types(corpus))
 		{
+			var started = DateTime.UtcNow;
 			var run = CrashFuzzer.Run(type, FuzzTypes.Sources(corpus, type), count, seed, CrashFuzzer.Stm, ResourceLimits.Default.RenderDeadline!.Value, Environment.ProcessorCount);
-			Console.WriteLine($"{type}: {run.Sources} sources with seed {seed}, {run.Finds.Count} finds");
+			CrashReport.WriteRun(folder, seed, count, run);
+			Console.WriteLine($"{type}: {run.Sources} sources with seed {seed} in {(DateTime.UtcNow - started).TotalSeconds:0} s, {run.Finds.Count} signatures");
 			foreach (var find in run.Finds)
 			{
-				var path = Path.Combine(folder, type, find.Index.ToString(CultureInfo.InvariantCulture) + ".mmd");
-				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-				File.WriteAllText(path, find.Source);
-				File.WriteAllText(Path.ChangeExtension(path, ".txt"), find.Problem + "\n");
 				var lines = find.Problem.Split('\n');
-				var frame = lines.Length > 1 ? "\n  " + lines[1].Trim() : "";
-				problems.Add($"{type} source {find.Index} of seed {seed}, written to {path}: {lines[0]}{frame}\n  {Mutator.Escape(find.Source)}");
+				var frame = CrashFuzzer.FirstFrame(find.Problem) is { } f ? "\n  " + f : "";
+				problems.Add($"{type}: {find.Signature}, {find.Count} sources, the shortest source {find.Index} of seed {seed} in {Path.Combine(folder, type)}: {lines[0]}{frame}\n  {Mutator.Escape(find.Source)}");
 			}
 
 			if (run.Sources < count && run.Finds.Count == 0)
@@ -64,7 +81,49 @@ public class FuzzRunTests
 			}
 		}
 
-		problems.Should().BeEmpty($"{string.Join("\n", problems)}");
+		Console.WriteLine(string.Join("\n", problems));
+		if (Environment.GetEnvironmentVariable(CrashFindsFailVariable) != "false")
+		{
+			problems.Should().BeEmpty($"{string.Join("\n", problems)}");
+		}
+	}
+
+	/// <summary>
+	/// The merge job of <c>fuzz-crash.yml</c>: reads the shard folders under <see cref="CrashMergeVariable"/>, and writes
+	/// the summary and the comments of the signatures the issue does not list yet to <c>crash-report</c> in the run's folder.
+	/// </summary>
+	[Test]
+	public void MergesCrashFindsWhenAsked()
+	{
+		if (Environment.GetEnvironmentVariable(CrashMergeVariable) is not { Length: > 0 } shards)
+		{
+			return;
+		}
+
+		var listed = Environment.GetEnvironmentVariable(CrashListedVariable) is { Length: > 0 } file && File.Exists(file) ? File.ReadAllText(file) : "";
+		var (runs, finds) = CrashReport.Read(shards);
+		var merged = CrashReport.Merge(finds, listed);
+		var run = Environment.GetEnvironmentVariable("GITHUB_RUN_ID") is { Length: > 0 } id
+			? $"[run {id}]({Environment.GetEnvironmentVariable("GITHUB_SERVER_URL")}/{Environment.GetEnvironmentVariable("GITHUB_REPOSITORY")}/actions/runs/{id}) at {Environment.GetEnvironmentVariable("GITHUB_SHA")}"
+			: "a local run";
+		var folder = Path.Combine(Folder(), "crash-report");
+		if (Directory.Exists(folder))
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+
+		Directory.CreateDirectory(folder);
+		var summary = CrashReport.Summary(runs, merged, run);
+		File.WriteAllText(Path.Combine(folder, CrashReport.SummaryFile), summary);
+		var comments = CrashReport.Comments(merged, run);
+		for (var i = 0; i < comments.Count; i++)
+		{
+			File.WriteAllText(Path.Combine(folder, $"comment-{i + 1}.md"), comments[i]);
+		}
+
+		Console.WriteLine(summary);
+		Console.WriteLine($"Wrote {comments.Count} comments to {folder}");
+		runs.Should().NotBeEmpty();
 	}
 
 	[Test]
