@@ -3,7 +3,7 @@ agentflow/docs-agentflow-001	pass
 agentflow/docs-agentflow-002	pass
 agentflow/docs-agentflow-003	pass
 agentflow/docs-agentflow-004	pass
-agentflow/docs-agentflow-005	pass
+agentflow/docs-agentflow-005	fail
 agentflow/docs-agentflow-006	pass
 agentflow/docs-agentflow-007	pass
 agentflow/docs-agentflow-008	pass
@@ -12,15 +12,15 @@ agentflow/docs-agentflow-010	pass
 agentflow/docs-agentflow-011	pass
 agentflow/docs-agentflow-012	fail
 agentflow/e2e-agentflow-nightly-check-10-should-keep-a-global-scoped-node-outside-the-flow-container	pass
-agentflow/e2e-agentflow-nightly-check-11-should-render-every-container-kind-with-the-dark-theme	pass
+agentflow/e2e-agentflow-nightly-check-11-should-render-every-container-kind-with-the-dark-theme	fail
 agentflow/e2e-agentflow-nightly-check-4b-should-render-the-input-value-pattern	pass
 agentflow/e2e-agentflow-nightly-check-7a-should-render-a-connector-declaration-with-a-bound-tool	pass
 agentflow/e2e-agentflow-nightly-check-7b-should-render-multiple-connector-declarations	pass
 agentflow/e2e-agentflow-nightly-check-8-should-redirect-cross-boundary-edges-to-the-collapsed-parent	pass
 agentflow/e2e-agentflow-nightly-check-9-should-treat-an-empty-metadata-block-as-a-no-op	pass
 agentflow/e2e-agentflow-pr-check-1-should-render-nested-flow-containers	pass
-agentflow/e2e-agentflow-pr-check-11-should-render-every-container-kind-with-the-base-theme	pass
-agentflow/e2e-agentflow-pr-check-11-should-render-every-container-kind-with-the-default-theme	pass
+agentflow/e2e-agentflow-pr-check-11-should-render-every-container-kind-with-the-base-theme	fail
+agentflow/e2e-agentflow-pr-check-11-should-render-every-container-kind-with-the-default-theme	fail
 agentflow/e2e-agentflow-pr-check-13-should-render-the-short-input-form	fail
 agentflow/e2e-agentflow-pr-check-2-should-render-all-three-edge-types-plus-a-labeled-branch	pass
 agentflow/e2e-agentflow-pr-check-3-should-render-a-decision-with-labeled-branches	pass
@@ -31,7 +31,7 @@ agentflow/e2e-agentflow-pr-check-should-render-every-container-kind	fail
 agentflow/e2e-agentflow-pr-check-should-render-several-collapsed-containers	fail
 agentflow/e2e-agentflow-visual-check-01-basic-example	pass
 agentflow/e2e-agentflow-visual-check-02-nodes-and-shapes	pass
-agentflow/e2e-agentflow-visual-check-03-edges	pass
+agentflow/e2e-agentflow-visual-check-03-edges	fail
 agentflow/e2e-agentflow-visual-check-04-containers	pass
 agentflow/e2e-agentflow-visual-check-05-the-global-block	pass
 agentflow/e2e-agentflow-visual-check-06-collapsing-a-container	pass
@@ -40,8 +40,8 @@ agentflow/e2e-agentflow-visual-check-08-a-worked-example	pass
 agentflow/e2e-agentflow-visual-check-09-render-the-v08-node-shapes	pass
 agentflow/e2e-agentflow-visual-check-10-every-container-kind	pass
 agentflow/e2e-agentflow-visual-check-11-redirect-cross-boundary-edges-to-the-collapsed-parent	pass
-agentflow/e2e-agentflow-visual-check-11-should-render-every-container-kind-with-the-forest-theme	pass
-agentflow/e2e-agentflow-visual-check-11-should-render-every-container-kind-with-the-neutral-theme	pass
+agentflow/e2e-agentflow-visual-check-11-should-render-every-container-kind-with-the-forest-theme	fail
+agentflow/e2e-agentflow-visual-check-11-should-render-every-container-kind-with-the-neutral-theme	fail
 agentflow/e2e-agentflow-visual-check-12-keep-a-global-scoped-node-outside-the-flow-container	pass
 agentflow/e2e-agentflow-visual-check-13-render-the-input-value-pattern	pass
 agentflow/e2e-agentflow-visual-check-14-render-multiple-connector-declarations	pass

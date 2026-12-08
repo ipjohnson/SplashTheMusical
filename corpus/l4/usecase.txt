@@ -50,7 +50,7 @@ usecase/e2e-usecase-pr-check-empty-diagram	pass
 usecase/e2e-usecase-pr-check-palette-rotation-redux-color-theme	fail
 usecase/e2e-usecase-pr-check-palette-rotation-redux-dark-color-theme	fail
 usecase/e2e-usecase-pr-check-small-representative-visual-snapshot	n/a
-usecase/e2e-usecase-pr-check-themed-elements-base-theme	pass
+usecase/e2e-usecase-pr-check-themed-elements-base-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-dark-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-default-theme	fail
 usecase/e2e-usecase-pr-check-themed-elements-forest-theme	fail

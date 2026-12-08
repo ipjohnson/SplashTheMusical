@@ -25,7 +25,7 @@ block/docs-block-023	pass
 block/docs-block-024	pass
 block/docs-block-025	pass
 block/docs-block-026	pass
-block/docs-block-027	pass
+block/docs-block-027	fail
 block/docs-block-028	pass
 block/docs-block-029	pass
 block/docs-block-030	pass
@@ -34,7 +34,7 @@ block/e2e-block-nightly-check-block-in-the-middle-with-space-on-each-side	pass
 block/e2e-block-nightly-check-block-should-overflow-if-too-wide-for-columns	pass
 block/e2e-block-nightly-check-block-sizes-for-regular-blocks	pass
 block/e2e-block-nightly-check-block-types-1-square-rounded-and-circle	fail
-block/e2e-block-nightly-check-block-types-2-odd-diamond-and-hexagon	pass
+block/e2e-block-nightly-check-block-types-2-odd-diamond-and-hexagon	fail
 block/e2e-block-nightly-check-block-types-3-stadium	fail
 block/e2e-block-nightly-check-block-types-4-lean-right-lean-left-trapezoid-and-inv-trapezoid	pass
 block/e2e-block-nightly-check-composite-block-with-a-set-width-f-should-use-the-available-space	pass

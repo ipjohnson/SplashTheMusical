@@ -1,11 +1,11 @@
 # L4 outcomes of swimlanes. Refresh with: mise run raster
-swimlanes/docs-swimlanes-001	pass
-swimlanes/docs-swimlanes-002	pass
+swimlanes/docs-swimlanes-001	fail
+swimlanes/docs-swimlanes-002	fail
 swimlanes/docs-swimlanes-003	fail
 swimlanes/docs-swimlanes-004	pass
 swimlanes/docs-swimlanes-005	pass
-swimlanes/docs-swimlanes-006	pass
-swimlanes/docs-swimlanes-007	pass
+swimlanes/docs-swimlanes-006	fail
+swimlanes/docs-swimlanes-007	fail
 swimlanes/docs-swimlanes-008	pass
 swimlanes/docs-swimlanes-009	pass
 swimlanes/docs-swimlanes-010	fail
@@ -23,12 +23,12 @@ swimlanes/e2e-swimlanes-pr-check-14-messy-layout	fail
 swimlanes/e2e-swimlanes-pr-check-15-border-hugging-lr	fail
 swimlanes/e2e-swimlanes-pr-check-15-border-hugging	fail
 swimlanes/e2e-swimlanes-pr-check-16-intake-cycle-lr	fail
-swimlanes/e2e-swimlanes-pr-check-2-decisions-lr	pass
-swimlanes/e2e-swimlanes-pr-check-3-decisions-tb	pass
-swimlanes/e2e-swimlanes-pr-check-4-car-fun-sales-tb	pass
+swimlanes/e2e-swimlanes-pr-check-2-decisions-lr	fail
+swimlanes/e2e-swimlanes-pr-check-3-decisions-tb	fail
+swimlanes/e2e-swimlanes-pr-check-4-car-fun-sales-tb	fail
 swimlanes/e2e-swimlanes-pr-check-5-car-fun-sales-wide-tb	fail
 swimlanes/e2e-swimlanes-pr-check-6-legal-constr-sales	fail
-swimlanes/e2e-swimlanes-pr-check-7-car-sales-constr	pass
+swimlanes/e2e-swimlanes-pr-check-7-car-sales-constr	fail
 swimlanes/e2e-swimlanes-pr-check-8-query-process-2	fail
 swimlanes/e2e-swimlanes-pr-check-9-edge-labels	fail
 swimlanes/e2e-swimlanes-pr-check-classdef-and-class-statements	pass
@@ -41,10 +41,10 @@ swimlanes/e2e-swimlanes-pr-check-custom-theme-variables	fail
 swimlanes/e2e-swimlanes-pr-check-default-layout-two-lanes	pass
 swimlanes/e2e-swimlanes-pr-check-default-swimlane-for-unassigned-nodes	pass
 swimlanes/e2e-swimlanes-pr-check-explicit-lane-style-over-palette	pass
-swimlanes/e2e-swimlanes-pr-check-intake-review-complete	pass
-swimlanes/e2e-swimlanes-pr-check-issue-7802-1	pass
-swimlanes/e2e-swimlanes-pr-check-issue-7802-2	pass
-swimlanes/e2e-swimlanes-pr-check-issue-7802-3	pass
+swimlanes/e2e-swimlanes-pr-check-intake-review-complete	fail
+swimlanes/e2e-swimlanes-pr-check-issue-7802-1	fail
+swimlanes/e2e-swimlanes-pr-check-issue-7802-2	fail
+swimlanes/e2e-swimlanes-pr-check-issue-7802-3	fail
 swimlanes/e2e-swimlanes-pr-check-issue-7802-4	fail
 swimlanes/e2e-swimlanes-pr-check-issue-7802-5	fail
 swimlanes/e2e-swimlanes-pr-check-issue-7802-6	fail

@@ -1,7 +1,7 @@
 # L4 outcomes of zenuml. Refresh with: mise run raster
 zenuml/docs-zenuml-001	pass
 zenuml/docs-zenuml-002	pass
-zenuml/docs-zenuml-003	pass
+zenuml/docs-zenuml-003	fail
 zenuml/docs-zenuml-004	pass
 zenuml/docs-zenuml-005	pass
 zenuml/docs-zenuml-006	pass
@@ -25,12 +25,12 @@ zenuml/mermaider-zenuml-assigned-creation	pass
 zenuml/mermaider-zenuml-booking	pass
 zenuml/mermaider-zenuml-call-context	pass
 zenuml/mermaider-zenuml-checkout	pass
-zenuml/mermaider-zenuml-comments	pass
+zenuml/mermaider-zenuml-comments	fail
 zenuml/mermaider-zenuml-declarations	pass
 zenuml/mermaider-zenuml-divider	pass
 zenuml/mermaider-zenuml-else-if	pass
 zenuml/mermaider-zenuml-group	pass
-zenuml/mermaider-zenuml-icons	pass
+zenuml/mermaider-zenuml-icons	fail
 zenuml/mermaider-zenuml-self-call	pass
 zenuml/mermaider-zenuml-starter	pass
 zenuml/mermaider-zenuml-unused-input	pass
