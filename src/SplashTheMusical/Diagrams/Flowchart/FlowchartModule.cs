@@ -283,7 +283,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var flowchart = config.Flowchart;
 		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, document.Classes, checkpoint: context.Checkpoint)
 		{
-			HandDrawn = HandDrawn.For(config, context.MathRandomSeed),
+			HandDrawn = HandDrawn.For(config, context),
 		};
 		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve, flowchart.StepDuration, flowchart.StepNumbers == true);
 		var direction = Direction(document.Direction);

@@ -2,8 +2,9 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// The <c>handDrawn</c> look with <c>handDrawnSeed</c> 0, drawn with <c>Math.random</c> as tools/oracle/oracle.mjs
-/// seeds it for each case: a node's roughjs paths are mermaid.js's to the last digit, which holds the render's draws of
-/// <c>Math.random</c> in mermaid.js's order. The expected paths are the first of the oracle's SVG of each case.
+/// seeds it for each case: a node's roughjs paths are mermaid.js's within a relative 1e-9 of each number, which holds the
+/// render's draws of <c>Math.random</c> in mermaid.js's order. On macOS they are mermaid.js's to the last digit. The
+/// expected paths are the first of the oracle's SVG of each case.
 /// </summary>
 public class HandDrawnTests
 {
@@ -35,8 +36,59 @@ public class HandDrawnTests
 		var svg = new StmFactsProvider().Facts(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), name).Svg;
 
 		NotNull(svg);
-		svg.Should().Contain($" d=\"{fill}");
-		svg.Should().Contain($" d=\"{outline}");
+		Nearest(svg, fill).Should().BeLessThan(1e-9, $"no path of {name} starts with {fill}");
+		if (outline.Length > 0)
+		{
+			Nearest(svg, outline).Should().BeLessThan(1e-9, $"no path of {name} starts with {outline}");
+		}
+	}
+
+	/// <summary>
+	/// The largest relative difference of a number of <paramref name="prefix"/> from the path of <paramref name="svg"/>
+	/// whose commands start as it does and whose numbers are nearest. An ellipse's points take the platform's
+	/// <c>Math.Sin</c> and <c>Math.Cos</c>, which round some last bits apart from Chromium's, while a draw of
+	/// <c>Math.random</c> out of mermaid.js's order moves every number.
+	/// </summary>
+	private static double Nearest(string svg, string prefix)
+	{
+		var (letters, numbers) = Parse(prefix);
+		var nearest = double.PositiveInfinity;
+		foreach (var part in svg.Split(" d=\"").Skip(1))
+		{
+			var (pathLetters, pathNumbers) = Parse(part[..part.IndexOf('"', StringComparison.Ordinal)]);
+			if (pathNumbers.Count < numbers.Count || !pathLetters.StartsWith(letters, StringComparison.Ordinal))
+			{
+				continue;
+			}
+
+			var difference = numbers.Select((n, i) => Math.Abs(pathNumbers[i] - n) / Math.Max(1, Math.Abs(n))).DefaultIfEmpty(0).Max();
+			nearest = Math.Min(nearest, difference);
+		}
+
+		return nearest;
+	}
+
+	/// <summary>The command letters and the numbers of a path's <c>d</c>, or of its start.</summary>
+	private static (string Letters, List<double> Numbers) Parse(string d)
+	{
+		var letters = new System.Text.StringBuilder();
+		var numbers = new List<double>();
+		foreach (var token in d.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries))
+		{
+			var number = token;
+			if (char.IsAsciiLetter(token[0]))
+			{
+				letters.Append(token[0]);
+				number = token[1..];
+			}
+
+			if (number.Length > 0)
+			{
+				numbers.Add(double.Parse(number, System.Globalization.CultureInfo.InvariantCulture));
+			}
+		}
+
+		return (letters.ToString(), numbers);
 	}
 
 	[Test]

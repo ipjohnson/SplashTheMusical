@@ -18,7 +18,8 @@ internal readonly record struct RoughLine(RoughPoint Start, RoughPoint End)
 internal static class HachureFill
 {
 	/// <param name="nodeMath">Whether the rotations take Node's sines and cosines, as <see cref="RoughOptions.NodeMath"/> says, or Chromium's.</param>
-	public static List<RoughLine> Lines(RoughPoint[][] polygons, double hachureGap, double hachureAngle, double hachureStepOffset = 1, bool nodeMath = false)
+	/// <param name="check">Ticked once per scan line, or <c>null</c> for no check.</param>
+	public static List<RoughLine> Lines(RoughPoint[][] polygons, double hachureGap, double hachureAngle, double hachureStepOffset = 1, bool nodeMath = false, LayoutCheck? check = null)
 	{
 		var angle = hachureAngle;
 		var gap = Math.Max(hachureGap, 0.1);
@@ -31,7 +32,7 @@ internal static class HachureFill
 			}
 		}
 
-		var lines = StraightHachureLines(polygons, gap, hachureStepOffset);
+		var lines = StraightHachureLines(polygons, gap, hachureStepOffset, check ?? LayoutCheck.None);
 		if (rotated)
 		{
 			foreach (var polygon in polygons)
@@ -71,7 +72,7 @@ internal static class HachureFill
 	private static RoughPoint Rotate(RoughPoint p, double cos, double sin) =>
 		new(p.X * cos - p.Y * sin, p.X * sin + p.Y * cos);
 
-	private static List<RoughLine> StraightHachureLines(RoughPoint[][] polygons, double gap, double hachureStepOffset)
+	private static List<RoughLine> StraightHachureLines(RoughPoint[][] polygons, double gap, double hachureStepOffset, LayoutCheck check)
 	{
 		var edges = new List<Edge>();
 		foreach (var polygon in polygons)
@@ -146,6 +147,7 @@ internal static class HachureFill
 		var iteration = 0;
 		while (activeEdges.Count > 0 || next < edges.Count)
 		{
+			check.Tick();
 			if (next < edges.Count)
 			{
 				var ix = next - 1;

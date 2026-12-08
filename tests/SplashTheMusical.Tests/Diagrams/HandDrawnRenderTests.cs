@@ -88,7 +88,70 @@ public class HandDrawnRenderTests
 		svg.Should().Contain("stroke=\"#00ff00\" stroke-width=\"1.3\"");
 	}
 
+	[Test]
+	public void AFillLongerThanTheOutputStopsBeforeItsStrokesAreDrawn()
+	{
+		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Wide(2_000_000)));
+
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.MaxOutputLength));
+		thrown.StackTrace!.Should().Contain("RoughStrokeBudget.Add", $"{thrown.StackTrace}");
+		thrown.StackTrace!.Should().NotContain("RoughRenderer.DoubleLine", $"{thrown.StackTrace}");
+	}
+
+	[Test]
+	public void APathLongerThanTheOutputStopsAsItIsWritten()
+	{
+		var limits = ResourceLimits.Default with { MaxOutputLength = 60_000 };
+
+		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Wide(2_000), new RenderOptions { Limits = limits }));
+
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.MaxOutputLength));
+		thrown.StackTrace!.Should().Contain("RoughSvg.OpsToPath", $"{thrown.StackTrace}");
+	}
+
+	[Test]
+	public void TheDeadlineStopsAFill()
+	{
+		var clock = new FillClock();
+		var limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(1), TimeProvider = clock };
+
+		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Wide(200_200), new RenderOptions { Limits = limits }));
+
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
+		thrown.StackTrace!.Should().Contain("SplashTheMusical.Layout.Rough.Fill", $"{thrown.StackTrace}");
+	}
+
+	/// <summary>A flowchart whose node is <paramref name="width"/> wide, whose hachure has a line per 1.5 of its width.</summary>
+	private static string Wide(int width) => $"""
+		---
+		config:
+		  look: handDrawn
+		  flowchart:
+		    minNodeWidth: {width}
+		---
+		flowchart LR
+		  A[Start]
+		""";
+
 	/// <summary>The <c>d</c> of every path, one per line.</summary>
 	private static string Paths(string svg) =>
 		string.Join('\n', svg.Split(" d=\"").Skip(1).Select(part => part[..part.IndexOf('"', StringComparison.Ordinal)]));
+
+	/// <summary>A clock that stands still until a pattern fill reads it, and then jumps an hour on.</summary>
+	private sealed class FillClock : TimeProvider
+	{
+		private long _now;
+
+		public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+		public override long GetTimestamp()
+		{
+			if (Environment.StackTrace.Contains("SplashTheMusical.Layout.Rough.Fill", StringComparison.Ordinal))
+			{
+				_now += TimeSpan.TicksPerHour;
+			}
+
+			return _now;
+		}
+	}
 }

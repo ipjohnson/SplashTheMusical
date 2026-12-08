@@ -20,8 +20,10 @@ internal static class DashedFiller
 			var alpha = FillMath.Atan((p2.Y - p1.Y) / (p2.X - p1.X));
 			var cos = FillMath.Cos(alpha, o.NodeMath);
 			var sin = FillMath.Sin(alpha, o.NodeMath);
+			o.Budget.Add(count * RoughFiller.StrokesPerLine(o));
 			for (var i = 0; i < count; i++)
 			{
+				o.Check.Tick();
 				var lstart = i * (offset + gap);
 				var lend = lstart + offset;
 				var startX = p1.X + lstart * cos + startOffset * cos;

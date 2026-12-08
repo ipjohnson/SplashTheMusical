@@ -149,7 +149,7 @@ internal static class StateLayoutStep
 		var state = config.State;
 		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.StateDiagramType, context.TextMeasurer, null, (state.WrappingWidth, state.MinNodeWidth), context.Checkpoint)
 		{
-			HandDrawn = HandDrawn.For(config, context.MathRandomSeed),
+			HandDrawn = HandDrawn.For(config, context),
 		};
 		var data = StateData.From(document, measure.Look);
 

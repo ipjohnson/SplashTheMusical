@@ -1,4 +1,5 @@
 using SplashTheMusical.Config;
+using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Layout.Venn;
 
@@ -14,10 +15,17 @@ internal sealed class HandDrawn
 {
 	private readonly Mulberry32 _random;
 	private readonly MermaidConfig _config;
+	private readonly LayoutCheck _check;
+	private readonly RoughStrokeBudget _budget;
 
-	private HandDrawn(MermaidConfig config, uint randomSeed)
+	private HandDrawn(MermaidConfig config, uint randomSeed, Checkpoint checkpoint, ResourceLimits limits)
 	{
 		_config = config;
+		_check = new LayoutCheck(checkpoint.IsActive ? () => checkpoint.Check() : null);
+		var maxLength = limits.MaxOutputLength;
+		_budget = new RoughStrokeBudget(
+			maxLength,
+			chars => throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxOutputLength), chars, maxLength));
 		Seed = SeedOf(config.HandDrawnSeed);
 		_random = new Mulberry32(randomSeed);
 		MathRandom = _random.Next;
@@ -35,9 +43,14 @@ internal sealed class HandDrawn
 
 	public string? NodeBorder { get; }
 
-	/// <summary>The state of a render in the <c>handDrawn</c> look, or <c>null</c> in any other look.</summary>
-	public static HandDrawn? For(MermaidConfig config, uint randomSeed) =>
-		config.Look == "handDrawn" ? new HandDrawn(config, randomSeed) : null;
+	/// <summary>
+	/// The state of a render in the <c>handDrawn</c> look, or <c>null</c> in any other look. Its fills check the
+	/// context's <see cref="Diagrams.DiagramRenderContext.Checkpoint"/>, and throw
+	/// <see cref="MermaidResourceLimitException"/> once their ops alone would write more than
+	/// <see cref="ResourceLimits.MaxOutputLength"/>.
+	/// </summary>
+	public static HandDrawn? For(MermaidConfig config, Diagrams.DiagramRenderContext context) =>
+		config.Look == "handDrawn" ? new HandDrawn(config, context.MathRandomSeed, context.Checkpoint, context.Limits) : null;
 
 	/// <summary>A theme variable of the render's config as a string, or <c>null</c> when it is unset.</summary>
 	public string? Theme(string name) =>
@@ -60,7 +73,7 @@ internal sealed class HandDrawn
 	}
 
 	/// <summary>roughjs's defaults with the render's seed and <c>Math.random</c>, the options of a call that passes only <c>seed</c>.</summary>
-	public RoughOptions Defaults() => new() { Seed = Seed, Unseeded = MathRandom };
+	public RoughOptions Defaults() => new() { Seed = Seed, Unseeded = MathRandom, Check = _check, Budget = _budget };
 
 	/// <summary>
 	/// <c>userNodeOverrides(node, {})</c>: roughness 0.7, a hachure fill 1.5 wide and 1.5 apart, and the node's fill,
@@ -81,6 +94,8 @@ internal sealed class HandDrawn
 			Stroke = Truthy(map.GetValueOrDefault("stroke")) ?? NodeBorder ?? "undefined",
 			Seed = Seed,
 			Unseeded = MathRandom,
+			Check = _check,
+			Budget = _budget,
 			StrokeWidth = strokeWidth,
 			FillLineDash = [0, 0],
 			StrokeLineDash = StrokeDashArray(map.GetValueOrDefault("stroke-dasharray")),

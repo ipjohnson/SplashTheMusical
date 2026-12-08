@@ -30,7 +30,7 @@ internal static class RoughSvg
 		var paths = new List<RoughSvgPath>(drawable.Sets.Count);
 		foreach (var drawing in drawable.Sets)
 		{
-			var d = OpsToPath(drawing);
+			var d = OpsToPath(drawing, o.Check, o.Budget);
 			paths.Add(drawing.Type switch
 			{
 				RoughOpSetType.Path => new RoughSvgPath(
@@ -46,11 +46,17 @@ internal static class RoughSvg
 	}
 
 	/// <summary><c>opsToPath</c> without fixed decimals.</summary>
-	public static string OpsToPath(RoughOpSet drawing)
+	/// <param name="check">Ticked once per op, or <c>null</c> for no check.</param>
+	/// <param name="budget">Reads the path's length before each op, or <c>null</c> for no limit.</param>
+	public static string OpsToPath(RoughOpSet drawing, LayoutCheck? check = null, RoughStrokeBudget? budget = null)
 	{
+		check ??= LayoutCheck.None;
+		budget ??= RoughStrokeBudget.None;
 		var path = new StringBuilder();
 		foreach (var item in drawing.Ops)
 		{
+			check.Tick();
+			budget.Path(path.Length);
 			switch (item.Kind)
 			{
 				case RoughOpKind.Move:

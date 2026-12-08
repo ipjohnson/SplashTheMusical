@@ -27,8 +27,10 @@ internal static class ZigZagLineFiller
 			var sin = FillMath.Sin(alpha, o.NodeMath);
 			var toothCos = FillMath.Cos(alpha + Math.PI / 4, o.NodeMath);
 			var toothSin = FillMath.Sin(alpha + Math.PI / 4, o.NodeMath);
+			o.Budget.Add(2 * count * RoughFiller.StrokesPerLine(o));
 			for (var i = 0; i < count; i++)
 			{
+				o.Check.Tick();
 				var lstart = i * 2 * zo;
 				var lend = (i + 1) * 2 * zo;
 				var dz = Math.Sqrt(2 * Math.Pow(zo, 2));
