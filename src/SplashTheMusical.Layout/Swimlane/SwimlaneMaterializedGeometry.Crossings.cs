@@ -29,15 +29,17 @@ internal static partial class SwimlaneMaterializedGeometry
 
 	private sealed record CrossingSnapshot(int Count, List<CrossingEdgePair> Pairs, HashSet<SwimlaneEdge> EdgeSet, List<SwimlaneEdge> Edges);
 
+	/// <param name="CrossingsWith">The candidate's crossings with each visible edge's route, by the edge's index; 0 for its own edge.</param>
+	/// <param name="OtherCrossings">The sum of <paramref name="CrossingsWith"/>.</param>
 	private sealed record CrossingPairCandidate(List<SwimlanePoint> Path, List<SwimlaneSegment> Segments, HashSet<SwimlaneEdge> SharedTrackConflicts, int TotalBends,
-		double Length);
+		double Length, SwimlaneRouteShape Shape, int[] CrossingsWith, int OtherCrossings);
 
 	private sealed record CrossingPairOption(SwimlaneEdge Edge, List<CrossingPairCandidate> Candidates);
 
 	private sealed record CrossingPairScore(Dictionary<SwimlaneEdge, List<SwimlanePoint>> Replacements, int Crossings, int Bends, double Length);
 
 	private sealed record CrossingPairScoring(CrossingSnapshot Current, int CurrentBends, double CurrentLength, Dictionary<SwimlaneEdge, int> BaseBendsByEdge,
-		Dictionary<SwimlaneEdge, double> BaseLengthByEdge, Dictionary<SwimlaneEdge, List<SwimlaneSegment>> BaseSegments);
+		Dictionary<SwimlaneEdge, double> BaseLengthByEdge);
 
 	private static Dictionary<SwimlaneEdge, List<SwimlanePoint>> NewCrossingReplacements() => new(ReferenceEqualityComparer.Instance);
 
@@ -57,8 +59,21 @@ internal static partial class SwimlaneMaterializedGeometry
 		return ids;
 	}
 
-	private static string CrossingPathKey(List<SwimlanePoint> points) =>
-		string.Join('|', points.Select(point => $"{ToFixed(point.X, 3)},{ToFixed(point.Y, 3)}"));
+	private static string CrossingPathKey(List<SwimlanePoint> points)
+	{
+		var key = new System.Text.StringBuilder(points.Count * 20);
+		for (var i = 0; i < points.Count; i++)
+		{
+			if (i > 0)
+			{
+				key.Append('|');
+			}
+
+			key.Append(ToFixed(points[i].X, 3)).Append(',').Append(ToFixed(points[i].Y, 3));
+		}
+
+		return key.ToString();
+	}
 
 	/// <summary><c>reassignCrossingExternalRailChannels</c>.</summary>
 	public static void ReassignCrossingExternalRailChannels(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap)
@@ -719,6 +734,7 @@ internal static partial class SwimlaneMaterializedGeometry
 	}
 
 	/// <summary><c>resolveRenderedOrthogonalCrossings</c>.</summary>
+
 	public static void ResolveRenderedOrthogonalCrossings(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap)
 	{
 		const double Anchor = 20;
@@ -795,6 +811,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		List<SwimlanePoint> ReplacementPointsFor(SwimlaneEdge edge, Dictionary<SwimlaneEdge, List<SwimlanePoint>>? replacements = null) =>
 			DedupeConsecutivePoints(replacements is not null && replacements.TryGetValue(edge, out var replaced) ? replaced : edge.Points ?? []);
 
+		// Every segment here is horizontal or vertical within EpsLocal, and two of one direction never cross strictly.
 		static int CrossingCountBetweenSegments(List<SwimlaneSegment> firstSegments, List<SwimlaneSegment> secondSegments)
 		{
 			var count = 0;
@@ -802,7 +819,8 @@ internal static partial class SwimlaneMaterializedGeometry
 			{
 				foreach (var secondSegment in secondSegments)
 				{
-					if (OrthogonalSegmentsStrictlyCross(firstSegment.A, firstSegment.B, secondSegment.A, secondSegment.B, EpsLocal))
+					if (firstSegment.Horizontal != secondSegment.Horizontal
+						&& OrthogonalSegmentsStrictlyCross(firstSegment.A, firstSegment.B, secondSegment.A, secondSegment.B, EpsLocal))
 					{
 						count++;
 					}
@@ -812,10 +830,25 @@ internal static partial class SwimlaneMaterializedGeometry
 			return count;
 		}
 
-		static int CrossingCountBetweenPaths(List<SwimlanePoint> first, List<SwimlanePoint> second) =>
-			CrossingCountBetweenSegments(SegmentsFor(first), SegmentsFor(second));
+		// No route changes within an iteration, so each edge's points, segments and shape are made once per iteration
+		// instead of inside the candidate loops, which gives the same counts.
+		var basePoints = new Dictionary<SwimlaneEdge, List<SwimlanePoint>>(ReferenceEqualityComparer.Instance);
+		var baseSegmentsOf = new Dictionary<SwimlaneEdge, List<SwimlaneSegment>>(ReferenceEqualityComparer.Instance);
+		var baseShapes = new Dictionary<SwimlaneEdge, SwimlaneRouteShape>(ReferenceEqualityComparer.Instance);
+		var candidatePaths = new Dictionary<SwimlaneEdge, List<List<SwimlanePoint>>>(ReferenceEqualityComparer.Instance);
+		void RefreshBase()
+		{
+			candidatePaths.Clear();
+			foreach (var edge in visibleEdges)
+			{
+				var points = ReplacementPointsFor(edge);
+				basePoints[edge] = points;
+				baseSegmentsOf[edge] = SegmentsFor(points);
+				baseShapes[edge] = RouteShape(points);
+			}
+		}
 
-		CrossingSnapshot TakeCrossingSnapshot(Dictionary<SwimlaneEdge, List<SwimlanePoint>>? replacements = null)
+		CrossingSnapshot TakeCrossingSnapshot()
 		{
 			var count = 0;
 			var pairs = new List<CrossingEdgePair>();
@@ -824,11 +857,11 @@ internal static partial class SwimlaneMaterializedGeometry
 			for (var i = 0; i < visibleEdges.Count; i++)
 			{
 				var first = visibleEdges[i];
-				var firstPoints = ReplacementPointsFor(first, replacements);
+				var firstSegments = baseSegmentsOf[first];
 				for (var j = i + 1; j < visibleEdges.Count; j++)
 				{
 					var second = visibleEdges[j];
-					var pairCount = CrossingCountBetweenPaths(firstPoints, ReplacementPointsFor(second, replacements));
+					var pairCount = CrossingCountBetweenSegments(firstSegments, baseSegmentsOf[second]);
 					if (pairCount > 0)
 					{
 						count += pairCount;
@@ -848,43 +881,6 @@ internal static partial class SwimlaneMaterializedGeometry
 
 			JsSort.Sort(edgeOrder, (a, b) => IndexOf(a) - IndexOf(b));
 			return new CrossingSnapshot(count, pairs, edgeSet, edgeOrder);
-		}
-
-		int CrossingCountWithReplacements(CrossingSnapshot current, Dictionary<SwimlaneEdge, List<SwimlanePoint>> replacements)
-		{
-			if (replacements.Count == 0)
-			{
-				return current.Count;
-			}
-
-			var currentAffected = 0;
-			foreach (var pair in current.Pairs)
-			{
-				if (replacements.ContainsKey(pair.First) || replacements.ContainsKey(pair.Second))
-				{
-					currentAffected += pair.Count;
-				}
-			}
-
-			var replacementAffected = 0;
-			for (var i = 0; i < visibleEdges.Count; i++)
-			{
-				var first = visibleEdges[i];
-				var firstChanged = replacements.ContainsKey(first);
-				var firstPoints = ReplacementPointsFor(first, replacements);
-				for (var j = i + 1; j < visibleEdges.Count; j++)
-				{
-					var second = visibleEdges[j];
-					if (!firstChanged && !replacements.ContainsKey(second))
-					{
-						continue;
-					}
-
-					replacementAffected += CrossingCountBetweenPaths(firstPoints, ReplacementPointsFor(second, replacements));
-				}
-			}
-
-			return current.Count - currentAffected + replacementAffected;
 		}
 
 		List<List<SwimlaneEdge>> CrossingComponents(CrossingSnapshot snapshot)
@@ -973,11 +969,30 @@ internal static partial class SwimlaneMaterializedGeometry
 			return groups;
 		}
 
+		// crossingCountWithReplacements with one replaced edge: the crossings of its other pairs, and of the replacement
+		// with every other edge. A count of crossings is the same either way round.
 		int CrossingCountWithSingleReplacement(CrossingSnapshot current, SwimlaneEdge edge, List<SwimlanePoint> replacement)
 		{
-			var replacements = NewCrossingReplacements();
-			replacements[edge] = replacement;
-			return CrossingCountWithReplacements(current, replacements);
+			var currentAffected = 0;
+			foreach (var pair in current.Pairs)
+			{
+				if (ReferenceEquals(pair.First, edge) || ReferenceEquals(pair.Second, edge))
+				{
+					currentAffected += pair.Count;
+				}
+			}
+
+			var replacementSegments = SegmentsFor(DedupeConsecutivePoints(replacement));
+			var replacementAffected = 0;
+			foreach (var other in visibleEdges)
+			{
+				if (!ReferenceEquals(other, edge))
+				{
+					replacementAffected += CrossingCountBetweenSegments(replacementSegments, baseSegmentsOf[other]);
+				}
+			}
+
+			return current.Count - currentAffected + replacementAffected;
 		}
 
 		static Dictionary<SwimlaneEdge, int> CurrentCrossingsByEdge(CrossingSnapshot current)
@@ -1004,33 +1019,34 @@ internal static partial class SwimlaneMaterializedGeometry
 			return sum;
 		}
 
-		int TotalBends(Dictionary<SwimlaneEdge, List<SwimlanePoint>>? replacements = null)
+		int TotalBends()
 		{
 			var sum = 0;
 			foreach (var edge in visibleEdges)
 			{
-				sum += CountOrthogonalBends(ReplacementPointsFor(edge, replacements));
+				sum += CountOrthogonalBends(basePoints[edge]);
 			}
 
 			return sum;
 		}
 
-		double TotalLength(Dictionary<SwimlaneEdge, List<SwimlanePoint>>? replacements = null)
+		double TotalLength()
 		{
 			var sum = 0.0;
 			foreach (var edge in visibleEdges)
 			{
-				sum += PathLength(ReplacementPointsFor(edge, replacements));
+				sum += PathLength(basePoints[edge]);
 			}
 
 			return sum;
 		}
 
-		static bool TouchesAtBend(List<SwimlanePoint> first, List<SwimlanePoint> second) => RoutesTouchAtBend(first, second, RouteTouchTolerance);
+		static bool TouchesAtBend(SwimlaneRouteShape first, SwimlaneRouteShape second) => RoutesTouchAtBend(first, second, RouteTouchTolerance);
 
 		bool PathHasSegmentConflict(SwimlaneEdge edge, List<SwimlanePoint> path)
 		{
 			var pathSegments = SegmentsFor(path);
+			var pathShape = RouteShape(path);
 			foreach (var other in visibleEdges)
 			{
 				if (ReferenceEquals(other, edge))
@@ -1038,9 +1054,10 @@ internal static partial class SwimlaneMaterializedGeometry
 					continue;
 				}
 
+				var otherSegments = baseSegmentsOf[other];
 				foreach (var candidateSegment in pathSegments)
 				{
-					foreach (var otherSegment in SegmentsFor(ReplacementPointsFor(other)))
+					foreach (var otherSegment in otherSegments)
 					{
 						if (SameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= MinShared)
 						{
@@ -1049,7 +1066,7 @@ internal static partial class SwimlaneMaterializedGeometry
 					}
 				}
 
-				if (TouchesAtBend(path, ReplacementPointsFor(other)))
+				if (TouchesAtBend(pathShape, baseShapes[other]))
 				{
 					return true;
 				}
@@ -1058,9 +1075,14 @@ internal static partial class SwimlaneMaterializedGeometry
 			return false;
 		}
 
+		var endpointIdsByEdge = new Dictionary<SwimlaneEdge, List<string>>(ReferenceEqualityComparer.Instance);
 		bool PathHitsNode(SwimlaneEdge edge, List<SwimlanePoint> path)
 		{
-			var endpointIds = CrossingEndpointIds(edge);
+			if (!endpointIdsByEdge.TryGetValue(edge, out var endpointIds))
+			{
+				endpointIdsByEdge[edge] = endpointIds = CrossingEndpointIds(edge);
+			}
+
 			foreach (var segment in SegmentsFor(path))
 			{
 				if (SegmentHitsAnyRect(segment.A, segment.B, realNodeRects, endpointIds, -2))
@@ -1294,7 +1316,18 @@ internal static partial class SwimlaneMaterializedGeometry
 			return candidates;
 		}
 
+		// The single and the paired search read the same candidates of an edge in an iteration and copy what they keep.
 		List<List<SwimlanePoint>> CandidatePathsFor(SwimlaneEdge edge)
+		{
+			if (!candidatePaths.TryGetValue(edge, out var paths))
+			{
+				candidatePaths[edge] = paths = BuildCandidatePathsFor(edge);
+			}
+
+			return paths;
+		}
+
+		List<List<SwimlanePoint>> BuildCandidatePathsFor(SwimlaneEdge edge)
 		{
 			var srcNode = string.IsNullOrEmpty(edge.Start) ? null : nodeInfoById.GetValueOrDefault(edge.Start);
 			var dstNode = string.IsNullOrEmpty(edge.End) ? null : nodeInfoById.GetValueOrDefault(edge.End);
@@ -1317,22 +1350,7 @@ internal static partial class SwimlaneMaterializedGeometry
 			return candidates;
 		}
 
-		Dictionary<SwimlaneEdge, List<SwimlaneSegment>> CurrentSegmentsByEdge()
-		{
-			var result = new Dictionary<SwimlaneEdge, List<SwimlaneSegment>>(ReferenceEqualityComparer.Instance);
-			foreach (var edge in visibleEdges)
-			{
-				result[edge] = SegmentsFor(ReplacementPointsFor(edge));
-			}
-
-			return result;
-		}
-
-		List<SwimlaneSegment> BaseSegmentsOf(Dictionary<SwimlaneEdge, List<SwimlaneSegment>> baseSegments, SwimlaneEdge other) =>
-			baseSegments.TryGetValue(other, out var segments) ? segments : SegmentsFor(ReplacementPointsFor(other));
-
-		HashSet<SwimlaneEdge> SharedTrackConflictsFor(SwimlaneEdge edge, List<SwimlanePoint> candidatePath, List<SwimlaneSegment> candidateSegments,
-			Dictionary<SwimlaneEdge, List<SwimlaneSegment>> baseSegments)
+		HashSet<SwimlaneEdge> SharedTrackConflictsFor(SwimlaneEdge edge, SwimlaneRouteShape candidateShape, List<SwimlaneSegment> candidateSegments)
 		{
 			var conflicts = new HashSet<SwimlaneEdge>(ReferenceEqualityComparer.Instance);
 			foreach (var other in visibleEdges)
@@ -1342,10 +1360,10 @@ internal static partial class SwimlaneMaterializedGeometry
 					continue;
 				}
 
-				var otherSegments = BaseSegmentsOf(baseSegments, other);
+				var otherSegments = baseSegmentsOf[other];
 				if (candidateSegments.Exists(candidateSegment =>
 						otherSegments.Exists(otherSegment => SameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= MinShared))
-					|| TouchesAtBend(candidatePath, ReplacementPointsFor(other)))
+					|| TouchesAtBend(candidateShape, baseShapes[other]))
 				{
 					conflicts.Add(other);
 				}
@@ -1354,11 +1372,11 @@ internal static partial class SwimlaneMaterializedGeometry
 			return conflicts;
 		}
 
-		List<CrossingPairCandidate> CrossingPairCandidatesFor(SwimlaneEdge edge, CrossingSnapshot current, Dictionary<SwimlaneEdge, List<SwimlaneSegment>> baseSegments,
-			Dictionary<SwimlaneEdge, int> crossingCountByEdge)
+		List<CrossingPairCandidate> CrossingPairCandidatesFor(SwimlaneEdge edge, CrossingSnapshot current, Dictionary<SwimlaneEdge, int> crossingCountByEdge)
 		{
 			var seen = new HashSet<string>(StringComparer.Ordinal);
-			var scored = new List<(List<SwimlanePoint> Candidate, List<SwimlaneSegment> CandidateSegments, int Crossings, int Bends, int TotalBends, double Length)>();
+			var scored = new List<(List<SwimlanePoint> Candidate, List<SwimlaneSegment> CandidateSegments, int[] CrossingsWith, int OtherCrossings, int Crossings,
+				int Bends, int TotalBends, double Length)>();
 			foreach (var raw in CandidatePathsFor(edge))
 			{
 				var candidate = SimplifyPolyline(DedupeConsecutivePoints(raw));
@@ -1375,15 +1393,18 @@ internal static partial class SwimlaneMaterializedGeometry
 
 				seen.Add(key);
 				var candidateSegments = SegmentsFor(candidate);
+				var crossingsWith = new int[visibleEdges.Count];
 				var replacementAffected = 0;
-				foreach (var other in visibleEdges)
+				for (var index = 0; index < visibleEdges.Count; index++)
 				{
+					var other = visibleEdges[index];
 					if (ReferenceEquals(other, edge))
 					{
 						continue;
 					}
 
-					replacementAffected += CrossingCountBetweenSegments(candidateSegments, BaseSegmentsOf(baseSegments, other));
+					crossingsWith[index] = CrossingCountBetweenSegments(candidateSegments, baseSegmentsOf[other]);
+					replacementAffected += crossingsWith[index];
 				}
 
 				var crossings = current.Count - crossingCountByEdge.GetValueOrDefault(edge) + replacementAffected;
@@ -1392,8 +1413,8 @@ internal static partial class SwimlaneMaterializedGeometry
 					continue;
 				}
 
-				scored.Add((candidate, candidateSegments, crossings, CountOrthogonalBends(candidate, EpsLocal), CountOrthogonalBends(candidate),
-					PathLength(candidate)));
+				scored.Add((candidate, candidateSegments, crossingsWith, replacementAffected, crossings, CountOrthogonalBends(candidate, EpsLocal),
+					CountOrthogonalBends(candidate), PathLength(candidate)));
 			}
 
 			JsSort.Sort(scored, (a, b) =>
@@ -1410,15 +1431,16 @@ internal static partial class SwimlaneMaterializedGeometry
 			var result = new List<CrossingPairCandidate>();
 			foreach (var candidate in scored.Take(MaxCrossingPairCandidatesPerEdge))
 			{
+				var shape = RouteShape(candidate.Candidate);
 				result.Add(new CrossingPairCandidate(candidate.Candidate, candidate.CandidateSegments,
-					SharedTrackConflictsFor(edge, candidate.Candidate, candidate.CandidateSegments, baseSegments), candidate.TotalBends, candidate.Length));
+					SharedTrackConflictsFor(edge, shape, candidate.CandidateSegments), candidate.TotalBends, candidate.Length, shape, candidate.CrossingsWith,
+					candidate.OtherCrossings));
 			}
 
 			return result;
 		}
 
-		int PairCrossingCount(CrossingSnapshot current, SwimlaneEdge firstEdge, CrossingPairCandidate firstCandidate, SwimlaneEdge secondEdge,
-			CrossingPairCandidate secondCandidate, Dictionary<SwimlaneEdge, List<SwimlaneSegment>> baseSegments)
+		static int CurrentPairAffected(CrossingSnapshot current, SwimlaneEdge firstEdge, SwimlaneEdge secondEdge)
 		{
 			var currentAffected = 0;
 			foreach (var pair in current.Pairs)
@@ -1430,19 +1452,17 @@ internal static partial class SwimlaneMaterializedGeometry
 				}
 			}
 
-			var replacementAffected = CrossingCountBetweenSegments(firstCandidate.Segments, secondCandidate.Segments);
-			foreach (var other in visibleEdges)
-			{
-				if (ReferenceEquals(other, firstEdge) || ReferenceEquals(other, secondEdge))
-				{
-					continue;
-				}
+			return currentAffected;
+		}
 
-				var otherSegments = BaseSegmentsOf(baseSegments, other);
-				replacementAffected += CrossingCountBetweenSegments(firstCandidate.Segments, otherSegments)
-					+ CrossingCountBetweenSegments(secondCandidate.Segments, otherSegments);
-			}
-
+		// The crossings with the two replacements: each one's crossings with every edge but the pair, from the counts its
+		// candidate keeps, and the crossings between the two.
+		int PairCrossingCount(CrossingSnapshot current, int currentAffected, SwimlaneEdge firstEdge, CrossingPairCandidate firstCandidate, SwimlaneEdge secondEdge,
+			CrossingPairCandidate secondCandidate)
+		{
+			var replacementAffected = CrossingCountBetweenSegments(firstCandidate.Segments, secondCandidate.Segments)
+				+ firstCandidate.OtherCrossings - firstCandidate.CrossingsWith[edgeIndex[secondEdge]]
+				+ secondCandidate.OtherCrossings - secondCandidate.CrossingsWith[edgeIndex[firstEdge]];
 			return current.Count - currentAffected + replacementAffected;
 		}
 
@@ -1462,52 +1482,63 @@ internal static partial class SwimlaneMaterializedGeometry
 		static bool CandidatesShareTrack(CrossingPairCandidate firstCandidate, CrossingPairCandidate secondCandidate) =>
 			firstCandidate.Segments.Exists(firstSegment =>
 				secondCandidate.Segments.Exists(secondSegment => SameAxisSegmentOverlapLength(firstSegment, secondSegment, 0.5) >= MinShared))
-			|| TouchesAtBend(firstCandidate.Path, secondCandidate.Path);
+			|| TouchesAtBend(firstCandidate.Shape, secondCandidate.Shape);
 
 		static bool CrossingPairCandidatesAreCompatible(CrossingPairOption first, CrossingPairCandidate firstCandidate, CrossingPairOption second, CrossingPairCandidate secondCandidate) =>
 			ConflictsOnlyWith(firstCandidate, second.Edge) && ConflictsOnlyWith(secondCandidate, first.Edge) && !CandidatesShareTrack(firstCandidate, secondCandidate);
 
-		CrossingPairScore? ScorePairReplacement(CrossingPairScoring context, CrossingPairOption first, CrossingPairCandidate firstCandidate, CrossingPairOption second,
-			CrossingPairCandidate secondCandidate)
+		// scorePairReplacement's numbers, or null when the pair does not lower the crossings.
+		(int Crossings, int Bends, double Length)? ScorePairReplacement(CrossingPairScoring context, int currentAffected, CrossingPairOption first,
+			CrossingPairCandidate firstCandidate, CrossingPairOption second, CrossingPairCandidate secondCandidate)
 		{
-			var crossings = PairCrossingCount(context.Current, first.Edge, firstCandidate, second.Edge, secondCandidate, context.BaseSegments);
+			var crossings = PairCrossingCount(context.Current, currentAffected, first.Edge, firstCandidate, second.Edge, secondCandidate);
 			if (crossings >= context.Current.Count)
 			{
 				return null;
 			}
 
-			var replacements = NewCrossingReplacements();
-			replacements[first.Edge] = firstCandidate.Path;
-			replacements[second.Edge] = secondCandidate.Path;
-			return new CrossingPairScore(
-				replacements,
-				crossings,
+			return (crossings,
 				context.CurrentBends - context.BaseBendsByEdge.GetValueOrDefault(first.Edge) - context.BaseBendsByEdge.GetValueOrDefault(second.Edge)
 					+ firstCandidate.TotalBends + secondCandidate.TotalBends,
 				context.CurrentLength - context.BaseLengthByEdge.GetValueOrDefault(first.Edge) - context.BaseLengthByEdge.GetValueOrDefault(second.Edge)
 					+ firstCandidate.Length + secondCandidate.Length);
 		}
 
-		static bool PairScoreIsBetter(CrossingPairScore candidate, CrossingPairScore best) =>
+		static bool PairScoreIsBetter((int Crossings, int Bends, double Length) candidate, CrossingPairScore best) =>
 			candidate.Crossings < best.Crossings
 			|| (candidate.Crossings == best.Crossings && (candidate.Bends < best.Bends || (candidate.Bends == best.Bends && candidate.Length < best.Length)));
 
+		// A pair replaces the best when it is compatible and scores better. Both tests are pure, so the cheap score is taken
+		// first and the compatibility only of a pair that would win, which gives mermaid's result.
 		CrossingPairScore BestScoreForOptionPair(CrossingPairScoring context, CrossingPairOption first, CrossingPairOption second, CrossingPairScore best)
 		{
 			var pairBest = best;
+			var currentAffected = CurrentPairAffected(context.Current, first.Edge, second.Edge);
+			var firstIndex = edgeIndex[first.Edge];
+			var secondIndex = edgeIndex[second.Edge];
 			foreach (var firstCandidate in first.Candidates)
 			{
 				foreach (var secondCandidate in second.Candidates)
 				{
-					if (!CrossingPairCandidatesAreCompatible(first, firstCandidate, second, secondCandidate))
+					// The crossings between the two candidates only add, so a pair whose other crossings already reach the
+					// current count or pass the best one cannot win.
+					var withoutBetween = context.Current.Count - currentAffected + firstCandidate.OtherCrossings - firstCandidate.CrossingsWith[secondIndex]
+						+ secondCandidate.OtherCrossings - secondCandidate.CrossingsWith[firstIndex];
+					if (withoutBetween >= context.Current.Count || withoutBetween > pairBest.Crossings)
 					{
 						continue;
 					}
 
-					if (ScorePairReplacement(context, first, firstCandidate, second, secondCandidate) is { } score && PairScoreIsBetter(score, pairBest))
+					if (ScorePairReplacement(context, currentAffected, first, firstCandidate, second, secondCandidate) is not { } score
+						|| !PairScoreIsBetter(score, pairBest) || !CrossingPairCandidatesAreCompatible(first, firstCandidate, second, secondCandidate))
 					{
-						pairBest = score;
+						continue;
 					}
+
+					var replacements = NewCrossingReplacements();
+					replacements[first.Edge] = firstCandidate.Path;
+					replacements[second.Edge] = secondCandidate.Path;
+					pairBest = new CrossingPairScore(replacements, score.Crossings, score.Bends, score.Length);
 				}
 			}
 
@@ -1518,18 +1549,17 @@ internal static partial class SwimlaneMaterializedGeometry
 		{
 			var currentBends = TotalBends();
 			var currentLength = TotalLength();
-			var baseSegments = CurrentSegmentsByEdge();
 			var crossingCountByEdge = CurrentCrossingsByEdge(current);
 			var baseBendsByEdge = new Dictionary<SwimlaneEdge, int>(ReferenceEqualityComparer.Instance);
 			var baseLengthByEdge = new Dictionary<SwimlaneEdge, double>(ReferenceEqualityComparer.Instance);
 			foreach (var edge in visibleEdges)
 			{
-				baseBendsByEdge[edge] = CountOrthogonalBends(ReplacementPointsFor(edge));
+				baseBendsByEdge[edge] = CountOrthogonalBends(basePoints[edge]);
 			}
 
 			foreach (var edge in visibleEdges)
 			{
-				baseLengthByEdge[edge] = PathLength(ReplacementPointsFor(edge));
+				baseLengthByEdge[edge] = PathLength(basePoints[edge]);
 			}
 
 			var optionsByEdge = new Dictionary<SwimlaneEdge, CrossingPairOption>(ReferenceEqualityComparer.Instance);
@@ -1543,7 +1573,7 @@ internal static partial class SwimlaneMaterializedGeometry
 						continue;
 					}
 
-					var candidates = CrossingPairCandidatesFor(edge, current, baseSegments, crossingCountByEdge);
+					var candidates = CrossingPairCandidatesFor(edge, current, crossingCountByEdge);
 					if (candidates.Count > 0)
 					{
 						optionsByEdge[edge] = new CrossingPairOption(edge, candidates);
@@ -1552,7 +1582,7 @@ internal static partial class SwimlaneMaterializedGeometry
 			}
 
 			var best = new CrossingPairScore(NewCrossingReplacements(), current.Count, currentBends, currentLength);
-			var scoringContext = new CrossingPairScoring(current, currentBends, currentLength, baseBendsByEdge, baseLengthByEdge, baseSegments);
+			var scoringContext = new CrossingPairScoring(current, currentBends, currentLength, baseBendsByEdge, baseLengthByEdge);
 			foreach (var group in groups)
 			{
 				var crossingEdgeSet = new HashSet<SwimlaneEdge>(group.Where(current.EdgeSet.Contains), ReferenceEqualityComparer.Instance);
@@ -1586,6 +1616,7 @@ internal static partial class SwimlaneMaterializedGeometry
 
 		for (var iteration = 0; iteration < MaxIterations; iteration++)
 		{
+			RefreshBase();
 			var current = TakeCrossingSnapshot();
 			var currentCrossings = current.Count;
 			if (currentCrossings == 0)
@@ -1599,7 +1630,7 @@ internal static partial class SwimlaneMaterializedGeometry
 			var bestBends = double.PositiveInfinity;
 			foreach (var edge in current.Edges)
 			{
-				var currentEdgeBends = CountOrthogonalBends(ReplacementPointsFor(edge), EpsLocal);
+				var currentEdgeBends = CountOrthogonalBends(basePoints[edge], EpsLocal);
 				foreach (var candidate in CandidatePathsFor(edge))
 				{
 					// mermaid counts the crossings before this test, which changes nothing.

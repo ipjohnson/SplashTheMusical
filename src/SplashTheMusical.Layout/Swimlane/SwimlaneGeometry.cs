@@ -30,6 +30,9 @@ internal sealed record SwimlaneThreeSegmentRoute(bool Hvh, SwimlanePoint P0, Swi
 /// <summary><c>OrthogonalSegment</c>: an axis-aligned segment of a route, from its point at <see cref="Index"/>.</summary>
 internal readonly record struct SwimlaneSegment(int Index, SwimlanePoint A, SwimlanePoint B, bool Horizontal, bool Vertical);
 
+/// <summary>A route's segments without consecutive repeats, and the points where it turns.</summary>
+internal sealed record SwimlaneRouteShape(List<SwimlaneSegment> Segments, List<SwimlanePoint> Bends);
+
 /// <summary>
 /// mermaid 12.3.0's <c>swimlanes/direction/geometry.ts</c>, the helpers the swimlane router's cleanup passes share.
 /// </summary>
@@ -51,8 +54,11 @@ internal static class SwimlaneGeometry
 		}
 
 		// JavaScript writes -0 without its sign.
-		return (value == 0 ? 0.0 : value).ToString("F" + digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+		var format = digits < FixedFormats.Length ? FixedFormats[digits] : "F" + digits.ToString(CultureInfo.InvariantCulture);
+		return (value == 0 ? 0.0 : value).ToString(format, CultureInfo.InvariantCulture);
 	}
+
+	private static readonly string[] FixedFormats = ["F0", "F1", "F2", "F3", "F4"];
 
 	private static (double Cx, double Cy, SwimlaneRect Rect)? MeasuredNodeRect(SwimlaneNode node)
 	{
@@ -106,7 +112,7 @@ internal static class SwimlaneGeometry
 
 	public static List<SwimlaneSegment> OrthogonalSegmentsForPoints(IReadOnlyList<SwimlanePoint> points, double epsilon = Epsilon)
 	{
-		var result = new List<SwimlaneSegment>();
+		var result = new List<SwimlaneSegment>(Math.Max(0, points.Count - 1));
 		for (var i = 0; i < points.Count - 1; i++)
 		{
 			var a = points[i];
@@ -124,22 +130,40 @@ internal static class SwimlaneGeometry
 
 	public static int CountOrthogonalBends(IReadOnlyList<SwimlanePoint> points, double epsilon = Epsilon)
 	{
-		var segments = OrthogonalSegmentsForPoints(points, epsilon);
+		// The bends between consecutive segments of OrthogonalSegmentsForPoints, counted without building the list.
 		var bends = 0;
-		for (var i = 1; i < segments.Count; i++)
+		bool? previousHorizontal = null;
+		for (var i = 0; i < points.Count - 1; i++)
 		{
-			if (segments[i - 1].Horizontal != segments[i].Horizontal)
+			var horizontal = IsHorizontalSegment(points[i], points[i + 1], epsilon);
+			if (!horizontal && !IsVerticalSegment(points[i], points[i + 1], epsilon))
+			{
+				continue;
+			}
+
+			if (previousHorizontal is { } previous && previous != horizontal)
 			{
 				bends++;
 			}
+
+			previousHorizontal = horizontal;
 		}
 
 		return bends;
 	}
 
-	private static List<SwimlanePoint> BendPoints(IReadOnlyList<SwimlanePoint> points)
+	/// <summary>
+	/// The segments of a route without consecutive repeats and the points where it bends, which
+	/// <see cref="RoutesTouchAtBend(SwimlaneRouteShape, SwimlaneRouteShape, double)"/> compares.
+	/// </summary>
+	public static SwimlaneRouteShape RouteShape(IReadOnlyList<SwimlanePoint> points)
 	{
 		var segments = OrthogonalSegmentsForPoints(DedupeConsecutivePoints(points));
+		return new SwimlaneRouteShape(segments, BendPoints(segments));
+	}
+
+	private static List<SwimlanePoint> BendPoints(List<SwimlaneSegment> segments)
+	{
 		var result = new List<SwimlanePoint>();
 		for (var i = 1; i < segments.Count; i++)
 		{
@@ -160,21 +184,35 @@ internal static class SwimlaneGeometry
 	}
 
 	/// <summary>True when a bend of one route lies within <paramref name="tolerance"/> of the other route.</summary>
-	public static bool RoutesTouchAtBend(IReadOnlyList<SwimlanePoint> first, IReadOnlyList<SwimlanePoint> second, double tolerance)
+	public static bool RoutesTouchAtBend(IReadOnlyList<SwimlanePoint> first, IReadOnlyList<SwimlanePoint> second, double tolerance) =>
+		RoutesTouchAtBend(RouteShape(first), RouteShape(second), tolerance);
+
+	/// <summary><see cref="RoutesTouchAtBend(IReadOnlyList{SwimlanePoint}, IReadOnlyList{SwimlanePoint}, double)"/> of two shapes made once.</summary>
+	public static bool RoutesTouchAtBend(SwimlaneRouteShape first, SwimlaneRouteShape second, double tolerance)
 	{
-		bool Touches(IReadOnlyList<SwimlanePoint> bendsOf, IReadOnlyList<SwimlanePoint> path)
+		static bool Touches(SwimlaneRouteShape bendsOf, SwimlaneRouteShape path, double tolerance)
 		{
-			var segments = OrthogonalSegmentsForPoints(DedupeConsecutivePoints(path));
-			return BendPoints(bendsOf).Exists(bend => segments.Exists(segment => DistanceToSegment(bend, segment) < tolerance));
+			foreach (var bend in bendsOf.Bends)
+			{
+				foreach (var segment in path.Segments)
+				{
+					if (DistanceToSegment(bend, segment) < tolerance)
+					{
+						return true;
+					}
+				}
+			}
+
+			return false;
 		}
 
-		return Touches(first, second) || Touches(second, first);
+		return Touches(first, second, tolerance) || Touches(second, first, tolerance);
 	}
 
 	/// <summary>The points without consecutive repeats, each a new object.</summary>
 	public static List<SwimlanePoint> DedupeConsecutivePoints(IReadOnlyList<SwimlanePoint> points, double epsilon = Epsilon)
 	{
-		var result = new List<SwimlanePoint>();
+		var result = new List<SwimlanePoint>(points.Count);
 		foreach (var point in points)
 		{
 			if (result.Count == 0 || !SamePoint(result[^1], point, epsilon))
