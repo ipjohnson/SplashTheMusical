@@ -157,6 +157,10 @@ author can start with one word and edit the result. `stm animate --resolve` prin
 absolute times as JSON. The [playground](/playground) draws an animated source with its control bar too, and its
 "Animated request flow" example is the steps example above.
 
+The `SplashTheMusical` package carries an agent skill, `skills/splashthemusical-animate/SKILL.md`, which tells an agent
+how to write an `animation:` block: which action tells which story, how to name targets without ids, the YAML traps,
+and how to check the block.
+
 ## For hosts
 
 ### Rendering

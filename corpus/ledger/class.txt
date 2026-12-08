@@ -2,13 +2,7 @@
 bug #187
 fuzz-15e95ad6eed81d46	L1
 fuzz-15e95ad6eed81d46	L3
-fuzz-65ae97014bbd3f29	L1
-fuzz-65ae97014bbd3f29	L3
-fuzz-741df04e5d01b413	L1
-fuzz-741df04e5d01b413	L3
 fuzz-a301189b8bcc078b	L1
-fuzz-a7ee25bc2bfd04e8	L1
-fuzz-a7ee25bc2bfd04e8	L3
 bug #348
 fuzz-00e7de886c1cdc10	L0
 fuzz-00e7de886c1cdc10	L1

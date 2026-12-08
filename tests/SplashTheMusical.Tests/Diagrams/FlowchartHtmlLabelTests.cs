@@ -46,6 +46,38 @@ public class FlowchartHtmlLabelTests
 	}
 
 	[Test]
+	public void AStarBetweenSpacesIsText()
+	{
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("* *"), ("* *", false, false));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("a * b *c*"), ("a * b ", false, false), ("c", false, true));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("**a ** b**"), ("a ** b", true, false));
+
+		var html = FlowchartLabelText.Lines("* *", FlowchartLabelType.Markdown, true);
+		SequenceAssert.Equal(html.Select(line => string.Concat(line.Select(run => run.Text))), "* *");
+		var svg = FlowchartLabels.SvgLines("* *", FlowchartLabelType.Markdown);
+		svg.Should().HaveCount(1);
+		SequenceAssert.Equal(svg[0].Select(word => word.Text), "*", "*");
+	}
+
+	[Test]
+	public void ACloserPairsWithTheNearestOpenerBeforeIt()
+	{
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("_+_swim_() : a_"), ("+", false, true), ("swim", false, true), ("() : a", false, true));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("__ private data __"), ("__ private data __", false, false));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("**a*"), ("*", false, false), ("a", false, true));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("*a**"), ("a", false, true), ("*", false, false));
+	}
+
+	[Test]
+	public void TheRuleOfThreeHoldsOnlyWhenTheCloserCanAlsoOpen()
+	{
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("title*strong**"), ("title", false, false), ("strong", false, true), ("*", false, false));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("a*b*c**"), ("a", false, false), ("b", false, true), ("c**", false, false));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("x*y**z"), ("x*y**z", false, false));
+		FlowchartLabels.Text("title*strong**", FlowchartLabelType.Markdown).Should().Be("titlestrong*");
+	}
+
+	[Test]
 	public void StrongInsideEmphasisIsBoldAndItalic()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("_**last**Name_"), ("last", true, true), ("Name", false, true));
