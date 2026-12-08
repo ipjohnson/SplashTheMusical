@@ -7,7 +7,6 @@ bug #191
 docs-entityRelationshipDiagram-005
 e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-default
 e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default
-e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
 e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
 bug #357
 fuzz-89dfd82e4f98adc1

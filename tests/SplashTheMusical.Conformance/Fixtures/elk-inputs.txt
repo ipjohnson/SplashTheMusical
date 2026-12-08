@@ -46,8 +46,6 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-tex
 er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-elk-layout
 er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout
 bug #341

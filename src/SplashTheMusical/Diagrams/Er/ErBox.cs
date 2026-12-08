@@ -30,7 +30,7 @@ internal sealed record ErBoxSettings(double DiagramPadding, double EntityPadding
 /// </summary>
 /// <remarks>
 /// Each text goes through <c>addText</c>, which gives <c>createText</c> a width 100 more than the text's, so it does not
-/// wrap. The dividers mermaid.js draws as polygons 0.0001 thick are lines here.
+/// wrap.
 /// </remarks>
 internal static class ErBox
 {
@@ -133,14 +133,17 @@ internal static class ErBox
 			labels.Add((comment, left + maxType + maxName + maxKeys, rowY));
 		}
 
+		var paint = RoughOutline.Paint(node);
 		var elements = new List<ShapeElement>(rows.Count + 6)
 		{
-			new() { Kind = ShapeElementKind.Rect, Class = "outer-path", Rough = true, X = x, Y = y, Width = w, Height = h },
+			new() { Kind = ShapeElementKind.Rect, Class = "outer-path", Rough = true, X = x, Y = y, Width = w, Height = h, Roughjs = paint },
 		};
 		for (var i = 0; i < rows.Count; i++)
 		{
 			var (rowY, rowHeight) = rows[i];
 			var even = (i + 1) % 2 == 0 && rowY != 0;
+			var fill = even ? settings.RowEven : settings.RowOdd;
+			var stroke = settings.NodeBorder is { } border && Rendering.SvgValues.IsAllowedPaint(border) ? border : null;
 			elements.Add(new ShapeElement
 			{
 				Kind = ShapeElementKind.Rect,
@@ -150,25 +153,30 @@ internal static class ErBox
 				Y = nameHeight + y + rowY,
 				Width = w,
 				Height = rowHeight,
-				Attributes = Paints(even ? settings.RowEven : settings.RowOdd, settings.NodeBorder),
+				Roughjs = paint with
+				{
+					Fill = fill is not null && Rendering.SvgValues.IsAllowedPaint(fill) ? fill : null,
+					Stroke = stroke,
+					Filled = !string.IsNullOrEmpty(fill),
+				},
 			});
 		}
 
 		var bottom = h + y;
 		var nameLine = nameHeight + y;
-		elements.Add(Divider(x, nameLine, w + x, nameLine));
-		elements.Add(Divider(maxType + x, nameLine, maxType + x, bottom));
+		elements.Add(Divider(x, nameLine, w + x, nameLine, paint));
+		elements.Add(Divider(maxType + x, nameLine, maxType + x, bottom, paint));
 		if (keysPresent)
 		{
-			elements.Add(Divider(maxType + maxName + x, nameLine, maxType + maxName + x, bottom));
+			elements.Add(Divider(maxType + maxName + x, nameLine, maxType + maxName + x, bottom, paint));
 		}
 
 		if (commentPresent)
 		{
-			elements.Add(Divider(maxType + maxName + maxKeys + x, nameLine, maxType + maxName + maxKeys + x, bottom));
+			elements.Add(Divider(maxType + maxName + maxKeys + x, nameLine, maxType + maxName + maxKeys + x, bottom, paint));
 		}
 
-		elements.Add(Divider(x, nameLine, w + x, nameLine));
+		elements.Add(Divider(x, nameLine, w + x, nameLine, paint));
 		var right = x + w;
 		if (!html)
 		{
@@ -213,6 +221,9 @@ internal static class ErBox
 			? new FlowchartFont(measure.Font.Measurer, measure.Font.Family, size) { Checkpoint = measure.Font.Checkpoint }
 			: null;
 		var label = measure.Text(node.Label, node.LabelType, minimum > 0 ? minimum : measure.WrappingWidth, html, font);
+		label.FontSize = font?.Size;
+		label.RunsSetStyle = !html;
+		label.AtTextOrigin = !html;
 		var w = Math.Max(label.Width + (padding * 2), minimum);
 		var h = label.Height + (paddingY * 2);
 		var x = -w / 2;
@@ -245,27 +256,51 @@ internal static class ErBox
 		}
 	}
 
-	private static FlowchartLabelBox Text(FlowchartMeasure measure, string text, bool html) =>
-		text.Length == 0
-			? FlowchartLabelBox.Empty(html)
-			: measure.Text(text, FlowchartLabelType.Markdown, double.PositiveInfinity, html);
-
-	private static ShapeElement Divider(double x1, double y1, double x2, double y2) =>
-		new() { Kind = ShapeElementKind.Line, Class = "divider", X = x1, Y = y1, Width = x2, Height = y2 };
-
-	private static List<KeyValuePair<string, string>>? Paints(string? fill, string? stroke)
+	/// <summary>
+	/// <c>addText</c>'s label, whose lines start at the left: an HTML label's div is set to <c>text-align: start</c>, and
+	/// an SVG label's tspans start at x 0. A text whose <c>~</c> pairs <c>parseGenericTypes</c>
+	/// reads as <c>&lt;</c> and <c>&gt;</c> is drawn as the text its Markdown gives, in one plain run: <c>addText</c> sets
+	/// the <c>textContent</c> of an HTML label's div, and of an SVG label's first line.
+	/// </summary>
+	private static FlowchartLabelBox Text(FlowchartMeasure measure, string text, bool html)
 	{
-		var paints = new List<KeyValuePair<string, string>>(2);
-		if (fill is not null && Rendering.SvgValues.IsAllowedPaint(fill))
+		if (text.Length == 0)
 		{
-			paints.Add(new("fill", fill));
+			return FlowchartLabelBox.Empty(html);
 		}
 
-		if (stroke is not null && Rendering.SvgValues.IsAllowedPaint(stroke))
+		var generic = Class.ClassMemberText.GenericTypes(text);
+		if (generic == text)
 		{
-			paints.Add(new("stroke", stroke));
+			var box = measure.Text(text, FlowchartLabelType.Markdown, double.PositiveInfinity, html);
+			box.AlignStart = true;
+			box.AtTextOrigin = !html;
+			return box;
 		}
 
-		return paints.Count > 0 ? paints : null;
+		var escaped = generic.Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
+		if (html)
+		{
+			var lines = FlowchartLabelText.Lines(escaped, FlowchartLabelType.Markdown, true, measure.MarkdownAutoWrap);
+			List<List<LabelRun>> flat = [[new LabelRun(string.Concat(lines.SelectMany(line => line).Select(run => run.Text)), false, false)]];
+			var box = FlowchartLabelText.Measure(flat, measure.Font, double.PositiveInfinity, 0, true);
+			box.AlignStart = true;
+			return box;
+		}
+
+		var svgLines = FlowchartLabels.SvgLines(escaped, FlowchartLabelType.Markdown);
+		if (svgLines.Count > 0)
+		{
+			svgLines[0] = [new LabelRun(string.Concat(svgLines[0].Select(run => run.Text)), false, false)];
+		}
+
+		var svgBox = FlowchartLabelText.MeasureSvg(svgLines, measure.Font, double.PositiveInfinity, 0, false);
+		svgBox.AtTextOrigin = true;
+		svgBox.AlignStart = true;
+		return svgBox;
 	}
+
+	/// <summary>A divider: <c>lineToPolygon</c>'s polygon, <see cref="RoughOutline.DividerThickness"/> thick.</summary>
+	private static ShapeElement Divider(double x1, double y1, double x2, double y2, RoughPaint paint) =>
+		new() { Kind = ShapeElementKind.Polygon, Class = "divider", Points = RoughOutline.Thick(x1, y1, x2, y2, RoughOutline.DividerThickness), Roughjs = paint };
 }

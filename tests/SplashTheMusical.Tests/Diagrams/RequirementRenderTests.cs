@@ -83,9 +83,9 @@ public class RequirementRenderTests
 		labels[0].Box.AlignStart.Should().BeFalse();
 		labels[1].Box.AlignStart.Should().BeFalse();
 		var divider = node.Geometry!.Elements.Single(element => element.Class == "divider");
-		var line = divider.Children!.Single();
-		line.Kind.Should().Be(ShapeElementKind.Line);
-		line.Y.Should().Be(-24);
+		divider.Kind.Should().Be(ShapeElementKind.Line);
+		divider.Y.Should().Be(-24);
+		NotNull(divider.Roughjs);
 	}
 
 	[Test]
@@ -212,6 +212,30 @@ public class RequirementRenderTests
 	private static FlowchartNodeDrawing Node(RequirementLayout layout, string id) => layout.Root.Nodes.Single(node => node.Id == id);
 
 	private static int Dividers(FlowchartNodeDrawing node) => node.Geometry!.Elements.Count(element => element.Class == "divider");
+
+	// The neo look draws the divider as a roughjs polygon 0.001 thick, which the look's rules stroke with the theme's
+	// gradient, as they do the frame.
+	[Test]
+	public void TheNeoFrameAndDividerAreRoughjsPathsStrokedWithTheGradient()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
+			---
+			config:
+			  look: neo
+			  theme: neo
+			---
+			requirementDiagram
+			  requirement r {
+			    id: 1
+			    text: the text
+			  }
+			"""));
+
+		svg.Should().Contain("<linearGradient id=\"mermaid-gradient\"");
+		svg.Should().Contain("<g class=\"basic label-container outer-path\"><path d=\"M");
+		svg.Should().Contain("<g class=\"divider\"><path d=\"M");
+		svg.Should().Contain("fill-rule=\"evenodd\"");
+	}
 
 	private static RequirementLayout Layout(string source)
 	{

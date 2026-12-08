@@ -97,6 +97,33 @@ internal static class FlowchartStyles
 		return rules;
 	}
 
+	/// <summary>
+	/// The <c>gradientStart</c> and <c>gradientStop</c> <c>insertLookDefs</c> writes the look's gradient with, when the
+	/// theme's <c>useGradient</c> is truthy, or <c>null</c>.
+	/// </summary>
+	public static (string? Start, string? Stop)? LookGradient(MermaidConfig config)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		if (config.ThemeVariables is not { Kind: MermaidValueKind.Mapping } variables
+			|| variables["useGradient"] is not { } useGradient
+			|| !PreambleParser.IsTruthy(useGradient))
+		{
+			return null;
+		}
+
+		string? Paint(string name) => variables[name] is { Kind: MermaidValueKind.String } value && SvgValues.IsAllowedPaint(value.String) ? value.String : null;
+		return (Paint("gradientStart"), Paint("gradientStop"));
+	}
+
+	/// <summary>The theme's <c>strokeWidth</c> as a template literal writes it, or <c>null</c> when it is unset.</summary>
+	public static string? StrokeWidth(MermaidConfig config)
+	{
+		ArgumentNullException.ThrowIfNull(config);
+		return config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables["strokeWidth"] is { Kind: not MermaidValueKind.Null } width
+			? PreambleParser.ToJsString(width)
+			: null;
+	}
+
 	/// <summary>Whether <c>stampColorSlot</c> gives a node a colour slot: the theme is a colour theme with a border palette.</summary>
 	public static bool IsColorTheme(MermaidConfig config)
 	{

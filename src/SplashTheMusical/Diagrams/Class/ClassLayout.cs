@@ -63,9 +63,6 @@ public sealed class ClassLayout : DiagramLayout
 /// </summary>
 internal static class ClassLayoutStep
 {
-	/// <summary><c>insertTitle</c>'s size, from the <c>classDiagramTitleText</c> rule.</summary>
-	private const double TitleFontSize = 18;
-
 	private const double ViewPadding = 8;
 
 	private const string DomIdPrefix = "classId-";
@@ -90,8 +87,9 @@ internal static class ClassLayoutStep
 		{
 			var y = -(state.TitleTopMargin ?? 25);
 			title = new FlowchartTitle(document.Title, bounds.MinX + (bounds.Width / 2), y, "classDiagramTitleText");
-			var metrics = context.TextMeasurer.Measure(document.Title, new Text.FontSpec(measure.Font.Family, TitleFontSize));
-			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - metrics.Ascent, title.X + (metrics.Width / 2), y + metrics.Descent));
+			// The styles' .classTitleText rule does not match the title's class, so it takes the diagram's font size.
+			var metrics = context.TextMeasurer.Measure(document.Title, new Text.FontSpec(measure.Font.Family, measure.Font.Size));
+			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), title.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)));
 		}
 
 		var width = bounds.Width + (ViewPadding * 2);
@@ -110,6 +108,7 @@ internal static class ClassLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.Class,
+			Gradient = FlowchartStyles.LookGradient(config),
 
 			// An HTML label's div and span have the .labelBkg and .edgeLabel .label span background, and an SVG label's rect
 			// the .edgeLabel .label rect fill.
@@ -277,7 +276,7 @@ internal static class ClassLayoutStep
 		return (nodes, edges);
 	}
 
-	private static ClassBoxLine Line(ClassMemberText member) => new(member.Text, member.Classifier == "*");
+	private static ClassBoxLine Line(ClassMemberText member) => new(member.Text, member.Classifier == "*", member.Classifier == "$");
 
 	/// <summary><c>getArrowMarker</c>.</summary>
 	private static string Marker(ClassRelationEnd end) => end switch

@@ -168,6 +168,12 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <summary>The <c>gradientStart</c> and <c>gradientStop</c> of a theme whose <c>useGradient</c> is truthy, or <c>null</c>.</summary>
 	public (string? Start, string? Stop)? Gradient { get; init; }
 
+	/// <summary>
+	/// The theme's <c>strokeWidth</c> as JavaScript writes it into the ER and requirement markers, or <c>null</c> for
+	/// <c>undefined</c>.
+	/// </summary>
+	public string? MarkerStrokeWidth { get; init; }
+
 	/// <summary>The marker sets <c>insertMarkers</c> writes: the diagram's <c>data4Layout.markers</c>.</summary>
 	public Layout.Markers.MarkerDiagram Markers { get; init; } = Layout.Markers.MarkerDiagram.Flowchart;
 
@@ -303,7 +309,8 @@ internal sealed class FlowchartDrawing
 					bounds = bounds.Union(frame.Bounds());
 				}
 			}
-			else
+			// Chromium leaves a rect without area, such as an empty subgraph's, out of its group's box.
+			else if (cluster.Width > 0 && cluster.Height > 0)
 			{
 				bounds = bounds.Union(new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height));
 			}
@@ -328,6 +335,21 @@ internal sealed class FlowchartDrawing
 			{
 				const double R = FlowchartStepBadges.Radius;
 				bounds = bounds.Union(new ShapeBounds(badge.X - R, badge.Y - R, badge.X + R, badge.Y + R));
+			}
+
+			foreach (var terminal in edge.Terminals)
+			{
+				if (!terminal.Label.HasText)
+				{
+					continue;
+				}
+
+				// setTerminalWidth widens an HTML label's foreignObject to 9 per character of its text.
+				var box = terminal.Label;
+				var x = terminal.X - (box.Width / 2);
+				var y = terminal.Y - (box.Height / 2);
+				var width = box.Html ? Math.Max(box.Lines.Sum(line => line.Sum(run => run.Text.Length)) * 9, box.Width) : box.Width;
+				bounds = bounds.Union(new ShapeBounds(x, y, x + width, y + box.Height));
 			}
 		}
 
