@@ -22,7 +22,7 @@ JIT	requirement-small	render	bytes	57880	look handDrawn. Mermaider draws plain s
 JIT	requirement-small	render	time	0.997	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	bytes	55288	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	time	1.119	look handDrawn. Mermaider draws plain shapes.
-JIT	swimlanes-medium	render	bytes	255496	look handDrawn. Mermaider does not render swimlanes.
+JIT	swimlanes-medium	render	bytes	255536	look handDrawn. Mermaider does not render swimlanes.
 JIT	swimlanes-medium	render	time	1.001	look handDrawn. Mermaider does not render swimlanes.
 JIT	venn-large	render	bytes	75664	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	1.000	look handDrawn. Mermaider draws plain shapes.
@@ -32,7 +32,7 @@ AOT	requirement-small	render	bytes	57976	look handDrawn. Mermaider draws plain s
 AOT	requirement-small	render	time	1.000	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	bytes	55504	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	time	1.116	look handDrawn. Mermaider draws plain shapes.
-AOT	swimlanes-medium	render	bytes	257240	look handDrawn. Mermaider does not render swimlanes.
+AOT	swimlanes-medium	render	bytes	257280	look handDrawn. Mermaider does not render swimlanes.
 AOT	swimlanes-medium	render	time	1.000	look handDrawn. Mermaider does not render swimlanes.
 AOT	venn-large	render	bytes	75072	look handDrawn. Mermaider draws plain shapes.
 AOT	venn-large	render	time	1.000	look handDrawn. Mermaider draws plain shapes.
