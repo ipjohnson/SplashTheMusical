@@ -52,6 +52,13 @@ public class TreemapGeneratorTests
 		expected.Except(seen).Should().BeEmpty();
 	}
 
+	/// <summary>Taking out the single quotes of seed <c>a8xMVWmaB8e8</c>'s label joined two <c>%</c>.</summary>
+	[Test]
+	[Arguments("\"مرحبا \n %'%")]
+	[Arguments("a %% b")]
+	public void MakesNoNameWithTwoPercentSigns(string label) =>
+		TreemapGenerator.NameFrom(label).Should().NotContain("%%");
+
 	private static void Node(TreemapNode node, int depth, List<string> parts)
 	{
 		if (node.Value is { } value)
