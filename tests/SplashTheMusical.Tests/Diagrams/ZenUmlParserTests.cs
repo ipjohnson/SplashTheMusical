@@ -209,6 +209,69 @@ public class ZenUmlParserTests
 		}
 	}
 
+	// The sync before prog's decision throws on a first token prog cannot start with, and prog's recovery consumes the
+	// rest, so mermaid.js draws only the starter.
+	[Test]
+	public void ReadsNothingWhenNeitherOfTheFirstTwoTokensCanStartTheDiagramAsMermaidJsDoes()
+	{
+		foreach (var source in new[] { "zenuml(){", "zenuml-->|\n    ==", "zenuml\n  )(\n  A.m()" })
+		{
+			var document = Parse(source);
+
+			document.Declarations.Should().BeEmpty(source);
+			document.Statements.Should().BeEmpty(source);
+		}
+	}
+
+	// The sync deletes the first token when the second can start the diagram.
+	[Test]
+	public void DeletesAFirstTokenTheDiagramCannotStartWithAsMermaidJsDoes()
+	{
+		var participant = Parse("zenuml%A");
+		var message = Parse("zenuml\n  )\n  A.m()");
+
+		((ZenUmlParticipant)participant.Declarations.Single()).Name.Should().Be("A");
+		participant.Statements.Should().BeEmpty();
+		((ZenUmlMessage)message.Statements.Single()).To.Should().Be("A");
+	}
+
+	// prog's prediction fails at the first token no head holds that neither starts nor continues a statement, and
+	// prog's recovery consumes the input, title included.
+	[Test]
+	public void ReadsNothingWhenTheTokenAfterTheHeadCannotContinueAsMermaidJsDoes()
+	{
+		foreach (var source in new[]
+		{
+			"zenuml\n  title T\n  )A.m()",
+			"zenuml\n  A\n  )\n  B.m()",
+			"zenuml\n  @Starter(A)\n  :x",
+			"zenuml\n  group G { A }\n  )",
+			"zenuml\n  [x\n  A.m()",
+		})
+		{
+			var document = Parse(source);
+
+			document.DiagramTitle.Should().BeNull(source);
+			document.Declarations.Should().BeEmpty(source);
+			document.Starter.Should().BeNull(source);
+			document.Statements.Should().BeEmpty(source);
+		}
+	}
+
+	[Test]
+	public void ReadsTheHeadAndTheBlockWhenTheTokenAfterTheHeadStartsOrContinuesAStatement()
+	{
+		var invocation = Parse("zenuml\n  A\n  (){");
+		var participant = Parse("zenuml\n  <<S>> A 30 as \"L\" #ff0000\n  A.m()");
+		var starter = Parse("zenuml\n  @Starter(A)\n  A.m()");
+
+		((ZenUmlMessage)invocation.Statements[0]).Signature.Should().Be("A\n  ()");
+		((ZenUmlParticipant)participant.Declarations.Single()).Label.Should().Be("L");
+		((ZenUmlMessage)participant.Statements.Single()).To.Should().Be("A");
+		starter.Starter!.Name.Should().Be("A");
+		((ZenUmlMessage)starter.Statements.Single()).To.Should().Be("A");
+	}
+
 	// @zenuml/core's Participants.Add throws "Participant name is required", so mermaid.js refuses these.
 	[Test]
 	public void RefusesAnEmptySenderReceiverOrStarterAsMermaidJsDoes()
