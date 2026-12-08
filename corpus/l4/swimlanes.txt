@@ -30,7 +30,7 @@ swimlanes/e2e-swimlanes-pr-check-5-car-fun-sales-wide-tb	fail
 swimlanes/e2e-swimlanes-pr-check-6-legal-constr-sales	fail
 swimlanes/e2e-swimlanes-pr-check-7-car-sales-constr	pass
 swimlanes/e2e-swimlanes-pr-check-8-query-process-2	fail
-swimlanes/e2e-swimlanes-pr-check-9-edge-labels	fail
+swimlanes/e2e-swimlanes-pr-check-9-edge-labels	pass
 swimlanes/e2e-swimlanes-pr-check-classdef-and-class-statements	pass
 swimlanes/e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-color-theme	fail
 swimlanes/e2e-swimlanes-pr-check-coloured-lanes-handdrawn-look-redux-dark-color-theme	fail
@@ -50,7 +50,7 @@ swimlanes/e2e-swimlanes-pr-check-issue-7802-5	fail
 swimlanes/e2e-swimlanes-pr-check-issue-7802-6	fail
 swimlanes/e2e-swimlanes-pr-check-mermaid-work	fail
 swimlanes/e2e-swimlanes-pr-check-pebr-1-duplicate-process-in-substate-no-render	pass
-swimlanes/e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label	fail
+swimlanes/e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label	pass
 swimlanes/e2e-swimlanes-pr-check-pebr-3-process-too-wide-in-lane	pass
 swimlanes/e2e-swimlanes-pr-check-query-process	fail
 swimlanes/e2e-swimlanes-pr-check-sales-process	fail
