@@ -79,7 +79,7 @@ internal static class RoughSvg
 	{
 		check ??= LayoutCheck.None;
 		budget ??= RoughStrokeBudget.None;
-		var path = new StringBuilder();
+		var path = new StringBuilder(drawing.Ops.Count * 64);
 		foreach (var item in drawing.Ops)
 		{
 			check.Tick();
@@ -87,24 +87,38 @@ internal static class RoughSvg
 			switch (item.Kind)
 			{
 				case RoughOpKind.Move:
-					path.Append('M').Append(Number(item.X)).Append(' ').Append(Number(item.Y)).Append(' ');
+					Number(path.Append('M'), item.X).Append(' ');
+					Number(path, item.Y).Append(' ');
 					break;
 				case RoughOpKind.BCurveTo:
-					path.Append('C').Append(Number(item.X1)).Append(' ').Append(Number(item.Y1)).Append(", ")
-						.Append(Number(item.X2)).Append(' ').Append(Number(item.Y2)).Append(", ")
-						.Append(Number(item.X)).Append(' ').Append(Number(item.Y)).Append(' ');
+					Number(path.Append('C'), item.X1).Append(' ');
+					Number(path, item.Y1).Append(", ");
+					Number(path, item.X2).Append(' ');
+					Number(path, item.Y2).Append(", ");
+					Number(path, item.X).Append(' ');
+					Number(path, item.Y).Append(' ');
 					break;
 				case RoughOpKind.LineTo:
-					path.Append('L').Append(Number(item.X)).Append(' ').Append(Number(item.Y)).Append(' ');
+					Number(path.Append('L'), item.X).Append(' ');
+					Number(path, item.Y).Append(' ');
 					break;
 			}
 		}
 
-		return path.ToString().Trim();
+		if (path.Length > 0)
+		{
+			path.Length--;
+		}
+
+		return path.ToString();
 	}
 
 	/// <summary><c>fillSketch</c>'s stroke width: the fill weight, or half the stroke width when it is negative.</summary>
 	private static double FillWeight(RoughOptions o) => o.FillWeight < 0 ? o.StrokeWidth / 2 : o.FillWeight;
 
-	private static string Number(double value) => JsNumber.ToString(value);
+	private static StringBuilder Number(StringBuilder path, double value)
+	{
+		Span<char> text = stackalloc char[JsNumber.MaxLength];
+		return path.Append(text[..JsNumber.Format(value, text)]);
+	}
 }
