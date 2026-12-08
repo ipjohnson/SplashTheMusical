@@ -25,8 +25,6 @@ fuzz-84b5d01ea030dd20	L3
 fuzz-b2a4be051b4d2640	L1
 fuzz-b2a4be051b4d2640	L3
 bug #335
-fuzz-13d5e04098581aef	L1
-fuzz-13d5e04098581aef	L3
 fuzz-3ffcae73fa3c274c	L1
 fuzz-3ffcae73fa3c274c	L2
 fuzz-49e48f73eceec9b4	L1
