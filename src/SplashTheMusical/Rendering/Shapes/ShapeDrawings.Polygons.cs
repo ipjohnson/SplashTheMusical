@@ -273,8 +273,8 @@ internal static partial class ShapeDrawings
 		if (node.IsHandDrawn)
 		{
 			var rect = Rect(x, y, w + 16, h, LabelContainer, rough: true);
-			var l1 = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, X = x + frameWidth, Y = y, Width = x + frameWidth, Height = y + h };
-			var l2 = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, X = x + frameWidth + w, Y = y, Width = x + frameWidth + w, Height = y + h };
+			var l1 = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, RoughOrder = 1, X = x + frameWidth, Y = y, Width = x + frameWidth, Height = y + h };
+			var l2 = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, RoughOrder = 2, X = x + frameWidth + w, Y = y, Width = x + frameWidth + w, Height = y + h };
 			return Finish([rect, l2, l1], label, LabelHelperTranslate(label), ShapeIntersect.Polygon(points));
 		}
 

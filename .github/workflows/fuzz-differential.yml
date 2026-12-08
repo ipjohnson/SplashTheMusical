@@ -1,9 +1,16 @@
 # The differential fuzzing of the parity plan's section 7, which mise run fuzz-diff runs locally. Sources mutated from
 # the corpus and sentences of the pinned tag's grammars go through mermaid.js and STM for a fixed time per diagram type.
-# Each source where acceptance or facts differ is minimized. The finds are kept as the run's fuzz-differential artifact.
+# Each source where acceptance or facts differ is minimized, and a type keeps up to 25 finds, one per signature.
 #
-# A run without finds says so in its summary and opens nothing. A run with finds adds them to the corpus in one pull
-# request from the branch fuzz/<branch of the run>, which tools/fuzz/pull-request.sh makes:
+# - The shards job splits the corpus folders with cases into 5 shards with tools/fuzz/shards.sh, so a new type joins a
+#   shard without an edit here. 5 is the number of macOS jobs GitHub runs at once for the repository.
+# - The differential job runs each shard on its own macOS runner, with the seed of the input or the run id times the
+#   number of shards plus the shard's index, and keeps the shard's finds and report as its fuzz-differential-<shard>
+#   artifact.
+#
+# The corpus job merges the shards' finds and reports with tools/fuzz/merge.sh, also when a shard failed. A run without
+# finds says so in its summary and opens nothing. A run with finds adds them to the corpus in one pull request from the
+# branch fuzz/<branch of the run>, which tools/fuzz/pull-request.sh makes:
 #
 # - The corpus job runs tools/fuzz/add-finds.sh, which adds each find as corpus/<type>/fuzz-<name>.mmd with its oracle
 #   files, lists each new difference in its ledger under `bug #286`, and rewrites corpus/l4. It can only read, and
@@ -29,9 +36,9 @@ on:
       seconds:
         description: Seconds per diagram type.
         required: false
-        default: "600"
+        default: "1500"
       seed:
-        description: The seed. Empty means the run id.
+        description: The base of the shards' seeds. Empty means the run id.
         required: false
         default: ""
 
@@ -49,15 +56,42 @@ env:
   BRANCH: fuzz/${{ github.ref_name }}
 
 jobs:
-  # macOS, because the committed facts were written there and the label boxes depend on the fonts, as in CI's l4 job.
-  # Each diagram type STM parses takes the seconds of the input and the time to minimize its finds.
-  differential:
-    runs-on: macos-latest
-    timeout-minutes: 210
+  shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
-      finds: ${{ steps.finds.outputs.finds }}
+      matrix: ${{ steps.shards.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            corpus
+            tools/fuzz
+
+      - name: Split the diagram types into shards
+        id: shards
+        shell: bash
+        run: |
+          matrix="$(bash tools/fuzz/shards.sh 5)"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          jq -r '.include[] | "shard \(.shard): \(.cases) cases of \(.types)"' <<<"$matrix"
+
+  # macOS, because the committed facts were written there and the label boxes depend on the fonts, as in CI's l4 job.
+  # Each type of a shard takes the seconds of the input, which include the time to minimize its finds, and at most one
+  # minimization more. With 1500 seconds a shard of 7 types fuzzes for about 3 hours.
+  differential:
+    name: differential (${{ matrix.shard }})
+    needs: shards
+    runs-on: macos-latest
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.shards.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,51 +106,38 @@ jobs:
           node-version: "22.23"
 
       - name: Fuzz STM against mermaid.js
-        id: fuzz
         shell: bash
         env:
-          SECONDS_PER_TYPE: ${{ inputs.seconds || '600' }}
-          SEED: ${{ inputs.seed || github.run_id }}
+          SECONDS_PER_TYPE: ${{ inputs.seconds || '1500' }}
+          BASE_SEED: ${{ inputs.seed || github.run_id }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+          STM_FUZZ_TYPES: ${{ matrix.types }}
+          STM_FUZZ_MAX_FINDS: "25"
           STM_FUZZ_DIR: ${{ github.workspace }}/.artifacts/fuzz/differential
         run: |
-          mkdir -p .artifacts
-          bash tools/fuzz/differential.sh "$SECONDS_PER_TYPE" "$SEED" 2>&1 | tee .artifacts/fuzz-differential.log
+          mkdir -p "$STM_FUZZ_DIR"
+          seed=$((BASE_SEED * SHARDS + SHARD))
+          echo "shard $SHARD of $SHARDS with seed $seed: $STM_FUZZ_TYPES"
+          bash tools/fuzz/differential.sh "$SECONDS_PER_TYPE" "$seed" 2>&1 | tee "$STM_FUZZ_DIR/differential.log"
 
       # The artifact holds the finds the corpus job adds, so a failed upload fails the job.
-      - name: Upload the finds and the log
+      - name: Upload the finds, the report and the log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fuzz-differential
-          path: |
-            .artifacts/fuzz/differential
-            .artifacts/fuzz-differential.log
+          name: fuzz-differential-${{ matrix.shard }}
+          path: .artifacts/fuzz/differential
           if-no-files-found: ignore
           retention-days: 90
 
-      - name: Count the finds, and report a run without any
-        id: finds
-        shell: bash
-        run: |
-          folder=.artifacts/fuzz/differential
-          finds=$(find "$folder/finds" -name '*.mmd' 2>/dev/null | wc -l | tr -d ' ')
-          echo "finds=$finds" >> "$GITHUB_OUTPUT"
-          if [ "$finds" -eq 0 ]; then
-            { echo "## Differential fuzz: no finds"; echo; cat "$folder/report.md"; } >> "$GITHUB_STEP_SUMMARY"
-            echo "The run found no source on which STM and mermaid.js differ."
-          else
-            noun=$([ "$finds" -eq 1 ] && echo find || echo finds)
-            echo "## Differential fuzz: $finds $noun" >> "$GITHUB_STEP_SUMMARY"
-            echo "The run found $finds sources on which STM and mermaid.js differ."
-          fi
-
   # macOS for the oracle's fonts, as above. The job runs the oracle and the conformance tests, so it gets no token that
-  # can write.
+  # can write. It runs when a shard failed too, so the finds of the others are kept.
   corpus:
-    needs: differential
-    if: needs.differential.outputs.finds != '' && needs.differential.outputs.finds != '0'
+    needs: [shards, differential]
+    if: ${{ !cancelled() && needs.shards.result == 'success' }}
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     permissions:
       contents: read
       pull-requests: read
@@ -127,24 +148,43 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: fuzz-differential-*
+          path: .artifacts/fuzz-shards
+
+      - name: Merge the shards' finds and reports, and report a run without any
+        id: merge
+        shell: bash
+        run: |
+          finds="$(bash tools/fuzz/merge.sh .artifacts/fuzz-run .artifacts/fuzz-shards/*)"
+          echo "finds=$finds" >> "$GITHUB_OUTPUT"
+          if [ "$finds" -eq 0 ]; then
+            { echo "## Differential fuzz: no finds"; echo; cat .artifacts/fuzz-run/report.md; } >> "$GITHUB_STEP_SUMMARY"
+            echo "The run found no source on which STM and mermaid.js differ."
+          else
+            noun=$([ "$finds" -eq 1 ] && echo find || echo finds)
+            echo "## Differential fuzz: $finds $noun" >> "$GITHUB_STEP_SUMMARY"
+            echo "The run found $finds sources on which STM and mermaid.js differ."
+          fi
+
+      - if: steps.merge.outputs.finds != '0'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - if: steps.merge.outputs.finds != '0'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22.23"
 
       - name: Install the oracle
+        if: steps.merge.outputs.finds != '0'
         run: npm ci --prefix tools/oracle --no-audit --no-fund
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: fuzz-differential
-          path: .artifacts/fuzz-run
 
       - name: Add the finds to the corpus and commit them
         id: prepare
+        if: steps.merge.outputs.finds != '0'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -153,20 +193,21 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ISSUE: "#286"
         run: |
-          bash tools/fuzz/pull-request.sh prepare .artifacts/fuzz-run/fuzz/differential/finds \
-            .artifacts/fuzz-run/fuzz/differential/report.md .artifacts/fuzz-pull-request
+          bash tools/fuzz/pull-request.sh prepare .artifacts/fuzz-run/finds .artifacts/fuzz-run/report.md \
+            .artifacts/fuzz-pull-request
           if [ -f .artifacts/fuzz-pull-request/changes.bundle ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       # The logs of the conformance runs and the oracle tell why a step of add-finds.sh failed.
-      - name: Upload the commit and the logs
+      - name: Upload the commit, the merged report and the logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fuzz-pull-request
           path: |
             .artifacts/fuzz-pull-request
+            .artifacts/fuzz-run/report.md
             .artifacts/fuzz/add-finds/*.log
           if-no-files-found: ignore
           retention-days: 14

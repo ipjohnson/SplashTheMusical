@@ -121,6 +121,12 @@ public sealed class DiagramRenderContext
 	internal bool RecordDagreInputs { get; init; }
 
 	/// <summary>
+	/// The seed of the mulberry32 generator that stands in for <c>Math.random</c>, which roughjs draws from in the
+	/// <c>handDrawn</c> look when <c>handDrawnSeed</c> is 0. Default: 0, so a host's render draws the same each time.
+	/// </summary>
+	internal uint MathRandomSeed { get; init; }
+
+	/// <summary>
 	/// A check for the dagre port that checks <see cref="Checkpoint"/>, and holds the nodes of every dagre graph it
 	/// serves, with the dummy and border nodes the port adds, to <see cref="ResourceLimits.MaxNodesAfterLayout"/>. A
 	/// module's layout takes one for all the dagre graphs of the diagram.

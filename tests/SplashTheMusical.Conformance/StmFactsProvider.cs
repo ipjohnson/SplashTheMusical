@@ -79,7 +79,44 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 	public string Name => "stm";
 
-	public CaseFacts Facts(string source)
+	/// <summary>The seed of the render's <c>Math.random</c> while <see cref="Facts(string, string)"/> runs, 0 outside it.</summary>
+	[ThreadStatic]
+	private static uint t_mathRandomSeed;
+
+	public CaseFacts Facts(string source) => Facts(source, null);
+
+	/// <summary>
+	/// The facts of a case drawn with <c>Math.random</c> as the oracle seeds it for the case: mulberry32 from the first
+	/// four bytes, little-endian, of the SHA-256 of the case's file name without its folder and <c>.mmd</c>.
+	/// </summary>
+	/// <param name="name">The case's name, such as <c>flowchart/basic</c>, or null for the seed of a host's render.</param>
+	public CaseFacts Facts(string source, string? name)
+	{
+		var previous = t_mathRandomSeed;
+		t_mathRandomSeed = name is null ? 0 : OracleSeed(name);
+		try
+		{
+			return FactsOf(source);
+		}
+		finally
+		{
+			t_mathRandomSeed = previous;
+		}
+	}
+
+	/// <summary><c>seedOf</c> of tools/oracle/oracle.mjs.</summary>
+	internal static uint OracleSeed(string name)
+	{
+		var file = name[(name.LastIndexOfAny(['/', '\\']) + 1)..];
+		var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(file));
+		return System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(hash);
+	}
+
+	/// <summary>A context of the oracle's config, with the seed of the case's <c>Math.random</c>.</summary>
+	private static DiagramRenderContext Context(MermaidConfig config) =>
+		new(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { MathRandomSeed = t_mathRandomSeed };
+
+	private CaseFacts FactsOf(string source)
 	{
 		if (!_stm.TryParse(source, out var document, out var diagnostics))
 		{
@@ -91,7 +128,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		string? drawnSvg;
 		try
 		{
-			svg = _stm.RenderSvg(document, OracleRender);
+			svg = _stm.RenderSvg(document, t_mathRandomSeed == 0 ? OracleRender : OracleRender with { MathRandomSeed = t_mathRandomSeed });
 			drawnSvg = svg;
 		}
 		catch (MermaidParseException e) when (e is not MermaidResourceLimitException)
@@ -127,7 +164,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		}
 		else if (document is FlowchartDocument flowchart)
 		{
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = Context(config);
 			var module = new FlowchartModule(flowchart.DiagramType);
 			var layout = _elk is null ? module.Layout(flowchart, context) : module.LayoutFromElk(flowchart, context, _elk);
 			Flowchart(facts, flowchart, config, layout);
@@ -137,7 +174,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		else if (document is StateDocument state)
 		{
 			StateFacts.Add(facts, state, preamble, config);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = Context(config);
 			canvas = StateFacts.Boxes(boxes, state, StateLayoutStep.Run(state, context, _elk));
 		}
 		else if (document is ClassDocument classDocument)

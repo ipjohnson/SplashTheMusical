@@ -134,7 +134,7 @@ internal static class SwimlaneDrawing
 			checkpoint.Check();
 			if (node.IsGroup)
 			{
-				drawing.Clusters.Add(lanes.Contains(node.Id) ? Lane(node, placed[node.Id], direction, measure, painter) : painter.InsertCluster(node));
+				drawing.Clusters.Add(lanes.Contains(node.Id) ? painter.Roughen(Lane(node, placed[node.Id], direction, measure, painter), node) : painter.InsertCluster(node));
 			}
 			else
 			{

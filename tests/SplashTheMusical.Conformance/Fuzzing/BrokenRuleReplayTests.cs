@@ -43,11 +43,11 @@ public class BrokenRuleReplayTests
 		var find = run.Finds.FirstOrDefault(ShowsTheBreak);
 		NotNull(find);
 		Console.WriteLine($"Source {find!.Index} of {run.Sources}, minimized from {SourceTokens.Lines(find.Original).Count} lines in {find.Tests} tests: {Mutator.Escape(find.Minimized)}");
-		find.Disagreement.Signature.Should().Be("L1 edge");
+		find.Disagreement.Signature.Should().Be("L1 edge field 5");
 		find.Minimized.Should().Contain("==", $"{find.Minimized}");
 		SourceTokens.Lines(find.Minimized).Count.Should().BeLessThan(SourceTokens.Lines(find.Original).Count);
 		SourceTokens.Lines(find.Minimized).Count.Should().BeLessThanOrEqualTo(3);
-		(runner.Disagree(find.Minimized)?.Shows("L1 edge")).Should().Be(true);
+		(runner.Disagree(find.Minimized)?.Shows("L1 edge field 5")).Should().Be(true);
 		var unbroken = new DifferentialRunner(oracle.Facts, new StmFactsProvider().Facts).Disagree(find.Minimized);
 		unbroken.Should().BeNull();
 	}

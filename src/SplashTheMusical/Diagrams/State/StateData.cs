@@ -47,6 +47,9 @@ internal sealed class StateData
 	/// <summary><c>getDir</c> of the root document: the last direction statement at the top level, or <c>TB</c>.</summary>
 	public string RootDirection { get; private set; } = "TB";
 
+	/// <summary>How many regions <c>docTranslator</c> named with <c>generateId</c>, each of which draws once from <c>Math.random</c>.</summary>
+	public int GeneratedIds => _generated;
+
 	/// <summary>The error <c>extract</c> throws, which refuses the diagram, or <c>null</c>.</summary>
 	public string? Error { get; private set; }
 

@@ -329,7 +329,7 @@ arg "[seed]" help="The seed. Empty means the current time" default=""
 run = 'bash tools/oracle/roundtrip-explore.sh ${usage_seed}'
 
 [tasks.fuzz-crash]
-description = "Feed mutated corpus sources to STM's parser and renderer under ResourceLimits.Default, and fail on a crash or a missed deadline"
+description = "Feed mutated corpus sources to STM's parser and renderer under ResourceLimits.Default, write one find per signature to .artifacts/fuzz/crash, and fail on a crash or a missed deadline. STM_FUZZ_TYPES limits it to a comma-separated list of corpus folders"
 usage = '''
 arg "[sources]" help="Sources per diagram type" default="100000"
 arg "[seed]" help="The seed. A find is reproducible from its type, the seed and its index" default="1"
