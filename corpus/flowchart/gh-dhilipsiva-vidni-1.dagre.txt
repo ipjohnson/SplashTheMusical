@@ -1,0 +1,34 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81b9eaeab5dcb0ce
+layout	1
+graph	LR	50	20	50	8	8
+node	draft		152	45
+node	watch		171	171
+node	change		152	45
+node	ratify		152	45
+node	record		152	45
+node	final		152	45
+node	approve		152	45
+edge	draft	watch	L_draft_watch_0	1	1	0	0	10	c
+edge	watch	change	L_watch_change_0	1	1	15.578125	21	10	c
+edge	change	draft	L_change_draft_0	1	1	0	0	10	c
+edge	watch	ratify	L_watch_ratify_0	1	1	21.796875	21	10	c
+edge	ratify	record	L_ratify_record_0	1	1	0	0	10	c
+edge	record	final	L_record_final_0	1	1	0	0	10	c
+edge	final	approve	L_final_approve_0	1	1	0	0	10	c
+size	1218.796875	231.75
+place	draft	84	78	152	45
+place	watch	295.5	138.25	171	171
+place	change	528.796875	30.5	152	45
+place	ratify	528.796875	158.75	152	45
+place	record	730.796875	158.75	152	45
+place	final	932.796875	158.75	152	45
+place	approve	1134.796875	158.75	152	45
+route	draft	watch	L_draft_watch_0			121.71784232365145,100.5 185,138.25 210,138.25
+route	watch	change	L_watch_change_0	416.8984375	90.75	381,104.79610978827466 416.8984375,90.75 487.0090767634855,53
+route	change	draft	L_change_draft_0			452.796875,20.142393353347764 416.8984375,15.25 295.5,15.25 185,15.25 120.21513944223108,55.5
+route	watch	ratify	L_watch_ratify_0	416.8984375	158.75	381,152.68799472295515 416.8984375,158.75 452.796875,158.75
+route	ratify	record	L_ratify_record_0			604.796875,158.75 629.796875,158.75 654.796875,158.75
+route	record	final	L_record_final_0			806.796875,158.75 831.796875,158.75 856.796875,158.75
+route	final	approve	L_final_approve_0			1008.796875,158.75 1033.796875,158.75 1058.796875,158.75

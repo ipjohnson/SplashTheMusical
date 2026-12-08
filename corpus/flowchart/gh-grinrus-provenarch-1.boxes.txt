@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6defbc602852c0f6
+box	edge	svc_svc_payments --> path_svc_payments_cmd	88	78	0	36
+box	node	path_svc_payments_cmd	12	118	152	45
+box	node	svc_svc_payments	12	12	152	66
+canvas	4	4	168	167
+font	Liberation Sans	52

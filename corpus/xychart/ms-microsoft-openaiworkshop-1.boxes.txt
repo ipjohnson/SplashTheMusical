@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c4a8b03e0f7d2569
+box	axis	x	63.789	468	636.211	27
+box	axis	y	5	40.854	57.789	426.146
+box	axis-title	y	5	188.317	17.32	132.516
+box	category	Backend	264.951	479	54.484	16
+box	category	DTS	637	479	28	16
+box	category	MCP Server	433.604	479	75.984	16
+box	category	Worker	90.359	479	44.859	16
+box	plot	plot	66.239	50.15	631.311	416.85
+box	series	0	66.239	50.15	631.311	416.85
+box	title	Scaling Profile by Component	250.152	8.356	263.484	22.15
+canvas	0	0	700	500
+font	Liberation Sans	184

@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a9cbfb6299e6a42b
+accept	yes
+drawn	yes
+label	He said "Hi"
+label	Quotes
+label	She said 'ok'
+slice	He said "Hi"	10
+slice	She said 'ok'	5
+title	Quotes
+type	pie

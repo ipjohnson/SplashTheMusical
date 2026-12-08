@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b2c4fb4ef7b2bbed
+accept	yes
+annotation	Builder	«pattern»
+annotation	State	«pattern»
+class	Builder	Builder
+class	State	State
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+type	classDiagram

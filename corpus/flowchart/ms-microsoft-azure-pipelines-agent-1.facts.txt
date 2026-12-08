@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7debbafb61f3e8b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent.Listener	agentcore	none	arrow	solid
+edge	Agent.PluginHost	agentsdk	none	arrow	solid
+edge	Agent.Plugins	agentsdk	none	arrow	solid
+edge	Agent.Worker	agentcore	none	arrow	solid
+edge	agentcore	agentsdk	none	arrow	solid
+edge	agentcore	webapi	none	arrow	solid
+edge	agentsdk	tf	none	arrow	solid
+group	App	App	Agent.Listener,Agent.PluginHost,Agent.Plugins,Agent.Worker
+group	Infrastructure	Infrastructure	tf,webapi
+group	Platform	Platform	agentcore,agentsdk
+node	Agent.Listener	Agent.Listener	rect
+node	Agent.PluginHost	Agent.PluginHost	rect
+node	Agent.Plugins	Agent.Plugins	rect
+node	Agent.Worker	Agent.Worker	rect
+node	agentcore	MS.VS.Services.Agent	rect
+node	agentsdk	Agent.SDK	rect
+node	tf	Microsoft.TeamFoundation.*	rect
+node	webapi	MS.VS.Services.*.WebAPI	rect
+type	flowchart-v2

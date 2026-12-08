@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 06dda56cebaa3bf5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CLAIM	INTAKE	none	arrow	solid
+edge	DECISION	REVIEW	none	arrow	solid
+edge	FIDES	SECURE	none	arrow	solid
+edge	HUMAN	SECURE	none	arrow	solid
+edge	INTAKE	DECISION	none	arrow	solid
+edge	IQ	INTAKE	none	arrow	solid
+edge	MESSAGE	SECURE	none	arrow	solid
+edge	OCR	INTAKE	none	arrow	solid
+edge	POLICIES	POLICYIQ	none	arrow	solid
+edge	POLICYIQ	DECISION	none	arrow	solid
+edge	REVIEW	HUMAN	none	arrow	solid	Yes
+edge	REVIEW	SECURE	none	arrow	solid	No
+edge	SECURE	ACTIONS	none	arrow	solid
+node	ACTIONS	Guarded payout and notification actions	rect
+node	CLAIM	Accident statement	rect
+node	DECISION	Claims Intelligence Agent	rect
+node	FIDES	FIDES policy enforcement	rect
+node	HUMAN	Claims reviewer	rect
+node	INTAKE	Claims Intake Agent	rect
+node	IQ	Foundry IQ statement evidence	rect
+node	MESSAGE	Claimant message	rect
+node	OCR	Mistral Document AI	rect
+node	POLICIES	Policy documents in Blob Storage	rect
+node	POLICYIQ	Foundry IQ policy knowledge base	rect
+node	REVIEW	Human review needed?	diam
+node	SECURE	Claims Security Action Agent	rect
+type	flowchart-v2

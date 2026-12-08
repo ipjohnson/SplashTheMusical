@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 227a285aa1db4f7f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	App	Core	none	arrow	solid
+edge	CLI	Core	none	arrow	solid
+edge	Core	Helper	none	arrow	dotted	confirmed typed plan, Phase 6+
+edge	Core	Persistence	none	arrow	solid
+edge	Core	Rules	none	arrow	solid
+edge	Core	Win	none	arrow	solid
+edge	Helper	OS	none	arrow	dotted	allowlisted action only
+edge	Persistence	DB	none	arrow	solid
+edge	Rules	Packs	none	arrow	solid
+edge	User	App	none	arrow	solid
+edge	User	CLI	none	arrow	solid
+edge	Win	OS	none	arrow	solid
+node	App	WinUI 3 app - standard user	rect
+node	CLI	CLYR CLI - standard user	rect
+node	Core	Core application services	rect
+node	DB	SQLite	cyl
+node	Helper	Short-lived elevated helper	rect
+node	OS	Windows APIs and eligible volumes	rect
+node	Packs	Versioned local rule packs	cyl
+node	Persistence	Persistence adapter	rect
+node	Rules	Rule engine	rect
+node	User	User	rect
+node	Win	Windows adapters	rect
+type	flowchart-v2

@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1ea566b2b91a1eab
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	cmd	mtd1	none	arrow	solid
+edge	conf	mtd1	none	arrow	solid
+edge	def	mtd1	none	arrow	solid
+edge	mtd1	opt	none	arrow	solid
+edge	mtd2	srvopt	none	arrow	solid
+edge	opt	mtd2	none	arrow	solid
+node	cmd	Command Line Args	lean-l
+node	conf	Configuration File	lean-l
+node	def	Defaults File	lean-l
+node	mtd1	ServerSettingsManager.TryParseCommandLineArguments	fr-rect
+node	mtd2	Options.GetServerOptions	fr-rect
+node	opt	Options	lean-l
+node	srvopt	GarnetServerOptions	lean-l
+type	flowchart-v2

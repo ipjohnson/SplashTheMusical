@@ -1,0 +1,54 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e7bf057cbf563303
+accept	yes
+class-plays	animate	dash	25s	linear	0s	infinite	normal
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	add_todo	db	none	arrow	solid
+edge	agent	AzureOpenAI	none	none	dotted
+edge	agent	GitHub	none	none	dotted
+edge	agent	OpenAI	none	none	dotted
+edge	client	server	none	arrow	solid	Server Sent Events
+edge	clientHttp	serverHttp	none	arrow	solid	Streamable HTTP
+edge	complete_todo	db	none	arrow	solid
+edge	delete_todo	db	none	arrow	solid
+edge	host	agent	none	none	dotted
+edge	host	client	none	none	dotted
+edge	host	clientHttp	none	none	dotted
+edge	list_todos	db	none	arrow	solid
+edge	server	tools	none	none	dotted
+edge	serverHttp	tools	none	none	dotted
+edge	tools	add_todo	none	none	dotted
+edge	tools	complete_todo	none	none	dotted
+edge	tools	delete_todo	none	none	dotted
+edge	tools	list_todos	none	none	dotted
+edge	user	hostGroup	none	arrow	solid
+edge-plays	a	dash	25s	linear	0s	infinite	normal
+edge-plays	aa	dash	25s	linear	0s	infinite	normal
+edge-plays	b	dash	25s	linear	0s	infinite	normal
+edge-plays	c	dash	25s	linear	0s	infinite	normal
+edge-plays	d	dash	25s	linear	0s	infinite	normal
+edge-plays	e	dash	25s	linear	0s	infinite	normal
+group	container	ACA Container (*)	add_todo,complete_todo,delete_todo,list_todos,server,serverHttp,tools
+group	hostGroup	MCP Host	agent,client,clientHttp,host
+icon	tools	fa:fa-wrench
+icon	user	fa:fa-users
+node	AzureOpenAI	Azure OpenAI	stadium
+node	GitHub	GitHub Models	stadium
+node	OpenAI	OpenAI	stadium
+node	add_todo	add_todo	rect
+node	agent	Agent	rect
+node	client	MCP SSE Client	rect
+node	clientHttp	MCP HTTP Client	rect
+node	complete_todo	complete_todo	rect
+node	db	DocumentDB Local	cyl
+node	delete_todo	delete_todo	rect
+node	host	VS Code, Copilot, LlamaIndex, Langchain...	rect
+node	list_todos	list_todos	rect
+node	server	MCP SSE Server	stadium
+node	serverHttp	MCP HTTP Server	stadium
+node	tools	Tools	rect
+node	user	User	circle
+type	flowchart-v2

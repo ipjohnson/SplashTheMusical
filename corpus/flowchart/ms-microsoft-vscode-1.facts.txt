@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ef0e9ed9419c4962
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Archive	Projection	none	arrow	solid
+edge	Cloud	CloudStore	none	arrow	solid
+edge	CloudStore	GitHub	none	arrow	solid
+edge	Connection	Projection	none	arrow	solid
+edge	Projection	Authority	none	arrow	solid
+edge	Providers	Cloud	none	arrow	solid
+edge	Providers	Connection	none	arrow	solid
+edge	Service	Providers	none	arrow	solid
+edge	UI	Service	none	arrow	solid
+node	Archive	Read-only historical run archive	rect
+node	Authority	AgentHostAutomationService durable execution authority	rect
+node	Cloud	CloudAutomationStore account and feature boundary	rect
+node	CloudStore	GitHubCloudAutomationStore repository cache and operation coordination	rect
+node	Connection	ReconnectableAgentHostAutomationStore connection and capability boundary	rect
+node	GitHub	GitHub cloud execution authority	rect
+node	Projection	AgentHostAutomationStore AHP dispatch and state projection	rect
+node	Providers	ISessionsProvider.automations one per concrete Agent Host	rect
+node	Service	IAutomationService ProviderAutomationService	rect
+node	UI	Automations UI, blueprints, and tools	rect
+type	flowchart-v2

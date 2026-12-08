@@ -1,0 +1,52 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb6ad3b27bdb2a73
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Active		136	37
+node	Maintenance		136	37
+node	Deprecated		136	37
+node	Sunset		136	37
+node	root_end		14.013293266296387	14
+node	Active----parent		0	0
+node	Active----note-5	Active----parent	150	93
+node	Maintenance----parent		0	0
+node	Maintenance----note-6	Maintenance----parent	150	93
+node	Deprecated----parent		0	0
+node	Deprecated----note-7	Deprecated----parent	150	114
+node	Sunset----parent		0	0
+node	Sunset----note-8	Sunset----parent	150	114
+edge	root_start	Active	edge0	1	1	51.375	21	10	c
+edge	Active	Maintenance	edge1	1	1	112.0625	21	10	c
+edge	Maintenance	Deprecated	edge2	1	1	117.265625	21	10	c
+edge	Deprecated	Sunset	edge3	1	1	93.40625	21	10	c
+edge	Sunset	root_end	edge4	1	1	59.921875	21	10	c
+edge	Active	Active----note-5	Active-Active----note-5	1	1	0	0	10	c
+edge	Maintenance	Maintenance----note-6	Maintenance-Maintenance----note-6	1	1	0	0	10	c
+edge	Deprecated	Deprecated----note-7	Deprecated-Deprecated----note-7	1	1	0	0	10	c
+edge	Sunset	Sunset----note-8	Sunset-Sunset----note-8	1	1	0	0	10	c
+size	902.5066466331482	1036
+place	root_start	389.0033233165741	15	14	14
+place	Active	389.0033233165741	111.5	136	37
+place	Maintenance	495.5033233165741	272.5	136	37
+place	Deprecated	602.0033233165741	486.5	136	37
+place	Sunset	708.5033233165741	711	136	37
+place	root_end	632.5	946	14.013293266296387	14
+place	Active----parent	118	272.5	220	143
+place	Active----note-5	118	272.5	150	93
+place	Maintenance----parent	289.5	486.5	220	143
+place	Maintenance----note-6	289.5	486.5	150	93
+place	Deprecated----parent	461	711	220	164
+place	Deprecated----note-7	461	711	150	114
+place	Sunset----parent	784.5066466331482	946	220	164
+place	Sunset----note-8	784.5066466331482	946	150	114
+route	root_start	Active	edge0	389.0033233165741	57.5	389.0033233165741,22 389.0033233165741,57.5 389.0033233165741,93
+route	Active	Maintenance	edge1	495.5033233165741	165.5	425.4894344276852,130 495.5033233165741,165.5 495.5033233165741,201 495.5033233165741,254
+route	Maintenance	Deprecated	edge2	602.0033233165741	379.5	523.0592673725182,291 602.0033233165741,344 602.0033233165741,379.5 602.0033233165741,415 602.0033233165741,468
+route	Deprecated	Sunset	edge3	708.5033233165741	593.5	629.5592673725182,505 708.5033233165741,558 708.5033233165741,593.5 708.5033233165741,629 708.5033233165741,692.5
+route	Sunset	root_end	edge4	632.5	828.5	691.3562320805178,729.5 632.5,793 632.5,828.5 632.5,864 632.5,939
+route	Active	Active----note-5	Active-Active----note-5			321.0033233165741,125.04964933662652 118,165.5 118,201 118,226
+route	Maintenance	Maintenance----note-6	Maintenance-Maintenance----note-6			442.2017641367612,291 289.5,344 289.5,379.5 289.5,415 289.5,440
+route	Deprecated	Deprecated----note-7	Deprecated-Deprecated----note-7			565.5199459549431,505 461,558 461,593.5 461,629 461,654
+route	Sunset	Sunset----note-8	Sunset-Sunset----note-8			725.6504145526304,729.5 784.5066466331482,793 784.5066466331482,828.5 784.5066466331482,864 784.5066466331482,889

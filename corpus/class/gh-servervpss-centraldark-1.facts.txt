@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b663c78cc0119f4f
+accept	yes
+attribute	Comment	+Date createdAt
+attribute	Comment	+String id
+attribute	Comment	+String text
+attribute	Post	+Date createdAt
+attribute	Post	+String content
+attribute	Post	+String id
+attribute	Post	+String title
+attribute	User	+String email
+attribute	User	+String id
+attribute	User	+String name
+class	Comment	Comment
+class	Post	Post
+class	User	User
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Comment	+delete()
+method	Comment	+edit()
+method	Post	+delete()
+method	Post	+publish()
+method	User	+login()
+method	User	+logout()
+relation	Post	Comment	none	arrow	solid	has	1	*
+relation	User	Comment	none	arrow	solid	writes	1	*
+relation	User	Post	none	arrow	solid	creates	1	*
+type	classDiagram

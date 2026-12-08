@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09f62c2c6db6b129
+box	fragment	alt order.valid	-8.687	138.5	354.188	203
+box	fragment	loop retry	192.313	358.5	153.188	140
+box	message	Client --> OrderService	61.813	105	210.188	19.25
+box	message	OrderService --> Client	41.797	254	230.203	19.25
+box	message	OrderService --> Client #2	41.797	315	230.203	19.25
+box	message	OrderService --> DB	149.297	199	122.703	19.25
+box	message	OrderService --> OrderService	256.297	419	79.297	33.25
+box	participant	Client	30.047	63	82.906	38
+box	participant	DB	133	63	78	38
+box	participant	OrderService	224.875	63	108.25	38
+box	title	Order Service	5	8.25	104.953	17
+canvas	0	0	357	574
+font	Liberation Sans	262

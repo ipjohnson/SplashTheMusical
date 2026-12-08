@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d429d4d260a5319c
+accept	yes
+drawn	yes
+label	Benchmark incidents by difficulty tier (112)
+label	clean
+label	injection
+label	missing_data
+label	noisy
+label	red_herring
+label	subtle
+showdata	yes
+slice	clean	30
+slice	injection	12
+slice	missing_data	20
+slice	noisy	30
+slice	red_herring	16
+slice	subtle	4
+title	Benchmark incidents by difficulty tier (112)
+type	pie

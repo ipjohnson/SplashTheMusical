@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82667213b770d60d
+box	entity	api_keys	197.901	153	95.266	81
+box	entity	categories	344.203	12	104.594	81
+box	entity	comments	221.078	274	104.578	81
+box	entity	plans	12	12	100	81
+box	entity	posts	333.167	153	100	81
+box	entity	posts_tags	405.974	274	107.719	81
+box	entity	subscriptions	18.099	153	121.703	81
+box	entity	tags	473.167	153	100	81
+box	entity	users	161.217	12	100	81
+box	relation	categories --> posts	396.5	93	0	60
+box	relation	plans --> subscriptions	62	93	0	60
+box	relation	posts --> comments	287.464	234	82.37	40
+box	relation	posts --> posts_tags	396.5	234	48.714	40
+box	relation	tags --> posts_tags	474.453	234	48.714	40
+box	relation	users --> api_keys	219.217	93	26.316	60
+box	relation	users --> comments	176.901	93	82.37	181
+box	relation	users --> posts	235.217	93	134.616	60
+box	relation	users --> subscriptions	95.901	93	91.316	60
+canvas	4	4	577.167	359
+font	Liberation Sans	136

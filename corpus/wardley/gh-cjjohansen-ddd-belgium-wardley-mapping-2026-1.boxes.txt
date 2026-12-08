@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e188d9fd9d9aaa05
+box	link	Cup of tea --> Cup	432.123	206.917	202.633	112.726
+box	link	Cup of tea --> Hot water	644.24	208.246	109.92	110.069
+box	link	Cup of tea --> Tea leaves	594.159	209.805	44.322	169.351
+box	link	Customer --> Cup of tea	644.557	126.783	85.606	73.314
+box	link	Hot water --> Kettle	758.4	328.56	0	75.36
+box	link	Tea shop --> Cup of tea	549.837	126.783	85.606	73.314
+box	node	Cup	420.88	304.764	32.342	23.796
+box	node	Cup of tea	634	186.204	60.122	23.796
+box	node	Customer	711.391	112.712	46.658	11.429
+box	node	Hot water	752.4	304.764	56.781	23.796
+box	node	Kettle	752.4	392.124	39.561	23.796
+box	node	Tea leaves	586.64	367.164	61.781	23.796
+box	node	Tea shop	523.711	112.712	43.138	11.869
+canvas	0	0	1280	720
+font	Liberation Sans	216

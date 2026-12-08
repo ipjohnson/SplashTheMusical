@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a0e6aa1aec08597
+box	edge	AIS --> BLOB	230.5	643.15	241.5	56.999
+box	edge	AIS --> OD	199.5	644.149	80.5	56
+box	edge	AIS --> SP	88	643.15	80.5	56.999
+box	edge	AOAI --> CS	980.811	228	208.939	310
+box	edge	CS --> FIQ	740	224	196.811	36
+box	edge	CS --> U	980.811	61	57.617	97
+box	edge	FIQ --> AIS	199.5	397	466.214	137
+box	edge	FIQ --> AOAI	814.286	397	331.464	137
+box	edge	FIQ --> CRM	784.571	397	150.929	137
+box	edge	FIQ --> DV	383.5	397	311.929	137
+box	edge	FIQ --> FAB	751.5	397	3.357	137
+box	edge	FIQ --> SQL	567.5	397	157.643	137
+box	edge	U --> CS	879.194	57	57.617	97
+box	edge-label	AOAI --> CS	1110.75	320	158	21
+box	edge-label	CS --> U	970.429	97	135.016	21
+box	edge-label	FIQ --> AIS	145.5	477	107.406	21
+box	edge-label	FIQ --> AOAI	1002.016	477	167.734	21
+box	edge-label	FIQ --> CRM	903.5	477	63.031	21
+box	edge-label	FIQ --> DV	327	477	112.828	21
+box	edge-label	FIQ --> FAB	693.5	477	115.172	21
+box	edge-label	FIQ --> SQL	523.5	477	87.953	21
+box	edge-label	U --> CS	807.194	97	143.234	21
+box	node	AIS	127.5	538	144	106.149
+box	node	AOAI	1091.75	538	152	66
+box	node	BLOB	396	704.149	152	66
+box	node	CRM	863.5	538	144	85.149
+box	node	CS	882.811	158	152	66
+box	node	DV	311.5	538	144	85.149
+box	node	FAB	679.5	538	144	106.149
+box	node	FIQ	626	264	228	133
+box	node	OD	204	704.149	152	45
+box	node	SP	12	704.149	152	66
+box	node	SQL	495.5	538	144	85.149
+box	node	U	873.198	12	171.227	45
+canvas	4	4	1272.75	774.149
+font	Apple Color Emoji	22
+font	Liberation Sans	708

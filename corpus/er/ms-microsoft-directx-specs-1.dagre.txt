@@ -1,0 +1,34 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec9889e853a4e1ed
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-client-0		107.703125	81
+node	entity-toolchain-1		160	102
+node	entity-sodb-2		160	102
+node	entity-psdb-3		160	123
+node	entity-compiler-4		160	102
+node	entity-sodb_entry-5		310.9375	119.25
+node	entity-psdb_entry-6		124.703125	79.5
+edge	entity-toolchain-1	entity-compiler-4	id_entity-toolchain-1_entity-compiler-4_0	1	1	47.46875	21	10	c
+edge	entity-client-0	entity-sodb-2	id_entity-client-0_entity-sodb-2_1	1	1	45.921875	21	10	c
+edge	entity-client-0	entity-sodb_entry-5	id_entity-client-0_entity-sodb_entry-5_2	1	1	45.921875	21	10	c
+edge	entity-toolchain-1	entity-sodb-2	id_entity-toolchain-1_entity-sodb-2_3	1	1	55.25	21	10	c
+edge	entity-sodb-2	entity-sodb_entry-5	id_entity-sodb-2_entity-sodb_entry-5_4	1	1	52.15625	21	10	c
+edge	entity-toolchain-1	entity-psdb-3	id_entity-toolchain-1_entity-psdb-3_5	1	1	45.921875	21	10	c
+edge	entity-psdb-3	entity-psdb_entry-6	id_entity-psdb-3_entity-psdb_entry-6_6	1	1	52.15625	21	10	c
+size	942.94921875	562.25
+place	entity-client-0	93.46875	59	107.703125	81
+place	entity-toolchain-1	554.94921875	59	160	102
+place	entity-sodb-2	254.94921875	272.5	160	102
+place	entity-psdb-3	854.94921875	272.5	160	123
+place	entity-compiler-4	554.94921875	272.5	160	102
+place	entity-sodb_entry-5	163.46875	494.625	310.9375	119.25
+place	entity-psdb_entry-6	854.94921875	494.625	124.703125	79.5
+route	entity-toolchain-1	entity-compiler-4	id_entity-toolchain-1_entity-compiler-4_0	554.94921875	160.5	554.94921875,110 554.94921875,160.5 554.94921875,221.5
+route	entity-client-0	entity-sodb-2	id_entity-client-0_entity-sodb-2_1	184.94921875	160.5	129.9708089593596,99.5 184.94921875,160.5 223.07421875,221.5
+route	entity-client-0	entity-sodb_entry-5	id_entity-client-0_entity-sodb_entry-5_2	71.98828125	272.5	84.89772552339902,99.5 71.98828125,160.5 71.98828125,272.5 71.98828125,384.5 113.93846215238366,435
+route	entity-toolchain-1	entity-sodb-2	id_entity-toolchain-1_entity-sodb-2_3	369.26953125	160.5	474.94921875,102.73122396600328 369.26953125,160.5 307.0057896205357,221.5
+route	entity-sodb-2	entity-sodb_entry-5	id_entity-sodb-2_entity-sodb_entry-5_4	254.94921875	384.5	254.94921875,323.5 254.94921875,384.5 212.99903784761634,435
+route	entity-toolchain-1	entity-psdb-3	id_entity-toolchain-1_entity-psdb-3_5	854.94921875	160.5	634.94921875,86.06666666666666 854.94921875,160.5 854.94921875,211
+route	entity-psdb-3	entity-psdb_entry-6	id_entity-psdb-3_entity-psdb_entry-6_6	854.94921875	384.5	854.94921875,334 854.94921875,384.5 854.94921875,454.875

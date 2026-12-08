@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cdba08183e945b82
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Closed	[*]end@root	none	arrow	solid
+edge	Dead	[*]end@root	none	arrow	solid	Supervisor recovers (see recovery)
+edge	Idle	Closed	none	arrow	solid	unwatched & idle 60 s · or DRAIN_MS with tasks
+edge	Idle	Dead	none	arrow	solid	process died → exit
+edge	Idle	Turn	none	arrow	solid	send(uuid) → lifecycle started
+edge	Turn	Dead	none	arrow	solid	process died → exit
+edge	Turn	Idle	none	arrow	solid	interrupt() → receipt {still_queued} · turn_cancelled
+edge	Turn	Idle	none	arrow	solid	result → turn_end
+edge	[*]start@root	Idle	none	arrow	solid	open(chat) · ~2 s, or 0 with a warm spare
+node	Closed	Closed	rounded
+node	Dead	Dead	rounded
+node	Idle	Idle	rounded
+node	Turn	Turn	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+note	Turn	one uuid joins everything: the send · the transcript entry · command_lifecycle · user_message_uuid
+type	stateDiagram

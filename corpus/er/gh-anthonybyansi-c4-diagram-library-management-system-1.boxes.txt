@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c5af6c346a342eec
+box	entity	BOOK	122.773	417	100	81
+box	entity	BOOK-CATEGORY	12	194	160	102
+box	entity	BOOK-LOAN	244.144	210.8	123.25	81
+box	entity	CUSTOMER	392.447	12	119.859	81
+box	entity	FINE	407.394	194	100	81
+box	entity	LIBRARY-MEMBER	390.898	417	160	102
+box	entity	LIBRARY-STAFF	397.734	620	146.328	81
+box	relation	BOOK --> BOOK-LOAN	192.773	291.8	102.671	125.2
+box	relation	BOOK-CATEGORY --> BOOK	92	296	60.773	121
+box	relation	BOOK-LOAN --> BOOK	172.773	291.8	102.021	125.2
+box	relation	BOOK-LOAN --> LIBRARY-MEMBER	316.094	291.8	119.804	125.2
+box	relation	CUSTOMER --> BOOK-LOAN	305.769	93	121.643	117.8
+box	relation	CUSTOMER --> FINE	452.377	93	5.018	101
+box	relation	CUSTOMER --> LIBRARY-MEMBER	477.341	93	97.053	324
+box	relation	LIBRARY-MEMBER --> BOOK-LOAN	336.744	291.8	134.154	125.2
+box	relation	LIBRARY-MEMBER --> LIBRARY-STAFF	470.898	519	0	101
+box	relation-label	BOOK --> BOOK-LOAN	221.423	356	73.156	21
+box	relation-label	BOOK-CATEGORY --> BOOK	59	356	65.391	21
+box	relation-label	BOOK-LOAN --> BOOK	146.695	356	52.156	21
+box	relation-label	BOOK-LOAN --> LIBRARY-MEMBER	314.58	356	56.813	21
+box	relation-label	CUSTOMER --> BOOK-LOAN	280.769	133	49.797	21
+box	relation-label	CUSTOMER --> FINE	438.394	133	37.359	21
+box	relation-label	CUSTOMER --> LIBRARY-MEMBER	547.394	234.5	53.687	21
+box	relation-label	LIBRARY-MEMBER --> BOOK-LOAN	443.266	356	55.266	21
+box	relation-label	LIBRARY-MEMBER --> LIBRARY-STAFF	441.898	559	57.594	21
+canvas	4	4	605.082	705
+font	Liberation Sans	282

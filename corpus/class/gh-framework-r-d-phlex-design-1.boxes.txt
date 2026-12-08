@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source acb4db344b9a6ba3
+box	class	SRBeamBranch	232.375	295	129.828	81
+box	class	SRCommonRecoBranch	568.891	295	186.594	81
+box	class	SRDetectorMetaBranch	12	295	180.375	81
+box	class	SRFDBranch	795.484	295	110.359	81
+box	class	SRNDBranch	945.844	295	111.906	81
+box	class	SRTruthBranch	402.203	295	126.688	81
+box	class	StandardRecord	497.406	12	132.922	81
+box	relation	StandardRecord --> SRBeamBranch	297.289	110.25	242.381	184.75
+box	relation	StandardRecord --> SRCommonRecoBranch	571.933	110.25	90.254	184.75
+box	relation	StandardRecord --> SRDetectorMetaBranch	102.187	110.25	421.35	184.75
+box	relation	StandardRecord --> SRFDBranch	588.065	110.25	262.599	184.75
+box	relation	StandardRecord --> SRNDBranch	604.196	110.25	397.6	184.75
+box	relation	StandardRecord --> SRTruthBranch	465.547	110.25	90.254	184.75
+box	relation-label	StandardRecord --> SRBeamBranch	279.289	234	35.031	21
+box	relation-label	StandardRecord --> SRCommonRecoBranch	635.187	234	53.688	21
+box	relation-label	StandardRecord --> SRDetectorMetaBranch	86.188	234	31.125	21
+box	relation-label	StandardRecord --> SRFDBranch	844.664	234	11.688	21
+box	relation-label	StandardRecord --> SRNDBranch	993.797	234	15.578	21
+box	relation-label	StandardRecord --> SRTruthBranch	456.047	234	18.672	21
+canvas	4	4	1061.75	380
+font	Liberation Sans	246

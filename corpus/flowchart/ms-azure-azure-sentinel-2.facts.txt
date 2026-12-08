@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 95dbc8a49f700134
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	Malware alert
+edge	AR	PB	none	arrow	solid
+edge	B	INC	none	arrow	solid
+edge	INC	AR	none	arrow	solid	If alert contains 'Malware was prevented'
+edge	PB	PB2	none	arrow	solid	Send entities, incident URI and id
+edge	PB2	MISP	none	arrow	solid
+node	A	Microsoft 365 Defender	rect
+node	AR	Automation Rule	rect
+node	B	Microsoft Sentinel	rect
+node	INC	Incident	rect
+node	MISP	MISP Server	rect
+node	PB	MISP-Forwarder	rect
+node	PB2	MISP-Orchestrator	rect
+type	flowchart-v2

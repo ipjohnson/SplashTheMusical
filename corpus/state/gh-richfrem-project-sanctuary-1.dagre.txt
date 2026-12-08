@@ -1,0 +1,61 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8de80a6b8ceb19ff
+layout	1
+graph	TB	50	20	75	8	8
+node	Compute_start	Compute	14	14
+node	Local	Compute	136	37
+node	Colab	Compute	136	37
+node	Compute		0	0
+edge	Compute_start	Local	edge3	1	1	81.6875	21	10	c
+edge	Compute_start	Colab	edge4	1	1	200	42	10	c
+size	425	259
+place	Compute_start	204	52.5	14	14
+place	Local	111	195	136	37
+place	Colab	297	195	136	37
+place	Compute	212.5	129.5	409	243
+route	Compute_start	Local	edge3	111	118	197,57.43010752688172 111,118 111,176.5
+route	Compute_start	Colab	edge4	297	118	211,57.43010752688172 297,118 297,176.5
+layout	2
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	ChooseModel		136	37
+node	Dataset		136	37
+node	Compute		409	243
+node	Train		136	37
+node	Export		136	37
+node	Evaluate		136	37
+node	Teardown		136	37
+node	Publish		136	37
+node	root_end		14.013293266296387	14
+edge	root_start	ChooseModel	edge0	1	1	200	42	10	c
+edge	ChooseModel	Dataset	edge1	1	1	153.34375	21	10	c
+edge	Train	Export	edge6	1	1	167.84375	21	10	c
+edge	Export	Evaluate	edge7	1	1	200	42	10	c
+edge	Evaluate	Train	edge8	1	1	72.375	21	10	c
+edge	Evaluate	Teardown	edge9	1	1	63.828125	21	10	c
+edge	Teardown	Publish	edge10	1	1	200	42	10	c
+edge	Publish	root_end	edge11	1	1	0	0	10	c
+edge	Dataset	Compute	edge2	1	1	0	0	10	c
+edge	Compute	Train	edge5	1	1	200	42	10	c
+size	425	1227
+place	root_start	212.5	15	14	14
+place	ChooseModel	212.5	132.5	136	37
+place	Dataset	212.5	240.5	136	37
+place	Compute	212.5	430.5	409	243
+place	Train	212.5	662.5	136	37
+place	Export	142.90625	770.5	136	37
+place	Evaluate	212.5	899.5	136	37
+place	Teardown	212.5	1007.5	136	37
+place	Publish	212.5	1136.5	136	37
+place	root_end	212.5	1212	14.013293266296387	14
+route	root_start	ChooseModel	edge0	212.5	68	212.5,22 212.5,68 212.5,114
+route	ChooseModel	Dataset	edge1	212.5	186.5	212.5,151 212.5,186.5 212.5,222
+route	Train	Export	edge6	142.90625	716.5	188.65769675925927,681 142.90625,716.5 142.90625,752
+route	Export	Evaluate	edge7	142.90625	835	142.90625,789 142.90625,835 192.5390019379845,881
+route	Evaluate	Train	edge8	282.09375	770.5	232.4609980620155,881 282.09375,835 282.09375,770.5 282.09375,716.5 236.34230324074073,681
+route	Evaluate	Teardown	edge9	212.5	953.5	212.5,918 212.5,953.5 212.5,989
+route	Teardown	Publish	edge10	212.5	1072	212.5,1026 212.5,1072 212.5,1118
+route	Publish	root_end	edge11			212.5,1155 212.5,1180 212.5,1205
+route	Dataset	Compute	edge2			212.5,259 212.5,284 212.5,309
+route	Compute	Train	edge5	212.5	598	212.5,552 212.5,598 212.5,644

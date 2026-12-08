@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b2aa0fba739dee2
+accept	yes
+attribute	Admin	+string permisos
+attribute	Usuario	+string email
+attribute	Usuario	+string nombre
+class	Admin	Admin
+class	Usuario	Usuario
+config	class.theme	"default"
+config	look	"neo"
+drawn	yes
+method	Usuario	+login()
+preamble-config	theme	"default"
+relation	Usuario	Admin	triangle	none	solid
+type	classDiagram

@@ -1,0 +1,61 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 310317df650315e8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid	No
+edge	M	V	none	arrow	solid	Yes
+edge	N	O	none	arrow	solid	Yes
+edge	N	Q	none	arrow	solid	No
+edge	O	U	none	arrow	solid	Completed
+edge	O	V	none	arrow	solid	Still In Progress
+edge	P	R	none	arrow	solid	OK to Scale
+edge	P	V	none	arrow	solid	In Cooldown
+edge	Q	P	none	arrow	solid	Yes
+edge	Q	V	none	arrow	solid	No
+edge	R	S	none	arrow	solid
+edge	S	T	none	arrow	solid
+edge	T	U	none	arrow	solid
+edge	U	V	none	arrow	solid
+edge	V	W	none	arrow	solid
+edge	W	X	none	arrow	solid
+edge	X	D	none	arrow	solid
+node	A	Start VolumeScaler Operator	rect
+node	B	Initialize Kubernetes Clients & Event Recorder	rect
+node	C	Load Kubernetes Configuration - inClusterOrKubeconfig	rect
+node	D	Enter reconcileLoop	rect
+node	E	Fetch PVC Usage from Kubelet /stats/summary API via Node Proxy	rect
+node	F	List All VolumeScaler CRs	rect
+node	G	Match PVCs with VolumeScaler CRs	rect
+node	H	For Each Matched PVC	rect
+node	I	Parse VolumeScaler Spec - Threshold, Scale, ScaleType, MaxSize, CooldownPeriod	rect
+node	J	Recalculate Usage % Against PVC Spec Size	rect
+node	K	Cap Display Values - Usage at 100%, Used at Spec Size	rect
+node	L	Patch VolumeScaler Status with Current Usage	rect
+node	M	Has PVC Reached Max Size?	diam
+node	N	Is a Resize In Progress?	diam
+node	O	Resize Completed?	diam
+node	P	In Cooldown Period?	diam
+node	Q	Usage >= Threshold?	diam
+node	R	Compute New Size - Fixed or Percentage	rect
+node	S	Cap New Size at MaxSize if Needed	rect
+node	T	Patch PVC Spec to Request New Size	rect
+node	U	Update VolumeScaler Status - resizeInProgress, scaledAt, lastRequestedSize, reachedMaxSize	rect
+node	V	Emit Events for Each Significant Action or Error	rect
+node	W	Sleep for 60 Seconds	rect
+node	X	Repeat reconcileLoop	rect
+type	flowchart-v2

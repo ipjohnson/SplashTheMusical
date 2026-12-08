@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1ea566b2b91a1eab
+layout	1
+graph	LR	50	20	50	8	8
+node	def		186	36
+node	cmd		207	57
+node	conf		186	36
+node	mtd1		409.203125	33
+node	opt		186	36
+node	mtd2		208.1875	33
+node	srvopt		198.296875	36
+edge	def	mtd1	L_def_mtd1_0	1	1	0	0	10	c
+edge	cmd	mtd1	L_cmd_mtd1_0	1	1	0	0	10	c
+edge	conf	mtd1	L_conf_mtd1_0	1	1	0	0	10	c
+edge	mtd1	opt	L_mtd1_opt_0	1	1	0	0	10	c
+edge	opt	mtd2	L_opt_mtd2_0	1	1	0	0	10	c
+edge	mtd2	srvopt	L_mtd2_srvopt_0	1	1	0	0	10	c
+size	1424.6875	245
+place	def	111.5	26	186	36
+place	cmd	111.5	122.5	207	57
+place	conf	111.5	219	186	36
+place	mtd1	469.6015625	122.5	409.203125	33
+place	opt	817.203125	122.5	186	36
+place	mtd2	1064.296875	122.5	208.1875	33
+place	srvopt	1317.5390625	122.5	198.296875	36
+route	def	mtd1	L_def_mtd1_0			204.5,26 240,26 430.34326424870466,106
+route	cmd	mtd1	L_cmd_mtd1_0			215,122.5 240,122.5 265,122.5
+route	conf	mtd1	L_conf_mtd1_0			204.5,219 240,219 430.34326424870466,139
+route	mtd1	opt	L_mtd1_opt_0			674.203125,122.5 699.203125,122.5 724.203125,122.5
+route	opt	mtd2	L_opt_mtd2_0			910.203125,122.5 935.203125,122.5 960.203125,122.5
+route	mtd2	srvopt	L_mtd2_srvopt_0			1168.390625,122.5 1193.390625,122.5 1218.390625,122.5

@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6d340fb040cda3ca
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	LLM	GPU	arrow	arrow	solid	CUDA/pytorch
+edge	LLM	aicirt	arrow	arrow	solid	POSIX SHM
+edge	User1	LLM	arrow	arrow	solid	HTTP
+edge	User2	LLM	arrow	arrow	solid	HTTP
+edge	UserN	LLM	arrow	arrow	solid	HTTP
+edge	aicirt	Worker1	arrow	arrow	solid	Sockets+SHM
+edge	aicirt	Worker2	arrow	arrow	solid	Sockets+SHM
+edge	aicirt	WorkerM	arrow	arrow	solid	Sockets+SHM
+node	GPU	GPU	rect
+node	LLM	LLM Server (batching)	rect
+node	User1	User1	rect
+node	User2	User2	rect
+node	UserN	UserN	rect
+node	Worker1	Worker1 Running Wasm	rect
+node	Worker2	Worker2 Running Wasm	rect
+node	WorkerM	WorkerM Running Wasm	rect
+node	aicirt	AICI-runtime	rect
+type	flowchart-v2

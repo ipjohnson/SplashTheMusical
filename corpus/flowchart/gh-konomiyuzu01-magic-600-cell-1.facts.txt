@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a500d07d22c5809
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	P	Pos	none	arrow	solid	occupies
+edge	R	P	none	none	solid
+node	P	piece	rect
+node	Pos	position	rect
+node	R	relation: stated connection in one state	rect
+type	flowchart-v2

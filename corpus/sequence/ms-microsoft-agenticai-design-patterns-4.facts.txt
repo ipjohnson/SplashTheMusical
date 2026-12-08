@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e2580ae589618fc
+accept	yes
+actor	API	Internal API	participant
+actor	C	Caller (web tier)	participant
+actor	F	Foundry Agent Service	participant
+actor	M	Model deployment	participant
+actor	T	Platform tool (OpenAPI or MCP)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	T	dashed	filled	Result
+message	C	F	solid	filled	Responses request with conversation and agent reference
+message	F	C	dashed	filled	Response with output items
+message	F	F	solid	filled	Append turn to conversation, emit spans
+message	F	F	solid	filled	Load agent version, instructions, and tools
+message	F	M	solid	filled	Model call with conversation history
+message	F	M	solid	filled	Model call with tool output
+message	F	T	solid	filled	Execute tool with connection credentials injected
+message	M	F	dashed	filled	Final answer
+message	M	F	dashed	filled	Tool call requested
+message	T	API	solid	filled	HTTPS call (managed identity, key, or user OAuth)
+message	T	F	dashed	filled	Tool output
+type	sequence

@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2fca1be4b711cc06
+accept	yes
+drawn	yes
+label	Layout
+label	Parse
+label	Render
+label	root
+node	root	default
+node	root / Layout	default
+node	root / Parse	default
+node	root / Render	default
+type	mindmap

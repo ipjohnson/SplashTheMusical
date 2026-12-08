@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 861d5b810484ab70
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	I	none	arrow	solid
+edge	C	N	none	arrow	solid
+edge	I	Q	none	arrow	solid
+edge	I	R	none	arrow	solid
+edge	I	T	none	arrow	solid
+edge	I	V	none	arrow	solid
+node	C	ComputeCapability	rect
+node	I	planning: CapabilityPlanningInfo	rect
+node	N	sub_graph source-node membership	rect
+node	Q	query same immutable snapshot	rect
+node	R	recipe prepared state + graph effects	rect
+node	T	contracts[] policy + coverage + allocation bounds	rect
+node	V	alternative_view_ids compatibility constraints	rect
+type	flowchart-v2

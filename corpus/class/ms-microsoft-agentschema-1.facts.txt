@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2c663c38082b530
+accept	yes
+attribute	ModelResource	+string id
+attribute	ModelResource	+string kind
+attribute	Resource	+string kind
+attribute	Resource	+string name
+class	ModelResource	ModelResource
+class	Resource	Resource
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	ModelResource
+relation	Resource	ModelResource	triangle	none	solid
+type	classDiagram

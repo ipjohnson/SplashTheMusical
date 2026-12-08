@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b6af352febbd04c8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	L1	L2	none	arrow	solid
+edge	L1	L3	none	arrow	solid
+edge	L2	L3	none	arrow	solid
+edge	L2	L4	none	arrow	solid
+edge	L3	L4	none	arrow	solid
+node	L1	Layer 1 Data Foundations	rect
+node	L2	Layer 2 Archivist App	rect
+node	L3	Layer 3 Campfire / Reading Room	rect
+node	L4	Layer 4 Talk to TR	rect
+type	flowchart-v2

@@ -1,0 +1,53 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e11afcbda13900b6
+box	event	Core Functionality / Accuracy calculation	800	535.033	190	50
+box	event	Core Functionality / Character comparison	800	461.312	190	63.72
+box	event	Core Functionality / Quote generation	800	401.312	190	50
+box	event	Core Functionality / Timer implementation	800	595.033	190	63.72
+box	event	Extended Functionality / Custom quotes	1400	521.312	190	50
+box	event	Extended Functionality / Difficulty levels	1400	401.312	190	50
+box	event	Extended Functionality / Leaderboards	1400	461.312	190	50
+box	event	Extended Functionality / Multiplayer options	1400	581.313	190	50
+box	event	Game Development / Code architecture	1600	475.033	190	50
+box	event	Game Development / Deployment patterns	1600	595.033	190	50
+box	event	Game Development / Performance optimization	1600	401.312	190	63.72
+box	event	Game Development / Testing strategies	1600	535.033	190	50
+box	event	Interactive Elements / Button controls	400	461.312	190	50
+box	event	Interactive Elements / Display areas	400	521.312	190	50
+box	event	Interactive Elements / Input fields	400	401.312	190	50
+box	event	Interactive Elements / Responsive layout	400	581.313	190	50
+box	event	Metrics & Analytics / Error tracking	1000	461.312	190	50
+box	event	Metrics & Analytics / Progress visualization	1000	521.312	190	63.416
+box	event	Metrics & Analytics / Results display	1000	594.728	190	50
+box	event	Metrics & Analytics / WPM calculation	1000	401.312	190	50
+box	event	Project Structure / CSS styling setup	200	461.312	190	50
+box	event	Project Structure / HTML foundation	200	401.312	190	50
+box	event	Project Structure / JavaScript file creation	200	521.312	190	63.416
+box	event	User Experience / Accessibility features	1200	581.313	190	50
+box	event	User Experience / Animations	1200	521.312	190	50
+box	event	User Experience / Sound effects	1200	461.312	190	50
+box	event	User Experience / Visual feedback	1200	401.312	190	50
+box	event	User Interaction / Keyboard events	600	401.312	190	50
+box	event	User Interaction / Mouse events	600	461.312	190	50
+box	event	User Interaction / Real-time feedback	600	521.312	190	50
+box	event	User Interaction / State management	600	581.313	190	50
+box	period	Core Functionality	800	201.313	190	66.12
+box	period	Extended Functionality	1400	201.313	190	66.12
+box	period	Game Development	1600	201.313	190	66.12
+box	period	Interactive Elements	400	201.313	190	66.12
+box	period	Metrics & Analytics	1000	201.313	190	66.12
+box	period	Project Structure	200	201.313	190	66.12
+box	period	User Experience	1200	201.313	190	66.12
+box	period	User Interaction	600	201.313	190	66.12
+box	section	Advanced Features (1 week)	1400	50	190	101.313
+box	section	Event Handling (25 minutes)	600	50	190	101.313
+box	section	Game Logic (30 minutes)	800	50	190	101.313
+box	section	Performance Tracking (35 minutes)	1000	50	190	101.313
+box	section	Polish & Enhancement (45 minutes)	1200	50	190	101.313
+box	section	Professional Skills (1 month)	1600	50	190	101.313
+box	section	Setup (10 minutes)	200	50	190	101.313
+box	section	User Interface (20 minutes)	400	50	190	101.313
+box	title	Game Development Learning Progression	645	-10.459	674.508	38.074
+canvas	100	-61	1990	828.114
+font	Liberation Sans	1792

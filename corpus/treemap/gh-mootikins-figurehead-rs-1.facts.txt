@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81fc6618a4809259
+accept	yes
+drawn	yes
+label	Backend
+label	Design
+label	Engineering
+label	Frontend
+label	Infra
+label	Operations
+label	Product
+label	Research
+label	Sales
+label	Support
+node	Engineering
+node	Engineering / Backend	12
+node	Engineering / Frontend	8
+node	Engineering / Infra	5
+node	Operations
+node	Operations / Sales	7
+node	Operations / Support	6
+node	Product
+node	Product / Design	4
+node	Product / Research	3
+type	treemap

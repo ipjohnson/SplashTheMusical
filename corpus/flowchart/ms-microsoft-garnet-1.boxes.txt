@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1ea566b2b91a1eab
+box	edge	cmd --> mtd1	204.75	116.5	50.25	0
+box	edge	conf --> mtd1	210	119.75	45	83.25
+box	edge	def --> mtd1	210	30	45	83.25
+box	edge	mtd1 --> opt	668.203	116.5	45	0
+box	edge	mtd2 --> srvopt	1142.391	116.5	45	0
+box	edge	opt --> mtd2	885.203	116.5	45	0
+box	node	cmd	12	88	207	57
+box	node	conf	33	185	186	36
+box	node	def	33	12	186	36
+box	node	mtd1	259	100	409.203	33
+box	node	mtd2	934.203	100	208.188	33
+box	node	opt	708.203	98.5	186	36
+box	node	srvopt	1182.391	98.5	198.297	36
+canvas	4	4	1384.688	225
+font	Liberation Sans	296

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9455ad58f385bf18
+box	legend	Animation	441	202	97.609	19
+box	legend	Docs	441	246	60.734	19
+box	legend	Layout	441	180	73.047	19
+box	legend	Theming	441	224	88.141	19
+box	slice	Animation	49.055	225	265.069	185
+box	slice	Docs	98.359	40	126.641	185
+box	slice	Layout	225	40	185	347.117
+box	slice	Theming	40	90.141	185	192.027
+box	title	Where the time goes	109.664	2	230.672	28.188
+canvas	0	0	587.609	450
+font	Liberation Sans	114

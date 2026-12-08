@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8504e81ef41583e9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	aksGateway	flexNode	arrow	arrow	solid	WireGuard over public internet UDP 51820-51899
+edge	aksPods	aksGateway	none	arrow	solid	site gateway route
+edge	flexNode	publicApi	none	arrow	solid	kubelet HTTPS 443
+edge	flexPods	aksGateway	none	arrow	solid	outbound WireGuard to AKS gateway
+group	aksGwPool	AKS public gateway node pool	aksGateway,aksWg
+group	aksRegion	AKS region	aksVnet,publicApi
+group	aksSystem	AKS system node pool	aksNode,aksPods,unboundedAks
+group	aksVnet	AKS VNet	aksGwPool,aksSystem
+group	flexRegion	Flex VM region	flexVnet
+group	flexVnet	Flex VM VNet	flexNode,flexPods
+node	aksGateway	AKS gateway node NodeExternalIP	rect
+node	aksNode	AKS worker node	rect
+node	aksPods	AKS pods cluster pod CIDR	rect
+node	aksWg	WireGuard gateway ports	rect
+node	flexNode	Flex Node VM	rect
+node	flexPods	Flex pods flex pod CIDR	rect
+node	publicApi	Public AKS API server	rect
+node	unboundedAks	unbounded-net-node	rect
+type	flowchart-v2

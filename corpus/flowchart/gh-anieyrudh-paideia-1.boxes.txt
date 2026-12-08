@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb9980f275478cea
+box	edge	BAYES --> BI	356	34.5	56	203.667
+box	edge	BAYES --> CM	356	130	60	112.333
+box	edge	BAYES --> M1	356	246.5	56	0
+box	edge	BAYES --> M2	356	250.667	56	122.833
+box	edge	BAYES --> M3	356	254.833	56	235.167
+box	edge	BP --> BAYES	164	198.75	36	43.583
+box	edge	CP --> BAYES	164	250.667	36	43.583
+box	node	BAYES	204	224	152	45
+box	node	BI	416	12	152	45
+box	node	BP	12	176.25	152	45
+box	node	CM	416	97	152	66
+box	node	CP	12	261.25	152	66
+box	node	M1	416	203	152	87
+box	node	M2	416	330	152	87
+box	node	M3	416	457	152	66
+canvas	4	4	572	527
+font	Liberation Sans	388

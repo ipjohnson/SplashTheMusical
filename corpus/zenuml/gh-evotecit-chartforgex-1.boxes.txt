@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cd0a2467210be813
+box	fragment	alt valid && !cancelled	-8.687	158.5	626.188	289
+box	fragment	critical commitLock	121.813	708.5	268.688	126
+box	fragment	loop retries < 3	121.813	464.5	268.688	126
+box	fragment	opt notify	121.813	851.5	368.688	104
+box	fragment	par	121.813	607.5	368.688	84
+box	fragment	try	121.813	972.5	268.688	304
+box	group	Application	28.5	41.5	230.676	1358
+box	message	Service --> Bus	185.297	648	245.703	19.25
+box	message	Service --> Bus #2	185.297	912	245.703	19.25
+box	message	Service --> Store	185.297	525	138.703	19.25
+box	message	Service --> Store #2	185.297	769	138.703	19.25
+box	message	Service --> Store #3	185.297	1013	138.703	19.25
+box	message	Service --> Store #4	185.297	1112	138.703	19.25
+box	message	Service --> Store #5	185.297	1211	138.703	19.25
+box	message	Service --> User	41.297	421	159.703	19.25
+box	message	Service --> User #2	51.313	1293	149.688	19.25
+box	message	Service --> User #3	61.313	1326	146.688	19.25
+box	message	Service --> receipt:Receipt	185.297	224	297.844	19.25
+box	message	User --> Service	61.313	125	139.688	19.25
+box	message	receipt:Receipt --> Service	175.297	330	362.203	19.25
+box	message	receipt:Receipt --> Service #2	176.297	346	362.203	19.25
+box	message	receipt:Receipt --> Store	298.297	275	239.203	19.25
+box	participant	Bus	392	63	78	38
+box	participant	Service	160.324	63	95.352	38
+box	participant	Store	290.879	63	80.242	38
+box	participant	User	32	63	78	38
+box	participant	receipt:Receipt	484.141	221	120.719	38
+box	title	Checkout occurrences	5	8.25	172.516	17
+canvas	0	0	629	1400
+font	Liberation Sans	858

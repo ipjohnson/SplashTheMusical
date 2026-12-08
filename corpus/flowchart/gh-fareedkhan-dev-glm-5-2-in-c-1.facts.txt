@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f7cabbfed618634
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	QI	NOOP	none	arrow	dotted	context <= 2048
+edge	QI	SC	none	arrow	solid
+edge	SC	W	none	arrow	solid
+edge	TOP	ATT	none	arrow	solid
+edge	W	TOP	none	arrow	solid
+node	ATT	attend over selected keys only	rect
+node	NOOP	no-op = dense	rect
+node	QI	indexer query	rect
+node	SC	ReLU dot per head	rect
+node	TOP	keep top-2048 keys	rect
+node	W	weighted sum	rect
+type	flowchart-v2

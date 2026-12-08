@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6a4d5ae699e29a94
+accept	yes
+actor	App	App	participant
+actor	C	falkordb client	participant
+actor	DB	FalkorDB	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	C	solid	filled	ro_query(...).execute()
+message	C	App	dashed	filled	Ok(rows)
+message	C	C	solid	filled	sleep(backoff), re-borrow a healed connection
+message	C	DB	solid	filled	attempt 1
+message	C	DB	solid	filled	attempt 2
+message	DB	C	dashed	cross	ConnectionDown (transient)
+message	DB	C	dashed	filled	result set
+note	over	App,DB	a write (query()) in the same spot is NEVER retried — it fails fast so it can't be applied twice
+note	over	C	read-only + transient? eligible. backoff: 50ms, 100ms, 200ms ... capped at 1s
+type	sequence

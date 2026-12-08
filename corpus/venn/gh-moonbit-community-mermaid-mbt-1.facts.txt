@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e098e1116c7a8c1d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+config	venn.height	333.3
+config	venn.padding	3.7
+config	venn.width	777
+drawn	yes
+label	Backend
+label	Frontend
+label	Shared
+preamble-config	venn.height	333.3
+preamble-config	venn.padding	3.7
+preamble-config	venn.width	777
+set	A	Frontend	10
+set	B	Backend	10
+type	venn
+union	A,B	Shared	2.5

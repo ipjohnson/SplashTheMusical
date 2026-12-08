@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 692180180078edaa
+accept	yes
+attribute	Author	date	birthDate		Author's date of birth
+attribute	Author	string	country		Country of origin
+attribute	Author	string	name	PK	Primary Name column: Author Name
+attribute	AuthorBook	string	author_id	FK	FK to Author.name
+attribute	AuthorBook	string	book_id	FK	FK to Book.name
+attribute	AuthorBook	string	name	PK	Primary Name column: Link between Author and Book
+attribute	Book	date	publishDate		Date of publication
+attribute	Book	decimal	price		Price in EUR
+attribute	Book	int	pageCount		Number of pages
+attribute	Book	string	name	PK	Primary Name column: Book Title
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Author	Author
+entity	AuthorBook	AuthorBook
+entity	Book	Book
+label	Author
+label	Author's date of birth
+label	AuthorBook
+label	Book
+label	Country of origin
+label	Date of publication
+label	FK to Author.name
+label	FK to Book.name
+label	Number of pages
+label	Price in EUR
+label	Primary Name column: Author Name
+label	Primary Name column: Book Title
+label	Primary Name column: Link between Author and Book
+label	author_id
+label	birthDate
+label	book_id
+label	country
+label	date
+label	date
+label	decimal
+label	int
+label	links to
+label	links to
+label	name
+label	name
+label	name
+label	pageCount
+label	price
+label	publishDate
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+relation	Author	AuthorBook	one	zero-or-more	identifying	links to
+relation	Book	AuthorBook	one	zero-or-more	identifying	links to
+type	er

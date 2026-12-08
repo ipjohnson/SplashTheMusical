@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6de06e8da7b20019
+accept	yes
+actor	FastMCP	FastMCP Client	participant
+actor	MCP	MCP Weather Service	participant
+actor	Main	main.py	participant
+actor	Runtime	agent_runtime.py	participant
+actor	Tool	current_weather.py/weather_forecast.py	participant
+actor	User	User	participant
+block	alt	MCP_SERVER_URL is set
+config	look	"neo"
+config	theme	"redux-color"
+divider	MCP_SERVER_URL not set
+drawn	yes
+message	FastMCP	MCP	solid	filled	MCP request
+message	FastMCP	Tool	dashed	filled	normalized response
+message	MCP	FastMCP	dashed	filled	tool result
+message	Main	Runtime	solid	filled	invoke_agent(prompt)
+message	Main	User	dashed	filled	Response
+message	Runtime	Main	dashed	filled	final answer text
+message	Runtime	Tool	solid	filled	call selected weather tool
+message	Tool	FastMCP	solid	filled	call_tool(name, {location})
+message	Tool	Runtime	dashed	filled	weather result
+message	Tool	Tool	solid	filled	fallback to Open-Meteo HTTP path
+message	Tool	Tool	solid	filled	read MCP_SERVER_URL
+message	User	Main	solid	filled	Ask weather question
+type	sequence

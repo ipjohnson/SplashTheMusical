@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d66be397eff983f9
+accept	yes
+drawn	yes
+label	Admin
+label	Assign scoped, expiring bindings
+label	Authenticate
+label	Commit with audit
+label	Configure
+label	Create group + roles
+label	Dry-run access as user
+label	Govern
+label	Log in with MFA
+label	Panel
+label	Platform admin: onboard a team + grant scoped access
+label	Review policy simulation
+label	Set markings + purposes
+label	Step-up for admin scope
+label	Verify
+section	Authenticate
+section	Configure
+section	Govern
+section	Verify
+task	Authenticate	Log in with MFA	4	Admin
+task	Authenticate	Step-up for admin scope	3	Admin
+task	Configure	Assign scoped, expiring bindings	5	Admin
+task	Configure	Create group + roles	5	Admin
+task	Govern	Review policy simulation	5	Admin,Panel
+task	Govern	Set markings + purposes	4	Admin
+task	Verify	Commit with audit	5	Admin,Panel
+task	Verify	Dry-run access as user	5	Panel
+title	Platform admin: onboard a team + grant scoped access
+type	journey

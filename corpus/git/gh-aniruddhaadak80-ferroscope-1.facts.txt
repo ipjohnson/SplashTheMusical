@@ -1,0 +1,41 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1daf9c514534eb10
+accept	yes
+branch	data/dataset
+branch	docs/adr
+branch	feat/web
+branch	main
+commit	0	main	normal			scaffold
+commit	1	main	normal			core: matcher + tests
+commit	10	docs/adr	normal			6 ADRs
+commit	11	docs/adr	normal			guides + runbooks
+commit	12	main	merge	0.1.0	docs/adr
+commit	13	main	normal			deploy: vercel prod
+commit	2	data/dataset	normal			27 incidents
+commit	3	data/dataset	normal			24 actions
+commit	4	data/dataset	normal			8 playbooks
+commit	5	main	merge	0.1.0-dataset	data/dataset
+commit	6	feat/web	normal			routes: 95
+commit	7	feat/web	normal			graph + cascade
+commit	8	feat/web	normal			profile store
+commit	9	main	merge		feat/web
+drawn	yes
+label	0.1.0
+label	0.1.0-dataset
+label	24 actions
+label	27 incidents
+label	6 ADRs
+label	8 playbooks
+label	core: matcher + tests
+label	data/dataset
+label	deploy: vercel prod
+label	docs/adr
+label	feat/web
+label	graph + cascade
+label	guides + runbooks
+label	main
+label	profile store
+label	routes: 95
+label	scaffold
+type	gitGraph

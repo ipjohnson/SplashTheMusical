@@ -1,0 +1,72 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6d32aea168edbe7b
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Business Approval Process-0		160	102
+node	entity-Business Approval Data-1		160	102
+node	entity-Business Approval Stage-2		160	102
+node	entity-Business Approval Node-3		160	102
+node	entity-Business Approval Condition-4		160	102
+node	entity-Business Approval Version-5		160	102
+node	entity-Business Approval Published Workflow-6		160	123
+node	entity-Business Approval Workflow-7		160	102
+node	entity-Business Approval Runtime Data-8		160	102
+node	entity-Business Approval Runtime Stage Instance-9		160	123
+node	entity-Business Approval Runtime Data Instance-10		160	123
+node	entity-Business Approval Runtime Node Instance-11		160	123
+node	entity-Business Approval Instance-12		160	102
+node	entity-Business Approval Instance Log-13		160	102
+node	entity-Business Approval Instance Override-14		160	102
+node	entity-Business Approval Runtime Stage-15		160	102
+node	entity-Business Approval Runtime Node-16		160	102
+edge	entity-Business Approval Process-0	entity-Business Approval Data-1	id_entity-Business Approval Process-0_entity-Business Approval Data-1_0	1	1	61.5	21	10	c
+edge	entity-Business Approval Process-0	entity-Business Approval Stage-2	id_entity-Business Approval Process-0_entity-Business Approval Stage-2_1	1	1	41.25	21	10	c
+edge	entity-Business Approval Stage-2	entity-Business Approval Node-3	id_entity-Business Approval Stage-2_entity-Business Approval Node-3_2	1	1	38.15625	21	10	c
+edge	entity-Business Approval Stage-2	entity-Business Approval Condition-4	id_entity-Business Approval Stage-2_entity-Business Approval Condition-4_3	1	1	56.046875	21	10	c
+edge	entity-Business Approval Process-0	entity-Business Approval Version-5	id_entity-Business Approval Process-0_entity-Business Approval Version-5_4	1	1	52.140625	21	10	c
+edge	entity-Business Approval Version-5	entity-Business Approval Published Workflow-6	id_entity-Business Approval Version-5_entity-Business Approval Published Workflow-6_5	1	1	59.9375	21	10	c
+edge	entity-Business Approval Version-5	entity-Business Approval Workflow-7	id_entity-Business Approval Version-5_entity-Business Approval Workflow-7_6	1	1	52.15625	21	10	c
+edge	entity-Business Approval Version-5	entity-Business Approval Runtime Data-8	id_entity-Business Approval Version-5_entity-Business Approval Runtime Data-8_7	1	1	27.25	21	10	c
+edge	entity-Business Approval Workflow-7	entity-Business Approval Runtime Stage Instance-9	id_entity-Business Approval Workflow-7_entity-Business Approval Runtime Stage Instance-9_8	1	1	41.25	21	10	c
+edge	entity-Business Approval Workflow-7	entity-Business Approval Runtime Data Instance-10	id_entity-Business Approval Workflow-7_entity-Business Approval Runtime Data Instance-10_9	1	1	27.25	21	10	c
+edge	entity-Business Approval Runtime Stage Instance-9	entity-Business Approval Runtime Node Instance-11	id_entity-Business Approval Runtime Stage Instance-9_entity-Business Approval Runtime Node Instance-11_10	1	1	38.15625	21	10	c
+edge	entity-Business Approval Runtime Node Instance-11	entity-Business Approval Instance-12	id_entity-Business Approval Runtime Node Instance-11_entity-Business Approval Instance-12_11	1	1	60.703125	21	10	c
+edge	entity-Business Approval Instance-12	entity-Business Approval Instance Log-13	id_entity-Business Approval Instance-12_entity-Business Approval Instance Log-13_12	1	1	25.6875	21	10	c
+edge	entity-Business Approval Instance-12	entity-Business Approval Instance Override-14	id_entity-Business Approval Instance-12_entity-Business Approval Instance Override-14_13	1	1	57.59375	21	10	c
+edge	entity-Business Approval Version-5	entity-Business Approval Runtime Stage-15	id_entity-Business Approval Version-5_entity-Business Approval Runtime Stage-15_14	1	1	41.25	21	10	c
+edge	entity-Business Approval Runtime Stage-15	entity-Business Approval Runtime Node-16	id_entity-Business Approval Runtime Stage-15_entity-Business Approval Runtime Node-16_15	1	1	38.15625	21	10	c
+size	1826	1399
+place	entity-Business Approval Process-0	388	59	160	102
+place	entity-Business Approval Data-1	88	262	160	102
+place	entity-Business Approval Stage-2	388	262	160	102
+place	entity-Business Approval Node-3	238	475.5	160	102
+place	entity-Business Approval Condition-4	538	475.5	160	102
+place	entity-Business Approval Version-5	1288	262	160	102
+place	entity-Business Approval Published Workflow-6	838	475.5	160	123
+place	entity-Business Approval Workflow-7	1138	475.5	160	102
+place	entity-Business Approval Runtime Data-8	1438	475.5	160	102
+place	entity-Business Approval Runtime Stage Instance-9	988	699.5	160	123
+place	entity-Business Approval Runtime Data Instance-10	1288	699.5	160	123
+place	entity-Business Approval Runtime Node Instance-11	988	923.5	160	123
+place	entity-Business Approval Instance-12	988	1137	160	102
+place	entity-Business Approval Instance Log-13	838	1340	160	102
+place	entity-Business Approval Instance Override-14	1138	1340	160	102
+place	entity-Business Approval Runtime Stage-15	1738	475.5	160	102
+place	entity-Business Approval Runtime Node-16	1738	699.5	160	102
+route	entity-Business Approval Process-0	entity-Business Approval Data-1	id_entity-Business Approval Process-0_entity-Business Approval Data-1_0	88	160.5	308,86.06666666666666 88,160.5 88,211
+route	entity-Business Approval Process-0	entity-Business Approval Stage-2	id_entity-Business Approval Process-0_entity-Business Approval Stage-2_1	388	160.5	388,110 388,160.5 388,211
+route	entity-Business Approval Stage-2	entity-Business Approval Node-3	id_entity-Business Approval Stage-2_entity-Business Approval Node-3_2	238	363.5	312.6305418719212,313 238,363.5 238,424.5
+route	entity-Business Approval Stage-2	entity-Business Approval Condition-4	id_entity-Business Approval Stage-2_entity-Business Approval Condition-4_3	538	363.5	463.3694581280788,313 538,363.5 538,424.5
+route	entity-Business Approval Process-0	entity-Business Approval Version-5	id_entity-Business Approval Process-0_entity-Business Approval Version-5_4	1288	160.5	468,68.02222222222223 1288,160.5 1288,211
+route	entity-Business Approval Version-5	entity-Business Approval Published Workflow-6	id_entity-Business Approval Version-5_entity-Business Approval Published Workflow-6_5	838	363.5	1208,280.0444444444444 838,363.5 838,414
+route	entity-Business Approval Version-5	entity-Business Approval Workflow-7	id_entity-Business Approval Version-5_entity-Business Approval Workflow-7_6	1138	363.5	1212.6305418719212,313 1138,363.5 1138,424.5
+route	entity-Business Approval Version-5	entity-Business Approval Runtime Data-8	id_entity-Business Approval Version-5_entity-Business Approval Runtime Data-8_7	1438	363.5	1363.3694581280788,313 1438,363.5 1438,424.5
+route	entity-Business Approval Workflow-7	entity-Business Approval Runtime Stage Instance-9	id_entity-Business Approval Workflow-7_entity-Business Approval Runtime Stage Instance-9_8	988	587.5	1069.6964285714287,526.5 988,587.5 988,638
+route	entity-Business Approval Workflow-7	entity-Business Approval Runtime Data Instance-10	id_entity-Business Approval Workflow-7_entity-Business Approval Runtime Data Instance-10_9	1288	587.5	1206.3035714285713,526.5 1288,587.5 1288,638
+route	entity-Business Approval Runtime Stage Instance-9	entity-Business Approval Runtime Node Instance-11	id_entity-Business Approval Runtime Stage Instance-9_entity-Business Approval Runtime Node Instance-11_10	988	811.5	988,761 988,811.5 988,862
+route	entity-Business Approval Runtime Node Instance-11	entity-Business Approval Instance-12	id_entity-Business Approval Runtime Node Instance-11_entity-Business Approval Instance-12_11	988	1035.5	988,985 988,1035.5 988,1086
+route	entity-Business Approval Instance-12	entity-Business Approval Instance Log-13	id_entity-Business Approval Instance-12_entity-Business Approval Instance Log-13_12	838	1238.5	912.6305418719212,1188 838,1238.5 838,1289
+route	entity-Business Approval Instance-12	entity-Business Approval Instance Override-14	id_entity-Business Approval Instance-12_entity-Business Approval Instance Override-14_13	1138	1238.5	1063.3694581280788,1188 1138,1238.5 1138,1289
+route	entity-Business Approval Version-5	entity-Business Approval Runtime Stage-15	id_entity-Business Approval Version-5_entity-Business Approval Runtime Stage-15_14	1738	363.5	1368,280.0444444444444 1738,363.5 1738,424.5
+route	entity-Business Approval Runtime Stage-15	entity-Business Approval Runtime Node-16	id_entity-Business Approval Runtime Stage-15_entity-Business Approval Runtime Node-16_15	1738	587.5	1738,526.5 1738,587.5 1738,648.5

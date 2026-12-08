@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 19bba991fafc8900
+accept	yes
+actor	CustomAllocation	CustomAllocation	participant
+actor	DPS_operational	DPS_operational	participant
+actor	DPS_recovery	DPS_recovery	participant
+actor	Device	Device	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	CustomAllocation	CustomAllocation	dashed	filled	Verify device CA TrustBundle version
+message	CustomAllocation	DPS_recovery	dashed	filled	Custom Payload
+message	DPS_operational	Device	dashed	filled	Invalid CA Certificate
+message	DPS_operational	Device	dashed	filled	Valid CA Certificate
+message	DPS_recovery	CustomAllocation	dashed	filled	Recovery Identity
+message	DPS_recovery	Device	dashed	filled	Registration Information (including Custom Payload)
+message	Device	DPS_operational	dashed	filled	Connect
+message	Device	DPS_operational	dashed	filled	Connect
+message	Device	DPS_operational	dashed	filled	Resume normal operation.
+message	Device	DPS_recovery	dashed	filled	Connect using DPS_Recovery Identity
+message	Device	Device	dashed	filled	RSA_Verify(data=Payload, key=RSASign_Pub), new_version > version and expiryTime > NOW
+message	Device	Device	dashed	filled	Update CA TrustBundle
+message	Device	Device	dashed	filled	Update TrustBundle version
+note	left	CustomAllocation	1. Payload: -CA TrustBundle, new_version=2 -Device registrationID -expiryTime=NOW + 2min 2.RSA_Sign(data=Payload, key=RSASign_Pri)
+note	left	Device	End Recovery
+note	left	Device	Initiate Recovery
+note	right	CustomAllocation	.NET Azure Function provisioned with a RSA certificate stored within the Certificate Store: -RSASign_Pub(N, e) -RSASign_Pri
+note	right	DPS_operational	To reduce the number of recovery attempts for devices that may encounter a WiFi Captive Portal, we recommend retrying prior to initiating recovery.
+note	right	Device	!! Ignore CA validation !!
+note	right	Device	!! Important !!: the credentials, device name, etc. may be recorded by a man-in-the-middle observer.
+note	right	Device	Device firmware additions: -TrustBundle, version=1 -RSASign_Pub(N, e) -DPS_Recovery Identity (IDScope, registrationID, SharedAccessKey)
+type	sequence

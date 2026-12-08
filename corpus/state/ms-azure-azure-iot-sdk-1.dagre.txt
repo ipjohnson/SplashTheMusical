@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35468b0e6d59affb
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Refused		136	37
+node	Accepted		136	37
+node	Completed		136	37
+node	Dropped		136	37
+node	root_end		14.013293266296387	14
+edge	root_start	Refused	edge0	1	1	135.78125	21	10	c
+edge	root_start	Accepted	edge1	1	1	140.0625	21	10	c
+edge	Accepted	Completed	edge2	1	1	159.5	21	10	c
+edge	Accepted	Completed	edge3	1	1	280.046875	42	10	c
+edge	Accepted	Dropped	edge4	1	1	211.703125	42	10	c
+edge	Refused	root_end	edge5	1	1	154.109375	21	10	c
+size	881.359375	267
+place	root_start	293.34375	15	14	14
+place	Refused	85.0546875	111.5	136	37
+place	Accepted	501.6328125	111.5	136	37
+place	Completed	386.34375	240.5	136	37
+place	Dropped	767.5078125	240.5	136	37
+place	root_end	85.0546875	240.5	14.013293266296387	14
+route	root_start	Refused	edge0	85.0546875	57.5	286.34375,16.428303514496832 85.0546875,57.5 85.0546875,93
+route	root_start	Accepted	edge1	501.6328125	57.5	300.34375,16.428303514496832 501.6328125,57.5 501.6328125,93
+route	Accepted	Completed	edge2	261.859375	176	433.6328125,129.79226809162296 261.859375,176 350.6389292635659,222
+route	Accepted	Completed	edge3	501.6328125	176	501.6328125,130 501.6328125,176 419.41115552325584,222
+route	Accepted	Dropped	edge4	767.5078125	176	569.6328125,127.99647390691115 767.5078125,176 767.5078125,222
+route	Refused	root_end	edge5	85.0546875	176	85.0546875,130 85.0546875,176 85.0546875,233.5

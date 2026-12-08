@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 57bda8109b5a147e
+box	edge	available --> expired	148	107.5	139.891	0
+box	edge-label	available --> expired	188	96.5	65.391	21
+box	node	available	12	89	136	37
+box	node	expired	293.391	89	136	37
+box	node	forever	12	12	136	37
+canvas	4	4	433.391	130
+font	Liberation Sans	66

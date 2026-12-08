@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ac9e42b83d4fe07
+box	edge	Client --> HTTP	269.5	166	0	277
+box	edge	Dispatcher --> Application	112	866	0	63
+box	edge	Dispatcher --> Lifetime	155.467	866	224.8	63
+box	edge	HTTP --> HubConnection	291.233	559	22.767	97
+box	edge	HubConnection --> Dispatcher	133.733	747	169.4	70
+box	edge	HubConnection --> Lifetime	368.333	747	55.4	182
+box	edge	HubConnection --> Protocol	335.733	747	0	56
+box	edge	Integration --> HTTP	312.967	387	23.8	56
+box	edge	Integration --> HubConnection	357.467	387	22.767	269
+box	edge	Lifetime --> Local	301	999	79.267	56
+box	edge	Lifetime --> Redis	423.733	999	79.267	56
+box	edge	Redis --> Backplane	503	1108	0	127
+box	edge-label	Client --> HTTP	192.5	202	153.828	21
+box	edge-label	HTTP --> HubConnection	234.733	579	112.875	21
+box	edge-label	Redis --> Backplane	437	1178	131.531	21
+box	group	Server	12	273	591	855
+box	node	Application	36	933	152	66
+box	node	Backplane	427	1239	152	66
+box	node	Client	193.5	12	152	150
+box	node	Dispatcher	57.733	821	152	45
+box	node	HTTP	215.233	447	152	108
+box	node	HubConnection	259.733	660	152	87
+box	node	Integration	282.5	321	152	66
+box	node	Lifetime	326	933	152	66
+box	node	Local	225	1059	152	45
+box	node	Protocol	259.733	807	152	66
+box	node	Redis	427	1059	152	45
+canvas	4	4	607	1309
+font	Liberation Sans	842

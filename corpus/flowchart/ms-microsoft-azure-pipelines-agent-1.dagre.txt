@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7debbafb61f3e8b
+layout	1
+graph	TB	50	20	50	8	8
+node	Infrastructure		0	0
+node	Platform		0	0
+node	App		0	0
+node	Agent.Listener	App	152	45
+node	Agent.Worker	App	152	45
+node	Agent.PluginHost	App	152	45
+node	Agent.Plugins	App	152	45
+node	agentcore	Platform	173.625	45
+node	agentsdk	Platform	152	45
+node	webapi	Infrastructure	197.46875	45
+node	tf	Infrastructure	206.3125	45
+edge	Agent.Listener	agentcore	L_Agent.Listener_agentcore_0	1	1	0	0	10	c
+edge	Agent.Worker	agentcore	L_Agent.Worker_agentcore_0	1	1	0	0	10	c
+edge	Agent.PluginHost	agentsdk	L_Agent.PluginHost_agentsdk_0	1	1	0	0	10	c
+edge	Agent.Plugins	agentsdk	L_Agent.Plugins_agentsdk_0	1	1	0	0	10	c
+edge	agentcore	agentsdk	L_agentcore_agentsdk_0	1	1	0	0	10	c
+edge	agentcore	webapi	L_agentcore_webapi_0	1	1	0	0	10	c
+edge	agentsdk	tf	L_agentsdk_tf_0	1	1	0	0	10	c
+size	844	496
+place	Infrastructure	361.23828125	440.5	599.8359375	95
+place	Platform	390.44140625	248	731.8515625	190
+place	App	422	55.5	828	95
+place	Agent.Listener	321	55.5	152	45
+place	Agent.Worker	119	55.5	152	45
+place	Agent.PluginHost	725	55.5	152	45
+place	Agent.Plugins	523	55.5	152	45
+place	agentcore	206.421875	200.5	173.625	45
+place	agentsdk	523	295.5	152	45
+place	webapi	195.0546875	440.5	197.46875	45
+place	tf	523	440.5	206.3125	45
+route	Agent.Listener	agentcore	L_Agent.Listener_agentcore_0			321,78 321,103 321,128 321,153 260.6957236842105,178
+route	Agent.Worker	agentcore	L_Agent.Worker_agentcore_0			119,78 119,103 119,128 119,153 165.01151315789474,178
+route	Agent.PluginHost	agentsdk	L_Agent.PluginHost_agentsdk_0			725,78 725,103 725,128 725,153 725,200.5 725,248 599,277.6287128712871
+route	Agent.Plugins	agentsdk	L_Agent.Plugins_agentsdk_0			523,78 523,103 523,128 523,153 523,200.5 523,248 523,273
+route	agentcore	agentsdk	L_agentcore_agentsdk_0			272.51192434210526,223 345.9453125,248 447,275.11081939725545
+route	agentcore	webapi	L_agentcore_webapi_0			201.0374177631579,223 195.0546875,248 195.0546875,295.5 195.0546875,343 195.0546875,368 195.0546875,393 195.0546875,418
+route	agentsdk	tf	L_agentsdk_tf_0			523,318 523,343 523,368 523,393 523,418

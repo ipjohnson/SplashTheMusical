@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 66874f213ee01be8
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	q_init		136	37
+node	q_set_auction		136	37
+node	q_check_receiver		136	37
+node	q_final		136	37
+node	q_set_receiver		136	37
+node	root_end		14.013293266296387	14
+node	q_init----parent		0	0
+node	q_init----note-7	q_init----parent	211.296875	156
+edge	root_start	q_init	edge0	1	1	342.359375	42	10	c
+edge	q_init	q_set_auction	edge1	1	1	127.640625	21	10	c
+edge	q_set_auction	q_check_receiver	edge2	1	1	136.5625	21	10	c
+edge	q_set_auction	q_final	edge3	1	1	140.84375	21	10	c
+edge	q_check_receiver	q_set_receiver	edge4	1	1	140.828125	21	10	c
+edge	q_set_receiver	q_final	edge5	1	1	0	0	10	c
+edge	q_final	root_end	edge6	1	1	0	0	10	c
+edge	q_init	q_init----note-7	q_init-q_init----note-7	1	1	0	0	10	c
+size	590.046875	803
+place	root_start	309.390625	15	14	14
+place	q_init	309.390625	132.5	136	37
+place	q_set_auction	431.21484375	325	136	37
+place	q_check_receiver	511.6328125	517.5	136	37
+place	q_final	431.21484375	712.5	136	37
+place	q_set_receiver	511.6328125	625.5	136	37
+place	root_end	431.21484375	788	14.013293266296387	14
+place	q_init----parent	148.6484375	325	281.296875	206
+place	q_init----note-7	148.6484375	325	211.296875	156
+route	root_start	q_init	edge0	309.390625	68	309.390625,22 309.390625,68 309.390625,114
+route	q_init	q_set_auction	edge1	431.21484375	186.5	351.1266999421296,151 431.21484375,186.5 431.21484375,222 431.21484375,306.5
+route	q_set_auction	q_check_receiver	edge2	511.6328125	463.5	445.65884784587377,343.5 511.6328125,428 511.6328125,463.5 511.6328125,499
+route	q_set_auction	q_final	edge3	350.796875	571.5	416.77083965412623,343.5 350.796875,428 350.796875,463.5 350.796875,517.5 350.796875,571.5 350.796875,625.5 350.796875,669 397.01409841954023,694
+route	q_check_receiver	q_set_receiver	edge4	511.6328125	571.5	511.6328125,536 511.6328125,571.5 511.6328125,607
+route	q_set_receiver	q_final	edge5			511.6328125,644 511.6328125,669 465.41558908045977,694
+route	q_final	root_end	edge6			431.21484375,731 431.21484375,756 431.21484375,781
+route	q_init	q_init----note-7	q_init-q_init----note-7			254.32154224537038,151 148.6484375,186.5 148.6484375,222 148.6484375,247

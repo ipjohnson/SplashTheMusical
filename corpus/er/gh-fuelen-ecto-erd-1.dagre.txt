@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82667213b770d60d
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-api_keys-0		95.265625	81
+node	entity-users-1		100	81
+node	entity-plans-2		100	81
+node	entity-subscriptions-3		121.703125	81
+node	entity-categories-4		104.59375	81
+node	entity-comments-5		104.578125	81
+node	entity-posts-6		100	81
+node	entity-tags-7		100	81
+node	entity-posts_tags-8		107.71875	81
+edge	entity-categories-4	entity-posts-6	id_entity-categories-4_entity-posts-6_0	1	1	0	0	10	c
+edge	entity-plans-2	entity-subscriptions-3	id_entity-plans-2_entity-subscriptions-3_1	1	1	0	0	10	c
+edge	entity-posts-6	entity-comments-5	id_entity-posts-6_entity-comments-5_2	1	1	0	0	10	c
+edge	entity-posts-6	entity-posts_tags-8	id_entity-posts-6_entity-posts_tags-8_3	1	1	0	0	10	c
+edge	entity-tags-7	entity-posts_tags-8	id_entity-tags-7_entity-posts_tags-8_4	1	1	0	0	10	c
+edge	entity-users-1	entity-api_keys-0	id_entity-users-1_entity-api_keys-0_5	1	1	0	0	10	c
+edge	entity-users-1	entity-comments-5	id_entity-users-1_entity-comments-5_6	1	1	0	0	10	c
+edge	entity-users-1	entity-posts-6	id_entity-users-1_entity-posts-6_7	1	1	0	0	10	c
+edge	entity-users-1	entity-subscriptions-3	id_entity-users-1_entity-subscriptions-3_8	1	1	0	0	10	c
+size	1002.9140625	419
+place	entity-api_keys-0	55.6328125	209.5	95.265625	81
+place	entity-users-1	494.54296875	48.5	100	81
+place	entity-plans-2	254.54296875	48.5	100	81
+place	entity-subscriptions-3	304.1171875	209.5	121.703125	81
+place	entity-categories-4	942.6171875	48.5	104.59375	81
+place	entity-comments-5	514.54296875	370.5	104.578125	81
+place	entity-posts-6	932.6171875	209.5	100	81
+place	entity-tags-7	692.6171875	209.5	100	81
+place	entity-posts_tags-8	814.96875	370.5	107.71875	81
+route	entity-categories-4	entity-posts-6	id_entity-categories-4_entity-posts-6_0			942.6171875,89 942.6171875,129 937.6482434006211,169
+route	entity-plans-2	entity-subscriptions-3	id_entity-plans-2_entity-subscriptions-3_1			284.5150912267081,89 314.1171875,129 309.14824340062114,169
+route	entity-posts-6	entity-comments-5	id_entity-posts-6_entity-comments-5_2			882.6171875,222.69672131147541 627.6171875,290 566.83203125,333.27427712716343
+route	entity-posts-6	entity-posts_tags-8	id_entity-posts-6_entity-posts_tags-8_3			932.6171875,250 932.6171875,290 868.828125,333.6471545255329
+route	entity-tags-7	entity-posts_tags-8	id_entity-tags-7_entity-posts_tags-8_4			692.6171875,250 692.6171875,290 761.109375,335.06375710363324
+route	entity-users-1	entity-api_keys-0	id_entity-users-1_entity-api_keys-0_5			444.54296875,57.67044170130205 55.6328125,129 55.6328125,169
+route	entity-users-1	entity-comments-5	id_entity-users-1_entity-comments-5_6			499.57402465062114,89 504.54296875,129 504.54296875,209.5 504.54296875,290 509.51191284937886,330
+route	entity-users-1	entity-posts-6	id_entity-users-1_entity-posts-6_7			544.54296875,61.79925914453135 797.19140625,129 882.6171875,179.7789235339929
+route	entity-users-1	entity-subscriptions-3	id_entity-users-1_entity-subscriptions-3_8			444.54296875,61.711103275851016 189.875,129 246.6413043478261,169

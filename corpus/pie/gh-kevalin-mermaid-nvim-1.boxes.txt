@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82c35efe9467249a
+box	legend	Formatting saved my day	441	213	212.859	19
+box	legend	Inline render is amazing	441	191	202.484	19
+box	legend	Love the live preview	441	169	180.794	19
+box	legend	Need more themes	441	235	166.578	19
+box	legend	Other feedback	441	257	138.261	19
+box	slice	Formatting saved my day	40	90.141	185	192.027
+box	slice	Inline render is amazing	49.055	225	233.113	184.999
+box	slice	Love the live preview	225	40	184.998	360.945
+box	slice	Need more themes	98.359	45.812	126.641	179.188
+box	slice	Other feedback	178.992	40	46.008	185
+box	title	mermaid.nvim User Feedback	58.281	2	333.472	28
+canvas	0	0	702.859	450
+font	Liberation Sans	274

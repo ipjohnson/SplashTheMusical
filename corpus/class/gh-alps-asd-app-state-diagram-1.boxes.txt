@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dea79831155ac2b1
+box	class	Post	44.742	269	107	156
+box	class	PostList	18.684	12	159.117	156
+box	relation	PostList --> Post	45	168	38.742	95
+box	relation	PostList --> Post #2	112.742	168	38.742	95
+box	relation-label	PostList --> Post	12	208	65.484	21
+box	relation-label	PostList --> Post #2	97.484	208	107.5	21
+canvas	4	4	208.984	429
+font	Apple Color Emoji	16
+font	Liberation Sans	148

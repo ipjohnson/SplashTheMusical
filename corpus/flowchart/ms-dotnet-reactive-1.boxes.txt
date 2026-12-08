@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c244e79a01891f99
+box	edge	rx --> wpf	214.414	103	77.914	118
+box	edge	wpf --> rx	92.5	99	77.914	118
+box	edge-label	rx --> wpf	192.328	139	200	42
+box	edge-label	wpf --> rx	12	149.5	160.328	21
+box	node	rx	116.414	221	152	45
+box	node	wpf	109.109	12	166.609	87
+canvas	4	4	396.328	270
+font	Liberation Sans	264

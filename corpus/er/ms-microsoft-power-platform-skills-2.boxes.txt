@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4dd078f8d98eccf1
+box	entity	contact	12	51.75	183.969	119.25
+box	entity	cr123_inspection	86.223	272	281.281	238.5
+box	entity	cr123_jobsite	235.969	12	227.547	159
+box	relation	contact --> cr123_inspection	103.984	171	79.332	101
+box	relation	cr123_jobsite --> cr123_inspection	270.41	171	79.332	101
+box	relation-label	contact --> cr123_inspection	92.484	211	22.578	21
+box	relation-label	cr123_jobsite --> cr123_inspection	319.242	211	60.719	21
+canvas	4	4	467.516	514.5
+font	Liberation Sans	496

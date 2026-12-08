@@ -1,0 +1,38 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0fcb5c0b7575b65c
+accept	yes
+drawn	yes
+event	compare lengths	'a valid
+event	parameters drop	'a complete
+event	return reference	'a continues
+event	return to caller	'a ends
+event	x received	lifetime 'a starts
+event	y received	'a continues
+label	'a complete
+label	'a continues
+label	'a continues
+label	'a ends
+label	'a valid
+label	Function Body
+label	Function End
+label	Function Start
+label	Lifetime Annotation Example
+label	compare lengths
+label	lifetime 'a starts
+label	parameters drop
+label	return reference
+label	return to caller
+label	x received
+label	y received
+period	Function Body	compare lengths
+period	Function Body	return reference
+period	Function End	parameters drop
+period	Function End	return to caller
+period	Function Start	x received
+period	Function Start	y received
+section	Function Body
+section	Function End
+section	Function Start
+title	Lifetime Annotation Example
+type	timeline

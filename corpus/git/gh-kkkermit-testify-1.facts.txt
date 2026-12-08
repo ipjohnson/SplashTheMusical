@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e9fafe5556617be
+accept	yes
+branch	develop
+branch	main
+branch	testify/bugfix-01
+branch	testify/feature-01
+commit	0	main	normal			release
+commit	1	testify/feature-01	normal			feat: Added the coinflip command
+commit	2	develop	merge		testify/feature-01
+commit	3	testify/bugfix-01	normal			fix: Stopped losing XP
+commit	4	develop	merge		testify/bugfix-01
+commit	5	main	merge		develop	next release
+drawn	yes
+label	develop
+label	feat: Added the coinflip command
+label	fix: Stopped losing XP
+label	main
+label	next release
+label	release
+label	testify/bugfix-01
+label	testify/feature-01
+type	gitGraph

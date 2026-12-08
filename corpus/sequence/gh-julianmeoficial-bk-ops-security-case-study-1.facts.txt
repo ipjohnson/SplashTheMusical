@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5623366aeec03c2d
+accept	yes
+actor	GH	GitHub_Actions	participant
+actor	MCP	MCP_Worker	participant
+actor	N	Notion	participant
+actor	Zoro	Zoro_Agent	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	GH	MCP	dashed	filled	artifact gitleaks-report
+message	MCP	GH	solid	filled	workflow_dispatch
+message	MCP	N	solid	filled	sync Findings + Scan Runs
+message	Zoro	MCP	solid	filled	get_recent_security_findings
+message	Zoro	MCP	solid	filled	scan_repo_secrets
+note	over	MCP,GH	Whitelist + rate limit
+type	sequence

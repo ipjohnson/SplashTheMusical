@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fda9e1106fda575e
+box	actor	Butler	690	0	150	73
+box	actor	TAP/SIA	251	0	150	73
+box	actor	datalinker	451	0	150	73
+box	actor	storage	890	0	150	73
+box	actor	user	0	0	150	73
+box	actor-bottom	Butler	690	489	150	73
+box	actor-bottom	TAP/SIA	251	489	150	73
+box	actor-bottom	datalinker	451	489	150	73
+box	actor-bottom	storage	890	489	150	73
+box	actor-bottom	user	0	489	150	73
+box	message	Butler --> datalinker	537	337	223	0
+box	message	Butler --> storage	776	293	182	0
+box	message	TAP/SIA --> user	82	161	239	0
+box	message	datalinker --> Butler	531	249	223	0
+box	message	datalinker --> user	82	381	439	0
+box	message	storage --> user	82	469	878	0
+box	message	user --> TAP/SIA	76	117	239	0
+box	message	user --> datalinker	76	205	439	0
+box	message	user --> storage	76	425	878	0
+box	message-text	Butler --> datalinker	564.536	313.685	168.927	17.86
+box	message-text	Butler --> storage	818.98	269.685	96.04	17.86
+box	message-text	TAP/SIA --> user	111.311	137.685	181.378	17.449
+box	message-text	datalinker --> Butler	582.688	225.685	120.623	17.86
+box	message-text	datalinker --> user	219.32	357.685	165.36	17.449
+box	message-text	storage --> user	469.436	445.685	103.129	17.86
+box	message-text	user --> TAP/SIA	147.537	93.685	96.926	17.86
+box	message-text	user --> datalinker	227.691	181.685	136.619	17.449
+box	message-text	user --> storage	396.91	401.685	236.18	17.86
+canvas	-50	-10	1140	613
+font	Liberation Sans	466

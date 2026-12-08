@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 47f5e56780586754
+box	actor	App	218	0	150	73
+box	actor	Catalog	572	0	150	73
+box	actor	Provider	972	0	150	73
+box	actor	Scheduler	772	0	150	73
+box	actor	User	58.11	0	33.781	67.073
+box	actor-bottom	App	218	401	150	73
+box	actor-bottom	Catalog	572	401	150	73
+box	actor-bottom	Provider	972	401	150	73
+box	actor-bottom	Scheduler	772	401	150	73
+box	actor-bottom	User	58.11	407	33.781	67.073
+box	message	App --> Catalog	294	161	346	0
+box	message	App --> Provider	294	293	746	0
+box	message	App --> Scheduler	294	249	546	0
+box	message	App --> User	82	381	210	0
+box	message	Catalog --> App	300	205	346	0
+box	message	Provider --> App	300	337	746	0
+box	message	User --> App	76	117	210	0
+box	message-text	App --> Catalog	361.652	138.185	210.697	17.347
+box	message-text	App --> Provider	512.32	270.185	309.359	17.347
+box	message-text	App --> Scheduler	440.317	226.185	253.367	17.347
+box	message-text	App --> User	114.568	358.185	144.865	17.347
+box	message-text	Catalog --> App	330.924	182.185	284.152	17.347
+box	message-text	Provider --> App	536.246	314.185	273.509	17.347
+box	message-text	User --> App	107.204	94.185	147.592	17.146
+canvas	-50	-10	1222	525
+font	Liberation Sans	572

@@ -1,0 +1,108 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d08cc425ef51d3db
+accept	yes
+drawn	yes
+label	Discord
+label	Lobby runtime
+label	Other
+label	Record and history
+label	Submissions
+label	Views
+label	Visibility and aggregates
+label	__diesel_schema_migrations
+label	discord_delivery
+label	discord_digest
+label	discord_guild_config
+label	discord_guild_feed
+label	discord_link_code
+label	discord_oauth_link_state
+label	discord_rank_batch_state
+label	discord_tournament_message
+label	discord_user_preference
+label	discord_watch
+label	discord_worker_state
+label	donations
+label	global_metrics_snapshot
+label	history_fact_dirty
+label	history_fact_rollout
+label	level_record_count
+label	level_submission_contest
+label	level_submission_notification
+label	level_submission_playlist
+label	level_submission_playlist_entry
+label	level_submission_playlist_notification
+label	level_submission_validation
+label	level_submission_vote
+label	level_submissions
+label	level_version_lineage
+label	managed_lobby
+label	pending Diesel migrations included
+label	points_history_prune_state
+label	record_history_fact
+label	record_history_index
+label	record_run
+label	record_validation
+label	track_tournament_lobby_asset
+label	visible_level
+label	visible_level_item
+label	visible_record
+label	visible_workshop_item
+label	visible_zsl_level
+label	zc_private · 40 tables · 2 views
+label	zsl_practice_playlist
+label	zsl_provisional_level_result
+label	zsl_tournament_level_state
+label	zsl_tournament_state
+node	zc_private · 40 tables · 2 views	circle
+node	zc_private · 40 tables · 2 views / Discord	default
+node	zc_private · 40 tables · 2 views / Discord / discord_delivery	default
+node	zc_private · 40 tables · 2 views / Discord / discord_digest	default
+node	zc_private · 40 tables · 2 views / Discord / discord_guild_config	default
+node	zc_private · 40 tables · 2 views / Discord / discord_guild_feed	default
+node	zc_private · 40 tables · 2 views / Discord / discord_link_code	default
+node	zc_private · 40 tables · 2 views / Discord / discord_oauth_link_state	default
+node	zc_private · 40 tables · 2 views / Discord / discord_rank_batch_state	default
+node	zc_private · 40 tables · 2 views / Discord / discord_tournament_message	default
+node	zc_private · 40 tables · 2 views / Discord / discord_user_preference	default
+node	zc_private · 40 tables · 2 views / Discord / discord_watch	default
+node	zc_private · 40 tables · 2 views / Discord / discord_worker_state	default
+node	zc_private · 40 tables · 2 views / Lobby runtime	default
+node	zc_private · 40 tables · 2 views / Lobby runtime / managed_lobby	default
+node	zc_private · 40 tables · 2 views / Lobby runtime / track_tournament_lobby_asset	default
+node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_practice_playlist	default
+node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_provisional_level_result	default
+node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_tournament_level_state	default
+node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_tournament_state	default
+node	zc_private · 40 tables · 2 views / Other	default
+node	zc_private · 40 tables · 2 views / Other / __diesel_schema_migrations	default
+node	zc_private · 40 tables · 2 views / Other / donations	default
+node	zc_private · 40 tables · 2 views / Other / pending Diesel migrations included	default
+node	zc_private · 40 tables · 2 views / Record and history	default
+node	zc_private · 40 tables · 2 views / Record and history / history_fact_dirty	default
+node	zc_private · 40 tables · 2 views / Record and history / history_fact_rollout	default
+node	zc_private · 40 tables · 2 views / Record and history / level_version_lineage	default
+node	zc_private · 40 tables · 2 views / Record and history / record_history_fact	default
+node	zc_private · 40 tables · 2 views / Record and history / record_history_index	default
+node	zc_private · 40 tables · 2 views / Record and history / record_run	default
+node	zc_private · 40 tables · 2 views / Record and history / record_validation	default
+node	zc_private · 40 tables · 2 views / Submissions	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_contest	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_notification	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist_entry	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist_notification	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_validation	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submission_vote	default
+node	zc_private · 40 tables · 2 views / Submissions / level_submissions	default
+node	zc_private · 40 tables · 2 views / Views	default
+node	zc_private · 40 tables · 2 views / Views / visible_record	default
+node	zc_private · 40 tables · 2 views / Views / visible_zsl_level	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates / global_metrics_snapshot	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates / level_record_count	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates / points_history_prune_state	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_level	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_level_item	default
+node	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_workshop_item	default
+type	mindmap

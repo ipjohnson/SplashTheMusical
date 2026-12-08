@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dba8e497b846cc7d
+box	class	Input1	12	12	142.031	135
+box	class	Input2	194.031	33	105.703	114
+box	class	Result	93.734	187	142.43	135
+box	relation	Result --> Input1	83.016	147	61.529	34
+box	relation	Result --> Input2	185.354	147	61.529	34
+canvas	4	4	303.734	326
+font	Liberation Sans	154

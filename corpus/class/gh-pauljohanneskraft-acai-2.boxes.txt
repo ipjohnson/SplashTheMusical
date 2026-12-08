@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 79a74201ceafacac
+box	class	root_Account	33.621	66	80	81
+box	class	root_AdminUser	24.277	382.5	98.688	81
+box	class	root_LegacyAudit	153.621	19.5	123.977	120
+box	class	root_OrderService	317.598	12	242.695	135
+box	class	root_PaymentGateway	368.969	382.5	139.953	81
+box	class	root_Receipt	600.293	22.5	124.398	114
+box	class	root_User	12	187	123.242	135
+box	relation	root_Account --> root_User	73.621	164.25	0	22.75
+box	relation	root_OrderService --> root_PaymentGateway	438.945	164.25	0	218.25
+box	relation	root_User --> root_AdminUser	73.621	339.25	0	43.25
+box	relation-label	root_OrderService --> root_PaymentGateway	412.445	244	52.156	21
+canvas	4	4	728.691	467.5
+font	Liberation Sans	300

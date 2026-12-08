@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 979cdee8b546a660
+box	edge	DTS --> Orch	192	123.85	529.656	39.15
+box	edge	DTS --> Worker	873.656	106.333	208.828	0.267
+box	edge	Orch --> DTS	188	72	529.656	40.15
+box	edge	Orch --> InProc	188	118	169.484	0
+box	edge	Worker --> DTS	877.656	128.4	208.828	0.267
+box	edge-label	DTS --> Orch	617.453	141.7	34.234	21
+box	edge-label	DTS --> Worker	878.391	85.333	98.828	42
+box	edge-label	Orch --> DTS	587.484	71.3	94.172	21
+box	edge-label	Orch --> InProc	248	107	89.484	21
+box	edge-label	Worker --> DTS	981.219	118.167	34.234	21
+box	group	Sandbox	1062.484	26	229.781	159
+box	group	YourApp	12	12	525.484	163
+box	node	DTS	721.656	74	152	87
+box	node	InProc	361.484	85	152	66
+box	node	Orch	36	95.5	152	45
+box	node	Worker	1086.484	74	152	87
+canvas	4	4	1296.266	189
+font	Liberation Sans	500

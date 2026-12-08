@@ -1,0 +1,12 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d6a945cf6806198e
+layout	1
+graph	TB	50	20	50	8	8
+node	IEquatable		229.375	81
+node	DocumentFileInfo		886.6171875	219
+edge	IEquatable	DocumentFileInfo	id_IEquatable_DocumentFileInfo_1	1	1	71.59375	21	10	c
+size	902.6171875	387
+place	IEquatable	451.30859375	48.5	229.375	81
+place	DocumentFileInfo	451.30859375	269.5	886.6171875	219
+route	IEquatable	DocumentFileInfo	id_IEquatable_DocumentFileInfo_1	451.30859375	124.5	451.30859375,89 451.30859375,124.5 451.30859375,160

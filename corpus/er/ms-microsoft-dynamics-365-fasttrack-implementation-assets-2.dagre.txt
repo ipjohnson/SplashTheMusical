@@ -1,0 +1,34 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee4ca718c23fd08f
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-profiles_Customer-0		153.609375	81
+node	entity-activities_Orders-1		144.265625	81
+node	entity-activities_LoyaltyPoints-2		184.75	81
+node	entity-supporting_Products-3		168.421875	81
+node	entity-supporting_Channels-4		172.328125	81
+node	entity-supporting_Calendar-5		169.984375	81
+node	entity-supporting_LoyaltyPrograms-6		218.21875	81
+edge	entity-profiles_Customer-0	entity-activities_Orders-1	id_entity-profiles_Customer-0_entity-activities_Orders-1_0	1	1	72.359375	21	10	c
+edge	entity-profiles_Customer-0	entity-activities_LoyaltyPoints-2	id_entity-profiles_Customer-0_entity-activities_LoyaltyPoints-2_1	1	1	134.625	21	10	c
+edge	entity-supporting_Products-3	entity-activities_Orders-1	id_entity-supporting_Products-3_entity-activities_Orders-1_2	1	1	38.90625	21	10	c
+edge	entity-supporting_Channels-4	entity-activities_Orders-1	id_entity-supporting_Channels-4_entity-activities_Orders-1_3	1	1	63.828125	21	10	c
+edge	entity-supporting_Channels-4	entity-activities_LoyaltyPoints-2	id_entity-supporting_Channels-4_entity-activities_LoyaltyPoints-2_4	1	1	63.828125	21	10	c
+edge	entity-supporting_Calendar-5	entity-activities_Orders-1	id_entity-supporting_Calendar-5_entity-activities_Orders-1_5	1	1	65.359375	21	10	c
+edge	entity-supporting_LoyaltyPrograms-6	entity-activities_LoyaltyPoints-2	id_entity-supporting_LoyaltyPrograms-6_entity-activities_LoyaltyPoints-2_6	1	1	65.359375	21	10	c
+size	1458.5625	279
+place	entity-profiles_Customer-0	393.2265625	48.5	153.609375	81
+place	entity-activities_Orders-1	544.125	230.5	144.265625	81
+place	entity-activities_LoyaltyPoints-2	1131.51953125	230.5	184.75	81
+place	entity-supporting_Products-3	92.2109375	48.5	168.421875	81
+place	entity-supporting_Channels-4	1006.1796875	48.5	172.328125	81
+place	entity-supporting_Calendar-5	695.0234375	48.5	169.984375	81
+place	entity-supporting_LoyaltyPrograms-6	1341.453125	48.5	218.21875	81
+route	entity-profiles_Customer-0	entity-activities_Orders-1	id_entity-profiles_Customer-0_entity-activities_Orders-1_0	280.53515625	139.5	343.07269488324175,89 280.53515625,139.5 471.9921875,205.59734880481335
+route	entity-profiles_Customer-0	entity-activities_LoyaltyPoints-2	id_entity-profiles_Customer-0_entity-activities_LoyaltyPoints-2_1	484.12890625	139.5	433.68310010302196,89 484.12890625,139.5 1039.14453125,217.515374218618
+route	entity-supporting_Products-3	entity-activities_Orders-1	id_entity-supporting_Products-3_entity-activities_Orders-1_2	92.2109375	139.5	92.2109375,89 92.2109375,139.5 471.9921875,215.97492436684243
+route	entity-supporting_Channels-4	entity-activities_Orders-1	id_entity-supporting_Channels-4_entity-activities_Orders-1_3	892.8984375	139.5	955.7633070054945,89 892.8984375,139.5 616.2578125,211.67951302555832
+route	entity-supporting_Channels-4	entity-activities_LoyaltyPoints-2	id_entity-supporting_Channels-4_entity-activities_LoyaltyPoints-2_4	1131.51953125	139.5	1061.9628047733518,89 1131.51953125,139.5 1131.51953125,190
+route	entity-supporting_Calendar-5	entity-activities_Orders-1	id_entity-supporting_Calendar-5_entity-activities_Orders-1_5	695.0234375	139.5	695.0234375,89 695.0234375,139.5 611.2830958104396,190
+route	entity-supporting_LoyaltyPrograms-6	entity-activities_LoyaltyPoints-2	id_entity-supporting_LoyaltyPrograms-6_entity-activities_LoyaltyPoints-2_6	1341.453125	139.5	1341.453125,89 1341.453125,139.5 1223.89453125,190.45817129672702

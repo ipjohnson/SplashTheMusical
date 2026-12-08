@@ -1,0 +1,64 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 01065cde53d22b24
+box	edge	iRepo --> iRepoConn	-70.267	-370.328	116.538	0
+box	edge	iRepo --> iRepoCtx	-104.821	-568.938	34.554	198.61
+box	edge	iRepo --> iRepoProv	-70.267	-370.328	229.538	8.002
+box	edge	iRepo --> iRepoTxn	-221.063	-597.191	110.796	266.863
+box	edge	objDataRepo --> dbProvider	-70.267	846.03	116.538	0
+box	edge	objDataRepo --> iRepo	-110.267	-330.328	0	1136.358
+box	edge	pgConn --> iRepoConn	-403.878	-330.328	490.149	980.204
+box	edge	pgProv --> iRepoProv	-547.261	-322.327	746.532	825.119
+box	edge	scyllaConn --> iRepoConn	86.271	-330.328	0	949.757
+box	edge	scyllaProv --> iRepoProv	199.271	-322.327	0	863.417
+box	edge	sqlConn --> iRepoConn	86.271	-330.328	607.875	625.045
+box	edge	sqlProv --> iRepoProv	199.271	-322.327	478.308	401.51
+box	group	core	-370.563	-651.438	707.834	388.611
+box	group	datareaders	-325.626	-128.646	641.392	625.542
+box	group	impl	-432.465	763.53	643.236	187.063
+box	group	mapping	269.933	-819.593	780.694	718.891
+box	group	postgres	-975.627	158.711	688.249	630.664
+box	group	scylladb	-30.229	498.59	640.497	305.682
+box	group	sqlserver	323.274	-65.93	490.372	555.376
+box	group	storage	-1017.127	-861.093	2109.254	1853.186
+box	group	util	-829.219	-432.452	537.847	575.805
+box	service	csvReader	158.936	357.396	113.66	103.025
+box	service	csvWriter	-164.632	-86.146	103.581	103.025
+box	service	dbMap	631.306	-653.025	112.788	138.225
+box	service	dbProvider	28.11	806.03	116.322	120.625
+box	service	fileReader	-88.761	130.833	114.533	120.625
+box	service	httpReader	-278.181	89.047	118.111	120.625
+box	service	iDataMapper	878.902	-359.232	115.449	121.147
+box	service	iDataRecord	750.574	-489.768	112.788	120.625
+box	service	iMapReader	691.88	-240.202	110.999	120.625
+box	service	iRepo	-169.759	-410.328	118.983	121.147
+box	service	iRepoConn	26.779	-410.328	118.983	121.147
+box	service	iRepoCtx	-124.313	-608.938	118.983	121.147
+box	service	iRepoProv	139.78	-402.327	118.983	121.147
+box	service	iRepoTxn	-280.555	-597.191	118.983	121.147
+box	service	iSpanReader	566.629	-465.569	117.238	120.625
+box	service	jsonReader	-1.622	286.126	114.577	120.625
+box	service	linqVisitor	-753.21	-221.883	118.983	120.625
+box	service	objDataRepo	-169.322	806.03	118.111	121.147
+box	service	pgConn	-462.933	649.875	118.111	120.625
+box	service	pgParam	-787.453	532.671	118.983	120.625
+box	service	pgProv	-605.858	502.793	117.194	120.625
+box	service	pgReader	-846.766	201.211	117.194	120.625
+box	service	pgTxn	-915.215	379.553	112.177	120.625
+box	service	poolBuf	-466.233	3.853	118.722	120.625
+box	service	poolRoBuf	-594.745	-136.918	112.788	121.147
+box	service	propType	344.603	-662.589	113.66	121.147
+box	service	repoParam	-331.52	811.093	118.111	121.147
+box	service	scalar	-758.754	-389.952	80	103.025
+box	service	scyllaConn	27.216	619.429	118.111	120.625
+box	service	scyllaMapper	448.671	664.772	117.194	103.547
+box	service	scyllaProv	140.674	541.09	117.194	120.625
+box	service	scyllaSerial	442.339	567.81	109.21	103.547
+box	service	sqlConn	635.527	294.716	117.238	120.625
+box	service	sqlParam	440.686	349.946	117.194	120.625
+box	service	sqlProv	619.876	79.183	115.406	120.625
+box	service	sqlReader	386.572	-23.43	115.406	120.625
+box	service	sqlTxn	410.162	160.946	119.289	120.625
+box	service	typeMapper	485.952	-777.093	114.533	121.147
+canvas	-1057.127	-901.093	2189.254	1933.186
+font	Liberation Sans	1746

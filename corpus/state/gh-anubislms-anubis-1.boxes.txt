@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f7464fc02e601127
+box	edge	autosave --> volume	800	378	73.933	54.5
+box	edge	proxy --> theia	379.333	224.667	289.533	110.833
+box	edge	student --> proxy	290	49	0	61.167
+box	edge	theia --> volume	687.933	378	73.933	54.5
+box	group	pod	595.933	293	370	206
+box	group	proxy	12	115.667	556	109
+box	node	autosave	805.933	341	136	37
+box	node	proxy1	222	163.667	136	37
+box	node	proxy2	408	163.667	136	37
+box	node	proxy3	36	163.667	136	37
+box	node	student	222	12	136	37
+box	node	theia	619.933	341	136	37
+box	node	volume	712.933	438	136	37
+box	note	autosave	873.734	137	150	72
+box	note	proxy	125.667	341	150	72
+box	note	theia	632	137	150	72
+box	note	volume	705.933	607	150	114
+canvas	4	4	1051.734	749
+font	Liberation Sans	420

@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9df38cb2fe1bc9ca
+box	class	CollisionReport	12	683.5	286.617	261
+box	class	FixedObject	514.496	1016	104.141	81
+box	class	FreeObject	658.637	1016	353.57	156
+box	class	Physics	566.215	1660	538.414	156
+box	class	SimpleVector	74.992	1212	365.602	408
+box	class	Simulation	38.538	290	340.313	261
+box	class	SpaceObject	338.617	652	487.023	324
+box	class	csvLog	443.345	12	433.242	177
+box	class	logs	427.954	339.5	464.023	162
+box	relation	CollisionReport --> SimpleVector	155.309	961.75	44.884	250.25
+box	relation	FreeObject --> Physics	835.422	1172	0	482
+box	relation	Simulation --> CollisionReport	155.309	551	0	126.5
+box	relation	Simulation --> SpaceObject	262.079	568.25	242.212	83.75
+box	relation	SpaceObject --> FixedObject	566.566	993.25	15.562	22.75
+box	relation	SpaceObject --> FreeObject	698.885	993.25	136.537	22.75
+box	relation	SpaceObject --> SimpleVector	315.393	993.25	149.98	218.75
+box	relation	csvLog --> logs	659.966	189	0	144.5
+box	relation	logs --> SpaceObject	659.966	501.5	0	144.5
+box	relation-label	CollisionReport --> SimpleVector	69.309	1083.5	171.969	21
+box	relation-label	FreeObject --> Physics	787.922	1405.5	94.937	21
+box	relation-label	Simulation --> CollisionReport	132.309	591	45.922	21
+box	relation-label	Simulation --> SpaceObject	375.725	591	144.766	21
+box	relation-label	SpaceObject --> SimpleVector	261.277	1083.5	197.656	21
+box	relation-label	csvLog --> logs	609.966	229	99.594	21
+box	relation-label	logs --> SpaceObject	631.466	591	56.828	21
+canvas	4	4	1108.629	1820
+font	Liberation Sans	3716

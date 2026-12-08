@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ee114bc05568568
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	P0	W1	none	arrow	solid
+edge	W1	W2	none	arrow	solid
+edge	W2	W3	none	arrow	solid
+edge	W3	W4	none	arrow	solid
+group	P0	Phase 0 ✓	P0_LEAK,P0_PROBES,P0_TOPO
+group	W1	Wave 1 ✓	W1A,W1H,W1T
+group	W2	Wave 2 ✓	W2R,W2X
+group	W3	Wave 3 ✓	W3C,W3V
+group	W4	Wave 4 ✓	W4E,W4O,W4S
+node	P0_LEAK	path-leak-inventory	rect
+node	P0_PROBES	15 probes	rect
+node	P0_TOPO	topology.md	rect
+node	W1A	assets-docs report	rect
+node	W1H	harness reports	rect
+node	W1T	tooling report	rect
+node	W2R	register expansion	rect
+node	W2X	crosscutting report	rect
+node	W3C	critique-rebuttal	rect
+node	W3V	register-v2	rect
+node	W4E	executive-summary	rect
+node	W4O	openspec drafts	rect
+node	W4S	scorecard + roadmap	rect
+type	flowchart-v2

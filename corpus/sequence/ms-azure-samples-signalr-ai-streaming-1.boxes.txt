@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed77d1ff4873043b
+box	actor	Client	0	0	150	73
+box	actor	OpenAI	483	0	150	73
+box	actor	Server	203	0	150	73
+box	actor-bottom	Client	0	401	150	73
+box	actor-bottom	OpenAI	483	401	150	73
+box	actor-bottom	Server	203	401	150	73
+box	message	Client --> Server	76	117	191	0
+box	message	OpenAI --> Server	289	205	264	0
+box	message	OpenAI --> Server #2	289	249	264	0
+box	message	OpenAI --> Server #3	289	337	264	0
+box	message	Server --> Client	82	293	191	0
+box	message	Server --> Client #2	82	381	191	0
+box	message	Server --> OpenAI	283	161	264	0
+box	message-text	Client --> Server	105.625	94.219	132.75	17.32
+box	message-text	OpenAI --> Server	316.047	182.219	209.906	17.32
+box	message-text	OpenAI --> Server #2	316.047	226.219	209.906	17.32
+box	message-text	OpenAI --> Server #3	316.047	314.219	209.906	17.32
+box	message-text	Server --> Client	113.523	270.219	128.953	17.016
+box	message-text	Server --> Client #2	113.523	358.219	128.953	17.016
+box	message-text	Server --> OpenAI	378.539	138.219	72.922	17.016
+canvas	-50	-10	733	525
+font	Liberation Sans	376

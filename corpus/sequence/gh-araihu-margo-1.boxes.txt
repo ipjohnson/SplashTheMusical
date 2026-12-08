@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9f6334d87c29d7e8
+box	actor	Client	0	0	150	73
+box	actor	Compiler	200	0	150	73
+box	actor	Runtime	400	0	150	73
+box	actor-bottom	Client	0	443	150	73
+box	actor-bottom	Compiler	200	443	150	73
+box	actor-bottom	Runtime	400	443	150	73
+box	block	critical Validate output	64	245	222	178
+box	message	Client --> Compiler	76	137	192	0
+box	message	Compiler --> Client	82	324	192	0
+box	message	Compiler --> Client #2	82	413	192	0
+box	message	Compiler --> Runtime	280	181	188	0
+box	message	Runtime --> Compiler	286	225	188	0
+box	message-text	Client --> Compiler	142.656	114.219	58.688	17.32
+box	message-text	Compiler --> Client	153.102	301.219	49.797	17.016
+box	message-text	Compiler --> Client #2	140.648	390.219	74.703	17.32
+box	message-text	Compiler --> Runtime	324.195	158.219	99.609	17.016
+box	message-text	Runtime --> Compiler	351.984	202.219	56.031	17.32
+canvas	-50	-10	650	567
+font	Liberation Sans	256

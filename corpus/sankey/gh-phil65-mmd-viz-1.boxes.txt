@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 028dcf102f36a9fa
+box	flow	Coder --> Tests	403.333	300	186.667	54
+box	flow	Planner --> Coder	206.667	330	186.667	0
+box	flow	Planner --> Research	206.667	210	383.333	27
+box	flow	Prompt --> Direct answer	10	80	580	0
+box	flow	Prompt --> Planner	10	280	186.667	0
+box	node	Coder	393.333	260	10	140
+box	node	Direct answer	590	0	10	160
+box	node	Planner	196.667	160	10	240
+box	node	Prompt	0	0	10	400
+box	node	Research	590	187	10	100
+box	node	Tests	590	314	10	80
+canvas	0	0	600	400
+font	Liberation Sans	126

@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ade57017bb0af73f
+box	event	2025 / v0.1	200	250	190	50
+box	event	2026 / Unicode width support	400	310	190	63.72
+box	event	2026 / v0.2	400	250	190	50
+box	period	2025	200	50	190	66.12
+box	period	2026	400	50	190	66.12
+box	title	Releases	45	-10.824	146.609	37.673
+canvas	-5	-61	895	546.656
+font	Liberation Sans	88

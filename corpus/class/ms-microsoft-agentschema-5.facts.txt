@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5af89e5770d26bd1
+accept	yes
+attribute	McpServerApprovalMode	+string kind
+attribute	McpServerToolAlwaysRequireApprovalMode	+string kind
+class	McpServerApprovalMode	McpServerApprovalMode
+class	McpServerToolAlwaysRequireApprovalMode	McpServerToolAlwaysRequireApprovalMode
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	McpServerToolAlwaysRequireApprovalMode
+relation	McpServerApprovalMode	McpServerToolAlwaysRequireApprovalMode	triangle	none	solid
+type	classDiagram

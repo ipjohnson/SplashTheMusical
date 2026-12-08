@@ -1,0 +1,90 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8bfeca0fa14ad22e
+box	event	D-constants-provenance / Every constant carries a provenance tag	5200	366.12	190	81.32
+box	event	D-dense-retrieval / REJECTED Dense embeddings / RRF / cross-encoder for evidence retrie	5400	366.12	190	98.616
+box	event	D-dynamic-confidence-rejected / REJECTED Dynamic per-message confidence scaling	200	366.12	190	98.92
+box	event	D-ece-recalibration / REJECTED Recalibrate confidence to reduce Expected Calibration Erro	5600	366.12	190	116.216
+box	event	D-evidence-cap / REJECTED Cap evidence at k=1 or k=2 instead of the shipped policy	5800	366.12	190	98.92
+box	event	D-golden-hash / Pin the output hash, and keep a RE-PIN LOG	3000	366.12	190	81.016
+box	event	D-hermetic-default / Tests clear credentials by default	3200	366.12	190	81.016
+box	event	D-local-asr / REJECTED Replace hosted ASR with local Whisper	6000	366.12	190	81.32
+box	event	D-media-scoping / Image text may escalate safety but must not redefine inten	2200	366.12	190	98.616
+box	event	D-pool-widening / REJECTED Widen the evidence candidate pool to all user history	6200	366.12	190	98.92
+box	event	D-quiet-hours / REJECTED Per-user quiet-hours personalisation	6400	366.12	190	81.32
+box	event	D-rerank-signals / REJECTED Temporal / metadata / behaviour re-ranking of evidence	6600	366.12	190	116.216
+box	event	D-rule-engine / Deterministic rule engine over an LLM classifier	400	366.12	190	81.016
+box	event	D-visual-model / REJECTED A visual model beyond OCR	6800	366.12	190	63.72
+box	event	F-01-dynamic-confidence / Dynamic confidence lost to a constant	600	366.12	190	63.416
+box	event	F-03-handler-depth / KeyError ran before the row-level exception handler	800	366.12	190	81.32
+box	event	F-04-strict-decoding / BOM / invalid UTF-8 aborted the whole load	1000	366.12	190	81.016
+box	event	F-07-cwd-paths / Media paths resolved from the working directory, not the d	1200	366.12	190	98.616
+box	event	F-11-vision-truncation / Vision output universally truncated mid-word	1400	366.12	190	81.016
+box	event	F-16-distress-lexicon / SELF-INFLICTED - a distress rule promoted a real-estate rob	1600	366.12	190	98.616
+box	event	F-17-deobfuscation / The fix disabled itself - de-obfuscation destroyed word bou	1800	366.12	190	81.32
+box	event	F-19-contradictory-rules / Two rules encoded opposite policies for the same message	2000	366.12	190	81.32
+box	event	F-20-ocr-wrong-conclusion / 'The images carry no signal' was a conclusion about two ve	2400	366.12	190	98.616
+box	event	F-21-image-mime / Image MIME type guessed from the filename extension	2600	366.12	190	81.016
+box	event	F-23-redos / Catastrophic regex backtracking on adversarial input	3400	366.12	190	81.32
+box	event	F-25-silent-arbitration / LLM arbitration was silently ON whenever any key was prese	3600	366.12	190	98.92
+box	event	F-28-audio-mime / Audio MIME guessed from the filename -- same class, other	2800	366.12	190	98.616
+box	event	F-29-pytest-abort / Bare `pytest` aborted the entire suite	3800	366.12	190	81.016
+box	event	F-32-import-order / The suite passed only by accident of alphabetical import o	4000	366.12	190	81.32
+box	event	F-33-nondeterministic-test / A determinism test asserted that a hosted service is bit-s	4200	366.12	190	98.616
+box	event	F-34-audit-mutates / A performance benchmark overwrote the submission artifact	4400	366.12	190	98.616
+box	event	F-41-unsubscribe / A marketing unsubscribe footer was not treated as promotio	7000	366.12	190	98.92
+box	event	F-42-bm25 / Similarity metric structurally preferred short boilerplate	7200	366.12	190	81.32
+box	event	F-43-id-shape / Mention detection assumed the SHAPE of a user id	7400	366.12	190	81.016
+box	event	F-44-timestamp-sort / History ordered by raw string sort of timestamps	7600	366.12	190	81.32
+box	event	F-45-copied-wording / A lexicon term was copied verbatim from one sample sentenc	7800	366.12	190	81.32
+box	event	F-48-ocr-cost / Local OCR cost 0.25s -> 45s and 7 MB -> 500 MB of heap	8000	366.12	190	98.92
+box	event	F-ablation-harness / Ablation harness measured nothing and reported a clean zer	4600	366.12	190	98.616
+box	event	F-leakage-false-blocker / Label-leakage audit fired a BLOCKER on a healthy repositor	4800	366.12	190	81.32
+box	event	F-prober-artifacts / Reachability prober reported 3 dead rules and 7 shadowed -	5000	366.12	190	98.616
+box	period	D-constants-provenance	5200	166.12	190	66.12
+box	period	D-dense-retrieval	5400	166.12	190	66.12
+box	period	D-dynamic-confidence-rejected	184.42	166.12	221.159	66.12
+box	period	D-ece-recalibration	5600	166.12	190	66.12
+box	period	D-evidence-cap	5800	166.12	190	66.12
+box	period	D-golden-hash	3000	166.12	190	66.12
+box	period	D-hermetic-default	3200	166.12	190	66.12
+box	period	D-local-asr	6000	166.12	190	66.12
+box	period	D-media-scoping	2200	166.12	190	66.12
+box	period	D-pool-widening	6200	166.12	190	66.12
+box	period	D-quiet-hours	6400	166.12	190	66.12
+box	period	D-rerank-signals	6600	166.12	190	66.12
+box	period	D-rule-engine	400	166.12	190	66.12
+box	period	D-visual-model	6800	166.12	190	66.12
+box	period	F-01-dynamic-confidence	600	166.12	190	66.12
+box	period	F-03-handler-depth	800	166.12	190	66.12
+box	period	F-04-strict-decoding	1000	166.12	190	66.12
+box	period	F-07-cwd-paths	1200	166.12	190	66.12
+box	period	F-11-vision-truncation	1400	166.12	190	66.12
+box	period	F-16-distress-lexicon	1600	166.12	190	66.12
+box	period	F-17-deobfuscation	1800	166.12	190	66.12
+box	period	F-19-contradictory-rules	2000	166.12	190	66.12
+box	period	F-20-ocr-wrong-conclusion	2399.918	166.12	190.163	66.12
+box	period	F-21-image-mime	2600	166.12	190	66.12
+box	period	F-23-redos	3400	166.12	190	66.12
+box	period	F-25-silent-arbitration	3600	166.12	190	66.12
+box	period	F-28-audio-mime	2800	166.12	190	66.12
+box	period	F-29-pytest-abort	3800	166.12	190	66.12
+box	period	F-32-import-order	4000	166.12	190	66.12
+box	period	F-33-nondeterministic-test	4200	166.12	190	66.12
+box	period	F-34-audit-mutates	4400	166.12	190	66.12
+box	period	F-41-unsubscribe	7000	166.12	190	66.12
+box	period	F-42-bm25	7200	166.12	190	66.12
+box	period	F-43-id-shape	7400	166.12	190	66.12
+box	period	F-44-timestamp-sort	7600	166.12	190	66.12
+box	period	F-45-copied-wording	7800	166.12	190	66.12
+box	period	F-48-ocr-cost	8000	166.12	190	66.12
+box	period	F-ablation-harness	4600	166.12	190	66.12
+box	period	F-leakage-false-blocker	4800	166.12	190	66.12
+box	period	F-prober-artifacts	5000	166.12	190	66.12
+box	section	1-build	200	50	1990	66.12
+box	section	2-multimodal	2200	50	790	66.12
+box	section	3-meta-audit	3000	50	2190	66.12
+box	section	4-hardening	5200	50	2990	66.12
+box	title	Engineering history	3852.859	-12.169	317.33	42.891
+canvas	100	-61	8405.719	659.456
+font	Liberation Sans	5548

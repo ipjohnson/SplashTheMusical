@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22e869084ffd63a3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+label	1
+label	Request succeeds
+label	request_succeeds
+requirement	request_succeeds	requirement	1	Request succeeds	low	test
+type	requirement

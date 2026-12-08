@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 190a43a69c586a28
+box	edge	Archetypes --> [*]end@root	196.803	572	60.197	94.5
+box	edge	CustomRoles --> Logging	208.5	201	48.5	34.5
+box	edge	HubNetworking --> Archetypes	178	474	59.667	34.5
+box	edge	HubNetworking --> Identity	80	474	40	45
+box	edge	HubNetworking --> [*]end@root	149	474	49	192.5
+box	edge	Identity --> [*]end@root	80	561.5	119.197	105
+box	edge	Logging --> Policy	276.333	278	0	34.5
+box	edge	ManagementGroups --> CustomRoles	208.5	124	48.5	34.5
+box	edge	ManagementGroups --> Logging	295.667	124	0	111.5
+box	edge	Policy --> Archetypes	276.333	355	0	153.5
+box	edge	Policy --> HubNetworking	149	355	98.333	34.5
+box	edge	Policy --> [*]end@root	195.605	355	149.395	311.5
+box	edge	[*]start@root --> ManagementGroups	276.333	26	0	34.5
+box	node	Archetypes	189	514	136	58
+box	node	CustomRoles	140.5	164	136	37
+box	node	HubNetworking	81	395	136	79
+box	node	Identity	12	524.5	136	37
+box	node	Logging	208.333	241	136	37
+box	node	ManagementGroups	208.333	66	136	58
+box	node	Policy	208.333	318	136	37
+box	node	[*]end@root	188.605	672	14.013	14
+box	node	[*]start@root	269.333	12	14	14
+canvas	4	4	349	690
+font	Liberation Sans	228

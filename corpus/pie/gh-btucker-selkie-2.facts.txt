@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0385ef6b45a6f445
+accept	yes
+drawn	yes
+label	Design
+label	Development
+label	Documentation
+label	Project Distribution
+label	Testing
+slice	Design	20
+slice	Development	40
+slice	Documentation	15
+slice	Testing	25
+title	Project Distribution
+type	pie

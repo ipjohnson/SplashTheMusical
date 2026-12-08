@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4eecce5da5b5dcf6
+accept	yes
+boundary	b0	system	GOV.UK
+boundary	b1	system	GOV.UK Web Frontend	b0
+boundary	b2	system	GOV.UK Web APIs	b0
+boundary	b3	system	GOV.UK Publishing	b0
+boundary	b4	system	Licensify Namespace	b0
+drawn	yes
+element	content_store	system	internal	Content Store		The store for denormalised GOV.UK content.	b3
+element	electoral_commission_api	system	internal	Electoral Commission API		API run by the electoral commission.
+element	frontend	system	internal	Frontend		Renders pages for public	b1
+element	licensify_frontend	system	internal	Licensify Frontend		The API side of Licensify.	b4
+element	local_links_manager	system	internal	Local Links Manager		Stores information about Local Authorities	b2
+element	locations_api	system	internal	Locations API		Postcode lookup service	b2
+element	places_manager	system	internal	Places Manager		Stores information about nearby services	b2
+element	user	person	internal	User		A member of the public
+label	A member of the public
+label	API run by the electoral commission.
+label	Content Store
+label	Converts postcode to place/local authority
+label	Electoral Commission API
+label	Frontend
+label	GOV.UK
+label	GOV.UK Publishing
+label	GOV.UK Web APIs
+label	GOV.UK Web Frontend
+label	Licensify Frontend
+label	Licensify Namespace
+label	Local Links Manager
+label	Locations API
+label	Places Manager
+label	Postcode lookup service
+label	Renders pages for public
+label	Retrieves content items
+label	Retrieves electoral contacts for a local authority
+label	Retrieves licence information
+label	Retrieves links for a local authority
+label	Retrieves places near a point
+label	Stores information about Local Authorities
+label	Stores information about nearby services
+label	System Context diagram for Frontend Pages
+label	The API side of Licensify.
+label	The store for denormalised GOV.UK content.
+label	User
+label	Uses
+rel	frontend	content_store	one	Retrieves content items
+rel	frontend	electoral_commission_api	one	Retrieves electoral contacts for a local authority
+rel	frontend	licensify_frontend	one	Retrieves licence information
+rel	frontend	local_links_manager	one	Retrieves links for a local authority
+rel	frontend	locations_api	one	Converts postcode to place/local authority
+rel	frontend	places_manager	one	Retrieves places near a point
+rel	user	frontend	both	Uses
+title	System Context diagram for Frontend Pages
+type	c4

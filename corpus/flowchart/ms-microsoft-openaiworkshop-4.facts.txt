@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d97dc05fdc133134
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BE	HANDOFF	none	arrow	solid
+edge	BE	MAGENTIC	none	arrow	solid
+edge	BE	SINGLE	none	arrow	solid
+edge	BE	SS	none	arrow	solid
+edge	COSMOS_MCP	COSMOS_MCP	none	arrow	solid	Vector Search
+edge	HANDOFF	MCPAPI	none	arrow	solid
+edge	HANDOFF	SS	none	arrow	solid
+edge	MAGENTIC	MCPAPI	none	arrow	solid
+edge	MAGENTIC	SS	none	arrow	solid
+edge	MCPAPI	COSMOS_MCP	none	arrow	solid
+edge	MCPAPI	SQLITE	none	arrow	solid
+edge	REACT	BE	none	arrow	solid
+edge	SINGLE	MCPAPI	none	arrow	solid
+edge	SINGLE	SS	none	arrow	solid
+edge	SS	COSMOS_STATE	none	arrow	solid
+edge	SS	MEM	none	arrow	solid
+edge	STREAMLIT	BE	none	arrow	solid
+group	AgentServiceLayer	Agent Service Layer	HANDOFF,MAGENTIC,SINGLE
+group	Backend	Backend Layer	BE
+group	Frontend	Frontend Layer	REACT,STREAMLIT
+group	MCP	Model Context Protocol Server	COSMOS_MCP,MCPAPI,SQLITE
+group	StatePersistence	Session State Persistence	COSMOS_STATE,MEM,SS
+node	BE	FastAPI Backend WebSocket + HTTP	rect
+node	COSMOS_MCP	Azure Cosmos DB + Vector Search Production	cyl
+node	COSMOS_STATE	Azure Cosmos DB Production	rect
+node	HANDOFF	Handoff Multi-Domain	rect
+node	MAGENTIC	Magentic Multi-Agent	rect
+node	MCPAPI	MCP API Endpoints	rect
+node	MEM	In-Memory Dict Development	rect
+node	REACT	React UI - Real-time Streaming	rect
+node	SINGLE	Single Agent	rect
+node	SQLITE	SQLite Development	cyl
+node	SS	State Store Abstraction	rect
+node	STREAMLIT	Streamlit UI - Simple Chat	rect
+type	flowchart-v2

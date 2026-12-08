@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 61352d16fcb334a7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	proposed	none	arrow	solid
+edge	accepted	deprecated	none	arrow	solid
+edge	accepted	superseded	none	arrow	solid
+edge	deprecated	superseded	none	arrow	solid
+edge	proposed	accepted	none	arrow	solid
+edge	proposed	rejected	none	arrow	solid
+edge	proposed	withdrawn	none	arrow	solid
+node	[*]start@root		sm-circ
+node	accepted	accepted	rounded
+node	deprecated	deprecated	rounded
+node	proposed	proposed	rounded
+node	rejected	rejected	rounded
+node	superseded	superseded	rounded
+node	withdrawn	withdrawn	rounded
+type	stateDiagram

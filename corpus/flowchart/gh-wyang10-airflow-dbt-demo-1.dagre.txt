@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 943cbf5914ca88e1
+layout	1
+graph	LR	50	20	50	8	8
+node	deps		152	45
+node	br_run		152	45
+node	br_test		152	45
+node	si_run		152	45
+node	si_test		152	45
+node	go_run		152	45
+node	go_test		152	45
+node	dataset		167.734375	54
+edge	deps	br_run	L_deps_br_run_0	1	1	0	0	10	c
+edge	br_run	br_test	L_br_run_br_test_0	1	1	0	0	10	c
+edge	br_test	si_run	L_br_test_si_run_0	1	1	0	0	10	c
+edge	si_run	si_test	L_si_run_si_test_0	1	1	0	0	10	c
+edge	si_test	go_run	L_si_test_go_run_0	1	1	0	0	10	c
+edge	go_run	go_test	L_go_run_go_test_0	1	1	0	0	10	c
+edge	go_test	dataset	L_go_test_dataset_0	1	1	0	0	10	c
+size	1597.734375	70
+place	deps	84	35	152	45
+place	br_run	286	35	152	45
+place	br_test	488	35	152	45
+place	si_run	690	35	152	45
+place	si_test	892	35	152	45
+place	go_run	1094	35	152	45
+place	go_test	1296	35	152	45
+place	dataset	1505.8671875	35	167.734375	54
+route	deps	br_run	L_deps_br_run_0			160,35 185,35 210,35
+route	br_run	br_test	L_br_run_br_test_0			362,35 387,35 412,35
+route	br_test	si_run	L_br_test_si_run_0			564,35 589,35 614,35
+route	si_run	si_test	L_si_run_si_test_0			766,35 791,35 816,35
+route	si_test	go_run	L_si_test_go_run_0			968,35 993,35 1018,35
+route	go_run	go_test	L_go_run_go_test_0			1170,35 1195,35 1220,35
+route	go_test	dataset	L_go_test_dataset_0			1372,35 1397,35 1422,35

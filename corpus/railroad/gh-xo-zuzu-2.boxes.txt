@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7248f2d6cb13ceb0
+box	nonterminal	expression / term	131.172	52.5	52	37
+box	nonterminal	expression / term #2	292.516	52.5	52	37
+box	nonterminal	factor / expression	149.141	290	97.375	37.32
+box	nonterminal	factor / number	160.703	245	74.25	37
+box	nonterminal	number / digit	128.047	356.66	49.359	37.32
+box	nonterminal	term / factor	85.797	180	60.016	37
+box	nonterminal	term / term	213.328	180	52	37
+box	rule	digit	0	441.98	285.344	127.32
+box	rule	expression	0	10	379.516	122
+box	rule	factor	0	245	316.844	82.32
+box	rule	number	0	356.66	212.406	57.32
+box	rule	term	0	160	300.328	57
+box	special	digit / any other digit	103.141	531.98	147.203	37.32
+box	terminal	digit / 0	162.289	441.98	28.906	37
+box	terminal	digit / 1	162.289	486.98	28.906	37
+canvas	0	0	399.516	607.301
+font	Liberation Sans	212

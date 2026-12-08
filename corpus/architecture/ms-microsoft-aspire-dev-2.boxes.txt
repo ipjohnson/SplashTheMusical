@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13115deddc51641f
+box	edge	pghosting --> postgres	-197.849	153.034	120.955	0
+box	edge	postgres --> app	3.106	153.034	201.243	0
+box	edge	redis --> app	3.106	-39.034	241.243	152.068
+box	edge	redishosting --> redis	-197.849	-39.034	120.955	0
+box	group	apphost	-393.849	-121.534	468.455	374.068
+box	group	consumer	161.849	70.534	165	182
+box	service	app	204.349	113.034	80	103.548
+box	service	pghosting	-281.414	113.034	87.131	138.748
+box	service	postgres	-80.46	113.034	87.131	120.893
+box	service	redis	-80.906	-79.034	88.024	103.293
+box	service	redishosting	-286.313	-79.034	96.929	121.148
+canvas	-433.849	-161.534	800.698	454.068
+font	Liberation Sans	218

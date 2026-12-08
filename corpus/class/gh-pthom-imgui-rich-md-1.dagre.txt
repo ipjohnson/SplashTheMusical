@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 899e86871a23b42e
+layout	1
+graph	TB	50	20	50	8	8
+node	Company		0	0
+node	Company.Product	Company	0	0
+node	Company.Product.Module	Company.Product	0	0
+node	Service	Company.Product.Module	73.828125	81
+node	Repository	Company.Product.Module	97.125	81
+node	Facade	Company.Product	72.25	81
+node	Client		62.890625	81
+edge	Client	Facade	id_Client_Facade_1	1	1	0	0	10	c
+edge	Facade	Service	id_Facade_Service_2	1	1	0	0	10	c
+edge	Service	Repository	id_Service_Repository_3	1	1	0	0	10	c
+size	263.125	640
+place	Company	131.5625	385.5	247.125	493
+place	Company.Product	131.5625	385.5	207.125	443
+place	Company.Product.Module	131.5625	451	167.125	262
+place	Service	131.5625	385.5	73.828125	81
+place	Repository	131.5625	516.5	97.125	81
+place	Facade	131.5625	229.5	72.25	81
+place	Client	131.5625	48.5	62.890625	81
+route	Client	Facade	id_Client_Facade_1			131.5625,89 131.5625,114 131.5625,139 131.5625,164 131.5625,189
+route	Facade	Service	id_Facade_Service_2			131.5625,270 131.5625,295 131.5625,320 131.5625,345
+route	Service	Repository	id_Service_Repository_3			131.5625,426 131.5625,451 131.5625,476

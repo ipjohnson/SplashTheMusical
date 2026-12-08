@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0df52c4f471fba71
+accept	yes
+actor	AWS	AWS Resources	participant
+actor	EKS	EKS Service	participant
+actor	IAM	IAM Role	participant
+actor	STS	AWS STS	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	EKS	AWS	solid	filled	Use temp credentials to access resources
+message	EKS	STS	solid	filled	Request to AssumeRole
+message	IAM	STS	solid	filled	Allow role assumption
+message	STS	EKS	solid	filled	Provide temporary credentials
+message	STS	IAM	solid	filled	Check if EKS can assume role
+type	sequence

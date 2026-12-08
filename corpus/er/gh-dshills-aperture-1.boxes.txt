@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6a3630b82d7724c0
+box	entity	COMPONENT	161.078	272	158.938	159
+box	entity	DATASTORE	108.133	532	264.828	79.5
+box	entity	PROJECT	12	12	457.094	159
+box	relation	COMPONENT --> DATASTORE	240.547	431	0	101
+box	relation	PROJECT --> COMPONENT	240.547	171	0	101
+box	relation-label	COMPONENT --> DATASTORE	146.047	471	188.313	21
+box	relation-label	PROJECT --> COMPONENT	214.047	211	52.156	21
+canvas	4	4	473.094	615.5
+font	Liberation Sans	502

@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d234e4e3fc7900b
+box	face	Archive Account / Confirm with modal	1810	345	30	30
+box	face	Archive Account / Data anonymized/removed in backups	2410	375	30	30
+box	face	Archive Account / Error incorrect password re‑entry for confirmation	2010	375	30	30
+box	face	Archive Account / Select "Delete Account"	1610	195	30	30
+box	face	Archive Account / System queues GDPR-compliant deletion valid	2210	345	30	30
+box	face	Edit Information / Change alias, fitness level, avatar	610	225	30	30
+box	face	Edit Information / Error - alias already taken	810	375	30	30
+box	face	Edit Information / Error - avatar exceeds 5MB or invalid format	1010	375	30	30
+box	face	Edit Information / Save changes valid	1210	285	30	30
+box	face	Edit Information / System updates state history	1410	345	30	30
+box	face	Profile / Open Profile & Settings	210	285	30	30
+box	face	Profile / View current information	410	285	30	30
+box	person	System	50	53.224	53.326	17.219
+box	person	User	50	73.224	33.739	17.219
+box	section	Archive Account	1550	50	950	50
+box	section	Edit Information	550	50	950	50
+box	section	Profile	150	50	350	50
+box	task	Archive Account / Confirm with modal	1750	110	150	50
+box	task	Archive Account / Data anonymized/removed in backups	2350	110	150	50
+box	task	Archive Account / Error incorrect password re‑entry for confirmation	1950	110	150	50
+box	task	Archive Account / Select "Delete Account"	1550	110	150	50
+box	task	Archive Account / System queues GDPR-compliant deletion valid	2150	110	150	50
+box	task	Edit Information / Change alias, fitness level, avatar	550	110	150	50
+box	task	Edit Information / Error - alias already taken	750	110	150	50
+box	task	Edit Information / Error - avatar exceeds 5MB or invalid format	950	110	150	50
+box	task	Edit Information / Save changes valid	1150	110	150	50
+box	task	Edit Information / System updates state history	1350	110	150	50
+box	task	Profile / Open Profile & Settings	150	110	150	50
+box	task	Profile / View current information	350	110	150	50
+box	title	User Journey: Update Profile or Archive Account (with Errors)	150	-5.995	994.366	38.006
+canvas	0	-25	2700	540
+font	Liberation Sans	924

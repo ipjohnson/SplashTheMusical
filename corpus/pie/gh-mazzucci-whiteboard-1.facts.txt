@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9197f961f55bde72
+accept	yes
+drawn	yes
+label	Where p95 checkout time goes (ms)
+label	inventory.check
+label	payments
+label	pricing.quote
+label	rendering
+slice	inventory.check	1240
+slice	payments	420
+slice	pricing.quote	3200
+slice	rendering	180
+title	Where p95 checkout time goes (ms)
+type	pie

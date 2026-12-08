@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f5fba0919d476b3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	arc__seras_reclamation	chapter_01	none	arrow	solid
+node	arc__seras_reclamation	Sera's Reclamation	stadium
+node	chapter_01	1. The Ember Wakes	rect
+type	flowchart-v2

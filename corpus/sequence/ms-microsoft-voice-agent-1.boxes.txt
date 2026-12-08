@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 083cf333c6ead2f1
+box	actor	Agent	1081	0	168	73
+box	actor	Browser	0	0	238	73
+box	actor	Local	647	0	150	73
+box	actor-bottom	Agent	1081	434	168	73
+box	actor-bottom	Browser	0	434	238	73
+box	actor-bottom	Local	647	434	150	73
+box	message	Agent --> Local	729	323	435	0
+box	message	Browser --> Local	120	117	595	0
+box	message	Local --> Agent	723	235	435	0
+box	message	Local --> Agent #2	723	279	435	0
+box	message	Local --> Browser	126	367	595	0
+box	message	Local --> Local	723	159.381	45	23.238
+box	message-text	Agent --> Local	775.478	300.455	343.043	17.207
+box	message-text	Browser --> Local	151.623	94.455	532.754	17.207
+box	message-text	Local --> Agent	759.06	212.455	363.88	17.207
+box	message-text	Local --> Agent #2	754.556	256.455	372.887	17.207
+box	message-text	Local --> Browser	280.064	344.455	287.872	17.207
+box	message-text	Local --> Local	513.434	138.455	419.132	17.207
+box	note	Camera frames: keep the newest N items, delete the oldest with conversation.item.delete	628.569	377	630.862	37
+canvas	-50	-10	1349	558
+font	Liberation Sans	1068

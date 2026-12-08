@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8de09c424bda6dcc
+box	block	AppHandlersGroup	521.438	-332	339.625	328
+box	block	Etc1	165.375	-108	141.375	40
+box	block	Etc2	691.25	-84	145.813	64
+box	block	FormSubmitted	16	-108	141.375	40
+box	block	FormSubmittedH	537.438	-84	145.813	64
+box	block	Handlers	529.438	-324	323.625	152
+box	block	InputEvents	8	-276	323.625	104
+box	block	InputEventsGroup	0	-284	339.625	232
+box	block	UserMessageH	537.438	-156	145.813	64
+box	block	UserMessaged	16	-156	141.375	40
+box	block	UserReacted	165.375	-156	141.375	40
+box	block	UserReactedH	691.25	-156	145.813	64
+box	block	group2	8	-164	323.625	104
+box	block	group4	529.438	-164	323.625	152
+box	edge	InputEventsGroup --> AppHandlersGroup	339.625	-168	177.813	0
+canvas	-5	-337	871.063	338
+font	Liberation Sans	268

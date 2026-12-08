@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 812d7d373c4cfd4d
+accept	yes
+actor	A	Attacker	participant
+actor	App	App: fetch URL feature	participant
+actor	M	Cloud metadata service	participant
+actor	V	Egress validation	participant
+block	alt	Allowlist + IP check
+config	look	"neo"
+config	theme	"redux-color"
+divider	No validation
+drawn	yes
+message	A	App	solid	filled	url=http://169.254.169.254/...
+message	App	A	dashed	filled	Request blocked
+message	App	A	dashed	filled	returns body with credentials
+message	App	V	solid	filled	check target
+message	M	App	dashed	filled	IAM credentials
+message	V	App	dashed	filled	blocked
+message	V	M	solid	filled	request passes through
+note	over	M	IMDSv2 / network policy is a second layer
+type	sequence

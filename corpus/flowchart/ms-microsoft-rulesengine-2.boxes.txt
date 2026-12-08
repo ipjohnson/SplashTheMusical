@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2aa233e7b896ec66
+box	edge	asmsg --> failed	263.67	503.786	64.48	161.557
+box	edge	asmsg --> thrown	112.075	503.786	64.48	140.557
+box	edge	data --> asmsg	220.113	226	0	36
+box	edge	failed --> ignore	328.151	735.344	0	57
+box	edge	ignore --> empty	218.824	959.677	80.66	125.667
+box	edge	ignore --> msg	356.817	959.677	80.66	125.667
+box	edge	problem --> data	220.113	99	0	36
+box	edge-label	asmsg --> failed	315.651	587.344	24.125	21
+box	edge-label	asmsg --> thrown	97.075	587.344	29.578	21
+box	edge-label	ignore --> empty	206.324	1028.344	24.125	21
+box	edge-label	ignore --> msg	422.477	1028.344	29.578	21
+box	node	asmsg	79.941	266	281.344	281.344
+box	node	data	144.113	139	152	87
+box	node	empty	129.497	1089.344	178.654	66
+box	node	failed	252.151	669.344	152	66
+box	node	ignore	232.651	796.344	192	192
+box	node	msg	348.151	1089.344	178.654	66
+box	node	problem	144.113	12	152	87
+box	node	thrown	12	648.344	200.151	108
+canvas	4	4	530.804	1159.344
+font	Liberation Sans	652

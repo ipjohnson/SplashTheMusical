@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4790a588e0ebfaec
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Coding	Evals	none	arrow	dotted	captured responses
+edge	Employee	Evals	none	arrow	dotted	captured responses
+edge	Learning	Coding	none	arrow	solid	передача с контекстом
+edge	Learning	Evals	none	arrow	dotted	captured responses
+edge	Triage	Employee	none	arrow	solid	вопросы по организации / людям
+edge	Triage	Evals	none	arrow	dotted	captured responses
+edge	Triage	Learning	none	arrow	solid	обучение / развитие
+edge	Triage	Learning	none	arrow	solid	помощь с кодированием
+edge	User	Triage	none	arrow	solid
+node	Coding	Агент кодирования генерация кода	rect
+node	Employee	Агент поиска сотрудников инструмент поиска файлов	rect
+node	Evals	Foundry Оценки	cyl
+node	Learning	Агент обучения Microsoft Learn MCP	rect
+node	Triage	Координатор агента триаж	rect
+node	User	Новый разработчик	stadium
+type	flowchart-v2

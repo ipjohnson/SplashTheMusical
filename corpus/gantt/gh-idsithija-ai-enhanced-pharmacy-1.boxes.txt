@@ -1,0 +1,90 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source def54fdd6323b41b
+box	section	Phase 1: Setup	10	92	75.234	12.283
+box	section	Phase 2: Authentication	10	188	115.594	12
+box	section	Phase 3: Core Features	10	308	116.797	12
+box	section	Phase 4: POS & Sales	10	440	110.672	12
+box	section	Phase 5: AI Features	10	572	102.734	12
+box	section	Phase 6: Dashboard	10	692	100.297	12
+box	section	Phase 7: Testing	10	788	81.141	12.283
+box	section	Phase 8: Deployment	10	896	105.172	12.283
+box	task	Phase 1: Setup / Database schema design	85	74	31	20
+box	task	Phase 1: Setup / Environment setup	95	98	21	20
+box	task	Phase 1: Setup / Git repository setup	75	122	10	20
+box	task	Phase 1: Setup / Project initialization	75	50	20	20
+box	task	Phase 2: Authentication / JWT authentication	147	170	30	20
+box	task	Phase 2: Authentication / Login/Register UI	167	194	20	20
+box	task	Phase 2: Authentication / Role-based access control	187	218	21	20
+box	task	Phase 2: Authentication / User model & database	126	146	31	20
+box	task	Phase 3: Core Features / Customer management	290	362	20	20
+box	task	Phase 3: Core Features / Inventory management backend	239	290	30	20
+box	task	Phase 3: Core Features / Inventory tracking UI	259	314	31	20
+box	task	Phase 3: Core Features / Medicine CRUD UI	228	266	31	20
+box	task	Phase 3: Core Features / Medicine management backend	208	242	31	20
+box	task	Phase 3: Core Features / Supplier management	269	338	21	20
+box	task	Phase 4: POS & Sales / Cart & checkout flow	341	434	31	20
+box	task	Phase 4: POS & Sales / Invoice generation	361	458	21	20
+box	task	Phase 4: POS & Sales / POS UI development	331	410	41	20
+box	task	Phase 4: POS & Sales / POS backend API	310	386	31	20
+box	task	Phase 4: POS & Sales / Payment integration	372	482	20	20
+box	task	Phase 5: AI Features / Chatbot UI	474	626	20	20
+box	task	Phase 5: AI Features / Drug interaction checking	443	578	21	20
+box	task	Phase 5: AI Features / NLP chatbot (Natural.js)	453	602	31	20
+box	task	Phase 5: AI Features / OpenFDA API integration	423	554	30	20
+box	task	Phase 5: AI Features / Prescription upload UI	412	530	21	20
+box	task	Phase 5: AI Features / Tesseract OCR integration	392	506	31	20
+box	task	Phase 6: Dashboard / Charts & visualizations	556	722	20	20
+box	task	Phase 6: Dashboard / Dashboard UI components	515	674	30	20
+box	task	Phase 6: Dashboard / Dashboard analytics backend	494	650	31	20
+box	task	Phase 6: Dashboard / Reports generation	535	698	31	20
+box	task	Phase 7: Testing / Bug fixes	637	818	21	20
+box	task	Phase 7: Testing / Integration testing	597	770	30	20
+box	task	Phase 7: Testing / Unit testing	576	746	31	20
+box	task	Phase 7: Testing / User acceptance testing	617	794	31	20
+box	task	Phase 8: Deployment / Database migration	689	914	10	20
+box	task	Phase 8: Deployment / Final testing & launch	699	938	10	20
+box	task	Phase 8: Deployment / Production build	658	842	20	20
+box	task	Phase 8: Deployment / Render deployment (Backend)	678	890	21	20
+box	task	Phase 8: Deployment / Vercel deployment (Frontend)	668	866	10	20
+box	task-text	Phase 1: Setup / Database schema design	121	77.5	124.141	12.283
+box	task-text	Phase 1: Setup / Environment setup	121	101.5	91.719	12.283
+box	task-text	Phase 1: Setup / Git repository setup	90	125.5	95.375	12.283
+box	task-text	Phase 1: Setup / Project initialization	100	53.5	94.156	12.283
+box	task-text	Phase 2: Authentication / JWT authentication	182	173.5	93.969	12
+box	task-text	Phase 2: Authentication / Login/Register UI	192	197.5	85	12.283
+box	task-text	Phase 2: Authentication / Role-based access control	213	221.5	129.625	12
+box	task-text	Phase 2: Authentication / User model & database	162	149.5	114.953	12
+box	task-text	Phase 3: Core Features / Customer management	315	365.5	114.953	12.283
+box	task-text	Phase 3: Core Features / Inventory management backend	274	293.5	157.156	12.283
+box	task-text	Phase 3: Core Features / Inventory tracking UI	295	317.5	100.875	12.283
+box	task-text	Phase 3: Core Features / Medicine CRUD UI	264	269.5	92.922	12
+box	task-text	Phase 3: Core Features / Medicine management backend	244	245.5	155.938	12.283
+box	task-text	Phase 3: Core Features / Supplier management	295	341.5	107.625	12.283
+box	task-text	Phase 4: POS & Sales / Cart & checkout flow	377	437.5	100.901	12
+box	task-text	Phase 4: POS & Sales / Invoice generation	387	461.5	89.906	12.283
+box	task-text	Phase 4: POS & Sales / POS UI development	377	413.5	103.344	12.283
+box	task-text	Phase 4: POS & Sales / POS backend API	346	389.5	88.063	12
+box	task-text	Phase 4: POS & Sales / Payment integration	397	485.5	97.844	12.283
+box	task-text	Phase 5: AI Features / Chatbot UI	499	629.5	52.594	12
+box	task-text	Phase 5: AI Features / Drug interaction checking	469	581.5	124.125	12.283
+box	task-text	Phase 5: AI Features / NLP chatbot (Natural.js)	489	605.5	117.188	12.283
+box	task-text	Phase 5: AI Features / OpenFDA API integration	458	557.5	122.922	12.283
+box	task-text	Phase 5: AI Features / Prescription upload UI	438	533.5	108.234	12.283
+box	task-text	Phase 5: AI Features / Tesseract OCR integration	428	509.5	129	12.283
+box	task-text	Phase 6: Dashboard / Charts & visualizations	581	725.5	111.281	12
+box	task-text	Phase 6: Dashboard / Dashboard UI components	550	677.5	130.859	12.283
+box	task-text	Phase 6: Dashboard / Dashboard analytics backend	530	653.5	144.313	12.283
+box	task-text	Phase 6: Dashboard / Reports generation	571	701.5	93.563	12.283
+box	task-text	Phase 7: Testing / Bug fixes	663	821.5	45.25	12.283
+box	task-text	Phase 7: Testing / Integration testing	632	773.5	87.453	12.283
+box	task-text	Phase 7: Testing / Unit testing	612	749.5	55.031	12.283
+box	task-text	Phase 7: Testing / User acceptance testing	493.984	797.5	118.016	12.283
+box	task-text	Phase 8: Deployment / Database migration	588.609	917.5	95.391	12.283
+box	task-text	Phase 8: Deployment / Final testing & launch	588.828	941.5	105.172	12.283
+box	task-text	Phase 8: Deployment / Production build	574.109	845.5	78.891	12
+box	task-text	Phase 8: Deployment / Render deployment (Backend)	523.797	893.5	149.203	12.283
+box	task-text	Phase 8: Deployment / Vercel deployment (Frontend)	518.078	869.5	144.922	12.283
+box	title	8-Week Development Timeline - Pharmacy Management System	133.555	9	516.891	20
+canvas	0	0	784	1012
+font	Liberation Sans	2148

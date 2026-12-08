@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3088cb786c4dd0c4
+box	axis	x	79.367	468	620.637	27
+box	axis	y	5	42.15	73.367	424.85
+box	axis-title	y	5	167.411	17.32	174.305
+box	category	v1 baseline	87.153	479	70.828	16
+box	category	v2 rolled back	613.605	479	86.399	16
+box	plot	plot	122.567	50.15	534.233	408.85
+box	series	0	122.567	50.15	534.233	408.85
+box	title	Cost per successful task by config version	203.488	8.356	372.391	22.15
+canvas	0	0	700	500
+font	Liberation Sans	278

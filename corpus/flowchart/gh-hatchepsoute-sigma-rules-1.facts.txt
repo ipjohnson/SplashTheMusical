@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 92f7218563dee938
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	D	F	none	arrow	solid
+edge	E	I	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+node	A	Attacker	rect
+node	B	POST build_public_tmp with data	rect
+node	C	BROAD web	rect
+node	D	Flow payload with Python code	rect
+node	E	STRICT web	rect
+node	F	exec in Langflow runtime	rect
+node	G	Shell or tool child process	rect
+node	H	STRICT Linux	rect
+node	I	SOC triage	rect
+node	J	Isolate Langflow, patch, rotate secrets	rect
+type	flowchart-v2

@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a2a11c390b0d3beb
+box	entity	HUB	622.156	12	100	81
+box	entity	SPOKE0	12	274	96.031	81
+box	entity	SPOKE1	148.031	274	96.031	81
+box	entity	SPOKE2	284.063	274	96.031	81
+box	entity	SPOKE3	420.094	274	96.031	81
+box	entity	SPOKE4	556.125	274	96.031	81
+box	entity	SPOKE5	692.156	274	96.031	81
+box	entity	SPOKE6	828.188	274	96.031	81
+box	entity	SPOKE7	964.219	274	96.031	81
+box	entity	SPOKE8	1100.25	274	96.031	81
+box	entity	SPOKE9	1236.281	274	96.031	81
+box	relation	HUB --> SPOKE0	60.016	93	579.413	181
+box	relation	HUB --> SPOKE1	196.047	93	450.655	181
+box	relation	HUB --> SPOKE2	332.078	93	321.896	181
+box	relation	HUB --> SPOKE3	468.109	93	193.138	181
+box	relation	HUB --> SPOKE4	604.141	93	64.379	181
+box	relation	HUB --> SPOKE5	675.793	93	64.379	181
+box	relation	HUB --> SPOKE6	683.065	93	193.138	181
+box	relation	HUB --> SPOKE7	690.338	93	321.896	181
+box	relation	HUB --> SPOKE8	697.611	93	450.655	181
+box	relation	HUB --> SPOKE9	704.884	93	579.413	181
+box	relation-label	HUB --> SPOKE0	45.516	213	28.016	21
+box	relation-label	HUB --> SPOKE1	181.547	213	28.016	21
+box	relation-label	HUB --> SPOKE2	317.578	213	28.016	21
+box	relation-label	HUB --> SPOKE3	453.609	213	28.016	21
+box	relation-label	HUB --> SPOKE4	589.641	213	28.016	21
+box	relation-label	HUB --> SPOKE5	725.672	213	28.016	21
+box	relation-label	HUB --> SPOKE6	861.703	213	28.016	21
+box	relation-label	HUB --> SPOKE7	997.734	213	28.016	21
+box	relation-label	HUB --> SPOKE8	1133.766	213	28.016	21
+box	relation-label	HUB --> SPOKE9	1269.797	213	28.016	21
+canvas	4	4	1336.313	359
+font	Liberation Sans	226

@@ -1,0 +1,76 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7b7463ecaf9ffb85
+layout	1
+graph	TB	50	20	50	8	8
+node	User		152	45
+node	Frontend		152	66
+node	Router		152	87
+node	Customer		152	66
+node	Inventory		152	66
+node	Chat		152	66
+node	Mini		152	66
+node	Search		152	66
+node	Stock		152	66
+node	Index		152	66
+node	Blob		152	45
+node	Processor		152	66
+node	DocAI		152	66
+node	Embeddings		152	87
+node	Cosmos		152	66
+node	Insights		152	87
+node	Eval		152	66
+node	Grader		152	45
+edge	User	Frontend	L_User_Frontend_0	1	1	0	0	10	c
+edge	Frontend	Router	L_Frontend_Router_0	1	1	0	0	10	c
+edge	Router	Customer	L_Router_Customer_0	1	1	0	0	10	c
+edge	Router	Inventory	L_Router_Inventory_0	1	1	0	0	10	c
+edge	Customer	Chat	L_Customer_Chat_0	1	1	0	0	10	c
+edge	Inventory	Mini	L_Inventory_Mini_0	1	1	0	0	10	c
+edge	Customer	Search	L_Customer_Search_0	1	1	0	0	10	c
+edge	Inventory	Stock	L_Inventory_Stock_0	1	1	0	0	10	c
+edge	Search	Index	L_Search_Index_0	1	1	0	0	10	c
+edge	Blob	Processor	L_Blob_Processor_0	1	1	0	0	10	c
+edge	Processor	DocAI	L_Processor_DocAI_0	1	1	0	0	10	c
+edge	Processor	Embeddings	L_Processor_Embeddings_0	1	1	0	0	10	c
+edge	Processor	Index	L_Processor_Index_0	1	1	0	0	10	c
+edge	Router	Cosmos	L_Router_Cosmos_0	1	1	0	0	10	c
+edge	Router	Insights	L_Router_Insights_0	1	1	65.359375	21	10	c
+edge	Customer	Insights	L_Customer_Insights_0	1	1	65.359375	21	10	c
+edge	Eval	Grader	L_Eval_Grader_0	1	1	0	0	10	c
+size	1348.01953125	746
+place	User	791	41	152	45
+place	Frontend	791	157	152	66
+place	Router	791	283.5	152	87
+place	Customer	488	410	152	66
+place	Inventory	286	410	152	66
+place	Chat	84	557.5	152	66
+place	Mini	286	557.5	152	66
+place	Search	488	557.5	152	66
+place	Stock	690	557.5	152	66
+place	Index	498	694.5	152	66
+place	Blob	892	410	152	45
+place	Processor	892	557.5	152	66
+place	DocAI	892	694.5	152	66
+place	Embeddings	1094	694.5	152	87
+place	Cosmos	1094	410	152	66
+place	Insights	1264.01953125	557.5	152	87
+place	Eval	993	41	152	66
+place	Grader	993	157	152	45
+route	User	Frontend	L_User_Frontend_0			791,63.5 791,99 791,124
+route	Frontend	Router	L_Frontend_Router_0			791,190 791,215 791,240
+route	Router	Customer	L_Router_Customer_0			715,300.68151815181517 488,352 488,377
+route	Router	Inventory	L_Router_Inventory_0			715,293.8089108910891 286,352 286,377
+route	Customer	Chat	L_Customer_Chat_0			412,422.88613861386136 84,478.5 84,524.5
+route	Inventory	Mini	L_Inventory_Mini_0			286,443 286,478.5 286,524.5
+route	Customer	Search	L_Customer_Search_0			488,443 488,478.5 488,524.5
+route	Inventory	Stock	L_Inventory_Stock_0			362,422.88613861386136 690,478.5 690,524.5
+route	Search	Index	L_Search_Index_0			488,590.5 488,626 493.1824817518248,661.5
+route	Blob	Processor	L_Blob_Processor_0			892,432.5 892,478.5 892,524.5
+route	Processor	DocAI	L_Processor_DocAI_0			892,590.5 892,626 892,661.5
+route	Processor	Embeddings	L_Processor_Embeddings_0			968,583.2722772277227 1094,626 1094,651
+route	Processor	Index	L_Processor_Index_0			816,583.2722772277227 690,626 574,667.3854166666666
+route	Router	Cosmos	L_Router_Cosmos_0			867,300.68151815181517 1094,352 1094,377
+route	Router	Insights	L_Router_Insights_0	1237.6796875	410	867,295.1548841276782 1237.6796875,352 1237.6796875,410 1237.6796875,478.5 1249.5159464003164,514
+route	Customer	Insights	L_Customer_Insights_0	1290.359375	478.5	564,416.48836439407216 1290.359375,478.5 1278.5231160996836,514
+route	Eval	Grader	L_Eval_Grader_0			993,74 993,99 993,134.5

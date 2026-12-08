@@ -1,0 +1,12 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ecd8d6ee02e6276
+layout	1
+graph	TB	50	20	50	8	8
+node	OpenTelemetrySdk		323.453125	198
+node	note0		282.03125	33
+edge	note0	OpenTelemetrySdk	edgeNote0	1	1	0	0	10	r
+size	339.453125	297
+place	OpenTelemetrySdk	169.7265625	190	323.453125	198
+place	note0	169.7265625	24.5	282.03125	33
+route	note0	OpenTelemetrySdk	edgeNote0			169.7265625,41 169.7265625,66 169.7265625,91

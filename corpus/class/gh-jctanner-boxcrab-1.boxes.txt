@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 87d54be49adb5799
+box	class	Animal	81.949	290	139.563	177
+box	class	Cat	174.063	507	112.734	156
+box	class	Dog	12	507	122.063	156
+box	class	Shelter	52.973	12	197.516	177
+box	relation	Animal --> Cat	171.658	484.25	58.772	22.75
+box	relation	Animal --> Dog	73.031	484.25	58.772	22.75
+box	relation	Shelter --> Animal	151.73	206.25	0	83.75
+box	relation-label	Shelter --> Animal	128.73	229	45.156	21
+canvas	4	4	290.797	667
+font	Liberation Sans	378

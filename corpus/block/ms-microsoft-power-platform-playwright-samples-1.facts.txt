@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 128c40b8fdc856b7
+accept	yes
+block	AP	AppProvider\n(launch factory)	rect	1	Core
+block	AuthBlk		composite	1
+block	CAL	CanvasAppLocators\nHome · Studio · Runtime	rect	1	LocBlk
+block	CAP	CanvasAppPage\n🎨 Studio only	rect	1	PagesBlk
+block	CAR	addCertAuthRoute	rect	1	AuthBlk
+block	CARP	CanvasAppRuntimePage\n▶ Play mode ✨	rect	1	PagesBlk
+block	CC	CommandingComponent\n▶ command bar	rect	1	CompBlk
+block	CH	canvas-helpers\n▶ click · fill · scroll	rect	1	UtilBlk
+block	CompBlk		composite	1
+block	Core		composite	1
+block	Entry		composite	3
+block	FC	FormComponent\n▶ form operations	rect	1	CompBlk
+block	FL	findLocator()\n✨ built-in first → CSS fallback	rect	1	UtilBlk
+block	FT	createPowerAppFixture<T>\n✨ typed fixture factory	rect	1	Core
+block	FormCtx	form.context\n▶ Xrm API wrappers	rect	1	UtilBlk
+block	GC	GridComponent\n▶ ag-Grid interactions	rect	1	CompBlk
+block	GUX	GenUxPage\n🎨 Studio AI	rect	1	CompBlk
+block	IDX	src/index.ts — all public exports	rect	1	Entry
+block	LocBlk		composite	1
+block	MAH	MsAuthHelper	rect	1	AuthBlk
+block	MDAL	ModelDrivenAppLocators\nDesigner · Runtime	rect	1	LocBlk
+block	MDAP	ModelDrivenAppPage\n🔧 Studio + Runtime	rect	1	PagesBlk
+block	PagesBlk		composite	1
+block	UB	URLBuilder	rect	1	Core
+block	UtilBlk		composite	1
+drawn	yes
+edge	IDX	AP	none	arrow
+edge	IDX	CARP	none	arrow
+edge	IDX	FL	none	arrow
+edge	IDX	FT	none	arrow
+edge	IDX	GC	none	arrow
+edge	IDX	MAH	none	arrow
+edge	IDX	MDAP	none	arrow
+label	MsAuthHelper
+label	URLBuilder
+label	addCertAuthRoute
+label	src/index.ts — all public exports
+type	block

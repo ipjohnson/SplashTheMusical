@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 98cdcb1a04860ede
+accept	yes
+actor	Initiator	Initiator	participant
+actor	Responder	Responder	participant
+block	loop
+block	loop
+block	loop
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Initiator	Responder	dashed	filled	ValueRequest
+message	Initiator	Responder	dashed	filled	ValueResponse
+message	Initiator	Responder	dashed	filled	ValueResponse
+message	Initiator	Responder	solid	filled	HangUp
+message	Initiator	Responder	solid	filled	InterestRequest
+message	Initiator	Responder	solid	filled	RangeRequest
+message	Responder	Initiator	dashed	filled	ValueRequest
+message	Responder	Initiator	dashed	filled	ValueRequest
+message	Responder	Initiator	dashed	filled	ValueResponse
+message	Responder	Initiator	solid	filled	HangUp
+message	Responder	Initiator	solid	filled	InterestResponse
+message	Responder	Initiator	solid	filled	RangeResponse
+type	sequence

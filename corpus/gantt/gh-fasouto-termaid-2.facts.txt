@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a86d490f7d024981
+accept	yes
+drawn	yes
+label	A
+label	B
+label	C
+label	D
+label	E
+label	S
+section	S
+task	S	A	a1	2024-01-01 00:00	2024-01-01 00:00	done
+task	S	B	b1	2024-02-01 00:00	2024-02-01 00:00	active
+task	S	C	c1	2024-03-01 00:00	2024-03-01 00:00	crit
+task	S	D	m1	2024-04-01 00:00	2024-04-01 00:00	milestone
+task	S	E	e1	2024-05-01 00:00	2024-05-01 00:00	done,crit
+type	gantt

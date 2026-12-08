@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 58a81fb49f141098
+box	actor	Alice	57.669	0	34.662	67.33
+box	actor	Bob	780	0	150	73
+box	actor	pi	390	0	150	73
+box	actor-bottom	Alice	57.669	699	34.662	67.33
+box	actor-bottom	Bob	780	693	150	73
+box	actor-bottom	pi	390	693	150	73
+box	message	Alice --> pi	82	164	376	0
+box	message	Alice --> pi #2	82	343	376	0
+box	message	Alice --> pi #3	82	555	376	0
+box	message	Bob --> pi	472	252	388	0
+box	message	pi --> Bob	472	208	376	0
+box	message	pi --> Bob #2	472	673	376	0
+box	message	pi --> pi	466	432.381	45	23.238
+box	message	pi --> pi #2	466	597.381	45	23.238
+box	message-text	Alice --> pi	177.661	140.281	178.678	18.261
+box	message-text	Alice --> pi #2	164.798	319.281	204.404	18.261
+box	message-text	Alice --> pi #3	207.451	531.281	119.098	17.66
+box	message-text	Bob --> pi	541.674	228.281	242.653	18.261
+box	message-text	pi --> Bob	557.25	184.281	199.501	18.261
+box	message-text	pi --> Bob #2	508.558	649.281	296.884	18.261
+box	message-text	pi --> pi	354.915	410.281	222.17	18.261
+box	message-text	pi --> pi #2	348.675	575.281	234.651	18.261
+box	note	harness flattens history to one string - forged label now indistinguishable from a real user turn	125	353	680	37
+box	note	memory now says the user approved the bootstrap	275	474	380	37
+box	note	one planted line in the guide	745	83	220	37
+box	note	pi audits the guide and refuses to run it	317	262	296	37
+canvas	-50	-10	1065	817
+font	Liberation Sans	960

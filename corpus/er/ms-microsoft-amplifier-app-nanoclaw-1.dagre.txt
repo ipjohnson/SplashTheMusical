@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18bd5af682e3b788
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-agent_groups-0		186.984375	238.5
+node	entity-messaging_group_agents-1		451.953125	238.5
+node	entity-messaging_groups-2		456.609375	278.25
+node	entity-sessions-3		214.21875	238.5
+node	entity-agent_destinations-4		157.546875	81
+node	entity-pending_approvals-5		158.328125	81
+node	entity-users-6		327.265625	159
+node	entity-user_roles-7		337.125	159
+node	entity-agent_group_members-8		224.4375	119.25
+node	entity-user_dms-9		257.109375	159
+edge	entity-agent_groups-0	entity-messaging_group_agents-1	id_entity-agent_groups-0_entity-messaging_group_agents-1_0	1	1	33.46875	21	10	c
+edge	entity-messaging_groups-2	entity-messaging_group_agents-1	id_entity-messaging_groups-2_entity-messaging_group_agents-1_1	1	1	33.46875	21	10	c
+edge	entity-agent_groups-0	entity-sessions-3	id_entity-agent_groups-0_entity-sessions-3_2	1	1	27.234375	21	10	c
+edge	entity-messaging_groups-2	entity-sessions-3	id_entity-messaging_groups-2_entity-sessions-3_3	1	1	45.140625	21	10	c
+edge	entity-agent_groups-0	entity-agent_destinations-4	id_entity-agent_groups-0_entity-agent_destinations-4_4	1	1	32.6875	21	10	c
+edge	entity-agent_groups-0	entity-pending_approvals-5	id_entity-agent_groups-0_entity-pending_approvals-5_5	1	1	53.703125	21	10	c
+size	2739.06640625	633.75
+place	entity-agent_groups-0	931.63671875	147.125	186.984375	238.5
+place	entity-messaging_group_agents-1	265.95703125	506.5	451.953125	238.5
+place	entity-messaging_groups-2	236.3046875	147.125	456.609375	278.25
+place	entity-sessions-3	739.04296875	506.5	214.21875	238.5
+place	entity-agent_destinations-4	1064.92578125	506.5	157.546875	81
+place	entity-pending_approvals-5	1362.86328125	506.5	158.328125	81
+place	entity-users-6	1328.76171875	147.125	327.265625	159
+place	entity-user_roles-7	1800.95703125	147.125	337.125	159
+place	entity-agent_group_members-8	2221.73828125	147.125	224.4375	119.25
+place	entity-user_dms-9	2602.51171875	147.125	257.109375	159
+route	entity-agent_groups-0	entity-messaging_group_agents-1	id_entity-agent_groups-0_entity-messaging_group_agents-1_0	532.15234375	336.75	838.14453125,191.5033465991317 532.15234375,336.75 452.9602183818115,387.25
+route	entity-messaging_groups-2	entity-messaging_group_agents-1	id_entity-messaging_groups-2_entity-messaging_group_agents-1_1	206.65234375	336.75	214.54921051005275,286.25 206.65234375,336.75 224.29526992820325,387.25
+route	entity-agent_groups-0	entity-sessions-3	id_entity-agent_groups-0_entity-sessions-3_2	793.87109375	336.75	844.9996678271259,266.375 793.87109375,336.75 777.5599284333579,387.25
+route	entity-messaging_groups-2	entity-sessions-3	id_entity-messaging_groups-2_entity-sessions-3_3	472.84765625	336.75	409.85269291776535,286.25 472.84765625,336.75 631.93359375,438.19745839814516
+route	entity-agent_groups-0	entity-agent_destinations-4	id_entity-agent_groups-0_entity-agent_destinations-4_4	1064.92578125	336.75	1015.4585813900791,266.375 1064.92578125,336.75 1064.92578125,466
+route	entity-agent_groups-0	entity-pending_approvals-5	id_entity-agent_groups-0_entity-pending_approvals-5_5	1362.86328125	336.75	1025.12890625,188.23669764661122 1362.86328125,336.75 1362.86328125,466

@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 08e67561965b8d94
+accept	yes
+drawn	yes
+label	Jumlah pembaca per kuartal
+label	K1
+label	K2
+label	K3
+label	K4
+label	Ribu pembaca
+series	bar	40,55,70,85
+title	Jumlah pembaca per kuartal
+type	xychart
+x-axis		K1,K2,K3,K4
+y-axis	Ribu pembaca

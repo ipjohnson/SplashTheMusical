@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4440612d5bdf23cd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	K8s1	ASG1_ML	none	arrow	dotted	Pod IPs
+edge	K8s1	ASG1_Web	none	arrow	dotted	Pod IPs
+edge	K8s1	ASG2_ML	none	arrow	dotted	Cross-sub Pod IPs
+edge	K8s1	ASG2_Web	none	arrow	dotted	Cross-sub Pod IPs
+edge	K8s2	ASG1_DB	none	arrow	dotted	Cross-sub Pod IPs
+edge	K8s2	ASG1_ML	none	arrow	dotted	Cross-sub Pod IPs
+edge	K8s2	ASG2_DB	none	arrow	dotted	Pod IPs
+edge	K8s2	ASG2_ML	none	arrow	dotted	Pod IPs
+edge	NSG1	ASG1_DB	none	arrow	solid
+edge	NSG1	ASG1_ML	none	arrow	solid
+edge	NSG1	ASG1_Web	none	arrow	solid
+edge	NSG2	ASG2_DB	none	arrow	solid
+edge	NSG2	ASG2_ML	none	arrow	solid
+edge	NSG2	ASG2_Web	none	arrow	solid
+group	Sub1	Subscription 1 (Same Region)	ASG1_DB,ASG1_ML,ASG1_Web,K8s1,NSG1
+group	Sub2	Subscription 2 (Same Region)	ASG2_DB,ASG2_ML,ASG2_Web,K8s2,NSG2
+node	ASG1_DB	AsgDB (Pod IPs from Sub1 & Sub2)	rect
+node	ASG1_ML	AsgML (Pod IPs from Sub1 & Sub2)	rect
+node	ASG1_Web	AsgWeb (Pod IPs from Sub1 & Sub2)	rect
+node	ASG2_DB	AsgDB (Pod IPs from Sub1 & Sub2)	rect
+node	ASG2_ML	AsgML (Pod IPs from Sub1 & Sub2)	rect
+node	ASG2_Web	AsgWeb (Pod IPs from Sub1 & Sub2)	rect
+node	K8s1	K8s Cluster 1 (WebPods, MLPods)	rect
+node	K8s2	K8s Cluster 2 (MLPods, DBPods)	rect
+node	NSG1	NSG1 Rules reference ASG1s	rect
+node	NSG2	NSG2 Rules reference ASG2s	rect
+type	flowchart-v2

@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 778755e33abec8cd
+box	edge	Idle --> Idle	244	187.833	20	4.333
+box	edge	Idle --> Running	112	208.5	191	141.667
+box	edge	Idle --> Shutdown	345.333	208.5	141	304
+box	edge	Running --> Idle	241.333	214	90.667	141.667
+box	edge	Running --> Shutdown	222	392.667	84.667	119.833
+box	edge	Shutdown --> [*]end@root	326	555	0	95.5
+box	edge	[*]start@root --> Idle	332	26	0	140
+box	edge-label	Idle --> Idle	40	148	200	84
+box	edge-label	Idle --> Running	12	272	200	42
+box	edge-label	Idle --> Shutdown	386.333	354	200	42
+box	edge-label	Running --> Idle	232	272	200	42
+box	edge-label	Running --> Shutdown	122	436	200	42
+box	edge-label	Shutdown --> [*]end@root	251.5	595	148.641	21
+box	edge-label	[*]start@root --> Idle	232	66	200	42
+box	node	Idle	264	171.5	136	37
+box	node	Running	154	355.667	136	37
+box	node	Shutdown	258	518	136	37
+box	node	[*]end@root	319	656	14.013	14
+box	node	[*]start@root	325	12	14	14
+canvas	4	4	590.333	674
+font	Liberation Sans	616

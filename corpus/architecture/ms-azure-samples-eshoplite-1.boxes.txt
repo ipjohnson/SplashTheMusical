@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4689ac6187c0e2ea
+box	edge	EShopMcpServer --> OnlineResearcher	-294.418	-393.417	138.43	119.172
+box	edge	EShopMcpServer --> ParkInfoAgent	-155.988	-474.579	23.955	200.334
+box	edge	EShopMcpServer --> Products	-333.126	-274.245	177.138	135.95
+box	edge	EShopMcpServer --> WeatherAgent	-345.63	-475.082	189.642	200.838
+box	edge	Products --> Sql	-502.153	-301.463	169.027	163.169
+box	edge	Store --> EShopMcpServer	-358.094	-274.245	122.106	0
+box	group	acapps	-663.153	-557.582	632.165	518.788
+box	group	diagram	-3.773	54.531	724.926	634.051
+box	service	AppInsights	205.347	182.125	80	121.567
+box	service	AzureOpenAI	259.454	312.709	100.45	103.967
+box	service	AzureOpenAIFoundry	72.286	97.031	112.882	121.567
+box	service	ContainerRegistry	571.153	549.083	80	121.567
+box	service	EShopMcpServer	-253.32	-314.245	114.663	139.167
+box	service	ManagedIdentity	443.839	502.901	80	121.567
+box	service	OnlineResearcher	-391.749	-433.417	114.663	121.567
+box	service	ParkInfoAgent	-228.46	-514.579	112.853	121.567
+box	service	Products	-413.126	-178.294	80	121.567
+box	service	Sql	-583.93	-341.463	83.553	121.567
+box	service	StorageAccount	391.161	359.879	117.348	103.967
+box	service	Store	-442.103	-314.245	88.018	121.567
+box	service	WeatherAgent	-438.379	-515.082	105.499	103.967
+canvas	-703.153	-597.582	1464.307	1326.165
+font	Liberation Sans	552

@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75963c4b11a8bec3
+box	actor	Agent	0	0	150	73
+box	actor	Consumer	726.5	0	150	73
+box	actor	Queue	501.5	0	175	73
+box	actor	Receiver	220.5	0	229	73
+box	actor-bottom	Agent	0	445	150	73
+box	actor-bottom	Consumer	726.5	445	150	73
+box	actor-bottom	Queue	501.5	445	175	73
+box	actor-bottom	Receiver	220.5	445	229	73
+box	message	Agent --> Consumer	76	293	718.5	0
+box	message	Agent --> Receiver	76	117	252	0
+box	message	Agent --> Receiver #2	76	381	252	0
+box	message	Consumer --> Agent	82	337	718.5	0
+box	message	Queue --> Receiver	342	205	246	0
+box	message	Receiver --> Agent	82	249	252	0
+box	message	Receiver --> Queue	336	161	246	0
+box	message	Receiver --> Queue #2	336	425	246	0
+box	message-text	Agent --> Consumer	410.109	269.277	49.783	18.683
+box	message-text	Agent --> Receiver	106.881	93.277	190.238	18.683
+box	message-text	Agent --> Receiver #2	109.995	357.277	184.01	18.683
+box	message-text	Consumer --> Agent	402.33	313.277	77.341	18.683
+box	message-text	Queue --> Receiver	375.875	181.277	178.249	18.683
+box	message-text	Receiver --> Agent	148.428	225.277	119.144	18.683
+box	message-text	Receiver --> Queue	366.995	137.277	184.01	18.683
+box	message-text	Receiver --> Queue #2	377.65	401.277	162.699	18.683
+canvas	-50	-10	976.5	569
+font	Liberation Sans	550

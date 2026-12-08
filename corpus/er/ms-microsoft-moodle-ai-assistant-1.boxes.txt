@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d47f1ce0c7ca28fa
+box	entity	local_aichat_course_settings	838.43	111.375	229.781	278.25
+box	entity	local_aichat_embeddings	445.492	12	352.938	477
+box	entity	local_aichat_feedback	12	929.5	265.781	238.5
+box	entity	local_aichat_messages	129.398	590	332.437	238.5
+box	entity	local_aichat_threads	185.742	171	219.75	318
+box	entity	local_aichat_token_usage	317.781	929.5	257.125	318
+box	relation	local_aichat_messages --> local_aichat_feedback	144.891	828.5	98.654	101
+box	relation	local_aichat_messages --> local_aichat_token_usage	347.69	828.5	98.654	101
+box	relation	local_aichat_threads --> local_aichat_messages	295.617	489	0	101
+box	relation-label	local_aichat_messages --> local_aichat_feedback	106.891	868.5	75.516	21
+box	relation-label	local_aichat_messages --> local_aichat_token_usage	406.344	868.5	79.375	21
+box	relation-label	local_aichat_threads --> local_aichat_messages	265.117	529	60.703	21
+canvas	4	4	1072.211	1251.5
+font	Liberation Sans	1636

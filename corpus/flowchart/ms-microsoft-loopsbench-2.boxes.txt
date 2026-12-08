@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b91705c57685b1b2
+box	edge	Agent --> AgentController	780.406	23	121.922	16.833
+box	edge	AgentController --> Agent	776.406	48.167	121.922	16.833
+box	edge	AgentController --> EventStream	445.922	23	178.484	56
+box	edge	EventStream --> AgentController	441.922	48.167	178.484	35.833
+box	edge	EventStream --> Runtime	441.922	94	178.484	56
+box	edge	Frontend --> EventStream	164	86.5	121.922	0
+box	edge	Runtime --> EventStream	445.922	89	178.484	35.833
+box	edge-label	Agent --> AgentController	816.406	12	45.922	21
+box	edge-label	AgentController --> Agent	823.016	54	32.703	21
+box	edge-label	AgentController --> EventStream	520.203	12	45.922	21
+box	edge-label	EventStream --> AgentController	501.922	54	82.484	21
+box	edge-label	EventStream --> Runtime	520.203	139	45.922	21
+box	edge-label	Frontend --> EventStream	204	75.5	45.922	21
+box	edge-label	Runtime --> EventStream	501.922	97	82.484	21
+box	node	Agent	902.328	21.5	152	45
+box	node	AgentController	624.406	21.5	152	45
+box	node	EventStream	289.922	64	152	45
+box	node	Frontend	12	64	152	45
+box	node	Runtime	624.406	106.5	152	45
+canvas	4	4	1058.328	164
+font	Liberation Sans	206

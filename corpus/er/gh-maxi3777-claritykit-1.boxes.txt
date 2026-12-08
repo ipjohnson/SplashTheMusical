@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f77470fd22dee6d9
+box	entity	BOOKMARKS	256.594	232.25	182.438	198.75
+box	entity	BOOKMARK_TAGS	485.625	532	195.625	119.25
+box	entity	SNAPSHOTS	250	532	195.625	159
+box	entity	SYNC_LOG	12	532	198	198.75
+box	entity	TAGS	537.06	311.75	151.297	119.25
+box	entity	USERS	246.484	12	202.656	119.25
+box	relation	BOOKMARKS --> BOOKMARK_TAGS	388.422	431	165.745	101
+box	relation	BOOKMARKS --> SNAPSHOTS	347.813	431	0	101
+box	relation	BOOKMARKS --> SYNC_LOG	111	431	196.203	101
+box	relation	TAGS --> BOOKMARK_TAGS	612.708	431	0	101
+box	relation	USERS --> BOOKMARKS	347.813	131.25	0	101
+box	relation-label	BOOKMARKS --> BOOKMARK_TAGS	542.667	471	22.578	21
+box	relation-label	BOOKMARKS --> SNAPSHOTS	336.313	471	22.578	21
+box	relation-label	BOOKMARKS --> SYNC_LOG	82	471	57.594	21
+box	relation-label	TAGS --> BOOKMARK_TAGS	590.208	471	44.375	21
+box	relation-label	USERS --> BOOKMARKS	331.312	171.25	32.687	21
+canvas	4	4	692.357	734.75
+font	Liberation Sans	546

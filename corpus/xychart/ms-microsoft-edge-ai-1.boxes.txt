@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1ee4f94736816527
+box	axis	x	59.578	468	506.975	27
+box	axis	y	5	42.15	53.578	424.85
+box	axis-title	y	5	199.888	17	109.375
+box	category	Apr 2025	61.906	479	56.828	16
+box	category	Aug 2025	357.337	479	59.953	16
+box	category	Jul 2025	286.597	479	52.938	16
+box	category	Jun 2025	210.012	479	57.609	16
+box	category	May 2025	133.827	479	61.484	16
+box	category	Oct 2025	507.397	479	56.828	16
+box	category	Sep 2025	431.586	479	59.953	16
+box	plot	plot	90.32	50.15	445.491	408.85
+box	series	0	90.32	50.15	445.491	408.85
+box	series	1	90.32	102.186	445.491	327.079
+box	title	Monthly PR Activity Trends	194.128	8.356	237.875	22.15
+canvas	0	0	700	500
+font	Liberation Sans	280

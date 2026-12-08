@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a97358130a048aea
+box	class	AzureModel	28.48	253.029	167.095	117.104
+box	class	Model	12.245	12.132	199.526	201.044
+box	relation	Model --> AzureModel	111.541	230.133	0.379	22.699
+canvas	4.245	-46	215.526	424.134
+font	Liberation Sans	250

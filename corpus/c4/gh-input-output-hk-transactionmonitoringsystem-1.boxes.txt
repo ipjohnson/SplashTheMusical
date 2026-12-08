@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4b3d012b0da7dd11
+box	boundary	blockchain	150	469.381	632	286.691
+box	element	cardano_node	200	569.381	216	99.189
+box	element	ogmios	516	569.381	216	136.691
+box	element	tms	466	166	216	190.357
+box	element	user	150	166	216	197.381
+box	rel-label	ogmios --> cardano_node	466.158	623.002	60.684	13.077
+box	rel-label	tms --> ogmios	600.614	457.52	98.336	13.188
+box	rel-label	user --> tms	410.686	257.644	124.025	13.188
+box	title	System Context: Cardano Transaction Monitoring System	216	5.734	407.033	17.832
+canvas	0	-70	932	926.072
+font	Liberation Sans	1468

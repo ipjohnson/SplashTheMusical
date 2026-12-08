@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d81b9cf08b62339f
+box	card	DAG-of-DAGs：Snakemake/Airflow/dbt 血缘	107.5	-32	185	92
+box	card	Staff-Engineer 评审：单点故障与坏味道	312.5	-275	185	68
+box	card	Trace2Seq：OTel/Jaeger 追踪转时序图	107.5	-275	185	92
+box	card	Tube-Map 模式：地铁风格重绘任意图	107.5	-178	185	68
+box	card	buildup：逐节点显现动画	722.5	-202	185	68
+box	card	compress：大图转高管摘要	722.5	-129	185	68
+box	card	prdiff：PR 图表 diff 机器人 + Action	722.5	17	185	68
+box	card	raster2drawio：图片转可编辑 .drawio	722.5	-275	185	68
+box	card	runbook：点击式排查手册	722.5	-56	185	68
+box	card	威胁建模叠加：信任边界 + STRIDE	312.5	-202	185	68
+box	card	思维导图功能全景进 README	722.5	90	185	68
+box	card	文档：5 个新脚本的 USAGE 示例	517.5	-275	185	68
+box	card	旁白讲解：逆向说明 + TTS + 视频	107.5	-105	185	68
+box	column	已完成	715	-300	200	468
+box	column	待办	305	-300	200	176
+box	column	进行中	510	-300	200	103
+box	column	需求池	100	-300	200	370
+canvas	90	-310	835	488
+font	Liberation Sans	358
+font	蘋方-簡	244

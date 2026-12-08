@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e1e7e24cb999158
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ORDER_HEADER	ORDER_HEADER
+entity	PRODUCT	PRODUCT
+entity	REGISTERED_STORE	REGISTERED_STORE
+entity	SHOP	SHOP
+entity	SHOP_LOCATION	SHOP_LOCATION
+entity	SYNCHRONIZATION_INFO	SYNCHRONIZATION_INFO
+label	OAuth tokens (by URL)
+label	ORDER_HEADER
+label	PRODUCT
+label	REGISTERED_STORE
+label	SHOP
+label	SHOP_LOCATION
+label	SYNCHRONIZATION_INFO
+label	contains
+label	contains
+label	maps
+label	tracks
+relation	SHOP	ORDER_HEADER	one	zero-or-more	identifying	contains
+relation	SHOP	PRODUCT	one	zero-or-more	identifying	contains
+relation	SHOP	REGISTERED_STORE	one	one	non-identifying	OAuth tokens (by URL)
+relation	SHOP	SHOP_LOCATION	one	zero-or-more	identifying	maps
+relation	SHOP	SYNCHRONIZATION_INFO	one	zero-or-more	identifying	tracks
+type	er

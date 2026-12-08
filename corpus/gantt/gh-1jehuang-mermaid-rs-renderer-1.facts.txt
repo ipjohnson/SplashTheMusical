@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 276c8474274911fa
+accept	yes
+drawn	yes
+label	Analyze
+label	Build Plan
+label	Delivery
+label	Implement
+label	Prototype
+label	Research
+label	Ship
+label	Test
+section	Delivery
+section	Research
+task	Delivery	Implement	b1	2020-02-01 00:00	2020-02-15 00:00
+task	Delivery	Ship		2020-02-15 00:00	2020-02-16 00:00	milestone
+task	Delivery	Test		2020-02-15 00:00	2020-02-22 00:00
+task	Research	Analyze	a1	2020-01-01 00:00	2020-01-11 00:00	done
+task	Research	Prototype		2020-01-11 00:00	2020-01-18 00:00	active
+title	Build Plan
+type	gantt

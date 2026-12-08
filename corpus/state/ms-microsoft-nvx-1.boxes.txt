@@ -1,0 +1,34 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6e0c174bfc9e7bb3
+box	edge	Capturing --> Failed	309.997	400	66.635	95.5
+box	edge	Capturing --> Published	152.583	400	118.747	95.5
+box	edge	Capturing --> Running	309.997	246.5	65.94	116.5
+box	edge	Constructing --> Failed	404.938	103	226.309	392.5
+box	edge	Constructing --> Running	375.938	103	0	95.5
+box	edge	Failed --> [*]end@root	395.966	538	0	131.5
+box	edge	Published --> Constructing	62.5	108.5	284.438	392.5
+box	edge	Published --> [*]end@root	133.25	538	264.213	131.5
+box	edge	Running --> Capturing	205.391	241	141.547	116.5
+box	edge	Running --> Stopping	404.937	241	105.31	331.5
+box	edge	Stopping --> [*]end@root	394.469	615	115.778	54.5
+box	edge	[*]start@root --> Constructing	375.938	26	0	34.5
+box	edge-label	Capturing --> Failed	286.133	440	180.563	21
+box	edge-label	Capturing --> Published	143.195	440	122.937	21
+box	edge-label	Capturing --> Running	297.937	291.5	155.672	21
+box	edge-label	Constructing --> Failed	531.247	281	200	42
+box	edge-label	Constructing --> Running	298.437	143	154.094	21
+box	edge-label	Published --> Constructing	12	291.5	100.391	21
+box	edge-label	Published --> [*]end@root	42.25	586	181.328	21
+box	edge-label	Running --> Capturing	132.391	291.5	145.547	21
+box	edge-label	Running --> Stopping	441.747	371	136.969	21
+box	node	Capturing	222.664	363	136	37
+box	node	Constructing	307.937	66	136	37
+box	node	Failed	327.966	501	136	37
+box	node	Published	65.25	501	136	37
+box	node	Running	307.937	204	136	37
+box	node	Stopping	442.247	578	136	37
+box	node	[*]end@root	390.463	675	14.013	14
+box	node	[*]start@root	368.938	12	14	14
+canvas	4	4	735.247	693
+font	Liberation Sans	562

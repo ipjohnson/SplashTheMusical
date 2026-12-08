@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 79e00ef180553465
+box	entity	AUTHOR	328.094	12	230	79.5
+box	entity	PAPER	299.055	192.5	288.078	198.75
+box	entity	TOPIC	12	492.25	400.125	79.5
+box	entity	VENUE	452.125	492.25	444	79.5
+box	relation	AUTHOR --> PAPER	443.094	91.5	0	101
+box	relation	PAPER --> TOPIC	212.063	391.25	186.352	101
+box	relation	PAPER --> VENUE	487.773	391.25	186.352	101
+box	relation-label	AUTHOR --> PAPER	416.594	131.5	52.109	21
+box	relation-label	PAPER --> TOPIC	187.563	431.25	48.234	21
+box	relation-label	PAPER --> VENUE	623.125	431.25	101.156	21
+canvas	4	4	900.125	575.75
+font	Liberation Sans	450

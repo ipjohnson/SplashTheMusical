@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d79ad50311f3882c
+accept	yes
+actor	AM	Azure Monitor	participant
+actor	S	Service	participant
+actor	U	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	AM	U	dashed	filled	Insight/Alert
+message	S	AM	dashed	filled	Telemetry
+message	U	S	solid	filled	Request
+type	sequence

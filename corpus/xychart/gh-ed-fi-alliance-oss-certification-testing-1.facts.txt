@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c1aea265219108a4
+accept	yes
+drawn	yes
+label	Sprint 1 End (Jun 10)
+label	Sprint 2 End (Jun 24)
+label	Sprint 3 End (Jul 8)
+label	Start (May 28)
+label	Story Point Burndown — Remaining Dev Points
+label	Story Points Remaining
+series	bar	36,25,14,0
+series	line	36,25,14,0
+title	Story Point Burndown — Remaining Dev Points
+type	xychart
+x-axis		Start (May 28),Sprint 1 End (Jun 10),Sprint 2 End (Jun 24),Sprint 3 End (Jul 8)
+y-axis	Story Points Remaining

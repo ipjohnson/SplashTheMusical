@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3c858ace28ae5959
+box	edge	Agent --> Intake	88	142	0	36
+box	edge	Manager --> Agent	88	57	0	36
+box	node	Agent	12	97	152	45
+box	node	Intake	12	182	152	66
+box	node	Manager	12	12	152	45
+canvas	4	4	168	252
+font	Liberation Sans	100

@@ -1,0 +1,52 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6357feaff7652337
+box	edge	AFXDP1 --> DEMUX	415	545	79	70
+box	edge	AFXDP2 --> DEMUX	538	545	79	70
+box	edge	BIND --> CONN1	112	1147.391	360	114
+box	edge	BIND --> CONN2	314	1147.391	180	114
+box	edge	BIND --> CONN3	516	1147.391	0	114
+box	edge	BIND --> LIST1	538	1147.391	180	114
+box	edge	BIND --> LIST2	560	1147.391	360	114
+box	edge	CX1 --> BIND	213	848	263.4	229.391
+box	edge	CX2 --> BIND	415	848	87.8	229.391
+box	edge	CX3 --> BIND	529.2	848	87.8	229.391
+box	edge	CX4 --> BIND	555.6	848	263.4	229.391
+box	edge	DEMUX --> CX1	213	685	263.4	114
+box	edge	DEMUX --> CX2	415	685	87.8	114
+box	edge	DEMUX --> CX3	529.2	685	87.8	114
+box	edge	DEMUX --> CX4	555.6	685	263.4	114
+box	edge	NIC --> RSS1	415	57	79	94
+box	edge	NIC --> RSS2	538	57	79	94
+box	edge	RSS1 --> XDP_PROG1	415	200	0	65
+box	edge	RSS2 --> XDP_PROG2	617	200	0	65
+box	edge	XDP_PROG1 --> XDP_RULES	415	335	79.267	56
+box	edge	XDP_PROG2 --> XDP_RULES	537.733	335	79.267	56
+box	edge	XDP_RULES --> AFXDP1	415	440	79.267	56
+box	edge	XDP_RULES --> AFXDP2	537.733	440	79.267	56
+box	edge-label	RSS1 --> XDP_PROG1	378.5	224	72.391	21
+box	edge-label	RSS2 --> XDP_PROG2	580.5	224	72.391	21
+box	group	CXPLAT_POOL	113	755	806	117
+box	group	MSQUIC_OBJECTS	12	1217.391	1008	117
+box	group	XDP_ENGINE	315	107	402	462
+box	node	AFXDP1	339	500	152	45
+box	node	AFXDP2	541	500	152	45
+box	node	BIND	440	1081.391	152	66
+box	node	CONN1	36	1265.391	152	45
+box	node	CONN2	238	1265.391	152	45
+box	node	CONN3	440	1265.391	152	45
+box	node	CX1	137	803	152	45
+box	node	CX2	339	803	152	45
+box	node	CX3	541	803	152	45
+box	node	CX4	743	803	152	45
+box	node	DEMUX	440	619	152	66
+box	node	LIST1	642	1265.391	152	45
+box	node	LIST2	844	1265.391	152	45
+box	node	NIC	440	12	152	45
+box	node	RSS1	339	155	152	45
+box	node	RSS2	541	155	152	45
+box	node	XDP_PROG1	339	269	152	66
+box	node	XDP_PROG2	541	269	152	66
+box	node	XDP_RULES	440	395	152	45
+canvas	4	4	1024	1338.391
+font	Liberation Sans	640

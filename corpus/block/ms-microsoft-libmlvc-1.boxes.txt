@@ -1,0 +1,147 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 80f9f485e6555ba7
+box	block	F0	0	-308	60.469	40
+box	block	F1	0	-212	60.469	40
+box	block	F10	136.937	-116	60.469	40
+box	block	F11	136.937	-20	60.469	40
+box	block	F12	136.937	76	60.469	40
+box	block	F13	136.937	172	60.469	40
+box	block	F14	136.937	268	60.469	40
+box	block	F15	136.937	364	60.469	40
+box	block	F16	273.875	-308	60.469	40
+box	block	F17	273.875	-212	60.469	40
+box	block	F18	273.875	-116	60.469	40
+box	block	F19	273.875	-20	60.469	40
+box	block	F2	0	-116	60.469	40
+box	block	F20	273.875	76	60.469	40
+box	block	F21	273.875	172	60.469	40
+box	block	F22	273.875	268	60.469	40
+box	block	F23	273.875	364	60.469	40
+box	block	F24	410.813	-308	60.469	40
+box	block	F25	410.813	-212	60.469	40
+box	block	F26	410.813	-116	60.469	40
+box	block	F27	410.813	-20	60.469	40
+box	block	F28	410.813	76	60.469	40
+box	block	F29	410.813	172	60.469	40
+box	block	F3	0	-20	60.469	40
+box	block	F30	410.813	268	60.469	40
+box	block	F31	410.813	364	60.469	40
+box	block	F32	547.75	-308	60.469	40
+box	block	F33	547.75	-212	60.469	40
+box	block	F34	547.75	-116	60.469	40
+box	block	F35	547.75	-20	60.469	40
+box	block	F36	547.75	76	60.469	40
+box	block	F37	547.75	172	60.469	40
+box	block	F38	547.75	268	60.469	40
+box	block	F39	547.75	364	60.469	40
+box	block	F4	0	76	60.469	40
+box	block	F40	684.688	-308	60.469	40
+box	block	F41	684.688	-212	60.469	40
+box	block	F42	684.688	-116	60.469	40
+box	block	F43	684.688	-20	60.469	40
+box	block	F44	684.688	76	60.469	40
+box	block	F45	684.688	172	60.469	40
+box	block	F46	684.688	268	60.469	40
+box	block	F47	684.688	364	60.469	40
+box	block	F48	821.625	-308	60.469	40
+box	block	F49	821.625	-212	60.469	40
+box	block	F5	0	172	60.469	40
+box	block	F50	821.625	-116	60.469	40
+box	block	F51	821.625	-20	60.469	40
+box	block	F52	821.625	76	60.469	40
+box	block	F53	821.625	172	60.469	40
+box	block	F54	821.625	268	60.469	40
+box	block	F55	821.625	364	60.469	40
+box	block	F56	958.563	-308	60.469	40
+box	block	F57	958.563	-212	60.469	40
+box	block	F58	958.563	-116	60.469	40
+box	block	F59	958.563	-20	60.469	40
+box	block	F6	0	268	60.469	40
+box	block	F60	958.563	76	60.469	40
+box	block	F61	958.563	172	60.469	40
+box	block	F62	958.563	268	60.469	40
+box	block	F63	958.563	364	60.469	40
+box	block	F7	0	364	60.469	40
+box	block	F8	136.937	-308	60.469	40
+box	block	F9	136.937	-212	60.469	40
+box	block	H0	0	-404	60.469	40
+box	block	H1	136.937	-404	60.469	40
+box	block	H2	273.875	-404	60.469	40
+box	block	H3	410.813	-404	60.469	40
+box	block	H4	547.75	-404	60.469	40
+box	block	H5	684.688	-404	60.469	40
+box	block	H6	821.625	-404	60.469	40
+box	block	H7	958.563	-404	60.469	40
+box	block	HS0	68.469	-404	60.469	40
+box	block	HS1	205.406	-404	60.469	40
+box	block	HS2	342.344	-404	60.469	40
+box	block	HS3	479.281	-404	60.469	40
+box	block	HS4	616.219	-404	60.469	40
+box	block	HS5	753.156	-404	60.469	40
+box	block	HS6	890.094	-404	60.469	40
+box	edge	F0 --> F1	30.234	-268	0	52
+box	edge	F1 --> F2	30.234	-172	0	52
+box	edge	F10 --> F11	167.172	-76	0	52
+box	edge	F11 --> F12	167.172	20	0	52
+box	edge	F12 --> F13	167.172	116	0	52
+box	edge	F13 --> F14	167.172	212	0	52
+box	edge	F14 --> F15	167.172	308	0	52
+box	edge	F17 --> F18	304.109	-172	0	52
+box	edge	F17 --> F24	332.638	-265.704	76.605	53.704
+box	edge	F18 --> F19	304.109	-76	0	52
+box	edge	F19 --> F20	304.109	20	0	52
+box	edge	F2 --> F3	30.234	-76	0	52
+box	edge	F2 --> F8	44.499	-264.743	106.086	148.743
+box	edge	F20 --> F21	304.109	116	0	52
+box	edge	F21 --> F22	304.109	212	0	52
+box	edge	F21 --> F23	304.109	212	0	148
+box	edge	F24 --> F25	441.047	-268	0	52
+box	edge	F24 --> F32	471.281	-288	72.469	0
+box	edge	F25 --> F26	441.047	-172	0	52
+box	edge	F26 --> F27	441.047	-76	0	52
+box	edge	F27 --> F28	441.047	20	0	52
+box	edge	F28 --> F29	441.047	116	0	52
+box	edge	F29 --> F30	441.047	212	0	52
+box	edge	F3 --> F4	30.234	20	0	52
+box	edge	F30 --> F31	441.047	308	0	52
+box	edge	F32 --> F33	577.984	-268	0	52
+box	edge	F32 --> F34	577.984	-268	0	148
+box	edge	F32 --> F40	608.219	-288	72.469	0
+box	edge	F34 --> F35	577.984	-76	0	52
+box	edge	F34 --> F36	577.984	-76	0	148
+box	edge	F36 --> F37	577.984	116	0	52
+box	edge	F36 --> F38	577.984	116	0	148
+box	edge	F38 --> F39	577.984	308	0	52
+box	edge	F4 --> F5	30.234	116	0	52
+box	edge	F40 --> F41	714.922	-268	0	52
+box	edge	F40 --> F44	714.922	-268	0	340
+box	edge	F40 --> F45	714.922	-268	0	436
+box	edge	F40 --> F48	745.156	-288	72.469	0
+box	edge	F41 --> F42	714.922	-172	0	52
+box	edge	F42 --> F43	714.922	-76	0	52
+box	edge	F45 --> F46	714.922	212	0	52
+box	edge	F46 --> F47	714.922	308	0	52
+box	edge	F48 --> F49	851.859	-268	0	52
+box	edge	F48 --> F56	882.094	-288	72.469	0
+box	edge	F49 --> F50	851.859	-172	0	52
+box	edge	F5 --> F6	30.234	212	0	52
+box	edge	F50 --> F51	851.859	-76	0	52
+box	edge	F51 --> F52	851.859	20	0	52
+box	edge	F52 --> F53	851.859	116	0	52
+box	edge	F53 --> F54	851.859	212	0	52
+box	edge	F54 --> F55	851.859	308	0	52
+box	edge	F56 --> F57	988.797	-268	0	52
+box	edge	F57 --> F58	988.797	-172	0	52
+box	edge	F58 --> F59	988.797	-76	0	52
+box	edge	F59 --> F60	988.797	20	0	52
+box	edge	F6 --> F7	30.234	308	0	52
+box	edge	F60 --> F61	988.797	116	0	52
+box	edge	F61 --> F62	988.797	212	0	52
+box	edge	F62 --> F63	988.797	308	0	52
+box	edge	F8 --> F16	197.406	-288	72.469	0
+box	edge	F8 --> F17	195.701	-268	76.604	53.704
+box	edge	F8 --> F9	167.172	-268	0	52
+box	edge	F9 --> F10	167.172	-172	0	52
+canvas	-5	-409	1029.031	818
+font	Liberation Sans	380

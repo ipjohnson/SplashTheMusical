@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a15af1ecd7a1c419
+box	axis	x-left	122.516	476.203	48.969	17
+box	axis	x-right	354.516	476.203	48.969	17
+box	axis	y-bottom	2.203	338.516	17	48.969
+box	axis	y-top	2.203	126.516	17	48.969
+box	point	技术A	339.542	124.8	32.516	21.797
+box	point	技术B	153.942	379.2	32.516	21.797
+box	quadrant	1	263	45	232	212
+box	quadrant	2	31	45	232	212
+box	quadrant	3	31	257	232	212
+box	quadrant	4	263	257	232	212
+box	title	技术评估	209.234	6.406	81.531	22
+canvas	0	0	500	500
+font	Liberation Sans	4
+font	蘋方-簡	74

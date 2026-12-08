@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd086d13022ad9df
+accept	yes
+actor	IdP	IdP	participant
+actor	Server	Server	participant
+actor	Service	Service	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	IdP	Service	solid	filled	auth token
+message	Server	Service	dashed	filled	request user data
+message	Server	User	dashed	filled	InvokeURL
+message	Server	User	solid	filled	login ticket
+message	Service	IdP	solid	filled	OIDC/SAML login request
+message	Service	Server	dashed	filled	user data
+message	User	Server	solid	filled	login request
+message	User	Service	solid	filled	login via OIDC/SAML
+type	sequence

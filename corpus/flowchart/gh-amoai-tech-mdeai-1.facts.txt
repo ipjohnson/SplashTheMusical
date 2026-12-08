@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f0c901efc0a54cfc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CONF	PAY	none	arrow	solid
+edge	DEL	REV	none	arrow	solid
+edge	O	CONF	none	arrow	solid
+edge	PAY	DEL	none	arrow	solid
+node	CONF	Vendor confirms	rect
+node	DEL	Deliver	rect
+node	O	Order/booking	rect
+node	PAY	Escrow/pay	rect
+node	REV	Review + payout split	rect
+type	flowchart-v2

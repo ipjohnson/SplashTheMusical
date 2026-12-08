@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b28d73f7cb17cccf
+box	actor	ACS	614.5	0	243	73
+box	actor	App	261	0	150	73
+box	actor	You	0	0	196	73
+box	actor-bottom	ACS	614.5	753	243	73
+box	actor-bottom	App	261	753	150	73
+box	actor-bottom	You	0	753	196	73
+box	message	ACS --> App	343	425	392	0
+box	message	ACS --> App #2	343	513	392	0
+box	message	ACS --> App #3	343	645	392	0
+box	message	App --> ACS	337	161	392	0
+box	message	App --> ACS #2	337	293	392	0
+box	message	App --> ACS #3	337	381	392	0
+box	message	App --> ACS #4	337	469	392	0
+box	message	App --> ACS #5	337	601	392	0
+box	message	App --> ACS #6	337	733	392	0
+box	message	You --> ACS	99	205	630	0
+box	message	You --> App	99	117	230	0
+box	message	You --> App #2	99	249	230	0
+box	message	You --> App #3	99	337	230	0
+box	message	You --> App #4	99	557	230	0
+box	message	You --> App #5	99	689	230	0
+box	message-text	ACS --> App	384.275	401.562	309.451	18.32
+box	message-text	ACS --> App #2	383.378	489.562	311.245	18.32
+box	message-text	ACS --> App #3	386.04	621.562	305.92	18.32
+box	message-text	App --> ACS	412.739	137.562	240.523	18.32
+box	message-text	App --> ACS #2	420.066	269.562	225.867	18.32
+box	message-text	App --> ACS #3	438.52	357.562	188.96	18.32
+box	message-text	App --> ACS #4	413.635	445.562	238.729	18.32
+box	message-text	App --> ACS #5	367.836	577.562	330.328	18.32
+box	message-text	App --> ACS #6	434.722	709.562	196.556	18.32
+box	message-text	You --> ACS	257.5	181.562	313	18.32
+box	message-text	You --> App	144.347	93.562	139.306	18.32
+box	message-text	You --> App #2	130.111	225.562	167.778	18.32
+box	message-text	You --> App #3	132.763	313.562	162.473	18.32
+box	message-text	You --> App #4	130.559	533.562	166.881	18.32
+box	message-text	You --> App #5	159.89	665.562	108.22	18.32
+canvas	-50	-10	957.5	877
+font	Liberation Sans	1136

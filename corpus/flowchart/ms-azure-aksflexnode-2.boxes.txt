@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 02a10e46bdc714a0
+box	edge	Agent --> ARM	164	80.667	305.922	148.75
+box	edge	Agent --> Host	164	252.417	305.922	47.5
+box	edge	Agent --> K8S	164	200.667	305.922	40.25
+box	edge	Host --> SideA	625.922	257.417	36	38.333
+box	edge	Host --> SideB	625.922	304.083	36	38.333
+box	edge	RP --> ARM	164	24	305.922	27.333
+box	edge	RP --> K8S	164	49.167	305.922	136.166
+box	edge-label	Agent --> ARM	296.391	143	45.141	21
+box	edge-label	Agent --> Host	255.148	288.917	127.625	21
+box	edge-label	Agent --> K8S	293.281	224	51.359	21
+box	edge-label	RP --> ARM	258.656	13	120.609	21
+box	edge-label	RP --> K8S	224	101	189.922	21
+box	node	ARM	473.922	12	152	108
+box	node	Agent	12	207.917	152	66
+box	node	Host	473.922	277.417	152	45
+box	node	K8S	473.922	160	152	66
+box	node	RP	12	22.5	152	45
+box	node	SideA	665.922	234.917	152	45
+box	node	SideB	665.922	319.917	152	45
+canvas	4	4	821.922	368.917
+font	Liberation Sans	454

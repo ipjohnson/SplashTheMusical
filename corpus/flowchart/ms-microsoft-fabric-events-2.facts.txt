@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 78784a960f93d0d4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ACT	P	none	arrow	solid	Pipeline parameters
+edge	BE	ACT	none	arrow	solid	Item and stock context
+edge	P	R	none	arrow	solid	Saved request
+edge	UDF	BE	none	arrow	solid	Normalized finding
+edge	WMS	UDF	none	arrow	solid	Shortage facts
+node	ACT	Activator Starts request preparation for each finding	rect
+node	BE	Business Event Low-stock finding	stadium
+node	P	Data Pipeline Prepares a replenishment request	rect
+node	R	Lakehouse Files Requests pending approval	cyl
+node	UDF	User Data Function Normalizes the shortage finding	rect
+node	WMS	Warehouse system Detects an item below its stock threshold	rect
+type	flowchart-v2

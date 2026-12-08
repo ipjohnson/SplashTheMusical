@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9563a627092f4478
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B	A	none	arrow	solid
+edge	C	A	none	arrow	solid
+edge	D	B	none	arrow	solid	uses
+edge	F	D	none	arrow	solid	contains
+edge	H	G	none	arrow	solid
+edge	I	G	none	arrow	solid
+group	ClassicalShadows	ClassicalShadows	G,H,I
+group	Estimators	Estimators	X1,X2
+group	Measurement	Measurement	A,B,C,D,E,F
+group	QuantumInformation	QuantumInformation	Q1,Q2,Q3
+node	A	AbstractMeasurementSetting	rect
+node	B	LocalUnitaryMeasurementSetting	rect
+node	C	ComputationalBasisMeasurementSetting	rect
+node	D	MeasurementData	rect
+node	E	MeasurementProbability	rect
+node	F	MeasurementGroup	rect
+node	G	AbstractShadow	rect
+node	H	DenseShadow	rect
+node	I	FactorizedShadow	rect
+node	Q1	get_fidelity	rounded
+node	Q2	get_trace_moment	rounded
+node	Q3	get_selfXEB	rounded
+node	X1	jackknife	rounded
+node	X2	bootstrap?	rounded
+type	flowchart-v2

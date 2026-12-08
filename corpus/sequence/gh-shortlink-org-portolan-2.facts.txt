@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e5de28afec122101
+accept	yes
+actor	p0	client	actor
+actor	p1	shop.pricing	participant
+actor	p2	pricing-pg	participant
+block	alt	in.QuoteID != ""
+config	look	"neo"
+config	theme	"redux-color"
+divider	otherwise
+drawn	yes
+message	p0	p1	solid	filled	GetQuote → GetQuoteResponse
+message	p1	p2	solid	filled	ByBasket
+message	p1	p2	solid	filled	ByID
+type	sequence

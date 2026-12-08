@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 17ec9e665ef1ebef
+box	edge	AUTH --> POLICY	220	826	0	20
+box	edge	CLIENT --> TLS	112	120	0	155
+box	edge	DIRECT --> AUTH	241.733	528	86.267	186
+box	edge	HEADER --> AUTH	112	504	86.267	210
+box	edge	POLICY --> FOUNDRY	220	958	0	152
+box	edge	TLS --> WAF	112	345	0	20
+box	edge	WAF --> HEADER	112	414	0	20
+box	edge-label	CLIENT --> TLS	89	160	45.891	21
+box	edge-label	DIRECT --> AUTH	228	578	200	42
+box	edge-label	HEADER --> AUTH	89	588.5	45.891	21
+box	edge-label	POLICY --> FOUNDRY	120	1032	200	42
+box	group	AGW	11	231	202	297
+box	group	APIM	120	670	200	312
+box	node	AUTH	144	718	152	108
+box	node	CLIENT	36	12	152	108
+box	node	DIRECT	252	441	152	87
+box	node	FOUNDRY	144	1114	152	66
+box	node	HEADER	36	438	152	66
+box	node	POLICY	144	850	152	108
+box	node	TLS	36	279	152	66
+box	node	WAF	36	369	152	45
+canvas	3	4	433	1184
+font	Liberation Sans	738

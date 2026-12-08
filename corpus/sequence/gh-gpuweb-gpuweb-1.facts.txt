@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 70ba95b4d6a8d528
+accept	yes
+actor	Content timeline	Content timeline	participant
+actor	Device timeline	Device timeline	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Content timeline	Device timeline	solid	filled	mapAsync()
+message	Content timeline	Device timeline	solid	filled	unmap()
+message	Device timeline	Content timeline	solid	filled	mapAsync() response
+note	over	Content timeline	[[mapping]] is non-null [[pending_map]] is null
+note	over	Content timeline	[[mapping]] is null [[pending_map]] is non-null
+note	over	Content timeline	[[mapping]] is null [[pending_map]] is null
+note	over	Content timeline	[[mapping]] is null [[pending_map]] is null
+note	over	Device timeline	[[internal state]] is "available"
+note	over	Device timeline	[[internal state]] is "available"
+note	over	Device timeline	[[internal state]] is "unavailable"
+note	over	Device timeline	[[internal state]] is "unavailable"
+type	sequence

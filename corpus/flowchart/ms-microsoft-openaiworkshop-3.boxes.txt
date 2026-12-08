@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ef085c27decd8ba
+box	edge	ACR --> CAE	383.184	364	31.99	227
+box	edge	Backend --> CosmosPE	313.664	688	46.708	449
+box	edge	Backend --> MCP	371.204	688	31.46	113
+box	edge	Backend --> ManagedID	397.284	688	272.122	897.297
+box	edge	Backend --> OpenAIPE	180.105	688	138.939	449
+box	edge	CosmosPE --> CosmosDB	338	1186	44.105	245
+box	edge	MCP --> CosmosPE	380.93	850	47.753	287
+box	edge	MCP --> ManagedID	424.397	850	158.822	735.297
+box	edge	OpenAIPE --> OpenAI	136	1186	44.105	245
+box	edge	User --> Backend	326.174	105	31.99	534
+box	edge-label	ACR --> CAE	378.174	388	73.156	21
+box	edge-label	Backend --> CosmosPE	298.527	1002	73.156	21
+box	edge-label	Backend --> MCP	358.664	760	87.141	21
+box	edge-label	Backend --> ManagedID	615.406	1442.648	107.406	21
+box	edge-label	Backend --> OpenAIPE	159.471	1002	73.156	21
+box	edge-label	MCP --> CosmosPE	391.683	1002	73.156	21
+box	edge-label	MCP --> ManagedID	488	1442.648	107.406	21
+box	edge-label	User --> Backend	303.174	179	45.891	21
+box	group	Azure	12	250	692.952	1429.297
+box	group	CAE	258.164	595	244.5	279
+box	group	CASubnet	234.164	537	292.5	361
+box	group	Internet	226.174	12	200	117
+box	group	PESubnet	80.105	1093	402	117
+box	group	Services	36	1387	402	117
+box	group	VNet	56.105	479	494.559	755
+box	node	ACR	339.174	298	152	66
+box	node	Backend	282.164	643	152	45
+box	node	CosmosDB	262	1435	152	45
+box	node	CosmosPE	306.105	1141	152	45
+box	node	LogAnalytics	162.174	308.5	152	45
+box	node	MCP	326.664	805	152	45
+box	node	ManagedID	528.952	1589.297	152	66
+box	node	OpenAI	60	1435	152	45
+box	node	OpenAIPE	104.105	1141	152	45
+box	node	User	250.174	60	152	45
+canvas	4	4	726.813	1683.297
+font	Apple Color Emoji	24
+font	Liberation Sans	720

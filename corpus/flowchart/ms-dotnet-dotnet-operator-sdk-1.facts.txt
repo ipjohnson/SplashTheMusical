@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9af3de0ea6da08db
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	API	W	none	arrow	solid	watch event
+edge	B	R	none	arrow	solid	acquire semaphore / UID lock
+edge	C	Q	none	arrow	dotted	requeueAfter
+edge	F	Q	none	arrow	dotted	requeueAfter
+edge	Q	B	none	arrow	solid	dequeue after delay
+edge	R	C	none	arrow	solid	reconcile
+edge	R	F	none	arrow	solid	finalize
+edge	W	Q	none	arrow	solid	generation check / enqueue
+node	API	Kubernetes API Server	rect
+node	B	EntityQueueBackgroundService	rect
+node	C	Your Controller ReconcileAsync / DeletedAsync	rect
+node	F	Your Finalizer FinalizeAsync	rect
+node	Q	TimedEntityQueue	cyl
+node	R	Reconciler	rect
+node	W	ResourceWatcher	rect
+type	flowchart-v2

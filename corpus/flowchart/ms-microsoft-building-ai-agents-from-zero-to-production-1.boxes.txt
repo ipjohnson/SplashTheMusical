@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d318e6249e1dcc84
+box	edge	Coding --> Evals	289.734	580	76.35	117
+box	edge	Employee --> Evals	112	413	229.284	284
+box	edge	Learning --> Coding	289.734	413	66.75	97
+box	edge	Learning --> Evals	390.884	413	76.35	284
+box	edge	Triage --> Employee	112	184	226.884	138
+box	edge	Triage --> Evals	415.684	184	134.05	513
+box	edge	Triage --> Learning	317.758	184	47.527	138
+box	edge	Triage --> Learning #2	391.684	184	47.527	138
+box	edge	User --> Triage	378.484	57	0	36
+box	edge-label	Coding --> Evals	228.234	620	122.969	21
+box	edge-label	Employee --> Evals	50.5	536.5	122.969	21
+box	edge-label	Learning --> Coding	215.734	453	147.109	21
+box	edge-label	Learning --> Evals	405.734	536.5	122.969	21
+box	edge-label	Triage --> Employee	12	244	200	42
+box	edge-label	Triage --> Evals	488.234	453	122.969	21
+box	edge-label	Triage --> Learning	259.758	254.5	115.953	21
+box	edge-label	Triage --> Learning #2	395.711	254.5	86.375	21
+box	node	Coding	213.734	514	152	66
+box	node	Employee	36	326	152	87
+box	node	Evals	306.484	701	144	106.149
+box	node	Learning	302.484	326	152	87
+box	node	Triage	302.484	97	152	87
+box	node	User	292.871	12	171.227	45
+canvas	4	4	615.203	811.149
+font	Liberation Sans	650

@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6befb546b0655a20
+layout	1
+graph	TB	50	20	50	8	8
+node	IGitRepo		209.625	198
+node	ILocalLibGit2Client		224.7734375	219
+node	ILocalGitClient		243.8359375	219
+node	LocalLibGit2Client		182.375	135
+node	LocalGitClient		214.640625	135
+node	IRemoteGitRepo		248.5	198
+node	IGitRepoCloner		229.4296875	156
+node	AzureDevOpsClient		206.8671875	135
+node	GitHubClient		184.2890625	135
+edge	IGitRepo	ILocalLibGit2Client	id_IGitRepo_ILocalLibGit2Client_1	1	1	0	0	10	c
+edge	ILocalGitClient	LocalLibGit2Client	id_ILocalGitClient_LocalLibGit2Client_2	1	1	0	0	10	c
+edge	ILocalLibGit2Client	LocalLibGit2Client	id_ILocalLibGit2Client_LocalLibGit2Client_3	1	1	0	0	10	c
+edge	ILocalGitClient	LocalGitClient	id_ILocalGitClient_LocalGitClient_4	1	1	0	0	10	c
+edge	IGitRepo	IRemoteGitRepo	id_IGitRepo_IRemoteGitRepo_5	1	1	0	0	10	c
+edge	IGitRepoCloner	IRemoteGitRepo	id_IGitRepoCloner_IRemoteGitRepo_6	1	1	0	0	10	c
+edge	IRemoteGitRepo	AzureDevOpsClient	id_IRemoteGitRepo_AzureDevOpsClient_7	1	1	0	0	10	c
+edge	IRemoteGitRepo	GitHubClient	id_IRemoteGitRepo_GitHubClient_8	1	1	0	0	10	c
+size	1028.875	668
+place	IGitRepo	130.38671875	107	209.625	198
+place	ILocalLibGit2Client	120.38671875	365.5	224.7734375	219
+place	ILocalGitClient	404.69140625	365.5	243.8359375	219
+place	LocalLibGit2Client	130.38671875	592.5	182.375	135
+place	LocalGitClient	422.3984375	592.5	214.640625	135
+place	IRemoteGitRepo	805.94140625	365.5	248.5	198
+place	IGitRepoCloner	815.94140625	107	229.4296875	156
+place	AzureDevOpsClient	683.15234375	592.5	206.8671875	135
+place	GitHubClient	928.73046875	592.5	184.2890625	135
+route	IGitRepo	ILocalLibGit2Client	id_IGitRepo_ILocalLibGit2Client_1			122.40284778225806,206 120.38671875,231 120.38671875,256
+route	ILocalGitClient	LocalLibGit2Client	id_ILocalGitClient_LocalLibGit2Client_2			297.10269516728624,475 272.5390625,500 221.57421875,533.1633508285015
+route	ILocalLibGit2Client	LocalLibGit2Client	id_ILocalLibGit2Client_LocalLibGit2Client_3			120.38671875,475 120.38671875,500 123.08942145270271,525
+route	ILocalGitClient	LocalGitClient	id_ILocalGitClient_LocalGitClient_4			419.10716775092936,475 422.3984375,500 422.3984375,525
+route	IGitRepo	IRemoteGitRepo	id_IGitRepo_IRemoteGitRepo_5			235.19921875,151.7798870801677 420.623046875,231 681.69140625,322.1290455842622
+route	IGitRepoCloner	IRemoteGitRepo	id_IGitRepoCloner_IRemoteGitRepo_6			815.94140625,185 815.94140625,231 813.302001045539,266.5
+route	IRemoteGitRepo	AzureDevOpsClient	id_IRemoteGitRepo_AzureDevOpsClient_7			715.5613528113383,464.5 683.15234375,500 683.15234375,525
+route	IRemoteGitRepo	GitHubClient	id_IRemoteGitRepo_GitHubClient_8			896.3214596886617,464.5 928.73046875,500 928.73046875,525

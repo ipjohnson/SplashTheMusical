@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e7836c396c52869
+box	actor	App	0	0	150	73
+box	actor	C	270	0	150	73
+box	actor	P	737	0	150	73
+box	actor	Rep	937	0	150	73
+box	actor	Sentinel	537	0	150	73
+box	actor-bottom	App	0	510	150	73
+box	actor-bottom	C	270	510	150	73
+box	actor-bottom	P	737	510	150	73
+box	actor-bottom	Rep	937	510	150	73
+box	actor-bottom	Sentinel	537	510	150	73
+box	message	App --> C	82	205	256	0
+box	message	App --> C #2	82	293	256	0
+box	message	App --> C #3	82	381	256	0
+box	message	C --> P	352	249	453	0
+box	message	C --> P #2	352	425	453	0
+box	message	C --> Rep	352	337	653	0
+box	message	C --> Sentinel	352	117	253	0
+box	message	Sentinel --> C	352	161	265	0
+box	message-text	App --> C	110.855	181.094	192.289	18.459
+box	message-text	App --> C #2	107.035	269.094	199.93	18.459
+box	message-text	App --> C #3	110.146	357.094	193.708	18.459
+box	message-text	C --> P	475.573	225.094	200.853	18.459
+box	message-text	C --> P #2	423.598	401.094	304.805	18.459
+box	message-text	C --> Rep	503.607	313.094	344.786	18.459
+box	message-text	C --> Sentinel	413.781	93.094	124.439	18.459
+box	message-text	Sentinel --> C	383.584	137.094	196.831	18.459
+box	note	PreferReplica falls back to the primary when no replica is available	320	435	717	55
+canvas	-50	-10	1187	634
+font	Liberation Sans	808

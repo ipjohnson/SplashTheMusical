@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d27670cbf9cab42f
+box	legend	Desarrollo	441	191	99.484	19
+box	legend	Documentación	441	235	140.125	19
+box	legend	Testing	441	213	75.875	19
+box	slice	Desarrollo	116.26	40	293.74	370
+box	slice	Documentación	75.332	40	149.668	185
+box	slice	Testing	40	116.26	185	258.408
+box	title	Distribución de tareas	104.102	2	241.797	28
+canvas	0	0	630.125	450
+font	Liberation Sans	122

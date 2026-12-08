@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13af1626ed1ecc95
+box	entity	actionItem	161.984	1135	132.5	79.5
+box	entity	feedbackBoard	133.004	192.5	162.094	79.5
+box	entity	feedbackBoardContainer	358.432	12	222.797	79.5
+box	entity	feedbackBoardMetadataForm	335.098	192.5	253.125	79.5
+box	entity	feedbackColumn	35.539	373	172.969	79.5
+box	entity	feedbackColumnItem	30.875	553.5	182.297	79.5
+box	entity	feedbackGroup	145.823	754	190.875	79.5
+box	entity	feedbackItem	88.518	934.5	151.969	79.5
+box	relation	actionItem --> feedbackBoard	237.733	272	118.965	863
+box	relation	feedbackBoard --> feedbackColumn	122.023	272	68.345	101
+box	relation	feedbackBoardContainer --> actionItem	261.984	91.5	346.238	1043.5
+box	relation	feedbackBoardContainer --> feedbackBoard	214.051	91.5	205.081	101
+box	relation	feedbackBoardContainer --> feedbackBoardMetadataForm	461.66	91.5	8.171	101
+box	relation	feedbackColumn --> feedbackColumnItem	122.023	452.5	0	101
+box	relation	feedbackColumnItem --> actionItem	30.5	633	163.984	502
+box	relation	feedbackColumnItem --> feedbackGroup	162.598	633	78.663	121
+box	relation	feedbackColumnItem --> feedbackItem	87.745	633	54.763	301.5
+box	relation	feedbackGroup --> feedbackItem	186.497	833.5	54.763	101
+box	relation	feedbackItem --> actionItem	164.503	1014	52.482	121
+box	relation-label	actionItem --> feedbackBoard	323.198	693	66.156	21
+box	relation-label	feedbackBoard --> feedbackColumn	110.523	312	22.578	21
+box	relation-label	feedbackBoardContainer --> actionItem	574.723	582.75	66.156	21
+box	relation-label	feedbackBoardContainer --> feedbackBoard	202.551	131.5	22.578	21
+box	relation-label	feedbackBoardContainer --> feedbackBoardMetadataForm	450.16	131.5	22.578	21
+box	relation-label	feedbackColumn --> feedbackColumnItem	95.523	492.5	52.156	21
+box	relation-label	feedbackColumnItem --> actionItem	12	873.5	36.578	21
+box	relation-label	feedbackColumnItem --> feedbackGroup	222.76	693	36.578	21
+box	relation-label	feedbackColumnItem --> feedbackItem	69.245	783.25	36.578	21
+box	relation-label	feedbackGroup --> feedbackItem	214.76	873.5	52.156	21
+box	relation-label	feedbackItem --> actionItem	128.503	1054	71.594	21
+canvas	4	4	644.879	1218.5
+font	Liberation Sans	714

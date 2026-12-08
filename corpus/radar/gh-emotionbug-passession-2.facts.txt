@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a17e53be578c3d9f
+accept	yes
+axis	Cost
+axis	Reliability
+axis	Security
+axis	Velocity
+curve	Legacy	2,3,4,2
+curve	Platform	4,5,3,4
+drawn	yes
+label	Cost
+label	Legacy
+label	Platform
+label	Reliability
+label	Security
+label	Velocity
+type	radar

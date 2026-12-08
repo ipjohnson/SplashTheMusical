@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6e0c174bfc9e7bb3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Capturing	Failed	none	arrow	solid	boundary becomes uncertain
+edge	Capturing	Published	none	arrow	solid	publication commits
+edge	Capturing	Running	none	arrow	solid	rejected before boundary
+edge	Constructing	Failed	none	arrow	solid	validation, reconstruction, or device start fails
+edge	Constructing	Running	none	arrow	solid	boot or restore succeeds
+edge	Failed	[*]end@root	none	arrow	solid
+edge	Published	Constructing	none	arrow	solid	clone or resume
+edge	Published	[*]end@root	none	arrow	solid	source generation terminates
+edge	Running	Capturing	none	arrow	solid	guest snapshot request
+edge	Running	Stopping	none	arrow	solid	guest exit or host stop
+edge	Stopping	[*]end@root	none	arrow	solid
+edge	[*]start@root	Constructing	none	arrow	solid
+node	Capturing	Capturing	rounded
+node	Constructing	Constructing	rounded
+node	Failed	Failed	rounded
+node	Published	Published	rounded
+node	Running	Running	rounded
+node	Stopping	Stopping	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

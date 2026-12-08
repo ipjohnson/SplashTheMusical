@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9e3b9bb27ff60bd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CDG_Root	Gate_1	none	arrow	solid
+edge	CDG_Root	Stmt_2	none	arrow	solid
+edge	Gate_1	Stmt_1	none	arrow	solid	true_guard
+node	CDG_Root	Entry Root Gate (START)	rect
+node	Gate_1	Condition Gate 1: (amount > 0)	diam
+node	Stmt_1	Controlled Block: repository.saveOrder()	rect
+node	Stmt_2	Controlled Block: return response	rect
+type	flowchart-v2

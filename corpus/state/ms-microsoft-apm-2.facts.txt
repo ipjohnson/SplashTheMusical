@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 497a350f6c5b0858
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Cached	[*]end@root	none	arrow	solid
+edge	Downloading	Cached	none	arrow	solid
+edge	Pending	Resolving	none	arrow	solid	install start
+edge	Resolving	Cached	none	arrow	solid	hit
+edge	Resolving	Downloading	none	arrow	solid	miss
+edge	[*]start@root	Pending	none	arrow	solid
+node	Cached	Cached	rounded
+node	Downloading	Downloading	rounded
+node	Pending	Pending	rounded
+node	Resolving	Resolving	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+note	Downloading	NEW: per-group token mint
+type	stateDiagram

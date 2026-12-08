@@ -1,0 +1,82 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e3d46b6788a61d5d
+accept	yes
+drawn	yes
+label	Actions, powers, vote, win check (Teresa, Bernardo)
+label	Auth, email verify, reset (Teresa)
+label	Balance simulation script (Bernardo)
+label	Bot dry run (Teresa)
+label	CI pipeline + web auto deploy (Cameron)
+label	Design tokens + costume art v1 (Lili, Cameron)
+label	Droplet + domain + HTTPS (Cameron)
+label	Dry run fixes
+label	E2E + reconnect tests (all)
+label	Final demo
+label	Full game playable
+label	Group Day vote, timers, host fixes (all)
+label	Instructor check-in
+label	Lighthouse 95+ pass (Cameron)
+label	Load test, 5 games on the Droplet (Cameron)
+label	Lobby, rejoin tokens (Teresa)
+label	M0 Planning
+label	M1 Foundations
+label	M2 Playable core
+label	M3 Polish and ship
+label	OpenAPI spec (Gui)
+label	PRD (Gui)
+label	Phase engine + timers (Bernardo)
+label	Presentation rehearsal (all)
+label	REST API + MongoDB models (Bernardo)
+label	Repo scaffold (Cameron, Gui)
+label	Shared socket schemas + quicktype (Bernardo)
+label	Slides + AI disclosure (Gui)
+label	Stats + history (Teresa, Cameron, Gui)
+label	Team dry run on teraphobia.com
+label	Test harness + REST unit tests (Bernardo)
+label	TestFlight public build (Gui)
+label	UML diagrams (all, Gui leads)
+label	Web game screens (Lili, Cameron)
+label	Web shell + account pages (Lili, Cameron)
+label	Xcode Cloud builds (Cameron)
+label	iOS game screens (Gui)
+label	iOS shell + join + sign in (Gui)
+section	Dry run fixes
+section	M0 Planning
+section	M1 Foundations
+section	M2 Playable core
+section	M3 Polish and ship
+task	Dry run fixes	Bot dry run (Teresa)	bot	2026-11-25 00:00	2026-11-25 00:00	done,milestone
+task	Dry run fixes	Group Day vote, timers, host fixes (all)	fix	2026-11-20 00:00	2026-11-29 00:00	active
+task	Dry run fixes	Team dry run on teraphobia.com	dry	2026-11-19 00:00	2026-11-19 00:00	done,milestone
+task	M0 Planning	Droplet + domain + HTTPS (Cameron)	drop	2026-11-02 00:00	2026-11-06 00:00	done
+task	M0 Planning	Instructor check-in	chk	2026-11-06 00:00	2026-11-06 00:00	crit,milestone
+task	M0 Planning	PRD (Gui)	prd	2026-10-29 00:00	2026-10-31 00:00	done
+task	M0 Planning	Repo scaffold (Cameron, Gui)	scaf	2026-11-01 00:00	2026-11-06 00:00	done
+task	M0 Planning	UML diagrams (all, Gui leads)	diag	2026-10-31 00:00	2026-11-06 00:00	done
+task	M1 Foundations	Auth, email verify, reset (Teresa)	auth	2026-11-07 00:00	2026-11-14 00:00	done
+task	M1 Foundations	CI pipeline + web auto deploy (Cameron)	ci	2026-11-10 00:00	2026-11-16 00:00	done
+task	M1 Foundations	Design tokens + costume art v1 (Lili, Cameron)	tok	2026-11-07 00:00	2026-11-16 00:00	done
+task	M1 Foundations	OpenAPI spec (Gui)	api	2026-11-10 00:00	2026-11-16 00:00	done
+task	M1 Foundations	REST API + MongoDB models (Bernardo)	rest	2026-11-07 00:00	2026-11-14 00:00	done
+task	M1 Foundations	Shared socket schemas + quicktype (Bernardo)	sch	2026-11-07 00:00	2026-11-11 00:00	done
+task	M1 Foundations	Test harness + REST unit tests (Bernardo)	tst	2026-11-11 00:00	2026-11-16 00:00	done
+task	M1 Foundations	Web shell + account pages (Lili, Cameron)	webs	2026-11-08 00:00	2026-11-16 00:00	done
+task	M1 Foundations	iOS shell + join + sign in (Gui)	ioss	2026-11-08 00:00	2026-11-16 00:00	done
+task	M2 Playable core	Actions, powers, vote, win check (Teresa, Bernardo)	act	2026-11-21 00:00	2026-11-25 00:00	done
+task	M2 Playable core	Full game playable	play	2026-11-24 00:00	2026-11-24 00:00	done,milestone
+task	M2 Playable core	Lobby, rejoin tokens (Teresa)	lob	2026-11-16 00:00	2026-11-20 00:00	done
+task	M2 Playable core	Phase engine + timers (Bernardo)	eng	2026-11-16 00:00	2026-11-21 00:00	done
+task	M2 Playable core	Web game screens (Lili, Cameron)	webg	2026-11-16 00:00	2026-11-25 00:00	active
+task	M2 Playable core	Xcode Cloud builds (Cameron)	xcc	2026-11-16 00:00	2026-11-19 00:00
+task	M2 Playable core	iOS game screens (Gui)	iosg	2026-11-16 00:00	2026-11-25 00:00	done
+task	M3 Polish and ship	Balance simulation script (Bernardo)	bal	2026-11-25 00:00	2026-11-29 00:00	done
+task	M3 Polish and ship	E2E + reconnect tests (all)	e2e	2026-11-21 00:00	2026-11-30 00:00
+task	M3 Polish and ship	Final demo	demo	2026-12-01 00:00	2026-12-01 00:00	crit,milestone
+task	M3 Polish and ship	Lighthouse 95+ pass (Cameron)	lh	2026-11-26 00:00	2026-11-29 00:00
+task	M3 Polish and ship	Load test, 5 games on the Droplet (Cameron)	load	2026-11-25 00:00	2026-11-27 00:00
+task	M3 Polish and ship	Presentation rehearsal (all)	reh	2026-11-29 00:00	2026-12-01 00:00
+task	M3 Polish and ship	Slides + AI disclosure (Gui)	sli	2026-11-27 00:00	2026-11-30 00:00	active
+task	M3 Polish and ship	Stats + history (Teresa, Cameron, Gui)	stat	2026-11-25 00:00	2026-11-29 00:00	done
+task	M3 Polish and ship	TestFlight public build (Gui)	tf	2026-11-26 00:00	2026-11-29 00:00	active
+type	gantt

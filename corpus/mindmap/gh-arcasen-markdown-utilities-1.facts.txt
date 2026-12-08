@@ -1,0 +1,50 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a6cb061ef25571d2
+accept	yes
+drawn	yes
+label	ER图 Entity
+label	Mermaid 教程 2026
+label	VSCode / Obsidian / Typora
+label	与AI结合写图
+label	主题/配色
+label	交互/点击
+label	写在哪里
+label	图标/FontAwesome
+label	在线编辑器
+label	基本语法
+label	基础
+label	子图/方向
+label	工具推荐
+label	思维导图 Mindmap
+label	时序图 Sequence
+label	核心8大图表
+label	流程图 Flowchart
+label	状态图 State
+label	甘特图 Gantt
+label	类图 Class
+label	进阶技巧
+label	饼图/象限图/Git图...
+node	Mermaid 教程 2026	circle
+node	Mermaid 教程 2026 / 基础	default
+node	Mermaid 教程 2026 / 基础 / 写在哪里	default
+node	Mermaid 教程 2026 / 基础 / 基本语法	default
+node	Mermaid 教程 2026 / 工具推荐	default
+node	Mermaid 教程 2026 / 工具推荐 / VSCode / Obsidian / Typora	default
+node	Mermaid 教程 2026 / 工具推荐 / 与AI结合写图	default
+node	Mermaid 教程 2026 / 工具推荐 / 在线编辑器	default
+node	Mermaid 教程 2026 / 核心8大图表	default
+node	Mermaid 教程 2026 / 核心8大图表 / ER图 Entity	default
+node	Mermaid 教程 2026 / 核心8大图表 / 思维导图 Mindmap	default
+node	Mermaid 教程 2026 / 核心8大图表 / 时序图 Sequence	default
+node	Mermaid 教程 2026 / 核心8大图表 / 流程图 Flowchart	default
+node	Mermaid 教程 2026 / 核心8大图表 / 状态图 State	default
+node	Mermaid 教程 2026 / 核心8大图表 / 甘特图 Gantt	default
+node	Mermaid 教程 2026 / 核心8大图表 / 类图 Class	default
+node	Mermaid 教程 2026 / 核心8大图表 / 饼图/象限图/Git图...	default
+node	Mermaid 教程 2026 / 进阶技巧	default
+node	Mermaid 教程 2026 / 进阶技巧 / 主题/配色	default
+node	Mermaid 教程 2026 / 进阶技巧 / 交互/点击	default
+node	Mermaid 教程 2026 / 进阶技巧 / 图标/FontAwesome	default
+node	Mermaid 教程 2026 / 进阶技巧 / 子图/方向	default
+type	mindmap

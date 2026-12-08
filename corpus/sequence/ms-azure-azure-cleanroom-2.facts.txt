@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2121570a7dc33786
+accept	yes
+actor	CGS	Clean Room Governance	participant
+actor	FE	Workload Frontend (Dataplane API)	participant
+actor	Owner	Litware	actor
+actor	User1	Fabrikam	actor
+actor	User2	Contosso	actor
+actor	User3	Auditor	actor
+box	AME Tenant	FE
+box	Litware Tenant	CGS
+box	Off Azure	User1,User2,User3
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	FE	CGS	solid	filled	Add users
+message	FE	CGS	solid	filled	Store dataset1
+message	FE	CGS	solid	filled	Store dataset2
+message	FE	Owner	dashed	open
+message	FE	User1	dashed	open
+message	FE	User1	dashed	open	Logged in
+message	FE	User2	dashed	open
+message	FE	User2	dashed	open	Logged in
+message	Owner	FE	solid	filled	Add Users: Fabrikam@live Contosso@facebook Auditor
+message	User1	FE	solid	filled	Login
+message	User1	FE	solid	filled	Publish dataset1
+message	User2	FE	solid	filled	Login
+message	User2	FE	solid	filled	Publish dataset2
+type	sequence

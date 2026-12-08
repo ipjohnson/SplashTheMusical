@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 103abbf831b42329
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	lib_windows_windowing_oak	gui_common	none	arrow	solid
+edge	lib_windows_windowing_oak	std	none	arrow	solid
+edge	lib_windows_windowing_oak	sys	none	arrow	solid
+edge	lib_windows_windowing_oak	windows_constants	none	arrow	solid
+edge	lib_windows_windowing_oak	windows_flags	none	arrow	solid
+edge	lib_windows_windowing_oak	writes	none	arrow	solid
+edge	sys	std	none	arrow	solid
+group	project_modules	Project Modules	gui_common,lib_windows_windowing_oak,std,sys,windows_constants,windows_flags,writes
+node	gui_common	gui-common	rect
+node	lib_windows_windowing_oak	windows-windowing.oak	stadium
+node	std	std	rect
+node	sys	sys	rect
+node	windows_constants	windows-constants	rect
+node	windows_flags	windows-flags	rect
+node	writes	writes	rect
+preamble-title	Module Dependency Graph
+type	flowchart-v2

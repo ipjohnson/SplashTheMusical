@@ -1,0 +1,12 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f5fba0919d476b3
+layout	1
+graph	LR	50	20	50	8	8
+node	arc__seras_reclamation		176.46609497070312	66
+node	chapter_01		152	66
+edge	arc__seras_reclamation	chapter_01	L_arc__seras_reclamation_chapter_01_0	1	1	0	0	10	c
+size	394.4660949707031	82
+place	arc__seras_reclamation	96.23304748535156	41	176.46609497070312	66
+place	chapter_01	310.4660949707031	41	152	66
+route	arc__seras_reclamation	chapter_01	L_arc__seras_reclamation_chapter_01_0			184.46609497070312,41 209.46609497070312,41 234.46609497070312,41

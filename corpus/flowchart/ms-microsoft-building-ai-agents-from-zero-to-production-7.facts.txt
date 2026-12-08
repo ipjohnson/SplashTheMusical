@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0d6d9d2f2c56737c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	L	C	none	arrow	solid
+edge	O	S1	none	arrow	solid	Protocolo A2A
+edge	O	S2	none	arrow	solid	Protocolo A2A
+edge	O	S3	none	arrow	solid	Protocolo A2A
+edge	S1	AC	none	arrow	dotted	publishes
+edge	T	E	none	arrow	solid
+edge	T	L	none	arrow	solid
+group	A2A	Agente-para-Agente (esta lição)	AC,O,S1,S2,S3
+group	INPROC	Orquestração em processo (Lição 2)	C,E,L,T
+node	AC	Cartão do Agente	cyl
+node	C	Programação	rect
+node	E	Busca de Funcionários	rect
+node	L	Aprendizado	rect
+node	O	Agente Orquestrador	rect
+node	S1	Assistente de Programação Equipe A · URL própria	rect
+node	S2	Agente de RH Equipe B · URL própria	rect
+node	S3	Agente Parceiro outra organização	rect
+node	T	Triagem	rect
+type	flowchart-v2

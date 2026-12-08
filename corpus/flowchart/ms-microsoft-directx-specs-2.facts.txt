@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13df7f55f9c1c0f4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	D	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	C1	D	none	arrow	solid
+edge	C2	D	none	arrow	solid
+node	A	D3D12 Runtime	rect
+node	B	Application	rect
+node	C1	Kernel Mode Driver	rect
+node	C2	User Mode Driver	rect
+node	D	Dump File	rect
+type	flowchart-v2

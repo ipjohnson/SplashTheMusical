@@ -1,0 +1,50 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7859e3b3faf7eaa0
+layout	1
+graph	LR	50	20	50	8	8
+node	userMessage		152	66
+node	orchestrator		152	66
+node	knowledgeAgent		152	66
+node	productAgent		152	66
+node	analyticsAgent		152	66
+node	retrieval		152	66
+node	customerRetrieval		152	87
+node	analyticsTool		152	66
+node	policy		152	45
+node	response		152	66
+node	remoteAgent		152	66
+edge	userMessage	orchestrator	L_userMessage_orchestrator_0	1	1	0	0	10	c
+edge	orchestrator	knowledgeAgent	L_orchestrator_knowledgeAgent_0	1	1	0	0	10	c
+edge	orchestrator	productAgent	L_orchestrator_productAgent_0	1	1	0	0	10	c
+edge	orchestrator	analyticsAgent	L_orchestrator_analyticsAgent_0	1	1	0	0	10	c
+edge	knowledgeAgent	retrieval	L_knowledgeAgent_retrieval_0	1	1	0	0	10	c
+edge	productAgent	customerRetrieval	L_productAgent_customerRetrieval_0	1	1	0	0	10	c
+edge	analyticsAgent	analyticsTool	L_analyticsAgent_analyticsTool_0	1	1	0	0	10	c
+edge	orchestrator	policy	L_orchestrator_policy_0	1	1	0	0	10	c
+edge	policy	orchestrator	L_policy_orchestrator_0	1	1	0	0	10	c
+edge	orchestrator	response	L_orchestrator_response_0	1	1	0	0	10	c
+edge	remoteAgent	orchestrator	L_remoteAgent_orchestrator_0	1	1	200	42	10	c
+size	974	546
+place	userMessage	84	278.75	152	66
+place	orchestrator	486	336.75	152	66
+place	knowledgeAgent	688	41	152	66
+place	productAgent	688	167.5	152	66
+place	analyticsAgent	688	294	152	66
+place	retrieval	890	41	152	66
+place	customerRetrieval	890	167.5	152	87
+place	analyticsTool	890	294	152	66
+place	policy	688	399.5	152	45
+place	response	688	505	152	66
+place	remoteAgent	84	394.75	152	66
+route	userMessage	orchestrator	L_userMessage_orchestrator_0			160,278.75 285,278.75 410,314.8196517412935
+route	orchestrator	knowledgeAgent	L_orchestrator_knowledgeAgent_0			497.26965342349956,303.75 587,41 612,41
+route	orchestrator	productAgent	L_orchestrator_productAgent_0			505.6927621861152,303.75 587,167.5 612,167.5
+route	orchestrator	analyticsAgent	L_orchestrator_analyticsAgent_0			562,304.58168316831683 587,294 612,294
+route	knowledgeAgent	retrieval	L_knowledgeAgent_retrieval_0			764,41 789,41 814,41
+route	productAgent	customerRetrieval	L_productAgent_customerRetrieval_0			764,167.5 789,167.5 814,167.5
+route	analyticsAgent	analyticsTool	L_analyticsAgent_analyticsTool_0			764,294 789,294 814,294
+route	orchestrator	policy	L_orchestrator_policy_0			549.1848341232228,369.75 587,389.5 612,391.9752475247525
+route	policy	orchestrator	L_policy_orchestrator_0			634.8421052631579,422 587,442.25 517.5924170616114,369.75
+route	orchestrator	response	L_orchestrator_response_0			505.80980683506687,369.75 587,505 612,505
+route	remoteAgent	orchestrator	L_remoteAgent_orchestrator_0	285	394.75	160,394.75 285,394.75 410,358.6803482587065

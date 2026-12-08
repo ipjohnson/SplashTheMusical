@@ -1,0 +1,57 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a13dc26fca696877
+box	edge	create_vcpkg_pr --> run_full_tree_rebuild	804	1622.572	0	36
+box	edge	create_vs_pr --> smoke_test_vs	1056.519	1612.072	0	57
+box	edge	default_config --> run_insertion	1155.933	1034.595	0	20
+box	edge	release_version --> default_config	921.333	884.098	212.867	101.497
+box	edge	release_version --> update_vcpkg_tool_metadata_ps1	880	884.098	0	141.911
+box	edge	run_full_tree_rebuild --> merge	607.667	1854.571	196.333	91.667
+box	edge	run_insertion --> vs_repo	1155.933	1257.423	0	20
+box	edge	smoke_test_bash --> merge	572	1854.571	0	56
+box	edge	smoke_test_cmd --> merge	108	1854.571	392.667	127.333
+box	edge	smoke_test_ps1 --> merge	340	1854.571	196.333	91.667
+box	edge	smoke_test_vs --> merge	643.333	1844.072	413.186	137.833
+box	edge	update_vcpkg_tool_metadata_ps1 --> vcpkg_tool_metadata_txt	880	1096.009	0	20
+box	edge	vcpkg_repo --> vcpkg_signed_binaries	842.518	118.149	72.482	214.315
+box	edge	vcpkg_signed_binaries --> release_version	900.667	497.997	27.2	276.449
+box	edge	vcpkg_signed_binaries --> symweb	966.467	497.997	27.2	55.3
+box	edge	vcpkg_signed_binaries --> vcpkg_tool_releases	340	459.397	549.267	1031.563
+box	edge	vcpkg_signed_binaries --> vs_nuget_feed	1005.067	459.397	172.6	93.9
+box	edge	vcpkg_tool_metadata_txt --> vcpkg_repo_target	880	1186.009	0	20
+box	edge	vcpkg_tool_releases --> smoke_test_bash	371	1600.11	201	58.461
+box	edge	vcpkg_tool_releases --> smoke_test_cmd	108	1600.11	201	58.461
+box	edge	vcpkg_tool_releases --> smoke_test_ps1	340	1601.109	0	57.463
+box	edge	vcpkg_tool_repo --> vcpkg_signed_binaries	979.333	264.297	72.482	68.167
+box	edge	vcpkg_update_pr --> create_vcpkg_pr	804	1340.157	0	86.414
+box	edge	vs_corext_feed --> default_config	1177.667	891.595	0	94
+box	edge	vs_nuget_feed --> vs_corext_feed	1177.667	663.446	0	97
+box	edge	vs_update_pr --> create_vs_pr	1056.519	1390.571	0	46.5
+box	edge-label	vcpkg_repo --> vcpkg_signed_binaries	744.518	200.723	195.297	21
+box	edge-label	vs_nuget_feed --> vs_corext_feed	1148.167	703.446	58.359	21
+box	group	vcpkg_update_pr	780	982.009	200	358.149
+box	group	vs_update_pr	1032.519	941.595	246.828	448.977
+box	node	create_vcpkg_pr	708.5	1430.572	192	192
+box	node	create_vs_pr	971.519	1441.072	171	171
+box	node	default_config	1079.933	989.595	152	45
+box	node	merge	455.5	1914.571	234	234
+box	node	release_version	828.667	778.446	144	106.149
+box	node	run_full_tree_rebuild	708.5	1662.572	192	192
+box	node	run_insertion	1057.019	1058.595	198.828	198.828
+box	node	smoke_test_bash	476.5	1662.572	192	192
+box	node	smoke_test_cmd	12.5	1662.572	192	192
+box	node	smoke_test_ps1	244.5	1662.572	192	192
+box	node	smoke_test_vs	971.519	1673.072	171	171
+box	node	symweb	921.667	557.297	144	85.149
+box	node	update_vcpkg_tool_metadata_ps1	804	1030.009	152	66
+box	node	vcpkg_repo	770.518	12	144	106.149
+box	node	vcpkg_repo_target	808	1210.009	144	106.149
+box	node	vcpkg_signed_binaries	841.167	304.297	213	213
+box	node	vcpkg_tool_metadata_txt	804	1120.009	152	66
+box	node	vcpkg_tool_releases	268	1494.96	144	106.149
+box	node	vcpkg_tool_repo	979.815	158.149	144	106.149
+box	node	vs_corext_feed	1105.667	764.446	144	127.149
+box	node	vs_nuget_feed	1105.667	557.297	144	106.149
+box	node	vs_repo	1083.933	1281.423	144	85.149
+canvas	4.5	4	1282.847	2152.572
+font	Liberation Sans	1158

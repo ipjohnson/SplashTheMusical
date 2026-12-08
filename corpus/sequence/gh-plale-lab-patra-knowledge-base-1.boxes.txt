@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 718fc06ff1016709
+box	actor	EMB	770	0	159	73
+box	actor	HF	0	0	178	73
+box	actor	ING	306	0	150	73
+box	actor	LLM	570	0	150	73
+box	actor	MC	979	0	262	73
+box	block	alt Duplicate found	370	391	751	178
+box	message	EMB --> ING	388	381	460.5	0
+box	message	HF --> ING	90	117	284	0
+box	message	HF --> ING #2	90	205	284	0
+box	message	ING --> EMB	382	337	460.5	0
+box	message	ING --> HF	96	161	284	0
+box	message	ING --> LLM	382	249	256	0
+box	message	ING --> MC	382	470	721	0
+box	message	ING --> MC #2	382	559	721	0
+box	message	LLM --> ING	388	293	256	0
+box	message-text	EMB --> ING	542.446	358.539	151.109	17.105
+box	message-text	HF --> ING	121.02	94.539	221.959	17.105
+box	message-text	HF --> ING #2	187.541	182.539	88.917	17.105
+box	message-text	ING --> EMB	539.546	314.539	144.908	17.105
+box	message-text	ING --> HF	139.114	138.539	197.772	17.105
+box	message-text	ING --> LLM	426.441	226.539	167.117	17.105
+box	message-text	ING --> MC	670.092	447.539	145.817	17.105
+box	message-text	ING --> MC #2	633.21	536.539	219.581	17.105
+box	message-text	LLM --> ING	419.105	270.539	193.79	17.105
+canvas	-50	-10	1341	619
+font	Liberation Sans	650

@@ -1,0 +1,95 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e089cee02cd0d10b
+layout	1
+graph	TB	50	20	75	8	8
+node	Lombok	Util	152	45
+node	Jackson	Util	152	45
+node	Util		0	0
+size	440	136
+place	Lombok	119	68	152	45
+place	Jackson	321	68	152	45
+place	Util	220	68	424	120
+layout	2
+graph	TB	50	20	75	8	8
+node	SpringSec	Sec	152	45
+node	Sec		0	0
+size	238	136
+place	SpringSec	119	68	152	45
+place	Sec	119	68	222	120
+layout	3
+graph	TB	50	20	75	8	8
+node	Redis	Cache	152	45
+node	Cache		0	0
+size	238	136
+place	Redis	119	68	152	45
+place	Cache	119	68	222	120
+layout	4
+graph	TB	50	20	75	8	8
+node	Kafka	Messaging	152	45
+node	Messaging		0	0
+size	238	136
+place	Kafka	119	68	152	45
+place	Messaging	119	68	222	120
+layout	5
+graph	TB	50	20	75	8	8
+node	Hibernate	DB	152	45
+node	PgDriver	DB	152	66
+node	DB		0	0
+size	440	157
+place	Hibernate	119	78.5	152	45
+place	PgDriver	321	78.5	152	66
+place	DB	220	78.5	424	141
+layout	6
+graph	TB	50	20	75	8	8
+node	SpringMVC	Web	152	45
+node	Thymeleaf	Web	152	45
+node	Web		0	0
+size	440	136
+place	SpringMVC	119	68	152	45
+place	Thymeleaf	321	68	152	45
+place	Web	220	68	424	120
+layout	7
+graph	TB	50	20	75	8	8
+node	SLF4J	Log	152	45
+node	Logback	Log	152	45
+node	Log		0	0
+edge	SLF4J	Logback	L_SLF4J_Logback_0	1	1	94.9375	21	10	c
+size	238	277
+place	SLF4J	119	68	152	45
+place	Logback	119	209	152	45
+place	Log	119	138.5	222	261
+route	SLF4J	Logback	L_SLF4J_Logback_0	119	138.5	119,90.5 119,138.5 119,186.5
+layout	8
+graph	LR	50	20	50	8	8
+node	Util		424	120
+node	Sec		222	120
+node	Log		222	261
+node	Cache		222	120
+node	Messaging		222	120
+node	DB		424	141
+node	Web		424	120
+node	App		152	45
+edge	App	Web	L_App_Web_0	1	1	25.6875	21	10	c
+edge	App	DB	L_App_DB_0	1	1	71.59375	21	10	c
+edge	App	Messaging	L_App_Messaging_0	1	1	67.703125	21	10	c
+edge	App	Cache	L_App_Cache_0	1	1	48.265625	21	10	c
+edge	App	Log	L_App_Log_0	1	1	45.15625	21	10	c
+edge	App	Sec	L_App_Sec_0	1	1	48.234375	21	10	c
+edge	App	Util	L_App_Util_0	1	1	42.796875	21	10	c
+size	713.59375	1318
+place	Util	493.59375	1250	424	120
+place	Sec	493.59375	1080	222	120
+place	Log	493.59375	839.5	222	261
+place	Cache	493.59375	599	222	120
+place	Messaging	493.59375	429	222	120
+place	DB	493.59375	248.5	424	141
+place	Web	493.59375	68	424	120
+place	App	84	599	152	45
+route	App	Web	L_App_Web_0	220.796875	68	89.79647775423729,576.5 220.796875,68 281.59375,68
+route	App	DB	L_App_DB_0	220.796875	248.5	92.78153976462197,576.5 220.796875,248.5 281.59375,248.5
+route	App	Messaging	L_App_Messaging_0	220.796875	429	102.10546875,576.5 220.796875,429 382.59375,429
+route	App	Cache	L_App_Cache_0	220.796875	599	160,599 220.796875,599 382.59375,599
+route	App	Log	L_App_Log_0	220.796875	839.5	96.79804443866944,621.5 220.796875,839.5 382.59375,839.5
+route	App	Sec	L_App_Sec_0	220.796875	1080	90.39902221933473,621.5 220.796875,1080 382.59375,1080
+route	App	Util	L_App_Util_0	220.796875	1250	88.7280025921659,621.5 220.796875,1250 281.59375,1250

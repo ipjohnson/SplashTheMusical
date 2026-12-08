@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6cc032ed6deed89f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Build	Test	none	arrow	solid	pass
+edge	Build	[*]end@root	none	arrow	solid	fail
+edge	Commit	[*]end@root	none	arrow	solid
+edge	Revert	[*]end@root	none	arrow	solid
+edge	Test	Commit	none	arrow	solid	pass
+edge	Test	Revert	none	arrow	solid	fail
+edge	[*]start@root	Build	none	arrow	solid
+node	Build	⚙️ build	rounded
+node	Commit	✅ VCS commit (src + tests)	rounded
+node	Revert	❌ VCS revert (src)	rounded
+node	Test	⚙️ test	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d847b0ab532bc18d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	real tools run
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+node	A	Query dataset suite-evaluators.json	rect
+node	B	DiscoveryAgentClient invoke online agent	rect
+node	C	Captured OpenAI Responses object	rect
+node	D	response_to_row restore tool_call_id, extract docs + ground truth	rect
+node	E	Foundry eval static JSONL, no re-invoke	rect
+node	F	Per-criterion results + summary.json / summary.md	rect
+type	flowchart-v2

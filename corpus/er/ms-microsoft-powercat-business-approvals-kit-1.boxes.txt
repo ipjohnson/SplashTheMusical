@@ -1,0 +1,54 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6d32aea168edbe7b
+box	entity	Business Approval Condition	312	438	160	102
+box	entity	Business Approval Data	12	215	160	102
+box	entity	Business Approval Instance	612	1110	160	102
+box	entity	Business Approval Instance Log	512	1313	160	102
+box	entity	Business Approval Instance Override	712	1313	160	102
+box	entity	Business Approval Node	112	438	160	102
+box	entity	Business Approval Process	212	12	160	102
+box	entity	Business Approval Published Workflow	512	438	160	123
+box	entity	Business Approval Runtime Data	912	438	160	102
+box	entity	Business Approval Runtime Data Instance	812	662	160	123
+box	entity	Business Approval Runtime Node	1112	662	160	102
+box	entity	Business Approval Runtime Node Instance	612	886	160	123
+box	entity	Business Approval Runtime Stage	1112	448.5	160	102
+box	entity	Business Approval Runtime Stage Instance	612	662	160	123
+box	entity	Business Approval Stage	212	215	160	102
+box	entity	Business Approval Version	812	215	160	102
+box	entity	Business Approval Workflow	712	452	160	102
+box	relation	Business Approval Instance --> Business Approval Instance Log	592	1212	76.667	101
+box	relation	Business Approval Instance --> Business Approval Instance Override	715.333	1212	76.667	101
+box	relation	Business Approval Process --> Business Approval Data	92	114	165	101
+box	relation	Business Approval Process --> Business Approval Stage	292	114	0	101
+box	relation	Business Approval Process --> Business Approval Version	327	114	565	101
+box	relation	Business Approval Runtime Node Instance --> Business Approval Instance	692	1009	0	101
+box	relation	Business Approval Runtime Stage --> Business Approval Runtime Node	1192	550.5	0	111.5
+box	relation	Business Approval Runtime Stage Instance --> Business Approval Runtime Node Instance	692	785	0	101
+box	relation	Business Approval Stage --> Business Approval Condition	315.333	317	76.667	121
+box	relation	Business Approval Stage --> Business Approval Node	192	317	76.667	121
+box	relation	Business Approval Version --> Business Approval Published Workflow	592	317	258	121
+box	relation	Business Approval Version --> Business Approval Runtime Data	906	317	86	121
+box	relation	Business Approval Version --> Business Approval Runtime Stage	934	317	258	131.5
+box	relation	Business Approval Version --> Business Approval Workflow	792	317	86	135
+box	relation	Business Approval Workflow --> Business Approval Runtime Data Instance	815.333	554	76.667	108
+box	relation	Business Approval Workflow --> Business Approval Runtime Stage Instance	692	554	76.667	108
+box	relation-label	Business Approval Instance --> Business Approval Instance Log	579	1252	25.688	21
+box	relation-label	Business Approval Instance --> Business Approval Instance Override	763	1252	57.594	21
+box	relation-label	Business Approval Process --> Business Approval Data	61	154	61.5	21
+box	relation-label	Business Approval Process --> Business Approval Stage	271	154	41.25	21
+box	relation-label	Business Approval Process --> Business Approval Version	865.5	154	52.141	21
+box	relation-label	Business Approval Runtime Node Instance --> Business Approval Instance	661.5	1049	60.703	21
+box	relation-label	Business Approval Runtime Stage --> Business Approval Runtime Node	1172.5	601	38.156	21
+box	relation-label	Business Approval Runtime Stage Instance --> Business Approval Runtime Node Instance	672.5	825	38.156	21
+box	relation-label	Business Approval Stage --> Business Approval Condition	363.5	377	56.047	21
+box	relation-label	Business Approval Stage --> Business Approval Node	172.5	377	38.156	21
+box	relation-label	Business Approval Version --> Business Approval Published Workflow	562	377	59.938	21
+box	relation-label	Business Approval Version --> Business Approval Runtime Data	978	377	27.25	21
+box	relation-label	Business Approval Version --> Business Approval Runtime Stage	1171	377	41.25	21
+box	relation-label	Business Approval Version --> Business Approval Workflow	765.5	377	52.156	21
+box	relation-label	Business Approval Workflow --> Business Approval Runtime Data Instance	878	601	27.25	21
+box	relation-label	Business Approval Workflow --> Business Approval Runtime Stage Instance	671	601	41.25	21
+canvas	4	4	1276	1419
+font	Liberation Sans	1226

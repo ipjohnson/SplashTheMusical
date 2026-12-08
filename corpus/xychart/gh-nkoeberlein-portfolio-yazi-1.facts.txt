@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 52a6d2682906d7e7
+accept	yes
+drawn	yes
+label	Checkout p99 in seconds
+label	baseline
+label	coalescing
+label	intents
+label	p99 (s)
+label	replicas
+series	bar	12,7.9,4.1,0.4
+series	line	12,7.9,4.1,0.4
+title	Checkout p99 in seconds
+type	xychart
+x-axis		baseline,coalescing,intents,replicas
+y-axis	p99 (s)

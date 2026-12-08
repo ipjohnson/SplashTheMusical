@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b33060821526ab0
+box	face	Act / Send EN + HI parent SMS	1010	285	30	30
+box	face	Act / Shift sports indoors	1210	315	30	30
+box	face	Confirm / Check delivery receipts	1410	315	30	30
+box	face	Confirm / File DOE compliance note	1610	345	30	30
+box	face	Decide / Review GRAP Stage III actions	810	315	30	30
+box	face	Decide / Run autopilot plan	610	285	30	30
+box	face	Detect / Open observatory dashboard	210	285	30	30
+box	face	Detect / Spot AQI 340 Severe	410	315	30	30
+box	person	Officer	50	52.459	46.841	16.964
+box	person	Parents	50	72.459	55.134	16.964
+box	person	Teachers	50	92.459	64.904	16.964
+box	section	Act	950	50	350	50
+box	section	Confirm	1350	50	350	50
+box	section	Decide	550	50	350	50
+box	section	Detect	150	50	350	50
+box	task	Act / Send EN + HI parent SMS	950	110	150	50
+box	task	Act / Shift sports indoors	1150	110	150	50
+box	task	Confirm / Check delivery receipts	1350	110	150	50
+box	task	Confirm / File DOE compliance note	1550	110	150	50
+box	task	Decide / Review GRAP Stage III actions	750	110	150	50
+box	task	Decide / Run autopilot plan	550	110	150	50
+box	task	Detect / Open observatory dashboard	150	110	150	50
+box	task	Detect / Spot AQI 340 Severe	350	110	150	50
+box	title	Morning smog response at Anand Vihar school	150	-6.505	757.031	38.776
+canvas	0	-25	1900	540
+font	Liberation Sans	526

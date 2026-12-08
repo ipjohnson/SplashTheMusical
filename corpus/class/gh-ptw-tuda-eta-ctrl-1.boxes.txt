@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3271e989281d0080
+box	class	Agent	12	107.75	182.742	120
+box	class	Environment	414.586	89.75	155.117	156
+box	class	EtaCtrl	256.867	97.25	95.594	141
+box	class	ExternalModel	631.828	12	210.773	141
+box	class	ScenarioManager	631.828	193	365.25	120
+box	relation	Agent --> EtaCtrl	194.742	167.75	44.875	0
+box	relation	Environment --> ExternalModel	586.953	82.5	44.875	62.583
+box	relation	Environment --> ScenarioManager	586.953	190.417	44.875	62.583
+box	relation	EtaCtrl --> Environment	369.711	167.75	44.875	0
+canvas	4	4	1001.078	317
+font	Liberation Sans	400

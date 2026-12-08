@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d5aedfc9ab7942ca
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n0	n1	none	arrow	solid
+edge	n1	n2	none	arrow	solid
+edge	n2	n3	none	arrow	solid
+edge	n3	n4	none	arrow	solid
+node	n0	OMNI allocation/search control	rect
+node	n1	Cannot promote	rect
+node	n2	Cannot bypass evidence	rect
+node	n3	Cannot override baselines	rect
+node	n4	Cannot authorize deployment	rect
+type	flowchart-v2

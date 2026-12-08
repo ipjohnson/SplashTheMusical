@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65ba0b1b43680acf
+box	entity	Owner	124.738	12	189.438	278.25
+box	entity	Pet	127.09	391.25	184.734	238.5
+box	entity	PetType	247.625	730.75	162.953	119.25
+box	entity	Specialty	366.613	391.25	162.953	119.25
+box	entity	Vet	354.176	131.25	187.828	159
+box	entity	Visit	12	730.75	195.625	198.75
+box	relation	Owner --> Pet	219.457	290.25	0	101
+box	relation	Pet --> PetType	246.913	629.75	82.189	101
+box	relation	Pet --> Visit	109.813	629.75	82.189	101
+box	relation	Vet --> Specialty	448.09	290.25	0	101
+box	relation-label	Owner --> Pet	207.957	330.25	22.578	21
+box	relation-label	Pet --> PetType	316.102	669.75	25.687	21
+box	relation-label	Pet --> Visit	98.312	669.75	22.578	21
+box	relation-label	Vet --> Specialty	436.59	330.25	22.578	21
+canvas	4	4	546.004	933.5
+font	Liberation Sans	580

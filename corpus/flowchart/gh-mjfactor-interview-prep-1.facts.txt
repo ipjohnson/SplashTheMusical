@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2c91ef73cc7c86b9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AIGen	API	none	arrow	solid	Returns Object
+edge	AIGen	GoogleAI	none	arrow	solid	Schema Request
+edge	API	AIGen	none	arrow	solid	Prompt
+edge	API	Firebase	none	arrow	solid	Store Questions
+edge	API	QResults	none	arrow	solid	Return Questions
+edge	Firebase	InterviewPage	none	arrow	solid	Auth Success
+edge	GoogleAI	AIGen	none	arrow	solid	Returns Questions
+edge	InterviewPage	QResults	none	arrow	solid	Displays
+edge	InterviewPage	QSettings	none	arrow	solid	Contains
+edge	QSettings	API	none	arrow	solid	Form Submission
+edge	SignIn	Firebase	none	arrow	solid	Authentication
+group	Backend	Backend	AIGen,API
+group	ExternalServices	ExternalServices	Firebase,GoogleAI
+group	Frontend	Frontend	InterviewPage,QResults,QSettings,SignIn
+node	AIGen	AI Question Generator (generateObject)	rect
+node	API	API Route /api/generate-question	rect
+node	Firebase	Firebase Authentication & Firestore	rect
+node	GoogleAI	Google Gemini AI (gemini-2.0-flash-lite)	rect
+node	InterviewPage	Interview Page	rect
+node	QResults	Generated Questions Display	rect
+node	QSettings	Question Settings Form	rect
+node	SignIn	Sign In Page	rect
+type	flowchart-v2

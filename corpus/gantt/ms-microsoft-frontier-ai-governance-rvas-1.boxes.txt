@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac3a9b8ed96157d5
+box	section	Development	10	116	64.828	12.283
+box	section	Planning	10	68	42.828	12.283
+box	section	Testing	10	164	34.859	12.283
+box	task	Development / Backend	333	98	221	20
+box	task	Development / Frontend	333	122	221	20
+box	task	Planning / Design	178	74	155	20
+box	task	Planning / Requirements	75	50	103	20
+box	task	Testing / QA Testing	554	146	103	20
+box	task	Testing / UAT	657	170	52	20
+box	task-text	Development / Backend	422.094	101.5	42.813	12
+box	task-text	Development / Frontend	421.484	125.5	44.031	12
+box	task-text	Planning / Design	238.375	77.5	34.25	12.283
+box	task-text	Planning / Requirements	92.258	53.5	68.484	12.283
+box	task-text	Testing / QA Testing	579	149.5	53	12.283
+box	task-text	Testing / UAT	672.406	173.5	21.188	12
+box	title	Project Timeline	327.969	9	128.063	20
+canvas	0	0	784	244
+font	Liberation Sans	416

@@ -1,0 +1,54 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 63f5e8e0361efdb6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	MODELS	MODELS
+entity	MODEL_CAPABILITIES	MODEL_CAPABILITIES
+entity	MODEL_PRICES	MODEL_PRICES
+entity	POOL_GRANTS	POOL_GRANTS
+entity	PROVIDERS	PROVIDERS
+entity	PROVIDER_INSTANCES	PROVIDER_INSTANCES
+entity	QUOTA_COUNTERS	QUOTA_COUNTERS
+entity	QUOTA_RULES	QUOTA_RULES
+entity	SESSIONS	SESSIONS
+entity	TOKEN_POOLS	TOKEN_POOLS
+entity	TURN_METRICS	TURN_METRICS
+label	MODELS
+label	MODEL_CAPABILITIES
+label	MODEL_PRICES
+label	POOL_GRANTS
+label	PROVIDERS
+label	PROVIDER_INSTANCES
+label	QUOTA_COUNTERS
+label	QUOTA_RULES
+label	SESSIONS
+label	TOKEN_POOLS
+label	TURN_METRICS
+label	analytics only
+label	draws from
+label	has
+label	limited by
+label	offers
+label	over time
+label	parent of
+label	records
+label	root pool
+label	scoped to
+label	shared with
+label	spends into
+relation	MODELS	MODEL_CAPABILITIES	one	zero-or-more	identifying	over time
+relation	MODELS	MODEL_PRICES	one	zero-or-more	identifying	analytics only
+relation	MODELS	QUOTA_RULES	one	zero-or-more	identifying	scoped to
+relation	PROVIDERS	MODELS	one	zero-or-more	identifying	offers
+relation	PROVIDERS	PROVIDER_INSTANCES	one	zero-or-more	identifying	has
+relation	PROVIDER_INSTANCES	TOKEN_POOLS	one	one	identifying	root pool
+relation	QUOTA_RULES	QUOTA_COUNTERS	one	zero-or-more	identifying	spends into
+relation	SESSIONS	TOKEN_POOLS	zero-or-more	one	identifying	draws from
+relation	SESSIONS	TURN_METRICS	one	zero-or-more	identifying	records
+relation	TOKEN_POOLS	POOL_GRANTS	one	zero-or-more	identifying	shared with
+relation	TOKEN_POOLS	QUOTA_RULES	one	zero-or-more	identifying	limited by
+relation	TOKEN_POOLS	TOKEN_POOLS	one	zero-or-more	identifying	parent of
+type	er

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b45e49121b2b3765
+accept	yes
+actor	C	Client (WebRTC)	participant
+actor	M	AI Pipeline (LLM/TTS)	participant
+actor	O	Orchestrator	participant
+actor	U	User	participant
+actor	V	VAD	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	C	U	solid	filled	Audio stops
+message	C	U	solid	filled	Plays Audio
+message	C	U	solid	filled	Plays New Audio
+message	C	V	solid	filled	Audio frames
+message	M	O	solid	filled	Streaming Response (Turn N+1)
+message	O	C	solid	filled	Stop TTS Playback
+message	O	C	solid	filled	Streaming TTS Audio (Turn N)
+message	O	C	solid	filled	Streaming TTS Audio (Turn N+1)
+message	O	M	solid	filled	Cancel Generation (Turn N)
+message	O	M	solid	filled	Process Turn N+1
+message	U	C	solid	filled	Starts speaking (Barge-in)
+message	V	O	solid	filled	Audio frames (User Query)
+message	V	O	solid	filled	Event: Speech Detected!
+note	over	O,M	Handle Interruption
+type	sequence

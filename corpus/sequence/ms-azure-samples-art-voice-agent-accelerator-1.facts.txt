@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 905ba615536d84e9
+accept	yes
+actor	A	Adapter	participant
+actor	Agent	UnifiedAgent	participant
+actor	H	Handler	participant
+actor	LLM	Azure OpenAI	participant
+actor	TTS	TTS Sender	participant
+block	alt	Handoff Tool
+block	alt	Tool Call Detected
+block	loop	Streaming Response
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	A	solid	filled	_execute_handoff(target)
+message	A	A	solid	filled	buffer sentences
+message	A	A	solid	filled	build_messages()
+message	A	A	solid	filled	execute_tool(name, args)
+message	A	A	solid	filled	sync_from_memo_manager()
+message	A	A	solid	filled	sync_to_memo_manager()
+message	A	Agent	solid	filled	new_agent.render_prompt()
+message	A	Agent	solid	filled	render_prompt(context)
+message	A	H	dashed	filled	OrchestratorResult
+message	A	LLM	solid	filled	chat.completions.create(stream=True)
+message	A	LLM	solid	filled	get new agent response
+message	A	TTS	solid	filled	on_tts_chunk(sentence)
+message	Agent	A	dashed	filled	system_prompt
+message	H	A	solid	filled	process_turn(context)
+message	LLM	A	dashed	filled	text chunk
+type	sequence

@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a13dc26fca696877
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	create_vcpkg_pr	run_full_tree_rebuild	none	arrow	solid
+edge	create_vs_pr	smoke_test_vs	none	arrow	solid
+edge	default_config	run_insertion	none	arrow	solid
+edge	release_version	default_config	none	arrow	solid
+edge	release_version	update_vcpkg_tool_metadata_ps1	none	arrow	solid
+edge	run_full_tree_rebuild	merge	none	arrow	solid
+edge	run_insertion	vs_repo	none	arrow	solid
+edge	smoke_test_bash	merge	none	arrow	solid
+edge	smoke_test_cmd	merge	none	arrow	solid
+edge	smoke_test_ps1	merge	none	arrow	solid
+edge	smoke_test_vs	merge	none	arrow	solid
+edge	update_vcpkg_tool_metadata_ps1	vcpkg_tool_metadata_txt	none	arrow	solid
+edge	vcpkg_repo	vcpkg_signed_binaries	none	arrow	solid	vcpkg-tool/vcpkg-scripts-sha.txt
+edge	vcpkg_signed_binaries	release_version	none	arrow	solid
+edge	vcpkg_signed_binaries	symweb	none	arrow	solid
+edge	vcpkg_signed_binaries	vcpkg_tool_releases	none	arrow	solid
+edge	vcpkg_signed_binaries	vs_nuget_feed	none	arrow	solid
+edge	vcpkg_tool_metadata_txt	vcpkg_repo_target	none	arrow	solid
+edge	vcpkg_tool_releases	smoke_test_bash	none	arrow	solid
+edge	vcpkg_tool_releases	smoke_test_cmd	none	arrow	solid
+edge	vcpkg_tool_releases	smoke_test_ps1	none	arrow	solid
+edge	vcpkg_tool_repo	vcpkg_signed_binaries	none	arrow	solid
+edge	vcpkg_update_pr	create_vcpkg_pr	none	arrow	solid
+edge	vs_corext_feed	default_config	none	arrow	solid
+edge	vs_nuget_feed	vs_corext_feed	none	arrow	solid	upstream
+edge	vs_update_pr	create_vs_pr	none	arrow	solid
+group	vcpkg_update_pr	vcpkg Update PR	update_vcpkg_tool_metadata_ps1,vcpkg_repo_target,vcpkg_tool_metadata_txt
+group	vs_update_pr	Visual Studio Update PR	default_config,run_insertion,vs_repo
+node	create_vcpkg_pr	Create GitHub vcpkg PR	diam
+node	create_vs_pr	Create VS PR	diam
+node	default_config	default.config	rect
+node	merge	Merge All PRs, Make Not Prerelease, At Same Time	diam
+node	release_version	Version Date and SHAs	cyl
+node	run_full_tree_rebuild	Maybe Run Full Rebuild	diam
+node	run_insertion	Run VcpkgInsertionUtility	diam
+node	smoke_test_bash	Smoke Test vcpkg-init.sh	diam
+node	smoke_test_cmd	Smoke Test vcpkg-init.cmd	diam
+node	smoke_test_ps1	Smoke Test vcpkg-init.ps1	diam
+node	smoke_test_vs	Smoke Test VS	diam
+node	symweb	//symweb, etc.	cyl
+node	update_vcpkg_tool_metadata_ps1	update-vcpkg-tool-metadata.ps1	rect
+node	vcpkg_repo	GitHub vcpkg Repo	cyl
+node	vcpkg_repo_target	GitHub vcpkg Repo	cyl
+node	vcpkg_signed_binaries	vcpkg Signed Binaries (from GitHub)	diam
+node	vcpkg_tool_metadata_txt	vcpkg-tool-metadata.txt	rect
+node	vcpkg_tool_releases	GitHub vcpkg-tool Releases	cyl
+node	vcpkg_tool_repo	GitHub vcpkg-tool Repo	cyl
+node	vs_corext_feed	devdiv/VS-CoreXtFeeds NuGet Feed	cyl
+node	vs_nuget_feed	devdiv/VS NuGet Feed	cyl
+node	vs_repo	devdiv VS Repo	cyl
+type	flowchart-v2

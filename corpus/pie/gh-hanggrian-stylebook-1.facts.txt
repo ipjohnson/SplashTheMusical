@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 99a1f22e51cafbb8
+accept	yes
+drawn	yes
+label	label
+slice	hello "world"	50
+slice	label	10
+slice	test " label	40
+type	pie

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 134a8052b579fca6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	new	none	arrow	solid	WebsocketSyncConnection.init()
+edge	closed	handshake	none	arrow	solid	await connect()
+edge	handshake	closed	none	arrow	solid	connect timeout expired\nconnection failed
+edge	handshake	peered	none	arrow	solid	websocket peer response
+edge	new	handshake	none	arrow	solid	registerDocument()\nawait connect()
+edge	peered	closed	none	arrow	solid	await disconnect()\nwebsocket error
+node	[*]start@root		sm-circ
+node	closed	closed	rounded
+node	handshake	handshake	rounded
+node	new	new	rounded
+node	peered	peered	rounded
+preamble-title	WebSocket Sync Protocol
+type	stateDiagram

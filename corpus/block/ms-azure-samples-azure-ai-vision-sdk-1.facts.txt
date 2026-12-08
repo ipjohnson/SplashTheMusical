@@ -1,0 +1,63 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8db66a36d7975f1
+accept	yes
+block	AB	Maui.NativeLibraryInterop (C#)	rect	1	Binding
+block	AD	Android Device	circle	1	Android
+block	AN	FaceLivenessDetector (Kotlin Jetpack Compose)	rect	1	SDK
+block	AW	FaceLivenessDetectorWrapper (Kotlin Activity)	rect	1	Binding
+block	Android		composite	1
+block	App	FaceAnalyzerSample (C# App)	rect	2	MAUI
+block	Binding		composite	3
+block	BindingNote	Binding	rect	1	Binding
+block	MAUI		composite	3
+block	MAUINote	MAUI	rect	1	MAUI
+block	MC	FaceLivenessDetectorControl (C#)	rect	1	MAUI
+block	SDK		composite	3
+block	SDKNote	Azure AI Vision Face UI SDK	rect	1	SDK
+block	iB	AzureAIVisionFaceUIBindings (C#)	rect	1	Binding
+block	iD	iOS Device	circle	1	iOSDevice
+block	iN	FaceLivenessDetectorView (Swift SwiftUI)	rect	1	SDK
+block	iOSDevice		composite	1
+block	iW	FaceLivenessDetectorWrapper (ObjC UIKit)	rect	1	Binding
+drawn	yes
+edge	AB	AW	none	arrow
+edge	AN	AD	none	arrow
+edge	AW	AN	none	arrow
+edge	App	MC	none	arrow
+edge	MC	AB	none	arrow	for Android
+edge	MC	iB	none	arrow	for iOS
+edge	iB	iW	none	arrow
+edge	iN	iD	none	arrow
+edge	iW	iN	none	arrow
+label	Android Device
+label	Azure AI Vision Face UI SDK
+label	AzureAIVisionFaceUIBindings (C#)
+label	Binding
+label	FaceAnalyzerSample (C# App)
+label	FaceLivenessDetector (Kotlin Jetpack Compose)
+label	FaceLivenessDetectorControl (C#)
+label	FaceLivenessDetectorView (Swift SwiftUI)
+label	FaceLivenessDetectorWrapper (Kotlin Activity)
+label	FaceLivenessDetectorWrapper (ObjC UIKit)
+label	MAUI
+label	Maui.NativeLibraryInterop (C#)
+label	for Android
+label	for iOS
+label	iOS Device
+space		1
+space	Binding	1
+space	Binding	3
+space	Binding	3
+space	Binding	3
+space	MAUI	4
+space	MAUI	4
+space	MAUI	4
+space	MAUI	4
+space	SDK	1
+space	SDK	1
+space	SDK	1
+space	SDK	3
+space	SDK	3
+space	SDK	3
+type	block

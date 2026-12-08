@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 91302b5f4b59efda
+accept	yes
+attribute	CSV	char *filename
+attribute	CSV	char *rows
+attribute	CSVSettings	char colDelin
+attribute	CSVSettings	char rowDelin
+attribute	CSVSettings	int colHeader
+attribute	CSVSettings	int rowHeader
+attribute	Dimensions	int cCount
+attribute	Dimensions	int maxEntrySize
+attribute	Dimensions	int rCount
+class	CSV	CSV
+class	CSVSettings	CSVSettings
+class	Dimensions	Dimensions
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	CSV	closeCSV()
+method	CSV	displayCSV()
+method	CSV	openCSV() : CSV
+method	Dimensions	DMakeBlankCSV() : CSV
+relation	CSV	CSVSettings	diamond-filled	none	solid
+relation	CSV	Dimensions	diamond-filled	none	solid
+type	classDiagram

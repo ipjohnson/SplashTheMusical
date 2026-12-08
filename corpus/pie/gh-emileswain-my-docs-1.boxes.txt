@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 74886fe2a75dcb1c
+box	legend	Contingency	441	290	116.516	19
+box	legend	Design & UX	441	202	119.328	19
+box	legend	Development	441	136	122.172	19
+box	legend	Infrastructure	441	180	122.156	19
+box	legend	Legal & Compliance	441	268	174.156	19
+box	legend	Marketing	441	246	96.641	19
+box	legend	Project Management	441	224	178.875	19
+box	legend	Testing & QA	441	158	121.219	19
+box	slice	Contingency	190.334	40	34.666	185
+box	slice	Design & UX	40	201.813	185	112.311
+box	slice	Development	225	40	185	334.668
+box	slice	Infrastructure	62.883	225	162.117	175.945
+box	slice	Legal & Compliance	135.876	43.277	89.124	181.723
+box	slice	Marketing	75.332	62.883	149.668	162.117
+box	slice	Project Management	41.459	116.26	183.541	108.74
+box	slice	Testing & QA	167.832	225	165.908	185
+box	title	Project Budget Distribution	77.008	2	295.984	28.188
+canvas	0	0	668.875	450
+font	Liberation Sans	302

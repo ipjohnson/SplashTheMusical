@@ -1,0 +1,49 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ce7a6434b0898a73
+accept	yes
+attribute	Test scenario	string	scenario_name
+attribute	Test scenario result	int	duration_in_milliseconds
+attribute	Test scenario result	int	number_of_SQL_statements
+attribute	Test scenario result	string	scenario_name
+attribute	Test suite	string	code
+attribute	Test suite	string	description
+attribute	Test suite	string	tag
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Test codenit	Test codenit
+entity	Test scenario	Test scenario
+entity	Test scenario result	Test scenario result
+entity	Test suite	Test suite
+entity	Test suite run	Test suite run
+label	Test codenit
+label	Test scenario
+label	Test scenario result
+label	Test suite
+label	Test suite run
+label	can be run
+label	code
+label	contains
+label	description
+label	duration_in_milliseconds
+label	includes
+label	int
+label	int
+label	measure
+label	number_of_SQL_statements
+label	results in
+label	scenario_name
+label	scenario_name
+label	string
+label	string
+label	string
+label	string
+label	string
+label	tag
+relation	Test codenit	Test scenario	one	zero-or-more	identifying	contains
+relation	Test scenario result	Test scenario	one	zero-or-more	identifying	measure
+relation	Test suite	Test codenit	one	zero-or-more	identifying	includes
+relation	Test suite	Test suite run	one	zero-or-more	identifying	can be run
+relation	Test suite run	Test scenario result	one	zero-or-more	identifying	results in
+type	er

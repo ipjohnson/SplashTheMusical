@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46a3f2dc81deee58
+accept	yes
+drawn	yes
+event	1972	nasce C (New B) presso i Bell Labs.
+event	1973	UNIX viene interamente riscritto in C.
+event	1978	Kerninghan & Ritchie pubblicano The C Programming Language.
+event	1989	Primo Standard C (C89)
+event	1999	Secondo standard C (C99)
+event	2011	Terzo standard C (C11)
+label	1972
+label	1973
+label	1978
+label	1989
+label	1999
+label	2011
+label	Actual C
+label	Birth of C
+label	Definition of C Language
+label	Kerninghan & Ritchie pubblicano The C Programming Language.
+label	Primo Standard C (C89)
+label	Secondo standard C (C99)
+label	Terzo standard C (C11)
+label	UNIX viene interamente riscritto in C.
+label	nasce C (New B) presso i Bell Labs.
+period	Actual C	1999
+period	Actual C	2011
+period	Birth of C	1972
+period	Birth of C	1973
+period	Definition of C Language	1978
+period	Definition of C Language	1989
+section	Actual C
+section	Birth of C
+section	Definition of C Language
+type	timeline

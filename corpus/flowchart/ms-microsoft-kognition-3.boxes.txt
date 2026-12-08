@@ -1,0 +1,49 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8af536a8f9c57780
+box	edge	Autonomy --> Capabilities	459.813	509.833	665.875	86.033
+box	edge	Autonomy --> Execution	459.813	279.633	316.03	293.9
+box	edge	Evaluation --> Capabilities	459.813	467.2	665.875	48.5
+box	edge	Evaluation --> Execution	459.813	271.967	316.029	174.566
+box	edge	Execution --> Capabilities	931.842	278.1	193.846	191.533
+box	edge	Execution --> KnowledgePlane	931.842	268.9	193.845	76.5
+box	edge	Execution --> Kubernetes	931.842	243.567	541.83	56.333
+box	edge	Execution --> MemoryPlane	931.842	161.7	193.845	88.8
+box	edge	Governance --> Execution	164	77.833	611.842	178.8
+box	edge	Governance --> Intent	164	55.5	139.812	0
+box	edge	Identity --> Capabilities	459.813	265.8	665.875	217.233
+box	edge	Identity --> Execution	459.813	244.9	316.03	19.4
+box	edge	Identity --> KnowledgePlane	459.813	256.6	665.875	163.133
+box	edge	Identity --> MemoryPlane	459.813	124.967	665.875	113.233
+box	edge	Intent --> Execution	459.813	66.667	316.03	182.3
+box	edge	Intent --> MemoryPlane	459.813	44.333	665.875	94.367
+box	edge	KnowledgePlane --> Kubernetes	1281.687	322.233	191.984	30.833
+box	edge-label	Autonomy --> Capabilities	816.711	585.367	82.469	21
+box	edge-label	Autonomy --> Execution	550.164	563.033	82.5	21
+box	edge-label	Evaluation --> Capabilities	822.148	504.7	71.594	21
+box	edge-label	Evaluation --> Execution	540.445	436.033	101.938	21
+box	edge-label	Execution --> Capabilities	1017.547	377.733	47.469	21
+box	edge-label	Execution --> KnowledgePlane	1012.875	301.5	56.812	21
+box	edge-label	Execution --> Kubernetes	1168.336	232.567	74.703	21
+box	edge-label	Execution --> MemoryPlane	1026.492	194.817	29.578	21
+box	edge-label	Governance --> Execution	351.906	139	63.812	21
+box	edge-label	Governance --> Intent	204	44.5	63.812	21
+box	edge-label	Identity --> Capabilities	763.016	452.2	189.859	21
+box	edge-label	Identity --> Execution	519.813	233.9	143.203	21
+box	edge-label	Identity --> KnowledgePlane	763.016	408.733	189.859	21
+box	edge-label	Identity --> MemoryPlane	763.016	119.967	189.859	21
+box	edge-label	Intent --> Execution	557.57	56.167	67.688	21
+box	edge-label	Intent --> MemoryPlane	792.195	33.833	131.5	21
+box	edge-label	KnowledgePlane --> Kubernetes	1321.687	342.067	115.984	21
+box	node	Autonomy	307.812	541.2	152	87
+box	node	Capabilities	1129.687	446.233	152	87
+box	node	Evaluation	307.812	414.2	152	87
+box	node	Execution	779.842	231.3	152	66
+box	node	Governance	12	23.167	152	87
+box	node	Identity	307.812	219	152	66
+box	node	Intent	307.812	12	152	87
+box	node	KnowledgePlane	1129.687	320.067	152	66
+box	node	Kubernetes	1477.672	267.567	152	87
+box	node	MemoryPlane	1129.687	117.2	152	66
+canvas	4	4	1633.672	632.2
+font	Liberation Sans	1150

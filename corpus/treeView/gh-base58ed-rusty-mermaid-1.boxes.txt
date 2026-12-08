@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2fb4ca236a4b874c
+box	node	root	20	30.742	27.578	17.016
+box	node	root / level1a	35	57.758	50.703	17.016
+box	node	root / level1a / level2a	50	84.773	50.703	17.016
+box	node	root / level1a / level2a / level3a	65	111.789	50.703	17.016
+box	node	root / level1a / level2a / level3a / level4a	80	138.805	50.703	17.016
+box	node	root / level1a / level2a / level3b	65	165.82	50.703	17.016
+box	node	root / level1a / level2b	50	192.836	50.703	17.016
+box	node	root / level1b	35	219.852	50.703	17.016
+box	node	root / level1b / level2c	50	246.867	49.813	17.016
+canvas	-0.5	0	135.703	270.156
+font	Liberation Sans	122

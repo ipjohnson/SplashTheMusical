@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b663c78cc0119f4f
+box	class	Comment	67.879	737	157.844	198
+box	class	Post	12	364	140.734	219
+box	class	User	85.18	12	123.242	198
+box	relation	Post --> Comment	82.367	583	41.46	148
+box	relation	User --> Comment	164.008	210	47.227	521
+box	relation	User --> Post	82.367	210	47.227	148
+box	relation-label	Post --> Comment	70.867	643.5	22.578	21
+box	relation-label	User --> Comment	192.734	457	36.563	21
+box	relation-label	User --> Post	59.367	270.5	45.922	21
+canvas	4	4	233.297	939
+font	Liberation Sans	428

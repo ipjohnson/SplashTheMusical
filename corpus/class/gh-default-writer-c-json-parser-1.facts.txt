@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f728cd1ce8c1eea0
+accept	yes
+annotation	json_type	«enumeration»
+attribute	json_array	+json_array_node* items
+attribute	json_array	+json_array_node* last
+attribute	json_array_node	+json_array_node* next
+attribute	json_array_node	+json_value item
+attribute	json_boolean	+const char* ptr
+attribute	json_boolean	+size_t len
+attribute	json_number	+const char* ptr
+attribute	json_number	+size_t len
+attribute	json_object	+json_object_node* items
+attribute	json_object	+json_object_node* last
+attribute	json_object	+json_string key
+attribute	json_object	+json_value value
+attribute	json_object_node	+json_object item
+attribute	json_object_node	+json_object_node* next
+attribute	json_string	+const char* ptr
+attribute	json_string	+size_t len
+attribute	json_type	J_ARRAY
+attribute	json_type	J_BOOLEAN
+attribute	json_type	J_NULL
+attribute	json_type	J_NUMBER
+attribute	json_type	J_OBJECT
+attribute	json_type	J_STRING
+attribute	json_value	+json_type type
+attribute	json_value	+union u
+class	json_array	json_array
+class	json_array_node	json_array_node
+class	json_boolean	json_boolean
+class	json_number	json_number
+class	json_object	json_object
+class	json_object_node	json_object_node
+class	json_string	json_string
+class	json_type	json_type
+class	json_value	json_value
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	json_array	json_array_node	none	arrow	solid	items, last
+relation	json_array_node	json_array_node	none	arrow	solid	next
+relation	json_array_node	json_value	none	arrow	solid	item
+relation	json_object	json_object_node	none	arrow	solid	items, last
+relation	json_object	json_string	none	arrow	solid	key
+relation	json_object	json_value	none	arrow	solid	value
+relation	json_object_node	json_object	none	arrow	solid	item
+relation	json_object_node	json_object_node	none	arrow	solid	next
+relation	json_value	json_array	none	arrow	solid	u.array
+relation	json_value	json_boolean	none	arrow	solid	u.boolean
+relation	json_value	json_number	none	arrow	solid	u.number
+relation	json_value	json_object	none	arrow	solid	u.object
+relation	json_value	json_string	none	arrow	solid	u.string
+relation	json_value	json_type	none	arrow	solid	value
+type	classDiagram

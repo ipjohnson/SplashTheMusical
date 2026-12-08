@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fa7a80bfa14b8036
+box	edge	Platform / Compute	241.458	210.156	22.484	81.849
+box	edge	Platform / Compute / API	249.042	316.032	59.325	49.085
+box	edge	Platform / Compute / Worker	153.955	314.743	71.018	46.961
+box	edge	Platform / Data	181.235	107.931	76.139	77.088
+box	edge	Platform / Data / Cache	95.774	106.519	63.119	49.53
+box	edge	Platform / Data / Object Store	183.861	43.992	84.447	46.082
+box	edge	Platform / Data / Primary DB	88.246	40.505	70.092	48.249
+box	edge	Platform / Ingress	282.709	174.529	111.741	18.688
+box	edge	Platform / Ingress / CDN	421.065	114.392	61.982	48.427
+box	edge	Platform / Ingress / Load Balancer	420.542	181.923	56.629	49.466
+box	node	Platform	225.8	153.576	84.23	84.23
+box	node	Platform / Compute	185.024	289.469	104.922	34
+box	node	Platform / Compute / API	287.026	357.679	65.797	34
+box	node	Platform / Compute / Worker	95.81	352.977	91.266	34
+box	node	Platform / Data	133.795	80.259	73.797	34
+box	node	Platform / Data / Cache	40.849	148.309	86.25	34
+box	node	Platform / Data / Object Store	217.006	19.807	128.937	34
+box	node	Platform / Data / Primary DB	15	15	121.781	34
+box	node	Platform / Ingress	363.01	155.054	92.469	34
+box	node	Platform / Ingress / CDN	457.531	88.157	74.672	34
+box	node	Platform / Ingress / Load Balancer	416.875	224.257	143.187	34
+canvas	5	5	565.062	396.679
+font	Liberation Sans	156

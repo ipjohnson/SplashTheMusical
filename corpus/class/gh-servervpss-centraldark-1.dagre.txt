@@ -1,0 +1,18 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b663c78cc0119f4f
+layout	1
+graph	TB	50	20	50	8	8
+node	User		123.2421875	198
+node	Post		140.734375	219
+node	Comment		157.84375	198
+edge	User	Post	id_User_Post_1	1	1	45.921875	21	10	c
+edge	Post	Comment	id_Post_Comment_2	1	1	22.578125	21	10	c
+edge	User	Comment	id_User_Comment_3	1	1	36.5625	21	10	c
+size	228.296875	773
+place	User	140.19140625	107	123.2421875	198
+place	Post	78.3671875	386.5	140.734375	219
+place	Comment	140.19140625	666	157.84375	198
+route	User	Post	id_User_Post_1	78.3671875	241.5	94.68510397304833,206 78.3671875,241.5 78.3671875,277
+route	Post	Comment	id_Post_Comment_2	78.3671875	531.5	78.3671875,496 78.3671875,531.5 94.68510397304833,567
+route	User	Comment	id_User_Comment_3	202.015625	386.5	185.69770852695166,206 202.015625,241.5 202.015625,386.5 202.015625,531.5 185.69770852695166,567

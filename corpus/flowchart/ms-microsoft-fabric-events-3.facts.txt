@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9c49051ba5284695
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	M	none	arrow	solid	Campaign details
+edge	D	N	none	arrow	solid	Inactive
+edge	D	P	none	arrow	solid	Active
+edge	D	R	none	arrow	solid	Missing
+edge	L	M	none	arrow	solid	Milestone context
+edge	M	D	none	arrow	solid	Check match
+edge	S	L	none	arrow	solid	Review milestones
+group	GAP	Gap: A milestone alone does not identify a usable campaign	D,M
+node	C	Campaign catalog Status and benefit codes	cyl
+node	D	What is the campaign status?	diam
+node	L	Loyalty operations Identifies new Gold milestones	rect
+node	M	Marketing planner Matches tier and store to the campaign catalog	rect
+node	N	Campaign exclusion Inactive match; no candidate	rect
+node	P	Campaign candidates Customer and campaign Benefit details	cyl
+node	R	Campaign setup review Missing catalog match	cyl
+node	S	Customer balances Spend, tier and store	cyl
+type	flowchart-v2

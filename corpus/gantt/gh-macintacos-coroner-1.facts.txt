@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fc68168c77d1fde1
+accept	yes
+drawn	yes
+label	quiet (UTC)
+title	quiet (UTC)
+type	gantt

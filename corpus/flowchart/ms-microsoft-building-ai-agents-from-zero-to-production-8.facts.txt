@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c16c9fc9e5f18d54
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A1	M1	none	arrow	solid
+edge	A1	M2	none	arrow	solid
+edge	A1	M3	none	arrow	solid
+edge	B1	C1	none	arrow	solid
+edge	B1	C2	none	arrow	solid
+edge	B1	C3	none	arrow	solid
+edge	Q	BASIC	none	arrow	solid	Tidak
+edge	Q	STD	none	arrow	solid	Ya
+group	BASIC	Pengaturan agen dasar (default)	A1,M1,M2,M3
+group	STD	Pengaturan agen standar (Capability Hosts)	B1,C1,C2,C3
+node	A1	Agen yang Dihosting	rect
+node	B1	Agen yang Dihosting	rect
+node	C1	Azure Cosmos DB Anda (threadStorageConnections)	rect
+node	C2	Akun Penyimpanan Azure Anda (storageConnections)	rect
+node	C3	Azure AI Search Anda (vectorStoreConnections)	rect
+node	M1	Penyimpanan percakapan dikelola Microsoft	rect
+node	M2	Penyimpanan file dikelola Microsoft	rect
+node	M3	Pencarian vektor dikelola Microsoft	rect
+node	Q	Apakah Anda membutuhkan kedaulatan data, jaringan pribadi, atau penyimpanan di sumber daya Azure Anda sendiri?	diam
+type	flowchart-v2

@@ -1,0 +1,44 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9963c37625ece086
+box	actor	Blob	0	0	150	90
+box	actor	HF	200	0	150	90
+box	actor	NVMe0	1022	0	218	90
+box	actor	NVMen	1290	0	218	90
+box	actor	R0	597	0	150	90
+box	actor	Rn	797	0	175	90
+box	actor-bottom	Blob	0	907	150	90
+box	actor-bottom	HF	200	907	150	90
+box	actor-bottom	NVMe0	1022	907	218	90
+box	actor-bottom	NVMen	1290	907	218	90
+box	actor-bottom	R0	597	907	150	90
+box	actor-bottom	Rn	797	907	175	90
+box	block	alt marker missing, blob cache hit	64	208	1078	310
+box	block	loop per file, 64 MiB chunks	661	663	749	133
+box	message	Blob --> NVMe0	76	331	1048	0
+box	message	HF --> NVMe0	276	464	848	0
+box	message	R0 --> Blob	82	287	589	0
+box	message	R0 --> Blob #2	82	508	589	0
+box	message	R0 --> HF	282	420	389	0
+box	message	R0 --> NVMe0	673	198	451	0
+box	message	R0 --> NVMe0 #2	673	562	451	0
+box	message	R0 --> Rn	673	653	204.5	0
+box	message	R0 --> Rn #2	673	742	204.5	0
+box	message	Rn --> NVMen	885.5	786	506.5	0
+box	message	Rn --> NVMen #2	885.5	840	506.5	0
+box	message-text	Blob --> NVMe0	561.751	307.873	76.498	18.46
+box	message-text	HF --> NVMe0	661.751	440.873	76.498	18.46
+box	message-text	R0 --> Blob	276.081	263.873	201.838	18.46
+box	message-text	R0 --> Blob #2	263.598	484.873	226.803	18.46
+box	message-text	R0 --> HF	313.379	396.873	327.242	18.46
+box	message-text	R0 --> NVMe0	779.397	174.873	239.206	18.46
+box	message-text	R0 --> NVMe0 #2	807.84	538.873	182.321	18.46
+box	message-text	R0 --> Rn	729.204	629.873	91.593	18.46
+box	message-text	R0 --> Rn #2	732.312	718.873	85.397	18.46
+box	message-text	Rn --> NVMen	1088.733	762.873	100.544	18.46
+box	message-text	Rn --> NVMen #2	1047.84	816.873	182.321	18.46
+box	note	MPI Allreduce — who still needs data?	641.492	572	273.016	37
+box	note	MPI Barrier — distribution complete	647	850	262.5	37
+box	note	MPIJob launcher runs mpirun -np N distribute-model.sh	647	100	262.5	54
+canvas	-50	-10	1608	1048
+font	Liberation Sans	1650

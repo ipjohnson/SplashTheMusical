@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27e75ae2f89f84f5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AtlasEngine.cpp	AtlasEngine.api.cpp	arrow	arrow	solid
+edge	AtlasEngine.cpp	AtlasEngine.r.cpp	arrow	arrow	solid
+edge	AtlasEngine.r.cpp	BackendD2D.cpp	none	arrow	solid
+edge	AtlasEngine.r.cpp	BackendD3D.cpp	none	arrow	solid
+edge	BackendD2D.cpp	Backend.cpp	none	none	dotted
+edge	BackendD3D.cpp	Backend.cpp	none	none	dotted
+edge	RenderEngineBase	GdiEngine	arrow	arrow	dotted	extends
+edge	Renderer	AtlasEngine	none	arrow	solid
+edge	Renderer	RenderEngineBase	none	arrow	dotted
+group	AtlasEngine	AtlasEngine (atlas/...)	AtlasEngine.api.cpp,AtlasEngine.cpp,AtlasEngine.r.cpp,Backend.cpp,BackendD2D.cpp,BackendD3D.cpp
+node	AtlasEngine.api.cpp	AtlasEngine.api.cpp Implements the parts run inside the console lock (many IRenderEngine setters)	rect
+node	AtlasEngine.cpp	AtlasEngine.cpp Implements IRenderEngine text rendering API breaks GDI graphics primitives down into DWRITE_GLYPH_RUNs	rect
+node	AtlasEngine.r.cpp	AtlasEngine.r.cpp Implements the parts run outside of the console lock	rect
+node	Backend.cpp	Backend.cpp Implements common functionality/helpers	rect
+node	BackendD2D.cpp	BackendD2D.cpp Pure Direct2D text renderer (for low latency remote desktop and older/no GPUs)	rect
+node	BackendD3D.cpp	BackendD3D.cpp Custom, performant text renderer with our own glyph cache	rect
+node	GdiEngine	GdiEngine (gdi/...)	rect
+node	RenderEngineBase	RenderEngineBase (base/RenderEngineBase.cpp) abstracts 24 LOC 👻	trap-b
+node	Renderer	Renderer (base/renderer.cpp) breaks the text buffer down into GDI-oriented graphics primitives ("change brush to color X", "draw string Y", ...)	rect
+type	flowchart-v2

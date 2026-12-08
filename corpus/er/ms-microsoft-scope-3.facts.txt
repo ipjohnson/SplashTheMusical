@@ -1,0 +1,78 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a96df85bbc7a5cc5
+accept	yes
+attribute	CODEBASE	number	revisionCounter		atomic counter
+attribute	CODEBASE	string	_id		fresh UUID
+attribute	CODEBASE	string	defaultBranch		git latest hint
+attribute	CODEBASE	string	latestRevisionId		newest revision pointer
+attribute	CODEBASE	string	name		display name
+attribute	CODEBASE	string	slug		unique URL-safe identifier
+attribute	CODEBASE	string	source		git only: owner/repo
+attribute	CODEBASE	string	sourceType		git | archive
+attribute	CODEBASE_REVISION	number	revisionNumber		1,2,3...
+attribute	CODEBASE_REVISION	string	_id		fresh UUID
+attribute	CODEBASE_REVISION	string	archiveUrl		normalized tar.gz blob URL
+attribute	CODEBASE_REVISION	string	codebaseId		FK to codebases
+attribute	CODEBASE_REVISION	string	ref		{slug}@r{revisionNumber}
+attribute	CODEBASE_REVISION	string	slug		denormalized parent slug
+attribute	CODEBASE_REVISION	string	sourceType		git | archive
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CODEBASE	CODEBASE
+entity	CODEBASE_REVISION	CODEBASE_REVISION
+entity	REQUEST	REQUEST
+label	1,2,3...
+label	CODEBASE
+label	CODEBASE_REVISION
+label	FK to codebases
+label	REQUEST
+label	_id
+label	_id
+label	archiveUrl
+label	atomic counter
+label	codebaseId
+label	defaultBranch
+label	denormalized parent slug
+label	display name
+label	fresh UUID
+label	fresh UUID
+label	git latest hint
+label	git only: owner/repo
+label	git | archive
+label	git | archive
+label	has
+label	latestRevisionId
+label	name
+label	newest revision pointer
+label	normalized tar.gz blob URL
+label	number
+label	number
+label	ref
+label	revisionCounter
+label	revisionNumber
+label	seeds
+label	slug
+label	slug
+label	source
+label	sourceType
+label	sourceType
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	unique URL-safe identifier
+label	{slug}@r{revisionNumber}
+relation	CODEBASE	CODEBASE_REVISION	one	zero-or-more	identifying	has
+relation	REQUEST	CODEBASE_REVISION	zero-or-more	one	identifying	seeds
+type	er

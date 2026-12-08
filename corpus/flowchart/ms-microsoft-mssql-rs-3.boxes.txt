@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 11915dec71253578
+box	edge	cls --> reg	321.633	347	0	20
+box	edge	dispatch --> runners	321.633	782	0	20
+box	edge	reg --> dispatch	321.633	584	0	128
+box	edge	runners --> support	321.633	977	0	101.859
+box	edge	write --> cls	321.633	99	0	94
+box	group	register	137.102	149	369.063	459
+box	group	run	140.203	668	362.859	333
+box	group	support	12	1082.859	619.266	348
+box	node	cls	245.633	197	152	150
+box	node	dispatch	245.633	716	152	66
+box	node	fixture	246.406	1151.859	158.859	234
+box	node	helpers	36	1130.859	160.406	276
+box	node	reg	242.617	371	158.031	213
+box	node	runners	245.633	806	152	171
+box	node	scope	455.266	1193.859	152	150
+box	node	write	197.484	12	248.297	87
+canvas	4	4	635.266	1434.859
+font	Liberation Sans	1802

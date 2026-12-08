@@ -1,0 +1,45 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5e7ee179e29ce118
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AD	AP	none	arrow	solid
+edge	BT	RR	none	arrow	solid
+edge	FC	TE	none	arrow	solid
+edge	HE	AD	none	arrow	solid
+edge	HE	FC	none	arrow	solid
+edge	HE	SU	none	arrow	solid
+edge	HT	SW	none	arrow	solid
+edge	IO	VL	arrow	arrow	solid
+edge	Orchestrator	HE	none	arrow	solid
+edge	SU	AS	none	arrow	solid
+edge	TE	BT	none	arrow	solid
+edge	TE	HT	none	arrow	solid
+edge	VL	Orchestrator	none	arrow	solid
+group	Actions	Actions	AP,AS,TE
+group	Events	Event Loop	HE
+group	Handlers	Event Handlers	AD,FC,SU
+group	Orchestrator	LiveOrchestrator	HM,MM,TR,VA
+group	Results	Results	RR,SW
+group	Tools	Tool Types	BT,HT
+group	Transport	Bidirectional Transport	IO,VL
+node	AD	RESPONSE_AUDIO_DELTA	rect
+node	AP	Audio Playback	rect
+node	AS	Apply Session	rect
+node	BT	Business Tool	rect
+node	FC	FUNCTION_CALL_DONE	rect
+node	HE	handle_event()	rect
+node	HM	Handoff Map	rect
+node	HT	Handoff Tool	rect
+node	IO	Audio In/Out	rect
+node	MM	MemoManager	rect
+node	RR	Return Result	rect
+node	SU	SESSION_UPDATED	rect
+node	SW	Agent Switch	rect
+node	TE	Tool Execution	rect
+node	TR	Tool Registry	rect
+node	VA	VoiceLiveAgents	rect
+node	VL	Azure VoiceLive Connection	rect
+type	flowchart-v2

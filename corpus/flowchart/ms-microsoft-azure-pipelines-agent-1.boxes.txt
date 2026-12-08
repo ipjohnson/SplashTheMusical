@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7debbafb61f3e8b
+box	edge	Agent.Listener --> agentcore	431.833	105	84.167	148
+box	edge	Agent.PluginHost --> agentsdk	112	105	212.758	253
+box	edge	Agent.Plugins --> agentsdk	314	105	43.358	253
+box	edge	Agent.Worker --> agentcore	482.508	105	235.492	148
+box	edge	agentcore --> agentsdk	389.958	302	41.875	56
+box	edge	agentcore --> webapi	482.508	302	63.37	233
+box	edge	agentsdk --> tf	293.987	407	63.37	128
+box	group	App	12	12	806	117
+box	group	Infrastructure	166.831	491	501.781	117
+box	group	Platform	257.358	209	310.625	222
+box	node	Agent.Listener	440	60	152	45
+box	node	Agent.PluginHost	36	60	152	45
+box	node	Agent.Plugins	238	60	152	45
+box	node	Agent.Worker	642	60	152	45
+box	node	agentcore	370.358	257	173.625	45
+box	node	agentsdk	281.358	362	152	45
+box	node	tf	190.831	539	206.313	45
+box	node	webapi	447.144	539	197.469	45
+canvas	4	4	822	612
+font	Liberation Sans	316

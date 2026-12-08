@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 877afa9e92d27851
+layout	1
+graph	LR	50	20	50	8	8
+node	root_start		14	14
+node	Tap		136	37
+node	Command		136	37
+node	Policy		136	37
+node	Resolved		136	37
+node	Playing		136	37
+node	root_end		14.013293266296387	14
+edge	root_start	Tap	edge0	1	1	65.375	21	10	c
+edge	Tap	Command	edge1	1	1	98.84375	21	10	c
+edge	Command	Policy	edge2	1	1	168.125	21	10	c
+edge	Policy	Resolved	edge3	1	1	112.453125	21	10	c
+edge	Resolved	Playing	edge4	1	1	118.03125	21	10	c
+edge	Playing	root_end	edge5	1	1	35.796875	21	10	c
+size	1622.6382932662964	53
+place	root_start	15	26.5	14	14
+place	Tap	205.375	26.5	136	37
+place	Command	490.21875	26.5	136	37
+place	Policy	844.34375	26.5	136	37
+place	Resolved	1142.796875	26.5	136	37
+place	Playing	1446.828125	26.5	136	37
+place	root_end	1607.6316466331482	26.5	14.013293266296387	14
+route	root_start	Tap	edge0	79.6875	26.5	22,26.5 79.6875,26.5 137.375,26.5
+route	Tap	Command	edge1	347.796875	26.5	273.375,26.5 347.796875,26.5 422.21875,26.5
+route	Command	Policy	edge2	667.28125	26.5	558.21875,26.5 667.28125,26.5 776.34375,26.5
+route	Policy	Resolved	edge3	993.5703125	26.5	912.34375,26.5 993.5703125,26.5 1074.796875,26.5
+route	Resolved	Playing	edge4	1294.8125	26.5	1210.796875,26.5 1294.8125,26.5 1378.828125,26.5
+route	Playing	root_end	edge5	1557.7265625	26.5	1514.828125,26.5 1557.7265625,26.5 1600.625,26.5

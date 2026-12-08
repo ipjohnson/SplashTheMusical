@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ab37d7b82ae4509
+accept	yes
+drawn	yes
+label	Add projects for FsLSP and FsLSPServer
+label	Choose LSP library
+label	Connect to NewVsix
+label	FsLSP
+label	Implement NewVsix prototype with dummy or some existing LSP server
+label	Implement dummy LSP server using the library
+label	Investigate options for NewVsix
+label	Vsix
+section	FsLSP
+section	Vsix
+task	FsLSP	Add projects for FsLSP and FsLSPServer	fs2	1900-01-02 00:00	1900-01-03 00:00
+task	FsLSP	Choose LSP library	fs1	1900-01-01 00:00	1900-01-02 00:00
+task	FsLSP	Connect to NewVsix		1900-01-04 00:00	1900-01-05 00:00
+task	FsLSP	Implement dummy LSP server using the library	fs3	1900-01-03 00:00	1900-01-04 00:00
+task	Vsix	Implement NewVsix prototype with dummy or some existing LSP server	vsix2	1900-01-02 00:00	1900-01-04 00:00
+task	Vsix	Investigate options for NewVsix	vsix1	1900-01-01 00:00	1900-01-02 00:00
+type	gantt

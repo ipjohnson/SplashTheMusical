@@ -1,0 +1,52 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9004ee020df564f
+accept	yes
+drawn	yes
+label	AI and RAG
+label	Academic and scheduling
+label	Architecture documentation
+label	Audit and bug fixes
+label	Auth and portal scraper
+label	Code splitting and polish
+label	Core Backend
+label	Database schema migrations
+label	Discovery and Planning
+label	Expo navigation and auth
+label	Feature pages
+label	Feature screen ports
+label	Frontend Web
+label	Home and navigation
+label	Mobile App
+label	MuChat chatbot pipeline
+label	MuGate Development Timeline
+label	Project discovery
+label	QA and Documentation
+label	RAG knowledge base
+label	Resume AI analyzer editor
+label	Resume live editor
+label	Submission documentation
+section	AI and RAG
+section	Core Backend
+section	Discovery and Planning
+section	Frontend Web
+section	Mobile App
+section	QA and Documentation
+task	AI and RAG	MuChat chatbot pipeline	a1	2025-12-01 00:00	2026-02-01 00:00	done
+task	AI and RAG	RAG knowledge base	a2	2026-01-01 00:00	2026-03-01 00:00	done
+task	AI and RAG	Resume AI analyzer editor	a3	2026-02-01 00:00	2026-04-01 00:00	done
+task	Core Backend	Academic and scheduling	b3	2025-11-01 00:00	2026-01-01 00:00	done
+task	Core Backend	Auth and portal scraper	b1	2025-10-01 00:00	2025-12-01 00:00	done
+task	Core Backend	Database schema migrations	b2	2025-11-01 00:00	2025-12-01 00:00	done
+task	Discovery and Planning	Architecture documentation	d2	2025-10-01 00:00	2025-11-01 00:00	done
+task	Discovery and Planning	Project discovery	d1	2025-09-01 00:00	2025-10-01 00:00	done
+task	Frontend Web	Code splitting and polish	f4	2026-04-01 00:00	2026-06-01 00:00	done
+task	Frontend Web	Feature pages	f2	2026-01-01 00:00	2026-04-01 00:00	done
+task	Frontend Web	Home and navigation	f1	2025-11-01 00:00	2026-01-01 00:00	done
+task	Frontend Web	Resume live editor	f3	2026-03-01 00:00	2026-05-01 00:00	done
+task	Mobile App	Expo navigation and auth	m1	2026-02-01 00:00	2026-04-01 00:00	done
+task	Mobile App	Feature screen ports	m2	2026-04-01 00:00	2026-06-01 00:00	done
+task	QA and Documentation	Audit and bug fixes	q1	2026-05-01 00:00	2026-06-01 00:00	done
+task	QA and Documentation	Submission documentation	q2	2026-06-01 00:00	2026-07-01 00:00	active
+title	MuGate Development Timeline
+type	gantt

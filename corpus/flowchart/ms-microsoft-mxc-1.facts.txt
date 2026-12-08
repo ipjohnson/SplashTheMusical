@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3da5604a7ab71e0b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	App	SDK	none	arrow	solid
+edge	Backend	Container	none	arrow	solid
+edge	SDK	Backend	none	arrow	solid
+node	App	Your application Launch API	rect
+node	Backend	Selected backend (in process)	rect
+node	Container	Isolated workload ProcessContainer / WSLC / Bubblewrap / ...	rect
+node	SDK	MXC SDK Rust / .NET / Node (in process)	rect
+type	flowchart-v2

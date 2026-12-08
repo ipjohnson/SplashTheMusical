@@ -1,0 +1,50 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51893dd76991c153
+layout	1
+graph	LR	50	20	50	8	8
+node	root_start		14	14
+node	Submitted		136	37
+node	SecurityApproval		136	37
+node	ItProcessing		136	37
+node	Provisioned		136	37
+node	Closed		136	37
+node	Rejected		136	37
+node	root_end		14.013293266296387	14
+node	Submitted----parent		0	0
+node	Submitted----note-11	Submitted----parent	162.03125	177
+edge	root_start	Submitted	edge0	1	1	121.921875	21	10	c
+edge	Submitted	SecurityApproval	edge1	1	1	200	42	10	c
+edge	Submitted	ItProcessing	edge2	1	1	200	42	10	c
+edge	SecurityApproval	ItProcessing	edge3	1	1	170.40625	21	10	c
+edge	ItProcessing	Provisioned	edge4	1	1	108.953125	21	10	c
+edge	Provisioned	Closed	edge5	1	1	154.578125	21	10	c
+edge	Submitted	Rejected	edge6	1	1	100.390625	21	10	c
+edge	SecurityApproval	Rejected	edge7	1	1	154.0625	21	10	c
+edge	ItProcessing	Rejected	edge8	1	1	92.59375	21	10	c
+edge	Closed	root_end	edge9	1	1	0	0	10	c
+edge	Rejected	root_end	edge10	1	1	0	0	10	c
+edge	Submitted	Submitted----note-11	Submitted-Submitted----note-11	1	1	0	0	10	c
+size	1911.9351682662964	485.75
+place	root_start	15	205.5	14	14
+place	Submitted	261.921875	205.5	136	37
+place	SecurityApproval	704.921875	79	136	37
+place	ItProcessing	1127.359375	47	136	37
+place	Provisioned	1431.34375	26.5	136	37
+place	Closed	1771.921875	26.5	136	37
+place	Rejected	1431.34375	149.75	136	37
+place	root_end	1896.9285216331482	79	14.013293266296387	14
+place	Submitted----parent	704.921875	354.25	250	247
+place	Submitted----note-11	704.921875	354.25	162.03125	177
+route	root_start	Submitted	edge0	107.9609375	205.5	22,205.5 107.9609375,205.5 193.921875,205.5
+route	Submitted	SecurityApproval	edge1	454.921875	79	290.14717144268775,187 454.921875,79 579.921875,79 636.921875,79
+route	Submitted	ItProcessing	edge2	704.921875	169.75	329.921875,192.90414507772022 454.921875,169.75 579.921875,169.75 704.921875,169.75 829.921875,169.75 940.125,169.75 1099.1407522912423,65.5
+route	SecurityApproval	ItProcessing	edge3	940.125	47	772.921875,61.592 829.921875,47 940.125,47 1059.359375,47
+route	ItProcessing	Provisioned	edge4	1283.8671875	26.5	1195.359375,38.093096390954926 1283.8671875,26.5 1363.34375,26.5
+route	Provisioned	Closed	edge5	1601.6328125	26.5	1499.34375,26.5 1601.6328125,26.5 1703.921875,26.5
+route	Submitted	Rejected	edge6	940.125	210.75	329.921875,207.34974093264248 454.921875,210.75 579.921875,210.75 704.921875,210.75 829.921875,210.75 940.125,210.75 1127.359375,210.75 1283.8671875,210.75 1386.6172515368853,168.25
+route	SecurityApproval	Rejected	edge7	1127.359375	122.5	758.0827945402299,97.5 829.921875,122.5 940.125,122.5 1127.359375,122.5 1283.8671875,122.5 1363.34375,137.1852916247285
+route	ItProcessing	Rejected	edge8	1283.8671875	75.25	1195.359375,59.27414765636699 1283.8671875,75.25 1394.722053271812,131.25
+route	Closed	root_end	edge9			1839.921875,26.5 1864.921875,26.5 1892.6609687487285,72
+route	Rejected	root_end	edge10			1499.34375,149.75 1601.6328125,149.75 1771.921875,149.75 1864.921875,149.75 1893.7617862772183,86
+route	Submitted	Submitted----note-11	Submitted-Submitted----note-11			285.92523634453784,224 454.921875,354.25 579.921875,354.25 623.90625,354.25

@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3a816aa2ae8f78f0
+box	edge	EQT --> UET	542.427	290	0	36
+box	edge	FWT --> HFD	88	184	0	36
+box	edge	MT --> MW	315.927	57	74	67.5
+box	edge	MT --> SW	433.927	57	74	36
+box	edge	MW --> EQT	348.927	173.5	193.5	46.5
+box	edge	MW --> HFD	138.964	173.5	143.964	46.5
+box	edge	MW --> PQT	315.927	173.5	0	46.5
+box	edge	PQT --> UTP	315.927	290	0	36
+box	node	EQT	466.427	224	152	66
+box	node	FWT	12	97	152	87
+box	node	HFD	27.036	224	172.891	45
+box	node	MT	335.927	12	152	45
+box	node	MW	239.927	128.5	152	45
+box	node	PQT	239.927	224	152	66
+box	node	SW	431.927	97	152	66
+box	node	UET	454.818	330	175.219	45
+box	node	UTP	217.036	330	197.781	45
+canvas	4	4	634.036	379
+font	Liberation Sans	374

@@ -1,0 +1,48 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 282717b46b5fc15e
+box	edge	Create --> Timer	710.962	642.879	133.851	907.348
+box	edge	Exist --> Create	708.046	391.712	136.768	196.167
+box	edge	Exist --> State	573.879	391.712	76.833	125.667
+box	edge	MergePR --> UpdateLastBuild	205.435	1219.379	25.692	39.306
+box	edge	PolicyState --> MergePR	231.127	989.479	186.092	174.9
+box	edge	PolicyState --> TagPeople	421.127	1028.079	34.692	136.3
+box	edge	PolicyState --> Timer	533.02	989.479	142.906	560.748
+box	edge	PolicyState --> UpdatePR	494.42	1028.079	34.692	254.583
+box	edge	State --> CleanUp	591.079	696.179	81.559	134.2
+box	edge	State --> PolicyState	475.12	696.179	81.559	134.2
+box	edge	State --> UpdateLastBuild	135.127	661.779	387.152	596.906
+box	edge	SubscriptionTrigger --> Exist	679.379	188.379	0	36
+box	edge	TagPeople --> UpdatePR	421.127	1219.379	32.326	63.283
+box	edge	Timer --> State	625.479	665.779	139.803	888.448
+box	edge	UpdatePR --> Timer	475.12	1358.662	157.843	191.565
+box	edge-label	Create --> Timer	816.313	1107.379	56.016	21
+box	edge-label	Exist --> Create	835.813	460.379	17.906	21
+box	edge-label	Exist --> State	562.379	460.379	22.844	21
+box	edge-label	PolicyState --> MergePR	167.127	1107.379	127.734	21
+box	edge-label	PolicyState --> TagPeople	367.127	1107.379	107.484	21
+box	edge-label	PolicyState --> Timer	613.926	1183.379	123.859	21
+box	edge-label	PolicyState --> UpdatePR	494.612	1107.379	68.578	21
+box	edge-label	State --> CleanUp	639.638	773.379	65.469	21
+box	edge-label	State --> PolicyState	446.62	773.379	56.141	21
+box	edge-label	State --> UpdateLastBuild	100.127	930.379	69.359	21
+box	edge-label	Timer --> State	733.282	1107.379	63.031	21
+box	edge-label	UpdatePR --> Timer	446.62	1453.227	56.016	21
+box	group	Legend	12	12	552.379	176.379
+box	node	CleanUp	621.62	834.379	102.037	102.037
+box	node	Create	769.813	591.879	150	51
+box	node	EndOfFlow	36	60	104.379	104.379
+box	node	Exist	583.879	228.379	192	192
+box	node	ExternalImpulse	390.379	86.69	150	51
+box	node	MaestroAction	190.379	86.69	150	51
+box	node	MergePR	156.127	1168.379	150	51
+box	node	PolicyState	369.12	834.379	213	213
+box	node	State	478.379	521.379	192	192
+box	node	SubscriptionTrigger	604.379	116.379	150	72
+box	node	TagPeople	346.127	1168.379	150	51
+box	node	Timer	596.962	1554.227	150	51
+box	node	UpdateLastBuild	106.204	1259.379	153.848	153.848
+box	node	UpdatePR	400.12	1286.662	150	72
+canvas	4	4	923.813	1609.227
+font	Apple Color Emoji	14
+font	Liberation Sans	720

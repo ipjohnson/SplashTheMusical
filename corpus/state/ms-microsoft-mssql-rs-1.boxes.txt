@@ -1,0 +1,51 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50ee360eeefcd7f0
+box	edge	AfterBrace --> Emit	381.547	840	237.87	115.5
+box	edge	AfterBrace --> StopWarn	658.083	840	182.614	115.5
+box	edge	AfterEquals --> ReadBraced	721	538	0	119
+box	edge	AfterEquals --> ReadUnbraced	321	538	371	119
+box	edge	AfterEquals --> StopWarn	750	538	137.097	417.5
+box	edge	Done --> [*]end@root	458.546	1136	0	34.5
+box	edge	Emit --> Loop	232	108.5	91.547	852.5
+box	edge	Loop --> Done	112	103	327.213	990.5
+box	edge	Loop --> SkipLeading	261	103	568.346	95.5
+box	edge	ReadBraced --> AfterBrace	638.75	699.5	62.917	98
+box	edge	ReadBraced --> ReadBraced	633	678.833	20	4.333
+box	edge	ReadBraced --> StopWarn	740.333	699.5	123.564	256
+box	edge	ReadKey --> AfterEquals	721	400	89.013	95.5
+box	edge	ReadKey --> StopWarn	848.68	400	152.771	555.5
+box	edge	ReadUnbraced --> Emit	321	699.5	31.547	256
+box	edge	SkipLeading --> ReadKey	829.346	241	0	116.5
+box	edge	StopWarn --> Done	477.88	998	397.618	95.5
+box	edge	[*]start@root --> Loop	232	26	0	34.5
+box	edge-label	AfterBrace --> Emit	497.766	880	150.969	21
+box	edge-label	AfterBrace --> StopWarn	668.734	880	70.047	21
+box	edge-label	AfterEquals --> ReadBraced	685.5	588.5	70.062	21
+box	edge-label	AfterEquals --> ReadUnbraced	289	588.5	63.047	21
+box	edge-label	AfterEquals --> StopWarn	843.45	742	73.172	21
+box	edge-label	Emit --> Loop	158	509	147.094	21
+box	edge-label	Loop --> Done	12	578	200	42
+box	edge-label	Loop --> SkipLeading	795.846	143	66.156	21
+box	edge-label	ReadBraced --> AfterBrace	582.25	742	112.062	21
+box	edge-label	ReadBraced --> ReadBraced	429	660	200	42
+box	edge-label	ReadBraced --> StopWarn	747.591	811	112.859	21
+box	edge-label	ReadKey --> AfterEquals	685.5	440	70.828	21
+box	edge-label	ReadKey --> StopWarn	901.451	660	200	42
+box	edge-label	ReadUnbraced --> Emit	267.5	811	106.625	21
+box	edge-label	SkipLeading --> ReadKey	729.346	281	200	42
+box	edge-label	StopWarn --> Done	820.997	1038	108.953	21
+box	node	AfterBrace	570.75	803	136	37
+box	node	AfterEquals	653	501	136	37
+box	node	Done	390.546	1099	136	37
+box	node	Emit	284.547	961	136	37
+box	node	Loop	164	66	136	37
+box	node	ReadBraced	653	662.5	136	37
+box	node	ReadKey	761.346	363	136	37
+box	node	ReadUnbraced	253	662.5	136	37
+box	node	SkipLeading	761.346	204	136	37
+box	node	StopWarn	807.497	961	136	37
+box	node	[*]end@root	451.546	1176	14.013	14
+box	node	[*]start@root	225	12	14	14
+canvas	4	4	1105.45	1194
+font	Liberation Sans	872

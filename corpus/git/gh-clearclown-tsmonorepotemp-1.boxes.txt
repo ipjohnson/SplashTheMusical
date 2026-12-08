@@ -1,0 +1,82 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c77b25a311ab606b
+box	branch	develop	0	88	1500	0
+box	branch	feature/backend	0	538	1500	0
+box	branch	feature/backend/auth	0	628	1500	0
+box	branch	feature/frontend	0	268	1500	0
+box	branch	feature/frontend/dashboard	0	448	1500	0
+box	branch	feature/frontend/login-page	0	358	1500	0
+box	branch	feature/infrastructure	0	178	1500	0
+box	branch	main	0	-2	1500	0
+box	branch-label	develop	-109.047	77.34	74.047	21.32
+box	branch-label	feature/backend	-167.75	527.5	132.75	21
+box	branch-label	feature/backend/auth	-203.344	617.5	168.344	21
+box	branch-label	feature/frontend	-165.969	257.5	130.969	21
+box	branch-label	feature/frontend/dashboard	-246.031	437.5	211.031	21
+box	branch-label	feature/frontend/login-page	-245.141	347.34	210.141	21.32
+box	branch-label	feature/infrastructure	-200.625	167.5	165.625	21
+box	branch-label	main	-87.687	-12.5	52.687	21
+box	commit	0	0	-12	20	20
+box	commit	1	50	78	20	20
+box	commit	10	500	258	20	20
+box	commit	11	550	438	20	20
+box	commit	12	600	258	20	20
+box	commit	13	650	258	20	20
+box	commit	14	700	78	20	20
+box	commit	15	750	78	20	20
+box	commit	16	800	528	20	20
+box	commit	17	850	528	20	20
+box	commit	18	900	618	20	20
+box	commit	19	950	528	20	20
+box	commit	2	100	78	20	20
+box	commit	20	1000	528	20	20
+box	commit	21	1050	708	20	20
+box	commit	22	1100	528	20	20
+box	commit	23	1150	528	20	20
+box	commit	24	1200	78	20	20
+box	commit	25	1250	78	20	20
+box	commit	26	1300	-12	20	20
+box	commit	27	1350	798	20	20
+box	commit	28	1400	-12	20	20
+box	commit	29	1450	-12	20	20
+box	commit	3	150	168	20	20
+box	commit	4	200	78	20	20
+box	commit	5	250	78	20	20
+box	commit	6	300	258	20	20
+box	commit	7	350	258	20	20
+box	commit	8	400	348	20	20
+box	commit	9	450	258	20	20
+box	commit-label	0	-30.769	8.42	46.857	46.857
+box	commit-label	1	19.644	98.428	46.459	46.459
+box	commit-label	10	467.191	278.382	48.824	48.824
+box	commit-label	11	515.689	458.355	50.271	50.271
+box	commit-label	13	614.738	278.337	51.188	51.188
+box	commit-label	15	714.738	98.337	51.188	51.188
+box	commit-label	16	766.774	548.375	49.225	49.225
+box	commit-label	17	816.778	548.375	49.221	49.221
+box	commit-label	18	864.738	638.337	51.188	51.188
+box	commit-label	2	68.818	98.412	47.255	47.255
+box	commit-label	20	964.738	548.337	51.188	51.188
+box	commit-label	21	1017.191	728.382	48.824	48.824
+box	commit-label	23	1119.231	548.42	46.857	46.857
+box	commit-label	25	1218.818	98.412	47.255	47.255
+box	commit-label	27	1315.277	818.347	50.668	50.669
+box	commit-label	29	1418.815	8.412	47.257	47.257
+box	commit-label	3	121.271	188.458	44.89	44.89
+box	commit-label	5	223.311	98.495	42.924	42.924
+box	commit-label	6	268.818	278.412	47.255	47.255
+box	commit-label	7	318.818	278.412	47.255	47.255
+box	commit-label	8	368.818	368.412	47.255	47.255
+box	tag	0 / Initial	-13.68	-28.7	39.359	15
+box	tag	1 / 便宜上	32.664	61.3	46.672	15
+box	tag	13 / 便宜上	632.664	241.3	46.672	15
+box	tag	16 / 便宜上	782.664	511.3	46.672	15
+box	tag	23 / 便宜上	1132.664	511.3	46.672	15
+box	tag	26 / v1.0.0	1284.375	-28.7	43.25	15
+box	tag	28 / v1.0.1	1384.375	-28.7	43.25	15
+box	tag	29 / 便宜上	1432.664	-28.7	46.672	15
+box	tag	6 / 便宜上	282.664	241.3	46.672	15
+canvas	-306.484	-36.7	1814.484	913.716
+font	Liberation Sans	790
+font	蘋方-簡	36

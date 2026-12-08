@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4796dfdf8970fdee
+box	actor	A	0	0	209	73
+box	actor	B	259	0	150	73
+box	actor	C	526.5	0	169	73
+box	actor-bottom	A	0	913	209	73
+box	actor-bottom	B	259	913	150	73
+box	actor-bottom	C	526.5	913	169	73
+box	block	loop While product/price changes	323	471	299	221
+box	block	opt Optional: If not included in price list	93.5	790	251.5	103
+box	message	A --> B	105.5	164	221.5	0
+box	message	B --> A	111.5	296	221.5	0
+box	message	B --> A #2	111.5	780	221.5	0
+box	message	B --> A #3	111.5	883	221.5	0
+box	message	B --> B	335	385.381	45	23.238
+box	message	B --> C	335	208	269	0
+box	message	B --> C #2	335	461	269	0
+box	message	B --> C #3	335	550	269	0
+box	message	B --> C #4	335	638	269	0
+box	message	B --> C #5	335	736	269	0
+box	message	C --> B	341	252	269	0
+box	message	C --> B #2	341	594	269	0
+box	message	C --> B #3	341	682	269	0
+box	message-text	A --> B	159.123	141.012	113.755	17.25
+box	message-text	B --> A	176.221	273.012	91.559	17.25
+box	message-text	B --> A #2	152.685	757.012	138.63	17.524
+box	message-text	B --> A #3	158.908	860.012	126.185	17.516
+box	message-text	B --> B	314.865	364.012	40.27	17.25
+box	message-text	B --> C	413.123	185.012	113.755	17.25
+box	message-text	B --> C #2	366.424	438.012	207.153	17.524
+box	message-text	B --> C #3	386.876	527.012	166.248	17.524
+box	message-text	B --> C #4	398.021	615.012	143.957	17.516
+box	message-text	B --> C #5	372.646	713.012	194.707	17.524
+box	message-text	C --> B	430.221	229.012	91.559	17.25
+box	message-text	C --> B #2	408.904	571.012	134.191	17.524
+box	message-text	C --> B #3	415.127	659.012	121.745	17.516
+box	note	Async pricing	79.5	306	556.5	37
+box	note	On-demand pricing	79.5	83	556.5	37
+canvas	-50	-10	795.5	1037
+font	Liberation Sans	862

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7322613b8b5659fe
+accept	yes
+block	a	Frontend	rect	1
+block	arr	Deploy	block_arrow	1
+block	b	API	circle	2
+block	c	Cache	hex	1
+block	d	Logs	odd	1
+block	db	Database	cyl	1
+block	e	Queue	lean-r	1
+block	grp		composite	3
+block	w1	Worker 1	rect	1	grp
+block	w2	Worker 2	rect	1	grp
+drawn	yes
+edge	a	b	none	arrow
+edge	b	c	none	arrow
+edge	b	db	none	arrow	reads
+label	API
+label	Cache
+label	Database
+label	Deploy
+label	Frontend
+label	Logs
+label	Queue
+label	Worker 1
+label	Worker 2
+label	reads
+space		1
+type	block

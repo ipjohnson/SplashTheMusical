@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fd3985a19e08af45
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	S1	S2	none	arrow	solid	adds retrieval
+edge	S2	S3	none	arrow	solid	adds decomposition
+edge	S3	S4	none	arrow	solid	adds data ownership and typed protocol
+edge	S4	S5	none	arrow	solid	adds claim gate
+edge	W1	S1	none	arrow	dotted
+edge	W2	S2	none	arrow	dotted
+edge	W3	S3	none	arrow	dotted
+edge	W4	S4	none	arrow	dotted
+node	S1	Stage 1 Single LLM fluent but ungrounded	rect
+node	S2	Stage 2 LLM with tools or RAG grounded in retrieved text	rect
+node	S3	Stage 3 Multi-agent LLM specialised roles	rect
+node	S4	Stage 4 Ownership-constrained agents A2A plus MCP plus provenance	rect
+node	S5	Stage 5 Verified claims typed claims checked against evidence	rect
+node	W1	Weakness: invented numbers	rect
+node	W2	Weakness: no cross-domain reasoning	rect
+node	W3	Weakness: duplicated or conflicting data	rect
+node	W4	Weakness: unverified prose	rect
+type	flowchart-v2

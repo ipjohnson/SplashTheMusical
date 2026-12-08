@@ -1,0 +1,44 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9004ee020df564f
+box	section	AI and RAG	10	200	58.703	12
+box	section	Core Backend	10	128	69.719	12
+box	section	Discovery and Planning	10	68	115.578	12.283
+box	section	Frontend Web	10	284	69.516	12
+box	section	Mobile App	10	356	54.438	12.283
+box	section	QA and Documentation	10	404	113.75	12.079
+box	task	AI and RAG / MuChat chatbot pipeline	265	170	130	20
+box	task	AI and RAG / RAG knowledge base	330	194	124	20
+box	task	AI and RAG / Resume AI analyzer editor	395	218	124	20
+box	task	Core Backend / Academic and scheduling	203	146	127	20
+box	task	Core Backend / Auth and portal scraper	138	98	127	20
+box	task	Core Backend / Database schema migrations	203	122	62	20
+box	task	Discovery and Planning / Architecture documentation	138	74	65	20
+box	task	Discovery and Planning / Project discovery	75	50	63	20
+box	task	Frontend Web / Code splitting and polish	519	314	127	20
+box	task	Frontend Web / Feature pages	330	266	189	20
+box	task	Frontend Web / Home and navigation	203	242	127	20
+box	task	Frontend Web / Resume live editor	454	290	127	20
+box	task	Mobile App / Expo navigation and auth	395	338	124	20
+box	task	Mobile App / Feature screen ports	519	362	127	20
+box	task	QA and Documentation / Audit and bug fixes	581	386	65	20
+box	task	QA and Documentation / Submission documentation	646	410	63	20
+box	task-text	AI and RAG / MuChat chatbot pipeline	270.68	173.5	118.641	12.283
+box	task-text	AI and RAG / RAG knowledge base	338.797	197.5	106.406	12.283
+box	task-text	AI and RAG / Resume AI analyzer editor	524	221.5	129.016	12.283
+box	task-text	Core Backend / Academic and scheduling	203.82	149.5	125.359	12.283
+box	task-text	Core Backend / Auth and portal scraper	144.32	101.5	114.359	12.283
+box	task-text	Core Backend / Database schema migrations	270	125.5	142.469	12.283
+box	task-text	Discovery and Planning / Architecture documentation	208	77.5	133.922	12
+box	task-text	Discovery and Planning / Project discovery	143	53.5	83.766	12.283
+box	task-text	Frontend Web / Code splitting and polish	522.57	317.5	119.859	12.283
+box	task-text	Frontend Web / Feature pages	389.031	269.5	70.938	12.283
+box	task-text	Frontend Web / Home and navigation	214.516	245.5	103.969	12.283
+box	task-text	Frontend Web / Resume live editor	471.953	293.5	91.094	12
+box	task-text	Mobile App / Expo navigation and auth	524	341.5	124.156	12.283
+box	task-text	Mobile App / Feature screen ports	531.75	365.5	101.5	12.283
+box	task-text	QA and Documentation / Audit and bug fixes	651	389.5	93.578	12.283
+box	task-text	QA and Documentation / Submission documentation	508.922	413.5	132.078	12
+box	title	MuGate Development Timeline	268.438	9	247.125	20
+canvas	0	0	784	484
+font	Liberation Sans	1088

@@ -1,0 +1,62 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85e7616997bc25a8
+box	entity	Application	649.383	396	108.5	81
+box	entity	ApplicationPolicyInsight	509.399	194	187.094	81
+box	entity	CaseNote	1112.594	638	102.266	81
+box	entity	CaseReview	954	638	118.594	81
+box	entity	Consultation	12	638	117.828	81
+box	entity	Document	810.187	638	103.813	81
+box	entity	ExternalIdentity	331.664	396	136.5	81
+box	entity	HearingTask	342.438	638	117.828	81
+box	entity	InspectionTask	169.828	638	132.609	81
+box	entity	LicenceAnalysis	329.719	12	140.391	81
+box	entity	LicenceModule	798.665	12	134.172	81
+box	entity	LicensingPolicy	153.219	12	136.5	81
+box	entity	Message	500.266	638	96.813	81
+box	entity	ModuleVersion	736.493	194	132.625	81
+box	entity	Payment	1254.859	638	95.25	81
+box	entity	PolicySection	159.445	194	124.047	81
+box	entity	Team	565.974	12	100	81
+box	entity	User	363.247	194	100	81
+box	entity	WorkflowEvent	637.078	638	133.109	81
+box	relation	Application --> CaseNote	730.183	477	433.544	161
+box	relation	Application --> CaseReview	721.333	477	291.964	161
+box	relation	Application --> Consultation	70.914	477	597.319	161
+box	relation	Application --> Document	712.483	477	149.611	161
+box	relation	Application --> HearingTask	401.352	477	284.581	161
+box	relation	Application --> InspectionTask	236.133	477	440.95	161
+box	relation	Application --> Message	548.672	477	146.111	161
+box	relation	Application --> Payment	739.033	477	563.452	161
+box	relation	Application --> WorkflowEvent	703.633	477	0	161
+box	relation	ApplicationPolicyInsight --> Application	602.946	275	91.836	121
+box	relation	LicenceAnalysis --> User	399.914	93	0	101
+box	relation	LicenceModule --> Application	730.183	93	214.935	303
+box	relation	LicenceModule --> ModuleVersion	821.577	93	25.146	101
+box	relation	LicensingPolicy --> PolicySection	221.469	93	0	101
+box	relation	ModuleVersion --> Application	712.483	275	90.323	121
+box	relation	Team --> ModuleVersion	629.308	93	154.727	101
+box	relation	Team --> User	426.581	93	176.06	101
+box	relation	User --> Application	426.581	275	250.502	121
+box	relation	User --> ExternalIdentity	399.914	275	0	121
+box	relation-label	Application --> CaseNote	1146.227	577	34.25	21
+box	relation-label	Application --> CaseReview	989.297	577	47.469	21
+box	relation-label	Application --> Consultation	44.914	577	51.359	21
+box	relation-label	Application --> Document	835.594	577	52.156	21
+box	relation-label	Application --> HearingTask	383.352	577	35.031	21
+box	relation-label	Application --> InspectionTask	210.133	577	51.359	21
+box	relation-label	Application --> Message	503.172	577	90.266	21
+box	relation-label	Application --> Payment	1278.984	577	46.688	21
+box	relation-label	Application --> WorkflowEvent	671.633	577	63.812	21
+box	relation-label	ApplicationPolicyInsight --> Application	573.446	315	58.359	21
+box	relation-label	LicenceAnalysis --> User	357.414	133	84.844	21
+box	relation-label	LicenceModule --> Application	909.118	224	71.594	21
+box	relation-label	LicenceModule --> ModuleVersion	820.222	133	52.141	21
+box	relation-label	LicensingPolicy --> PolicySection	194.969	133	52.156	21
+box	relation-label	ModuleVersion --> Application	777.806	315	49.812	21
+box	relation-label	Team --> ModuleVersion	767.535	133	32.688	21
+box	relation-label	Team --> User	520.276	133	52.156	21
+box	relation-label	User --> Application	494.623	315	48.234	21
+box	relation-label	User --> ExternalIdentity	341.914	315	115.969	21
+canvas	4	4	1354.109	723
+font	Liberation Sans	760

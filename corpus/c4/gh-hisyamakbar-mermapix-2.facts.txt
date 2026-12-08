@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source da29cbf27fbe72c0
+accept	yes
+drawn	yes
+element	SystemAA	system	internal	Banking System		Allows customers to view accounts
+element	SystemE	system	external	Mainframe		Stores core data
+element	customerA	person	internal	Customer		A customer of the bank
+label	A customer of the bank
+label	Allows customers to view accounts
+label	Banking System
+label	Customer
+label	Mainframe
+label	Reads from
+label	Stores core data
+label	System Context diagram
+label	Uses
+rel	SystemAA	SystemE	one	Reads from
+rel	customerA	SystemAA	one	Uses
+title	System Context diagram
+type	c4

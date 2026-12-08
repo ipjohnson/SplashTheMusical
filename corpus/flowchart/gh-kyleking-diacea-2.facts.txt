@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 97160c2df01afc4a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	api	db	none	arrow	solid
+edge	api	worker	none	arrow	solid
+edge	client	gateway	none	arrow	solid
+edge	gateway	api	none	arrow	solid
+edge	worker	db	none	arrow	solid
+group	cloud	Cloud	gateway,vpc
+group	cluster	Cluster	api,worker
+group	vpc	VPC	cluster,db
+node	api	API	rect
+node	client	Client	rect
+node	db	Database	rect
+node	gateway	Gateway	rect
+node	worker	Worker	rect
+type	flowchart-v2

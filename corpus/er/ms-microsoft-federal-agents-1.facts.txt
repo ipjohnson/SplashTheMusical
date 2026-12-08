@@ -1,0 +1,154 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source af6d7679d8e5a101
+accept	yes
+attribute	AIRCRAFT	string	HomeBase
+attribute	AIRCRAFT	string	Status
+attribute	AIRCRAFT	string	TailNumber
+attribute	AIRCRAFT	string	Type
+attribute	BASES	number	Latitude
+attribute	BASES	number	Longitude
+attribute	BASES	string	Code
+attribute	BASES	string	Name
+attribute	FLIGHT_POSITIONS	int	PositionNumber
+attribute	FLIGHT_POSITIONS	string	Aircraft
+attribute	FLIGHT_POSITIONS	string	Name
+attribute	FLIGHT_POSITIONS	string	Pilot
+attribute	FLIGHT_POSITIONS	string	Role
+attribute	FLIGHT_POSITIONS	string	Sortie
+attribute	MISSIONS	string	MissionType
+attribute	MISSIONS	string	Name
+attribute	MISSIONS	string	Operation
+attribute	MISSIONS	string	Status
+attribute	OPERATIONS	date	EndDate
+attribute	OPERATIONS	date	StartDate
+attribute	OPERATIONS	string	FolderName
+attribute	OPERATIONS	string	Name
+attribute	OPERATIONS	string	Status
+attribute	PERSONNEL	string	Callsign
+attribute	PERSONNEL	string	Name
+attribute	PERSONNEL	string	Qualifications
+attribute	PERSONNEL	string	Status
+attribute	SORTIES	datetime	TakeoffTime
+attribute	SORTIES	int	Duration
+attribute	SORTIES	int	FlightNumber
+attribute	SORTIES	string	DepartureBase
+attribute	SORTIES	string	Mission
+attribute	SORTIES	string	Name
+attribute	SORTIES	string	Status
+attribute	UNITS	string	AircraftType
+attribute	UNITS	string	Location
+attribute	UNITS	string	Name
+attribute	UNITS	string	Type
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	AIRCRAFT	AIRCRAFT
+entity	BASES	BASES
+entity	FLIGHT_POSITIONS	FLIGHT_POSITIONS
+entity	MISSIONS	MISSIONS
+entity	OPERATIONS	OPERATIONS
+entity	PERSONNEL	PERSONNEL
+entity	SORTIES	SORTIES
+entity	UNITS	UNITS
+label	AIRCRAFT
+label	Aircraft
+label	AircraftType
+label	BASES
+label	Callsign
+label	Code
+label	DepartureBase
+label	Duration
+label	EndDate
+label	FLIGHT_POSITIONS
+label	FlightNumber
+label	FolderName
+label	HomeBase
+label	Latitude
+label	Location
+label	Longitude
+label	MISSIONS
+label	Mission
+label	MissionType
+label	Name
+label	Name
+label	Name
+label	Name
+label	Name
+label	Name
+label	Name
+label	OPERATIONS
+label	Operation
+label	PERSONNEL
+label	Pilot
+label	PositionNumber
+label	Qualifications
+label	Role
+label	SORTIES
+label	Sortie
+label	StartDate
+label	Status
+label	Status
+label	Status
+label	Status
+label	Status
+label	TailNumber
+label	TakeoffTime
+label	Type
+label	Type
+label	UNITS
+label	assigned_to
+label	assigned_to
+label	contains
+label	contains
+label	date
+label	date
+label	datetime
+label	departure_base
+label	has
+label	includes
+label	int
+label	int
+label	int
+label	number
+label	number
+label	operates
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+relation	AIRCRAFT	FLIGHT_POSITIONS	one	zero-or-more	identifying	assigned_to
+relation	BASES	SORTIES	one	zero-or-more	identifying	departure_base
+relation	MISSIONS	SORTIES	one	zero-or-more	identifying	contains
+relation	OPERATIONS	MISSIONS	one	zero-or-more	identifying	contains
+relation	PERSONNEL	FLIGHT_POSITIONS	one	zero-or-more	identifying	assigned_to
+relation	SORTIES	FLIGHT_POSITIONS	one	zero-or-more	identifying	has
+relation	UNITS	AIRCRAFT	one	zero-or-more	identifying	operates
+relation	UNITS	PERSONNEL	one	zero-or-more	identifying	includes
+type	er

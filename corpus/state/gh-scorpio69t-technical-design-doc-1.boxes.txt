@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec264eaaeae99386
+box	edge	FAILED --> PENDING	598.217	111.5	205.367	430.5
+box	edge	PENDING --> RUNNING	442	106	117.55	98.5
+box	edge	RETRY_WAIT --> FAILED	442	438	211.583	98.5
+box	edge	RETRY_WAIT --> RUNNING	453.6	255.5	98.4	142.5
+box	edge	RUNNING --> FAILED	476.8	250	205.783	286.5
+box	edge	RUNNING --> RETRY_WAIT	332	250	98.4	142.5
+box	edge	RUNNING --> SUCCEEDED	112	250	295.2	142.5
+box	edge	SUCCEEDED --> [*]end@root	112	438	0	34.5
+box	edge	[*]start@root --> PENDING	578.883	26	0	34.5
+box	edge-label	FAILED --> PENDING	703.583	310	200	48
+box	edge-label	PENDING --> RUNNING	380	146	123.594	24
+box	edge-label	RETRY_WAIT --> FAILED	360	478	163.672	24
+box	edge-label	RETRY_WAIT --> RUNNING	452	310	200	48
+box	edge-label	RUNNING --> FAILED	630.083	406	104.938	24
+box	edge-label	RUNNING --> RETRY_WAIT	232	310	200	48
+box	edge-label	RUNNING --> SUCCEEDED	12	310	200	48
+box	node	FAILED	614.583	542	136	40
+box	node	PENDING	510.883	66	136	40
+box	node	RETRY_WAIT	374	398	136	40
+box	node	RUNNING	374	210	136	40
+box	node	SUCCEEDED	44	398	136	40
+box	node	[*]end@root	105	478	14.013	14
+box	node	[*]start@root	571.883	12	14	14
+canvas	4	4	907.583	586
+font	Liberation Sans	444

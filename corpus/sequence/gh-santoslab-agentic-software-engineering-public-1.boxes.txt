@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c7af77ab1cb92ae
+box	actor	H	0	0	150	73
+box	actor	M	396	0	150	73
+box	actor	S	683	0	150	73
+box	actor-bottom	H	0	451	150	73
+box	actor-bottom	M	396	451	150	73
+box	actor-bottom	S	683	451	150	73
+box	message	H --> M	76	164	388	0
+box	message	H --> M #2	76	340	388	0
+box	message	H --> S	76	252	675	0
+box	message	M --> H	82	208	388	0
+box	message	M --> H #2	82	384	388	0
+box	message	S --> H	82	296	675	0
+box	message-text	H --> M	106.842	140.94	326.316	17.851
+box	message-text	H --> M #2	199.313	316.94	141.375	17.851
+box	message-text	H --> S	281.514	228.94	264.973	17.851
+box	message-text	M --> H	132.18	184.94	287.639	17.851
+box	message-text	M --> H #2	191.079	360.94	169.843	17.851
+box	message-text	S --> H	303.979	272.94	232.042	17.851
+box	note	Configured provider, discovered tools, selected schemas loaded	50	83	733	37
+box	note	Schematic routing, execution concurrency not measured	50	394	733	37
+canvas	-50	-10	933	575
+font	Liberation Sans	760

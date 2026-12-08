@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 858481e1b00551f3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Batch	Scan	none	arrow	solid	workflow_dispatch
+edge	Batch	Worker	none	arrow	solid	workflow_dispatch
+edge	Cron	Batch	none	arrow	solid
+edge	PR	Eval	none	arrow	dotted	human adds label: evaluate-now
+edge	Scan	PR	none	arrow	solid	code-scanning alert + comment
+edge	Sweep	PR	none	arrow	solid	warn / close stale
+edge	WCron	Sweep	none	arrow	solid
+edge	Worker	Eval	none	arrow	solid	workflow_dispatch: pr_number
+edge	Worker	PR	none	arrow	solid	adds pr-state/* label
+edge	Worker	PR	none	arrow	solid	posts ping comment
+node	Batch	pr-triage-batch.yml (orchestrator)	rect
+node	Cron	cron: every hour	rect
+node	Eval	evaluation.yml (existing)	rect
+node	PR	PR	cyl
+node	Scan	pr-malicious-scan.agent.lock.yml (per-PR scanner)	rect
+node	Sweep	pr-triage-batch.yml (stale-sweep job)	rect
+node	WCron	cron: weekly (Mon)	rect
+node	Worker	pr-triage.yml (per-PR worker)	rect
+type	flowchart-v2

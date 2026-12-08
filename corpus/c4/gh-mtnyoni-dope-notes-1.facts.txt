@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c390108448e83a2c
+accept	yes
+config	c4.boxMargin	30
+config	c4.c4ShapeMargin	150
+drawn	yes
+element	app	system	internal	Dope Notes		Creates and organizes notes
+element	github	system	external	GitHub		Remote note storage
+element	llm	system	external	LLM API		Provides text explanations
+element	user	person	internal	User		Creates, organizes, and searches notes
+label	Creates and organizes notes
+label	Creates, organizes, and searches notes
+label	Dope Notes
+label	Dope Notes — system context
+label	Git over HTTPS
+label	GitHub
+label	HTTPS
+label	LLM API
+label	Manages notes
+label	Provides text explanations
+label	Remote note storage
+label	Requests explanations
+label	Synchronizes notes
+label	User
+preamble-config	c4.boxMargin	30
+preamble-config	c4.c4ShapeMargin	150
+preamble-config	c4.wrap	true
+rel	app	github	one	Synchronizes notes	Git over HTTPS
+rel	app	llm	one	Requests explanations	HTTPS
+rel	user	app	one	Manages notes
+title	Dope Notes — system context
+type	c4

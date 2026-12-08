@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6876074e37fcbda8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Completed	[*]end@root	none	arrow	solid
+edge	OutcomeUnknown	Reconciling	none	arrow	solid
+edge	Planned	Sending	none	arrow	solid
+edge	Polling	Abandoned	none	arrow	solid
+edge	Polling	Completed	none	arrow	solid
+edge	Polling	Failed	none	arrow	solid
+edge	Reconciling	OutcomeUnknown	none	arrow	solid	Still ambiguous
+edge	Reconciling	Polling	none	arrow	solid	Exact description matched
+edge	Sending	OutcomeUnknown	none	arrow	solid	HTTP result uncertain
+edge	Sending	Submitted	none	arrow	solid	OperationSetId received
+edge	Submitted	Polling	none	arrow	solid
+edge	[*]start@root	Planned	none	arrow	solid
+node	Abandoned	Abandoned	rounded
+node	Completed	Completed	rounded
+node	Failed	Failed	rounded
+node	OutcomeUnknown	OutcomeUnknown	rounded
+node	Planned	Planned	rounded
+node	Polling	Polling	rounded
+node	Reconciling	Reconciling	rounded
+node	Sending	Sending	rounded
+node	Submitted	Submitted	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

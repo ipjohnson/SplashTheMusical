@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 733f58cd1dc80d36
+box	block	Input	-14.682	-56.464	172.505	112.927
+box	block	Options	285.818	-298.318	176.068	112.927
+box	block	Output	593.88	-56.464	164.505	112.927
+box	block	Program	302.281	-56.464	143.141	112.927
+box	block	State	302.281	181.836	143.141	120.037
+box	edge	Input --> Program	129.591	0	168.69	0
+box	edge	Options --> Program	373.852	-185.391	0	124.927
+box	edge	Program --> Output	445.422	0	172.69	0
+box	edge	State --> Program	373.852	60.464	0	121.372
+box	edge-label	Input --> Program	197.359	-12	50.703	24
+box	edge-label	Program --> Output	494.75	-12	60.484	24
+canvas	-19.682	-303.318	783.068	610.191
+font	Liberation Sans	96

@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a9cbfb6299e6a42b
+box	legend	He said "Hi"	441	202	112.5	19
+box	legend	She said 'ok'	441	224	117.328	19
+box	slice	He said "Hi"	64.785	40	345.215	370
+box	slice	She said 'ok'	40	40	185	277.5
+box	title	Quotes	184.695	2	80.609	28
+canvas	0	0	607.328	450
+font	Liberation Sans	74

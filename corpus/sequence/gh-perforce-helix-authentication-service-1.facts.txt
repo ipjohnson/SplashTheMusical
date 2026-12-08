@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 39405d6857bfc96e
+accept	yes
+actor	H	P4AS	participant
+actor	I	IdP	participant
+actor	P	p4d	participant
+actor	S	Swarm	participant
+actor	X	extension	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	H	I	solid	filled	OIDC/SAML login
+message	H	S	dashed	filled	SAML response
+message	H	X	dashed	filled	validation response
+message	I	H	dashed	filled	auth response
+message	P	S	dashed	filled	p4 ticket
+message	P	X	solid	filled	invoke loginhook
+message	S	H	solid	filled	initiate SAML login
+message	S	P	solid	filled	login w/SAML XML
+message	X	H	solid	filled	validate SAML XML
+message	X	P	dashed	filled	login success
+note	over	I	user authenticates
+type	sequence

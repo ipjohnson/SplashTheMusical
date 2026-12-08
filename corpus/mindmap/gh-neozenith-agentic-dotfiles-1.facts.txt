@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fa7a80bfa14b8036
+accept	yes
+config	layout	"cose-bilkent"
+drawn	yes
+label	API
+label	CDN
+label	Cache
+label	Compute
+label	Data
+label	Ingress
+label	Load Balancer
+label	Object Store
+label	Platform
+label	Primary DB
+label	Worker
+node	Platform	circle
+node	Platform / Compute	default
+node	Platform / Compute / API	default
+node	Platform / Compute / Worker	default
+node	Platform / Data	default
+node	Platform / Data / Cache	default
+node	Platform / Data / Object Store	default
+node	Platform / Data / Primary DB	default
+node	Platform / Ingress	default
+node	Platform / Ingress / CDN	default
+node	Platform / Ingress / Load Balancer	default
+preamble-config	layout	"cose-bilkent"
+preamble-config	look	"classic"
+preamble-config	theme	"default"
+type	mindmap

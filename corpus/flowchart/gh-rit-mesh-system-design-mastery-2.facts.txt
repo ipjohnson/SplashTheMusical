@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b800a2367563c11f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	S1	S2	none	arrow	solid
+edge	S2	S3	none	arrow	solid
+edge	S3	S4	none	arrow	solid
+node	S1	Stage 1 scheduled pulls diff reports.	rect
+node	S2	Stage 2 on-change AI classification ticketing.	rect
+node	S3	Stage 3 policy-as-code, compliance dashboards.	rect
+node	S4	Stage 4 fleet-scale, AI risk scoring, air-gapped.	rect
+type	flowchart-v2

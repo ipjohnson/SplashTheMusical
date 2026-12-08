@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8de80a6b8ceb19ff
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ChooseModel	Dataset	none	arrow	solid	forge_dataset_builder.py
+edge	Compute	Train	none	arrow	solid	train.py --stage train (smoke first)
+edge	Dataset	Compute	none	arrow	solid
+edge	Evaluate	Teardown	none	arrow	solid	colab stop
+edge	Evaluate	Train	none	arrow	solid	regressions
+edge	Export	Evaluate	none	arrow	solid	vLLM serve --lora, query base vs LoRA
+edge	Publish	[*]end@root	none	arrow	solid
+edge	Teardown	Publish	none	arrow	solid	generate_modelfile.py + managing-huggingface-assets
+edge	Train	Export	none	arrow	solid	train.py --stage merge|gguf
+edge	[*]start@Compute	Colab	none	arrow	solid	colab-gpu-offload allocate/install/upload
+edge	[*]start@Compute	Local	none	arrow	solid	WSL2/CUDA
+edge	[*]start@root	ChooseModel	none	arrow	solid	forge_config.yaml (base_model, profile)
+group	Compute	Compute	Colab,Local,[*]start@Compute
+node	ChooseModel	ChooseModel	rounded
+node	Colab	Colab	rounded
+node	Dataset	Dataset	rounded
+node	Evaluate	Evaluate	rounded
+node	Export	Export	rounded
+node	Local	Local	rounded
+node	Publish	Publish	rounded
+node	Teardown	Teardown	rounded
+node	Train	Train	rounded
+node	[*]end@root		fr-circ
+node	[*]start@Compute		sm-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

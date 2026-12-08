@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f88f12a6ab0b303d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Ghost	Ghost
+entity	Node	Node
+label	Ghost
+label	Node
+label	haunts
+relation	Node	Ghost	one	zero-or-more	identifying	haunts
+type	er

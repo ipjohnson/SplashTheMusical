@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e7cb9b0078c24de
+accept	yes
+actor	core	ASP.NET Core	participant
+actor	framework	ASP.NET	participant
+actor	session	Session Store	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	core	core	solid	filled	Run request
+message	core	framework	solid	filled	GET /session
+message	framework	core	dashed	filled	Session
+message	framework	session	solid	filled	Request session
+message	session	framework	dashed	filled	Session
+type	sequence

@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7652eb0e91513308
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+node	A	Raw Data	rect
+node	B	Parquet + Compression	rect
+node	C	Partitioned S3 Storage	rect
+node	D	Incremental Processing	rect
+node	E	Optimized Glue / Spark Jobs	rect
+node	F	Redshift / Athena	rect
+node	G	Power BI	rect
+node	H	Lower Cloud Cost	rect
+type	flowchart-v2

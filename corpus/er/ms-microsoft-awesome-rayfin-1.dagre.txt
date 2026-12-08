@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50878557b01b2464
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Customer-0		176.96875	238.5
+node	entity-Region-1		187.859375	159
+node	entity-UserProfile-2		365.921875	238.5
+node	entity-Job-3		746.015625	477
+node	entity-JobLog-4		510.984375	278.25
+node	entity-TaskItem-5		213.546875	198.75
+node	entity-Equipment-6		203.40625	198.75
+node	entity-UserRegion-7		131.0625	79.5
+edge	entity-Customer-0	entity-Job-3	id_entity-Customer-0_entity-Job-3_0	1	1	22.578125	21	10	c
+edge	entity-Region-1	entity-Job-3	id_entity-Region-1_entity-Job-3_1	1	1	41.234375	21	10	c
+edge	entity-UserProfile-2	entity-Job-3	id_entity-UserProfile-2_entity-Job-3_2	1	1	141.65625	21	10	c
+edge	entity-UserProfile-2	entity-Job-3	id_entity-UserProfile-2_entity-Job-3_3	1	1	65.375	21	10	c
+edge	entity-Job-3	entity-JobLog-4	id_entity-Job-3_entity-JobLog-4_4	1	1	25.6875	21	10	c
+edge	entity-Job-3	entity-TaskItem-5	id_entity-Job-3_entity-TaskItem-5_5	1	1	52.15625	21	10	c
+edge	entity-Job-3	entity-Equipment-6	id_entity-Job-3_entity-Equipment-6_6	1	1	51.375	21	10	c
+edge	entity-UserProfile-2	entity-UserRegion-7	id_entity-UserProfile-2_entity-UserRegion-7_7	1	1	64.609375	21	10	c
+edge	entity-Region-1	entity-UserRegion-7	id_entity-Region-1_entity-UserRegion-7_8	1	1	71.609375	21	10	c
+size	1508.6484375	1211.75
+place	entity-Customer-0	290.1015625	127.25	176.96875	238.5
+place	entity-Region-1	612.515625	127.25	187.859375	159
+place	entity-UserProfile-2	1317.6875	127.25	365.921875	238.5
+place	entity-Job-3	765.7578125	586	746.015625	477
+place	entity-JobLog-4	263.4921875	1064.625	510.984375	278.25
+place	entity-TaskItem-5	765.7578125	1064.625	213.546875	198.75
+place	entity-Equipment-6	1114.234375	1064.625	203.40625	198.75
+place	entity-UserRegion-7	1344.296875	586	131.0625	79.5
+route	entity-Customer-0	entity-Job-3	id_entity-Customer-0_entity-Job-3_0	290.1015625	297	290.1015625,246.5 290.1015625,297 392.75,359.36730503909075
+route	entity-Region-1	entity-Job-3	id_entity-Region-1_entity-Job-3_1	477.26171875	297	549.1713802466863,206.75 477.26171875,297 527.6736659277682,347.5
+route	entity-UserProfile-2	entity-Job-3	id_entity-UserProfile-2_entity-Job-3_2	1028.41796875	297	1134.7265625,234.61567728518764 1028.41796875,297 982.5206058066609,347.5
+route	entity-UserProfile-2	entity-Job-3	id_entity-UserProfile-2_entity-Job-3_3	1151.93359375	297	1201.244770572533,246.5 1151.93359375,297 1084.453050659602,347.5
+route	entity-Job-3	entity-JobLog-4	id_entity-Job-3_entity-JobLog-4_4	263.4921875	875	392.75,800.6259916005599 263.4921875,875 263.4921875,925.5
+route	entity-Job-3	entity-TaskItem-5	id_entity-Job-3_entity-TaskItem-5_5	765.7578125	875	765.7578125,824.5 765.7578125,875 765.7578125,965.25
+route	entity-Job-3	entity-Equipment-6	id_entity-Job-3_entity-Equipment-6_6	1114.234375	875	1053.3414116565743,824.5 1114.234375,875 1114.234375,965.25
+route	entity-UserProfile-2	entity-UserRegion-7	id_entity-UserProfile-2_entity-UserRegion-7_7	1421.94140625	297	1390.9262529915318,246.5 1421.94140625,297 1354.976356374351,546.25
+route	entity-Region-1	entity-UserRegion-7	id_entity-Region-1_entity-UserRegion-7_8	901.78515625	297	706.4453125,182.37009641743077 901.78515625,297 1283.4323738916523,546.25

@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a506de6d932be743
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	If included items ≤ 1000
+edge	A	C	none	arrow	solid	If included items > 1000
+edge	A	I	none	arrow	solid	Exceeds limit
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid	Supports pagination
+edge	E	G	none	arrow	solid	Includes original link
+edge	E	H	none	arrow	solid	Follows regular search syntax
+edge	E	K	none	arrow	solid	Monitor usage
+edge	E	O	none	arrow	solid	Includes next link
+edge	I	J	none	arrow	solid
+edge	O	P	none	arrow	solid
+node	A	Original Bundle Search	rect
+node	B	Included items in Bundle	rect
+node	C	First 'page' of includes is in Bundle	rect
+node	D	Add related link to $includes operation	rect
+node	E	$includes Operation Bundle	rect
+node	F	Retrieve included items in chunks	rect
+node	G	Reference to Original Search	rect
+node	H	Returns only include items	rect
+node	I	OperationOutcome added to Bundle	rect
+node	J	Explains limit and provides related link	rect
+node	K	Audit and Log Performance	rect
+node	O	Next link for pagination	rect
+node	P	Retrieve next set of included items	rect
+type	flowchart-v2

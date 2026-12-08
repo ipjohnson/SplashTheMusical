@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83ad6d4c007cec69
+accept	yes
+actor	Host	होस्ट एप (MCP क्लाइन्ट)	participant
+actor	Server	MCP सर्भर (एजेन्ट टूल)	participant
+actor	User	User	participant
+block	loop	प्रगतिको अपडेटहरू
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Host	Server	solid	filled	agent_tool() कल गर्नुहोस्
+message	Host	User	dashed	filled	पूरा भयो
+message	Host	User	dashed	filled	स्ट्रीम अपडेटहरू
+message	Server	Host	dashed	filled	प्रगति + आंशिक परिणामहरू
+message	Server	Host	dashed	filled	✅ अन्तिम परिणाम
+message	User	Host	solid	filled	लामो कार्य सुरु गर्नुहोस्
+type	sequence

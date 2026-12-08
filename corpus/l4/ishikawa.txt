@@ -13,6 +13,11 @@ ishikawa/e2e-ishikawa-pr-check-6-should-render-with-handdrawn-look	pass
 ishikawa/e2e-ishikawa-pr-check-7-should-render-with-forest-theme	pass
 ishikawa/e2e-ishikawa-pr-check-8-should-render-with-dark-theme	pass
 ishikawa/e2e-ishikawa-pr-check-9-should-render-with-custom-diagrampadding	pass
+ishikawa/gh-2389-research-mermaidkit-1	pass
+ishikawa/gh-iamrajjoshi-mermotion-1	pass
+ishikawa/gh-linketh-zonks-1	pass
+ishikawa/gh-ufukty-dim-1	pass
+ishikawa/gh-xo-zuzu-1	pass
 ishikawa/parser-ishikawa-001	pass
 ishikawa/parser-ishikawa-002	pass
 ishikawa/parser-ishikawa-003	pass

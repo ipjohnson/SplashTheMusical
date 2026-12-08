@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 74886fe2a75dcb1c
+accept	yes
+drawn	yes
+label	Contingency
+label	Design & UX
+label	Development
+label	Infrastructure
+label	Legal & Compliance
+label	Marketing
+label	Project Budget Distribution
+label	Project Management
+label	Testing & QA
+slice	Contingency	3
+slice	Design & UX	10
+slice	Development	40
+slice	Infrastructure	12
+slice	Legal & Compliance	5
+slice	Marketing	7
+slice	Project Management	8
+slice	Testing & QA	15
+title	Project Budget Distribution
+type	pie

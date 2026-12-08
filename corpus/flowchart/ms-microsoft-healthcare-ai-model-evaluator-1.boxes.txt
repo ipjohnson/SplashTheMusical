@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd072e8390b4549a
+box	edge	EvalApp --> EvalJobs	188	272.5	227.781	6.6
+box	edge	EvalApp --> EvalResults	188	300.9	227.781	66.6
+box	edge	EvalResults --> EvalOutput	571.781	367.5	152.031	0
+box	edge	MainApp --> MetricJobs	188	82.5	227.781	73.6
+box	edge	MainApp --> MetricResults	188	170.9	227.781	6.6
+box	edge	MetricResults --> MainOutput	571.781	177.5	152.031	0
+box	edge-label	EvalApp --> EvalJobs	262	261.5	83.781	21
+box	edge-label	EvalApp --> EvalResults	284.18	330	39.422	21
+box	edge-label	EvalResults --> EvalOutput	645.781	356.5	42.031	21
+box	edge-label	MainApp --> MetricJobs	262	98	83.781	21
+box	edge-label	MainApp --> MetricResults	284.18	166.5	39.422	21
+box	edge-label	MetricResults --> MainOutput	645.781	166.5	42.031	21
+box	group	AzureFunctionApps	12	82.5	200	275
+box	group	Storage	395.781	12	200	402
+box	node	EvalApp	36	246.5	152	87
+box	node	EvalJobs	419.781	250	152	45
+box	node	EvalOutput	727.813	334.5	152	66
+box	node	EvalResults	419.781	345	152	45
+box	node	MainApp	36	130.5	152	66
+box	node	MainOutput	727.813	155	152	45
+box	node	MetricJobs	419.781	60	152	45
+box	node	MetricResults	419.781	155	152	45
+canvas	4	4	883.813	418
+font	Liberation Sans	466

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 55f66384e52c3a2c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Configured	Failed	none	arrow	solid	"配置错误"
+edge	Configured	Started	none	arrow	solid	"setup/start"
+edge	Discovered	Loaded	none	arrow	solid	"读取 manifest"
+edge	Failed	Stopped	none	arrow	solid	"隔离并记录"
+edge	Loaded	Configured	none	arrow	solid	"配置校验"
+edge	Loaded	Disabled	none	arrow	solid	"策略禁用"
+edge	Loaded	Failed	none	arrow	solid	"schema 错误"
+edge	Ready	Stopping	none	arrow	solid	"session 结束/禁用"
+edge	Started	Failed	none	arrow	solid	"启动失败"
+edge	Started	Ready	none	arrow	solid	"注册能力成功"
+edge	Stopping	Stopped	none	arrow	solid	"清理资源"
+edge	[*]start@root	Discovered	none	arrow	solid
+node	Configured	Configured	rounded
+node	Disabled	Disabled	rounded
+node	Discovered	Discovered	rounded
+node	Failed	Failed	rounded
+node	Loaded	Loaded	rounded
+node	Ready	Ready	rounded
+node	Started	Started	rounded
+node	Stopped	Stopped	rounded
+node	Stopping	Stopping	rounded
+node	[*]start@root		sm-circ
+type	stateDiagram

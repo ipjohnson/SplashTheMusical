@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a64b892bd876357
+box	entity	MESSAGES	12	391.25	247	357.75
+box	entity	RECEIVERS	14.719	12	241.563	278.25
+box	relation	RECEIVERS --> MESSAGES	135.5	290.25	0	101
+box	relation-label	RECEIVERS --> MESSAGES	109	330.25	52.141	21
+canvas	4	4	263	753
+font	Liberation Sans	506

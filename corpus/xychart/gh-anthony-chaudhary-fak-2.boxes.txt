@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ea4298116e949a58
+box	axis	x	67.672	468	632.328	27
+box	axis	y	5	40.854	61.672	426.146
+box	axis-title	y	5	197.661	17.313	113.828
+box	category	Claude auto	179.034	479	75.516	16
+box	category	Codex	307.92	479	40.469	16
+box	category	Copilot	417.72	479	43.594	16
+box	category	FAK/DOS	75.086	479	60.688	16
+box	category	Prompts	524.817	479	52.125	16
+box	category	Skip	648.625	479	27.234	16
+box	plot	plot	69.56	50.15	628.552	416.85
+box	series	0	69.56	50.15	628.552	416.85
+box	title	Fig 36 - Deterministic risk coverage over six risky rows	142.664	8.356	482.344	22.15
+canvas	0	0	700	500
+font	Liberation Sans	270

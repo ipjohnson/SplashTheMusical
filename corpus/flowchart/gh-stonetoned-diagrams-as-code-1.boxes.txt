@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c3b68a6898196d6b
+box	edge	api --> cache	567.227	54.574	36	118.899
+box	edge	api --> db	567.227	185.973	412	125.59
+box	edge	api --> queue	567.227	179.723	36	0
+box	edge	edge --> api	375.227	179.723	36	0
+box	edge	queue --> worker	751.227	179.723	36	0
+box	edge	user --> edge	183.227	179.723	36	0
+box	edge	worker --> db	943.227	183.89	36	105.957
+box	edge	worker --> search	943.227	175.556	36	0
+box	node	api	415.227	157.223	152	45
+box	node	cache	607.227	12	144	85.149
+box	node	db	983.227	258.131	144	85.149
+box	node	edge	223.227	157.223	152	45
+box	node	queue	607.227	137.149	144	85.149
+box	node	search	983.227	132.982	144	85.149
+box	node	user	12	157.223	171.227	45
+box	node	worker	791.227	157.223	152	45
+canvas	4	4	1131.227	347.279
+font	Liberation Sans	166

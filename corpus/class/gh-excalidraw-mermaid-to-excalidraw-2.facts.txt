@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c73887a3add7aea0
+accept	yes
+annotation	Color	«enumeration»
+annotation	Shape	«interface»
+attribute	Color	BLACK
+attribute	Color	BLUE
+attribute	Color	GREEN
+attribute	Color	RED
+attribute	Color	WHITE
+attribute	Shape	noOfVertices
+class	Color	Color
+class	Shape	Shape
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Shape	draw()
+type	classDiagram

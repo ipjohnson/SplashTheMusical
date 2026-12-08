@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ec55fc9da93e778
+box	element	developer	466	166	216	172.508
+box	element	ext_0	150	438.508	216	86.561
+box	element	mainSystem	150	166	216	86.561
+box	rel-label	developer --> mainSystem	450.872	230.226	27.327	12.735
+box	rel-label	mainSystem --> ext_0	257.831	340.228	25.337	12.735
+box	title	"System Context — diagram cli"	166	5.142	226.444	18.176
+canvas	0	-70	832	695.069
+font	Liberation Sans	366

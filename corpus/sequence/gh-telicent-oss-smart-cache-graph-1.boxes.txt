@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 76a5a02a91930806
+box	actor	D	5	27	150	73
+box	actor	I	717	27	150	73
+box	actor	J	483.5	27	163	73
+box	actor	K	205	27	150	73
+box	actor	L	917	27	150	73
+box	actor-bottom	D	5	687	150	73
+box	actor-bottom	I	717	687	150	73
+box	actor-bottom	J	483.5	687	163	73
+box	actor-bottom	K	205	687	150	73
+box	actor-bottom	L	917	687	150	73
+box	block	loop Continuously	265	154	748	513
+box	block	par RDF Triple Processing	482	287	521	326
+box	box	Core Platform	-20	-5	400	785
+box	box	Smart Cache Graph	458.5	-5	633.5	785
+box	message	D --> K	87	144	186	0
+box	message	I --> J	576	657	217	0
+box	message	J --> I	576	440	205	0
+box	message	J --> J	570	364.381	45	23.238
+box	message	J --> J #2	570	527.381	45	23.238
+box	message	J --> K	291	233	275	0
+box	message	J --> L	576	603	405	0
+box	message	K --> J	291	277	263	0
+box	message-text	D --> K	116.537	120.279	120.926	17.939
+box	message-text	I --> J	629.093	633.278	105.813	17.939
+box	message-text	J --> I	597.761	416.278	156.478	18.269
+box	message-text	J --> J	526.448	342.279	87.103	17.939
+box	message-text	J --> J #2	492.205	505.278	155.59	18.269
+box	message-text	J --> K	328.631	209.279	194.739	18.269
+box	message-text	J --> L	697.749	579.278	156.501	17.939
+box	message-text	K --> J	323.518	253.279	192.963	18.269
+canvas	-50	-10	1172	821
+font	Liberation Sans	772

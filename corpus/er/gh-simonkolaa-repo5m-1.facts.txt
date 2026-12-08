@@ -1,0 +1,57 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d90aaaec55284044
+accept	yes
+attribute	AUTORE	STR	id	PK
+attribute	AUTORE	str	cognome
+attribute	AUTORE	str	name
+attribute	LIBRO	date	anno
+attribute	LIBRO	int	AUTORE_id	FK
+attribute	LIBRO	str	genere
+attribute	LIBRO	str	id	PK
+attribute	LIBRO	str	titolo
+attribute	PRESTITI	date	data_prestito
+attribute	PRESTITI	date	data_restituzione
+attribute	PRESTITI	int	LIBRO_id	FK
+attribute	PRESTITI	str	autore
+attribute	PRESTITI	string	id	PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	AUTORE	AUTORE
+entity	LIBRO	LIBRO
+entity	PRESTITI	PRESTITI
+label	AUTORE
+label	AUTORE_id
+label	LIBRO
+label	LIBRO_id
+label	PRESTITI
+label	STR
+label	anno
+label	autore
+label	cognome
+label	data_prestito
+label	data_restituzione
+label	date
+label	date
+label	date
+label	genere
+label	id
+label	id
+label	id
+label	int
+label	int
+label	name
+label	scrive
+label	str
+label	str
+label	str
+label	str
+label	str
+label	str
+label	string
+label	titolo
+label	viene prestato
+relation	AUTORE	LIBRO	one	zero-or-more	identifying	scrive
+relation	LIBRO	PRESTITI	one	zero-or-more	identifying	viene prestato
+type	er

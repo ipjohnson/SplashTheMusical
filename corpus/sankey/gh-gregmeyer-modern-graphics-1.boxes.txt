@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3c02a25a6342f274
+box	flow	Electricity --> Commercial	10	74.967	580	142.333
+box	flow	Electricity --> Industrial	10	103.8	580	238.533
+box	flow	Electricity --> Residential	10	28.833	580	0
+box	flow	Gas --> Commercial	10	208.65	580	46.133
+box	flow	Gas --> Industrial	10	243.25	580	125.033
+box	flow	Gas --> Residential	10	80.733	580	84.667
+box	flow	Solar --> Commercial	10	289.383	580	78.9
+box	flow	Solar --> Industrial	10	391.35	580	0
+box	flow	Solar --> Residential	10	138.4	580	180.867
+box	node	Commercial	590	200	10	103.8
+box	node	Electricity	0	0	10	115.333
+box	node	Gas	0	142.333	10	115.333
+box	node	Industrial	590	330.8	10	69.2
+box	node	Residential	590	0	10	173
+box	node	Solar	0	284.667	10	115.333
+canvas	0	0	600	400
+font	Liberation Sans	144

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fca72ed62e89b903
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	[*]start@root	s1	none	arrow	solid
+edge	s0	s2	none	arrow	solid	Inc
+edge	s2	s3	none	arrow	solid	Inc
+group	legend	Legend	lg0,lg1
+node	[*]start@root		sm-circ
+node	lg0	Breaks TypeOK	rounded
+node	lg1	Path to the TypeOK bug	rounded
+node	s0	0	rounded
+node	s1	7	rounded
+node	s2	1	rounded
+node	s3	2	rounded
+type	stateDiagram

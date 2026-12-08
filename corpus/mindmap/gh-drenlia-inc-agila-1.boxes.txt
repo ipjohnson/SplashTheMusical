@@ -1,0 +1,1120 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7263623af7a810f3
+box	edge	Easy Kanban / **Activity Feed**	2367.742	689.779	202.547	159.152
+box	edge	Easy Kanban / **Activity Feed** / Activity Items	2588.798	560.212	53.508	106.886
+box	edge	Easy Kanban / **Activity Feed** / Activity Items / Action Description	2645.249	470.315	3.033	61.502
+box	edge	Easy Kanban / **Activity Feed** / Activity Items / Board & Column Context	2569.791	513.073	65.428	27.851
+box	edge	Easy Kanban / **Activity Feed** / Activity Items / Member Name	2663.963	532.296	149.883	13.188
+box	edge	Easy Kanban / **Activity Feed** / Activity Items / Task Navigation Link	2568.661	552.734	66.584	28.688
+box	edge	Easy Kanban / **Activity Feed** / Activity Items / Timestamp	2661.858	500.825	63.214	38.214
+box	edge	Easy Kanban / **Activity Feed** / Floating Panel	2597.028	663.895	177.181	15.324
+box	edge	Easy Kanban / **Activity Feed** / Floating Panel / Draggable Position	2757.186	588.584	26.02	60.248
+box	edge	Easy Kanban / **Activity Feed** / Floating Panel / Minimize/Maximize	2803.117	668.08	129.086	50.638
+box	edge	Easy Kanban / **Activity Feed** / Floating Panel / Resizable Dimensions	2743.314	676.176	39.455	83.882
+box	edge	Easy Kanban / **Activity Feed** / Notifications	2596.063	602.404	186.817	72.67
+box	edge	Easy Kanban / **Activity Feed** / Notifications / Clear All	2811.559	599.956	70.24	14.285
+box	edge	Easy Kanban / **Activity Feed** / Notifications / Mark as Read	2809.201	605.493	87.267	60.294
+box	edge	Easy Kanban / **Activity Feed** / Notifications / Unread Count Badge	2811.67	568.885	160.043	25.703
+box	edge	Easy Kanban / **Activity Feed** / Position & Size Persisted	2592.77	637.123	33.36	32.862
+box	edge	Easy Kanban / **Activity Feed** / Search Activities	2416.185	686.456	152.127	65.659
+box	edge	Easy Kanban / **Admin Panel**	1179.057	762.632	1161.94	94.353
+box	edge	Easy Kanban / **Admin Panel** / App Settings	659.872	702.988	489.334	56.703
+box	edge	Easy Kanban / **Admin Panel** / App Settings / File Uploads	410.239	694.487	219.739	6.342
+box	edge	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Allowed File Types by MIME	149.74	696.836	230.766	43.551
+box	edge	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Enforce Limits Toggle	299.613	640.047	82.571	46.631
+box	edge	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Max File Size	216.909	679.735	163.385	13.119
+box	edge	Easy Kanban / **Admin Panel** / App Settings / Notifications	360.92	704.615	269.432	61.791
+box	edge	Easy Kanban / **Admin Panel** / App Settings / Notifications / Default Notification Types	175.119	775.165	157.189	60.741
+box	edge	Easy Kanban / **Admin Panel** / App Settings / User Interface	474.721	600.279	157.35	93.33
+box	edge	Easy Kanban / **Admin Panel** / App Settings / User Interface / Activity Feed Visibility	236.082	579.613	210.763	12.15
+box	edge	Easy Kanban / **Admin Panel** / App Settings / User Interface / App Language	343.684	541.7	104.361	44.988
+box	edge	Easy Kanban / **Admin Panel** / App Settings / User Interface / Task Delete Confirmation	463.326	510.505	6.784	67.197
+box	edge	Easy Kanban / **Admin Panel** / Licensing	912.416	769.977	239.373	166.331
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Customer Portal Link	796.638	949.905	89.331	31.848
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Subscription Management	909.645	956.437	44.494	53.926
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Support Type Badge	782.578	954.831	106.307	94.465
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Usage Overview	615.799	948.589	269.768	69.088
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Board Limit & Count	498.26	1028.238	89.658	45.941
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Storage Limit & Usage	344.948	1022.59	241.367	19.244
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Task Limit & Count	605.556	1035.772	20.599	69.059
+box	edge	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / User Limit & Count	381.776	989.562	204.647	29.683
+box	edge	Easy Kanban / **Admin Panel** / Mail Server	1049.634	575.581	106.606	173.065
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / Enable/Disable Email	999.458	512.306	32.676	39.005
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / Managed vs Custom SMTP	1047.212	474.682	28.887	74.15
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration	941.119	433.713	91.425	117.267
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / From Email	936.669	323.466	28.259	84.197
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / From Name	941.862	380.757	26.589	29.915
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Host	741.012	386.637	176.134	32.523
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Password	946.815	403.105	163.899	17.212
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Port	945.23	348.048	129.925	66.964
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Secure/TLS Toggle	822.69	350.595	96.646	63.089
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Username	729.777	423.223	187.18	16.783
+box	edge	Easy Kanban / **Admin Panel** / Mail Server / Test Email	872.176	473.234	156.327	82.57
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue	1149.383	666.68	12.42	79.915
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue / Expandable Row Details	1161.489	656.026	185.795	53.739
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue / Pending/Failed/Sent List	1161.832	617.543	171.586	31.599
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue / Refresh Queue	1131.953	552.838	12.862	84.192
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue / Search Notifications	1152.48	513.046	48.166	124.818
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue / Select & Delete	971.553	652.617	160.546	8.126
+box	edge	Easy Kanban / **Admin Panel** / Notification Queue / Select & Send Immediately	1162.079	651.998	239.969	2.236
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management	1178.587	765.333	255.442	69.073
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Create Priorities	1463.496	826.005	273.373	11.676
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Delete Priorities	1375.445	850.707	64.603	94.566
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Edit Priorities	1455.641	764.643	32.688	60.482
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Priority Colors	1451.583	853.003	10.986	52.473
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Reorder via Drag	1322.536	802.669	111.54	31.567
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Set Default Priority	1463.497	838.937	183.914	7.562
+box	edge	Easy Kanban / **Admin Panel** / Priorities Management / Usage Counts	1462.994	789.444	167.115	44.979
+box	edge	Easy Kanban / **Admin Panel** / Project Settings	961.767	738.411	187.436	21.312
+box	edge	Easy Kanban / **Admin Panel** / Project Settings / Add/Remove Column Names	958.969	745.573	29.205	21.365
+box	edge	Easy Kanban / **Admin Panel** / Project Settings / Finished Column Names	749.051	736.999	182.815	3.453
+box	edge	Easy Kanban / **Admin Panel** / Project Settings / Overdue Task Highlighting	766.073	740.65	166.315	45.202
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings	857.349	629.686	292.975	125.813
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Achievements Toggle	827.481	638.28	12.296	47.091
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Enable/Disable Reports	523.534	625.004	305.084	25.251
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Gamification Toggle	849.711	552.393	25.907	57.69
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Leaderboard Toggle	729.539	627.989	99.634	29.228
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Point Values Configuration	727.087	513.942	105.566	99.535
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Retention Days	796.715	587.037	35.047	27.476
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Snapshot Frequency	625.901	549.154	203.476	69.749
+box	edge	Easy Kanban / **Admin Panel** / Reporting Settings / Visibility - All vs Admin	657.331	615.298	171.251	7.788
+box	edge	Easy Kanban / **Admin Panel** / SSO Configuration	1107.682	773.844	48.023	71.023
+box	edge	Easy Kanban / **Admin Panel** / SSO Configuration / Enable/Disable SSO Debug	923.811	827.742	160.677	27.06
+box	edge	Easy Kanban / **Admin Panel** / SSO Configuration / Google Callback URL	916.729	859.751	167.754	27.859
+box	edge	Easy Kanban / **Admin Panel** / SSO Configuration / Google Client ID	1053.924	869.178	36.205	47.018
+box	edge	Easy Kanban / **Admin Panel** / SSO Configuration / Google Client Secret	1113.529	861.979	156.976	51.617
+box	edge	Easy Kanban / **Admin Panel** / SSO Configuration / Reload OAuth Config	875.033	844.769	209.27	11.688
+box	edge	Easy Kanban / **Admin Panel** / Site Settings	1167.967	775.912	27.737	104.137
+box	edge	Easy Kanban / **Admin Panel** / Site Settings / Open in New Tab Toggle	1207.708	907.14	50.708	78.427
+box	edge	Easy Kanban / **Admin Panel** / Site Settings / Site Name	1198.139	909.537	0.97	31.915
+box	edge	Easy Kanban / **Admin Panel** / Site Settings / Site URL	1092.728	903.787	95.023	74.353
+box	edge	Easy Kanban / **Admin Panel** / Site Settings / Website URL Display	1149.521	828.73	40.964	53.873
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings	1169.613	647.202	39.564	100.263
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Active Sprint Toggle	1110.219	640.593	91.385	51.314
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Create Sprints	968.281	587.674	231.652	42.846
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Delete Sprints	1190.514	593.859	16.324	26.604
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Edit Sprints	1036.405	618.132	163.332	13.849
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Description	1227.941	568.261	109.52	57.97
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Name & Dates	1225.524	546.35	80.032	76.532
+box	edge	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Usage Counts	1229.571	599.456	260.428	31.965
+box	edge	Easy Kanban / **Admin Panel** / Tags Management	1179.088	762.162	174.375	8.668
+box	edge	Easy Kanban / **Admin Panel** / Tags Management / Create Tags	1286.671	781.418	70.455	61.269
+box	edge	Easy Kanban / **Admin Panel** / Tags Management / Delete Tags	1284.098	701.262	72.825	60.708
+box	edge	Easy Kanban / **Admin Panel** / Tags Management / Edit Tags	1380.591	689.503	101.121	73.27
+box	edge	Easy Kanban / **Admin Panel** / Tags Management / Tag Colors	1369.39	786.545	4.905	77.684
+box	edge	Easy Kanban / **Admin Panel** / Tags Management / Tag Descriptions	1383.105	774.747	133.72	28.932
+box	edge	Easy Kanban / **Admin Panel** / Tags Management / Usage Counts	1219.275	739.49	134.505	28.93
+box	edge	Easy Kanban / **Admin Panel** / Users Management	671.316	763.484	477.934	66.463
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Add New User	590.485	841.305	54.198	42.764
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Assign Member Colors	583.471	844.724	65.023	103.768
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Delete User	668.656	840.744	40.382	28.904
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Edit User Profile	666.824	842.857	69.855	73.08
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Instance Owner Badge	313.249	834.322	328.389	51.16
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Promote/Demote Admin	462.183	838.157	180.592	81.084
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Remove Avatars	490.984	833.86	150.589	18.681
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Resend Invitations	554.94	785.285	87.893	40.457
+box	edge	Easy Kanban / **Admin Panel** / Users Management / Task Count per User	393.231	817.185	248.252	13.985
+box	edge	Easy Kanban / **Admin Panel** / Users Management / User List with Avatars	511.97	744.284	131.667	79.945
+box	edge	Easy Kanban / **Authentication**	1981.438	861.23	359.819	74.243
+box	edge	Easy Kanban / **Authentication** / Account Activation	1851.534	947.479	103.195	77.057
+box	edge	Easy Kanban / **Authentication** / Account Activation / Email Invitation Link	1798.843	968.827	32.688	51.986
+box	edge	Easy Kanban / **Authentication** / Account Activation / Set Password on First Login	1851.309	1042.78	121.505	95.502
+box	edge	Easy Kanban / **Authentication** / Forgot Password	1805.633	886.604	146.837	47.301
+box	edge	Easy Kanban / **Authentication** / Forgot Password / Email Reset Link	1616.943	887.521	160.464	63.458
+box	edge	Easy Kanban / **Authentication** / Forgot Password / Rate Limiting Protection	1568.369	881.552	207.987	0.422
+box	edge	Easy Kanban / **Authentication** / Login	1738.823	945.481	214.646	112.789
+box	edge	Easy Kanban / **Authentication** / Login / Backend Availability Check	1622.712	1036.378	88.39	24.815
+box	edge	Easy Kanban / **Authentication** / Login / Demo Mode Credentials	1740.54	1061.054	165.451	3.844
+box	edge	Easy Kanban / **Authentication** / Login / Email & Password	1723.679	1080.239	1.37	41.467
+box	edge	Easy Kanban / **Authentication** / Login / Google / GitHub / Microsoft 365 OAuth SSO	1420.234	1052.233	290.324	12.375
+box	edge	Easy Kanban / **Authentication** / Login / Language Toggle on Login	1734.057	1077.597	59.432	86.23
+box	edge	Easy Kanban / **Authentication** / Reset Password	1698.933	921.429	252.845	16.121
+box	edge	Easy Kanban / **Authentication** / Reset Password / Success Confirmation	1688.173	934.872	14.215	48.624
+box	edge	Easy Kanban / **Authentication** / Reset Password / Token-Based Reset	1508.72	926.007	161.301	64.013
+box	edge	Easy Kanban / **Data Export**	2295.562	733.506	53.848	111.192
+box	edge	Easy Kanban / **Data Export** / All Boards Export	2119.869	714.747	154.162	4.793
+box	edge	Easy Kanban / **Data Export** / CSV Export	2124.143	724.805	150.67	50.881
+box	edge	Easy Kanban / **Data Export** / Current Board Export	2279.239	734.824	7.456	47.444
+box	edge	Easy Kanban / **Data Export** / Excel Export	2290.865	669.893	4.356	35.226
+box	edge	Easy Kanban / **Error Handling**	2151.025	862.754	190.631	60.763
+box	edge	Easy Kanban / **Error Handling** / Error Boundary	2142.411	860.259	22.053	53.93
+box	edge	Easy Kanban / **Error Handling** / Error Boundary / Error Recovery	1950.65	844.268	204.492	1.963
+box	edge	Easy Kanban / **Error Handling** / Error Boundary / Fallback UI	2028.096	850.142	127.526	33.081
+box	edge	Easy Kanban / **Error Handling** / Readiness Checker	1933.998	932.582	188.429	59.399
+box	edge	Easy Kanban / **Error Handling** / Readiness Checker / Backend Health Check	1833.281	1007.399	76.115	80.647
+box	edge	Easy Kanban / **Error Handling** / Readiness Checker / Loading State	1868.78	923.43	42.336	60.754
+box	edge	Easy Kanban / **Error Handling** / Toast Notifications	2148.975	936.741	102.465	72.558
+box	edge	Easy Kanban / **Error Handling** / Toast Notifications / Error Messages	2226.612	1031.94	31.614	80.98
+box	edge	Easy Kanban / **Error Handling** / Toast Notifications / Info Messages	2271.923	1030.5	30.034	45.673
+box	edge	Easy Kanban / **Error Handling** / Toast Notifications / Success Messages	2278.235	1021.6	170.068	42.449
+box	edge	Easy Kanban / **Gantt Chart View**	2231.63	415.326	120.264	428.431
+box	edge	Easy Kanban / **Gantt Chart View** / Gantt Header Controls	1909.912	358.981	302.793	39.942
+box	edge	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Jump to Today	1720.732	276.349	160.696	74.37
+box	edge	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Navigate Forward/Back	1606.872	357.082	273.169	1.139
+box	edge	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Scroll Position Memory	1766.265	360.924	114.292	30.813
+box	edge	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Zoom In/Out	1749.828	324.507	130.575	29.235
+box	edge	Easy Kanban / **Gantt Chart View** / Multi-Select Mode	2242.501	382.702	166.154	16.684
+box	edge	Easy Kanban / **Gantt Chart View** / Multi-Select Mode / Batch Update Dates	2435.26	324.628	58.53	47.163
+box	edge	Easy Kanban / **Gantt Chart View** / Multi-Select Mode / Select Multiple Tasks	2438.46	357.146	173.932	22.161
+box	edge	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu	2241.921	405.268	73.811	22.557
+box	edge	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu / Copy Task	2345.055	423.087	152.083	8.304
+box	edge	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu / Delete Task	2337.276	445.369	27.55	50.365
+box	edge	Easy Kanban / **Gantt Chart View** / Row Reordering	2240.538	349.72	74.903	43.616
+box	edge	Easy Kanban / **Gantt Chart View** / Row Reordering / Drag Rows to Reorder	2343.002	282.327	238.955	56.399
+box	edge	Easy Kanban / **Gantt Chart View** / Task Creation	2195.674	255.543	28.686	130.69
+box	edge	Easy Kanban / **Gantt Chart View** / Task Creation / Auto-Set Start and Due Date	2201.053	109.783	83.071	118.816
+box	edge	Easy Kanban / **Gantt Chart View** / Task Creation / Click on Timeline to Create	2017.672	213.512	159.967	25.058
+box	edge	Easy Kanban / **Gantt Chart View** / Task Dependencies	2161.033	364.621	53.372	29.086
+box	edge	Easy Kanban / **Gantt Chart View** / Task Dependencies / Add Dependencies via Drag	2074.904	367.777	62.085	59.008
+box	edge	Easy Kanban / **Gantt Chart View** / Task Dependencies / Dependency Arrows	1974.35	360.763	158.883	36.053
+box	edge	Easy Kanban / **Gantt Chart View** / Task Dependencies / Remove Dependencies	2161.772	287.04	160.577	64.791
+box	edge	Easy Kanban / **Gantt Chart View** / Task Jump Dropdown	2190.422	314.855	31.207	72.259
+box	edge	Easy Kanban / **Gantt Chart View** / Task Jump Dropdown / Search and Navigate to Task	2082.204	169.647	93.06	119.599
+box	edge	Easy Kanban / **Gantt Chart View** / Task List Panel	2042.792	273.098	172.447	119.254
+box	edge	Easy Kanban / **Gantt Chart View** / Task List Panel / Member Avatars	1867.204	181.029	149.898	76.705
+box	edge	Easy Kanban / **Gantt Chart View** / Task List Panel / Priority Colors	1877.023	266.119	138.513	14.417
+box	edge	Easy Kanban / **Gantt Chart View** / Task List Panel / Resizable Panel Width	1988.83	275.613	31.477	34.262
+box	edge	Easy Kanban / **Gantt Chart View** / Task List Panel / Task Rows	1833.382	234.639	182.243	27.675
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display	2239.653	246.65	197.287	145.337
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display / Day/Week/Month Scale	2458.319	139.028	68.748	86.958
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display / Drag to Move Dates	2464.017	236.519	211.589	1.152
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display / Drag to Resize Dates	2463.348	169.163	207.636	64.161
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display / Task Bars with Duration	2296.236	207.072	138.074	27.728
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display / Today Marker	2462.457	205.626	51.39	25.467
+box	edge	Easy Kanban / **Gantt Chart View** / Timeline Display / Weekend Shading	2369.872	173.204	67.521	55.068
+box	edge	Easy Kanban / **Internationalization**	2370.869	842.752	135.248	13.912
+box	edge	Easy Kanban / **Internationalization** / English - EN	2487.056	795.355	25.052	33.81
+box	edge	Easy Kanban / **Internationalization** / French - FR	2530.586	852.785	70.604	85.541
+box	edge	Easy Kanban / **Internationalization** / Header Language Toggle	2531.178	757.504	66.648	72.659
+box	edge	Easy Kanban / **Internationalization** / Login Page Language Toggle	2536.034	835.546	224.267	5.315
+box	edge	Easy Kanban / **Internationalization** / Persistent Language Preference	2528.59	854.177	8.194	14.061
+box	edge	Easy Kanban / **Kanban Board View**	1680.149	864.858	662.358	328.173
+box	edge	Easy Kanban / **Kanban Board View** / Board Management	1388.56	1130.799	263.588	65.285
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs	1090.308	1127.332	268.692	2.505
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Add New Board	1040.659	1144.015	29.365	78.004
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Delete Board	1089.99	1133.049	131.361	27.491
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Filtered Task Count	1089.451	1096.076	81.775	28.902
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Rename Board	1020.117	1076.957	44.374	42.628
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Reorder Boards via Drag	863.447	1104.934	196.965	23.282
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Select Board	1085.911	1050.655	68.66	68.711
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Task Count Badge	849.045	1131.459	211.337	20.987
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Cross-Board Task Move	1388.586	1130.694	119.945	28.79
+box	edge	Easy Kanban / **Kanban Board View** / Board Management / Cross-Board Task Move / Drag Task onto Board Tab	1534.24	1111.11	46.222	41.812
+box	edge	Easy Kanban / **Kanban Board View** / Board Metrics Widget	1681.22	1203.485	134.056	35.052
+box	edge	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Completed Tasks Count	1844.738	1243.555	193.956	15.87
+box	edge	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Completion Percentage	1844.529	1207.467	170.462	32.089
+box	edge	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Progress Bar	1704.787	1246.14	110.492	29.005
+box	edge	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Total Tasks Count	1733.914	1252.066	84.462	72.053
+box	edge	Easy Kanban / **Kanban Board View** / Column Management	1137.985	1201.739	513.863	70.854
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Add Column	1133.869	1220.225	45.099	43.948
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Column Resize Handle	861.088	1215.954	247.401	55.409
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Column Visibility Filtering	1052.168	1187.775	61.469	75.25
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Default Columns	770.624	1276.29	337.593	37.338
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Archive	578.562	1315.825	162.163	5.929
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Completed	582.335	1264.139	158.993	46.895
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / In Progress	705.114	1328.283	43.127	75.043
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Testing	637.616	1321.134	104.29	44.235
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / To Do	696.204	1250.836	49.334	53.422
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Delete Column with Confirmation	896.983	1280.029	212.144	81.635
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Mark as Archived Column	1137.531	1278.826	114.097	33.146
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Mark as Finished Column	866.945	1272.437	241.182	2.075
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Rename Column	1100.248	1288.758	17.806	49.552
+box	edge	Easy Kanban / **Kanban Board View** / Column Management / Reorder Columns via Drag	979.688	1278.16	128.857	31.095
+box	edge	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation	1574.904	1205.178	77.844	30.603
+box	edge	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Hold to Continuous Scroll	1319.821	1239.585	226.124	1.579
+box	edge	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Keyboard Arrow Keys	1540.264	1255.431	15.736	45.077
+box	edge	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Left/Right Chevron Buttons	1415.198	1204.019	131.213	33.535
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards	1484.732	1211.212	172.371	206.774
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop	1285.924	1430.492	174.235	11.463
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Drag Preview Ghost	1152.264	1447.11	104.284	30.178
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Move Between Columns	956.156	1443.05	299.801	2.204
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Position Indicators	1115.771	1411.359	140.487	28.59
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Reorder Within Column	1285.628	1446.061	142.535	30.322
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions	1488.054	1437.117	178.056	104.815
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Add Comment Inline	1502.455	1526.434	161.709	21.161
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Add Tag	1631.705	1501.137	36.845	37.679
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Archive Task	1693.919	1551.422	169.394	21.409
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Change Assignee	1644.986	1454.02	29.014	81.392
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Copy Task	1553.459	1553.736	111.177	32.386
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Delete Task	1685.447	1563.103	13.677	28.939
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Drag Handle	1685.689	1562.985	46.367	93.71
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Edit Task	1689.344	1489.419	46.559	49.225
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Link to Another Task	1580.722	1559.298	86.922	74.441
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Move to Column	1692.688	1555.759	151.366	68.943
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Open Task Details	1693.774	1515.483	164.882	31.264
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes	1314.557	1391.136	145.981	34.885
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Compact View	1308.808	1288.497	63.498	87.034
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Expanded View	1314.536	1353.44	124.938	30.637
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Shrink/Mini View	1314.967	1387.716	245.777	1.093
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information	1186.291	1436.624	275.632	148.554
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Assignee Avatar	1185.884	1526.679	94.499	57.79
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Attachment Count	1188.004	1593.871	175.703	18.564
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Collaborators Avatars	1187.905	1564.388	162.502	25.575
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Comment Count	1135.326	1555.092	27.076	26.675
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Description with Rich Text	851.137	1593.383	306.99	22.328
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Due Date	1001.916	1517.962	157.412	68.358
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Overdue Indicator	1182.634	1603.864	29.581	35.85
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Priority with Color	1057.627	1596.478	101.055	29.35
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Sprint Assignment	877.728	1550.529	280.507	39.665
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Start Date	1013.82	1583.62	144.289	7.859
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Tags with Colors	904.707	1596.099	253.87	66.557
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Ticket ID / Badge	1179.847	1605.685	51.75	102.506
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Title with Inline Edit	1187.025	1597.839	203.135	80.812
+box	edge	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Watchers Avatars	1074.482	1602.175	87.319	76.442
+box	edge	Easy Kanban / **Keyboard Shortcuts**	2336.892	872.913	16.143	81.563
+box	edge	Easy Kanban / **Keyboard Shortcuts** / Arrow Keys Board Scroll	2340.837	982.531	25.029	48.693
+box	edge	Easy Kanban / **Keyboard Shortcuts** / Enter to Submit Forms	2237.036	908.205	84.247	52.999
+box	edge	Easy Kanban / **Keyboard Shortcuts** / Escape to Close Modals	2107.171	969.199	211.808	0.115
+box	edge	Easy Kanban / **List View**	1939.985	633.644	402.763	217.429
+box	edge	Easy Kanban / **List View** / Column Visibility Toggle	1763	606.437	148.897	18.256
+box	edge	Easy Kanban / **List View** / Column Visibility Toggle / Show/Hide Table Columns	1700.96	616.407	37.886	48.233
+box	edge	Easy Kanban / **List View** / Export Menu	1940.674	565.999	134.426	54.852
+box	edge	Easy Kanban / **List View** / Export Menu / Export All Boards CSV	2101.847	568.056	79.894	47.998
+box	edge	Easy Kanban / **List View** / Export Menu / Export All Boards Excel	1930.673	529.831	143.586	27.663
+box	edge	Easy Kanban / **List View** / Export Menu / Export Current Board CSV	2099.966	518.766	33.66	31.343
+box	edge	Easy Kanban / **List View** / Export Menu / Export Current Board Excel	2103.94	561.54	200.64	16.223
+box	edge	Easy Kanban / **List View** / Horizontal Scroll Navigation	1877.732	638.833	40.489	58.215
+box	edge	Easy Kanban / **List View** / Inline Editing	1748.068	523.135	165.734	95.872
+box	edge	Easy Kanban / **List View** / Inline Editing / Add/Remove Tags	1749.862	480.266	188.486	32.787
+box	edge	Easy Kanban / **List View** / Inline Editing / Change Assignee	1563.751	413.487	158.449	94.456
+box	edge	Easy Kanban / **List View** / Inline Editing / Change Column/Status	1448.425	491.74	271.711	22.638
+box	edge	Easy Kanban / **List View** / Inline Editing / Change Dates	1687.429	525.177	36.091	29.816
+box	edge	Easy Kanban / **List View** / Inline Editing / Change Priority	1747.699	458.494	76.188	49.014
+box	edge	Easy Kanban / **List View** / Inline Editing / Change Sprint	1718.318	452.187	12.933	48.935
+box	edge	Easy Kanban / **List View** / Inline Editing / Edit Description	1559.316	516.587	160.799	10.354
+box	edge	Easy Kanban / **List View** / Inline Editing / Edit Title	1579.741	457.203	141.303	53.141
+box	edge	Easy Kanban / **List View** / Row Actions	1820.748	631.168	91.777	29.926
+box	edge	Easy Kanban / **List View** / Row Actions / Copy Task	1629.614	669.338	162.31	40.052
+box	edge	Easy Kanban / **List View** / Row Actions / Delete Task	1620.559	639.223	171.078	24.403
+box	edge	Easy Kanban / **List View** / Row Actions / Move to Column	1750.734	677.642	46.618	60.711
+box	edge	Easy Kanban / **List View** / Row Actions / Open Task Details	1810.948	680.066	28.526	91.583
+box	edge	Easy Kanban / **List View** / Tabular Task Display	1656.875	485.556	256.615	134.018
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sort Ascending/Descending	1389.55	446.747	239.146	29.998
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns	1428.015	328.916	203.244	141.14
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Assignee	1265.973	327.398	136.475	72.508
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Comments Count	1382.188	331.663	23.645	27.096
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Created Date	1427.466	227.667	105.587	83.396
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Due Date	1211.931	246.291	189.666	68.945
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Priority	1218.507	300.653	182.262	18.216
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Sprint	1416.699	252.203	3.569	53.191
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Start Date	1334.89	283.244	67.174	30.856
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Status / Column	1331.439	213.263	74.981	95.309
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Tags	1428.971	276.922	69.313	36.456
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Task Title	1430.664	309.611	152.57	9.789
+box	edge	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Ticket ID	1234.501	322.755	166.386	26.899
+box	edge	Easy Kanban / **Navigation & Header**	2370.938	822.98	941.217	34.667
+box	edge	Easy Kanban / **Navigation & Header** / Network Status Indicator	3242.225	745.07	73.831	67.257
+box	edge	Easy Kanban / **Navigation & Header** / Network Status Indicator / Offline Warning Banner	3241.343	641.377	76.7	82.6
+box	edge	Easy Kanban / **Navigation & Header** / Page Navigation	3341.384	827.143	98.52	32.621
+box	edge	Easy Kanban / **Navigation & Header** / Page Navigation / Admin Panel	3469.127	856.411	153.289	7.35
+box	edge	Easy Kanban / **Navigation & Header** / Page Navigation / Kanban Board	3465.936	801.753	67.991	53.455
+box	edge	Easy Kanban / **Navigation & Header** / Page Navigation / Reports	3450.261	879.468	3.305	85.655
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions	3341.661	826.205	351.179	91.362
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions / GitHub Link	3709.969	936.115	15.737	88.974
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions / Help Modal	3707.454	936.344	0.241	37.363
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions / Invite User via Email	3721.967	924.742	112.606	26.185
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions / Language Toggle EN/FR	3722.22	923.362	323.251	43.89
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions / Manual Data Refresh	3720.784	928.03	143.223	71.307
+box	edge	Easy Kanban / **Navigation & Header** / Quick Actions / Theme Toggle Light/Dark	3722.355	917.219	258.738	3.899
+box	edge	Easy Kanban / **Navigation & Header** / Site Branding	3342.137	811.402	340.74	10.561
+box	edge	Easy Kanban / **Navigation & Header** / Site Branding / Custom Site Name	3712.812	793.349	184.538	16.271
+box	edge	Easy Kanban / **Navigation & Header** / Site Branding / Custom Site URL	3710.764	733.184	117.937	70.09
+box	edge	Easy Kanban / **Navigation & Header** / Site Branding / Open Links in New Tab Toggle	3712.786	812.514	290.485	30.697
+box	edge	Easy Kanban / **Navigation & Header** / Sprint Selector	3338.539	783.308	34.296	29.365
+box	edge	Easy Kanban / **Navigation & Header** / Sprint Selector / Backlog View	3398.808	728.8	170.172	41.221
+box	edge	Easy Kanban / **Navigation & Header** / Sprint Selector / Filter Tasks by Sprint	3398.402	778.466	96.853	33.574
+box	edge	Easy Kanban / **Navigation & Header** / Sprint Selector / Select Active Sprint	3285.608	781.878	86.144	57.476
+box	edge	Easy Kanban / **Navigation & Header** / Sprint Selector / Sprint Search	3395.445	671.243	103.977	92.349
+box	edge	Easy Kanban / **Navigation & Header** / Sprint Selector / Task Count per Sprint	3388.631	714.226	13.807	44.987
+box	edge	Easy Kanban / **Navigation & Header** / System Monitor Panel	3341.214	691.438	340.31	125.79
+box	edge	Easy Kanban / **Navigation & Header** / System Monitor Panel / Admin Only	3710.593	686.284	251.964	0.784
+box	edge	Easy Kanban / **Navigation & Header** / System Monitor Panel / CPU Usage Bar	3671.903	639.356	16.925	33.494
+box	edge	Easy Kanban / **Navigation & Header** / System Monitor Panel / Disk Usage Bar	3707.602	598.096	105.752	79.153
+box	edge	Easy Kanban / **Navigation & Header** / System Monitor Panel / RAM Usage Bar	3710.137	653.849	113.714	28.716
+box	edge	Easy Kanban / **Navigation & Header** / System Monitor Panel / Toggle Visibility	3710.152	617.042	264.425	65.584
+box	edge	Easy Kanban / **Navigation & Header** / User Menu	3341.397	827.104	211.608	69.424
+box	edge	Easy Kanban / **Navigation & Header** / User Menu / Logout	3450.759	904.406	101.844	22.246
+box	edge	Easy Kanban / **Navigation & Header** / User Menu / Profile Avatar	3567.492	916.203	1.359	87.125
+box	edge	Easy Kanban / **Navigation & Header** / User Menu / Profile Dropdown	3582.213	884.471	201.199	15.576
+box	edge	Easy Kanban / **Navigation & Header** / User Menu / View Profile	3568.36	916.164	2.117	28.737
+box	edge	Easy Kanban / **Navigation & Header** / Version Update Banner	3341.957	763.835	352.073	56.228
+box	edge	Easy Kanban / **Navigation & Header** / Version Update Banner / Current vs New Version	3473.344	751.093	220.513	9.716
+box	edge	Easy Kanban / **Navigation & Header** / Version Update Banner / Dismiss	3721.646	769.283	91.681	55.95
+box	edge	Easy Kanban / **Navigation & Header** / Version Update Banner / Refresh to Update	3723.837	753.412	285.913	7.656
+box	edge	Easy Kanban / **Onboarding Tour**	2184.12	765.069	158.64	85.982
+box	edge	Easy Kanban / **Onboarding Tour** / Guided Walkthrough	2014.495	683.069	142.907	68.378
+box	edge	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Admin Tour Steps	2014.982	654.74	43.382	16.517
+box	edge	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Progress Indicator	1960.38	689.214	32.476	50.547
+box	edge	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Skip/Continue Controls	2005.569	690.87	32.565	100.96
+box	edge	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Step-by-Step Highlights	1879.436	577.297	109.912	89.807
+box	edge	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / User Tour Steps	2005.076	604.193	16.526	57.976
+box	edge	Easy Kanban / **Real-Time Features**	2370.785	860.404	338.316	50.274
+box	edge	Easy Kanban / **Real-Time Features** / Network Status Detection	2738.93	913.38	273.235	9.061
+box	edge	Easy Kanban / **Real-Time Features** / Network Status Detection / Online/Offline Indicator	2907.897	886.629	104.91	31.941
+box	edge	Easy Kanban / **Real-Time Features** / Network Status Detection / Reconnection Handling	2996.505	936.182	23.608	44.388
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates	2738.77	915.123	316.852	47.838
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates / Board Changes	3038.056	978.948	26.398	60.487
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates / Column Changes	3085.234	935.374	157.803	27.272
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates / Comment Changes	3084.873	906.386	190.722	54.68
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates / Member Changes	3085.431	966.028	196.047	10.831
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates / Settings Changes	3082.956	973.489	111.717	74.066
+box	edge	Easy Kanban / **Real-Time Features** / WebSocket Updates / Task Changes	3078.272	895.396	34.816	57.003
+box	edge	Easy Kanban / **Reports Module**	2357.739	873.091	56.878	472.902
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart	2430.09	1367.035	270.177	121.449
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Board Filter	2527.052	1475.068	171.978	18.004
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Click-Drag Zoom	2728.918	1484.255	148.016	9.426
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Date Range Selector	2725.413	1504.307	132.258	111.581
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Ideal vs Actual Lines	2728.877	1496.088	257.839	25.102
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Legend Toggle	2641.589	1503.824	60.504	46.904
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Per-Board Lines	2719.657	1508.505	27.352	66.465
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Print Support	2723.675	1420.024	53.833	63.192
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Reset Zoom	2728	1499.882	181.659	67.835
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Today Marker	2728.487	1441.009	196.795	49.936
+box	edge	Easy Kanban / **Reports Module** / Burndown Chart / Weekend Shading	2727.668	1500.696	64.778	28.622
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets	2053.418	1362.403	348.067	35.405
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Choose Sprint Dropdown	1928.479	1309.314	98.407	80.513
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Current Sprint	2035.87	1352.355	1.788	31.994
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Last Month	1759.017	1398.907	264.478	0.396
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Last Sprint	2052.975	1365.139	111.91	30.27
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Last Year	1878.666	1402.341	145.135	29.78
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Month to Date	1899.641	1368.731	124.205	27.367
+box	edge	Easy Kanban / **Reports Module** / Date Range Presets / Year to Date	1981.833	1410.421	46.567	51.179
+box	edge	Easy Kanban / **Reports Module** / Leaderboard	2431.403	1353.937	258.793	6.568
+box	edge	Easy Kanban / **Reports Module** / Leaderboard / Tasks & Effort Metrics	2720.121	1355.001	144.079	13.937
+box	edge	Easy Kanban / **Reports Module** / Leaderboard / Team Rankings by Points	2570.099	1358.381	120.889	41.064
+box	edge	Easy Kanban / **Reports Module** / Leaderboard / Top 3 Highlighting	2672.836	1367.408	26.597	63.978
+box	edge	Easy Kanban / **Reports Module** / Leaderboard / Trophy/Medal Icons	2720.159	1334.857	272.786	17.727
+box	edge	Easy Kanban / **Reports Module** / Leaderboard / Year/Month Filters	2627.168	1357.799	63.635	18.761
+box	edge	Easy Kanban / **Reports Module** / Task List Report	2342.41	1339.552	59.585	17.178
+box	edge	Easy Kanban / **Reports Module** / Task List Report / Board Filter	2342.024	1302.51	72.783	27.573
+box	edge	Easy Kanban / **Reports Module** / Task List Report / Date Range Selector	2159.317	1303.208	153.946	29.377
+box	edge	Easy Kanban / **Reports Module** / Task List Report / Full Task Table	2337.615	1346.907	60.869	72.849
+box	edge	Easy Kanban / **Reports Module** / Task List Report / Print Support	2342.985	1326.451	206.496	8.34
+box	edge	Easy Kanban / **Reports Module** / Task List Report / Status Filter	2270.335	1345.831	46.886	45.399
+box	edge	Easy Kanban / **Reports Module** / Task List Report / Summary Metrics	2301.498	1277.098	20.292	44.643
+box	edge	Easy Kanban / **Reports Module** / Team Performance	2283.541	1369.807	120.809	89.378
+box	edge	Easy Kanban / **Reports Module** / Team Performance / Board Filter	2127.069	1440.628	129.678	24.674
+box	edge	Easy Kanban / **Reports Module** / Team Performance / Date Range Selector	2224.988	1480.255	37.697	52.058
+box	edge	Easy Kanban / **Reports Module** / Team Performance / Per-Member Table	2145.725	1471.888	111.242	28.98
+box	edge	Easy Kanban / **Reports Module** / Team Performance / Print Support	2050.463	1472.626	206.717	65.33
+box	edge	Easy Kanban / **Reports Module** / Team Performance / Summary Metric Cards	2285.21	1474.151	59.58	26.235
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard	2400.891	1375.842	14.383	189.641
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Achievements & Badges	2081.735	1583.032	303.247	53.195
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Collaborations Count	2413.87	1539.825	98.703	35.534
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Comments Added	2413.55	1586.335	190.358	81.341
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Effort Completed	2282.562	1584.72	102.818	30.603
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Monthly Breakdown Table	2272.238	1588.848	115.096	77.893
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Personal Performance	2404.879	1594.539	37.267	102.569
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Rank Among Members	2113.393	1580.589	271.364	2.682
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Tasks Completed	2408.437	1592.674	24.904	35.097
+box	edge	Easy Kanban / **Reports Module** / User Stats Dashboard / Total Points	2414.523	1583.074	169.24	30.179
+box	edge	Easy Kanban / **Search & Filtering**	2369.838	863.862	616.283	251.257
+box	edge	Easy Kanban / **Search & Filtering** / Column Filter Dropdown	3014.966	1096.325	300.626	23.298
+box	edge	Easy Kanban / **Search & Filtering** / Column Filter Dropdown / Per-Board Column Visibility	3345.543	1087.383	334.914	7.449
+box	edge	Easy Kanban / **Search & Filtering** / Column Filter Dropdown / Show/Hide Specific Columns	3340.765	1106.147	51.596	55.448
+box	edge	Easy Kanban / **Search & Filtering** / Saved Filter Views	3015.011	1120.811	243.056	0.466
+box	edge	Easy Kanban / **Search & Filtering** / Saved Filter Views / Load Saved Filter	3202.622	1131.493	59.435	54.993
+box	edge	Easy Kanban / **Search & Filtering** / Saved Filter Views / Manage Saved Filters	3288.066	1121.485	242.266	2.901
+box	edge	Easy Kanban / **Search & Filtering** / Saved Filter Views / Save Current Filter	3287.371	1061.846	173.994	54.943
+box	edge	Easy Kanban / **Search & Filtering** / Saved Filter Views / Share Filter Views	3282.623	1031.92	64.319	77.824
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface	3014.671	1123.953	461.069	99.734
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Collapsible Advanced Filters	3504.927	1230.598	301.322	77.569
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Date Range Filter - Due Date	3505.389	1214.239	307.11	12.032
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Date Range Filter - Start Date	3497.226	1240.216	59.206	115.873
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Priority Filter Multi-Select	3501.32	1237.144	62.208	58.595
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Project ID Filter	3322.839	1227.424	152.573	5.753
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Tag Filter Multi-Select	3504.186	1170.143	118.412	50.802
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Task ID Filter	3413.797	1233.665	63.237	32.197
+box	edge	Easy Kanban / **Search & Filtering** / Search Interface / Text Search	3504.995	1230.325	120.461	28.613
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering	3009.613	1132.306	125.529	150.652
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Clear All Selections	3159.617	1296.432	180.522	23.662
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Click Avatar to Filter	3085.161	1306.633	50.787	70.155
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type	3154.128	1306.184	85.89	107.106
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Assignees	3113.016	1429.574	122.103	39.176
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Collaborators	3188.341	1359.153	50.861	54.841
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Requesters	3262.637	1432.05	89.501	47.732
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / System Tasks	3218.117	1438.921	25.719	64.354
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Watchers	3264.376	1425.872	165.868	9.754
+box	edge	Easy Kanban / **Search & Filtering** / Team Member Filtering / Select All Members	3158.306	1300.89	159.531	75.366
+box	edge	Easy Kanban / **Task Details Panel**	2369.152	515.665	622.433	335.418
+box	edge	Easy Kanban / **Task Details Panel** / Close Panel	2934.526	404.787	61.853	91.342
+box	edge	Easy Kanban / **Task Details Panel** / Collaborators	2827.82	437.961	163.037	65.031
+box	edge	Easy Kanban / **Task Details Panel** / Collaborators / Add/Remove Collaborators	2706.128	396.516	93.527	31.148
+box	edge	Easy Kanban / **Task Details Panel** / Collaborators / Collaborator Avatars	2764.29	328.011	43.16	90.844
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section	3019.549	424.696	447.821	81.178
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Add Comment with Rich Text	3496.624	425.883	281.45	74.987
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments	3497.129	418.187	343.394	3.673
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / Download Attachments	3867.22	353.36	68.864	55.277
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / Upload Files to Comments	3870.423	387.736	246.48	28.564
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / View Attachments	3870.108	421.53	161.081	38.686
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Comment Author Display	3496.904	383.983	202.202	35.448
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Comment Timestamps	3461.842	322.585	17.289	84.739
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Delete Own Comments	3494.261	353.431	82.189	59.768
+box	edge	Easy Kanban / **Task Details Panel** / Comments Section / Edit Own Comments	3496.921	424.518	163.442	27.589
+box	edge	Easy Kanban / **Task Details Panel** / Resizable Side Panel	3018.81	448.158	144.826	55.061
+box	edge	Easy Kanban / **Task Details Panel** / Resizable Side Panel / Drag to Resize Width	3190.699	450.237	89.161	50.65
+box	edge	Easy Kanban / **Task Details Panel** / Resizable Side Panel / Width Persisted	3172.201	457.798	4.518	72.109
+box	edge	Easy Kanban / **Task Details Panel** / Tags Management	2989.274	445.814	11.914	48.174
+box	edge	Easy Kanban / **Task Details Panel** / Tags Management / Add Tags from List	2954.372	331.961	26.791	84.985
+box	edge	Easy Kanban / **Task Details Panel** / Tags Management / Create New Tag Inline	3000.192	435.019	123.849	32.126
+box	edge	Easy Kanban / **Task Details Panel** / Tags Management / Remove Tags	2846.353	363.809	125.819	60.907
+box	edge	Easy Kanban / **Task Details Panel** / Tags Management / Tag Color Display	2996.562	367.125	56.804	53.811
+box	edge	Easy Kanban / **Task Details Panel** / Task Attachments	3019.714	510.049	342.185	34.381
+box	edge	Easy Kanban / **Task Details Panel** / Task Attachments / Delete Attachments	3390.572	551.927	80.864	35.276
+box	edge	Easy Kanban / **Task Details Panel** / Task Attachments / File Size Limits	3391.778	547.097	254.958	19.911
+box	edge	Easy Kanban / **Task Details Panel** / Task Attachments / File Type Restrictions	3390.531	498.261	93.567	41.577
+box	edge	Easy Kanban / **Task Details Panel** / Task Attachments / Upload Files	3352.573	473.89	19.465	57.823
+box	edge	Easy Kanban / **Task Details Panel** / Task Attachments / View Attachments	3391.778	531.846	164.278	12.908
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields	3010.019	260.783	86.934	233.707
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Assignee Selector	2920.727	248.635	166.578	21.393
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Column/Status Display	2919.94	172.794	168.343	68.292
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor	3114.79	139.069	154.385	99.528
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Bold, Italic, Strikethrough	3293.416	41.468	98.302	80.005
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Bullet Lists	3296.782	131.02	238.742	1.26
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Code Blocks	3213.69	51.511	58.33	68.042
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Headings	3292.755	85.816	37.438	34.897
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Images	3135.124	87.924	132.265	38.795
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Links	3296.38	93.631	143.339	33.861
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Numbered Lists	3296.325	134.617	157.867	39.908
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Due Date Picker	2975.909	126.269	115.42	110.102
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Effort Points	2880.178	227.145	207.063	18.262
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Priority Selector	3116.949	215.719	158.875	28.369
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Requester Selector	3117.182	246.818	310.61	1.94
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Sprint Assignment	3038.452	211.754	50.58	27.755
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Start Date Picker	3114.395	183.712	76.15	54.303
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Ticket ID Display	3116.972	249.228	132.805	22.48
+box	edge	Easy Kanban / **Task Details Panel** / Task Fields / Title Edit	3087.564	164.876	11.981	67.082
+box	edge	Easy Kanban / **Task Details Panel** / Task Relationships	3016.159	404.389	109.664	94.376
+box	edge	Easy Kanban / **Task Details Panel** / Task Relationships / Add Child Task	3152.166	395.496	142.967	8.517
+box	edge	Easy Kanban / **Task Details Panel** / Task Relationships / Child Tasks	3152.112	368.236	238.578	24.816
+box	edge	Easy Kanban / **Task Details Panel** / Task Relationships / Navigate to Related Task	2932.006	399.451	190.991	65.218
+box	edge	Easy Kanban / **Task Details Panel** / Task Relationships / Parent Task Link	3100.236	310.053	30.949	70.807
+box	edge	Easy Kanban / **Task Details Panel** / Task Relationships / Remove Child Task	3150.414	341.094	86.659	46.427
+box	edge	Easy Kanban / **Task Details Panel** / Watchers	3016.051	518.458	79.568	70.013
+box	edge	Easy Kanban / **Task Details Panel** / Watchers / Add/Remove Watchers	3121.829	585.635	139.708	11.513
+box	edge	Easy Kanban / **Task Details Panel** / Watchers / Watcher Avatars	3113.846	611.664	18.001	34.326
+box	edge	Easy Kanban / **Task Linking**	2370.648	806.996	237.684	48.22
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation	2638.017	790.134	288.207	13.193
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Cancel Linking	2956.131	790.97	158.893	16.215
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Hover Highlighting	2951.095	800.729	31.639	36.106
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types	2953.69	706.842	111.457	74.286
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Child	3092.574	683.857	156.171	13.385
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Parent	3069.109	713.258	5.715	30.032
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Related	3014.742	645.817	51.39	43.071
+box	edge	Easy Kanban / **Task Linking** / Link Mode Activation / Visual Linking Line	2956.204	783.359	238.048	5.728
+box	edge	Easy Kanban / **Task Page - Full Page View**	2367.552	867.704	260.904	213.709
+box	edge	Easy Kanban / **Task Page - Full Page View** / Back to Board Navigation	2654.678	1053.659	147.433	33.898
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections	2510.188	1099.364	117.476	80.04
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Assignment	2422.879	1134.075	62.727	45.028
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Associations	2320.87	1166.547	162.029	19.51
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Schedule	2512.652	1167.177	135.716	18.633
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Section State Persisted	2501.964	1154.175	5.578	19.267
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Tags	2502.167	1202.198	14.431	47.32
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Task Flow	2439.905	1195.484	44.975	26.594
+box	edge	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Task Info	2324.866	1189.545	158.022	17.977
+box	edge	Easy Kanban / **Task Page - Full Page View** / Direct URL Access	2647.694	1103.83	43.263	73.173
+box	edge	Easy Kanban / **Task Page - Full Page View** / Direct URL Access / Project-Based URL	2708.152	1201.473	43.157	52.171
+box	edge	Easy Kanban / **Task Page - Full Page View** / Direct URL Access / Ticket-Based URL	2711.063	1137.173	66.467	44.408
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing	2655.06	1090.948	270.406	0.544
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / All Task Detail Fields	2954.591	1021.693	181.262	64.781
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Attachments	2864.566	1100.332	63.76	46.27
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Comments Section	2868.342	1032.954	60.48	49.112
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Rich Text Description	2947.737	1104.642	49.57	89.437
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Tags	2955.465	1091.66	149.657	1.38
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Task Relationships	2895.742	1104.386	37.01	61.715
+box	edge	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Watchers & Collaborators	2954.282	1097.363	130.038	54.979
+box	edge	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart	2652.132	1099.821	158.941	117.221
+box	edge	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Fullscreen Mode	2622.695	1226.016	185.45	0.884
+box	edge	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Navigate to Related Tasks	2838.109	1226.983	252.29	17.499
+box	edge	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Status Filter	2647.425	1230.384	161.392	50
+box	edge	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Visual Dependency Tree	2805.481	1240.545	14.226	60.403
+box	edge	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Zoom & Pan	2836.937	1231.843	98.391	42.083
+box	edge	Easy Kanban / **Theme**	2369.882	863.752	174.757	69.648
+box	edge	Easy Kanban / **Theme** / Dark Mode	2571.313	946.872	87.338	54.283
+box	edge	Easy Kanban / **Theme** / Light Mode	2564.712	952.64	30.172	67.254
+box	edge	Easy Kanban / **Theme** / Persistent Theme Choice	2573.176	942.38	165.922	38.934
+box	edge	Easy Kanban / **Theme** / System Preference Detection	2573.567	939.351	220.022	5.824
+box	edge	Easy Kanban / **Tools & View Controls**	2204.78	868.077	139.88	122.411
+box	edge	Easy Kanban / **Tools & View Controls** / Search Toggle	2021.249	1001.787	157.31	14.973
+box	edge	Easy Kanban / **Tools & View Controls** / Search Toggle / Show/Hide Search Panel	2020.849	1021.896	112.581	28.773
+box	edge	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle	2135.35	1012.995	50.049	78.105
+box	edge	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Compact	2134.264	1116.992	50.857	96.268
+box	edge	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Expanded	2010.104	1089.772	102.259	12.183
+box	edge	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Shrink	2135.228	1116.437	26.179	41.734
+box	edge	Easy Kanban / **Tools & View Controls** / View Mode Toggle	2208.487	1000.729	221.42	5.358
+box	edge	Easy Kanban / **Tools & View Controls** / View Mode Toggle / Gantt Chart	2299.82	951.509	131.055	49.629
+box	edge	Easy Kanban / **Tools & View Controls** / View Mode Toggle / Kanban Board	2459.493	991.013	50.084	11.954
+box	edge	Easy Kanban / **Tools & View Controls** / View Mode Toggle / List View	2445.938	947.902	3.016	43.584
+box	edge	Easy Kanban / **User Profile**	2362.074	705.986	61.978	138.521
+box	edge	Easy Kanban / **User Profile** / App Settings Tab	2444.703	696.037	112.763	29.05
+box	edge	Easy Kanban / **User Profile** / App Settings Tab / Activity Feed Toggle	2586.908	710.927	153.939	16.321
+box	edge	Easy Kanban / **User Profile** / App Settings Tab / Task Delete Confirmation	2586.949	729.969	245.412	18.699
+box	edge	Easy Kanban / **User Profile** / Notifications Tab	2404.439	631.286	19.908	47.188
+box	edge	Easy Kanban / **User Profile** / Notifications Tab / Notification Preferences	2259.959	623.008	124.711	49.595
+box	edge	Easy Kanban / **User Profile** / Profile Tab	2430.704	565.637	3.92	111.667
+box	edge	Easy Kanban / **User Profile** / Profile Tab / Account Deletion	2263.459	546.936	156.695	3.386
+box	edge	Easy Kanban / **User Profile** / Profile Tab / Account Deletion / Confirmation Input	2249.325	486.96	2.574	44.677
+box	edge	Easy Kanban / **User Profile** / Profile Tab / Avatar Delete	2437.138	565.513	8.472	63.355
+box	edge	Easy Kanban / **User Profile** / Profile Tab / Avatar Upload	2232.162	554.064	188.383	44.095
+box	edge	Easy Kanban / **User Profile** / Profile Tab / Display Name Edit	2439.467	483.785	15.777	52.495
+box	node	Easy Kanban	2296.864	799.115	118.166	118.167
+box	node	Easy Kanban / **Activity Feed**	2512.287	663.511	139.594	34
+box	node	Easy Kanban / **Activity Feed** / Activity Items	2581.903	529.799	134.235	34
+box	node	Easy Kanban / **Activity Feed** / Activity Items / Action Description	2560.034	438.333	168.953	34
+box	node	Easy Kanban / **Activity Feed** / Activity Items / Board & Column Context	2447.497	490.198	216.984	34
+box	node	Easy Kanban / **Activity Feed** / Activity Items / Member Name	2755.882	513.982	145.812	34
+box	node	Easy Kanban / **Activity Feed** / Activity Items / Task Navigation Link	2461.51	570.358	186.75	34
+box	node	Easy Kanban / **Activity Feed** / Activity Items / Timestamp	2678.643	476.066	118.531	34
+box	node	Easy Kanban / **Activity Feed** / Floating Panel	2718.005	645.603	142.297	34
+box	node	Easy Kanban / **Activity Feed** / Floating Panel / Draggable Position	2663.638	557.813	175.203	34
+box	node	Easy Kanban / **Activity Feed** / Floating Panel / Minimize/Maximize	2858.604	707.195	175.125	34
+box	node	Easy Kanban / **Activity Feed** / Floating Panel / Resizable Dimensions	2637.781	756.631	198.297	34
+box	node	Easy Kanban / **Activity Feed** / Notifications	2733.282	579.966	127.156	34
+box	node	Easy Kanban / **Activity Feed** / Notifications / Clear All	2846.709	600.23	99.578	34
+box	node	Easy Kanban / **Activity Feed** / Notifications / Mark as Read	2839.012	657.314	139.594	34
+box	node	Easy Kanban / **Activity Feed** / Notifications / Unread Count Badge	2891.359	549.507	190.328	34
+box	node	Easy Kanban / **Activity Feed** / Position & Size Persisted	2527.441	609.596	218.75	34
+box	node	Easy Kanban / **Activity Feed** / Search Activities	2323.718	741.06	157.391	34
+box	node	Easy Kanban / **Admin Panel**	1095.654	744.418	136.906	34
+box	node	Easy Kanban / **Admin Panel** / App Settings	579.605	684.262	130.734	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / File Uploads	330.777	677.054	128.937	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Allowed File Types by MIME	15	714.169	240	58
+box	node	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Enforce Limits Toggle	190.216	615.671	192.672	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Max File Size	133.942	661.534	136.031	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / Notifications	282.722	752.759	127.156	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / Notifications / Default Notification Types	50.557	824.312	221.141	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / User Interface	391.578	575.626	140.484	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / User Interface / Activity Feed Visibility	124.341	561.75	193.531	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / User Interface / App Language	257.854	518.762	144.109	34
+box	node	Easy Kanban / **Admin Panel** / App Settings / User Interface / Task Delete Confirmation	362.241	478.581	218.75	34
+box	node	Easy Kanban / **Admin Panel** / Licensing	846.293	927.867	107.609	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Customer Portal Link	687.814	969.791	189.391	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Subscription Management	850.74	1004.933	225.891	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Support Type Badge	678.569	1042.259	185.594	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview	522.58	1004.398	157.375	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Board Limit & Count	393.317	1064.019	183.188	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Storage Limit & Usage	229.956	1026.027	200.078	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Task Limit & Count	543.747	1102.205	173.391	34
+box	node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / User Limit & Count	279.799	970.409	174.266	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server	981.314	545.809	120.906	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / Enable/Disable Email	893.786	483.808	192.078	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / Managed vs Custom SMTP	963.732	443.705	235.625	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration	840.006	404.884	183.781	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / From Email	908.81	292.246	121.781	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / From Name	916.189	352.546	124.453	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Host	689.808	366.913	72.906	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Password	1070.507	384.539	110.25	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Port	1053.816	324.176	69.344	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Secure/TLS Toggle	722.231	325.396	175.797	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Username	657.931	424.346	113.812	34
+box	node	Easy Kanban / **Admin Panel** / Mail Server / Test Email	802.014	449.228	113.797	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue	1061.26	634.858	171.641	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue / Expandable Row Details	1254.529	696.933	214.328	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue / Pending/Failed/Sent List	1241.443	597.827	213.453	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue / Refresh Queue	1055.429	521.01	148.516	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue / Search Notifications	1114.897	482.052	182.297	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue / Select & Delete	881.431	644.501	150.281	34
+box	node	Easy Kanban / **Admin Panel** / Notification Queue / Select & Send Immediately	1301	637.374	232.094	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management	1348.47	821.321	200.078	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Create Priorities	1674.504	808.365	154.703	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Delete Priorities	1290.515	940.659	152.937	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Edit Priorities	1428.336	734.447	134.25	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Priority Colors	1395.408	903.158	140.469	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Reorder via Drag	1227.189	781.585	161.828	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Set Default Priority	1575.703	830.116	173.391	34
+box	node	Easy Kanban / **Admin Panel** / Priorities Management / Usage Counts	1573.899	768.546	141.391	34
+box	node	Easy Kanban / **Admin Panel** / Project Settings	870.832	719.716	152.063	34
+box	node	Easy Kanban / **Admin Panel** / Project Settings / Add/Remove Column Names	880.28	746.795	240	58
+box	node	Easy Kanban / **Admin Panel** / Project Settings / Finished Column Names	626.46	723.735	215.188	34
+box	node	Easy Kanban / **Admin Panel** / Project Settings / Overdue Task Highlighting	638.356	772.786	226.484	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings	757.746	606.767	171.641	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Achievements Toggle	727.793	682.884	191.797	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Enable/Disable Reports	404.539	634.492	208.094	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Gamification Toggle	791.646	521.709	180.234	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Leaderboard Toggle	624.122	644.439	182.047	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Point Values Configuration	602.04	486.651	228.266	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Retention Days	710.215	560.783	149.391	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Snapshot Frequency	517.883	527.29	187.656	34
+box	node	Easy Kanban / **Admin Panel** / Reporting Settings / Visibility - All vs Admin	543.354	597.616	197.984	34
+box	node	Easy Kanban / **Admin Panel** / SSO Configuration	1012.577	840.293	173.406	34
+box	node	Easy Kanban / **Admin Panel** / SSO Configuration / Enable/Disable SSO Debug	790.293	808.251	237.453	34
+box	node	Easy Kanban / **Admin Panel** / SSO Configuration / Google Callback URL	805.002	873.067	193.859	34
+box	node	Easy Kanban / **Admin Panel** / SSO Configuration / Google Client ID	966.077	911.08	157.391	34
+box	node	Easy Kanban / **Admin Panel** / SSO Configuration / Google Client Secret	1190.934	901.281	187.641	34
+box	node	Easy Kanban / **Admin Panel** / SSO Configuration / Reload OAuth Config	764.454	826.932	191.203	34
+box	node	Easy Kanban / **Admin Panel** / Site Settings	1134.65	877.543	129.828	34
+box	node	Easy Kanban / **Admin Panel** / Site Settings / Open in New Tab Toggle	1159.685	981.164	213.75	34
+box	node	Easy Kanban / **Admin Panel** / Site Settings / Site Name	1140.331	939.445	114.703	34
+box	node	Easy Kanban / **Admin Panel** / Site Settings / Site URL	1028.899	970.383	104.031	34
+box	node	Easy Kanban / **Admin Panel** / Site Settings / Website URL Display	1045.301	799.79	190.281	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings	1142.652	616.249	144.063	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Active Sprint Toggle	1006.577	682.252	181.125	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Create Sprints	882.399	567.946	142.266	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Delete Sprints	1112.419	564.074	140.5	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Edit Sprints	960.552	599.865	121.812	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Description	1267.578	544.244	166.281	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Name & Dates	1221.257	518.983	190.281	34
+box	node	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Usage Counts	1411.067	580.629	187.641	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management	1282.624	754.574	171.641	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management / Create Tags	1212.36	835.53	125.984	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management / Delete Tags	1210.475	674.657	124.203	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management / Edit Tags	1441.093	663.702	105.531	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management / Tag Colors	1316.998	862.199	116.484	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management / Tag Descriptions	1452.346	789.851	158.281	34
+box	node	Easy Kanban / **Admin Panel** / Tags Management / Usage Counts	1133.915	719.336	141.391	34
+box	node	Easy Kanban / **Admin Panel** / Users Management	566.646	815.013	179.625	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Add New User	507.131	876.361	143.156	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Assign Member Colors	474.593	944.203	201.828	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Delete User	658.994	861.379	124.484	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Edit User Profile	669.247	909.781	155.594	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Instance Owner Badge	197.045	870.791	202.766	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Promote/Demote Admin	343.569	908.385	209.859	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Remove Avatars	397.552	837.387	157.094	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Resend Invitations	455.494	762.013	171.641	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / Task Count per User	285.333	799.341	185.844	34
+box	node	Easy Kanban / **Admin Panel** / Users Management / User List with Avatars	402.374	719.499	193.547	34
+box	node	Easy Kanban / **Authentication**	1890.748	921.504	152	34
+box	node	Easy Kanban / **Authentication** / Account Activation	1754.14	1016.511	170.75	34
+box	node	Easy Kanban / **Authentication** / Account Activation / Email Invitation Link	1699.71	939.129	182.297	34
+box	node	Easy Kanban / **Authentication** / Account Activation / Set Password on First Login	1864.607	1118.551	240	58
+box	node	Easy Kanban / **Authentication** / Forgot Password	1710.887	865.005	160.938	34
+box	node	Easy Kanban / **Authentication** / Forgot Password / Email Reset Link	1522.971	939.495	160.047	34
+box	node	Easy Kanban / **Authentication** / Forgot Password / Rate Limiting Protection	1448.439	864.522	209.859	34
+box	node	Easy Kanban / **Authentication** / Login	1685.966	1048.247	79.156	34
+box	node	Easy Kanban / **Authentication** / Login / Backend Availability Check	1492.809	1015.324	230.922	34
+box	node	Easy Kanban / **Authentication** / Login / Demo Mode Credentials	1814.721	1043.705	212.531	34
+box	node	Easy Kanban / **Authentication** / Login / Email & Password	1638.269	1119.698	169.828	34
+box	node	Easy Kanban / **Authentication** / Login / Google / GitHub / Microsoft 365 OAuth SSO	1285.248	1022.594	240	58
+box	node	Easy Kanban / **Authentication** / Login / Language Toggle on Login	1687.837	1159.178	228.328	34
+box	node	Easy Kanban / **Authentication** / Reset Password	1605.713	903.474	156.5	34
+box	node	Easy Kanban / **Authentication** / Reset Password / Success Confirmation	1608.785	980.894	195.625	34
+box	node	Easy Kanban / **Authentication** / Reset Password / Token-Based Reset	1404.958	978.553	179.641	34
+box	node	Easy Kanban / **Data Export**	2224.126	703.006	129.797	34
+box	node	Easy Kanban / **Data Export** / All Boards Export	2023.072	697.281	163.609	34
+box	node	Easy Kanban / **Data Export** / CSV Export	2048.134	763.485	123.594	34
+box	node	Easy Kanban / **Data Export** / Current Board Export	2181.316	780.086	191.187	34
+box	node	Easy Kanban / **Data Export** / Excel Export	2232.156	638.006	129.813	34
+box	node	Easy Kanban / **Error Handling**	2060.725	911.073	152.016	34
+box	node	Easy Kanban / **Error Handling** / Error Boundary	2095.891	829.375	148.5	34
+box	node	Easy Kanban / **Error Handling** / Error Boundary / Error Recovery	1861.861	827.124	147.578	34
+box	node	Easy Kanban / **Error Handling** / Error Boundary / Fallback UI	1953.561	869.989	120.031	34
+box	node	Easy Kanban / **Error Handling** / Readiness Checker	1829.879	979.491	179.625	34
+box	node	Easy Kanban / **Error Handling** / Readiness Checker / Backend Health Check	1721.602	1081.955	202.766	34
+box	node	Easy Kanban / **Error Handling** / Readiness Checker / Loading State	1790.829	894.124	138.75	34
+box	node	Easy Kanban / **Error Handling** / Toast Notifications	2178.76	1000.967	169.844	34
+box	node	Easy Kanban / **Error Handling** / Toast Notifications / Error Messages	2144.696	1109.893	152.922	34
+box	node	Easy Kanban / **Error Handling** / Toast Notifications / Info Messages	2238.167	1071.706	144.062	34
+box	node	Easy Kanban / **Error Handling** / Toast Notifications / Success Messages	2373.935	1050.682	177.844	34
+box	node	Easy Kanban / **Gantt Chart View**	2143.263	383.884	168.625	34
+box	node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls	1795.001	340.019	200.078	34
+box	node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Jump to Today	1635.236	253.049	143.766	34
+box	node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Navigate Forward/Back	1488.724	341.284	206.297	34
+box	node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Scroll Position Memory	1649.977	378.641	203.609	34
+box	node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Zoom In/Out	1670.73	304.23	128.922	34
+box	node	Easy Kanban / **Gantt Chart View** / Multi-Select Mode	2339.557	364.203	168.047	34
+box	node	Easy Kanban / **Gantt Chart View** / Multi-Select Mode / Batch Update Dates	2413.869	298.217	183.203	34
+box	node	Easy Kanban / **Gantt Chart View** / Multi-Select Mode / Select Multiple Tasks	2532.717	338.251	189.109	34
+box	node	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu	2219.374	415.209	221.406	34
+box	node	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu / Copy Task	2454.913	405.269	114.406	34
+box	node	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu / Delete Task	2310.368	491.894	123.312	34
+box	node	Easy Kanban / **Gantt Chart View** / Row Reordering	2250.599	325.172	155.609	34
+box	node	Easy Kanban / **Gantt Chart View** / Row Reordering / Drag Rows to Reorder	2496.97	261.882	199.172	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Creation	2123.544	223.892	137.828	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Creation / Auto-Set Start and Due Date	2172.719	68.49	240	58
+box	node	Easy Kanban / **Gantt Chart View** / Task Creation / Click on Timeline to Create	1887.259	194.19	231.188	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Dependencies	2058.041	340.444	179.641	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Dependencies / Add Dependencies via Drag	1944.414	420.118	239.234	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Dependencies / Dependency Arrows	1868.128	383.135	183.188	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Dependencies / Remove Dependencies	2233.096	264.427	206.328	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Jump Dropdown	2087.553	284.084	193.844	34
+box	node	Easy Kanban / **Gantt Chart View** / Task Jump Dropdown / Search and Navigate to Task	1952.992	128.809	240	58
+box	node	Easy Kanban / **Gantt Chart View** / Task List Panel	1956.65	247.567	147.61	34
+box	node	Easy Kanban / **Gantt Chart View** / Task List Panel / Member Avatars	1775.749	157.196	156.203	34
+box	node	Easy Kanban / **Gantt Chart View** / Task List Panel / Priority Colors	1791.87	265.089	140.469	34
+box	node	Easy Kanban / **Gantt Chart View** / Task List Panel / Resizable Panel Width	1878.198	303.921	200.969	34
+box	node	Easy Kanban / **Gantt Chart View** / Task List Panel / Task Rows	1759.872	215.387	117.359	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display	2370.626	220.753	156.781	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display / Day/Week/Month Scale	2432.924	110.261	206.891	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display / Drag to Move Dates	2599.465	219.438	182.281	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display / Drag to Resize Dates	2589.284	147.734	192.063	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display / Task Bars with Duration	2177.499	187.119	208.063	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display / Today Marker	2458.827	181.966	136.922	34
+box	node	Easy Kanban / **Gantt Chart View** / Timeline Display / Weekend Shading	2273.014	146.724	170.469	34
+box	node	Easy Kanban / **Internationalization**	2427.702	824.217	186.672	34
+box	node	Easy Kanban / **Internationalization** / English - EN	2413.665	766.303	128.922	34
+box	node	Easy Kanban / **Internationalization** / French - FR	2548.067	932.895	125.344	34
+box	node	Easy Kanban / **Internationalization** / Header Language Toggle	2498.254	729.45	219.422	34
+box	node	Easy Kanban / **Internationalization** / Login Page Language Toggle	2655.296	806.191	240	58
+box	node	Easy Kanban / **Internationalization** / Persistent Language Preference	2424.336	852.198	240	58
+box	node	Easy Kanban / **Kanban Board View**	1571.723	1182.69	189.969	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management	1283.734	1110.193	180.531	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs	1014.98	1112.976	120.656	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Add New Board	959.343	1219.057	152.063	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Delete Board	1169.338	1146.613	133.391	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Filtered Task Count	1096.595	1074.078	177.547	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Rename Board	935.488	1049.565	147.625	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Reorder Boards via Drag	740.066	1086.174	216.969	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Select Board	1099.369	1023.044	131.609	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Task Count Badge	748.744	1136.929	170.75	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Cross-Board Task Move	1417.898	1145.985	210.438	34
+box	node	Easy Kanban / **Kanban Board View** / Board Management / Cross-Board Task Move / Drag Task onto Board Tab	1479.375	1084.048	224.422	34
+box	node	Easy Kanban / **Kanban Board View** / Board Metrics Widget	1733.319	1225.331	192.937	34
+box	node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Completed Tasks Count	1948.855	1243.649	209.578	34
+box	node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Completion Percentage	1926.123	1187.692	207.219	34
+box	node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Progress Bar	1623.591	1261.954	133.375	34
+box	node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Total Tasks Count	1639.503	1316.854	166	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management	1026.642	1257.641	192.969	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Add Column	1125.687	1192.756	128.047	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Column Resize Handle	744.63	1195.676	203.641	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Column Visibility Filtering	933.46	1159.158	218.438	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns	676.574	1298.277	158.281	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Archive	516.892	1305.302	93.359	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Completed	509.261	1242.895	117.375	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / In Progress	636.733	1399.331	121.812	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Testing	578.455	1354.226	90.703	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / To Do	645.129	1222.816	81.797	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Delete Column with Confirmation	762.983	1338.051	240	58
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Mark as Archived Column	1154.884	1299.157	222.297	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Mark as Finished Column	741.242	1255.308	221.406	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Rename Column	1015.144	1335.426	160.063	34
+box	node	Easy Kanban / **Kanban Board View** / Column Management / Reorder Columns via Drag	850.403	1295.774	229.406	34
+box	node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation	1442.679	1224.269	236.531	34
+box	node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Hold to Continuous Scroll	1194.548	1222.48	220.547	34
+box	node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Keyboard Arrow Keys	1438.39	1297.669	193.859	34
+box	node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Left/Right Chevron Buttons	1284.611	1183.304	232.109	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards	1415.111	1412.508	120.031	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop	1198.48	1425.94	144.953	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Drag Preview Ghost	1046.269	1464.458	183.172	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Move Between Columns	834.446	1428.364	213.422	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Position Indicators	1015.705	1391.368	170.734	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Reorder Within Column	1339.694	1462.504	206.281	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions	1595.006	1532.541	168.062	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Add Comment Inline	1395.098	1507.488	184.969	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Add Tag	1572.007	1473.413	98.422	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Archive Task	1812.992	1557.712	130.406	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Change Assignee	1557.23	1422.891	165.437	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Copy Task	1481.854	1573.317	114.406	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Delete Task	1643.877	1588.604	123.312	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Drag Handle	1673.794	1653.139	129.828	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Edit Task	1693.898	1461.522	104.625	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Link to Another Task	1477.43	1626.496	183.797	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Move to Column	1779.455	1613.92	156.5	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Open Task Details	1788.62	1495.689	169.547	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes	1208.827	1370.649	182.281	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Compact View	1309.717	1259.38	142.859	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Expanded View	1378.589	1332.868	150.906	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Shrink/Mini View	1496.76	1371.876	157.969	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information	1094.392	1575.295	157.391	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Assignee Avatar	1215.508	1501.853	155.344	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Attachment Count	1294.585	1597.011	168.078	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Collaborators Avatars	1268.889	1545.056	192.672	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Comment Count	1046.391	1527.564	156.5	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Description with Rich Text	724.731	1599.799	222.891	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Due Date	934.36	1494.987	107.594	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Overdue Indicator	1138.168	1634.284	167.188	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Priority with Color	960.543	1613.011	165.359	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Sprint Assignment	778.399	1531.429	168.953	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Start Date	942.826	1565.804	112.031	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Tags with Colors	811.51	1649.46	157.375	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Ticket ID / Badge	1157.295	1704.582	162.125	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Title with Inline Edit	1315.472	1667.195	177.25	34
+box	node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Watchers Avatars	980.946	1671.497	164.5	34
+box	node	Easy Kanban / **Keyboard Shortcuts**	2237.519	952.191	192.922	34
+box	node	Easy Kanban / **Keyboard Shortcuts** / Arrow Keys Board Scroll	2266.029	1027.565	213.391	34
+box	node	Easy Kanban / **Keyboard Shortcuts** / Enter to Submit Forms	2124.316	883.218	200.047	34
+box	node	Easy Kanban / **Keyboard Shortcuts** / Escape to Close Modals	1985.906	952.322	212.531	34
+box	node	Easy Kanban / **List View**	1872.255	609.518	109.063	34
+box	node	Easy Kanban / **List View** / Column Visibility Toggle	1643.916	587.611	208.391	34
+box	node	Easy Kanban / **List View** / Column Visibility Toggle / Show/Hide Table Columns	1578.014	659.436	227.359	34
+box	node	Easy Kanban / **List View** / Export Menu	2023.629	543.331	130.719	34
+box	node	Easy Kanban / **List View** / Export Menu / Export All Boards CSV	2094.56	606.779	200.078	34
+box	node	Easy Kanban / **List View** / Export Menu / Export All Boards Excel	1812.796	509.994	206.297	34
+box	node	Easy Kanban / **List View** / Export Menu / Export Current Board CSV	2030.338	491.544	228.531	34
+box	node	Easy Kanban / **List View** / Export Menu / Export Current Board Excel	2202.157	561.972	234.75	34
+box	node	Easy Kanban / **List View** / Horizontal Scroll Navigation	1750.902	692.363	236.531	34
+box	node	Easy Kanban / **List View** / Inline Editing	1669.272	498.624	131.625	34
+box	node	Easy Kanban / **List View** / Inline Editing / Add/Remove Tags	1867.9	460.696	170.453	34
+box	node	Easy Kanban / **List View** / Inline Editing / Change Assignee	1468.147	388.806	165.437	34
+box	node	Easy Kanban / **List View** / Inline Editing / Change Column/Status	1330.758	473.495	205.438	34
+box	node	Easy Kanban / **List View** / Inline Editing / Change Dates	1604.716	547.547	142.297	34
+box	node	Easy Kanban / **List View** / Inline Editing / Change Priority	1761.361	433.379	150.281	34
+box	node	Easy Kanban / **List View** / Inline Editing / Change Sprint	1643.336	420.685	142.297	34
+box	node	Easy Kanban / **List View** / Inline Editing / Edit Description	1468.324	510.905	152.047	34
+box	node	Easy Kanban / **List View** / Inline Editing / Edit Title	1515.021	434.923	101.359	34
+box	node	Easy Kanban / **List View** / Row Actions	1742.464	648.744	128.047	34
+box	node	Easy Kanban / **List View** / Row Actions / Copy Task	1557.847	695.984	114.406	34
+box	node	Easy Kanban / **List View** / Row Actions / Delete Task	1544.053	620.105	123.312	34
+box	node	Easy Kanban / **List View** / Row Actions / Move to Column	1663.349	733.251	156.5	34
+box	node	Easy Kanban / **List View** / Row Actions / Open Task Details	1759.161	768.97	169.547	34
+box	node	Easy Kanban / **List View** / Tabular Task Display	1550.361	461.612	186.437	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sort Ascending/Descending	1256.378	427.881	236.578	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns	1332.109	303.361	167.172	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Assignee	1199.813	389.944	105.828	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Comments Count	1290.076	353.061	164.5	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Created Date	1477.238	201.369	135.172	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Due Date	1144.037	224.166	107.594	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Priority	1158.69	282.162	89.781	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Sprint	1380.374	220.236	81.797	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Start Date	1265.243	259.983	112.031	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Status / Column	1245.251	184.474	153.828	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Tags	1474.662	252.94	73.797	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Task Title	1544.859	291.65	106.687	34
+box	node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Ticket ID	1168.428	335.048	102.531	34
+box	node	Easy Kanban / **Navigation & Header**	3228.902	805.428	196.485	34
+box	node	Easy Kanban / **Navigation & Header** / Network Status Indicator	3123.988	717.969	214.297	34
+box	node	Easy Kanban / **Navigation & Header** / Network Status Indicator / Offline Warning Banner	3225.539	613.385	205.422	34
+box	node	Easy Kanban / **Navigation & Header** / Page Navigation	3375.433	847.479	157.422	34
+box	node	Easy Kanban / **Navigation & Header** / Page Navigation / Admin Panel	3572.04	838.692	130.719	34
+box	node	Easy Kanban / **Navigation & Header** / Page Navigation / Kanban Board	3474.563	775.482	142.313	34
+box	node	Easy Kanban / **Navigation & Header** / Page Navigation / Reports	3401.667	963.112	96.031	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions	3638.888	904.344	136.938	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions / GitHub Link	3666.521	1022.86	123.594	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions / Help Modal	3647.323	971.707	120.937	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions / Invite User via Email	3756.269	937.325	185.828	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions / Language Toggle EN/FR	3952.865	952.27	214.937	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions / Manual Data Refresh	3781.841	989.022	191.187	34
+box	node	Easy Kanban / **Navigation & Header** / Quick Actions / Theme Toggle Light/Dark	3886.856	899.992	218.469	34
+box	node	Easy Kanban / **Navigation & Header** / Site Branding	3629.838	793.937	136.062	34
+box	node	Easy Kanban / **Navigation & Header** / Site Branding / Custom Site Name	3825.159	775.032	174.266	34
+box	node	Easy Kanban / **Navigation & Header** / Site Branding / Custom Site URL	3759.799	708.521	163.594	34
+box	node	Easy Kanban / **Navigation & Header** / Site Branding / Open Links in New Tab Toggle	3898.189	815.787	240	58
+box	node	Easy Kanban / **Navigation & Header** / Sprint Selector	3311.761	756.553	144.938	34
+box	node	Easy Kanban / **Navigation & Header** / Sprint Selector / Backlog View	3515.676	708.269	135.766	34
+box	node	Easy Kanban / **Navigation & Header** / Sprint Selector / Filter Tasks by Sprint	3415.326	799.953	188.203	34
+box	node	Easy Kanban / **Navigation & Header** / Sprint Selector / Select Active Sprint	3184.208	830.679	177.844	34
+box	node	Easy Kanban / **Navigation & Header** / Sprint Selector / Sprint Search	3442.169	644.282	136.938	34
+box	node	Easy Kanban / **Navigation & Header** / Sprint Selector / Task Count per Sprint	3309.91	682.887	193.859	34
+box	node	Easy Kanban / **Navigation & Header** / System Monitor Panel	3597.336	669.237	196.516	34
+box	node	Easy Kanban / **Navigation & Header** / System Monitor Panel / Admin Only	3916.206	670.114	122.703	34
+box	node	Easy Kanban / **Navigation & Header** / System Monitor Panel / CPU Usage Bar	3588.224	608.968	153.828	34
+box	node	Easy Kanban / **Navigation & Header** / System Monitor Panel / Disk Usage Bar	3749.785	572.108	151.156	34
+box	node	Easy Kanban / **Navigation & Header** / System Monitor Panel / RAM Usage Bar	3760.598	633.176	155.594	34
+box	node	Easy Kanban / **Navigation & Header** / System Monitor Panel / Toggle Visibility	3914.589	596.431	149.094	34
+box	node	Easy Kanban / **Navigation & Header** / User Menu	3508.133	884.204	118.25	34
+box	node	Easy Kanban / **Navigation & Header** / User Menu / Logout	3391.635	912.853	88.938	34
+box	node	Easy Kanban / **Navigation & Header** / User Menu / Profile Avatar	3501.647	1001.327	134.875	34
+box	node	Easy Kanban / **Navigation & Header** / User Menu / Profile Dropdown	3717	866.313	162.734	34
+box	node	Easy Kanban / **Navigation & Header** / User Menu / View Profile	3509.485	942.861	124.188	34
+box	node	Easy Kanban / **Navigation & Header** / Version Update Banner	3606.116	744.469	205.453	34
+box	node	Easy Kanban / **Navigation & Header** / Version Update Banner / Current vs New Version	3354.328	733.432	208.063	34
+box	node	Easy Kanban / **Navigation & Header** / Version Update Banner / Dismiss	3778.131	816.047	96	34
+box	node	Easy Kanban / **Navigation & Header** / Version Update Banner / Refresh to Update	3939.815	736.01	169.859	34
+box	node	Easy Kanban / **Onboarding Tour**	2086.198	740.921	169.469	34
+box	node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough	1908.331	659.595	185.266	34
+box	node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Admin Tour Steps	1989.382	632.403	166	34
+box	node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Progress Indicator	1867.35	735.38	169.844	34
+box	node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Skip/Continue Controls	1940.918	789.105	203.641	34
+box	node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Step-by-Step Highlights	1763.774	550.806	208.094	34
+box	node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / User Tour Steps	1948.503	572.767	154.422	34
+box	node	Easy Kanban / **Real-Time Features**	2630.274	895.883	187.328	34
+box	node	Easy Kanban / **Real-Time Features** / Network Status Detection	2916.891	905.939	220.531	34
+box	node	Easy Kanban / **Real-Time Features** / Network Status Detection / Online/Offline Indicator	2792.313	865.261	202.469	34
+box	node	Easy Kanban / **Real-Time Features** / Network Status Detection / Reconnection Handling	2886.735	976.814	205.453	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates	2977.672	948.2	185.562	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Board Changes	2956.463	1036.183	151.187	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Column Changes	3176.006	915.819	163.625	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Comment Changes	3201.093	885.252	177.844	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Member Changes	3212.869	960.686	167.172	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Settings Changes	3124.019	1038.844	166.312	34
+box	node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Task Changes	3050.211	865.595	141.391	34
+box	node	Easy Kanban / **Reports Module**	2335.963	1343.885	160.891	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart	2636.136	1477.634	155.625	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Board Filter	2450.782	1456.506	122.703	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Click-Drag Zoom	2811.896	1466.302	160.015	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Date Range Selector	2774.871	1608.561	188.531	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Ideal vs Actual Lines	2908.708	1505.644	185.875	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Legend Toggle	2557.383	1542.918	144.703	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Per-Board Lines	2674.905	1571.841	155.625	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Print Support	2720.54	1391.605	133.391	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Reset Zoom	2860.14	1555.965	127.141	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Today Marker	2871.36	1420.319	136.922	34
+box	node	Easy Kanban / **Reports Module** / Burndown Chart / Weekend Shading	2720.932	1518.381	170.469	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets	1946.456	1382.326	184.078	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Choose Sprint Dropdown	1807.487	1282.815	218.766	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Current Sprint	1965.236	1320.378	139.594	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Last Month	1684.439	1381.884	119.156	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Last Sprint	2121.123	1344.222	116.484	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Last Year	1810.605	1418.135	106.734	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Month to Date	1814.743	1348.504	140.5	34
+box	node	Easy Kanban / **Reports Module** / Date Range Presets / Year to Date	1907.559	1455.695	128.359	34
+box	node	Easy Kanban / **Reports Module** / Leaderboard	2639.816	1336.557	130.75	34
+box	node	Easy Kanban / **Reports Module** / Leaderboard / Tasks & Effort Metrics	2781.928	1353.382	194.406	34
+box	node	Easy Kanban / **Reports Module** / Leaderboard / Team Rankings by Points	2445.63	1387.269	220.531	34
+box	node	Easy Kanban / **Reports Module** / Leaderboard / Top 3 Highlighting	2583.476	1428.236	167.203	34
+box	node	Easy Kanban / **Reports Module** / Leaderboard / Trophy/Medal Icons	2917.952	1316.884	179.922	34
+box	node	Easy Kanban / **Reports Module** / Leaderboard / Year/Month Filters	2528.156	1363.801	169.25	34
+box	node	Easy Kanban / **Reports Module** / Task List Report	2250.638	1318.397	154.719	34
+box	node	Easy Kanban / **Reports Module** / Task List Report / Board Filter	2367.483	1280.196	122.703	34
+box	node	Easy Kanban / **Reports Module** / Task List Report / Date Range Selector	2050.317	1283.397	188.531	34
+box	node	Easy Kanban / **Reports Module** / Task List Report / Full Task Table	2335.477	1414.266	145.25	34
+box	node	Easy Kanban / **Reports Module** / Task List Report / Print Support	2497.774	1308.846	133.391	34
+box	node	Easy Kanban / **Reports Module** / Task List Report / Status Filter	2196.879	1384.665	125.359	34
+box	node	Easy Kanban / **Reports Module** / Task List Report / Summary Metrics	2213.064	1246.443	164.453	34
+box	node	Easy Kanban / **Reports Module** / Team Performance	2183.897	1451.106	175.172	34
+box	node	Easy Kanban / **Reports Module** / Team Performance / Board Filter	2050.982	1420.824	122.703	34
+box	node	Easy Kanban / **Reports Module** / Team Performance / Date Range Selector	2121.925	1527.462	188.531	34
+box	node	Easy Kanban / **Reports Module** / Team Performance / Per-Member Table	2045.553	1487.65	171.313	34
+box	node	Easy Kanban / **Reports Module** / Team Performance / Print Support	1969.465	1525.476	133.39	34
+box	node	Easy Kanban / **Reports Module** / Team Performance / Summary Metric Cards	2256.729	1489.431	203.578	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard	2301.053	1563.441	197.406	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Achievements & Badges	1959.796	1621.819	214.328	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Collaborations Count	2431.976	1517.744	189.422	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Comments Added	2534.107	1656.571	167.188	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Effort Completed	2188.302	1602.602	159.766	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Monthly Breakdown Table	2148.355	1658.148	222.922	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Personal Performance	2347.674	1694.206	199.187	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Rank Among Members	1997.027	1566.419	202.734	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Tasks Completed	2360.662	1623.005	162.719	34
+box	node	Easy Kanban / **Reports Module** / User Stats Dashboard / Total Points	2537.171	1598.887	122.719	34
+box	node	Easy Kanban / **Search & Filtering**	2911.55	1103.782	176.922	34
+box	node	Easy Kanban / **Search & Filtering** / Column Filter Dropdown	3224.289	1078.166	212.516	34
+box	node	Easy Kanban / **Search & Filtering** / Column Filter Dropdown / Per-Board Column Visibility	3578.226	1070.049	234.453	34
+box	node	Easy Kanban / **Search & Filtering** / Column Filter Dropdown / Show/Hide Specific Columns	3282.579	1143.576	240	58
+box	node	Easy Kanban / **Search & Filtering** / Saved Filter Views	3186.965	1104.306	172.203	34
+box	node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Load Saved Filter	3108.908	1179.673	165.406	34
+box	node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Manage Saved Filters	3447.51	1107.566	195.641	34
+box	node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Save Current Filter	3388.536	1040.329	174.266	34
+box	node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Share Filter Views	3271.733	1003.358	169.531	34
+box	node	Easy Kanban / **Search & Filtering** / Search Interface	3411.698	1209.859	157.407	34
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Collapsible Advanced Filters	3700.775	1282.906	240	58
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Date Range Filter - Due Date	3707.488	1184.652	240	58
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Date Range Filter - Start Date	3443.257	1340.446	240	58
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Priority Filter Multi-Select	3465.54	1289.024	217.813	34
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Project ID Filter	3232.725	1216.742	150.25	34
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Tag Filter Multi-Select	3539.469	1147.229	193.828	34
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Task ID Filter	3333.758	1255.668	133.344	34
+box	node	Easy Kanban / **Search & Filtering** / Search Interface / Text Search	3577.808	1245.404	124.484	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering	3042.939	1277.482	203.609	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Clear All Selections	3266.09	1305.044	177.844	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Click Avatar to Filter	2985.381	1371.939	181.969	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type	3162.855	1407.992	173.094	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Assignees	3041.819	1456.333	113.828	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Collaborators	3110.563	1331.155	135.156	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Requesters	3304.459	1469.841	121.828	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / System Tasks	3143.347	1500.204	138.406	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Watchers	3391.726	1419.507	106.984	34
+box	node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Select All Members	3242.931	1365.663	176.938	34
+box	node	Easy Kanban / **Task Details Panel**	2915.126	491.549	179.328	34
+box	node	Easy Kanban / **Task Details Panel** / Close Panel	2862.975	375.366	126.281	34
+box	node	Easy Kanban / **Task Details Panel** / Collaborators	2746.309	415.403	135.156	34
+box	node	Easy Kanban / **Task Details Panel** / Collaborators / Add/Remove Collaborators	2575.85	374.776	232.094	34
+box	node	Easy Kanban / **Task Details Panel** / Collaborators / Collaborator Avatars	2665.517	297.462	184.672	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section	3394.544	405.021	175.172	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Add Comment with Rich Text	3672.568	475.732	240	58
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments	3754.6	401.027	201.844	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / Download Attachments	3845.953	326.97	203.656	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / Upload Files to Comments	4017.545	369.009	228.516	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / View Attachments	3962.329	446.718	166.891	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Author Display	3605.396	364.393	216.969	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Timestamps	3358.819	290.888	200.047	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Delete Own Comments	3485.886	327.609	205.391	34
+box	node	Easy Kanban / **Task Details Panel** / Comments Section / Edit Own Comments	3581.795	437.603	186.719	34
+box	node	Easy Kanban / **Task Details Panel** / Resizable Side Panel	3081.61	425.828	192.094	34
+box	node	Easy Kanban / **Task Details Panel** / Resizable Side Panel / Drag to Resize Width	3197.316	491.296	191.172	34
+box	node	Easy Kanban / **Task Details Panel** / Resizable Side Panel / Width Persisted	3095.239	527.878	152.047	34
+box	node	Easy Kanban / **Task Details Panel** / Tags Management	2899.853	414.252	171.641	34
+box	node	Easy Kanban / **Task Details Panel** / Tags Management / Add Tags from List	2863.752	300.655	172.219	34
+box	node	Easy Kanban / **Task Details Panel** / Tags Management / Create New Tag Inline	3039.998	453.911	197.125	34
+box	node	Easy Kanban / **Task Details Panel** / Tags Management / Remove Tags	2764.085	340.273	137.532	34
+box	node	Easy Kanban / **Task Details Panel** / Tags Management / Tag Color Display	2981.561	339.81	165.391	34
+box	node	Easy Kanban / **Task Details Panel** / Task Attachments	3294.128	528.93	165.391	34
+box	node	Easy Kanban / **Task Details Panel** / Task Attachments / Delete Attachments	3395.809	576.201	178.75	34
+box	node	Easy Kanban / **Task Details Panel** / Task Attachments / File Size Limits	3587.902	551.176	147.578	34
+box	node	Easy Kanban / **Task Details Panel** / Task Attachments / File Type Restrictions	3401.477	475.169	192.656	34
+box	node	Easy Kanban / **Task Details Panel** / Task Attachments / Upload Files	3283.318	442.673	128.937	34
+box	node	Easy Kanban / **Task Details Panel** / Task Attachments / View Attachments	3487.565	513.671	166.891	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields	3042.167	229.724	120.031	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Assignee Selector	2821.364	254.939	168.969	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Column/Status Display	2805.118	150.156	201.844	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor	3163.665	113.941	236.234	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Bold, Italic, Strikethrough	3294.415	15	217.875	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Bullet Lists	3491.836	115.36	117.375	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Code Blocks	3139.013	23.123	129.828	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Headings	3287.361	58.588	107.609	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Images	3074.496	66.703	92.469	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Links	3415.637	73.182	77.359	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Numbered Lists	3392.711	161.201	152.047	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Due Date Picker	2886.806	98.915	156.5	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Effort Points	2801.806	208.827	126.859	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Priority Selector	3214.13	196.082	152.922	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Requester Selector	3354.307	231.852	176.969	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Sprint Assignment	2940.825	187.538	168.953	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Start Date Picker	3122.289	158.003	160.938	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Ticket ID Display	3184.847	257.212	159.438	34
+box	node	Easy Kanban / **Task Details Panel** / Task Fields / Title Edit	3034.099	133.109	101.656	34
+box	node	Easy Kanban / **Task Details Panel** / Task Relationships	3050.489	377.604	173.406	34
+box	node	Easy Kanban / **Task Details Panel** / Task Relationships / Add Child Task	3236.888	387.905	146.437	34
+box	node	Easy Kanban / **Task Details Panel** / Task Relationships / Child Tasks	3344.852	349.684	121.516	34
+box	node	Easy Kanban / **Task Details Panel** / Task Relationships / Navigate to Related Task	2809.014	452.516	217.594	34
+box	node	Easy Kanban / **Task Details Panel** / Task Relationships / Parent Task Link	3015.229	279.309	158	34
+box	node	Easy Kanban / **Task Details Panel** / Task Relationships / Remove Child Task	3161.522	317.011	177.547	34
+box	node	Easy Kanban / **Task Details Panel** / Watchers	3053.388	581.38	106.984	34
+box	node	Easy Kanban / **Task Details Panel** / Watchers / Add/Remove Watchers	3174.525	567.404	203.922	34
+box	node	Easy Kanban / **Task Details Panel** / Watchers / Watcher Avatars	3060.563	642.274	156.5	34
+box	node	Easy Kanban / **Task Linking**	2554.728	787.013	136.609	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation	2847.834	772.448	186.75	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Cancel Linking	3057.47	791.708	144.953	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Hover Highlighting	2907.253	831.116	170.734	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types	2990.175	681.523	174.906	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Child	3225.456	665.576	76.469	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Parent	3022.734	741.026	87.141	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Related	2955.667	619.181	95.156	34
+box	node	Easy Kanban / **Task Linking** / Link Mode Activation / Visual Linking Line	3122.678	765.999	173.14	34
+box	node	Easy Kanban / **Task Page - Full Page View**	2520.06	1061.918	240	58
+box	node	Easy Kanban / **Task Page - Full Page View** / Back to Board Navigation	2706.456	1033.298	220.547	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections	2405.753	1170.85	184.078	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Assignment	2348.897	1108.328	123.594	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Associations	2241.063	1147.754	129.828	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Schedule	2609.87	1148.136	106.719	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Section State Persisted	2408.558	1122.767	206.313	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Tags	2484.074	1246.866	73.797	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Task Flow	2371.431	1212.712	111.125	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Task Info	2257.946	1192.218	104.031	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Direct URL Access	2612.2	1172.915	172.781	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Direct URL Access / Project-Based URL	2672.393	1248.202	176.953	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Direct URL Access / Ticket-Based URL	2705.386	1111.839	169.234	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing	2862.365	1074.522	156.203	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / All Task Detail Fields	3056.321	999.645	187.313	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Attachments	2787.957	1138.412	128.937	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Comments Section	2769.111	1006.498	175.172	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Rich Text Description	2909.587	1190.199	189.984	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Tags	3083.223	1076.178	73.797	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Task Relationships	2801.324	1161.965	173.407	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Watchers & Collaborators	2987.284	1141.183	221.703	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart	2745.794	1208.945	154.703	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Fullscreen Mode	2528.555	1209.971	158.281	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Navigate to Related Tasks	2992.566	1228.52	225.594	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Status Filter	2570.417	1267.823	125.359	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Visual Dependency Tree	2695.019	1298.549	214.047	34
+box	node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Zoom & Pan	2884.651	1262.825	128.937	34
+box	node	Easy Kanban / **Theme**	2512.784	921.954	91.578	34
+box	node	Easy Kanban / **Theme** / Dark Mode	2612.266	992.073	118.25	34
+box	node	Easy Kanban / **Theme** / Light Mode	2541.438	1016.58	119.172	34
+box	node	Easy Kanban / **Theme** / Persistent Theme Choice	2644.029	967.741	219.344	34
+box	node	Easy Kanban / **Theme** / System Preference Detection	2688.584	916.572	240	58
+box	node	Easy Kanban / **Tools & View Controls**	2089.335	983.366	208.312	34
+box	node	Easy Kanban / **Tools & View Controls** / Search Toggle	1935.316	1001.181	142	34
+box	node	Easy Kanban / **Tools & View Controls** / Search Toggle / Show/Hide Search Panel	2039.017	1037.383	217.891	34
+box	node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle	2027.804	1086.73	198.906	34
+box	node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Compact	2140.113	1209.523	104.031	34
+box	node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Expanded	1939.178	1070.997	112.063	34
+box	node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Shrink	2126.698	1153.878	85.359	34
+box	node	Easy Kanban / **Tools & View Controls** / View Mode Toggle	2359.817	989.45	170.172	34
+box	node	Easy Kanban / **Tools & View Controls** / View Mode Toggle / Gantt Chart	2224.44	929.196	122.703	34
+box	node	Easy Kanban / **Tools & View Controls** / View Mode Toggle / Kanban Board	2453.011	970.53	142.312	34
+box	node	Easy Kanban / **Tools & View Controls** / View Mode Toggle / List View	2398.123	915.938	103.734	34
+box	node	Easy Kanban / **User Profile**	2365.272	675.294	129.813	34
+box	node	Easy Kanban / **User Profile** / App Settings Tab	2491.648	711.829	160.687	34
+box	node	Easy Kanban / **User Profile** / App Settings Tab / Activity Feed Toggle	2664.318	692.345	182.891	34
+box	node	Easy Kanban / **User Profile** / App Settings Tab / Task Delete Confirmation	2737.943	732.808	218.75	34
+box	node	Easy Kanban / **User Profile** / Notifications Tab	2320.053	600.466	157.109	34
+box	node	Easy Kanban / **User Profile** / Notifications Tab / Notification Preferences	2141.091	661.146	209.859	34
+box	node	Easy Kanban / **User Profile** / Profile Tab	2377.494	533.646	115.312	34
+box	node	Easy Kanban / **User Profile** / Profile Tab / Account Deletion	2167.978	529.612	160.969	34
+box	node	Easy Kanban / **User Profile** / Profile Tab / Account Deletion / Confirmation Input	2167.394	454.985	170.734	34
+box	node	Easy Kanban / **User Profile** / Profile Tab / Avatar Delete	2379.27	626.736	136.656	34
+box	node	Easy Kanban / **User Profile** / Profile Tab / Avatar Upload	2147.002	584.578	141.109	34
+box	node	Easy Kanban / **User Profile** / Profile Tab / Display Name Edit	2373.756	452.42	171.609	34
+canvas	5	5	4251.061	1743.582
+font	Liberation Sans	18370

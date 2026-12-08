@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 45bc23ff64e9ec12
+accept	yes
+annotation	Priority	«enumeration»
+annotation	TaskStatus	«enumeration»
+attribute	Priority	CRITICAL
+attribute	Priority	HIGH
+attribute	Priority	LOW
+attribute	Priority	MEDIUM
+attribute	Task	+int id
+attribute	Task	+string priority
+attribute	Task	+string status
+attribute	Task	+string title
+attribute	TaskManager	+Map<int, Task> tasks
+attribute	TaskStatus	COMPLETED
+attribute	TaskStatus	IN_PROGRESS
+attribute	TaskStatus	PENDING
+attribute	TaskStatus	REVIEW
+class	Priority	Priority
+class	Task	Task
+class	TaskManager	TaskManager
+class	TaskStatus	TaskStatus
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Task	+create()
+method	Task	+delete()
+method	Task	+update()
+method	TaskManager	+createTask()
+method	TaskManager	+deleteTask()
+method	TaskManager	+getTask()
+method	TaskManager	+listTasks()
+relation	Task	Priority	diamond-filled	none	solid	has	1	1
+relation	Task	TaskStatus	diamond-filled	none	solid	has	1	1
+relation	TaskManager	Task	none	arrow	solid	manages	1	*
+type	classDiagram

@@ -1,0 +1,58 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f9c5dba450afc9b0
+box	section	3D view	10	517.857	49.756	14.286
+box	section	Build and CI	10	127.857	76.182	14.286
+box	section	Documentation	10	637.857	94.039	14.286
+box	section	Release	10	727.857	51.309	14.286
+box	section	Scene and controls	10	412.857	119.709	14.286
+box	section	gVirtualXRay	10	277.857	81.348	15.146
+box	task	3D view / A start view from the command line	1075	540	50	24
+box	task	3D view / Orbit camera, the view in decimetres	425	480	50	24
+box	task	3D view / The tube, the detector, and the beam	425	510	300	24
+box	task	Build and CI / A time limit for the submodule checkout	675	120	50	24
+box	task	Build and CI / Build instructions, pin guard message	975	180	100	24
+box	task	Build and CI / C++23, the X-ray part with MSVC	125	90	100	24
+box	task	Build and CI / Troubleshooting section	75	60	50	24
+box	task	Build and CI / vcpkg baseline, shared GLEW, std. triplets	875	150	100	24
+box	task	Documentation / Frame, data, dependency diagrams, charts	1025	630	50	24
+box	task	Documentation / README badges and captures	1075	660	50	24
+box	task	Documentation / The UML diagrams	1025	600	50	24
+box	task	Documentation / The diagram tool	1025	570	50	24
+box	task	Documentation / The whole setup in the README, the documents	1125	690	50	24
+box	task	Release / Release v0.1.0	1475	720	50	24
+box	task	Scene and controls / A free X-ray tube, finer controls	375	420	50	24
+box	task	Scene and controls / Moving, turning, and scaling the objects	275	390	50	24
+box	task	Scene and controls / Picking and materials	275	360	50	24
+box	task	Scene and controls / Pixel count, the image seen from the source	525	450	50	24
+box	task	gVirtualXRay / Its first release, v0.1.0, without Git LFS	1475	330	50	24
+box	task	gVirtualXRay / Its latest commits	125	210	50	24
+box	task	gVirtualXRay / Its resize test, and the resize in place	875	300	150	24
+box	task	gVirtualXRay / The adapter kept alive, updated in place	275	270	50	24
+box	task	gVirtualXRay / The adapter on the Engine's context	275	240	50	24
+box	task-text	3D view / A start view from the command line	1130	545.296	170.891	12.245
+box	task-text	3D view / Orbit camera, the view in decimetres	480	485.296	178.193	12.245
+box	task-text	3D view / The tube, the detector, and the beam	484.963	515.296	180.074	12.245
+box	task-text	Build and CI / A time limit for the submodule checkout	730	125.296	191.044	12.245
+box	task-text	Build and CI / Build instructions, pin guard message	1080	185.296	182.498	12.483
+box	task-text	Build and CI / C++23, the X-ray part with MSVC	230	95.296	162.95	12.483
+box	task-text	Build and CI / Troubleshooting section	130	65.296	116.202	12.483
+box	task-text	Build and CI / vcpkg baseline, shared GLEW, std. triplets	980	155.296	206.287	12.483
+box	task-text	Documentation / Frame, data, dependency diagrams, charts	1080	635.296	209.348	12.483
+box	task-text	Documentation / README badges and captures	1130	665.296	152.587	12.483
+box	task-text	Documentation / The UML diagrams	1080	605.296	92.955	12.483
+box	task-text	Documentation / The diagram tool	1080	575.296	82.4	12.483
+box	task-text	Documentation / The whole setup in the README, the documents	1180	695.296	238.653	12.483
+box	task-text	Release / Release v0.1.0	1396.752	725.296	73.248	12.245
+box	task-text	Scene and controls / A free X-ray tube, finer controls	430	425.296	151.375	12.483
+box	task-text	Scene and controls / Moving, turning, and scaling the objects	330	395.296	192.894	12.483
+box	task-text	Scene and controls / Picking and materials	330	365.296	104.371	12.483
+box	task-text	Scene and controls / Pixel count, the image seen from the source	580	455.296	214.227	12.483
+box	task-text	gVirtualXRay / Its first release, v0.1.0, without Git LFS	1281.411	335.296	188.589	12.245
+box	task-text	gVirtualXRay / Its latest commits	180	215.296	84.823	12.245
+box	task-text	gVirtualXRay / Its resize test, and the resize in place	1030	305.296	180.648	12.483
+box	task-text	gVirtualXRay / The adapter kept alive, updated in place	330	275.296	195.349	12.483
+box	task-text	gVirtualXRay / The adapter on the Engine's context	330	245.296	176.088	12.483
+box	title	The simulator: the prototype and release v0.1.0 (5 Nov to 3 Dec 2026)	521.151	8.673	557.698	20.409
+canvas	0	0	1600	810
+font	Liberation Sans	1816

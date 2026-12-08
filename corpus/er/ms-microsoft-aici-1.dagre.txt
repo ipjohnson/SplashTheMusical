@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e795fa528be83f3
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Host-0		100	81
+node	entity-CPU-1		100	81
+node	entity-GPU-2		100	81
+node	entity-rLLM Server-3		117.03125	81
+node	entity-AICI Runtime-4		123.25	81
+node	entity-Controller-5		100.703125	81
+node	entity-LLM token generation-6		160	102
+edge	entity-Host-0	entity-CPU-1	id_entity-Host-0_entity-CPU-1_0	1	1	0	0	10	c
+edge	entity-Host-0	entity-GPU-2	id_entity-Host-0_entity-GPU-2_1	1	1	0	0	10	c
+edge	entity-CPU-1	entity-rLLM Server-3	id_entity-CPU-1_entity-rLLM Server-3_2	1	1	49.046875	21	10	c
+edge	entity-CPU-1	entity-AICI Runtime-4	id_entity-CPU-1_entity-AICI Runtime-4_3	1	1	49.046875	21	10	c
+edge	entity-AICI Runtime-4	entity-Controller-5	id_entity-AICI Runtime-4_entity-Controller-5_4	1	1	63.828125	21	10	c
+edge	entity-GPU-2	entity-LLM token generation-6	id_entity-GPU-2_entity-LLM token generation-6_5	1	1	49.046875	21	10	c
+size	696.28125	643
+place	entity-Host-0	337.3984375	48.5	100	81
+place	entity-CPU-1	196.5859375	209.5	100	81
+place	entity-GPU-2	608.28125	209.5	100	81
+place	entity-rLLM Server-3	66.515625	402	117.03125	81
+place	entity-AICI Runtime-4	326.65625	402	123.25	81
+place	entity-Controller-5	326.65625	594.5	100.703125	81
+place	entity-LLM token generation-6	608.28125	402	160	102
+route	entity-Host-0	entity-CPU-1	id_entity-Host-0_entity-CPU-1_0			287.3984375,77.08411007545494 196.5859375,129 196.5859375,169
+route	entity-Host-0	entity-GPU-2	id_entity-Host-0_entity-GPU-2_1			387.3984375,63.35882386871629 608.28125,129 608.28125,169
+route	entity-CPU-1	entity-rLLM Server-3	id_entity-CPU-1_entity-rLLM Server-3_2	66.515625	300.5	146.5859375,244.48107994474142 66.515625,300.5 66.515625,361.5
+route	entity-CPU-1	entity-AICI Runtime-4	id_entity-CPU-1_entity-AICI Runtime-4_3	326.65625	300.5	246.5859375,244.48107994474142 326.65625,300.5 326.65625,361.5
+route	entity-AICI Runtime-4	entity-Controller-5	id_entity-AICI Runtime-4_entity-Controller-5_4	326.65625	503.5	326.65625,442.5 326.65625,503.5 326.65625,554
+route	entity-GPU-2	entity-LLM token generation-6	id_entity-GPU-2_entity-LLM token generation-6_5	608.28125	300.5	608.28125,250 608.28125,300.5 608.28125,351

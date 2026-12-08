@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6876074e37fcbda8
+box	edge	Completed --> [*]end@root	80	687	0	34.5
+box	edge	OutcomeUnknown --> Reconciling	301.474	318	16.935	111.5
+box	edge	Planned --> Sending	256	103	0	34.5
+box	edge	Polling --> Abandoned	285	610	147	34.5
+box	edge	Polling --> Completed	80	610	147	34.5
+box	edge	Polling --> Failed	256	610	0	34.5
+box	edge	Reconciling --> OutcomeUnknown	357.076	323.5	0	111.5
+box	edge	Reconciling --> Polling	275.333	472	62.409	95.5
+box	edge	Sending --> OutcomeUnknown	275.333	180	62.409	95.5
+box	edge	Sending --> Submitted	174.258	180	62.409	172.5
+box	edge	Submitted --> Polling	174.258	395	62.409	172.5
+box	edge	[*]start@root --> Planned	256	26	0	34.5
+box	edge-label	Reconciling --> OutcomeUnknown	309.607	366	94.938	21
+box	edge-label	Reconciling --> Polling	255.242	512	164.203	21
+box	edge-label	Sending --> OutcomeUnknown	269.742	220	135.906	21
+box	edge-label	Sending --> Submitted	98.758	220	150.984	21
+box	node	Abandoned	364	650	136	37
+box	node	Completed	12	650	136	37
+box	node	Failed	188	650	136	37
+box	node	OutcomeUnknown	269.742	281	136	37
+box	node	Planned	188	66	136	37
+box	node	Polling	188	573	136	37
+box	node	Reconciling	269.742	435	136	37
+box	node	Sending	188	143	136	37
+box	node	Submitted	106.258	358	136	37
+box	node	[*]end@root	73	727	14.013	14
+box	node	[*]start@root	249	12	14	14
+canvas	4	4	504	745
+font	Liberation Sans	326

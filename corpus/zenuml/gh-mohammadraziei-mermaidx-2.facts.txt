@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09f62c2c6db6b129
+accept	yes
+drawn	yes
+fragment	alt	order.valid
+fragment	loop	retry
+icon	Client
+icon	DB
+label	Client
+label	DB
+label	Order Service
+label	OrderService
+label	again()
+label	create(order)
+label	else
+label	error
+label	ok
+label	order.valid
+label	retry
+label	save(order)
+message	return	OrderService	Client	error
+message	return	OrderService	Client	ok
+message	sync	Client	OrderService	create(order)
+message	sync	OrderService	DB	save(order)
+message	sync	OrderService	OrderService	again()
+participant	0	Client	Client
+participant	1	DB	DB
+participant	2	OrderService	OrderService
+section	alt	else
+title	Order Service
+type	zenuml

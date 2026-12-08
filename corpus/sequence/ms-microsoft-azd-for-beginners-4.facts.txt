@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fba902d2cffcad87
+accept	yes
+actor	Agent1	डेटा संकलक	participant
+actor	Agent2	विश्लेषक	participant
+actor	Agent3	सूचना कर्ता	participant
+actor	Agent4	संग्रहकर्ता	participant
+actor	EventBus	Azure सेवा बस	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent1	EventBus	solid	filled	प्रसिद्ध करा "DataReceived" घटना
+message	Agent2	EventBus	solid	filled	प्रसिद्ध करा "AnalysisComplete" घटना
+message	EventBus	Agent2	solid	filled	सदस्यता घ्या: डेटा विश्लेषण करा
+message	EventBus	Agent3	solid	filled	सदस्यता घ्या: विश्लेषण अहवाल पाठवा
+message	EventBus	Agent3	solid	filled	सदस्यता घ्या: सूचना पाठवा
+message	EventBus	Agent4	solid	filled	सदस्यता घ्या: डेटा संग्रहित करा
+note	over	Agent1,Agent4	सर्व सदस्य स्वतंत्रपणे प्रक्रिया करतात
+type	sequence

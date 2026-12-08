@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 490f4572eadbc214
+box	edge	cloudfront --> lambda	-50.037	23.492	119.179	0
+box	edge	cloudfront --> s3static	-50.037	-151.372	60.726	174.864
+box	edge	lambda --> dynamodb	149.142	23.492	169.006	203.38
+box	edge	lambda --> s3cache	149.142	23.492	118.408	0
+box	edge	user --> cloudfront	-291.647	23.492	161.61	0
+box	group	aws	-217.037	-233.872	722.184	601.744
+box	group	cache	201.549	-59.008	262.098	385.38
+box	service	cloudfront	-130.054	-16.508	80.034	121.495
+box	service	dynamodb	317.244	186.872	81.807	121.495
+box	service	lambda	69.142	-16.508	80	121.495
+box	service	s3cache	267.55	-16.508	80	121.495
+box	service	s3static	-7.129	-191.372	115.636	103.895
+box	service	user	-371.647	-16.508	80	103.895
+canvas	-411.647	-273.872	956.795	681.744
+font	Liberation Sans	218

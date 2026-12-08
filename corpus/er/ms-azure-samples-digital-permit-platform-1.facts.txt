@@ -1,0 +1,84 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85e7616997bc25a8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Application	Application
+entity	ApplicationPolicyInsight	ApplicationPolicyInsight
+entity	CaseNote	CaseNote
+entity	CaseReview	CaseReview
+entity	Consultation	Consultation
+entity	Document	Document
+entity	ExternalIdentity	ExternalIdentity
+entity	HearingTask	HearingTask
+entity	InspectionTask	InspectionTask
+entity	LicenceAnalysis	LicenceAnalysis
+entity	LicenceModule	LicenceModule
+entity	LicensingPolicy	LicensingPolicy
+entity	Message	Message
+entity	ModuleVersion	ModuleVersion
+entity	Payment	Payment
+entity	PolicySection	PolicySection
+entity	Team	Team
+entity	User	User
+entity	WorkflowEvent	WorkflowEvent
+label	Application
+label	ApplicationPolicyInsight
+label	CaseNote
+label	CaseReview
+label	Consultation
+label	Document
+label	ExternalIdentity
+label	HearingTask
+label	InspectionTask
+label	LicenceAnalysis
+label	LicenceModule
+label	LicensingPolicy
+label	Message
+label	ModuleVersion
+label	Payment
+label	PolicySection
+label	Team
+label	User
+label	WorkflowEvent
+label	assesses
+label	authenticates_with
+label	categorises
+label	communicates
+label	consults
+label	contains
+label	contains
+label	contains
+label	governs
+label	hears
+label	inspects
+label	notes
+label	owns
+label	records
+label	requested_by
+label	reviews
+label	submits
+label	transitions
+label	versions
+relation	Application	CaseNote	one	zero-or-more	identifying	notes
+relation	Application	CaseReview	one	zero-or-more	identifying	reviews
+relation	Application	Consultation	one	zero-or-more	identifying	consults
+relation	Application	Document	one	zero-or-more	identifying	contains
+relation	Application	HearingTask	one	zero-or-more	identifying	hears
+relation	Application	InspectionTask	one	zero-or-more	identifying	inspects
+relation	Application	Message	one	zero-or-more	identifying	communicates
+relation	Application	Payment	one	zero-or-more	identifying	records
+relation	Application	WorkflowEvent	one	zero-or-more	identifying	transitions
+relation	ApplicationPolicyInsight	Application	zero-or-more	one	identifying	assesses
+relation	LicenceAnalysis	User	zero-or-more	one	identifying	requested_by
+relation	LicenceModule	Application	one	zero-or-more	identifying	categorises
+relation	LicenceModule	ModuleVersion	one	zero-or-more	identifying	versions
+relation	LicensingPolicy	PolicySection	one	zero-or-more	identifying	contains
+relation	ModuleVersion	Application	one	zero-or-more	identifying	governs
+relation	Team	ModuleVersion	one	zero-or-more	identifying	owns
+relation	Team	User	one	zero-or-more	identifying	contains
+relation	User	Application	one	zero-or-more	identifying	submits
+relation	User	ExternalIdentity	one	zero-or-more	identifying	authenticates_with
+type	er

@@ -1,0 +1,47 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c97971a0b5b4e960
+box	actor	Alpha	0	0	150	73
+box	actor	Beta	200	0	150	73
+box	actor	Controller	800	0	150	73
+box	actor	Daemon	600	0	150	73
+box	actor	Gamma	400	0	150	73
+box	actor-bottom	Alpha	0	627	150	73
+box	actor-bottom	Beta	200	627	150	73
+box	actor-bottom	Controller	800	627	150	73
+box	actor-bottom	Daemon	600	627	150	73
+box	actor-bottom	Gamma	400	627	150	73
+box	message	Alpha --> Daemon	82	117	586	0
+box	message	Beta --> Daemon	282	455	386	0
+box	message	Controller --> Daemon	682	215	194	0
+box	message	Controller --> Daemon #2	682	357	194	0
+box	message	Controller --> Daemon #3	682	543	194	0
+box	message	Daemon --> Alpha	82	259	598	0
+box	message	Daemon --> Alpha #2	82	401	598	0
+box	message	Daemon --> Alpha #3	82	587	598	0
+box	message	Daemon --> Beta	282	597	398	0
+box	message	Daemon --> Controller	682	171	182	0
+box	message	Daemon --> Controller #2	682	313	182	0
+box	message	Daemon --> Controller #3	682	499	182	0
+box	message	Daemon --> Gamma	482	269	198	0
+box	message	Daemon --> Gamma #2	482	411	198	0
+box	message	Daemon --> Gamma #3	482	607	198	0
+box	message	Gamma --> Daemon	482	127	186	0
+box	message-text	Alpha --> Daemon	335.556	93.495	72.888	18.75
+box	message-text	Beta --> Daemon	435.556	431.495	72.888	18.75
+box	message-text	Controller --> Daemon	758.212	191.495	35.576	18.75
+box	message-text	Controller --> Daemon #2	758.652	333.495	34.697	18.75
+box	message-text	Controller --> Daemon #3	758.212	519.495	35.576	18.75
+box	message-text	Daemon --> Alpha	319.332	235.495	117.337	18.75
+box	message-text	Daemon --> Alpha #2	319.332	377.495	117.337	18.75
+box	message-text	Daemon --> Alpha #3	319.332	563.495	117.337	18.75
+box	message-text	Daemon --> Beta	478	607.495	0	18.75
+box	message-text	Daemon --> Controller	753.102	147.495	33.797	18.75
+box	message-text	Daemon --> Controller #2	753.102	289.495	33.797	18.75
+box	message-text	Daemon --> Controller #3	753.102	475.495	33.797	18.75
+box	message-text	Daemon --> Gamma	578	279.495	0	18.75
+box	message-text	Daemon --> Gamma #2	578	421.495	0	18.75
+box	message-text	Daemon --> Gamma #3	578	617.495	0	18.75
+box	message-text	Gamma --> Daemon	572	137.495	0	18.75
+canvas	-50	-10	1050	751
+font	Liberation Sans	340

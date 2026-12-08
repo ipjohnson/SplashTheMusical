@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 893c9376a66e1efa
+accept	yes
+actor	Ably	Ably	participant
+actor	Client	Client	participant
+actor	Other Clients	Other Clients	participant
+actor	Vuex	Vuex	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Ably	Other Clients	solid	filled	broadcast: reset-voting
+message	Client	Vuex	solid	filled	numberOfParticipantsVoted()
+message	Client	Vuex	solid	filled	resetVoting()
+message	Client	Vuex	solid	filled	voteCountForCard(cardNumber)
+message	Vuex	Ably	solid	filled	publish(reset-voting)
+message	Vuex	Client	dashed	filled	count
+message	Vuex	Client	dashed	filled	count
+message	Vuex	Vuex	solid	filled	commonResetVoting()
+type	sequence

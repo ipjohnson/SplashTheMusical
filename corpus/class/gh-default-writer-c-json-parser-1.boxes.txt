@@ -1,0 +1,42 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f728cd1ce8c1eea0
+box	class	json_array	968.688	300.5	214.68	135
+box	class	json_array_node	1042.291	12	228.312	135
+box	class	json_boolean	291.109	353	167.555	135
+box	class	json_number	762.297	353	166.391	135
+box	class	json_object	498.664	273.2	223.633	177
+box	class	json_object_node	567.25	12	237.25	135
+box	class	json_string	213.689	12	160.172	135
+box	class	json_type	12	248	153.187	240
+box	class	json_value	531.152	649	158.656	135
+box	relation	json_array --> json_array_node	1076.027	153	45.701	147.5
+box	relation	json_array_node --> json_array_node	1022.291	61	20	37
+box	relation	json_array_node --> json_value	664.402	147	572.465	496
+box	relation	json_object --> json_object_node	610.48	153	39.187	120.2
+box	relation	json_object --> json_string	317.137	153	242.435	120.2
+box	relation	json_object --> json_value	618.184	450.2	26.236	192.8
+box	relation	json_object_node --> json_object	661.389	147	60.695	120.2
+box	relation	json_object_node --> json_object_node	547.25	61	20	37
+box	relation	json_value --> json_array	648.996	441.5	427.031	207.5
+box	relation	json_value --> json_boolean	374.887	494	212.484	155
+box	relation	json_value --> json_number	633.59	494	211.902	155
+box	relation	json_value --> json_object	576.542	456.2	26.236	192.8
+box	relation	json_value --> json_string	228.187	153	343.777	496
+box	relation	json_value --> json_type	88.594	494	467.965	155
+box	relation-label	json_array --> json_array_node	1044.027	187	63.016	21
+box	relation-label	json_array_node --> json_array_node	991.822	69	26.469	21
+box	relation-label	json_array_node --> json_value	1223.367	357.5	26.453	21
+box	relation-label	json_object --> json_object_node	578.48	187	63.016	21
+box	relation-label	json_object --> json_string	409.281	187	21.797	21
+box	relation-label	json_object --> json_value	624.004	528	33.469	21
+box	relation-label	json_object_node --> json_object	708.857	187	26.453	21
+box	relation-label	json_object_node --> json_object_node	516.782	69	26.469	21
+box	relation-label	json_value --> json_array	1054.027	528	43.578	21
+box	relation-label	json_value --> json_boolean	343.887	528	61.516	21
+box	relation-label	json_value --> json_number	815.492	528	59.156	21
+box	relation-label	json_value --> json_object	554.957	528	49.047	21
+box	relation-label	json_value --> json_string	205.188	357.5	45.922	21
+box	relation-label	json_value --> json_type	71.594	528	33.469	21
+canvas	4	4	1274.604	788
+font	Liberation Sans	1124

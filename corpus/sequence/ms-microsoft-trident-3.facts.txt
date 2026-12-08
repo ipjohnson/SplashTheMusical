@@ -1,0 +1,45 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9a8c860e3d2bb2a7
+accept	yes
+actor	dep	Deploy Agent	participant
+actor	docker	Docker	participant
+actor	fs	Filesystem	participant
+actor	ipt	iptables	participant
+actor	lv	Libvirt	participant
+actor	sushy	BMC (Sushy Tools)	participant
+actor	vdc	VirtDeploy Create	participant
+actor	vdr	VirtDeploy Run	participant
+actor	you	you	actor
+block	rect
+block	rect
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	dep	sushy	solid	filled	Start host
+message	dep	sushy	solid	filled	Upload virtual media
+message	docker	sushy	solid	filled	Start
+message	docker	vdr	dashed	filled	Container IP
+message	fs	dep	dashed	filled	Get BMC metadata
+message	fs	vdr	dashed	filled	Domain Metadata
+message	lv	vdc	dashed	filled	Domains metadata
+message	sushy	lv	solid	filled	Attach CD to domain
+message	sushy	lv	solid	filled	Set CD as default boot
+message	sushy	lv	solid	filled	Start host
+message	vdc	fs	dashed	filled	Write metadata to file
+message	vdc	lv	solid	filled	Cleanup old resources
+message	vdc	lv	solid	filled	Create domains
+message	vdc	lv	solid	filled	Create storage volumes
+message	vdc	lv	solid	filled	Create virtual routed network
+message	vdc	lv	solid	filled	Create virtual storage pool
+message	vdr	docker	solid	filled	Create a sushy-container per domain
+message	vdr	fs	dashed	filled	Write BMC metadata
+message	vdr	ipt	solid	filled	Create NAT rule for virtual network
+message	you	dep	solid	filled	Invoke
+message	you	vdc	solid	filled	Invoke
+message	you	vdr	solid	filled	Invoke
+note	right	you	Deploying with your agent
+note	right	you	Starting VirtDeploy Create
+note	right	you	Starting VirtDeploy Run
+type	sequence

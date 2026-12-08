@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b576bace8c6508d
+accept	yes
+card	build	ensurePlatyPSModule	Install PlatyPS
+card	build	genMarkdownDocs	Generate Module Markdown Docs
+card	build	runMarkdownLinting	Run Markdown Docs Linting
+card	publish	publishModule	Publish to PS Repositories
+card	test	installPester	Install Pester
+card	test	runPester	Run Pester
+column	analysis	analysis
+column	build	build
+column	init	init
+column	package	package
+column	publish	publish
+column	test	test
+column	version	version
+drawn	yes
+label	Generate Module Markdown Docs
+label	Install Pester
+label	Install PlatyPS
+label	Publish to PS Repositories
+label	Run Markdown Docs Linting
+label	Run Pester
+label	analysis
+label	build
+label	init
+label	package
+label	publish
+label	test
+label	version
+type	kanban

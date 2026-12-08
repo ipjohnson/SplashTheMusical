@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c06fa10d68accedf
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	Cloud	none	arrow	solid	yes
+edge	C	L	none	arrow	solid	no
+edge	Cloud	Out	none	arrow	solid
+edge	L	Out	none	arrow	solid
+edge	Q	S	none	arrow	solid
+edge	S	C	none	arrow	solid	no
+edge	S	L	none	arrow	solid	yes
+node	C	Needs deep reasoning?	diam
+node	Cloud	Cloud model	rect
+node	L	Local SLM	rect
+node	Out	Response	rect
+node	Q	Request	rect
+node	S	Sensitive or offline?	diam
+type	flowchart-v2

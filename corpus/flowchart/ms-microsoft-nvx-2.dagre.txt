@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1b0c21546b5d37d
+layout	1
+graph	TB	50	20	50	8	8
+node	Host		152	108
+node	Vmm		152	108
+node	Backend		152	87
+node	Guest		152	108
+node	Workload		152	66
+node	Artifacts		152	108
+edge	Host	Vmm	L_Host_Vmm_0	1	1	0	0	10	c
+edge	Vmm	Backend	L_Vmm_Backend_0	1	1	0	0	10	c
+edge	Vmm	Guest	L_Vmm_Guest_0	1	1	0	0	10	c
+edge	Guest	Workload	L_Guest_Workload_0	1	1	0	0	10	c
+edge	Vmm	Artifacts	L_Vmm_Artifacts_0	1	1	0	0	10	c
+size	572	556
+place	Host	286	62	152	108
+place	Vmm	286	220	152	108
+place	Backend	84	378	152	87
+place	Guest	286	378	152	108
+place	Workload	286	515	152	66
+place	Artifacts	488	378	152	108
+route	Host	Vmm	L_Host_Vmm_0			286,116 286,141 286,166
+route	Vmm	Backend	L_Vmm_Backend_0			210,249.72277227722773 84,299 84,334.5
+route	Vmm	Guest	L_Vmm_Guest_0			286,274 286,299 286,324
+route	Guest	Workload	L_Guest_Workload_0			286,432 286,457 286,482
+route	Vmm	Artifacts	L_Vmm_Artifacts_0			362,249.72277227722773 488,299 488,324

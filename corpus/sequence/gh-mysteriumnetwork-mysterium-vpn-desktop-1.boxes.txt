@@ -1,0 +1,38 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dde7832223607b79
+box	actor	Desktop app	0	0	150	73
+box	actor	Node	224	0	150	73
+box	actor-bottom	Desktop app	0	836	150	73
+box	actor-bottom	Node	224	836	150	73
+box	message	Desktop app --> Node	76	164	216	0
+box	message	Desktop app --> Node #2	76	252	216	0
+box	message	Desktop app --> Node #3	76	414	216	0
+box	message	Desktop app --> Node #4	76	549	216	0
+box	message	Desktop app --> Node #5	76	637	216	0
+box	message	Desktop app --> Node #6	76	772	216	0
+box	message	Node --> Desktop app	82	208	216	0
+box	message	Node --> Desktop app #2	82	370	216	0
+box	message	Node --> Desktop app #3	82	458	216	0
+box	message	Node --> Desktop app #4	82	593	216	0
+box	message	Node --> Desktop app #5	82	681	216	0
+box	message	Node --> Desktop app #6	82	816	216	0
+box	message	Node --> Node	300	294.381	45	23.238
+box	message-text	Desktop app --> Node	135.977	141.219	96.047	17.313
+box	message-text	Desktop app --> Node #2	126.648	229.219	114.703	17.32
+box	message-text	Desktop app --> Node #3	130.195	391.219	107.609	17.32
+box	message-text	Desktop app --> Node #4	115.961	526.219	136.078	17.313
+box	message-text	Desktop app --> Node #5	117.297	614.219	133.406	17.313
+box	message-text	Desktop app --> Node #6	115.07	749.219	137.859	17.313
+box	message-text	Node --> Desktop app	181.547	185.219	16.922	17.016
+box	message-text	Node --> Desktop app #2	141.523	347.219	96.953	17.32
+box	message-text	Node --> Desktop app #3	119.289	435.219	141.422	17.32
+box	message-text	Node --> Desktop app #4	181.547	570.219	16.922	17.016
+box	message-text	Node --> Desktop app #5	181.547	658.219	16.922	17.016
+box	message-text	Node --> Desktop app #6	181.547	793.219	16.922	17.016
+box	message-text	Node --> Node	187.5	273.219	225	17.32
+box	note	Application starts	100	83	150	37
+box	note	User selects proposal	100	468	174	37
+box	note	VPN session is active	100	691	174	37
+canvas	-50	-10	512.5	960
+font	Liberation Sans	542

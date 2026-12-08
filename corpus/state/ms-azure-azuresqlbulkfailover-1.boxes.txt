@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2438a143a2069c2b
+box	edge	AddParameters --> [*]end@DownloadAllFiles	128	614	0	18.5
+box	edge	DownloadAllFiles --> ExecuteScripts	128	676	0	34.5
+box	edge	ExecuteScript --> [*]end@ExecuteScripts	128	1174	0	18.493
+box	edge	ExecuteScripts --> [*]end@root	128	1236	0	34.493
+box	edge	GetFile --> AddParameters	128	511	0	18.5
+box	edge	GetManifest --> DownloadAllFiles	128	285	0	34.5
+box	edge	Initialize --> GetManifest	128	145	0	34.5
+box	edge	RunScript --> [*]end@ExecuteScript	128	1112	0	18.5
+box	edge	ScriptProperties --> RunScript	128	1051	0	18.5
+box	edge	[*]start@DownloadAllFiles --> GetFile	128	429	0	18.5
+box	edge	[*]start@ExecuteScript --> ScriptProperties	128	948	0	18.5
+box	edge	[*]start@ExecuteScripts --> ExecuteScript	128	820	0	18.5
+box	edge	[*]start@root --> Initialize	128	26	0	34.5
+box	group	DownloadAllFiles	-1.687	325	259.375	351
+box	group	ExecuteScript	2.609	844	250.781	330
+box	group	ExecuteScripts	-2.461	716	260.922	520
+box	node	AddParameters	60	535	136	79
+box	node	GetFile	60	453	136	58
+box	node	GetManifest	60	185	136	100
+box	node	Initialize	60	66	136	79
+box	node	RunScript	60	1075	136	37
+box	node	ScriptProperties	60	972	136	79
+box	node	[*]end@DownloadAllFiles	121	638	14.013	14
+box	node	[*]end@ExecuteScript	121	1136	14.013	14
+box	node	[*]end@ExecuteScripts	121	1198	14.013	14
+box	node	[*]end@root	121	1276	14.013	14
+box	node	[*]start@DownloadAllFiles	121	415	14	14
+box	node	[*]start@ExecuteScript	121	934	14	14
+box	node	[*]start@ExecuteScripts	121	806	14	14
+box	node	[*]start@root	121	12	14	14
+canvas	-30.578	-49	317.156	1347
+font	Liberation Sans	784

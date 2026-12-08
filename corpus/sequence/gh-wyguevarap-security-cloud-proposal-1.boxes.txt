@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 195c00283fbea702
+box	actor	AWS	676	0	150	73
+box	actor	Actions	379	0	150	73
+box	actor	Dev	0	0	150	73
+box	actor-bottom	AWS	676	505	150	73
+box	actor-bottom	Actions	379	505	150	73
+box	actor-bottom	Dev	0	505	150	73
+box	message	Actions --> AWS	455	235	289	0
+box	message	Actions --> AWS #2	455	397	289	0
+box	message	Actions --> AWS #3	455	441	289	0
+box	message	Actions --> Actions	455	159.381	45	23.238
+box	message	Actions --> Actions #2	455	277.381	45	23.238
+box	message	Actions --> Dev	82	485	371	0
+box	message	Dev --> Actions	76	117	371	0
+box	message	Dev --> Actions #2	76	353	371	0
+box	message-text	Actions --> AWS	490.236	212.053	219.528	17.717
+box	message-text	Actions --> AWS #2	486.674	374.053	226.652	17.717
+box	message-text	Actions --> AWS #3	496.908	418.052	206.185	17.717
+box	message-text	Actions --> Actions	355.008	138.052	199.984	17.717
+box	message-text	Actions --> Actions #2	366.561	256.052	176.877	17.717
+box	message-text	Actions --> Dev	113.749	462.052	308.502	17.717
+box	message-text	Dev --> Actions	198.901	94.052	126.199	17.717
+box	message-text	Dev --> Actions #2	157.551	330.052	208.898	17.717
+canvas	-50	-10	926	629
+font	Liberation Sans	504

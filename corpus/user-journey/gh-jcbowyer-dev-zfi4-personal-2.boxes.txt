@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4324c9e84af115a1
+box	face	Final Adjustments and Project Wrap-up / Import data dictionary to Alation	490.609	405	30	30
+box	face	Final Adjustments and Project Wrap-up / Update data dictionary	290.609	345	30	30
+box	person	Tech Writer	50	52.72	80.585	17.576
+box	section	Final Adjustments and Project Wrap-up	230.609	50	350	50
+box	task	Final Adjustments and Project Wrap-up / Import data dictionary to Alation	430.609	110	150	50
+box	task	Final Adjustments and Project Wrap-up / Update data dictionary	230.609	110	150	50
+box	title	Premier Respiratory Project - Tech Writer and Documentation Journey	230.609	-5.758	1126.093	38.447
+canvas	0	-25	861.219	540
+font	Liberation Sans	336

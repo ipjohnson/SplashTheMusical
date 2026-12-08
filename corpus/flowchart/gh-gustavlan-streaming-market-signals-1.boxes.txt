@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b99b13885bc0add
+box	edge	LBL --> RUN	239.953	323.5	20	0
+box	group	music_market_share_ingest	125.602	12	230.156	159
+box	group	setup_musicbrainz_data	12	211	457.359	201
+box	node	LBL	36	280	203.953	87
+box	node	RUN	263.953	259	181.406	129
+box	node	SCR	149.602	60	182.156	87
+canvas	4	4	473.359	416
+font	Liberation Sans	474

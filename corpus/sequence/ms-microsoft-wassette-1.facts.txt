@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dd36556bc58566c5
+accept	yes
+actor	Client	MCP Client	participant
+actor	Engine	Wasmtime Engine	participant
+actor	LM	LifecycleManager	participant
+actor	Policy	Policy Engine	participant
+actor	Registry	Component Registry	participant
+actor	Server	Wassette MCP Server	participant
+block	alt	OCI Registry
+config	look	"neo"
+config	theme	"redux-color"
+divider	HTTP URL
+divider	Local File
+drawn	yes
+message	Client	Server	solid	filled	call_tool(tool_name, args)
+message	Client	Server	solid	filled	load-component(path)
+message	Engine	Engine	solid	filled	Call Function with Args
+message	Engine	Engine	solid	filled	Compile WebAssembly
+message	Engine	Engine	solid	filled	Execute in Sandbox
+message	Engine	Engine	solid	filled	Extract WIT Interface
+message	Engine	LM	dashed	filled	Results
+message	LM	Engine	solid	filled	Create Component
+message	LM	Engine	solid	filled	Instantiate Component
+message	LM	LM	solid	filled	Download from OCI
+message	LM	LM	solid	filled	Download from URL
+message	LM	LM	solid	filled	Load from filesystem
+message	LM	Policy	solid	filled	Apply Default Policy
+message	LM	Policy	solid	filled	Get WASI State for Component
+message	LM	Registry	solid	filled	Register Component
+message	LM	Server	dashed	filled	Component ID + LoadResult
+message	LM	Server	dashed	filled	JSON Response
+message	Policy	Engine	solid	filled	Create Store with WASI Context
+message	Policy	Policy	solid	filled	Apply Security Policy
+message	Policy	Policy	solid	filled	Create WASI State Template
+message	Registry	Registry	solid	filled	Generate JSON Schema
+message	Registry	Registry	solid	filled	Map Tools to Component
+message	Server	Client	dashed	filled	Success with ID
+message	Server	Client	dashed	filled	Tool Result
+message	Server	LM	solid	filled	execute_component_call(id, func, params)
+message	Server	LM	solid	filled	load_component(uri)
+note	over	Client,Policy	Component is now loaded and ready
+type	sequence

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9cbde042b9f07ddf
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	G	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	in code
+edge	G	I	none	arrow	solid	comments only
+edge	G	J	none	arrow	solid	neither
+node	A	Generated file	rect
+node	B	Split into code text and comment/literal text	rect
+node	C	Extract identifiers from each	rect
+node	D	Split on case, digit and separator boundaries	rect
+node	E	Expected COBOL name	rect
+node	F	Split the same way, drop numeric-only tokens	rect
+node	G	Token sequence contained?	diam
+node	H	Covered	rect
+node	I	PossiblyRenamedOrMerged	rect
+node	J	Missing	rect
+type	flowchart-v2

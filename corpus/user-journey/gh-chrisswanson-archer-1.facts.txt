@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 38df12065e057acb
+accept	yes
+drawn	yes
+label	A working session with Archer (score: how well today's code supports the step)
+label	Agent
+label	Agent reads, changes, replies, resolves
+label	Comment, then publish held comments
+label	Diagram edited live, change notice shown
+label	Discuss
+label	Edit the diagram in the page
+label	Explain
+label	Keep it true
+label	Person
+label	Plugin starts archer mcp in the host
+label	Select elements and ask about them
+label	Set up
+label	Staleness from covers and git
+label	Validate and fix from diagnostics
+label	Write a diagram or a note with fences
+label	archer init writes archer.toml and .archer
+label	present_diagram opens the page
+label	set_emphasis walks through a flow
+section	Discuss
+section	Explain
+section	Keep it true
+section	Set up
+task	Discuss	Agent reads, changes, replies, resolves	5	Agent
+task	Discuss	Comment, then publish held comments	4	Person
+task	Discuss	Select elements and ask about them	4	Agent,Person
+task	Explain	Validate and fix from diagnostics	5	Agent
+task	Explain	Write a diagram or a note with fences	5	Agent
+task	Explain	present_diagram opens the page	4	Agent,Person
+task	Explain	set_emphasis walks through a flow	4	Agent,Person
+task	Keep it true	Diagram edited live, change notice shown	5	Person
+task	Keep it true	Edit the diagram in the page	3	Person
+task	Keep it true	Staleness from covers and git	3	Agent,Person
+task	Set up	Plugin starts archer mcp in the host	4	Agent
+task	Set up	archer init writes archer.toml and .archer	5	Agent
+title	A working session with Archer (score: how well today's code supports the step)
+type	journey

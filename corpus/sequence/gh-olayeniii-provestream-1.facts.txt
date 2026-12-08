@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 440dd60eccb2d7f1
+accept	yes
+actor	Agent	Autonomous Settlement Agent	participant
+actor	Auditor	Auditor	participant
+actor	DCW	Developer Controlled Wallet	participant
+actor	Dispatcher	RewardDispatcher	participant
+actor	Frontend	Frontend	participant
+actor	Registry	AttestationRegistry	participant
+actor	Supplier	Supplier	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent	Agent	solid	filled	evaluateReward(attestation)
+message	Agent	DCW	solid	filled	sendReward(supplier, rewardAmount)
+message	Agent	Dispatcher	solid	filled	dispatchReward(attestationId)
+message	Auditor	Frontend	solid	filled	Sign in with Embedded Wallet
+message	DCW	Agent	dashed	filled	transaction hash
+message	DCW	Supplier	solid	filled	USDC transfer
+message	Dispatcher	Agent	dashed	filled	RewardEligible event
+message	Frontend	Registry	solid	filled	submitAttestation(supplier, proofHash, policyId)
+message	Registry	Agent	dashed	filled	AttestationSubmitted event
+type	sequence

@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6367bac9330da157
+box	actor	Client	0	0	150	73
+box	actor	Orchestrator Agent	200	0	154	73
+box	actor	Specialized Agent	404	0	150	73
+box	actor-bottom	Client	0	316	150	73
+box	actor-bottom	Orchestrator Agent	200	316	154	73
+box	actor-bottom	Specialized Agent	404	316	150	73
+box	message	Client --> Orchestrator Agent	76	117	194	0
+box	message	Orchestrator Agent --> Client	82	296	190	0
+box	message	Orchestrator Agent --> Specialized Agent	282	208	190	0
+box	message	Specialized Agent --> Orchestrator Agent	288	252	186	0
+box	message-text	Client --> Orchestrator Agent	143.203	94.219	59.594	17.32
+box	message-text	Orchestrator Agent --> Client	140.977	273.219	72.047	17.32
+box	message-text	Orchestrator Agent --> Specialized Agent	347.203	185.219	59.594	17.32
+box	message-text	Specialized Agent --> Orchestrator Agent	344.977	229.219	72.047	17.32
+box	note	Planning	200	127	154	37
+canvas	-50	-10	654	440
+font	Liberation Sans	240

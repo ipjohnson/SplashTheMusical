@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8c6a300d40e3b252
+box	entity	Blogs	50.648	12	358.641	198.75
+box	entity	Posts	12	311.75	435.938	238.5
+box	relation	Blogs --> Posts	229.969	210.75	0	101
+box	relation-label	Blogs --> Posts	209.469	250.75	40.25	21
+canvas	4	4	451.938	554.25
+font	Hiragino Sans	40
+font	Liberation Sans	210
+font	蘋方-簡	112

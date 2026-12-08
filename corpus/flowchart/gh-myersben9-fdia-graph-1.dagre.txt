@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 300afcf9e40f16f0
+layout	1
+graph	TB	50	20	50	8	8
+node	A		152	66
+node	B		152	87
+node	C		195.375	66
+node	D		152	87
+node	E		152	87
+node	R		152	87
+node	F		152	108
+node	H		152	129
+edge	A	B	L_A_B_0	1	1	0	0	10	c
+edge	B	C	L_B_C_0	1	1	0	0	10	c
+edge	C	D	L_C_D_0	1	1	0	0	10	c
+edge	D	E	L_D_E_0	1	1	0	0	10	c
+edge	E	R	L_E_R_0	1	1	0	0	10	c
+edge	R	F	L_R_F_0	1	1	0	0	10	c
+edge	F	H	L_F_H_0	1	1	0	0	10	c
+size	211.375	1083
+place	A	105.6875	41	152	66
+place	B	105.6875	167.5	152	87
+place	C	105.6875	294	195.375	66
+place	D	105.6875	420.5	152	87
+place	E	105.6875	557.5	152	87
+place	R	105.6875	694.5	152	87
+place	F	105.6875	842	152	108
+place	H	105.6875	1010.5	152	129
+route	A	B	L_A_B_0			105.6875,74 105.6875,99 105.6875,124
+route	B	C	L_B_C_0			105.6875,211 105.6875,236 105.6875,261
+route	C	D	L_C_D_0			105.6875,327 105.6875,352 105.6875,377
+route	D	E	L_D_E_0			105.6875,464 105.6875,489 105.6875,514
+route	E	R	L_E_R_0			105.6875,601 105.6875,626 105.6875,651
+route	R	F	L_R_F_0			105.6875,738 105.6875,763 105.6875,788
+route	F	H	L_F_H_0			105.6875,896 105.6875,921 105.6875,946

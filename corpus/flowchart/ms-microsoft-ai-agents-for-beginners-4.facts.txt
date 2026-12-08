@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4bc4db3794c18d5a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	Ans	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	V	none	arrow	solid
+edge	Q	QE	none	arrow	solid
+edge	QE	V	none	arrow	solid
+edge	V	A	none	arrow	solid	top-k chunks
+node	A	Qwen agent	rect
+node	Ans	Grounded answer	rect
+node	D	Your docs / code	rect
+node	E	Local embedding model	rect
+node	Q	Agent query	rect
+node	QE	Embed query locally	rect
+node	V	Chroma vector DB - on disk	cyl
+type	flowchart-v2

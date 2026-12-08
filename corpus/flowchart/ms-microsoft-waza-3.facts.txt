@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b81f22735cef3d9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	B	E	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	B	none	arrow	solid
+node	A	eval.yaml local project	rect
+node	B	resolver	rect
+node	C	waza.lock	rect
+node	D	module cache	rect
+node	E	Git repo / OCI / release	rect
+node	F	registry search	rect
+node	G	federated indexes	rect
+node	H	module refs	rect
+type	flowchart-v2

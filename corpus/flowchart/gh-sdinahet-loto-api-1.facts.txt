@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c5446539a866533b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	Interacts
+edge	B	A	none	arrow	solid	Displays Results
+edge	B	C	none	arrow	solid	Sends API Request
+edge	C	B	none	arrow	solid	Sends Response
+edge	C	D	none	arrow	solid	Validates Token
+edge	C	E	none	arrow	solid	Queries Database
+edge	D	C	none	arrow	solid	Token Verified
+edge	E	F	none	arrow	solid	Stores Users & Tickets
+edge	E	G	none	arrow	solid	Stores History
+edge	F	C	none	arrow	solid	Returns Data
+edge	G	C	none	arrow	solid	Returns Data
+node	A	User	rect
+node	B	Frontend	rect
+node	C	Backend	rect
+node	D	Authentication	rect
+node	E	Database Layer	rect
+node	F	SQLite	rect
+node	G	MongoDB	rect
+type	flowchart-v2

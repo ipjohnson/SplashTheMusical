@@ -1,0 +1,43 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3468b2c518b50528
+box	actor	Gafaelfawr	200	0	150	73
+box	actor	JupyterHub	419	0	150	73
+box	actor	browser	0	0	150	73
+box	actor	lab	713	388.5	150	73
+box	actor-bottom	Gafaelfawr	200	789.5	150	73
+box	actor-bottom	JupyterHub	419	789.5	150	73
+box	actor-bottom	browser	0	789.5	150	73
+box	actor-bottom	lab	713	789.5	150	73
+box	message	Gafaelfawr --> JupyterHub	280	293	203	0
+box	message	JupyterHub --> Gafaelfawr	286	249	203	0
+box	message	JupyterHub --> browser	82	161	407	0
+box	message	JupyterHub --> browser #2	82	337	407	0
+box	message	JupyterHub --> browser #3	82	593.5	407	0
+box	message	JupyterHub --> lab	499	425	204	0
+box	message	JupyterHub --> lab #2	499	505.5	278	0
+box	message	JupyterHub --> lab #3	499	725.5	278	0
+box	message	browser --> JupyterHub	76	117	407	0
+box	message	browser --> JupyterHub #2	76	205	407	0
+box	message	browser --> JupyterHub #3	76	381	407	0
+box	message	browser --> lab	76	637.5	701	0
+box	message	lab --> JupyterHub	505	549.5	278	0
+box	message	lab --> JupyterHub #2	505	681.5	278	0
+box	message	lab --> browser	82	769.5	701	0
+box	message-text	Gafaelfawr --> JupyterHub	330.88	269.482	102.24	18.425
+box	message-text	JupyterHub --> Gafaelfawr	313.321	225.482	149.358	18.425
+box	message-text	JupyterHub --> browser	178.866	137.482	214.268	18.425
+box	message-text	JupyterHub --> browser #2	242.874	313.482	86.252	18.425
+box	message-text	JupyterHub --> browser #3	237.548	570.482	96.904	18.425
+box	message-text	JupyterHub --> lab	565.877	401.482	70.246	18.425
+box	message-text	JupyterHub --> lab #2	585.532	482.482	104.912	18.425
+box	message-text	JupyterHub --> lab #3	573.551	702.482	128.899	18.425
+box	message-text	browser --> JupyterHub	207.979	93.482	144.042	18.425
+box	message-text	browser --> JupyterHub #2	210.647	181.482	138.706	18.425
+box	message-text	browser --> JupyterHub #3	227.988	357.482	104.025	18.425
+box	message-text	browser --> lab	390.102	614.482	73.796	18.425
+box	message-text	lab --> JupyterHub	598.657	526.482	90.686	18.425
+box	message-text	lab --> JupyterHub #2	569.311	658.482	149.377	18.425
+box	message-text	lab --> browser	412.109	746.482	41.783	18.425
+canvas	-50	-10	963	913.5
+font	Liberation Sans	592

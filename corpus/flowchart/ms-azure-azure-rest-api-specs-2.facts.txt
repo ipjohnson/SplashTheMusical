@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1f589a5c8cd04f4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AC	AP	none	arrow	solid	job succeeds or fails
+edge	AD	MG	none	arrow	solid	successful run
+edge	AG	AC	none	arrow	solid	eligible
+edge	AG	AD	none	arrow	solid	not eligible
+edge	AP	AD	none	arrow	solid
+edge	L	AG	none	arrow	solid
+edge	MC	MP	none	arrow	solid	job succeeds
+edge	MG	MC	none	arrow	solid	eligible
+edge	MG	MD	none	arrow	solid	not eligible
+edge	MP	MD	none	arrow	solid
+group	A	SDK Breaking Change Analysis	AC,AG,AP
+group	M	SDK Breaking Change Mitigation	MC,MG,MP
+node	AC	Analyze SDK breaking changes 1. Check out specifications and analyze affected SDK projects 2. Upload analysis results	rect
+node	AD	Analysis workflow completes	stadium
+node	AG	Resolve analysis trigger 1. Validate the trigger and eligibility 2. Publish analysis status	rect
+node	AP	Publish results job 1. Download this run's analysis results 2. Validate result freshness and post a PR comment 3. Upload PR identity artifacts	rect
+node	L	SDK Breaking Change Labels succeeds	stadium
+node	MC	Mitigate successful project analyses Capture diff and upload mitigation result	rect
+node	MD	Mitigation workflow completes	stadium
+node	MG	Resolve mitigation trigger Read analysis artifacts, validate freshness, and publish mitigation status	rect
+node	MP	Publish results job 1. Download this run's mitigation results 2. Validate result freshness and post a PR comment 3. Upload PR identity artifacts	rect
+type	flowchart-v2

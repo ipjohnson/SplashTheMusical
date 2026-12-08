@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6a46fc0028adb762
+box	edge	gateway --> model	1411.973	99.5	182.641	0
+box	edge	inq --> skill	452.036	355.333	280.965	35.7
+box	edge	msg --> inq	199.02	391.033	85.016	0
+box	edge	pdocs --> skill	407.02	198.959	325.981	111.708
+box	edge	skill --> approved	956.582	291.5	233.392	28.1
+box	edge	skill --> flagged	941.267	373.2	248.706	84.3
+box	edge	skill --> gateway	941.267	99.5	214.706	193.3
+box	edge	skill --> review	956.582	346.4	233.392	28.1
+box	edge-label	gateway --> model	1451.973	88.5	106.641	21
+box	edge-label	inq --> skill	571.387	380.033	82.516	21
+box	edge-label	pdocs --> skill	541.051	177.459	143.188	42
+box	edge-label	skill --> approved	1033.583	280.5	77.047	21
+box	edge-label	skill --> flagged	1033.583	429.104	77.047	21
+box	edge-label	skill --> gateway	1024.239	88.5	95.734	21
+box	edge-label	skill --> review	1033.583	363.5	77.047	21
+box	group	inbound	264.036	326.533	212	105
+box	group	outbound	1169.973	227	214.266	271
+box	group	policies	239.02	87.385	250.031	199.149
+box	node	approved	1193.973	275	164	33
+box	node	flagged	1193.973	441	164	33
+box	node	gateway	1159.973	12	252	175
+box	node	inq	288.036	374.533	164	33
+box	node	model	1598.614	46.426	144	106.149
+box	node	msg	12	347.533	187.02	87
+box	node	pdocs	263.02	135.385	144	127.149
+box	node	review	1193.973	358	164	33
+box	node	skill	724.239	256	240	154
+canvas	4	4	1746.614	502
+font	Liberation Sans	988

@@ -1,0 +1,50 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a2a11c390b0d3beb
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	HUB	HUB
+entity	SPOKE0	SPOKE0
+entity	SPOKE1	SPOKE1
+entity	SPOKE2	SPOKE2
+entity	SPOKE3	SPOKE3
+entity	SPOKE4	SPOKE4
+entity	SPOKE5	SPOKE5
+entity	SPOKE6	SPOKE6
+entity	SPOKE7	SPOKE7
+entity	SPOKE8	SPOKE8
+entity	SPOKE9	SPOKE9
+label	HUB
+label	SPOKE0
+label	SPOKE1
+label	SPOKE2
+label	SPOKE3
+label	SPOKE4
+label	SPOKE5
+label	SPOKE6
+label	SPOKE7
+label	SPOKE8
+label	SPOKE9
+label	links
+label	links
+label	links
+label	links
+label	links
+label	links
+label	links
+label	links
+label	links
+label	links
+relation	HUB	SPOKE0	one	zero-or-more	identifying	links
+relation	HUB	SPOKE1	one	zero-or-more	identifying	links
+relation	HUB	SPOKE2	one	zero-or-more	identifying	links
+relation	HUB	SPOKE3	one	zero-or-more	identifying	links
+relation	HUB	SPOKE4	one	zero-or-more	identifying	links
+relation	HUB	SPOKE5	one	zero-or-more	identifying	links
+relation	HUB	SPOKE6	one	zero-or-more	identifying	links
+relation	HUB	SPOKE7	one	zero-or-more	identifying	links
+relation	HUB	SPOKE8	one	zero-or-more	identifying	links
+relation	HUB	SPOKE9	one	zero-or-more	identifying	links
+type	er

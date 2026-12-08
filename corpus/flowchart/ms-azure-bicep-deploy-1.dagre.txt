@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 357c56d33b90e730
+layout	1
+graph	LR	50	20	50	8	8
+node	aksSubnet		296.53125	87
+node	bastionSubnet		296.53125	87
+node	bastionSubnetNsg		293.421875	87
+node	virtualNetwork		243.609375	87
+node	vmSubnet		296.53125	87
+node	vmSubnetNsg		293.421875	87
+edge	aksSubnet	virtualNetwork	L_aksSubnet_virtualNetwork_0	1	1	0	0	10	c
+edge	bastionSubnet	virtualNetwork	L_bastionSubnet_virtualNetwork_0	1	1	0	0	10	c
+edge	virtualNetwork	bastionSubnetNsg	L_virtualNetwork_bastionSubnetNsg_0	1	1	0	0	10	c
+edge	virtualNetwork	vmSubnetNsg	L_virtualNetwork_vmSubnetNsg_0	1	1	0	0	10	c
+edge	vmSubnet	virtualNetwork	L_vmSubnet_virtualNetwork_0	1	1	0	0	10	c
+size	949.5625	377
+place	aksSubnet	156.265625	51.5	296.53125	87
+place	bastionSubnet	156.265625	188.5	296.53125	87
+place	bastionSubnetNsg	794.8515625	120	293.421875	87
+place	virtualNetwork	476.3359375	188.5	243.609375	87
+place	vmSubnet	156.265625	325.5	296.53125	87
+place	vmSubnetNsg	794.8515625	257	293.421875	87
+route	aksSubnet	virtualNetwork	L_aksSubnet_virtualNetwork_0			304.53125,51.5 329.53125,51.5 429.7227703010949,145
+route	bastionSubnet	virtualNetwork	L_bastionSubnet_virtualNetwork_0			304.53125,188.5 329.53125,188.5 354.53125,188.5
+route	virtualNetwork	bastionSubnetNsg	L_virtualNetwork_bastionSubnetNsg_0			569.5622718978102,145 623.140625,120 648.140625,120
+route	virtualNetwork	vmSubnetNsg	L_virtualNetwork_vmSubnetNsg_0			569.5622718978102,232 623.140625,257 648.140625,257
+route	vmSubnet	virtualNetwork	L_vmSubnet_virtualNetwork_0			304.53125,325.5 329.53125,325.5 429.7227703010949,232

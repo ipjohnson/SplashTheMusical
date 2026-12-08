@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cf32e3e0b7ce97d0
+box	actor	Framework	202	0	150	73
+box	actor	PostValidation	863	0	150	73
+box	actor	PreValidation	463	0	150	73
+box	actor	Reporting	1063	0	150	73
+box	actor	TestExecution	663	0	150	73
+box	actor	User	0	0	150	73
+box	actor-bottom	Framework	202	677	150	73
+box	actor-bottom	PostValidation	863	677	150	73
+box	actor-bottom	PreValidation	463	677	150	73
+box	actor-bottom	Reporting	1063	677	150	73
+box	actor-bottom	TestExecution	663	677	150	73
+box	actor-bottom	User	0	677	150	73
+box	block	alt Pre-Validation Successful	64	215	1085	442
+box	message	Framework --> PostValidation	278	382	653	0
+box	message	Framework --> PreValidation	278	161	253	0
+box	message	Framework --> Reporting	278	470	853	0
+box	message	Framework --> Reporting #2	278	603	853	0
+box	message	Framework --> TestExecution	278	294	453	0
+box	message	PostValidation --> Framework	284	426	653	0
+box	message	PreValidation --> Framework	284	205	253	0
+box	message	Reporting --> User	82	514	1055	0
+box	message	Reporting --> User #2	82	647	1055	0
+box	message	TestExecution --> Framework	284	338	453	0
+box	message	User --> Framework	76	117	194	0
+box	message-text	Framework --> PostValidation	534.909	358.14	140.182	18.422
+box	message-text	Framework --> PreValidation	309.579	137.14	190.843	18.422
+box	message-text	Framework --> Reporting	641.425	446.14	127.15	18.422
+box	message-text	Framework --> Reporting #2	618.764	579.14	172.473	18.422
+box	message-text	Framework --> TestExecution	438.468	270.14	133.064	18.422
+box	message-text	PostValidation --> Framework	547.582	402.14	126.836	18.422
+box	message-text	PreValidation --> Framework	347.582	181.14	126.836	18.422
+box	message-text	Reporting --> User	565.109	490.14	89.782	18.422
+box	message-text	Reporting --> User #2	559.326	623.14	101.348	18.422
+box	message-text	TestExecution --> Framework	467.444	314.14	87.113	18.422
+box	message-text	User --> Framework	106.9	93.14	132.2	18.422
+canvas	-50	-10	1313	801
+font	Liberation Sans	738

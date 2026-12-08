@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e98c4e6a6b7dfb5a
+accept	yes
+drawn	yes
+label	Codebase
+label	backends
+label	components
+label	formats
+label	shared
+label	state
+label	viewer
+node	Codebase
+node	Codebase / shared
+node	Codebase / shared / backends	40
+node	Codebase / shared / formats	25
+node	Codebase / viewer
+node	Codebase / viewer / components	30
+node	Codebase / viewer / state	20
+type	treemap

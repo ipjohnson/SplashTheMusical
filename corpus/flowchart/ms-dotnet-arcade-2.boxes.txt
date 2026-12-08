@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e5749d1c0ceababf
+box	edge	ArcadePublishing --> IsolatedFeeds	369.167	133.167	262.833	17.333
+box	edge	ArcadePublishing --> PermanantFeeds	369.167	65.5	262.833	17.333
+box	edge	DogFoodingAndDepFlow --> RepoUse	1020	108	36	75.083
+box	edge	DotnetPublic --> RepoUse	1000	191.417	56	75.083
+box	edge	IsolatedFeeds --> DogFoodingAndDepFlow	788	136.667	64.667	13.833
+box	edge	NuGet --> DotnetPublic	596	266.5	248	0
+box	edge	Packages --> ArcadePublishing	164	108	55.333	73.333
+box	edge	Packages --> NuGet	164	189.667	276	76.833
+box	edge	PermanantFeeds --> DogFoodingAndDepFlow	788	65.5	64.667	13.833
+box	edge-label	ArcadePublishing --> IsolatedFeeds	500.148	139.5	39.703	21
+box	edge-label	ArcadePublishing --> PermanantFeeds	484.977	54.5	70.047	21
+box	edge-label	NuGet --> DotnetPublic	684.383	255.5	55.234	21
+box	edge-label	Packages --> NuGet	204	245	200	42
+box	node	ArcadePublishing	223.833	22.5	171	171
+box	node	DogFoodingAndDepFlow	828.5	12	192	192
+box	node	DotnetPublic	848	244	152	45
+box	node	IsolatedFeeds	636	128	152	45
+box	node	NuGet	444	244	152	45
+box	node	Packages	12	163	152	45
+box	node	PermanantFeeds	636	43	152	45
+box	node	RepoUse	1060	164.75	152	45
+canvas	4	4	1216	293
+font	Liberation Sans	398

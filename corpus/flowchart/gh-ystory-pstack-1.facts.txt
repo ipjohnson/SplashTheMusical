@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0d62d7ad9d629502
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n0	n1	none	arrow	solid
+edge	n0	n2	none	arrow	solid
+group	lg	Legend	lg0,lg1
+node	lg0	Theorem	rect
+node	lg1	Arrows mean uses	rect
+node	n0	Every natural number has an even double. main	rounded
+node	n1	Helper for successor doubling. double_succ	rect
+node	n2	Doubling a natural number preserves zero. double_zero	rect
+preamble-title	main - lemmas
+type	flowchart-v2

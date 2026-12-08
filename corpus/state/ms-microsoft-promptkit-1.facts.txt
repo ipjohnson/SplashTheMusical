@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a195aa9cfe59fff0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	State1	State2	none	arrow	solid	event [guard] / action
+edge	[*]start@root	State1	none	arrow	solid
+node	State1	State1	rounded
+node	State2	State2	rounded
+node	[*]start@root		sm-circ
+type	stateDiagram

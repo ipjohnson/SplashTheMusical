@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22b3a6111865328a
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-用户-0		100	81
+node	entity-书签-1		100	81
+node	entity-标签-2		100	81
+node	entity-抓取快照-3		97.125	81
+node	entity-同步记录-4		97.125	81
+edge	entity-用户-0	entity-书签-1	id_entity-用户-0_entity-书签-1_0	1	1	28.5625	21	10	c
+edge	entity-书签-1	entity-标签-2	id_entity-书签-1_entity-标签-2_1	1	1	28.5625	21	10	c
+edge	entity-书签-1	entity-抓取快照-3	id_entity-书签-1_entity-抓取快照-3_2	1	1	28.5625	21	10	c
+edge	entity-书签-1	entity-同步记录-4	id_entity-书签-1_entity-同步记录-4_3	1	1	28.5625	21	10	c
+size	590.25	461
+place	entity-用户-0	296.5625	48.5	100	81
+place	entity-书签-1	296.5625	230.5	100	81
+place	entity-标签-2	58	412.5	100	81
+place	entity-抓取快照-3	296.5625	412.5	97.125	81
+place	entity-同步记录-4	533.6875	412.5	97.125	81
+route	entity-用户-0	entity-书签-1	id_entity-用户-0_entity-书签-1_0	296.5625	139.5	296.5625,89 296.5625,139.5 296.5625,190
+route	entity-书签-1	entity-标签-2	id_entity-书签-1_entity-标签-2_1	58	321.5	246.5625,249.57257008121562 58,321.5 58,372
+route	entity-书签-1	entity-抓取快照-3	id_entity-书签-1_entity-抓取快照-3_2	296.5625	321.5	296.5625,271 296.5625,321.5 296.5625,372
+route	entity-书签-1	entity-同步记录-4	id_entity-书签-1_entity-同步记录-4_3	533.6875	321.5	346.5625,249.6881918819188 533.6875,321.5 533.6875,372

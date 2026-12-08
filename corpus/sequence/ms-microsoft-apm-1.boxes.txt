@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 774a11dd7ee3f136
+box	actor	A	405.5	0	150	73
+box	actor	Ext	692.5	0	190	73
+box	actor	P	200	0	150	73
+box	actor	R	949.5	0	150	73
+box	actor	W	0	0	150	73
+box	actor-bottom	A	405.5	541	150	73
+box	actor-bottom	Ext	692.5	541	190	73
+box	actor-bottom	P	200	541	150	73
+box	actor-bottom	R	949.5	541	150	73
+box	actor-bottom	W	0	541	150	73
+box	message	A --> A	481.5	358.381	45	23.238
+box	message	A --> Ext	481.5	272	299	0
+box	message	A --> R	481.5	474	536	0
+box	message	Ext --> A	487.5	316	299	0
+box	message	P --> A	276	228	197.5	0
+box	message	W --> P	76	117	192	0
+box	message-text	A --> A	364.192	336.178	235.616	18.402
+box	message-text	A --> Ext	512.316	248.179	237.367	18.402
+box	message-text	A --> R	698.441	450.179	103.118	18.402
+box	message-text	Ext --> A	617.435	292.179	39.13	18.402
+box	message-text	P --> A	317.233	204.178	115.534	18.402
+box	message-text	W --> P	149.325	93.178	45.351	18.402
+box	note	NEW: matrix fan-out per credential group	232.811	147	290.377	37
+box	note	validate count vs manifest, restore via bundles-file	837.5	484	374	37
+canvas	-50	-10	1311.5	665
+font	Liberation Sans	670

@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ae9d7831164e793
+box	block	receive	0	-20	89.813	40
+box	block	save	195.625	-20	89.813	40
+box	block	validate	97.813	-20	89.813	40
+box	edge	receive --> validate	89.813	0	4	0
+box	edge	validate --> save	187.625	0	4	0
+canvas	-5	-25	295.438	50
+font	Liberation Sans	38

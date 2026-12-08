@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f36c11852b8d832a
+box	block	CHART	338.305	-116	282.281	112
+box	block	EXP	16	-236	282.281	136
+box	block	H	8	76	636.609	296
+box	block	HOTKEY	0	68	652.609	312
+box	block	IDEAS	338.305	-236	282.281	112
+box	block	LEFT	8	-244	314.305	296
+box	block	MAIN	0	-252	652.609	312
+box	block	REC	16	-92	282.281	136
+box	block	RIGHT	330.305	-244	314.305	296
+box	block	S	8	-628	636.609	296
+box	block	STATS	0	-636	652.609	312
+box	block	T1	8	-308	120.922	40
+box	block	T2	136.922	-308	120.922	40
+box	block	T3	265.844	-308	120.922	40
+box	block	T4	394.766	-308	120.922	40
+box	block	T5	523.688	-308	120.922	40
+box	block	TABS	0	-316	652.609	56
+canvas	-5	-641	662.609	1026
+font	Apple Color Emoji	2
+font	Liberation Sans	894
+font	Lucida Grande	10
+font	Zapf Dingbats	2

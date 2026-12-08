@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2bf12895f873e729
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+group	lg	Legend	lg0
+node	b0	n ≥ 0 ∧ n ≥ 0 ──────── uses even_ge, odd_ge Proven	rounded
+node	lg0	Theorem	rect
+preamble-title	main - proof
+type	flowchart-v2

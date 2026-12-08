@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fac4431ec3708c39
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Agent	Agent
+entity	Capability	Capability
+entity	LlmModel	LlmModel
+entity	LlmProvider	LlmProvider
+entity	McpServer	McpServer
+entity	Session	Session
+entity	Tool	Tool
+label	Agent
+label	Capability
+label	LlmModel
+label	LlmProvider
+label	McpServer
+label	Session
+label	Tool
+label	contains
+label	default model
+label	exposes
+label	override model
+label	virtual capability
+relation	Agent	LlmModel	zero-or-more	one	identifying	default model
+relation	LlmProvider	LlmModel	one	zero-or-more	identifying	contains
+relation	McpServer	Capability	one	one	identifying	virtual capability
+relation	McpServer	Tool	one	zero-or-more	identifying	exposes
+relation	Session	LlmModel	zero-or-more	zero-or-one	identifying	override model
+type	er

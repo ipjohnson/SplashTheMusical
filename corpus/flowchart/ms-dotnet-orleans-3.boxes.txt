@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a20bd04420ef2ba1
+box	edge	Agent --> Manager	175.5	75.112	224.625	38.333
+box	edge	Health --> Manager	175.5	121.778	224.625	38.333
+box	edge	Manager --> Service	601.891	121.778	36	58.871
+box	edge	Manager --> Table	605.891	54.574	272.062	58.871
+box	edge	Service --> Consumers	841.953	180.649	36	0
+box	edge-label	Agent --> Manager	215.5	64.112	148.625	21
+box	edge-label	Health --> Manager	253.617	149.112	72.391	21
+box	edge-label	Manager --> Table	658.266	43.574	167.313	21
+box	node	Agent	23.5	52.612	152	45
+box	node	Consumers	881.953	137.149	152	87
+box	node	Health	12	137.612	163.5	45
+box	node	Manager	404.125	95.112	197.766	45
+box	node	Service	641.891	158.149	200.063	45
+box	node	Table	881.953	12	144	85.149
+canvas	4	4	1037.953	228.149
+font	Liberation Sans	376

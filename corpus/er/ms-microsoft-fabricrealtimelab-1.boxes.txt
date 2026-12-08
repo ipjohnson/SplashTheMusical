@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f89b077848533315
+box	entity	Date Dimension	12	351.5	196.797	397.5
+box	entity	Stock Price Fact	145.316	12	151.922	238.5
+box	entity	Symbol Dimension	248.797	351.5	166.719	198.75
+box	relation	Stock Price Fact --> Date Dimension	110.398	250.5	88.892	101
+box	relation	Stock Price Fact --> Symbol Dimension	243.264	250.5	88.892	101
+box	relation-label	Stock Price Fact --> Date Dimension	83.398	290.5	53.703	21
+box	relation-label	Stock Price Fact --> Symbol Dimension	295.156	290.5	73.156	21
+canvas	4	4	419.516	753
+font	Liberation Sans	578

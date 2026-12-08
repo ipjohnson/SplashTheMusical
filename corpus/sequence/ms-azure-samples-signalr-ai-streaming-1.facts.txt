@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed77d1ff4873043b
+accept	yes
+actor	Client	Client	participant
+actor	OpenAI	OpenAI	participant
+actor	Server	Server	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	Server	solid	filled	@gpt instructions?
+message	OpenAI	Server	solid	filled	Partial Completion data token
+message	OpenAI	Server	solid	filled	Partial Completion data token
+message	OpenAI	Server	solid	filled	Partial Completion data token
+message	Server	Client	solid	filled	Batch Partial Data
+message	Server	Client	solid	filled	Batch Partial Data
+message	Server	OpenAI	solid	filled	instruction
+type	sequence

@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6484ec711adf47f5
+box	actor	MermaidCLI	400	0	150	73
+box	actor	文件系统	600	0	150	73
+box	actor	用户	0	0	150	73
+box	actor	脚本	200	0	150	73
+box	actor-bottom	MermaidCLI	400	767	150	73
+box	actor-bottom	文件系统	600	767	150	73
+box	actor-bottom	用户	0	767	150	73
+box	actor-bottom	脚本	200	767	150	73
+box	block	alt 依赖检查通过	64	201	622	546
+box	message	MermaidCLI --> MermaidCLI	476	410.381	45	23.238
+box	message	MermaidCLI --> MermaidCLI #2	476	484.381	45	23.238
+box	message	MermaidCLI --> 文件系统	476	560	192	0
+box	message	MermaidCLI --> 脚本	282	604	192	0
+box	message	文件系统 --> 脚本	282	324	392	0
+box	message	用户 --> 脚本	76	117	192	0
+box	message	脚本 --> MermaidCLI	276	368	192	0
+box	message	脚本 --> 文件系统	276	280	392	0
+box	message	脚本 --> 用户	82	648	192	0
+box	message	脚本 --> 用户 #2	82	737	192	0
+box	message	脚本 --> 脚本	276	159.381	45	23.238
+box	message-text	MermaidCLI --> MermaidCLI	412.27	389.124	127.46	17.347
+box	message-text	MermaidCLI --> MermaidCLI #2	443.373	463.124	65.255	17.347
+box	message-text	MermaidCLI --> 文件系统	522.043	537.124	99.915	17.347
+box	message-text	MermaidCLI --> 脚本	345.373	581.124	65.255	17.347
+box	message-text	文件系统 --> 脚本	429.059	301.124	97.882	17.347
+box	message-text	用户 --> 脚本	123.059	94.124	97.882	17.347
+box	message-text	脚本 --> MermaidCLI	323.059	345.124	97.882	17.347
+box	message-text	脚本 --> 文件系统	408.27	257.124	127.46	17.347
+box	message-text	脚本 --> 用户	129.059	625.124	97.882	17.347
+box	message-text	脚本 --> 用户 #2	129.059	714.124	97.882	17.347
+box	message-text	脚本 --> 脚本	243.373	138.124	65.255	17.347
+canvas	-50	-10	850	891
+font	Liberation Sans	88
+font	蘋方-簡	164

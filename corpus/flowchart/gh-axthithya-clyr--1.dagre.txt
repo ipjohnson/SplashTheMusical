@@ -1,0 +1,52 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 227a285aa1db4f7f
+layout	1
+graph	TB	50	20	50	8	8
+node	User		152	45
+node	App		152	66
+node	CLI		152	66
+node	Core		152	66
+node	Rules		152	45
+node	Persistence		152	66
+node	Win		152	45
+node	DB		144	85.14869689941406
+node	Packs		144	106.14868927001953
+node	OS		152	87
+node	Helper		152	66
+edge	User	App	L_User_App_0	1	1	0	0	10	c
+edge	User	CLI	L_User_CLI_0	1	1	0	0	10	c
+edge	App	Core	L_App_Core_0	1	1	0	0	10	c
+edge	CLI	Core	L_CLI_Core_0	1	1	0	0	10	c
+edge	Core	Rules	L_Core_Rules_0	1	1	0	0	10	c
+edge	Core	Persistence	L_Core_Persistence_0	1	1	0	0	10	c
+edge	Core	Win	L_Core_Win_0	1	1	0	0	10	c
+edge	Persistence	DB	L_Persistence_DB_0	1	1	0	0	10	c
+edge	Rules	Packs	L_Rules_Packs_0	1	1	0	0	10	c
+edge	Win	OS	L_Win_OS_0	1	1	0	0	10	c
+edge	Core	Helper	L_Core_Helper_0	1	1	197.296875	21	10	c
+edge	Helper	OS	L_Helper_OS_0	1	1	135.40625	21	10	c
+size	796.6484375	607.1486892700195
+place	User	387	30.5	152	45
+place	App	286	136	152	66
+place	CLI	488	136	152	66
+place	Core	387	252	152	66
+place	Rules	84	389	152	45
+place	Persistence	286	389	152	66
+place	Win	488	389	152	45
+place	DB	286	546.0743446350098	144	85.14869689941406
+place	Packs	84	546.0743446350098	144	106.14868927001953
+place	OS	589	546.0743446350098	152	87
+place	Helper	690	389	152	66
+route	User	App	L_User_App_0			339.1578947368421,53 286,78 286,103
+route	User	CLI	L_User_CLI_0			434.8421052631579,53 488,78 488,103
+route	App	Core	L_App_Core_0			286,169 286,194 329.5344827586207,219
+route	CLI	Core	L_CLI_Core_0			488,169 488,194 444.4655172413793,219
+route	Core	Rules	L_Core_Rules_0			311,269.18151815181517 84,320.5 84,366.5
+route	Core	Persistence	L_Core_Persistence_0			338.3430656934307,285 286,320.5 286,356
+route	Core	Win	L_Core_Win_0			435.6569343065693,285 488,320.5 488,366.5
+route	Persistence	DB	L_Persistence_DB_0			286,422 286,457.5 286,503.49999618530273
+route	Rules	Packs	L_Rules_Packs_0			84,411.5 84,457.5 84,493
+route	Win	OS	L_Win_OS_0			488,411.5 488,457.5 539.39760081653,502.57434463500977
+route	Core	Helper	L_Core_Helper_0	690	320.5	463,269.18151815181517 690,320.5 690,356
+route	Helper	OS	L_Helper_OS_0	690	457.5	690,422 690,457.5 638.60239918347,502.57434463500977

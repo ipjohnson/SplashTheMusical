@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source da5a20e8aba3647c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AC	N	none	arrow	solid
+edge	CB	N	none	arrow	solid
+edge	EV	GAP	none	arrow	solid
+edge	EV	LED	none	arrow	solid
+edge	GAP	DASH	none	arrow	solid
+edge	GAP	RPT	none	arrow	solid
+edge	N	RANK	none	arrow	solid
+edge	PL	N	none	arrow	solid
+edge	RANK	EV	none	arrow	solid
+edge	TE	N	none	arrow	solid
+edge	UI	N	none	arrow	solid
+node	AC	assistant claim	rect
+node	CB	codebase truth	rect
+node	DASH	dashboard.html	rect
+node	EV	evidence.json schema_version=0.2	rect
+node	GAP	gap-analyzer	rect
+node	LED	intent-ledger	rect
+node	N	normalize	rect
+node	PL	plan item	rect
+node	RANK	evidence ranking 1..12	rect
+node	RPT	gap-analysis.md	rect
+node	TE	tool evidence	rect
+node	UI	user instruction	rect
+type	flowchart-v2

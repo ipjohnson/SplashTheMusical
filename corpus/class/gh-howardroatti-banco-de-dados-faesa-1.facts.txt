@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ab2bf54200f2efc
+accept	yes
+attribute	funcionario	-codigo_funcionario : int
+attribute	funcionario	-codigo_gestor : int
+class	funcionario	funcionario
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	funcionario	funcionario	none	none	solid	gerencia	0..1	1
+type	classDiagram

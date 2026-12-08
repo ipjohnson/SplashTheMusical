@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2af10f320ff9b593
+box	edge	SFTP --> raw	164	34.5	167.844	0
+box	edge	raw --> decrypted	487.844	34.5	177.937	0
+box	edge-label	SFTP --> raw	204	23.5	91.844	21
+box	edge-label	raw --> decrypted	527.844	23.5	101.937	21
+box	node	SFTP	12	12	152	45
+box	node	decrypted	669.781	12	152	45
+box	node	raw	335.844	12	152	45
+canvas	4	4	825.781	61
+font	Liberation Sans	126

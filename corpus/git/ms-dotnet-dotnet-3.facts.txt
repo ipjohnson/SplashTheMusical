@@ -1,0 +1,51 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a202310b4abb7e00
+accept	yes
+branch	main
+branch	release/8.0.1xx
+branch	release/8.0.2xx
+branch	release/8.0.3xx
+commit	0	main	normal
+commit	1	main	normal
+commit	10	release/8.0.2xx	highlight	Release #2 – SDK 8.0.205
+commit	11	main	normal
+commit	12	release/8.0.1xx	highlight	Release #2 – SDK 8.0.109
+commit	13	release/8.0.1xx	normal
+commit	14	release/8.0.1xx	normal
+commit	15	main	normal
+commit	16	release/8.0.1xx	normal
+commit	17	release/8.0.1xx	normal
+commit	18	release/8.0.2xx	normal
+commit	19	release/8.0.1xx	normal
+commit	2	release/8.0.1xx	normal
+commit	20	main	normal
+commit	21	main	normal
+commit	22	main	normal
+commit	23	release/8.0.3xx	normal
+commit	24	release/8.0.3xx	normal
+commit	25	release/8.0.2xx	highlight	Release #3 – SDK 8.0.207
+commit	26	release/8.0.1xx	highlight	Release #3 – SDK 8.0.111
+commit	27	release/8.0.3xx	highlight	Release #3 – SDK 8.0.302
+commit	28	main	normal
+commit	3	release/8.0.1xx	highlight	Release #1 – SDK 8.0.100
+commit	4	release/8.0.1xx	normal
+commit	5	main	normal
+commit	6	main	normal
+commit	7	main	normal
+commit	8	release/8.0.2xx	normal
+commit	9	release/8.0.2xx	normal
+config	gitGraph.showCommitLabel	false
+drawn	yes
+label	Release #1 – SDK 8.0.100
+label	Release #2 – SDK 8.0.109
+label	Release #2 – SDK 8.0.205
+label	Release #3 – SDK 8.0.111
+label	Release #3 – SDK 8.0.207
+label	Release #3 – SDK 8.0.302
+label	main
+label	release/8.0.1xx
+label	release/8.0.2xx
+label	release/8.0.3xx
+preamble-config	gitGraph.showCommitLabel	false
+type	gitGraph

@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 881e2e86ebd05a45
+layout	1
+graph	TB	50	20	50	8	8
+node	IAppHostProject		258.21875	282
+node	GuestAppHostProject		359.78125	156
+node	GuestRuntime		253.5625	177
+node	DotNetAppHostProject		175.671875	81
+edge	IAppHostProject	DotNetAppHostProject	id_IAppHostProject_DotNetAppHostProject_1	1	1	0	0	10	c
+edge	IAppHostProject	GuestAppHostProject	id_IAppHostProject_GuestAppHostProject_2	1	1	0	0	10	c
+edge	GuestAppHostProject	GuestRuntime	id_GuestAppHostProject_GuestRuntime_3	1	1	0	0	10	c
+size	601.453125	731
+place	IAppHostProject	346.75390625	149	258.21875	282
+place	GuestAppHostProject	187.890625	418	359.78125	156
+place	GuestRuntime	187.890625	634.5	253.5625	177
+place	DotNetAppHostProject	505.6171875	418	175.671875	81
+route	IAppHostProject	DotNetAppHostProject	id_IAppHostProject_DotNetAppHostProject_1			475.86328125,283.90943962231677 505.6171875,315 505.6171875,377.5
+route	IAppHostProject	GuestAppHostProject	id_IAppHostProject_GuestAppHostProject_2			217.64453125,283.90943962231677 187.890625,315 187.890625,340
+route	GuestAppHostProject	GuestRuntime	id_GuestAppHostProject_GuestRuntime_3			187.890625,496 187.890625,521 187.890625,546

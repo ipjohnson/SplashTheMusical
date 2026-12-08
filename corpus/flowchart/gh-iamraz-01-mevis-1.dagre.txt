@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 275328810281a58d
+layout	1
+graph	TB	50	20	50	8	8
+node	ctx		152	66
+node	stage1		152	45
+node	stage2		152	66
+node	stage3		152	66
+node	stage4		152	66
+node	stage5		152	45
+node	stage6		152	66
+node	stage7		152	66
+node	output		152	66
+edge	ctx	stage1	L_ctx_stage1_0	1	1	0	0	10	c
+edge	stage1	stage2	L_stage1_stage2_0	1	1	0	0	10	c
+edge	stage2	stage3	L_stage2_stage3_0	1	1	0	0	10	c
+edge	stage3	stage4	L_stage3_stage4_0	1	1	0	0	10	c
+edge	stage4	stage5	L_stage4_stage5_0	1	1	0	0	10	c
+edge	stage5	stage6	L_stage5_stage6_0	1	1	0	0	10	c
+edge	stage6	stage7	L_stage6_stage7_0	1	1	0	0	10	c
+edge	stage7	output	L_stage7_output_0	1	1	0	0	10	c
+size	168	968
+place	ctx	84	41	152	66
+place	stage1	84	146.5	152	45
+place	stage2	84	252	152	66
+place	stage3	84	368	152	66
+place	stage4	84	484	152	66
+place	stage5	84	589.5	152	45
+place	stage6	84	695	152	66
+place	stage7	84	811	152	66
+place	output	84	927	152	66
+route	ctx	stage1	L_ctx_stage1_0			84,74 84,99 84,124
+route	stage1	stage2	L_stage1_stage2_0			84,169 84,194 84,219
+route	stage2	stage3	L_stage2_stage3_0			84,285 84,310 84,335
+route	stage3	stage4	L_stage3_stage4_0			84,401 84,426 84,451
+route	stage4	stage5	L_stage4_stage5_0			84,517 84,542 84,567
+route	stage5	stage6	L_stage5_stage6_0			84,612 84,637 84,662
+route	stage6	stage7	L_stage6_stage7_0			84,728 84,753 84,778
+route	stage7	output	L_stage7_output_0			84,844 84,869 84,894

@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d36d4943fec8641b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	Receive verifier nonce from bmcweb	rect
+node	B	Discover in-scope SPDM endpoints	rect
+node	C	Collect nonce-bound evidence from each device	rect
+node	D	Encode one deterministic detached Claims-Set per successful device	rect
+node	E	Compute SHA-384 over each encoded Claims-Set	rect
+node	F	Build CompositeEatRequest with nonce and environment/digest records	rect
+node	G	Map to Composite EAT generation-request schema version 1	rect
+node	H	Send request to BMC RoT through platform channel	rect
+node	I	Receive signed Composite EAT main token	rect
+node	J	Assemble tag-602 bundle with main token and detached Claims-Sets	rect
+node	K	Publish bundle through D-Bus for bmcweb	rect
+type	flowchart-v2

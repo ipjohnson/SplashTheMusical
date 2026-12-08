@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c3b68a6898196d6b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	api	cache	none	arrow	solid
+edge	api	db	none	arrow	solid
+edge	api	queue	none	arrow	solid
+edge	edge	api	none	arrow	solid
+edge	queue	worker	none	arrow	solid
+edge	user	edge	none	arrow	solid
+edge	worker	db	none	arrow	solid
+edge	worker	search	none	arrow	solid
+node	api	API Service	rect
+node	cache	Cache	cyl
+node	db	Primary Database	cyl
+node	edge	Edge Gateway	rect
+node	queue	Event Queue	cyl
+node	search	Search Index	cyl
+node	user	User	stadium
+node	worker	Async Worker	rect
+type	flowchart-v2

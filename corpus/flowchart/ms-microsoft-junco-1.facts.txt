@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5786e18d3dc958cc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	E	S	none	arrow	solid
+edge	I	E	none	arrow	solid	remaining plan and capabilities
+edge	I	Q	none	arrow	solid	untrusted parsing request
+edge	P	I	none	arrow	solid
+edge	Q	E	none	arrow	solid	structured reply
+edge	T	P	none	arrow	solid
+node	E	Executor: policy check and fixture send	rect
+node	I	Interpreter: read fixture email	rect
+node	P	PLLM: user query to JSON plan	rect
+node	Q	QLLM: structured extraction	rect
+node	S	Root sink: outcome JSON	rect
+node	T	Query: one user request	rect
+type	flowchart-v2

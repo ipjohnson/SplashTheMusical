@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d47a2eb970f1942c
+box	element	ci_cd	466	662.571	216	99.189
+box	element	claude_api	150	463.381	216	99.189
+box	element	developer	150	166	216	197.381
+box	element	mcp_servers	150	662.571	216	99.189
+box	element	repository	466	463.381	216	98.807
+box	element	verifflowcc	466	166	216	111.817
+box	rel-label	ci_cd --> repository	574.001	607.073	45.998	12.735
+box	rel-label	claude_api --> verifflowcc	412.741	365.293	114.663	13.101
+box	rel-label	developer --> verifflowcc	402.657	239.778	27.327	12.735
+box	rel-label	verifflowcc --> ci_cd	573.9	464.888	78.199	13.101
+box	rel-label	verifflowcc --> claude_api	412.746	365.293	80.653	13.101
+box	rel-label	verifflowcc --> mcp_servers	413.969	464.888	69.991	12.735
+box	rel-label	verifflowcc --> repository	573.951	365.293	101.099	12.735
+box	title	System Context diagram for VeriFlowCC	166	5.143	287.079	18.176
+canvas	0	-70	832	931.76
+font	Liberation Sans	1406

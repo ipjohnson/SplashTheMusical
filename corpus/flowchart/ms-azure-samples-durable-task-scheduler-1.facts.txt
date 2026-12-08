@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 979cdee8b546a660
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	DTS	Orch	none	arrow	solid	result
+edge	DTS	Worker	none	arrow	solid	start sandbox & dispatch activity
+edge	Orch	DTS	none	arrow	solid	call RunPython
+edge	Orch	InProc	none	arrow	solid	in-process call
+edge	Worker	DTS	none	arrow	solid	result
+group	Sandbox	Managed sandbox (started by DTS)	Worker
+group	YourApp	Your orchestrator app	InProc,Orch
+node	DTS	Durable Task Scheduler (durable backend)	rect
+node	InProc	FormatText activity (runs in-process)	rect
+node	Orch	Orchestrator	rect
+node	Worker	RunPython activity (your worker image)	rect
+type	flowchart-v2

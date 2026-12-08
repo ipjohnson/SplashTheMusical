@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e8d2573865fe580
+accept	yes
+actor	Backend	Backend	participant
+actor	CF	CloudFront	participant
+actor	Mesh	Mesh	participant
+actor	Redis	Redis	participant
+actor	User	User	actor
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Backend	Mesh	solid	filled	Send requested data
+message	CF	Mesh	solid	filled	Request data
+message	CF	User	solid	filled	Return data
+message	Mesh	Backend	solid	filled	Request data
+message	Mesh	CF	solid	filled	Cache data in CloudFront
+message	Mesh	Redis	solid	filled	Cache data in Redis
+message	User	CF	solid	filled	Request data
+type	sequence

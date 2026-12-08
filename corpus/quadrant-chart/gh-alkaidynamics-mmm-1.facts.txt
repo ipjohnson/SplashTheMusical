@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0fb469374593f86f
+accept	yes
+axis	x-left	Low Feature Richness
+axis	x-right	High Feature Richness
+axis	y-bottom	Low Usability
+axis	y-top	High Usability
+drawn	yes
+label	"Feature Richness vs. Usability"
+label	Coggle
+label	ConceptMap AI
+label	Feature-rich but complex
+label	High Feature Richness
+label	High Usability
+label	Ideal
+label	Low Feature Richness
+label	Low Usability
+label	MindMeister
+label	Miro
+label	Needs Improvement
+label	Our Target Product
+label	Simple but limited
+label	XMind
+point	Coggle	0.5	0.7
+point	ConceptMap AI	0.6	0.5
+point	MindMeister	0.7	0.6
+point	Miro	0.8	0.4
+point	Our Target Product	0.9	0.8
+point	XMind	0.7	0.5
+quadrant	1	Ideal
+quadrant	2	Feature-rich but complex
+quadrant	3	Simple but limited
+quadrant	4	Needs Improvement
+title	"Feature Richness vs. Usability"
+type	quadrantChart

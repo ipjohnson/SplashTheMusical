@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b17f1d1301c0acce
+box	event	2000 / Perligata — Latin — Damian Conway	200	250	190	63.72
+box	event	2015 / Espro — Esperanto — Timwi (idea only)	400	250	190	63.72
+box	event	2017 / Tampio — Finnish — Iikka Hauhio	600	250	190	63.416
+box	event	2019 / Wenyan — Classical Chinese — Lingdong Huang	800	250	190	81.32
+box	event	2026 / Inflexión — Rioplatense Spanish — Ramon Rodriguez (RCI)	1000	250	190	98.913
+box	period	2000	200	50	190	66.12
+box	period	2015	400	50	190	66.12
+box	period	2017	600	50	190	66.12
+box	period	2019	800	50	190	66.12
+box	period	2026	1000	50	190	66.12
+box	title	Inflection-driven non-English natural-language esolangs	345	-10.141	905.487	37.306
+canvas	100	-61	1390	526.033
+font	Liberation Sans	532

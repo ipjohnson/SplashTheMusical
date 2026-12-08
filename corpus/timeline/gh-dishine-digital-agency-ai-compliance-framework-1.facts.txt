@@ -1,0 +1,434 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b7cde3470efa3607
+accept	yes
+config	theme	"base"
+drawn	yes
+event	1 Aug 2024	Act enters into force (12 Jul 2024)
+event	1 Aug 2024	Published in Official Journal of the EU
+event	10 Oct 2025	✅ Italy Legge 132/2025 enters into force (first national AI law in the EU)
+event	2 Aug 2025	✅ GPAI Code of Practice published (10 Jul 2025)
+event	2 Aug 2025	✅ GPAI model obligations apply (Art. 53–55)
+event	2 Aug 2025	✅ Governance & penalties chapters apply
+event	2 Aug 2026	(until OJ publication of the Omnibus)
+event	2 Aug 2026	Pre-Omnibus binding date for high-risk Annex III, Art. 50, Art. 57 sandboxes
+event	2 Aug 2027	Legacy GPAI models must comply
+event	2 Aug 2027	National AI regulatory sandboxes operational (Omnibus, postponed by 1 year)
+event	2 Aug 2028	High-risk AI in regulated products (Art. 6.1) (Omnibus)
+event	2 Aug 2028	Medical devices, machinery, vehicles, etc.
+event	2 Aug 2030	Legacy public sector AI systems must comply
+event	2 Dec 2026	AI-generated content watermarking requirements
+event	2 Dec 2026	Art. 50 transparency obligations apply (Omnibus, 3-month grace from OJ)
+event	2 Dec 2027	Full Title III requirements for new high-risk systems
+event	2 Dec 2027	Full penalty regime active
+event	2 Dec 2027	High-risk AI obligations apply (Annex III) (Omnibus)
+event	2 Feb 2025	Fines up to €35M / 7% turnover for prohibited practices
+event	2 Feb 2025	✅ AI literacy obligations (Art. 4)
+event	2 Feb 2025	✅ Prohibited AI practices apply (Art. 5)
+event	2 Feb 2026	✅ Commission guidelines on high-risk classification (Art. 6)
+event	20 Jan 2026	✅ EDPB-EDPS Joint Opinion 1/2026 on the Digital Omnibus on AI
+event	31 Dec 2030	Large-scale IT system AI components must comply
+event	6 Oct 2025	✅ AI Liability Directive (AILD) proposal formally withdrawn (OJ notice)
+event	7 May 2026	9th Article 5 prohibition added (non-consensual intimate content & CSAM)
+event	7 May 2026	Council and Parliament provisional agreement
+event	7 May 2026	✅ Digital Omnibus on AI
+event	9 Dec 2026	Revised Product Liability Directive transposition deadline
+label	(until OJ publication of the Omnibus)
+label	1 Aug 2024
+label	10 Oct 2025
+label	2 Aug 2025
+label	2 Aug 2026
+label	2 Aug 2027
+label	2 Aug 2028
+label	2 Aug 2030
+label	2 Dec 2026
+label	2 Dec 2027
+label	2 Feb 2025
+label	2 Feb 2026
+label	20 Jan 2026
+label	2024
+label	2025
+label	2026
+label	2027
+label	2028
+label	2030
+label	31 Dec 2030
+label	6 Oct 2025
+label	7 May 2026
+label	9 Dec 2026
+label	9th Article 5 prohibition added (non-consensual intimate content & CSAM)
+label	AI-generated content watermarking requirements
+label	Act enters into force (12 Jul 2024)
+label	Art. 50 transparency obligations apply (Omnibus, 3-month grace from OJ)
+label	Council and Parliament provisional agreement
+label	EU AI Act Enforcement Timeline (Regulation 2024/1689, updated with Digital Omnibus on AI provisional agreement of 7 May 2026)
+label	Fines up to €35M / 7% turnover for prohibited practices
+label	Full Title III requirements for new high-risk systems
+label	Full penalty regime active
+label	High-risk AI in regulated products (Art. 6.1) (Omnibus)
+label	High-risk AI obligations apply (Annex III) (Omnibus)
+label	Large-scale IT system AI components must comply
+label	Legacy GPAI models must comply
+label	Legacy public sector AI systems must comply
+label	Medical devices, machinery, vehicles, etc.
+label	National AI regulatory sandboxes operational (Omnibus, postponed by 1 year)
+label	Pre-Omnibus binding date for high-risk Annex III, Art. 50, Art. 57 sandboxes
+label	Published in Official Journal of the EU
+label	Revised Product Liability Directive transposition deadline
+label	✅ AI Liability Directive (AILD) proposal formally withdrawn (OJ notice)
+label	✅ AI literacy obligations (Art. 4)
+label	✅ Commission guidelines on high-risk classification (Art. 6)
+label	✅ Digital Omnibus on AI
+label	✅ EDPB-EDPS Joint Opinion 1/2026 on the Digital Omnibus on AI
+label	✅ GPAI Code of Practice published (10 Jul 2025)
+label	✅ GPAI model obligations apply (Art. 53–55)
+label	✅ Governance & penalties chapters apply
+label	✅ Italy Legge 132/2025 enters into force (first national AI law in the EU)
+label	✅ Prohibited AI practices apply (Art. 5)
+period	2024	1 Aug 2024
+period	2025	10 Oct 2025
+period	2025	2 Aug 2025
+period	2025	2 Feb 2025
+period	2025	6 Oct 2025
+period	2026	2 Aug 2026
+period	2026	2 Dec 2026
+period	2026	2 Feb 2026
+period	2026	20 Jan 2026
+period	2026	7 May 2026
+period	2026	9 Dec 2026
+period	2027	2 Aug 2027
+period	2027	2 Dec 2027
+period	2028	2 Aug 2028
+period	2030	2 Aug 2030
+period	2030	31 Dec 2030
+preamble-config	theme	"base"
+preamble-config	themeVariables.lineColor	"#4A90D9"
+preamble-config	themeVariables.primaryBorderColor	"#0D2137"
+preamble-config	themeVariables.primaryColor	"#1E3A5F"
+preamble-config	themeVariables.primaryTextColor	"#fff"
+preamble-config	themeVariables.secondaryColor	"#2E6DA4"
+preamble-config	themeVariables.tertiaryColor	"#E8F4FD"
+section	2024
+section	2025
+section	2026
+section	2027
+section	2028
+section	2030
+theme-variable	THEME_COLOR_LIMIT	12
+theme-variable	activationBkgColor	"#2E6DA4"
+theme-variable	activationBorderColor	"hsl(207.9661016949, 56.1904761905%, 31.1764705882%)"
+theme-variable	activeTaskBkgColor	"hsl(214.1538461538, 52%, 47.5098039216%)"
+theme-variable	activeTaskBorderColor	"#1E3A5F"
+theme-variable	actorBkg	"#1E3A5F"
+theme-variable	actorBorder	"#0D2137"
+theme-variable	actorLineColor	"#0D2137"
+theme-variable	actorTextColor	"#fff"
+theme-variable	altBackground	"#E8F4FD"
+theme-variable	altSectionBkgColor	"white"
+theme-variable	archEdgeArrowColor	"#777"
+theme-variable	archEdgeColor	"#777"
+theme-variable	archEdgeWidth	"3"
+theme-variable	archGroupBorderColor	"#000"
+theme-variable	archGroupBorderWidth	"2px"
+theme-variable	arrowheadColor	"#0b0b0b"
+theme-variable	attributeBackgroundColorEven	"#f2f2f2"
+theme-variable	attributeBackgroundColorOdd	"#ffffff"
+theme-variable	background	"#f4f4f4"
+theme-variable	border2	"hsl(205.7142857143, 44%, 85.0980392157%)"
+theme-variable	branchLabelColor	"#fff"
+theme-variable	cScale0	"hsl(214.1538461538, 52%, 0%)"
+theme-variable	cScale1	"hsl(207.9661016949, 56.1904761905%, 16.1764705882%)"
+theme-variable	cScale10	"hsl(154.1538461538, 52%, 0%)"
+theme-variable	cScale11	"hsl(184.1538461538, 52%, 0%)"
+theme-variable	cScale2	"hsl(205.7142857143, 84%, 70.0980392157%)"
+theme-variable	cScale3	"hsl(244.1538461538, 52%, 0%)"
+theme-variable	cScale4	"hsl(274.1538461538, 52%, 0%)"
+theme-variable	cScale5	"hsl(304.1538461538, 52%, 0%)"
+theme-variable	cScale6	"hsl(334.1538461538, 52%, 0%)"
+theme-variable	cScale7	"hsl(4.1538461538, 52%, 0%)"
+theme-variable	cScale8	"hsl(64.1538461538, 52%, 75%)"
+theme-variable	cScale9	"hsl(124.1538461538, 52%, 0%)"
+theme-variable	cScaleInv0	"#ffffff"
+theme-variable	cScaleInv1	"rgb(236.9285714286, 212.1785714287, 190.5714285716)"
+theme-variable	cScaleInv10	"#ffffff"
+theme-variable	cScaleInv11	"#ffffff"
+theme-variable	cScaleInv2	"rgb(140.2999999999, 67.1, 12.2)"
+theme-variable	cScaleInv3	"#ffffff"
+theme-variable	cScaleInv4	"#ffffff"
+theme-variable	cScaleInv5	"#ffffff"
+theme-variable	cScaleInv6	"#ffffff"
+theme-variable	cScaleInv7	"#ffffff"
+theme-variable	cScaleInv8	"rgb(35.1899999999, 30.6, 96.9)"
+theme-variable	cScaleInv9	"#ffffff"
+theme-variable	cScaleLabel0	"#fff"
+theme-variable	cScaleLabel1	"#fff"
+theme-variable	cScaleLabel10	"#fff"
+theme-variable	cScaleLabel11	"#fff"
+theme-variable	cScaleLabel2	"#fff"
+theme-variable	cScaleLabel3	"#fff"
+theme-variable	cScaleLabel4	"#fff"
+theme-variable	cScaleLabel5	"#fff"
+theme-variable	cScaleLabel6	"#fff"
+theme-variable	cScaleLabel7	"#fff"
+theme-variable	cScaleLabel8	"#fff"
+theme-variable	cScaleLabel9	"#fff"
+theme-variable	cScalePeer0	"hsl(214.1538461538, 52%, 0%)"
+theme-variable	cScalePeer1	"hsl(207.9661016949, 56.1904761905%, 6.1764705882%)"
+theme-variable	cScalePeer10	"hsl(154.1538461538, 52%, 0%)"
+theme-variable	cScalePeer11	"hsl(184.1538461538, 52%, 0%)"
+theme-variable	cScalePeer2	"hsl(205.7142857143, 84%, 60.0980392157%)"
+theme-variable	cScalePeer3	"hsl(244.1538461538, 52%, 0%)"
+theme-variable	cScalePeer4	"hsl(274.1538461538, 52%, 0%)"
+theme-variable	cScalePeer5	"hsl(304.1538461538, 52%, 0%)"
+theme-variable	cScalePeer6	"hsl(334.1538461538, 52%, 0%)"
+theme-variable	cScalePeer7	"hsl(4.1538461538, 52%, 0%)"
+theme-variable	cScalePeer8	"hsl(64.1538461538, 52%, 65%)"
+theme-variable	cScalePeer9	"hsl(124.1538461538, 52%, 0%)"
+theme-variable	classText	"#fff"
+theme-variable	clusterBkg	"#E8F4FD"
+theme-variable	clusterBorder	"hsl(205.7142857143, 44%, 85.0980392157%)"
+theme-variable	commitLabelBackground	"#2E6DA4"
+theme-variable	commitLabelColor	"#d1925b"
+theme-variable	commitLabelFontSize	"10px"
+theme-variable	compositeBackground	"#f4f4f4"
+theme-variable	compositeBorder	"#0D2137"
+theme-variable	compositeTitleBackground	"#1E3A5F"
+theme-variable	critBkgColor	"red"
+theme-variable	critBorderColor	"#ff8888"
+theme-variable	cynefin.arrowColor	"#4A90D9"
+theme-variable	cynefin.arrowWidth	2
+theme-variable	cynefin.boundaryColor	"#4A90D9"
+theme-variable	cynefin.boundaryWidth	2
+theme-variable	cynefin.chaoticBg	"#FBE9E7"
+theme-variable	cynefin.clearBg	"#FFF8E1"
+theme-variable	cynefin.cliffColor	"#8B0000"
+theme-variable	cynefin.cliffWidth	4
+theme-variable	cynefin.complexBg	"#E8F5E9"
+theme-variable	cynefin.complicatedBg	"#E3F2FD"
+theme-variable	cynefin.confusionBg	"#F3E5F5"
+theme-variable	cynefin.domainFontSize	16
+theme-variable	cynefin.itemFontSize	12
+theme-variable	cynefin.labelColor	"#fff"
+theme-variable	cynefin.textColor	"#fff"
+theme-variable	defaultLinkColor	"#4A90D9"
+theme-variable	doneTaskBkgColor	"lightgrey"
+theme-variable	doneTaskBorderColor	"grey"
+theme-variable	dropShadow	"drop-shadow( 1px 2px 2px rgba(185,185,185,1))"
+theme-variable	edgeLabelBackground	"#2E6DA4"
+theme-variable	emArrowhead	"#4A90D9"
+theme-variable	emCommandFill	"#bcd6fe"
+theme-variable	emCommandStroke	"#679ac3"
+theme-variable	emEventFill	"#ffb778"
+theme-variable	emEventStroke	"#c19a0f"
+theme-variable	emProcessorFill	"#edb3f6"
+theme-variable	emProcessorStroke	"#b88cbf"
+theme-variable	emReadModelFill	"#d3f1a2"
+theme-variable	emReadModelStroke	"#a3b732"
+theme-variable	emRelationStroke	"#4A90D9"
+theme-variable	emSwimlaneBackgroundOdd	"rgb(250,250,250)"
+theme-variable	emSwimlaneBackgroundStroke	"rgb(240,240,240)"
+theme-variable	emUiFill	"white"
+theme-variable	emUiStroke	"#dbdada"
+theme-variable	errorBkgColor	"#E8F4FD"
+theme-variable	errorTextColor	"#170b02"
+theme-variable	excludeBkgColor	"#eeeeee"
+theme-variable	fillType0	"#1E3A5F"
+theme-variable	fillType1	"#2E6DA4"
+theme-variable	fillType2	"hsl(278.1538461538, 52%, 24.5098039216%)"
+theme-variable	fillType3	"hsl(271.9661016949, 56.1904761905%, 41.1764705882%)"
+theme-variable	fillType4	"hsl(150.1538461538, 52%, 24.5098039216%)"
+theme-variable	fillType5	"hsl(143.9661016949, 56.1904761905%, 41.1764705882%)"
+theme-variable	fillType6	"hsl(342.1538461538, 52%, 24.5098039216%)"
+theme-variable	fillType7	"hsl(335.9661016949, 56.1904761905%, 41.1764705882%)"
+theme-variable	flowContainerStroke	"hsl(207.9661016949, 16.1904761905%, 31.1764705882%)"
+theme-variable	fontFamily	"\"trebuchet ms\", verdana, arial, sans-serif"
+theme-variable	fontSize	"16px"
+theme-variable	fontWeight	"normal"
+theme-variable	git0	"hsl(214.1538461538, 52%, 0%)"
+theme-variable	git1	"hsl(207.9661016949, 56.1904761905%, 16.1764705882%)"
+theme-variable	git2	"hsl(205.7142857143, 84%, 70.0980392157%)"
+theme-variable	git3	"hsl(184.1538461538, 52%, 0%)"
+theme-variable	git4	"hsl(154.1538461538, 52%, 0%)"
+theme-variable	git5	"hsl(124.1538461538, 52%, 0%)"
+theme-variable	git6	"hsl(274.1538461538, 52%, 0%)"
+theme-variable	git7	"hsl(334.1538461538, 52%, 0%)"
+theme-variable	gitBranchLabel0	"#fff"
+theme-variable	gitBranchLabel1	"#fff"
+theme-variable	gitBranchLabel2	"#fff"
+theme-variable	gitBranchLabel3	"#fff"
+theme-variable	gitBranchLabel4	"#fff"
+theme-variable	gitBranchLabel5	"#fff"
+theme-variable	gitBranchLabel6	"#fff"
+theme-variable	gitBranchLabel7	"#fff"
+theme-variable	gitInv0	"#ffffff"
+theme-variable	gitInv1	"rgb(236.9285714286, 212.1785714287, 190.5714285716)"
+theme-variable	gitInv2	"rgb(140.2999999999, 67.1, 12.2)"
+theme-variable	gitInv3	"#ffffff"
+theme-variable	gitInv4	"#ffffff"
+theme-variable	gitInv5	"#ffffff"
+theme-variable	gitInv6	"#ffffff"
+theme-variable	gitInv7	"#ffffff"
+theme-variable	gradientStart	"#0D2137"
+theme-variable	gradientStop	"hsl(207.9661016949, 16.1904761905%, 31.1764705882%)"
+theme-variable	gridColor	"lightgrey"
+theme-variable	innerEndBackground	"#0D2137"
+theme-variable	labelBackgroundColor	"#1E3A5F"
+theme-variable	labelBoxBkgColor	"#1E3A5F"
+theme-variable	labelBoxBorderColor	"#0D2137"
+theme-variable	labelTextColor	"#fff"
+theme-variable	lineColor	"#4A90D9"
+theme-variable	loopTextColor	"#fff"
+theme-variable	mainBkg	"#1E3A5F"
+theme-variable	nodeBkg	"#1E3A5F"
+theme-variable	nodeBorder	"#0D2137"
+theme-variable	nodeTextColor	"#fff"
+theme-variable	noteBkgColor	"#fff5ad"
+theme-variable	noteBorderColor	"hsl(52.6829268293, 60%, 73.9215686275%)"
+theme-variable	noteFontWeight	"normal"
+theme-variable	noteTextColor	"#333"
+theme-variable	personBkg	"#1E3A5F"
+theme-variable	personBorder	"#0D2137"
+theme-variable	pie1	"#1E3A5F"
+theme-variable	pie10	"hsl(274.1538461538, 52%, 4.5098039216%)"
+theme-variable	pie11	"hsl(154.1538461538, 52%, 4.5098039216%)"
+theme-variable	pie12	"hsl(334.1538461538, 52%, 14.5098039216%)"
+theme-variable	pie2	"#2E6DA4"
+theme-variable	pie3	"#E8F4FD"
+theme-variable	pie4	"hsl(214.1538461538, 52%, 14.5098039216%)"
+theme-variable	pie5	"hsl(207.9661016949, 56.1904761905%, 31.1764705882%)"
+theme-variable	pie6	"hsl(205.7142857143, 84%, 85.0980392157%)"
+theme-variable	pie7	"hsl(274.1538461538, 52%, 14.5098039216%)"
+theme-variable	pie8	"hsl(154.1538461538, 52%, 14.5098039216%)"
+theme-variable	pie9	"hsl(334.1538461538, 52%, 24.5098039216%)"
+theme-variable	pieLegendTextColor	"#fff"
+theme-variable	pieLegendTextSize	"17px"
+theme-variable	pieOpacity	"0.7"
+theme-variable	pieOuterStrokeColor	"black"
+theme-variable	pieOuterStrokeWidth	"2px"
+theme-variable	pieSectionTextColor	"#fff"
+theme-variable	pieSectionTextSize	"17px"
+theme-variable	pieStrokeColor	"black"
+theme-variable	pieStrokeWidth	"2px"
+theme-variable	pieTitleTextColor	"#fff"
+theme-variable	pieTitleTextSize	"25px"
+theme-variable	primaryBorderColor	"#0D2137"
+theme-variable	primaryColor	"#1E3A5F"
+theme-variable	primaryTextColor	"#fff"
+theme-variable	quadrant1Fill	"#1E3A5F"
+theme-variable	quadrant1TextFill	"#fff"
+theme-variable	quadrant2Fill	"#233f64"
+theme-variable	quadrant2TextFill	"#fafafa"
+theme-variable	quadrant3Fill	"#284469"
+theme-variable	quadrant3TextFill	"#f5f5f5"
+theme-variable	quadrant4Fill	"#2d496e"
+theme-variable	quadrant4TextFill	"#f0f0f0"
+theme-variable	quadrantExternalBorderStrokeFill	"#0D2137"
+theme-variable	quadrantInternalBorderStrokeFill	"#0D2137"
+theme-variable	quadrantPointFill	"hsl(214.1538461538, 52%, NaN%)"
+theme-variable	quadrantPointTextFill	"#fff"
+theme-variable	quadrantTitleFill	"#fff"
+theme-variable	quadrantXAxisTextFill	"#fff"
+theme-variable	quadrantYAxisTextFill	"#fff"
+theme-variable	radar.axisColor	"#4A90D9"
+theme-variable	radar.axisLabelFontSize	12
+theme-variable	radar.axisStrokeWidth	2
+theme-variable	radar.curveOpacity	0.5
+theme-variable	radar.curveStrokeWidth	2
+theme-variable	radar.graticuleColor	"#DEDEDE"
+theme-variable	radar.graticuleOpacity	0.3
+theme-variable	radar.graticuleStrokeWidth	1
+theme-variable	radar.legendBoxSize	12
+theme-variable	radar.legendFontSize	12
+theme-variable	radius	5
+theme-variable	rectBkgColor	"#E8F4FD"
+theme-variable	relationColor	"#4A90D9"
+theme-variable	relationLabelBackground	"#2E6DA4"
+theme-variable	relationLabelColor	"#fff"
+theme-variable	requirementBackground	"#1E3A5F"
+theme-variable	requirementBorderColor	"#0D2137"
+theme-variable	requirementBorderSize	"1"
+theme-variable	requirementTextColor	"#fff"
+theme-variable	rowEven	"hsl(214.1538461538, 52%, 29.5098039216%)"
+theme-variable	rowOdd	"hsl(214.1538461538, 52%, 99.5098039216%)"
+theme-variable	scaleLabelColor	"#fff"
+theme-variable	secondaryBorderColor	"hsl(207.9661016949, 16.1904761905%, 31.1764705882%)"
+theme-variable	secondaryColor	"#2E6DA4"
+theme-variable	secondaryTextColor	"#d1925b"
+theme-variable	sectionBkgColor	"#E8F4FD"
+theme-variable	sectionBkgColor2	"#1E3A5F"
+theme-variable	sequenceNumberColor	"#b56f26"
+theme-variable	signalColor	"#fff"
+theme-variable	signalTextColor	"#fff"
+theme-variable	specialStateColor	"#4A90D9"
+theme-variable	stateBkg	"#1E3A5F"
+theme-variable	stateLabelColor	"#fff"
+theme-variable	strokeWidth	1
+theme-variable	surface0	"hsl(34.1538461538, 37%, 19.5098039216%)"
+theme-variable	surface1	"hsl(34.1538461538, 37%, 16.5098039216%)"
+theme-variable	surface2	"hsl(34.1538461538, 37%, 13.5098039216%)"
+theme-variable	surface3	"hsl(34.1538461538, 37%, 10.5098039216%)"
+theme-variable	surface4	"hsl(34.1538461538, 37%, 7.5098039216%)"
+theme-variable	surfacePeer0	"hsl(34.1538461538, 37%, 16.5098039216%)"
+theme-variable	surfacePeer1	"hsl(34.1538461538, 37%, 13.5098039216%)"
+theme-variable	surfacePeer2	"hsl(34.1538461538, 37%, 10.5098039216%)"
+theme-variable	surfacePeer3	"hsl(34.1538461538, 37%, 7.5098039216%)"
+theme-variable	surfacePeer4	"hsl(34.1538461538, 37%, 4.5098039216%)"
+theme-variable	tagLabelBackground	"#1E3A5F"
+theme-variable	tagLabelBorder	"#0D2137"
+theme-variable	tagLabelColor	"#fff"
+theme-variable	tagLabelFontSize	"10px"
+theme-variable	taskBkgColor	"#1E3A5F"
+theme-variable	taskBorderColor	"#0D2137"
+theme-variable	taskTextClickableColor	"#003163"
+theme-variable	taskTextColor	"#fff"
+theme-variable	taskTextDarkColor	"#fff"
+theme-variable	taskTextLightColor	"#fff"
+theme-variable	taskTextOutsideColor	"#fff"
+theme-variable	tertiaryBorderColor	"hsl(205.7142857143, 44%, 85.0980392157%)"
+theme-variable	tertiaryColor	"#E8F4FD"
+theme-variable	tertiaryTextColor	"#170b02"
+theme-variable	textColor	"#fff"
+theme-variable	titleColor	"#170b02"
+theme-variable	todayLineColor	"red"
+theme-variable	transitionColor	"#4A90D9"
+theme-variable	transitionLabelColor	"#fff"
+theme-variable	useGradient	true
+theme-variable	venn1	"hsl(214.1538461538, 52%, 0%)"
+theme-variable	venn2	"hsl(207.9661016949, 56.1904761905%, 11.1764705882%)"
+theme-variable	venn3	"hsl(205.7142857143, 84%, 65.0980392157%)"
+theme-variable	venn4	"hsl(274.1538461538, 52%, 0%)"
+theme-variable	venn5	"hsl(154.1538461538, 52%, 0%)"
+theme-variable	venn6	"hsl(267.9661016949, 56.1904761905%, 11.1764705882%)"
+theme-variable	venn7	"hsl(334.1538461538, 52%, 0%)"
+theme-variable	venn8	"hsl(327.9661016949, 56.1904761905%, 11.1764705882%)"
+theme-variable	vennSetTextColor	"#fff"
+theme-variable	vennTitleTextColor	"#170b02"
+theme-variable	vertLineColor	"navy"
+theme-variable	wardley.annotationFill	"#f4f4f4"
+theme-variable	wardley.annotationStroke	"#4A90D9"
+theme-variable	wardley.annotationTextColor	"#fff"
+theme-variable	wardley.axisColor	"#4A90D9"
+theme-variable	wardley.axisTextColor	"#fff"
+theme-variable	wardley.backgroundColor	"#f4f4f4"
+theme-variable	wardley.componentFill	"#f4f4f4"
+theme-variable	wardley.componentLabelColor	"#fff"
+theme-variable	wardley.componentStroke	"#4A90D9"
+theme-variable	wardley.evolutionStroke	"#dc3545"
+theme-variable	wardley.gridColor	"lightgrey"
+theme-variable	wardley.linkStroke	"#4A90D9"
+theme-variable	wardleyEvolutionColor	"#dc3545"
+theme-variable	xyChart.backgroundColor	"#f4f4f4"
+theme-variable	xyChart.dataLabelColor	"#fff"
+theme-variable	xyChart.legendTextColor	"#fff"
+theme-variable	xyChart.plotColorPalette	"#FFF4DD,#FFD8B1,#FFA07A,#ECEFF1,#D6DBDF,#C3E0A8,#FFB6A4,#FFD74D,#738FA7,#FFFFF0"
+theme-variable	xyChart.titleColor	"#fff"
+theme-variable	xyChart.xAxisLabelColor	"#fff"
+theme-variable	xyChart.xAxisLineColor	"#fff"
+theme-variable	xyChart.xAxisTickColor	"#fff"
+theme-variable	xyChart.xAxisTitleColor	"#fff"
+theme-variable	xyChart.yAxisLabelColor	"#fff"
+theme-variable	xyChart.yAxisLineColor	"#fff"
+theme-variable	xyChart.yAxisTickColor	"#fff"
+theme-variable	xyChart.yAxisTitleColor	"#fff"
+title	EU AI Act Enforcement Timeline (Regulation 2024/1689, updated with Digital Omnibus on AI provisional agreement of 7 May 2026)
+type	timeline

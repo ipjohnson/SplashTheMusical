@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e492908964c2ec2
+accept	yes
+actor	App	App Server	participant
+actor	DB	User Database	participant
+actor	IdP	Identity Provider (GitHub, Google, etc.)	participant
+actor	KC	Keycloak	participant
+actor	User	User (Browser)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	DB	solid	filled	Store/update user record
+message	App	KC	solid	filled	Exchange code for tokens
+message	App	KC	solid	filled	Validate token (if needed)
+message	App	User	dashed	filled	Authorized response
+message	App	User	dashed	filled	Set keycloak_auth cookie
+message	App	User	solid	filled	Redirect to Keycloak
+message	IdP	KC	dashed	filled	OAuth callback + tokens
+message	KC	App	dashed	filled	Access token + Refresh token
+message	KC	App	dashed	filled	Token valid
+message	KC	IdP	solid	filled	OAuth redirect
+message	KC	User	dashed	filled	Redirect with auth code
+message	KC	User	solid	filled	Show login options
+message	User	App	solid	filled	Access OpenHands
+message	User	App	solid	filled	Auth code
+message	User	App	solid	filled	Request with cookie
+message	User	IdP	solid	filled	Authenticate
+message	User	KC	solid	filled	Login request
+message	User	KC	solid	filled	Select provider (e.g., GitHub)
+note	over	App	Create signed JWT cookie
+note	over	App	Extract user context
+note	over	App	Verify JWT signature
+note	over	KC	Create/update user session
+note	over	User,DB	OAuth 2.0 / OIDC Authentication Flow
+note	over	User,DB	Subsequent Requests
+type	sequence

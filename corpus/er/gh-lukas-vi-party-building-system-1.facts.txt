@@ -1,0 +1,74 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b9ddc203a0431d13
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	APPLICANT_PROFILES	APPLICANT_PROFILES
+entity	ATTACHMENTS	ATTACHMENTS
+entity	AUDIT_LOGS	AUDIT_LOGS
+entity	BRANCHES	BRANCHES
+entity	ORG_UNITS	ORG_UNITS
+entity	PERMISSIONS	PERMISSIONS
+entity	REGISTRATION_REQUESTS	REGISTRATION_REQUESTS
+entity	ROLES	ROLES
+entity	ROLE_PERMISSIONS	ROLE_PERMISSIONS
+entity	USERS	USERS
+entity	USER_PROFILES	USER_PROFILES
+entity	USER_ROLES	USER_ROLES
+entity	WECHAT_BINDINGS	WECHAT_BINDINGS
+entity	WORKFLOW_INSTANCES	WORKFLOW_INSTANCES
+entity	WORKFLOW_STEP_DEFINITIONS	WORKFLOW_STEP_DEFINITIONS
+entity	WORKFLOW_STEP_RECORDS	WORKFLOW_STEP_RECORDS
+label	APPLICANT_PROFILES
+label	ATTACHMENTS
+label	AUDIT_LOGS
+label	BRANCHES
+label	ORG_UNITS
+label	PERMISSIONS
+label	REGISTRATION_REQUESTS
+label	ROLES
+label	ROLE_PERMISSIONS
+label	USERS
+label	USER_PROFILES
+label	USER_ROLES
+label	WECHAT_BINDINGS
+label	WORKFLOW_INSTANCES
+label	WORKFLOW_STEP_DEFINITIONS
+label	WORKFLOW_STEP_RECORDS
+label	assigned
+label	binds
+label	contains
+label	contains
+label	defines
+label	grants
+label	has
+label	has
+label	includes
+label	includes
+label	logs
+label	maintains
+label	manages
+label	mapped
+label	operates
+label	owns
+label	submits
+relation	APPLICANT_PROFILES	WORKFLOW_INSTANCES	one	one	identifying	has
+relation	BRANCHES	USERS	one	zero-or-more	identifying	includes
+relation	ORG_UNITS	BRANCHES	one	zero-or-more	identifying	contains
+relation	ORG_UNITS	USERS	one	zero-or-more	identifying	manages
+relation	PERMISSIONS	ROLE_PERMISSIONS	one	zero-or-more	identifying	mapped
+relation	ROLES	ROLE_PERMISSIONS	one	zero-or-more	identifying	grants
+relation	ROLES	USER_ROLES	one	zero-or-more	identifying	assigned
+relation	USERS	APPLICANT_PROFILES	one	zero-or-one	identifying	owns
+relation	USERS	AUDIT_LOGS	one	zero-or-more	identifying	operates
+relation	USERS	REGISTRATION_REQUESTS	one	zero-or-more	identifying	submits
+relation	USERS	USER_PROFILES	one	zero-or-one	identifying	maintains
+relation	USERS	USER_ROLES	one	zero-or-more	identifying	has
+relation	USERS	WECHAT_BINDINGS	one	zero-or-more	identifying	binds
+relation	WORKFLOW_INSTANCES	WORKFLOW_STEP_RECORDS	one	zero-or-more	identifying	contains
+relation	WORKFLOW_STEP_DEFINITIONS	WORKFLOW_STEP_RECORDS	one	zero-or-more	identifying	defines
+relation	WORKFLOW_STEP_RECORDS	ATTACHMENTS	one	zero-or-more	identifying	includes
+relation	WORKFLOW_STEP_RECORDS	AUDIT_LOGS	one	zero-or-more	identifying	logs
+type	er

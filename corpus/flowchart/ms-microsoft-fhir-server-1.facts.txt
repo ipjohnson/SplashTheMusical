@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 42f43bac70a4f5b1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	C	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	C	E	none	arrow	solid
+edge	D	F	none	arrow	solid
+edge	E	G	none	arrow	solid
+edge	F	H	none	arrow	solid
+edge	G	I	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	Pull baseline image master tag from ACR	rect
+node	B	Build local branch image	rect
+node	C	Deploy baseline ACA auth disabled	rect
+node	D	Deploy branch ACA auth disabled	rect
+node	E	Health check baseline	rect
+node	F	Health check branch	rect
+node	G	Run E2E tests against baseline	rect
+node	H	Run E2E tests against branch	rect
+node	I	Parse TRX results	rect
+node	J	Generate comparison report	rect
+node	K	Cleanup Azure resources	rect
+type	flowchart-v2

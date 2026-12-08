@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e6ac866c9167a22
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	APIM	Policy	none	arrow	solid
+edge	Agent	Conn	none	arrow	solid
+edge	Conn	APIM	none	arrow	solid
+edge	Policy	AOAI	none	arrow	solid
+edge	Policy	Models	none	arrow	solid
+edge	Project	Conn	none	arrow	solid
+group	Backend	AI Services	AOAI,Models
+group	Connection	APIM Connection	Conn,Creds
+group	Foundry	Azure AI Foundry	Agent,Project
+group	Gateway	Citadel Governance Hub	APIM,Policy
+node	AOAI	Azure OpenAI	rect
+node	APIM	Azure API Management	rect
+node	Agent	Foundry Agent	rect
+node	Conn	Connection Config	rect
+node	Creds	Credentials	rect
+node	Models	Other Models	rect
+node	Policy	Policies & Routing	rect
+node	Project	AI Project	rect
+type	flowchart-v2

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2edb8d16827cfedf
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Adapter	MTP	none	arrow	solid
+edge	Adapter	VSTest	none	arrow	solid
+edge	Author	Framework	none	arrow	solid
+edge	Framework	Tests	none	arrow	solid
+edge	MTP	Extensions	none	arrow	solid
+edge	Other	MTP	none	arrow	solid
+edge	SDK	Tests	none	arrow	solid
+edge	Tests	Adapter	none	arrow	solid
+edge	Tools	MTP	arrow	arrow	solid
+node	Adapter	MSTest adapter and engine	rect
+node	Author	Test author	rect
+node	Extensions	Platform extensions	rect
+node	Framework	MSTest attributes and assertions	rect
+node	MTP	MTP test-framework integration	rect
+node	Other	Other test frameworks	rect
+node	SDK	MSTest.Sdk and package build assets	rect
+node	Tests	Test assembly or test application	rect
+node	Tools	CLI, IDE, and MSBuild clients	rect
+node	VSTest	VSTest integration	rect
+type	flowchart-v2

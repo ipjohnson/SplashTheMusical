@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ecd8d6ee02e6276
+box	class	OpenTelemetrySdk	12	85	323.453	198
+box	note	GetLoggerFactory() is an extension method	32.711	12	282.031	33
+canvas	4	4	339.453	287
+font	Liberation Sans	386

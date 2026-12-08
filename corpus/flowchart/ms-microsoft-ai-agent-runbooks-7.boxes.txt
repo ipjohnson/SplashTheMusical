@@ -1,0 +1,38 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0256da594677df25
+box	edge	CW --> APR	550	700.859	0	56
+box	edge	CW --> REP	461	700.859	56.4	233
+box	edge	CW --> SLASH	582.6	700.859	169.4	56
+box	edge	DISC --> CW	133	483.859	384.4	168
+box	edge	GRP --> CW	443.4	105	630.6	546.859
+box	edge	GRP --> SP	265.5	105	134.433	140.859
+box	edge	LIC --> CW	12	105	489.1	546.859
+box	edge	POL --> CW	582.6	477.219	371.4	174.641
+box	edge	REG --> CW	566.3	477.219	185.7	174.641
+box	edge	REP --> DEC	381.733	1003.859	79.267	56
+box	edge	SEC --> CW	550	477.219	0	174.641
+box	edge	SP --> BM	287.233	336.859	22.767	56
+box	edge	SP --> CW	221	336.859	312.7	315
+box	edge	SUP --> DEC	259	1003.859	79.267	56
+box	group	COST	33	201.859	377	306
+box	group	GOV	450	342.219	604	159
+box	group	ID	119.667	12	402	117
+box	group	OPS	159	889.859	402	264
+box	group	USE	450	607.859	402	222
+box	node	APR	474	760.859	152	45
+box	node	BM	234	396.859	152	87
+box	node	CW	474	655.859	152	45
+box	node	DEC	284	1063.859	152	66
+box	node	DISC	57	438.859	152	45
+box	node	GRP	345.667	60	152	45
+box	node	LIC	143.667	60	152	45
+box	node	POL	878	390.219	152	87
+box	node	REG	676	411.219	152	66
+box	node	REP	385	937.859	152	66
+box	node	SEC	474	390.219	152	87
+box	node	SLASH	676	760.859	152	45
+box	node	SP	189.5	249.859	152	87
+box	node	SUP	183	937.859	152	66
+canvas	4	4	1078	1157.859
+font	Liberation Sans	888

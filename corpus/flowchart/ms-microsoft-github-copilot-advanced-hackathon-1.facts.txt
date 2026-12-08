@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source aad303b4872f8490
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Clarify	Plan	none	arrow	solid
+edge	Implement	Specify	none	arrow	solid
+edge	Plan	Tasks	none	arrow	solid
+edge	Specify	Clarify	none	arrow	solid
+edge	Tasks	Implement	none	arrow	solid
+node	Clarify	Clarify /speckit.clarify	rect
+node	Implement	Implement /speckit.implement	rect
+node	Plan	Plan /speckit.plan	rect
+node	Specify	Specify /speckit.specify	rect
+node	Tasks	Tasks /speckit.tasks	rect
+type	flowchart-v2

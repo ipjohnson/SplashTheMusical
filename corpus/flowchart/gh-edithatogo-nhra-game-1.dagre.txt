@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a1e452c852e0ef43
+layout	1
+graph	LR	50	20	50	8	8
+node	Audit		152	45
+node	Bail		152	45
+node	Barg		152	45
+node	Code		152	45
+node	Define		152	45
+node	Place		152	45
+node	Press		152	45
+node	Signal		152	45
+node	Risk		152	45
+edge	Place	Press	L_Place_Press_0	1	1	0	0	10	c
+edge	Signal	Barg	L_Signal_Barg_0	1	1	0	0	10	c
+edge	Risk	Signal	L_Risk_Signal_0	1	1	0	0	10	c
+edge	Define	Barg	L_Define_Barg_0	1	1	0	0	10	c
+edge	Code	Define	L_Code_Define_0	1	1	0	0	10	c
+edge	Audit	Define	L_Audit_Define_0	1	1	0	0	10	c
+edge	Bail	Barg	L_Bail_Barg_0	1	1	0	0	10	c
+edge	Barg	Bail	L_Barg_Bail_0	1	1	0	0	10	c
+size	774	346
+place	Audit	84	315.5	152	45
+place	Bail	690	173	152	45
+place	Barg	488	173	152	45
+place	Code	84	220.5	152	45
+place	Define	286	268	152	45
+place	Place	84	125.5	152	45
+place	Press	286	125.5	152	45
+place	Signal	286	30.5	152	45
+place	Risk	84	30.5	152	45
+route	Place	Press	L_Place_Press_0			160,125.5 185,125.5 210,125.5
+route	Signal	Barg	L_Signal_Barg_0			362,30.5 387,30.5 472.05263157894734,150.5
+route	Risk	Signal	L_Risk_Signal_0			160,30.5 185,30.5 210,30.5
+route	Define	Barg	L_Define_Barg_0			362,268 387,268 464.07894736842104,195.5
+route	Code	Define	L_Code_Define_0			160,220.5 185,220.5 238.1578947368421,245.5
+route	Audit	Define	L_Audit_Define_0			160,315.5 185,315.5 238.1578947368421,290.5
+route	Bail	Barg	L_Bail_Barg_0			614,180.5247524752475 589,183 564,180.5247524752475
+route	Barg	Bail	L_Barg_Bail_0			564,165.4752475247525 589,163 614,165.4752475247525

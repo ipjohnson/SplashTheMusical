@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4b36c029cb8b212b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	D	none	arrow	solid
+node	A	Mismatched label'] --> B C['Another mismatch	rect
+node	D	D	rect
+type	flowchart-v2

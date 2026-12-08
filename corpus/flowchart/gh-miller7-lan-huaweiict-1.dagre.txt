@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 935ce514bc11bc06
+layout	1
+graph	TB	50	20	50	8	8
+node	ncontext		152	66
+node	nbudget		152	66
+node	nopen		152	66
+node	nret		152	66
+node	nverify		152	45
+node	nreceipt		152	66
+node	nfinal		152	66
+node	nstop		152	66
+edge	ncontext	nbudget	L_ncontext_nbudget_0	1	1	57.125	21	10	c
+edge	nbudget	nopen	L_nbudget_nopen_0	1	1	57.125	21	10	c
+edge	nopen	nret	L_nopen_nret_0	1	1	46.71875	21	10	c
+edge	nret	nverify	L_nret_nverify_0	1	1	54.46875	21	10	c
+edge	nverify	nreceipt	L_nverify_nreceipt_0	1	1	78.90625	21	10	c
+edge	nreceipt	nfinal	L_nreceipt_nfinal_0	1	1	57.125	21	10	c
+edge	nreceipt	nstop	L_nreceipt_nstop_0	1	1	142.8125	21	10	c
+size	370	883
+place	ncontext	185	41	152	66
+place	nbudget	185	178	152	66
+place	nopen	185	315	152	66
+place	nret	185	452	152	66
+place	nverify	185	578.5	152	45
+place	nreceipt	185	705	152	66
+place	nfinal	84	842	152	66
+place	nstop	286	842	152	66
+route	ncontext	nbudget	L_ncontext_nbudget_0	185	109.5	185,74 185,109.5 185,145
+route	nbudget	nopen	L_nbudget_nopen_0	185	246.5	185,211 185,246.5 185,282
+route	nopen	nret	L_nopen_nret_0	185	383.5	185,348 185,383.5 185,419
+route	nret	nverify	L_nret_nverify_0	185	520.5	185,485 185,520.5 185,556
+route	nverify	nreceipt	L_nverify_nreceipt_0	185	636.5	185,601 185,636.5 185,672
+route	nreceipt	nfinal	L_nreceipt_nfinal_0	84	773.5	136.34306569343067,738 84,773.5 84,809
+route	nreceipt	nstop	L_nreceipt_nstop_0	286	773.5	233.65693430656933,738 286,773.5 286,809

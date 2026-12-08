@@ -1,0 +1,42 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6de06e8da7b20019
+box	actor	FastMCP	1004	0	150	73
+box	actor	MCP	1204	0	178	73
+box	actor	Main	223	0	150	73
+box	actor	Runtime	449	0	150	73
+box	actor	Tool	649	0	305	73
+box	actor	User	0	0	150	73
+box	actor-bottom	FastMCP	1004	811	150	73
+box	actor-bottom	MCP	1204	811	178	73
+box	actor-bottom	Main	223	811	150	73
+box	actor-bottom	Runtime	449	811	150	73
+box	actor-bottom	Tool	649	811	305	73
+box	actor-bottom	User	0	811	150	73
+box	block	alt MCP_SERVER_URL is set	669	289	635	370
+box	message	FastMCP --> MCP	1080	412	206	0
+box	message	FastMCP --> Tool	808.5	500	269.5	0
+box	message	MCP --> FastMCP	1086	456	206	0
+box	message	Main --> Runtime	299	161	218	0
+box	message	Main --> User	82	791	215	0
+box	message	Runtime --> Main	305	747	218	0
+box	message	Runtime --> Tool	525	205	269.5	0
+box	message	Tool --> FastMCP	802.5	368	269.5	0
+box	message	Tool --> Runtime	531	703	269.5	0
+box	message	Tool --> Tool	802.5	247.381	45	23.238
+box	message	Tool --> Tool #2	802.5	587.381	45	23.238
+box	message	User --> Main	76	117	215	0
+box	message-text	FastMCP --> MCP	1136.48	388.101	93.039	18.903
+box	message-text	FastMCP --> Tool	868.761	476.101	148.479	18.903
+box	message-text	MCP --> FastMCP	1154.324	432.101	69.351	18.903
+box	message-text	Main --> Runtime	330.216	137.101	155.568	18.903
+box	message-text	Main --> User	153.981	767.101	72.039	18.903
+box	message-text	Runtime --> Main	356.212	723.101	115.575	18.903
+box	message-text	Runtime --> Tool	570.21	181.101	179.58	18.903
+box	message-text	Tool --> FastMCP	844.98	344.101	184.04	18.903
+box	message-text	Tool --> Runtime	615.75	679.101	100.476	18.903
+box	message-text	Tool --> Tool	709.37	225.101	187.26	18.903
+box	message-text	Tool --> Tool #2	679.583	565.101	246.835	18.903
+box	message-text	User --> Main	107.545	93.101	152.909	18.903
+canvas	-50	-10	1482	935
+font	Liberation Sans	940

@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6a4d5ae699e29a94
+box	actor	App	0	0	150	73
+box	actor	C	228	0	150	73
+box	actor	DB	496	0	150	73
+box	actor-bottom	App	0	561	150	73
+box	actor-bottom	C	228	561	150	73
+box	actor-bottom	DB	496	561	150	73
+box	message	App --> C	82	117	214	0
+box	message	C --> App	82	476	226	0
+box	message	C --> C	304	312.381	45	23.238
+box	message	C --> DB	310	161	254	0
+box	message	C --> DB #2	310	388	254	0
+box	message	DB --> C	310	205	266	0
+box	message	DB --> C #2	310	432	266	0
+box	message-text	App --> C	106.859	94.219	158.281	17.32
+box	message-text	C --> App	159.555	453.219	64.891	17.313
+box	message-text	C --> C	141.383	291.219	325.234	17.32
+box	message-text	C --> DB	400.648	138.219	66.703	17.32
+box	message-text	C --> DB #2	400.648	365.219	66.703	17.32
+box	message-text	DB --> C	340.836	182.219	198.328	17.313
+box	message-text	DB --> C #2	407.539	409.219	64.922	17.016
+box	note	a write (query()) in the same spot is NEVER retried — it fails fast so it can't be applied twice	50	486	546	55
+box	note	read-only + transient? eligible. backoff: 50ms, 100ms, 200ms ... capped at 1s	129.5	215	347	55
+canvas	-50	-10	746	685
+font	Liberation Sans	720

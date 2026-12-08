@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 464ffe29cd926d2b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent	CP	none	arrow	solid	before_turn / after_turn
+edge	Agent	SoR	none	arrow	solid	authorized tool calls
+edge	CP	Audit	none	arrow	solid	ids, reasons, counts
+edge	CP	MS	none	arrow	solid	top-k search, scoped
+edge	CP	Q	none	arrow	solid	candidates
+edge	CP	SS	none	arrow	solid	keys from verified principal
+edge	Caller	FD	none	arrow	solid	bearer token
+edge	Erase	MS	none	arrow	solid	erase scope
+edge	Erase	SS	none	arrow	solid	erase user
+edge	FD	Agent	none	arrow	solid	verified tenant + user
+edge	MS	FM	none	arrow	dotted	production
+edge	Q	MS	none	arrow	solid	allowed only
+edge	SS	Cosmos	none	arrow	dotted	production
+node	Agent	Agent runtime hosted or prompt	rect
+node	Audit	Audit log, no content	cyl
+node	CP	ContextProvider	rect
+node	Caller	User or calling app	rect
+node	Cosmos	Private Cosmos DB hierarchical partition key	cyl
+node	Erase	Erasure coordinator	rect
+node	FD	Front door validates token	rect
+node	FM	Foundry Memory or self-hosted vector store	cyl
+node	MS	MemoryStore consented long-term memory	cyl
+node	Q	Async memory writer consent + write policy	rect
+node	SS	StateStore threads · messages · checkpoints	cyl
+node	SoR	System of record ledger · chart · orders	cyl
+type	flowchart-v2

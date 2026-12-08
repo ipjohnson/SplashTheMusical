@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a32d1873b8e81cd
+box	entity	RUN	363.547	169.5	100	81
+box	entity	SKILL	12	12	311.547	238.5
+box	entity	SKILL_REVISION	83.832	351.5	413.656	357.75
+box	relation	RUN --> SKILL_REVISION	356.27	250.5	57.277	101
+box	relation	SKILL --> SKILL_REVISION	167.773	250.5	57.277	101
+box	relation-label	RUN --> SKILL_REVISION	398.547	290.5	29.578	21
+box	relation-label	SKILL --> SKILL_REVISION	156.273	290.5	22.578	21
+canvas	4	4	501.488	713.25
+font	Liberation Sans	776

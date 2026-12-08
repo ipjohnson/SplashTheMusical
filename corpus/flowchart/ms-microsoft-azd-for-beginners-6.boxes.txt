@@ -1,0 +1,42 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7b7463ecaf9ffb85
+box	edge	Blob --> Processor	1031.18	437	0	56
+box	edge	Customer --> Chat	156	437	37.68	56
+box	edge	Customer --> Insights	45.32	437	77.68	182
+box	edge	Customer --> Search	189	437	223.18	56
+box	edge	Eval --> Grader	683.68	78	0	36
+box	edge	Frontend --> Router	491.68	184	0	36
+box	edge	Inventory --> Mini	604.18	437	21	56
+box	edge	Inventory --> Stock	669.18	437	127	56
+box	edge	Processor --> DocAI	1004.68	563	26.5	56
+box	edge	Processor --> Embeddings	1064.18	563	132.5	56
+box	edge	Processor --> Index	456.18	563	542	56
+box	edge	Router --> Cosmos	531.28	311	307.9	56
+box	edge	Router --> Customer	156	311	296.08	56
+box	edge	Router --> Insights	110	311	368.48	308
+box	edge	Router --> Inventory	504.88	311	142.3	56
+box	edge	Search --> Index	412.18	563	0	56
+box	edge	User --> Frontend	491.68	78	0	36
+box	edge-label	Customer --> Insights	12.32	519.5	65.359	21
+box	edge-label	Router --> Insights	303.18	393.5	65.359	21
+box	node	Blob	955.18	392	152	45
+box	node	Chat	117.68	497	152	66
+box	node	Cosmos	763.18	371	152	66
+box	node	Customer	80	371	152	66
+box	node	DocAI	928.68	623	152	66
+box	node	Embeddings	1120.68	623	152	87
+box	node	Eval	607.68	12	152	66
+box	node	Frontend	415.68	118	152	66
+box	node	Grader	607.68	118	152	45
+box	node	Index	358.18	623	152	66
+box	node	Insights	12	623	152	87
+box	node	Inventory	571.18	371	152	66
+box	node	Mini	528.18	497	152	66
+box	node	Processor	955.18	497	152	66
+box	node	Router	415.68	224	152	87
+box	node	Search	336.18	497	152	66
+box	node	Stock	720.18	497	152	66
+box	node	User	415.68	33	152	45
+canvas	4	4	1276.68	714
+font	Liberation Sans	956

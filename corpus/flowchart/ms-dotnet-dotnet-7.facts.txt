@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b7b9e0b9e5921b99
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	heap	gcheap	none	arrow	solid
+edge	heap	nongcheap	none	arrow	solid
+group	gcheap	GC Heaps	loh,poh,soh
+node	heap	.NET Managed Heap	rounded
+node	loh	Large Object Heap (LOH)	rounded
+node	nongcheap	NonGC Heap (Not managed by GC)	rounded
+node	poh	Pinned Object Heap (POH)	rounded
+node	soh	Small Object Heap (SOH)	rounded
+type	flowchart-v2

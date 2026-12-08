@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75695ee56344a1d0
+accept	yes
+actor	3rd Party Systems	3rd Party Systems	participant
+actor	Chat Widget	Chat Widget	participant
+actor	Copilot Studio	Copilot Studio	participant
+actor	D365 Omnichannel	D365 Omnichannel	participant
+actor	Okta	Okta	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Chat Widget	Copilot Studio	dashed	filled	4. Send access token.
+message	Chat Widget	D365 Omnichannel	dashed	filled	8. Send signed JWT token.
+message	Chat Widget	Okta	dashed	filled	2. Send authentication challenge.
+message	Copilot Studio	3rd Party Systems	dashed	filled	6. Access token authenticates users.
+message	D365 Omnichannel	Chat Widget	dashed	filled	10. Return auth confirmation.
+message	Okta	Chat Widget	dashed	filled	3. Return access token.
+note	left	Chat Widget	1. Client side Okta Authentication widget .
+note	left	Chat Widget	7. Sign JWT token with private key. .
+note	right	Copilot Studio	5. [OPTIONAL] Validate token using retrospection endpoint. .
+note	right	D365 Omnichannel	9. Validates JWT token with public key. .
+type	sequence

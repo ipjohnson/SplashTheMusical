@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5c191071dde1e553
+accept	yes
+drawn	yes
+label	Commit and push
+label	Dev
+label	Fix
+label	Fixing a rendering bug
+label	Open the diagram
+label	Patch the renderer
+label	Reproduce
+label	See the glitch
+label	Ship
+label	Write failing test
+section	Fix
+section	Reproduce
+section	Ship
+task	Fix	Patch the renderer	5	Dev
+task	Fix	Write failing test	4	Dev
+task	Reproduce	Open the diagram	3	Dev
+task	Reproduce	See the glitch	1	Dev
+task	Ship	Commit and push	5	Dev
+title	Fixing a rendering bug
+type	journey

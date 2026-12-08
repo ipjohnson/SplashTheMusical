@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 369f020eb36ec09d
+box	edge	LOCKED --> UNLOCKED	212.17	135	22.074	190.5
+box	edge	UNLOCKED --> LOCKED	151.962	140.5	22.074	190.5
+box	edge	UNLOCKED --> UNLOCKED	113.103	347.333	12	4.333
+box	edge	[*]start@TurnstileFSM --> LOCKED	193.103	74	0	18.5
+box	edge-label	LOCKED --> UNLOCKED	203.244	195	61.469	63
+box	edge-label	UNLOCKED --> LOCKED	120.462	195	62.781	63
+box	edge-label	UNLOCKED --> UNLOCKED	36	318	74.703	63
+box	group	TurnstileFSM	89.103	12	196	380
+box	node	LOCKED	125.103	98	136	37
+box	node	UNLOCKED	125.103	331	136	37
+box	node	[*]start@TurnstileFSM	186.103	60	14	14
+canvas	28	-49	265.103	449
+font	Liberation Sans	182

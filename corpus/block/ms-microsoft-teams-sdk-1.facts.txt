@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8de09c424bda6dcc
+accept	yes
+block	AppHandlersGroup		composite	2
+block	Etc1	...	rect	1	group2
+block	Etc2	...	rect	1	group4
+block	FormSubmitted	FormSubmitted	rect	1	group2
+block	FormSubmittedH	Form Submitted handler	rect	1	group4
+block	Handlers	Application Handlers	rounded	1	AppHandlersGroup
+block	InputEvents	Input Events	rounded	1	InputEventsGroup
+block	InputEventsGroup		composite	2
+block	UserMessageH	User Messaged handler	rect	1	group4
+block	UserMessaged	UserMessaged	rect	1	group2
+block	UserReacted	UserReacted	rect	1	group2
+block	UserReactedH	User Reacted handler	rect	1	group4
+block	group2		composite	1	InputEventsGroup
+block	group4		composite	1	AppHandlersGroup
+drawn	yes
+edge	InputEventsGroup	AppHandlersGroup	none	arrow
+label	Application Handlers
+label	Form Submitted handler
+label	FormSubmitted
+label	Input Events
+label	User Messaged handler
+label	User Reacted handler
+label	UserMessaged
+label	UserReacted
+space		1
+type	block

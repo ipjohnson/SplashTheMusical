@@ -1,0 +1,48 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 905ba615536d84e9
+box	actor	A	225	0	150	73
+box	actor	Agent	493	0	150	73
+box	actor	H	0	0	150	73
+box	actor	LLM	693	0	150	73
+box	actor	TTS	893	0	150	73
+box	actor-bottom	A	225	1098	150	73
+box	actor-bottom	Agent	493	1098	150	73
+box	actor-bottom	H	0	1098	150	73
+box	actor-bottom	LLM	693	1098	150	73
+box	actor-bottom	TTS	893	1098	150	73
+box	block	alt Handoff Tool	201.5	743	577.5	207
+box	block	alt Tool Call Detected	191.5	624	597.5	336
+box	block	loop Streaming Response	216	407	763	207
+box	message	A --> A	301	159.381	45	23.238
+box	message	A --> A #2	301	321.381	45	23.238
+box	message	A --> A #3	301	528.381	45	23.238
+box	message	A --> A #4	301	701.381	45	23.238
+box	message	A --> A #5	301	820.381	45	23.238
+box	message	A --> A #6	301	1002.381	45	23.238
+box	message	A --> Agent	301	235	260	0
+box	message	A --> Agent #2	301	896	260	0
+box	message	A --> H	82	1078	217	0
+box	message	A --> LLM	301	397	460	0
+box	message	A --> LLM #2	301	940	460	0
+box	message	A --> TTS	301	604	660	0
+box	message	Agent --> A	307	279	260	0
+box	message	H --> A	76	117	217	0
+box	message	LLM --> A	307	486	460	0
+box	message-text	A --> A	196.108	137.635	209.783	17.898
+box	message-text	A --> A #2	237.876	299.635	126.248	17.898
+box	message-text	A --> A #3	242.011	506.635	117.979	17.495
+box	message-text	A --> A #4	210.312	679.635	181.376	17.898
+box	message-text	A --> A #5	211.539	798.635	178.68	17.898
+box	message-text	A --> A #6	205.437	980.635	191.126	17.898
+box	message-text	A --> Agent	347.431	211.635	167.139	17.898
+box	message-text	A --> Agent #2	331.872	872.635	198.256	17.898
+box	message-text	A --> H	123.889	1054.635	134.221	17.495
+box	message-text	A --> LLM	395.959	373.635	270.082	17.898
+box	message-text	A --> LLM #2	445.631	916.635	170.738	17.898
+box	message-text	A --> TTS	545.643	580.635	170.715	17.89
+box	message-text	Agent --> A	382.327	255.635	109.345	17.898
+box	message-text	H --> A	107.661	93.635	154.678	17.898
+box	message-text	LLM --> A	500.54	462.635	72.924	17.495
+canvas	-50	-10	1143	1222
+font	Liberation Sans	950

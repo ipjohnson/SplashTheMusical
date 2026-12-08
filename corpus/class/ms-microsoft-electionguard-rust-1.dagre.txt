@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75f95827e8add012
+layout	1
+graph	LR	50	20	50	8	8
+node	ElectionParameters		208.1640625	135
+node	FixedParameters		338.796875	177
+node	VaryingParameters		352.8046875	198
+node	BallotChaining		136.4375	177
+edge	ElectionParameters	FixedParameters	id_ElectionParameters_FixedParameters_1	1	1	0	0	10	c
+edge	ElectionParameters	VaryingParameters	id_ElectionParameters_VaryingParameters_2	1	1	0	0	10	c
+edge	VaryingParameters	BallotChaining	id_VaryingParameters_BallotChaining_3	1	1	0	0	10	c
+size	813.40625	441
+place	ElectionParameters	112.08203125	215.25	208.1640625	135
+place	FixedParameters	442.56640625	96.5	338.796875	177
+place	VaryingParameters	442.56640625	334	352.8046875	198
+place	BallotChaining	737.1875	334	136.4375	177
+route	ElectionParameters	FixedParameters	id_ElectionParameters_FixedParameters_1			185.45497532894737,147.75 241.1640625,96.5 273.16796875,96.5
+route	ElectionParameters	VaryingParameters	id_ElectionParameters_VaryingParameters_2			185.45497532894737,282.75 241.1640625,334 266.1640625,334
+route	VaryingParameters	BallotChaining	id_VaryingParameters_BallotChaining_3			618.96875,334 643.96875,334 668.96875,334

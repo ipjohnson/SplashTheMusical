@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e57a3493ddf514c1
+accept	yes
+actor	API	API	participant
+actor	AuthService	AuthService	participant
+actor	Client	Client	participant
+actor	DB	DB	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	AuthService	solid	filled	validateCredentials()
+message	API	Client	dashed	filled	200 OK + token
+message	AuthService	API	dashed	filled	JWT token
+message	AuthService	DB	solid	filled	query user
+message	Client	API	solid	filled	POST /auth/login
+message	DB	AuthService	dashed	filled	user record
+type	sequence
