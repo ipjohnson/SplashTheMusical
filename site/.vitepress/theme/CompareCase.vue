@@ -57,8 +57,8 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 			Snapshot <a :href="`${repository}/commit/${snapshot?.commit}`">{{ entry.snapshot }}</a>,
 			mermaid.js {{ snapshot?.mermaid }}.
 			Similarity <strong>{{ formatScore(entry.score) }}</strong> against a threshold of {{ history.threshold }},
-			<template v-if="hasWorst(entry)">worst region <strong>{{ formatScore(entry.worst) }}</strong> against a floor of {{ history.floor }},</template>
-			<template v-else-if="entry.score !== null">no worst-region score in this snapshot,</template>
+			<template v-if="hasWorst(entry)">worst region <strong>{{ formatScore(entry.worst) }}</strong> against a floor of {{ history.floor }}, </template>
+			<template v-else-if="entry.score !== null">no worst-region score in this snapshot, </template>
 			<span :class="['compare-outcome', entry.outcome.replace('/', '')]">{{ entry.outcome }}</span>.
 		</p>
 		<p>
