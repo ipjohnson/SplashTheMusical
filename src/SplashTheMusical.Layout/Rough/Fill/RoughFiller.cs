@@ -58,11 +58,12 @@ internal static class RoughFiller
 	public static List<RoughOp> RenderLines(List<RoughLine> lines, RoughOptions o)
 	{
 		o.Budget.Add(lines.Count * StrokesPerLine(o));
-		var ops = new List<RoughOp>();
+		// Each stroke is a move and a curve.
+		var ops = new List<RoughOp>(lines.Count * StrokesPerLine(o) * 2);
 		foreach (var line in lines)
 		{
 			o.Check.Tick();
-			ops.AddRange(RoughRenderer.DoubleLineFillOps(line.Start.X, line.Start.Y, line.End.X, line.End.Y, o));
+			RoughRenderer.DoubleLineFillOps(line.Start.X, line.Start.Y, line.End.X, line.End.Y, o, ops);
 		}
 
 		return ops;

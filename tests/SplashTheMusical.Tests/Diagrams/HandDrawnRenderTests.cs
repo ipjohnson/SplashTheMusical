@@ -106,7 +106,7 @@ public class HandDrawnRenderTests
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Wide(2_000), new RenderOptions { Limits = limits }));
 
 		thrown.LimitName.Should().Be(nameof(ResourceLimits.MaxOutputLength));
-		thrown.StackTrace!.Should().Contain("RoughSvg.OpsToPath", $"{thrown.StackTrace}");
+		thrown.StackTrace!.Should().Contain("RoughPathData.TryFormat", $"{thrown.StackTrace}");
 	}
 
 	[Test]

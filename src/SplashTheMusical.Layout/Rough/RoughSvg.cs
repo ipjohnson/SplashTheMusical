@@ -17,6 +17,22 @@ internal sealed record RoughSvgPath(
 	string? StrokeDashOffset);
 
 /// <summary>
+/// The stroke, stroke width, fill, fill rule, dash array and dash offset roughjs sets on one path. A null
+/// <see cref="FillRule"/> or <see cref="DashArray"/> is an attribute roughjs does not set.
+/// </summary>
+internal readonly record struct RoughPathPaint(
+	string Stroke,
+	double StrokeWidth,
+	string Fill,
+	string? FillRule,
+	IReadOnlyList<double>? DashArray,
+	double DashOffset)
+{
+	/// <summary>roughjs sets the offset only when it is truthy, which 0 and NaN are not.</summary>
+	public bool HasDashOffset => DashOffset != 0 && !double.IsNaN(DashOffset);
+}
+
+/// <summary>
 /// roughjs 4.6.6's <c>RoughSVG.draw</c> in <c>svg.ts</c>: a path per op set of a drawable. An outline is stroked in
 /// <see cref="RoughOptions.Stroke"/>, a solid fill is filled in <see cref="RoughOptions.Fill"/>, and a pattern fill is
 /// stroked in the fill colour, <see cref="RoughOptions.FillWeight"/> wide, with <see cref="RoughOptions.FillLineDash"/>.
@@ -30,19 +46,30 @@ internal static class RoughSvg
 		var paths = new List<RoughSvgPath>(drawable.Sets.Count);
 		foreach (var drawing in drawable.Sets)
 		{
-			var d = OpsToPath(drawing, o.Check, o.Budget);
-			paths.Add(drawing.Type switch
-			{
-				RoughOpSetType.Path => new RoughSvgPath(
-					d, o.Stroke, JsNumber.ToString(o.StrokeWidth), "none", null, DashArray(o.StrokeLineDash), DashOffset(o.StrokeLineDashOffset)),
-				RoughOpSetType.FillPath => new RoughSvgPath(
-					d, "none", "0", o.Fill ?? "", drawable.Shape is "curve" or "polygon" ? "evenodd" : null, null, null),
-				_ => new RoughSvgPath(
-					d, o.Fill ?? "", JsNumber.ToString(FillWeight(o)), "none", null, DashArray(o.FillLineDash), DashOffset(o.FillLineDashOffset)),
-			});
+			var paint = Paint(drawable, drawing);
+			paths.Add(new RoughSvgPath(
+				OpsToPath(drawing, o.Check, o.Budget),
+				paint.Stroke,
+				JsNumber.ToString(paint.StrokeWidth),
+				paint.Fill,
+				paint.FillRule,
+				paint.DashArray is { } dash ? string.Join(' ', dash.Select(JsNumber.ToString)).Trim() : null,
+				paint.HasDashOffset ? JsNumber.ToString(paint.DashOffset) : null));
 		}
 
 		return paths;
+	}
+
+	/// <summary>The paint of the path of one op set of <paramref name="drawable"/>, which <see cref="Draw"/> writes as strings.</summary>
+	public static RoughPathPaint Paint(RoughDrawable drawable, RoughOpSet drawing)
+	{
+		var o = drawable.Options;
+		return drawing.Type switch
+		{
+			RoughOpSetType.Path => new(o.Stroke, o.StrokeWidth, "none", null, o.StrokeLineDash, o.StrokeLineDashOffset),
+			RoughOpSetType.FillPath => new("none", 0, o.Fill ?? "", drawable.Shape is "curve" or "polygon" ? "evenodd" : null, null, 0),
+			_ => new(o.Fill ?? "", FillWeight(o), "none", null, o.FillLineDash, o.FillLineDashOffset),
+		};
 	}
 
 	/// <summary><c>opsToPath</c> without fixed decimals.</summary>
@@ -78,13 +105,6 @@ internal static class RoughSvg
 
 	/// <summary><c>fillSketch</c>'s stroke width: the fill weight, or half the stroke width when it is negative.</summary>
 	private static double FillWeight(RoughOptions o) => o.FillWeight < 0 ? o.StrokeWidth / 2 : o.FillWeight;
-
-	private static string? DashArray(IReadOnlyList<double>? dash) =>
-		dash is null ? null : string.Join(' ', dash.Select(JsNumber.ToString)).Trim();
-
-	/// <summary>roughjs sets the offset only when it is truthy, which 0 and NaN are not.</summary>
-	private static string? DashOffset(double offset) =>
-		offset != 0 && !double.IsNaN(offset) ? JsNumber.ToString(offset) : null;
 
 	private static string Number(double value) => JsNumber.ToString(value);
 }

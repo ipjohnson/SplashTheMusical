@@ -169,7 +169,16 @@ internal static class HachureFill
 				next = ix + 1;
 			}
 
-			activeEdges.RemoveAll(edge => edge.YMax <= y);
+			var kept = 0;
+			for (var i = 0; i < activeEdges.Count; i++)
+			{
+				if (activeEdges[i].YMax > y)
+				{
+					activeEdges[kept++] = activeEdges[i];
+				}
+			}
+
+			activeEdges.RemoveRange(kept, activeEdges.Count - kept);
 			JsSort.Sort(activeEdges, static (ae1, ae2) => ae1.X == ae2.X ? 0 : (ae1.X - ae2.X) / Math.Abs(ae1.X - ae2.X));
 			if (hachureStepOffset != 1 || iteration % gap == 0)
 			{

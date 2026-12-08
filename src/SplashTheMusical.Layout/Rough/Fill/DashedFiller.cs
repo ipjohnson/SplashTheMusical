@@ -30,7 +30,7 @@ internal static class DashedFiller
 				var startY = p1.Y + lstart * sin + startOffset * sin;
 				var endX = p1.X + lend * cos + startOffset * cos;
 				var endY = p1.Y + lend * sin + startOffset * sin;
-				ops.AddRange(RoughRenderer.DoubleLineFillOps(startX, startY, endX, endY, o));
+				RoughRenderer.DoubleLineFillOps(startX, startY, endX, endY, o, ops);
 			}
 		}
 

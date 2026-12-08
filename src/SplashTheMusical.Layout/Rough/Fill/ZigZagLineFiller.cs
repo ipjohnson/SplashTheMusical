@@ -40,8 +40,8 @@ internal static class ZigZagLineFiller
 				var endY = p1.Y + lend * sin;
 				var middleX = startX + dz * toothCos;
 				var middleY = startY + dz * toothSin;
-				ops.AddRange(RoughRenderer.DoubleLineFillOps(startX, startY, middleX, middleY, o));
-				ops.AddRange(RoughRenderer.DoubleLineFillOps(middleX, middleY, endX, endY, o));
+				RoughRenderer.DoubleLineFillOps(startX, startY, middleX, middleY, o, ops);
+				RoughRenderer.DoubleLineFillOps(middleX, middleY, endX, endY, o, ops);
 			}
 		}
 
