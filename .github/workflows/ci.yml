@@ -191,7 +191,8 @@ jobs:
   # The budget of section 6 of the parity plan on every pull request: each parse and render row of a measured type in
   # docs/benchmarks/mermaider-baseline.md is no slower than Mermaider's by the median ratio of alternating rounds of one
   # process, and allocates no byte more, or is held to its row of docs/benchmarks/over-budget.txt. Each render-attributes
-  # row is held to a factor of STM's render. It runs on macOS, as the benchmarks job does, because the listed ratios are
+  # row is held to a factor of STM's render. The render of a case Mermaider draws unlike STM, such as one in the handDrawn
+  # look, is held to its lines of docs/benchmarks/own-budget.txt instead of Mermaider's row. It runs on macOS, as the benchmarks job does, because the listed ratios are
   # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request.
   budget:
     name: budget (${{ matrix.job }})

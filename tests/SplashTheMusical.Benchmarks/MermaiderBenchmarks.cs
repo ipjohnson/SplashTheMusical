@@ -16,12 +16,14 @@ public class MermaiderBenchmarks
 	/// <summary>
 	/// Each stage Mermaider runs without an exception on a case it draws, as <see cref="MermaiderDrawing"/> decides, as
 	/// <c>case/stage</c>. A case Mermaider does not draw has no row, so STM's rows of it are held only to their own numbers.
+	/// A case it draws unlike STM has its <c>parse</c> row and no <c>render</c> row, as <see cref="MermaiderVerdict.HasRow"/>
+	/// says, and <c>docs/benchmarks/own-budget.txt</c> holds STM's render of it.
 	/// </summary>
 	public static IEnumerable<string> Cases() =>
 		from c in BenchmarkSet.Selected()
-		where MermaiderDrawing.Draws(c.Source)
+		let verdict = MermaiderDrawing.Judge(c.Source)
 		from stage in new[] { "parse", "render" }
-		where BenchmarkSet.Measures(c.Id + "/" + stage) && Runs(stage, c.Source)
+		where verdict.HasRow(stage) && BenchmarkSet.Measures(c.Id + "/" + stage) && Runs(stage, c.Source)
 		select c.Id + "/" + stage;
 
 	/// <summary>The case id and the stage, as <c>case/stage</c>.</summary>

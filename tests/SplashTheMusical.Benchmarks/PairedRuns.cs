@@ -29,6 +29,16 @@ public static class PairedRuns
 	public const int AotWarmupMilliseconds = 500;
 
 	/// <summary>
+	/// The environment of a JIT process that times a row of <c>docs/benchmarks/own-budget.txt</c>, whose bytes line is
+	/// exact. With dynamic PGO the JIT's tier-1 code depends on what the process sampled, and 7 of 25 processes allocated
+	/// 56 B more than the rest on state-medium's render, on both sides. Without it 25 of 25 allocated the same.
+	/// </summary>
+	public static readonly IReadOnlyDictionary<string, string> WithoutDynamicPgo = new Dictionary<string, string>(StringComparer.Ordinal)
+	{
+		["DOTNET_TieredPGO"] = "0",
+	};
+
+	/// <summary>
 	/// Measures the layered engine against the dagre port with the paired program's <c>layout</c> mode under one job:
 	/// one process per row when it times them, as <see cref="Measure"/> does, and one process for all when it counts only
 	/// bytes, which do not depend on what ran before.
@@ -88,7 +98,8 @@ public static class PairedRuns
 					row.Case + "/" + row.Stage,
 					Repository.Resolve("corpus/" + BenchmarkSet.Find(row.Case).CorpusCase + ".mmd"),
 				];
-				results.AddRange(Execute(program, arguments).Select(line => Parse(job, line)));
+				var environment = job == "JIT" && row.Stage == Budget.OwnStage ? WithoutDynamicPgo : null;
+				results.AddRange(Execute(program, arguments, environment).Select(line => Parse(job, line)));
 			}
 		}
 
@@ -126,12 +137,17 @@ public static class PairedRuns
 	}
 
 	/// <summary>Runs a program and returns the lines it writes, with its error output passed through.</summary>
-	private static List<string> Execute(string program, IEnumerable<string> arguments)
+	private static List<string> Execute(string program, IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment = null)
 	{
 		var start = new ProcessStartInfo(program) { RedirectStandardOutput = true, UseShellExecute = false };
 		foreach (var argument in arguments)
 		{
 			start.ArgumentList.Add(argument);
+		}
+
+		foreach (var (name, value) in environment ?? new Dictionary<string, string>())
+		{
+			start.Environment[name] = value;
 		}
 
 		using var process = Process.Start(start) ?? throw new InvalidOperationException($"Could not start {program}");
