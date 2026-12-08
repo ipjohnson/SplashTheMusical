@@ -24,8 +24,9 @@ gives in short.
 ## A preset
 
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
-the order the source writes them, `pulse` raises each node in turn and `flow` marches dashes along every edge. A preset
-takes options as a map, such as the time of one step and whether the animation repeats.
+the order the source writes them, `pulse` raises each node in turn and `flow` marches dashes along every edge. `auto` picks the
+story of the diagram's type: a flowchart flows along its longest path, and a sequence diagram traces its messages. A
+preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
 

@@ -254,7 +254,7 @@ internal sealed partial class AnimationReader
 			Report(
 				AnimationProblemCode.InvalidValue,
 				preset,
-				$"{Describe(preset.Value)} is not a preset: write build, trace, flow or pulse",
+				$"{Describe(preset.Value)} is not a preset: write {PresetList}",
 				Scalar(preset.Value) is { } text ? Suggestions.Closest(text, Presets) : null);
 			return null;
 		}
@@ -281,7 +281,8 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
-	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>.
+	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> is the preset the type's
+	/// <see cref="IAnimationOrder.Auto"/> gives, along its path when the block has no <c>path</c> of its own.
 	/// </summary>
 	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
 	{
@@ -298,7 +299,22 @@ internal sealed partial class AnimationReader
 		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
 		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
 		var from = options.TryGetValue("from", out var fromNode) ? ReadFrom(fromNode, name, path is not null) : null;
-		var order = _order(from);
+		if (name == "auto")
+		{
+			if (_order.Auto(from) is not { } auto)
+			{
+				Report(
+					AnimationProblemCode.OptionNotApplicable,
+					node,
+					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow or pulse");
+				return new Expansion([], [], TimeSpan.Zero);
+			}
+
+			name = auto.Preset;
+			path ??= auto.Path is { } route ? PathOf(route) : null;
+		}
+
+		var order = _order.Natural(from);
 		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
 
 		var steps = new List<StepDraft>();
@@ -488,6 +504,34 @@ internal sealed partial class AnimationReader
 		}
 
 		return new PathDraft(nodes, hops);
+	}
+
+	/// <summary>The path along the nodes of <paramref name="ids"/>, each linked to the next, or <c>null</c> when one is not in the scope or not linked.</summary>
+	private PathDraft? PathOf(IReadOnlyList<string> ids)
+	{
+		var nodes = new List<ScopeElement>(ids.Count);
+		foreach (var id in ids)
+		{
+			if (_scope.Find(id) is not { } element)
+			{
+				return null;
+			}
+
+			nodes.Add(element);
+		}
+
+		var hops = new List<ScopeHop>(ids.Count - 1);
+		for (var i = 0; i + 1 < nodes.Count; i++)
+		{
+			if (_scope.Hop(nodes[i], nodes[i + 1], null, ids[i], ids[i + 1], out _) is not { } hop)
+			{
+				return null;
+			}
+
+			hops.Add(hop);
+		}
+
+		return hops.Count > 0 ? new PathDraft(nodes, hops) : null;
 	}
 
 	/// <summary>The node <c>from</c> names, or <c>null</c> when it names none or does not apply to the preset.</summary>
