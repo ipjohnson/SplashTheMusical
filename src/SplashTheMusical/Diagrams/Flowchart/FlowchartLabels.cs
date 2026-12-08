@@ -18,7 +18,14 @@ internal static class FlowchartLabels
 	/// The label's text, and the Font Awesome icons it draws, as <c>fa:fa-name</c>. An HTML label reads each line break
 	/// as a space. An SVG label's lines are separate <c>tspan</c> elements, so they run together.
 	/// </summary>
-	public static string Text(string label, FlowchartLabelType type, bool htmlLabels = true, List<string>? icons = null)
+	public static string Text(string label, FlowchartLabelType type, bool htmlLabels = true, List<string>? icons = null) =>
+		Text(label, type, htmlLabels, icons, backslashBreaks: true);
+
+	/// <summary>The text of a run of an HTML Markdown label, where <c>\n</c> is text, as <c>markdownToHTML</c> leaves it.</summary>
+	public static string MarkdownRunText(string run, bool htmlLabels) =>
+		Text(run, FlowchartLabelType.Text, htmlLabels, null, backslashBreaks: !htmlLabels);
+
+	private static string Text(string label, FlowchartLabelType type, bool htmlLabels, List<string>? icons, bool backslashBreaks)
 	{
 		if (!htmlLabels)
 		{
@@ -34,9 +41,13 @@ internal static class FlowchartLabels
 		{
 			MarkdownText(text, html);
 		}
-		else
+		else if (backslashBreaks)
 		{
 			LineBreaks(text, html);
+		}
+		else
+		{
+			html.Append(text);
 		}
 
 		text = html.ToString();
@@ -720,7 +731,7 @@ internal static class FlowchartLabels
 
 	/// <summary>Decodes the character reference at the start of <paramref name="text"/>, or writes the <c>&amp;</c>.</summary>
 	/// <returns>The number of characters read.</returns>
-	private static int Entity(ReadOnlySpan<char> text, StringBuilder output)
+	internal static int Entity(ReadOnlySpan<char> text, StringBuilder output)
 	{
 		var semicolon = text.IndexOf(';');
 		if (semicolon > 1)

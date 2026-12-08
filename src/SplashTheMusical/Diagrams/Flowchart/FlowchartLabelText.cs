@@ -149,7 +149,7 @@ internal static class FlowchartLabelText
 				foreach (var (text, bold, italic) in MarkdownRuns(segment.Trim(' ')))
 				{
 					var shown = html && !autoWrap ? text.Replace(' ', NoBreakSpace) : text;
-					AddRun(runs, FlowchartLabels.Text(shown, FlowchartLabelType.Text, html), bold, italic);
+					AddRun(runs, FlowchartLabels.MarkdownRunText(shown, html), bold, italic);
 				}
 			}
 			else

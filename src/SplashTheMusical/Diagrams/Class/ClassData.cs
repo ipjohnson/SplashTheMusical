@@ -4,8 +4,9 @@ namespace SplashTheMusical.Diagrams.Class;
 
 /// <summary>
 /// What mermaid.js's <c>ClassDB</c> holds after it reads a <see cref="ClassDocument"/>: the port of the actions
-/// <c>classDiagram.jison</c> calls, in the order it calls them. Text is the db's text with the source's entity codes,
-/// before <c>sanitizeText</c>, which the label code applies when it draws it.
+/// <c>classDiagram.jison</c> calls, in the order it calls them. Text is the db's text with the source's entity codes.
+/// Members, the annotations of members and relation labels are sanitized as the db sanitizes them, and the label code
+/// applies <c>sanitizeText</c> to the rest when it draws it.
 /// </summary>
 internal sealed class ClassData
 {
@@ -54,7 +55,7 @@ internal sealed class ClassData
 				{
 					case ClassAnnotation:
 						return true;
-					case ClassMemberStatement { Member: { } member } when ClassMemberText.IsUnreadableMethod(member):
+					case ClassMemberStatement { Member: { } member } when ClassMemberText.IsUnreadableMethod(LabelSanitizer.SanitizeText(member)):
 						return true;
 					case ClassDefinition definition when IsBlank(definition.Label) || IsBlank(definition.Name):
 						return true;
@@ -125,7 +126,8 @@ internal sealed class ClassData
 			case ClassDefinition definition:
 				return ReadDefinition(definition);
 			case ClassMemberStatement { Member: { } member } memberStatement:
-				return AddMember(memberStatement.ClassName, member);
+				// cleanupLabel sanitizes the text after the colon before addMember reads it.
+				return AddMember(memberStatement.ClassName, LabelSanitizer.SanitizeText(member));
 			case ClassMemberStatement:
 				return true;
 			case ClassAnnotation annotation:
@@ -282,11 +284,12 @@ internal sealed class ClassData
 		var text = ClassMemberText.Trim(member);
 		if (text.StartsWith("<<", StringComparison.Ordinal) && text.EndsWith(">>", StringComparison.Ordinal) && text.Length >= 4)
 		{
-			node.Annotations.Add(text[2..^2]);
+			node.Annotations.Add(LabelSanitizer.SanitizeText(text[2..^2]));
 		}
 		else if (text.IndexOf(')', StringComparison.Ordinal) > 0)
 		{
-			if (ClassMemberText.Method(text) is not { } method)
+			// ClassMember's constructor sanitizes the member before parseMember reads it.
+			if (ClassMemberText.Method(LabelSanitizer.SanitizeText(text)) is not { } method)
 			{
 				Error = "Cannot read properties of undefined (reading 'startsWith')";
 				return false;
@@ -296,7 +299,7 @@ internal sealed class ClassData
 		}
 		else if (text.Length > 0)
 		{
-			node.Attributes.Add(ClassMemberText.Attribute(text));
+			node.Attributes.Add(ClassMemberText.Attribute(LabelSanitizer.SanitizeText(text)));
 		}
 
 		return true;
@@ -333,7 +336,7 @@ internal sealed class ClassData
 			Type1 = type1,
 			Type2 = type2,
 			Line = relation.Line,
-			Title = relation.Label,
+			Title = relation.Label is { } label ? LabelSanitizer.SanitizeText(label) : null,
 		});
 	}
 

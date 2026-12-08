@@ -28,6 +28,14 @@ public class FlowchartLabelsTests
 		FlowchartLabels.Text(label, FlowchartLabelType.Text).Should().Be(expected);
 
 	[Test]
+	public void AnHtmlMarkdownLabelKeepsABackslashNAsText()
+	{
+		var lines = FlowchartLabelText.Lines("one\\ntwo", FlowchartLabelType.Markdown, true);
+
+		lines.Should().ContainSingle().Which.Select(run => run.Text).Should().Equal(["one\\ntwo"]);
+	}
+
+	[Test]
 	public void HtmlLabelTakesOutIcons()
 	{
 		var icons = new List<string>();
