@@ -166,7 +166,7 @@ wherever the token is: once per parsed statement, front matter entry and directi
 measures, every 1,024 iterations of the dagre port's loops over the graph, before each word a label wraps at, and before
 each element a renderer draws. `RenderSvg` of a source gives the parse and the render one deadline.
 `MaxNodesAfterLayout` counts the nodes of the dagre layouts with the dummy nodes of long edges, and is checked before
-the ordering phase. For a host's layout engine it counts the nodes and groups, and is checked before the call. A crash fuzzer runs 100,000 mutated sources per diagram type on every pull request.
+the ordering phase. For a host's layout engine it counts the nodes and groups, and is checked before the call. A crash fuzzer runs 8 million mutated sources per diagram type each night, and lists each distinct crash in one issue.
 
 ## SVG for viewers without CSS
 

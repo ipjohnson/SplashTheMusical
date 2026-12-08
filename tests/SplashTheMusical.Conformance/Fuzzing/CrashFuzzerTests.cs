@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using SplashTheMusical.Conformance.Fuzzing;
 
 namespace SplashTheMusical.Conformance;
@@ -7,28 +8,83 @@ public class CrashFuzzerTests
 	private static readonly string[] Seeds = ["flowchart LR\n  A((a)) --> B[b]\n", "stateDiagram-v2\n  [*] --> S\n"];
 
 	[Test]
-	public void KeepsEachSourceTheTargetThrowsOnWithAnExceptionOtherThanAParseException()
+	public void KeepsTheShortestSourceAndTheCountOfEachSignature()
 	{
+		static bool Broken(string source) => source.Contains("((", StringComparison.Ordinal) && source.Contains("[b]", StringComparison.Ordinal);
+		static bool Unsupported(string source) => source.StartsWith("state", StringComparison.Ordinal) && source.Contains("-->", StringComparison.Ordinal);
 		var run = CrashFuzzer.Run("test", Seeds, 2000, 3, () => source =>
 		{
-			if (source.Contains("((", StringComparison.Ordinal) && source.Contains("[b]", StringComparison.Ordinal))
+			if (Broken(source))
 			{
 				throw new InvalidOperationException("broken");
+			}
+
+			if (Unsupported(source))
+			{
+				throw new NotSupportedException("unsupported");
 			}
 
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, "refused", 1, 1));
 		}, TimeSpan.FromSeconds(5), threads: 4);
 
-		run.Finds.Should().HaveCount(CrashFuzzer.MaxFinds);
+		var sources = Enumerable.Range(0, 2000).Select(i => (Index: (long)i, Source: CrashFuzzer.Source(Seeds, 3, i))).ToList();
+		var broken = sources.Where(s => Broken(s.Source)).OrderBy(s => s.Source.Length).ThenBy(s => s.Index).ToList();
+		var unsupported = sources.Where(s => Unsupported(s.Source)).OrderBy(s => s.Source.Length).ThenBy(s => s.Index).ToList();
+		broken.Should().NotBeEmpty();
+		unsupported.Should().NotBeEmpty();
+		VerifyEquivalent(
+			run.Finds.Select(f => (f.Signature, f.Index, f.Count)).ToHashSet(),
+			new[] { ("System.InvalidOperationException", broken[0].Index, (long)broken.Count), ("System.NotSupportedException", unsupported[0].Index, (long)unsupported.Count) }.ToHashSet());
 		foreach (var find in run.Finds)
 		{
-			find.Problem.Should().StartWith("System.InvalidOperationException: broken");
+			find.Problem.Should().StartWith(find.Signature + ": ");
 			find.Source.Should().Be(CrashFuzzer.Source(Seeds, 3, find.Index));
 		}
+
+		run.Sources.Should().Be(2000);
 	}
 
 	[Test]
-	public void KeepsASourceThatTakesLongerThanTheDeadline()
+	public void StopsAtTheCapOfSignaturesRatherThanAtACountOfFinds()
+	{
+		var run = CrashFuzzer.Run("test", Seeds, 1_000_000, 3, () => source => throw (source.Length % 3) switch
+		{
+			0 => new InvalidOperationException("a"),
+			1 => new ArgumentException("b"),
+			_ => new NotSupportedException("c"),
+		}, TimeSpan.FromSeconds(5), threads: 4, maxSignatures: 2);
+
+		run.Finds.Count.Should().BeGreaterThanOrEqualTo(2);
+		run.Sources.Should().BeLessThan(1_000_000);
+
+		var many = CrashFuzzer.Run("test", Seeds, 500, 3, () => _ => throw new InvalidOperationException("one cause"), TimeSpan.FromSeconds(5), threads: 4);
+		many.Finds.Should().HaveCount(1);
+		many.Finds[0].Count.Should().Be(500);
+		many.Sources.Should().Be(500);
+	}
+
+	[Test]
+	public void SignsAnExceptionWithItsTypeAndTheMethodOfItsFirstFrameInStm()
+	{
+		const string trace = """
+			   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+			   at SplashTheMusical.Diagrams.UseCase.UseCaseDb.<AddBoundary>b__12_0(String name) in /home/runner/work/src/UseCaseDb.cs:line 120
+			   at SplashTheMusical.Diagrams.UseCase.UseCaseParser.Parse(ReadOnlySpan`1 source) in /home/runner/work/src/UseCaseParser.cs:line 40
+			   at SplashTheMusical.Conformance.Fuzzing.CrashFuzzer.<>c__DisplayClass6_0.<Run>b__0()
+			""";
+		var moved = trace.Replace("line 120", "line 131", StringComparison.Ordinal).Replace("b__12_0", "b__14_1", StringComparison.Ordinal);
+		const string signature = "System.Collections.Generic.KeyNotFoundException at SplashTheMusical.Diagrams.UseCase.UseCaseDb.<AddBoundary>b";
+
+		CrashFuzzer.Signature("System.Collections.Generic.KeyNotFoundException", trace).Should().Be(signature);
+		CrashFuzzer.Signature("System.Collections.Generic.KeyNotFoundException", moved).Should().Be(signature);
+		CrashFuzzer.FirstFrame(trace).Should().Be("at SplashTheMusical.Diagrams.UseCase.UseCaseDb.<AddBoundary>b__12_0(String name) in /home/runner/work/src/UseCaseDb.cs:line 120");
+		CrashFuzzer.Signature("System.InvalidOperationException", "   at SplashTheMusical.Layout.Dagre.Order.Run(Graph g) in /x/Order.cs:line 9").Should().Be("System.InvalidOperationException at SplashTheMusical.Layout.Dagre.Order.Run");
+		CrashFuzzer.Signature("System.InvalidOperationException", "   at SplashTheMusical.Conformance.CrashFuzzerTests.Throw()").Should().Be("System.InvalidOperationException");
+		CrashFuzzer.Signature("System.InvalidOperationException", null).Should().Be("System.InvalidOperationException");
+	}
+
+	[Test]
+	public void KeepsASourceThatTakesLongerThanTheDeadlineTwice()
 	{
 		var run = CrashFuzzer.Run("test", Seeds, 200, 3, () => source =>
 		{
@@ -38,8 +94,27 @@ public class CrashFuzzerTests
 			}
 		}, TimeSpan.FromMilliseconds(200), threads: 2);
 
-		run.Finds.Count.Should().BeGreaterThan(0);
+		run.Finds.Should().HaveCount(1);
+		run.Finds[0].Signature.Should().Be(CrashFuzzer.Deadline);
 		run.Finds[0].Problem.Should().Contain("past the 0.2 s deadline", $"{run.Finds[0].Problem}");
+		run.Finds[0].Count.Should().BeGreaterThan(0);
+	}
+
+	[Test]
+	public void DropsASourcePastTheDeadlineWhoseSecondRenderIsInsideIt()
+	{
+		var seen = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
+		var run = CrashFuzzer.Run("test", Seeds, 200, 3, () => source =>
+		{
+			if (source.StartsWith("state", StringComparison.Ordinal) && source.Contains("-->", StringComparison.Ordinal) && seen.TryAdd(source, true))
+			{
+				Thread.Sleep(250);
+			}
+		}, TimeSpan.FromMilliseconds(200), threads: 2);
+
+		seen.IsEmpty.Should().BeFalse();
+		run.Finds.Should().BeEmpty();
+		run.Sources.Should().Be(200);
 	}
 
 	[Test]
@@ -55,8 +130,28 @@ public class CrashFuzzerTests
 		}, TimeSpan.FromMilliseconds(100), threads: 2);
 		release.Set();
 
-		run.Finds.Count.Should().BeGreaterThan(0);
-		run.Finds[^1].Problem.Should().Be("did not return within 0.2 s");
+		run.Finds.Should().HaveCount(1);
+		run.Finds[0].Signature.Should().Be(CrashFuzzer.Deadline);
+		run.Finds[0].Problem.Should().Be("did not return within 0.2 s");
+		run.Sources.Should().BeLessThan(1_000_000);
+	}
+
+	[Test]
+	public void DropsASourceThatDidNotReturnWhenItReturnsInTimeOnASecondRender()
+	{
+		using var release = new ManualResetEventSlim();
+		var stalled = 0;
+		var run = CrashFuzzer.Run("test", Seeds, 1_000_000, 3, () => source =>
+		{
+			if (source.Contains("((", StringComparison.Ordinal) && Interlocked.Exchange(ref stalled, 1) == 0)
+			{
+				release.Wait();
+			}
+		}, TimeSpan.FromMilliseconds(100), threads: 2);
+		release.Set();
+
+		stalled.Should().Be(1);
+		run.Finds.Should().BeEmpty();
 		run.Sources.Should().BeLessThan(1_000_000);
 	}
 
