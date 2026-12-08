@@ -24,6 +24,11 @@ The run fails in these cases:
 - A package in `package.json` asks for a newer Node in its `engines` field. puppeteer 25.17.0 asks for 22.12.0. Under
   Node 22.7.0 a run over `corpus/` stops answering after a few hundred cases, so mise.toml pins Node 22.23.
 - A case has a diagram type that `extract.mjs` has no extractor for. Add one.
+- mermaid.js takes longer than `ORACLE_CASE_TIMEOUT` milliseconds, a minute when it is not set, on a case. mermaid.js
+  loops forever on some sources, such as some state diagrams with a transition from a child state to its composite
+  state. The run closes the page, finishes the cases the other pages have started and names the case. Take it out of
+  the folder. A facts file records what mermaid.js answers, and a case that never finishes has no answer to record.
+- A page fails while it runs a case. The message names the case.
 
 - `mermaid.min.js` does not hold dagre's `layout` function exactly once. The [dagre dumps](#dagre-files) section says
   why the runner looks for it.
@@ -117,6 +122,13 @@ Two runs on the same machine write byte-identical files. `mise run oracle-test` 
   before each case, so a case's output does not depend on the cases before it.
 - The counters of mermaid's `generateId`, which numbers ids such as a state diagram's last concurrent region, restart
   with each seed. `hookGenerateId` in `dumps.mjs` exposes them.
+- mermaid's config goes back to the site config before each case. `render` leaves the front matter and directives of
+  the case it drew in the config, and `extractFacts` parses each case once with `getDiagramFromText` before it renders
+  it, which reads the config as it finds it. Without the reset a gitGraph case after one that sets `mainBranchName`
+  starts with that branch instead of `main`. That first parse is under the site config for every case, so a gitGraph
+  case that sets `mainBranchName` and checks it out is refused, which `GitDb` in STM reproduces.
+- The facts files are the same on one page as on many. Running the corpus with `ORACLE_PAGES=1` and without it checks
+  this.
 - The page loads from a made-up origin, `http://oracle.invalid`, which serves only `tools/oracle/node_modules` and
   `tools/oracle/fonts`. Every other request is refused, so a run never reaches the network.
 - Every text is drawn and measured in the bundled font. The font section below says how.
