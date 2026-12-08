@@ -3,14 +3,3 @@ bug #368
 fuzz-4afb029cb0f20e42	L1
 fuzz-4afb029cb0f20e42	L2
 fuzz-4afb029cb0f20e42	L3
-fuzz-61d15d8b779a83bb	L1
-fuzz-61d15d8b779a83bb	L2
-fuzz-61d15d8b779a83bb	L3
-fuzz-975fb7d26af731a8	L1
-fuzz-975fb7d26af731a8	L2
-fuzz-975fb7d26af731a8	L3
-fuzz-cfb8867f0e6c96ed	L1
-fuzz-cfb8867f0e6c96ed	L3
-fuzz-d01b31387ea4476e	L1
-fuzz-d01b31387ea4476e	L2
-fuzz-d01b31387ea4476e	L3
