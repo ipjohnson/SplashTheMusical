@@ -44,7 +44,12 @@
 .compare-large { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .compare-large figure { margin: 0; }
 .compare-large figcaption { font-weight: 600; margin-bottom: 4px; }
-.compare-large img { display: block; max-width: 100%; background: #fff; border: 1px solid var(--vp-c-divider); border-radius: 4px; }
+.compare-marked {
+	position: relative; width: fit-content; max-width: 100%;
+	background: #fff; border: 1px solid var(--vp-c-divider); border-radius: 4px;
+}
+.compare-large img { display: block; max-width: 100%; }
+.compare-region { position: absolute; box-sizing: border-box; border: 2px solid #e00000; pointer-events: none; }
 .compare-large .compare-missing { min-height: 120px; border-radius: 4px; }
 .compare-slider { width: 100%; }
 .compare-history { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }

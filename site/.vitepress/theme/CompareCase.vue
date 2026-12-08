@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { load, imageUrl, sourceUrl, typeUrl, issueUrl, formatScore, hasWorst, passRule, repository } from './data.js'
+import { load, imageUrl, sourceUrl, typeUrl, issueUrl, formatScore, hasWorst, passRule, worstText, regionStyle, repository } from './data.js'
 
 const name = ref('')
 const history = ref()
@@ -33,6 +33,16 @@ const snapshotOf = id => index.value?.snapshots.find(s => s.id === id)
 const snapshot = computed(() => entry.value && snapshotOf(entry.value.snapshot))
 const openIssues = computed(() => issues.value[name.value] ?? [])
 
+// The natural size of each shown image, by its hash, which the mark over the worst region is placed by.
+const sizes = ref({})
+const measured = e => {
+	sizes.value = { ...sizes.value, [e.target.dataset.hash]: [e.target.naturalWidth, e.target.naturalHeight] }
+}
+const mark = hash => {
+	const size = sizes.value[hash]
+	return entry.value?.region && size ? regionStyle(entry.value.region, ...size) : undefined
+}
+
 watch(entry, async e => {
 	source.value = undefined
 	if (e?.source) source.value = await fetch(sourceUrl(e.source)).then(r => (r.ok ? r.text() : undefined))
@@ -57,13 +67,15 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 			Snapshot <a :href="`${repository}/commit/${snapshot?.commit}`">{{ entry.snapshot }}</a>,
 			mermaid.js {{ snapshot?.mermaid }}.
 			Similarity <strong>{{ formatScore(entry.score) }}</strong> against a threshold of {{ history.threshold }},
-			<template v-if="hasWorst(entry)">worst region <strong>{{ formatScore(entry.worst) }}</strong> against a floor of {{ history.floor }}, </template>
-			<template v-else-if="entry.score !== null">no worst-region score in this snapshot, </template>
 			<span :class="['compare-outcome', entry.outcome.replace('/', '')]">{{ entry.outcome }}</span>.
 		</p>
 		<p>
 			{{ passRule(history) }}<span v-if="history.reportOnly"> {{ type }} is report-only, so its scores are not judged.</span>
 		</p>
+		<p v-if="hasWorst(entry)">
+			{{ worstText(entry) }}<template v-if="entry.region"> (marked on the images)</template>.
+		</p>
+		<p v-else-if="entry.score !== null">This snapshot has no score for the least similar block.</p>
 		<div class="compare-actions">
 			<a class="compare-button brand" :href="report" target="_blank" rel="noopener">Report a difference</a>
 			<a v-if="entry.source" class="compare-button" :href="withBase('/playground#case=' + entry.source)">Open in the playground</a>
@@ -74,12 +86,18 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 		<div class="compare-large">
 			<figure>
 				<figcaption>mermaid.js</figcaption>
-				<img v-if="entry.oracle" :src="imageUrl(entry.oracle)" alt="mermaid.js's drawing" />
+				<div v-if="entry.oracle" class="compare-marked">
+					<img :src="imageUrl(entry.oracle)" :data-hash="entry.oracle" alt="mermaid.js's drawing" @load="measured" />
+					<span v-if="mark(entry.oracle)" class="compare-region" :style="mark(entry.oracle)" title="The least similar block"></span>
+				</div>
 				<span v-else class="compare-missing">mermaid.js refuses this case</span>
 			</figure>
 			<figure>
 				<figcaption>STM</figcaption>
-				<img v-if="entry.stm" :src="imageUrl(entry.stm)" alt="STM's drawing" />
+				<div v-if="entry.stm" class="compare-marked">
+					<img :src="imageUrl(entry.stm)" :data-hash="entry.stm" alt="STM's drawing" @load="measured" />
+					<span v-if="mark(entry.stm)" class="compare-region" :style="mark(entry.stm)" title="The least similar block"></span>
+				</div>
 				<span v-else class="compare-missing">STM drew nothing</span>
 			</figure>
 		</div>
@@ -98,7 +116,7 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 					<span v-else class="compare-missing">nothing</span>
 					<span>{{ e.snapshot }}</span>
 					<span>{{ formatScore(e.score) }}</span>
-					<span v-if="hasWorst(e)">worst {{ formatScore(e.worst) }}</span>
+					<span v-if="hasWorst(e)" title="The least similar block">block {{ formatScore(e.worst) }}</span>
 				</button>
 			</div>
 		</template>

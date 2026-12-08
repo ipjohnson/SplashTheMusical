@@ -6,7 +6,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { fixedDigits, generatedCommits, sameGeneratedIds } from './generated-ids.mjs'
-import { startFloor, startThreshold } from './tolerances.mjs'
+import { startThreshold } from './tolerances.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 
@@ -237,11 +237,17 @@ function corpus(cases, tolerances) {
 	return dir
 }
 
-// Each case's outcome, mean and worst region from scores.txt.
+// Each case's outcome, mean, worst region and the worst region's block from scores.txt.
 const readRows = dir => Object.fromEntries(readScores(dir).trim().split('\n').slice(1).map(l => {
-	const [name, outcome, mean, worst] = l.split('\t')
-	return [name, { outcome, mean: Number(mean), worst: Number(worst) }]
+	const [name, outcome, mean, worst, x, y, side] = l.split('\t')
+	return [name, { outcome, mean: Number(mean), worst: Number(worst), region: { x: Number(x), y: Number(y), side: Number(side) } }]
 }))
+
+// What a one-word change in a label drawn at its own size scores at most in its block. The planted changes of the
+// measurement in tools/oracle/README.md's L4 section scored about 0.42 to 0.6.
+const changedBlock = 0.6
+
+const unchanged = { mean: 1, worst: 1 }
 
 // Flowcharts at the size mermaid.js draws them: boxes with 16px labels joined by arrows.
 const flowchart = labels => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${labels.length * 160} 110">${labels.map((label, i) =>
@@ -249,28 +255,34 @@ const flowchart = labels => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 	+ `<text x="${i * 160 + 75}" y="61" font-size="16" text-anchor="middle" fill="#333">${label}</text>`
 	+ (i ? `<path d="M${i * 160 - 20} 55 H${i * 160 + 6}" stroke="#333" stroke-width="2"/>` : '')).join('')}</svg>`
 
-test('fails a drawing that differs from mermaid.js only in one word of one label, whose mean passes', () => {
+test('reports the block of a label with one word changed, and passes or fails the drawing by its mean', () => {
 	const labels = ['Start', 'Check order', 'Ship parcel', 'Done']
+	// Each changed drawing with the index of its changed label.
 	const planted = {
-		'flowchart/start': ['Begin', 'Check order', 'Ship parcel', 'Done'],
-		'flowchart/check': ['Start', 'Pack order', 'Ship parcel', 'Done'],
-		'flowchart/ship': ['Start', 'Check order', 'Send parcel', 'Done'],
-		'flowchart/done': ['Start', 'Check order', 'Ship parcel', 'Stop'],
+		'flowchart/start': [0, ['Begin', 'Check order', 'Ship parcel', 'Done']],
+		'flowchart/check': [1, ['Start', 'Pack order', 'Ship parcel', 'Done']],
+		'flowchart/ship': [2, ['Start', 'Check order', 'Send parcel', 'Done']],
+		'flowchart/done': [3, ['Start', 'Check order', 'Ship parcel', 'Stop']],
 	}
 	const cases = { 'flowchart/same': { source: 'flowchart LR\n', oracle: flowchart(labels), stm: flowchart(labels) } }
-	for (const [name, stm] of Object.entries(planted)) cases[name] = { source: 'flowchart LR\n', oracle: flowchart(labels), stm: flowchart(stm) }
+	for (const [name, [, stm]] of Object.entries(planted)) cases[name] = { source: 'flowchart LR\n', oracle: flowchart(labels), stm: flowchart(stm) }
 	const dir = corpus(cases, { flowchart: { canvas: 0.05, overlap: 0.8, raster: startThreshold } })
-	const result = run(dir)
+	const result = run(dir, { cases: Object.keys(cases).join(',') })
 	assert.equal(result.status, 0, result.stderr)
 
 	const rows = readRows(dir)
-	assert.deepEqual(rows['flowchart/same'], { outcome: 'pass', mean: 1, worst: 1 })
-	for (const name of Object.keys(planted)) {
-		assert.equal(rows[name].outcome, 'fail', name)
-		assert.ok(rows[name].mean >= startThreshold, `${name}: the mean ${rows[name].mean} passes alone`)
-		assert.ok(rows[name].worst < startFloor, `${name}: worst region ${rows[name].worst}`)
+	assert.deepEqual({ ...rows['flowchart/same'], region: undefined }, { outcome: 'pass', ...unchanged, region: undefined })
+	for (const [name, [changed]] of Object.entries(planted)) {
+		const { outcome, mean, worst, region } = rows[name]
+		assert.ok(mean >= startThreshold, `${name}: the mean ${mean}`)
+		assert.equal(outcome, 'pass', `${name}: the outcome follows the mean`)
+		assert.ok(worst < changedBlock, `${name}: worst region ${worst}`)
+		assert.equal(region.side, 32, name)
+		// The block overlaps the changed label's box, which spans x from changed * 160 + 10 to changed * 160 + 140.
+		assert.ok(region.x + region.side > changed * 160 + 10 && region.x < changed * 160 + 140, `${name}: block at ${region.x}, ${region.y}`)
+		assert.ok(region.y + region.side > 30 && region.y < 80, `${name}: block at ${region.x}, ${region.y}`)
+		assert.ok(isPng(path.join(dir, 'images', name + '.png')), name)
 	}
-	for (const name of Object.keys(planted)) assert.ok(isPng(path.join(dir, 'images', name + '.png')), name)
 })
 
 // A gitGraph drawn as mermaid.js draws its commits, each label under its bullet. A label of null draws no text.
@@ -291,9 +303,12 @@ test('passes a gitGraph whose only difference is its generated commit ids, and s
 	assert.equal(result.status, 0, result.stderr)
 
 	const rows = readRows(dir)
-	assert.deepEqual(rows['git/generated'], { outcome: 'pass', mean: 1, worst: 1 })
-	assert.equal(rows['git/no-label'].outcome, 'fail')
-	assert.ok(rows['git/no-label'].worst < startFloor, `${rows['git/no-label'].worst}`)
+	assert.deepEqual({ ...rows['git/generated'], region: undefined }, { outcome: 'pass', ...unchanged, region: undefined })
+	const noLabel = rows['git/no-label']
+	assert.equal(noLabel.outcome, noLabel.mean >= startThreshold ? 'pass' : 'fail', 'the outcome follows the mean')
+	assert.ok(noLabel.worst < changedBlock, `${noLabel.worst}`)
+	// The missing label is the first commit's, under the bullet at x 50.
+	assert.ok(noLabel.region.x < 85 && noLabel.region.y + noLabel.region.side > 45, `block at ${noLabel.region.x}, ${noLabel.region.y}`)
 	// A label whose sequence number differs keeps its digits, and its text is compared.
 	assert.ok(rows['git/other-sequence'].worst < 0.9, `${rows['git/other-sequence'].worst}`)
 })

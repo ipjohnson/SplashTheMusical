@@ -6,9 +6,9 @@
 // The outcomes of each type's cases are written to <outcomes-dir>/<type>.txt.
 //
 // A case's oracle acceptance comes from its facts file, and STM's from whether stm-svg-dir has its SVG. The threshold
-// and floor of a type come from <corpus-dir>/tolerances/<type>.json through tolerances.mjs. A case passes when its mean
-// similarity is at least the threshold and its worst region's is at least the floor. The run fails when an accepted case
-// has no oracle SVG. Both SVGs of a case pass through generated-ids.mjs before they are drawn.
+// of a type comes from <corpus-dir>/tolerances/<type>.json through tolerances.mjs. A case passes when its mean similarity
+// is at least the threshold. Its worst region is reported and does not decide the outcome. The run fails when an
+// accepted case has no oracle SVG. Both SVGs of a case pass through generated-ids.mjs before they are drawn.
 // With oracle-raster-dir, mermaid.js's raster of each accepted case is kept there and reused while its SVG, Chromium,
 // this script and the bundled fonts are unchanged.
 //
@@ -25,7 +25,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkPinned } from './pinned.mjs'
 import { caseCache, pageCount, pool, sha256 } from './case-cache.mjs'
-import { openPage, pageFiles } from './l4-page.mjs'
+import { openPage, pageFiles, regionSide } from './l4-page.mjs'
 import { sameGeneratedIds } from './generated-ids.mjs'
 import { rasterTolerance } from './tolerances.mjs'
 
@@ -143,7 +143,7 @@ if (missing.length) {
 const kept = new Set()
 const results = await pool(names, pages, async (name, page) => {
 	const type = name.split('/')[0]
-	const { threshold, floor, reportOnly } = rasterTolerance(corpusDir, type)
+	const { threshold, reportOnly } = rasterTolerance(corpusDir, type)
 	const oracle = oracleAccepts(name) ? drawnSvg(oracleSvgDir, name) : undefined
 	const stm = drawnSvg(stmSvgDir, name)
 	if (oracle === undefined && stm === undefined) return { name, type, outcome: 'n/a' }
@@ -162,8 +162,8 @@ const results = await pool(names, pages, async (name, page) => {
 		const { width, height } = await page.stageOf(stm)
 		writePng(stmRasterDir, name, (await stmRaster(page, name, stm, undefined, undefined, width, height)).png)
 	}
-	const passed = score !== undefined && score.mean >= threshold && score.worst >= floor
-	return { name, type, threshold, floor, score, passed, outcome: reportOnly ? 'report' : passed ? 'pass' : 'fail', oracle, stm }
+	const passed = score !== undefined && score.mean >= threshold
+	return { name, type, threshold, score, passed, outcome: reportOnly ? 'report' : passed ? 'pass' : 'fail', oracle, stm }
 })
 
 // The image pass below reads the cache again, so the counts are those of the scoring pass.
@@ -183,7 +183,8 @@ const imageCases = []
 for (const r of results) {
 	counts[r.outcome]++
 	outcomes.push(`${r.name}\t${r.outcome}`)
-	const score = r.score === undefined ? [] : [r.score.mean.toFixed(4), r.score.worst.toFixed(4)]
+	const { region } = r.score ?? {}
+	const score = r.score === undefined ? [] : [r.score.mean.toFixed(4), r.score.worst.toFixed(4), region.x, region.y, region.side]
 	scores.push([r.name, r.outcome, ...score].join('\t'))
 	if (r.outcome === 'n/a') continue
 	// The first imagesPerType failing cases of each type in name order, or every wanted case.
@@ -194,8 +195,8 @@ for (const r of results) {
 	}
 }
 
-// mermaid.js's raster on the left and STM's on the right, under a caption with the case, the two scores and their
-// limits. A side without an SVG is grey.
+// mermaid.js's raster on the left and STM's on the right, under a caption with the case, the similarity, its
+// threshold and the worst region's score. A side without an SVG is grey.
 await pool(imageCases, pages, async (r, page) => {
 	let oraclePng
 	let width = 1
@@ -214,7 +215,7 @@ await pool(imageCases, pages, async (r, page) => {
 	const stmPng = r.stm && (await stmRaster(page, r.name, r.stm, r.oracle, oraclePng, width, height)).png
 	const caption = r.score === undefined
 		? r.oracle === undefined ? 'mermaid.js refuses it' : 'STM drew nothing'
-		: `similarity ${r.score.mean.toFixed(4)}, threshold ${r.threshold}; worst region ${r.score.worst.toFixed(4)}, floor ${r.floor}`
+		: `similarity ${r.score.mean.toFixed(4)}, threshold ${r.threshold}; least similar ${regionSide} by ${regionSide} block ${r.score.worst.toFixed(4)}, marked in red`
 	await page.sideBySide(imagesDir, r.name, [['mermaid.js', oraclePng], ['STM', stmPng]], width, height, caption, r.score?.region)
 })
 await closePages()

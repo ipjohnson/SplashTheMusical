@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, passRule } from './data.js'
+import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, passRule, worstText } from './data.js'
 
 const props = defineProps({ type: { type: String, required: true } })
 
@@ -76,7 +76,7 @@ const shortName = name => name.slice(props.type.length + 1)
 					<span class="compare-name">{{ shortName(c.name) }}</span>
 					<span :class="['compare-outcome', c.outcome.replace('/', '')]">{{ c.outcome }}</span>
 					<span>{{ formatScore(c.score) }}</span>
-					<span v-if="hasWorst(c)" title="The worst region's similarity">worst {{ formatScore(c.worst) }}</span>
+					<span v-if="hasWorst(c)" :title="worstText(c) + '. It does not decide the outcome.'">block {{ formatScore(c.worst) }}</span>
 					<span v-if="changed(c.name)" title="This case has more than one snapshot">history</span>
 					<span v-if="issues[c.name]?.length">{{ issues[c.name].length }} open {{ issues[c.name].length === 1 ? 'issue' : 'issues' }}</span>
 				</div>

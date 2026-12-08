@@ -903,20 +903,21 @@ pixels apart, with the constants of Wang et al. 2004. Identical rasters score 1 
   [tolerance file](../../corpus/tolerances/README.md), 0.9 by default.
 - The worst region is the least mean over the windows of one 32 by 32 pixel block. The raster is tiled into blocks from
   its top left corner, and a window belongs to the block its top left corner is in, so a block at the right or bottom
-  edge has the windows that start in it. The floor of a type is `rasterFloor` in its tolerance file, 0.6 by default.
+  edge has the windows that start in it.
 
-The worst region exists because a difference in one place changes few windows, so the mean barely moves: a gitGraph
-commit label with another text passed by the mean alone. The floor of 0.6 was measured by planting a one-word change in
-one label of STM's SVG of passing cases of every judged type. Under 0.6 are a word changed in a label drawn at its own
-size and a text or an arrow moved by 2 or 3 pixels. Over it are a text row moved by 1 pixel and many word changes on a
-stage scaled down to 800 pixels, where a word covers less of a block. `raster.test.mjs` holds that a one-word change in a
-flowchart label fails while its mean passes.
+The outcome follows the similarity alone. The worst region is reported, in `scores.txt`, in the caption and as a red
+square on the side-by-side image and on the site's case page, and it is not judged. It shows where a difference in one
+place is, which barely moves the mean: a gitGraph commit label with another text passed by the mean alone. A floor on it
+was measured by planting a one-word change in one label of STM's SVG of passing cases of every judged type. At 0.6 it
+failed only 53 of the 133 planted changes and failed 192 cases that pass today, many of them for text or an arrow 1 to 3
+pixels off, so no floor is set. `raster.test.mjs` holds that a one-word change in a flowchart label scores well under 1
+in its block while the outcome follows the mean.
 
 | Outcome | When |
 |---|---|
 | `n/a` | Neither side has an SVG |
 | `report` | The type's tolerance file sets `rasterReportOnly` |
-| `pass` | Both sides have an SVG, the similarity is at least the threshold and the worst region at least the floor |
+| `pass` | Both sides have an SVG and the similarity is at least the threshold |
 | `fail` | Otherwise, including when only one side has an SVG |
 
 ### Generated commit ids
@@ -931,15 +932,15 @@ and the source gives no commit its text, so an id a user writes, such as `1-abcd
 type draws random text: mermaid.js's other random ids name elements and are not drawn.
 
 mermaid.js places a rotated commit label from the width of its random text, so such a label can still sit a pixel or
-two from STM's. `git` lowers its floor to 0.45 for that.
+two from STM's, and its worst region can be low.
 
 The run writes these files:
 
 | File | Lines |
 |---|---|
 | `<outcomes-dir>/<type>.txt`, in `corpus/l4` for `mise run raster` | A comment line, then case and outcome per case of the type, sorted by UTF-16 code unit. A run of every case deletes the file of a type without cases |
-| `<images-dir>/scores.txt` | A comment line, then case, outcome, similarity and worst region to 4 decimals per case. The two scores are left out when one side has no SVG |
-| `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases under the threshold or the floor of each type, under a caption with both scores and their limits. A red square marks the worst region on both sides. A side without an SVG is grey |
+| `<images-dir>/scores.txt` | A comment line, then per case the case, outcome, similarity and worst region to 4 decimals, and the worst region's left, top and side in raster pixels. The scores and the region are left out when one side has no SVG |
+| `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases under the threshold of each type, under a caption with the similarity, the threshold and the worst region. A red square marks the worst region on both sides. A side without an SVG is grey |
 | `$STM_RASTER_DIR/<name>.png` | With `STM_RASTER_DIR` set, STM's raster of every case STM draws, at the size of mermaid.js's raster. The site's comparison section takes them, with mermaid.js's rasters from oracle-raster-dir |
 
 `corpus/l4` is committed, one file per type, so branches that change different types change different files.

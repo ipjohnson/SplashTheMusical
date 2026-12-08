@@ -20,14 +20,28 @@ export const absolute = url => new URL(url, window.location.href).href
 
 export const formatScore = score => (score === null || score === undefined ? 'no score' : score.toFixed(4))
 
-// An entry of a snapshot taken before scores.txt had the worst region has no worst.
+// An entry of a snapshot taken before scores.txt had the worst region has no worst and no region.
 export const hasWorst = entry => entry.worst !== null && entry.worst !== undefined
 
-// The L4 pass rule of a type, with its threshold and floor. A history written before the floor states only the threshold.
 export const passRule = history =>
-	history.floor === undefined
-		? `A case passes when its similarity is at least ${history.threshold}.`
-		: `A case passes when its similarity is at least ${history.threshold} and its worst region, the least similar 32 by 32 pixel block of the raster, is at least ${history.floor}.`
+	`A case passes when its similarity is at least ${history.threshold}. The least similar block of the raster is shown, and it does not decide the outcome.`
+
+// The worst region's score, such as "Least similar 32 by 32 block: 0.4100".
+export const worstText = entry => {
+	const side = entry.region?.side ?? 32
+	return `Least similar ${side} by ${side} block: ${formatScore(entry.worst)}`
+}
+
+// The style that places a mark over an entry's region on an image of the raster, from the image's natural size.
+export const regionStyle = (region, width, height) => {
+	const share = (part, whole) => `${(100 * part) / whole}%`
+	return {
+		left: share(region.x, width),
+		top: share(region.y, height),
+		width: share(Math.min(region.side, width - region.x), width),
+		height: share(Math.min(region.side, height - region.y), height),
+	}
+}
 export const percent = (part, whole) => (whole ? ((100 * part) / whole).toFixed(1) + '%' : '-')
 
 // The last entry of each case that is still in the corpus.
@@ -43,7 +57,7 @@ export function issueUrl({ name, entry, snapshot, history, source }) {
 	params.set('title', `[${name}] `)
 	params.set('case', name)
 	params.set('snapshot', snapshot ? `${snapshot.id} (${repository}/commit/${snapshot.commit}), mermaid.js ${snapshot.mermaid}` : entry.snapshot)
-	const worst = hasWorst(entry) ? `, worst region ${formatScore(entry.worst)} against a floor of ${history.floor}` : ''
+	const worst = hasWorst(entry) ? `, ${worstText(entry).toLowerCase()}` : ''
 	params.set('score', `${formatScore(entry.score)} against a threshold of ${history.threshold}${worst}, outcome ${entry.outcome}`)
 	const images = [
 		entry.oracle ? `mermaid.js:\n![mermaid.js](${absolute(imageUrl(entry.oracle))})` : 'mermaid.js: no drawing',
