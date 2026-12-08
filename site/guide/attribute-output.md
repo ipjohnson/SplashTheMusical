@@ -10,8 +10,8 @@ var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
 string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes });
 ```
 
-`stm render --attributes` does the same on the command line. The default stays `SvgOutput.Stylesheet`, mermaid.js's
-own output with its scoped stylesheet.
+`stm render --attributes` does the same on the command line. The default stays the
+[stylesheet output](./stylesheet-output), mermaid.js's own output with its scoped stylesheet.
 
 ## What it leaves out
 

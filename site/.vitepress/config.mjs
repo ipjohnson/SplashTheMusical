@@ -32,9 +32,28 @@ export default defineConfig({
 					text: 'Guide',
 					items: [
 						{ text: 'Getting started', link: '/guide/getting-started' },
-						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
 						{ text: 'Looks', link: '/guide/looks' },
+					],
+				},
+				{
+					text: 'Output',
+					items: [
+						{ text: 'The stylesheet output', link: '/guide/stylesheet-output' },
+						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+						{ text: 'Compact output', link: '/guide/compact-output' },
 						{ text: 'Animated diagrams', link: '/guide/animation' },
+					],
+				},
+				{
+					text: 'Extending STM',
+					items: [
+						{ text: 'Extension points', link: '/guide/extending/' },
+						{ text: 'Text measurers', link: '/guide/extending/text-measurer' },
+						{ text: 'Icons', link: '/guide/extending/icons' },
+						{ text: 'Layout engines', link: '/guide/extending/layout-engine' },
+						{ text: 'Theme providers', link: '/guide/extending/theme-provider' },
+						{ text: 'Looks and colour schemes', link: '/guide/extending/looks' },
+						{ text: 'The style cache', link: '/guide/extending/style-cache' },
 					],
 				},
 			],
