@@ -9,7 +9,7 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// Writes a <see cref="TreeViewDocument"/> as <c>treeView.langium</c> reads it: the keyword, then the title and the
 /// accessibility statements, then one row per node, indented four spaces per level below the top. A row is the name,
 /// with <c>/</c> after a directory's, then <c>:::class</c>, <c>icon(…)</c> and <c>## description</c>. A name is written
-/// bare where <c>BARE_NAME</c> reads it back as itself, and otherwise in double quotes, or in single quotes when it has a
+/// bare where <c>BARE_NAME</c> reads it back as itself before the row's annotations, and otherwise in double quotes, or in single quotes when it has a
 /// double quote. When a name holds a box-drawing character, which would make <c>boxDrawingPreprocessor.ts</c> read the
 /// rows as box-drawn, the rows below the top are written after <c>├── </c>, with each name quoted.
 /// </summary>
@@ -76,10 +76,14 @@ internal static class TreeViewWriter
 		output.Append(written);
 	}
 
-	/// <summary>Whether <paramref name="token"/>, a name with the <c>/</c> of a directory, is one <c>BARE_NAME</c> that reads back as itself.</summary>
-	internal static bool IsBare(string token) =>
+	/// <summary>
+	/// Whether <paramref name="token"/>, a name with the <c>/</c> of a directory, is one <c>BARE_NAME</c> that reads back
+	/// as itself before <paramref name="annotations"/>. A name that ends with space and <c>:::</c> is not one before
+	/// <c> icon(</c>, which <c>CLASS_ANNOTATION</c> would read as the class <c>icon</c>.
+	/// </summary>
+	internal static bool IsBare(string token, string annotations = "") =>
 		token.Length > 0
-		&& TreeViewLexer.BareName(token) == token.Length
+		&& TreeViewLexer.BareName(token + annotations) == token.Length
 		&& token[^1] is not (' ' or '\t')
 		&& !token.StartsWith("treeView-beta", StringComparison.Ordinal)
 		&& !token.StartsWith("%%", StringComparison.Ordinal)
@@ -142,7 +146,8 @@ internal static class TreeViewWriter
 		}
 
 		var token = node.NodeType == TreeViewNodeType.Directory ? name + "/" : name;
-		if (!preferQuotes && IsBare(token))
+		var annotations = Annotations(node);
+		if (!preferQuotes && IsBare(token, annotations))
 		{
 			output.Append(token);
 		}
@@ -154,15 +159,23 @@ internal static class TreeViewWriter
 		{
 			output.Append('\'').Append(token).Append('\'');
 		}
-		else if (IsBare(token))
+		else if (IsBare(token, annotations))
 		{
 			output.Append(token);
 		}
 		else
 		{
-			throw new ArgumentException($"The tree view name {name} has both quotes and is not a bare name, so no form holds it.", nameof(node));
+			throw new ArgumentException($"The tree view name {name} has both quotes and is not a bare name before {annotations}, so no form holds it.", nameof(node));
 		}
 
+		output.Append(annotations).Append('\n');
+	}
+
+	/// <summary>The <c>:::class</c>, <c>icon(…)</c> and <c>## description</c> of <paramref name="node"/>'s row, each after a space.</summary>
+	private static string Annotations(TreeViewNode node)
+	{
+		var name = node.Name;
+		var annotations = new StringBuilder();
 		if (node.CssClass is { } cssClass)
 		{
 			if (cssClass.Length == 0 || TreeViewLexer.ClassAnnotation(":::" + cssClass) != cssClass.Length + 3)
@@ -170,7 +183,7 @@ internal static class TreeViewWriter
 				throw new ArgumentException($"The class {cssClass} of tree view node {name} is not [A-Za-z_][\\w-]*.", nameof(node));
 			}
 
-			output.Append(" :::").Append(cssClass);
+			annotations.Append(" :::").Append(cssClass);
 		}
 
 		if (node.Icon is { } icon)
@@ -180,7 +193,7 @@ internal static class TreeViewWriter
 				throw new ArgumentException($"The icon {icon} of tree view node {name} is not an Iconify reference that icon(…) holds.", nameof(node));
 			}
 
-			output.Append(" icon(").Append(icon).Append(')');
+			annotations.Append(" icon(").Append(icon).Append(')');
 		}
 
 		if (node.Description is { } description)
@@ -191,10 +204,10 @@ internal static class TreeViewWriter
 				throw new ArgumentException($"The description {description} of tree view node {name} does not read back as itself.", nameof(description));
 			}
 
-			output.Append(" ## ").Append(description);
+			annotations.Append(" ## ").Append(description);
 		}
 
-		output.Append('\n');
+		return annotations.ToString();
 	}
 
 	/// <summary>
