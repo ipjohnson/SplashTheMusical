@@ -87,6 +87,24 @@ public class FlowchartParserTests
 	}
 
 	[Test]
+	public void AMemberAnEarlierSubgraphHoldsIsRecordedAsDropped()
+	{
+		var document = Parse("flowchart TD\nsubgraph one\nsubgraph inner\nA\nend\nB\nend\nsubgraph two\nA\nA\nC\nend\nsubgraph one\nB\nend");
+
+		SequenceAssert.Equal(document.Subgraphs.Select(subgraph => (subgraph.Id, string.Join(",", subgraph.Nodes))), ("inner", "A"), ("one", "inner,B"), ("two", "C"));
+		SequenceAssert.Equal(document.DroppedSubgraphMembers, new FlowchartDroppedMember("A", "inner", "two"));
+	}
+
+	[Test]
+	public void AMemberHeldByASubgraphNestedInTheListingOneIsNotDropped()
+	{
+		var document = Parse("flowchart TD\nsubgraph inner\nA\nend\nsubgraph outer\ninner\nA\nend");
+
+		SequenceAssert.Equal(document.Subgraphs.Select(subgraph => (subgraph.Id, string.Join(",", subgraph.Nodes))), ("inner", "A"), ("outer", "inner"));
+		document.DroppedSubgraphMembers.Should().BeEmpty();
+	}
+
+	[Test]
 	public void LinkStyleAddsFillNoneAndInterpolate()
 	{
 		var document = Parse("flowchart TD\nA --> B\nlinkStyle 0 interpolate basis stroke:red\n");

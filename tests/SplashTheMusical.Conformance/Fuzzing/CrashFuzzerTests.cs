@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using SplashTheMusical.Conformance.Fuzzing;
 
 namespace SplashTheMusical.Conformance;
@@ -103,16 +102,17 @@ public class CrashFuzzerTests
 	[Test]
 	public void DropsASourcePastTheDeadlineWhoseSecondRenderIsInsideIt()
 	{
-		var seen = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
+		// One slow render, 750 ms short of the watchdog's twice the deadline, so a loaded runner does not end the run.
+		var slept = 0;
 		var run = CrashFuzzer.Run("test", Seeds, 200, 3, () => source =>
 		{
-			if (source.StartsWith("state", StringComparison.Ordinal) && source.Contains("-->", StringComparison.Ordinal) && seen.TryAdd(source, true))
+			if (source.StartsWith("state", StringComparison.Ordinal) && source.Contains("-->", StringComparison.Ordinal) && Interlocked.Exchange(ref slept, 1) == 0)
 			{
-				Thread.Sleep(250);
+				Thread.Sleep(1250);
 			}
-		}, TimeSpan.FromMilliseconds(200), threads: 2);
+		}, TimeSpan.FromSeconds(1), threads: 2);
 
-		seen.IsEmpty.Should().BeFalse();
+		slept.Should().Be(1);
 		run.Finds.Should().BeEmpty();
 		run.Sources.Should().Be(200);
 	}

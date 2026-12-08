@@ -734,8 +734,9 @@ lists the files parallel types share.
    `StrictStyling`, which is not about colours. The Theming section says what a host gets.
 3. **Leniency.** This plan refuses what mermaid.js refuses. Mermaider accepts 208 such sources on purpose. A
    `ParseOptions.Lenient` mode could keep that behaviour.
-4. **Math.** KaTeX labels need a math typesetter. The options are to leave them out, to draw the source text, or to
-   add a typesetter as a separate package.
+4. **Math.** Awaiting the owner's decision. KaTeX labels need a math typesetter.
+   [decisions/math.md](decisions/math.md) gives the corpus counts and each option's size, AOT fit and parity cost, and
+   recommends a typesetter of STM's own in a separate package.
 5. **Dependency injection.** Settled on 2026-11-29. `Services.AddSplashTheMusical` in the core registers the library,
    as section 5 describes.
 6. **Target frameworks.** This plan targets `net10.0` only.

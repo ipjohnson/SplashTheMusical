@@ -106,6 +106,19 @@ public class FlowchartWriterTests
 	}
 
 	[Test]
+	public void AMemberAnEarlierSubgraphHoldsIsListedAgainInTheSubgraphItWasDroppedFrom()
+	{
+		var document = (FlowchartDocument)Mermaid.Default.Parse("swimlane-beta LR\nsubgraph lane1\nsubgraph inner\na\nend\nend\nsubgraph lane2\na\nb\nend");
+
+		var written = Mermaid.Default.Write(document);
+
+		written.Should().EndWith("    subgraph lane2\n        b\n        a\n    end\n");
+		var again = (FlowchartDocument)Mermaid.Default.Parse(written);
+		SequenceAssert.Equal(again.DroppedSubgraphMembers, [.. document.DroppedSubgraphMembers]);
+		Mermaid.Default.Write(again).Should().Be(written);
+	}
+
+	[Test]
 	public void ATitleNeitherBracketsNorTheBareFormReadBackIsRefused()
 	{
 		var document = new FlowchartDocument { Subgraphs = { new FlowchartSubgraph("S", "a ] b") } };

@@ -18,8 +18,10 @@ internal static class SwimlaneDrawing
 	private const double DefaultLanePadding = 20;
 
 	/// <summary>Lays out and paints the nodes and edges, which must hold no self loop.</summary>
-	public static FlowchartDrawing Draw(List<FlowNode> nodes, List<FlowEdge> edges, string direction, MermaidConfig config, FlowchartMeasure measure, FlowchartDagre painter, Checkpoint checkpoint)
+	/// <param name="dropped">The document's <see cref="FlowchartDocument.DroppedSubgraphMembers"/>.</param>
+	public static FlowchartDrawing Draw(List<FlowNode> nodes, List<FlowEdge> edges, IReadOnlyList<FlowchartDroppedMember> dropped, string direction, MermaidConfig config, FlowchartMeasure measure, FlowchartDagre painter, Checkpoint checkpoint)
 	{
+		DropLanesEmptiedBySharedNodes(nodes, edges, dropped);
 		var lanes = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var node in nodes)
 		{
@@ -162,6 +164,67 @@ internal static class SwimlaneDrawing
 		}
 
 		return drawing;
+	}
+
+	/// <summary>
+	/// <c>dropLanesEmptiedBySharedNodes</c>: a lane that lists a node another lane keeps is removed when it holds no node
+	/// and no edge starts or ends at it. The lanes are <c>buildLaneModel</c>'s without pools, the groups with no parent,
+	/// since the parser keeps no <c>laneRole</c>.
+	/// </summary>
+	private static void DropLanesEmptiedBySharedNodes(List<FlowNode> nodes, List<FlowEdge> edges, IReadOnlyList<FlowchartDroppedMember> dropped)
+	{
+		if (dropped.Count == 0)
+		{
+			return;
+		}
+
+		var byId = new Dictionary<string, FlowNode>(StringComparer.Ordinal);
+		var lanes = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var node in nodes)
+		{
+			byId[node.Id] = node;
+			if (node.IsGroup && string.IsNullOrEmpty(node.ParentId))
+			{
+				lanes.Add(node.Id);
+			}
+		}
+
+		var emptied = new List<string>();
+		foreach (var member in dropped)
+		{
+			var keptByLane = lanes.Contains(member.KeptBy) ? member.KeptBy : LaneIdOf(member.KeptBy, byId, lanes);
+			if (!string.IsNullOrEmpty(keptByLane) && keptByLane != member.DroppedFrom && lanes.Contains(member.DroppedFrom) && !emptied.Contains(member.DroppedFrom))
+			{
+				emptied.Add(member.DroppedFrom);
+			}
+		}
+
+		foreach (var laneId in emptied)
+		{
+			var index = nodes.FindIndex(n => n.Id == laneId);
+			if (index >= 0 && !nodes.Exists(n => n.ParentId == laneId) && !edges.Exists(e => e.Start == laneId || e.End == laneId))
+			{
+				nodes.RemoveAt(index);
+			}
+		}
+	}
+
+	/// <summary><c>buildLaneModel</c>'s <c>laneIdOf</c>: the first lane among the parents of <paramref name="id"/>, or <c>null</c>.</summary>
+	private static string? LaneIdOf(string id, Dictionary<string, FlowNode> byId, HashSet<string> lanes)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal) { id };
+		var current = byId.GetValueOrDefault(id)?.ParentId;
+		while (!string.IsNullOrEmpty(current) && seen.Add(current))
+		{
+			if (lanes.Contains(current))
+			{
+				return current;
+			}
+
+			current = byId.GetValueOrDefault(current)?.ParentId;
+		}
+
+		return null;
 	}
 
 	/// <summary><c>runSwimlaneLayoutCore</c>'s options.</summary>
