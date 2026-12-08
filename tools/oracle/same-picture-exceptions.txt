@@ -29,7 +29,6 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-tex
 er/e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-default	italic text, which the attribute output draws upright	#322
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-elk-layout	italic text, which the attribute output draws upright	#322
-er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-handdrawn-look	italic text, which the attribute output draws upright	#322
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-default	italic text, which the attribute output draws upright	#322
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
