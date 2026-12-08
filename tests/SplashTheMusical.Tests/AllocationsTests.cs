@@ -62,6 +62,35 @@ public class AllocationsTests
 		afterCollection.Should().BeGreaterThan(1000);
 	}
 
+	[Test]
+	public void MeasuresTheSameBytesWhileAnotherThreadStartsBackgroundCollections()
+	{
+		using var stop = new CancellationTokenSource();
+		var load = Enumerable.Range(0, 4).Select(_ => new Thread(() =>
+		{
+			// A live set the background collections mark for a while, and arrays on the large object heap that start them.
+			var kept = new object[10_000];
+			for (var i = 0; !stop.IsCancellationRequested; i++)
+			{
+				kept[i % kept.Length] = i % 200 == 0 ? new byte[100_000] : new byte[200];
+			}
+
+			GC.KeepAlive(kept);
+		})).ToList();
+		load.ForEach(thread => thread.Start());
+		try
+		{
+			var measured = Enumerable.Range(0, 200).Select(_ => Allocations.WithoutCollections(() => Allocations.Once(() => ManyObjects(10_000)))).ToList();
+
+			measured.Where(bytes => bytes != 10_000 * ObjectBytes).Should().BeEmpty($"{string.Join(", ", measured.Distinct())}");
+		}
+		finally
+		{
+			stop.Cancel();
+			load.ForEach(thread => thread.Join());
+		}
+	}
+
 	// A weak reference's target can outlive a gen0 collection: one that another test's thread starts while a call holds
 	// the target promotes it. This cache drops its value at every gen0 collection instead.
 	private sealed class CollectedCache
@@ -86,6 +115,14 @@ public class AllocationsTests
 	// NoInlining and the static sink keep the JIT from allocating the objects on the stack.
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static object OneObject() => new();
+
+	private static void ManyObjects(int count)
+	{
+		for (var i = 0; i < count; i++)
+		{
+			Sink = OneObject();
+		}
+	}
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static object TwoObjects()

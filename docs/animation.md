@@ -37,6 +37,10 @@ caption for each step. So steps are part of the model, and every output can be p
   as a choice.
 - `stm animate --expand` prints the tracks and marks any basic form becomes, so an author can start with a word and
   edit the result.
+- An agent that has the `SplashTheMusical` package finds the skill `skills/splashthemusical-animate/SKILL.md` in it,
+  which says which action tells which story, how to name targets and which YAML values need quotes. Its source is
+  `src/SplashTheMusical/skills/splashthemusical-animate/SKILL.md`. A change that adds a preset or an action adds its
+  row to the skill's tables.
 - Every form resolves to a list of steps, each with a begin, an end and a label, which a host shows as "Step 3 of 6"
   with previous and next buttons.
 - A diagram plays as soon as it is shown. After its last step it holds the final state for a rest, returns to the
@@ -169,6 +173,7 @@ A preset is one word, or a map with `preset` and its options.
 
 | Preset | What it does |
 |---|---|
+| `auto` | Plays the story that fits the diagram's type, as [auto](#auto) gives it. |
 | `build` | Starts empty and shows each element in the diagram's natural order. |
 | `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
 | `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
@@ -201,8 +206,28 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
 | `pulse` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
 
-`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `pulse` on a
-graph, and only without `path`.
+`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
+`pulse` on a graph, and only without `path`.
+
+### Auto
+
+`auto` becomes one of the other presets, so an author animates a diagram with one word and gets the story its type
+tells. `auto` never builds, because showing a diagram piece by piece tells no story.
+
+| Type | `auto` becomes |
+|---|---|
+| Flowchart | `flow` along the longest path from a starting node |
+| Sequence | `trace`: a dot along each message in source order |
+
+The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
+roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
+visits each node once. Of the longest paths, the one with the earliest start and then the earliest declared edges is
+taken. A flowchart without edges has no path, and `auto` flows nothing. With `path`, `auto` runs its preset along that
+route instead.
+
+A diagram module gives its auto through `IAnimationOrder.Auto`, as an `AnimationAuto` with the preset and the path. A
+type whose module returns no auto reports `OptionNotApplicable`, and its message names the presets the type has.
+`stm animate --expand` prints the tracks and marks `auto` became.
 
 ### Natural order
 
@@ -1285,6 +1310,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
   the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
+  `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
+  fails when the skill has no table row for a preset or an action the reader takes.
 
 ## Rejected
 

@@ -4,14 +4,11 @@
 # Chromium's getBBox of the SVG edge label "link" is 25.027 wide, where STM's advance widths give 25.016.
 bug #152
 e2e-class-diagram-nightly-check-0-should-render-a-simple-class-diagram
-# STM measures the member "__ private data __" as bold "private data", where marked keeps it as text, because the
-# opening __ is followed by a space.
+# STM measures these members other than marked's tokens: "testArray()\]" has marked's escape token, and
+# "__quack()test__" has a tab between its opening __ and "quack".
 bug #187
 fuzz-15e95ad6eed81d46
 fuzz-65ae97014bbd3f29
-fuzz-741df04e5d01b413
-fuzz-a7ee25bc2bfd04e8
-parser-classdiagram-016
 bug #349
 fuzz-1a93c1d943238082
 fuzz-3dbbd9b961186c27
@@ -28,8 +25,6 @@ fuzz-115741e3e18acb8d
 fuzz-152ad74f46b40f20
 fuzz-76fdb31d9e8f7429
 bug #351
-fuzz-5af21efbc43b06bc
 fuzz-ccf07391c8fd42a2
-fuzz-f0516acedb5e55fc
 bug #353
 fuzz-21afb6d6987d8a0b

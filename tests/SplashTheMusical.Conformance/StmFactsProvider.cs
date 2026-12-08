@@ -465,7 +465,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			if (!hidden.Contains(subgraph.Id))
 			{
 				var collapsed = IsCollapsed(subgraph.Id);
-				nodes.Add((subgraph.Id, !collapsed, subgraph.Title, subgraph.LabelType, collapsed ? "collapsedGroup" : "rect", null));
+				nodes.Add((subgraph.Id, !collapsed, FlowchartLabels.SubgraphTitle(subgraph.Title), subgraph.LabelType, collapsed ? "collapsedGroup" : "rect", null));
 				_ = nodeIds.Add(subgraph.Id);
 			}
 		}
@@ -479,7 +479,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 			// An icon or image node's shape is its frame.
 			var shape = node.Icon is not null || node.Image is not null ? "rect" : ShortShapeName(FlowchartShapes.Drawn(node));
-			nodes.Add((node.Id, false, node.Label, node.LabelType, shape, node));
+			nodes.Add((node.Id, false, FlowchartLabels.Sanitized(node.Label), node.LabelType, shape, node));
 		}
 
 		var members = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -496,6 +496,8 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			}
 		}
 
+		var clusters = new HashSet<string>(StringComparer.Ordinal);
+		ClusterIds(layout.Root, clusters);
 		var icons = new List<string>();
 		foreach (var node in nodes)
 		{
@@ -504,8 +506,11 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			{
 				var list = members.TryGetValue(node.Id, out var m) ? m : [];
 				list.Sort(StringComparer.Ordinal);
-				// The dagre renderer draws a subgraph without members as a node, so it has no cluster label.
-				var groupLabel = list.Count == 0 && config.Layout == "dagre" ? "" : FlowchartLabels.Text(node.Label, node.LabelType, htmlEdgeLabels);
+				// The dagre renderer draws a subgraph without members as a node, so it has no cluster label. The swimlane
+				// layout draws no lane that a node listed in another lane leaves empty.
+				var groupLabel = list.Count == 0 && (config.Layout == "dagre" || (config.Layout == "swimlane" && !clusters.Contains(node.Id)))
+					? ""
+					: FlowchartLabels.Text(node.Label, node.LabelType, htmlEdgeLabels);
 				facts.Add(ConfigLines.Line("group", node.Id, groupLabel, string.Join(',', list)));
 				continue;
 			}
@@ -559,8 +564,25 @@ public sealed partial class StmFactsProvider : IFactsProvider
 				FlowchartStroke.Dotted => "dotted",
 				_ => "solid",
 			};
-			var edgeLabel = !htmlEdgeLabels && edgeLabels.TryGetValue(index, out var edgeBox) ? SvgText(edgeBox) : FlowchartLabels.Text(edge.Label, edge.LabelType, htmlEdgeLabels);
+			var edgeLabel = !htmlEdgeLabels && edgeLabels.TryGetValue(index, out var edgeBox) ? SvgText(edgeBox) : FlowchartLabels.Text(FlowchartLabels.Sanitized(edge.Label), edge.LabelType, htmlEdgeLabels);
 			facts.Add(ConfigLines.Line("edge", start, end, startEnd, endEnd, line, edgeLabel));
+		}
+	}
+
+	/// <summary>The ids of the clusters <paramref name="drawing"/> and the subgraph drawings in it draw.</summary>
+	private static void ClusterIds(FlowchartDrawing drawing, HashSet<string> ids)
+	{
+		foreach (var cluster in drawing.Clusters)
+		{
+			_ = ids.Add(cluster.Id);
+		}
+
+		foreach (var node in drawing.Nodes)
+		{
+			if (node.Subgraph is { } subgraph)
+			{
+				ClusterIds(subgraph, ids);
+			}
 		}
 	}
 

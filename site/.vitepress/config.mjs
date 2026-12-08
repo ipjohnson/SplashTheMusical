@@ -32,9 +32,41 @@ export default defineConfig({
 					text: 'Guide',
 					items: [
 						{ text: 'Getting started', link: '/guide/getting-started' },
-						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+						{ text: 'Parsing and diagnostics', link: '/guide/parsing' },
+						{ text: 'Generating and writing', link: '/guide/generating' },
+						{ text: 'The stm command', link: '/guide/cli' },
+						{ text: 'Limits for untrusted input', link: '/guide/untrusted-input' },
+						{ text: 'Layout engines', link: '/guide/layout-engines' },
+						{ text: 'Strict styling', link: '/guide/strict-styling' },
+						{ text: 'Performance', link: '/guide/performance' },
+					],
+				},
+				{
+					text: 'Drawing',
+					items: [
 						{ text: 'Looks', link: '/guide/looks' },
+						{ text: 'Labels in your own font', link: '/guide/fonts' },
+					],
+				},
+				{
+					text: 'Output',
+					items: [
+						{ text: 'The stylesheet output', link: '/guide/stylesheet-output' },
+						{ text: 'SVG for viewers without CSS', link: '/guide/attribute-output' },
+						{ text: 'Compact output', link: '/guide/compact-output' },
 						{ text: 'Animated diagrams', link: '/guide/animation' },
+					],
+				},
+				{
+					text: 'Extending STM',
+					items: [
+						{ text: 'Extension points', link: '/guide/extending/' },
+						{ text: 'Text measurers', link: '/guide/extending/text-measurer' },
+						{ text: 'Icons', link: '/guide/extending/icons' },
+						{ text: 'Layout engines', link: '/guide/extending/layout-engine' },
+						{ text: 'Theme providers', link: '/guide/extending/theme-provider' },
+						{ text: 'Looks and colour schemes', link: '/guide/extending/looks' },
+						{ text: 'The style cache', link: '/guide/extending/style-cache' },
 					],
 				},
 			],

@@ -84,7 +84,7 @@ public class AnimationSvgsTests
 	[
 		("fixture/request-flow", Fixture("request-flow.mmd")),
 		("fixture/request-sequence", Fixture("request-sequence.mmd")),
-		.. new[] { "build", "trace", "flow", "pulse" }.SelectMany(preset => new[]
+		.. new[] { "auto", "build", "trace", "flow", "pulse" }.SelectMany(preset => new[]
 		{
 			($"flowchart/{preset}", $"---\nanimation: {preset}\n---\n{Flowchart}"),
 			($"sequence/{preset}", $"---\nanimation: {preset}\n---\n{Sequence}"),

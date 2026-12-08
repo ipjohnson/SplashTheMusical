@@ -95,6 +95,11 @@ internal static class FlowchartModel
 				+ $"classes={List(subgraph.Classes)} metadata={Value(subgraph.Metadata)}");
 		}
 
+		foreach (var member in document.DroppedSubgraphMembers)
+		{
+			lines.Add($"dropped {member.Node} keptBy={member.KeptBy} droppedFrom={member.DroppedFrom}");
+		}
+
 		foreach (var definition in document.Classes)
 		{
 			lines.Add($"class {definition.Id} styles={List(definition.Styles)} text={List(definition.TextStyles)}");

@@ -33,6 +33,7 @@ er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabel
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-elk-layout	italic text, which the attribute output draws upright	#322
 er/e2e-er-diagram-visual-check-an-er-diagram-with-unicode-text-without-htmllabels-handdrawn-look	italic text, which the attribute output draws upright	#322
 flowchart/e2e-flowchart-visual-check-should-not-auto-wrap-when-markdownautowrap-is-false	italic text, which the attribute output draws upright	#322
+flowchart/fuzz-03180f3e17018d73	italic text, which the attribute output draws upright	#322
 flowchart/fuzz-75583d70b166ed09	italic text, which the attribute output draws upright	#322
 #
 # Each of these draws one cause label with dominant-baseline: middle in a tspan at a y of 189.4866, under a viewBox
