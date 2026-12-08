@@ -1,3 +1,5 @@
+using SplashTheMusical.Diagrams.Flowchart;
+
 namespace SplashTheMusical.Diagrams.State;
 
 /// <summary>
@@ -394,10 +396,10 @@ internal sealed class StateData
 					node.Shape = "rectWithTitle";
 					AddDescription(list, item);
 				}
-				else if (node.Description is { Length: > 0 } existing)
+				else if (node.Description is { } existing && FlowchartLabels.Sanitized(existing) is { Length: > 0 } sanitized)
 				{
 					node.Shape = "rectWithTitle";
-					node.Descriptions = existing == itemId ? [] : [existing];
+					node.Descriptions = sanitized == itemId ? [] : [existing];
 					node.Description = null;
 					AddDescription(node.Descriptions, item);
 				}

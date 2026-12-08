@@ -4,7 +4,8 @@
 //
 // A find is <type>/<name>.mmd, where <type> is the corpus folder of its diagram type, as the fuzzer writes it. Each
 // becomes <corpus>/<type>/fuzz-<name>.mmd with the facts, boxes, dagre and ELK files facts.mjs would write for it. A
-// find whose text is already a case of its type is left out. A folder adds every find in it and its subfolders.
+// find whose text is already a case of its type is left out, as is one mermaid.js takes longer than ORACLE_CASE_TIMEOUT
+// on. A folder adds every find in it and its subfolders.
 import fs from 'node:fs'
 import path from 'node:path'
 import { exitUnlessPinned, filesUnder, openOracle, root } from './oracle.mjs'
@@ -24,7 +25,7 @@ const finds = inputs.flatMap(input => fs.statSync(input).isDirectory()
 const normalize = text => text.replace(/\r\n/g, '\n').trim()
 
 exitUnlessPinned()
-const oracle = await openOracle()
+let oracle = await openOracle()
 const added = []
 for (const find of finds) {
 	const type = path.basename(path.dirname(path.resolve(find)))
@@ -41,7 +42,16 @@ for (const find of finds) {
 		console.log(`skip ${find}: the same text as ${type}/${same}`)
 		continue
 	}
-	const result = await oracle.run(source, name)
+	let result
+	try {
+		result = await oracle.run(source, name)
+	} catch (e) {
+		console.error(`${find}: ${e.message}`)
+		process.exitCode = 1
+		if (!e.timedOut) break
+		oracle = await openOracle()
+		continue
+	}
 	if (result.unknownType) {
 		console.error(`${find}: no extractor for mermaid diagram type '${result.unknownType}'`)
 		process.exitCode = 1

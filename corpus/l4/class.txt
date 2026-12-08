@@ -328,7 +328,7 @@ class/fuzz-37729ca8665972d4	pass
 class/fuzz-3dbbd9b961186c27	fail
 class/fuzz-47c5685bbbc1348e	fail
 class/fuzz-5a7f71bf82b2b02d	fail
-class/fuzz-5af21efbc43b06bc	fail
+class/fuzz-5af21efbc43b06bc	pass
 class/fuzz-65ae97014bbd3f29	fail
 class/fuzz-667f8d9fa2db3605	pass
 class/fuzz-675600aab11f528a	pass

@@ -7,9 +7,10 @@
 //
 //   node facts.mjs <cases-dir> <facts-dir> [svg-dir]
 //
-// The run fails when node_modules does not match package-lock.json and when a case has a diagram type extract.mjs has
-// no extractor for. Facts and boxes files whose case is no longer in the folder are deleted. With svg-dir, each
-// accepted case's SVG is written there too. The cases run on one page per core, or on ORACLE_PAGES pages.
+// The run fails when node_modules does not match package-lock.json, when a case has a diagram type extract.mjs has
+// no extractor for, and when a case takes longer than ORACLE_CASE_TIMEOUT or its page fails, naming the case. Facts
+// and boxes files whose case is no longer in the folder are deleted. With svg-dir, each accepted case's SVG is written
+// there too. The cases run on one page per core, or on ORACLE_PAGES pages.
 import fs from 'node:fs'
 import path from 'node:path'
 import { configDumps, styleCases, styleDumps } from './dumps.mjs'
@@ -59,17 +60,23 @@ const dagreNames = new Set()
 const elkNames = new Set()
 const swimlaneNames = new Set()
 const coseNames = new Set()
-let unknownType
+// The first case that ends the run, with why. Each page stops taking cases once it is set.
+let failure
 const lines = await pool(names, oracles, async (name, worker) => {
-	if (unknownType) return []
+	if (failure) return []
 	const source = fs.readFileSync(path.join(casesDir, name + '.mmd'), 'utf8')
 	fs.mkdirSync(path.dirname(path.join(factsDir, name)), { recursive: true })
 	const caseKey = sha256(key, source, path.posix.basename(name))
 	let result = cache.get(name, caseKey)
 	if (!result) {
-		result = await worker.run(source, path.posix.basename(name))
+		try {
+			result = await worker.run(source, path.posix.basename(name))
+		} catch (e) {
+			failure ??= `${name}: ${e.timedOut ? e.message + '; take the case out of the folder' : String(e?.stack ?? e)}`
+			return []
+		}
 		if (result.unknownType) {
-			unknownType ??= `${name}: no extractor for mermaid diagram type '${result.unknownType}'; add one to tools/oracle/extract.mjs`
+			failure ??= `${name}: no extractor for mermaid diagram type '${result.unknownType}'; add one to tools/oracle/extract.mjs`
 			return []
 		}
 		cache.set(name, caseKey, result)
@@ -108,8 +115,8 @@ const lines = await pool(names, oracles, async (name, worker) => {
 	out.push(`${result.error === undefined ? 'ok ' : 'err'}  ${name}${result.error === undefined ? '' : ': ' + result.error.split('\n')[0]}`)
 	return out
 })
-if (unknownType) {
-	console.error(unknownType)
+if (failure) {
+	console.error(failure)
 	await closeAll()
 	process.exit(1)
 }

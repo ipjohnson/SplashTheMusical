@@ -653,7 +653,10 @@ internal ref struct ZenUmlParser
 					(target, targetEmoji) = TakeEndpoint(targetLength);
 				}
 
-				return new ZenUmlReturnMessage(sender) { Comment = comment, FromEmoji = senderEmoji, To = target, ToEmoji = targetEmoji, Content = Content() };
+				var content = Content();
+				return sender.Length == 0
+					? null
+					: new ZenUmlReturnMessage(sender) { Comment = comment, FromEmoji = senderEmoji, To = target, ToEmoji = targetEmoji, Content = content };
 			default:
 				return new ZenUmlMessage { Comment = comment, Signature = Func(), Statements = Terminator() };
 		}

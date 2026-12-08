@@ -176,15 +176,11 @@ The `benchmarks` job took 80 to 90 minutes of a macOS runner on each push to mai
 main's later pushes were cancelled while they waited. It now runs only on the weekly schedule, on `workflow_dispatch`
 and on a pull request with the `benchmarks` label. The `budget` job holds every pull request's rows meanwhile.
 
-The `budget` job fails a pull request only on a row that got worse. Before, a bytes line of
-`docs/benchmarks/own-budget.txt` also failed one byte under its limit, and only CI's macOS runner gives the exact
-number, so each pull request that made a handDrawn render allocate less took a second CI run to commit it. Now the
-`own-budget-bytes` job counts those bytes on each push to main, in a few minutes of one macOS runner, and the
-`own-budget-record` job opens one pull request on `records/own-budget` when they changed.
-[The render budget](render-performance.md#only-a-regression-fails) describes both.
-
-`fuzz-differential.yml` holds all 5 macOS runners for about 3 hours each night, one shard of the diagram types on each.
-It starts at 03:41 UTC, so it ends before most daytime pull requests start.
+`fuzz-differential.yml` runs 5 shards of the diagram types for about 3 hours each, 2 at a time on macOS runners, so a
+run takes about 9 hours and leaves pull requests 3 of the 5 macOS runners. Its cron was 03:41 UTC, and from 5 to 8
+December 2026 GitHub created the scheduled runs between 12:34 and 14:52 UTC instead, when they held all 5 runners and
+every pull request's macOS jobs queued behind them. The cron is now 00:00 UTC, 7pm in New York, so a run that starts
+as late still starts in the night there.
 
 The `crash-fuzz` job of the table above left `ci.yml`, because new seeds on main found crashes the push did not cause.
 `fuzz-crash.yml` runs the crash fuzzer at 01:17 UTC on 8 Linux runners.
