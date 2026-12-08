@@ -384,18 +384,7 @@ internal static class FlowchartLabels
 				}
 
 				Flush();
-				var before = i > 0 ? text[i - 1] : ' ';
-				var after = i + length < text.Length ? text[i + length] : ' ';
-				var left = IsLeftFlanking(before, after);
-				var right = IsRightFlanking(before, after);
-				runs.Add(new DelimiterRun
-				{
-					Char = c,
-					Count = length,
-					Length = length,
-					CanOpen = c == '*' ? left : left && (!right || IsMarkdownPunctuation(before)),
-					CanClose = c == '*' ? right : right && (!left || IsMarkdownPunctuation(after)),
-				});
+				runs.Add(DelimiterRun.Of(c, length, i > 0 ? text[i - 1] : ' ', i + length < text.Length ? text[i + length] : ' '));
 				pieces.Add((null, runs.Count - 1));
 				i += length - 1;
 			}
@@ -416,9 +405,11 @@ internal static class FlowchartLabels
 	/// <summary>
 	/// CommonMark's <c>process emphasis</c>: each run that can close takes the nearest run of its character before it
 	/// that can open, one or two characters from each at a time, and the runs between them become text. What a run has
-	/// left is text. Only the characters left matter here, as the label's text has no strong or emphasis markers.
+	/// left is text. Only the characters left matter for the label's text, which has no strong or emphasis markers.
+	/// <paramref name="matches"/> gets the indexes of each opener and closer that matched, and whether they took two
+	/// characters each, which makes strong text, or one, which makes emphasized text.
 	/// </summary>
-	private static void MatchEmphasis(List<DelimiterRun> runs)
+	internal static void MatchEmphasis(List<DelimiterRun> runs, List<(int Opener, int Closer, bool Strong)>? matches = null)
 	{
 		var bottomStar = 0;
 		var bottomUnderscore = 0;
@@ -437,7 +428,9 @@ internal static class FlowchartLabels
 						continue;
 					}
 
-					if ((opener.CanClose || closer.CanOpen) && (opener.Length + closer.Length) % 3 == 0 && (opener.Length % 3 != 0 || closer.Length % 3 != 0))
+					// The rule of three. marked applies it only when the closer can also open, where CommonMark also
+					// applies it when the opener can close, so marked reads a*b** as emphasis.
+					if (closer.CanOpen && (opener.Length + closer.Length) % 3 == 0 && opener.Length % 3 != 0)
 					{
 						continue;
 					}
@@ -461,6 +454,7 @@ internal static class FlowchartLabels
 				}
 
 				var use = closer.Count >= 2 && runs[found].Count >= 2 ? 2 : 1;
+				matches?.Add((found, c, use == 2));
 				runs[found].Count -= use;
 				closer.Count -= use;
 				for (var between = found + 1; between < c; between++)
@@ -472,8 +466,27 @@ internal static class FlowchartLabels
 	}
 
 	/// <summary>A run of <c>*</c> or <c>_</c>, with the characters it has left after <see cref="MatchEmphasis"/>.</summary>
-	private sealed class DelimiterRun
+	internal sealed class DelimiterRun
 	{
+		/// <summary>
+		/// The run of <paramref name="length"/> copies of <paramref name="c"/> between <paramref name="before"/> and
+		/// <paramref name="after"/>, a space past either end of the text. Whether it can open or close follows CommonMark's
+		/// flanking rules, under which a run of <c>_</c> inside a word does neither.
+		/// </summary>
+		public static DelimiterRun Of(char c, int length, char before, char after)
+		{
+			var left = IsLeftFlanking(before, after);
+			var right = IsRightFlanking(before, after);
+			return new DelimiterRun
+			{
+				Char = c,
+				Count = length,
+				Length = length,
+				CanOpen = c == '*' ? left : left && (!right || IsMarkdownPunctuation(before)),
+				CanClose = c == '*' ? right : right && (!left || IsMarkdownPunctuation(after)),
+			};
+		}
+
 		public char Char { get; init; }
 
 		public int Count { get; set; }
