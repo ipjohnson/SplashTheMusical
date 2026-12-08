@@ -7,10 +7,11 @@ public class MermaiderDrawingTests
 	[Test]
 	public void EveryCaseWithAMermaiderRowIsOneMermaiderDraws()
 	{
-		var rows = ResultFile.Read(Repository.Resolve("docs/benchmarks/mermaider-baseline.md")).Select(r => r.Case).Distinct().ToList();
+		var rows = ResultFile.Read(Repository.Resolve("docs/benchmarks/mermaider-baseline.md")).Select(r => (r.Case, r.Stage)).Distinct().ToList();
 		var cases = BenchmarkSet.Load().ToDictionary(c => c.Id, StringComparer.Ordinal);
+		var verdicts = new Dictionary<string, MermaiderVerdict>(StringComparer.Ordinal);
 		var problems = new List<string>();
-		foreach (var id in rows)
+		foreach (var (id, stage) in rows)
 		{
 			if (!cases.TryGetValue(id, out var benchmark))
 			{
@@ -18,10 +19,14 @@ public class MermaiderDrawingTests
 				continue;
 			}
 
-			var verdict = MermaiderDrawing.Judge(benchmark.Source);
-			if (!verdict.Draws)
+			if (!verdicts.TryGetValue(id, out var verdict))
 			{
-				problems.Add($"{id} ({benchmark.CorpusCase}): renders {verdict.Renders}, lacks {string.Join(' ', verdict.Missing)}");
+				verdict = verdicts[id] = MermaiderDrawing.Judge(benchmark.Source);
+			}
+
+			if (!verdict.HasRow(stage))
+			{
+				problems.Add($"{id} {stage} ({benchmark.CorpusCase}): renders {verdict.Renders}, lacks {string.Join(' ', verdict.Missing)}, unlike {verdict.Unlike}");
 			}
 		}
 
@@ -82,5 +87,42 @@ public class MermaiderDrawingTests
 		var undrawn = BenchmarkSet.Load().Where(c => !MermaiderDrawing.Draws(c.Source)).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
 		var rows = MermaiderBenchmarks.Cases().Where(row => undrawn.Contains(row[..row.IndexOf('/', StringComparison.Ordinal)])).ToList();
 		rows.Should().BeEmpty($"{string.Join('\n', rows)}");
+	}
+
+	[Test]
+	public void MermaiderHasAParseRowAndNoRenderRowOfACaseItDrawsUnlikeStm()
+	{
+		var rows = MermaiderBenchmarks.Cases().ToList();
+
+		rows.Should().Contain("state-medium/parse");
+		rows.Should().NotContain("state-medium/render");
+		rows.Should().NotContain("class-large/render");
+		rows.Should().Contain("state-small/render");
+	}
+
+	[Test]
+	public void TheHandDrawnCasesOfTheSetAreUnlikeAndStayInIt()
+	{
+		var unlike = BenchmarkSet.Load()
+			.Select(c => (c.Id, Verdict: MermaiderDrawing.Judge(c.Source)))
+			.Where(c => c.Verdict.Unlike is not null)
+			.ToList();
+
+		VerifyEquivalent(unlike.Select(c => c.Id).ToHashSet(), new HashSet<string> { "class-large", "requirement-small", "state-medium", "swimlanes-medium", "venn-large" });
+		unlike.Select(c => c.Verdict.Unlike).Distinct().Should().Equal(new[] { "look handDrawn" });
+		var drawn = unlike.Where(c => c.Verdict.Renders).ToList();
+		drawn.Should().HaveCount(4);
+		drawn.All(c => c.Verdict.Draws && !c.Verdict.HasRow("render")).Should().BeTrue("bench-select keeps a listed case while Mermaider draws it, alike or not");
+	}
+
+	[Test]
+	[Arguments("stateDiagram-v2\n  A --> B\n", null)]
+	[Arguments("---\nconfig:\n  look: classic\n---\nstateDiagram-v2\n  A --> B\n", null)]
+	[Arguments("---\nconfig:\n  look: handDrawn\n---\nstateDiagram-v2\n  A --> B\n", "look handDrawn")]
+	[Arguments("%%{init: {\"look\": \"handDrawn\"}}%%\nflowchart LR\n  A --> B\n", "look handDrawn")]
+	[Arguments("not a diagram", null)]
+	public void UnlikeReadsTheResolvedLook(string source, string? reason)
+	{
+		MermaiderDrawing.Unlike(source).Should().Be(reason);
 	}
 }

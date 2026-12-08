@@ -50,8 +50,11 @@ static int LayeredBudgetRun(string[] jobs, bool bytesOnly)
 
 static int BudgetRun(string baseline, string? run, bool paired, string[]? jobs)
 {
-	var cases = BenchmarkSet.Selected().Where(c => StmBenchmarks.Measured.Contains(c.Type)).Select(c => c.Id).ToList();
-	return Budget.Run(baseline, run, StmBenchmarks.Measured, cases, Budget.ReadList(), Console.Out, paired ? PairedRuns.Measure : null, jobs);
+	var selected = BenchmarkSet.Selected().ToList();
+	var cases = selected.Where(c => StmBenchmarks.Measured.Contains(c.Type)).Select(c => c.Id).ToList();
+	var ids = selected.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+	return Budget.Run(baseline, run, StmBenchmarks.Measured, cases, Budget.ReadList(), Console.Out, paired ? PairedRuns.Measure : null, jobs,
+		Budget.ReadOwnBudget(), p => ids.Contains(p[..p.IndexOf('/', StringComparison.Ordinal)]) && BenchmarkSet.Measures(p));
 }
 
 static int Usage()
@@ -65,7 +68,9 @@ static int Usage()
 		  budget <baseline> <run> [--paired] [--jobs JIT,AOT]
 		                                            exit 1 when the run's parse or render rows are slower or allocate more than
 		                                            Mermaider's, or than their row of docs/benchmarks/over-budget.txt, or a
-		                                            render-attributes row is over its factor of render's time or render's bytes;
+		                                            render-attributes row is over its factor of render's time or render's bytes,
+		                                            or the render of a case Mermaider draws unlike STM is off its lines of
+		                                            docs/benchmarks/own-budget.txt or has none;
 		                                            --paired times and counts every row against Mermaider in alternating rounds
 		                                            of one process and judges it by the median ratio and exact bytes instead of
 		                                            by the files
@@ -89,7 +94,8 @@ static int Usage()
 		  layout-types <case> <stage>               print the types a layout of a LayoutCases case allocates with a reused scratch,
 		                                            for the stage dagre, layered, or one stage of LayeredStages
 		  layout-time <case> <stage> <seconds>      run that layout for the seconds given and print the mean time of a call
-		STM_BENCH_CASES limits a run to the cases whose id contains it.
+		STM_BENCH_CASES limits a run to the cases whose id contains it, and STM_BENCH_PARAMETERS bench, mermaider and budget
+		to the case/stage parameters it lists.
 		""");
 	return 2;
 }
@@ -129,6 +135,8 @@ static int Baseline(string output, string[] jobs)
 	var skipped = verdicts.Where(v => !v.Verdict.Renders).Select(v => $"- {v.Case.Id} (`{v.Case.CorpusCase}`)").ToList();
 	var undrawn = verdicts.Where(v => v.Verdict is { Renders: true, Draws: false })
 		.Select(v => $"- {v.Case.Id} (`{v.Case.CorpusCase}`): {string.Join(' ', v.Verdict.Missing)}").ToList();
+	var unlike = verdicts.Where(v => v.Verdict is { Draws: true, Unlike: not null })
+		.Select(v => $"- {v.Case.Id} (`{v.Case.CorpusCase}`): {v.Verdict.Unlike}").ToList();
 	var (summary, rows) = Runs.Run<MermaiderBenchmarks>(jobs);
 	var footer = new List<string>();
 	if (skipped.Count > 0)
@@ -139,6 +147,12 @@ static int Baseline(string output, string[] jobs)
 	if (undrawn.Count > 0)
 	{
 		footer.Add("## Cases Mermaider does not draw\n\nMermaider's SVG lacks these words of the case's labels, so the case has no baseline.\n\n" + string.Join('\n', undrawn));
+	}
+
+	if (unlike.Count > 0)
+	{
+		footer.Add("## Cases Mermaider draws unlike STM\n\nMermaider's drawing of these is not functionally equivalent to STM's, for the reason given, so they have no `render` row. "
+			+ "`docs/benchmarks/own-budget.txt` holds STM's render of them instead. Parsing is the same, so their `parse` rows stay.\n\n" + string.Join('\n', unlike));
 	}
 
 	var path = Repository.Resolve(output);

@@ -32,7 +32,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | AOT | c4-large | render | 2178 | 452449.2 | 408121 | 207.74 | 187.38 |
 | AOT | c4-medium | render | 351 | 88602.7 | 109931 | 252.43 | 313.19 |
 | AOT | c4-small | render | 49 | 42637.8 | 67442 | 870.16 | 1376.37 |
-| AOT | class-large | render | 663 | 687889.8 | 356243 | 1037.54 | 537.32 |
 | AOT | class-medium | render | 272 | 93368.8 | 118775 | 343.27 | 436.67 |
 | AOT | class-small | render | 53 | 93225.9 | 112885 | 1758.98 | 2129.91 |
 | AOT | er-large | render | 585 | 347095.7 | 688001 | 593.33 | 1176.07 |
@@ -70,7 +69,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | AOT | radar-small | render | 59 | 57394.9 | 75343 | 972.79 | 1277.00 |
 | AOT | requirement-large | render | 1566 | 674889.7 | 629108 | 430.96 | 401.73 |
 | AOT | requirement-medium | render | 494 | 207834.5 | 192396 | 420.72 | 389.47 |
-| AOT | requirement-small | render | 323 | 98915.6 | 140336 | 306.24 | 434.48 |
 | AOT | sankey-large | render | 1262 | 244283.0 | 267218 | 193.57 | 211.74 |
 | AOT | sankey-medium | render | 227 | 46485.1 | 77166 | 204.78 | 339.94 |
 | AOT | sankey-small | render | 110 | 76530.0 | 93444 | 695.73 | 849.49 |
@@ -80,7 +78,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | AOT | state-large | parse | 689 | 10463.8 | 20184 | 15.19 | 29.29 |
 | AOT | state-large | render | 689 | 158046.3 | 236894 | 229.39 | 343.82 |
 | AOT | state-medium | parse | 339 | 3539.6 | 4578 | 10.44 | 13.50 |
-| AOT | state-medium | render | 339 | 44572.8 | 82364 | 131.48 | 242.96 |
 | AOT | state-small | parse | 63 | 1738.0 | 2881 | 27.59 | 45.73 |
 | AOT | state-small | render | 63 | 42558.8 | 80677 | 675.54 | 1280.59 |
 | AOT | timeline-large | render | 942 | 245295.1 | 234144 | 260.40 | 248.56 |
@@ -95,7 +92,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | AOT | user-journey-large | render | 885 | 341891.7 | 296254 | 386.32 | 334.75 |
 | AOT | user-journey-medium | render | 493 | 224687.8 | 205814 | 455.76 | 417.47 |
 | AOT | user-journey-small | render | 116 | 26824.2 | 50435 | 231.24 | 434.78 |
-| AOT | venn-large | render | 534 | 38298.3 | 60411 | 71.72 | 113.13 |
 | AOT | venn-medium | render | 251 | 57576.8 | 77958 | 229.39 | 310.59 |
 | AOT | venn-small | render | 76 | 32309.2 | 56425 | 425.12 | 742.43 |
 | AOT | xychart-large | render | 707 | 192637.6 | 182003 | 272.47 | 257.43 |
@@ -110,7 +106,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | JIT | c4-large | render | 2178 | 419742.9 | 408004 | 192.72 | 187.33 |
 | JIT | c4-medium | render | 351 | 96803.7 | 109334 | 275.79 | 311.49 |
 | JIT | c4-small | render | 49 | 38720.4 | 66908 | 790.21 | 1365.47 |
-| JIT | class-large | render | 663 | 810573.0 | 354170 | 1222.58 | 534.19 |
 | JIT | class-medium | render | 272 | 131412.4 | 116945 | 483.13 | 429.94 |
 | JIT | class-small | render | 53 | 158326.5 | 110440 | 2987.29 | 2083.77 |
 | JIT | er-large | render | 585 | 346196.1 | 690668 | 591.79 | 1180.63 |
@@ -148,7 +143,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | JIT | radar-small | render | 59 | 53878.7 | 75104 | 913.20 | 1272.95 |
 | JIT | requirement-large | render | 1566 | 634084.1 | 621258 | 404.91 | 396.72 |
 | JIT | requirement-medium | render | 494 | 193197.6 | 190884 | 391.09 | 386.40 |
-| JIT | requirement-small | render | 323 | 125063.8 | 139938 | 387.19 | 433.24 |
 | JIT | sankey-large | render | 1262 | 214096.8 | 267582 | 169.65 | 212.03 |
 | JIT | sankey-medium | render | 227 | 44462.4 | 76268 | 195.87 | 335.98 |
 | JIT | sankey-small | render | 110 | 72998.3 | 93054 | 663.62 | 845.95 |
@@ -158,7 +152,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | JIT | state-large | parse | 689 | 9292.4 | 20184 | 13.49 | 29.29 |
 | JIT | state-large | render | 689 | 213989.3 | 230931 | 310.58 | 335.17 |
 | JIT | state-medium | parse | 339 | 3109.9 | 4578 | 9.17 | 13.50 |
-| JIT | state-medium | render | 339 | 55940.4 | 81357 | 165.02 | 239.99 |
 | JIT | state-small | parse | 63 | 1484.8 | 2881 | 23.57 | 45.73 |
 | JIT | state-small | render | 63 | 43116.3 | 79377 | 684.39 | 1259.95 |
 | JIT | timeline-large | render | 942 | 224502.4 | 234312 | 238.33 | 248.74 |
@@ -173,7 +166,6 @@ The per-character columns divide them by `Chars`, the length of the source.
 | JIT | user-journey-large | render | 885 | 252344.7 | 295987 | 285.14 | 334.45 |
 | JIT | user-journey-medium | render | 493 | 177868.3 | 205924 | 360.79 | 417.70 |
 | JIT | user-journey-small | render | 116 | 16570.5 | 50022 | 142.85 | 431.22 |
-| JIT | venn-large | render | 534 | 27982.7 | 59823 | 52.40 | 112.03 |
 | JIT | venn-medium | render | 251 | 46239.6 | 77053 | 184.22 | 306.98 |
 | JIT | venn-small | render | 76 | 24575.4 | 55841 | 323.36 | 734.75 |
 | JIT | xychart-large | render | 707 | 170815.6 | 182472 | 241.61 | 258.09 |
@@ -214,3 +206,12 @@ Mermaider throws on these, so they have no baseline.
 - zenuml-small (`zenuml/mermaider-zenuml-divider`)
 - zenuml-medium (`zenuml/mermaider-zenuml-else-if`)
 - zenuml-large (`zenuml/docs-zenuml-008`)
+
+## Cases Mermaider draws unlike STM
+
+Mermaider's drawing of these is not functionally equivalent to STM's, for the reason given, so they have no `render` row. `docs/benchmarks/own-budget.txt` holds STM's render of them instead. Parsing is the same, so their `parse` rows stay.
+
+- class-large (`class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-nested-namespaces-with-dot-notation`): look handDrawn
+- requirement-small (`requirement/e2e-requirement-nightly-check-requirements-and-elements-with-and-without-information-handdrawn-look`): look handDrawn
+- state-medium (`state/e2e-state-diagram-v2-nightly-check-clickable-state-with-tooltip-handdrawn-look`): look handDrawn
+- venn-large (`venn/e2e-venn-nightly-check-handdrawn-18-should-render-a-handdrawn-venn-with-custom-styles-and-text-nodes`): look handDrawn
