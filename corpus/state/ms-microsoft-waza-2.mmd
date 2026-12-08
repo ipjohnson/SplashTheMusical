@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> reserved
+    reserved --> running: dispatched, started
+    reserved --> unobserved: dispatched, no journal
+    running --> cancelling: cancel requested
+    running --> orphaned: heartbeat stale or deadline passed
+    cancelling --> orphaned: heartbeat stale
+    running --> succeeded
+    running --> evaluation_failed
+    running --> failed
+    cancelling --> cancelled
+    cancelling --> timed_out
+    orphaned --> [*]: retry with parent creates a new attempt

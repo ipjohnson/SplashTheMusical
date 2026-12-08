@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Agent1 as ਡਾਟਾ ਇਕੱਠਾ ਕਰਨ ਵਾਲਾ
+    participant EventBus as Azure ਸਰਵਿਸ ਬੱਸ
+    participant Agent2 as ਵਿਸ਼ਲੇਸ਼ਕ
+    participant Agent3 as ਸੂਚਨਾ ਭੇਜਣ ਵਾਲਾ
+    participant Agent4 as ਆਰਕਾਈਵਰ
+
+    Agent1->>EventBus: ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ "ਡਾਟਾ ਪ੍ਰਾਪਤ" ਘਟਨਾ
+    EventBus->>Agent2: ਸਬਸਕ੍ਰਾਈਬ: ਡਾਟਾ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੋ
+    EventBus->>Agent3: ਸਬਸਕ੍ਰਾਈਬ: ਸੂਚਨਾ ਭੇਜੋ
+    EventBus->>Agent4: ਸਬਸਕ੍ਰਾਈਬ: ਡਾਟਾ ਆਰਕਾਈਵ ਕਰੋ
+
+    Note over Agent1,Agent4: ਸਾਰੇ ਸਬਸਕ੍ਰਾਈਬਰ ਅਲੱਗ ਅਲੱਗ ਤੌਰ ਤੇ ਪ੍ਰਕਿਰਿਆ ਕਰਦੇ ਹਨ
+
+    Agent2->>EventBus: ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ "ਵਿਸ਼ਲੇਸ਼ਣ ਪੂਰਾ" ਘਟਨਾ
+    EventBus->>Agent3: ਸਬਸਕ੍ਰਾਈਬ: ਵਿਸ਼ਲੇਸ਼ਣ ਦੀ ਰਿਪੋਰਟ ਭੇਜੋ

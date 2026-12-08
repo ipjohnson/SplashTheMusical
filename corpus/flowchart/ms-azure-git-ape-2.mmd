@@ -1,0 +1,12 @@
+flowchart LR
+    A["Natural-language intent<br/><i>'Deploy a .NET web app with SQL'</i>"] --> AGENT
+    B["Reference architecture URL<br/><i>learn.microsoft.com/architecture/...</i>"] --> AGENT
+    C["Diagram or screenshot<br/><i>your hand-drawn whiteboard</i>"] --> AGENT
+    AGENT["<b>@git-ape</b><br/>reasons over live Azure API specs<br/>+ your security & naming policy"] --> OUT["ARM template<br/>+ security gate<br/>+ cost estimate<br/>+ deployment trace"]
+
+    classDef input fill:#dbeafe,stroke:#1f6feb,color:#0b3d91
+    classDef agent fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#14532d
+    classDef out fill:#fde68a,stroke:#b45309,color:#7c2d12
+    class A,B,C input
+    class AGENT agent
+    class OUT out

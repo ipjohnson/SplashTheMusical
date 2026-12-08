@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant You as You (Swagger / browser)
+    participant App as This app
+    participant ACS as Azure Communication Services
+    You->>App: POST /createRoom
+    App->>ACS: Create Room (User1 = Presenter)
+    You->>ACS: Join Room from the browser (localhost only)
+    You->>App: POST /connectToRoom
+    App->>ACS: ConnectCall (RoomCallLocator)
+    You->>App: POST /dialInboundCall
+    App->>ACS: CreateCall User3 -> User2
+    ACS-->>App: Event Grid IncomingCall (/api/incomingCall)
+    App->>ACS: AnswerCall (only User3 -> User2)
+    ACS-->>App: CallConnected for both calls (/api/callbacks)
+    You->>App: POST /moveParticipant
+    App->>ACS: MoveParticipants (answered call -> Room call)
+    ACS-->>App: MoveParticipantSucceeded (/api/callbacks)
+    You->>App: POST /cleanup
+    App->>ACS: Hang up calls, delete Room

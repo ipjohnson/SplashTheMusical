@@ -1,0 +1,23 @@
+erDiagram
+  PsDocument ||--o{ PsNode : nodes
+  PsDocument ||--o{ PsEdge : edges
+  PsDocument ||--o{ PsBoundary : boundaries
+  PsDocument ||--o{ PsTextAnnotation : textAnnotations
+  PsDocument ||--o{ Scenario : scenarios
+  PsDocument ||--o{ PsData : data
+  PsDocument ||--o{ PsComment : comments
+  PsDocument ||--o{ PsIssue : issues
+  PsDocument ||--o{ PsDeviation : deviations
+  PsDocument ||--o{ PsWorkItem : workItems
+  PsDocument ||--o{ NodeTypeRef : nodeTypes
+  PsDocument ||--o{ SavedDefinition : "authentication, protocol and catalog definitions"
+  PsEdge }o--|| PsNode : source
+  PsEdge }o--|| PsNode : target
+  PsBoundary }o--o{ PsNode : nodeIds
+  PsNode }o--|| NodeTypeRef : type
+  Scenario }o--o{ PsNode : nodeIds
+  Scenario }o--o{ PsEdge : "edgeIds and edgeNumbers"
+  Scenario }o--o{ PsBoundary : boundaryIds
+  Scenario ||--o{ PsData : "request, response and node data"
+  PsComment }o--|| Scenario : scenarioId
+  PsIssue }o--o{ Scenario : scenarioIds

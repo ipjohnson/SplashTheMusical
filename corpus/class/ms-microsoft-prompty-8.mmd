@@ -1,0 +1,17 @@
+---
+title: CustomParser
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class ParserConfig {
+        +string kind
+        +dictionary options
+    }
+    ParserConfig <|-- CustomParser
+    class CustomParser {
+        +string kind
+    }

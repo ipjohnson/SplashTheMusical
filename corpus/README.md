@@ -16,6 +16,7 @@ in mermaid, such as `flowchart`, `state` or `user-journey`. ZenUML, which mermai
 | `parser` | The diagram sources of mermaid's parser tests, including sources mermaid.js refuses | `mise run corpus` |
 | `mermaider` | The hand-written cases, repros, gallery examples and spec test sources of ipjohnson/mermaider | Copied once |
 | `stm` | Grammar edges the upstream cases leave out, each accepted or refused as the oracle says | By hand |
+| `gh`, `ms` | Diagrams from public GitHub repositories under a permissive licence, `ms` from the microsoft, Azure, Azure-Samples, dotnet and MicrosoftDocs organizations | `mise run corpus-third-party` |
 
 The `mermaider` cases are the sources of mermaider's `MjsCorpus` at commit `1d04c901808aa369c3ddfc0a057e8a0b30d6619c`,
 written out by its `Export_corpus` test and copied with `node tools/corpus/corpus.mjs --add <folder> mermaider`. Of
@@ -24,6 +25,17 @@ text as an upstream case. Both kinds were left out, so the corpus holds every so
 
 `SOURCE.txt` names the mermaid tag and commit the upstream cases come from, and holds mermaid's MIT license, which the
 `docs`, `e2e` and `parser` cases are under.
+
+The `gh` and `ms` cases are `<type>/<source>-<owner>-<repo>-<n>.mmd`. Each row of `third-party.tsv` pins one: its
+repository, commit, path, the index from 0 of its ```` ```mermaid ````, `~~~mermaid` or `:::mermaid` fence when the file is
+Markdown, the SHA-256 of its dedented text, its repository's SPDX licence, the path of that licence file and its URL.
+`mise run corpus-third-party` fetches each file from raw.githubusercontent.com at its commit, and fails with the case
+named when a file is gone or its text has another hash. It deletes every `gh` and `ms` case, writes the cases whose
+text is not already in the corpus and starts with a diagram header, and rewrites `third-party/<owner>/<repo>` with the
+licence file of each repository a case comes from, and its `NOTICE` file when the licence is Apache-2.0. A repository is
+listed only when its licence is MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense, CC0-1.0, CC-BY-4.0
+or a public domain dedication, and its licence text covers the file the case comes from. `third-party.test.mjs` in
+`tools/corpus` fails when a `gh` or `ms` case is not a row, has other text than the row's hash, or has no licence file.
 
 Beside each case are the files the oracle in `tools/oracle` writes for it. Its README describes their formats.
 
@@ -42,6 +54,7 @@ of each case of a type, which `mise run raster` writes and [the oracle README](.
 
 ```bash
 mise run corpus <mermaid checkout>   # rewrite the docs, e2e and parser cases and SOURCE.txt
+mise run corpus-third-party          # rewrite the gh and ms cases and third-party/ from third-party.tsv
 mise run corpus-oracle               # rewrite every facts, boxes and dagre file with the pinned mermaid.js
 ```
 

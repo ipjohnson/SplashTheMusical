@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph Clients["Tenants' agents"]
+        C1[Copilot Studio]
+        C2[Foundry agent]
+        C3[Third-party MCP client]
+    end
+    AS[Authorization server]
+    FW["Firewall or NVA<br/>(optional)"]
+    AGW[Application Gateway WAF_v2]
+    subgraph APIM["API Management (internal VNet)"]
+        P["Per-call pipeline<br/>token → tenant → entitlement<br/>→ limits → credential → cell → audit"]
+    end
+    TD[(Tenant directory)]
+    KV[(Key Vault)]
+    subgraph Cells["Backend cells (private)"]
+        CA[Cell A]
+        CB[Cell B]
+    end
+    EH[Event Hubs → SIEM]
+    AI[Application Insights]
+    AC[API Center catalog]
+    Clients -. OAuth .-> AS
+    Clients --> FW --> AGW --> P
+    P --> TD
+    P --> KV
+    P --> CA
+    P --> CB
+    P --> EH
+    P --> AI
+    AC -. registers .- APIM

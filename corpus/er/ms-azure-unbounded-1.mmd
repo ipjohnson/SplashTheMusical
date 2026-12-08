@@ -1,0 +1,64 @@
+erDiagram
+    Site ||--o{ SiteNodeSlice : "owns"
+    Site ||--o{ Node : "contains"
+    GatewayPool ||--o{ GatewayPoolNode : "contains"
+    GatewayPool ||--o{ Node : "selects"
+    SitePeering }o--o{ Site : "peers"
+    SiteGatewayPoolAssignment }o--o{ Site : "assigns"
+    SiteGatewayPoolAssignment }o--o{ GatewayPool : "assigns"
+    GatewayPoolPeering }o--o{ GatewayPool : "peers"
+    Node ||--o| Site : "belongs to"
+
+    Site {
+        string name
+        array nodeCidrs
+        array podCidrAssignments
+        bool manageCniPlugin
+    }
+
+    SiteNodeSlice {
+        string siteName
+        int sliceIndex
+        array nodes
+    }
+
+    GatewayPool {
+        string name
+        string type
+        map nodeSelector
+        array routedCidrs
+    }
+
+    GatewayPoolNode {
+        string nodeName
+        string gatewayPool
+        string site
+    }
+
+    SitePeering {
+        string name
+        bool enabled
+        array sites
+        bool meshNodes
+    }
+
+    SiteGatewayPoolAssignment {
+        string name
+        bool enabled
+        array sites
+        array gatewayPools
+    }
+
+    GatewayPoolPeering {
+        string name
+        bool enabled
+        array gatewayPools
+    }
+
+    Node {
+        string name
+        array internalIPs
+        array externalIPs
+        string wireGuardPublicKey
+        array podCIDRs
+    }

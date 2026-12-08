@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant User
+    participant Presentation
+    participant Orchestrator
+    participant PromptEngine
+    participant ContextManager
+    participant Integration
+    participant LLM
+
+    User->>Presentation: Envia mensagem
+    Presentation->>Orchestrator: process(input)
+    Orchestrator->>ContextManager: load(input)
+    ContextManager-->>Orchestrator: context
+    Orchestrator->>PromptEngine: generate(input, context)
+    PromptEngine-->>Orchestrator: prompt
+    Orchestrator->>Integration: callLLM(prompt)
+    Integration->>LLM: API call
+    LLM-->>Integration: response
+    Integration-->>Orchestrator: processed response
+    Orchestrator->>ContextManager: save(output)
+    Orchestrator-->>Presentation: formatted response
+    Presentation-->>User: Exibe resposta

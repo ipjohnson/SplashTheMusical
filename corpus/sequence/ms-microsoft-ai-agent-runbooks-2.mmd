@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor Requester as Contract Manager
+    participant Channel as Approved User Channel
+    participant Agent as Copilot Studio Agent
+    participant Tools as Read-Only Retrieval Tools
+    participant Sources as Contract and Approved Playbook
+    participant Model as Selected Reasoning Model
+
+    Requester->>Channel: Submit contract version, scope, and standards version
+    Channel->>Agent: Forward authenticated review request
+    Agent->>Agent: Validate required inputs and authorized scope
+    alt Missing critical inputs
+        Agent-->>Channel: Request clarification and report blocked analysis
+    else Required inputs supplied
+        Agent->>Tools: Retrieve contract, attachments, and applicable standards
+        Tools->>Sources: Enforce backend access and requested versions
+        Sources-->>Tools: Authorized content, locations, versions, coverage, or errors
+        Tools-->>Agent: Return content and explicit retrieval outcomes
+        alt Critical source unavailable
+            Agent-->>Channel: Return blocked result with missing evidence or access error
+        else Sufficient authorized evidence available
+            loop Bounded clause analysis
+                Agent->>Model: Provide instructions, review skill, and authorized evidence
+                Model-->>Agent: Return draft findings, rationale, and permitted fallback
+            end
+            Agent->>Agent: Validate citations, coverage, and counsel-only wording rules
+            Agent->>Agent: Assemble versioned draft package using governed file processing
+            Agent-->>Channel: Return draft, complete or partial analysis status, and source manifest
+        end
+    end
+    Channel-->>Requester: Display findings, unresolved questions, or required clarification

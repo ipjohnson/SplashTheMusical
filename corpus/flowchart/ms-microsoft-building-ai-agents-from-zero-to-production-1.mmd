@@ -1,0 +1,10 @@
+flowchart TD
+    User([Uus arendaja]) --> Triage[Kriteeriumide agent<br/>koordineerija]
+    Triage -->|organisatsiooni / inimeste küsimused| Employee[Töötajate otsinguagent<br/>failiotsingu tööriist]
+    Triage -->|koolitus / õppimine| Learning[Õppeagent<br/>Microsoft Learn MCP]
+    Triage -->|kodeerimisabi| Learning
+    Learning -->|kontekstiga üleandmine| Coding[Kodeerimisagent<br/>koodigeneratsioon]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Hinnangud)]
+    Learning -. captured responses .-> Evals
+    Coding -. captured responses .-> Evals
+    Triage -. captured responses .-> Evals

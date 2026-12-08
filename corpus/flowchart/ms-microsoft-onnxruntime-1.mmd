@@ -1,0 +1,7 @@
+flowchart TD
+    K[CUDA kernel<br/>e.g. Conv, Pool] -->|cudnnXxx(...)| S[cuDNN shim<br/>trampolines]
+  FE[cudnn_frontend<br/>header-only] -->|dynamic mode dlsym(cudnn_dlhandle)| L
+    S -->|first call: dlopen/LoadLibrary| L[cuDNN loader]
+    L -->|present| R[(real libcudnn*)]
+    L -->|absent| U[mark unavailable<br/>return sentinel status]
+    K -.->|enable_cudnn && IsCudnnAvailable()?| L

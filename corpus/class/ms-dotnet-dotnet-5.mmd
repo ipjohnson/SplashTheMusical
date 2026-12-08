@@ -1,0 +1,14 @@
+classDiagram
+MethodTable : MethodTableAuxiliaryData* m_pAuxData
+MethodTable --> MethodTableAuxiliaryData
+MethodTableAuxiliaryData --> DynamicStaticsInfo : If has static variables
+MethodTableAuxiliaryData --> GenericStaticsInfo : If is generic and has static variables
+MethodTableAuxiliaryData --> ThreadStaticsInfo : If has thread local static variables
+
+DynamicStaticsInfo : StaticsPointer m_pGCStatics
+DynamicStaticsInfo : StaticsPointer m_pNonGCStatics
+
+GenericStaticsInfo : FieldDesc* m_pFieldDescs
+
+ThreadStaticsInfo : TLSIndex NonGCTlsIndex
+ThreadStaticsInfo : TLSIndex GCTlsIndex

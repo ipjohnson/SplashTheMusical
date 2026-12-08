@@ -1,0 +1,7 @@
+flowchart LR
+
+S[*.stories.tsx?] --> SB[Storybook Production Build] --> W[Static Web Page]
+
+StoryWright --> W --> GI[Generate Images From Web Page]
+
+VRA[Assert CLI] --> GI --> BC[compare Baseline and Actual] --> GR[Generate Report/Fail Pipeline]

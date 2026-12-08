@@ -1,0 +1,64 @@
+erDiagram
+    OPERATIONS ||--o{ MISSIONS : contains
+    MISSIONS ||--o{ SORTIES : contains
+    SORTIES ||--o{ FLIGHT_POSITIONS : has
+    PERSONNEL ||--o{ FLIGHT_POSITIONS : assigned_to
+    AIRCRAFT ||--o{ FLIGHT_POSITIONS : assigned_to
+    BASES ||--o{ SORTIES : departure_base
+    UNITS ||--o{ PERSONNEL : includes
+    UNITS ||--o{ AIRCRAFT : operates
+
+    OPERATIONS {
+        string Name
+        string FolderName
+        date StartDate
+        date EndDate
+        string Status
+    }
+    MISSIONS {
+        string Name
+        string MissionType
+        string Operation
+        string Status
+    }
+    SORTIES {
+        string Name
+        int FlightNumber
+        string Mission
+        string Status
+        datetime TakeoffTime
+        int Duration
+        string DepartureBase
+    }
+    FLIGHT_POSITIONS {
+        string Name
+        int PositionNumber
+        string Role
+        string Sortie
+        string Pilot
+        string Aircraft
+    }
+    PERSONNEL {
+        string Name
+        string Callsign
+        string Qualifications
+        string Status
+    }
+    AIRCRAFT {
+        string TailNumber
+        string Type
+        string Status
+        string HomeBase
+    }
+    BASES {
+        string Name
+        string Code
+        number Latitude
+        number Longitude
+    }
+    UNITS {
+        string Name
+        string Type
+        string Location
+        string AircraftType
+    }

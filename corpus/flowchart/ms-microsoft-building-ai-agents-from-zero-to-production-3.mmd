@@ -1,0 +1,9 @@
+flowchart TD
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite-lager<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
+
+    subgraph F["Microsoft Foundry (Vert Agent)"]
+        A["DevOnboardingAgent<br/>model: gpt-5.1"]
+        A --> T1["Fil-søk verktøy<br/>ansatt-katalog vektorlager"]
+        A --> T2["Microsoft Learn MCP verktøy<br/>learn.microsoft.com/api/mcp"]
+    end

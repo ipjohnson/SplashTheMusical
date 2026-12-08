@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant App as Team alpha app
+    participant Entra as Microsoft Entra ID
+    participant Proj as Foundry project team-alpha
+    participant GW as APIM gateway
+    participant Model as Shared deployment (chat)
+    participant AI as Application Insights
+
+    App->>Entra: Get token for Foundry (DefaultAzureCredential)
+    Entra-->>App: Access token (app or member identity)
+    App->>Proj: connections.get("ai-gateway-team-alpha", include_credentials=True)
+    Proj-->>App: target = gateway URL + /aigw, credentials.api_key = alpha key
+    App->>GW: POST /aigw/openai/deployments/chat/chat/completions?api-version=...<br/>api-key: alpha key, x-team: alpha
+    GW->>GW: Resolve subscription -> product team-alpha
+    GW->>GW: Product present? Deployment allowed?
+    GW->>GW: Token limit (counter key team-alpha): estimate prompt, check budget
+    GW->>GW: Delete api-key, Authorization, x-team, ?api-key
+    GW->>Entra: Managed identity token for cognitiveservices.azure.com
+    Entra-->>GW: Gateway token
+    GW->>Model: Same body, Authorization: Bearer gateway token
+    Model-->>GW: 200 with usage
+    GW->>GW: Reconcile budget with actual usage
+    GW-)AI: Token metric (Team = team-alpha, Deployment = chat)
+    GW-->>App: 200 + x-tokens-consumed, x-remaining-tokens

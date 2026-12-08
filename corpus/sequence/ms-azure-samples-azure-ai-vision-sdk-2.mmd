@@ -1,0 +1,35 @@
+sequenceDiagram
+   participant Website as Sample website
+    participant App as Mobile app (iOS / Android)
+    participant Backend as Backend sample
+    participant Face as Azure Face service
+
+   Note over Website,Face: 1. Create session on the website
+   Website->>Backend: Submit Face resource + API key
+    Backend->>Face: createSession
+    Face-->>Backend: sessionId + auth token
+   Backend-->>Website: Session page with QR / App Link
+   Website-->>App: Open link with sessionId
+
+    Note over App,Backend: 2. Prove the device is genuine
+    App->>Backend: POST /api/attestation/challenge
+   Backend-->>App: one-time challengeHash
+   App->>Backend: POST /api/attestation/register + client encryption cert (first run)
+    Note right of Backend: Verify App Attest /<br/>Key Attestation + Play Integrity
+   App->>Backend: POST /api/attestation/verify + client encryption cert (returning device)
+   Backend-->>App: per-session server encryption public key
+
+    Note over App,Backend: 3. Release the Face token — only to attested devices
+   App->>Backend: POST /api/session/token (encrypted + signed)
+   Backend-->>App: Face token encrypted to client session key
+
+    Note over App,Face: 4. Run the liveness check
+    App->>Face: Run Face liveness with the token
+    App->>Backend: POST /api/liveness/digest  (signed result digest)
+
+   Note over Website,Face: 5. Return the outcome
+   App->>Website: Open validated result callback (if provided)
+   Website->>Backend: GET /api/session/result
+    Backend->>Face: Poll result (server-held credentials)
+    Face-->>Backend: liveness decision
+   Backend-->>Website: final result

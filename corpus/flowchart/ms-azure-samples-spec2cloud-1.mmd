@@ -1,0 +1,7 @@
+flowchart LR
+    %% Replace with the real component graph
+    Client --> APIM[API Management]
+    APIM --> App[Container Apps: api]
+    App --> Cosmos[(Cosmos DB)]
+    App --> KV[Key Vault]
+    App --> AI[Application Insights]

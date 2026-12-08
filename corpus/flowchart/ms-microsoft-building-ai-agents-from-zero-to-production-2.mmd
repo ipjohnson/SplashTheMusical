@@ -1,0 +1,10 @@
+flowchart TD
+    User([Новый разработчик]) --> Triage[Координатор<br/>агента триаж]
+    Triage -->|вопросы по организации / людям| Employee[Агент поиска сотрудников<br/>инструмент поиска файлов]
+    Triage -->|обучение / развитие| Learning[Агент обучения<br/>Microsoft Learn MCP]
+    Triage -->|помощь с кодированием| Learning
+    Learning -->|передача с контекстом| Coding[Агент кодирования<br/>генерация кода]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Оценки)]
+    Learning -. captured responses .-> Evals
+    Coding -. captured responses .-> Evals
+    Triage -. captured responses .-> Evals

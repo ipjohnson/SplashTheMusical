@@ -1,0 +1,5 @@
+stateDiagram-v2
+    [*] --> EmptyView: New Item Created
+    EmptyView --> DefaultView: User Clicks Start
+    DefaultView --> EmptyView: Reset/Clear
+    DefaultView --> [*]: Item Saved

@@ -1,0 +1,9 @@
+flowchart LR
+    D("Detect") --> I("Investigate")
+    I --> R("Remediate<br/>Reviewing a fix")
+    R --> V("Validate")
+
+    style D fill:#242930,stroke:#64748b,color:#cbd5e1
+    style I fill:#242930,stroke:#475569,color:#94a3b8
+    style R fill:#17365d,stroke:#60a5fa,stroke-width:3px,color:#ffffff
+    style V fill:#242930,stroke:#475569,color:#94a3b8

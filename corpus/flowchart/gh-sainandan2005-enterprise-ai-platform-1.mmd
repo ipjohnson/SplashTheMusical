@@ -1,0 +1,7 @@
+%% 29. Structured logging pipeline (FR-041)
+flowchart LR;
+    Req[Request] -->|new_correlation_id| Log
+    QDrant[Database / Qdrant / Neo4j calls] --> traced
+    LLM[LLM calls] --> traced
+    traced --> StdoutJSON["Logstash → emit with correlation_id"]
+    StdoutJSON --> Admin["GET /api/v1/admin/logs"]

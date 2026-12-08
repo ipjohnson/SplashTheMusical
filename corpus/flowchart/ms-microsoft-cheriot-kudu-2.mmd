@@ -1,0 +1,9 @@
+flowchart LR
+  Q[QCVEngine template] --> E[Instruction sequence]
+  E --> SA[Sail model run<br/>phase 1]
+  SA --> ELF[ELF + reference RVFI]
+  ELF --> K[Kudu DII simulation<br/>phase 2]
+  K --> RV[Kudu RVFI]
+  RV --> CMP{Packet-by-packet<br/>comparison}
+  ELF --> CMP
+  K --> COV[(Coverage)]

@@ -1,0 +1,26 @@
+---
+title: Tabel pengguna (sparkling_cleaners)
+config:
+  theme: base
+  er:
+    entityPadding: 24
+    minEntityWidth: 300
+    fontSize: 36
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "36px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    pengguna {
+        int id PK
+        varchar(50) username UK
+        varchar(100) email UK
+        varchar(64) password
+        varchar(100) display_name
+        text avatar
+        varchar(20) role
+        timestamp created_at
+    }

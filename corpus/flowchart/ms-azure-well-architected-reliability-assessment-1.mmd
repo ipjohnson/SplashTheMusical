@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph Collector [Start-WARACollector]
+    direction LR
+    C1[Connect to Azure] --> C2[Gather Resources] --> C3[Process Inventory] --> C4[Get Recommendations] --> C5[Process Health Data] --> COut[JSON Output]
+  end
+
+  subgraph Analyzer [Start-WARAAnalyzer]
+    direction LR
+    A1[Read JSON] --> A2[Process Recommendations] --> A3[Calculate Impacts] --> A4[Determine Actions] --> AOut[Excel Action Plan]
+  end
+
+  subgraph Reporter [Start-WARAReport]
+    direction LR
+    R1[Read Excel] --> R2[Process Findings] --> R3[Generate Charts] --> R4[Create Documents] --> ROut[PowerPoint & Word]
+  end
+
+  Collector --> Analyzer
+  Analyzer --> Reporter

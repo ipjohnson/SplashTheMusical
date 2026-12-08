@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph Instrumentation ["Instrumentation"]
+        CLI["azd CLI<br/>(Go + OpenTelemetry)"]
+        VSC["VS Code Extension<br/>(@microsoft/vscode-azext-utils)"]
+        EXT["Extensions<br/>(structured error reporting)"]
+    end
+
+    subgraph Export ["CLI Export Pipeline"]
+        MW["Command Middleware<br/>cli/azd/cmd/middleware/telemetry.go"]
+        OTel["OTel TracerProvider"]
+        Policy["Resource Export Policy<br/>canonical azd resource"]
+        AIExp["App Insights Exporter<br/>SpanToEnvelope()"]
+        FileExp["Trace File Exporter<br/>--trace-log-file"]
+        OTLPExp["OTLP HTTP Exporter<br/>--trace-log-url"]
+        DiskQ["Disk Queue<br/>~/.azd/telemetry/*.trn"]
+        Upload["azd telemetry upload<br/>(background / deferred)"]
+    end
+
+    subgraph Ingestion ["Azure Monitor"]
+        AppInsights["Application Insights"]
+    end
+
+    CLI --> MW --> OTel --> Policy
+    Policy --> AIExp --> DiskQ --> Upload --> AppInsights
+    Policy --> FileExp
+    Policy --> OTLPExp
+    VSC -->|VS Code telemetry framework| AppInsights
+    EXT -->|structured errors via host| MW

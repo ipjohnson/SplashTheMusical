@@ -1,0 +1,13 @@
+flowchart TB
+    WMS["<b>Warehouse system</b><br/>Detects an item<br/>below its stock threshold"]
+    UDF["<b>User Data Function</b><br/>Normalizes the<br/>shortage finding"]
+    BE(["<b>Business Event</b><br/>Low-stock finding"])
+    ACT["<b>Activator</b><br/>Starts request preparation<br/>for each finding"]
+    P["<b>Data Pipeline</b><br/>Prepares a<br/>replenishment request"]
+    R[("<b>Lakehouse Files</b><br/>Requests pending approval")]
+
+    WMS -->|"Shortage facts"| UDF
+    UDF -->|"Normalized finding"| BE
+    BE -->|"Item and stock context"| ACT
+    ACT -->|"Pipeline parameters"| P
+    P -->|"Saved request"| R

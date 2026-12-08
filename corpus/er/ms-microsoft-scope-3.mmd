@@ -1,0 +1,24 @@
+erDiagram
+    CODEBASE ||--o{ CODEBASE_REVISION : has
+    REQUEST }o--|| CODEBASE_REVISION : seeds
+
+    CODEBASE {
+        string _id "fresh UUID"
+        string slug "unique URL-safe identifier"
+        string name "display name"
+        string sourceType "git | archive"
+        string source "git only: owner/repo"
+        string defaultBranch "git latest hint"
+        number revisionCounter "atomic counter"
+        string latestRevisionId "newest revision pointer"
+    }
+
+    CODEBASE_REVISION {
+        string _id "fresh UUID"
+        string codebaseId "FK to codebases"
+        string slug "denormalized parent slug"
+        number revisionNumber "1,2,3..."
+        string ref "{slug}@r{revisionNumber}"
+        string sourceType "git | archive"
+        string archiveUrl "normalized tar.gz blob URL"
+    }

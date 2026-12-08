@@ -1,0 +1,18 @@
+flowchart LR
+    A["std::io::Error"] -->|"#[from]"| B["AppError::Io"]
+    C["serde_json::Error"] -->|"#[from]"| D["AppError::Json"]
+    E["Custom validation"] -->|"manual"| F["AppError::Validation"]
+
+    B --> G["? operator"]
+    D --> G
+    F --> G
+    G --> H["Result&lt;T, AppError&gt;"]
+
+    style A fill:#e8f4f8,stroke:#2980b9,color:#000
+    style C fill:#e8f4f8,stroke:#2980b9,color:#000
+    style E fill:#e8f4f8,stroke:#2980b9,color:#000
+    style B fill:#fdebd0,stroke:#e67e22,color:#000
+    style D fill:#fdebd0,stroke:#e67e22,color:#000
+    style F fill:#fdebd0,stroke:#e67e22,color:#000
+    style G fill:#fef9e7,stroke:#f1c40f,color:#000
+    style H fill:#d4efdf,stroke:#27ae60,color:#000

@@ -1,0 +1,10 @@
+classDiagram
+  class Animal {
+    +String name
+    +eat() void
+  }
+  class Dog
+  Animal <|-- Dog
+  Dog "1" --> "*" Bone : owns
+  Foo -- Bar
+  Animal : +int age

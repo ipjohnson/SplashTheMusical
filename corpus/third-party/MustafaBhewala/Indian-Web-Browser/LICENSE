@@ -1,0 +1,77 @@
+MIT License
+
+Copyright (c) 2024 Bharat Browser Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## Third-Party Licenses
+
+This project includes components from the following third-party sources:
+
+### Electron
+- License: MIT License
+- Copyright: GitHub Inc.
+- Website: https://electronjs.org/
+
+### Node.js
+- License: MIT License
+- Copyright: Node.js contributors
+- Website: https://nodejs.org/
+
+### Chromium
+- License: BSD 3-Clause License
+- Copyright: The Chromium Authors
+- Website: https://www.chromium.org/
+
+### Additional Dependencies
+See package.json for a complete list of dependencies and their respective licenses.
+
+## Font Licenses
+
+### Inter Font
+- License: SIL Open Font License 1.1
+- Copyright: The Inter Project Authors
+- Website: https://rsms.me/inter/
+
+### Noto Sans Devanagari
+- License: SIL Open Font License 1.1
+- Copyright: Google Inc.
+- Website: https://fonts.google.com/noto
+
+## Privacy Notice
+
+This software is designed to protect user privacy and does not collect or transmit personal data. See PRIVACY.md for complete details about our privacy practices.
+
+## Trademark Notice
+
+"Bharat Browser" and associated logos are trademarks of the Bharat Browser project. Use of these trademarks is subject to our trademark guidelines.
+
+## Export Control
+
+This software may be subject to export control laws and regulations. Users are responsible for compliance with applicable export control laws in their jurisdiction.
+
+## Disclaimer
+
+This software is provided for educational and research purposes. While we strive to provide a secure and private browsing experience, users should understand that no software can guarantee complete security or privacy. Users are encouraged to follow safe browsing practices and keep their software updated.
+
+## Contact
+
+For license-related inquiries, please contact: license@bharatbrowser.com

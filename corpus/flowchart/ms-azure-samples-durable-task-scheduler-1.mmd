@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph YourApp["Your orchestrator app"]
+        Orch["Orchestrator"]
+        InProc["FormatText activity<br/>(runs in-process)"]
+    end
+
+    DTS["Durable Task Scheduler<br/>(durable backend)"]
+
+    subgraph Sandbox["Managed sandbox (started by DTS)"]
+        Worker["RunPython activity<br/>(your worker image)"]
+    end
+
+    Orch -->|"in-process call"| InProc
+    Orch -->|"call RunPython"| DTS
+    DTS -->|"start sandbox &<br/>dispatch activity"| Worker
+    Worker -->|"result"| DTS
+    DTS -->|"result"| Orch
