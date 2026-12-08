@@ -320,7 +320,8 @@ row as BenchmarkDotNet's, after a warmup that lasts until the JIT has compiled n
 when the median of the rounds' ratios of STM's time to Mermaider's is over 1. It also counts the bytes one call of each
 allocates, exactly, and a row that allocates a byte more than Mermaider's fails at once. Its `render-attributes` stage
 times the attribute output against STM's own `render`, and its `render-classic` stage, `Budget.OwnStage`, times STM's
-`render` against `ClassicLook.Mermaid`'s for a line of `own-budget.txt`. `STM_BENCH_PARAMETERS` limits a run, the
+`render` against `ClassicLook.Mermaid`'s for a line of `own-budget.txt`, under JIT with `PairedRuns.WithoutDynamicPgo`,
+because with dynamic PGO the bytes of one call differ between processes. `STM_BENCH_PARAMETERS` limits a run, the
 budget's included, to the `case/stage` parameters it lists, and an own-budget row is its case's `render`. The committed
 files come from that artifact, because a local machine runs other work while it measures.
 
