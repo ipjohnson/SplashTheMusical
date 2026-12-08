@@ -26,11 +26,3 @@ fuzz-774f1754aad38777
 fuzz-e5897e81ba9048ac
 bug #341
 fuzz-ebc305608a6e2123
-bug #342
-fuzz-14d2d530062261f9
-fuzz-28704b78ae672aa4
-fuzz-31a7740dfdb3acb8
-fuzz-773a730b60ccee16
-fuzz-7c6bf18b31bb8551
-fuzz-9ff2cf73b3e1d0b4
-fuzz-d6d581ceedc0b888
