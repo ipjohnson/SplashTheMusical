@@ -181,3 +181,18 @@ It starts at 03:41 UTC, so it ends before most daytime pull requests start.
 
 The `crash-fuzz` job of the table above left `ci.yml`, because new seeds on main found crashes the push did not cause.
 `fuzz-crash.yml` runs the crash fuzzer at 01:17 UTC on 8 Linux runners.
+
+## The gate job
+
+Every job of `ci.yml` used to start at once, and the `build` and `budget` matrices ran with `fail-fast: false`. A pull
+request that did not compile, failed a unit test or was not formatted still held its macOS and Windows runners for the
+whole run, and the agents' next push ran it all again. 19 of the 21 failed pull request runs among the last 100, read on
+2026-12-08, had their jobs listed. `build (ubuntu-latest)` failed in 8 of them, and the `budget` jobs alone spent 378
+macOS minutes across the 19.
+
+The `gate` job now builds, tests, checks the formatting and writes STM's SVGs on Linux, and every other job needs it.
+The `stm-svg` job became its last steps. The matrices fail fast. A pull request that fails the gate holds no macOS or
+Windows runner. A green pull request's `l4` job starts after the gate's build, test and formatting check, about 6
+minutes later than it started after `stm-svg`. A run with failures in both the gate and `l4` now shows the second only
+after the first is fixed.
+

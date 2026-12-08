@@ -39,7 +39,7 @@ if (!sugiyama.StartsWith("<svg", StringComparison.Ordinal) || warnings.Count > 0
 	return 1;
 }
 
-// The README's "Limits for untrusted input", with the flowchart as its source.
+// The sample of site/guide/untrusted-input.md, with the flowchart as its source.
 var source = Flowchart;
 {
 	string limited = Mermaid.Default.RenderSvg(source);
@@ -69,7 +69,7 @@ catch (OperationCanceledException)
 {
 }
 
-// The README's "SVG for viewers without CSS".
+// The first sample of site/guide/attribute-output.md.
 {
 	var attributes = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
 
@@ -85,7 +85,7 @@ catch (OperationCanceledException)
 	}
 }
 
-// The README's "STM's own looks".
+// The first sample of site/guide/looks.md.
 {
 	var calm = new Mermaid(new MermaidOptions { Look = "calm", Output = SvgOutput.Attributes });
 
@@ -104,7 +104,7 @@ catch (OperationCanceledException)
 	}
 }
 
-// The README's "A look from a design".
+// The "A look from a design" sample of site/guide/looks.md.
 {
 	var lift = StmLook.Lift.Design;
 	var acme = (lift with

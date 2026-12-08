@@ -806,6 +806,19 @@ internal static class FlowchartWriter
 				}
 			}
 
+			if (!block.Continuation && document.DroppedSubgraphMembers.Count > 0)
+			{
+				// A member an earlier subgraph holds reads back as dropped from this one.
+				var dropped = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var member in document.DroppedSubgraphMembers)
+				{
+					if (member.DroppedFrom == subgraph.Id && dropped.Add(member.Node))
+					{
+						Line(depth + 1).Append(member.Node).Append('\n');
+					}
+				}
+			}
+
 			Line(depth).Append("end\n");
 			_subgraphStatements++;
 		}

@@ -9,8 +9,8 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, and pulse pulses each node's outline in natural order.",
-      "enum": ["build", "trace", "flow", "pulse"]
+      "description": "auto plays the preset that fits the diagram's type, build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, and pulse pulses each node's outline in natural order.",
+      "enum": ["auto", "build", "trace", "flow", "pulse"]
     },
     "block": {
       "type": "object",

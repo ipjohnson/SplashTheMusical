@@ -24,6 +24,22 @@ public class StmAnimateTests
 	}
 
 	[Test]
+	public void ExpandPrintsWhatAutoBecame()
+	{
+		const string Source = "---\nanimation: auto\n---\nflowchart LR\n  A e1@--> B\n  A e2@--> C\n  C e3@--> D\n";
+
+		var (code, stdout, stderr) = Run(Source, "animate", "--expand");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be(Mermaid.Default.ExpandAnimation(Source));
+		stdout.Should().NotContain("auto");
+		var targets = stdout.Split('\n').Where(l => l.TrimStart().StartsWith("- target:", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
+		targets.Should().Equal(new[] { "- target: e2", "- target: e3" }, stdout);
+		stdout.Should().Contain("dash:", stdout);
+	}
+
+	[Test]
 	public void ExpandIsAPureFunctionOfTheSource()
 	{
 		foreach (var name in new[] { "request-flow.mmd", "request-sequence.mmd" })
