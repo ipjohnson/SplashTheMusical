@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -23,10 +24,20 @@ namespace SplashTheMusical.Benchmarks;
 /// <param name="Renders">Whether <see cref="LenientMermaider.RenderSvg"/> returns without an exception.</param>
 /// <param name="Checked">Whether STM's document model of the case gives labels to look for.</param>
 /// <param name="Missing">The words of STM's labels that no <c>text</c> element of Mermaider's SVG holds.</param>
-public sealed record MermaiderVerdict(bool Renders, bool Checked, IReadOnlyList<string> Missing)
+/// <param name="Unlike">
+/// Why Mermaider's drawing of the case is not functionally equivalent to STM's, as <see cref="MermaiderDrawing.Unlike"/>
+/// gives it, or null when it is.
+/// </param>
+public sealed record MermaiderVerdict(bool Renders, bool Checked, IReadOnlyList<string> Missing, string? Unlike = null)
 {
-	/// <summary>Whether Mermaider's row of the case measures a drawing of the diagram.</summary>
+	/// <summary>Whether Mermaider's SVG is a drawing of the diagram, which the benchmark set prefers its cases to be.</summary>
 	public bool Draws => Renders && Missing.Count == 0;
+
+	/// <summary>
+	/// Whether Mermaider's row of a stage of the case is a budget of STM's: a case it draws has a <c>parse</c> row, and a
+	/// <c>render</c> row only when it draws the case alike.
+	/// </summary>
+	public bool HasRow(string stage) => Draws && (stage == "parse" || Unlike is null);
 }
 
 /// <summary>
@@ -38,12 +49,27 @@ public sealed record MermaiderVerdict(bool Renders, bool Checked, IReadOnlyList<
 /// <remarks>
 /// The rule reads the model of the types STM measures, <see cref="StmBenchmarks.Measured"/>, because those are the rows a
 /// budget compares. A case of another type is checked only for rendering without an exception.
+/// <para>
+/// A case Mermaider draws can still be one it does not draw alike, as <see cref="Unlike"/> decides. Its render is then no
+/// budget of STM's, and <c>docs/benchmarks/own-budget.txt</c> holds STM's render instead. The case stays in the
+/// benchmark set, which <see cref="Draws(string)"/> picks.
+/// </para>
 /// </remarks>
 public static class MermaiderDrawing
 {
+	/// <summary>
+	/// The reasons Mermaider's drawing of a case is not functionally equivalent to STM's, each with the predicate on the
+	/// case's resolved config that gives it. A case that one of them holds for has no Mermaider <c>render</c> row.
+	/// </summary>
+	public static readonly IReadOnlyList<(string Reason, Func<MermaidConfig, bool> Holds)> UnlikeReasons =
+	[
+		("look handDrawn", HandDrawn),
+	];
+
 	/// <summary>The verdict on a source.</summary>
 	public static MermaiderVerdict Judge(string source)
 	{
+		var unlike = Unlike(source);
 		string svg;
 		try
 		{
@@ -51,22 +77,43 @@ public static class MermaiderDrawing
 		}
 		catch (Exception)
 		{
-			return new MermaiderVerdict(false, false, []);
+			return new MermaiderVerdict(false, false, [], unlike);
 		}
 
 		var labels = Labels(source);
 		if (labels is null)
 		{
-			return new MermaiderVerdict(true, false, []);
+			return new MermaiderVerdict(true, false, [], unlike);
 		}
 
 		var drawn = TextWords(svg);
 		var missing = labels.SelectMany(Words).Distinct(StringComparer.Ordinal).Where(w => !drawn.Contains(w)).ToList();
-		return new MermaiderVerdict(true, true, missing);
+		return new MermaiderVerdict(true, true, missing, unlike);
 	}
 
 	/// <summary>Whether Mermaider draws a source, as <see cref="Judge"/> decides.</summary>
 	public static bool Draws(string source) => Judge(source).Draws;
+
+	/// <summary>
+	/// The first of <see cref="UnlikeReasons"/> that holds for the config STM resolves for a source, or null when none does
+	/// or STM does not parse the source.
+	/// </summary>
+	public static string? Unlike(string source)
+	{
+		if (!Mermaid.Default.TryParse(source, out var document, out _) || document is null)
+		{
+			return null;
+		}
+
+		var config = Mermaid.Default.ResolveStyles(document).Config;
+		return UnlikeReasons.FirstOrDefault(r => r.Holds(config)).Reason;
+	}
+
+	/// <summary>
+	/// Whether the resolved look is <c>handDrawn</c>, which STM draws with rough.js's outlines and fills as mermaid.js
+	/// does, and Mermaider as plain shapes.
+	/// </summary>
+	public static bool HandDrawn(MermaidConfig config) => config.Look == "handDrawn";
 
 	/// <summary>
 	/// The labels of the diagram's nodes, edges, messages and entities in STM's document model, or <c>null</c> when STM does

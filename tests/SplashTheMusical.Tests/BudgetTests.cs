@@ -1,4 +1,5 @@
 using SplashTheMusical.Benchmarks;
+using SplashTheMusical.Benchmarks.Paired;
 
 namespace SplashTheMusical.Tests;
 
@@ -261,9 +262,218 @@ public class BudgetTests
 			StmBenchmarks.Measured,
 			cases,
 			Budget.ReadList(),
-			output);
+			output,
+			own: Budget.ReadOwnBudget());
 
 		exit.Should().Be(0, output.ToString());
+	}
+
+	[Test]
+	public void TheCommittedOwnBudgetHoldsTheHandDrawnCasesUnderBothJobs()
+	{
+		var own = Budget.ReadOwnBudget();
+		var keys = own.Lines.Select(l => $"{l.Key} {l.Kind}").ToHashSet();
+
+		VerifyEquivalent(own.Unlike.Keys.ToHashSet(), new HashSet<string> { "class-large", "requirement-small", "state-medium", "swimlanes-medium", "venn-large" });
+		VerifyEquivalent(keys, (
+			from job in Runs.AllJobs
+			from id in own.Unlike.Keys
+			from kind in new[] { "bytes", "time" }
+			select $"{job} {id} render {kind}").ToHashSet());
+	}
+
+	[Test]
+	public void HoldsTheRenderOfACaseMermaiderDrawsUnlikeToItsOwnLinesAndNotToMermaiders()
+	{
+		var (exit, lines, asked) = RunOwn(OwnLines());
+
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-medium parse", "AOT flowchart-medium render-attributes", "AOT flowchart-medium render-classic" });
+		lines.Should().Contain("AOT flowchart-medium render: allocation 9000 B, its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B in the classic look");
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render: within its line's ratio 2.000 in docs/benchmarks/own-budget.txt, 2.000 of STM's render in the classic look", StringComparison.Ordinal)).Should().BeTrue();
+		lines[^1].Should().StartWith("3 rows within the budget");
+	}
+
+	[Test]
+	public void FailsAnOwnBytesLineOneByteOverAndOneByteUnder()
+	{
+		var (exit, lines, _) = RunOwn(OwnLines(), bytes: 9001);
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render: allocation 9001 B is over its line's 9000 B in docs/benchmarks/own-budget.txt");
+
+		(exit, lines, _) = RunOwn(OwnLines(), bytes: 8999);
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render: allocation 8999 B is under its line's 9000 B in docs/benchmarks/own-budget.txt, so lower the line to 8999");
+	}
+
+	[Test]
+	public void HoldsAnOwnTimeLineToItsRatioAndTheNoiseOnBothSides()
+	{
+		RunOwn(OwnLines(), ratio: 2.0 * (1 + Budget.Noise)).Exit.Should().Be(0);
+		RunOwn(OwnLines(), ratio: 1.82).Exit.Should().Be(0);
+
+		var (exit, lines, _) = RunOwn(OwnLines(), ratio: 2.21);
+		exit.Should().Be(1);
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render: time is over its line's ratio 2.000 in docs/benchmarks/own-budget.txt and the noise of 10%, 2.210 of", StringComparison.Ordinal)).Should().BeTrue();
+
+		(exit, lines, _) = RunOwn(OwnLines(), ratio: 1.8);
+		exit.Should().Be(1);
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render: time is under its line's ratio 2.000 in docs/benchmarks/own-budget.txt by more than the noise, 1.800 of", StringComparison.Ordinal)
+			&& l.EndsWith("so lower the line to 1.800", StringComparison.Ordinal)).Should().BeTrue();
+	}
+
+	[Test]
+	public void FailsACaseMermaiderDrawsUnlikeWithoutItsLines()
+	{
+		var (exit, lines, asked) = RunOwn(OwnLines(time: false));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render: Mermaider draws it unlike STM (look handDrawn), and docs/benchmarks/own-budget.txt has no time line for it. Add one with the measured value.");
+		asked.Select(r => r.Stage).Should().NotContain(Budget.OwnStage);
+
+		(exit, lines, _) = RunOwn(OwnLines(bytes: false, time: false));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render: Mermaider draws it unlike STM (look handDrawn), and docs/benchmarks/own-budget.txt has no bytes line for it. Add one with the measured value.");
+		lines[^1].Should().StartWith("2 rows over");
+	}
+
+	[Test]
+	public void FailsAnOwnLineOfARowTheRuleDoesNotCover()
+	{
+		var (exit, lines, _) = RunOwn(OwnLinesWith(new OwnRow("AOT flowchart-small render", "bytes", 7000, "why"), new OwnRow("ARM flowchart-medium render", "time", 2, "why")));
+
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render: has a bytes line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
+		lines.Should().Contain("ARM flowchart-medium render: has a time line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
+	}
+
+	[Test]
+	public void AJobOrParameterTheRunLeavesOutLeavesItsOwnLinesAlone()
+	{
+		var (exit, lines, asked) = RunOwn(OwnLines(bytes: false), bytes: 1, jobs: ["JIT"]);
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Should().BeEmpty();
+
+		(exit, lines, asked) = RunOwn(OwnLines(), bytes: 1, measures: p => p != "flowchart-medium/render");
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-medium parse", "AOT flowchart-medium render-attributes" });
+
+		(exit, _, asked) = RunOwn(OwnLines(), measures: p => p == "flowchart-medium/render");
+		exit.Should().Be(0);
+		asked.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-medium render-classic" });
+	}
+
+	[Test]
+	public void TheFilesLeaveOwnLinesToThePairedMeasurementButStillNeedThem()
+	{
+		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		var run = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		try
+		{
+			ResultFile.Write(baseline, "Baseline", "", [], OwnBaseline);
+			ResultFile.Write(run, "Run", "", [],
+			[
+				new("AOT", "flowchart-medium", "parse", 50, 900, 2000),
+				new("AOT", "flowchart-medium", "render", 50, 90000, 90000),
+				new("AOT", "flowchart-medium", "render-attributes", 50, 90000, 80000),
+			]);
+			var output = new StringWriter();
+			var exit = Budget.Run(baseline, run, Flowchart, ["flowchart-medium"], [], output, own: OwnLines());
+
+			exit.Should().Be(0, $"{output}");
+			output.ToString().Should().Contain("AOT flowchart-medium render: look handDrawn, so judged by the paired measurement alone against its lines of docs/benchmarks/own-budget.txt, 9000 B and 2.000 of the classic look's time");
+
+			output = new StringWriter();
+			Budget.Run(baseline, run, Flowchart, ["flowchart-medium"], [], output, own: OwnLines(bytes: false)).Should().Be(1);
+		}
+		finally
+		{
+			File.Delete(baseline);
+			File.Delete(run);
+		}
+	}
+
+	[Test]
+	[Arguments("class-large")]
+	[Arguments("requirement-small")]
+	[Arguments("state-medium")]
+	[Arguments("swimlanes-medium")]
+	[Arguments("venn-large")]
+	public void TheClassicLookReferenceDrawsTheSourceAsItsClassicLookTextWould(string id)
+	{
+		var source = BenchmarkSet.Find(id).Source;
+		var classicText = source.Replace("look: handDrawn", "look: classic", StringComparison.Ordinal);
+		NotNull(Mermaid.Default.TryParse(source, out var document, out _) ? document : null);
+
+		Mermaid.Default.ResolveStyles(document!).Config.Look.Should().Be("handDrawn");
+		ClassicLook.Mermaid.ResolveStyles(document!).Config.Look.Should().Be("classic");
+		ClassicLook.Mermaid.ResolveStyles(document!).Config.SecurityLevel.Should().Be(Mermaid.Default.ResolveStyles(document!).Config.SecurityLevel);
+		classicText.Should().NotBe(source);
+		ClassicLook.Mermaid.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(classicText));
+		ClassicLook.Stage.Should().Be(Budget.OwnStage);
+	}
+
+	[Test]
+	public void ReadsTheOwnBudgetAndRefusesALineItCannotHold()
+	{
+		var own = Budget.ReadOwn(["# comment", "", "JIT\tstate-medium\trender\tbytes\t53648\tlook handDrawn.", "JIT\tstate-medium\trender\ttime\t1.02\tlook handDrawn."]);
+		own.Should().Equal(new[]
+		{
+			new OwnRow("JIT state-medium render", "bytes", 53648, "look handDrawn."),
+			new OwnRow("JIT state-medium render", "time", 1.02, "look handDrawn."),
+		});
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\tparse\tbytes\t2928\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\tbytes\t53648.5\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t0\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\t "]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\t#614\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\twhy", "JIT\tstate-medium\trender\ttime\t1.1\twhy"]));
+		_ = Budget.ReadOwn();
+	}
+
+	private const string OwnKey = "AOT flowchart-medium render";
+
+	/// <summary>A baseline with a Mermaider render row of the unlike case that STM's render is far over, which must not be held.</summary>
+	private static readonly ResultRow[] OwnBaseline =
+	[
+		new("AOT", "flowchart-medium", "parse", 50, 1000, 2000),
+		new("AOT", "flowchart-medium", "render", 50, 10, 10),
+	];
+
+	/// <summary>flowchart-medium as a case Mermaider draws unlike STM, with a bytes line of 9,000 B and a time line of 2.</summary>
+	private static OwnBudget OwnLines(bool bytes = true, bool time = true) => Own(
+		[.. bytes ? new[] { new OwnRow(OwnKey, "bytes", 9000, "why") } : [], .. time ? new[] { new OwnRow(OwnKey, "time", 2.0, "why") } : []]);
+
+	/// <summary><see cref="OwnLines(bool, bool)"/> with more lines.</summary>
+	private static OwnBudget OwnLinesWith(params OwnRow[] lines) => Own([.. OwnLines().Lines, .. lines]);
+
+	private static OwnBudget Own(OwnRow[] lines) =>
+		new(lines, new Dictionary<string, string>(StringComparer.Ordinal) { ["flowchart-medium"] = "look handDrawn" });
+
+	/// <summary>
+	/// Runs the budget on <see cref="OwnBaseline"/> without a run file. The paired measurement gives the render-classic row
+	/// the ratio and bytes, against 5,000 B in the classic look, and every other row half Mermaider's time within its bytes.
+	/// </summary>
+	private static (int Exit, string[] Lines, IReadOnlyList<ResultRow> Asked) RunOwn(OwnBudget own, double ratio = 2.0, long bytes = 9000, IReadOnlyCollection<string>? jobs = null, Func<string, bool>? measures = null)
+	{
+		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
+		try
+		{
+			ResultFile.Write(baseline, "Baseline", "", [], OwnBaseline);
+			IReadOnlyList<ResultRow> asked = [];
+			var output = new StringWriter();
+			var exit = Budget.Run(baseline, null, Flowchart, ["flowchart-medium"], [], output, rows =>
+			{
+				asked = rows;
+				return [.. rows.Select(r => r.Stage == Budget.OwnStage
+					? new PairedRow(r.Key, 300, ratio * 1000, 1000, ratio, bytes, 5000)
+					: new PairedRow(r.Key, 300, 500, 1000, 0.5, 1000, 2000))];
+			}, jobs, own, measures);
+			return (exit, output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries), asked);
+		}
+		finally
+		{
+			File.Delete(baseline);
+		}
 	}
 
 	/// <summary>The paired program's rows of the three held rows, with Mermaider at 1,000 ns and the baseline's bytes.</summary>
