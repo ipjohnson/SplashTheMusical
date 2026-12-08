@@ -176,8 +176,8 @@ The `benchmarks` job took 80 to 90 minutes of a macOS runner on each push to mai
 main's later pushes were cancelled while they waited. It now runs only on the weekly schedule, on `workflow_dispatch`
 and on a pull request with the `benchmarks` label. The `budget` job holds every pull request's rows meanwhile.
 
-`fuzz-differential.yml` takes 50 to 90 minutes of a macOS runner each night. It runs at 03:41 UTC and does not compete
-with daytime pull requests today.
+`fuzz-differential.yml` holds all 5 macOS runners for about 3 hours each night, one shard of the diagram types on each.
+It starts at 03:41 UTC, so it ends before most daytime pull requests start.
 
 The `crash-fuzz` job of the table above left `ci.yml`, because new seeds on main found crashes the push did not cause.
 `fuzz-crash.yml` runs the crash fuzzer at 01:17 UTC on 8 Linux runners.

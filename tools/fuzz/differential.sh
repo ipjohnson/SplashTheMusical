@@ -7,7 +7,12 @@
 # It installs the oracle, clones mermaid at the tag tools/oracle pins into .artifacts/fuzz/mermaid@<version> unless
 # STM_FUZZ_MERMAID names a checkout, and runs FuzzRunTests.DifferentialFuzzesWhenAsked. The run writes report.md, finds/
 # and original/ to STM_FUZZ_DIR, .artifacts/fuzz/differential when it is not set. STM_FUZZ_TYPES limits the run to a
-# comma-separated list of corpus folders. mise run fuzz-add adds a file of finds/ to the corpus.
+# comma-separated list of corpus folders, and STM_FUZZ_MAX_FINDS sets the most finds per type, 5 when it is not set. A
+# type keeps one find per signature: the level, the first kind of fact and, for a fact difference, its first differing
+# field or key. mise run fuzz-add adds a file of finds/ to the corpus.
+#
+# .github/workflows/fuzz-differential.yml runs this nightly in 5 shards of the types that tools/fuzz/shards.sh makes,
+# each with a seed of its own and 25 finds per type, and merges their folders with tools/fuzz/merge.sh.
 set -Eeuo pipefail
 trap 'echo "fuzz-diff failed at tools/fuzz/differential.sh:$LINENO: $BASH_COMMAND" >&2' ERR
 
