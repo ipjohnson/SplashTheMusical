@@ -49,6 +49,12 @@ public sealed class ZenUmlLayout : DiagramLayout
 	internal List<ZenUmlGroupGeometry> Groups { get; init; } = [];
 
 	/// <summary>
+	/// The messages in the order they happen, the animation's <c>msg:n</c>, whose numbers name the geometry of each:
+	/// a message, a self call, a creation or a return.
+	/// </summary>
+	internal List<ZenUmlSent> Sent { get; init; } = [];
+
+	/// <summary>
 	/// The box of each drawn part the oracle names, in the viewBox's space and in the order the SVG draws them: the
 	/// title, the participants, the groups, the messages, self calls, creations and returns, and the fragments.
 	/// </summary>
@@ -114,7 +120,14 @@ internal sealed record ZenUmlMessageGeometry(double FromX, double ToX, double Y,
 
 internal sealed record ZenUmlSelfCallGeometry(double X, double Y, double Width, double Height, string Label, bool Open, string? Number, string Participant);
 
-internal sealed record ZenUmlOccurrenceGeometry(double X, double Y, double Width, double Height, string Participant);
+/// <summary>An occurrence, with the number of the sync message or creation that starts it.</summary>
+internal sealed record ZenUmlOccurrenceGeometry(double X, double Y, double Width, double Height, string Participant, string? Number = null);
+
+/// <summary>
+/// A message the diagram draws: its number, its ends and its label. <paramref name="Occurs"/> is whether it starts an
+/// occurrence on its receiver, as a sync message and a creation do.
+/// </summary>
+internal sealed record ZenUmlSent(string Number, string From, string To, string Label, bool Occurs);
 
 internal sealed record ZenUmlCreationGeometry(ZenUmlParticipantGeometry Participant, ZenUmlMessageGeometry Message);
 

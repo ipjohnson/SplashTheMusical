@@ -288,9 +288,68 @@ internal sealed class ZenUmlLayoutStep
 			Dividers = built.Dividers,
 			Comments = built.Comments,
 			Groups = groups,
+			Sent = Order(infos),
 		};
 		layout.Boxes.AddRange(ZenUmlBoxes.Of(layout, _measurer));
 		return layout;
+	}
+
+	/// <summary>The messages <paramref name="document"/> draws, in the order they happen, as <see cref="Order"/> gives them.</summary>
+	internal static List<ZenUmlSent> Sent(ZenUmlDocument document, Checkpoint checkpoint)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		var step = new ZenUmlLayoutStep(document, new FontTableTextMeasurer(), checkpoint);
+		var infos = new List<StatementInfo>();
+		step.WalkBlock(document.Statements, Starter, new Dictionary<string, int>(StringComparer.Ordinal), "", 0, null, 0, step.Root, infos);
+		return Order(infos);
+	}
+
+	/// <summary>
+	/// The messages of <paramref name="statements"/> in the order they happen, each by the number its geometry carries:
+	/// each sync, async and creation message and each return, and after a sync message to another participant or a
+	/// creation with an assignment, once its block ends, the return the assignment draws back to its sender, numbered
+	/// as <see cref="BuildMessages"/> numbers it.
+	/// </summary>
+	private static List<ZenUmlSent> Order(List<StatementInfo> statements)
+	{
+		var children = new Dictionary<string, int>(StringComparer.Ordinal);
+		foreach (var s in statements)
+		{
+			var lastDot = s.Number.LastIndexOf('.');
+			var parent = lastDot >= 0 ? s.Number[..lastDot] : "";
+			var ordinal = int.Parse(s.Number.AsSpan(lastDot + 1), System.Globalization.CultureInfo.InvariantCulture);
+			children[parent] = Math.Max(children.GetValueOrDefault(parent), ordinal);
+		}
+
+		var sent = new List<ZenUmlSent>();
+		var waiting = new Stack<(string Call, ZenUmlSent Return)>();
+		foreach (var info in statements)
+		{
+			if (info.Kind is not (ZenUmlDrawnKind.Sync or ZenUmlDrawnKind.Async or ZenUmlDrawnKind.Creation or ZenUmlDrawnKind.Return))
+			{
+				continue;
+			}
+
+			while (waiting.Count > 0 && !info.Number.StartsWith(waiting.Peek().Call + ".", StringComparison.Ordinal))
+			{
+				sent.Add(waiting.Pop().Return);
+			}
+
+			var occurs = info.Kind is ZenUmlDrawnKind.Sync or ZenUmlDrawnKind.Creation;
+			sent.Add(new ZenUmlSent(info.Number, info.From, info.To, info.Drawn.Label, occurs));
+			if (occurs && info.Drawn.AssignmentReturn is { } assignee && (info.Kind == ZenUmlDrawnKind.Creation || !info.IsSelf))
+			{
+				var number = info.Number + "." + (children.GetValueOrDefault(info.Number) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+				waiting.Push((info.Number, new ZenUmlSent(number, info.To, info.From, assignee, false)));
+			}
+		}
+
+		while (waiting.Count > 0)
+		{
+			sent.Add(waiting.Pop().Return);
+		}
+
+		return sent;
 	}
 
 	// Text measurement.
@@ -1516,7 +1575,7 @@ internal sealed class ZenUmlLayoutStep
 							var returnArrowY = occY + occHeight - 2;
 							if (occHeight > 0)
 							{
-								built.Occurrences.Add(new ZenUmlOccurrenceGeometry(occX, occY, OccurrenceWidth, occHeight, info.To));
+								built.Occurrences.Add(new ZenUmlOccurrenceGeometry(occX, occY, OccurrenceWidth, occHeight, info.To, number));
 								if (assignee is not null && !info.IsSelf)
 								{
 									var isLtr = fromX < toX;
@@ -1560,7 +1619,7 @@ internal sealed class ZenUmlLayoutStep
 						var occX = toX - OccurrenceBarSideWidth;
 						var occY = target is not null ? target.Y + ParticipantVisualHeight - 2 : coord.Top + 38;
 						var occHeight = Math.Max(coord.Top + coord.Height - occY, OccurrenceEmptyHeight);
-						built.Occurrences.Add(new ZenUmlOccurrenceGeometry(occX, occY, OccurrenceWidth, occHeight, info.To));
+						built.Occurrences.Add(new ZenUmlOccurrenceGeometry(occX, occY, OccurrenceWidth, occHeight, info.To, number));
 						if (info.Drawn.AssignmentReturn is { } assignee)
 						{
 							var occBottom = occY + occHeight - 2;

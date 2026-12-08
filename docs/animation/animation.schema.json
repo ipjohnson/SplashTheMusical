@@ -9,8 +9,8 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "auto plays the preset that fits the diagram's type, build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, and pulse pulses each node's outline in natural order.",
-      "enum": ["auto", "build", "trace", "flow", "pulse"]
+      "description": "auto plays the preset that fits the diagram's type, build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, pulse pulses each node's outline in natural order, and play draws each edge or message from its sender to its receiver, one per step, a message with its notes and activations.",
+      "enum": ["auto", "build", "trace", "flow", "pulse", "play"]
     },
     "block": {
       "type": "object",
@@ -220,6 +220,17 @@
           "description": "Takes the target links back to their source and hides them.",
           "$ref": "#/$defs/targets"
         },
+        "play": {
+          "description": "Draws the target edges or messages one after another, each from its sender to its receiver in an equal share of the step, such as msg:1..msg:3. Each is hidden until its share begins, and a mark of one in the same step shows from the middle of its share.",
+          "$ref": "#/$defs/targets"
+        },
+        "note": {
+          "description": "Brackets a span of sequence messages clear of the diagram, with what it costs or means, until the step ends.",
+          "oneOf": [
+            { "$ref": "#/$defs/noteAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/noteAction" }, "minItems": 1 }
+          ]
+        },
         "flow": {
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
           "$ref": "#/$defs/targets"
@@ -392,7 +403,9 @@
         { "required": ["ping"] },
         { "required": ["stream"] },
         { "required": ["draw"] },
-        { "required": ["erase"] }
+        { "required": ["erase"] },
+        { "required": ["play"] },
+        { "required": ["note"] }
       ]
     },
     "route": {
@@ -438,6 +451,19 @@
         "as": { "$ref": "#/$defs/role" }
       },
       "required": ["nodes"],
+      "additionalProperties": false
+    },
+    "noteAction": {
+      "type": "object",
+      "properties": {
+        "span": {
+          "description": "The messages the note brackets: a range such as msg:4..msg:5, a message, a route or a list of them.",
+          "$ref": "#/$defs/targets"
+        },
+        "text": { "type": ["string", "number"] },
+        "as": { "$ref": "#/$defs/role" }
+      },
+      "required": ["span", "text"],
       "additionalProperties": false
     },
     "becauseAction": {
@@ -534,7 +560,8 @@
         "because": { "$ref": "#/$defs/noteKeys" },
         "cut": { "$ref": "#/$defs/flagKeys" },
         "ghost": { "$ref": "#/$defs/flagKeys" },
-        "replicas": { "$ref": "#/$defs/replicaKeys" }
+        "replicas": { "$ref": "#/$defs/replicaKeys" },
+        "note": { "$ref": "#/$defs/noteKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -557,7 +584,8 @@
         { "required": ["because"] },
         { "required": ["cut"] },
         { "required": ["ghost"] },
-        { "required": ["replicas"] }
+        { "required": ["replicas"] },
+        { "required": ["note"] }
       ]
     },
     "flagKeys": {
@@ -594,7 +622,7 @@
       }
     },
     "noteKeys": {
-      "description": "Each key holds from just after its time: a callout's text, a group's label or a reason, with as for its role's colours, or none to draw nothing. A callout needs its text.",
+      "description": "Each key holds from just after its time: a callout's or a note's text, a group's label or a reason, with as for its role's colours, or none to draw nothing. A callout and a note need their text.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -965,9 +993,9 @@
       ]
     },
     "target": {
-      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
+      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; a range of messages msg:<first>..msg:<last>; a sequence diagram's note:<n> or activation:<n>; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
       "type": "string",
-      "pattern": "^(?:msg:[1-9][0-9]*|class:\\S+|(?!msg:|class:)\\S(?:.*\\S)?)$"
+      "pattern": "^(?:msg:[1-9][0-9]*(?:\\.\\.msg:[1-9][0-9]*)?|(?:note|activation):[1-9][0-9]*|class:\\S+|(?!msg:|class:|note:[0-9]|activation:[0-9])\\S(?:.*\\S)?)$"
     },
     "sourceId": {
       "description": "A node's or participant's id, else its label when one node or participant has it.",

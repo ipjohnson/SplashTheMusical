@@ -174,6 +174,9 @@ public sealed class SvgWriter
 	/// </summary>
 	internal bool WritesAnimation => _output is not AttributeOutput;
 
+	/// <summary>Whether <see cref="BeginLayer(string)"/> records layers, so a renderer needs its elements' animation ids.</summary>
+	internal bool RecordsLayers => _output is AttributeOutput { Layers: not null };
+
 	/// <summary>
 	/// Whether the output takes the attribute <paramref name="name"/>: each of the writer's attributes in the stylesheet
 	/// output, and in the attribute output only those it writes or folds. An icon's content, which comes from an icon
@@ -201,11 +204,17 @@ public sealed class SvgWriter
 	}
 
 	/// <summary><see cref="BeginLayer(string)"/> of a sequence diagram's message <c>msg:&lt;n&gt;</c>, from 1.</summary>
-	internal void BeginMessageLayer(int number)
+	internal void BeginMessageLayer(int number) => BeginNumberedLayer("msg:", number);
+
+	/// <summary>
+	/// <see cref="BeginLayer(string)"/> of an element whose id is <paramref name="prefix"/> and a number, such as
+	/// <c>note:2</c>, which it makes only when it records layers.
+	/// </summary>
+	internal void BeginNumberedLayer(string prefix, int number)
 	{
 		if (_output is AttributeOutput { Layers: { } layers })
 		{
-			layers.Begin("msg:" + number.ToString(CultureInfo.InvariantCulture));
+			layers.Begin(prefix + number.ToString(CultureInfo.InvariantCulture));
 		}
 	}
 
