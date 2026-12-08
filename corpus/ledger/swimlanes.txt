@@ -1,9 +1,8 @@
 # The parity ledger of swimlanes. corpus/ledger/README.md describes it.
 bug #57
 # STM routes swimlane edges with the reduced router of SwimlaneRouter. mermaid.js's full orthogonal router and its
-# cleanup passes move edges off shared tracks and around nodes, which the L3 entries show. mermaid.js also draws no lane
-# that a shared node leaves empty, and wraps the SVG text of lane titles and edge labels at its own widths, which the L1
-# and L2 entries show.
+# cleanup passes move edges off shared tracks and around nodes, which the L3 entries show. mermaid.js also wraps the SVG
+# text of lane titles and edge labels at its own widths, which the L1 entries show.
 docs-swimlanes-001	L3
 docs-swimlanes-002	L3
 docs-swimlanes-003	L3
@@ -45,18 +44,6 @@ e2e-swimlanes-pr-check-mermaid-work	L3
 e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label	L3
 e2e-swimlanes-pr-check-query-process	L3
 e2e-swimlanes-pr-check-sales-process	L3
-e2e-swimlanes-pr-check-shared-node-in-two-lanes	L1
-e2e-swimlanes-pr-check-shared-node-in-two-lanes	L2
-e2e-swimlanes-pr-check-shared-node-in-two-lanes	L3
 e2e-swimlanes-pr-check-simple-2	L3
 e2e-swimlanes-pr-check-synthetic-default-lane-handdrawn	L3
-e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L1
-e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L2
-e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	L3
-parser-swimlanesdiagram-003	L1
-parser-swimlanesdiagram-003	L2
-parser-swimlanesdiagram-003	L3
-parser-swimlanesdiagram-004	L1
-parser-swimlanesdiagram-004	L2
-parser-swimlanesdiagram-004	L3
 parser-swimlanesdiagram-005	L3

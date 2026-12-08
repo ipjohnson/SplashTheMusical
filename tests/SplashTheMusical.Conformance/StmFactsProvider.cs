@@ -459,6 +459,8 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			}
 		}
 
+		var clusters = new HashSet<string>(StringComparer.Ordinal);
+		ClusterIds(layout.Root, clusters);
 		var icons = new List<string>();
 		foreach (var node in nodes)
 		{
@@ -467,8 +469,11 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			{
 				var list = members.TryGetValue(node.Id, out var m) ? m : [];
 				list.Sort(StringComparer.Ordinal);
-				// The dagre renderer draws a subgraph without members as a node, so it has no cluster label.
-				var groupLabel = list.Count == 0 && config.Layout == "dagre" ? "" : FlowchartLabels.Text(node.Label, node.LabelType, htmlEdgeLabels);
+				// The dagre renderer draws a subgraph without members as a node, so it has no cluster label. The swimlane
+				// layout draws no lane that a node listed in another lane leaves empty.
+				var groupLabel = list.Count == 0 && (config.Layout == "dagre" || (config.Layout == "swimlane" && !clusters.Contains(node.Id)))
+					? ""
+					: FlowchartLabels.Text(node.Label, node.LabelType, htmlEdgeLabels);
 				facts.Add(ConfigLines.Line("group", node.Id, groupLabel, string.Join(',', list)));
 				continue;
 			}
@@ -528,6 +533,23 @@ public sealed partial class StmFactsProvider : IFactsProvider
 	}
 
 	/// <summary>The measured SVG labels of the drawing's nodes, by id, and of its edges, by their place in the document.</summary>
+	/// <summary>The ids of the clusters <paramref name="drawing"/> and the subgraph drawings in it draw.</summary>
+	private static void ClusterIds(FlowchartDrawing drawing, HashSet<string> ids)
+	{
+		foreach (var cluster in drawing.Clusters)
+		{
+			_ = ids.Add(cluster.Id);
+		}
+
+		foreach (var node in drawing.Nodes)
+		{
+			if (node.Subgraph is { } subgraph)
+			{
+				ClusterIds(subgraph, ids);
+			}
+		}
+	}
+
 	private static void SvgLabels(FlowchartDrawing drawing, Dictionary<string, FlowchartLabelBox> nodes, Dictionary<int, FlowchartLabelBox> edges)
 	{
 		foreach (var edge in drawing.Edges)
