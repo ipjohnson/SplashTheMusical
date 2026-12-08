@@ -24,6 +24,11 @@ The run fails in these cases:
 - A package in `package.json` asks for a newer Node in its `engines` field. puppeteer 25.17.0 asks for 22.12.0. Under
   Node 22.7.0 a run over `corpus/` stops answering after a few hundred cases, so mise.toml pins Node 22.23.
 - A case has a diagram type that `extract.mjs` has no extractor for. Add one.
+- mermaid.js takes longer than `ORACLE_CASE_TIMEOUT` milliseconds, a minute when it is not set, on a case. mermaid.js
+  loops forever on some sources, such as some state diagrams with a transition from a child state to its composite
+  state. The run closes the page, finishes the cases the other pages have started and names the case. Take it out of
+  the folder. A facts file records what mermaid.js answers, and a case that never finishes has no answer to record.
+- A page fails while it runs a case. The message names the case.
 
 - `mermaid.min.js` does not hold dagre's `layout` function exactly once. The [dagre dumps](#dagre-files) section says
   why the runner looks for it.
@@ -117,6 +122,13 @@ Two runs on the same machine write byte-identical files. `mise run oracle-test` 
   before each case, so a case's output does not depend on the cases before it.
 - The counters of mermaid's `generateId`, which numbers ids such as a state diagram's last concurrent region, restart
   with each seed. `hookGenerateId` in `dumps.mjs` exposes them.
+- mermaid's config goes back to the site config before each case. `render` leaves the front matter and directives of
+  the case it drew in the config, and `extractFacts` parses each case once with `getDiagramFromText` before it renders
+  it, which reads the config as it finds it. Without the reset a gitGraph case after one that sets `mainBranchName`
+  starts with that branch instead of `main`. That first parse is under the site config for every case, so a gitGraph
+  case that sets `mainBranchName` and checks it out is refused, which `GitDb` in STM reproduces.
+- The facts files are the same on one page as on many. Running the corpus with `ORACLE_PAGES=1` and without it checks
+  this.
 - The page loads from a made-up origin, `http://oracle.invalid`, which serves only `tools/oracle/node_modules` and
   `tools/oracle/fonts`. Every other request is refused, so a run never reaches the network.
 - Every text is drawn and measured in the bundled font. The font section below says how.
@@ -896,24 +908,51 @@ a white stage of the size of mermaid.js's SVG, scaled down so its longer side is
 stage with its aspect ratio kept. When mermaid.js refuses a case, STM's SVG sets the size. The stage is screenshotted
 at a device scale of 1.
 
-The score is the mean structural similarity (SSIM) of the two screenshots' luma, over 8 by 8 windows 4 pixels apart,
-with the constants of Wang et al. 2004. Identical rasters score 1. The threshold of a type is `raster` in its
-[tolerance file](../../corpus/tolerances/README.md).
+A case has two scores, both from the structural similarity (SSIM) of the two screenshots' luma, over 8 by 8 windows 4
+pixels apart, with the constants of Wang et al. 2004. Identical rasters score 1 on both.
+
+- The similarity is the mean over every window. The threshold of a type is `raster` in its
+  [tolerance file](../../corpus/tolerances/README.md), 0.9 by default.
+- The worst region is the least mean over the windows of one 32 by 32 pixel block. The raster is tiled into blocks from
+  its top left corner, and a window belongs to the block its top left corner is in, so a block at the right or bottom
+  edge has the windows that start in it.
+
+The outcome follows the similarity alone. The worst region is reported, in `scores.txt`, in the caption and as a red
+square on the side-by-side image and on the site's case page, and it is not judged. It shows where a difference in one
+place is, which barely moves the mean: a gitGraph commit label with another text passed by the mean alone. A floor on it
+was measured by planting a one-word change in one label of STM's SVG of passing cases of every judged type. At 0.6 it
+failed only 53 of the 133 planted changes and failed 192 cases that pass today, many of them for text or an arrow 1 to 3
+pixels off, so no floor is set. `raster.test.mjs` holds that a one-word change in a flowchart label scores well under 1
+in its block while the outcome follows the mean.
 
 | Outcome | When |
 |---|---|
 | `n/a` | Neither side has an SVG |
 | `report` | The type's tolerance file sets `rasterReportOnly` |
-| `pass` | Both sides have an SVG and the score is at least the threshold |
+| `pass` | Both sides have an SVG and the similarity is at least the threshold |
 | `fail` | Otherwise, including when only one side has an SVG |
+
+### Generated commit ids
+
+mermaid.js draws the id of a gitGraph commit without `id:` as its sequence number and seven random hexadecimal digits,
+which the oracle seeds per case, and STM draws seven digits that depend only on the sequence number
+(`GitData.GeneratedId`). Before a gitGraph case is drawn, `generated-ids.mjs` sets those seven digits to `0000000` in both
+SVGs, so both draw the same label text over their own label background, and the label is still compared. It takes the
+commits from the source: each `commit`, `merge` and `cherry-pick` takes the next sequence number, and only a `commit`
+without a non-empty `id:` draws a generated id. A label is rewritten only when its sequence number is such a commit's
+and the source gives no commit its text, so an id a user writes, such as `1-abcdef0`, is compared as it is. No other
+type draws random text: mermaid.js's other random ids name elements and are not drawn.
+
+mermaid.js places a rotated commit label from the width of its random text, so such a label can still sit a pixel or
+two from STM's, and its worst region can be low.
 
 The run writes these files:
 
 | File | Lines |
 |---|---|
 | `<outcomes-dir>/<type>.txt`, in `corpus/l4` for `mise run raster` | A comment line, then case and outcome per case of the type, sorted by UTF-16 code unit. A run of every case deletes the file of a type without cases |
-| `<images-dir>/scores.txt` | A comment line, then case, outcome and score to 4 decimals per case. The score is empty when one side has no SVG |
-| `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases below the threshold of each type. A side without an SVG is grey |
+| `<images-dir>/scores.txt` | A comment line, then per case the case, outcome, similarity and worst region to 4 decimals, and the worst region's left, top and side in raster pixels. The scores and the region are left out when one side has no SVG |
+| `<images-dir>/<name>.png` | mermaid.js's raster on the left and STM's on the right, for the first 10 failing or report-only cases under the threshold of each type, under a caption with the similarity, the threshold and the worst region. A red square marks the worst region on both sides when it scores under 1. A side without an SVG is grey |
 | `$STM_RASTER_DIR/<name>.png` | With `STM_RASTER_DIR` set, STM's raster of every case STM draws, at the size of mermaid.js's raster. The site's comparison section takes them, with mermaid.js's rasters from oracle-raster-dir |
 
 `corpus/l4` is committed, one file per type, so branches that change different types change different files.
@@ -939,8 +978,8 @@ folder. The folder holds two files per case, in the case's subfolder:
 | `<name>.png` | mermaid.js's raster of the case |
 | `<name>.key` | One line: the raster key, the SHA-256 of the case's oracle SVG, and the raster's width and height, separated by tabs |
 
-The raster key is the SHA-256 of the Chromium version, `raster.mjs`, `l4-page.mjs`, which holds the page, the raster
-and the score, and the bundled fonts. A run reuses a raster only
+The raster key is the SHA-256 of the Chromium version, `raster.mjs`, `generated-ids.mjs`, `l4-page.mjs`, which holds
+the page, the raster and both scores, and the bundled fonts. A run reuses a raster only
 when both hashes in its key file match. Otherwise it draws the raster again and overwrites the files. After the run it
 deletes the files of every case that is no longer in the corpus or that mermaid.js now refuses. The run still fails
 when mermaid.js accepts a case and the oracle SVG folder has no SVG for it, whatever the raster folder holds. The last
@@ -957,7 +996,7 @@ unchanged. An entry of a case a full run did not touch is deleted.
 | Variable | Script | Entry | Key |
 |---|---|---|---|
 | `ORACLE_CASE_CACHE` | `facts.mjs` | the case's facts, boxes, dagre, ELK and SVG text | `package-lock.json`, the oracle's scripts, `fonts/`, the source and the file name |
-| `STM_RASTER_CACHE` | `raster.mjs` | STM's raster and its score | the raster key, both SVGs and the stage |
+| `STM_RASTER_CACHE` | `raster.mjs` | STM's raster and its two scores | the raster key, both SVGs and the stage |
 | `SAME_PICTURE_CACHE` | `same-picture.mjs` | the score | Chromium's version, `same-picture.mjs`, `l4-page.mjs`, `fonts/` and both SVGs |
 
 The file name is in the oracle's key because it seeds the page's `Math.random`. The fonts Chromium falls back to are in

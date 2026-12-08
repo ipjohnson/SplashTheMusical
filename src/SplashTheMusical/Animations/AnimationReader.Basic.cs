@@ -6,7 +6,7 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private static readonly string[] ActionNames =
+	internal static readonly string[] ActionNames =
 	[
 		"show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear",
 		"focus", "callout", "group", "because",

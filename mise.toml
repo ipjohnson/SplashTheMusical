@@ -425,13 +425,20 @@ arg "[committed]" help="The committed numbers" default="docs/benchmarks/stm.md"
 run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- compare "${usage_committed}" "${usage_run}"'
 
 [tasks.bench-budget]
-description = "Fail when STM's parse or render time or allocation is over the Mermaider baseline on a case of a measured type, or over its row of docs/benchmarks/over-budget.txt, or a render-attributes row is over its factor of render, or the render of a case Mermaider draws unlike STM is off its lines of docs/benchmarks/own-budget.txt"
+description = "Fail when STM's parse or render time or allocation is over the Mermaider baseline on a case of a measured type, or over its row of docs/benchmarks/over-budget.txt, or a render-attributes row is over its factor of render, or the render of a case Mermaider draws unlike STM is over its lines of docs/benchmarks/own-budget.txt. A row under its line prints the line to set and passes"
 usage = '''
 arg "[run]" help="The result file of a run" default="docs/benchmarks/stm.md"
 arg "[baseline]" help="The Mermaider baseline" default="docs/benchmarks/mermaider-baseline.md"
 flag "--paired" help="Time and count every row against Mermaider in alternating rounds of one process, as CI does"
 '''
 run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget "${usage_baseline}" "${usage_run}" $([ "${usage_paired:-false}" = "true" ] && echo --paired)'
+
+[tasks.own-budget-bytes]
+description = "Count the bytes of each row with a bytes line in docs/benchmarks/own-budget.txt and rewrite those lines, keeping every other line. CI's own-budget-record job runs it on main's macOS runner, whose numbers the file holds"
+usage = '''
+flag "--jobs <jobs>" help="The jobs whose lines to rewrite" default="JIT,AOT"
+'''
+run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget --bytes-only --write-own --jobs "${usage_jobs}"'
 
 [tasks.bench-mermaider]
 description = "Run the Mermaider baseline on the benchmark set and rewrite docs/benchmarks/mermaider-baseline.md"

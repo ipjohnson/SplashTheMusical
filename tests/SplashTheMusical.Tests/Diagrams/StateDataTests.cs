@@ -40,6 +40,15 @@ public class StateDataTests
 	}
 
 	[Test]
+	public void AStateWhoseIdSanitizingChangesKeepsItsIdAsTheTitle()
+	{
+		// dataFetcher compares the id after sanitizeText with the raw id, and DOMPurify writes < as &lt;.
+		var data = Data("stateDiagram-v2\nstate \"1\" as <<\nstate \"two\" as x\n");
+
+		SequenceAssert.Equal(Nodes(data), "<< rectWithTitle parent= label=<<|1", "x rect parent= label=two");
+	}
+
+	[Test]
 	public void ForksJoinsAndChoicesKeepTheirShape()
 	{
 		var data = Data("stateDiagram-v2\nstate f <<fork>>\nstate j <<join>>\nstate c <<choice>>\n");

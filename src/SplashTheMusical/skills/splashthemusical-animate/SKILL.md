@@ -1,0 +1,290 @@
+---
+name: splashthemusical-animate
+description: Animate a Mermaid flowchart or sequence diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+---
+
+# Animating a Mermaid diagram
+
+SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
+and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
+valid Mermaid. Flowcharts and sequence diagrams animate. Another type reports `the <type> diagram has no animation
+targets yet`.
+
+## How to write one
+
+1. Write the diagram first, and make it parse without the animation.
+2. Add `animation:` to its front matter, between the `---` lines.
+3. Write the story as `steps:`, one step per thing the viewer should see, with a `label` that says it in words.
+4. Check it with `stm animate --check`, and fix every problem it prints.
+
+Never write CSS, and never write times. Steps give the order, and each step lasts `stepDuration`, `1s` by default.
+Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
+
+## Pick the action by what the diagram should say
+
+One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
+flowchart, or each message of a sequence or ZenUML diagram drawn in turn.
+
+| Preset | What it does |
+|---|---|
+| `auto` | The story of the type, as above. Use it when the user asks for animation and nothing more. |
+| `build` | Starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
+| `trace` | A dot along each edge or message, one per step, in source order. |
+| `flow` | Dashes marching along every edge. |
+| `pulse` | Each node's outline pulses in turn. |
+| `play` | Each edge or message drawn from its sender to its receiver, one per step. |
+
+A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`.
+
+A step names one or more actions, which run together. Pick each by what it should say:
+
+| Action | Says | Form |
+|---|---|---|
+| `travel` | A request or message goes along a route. | A route, such as `Client -> API -> DB "GET /orders"` |
+| `ping` | A request goes and its reply comes back. | `{ route, request, reply }` |
+| `stream` | Traffic keeps flowing. | `{ route, rate: trickle, steady or busy, always }` |
+| `flow` | Something flows along a link from now on. | Links |
+| `show` | An element appears. | Targets |
+| `hide` | An element goes away. | Targets |
+| `draw` | A new link is made. | Links |
+| `erase` | A link is taken away. | Links |
+| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3` |
+| `note` | A span of messages costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
+| `highlight` | Look at this for one step. | Targets |
+| `focus` | Look only at these. Everything else dims. | Targets, `{ at, close: true }` to zoom, or `all` to end it |
+| `callout` | A note on an element. | `{ at, text, as }` |
+| `group` | These belong together. | `{ nodes, label, as }` |
+| `because` | One thing causes another that no link joins. | `{ route: Cause -> Effect, text }` |
+| `mark` | This is ok, failed, a warning or information. | `{ API: fail, Client -> API: ok }` |
+| `badge` | A short status above a node. | `{ at, text, as }` |
+| `count` | A number changes, such as a latency. | `{ at, from, to, unit, as }` |
+| `fill` | A queue or pool fills or drains. | `{ at, value: 6/8 }` |
+| `clear` | Take the mark, badge, count and meter away. | Targets |
+| `hang` | A node stops answering. | Nodes |
+| `fail` | A node fails. | Nodes, or `{ API: timeout }` with the reason |
+| `cut` | A link breaks. | Links |
+| `restore` | A broken link comes back. | Links |
+| `cascade` | A failure spreads along a route. | `{ route, reason }` |
+| `retry` | A caller tries again. | `{ route, times, backoff, succeeds }` |
+| `scale` | A node scales out. | `{ API: 3 }` |
+| `recover` | A node comes back from `hang`, `fail` or `cascade`. | Nodes |
+| `ghost` | An element is planned or missing. | Targets, or `{ Cache: clear }` to end it |
+
+`as` takes a role: `ok`, `fail`, `warn` or `info`. A step also takes `label`, its caption, and `duration`.
+
+Three more keys of the block tell other stories:
+
+- `highlights:` holds `node`, `path` and `flow` entries that hold for the whole animation, for a diagram that makes one
+  point without a story.
+- `endings:` holds the outcomes after the shared `steps:`, each with a `name`, an `as` and `steps`, so a viewer picks
+  the happy path or the failure.
+- `tokens:` names the texts a `travel` carries, such as `order: "order #42"`, for `travel: { route, token: order }`.
+
+## Name targets as the diagram reads
+
+Do not add ids for the animation. Name what the diagram shows:
+
+| Target | Names |
+|---|---|
+| `API` or `Orders DB` | The node, subgraph or participant with that id, else the one whose label it is |
+| `Client -> API` | The edges or messages from Client to API |
+| `Client -> API -> DB` | The links of each hop, in order |
+| `API -> Client` where only `Client -> API` exists | The same link, run backwards as a reply |
+| `API -> Cache \|miss\|` | The links from API to Cache whose label is `miss` |
+| `Client -> API "GET /orders"` | The route, with the text the step takes as its label and its token |
+| `msg:3` | The third message of a sequence diagram |
+| `msg:1..msg:3` | The first three messages, in order |
+| `note:1`, `activation:1` | A sequence diagram's first note, or the first activation it draws |
+| `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
+
+When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
+`A e1@--> B`, and a route names it as well.
+
+## YAML traps
+
+The block is YAML, so a few values need quotes:
+
+- Quote a value that starts with `[`, `{`, `*`, `#`, `&`, `!`, `|`, `>`, `%` or `@` and is not a list or a map, such as
+  `"[beta] API"`. Without quotes YAML reads a list, a map, an alias, a comment or a block.
+- Quote a value that holds `: `, such as `'Client -> API "POST: login"'`. Use single quotes around a value with double
+  quotes in it.
+- Quote a value that holds ` #`, such as `"order #42"`. YAML reads the rest of the line as a comment.
+- Write `msg:3`, not `#3`, for a message by number.
+- Indent the step's actions under the `-` of the step, two spaces in from it.
+
+## Check it
+
+```sh
+stm animate --check diagram.mmd
+stm animate --check diagram.mmd --json
+```
+
+Each problem is printed as a compiler prints it, with its line and column in the front matter, and says what the
+diagram has, such as `'Biling' names no node of the flowchart: write the id or the label of one of its nodes, Client,
+API and DB (did you mean 'Billing'?)`. The command exits with 1 on an error. `--json` prints the problems as a JSON
+array of `code`, `codeName`, `severity`, `message`, `line`, `column`, `length`, `path` and `suggestion`.
+
+Without the `stm` command, parse the source with the package and read the same problems:
+
+```csharp
+var document = Mermaid.Default.Parse(source);
+foreach (var problem in document.Animation?.Problems ?? [])
+{
+	Console.WriteLine($"{problem.Line}:{problem.Column}: {problem.CodeName}: {problem.Message}");
+}
+```
+
+A problem drops only the part it is in, and the rest plays. Fix each one anyway, because the viewer misses what it
+dropped. `stm animate --resolve` prints the steps with their labels, which shows the story the viewer gets.
+
+## Mistakes to avoid
+
+- A target that names nothing, or a hop with no link either way. Name the nodes the diagram has, and route along its
+  edges.
+- A label that two nodes share. Use the id.
+- A step without a `label` when the default caption, such as "Step 3", says nothing.
+- Both `preset` and `steps` in one block. Pick one.
+- Animating a state, class or other diagram. Only flowcharts and sequence diagrams animate.
+- Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
+
+## Examples
+
+A request through a flowchart, with a cache miss:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: The browser asks for its orders
+      travel: Client -> Balancer -> API "GET /orders"
+    - label: The cache misses
+      travel: API -> Cache |miss|
+    - label: The database answers
+      travel: Orders DB -> API -> Balancer -> Client "200 OK"
+---
+flowchart LR
+  Client --> Balancer
+  Balancer --> API
+  API -->|miss| Cache
+  API --> DB[Orders DB]
+```
+
+A failure and the recovery:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: API 1 stops answering
+      hang: API 1
+    - label: The balancer gives up on it
+      fail: { API 1: timeout }
+    - label: The client retries
+      retry: { route: Client -> Balancer, times: 3, backoff: true, succeeds: true }
+    - label: Traffic moves to API 2
+      travel: Balancer -> API 2
+      scale: { API 2: 2 }
+    - label: API 1 recovers
+      recover: [API 1]
+---
+flowchart LR
+  Client --> Balancer
+  Balancer --> A1[API 1]
+  Balancer --> A2[API 2]
+```
+
+Where to look, with a note and a cause:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: The pool runs out
+      focus: [API, Orders DB]
+      callout: { at: Orders DB, text: pool exhausted after 30 s, as: fail }
+    - label: A nightly job holds the locks
+      because: { route: Cron -> Orders DB, text: table locks }
+    - focus: all
+---
+flowchart LR
+  Client --> API
+  API --> DB[Orders DB]
+  Cron
+```
+
+A sequence diagram in one word:
+
+```mermaid
+---
+animation: auto
+---
+sequenceDiagram
+  Client->>API: POST /login
+  API->>Auth: check password
+  Auth-->>API: token
+  API-->>Client: 200 OK
+```
+
+Messages with tokens, and values that need quotes:
+
+```mermaid
+---
+animation:
+  tokens:
+    order: "order #42"
+  steps:
+    - label: Orders stream into the topic
+      stream: { route: Shop -> Topic, rate: steady }
+    - label: Billing charges the order
+      travel: { route: Topic -> Billing, token: order, becomes: charged, as: ok }
+    - travel: 'Billing -> Shop "receipt: paid"'
+---
+flowchart LR
+  Shop --> Topic
+  Topic --> Billing
+  Billing --> Shop
+```
+
+Two outcomes of one request:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: A request reaches the API
+      travel: Client -> API "GET /orders"
+  endings:
+    - name: Happy path
+      as: ok
+      steps:
+        - travel: API -> DB -> API -> Client "200 OK"
+    - name: The API times out
+      as: fail
+      steps:
+        - label: The API hangs
+          hang: API
+        - label: The client gets no answer
+          fail: { API: timeout }
+---
+sequenceDiagram
+  Client->>API: GET /orders
+  API->>DB: SELECT
+  DB-->>API: rows
+  API-->>Client: 200 OK
+```
+
+One point without a story:
+
+```mermaid
+---
+animation:
+  highlights:
+    - flow: Client -> API -> DB
+    - node: Cache
+      as: fail
+---
+flowchart LR
+  Client --> API
+  API --> DB
+  API --> Cache
+```

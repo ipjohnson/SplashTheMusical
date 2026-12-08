@@ -17,4 +17,8 @@
     <!-- The flowchart renderer lays out with the dagre port and draws edges with its curves and markers. -->
     <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The agent skill for writing an animation block. tools/packages/pack.sh fails when the package lacks it. -->
+    <None Update="skills/splashthemusical-animate/SKILL.md" Pack="true" PackagePath="skills/splashthemusical-animate/SKILL.md" />
+  </ItemGroup>
 </Project>

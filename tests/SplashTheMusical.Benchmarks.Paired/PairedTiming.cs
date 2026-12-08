@@ -44,29 +44,7 @@ public static class PairedTiming
 	{
 		var now = nanoseconds ?? StopwatchNanoseconds;
 		var compiled = compiledMethods ?? (() => JitInfo.GetCompiledMethodCount());
-		var start = now();
-		var count = compiled();
-		var lastCompile = start;
-		while (true)
-		{
-			GC.KeepAlive(stm());
-			GC.KeepAlive(mermaider());
-			var time = now();
-			var next = compiled();
-			if (next != count)
-			{
-				count = next;
-				lastCompile = time;
-			}
-
-			if (time - start >= MaxWarmup.TotalNanoseconds
-				|| (time - start >= warmup.TotalNanoseconds && time - lastCompile >= JitQuiet.TotalNanoseconds))
-			{
-				break;
-			}
-		}
-
-		var warmupNanoseconds = now() - start;
+		var warmupNanoseconds = WarmUp(stm, mermaider, warmup, now, compiled);
 
 		var slower = Math.Max(PerCall(stm, now), PerCall(mermaider, now));
 		var calls = (int)Math.Clamp(round.TotalNanoseconds / 2 / slower, 1, int.MaxValue);
@@ -97,6 +75,42 @@ public static class PairedTiming
 			WarmupNanoseconds = warmupNanoseconds,
 			CompiledDuringRounds = compiledDuringRounds,
 		};
+	}
+
+	/// <summary>
+	/// Runs both calls, alternating, for at least <paramref name="warmup"/> and on until the JIT has compiled nothing for
+	/// <see cref="JitQuiet"/>, at most <see cref="MaxWarmup"/>, and returns how long that took in nanoseconds. A JIT
+	/// process counts a call's bytes after it, because tier-1 code can allocate less than tier-0 code.
+	/// </summary>
+	/// <param name="nanoseconds">The clock, in nanoseconds from any start. <see cref="Stopwatch"/>'s when null.</param>
+	/// <param name="compiledMethods">The methods the JIT has compiled so far. <see cref="JitInfo.GetCompiledMethodCount"/> when null.</param>
+	public static double WarmUp(Func<object?> stm, Func<object?> mermaider, TimeSpan warmup, Func<double>? nanoseconds = null, Func<long>? compiledMethods = null)
+	{
+		var now = nanoseconds ?? StopwatchNanoseconds;
+		var compiled = compiledMethods ?? (() => JitInfo.GetCompiledMethodCount());
+		var start = now();
+		var count = compiled();
+		var lastCompile = start;
+		while (true)
+		{
+			GC.KeepAlive(stm());
+			GC.KeepAlive(mermaider());
+			var time = now();
+			var next = compiled();
+			if (next != count)
+			{
+				count = next;
+				lastCompile = time;
+			}
+
+			if (time - start >= MaxWarmup.TotalNanoseconds
+				|| (time - start >= warmup.TotalNanoseconds && time - lastCompile >= JitQuiet.TotalNanoseconds))
+			{
+				break;
+			}
+		}
+
+		return now() - start;
 	}
 
 	/// <summary>The median of the values, the mean of the middle two when there is an even number.</summary>
