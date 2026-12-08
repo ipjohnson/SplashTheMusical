@@ -2,7 +2,7 @@
 class/docs-classDiagram-001	fail
 class/docs-classDiagram-002	fail
 class/docs-classDiagram-003	pass
-class/docs-classDiagram-004	fail
+class/docs-classDiagram-004	pass
 class/docs-classDiagram-005	pass
 class/docs-classDiagram-006	pass
 class/docs-classDiagram-007	pass
@@ -21,7 +21,7 @@ class/docs-classDiagram-019	pass
 class/docs-classDiagram-020	pass
 class/docs-classDiagram-021	pass
 class/docs-classDiagram-022	fail
-class/docs-classDiagram-023	fail
+class/docs-classDiagram-023	pass
 class/docs-classDiagram-024	pass
 class/docs-classDiagram-025	pass
 class/docs-classDiagram-026	pass
@@ -45,11 +45,11 @@ class/e2e-class-diagram-nightly-check-1-should-render-a-simple-class-diagram-3	p
 class/e2e-class-diagram-nightly-check-10-should-render-a-simple-class-diagram-with-clickable-callback-2	pass
 class/e2e-class-diagram-nightly-check-10-should-render-a-simple-class-diagram-with-clickable-callback-3	pass
 class/e2e-class-diagram-nightly-check-10-should-render-a-simple-class-diagram-with-clickable-callback	pass
-class/e2e-class-diagram-nightly-check-11-1-should-render-a-simple-class-diagram-with-return-type-on-method-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-11-1-should-render-a-simple-class-diagram-with-return-type-on-method-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-11-should-render-a-simple-class-diagram-with-return-type-on-method-2	pass
 class/e2e-class-diagram-nightly-check-11-should-render-a-simple-class-diagram-with-return-type-on-method-3	pass
 class/e2e-class-diagram-nightly-check-11-should-render-a-simple-class-diagram-with-return-type-on-method	pass
-class/e2e-class-diagram-nightly-check-12-1-should-render-a-simple-class-diagram-with-generic-types-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-12-1-should-render-a-simple-class-diagram-with-generic-types-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-12-should-render-a-simple-class-diagram-with-generic-types-2	pass
 class/e2e-class-diagram-nightly-check-12-should-render-a-simple-class-diagram-with-generic-types-3	pass
 class/e2e-class-diagram-nightly-check-12-should-render-a-simple-class-diagram-with-generic-types	pass
@@ -102,9 +102,9 @@ class/e2e-class-diagram-nightly-check-9-should-render-a-simple-class-diagram-wit
 class/e2e-class-diagram-nightly-check-9-should-render-a-simple-class-diagram-with-clickable-link	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-0-should-render-a-simple-class-diagram	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-10-should-render-a-simple-class-diagram-with-clickable-callback	pass
-class/e2e-class-diagram-nightly-check-dagre-dagre-11-1-should-render-a-simple-class-diagram-with-return-type-on-method-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-dagre-dagre-11-1-should-render-a-simple-class-diagram-with-return-type-on-method-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-11-should-render-a-simple-class-diagram-with-return-type-on-method	pass
-class/e2e-class-diagram-nightly-check-dagre-dagre-12-1-should-render-a-simple-class-diagram-with-generic-types-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-dagre-dagre-12-1-should-render-a-simple-class-diagram-with-generic-types-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-12-should-render-a-simple-class-diagram-with-generic-types	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-13-should-render-a-simple-class-diagram-with-css-classes-applied	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-14-should-render-a-simple-class-diagram-with-css-classes-applied-directly	pass
@@ -118,7 +118,7 @@ class/e2e-class-diagram-nightly-check-dagre-dagre-18a-should-handle-the-directio
 class/e2e-class-diagram-nightly-check-dagre-dagre-18b-should-render-a-simple-class-diagram-with-notes	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-2-1-should-render-a-simple-class-diagrams-with-cardinality-without-htmllabels	n/a
 class/e2e-class-diagram-nightly-check-dagre-dagre-2-2-should-render-a-simple-class-diagram-with-different-visibilities	pass
-class/e2e-class-diagram-nightly-check-dagre-dagre-2-3-should-render-a-simple-class-diagram-with-different-visibilities-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-dagre-dagre-2-3-should-render-a-simple-class-diagram-with-different-visibilities-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-2-should-render-a-simple-class-diagrams-with-cardinality	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-4-should-render-a-simple-class-diagram-with-comments	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-5-1-should-render-a-simple-class-diagram-with-abstract-method-without-htmllabels	pass
@@ -137,7 +137,7 @@ class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-namespace-with
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-classdef-definitions	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-classdefs-being-applied-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-classdefs-being-applied	pass
-class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-markdown-styling	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-no-attributes-only-methods	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-no-members-if-hideemptymembersbox-is-enabled	pass
@@ -145,7 +145,7 @@ class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-d
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-no-methods-only-attributes	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-style-definition-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-a-simple-class-diagram-with-style-definition	pass
-class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-classes-with-different-text-labels	fail
+class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-classes-with-different-text-labels	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-classlabel-if-class-has-already-been-defined-earlier	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-compact-mode-with-hierarchicalnamespaces-false	pass
 class/e2e-class-diagram-nightly-check-dagre-dagre-should-render-multiple-classes-with-same-text-labels	pass
@@ -238,7 +238,7 @@ class/e2e-class-diagram-nightly-check-should-render-a-self-referential-class-dia
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-classdef-definitions	pass
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-classdefs-being-applied-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-classdefs-being-applied	pass
-class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	fail
+class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling-without-htmllabels	pass
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-markdown-styling	pass
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-no-attributes-only-methods	pass
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-no-members-2	pass
@@ -250,7 +250,7 @@ class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-
 class/e2e-class-diagram-nightly-check-should-render-a-simple-class-diagram-with-style-definition	pass
 class/e2e-class-diagram-nightly-check-should-render-class-diagram-with-many-newlines-in-title	pass
 class/e2e-class-diagram-nightly-check-should-render-class-diagram-with-newlines-in-title	pass
-class/e2e-class-diagram-nightly-check-should-render-classes-with-different-text-labels	fail
+class/e2e-class-diagram-nightly-check-should-render-classes-with-different-text-labels	pass
 class/e2e-class-diagram-nightly-check-should-render-classlabel-if-class-has-already-been-defined-earlier	pass
 class/e2e-class-diagram-nightly-check-should-render-multiple-classes-with-same-text-labels	pass
 class/e2e-class-diagram-nightly-check-should-render-nested-namespaces-with-dot-notation	pass
@@ -294,7 +294,7 @@ class/e2e-class-diagram-visual-check-cardinality-neo-look-redux-theme	n/a
 class/e2e-class-diagram-visual-check-dark-theme	fail
 class/e2e-class-diagram-visual-check-default-theme	fail
 class/e2e-class-diagram-visual-check-direction-tb-neo-look-neo-dark-theme	pass
-class/e2e-class-diagram-visual-check-direction-tb-neo-look-neo-theme	fail
+class/e2e-class-diagram-visual-check-direction-tb-neo-look-neo-theme	pass
 class/e2e-class-diagram-visual-check-direction-tb-neo-look-redux-color-theme	pass
 class/e2e-class-diagram-visual-check-direction-tb-neo-look-redux-dark-color-theme	pass
 class/e2e-class-diagram-visual-check-direction-tb-neo-look-redux-dark-theme	pass
@@ -307,7 +307,7 @@ class/e2e-class-diagram-visual-check-full-with-notes-neo-look-redux-dark-color-t
 class/e2e-class-diagram-visual-check-full-with-notes-neo-look-redux-dark-theme	n/a
 class/e2e-class-diagram-visual-check-full-with-notes-neo-look-redux-theme	n/a
 class/e2e-class-diagram-visual-check-generic-classes-neo-look-neo-dark-theme	pass
-class/e2e-class-diagram-visual-check-generic-classes-neo-look-neo-theme	fail
+class/e2e-class-diagram-visual-check-generic-classes-neo-look-neo-theme	pass
 class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-color-theme	pass
 class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-dark-color-theme	pass
 class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-dark-theme	pass
@@ -373,7 +373,7 @@ class/mermaider-cs-display-label	pass
 class/mermaider-cs-lollipop-from	pass
 class/mermaider-cs-lollipop-to	pass
 class/mermaider-cs-members	pass
-class/mermaider-cs-namespace-duplicate	fail
+class/mermaider-cs-namespace-duplicate	pass
 class/mermaider-cs-namespaces	fail
 class/mermaider-cs-nested-generics	n/a
 class/mermaider-cs-nested-namespace	pass
@@ -383,13 +383,13 @@ class/mermaider-cs-unknown-statement	pass
 class/mermaider-i84-plain-links	pass
 class/mermaider-i85-generic-relation	pass
 class/mermaider-i86-self-relation	pass
-class/mermaider-i87-classifiers	fail
-class/mermaider-i88-cardinality	fail
+class/mermaider-i87-classifiers	pass
+class/mermaider-i88-cardinality	pass
 class/mermaider-spec-class-all-relationship-types	pass
 class/mermaider-spec-class-annotation-types	pass
 class/mermaider-spec-class-cardinality-beside-relation-label-lr	pass
-class/mermaider-spec-class-cardinality-beside-relation-label	fail
-class/mermaider-spec-class-cardinality-labels	fail
+class/mermaider-spec-class-cardinality-beside-relation-label	pass
+class/mermaider-spec-class-cardinality-labels	pass
 class/mermaider-spec-class-class-note	pass
 class/mermaider-spec-class-complex-class-hierarchy	fail
 class/mermaider-spec-class-direction-left-right	pass
@@ -475,7 +475,7 @@ class/parser-classdiagram-067	pass
 class/parser-classdiagram-068	pass
 class/parser-classdiagram-069	pass
 class/parser-classdiagram-070	pass
-class/parser-classdiagram-071	fail
+class/parser-classdiagram-071	pass
 class/parser-classdiagram-072	pass
 class/parser-classdiagram-073	pass
 class/parser-classdiagram-074	pass
@@ -492,7 +492,7 @@ class/parser-classdiagram-084	pass
 class/parser-classdiagram-085	pass
 class/parser-classdiagram-086	pass
 class/parser-classdiagram-087	pass
-class/parser-classdiagram-088	fail
+class/parser-classdiagram-088	pass
 class/parser-classdiagram-089	pass
 class/parser-classdiagram-090	pass
 class/parser-classdiagram-091	pass

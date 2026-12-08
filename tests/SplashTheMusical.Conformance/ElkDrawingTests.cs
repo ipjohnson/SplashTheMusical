@@ -20,8 +20,8 @@ public class ElkDrawingTests
 	{
 		["flowchart"] = 0.921,
 		["state"] = 0.756,
-		["class"] = 0.853,
-		["er"] = 0.878,
+		["class"] = 0.860,
+		["er"] = 0.883,
 		["requirement"] = 0.894,
 		["agentflow"] = 0.989,
 		["usecase"] = 1,

@@ -123,9 +123,8 @@ internal static class ClassStyles
 			var border = PreambleParser.ToJsString(palette[i % palette.Count]);
 			var fill = fills is null ? null : PreambleParser.ToJsString(fills[i % fills.Count]);
 			var slot = $"[data-look=\"{look}\"][data-color-id=\"color-{i}\"]";
-			// mermaid.js draws the outline and dividers as paths, which ClassBox draws as a rect and lines.
-			rules.Add(Rule([slot + ".node .outer-path path", slot + ".node rect.outer-path"], CssDeclaration.FromTheme("stroke", border), fill is null ? null : CssDeclaration.FromTheme("fill", fill)));
-			rules.Add(Rule([slot + ".node .divider path", slot + ".node line.divider"], CssDeclaration.FromTheme("stroke", border)));
+			rules.Add(Rule([slot + ".node .outer-path path"], CssDeclaration.FromTheme("stroke", border), fill is null ? null : CssDeclaration.FromTheme("fill", fill)));
+			rules.Add(Rule([slot + ".node .divider path"], CssDeclaration.FromTheme("stroke", border)));
 		}
 	}
 

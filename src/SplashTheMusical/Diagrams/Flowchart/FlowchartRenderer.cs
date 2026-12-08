@@ -296,6 +296,7 @@ internal static class FlowchartRenderer
 				{
 					MarkerThemeValue.MainBackground => style.NodeFill ?? attribute.Value,
 					MarkerThemeValue.TransitionColor => style.LineColor ?? attribute.Value,
+					MarkerThemeValue.StrokeWidth => style.MarkerStrokeWidth ?? attribute.Value,
 					_ => attribute.Value,
 				};
 				WriteChecked(svg, attribute.Name, value);
@@ -1302,6 +1303,29 @@ internal static class FlowchartRenderer
 	/// <param name="stateRadius">The <see cref="StateCorners.State"/> of a state's node, or <c>null</c>.</param>
 	private static void WriteShapeElement(SvgWriter svg, ShapeElement element, FlowchartStyle style, double? cornerRadius = null, double? stateRadius = null)
 	{
+		// A look that rounds the outline keeps it a rect.
+		if (element.Roughjs is { } paint && !(cornerRadius is not null && element.Kind == ShapeElementKind.Rect && IsOutline(element.Class)))
+		{
+			svg.StartElement(SvgName.G);
+			if (element.Class is { } groupClass)
+			{
+				svg.WriteAttribute(SvgName.Class, groupClass);
+			}
+
+			if (element.Translate is { } groupTranslate)
+			{
+				svg.WriteAttribute(SvgName.Transform, Translate(groupTranslate.X, groupTranslate.Y));
+			}
+
+			foreach (var path in RoughOutline.Paths(element, paint))
+			{
+				WriteShapeElement(svg, path, style);
+			}
+
+			svg.EndElement();
+			return;
+		}
+
 		switch (element.Kind)
 		{
 			case ShapeElementKind.Rect:
@@ -1433,11 +1457,16 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, cls);
 		svg.WriteAttribute(SvgName.TextAnchor, label.AlignStart ? "start" : "middle");
 		svg.WriteAttribute(SvgName.FontSize, size);
+		if (label.Underline)
+		{
+			svg.WriteAttribute("text-decoration", "underline");
+		}
+
 		Paint(svg, SvgName.Fill, style.TextColor);
 
 		// A classDef's ".class>*" rule strokes the label's group, which mermaid.js's HTML label ignores and SVG text would inherit.
 		svg.WriteAttribute(SvgName.Stroke, "none");
-		var svgText = atShapeOrigin && !label.Html && !label.AlignStart;
+		var svgText = !label.Html && ((atShapeOrigin && !label.AlignStart) || label.AtTextOrigin);
 		var left = atShapeOrigin ? label.X : 0;
 		var baseline = svgText ? size : (label.LineHeight / 2) + (size * 0.35);
 		for (var i = 0; i < label.Lines.Count; i++)
@@ -1461,14 +1490,14 @@ internal static class FlowchartRenderer
 					placed = true;
 				}
 
-				if (run.Bold)
+				if (run.Bold || label.RunsSetStyle)
 				{
-					svg.WriteAttribute("font-weight", "bold");
+					svg.WriteAttribute("font-weight", run.Bold ? "bold" : "normal");
 				}
 
-				if (run.Italic)
+				if (run.Italic || label.RunsSetStyle)
 				{
-					svg.WriteAttribute("font-style", "italic");
+					svg.WriteAttribute("font-style", run.Italic ? "italic" : "normal");
 				}
 
 				svg.WriteText(run.Text);

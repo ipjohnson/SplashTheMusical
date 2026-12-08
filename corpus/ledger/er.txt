@@ -82,6 +82,3 @@ bug #584
 e2e-er-diagram-nightly-check-should-render-entities-with-aliases	L3
 e2e-er-diagram-visual-check-entities-with-aliases-elk-layout	L3
 mermaider-db-erd-15-api-search	L3
-bug #588
-e2e-er-diagram-nightly-check-should-render-empty-subgraphs	L3
-parser-subgraph-007	L3

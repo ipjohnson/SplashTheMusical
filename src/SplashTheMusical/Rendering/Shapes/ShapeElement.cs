@@ -42,6 +42,12 @@ internal sealed record ShapeElement
 
 	public bool Rough { get; init; }
 
+	/// <summary>
+	/// The options of a rect, line or polygon that mermaid.js draws through roughjs at roughness 0, which the renderer
+	/// writes as roughjs's <c>g</c> of paths, or <c>null</c> to write the element itself.
+	/// </summary>
+	public RoughPaint? Roughjs { get; init; }
+
 	/// <summary>Whether the renderer leaves out the theme's fill and stroke, so the element takes its group's from the stylesheet.</summary>
 	public bool Unpainted { get; init; }
 

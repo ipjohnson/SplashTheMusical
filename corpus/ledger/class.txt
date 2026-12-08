@@ -145,6 +145,3 @@ e2e-class-diagram-visual-check-dark-theme	L3
 e2e-class-diagram-visual-check-default-theme	L3
 e2e-class-diagram-visual-check-forest-theme	L3
 e2e-class-diagram-visual-check-neutral-theme	L3
-mermaider-cs-namespace-duplicate	L3
-mermaider-i88-cardinality	L3
-mermaider-spec-class-cardinality-beside-relation-label	L3

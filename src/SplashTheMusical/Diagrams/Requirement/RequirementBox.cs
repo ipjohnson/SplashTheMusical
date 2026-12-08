@@ -22,8 +22,7 @@ internal sealed record RequirementBoxContent(string Type, string Name, IReadOnly
 /// </summary>
 /// <remarks>
 /// <c>addText</c> gives <c>createText</c> a width 50 more than <c>calculateTextWidth</c> of the text as written, entity
-/// codes and all, so a line does not wrap. The divider mermaid.js draws in the neo look as a polygon 0.001 thick is a line
-/// here.
+/// codes and all, so a line does not wrap.
 /// </remarks>
 internal static class RequirementBox
 {
@@ -89,17 +88,25 @@ internal static class RequirementBox
 			labels.Add((box, i < 2 ? x : x0 + (Padding / 2), y - (totalHeight / 2) + Padding));
 		}
 
-		// roughjs gives its paths userNodeOverrides' stroke width, which the neo look's stylesheet overrides with its own.
-		var strokeWidth = measure.Look == "classic" ? StrokeWidth(node) : null;
+		var paint = RoughOutline.Paint(node);
 		var elements = new List<ShapeElement>
 		{
-			new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = x0, Y = y0, Width = totalWidth, Height = totalHeight, Attributes = strokeWidth },
+			new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = x0, Y = y0, Width = totalWidth, Height = totalHeight, Roughjs = paint },
 		};
 		if (accumulated > typeHeight + nameHeight + Gap)
 		{
+			// The neo look draws the divider as a thin polygon, so that a gradient stroke has a box to paint.
 			var lineY = y0 + typeHeight + nameHeight + Gap;
-			var line = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Attributes = strokeWidth };
-			elements.Add(new ShapeElement { Kind = ShapeElementKind.Group, Class = "divider", Children = [line] });
+			const double Thickness = RoughOutline.DividerThickness;
+			elements.Add(measure.Look == "neo"
+				? new ShapeElement
+				{
+					Kind = ShapeElementKind.Polygon,
+					Class = "divider",
+					Points = [new(x0, lineY), new(x0 + totalWidth, lineY), new(x0 + totalWidth, lineY + Thickness), new(x0, lineY + Thickness)],
+					Roughjs = paint,
+				}
+				: new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Roughjs = paint });
 		}
 
 		node.Geometry = new ShapeGeometry
@@ -113,13 +120,6 @@ internal static class RequirementBox
 		node.Labels = labels;
 		node.Width = totalWidth;
 		node.Height = totalHeight;
-	}
-
-	/// <summary><c>userNodeOverrides</c>' <c>strokeWidth</c>: the node's <c>stroke-width</c> without <c>px</c>, or 1.3.</summary>
-	private static List<KeyValuePair<string, string>> StrokeWidth(FlowNode node)
-	{
-		var width = FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke-width")?.Replace("px", "", StringComparison.Ordinal).Trim();
-		return [new("stroke-width", width is { Length: > 0 } && double.TryParse(width, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _) ? width : "1.3")];
 	}
 
 	/// <summary>Whether a <c>font-weight</c> value draws a bold face: <c>bold</c>, <c>bolder</c> or a weight of 600 or more.</summary>
@@ -152,8 +152,10 @@ internal static class RequirementBox
 			}
 		}
 
-		return html
+		var box = html
 			? FlowchartLabelText.Measure(lines, measure.Font, width, 0, true)
 			: FlowchartLabelText.MeasureSvg(lines, measure.Font, width, 0, false);
+		box.AtTextOrigin = !html;
+		return box;
 	}
 }
