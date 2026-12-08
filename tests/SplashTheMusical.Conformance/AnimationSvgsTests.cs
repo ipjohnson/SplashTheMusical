@@ -112,7 +112,55 @@ public class AnimationSvgsTests
 		("flowchart/highlights", $"---\nanimation:\n  highlights:\n    - flow: Start -> Check -> Done\n    - node: C\n      as: fail\n    - path: Start -> C -> D\n      as: ok\n---\n{Flowchart}"),
 		("flowchart/highlights-steps", $"---\nanimation:\n  steps:\n    - show: [B]\n    - travel: Start -> Check\n      label: Checked\n    - highlight: Done\n  highlights:\n    - node: Check\n    - path: Start -> Check -> Done\n---\n{Flowchart}"),
 		("sequence/highlights", $"---\nanimation:\n  highlights:\n    - node: S\n      as: warn\n    - path: Client -> S\n    - flow: S -> Client\n---\n{Sequence}"),
+		("state/run-try", $"---\n{Machine}\n---\n{StateMachine}"),
+		("state/auto", $"---\nanimation: auto\n---\n{StateMachine}"),
+		("state/composite-build", $"---\nanimation: build\n---\n{CompositeMachine}"),
+		("state/composite-run", $"---\n{CompositeRun}\n---\n{CompositeMachine}"),
 	];
+
+	private const string StateMachine = """
+		stateDiagram-v2
+		  [*] --> Idle
+		  Idle --> Loading : fetch
+		  Loading --> Ready : ok
+		  Loading --> Error : timeout
+		  Error --> Idle : retry
+		""";
+
+	private const string Machine = """
+		animation:
+		  steps:
+		    - label: A fetch that times out
+		      run: "[*] -> Idle -> Loading -> Error"
+		    - label: Retry, and this time it loads
+		      run: Error -> Idle -> Loading -> Ready
+		    - label: Ready cannot go straight to Error
+		      try: { route: Ready -> Error, reason: no transition }
+		    - try: { route: Idle -> Loading, reason: offline }
+		""";
+
+	private const string CompositeMachine = """
+		%%{init: {"layout": "dagre"}}%%
+		stateDiagram-v2
+		  [*] --> Idle
+		  Idle --> Active : start
+		  state Active {
+		    [*] --> Working
+		    Working --> Paused : pause
+		    Paused --> Working : resume
+		    Working --> [*] : finish
+		  }
+		  Active --> Done : close
+		  Done --> [*]
+		""";
+
+	private const string CompositeRun = """
+		animation:
+		  steps:
+		    - run: "[*] -> Idle -> Active -> Working -> Paused"
+		    - run: Paused -> Working -> [*] -> Done
+		    - try: { route: Done -> Idle, reason: final }
+		""";
 
 	/// <summary>Cases drawn in a look whose nodes and participants cast shadows, by the name of its folder.</summary>
 	public static readonly (string Name, string Look, string Source)[] LookCases =
