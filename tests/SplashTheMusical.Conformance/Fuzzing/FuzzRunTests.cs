@@ -15,6 +15,9 @@ public class FuzzRunTests
 	/// <summary>The seconds per type of a differential run.</summary>
 	public const string DifferentialSecondsVariable = "STM_FUZZ_DIFF_SECONDS";
 
+	/// <summary>The most finds per type of a differential run, 5 when it is not set.</summary>
+	public const string MaxFindsVariable = "STM_FUZZ_MAX_FINDS";
+
 	/// <summary>The seed of a run, 1 when it is not set.</summary>
 	public const string SeedVariable = "STM_FUZZ_SEED";
 
@@ -79,11 +82,19 @@ public class FuzzRunTests
 		var checkout = Environment.GetEnvironmentVariable(MermaidVariable) is { Length: > 0 } m ? m : null;
 		var stmProvider = new StmFactsProvider(new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Default }));
 		using var oracle = new OracleProcess(root, TimeSpan.FromSeconds(30));
-		var runner = new DifferentialRunner(DifferentialRunner.SupportedTypes(oracle), stmProvider.Facts);
+		var maxFinds = Environment.GetEnvironmentVariable(MaxFindsVariable) is { Length: > 0 } finds ? int.Parse(finds, CultureInfo.InvariantCulture) : 5;
+		var runner = new DifferentialRunner(DifferentialRunner.SupportedTypes(oracle), stmProvider.Facts) { MaxFinds = maxFinds };
 		var runs = new List<DifferentialRun>();
 		foreach (var type in Types(corpus))
 		{
 			var seeds = DifferentialRunner.AgreeingSeeds(corpus, type, stmProvider.Facts);
+			// A shard's list of types comes from the corpus folders, which can hold a type STM parses no case of.
+			if (seeds.Count == 0)
+			{
+				Console.WriteLine($"{type}: no case on which STM agrees with mermaid.js, so the type is skipped");
+				continue;
+			}
+
 			var grammar = checkout is not null && FuzzTypes.GrammarPath(root, type) is { } path ? FuzzTypes.ReadGrammar(checkout, path) : null;
 			var run = runner.Run(type, seeds, grammar, seed, int.MaxValue, budget);
 			Console.WriteLine($"{type}: {run.Sources} sources from {seeds.Count} seed cases{(grammar is null ? "" : " and its grammar")}, {run.Compared} compared, {run.Finds.Count} finds");
