@@ -176,11 +176,13 @@ internal static class SwimlaneGeometry
 		return result;
 	}
 
-	private static double DistanceToSegment(SwimlanePoint p, SwimlaneSegment segment)
+	/// <summary><c>distanceToSegment(p, segment) &lt; tolerance</c>.</summary>
+	private static bool DistanceToSegmentIsBelow(SwimlanePoint p, SwimlaneSegment segment, double tolerance)
 	{
 		var dx = Math.Max(Math.Max(Math.Min(segment.A.X, segment.B.X) - p.X, 0), p.X - Math.Max(segment.A.X, segment.B.X));
 		var dy = Math.Max(Math.Max(Math.Min(segment.A.Y, segment.B.Y) - p.Y, 0), p.Y - Math.Max(segment.A.Y, segment.B.Y));
-		return JsMath.Hypot(dx, dy);
+		// JsMath.Hypot is never below the larger of its arguments, so it is needed only when both are under the tolerance.
+		return dx < tolerance && dy < tolerance && JsMath.Hypot(dx, dy) < tolerance;
 	}
 
 	/// <summary>True when a bend of one route lies within <paramref name="tolerance"/> of the other route.</summary>
@@ -196,7 +198,7 @@ internal static class SwimlaneGeometry
 			{
 				foreach (var segment in path.Segments)
 				{
-					if (DistanceToSegment(bend, segment) < tolerance)
+					if (DistanceToSegmentIsBelow(bend, segment, tolerance))
 					{
 						return true;
 					}
