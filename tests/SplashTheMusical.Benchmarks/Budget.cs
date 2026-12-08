@@ -51,14 +51,22 @@ public sealed record OwnBudget(IReadOnlyList<OwnRow> Lines, IReadOnlyDictionary<
 /// <summary>
 /// Holds STM's numbers to the Mermaider baseline. Section 6 of the parity plan sets the budget: no slower and no more
 /// allocation than Mermaider on the same case, job and stage. A row of <see cref="ListPath"/> is held to its limit
-/// instead, and fails once it is under the budget. The attribute output's <c>render-attributes</c> is held to STM's
-/// own <c>render</c>: no more bytes, and at most <see cref="AttributeTimeFactor"/> of its time. The <c>render</c> of a
-/// case Mermaider draws unlike STM, which has no Mermaider row, is held to its lines of <see cref="OwnPath"/>.
+/// instead. The attribute output's <c>render-attributes</c> is held to STM's own <c>render</c>: no more bytes, and at
+/// most <see cref="AttributeTimeFactor"/> of its time. The <c>render</c> of a case Mermaider draws unlike STM, which has
+/// no Mermaider row, is held to its lines of <see cref="OwnPath"/>. Only a row over its line fails. A row under its line
+/// prints the line to set and passes, because the exact numbers come from main's runner, and main's
+/// <see cref="RecordBranch"/> pull request sets the bytes lines of <see cref="OwnPath"/>.
 /// </summary>
 public static class Budget
 {
 	/// <summary>The committed budget of STM's own, relative to the repository root.</summary>
 	public const string OwnPath = "docs/benchmarks/own-budget.txt";
+
+	/// <summary>
+	/// The branch of the pull request that CI's <c>own-budget-record</c> job opens or updates after a push to main, with
+	/// the bytes lines of <see cref="OwnPath"/> that <see cref="WriteOwnBytes"/> measured.
+	/// </summary>
+	public const string RecordBranch = "records/own-budget";
 
 	/// <summary>
 	/// The paired program's stage that times STM's <c>render</c> of a case against STM's render of the same source in the
@@ -83,7 +91,7 @@ public static class Budget
 
 	/// <summary>
 	/// The spread of a paired ratio between runs on one runner. A listed row fails when its ratio is more than this
-	/// fraction over its limit, and is under the budget, so that its line must go, when its ratio is more than this
+	/// fraction over its limit, and is under the budget, so that its line can go, when its ratio is more than this
 	/// fraction under 1. A row within the spread of either is decided by neither, so it cannot flip on an unrelated change.
 	/// An unlisted row fails at a ratio over 1, so a row the runner puts under 1 but closer to 1 than to
 	/// 1 / (1 + Noise) is listed as well, at its ratio, and its margin is then the wider one.
@@ -102,7 +110,8 @@ public static class Budget
 
 	/// <summary>
 	/// Writes one line per held row that is over its budget, per Mermaider row of a measured type that STM's results
-	/// lack, and per listed row that is not held or is under its budget.
+	/// lack, and per listed row that is not held, and fails on each. A row under its line, a listed row under the budget
+	/// or a line of <see cref="OwnPath"/> under its limit, writes the line to set and does not fail.
 	/// </summary>
 	/// <param name="stmPath">
 	/// STM's result file. When null, <paramref name="pair"/> measures every held row, and nothing is read from a file of
@@ -332,8 +341,8 @@ public static class Budget
 		if (ratio * (1 + Noise) < line.Limit)
 		{
 			output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-				$"{key}: time is under its line's ratio {line.Limit:F3} in {OwnPath} by more than the noise, {of}, so lower the line to {ratio:F3}"));
-			return 1;
+				$"{key}: time is under its line's ratio {line.Limit:F3} in {OwnPath} by more than the noise, {of}, so the line to set is {ratio:F3}"));
+			return 0;
 		}
 
 		output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{key}: within its line's ratio {line.Limit:F3} in {OwnPath}, {of}"));
@@ -351,8 +360,8 @@ public static class Budget
 
 		if (bytes < limit)
 		{
-			output.WriteLine($"{key}: allocation {bytes} B is under its line's {limit} B in {OwnPath}, so lower the line to {bytes}");
-			return 1;
+			output.WriteLine($"{key}: allocation {bytes} B is under its line's {limit} B in {OwnPath}, to {classicBytes} B in the classic look, so the line to set is {bytes}. The {RecordBranch} pull request sets it after the merge to main.");
+			return 0;
 		}
 
 		output.WriteLine($"{key}: allocation {bytes} B, its line's {limit} B in {OwnPath}, to {classicBytes} B in the classic look");
@@ -379,7 +388,7 @@ public static class Budget
 		if (ratio * (1 + Noise) < 1)
 		{
 			output.WriteLine($"{key}: within Mermaider's time by more than the noise, {of}, so remove its time row from {ListPath} and say so on {entry.Issue}");
-			return 1;
+			return 0;
 		}
 
 		output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{key}: within its listed ratio {entry.Limit:F3} for {entry.Issue}, {of}"));
@@ -402,7 +411,7 @@ public static class Budget
 		if (!over)
 		{
 			output.WriteLine($"{key}: allocation {bytes} B is within Mermaider's {budget} B, so remove its bytes row from {ListPath} and say so on {entry.Issue}");
-			return 1;
+			return 0;
 		}
 
 		if (bytes > entry.Limit)
@@ -543,6 +552,49 @@ public static class Budget
 
 	/// <summary>The committed budget of STM's own.</summary>
 	public static IReadOnlyList<OwnRow> ReadOwn() => ReadOwn(File.ReadLines(Repository.Resolve(OwnPath)));
+
+	/// <summary>
+	/// The lines of <see cref="OwnPath"/> with the limit of each <c>bytes</c> line of one of <paramref name="jobs"/> set to
+	/// the bytes <paramref name="measure"/> counts for its row. Every other line, the comments among them, is kept as it
+	/// is. Writes one line per bytes line, with its limit and the bytes counted.
+	/// </summary>
+	/// <param name="measure">
+	/// Counts the bytes of the <see cref="OwnStage"/> rows it is given, as <see cref="PairedRuns.MeasureBytes"/> does.
+	/// </param>
+	/// <exception cref="FormatException">The lines are not a budget <see cref="ReadOwn(IEnumerable{string})"/> reads.</exception>
+	/// <exception cref="InvalidOperationException">The measurement gave no row for a bytes line.</exception>
+	public static IReadOnlyList<string> WriteOwnBytes(IReadOnlyList<string> lines, IReadOnlyCollection<string> jobs, Pair measure, TextWriter output)
+	{
+		var rows = ReadOwn(lines)
+			.Where(l => l.Kind == "bytes" && jobs.Contains(l.Key[..l.Key.IndexOf(' ', StringComparison.Ordinal)]))
+			.Select(l => l.Key.Split(' '))
+			.Select(cells => new ResultRow(cells[0], cells[1], OwnStage, 0, 0, 0))
+			.ToList();
+		output.WriteLine($"Counting the bytes of {rows.Count} rows of {OwnPath}.");
+		var measured = measure(rows).ToDictionary(r => r.Key, StringComparer.Ordinal);
+		var written = new List<string>(lines.Count);
+		foreach (var line in lines)
+		{
+			var cells = line.Split('\t');
+			if (line.StartsWith('#') || cells.Length != 6 || cells[3] != "bytes" || !jobs.Contains(cells[0]))
+			{
+				written.Add(line);
+				continue;
+			}
+
+			var key = $"{cells[0]} {cells[1]} {OwnStage}";
+			if (!measured.TryGetValue(key, out var row))
+			{
+				throw new InvalidOperationException($"{cells[0]} {cells[1]} {cells[2]}: the paired measurement gave no row");
+			}
+
+			output.WriteLine($"{cells[0]} {cells[1]} {cells[2]}: bytes line {cells[4]} B, measured {row.StmBytes} B");
+			cells[4] = row.StmBytes.ToString(CultureInfo.InvariantCulture);
+			written.Add(string.Join('\t', cells));
+		}
+
+		return written;
+	}
 
 	/// <summary>
 	/// The committed budget of STM's own, with the benchmark cases that Mermaider draws unlike STM. It reads every case of

@@ -53,6 +53,18 @@ public class BlockRenderTests
 	}
 
 	[Test]
+	public void AnNbspWithoutSemicolonIsASpaceInABlockArrow()
+	{
+		// corpus/block/fuzz-cc46f141d54b7b78: the browser decodes &nbsp without its semicolon.
+		var boxes = Boxes("""
+			block
+			  blockArrow<["&nbsp"]>(up)
+			""", out var viewBox);
+		Near(boxes, "node blockArrow", 0, -20, 52.453, 36);
+		Math.Abs(viewBox.Width - 62.453).Should().BeLessThanOrEqualTo(0.01);
+	}
+
+	[Test]
 	public void ASpanIsItsColumnsWideWithThePaddingBetweenThem()
 	{
 		// corpus/block/docs-block-004.
