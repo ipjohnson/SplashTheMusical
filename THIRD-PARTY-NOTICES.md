@@ -1171,6 +1171,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## DOMPurify
+
+`FlowchartLabels.Sanitize` in `src/SplashTheMusical/Diagrams/Flowchart/FlowchartLabels.cs` follows the element rules
+of [cure53/DOMPurify](https://github.com/cure53/DOMPurify) 3.4.18, the version mermaid 12.3.0 uses: its default
+`ALLOWED_TAGS` and `FORBID_CONTENTS`, its SVG and MathML element lists and its namespace check. DOMPurify is
+Copyright (c) Cure53 and other contributors, and is licensed under the Apache License 2.0 or the Mozilla Public License
+2.0. STM uses it under the Apache License 2.0, whose text is in the JamaJS notice above.
+
 ## roughjs fills and hachure-fill
 
 `src/SplashTheMusical.Layout/Rough/Fill` and `RoughSvg` port the pattern fills of roughjs 4.6.6, under the roughjs

@@ -1,15 +1,12 @@
 # Builds the documentation site and publishes it to GitHub Pages. site/README.md describes the site and its data.
 #
-# After CI finishes on a push to main, the build adds that run's comparison artifact to the comparison data in the ref
-# refs/site-data as a snapshot of the commit, and the site is deployed with the data. A pull request that changes the
-# site only builds it.
+# On a push to main, CI's site job starts this workflow when its l4 job ends, with the CI run, the commit and its date.
+# The build adds that run's comparison artifact to the comparison data in the ref refs/site-data as a snapshot of the
+# commit, and the site is deployed with the data. A run started by hand without a CI run deploys the data it has. A pull
+# request that changes the site only builds it.
 name: Site
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   pull_request:
     paths:
       - site/**
@@ -20,6 +17,19 @@ on:
       - tools/oracle/fonts/**
       - .github/workflows/site.yml
   workflow_dispatch:
+    inputs:
+      ci-run:
+        description: The id of the CI run whose comparison artifact becomes a snapshot. Empty adds no snapshot.
+        required: false
+        default: ""
+      commit:
+        description: The commit that CI run tested.
+        required: false
+        default: ""
+      commit-date:
+        description: The date of that commit.
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -31,7 +41,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -42,8 +51,8 @@ jobs:
       GH_REPO: ${{ github.repository }}
       DATA_DIR: ${{ github.workspace }}/.artifacts/site-data
     steps:
-      # CI runs on main can finish out of order, so the site is always built from main's latest commit, which is
-      # github.sha for a workflow_run. Only the snapshot comes from the commit the finished CI run tested.
+      # CI runs on main can end out of order, so the site is always built from main's latest commit, which is github.sha
+      # for a run started on main. Only the snapshot comes from the commit the CI run tested.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: ${{ github.event_name != 'pull_request' }}
@@ -81,22 +90,25 @@ jobs:
           fi
 
       # CI's l4 job uploads the artifact before its later checks, so a run whose checks failed still has one. A run that
-      # failed earlier has none, and the site is then deployed with the data it has.
+      # failed earlier has none, and the site is then deployed with the data it has. The CI run can still be going, and
+      # its artifact can be downloaded before it ends.
       - name: Download the comparison artifact
         id: artifact
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_dispatch' && inputs.ci-run != ''
+        env:
+          CI_RUN: ${{ inputs.ci-run }}
         run: |
-          if gh run download "${{ github.event.workflow_run.id }}" --name comparison --dir .artifacts/comparison; then
+          if gh run download "$CI_RUN" --name comparison --dir .artifacts/comparison; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::CI run ${{ github.event.workflow_run.id }} has no comparison artifact, so this deploy adds no snapshot."
+            echo "::warning::CI run $CI_RUN has no comparison artifact, so this deploy adds no snapshot."
           fi
 
       - name: Add the snapshot of this commit
         if: steps.artifact.outputs.found == 'true'
         env:
-          COMMIT: ${{ github.event.workflow_run.head_sha }}
-          COMMIT_DATE: ${{ github.event.workflow_run.head_commit.timestamp }}
+          COMMIT: ${{ inputs.commit }}
+          COMMIT_DATE: ${{ inputs.commit-date }}
         run: |
           git fetch --no-tags --depth=1 origin "$COMMIT"
           git worktree add --detach .artifacts/snapshot-source "$COMMIT"

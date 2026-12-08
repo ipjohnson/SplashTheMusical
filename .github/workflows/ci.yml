@@ -248,11 +248,13 @@ jobs:
   # process, and allocates no byte more, or is held to its row of docs/benchmarks/over-budget.txt. Each render-attributes
   # row is held to a factor of STM's render. The render of a case Mermaider draws unlike STM, such as one in the handDrawn
   # look, is held to its lines of docs/benchmarks/own-budget.txt instead of Mermaider's row. It runs on macOS, as the benchmarks job does, because the listed ratios are
-  # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request.
+  # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request. Only a row over
+  # its line fails. A row under its line prints the line to set, and after the merge the own-budget-record job sets the
+  # bytes lines. It also runs when that job dispatches CI on its branch, so the bot pull request gets this check.
   budget:
     name: budget (${{ matrix.job }})
     needs: gate
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/records/'))
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
@@ -270,6 +272,128 @@ jobs:
       - name: Fail when a parse or render row is over its budget
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget docs/benchmarks/mermaider-baseline.md --paired --jobs ${{ matrix.job }}
 
+  # The bytes lines of docs/benchmarks/own-budget.txt on each push to main, counted on macos-latest, the runner whose
+  # numbers the file holds. A pull request fails only when a row allocates more than its line, so main owns the lines.
+  # The writer counts each row in a process of its own after its warmup, the JIT ones with PairedRuns.WithoutDynamicPgo,
+  # as the budget job does, and rewrites only the bytes lines. The job can only read, and hands the file on as the
+  # own-budget artifact when it changed. A newer push to main cancels the count of an older one.
+  own-budget-bytes:
+    name: own-budget bytes
+    needs: gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    concurrency:
+      group: own-budget-bytes
+      cancel-in-progress: true
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Count the bytes of the own-budget rows under JIT and native AOT
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget --bytes-only --write-own --jobs JIT,AOT
+
+      - name: Compare the lines with main's
+        id: diff
+        run: |
+          if git diff --quiet -- docs/benchmarks/own-budget.txt; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff -- docs/benchmarks/own-budget.txt
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the rewritten file
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: own-budget
+          path: docs/benchmarks/own-budget.txt
+          retention-days: 7
+
+  # The only job of this workflow that may write. It runs no code of the repository, only git and gh. When the bytes
+  # changed it pushes main and the rewritten file to records/own-budget, Budget.RecordBranch, and opens one pull request
+  # from it or updates the open one. When they did not, it closes an open one, whose lines main already has. A push or
+  # pull request of GITHUB_TOKEN starts no workflow, so without the secret RECORDS_PR_TOKEN, a fine-grained token with
+  # contents and pull requests write access, it starts ci.yml on the branch with workflow_dispatch. GITHUB_TOKEN needs
+  # the repository setting "Allow GitHub Actions to create and approve pull requests".
+  own-budget-record:
+    name: own-budget pull request
+    needs: own-budget-bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: own-budget-record
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
+      DISPATCH_CI: ${{ secrets.RECORDS_PR_TOKEN == '' }}
+      BRANCH: records/own-budget
+      CHANGED: ${{ needs.own-budget-bytes.outputs.changed }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.own-budget-bytes.outputs.changed == 'true'
+        with:
+          name: own-budget
+          path: .artifacts/own-budget
+
+      - name: Push the lines and open or update the pull request, or close it
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ "$CHANGED" != true ]; then
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
+                --comment "Main at $GITHUB_SHA allocates what docs/benchmarks/own-budget.txt says on every row, so these lines are not needed. $RUN_URL"
+            fi
+            exit 0
+          fi
+
+          cp .artifacts/own-budget/own-budget.txt docs/benchmarks/own-budget.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git switch -c "$BRANCH"
+          git commit -m "Set the bytes lines of own-budget.txt to main's at ${GITHUB_SHA::9}" -- docs/benchmarks/own-budget.txt
+          {
+            echo "Sets the bytes lines of \`docs/benchmarks/own-budget.txt\` to what main at $GITHUB_SHA allocates on macos-latest,"
+            echo "as \`mise run own-budget-bytes\` counted them in $RUN_URL. A pull request fails only when a render allocates more"
+            echo "than its line, so main owns the lines and this pull request lowers or raises them after a merge."
+            echo
+            echo '```diff'
+            git diff HEAD~1 -- docs/benchmarks/own-budget.txt
+            echo '```'
+          } > .artifacts/own-budget/body.md
+          # The branch is main and one commit, so a newer count replaces it.
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --body-file .artifacts/own-budget/body.md
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "Set own-budget.txt's bytes lines to main's" --body-file .artifacts/own-budget/body.md
+          fi
+
+          if [ "$DISPATCH_CI" = true ]; then
+            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          fi
+
   # STM's stages and the Mermaider baseline, measured on the same runner. docs/benchmarks/stm.md and
   # docs/benchmarks/mermaider-baseline.md are committed from this job's artifact, because a developer's machine runs other
   # work while it measures. The budget step holds STM's parse rows to Mermaider's rows of this run. A shared runner can slow
@@ -278,10 +402,11 @@ jobs:
   # Mermaider's is over 1. Allocation is read from the two files, and a row that allocates more fails at once.
   # It runs on the weekly schedule, on workflow_dispatch and on a pull request with the benchmarks label, and not on a push
   # to main, because it takes 80 to 90 minutes of a macOS runner and the budget job already holds every pull request.
+  # The dispatch of a records/ branch's bot pull request does not run it.
   benchmarks:
     name: benchmarks
     needs: gate
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/records/')) || contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
@@ -435,8 +560,8 @@ jobs:
             .artifacts/corpus/raster
           key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
 
-      # .github/workflows/site.yml adds these rasters, scores and label differences to the site's comparison data as a
-      # snapshot of this commit, also when a later step of this job fails.
+      # .github/workflows/site.yml, which the site job starts when this job ends, adds these rasters, scores and label
+      # differences to the site's comparison data as a snapshot of this commit, also when a later step of this job fails.
       - name: Upload the comparison artifact
         if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name == 'push' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -499,6 +624,27 @@ jobs:
             .artifacts/corpus-oracle.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # Starts .github/workflows/site.yml once the l4 job ends, so the site gets this commit's comparison artifact without
+  # waiting for the macOS build and the own-budget job. A run whose gate failed has no artifact, and the site is then
+  # deployed with the data it has.
+  site:
+    name: start the site deploy
+    needs: l4
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Start the site workflow
+        env:
+          COMMIT_DATE: ${{ github.event.head_commit.timestamp }}
+        run: |
+          gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f ci-run="$GITHUB_RUN_ID" -f commit="$GITHUB_SHA" -f commit-date="$COMMIT_DATE"
 
   # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js must read
   # STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample of random

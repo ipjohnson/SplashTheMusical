@@ -54,9 +54,10 @@ seeks and steps the SVG's animations through the Web Animations API, as `docs/an
 The comparison section reads the data `tools/site/snapshot.mjs` writes. The site workflow keeps it in the ref
 `refs/site-data`, which is not a branch, so a clone of the repository does not fetch it. On each push to main, CI's
 `gate` job writes the label report, `stm/labels.json`, with STM's SVGs, and its `l4` job uploads the rasters, scores
-and label report as the `comparison` artifact. The site workflow adds them to the data as a snapshot, pushes the ref,
-copies the data to `public/data` and deploys the site. CI runs on main can finish out of order, so the workflow builds
-the site from main's latest commit and leaves out a snapshot of a commit older than the newest one. Locally,
+and label report as the `comparison` artifact. When the `l4` job ends, CI's `site` job starts the site workflow, which
+does not wait for CI's other macOS jobs. The site workflow adds the artifact to the data as a snapshot, pushes the ref,
+copies the data to `public/data` and deploys the site. CI runs on main can end out of order, so the workflow builds the
+site from main's latest commit and leaves out a snapshot of a commit older than the newest one. Locally,
 `mise run label-report` writes the label report that `mise run site-snapshot` reads.
 
 | File | Holds |

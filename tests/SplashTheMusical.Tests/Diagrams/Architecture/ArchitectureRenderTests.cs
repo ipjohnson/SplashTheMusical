@@ -61,4 +61,55 @@ public class ArchitectureRenderTests
 		var text = svg.LastIndexOf("<text", start, StringComparison.Ordinal);
 		svg[text..start].Should().Contain("fill=\"#ffffff\"");
 	}
+
+	/// <summary>
+	/// The crash fuzzer's source 56472 of seed 47719767205, issue 556. src_c is in both rows, so the alignments pull
+	/// src_a onto db_one and src_c onto db_three while the edges push them apart, and fcose's groups drift apart for
+	/// 2,500 iterations as they do in mermaid.js, whose canvas is 108,339 by 116,883 pixels.
+	/// </summary>
+	[Test]
+	[NotInParallel]
+	[Category("Deadline")]
+	public void ContradictoryAlignmentsAreDrawnInsideTheDefaultDeadline()
+	{
+		const string source = """
+			architecture-beta
+			    group sources(cloud)[Sources]
+			        service src_a(server)[Source A] in sources
+			        service src_b(server)[Source B] in sources
+			        service src_c(server)[Source C] in sources
+
+			    group storage(database)[Storage]
+			        service db_one(database)[DB One] in storage
+			        service db_two(database)[DB Two] in storage
+			        service db_three(database)[DB Three] in storage
+
+			    group output(disk)[Output]
+			        service brief(disk)[Brief] in output
+			        service analyst(server)[Analyst] in output
+			        service delivery(cloud)[Delivery] in output
+
+			    src_a:B --> T:db_one
+			    src_b:B --> T:db_two
+			    db_two:B --> T:db_three
+			    db_two:B --> T:brief
+			    brief:R --> L:analyst
+			    analyst:R --> L:delivery
+
+			    align row src_a src_b src_c
+			    align row db_one src_c db_three
+			    align row brief analyst delivery
+
+			    align column src_a db_one
+			    align column src_b db_two brief
+			    align column src_c db_three
+			""";
+		var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+		var svg = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default }).RenderSvg(source);
+		stopwatch.Stop();
+
+		(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value).Should().BeTrue($"{stopwatch.Elapsed}");
+		svg.Should().Contain("id=\"mermaid-service-src_c\"");
+		svg.Should().Contain("viewBox=\"-54129.625");
+	}
 }

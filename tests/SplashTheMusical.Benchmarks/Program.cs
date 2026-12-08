@@ -8,6 +8,7 @@ return args switch
 	["mermaider", .. var rest] => Baseline(Option(rest, "--out") ?? "docs/benchmarks/mermaider-baseline.md", Jobs(rest)),
 	["select"] => Select(),
 	["compare", var committed, var run] => Comparison.Run(committed, run, Console.Out),
+	["budget", .. var rest] when rest.Contains("--bytes-only") && rest.Contains("--write-own") => WriteOwnBytes(Jobs(rest)),
 	["budget", var baseline, "--paired", .. var rest] => BudgetRun(baseline, null, true, Option(rest, "--jobs")?.Split(',')),
 	["budget", var baseline, var run, .. var rest] => BudgetRun(baseline, run, rest.Contains("--paired"), Option(rest, "--jobs")?.Split(',')),
 	["dagre", .. var rest] => Dagre(Option(rest, "--out") ?? "docs/benchmarks/dagre.md", Jobs(rest)),
@@ -57,6 +58,15 @@ static int BudgetRun(string baseline, string? run, bool paired, string[]? jobs)
 		Budget.ReadOwnBudget(), p => ids.Contains(p[..p.IndexOf('/', StringComparison.Ordinal)]) && BenchmarkSet.Measures(p));
 }
 
+static int WriteOwnBytes(string[] jobs)
+{
+	var path = Repository.Resolve(Budget.OwnPath);
+	var written = Budget.WriteOwnBytes(File.ReadAllLines(path), jobs, PairedRuns.MeasureBytes, Console.Out);
+	File.WriteAllText(path, string.Concat(written.Select(line => line + "\n")));
+	Console.WriteLine($"Wrote {path}");
+	return 0;
+}
+
 static int Usage()
 {
 	Console.Error.WriteLine("""
@@ -69,13 +79,17 @@ static int Usage()
 		                                            exit 1 when the run's parse or render rows are slower or allocate more than
 		                                            Mermaider's, or than their row of docs/benchmarks/over-budget.txt, or a
 		                                            render-attributes row is over its factor of render's time or render's bytes,
-		                                            or the render of a case Mermaider draws unlike STM is off its lines of
-		                                            docs/benchmarks/own-budget.txt or has none;
+		                                            or the render of a case Mermaider draws unlike STM is over its lines of
+		                                            docs/benchmarks/own-budget.txt or has none; a row under its line prints
+		                                            the line to set and passes;
 		                                            --paired times and counts every row against Mermaider in alternating rounds
 		                                            of one process and judges it by the median ratio and exact bytes instead of
 		                                            by the files
 		  budget <baseline> --paired [--jobs JIT,AOT]
 		                                            the same, measuring every held row of the baseline without a run's file
+		  budget --bytes-only --write-own [--jobs JIT,AOT]
+		                                            count the bytes of each row with a bytes line in docs/benchmarks/own-budget.txt
+		                                            and set its line to them, keeping every other line
 		  dagre [--jobs JIT,AOT] [--out file]       run the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes and write its result file
 		  dagre-layout <nodes>                      lay out one generated graph of that many nodes and print the time
 		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files
