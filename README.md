@@ -144,6 +144,10 @@ stm render --animated diagram.mmd -o diagram
 `--check` the block's problems. `stm render --animated` writes the layers and the manifest of an animated diagram to a
 folder, and `--bundle` the bundle, as [Animation for viewers without CSS](#animation-for-viewers-without-css) shows.
 
+The `SplashTheMusical` package carries an agent skill, `skills/splashthemusical-animate/SKILL.md`, which tells an agent
+how to write an `animation:` block: which action tells which story, how to name targets without ids, the YAML traps,
+and how to check the block.
+
 ## Limits for untrusted input
 
 ```csharp
