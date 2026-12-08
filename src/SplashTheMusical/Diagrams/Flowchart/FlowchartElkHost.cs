@@ -14,7 +14,7 @@ internal sealed partial class FlowchartElk
 	/// ELK layered, as a <see cref="LayoutGraph"/>, laid out by <paramref name="engine"/> and drawn by
 	/// <see cref="DrawPlaced"/> with the painter's shapes, markers and labels.
 	/// </summary>
-	/// <exception cref="MermaidParseException">A group holds itself.</exception>
+	/// <exception cref="MermaidParseException">An edge's end is in a group that holds itself.</exception>
 	/// <exception cref="InvalidOperationException">The engine wrote a value that is not finite.</exception>
 	public FlowchartDrawing LayOutWith(
 		ILayoutEngine engine,
@@ -26,16 +26,18 @@ internal sealed partial class FlowchartElk
 		FlowchartDagre painter,
 		DiagramRenderContext context)
 	{
-		if (GraphDrawing.HasParentCycle(nodes))
+		// The input step climbs the groups of an edge's ends as mermaid.js's ELK glue does, and does not stop on a cycle.
+		if (GraphDrawing.EdgeClimbsParentCycle(nodes, edges))
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, $"A group holds itself, so the layout {engine.Name} cannot lay out the diagram.", 0, 0));
 		}
 
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
 		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing);
-		ResourceGuard.NodesAfterLayout(host.Nodes.Count + host.Groups.Count + 1, context.Limits);
+		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
+		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
 		Call(engine, host, context.Checkpoint);
-		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups), painter);
+		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>
@@ -102,14 +104,18 @@ internal sealed partial class FlowchartElk
 				var index = host.Groups.Count;
 				host.Groups.Add(new LayoutGroup
 				{
-					Id = child.Id,
+					Id = child.EngineId,
 					Group = group,
 					LabelWidth = labelWidth,
 					LabelHeight = labelHeight,
 					Padding = SubgraphPaddingValue,
 					Direction = string.IsNullOrEmpty(node.Dir) ? null : HostDirection(node.Dir),
 				});
-				groups[child.Id] = index;
+				if (!nodes.ContainsKey(child.Id))
+				{
+					groups.TryAdd(child.Id, index);
+				}
+
 				if (group >= 0)
 				{
 					host.Groups[group].Groups.Add(index);
@@ -120,8 +126,11 @@ internal sealed partial class FlowchartElk
 			else
 			{
 				var index = host.Nodes.Count;
-				host.Nodes.Add(new LayoutNode { Id = child.Id, Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
-				nodes[child.Id] = index;
+				host.Nodes.Add(new LayoutNode { Id = child.EngineId, Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
+				if (!groups.ContainsKey(child.Id))
+				{
+					nodes.TryAdd(child.Id, index);
+				}
 				if (group >= 0)
 				{
 					host.Groups[group].Nodes.Add(index);
@@ -195,9 +204,11 @@ internal sealed partial class FlowchartElk
 	/// The engine's layout in the layered engine's shape, which <see cref="DrawPlaced"/> reads: each box from its
 	/// parent's corner, and each route and its labels from the corner of its ends' lowest common group, as ELK gives them.
 	/// </summary>
-	private static LayeredLayout HostResult(string name, ElkGraph graph, LayoutGraph host, Dictionary<string, int> groups)
+	/// <param name="nodeCount">The number of nodes the host graph was built with.</param>
+	/// <param name="groupCount">The number of groups the host graph was built with.</param>
+	private static LayeredLayout HostResult(string name, ElkGraph graph, LayoutGraph host, Dictionary<string, int> groups, int nodeCount, int groupCount)
 	{
-		if (host.Nodes.Count != graph.Nodes.Count - groups.Count || host.Groups.Count != groups.Count || host.Edges.Count != graph.Edges.Count)
+		if (host.Nodes.Count != nodeCount || host.Groups.Count != groupCount || host.Edges.Count != graph.Edges.Count)
 		{
 			throw new InvalidOperationException($"The layout engine {name} added or removed nodes, groups or edges of the graph.");
 		}
