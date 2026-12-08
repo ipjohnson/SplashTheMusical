@@ -795,6 +795,11 @@ internal static class FlowchartLabelText
 	/// </summary>
 	public static List<(string Text, bool Bold, bool Italic)> MarkdownRuns(string line)
 	{
+		if (!line.AsSpan().ContainsAny('*', '_'))
+		{
+			return line.Length > 0 ? [(line, false, false)] : [];
+		}
+
 		// A piece is a stretch of text, with Run -1, or the delimiter run at index Run.
 		var pieces = new List<(int Start, int Run)>();
 		var delimiters = new List<FlowchartLabels.DelimiterRun>();
