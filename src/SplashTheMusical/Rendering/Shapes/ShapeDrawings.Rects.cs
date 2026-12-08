@@ -26,7 +26,12 @@ internal static partial class ShapeDrawings
 		var translate = label.Html ? new ShapePoint(-label.Width / 2, -label.Height / 2 + labelShiftY) : new ShapePoint(0, -label.Height / 2 + labelShiftY);
 		var cls = flow ? "basic label-container flow-collapsed" : "basic label-container collapsed-group";
 		var rect = node.IsHandDrawn
-			? RoughPath(ShapePaths.RoundedRect(x, y, totalWidth, totalHeight, radius), cls)
+			? RoughPath(ShapePaths.RoundedRect(x, y, totalWidth, totalHeight, radius), cls) with
+			{
+				RoughCall = flow
+					? new ShapeRough { Fill = "none", StrokeVariables = ["flowContainerStroke", "secondaryBorderColor"], StrokeWidth = 0.75, FillWeight = 0 }
+					: new ShapeRough { FillVariable = "clusterBkg", StrokeVariables = ["clusterBorder"], FillStyle = "solid" },
+			}
 			: Rect(x, y, totalWidth, totalHeight, cls, radius);
 		var separatorY = y + padding + label.Height + separatorGap;
 		var separator = new ShapeElement

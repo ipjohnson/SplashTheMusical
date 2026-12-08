@@ -42,6 +42,18 @@ internal sealed record ShapeElement
 
 	public bool Rough { get; init; }
 
+	/// <summary>The options the shape passes roughjs for the element in the <c>handDrawn</c> look, or null for <c>userNodeOverrides(node, {})</c>.</summary>
+	public ShapeRough? RoughCall { get; init; }
+
+	/// <summary>Where the element's roughjs call comes among the shape's calls, where it differs from the document's order.</summary>
+	public int RoughOrder { get; init; }
+
+	/// <summary>
+	/// The roughjs drawable of a <see cref="Rough"/> element in the <c>handDrawn</c> look, which is written as the
+	/// <c>g</c> of paths <c>RoughSVG.draw</c> makes, or null when the element is written as its own SVG element.
+	/// </summary>
+	public RoughDrawable? Drawable { get; init; }
+
 	/// <summary>
 	/// The options of a rect, line or polygon that mermaid.js draws through roughjs at roughness 0, which the renderer
 	/// writes as roughjs's <c>g</c> of paths, or <c>null</c> to write the element itself.
@@ -93,6 +105,11 @@ internal sealed record ShapeElement
 	/// </summary>
 	public ShapeBounds Bounds()
 	{
+		if (Drawable is { } drawable)
+		{
+			return PathBounds.Measure(drawable);
+		}
+
 		switch (Kind)
 		{
 			case ShapeElementKind.Rect:

@@ -970,8 +970,8 @@ of a page. The ids do not change the picture.
 
 ### The CI jobs
 
-The `stm-svg` job of `.github/workflows/ci.yml` writes STM's SVGs of every case in both outputs on Linux, with the
-diagrams of `LookSvgsTests` and `AnimationSvgsTests`, and uploads them as the `stm-svg` artifact.
+The `gate` job of `.github/workflows/ci.yml` builds and tests on Linux. Then it writes STM's SVGs of every case in both
+outputs, with the diagrams of `LookSvgsTests` and `AnimationSvgsTests`, and uploads them as the `stm-svg` artifact.
 
 The `l4` job runs on macOS, because the committed boxes files name the macOS fonts Chromium falls back to for emoji
 and CJK text. It downloads the `stm-svg` artifact, runs `facts.mjs` on the corpus with `ORACLE_CASE_CACHE`,

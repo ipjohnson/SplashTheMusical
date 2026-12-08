@@ -1,0 +1,282 @@
+using SplashTheMusical.Config;
+using SplashTheMusical.Layout;
+using SplashTheMusical.Layout.Rough;
+using SplashTheMusical.Layout.Venn;
+
+namespace SplashTheMusical.Rendering.Shapes;
+
+/// <summary>
+/// The roughjs state of one render in the <c>handDrawn</c> look: the <c>handDrawnSeed</c> each call passes, the stand-in
+/// for <c>Math.random</c>, which roughjs draws from when the seed is 0, and the theme colours <c>userNodeOverrides</c>
+/// reads. mermaid.js draws every node at measure time, then the clusters and then the edges, and a caller makes its
+/// calls in that order, because each draw of <c>Math.random</c> moves the one stream of the render.
+/// </summary>
+internal sealed class HandDrawn
+{
+	private readonly Mulberry32 _random;
+	private readonly MermaidConfig _config;
+	private readonly LayoutCheck _check;
+	private readonly RoughStrokeBudget _budget;
+
+	private HandDrawn(MermaidConfig config, uint randomSeed, Checkpoint checkpoint, ResourceLimits limits)
+	{
+		_config = config;
+		_check = new LayoutCheck(checkpoint.IsActive ? () => checkpoint.Check() : null);
+		var maxLength = limits.MaxOutputLength;
+		_budget = new RoughStrokeBudget(
+			maxLength,
+			chars => throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxOutputLength), chars, maxLength));
+		Seed = SeedOf(config.HandDrawnSeed);
+		_random = new Mulberry32(randomSeed);
+		MathRandom = _random.Next;
+		MainBackground = Theme("mainBkg");
+		NodeBorder = Theme("nodeBorder");
+	}
+
+	/// <summary><c>handDrawnSeed</c> as roughjs's <c>Math.imul</c> reads it. 0 draws from <see cref="MathRandom"/>.</summary>
+	public int Seed { get; }
+
+	/// <summary>The render's <c>Math.random</c>, mulberry32 from <see cref="Diagrams.DiagramRenderContext.MathRandomSeed"/>.</summary>
+	public Func<double> MathRandom { get; }
+
+	public string? MainBackground { get; }
+
+	public string? NodeBorder { get; }
+
+	/// <summary>
+	/// The state of a render in the <c>handDrawn</c> look, or <c>null</c> in any other look. Its fills check the
+	/// context's <see cref="Diagrams.DiagramRenderContext.Checkpoint"/>, and throw
+	/// <see cref="MermaidResourceLimitException"/> once their ops alone would write more than
+	/// <see cref="ResourceLimits.MaxOutputLength"/>.
+	/// </summary>
+	public static HandDrawn? For(MermaidConfig config, Diagrams.DiagramRenderContext context) =>
+		config.Look == "handDrawn" ? new HandDrawn(config, context.MathRandomSeed, context.Checkpoint, context.Limits) : null;
+
+	/// <summary>A theme variable of the render's config as a string, or <c>null</c> when it is unset.</summary>
+	public string? Theme(string name) =>
+		_config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables.Entries.TryGetValue(name, out var value)
+			? value.Kind switch
+			{
+				MermaidValueKind.String => value.String,
+				MermaidValueKind.Number => JsNumber.ToString(value.Number),
+				_ => null,
+			}
+			: null;
+
+	/// <summary>Draws <paramref name="count"/> numbers from <see cref="MathRandom"/>, for what mermaid.js draws before or between its roughjs calls.</summary>
+	public void Skip(int count)
+	{
+		for (var i = 0; i < count; i++)
+		{
+			_random.Next();
+		}
+	}
+
+	/// <summary>roughjs's defaults with the render's seed and <c>Math.random</c>, the options of a call that passes only <c>seed</c>.</summary>
+	public RoughOptions Defaults() => new() { Seed = Seed, Unseeded = MathRandom, Check = _check, Budget = _budget };
+
+	/// <summary>
+	/// <c>userNodeOverrides(node, {})</c>: roughness 0.7, a hachure fill 1.5 wide and 1.5 apart, and the node's fill,
+	/// stroke, stroke width and dash array from its class and own styles over the theme's <c>mainBkg</c> and
+	/// <c>nodeBorder</c>.
+	/// </summary>
+	public RoughOptions NodeOverrides(IReadOnlyList<string> compiledStyles, IReadOnlyList<string> styles)
+	{
+		var map = StylesMap(compiledStyles, styles);
+		var strokeWidth = map.TryGetValue("stroke-width", out var width) && width is { Length: > 0 } ? JsDate.ToNumber(width.Replace("px", "", StringComparison.Ordinal)) : 1.3;
+		return new RoughOptions
+		{
+			Roughness = 0.7,
+			Fill = Truthy(map.GetValueOrDefault("fill")) ?? MainBackground,
+			FillStyle = "hachure",
+			FillWeight = 1.5,
+			HachureGap = 1.5,
+			Stroke = Truthy(map.GetValueOrDefault("stroke")) ?? NodeBorder ?? "undefined",
+			Seed = Seed,
+			Unseeded = MathRandom,
+			Check = _check,
+			Budget = _budget,
+			StrokeWidth = strokeWidth,
+			FillLineDash = [0, 0],
+			StrokeLineDash = StrokeDashArray(map.GetValueOrDefault("stroke-dasharray")),
+		};
+	}
+
+	/// <summary>The options of <paramref name="element"/>'s roughjs call: its own, or the node's <see cref="NodeOverrides"/> under them.</summary>
+	public RoughOptions Options(ShapeRough? rough, IReadOnlyList<string> compiledStyles, IReadOnlyList<string> styles)
+	{
+		var o = rough is { NodeOverrides: false } ? Defaults() : NodeOverrides(compiledStyles, styles);
+		if (rough is null)
+		{
+			return o;
+		}
+
+		var fill = rough.FillVariable is { } fillVariable ? Theme(fillVariable) ?? ShapeRough.NoFill : rough.Fill;
+		var stroke = rough.StrokeVariables is { } strokeVariables ? strokeVariables.Select(Theme).FirstOrDefault(v => !string.IsNullOrEmpty(v)) ?? "undefined" : rough.Stroke;
+		return o with
+		{
+			Roughness = rough.Roughness ?? o.Roughness,
+			Fill = fill is null ? o.Fill : fill == ShapeRough.NoFill ? null : fill,
+			FillStyle = rough.FillStyle ?? o.FillStyle,
+			FillWeight = rough.FillWeight ?? o.FillWeight,
+			HachureGap = rough.HachureGap ?? o.HachureGap,
+			HachureAngle = rough.HachureAngle ?? o.HachureAngle,
+			Stroke = stroke ?? o.Stroke,
+			StrokeWidth = rough.StrokeWidth ?? o.StrokeWidth,
+			StrokeLineDash = rough.StrokeLineDash ?? o.StrokeLineDash,
+		};
+	}
+
+	/// <summary>The roughjs drawable of a rough element, in its own space.</summary>
+	public static RoughDrawable Draw(ShapeElement element, RoughOptions o) => element.Kind switch
+	{
+		ShapeElementKind.Rect => RoughGenerator.Rectangle(element.X, element.Y, element.Width, element.Height, o),
+		ShapeElementKind.Polygon => RoughGenerator.Polygon([.. element.Points!.Select(p => new RoughPoint(p.X, p.Y))], o),
+		ShapeElementKind.Path => RoughGenerator.Path(element.PathData, o),
+		ShapeElementKind.Circle => RoughGenerator.Circle(element.X, element.Y, element.Rx * 2, o),
+		ShapeElementKind.Ellipse => RoughGenerator.Ellipse(element.X, element.Y, element.Rx * 2, element.Ry * 2, o),
+		ShapeElementKind.Line => RoughGenerator.Line(element.X, element.Y, element.Width, element.Height, o),
+		_ => throw new InvalidOperationException($"roughjs draws no {element.Kind}."),
+	};
+
+	/// <summary>
+	/// The geometry with each rough element drawn through roughjs, in the order of their <see cref="ShapeElement.RoughOrder"/>
+	/// and then of the document, and sized again by the drawn elements and the label, as <c>insertMeasuredNode</c>
+	/// measures the node's group.
+	/// </summary>
+	public ShapeGeometry Apply(ShapeGeometry geometry, IReadOnlyList<string> compiledStyles, IReadOnlyList<string> styles)
+	{
+		var rough = new List<ShapeElement>();
+		Collect(geometry.Elements, rough);
+		if (rough.Count == 0)
+		{
+			return geometry;
+		}
+
+		var drawn = new Dictionary<ShapeElement, RoughDrawable>(ReferenceEqualityComparer.Instance);
+		foreach (var element in rough.OrderBy(e => e.RoughOrder))
+		{
+			drawn[element] = Draw(element, Options(element.RoughCall, compiledStyles, styles));
+		}
+
+		var elements = Replace(geometry.Elements, drawn);
+		var bounds = ShapeDrawings.BoundsOf(elements, geometry.Label, geometry.LabelTranslate);
+		return new ShapeGeometry
+		{
+			Width = bounds.Width,
+			Height = bounds.Height,
+			Bounds = bounds,
+			Elements = elements,
+			Label = geometry.Label,
+			LabelTranslate = geometry.LabelTranslate,
+			Intersect = geometry.Intersect,
+			Picture = geometry.Picture,
+		};
+	}
+
+	private static void Collect(IReadOnlyList<ShapeElement> elements, List<ShapeElement> rough)
+	{
+		foreach (var element in elements)
+		{
+			if (element.Rough && element.Drawable is null && element.Kind != ShapeElementKind.Group)
+			{
+				rough.Add(element);
+			}
+
+			if (element.Children is { } children)
+			{
+				Collect(children, rough);
+			}
+		}
+	}
+
+	private static ShapeElement[] Replace(IReadOnlyList<ShapeElement> elements, Dictionary<ShapeElement, RoughDrawable> drawn)
+	{
+		var result = new ShapeElement[elements.Count];
+		for (var i = 0; i < elements.Count; i++)
+		{
+			var element = elements[i];
+			if (drawn.TryGetValue(element, out var drawable))
+			{
+				element = element with { Drawable = drawable };
+			}
+
+			if (element.Children is { } children)
+			{
+				element = element with { Children = Replace(children, drawn) };
+			}
+
+			result[i] = element;
+		}
+
+		return result;
+	}
+
+	/// <summary><c>compileStyles</c>' map: the class styles, then the node's own, each split at its first colon and trimmed, the last of a key winning.</summary>
+	public static Dictionary<string, string?> StylesMap(IReadOnlyList<string> compiledStyles, IReadOnlyList<string> styles)
+	{
+		var map = new Dictionary<string, string?>(StringComparer.Ordinal);
+		foreach (var style in compiledStyles.Concat(styles))
+		{
+			var parts = style.Split(':');
+			map[parts[0].Trim()] = parts.Length > 1 ? parts[1].Trim() : null;
+		}
+
+		return map;
+	}
+
+	/// <summary><c>getStrokeDashArray</c>: the first two numbers of a dash array, one repeated, NaN read as 0, or <c>[0, 0]</c> for none.</summary>
+	private static double[] StrokeDashArray(string? style)
+	{
+		if (string.IsNullOrEmpty(style))
+		{
+			return [0, 0];
+		}
+
+		var parts = style.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+		double Number(int i) => i < parts.Length && JsDate.ToNumber(parts[i]) is var n && !double.IsNaN(n) ? n : 0;
+		return parts.Length <= 1 ? [Number(0), Number(0)] : [Number(0), Number(1)];
+	}
+
+	private static string? Truthy(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
+	/// <summary>The seed <c>Math.imul</c> makes of <c>handDrawnSeed</c>: its integer part, modulo 2 to the 32.</summary>
+	private static int SeedOf(double? seed) =>
+		seed is { } value && double.IsFinite(value) ? unchecked((int)(uint)(long)Math.Truncate(value % 4294967296.0)) : 0;
+}
+
+/// <summary>
+/// The options a shape passes roughjs for one element, over <c>userNodeOverrides(node, {})</c>, or over roughjs's
+/// defaults when <see cref="NodeOverrides"/> is false. A null value keeps the base's.
+/// </summary>
+internal sealed record ShapeRough
+{
+	/// <summary>The fill value that stands for roughjs's <c>fill: undefined</c>, no fill at all, as <c>fill: 'none'</c> is not.</summary>
+	public const string NoFill = "\0undefined";
+
+	public bool NodeOverrides { get; init; } = true;
+
+	public double? Roughness { get; init; }
+
+	public string? Fill { get; init; }
+
+	public string? FillStyle { get; init; }
+
+	public double? FillWeight { get; init; }
+
+	public double? HachureGap { get; init; }
+
+	public double? HachureAngle { get; init; }
+
+	public string? Stroke { get; init; }
+
+	public double? StrokeWidth { get; init; }
+
+	public IReadOnlyList<double>? StrokeLineDash { get; init; }
+
+	/// <summary>The theme variable whose value is the fill, read when <see cref="Fill"/> is null. Unset, it gives no fill.</summary>
+	public string? FillVariable { get; init; }
+
+	/// <summary>The theme variables whose first set value is the stroke, read when <see cref="Stroke"/> is null.</summary>
+	public IReadOnlyList<string>? StrokeVariables { get; init; }
+}

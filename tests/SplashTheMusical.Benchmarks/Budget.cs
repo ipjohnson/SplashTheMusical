@@ -29,17 +29,18 @@ public sealed record ListedRow(string Key, string Kind, double Limit, string Iss
 /// </summary>
 /// <param name="Key">The key of the render row, as <see cref="ResultRow.Key"/>.</param>
 /// <param name="Kind">
-/// <c>time</c>, whose limit is the median ratio to STM's render of the same source in the classic look, or <c>bytes</c>,
-/// whose limit is the bytes one call of STM allocates, exactly.
+/// <c>time</c>, whose limit is the median ratio to STM's render of the same source in the classic look, <c>bytes</c>,
+/// whose limit is the bytes one call of STM allocates, exactly, or <c>open</c>, a row not held yet, which has no limit.
 /// </param>
-public sealed record OwnRow(string Key, string Kind, double Limit, string Why);
+/// <param name="Issue">The issue of an <c>open</c> line, such as <c>#623</c>, and null for the other kinds.</param>
+public sealed record OwnRow(string Key, string Kind, double Limit, string Why, string? Issue = null);
 
 /// <summary>The committed budget of STM's own and the cases it must cover.</summary>
 /// <param name="Lines">The lines of <see cref="Budget.OwnPath"/>.</param>
 /// <param name="Unlike">
 /// Every benchmark case that Mermaider draws unlike STM, with the reason <see cref="MermaiderDrawing.Unlike"/> gives, of
 /// any type: the budget needs no Mermaider row and no row of STM's result file. Each needs a <c>time</c> and a
-/// <c>bytes</c> line per job, and no other case may have one.
+/// <c>bytes</c> line per job, or an <c>open</c> line, and no other case may have one.
 /// </param>
 public sealed record OwnBudget(IReadOnlyList<OwnRow> Lines, IReadOnlyDictionary<string, string> Unlike)
 {
@@ -65,8 +66,11 @@ public static class Budget
 	/// </summary>
 	public const string OwnStage = "render-classic";
 
-	/// <summary>The kinds of line each job's render of a case of <see cref="OwnBudget.Unlike"/> needs.</summary>
+	/// <summary>The kinds of line each job's render of a case of <see cref="OwnBudget.Unlike"/> needs, unless it has an <see cref="OpenKind"/> line.</summary>
 	private static readonly string[] OwnKinds = ["bytes", "time"];
+
+	/// <summary>The kind of line of <see cref="OwnPath"/> for a row that is not held yet: measured and printed, and never failed.</summary>
+	public const string OpenKind = "open";
 
 	/// <summary>The stages held to Mermaider's rows. Mermaider's <c>render</c> row is the budget of STM's <c>render</c>, which also parses.</summary>
 	public static readonly IReadOnlySet<string> Stages = new HashSet<string>(StringComparer.Ordinal) { "parse", "render" };
@@ -117,7 +121,8 @@ public static class Budget
 	/// <param name="own">
 	/// The budget of STM's own. A baseline <c>render</c> row of a case of its <see cref="OwnBudget.Unlike"/> is not held.
 	/// The render of such a case is held to its lines by <paramref name="pair"/>, and fails without a <c>time</c> and a
-	/// <c>bytes</c> line for each job. A line of another case or job fails too.
+	/// <c>bytes</c> line for each job. One with an <see cref="OpenKind"/> line for the job is measured and printed, and
+	/// is not held. A line of another case or job fails too.
 	/// </param>
 	/// <param name="measures">
 	/// Whether a <c>case/stage</c> parameter is measured, as <see cref="BenchmarkSet.Measures(string)"/> decides, or null
@@ -155,17 +160,28 @@ public static class Budget
 			var cells = line.Key.Split(' ');
 			if (!allJobs.Contains(cells[0]) || !own.Unlike.ContainsKey(cells[1]))
 			{
-				output.WriteLine($"{line.Key}: has a {line.Kind} line in {OwnPath}, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
+				output.WriteLine($"{line.Key}: has {(line.Kind == OpenKind ? "an" : "a")} {line.Kind} line in {OwnPath}, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
 				failures++;
 			}
 		}
 
 		var ownHeld = new List<(ResultRow Row, string Reason, OwnRow Bytes, OwnRow Time)>();
+		var ownOpen = new List<(ResultRow Row, OwnRow Open)>();
 		foreach (var job in heldJobs)
 		{
 			foreach (var id in own.Unlike.Keys.Order(StringComparer.Ordinal))
 			{
 				var key = new ResultRow(job, id, "render", 0, 0, 0);
+				if (ownLines.TryGetValue((key.Key, OpenKind), out var open))
+				{
+					if (measures(id + "/render"))
+					{
+						ownOpen.Add((key, open));
+					}
+
+					continue;
+				}
+
 				var reason = own.Unlike[id];
 				var missing = OwnKinds.Where(kind => !ownLines.ContainsKey((key.Key, kind))).ToList();
 				foreach (var kind in missing)
@@ -244,19 +260,28 @@ public static class Budget
 				output.WriteLine(string.Create(CultureInfo.InvariantCulture,
 					$"{row.Key}: {reason}, so judged by the paired measurement alone against its lines of {OwnPath}, {bytes.Limit} B and {time.Limit:F3} of the classic look's time"));
 			}
+
+			foreach (var (row, open) in ownOpen)
+			{
+				output.WriteLine($"{row.Key}: open under {open.Issue} in {OwnPath}, so not held");
+			}
 		}
 		else
 		{
 			var rows = held.Select(h => h.Actual)
 				.Concat(attributes.Select(a => a.Attributes))
 				.Concat(ownHeld.Select(o => o.Row with { Stage = OwnStage }))
+				.Concat(ownOpen.Select(o => o.Row with { Stage = OwnStage }))
 				.ToList();
 			var ownByKey = ownHeld.ToDictionary(o => (o.Row with { Stage = OwnStage }).Key, StringComparer.Ordinal);
+			var openByKey = ownOpen.ToDictionary(o => (o.Row with { Stage = OwnStage }).Key, StringComparer.Ordinal);
 			output.WriteLine($"Timing {rows.Count} rows in alternating rounds.");
 			var measured = pair(rows).ToDictionary(r => r.Key, StringComparer.Ordinal);
 			foreach (var row in rows)
 			{
-				var key = ownByKey.TryGetValue(row.Key, out var ownRow) ? ownRow.Row.Key : row.Key;
+				var key = ownByKey.TryGetValue(row.Key, out var ownRow) ? ownRow.Row.Key
+					: openByKey.TryGetValue(row.Key, out var openRow) ? openRow.Row.Key
+					: row.Key;
 				if (!measured.TryGetValue(row.Key, out var result))
 				{
 					output.WriteLine($"{key}: the paired measurement gave no row");
@@ -269,6 +294,11 @@ public static class Budget
 				if (row.Stage == AttributeStage)
 				{
 					failures += Attributes(row.Key, result.Ratio, result.StmBytes, result.MermaiderBytes, output, detail);
+				}
+				else if (row.Stage == OwnStage && openByKey.TryGetValue(row.Key, out var opened))
+				{
+					output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+						$"{key}: open under {opened.Open.Issue} in {OwnPath}, so not held: allocation {result.StmBytes} B to {result.MermaiderBytes} B in the classic look, {result.Ratio:F3} of STM's render in the classic look, {detail}"));
 				}
 				else if (row.Stage == OwnStage)
 				{
@@ -450,7 +480,8 @@ public static class Budget
 
 	/// <summary>
 	/// The lines of the committed budget of STM's own: tab-separated job, case, <c>render</c>, <c>time</c> or <c>bytes</c>,
-	/// the limit and why. A bytes limit is a whole number. Lines that start with <c>#</c> are comments.
+	/// the limit and why, or job, case, <c>render</c>, <c>open</c>, the issue as <c>#</c> and its number, and why. A bytes
+	/// limit is a whole number. A row with an <c>open</c> line has no other line. Lines that start with <c>#</c> are comments.
 	/// </summary>
 	public static IReadOnlyList<OwnRow> ReadOwn(IEnumerable<string> lines)
 	{
@@ -463,6 +494,25 @@ public static class Budget
 			}
 
 			var cells = line.Split('\t');
+			if (cells.Length == 6 && cells[3] == OpenKind)
+			{
+				if (cells[2] != "render"
+					|| cells[4].Length < 2 || cells[4][0] != '#' || cells[4].AsSpan(1).ContainsAnyExceptInRange('0', '9')
+					|| cells[5].Trim().Length == 0)
+				{
+					throw new FormatException($"{OwnPath}: expected job, case, render, open, the issue as #<number> and why, tab-separated, in '{line}'");
+				}
+
+				var openRow = new OwnRow($"{cells[0]} {cells[1]} {cells[2]}", OpenKind, 0, cells[5], cells[4]);
+				if (own.Any(o => o.Key == openRow.Key))
+				{
+					throw new FormatException($"{OwnPath}: {openRow.Key} has an open line and another line");
+				}
+
+				own.Add(openRow);
+				continue;
+			}
+
 			if (cells.Length != 6
 				|| cells[2] != "render"
 				|| cells[3] is not ("time" or "bytes")
@@ -478,6 +528,11 @@ public static class Budget
 			if (own.Any(o => o.Key == row.Key && o.Kind == row.Kind))
 			{
 				throw new FormatException($"{OwnPath}: a second {row.Kind} line for {row.Key}");
+			}
+
+			if (own.Any(o => o.Key == row.Key && o.Kind == OpenKind))
+			{
+				throw new FormatException($"{OwnPath}: {row.Key} has an open line and another line");
 			}
 
 			own.Add(row);

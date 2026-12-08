@@ -297,8 +297,8 @@ STM's stages on the benchmark set in `corpus/benchmarks/cases.txt`. Written by `
 | AOT | state-large | write-svg-attributes | 689 | 148043.0 | 62948 | 214.87 | 91.36 |
 | AOT | state-medium | layout | 339 | 15483.1 | 49488 | 45.67 | 145.98 |
 | AOT | state-medium | parse | 339 | 2724.6 | 2992 | 8.04 | 8.83 |
-| AOT | state-medium | render | 339 | 30566.5 | 53785 | 90.17 | 158.66 |
-| AOT | state-medium | render-attributes | 339 | 40082.8 | 24121 | 118.24 | 71.15 |
+| AOT | state-medium | render | 339 | 251399.2 | 137200 | 741.59 | 404.72 |
+| AOT | state-medium | render-attributes | 339 | 248427.0 | 107672 | 732.82 | 317.62 |
 | AOT | state-medium | write | 339 | 364.3 | 1464 | 1.07 | 4.32 |
 | AOT | state-medium | write-svg | 339 | 11599.7 | 33584 | 34.22 | 99.07 |
 | AOT | state-medium | write-svg-attributes | 339 | 23050.6 | 18193 | 68.00 | 53.67 |
@@ -633,8 +633,8 @@ STM's stages on the benchmark set in `corpus/benchmarks/cases.txt`. Written by `
 | JIT | state-large | write-svg-attributes | 689 | 96343.9 | 63016 | 139.83 | 91.46 |
 | JIT | state-medium | layout | 339 | 13185.8 | 49416 | 38.90 | 145.77 |
 | JIT | state-medium | parse | 339 | 2128.9 | 2928 | 6.28 | 8.64 |
-| JIT | state-medium | render | 339 | 24661.5 | 53648 | 72.75 | 158.25 |
-| JIT | state-medium | render-attributes | 339 | 31079.1 | 23960 | 91.68 | 70.68 |
+| JIT | state-medium | render | 339 | 153311.3 | 136768 | 452.25 | 403.45 |
+| JIT | state-medium | render-attributes | 339 | 166302.9 | 107256 | 490.57 | 316.39 |
 | JIT | state-medium | write | 339 | 310.5 | 1464 | 0.92 | 4.32 |
 | JIT | state-medium | write-svg | 339 | 8897.8 | 33584 | 26.25 | 99.07 |
 | JIT | state-medium | write-svg-attributes | 339 | 15488.3 | 18192 | 45.69 | 53.66 |

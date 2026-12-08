@@ -128,6 +128,12 @@ public sealed record RenderOptions
 	/// document's, and asks the cache when it does not. Default: none.
 	/// </summary>
 	public MermaidStyles? Styles { get; init; }
+
+	/// <summary>
+	/// The seed of the stand-in for <c>Math.random</c> the <c>handDrawn</c> look draws from when <c>handDrawnSeed</c> is
+	/// 0, as the conformance tests give each case the oracle's. Default: 0.
+	/// </summary>
+	internal uint? MathRandomSeed { get; init; }
 }
 
 /// <summary>The options of one write of <c>.mmd</c> text.</summary>

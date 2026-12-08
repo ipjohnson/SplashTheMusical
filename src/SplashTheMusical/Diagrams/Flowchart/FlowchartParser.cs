@@ -1978,6 +1978,7 @@ internal ref struct FlowchartParser
 		var target = existing >= 0 ? existing : _subgraphs.Count;
 		_stamp++;
 		var members = _members.AsSpan()[frame..];
+		var dropped = false;
 		for (var i = 0; i < members.Length; i++)
 		{
 			var member = IdIndex(members[i]);
@@ -1990,10 +1991,16 @@ internal ref struct FlowchartParser
 			_seenIn[member] = _stamp;
 			if (_memberOf[member] >= 0 || member == idIndex)
 			{
+				dropped |= _memberOf[member] >= 0 && _memberOf[member] != target && member != idIndex;
 				continue;
 			}
 
 			subgraph.Nodes.Add(_ids[member]);
+		}
+
+		if (dropped)
+		{
+			RecordDroppedMembers(members, id, idIndex, target);
 		}
 
 		foreach (var member in subgraph.Nodes)
@@ -2012,6 +2019,46 @@ internal ref struct FlowchartParser
 		}
 
 		return id;
+	}
+
+	/// <summary>
+	/// <c>recordDroppedMembers</c>: each member of <paramref name="members"/>, once, that a subgraph other than the one at
+	/// <paramref name="target"/> holds, unless that subgraph sits under the listing one. The members carry the current
+	/// stamp.
+	/// </summary>
+	private void RecordDroppedMembers(ReadOnlySpan<string> members, string id, int idIndex, int target)
+	{
+		for (var i = 0; i < members.Length; i++)
+		{
+			var member = IdIndex(members[i]);
+			var owner = _memberOf[member];
+			if (owner < 0 || owner == target || member == idIndex || members[..i].Contains(members[i]) || IsNestedInListing(owner))
+			{
+				continue;
+			}
+
+			_document.DroppedSubgraphMembers.Add(new FlowchartDroppedMember(members[i], _subgraphs[owner].Id, id));
+		}
+	}
+
+	/// <summary>
+	/// <c>isNestedIn</c>: whether the subgraph at <paramref name="subgraph"/>, or a subgraph that holds it at any depth, is
+	/// a member of the list that carries the current stamp. A chain of holders that comes back on itself is not.
+	/// </summary>
+	private bool IsNestedInListing(int subgraph)
+	{
+		for (var steps = 0; subgraph >= 0 && steps <= _subgraphs.Count; steps++)
+		{
+			var index = IdIndex(_subgraphs[subgraph].Id);
+			if (_seenIn[index] == _stamp)
+			{
+				return true;
+			}
+
+			subgraph = _memberOf[index];
+		}
+
+		return false;
 	}
 
 	private void CheckElements()

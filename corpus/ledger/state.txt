@@ -76,8 +76,6 @@ parser-statediagram-v2-028	L3
 bug #61
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme	L3
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-dark-color-theme	L3
-e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-color-theme	L3
-e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-dark-color-theme	L3
 bug #589
 fuzz-047c5ed6c9d2e9eb	L0
 fuzz-047c5ed6c9d2e9eb	L1

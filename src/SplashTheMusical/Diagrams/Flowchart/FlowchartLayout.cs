@@ -301,8 +301,16 @@ internal sealed class FlowchartDrawing
 		var bounds = ShapeBounds.None;
 		foreach (var cluster in Clusters)
 		{
+			if (cluster.Rough is { } frames)
+			{
+				// The roughjs strokes stand in for the frame, and stray past its box.
+				foreach (var frame in frames)
+				{
+					bounds = bounds.Union(frame.Bounds());
+				}
+			}
 			// Chromium leaves a rect without area, such as an empty subgraph's, out of its group's box.
-			if (cluster.Width > 0 && cluster.Height > 0)
+			else if (cluster.Width > 0 && cluster.Height > 0)
 			{
 				bounds = bounds.Union(new ShapeBounds(cluster.X, cluster.Y, cluster.X + cluster.Width, cluster.Y + cluster.Height));
 			}
@@ -368,6 +376,12 @@ internal sealed class FlowchartClusterDrawing
 
 	/// <summary>The top and height of a <c>roundedWithTitle</c> frame's inner rectangle, below its title.</summary>
 	public (double Y, double Height)? Inner { get; init; }
+
+	/// <summary>
+	/// The roughjs frames of a cluster in the <c>handDrawn</c> look, each with its <see cref="Rendering.Shapes.ShapeElement.Drawable"/>,
+	/// which are written in place of the frame's rects, or <c>null</c> in any other look.
+	/// </summary>
+	public IReadOnlyList<Rendering.Shapes.ShapeElement>? Rough { get; set; }
 
 	/// <summary>A <c>swimlane</c> lane's title band, which the theme fills.</summary>
 	public SwimlaneBand? LaneTitle { get; init; }

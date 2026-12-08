@@ -21,6 +21,13 @@ internal sealed class CompactOutput
 	/// <summary>The decimals of a coordinate or a length: at most 0.005 user units off.</summary>
 	public const int Decimals = 2;
 
+	/// <summary>
+	/// The decimals of a roughjs path's coordinates, which <c>opsToPath</c> writes with <c>", "</c> between a curve's
+	/// points as no other path of STM does. A hachure fill of strokes 1.5 apart drawn from 2 decimals scores under 0.99
+	/// against its full numbers.
+	/// </summary>
+	public const int RoughDecimals = 3;
+
 	/// <summary>The decimals of a factor of <c>scale()</c>, <c>matrix()</c>, <c>skewX()</c> or <c>skewY()</c>, which multiplies what it holds.</summary>
 	public const int FactorDecimals = 6;
 
@@ -213,7 +220,7 @@ internal sealed class CompactOutput
 	/// </summary>
 	public ReadOnlySpan<char> Value(string name, ReadOnlySpan<char> value) =>
 		name == "class" ? Classes(value)
-		: RoundedAttributes.Contains(name) ? Round(value, name == "transform")
+		: RoundedAttributes.Contains(name) ? Round(value, name == "transform", name == "d" && value.Contains(", ", StringComparison.Ordinal) ? RoughDecimals : Decimals)
 		: value;
 
 	// An id the document names in a url(#id) or an href="#id". An id that XML or CSS would escape counts as named, because
@@ -245,7 +252,7 @@ internal sealed class CompactOutput
 		}
 	}
 
-	private ReadOnlySpan<char> Round(ReadOnlySpan<char> value, bool transform)
+	private ReadOnlySpan<char> Round(ReadOnlySpan<char> value, bool transform, int decimals)
 	{
 		if (!value.ContainsAny('.', 'e', 'E'))
 		{
@@ -291,7 +298,7 @@ internal sealed class CompactOutput
 				continue;
 			}
 
-			var length = JsNumber.Format(Math.Round(number, factor ? FactorDecimals : Decimals, MidpointRounding.AwayFromZero), text);
+			var length = JsNumber.Format(Math.Round(number, factor ? FactorDecimals : decimals, MidpointRounding.AwayFromZero), text);
 			var written = text[..length];
 
 			// A sign that was the only separator from the number before stays a separator.
