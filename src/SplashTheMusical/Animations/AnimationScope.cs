@@ -84,6 +84,9 @@ internal sealed class AnimationScope
 
 	// The links a number names, in order: a C4 dynamic diagram's relations.
 	private readonly List<ScopeElement> _numbered = [];
+
+	// The nodes that land one after another, in order: a git graph's commits.
+	private readonly List<ScopeElement> _landing = [];
 	private ScopeWords? _words;
 	private int _messages;
 	private int _notes;
@@ -110,6 +113,16 @@ internal sealed class AnimationScope
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
 
+	/// <summary>
+	/// Whether the diagram's nodes land one after another, as a git graph's commits do: a <c>play</c> of one draws the
+	/// links into it and then shows it, a <c>note</c> brackets a span of them, and <c>commit:&lt;n&gt;</c> and
+	/// <c>&lt;first&gt;..&lt;last&gt;</c> name them in order.
+	/// </summary>
+	public bool Lands { get; private init; }
+
+	/// <summary>The prefix of a landing node's number, such as <c>commit:3</c>.</summary>
+	public const string CommitPrefix = "commit:";
+
 	/// <summary>The ids of each group's members, such as a composite state's states and regions, for the natural order.</summary>
 	public IReadOnlyDictionary<string, IReadOnlyList<string>> Children { get; private init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 
@@ -123,7 +136,10 @@ internal sealed class AnimationScope
 	/// <summary>A gantt chart's plan, whose playhead <c>sweep</c> moves, or <c>null</c> for another type.</summary>
 	public AnimationPlan? Plan { get; private init; }
 
-	/// <summary>Whether a <c>note</c> brackets its span under the diagram, as a timeline's periods and a journey's tasks run across it.</summary>
+	/// <summary>
+	/// Whether a <c>note</c> brackets its span under the diagram, as a timeline's periods, a journey's tasks and a
+	/// left-to-right git graph's commits run across it.
+	/// </summary>
 	public bool NotesBelow { get; private init; }
 
 	/// <summary>The elements the highlight <c>lowest</c> picks, such as a journey's lowest-scored tasks, or none.</summary>
@@ -474,6 +490,31 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
+	/// The scope of a diagram whose nodes land one after another, such as a git graph's commits: its nodes in the order
+	/// they land, each <c>commit:&lt;n&gt;</c> from 1, its groups and its links, and the members of each group.
+	/// </summary>
+	/// <param name="notesBelow">Whether the nodes run left to right, so a note's bracket goes below the diagram.</param>
+	public static AnimationScope Landing(
+		string typeName,
+		IEnumerable<ScopeElement> elements,
+		IReadOnlyDictionary<string, IReadOnlyList<string>> children,
+		ScopeWords words,
+		bool notesBelow)
+	{
+		var scope = new AnimationScope(typeName) { Children = children, _words = words, Lands = true, NotesBelow = notesBelow };
+		foreach (var element in elements)
+		{
+			scope.Add(element);
+			if (element.Element.Kind == AnimationElementKind.Node)
+			{
+				scope._landing.Add(element);
+			}
+		}
+
+		return scope;
+	}
+
+	/// <summary>
 	/// The states as <see cref="StateData"/> gives them, a composite state or a region being a group, and the
 	/// transitions in the order it gives them. A start or end state is labelled <c>[*]</c>, which a route resolves by
 	/// the transition its hop takes. Notes and their links are no element.
@@ -627,6 +668,11 @@ internal sealed class AnimationScope
 			}
 		}
 
+		if (Landed(target, elements, out var landed))
+		{
+			return landed;
+		}
+
 		if (_numbered.Count > 0 && NumberRange(target) is var (from, to) && !_bySourceId.ContainsKey(target.Trim()))
 		{
 			var first = Number(from, _numbered.Count);
@@ -708,6 +754,8 @@ internal sealed class AnimationScope
 			? $"'{plain}' names no participant or message: write a participant's id or label, a message's or a note's text, msg:<n>, msg:<first>..msg:<last>, note:<n>, activation:<n>, nodes, edges or a route such as A -> B. {Has()}"
 			: StateMachine
 				? $"'{plain}' names no state or transition of the {TypeName}: write a state's id or label, a transition's event, class:<name>, nodes, edges or a route such as A -> B. {Has()}"
+			: Lands
+				? $"'{plain}' names no {_words?.Kinds} of the {TypeName}: write an id or a label the source gives, {CommitPrefix}<n>, a range such as {CommitPrefix}1..{CommitPrefix}{_landing.Count}, nodes, edges or a route such as A -> B. {Has()}"
 				: $"'{plain}' names no {_words?.Kinds ?? "node, subgraph or edge"} of the {TypeName}: write an id or a label the source gives, {(_numbered.Count > 0 ? $"a {LinkWord}'s number, a range such as 1..{_numbered.Count}, " : "")}class:<name>, nodes, edges or a route such as A -> B. {Has()}";
 	}
 
@@ -769,7 +817,76 @@ internal sealed class AnimationScope
 		&& !_prefixed.Keys.Any(prefix => target.StartsWith(prefix, StringComparison.Ordinal))
 		&& !IsRoute(target)
 		&& !(_numbered.Count > 0 && NumberRange(target) is not null)
+		&& !(Lands && target.Contains("..", StringComparison.Ordinal))
 		&& !_bySourceId.ContainsKey(target.Trim());
+
+	/// <summary>
+	/// Adds the nodes a landing diagram's <c>commit:&lt;n&gt;</c> or range <c>&lt;first&gt;..&lt;last&gt;</c> names, and
+	/// returns whether the target is one of these, with a message that says why it names none. Each end of a range is a
+	/// node's id, its label or its number.
+	/// </summary>
+	private bool Landed(string target, List<ScopeElement> elements, out string? message)
+	{
+		message = null;
+		var text = target.Trim();
+		if (!Lands || _bySourceId.ContainsKey(text) || IsRoute(text) || _elements.Exists(e => Labelled(e, text)))
+		{
+			return false;
+		}
+
+		var range = text.IndexOf("..", StringComparison.Ordinal);
+		if (range < 0)
+		{
+			if (!text.StartsWith(CommitPrefix, StringComparison.Ordinal))
+			{
+				return false;
+			}
+
+			var n = Number(text.AsSpan(CommitPrefix.Length), _landing.Count);
+			if (n < 0)
+			{
+				message = $"'{text}' names no {EndWord}: write {CommitPrefix}<n> with n from 1 to {_landing.Count}";
+				return true;
+			}
+
+			elements.Add(_landing[n - 1]);
+			return true;
+		}
+
+		var first = LandingIndex(text[..range]);
+		var last = LandingIndex(text[(range + 2)..]);
+		if (first < 0 || last < first)
+		{
+			message = $"'{text}' names no range of {EndWord}s: write <first>..<last>, each an id, a label or {CommitPrefix}<n> from 1 to {_landing.Count}, with the first landing before the last";
+			return true;
+		}
+
+		for (var i = first; i <= last; i++)
+		{
+			elements.Add(_landing[i]);
+		}
+
+		return true;
+	}
+
+	/// <summary>The place in landing order, from 0, of the one node <paramref name="name"/> names by its id, its label or <c>commit:&lt;n&gt;</c>, or -1.</summary>
+	private int LandingIndex(string name)
+	{
+		name = name.Trim();
+		if (name.StartsWith(CommitPrefix, StringComparison.Ordinal))
+		{
+			var n = Number(name.AsSpan(CommitPrefix.Length), _landing.Count);
+			return n < 0 ? -1 : n - 1;
+		}
+
+		if (_bySourceId.TryGetValue(name, out var element) && _landing.IndexOf(element) is >= 0 and var index)
+		{
+			return index;
+		}
+
+		var labelled = _landing.FindAll(e => Labelled(e, name));
+		return labelled.Count == 1 ? _landing.IndexOf(labelled[0]) : -1;
+	}
 
 	/// <summary>Whether <paramref name="target"/> is a route, a name, an arrow <c>-&gt;</c> or <c>--&gt;</c>, and a name, and so on.</summary>
 	public static bool IsRoute(string target) => target.Contains("->", StringComparison.Ordinal);

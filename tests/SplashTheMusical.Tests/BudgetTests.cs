@@ -353,7 +353,7 @@ public class BudgetTests
 
 		(exit, lines, _) = RunOwn(OwnLines(), bytes: 8999);
 		exit.Should().Be(0, $"{string.Join('\n', lines)}");
-		lines.Should().Contain("AOT flowchart-medium render: allocation 8999 B is under its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B in the classic look, so the line to set is 8999. The records/own-budget pull request sets it after the merge to main.");
+		lines.Should().Contain("AOT flowchart-medium render: allocation 8999 B is under its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B in the classic look, so the line to set is 8999. CI commits it to main after the merge.");
 		lines[^1].Should().StartWith("3 rows within the budget");
 	}
 
@@ -404,11 +404,12 @@ public class BudgetTests
 	}
 
 	[Test]
-	public void CiPushesTheWritersLinesToTheRecordBranch()
+	public void CiCommitsTheWritersLinesToMain()
 	{
 		var ci = File.ReadAllText(Repository.Resolve(".github/workflows/ci.yml"));
 
-		ci.Should().Contain($"BRANCH: {Budget.RecordBranch}\n");
+		ci.Should().Contain("cp .artifacts/own-budget/own-budget.txt \"$file\"");
+		ci.Should().Contain("git push origin HEAD:refs/heads/main");
 		ci.Should().Contain("budget --bytes-only --write-own --jobs JIT,AOT");
 	}
 

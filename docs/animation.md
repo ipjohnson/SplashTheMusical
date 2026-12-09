@@ -22,7 +22,7 @@ highlight the flowchart has. So do [block, use case and agentflow diagrams](#blo
 ipjohnson/SplashTheMusical#513, and [architecture and C4 diagrams](#architecture-and-c4-diagrams), of
 ipjohnson/SplashTheMusical#514, where a C4 dynamic diagram plays its numbered relations in order. So do the
 [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) of ipjohnson/SplashTheMusical#515, with a
-gantt's `sweep`. Its
+gantt's `sweep`, and the [git graphs](#git-graphs) of the same issue, whose commits land in order. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -186,7 +186,7 @@ A preset is one word, or a map with `preset` and its options.
 | `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
 | `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
 | `pulse` | Shows the whole diagram and pulses each node's outline in natural order. |
-| `play` | Draws each edge or message from its sender to its receiver, one per step: a graph's edges in the order the source declares them, a sequence diagram's messages in natural order, each with the notes and activations that come with it. |
+| `play` | Draws each edge or message from its sender to its receiver, one per step: a graph's edges in the order the source declares them, a sequence diagram's messages in natural order, each with the notes and activations that come with it. On a git graph, each commit lands in its own step, the arrows into it drawing first. |
 
 ```yaml
 animation:
@@ -214,10 +214,10 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | `trace` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together | `travel` of the edges between each two nodes of the route |
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
 | `pulse` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
-| `play` | `play` of each edge in source order. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations | `play` of the links between each two nodes or participants of the route |
+| `play` | `play` of each edge in source order. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a git graph, `play` of each position's commit | `play` of the links between each two nodes or participants of the route |
 
 `only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
-`pulse` on a graph, and only without `path`.
+`pulse` on a graph, and to `play` on a git graph, and only without `path`.
 
 ### Auto
 
@@ -234,6 +234,7 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Journey | No steps, and the highlight `lowest` as `fail`: the lowest-scored tasks ringed and breathing |
 | Architecture, C4 other than dynamic | `flow` along the longest path from a starting node, as a flowchart's |
 | C4 dynamic | `play` of each relation in the order it numbers them, one per step |
+| Git graph | `play` of each commit in the order it lands, one per step |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -254,6 +255,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 |---|---|
 | Flowchart, state, architecture, C4, class, ER, requirement, block, use case, agentflow | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph, composite state, composite block, system boundary, flow, architecture group or C4 boundary comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
 | Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in the order the messages happen, with the notes and activations that come with it: those after it in the source and before the next message, and those before every message with the first. A ZenUML diagram's messages are its calls, creations and returns, a call's implicit return after its block, and its activations are the occurrences its calls and creations start. |
+| Git graph | Each commit is a position, in the order it lands, with the arrows into it and the branches it is the first commit of. With `from`, the commits before it and their branches are visible from the start, and so is a branch without commits. |
 | Gantt | Tasks by start, those that start together in one position, then in the db's order. Sections come with their first task. |
 | Timeline, journey | Periods or tasks in the order they are drawn, one per position. Sections come with their first period or task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
@@ -262,8 +264,8 @@ A preset counts one step per position in this order, so elements at the same pos
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
 path in the order it happens, and breadth first would run a request and its response in one step.
 
-A diagram module gives its natural order through `IAnimationOrder`, as `AnimationOrder.Graph` and
-`AnimationOrder.Messages` build it, so a type adds its order without a change to the expansion.
+A diagram module gives its natural order through `IAnimationOrder`, as `AnimationOrder.Graph`,
+`AnimationOrder.Messages` and `AnimationOrder.Landing` build it, so a type adds its order without a change to the expansion.
 
 ### Steps
 
@@ -304,8 +306,8 @@ animation:
 | `draw` | Draws the target links from their source, their arrowheads landing on arrival. They are hidden until then. |
 | `erase` | Takes the target links back to their source and hides them. |
 | `run`, `try` | On a state diagram, the [state diagram](#state-diagrams) actions: the machine follows a route of transitions, or refuses one. |
-| `play` | Draws the target links one after another, each from its sender to its receiver, as [sequence actions](#sequence-actions) says. |
-| `note` | Brackets a span of sequence messages or gantt tasks beside the diagram, or of timeline periods or journey tasks under it, with what it costs or means, until the step ends. |
+| `play` | Draws the target links one after another, each from its sender to its receiver, as [sequence actions](#sequence-actions) says, or lands a git graph's commits, as [git graphs](#git-graphs) says. |
+| `note` | Brackets a span of sequence messages or gantt tasks beside the diagram, or of timeline periods or journey tasks under it, or of a git graph's commits under or beside it, with what it costs or means, until the step ends. |
 | `sweep` | Moves a gantt chart's playhead to a date, a task's end or `end`. Each task grows behind it, as [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) says. |
 
 `travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
@@ -350,7 +352,7 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `travel` as a map, `ping` | `travel` as a plain `travel` gives it, with its `token`, `becomes` and `ends`, as [message actions](#message-actions) says |
 | `stream` | `travel` from the step's begin for the whole step, or from 0 for the cycle with `always`, with `stream` of its rate |
 | `draw`, `erase` | `travel` from the step's begin for the whole step, a route's hops one after another, with `draw: true` or `erase: true` |
-| `play` | Per link, in the order written, `travel` with `draw: true` over its equal share of the step |
+| `play` | Per link, in the order written, `travel` with `draw: true` over its equal share of the step. Per git commit, as [git graphs](#git-graphs) says |
 | `note` | One track of the span's messages, a list target: `note` of the text and its `as` at the step's begin, and `none` at the next step's begin |
 | `sweep` | One track of `nodes` for every sweep: `sweep` of where the playhead stands at the step's begin, the plan's start before the first, and of the new date at the step's end, `linear` |
 
@@ -775,6 +777,46 @@ has `dominant-baseline="middle"` and a `tspan` with `alignment-baseline="mathema
 Chromium draws it, and draws a relation's italic technology upright, as flutter_svg does. `AnimationArchitectureC4Tests`
 holds the other forms.
 
+### Git graphs
+
+A git graph tells its story commit by commit. Its commits land in the order the db numbers them, each after the arrows
+into it have drawn, and `auto` and `play` land each one in its own step:
+
+```yaml
+animation:
+  steps:
+    - label: The API lands on main
+      play: commit:1..commit:2
+    - label: The feature takes two days
+      play: ui..fix
+      note: { span: ui..fix, text: 2 days }
+    - label: The release merges it
+      play: release
+      badge: { at: release, text: v1.0, as: ok }
+```
+
+A commit is a node, named by its `id:`, by its `msg:`, which mermaid.js does not draw, and as `commit:<n>` from 1 in
+the order the commits land. A commit without an `id:` is drawn with an id STM makes from its number, which names it
+too. `<first>..<last>` names the commits from one to another in that order, each end an id, a message or
+`commit:<n>`. A branch is a group of its commits, named by its name. An arrow is an edge from the parent to the child,
+named by its ends, such as `api -> release`, and a merge has one from each parent. A range that runs backwards or past
+the last commit, and a `commit:<n>` past it, is an `UnknownTarget` problem that says how many commits there are.
+
+| Action | On a commit |
+|---|---|
+| `play` | The arrows into the commit draw from their parents over the first half of its share of the step, and the commit fades in over the second half. A commit without arrows fades in over the first half. The commit and its arrows are hidden until then, and a commit that shows already lands no more |
+| `note` | A bracket over the span's commits, below the diagram on a graph that runs left to right and right of it on `TB` and `BT`, with the text on a pill beside it, until the next step begins |
+
+`play` also draws an arrow it names, as on any graph. `GitAnimation` gives the scope, and the paint, path and place of
+each element: a commit's bullet in the fill and stroke of its `commitN` class, an arrow's path in its `arrowN` stroke
+and the `arrow` class's width, and a branch label's background. Its natural order is `AnimationOrder.Landing`'s.
+
+`GitRenderer` puts each branch, arrow and commit in its layer and, in the stylesheet output, in a group of its class.
+An animated diagram draws each commit's bullet, label and tags together in `g.commit-bullets`, the label and tags in a
+`g.label` that a paint does not reach, so a commit fades and scales as one, where a still one draws every bullet before
+every label. An animated arrow's path carries `data-edge`. A branch's line is an effect of its layer, so a painter of
+the attribute output redraws the label's background, as the stylesheet's paint rules do.
+
 ### Highlights
 
 A diagram can make its point without a story. `highlights` lists standing highlights, which hold for the whole
@@ -1009,6 +1051,7 @@ flowchart edges (`A e1@--> B`), so a route is how a target names a sequence mess
 | `msg:<n>` | The `n`th message of a sequence or ZenUML diagram, from 1. `#3` is not taken, because `- #3` is a YAML comment |
 | `msg:<first>..msg:<last>` | The messages from the first to the last, in order |
 | `note:<n>`, `activation:<n>` | The `n`th note of a sequence diagram in source order, or the `n`th activation it draws in the order they start, from 1. A note is also named by its text |
+| `commit:<n>`, `<first>..<last>` | On a git graph, the `n`th commit in the order the commits land, from 1, or the commits from the first to the last in that order, each end an id, a message or `commit:<n>` |
 | `task:<n>`, `period:<n>`, `section:<n>` | The `n`th task of a gantt chart or a journey, period of a timeline, or section of one of the three, from 1. `task:2..task:4` names a range, as `msg:` does |
 | `<n>`, `<first>..<last>` | On a C4 dynamic diagram, the relation with the number it draws, or the relations from the first to the last, in order. A YAML key or value that is only a number is quoted where it must stay text, such as `mark: { "2": warn }` |
 | `A -> B` | The links from A to B: a flowchart's edges or a sequence diagram's messages. `-->` is taken too, so `A-->B` names the same |
@@ -1580,7 +1623,10 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimationArchitectureC4Tests` holds architecture and C4
   diagrams: their edges by either end, `auto` and `build`, the problems, a C4 dynamic diagram's numbered relations and
   ranges, both outputs, a still diagram's markup and a service's centre in the manifest, and the browser check draws
-  `architecture/auto`, `build`, `trace`, `play`, `steps` and `highlights`, and `c4/context-steps`. `AnimatedSvgTests`
+  `architecture/auto`, `build`, `trace`, `play`, `steps` and `highlights`, and `c4/context-steps`. `AnimationGitTests`
+  holds git graphs: commits that land with the arrows into them, `build`, `play` of a range by number, id or message,
+  `from`, a commit that shows already, the problems, a note below or right of the graph, both outputs and a still
+  graph's markup, and the browser check draws `git/auto`, `build`, `pulse` and `steps`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,

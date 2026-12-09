@@ -430,6 +430,15 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "play" when _scope.Lands:
+				// Each node lands in its own step, with the links into it.
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					Step(ActionKind.Play, position.Where(e => e.Element.Kind == AnimationElementKind.Node));
+				}
+
+				break;
 			case "play":
 				var drawn = new HashSet<string>(StringComparer.Ordinal);
 				foreach (var edge in order.Edges)
@@ -664,7 +673,7 @@ internal sealed partial class AnimationReader
 	{
 		string? message = preset switch
 		{
-			"trace" or "play" => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
+			"trace" or "play" when preset == "trace" || !_scope.Lands => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
 			"flow" => "flow runs every edge in one step, so 'from' does not apply: remove it, or use path or only",
 			_ when hasPath => "path gives the order, so 'from' does not apply: remove it, or start the path at that node",
 			_ => null,
@@ -1858,7 +1867,7 @@ internal sealed partial class AnimationReader
 				for (var hop = 0; hop < route!.Hops.Count; hop++)
 				{
 					var links = route.Hops[hop].Links.ToList();
-					if (property is { } linked && !links.Exists(e => Takes(e.Element.Kind, linked)))
+					if (property is { } linked && !links.Exists(e => TakesHere(e.Element.Kind, linked, action)))
 					{
 						Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(linked, name, links[0]));
 						break;
@@ -1879,7 +1888,7 @@ internal sealed partial class AnimationReader
 
 			if (property is { } taken)
 			{
-				var taking = found.Where(e => Takes(e.Element.Kind, taken)).ToList();
+				var taking = found.Where(e => TakesHere(e.Element.Kind, taken, action)).ToList();
 				if (taking.Count == 0)
 				{
 					Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(taken, name, found[0]));
@@ -1930,6 +1939,15 @@ internal sealed partial class AnimationReader
 			pulsed[i] = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var action in steps[i].Actions)
 			{
+				// A node a play lands is hidden until it lands.
+				if (action.Kind == ActionKind.Play && _scope.Lands)
+				{
+					foreach (var element in action.Targets.SelectMany(t => t.Elements).Where(e => e.Element.Kind == AnimationElementKind.Node))
+					{
+						visible.TryAdd(TargetOf(element), false);
+					}
+				}
+
 				foreach (var target in action.Targets)
 				{
 					if (action.Kind is ActionKind.Show or ActionKind.Hide)
@@ -2032,11 +2050,18 @@ internal sealed partial class AnimationReader
 
 				if (action.Kind == ActionKind.Play)
 				{
-					// Each link draws from its sender to its receiver in an equal share of the step, in the order written.
+					// Each link draws from its sender to its receiver in an equal share of the step, in the order written, and
+					// each node that lands draws the links into it in the first half of its share and fades in after them.
 					var each = Targets(action.Targets.SelectMany(t => t.Elements).Distinct());
 					for (var k = 0; k < each.Count; k++)
 					{
 						var (start, length) = Part(begin, duration, k, each.Count);
+						if (each[k].Elements[0].Element.Kind == AnimationElementKind.Node)
+						{
+							Land(each[k], action.Node, start, length);
+							continue;
+						}
+
 						builders.Add(TravelBuilder(each[k], action.Node, start, length, dot: false, highlight: false, link: AnimationLinkChange.Draw));
 					}
 
@@ -2052,7 +2077,7 @@ internal sealed partial class AnimationReader
 						ActionKind.Note => AnimationProperty.Note,
 						_ => AnimationProperty.Because,
 					};
-					var elements = action.Targets.SelectMany(t => Taking(t, property)).Distinct().ToList();
+					var elements = action.Targets.SelectMany(t => t.Elements).Where(e => TakesHere(e.Element.Kind, property)).Select(e => e.Element).Distinct().ToList();
 					var attention = new TrackBuilder(action.Targets[0].Target, property, action.Node, elements);
 					if (action.Kind is ActionKind.Group || (action.Kind == ActionKind.Note && action.Targets.Count > 1))
 					{
@@ -2326,6 +2351,34 @@ internal sealed partial class AnimationReader
 			}
 
 			return builder;
+		}
+
+		// A node that lands draws the links into it in the first half of its span and fades in over the half after them,
+		// or over the first half without links. A node that shows already lands no more.
+		void Land(TargetDraft node, Node origin, TimeSpan start, TimeSpan length)
+		{
+			if (visible.GetValueOrDefault(node.Target, true))
+			{
+				return;
+			}
+
+			visible[node.Target] = true;
+			var id = node.Elements[0].SourceId;
+			var links = Targets(_scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge && e.To == id));
+			var landing = start;
+			if (links.Count > 0)
+			{
+				foreach (var link in links)
+				{
+					builders.Add(TravelBuilder(link, origin, start, Half(length), dot: false, highlight: false, link: AnimationLinkChange.Draw));
+				}
+
+				landing = Add(start, Half(length));
+			}
+
+			var fade = Merged(node, AnimationProperty.Opacity, origin);
+			fade.Key(landing, MermaidValue.FromNumber(0), null);
+			fade.Key(Add(landing, Half(length)), MermaidValue.FromNumber(1), "ease-out");
 		}
 
 		StateMemory Memory(string target)

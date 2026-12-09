@@ -7,7 +7,8 @@ draw the finished diagram, so an animated source stays a valid Mermaid source.
 STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, block, use case, agentflow, architecture
 and C4 diagrams, and class, ER and requirement diagrams, whose relations a route names by their ends. It animates gantt
 charts, timelines and user journeys too, whose tasks and periods are named by their text or their number, such as
-`task:2`, and a gantt chart's `sweep` moves a playhead through its plan. Each example below is the SVG
+`task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. Each
+example below is the SVG
 `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
@@ -31,8 +32,8 @@ A preset is one word. `build` reveals the diagram in its natural order, `trace` 
 the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
 draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart,
 block, use case, agentflow, class, ER, requirement, architecture or C4 diagram flows along its longest path, a sequence
-or ZenUML diagram plays its messages, a state diagram runs each of its transitions in turn, and a C4 dynamic diagram
-plays its numbered relations in order. A
+or ZenUML diagram plays its messages, a state diagram runs each of its transitions in turn, a C4 dynamic diagram plays
+its numbered relations in order, and a git graph lands its commits in order. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -205,6 +206,24 @@ animation:
       mark: { "2": warn }
     - play: 3
       callout: { at: "3", text: one row }
+```
+
+## Git graphs
+
+A git graph's commits land one after another, each after the arrows into it have drawn. Name a commit by its `id:` or
+its `msg:`, or as `commit:3`, the third to land, and a range such as `api..fix` or `commit:2..commit:4`. `play` lands
+the commits it names, and `note` brackets a span of them below a graph that runs left to right, or right of a vertical
+one. A branch is named by its name, and an arrow by its ends, such as `api -> release`.
+
+```yaml
+animation:
+  steps:
+    - label: The API lands on main
+      play: commit:1..commit:2
+    - label: The feature takes two days
+      play: ui..fix
+      note: { span: ui..fix, text: 2 days }
+    - play: release
 ```
 
 ## Tracks and marks

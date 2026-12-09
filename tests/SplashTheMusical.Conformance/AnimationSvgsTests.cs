@@ -144,6 +144,8 @@ public class AnimationSvgsTests
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
 		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
+		.. new[] { "auto", "build", "pulse" }.Select(preset => ($"git/{preset}", $"---\nanimation: {preset}\n---\n{GitGraph}")),
+		("git/steps", $"---\n{GitSteps}\n---\n{GitGraph}"),
 	];
 
 	// corpus/agentflow/docs-agentflow-004.mmd
@@ -212,6 +214,32 @@ public class AnimationSvgsTests
 		  brief --> writer
 		  writer --> reviewer
 		  ok --> publish
+		""";
+
+	private const string GitGraph = """
+		gitGraph
+		  commit id: "init"
+		  commit id: "api"
+		  branch feature
+		  checkout feature
+		  commit id: "ui"
+		  commit id: "fix"
+		  checkout main
+		  merge feature id: "release" tag: "v1.0"
+		""";
+
+	private const string GitSteps = """
+		animation:
+		  steps:
+		    - label: The API lands on main
+		      play: commit:1..commit:2
+		    - play: ui..fix
+		      mark: { fix: warn }
+		      note: { span: ui..fix, text: 2 days }
+		    - label: The release merges the feature
+		      play: release
+		      badge: { at: release, text: v1.0, as: ok }
+		    - travel: api -> release
 		""";
 
 	private const string GanttChart = """
