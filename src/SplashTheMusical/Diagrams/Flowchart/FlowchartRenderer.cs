@@ -447,7 +447,23 @@ internal static class FlowchartRenderer
 	// The travels' tokens along the edges of one root, after its nodes and states, so no node is drawn over them.
 	private static void WriteTokens(SvgWriter svg, FlowchartDrawing drawing, MessageDrawing? messages, string edgeIdPrefix = "")
 	{
-		if (messages is null || !drawing.Edges.Exists(e => messages.DrawsTokens(ElementId(e, edgeIdPrefix))))
+		if (messages is null)
+		{
+			return;
+		}
+
+		// A loop rather than a lambda, which would allocate its closure on every still render.
+		var draws = false;
+		foreach (var edge in drawing.Edges)
+		{
+			if (messages.DrawsTokens(ElementId(edge, edgeIdPrefix)))
+			{
+				draws = true;
+				break;
+			}
+		}
+
+		if (!draws)
 		{
 			return;
 		}
@@ -640,7 +656,13 @@ internal static class FlowchartRenderer
 
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
-		WriteReplicas(svg, drawing, states);
+
+		// The state writers' lambdas allocate their closures on entry, so a still render does not call them.
+		if (states is not null)
+		{
+			WriteReplicas(svg, drawing, states);
+		}
+
 		foreach (var node in drawing.Nodes)
 		{
 			checkpoint.Check();
@@ -680,7 +702,11 @@ internal static class FlowchartRenderer
 			}
 		}
 
-		WriteStates(svg, drawing, states);
+		if (states is not null)
+		{
+			WriteStates(svg, drawing, states);
+		}
+
 		WriteTokens(svg, drawing, messages, edgeIdPrefix);
 		svg.EndElement();
 
