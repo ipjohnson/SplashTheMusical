@@ -22,8 +22,7 @@ internal static class RoughElements
 		foreach (var drawing in drawable.Sets)
 		{
 			svg.StartElement(SvgName.Path);
-			svg.ValueBuffer(drawing.Ops.Count * RoughPathData.CharsPerOp);
-			svg.WriteAttribute(SvgName.D, new RoughPathData(drawing, o.Check, o.Budget));
+			svg.WriteAttribute(SvgName.D, new RoughPathData(drawing, o.Check, o.Budget), drawing.Ops.Count * RoughPathData.CharsPerOp);
 			var paint = RoughSvg.Paint(drawable, drawing);
 			Checked(svg, SvgName.Stroke, paint.Stroke);
 			Number(svg, StrokeWidth, paint.StrokeWidth);

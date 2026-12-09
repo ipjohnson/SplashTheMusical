@@ -156,6 +156,26 @@ public class MermaidBufferPoolTests
 		}
 	}
 
+	/// <summary>
+	/// class-large's namespaces draw hachure fills of over 100,000 characters each, which the attribute output keeps in its
+	/// document. Held in the writer's value buffer too, they took the scratch past the pool's limit. Tests running beside it
+	/// share the array pool's per-core arrays and the no-GC region.
+	/// </summary>
+	[Test]
+	[NotInParallel]
+	[Arguments("class-large")]
+	[Arguments("requirement-small")]
+	[Arguments("state-medium")]
+	[Arguments("venn-large")]
+	public void AHandDrawnAttributeOutputRenderAllocatesNoMoreThanAStylesheetRender(string id)
+	{
+		var source = BenchmarkSet.Find(id).Source;
+		var mermaid = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 1));
+		var stylesheet = Allocations.Measure(() => mermaid.RenderSvg(source));
+		var attribute = Allocations.Measure(() => mermaid.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes }));
+		attribute.Should().BeLessThanOrEqualTo(stylesheet);
+	}
+
 	[Test]
 	public void ALayoutKeepsNothingThatTheNextLayoutWithTheSameScratchChanges()
 	{

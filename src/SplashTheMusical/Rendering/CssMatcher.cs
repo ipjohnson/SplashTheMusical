@@ -25,15 +25,29 @@ internal sealed class CssDocument
 	/// <summary>Adds <paramref name="text"/> after the characters in use and returns where it starts.</summary>
 	public int Append(ReadOnlySpan<char> text)
 	{
-		if (Length + text.Length > _chars.Length)
+		var start = Length;
+		var room = Room(text.Length);
+		if (!text.Overlaps(room, out var offset) || offset != 0)
 		{
-			Array.Resize(ref _chars, Math.Max(_chars.Length * 2, Length + text.Length));
+			text.CopyTo(room);
 		}
 
-		var start = Length;
-		text.CopyTo(_chars.AsSpan(start));
 		Length += text.Length;
 		return start;
+	}
+
+	/// <summary>
+	/// The characters after those in use, at least <paramref name="length"/> of them. A value formatted there is added
+	/// by <see cref="Append"/> without a copy, until the next call grows the buffer.
+	/// </summary>
+	public Span<char> Room(int length)
+	{
+		if (Length + length > _chars.Length)
+		{
+			Array.Resize(ref _chars, Math.Max(_chars.Length * 2, Length + length));
+		}
+
+		return _chars.AsSpan(Length);
 	}
 
 	/// <summary>Adds <paramref name="value"/> as JavaScript's <c>String</c> writes it and returns where it starts.</summary>
