@@ -222,7 +222,7 @@ internal static class ClassBox
 		new() { Kind = ShapeElementKind.Line, Class = cls, X = x, Y = y, Width = x + width, Height = y + RoughOutline.DividerThickness, Roughjs = paint };
 
 	/// <summary>
-	/// <c>addText</c>'s label: the text with the backslash before an SVG label's visibility left out, through
+	/// <c>addText</c>'s label: the text with the backslash before an SVG label's visibility left out, sanitized, through
 	/// <c>createText</c> at a width it does not reach, in bold for the name, italic for an abstract member and underlined
 	/// for a static one.
 	/// </summary>
@@ -239,6 +239,7 @@ internal static class ClassBox
 			text = text[1..];
 		}
 
+		text = FlowchartLabels.Sanitized(text);
 		var lines = html
 			? FlowchartLabelText.Lines(text, FlowchartLabelType.Markdown, true, measure.MarkdownAutoWrap)
 			: FlowchartLabels.SvgLines(text, FlowchartLabelType.Markdown);

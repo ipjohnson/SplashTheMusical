@@ -22,11 +22,12 @@ function fixture() {
 	return { dir, write }
 }
 
-const take = (dir, commit, date = '2026-11-27T10:00:00Z') => snapshot({
+const take = (dir, commit, date = '2026-11-27T10:00:00Z', labels = false) => snapshot({
 	corpusDir: path.join(dir, 'corpus'),
 	oracleRasterDir: path.join(dir, 'oracle'),
 	stmRasterDir: path.join(dir, 'stm'),
 	scoresFile: path.join(dir, 'scores.txt'),
+	labelsFile: labels ? path.join(dir, 'labels.json') : undefined,
 	dataDir: path.join(dir, 'data'),
 	commit,
 	date,
@@ -102,6 +103,36 @@ test('a history written before the worst region keeps its entries and gets one w
 		[[0.95, null, null, 'pass'], [0.95, 0.4, { x: 0, y: 0, side: 32 }, 'pass']],
 	)
 	assert.equal(history.cases['pie/b'].length, 1)
+})
+
+test('each entry holds its label differences, a case the labels file leaves out has none, and only a change adds an entry', () => {
+	const { dir, write } = fixture()
+	const difference = {
+		level: 'L2',
+		fact: 'label',
+		oracle: 'A',
+		stm: 'a',
+		ledger: { category: 'bug', issue: '#349', comment: null },
+	}
+	write('labels.json', JSON.stringify({ 'pie/a': [difference] }))
+	take(dir, 'aaaaaaaaaa', '2026-11-27T10:00:00Z', true)
+	take(dir, 'bbbbbbbbbb', '2026-11-28T10:00:00Z', true)
+
+	let history = json(dir, 'history/pie.json')
+	assert.deepEqual(history.cases['pie/a'].map(e => e.labels), [[difference]])
+	assert.deepEqual(history.cases['pie/b'].map(e => e.labels), [[]])
+
+	write('labels.json', JSON.stringify({ 'pie/a': [{ ...difference, stm: 'b' }] }))
+	take(dir, 'cccccccccc', '2026-11-29T10:00:00Z', true)
+	history = json(dir, 'history/pie.json')
+	assert.deepEqual(history.cases['pie/a'].map(e => e.labels[0].stm), ['a', 'b'])
+	assert.equal(history.cases['pie/b'].length, 1)
+})
+
+test('a snapshot without a labels file writes no labels', () => {
+	const { dir } = fixture()
+	take(dir, 'aaaaaaaaaa')
+	assert.equal('labels' in json(dir, 'history/pie.json').cases['pie/a'][0], false)
 })
 
 test('a case that leaves the corpus is marked removed once', () => {
