@@ -430,6 +430,7 @@ internal static class VennLayoutStep
 			var debug = context.Config.Venn.UseDebugLayout == true;
 			var areaFontSize = 40 * scale;
 			var font = new FontSpec(FontFamily(), areaFontSize);
+			var fontSizeText = JsNumber.ToString(areaFontSize) + "px";
 			var result = new List<VennTextAreaDrawing>(order.Count);
 			foreach (var key in order)
 			{
@@ -488,7 +489,7 @@ internal static class VennLayoutStep
 				}
 
 				var debugCircle = debug ? new VennDebugCircle(text.X, text.Y, innerRadius, scale) : null;
-				result.Add(new VennTextAreaDrawing(JsNumber.ToString(areaFontSize) + "px", debugCircle, drawnNodes) { Sets = area.Sets });
+				result.Add(new VennTextAreaDrawing(fontSizeText, debugCircle, drawnNodes) { Sets = area.Sets });
 			}
 
 			return result;

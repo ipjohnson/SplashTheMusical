@@ -46,9 +46,9 @@ internal static class VennRenderer
 		foreach (var area in layout.Areas)
 		{
 			var id = animates ? VennAnimation.Id(area.Sets) : null;
-			if (id is not null && area.Sets.Count > 1)
+			if (id is not null && area.Sets.Count > 1 && states is not null)
 			{
-				states?.WriteRegion(svg, id, writer => WriteRegion(writer, layout, area));
+				WriteRegion(svg, states, id, layout, area);
 			}
 
 			var animated = Begin(svg, id, animation);
@@ -98,7 +98,7 @@ internal static class VennRenderer
 			svg.WriteAttribute("class", "venn-text-nodes");
 			foreach (var textArea in layout.TextAreas)
 			{
-				var id = animates && layout.Areas.Any(a => a.Sets.SequenceEqual(textArea.Sets)) ? VennAnimation.Id(textArea.Sets) : null;
+				var id = animates ? TextAreaId(layout, textArea) : null;
 				var animated = Begin(svg, id, animation);
 				WriteTextArea(textArea, svg);
 				End(svg, id, animated);
@@ -134,6 +134,13 @@ internal static class VennRenderer
 			svg.EndLayer();
 		}
 	}
+
+	// Out of Render's loops, so a render that does not animate allocates no closure for these lambdas.
+	private static void WriteRegion(SvgWriter svg, StateDrawing states, string id, VennLayout layout, VennAreaDrawing area) =>
+		states.WriteRegion(svg, id, writer => WriteRegion(writer, layout, area));
+
+	private static string? TextAreaId(VennLayout layout, VennTextAreaDrawing textArea) =>
+		layout.Areas.Any(a => a.Sets.SequenceEqual(textArea.Sets)) ? VennAnimation.Id(textArea.Sets) : null;
 
 	/// <summary>
 	/// The region of an overlap a focus lights: its outline filled once in each of its sets' fills at the set's
