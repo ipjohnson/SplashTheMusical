@@ -1,26 +1,18 @@
 # The parity ledger of swimlanes. corpus/ledger/README.md describes it.
-bug #57
-# STM routes swimlane edges with the reduced router of SwimlaneRouter. mermaid.js's full orthogonal router and its
-# cleanup passes move edges off shared tracks and around nodes, which the L3 entries show. mermaid.js also wraps the SVG
-# text of lane titles and edge labels at its own widths, which the L1 entries show.
-docs-swimlanes-001	L3
-docs-swimlanes-002	L3
-docs-swimlanes-003	L3
-docs-swimlanes-006	L3
-docs-swimlanes-007	L3
-docs-swimlanes-010	L3
-docs-swimlanes-011	L3
-docs-swimlanes-013	L3
+bug #61
+# The handDrawn look: mermaid.js draws the nodes' and edges' outlines with rough.js, which moves their boxes.
 e2e-swimlanes-nightly-check-handdrawn-4-car-fun-sales-tb	L3
-e2e-swimlanes-nightly-check-handdrawn-9-edge-labels	L3
 e2e-swimlanes-nightly-check-handdrawn-intake-review-complete	L3
+e2e-swimlanes-pr-check-16-intake-cycle-lr	L3
+bug #628
+# STM measures edge labels 4 px wider and 1 px shorter than mermaid.js, and wraps some at other widths, which moves
+# lanes and layers.
+docs-swimlanes-003	L3
+docs-swimlanes-010	L3
 e2e-swimlanes-pr-check-10-node-placement	L3
 e2e-swimlanes-pr-check-12-disagree-exits-b-c	L3
 e2e-swimlanes-pr-check-13-disagree-exits-b-c-d	L3
 e2e-swimlanes-pr-check-14-messy-layout	L3
-e2e-swimlanes-pr-check-15-border-hugging	L3
-e2e-swimlanes-pr-check-15-border-hugging-lr	L3
-e2e-swimlanes-pr-check-16-intake-cycle-lr	L3
 e2e-swimlanes-pr-check-4-car-fun-sales-tb	L3
 e2e-swimlanes-pr-check-5-car-fun-sales-wide-tb	L1
 e2e-swimlanes-pr-check-5-car-fun-sales-wide-tb	L3
@@ -28,19 +20,16 @@ e2e-swimlanes-pr-check-6-legal-constr-sales	L1
 e2e-swimlanes-pr-check-6-legal-constr-sales	L3
 e2e-swimlanes-pr-check-7-car-sales-constr	L3
 e2e-swimlanes-pr-check-8-query-process-2	L3
-e2e-swimlanes-pr-check-9-edge-labels	L3
 e2e-swimlanes-pr-check-commant	L3
 e2e-swimlanes-pr-check-intake-review-complete	L3
-e2e-swimlanes-pr-check-issue-7802-1	L3
-e2e-swimlanes-pr-check-issue-7802-2	L3
-e2e-swimlanes-pr-check-issue-7802-3	L3
 e2e-swimlanes-pr-check-issue-7802-4	L3
 e2e-swimlanes-pr-check-issue-7802-5	L3
 e2e-swimlanes-pr-check-issue-7802-6	L3
-e2e-swimlanes-pr-check-mermaid-work	L1
-e2e-swimlanes-pr-check-mermaid-work	L3
-e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label	L3
 e2e-swimlanes-pr-check-query-process	L3
 e2e-swimlanes-pr-check-sales-process	L3
 e2e-swimlanes-pr-check-simple-2	L3
+bug #629
+# STM writes a lane title with a line break on one line, and sizes an empty lane to its title alone.
+e2e-swimlanes-pr-check-mermaid-work	L1
+e2e-swimlanes-pr-check-mermaid-work	L3
 parser-swimlanesdiagram-005	L3

@@ -290,10 +290,12 @@ public readonly record struct AnimationElement : IEquatable<AnimationElement>
   public AnimationElementKind Kind { get; init; }
   public string Id { get; init; }
 public enum AnimationElementKind : int
+  Activation = 7
   Edge = 2
   Group = 1
   Message = 4
   Node = 0
+  Note = 6
   Overlay = 5
   Participant = 3
 public sealed record AnimationEnding : IEquatable<AnimationEnding>
@@ -371,6 +373,7 @@ public enum AnimationProperty : int
   Ghost = 17
   Group = 14
   Meter = 11
+  Note = 19
   Opacity = 0
   Replicas = 18
   Role = 8

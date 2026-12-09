@@ -206,6 +206,7 @@ internal sealed class FlowchartMeasure
 		{
 			ExtraLines = NodeHtmlLabels && EdgeHtmlLabels && lines.Count > 0 && BoxedSpan(node.Classes) ? 2 : 0,
 			Inset = NodeHtmlLabels && pictured && lines.Count > 0 ? PicturedLabelPadding : 0,
+			Pictured = pictured,
 			Images = NodeHtmlLabels ? FlowchartLabels.Images(node.Label) : default,
 			HasMinWidth = !node.IsSubgraph && !node.IsGroup,
 			NoWrap = NodeHtmlLabels && NoWrap(node),
@@ -455,6 +456,12 @@ internal sealed class FlowchartMeasure
 		public double Inset { get; init; }
 
 		/// <summary>
+		/// Whether the node is an icon or image shape, whose SVG label <c>createFormattedText</c> draws on a background
+		/// 2 px wider on each side, which its box includes.
+		/// </summary>
+		public bool Pictured { get; init; }
+
+		/// <summary>
 		/// Whether the HTML label's <c>span</c> has <c>white-space: nowrap</c>. Its lines then do not wrap: when the
 		/// <c>div</c> reaches the wrapping width, <c>addHtmlSpan</c> makes it a table, which widens to the unbroken lines.
 		/// </summary>
@@ -473,7 +480,7 @@ internal sealed class FlowchartMeasure
 			var font = Font ?? measure.Font;
 			Box = measure.NodeHtmlLabels
 				? FlowchartLabelText.Measure(lines, font, NoWrap ? double.PositiveInfinity : width, minWidth, true, Inset)
-				: FlowchartLabelText.MeasureSvg(lines, font, width, minWidth, false);
+				: FlowchartLabelText.MeasureSvg(lines, font, width, minWidth, Pictured && hasLabel);
 			if (!Box.Html && measure.SvgLabelsStartAnchored)
 			{
 				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height, Box.LineHeight, false) { Y = Box.Y, AlignStart = true };

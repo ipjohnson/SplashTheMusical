@@ -219,7 +219,7 @@ run = [
 ]
 
 [tasks.same-picture-animation]
-description = "Draw STM's animated flowcharts, sequence, state, class, ER and requirement diagrams in Chromium, paused and sought to sampled times and to each step's end, and fail when one draws other than STM's FrameAt or FrameAtStep"
+description = "Draw STM's animated flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams in Chromium, paused and sought to sampled times and to each step's end, and fail when one draws other than STM's FrameAt or FrameAtStep"
 usage = 'arg "[cases]" help="Comma-separated case names, such as fixture/request-flow. Each frame is drawn side by side whatever its score" default=""'
 env = { STM_ANIMATION_SVG_DIR = "{{config_root}}/.artifacts/stm/animation" }
 run = [
@@ -366,10 +366,10 @@ run = [
 ]
 
 [tasks.oracle-test]
-description = "Test the oracle: two identical runs, every diagram type, the boxes and the font, the dumps, the failures, the L4 raster scores and the curve names"
+description = "Test the oracle: two identical runs, every diagram type, the boxes and the font, the dumps, the failures, the L4 raster scores, the comparison of L4 outcomes and the curve names"
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  "node --test tools/oracle/facts.test.mjs tools/oracle/raster.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs",
+  "node --test tools/oracle/facts.test.mjs tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs",
 ]
 
 [tasks.site-dev]

@@ -3,10 +3,10 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's stylesheet output of animated flowcharts, sequence, state, class, ER and requirement diagrams, with
-/// <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for
-/// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a folder
-/// with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
+/// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams,
+/// with <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step,
+/// for <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a
+/// folder with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
 /// </summary>
 public class AnimationSvgsTests
 {
@@ -84,7 +84,7 @@ public class AnimationSvgsTests
 	[
 		("fixture/request-flow", Fixture("request-flow.mmd")),
 		("fixture/request-sequence", Fixture("request-sequence.mmd")),
-		.. new[] { "auto", "build", "trace", "flow", "pulse" }.SelectMany(preset => new[]
+		.. new[] { "auto", "build", "trace", "flow", "pulse", "play" }.SelectMany(preset => new[]
 		{
 			($"flowchart/{preset}", $"---\nanimation: {preset}\n---\n{Flowchart}"),
 			($"sequence/{preset}", $"---\nanimation: {preset}\n---\n{Sequence}"),
@@ -125,6 +125,9 @@ public class AnimationSvgsTests
 		("class/steps", $"---\nanimation:\n  steps:\n    - travel: Customer -> Order |places|\n      mark: {{ Order: ok }}\n    - travel: Payment -> Order\n      focus: [Order, Payment]\n  highlights:\n    - node: LineItem\n      as: warn\n---\n{ClassDiagram}"),
 		("er/highlights", $"---\nanimation:\n  highlights:\n    - node: ORDER\n    - path: CUSTOMER -> ORDER |places|\n      as: ok\n    - flow: ORDER -> LINE-ITEM\n---\n{ErDiagram}"),
 		("requirement/steps", $"---\nanimation:\n  steps:\n    - show: [checkout_req]\n    - travel: checkout_service -> payment_req |satisfies|\n      badge: {{ at: payment_req, text: verified, as: ok }}\n---\n{RequirementDiagram}"),
+		("sequence/play-note", $"---\n{SequencePlay}\n---\n{SequenceNotes}"),
+		("zenuml/play", $"---\n{ZenUmlPlay}\n---\n{ZenUml}"),
+		("zenuml/auto", $"---\nanimation: auto\n---\n{ZenUml}"),
 	];
 
 	private const string ClassDiagram = """
@@ -161,6 +164,53 @@ public class AnimationSvgsTests
 		  }
 		  checkout_req - contains -> payment_req
 		  checkout_service - satisfies -> payment_req
+		""";
+
+	private const string SequenceNotes = """
+		sequenceDiagram
+		  participant B as Browser
+		  participant A as API
+		  participant D as DB
+		  B->>+A: GET /orders
+		  Note right of A: checks the token
+		  A->>D: SELECT orders
+		  D-->>A: rows
+		  A-->>-B: 200 OK
+		""";
+
+	private const string SequencePlay = """
+		animation:
+		  steps:
+		    - label: The request reaches the database
+		      play: msg:1..msg:2
+		      mark: { "msg:2": warn }
+		    - label: The answer comes back
+		      play: msg:3..msg:4
+		      note: { span: msg:2..msg:3, text: 38 ms, as: warn }
+		    - show: [note:1, activation:1]
+		      highlight: note:1
+		""";
+
+	private const string ZenUml = """
+		zenuml
+		  Client
+		  API
+		  DB
+		  Client->API.getOrders() {
+		    rows = DB.query()
+		    return rows
+		  }
+		  Client->API: thanks
+		""";
+
+	private const string ZenUmlPlay = """
+		animation:
+		  steps:
+		    - play: msg:1..msg:2
+		      mark: { "msg:2": warn }
+		    - play: msg:3..msg:5
+		      note: { span: msg:2..msg:3, text: 38 ms }
+		      callout: { at: msg:1, text: a sync call }
 		""";
 
 	private const string StateMachine = """

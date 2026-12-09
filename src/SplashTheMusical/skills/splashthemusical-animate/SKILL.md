@@ -1,14 +1,14 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, state, class, ER or requirement diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, ZenUML, state, class, ER or requirement diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
 
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
-valid Mermaid. Flowcharts, sequence diagrams, state diagrams, and class, ER and requirement diagrams animate. Another type reports `the <type> diagram has no animation
-targets yet`.
+valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams animate. Another type reports
+`the <type> diagram has no animation targets yet`.
 
 ## How to write one
 
@@ -23,8 +23,8 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, class, ER or requirement diagram, a dot along each message of a sequence diagram, or a run of each
-transition of a state diagram.
+flowchart, class, ER or requirement diagram, each message of a sequence or ZenUML diagram drawn in turn, or a run of
+each transition of a state diagram.
 
 | Preset | What it does |
 |---|---|
@@ -33,6 +33,7 @@ transition of a state diagram.
 | `trace` | A dot along each edge or message, one per step, in source order. |
 | `flow` | Dashes marching along every edge. |
 | `pulse` | Each node's outline pulses in turn. |
+| `play` | Each edge or message drawn from its sender to its receiver, one per step. |
 
 A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`.
 
@@ -48,6 +49,10 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `hide` | An element goes away. | Targets |
 | `draw` | A new link is made. | Links |
 | `erase` | A link is taken away. | Links |
+| `run` | A state machine takes these transitions in turn. | A route of states, such as `"[*] -> Idle -> Loading"` |
+| `try` | A state machine refuses a transition it does not have. | A route of two states, or `{ route, reason }` |
+| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3` |
+| `note` | A span of messages costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
 | `highlight` | Look at this for one step. | Targets |
 | `focus` | Look only at these. Everything else dims. | Targets, `{ at, close: true }` to zoom, or `all` to end it |
 | `callout` | A note on an element. | `{ at, text, as }` |
@@ -67,8 +72,6 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `scale` | A node scales out. | `{ API: 3 }` |
 | `recover` | A node comes back from `hang`, `fail` or `cascade`. | Nodes |
 | `ghost` | An element is planned or missing. | Targets, or `{ Cache: clear }` to end it |
-| `run` | A state machine follows its transitions. On a state diagram only. | A route of states, such as `"[*] -> Idle -> Loading"` |
-| `try` | A state machine refuses a transition. On a state diagram only. | `{ route: Ready -> Error, reason }` |
 
 `as` takes a role: `ok`, `fail`, `warn` or `info`. A step also takes `label`, its caption, and `duration`.
 
@@ -93,6 +96,8 @@ Do not add ids for the animation. Name what the diagram shows:
 | `API -> Cache \|miss\|` | The links from API to Cache whose label is `miss` |
 | `Client -> API "GET /orders"` | The route, with the text the step takes as its label and its token |
 | `msg:3` | The third message of a sequence diagram |
+| `msg:1..msg:3` | The first three messages, in order |
+| `note:1`, `activation:1` | A sequence diagram's first note, or the first activation it draws |
 | `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
 
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
@@ -153,7 +158,8 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
-- Animating a block or other diagram. Only flowcharts, sequence, state, class, ER and requirement diagrams animate.
+- Animating a block or other diagram. Only flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams
+  animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples

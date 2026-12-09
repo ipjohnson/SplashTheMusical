@@ -27,8 +27,8 @@ internal readonly record struct ViewKey(TimeSpan At, double X, double Y, double 
 /// <summary>
 /// Places and draws what the attention actions draw beside the diagram, each in a layer of its overlay's id and, in the
 /// stylesheet output, a group of its animated class: a callout's text in a box clear of the diagram with a leader to
-/// its element, a group's dashed outline with its label, and a reason's dashed curve with an arrowhead and its text
-/// beside the bend. It also gives the view's transform for a close focus. Every place comes from the layout and the
+/// its element, a group's dashed outline with its label, a reason's dashed curve with an arrowhead and its text beside
+/// the bend, and a note's bracket beside its span of messages with its text. It also gives the view's transform for a close focus. Every place comes from the layout and the
 /// measurer alone, so each output draws them alike.
 /// </summary>
 /// <param name="all">
@@ -48,6 +48,8 @@ internal sealed class AttentionDrawing
 	private const double PillHeight = 18;
 	private const double PillPadding = 7;
 	private const double ArrowLength = 9;
+	private const double BracketDepth = 6;
+	private const double BracketGap = 6;
 	private const double ViewPadding = 24;
 	private const double MaxZoom = 3;
 	private const double Edge = 2;
@@ -113,6 +115,7 @@ internal sealed class AttentionDrawing
 				StateOverlayKind.Group => PlaceGroup(overlay, Place, measurer),
 				StateOverlayKind.Because when Place(overlay.Members[0]) is { } from && Place(overlay.Members[1]) is { } to =>
 					PlaceBecause(overlay, from, to, clear, obstacles, measurer),
+				StateOverlayKind.Note => PlaceNote(overlay, Place, clear, callouts, Shown(overlay, duration), measurer),
 				_ => null,
 			};
 			if (placed is not null)
@@ -177,6 +180,7 @@ internal sealed class AttentionDrawing
 			{
 				StateOverlayKind.Callout => "stm-attention stm-attention-callout",
 				StateOverlayKind.Group => "stm-attention stm-attention-group",
+				StateOverlayKind.Note => "stm-attention stm-attention-note",
 				_ => "stm-attention stm-attention-because",
 			});
 			var paint = _roles.Of(overlay.Role);
@@ -192,6 +196,9 @@ internal sealed class AttentionDrawing
 				case PlacedBecause because:
 					WriteBecause(svg, because, paint, line);
 					break;
+				case PlacedNote note:
+					WriteNote(svg, note, paint, line);
+					break;
 			}
 
 			svg.EndElement();
@@ -205,6 +212,8 @@ internal sealed class AttentionDrawing
 	private sealed record PlacedCallout(ShapeBounds Extent, ShapeBounds Box, IReadOnlyList<string> Lines, (double X, double Y) Start, (double X, double Y) End) : Placed(Extent);
 
 	private sealed record PlacedGroup(ShapeBounds Extent, ShapeBounds Outline, ShapeBounds? Label, string Text) : Placed(Extent);
+
+	private sealed record PlacedNote(ShapeBounds Extent, double X, double Top, double Bottom, ShapeBounds Label, string Text) : Placed(Extent);
 
 	private sealed record PlacedBecause(
 		ShapeBounds Extent,
@@ -333,6 +342,59 @@ internal sealed class AttentionDrawing
 		}
 
 		return new PlacedGroup(Grow(extent, Edge), outline, label, overlay.Text);
+	}
+
+	/// <summary>
+	/// A bracket right of the diagram from the top of its span's boxes to their bottom, its ticks towards the diagram, with
+	/// its text on a pill right of it, moved right past the callouts and notes already placed that show at the same time
+	/// and that it would overlap.
+	/// </summary>
+	private Placed? PlaceNote(
+		StateOverlay overlay,
+		Func<AnimationElement, AttentionPlace?> places,
+		ShapeBounds clear,
+		List<(ShapeBounds Box, List<(TimeSpan From, TimeSpan To)> Shown)> beside,
+		List<(TimeSpan From, TimeSpan To)> shown,
+		ITextMeasurer measurer)
+	{
+		var span = ShapeBounds.None;
+		foreach (var member in overlay.Members)
+		{
+			if (places(member) is { } place)
+			{
+				span = span.Union(place.Box);
+			}
+		}
+
+		if (span.IsEmpty)
+		{
+			return null;
+		}
+
+		var width = BracketDepth + BracketGap + TextWidth(overlay.Text, measurer) + (2 * PillPadding);
+		var middle = CenterY(span);
+		var box = new ShapeBounds(clear.MaxX + Clearance, Math.Min(span.MinY, middle - (PillHeight / 2)), clear.MaxX + Clearance + width, Math.Max(span.MaxY, middle + (PillHeight / 2)));
+		for (var pass = 0; pass <= beside.Count; pass++)
+		{
+			var moved = false;
+			foreach (var (other, times) in beside)
+			{
+				if (Overlaps(shown, times) && Intersects(Grow(box, StackGap / 2), Grow(other, StackGap / 2)))
+				{
+					box = Rect(other.MaxX + StackGap, box.MinY, box.Width, box.Height);
+					moved = true;
+				}
+			}
+
+			if (!moved)
+			{
+				break;
+			}
+		}
+
+		beside.Add((box, shown));
+		var label = Rect(box.MinX + BracketDepth + BracketGap, middle - (PillHeight / 2), box.Width - BracketDepth - BracketGap, PillHeight);
+		return new PlacedNote(Grow(box, Edge), box.MinX, span.MinY, span.MaxY, label, overlay.Text);
 	}
 
 	/// <summary>
@@ -507,6 +569,17 @@ internal sealed class AttentionDrawing
 		{
 			WritePill(svg, label, because.Text, paint, line);
 		}
+	}
+
+	private void WriteNote(SvgWriter svg, PlacedNote note, RolePaint paint, string line)
+	{
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, $"M{note.X},{note.Top}H{note.X + BracketDepth}V{note.Bottom}H{note.X}");
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, line);
+		svg.WriteAttribute("stroke-width", 1.5);
+		svg.EndElement();
+		WritePill(svg, note.Label, note.Text, paint, line);
 	}
 
 	private void WritePill(SvgWriter svg, ShapeBounds pill, string text, RolePaint paint, string line)
@@ -733,10 +806,13 @@ internal sealed class AttentionDrawing
 
 	private static double CenterY(ShapeBounds box) => (box.MinY + box.MaxY) / 2;
 
-	/// <summary>The name of a group or a reason in the manifest: the group's label or its members' labels, or "cause → effect".</summary>
+	/// <summary>
+	/// The name of a group, a reason or a note in the manifest: the group's label or the note's text, or the members'
+	/// labels, or "cause → effect".
+	/// </summary>
 	internal static string Name(AnimationScope scope, StateOverlay overlay)
 	{
-		if (overlay.Kind == StateOverlayKind.Group && overlay.Text.Length > 0)
+		if (overlay.Kind is StateOverlayKind.Group or StateOverlayKind.Note && overlay.Text.Length > 0)
 		{
 			return overlay.Text;
 		}

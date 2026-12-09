@@ -11,7 +11,7 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group or because";
+	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group, because, cut, ghost, replicas or note";
 	private const string RoleForms = "write ok, fail, warn or info";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
@@ -20,7 +20,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
-		"focus", "callout", "group", "because", "cut", "ghost", "replicas",
+		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note",
 	];
 	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
 	private static readonly string[] BadgeKeys = ["text", "as"];
@@ -37,8 +37,8 @@ internal sealed partial class AnimationReader
 	private static readonly string[] DashKeys = ["pattern", "offset"];
 	private static readonly string[] MarkKeys = ["at", "label", "from", "to"];
 	private static readonly string[] EndingKeys = ["name", "as", "steps", "tracks", "marks"];
-	internal static readonly string[] Presets = ["auto", "build", "trace", "flow", "pulse"];
-	private const string PresetList = "auto, build, trace, flow or pulse";
+	internal static readonly string[] Presets = ["auto", "build", "trace", "flow", "pulse", "play"];
+	private const string PresetList = "auto, build, trace, flow, pulse or play";
 	private static readonly string[] EaseNames = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
 	private readonly YamlSpans? _spans;
@@ -931,14 +931,16 @@ internal sealed partial class AnimationReader
 
 	internal static bool Takes(AnimationElementKind kind, AnimationProperty property) => property switch
 	{
-		AnimationProperty.Fill => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant,
+		AnimationProperty.Fill => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant
+			or AnimationElementKind.Note or AnimationElementKind.Activation,
 		AnimationProperty.Dash or AnimationProperty.Travel => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
-		AnimationProperty.Role => kind is not AnimationElementKind.Group,
+		AnimationProperty.Role => kind is not (AnimationElementKind.Group or AnimationElementKind.Note or AnimationElementKind.Activation),
 		AnimationProperty.Badge or AnimationProperty.Count or AnimationProperty.Meter => kind is AnimationElementKind.Node or AnimationElementKind.Participant,
 		AnimationProperty.Group or AnimationProperty.Because => kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant,
 		AnimationProperty.Cut => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
-		AnimationProperty.Ghost => kind is not (AnimationElementKind.Group or AnimationElementKind.Overlay),
+		AnimationProperty.Ghost => kind is not (AnimationElementKind.Group or AnimationElementKind.Overlay or AnimationElementKind.Note or AnimationElementKind.Activation),
 		AnimationProperty.Replicas => kind is AnimationElementKind.Node,
+		AnimationProperty.Note => kind is AnimationElementKind.Message,
 		_ => kind is not AnimationElementKind.Overlay,
 	};
 
@@ -951,6 +953,8 @@ internal sealed partial class AnimationReader
 			AnimationElementKind.Group => $"subgraph '{element.Element.Id}'",
 			AnimationElementKind.Edge => $"edge '{element.Element.Id}'",
 			AnimationElementKind.Participant => $"participant '{element.Element.Id}'",
+			AnimationElementKind.Note => $"note '{element.Element.Id}'",
+			AnimationElementKind.Activation => $"activation '{element.Element.Id}'",
 			_ => $"message '{element.Element.Id}'",
 		};
 		var hint = property switch
@@ -963,6 +967,7 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Ghost => $"{name} fades nodes, participants, edges and messages: target one of those",
 			AnimationProperty.Replicas => $"{name} stacks copies of a flowchart node: target a node",
 			AnimationProperty.Cut => $"{name} breaks edges and messages: target an edge, such as A-->B",
+			AnimationProperty.Note => $"{name} brackets a span of sequence messages: write a range such as msg:4..msg:5",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
 		return $"{name} does not apply to {what}: {hint}";
@@ -1168,7 +1173,7 @@ internal sealed partial class AnimationReader
 				return null;
 			case AnimationProperty.Focus:
 				return ReadFocus(node);
-			case AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because:
+			case AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because or AnimationProperty.Note:
 				return ReadNote(property, node);
 			default:
 				return ReadDash(node);
@@ -1281,8 +1286,8 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The value of <c>callout</c> and <c>because</c>, a text or <c>{ text, as }</c>, or of <c>group</c>, a label or
-	/// <c>{ label, as }</c>, or <c>none</c>. Only a callout needs its text.
+	/// The value of <c>callout</c>, <c>because</c> and <c>note</c>, a text or <c>{ text, as }</c>, or of <c>group</c>, a
+	/// label or <c>{ label, as }</c>, or <c>none</c>. Only a callout and a note need their text.
 	/// </summary>
 	private AnimationValue? ReadNote(AnimationProperty property, Node node)
 	{
@@ -1290,12 +1295,14 @@ internal sealed partial class AnimationReader
 		{
 			AnimationProperty.Callout => ("callout", "text", BadgeKeys),
 			AnimationProperty.Group => ("group", "label", GroupKeys),
+			AnimationProperty.Note => ("note", "text", BadgeKeys),
 			_ => ("because", "text", BadgeKeys),
 		};
 		var form = property switch
 		{
 			AnimationProperty.Callout => "write a short text, { text: pool exhausted, as: fail } with as ok, fail, warn or info, or none",
 			AnimationProperty.Group => "write a label, { label: Payments, as: info } with as ok, fail, warn or info, or none",
+			AnimationProperty.Note => "write a short text, { text: 38 ms, as: warn } with as ok, fail, warn or info, or none",
 			_ => "write a reason, { text: table locks, as: warn } with as ok, fail, warn or info, or none",
 		};
 		var value = node.Value;
@@ -1345,9 +1352,9 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		if (property == AnimationProperty.Callout && string.IsNullOrWhiteSpace(text))
+		if (property is AnimationProperty.Callout or AnimationProperty.Note && string.IsNullOrWhiteSpace(text))
 		{
-			Report(AnimationProblemCode.InvalidValue, node, $"the callout has no text: {form}");
+			Report(AnimationProblemCode.InvalidValue, node, $"the {name} has no text: {form}");
 			return null;
 		}
 
@@ -2476,6 +2483,7 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Because => "{ text: table locks }",
 		AnimationProperty.Cut or AnimationProperty.Ghost => "true",
 		AnimationProperty.Replicas => "3",
+		AnimationProperty.Note => "{ text: 38 ms }",
 		_ => "1",
 	};
 

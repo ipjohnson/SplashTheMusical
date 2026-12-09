@@ -175,15 +175,17 @@ public class AnimationBasicTests
 	}
 
 	[Test]
-	public void AutoTracesEachMessageOfASequenceDiagram()
+	public void AutoPlaysEachMessageOfASequenceDiagram()
 	{
 		var auto = Animate("auto", Orders);
-		var trace = Animate("trace", Orders);
+		var play = Animate("play", Orders);
 
 		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
 		Steps(auto, "0-1 GET /orders C>A", "1-2 query A>D", "2-3 rows D>A", "3-4 200 OK A>C");
-		Lines(auto).Should().Equal(Lines(trace));
-		auto.Steps.Should().Equal(trace.Steps);
+		Tracks(auto, "msg:1 travel 0s+1s until none", "msg:2 travel 1s+1s until none", "msg:3 travel 2s+1s until none", "msg:4 travel 3s+1s until none");
+		auto.Tracks.Select(t => t.Travel!.Link).Distinct().Should().Equal([AnimationLinkChange.Draw]);
+		Lines(auto).Should().Equal(Lines(play));
+		auto.Steps.Should().Equal(play.Steps);
 
 		var path = Animate("preset: auto\npath: C -> A -> D", Orders);
 		Steps(path, "0-1 GET /orders C>A", "1-2 query A>D");
@@ -200,7 +202,7 @@ public class AnimationBasicTests
 
 		var problem = animation.Problems.Single();
 		problem.Code.Should().Be(AnimationProblemCode.OptionNotApplicable);
-		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow or pulse");
+		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow, pulse or play");
 		animation.Tracks.Should().BeEmpty();
 
 		var pie = Mermaid.Default.Parse("---\nanimation: auto\n---\npie\n  \"Dogs\" : 3").Animation!;

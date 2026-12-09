@@ -574,10 +574,10 @@ internal sealed partial class LayeredDocument
 
 	/// <summary>
 	/// The name of a state overlay: its element's label, or "from → to" for a link without one, and for a group or a
-	/// reason <see cref="AttentionDrawing.Name"/>.
+	/// reason or a note <see cref="AttentionDrawing.Name"/>.
 	/// </summary>
 	internal static string StateName(AnimationScope scope, StateOverlay overlay) =>
-		overlay.Kind is StateOverlayKind.Group or StateOverlayKind.Because ? AttentionDrawing.Name(scope, overlay) : OwnerName(scope, overlay.Owner);
+		overlay.Kind is StateOverlayKind.Group or StateOverlayKind.Because or StateOverlayKind.Note ? AttentionDrawing.Name(scope, overlay) : OwnerName(scope, overlay.Owner);
 
 	/// <summary>The name of an overlay's element: its label, or "from → to" for a link without one.</summary>
 	internal static string OwnerName(AnimationScope scope, AnimationElement owner)

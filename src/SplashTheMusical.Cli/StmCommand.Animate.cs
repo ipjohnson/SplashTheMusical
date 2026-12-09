@@ -366,6 +366,7 @@ public static partial class StmCommand
 		AnimationProperty.Cut => "cut",
 		AnimationProperty.Ghost => "ghost",
 		AnimationProperty.Replicas => "replicas",
+		AnimationProperty.Note => "note",
 		_ => "travel",
 	};
 
