@@ -26,6 +26,9 @@ internal enum MessageOverlayKind
 
 	/// <summary>A copy of a kanban column's rect at a height a move grows it to, which fades in as the card arrives.</summary>
 	Grow,
+
+	/// <summary>A value a bar holds still at: a pill with its number beyond the end of the bar.</summary>
+	Value,
 }
 
 /// <summary>
@@ -67,6 +70,9 @@ internal sealed class MessageOverlay(string id, AnimationElement owner, MessageO
 
 	/// <summary>The rect a grown column's copy draws.</summary>
 	public (double X, double Y, double Width, double Height) Box { get; init; }
+
+	/// <summary>Whether a value's pill goes right of <see cref="Start"/>, beside a bar that lies, rather than above it.</summary>
+	public bool Beside { get; init; }
 }
 
 /// <summary>
@@ -135,15 +141,21 @@ internal sealed class AnimationMessages
 	public static bool HasMessages(DiagramAnimation animation)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
-		return animation.Tracks.Any(t => (t.Travel is { } travel && Lowers(travel)) || t.Property is AnimationProperty.Sweep or AnimationProperty.Move);
+		return animation.Tracks.Any(t => (t.Travel is { } travel && Lowers(travel)) || t.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value);
 	}
 
 	/// <summary>
 	/// The lowering of <paramref name="animation"/>'s travels, whose links <paramref name="targets"/> gives as the layout
-	/// draws them, of its sweeps along <paramref name="sweep"/>, and of its moves on <paramref name="board"/>. A sweep
-	/// without a chart to run along and a move without a board are dropped.
+	/// draws them, of its sweeps along <paramref name="sweep"/>, of its moves on <paramref name="board"/> and of its values
+	/// on <paramref name="bars"/>. A sweep without a chart to run along, a move without a board and a value without bars to
+	/// grow are dropped.
 	/// </summary>
-	public static AnimationMessages Lower(DiagramAnimation animation, Func<AnimationElement, AnimationTarget> targets, SweepGeometry? sweep = null, BoardGeometry? board = null)
+	public static AnimationMessages Lower(
+		DiagramAnimation animation,
+		Func<AnimationElement, AnimationTarget> targets,
+		SweepGeometry? sweep = null,
+		BoardGeometry? board = null,
+		IReadOnlyDictionary<string, BarGeometry>? bars = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(targets);
@@ -163,6 +175,16 @@ internal sealed class AnimationMessages
 				if (sweep is not null)
 				{
 					AnimationSweeps.Lower(track, sweep, tracks, overlays, Name);
+				}
+
+				continue;
+			}
+
+			if (track.Property == AnimationProperty.Value)
+			{
+				if (bars is not null)
+				{
+					AnimationBars.Lower(track, bars, tracks, overlays, Name);
 				}
 
 				continue;

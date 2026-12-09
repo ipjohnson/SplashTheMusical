@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/quadrant-chart/quadrantRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Quadrant;
@@ -14,7 +15,11 @@ namespace SplashTheMusical.Diagrams.Quadrant;
 /// </remarks>
 internal static class QuadrantRenderer
 {
-	public static void Render(QuadrantLayout layout, SvgWriter svg)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each point, or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the points' circles after the chart, or <c>null</c>.</param>
+	public static void Render(QuadrantLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -58,10 +63,17 @@ internal static class QuadrantRenderer
 
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "data-points");
-		foreach (var point in layout.Points)
+		for (var i = 0; i < layout.Points.Count; i++)
 		{
+			var point = layout.Points[i];
+			var id = QuadrantAnimation.DrawnId(layout, i);
+
+			// The circle and the text are two parts of the point's layer, so the stylesheet scales the circle about its own
+			// centre, as the layered output scales the layer about the centre of its shapes.
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "data-point");
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			svg.StartElement("circle");
 			svg.WriteAttribute("cx", point.X);
 			svg.WriteAttribute("cy", point.Y);
@@ -70,7 +82,13 @@ internal static class QuadrantRenderer
 			Paint(svg, "stroke", point.Stroke);
 			svg.WriteAttribute("stroke-width", point.StrokeWidth);
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+			svg.BeginLayer(id);
+			animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			Text(svg, point.Text);
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 			svg.EndElement();
 		}
 
@@ -97,6 +115,18 @@ internal static class QuadrantRenderer
 
 		svg.EndElement();
 		svg.EndElement();
+		if (states is not null && Enumerable.Range(0, layout.Points.Count).Any(i => states.Draws(QuadrantAnimation.DrawnId(layout, i))))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			for (var i = 0; i < layout.Points.Count; i++)
+			{
+				var ring = QuadrantAnimation.Ring(layout.Points[i]);
+				states.WriteOn(svg, QuadrantAnimation.DrawnId(layout, i), (ring.MinX + ring.MaxX) / 2, (ring.MinY + ring.MaxY) / 2, ring.Width, ring.Height);
+			}
+
+			svg.EndElement();
+		}
 	}
 
 	private static void Text(SvgWriter svg, QuadrantText text)

@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/pie/pieRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Pie;
@@ -14,7 +15,12 @@ namespace SplashTheMusical.Diagrams.Pie;
 /// </remarks>
 internal static class PieRenderer
 {
-	public static void Render(PieLayout layout, SvgWriter svg)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each slice's arc and its percentage, or
+	/// <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the slices after the chart, or <c>null</c>.</param>
+	public static void Render(PieLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -34,8 +40,12 @@ internal static class PieRenderer
 		svg.WriteAttribute("class", "pieOuterCircle");
 		svg.EndElement();
 
-		foreach (var slice in layout.Slices)
+		for (var i = 0; i < layout.Slices.Count; i++)
 		{
+			var slice = layout.Slices[i];
+			var id = PieAnimation.SliceId(i);
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			svg.StartElement("path");
 			svg.WriteAttribute("d", slice.Path);
 			if (slice.Fill is { } fill)
@@ -50,16 +60,24 @@ internal static class PieRenderer
 			}
 
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
-		foreach (var slice in layout.Slices)
+		for (var i = 0; i < layout.Slices.Count; i++)
 		{
+			var slice = layout.Slices[i];
+			var id = PieAnimation.SliceId(i);
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			svg.StartElement("text");
 			svg.WriteAttribute("transform", slice.LabelTransform);
 			svg.WriteAttribute("text-anchor", "middle");
 			svg.WriteAttribute("class", "slice");
 			svg.WriteText(slice.Percent);
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		svg.EndElement();
@@ -95,5 +113,17 @@ internal static class PieRenderer
 		}
 
 		svg.EndElement();
+		if (states is not null && Enumerable.Range(0, layout.Slices.Count).Any(i => states.Draws(PieAnimation.SliceId(i))))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			for (var i = 0; i < layout.Slices.Count; i++)
+			{
+				var ring = PieAnimation.Ring(layout.Slices[i]);
+				states.WriteOn(svg, PieAnimation.SliceId(i), (ring.MinX + ring.MaxX) / 2, (ring.MinY + ring.MaxY) / 2, ring.Width, ring.Height);
+			}
+
+			svg.EndElement();
+		}
 	}
 }

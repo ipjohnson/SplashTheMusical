@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.XyChart;
@@ -9,8 +10,49 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// layout of <see cref="XyChartLayoutStep"/> and the renderer of <see cref="XyChartRenderer"/>. An XY chart has no
 /// styles of its own.
 /// </summary>
-public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
+public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IBarRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => XyChartAnimation.Scope((XyChartDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	/// <remarks>No steps, and the biggest bar ringed and breathing, or else the plots built one by one.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : new("build");
+
+	/// <remarks>A bar has its plot's colour, and a line plot its stroke.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		foreach (var shape in ((XyChartLayout)layout).Shapes)
+		{
+			var index = -1;
+			for (var i = 0; i < shape.Owners.Count; i++)
+			{
+				if (shape.Owners[i] == element.Id)
+				{
+					index = i;
+					break;
+				}
+			}
+
+			if (index >= 0 && shape.Rects.Count > index)
+			{
+				return new(shape.Rects[index].Fill, null, null);
+			}
+
+			if (index >= 0 && shape.Paths.Count > 0)
+			{
+				return new(null, shape.Paths[0].Stroke, null);
+			}
+		}
+
+		return default;
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => XyChartAnimation.Place((XyChartLayout)layout, element);
+
+	IReadOnlyDictionary<string, BarGeometry> IBarRenderer.Bars(DiagramLayout layout) => ((XyChartLayout)layout).Bars;
+
 	/// <summary>What mermaid.js throws when <c>xychartRenderer.ts</c> reads the data of a chart with no plot.</summary>
 	private const string NoPlotMessage = "Cannot read properties of undefined (reading 'data')";
 
@@ -42,6 +84,9 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 		return XyChartLayoutStep.Run(document, context.Config, context.TextMeasurer);
 	}
 
-	public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-		XyChartRenderer.Render(layout, svg);
+	public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		XyChartRenderer.Render(layout, svg, context.Animation, context.States, context.Messages);
+	}
 }

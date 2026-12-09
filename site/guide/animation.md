@@ -8,7 +8,8 @@ STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, blo
 and C4 diagrams, and class, ER and requirement diagrams, whose relations a route names by their ends. It animates gantt
 charts, timelines and user journeys too, whose tasks and periods are named by their text or their number, such as
 `task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. It moves a
-kanban board's cards between columns, and opens a mindmap's or a tree view's branches. Each example below is the SVG
+kanban board's cards between columns, and opens a mindmap's or a tree view's branches. XY, pie, radar and quadrant charts
+animate too, and an XY chart's `set` grows a bar to a new value. Each example below is the SVG
 `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
@@ -33,7 +34,8 @@ the order the source writes them, `pulse` raises each node in turn, `flow` march
 draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart,
 block, use case, agentflow, class, ER, requirement, architecture or C4 diagram flows along its longest path, a sequence
 or ZenUML diagram plays its messages, a state diagram runs each of its transitions in turn, a C4 dynamic diagram plays
-its numbered relations in order, and a git graph lands its commits in order. A
+its numbered relations in order, a git graph lands its commits in order, and a chart rings its biggest entry, a pie
+pulling its biggest slice out. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -242,6 +244,24 @@ animation:
       play: ui..fix
       note: { span: ui..fix, text: 2 days }
     - play: release
+```
+
+## Charts
+
+A chart's entries are named by their label or their number: an XY chart's bars by category or `bar:4`, counted through
+its bar plots, and its line plots by title or `line:1`, a pie's slices by label or `slice:2`, a radar's curves by name,
+label or `curve:1`, and a quadrant chart's points by text or `point:3`. `highlights: [biggest]` and `[lowest]` let the
+data pick, and `animation: auto` rings the biggest bar, slice, widest curve or the point nearest the top right. `build`
+grows an XY chart's bars from their baseline, and `set` grows or shrinks one to a value, which shows beside it.
+
+```yaml
+animation:
+  steps:
+    - label: The plan for Q3
+      focus: Q3
+    - label: Q3 came in at 45
+      set: { bar: Q3, value: 45 }
+      mark: { Q3: fail }
 ```
 
 ## Tracks and marks
