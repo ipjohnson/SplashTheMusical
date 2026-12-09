@@ -166,7 +166,7 @@ state/e2e-state-diagram-v2-pr-check-v2-should-render-composite-states	pass
 state/e2e-state-diagram-v2-pr-check-v2-should-render-concurrency-states	pass
 state/e2e-state-diagram-v2-pr-check-v2-states-can-have-a-class-applied	pass
 state/fuzz-0064da32fd6cb3d4	pass
-state/fuzz-047c5ed6c9d2e9eb	fail
+state/fuzz-047c5ed6c9d2e9eb	pass
 state/fuzz-0d9d473878ae5176	pass
 state/fuzz-13d5e04098581aef	pass
 state/fuzz-1c82acac807b5d87	pass

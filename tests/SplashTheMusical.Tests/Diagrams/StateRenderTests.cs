@@ -1,5 +1,6 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Tests.Rendering;
@@ -61,6 +62,75 @@ public class StateRenderTests
 		var layout = () => Layout("stateDiagram-v2\n    state P {\n        state P {\n            [*] --> f\n        }\n    }\n");
 
 		Throws<MermaidParseException>(() => layout()).Message.Should().Contain("Setting P as parent of P would create a cycle");
+	}
+
+	[Test]
+	public void ACompositeStateThatDeclaresItsOwnIdIsOneGroupOutsideElksGraph()
+	{
+		// corpus/state/fuzz-047c5ed6c9d2e9eb. The inner statement changes the group a, whose parent becomes a, so
+		// addVertices never reaches it and ELK lays out an empty root. mermaid.js draws the group a alone.
+		var document = (StateDocument)Mermaid.Default.Parse("stateDiagram state  a\n{state\ta[[choice]]}");
+		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var children = -1;
+		var layout = StateLayoutStep.Run(document, context, graph =>
+		{
+			children = graph.Root.Children!.Count;
+			return GraphDrawing.Engine(context)(graph);
+		});
+
+		children.Should().Be(0);
+		var box = layout.Boxes().Single();
+		(box.Kind + " " + box.Name).Should().Be("group a");
+	}
+
+	[Test]
+	public void AnEdgeInsideACompositeStateInsideItselfIsAParseErrorWithElk()
+	{
+		// mermaid.js's findCommonAncestor climbs from f to P, whose parent is P, without end.
+		var document = (StateDocument)Mermaid.Default.Parse("stateDiagram-v2\n    state P {\n        state P {\n            [*] --> f\n        }\n    }\n");
+		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+
+		Throws<MermaidParseException>(() => new StateModule().Layout(document, context)).Message.Should().Contain("Setting P as parent of P would create a cycle");
+	}
+
+	[Test]
+	public void OnlyAnEdgeThatClimbsIntoAParentCycleSendsTheGraphToDagre()
+	{
+		List<FlowNode> nodes =
+		[
+			new() { Id = "a", IsGroup = true, ParentId = "b" },
+			new() { Id = "b", IsGroup = true, ParentId = "a" },
+			new() { Id = "c", ParentId = "a" },
+			new() { Id = "d" },
+			new() { Id = "e" },
+		];
+
+		GraphDrawing.EdgeClimbsParentCycle(nodes, []).Should().BeFalse();
+		GraphDrawing.EdgeClimbsParentCycle(nodes, [new() { Id = "de", Start = "d", End = "e" }]).Should().BeFalse();
+		GraphDrawing.EdgeClimbsParentCycle(nodes, [new() { Id = "dc", Start = "d", End = "c" }]).Should().BeTrue();
+		GraphDrawing.EdgeClimbsParentCycle([new() { Id = "a", IsGroup = true }, new() { Id = "a", ParentId = "a" }], [new() { Id = "ab", Start = "a", End = "b" }]).Should().BeTrue();
+	}
+
+	[Test]
+	public void AClimbFollowsEveryParentOfAnId()
+	{
+		List<FlowNode> nodes =
+		[
+			new() { Id = "p", IsGroup = true },
+			new() { Id = "q", IsGroup = true, ParentId = "x" },
+			new() { Id = "x", ParentId = "p" },
+			new() { Id = "x", ParentId = "q" },
+		];
+		List<FlowNode> acyclic =
+		[
+			new() { Id = "p", IsGroup = true },
+			new() { Id = "q", IsGroup = true },
+			new() { Id = "x", ParentId = "p" },
+			new() { Id = "x", ParentId = "q" },
+		];
+
+		GraphDrawing.EdgeClimbsParentCycle(nodes, [new() { Id = "xy", Start = "x", End = "y" }]).Should().BeTrue();
+		GraphDrawing.EdgeClimbsParentCycle(acyclic, [new() { Id = "xy", Start = "x", End = "y" }]).Should().BeFalse();
 	}
 
 	[Test]

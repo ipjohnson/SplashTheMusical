@@ -1,7 +1,9 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Class;
+using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 
@@ -280,6 +282,59 @@ public class ClassRenderTests
 		svg.Should().Contain("text-decoration=\"underline\"");
 		svg.Split("text-decoration=\"underline\"").Length.Should().Be(2, "only the static member is underlined");
 	}
+
+	[Test]
+	public void ANamespaceAndAClassOfOneIdAreTwoNodesOfTheLayeredEngine()
+	{
+		var document = (ClassDocument)Mermaid.Default.Parse("classDiagram\nnamespace A{class A}");
+		LayeredInput? input = null;
+		var layout = ClassLayoutStep.Run(document, ElkContext(document), graph =>
+		{
+			input = FlowchartElk.EngineInput(graph);
+			return GraphDrawing.Engine(ElkContext(document))(graph);
+		});
+
+		NotNull(input);
+		var space = input.Root.Children.Single();
+		space.Id.Should().Be("A");
+		space.Children.Single().Id.Should().Be("A#2");
+		var boxes = layout.Boxes().Select(box => box.Kind + " " + box.Name).ToHashSet();
+		VerifyEquivalent(boxes, new HashSet<string> { "node A", "group A" });
+	}
+
+	[Test]
+	public void AClassInTheNamespaceOfItsOwnIdIsWhereMermaidJsDrawsIt()
+	{
+		// ELK's result for corpus/class/fuzz-6f220ee96d5de966. ELK returns the nodes mermaid.js gave it, so the
+		// namespace's pass moves the class's own result before the class's pass reads it, and mermaid.js draws the class
+		// at (108, 158).
+		var document = (ClassDocument)Mermaid.Default.Parse("classDiagram\nnamespace A{class A}");
+		var layout = ClassLayoutStep.Run(document, ElkContext(document), graph => new LayeredLayout(
+			new Dictionary<string, LayeredBox>
+			{
+				["root"] = new(0, 0, 108, 158),
+				["A"] = new(12, 12, 84, 134),
+				["A#2"] = new(12, 12, 60, 110),
+			},
+			new Dictionary<string, LayeredRoute>()));
+
+		var node = layout.Root.Nodes.Single(node => node.Id == "A");
+		node.X.Should().Be(108);
+		node.Y.Should().Be(158);
+	}
+
+	[Test]
+	public void AnEdgeOfAClassInTheNamespaceOfItsOwnIdIsAParseError()
+	{
+		// mermaid.js's findCommonAncestor climbs from the class to the namespace, which is the class, without end.
+		var document = (ClassDocument)Mermaid.Default.Parse("classDiagram\nnamespace A{class A}\nA --> B\n");
+
+		Throws<MermaidParseException>(() => new ClassModule().Layout(document, ElkContext(document))).Message
+			.Should().Contain("Setting A as parent of A would create a cycle");
+	}
+
+	private static DiagramRenderContext ElkContext(ClassDocument document) =>
+		new(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 
 	private static ClassLayout Layout(string source)
 	{
