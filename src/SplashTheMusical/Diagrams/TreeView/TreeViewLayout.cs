@@ -31,6 +31,11 @@ internal abstract record TreeViewPart
 	/// line into it belong to its node, and the line down to a node's last child to that child.
 	/// </summary>
 	public string? Owner { get; set; }
+
+	/// <summary>Whether the two parts draw the same, which <see cref="Owner"/> has no part in.</summary>
+	public virtual bool Equals(TreeViewPart? other) => other is not null && EqualityContract == other.EqualityContract;
+
+	public override int GetHashCode() => EqualityContract.GetHashCode();
 }
 
 /// <summary>A <c>line.treeView-node-line</c>.</summary>
