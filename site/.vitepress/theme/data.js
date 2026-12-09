@@ -42,6 +42,16 @@ export const regionStyle = (region, width, height) => {
 		height: share(Math.min(region.side, height - region.y), height),
 	}
 }
+// An entry of a snapshot without the label report has no labels. An empty list means every label reads as mermaid.js's.
+export const hasLabels = entry => Array.isArray(entry.labels)
+export const labelsDiffer = entry => hasLabels(entry) && entry.labels.length > 0
+
+// The page of a ledger's issue, written as #N or owner/repo#N.
+export const issueLink = issue => {
+	const hash = issue.indexOf('#')
+	return hash === 0 ? `${repository}/issues/${issue.slice(1)}` : `https://github.com/${issue.slice(0, hash)}/issues/${issue.slice(hash + 1)}`
+}
+
 export const percent = (part, whole) => (whole ? ((100 * part) / whole).toFixed(1) + '%' : '-')
 
 // The last entry of each case that is still in the corpus.
