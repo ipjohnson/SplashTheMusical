@@ -5,8 +5,9 @@ namespace SplashTheMusical.Layout.Swimlane;
 /// <c>runSwimlaneLayoutCore</c>: the default lane and the edge label nodes are added and every node is measured.
 /// <see cref="Place"/> runs the Sugiyama phases of <c>pipeline.ts</c>, <c>writeBackToLayoutData</c> of
 /// <c>helpers.ts</c> and the direction transform that starts <c>postProcessSwimlaneLayout</c>, which gives every node,
-/// group and lane its final box. Between that transform and its end, mermaid routes the edges, moves the edge labels
-/// onto them, and runs <see cref="SwimlaneTitleBands.Apply"/>, which grows the lanes off the routed edges.
+/// group and lane its final box. <see cref="Run"/> also routes the edges before that transform, and after it runs the
+/// cleanup passes of the routes, moves the edge labels onto them, and runs <see cref="SwimlaneTitleBands.Apply"/>, which
+/// grows the lanes off the routed edges.
 /// </summary>
 internal static class SwimlaneLayout
 {
@@ -26,19 +27,72 @@ internal static class SwimlaneLayout
 
 	/// <summary>
 	/// <c>runSwimlaneLayoutCore</c>: places the nodes, routes the edges top to bottom with <see cref="SwimlaneRouter"/>,
-	/// turns the layout to its direction and, unless the transform stops it, grows the lanes off the routes with
-	/// <see cref="SwimlaneTitleBands.Apply"/>.
+	/// which drops the layout-only edges from the layout, and runs <see cref="PostProcess"/>.
 	/// </summary>
 	public static void Run(SwimlaneGraph layout, SwimlaneOptions options)
 	{
 		PlaceTopToBottom(layout, options);
-		SwimlaneRouter.Route(layout);
-		if (Transform(layout, options))
+		foreach (var edge in layout.Edges)
 		{
-			SwimlaneRouter.SnapEnds(layout);
-			SwimlaneRouter.AnchorLabels(layout);
-			SwimlaneTitleBands.Apply(layout, options.Direction);
+			edge.Points = null;
 		}
+
+		SwimlaneRouter.RouteEdgesOrthogonal(layout, options.Direction);
+		PostProcess(layout, options);
+	}
+
+	/// <summary>
+	/// <c>postProcessSwimlaneLayout</c>: the direction transform, and unless it stops the post-processing, the cleanup
+	/// passes of the routes in mermaid's order, the label anchoring and the title band passes.
+	/// </summary>
+	private static void PostProcess(SwimlaneGraph layout, SwimlaneOptions options)
+	{
+		if (!Transform(layout, options))
+		{
+			return;
+		}
+
+		var nodes = layout.Nodes;
+		var edges = layout.Edges;
+		foreach (var edge in edges)
+		{
+			if (!edge.IsLayoutOnly && edge.Points is { Count: >= 2 } points)
+			{
+				edge.Points = SwimlaneGeometry.SimplifyPolyline(SwimlaneGeometry.OrthogonalizePolyline(points));
+			}
+		}
+
+		SwimlaneDetourSimplification.SimplifyDetouredEdges(edges, nodes);
+		SwimlaneSiblingSharedFaceRouting.StraightenCollinearSiblingDetours(edges, nodes);
+		SwimlanePortSwap.PortSwapToLShape(edges, nodes);
+
+		var nodeByIdMap = new SwimlaneNodeMap(nodes);
+		SwimlaneLabelAnchoring.AnchorLabelsToPolyline(edges, nodeByIdMap);
+		SwimlaneEndpointClip.ClipEdgeEndpointsToNodeBoundaries(edges, nodeByIdMap);
+		SwimlaneTerminalStub.CollapseShortTerminalStub(edges, nodeByIdMap);
+		SwimlaneSharedTrackNudging.NudgeSharedInteriorSubpaths(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.SeparateSharedRenderedTerminalLanes(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.CollapseRedundantRectangularDoglegs(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.LiftObstacleHuggingSameSideRails(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.SwapDestinationTerminalTailsToReduceCrossings(edges, nodeByIdMap);
+		FinalizeRenderedEdges(edges, nodeByIdMap);
+		SwimlaneSharedTrackNudging.NudgeSharedInteriorSubpaths(edges, nodeByIdMap);
+		FinalizeRenderedEdges(edges, nodeByIdMap);
+		SwimlaneTitleBands.Apply(layout, options.Direction);
+	}
+
+	/// <summary><c>finalizeRenderedEdges</c> of <c>postProcessSwimlaneLayout</c>.</summary>
+	private static void FinalizeRenderedEdges(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap)
+	{
+		SwimlaneMaterializedGeometry.ResolveRenderedOrthogonalCrossings(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.SeparateSharedRenderedTerminalLanes(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.ReassignCrossingExternalRailChannels(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.ShortcutRedundantOrthogonalJogs(edges, nodeByIdMap);
+		SwimlaneLabelAnchoring.AnchorLabelsToPolyline(edges, nodeByIdMap);
+		SwimlaneEndpointClip.PrepareEdgeEndpointsForRenderer(edges, nodeByIdMap);
+		SwimlaneMaterializedGeometry.LiftObstacleHuggingSameSideRails(edges, nodeByIdMap);
+		SwimlaneLabelAnchoring.AnchorLabelsToPolyline(edges, nodeByIdMap);
+		SwimlaneEndpointClip.PrepareEdgeEndpointsForRenderer(edges, nodeByIdMap);
 	}
 
 	private static void PlaceTopToBottom(SwimlaneGraph layout, SwimlaneOptions options)
