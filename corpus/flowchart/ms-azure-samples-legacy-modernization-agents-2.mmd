@@ -1,0 +1,10 @@
+flowchart TD
+    A[Generated file] --> B[Split into code text<br/>and comment/literal text]
+    B --> C[Extract identifiers from each]
+    C --> D[Split on case, digit<br/>and separator boundaries]
+    E[Expected COBOL name] --> F[Split the same way,<br/>drop numeric-only tokens]
+    D --> G{Token sequence<br/>contained?}
+    F --> G
+    G -->|in code| H[Covered]
+    G -->|comments only| I[PossiblyRenamedOrMerged]
+    G -->|neither| J[Missing]

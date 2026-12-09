@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 11915dec71253578
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	cls	reg	none	arrow	solid
+edge	dispatch	runners	none	arrow	solid
+edge	reg	dispatch	none	arrow	solid
+edge	runners	support	none	arrow	solid
+edge	write	cls	none	arrow	solid
+group	register	2 · Registration, at program start (odbc_concurrent_test.h)	cls,reg
+group	run	3 · Run, one gtest test at a time (odbc_concurrent_test.h)	dispatch,runners
+group	support	Used by every runner	fixture,helpers,scope
+node	cls	Generated test class your fixture + WorkerScope body becomes ConcurrentBody()	rect
+node	dispatch	RunTest(mode) picks the runner	rect
+node	fixture	ODBCTest fixture (odbc_test_fixture.h / .cpp) SetUp: ENV · Connect: DBC + STMT TearDown: frees what it owns LendHandles: borrow ENV / DBC	rect
+node	helpers	Helpers LoadConfig: threads, iterations, timeout StartGate: start workers together Watchdog: dump a hung run Classify: retry 'connection busy' CheckDiagnostics · VerifyConnectionIdle	rect
+node	reg	Register() adds one gtest test per mode: Name · Name/CrossThread · Name/SharedEnv Name/SharedStmt · Name/SharedDbc (opt-in)	rect
+node	runners	Mode runners Single: run body · RunCrossThread RunConcurrent: SharedEnv, SharedDbc RunSharedStmt	rect
+node	scope	WorkerScope Worker() · Iteration() WorkerToken(): values unique to each run	rect
+node	write	1 · You write one test ODBC_TEST_F(GetDataLiveTest, Name) { body }	rect
+type	flowchart-v2

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 88978eb32b6d30dc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid	None
+edge	C	E	none	arrow	solid	Found
+edge	E	F	none	arrow	solid
+node	A	CI Trigger	rect
+node	B	Test-DependencyPinning.ps1	rect
+node	C	Violations?	diam
+node	D	✅ Pass	rect
+node	E	SARIF Report	rect
+node	F	GitHub Code Scanning	rect
+type	flowchart-v2

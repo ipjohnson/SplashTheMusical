@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65aa179b17de5d39
+box	element	bridge	466	166	216	124.445
+box	element	cdr	466	463.764	216	111.817
+box	element	client	150	166	216	197.764
+box	element	fhirServer	150	463.764	216	111.812
+box	rel-label	bridge --> cdr	574.189	371.798	210.621	13.101
+box	rel-label	bridge --> fhirServer	412.606	371.798	167.94	12.735
+box	rel-label	client --> bridge	404.469	242.565	157.327	13.101
+box	title	System Context diagram for FHIR-OpenEHR-Bridge	166	5.143	369.739	18.176
+canvas	0	-70	832	745.581
+font	Liberation Sans	1296

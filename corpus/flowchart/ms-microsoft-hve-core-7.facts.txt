@@ -1,0 +1,51 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 43b418f86a269544
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BROWSERCHK	CHROMIUM	none	arrow	solid	only HTML bytes; intercepted origin; sandbox and offline
+edge	BROWSERCHK	OUT	none	arrow	solid	staged frames and hash-bound result
+edge	CHECKS	FFPROBE	none	arrow	solid	fixed argv, no shell
+edge	CHECKS	GIT	none	arrow	solid	git diff base...HEAD, 40-hex base
+edge	CHECKS	OUT	none	arrow	solid	writes VTT, transcript, results
+edge	CONTENT	CHECKS	none	arrow	solid	yaml.safe_load, html escaped
+edge	CONTENT	DECK	none	arrow	solid	yaml.safe_load, html escaped
+edge	DECK	OUT	none	arrow	solid	writes deck source
+edge	FFMPEG	OUT	none	arrow	solid	writes captioned MP4
+edge	GIT	DECK	none	arrow	solid	origin URL + HEAD
+edge	LOOKUP	GHAPI	none	arrow	solid	HTTPS + Bearer GITHUB_TOKEN
+edge	LOOKUP	OUT	none	arrow	solid	writes bundle files
+edge	LOOKUP	PAGES	none	arrow	solid	HTTPS, no credentials
+edge	NODE	NPM	none	arrow	solid	HTTPS (npm ci)
+edge	RENDER	AZURE	none	arrow	solid	speaker notes via sibling skill
+edge	RENDER	BROWSERCHK	none	arrow	solid	deck path
+edge	RENDER	CHECKS	none	arrow	solid	argv
+edge	RENDER	FFMPEG	none	arrow	solid	mp4 + vtt, argv
+edge	RENDER	NODE	none	arrow	solid	argv / quoted expansion
+edge	TPL	NODE	none	arrow	solid	trusted renderer CLI; source programs not imported
+edge	WS	GIT	none	arrow	solid	git -C, fixed args, no shell
+group	BIN	Host Binaries	CHROMIUM,FFMPEG,FFPROBE,GIT,NODE
+group	HOST	Operator Workstation / CI Runner (trust zone)	BROWSERCHK,CHECKS,DECK,LOOKUP,OUT,RENDER
+group	INPUT	Authored Inputs (may be upstream-generated)	CONTENT,TPL,WS
+group	REMOTE	Remote Services	AZURE,GHAPI,NPM,PAGES
+node	AZURE	Azure Speech (via tts-voiceover)	rect
+node	BROWSERCHK	check_html_deck.py	rect
+node	CHECKS	render_checks.py	rect
+node	CHROMIUM	headless Chromium (offline)	rect
+node	CONTENT	Slide YAML, manifest, capture plan, images	rect
+node	DECK	html_deck.py	rect
+node	FFMPEG	ffmpeg	rect
+node	FFPROBE	ffprobe	rect
+node	GHAPI	GitHub REST API	rect
+node	GIT	git	rect
+node	LOOKUP	artifact_lookup.py	rect
+node	NODE	node / npm / uv	rect
+node	NPM	npm registry	rect
+node	OUT	Level dir: HTML / MP4 / VTT / frames / audio / evidence	rect
+node	PAGES	GitHub Pages site	rect
+node	RENDER	render-level.sh	rect
+node	TPL	Trusted loaded HVE Slides skill and template	rect
+node	WS	Workspace repository (git metadata)	rect
+type	flowchart-v2

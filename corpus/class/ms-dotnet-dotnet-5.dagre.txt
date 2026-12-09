@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6af5768685c4cbfc
+layout	1
+graph	TB	50	20	50	8	8
+node	MethodTable		319.5703125	114
+node	MethodTableAuxiliaryData		198.78125	81
+node	DynamicStaticsInfo		295.171875	135
+node	GenericStaticsInfo		253.9140625	114
+node	ThreadStaticsInfo		246.53125	135
+edge	MethodTable	MethodTableAuxiliaryData	id_MethodTable_MethodTableAuxiliaryData_1	1	1	0	0	10	c
+edge	MethodTableAuxiliaryData	DynamicStaticsInfo	id_MethodTableAuxiliaryData_DynamicStaticsInfo_2	1	1	130.734375	21	10	c
+edge	MethodTableAuxiliaryData	GenericStaticsInfo	id_MethodTableAuxiliaryData_GenericStaticsInfo_3	1	1	200	42	10	c
+edge	MethodTableAuxiliaryData	ThreadStaticsInfo	id_MethodTableAuxiliaryData_ThreadStaticsInfo_4	1	1	200	42	10	c
+size	911.6171875	488
+place	MethodTable	480.12890625	65	319.5703125	114
+place	MethodTableAuxiliaryData	480.12890625	212.5	198.78125	81
+place	DynamicStaticsInfo	155.5859375	412.5	295.171875	135
+place	GenericStaticsInfo	480.12890625	412.5	253.9140625	114
+place	ThreadStaticsInfo	780.3515625	412.5	246.53125	135
+route	MethodTable	MethodTableAuxiliaryData	id_MethodTable_MethodTableAuxiliaryData_1			480.12890625,122 480.12890625,147 480.12890625,172
+route	MethodTableAuxiliaryData	DynamicStaticsInfo	id_MethodTableAuxiliaryData_DynamicStaticsInfo_2	155.5859375	299	380.73828125,238.99044930972642 155.5859375,299 155.5859375,345
+route	MethodTableAuxiliaryData	GenericStaticsInfo	id_MethodTableAuxiliaryData_GenericStaticsInfo_3	480.12890625	299	480.12890625,253 480.12890625,299 480.12890625,355.5
+route	MethodTableAuxiliaryData	ThreadStaticsInfo	id_MethodTableAuxiliaryData_ThreadStaticsInfo_4	780.3515625	299	579.51953125,241.13637664754023 780.3515625,299 780.3515625,345

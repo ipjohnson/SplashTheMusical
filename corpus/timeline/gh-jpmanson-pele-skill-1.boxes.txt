@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 89fa22d0267d2e7f
+box	event	2019 / Founded	200	250	190	50
+box	event	2021 / Series A	400	250	190	50
+box	event	2024 / IPO	600	250	190	50
+box	period	2019	200	50	190	66.12
+box	period	2021	400	50	190	66.12
+box	period	2024	600	50	190	66.12
+box	title	Company history	145	-10.46	276.178	38.074
+canvas	95	-61	995	472.936
+font	Liberation Sans	90

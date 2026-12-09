@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6f61cc82c2fea31a
+box	actor	anubis2	970	0	150	73
+box	actor	p2p1	280	0	150	73
+box	actor	p2p2	570	0	150	73
+box	actor	pap1	0	0	150	73
+box	actor	pap2	770	0	150	73
+box	actor-bottom	anubis2	970	653	150	73
+box	actor-bottom	p2p1	280	653	150	73
+box	actor-bottom	p2p2	570	653	150	73
+box	actor-bottom	pap1	0	653	150	73
+box	actor-bottom	pap2	770	653	150	73
+box	message	anubis2 --> p2p2	652	545	392	0
+box	message	p2p1 --> p2p1	356	159.381	45	23.238
+box	message	p2p1 --> p2p1 #2	356	233.381	45	23.238
+box	message	p2p1 --> p2p1 #3	356	307.381	45	23.238
+box	message	p2p1 --> p2p1 #4	356	381.381	45	23.238
+box	message	p2p1 --> p2p2	356	457	282	0
+box	message	p2p1 --> pap1	82	633	272	0
+box	message	p2p2 --> anubis2	646	501	392	0
+box	message	p2p2 --> p2p1	362	589	282	0
+box	message	pap1 --> p2p1	76	117	272	0
+box	message-text	anubis2 --> p2p2	748.869	522.226	198.262	17.325
+box	message-text	p2p1 --> p2p1	245.295	138.225	221.409	17.325
+box	message-text	p2p1 --> p2p1 #2	126.141	212.225	459.718	17.325
+box	message-text	p2p1 --> p2p1 #3	198.161	286.225	315.678	17.325
+box	message-text	p2p1 --> p2p1 #4	223.072	360.225	265.857	17.325
+box	message-text	p2p1 --> p2p2	392.094	434.226	209.811	17.325
+box	message-text	p2p1 --> pap1	113.094	610.226	209.811	17.325
+box	message-text	p2p2 --> anubis2	737.094	478.226	209.811	17.325
+box	message-text	p2p2 --> p2p1	403.869	566.225	198.262	17.325
+box	message-text	pap1 --> p2p1	156.417	94.225	111.167	17.118
+canvas	-50	-10	1220	777
+font	Liberation Sans	840

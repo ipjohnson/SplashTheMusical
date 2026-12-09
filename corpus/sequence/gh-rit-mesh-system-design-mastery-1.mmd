@@ -1,0 +1,18 @@
+%% created-for: system-design-mastery
+sequenceDiagram
+  participant P0 as Game server - authoritat
+  participant P1 as Matchmaker
+  participant P2 as Persist results
+  participant P3 as Anti-cheat
+  P0 ->> P1: submit request
+  P1 ->> P2: validate and process
+  P2 ->> P3: query or persist data
+  P3 -->> P2: result
+  P2 -->> P1: response
+  P1 -->> P0: response
+  alt operation succeeds
+    P0 -->> P0: confirm to user
+  else operation fails
+    P3 -->> P3: log error and retry
+    P0 -->> P0: return error or fallback
+  end

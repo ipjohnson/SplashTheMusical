@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e8c5a22e7c6b25db
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CurrentResources	ResourceIdIntMap	none	arrow	solid	Uses Integer Mapping
+edge	HistoryResources	ResourceIdIntMap	none	arrow	solid	Uses Integer Mapping
+edge	ReferenceSearchParam	ResourceReferenceSearchParams	none	arrow	solid	Separated Into
+edge	ReferenceSearchParam	StringReferenceSearchParams	none	arrow	solid	Separated Into
+edge	ResourceReferenceSearchParams	ResourceIdIntMap	none	arrow	solid	Uses Integer Mapping
+group	subGraph0	Existing Schema (Post-ADR 001)	CurrentResources,HistoryResources,ReferenceSearchParam
+group	subGraph1	Updated Schema (ADR 002)	ResourceIdIntMap,ResourceReferenceSearchParams,StringReferenceSearchParams
+node	CurrentResources	CurrentResources Table	rect
+node	HistoryResources	HistoryResources Table	rect
+node	ReferenceSearchParam	ReferenceSearchParam View	rect
+node	ResourceIdIntMap	ResourceIdIntMap Table	rect
+node	ResourceReferenceSearchParams	ResourceReferenceSearchParams	rect
+node	StringReferenceSearchParams	StringReferenceSearchParams	rect
+type	flowchart-v2

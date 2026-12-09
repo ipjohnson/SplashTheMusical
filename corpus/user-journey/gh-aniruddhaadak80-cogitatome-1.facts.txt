@@ -1,0 +1,73 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0262eb96c70a13da
+accept	yes
+drawn	yes
+label	Ablate
+label	Bookmark three corpus papers
+label	Build the induction circuit on the ground-truth model
+label	Choose "sleeper agents" and step the reasoning trace
+label	Compare against the hand-labelled role
+label	Copy the curl snippet for /api/v1/interpret
+label	Debate
+label	Discover a circuit
+label	First visit
+label	Kick off a 64-feature sparse autoencoder
+label	Leave with something
+label	Open /dissect and pick L0.H0
+label	Open an issue with a reproduction
+label	Open the landing page
+label	Press "Run the demo" with zero keys
+label	Read a head
+label	Read prevTokenScore, focus, entropy
+label	Read the dissent note
+label	Read the outcome + mitigations
+label	Read the qk / ov / residual edges
+label	Read the three-paragraph premise
+label	Read the top-activating tokens per feature
+label	Researcher
+label	Run the 16-head ablation sweep
+label	Run the demo
+label	Run the sandbox
+label	See the residual stream grow
+label	See which head carries the target logit
+label	Send the case to the ethics engine
+label	Train an SAE
+label	Watch Interpreter / Skeptic / RedTeam argue
+label	Watch l0 fall and explained variance rise
+label	Watch the forward pass animate layer by layer
+label	cogitatome — the first hour of a researcher
+section	Ablate
+section	Debate
+section	Discover a circuit
+section	First visit
+section	Leave with something
+section	Read a head
+section	Run the demo
+section	Run the sandbox
+section	Train an SAE
+task	Ablate	Run the 16-head ablation sweep	5	Researcher
+task	Ablate	See which head carries the target logit	5	Researcher
+task	Debate	Read the dissent note	3	Researcher
+task	Debate	Watch Interpreter / Skeptic / RedTeam argue	4	Researcher
+task	Discover a circuit	Build the induction circuit on the ground-truth model	5	Researcher
+task	Discover a circuit	Read the qk / ov / residual edges	4	Researcher
+task	First visit	Open the landing page	5	Researcher
+task	First visit	Press "Run the demo" with zero keys	5	Researcher
+task	First visit	Read the three-paragraph premise	4	Researcher
+task	Leave with something	Bookmark three corpus papers	4	Researcher
+task	Leave with something	Copy the curl snippet for /api/v1/interpret	4	Researcher
+task	Leave with something	Open an issue with a reproduction	3	Researcher
+task	Read a head	Compare against the hand-labelled role	4	Researcher
+task	Read a head	Open /dissect and pick L0.H0	4	Researcher
+task	Read a head	Read prevTokenScore, focus, entropy	5	Researcher
+task	Run the demo	See the residual stream grow	4	Researcher
+task	Run the demo	Watch the forward pass animate layer by layer	5	Researcher
+task	Run the sandbox	Choose "sleeper agents" and step the reasoning trace	5	Researcher
+task	Run the sandbox	Read the outcome + mitigations	4	Researcher
+task	Run the sandbox	Send the case to the ethics engine	4	Researcher
+task	Train an SAE	Kick off a 64-feature sparse autoencoder	3	Researcher
+task	Train an SAE	Read the top-activating tokens per feature	5	Researcher
+task	Train an SAE	Watch l0 fall and explained variance rise	4	Researcher
+title	cogitatome — the first hour of a researcher
+type	journey

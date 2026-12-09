@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 103abbf831b42329
+box	edge	lib_windows_windowing_oak --> gui_common	208.407	305.607	84.06	131.893
+box	edge	lib_windows_windowing_oak --> std	212.33	292.921	292.136	0.729
+box	edge	lib_windows_windowing_oak --> sys	212.33	272.5	80.136	14.079
+box	edge	lib_windows_windowing_oak --> windows_constants	211.078	177.5	81.388	102.736
+box	edge	lib_windows_windowing_oak --> windows_flags	211.078	299.264	81.388	43.236
+box	edge	lib_windows_windowing_oak --> writes	208.407	82.5	84.06	191.393
+box	edge	sys --> std	448.466	272.5	56	13.35
+box	group	project_modules	12	12	672.466	472
+box	node	gui_common	296.466	415	152	45
+box	node	lib_windows_windowing_oak	36	256.75	176.466	66
+box	node	std	508.466	267.25	152	45
+box	node	sys	296.466	250	152	45
+box	node	windows_constants	296.466	155	152	45
+box	node	windows_flags	296.466	320	152	45
+box	node	writes	296.466	60	152	45
+canvas	4	-49	688.466	541
+font	Liberation Sans	222

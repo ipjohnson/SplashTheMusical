@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee2cfd82dd0557ac
+accept	yes
+drawn	yes
+label	Encode
+label	Frame time
+label	Layout
+label	Paint
+slice	Encode	35
+slice	Layout	40
+slice	Paint	25
+title	Frame time
+type	pie

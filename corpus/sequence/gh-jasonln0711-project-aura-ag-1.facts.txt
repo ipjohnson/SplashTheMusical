@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68624fe9315e04f8
+accept	yes
+actor	Controller	Controller	participant
+actor	Provider	Provider	participant
+actor	User	User	actor
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Controller	Controller	solid	filled	durable decision
+message	Controller	Controller	solid	filled	policy check and durable request
+message	Controller	Provider	dashed	filled	request-scoped response
+message	Controller	User	dashed	filled	trusted native approval card
+message	Provider	Controller	dashed	filled	eventual outcome
+message	Provider	Controller	solid	filled	approval request
+message	User	Controller	solid	filled	approve once / reject / stop
+type	sequence

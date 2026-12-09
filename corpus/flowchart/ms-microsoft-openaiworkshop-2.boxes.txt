@@ -1,0 +1,47 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4b00d2cf79184fb0
+box	edge	ACR --> BE	306.267	560	162.413	777.063
+box	edge	ACR --> MCP	349.733	764	169.967	573.063
+box	edge	BE --> AOAI	423	556	85.267	777.063
+box	edge	BE --> MCP	520.84	556	31.46	113
+box	edge	BE --> MI	546.92	556	338.005	445
+box	edge	CICD --> DEV	893.9	1092	169.4	525.063
+box	edge	CICD --> PROD	1095.9	1092	0	525.063
+box	edge	CICD --> STAGE	691.9	1092	338.8	525.063
+box	edge	FE --> BE	507.8	366	0	78
+box	edge	MCP --> COSMOS	546.3	760	163.967	573.063
+box	edge	MCP --> MI	584.9	760	254.667	241
+box	edge	MI --> AOAI	551.733	1092	287.834	241.063
+box	edge	MI --> COSMOS	753.733	1092	129.3	241.063
+box	edge	User --> FE	150.5	99	357.3	155
+box	edge	User --> GAP	88	99	18.5	107
+box	edge-label	ACR --> BE	398.363	866	21.797	21
+box	edge-label	ACR --> MCP	507.602	866	21.797	21
+box	edge-label	BE --> MCP	508.3	628	87.141	21
+box	edge-label	BE --> MI	870.925	866	27.25	21
+box	edge-label	MCP --> MI	823.675	866	27.25	21
+box	edge-label	User --> FE	473.8	139	67.781	21
+box	edge-label	User --> GAP	38	139	99.281	21
+box	group	AGENTS	407.8	400	244.5	384
+box	group	ENV	591.9	1573.062	604	159
+box	group	PLATFORM	228	1217.063	604	252
+box	group	SECURITY	559.3	957	604	159
+box	group	VNET	204	210	983.3	1283.063
+box	node	ACR	252	1337.063	152	108
+box	node	AOAI	454	1337.063	152	87
+box	node	BE	431.8	448	152	108
+box	node	CICD	987.3	1005	152	87
+box	node	COSMOS	656	1337.063	152	87
+box	node	DEV	817.9	1621.063	152	66
+box	node	FE	431.8	258	152	108
+box	node	GAP	12	210	152	150
+box	node	MCP	476.3	673	152	87
+box	node	MI	785.3	1005	152	87
+box	node	PROD	1019.9	1621.063	152	66
+box	node	RBAC	583.3	1015.5	152	66
+box	node	STAGE	615.9	1621.063	152	87
+box	node	User	52.5	12	152	87
+canvas	4	4	1199.9	1736.063
+font	Apple Color Emoji	42
+font	Liberation Sans	1336

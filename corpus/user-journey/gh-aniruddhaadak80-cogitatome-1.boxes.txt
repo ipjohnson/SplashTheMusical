@@ -1,0 +1,62 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0262eb96c70a13da
+box	face	Ablate / Run the 16-head ablation sweep	1892.703	285	30	30
+box	face	Ablate / See which head carries the target logit	2092.703	285	30	30
+box	face	Debate / Read the dissent note	4092.703	345	30	30
+box	face	Debate / Watch Interpreter / Skeptic / RedTeam argue	3892.703	315	30	30
+box	face	Discover a circuit / Build the induction circuit on the ground-truth model	2292.703	285	30	30
+box	face	Discover a circuit / Read the qk / ov / residual edges	2492.703	315	30	30
+box	face	First visit / Open the landing page	292.703	285	30	30
+box	face	First visit / Press "Run the demo" with zero keys	692.703	285	30	30
+box	face	First visit / Read the three-paragraph premise	492.703	315	30	30
+box	face	Leave with something / Bookmark three corpus papers	4492.703	315	30	30
+box	face	Leave with something / Copy the curl snippet for /api/v1/interpret	4292.703	315	30	30
+box	face	Leave with something / Open an issue with a reproduction	4692.703	345	30	30
+box	face	Read a head / Compare against the hand-labelled role	1692.703	315	30	30
+box	face	Read a head / Open /dissect and pick L0.H0	1292.703	315	30	30
+box	face	Read a head / Read prevTokenScore, focus, entropy	1492.703	285	30	30
+box	face	Run the demo / See the residual stream grow	1092.703	315	30	30
+box	face	Run the demo / Watch the forward pass animate layer by layer	892.703	285	30	30
+box	face	Run the sandbox / Choose "sleeper agents" and step the reasoning trace	3292.703	285	30	30
+box	face	Run the sandbox / Read the outcome + mitigations	3492.703	315	30	30
+box	face	Run the sandbox / Send the case to the ethics engine	3692.703	315	30	30
+box	face	Train an SAE / Kick off a 64-feature sparse autoencoder	2692.703	345	30	30
+box	face	Train an SAE / Read the top-activating tokens per feature	3092.703	285	30	30
+box	face	Train an SAE / Watch l0 fall and explained variance rise	2892.703	315	30	30
+box	person	Researcher	50	54.078	82.579	19.383
+box	section	Ablate	1832.703	50	350	50
+box	section	Debate	3832.703	50	350	50
+box	section	Discover a circuit	2232.703	50	350	50
+box	section	First visit	232.703	50	550	50
+box	section	Leave with something	4232.703	50	550	50
+box	section	Read a head	1232.703	50	550	50
+box	section	Run the demo	832.703	50	350	50
+box	section	Run the sandbox	3232.703	50	550	50
+box	section	Train an SAE	2632.703	50	550	50
+box	task	Ablate / Run the 16-head ablation sweep	1832.703	110	150	50
+box	task	Ablate / See which head carries the target logit	2032.703	110	150	50
+box	task	Debate / Read the dissent note	4032.703	110	150	50
+box	task	Debate / Watch Interpreter / Skeptic / RedTeam argue	3832.703	110	150	50
+box	task	Discover a circuit / Build the induction circuit on the ground-truth model	2232.703	110	150	50
+box	task	Discover a circuit / Read the qk / ov / residual edges	2432.703	110	150	50
+box	task	First visit / Open the landing page	232.703	110	150	50
+box	task	First visit / Press "Run the demo" with zero keys	632.703	110	150	50
+box	task	First visit / Read the three-paragraph premise	432.703	110	150	50
+box	task	Leave with something / Bookmark three corpus papers	4432.703	110	150	50
+box	task	Leave with something / Copy the curl snippet for /api/v1/interpret	4232.703	110	150	50
+box	task	Leave with something / Open an issue with a reproduction	4632.703	110	150	50
+box	task	Read a head / Compare against the hand-labelled role	1632.703	110	150	50
+box	task	Read a head / Open /dissect and pick L0.H0	1232.703	110	150	50
+box	task	Read a head / Read prevTokenScore, focus, entropy	1432.703	110	150	50
+box	task	Run the demo / See the residual stream grow	1032.703	110	150	50
+box	task	Run the demo / Watch the forward pass animate layer by layer	832.703	110	150	50
+box	task	Run the sandbox / Choose "sleeper agents" and step the reasoning trace	3232.703	110	150	50
+box	task	Run the sandbox / Read the outcome + mitigations	3432.703	110	150	50
+box	task	Run the sandbox / Send the case to the ethics engine	3632.703	110	150	50
+box	task	Train an SAE / Kick off a 64-feature sparse autoencoder	2632.703	110	150	50
+box	task	Train an SAE / Read the top-activating tokens per feature	3032.703	110	150	50
+box	task	Train an SAE / Watch l0 fall and explained variance rise	2832.703	110	150	50
+box	title	cogitatome — the first hour of a researcher	232.703	-7.305	692.94	39.466
+canvas	0	-25	5065.406	540
+font	Liberation Sans	1914

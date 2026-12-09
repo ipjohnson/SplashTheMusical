@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b1d9e07657b4ff10
+accept	yes
+boundary	jet	enterprise	JET
+drawn	yes
+element	customer	person	internal	Customer		Orders food and writes reviews
+element	reviews	system	internal	Reviews		Stores and moderates reviews	jet
+element	store	system_db	internal	Review store		DynamoDB	jet
+element	trust	system	external	Trustpilot		External review platform
+label	Consumer reviews
+label	Customer
+label	DynamoDB
+label	External review platform
+label	HTTPS
+label	JET
+label	Orders food and writes reviews
+label	REST
+label	Reads/writes
+label	Review store
+label	Reviews
+label	Stores and moderates reviews
+label	Syncs
+label	Trustpilot
+label	Writes reviews
+rel	customer	reviews	one	Writes reviews	HTTPS
+rel	reviews	store	one	Reads/writes
+rel	reviews	trust	one	Syncs	REST
+title	Consumer reviews
+type	c4

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e84c4ead2703e9d9
+box	class	Address	174.031	425	138.016	135
+box	class	ContactDetails	12	425	122.031	81
+box	class	Customer	116.449	166	253.18	219
+box	class	CustomerType	352.047	425	140.586	156
+box	class	Sale	147.766	12	190.547	114
+box	relation	Customer --> Address	243.039	385	0	34
+box	relation	Customer --> ContactDetails	73.016	385	111.729	34
+box	relation	Customer --> CustomerType	301.334	385	121.006	34
+box	relation	Sale --> Customer	243.039	126	0	34
+canvas	4	4	496.633	585
+font	Liberation Sans	470

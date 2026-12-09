@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9ce866f43e64820b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	...	C3	none	arrow	solid
+edge	C3	....	none	arrow	solid
+edge	C3	CLI	none	arrow	solid
+edge	C3	CWL	none	arrow	solid
+edge	C3	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	none	arrow	solid
+edge	C3	Kubeflow&nbsp;Component	none	arrow	solid
+edge	C3	Kubernetes&nbsp;Job	none	arrow	solid
+edge	C3	LSF	none	arrow	solid
+edge	C3	RedHat&nbsp;OpenShift&nbsp;Pipelines	none	arrow	solid
+edge	C3	Slurm	none	arrow	solid
+edge	Notebooks	C3	none	arrow	solid
+edge	Python	C3	none	arrow	solid
+edge	R	C3	none	arrow	solid
+node	...	...	rounded
+node	....	....	rounded
+node	C3	C3	rounded
+node	CLI	CLI	rounded
+node	CWL	CWL	rounded
+node	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	IBM CPD (Watson Studio)	rounded
+node	Kubeflow&nbsp;Component	Kubeflow Component	rounded
+node	Kubernetes&nbsp;Job	Kubernetes Job	rounded
+node	LSF	LSF	rounded
+node	Notebooks	Notebooks	rounded
+node	Python	Python	rounded
+node	R	R	rounded
+node	RedHat&nbsp;OpenShift&nbsp;Pipelines	RedHat OpenShift Pipelines	rounded
+node	Slurm	Slurm	rounded
+preamble-title	The CLAIMED framework
+type	stateDiagram

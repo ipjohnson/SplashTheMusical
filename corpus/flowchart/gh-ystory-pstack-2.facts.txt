@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 11f365ed65a15db0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	b0	b1	none	arrow	thick	When true
+edge	b0	b2	none	arrow	thick	When false
+group	lg	Legend	lg0,lg1,lg2
+node	b0	n + 1 = 0 ──────── Depends on unproven gap	rounded
+node	b1	Failing step: rfl	hex
+node	b2	Failing step: omega	hex
+node	lg0	Theorem	rect
+node	lg1	Failing step	rect
+node	lg2	Depends on unproven gap	rect
+preamble-title	main - proof
+type	flowchart-v2

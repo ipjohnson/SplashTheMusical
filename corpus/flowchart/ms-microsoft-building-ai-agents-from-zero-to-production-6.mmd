@@ -1,0 +1,9 @@
+flowchart TD
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit 後端<br/>FastAPI + SQLite 儲存<br/>localhost:8001"]
+    B -->|Foundry 回應 API| A
+
+    subgraph F["Microsoft Foundry（託管代理）"]
+        A["DevOnboardingAgent<br/>model: gpt-5.1"]
+        A --> T1["檔案搜尋工具<br/>員工目錄向量儲存"]
+        A --> T2["Microsoft Learn MCP 工具<br/>learn.microsoft.com/api/mcp"]
+    end

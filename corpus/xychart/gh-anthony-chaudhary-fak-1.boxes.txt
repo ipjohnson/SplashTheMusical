@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8f80c153f9705e72
+box	axis	x	68.445	440.68	631.555	54.32
+box	axis	y	5	40.854	62.445	398.826
+box	axis-title	x	312.184	477.68	144.094	17.32
+box	axis-title	y	5	119.071	17.32	243.688
+box	category	1	76.227	451.68	7.797	16
+box	category	2	228.275	451.68	7.797	16
+box	category	25	528.482	451.68	15.578	16
+box	category	250	676.641	451.68	23.359	16
+box	category	5	380.324	451.68	7.797	16
+box	plot	plot	80.125	81.61	608.195	336.683
+box	series	0	80.125	257.649	608.195	160.644
+box	series	1	80.125	137.166	608.195	159.974
+box	series	2	80.125	81.61	608.195	160.644
+box	title	Fig 18 - What if it saves 250 turns, not 2? (the regime sets the stakes)	75.746	8.356	616.953	22.15
+canvas	0	0	700	500
+font	Liberation Sans	322

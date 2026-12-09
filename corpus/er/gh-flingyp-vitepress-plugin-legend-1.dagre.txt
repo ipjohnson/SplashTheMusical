@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ba94bb6b1492be69
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-用户-0		100	81
+node	entity-订单-1		100	81
+node	entity-订单项-2		100	81
+node	entity-收货地址-3		97.125	81
+node	entity-商品-4		100	81
+node	entity-商品分类-5		97.125	81
+edge	entity-用户-0	entity-订单-1	id_entity-用户-0_entity-订单-1_0	1	1	28.5625	21	10	c
+edge	entity-订单-1	entity-订单项-2	id_entity-订单-1_entity-订单项-2_1	1	1	28.5625	21	10	c
+edge	entity-用户-0	entity-收货地址-3	id_entity-用户-0_entity-收货地址-3_2	1	1	28.5625	21	10	c
+edge	entity-商品-4	entity-订单项-2	id_entity-商品-4_entity-订单项-2_3	1	1	42.84375	21	10	c
+edge	entity-商品-4	entity-商品分类-5	id_entity-商品-4_entity-商品分类-5_4	1	1	28.5625	21	10	c
+size	619.5390625	461
+place	entity-用户-0	177.28125	48.5	100	81
+place	entity-订单-1	58	230.5	100	81
+place	entity-订单项-2	85.8515625	412.5	100	81
+place	entity-收货地址-3	296.5625	230.5	97.125	81
+place	entity-商品-4	535.125	230.5	100	81
+place	entity-商品分类-5	562.9765625	412.5	97.125	81
+route	entity-用户-0	entity-订单-1	id_entity-用户-0_entity-订单-1_0	58	139.5	127.28125,86.64514016243123 58,139.5 58,190
+route	entity-订单-1	entity-订单项-2	id_entity-订单-1_entity-订单项-2_1	58	321.5	58,271 58,321.5 73.45608688186813,372
+route	entity-用户-0	entity-收货地址-3	id_entity-用户-0_entity-收货地址-3_2	296.5625	139.5	227.28125,86.64514016243123 296.5625,139.5 296.5625,190
+route	entity-商品-4	entity-订单项-2	id_entity-商品-4_entity-订单项-2_3	324.4140625	321.5	485.125,252.09356345704646 324.4140625,321.5 135.8515625,393.4274299187844
+route	entity-商品-4	entity-商品分类-5	id_entity-商品-4_entity-商品分类-5_4	562.9765625	321.5	547.5204756181319,271 562.9765625,321.5 562.9765625,372

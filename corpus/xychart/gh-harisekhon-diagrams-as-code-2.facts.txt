@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 91c04514b78ef464
+accept	yes
+drawn	yes
+label	2023
+label	2024
+label	Git Commits per Year
+label	Number of Commits
+series	bar	988,260
+title	Git Commits per Year
+type	xychart
+x-axis		2023,2024
+y-axis	Number of Commits

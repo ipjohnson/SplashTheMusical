@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c917e5dd74732c5e
+accept	yes
+drawn	yes
+label	Alpha
+label	Bravo
+label	Charlie
+label	Delta
+label	Echo
+label	Foxtrot
+label	Golf
+label	Hotel
+label	India
+label	Juliet
+label	Kilo
+label	Lima
+label	Mike
+label	Shares
+showdata	yes
+slice	Alpha	27
+slice	Bravo	18
+slice	Charlie	12
+slice	Delta	10
+slice	Echo	8
+slice	Foxtrot	6
+slice	Golf	5
+slice	Hotel	4
+slice	India	3
+slice	Juliet	3
+slice	Kilo	2
+slice	Lima	1
+slice	Mike	1
+title	Shares
+type	pie

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 28aa7f62b57576b3
+accept	yes
+axis	x-left	Low Reach
+axis	x-right	High Reach
+axis	y-bottom	Low Engagement
+axis	y-top	High Engagement
+drawn	yes
+label	Aggregated Mode
+label	High Engagement
+label	High Reach
+label	Low Engagement
+label	Low Reach
+label	May be improved
+label	Need to promote
+label	Re-evaluate
+label	Reach and engagement of Table Design Patterns
+label	Standard Metrics Mode
+label	Transactional Mode
+label	We should expand
+point	Aggregated Mode	0.6	0.53
+point	Standard Metrics Mode	0.87	0.33
+point	Transactional Mode	0.73	0.9
+quadrant	1	We should expand
+quadrant	2	Need to promote
+quadrant	3	Re-evaluate
+quadrant	4	May be improved
+title	Reach and engagement of Table Design Patterns
+type	quadrantChart

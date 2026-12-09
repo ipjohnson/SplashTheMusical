@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e8d2573865fe580
+box	actor	Backend	866	0	150	73
+box	actor	CF	200	0	150	73
+box	actor	Mesh	452	0	150	73
+box	actor	Redis	666	0	150	73
+box	actor	User	58.107	0	33.786	67.041
+box	actor-bottom	Backend	866	401	150	73
+box	actor-bottom	CF	200	401	150	73
+box	actor-bottom	Mesh	452	401	150	73
+box	actor-bottom	Redis	666	401	150	73
+box	actor-bottom	User	58.107	407	33.786	67.041
+box	message	Backend --> Mesh	538	249	398	0
+box	message	CF --> Mesh	280	161	236	0
+box	message	CF --> User	82	381	188	0
+box	message	Mesh --> Backend	532	205	398	0
+box	message	Mesh --> CF	286	337	236	0
+box	message	Mesh --> Redis	532	293	198	0
+box	message	User --> CF	76	117	188	0
+box	message-text	Backend --> Mesh	662.712	225.991	148.576	17.555
+box	message-text	CF --> Mesh	350.402	137.991	95.196	17.555
+box	message-text	CF --> User	134.185	357.991	83.63	17.082
+box	message-text	Mesh --> Backend	683.402	181.991	95.196	17.555
+box	message-text	Mesh --> CF	312.83	313.991	182.34	17.082
+box	message-text	Mesh --> Redis	558.947	269.991	144.106	17.082
+box	message-text	User --> CF	122.402	93.991	95.196	17.555
+canvas	-50	-10	1116	525
+font	Liberation Sans	338

@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source eaa577f1379fd44d
+box	node	Budget	10	35	980	355
+box	node	Budget / Marketing	692	70	288	310
+box	node	Budget / Marketing / Ads	702	105	268	265
+box	node	Budget / Operations	20	70	662	310
+box	node	Budget / Operations / Equipment	537	105	135	265
+box	node	Budget / Operations / Salaries	30	105	497	265
+canvas	2	27	996	371
+font	Liberation Sans	130

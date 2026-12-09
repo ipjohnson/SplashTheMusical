@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e820cee644938ccb
+box	legend	Infrastructure	441	213	155.234	19
+box	legend	Platform	441	169	118.375	19
+box	legend	Product	441	191	113.672	19
+box	legend	Research	441	257	118.391	19
+box	legend	Tooling	441	235	108.953	19
+box	slice	Infrastructure	40	178.992	185	180.867
+box	slice	Platform	225	40	185	319.859
+box	slice	Product	98.359	225	253.282	185
+box	slice	Research	125.872	40	99.128	185
+box	slice	Tooling	45.812	68.799	179.188	156.201
+box	title	Engineering budget 2026	85.289	2	279.422	28.188
+canvas	0	0	645.234	450
+font	Liberation Sans	210

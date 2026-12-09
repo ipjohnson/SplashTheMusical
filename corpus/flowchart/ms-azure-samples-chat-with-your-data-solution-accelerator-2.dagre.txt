@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09dfe9de003e9d35
+layout	1
+graph	TB	50	20	50	8	8
+node	Backend		152	87
+node	Provider		152	108
+node	Decision		213	213
+node	Cosmos		152	87
+node	PG		152	108
+edge	Backend	Provider	L_Backend_Provider_0	1	1	0	0	10	c
+edge	Provider	Decision	L_Provider_Decision_0	1	1	0	0	10	c
+edge	Decision	Cosmos	L_Decision_Cosmos_0	1	1	119.0625	21	10	c
+edge	Decision	PG	L_Decision_PG_0	1	1	64.59375	21	10	c
+size	370	703
+place	Backend	185	51.5	152	87
+place	Provider	185	199	152	108
+place	Decision	185	409.5	213	213
+place	Cosmos	84	641	152	87
+place	PG	286	641	152	108
+route	Backend	Provider	L_Backend_Provider_0			185,95 185,120 185,145
+route	Provider	Decision	L_Provider_Decision_0			185,253 185,278 185,303
+route	Decision	Cosmos	L_Decision_Cosmos_0	84	551.5	109.25,516 84,551.5 84,597.5
+route	Decision	PG	L_Decision_PG_0	286	551.5	260.75,516 286,551.5 286,587

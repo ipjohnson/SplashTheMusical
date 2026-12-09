@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dde7832223607b79
+accept	yes
+actor	Desktop app	Desktop app	participant
+actor	Node	Node	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Desktop app	Node	solid	filled	connectionCancel()
+message	Desktop app	Node	solid	filled	connectionCreate()
+message	Desktop app	Node	solid	filled	connectionStatus()
+message	Desktop app	Node	solid	filled	findProposals()
+message	Desktop app	Node	solid	filled	healthcheck()
+message	Desktop app	Node	solid	filled	identityCurrent()
+message	Node	Desktop app	dashed	filled	ok
+message	Node	Desktop app	dashed	filled	ok
+message	Node	Desktop app	dashed	filled	ok
+message	Node	Desktop app	dashed	filled	ok
+message	Node	Desktop app	dashed	filled	ok { id: 0x.... }
+message	Node	Desktop app	dashed	filled	ok { proposals: [...] }
+message	Node	Node	solid	filled	Identity registration if necessary
+note	right	Desktop app	Application starts
+note	right	Desktop app	User selects proposal
+note	right	Desktop app	VPN session is active
+type	sequence

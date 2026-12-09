@@ -1,0 +1,12 @@
+flowchart LR
+    C[Client request] --> S[APIM selects lowest healthy priority]
+    S --> P[Cycle 1: PTU backend]
+    P -->|200 OK| R1[Return PTU response]
+    P -->|429 + Retry-After| T[Mark PTU throttled\nRetry-After + 2s]
+    P -->|timeout| T2[Mark PTU throttled\n10s window]
+    T --> N[Retry loop: cycle 2]
+    T2 --> N
+    N --> G[Cycle 2: PAYGO backend]
+    G -->|200 OK| R2[Return PAYGO response]
+    T -. during cool-down .-> K[Next requests skip PTU]
+    K -. after expiry .-> S

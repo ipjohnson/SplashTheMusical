@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 039c4b4ffcdc6c4e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	F	T	none	arrow	solid	inet4 or inet6
+edge	F	U	none	arrow	solid	unix
+edge	G	F	none	arrow	solid	DIRECT
+edge	G	H	none	arrow	solid	HANDOFF
+node	F	Home's family	diam
+node	G	Grant endpoint mode	diam
+node	H	home's handoff address + routing key	rect
+node	T	tcp://home-ip:port, proc binds it, other backends get fiberd's relay	rect
+node	U	unix://state/run/grant/epoch-seq.sock	rect
+type	flowchart-v2

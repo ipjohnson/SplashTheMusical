@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d93ebf95ebebaa6a
+box	edge	Commit --> Reveal	222.883	484	89.784	95.5
+box	edge	Commit --> Reveal #2	351.333	484	89.784	95.5
+box	edge	Proposal --> Commit	112	325	191	116.5
+box	edge	Proposal --> Commit #2	332	325	0	116.5
+box	edge	Proposal --> Commit #3	361	325	191	116.5
+box	edge	Register --> Proposal	332	187	0	95.5
+box	edge	Reveal --> Completed	223.75	622	88.917	116.5
+box	edge	Reveal --> Completed #2	351.333	622	88.917	116.5
+box	edge	Setup --> Register	332	49	0	95.5
+box	edge-label	Commit --> Reveal	122.883	524	199.234	21
+box	edge-label	Commit --> Reveal #2	342.117	524	197.234	21
+box	edge-label	Proposal --> Commit	12	365	200	42
+box	edge-label	Proposal --> Commit #2	232	365	200	42
+box	edge-label	Proposal --> Commit #3	452	365	200	42
+box	edge-label	Register --> Proposal	256	227	151.75	21
+box	edge-label	Reveal --> Completed	123.75	662	200	42
+box	edge-label	Reveal --> Completed #2	343.75	672.5	192.594	21
+box	edge-label	Setup --> Register	253	89	157.188	21
+box	node	Commit	264	447	136	37
+box	node	Completed	264	744	136	37
+box	node	Proposal	264	288	136	37
+box	node	Register	264	150	136	37
+box	node	Reveal	264	585	136	37
+box	node	Setup	264	12	136	37
+canvas	4	4	656	785
+font	Liberation Sans	592

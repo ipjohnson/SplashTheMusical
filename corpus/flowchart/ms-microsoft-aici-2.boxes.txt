@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6d340fb040cda3ca
+box	edge	LLM --> GPU	110	228	142.5	93
+box	edge	LLM --> aicirt	296.5	228	5.5	93
+box	edge	User1 --> LLM	88	61	153.5	93
+box	edge	User2 --> LLM	274.5	61	5.5	93
+box	edge	UserN --> LLM	307.5	61	164.5	93
+box	edge	aicirt --> Worker1	99	374	170	93
+box	edge	aicirt --> Worker2	291	374	11	93
+box	edge	aicirt --> WorkerM	335	374	148	93
+box	edge-label	LLM --> GPU	65	264	89.469	21
+box	edge-label	LLM --> aicirt	263	264	77.797	21
+box	edge-label	User1 --> LLM	69.5	97	36.563	21
+box	edge-label	User2 --> LLM	261.5	97	36.563	21
+box	edge-label	UserN --> LLM	453.5	97	36.563	21
+box	edge-label	aicirt --> Worker1	54	410	89.094	21
+box	edge-label	aicirt --> Worker2	246	410	89.094	21
+box	edge-label	aicirt --> WorkerM	438	410	89.094	21
+box	node	GPU	34	325	152	45
+box	node	LLM	198.5	158	152	66
+box	node	User1	12	12	152	45
+box	node	User2	204	12	152	45
+box	node	UserN	396	12	152	45
+box	node	Worker1	23	471	152	66
+box	node	Worker2	215	471	152	66
+box	node	WorkerM	407	471	152	66
+box	node	aicirt	226	325	152	45
+canvas	4	4	563	541
+font	Liberation Sans	346

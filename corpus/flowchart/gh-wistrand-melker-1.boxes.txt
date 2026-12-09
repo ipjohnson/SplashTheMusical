@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9ca5c6483beec612
+box	edge	Input --> Validate	164	34.5	36	0
+box	edge	Validate --> Submit	356	34.5	36	0
+box	node	Input	12	12	152	45
+box	node	Submit	396	12	152	45
+box	node	Validate	204	12	152	45
+canvas	4	4	552	61
+font	Liberation Sans	38

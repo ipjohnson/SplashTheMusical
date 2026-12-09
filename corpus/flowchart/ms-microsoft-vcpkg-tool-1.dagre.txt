@@ -1,0 +1,106 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a13dc26fca696877
+layout	1
+graph	TB	50	20	50	8	8
+node	vs_update_pr		0	0
+node	vcpkg_update_pr		0	0
+node	vcpkg_repo		144	106.14868927001953
+node	vcpkg_tool_repo		144	106.14868927001953
+node	vcpkg_tool_releases		144	106.14868927001953
+node	vcpkg_signed_binaries		213	213
+node	vs_nuget_feed		144	106.14868927001953
+node	vs_corext_feed		144	127.148681640625
+node	update_vcpkg_tool_metadata_ps1	vcpkg_update_pr	152	66
+node	vcpkg_tool_metadata_txt	vcpkg_update_pr	152	66
+node	vcpkg_repo_target	vcpkg_update_pr	144	106.14868927001953
+node	create_vcpkg_pr		192	192
+node	run_full_tree_rebuild		192	192
+node	release_version		144	106.14868927001953
+node	vs_repo	vs_update_pr	144	85.14869689941406
+node	default_config	vs_update_pr	152	45
+node	run_insertion	vs_update_pr	198.828125	198.828125
+node	create_vs_pr		171	171
+node	smoke_test_vs		171	171
+node	merge		234	234
+node	smoke_test_cmd		192	192
+node	smoke_test_ps1		192	192
+node	smoke_test_bash		192	192
+node	symweb		144	85.14869689941406
+edge	vcpkg_tool_repo	vcpkg_signed_binaries	L_vcpkg_tool_repo_vcpkg_signed_binaries_0	1	1	0	0	10	c
+edge	vcpkg_repo	vcpkg_signed_binaries	L_vcpkg_repo_vcpkg_signed_binaries_0	1	1	195.296875	21	10	c
+edge	vcpkg_signed_binaries	vcpkg_tool_releases	L_vcpkg_signed_binaries_vcpkg_tool_releases_0	1	1	0	0	10	c
+edge	vcpkg_signed_binaries	release_version	L_vcpkg_signed_binaries_release_version_0	1	1	0	0	10	c
+edge	vcpkg_signed_binaries	symweb	L_vcpkg_signed_binaries_symweb_0	1	1	0	0	10	c
+edge	release_version	update_vcpkg_tool_metadata_ps1	L_release_version_update_vcpkg_tool_metadata_ps1_0	1	1	0	0	10	c
+edge	update_vcpkg_tool_metadata_ps1	vcpkg_tool_metadata_txt	L_update_vcpkg_tool_metadata_ps1_vcpkg_tool_metadata_txt_0	1	1	0	0	10	c
+edge	vcpkg_tool_metadata_txt	vcpkg_repo_target	L_vcpkg_tool_metadata_txt_vcpkg_repo_target_0	1	1	0	0	10	c
+edge	create_vcpkg_pr	run_full_tree_rebuild	L_create_vcpkg_pr_run_full_tree_rebuild_0	1	1	0	0	10	c
+edge	vcpkg_signed_binaries	vs_nuget_feed	L_vcpkg_signed_binaries_vs_nuget_feed_0	1	1	0	0	10	c
+edge	vs_nuget_feed	vs_corext_feed	L_vs_nuget_feed_vs_corext_feed_0	1	1	58.359375	21	10	c
+edge	vs_corext_feed	default_config	L_vs_corext_feed_default_config_0	1	1	0	0	10	c
+edge	release_version	default_config	L_release_version_default_config_0	1	1	0	0	10	c
+edge	default_config	run_insertion	L_default_config_run_insertion_0	1	1	0	0	10	c
+edge	run_insertion	vs_repo	L_run_insertion_vs_repo_0	1	1	0	0	10	c
+edge	create_vs_pr	smoke_test_vs	L_create_vs_pr_smoke_test_vs_0	1	1	0	0	10	c
+edge	vcpkg_tool_releases	smoke_test_cmd	L_vcpkg_tool_releases_smoke_test_cmd_0	1	1	0	0	10	c
+edge	vcpkg_tool_releases	smoke_test_ps1	L_vcpkg_tool_releases_smoke_test_ps1_0	1	1	0	0	10	c
+edge	vcpkg_tool_releases	smoke_test_bash	L_vcpkg_tool_releases_smoke_test_bash_0	1	1	0	0	10	c
+edge	smoke_test_cmd	merge	L_smoke_test_cmd_merge_0	1	1	0	0	10	c
+edge	smoke_test_ps1	merge	L_smoke_test_ps1_merge_0	1	1	0	0	10	c
+edge	smoke_test_bash	merge	L_smoke_test_bash_merge_0	1	1	0	0	10	c
+edge	smoke_test_vs	merge	L_smoke_test_vs_merge_0	1	1	0	0	10	c
+edge	run_full_tree_rebuild	merge	L_run_full_tree_rebuild_merge_0	1	1	0	0	10	c
+edge	update_vcpkg_tool_metadata_ps1	create_vcpkg_pr	L_vcpkg_update_pr_create_vcpkg_pr_0	3	1	0	0	10	c
+edge	vs_repo	create_vs_pr	L_vs_update_pr_create_vs_pr_0	1	1	0	0	10	c
+size	1339.70703125	2099.4228744506836
+place	vs_update_pr	839.396484375	1062.9344673156738	308.62109375	520.9768142700195
+place	vcpkg_update_pr	1157.45703125	1062.9344673156738	287.5	520.9768142700195
+place	vcpkg_repo	723.25	61.074344635009766	144	106.14868927001953
+place	vcpkg_tool_repo	529.25	61.074344635009766	144	106.14868927001953
+place	vcpkg_tool_releases	346	1469.4228744506836	144	106.14868927001953
+place	vcpkg_signed_binaries	626.25	291.64868927001953	213	213
+place	vs_nuget_feed	809.5	501.2230339050293	144	106.14868927001953
+place	vs_corext_feed	809.5	688.8717193603516	144	127.148681640625
+place	update_vcpkg_tool_metadata_ps1	1180.20703125	860.4460601806641	152	66
+place	vcpkg_tool_metadata_txt	1124.70703125	1042.860122680664	152	66
+place	vcpkg_repo_target	1124.70703125	1245.3485298156738	144	106.14868927001953
+place	create_vcpkg_pr	1235.70703125	1469.4228744506836	192	192
+place	run_full_tree_rebuild	1235.70703125	1711.4228744506836	192	192
+place	release_version	1104.70703125	688.8717193603516	144	106.14868927001953
+place	vs_repo	819.5	1245.3485298156738	144	85.14869689941406
+place	default_config	819.5	860.4460601806641	152	45
+place	run_insertion	819.5	1042.860122680664	198.828125	198.828125
+place	create_vs_pr	819.5	1469.4228744506836	171	171
+place	smoke_test_vs	819.5	1711.4228744506836	171	171
+place	merge	543.25	1974.4228744506836	234	234
+place	smoke_test_cmd	104	1711.4228744506836	192	192
+place	smoke_test_ps1	346	1711.4228744506836	192	192
+place	smoke_test_bash	588	1711.4228744506836	192	192
+place	symweb	529.25	501.2230339050293	144	85.14869689941406
+route	vcpkg_tool_repo	vcpkg_signed_binaries	L_vcpkg_tool_repo_vcpkg_signed_binaries_0			529.25,114.14868927001953 529.25,149.64868927001953 553.5,185.14868927001953
+route	vcpkg_repo	vcpkg_signed_binaries	L_vcpkg_repo_vcpkg_signed_binaries_0	723.25	149.64868927001953	723.25,114.14868927001953 723.25,149.64868927001953 699,185.14868927001953
+route	vcpkg_signed_binaries	vcpkg_tool_releases	L_vcpkg_signed_binaries_vcpkg_tool_releases_0			519.75,341.6210353895557 346,423.14868927001953 346,501.2230339050293 346,589.7973785400391 346,688.8717193603516 346,777.4460601806641 346,802.4460601806641 346,860.4460601806641 346,918.4460601806641 346,1042.860122680664 346,1167.274185180664 346,1245.3485298156738 346,1323.4228744506836 346,1348.4228744506836 346,1416.3485298156738
+route	vcpkg_signed_binaries	release_version	L_vcpkg_signed_binaries_release_version_0			732.75,320.9193428194337 1104.70703125,423.14868927001953 1104.70703125,501.2230339050293 1104.70703125,589.7973785400391 1104.70703125,635.7973747253418
+route	vcpkg_signed_binaries	symweb	L_vcpkg_signed_binaries_symweb_0			547.6910646387832,398.14868927001953 529.25,423.14868927001953 529.25,458.64868545532227
+route	release_version	update_vcpkg_tool_metadata_ps1	L_release_version_update_vcpkg_tool_metadata_ps1_0			1149.947142357034,741.9460639953613 1180.20703125,777.4460601806641 1180.20703125,802.4460601806641 1180.20703125,827.4460601806641
+route	update_vcpkg_tool_metadata_ps1	vcpkg_tool_metadata_txt	L_update_vcpkg_tool_metadata_ps1_vcpkg_tool_metadata_txt_0			1148.6294450431035,893.4460601806641 1124.70703125,918.4460601806641 1124.70703125,1009.8601226806641
+route	vcpkg_tool_metadata_txt	vcpkg_repo_target	L_vcpkg_tool_metadata_txt_vcpkg_repo_target_0			1124.70703125,1075.860122680664 1124.70703125,1167.274185180664 1124.70703125,1192.274185180664
+route	create_vcpkg_pr	run_full_tree_rebuild	L_create_vcpkg_pr_run_full_tree_rebuild_0			1235.70703125,1565.4228744506836 1235.70703125,1590.4228744506836 1235.70703125,1615.4228744506836
+route	vcpkg_signed_binaries	vs_nuget_feed	L_vcpkg_signed_binaries_vs_nuget_feed_0			732.75,368.0729730353674 809.5,423.14868927001953 809.5,448.14868927001953
+route	vs_nuget_feed	vs_corext_feed	L_vs_nuget_feed_vs_corext_feed_0	809.5	589.7973785400391	809.5,554.2973785400391 809.5,589.7973785400391 809.5,625.2973785400391
+route	vs_corext_feed	default_config	L_vs_corext_feed_default_config_0			809.5,752.4460601806641 809.5,777.4460601806641 809.5,802.4460601806641 815.6206896551724,837.9460601806641
+route	release_version	default_config	L_release_version_default_config_0			1032.70703125,722.7564924036674 916.5,777.4460601806641 916.5,802.4460601806641 857.1293103448276,837.9460601806641
+route	default_config	run_insertion	L_default_config_run_insertion_0			819.5,882.9460601806641 819.5,918.4460601806641 819.5,943.4460601806641
+route	run_insertion	vs_repo	L_run_insertion_vs_repo_0			819.5,1142.274185180664 819.5,1167.274185180664 819.5,1202.7741813659668
+route	create_vs_pr	smoke_test_vs	L_create_vs_pr_smoke_test_vs_0			819.5,1554.9228744506836 819.5,1590.4228744506836 819.5,1625.9228744506836
+route	vcpkg_tool_releases	smoke_test_cmd	L_vcpkg_tool_releases_smoke_test_cmd_0			274,1505.4228744506836 104,1590.4228744506836 104,1615.4228744506836
+route	vcpkg_tool_releases	smoke_test_ps1	L_vcpkg_tool_releases_smoke_test_ps1_0			346,1522.4972190856934 346,1590.4228744506836 346,1615.4228744506836
+route	vcpkg_tool_releases	smoke_test_bash	L_vcpkg_tool_releases_smoke_test_bash_0			418,1505.4228744506836 588,1590.4228744506836 588,1615.4228744506836
+route	smoke_test_cmd	merge	L_smoke_test_cmd_merge_0			104,1807.4228744506836 104,1832.4228744506836 426.25,1936.5993115593917
+route	smoke_test_ps1	merge	L_smoke_test_ps1_merge_0			346,1807.4228744506836 346,1832.4228744506836 426.25,1890.1947375685543
+route	smoke_test_bash	merge	L_smoke_test_bash_merge_0			588,1807.4228744506836 588,1832.4228744506836 580.1214788732394,1857.4228744506836
+route	smoke_test_vs	merge	L_smoke_test_vs_merge_0			819.5,1796.9228744506836 819.5,1832.4228744506836 660.25,1914.2816979800953
+route	run_full_tree_rebuild	merge	L_run_full_tree_rebuild_merge_0			1235.70703125,1807.4228744506836 1235.70703125,1832.4228744506836 660.25,1950.4300499861693
+route	update_vcpkg_tool_metadata_ps1	create_vcpkg_pr	L_vcpkg_update_pr_create_vcpkg_pr_0			1211.7846174568965,893.4460601806641 1235.70703125,918.4460601806641 1235.70703125,1042.860122680664 1235.70703125,1167.274185180664 1235.70703125,1245.3485298156738 1235.70703125,1323.4228744506836 1235.70703125,1348.4228744506836 1235.70703125,1373.4228744506836
+route	vs_repo	create_vs_pr	L_vs_update_pr_create_vs_pr_0			819.5,1287.9228782653809 819.5,1323.4228744506836 819.5,1348.4228744506836 819.5,1383.9228744506836

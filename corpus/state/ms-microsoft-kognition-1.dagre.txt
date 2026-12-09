@@ -1,0 +1,54 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8b3495420f229c84
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Registered		136	37
+node	Validating		136	37
+node	Ready		136	37
+node	Degraded		136	37
+node	Terminated		136	37
+node	root_end		14.013293266296387	14
+node	Registered----parent		0	0
+node	Registered----note-8	Registered----parent	150	114
+node	Validating----parent		0	0
+node	Validating----note-9	Validating----parent	150	177
+node	Terminated----parent		0	0
+node	Terminated----note-10	Terminated----parent	150	135
+edge	root_start	Registered	edge0	1	1	0	0	10	c
+edge	Registered	Validating	edge1	1	1	115.9375	21	10	c
+edge	Validating	Ready	edge2	1	1	114.40625	21	10	c
+edge	Ready	Degraded	edge3	1	1	106.640625	21	10	c
+edge	Degraded	Ready	edge4	1	1	200	42	10	c
+edge	Degraded	Terminated	edge5	1	1	200	42	10	c
+edge	Ready	Terminated	edge6	1	1	75.515625	21	10	c
+edge	Terminated	root_end	edge7	1	1	0	0	10	c
+edge	Registered	Registered----note-8	Registered-Registered----note-8	1	1	0	0	10	c
+edge	Validating	Validating----note-9	Validating-Validating----note-9	1	1	0	0	10	c
+edge	Terminated	Terminated----note-10	Terminated-Terminated----note-10	1	1	0	0	10	c
+size	776.19921875	1143
+place	root_start	334.66015625	15	14	14
+place	Registered	334.66015625	90.5	136	37
+place	Validating	441.16015625	262	136	37
+place	Ready	618.0390625	528.5	136	37
+place	Degraded	517.44140625	752.5	136	37
+place	Terminated	618.0390625	881.5	136	37
+place	root_end	506.1925721168518	1042.5	14.013293266296387	14
+place	Registered----parent	118	262	220	164
+place	Registered----note-8	118	262	150	114
+place	Validating----parent	289.5	528.5	220	227
+place	Validating----note-9	289.5	528.5	150	177
+place	Terminated----parent	658.19921875	1042.5	220	185
+place	Terminated----note-10	658.19921875	1042.5	150	135
+route	root_start	Registered	edge0			334.66015625,22 334.66015625,47 334.66015625,72
+route	Registered	Validating	edge1	441.16015625	144.5	371.1462673611111,109 441.16015625,144.5 441.16015625,180 441.16015625,243.5
+route	Validating	Ready	edge2	618.0390625	379.5	481.0657631478658,280.5 618.0390625,344 618.0390625,379.5 618.0390625,415 618.0390625,510
+route	Ready	Degraded	edge3	419.5	688	585.6780699339207,547 419.5,642 419.5,688 489.3496850775194,734
+route	Degraded	Ready	edge4	592.8203125	688	539.0617126937984,734 592.8203125,688 592.8203125,642 613.928517345815,547
+route	Degraded	Terminated	edge5	517.44140625	817	517.44140625,771 517.44140625,817 589.1854711724807,863
+route	Ready	Terminated	edge6	723.19921875	752.5	635.1797047081498,547 723.19921875,642 723.19921875,688 723.19921875,752.5 723.19921875,817 648.2012778585271,863
+route	Terminated	root_end	edge7			570.4721642910749,900 506.1925721168518,925 506.1925721168518,950 506.1925721168518,1035.5
+route	Registered	Registered----note-8	Registered-Registered----note-8			266.66015625,107.44820156855675 118,144.5 118,180 118,205
+route	Validating	Validating----note-9	Validating-Validating----note-9			406.9441453887195,280.5 289.5,344 289.5,379.5 289.5,415 289.5,440
+route	Terminated	Terminated----note-10	Terminated-Terminated----note-10			635.1186691810345,900 658.19921875,925 658.19921875,950 658.19921875,975

@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b3fdb2aec953f3d3
+box	element	messagingService	150	451.136	216	99.189
+box	element	sprachnachricht	466	166	216	99.189
+box	element	storageService	466	451.136	216	99.189
+box	element	user	150	166	216	185.136
+box	rel-label	sprachnachricht --> messagingService	415.854	352.856	141.292	13.101
+box	rel-label	sprachnachricht --> storageService	573.852	352.856	173.295	13.101
+box	rel-label	user --> sprachnachricht	387.505	235.674	136.65	13.101
+box	title	Sprachnachricht System Context Diagram	166	5.143	297.774	18.176
+canvas	0	-70	832	720.325
+font	Liberation Sans	758

@@ -1,0 +1,13 @@
+erDiagram
+    CONTACT["contact (Contact)"] {
+        guid contactid PK
+        string fullname
+        string emailaddress1
+    }
+    CR123_ORDER["cr123_order (Order)"] {
+        guid cr123_orderid PK
+        guid cr123_contactid FK
+        string cr123_ordernumber
+        decimal cr123_totalamount
+    }
+    CONTACT ||--o{ CR123_ORDER : "places"

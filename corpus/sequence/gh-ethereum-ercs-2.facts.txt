@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d099ba37a18b7ddb
+accept	yes
+actor	Client	Client	participant
+actor	Gateway	Gateway	participant
+actor	L1 Contract	L1 Contract	participant
+block	rect
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	Client	solid	filled	EIP-712 signature
+message	Client	Gateway	solid	filled	POST url {sender, data, signature}
+message	Client	L1 Contract	solid	filled	getOperationHandler(calldata)
+message	Gateway	Client	dashed	filled	response
+message	Gateway	Gateway	solid	filled	Process mutation
+message	Gateway	Gateway	solid	filled	Verify EIP-712 signature
+message	L1 Contract	Client	dashed	filled	revert OperationHandledOffchain(sender, url, data)
+note	over	Client	calldata = encode(func(...args))
+note	over	Client,Gateway	HTTP request
+note	over	Client,L1 Contract	view call
+type	sequence

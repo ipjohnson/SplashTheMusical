@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0f19e470d528b8cf
+accept	yes
+drawn	yes
+label	Browser share
+label	Chrome
+label	Firefox
+label	Other
+label	Safari
+slice	Chrome	63
+slice	Firefox	6
+slice	Other	11
+slice	Safari	20
+title	Browser share
+type	pie

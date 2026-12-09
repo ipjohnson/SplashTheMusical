@@ -1,0 +1,73 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 576a9eea200d5166
+accept	yes
+config	theme	"dark"
+drawn	yes
+edge	browser	R	nginx	L	none	arrow
+edge	controller	B	model	T	none	none
+edge	dataset	T	notebooks	B	none	none
+edge	fastapi	B	router	T	none	none
+edge	fastapi	L	react	R	none	arrow
+edge	model	B	metadata	T	none	none
+edge	model	R	encoders	L	none	none
+edge	model	T	fastapi	B	none	none
+edge	nginx	R	react	L	none	arrow
+edge	notebooks	B	model	T	none	none
+edge	react	L	browser	R	none	arrow
+edge	react	R	fastapi	L	none	arrow
+edge	router	R	controller	L	none	none
+edge	user	R	browser	L	none	arrow
+group	backend	Backend
+group	client	Client Layer
+group	data	Data Pipeline
+group	frontend	Frontend
+group	ml	ML Layer
+icon	backend	database
+icon	browser	server
+icon	client	cloud
+icon	controller	server
+icon	data	disk
+icon	dataset	database
+icon	encoders	database
+icon	fastapi	server
+icon	frontend	server
+icon	metadata	database
+icon	ml	cloud
+icon	model	server
+icon	nginx	server
+icon	notebooks	server
+icon	react	server
+icon	router	server
+icon	user	internet
+label	Backend
+label	Client Layer
+label	Controllers
+label	Data Pipeline
+label	Encoders
+label	FastAPI
+label	Frontend
+label	Jupyter Notebooks
+label	ML Layer
+label	Metadata
+label	Nginx Server
+label	Random Forest
+label	React App
+label	Routers
+label	UK Property Sales
+label	User
+label	Web Browser
+preamble-config	theme	"dark"
+service	browser	Web Browser	client
+service	controller	Controllers	backend
+service	dataset	UK Property Sales	data
+service	encoders	Encoders	ml
+service	fastapi	FastAPI	backend
+service	metadata	Metadata	ml
+service	model	Random Forest	ml
+service	nginx	Nginx Server	frontend
+service	notebooks	Jupyter Notebooks	data
+service	react	React App	frontend
+service	router	Routers	backend
+service	user	User	client
+type	architecture

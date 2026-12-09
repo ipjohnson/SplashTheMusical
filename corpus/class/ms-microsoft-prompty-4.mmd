@@ -1,0 +1,18 @@
+---
+title: ErrorChunk
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class StreamChunk {
+      <<abstract>>
+        +string kind
+    }
+    StreamChunk <|-- ErrorChunk
+    class ErrorChunk {
+        +string kind
+        +string message
+    }

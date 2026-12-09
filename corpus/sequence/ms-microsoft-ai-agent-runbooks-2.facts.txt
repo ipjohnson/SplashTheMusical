@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13b7ba62e140304c
+accept	yes
+actor	Agent	Copilot Studio Agent	participant
+actor	Channel	Approved User Channel	participant
+actor	Model	Selected Reasoning Model	participant
+actor	Requester	Contract Manager	actor
+actor	Sources	Contract and Approved Playbook	participant
+actor	Tools	Read-Only Retrieval Tools	participant
+block	alt	Critical source unavailable
+block	alt	Missing critical inputs
+block	loop	Bounded clause analysis
+config	look	"neo"
+config	theme	"redux-color"
+divider	Required inputs supplied
+divider	Sufficient authorized evidence available
+drawn	yes
+message	Agent	Agent	solid	filled	Assemble versioned draft package using governed file processing
+message	Agent	Agent	solid	filled	Validate citations, coverage, and counsel-only wording rules
+message	Agent	Agent	solid	filled	Validate required inputs and authorized scope
+message	Agent	Channel	dashed	filled	Request clarification and report blocked analysis
+message	Agent	Channel	dashed	filled	Return blocked result with missing evidence or access error
+message	Agent	Channel	dashed	filled	Return draft, complete or partial analysis status, and source manifest
+message	Agent	Model	solid	filled	Provide instructions, review skill, and authorized evidence
+message	Agent	Tools	solid	filled	Retrieve contract, attachments, and applicable standards
+message	Channel	Agent	solid	filled	Forward authenticated review request
+message	Channel	Requester	dashed	filled	Display findings, unresolved questions, or required clarification
+message	Model	Agent	dashed	filled	Return draft findings, rationale, and permitted fallback
+message	Requester	Channel	solid	filled	Submit contract version, scope, and standards version
+message	Sources	Tools	dashed	filled	Authorized content, locations, versions, coverage, or errors
+message	Tools	Agent	dashed	filled	Return content and explicit retrieval outcomes
+message	Tools	Sources	solid	filled	Enforce backend access and requested versions
+type	sequence

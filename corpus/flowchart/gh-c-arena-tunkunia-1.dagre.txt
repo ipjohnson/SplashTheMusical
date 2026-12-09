@@ -1,0 +1,34 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1bc01067299a9787
+layout	1
+graph	LR	50	20	50	8	8
+node	business_modeling		152	66
+node	requirements		152	45
+node	analysis_design		152	66
+node	implementation		152	45
+node	testing		152	45
+node	deployment		152	45
+node	project_management		152	66
+edge	business_modeling	requirements	L_business_modeling_requirements_0	1	1	0	0	10	c
+edge	requirements	analysis_design	L_requirements_analysis_design_0	1	1	0	0	10	c
+edge	analysis_design	implementation	L_analysis_design_implementation_0	1	1	0	0	10	c
+edge	implementation	testing	L_implementation_testing_0	1	1	0	0	10	c
+edge	testing	deployment	L_testing_deployment_0	1	1	0	0	10	c
+edge	analysis_design	business_modeling	L_analysis_design_business_modeling_0	1	1	0	0	10	c
+edge	implementation	requirements	L_implementation_requirements_0	1	1	0	0	10	c
+size	1178	216.25
+place	business_modeling	84	59.25	152	66
+place	requirements	286	30.5	152	45
+place	analysis_design	488	59.25	152	66
+place	implementation	690	93.25	152	45
+place	testing	892	93.25	152	45
+place	deployment	1094	93.25	152	45
+place	project_management	84	175.25	152	66
+route	business_modeling	requirements	L_business_modeling_requirements_0			160,37.616336633663366 185,30.5 210,30.5
+route	requirements	analysis_design	L_requirements_analysis_design_0			362,30.5 387,30.5 412,37.616336633663366
+route	analysis_design	implementation	L_analysis_design_implementation_0			564,59.25 589,59.25 623.1617647058823,70.75
+route	implementation	testing	L_implementation_testing_0			766,93.25 791,93.25 816,93.25
+route	testing	deployment	L_testing_deployment_0			968,93.25 993,93.25 1018,93.25
+route	analysis_design	business_modeling	L_analysis_design_business_modeling_0			412,80.88366336633663 387,88 286,88 185,88 160,80.88366336633663
+route	implementation	requirements	L_implementation_requirements_0			631.3548387096774,115.75 589,132 488,132 387,132 308.38916256157637,53

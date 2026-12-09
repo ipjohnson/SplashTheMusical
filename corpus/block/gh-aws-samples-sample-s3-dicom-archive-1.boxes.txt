@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5807a68301747de7
+box	block	analytics	423.125	-540	407.125	40
+box	block	api	423.125	-140	407.125	40
+box	block	audit	8	-92	407.125	40
+box	block	auth	8	-140	407.125	40
+box	block	cicd	423.125	4	407.125	40
+box	block	config	423.125	-92	407.125	40
+box	block	dash	8	-252	407.125	40
+box	block	datamgmt	423.125	-44	407.125	40
+box	block	datauser	423.125	-300	407.125	40
+box	block	db	423.125	-188	407.125	40
+box	block	dicomsvc	8	-588	407.125	40
+box	block	dsflow	8	-300	407.125	40
+box	block	dwebsvc	423.125	-588	407.125	40
+box	block	export	8	-492	407.125	40
+box	block	foundation	0	-196	838.25	248
+box	block	importc	8	-348	407.125	40
+box	block	importp	423.125	-396	407.125	40
+box	block	interop	8	-396	407.125	40
+box	block	main	0	60	838.25	392
+box	block	net	8	-188	407.125	40
+box	block	ohifs	423.125	-492	407.125	40
+box	block	optional	0	-596	838.25	392
+box	block	procjobs	423.125	-348	407.125	40
+box	block	slims	8	-444	407.125	40
+box	block	sysmgmt	8	-44	407.125	40
+box	block	uihost	8	4	407.125	40
+box	block	vf	8	-540	407.125	40
+box	block	volviews	423.125	-444	407.125	40
+box	edge	foundation --> main	419.125	52	0	28.944
+box	edge	optional --> main	419.125	-204	0	260
+canvas	-5	-601	848.25	1058
+font	Liberation Sans	1284

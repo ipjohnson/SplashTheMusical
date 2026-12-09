@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 560fdfe8ce60a3f6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Chat	Payroll	arrow	arrow	solid
+edge	Chat	Treasurer	arrow	arrow	solid
+edge	Guest	Service	none	arrow	solid
+edge	Human	Chat	none	arrow	solid
+edge	Ledger	Projection	none	arrow	solid
+edge	Payroll	FinanceIQ	arrow	arrow	solid
+edge	Service	Knowledge	none	arrow	solid
+edge	Service	Operations	none	arrow	solid
+edge	Service	Workplace	none	arrow	solid
+edge	Treasurer	FinanceIQ	arrow	arrow	solid
+edge	Treasurer	Ledger	none	arrow	solid
+node	Chat	Microsoft Teams: Payroll Funding	rect
+node	FinanceIQ	Finance IQ sources	rect
+node	Guest	Guest / presenter	rect
+node	Human	Authenticated human approver	rect
+node	Knowledge	Foundry IQ: policies and property documents	rect
+node	Ledger	Synthetic ledger: approval + idempotent transfer	rect
+node	Operations	Fabric IQ: hotel operational data	rect
+node	Payroll	Hotel Payroll	rect
+node	Projection	Fabric analytical projection	rect
+node	Service	Hotel Guest Services	rect
+node	Treasurer	Hotel Treasurer	rect
+node	Workplace	Work IQ: authorized workplace context	rect
+type	flowchart-v2

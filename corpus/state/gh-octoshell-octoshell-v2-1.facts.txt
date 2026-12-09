@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 57bda8109b5a147e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	available	expired	none	arrow	solid	to_expired
+node	available	available	rounded
+node	expired	expired	rounded
+node	forever	forever	rounded
+type	stateDiagram

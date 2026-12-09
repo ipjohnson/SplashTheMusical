@@ -44,6 +44,17 @@ public static class LedgerFolder
 		return cases;
 	}
 
+	/// <summary>
+	/// The third-party cases of <see cref="CorpusCheck.IsThirdParty"/> that the committed ledgers list at any level under
+	/// a bug with an issue other than #13. A test that holds every case to a fact the ledgers do not name leaves them to
+	/// <see cref="LedgerTests"/>, so a third-party case needs no list of that test's own.
+	/// </summary>
+	public static IReadOnlySet<string> ListedThirdParty(string? folder = null) =>
+		new[] { Level.L0, Level.L1, Level.L2, Level.L3 }
+			.SelectMany(level => ListedBugs(level, folder))
+			.Where(CorpusCheck.IsThirdParty)
+			.ToHashSet(StringComparer.Ordinal);
+
 	/// <summary>Whether <see cref="ListedBugs"/> holds a corpus case name, whose separator may be <c>\</c>.</summary>
 	public static bool Lists(this IReadOnlySet<string> listed, string name) => listed.Contains(name.Replace('\\', '/'));
 

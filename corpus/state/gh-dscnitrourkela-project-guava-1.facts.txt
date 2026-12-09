@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0bb9b793ad5cf35c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Approver1	Approver2	none	arrow	solid
+edge	Approver1	InitiateByOrganizer	none	arrow	solid
+edge	Approver2	ApproverN	none	arrow	solid
+edge	Approver2	InitiateByOrganizer	none	arrow	solid
+edge	ApproverN	InitiateByOrganizer	none	arrow	solid
+edge	ApproverN	ReceivedByInitiator	none	arrow	solid
+edge	BatchProcessInit	[*]end@root	none	arrow	solid
+edge	InitiateByOrganizer	Approver1	none	arrow	solid
+edge	ReceivedByInitiator	BatchProcessInit	none	arrow	solid
+edge	[*]start@root	InitiateByOrganizer	none	arrow	solid
+node	Approver1	Approver1	rounded
+node	Approver2	Approver2	rounded
+node	ApproverN	ApproverN	rounded
+node	BatchProcessInit	BatchProcessInit	rounded
+node	InitiateByOrganizer	InitiateByOrganizer	rounded
+node	ReceivedByInitiator	ReceivedByInitiator	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

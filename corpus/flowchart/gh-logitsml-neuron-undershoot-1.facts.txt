@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25eeaa8e518dccfd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CAT	SETS	none	arrow	solid
+edge	S0	R0	none	arrow	solid
+edge	S0	S1	none	arrow	solid
+edge	S0	S2	none	arrow	solid
+edge	S1	R1	none	arrow	solid
+edge	S2	R1	none	arrow	dotted
+edge	SETS	S0	none	arrow	solid
+group	REP	Replications	R0,R1
+group	STAGES	Stages, Gemma 4 12B base	S0,S1,S2
+node	CAT	neuron-lens catalog: image-labelled neurons	rect
+node	R0	Stage 0 again: Qwen3-8B-Base, localizer sets	rect
+node	R1	Stage 1 again: 190 fresh objects	rect
+node	S0	Stage 0 below the no-object level?	rect
+node	S1	Stage 1 what lifts or deepens it?	rect
+node	S2	Stage 2 repeats, delay, attention window	rect
+node	SETS	object sets, 32-64 poles each	rect
+type	flowchart-v2

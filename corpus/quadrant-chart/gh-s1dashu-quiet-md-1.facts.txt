@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7b6b8f5b39e06825
+accept	yes
+config	quadrantChart.chartHeight	300
+config	quadrantChart.chartWidth	300
+drawn	yes
+label	A
+point	A	0.3	0.7
+preamble-config	quadrantChart.chartHeight	300
+preamble-config	quadrantChart.chartWidth	300
+type	quadrantChart

@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 28797d6572aa78a9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+group	legend	Legend	lg0,lg1
+node	[*]start@root		sm-circ
+node	lg0	Breaks NotNine	rounded
+node	lg1	Path to the NotNine bug	rounded
+node	s0	9	rounded
+type	stateDiagram

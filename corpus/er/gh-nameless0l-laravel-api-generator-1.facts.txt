@@ -1,0 +1,52 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2fce857d2e64fc85
+accept	yes
+attribute	COMMENT	string	author_name
+attribute	COMMENT	text	body
+attribute	POST	datetime	deleted_at
+attribute	POST	datetime	published_at
+attribute	POST	string	title
+attribute	POST	text	content
+attribute	TAG	string	name	UK
+attribute	USER	string	email	UK
+attribute	USER	string	name
+attribute	USER	string	password
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	COMMENT	COMMENT
+entity	POST	POST
+entity	TAG	TAG
+entity	USER	USER
+label	COMMENT
+label	POST
+label	TAG
+label	USER
+label	author_name
+label	body
+label	content
+label	datetime
+label	datetime
+label	deleted_at
+label	email
+label	has
+label	name
+label	name
+label	password
+label	published_at
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	tagged
+label	text
+label	text
+label	title
+label	writes
+relation	POST	COMMENT	one	zero-or-more	identifying	has
+relation	POST	TAG	zero-or-more	zero-or-more	identifying	tagged
+relation	USER	POST	one	zero-or-more	identifying	writes
+type	er

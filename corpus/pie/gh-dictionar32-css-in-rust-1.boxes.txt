@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 92f2fba88fb1b0bd
+box	legend	Adopsi CSS-First Configuration	441	191.022	258.217	18.978
+box	legend	Integrasi Bundler Modern (Vite)	441	213.022	257.916	18.978
+box	legend	Migrasi & Tooling Pendukung	441	257.022	241.885	18.978
+box	legend	Otomatisasi & DX (Content Detection)	441	235.022	308.282	18.978
+box	legend	Peningkatan Performa (Oxide Engine)	441	169.022	309.268	18.978
+box	slice	Adopsi CSS-First Configuration	75.332	225	258.408	185
+box	slice	Integrasi Bundler Modern (Vite)	40	116.26	185	217.48
+box	slice	Migrasi & Tooling Pendukung	167.832	40	57.168	185
+box	slice	Otomatisasi & DX (Content Detection)	75.332	49.055	149.668	175.945
+box	slice	Peningkatan Performa (Oxide Engine)	225	40	184.999	334.668
+box	title	Estimasi Pengembangan Ekosistem Tailwind v4	-39.4	2.533	528.8	27.816
+canvas	-39.484	0	838.75	450
+font	Liberation Sans	432

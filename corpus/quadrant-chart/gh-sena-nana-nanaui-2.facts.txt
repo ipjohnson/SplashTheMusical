@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7de38a1e4b0a41c8
+accept	yes
+axis	x-left	Low Reach
+axis	x-right	High Reach
+axis	y-bottom	Low Engagement
+axis	y-top	High Engagement
+drawn	yes
+label	Campaign A
+label	Campaign B
+label	Campaign C
+label	Campaign D
+label	Campaigns
+label	Expand
+label	High Engagement
+label	High Reach
+label	Improve
+label	Low Engagement
+label	Low Reach
+label	Promote
+label	Re-evaluate
+point	Campaign A	0.3	0.6
+point	Campaign B	0.7	0.8
+point	Campaign C	0.4	0.2
+point	Campaign D	0.9	0.4
+quadrant	1	Expand
+quadrant	2	Promote
+quadrant	3	Re-evaluate
+quadrant	4	Improve
+title	Campaigns
+type	quadrantChart

@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 625272b8135b2860
+box	legend	Citatos valdymas	441	246	151.438	19
+box	legend	Interaktyvi sąsaja	441	202	153.344	19
+box	legend	Laikmačio sistema	441	224	161.828	19
+box	legend	Realaus laiko atsiliepimai	441	158	212.875	19
+box	legend	Rezultatų rodymas	441	268	163.734	19
+box	legend	Veiklos stebėjimas	441	180	161.844	19
+box	slice	Citatos valdymas	49.055	75.332	175.945	149.668
+box	slice	Interaktyvi sąsaja	75.332	225	206.836	185
+box	slice	Laikmačio sistema	40	167.832	185	165.908
+box	slice	Realaus laiko atsiliepimai	225	40	185	185
+box	slice	Rezultatų rodymas	116.26	40	108.74	185
+box	slice	Veiklos stebėjimas	225	225	185	175.945
+box	title	Žaidimo Funkcijos	124.273	2	201.453	28.188
+canvas	0	0	702.875	450
+font	Liberation Sans	294

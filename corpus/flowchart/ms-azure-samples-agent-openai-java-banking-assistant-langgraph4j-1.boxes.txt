@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c32454acd1c20263
+box	edge	AccountInfo --> Supervisor	470.5	173.391	429.657	136
+box	edge	BillPayment --> Supervisor	448.833	173.391	261.324	136
+box	edge	RepeatTransaction --> Supervisor	224.37	173.391	170.297	136
+box	edge	Supervisor --> AccountInfo	459.667	169.391	397.157	136
+box	edge	Supervisor --> BillPayment	438	169.391	228.824	136
+box	edge	Supervisor --> RepeatTransaction	181.036	169.391	202.797	136
+box	edge	Supervisor --> TransactionHistory	371.036	169.391	34.464	136
+box	edge	Supervisor --> User	65.333	169.391	296.833	248
+box	edge	Supervisor --> __END__	427.167	169.391	113.43	136
+box	edge	TransactionHistory --> Supervisor	414.37	173.391	1.964	136
+box	edge	User --> Supervisor	108.667	173.391	264.333	248
+box	edge	__START__ --> Supervisor	416.333	78.391	0	36
+box	edge-label	Supervisor --> User	45.88	334.891	38.906	21
+box	node	AccountInfo	803.491	309.391	150	72
+box	node	BillPayment	613.491	309.391	150	72
+box	node	RepeatTransaction	127.703	309.391	150	72
+box	node	Supervisor	341.333	118.391	150	51
+box	node	TransactionHistory	317.703	309.391	150	72
+box	node	User	12	421.391	150	51
+box	node	__END__	507.703	309.391	65.787	65.787
+box	node	__START__	383.138	12	66.391	66.391
+canvas	4	-49	957.491	529.391
+font	Liberation Sans	218

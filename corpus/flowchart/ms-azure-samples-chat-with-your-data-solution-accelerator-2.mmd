@@ -1,0 +1,10 @@
+flowchart TD
+    Backend["Backend<br/>authenticates with managed identity"]
+    Provider["Databases provider<br/>identical chat experience"]
+    Decision{"databaseType, set once at deploy time"}
+    Cosmos["Azure Cosmos DB<br/>conversations and messages"]
+    PG["PostgreSQL Flexible Server<br/>conversations and messages tables"]
+
+    Backend --> Provider --> Decision
+    Decision -->|"cosmosdb (default)"| Cosmos
+    Decision -->|postgresql| PG

@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 04816aed14f75ea1
+box	actor	Upstream	0	0	150	73
+box	actor	agent-assurance	235	0	150	73
+box	actor	agent-assurance-mongo	512.5	0	193	73
+box	actor	des	755.5	0	150	73
+box	actor-bottom	Upstream	0	412	150	73
+box	actor-bottom	agent-assurance	235	412	150	73
+box	actor-bottom	agent-assurance-mongo	512.5	412	193	73
+box	actor-bottom	des	755.5	412	150	73
+box	block	alt if UK AMLS details found	295	215	550.5	133
+box	message	Upstream --> agent-assurance	82	117	217	0
+box	message	agent-assurance --> Upstream	82	392	229	0
+box	message	agent-assurance --> agent-assurance-mongo	321	161	277	0
+box	message	agent-assurance --> des	321	294	498.5	0
+box	message	agent-assurance-mongo --> agent-assurance	321	205	289	0
+box	message	des --> agent-assurance	321	338	510.5	0
+box	message-text	Upstream --> agent-assurance	120.597	94.12	134.807	17.956
+box	message-text	agent-assurance --> Upstream	111.767	369.12	164.465	17.956
+box	message-text	agent-assurance --> agent-assurance-mongo	342.323	138.12	229.354	17.956
+box	message-text	agent-assurance --> des	305.803	271.12	522.393	17.956
+box	message-text	agent-assurance-mongo --> agent-assurance	415.887	182.12	94.226	17.956
+box	message-text	des --> agent-assurance	482.772	315.12	180.457	17.956
+canvas	-50	-10	1005.5	536
+font	Liberation Sans	606

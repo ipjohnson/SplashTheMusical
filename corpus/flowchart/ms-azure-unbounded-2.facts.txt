@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 74bdd71649cdcc76
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+node	A	1. Bootstrap CRDs and Operator	rect
+node	B	2. Create Sites	rect
+node	C	3. Create GatewayPools	rect
+node	D	4. Label Gateway Nodes	rect
+node	E	5. Verify Connectivity	rect
+type	flowchart-v2

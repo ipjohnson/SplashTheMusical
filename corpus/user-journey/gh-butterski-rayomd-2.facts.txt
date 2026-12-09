@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a19534ced37ebc2a
+accept	yes
+drawn	yes
+label	After
+label	Ana
+label	Before
+label	Ben
+label	Book the van
+label	Carry the sofa down three floors without a lift
+label	Cleo
+label	Lunch on the boxes
+label	Moving house
+label	Pack the books
+label	The day
+label	Unpack
+section	After
+section	Before
+section	The day
+task	After	Unpack	3
+task	Before	Book the van	4	Ana
+task	Before	Pack the books	2	Ana,Ben
+task	The day	Carry the sofa down three floors without a lift	1	Ana,Ben,Cleo
+task	The day	Lunch on the boxes	5	Cleo
+title	Moving house
+type	journey

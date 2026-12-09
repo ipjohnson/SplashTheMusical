@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 497a350f6c5b0858
+box	edge	Cached --> [*]end@root	80	498.333	0	109.167
+box	edge	Downloading --> Cached	99.333	379	149	76.833
+box	edge	Pending --> Resolving	164.167	103	0	95.5
+box	edge	Resolving --> Cached	60.667	241	84.167	214.833
+box	edge	Resolving --> Downloading	183.5	241	84.167	95.5
+box	edge	[*]start@root --> Pending	164.167	26	0	34.5
+box	edge-label	Pending --> Resolving	130.667	143	66.922	21
+box	edge-label	Resolving --> Cached	53.167	281	14.797	21
+box	edge-label	Resolving --> Downloading	253.167	281	28.781	21
+box	node	Cached	12	461.333	136	37
+box	node	Downloading	199.667	342	136	37
+box	node	Pending	96.167	66	136	37
+box	node	Resolving	96.167	204	136	37
+box	node	[*]end@root	73	613	14.013	14
+box	node	[*]start@root	157.167	12	14	14
+box	note	Downloading	212	477	150	72
+canvas	4	4	390	631
+font	Liberation Sans	156

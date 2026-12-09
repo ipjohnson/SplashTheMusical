@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0052a78e8f8bb03e
+box	edge	LLAMA --> TOOLS	932.711	601.109	0	131
+box	edge	UI --> API	112	105	0	213.109
+box	edge-label	LLAMA --> TOOLS	889.211	675.109	86.109	21
+box	edge-label	UI --> API	77.5	261.109	68.469	21
+box	group	AGENTS	588	422.398	1141.422	138
+box	group	API	88	322.109	1689.422	303
+box	group	Frontend	12	12	200	117
+box	group	LLAMA	112	370.109	1641.422	231
+box	group	MCP_CLIENT	136	418.109	402	138
+box	group	TOOLS	630.711	736.109	604	180
+box	node	CQ	856.711	794.609	152	87
+box	node	CQA	1112.359	480.898	167.406	45
+box	node	DR	1058.711	784.109	152	108
+box	node	DRA	612	480.898	248.359	45
+box	node	EA	1553.422	480.898	152	45
+box	node	HTTP	160	466.109	152	66
+box	node	IP	654.711	794.609	152	87
+box	node	IPA	1329.766	480.898	173.656	45
+box	node	SSE	362	466.109	152	66
+box	node	TA	910.359	470.398	152	66
+box	node	UI	36	60	152	45
+canvas	4	4	1781.422	920.109
+font	Liberation Sans	874

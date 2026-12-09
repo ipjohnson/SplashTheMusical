@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f26eeeb85c97bbc
+layout	1
+graph	LR	50	20	50	8	8
+node	attestation		152	45
+node	caci		152	45
+node	cbor		152	45
+node	cose		152	45
+node	crypto		152	45
+node	ffi		152	45
+edge	crypto	attestation	L_crypto_attestation_0	1	1	0	0	10	c
+edge	attestation	caci	L_attestation_caci_0	1	1	0	0	10	c
+edge	cose	caci	L_cose_caci_0	1	1	0	0	10	c
+edge	crypto	caci	L_crypto_caci_0	1	1	0	0	10	c
+edge	cbor	cose	L_cbor_cose_0	1	1	0	0	10	c
+edge	crypto	cose	L_crypto_cose_0	1	1	0	0	10	c
+edge	attestation	ffi	L_attestation_ffi_0	1	1	0	0	10	c
+edge	caci	ffi	L_caci_ffi_0	1	1	0	0	10	c
+edge	cose	ffi	L_cose_ffi_0	1	1	0	0	10	c
+edge	crypto	ffi	L_crypto_ffi_0	1	1	0	0	10	c
+size	774	242.25
+place	attestation	286	30.5	152	45
+place	caci	488	145.5	152	45
+place	cbor	84	41.75	152	45
+place	cose	286	125.5	152	45
+place	crypto	84	183	152	45
+place	ffi	690	211.75	152	45
+route	crypto	attestation	L_crypto_attestation_0			98.90163934426229,160.5 185,30.5 210,30.5
+route	attestation	caci	L_attestation_caci_0			346.6,53 387,68 458.6774193548387,123
+route	cose	caci	L_cose_caci_0			362,125.5 387,125.5 412,130.45049504950495
+route	crypto	caci	L_crypto_caci_0			160,204.63366336633663 185,211.75 286,211.75 387,211.75 453.6981132075472,168
+route	cbor	cose	L_cbor_cose_0			133.13513513513513,64.25 185,88 225.4,103
+route	crypto	cose	L_crypto_cose_0			160,175.4752475247525 185,173 238.1578947368421,148
+route	attestation	ffi	L_attestation_ffi_0			362,22.975247524752476 387,20.5 488,20.5 589,20.5 678.1176470588235,189.25
+route	caci	ffi	L_caci_ffi_0			564,145.5 589,145.5 655.6981132075472,189.25
+route	cose	ffi	L_cose_ffi_0			307.38823529411764,148 387,231.75 488,231.75 589,231.75 614,226.79950495049505
+route	crypto	ffi	L_crypto_ffi_0			117.05454545454546,205.5 185,251.75 286,251.75 387,251.75 488,251.75 589,251.75 633.1875,234.25

@@ -18,8 +18,10 @@ the [message actions](#message-actions) of ipjohnson/SplashTheMusical#504, by `A
 `AnimationEndings`, and the [sequence actions](#sequence-actions) `play` and `note` of ipjohnson/SplashTheMusical#512,
 with ZenUML diagrams and the notes and activations of a sequence diagram as targets. State diagrams animate too, with
 the [state diagram](#state-diagrams) actions `run` and `try` of ipjohnson/SplashTheMusical#511, and every action and
-highlight the flowchart has. So do the [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) of
-ipjohnson/SplashTheMusical#515, with a gantt's `sweep`. Its
+highlight the flowchart has. So do [architecture and C4 diagrams](#architecture-and-c4-diagrams), of
+ipjohnson/SplashTheMusical#514, where a C4 dynamic diagram plays its numbered relations in order. So do the
+[gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) of ipjohnson/SplashTheMusical#515, with a
+gantt's `sweep`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -229,6 +231,8 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Gantt | A `sweep` through the plan, a step per position of the natural order, each to the start of the next position's tasks and the last to the plan's end |
 | Timeline | `build`: each period with its events, along the axis |
 | Journey | No steps, and the highlight `lowest` as `fail`: the lowest-scored tasks ringed and breathing |
+| Architecture, C4 other than dynamic | `flow` along the longest path from a starting node, as a flowchart's |
+| C4 dynamic | `play` of each relation in the order it numbers them, one per step |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -247,7 +251,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 
 | Type | Natural order |
 |---|---|
-| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
+| Flowchart, state, architecture, C4, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph, composite state, architecture group or C4 boundary comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
 | Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in the order the messages happen, with the notes and activations that come with it: those after it in the source and before the next message, and those before every message with the first. A ZenUML diagram's messages are its calls, creations and returns, a call's implicit return after its block, and its activations are the occurrences its calls and creations start. |
 | Gantt | Tasks by start, those that start together in one position, then in the db's order. Sections come with their first task. |
 | Timeline, journey | Periods or tasks in the order they are drawn, one per position. Sections come with their first period or task. |
@@ -699,6 +703,51 @@ They expand to tracks as the other actions do:
 The ring is `info`'s, so it draws as a `mark` of `info` does, and a `mark` or `clear` of the state changes the same
 `role` track. Each `run` and `try` moves the ring from where the last one left it.
 
+### Architecture and C4 diagrams
+
+An architecture diagram animates as a flowchart does, with every preset, action and highlight. Its services and
+junctions are nodes, named by their id, and a service also by its title. Its groups are subgraphs, named by their id
+or title. `A -> B` names the edge between two nodes whichever sides it leaves and enters, and `|text|` matches the
+edge's title. An edge runs from its left-hand node to its right-hand one, as mermaid.js draws its path, so
+`server -> gateway` on `gateway:R --> L:server` is the reply and travels back from `server`. A junction has no label,
+so its id is its label in a caption.
+
+A C4 diagram's persons, systems, containers and components are nodes, and its boundaries and deployment nodes are
+subgraphs, each named by its alias or its label. A relation runs from its first argument to its second, `Rel_Back` too,
+and is named by its ends, as `customer -> banking`, with its label as its `|text|`. A C4 dynamic diagram tells its story
+by the numbers it draws before each label, so a relation is also named by its number, and `1..3` names a range:
+
+```yaml
+animation:
+  steps:
+    - label: The controller checks the user
+      play: 1..2
+      mark: { "2": warn }
+    - play: 3
+      callout: { at: "3", text: one row }
+```
+
+A number names a relation only on a C4 dynamic diagram, and an alias that is the same number names its element
+instead. A number or a range past the last relation is an `UnknownTarget` problem that says how many there are.
+
+`ArchitectureAnimation` and `C4Animation` give the scopes, the paint and path of each target and its place.
+`ArchitectureRenderer` and `C4Renderer` put each edge, relation, service, junction, shape, group and boundary in its
+layer and, in the stylesheet output, in a group of its class. An animated edge or relation's line carries
+`data-edge`, which the stylesheet's paint rules reach. A service's ring, badge, count and meter sit on its icon. A C4
+relation's id is `rel:<n>` in the db's order, the order a dynamic diagram numbers them, and an architecture edge's is
+cytoscape's `lhs-rhs`. A service's icon is a nested `svg`, whose `viewBox` `LayerRecording` maps into the root's
+coordinates. A browser scales a group about the centre of its shapes and text, and the manifest about the centre of
+its shapes, so an animated service also draws an unpainted rect over its icon and title, and both scale it about the
+rect's centre.
+
+The browser check holds the architecture cases on a diagram without a group. Chromium draws a group it animates at a
+sub-pixel offset of its own, and a group's frame puts an architecture diagram's view box on a half pixel, which widens
+a faded edge by a pixel. It leaves out `pulse`, whose scaled titles Chromium draws a little softer than `FrameAt`. It
+holds one C4 case, `c4/context-steps`, whose motion crosses no label: the attribute output places a C4 label, which
+has `dominant-baseline="middle"` and a `tspan` with `alignment-baseline="mathematical"`, up to a pixel from where
+Chromium draws it, and draws a relation's italic technology upright, as flutter_svg does. `AnimationArchitectureC4Tests`
+holds the other forms.
+
 ### Highlights
 
 A diagram can make its point without a story. `highlights` lists standing highlights, which hold for the whole
@@ -934,6 +983,7 @@ flowchart edges (`A e1@--> B`), so a route is how a target names a sequence mess
 | `msg:<first>..msg:<last>` | The messages from the first to the last, in order |
 | `note:<n>`, `activation:<n>` | The `n`th note of a sequence diagram in source order, or the `n`th activation it draws in the order they start, from 1. A note is also named by its text |
 | `task:<n>`, `period:<n>`, `section:<n>` | The `n`th task of a gantt chart or a journey, period of a timeline, or section of one of the three, from 1. `task:2..task:4` names a range, as `msg:` does |
+| `<n>`, `<first>..<last>` | On a C4 dynamic diagram, the relation with the number it draws, or the relations from the first to the last, in order. A YAML key or value that is only a number is quoted where it must stay text, such as `mark: { "2": warn }` |
 | `A -> B` | The links from A to B: a flowchart's edges or a sequence diagram's messages. `-->` is taken too, so `A-->B` names the same |
 | `A -> B -> C` | The links of each hop, in order |
 | `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
@@ -1500,7 +1550,10 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `state/auto`, `state/composite-build` and `state/composite-run`. `AnimationSequenceTests` holds the sequence actions:
   `play` and its marks, `note` and its bracket in both outputs and each step's frame, the message ranges, the notes and
   activations as targets and in the natural order, and ZenUML's messages and outputs, and the browser check draws
-  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimatedSvgTests`
+  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimationArchitectureC4Tests` holds architecture and C4
+  diagrams: their edges by either end, `auto` and `build`, the problems, a C4 dynamic diagram's numbered relations and
+  ranges, both outputs, a still diagram's markup and a service's centre in the manifest, and the browser check draws
+  `architecture/auto`, `build`, `trace`, `play`, `steps` and `highlights`, and `c4/context-steps`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,

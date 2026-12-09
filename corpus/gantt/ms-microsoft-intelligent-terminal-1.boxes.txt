@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ce17b9b0fa711b5f
+box	section	Terminal 1.18	10	80	66.047	12
+box	section	Terminal 1.19	10	164	66.047	12
+box	task	Terminal 1.18 / 1.18 becomes Stable	697.686	96.686	22.627	22.627
+box	task	Terminal 1.18 / Lock down & bake	75	50	70	20
+box	task	Terminal 1.18 / Release 1.18	133.686	72.686	22.627	22.627
+box	task	Terminal 1.19 / Bugfix	498	146	141	20
+box	task	Terminal 1.19 / Features	145	122	353	20
+box	task	Terminal 1.19 / Lock down & bake	639	170	70	20
+box	task	Terminal 1.19 / Release 1.19	697.686	192.686	22.627	22.627
+box	task-text	Terminal 1.18 / 1.18 becomes Stable	590.641	101.5	103.359	12
+box	task-text	Terminal 1.18 / Lock down & bake	150	53.5	89.891	12
+box	task-text	Terminal 1.18 / Release 1.18	160	77.5	64.828	12
+box	task-text	Terminal 1.19 / Bugfix	553.211	149.5	30.578	12.283
+box	task-text	Terminal 1.19 / Features	299.789	125.5	43.422	12
+box	task-text	Terminal 1.19 / Lock down & bake	544.109	173.5	89.891	12
+box	task-text	Terminal 1.19 / Release 1.19	629.172	197.5	64.828	12
+box	title	Proposed Terminal Releases 1.14-1.18	236.57	9	310.859	20
+canvas	0	0	784	268
+font	Liberation Sans	518

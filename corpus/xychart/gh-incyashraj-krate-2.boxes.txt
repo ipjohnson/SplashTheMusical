@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1304a4d4f49f7c66
+box	axis	x	82.938	468	617.063	27
+box	axis	y	5	40.703	76.938	426.297
+box	axis-title	y	5	222.477	17	64.047
+box	category	apr	515.117	479	20.234	16
+box	category	feb	247.969	479	19.469	16
+box	category	jan	114.252	479	19.029	16
+box	category	mar	379.406	479	24.125	16
+box	category	may	645.773	479	26.453	16
+box	plot	plot	84.988	137.643	612.963	329.357
+box	series	0	84.988	137.643	612.963	329.357
+box	series	1	123.938	137.643	535.062	262.928
+box	title	Sales	366.453	8.281	50.031	22
+canvas	0	0	700	500
+font	Liberation Sans	180

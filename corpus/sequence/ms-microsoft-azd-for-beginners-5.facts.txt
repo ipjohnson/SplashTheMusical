@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9f33789de1343f3c
+accept	yes
+actor	AppInsights	Application Insights	participant
+actor	Gateway	API Gateway (Trace ID: abc123)	participant
+actor	Order	Order Service (Parent ID: abc123)	participant
+actor	Product	Product Service (Parent ID: abc123)	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Gateway	AppInsights	solid	filled	Log request (Trace ID: abc123)
+message	Gateway	AppInsights	solid	filled	Log response (Duration: 450ms)
+message	Gateway	Order	solid	filled	POST /orders
+message	Gateway	Product	solid	filled	GET /products/123
+message	Gateway	User	dashed	filled	Checkout complete
+message	Order	AppInsights	solid	filled	Log dependency call
+message	Order	Gateway	dashed	filled	Order created
+message	Product	AppInsights	solid	filled	Log dependency call
+message	Product	Gateway	dashed	filled	Product details
+message	User	Gateway	solid	filled	POST /api/checkout
+note	over	AppInsights	Correlation by Trace ID
+note	over	Gateway	Start Trace: abc123
+note	over	Order	Parent ID: abc123
+note	over	Product	Parent ID: abc123
+type	sequence

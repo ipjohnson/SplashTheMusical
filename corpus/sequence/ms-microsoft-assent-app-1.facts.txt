@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 466d0c0a9c84c1cc
+accept	yes
+actor	AD	Azure AD	participant
+actor	API	Backend API	participant
+actor	C	Component	participant
+actor	H	Helpers/AuthClient	participant
+actor	U	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	AD	H	solid	filled	Return Access Token
+message	AD	H	solid	filled	Return Auth Code
+message	API	H	solid	filled	Return Data
+message	C	H	solid	filled	Request Authentication
+message	C	U	solid	filled	Show Authenticated Content
+message	H	AD	solid	filled	Exchange for Tokens
+message	H	AD	solid	filled	Redirect to Login
+message	H	API	solid	filled	API Call with Token
+message	H	C	solid	filled	Update Auth State
+message	U	C	solid	filled	Initiate Login
+type	sequence

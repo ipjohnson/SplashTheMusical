@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e877f60d0801335
+box	edge	[*]start@root --> state_FAILED	201.5	25.325	177.5	132.175
+box	edge	[*]start@root --> state_IDLE	80	26	124.5	54.5
+box	edge	[*]start@root --> state_REQUESTED	203	25.837	0	131.663
+box	edge	state_DOWNLOADING --> state_VERIFYING	203	338	0	95.5
+box	edge	state_REQUESTED --> state_DOWNLOADING	203	200	0	95.5
+box	edge	state_VERIFYING --> state_FINISHED	203	476	0	95.5
+box	edge-label	[*]start@root --> state_FAILED	365	94	27.234	21
+box	edge-label	[*]start@root --> state_REQUESTED	188	94	29.563	21
+box	edge-label	state_DOWNLOADING --> state_VERIFYING	188	378	29.563	21
+box	edge-label	state_REQUESTED --> state_DOWNLOADING	188	240	29.563	21
+box	edge-label	state_VERIFYING --> state_FINISHED	188	516	29.563	21
+box	node	[*]start@root	197.5	12	14	14
+box	node	state_DOWNLOADING	135	301	136	37
+box	node	state_FAILED	311	163	136	37
+box	node	state_FINISHED	135	577	136	37
+box	node	state_IDLE	12	86	136	37
+box	node	state_REQUESTED	135	163	136	37
+box	node	state_VERIFYING	135	439	136	37
+canvas	4	4	451	618
+font	Liberation Sans	146

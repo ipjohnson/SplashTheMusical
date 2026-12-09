@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9cfe189d8d471dd6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+node	A	Scan dependencies	rect
+node	B	Enrich each CVE	rect
+node	C	Analyze reachability	rect
+node	D	Draft OpenVEX + report	rect
+node	E	Human reviews and merges	stadium
+type	flowchart-v2

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 54132c62dafff161
+box	element	banking_system	477.5	166	216	111.817
+box	element	customer	150	166	227.5	189.712
+box	element	mail_system	150	455.712	216	99.189
+box	element	mainframe	466	455.712	222.859	111.435
+box	rel-label	banking_system --> mail_system	418.089	361.385	102.026	13.249
+box	rel-label	banking_system --> mainframe	581.267	361.385	313.391	13.249
+box	rel-label	customer --> banking_system	389.591	240.231	281.198	13.249
+box	rel-label	customer --> mail_system	260.171	400.191	89.351	12.911
+box	title	System Context diagram for Internet Banking System	171.75	6.013	377.038	17.307
+canvas	0	-70	843.5	737.146
+font	Liberation Sans	1198

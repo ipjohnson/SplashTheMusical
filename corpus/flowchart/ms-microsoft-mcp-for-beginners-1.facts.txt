@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2aac8644438f57ba
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	Approved
+edge	G	I	none	arrow	solid	Rejected
+edge	H	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	User prompt for MCP client	rect
+node	B	Client dey do OAuth with di server	rect
+node	C	list_connections	rect
+node	D	Di target networks don connect?	diam
+node	E	Agent go talk which ones no dey	rect
+node	F	create_post we no get scheduledTime -> draft	rect
+node	G	Human go check di draft	rect
+node	H	update_post: status=scheduled	rect
+node	I	delete_post	rect
+node	J	Server go publish for di scheduled time	rect
+node	K	linkedin_post_stats for engagement	rect
+type	flowchart-v2

@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 87c88e7d95b7604a
+layout	1
+graph	LR	50	20	50	8	8
+node	Service		152	45
+node	Repository		152	45
+node	Domain		152	45
+edge	Service	Repository	L_Service_Repository_0	1	1	0	0	10	c
+edge	Repository	Domain	L_Repository_Domain_0	1	1	0	0	10	c
+size	572	61
+place	Service	84	30.5	152	45
+place	Repository	286	30.5	152	45
+place	Domain	488	30.5	152	45
+route	Service	Repository	L_Service_Repository_0			160,30.5 185,30.5 210,30.5
+route	Repository	Domain	L_Repository_Domain_0			362,30.5 387,30.5 412,30.5

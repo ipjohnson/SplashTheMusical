@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c58bf74f5ab3f25a
+layout	1
+graph	LR	50	20	50	8	8
+node	PublicApi		152	45
+node	ClientContext		152	45
+node	Pipeline		152	45
+node	TransportClient		152	66
+node	Service		144	106.14868927001953
+edge	PublicApi	ClientContext	L_PublicApi_ClientContext_0	1	1	0	0	10	c
+edge	ClientContext	Pipeline	L_ClientContext_Pipeline_0	1	1	0	0	10	c
+edge	Pipeline	TransportClient	L_Pipeline_TransportClient_0	1	1	0	0	10	c
+edge	TransportClient	Service	L_TransportClient_Service_0	1	1	0	0	10	c
+size	968	122.14868927001953
+place	PublicApi	84	61.074344635009766	152	45
+place	ClientContext	286	61.074344635009766	152	45
+place	Pipeline	488	61.074344635009766	152	45
+place	TransportClient	690	61.074344635009766	152	66
+place	Service	888	61.074344635009766	144	106.14868927001953
+route	PublicApi	ClientContext	L_PublicApi_ClientContext_0			160,61.074344635009766 185,61.074344635009766 210,61.074344635009766
+route	ClientContext	Pipeline	L_ClientContext_Pipeline_0			362,61.074344635009766 387,61.074344635009766 412,61.074344635009766
+route	Pipeline	TransportClient	L_Pipeline_TransportClient_0			564,61.074344635009766 589,61.074344635009766 614,61.074344635009766
+route	TransportClient	Service	L_TransportClient_Service_0			766,61.074344635009766 791,61.074344635009766 816,61.074344635009766

@@ -1,0 +1,11 @@
+flowchart LR
+    A["Rust source<br/>src/*.rs<br/>#[no_mangle] extern &quot;C&quot; fns<br/>#[repr(C)] structs"]
+    B["cbindgen (build.rs)<br/>parses the Rust,<br/>emits the .h"]
+    C["include/azurecosmosdriver.h<br/>(checked-in C header)"]
+    D["libazurecosmosdriver<br/>.dll / .so / .dylib<br/>(cdylib + staticlib)"]
+    E["Host language<br/>C# / Java / Go / Python / C++"]
+    A -->|"cargo build compiles to"| D
+    A -->|"cargo build runs"| B --> C
+    C -->|"describes symbols in"| D
+    E -->|"declares + dlopen / links"| D
+    C -.->|"copied / vendored by"| E

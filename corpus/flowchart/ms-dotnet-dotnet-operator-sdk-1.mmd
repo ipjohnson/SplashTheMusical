@@ -1,0 +1,17 @@
+flowchart TB
+    API[Kubernetes<br/>API Server]
+    W[ResourceWatcher]
+    Q[(TimedEntityQueue)]
+    B[EntityQueueBackgroundService]
+    R[Reconciler]
+    C[Your Controller<br/>ReconcileAsync / DeletedAsync]
+    F[Your Finalizer<br/>FinalizeAsync]
+
+    API -->|watch event| W
+    W -->|generation check / enqueue| Q
+    Q -->|dequeue after delay| B
+    B -->|acquire semaphore / UID lock| R
+    R -->|reconcile| C
+    R -->|finalize| F
+    C -.->|requeueAfter| Q
+    F -.->|requeueAfter| Q

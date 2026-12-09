@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 184d40c6df4a6bde
+box	class	Man	162.359	12	52	81
+box	class	ManInteractor	254.447	133	238.352	240
+box	class	ManRepository	20.44	413	206.062	225
+box	class	ManValidator	266.503	413	287.023	183
+box	class	Mock	62.562	12	59.797	81
+box	class	MockManRepository	12	212.5	160.922	81
+box	relation	ManInteractor --> ManRepository	154.482	373	182.749	34
+box	relation	ManInteractor --> ManValidator	410.014	373	0	34
+box	relation	Mock --> MockManRepository	92.461	110.25	0	102.25
+box	relation	MockManRepository --> ManRepository	92.461	293.5	0	102.25
+canvas	4	4	557.526	642
+font	Liberation Sans	808

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc9780eeff743cd6
+accept	yes
+attribute	DOCUMENT	int	revision
+attribute	DOCUMENT	string	path	PK
+attribute	IMAGE	int	width
+attribute	IMAGE	string	source	PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	DOCUMENT	DOCUMENT
+entity	IMAGE	IMAGE
+entity	WORKSPACE	WORKSPACE
+label	DOCUMENT
+label	IMAGE
+label	WORKSPACE
+label	contains
+label	int
+label	int
+label	path
+label	references
+label	revision
+label	source
+label	string
+label	string
+label	width
+relation	DOCUMENT	IMAGE	one	zero-or-more	identifying	references
+relation	WORKSPACE	DOCUMENT	one	zero-or-more	identifying	contains
+type	er

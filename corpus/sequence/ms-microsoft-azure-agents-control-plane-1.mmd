@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant Trigger as Scheduled/Event Trigger
+    participant Agent as User Security Agent
+    participant Facts as Fabric IQ Facts
+    participant Entra as Entra ID
+    participant Sentinel as Sentinel
+
+    Trigger->>Agent: Anomaly detection run
+    Agent->>Facts: get_user_security_facts()
+    Facts-->>Agent: User security ontology facts
+
+    loop For each active user
+        Agent->>Agent: detect_anomalies(user_id)
+
+        alt Anomaly detected
+            Agent->>Entra: get_user_profile(user_id)
+            Agent->>Entra: get_auth_events(user_id)
+            Agent->>Agent: get_risk_score(user_id)
+
+            alt Critical risk
+                Agent->>Agent: create_security_incident()
+                Agent->>Agent: Request HITL approval for block_user()
+                Note over Agent: Human reviews in Agent 365
+            else High risk
+                Agent->>Sentinel: Correlate with other signals
+                Agent->>Agent: create_security_incident()
+            else Medium risk
+                Agent->>Agent: Log for monitoring
+            end
+        end
+    end
+
+    Agent->>Agent: Generate summary report

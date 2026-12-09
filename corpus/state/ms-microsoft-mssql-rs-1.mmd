@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Loop
+    Loop --> Done: at end of input (clean exit, no warning)
+    Loop --> SkipLeading: more input
+    SkipLeading --> ReadKey: consume run of whitespace and semicolons
+    ReadKey --> AfterEquals: equals sign
+    ReadKey --> StopWarn: end, no equals (incl. empty key after a trailing separator run)
+    AfterEquals --> ReadBraced: open brace
+    AfterEquals --> ReadUnbraced: other char
+    AfterEquals --> StopWarn: end of input
+    ReadBraced --> ReadBraced: doubled brace escape or normal char
+    ReadBraced --> AfterBrace: single close brace
+    ReadBraced --> StopWarn: end, unterminated
+    AfterBrace --> Emit: next is semicolon or end
+    AfterBrace --> StopWarn: next is junk
+    ReadUnbraced --> Emit: semicolon or end
+    Emit --> Loop: consume one separator
+    StopWarn --> Done: set has_warnings
+    Done --> [*]

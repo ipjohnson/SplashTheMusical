@@ -1,0 +1,75 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ee114bc05568568
+layout	1
+graph	TB	50	20	75	8	8
+node	W4E	W4	152	66
+node	W4S	W4	152	66
+node	W4O	W4	152	45
+node	W4		0	0
+size	642	157
+place	W4E	119	78.5	152	66
+place	W4S	321	78.5	152	66
+place	W4O	523	78.5	152	45
+place	W4	321	78.5	626	141
+layout	2
+graph	TB	50	20	75	8	8
+node	W3C	W3	152	45
+node	W3V	W3	152	45
+node	W3		0	0
+size	440	136
+place	W3C	119	68	152	45
+place	W3V	321	68	152	45
+place	W3	220	68	424	120
+layout	3
+graph	TB	50	20	75	8	8
+node	W2X	W2	152	45
+node	W2R	W2	152	45
+node	W2		0	0
+size	440	136
+place	W2X	119	68	152	45
+place	W2R	321	68	152	45
+place	W2	220	68	424	120
+layout	4
+graph	TB	50	20	75	8	8
+node	W1H	W1	152	45
+node	W1T	W1	152	45
+node	W1A	W1	152	45
+node	W1		0	0
+size	642	136
+place	W1H	119	68	152	45
+place	W1T	321	68	152	45
+place	W1A	523	68	152	45
+place	W1	321	68	626	120
+layout	5
+graph	TB	50	20	75	8	8
+node	P0_TOPO	P0	152	45
+node	P0_PROBES	P0	152	45
+node	P0_LEAK	P0	152	45
+node	P0		0	0
+size	642	136
+place	P0_TOPO	119	68	152	45
+place	P0_PROBES	321	68	152	45
+place	P0_LEAK	523	68	152	45
+place	P0	321	68	626	120
+layout	6
+graph	LR	50	20	50	8	8
+node	W4		626	141
+node	W3		424	120
+node	W2		424	120
+node	W1		626	120
+node	P0		626	120
+edge	P0	W1	L_P0_W1_0	1	1	0	0	10	c
+edge	W1	W2	L_W1_W2_0	1	1	0	0	10	c
+edge	W2	W3	L_W2_W3_0	1	1	0	0	10	c
+edge	W3	W4	L_W3_W4_0	1	1	0	0	10	c
+size	2942	157
+place	W4	2621	78.5	626	141
+place	W3	2046	78.5	424	120
+place	W2	1572	78.5	424	120
+place	W1	997	78.5	626	120
+place	P0	321	78.5	626	120
+route	P0	W1	L_P0_W1_0			634,78.5 659,78.5 684,78.5
+route	W1	W2	L_W1_W2_0			1310,78.5 1335,78.5 1360,78.5
+route	W2	W3	L_W2_W3_0			1784,78.5 1809,78.5 1834,78.5
+route	W3	W4	L_W3_W4_0			2258,78.5 2283,78.5 2308,78.5

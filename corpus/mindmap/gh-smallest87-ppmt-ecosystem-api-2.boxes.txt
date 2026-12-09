@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dfb459eaff42185a
+box	edge	2026_11_21_191035_add_carport_side_to_units_table.php / units table	221.873	265.578	13.825	261.931
+box	edge	2026_11_21_191035_add_carport_side_to_units_table.php / units table #2	217.892	557.454	17.592	261.916
+box	edge	2026_11_21_191035_add_carport_side_to_units_table.php / units table / columns	216.242	178.203	3.839	57.43
+box	edge	2026_11_21_191035_add_carport_side_to_units_table.php / units table / columns / carport_side: enum	216.727	68.926	7.9	79.385
+box	node	2026_11_21_191035_add_carport_side_to_units_table.php	15	320.999	442.978	442.978
+box	node	2026_11_21_191035_add_carport_side_to_units_table.php / units table	164.613	233.599	112.937	34
+box	node	2026_11_21_191035_add_carport_side_to_units_table.php / units table #2	160.418	817.337	112.937	34
+box	node	2026_11_21_191035_add_carport_side_to_units_table.php / units table / columns	165.452	146.237	99.578	34
+box	node	2026_11_21_191035_add_carport_side_to_units_table.php / units table / columns / carport_side: enum	151.112	15	150	78
+canvas	5	5	462.978	856.337
+font	Liberation Sans	200

@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a9e9f86347fa6ef4
+accept	yes
+drawn	yes
+label	Implementación
+label	Markdown
+label	Mermaid
+label	Preview Markdown
+label	Validación
+section	Implementación
+task	Implementación	Markdown	a	2026-09-08 00:00	2026-09-10 00:00
+task	Implementación	Mermaid		2026-09-10 00:00	2026-09-12 00:00
+task	Implementación	Validación		2026-09-12 00:00	2026-09-13 00:00
+title	Preview Markdown
+type	gantt

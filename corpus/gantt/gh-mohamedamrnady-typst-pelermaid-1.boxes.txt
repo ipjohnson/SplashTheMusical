@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a98c09a2472d307
+box	section	Prepare	10	68	39.141	12.283
+box	section	Publish	10	164	36.078	12
+box	section	Verify	10	116	27.516	12.283
+box	task	Prepare / Code freeze	75	50	100	20
+box	task	Prepare / Documentation	175	74	267	20
+box	task	Publish / Submit to Universe	676	170	33	20
+box	task	Publish / Tag release	664.686	144.686	22.627	22.627
+box	task	Verify / Golden tests	442	98	167	20
+box	task	Verify / Package check	609	122	67	20
+box	task-text	Prepare / Code freeze	95.031	53.5	59.938	12
+box	task-text	Prepare / Documentation	271.5	77.5	74	12
+box	task-text	Publish / Submit to Universe	578.063	173.5	92.938	12
+box	task-text	Publish / Tag release	633.906	149.5	57.094	12.283
+box	task-text	Verify / Golden tests	494.617	101.5	61.766	12
+box	task-text	Verify / Package check	529.391	125.5	74.615	12.283
+box	title	Package release	324.953	9	134.094	20
+canvas	0	0	784	244
+font	Liberation Sans	346

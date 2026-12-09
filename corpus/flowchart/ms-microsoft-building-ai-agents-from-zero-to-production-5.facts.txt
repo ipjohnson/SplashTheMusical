@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ada00fdd2db3e77
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Coding	Evals	none	arrow	dotted	captured responses
+edge	Employee	Evals	none	arrow	dotted	captured responses
+edge	Learning	Coding	none	arrow	solid	kutokuweka mikono na muktadha
+edge	Learning	Evals	none	arrow	dotted	captured responses
+edge	Triage	Employee	none	arrow	solid	maswali ya shirika / watu
+edge	Triage	Evals	none	arrow	dotted	captured responses
+edge	Triage	Learning	none	arrow	solid	mafunzo / kujifunza
+edge	Triage	Learning	none	arrow	solid	msaada wa uandishi wa programu
+edge	User	Triage	none	arrow	solid
+node	Coding	Wakala wa Uandishi wa Programu uzalishaji wa msimbo	rect
+node	Employee	Wakala wa Utafutaji Waajiri kifaa cha kutafuta faili	rect
+node	Evals	Foundry Tathmini	cyl
+node	Learning	Wakala wa Kujifunza Microsoft Learn MCP	rect
+node	Triage	Mratibu wa Wakala wa Triage	rect
+node	User	Mtu mpya wa programu	stadium
+type	flowchart-v2

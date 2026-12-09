@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 86771bacbeb14595
+accept	yes
+actor	Clerk	Clerk	hollow
+actor	Customer	Customer	normal		Person
+config	look	"neo"
+config	theme	"redux-color"
+direction	LR
+drawn	yes
+label	Clerk
+label	Customer
+label	Pay for order
+label	Person
+label	Place order
+label	Request refund
+label	assists
+relation	Clerk	Customer	generalization	none	triangle		1
+relation	Clerk	Order	association	none	arrow	assists	1
+relation	Customer	Order	association	none	arrow		1
+relation	Order	Pay	include	none	arrow		1
+relation	Refund	Order	extend	none	arrow		1
+type	usecase
+usecase	Order	Place order	ellipse
+usecase	Pay	Pay for order	ellipse
+usecase	Refund	Request refund	ellipse

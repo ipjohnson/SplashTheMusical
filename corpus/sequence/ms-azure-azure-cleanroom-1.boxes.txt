@@ -1,0 +1,54 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0aa7ec75fbe3b59e
+box	actor	API	477.5	27	150	73
+box	actor	ATT	1331.5	27	174	73
+box	actor	CGS	265	27	160	73
+box	actor	FE	0	27	215	73
+box	actor	GOV	1131.5	27	150	73
+box	actor	K	911.5	27	150	73
+box	actor	KP	697.5	27	150	73
+box	actor	TPM	1555.5	27	150	73
+box	actor-bottom	API	477.5	886	150	73
+box	actor-bottom	ATT	1331.5	886	174	73
+box	actor-bottom	CGS	265	886	160	73
+box	actor-bottom	FE	0	886	215	73
+box	actor-bottom	GOV	1131.5	886	150	73
+box	actor-bottom	K	911.5	886	150	73
+box	actor-bottom	KP	697.5	886	150	73
+box	actor-bottom	TPM	1555.5	886	150	73
+box	block	alt Signed	541.5	333	456	178
+box	box	CVM	672.5	-5	414	984
+box	box	Pod (in CVM)	1106.5	-5	624	984
+box	message	API --> KP	553.5	323	212	0
+box	message	ATT --> GOV	1213.5	731	204	0
+box	message	ATT --> TPM	1419.5	643	204	0
+box	message	CGS --> FE	114.5	235	229.5	0
+box	message	CGS --> GOV	346	866	853.5	0
+box	message	FE --> API	108.5	279	437	0
+box	message	FE --> CGS	108.5	191	229.5	0
+box	message	GOV --> ATT	1207.5	599	204	0
+box	message	GOV --> CGS	352	775	853.5	0
+box	message	K --> GOV	987.5	555	212	0
+box	message	KP --> API	559.5	501	212	0
+box	message	KP --> K	773.5	412	206	0
+box	message	TPM --> ATT	1425.5	687	204	0
+box	message-text	API --> KP	587.599	300.366	144.802	17.172
+box	message-text	ATT --> GOV	1256.03	708.366	119.941	17.172
+box	message-text	ATT --> TPM	1487.793	620.366	68.414	17.172
+box	message-text	CGS --> FE	167.244	212.366	123.513	17.172
+box	message-text	CGS --> GOV	735.239	843.366	75.522	16.165
+box	message-text	FE --> API	289.69	256.366	74.62	16.165
+box	message-text	FE --> CGS	178.564	168.366	88.873	17.172
+box	message-text	GOV --> ATT	1275.793	576.366	68.414	17.172
+box	message-text	GOV --> CGS	655.956	752.366	246.087	17.172
+box	message-text	K --> GOV	1062.012	532.366	63.975	16.165
+box	message-text	KP --> API	611.244	478.366	109.513	17.172
+box	message-text	KP --> K	805.158	389.366	143.683	16.165
+box	message-text	TPM --> ATT	1468.03	664.366	119.941	17.172
+box	note	Verify report using cvm-attestation-verifier	187.5	785	315	37
+box	note	signing certificate provisioned	657.5	110	230	37
+canvas	-50	-10	1810.5	1020
+font	Liberation Sans	1116
+font	Lucida Grande	2
+font	Zapf Dingbats	2

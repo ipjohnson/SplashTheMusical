@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b99b13885bc0add
+layout	1
+graph	TB	50	20	75	8	8
+node	SCR	music_market_share_ingest	182.15625	87
+node	music_market_share_ingest		0	0
+size	268.15625	178
+place	SCR	134.078125	89	182.15625	87
+place	music_market_share_ingest	134.078125	89	252.15625	162
+layout	2
+graph	TB	50	20	75	8	8
+node	LBL	setup_musicbrainz_data	203.953125	87
+node	RUN	setup_musicbrainz_data	181.40625	129
+node	setup_musicbrainz_data		0	0
+edge	LBL	RUN	L_LBL_RUN_0	1	1	0	0	10	c
+size	289.953125	382
+place	LBL	144.9765625	89	203.953125	87
+place	RUN	144.9765625	272	181.40625	129
+place	setup_musicbrainz_data	144.9765625	191	273.953125	366
+route	LBL	RUN	L_LBL_RUN_0			144.9765625,132.5 144.9765625,170 144.9765625,207.5
+layout	3
+graph	LR	50	20	50	8	8
+node	music_market_share_ingest		252.15625	162
+node	setup_musicbrainz_data		273.953125	366
+size	289.953125	594
+place	music_market_share_ingest	144.9765625	89	252.15625	162
+place	setup_musicbrainz_data	144.9765625	403	273.953125	366

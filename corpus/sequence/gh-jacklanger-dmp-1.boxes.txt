@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 295c4ed34a7da878
+box	actor	B	716	0	150	73
+box	actor	C	0	0	150	73
+box	actor	F	516	0	150	73
+box	actor	G	256	0	150	73
+box	actor	S	996	0	150	73
+box	actor-bottom	B	716	607	150	73
+box	actor-bottom	C	0	607	150	73
+box	actor-bottom	F	516	607	150	73
+box	actor-bottom	G	256	607	150	73
+box	actor-bottom	S	996	607	150	73
+box	message	B --> S	792	411	272	0
+box	message	C --> B	76	367	708	0
+box	message	C --> G	76	117	248	0
+box	message	F --> F	592	203.381	45	23.238
+box	message	F --> G	338	279	252	0
+box	message	F --> G #2	338	543	252	0
+box	message	G --> C	82	323	248	0
+box	message	G --> F	332	161	252	0
+box	message	G --> F #2	332	499	252	0
+box	message	G --> S	332	587	732	0
+box	message	S --> G	338	455	732	0
+box	message-text	B --> S	823.132	387.918	209.737	17.622
+box	message-text	C --> B	332.668	343.918	194.664	17.622
+box	message-text	C --> G	162.217	93.918	75.566	17.622
+box	message-text	F --> F	560.45	181.918	63.1	17.482
+box	message-text	F --> G	371.138	255.918	185.724	17.622
+box	message-text	F --> G #2	409.778	519.918	108.444	17.482
+box	message-text	G --> C	113.138	299.918	185.724	17.622
+box	message-text	G --> F	362.891	137.918	190.218	17.622
+box	message-text	G --> F #2	372.675	475.918	170.65	17.622
+box	message-text	G --> S	643.778	563.918	108.444	17.482
+box	message-text	S --> G	636.89	431.918	134.221	17.622
+canvas	-50	-10	1246	731
+font	Liberation Sans	652

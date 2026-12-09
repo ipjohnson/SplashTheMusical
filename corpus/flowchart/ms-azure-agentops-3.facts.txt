@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 05ae44d317bc1e31
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	devDeploy	devEnv	none	arrow	solid
+edge	develop	devDeploy	none	arrow	solid
+edge	develop	release	none	arrow	solid
+edge	feature	prDev	none	arrow	solid
+edge	main	prodDeploy	none	arrow	solid
+edge	prDev	develop	none	arrow	solid
+edge	prDev	sandbox	none	arrow	solid
+edge	prProd	main	none	arrow	solid
+edge	prodDeploy	prodEnv	none	arrow	solid
+edge	qaDeploy	qaEnv	none	arrow	solid
+edge	release	prProd	none	arrow	solid
+edge	release	qaDeploy	none	arrow	solid
+node	devDeploy	Eval + deploy agentops-deploy-dev	rect
+node	devEnv	dev	rect
+node	develop	develop	rect
+node	feature	feature/*	rect
+node	main	main	rect
+node	prDev	PR eval candidate	rect
+node	prProd	PR: release to main manual approval	rect
+node	prodDeploy	Prod release process deploy + smoke test agentops-deploy-prod	rect
+node	prodEnv	production	rect
+node	qaDeploy	Eval + deploy agentops-deploy-qa	rect
+node	qaEnv	qa	rect
+node	release	release/*	rect
+node	sandbox	sandbox	rect
+type	flowchart-v2

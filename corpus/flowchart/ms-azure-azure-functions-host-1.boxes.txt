@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f0fb2f7305a61144
+box	edge	Remove --> State	472	466.5	0	46.5
+box	edge	Shutdown --> Existing	280	281.333	67.333	125.667
+box	edge	Shutdown --> Remove	404.667	281.333	67.333	136.167
+box	edge	State --> Assign	494.495	562	169.505	56
+box	edge	State --> Grpc	280	562	169.505	56
+box	edge	State --> Http	516.99	562	339.01	56
+box	edge	State --> Poll	88	562	339.01	56
+box	edge	State --> Ready	472	562	0	56
+box	edge	Terminal --> Shutdown	376	78	0	36
+box	edge-label	Shutdown --> Existing	268.5	350	22.844	21
+box	edge-label	Shutdown --> Remove	463	350	17.906	21
+box	node	Assign	588	622	152	87
+box	node	Existing	204	411	152	66
+box	node	Grpc	204	622	152	87
+box	node	Http	780	622	152	66
+box	node	Poll	12	622	152	87
+box	node	Ready	396	622	152	87
+box	node	Remove	396	421.5	152	45
+box	node	Shutdown	280.5	118	192	192
+box	node	State	394.516	517	154.969	45
+box	node	Terminal	300	12	152	66
+canvas	4	4	936	713
+font	Liberation Sans	564

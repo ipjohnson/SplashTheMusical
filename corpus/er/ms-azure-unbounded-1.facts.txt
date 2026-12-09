@@ -1,0 +1,130 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8502e6a3bce16960
+accept	yes
+attribute	GatewayPool	array	routedCidrs
+attribute	GatewayPool	map	nodeSelector
+attribute	GatewayPool	string	name
+attribute	GatewayPool	string	type
+attribute	GatewayPoolNode	string	gatewayPool
+attribute	GatewayPoolNode	string	nodeName
+attribute	GatewayPoolNode	string	site
+attribute	GatewayPoolPeering	array	gatewayPools
+attribute	GatewayPoolPeering	bool	enabled
+attribute	GatewayPoolPeering	string	name
+attribute	Node	array	externalIPs
+attribute	Node	array	internalIPs
+attribute	Node	array	podCIDRs
+attribute	Node	string	name
+attribute	Node	string	wireGuardPublicKey
+attribute	Site	array	nodeCidrs
+attribute	Site	array	podCidrAssignments
+attribute	Site	bool	manageCniPlugin
+attribute	Site	string	name
+attribute	SiteGatewayPoolAssignment	array	gatewayPools
+attribute	SiteGatewayPoolAssignment	array	sites
+attribute	SiteGatewayPoolAssignment	bool	enabled
+attribute	SiteGatewayPoolAssignment	string	name
+attribute	SiteNodeSlice	array	nodes
+attribute	SiteNodeSlice	int	sliceIndex
+attribute	SiteNodeSlice	string	siteName
+attribute	SitePeering	array	sites
+attribute	SitePeering	bool	enabled
+attribute	SitePeering	bool	meshNodes
+attribute	SitePeering	string	name
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	GatewayPool	GatewayPool
+entity	GatewayPoolNode	GatewayPoolNode
+entity	GatewayPoolPeering	GatewayPoolPeering
+entity	Node	Node
+entity	Site	Site
+entity	SiteGatewayPoolAssignment	SiteGatewayPoolAssignment
+entity	SiteNodeSlice	SiteNodeSlice
+entity	SitePeering	SitePeering
+label	GatewayPool
+label	GatewayPoolNode
+label	GatewayPoolPeering
+label	Node
+label	Site
+label	SiteGatewayPoolAssignment
+label	SiteNodeSlice
+label	SitePeering
+label	array
+label	array
+label	array
+label	array
+label	array
+label	array
+label	array
+label	array
+label	array
+label	array
+label	array
+label	assigns
+label	assigns
+label	belongs to
+label	bool
+label	bool
+label	bool
+label	bool
+label	bool
+label	contains
+label	contains
+label	enabled
+label	enabled
+label	enabled
+label	externalIPs
+label	gatewayPool
+label	gatewayPools
+label	gatewayPools
+label	int
+label	internalIPs
+label	manageCniPlugin
+label	map
+label	meshNodes
+label	name
+label	name
+label	name
+label	name
+label	name
+label	name
+label	nodeCidrs
+label	nodeName
+label	nodeSelector
+label	nodes
+label	owns
+label	peers
+label	peers
+label	podCIDRs
+label	podCidrAssignments
+label	routedCidrs
+label	selects
+label	site
+label	siteName
+label	sites
+label	sites
+label	sliceIndex
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	type
+label	wireGuardPublicKey
+relation	GatewayPool	GatewayPoolNode	one	zero-or-more	identifying	contains
+relation	GatewayPool	Node	one	zero-or-more	identifying	selects
+relation	GatewayPoolPeering	GatewayPool	zero-or-more	zero-or-more	identifying	peers
+relation	Node	Site	one	zero-or-one	identifying	belongs to
+relation	Site	Node	one	zero-or-more	identifying	contains
+relation	Site	SiteNodeSlice	one	zero-or-more	identifying	owns
+relation	SiteGatewayPoolAssignment	GatewayPool	zero-or-more	zero-or-more	identifying	assigns
+relation	SiteGatewayPoolAssignment	Site	zero-or-more	zero-or-more	identifying	assigns
+relation	SitePeering	Site	zero-or-more	zero-or-more	identifying	peers
+type	er

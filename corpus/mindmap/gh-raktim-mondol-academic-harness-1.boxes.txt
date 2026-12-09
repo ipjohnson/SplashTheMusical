@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 327c6c48816ef9c3
+box	edge	Project / Goals	87.994	134.384	2.096	78.091
+box	edge	Project / Goals / Ship v1	91.314	46.977	3.152	57.435
+box	edge	Project / Risks	85.112	242.464	2.08	78.092
+box	edge	Project / Risks / Scope creep	80.743	350.528	3.149	57.434
+box	node	Project	49.952	189.83	75.279	75.279
+box	node	Project / Goals	49.594	102.389	81.797	34
+box	node	Project / Goals / Ship v1	48.601	15	93.375	34
+box	node	Project / Risks	45.158	318.55	79.109	34
+box	node	Project / Risks / Scope creep	15	405.94	129.844	34
+canvas	5	5	149.844	444.94
+font	Liberation Sans	70

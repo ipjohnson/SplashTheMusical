@@ -12,7 +12,8 @@ public class JourneyLayoutTests
 		var provider = new StmFactsProvider();
 		var problems = new List<string>();
 		var all = new List<string>();
-		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.Split('/', '\\')[0] == "user-journey"))
+		var listed = LedgerFolder.ListedThirdParty();
+		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.Split('/', '\\')[0] == "user-journey" && !listed.Lists(n)))
 		{
 			var comparison = CorpusComparison.Run(CorpusCheck.CorpusRoot, name, provider);
 			var caseName = name["user-journey/".Length..];

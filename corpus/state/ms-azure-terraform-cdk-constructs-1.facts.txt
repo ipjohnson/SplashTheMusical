@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb6ad3b27bdb2a73
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Active	Maintenance	none	arrow	solid	Feature Complete
+edge	Deprecated	Sunset	none	arrow	solid	End of Support
+edge	Maintenance	Deprecated	none	arrow	solid	Migration Available
+edge	Sunset	[*]end@root	none	arrow	solid	Removed
+edge	[*]start@root	Active	none	arrow	solid	Release
+node	Active	Active	rounded
+node	Deprecated	Deprecated	rounded
+node	Maintenance	Maintenance	rounded
+node	Sunset	Sunset	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+note	Active	Full support New features Recommended
+note	Deprecated	Migration recommended Limited support Warnings shown
+note	Maintenance	Bug fixes only No new features Still supported
+note	Sunset	End of life Immediate migration May be removed
+type	stateDiagram

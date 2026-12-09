@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb88eb8d2c11646d
+accept	yes
+drawn	yes
+label	/api/
+label	DELETE
+label	GET
+label	POST
+label	PUT
+label	id
+label	resource
+label	route
+rule	route	([("GET" | "POST" | "PUT" | "DELETE")] "/api/" {<resource>}1.. [("/" <id>)])
+title	REST API Routes
+type	railroad

@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f0fb2f7305a61144
+layout	1
+graph	TB	50	20	50	8	8
+node	Terminal		152	66
+node	Shutdown		192	192
+node	Existing		152	66
+node	Remove		152	45
+node	State		154.96875	45
+node	Poll		152	87
+node	Grpc		152	87
+node	Ready		152	87
+node	Assign		152	87
+node	Http		152	66
+edge	Terminal	Shutdown	L_Terminal_Shutdown_0	1	1	0	0	10	c
+edge	Shutdown	Existing	L_Shutdown_Existing_0	1	1	22.84375	21	10	c
+edge	Shutdown	Remove	L_Shutdown_Remove_0	1	1	17.90625	21	10	c
+edge	Remove	State	L_Remove_State_0	1	1	0	0	10	c
+edge	State	Poll	L_State_Poll_0	1	1	0	0	10	c
+edge	State	Grpc	L_State_Grpc_0	1	1	0	0	10	c
+edge	State	Ready	L_State_Ready_0	1	1	0	0	10	c
+edge	State	Assign	L_State_Assign_0	1	1	0	0	10	c
+edge	State	Http	L_State_Http_0	1	1	0	0	10	c
+size	976	693
+place	Terminal	387	41	152	66
+place	Shutdown	387	220	192	192
+place	Existing	286	420	152	66
+place	Remove	488	420	152	45
+place	State	488	525.5	154.96875	45
+place	Poll	84	641.5	152	87
+place	Grpc	286	641.5	152	87
+place	Ready	488	641.5	152	87
+place	Assign	690	641.5	152	87
+place	Http	892	641.5	152	66
+route	Terminal	Shutdown	L_Terminal_Shutdown_0			387,74 387,99 387,124
+route	Shutdown	Existing	L_Shutdown_Existing_0	286	351.5	313.26615969581746,316 286,351.5 286,387
+route	Shutdown	Remove	L_Shutdown_Remove_0	488	351.5	460.73384030418254,316 488,351.5 488,397.5
+route	Remove	State	L_Remove_State_0			488,442.5 488,478 488,503
+route	State	Poll	L_State_Poll_0			410.515625,534.6101678527227 84,573 84,598
+route	State	Grpc	L_State_Grpc_0			410.515625,543.7203357054456 286,573 286,598
+route	State	Ready	L_State_Ready_0			488,548 488,573 488,598
+route	State	Assign	L_State_Assign_0			565.484375,543.7203357054456 690,573 690,598
+route	State	Http	L_State_Http_0			565.484375,534.6101678527227 892,573 892,608.5

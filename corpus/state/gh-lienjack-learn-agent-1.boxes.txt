@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 246f4c391bcef410
+box	edge	Acting --> Observing	140.833	379	112.987	111.5
+box	edge	Acting --> Stopped	292.487	379	111.979	111.5
+box	edge	Finished --> [*]end@root	476.968	456	92.878	131.5
+box	edge	Observing --> Ready	102.167	108.5	150.646	387.5
+box	edge	Ready --> Thinking	291.479	103	189.367	95.5
+box	edge	Stopped --> [*]end@root	423.799	533	55.164	54.5
+box	edge	Thinking --> Acting	273.154	241	178.693	95.5
+box	edge	Thinking --> Finished	509.846	241	60	172.5
+box	edge	Thinking --> Stopped	443.133	241	37.714	249.5
+box	edge	[*]start@root --> Ready	272.146	26	0	34.5
+box	edge-label	Acting --> Observing	143.841	427	95.625	21
+box	edge-label	Acting --> Stopped	259.466	427	189.094	21
+box	edge-label	Observing --> Ready	27.659	281	149.016	21
+box	edge-label	Ready --> Thinking	425.846	143	109.906	21
+box	edge-label	Thinking --> Acting	207.154	281	131.672	21
+box	edge-label	Thinking --> Finished	521.346	281	96.641	21
+box	edge-label	Thinking --> Stopped	430.846	350	99.516	21
+box	node	Acting	205.154	342	136	37
+box	node	Finished	501.846	419	136	37
+box	node	Observing	53.5	496	136	37
+box	node	Ready	204.146	66	136	37
+box	node	Stopped	355.799	496	136	37
+box	node	Thinking	412.846	204	136	37
+box	node	[*]end@root	471.964	593	14.013	14
+box	node	[*]start@root	265.146	12	14	14
+canvas	19.659	4	626.188	611
+font	Liberation Sans	192
+font	蘋方-簡	82

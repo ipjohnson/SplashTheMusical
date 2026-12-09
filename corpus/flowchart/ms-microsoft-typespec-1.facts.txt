@@ -1,0 +1,49 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e9fc58ed517bc58
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	add-area-label	remove-needs-area	none	arrow	solid
+edge	add-needs-area	add-area-label	none	arrow	solid
+edge	add_bug_label	start	none	arrow	solid
+edge	add_feature_label	start	none	arrow	solid
+edge	auto-area-label	remove-needs-area	none	arrow	solid
+edge	auto-triage	add-needs-area	none	arrow	solid	no
+edge	auto-triage	auto-area-label	none	arrow	solid	yes
+edge	bug_template	add_bug_label	none	arrow	solid
+edge	feature_template	add_feature_label	none	arrow	solid
+edge	plain	start	none	arrow	solid
+edge	remove-needs-area	team-triage	none	arrow	solid
+edge	remove_area	add-needs-area	none	arrow	solid
+edge	select_template	bug_template	none	arrow	solid
+edge	select_template	feature_template	none	arrow	solid
+edge	select_template	plain	none	arrow	solid
+edge	start	auto-triage	none	arrow	solid
+edge	team-triage	remove_area	none	arrow	solid	wrong area
+edge	team-triage	triage	none	arrow	solid	correct area
+group	Legend	Legend	a,b,c,d
+group	subGraph1	Issue creation	add_bug_label,add_feature_label,bug_template,feature_template,plain,select_template,start
+group	subGraph2	Area triage	add-area-label,add-needs-area,auto-area-label,auto-triage,remove-needs-area
+group	subGraph3	Team triage	remove_area,team-triage,triage
+node	a	User action	stadium
+node	add-area-label	Issue is labelled with {area}	stadium
+node	add-needs-area	🤖 label 'needs-area'	rect
+node	add_bug_label	🤖 add `bug` label	rect
+node	add_feature_label	🤖 add `feature` label	rect
+node	auto-area-label	🤖 label '{area}'	rect
+node	auto-triage	🤖 Detect if issue has area checkbox	trap-t
+node	b	Automation detect	trap-t
+node	bug_template	Bug	stadium
+node	c	Automation action	rect
+node	d	state	hex
+node	feature_template	Feature	stadium
+node	plain	Plain	stadium
+node	remove-needs-area	🤖 Remove 'needs-area'	rect
+node	remove_area	Remove area label	stadium
+node	select_template	User select template	stadium
+node	start	✅ Issue created	hex
+node	team-triage	Issue Labeled with Team area	hex
+node	triage	Triage/add to project	stadium
+type	flowchart-v2

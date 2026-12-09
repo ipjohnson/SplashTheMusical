@@ -1,0 +1,67 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c10b7f90313b75f
+accept	yes
+boundary	guard	system	ZETA Guard	k8s
+boundary	k8s	system	Kubernetes Cluster
+boundary	testdriver	system	Testtreiber	k8s
+drawn	yes
+element	authorizationserver	component	internal	Authorization Server			guard
+element	ingress	component	internal	Ingress und Egress			guard
+element	notificationservice	component	internal	Notification Service			guard
+element	pdpdb	component	internal	PDP Datenbank			guard
+element	pep	component	internal	PEP HTTP Proxy			guard
+element	pepdb	component	internal	PEP Datenbank			guard
+element	policyengine	component	internal	Policy Engine			guard
+element	resource	component	internal	Testfachdienst / Resource Server			k8s
+element	sdk	component	internal	ZETA SDK			testdriver
+element	telemetry	component	internal	Telemetrie Daten Service			guard
+element	testdriverApi	component	internal	HTTP Testtreiber			testdriver
+element	tigerProxy	component	internal	Tiger Proxy			k8s
+element	ts	system	external	Tiger Testsuite		(außerhalb Cluster)
+label	(außerhalb Cluster)
+label	Authorization Server
+label	DB
+label	DB
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP
+label	HTTP Testtreiber
+label	Ingress und Egress
+label	Interner Aufruf
+label	Kubernetes Cluster
+label	Notification Service
+label	PDP Datenbank
+label	PEP Datenbank
+label	PEP HTTP Proxy
+label	Policy Decision
+label	Policy Engine
+label	Telemetrie Daten Service
+label	Testfachdienst / Resource Server
+label	Testtreiber
+label	Tiger Proxy
+label	Tiger Testsuite
+label	ZETA Guard
+label	ZETA SDK
+label	ZETA Testumgebungen (Kubernetes & kind)
+rel	authorizationserver	pdpdb	one	DB
+rel	ingress	testdriverApi	one	HTTP
+rel	ingress	tigerProxy	one	HTTP
+rel	pep	pepdb	one	DB
+rel	pep	policyengine	one	Policy Decision
+rel	pep	tigerProxy	one	HTTP
+rel	sdk	pep	one	HTTP
+rel	testdriverApi	ingress	one	HTTP
+rel	testdriverApi	sdk	one	Interner Aufruf
+rel	tigerProxy	ingress	one	HTTP
+rel	tigerProxy	pep	one	HTTP
+rel	tigerProxy	resource	one	HTTP
+rel	ts	tigerProxy	one	HTTP
+title	ZETA Testumgebungen (Kubernetes & kind)
+type	c4

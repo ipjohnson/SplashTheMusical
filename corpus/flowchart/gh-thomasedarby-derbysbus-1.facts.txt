@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6aa4568ecd8ceeb4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	places_index_new_mills_html	places_index_new_mills_html_s1_Page_body	none	arrow	solid
+edge	places_index_new_mills_html_s1_Page_body	places_index_new_mills_html_s1_Page_body_i1	none	arrow	solid
+node	places_index_new_mills_html	Public Transport in Derbyshire & the Peak District (places_index/new mills.html)	rect
+node	places_index_new_mills_html_s1_Page_body	Page body	rect
+node	places_index_new_mills_html_s1_Page_body_i1	📄 newmills.pdf — Timetable/Document	rect
+type	flowchart-v2

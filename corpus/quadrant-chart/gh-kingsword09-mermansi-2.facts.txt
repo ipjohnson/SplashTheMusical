@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a15af1ecd7a1c419
+accept	yes
+axis	x-left	低影响
+axis	x-right	高影响
+axis	y-bottom	低投入
+axis	y-top	高投入
+drawn	yes
+label	低影响
+label	低投入
+label	吃力不讨好
+label	填充任务
+label	快速收益
+label	技术A
+label	技术B
+label	技术评估
+label	重大项目
+label	高影响
+label	高投入
+point	技术A	0.7	0.8
+point	技术B	0.3	0.2
+quadrant	1	快速收益
+quadrant	2	重大项目
+quadrant	3	填充任务
+quadrant	4	吃力不讨好
+title	技术评估
+type	quadrantChart

@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 54cb4b644b07e5e7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	D	U1	none	arrow	solid
+edge	D	U2	none	arrow	solid
+edge	D	U3	none	arrow	solid
+edge	S	D	none	arrow	solid
+edge	U1	S	none	arrow	dotted	user actions sent back
+node	D	Application virtualization software	rect
+node	S	Application server apps installed once in the data centre	rect
+node	U1	Desktop	rect
+node	U2	Laptop	rect
+node	U3	Thin client	rect
+type	flowchart-v2

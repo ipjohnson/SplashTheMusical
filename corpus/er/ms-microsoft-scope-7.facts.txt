@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fec430118f2cf5d7
+accept	yes
+attribute	ENTITY	string	projectId		the project this entity is filed under
+attribute	PROJECT	bool	isDefault		true on exactly one (the seeded Default)
+attribute	PROJECT	date	createdAt
+attribute	PROJECT	date	deletedAt		soft delete
+attribute	PROJECT	date	updatedAt
+attribute	PROJECT	string	_id		fresh UUID (Scope-owned)
+attribute	PROJECT	string	description		optional
+attribute	PROJECT	string	name		display name
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ENTITY	ENTITY
+entity	PROJECT	PROJECT
+label	ENTITY
+label	PROJECT
+label	_id
+label	bool
+label	contains
+label	createdAt
+label	date
+label	date
+label	date
+label	deletedAt
+label	description
+label	display name
+label	fresh UUID (Scope-owned)
+label	isDefault
+label	name
+label	optional
+label	projectId
+label	soft delete
+label	string
+label	string
+label	string
+label	string
+label	the project this entity is filed under
+label	true on exactly one (the seeded Default)
+label	updatedAt
+relation	PROJECT	ENTITY	one	zero-or-more	identifying	contains
+type	er

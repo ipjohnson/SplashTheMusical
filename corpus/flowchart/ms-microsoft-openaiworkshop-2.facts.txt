@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4b00d2cf79184fb0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ACR	BE	none	arrow	dotted	pull
+edge	ACR	MCP	none	arrow	dotted	pull
+edge	BE	AOAI	none	arrow	solid
+edge	BE	MCP	none	arrow	solid	Internal HTTP
+edge	BE	MI	none	arrow	dotted	auth
+edge	CICD	DEV	none	arrow	solid
+edge	CICD	PROD	none	arrow	solid
+edge	CICD	STAGE	none	arrow	solid
+edge	FE	BE	none	arrow	solid
+edge	MCP	COSMOS	none	arrow	solid
+edge	MCP	MI	none	arrow	dotted	auth
+edge	MI	AOAI	none	arrow	dotted
+edge	MI	COSMOS	none	arrow	dotted
+edge	User	FE	none	arrow	solid	🔒 HTTPS
+edge	User	GAP	none	arrow	dotted	❌ Don't do this
+group	AGENTS	🤖 Agentic AI Layer	BE,MCP
+group	ENV	📊 Security Profiles	DEV,PROD,STAGE
+group	PLATFORM	☁️ Platform & Data Layer	ACR,AOAI,COSMOS
+group	SECURITY	🔐 Security & Operations	CICD,MI,RBAC
+group	VNET	🛡️ Enterprise VNet - Network Isolated	AGENTS,FE,PLATFORM,SECURITY
+node	ACR	📦 Container Registry AcrPull via Identity	rect
+node	AOAI	🧠 Azure OpenAI Private Endpoint RBAC Access	rect
+node	BE	⚙️ Agent Orchestrator Backend Agent Managed Identity	rect
+node	CICD	🚀 GitHub Actions OIDC Auth	rect
+node	COSMOS	💾 Cosmos DB Private Endpoint RBAC Data Plane	rect
+node	DEV	🟢 Dev Minimal Security	rect
+node	FE	🌐 Public Entry Azure Container Apps Managed TLS	rect
+node	GAP	⚠️ Industry Gap Most samples stop at PoC No VNet • API Keys Public AI & DB	rect
+node	MCP	🔧 MCP Service Internal Only No Public Ingress	rect
+node	MI	🎫 Managed Identity No API Keys	rect
+node	PROD	🔴 Prod Full Zero Trust	rect
+node	RBAC	👥 Azure RBAC Least Privilege	rect
+node	STAGE	🟡 Staging VNet + Internal MCP	rect
+node	User	👤 Users & Apps Web / Enterprise Clients	rect
+type	flowchart-v2

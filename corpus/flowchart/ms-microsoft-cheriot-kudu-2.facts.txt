@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0da6b58291f3e71
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	E	SA	none	arrow	solid
+edge	ELF	CMP	none	arrow	solid
+edge	ELF	K	none	arrow	solid
+edge	K	COV	none	arrow	solid
+edge	K	RV	none	arrow	solid
+edge	Q	E	none	arrow	solid
+edge	RV	CMP	none	arrow	solid
+edge	SA	ELF	none	arrow	solid
+node	CMP	Packet-by-packet comparison	diam
+node	COV	Coverage	cyl
+node	E	Instruction sequence	rect
+node	ELF	ELF + reference RVFI	rect
+node	K	Kudu DII simulation phase 2	rect
+node	Q	QCVEngine template	rect
+node	RV	Kudu RVFI	rect
+node	SA	Sail model run phase 1	rect
+type	flowchart-v2

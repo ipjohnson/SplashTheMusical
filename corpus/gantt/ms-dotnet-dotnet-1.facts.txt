@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae989a48afa66a2f
+accept	yes
+drawn	yes
+label	Azure DevOps
+label	Build Runtimes and Libs
+label	Build Tests
+label	Execution of a PR in our CI
+label	GH PR
+label	Helix
+label	Known Issues Infrastructure
+label	Lookup known strings in issues
+label	Merge Step
+label	Report Tests to Azure DevOps
+label	Run Tests
+label	Send PR using AZDO Plugin
+label	Workitem Analysis
+section	Azure DevOps
+section	GH PR
+section	Helix
+section	Known Issues Infrastructure
+task	Azure DevOps	Build Runtimes and Libs	build	2001-01-02 00:00	2001-01-03 00:00
+task	Azure DevOps	Build Tests	buildTest	2001-01-03 00:00	2001-01-04 00:00
+task	GH PR	Merge Step		2001-01-08 00:00	2001-01-09 00:00
+task	GH PR	Send PR using AZDO Plugin	prCreate	2001-01-01 00:00	2001-01-02 00:00
+task	GH PR	Workitem Analysis	analysis	2001-01-07 00:00	2001-01-08 00:00
+task	Helix	Report Tests to Azure DevOps	testReport	2001-01-05 00:00	2001-01-06 00:00
+task	Helix	Run Tests	test	2001-01-04 00:00	2001-01-05 00:00
+task	Known Issues Infrastructure	Lookup known strings in issues	lookup	2001-01-06 00:00	2001-01-07 00:00
+title	Execution of a PR in our CI
+type	gantt

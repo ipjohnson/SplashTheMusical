@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5cb67b28d97cabdb
+box	class	ContentPart	11.826	12.091	140.96	138.659
+box	class	TextPart	14.292	190.692	137.372	138.339
+box	relation	ContentPart --> TextPart	82.364	167.805	0.549	22.572
+canvas	3.826	-46	156.96	383.03
+font	Liberation Sans	148

@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 48b26b38575ea15d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	B	O	none	arrow	dotted	telemetry
+edge	B	T	none	arrow	dotted	contracts
+node	A	Bytes / text / events	rect
+node	B	ptr-ingress Typed Ingress	rect
+node	C	Raw + Typed proposal	rect
+node	O	ptr-observe	rect
+node	T	ptr-types	rect
+type	flowchart-v2

@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4689ac6187c0e2ea
+accept	yes
+drawn	yes
+edge	EShopMcpServer	R	OnlineResearcher	R	none	none
+edge	EShopMcpServer	R	ParkInfoAgent	R	none	none
+edge	EShopMcpServer	R	Products	R	none	none
+edge	EShopMcpServer	R	WeatherAgent	R	none	none
+edge	Products	R	Sql	R	none	none
+edge	Store	R	EShopMcpServer	L	arrow	arrow
+group	acapps	Azure Container Apps Environment
+group	diagram	Azure Deployment
+icon	AppInsights	internet
+icon	AzureOpenAI	cloud
+icon	AzureOpenAIFoundry	cloud
+icon	ContainerRegistry	cloud
+icon	EShopMcpServer	server
+icon	ManagedIdentity	server
+icon	OnlineResearcher	server
+icon	ParkInfoAgent	server
+icon	Products	server
+icon	Sql	database
+icon	StorageAccount	disk
+icon	Store	cloud
+icon	WeatherAgent	server
+icon	acapps	cloud
+icon	diagram	cloud
+label	Application Insights
+label	Azure AI Foundry Project
+label	Azure Container Apps Environment
+label	Azure Deployment
+label	Azure OpenAI
+label	Container Registry
+label	Managed Identity
+label	OnlineResearcher
+label	ParkInformation Agent
+label	Products Service
+label	SQL Server Database
+label	Storage Account
+label	Store Blazor WebApp
+label	Weather Agent
+label	eShopMcpSseServer MCP Server
+preamble-title	eShopLite - Model Context Protocol (MCP)
+service	AppInsights	Application Insights	diagram
+service	AzureOpenAI	Azure OpenAI	diagram
+service	AzureOpenAIFoundry	Azure AI Foundry Project	diagram
+service	ContainerRegistry	Container Registry	diagram
+service	EShopMcpServer	eShopMcpSseServer MCP Server	acapps
+service	ManagedIdentity	Managed Identity	diagram
+service	OnlineResearcher	OnlineResearcher	acapps
+service	ParkInfoAgent	ParkInformation Agent	acapps
+service	Products	Products Service	acapps
+service	Sql	SQL Server Database	acapps
+service	StorageAccount	Storage Account	diagram
+service	Store	Store Blazor WebApp	acapps
+service	WeatherAgent	Weather Agent	acapps
+type	architecture

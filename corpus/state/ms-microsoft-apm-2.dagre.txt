@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 497a350f6c5b0858
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Pending		136	37
+node	Resolving		136	37
+node	Cached		136	37
+node	Downloading		136	37
+node	Downloading----parent		0	0
+node	Downloading----note-4	Downloading----parent	150	72
+node	root_end		14.013293266296387	14
+edge	root_start	Pending	edge0	1	1	0	0	10	c
+edge	Pending	Resolving	edge1	1	1	66.921875	21	10	c
+edge	Resolving	Cached	edge2	1	1	14.796875	21	10	c
+edge	Resolving	Downloading	edge3	1	1	28.78125	21	10	c
+edge	Downloading	Downloading----note-4	Downloading-Downloading----note-4	1	1	0	0	10	c
+edge	Downloading	Cached	edge5	1	1	0	0	10	c
+edge	Cached	root_end	edge6	1	1	0	0	10	c
+size	420.69921875	569
+place	root_start	238.19921875	15	14	14
+place	Pending	238.19921875	90.5	136	37
+place	Resolving	238.19921875	198.5	136	37
+place	Cached	344.69921875	436	136	37
+place	Downloading	183	306.5	136	37
+place	Downloading----parent	118	436	220	122
+place	Downloading----note-4	118	436	150	72
+place	root_end	344.69921875	554	14.013293266296387	14
+route	root_start	Pending	edge0			238.19921875,22 238.19921875,47 238.19921875,72
+route	Pending	Resolving	edge1	238.19921875	144.5	238.19921875,109 238.19921875,144.5 238.19921875,180
+route	Resolving	Cached	edge2	354.69921875	306.5	278.11125578703707,217 354.69921875,252.5 354.69921875,306.5 354.69921875,350 354.69921875,375 347.7320056352459,417.5
+route	Resolving	Downloading	edge3	183	252.5	219.28837528935185,217 183,252.5 183,288
+route	Downloading	Downloading----note-4	Downloading-Downloading----note-4			155.35632183908046,325 118,350 118,375 118,400
+route	Downloading	Cached	edge5			228.29310344827587,325 289.5,350 289.5,375 327.958472079918,417.5
+route	Cached	root_end	edge6			344.69921875,454.5 344.69921875,497 344.69921875,522 344.69921875,547

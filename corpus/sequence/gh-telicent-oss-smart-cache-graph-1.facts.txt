@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 76a5a02a91930806
+accept	yes
+actor	D	Data Pipeline	participant
+actor	I	Jena TDB	participant
+actor	J	Jena Fuseki Module	participant
+actor	K	Knowledge	participant
+actor	L	Label Store	participant
+block	loop	Continuously
+block	par	RDF Triple Processing
+box	Core Platform	D,K
+box	Smart Cache Graph	I,J,L
+config	look	"neo"
+config	theme	"redux-color"
+divider	Security Label Processing
+drawn	yes
+message	D	K	solid	filled	Produces Events
+message	I	J	solid	filled	Returns Status
+message	J	I	solid	filled	Insert into Triple Store
+message	J	J	solid	filled	Extract RDF
+message	J	J	solid	filled	Extract Security Label
+message	J	K	solid	filled	Polls for Knowledge Events
+message	J	L	solid	filled	Insert into Label Store
+message	K	J	solid	filled	Returns Knowledge Events
+type	sequence

@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e795fa528be83f3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	AICI Runtime	AICI Runtime
+entity	CPU	CPU
+entity	Controller	Controller
+entity	GPU	GPU
+entity	Host	Host
+entity	LLM token generation	LLM token generation
+entity	rLLM Server	rLLM Server
+label	AICI Runtime
+label	CPU
+label	Controller
+label	GPU
+label	Host
+label	LLM token generation
+label	execute
+label	execute
+label	execute
+label	instantiate
+label	rLLM Server
+relation	AICI Runtime	Controller	one	one	identifying	instantiate
+relation	CPU	AICI Runtime	one	one-or-more	identifying	execute
+relation	CPU	rLLM Server	one	one	identifying	execute
+relation	GPU	LLM token generation	one	one-or-more	identifying	execute
+relation	Host	CPU	one	one-or-more	identifying
+relation	Host	GPU	one	one-or-more	identifying
+type	er

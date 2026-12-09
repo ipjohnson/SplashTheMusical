@@ -1,0 +1,53 @@
+classDiagram
+    class IMonitorController {
+        <<interface>>
+        +Name: string
+        +DiscoverMonitorsAsync(cancellationToken) IEnumerable~Monitor~
+        +GetBrightnessAsync(monitor, cancellationToken) VcpFeatureValue
+        +SetBrightnessAsync(monitor, brightness, cancellationToken) MonitorOperationResult
+        +SetContrastAsync(monitor, contrast, cancellationToken) MonitorOperationResult
+        +SetVolumeAsync(monitor, volume, cancellationToken) MonitorOperationResult
+        +GetColorTemperatureAsync(monitor, cancellationToken) VcpFeatureValue
+        +SetColorTemperatureAsync(monitor, vcpValue, cancellationToken) MonitorOperationResult
+        +GetInputSourceAsync(monitor, cancellationToken) VcpFeatureValue
+        +SetInputSourceAsync(monitor, inputSource, cancellationToken) MonitorOperationResult
+        +Dispose()
+    }
+
+    class DdcCiController {
+        -_handleManager: PhysicalMonitorHandleManager
+        -_discoveryHelper: MonitorDiscoveryHelper
+        +Name: "DDC/CI Monitor Controller"
+        +DiscoverMonitorsAsync()
+        +GetBrightnessAsync(monitor)
+        +SetBrightnessAsync(monitor, brightness)
+        +SetContrastAsync(monitor, contrast)
+        +SetVolumeAsync(monitor, volume)
+        +GetColorTemperatureAsync(monitor)
+        +SetColorTemperatureAsync(monitor, colorTemperature)
+        +GetInputSourceAsync(monitor)
+        +SetInputSourceAsync(monitor, inputSource)
+        +GetCapabilitiesStringAsync(monitor) string
+        -GetVcpFeatureAsync(monitor, vcpCode)
+        -CollectCandidateMonitorsAsync()
+        -FetchCapabilitiesInParallelAsync()
+        -GetPhysicalMonitorsWithRetryAsync()
+    }
+
+    class WmiController {
+        +Name: "WMI Monitor Controller"
+        +DiscoverMonitorsAsync()
+        +GetBrightnessAsync(monitor)
+        +SetBrightnessAsync(monitor, brightness)
+        +SetContrastAsync(monitor, contrast)
+        +SetVolumeAsync(monitor, volume)
+        +GetColorTemperatureAsync(monitor)
+        +SetColorTemperatureAsync(monitor, colorTemperature)
+        +GetInputSourceAsync(monitor)
+        +SetInputSourceAsync(monitor, inputSource)
+        -ExtractHardwareIdFromInstanceName()
+        -GetMonitorDisplayInfoByHardwareId()
+    }
+
+    IMonitorController <|.. DdcCiController
+    IMonitorController <|.. WmiController

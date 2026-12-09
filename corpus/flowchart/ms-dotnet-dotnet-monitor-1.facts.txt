@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a0ce2202396c539
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	OPTIONAL
+edge	G	I	none	arrow	solid	OPTIONAL
+edge	G	J	none	arrow	solid	OPTIONAL
+edge	G	K	none	arrow	solid	OPTIONAL
+edge	G	L	none	arrow	solid	OPTIONAL
+edge	G	M	none	arrow	solid	OPTIONAL
+node	B	Start Here!	rect
+node	C	Building Locally	rect
+node	D	Basic Usage	rect
+node	E	Architecture Overview	rect
+node	F	A Sample Pull Request	rect
+node	G	Explore Different Topics	rect
+node	H	Collection Rules	rect
+node	I	API	rect
+node	J	Testing	rect
+node	K	Configuration	rect
+node	L	AKS	rect
+node	M	Egress	rect
+type	flowchart-v2

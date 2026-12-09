@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f4286bfe14a2954f
+box	edge	__start__ --> parse_logs_query	97.089	52.797	0	36
+box	edge	analyze_logs --> format_logs_response	97.089	313.188	0	36
+box	edge	fetch_logs --> analyze_logs	97.089	226.391	0	36
+box	edge	format_logs_response --> __end__	97.089	399.984	0	36
+box	edge	parse_logs_query --> fetch_logs	97.089	139.594	0	36
+box	node	__end__	12	439.984	170.178	40.797
+box	node	__start__	12	12	170.178	40.797
+box	node	analyze_logs	22.089	266.391	150	46.797
+box	node	fetch_logs	22.089	179.594	150	46.797
+box	node	format_logs_response	12.824	353.187	168.531	46.797
+box	node	parse_logs_query	22.089	92.797	150	46.797
+canvas	4	4	186.178	484.781
+font	Liberation Sans	148

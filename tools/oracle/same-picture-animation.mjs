@@ -215,9 +215,9 @@ async function emulate(handle, { reduced = false, print = false } = {}) {
 }
 
 const browserDots = '.stm-anim-dot'
-// A state diagram's end state is two circles without a class in its node, and a journey face's eyes are two in the
-// group after the face.
-const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *):not(circle.face + g circle)'
+// A state diagram's end state is two circles without a class in its node, an architecture service's icon may draw some,
+// and a journey face's eyes are two in the group after the face.
+const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *):not(.architecture-service circle):not(circle.face + g circle)'
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })

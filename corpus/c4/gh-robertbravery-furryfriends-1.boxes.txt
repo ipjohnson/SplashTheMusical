@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 47159f65ae577bdc
+box	boundary	c1	150	457.136	316	249.189
+box	boundary	c2	516	457.136	316	236.561
+box	boundary	c3	150	812.325	316	236.179
+box	boundary	c4	516	812.325	316	236.561
+box	boundary	c5	150	1154.886	316	249.189
+box	element	app	200	557.136	216	99.189
+box	element	locationService	566	912.325	216	86.561
+box	element	notificationService	200	912.325	216	86.179
+box	element	paymentGateway	566	557.136	216	86.561
+box	element	petOwner	150	166	216	185.136
+box	element	petWalker	466	166	216	185.136
+box	element	userDb	200	1254.886	216	99.189
+box	rel-label	app --> locationService	494.141	778.688	27.341	13.778
+box	rel-label	app --> notificationService	307.829	778.688	27.341	13.778
+box	rel-label	app --> paymentGateway	490.83	597.937	27.341	13.778
+box	rel-label	app --> userDb	308.097	949.969	71.807	13.778
+box	rel-label	petOwner --> app	285.896	448.365	27.341	13.778
+box	rel-label	petWalker --> app	424.535	448.34	27.341	13.778
+box	title	System Context diagram for FurryFriends Pet Walking App	241	4.969	414.558	18.788
+canvas	0	-70	982	1574.076
+font	Liberation Sans	1456

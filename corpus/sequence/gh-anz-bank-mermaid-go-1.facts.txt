@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4bf3fcac18164a04
+accept	yes
+actor	Alice	Alice	participant
+actor	Bob	Bob	participant
+actor	John	John	participant
+block	loop	Healthcheck
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Alice	John	solid	filled	Hello John, how are you?
+message	Bob	John	dashed	filled	Jolly good!
+message	John	Alice	dashed	filled	Great!
+message	John	Bob	solid	filled	How about you?
+message	John	John	solid	filled	Fight against hypochondria
+note	right	John	Rational thoughts prevail!
+type	sequence

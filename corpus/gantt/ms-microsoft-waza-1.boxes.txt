@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51c79c40d9e0da1f
+box	section	Phase 1 (high impact, low risk)	10	68	149.781	12.283
+box	section	Phase 2 (refactor)	10	104	88.047	12.277
+box	section	Phase 3 (only if needed)	10	128	119.25	12.283
+box	task	Phase 1 (high impact, low risk) / R2 Singleton Copilot client	75	50	159	20
+box	task	Phase 1 (high impact, low risk) / R3 Auto-size workers + docs	234	74	52	20
+box	task	Phase 2 (refactor) / R1 Unified worker pool	286	98	265	20
+box	task	Phase 3 (only if needed) / R4 Split workers vs. sessions	551	122	158	20
+box	task-text	Phase 1 (high impact, low risk) / R2 Singleton Copilot client	89.984	53.5	129.031	12.283
+box	task-text	Phase 1 (high impact, low risk) / R3 Auto-size workers + docs	291	77.5	139.703	12
+box	task-text	Phase 2 (refactor) / R1 Unified worker pool	362.859	101.5	111.281	12.283
+box	task-text	Phase 3 (only if needed) / R4 Split workers vs. sessions	558.477	125.5	143.047	12.283
+box	title	Concurrency improvements (#135)	253.438	9	277.125	20
+canvas	0	0	784	196
+font	Liberation Sans	678

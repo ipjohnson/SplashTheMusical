@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd7804eb1bdc2fdd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	arrow	arrow	solid
+edge	B	C	arrow	arrow	solid
+edge	B	D	arrow	arrow	solid
+edge	C	F	arrow	arrow	solid
+edge	D	G	arrow	arrow	solid
+edge	E	K	arrow	arrow	solid
+edge	F	E	arrow	arrow	solid
+edge	G	E	arrow	arrow	solid
+edge	K	L	arrow	arrow	solid
+node	A	SpeechSDKRemoteClientApp	rect
+node	B	SpeechSDKRemoteClientAppCore	rect
+node	C	SpeechSDKRemoteClientGRPC	rect
+node	D	SpeechSDKRemoteClientWebSocket	rect
+node	E	SpeechSDKRemoteServiceCore	rect
+node	F	SpeechSDKRemoteServiceGRPC	rect
+node	G	SpeechSDKRemoteServiceWebSocket	rect
+node	K	Speech SDK	rect
+node	L	Speech Service	rect
+type	flowchart-v2

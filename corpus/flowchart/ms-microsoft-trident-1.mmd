@@ -1,0 +1,8 @@
+flowchart LR
+  A["image.yaml"]
+  F["by-&lt;axis&gt;/&lt;value&gt;.yaml fragments"]
+  A --> M["matrix expansion"]
+  F --> M
+  M --> C["cells"]
+  C --> IC["Image Customizer container"]
+  IC --> O["artifacts"]

@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae989a48afa66a2f
+box	section	Azure DevOps	10	140	71.531	12.283
+box	section	GH PR	10	80	34.844	12
+box	section	Helix	10	188	24.453	12
+box	section	Known Issues Infrastructure	10	224	136.344	12
+box	task	Azure DevOps / Build Runtimes and Libs	154	122	80	20
+box	task	Azure DevOps / Build Tests	234	146	79	20
+box	task	GH PR / Merge Step	630	98	79	20
+box	task	GH PR / Send PR using AZDO Plugin	75	50	79	20
+box	task	GH PR / Workitem Analysis	551	74	79	20
+box	task	Helix / Report Tests to Azure DevOps	392	194	79	20
+box	task	Helix / Run Tests	313	170	79	20
+box	task	Known Issues Infrastructure / Lookup known strings in issues	471	218	80	20
+box	task-text	Azure DevOps / Build Runtimes and Libs	239	125.5	118.625	12
+box	task-text	Azure DevOps / Build Tests	247	149.5	53	12
+box	task-text	GH PR / Merge Step	641.063	101.5	56.875	12.283
+box	task-text	GH PR / Send PR using AZDO Plugin	159	53.5	140.031	12.283
+box	task-text	GH PR / Workitem Analysis	635	77.5	89.656	12.283
+box	task-text	Helix / Report Tests to Azure DevOps	476	197.5	147.766	12.283
+box	task-text	Helix / Run Tests	328.141	173.5	48.719	12
+box	task-text	Known Issues Infrastructure / Lookup known strings in issues	556	221.5	152.25	12.283
+box	title	Execution of a PR in our CI	283.445	9	217.109	20
+canvas	0	0	784	292
+font	Liberation Sans	512

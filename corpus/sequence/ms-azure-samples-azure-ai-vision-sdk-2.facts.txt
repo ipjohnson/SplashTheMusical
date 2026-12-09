@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4419eef86cde6cac
+accept	yes
+actor	App	Mobile app (iOS / Android)	participant
+actor	Backend	Backend sample	participant
+actor	Face	Azure Face service	participant
+actor	Website	Sample website	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	Backend	solid	filled	POST /api/attestation/challenge
+message	App	Backend	solid	filled	POST /api/attestation/register + client encryption cert (first run)
+message	App	Backend	solid	filled	POST /api/attestation/verify + client encryption cert (returning device)
+message	App	Backend	solid	filled	POST /api/liveness/digest (signed result digest)
+message	App	Backend	solid	filled	POST /api/session/token (encrypted + signed)
+message	App	Face	solid	filled	Run Face liveness with the token
+message	App	Website	solid	filled	Open validated result callback (if provided)
+message	Backend	App	dashed	filled	Face token encrypted to client session key
+message	Backend	App	dashed	filled	one-time challengeHash
+message	Backend	App	dashed	filled	per-session server encryption public key
+message	Backend	Face	solid	filled	Poll result (server-held credentials)
+message	Backend	Face	solid	filled	createSession
+message	Backend	Website	dashed	filled	Session page with QR / App Link
+message	Backend	Website	dashed	filled	final result
+message	Face	Backend	dashed	filled	liveness decision
+message	Face	Backend	dashed	filled	sessionId + auth token
+message	Website	App	dashed	filled	Open link with sessionId
+message	Website	Backend	solid	filled	GET /api/session/result
+message	Website	Backend	solid	filled	Submit Face resource + API key
+note	over	App,Backend	2. Prove the device is genuine
+note	over	App,Backend	3. Release the Face token — only to attested devices
+note	over	App,Face	4. Run the liveness check
+note	over	Website,Face	1. Create session on the website
+note	over	Website,Face	5. Return the outcome
+note	right	Backend	Verify App Attest / Key Attestation + Play Integrity
+type	sequence

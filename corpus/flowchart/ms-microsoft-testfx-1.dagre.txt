@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2edb8d16827cfedf
+layout	1
+graph	TB	50	20	50	8	8
+node	Author		152	45
+node	Framework		152	66
+node	Tests		152	66
+node	SDK		152	87
+node	Adapter		152	66
+node	VSTest		152	45
+node	MTP		152	87
+node	Other		152	66
+node	Extensions		152	66
+node	Tools		152	66
+edge	Author	Framework	L_Author_Framework_0	1	1	0	0	10	c
+edge	Framework	Tests	L_Framework_Tests_0	1	1	0	0	10	c
+edge	SDK	Tests	L_SDK_Tests_0	1	1	0	0	10	c
+edge	Tests	Adapter	L_Tests_Adapter_0	1	1	0	0	10	c
+edge	Adapter	VSTest	L_Adapter_VSTest_0	1	1	0	0	10	c
+edge	Adapter	MTP	L_Adapter_MTP_0	1	1	0	0	10	c
+edge	Other	MTP	L_Other_MTP_0	1	1	0	0	10	c
+edge	MTP	Extensions	L_MTP_Extensions_0	1	1	0	0	10	c
+edge	Tools	MTP	L_Tools_MTP_0	1	1	0	0	10	c
+size	673	683
+place	Author	84	30.5	152	45
+place	Framework	84	146.5	152	66
+place	Tests	185	273	152	66
+place	SDK	286	146.5	152	87
+place	Adapter	185	389	152	66
+place	VSTest	175	515.5	152	45
+place	MTP	387	515.5	152	87
+place	Other	387	389	152	66
+place	Extensions	387	642	152	66
+place	Tools	589	389	152	66
+route	Author	Framework	L_Author_Framework_0			84,53 84,78 84,113.5
+route	Framework	Tests	L_Framework_Tests_0			84,179.5 84,215 127.5344827586207,240
+route	SDK	Tests	L_SDK_Tests_0			286,190 286,215 242.4655172413793,240
+route	Tests	Adapter	L_Tests_Adapter_0			185,306 185,331 185,356
+route	Adapter	VSTest	L_Adapter_VSTest_0			179.31034482758622,422 175,447 175,493
+route	Adapter	MTP	L_Adapter_MTP_0			236.77586206896552,422 276,447 316.5109489051095,472
+route	Other	MTP	L_Other_MTP_0			387,422 387,447 387,472
+route	MTP	Extensions	L_MTP_Extensions_0			387,559 387,584 387,609
+route	Tools	MTP	L_Tools_MTP_0			589,422 589,447 463,489.7277227722772

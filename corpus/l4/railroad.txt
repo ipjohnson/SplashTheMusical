@@ -22,6 +22,14 @@ railroad/e2e-railroad-pr-check-ir-multiple-rules-in-one-diagram	pass
 railroad/e2e-railroad-pr-check-ir-optional-and-repetition-operators	pass
 railroad/e2e-railroad-pr-check-ir-sequences-and-choices	pass
 railroad/e2e-railroad-pr-check-peg-ordered-choice-and-suffixes	pass
+railroad/gh-brainfkt-mermaid-preview-offline-1	pass
+railroad/gh-lulufoo-lulu-board-1	pass
+railroad/gh-mmd-toolkit-mmd-toolkit-1	pass
+railroad/gh-mmd-toolkit-mmd-toolkit-2	pass
+railroad/gh-robog-two-mermaid-compiler-rust-1	pass
+railroad/gh-sebastian-software-ferriki-1	pass
+railroad/gh-smolblackhole-mermaid-elk-renderer-1	pass
+railroad/gh-xo-zuzu-2	pass
 railroad/mermaider-railroad-abnf-repeats	pass
 railroad/mermaider-railroad-abnf-trailing-comment	n/a
 railroad/mermaider-railroad-abnf-uri	pass

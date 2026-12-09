@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e089cee02cd0d10b
+box	edge	App --> Cache	164	752.5	187.594	0
+box	edge	App --> DB	164	380.5	187.594	365.75
+box	edge	App --> Log	164	755.625	187.594	153.875
+box	edge	App --> Messaging	164	595.5	187.594	153.875
+box	edge	App --> Sec	164	758.75	187.594	307.75
+box	edge	App --> Util	164	761.875	187.594	509.125
+box	edge	App --> Web	164	118	187.594	625.125
+box	edge	SLF4J --> Logback	531.594	921.5	138.938	0
+box	edge-label	App --> Cache	255.664	741.5	48.266	21
+box	edge-label	App --> DB	244	369.5	71.594	21
+box	edge-label	App --> Log	257.219	898.5	45.156	21
+box	edge-label	App --> Messaging	245.945	584.5	67.703	21
+box	edge-label	App --> Sec	255.68	1055.5	48.234	21
+box	edge-label	App --> Util	258.398	1260	42.797	21
+box	edge-label	App --> Web	266.953	107	25.687	21
+box	edge-label	SLF4J --> Logback	555.594	910.5	94.938	21
+box	group	Cache	355.594	694	200	117
+box	group	DB	355.594	264	200	233
+box	group	Log	355.594	851	494.937	117
+box	group	Messaging	355.594	537	200	117
+box	group	Sec	355.594	1008	200	117
+box	group	Util	355.594	1165	200	212
+box	group	Web	355.594	12	200	212
+box	node	App	12	730	152	45
+box	node	Hibernate	379.594	312	152	45
+box	node	Jackson	379.594	1308	152	45
+box	node	Kafka	379.594	585	152	45
+box	node	Logback	674.531	899	152	45
+box	node	Lombok	379.594	1213	152	45
+box	node	PgDriver	379.594	407	152	66
+box	node	Redis	379.594	742	152	45
+box	node	SLF4J	379.594	899	152	45
+box	node	SpringMVC	379.594	60	152	45
+box	node	SpringSec	379.594	1056	152	45
+box	node	Thymeleaf	379.594	155	152	45
+canvas	4	4	854.531	1381
+font	Liberation Sans	600

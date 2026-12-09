@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 14444bb471584e05
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	[*]start@root	s1	none	arrow	solid
+edge	s0	s1	none	arrow	solid	a tab is current
+edge	s0	s2	none	arrow	solid	you click the icon [and this tab has no id]
+edge	s1	s0	none	arrow	solid	the tab goes away
+edge	s1	s3	none	arrow	solid	you click the icon
+edge	s2	s4	none	arrow	solid	a tab is current
+edge	s4	s2	none	arrow	solid	the tab goes away
+edge	s4	s3	none	arrow	solid	you click the icon
+group	legend	Legend	lg0,lg1,lg2
+node	[*]start@root		sm-circ
+node	lg0	Waiting	rounded
+node	lg1	Injected	rounded
+node	lg2	Ignored	rounded
+node	s0	This tab has no id	rounded
+node	s1	Waiting for a click	rounded
+node	s2	Click ignored	rounded
+node	s3	Converter script injected	rounded
+node	s4	Tab is back	rounded
+preamble-title	Toolbar click when the tab has no id
+type	stateDiagram

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9a63a9403706c723
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	drains as it fills
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	page-tail packing
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	record complete
+edge	H	I	none	arrow	solid
+group	Replay	Replay (AofProcessor)	F,G,H,I
+group	Write	Write (GarnetLog)	A,B,C,D,E
+node	A	EnqueueObjectChunked / EnqueueSpanChunked	rect
+node	B	ChunkedObjectSerializer ring buffer	rect
+node	C	TsavoriteLog.Consume	rect
+node	D	WriteOneRecord: pack Key/Value/Input segments into a chunk entry	rect
+node	E	AOF pages	cyl
+node	F	scan entries	rect
+node	G	AofChunkedRecordReader.ReadChunk group by objectId	rect
+node	H	ChunkedAccumulator key + value seq + input	rect
+node	I	dispatch op to the store	rect
+type	flowchart-v2

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 93e14054ec11f651
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	Q	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	C	E	none	arrow	solid
+edge	Q	B	none	arrow	solid
+edge	Q	C	none	arrow	solid
+node	A	crush_placements 12 instance uids, already decoded and trusted	rect
+node	B	iss listings 12 hits out of 12	rect
+node	C	iso listings 0 hits out of 12	rect
+node	D	iss is the bag (now ivx)	rect
+node	E	iso is some other container	rect
+node	Q	for each uid: is it in the newest container listing sent before it?	diam
+type	flowchart-v2

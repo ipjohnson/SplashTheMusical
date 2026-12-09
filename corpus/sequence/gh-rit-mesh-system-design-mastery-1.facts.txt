@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e84a4d9d01e67cd4
+accept	yes
+actor	P0	Game server - authoritat	participant
+actor	P1	Matchmaker	participant
+actor	P2	Persist results	participant
+actor	P3	Anti-cheat	participant
+block	alt	operation succeeds
+config	look	"neo"
+config	theme	"redux-color"
+divider	operation fails
+drawn	yes
+message	P0	P0	dashed	filled	confirm to user
+message	P0	P0	dashed	filled	return error or fallback
+message	P0	P1	solid	filled	submit request
+message	P1	P0	dashed	filled	response
+message	P1	P2	solid	filled	validate and process
+message	P2	P1	dashed	filled	response
+message	P2	P3	solid	filled	query or persist data
+message	P3	P2	dashed	filled	result
+message	P3	P3	dashed	filled	log error and retry
+type	sequence

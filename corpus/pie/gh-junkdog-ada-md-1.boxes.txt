@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee2cfd82dd0557ac
+box	legend	Encode	441	213	79.672	19
+box	legend	Layout	441	191	73.047	19
+box	legend	Paint	441	235	60.75	19
+box	slice	Encode	40	225	293.74	185
+box	slice	Layout	225	40	185	334.668
+box	slice	Paint	40	40	185	185
+box	title	Frame time	161.797	2	126.406	28
+canvas	0	0	569.672	450
+font	Liberation Sans	72

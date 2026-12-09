@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a7cf6f032c900e64
+accept	yes
+actor	api	Orders API	participant
+actor	fd	Front Door	participant
+actor	notify	Order confirmation	participant
+actor	sb	orders.created	participant
+actor	sql	orders-db	participant
+actor	web	Storefront	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	api	fd	dashed	filled	reply (+0.58 s)
+message	api	sb	solid	open	OrderCreated (+0.58 s)
+message	api	sql	solid	filled	OrderCreated (+0.58 s) EF Core
+message	fd	api	solid	filled	PlaceOrder (+0.27 s) POST /orders
+message	fd	web	dashed	filled	reply (+0.27 s)
+message	sb	notify	solid	open	OrderCreated (+0.88 s) Subscription
+message	sql	api	dashed	filled	reply (+0.83 s)
+message	web	fd	solid	filled	PlaceOrder (+0.00 s) HTTPS
+preamble-title	PlaceOrder #1 · 1.35 s end to end · 1 copy
+type	sequence

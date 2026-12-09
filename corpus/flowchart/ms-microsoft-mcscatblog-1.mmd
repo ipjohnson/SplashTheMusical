@@ -1,0 +1,12 @@
+flowchart TB
+    subgraph WITHOUT["Without memory"]
+        A1["Session 1<br/>learns your context"]
+        A2["Session 2<br/>starts from zero"]
+        A3["Session 3<br/>starts from zero"]
+    end
+    subgraph WITHMEM["With memory"]
+        B1["Session 1"] --> M[("durable memory store")]
+        M --> B2["Session 2<br/>recalls and builds on it"]
+        M --> B3["Session 3<br/>recalls and builds on it"]
+    end
+    WITHOUT ~~~ WITHMEM

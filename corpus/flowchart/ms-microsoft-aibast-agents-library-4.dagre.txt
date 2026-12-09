@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13e86b6eafedf560
+layout	1
+graph	TB	50	20	50	8	8
+node	n_DP_01		152	171
+node	n_DP_02		152	171
+node	n_DP_03		152	171
+node	n_DP_04		152	171
+node	n_DP_05		152	171
+node	n_DP_06		156.484375	171
+edge	n_DP_01	n_DP_02	L_n_DP_01_n_DP_02_0	1	1	0	0	10	c
+edge	n_DP_02	n_DP_03	L_n_DP_02_n_DP_03_0	1	1	0	0	10	c
+edge	n_DP_03	n_DP_04	L_n_DP_03_n_DP_04_0	1	1	0	0	10	c
+edge	n_DP_04	n_DP_05	L_n_DP_04_n_DP_05_0	1	1	0	0	10	c
+edge	n_DP_05	n_DP_06	L_n_DP_05_n_DP_06_0	1	1	0	0	10	c
+size	172.484375	1292
+place	n_DP_01	86.2421875	93.5	152	171
+place	n_DP_02	86.2421875	314.5	152	171
+place	n_DP_03	86.2421875	535.5	152	171
+place	n_DP_04	86.2421875	756.5	152	171
+place	n_DP_05	86.2421875	977.5	152	171
+place	n_DP_06	86.2421875	1198.5	156.484375	171
+route	n_DP_01	n_DP_02	L_n_DP_01_n_DP_02_0			86.2421875,179 86.2421875,204 86.2421875,229
+route	n_DP_02	n_DP_03	L_n_DP_02_n_DP_03_0			86.2421875,400 86.2421875,425 86.2421875,450
+route	n_DP_03	n_DP_04	L_n_DP_03_n_DP_04_0			86.2421875,621 86.2421875,646 86.2421875,671
+route	n_DP_04	n_DP_05	L_n_DP_04_n_DP_05_0			86.2421875,842 86.2421875,867 86.2421875,892
+route	n_DP_05	n_DP_06	L_n_DP_05_n_DP_06_0			86.2421875,1063 86.2421875,1088 86.2421875,1113

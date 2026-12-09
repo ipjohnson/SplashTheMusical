@@ -1,0 +1,6 @@
+flowchart LR
+  IF[IF<br/>fetch + predict] --> IR[IR<br/>buffer + decode]
+  IR --> ISS[ISSUE / EX1<br/>hazards, dispatch,<br/>early execution]
+  ISS --> EX2[EX2<br/>LS and MULT only]
+  ISS --> WB[COMMIT / WB]
+  EX2 --> WB

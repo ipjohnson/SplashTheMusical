@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fda9e1106fda575e
+accept	yes
+actor	Butler	Butler	participant
+actor	TAP/SIA	TAP/SIA	participant
+actor	datalinker	datalinker	participant
+actor	storage	storage	participant
+actor	user	user	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Butler	datalinker	solid	filled	Signed 1hr lifetime URL
+message	Butler	storage	solid	filled-both	Locate image
+message	TAP/SIA	user	solid	filled	VOTable w/DataLink URL
+message	datalinker	Butler	solid	filled	GET signed URL
+message	datalinker	user	solid	filled	DataLink record w/URL
+message	storage	user	solid	filled	Desired image
+message	user	TAP/SIA	solid	filled	Image search
+message	user	datalinker	solid	filled	GET DataLink URL
+message	user	storage	solid	filled	GET with signed 1hr lifetime URL
+type	sequence

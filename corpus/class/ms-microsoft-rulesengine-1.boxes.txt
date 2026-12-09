@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b74c76a9b557f056
+box	class	ActionInfo	837.117	1258.5	181.172	135
+box	class	ActionResult	316.033	594.5	202.203	135
+box	class	ActionRuleResult	77.5	387.5	275.984	114
+box	class	Rule	719.443	594.5	317.391	282
+box	class	RuleActions	822.32	1030.5	210.766	135
+box	class	RuleResultTree	496.078	282.5	358.094	219
+box	class	ScopedParam	342.126	1030.5	186.25	135
+box	class	Workflow	370.354	12	340.594	198
+box	relation	ActionRuleResult --> ActionResult	215.492	501.5	171.275	75.75
+box	relation	Rule --> Rule	699.443	692.5	20	86
+box	relation	Rule --> RuleActions	927.703	893.75	0	136.75
+box	relation	Rule --> ScopedParam	462.96	893.75	365.613	136.75
+box	relation	RuleActions --> ActionInfo	927.703	1182.75	0	75.75
+box	relation	RuleResultTree --> ActionResult	447.501	501.5	171.275	87
+box	relation	RuleResultTree --> Rule	731.474	501.5	97.099	87
+box	relation	RuleResultTree --> RuleResultTree	476.078	359.5	20	65
+box	relation	Workflow --> Rule	594.083	227.25	374.404	367.25
+box	relation	Workflow --> ScopedParam	56.5	227.25	430.719	803.25
+box	relation-label	Rule --> Rule	632.411	702.5	63.031	21
+box	relation-label	Rule --> RuleActions	904.703	949	45.922	21
+box	relation-label	Rule --> ScopedParam	731.738	949	81.703	21
+box	relation-label	RuleResultTree --> RuleResultTree	393.484	359	78.594	21
+box	relation-label	Workflow --> Rule	950.487	391.75	35.797	21
+box	relation-label	Workflow --> ScopedParam	12	725	88.703	21
+canvas	4	4	1040.833	1397.5
+font	Liberation Sans	1626

@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fe1a92fdc478bdae
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	chain	result2	none	arrow	solid
+edge	custom	store	none	arrow	solid
+edge	eval	chain	none	arrow	solid
+edge	factory	which2	none	arrow	solid
+edge	has	factory	none	arrow	solid	yes
+edge	has	none	none	arrow	solid	no
+edge	none	store	none	arrow	solid
+edge	onfailure	has	none	arrow	solid
+edge	onsuccess	has	none	arrow	solid
+edge	out	store	none	arrow	solid
+edge	result	which	none	arrow	solid
+edge	result2	store	none	arrow	solid
+edge	which	onfailure	none	arrow	solid	false
+edge	which	onsuccess	none	arrow	solid	true
+edge	which2	custom	none	arrow	solid	custom
+edge	which2	eval	none	arrow	solid	EvaluateRule
+edge	which2	out	none	arrow	solid	OutputExpression
+node	chain	ExecuteActionWorkflowAsync target workflow and rule	rect
+node	custom	Your ActionBase.Run	rect
+node	eval	Run another rule with filtered and extra inputs	rect
+node	factory	ActionFactory creates a new action instance by name (case-insensitive)	rect
+node	has	Action defined?	diam
+node	none	Output is null	rect
+node	onfailure	Rule.Actions.OnFailure	rect
+node	onsuccess	Rule.Actions.OnSuccess	rect
+node	out	Evaluate Context.expression against the rule's inputs	rect
+node	result	Rule result	rect
+node	result2	Target rule evaluated, its own action runs	rect
+node	store	ActionResult: Output or Exception	rect
+node	which	IsSuccess?	diam
+node	which2	Which action?	diam
+type	flowchart-v2

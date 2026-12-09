@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 387673096d4631b8
+box	edge	api --> ai	868.922	114	360.641	189.48
+box	edge	api --> insights	868.922	344.52	411.508	174.48
+box	edge	api --> sql	868.922	254	360.641	63.16
+box	edge	api --> storage	868.922	330.84	360.641	63.16
+box	edge	app --> api	310.531	324	302.453	0
+box	edge	insights --> logs	1516.758	519	70.867	0
+box	edge-label	api --> ai	1009.562	83	200	60
+box	edge-label	api --> insights	1068.437	503.5	82.25	30
+box	edge-label	api --> sql	1033.398	238.5	152.328	30
+box	edge-label	api --> storage	1033.398	378.5	152.328	30
+box	edge-label	app --> api	384.531	308.5	124.453	30
+box	group	func	592.984	222	332.578	171
+box	group	iPhone	12	222	322.531	171
+box	group	rg	568.984	12	1226.641	561
+box	node	ai	1233.562	69	325.688	90
+box	node	api	616.984	279	251.937	90
+box	node	app	36	279	274.531	90
+box	node	insights	1284.43	489	232.328	60
+box	node	logs	1591.625	489	180	60
+box	node	sql	1233.562	209	248.266	90
+box	node	storage	1233.562	349	334.062	90
+canvas	4	4	1799.625	577
+font	Liberation Sans	754

@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e6e7a2e5e1b90f6
+box	class	ErrorChunk	12.567	190.824	171.121	138.538
+box	class	StreamChunk	25.258	12.138	145.749	138.706
+box	relation	StreamChunk --> ErrorChunk	97.265	167.735	0.651	22.975
+canvas	4.567	-46	187.121	383.362
+font	Liberation Sans	160

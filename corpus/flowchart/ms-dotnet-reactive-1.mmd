@@ -1,0 +1,4 @@
+graph TD
+  wpf["System.Reactive.Wpf
+  (also contains DispatcherScheduler)"] -->|IScheduler type reference| rx
+  rx["System.Reactive"] -->|TypeForwarder to DispatcherScheduler| wpf

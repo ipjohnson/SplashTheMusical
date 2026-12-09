@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c1aa7e60f0873c2
+box	class	celula	260.063	12	117.414	177
+box	class	celula_ingenua	417.477	12	148.141	177
+box	class	contador_mapa	605.617	33	148.109	135
+box	class	vetor2	12	12	208.062	177
+canvas	4	4	757.727	193
+font	Liberation Sans	422

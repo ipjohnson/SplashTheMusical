@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 358808ac456bf328
+accept	yes
+annotation	FPGA	«Interface»
+annotation	IDMA	«Interface»
+annotation	ISerialPort	«Interface»
+annotation	LMS7002M	«Interface»
+annotation	RFStream	«Interface»
+class	FPGA	FPGA
+class	IDMA	IDMA
+class	ISerialPort	ISerialPort
+class	LMS7002M	LMS7002M
+class	RFStream	RFStream
+class	RFStream_X8	RFStream_X8
+class	StreamComposite	StreamComposite
+class	TRXLooper	TRXLooper
+config	class.hideEmptyMembersBox	true
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+relation	FPGA	ISerialPort	none	arrow	dashed
+relation	LMS7002M	ISerialPort	none	arrow	dashed
+relation	RFStream	RFStream_X8	triangle	none	solid
+relation	RFStream	StreamComposite	triangle	none	solid
+relation	RFStream	TRXLooper	triangle	none	solid
+relation	StreamComposite	RFStream	diamond	none	solid
+relation	TRXLooper	FPGA	none	arrow	dashed
+relation	TRXLooper	IDMA	none	arrow	dashed
+relation	TRXLooper	LMS7002M	none	arrow	dashed
+type	classDiagram

@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a1e452c852e0ef43
+box	edge	Audit --> Define	164	34.5	36	38.333
+box	edge	Bail --> Barg	552	159.917	36	0
+box	edge	Barg --> Bail	548	168.25	36	0
+box	edge	Code --> Define	164	81.167	36	38.333
+box	edge	Define --> Barg	356	77	36	82.917
+box	edge	Place --> Press	164	204.5	36	0
+box	edge	Risk --> Signal	164	289.5	36	0
+box	edge	Signal --> Barg	356	168.25	36	121.25
+box	node	Audit	12	12	152	45
+box	node	Bail	588	141.583	152	45
+box	node	Barg	396	141.583	152	45
+box	node	Code	12	97	152	45
+box	node	Define	204	54.5	152	45
+box	node	Place	12	182	152	45
+box	node	Press	204	182	152	45
+box	node	Risk	12	267	152	45
+box	node	Signal	204	267	152	45
+canvas	4	4	744	316
+font	Liberation Sans	176

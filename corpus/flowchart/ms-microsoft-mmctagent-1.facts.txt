@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cf8a67ea97b6a7aa
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CG1	CG2	none	arrow	dotted	NEXT_GROUP
+edge	CG1	CH1	none	arrow	solid	HAS_CHAPTER
+edge	CG1	CH2	none	arrow	solid	HAS_CHAPTER
+edge	CG2	CH3	none	arrow	solid	HAS_CHAPTER
+edge	CH1	CH2	none	arrow	dotted	NEXT_CHAPTER
+edge	CH1	EV1	none	arrow	solid	HAS_EVENT
+edge	CH1	EV2	none	arrow	solid	HAS_EVENT
+edge	CH1	KF1	none	arrow	solid	HAS_KEYFRAME
+edge	CH1	KF2	none	arrow	solid	HAS_KEYFRAME
+edge	CH1	TR1	none	arrow	solid	HAS_TRANSCRIPT
+edge	CH2	CH3	none	arrow	dotted	NEXT_CHAPTER
+edge	CH2	EV3	none	arrow	solid	HAS_EVENT
+edge	EV1	EV2	none	arrow	dotted	NEXT_EVENT
+edge	EV1	EV3	none	arrow	thick	CAUSES
+edge	EV1	OB1	none	arrow	solid	CONTAINS
+edge	EV2	EV3	none	arrow	dotted	SIMILAR_TO
+node	CG1	🗂 ChapterGroup 1	rect
+node	CG2	🗂 ChapterGroup 2	rect
+node	CH1	📖 Chapter 1	rect
+node	CH2	📖 Chapter 2	rect
+node	CH3	📖 Chapter 3	rect
+node	EV1	⚡ Event A	rect
+node	EV2	⚡ Event B	rect
+node	EV3	⚡ Event C	rect
+node	KF1	🖼 Keyframe 1	rect
+node	KF2	🖼 Keyframe 2	rect
+node	OB1	🏷 Object	rect
+node	TR1	🎙 Transcript	rect
+type	flowchart-v2

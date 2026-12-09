@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a97358130a048aea
+accept	yes
+attribute	AzureModel	+string provider
+attribute	Model	+Connection connection
+attribute	Model	+ModelOptions options
+attribute	Model	+string apiType
+attribute	Model	+string id
+attribute	Model	+string provider
+class	AzureModel	AzureModel
+class	Model	Model
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	AzureModel
+relation	Model	AzureModel	triangle	none	solid
+type	classDiagram

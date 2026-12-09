@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f27cfbad573787d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ACCOUNT	ACCOUNT
+entity	USER	USER
+label	ACCOUNT
+label	USER
+label	account
+relation	USER	ACCOUNT	zero-or-one	zero-or-more	non-identifying	account
+type	er

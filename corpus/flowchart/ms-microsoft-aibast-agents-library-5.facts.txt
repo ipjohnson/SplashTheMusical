@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f8e4fece8f8019b1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_CG_01	n_CG_02	none	arrow	solid
+edge	n_CG_02	n_CG_03	none	arrow	solid
+edge	n_CG_03	n_CG_04	none	arrow	solid
+node	n_CG_01	CG-01: gap_analysis Quality Manager Analyze quality measures and surface high-priority gaps	rect
+node	n_CG_02	CG-02: cohort_review Care Coordinator Stratify outreach based on risk, condition severity, and engagement	rect
+node	n_CG_03	CG-03: outreach_draft Care Coordinator Launch targeted multi-channel outreach campaigns with real-time progre…	rect
+node	n_CG_04	CG-04: quality_dashboard Clinical Operations Lead Analyze care gaps to surface priority measures	rect
+type	flowchart-v2

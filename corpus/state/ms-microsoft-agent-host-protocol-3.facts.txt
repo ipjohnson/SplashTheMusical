@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e4020894f191a75e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	starting	none	arrow	solid	source registered
+edge	authRequired	starting	none	arrow	solid	credential accepted
+edge	error	starting	none	arrow	solid	definition changed
+edge	ready	authRequired	none	arrow	solid	credential expired, rejected, or revoked
+edge	ready	starting	none	arrow	solid	credential rotated
+edge	starting	authRequired	none	arrow	solid	credential needed
+edge	starting	error	none	arrow	solid	invalid definition, or declined by policy
+edge	starting	ready	none	arrow	solid	models listed
+node	[*]start@root		sm-circ
+node	authRequired	authRequired	rounded
+node	error	error	rounded
+node	ready	ready	rounded
+node	starting	starting	rounded
+type	stateDiagram

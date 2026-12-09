@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51a895322518166e
+accept	yes
+attribute	CONTACT	guid	contactid	PK
+attribute	CONTACT	string	emailaddress1
+attribute	CONTACT	string	fullname
+attribute	CR123_ORDER	decimal	cr123_totalamount
+attribute	CR123_ORDER	guid	cr123_contactid	FK
+attribute	CR123_ORDER	guid	cr123_orderid	PK
+attribute	CR123_ORDER	string	cr123_ordernumber
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CONTACT	contact (Contact)
+entity	CR123_ORDER	cr123_order (Order)
+label	contact (Contact)
+label	contactid
+label	cr123_contactid
+label	cr123_order (Order)
+label	cr123_orderid
+label	cr123_ordernumber
+label	cr123_totalamount
+label	decimal
+label	emailaddress1
+label	fullname
+label	guid
+label	guid
+label	guid
+label	places
+label	string
+label	string
+label	string
+relation	CONTACT	CR123_ORDER	one	zero-or-more	identifying	places
+type	er

@@ -1,0 +1,423 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 61fa0fa24ecbc34c
+accept	yes
+axis	x-left	Low Maturity
+axis	x-right	High Maturity
+axis	y-bottom	Low Adoption
+axis	y-top	High Adoption
+config	theme	"base"
+drawn	yes
+label	Bull (Queue)
+label	CSS Custom Properties
+label	Electron (Desktop)
+label	Ethers.js v6
+label	Express.js
+label	Fuse.js (Search)
+label	High Adoption
+label	High Maturity
+label	IPFS (Pinata)
+label	JWT + bcrypt
+label	Low Adoption
+label	Low Maturity
+label	Lucide Icons
+label	Mermaid Diagrams
+label	Node.js 20.19+
+label	ONNX Runtime Web
+label	PDF-Lib
+label	Polygon (Amoy/Mainnet)
+label	PostgreSQL (Supabase)
+label	React Native
+label	Redis
+label	Render.com Hosting
+label	Sharp (Image Processing)
+label	Socket.IO
+label	Solidity 0.8.19
+label	Technology Stack Maturity & Adoption
+label	TensorFlow.js (AI)
+label	Vanilla JS (Frontend)
+label	WebAssembly (WASM)
+label	WebRTC (P2P)
+label	Zero-Knowledge (zk-SNARKs)
+label	Zod (Validation)
+label	🌱 Emerging
+label	🏗️ Building
+label	🔬 Cutting Edge
+label	🚀 Production Ready
+point	Bull (Queue)	0.88	0.75
+point	CSS Custom Properties	0.95	0.9
+point	Electron (Desktop)	0.65	0.5
+point	Ethers.js v6	0.9	0.93
+point	Express.js	0.95	0.95
+point	Fuse.js (Search)	0.85	0.7
+point	IPFS (Pinata)	0.85	0.82
+point	JWT + bcrypt	0.95	0.96
+point	Lucide Icons	0.9	0.85
+point	Mermaid Diagrams	0.8	0.75
+point	Node.js 20.19+	0.95	0.98
+point	ONNX Runtime Web	0.35	0.25
+point	PDF-Lib	0.88	0.8
+point	Polygon (Amoy/Mainnet)	0.85	0.88
+point	PostgreSQL (Supabase)	0.9	0.92
+point	React Native	0.7	0.65
+point	Redis	0.92	0.88
+point	Render.com Hosting	0.9	0.85
+point	Sharp (Image Processing)	0.9	0.85
+point	Socket.IO	0.92	0.9
+point	Solidity 0.8.19	0.88	0.85
+point	TensorFlow.js (AI)	0.4	0.3
+point	Vanilla JS (Frontend)	0.85	0.7
+point	WebAssembly (WASM)	0.6	0.4
+point	WebRTC (P2P)	0.55	0.35
+point	Zero-Knowledge (zk-SNARKs)	0.3	0.2
+point	Zod (Validation)	0.85	0.78
+preamble-config	theme	"base"
+preamble-config	themeVariables.actorBkg	"#1a1f2e"
+preamble-config	themeVariables.actorBorder	"#36BCF7"
+preamble-config	themeVariables.actorLineColor	"#36BCF7"
+preamble-config	themeVariables.actorTextColor	"#e8edf5"
+preamble-config	themeVariables.background	"#0a0f1a"
+preamble-config	themeVariables.clusterBkg	"#0d1426"
+preamble-config	themeVariables.clusterBorder	"#7C4DFF"
+preamble-config	themeVariables.defaultLinkColor	"#36BCF7"
+preamble-config	themeVariables.edgeLabelBackground	"#1a1f2e"
+preamble-config	themeVariables.labelBoxBkgColor	"#0d1426"
+preamble-config	themeVariables.labelBoxBorderColor	"#7C4DFF"
+preamble-config	themeVariables.labelTextColor	"#e8edf5"
+preamble-config	themeVariables.lineColor	"#36BCF7"
+preamble-config	themeVariables.mainBkg	"#0a0f1a"
+preamble-config	themeVariables.nodeBkg	"#1a1f2e"
+preamble-config	themeVariables.nodeBorder	"#36BCF7"
+preamble-config	themeVariables.primaryBorderColor	"#36BCF7"
+preamble-config	themeVariables.primaryColor	"#0a0f1a"
+preamble-config	themeVariables.primaryTextColor	"#e8edf5"
+preamble-config	themeVariables.secondBkg	"#1a1f2e"
+preamble-config	themeVariables.secondaryColor	"#1a1f2e"
+preamble-config	themeVariables.signalColor	"#36BCF7"
+preamble-config	themeVariables.signalTextColor	"#e8edf5"
+preamble-config	themeVariables.tertiaryBkg	"#0d1426"
+preamble-config	themeVariables.tertiaryColor	"#0d1426"
+preamble-config	themeVariables.titleColor	"#36BCF7"
+quadrant	1	🚀 Production Ready
+quadrant	2	🔬 Cutting Edge
+quadrant	3	🌱 Emerging
+quadrant	4	🏗️ Building
+theme-variable	THEME_COLOR_LIMIT	12
+theme-variable	activationBkgColor	"#1a1f2e"
+theme-variable	activationBorderColor	"hsl(225, 27.7777777778%, 4.1176470588%)"
+theme-variable	activeTaskBkgColor	"hsl(221.25, 44.4444444444%, 30.0588235294%)"
+theme-variable	activeTaskBorderColor	"#0a0f1a"
+theme-variable	actorBkg	"#1a1f2e"
+theme-variable	actorBorder	"#36BCF7"
+theme-variable	actorLineColor	"#36BCF7"
+theme-variable	actorTextColor	"#e8edf5"
+theme-variable	altBackground	"#0d1426"
+theme-variable	altSectionBkgColor	"white"
+theme-variable	archEdgeArrowColor	"#777"
+theme-variable	archEdgeColor	"#777"
+theme-variable	archEdgeWidth	"3"
+theme-variable	archGroupBorderColor	"#000"
+theme-variable	archGroupBorderWidth	"2px"
+theme-variable	arrowheadColor	"#f5f0e5"
+theme-variable	attributeBackgroundColorEven	"#f2f2f2"
+theme-variable	attributeBackgroundColorOdd	"#ffffff"
+theme-variable	background	"#0a0f1a"
+theme-variable	border2	"hsl(223.2, 9.0196078431%, 0%)"
+theme-variable	branchLabelColor	"#e8edf5"
+theme-variable	cScale0	"hsl(221.25, 44.4444444444%, 0%)"
+theme-variable	cScale1	"hsl(225, 27.7777777778%, 0%)"
+theme-variable	cScale10	"hsl(161.25, 44.4444444444%, 0%)"
+theme-variable	cScale11	"hsl(191.25, 44.4444444444%, 0%)"
+theme-variable	cScale2	"hsl(223.2, 49.0196078431%, 0%)"
+theme-variable	cScale3	"hsl(251.25, 44.4444444444%, 0%)"
+theme-variable	cScale4	"hsl(281.25, 44.4444444444%, 0%)"
+theme-variable	cScale5	"hsl(311.25, 44.4444444444%, 0%)"
+theme-variable	cScale6	"hsl(341.25, 44.4444444444%, 0%)"
+theme-variable	cScale7	"hsl(11.25, 44.4444444444%, 0%)"
+theme-variable	cScale8	"hsl(71.25, 44.4444444444%, 75%)"
+theme-variable	cScale9	"hsl(131.25, 44.4444444444%, 0%)"
+theme-variable	cScaleInv0	"#ffffff"
+theme-variable	cScaleInv1	"#ffffff"
+theme-variable	cScaleInv10	"#ffffff"
+theme-variable	cScaleInv11	"#ffffff"
+theme-variable	cScaleInv2	"#ffffff"
+theme-variable	cScaleInv3	"#ffffff"
+theme-variable	cScaleInv4	"#ffffff"
+theme-variable	cScaleInv5	"#ffffff"
+theme-variable	cScaleInv6	"#ffffff"
+theme-variable	cScaleInv7	"#ffffff"
+theme-variable	cScaleInv8	"rgb(46.0416666667, 35.4166666667, 92.0833333333)"
+theme-variable	cScaleInv9	"#ffffff"
+theme-variable	cScaleLabel0	"#e8edf5"
+theme-variable	cScaleLabel1	"#e8edf5"
+theme-variable	cScaleLabel10	"#e8edf5"
+theme-variable	cScaleLabel11	"#e8edf5"
+theme-variable	cScaleLabel2	"#e8edf5"
+theme-variable	cScaleLabel3	"#e8edf5"
+theme-variable	cScaleLabel4	"#e8edf5"
+theme-variable	cScaleLabel5	"#e8edf5"
+theme-variable	cScaleLabel6	"#e8edf5"
+theme-variable	cScaleLabel7	"#e8edf5"
+theme-variable	cScaleLabel8	"#e8edf5"
+theme-variable	cScaleLabel9	"#e8edf5"
+theme-variable	cScalePeer0	"hsl(221.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer1	"hsl(225, 27.7777777778%, 0%)"
+theme-variable	cScalePeer10	"hsl(161.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer11	"hsl(191.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer2	"hsl(223.2, 49.0196078431%, 0%)"
+theme-variable	cScalePeer3	"hsl(251.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer4	"hsl(281.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer5	"hsl(311.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer6	"hsl(341.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer7	"hsl(11.25, 44.4444444444%, 0%)"
+theme-variable	cScalePeer8	"hsl(71.25, 44.4444444444%, 65%)"
+theme-variable	cScalePeer9	"hsl(131.25, 44.4444444444%, 0%)"
+theme-variable	classText	"#e8edf5"
+theme-variable	clusterBkg	"#0d1426"
+theme-variable	clusterBorder	"#7C4DFF"
+theme-variable	commitLabelBackground	"#1a1f2e"
+theme-variable	commitLabelColor	"#e5e0d1"
+theme-variable	commitLabelFontSize	"10px"
+theme-variable	compositeBackground	"#0a0f1a"
+theme-variable	compositeBorder	"#36BCF7"
+theme-variable	compositeTitleBackground	"#0a0f1a"
+theme-variable	critBkgColor	"red"
+theme-variable	critBorderColor	"#ff8888"
+theme-variable	cynefin.arrowColor	"#36BCF7"
+theme-variable	cynefin.arrowWidth	2
+theme-variable	cynefin.boundaryColor	"#36BCF7"
+theme-variable	cynefin.boundaryWidth	2
+theme-variable	cynefin.chaoticBg	"#FBE9E7"
+theme-variable	cynefin.clearBg	"#FFF8E1"
+theme-variable	cynefin.cliffColor	"#8B0000"
+theme-variable	cynefin.cliffWidth	4
+theme-variable	cynefin.complexBg	"#E8F5E9"
+theme-variable	cynefin.complicatedBg	"#E3F2FD"
+theme-variable	cynefin.confusionBg	"#F3E5F5"
+theme-variable	cynefin.domainFontSize	16
+theme-variable	cynefin.itemFontSize	12
+theme-variable	cynefin.labelColor	"#e8edf5"
+theme-variable	cynefin.textColor	"#e8edf5"
+theme-variable	defaultLinkColor	"#36BCF7"
+theme-variable	doneTaskBkgColor	"lightgrey"
+theme-variable	doneTaskBorderColor	"grey"
+theme-variable	dropShadow	"drop-shadow( 1px 2px 2px rgba(185,185,185,1))"
+theme-variable	edgeLabelBackground	"#1a1f2e"
+theme-variable	emArrowhead	"#36BCF7"
+theme-variable	emCommandFill	"#bcd6fe"
+theme-variable	emCommandStroke	"#679ac3"
+theme-variable	emEventFill	"#ffb778"
+theme-variable	emEventStroke	"#c19a0f"
+theme-variable	emProcessorFill	"#edb3f6"
+theme-variable	emProcessorStroke	"#b88cbf"
+theme-variable	emReadModelFill	"#d3f1a2"
+theme-variable	emReadModelStroke	"#a3b732"
+theme-variable	emRelationStroke	"#36BCF7"
+theme-variable	emSwimlaneBackgroundOdd	"rgb(250,250,250)"
+theme-variable	emSwimlaneBackgroundStroke	"rgb(240,240,240)"
+theme-variable	emUiFill	"white"
+theme-variable	emUiStroke	"#dbdada"
+theme-variable	errorBkgColor	"#0d1426"
+theme-variable	errorTextColor	"#f2ebd9"
+theme-variable	excludeBkgColor	"#eeeeee"
+theme-variable	fillType0	"#0a0f1a"
+theme-variable	fillType1	"#1a1f2e"
+theme-variable	fillType2	"hsl(285.25, 44.4444444444%, 7.0588235294%)"
+theme-variable	fillType3	"hsl(289, 27.7777777778%, 14.1176470588%)"
+theme-variable	fillType4	"hsl(157.25, 44.4444444444%, 7.0588235294%)"
+theme-variable	fillType5	"hsl(161, 27.7777777778%, 14.1176470588%)"
+theme-variable	fillType6	"hsl(349.25, 44.4444444444%, 7.0588235294%)"
+theme-variable	fillType7	"hsl(353, 27.7777777778%, 14.1176470588%)"
+theme-variable	flowContainerStroke	"hsl(225, 0%, 4.1176470588%)"
+theme-variable	fontFamily	"\"trebuchet ms\", verdana, arial, sans-serif"
+theme-variable	fontSize	"16px"
+theme-variable	fontWeight	"normal"
+theme-variable	git0	"hsl(221.25, 44.4444444444%, 0%)"
+theme-variable	git1	"hsl(225, 27.7777777778%, 0%)"
+theme-variable	git2	"hsl(223.2, 49.0196078431%, 0%)"
+theme-variable	git3	"hsl(191.25, 44.4444444444%, 0%)"
+theme-variable	git4	"hsl(161.25, 44.4444444444%, 0%)"
+theme-variable	git5	"hsl(131.25, 44.4444444444%, 0%)"
+theme-variable	git6	"hsl(281.25, 44.4444444444%, 0%)"
+theme-variable	git7	"hsl(341.25, 44.4444444444%, 0%)"
+theme-variable	gitBranchLabel0	"#e8edf5"
+theme-variable	gitBranchLabel1	"#e8edf5"
+theme-variable	gitBranchLabel2	"#e8edf5"
+theme-variable	gitBranchLabel3	"#e8edf5"
+theme-variable	gitBranchLabel4	"#e8edf5"
+theme-variable	gitBranchLabel5	"#e8edf5"
+theme-variable	gitBranchLabel6	"#e8edf5"
+theme-variable	gitBranchLabel7	"#e8edf5"
+theme-variable	gitInv0	"#ffffff"
+theme-variable	gitInv1	"#ffffff"
+theme-variable	gitInv2	"#ffffff"
+theme-variable	gitInv3	"#ffffff"
+theme-variable	gitInv4	"#ffffff"
+theme-variable	gitInv5	"#ffffff"
+theme-variable	gitInv6	"#ffffff"
+theme-variable	gitInv7	"#ffffff"
+theme-variable	gradientStart	"#36BCF7"
+theme-variable	gradientStop	"hsl(225, 0%, 4.1176470588%)"
+theme-variable	gridColor	"lightgrey"
+theme-variable	innerEndBackground	"#36BCF7"
+theme-variable	labelBackgroundColor	"#0a0f1a"
+theme-variable	labelBoxBkgColor	"#0d1426"
+theme-variable	labelBoxBorderColor	"#7C4DFF"
+theme-variable	labelTextColor	"#e8edf5"
+theme-variable	lineColor	"#36BCF7"
+theme-variable	loopTextColor	"#e8edf5"
+theme-variable	mainBkg	"#0a0f1a"
+theme-variable	nodeBkg	"#1a1f2e"
+theme-variable	nodeBorder	"#36BCF7"
+theme-variable	nodeTextColor	"#e8edf5"
+theme-variable	noteBkgColor	"#fff5ad"
+theme-variable	noteBorderColor	"hsl(52.6829268293, 60%, 73.9215686275%)"
+theme-variable	noteFontWeight	"normal"
+theme-variable	noteTextColor	"#333"
+theme-variable	personBkg	"#0a0f1a"
+theme-variable	personBorder	"#36BCF7"
+theme-variable	pie1	"#0a0f1a"
+theme-variable	pie10	"hsl(281.25, 44.4444444444%, 0%)"
+theme-variable	pie11	"hsl(161.25, 44.4444444444%, 0%)"
+theme-variable	pie12	"hsl(341.25, 44.4444444444%, 0%)"
+theme-variable	pie2	"#1a1f2e"
+theme-variable	pie3	"#0d1426"
+theme-variable	pie4	"hsl(221.25, 44.4444444444%, 0%)"
+theme-variable	pie5	"hsl(225, 27.7777777778%, 4.1176470588%)"
+theme-variable	pie6	"hsl(223.2, 49.0196078431%, 0%)"
+theme-variable	pie7	"hsl(281.25, 44.4444444444%, 0%)"
+theme-variable	pie8	"hsl(161.25, 44.4444444444%, 0%)"
+theme-variable	pie9	"hsl(341.25, 44.4444444444%, 7.0588235294%)"
+theme-variable	pieLegendTextColor	"#e8edf5"
+theme-variable	pieLegendTextSize	"17px"
+theme-variable	pieOpacity	"0.7"
+theme-variable	pieOuterStrokeColor	"black"
+theme-variable	pieOuterStrokeWidth	"2px"
+theme-variable	pieSectionTextColor	"#e8edf5"
+theme-variable	pieSectionTextSize	"17px"
+theme-variable	pieStrokeColor	"black"
+theme-variable	pieStrokeWidth	"2px"
+theme-variable	pieTitleTextColor	"#e8edf5"
+theme-variable	pieTitleTextSize	"25px"
+theme-variable	primaryBorderColor	"#36BCF7"
+theme-variable	primaryColor	"#0a0f1a"
+theme-variable	primaryTextColor	"#e8edf5"
+theme-variable	quadrant1Fill	"#0a0f1a"
+theme-variable	quadrant1TextFill	"#e8edf5"
+theme-variable	quadrant2Fill	"#0f141f"
+theme-variable	quadrant2TextFill	"#e3e8f0"
+theme-variable	quadrant3Fill	"#141924"
+theme-variable	quadrant3TextFill	"#dee3eb"
+theme-variable	quadrant4Fill	"#191e29"
+theme-variable	quadrant4TextFill	"#d9dee6"
+theme-variable	quadrantExternalBorderStrokeFill	"#36BCF7"
+theme-variable	quadrantInternalBorderStrokeFill	"#36BCF7"
+theme-variable	quadrantPointFill	"hsl(221.25, 44.4444444444%, NaN%)"
+theme-variable	quadrantPointTextFill	"#e8edf5"
+theme-variable	quadrantTitleFill	"#e8edf5"
+theme-variable	quadrantXAxisTextFill	"#e8edf5"
+theme-variable	quadrantYAxisTextFill	"#e8edf5"
+theme-variable	radar.axisColor	"#36BCF7"
+theme-variable	radar.axisLabelFontSize	12
+theme-variable	radar.axisStrokeWidth	2
+theme-variable	radar.curveOpacity	0.5
+theme-variable	radar.curveStrokeWidth	2
+theme-variable	radar.graticuleColor	"#DEDEDE"
+theme-variable	radar.graticuleOpacity	0.3
+theme-variable	radar.graticuleStrokeWidth	1
+theme-variable	radar.legendBoxSize	12
+theme-variable	radar.legendFontSize	12
+theme-variable	radius	5
+theme-variable	rectBkgColor	"#0d1426"
+theme-variable	relationColor	"#36BCF7"
+theme-variable	relationLabelBackground	"#1a1f2e"
+theme-variable	relationLabelColor	"#e8edf5"
+theme-variable	requirementBackground	"#0a0f1a"
+theme-variable	requirementBorderColor	"#36BCF7"
+theme-variable	requirementBorderSize	"1"
+theme-variable	requirementTextColor	"#e8edf5"
+theme-variable	rowEven	"hsl(221.25, 44.4444444444%, 12.0588235294%)"
+theme-variable	rowOdd	"hsl(221.25, 44.4444444444%, 82.0588235294%)"
+theme-variable	scaleLabelColor	"#e8edf5"
+theme-variable	secondBkg	"#1a1f2e"
+theme-variable	secondaryBorderColor	"hsl(225, 0%, 4.1176470588%)"
+theme-variable	secondaryColor	"#1a1f2e"
+theme-variable	secondaryTextColor	"#e5e0d1"
+theme-variable	sectionBkgColor	"#0d1426"
+theme-variable	sectionBkgColor2	"#0a0f1a"
+theme-variable	sequenceNumberColor	"#c94308"
+theme-variable	signalColor	"#36BCF7"
+theme-variable	signalTextColor	"#e8edf5"
+theme-variable	specialStateColor	"#36BCF7"
+theme-variable	stateBkg	"#0a0f1a"
+theme-variable	stateLabelColor	"#e8edf5"
+theme-variable	strokeWidth	1
+theme-variable	surface0	"hsl(41.25, 29.4444444444%, 2.0588235294%)"
+theme-variable	surface1	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surface2	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surface3	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surface4	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surfacePeer0	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surfacePeer1	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surfacePeer2	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surfacePeer3	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	surfacePeer4	"hsl(41.25, 29.4444444444%, 0%)"
+theme-variable	tagLabelBackground	"#0a0f1a"
+theme-variable	tagLabelBorder	"#36BCF7"
+theme-variable	tagLabelColor	"#e8edf5"
+theme-variable	tagLabelFontSize	"10px"
+theme-variable	taskBkgColor	"#0a0f1a"
+theme-variable	taskBorderColor	"#36BCF7"
+theme-variable	taskTextClickableColor	"#003163"
+theme-variable	taskTextColor	"#e8edf5"
+theme-variable	taskTextDarkColor	"#e8edf5"
+theme-variable	taskTextLightColor	"#e8edf5"
+theme-variable	taskTextOutsideColor	"#e8edf5"
+theme-variable	tertiaryBorderColor	"hsl(223.2, 9.0196078431%, 0%)"
+theme-variable	tertiaryColor	"#0d1426"
+theme-variable	tertiaryTextColor	"#f2ebd9"
+theme-variable	textColor	"#e8edf5"
+theme-variable	titleColor	"#36BCF7"
+theme-variable	todayLineColor	"red"
+theme-variable	transitionColor	"#36BCF7"
+theme-variable	transitionLabelColor	"#e8edf5"
+theme-variable	useGradient	false
+theme-variable	venn1	"hsl(221.25, 44.4444444444%, 0%)"
+theme-variable	venn2	"hsl(225, 27.7777777778%, 0%)"
+theme-variable	venn3	"hsl(223.2, 49.0196078431%, 0%)"
+theme-variable	venn4	"hsl(281.25, 44.4444444444%, 0%)"
+theme-variable	venn5	"hsl(161.25, 44.4444444444%, 0%)"
+theme-variable	venn6	"hsl(285, 27.7777777778%, 0%)"
+theme-variable	venn7	"hsl(341.25, 44.4444444444%, 0%)"
+theme-variable	venn8	"hsl(345, 27.7777777778%, 0%)"
+theme-variable	vennSetTextColor	"#e8edf5"
+theme-variable	vennTitleTextColor	"#36BCF7"
+theme-variable	vertLineColor	"navy"
+theme-variable	wardley.annotationFill	"#0a0f1a"
+theme-variable	wardley.annotationStroke	"#36BCF7"
+theme-variable	wardley.annotationTextColor	"#e8edf5"
+theme-variable	wardley.axisColor	"#36BCF7"
+theme-variable	wardley.axisTextColor	"#e8edf5"
+theme-variable	wardley.backgroundColor	"#0a0f1a"
+theme-variable	wardley.componentFill	"#0a0f1a"
+theme-variable	wardley.componentLabelColor	"#e8edf5"
+theme-variable	wardley.componentStroke	"#36BCF7"
+theme-variable	wardley.evolutionStroke	"#dc3545"
+theme-variable	wardley.gridColor	"lightgrey"
+theme-variable	wardley.linkStroke	"#36BCF7"
+theme-variable	wardleyEvolutionColor	"#dc3545"
+theme-variable	xyChart.backgroundColor	"#0a0f1a"
+theme-variable	xyChart.dataLabelColor	"#e8edf5"
+theme-variable	xyChart.legendTextColor	"#e8edf5"
+theme-variable	xyChart.plotColorPalette	"#FFF4DD,#FFD8B1,#FFA07A,#ECEFF1,#D6DBDF,#C3E0A8,#FFB6A4,#FFD74D,#738FA7,#FFFFF0"
+theme-variable	xyChart.titleColor	"#e8edf5"
+theme-variable	xyChart.xAxisLabelColor	"#e8edf5"
+theme-variable	xyChart.xAxisLineColor	"#e8edf5"
+theme-variable	xyChart.xAxisTickColor	"#e8edf5"
+theme-variable	xyChart.xAxisTitleColor	"#e8edf5"
+theme-variable	xyChart.yAxisLabelColor	"#e8edf5"
+theme-variable	xyChart.yAxisLineColor	"#e8edf5"
+theme-variable	xyChart.yAxisTickColor	"#e8edf5"
+theme-variable	xyChart.yAxisTitleColor	"#e8edf5"
+title	Technology Stack Maturity & Adoption
+type	quadrantChart

@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 858481e1b00551f3
+box	edge	Batch --> Scan	418.252	163	97.577	121
+box	edge	Batch --> Worker	233.587	163	140.664	136.75
+box	edge	Cron --> Batch	396.252	57	0	36
+box	edge	PR --> Eval	327.214	601.149	98.466	118
+box	edge	Scan --> PR	438.08	375	77.748	137
+box	edge	Sweep --> PR	462.88	364.5	246.425	147.5
+box	edge	WCron --> Sweep	709.305	248	0	46.5
+box	edge	Worker --> Eval	107	369.75	176.214	349.399
+box	edge	Worker --> PR	190.5	369.75	197.98	142.25
+box	edge	Worker --> PR #2	266.588	369.75	146.692	142.25
+box	edge-label	Batch --> Scan	458.328	215	114.391	21
+box	edge-label	Batch --> Worker	176.087	215	114.391	21
+box	edge-label	PR --> Eval	325.68	641.149	200	42
+box	edge-label	Scan --> PR	417.828	435	195.719	21
+box	edge-label	Sweep --> PR	654.805	435	108.172	21
+box	edge-label	Worker --> Eval	12	548.074	189.875	21
+box	edge-label	Worker --> PR	128	435	124.531	21
+box	edge-label	Worker --> PR #2	272.531	435	125.297	21
+box	node	Batch	320.252	97	152	66
+box	node	Cron	320.252	12	152	45
+box	node	Eval	229.214	723.149	152	66
+box	node	PR	353.68	516	144	85.149
+box	node	Scan	438.352	288	154.953	87
+box	node	Sweep	633.305	298.5	152	66
+box	node	WCron	633.305	203	152	45
+box	node	Worker	157.587	303.75	152	66
+canvas	4	4	789.305	793.149
+font	Liberation Sans	766

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2a58f9458eb03b74
+accept	yes
+drawn	yes
+label	IaaS Реверс
+label	Адаптация кейса реверса слоя приложений (Gitlab, Ansible, LinkerD)
+label	Взаимодействие со скриптом по API
+label	Дорожная карта развития IaaS extension SEAF 2024
+label	Реверс Cloud.ru Enterprise
+label	Реверс Managed Kubernetes
+label	Реверс VmWare Private Cloud (vCenter, PowerCLI)
+section	IaaS Реверс
+task	IaaS Реверс	Адаптация кейса реверса слоя приложений (Gitlab, Ansible, LinkerD)		2024-01-09 00:00	2024-07-27 00:00
+task	IaaS Реверс	Взаимодействие со скриптом по API		2024-04-02 00:00	2024-05-17 00:00
+task	IaaS Реверс	Реверс Cloud.ru Enterprise		2024-01-09 00:00	2024-02-08 00:00
+task	IaaS Реверс	Реверс Managed Kubernetes		2024-01-26 00:00	2024-02-25 00:00
+task	IaaS Реверс	Реверс VmWare Private Cloud (vCenter, PowerCLI)		2024-02-20 00:00	2024-04-05 00:00
+title	Дорожная карта развития IaaS extension SEAF 2024
+type	gantt

@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ac9e42b83d4fe07
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Client	HTTP	arrow	arrow	dotted	HTTP and transport data
+edge	Dispatcher	Application	none	arrow	solid
+edge	Dispatcher	Lifetime	none	arrow	solid
+edge	HTTP	HubConnection	arrow	arrow	dotted	duplex connection
+edge	HubConnection	Dispatcher	none	arrow	solid
+edge	HubConnection	Lifetime	none	arrow	solid
+edge	HubConnection	Protocol	none	arrow	solid
+edge	Integration	HTTP	none	arrow	solid
+edge	Integration	HubConnection	none	arrow	solid
+edge	Lifetime	Local	none	arrow	solid
+edge	Lifetime	Redis	none	arrow	solid
+edge	Redis	Backplane	arrow	arrow	dotted	backplane messages
+group	Server	ASP.NET Core server	Application,Dispatcher,HTTP,HubConnection,Integration,Lifetime,Local,Protocol,Redis
+node	Application	Application hubs and filters	rect
+node	Backplane	Redis and other server instances	rect
+node	Client	Independent .NET, TypeScript, or Java client Hub connection, protocol, and transports	rect
+node	Dispatcher	Hub dispatcher	rect
+node	HTTP	HTTP connection layer Negotiation and transports	rect
+node	HubConnection	Hub connection handler and context	rect
+node	Integration	Endpoint and DI integration	rect
+node	Lifetime	Hub lifetime manager	rect
+node	Local	In-process routing	rect
+node	Protocol	Hub protocol implementation	rect
+node	Redis	Redis routing	rect
+type	flowchart-v2

@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6484ec711adf47f5
+accept	yes
+actor	MermaidCLI	MermaidCLI	participant
+actor	文件系统	文件系统	participant
+actor	用户	用户	participant
+actor	脚本	脚本	participant
+block	alt	依赖检查通过
+config	look	"neo"
+config	theme	"redux-color"
+divider	依赖检查失败
+drawn	yes
+message	MermaidCLI	MermaidCLI	solid	filled	渲染图表
+message	MermaidCLI	MermaidCLI	solid	filled	解析Mermaid语法
+message	MermaidCLI	文件系统	solid	filled	保存PNG文件
+message	MermaidCLI	脚本	dashed	filled	转换完成
+message	文件系统	脚本	dashed	filled	返回文件内容
+message	用户	脚本	solid	filled	运行转换命令
+message	脚本	MermaidCLI	solid	filled	调用转换命令
+message	脚本	文件系统	solid	filled	读取Mermaid文件
+message	脚本	用户	dashed	filled	显示成功消息
+message	脚本	用户	dashed	filled	显示错误信息
+message	脚本	脚本	solid	filled	检查依赖
+type	sequence

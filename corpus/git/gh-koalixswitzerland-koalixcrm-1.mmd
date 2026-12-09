@@ -1,0 +1,26 @@
+gitGraph
+    commit id: "v2.9.0" tag: "v2.9.0"
+    branch develop
+    checkout develop
+    commit id: "dev work"
+    branch feature/QUAQ2-123
+    checkout feature/QUAQ2-123
+    commit id: "feature work"
+    checkout develop
+    merge feature/QUAQ2-123 id: "squash"
+    commit id: "more dev work"
+    branch release/2.10.0
+    checkout release/2.10.0
+    commit id: "bump + stabilize"
+    checkout main
+    merge release/2.10.0 tag: "v2.10.0"
+    checkout develop
+    merge release/2.10.0 id: "back-merge release"
+    checkout main
+    branch hotfix/2.10.1
+    checkout hotfix/2.10.1
+    commit id: "urgent fix"
+    checkout main
+    merge hotfix/2.10.1 tag: "v2.10.1"
+    checkout develop
+    merge hotfix/2.10.1 id: "back-merge hotfix"

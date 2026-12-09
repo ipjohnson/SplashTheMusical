@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 029f7ab0435321ba
+box	flow	Codebase --> File Scanner	10	301.224	285	85.526
+box	flow	Codebase --> Git History	10	274.724	285	58.526
+box	flow	Codebase --> Import Graph Parser	10	133	285	22.474
+box	flow	Codebase --> Metrics Analyzer	10	241.599	285	31.526
+box	flow	Codebase --> Python AST Parser	10	39.75	285	49.474
+box	flow	Codebase --> TODO Scanner	10	201.849	285	4.526
+box	flow	File Scanner --> pie	305	386.75	285	0
+box	flow	Git History --> gitGraph	305	333.25	285	0
+box	flow	Import Graph Parser --> flowchart	305	133	285	0
+box	flow	Metrics Analyzer --> quadrantChart	305	273.125	285	0
+box	flow	Python AST Parser --> classDiagram	305	39.75	285	0
+box	flow	TODO Scanner --> mindmap	305	206.375	285	0
+box	node	Codebase	0	49.474	10	265
+box	node	File Scanner	295	373.5	10	26.5
+box	node	Git History	295	320	10	26.5
+box	node	Import Graph Parser	295	106.5	10	53
+box	node	Metrics Analyzer	295	253.25	10	39.75
+box	node	Python AST Parser	295	0	10	79.5
+box	node	TODO Scanner	295	186.5	10	39.75
+box	node	classDiagram	590	0	10	79.5
+box	node	flowchart	590	106.5	10	53
+box	node	gitGraph	590	320	10	26.5
+box	node	mindmap	590	186.5	10	39.75
+box	node	pie	590	373.5	10	26.5
+box	node	quadrantChart	590	253.25	10	39.75
+canvas	0	0	600	400
+font	Liberation Sans	374

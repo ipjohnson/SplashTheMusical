@@ -1,0 +1,27 @@
+erDiagram
+    "Stock Price Fact" }o--|| "Date Dimension":DateKey
+    "Stock Price Fact" {
+        int Symbol_SK
+        date DateKey
+        float MinPrice
+        float MaxPrice
+        float ClosePrice
+    }
+    "Date Dimension" {
+        date DateKey
+        int DayNum
+        int DayOfWeekNum
+        string DayOfWeekName
+        int MonthNum
+        string MonthName
+        int QuarterNum
+        string QuarterName
+        int Year
+    }
+    "Stock Price Fact" }o--|| "Symbol Dimension":Symbol_SK
+    "Symbol Dimension" {
+        int Symbol_SK
+        string Symbol
+        string Name
+        string Market
+    }

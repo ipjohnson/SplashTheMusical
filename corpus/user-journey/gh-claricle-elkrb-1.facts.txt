@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f64ab76e19d7c58f
+accept	yes
+drawn	yes
+label	Agent
+label	Customer
+label	Discovery
+label	Issue resolved
+label	Resolution
+label	Search for solution
+label	Support journey
+label	Visit help center
+section	Discovery
+section	Resolution
+task	Discovery	Search for solution	2	Customer
+task	Discovery	Visit help center	3	Customer
+task	Resolution	Issue resolved	5	Agent,Customer
+title	Support journey
+type	journey

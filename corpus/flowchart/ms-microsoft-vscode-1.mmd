@@ -1,0 +1,10 @@
+flowchart TD
+	UI["Automations UI, blueprints, and tools"] --> Service["IAutomationService<br/>ProviderAutomationService"]
+	Service --> Providers["ISessionsProvider.automations<br/>one per concrete Agent Host"]
+	Providers --> Connection["ReconnectableAgentHostAutomationStore<br/>connection and capability boundary"]
+	Providers --> Cloud["CloudAutomationStore<br/>account and feature boundary"]
+	Cloud --> CloudStore["GitHubCloudAutomationStore<br/>repository cache and operation coordination"]
+	CloudStore --> GitHub["GitHub cloud execution authority"]
+	Connection --> Projection["AgentHostAutomationStore<br/>AHP dispatch and state projection"]
+	Projection --> Authority["AgentHostAutomationService<br/>durable execution authority"]
+	Archive["Read-only historical run archive"] --> Projection

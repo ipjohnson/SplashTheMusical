@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82569015fcfe6936
+accept	yes
+block	Agent	Agent	rect	1	Kernel
+block	Clients		composite	1
+block	ConnectorTypeClientA	Instrumented client SDK (i.e. Azure OpenAI client)	rect	1	Clients
+block	ConnectorTypeClientB	Un-instrumented Client SDK	rect	1	Clients
+block	ConnectorTypeClientC	Custom client on REST API (i.e. HuggingFaceClient)	rect	1	Clients
+block	Connectors	AI Connectors	rect	1
+block	Function	Function	rect	1	Kernel
+block	Kernel		composite	1
+block	Models	Models	rect	1
+block	Planner	Planner	rect	1	Kernel
+block	SemanticKernel	Semantic Kernel	rect	1
+block	blockArrowId1		block_arrow	1
+block	blockArrowId2		block_arrow	1
+drawn	yes
+label	AI Connectors
+label	Agent
+label	Custom client on REST API (i.e. HuggingFaceClient)
+label	Function
+label	Instrumented client SDK (i.e. Azure OpenAI client)
+label	Models
+label	Planner
+label	Semantic Kernel
+label	Un-instrumented Client SDK
+type	block

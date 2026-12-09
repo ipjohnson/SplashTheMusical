@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 279d9159a562d831
+box	actor	Desktop app	0	0	150	73
+box	actor	Node	200	0	150	73
+box	actor	Supervisor	400	0	150	73
+box	actor-bottom	Desktop app	0	883	150	73
+box	actor-bottom	Node	200	883	150	73
+box	actor-bottom	Supervisor	400	883	150	73
+box	message	Desktop app --> Desktop app	76	338.381	45	23.238
+box	message	Desktop app --> Node	76	164	192	0
+box	message	Desktop app --> Node #2	76	590	192	0
+box	message	Desktop app --> Supervisor	76	252	392	0
+box	message	Desktop app --> Supervisor #2	76	414	392	0
+box	message	Desktop app --> Supervisor #3	76	502	392	0
+box	message	Desktop app --> Supervisor #4	76	772	392	0
+box	message	Node --> Desktop app	82	208	192	0
+box	message	Node --> Desktop app #2	82	634	192	0
+box	message	Supervisor --> Desktop app	82	296	392	0
+box	message	Supervisor --> Desktop app #2	82	458	392	0
+box	message	Supervisor --> Desktop app #3	82	546	392	0
+box	message	Supervisor --> Desktop app #4	82	816	392	0
+box	message-text	Desktop app --> Desktop app	6.203	317.219	139.594	17.32
+box	message-text	Desktop app --> Node	127.977	141.219	88.07	17.016
+box	message-text	Desktop app --> Node #2	127.977	567.219	88.07	17.016
+box	message-text	Desktop app --> Supervisor	237.305	229.219	69.391	17.016
+box	message-text	Desktop app --> Supervisor #2	176.383	391.219	191.234	17.32
+box	message-text	Desktop app --> Supervisor #3	237.305	479.219	69.391	17.016
+box	message-text	Desktop app --> Supervisor #4	241.313	749.219	61.375	17.016
+box	message-text	Node --> Desktop app	156.211	185.219	43.578	17.016
+box	message-text	Node --> Desktop app #2	147.766	611.219	60.469	17.016
+box	message-text	Supervisor --> Desktop app	256.211	273.219	43.578	17.016
+box	message-text	Supervisor --> Desktop app #2	247.766	435.219	60.469	17.016
+box	message-text	Supervisor --> Desktop app #3	247.766	523.219	60.469	17.016
+box	message-text	Supervisor --> Desktop app #4	247.766	793.219	60.469	17.016
+box	note	Application closes	100	691	150	37
+box	note	Application exits	100	826	150	37
+box	note	Application logic	100	644	150	37
+box	note	Application starts	100	83	150	37
+canvas	-50	-10	650	1007
+font	Liberation Sans	506

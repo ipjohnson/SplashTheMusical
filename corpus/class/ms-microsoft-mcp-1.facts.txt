@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ecd8d6ee02e6276
+accept	yes
+attribute	OpenTelemetrySdk	+IDisposable
+attribute	OpenTelemetrySdk	+LoggerProvider LoggerProvider
+attribute	OpenTelemetrySdk	+MeterProvider MeterProvider
+attribute	OpenTelemetrySdk	+TracerProvider TracerProvider
+class	OpenTelemetrySdk	OpenTelemetrySdk
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	OpenTelemetrySdk	+GetLoggerFactory() : ILoggerFactory
+note	OpenTelemetrySdk	GetLoggerFactory() is an extension method
+type	classDiagram

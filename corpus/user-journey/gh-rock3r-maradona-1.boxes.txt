@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 33f2858c4af856e5
+box	face	Share / Export standalone SVG	610	315	30	30
+box	face	Write / Edit Mermaid source	210	285	30	30
+box	face	Write / Preview live layout	410	285	30	30
+box	person	Author	50	52.077	47.12	18.367
+box	person	Reviewer	50	72.077	66.653	18.367
+box	section	Share	550	50	150	50
+box	section	Write	150	50	350	50
+box	task	Share / Export standalone SVG	550	110	150	50
+box	task	Write / Edit Mermaid source	150	110	150	50
+box	task	Write / Preview live layout	350	110	150	50
+box	title	Diagram Authoring Flow	150	-5.995	391.344	38.159
+canvas	0	-25	900	540
+font	Liberation Sans	208

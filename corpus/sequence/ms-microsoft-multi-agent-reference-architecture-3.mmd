@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Client
+    participant Orchestrator Agent
+    participant Specialized Agent
+
+    Client->>Orchestrator Agent: Request
+    activate Orchestrator Agent
+    Note over Orchestrator Agent: Planning
+    Orchestrator Agent->>Specialized Agent: Request
+    activate Specialized Agent
+    Specialized Agent-->>Orchestrator Agent: Response
+    deactivate Specialized Agent
+    Orchestrator Agent-->>Client: Response
+    deactivate Orchestrator Agent

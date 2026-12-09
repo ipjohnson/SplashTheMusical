@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3023bb37d84b0fe4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CATEGORY	CATEGORY
+entity	CUSTOMER	CUSTOMER
+entity	DELIVERY_ADDRESS	DELIVERY_ADDRESS
+entity	ORDER	ORDER
+entity	ORDER_ITEM	ORDER_ITEM
+entity	PRODUCT	PRODUCT
+label	CATEGORY
+label	CUSTOMER
+label	DELIVERY_ADDRESS
+label	ORDER
+label	ORDER_ITEM
+label	PRODUCT
+label	belongs_to
+label	contains
+label	places
+label	purchased
+label	uses
+preamble-title	E-commerce System Data Model
+relation	CUSTOMER	DELIVERY_ADDRESS	one-or-more	one-or-more	non-identifying	uses
+relation	CUSTOMER	ORDER	one	zero-or-more	identifying	places
+relation	ORDER	ORDER_ITEM	one	one-or-more	identifying	contains
+relation	PRODUCT	CATEGORY	zero-or-more	one	identifying	belongs_to
+relation	PRODUCT	ORDER_ITEM	one	zero-or-more	identifying	purchased
+type	er

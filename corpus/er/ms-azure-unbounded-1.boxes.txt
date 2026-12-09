@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8502e6a3bce16960
+box	entity	GatewayPool	446.729	311.75	166.75	198.75
+box	entity	GatewayPoolNode	480.768	611.5	166.75	159
+box	entity	GatewayPoolPeering	484.835	51.75	181.531	159
+box	entity	Node	198.5	611.5	211.078	238.5
+box	entity	Site	139.253	311.75	213.406	198.75
+box	entity	SiteGatewayPoolAssignment	214.288	12	230.547	198.75
+box	entity	SiteNodeSlice	12	611.5	146.5	159
+box	entity	SitePeering	15.35	12	158.937	198.75
+box	relation	GatewayPool --> GatewayPoolNode	554.562	510.5	9.581	101
+box	relation	GatewayPool --> Node	351.809	510.5	153.837	101
+box	relation	GatewayPoolPeering --> GatewayPool	554.562	210.75	21.038	101
+box	relation	Node --> Site	294.307	510.5	9.732	101
+box	relation	Site --> Node	245.956	510.5	10.314	101
+box	relation	Site --> SiteNodeSlice	85.25	510.5	112.354	101
+box	relation	SiteGatewayPoolAssignment --> GatewayPool	364.652	210.75	140.993	101
+box	relation	SiteGatewayPoolAssignment --> Site	278.19	210.75	16.28	101
+box	relation	SitePeering --> Site	94.819	210.75	118.902	101
+box	relation-label	GatewayPool --> GatewayPoolNode	537.643	550.5	52.156	21
+box	relation-label	GatewayPool --> Node	417.531	550.5	43.578	21
+box	relation-label	GatewayPoolPeering --> GatewayPool	557.6	250.75	35.031	21
+box	relation-label	Node --> Site	273.884	550.5	64.609	21
+box	relation-label	Site --> Node	217.728	550.5	52.156	21
+box	relation-label	Site --> SiteNodeSlice	68.75	550.5	32.687	21
+box	relation-label	SiteGatewayPoolAssignment --> GatewayPool	340.918	250.75	47.469	21
+box	relation-label	SiteGatewayPoolAssignment --> Site	270.47	250.75	47.469	21
+box	relation-label	SitePeering --> Site	76.819	250.75	35.031	21
+canvas	4	4	670.366	854
+font	Liberation Sans	1132

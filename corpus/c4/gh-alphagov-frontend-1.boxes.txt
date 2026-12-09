@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4eecce5da5b5dcf6
+box	boundary	b0	150	444.508	782	1094.982
+box	boundary	b1	200	500.508	316	236.561
+box	boundary	b2	566	500.508	316	634.175
+box	boundary	b3	200	1240.683	316	248.807
+box	boundary	b4	566	1240.683	316	236.561
+box	element	content_store	250	1340.683	216	98.807
+box	element	electoral_commission_api	466	166	216	98.807
+box	element	frontend	250	600.508	216	86.561
+box	element	licensify_frontend	616	1340.683	216	86.561
+box	element	local_links_manager	616	600.508	216	98.807
+box	element	locations_api	616	998.122	216	86.561
+box	element	places_manager	616	799.315	216	98.807
+box	element	user	150	166	216	172.508
+box	rel-label	frontend --> content_store	357.834	1008.355	125.332	13.801
+box	rel-label	frontend --> electoral_commission_api	464.467	427.137	251.979	13.801
+box	rel-label	frontend --> licensify_frontend	541.005	1008.355	153.991	13.801
+box	rel-label	frontend --> local_links_manager	541.175	641.329	182.65	13.801
+box	rel-label	frontend --> locations_api	541.163	837.075	222.673	13.801
+box	rel-label	frontend --> places_manager	535.358	737.671	155.349	13.801
+box	rel-label	user --> frontend	313.282	463.853	27.344	13.801
+box	title	System Context diagram for Frontend Pages	291	6.199	316.521	17.121
+canvas	0	-70	1082	1709.49
+font	Liberation Sans	1724

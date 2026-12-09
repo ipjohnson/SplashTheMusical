@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2b439d00144b159
+accept	yes
+attribute	Animal	+String name
+attribute	Animal	+int age
+class	Animal	Animal
+class	Bar	Bar
+class	Bone	Bone
+class	Dog	Dog
+class	Foo	Foo
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Animal	+eat() : void
+relation	Animal	Dog	triangle	none	solid
+relation	Dog	Bone	none	arrow	solid	owns	1	*
+relation	Foo	Bar	none	none	solid
+type	classDiagram

@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ed4744197d843bc
+accept	yes
+drawn	yes
+field	0	10	hello
+label	Hello world
+label	hello
+title	Hello world
+type	packet

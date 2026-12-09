@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27e75ae2f89f84f5
+box	edge	AtlasEngine.cpp --> AtlasEngine.api.cpp	453.352	467	78.758	52
+box	edge	AtlasEngine.cpp --> AtlasEngine.r.cpp	578.477	467	78.758	52
+box	edge	AtlasEngine.r.cpp --> BackendD2D.cpp	678.968	652	79.267	56
+box	edge	AtlasEngine.r.cpp --> BackendD3D.cpp	556.234	652	79.267	66.5
+box	edge	BackendD2D.cpp --> Backend.cpp	678.968	862	79.267	60
+box	edge	BackendD3D.cpp --> Backend.cpp	556.234	851.5	79.267	70.5
+box	edge	RenderEngineBase --> GdiEngine	161.734	681.5	0	448.5
+box	edge	Renderer --> AtlasEngine	405.655	204	199.197	36
+box	edge	Renderer --> RenderEngineBase	161.734	204	199.197	391.5
+box	edge-label	RenderEngineBase --> GdiEngine	136.734	1073	49.047	21
+box	group	AtlasEngine	351.469	244	506.766	789
+box	node	AtlasEngine.api.cpp	375.469	523	155.766	129
+box	node	AtlasEngine.cpp	474.941	292	160.703	171
+box	node	AtlasEngine.r.cpp	581.234	523	152	129
+box	node	Backend.cpp	581.234	922	152	87
+box	node	BackendD2D.cpp	682.234	712	152	150
+box	node	BackendD3D.cpp	480.234	722.5	152	129
+box	node	GdiEngine	85.734	1134	152	45
+box	node	RenderEngineBase	12	599.5	299.469	78
+box	node	Renderer	306.207	12	154.172	192
+canvas	4	4	862.234	1183
+font	Apple Color Emoji	2
+font	Liberation Sans	1482

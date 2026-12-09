@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82d444f616f01318
+box	actor	Upstream	0	0	150	73
+box	actor	agent-assurance	414	0	150	73
+box	actor	enrolment-store-proxy	1069.5	0	177	73
+box	actor-bottom	Upstream	0	269	150	73
+box	actor-bottom	agent-assurance	414	269	150	73
+box	actor-bottom	enrolment-store-proxy	1069.5	269	177	73
+box	message	Upstream --> agent-assurance	82	117	396	0
+box	message	agent-assurance --> Upstream	82	249	408	0
+box	message	agent-assurance --> enrolment-store-proxy	500	161	647	0
+box	message	enrolment-store-proxy --> agent-assurance	500	205	659	0
+box	message-text	Upstream --> agent-assurance	105.19	94.473	343.62	17.176
+box	message-text	agent-assurance --> Upstream	227.434	226.473	111.132	17.176
+box	message-text	agent-assurance --> enrolment-store-proxy	521.647	138.473	598.705	17.176
+box	message-text	enrolment-store-proxy --> agent-assurance	790.985	182.473	72.03	17.176
+canvas	-50	-10	1346.5	393
+font	Liberation Sans	482

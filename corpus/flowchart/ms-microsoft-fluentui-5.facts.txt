@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff32aff73b934883
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	F	RT	none	arrow	solid
+edge	F	TS	none	arrow	solid
+edge	RT	API	none	arrow	solid
+edge	TS	API	none	arrow	solid
+node	API	@fluentui .d.ts	rect
+node	F	Fluent	rect
+node	RT	@types/react	rect
+node	TS	TypeScript	rect
+type	flowchart-v2

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a8349b6203985b4c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	Step
+edge	s0	s2	none	arrow	solid	M!Jump
+edge	s1	s3	none	arrow	solid	Step
+group	legend	Legend	lg0,lg1
+node	[*]start@root		sm-circ
+node	lg0	Breaks AtMostTwo or NotThree or NotTwo	rounded
+node	lg1	Path to the AtMostTwo or NotThree or NotTwo bug	rounded
+node	s0	0	rounded
+node	s1	1	rounded
+node	s2	3	rounded
+node	s3	2	rounded
+type	stateDiagram

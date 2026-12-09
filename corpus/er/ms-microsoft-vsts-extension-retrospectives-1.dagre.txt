@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13af1626ed1ecc95
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-feedbackBoardContainer-0		222.796875	79.5
+node	entity-feedbackBoard-1		162.09375	79.5
+node	entity-feedbackBoardMetadataForm-2		253.125	79.5
+node	entity-feedbackColumn-3		172.96875	79.5
+node	entity-feedbackColumnItem-4		182.296875	79.5
+node	entity-feedbackItem-5		151.96875	79.5
+node	entity-actionItem-6		132.5	79.5
+node	entity-feedbackGroup-7		190.875	79.5
+edge	entity-feedbackBoardContainer-0	entity-feedbackBoard-1	id_entity-feedbackBoardContainer-0_entity-feedbackBoard-1_0	1	1	22.578125	21	10	c
+edge	entity-feedbackBoardContainer-0	entity-feedbackBoardMetadataForm-2	id_entity-feedbackBoardContainer-0_entity-feedbackBoardMetadataForm-2_1	1	1	22.578125	21	10	c
+edge	entity-feedbackBoard-1	entity-feedbackColumn-3	id_entity-feedbackBoard-1_entity-feedbackColumn-3_2	1	1	22.578125	21	10	c
+edge	entity-feedbackColumn-3	entity-feedbackColumnItem-4	id_entity-feedbackColumn-3_entity-feedbackColumnItem-4_3	1	1	52.15625	21	10	c
+edge	entity-feedbackColumnItem-4	entity-feedbackItem-5	id_entity-feedbackColumnItem-4_entity-feedbackItem-5_4	1	1	36.578125	21	10	c
+edge	entity-feedbackColumnItem-4	entity-actionItem-6	id_entity-feedbackColumnItem-4_entity-actionItem-6_5	1	1	36.578125	21	10	c
+edge	entity-feedbackColumnItem-4	entity-feedbackGroup-7	id_entity-feedbackColumnItem-4_entity-feedbackGroup-7_6	1	1	36.578125	21	10	c
+edge	entity-feedbackGroup-7	entity-feedbackItem-5	id_entity-feedbackGroup-7_entity-feedbackItem-5_7	1	1	52.15625	21	10	c
+edge	entity-feedbackItem-5	entity-actionItem-6	id_entity-feedbackItem-5_entity-actionItem-6_8	1	1	71.59375	21	10	c
+edge	entity-actionItem-6	entity-feedbackBoard-1	id_entity-actionItem-6_entity-feedbackBoard-1_9	1	1	66.15625	21	10	c
+edge	entity-feedbackBoardContainer-0	entity-actionItem-6	id_entity-feedbackBoardContainer-0_entity-actionItem-6_10	1	1	66.15625	21	10	c
+size	747.4765625	1178.5
+place	entity-feedbackBoardContainer-0	524.75	47.75	222.796875	79.5
+place	entity-feedbackBoard-1	99.1484375	228.25	162.09375	79.5
+place	entity-feedbackBoardMetadataForm-2	446.7578125	228.25	253.125	79.5
+place	entity-feedbackColumn-3	99.1484375	408.75	172.96875	79.5
+place	entity-feedbackColumnItem-4	99.1484375	589.25	182.296875	79.5
+place	entity-feedbackItem-5	269.64453125	950.25	151.96875	79.5
+place	entity-actionItem-6	468.73828125	1130.75	132.5	79.5
+place	entity-feedbackGroup-7	385.37890625	769.75	190.875	79.5
+route	entity-feedbackBoardContainer-0	entity-feedbackBoard-1	id_entity-feedbackBoardContainer-0_entity-feedbackBoard-1_0	99.1484375	138	413.3515625,71.37234979899775 99.1484375,138 99.1484375,188.5
+route	entity-feedbackBoardContainer-0	entity-feedbackBoardMetadataForm-2	id_entity-feedbackBoardContainer-0_entity-feedbackBoardMetadataForm-2_1	446.7578125	138	490.3988703254848,87.5 446.7578125,138 446.7578125,188.5
+route	entity-feedbackBoard-1	entity-feedbackColumn-3	id_entity-feedbackBoard-1_entity-feedbackColumn-3_2	99.1484375	318.5	99.1484375,268 99.1484375,318.5 99.1484375,369
+route	entity-feedbackColumn-3	entity-feedbackColumnItem-4	id_entity-feedbackColumn-3_entity-feedbackColumnItem-4_3	99.1484375	499	99.1484375,448.5 99.1484375,499 99.1484375,549.5
+route	entity-feedbackColumnItem-4	entity-feedbackItem-5	id_entity-feedbackColumnItem-4_entity-feedbackItem-5_4	177.140625	769.75	133.49956717451522,629 177.140625,679.5 177.140625,769.75 177.140625,860 228.90181353878117,910.5
+route	entity-feedbackColumnItem-4	entity-actionItem-6	id_entity-feedbackColumnItem-4_entity-actionItem-6_5	80.00390625	860	90.71635863919667,629 80.00390625,679.5 80.00390625,769.75 80.00390625,860 80.00390625,950.25 80.00390625,1040.5 402.48828125,1115.3691567185176
+route	entity-feedbackColumnItem-4	entity-feedbackGroup-7	id_entity-feedbackColumnItem-4_entity-feedbackGroup-7_6	385.37890625	679.5	190.296875,617.9895905834186 385.37890625,679.5 385.37890625,730
+route	entity-feedbackGroup-7	entity-feedbackItem-5	id_entity-feedbackGroup-7_entity-feedbackItem-5_7	385.37890625	860	385.37890625,809.5 385.37890625,860 320.6189512638504,910.5
+route	entity-feedbackItem-5	entity-actionItem-6	id_entity-feedbackItem-5_entity-actionItem-6_8	269.64453125	1040.5	269.64453125,990 269.64453125,1040.5 402.48828125,1100.7186077538847
+route	entity-actionItem-6	entity-feedbackBoard-1	id_entity-actionItem-6_entity-feedbackBoard-1_9	706.3984375	679.5	534.98828125,1105.5919651222039 706.3984375,1040.5 706.3984375,950.25 706.3984375,860 706.3984375,769.75 706.3984375,679.5 706.3984375,589.25 706.3984375,499 706.3984375,408.75 706.3984375,318.5 180.1953125,240.29525396253604
+route	entity-feedbackBoardContainer-0	entity-actionItem-6	id_entity-feedbackBoardContainer-0_entity-actionItem-6_10	653.3203125	589.25	581.3779215720222,87.5 653.3203125,138 653.3203125,228.25 653.3203125,318.5 653.3203125,408.75 653.3203125,499 653.3203125,589.25 653.3203125,679.5 653.3203125,769.75 653.3203125,860 653.3203125,950.25 653.3203125,1040.5 534.98828125,1098.3575593084038

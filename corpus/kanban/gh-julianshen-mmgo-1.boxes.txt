@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d8317ca099c0a5d
+box	card	Design data model	517.5	-226	185	44
+box	card	Implement renderer	312.5	-275	185	44
+box	card	Parse AST	517.5	-275	185	44
+box	card	Write docs	107.5	-275	185	44
+box	card	Write tests	107.5	-226	185	44
+box	column	Done	510	-300	200	128
+box	column	In Progress	305	-300	200	79
+box	column	Todo	100	-300	200	128
+canvas	90	-310	630	148
+font	Liberation Sans	168

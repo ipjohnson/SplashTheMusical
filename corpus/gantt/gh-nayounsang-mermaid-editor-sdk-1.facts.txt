@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1e01da1acb5fe814
+accept	yes
+config	gantt.topAxis	true
+drawn	yes
+label	Build
+label	Compile
+label	Critical task
+label	Test
+preamble-config	gantt.topAxis	true
+section	Build
+task	Build	Compile	compile	2026-06-01 00:00	2026-06-03 00:00
+task	Build	Critical task		2026-06-04 00:00	2026-06-07 00:00	crit
+task	Build	Test		2026-06-03 00:00	2026-06-04 00:00
+type	gantt

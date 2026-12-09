@@ -1,0 +1,16 @@
+---
+title: "Operation Cache Controller Manager Sequence Diagram"
+---
+
+sequenceDiagram
+    autonumber
+    actor user
+    participant ctl as deployctl
+    participant k8s
+
+    user ->>+ ctl: deployctl create -f <path-to-yaml-file>
+    ctl ->>+ k8s: Create Requirement CR
+    k8s -->>- ctl: Requirement CR created successfully
+    ctl ->>+ k8s: check if the Requirement is ready
+    k8s -->>- ctl: Requirement is ready
+    ctl -->>- user: return DeployID

@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0df52c4f471fba71
+box	actor	AWS	769	0	150	73
+box	actor	EKS	0	0	150	73
+box	actor	IAM	569	0	150	73
+box	actor	STS	283	0	150	73
+box	actor-bottom	AWS	769	313	150	73
+box	actor-bottom	EKS	0	313	150	73
+box	actor-bottom	IAM	569	313	150	73
+box	actor-bottom	STS	283	313	150	73
+box	message	EKS --> AWS	76	293	761	0
+box	message	EKS --> STS	76	117	275	0
+box	message	IAM --> STS	365	205	278	0
+box	message	STS --> EKS	82	249	275	0
+box	message	STS --> IAM	359	161	278	0
+box	message-text	EKS --> AWS	308.483	269.927	297.033	18.196
+box	message-text	EKS --> STS	128.176	93.927	171.648	18.196
+box	message-text	IAM --> STS	426.188	181.927	155.625	18.196
+box	message-text	STS --> EKS	113.725	225.927	212.55	18.196
+box	message-text	STS --> IAM	389.948	137.927	216.104	18.196
+canvas	-50	-10	1019	437
+font	Liberation Sans	434

@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3271e989281d0080
+layout	1
+graph	LR	50	20	50	8	8
+node	Agent		182.7421875	120
+node	EtaCtrl		95.59375	141
+node	Environment		155.1171875	156
+node	ExternalModel		210.7734375	141
+node	ScenarioManager		365.25	120
+edge	Agent	EtaCtrl	id_Agent_EtaCtrl_1	1	1	0	0	10	c
+edge	EtaCtrl	Environment	id_EtaCtrl_Environment_2	1	1	0	0	10	c
+edge	Environment	ExternalModel	id_Environment_ExternalModel_3	1	1	0	0	10	c
+edge	Environment	ScenarioManager	id_Environment_ScenarioManager_4	1	1	0	0	10	c
+size	964.703125	327
+place	Agent	99.37109375	168.75	182.7421875	120
+place	EtaCtrl	288.5390625	168.75	95.59375	141
+place	Environment	463.89453125	168.75	155.1171875	156
+place	ExternalModel	774.078125	78.5	210.7734375	141
+place	ScenarioManager	774.078125	259	365.25	120
+route	Agent	EtaCtrl	id_Agent_EtaCtrl_1			190.7421875,168.75 215.7421875,168.75 240.7421875,168.75
+route	EtaCtrl	Environment	id_EtaCtrl_Environment_2			336.3359375,168.75 361.3359375,168.75 386.3359375,168.75
+route	Environment	ExternalModel	id_Environment_ExternalModel_3			541.453125,100.4996191201676 566.453125,78.5 668.69140625,78.5
+route	Environment	ScenarioManager	id_Environment_ScenarioManager_4			541.453125,237.0003808798324 566.453125,259 591.453125,259

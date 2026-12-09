@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0076c306c02dce47
+box	node	w	19.953	30.742	12.516	17.001
+box	node	w / README.md	35	166.125	95.082	17.001
+box	node	w / libs	35	57.757	27.548	17.001
+box	node	w / libs / mermaid	50	84.773	66.659	17.001
+box	node	w / libs / mermaid / parser.w	60	109.062	237.008	25.32
+box	node	w / libs / mermaid / render.w	65	139.109	194.949	17.001
+canvas	-0.5	0	299.008	189.414
+font	Liberation Sans	136

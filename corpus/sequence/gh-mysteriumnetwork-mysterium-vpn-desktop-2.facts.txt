@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 279d9159a562d831
+accept	yes
+actor	Desktop app	Desktop app	participant
+actor	Node	Node	participant
+actor	Supervisor	Supervisor	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Desktop app	Desktop app	solid	filled	Ask for permissions
+message	Desktop app	Node	solid	filled	Healthcheck
+message	Desktop app	Node	solid	filled	Healthcheck
+message	Desktop app	Supervisor	solid	filled	Install supervisor and node
+message	Desktop app	Supervisor	solid	filled	Kill node
+message	Desktop app	Supervisor	solid	filled	Run node
+message	Desktop app	Supervisor	solid	filled	Run node
+message	Node	Desktop app	dashed	filled	Failed
+message	Node	Desktop app	dashed	filled	Success
+message	Supervisor	Desktop app	dashed	filled	Failed
+message	Supervisor	Desktop app	dashed	filled	Success
+message	Supervisor	Desktop app	dashed	filled	Success
+message	Supervisor	Desktop app	dashed	filled	Success
+note	right	Desktop app	Application closes
+note	right	Desktop app	Application exits
+note	right	Desktop app	Application logic
+note	right	Desktop app	Application starts
+type	sequence

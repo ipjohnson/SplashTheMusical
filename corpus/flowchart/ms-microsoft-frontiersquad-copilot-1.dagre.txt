@@ -1,0 +1,68 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bf08dd5f157c1bb0
+layout	1
+graph	TB	50	20	50	8	8
+node	invoke		152	45
+node	check		213	213
+node	conductor		152	45
+node	direct		152	45
+node	read_c		152	66
+node	actions		152	66
+node	ask		152	45
+node	create		152	45
+node	board		152	66
+node	checkpoint		152	66
+node	done		152	45
+node	read_d		152	66
+node	interactive		152	66
+node	socratic		152	45
+node	generates		152	45
+node	boards		152	45
+edge	invoke	check	L_invoke_check_0	1	1	0	0	10	c
+edge	check	conductor	L_check_conductor_0	1	1	22.84375	21	10	c
+edge	check	direct	L_check_direct_0	1	1	17.90625	21	10	c
+edge	conductor	read_c	L_conductor_read_c_0	1	1	0	0	10	c
+edge	read_c	actions	L_read_c_actions_0	1	1	0	0	10	c
+edge	actions	ask	L_actions_ask_0	1	1	0	0	10	c
+edge	actions	create	L_actions_create_0	1	1	0	0	10	c
+edge	actions	board	L_actions_board_0	1	1	0	0	10	c
+edge	actions	checkpoint	L_actions_checkpoint_0	1	1	0	0	10	c
+edge	actions	done	L_actions_done_0	1	1	0	0	10	c
+edge	direct	read_d	L_direct_read_d_0	1	1	0	0	10	c
+edge	read_d	interactive	L_read_d_interactive_0	1	1	0	0	10	c
+edge	interactive	socratic	L_interactive_socratic_0	1	1	0	0	10	c
+edge	interactive	generates	L_interactive_generates_0	1	1	0	0	10	c
+edge	interactive	boards	L_interactive_boards_0	1	1	0	0	10	c
+size	1582	788
+place	invoke	892	30.5	152	45
+place	check	892	209.5	213	213
+place	conductor	488	409.5	152	45
+place	direct	1296	409.5	152	45
+place	read_c	488	515	152	66
+place	actions	488	631	152	66
+place	ask	84	747	152	45
+place	create	286	747	152	45
+place	board	488	747	152	66
+place	checkpoint	690	747	152	66
+place	done	892	747	152	45
+place	read_d	1296	515	152	66
+place	interactive	1296	631	152	66
+place	socratic	1094	747	152	45
+place	generates	1296	747	152	45
+place	boards	1498	747	152	45
+route	invoke	check	L_invoke_check_0			892,53 892,78 892,103
+route	check	conductor	L_check_conductor_0	488	351.5	785.5,246.93316831683168 488,351.5 488,387
+route	check	direct	L_check_direct_0	1296	351.5	998.5,246.93316831683168 1296,351.5 1296,387
+route	conductor	read_c	L_conductor_read_c_0			488,432 488,457 488,482
+route	read_c	actions	L_read_c_actions_0			488,548 488,573 488,598
+route	actions	ask	L_actions_ask_0			412,641.9108910891089 84,689 84,724.5
+route	actions	create	L_actions_create_0			412,652.8217821782179 286,689 286,724.5
+route	actions	board	L_actions_board_0			488,664 488,689 488,714
+route	actions	checkpoint	L_actions_checkpoint_0			564,652.8217821782179 690,689 690,714
+route	actions	done	L_actions_done_0			564,641.9108910891089 892,689 892,724.5
+route	direct	read_d	L_direct_read_d_0			1296,432 1296,457 1296,482
+route	read_d	interactive	L_read_d_interactive_0			1296,548 1296,573 1296,598
+route	interactive	socratic	L_interactive_socratic_0			1220,652.8217821782179 1094,689 1094,724.5
+route	interactive	generates	L_interactive_generates_0			1296,664 1296,689 1296,724.5
+route	interactive	boards	L_interactive_boards_0			1372,652.8217821782179 1498,689 1498,724.5

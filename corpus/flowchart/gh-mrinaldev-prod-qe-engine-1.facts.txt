@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac1ce523f93e4b3d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	copilot	gherkin_gen	none	arrow	solid
+edge	copilot	jira	none	arrow	solid
+edge	gherkin_gen	python_impl	none	arrow	solid
+edge	github	pull_request	none	arrow	solid
+edge	human_review	github	none	arrow	solid
+edge	human_review	python_impl	none	arrow	solid
+edge	jira	copilot	none	arrow	solid
+edge	python_impl	human_review	none	arrow	solid
+edge	user_trigger	copilot	none	arrow	solid
+group	ai_engine	AI Orchestration	copilot,gherkin_gen,python_impl
+group	external_tools	External Systems	jira
+group	user_layer	User Interface	human_review,user_trigger
+group	vcs_layer	Version Control	github,pull_request
+node	copilot	Github Copilot	circle
+node	gherkin_gen	Gherkin Gen	circle
+node	github	GitHub Repo	circle
+node	human_review	Human Review	circle
+node	jira	Jira Software	circle
+node	pull_request	Pull Request	circle
+node	python_impl	Python Impl	circle
+node	user_trigger	Trigger (customer)	circle
+type	flowchart-v2

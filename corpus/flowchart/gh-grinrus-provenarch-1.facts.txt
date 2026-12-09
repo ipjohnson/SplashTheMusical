@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6defbc602852c0f6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	svc_svc_payments	path_svc_payments_cmd	none	arrow	solid
+node	path_svc_payments_cmd	cmd/	rect
+node	svc_svc_payments	Code: Payments Service	rect
+type	flowchart-v2

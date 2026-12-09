@@ -1,0 +1,61 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d8c9f6d058ecc280
+accept	yes
+drawn	yes
+label	API integration
+label	Access Dremio
+label	Advanced
+label	Analytics
+label	Check architecture
+label	Configure Airbyte destination
+label	Configure Airbyte source
+label	Create reports
+label	Create sync connection
+label	Custom transformations
+label	Data Citizen Journey
+label	DataAnalyst
+label	DataEngineer
+label	Developer
+label	Discovery
+label	Explore docs
+label	Ingestion
+label	Install dependencies
+label	Monitor sync jobs
+label	Performance tuning
+label	Processing
+label	Read README
+label	Run dbt models
+label	Setup
+label	Share insights
+label	Start services
+label	Validate data quality
+label	Verify setup
+label	View dashboards
+section	Advanced
+section	Analytics
+section	Discovery
+section	Ingestion
+section	Processing
+section	Setup
+task	Advanced	API integration	3	Developer
+task	Advanced	Custom transformations	3	DataEngineer
+task	Advanced	Performance tuning	3	DataEngineer
+task	Analytics	Create reports	4	DataAnalyst
+task	Analytics	Share insights	5	DataAnalyst
+task	Analytics	View dashboards	5	DataAnalyst
+task	Discovery	Check architecture	4	DataEngineer,Developer
+task	Discovery	Explore docs	4	DataAnalyst,DataEngineer
+task	Discovery	Read README	5	DataAnalyst,DataEngineer,Developer
+task	Ingestion	Configure Airbyte destination	4	DataEngineer
+task	Ingestion	Configure Airbyte source	4	DataEngineer
+task	Ingestion	Create sync connection	5	DataEngineer
+task	Ingestion	Monitor sync jobs	4	DataEngineer
+task	Processing	Access Dremio	5	DataAnalyst,DataEngineer
+task	Processing	Run dbt models	4	DataEngineer
+task	Processing	Validate data quality	5	DataEngineer
+task	Setup	Install dependencies	3	DataEngineer,Developer
+task	Setup	Start services	3	DataEngineer,Developer
+task	Setup	Verify setup	4	DataEngineer,Developer
+title	Data Citizen Journey
+type	journey

@@ -1,0 +1,55 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c1f7301d54d1dc74
+accept	yes
+drawn	yes
+edge	core	B	plan	T	none	arrow
+edge	core	B	yolo	T	none	arrow
+edge	core	R	formats	L	none	arrow
+edge	formats	R	pillars	L	none	arrow
+edge	mode	R	strategy	L	none	arrow
+edge	pillars	R	closeout	L	none	arrow
+edge	plan	R	closeout	L	none	arrow
+edge	strategy	R	core	L	none	arrow
+edge	user	R	mode	L	none	arrow
+edge	yolo	R	closeout	L	none	arrow
+group	esc	Escalation and Verification
+group	input	Trigger and Mode Gate
+group	inv	Investigator Pipeline
+group	pm	Project-Manager Modes
+icon	closeout	server
+icon	core	server
+icon	esc	cloud
+icon	formats	database
+icon	input	cloud
+icon	inv	server
+icon	mode	cloud
+icon	pillars	cloud
+icon	plan	disk
+icon	pm	disk
+icon	strategy	disk
+icon	user	server
+icon	yolo	server
+label	4-Pillar Best You Can Do
+label	Escalation and Verification
+label	Investigator Pipeline
+label	Project-Manager Modes
+label	Step 0 Mode Gate
+label	Step 8b YOLO Direct Execution
+label	Step 8c Plan-First Document
+label	Step 9 Verification and Closeout
+label	Steps 0.5-0.7 Strategy and Cache
+label	Steps 1-7 Core Investigation
+label	Steps 7.5-8a Multi-Format Reports
+label	Trigger and Mode Gate
+label	User Prompt
+service	closeout	Step 9 Verification and Closeout	esc
+service	core	Steps 1-7 Core Investigation	inv
+service	formats	Steps 7.5-8a Multi-Format Reports	inv
+service	mode	Step 0 Mode Gate	input
+service	pillars	4-Pillar Best You Can Do	esc
+service	plan	Step 8c Plan-First Document	pm
+service	strategy	Steps 0.5-0.7 Strategy and Cache	inv
+service	user	User Prompt	input
+service	yolo	Step 8b YOLO Direct Execution	pm
+type	architecture

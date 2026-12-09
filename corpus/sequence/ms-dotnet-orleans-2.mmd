@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Agent as Pulling agent
+    participant Receiver as AzureQueueAdapterReceiver
+    participant Queue as Azure Queue Storage
+    participant Consumer
+
+    Agent->>Receiver: GetQueueMessagesAsync
+    Receiver->>Queue: Receive visible messages
+    Queue-->>Receiver: Messages + pop receipts
+    Receiver-->>Agent: Batch containers
+    Agent->>Consumer: Deliver
+    Consumer-->>Agent: Completed
+    Agent->>Receiver: MessagesDeliveredAsync
+    Receiver->>Queue: Delete with pop receipt

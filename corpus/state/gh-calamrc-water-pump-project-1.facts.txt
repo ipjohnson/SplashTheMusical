@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5fd6681446131cf9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	the relay refuses to close
+edge	s0	s2	none	arrow	solid	a plateau starts the pump
+edge	s1	s0	none	arrow	solid	reset after a failed relay write
+edge	s2	s0	none	arrow	solid	emergency stop or the safety timer fires or the run stops
+group	legend	Legend	lg0,lg1,lg2
+node	[*]start@root		sm-circ
+node	lg0	off	rounded
+node	lg1	running	rounded
+node	lg2	fault	rounded
+node	s0	Off	rounded
+node	s1	Relay write failed	rounded
+node	s2	Running	rounded
+preamble-title	Pump driver
+type	stateDiagram

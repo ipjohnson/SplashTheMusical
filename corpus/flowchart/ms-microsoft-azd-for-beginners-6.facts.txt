@@ -1,0 +1,43 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7b7463ecaf9ffb85
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Blob	Processor	none	arrow	solid
+edge	Customer	Chat	none	arrow	solid
+edge	Customer	Insights	none	arrow	dotted	instrument
+edge	Customer	Search	none	arrow	solid
+edge	Eval	Grader	none	arrow	solid
+edge	Frontend	Router	none	arrow	solid
+edge	Inventory	Mini	none	arrow	solid
+edge	Inventory	Stock	none	arrow	solid
+edge	Processor	DocAI	none	arrow	solid
+edge	Processor	Embeddings	none	arrow	solid
+edge	Processor	Index	none	arrow	solid
+edge	Router	Cosmos	none	arrow	solid
+edge	Router	Customer	none	arrow	solid
+edge	Router	Insights	none	arrow	dotted	instrument
+edge	Router	Inventory	none	arrow	solid
+edge	Search	Index	none	arrow	solid
+edge	User	Frontend	none	arrow	solid
+node	Blob	Blob documents	rect
+node	Chat	Primary chat deployment	rect
+node	Cosmos	Cosmos DB chat-history container	rect
+node	Customer	Customer agent — must build	rect
+node	DocAI	Document Intelligence	rect
+node	Embeddings	Optional embeddings deployment	rect
+node	Eval	Evaluation runner — must build	rect
+node	Frontend	Frontend — must build	rect
+node	Grader	Grader deployment	rect
+node	Index	Index + ingestion — must build	rect
+node	Insights	Optional Application Insights	rect
+node	Inventory	Inventory agent — must build	rect
+node	Mini	Optional mini deployment	rect
+node	Processor	Document pipeline — must build	rect
+node	Router	Authenticated router — must build	rect
+node	Search	AI Search — empty service	rect
+node	Stock	Inventory source + tool — must build	rect
+node	User	Customer	rect
+type	flowchart-v2

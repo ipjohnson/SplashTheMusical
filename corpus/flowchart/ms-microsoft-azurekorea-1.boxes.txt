@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e448cbcc9d20e7b0
+box	edge	BLOCK --> DEV	229.583	61	72.417	477
+box	edge	DEC --> BLOCK	149.75	411.833	108.25	122.167
+box	edge	DEC --> REPO	88	411.833	11.417	143.167
+box	edge	DEV --> PP	124.583	57	61	36
+box	edge	PP --> DEC	124.583	226	0	36
+box	edge	REPO --> CI	88	604	0	57
+box	edge-label	BLOCK --> DEV	261.5	341	80.453	21
+box	edge-label	DEC --> BLOCK	195.083	477	28.016	21
+box	edge-label	DEC --> REPO	77.5	477	21	21
+box	node	BLOCK	204	538	152	87
+box	node	CI	12	665	152	66
+box	node	DEC	39.583	266	171	171
+box	node	DEV	131.583	12	152	45
+box	node	PP	48.583	97	152	129
+box	node	REPO	12	559	152	45
+canvas	4	4	360	735
+font	Apple Color Emoji	10
+font	Apple SD Gothic Neo	100
+font	Liberation Sans	158

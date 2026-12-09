@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a08dae685689811d
+accept	yes
+drawn	yes
+label	Buena
+label	E4. Calidad de la señal de datos dentro de los establecimientos (n = 60)
+label	Mala o sin señal
+label	No sabe
+label	Regular (lenta)
+showdata	yes
+slice	Buena	21
+slice	Mala o sin señal	9
+slice	No sabe	4
+slice	Regular (lenta)	26
+title	E4. Calidad de la señal de datos dentro de los establecimientos (n = 60)
+type	pie

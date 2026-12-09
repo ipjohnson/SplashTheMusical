@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 30c6c6f046e1f7d4
+accept	yes
+actor	A	Agent Runtime	participant
+actor	G	Safety & Entitlement Gate	participant
+actor	S	System of Record	participant
+actor	U	User	actor
+block	alt	Check fails
+config	look	"neo"
+config	theme	"redux-color"
+divider	Check passes
+drawn	yes
+message	A	G	solid	filled	Tool Call (validated principal + correlation_id)
+message	A	U	dashed	filled	Grounded response + citations
+message	G	A	dashed	filled	Audited result + evidence_ref
+message	G	A	dashed	filled	Structured refusal (0 downstream calls)
+message	G	G	solid	filled	Verify entitlement, side-effect class, approval & cap
+message	G	S	solid	filled	Execute with OBO / scoped credential
+message	S	G	dashed	filled	Scoped response
+message	U	A	solid	filled	Request + Bearer Assertion
+type	sequence

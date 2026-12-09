@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 868c6ccefc3c0dcc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	B	none	arrow	dotted	manifest diff
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	D	none	arrow	dotted	gating check
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+node	A	Raw MRI images Blob datastore	rect
+node	B	Preprocess images → .pt tensors	rect
+node	C	Train ResNet18 fine-tune	rect
+node	D	Register if val_acc improved	rect
+node	E	Deploy batch endpoint	rect
+node	F	Batch inference predictions.csv	rect
+type	flowchart-v2

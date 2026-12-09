@@ -1,0 +1,38 @@
+classDiagram
+
+class Role {
+  <<oneof>>
+}
+
+class RoleProperties {
+    StartDate date
+    FinishDate optional<date>
+}
+
+Role *-- RoleProperties
+
+class StudentProperties {
+    Class string
+    Grade string
+}
+
+
+class TutorProperties {
+    Class string
+    Timeslot string
+}
+
+class TeacherProperties {
+    Subject string
+    Tenure bool
+}
+
+class MarkerProperties {
+    Exam string
+    Strictness string
+}
+
+Role --> StudentProperties : Student
+Role --> TutorProperties : Tutor
+Role --> TeacherProperties : Teacher
+Role --> MarkerProperties : Marker

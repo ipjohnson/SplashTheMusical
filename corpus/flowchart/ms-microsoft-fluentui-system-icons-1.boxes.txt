@@ -1,0 +1,45 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 050cf4522527944e
+box	edge	BuildAndroid --> UpdateSheet	280	1800	0	36
+box	edge	BuildNpm --> NxRelease	184	897	0	20
+box	edge	DryRun --> PublishNpm	212.667	1266.333	67.333	125.667
+box	edge	DryRun --> Summary	88	1266.333	67.333	326.167
+box	edge	GenAndroid --> BuildAndroid	280	1673	0	36
+box	edge	GenFonts --> VerReplace	184	522	0	36
+box	edge	GenIOS --> GenFonts	184	395	0	36
+box	edge	GitCommit --> GitTag	280	2091	0	20
+box	edge	GitPush --> TriggerPods	280	2271	0	70
+box	edge	GitTag --> GitPush	280	2181	0	20
+box	edge	NxRelease --> DryRun	184	1029	0	70
+box	edge	PublishNpm --> GenAndroid	280	1546	0	36
+box	edge	Start --> VerCalc	184	78	0	36
+box	edge	Summary --> End	88	1662.5	69.922	872.5
+box	edge	TriggerPods --> End	210.078	2499	69.922	36
+box	edge	UpdateSheet --> GitCommit	280	1906	0	94
+box	edge	VerCalc --> GenIOS	184	268	0	36
+box	edge	VerReplace --> BuildNpm	184	670	0	94
+box	edge-label	DryRun --> PublishNpm	271	1335	17.906	21
+box	edge-label	DryRun --> Summary	76.5	1335	22.844	21
+box	group	Git	180	1956	200	339
+box	group	NPM	84	720	200	333
+box	node	BuildAndroid	204	1713	152	87
+box	node	BuildNpm	108	768	152	129
+box	node	DryRun	88.5	1103	192	192
+box	node	End	95.767	2539	176.466	66
+box	node	GenAndroid	204	1586	152	87
+box	node	GenFonts	75	435	218	87
+box	node	GenIOS	108	308	152	87
+box	node	GitCommit	204	2004	152	87
+box	node	GitPush	204	2205	152	66
+box	node	GitTag	204	2115	152	66
+box	node	NxRelease	108	921	152	108
+box	node	PublishNpm	204	1396	152	150
+box	node	Start	95.767	12	176.466	66
+box	node	Summary	12	1596.5	152	66
+box	node	TriggerPods	160	2345	240	154
+box	node	UpdateSheet	193.172	1840	173.656	66
+box	node	VerCalc	103.406	118	161.188	150
+box	node	VerReplace	108	562	152	108
+canvas	4	4	404	2609
+font	Liberation Sans	1494

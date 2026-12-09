@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a36990194f6d84f0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_PROC_01	n_PROC_02	none	arrow	solid
+edge	n_PROC_02	n_PROC_03	none	arrow	solid
+edge	n_PROC_03	n_PROC_04	none	arrow	solid
+node	n_PROC_01	PROC-01: purchase_request Procurement Manager Automate purchase order creation and approval workflows to reduce cycl…	rect
+node	n_PROC_02	PROC-02: vendor_comparison Category Buyer Perform intelligent vendor analysis to optimize supplier selection, co…	rect
+node	n_PROC_03	PROC-03: approval_routing Department Approver Automate purchase order creation and approval workflows to reduce cycl…	rect
+node	n_PROC_04	PROC-04: spend_analysis Finance Director Deliver real-time spend analytics to identify savings opportunities an…	rect
+type	flowchart-v2

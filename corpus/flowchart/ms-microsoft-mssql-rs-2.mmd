@@ -1,0 +1,14 @@
+flowchart TD
+    A[Make changes] --> B[Create draft PR]
+    B --> C[Link GitHub issue or ADO work item]
+    C --> D[Run local checks and PR validation]
+    D --> E[Request Copilot review if available]
+    E --> F[Address Copilot feedback and pipeline failures]
+    F --> G{All feedback addressed and latest validation green?}
+    G -- No --> H[Push fixes]
+    H --> F
+    G -- Yes --> I[Mark PR ready for review]
+    I --> J[Request human review]
+    J --> K{Approved and ready to merge?}
+    K -- Not yet, author is ready --> L[Author enables auto-merge]
+    K -- Yes --> M[Author merges PR]

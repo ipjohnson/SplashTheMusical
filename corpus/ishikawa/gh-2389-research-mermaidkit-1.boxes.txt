@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9359c5cf73581c4e
+box	cause	Host integration	-458.037	496.786	152.063	21.32
+box	cause	Host integration / missing clean build	-497.286	396.863	96.878	33.8
+box	cause	Host integration / stale pin	-448.374	322.741	59.564	17.319
+box	cause	Layout	-98.817	496.786	88.047	21.32
+box	cause	Layout / edge through box	-161.649	355.602	94.253	33.8
+box	cause	Layout / label collision	-153.81	302.11	95.112	17
+box	cause	Layout / unstable ordering	-136.565	417.494	60.471	34.119
+box	cause	Parsing	-101.918	-20.348	94.25	21.32
+box	cause	Parsing / input over caps	-167.155	178.327	108.456	17.319
+box	cause	Parsing / silent syntax drop	-155.384	108.035	87.987	34.119
+box	cause	Parsing / unknown dialect	-190.77	54.543	114.675	17
+box	cause	Rendering	-282.552	-20.348	113.828	21.32
+box	cause	Rendering / stale cache key	-342.665	157.696	110.222	17.319
+box	cause	Rendering / wrong appearance	-328.512	66.774	84.471	34.119
+box	cause	Text metrics	-288.31	496.786	125.344	21.016
+box	cause	Text metrics / RTL and emoji	-347.153	405.263	103.112	17.319
+box	cause	Text metrics / measurer mismatch	-300.867	314.341	68.424	33.8
+box	cause	Theme	-426.904	-20.348	89.797	21.016
+box	cause	Theme / low contrast	-485.739	75.174	85.331	17
+box	cause	Theme / palette collision	-445.702	149.296	56.892	33.801
+box	head	Diagram renders wrong	0	180.4	74.437	139.2
+canvas	-517.345	-40.348	611.783	578.454
+font	Liberation Sans	562

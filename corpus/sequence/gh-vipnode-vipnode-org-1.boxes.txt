@@ -1,0 +1,38 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9d3cd63e3bfa21e4
+box	actor	Client	299.5	0	150	73
+box	actor	ClientNode	0	0	161	73
+box	actor	Host	750.5	0	150	73
+box	actor	HostNode	1043	0	153	73
+box	actor	Pool	528.5	0	150	73
+box	actor-bottom	Client	299.5	663	150	73
+box	actor-bottom	ClientNode	0	663	161	73
+box	actor-bottom	Host	750.5	663	150	73
+box	actor-bottom	HostNode	1043	663	153	73
+box	actor-bottom	Pool	528.5	663	150	73
+box	block	loop Keepalive	592.5	127	538	89
+box	block	loop Keepalive #2	69.5	554	545	89
+box	message	Client --> ClientNode	81.5	490	292	0
+box	message	Client --> Pool	375.5	260	221	0
+box	message	ClientNode --> HostNode	81.5	544	1037	0
+box	message	ClientNode --> Pool	81.5	633	515	0
+box	message	Host --> HostNode	826.5	348	292	0
+box	message	Host --> Pool	610.5	117	214	0
+box	message	Host --> Pool #2	610.5	402	214	0
+box	message	HostNode --> Pool	610.5	206	508	0
+box	message	Pool --> Client	381.5	446	221	0
+box	message	Pool --> Host	604.5	304	214	0
+box	message-text	Client --> ClientNode	116.326	466.332	223.348	18.187
+box	message-text	Client --> Pool	406.458	236.332	159.084	18.195
+box	message-text	ClientNode --> HostNode	576.289	507.026	49.075	24.796
+box	message-text	ClientNode --> Pool	221.23	609.332	235.54	18.195
+box	message-text	Host --> HostNode	861.326	324.332	223.348	18.187
+box	message-text	Host --> Pool	642.01	93.332	151.981	18.195
+box	message-text	Host --> Pool #2	706.428	365.026	24.796	24.796
+box	message-text	HostNode --> Pool	747.23	182.332	235.539	18.195
+box	message-text	Pool --> Client	427.207	422.332	129.587	18.195
+box	message-text	Pool --> Host	655.113	280.332	113.751	18.187
+canvas	-50	-10	1296	787
+font	Apple Color Emoji	6
+font	Liberation Sans	730

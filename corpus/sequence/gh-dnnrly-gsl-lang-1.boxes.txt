@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d569617a29a42043
+box	actor	Cache	600	0	150	73
+box	actor	Client	0	0	150	73
+box	actor	Client -.	800	0	150	73
+box	actor	Database	400	0	150	73
+box	actor	Server	200	0	150	73
+box	actor	Server -.	1000	0	150	73
+box	actor-bottom	Cache	600	577	150	73
+box	actor-bottom	Client	0	577	150	73
+box	actor-bottom	Client -.	800	577	150	73
+box	actor-bottom	Database	400	577	150	73
+box	actor-bottom	Server	200	577	150	73
+box	actor-bottom	Server -.	1000	577	150	73
+box	message	Client --> Server	76	117	192	0
+box	message	Client --> Server #2	76	337	188	0
+box	message	Client -. --> Cache	676	249	198	0
+box	message	Database --> Server	286	425	188	0
+box	message	Server --> Client	82	205	192	0
+box	message	Server --> Client #2	82	557	188	0
+box	message	Server --> Database	276	161	192	0
+box	message	Server --> Database #2	276	293	192	0
+box	message	Server --> Database #3	280	381	188	0
+box	message	Server --> Database #4	280	513	188	0
+box	message	Server -. --> Cache	676	469	398	0
+box	message-text	Client --> Server	152.431	93.885	39.138	17.669
+box	message-text	Client --> Server #2	140.217	313.885	59.567	17.669
+box	message-text	Client -. --> Cache	719.432	225.885	111.137	17.669
+box	message-text	Database --> Server	344.437	401.885	71.126	17.539
+box	message-text	Server --> Client	156.662	181.885	42.676	17.539
+box	message-text	Server --> Client #2	139.988	533.885	72.023	17.669
+box	message-text	Server --> Database	340.871	137.885	62.257	17.669
+box	message-text	Server --> Database #2	310.826	269.885	122.347	17.539
+box	message-text	Server --> Database #3	352.214	357.885	43.573	17.669
+box	message-text	Server --> Database #4	348.215	489.885	51.57	17.668
+box	message-text	Server -. --> Cache	828.774	445.885	92.452	17.539
+canvas	-50	-10	1250	701
+font	Liberation Sans	366

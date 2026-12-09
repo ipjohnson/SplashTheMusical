@@ -1,0 +1,10 @@
+flowchart LR
+    A[D3D12 Runtime] --> D[Dump File]
+    B[Application] --> D
+    C1[Kernel Mode Driver] --> D
+    C2[User Mode Driver] --> D
+
+    style A fill:#FFB3BA
+    style B fill:#BAFFC9
+    style C1 fill:#BAE1FF
+    style C2 fill:#FFFFBA

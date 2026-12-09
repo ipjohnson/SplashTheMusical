@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bac05fef5ce49c63
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	L	LB	none	arrow	solid	yes
+edge	LB	D	none	arrow	solid	no
+edge	LB	V	none	arrow	solid	yes
+edge	V	D	none	arrow	solid	no
+edge	V	K	none	arrow	solid	yes
+node	D	dropped as a suggestion	rect
+node	K	Misread intent	rect
+node	L	the request left room, filled the wrong way?	rounded
+node	LB	expectation set before the agent acted?	rounded
+node	V	that quote found in what was sent?	rounded
+type	flowchart-v2

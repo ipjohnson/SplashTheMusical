@@ -1,0 +1,45 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c6a1ef0ddce32d90
+box	actor	A	476	27	150	73
+box	actor	Admin	0	27	150	73
+box	actor	C	200	27	150	73
+box	actor	P	862	27	150	73
+box	actor	S	1062	27	154	73
+box	actor-bottom	A	476	1085	150	73
+box	actor-bottom	Admin	0	1085	150	73
+box	actor-bottom	C	200	1085	150	73
+box	actor-bottom	P	862	1085	150	73
+box	actor-bottom	S	1062	1085	154	73
+box	block	loop Poll for Decision	264	932	298	89
+box	block	loop Poll for available job	540	664	408	89
+box	box	C-ACI host	837	-5	404	1183
+box	message	A --> C	282	1065	268	0
+box	message	A --> P	552	797	374	0
+box	message	Admin --> A	76	208	468	0
+box	message	Admin --> A #2	76	529	468	0
+box	message	C --> A	276	654	268	0
+box	message	C --> A #2	282	1011	262	0
+box	message	P --> A	558	316	378	0
+box	message	P --> A #2	558	421	378	0
+box	message	P --> A #3	558	743	378	0
+box	message	P --> A #4	558	922	374	0
+box	message	P --> S	944	360	188	0
+box	message-text	A --> C	348.009	1041.048	135.983	18.535
+box	message-text	A --> P	640.337	773.048	197.326	18.535
+box	message-text	Admin --> A	216.379	184.048	187.243	18.535
+box	message-text	Admin --> A #2	258.595	505.048	102.81	18.535
+box	message-text	C --> A	352.658	631.048	114.684	18.535
+box	message-text	C --> A #2	310.032	987.048	205.935	18.535
+box	message-text	P --> A	684.498	292.048	125.004	18.535
+box	message-text	P --> A #2	676.034	397.048	141.933	18.535
+box	message-text	P --> A #3	672.479	719.048	149.041	18.535
+box	message-text	P --> A #4	589.574	898.048	310.851	18.535
+box	message-text	P --> S	999.785	336.048	76.429	18.535
+box	note	Case processing	50	539	1114	37
+box	note	Client policy registration	50	431	1114	37
+box	note	Generate key	862	218	150	37
+box	note	Processor registration	50	110	1114	37
+box	note	Use Phi 3 to process job	862	807	150	54
+canvas	-50	-10	1321	1219
+font	Liberation Sans	1288

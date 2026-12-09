@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d71e32025c1d2da2
+box	event	2026-02 / Migration scripts	400	365.816	190	50
+box	event	2026-04 / Public beta	800	365.816	190	50
+box	event	Q1 / Internal review	200	425.816	190	50
+box	event	Q1 / Schema design	200	365.816	190	50
+box	event	Q2 / Canary in eu-west	600	365.816	190	50
+box	event	Q3 / GA announcement	1000	365.816	190	50
+box	period	2026-02	400	165.816	190	66.12
+box	period	2026-04	800	165.816	190	66.12
+box	period	Q1	200	165.816	190	66.12
+box	period	Q2	600	165.816	190	66.12
+box	period	Q3	1000	165.816	190	66.12
+box	section	Phase 1	200	50	390	65.816
+box	section	Phase 2	600	50	390	65.816
+box	section	Phase 3	1000	50	190	65.816
+box	title	Platform rollout	345	-10.141	251.71	37.233
+canvas	100	-61	1390	644.872
+font	Liberation Sans	290

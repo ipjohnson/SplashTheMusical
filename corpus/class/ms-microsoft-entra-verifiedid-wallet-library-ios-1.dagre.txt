@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 15eeef9a25d16d47
+layout	1
+graph	TB	50	20	50	8	8
+node	RequestResolver		374.9765625	162
+node	VerifiedIdRequestInput		176.46875	102
+node	Any		50.453125	81
+node	RequestProcessor		373.421875	141
+node	VerifiedIdRequest		142.265625	135
+edge	RequestResolver	VerifiedIdRequestInput	id_RequestResolver_VerifiedIdRequestInput_1	1	1	29.578125	21	10	c
+edge	RequestResolver	Any	id_RequestResolver_Any_2	1	1	45.921875	21	10	c
+edge	RequestProcessor	Any	id_RequestProcessor_Any_3	1	1	29.578125	21	10	c
+edge	RequestProcessor	VerifiedIdRequest	id_RequestProcessor_VerifiedIdRequest_4	1	1	45.921875	21	10	c
+size	814.3984375	384
+place	RequestResolver	195.48828125	89	374.9765625	162
+place	VerifiedIdRequestInput	166.61328125	308.5	176.46875	102
+place	Any	416.138671875	308.5	50.453125	81
+place	RequestProcessor	619.6875	89	373.421875	141
+place	VerifiedIdRequest	648.5625	308.5	142.265625	135
+route	RequestResolver	VerifiedIdRequestInput	id_RequestResolver_VerifiedIdRequestInput_1	166.61328125	205.5	175.4121009924893,170 166.61328125,205.5 166.61328125,257.5
+route	RequestResolver	Any	id_RequestResolver_Any_2	363.283203125	205.5	312.15256169527896,170 363.283203125,205.5 395.3556962985437,268
+route	RequestProcessor	Any	id_RequestProcessor_Any_3	460.443359375	205.5	523.3208741282189,159.5 460.443359375,205.5 433.5594470570388,268
+route	RequestProcessor	VerifiedIdRequest	id_RequestProcessor_VerifiedIdRequest_4	648.5625	205.5	637.1612124463519,159.5 648.5625,205.5 648.5625,241

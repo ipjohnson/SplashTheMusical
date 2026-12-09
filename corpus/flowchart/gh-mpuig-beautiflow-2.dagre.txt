@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f6f9c650583dd11
+layout	1
+graph	TB	50	20	50	8	8
+node	network		0	0
+node	zone_b	network	0	0
+node	zone_a	network	0	0
+node	engineers		171.2268829345703	45
+node	access		152	66
+node	app_a	zone_a	152	45
+node	egress_a	zone_a	152	45
+node	app_b	zone_b	152	45
+node	egress_b	zone_b	152	45
+node	external		171.2268829345703	45
+edge	engineers	access	L_engineers_access_0	1	1	91.046875	21	10	c
+edge	app_a	egress_a	L_app_a_egress_a_0	1	1	0	0	10	c
+edge	app_b	egress_b	L_app_b_egress_b_0	1	1	0	0	10	c
+edge	access	app_a	L_access_app_a_0	1	1	0	0	10	c
+edge	access	app_b	L_access_app_b_0	1	1	0	0	10	c
+edge	egress_a	external	L_egress_a_external_0	1	1	0	0	10	c
+edge	egress_b	external	L_egress_b_external_0	1	1	0	0	10	c
+size	520	583
+place	network	260	360	504	240
+place	zone_b	381	360	222	190
+place	zone_a	139	360	222	190
+place	engineers	260	30.5	171.2268829345703	45
+place	access	260	157	152	66
+place	app_a	139	312.5	152	45
+place	egress_a	139	407.5	152	45
+place	app_b	381	312.5	152	45
+place	egress_b	381	407.5	152	45
+place	external	260	552.5	171.2268829345703	45
+route	engineers	access	L_engineers_access_0	260	88.5	260,53 260,88.5 260,124
+route	app_a	egress_a	L_app_a_egress_a_0			139,335 139,360 139,385
+route	app_b	egress_b	L_app_b_egress_b_0			381,335 381,360 381,385
+route	access	app_a	L_access_app_a_0			191.1551724137931,190 139,215 139,240 139,265 139,290
+route	access	app_b	L_access_app_b_0			328.84482758620686,190 381,215 381,240 381,265 381,290
+route	egress_a	external	L_egress_a_external_0			139,430 139,455 139,480 139,505 202.68421052631578,530
+route	egress_b	external	L_egress_b_external_0			381,430 381,455 381,480 381,505 317.3157894736842,530

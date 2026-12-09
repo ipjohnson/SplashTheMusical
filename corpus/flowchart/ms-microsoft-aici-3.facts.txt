@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 155467f0bc35be90
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	0	const	none	arrow	solid	[0-9]
+edge	0	i	none	arrow	solid	[i]
+edge	0	id	none	arrow	solid	[a-z] - [i]
+edge	const	bot	none	arrow	solid	[a-z]
+edge	const	const	none	arrow	solid	[0-9]
+edge	i	id	none	arrow	solid	[a-z0-9] - [nf]
+edge	i	if	none	arrow	solid	[f]
+edge	i	in	none	arrow	solid	[n]
+edge	id	id	none	arrow	solid	[a-z0-9]
+edge	if	id	none	arrow	solid	[a-z0-9]
+edge	in	id	none	arrow	solid	[a-z0-9] - [t]
+edge	in	int	none	arrow	solid	[t]
+edge	int	id	none	arrow	solid	[a-z0-9]
+node	0	{int,if,ID,INTLIT}	rect
+node	bot	{}	rect
+node	const	{INTLIT*}	circle
+node	i	{int,if,ID*}	circle
+node	id	{ID*}	circle
+node	if	{if*,ID}	circle
+node	in	{int,ID*}	circle
+node	int	{int*,ID}	circle
+type	flowchart-v2

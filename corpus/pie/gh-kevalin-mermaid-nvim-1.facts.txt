@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82c35efe9467249a
+accept	yes
+drawn	yes
+label	Formatting saved my day
+label	Inline render is amazing
+label	Love the live preview
+label	Need more themes
+label	Other feedback
+label	mermaid.nvim User Feedback
+slice	Formatting saved my day	18
+slice	Inline render is amazing	25
+slice	Love the live preview	45
+slice	Need more themes	8
+slice	Other feedback	4
+title	mermaid.nvim User Feedback
+type	pie

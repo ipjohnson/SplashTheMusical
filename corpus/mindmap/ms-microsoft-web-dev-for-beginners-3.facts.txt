@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25354b905d268b1d
+accept	yes
+drawn	yes
+label	Accessibility
+label	Accuracy Tracking
+label	Achievement System
+label	Button Clicks
+label	Character Accuracy
+label	Clear Instructions
+label	Engaging Content
+label	Error Tracking
+label	Event Handling
+label	Game Logic
+label	Game State Changes
+label	Immediate Feedback
+label	Input Elements
+label	Keyboard Input
+label	Performance Metrics
+label	Progress Display
+label	Quote Selection
+label	Real-time Updates
+label	Responsive Design
+label	Score Calculation
+label	Timer Management
+label	Typing Game Development
+label	User Experience
+label	User Interface
+label	Visual Feedback
+label	Words Per Minute
+node	Typing Game Development	circle
+node	Typing Game Development / Event Handling	default
+node	Typing Game Development / Event Handling / Button Clicks	default
+node	Typing Game Development / Event Handling / Game State Changes	default
+node	Typing Game Development / Event Handling / Keyboard Input	default
+node	Typing Game Development / Event Handling / Real-time Updates	default
+node	Typing Game Development / Game Logic	default
+node	Typing Game Development / Game Logic / Accuracy Tracking	default
+node	Typing Game Development / Game Logic / Quote Selection	default
+node	Typing Game Development / Game Logic / Score Calculation	default
+node	Typing Game Development / Game Logic / Timer Management	default
+node	Typing Game Development / Performance Metrics	default
+node	Typing Game Development / Performance Metrics / Character Accuracy	default
+node	Typing Game Development / Performance Metrics / Error Tracking	default
+node	Typing Game Development / Performance Metrics / Progress Display	default
+node	Typing Game Development / Performance Metrics / Words Per Minute	default
+node	Typing Game Development / User Experience	default
+node	Typing Game Development / User Experience / Achievement System	default
+node	Typing Game Development / User Experience / Clear Instructions	default
+node	Typing Game Development / User Experience / Engaging Content	default
+node	Typing Game Development / User Experience / Immediate Feedback	default
+node	Typing Game Development / User Interface	default
+node	Typing Game Development / User Interface / Accessibility	default
+node	Typing Game Development / User Interface / Input Elements	default
+node	Typing Game Development / User Interface / Responsive Design	default
+node	Typing Game Development / User Interface / Visual Feedback	default
+type	mindmap

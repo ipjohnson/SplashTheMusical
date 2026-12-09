@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d3ffad5a6a445dcf
+accept	yes
+drawn	yes
+flow	A	B	10
+flow	B	C	5
+flow	B	D	5
+label	A
+label	B
+label	C
+label	D
+type	sankey

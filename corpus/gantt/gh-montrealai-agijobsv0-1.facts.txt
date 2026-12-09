@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc9b705623e87773
+accept	yes
+drawn	yes
+label	Global Expansion Cadence — normalized horizons (starts unspecified)
+label	Phase_III___Planetary_Expansion_Mesh
+label	Phase_II___Mainnet_Pilot_Cohort
+label	Phase_IV___Governance_Acceleration
+label	Phase_I___Testnet_Supremacy
+task		Phase_III___Planetary_Expansion_Mesh	phase_2	1970-01-01 00:00	1970-01-31 00:00	done
+task		Phase_II___Mainnet_Pilot_Cohort	phase_1	1970-01-01 00:00	1970-01-11 00:00	done
+task		Phase_IV___Governance_Acceleration	phase_3	1970-01-01 00:00	1970-03-02 00:00	done
+task		Phase_I___Testnet_Supremacy	phase_0	1970-01-01 00:00	1970-01-04 00:00	done
+title	Global Expansion Cadence — normalized horizons (starts unspecified)
+type	gantt

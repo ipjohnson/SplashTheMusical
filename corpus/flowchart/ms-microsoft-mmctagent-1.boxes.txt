@@ -1,0 +1,50 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cf8a67ea97b6a7aa
+box	edge	CG1 --> CG2	1069.5	78	134.469	97
+box	edge	CG1 --> CH1	536.109	78	467.391	115
+box	edge	CG1 --> CH2	1020.734	78	15.766	304
+box	edge	CG2 --> CH3	1177.297	245	26.672	283
+box	edge	CH1 --> CH2	583.252	242	393.482	140
+box	edge	CH1 --> EV1	280	242	227.824	140
+box	edge	CH1 --> EV2	446.578	242	80.103	286
+box	edge	CH1 --> KF1	545.538	242	69.196	140
+box	edge	CH1 --> KF2	564.395	242	242.339	140
+box	edge	CH1 --> TR1	88	242	400.967	140
+box	edge	CH2 --> CH3	1020.734	431	112.562	97
+box	edge	CH2 --> EV3	493.603	431	483.132	263
+box	edge	EV1 --> EV2	313	431	89.578	97
+box	edge	EV1 --> EV3	280	431	147.603	263
+box	edge	EV1 --> OB1	135	431	112	97
+box	edge	EV2 --> EV3	424.578	577	36.025	117
+box	edge-label	CG1 --> CG2	1155.469	118	96.469	21
+box	edge-label	CG1 --> CH1	484.109	118	103.469	21
+box	edge-label	CG1 --> CH2	984.5	201.5	103.469	21
+box	edge-label	CG2 --> CH3	1151.969	398	103.469	21
+box	edge-label	CH1 --> CH2	920.719	325	112.031	21
+box	edge-label	CH1 --> EV1	238	325	83.25	21
+box	edge-label	CH1 --> EV2	404.953	398	83.25	21
+box	edge-label	CH1 --> KF1	557.734	325	113.594	21
+box	edge-label	CH1 --> KF2	749.734	325	113.594	21
+box	edge-label	CH1 --> TR1	24.5	325	126.031	21
+box	edge-label	CH2 --> CH3	1009.859	471	112.031	21
+box	edge-label	CH2 --> EV3	917.984	544	83.25	21
+box	edge-label	EV1 --> EV2	345.672	471	91.812	21
+box	edge-label	EV1 --> EV3	251	544	57.578	21
+box	edge-label	EV1 --> OB1	99	471	71.312	21
+box	edge-label	EV2 --> EV3	383.078	617	83	21
+box	node	CG1	960.5	12	152	66
+box	node	CG2	1127.969	179	152	66
+box	node	CH1	460.109	197	152	45
+box	node	CH2	922.734	386	152	45
+box	node	CH3	1079.297	532	152	45
+box	node	EV1	204	386	152	45
+box	node	EV2	348.578	532	152	45
+box	node	EV3	384.603	698	152	45
+box	node	KF1	538.734	386	152	45
+box	node	KF2	730.734	386	152	45
+box	node	OB1	59	532	152	45
+box	node	TR1	12	386	152	45
+canvas	4	4	1283.969	747
+font	Apple Color Emoji	24
+font	Liberation Sans	580

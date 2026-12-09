@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e503e149250da26
+layout	1
+graph	TB	50	20	50	8	8
+node	Secnetperf_test_runs		451.0390625	282
+node	Environment		474.3203125	198
+node	Secnetperf_latency_stats		594.59375	282
+node	Secnetperf_builds_table		373.2265625	177
+node	Secnetperf_tests		347.9609375	156
+edge	Environment	Secnetperf_test_runs	id_Environment_Secnetperf_test_runs_1	1	1	0	0	10	c
+edge	Secnetperf_tests	Secnetperf_test_runs	id_Secnetperf_tests_Secnetperf_test_runs_2	1	1	0	0	10	c
+edge	Secnetperf_builds_table	Secnetperf_test_runs	id_Secnetperf_builds_table_Secnetperf_test_runs_3	1	1	0	0	10	c
+edge	Secnetperf_latency_stats	Secnetperf_test_runs	id_Secnetperf_latency_stats_Secnetperf_test_runs_4	1	1	0	0	10	c
+size	1956.1015625	630
+place	Secnetperf_test_runs	911.59765625	481	451.0390625	282
+place	Environment	245.16015625	149	474.3203125	198
+place	Secnetperf_latency_stats	1650.8046875	149	594.59375	282
+place	Secnetperf_builds_table	1116.89453125	149	373.2265625	177
+place	Secnetperf_tests	706.30078125	149	347.9609375	156
+route	Environment	Secnetperf_test_runs	id_Environment_Secnetperf_test_runs_1			245.16015625,248 245.16015625,315 686.078125,424.82632701866265
+route	Secnetperf_tests	Secnetperf_test_runs	id_Secnetperf_tests_Secnetperf_test_runs_2			706.30078125,227 706.30078125,315 737.218985316265,340
+route	Secnetperf_builds_table	Secnetperf_test_runs	id_Secnetperf_builds_table_Secnetperf_test_runs_3			1116.89453125,237.5 1116.89453125,315 1085.976327183735,340
+route	Secnetperf_latency_stats	Secnetperf_test_runs	id_Secnetperf_latency_stats_Secnetperf_test_runs_4			1650.8046875,290 1650.8046875,315 1137.1171875,430.3562146937438

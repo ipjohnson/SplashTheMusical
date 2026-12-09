@@ -1,0 +1,102 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e11afcbda13900b6
+accept	yes
+drawn	yes
+event	Core Functionality	Accuracy calculation
+event	Core Functionality	Character comparison
+event	Core Functionality	Quote generation
+event	Core Functionality	Timer implementation
+event	Extended Functionality	Custom quotes
+event	Extended Functionality	Difficulty levels
+event	Extended Functionality	Leaderboards
+event	Extended Functionality	Multiplayer options
+event	Game Development	Code architecture
+event	Game Development	Deployment patterns
+event	Game Development	Performance optimization
+event	Game Development	Testing strategies
+event	Interactive Elements	Button controls
+event	Interactive Elements	Display areas
+event	Interactive Elements	Input fields
+event	Interactive Elements	Responsive layout
+event	Metrics & Analytics	Error tracking
+event	Metrics & Analytics	Progress visualization
+event	Metrics & Analytics	Results display
+event	Metrics & Analytics	WPM calculation
+event	Project Structure	CSS styling setup
+event	Project Structure	HTML foundation
+event	Project Structure	JavaScript file creation
+event	User Experience	Accessibility features
+event	User Experience	Animations
+event	User Experience	Sound effects
+event	User Experience	Visual feedback
+event	User Interaction	Keyboard events
+event	User Interaction	Mouse events
+event	User Interaction	Real-time feedback
+event	User Interaction	State management
+label	Accessibility features
+label	Accuracy calculation
+label	Advanced Features (1 week)
+label	Animations
+label	Button controls
+label	CSS styling setup
+label	Character comparison
+label	Code architecture
+label	Core Functionality
+label	Custom quotes
+label	Deployment patterns
+label	Difficulty levels
+label	Display areas
+label	Error tracking
+label	Event Handling (25 minutes)
+label	Extended Functionality
+label	Game Development
+label	Game Development Learning Progression
+label	Game Logic (30 minutes)
+label	HTML foundation
+label	Input fields
+label	Interactive Elements
+label	JavaScript file creation
+label	Keyboard events
+label	Leaderboards
+label	Metrics & Analytics
+label	Mouse events
+label	Multiplayer options
+label	Performance Tracking (35 minutes)
+label	Performance optimization
+label	Polish & Enhancement (45 minutes)
+label	Professional Skills (1 month)
+label	Progress visualization
+label	Project Structure
+label	Quote generation
+label	Real-time feedback
+label	Responsive layout
+label	Results display
+label	Setup (10 minutes)
+label	Sound effects
+label	State management
+label	Testing strategies
+label	Timer implementation
+label	User Experience
+label	User Interaction
+label	User Interface (20 minutes)
+label	Visual feedback
+label	WPM calculation
+period	Advanced Features (1 week)	Extended Functionality
+period	Event Handling (25 minutes)	User Interaction
+period	Game Logic (30 minutes)	Core Functionality
+period	Performance Tracking (35 minutes)	Metrics & Analytics
+period	Polish & Enhancement (45 minutes)	User Experience
+period	Professional Skills (1 month)	Game Development
+period	Setup (10 minutes)	Project Structure
+period	User Interface (20 minutes)	Interactive Elements
+section	Advanced Features (1 week)
+section	Event Handling (25 minutes)
+section	Game Logic (30 minutes)
+section	Performance Tracking (35 minutes)
+section	Polish & Enhancement (45 minutes)
+section	Professional Skills (1 month)
+section	Setup (10 minutes)
+section	User Interface (20 minutes)
+title	Game Development Learning Progression
+type	timeline

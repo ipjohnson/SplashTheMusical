@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 164a513ee9d0a732
+accept	yes
+actor	app	MyPayloadApp	participant
+actor	mts	MTS	participant
+actor	sensor	Sensor Service	participant
+actor	soo	SOO	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	app	sensor	solid	filled	What sensors are available?
+message	mts	sensor	solid	filled	RGB, IR, LiDAR
+message	sensor	app	solid	filled	RGB, IR, LiDAR
+message	sensor	mts	solid	filled	What sensors are available?
+message	soo	mts	solid	filled	Configuration via MTS Plugins
+note	right	mts	SOO provides config for each sensor
+type	sequence

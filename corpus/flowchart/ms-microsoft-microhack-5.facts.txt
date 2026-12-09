@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source aa4f996c98ff452d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AGENT	IQ	none	arrow	solid
+edge	IQ	DEST	none	arrow	solid
+edge	IQ	GLOBAL	none	arrow	solid
+edge	IQ	INTERNAL	none	arrow	solid
+edge	IQ	ORIGIN	none	arrow	solid
+edge	TX	AGENT	none	arrow	solid
+node	AGENT	Regulatory Assessment Agent	rect
+node	DEST	Destination-country rules	rect
+node	GLOBAL	Global AML guidance	rect
+node	INTERNAL	Internal policy	rect
+node	IQ	Foundry IQ agentic retrieval	rect
+node	ORIGIN	Origin-country rules	rect
+node	TX	Enriched transaction	rect
+type	flowchart-v2

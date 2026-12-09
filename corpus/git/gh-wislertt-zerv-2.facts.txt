@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8f5ab3eac323e8d9
+accept	yes
+branch	develop
+branch	feature/auth
+branch	hotfix/critical
+branch	main
+branch	release/1
+commit	0	main	normal			1.0.0
+commit	1	develop	normal			1.0.1-beta.1.post.1
+commit	10	release/1	normal			1.0.2-rc.1.post.2
+commit	11	release/1	reverse	uncommitted		1.0.2-rc.1.post.3.dev.{timestamp}
+commit	12	release/1	normal			1.0.2-rc.1.post.3
+commit	13	main	merge	release 1.1.0	release/1	1.1.0
+commit	14	develop	merge	sync release	main	1.1.1-beta.1.post.1
+commit	2	feature/auth	normal			1.0.1-alpha.92409.post.2
+commit	3	feature/auth	normal			1.0.1-alpha.92409.post.3
+commit	4	develop	merge	feature merged	feature/auth	1.0.1-beta.1.post.3
+commit	5	hotfix/critical	normal			1.0.1-alpha.11477.post.1
+commit	6	main	merge	hotfix released	hotfix/critical	1.0.1
+commit	7	develop	merge	sync main	main	1.0.2-beta.1.post.4
+commit	8	develop	normal			1.0.2-beta.1.post.5
+commit	9	release/1	normal			1.0.2-rc.1.post.1
+config	logLevel	"debug"
+config	theme	"base"
+drawn	yes
+label	1.0.0
+label	1.0.1
+label	1.0.1-alpha.11477.post.1
+label	1.0.1-alpha.92409.post.2
+label	1.0.1-alpha.92409.post.3
+label	1.0.1-beta.1.post.1
+label	1.0.1-beta.1.post.3
+label	1.0.2-beta.1.post.4
+label	1.0.2-beta.1.post.5
+label	1.0.2-rc.1.post.1
+label	1.0.2-rc.1.post.2
+label	1.0.2-rc.1.post.3
+label	1.0.2-rc.1.post.3.dev.{timestamp}
+label	1.1.0
+label	1.1.1-beta.1.post.1
+label	develop
+label	feature merged
+label	feature/auth
+label	hotfix released
+label	hotfix/critical
+label	main
+label	release 1.1.0
+label	release/1
+label	sync main
+label	sync release
+label	uncommitted
+preamble-config	logLevel	"debug"
+preamble-config	theme	"base"
+type	gitGraph

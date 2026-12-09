@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09dfe9de003e9d35
+box	edge	Backend --> Provider	184	99	0	36
+box	edge	Decision --> Cosmos	88	467.833	63.833	129.167
+box	edge	Decision --> PG	216.167	467.833	63.833	129.167
+box	edge	Provider --> Decision	184	247	0	36
+box	edge-label	Decision --> Cosmos	28	540	119.063	21
+box	edge-label	Decision --> PG	247.5	540	64.594	21
+box	node	Backend	108	12	152	87
+box	node	Cosmos	12	601	152	87
+box	node	Decision	78	287	213	213
+box	node	PG	204	601	152	108
+box	node	Provider	108	139	152	108
+canvas	4	4	360	713
+font	Liberation Sans	500

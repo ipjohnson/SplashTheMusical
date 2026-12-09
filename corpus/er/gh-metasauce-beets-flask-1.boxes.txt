@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5f65abe4fdb3caeb
+box	entity	candidate	12	272	242.844	238.5
+box	entity	matches	290.953	12	231.937	159
+box	entity	matches_album	294.844	272	224.156	119.25
+box	entity	matches_track	559	272	224.156	119.25
+box	relation	matches --> candidate	133.422	171	220.516	101
+box	relation	matches --> matches_album	406.922	171	0	101
+box	relation	matches --> matches_track	459.906	171	211.172	101
+box	relation-label	matches --> candidate	104.922	211	56.813	21
+box	relation-label	matches --> matches_album	401.422	211	10.906	21
+box	relation-label	matches --> matches_track	665.578	211	10.906	21
+canvas	4	4	787.156	514.5
+font	Liberation Sans	462

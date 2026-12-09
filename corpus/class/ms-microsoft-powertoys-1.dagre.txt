@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7f7ac7b259b01539
+layout	1
+graph	TB	50	20	50	8	8
+node	IMonitorController		662.5859375	345
+node	DdcCiController		428.984375	450
+node	WmiController		423.5390625	345
+edge	IMonitorController	DdcCiController	id_IMonitorController_DdcCiController_1	1	1	0	0	10	c
+edge	IMonitorController	WmiController	id_IMonitorController_WmiController_2	1	1	0	0	10	c
+size	918.5234375	861
+place	IMonitorController	460.623046875	180.5	662.5859375	345
+place	DdcCiController	222.4921875	628	428.984375	450
+place	WmiController	698.75390625	628	423.5390625	345
+route	IMonitorController	DdcCiController	id_IMonitorController_DdcCiController_1			252.63533425632912,353 222.4921875,378 222.4921875,403
+route	IMonitorController	WmiController	id_IMonitorController_WmiController_2			668.6107594936709,353 698.75390625,378 698.75390625,455.5

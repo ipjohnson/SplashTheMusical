@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9540db18a1f9d1db
+accept	yes
+drawn	yes
+flow	Income	Savings	20
+flow	Income	Spending	50
+flow	Income	Taxes	30
+flow	Spending	Food	15
+flow	Spending	Housing	20
+flow	Spending	Other	15
+label	Food
+label	Housing
+label	Income
+label	Other
+label	Savings
+label	Spending
+label	Taxes
+type	sankey

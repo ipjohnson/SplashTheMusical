@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 90ca5a428bddcd42
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	yes
+edge	B	D	none	arrow	solid	no
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	G	none	arrow	solid
+edge	F	E	none	arrow	solid
+edge	G	H	none	arrow	solid
+node	A	Kernel construction	rect
+node	B	Persistent cache configured?	diam
+node	C	Load matching signature and validate tactics	rect
+node	D	Profile missing initial buckets	rect
+node	E	Stage successful tactics in memory	rect
+node	F	Lazy profiling or new shared-map hit	rect
+node	G	EP teardown: snapshot registry, release registry lock	rect
+node	H	Lock file, read complete snapshot, merge dirty rows, atomic replace	rect
+type	flowchart-v2

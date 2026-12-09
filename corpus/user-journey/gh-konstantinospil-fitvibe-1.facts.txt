@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d234e4e3fc7900b
+accept	yes
+drawn	yes
+label	Archive Account
+label	Change alias, fitness level, avatar
+label	Confirm with modal
+label	Data anonymized/removed in backups
+label	Edit Information
+label	Error - alias already taken
+label	Error - avatar exceeds 5MB or invalid format
+label	Error incorrect password re‑entry for confirmation
+label	Open Profile & Settings
+label	Profile
+label	Save changes valid
+label	Select "Delete Account"
+label	System
+label	System queues GDPR-compliant deletion valid
+label	System updates state history
+label	User
+label	User Journey: Update Profile or Archive Account (with Errors)
+label	View current information
+section	Archive Account
+section	Edit Information
+section	Profile
+task	Archive Account	Confirm with modal	3	User
+task	Archive Account	Data anonymized/removed in backups	2	System
+task	Archive Account	Error incorrect password re‑entry for confirmation	2	System
+task	Archive Account	Select "Delete Account"	8	User
+task	Archive Account	System queues GDPR-compliant deletion valid	3	System
+task	Edit Information	Change alias, fitness level, avatar	7	User
+task	Edit Information	Error - alias already taken	2	System
+task	Edit Information	Error - avatar exceeds 5MB or invalid format	2	System
+task	Edit Information	Save changes valid	5	User
+task	Edit Information	System updates state history	3	System
+task	Profile	Open Profile & Settings	5	User
+task	Profile	View current information	5	User
+title	User Journey: Update Profile or Archive Account (with Errors)
+type	journey

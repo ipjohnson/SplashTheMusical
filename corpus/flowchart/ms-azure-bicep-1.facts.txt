@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1aa2e44c416cf57a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	@vscode/test-electron
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	arrow	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+node	A	Node.js launcher	rect
+node	B	VS Code	rect
+node	C	Extension host	rect
+node	D	tests/e2e/runner/extension-host.ts	rect
+node	E	Vitest controller	rect
+node	F	In-process custom pool	rect
+node	G	E2E test modules	rect
+node	H	Real vscode API	rect
+type	flowchart-v2

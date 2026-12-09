@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ec26b72c497db49
+box	boundary	system	150	857.904	316	249.189
+box	element	app	200	957.904	216	99.189
+box	element	git	466	466.153	216	99.189
+box	element	llm	150	466.153	216	86.561
+box	element	mmdc	150	665.343	216	86.561
+box	element	p1	150	166	216	185.136
+box	element	p6	466	166	216	200.153
+box	rel-label	app --> git	440.788	756.317	86.424	12.735
+box	rel-label	app --> llm	282.651	750.003	85.064	13.101
+box	rel-label	app --> mmdc	282.669	849.598	86.606	13.101
+box	rel-label	p1 --> app	284.721	649.08	190.408	13.101
+box	rel-label	p6 --> app	432.045	656.589	127.895	13.101
+box	title	C1 — System Context: фреймворк идея → спецификация	166	5.143	424.94	18.176
+canvas	0	-70	832	1277.093
+font	Liberation Sans	1134

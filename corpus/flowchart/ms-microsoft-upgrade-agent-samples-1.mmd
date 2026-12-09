@@ -1,0 +1,8 @@
+flowchart LR
+    REPO["Target repository"] --> SCAN["Orchestrator repository scan<br/>(fast, filename-based)"]
+    SCAN --> ST["Discovery traits<br/>DotNet, Azure, Containerized, …"]
+    REPO --> PROJ["Project / framework analysis<br/>(deeper, where available)"]
+    PROJ --> CT["Capability traits<br/>.NET, CSharp, Fabrikam, …"]
+    ST --> GATE["Trait gating"]
+    CT --> GATE
+    GATE --> SKILLS["Your skills & manifest"]

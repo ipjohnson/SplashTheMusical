@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a5afc88b033ed986
+accept	yes
+actor	api	PostgREST	participant
+actor	app	Console server	participant
+actor	db	Catalog database	participant
+actor	s3	Object storage	participant
+actor	u	Browser	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	api	app	dashed	filled	allowed, or 403 and 409
+message	app	api	solid	filled	1. authorize: console.files(schema, table)
+message	app	app	solid	filled	3. sign a GET link for each path valid for the configured TTL (default 5 minutes)
+message	app	db	solid	filled	2. list the data and delete files as console_signer
+message	app	u	dashed	filled	grant with the signed links
+message	db	app	dashed	filled	file paths
+message	u	app	solid	filled	choose a table
+message	u	s3	solid	filled	4. read Parquet with a signed link
+type	sequence

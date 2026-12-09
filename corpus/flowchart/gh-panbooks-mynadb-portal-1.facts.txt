@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68450dea208a824b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+node	A	Meta 变更	rect
+node	B	Router 刷新	rect
+node	C	Data 校验	rect
+node	N	授权、fencing 和重试需要端到端验证。	rect
+type	flowchart-v2

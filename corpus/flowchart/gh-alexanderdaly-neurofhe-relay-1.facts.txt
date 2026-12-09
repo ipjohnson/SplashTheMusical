@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 556acaa046e9adf5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	E	none	arrow	solid	encrypted embedding
+edge	E	D	none	arrow	solid	encrypted result
+group	L	Local trust boundary	A,B,C,D
+group	R	External compute	E,F
+node	A	Sensor	rect
+node	B	Preprocessor	rect
+node	C	Latent encoder	rect
+node	D	Key custody	rect
+node	E	Encrypted inference	rect
+node	F	Audit and policy logs	rect
+type	flowchart-v2

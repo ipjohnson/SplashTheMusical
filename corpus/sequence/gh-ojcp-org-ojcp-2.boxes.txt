@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb45b1b6c2e12605
+box	actor	A	0	0	150	73
+box	actor	M	675	0	150	73
+box	actor	P	475	0	150	73
+box	actor	R	275	0	150	73
+box	actor-bottom	A	0	627	150	73
+box	actor-bottom	M	675	627	150	73
+box	actor-bottom	P	475	627	150	73
+box	actor-bottom	R	275	627	150	73
+box	message	A --> M	76	340	667	0
+box	message	A --> M #2	76	475	667	0
+box	message	A --> M #3	76	563	667	0
+box	message	A --> P	76	252	467	0
+box	message	A --> R	76	164	267	0
+box	message	M --> A	82	384	667	0
+box	message	M --> A #2	82	519	667	0
+box	message	M --> A #3	82	607	667	0
+box	message	P --> A	82	296	467	0
+box	message	R --> A	82	208	267	0
+box	message-text	A --> M	361.69	317.063	96.62	17.698
+box	message-text	A --> M #2	302.983	452.063	214.034	17.698
+box	message-text	A --> M #3	333.503	540.063	152.995	17.698
+box	message-text	A --> P	213.666	229.063	192.668	17.698
+box	message-text	A --> R	107.288	141.063	205.425	17.698
+box	message-text	M --> A	387.103	361.063	57.795	17.698
+box	message-text	M --> A #2	332.626	496.063	166.748	17.698
+box	message-text	M --> A #3	363.966	584.063	104.067	17.698
+box	message-text	P --> A	285.766	273.063	60.468	17.698
+box	message-text	R --> A	175.092	185.063	81.816	17.698
+box	note	Discovery	50	83	725	37
+box	note	Search	50	394	725	37
+canvas	-50	-10	925	751
+font	Liberation Sans	566

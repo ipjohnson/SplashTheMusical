@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e23f5a6434cd9aff
+box	class	MarkerProperties	807.309	349	181.18	135
+box	class	Role	436.969	12	74.609	102
+box	class	RoleProperties	12	174	193.656	135
+box	class	StudentProperties	189.293	349	161.727	135
+box	class	TeacherProperties	597.527	349	169.781	135
+box	class	TutorProperties	391.02	349	166.508	135
+box	relation	Role --> MarkerProperties	492.477	114	405.422	229
+box	relation	Role --> RoleProperties	108.828	131.25	347.242	42.75
+box	relation	Role --> StudentProperties	270.156	114	195.016	229
+box	relation	Role --> TeacherProperties	483.375	114	199.043	229
+box	relation	Role --> TutorProperties	474.273	114	0	229
+box	relation-label	Role --> MarkerProperties	875.898	231	43.563	21
+box	relation-label	Role --> StudentProperties	245.656	231	48.266	21
+box	relation-label	Role --> TeacherProperties	657.418	231	49.813	21
+box	relation-label	Role --> TutorProperties	457.773	231	32.156	21
+canvas	4	4	992.488	488
+font	Liberation Sans	504

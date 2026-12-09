@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 152bc2415b0b2d13
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AG	AI	none	arrow	solid
+edge	AG	AI	none	arrow	solid
+edge	App1	Z1	none	arrow	solid
+edge	App2	Z1	none	arrow	solid
+edge	Z1	AG	none	arrow	solid	id:a
+edge	Z1	AG	none	arrow	solid	id:b
+node	AG	agentgateway	rect
+node	AI	Azure Foundry	rect
+node	App1	Application A	rect
+node	App2	Application B	rect
+node	Z1	Istio ztunnel	rect
+type	flowchart-v2

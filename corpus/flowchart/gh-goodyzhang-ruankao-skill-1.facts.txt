@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source efb250a6648abc5b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	D	none	arrow	solid
+edge	D	P	none	arrow	solid
+edge	E	C	none	arrow	solid
+edge	P	S	none	arrow	solid
+edge	P	U	none	arrow	solid
+edge	S	R	none	arrow	solid
+edge	U	R	none	arrow	solid
+edge	U	S	none	none	solid	可重叠
+node	C	概念 细化相关方需求	rect
+node	D	开发 细化系统需求 构建及V&V	rect
+node	E	探索性研究 识别相关方需求	rect
+node	N	教材一般阶段示意 不是精确工期 过程可跨阶段；退出要求早考虑	rect
+node	P	生产 形成并检查系统	rect
+node	R	退役 归档/存储/退出	rect
+node	S	保障 维持持续能力	rect
+node	U	使用 满足用户需求	rect
+type	flowchart-v2

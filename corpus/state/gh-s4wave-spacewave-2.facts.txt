@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d8b7d94ce952be9c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	Begin
+edge	s0	s2	none	arrow	solid	Begin
+edge	s1	s3	none	arrow	solid	Finish
+edge	s2	s4	none	arrow	solid	Finish
+edge	s3	s2	none	arrow	solid	Begin
+edge	s4	s1	none	arrow	solid	Begin
+node	[*]start@root		sm-circ
+node	s0	owner 0, epoch 0	rounded
+node	s1	owner 1, epoch 1	rounded
+node	s2	owner 2, epoch 2	rounded
+node	s3	owner 0, epoch 1	rounded
+node	s4	owner 0, epoch 2	rounded
+preamble-title	Published memtable copies serialize their COW metadata
+type	stateDiagram

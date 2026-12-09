@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d77d75c7972f9dc8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Cancelled	[*]end@root	none	arrow	solid
+edge	CompletedDrag	[*]end@root	none	arrow	solid
+edge	CompletedTap	[*]end@root	none	arrow	solid
+edge	Locked	Cancelled	none	arrow	solid	pointer cancel
+edge	Locked	CompletedDrag	none	arrow	solid	pointer up
+edge	Locked	Locked	none	arrow	solid	additional touch cannot take over
+edge	Pending	Cancelled	none	arrow	solid	cancel or eligible pinch takeover
+edge	Pending	CompletedTap	none	arrow	solid	release below threshold
+edge	Pending	Locked	none	arrow	solid	cross activation threshold
+edge	[*]start@root	Pending	none	arrow	solid	pointer down
+node	Cancelled	Cancelled	rounded
+node	CompletedDrag	CompletedDrag	rounded
+node	CompletedTap	CompletedTap	rounded
+node	Locked	Locked	rounded
+node	Pending	Pending	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

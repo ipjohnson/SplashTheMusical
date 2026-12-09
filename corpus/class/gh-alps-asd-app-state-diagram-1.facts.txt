@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dea79831155ac2b1
+accept	yes
+attribute	Post	⬜ content
+attribute	Post	⬜ id
+attribute	Post	⬜ title
+attribute	PostList	⬜ Post
+attribute	PostList	🟥 doCreatePost
+attribute	PostList	🟩 goPost
+class	Post	Post
+class	PostList	PostList
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	PostList	Post	none	arrow	solid	🟥 doCreatePost
+relation	PostList	Post	none	arrow	solid	🟩 goPost
+type	classDiagram

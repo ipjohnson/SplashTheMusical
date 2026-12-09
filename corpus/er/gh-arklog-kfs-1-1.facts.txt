@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e113844f5db179c7
+accept	yes
+config	er.theme	"redux-dark-color"
+config	look	"neo"
+config	theme	"redux-dark-color"
+drawn	yes
+entity	Docker	Docker
+entity	Documentation	Documentation
+entity	Host	Host
+entity	Kernel	Kernel
+entity	Test	Test
+label	Docker
+label	Documentation
+label	Host
+label	Kernel
+label	Test
+label	compile
+label	compile
+label	compile
+label	run
+preamble-config	theme	"redux-dark-color"
+relation	Docker	Documentation	one	zero-or-more	non-identifying	compile
+relation	Docker	Kernel	one	zero-or-more	non-identifying	compile
+relation	Host	Docker	one	zero-or-more	non-identifying	run
+relation	Host	Test	one	zero-or-more	non-identifying	compile
+type	er

@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a05d7e2e71d698d
+box	edge	Authorising --> Captured	168	327	0	63.5
+box	edge	Cancelled --> [*]end@root	78.004	710	158.662	44.5
+box	edge	Captured --> [*]end@Paying	168	433	0	18.5
+box	edge	New --> Paying	168	103	0	95.5
+box	edge	Paying --> check	168	495	0	34.5
+box	edge	Shipped --> [*]end@root	80	710	0	44.5
+box	edge	[*]start@Paying --> Authorising	168	266	0	18.5
+box	edge	[*]start@root --> New	168	26	0	34.5
+box	edge	check --> Cancelled	187.333	572	68.667	95.5
+box	edge	check --> Shipped	80	572	68.667	95.5
+box	edge-label	Authorising --> Captured	138.5	351	58.391	21
+box	edge-label	New --> Paying	139.5	143	56.047	21
+box	edge-label	check --> Cancelled	229.5	612	52.156	21
+box	edge-label	check --> Shipped	66.5	612	26.469	21
+box	group	Paying	76	204	184	291
+box	node	Authorising	100	290	136	37
+box	node	Cancelled	188	673	136	37
+box	node	Captured	100	396	136	37
+box	node	New	100	66	136	37
+box	node	Shipped	12	673	136	37
+box	node	[*]end@Paying	161	457	14.013	14
+box	node	[*]end@root	73	760	14.013	14
+box	node	[*]start@Paying	161	252	14	14
+box	node	[*]start@root	161	12	14	14
+box	node	check	100	535	136	37
+box	note	Cancelled	200.333	808	150	51
+canvas	4	4	378.333	887
+font	Liberation Sans	188

@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6fc9d414e3244fdf
+box	edge	frontend --> api	-0.593	58	120.687	0
+box	service	api	-81.034	18	80.882	103.219
+box	service	frontend	103.635	18	112.916	103.219
+canvas	-121.054	-22	377.632	183.234
+font	Liberation Sans	58

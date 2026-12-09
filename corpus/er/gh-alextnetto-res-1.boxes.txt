@@ -1,0 +1,47 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 70741f892aac821a
+box	entity	ACTIVITY	433.65	738	103.016	81
+box	entity	ACTIVITY_TYPE	245.503	496	147.359	81
+box	entity	DEAL	432.862	496	100	81
+box	entity	LOST_REASON	566.118	234	143.484	81
+box	entity	NOTE	797.664	738	100	81
+box	entity	ORGANIZATION	739.054	12	145.531	81
+box	entity	PERSON	773.02	234	99.125	81
+box	entity	PIPELINE	12	12	103.031	81
+box	entity	STAGE	13.516	234	100	81
+box	entity	USER	312.531	234	100	81
+box	relation	ACTIVITY_TYPE --> ACTIVITY	319.182	577	152.14	161
+box	relation	DEAL --> ACTIVITY	469.529	577	15.629	161
+box	relation	DEAL --> NOTE	496.195	577	331.47	161
+box	relation	LOST_REASON --> DEAL	500.005	315	137.855	181
+box	relation	ORGANIZATION --> ACTIVITY	512.83	93	397.979	645
+box	relation	ORGANIZATION --> DEAL	185.077	93	589.084	403
+box	relation	ORGANIZATION --> NOTE	849.479	93	106.461	645
+box	relation	ORGANIZATION --> PERSON	799.267	93	23.316	141
+box	relation	PERSON --> ACTIVITY	498.994	315	323.589	423
+box	relation	PERSON --> DEAL	511.433	315	291.368	181
+box	relation	PERSON --> NOTE	842.364	315	27.305	423
+box	relation	PIPELINE --> STAGE	63.516	93	0	141
+box	relation	STAGE --> DEAL	63.516	315	390.775	181
+box	relation	USER --> ACTIVITY	189.315	315	268.171	423
+box	relation	USER --> DEAL	362.531	315	114.617	181
+box	relation	USER --> DEAL #2	382.531	315	132.431	181
+box	relation-label	ACTIVITY_TYPE --> ACTIVITY	290.682	617	56.797	21
+box	relation-label	DEAL --> ACTIVITY	458.24	617	22.578	21
+box	relation-label	DEAL --> NOTE	484.695	617	22.578	21
+box	relation-label	LOST_REASON --> DEAL	584.86	375	105.828	21
+box	relation-label	ORGANIZATION --> ACTIVITY	899.309	375	22.578	21
+box	relation-label	ORGANIZATION --> DEAL	158.577	264	52.156	21
+box	relation-label	ORGANIZATION --> NOTE	944.44	375	22.578	21
+box	relation-label	ORGANIZATION --> PERSON	796.082	173	52.141	21
+box	relation-label	PERSON --> ACTIVITY	751.778	526	86.391	21
+box	relation-label	PERSON --> DEAL	710.688	375	60.703	21
+box	relation-label	PERSON --> NOTE	858.168	526	22.578	21
+box	relation-label	PIPELINE --> STAGE	26.016	173	74.719	21
+box	relation-label	STAGE --> DEAL	46.516	375	33.469	21
+box	relation-label	USER --> ACTIVITY	172.815	526	32.688	21
+box	relation-label	USER --> DEAL	440.774	375	32.687	21
+box	relation-label	USER --> DEAL #2	493.461	375	42.797	21
+canvas	4	4	971.018	823
+font	Liberation Sans	380

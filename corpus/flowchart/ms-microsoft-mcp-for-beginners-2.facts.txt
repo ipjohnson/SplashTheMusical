@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 371fdf54262d59a8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	Approved
+edge	G	I	none	arrow	solid	Rejected
+edge	H	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	Kasutaja päring MCP kliendis	rect
+node	B	Klient teostab OAuthi serveriga	rect
+node	C	list_connections	rect
+node	D	Kas sihtvõrgud on ühendatud?	diam
+node	E	Agent teatab, millised puuduvad	rect
+node	F	create_post ilma scheduledTime-ta -> mustand	rect
+node	G	Inimene vaatab mustandi üle	rect
+node	H	update_post: status=scheduled	rect
+node	I	delete_post	rect
+node	J	Server avaldab määratud ajal	rect
+node	K	linkedin_post_stats seotuse kohta	rect
+type	flowchart-v2

@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b28d73f7cb17cccf
+accept	yes
+actor	ACS	Azure Communication Services	participant
+actor	App	This app	participant
+actor	You	You (Swagger / browser)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	ACS	App	dashed	filled	CallConnected for both calls (/api/callbacks)
+message	ACS	App	dashed	filled	Event Grid IncomingCall (/api/incomingCall)
+message	ACS	App	dashed	filled	MoveParticipantSucceeded (/api/callbacks)
+message	App	ACS	solid	filled	AnswerCall (only User3 -> User2)
+message	App	ACS	solid	filled	ConnectCall (RoomCallLocator)
+message	App	ACS	solid	filled	Create Room (User1 = Presenter)
+message	App	ACS	solid	filled	CreateCall User3 -> User2
+message	App	ACS	solid	filled	Hang up calls, delete Room
+message	App	ACS	solid	filled	MoveParticipants (answered call -> Room call)
+message	You	ACS	solid	filled	Join Room from the browser (localhost only)
+message	You	App	solid	filled	POST /cleanup
+message	You	App	solid	filled	POST /connectToRoom
+message	You	App	solid	filled	POST /createRoom
+message	You	App	solid	filled	POST /dialInboundCall
+message	You	App	solid	filled	POST /moveParticipant
+type	sequence

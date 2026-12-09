@@ -1,0 +1,48 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2308232b449ca541
+layout	1
+graph	TB	50	20	50	8	8
+node	Project		71.46875	81
+node	SourceFile		177.703125	135
+node	Function		83.109375	81
+node	Class		61.359375	81
+node	Interface		82.359375	81
+node	Struct		64.453125	81
+node	Enum		62.890625	81
+node	Symbol		157.8828125	156
+node	ImportRelation		200.65625	135
+node	CallRelation		104.90625	81
+node	InheritanceRelation		153.921875	81
+node	ScanStats		91.703125	81
+node	SourceFile---SourceFile---1		0.10000000149011612	0.10000000149011612
+node	SourceFile---SourceFile---2		0.10000000149011612	0.10000000149011612
+edge	Symbol	SourceFile	id_Symbol_SourceFile_1	1	1	17.90625	21	10	c
+edge	CallRelation	Function	id_CallRelation_Function_2	1	1	28.015625	21	10	c
+edge	InheritanceRelation	Class	id_InheritanceRelation_Class_3	1	1	45.140625	21	10	c
+edge	SourceFile	Symbol	id_SourceFile_Symbol_4	1	1	45.15625	21	10	c
+edge	SourceFile	SourceFile---SourceFile---1	SourceFile-cyclic-special-0	1	1	0	0	10	c
+edge	SourceFile---SourceFile---1	SourceFile---SourceFile---2	SourceFile-cyclic-special-1	1	1	45.90625	21	10	c
+edge	SourceFile---SourceFile---2	SourceFile	SourceFile-cyclic-special-2	1	1	0	0	10	c
+size	1462.4625000003725	449.1000000014901
+place	Project	43.734375	75.5	71.46875	81
+place	SourceFile	1223.9078125003725	75.5	177.703125	135
+place	Function	181.921875	292	83.109375	81
+place	Class	971.6953125	292	61.359375	81
+place	Interface	325.5546875	75.5	82.359375	81
+place	Struct	448.9609375	75.5	64.453125	81
+place	Enum	562.6328125	75.5	62.890625	81
+place	Symbol	1131.31640625	292	157.8828125	156
+place	ImportRelation	744.40625	75.5	200.65625	135
+place	CallRelation	181.921875	75.5	104.90625	81
+place	InheritanceRelation	971.6953125	75.5	153.921875	81
+place	ScanStats	1408.6109375003725	75.5	91.703125	81
+place	SourceFile---SourceFile---1	1260.307812500745	292	0.10000000149011612	0.10000000149011612
+place	SourceFile---SourceFile---2	1281.784375000745	441.05000000074506	0.10000000149011612	0.10000000149011612
+route	Symbol	SourceFile	id_Symbol_SourceFile_1	1159.412109375	178.5	1150.6244665473569,214 1159.412109375,178.5 1181.6412109376283,143
+route	CallRelation	Function	id_CallRelation_Function_2	181.921875	178.5	181.921875,116 181.921875,178.5 181.921875,251.5
+route	InheritanceRelation	Class	id_InheritanceRelation_Class_3	971.6953125	178.5	971.6953125,116 971.6953125,178.5 971.6953125,251.5
+route	SourceFile	Symbol	id_SourceFile_Symbol_4	1084.080078125	178.5	1135.0562500003725,140.9498978931598 1084.080078125,178.5 1098.8544362610132,214
+route	SourceFile	SourceFile---SourceFile---1	SourceFile-cyclic-special-0			1247.7621814326556,143 1260.307812500745,178.5 1260.307812500745,291.94999999925494
+route	SourceFile---SourceFile---1	SourceFile---SourceFile---2	SourceFile-cyclic-special-1	1260.307812500745	405.5	1260.307812500745,292.05000000074506 1260.307812500745,405.5 1281.7541688645713,441
+route	SourceFile---SourceFile---2	SourceFile	SourceFile-cyclic-special-2			1281.8145811369188,441 1303.260937500745,405.5 1303.260937500745,292 1303.260937500745,178.5 1275.9110740297428,143

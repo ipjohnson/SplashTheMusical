@@ -1,0 +1,52 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8e2bef26a1d61325
+accept	yes
+drawn	yes
+label	C1 Company Registration
+label	C10 Subscription & Provisioning
+label	C11 Notifications & Mailing
+label	C12 Process Orchestration
+label	C13 CMS / Back Office
+label	C2 OSP External Registration
+label	C3 IAM / Central + Shared IdP
+label	C4 Wallet & Verifiable Credentials
+label	C5 Membership & Certificates
+label	C6 Connector & Dataspace Discovery
+label	C7 User & Access Management
+label	C8 Apps lifecycle
+label	C9 Services lifecycle
+label	Experience Management
+label	Identity
+label	Integration
+label	Localized Content
+label	Logos and Themes
+label	Marketplace
+label	News and Events
+label	Onboarding
+label	Platform
+label	Portal Capabilities
+node	Portal Capabilities	circle
+node	Portal Capabilities / Experience Management	default
+node	Portal Capabilities / Experience Management / C13 CMS / Back Office	default
+node	Portal Capabilities / Experience Management / Localized Content	default
+node	Portal Capabilities / Experience Management / Logos and Themes	default
+node	Portal Capabilities / Experience Management / News and Events	default
+node	Portal Capabilities / Identity	default
+node	Portal Capabilities / Identity / C3 IAM / Central + Shared IdP	default
+node	Portal Capabilities / Identity / C4 Wallet & Verifiable Credentials	default
+node	Portal Capabilities / Identity / C5 Membership & Certificates	default
+node	Portal Capabilities / Integration	default
+node	Portal Capabilities / Integration / C6 Connector & Dataspace Discovery	default
+node	Portal Capabilities / Integration / C7 User & Access Management	default
+node	Portal Capabilities / Marketplace	default
+node	Portal Capabilities / Marketplace / C10 Subscription & Provisioning	default
+node	Portal Capabilities / Marketplace / C8 Apps lifecycle	default
+node	Portal Capabilities / Marketplace / C9 Services lifecycle	default
+node	Portal Capabilities / Onboarding	default
+node	Portal Capabilities / Onboarding / C1 Company Registration	default
+node	Portal Capabilities / Onboarding / C2 OSP External Registration	default
+node	Portal Capabilities / Platform	default
+node	Portal Capabilities / Platform / C11 Notifications & Mailing	default
+node	Portal Capabilities / Platform / C12 Process Orchestration	default
+type	mindmap

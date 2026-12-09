@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 47f5e56780586754
+accept	yes
+actor	App	App	participant
+actor	Catalog	Catalog	participant
+actor	Provider	Provider	participant
+actor	Scheduler	Scheduler	participant
+actor	User	User	actor
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	Catalog	solid	filled	Migrate, validate, and recover
+message	App	Provider	solid	filled	Compatibility preflight when Live is selected
+message	App	Scheduler	solid	filled	Apply recording and one-Live policy
+message	App	User	dashed	filled	Task-first workspace
+message	Catalog	App	dashed	filled	WorkItems, queue, and Recovery Cards
+message	Provider	App	dashed	filled	Ready, unavailable, or fail-closed state
+message	User	App	solid	filled	Launch native AURA
+type	sequence

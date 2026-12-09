@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6a46fc0028adb762
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	gateway	model	none	arrow	solid	managed identity
+edge	inq	skill	none	arrow	solid	queue trigger
+edge	msg	inq	none	arrow	solid
+edge	pdocs	skill	none	arrow	solid	Connector Namespace Blob MCP tools
+edge	skill	approved	none	arrow	solid	Queue MCP
+edge	skill	flagged	none	arrow	solid	Queue MCP
+edge	skill	gateway	none	arrow	solid	Responses API
+edge	skill	review	none	arrow	solid	Queue MCP
+group	inbound	Azure Queue Storage · inbound	inq
+group	outbound	Azure Queue Storage · outbound	approved,flagged,review
+group	policies	Azure Blob Storage · policies container	pdocs
+node	approved	expense-approved	fr-rect
+node	flagged	expense-flagged	fr-rect
+node	gateway	API Management AI Gateway identity · token limits · content safety · metrics	hex
+node	inq	expense-requests	fr-rect
+node	model	Microsoft Foundry gpt-5.4	cyl
+node	msg	raw message text · JSON · key-value	stadium
+node	pdocs	travel · meals · equipment general policy docs	cyl
+node	review	expense-review	fr-rect
+node	skill	Expense Processor skill extract · select · apply · route	hex
+type	flowchart-v2

@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 881e2e86ebd05a45
+accept	yes
+annotation	IAppHostProject	«interface»
+attribute	GuestAppHostProject	-GuestRuntime _guestRuntime
+attribute	GuestAppHostProject	-ILanguageDiscovery _languageDiscovery
+attribute	GuestRuntime	-RuntimeSpec _spec
+attribute	IAppHostProject	+DetectionPatterns: string[]
+attribute	IAppHostProject	+DisplayName: string
+attribute	IAppHostProject	+LanguageId: string
+class	DotNetAppHostProject	DotNetAppHostProject
+class	GuestAppHostProject	GuestAppHostProject
+class	GuestRuntime	GuestRuntime
+class	IAppHostProject	IAppHostProject
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	GuestAppHostProject	+ResolveLanguageAsync()
+method	GuestRuntime	+InstallDependenciesAsync()
+method	GuestRuntime	+PublishAsync()
+method	GuestRuntime	+RunAsync()
+method	IAppHostProject	+AddPackageAsync()
+method	IAppHostProject	+CanHandle(FileInfo) : : bool
+method	IAppHostProject	+PublishAsync()
+method	IAppHostProject	+RunAsync()
+method	IAppHostProject	+ScaffoldAsync()
+relation	GuestAppHostProject	GuestRuntime	none	arrow	solid
+relation	IAppHostProject	DotNetAppHostProject	triangle	none	dashed
+relation	IAppHostProject	GuestAppHostProject	triangle	none	dashed
+type	classDiagram

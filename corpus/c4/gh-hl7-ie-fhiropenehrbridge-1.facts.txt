@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65aa179b17de5d39
+accept	yes
+drawn	yes
+element	bridge	system	internal	FHIR-OpenEHR-Bridge		Bidirectional mapping and translation engine between HL7 FHIR (R4/R5) and openEHR (RM/AQL) payloads
+element	cdr	system	external	openEHR CDR		openEHR Clinical Data Repository exposing the openEHR REST API and AQL (e.g. EHRbase)
+element	client	person	internal	Client Application		An EHR or clinical application that needs to exchange data across FHIR and openEHR systems
+element	fhirServer	system	external	FHIR Server		HL7 FHIR R4/R5 repository (e.g. HAPI FHIR, Firely Server, Azure Health Data Services)
+label	An EHR or clinical application that needs to exchange data across FHIR and openEHR systems
+label	Bidirectional mapping and translation engine between HL7 FHIR (R4/R5) and openEHR (RM/AQL) payloads
+label	Client Application
+label	FHIR REST
+label	FHIR Server
+label	FHIR-OpenEHR-Bridge
+label	HL7 FHIR R4/R5 repository (e.g. HAPI FHIR, Firely Server, Azure Health Data Services)
+label	HTTPS / REST
+label	Reads & writes FHIR resources
+label	Reads & writes compositions, runs AQL
+label	Submits payloads to translate
+label	System Context diagram for FHIR-OpenEHR-Bridge
+label	openEHR CDR
+label	openEHR Clinical Data Repository exposing the openEHR REST API and AQL (e.g. EHRbase)
+label	openEHR REST
+rel	bridge	cdr	one	Reads & writes compositions, runs AQL	openEHR REST
+rel	bridge	fhirServer	one	Reads & writes FHIR resources	FHIR REST
+rel	client	bridge	one	Submits payloads to translate	HTTPS / REST
+title	System Context diagram for FHIR-OpenEHR-Bridge
+type	c4

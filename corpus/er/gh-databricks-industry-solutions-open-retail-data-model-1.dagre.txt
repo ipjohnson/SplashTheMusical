@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1cf75936e44cd81b
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-supplier-0		100	84
+node	entity-purchase_order_line-1		298.25	769.5
+node	entity-product-2		100	84
+node	entity-store-3		100	84
+edge	entity-supplier-0	entity-purchase_order_line-1	id_entity-supplier-0_entity-purchase_order_line-1_0	1	1	70.828125	21	10	c
+edge	entity-product-2	entity-purchase_order_line-1	id_entity-product-2_entity-purchase_order_line-1_1	1	1	68.484375	21	10	c
+edge	entity-store-3	entity-purchase_order_line-1	id_entity-store-3_entity-purchase_order_line-1_2	1	1	52.921875	21	10	c
+size	596	970.5
+place	entity-supplier-0	58	50	100	84
+place	entity-purchase_order_line-1	298	577.75	298.25	769.5
+place	entity-product-2	298	50	100	84
+place	entity-store-3	538	50	100	84
+route	entity-supplier-0	entity-purchase_order_line-1	id_entity-supplier-0_entity-purchase_order_line-1_0	58	142.5	58,92 58,142.5 148.875,307.30559895833335
+route	entity-product-2	entity-purchase_order_line-1	id_entity-product-2_entity-purchase_order_line-1_1	298	142.5	298,92 298,142.5 298,193
+route	entity-store-3	entity-purchase_order_line-1	id_entity-store-3_entity-purchase_order_line-1_2	538	142.5	538,92 538,142.5 447.125,307.30559895833335

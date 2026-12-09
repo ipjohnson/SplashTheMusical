@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph Partner["Partner Organization"]
+        ExtUser["External User"]
+        PartnerIdP["Partner IdP / Email OTP"]
+    end
+
+    subgraph YourTenant["Your Workforce Tenant"]
+        CTA["Cross-Tenant Access Policy"]
+        Invite["Invitation Service"]
+        Guest["Guest User Object"]
+        CA["Conditional Access"]
+        App["Target App / Group"]
+    end
+
+    ExtUser -->|"1. Receives invitation"| Invite
+    Invite -->|"2. Creates guest"| Guest
+    ExtUser -->|"3. Authenticates"| PartnerIdP
+    PartnerIdP -->|"4. Token"| CTA
+    CTA -->|"5. Trust evaluation"| CA
+    CA -->|"6. Grant/deny"| App
+    Guest -.->|"Access"| App

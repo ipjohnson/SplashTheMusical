@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a2718cb00cf8a3a9
+box	section	v0.1	10	68	20.797	12
+box	section	v0.2	10	116	20.797	12
+box	section	v1.0	10	164	20.797	12
+box	task	v0.1 / Atlas + dreams	75	50	73	20
+box	task	v0.1 / Bias lab	148	74	74	20
+box	task	v0.2 / Mobile PWA	400	122	110	20
+box	task	v0.2 / Time machine + 3D brain	290	98	110	20
+box	task	v1.0 / 1M-line scale pass	552	146	157	20
+box	task	v1.0 / Public launch	697.686	168.686	22.627	22.627
+box	task-text	v0.1 / Atlas + dreams	153	53.5	73.672	12
+box	task-text	v0.1 / Bias lab	165.43	77.5	39.141	12
+box	task-text	v0.2 / Mobile PWA	424.945	125.5	60.109	12
+box	task-text	v0.2 / Time machine + 3D brain	405	101.5	122.797	12
+box	task-text	v1.0 / 1M-line scale pass	584.953	149.5	91.094	12.283
+box	task-text	v1.0 / Public launch	628.563	173.5	65.438	12
+box	title	Noctiscope roadmap	309.453	9	165.094	20
+canvas	0	0	784	244
+font	Liberation Sans	572

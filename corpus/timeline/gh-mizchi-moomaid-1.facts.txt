@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ade57017bb0af73f
+accept	yes
+drawn	yes
+event	2025	v0.1
+event	2026	Unicode width support
+event	2026	v0.2
+label	2025
+label	2026
+label	Releases
+label	Unicode width support
+label	v0.1
+label	v0.2
+period		2025
+period		2026
+title	Releases
+type	timeline

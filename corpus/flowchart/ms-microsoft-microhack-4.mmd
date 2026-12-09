@@ -1,0 +1,27 @@
+flowchart LR
+    subgraph Foundry["Azure AI Foundry"]
+        Project[AI Project]
+        Agent[Foundry Agent]
+    end
+
+    subgraph Connection["APIM Connection"]
+        Conn[Connection Config]
+        Creds[Credentials]
+    end
+
+    subgraph Gateway["Citadel Governance Hub"]
+        APIM[Azure API Management]
+        Policy[Policies & Routing]
+    end
+
+    subgraph Backend["AI Services"]
+        AOAI[Azure OpenAI]
+        Models[Other Models]
+    end
+
+    Project --> Conn
+    Agent --> Conn
+    Conn --> APIM
+    APIM --> Policy
+    Policy --> AOAI
+    Policy --> Models

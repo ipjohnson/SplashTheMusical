@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 33f2858c4af856e5
+accept	yes
+drawn	yes
+label	Author
+label	Diagram Authoring Flow
+label	Edit Mermaid source
+label	Export standalone SVG
+label	Preview live layout
+label	Reviewer
+label	Share
+label	Write
+section	Share
+section	Write
+task	Share	Export standalone SVG	4	Author
+task	Write	Edit Mermaid source	5	Author
+task	Write	Preview live layout	5	Author,Reviewer
+title	Diagram Authoring Flow
+type	journey

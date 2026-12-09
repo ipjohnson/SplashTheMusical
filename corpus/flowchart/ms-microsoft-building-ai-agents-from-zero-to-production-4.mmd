@@ -1,0 +1,9 @@
+flowchart TD
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit बैकएंड<br/>FastAPI + SQLite स्टोर<br/>localhost:8001"]
+    B -->|फाउंड्री रिस्पांसिस API| A
+
+    subgraph F["माइक्रोसॉफ्ट फाउंड्री (होस्टेड एजेंट)"]
+        A["DevOnboardingAgent<br/>model: gpt-5.1"]
+        A --> T1["फ़ाइल खोज उपकरण<br/>कर्मचारी-निर्देशिका वेक्टर स्टोर"]
+        A --> T2["माइक्रोसॉफ्ट लर्न MCP उपकरण<br/>learn.microsoft.com/api/mcp"]
+    end

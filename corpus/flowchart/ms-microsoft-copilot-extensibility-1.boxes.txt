@@ -1,0 +1,75 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b53995cf688c7ecb
+box	edge	C --> EG1	3031	861	19	136
+box	edge	C --> EG2	3083	861	140	136
+box	edge	C --> HTML	1971.731	861	1045.269	138.649
+box	edge	E --> HTML	1943.115	861	530.885	136
+box	edge	F --> HTML	1706	861	198.962	136
+box	edge	FO --> HTML	1962.192	861	895.808	136
+box	edge	H --> HTML	1130	861	746.346	136
+box	edge	HE --> HTML	1322	861	563.885	136
+box	edge	IDX --> C	2161.833	500	888.167	312
+box	edge	IDX --> E	2129.234	500	344.766	312
+box	edge	IDX --> F	1706	500	379.767	312
+box	edge	IDX --> FO	2150.967	500	707.033	312
+box	edge	IDX --> H	1130	500	923.167	312
+box	edge	IDX --> HE	1322	500	742.033	312
+box	edge	IDX --> L	2118.367	500	163.633	312
+box	edge	IDX --> Q	1514	500	560.9	312
+box	edge	IDX --> T	2090	500	17.5	312
+box	edge	IDX --> TM	2140.1	500	525.9	312
+box	edge	IDX --> V	1898	500	198.633	312
+box	edge	L --> HTML	1933.577	861	348.423	136
+box	edge	LAYOUT --> HTML	1009	497	857.808	502.649
+box	edge	Q --> HTML	1514	861	381.423	136
+box	edge	SITE --> LAYOUT	1009	281	921	167
+box	edge	T --> HTML	1924.038	861	165.962	136
+box	edge	TM --> HTML	1952.654	861	713.346	136
+box	edge	TYPES --> data	989	66	0	97
+box	edge	V --> HTML	1898	861	16.5	136
+box	edge	data --> IDX	1942	305	165.5	104
+box	edge-label	IDX --> C	3029	744.5	41.25	21
+box	edge-label	IDX --> E	2440.5	744.5	66.922	21
+box	edge-label	IDX --> F	1680	744.5	51.375	21
+box	edge-label	IDX --> FO	2806	744.5	103.531	21
+box	edge-label	IDX --> H	1030	734	200	42
+box	edge-label	IDX --> HE	1307.5	744.5	28.031	21
+box	edge-label	IDX --> L	2239	744.5	85.625	21
+box	edge-label	IDX --> Q	1481	744.5	65.375	21
+box	edge-label	IDX --> T	2050.5	744.5	78.625	21
+box	edge-label	IDX --> TM	2650	744.5	31.125	21
+box	edge-label	IDX --> V	1877.5	744.5	40.469	21
+box	edge-label	TYPES --> data	961	106	55.266	21
+box	group	data	12	167	2220	138
+box	group	page	2007.5	365	200	159
+box	node	C	2974	816	152	45
+box	node	CE	642	215	152	66
+box	node	E	2398	816	152	45
+box	node	ECO	238	225.5	152	45
+box	node	EG1	2955	1001	152	66
+box	node	EG2	3147	1001	152	66
+box	node	F	1630	816	152	45
+box	node	FC	1046	215	152	66
+box	node	FO	2782	816	152	45
+box	node	H	1054	816	152	45
+box	node	HE	1246	816	152	45
+box	node	HERO	440	225.5	152	45
+box	node	HTML	1847.269	1001	144	127.149
+box	node	IDX	2031.5	413	152	87
+box	node	L	2206	816	152	45
+box	node	LAYOUT	933	452	152	45
+box	node	LP	36	225.5	152	45
+box	node	NAV	1450	225.5	152	45
+box	node	Q	1438	816	152	45
+box	node	QL	1652	225.5	152	45
+box	node	SITE	1854	236	152	45
+box	node	T	2014	816	152	45
+box	node	TEAM	1248	225.5	152	45
+box	node	TECH	844	225.5	152	45
+box	node	TM	2590	816	152	45
+box	node	TYPES	907	12	164	54
+box	node	V	1822	816	152	45
+box	node	VID	2056	225.5	152	45
+canvas	4	4	3303	1132.149
+font	Liberation Sans	1174

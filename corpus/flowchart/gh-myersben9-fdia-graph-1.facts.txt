@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 300afcf9e40f16f0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	R	none	arrow	solid
+edge	F	H	none	arrow	solid
+edge	R	F	none	arrow	solid
+node	A	1. Branch off main	rect
+node	B	2. Pre-review tools/prereview.py, every gate	rect
+node	C	3. Checklist review REVIEW_CHECKLIST.md	rect
+node	D	4. Draft pull request tools/pr.py create	rect
+node	E	5. One review by review agents one round of fixes	rect
+node	F	7. Ready and summary tools/pr.py ready, summary	rect
+node	H	8. Merge tools/pr.py merge: green CI and the owner's approval	rect
+node	R	6. Pre-review again tools/prereview.py	rect
+type	flowchart-v2

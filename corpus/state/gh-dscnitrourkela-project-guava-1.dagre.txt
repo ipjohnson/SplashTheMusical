@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0bb9b793ad5cf35c
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	InitiateByOrganizer		136	37
+node	Approver1		136	37
+node	Approver2		136	37
+node	ApproverN		136	37
+node	ReceivedByInitiator		136.625	37
+node	BatchProcessInit		136	37
+node	root_end		14.013293266296387	14
+edge	root_start	InitiateByOrganizer	edge0	1	1	0	0	10	c
+edge	InitiateByOrganizer	Approver1	edge1	1	1	0	0	10	c
+edge	Approver1	InitiateByOrganizer	edge2	1	1	0	0	10	c
+edge	Approver1	Approver2	edge3	1	1	0	0	10	c
+edge	Approver2	InitiateByOrganizer	edge4	1	1	0	0	10	c
+edge	Approver2	ApproverN	edge5	1	1	0	0	10	c
+edge	ApproverN	InitiateByOrganizer	edge6	1	1	0	0	10	c
+edge	ApproverN	ReceivedByInitiator	edge7	1	1	0	0	10	c
+edge	ReceivedByInitiator	BatchProcessInit	edge8	1	1	0	0	10	c
+edge	BatchProcessInit	root_end	edge9	1	1	0	0	10	c
+size	255.3125	616
+place	root_start	169	15	14	14
+place	InitiateByOrganizer	169	90.5	136	37
+place	Approver1	76	177.5	136	37
+place	Approver2	127.5	264.5	136	37
+place	ApproverN	179	351.5	136	37
+place	ReceivedByInitiator	179	438.5	136.625	37
+place	BatchProcessInit	179	525.5	136	37
+place	root_end	179	601	14.013293266296387	14
+route	root_start	InitiateByOrganizer	edge0			169,22 169,47 169,72
+route	InitiateByOrganizer	Approver1	edge1			125.19540229885058,109 66,134 71.74712643678161,159
+route	Approver1	InitiateByOrganizer	edge2			93.64942528735632,159 117.5,134 147.0977011494253,109
+route	Approver1	Approver2	edge3			76,196 76,221 105.59770114942529,246
+route	Approver2	InitiateByOrganizer	edge4			149.4022988505747,246 179,221 179,177.5 179,134 173.2528735632184,109
+route	Approver2	ApproverN	edge5			127.5,283 127.5,308 157.0977011494253,333
+route	ApproverN	InitiateByOrganizer	edge6			205.1551724137931,333 240.5,308 240.5,264.5 240.5,221 240.5,177.5 240.5,134 199.40804597701148,109
+route	ApproverN	ReceivedByInitiator	edge7			179,370 179,395 179,420
+route	ReceivedByInitiator	BatchProcessInit	edge8			179,457 179,482 179,507
+route	BatchProcessInit	root_end	edge9			179,544 179,569 179,594

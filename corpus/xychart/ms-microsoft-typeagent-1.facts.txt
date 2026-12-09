@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8f58fbc6d2b8683b
+accept	yes
+drawn	yes
+label	#1
+label	#2
+label	#3
+label	#4
+label	#5
+label	Tokens between events
+label	Tokens between test failures (higher = more reliable)
+series	line	1644570,821876,441657,6786251,1696140
+title	Tokens between test failures (higher = more reliable)
+type	xychart
+x-axis		#1,#2,#3,#4,#5
+y-axis	Tokens between events

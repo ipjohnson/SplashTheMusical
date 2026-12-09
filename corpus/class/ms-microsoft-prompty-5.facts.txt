@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b4905dbcfa7a00e6
+accept	yes
+attribute	Model	+Connection connection
+attribute	Model	+ModelOptions options
+attribute	Model	+string apiType
+attribute	Model	+string id
+attribute	Model	+string provider
+attribute	OpenAIModel	+string provider
+class	Model	Model
+class	OpenAIModel	OpenAIModel
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	OpenAIModel
+relation	Model	OpenAIModel	triangle	none	solid
+type	classDiagram

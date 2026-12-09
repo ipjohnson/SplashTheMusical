@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a7325d55877c1db
+box	entity	drinks	51.445	651.25	481.781	318
+box	entity	shops	98.516	391.25	387.641	159
+box	entity	users	12	12	560.672	278.25
+box	relation	shops --> drinks	292.336	550.25	0	101
+box	relation	users --> shops	292.336	290.25	0	101
+box	relation-label	shops --> drinks	280.836	590.25	22.578	21
+box	relation-label	users --> shops	275.836	330.25	32.688	21
+canvas	4	4	576.672	973.25
+font	Liberation Sans	914

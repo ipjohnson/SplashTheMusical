@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9779ed77c78d97c2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	b1	b21	none	arrow	solid
+edge	b1	b22	none	arrow	solid
+edge	b21	t1	none	arrow	solid
+edge	b22	t1	none	arrow	solid
+edge	t1	t2	none	arrow	solid
+edge	t2	t3	none	arrow	solid
+group	subGraph0	Build an application	b21,b22
+group	subGraph1	Test an application	t1,t2,t3
+node	b1	Take stories and generate an application	rounded
+node	b21	Build CommonJS output	rounded
+node	b22	Build ESM output	rounded
+node	t1	Open a browser	rounded
+node	t2	Open a page and run JS	rounded
+node	t3	Ensure that console is empty	rounded
+type	flowchart-v2

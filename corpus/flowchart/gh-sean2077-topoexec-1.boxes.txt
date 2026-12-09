@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a368f6239fa9b8f0
+box	edge	controller --> actuator	282.828	510	0	131
+box	edge	controller --> estimator	152.5	307	99.155	137
+box	edge	estimator --> controller	314.002	303	99.155	137
+box	edge	sensor --> estimator	282.828	78	0	155
+box	edge-label	controller --> actuator	174.828	584	215.594	21
+box	edge-label	controller --> estimator	36	363	232.656	21
+box	edge-label	estimator --> controller	288.656	363	248.234	21
+box	edge-label	sensor --> estimator	166.328	118	232.672	21
+box	group	estimator_controller_loop	128.5	189	308.656	345
+box	node	actuator	182	645	201.656	66
+box	node	controller	177.719	444	210.219	66
+box	node	estimator	178.508	237	208.641	66
+box	node	sensor	185.891	12	193.875	66
+canvas	28	4	516.891	715
+font	Liberation Sans	616

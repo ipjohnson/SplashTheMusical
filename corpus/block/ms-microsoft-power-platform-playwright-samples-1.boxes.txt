@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 128c40b8fdc856b7
+box	block	AP	8	-32	282.5	64
+box	block	AuthBlk	1775	48	879.5	80
+box	block	CAL	8	56	427.75	64
+box	block	CAP	1186	-32	282.5	64
+box	block	CAR	2218.75	56	427.75	64
+box	block	CARP	895.5	-32	282.5	64
+box	block	CC	2218.75	-32	209.875	64
+box	block	CH	895.5	56	282.5	64
+box	block	CompBlk	1775	-40	879.5	80
+box	block	Core	0	-40	879.5	80
+box	block	Entry	0	-128	2654.5	80
+box	block	FC	2000.875	-32	209.875	64
+box	block	FL	1476.5	56	282.5	64
+box	block	FT	298.5	-32	282.5	64
+box	block	FormCtx	1186	56	282.5	64
+box	block	GC	1783	-32	209.875	64
+box	block	GUX	2436.625	-32	209.875	64
+box	block	IDX	8	-120	2638.5	64
+box	block	LocBlk	0	48	879.5	80
+box	block	MAH	1783	56	427.75	64
+box	block	MDAL	443.75	56	427.75	64
+box	block	MDAP	1476.5	-32	282.5	64
+box	block	PagesBlk	887.5	-40	879.5	80
+box	block	UB	589	-32	282.5	64
+box	block	UtilBlk	887.5	48	879.5	80
+box	edge	IDX --> AP	294.489	-56	604.397	45.15
+box	edge	IDX --> CARP	1146.215	-56	75.399	22.84
+box	edge	IDX --> FL	1380.068	-56	181.443	109.927
+box	edge	IDX --> FT	584.98	-56	419.543	41.6
+box	edge	IDX --> GC	1531.136	-56	247.912	38.91
+box	edge	IDX --> MAH	1449	-56	422.256	110.983
+box	edge	IDX --> MDAP	1432.886	-56	75.399	22.84
+canvas	-5	-133	2664.5	266
+font	Apple Color Emoji	12
+font	Liberation Sans	1174
+font	Lucida Grande	12

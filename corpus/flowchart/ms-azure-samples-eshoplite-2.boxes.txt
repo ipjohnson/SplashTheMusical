@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b2c4e56fa773b1b
+box	edge	products --> aoai	356	81.167	36	38.333
+box	edge	products --> appsvc	356	34.5	36	38.333
+box	edge	store --> products	164	77	36	0
+box	node	aoai	396	97	152	45
+box	node	appsvc	396	12	152	45
+box	node	products	204	54.5	152	45
+box	node	store	12	54.5	152	45
+canvas	4	4	552	146
+font	Liberation Sans	98

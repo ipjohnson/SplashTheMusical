@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0a67bb7c6b9cba19
+accept	yes
+drawn	yes
+flow	Agricultural waste	Bio-conversion	124.7
+flow	Bio-conversion	Gas	81.1
+flow	Bio-conversion	Liquid	0.6
+flow	Bio-conversion	Losses	26.8
+flow	Bio-conversion	Solid	280.3
+label	Agricultural waste
+label	Bio-conversion
+label	Gas
+label	Liquid
+label	Losses
+label	Solid
+type	sankey

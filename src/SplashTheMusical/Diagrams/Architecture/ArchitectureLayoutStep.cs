@@ -715,7 +715,7 @@ internal static class ArchitectureLayoutStep
 
 	private static string N(double value) => JsNumber.ToString(value);
 
-	private static string? ThemeString(MermaidConfig config, string name) =>
+	internal static string? ThemeString(MermaidConfig config, string name) =>
 		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables.Entries.TryGetValue(name, out var value)
 			? value.Kind switch
 			{

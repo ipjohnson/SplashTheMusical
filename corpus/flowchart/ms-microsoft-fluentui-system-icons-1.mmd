@@ -1,0 +1,45 @@
+flowchart TD
+
+
+    Start([Manual Trigger<br/>from main branch]) --> VerCalc[Calculate Versions<br/>NEW_VERSION from FluentIcons.podspec<br/>REACT_VERSION from package.json]
+    VerCalc --> GenIOS[Generate iOS Assets<br/>deploy:ios]
+    GenIOS --> GenFonts[Generate Fonts<br/>deploy:fonts<br/>Regular/Filled/Light/Resizable]
+
+    GenFonts --> VerReplace[Update Version Numbers<br/>READMEs, Podspec]
+
+    VerReplace --> BuildNpm
+
+    subgraph NPM["NPM Package Preparation"]
+        BuildNpm[Build NPM Packages<br/>nx run-many &#45;&#45;projects tag:npm:public]
+        BuildNpm --> NxRelease[Nx Release<br/>version groups: react + native<br/>+ changelog]
+    end
+
+    NxRelease --> DryRun{Dry-Run<br/>Mode?}
+
+    DryRun -->|Yes| Summary[Generate GitHub<br/>Summary Report]
+    Summary --> End([Workflow Complete])
+
+    DryRun -->|No| PublishNpm[Publish to npm<br/>svg-icons, svg-sprites, react-icons,<br/>webpack-plugin, react-native-icons]
+
+    PublishNpm --> GenAndroid[Generate Android Assets<br/>deploy:android]
+    GenAndroid --> BuildAndroid[Build Android Library<br/>assembleRelease]
+
+    BuildAndroid --> UpdateSheet[Update Icon Sheet<br/>generate_icons_md.py]
+
+    UpdateSheet --> GitCommit
+
+    subgraph Git["Git Operations"]
+        GitCommit[Git Commit<br/>Release NEW_VERSION]
+        GitCommit --> GitTag[Git Tag<br/>NEW_VERSION]
+        GitTag --> GitPush[Git Push<br/>main + tags]
+    end
+
+    GitPush --> TriggerPods{{Trigger CocoaPods<br/>Publish Workflow<br/>external}}
+
+    TriggerPods --> End
+
+    style Start fill:#e1f5ff
+    style End fill:#e1f5ff
+    style DryRun fill:#fff4e1
+    style Summary fill:#f0f0f0
+    style TriggerPods fill:#ffe8cc

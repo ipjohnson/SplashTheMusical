@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85b5aa4a7cfe31b5
+accept	yes
+boundary	externals	system	Sistemas Externos
+boundary	ibieats	system	Plataforma IbiEats
+drawn	yes
+element	customer	person	internal	Cliente		Usuário final que realiza pedidos de comida
+element	deliveryman	person	internal	Entregador		Profissional responsável pela entrega dos pedidos
+element	ibieatsSystem	system	internal	Sistema IbiEats		Plataforma de delivery regional baseada em microserviços	ibieats
+element	notificationProvider	system	external	Provedor de Notificações		Serviço para envio de push notifications, emails e SMS (ex.: Firebase, Twilio)	externals
+element	paymentGateway	system	external	Gateway de Pagamento		Serviço externo para processamento de pagamentos (ex.: Stripe, PagSeguro)	externals
+element	restaurant	person	internal	Restaurante		Parceiro comercial que fornece produtos e gerencia seu catálogo
+label	Cliente
+label	Entregador
+label	Envia notificações
+label	Faz pedidos e rastreia status
+label	Gateway de Pagamento
+label	Gerencia catálogo e pedidos
+label	IbiEats - Diagrama de Contexto (C4 Level 1)
+label	Parceiro comercial que fornece produtos e gerencia seu catálogo
+label	Plataforma IbiEats
+label	Plataforma de delivery regional baseada em microserviços
+label	Processa pagamentos
+label	Profissional responsável pela entrega dos pedidos
+label	Provedor de Notificações
+label	Recebe e atualiza entregas
+label	Restaurante
+label	Serviço externo para processamento de pagamentos (ex.: Stripe, PagSeguro)
+label	Serviço para envio de push notifications, emails e SMS (ex.: Firebase, Twilio)
+label	Sistema IbiEats
+label	Sistemas Externos
+label	Usuário final que realiza pedidos de comida
+rel	customer	ibieatsSystem	one	Faz pedidos e rastreia status
+rel	deliveryman	ibieatsSystem	one	Recebe e atualiza entregas
+rel	ibieatsSystem	notificationProvider	one	Envia notificações
+rel	ibieatsSystem	paymentGateway	one	Processa pagamentos
+rel	restaurant	ibieatsSystem	one	Gerencia catálogo e pedidos
+title	IbiEats - Diagrama de Contexto (C4 Level 1)
+type	c4

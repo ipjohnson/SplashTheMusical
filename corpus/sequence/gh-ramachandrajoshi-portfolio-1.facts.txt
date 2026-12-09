@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ddae7ccd433f78fe
+accept	yes
+actor	API	Order API	participant
+actor	B	Broker	participant
+actor	C	Consumer	participant
+actor	DB	Orders DB	participant
+actor	I	Consumer inbox	participant
+actor	R	Outbox relay	participant
+block	alt	first delivery
+config	look	"neo"
+config	theme	"redux-color"
+divider	duplicate
+drawn	yes
+message	API	DB	solid	filled	one transaction: insert order + insert outbox row
+message	B	C	solid	filled	deliver evt-42
+message	B	R	dashed	filled	ack
+message	C	B	dashed	filled	ack
+message	C	B	dashed	filled	ack (no side effect)
+message	C	C	solid	filled	apply side effect in the same transaction
+message	C	I	solid	filled	insert evt-42 (unique key)
+message	I	C	dashed	filled	unique violation → already processed
+message	R	B	solid	filled	publish(OrderPlaced, id=evt-42)
+message	R	DB	solid	filled	mark evt-42 published
+message	R	DB	solid	filled	poll unpublished outbox rows
+note	over	R,B	A crash between publish and mark causes a re-publish: at-least-once
+type	sequence

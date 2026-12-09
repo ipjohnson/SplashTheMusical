@@ -1,0 +1,58 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b74c76a9b557f056
+layout	1
+graph	TB	50	20	50	8	8
+node	Workflow		340.59375	198
+node	Rule		317.390625	282
+node	ScopedParam		186.25	135
+node	RuleActions		210.765625	135
+node	ActionInfo		181.171875	135
+node	RuleResultTree		358.09375	219
+node	ActionResult		202.203125	135
+node	ActionRuleResult		275.984375	114
+node	Rule---Rule---1		0.10000000149011612	0.10000000149011612
+node	Rule---Rule---2		0.10000000149011612	0.10000000149011612
+node	RuleResultTree---RuleResultTree---1		0.10000000149011612	0.10000000149011612
+node	RuleResultTree---RuleResultTree---2		0.10000000149011612	0.10000000149011612
+edge	Workflow	Rule	id_Workflow_Rule_1	1	1	35.796875	21	10	c
+edge	Workflow	ScopedParam	id_Workflow_ScopedParam_2	1	1	88.703125	21	10	c
+edge	Rule	Rule---Rule---1	Rule-cyclic-special-0	1	1	0	0	10	c
+edge	Rule---Rule---1	Rule---Rule---2	Rule-cyclic-special-1	1	1	63.03125	21	10	c
+edge	Rule---Rule---2	Rule	Rule-cyclic-special-2	1	1	0	0	10	c
+edge	Rule	ScopedParam	id_Rule_ScopedParam_4	1	1	81.703125	21	10	c
+edge	Rule	RuleActions	id_Rule_RuleActions_5	1	1	45.921875	21	10	c
+edge	RuleActions	ActionInfo	id_RuleActions_ActionInfo_6	1	1	0	0	10	c
+edge	RuleResultTree	Rule	id_RuleResultTree_Rule_7	1	1	0	0	10	c
+edge	RuleResultTree	RuleResultTree---RuleResultTree---1	RuleResultTree-cyclic-special-0	1	1	0	0	10	c
+edge	RuleResultTree---RuleResultTree---1	RuleResultTree---RuleResultTree---2	RuleResultTree-cyclic-special-1	1	1	78.59375	21	10	c
+edge	RuleResultTree---RuleResultTree---2	RuleResultTree	RuleResultTree-cyclic-special-2	1	1	0	0	10	c
+edge	RuleResultTree	ActionResult	id_RuleResultTree_ActionResult_9	1	1	0	0	10	c
+edge	ActionRuleResult	ActionResult	id_ActionRuleResult_ActionResult_10	1	1	0	0	10	c
+size	1192.440625000745	1000
+place	Workflow	178.296875	117.5	340.59375	198
+place	Rule	685.2312499992549	439	317.390625	282
+place	ScopedParam	113.32265624962747	718.5	186.25	135
+place	RuleActions	1079.057812500745	718.5	210.765625	135
+place	ActionInfo	1079.057812500745	924.5	181.171875	135
+place	RuleResultTree	903.625	117.5	358.09375	219
+place	ActionResult	375.43437499925494	439	202.203125	135
+place	ActionRuleResult	536.5859375	117.5	275.984375	114
+place	Rule---Rule---1	453.20156249962747	718.5	0.10000000149011612	0.10000000149011612
+place	Rule---Rule---2	685.2312499992549	924.5	0.10000000149011612	0.10000000149011612
+place	RuleResultTree---RuleResultTree---1	893.9765625	439	0.10000000149011612	0.10000000149011612
+place	RuleResultTree---RuleResultTree---2	923.625	718.5	0.10000000149011612	0.10000000149011612
+route	Workflow	Rule	id_Workflow_Rule_1	549.2820312492549	262.5	348.59375,184.06074093274344 549.2820312492549,262.5 576.6259251054872,298
+route	Workflow	ScopedParam	id_Workflow_ScopedParam_2	82.89687499962747	439	113.16170258595255,216.5 82.89687499962747,262.5 82.89687499962747,439 82.89687499962747,615.5 93.38343067317116,651
+route	Rule	Rule---Rule---1	Rule-cyclic-special-0			526.5359374992549,559.7161159336345 453.20156249962747,615.5 453.20156249962747,718.4499999992549
+route	Rule---Rule---1	Rule---Rule---2	Rule-cyclic-special-1	453.20156249962747	821.5	453.20156249962747,718.5500000007451 453.20156249962747,821.5 685.1812499985099,924.4778045640097
+route	Rule---Rule---2	Rule	Rule-cyclic-special-2			685.2675238923928,924.4499999992549 759.9554687496275,821.5 759.9554687496275,718.5 759.9554687496275,615.5 744.9259516638585,580
+route	Rule	ScopedParam	id_Rule_ScopedParam_4	351.18828124925494	615.5	526.5359374992549,522.850657779337 351.18828124925494,615.5 206.44765624962747,678.1752368064322
+route	Rule	RuleActions	id_Rule_RuleActions_5	1079.057812500745	615.5	843.9265624992549,510.1219742983792 1079.057812500745,615.5 1079.057812500745,651
+route	RuleActions	ActionInfo	id_RuleActions_ActionInfo_6			1079.057812500745,786 1079.057812500745,821.5 1079.057812500745,857
+route	RuleResultTree	Rule	id_RuleResultTree_Rule_7			809.9676912712704,227 779.6039062496275,262.5 760.6224371454449,298
+route	RuleResultTree	RuleResultTree---RuleResultTree---1	RuleResultTree-cyclic-special-0			896.3387661637931,227 893.9765625,262.5 893.9765625,438.94999999925494
+route	RuleResultTree---RuleResultTree---1	RuleResultTree---RuleResultTree---2	RuleResultTree-cyclic-special-1	893.9765625	615.5	893.9765625,439.05000000074506 893.9765625,615.5 923.6106075543972,718.4499999992549
+route	RuleResultTree---RuleResultTree---2	RuleResultTree	RuleResultTree-cyclic-special-2			923.6522989991934,718.4499999992549 979.8609375003725,615.5 979.8609375003725,439 979.8609375003725,262.5 961.1962769399365,227
+route	RuleResultTree	ActionResult	id_RuleResultTree_ActionResult_9			724.578125,154.7300129174396 206.28984374925494,262.5 310.74737296313594,371.5
+route	ActionRuleResult	ActionResult	id_ActionRuleResult_ActionResult_10			499.0838685343363,174.5 441.18593749962747,262.5 400.58015669203195,371.5

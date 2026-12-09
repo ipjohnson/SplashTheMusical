@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46b8f853fa1942ce
+box	event	Day 0 / Empty tenant, ad-hoc ClickOps	200	383.416	190	63.72
+box	period	Day 0	200	183.416	190	66.12
+box	period	Week 1	400	183.416	190	66.12
+box	period	Week 3	600	183.416	190	66.12
+box	period	Week 5	800	183.416	190	66.12
+box	period	Week 7	1000	183.416	190	66.12
+box	period	Week 8	1200	183.416	190	66.12
+box	period	Week 9	1400	183.416	190	66.12
+box	section	After 00 + 01	400	50	190	83.416
+box	section	After 02 + 03 + 04 + 11	600	50	190	83.416
+box	section	After 05 + 07 + 10 + 12	800	50	190	83.416
+box	section	After 08 + 06 + 09	1000	50	190	83.416
+box	section	After 13	1200	50	190	83.416
+box	section	Capstone	1400	50	190	83.416
+box	section	Foundation	200	50	190	83.416
+box	title	Customer maturity progression	545	-9.682	505.121	36.842
+canvas	100	-61	1790	729.552
+font	Liberation Sans	1604

@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6012b0996183a81c
+accept	yes
+drawn	yes
+label	"Sales Q1"
+label	Apples
+label	Bananas
+label	Cherries
+label	He said 'Hi'
+label	She said "Yo"
+slice	Apples	10
+slice	Bananas	15
+slice	Cherries	7
+slice	He said 'Hi'	3
+slice	She said "Yo"	4
+title	"Sales Q1"
+type	pie

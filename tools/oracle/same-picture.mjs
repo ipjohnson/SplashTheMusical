@@ -30,6 +30,14 @@ if (!corpusDir || !stylesheetDir || !attributeDir || !outDir) {
 }
 
 const root = path.dirname(fileURLToPath(import.meta.url))
+
+// Both outputs are drawn at full size, but Chromium cannot screenshot a stage much longer than this, such as the
+// flowchart of a 1524px font, so a longer stage is scaled down to it.
+const maxStageSide = 8192
+const fitted = ({ width, height }) => {
+	const scale = Math.min(1, maxStageSide / Math.max(width, height))
+	return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
+}
 const problems = checkPinned(root)
 if (problems.length) {
 	for (const p of problems) console.error(p)
@@ -102,7 +110,7 @@ const results = await pool(names, pages, async (name, page) => {
 	let score = cache.get(name, key)
 	let drawn
 	if (score === undefined || score < threshold || wanted.size) {
-		const { width, height } = await page.stageOf(stylesheet)
+		const { width, height } = fitted(await page.stageOf(stylesheet))
 		const before = await page.rasterize(paused(stylesheet), width, height, firstOptions)
 		const after = await page.rasterize(paused(attributes), width, height, secondOptions)
 		score = (await page.similarity(before, after)).mean

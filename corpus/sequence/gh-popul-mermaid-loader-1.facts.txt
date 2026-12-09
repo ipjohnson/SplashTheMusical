@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd6e38a574b50cf8
+accept	yes
+actor	A	A	participant
+actor	B	B	participant
+actor	C	C	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	B	solid	filled	Query
+message	B	A	solid	filled	Forward response
+message	B	C	solid	filled	Forward query
+message	C	B	solid	filled	Response
+note	right	C	Thinking...
+type	sequence

@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 36ecd91987f606f9
+accept	yes
+actor	App	App [implements GapCentralResponse]	participant
+actor	Node	Node [implements GapCentral]	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	Node	solid	filled	GapCentral.GetState()
+message	Node	App	dashed	filled	GapCentralResponse.CurrentState(standby)
+type	sequence

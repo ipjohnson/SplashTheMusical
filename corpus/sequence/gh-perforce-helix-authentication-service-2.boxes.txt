@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd086d13022ad9df
+box	actor	IdP	653	0	150	73
+box	actor	Server	200	0	150	73
+box	actor	Service	400	0	150	73
+box	actor	User	0	0	150	73
+box	actor-bottom	IdP	653	445	150	73
+box	actor-bottom	Server	200	445	150	73
+box	actor-bottom	Service	400	445	150	73
+box	actor-bottom	User	0	445	150	73
+box	message	IdP --> Service	482	337	245	0
+box	message	Server --> Service	276	205	192	0
+box	message	Server --> User	82	161	192	0
+box	message	Server --> User #2	82	425	192	0
+box	message	Service --> IdP	476	293	245	0
+box	message	Service --> Server	282	381	192	0
+box	message	User --> Server	76	117	192	0
+box	message	User --> Service	76	249	392	0
+box	message-text	IdP --> Service	567.638	313.256	74.724	18.429
+box	message-text	Server --> Service	309.739	181.256	124.523	18.429
+box	message-text	Server --> User	138.424	137.256	79.152	18.429
+box	message-text	Server --> User #2	140.206	401.256	75.588	18.429
+box	message-text	Service --> IdP	507.259	269.256	183.482	18.429
+box	message-text	Service --> Server	344.642	357.256	66.716	18.429
+box	message-text	User --> Server	126.188	93.256	91.624	18.429
+box	message-text	User --> Service	196.421	225.256	151.159	18.429
+canvas	-50	-10	903	569
+font	Liberation Sans	304

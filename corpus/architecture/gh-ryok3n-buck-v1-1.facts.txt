@@ -1,0 +1,78 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 01e36536e985ce4c
+accept	yes
+drawn	yes
+edge	analyzers	B	predictor	T	none	none
+edge	backend	B	buck	T	none	none
+edge	backend	R	visualizer	L	none	none
+edge	buck	R	cache	L	none	none
+edge	cli	B	buck	T	none	none
+edge	config	R	buck	L	none	none
+edge	dl	T	toolfactory	B	none	none
+edge	frontend	B	backend	T	none	none
+edge	maths	T	toolfactory	B	none	none
+edge	newsapi	B	providers	T	none	none
+edge	openai	B	predictor	T	none	none
+edge	predictor	B	buck	T	none	none
+edge	providers	B	analyzers	T	none	none
+edge	providers	R	buck	L	none	none
+edge	toolfactory	R	analyzers	L	none	none
+edge	yfinance	B	providers	T	none	none
+group	core	Core Pipeline
+group	external	External Services
+group	tools	Tools	core
+group	ui	UI Layer
+icon	analyzers	server
+icon	backend	server
+icon	buck	server
+icon	cache	disk
+icon	cli	server
+icon	config	disk
+icon	dl	server
+icon	frontend	server
+icon	maths	server
+icon	newsapi	internet
+icon	openai	internet
+icon	predictor	server
+icon	providers	server
+icon	toolfactory	server
+icon	visualizer	server
+icon	yfinance	internet
+label	Analyzers
+label	Buck
+label	CLI
+label	Core Pipeline
+label	DataProviders
+label	DeepLearning
+label	External Services
+label	FastAPI
+label	IndianAPI
+label	MathsTools
+label	OpenAI
+label	Output
+label	Predictor
+label	React
+label	Settings
+label	ToolFactory
+label	Tools
+label	UI Layer
+label	Visualizer
+label	YahooFinance
+service	analyzers	Analyzers	core
+service	backend	FastAPI	ui
+service	buck	Buck	core
+service	cache	Output	core
+service	cli	CLI	ui
+service	config	Settings	core
+service	dl	DeepLearning	tools
+service	frontend	React	ui
+service	maths	MathsTools	tools
+service	newsapi	IndianAPI	external
+service	openai	OpenAI	external
+service	predictor	Predictor	core
+service	providers	DataProviders	core
+service	toolfactory	ToolFactory	core
+service	visualizer	Visualizer	ui
+service	yfinance	YahooFinance	external
+type	architecture

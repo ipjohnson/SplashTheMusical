@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfe43349c816d39f
+accept	yes
+config	sankey.showValues	false
+drawn	yes
+flow	MRO250100001	S	1
+flow	MRO250100002	S	1
+flow	PJO25050100001	Part1	1
+flow	PJO25050100001	Part2	1
+flow	PJO25050100001	Part3	1
+flow	PJO25050100001-01	PJO25050100001-02	1
+flow	PJO25050100001-02	PJO25050100001-03	1
+flow	PJO25050100001-03	PJO25050100001-04	1
+flow	Part1	MRO250100001	1
+flow	Part2	MRO250100001	1
+flow	Part3	MRO250100002	1
+flow	S	PJO25050100001-01	1.1
+flow	S	PJO25050100001-02	0.1
+flow	S	PJO25050100001-03	0.1
+flow	S	PJO25050100001-04	0.1
+label	MRO250100001
+label	MRO250100002
+label	PJO25050100001
+label	PJO25050100001-01
+label	PJO25050100001-02
+label	PJO25050100001-03
+label	PJO25050100001-04
+label	Part1
+label	Part2
+label	Part3
+label	S
+preamble-config	sankey.showValues	false
+type	sankey

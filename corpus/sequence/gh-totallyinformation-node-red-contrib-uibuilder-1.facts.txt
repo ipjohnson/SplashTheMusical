@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5aa25de988b3beb7
+accept	yes
+actor	NR	Node-RED	participant
+actor	client	client	participant
+actor	js	Custom Code	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	NR	client	dashed	filled	101: Switching Protocols
+message	NR	client	dashed	filled	200: OK
+message	NR	client	dashed	filled	uibuilderCtrl: "client connect", cacheControl: "REPLAY"
+message	NR	client	solid	filled	resources
+message	client	NR	dashed	filled	uibuilderCtrl: "ready for content", cacheControl: "REPLAY"
+message	client	NR	solid	filled	HTTPS GET endpoint & other services
+message	client	NR	solid	filled	HTTPS Websocket connection request
+message	client	NR	solid	filled	WSS Websocket UPGRADE request
+note	right	NR	Headers/cookies no longer available
+type	sequence

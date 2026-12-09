@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6cc032ed6deed89f
+layout	1
+graph	LR	50	20	50	8	8
+node	Build		136	37
+node	Test		136	37
+node	Commit		136	58
+node	Revert		136	58
+node	root_start		14	14
+node	root_end		14.013293266296387	14
+edge	root_start	Build	edge0	1	1	0	0	10	c
+edge	Build	Test	edge1	1	1	29.578125	21	10	c
+edge	Build	root_end	edge2	1	1	17.90625	21	10	c
+edge	Test	Commit	edge3	1	1	29.578125	21	10	c
+edge	Test	Revert	edge4	1	1	17.90625	21	10	c
+edge	Commit	root_end	edge5	1	1	0	0	10	c
+edge	Revert	root_end	edge6	1	1	0	0	10	c
+size	711.1695432662964	227.5
+place	Build	140	104.5	136	37
+place	Test	355.578125	136.5	136	37
+place	Commit	571.15625	82.5	136	58
+place	Revert	571.15625	190.5	136	58
+place	root_start	15	104.5	14	14
+place	root_end	696.1628966331482	82.5	14.013293266296387	14
+route	root_start	Build	edge0			22,104.5 47,104.5 72,104.5
+route	Build	Test	edge1	247.7890625	136.5	202.3155517578125,123 247.7890625,136.5 287.578125,136.5
+route	Build	root_end	edge2	463.3671875	18.5	163.1871820494186,86 247.7890625,18.5 355.578125,18.5 463.3671875,18.5 571.15625,18.5 664.15625,18.5 692.6621696576476,75.5
+route	Test	Commit	edge3	463.3671875	82.5	392.505859375,118 463.3671875,82.5 503.15625,82.5
+route	Test	Revert	edge4	463.3671875	190.5	392.505859375,155 463.3671875,190.5 503.15625,190.5
+route	Commit	root_end	edge5			639.15625,82.5 664.15625,82.5 689.15625,82.5
+route	Revert	root_end	edge6			639.15625,190.5 664.15625,190.5 694.0883917587774,89.5

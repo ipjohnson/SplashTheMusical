@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a8535d17ce120c9b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CT	GATE	none	arrow	solid
+edge	GATE	SKILLS	none	arrow	solid
+edge	PROJ	CT	none	arrow	solid
+edge	REPO	PROJ	none	arrow	solid
+edge	REPO	SCAN	none	arrow	solid
+edge	SCAN	ST	none	arrow	solid
+edge	ST	GATE	none	arrow	solid
+node	CT	Capability traits .NET, CSharp, Fabrikam, …	rect
+node	GATE	Trait gating	rect
+node	PROJ	Project / framework analysis (deeper, where available)	rect
+node	REPO	Target repository	rect
+node	SCAN	Orchestrator repository scan (fast, filename-based)	rect
+node	SKILLS	Your skills & manifest	rect
+node	ST	Discovery traits DotNet, Azure, Containerized, …	rect
+type	flowchart-v2

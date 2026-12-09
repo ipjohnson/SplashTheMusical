@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e706b12c0b27224
+box	edge	AFD --> GeneralPool	390	454.935	218.859	0
+box	edge	Client --> AFD	164	454.935	70	0
+box	edge	GeneralPool --> Cosmos	1484.859	430.585	776.922	50.287
+box	edge	GeneralPool --> EventHubs	1484.859	455.035	776.922	213.486
+box	edge	GeneralPool --> Gitrest	1484.859	510.735	190.922	27.8
+box	edge	GeneralPool --> KV	1484.859	137.074	776.922	262.06
+box	edge	GeneralPool --> Redis	1484.859	303.723	776.922	123.312
+box	edge	Gitrest --> Storage	1831.781	538.535	136	138.199
+box	edge	N1 --> N2	836.859	466.935	24	0
+box	edge	N2 --> N3	1060.859	466.935	24	0
+box	edge	N3 --> More	1284.859	466.935	24	0
+box	edge-label	AFD --> GeneralPool	414	443.935	140.859	21
+box	edge-label	GeneralPool --> EventHubs	1971.781	520.159	200	42
+box	edge-label	GeneralPool --> Gitrest	1568.859	527.535	52.922	21
+box	edge-label	GeneralPool --> KV	2029.758	197.174	84.047	21
+box	group	AKS	588.859	312.435	1290.922	296.6
+box	group	DataServices	2241.781	60	192	706.595
+box	group	GeneralPool	612.859	360.435	872	189
+box	group	GitrestNode	1655.781	468.035	200	117
+box	group	N1	636.859	408.435	200	117
+box	group	N2	860.859	408.435	200	117
+box	group	N3	1084.859	408.435	200	117
+box	group	RG	214	12	2243.781	778.595
+box	node	A1	660.859	456.435	152	45
+box	node	A2	884.859	456.435	152	45
+box	node	A3	1108.859	456.435	152	45
+box	node	AFD	238	358.935	152	192
+box	node	Client	12	432.435	152	45
+box	node	Cosmos	2265.781	417.297	144	127.149
+box	node	EventHubs	2265.781	594.446	144	148.149
+box	node	Gitrest	1679.781	516.035	152	45
+box	node	KV	2265.781	84	144	106.149
+box	node	More	1308.859	444.435	152	45
+box	node	Redis	2265.781	240.149	144	127.149
+box	node	Storage	1971.781	613.159	144	127.149
+canvas	4	4	2461.781	794.595
+font	Liberation Sans	1038

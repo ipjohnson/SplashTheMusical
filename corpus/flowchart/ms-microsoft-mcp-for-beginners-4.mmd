@@ -1,0 +1,11 @@
+flowchart TD
+    A[Gebruikersprompt in een MCP-client] --> B[Client voert OAuth uit met de server]
+    B --> C[lijst_verbindingen]
+    C --> D{Doelnetwerken verbonden?}
+    D -- No --> E[Agent rapporteert welke ontbreken]
+    D -- Yes --> F[maak_bericht zonder geplandeTijd -> concept]
+    F --> G[Mens beoordeelt het concept]
+    G -- Approved --> H[update_post: status=gepland]
+    G -- Rejected --> I[verwijder_bericht]
+    H --> J[Server publiceert op de geplande tijd]
+    J --> K[linkedin_bericht_statistieken voor betrokkenheid]

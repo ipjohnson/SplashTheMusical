@@ -1,0 +1,54 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fc6eecc91bd68a70
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	reserved		136	37
+node	running		136	37
+node	unobserved		136	37
+node	cancelling		136	37
+node	orphaned		136	37
+node	succeeded		136	37
+node	evaluation_failed		136	37
+node	failed		136	37
+node	cancelled		136	37
+node	timed_out		136	37
+node	root_end		14.013293266296387	14
+edge	root_start	reserved	edge0	1	1	0	0	10	c
+edge	reserved	running	edge1	1	1	118.296875	21	10	c
+edge	reserved	unobserved	edge2	1	1	137	21	10	c
+edge	running	cancelling	edge3	1	1	106.640625	21	10	c
+edge	running	orphaned	edge4	1	1	200	42	10	c
+edge	cancelling	orphaned	edge5	1	1	92.625	21	10	c
+edge	running	succeeded	edge6	1	1	0	0	10	c
+edge	running	evaluation_failed	edge7	1	1	0	0	10	c
+edge	running	failed	edge8	1	1	0	0	10	c
+edge	cancelling	cancelled	edge9	1	1	0	0	10	c
+edge	cancelling	timed_out	edge10	1	1	0	0	10	c
+edge	orphaned	root_end	edge11	1	1	200	42	10	c
+size	1131	552
+place	root_start	590	15	14	14
+place	reserved	590	90.5	136	37
+place	running	497	198.5	136	37
+place	unobserved	683	198.5	136	37
+place	cancelling	869	309	136	37
+place	orphaned	141.15625	419.5	136	37
+place	succeeded	311	309	136	37
+place	evaluation_failed	497	309	136	37
+place	failed	683	309	136	37
+place	cancelled	869	419.5	136	37
+place	timed_out	1055	419.5	136	37
+place	root_end	141.15625	537	14.013293266296387	14
+route	root_start	reserved	edge0			590,22 590,47 590,72
+route	reserved	running	edge1	497	144.5	558.1388888888889,109 497,144.5 497,180
+route	reserved	unobserved	edge2	683	144.5	621.8611111111111,109 683,144.5 683,180
+route	running	cancelling	edge3	869	252.5	565,208.3709677419355 869,252.5 869,290.5
+route	running	orphaned	edge4	108	309	429,207.939588688946 108,252.5 108,309 108,365.5 129.79716435185185,401
+route	cancelling	orphaned	edge5	488.5	365.5	801,319.0972404730618 488.5,365.5 209.15625,408.9283400809717
+route	running	succeeded	edge6			433.27777777777777,217 311,252.5 311,290.5
+route	running	evaluation_failed	edge7			497,217 497,252.5 497,290.5
+route	running	failed	edge8			560.7222222222222,217 683,252.5 683,290.5
+route	cancelling	cancelled	edge9			869,327.5 869,365.5 869,401
+route	cancelling	timed_out	edge10			929.9026548672566,327.5 1055,365.5 1055,401
+route	orphaned	root_end	edge11	141.15625	484	141.15625,438 141.15625,484 141.15625,530

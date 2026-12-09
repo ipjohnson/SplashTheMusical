@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dd1731042e847f17
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Storage fills quickly
+edge	B	E	none	arrow	solid	CPU saturated
+edge	B	F	none	arrow	solid	Write latency high
+edge	B	H	none	arrow	solid	Upload slow
+edge	C	D	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	H	I	none	arrow	solid
+node	A	Recording problem detected	rect
+node	B	Primary observation?	diam
+node	C	Measure bag rate	rect
+node	D	Test writer compression or reduce publisher rate	rect
+node	E	Test a faster codec or level or reduce input volume	rect
+node	F	Measure sustained disk throughput and cache behavior	rect
+node	G	Do not treat bag splitting as a flush control	rect
+node	H	Transfer completed files	rect
+node	I	Test split sizes against the upload workflow	rect
+type	flowchart-v2

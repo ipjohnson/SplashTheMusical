@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d4c072263e8839e
+box	cause	Supplier	-104.145	-20.348	98.703	21.32
+box	cause	Supplier / Parts arrive late from the other plant	-162.073	58.374	88.878	50.919
+box	cause	Supplier / Wrong "parts"	-108.505	149.296	46.908	34.119
+box	cause	Transport	-108.731	496.786	107.875	21.32
+box	cause	Transport / Truck broken	-110.505	314.341	48.922	33.8
+box	cause	Transport / accTitle: a cause, as Mermaid reads it	-179.839	380.063	106.644	67.4
+box	head	Late delivery	0	197.2	72	105.6
+canvas	-244.988	-40.348	336.988	578.454
+font	Liberation Sans	246

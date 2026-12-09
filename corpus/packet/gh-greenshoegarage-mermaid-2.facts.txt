@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ed915036168913c
+accept	yes
+drawn	yes
+field	0	7	Version
+field	16	31	Payload length
+field	32	63	Sequence number
+field	64	95	Checksum
+field	8	15	Type
+label	Checksum
+label	Payload length
+label	Sequence number
+label	Tiny message protocol
+label	Type
+label	Version
+title	Tiny message protocol
+type	packet

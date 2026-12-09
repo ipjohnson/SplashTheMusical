@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2acb7e5573644ad7
+accept	yes
+actor	SC	SmartContract	participant
+actor	TallyLib	TallyLib	participant
+actor	Voter	Voter	participant
+block	alt	0 < VoteID < nc!-1 AND hash(VID,VSk) == VoterAddress->VH
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+divider
+drawn	yes
+message	SC	SC	solid	filled	delete(VoterAddress->VH)
+message	SC	TallyLib	solid	filled	tally(CandidateCount, VID, TallyStorage)
+message	SC	Voter	solid	filled	fail
+message	TallyLib	TallyLib	solid	filled	changeState(TallyStorage)
+message	Voter	SC	solid	filled	revealVote(VID, VSk)
+note	left	TallyLib	TallyLib is imported by SmartContract
+note	left	Voter	In Reveal State
+note	over	Voter,SC	nc is the candidate count
+type	sequence

@@ -1,0 +1,82 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3cb5d43ebf0d54d5
+box	edge	A --> B	302	120	0	36
+box	edge	B --> C	302	352	0	36
+box	edge	C --> D	302	479	0	36
+box	edge	D --> D1	177.235	585	91.765	77
+box	edge	D --> D2	302	585	67.235	66.5
+box	edge	D --> D3	335	585	226.235	56
+box	edge	D1 --> E	177.235	732	76.035	77
+box	edge	D2 --> E	302	742.5	67.235	66.5
+box	edge	D3 --> E	350.73	753	210.504	56
+box	edge	E --> F	302	900	0	36
+box	edge	F --> F1	302	1069	0	36
+box	edge	F1 --> F2	302	1175	0	36
+box	edge	F10 --> F11	302	2423	0	36
+box	edge	F11 --> G	302	2529	0	36
+box	edge	F2 --> F3	302	1281	0	36
+box	edge	F3 --> F4	302	1387	0	36
+box	edge	F4 --> F5	302	1535	0	36
+box	edge	F5 --> F6	302	1830	0	36
+box	edge	F6 --> F7	302	1957	0	36
+box	edge	F7 --> F8	302	2063	0	36
+box	edge	F8 --> F9	302	2169	0	36
+box	edge	F9 --> F10	302	2317	0	36
+box	edge	G --> G1	302	2635	0	36
+box	edge	G1 --> H	253.75	2839.75	4.25	145.25
+box	edge	G1 --> I	350.25	2839.75	121.75	145.25
+box	edge	H --> G1	302	2892	0	97
+box	edge	I --> I1	291	3055	141.4	76
+box	edge	I --> I2	458.8	3055	24.2	76
+box	edge	I --> I3	485.2	3055	189.8	76
+box	edge	I --> I4	511.6	3055	355.4	76
+box	edge	I1 --> J	291	3201	211.075	56
+box	edge	I2 --> J	483	3201	45.475	56
+box	edge	I3 --> J	554.875	3201	120.125	56
+box	edge	I4 --> J	581.275	3201	285.725	56
+box	edge	J --> K	88	3327	409.675	76
+box	edge	J --> L	280	3327	239.675	76
+box	edge	J --> M	472	3327	69.675	76
+box	edge	J --> N	563.675	3327	100.325	76
+box	edge	J --> O	585.675	3327	270.325	76
+box	edge-label	G1 --> H	249	2928	17.906	21
+box	edge-label	G1 --> I	460.5	2928	22.844	21
+box	node	A	226	12	152	108
+box	node	B	226	160	152	192
+box	node	C	226	392	152	87
+box	node	D	226	519	152	66
+box	node	D1	101.235	666	152	66
+box	node	D2	293.235	655.5	152	87
+box	node	D3	485.235	645	152	108
+box	node	E	194.539	813	214.922	87
+box	node	F	226	940	152	129
+box	node	F1	226	1109	152	66
+box	node	F10	226	2357	152	66
+box	node	F11	226	2463	152	66
+box	node	F2	226	1215	152	66
+box	node	F3	226	1321	152	66
+box	node	F4	226	1427	152	108
+box	node	F5	226	1575	152	255
+box	node	F6	226	1870	152	87
+box	node	F7	226	1997	152	66
+box	node	F8	172.367	2103	259.266	66
+box	node	F9	226	2209	152	108
+box	node	G	226	2569	152	66
+box	node	G1	196	2675	213	213
+box	node	H	204	2989	152	66
+box	node	I	396	2989	152	66
+box	node	I1	215	3135	152	66
+box	node	I2	407	3135	152	66
+box	node	I3	599	3135	152	66
+box	node	I4	791	3135	152	66
+box	node	J	465.675	3261	152	66
+box	node	K	12	3407	152	45
+box	node	L	204	3407	152	66
+box	node	M	396	3407	152	45
+box	node	N	588	3407	152	45
+box	node	O	780	3407	152	66
+canvas	4	4	947	3477
+font	Apple Color Emoji	30
+font	Liberation Sans	2492
+font	Zapf Dingbats	8

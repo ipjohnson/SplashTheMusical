@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b2aa0fba739dee2
+box	class	Admin	12	220	166.719	120
+box	class	Usuario	14.879	12	160.961	168
+box	relation	Usuario --> Admin	95.359	197.25	0	22.75
+canvas	4	4	182.719	344
+font	Liberation Sans	126

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f8144a6b7c9f7ad4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	LLM	traced	none	arrow	solid
+edge	QDrant	traced	none	arrow	solid
+edge	Req	Log	none	arrow	solid	new_correlation_id
+edge	StdoutJSON	Admin	none	arrow	solid
+edge	traced	StdoutJSON	none	arrow	solid
+node	Admin	GET /api/v1/admin/logs	rect
+node	LLM	LLM calls	rect
+node	Log	Log	rect
+node	QDrant	Database / Qdrant / Neo4j calls	rect
+node	Req	Request	rect
+node	StdoutJSON	Logstash → emit with correlation_id	rect
+node	traced	traced	rect
+type	flowchart-v2

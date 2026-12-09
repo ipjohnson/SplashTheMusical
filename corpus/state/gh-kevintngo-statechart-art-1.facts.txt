@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 759144b0745013d6
+accept	yes
+config	look	"neo"
+config	state.nodeSpacing	34
+config	state.rankSpacing	26
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	7 am
+edge	s1	s3	none	arrow	solid	tea and pearls ready
+edge	s3	s4	none	arrow	solid	people come in
+edge	s3	s6	none	arrow	solid	9 pm [if quiet]
+edge	s4	s5	none	arrow	solid	school's out
+edge	s5	s3	none	arrow	solid	it calms down
+edge	s6	s0	none	arrow	solid	till counted
+group	s2	open	s3,s4,s5
+node	[*]start@root		sm-circ
+node	s0	closed	rounded
+node	s1	getting ready	rounded
+node	s3	quiet	rounded
+node	s4	busy	rounded
+node	s5	a rush	rounded
+node	s6	closing up	rounded
+preamble-config	state.nodeSpacing	34
+preamble-config	state.rankSpacing	26
+preamble-title	a day at the shop
+type	stateDiagram

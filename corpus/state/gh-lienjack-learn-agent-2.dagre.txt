@@ -1,0 +1,50 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 55f66384e52c3a2c
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Discovered		136	37
+node	Loaded		136	37
+node	Disabled		136	37
+node	Configured		136	37
+node	Started		136	37
+node	Ready		136	37
+node	Stopping		136	37
+node	Stopped		136	37
+node	Failed		136	37
+edge	root_start	Discovered	edge0	1	1	0	0	10	c
+edge	Discovered	Loaded	edge1	1	1	95.3125	21	10	c
+edge	Loaded	Disabled	edge2	1	1	67.0625	21	10	c
+edge	Loaded	Configured	edge3	1	1	67.0625	21	10	c
+edge	Configured	Started	edge4	1	1	75.3125	21	10	c
+edge	Started	Ready	edge5	1	1	95.625	21	10	c
+edge	Ready	Stopping	edge6	1	1	122.3125	21	10	c
+edge	Stopping	Stopped	edge7	1	1	67.0625	21	10	c
+edge	Loaded	Failed	edge8	1	1	91.421875	21	10	c
+edge	Configured	Failed	edge9	1	1	67.0625	21	10	c
+edge	Started	Failed	edge10	1	1	67.0625	21	10	c
+edge	Failed	Stopped	edge11	1	1	81.34375	21	10	c
+size	493.06640625	765
+place	root_start	262	15	14	14
+place	Discovered	262	90.5	136	37
+place	Loaded	262	198.5	136	37
+place	Disabled	76	306.5	136	37
+place	Configured	262	306.5	136	37
+place	Started	193.734375	414.5	136	37
+place	Ready	143.0625	522.5	136	37
+place	Stopping	143.0625	630.5	136	37
+place	Stopped	262	738.5	136	37
+place	Failed	406.5	522.5	136	37
+route	root_start	Discovered	edge0			262,22 262,47 262,72
+route	Discovered	Loaded	edge1	262	144.5	262,109 262,144.5 262,180
+route	Loaded	Disabled	edge2	76	252.5	198.27777777777777,217 76,252.5 76,288
+route	Loaded	Configured	edge3	262	252.5	262,217 262,252.5 262,288
+route	Configured	Started	edge4	193.734375	360.5	238.6127025462963,325 193.734375,360.5 193.734375,396
+route	Started	Ready	edge5	143.0625	468.5	176.37456597222223,433 143.0625,468.5 143.0625,504
+route	Ready	Stopping	edge6	143.0625	576.5	143.0625,541 143.0625,576.5 143.0625,612
+route	Stopping	Stopped	edge7	143.0625	684.5	143.0625,649 143.0625,684.5 221.25289351851853,720
+route	Loaded	Failed	edge8	439.35546875	360.5	322.76066984953707,217 439.35546875,252.5 439.35546875,306.5 439.35546875,360.5 439.35546875,414.5 439.35546875,468.5 417.7560402199074,504
+route	Configured	Failed	edge9	355	414.5	293.8611111111111,325 355,360.5 355,414.5 355,468.5 388.85648148148147,504
+route	Started	Failed	edge10	259.96875	468.5	216.42578125,433 259.96875,468.5 356.2994791666667,504
+route	Failed	Stopped	edge11	406.5	630.5	406.5,541 406.5,576.5 406.5,630.5 406.5,684.5 311.5046296296296,720

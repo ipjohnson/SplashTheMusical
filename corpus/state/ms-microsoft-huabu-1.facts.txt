@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cbab962a159c5b2f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Bound	Bound	none	arrow	solid	Later prompt or supported control
+edge	Bound	Bound	none	arrow	solid	Prompt completes, fails, or stops
+edge	Bound	Bound	none	arrow	solid	Runtime session closes
+edge	Editing	Bound	none	arrow	solid	Confirm persisted ThreadRecord / save bindingState
+edge	Editing	Editing	none	arrow	solid	Open panel or read capabilities
+edge	Editing	Editing	none	arrow	solid	Preparation fails before commitment
+edge	Editing	Editing	none	arrow	solid	Save draft after confirming no existing binding
+edge	[*]start@root	Editing	none	arrow	solid	Create a new thread-backed node
+node	Bound	Bound: confirmed execution binding	rounded
+node	Editing	Editing: execution-preparation draft	rounded
+node	[*]start@root		sm-circ
+type	stateDiagram

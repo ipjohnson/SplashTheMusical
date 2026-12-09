@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c727afb36e2a061b
+layout	1
+graph	TB	50	20	50	8	8
+node	menu__root		152	129
+node	action__install		152	150
+node	action__repair_infrastructure		152	150
+node	action__status		152	129
+edge	menu__root	action__install	L_menu__root_action__install_0	1	1	0	0	10	c
+edge	menu__root	action__repair_infrastructure	L_menu__root_action__repair_infrastructure_0	1	1	0	0	10	c
+edge	menu__root	action__status	L_menu__root_action__status_0	1	1	0	0	10	c
+size	572	345
+place	menu__root	286	72.5	152	129
+place	action__install	84	262	152	150
+place	action__repair_infrastructure	286	262	152	150
+place	action__status	488	262	152	129
+route	menu__root	action__install	L_menu__root_action__install_0			210,106.17326732673267 84,162 84,187
+route	menu__root	action__repair_infrastructure	L_menu__root_action__repair_infrastructure_0			286,137 286,162 286,187
+route	menu__root	action__status	L_menu__root_action__status_0			362,106.17326732673267 488,162 488,197.5

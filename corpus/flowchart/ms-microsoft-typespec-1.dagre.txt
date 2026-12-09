@@ -1,0 +1,93 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e9fc58ed517bc58
+layout	1
+graph	LR	50	20	75	8	8
+node	a	Legend	171.2268829345703	45
+node	b	Legend	231	51
+node	c	Legend	152	45
+node	d	Legend	204	91
+node	Legend		0	0
+size	322	468
+place	a	161	65.5	171.2268829345703	45
+place	b	161	163.5	231	51
+place	c	161	261.5	152	45
+place	d	161	379.5	204	91
+place	Legend	161	234	306	452
+layout	2
+graph	TB	50	20	50	8	8
+node	subGraph3		0	0
+node	subGraph2		0	0
+node	subGraph1		0	0
+node	Legend		306	452
+node	select_template	subGraph1	176.46609497070312	66
+node	bug_template	subGraph1	171.2268829345703	45
+node	feature_template	subGraph1	171.2268829345703	45
+node	plain	subGraph1	171.2268829345703	45
+node	add_bug_label	subGraph1	152	45
+node	start	subGraph1	204	91
+node	add_feature_label	subGraph1	152	66
+node	auto-triage	subGraph2	252	72
+node	add-needs-area	subGraph2	152	66
+node	auto-area-label	subGraph2	152	45
+node	add-area-label	subGraph2	176.46609497070312	66
+node	remove-needs-area	subGraph2	152	66
+node	team-triage	subGraph3	216	112
+node	remove_area	subGraph3	171.2268829345703	45
+node	triage	subGraph3	176.46609497070312	66
+edge	select_template	bug_template	L_select_template_bug_template_0	1	1	0	0	10	c
+edge	select_template	feature_template	L_select_template_feature_template_0	1	1	0	0	10	c
+edge	select_template	plain	L_select_template_plain_0	1	1	0	0	10	c
+edge	bug_template	add_bug_label	L_bug_template_add_bug_label_0	1	1	0	0	10	c
+edge	add_bug_label	start	L_add_bug_label_start_0	1	1	0	0	10	c
+edge	feature_template	add_feature_label	L_feature_template_add_feature_label_0	1	1	0	0	10	c
+edge	add_feature_label	start	L_add_feature_label_start_0	1	1	0	0	10	c
+edge	plain	start	L_plain_start_0	1	1	0	0	10	c
+edge	team-triage	remove_area	L_team-triage_remove_area_0	1	1	70.046875	21	10	c
+edge	team-triage	triage	L_team-triage_triage_0	1	1	74.703125	21	10	c
+edge	start	auto-triage	L_start_auto-triage_0	1	1	0	0	10	c
+edge	auto-triage	add-needs-area	L_auto-triage_add-needs-area_0	1	1	15.578125	21	10	c
+edge	auto-triage	auto-area-label	L_auto-triage_auto-area-label_0	1	1	21.796875	21	10	c
+edge	auto-area-label	remove-needs-area	L_auto-area-label_remove-needs-area_0	1	1	0	0	10	c
+edge	add-needs-area	add-area-label	L_add-needs-area_add-area-label_0	1	1	0	0	10	c
+edge	add-area-label	remove-needs-area	L_add-area-label_remove-needs-area_0	1	1	0	0	10	c
+edge	remove-needs-area	team-triage	L_remove-needs-area_team-triage_0	2	1	0	0	10	c
+edge	remove_area	add-needs-area	L_remove_area_add-needs-area_0	1	1	0	0	10	c
+size	1033.6868133544922	1810
+place	subGraph3	359.2255344390869	1652.5	499.8437919616699	299
+place	subGraph2	381.0351448059082	1157.5	583.8495712280273	491
+place	subGraph1	346.3434066772461	435	676.6868133544922	854
+place	Legend	872.6868133544922	259	306	452
+place	select_template	353.5366859436035	259	176.46609497070312	66
+place	bug_template	562.7635688781738	557.5	171.2268829345703	45
+place	feature_template	341.5366859436035	557.5	171.2268829345703	45
+place	plain	129.92324447631836	663	171.2268829345703	45
+place	add_bug_label	562.7635688781738	663	152	45
+place	start	341.5366859436035	791.5	204	91
+place	add_feature_label	341.5366859436035	663	152	66
+place	auto-triage	341.5366859436035	973	252	72
+place	add-needs-area	251.2268829345703	1113	152	66
+place	auto-area-label	536.9599304199219	1229	152	45
+place	add-area-label	322.7268829345703	1229	176.46609497070312	66
+place	remove-needs-area	413.0366859436035	1345	152	66
+place	team-triage	413.0366859436035	1584	216	112
+place	remove_area	229.9170799255371	1744	171.2268829345703	45
+place	triage	476.0309066772461	1744	176.46609497070312	66
+route	select_template	bug_template	L_select_template_bug_template_0			381.0446028234474,292 562.7635688781738,510 562.7635688781738,535
+route	select_template	feature_template	L_select_template_feature_template_0			351.95899670057565,292 341.5366859436035,510 341.5366859436035,535
+route	select_template	plain	L_select_template_plain_0			324.1373091769883,292 129.92324447631836,510 129.92324447631836,557.5 129.92324447631836,605 129.92324447631836,640.5
+route	bug_template	add_bug_label	L_bug_template_add_bug_label_0			562.7635688781738,580 562.7635688781738,605 562.7635688781738,640.5
+route	add_bug_label	start	L_add_bug_label_start_0			562.7635688781738,685.5 562.7635688781738,721 443.5366859436035,758.9949088256747
+route	feature_template	add_feature_label	L_feature_template_add_feature_label_0			341.5366859436035,580 341.5366859436035,605 341.5366859436035,630
+route	add_feature_label	start	L_add_feature_label_start_0			341.5366859436035,696 341.5366859436035,721 341.5366859436035,746
+route	plain	start	L_plain_start_0			129.92324447631836,685.5 129.92324447631836,721 239.53668594360352,757.5182266771948
+route	team-triage	remove_area	L_team-triage_remove_area_0	301.4170799255371	1675.5	344.72304728773776,1640 301.4170799255371,1675.5 253.40248138539113,1721.5
+route	team-triage	triage	L_team-triage_triage_0	476.0309066772461	1675.5	451.59052595545035,1640 476.0309066772461,1675.5 476.0309066772461,1711
+route	start	auto-triage	L_start_auto-triage_0			341.5366859436035,837 341.5366859436035,862 341.5366859436035,887 341.5366859436035,912 341.5366859436035,937
+route	auto-triage	add-needs-area	L_auto-triage_add-needs-area_0	251.2268829345703	1044.5	296.06601589709726,1009 251.2268829345703,1044.5 251.2268829345703,1080
+route	auto-triage	auto-area-label	L_auto-triage_auto-area-label_0	536.9599304199219	1113	439.9316062393722,1009 536.9599304199219,1044.5 536.9599304199219,1113 536.9599304199219,1171 536.9599304199219,1206.5
+route	auto-area-label	remove-needs-area	L_auto-area-label_remove-needs-area_0			536.9599304199219,1251.5 536.9599304199219,1287 483.5447388353019,1312
+route	add-needs-area	add-area-label	L_add-needs-area_add-area-label_0			291.9079174173289,1146 322.7268829345703,1171 322.7268829345703,1196
+route	add-area-label	remove-needs-area	L_add-area-label_remove-needs-area_0			322.7268829345703,1262 322.7268829345703,1287 361.65352216260186,1312
+route	remove-needs-area	team-triage	L_remove-needs-area_team-triage_0			413.0366859436035,1378 413.0366859436035,1403 413.0366859436035,1428 413.0366859436035,1453 413.0366859436035,1478 413.0366859436035,1503 413.0366859436035,1528
+route	remove_area	add-needs-area	L_remove_area_add-needs-area_0			216.6776461079173,1721.5 189.61035919189453,1675.5 189.61035919189453,1584 189.61035919189453,1503 189.61035919189453,1478 189.61035919189453,1453 189.61035919189453,1428 189.61035919189453,1403 189.61035919189453,1345 189.61035919189453,1287 189.61035919189453,1229 189.61035919189453,1171 216.16920563270304,1146

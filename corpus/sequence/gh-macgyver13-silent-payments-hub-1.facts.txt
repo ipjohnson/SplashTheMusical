@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f6f49461999b77d8
+accept	yes
+actor	BC	Bitcoin Core Node	participant
+actor	BP	Blindbit-Oracle	participant
+actor	Scanner	Dana Wallet	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	BC	BP	dashed	filled	New Block
+message	BP	BP	dashed	filled	build taproot GCS filter
+message	BP	BP	dashed	filled	compute spent
+message	BP	BP	dashed	filled	compute tweak
+message	BP	Scanner	dashed	filled	Tweaks & relevant UTXOs
+message	BP	Scanner	dashed	filled	new block
+message	BP	Scanner	dashed	filled	utxo and outpoint filters
+message	Scanner	BP	dashed	filled	subscribe new blocks
+message	Scanner	BP	solid	filled	Request filters
+message	Scanner	BP	solid	filled	Request tweaks & UTXOs for block(s)
+message	Scanner	Scanner	dashed	filled	calculate UTXOs
+note	right	BP	compute tweak
+note	right	BP	index unspent outputs
+type	sequence

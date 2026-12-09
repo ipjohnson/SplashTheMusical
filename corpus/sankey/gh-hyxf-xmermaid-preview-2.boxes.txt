@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a81a9cabfa6b9781
+box	flow	Add to cart --> Abandoned cart	246	283.963	344	96.897
+box	flow	Add to cart --> Place order	246	214.831	108	11.711
+box	flow	Payment successful --> Fulfillment complete	482	195.472	108	65.993
+box	flow	Place order --> Payment failed	364	245.136	226	81.609
+box	flow	Place order --> Payment successful	364	195.472	108	11.384
+box	flow	Product page --> Add to cart	128	164.285	108	57.473
+box	flow	Product page --> Exit	128	65.395	462	0
+box	flow	Search results --> Add to cart	128	279.178	108	42.897
+box	flow	Search results --> Exit	128	167.475	462	93.99
+box	flow	Visitors --> Product page	10	98.89	108	9.684
+box	flow	Visitors --> Search results	10	268.074	108	17.316
+box	node	Abandoned cart	590	361.72	10	38.28
+box	node	Add to cart	236	188.263	10	114.84
+box	node	Exit	590	0	10	204.16
+box	node	Fulfillment complete	590	231.16	10	60.61
+box	node	Payment failed	590	318.77	10	15.95
+box	node	Payment successful	472	165.167	10	60.61
+box	node	Place order	354	176.551	10	76.56
+box	node	Product page	118	0	10	197.78
+box	node	Search results	118	224.78	10	121.22
+box	node	Visitors	0	9.684	10	319
+canvas	0	0	600	400
+font	Liberation Sans	352

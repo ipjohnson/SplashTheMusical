@@ -1,0 +1,128 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6ed7137e8411a55c
+accept	yes
+drawn	yes
+label	'Stocks 101 : A Guide to Stock Market Jargon'
+label	Ai
+label	Artificial Intelligence
+label	Axis Bank
+label	Banking
+label	Books
+label	Credit Card
+label	Cryptocurrency
+label	Debt
+label	Destinations
+label	Diet
+label	Dining Out
+label	Entertainment
+label	Equity
+label	Exercise
+label	Explorations
+label	Films
+label	Finance
+label	Flipkart Axis Bank Credit Card
+label	Foreclosure Properties
+label	Github Resources
+label	Health Wellness
+label	ICICI Bank
+label	Icici
+label	Img
+label	Intro
+label	Investment
+label	Learning
+label	Lessons Learned
+label	Linux
+label	Linux/Unix
+label	Mac OS
+label	Mac Os
+label	Misc
+label	Misc
+label	Miscellaneous
+label	Miscellaneous Charges
+label	Miscellaneous Update
+label	Multimedia
+label	Music
+label	My Thoughts
+label	Operating Systems
+label	P2P Lending
+label	Personal
+label	Philosophy
+label	Photography
+label	RF
+label	Resources
+label	Rf
+label	Shopping
+label	Social Media
+label	Socialisation
+label	Startups
+label	Startups 101
+label	Startups Graveyard
+label	Stocks
+label	Technology
+label	Tools
+label	Web Tools
+label	Wiki How for MacOS
+label	Windows
+node	Intro	default
+node	Intro / Entertainment	default
+node	Intro / Entertainment / Films	default
+node	Intro / Entertainment / Img	default
+node	Intro / Entertainment / Music	default
+node	Intro / Explorations	default
+node	Intro / Explorations / Destinations	default
+node	Intro / Explorations / Dining Out	default
+node	Intro / Explorations / Shopping	default
+node	Intro / Finance	default
+node	Intro / Finance / Banking	default
+node	Intro / Finance / Banking / Icici	default
+node	Intro / Finance / Banking / Icici / ICICI Bank	default
+node	Intro / Finance / Banking / Icici / Miscellaneous Charges	default
+node	Intro / Finance / Credit Card	default
+node	Intro / Finance / Credit Card / Axis Bank	default
+node	Intro / Finance / Credit Card / Axis Bank / Flipkart Axis Bank Credit Card	default
+node	Intro / Finance / Credit Card / Axis Bank / Flipkart Axis Bank Credit Card / Miscellaneous Update	default
+node	Intro / Finance / Credit Card / Resources	default
+node	Intro / Finance / Investment	default
+node	Intro / Finance / Investment / Cryptocurrency	default
+node	Intro / Finance / Investment / Debt	default
+node	Intro / Finance / Investment / Equity	default
+node	Intro / Finance / Investment / Equity / Stocks	default
+node	Intro / Finance / Investment / Equity / Stocks / 'Stocks 101 : A Guide to Stock Market Jargon'	default
+node	Intro / Finance / Investment / Misc	default
+node	Intro / Finance / Investment / Misc / Foreclosure Properties	default
+node	Intro / Finance / Investment / Misc / Miscellaneous	default
+node	Intro / Finance / Investment / Misc / P2P Lending	default
+node	Intro / Health Wellness	default
+node	Intro / Health Wellness / Diet	default
+node	Intro / Health Wellness / Exercise	default
+node	Intro / Learning	default
+node	Intro / Learning / Books	default
+node	Intro / Learning / Lessons Learned	default
+node	Intro / Misc	default
+node	Intro / Misc / Operating Systems	default
+node	Intro / Misc / Operating Systems / Linux	default
+node	Intro / Misc / Operating Systems / Linux / Linux/Unix	default
+node	Intro / Misc / Operating Systems / Mac Os	default
+node	Intro / Misc / Operating Systems / Mac Os / Mac OS	default
+node	Intro / Misc / Operating Systems / Mac Os / Wiki How for MacOS	default
+node	Intro / Misc / Operating Systems / Windows	default
+node	Intro / Misc / Photography	default
+node	Intro / Philosophy	default
+node	Intro / Philosophy / Personal	default
+node	Intro / Philosophy / Personal / My Thoughts	default
+node	Intro / Socialisation	default
+node	Intro / Socialisation / Social Media	default
+node	Intro / Startups	default
+node	Intro / Startups / Startups 101	default
+node	Intro / Startups / Startups Graveyard	default
+node	Intro / Technology	default
+node	Intro / Technology / Ai	default
+node	Intro / Technology / Ai / Artificial Intelligence	default
+node	Intro / Technology / Rf	default
+node	Intro / Technology / Rf / RF	default
+node	Intro / Tools	default
+node	Intro / Tools / Github Resources	default
+node	Intro / Tools / Multimedia	default
+node	Intro / Tools / Web Tools	default
+type	mindmap

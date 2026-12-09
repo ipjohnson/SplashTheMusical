@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 97160c2df01afc4a
+box	edge	api --> db	115.5	385	22.767	195
+box	edge	api --> worker	181.733	385	22.767	56
+box	edge	client --> gateway	160	57	0	94
+box	edge	gateway --> api	160	200	0	136
+box	edge	worker --> db	181.733	490	22.767	90
+box	group	cloud	12	107	340.5	570
+box	group	cluster	60	292	244.5	222
+box	group	vpc	36	234	292.5	419
+box	node	api	84	340	152	45
+box	node	client	84	12	152	45
+box	node	db	84	584	152	45
+box	node	gateway	84	155	152	45
+box	node	worker	128.5	445	152	45
+canvas	4	4	356.5	681
+font	Liberation Sans	90

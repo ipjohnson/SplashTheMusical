@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f5a9a2231a35fdf7
+box	face	Go to work / Do work	610	405	30	30
+box	face	Go to work / Go upstairs	410	345	30	30
+box	face	Go to work / Make tea	210	285	30	30
+box	person	Cat	50	52.077	24.896	18.367
+box	person	Me	50	72.077	22.224	18.367
+box	section	Go to work	150	50	550	50
+box	task	Go to work / Do work	550	110	150	50
+box	task	Go to work / Go upstairs	350	110	150	50
+box	task	Go to work / Make tea	150	110	150	50
+box	title	My working day	150	-5.995	253.609	38.159
+canvas	0	-25	900	540
+font	Liberation Sans	110

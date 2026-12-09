@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 91302b5f4b59efda
+box	class	CSV	162.445	12	148.117	198
+box	class	CSVSettings	273.617	250	153.164	177
+box	class	Dimensions	12	250	221.617	177
+box	relation	CSV --> CSVSettings	257.857	227.25	92.342	22.75
+box	relation	CSV --> Dimensions	122.809	227.25	92.342	22.75
+canvas	4	4	430.781	431
+font	Liberation Sans	388

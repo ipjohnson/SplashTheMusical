@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8186bfe09fc519bf
+accept	yes
+actor	API	api.js	participant
+actor	CLP	ChatListPage.jsx	participant
+actor	DAL	MongoDAL	participant
+actor	DB	MongoDB	participant
+actor	Router	chat.py	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	CLP	dashed	filled	chat_id
+message	API	Router	solid	filled	POST /api/chat/create_chat_memory?chat_name=name
+message	CLP	API	solid	filled	createChat(name)
+message	CLP	CLP	solid	filled	Navigate to /chat/{chat_id}
+message	DAL	DB	solid	filled	insert_one({chat_name, chat_messages: []})
+message	DAL	Router	dashed	filled	chat_id
+message	DB	DAL	dashed	filled	inserted_id
+message	Router	API	dashed	filled	201 Created + {chat_id}
+message	Router	DAL	solid	filled	create_chat_memory(name)
+message	User	CLP	solid	filled	Click "New Chat"
+type	sequence

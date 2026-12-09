@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 95121872fed762a8
+accept	yes
+drawn	yes
+flow	Infrastructure	Compute	48
+flow	Infrastructure	Storage	22
+flow	Team	Engineers	90
+flow	Team	Tools	10
+label	Compute
+label	Engineers
+label	Infrastructure
+label	Storage
+label	Team
+label	Tools
+type	sankey

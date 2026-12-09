@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 89fa22d0267d2e7f
+accept	yes
+drawn	yes
+event	2019	Founded
+event	2021	Series A
+event	2024	IPO
+label	2019
+label	2021
+label	2024
+label	Company history
+label	Founded
+label	IPO
+label	Series A
+period		2019
+period		2021
+period		2024
+title	Company history
+type	timeline

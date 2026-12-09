@@ -45,6 +45,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Third-party corpus cases
+
+The `corpus/*/gh-*.mmd` and `corpus/*/ms-*.mmd` cases are Mermaid diagrams copied from public GitHub repositories.
+`corpus/third-party.tsv` names the repository, commit, path, SPDX licence and URL of each case. Each case is under the
+licence of its repository: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Unlicense, CC0-1.0, CC-BY-4.0 or a public
+domain dedication. The licence file of each repository, with its copyright notice, is in
+`corpus/third-party/<owner>/<repository>`, beside the `NOTICE` file of an Apache-2.0 repository that has one. The
+attribution a CC-BY-4.0 case requires is its row of `corpus/third-party.tsv`, which names its source and its licence.
+The cases are copied unchanged except for line ends, trailing spaces and indentation.
+
 ## Liberation fonts
 
 `tools/oracle/fonts` holds the four Liberation Sans 2.1.5 faces from

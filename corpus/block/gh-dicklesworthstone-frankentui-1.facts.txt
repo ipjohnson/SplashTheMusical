@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 90cc7e75a92db493
+accept	yes
+block	a	Frontend	rect	1
+block	b	Backend	rect	1
+block	c	Database	rect	1
+block	d	Load Balancer	rect	3
+drawn	yes
+label	Backend
+label	Database
+label	Frontend
+label	Load Balancer
+space		1
+type	block

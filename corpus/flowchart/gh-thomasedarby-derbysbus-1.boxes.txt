@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6aa4568ecd8ceeb4
+box	edge	places_index_new_mills_html --> places_index_new_mills_html_s1_Page_body	92.32	141	0	36
+box	edge	places_index_new_mills_html_s1_Page_body --> places_index_new_mills_html_s1_Page_body_i1	92.32	226	0	36
+box	node	places_index_new_mills_html	16.32	12	152	129
+box	node	places_index_new_mills_html_s1_Page_body	16.32	181	152	45
+box	node	places_index_new_mills_html_s1_Page_body_i1	12	266	160.641	66
+canvas	4	4	176.641	336
+font	Apple Color Emoji	2
+font	Liberation Sans	246

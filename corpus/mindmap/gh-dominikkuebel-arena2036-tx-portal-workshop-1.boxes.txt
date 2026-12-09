@@ -1,0 +1,50 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8e2bef26a1d61325
+box	edge	Portal Capabilities / Experience Management	563.604	292.671	204.887	38.52
+box	edge	Portal Capabilities / Experience Management / C13 CMS / Back Office	653.773	338.827	115.271	39.523
+box	edge	Portal Capabilities / Experience Management / Localized Content	798.058	336.243	232.804	35.815
+box	edge	Portal Capabilities / Experience Management / Logos and Themes	793.127	345.236	49.52	56.423
+box	edge	Portal Capabilities / Experience Management / News and Events	798.089	301.319	219.07	30.57
+box	edge	Portal Capabilities / Identity	387.04	278.876	146.857	10.004
+box	edge	Portal Capabilities / Identity / C3 IAM / Central + Shared IdP	149.895	251.369	207.285	24.712
+box	edge	Portal Capabilities / Identity / C4 Wallet & Verifiable Credentials	341.437	198.058	25.261	65.795
+box	edge	Portal Capabilities / Identity / C5 Membership & Certificates	196.23	282.386	161.544	51.166
+box	edge	Portal Capabilities / Integration	563.181	241.549	140.68	43.884
+box	edge	Portal Capabilities / Integration / C6 Connector & Dataspace Discovery	729.903	166.41	76.809	61.314
+box	edge	Portal Capabilities / Integration / C7 User & Access Management	733.17	228.788	206.67	7.733
+box	edge	Portal Capabilities / Marketplace	548.253	163.434	0.537	111.466
+box	edge	Portal Capabilities / Marketplace / C10 Subscription & Provisioning	518.545	58.25	24.953	75.934
+box	edge	Portal Capabilities / Marketplace / C8 Apps lifecycle	371.666	103.562	161.978	41.176
+box	edge	Portal Capabilities / Marketplace / C9 Services lifecycle	562.433	101.492	128.768	42.264
+box	edge	Portal Capabilities / Onboarding	550.398	304.821	11.407	110.834
+box	edge	Portal Capabilities / Onboarding / C1 Company Registration	508.457	442.217	45.423	55.895
+box	edge	Portal Capabilities / Onboarding / C2 OSP External Registration	577.633	435.127	172.549	54.946
+box	edge	Portal Capabilities / Platform	418.736	297.723	117.328	71.722
+box	edge	Portal Capabilities / Platform / C11 Notifications & Mailing	364.543	390.241	33.864	58.338
+box	edge	Portal Capabilities / Platform / C12 Process Orchestration	234.595	380.576	156.712	35.432
+box	node	Portal Capabilities	491.044	232.081	115.637	115.637
+box	node	Portal Capabilities / Experience Management	674.288	316.962	217.891	34
+box	node	Portal Capabilities / Experience Management / C13 CMS / Back Office	537.483	366.215	204.203	34
+box	node	Portal Capabilities / Experience Management / Localized Content	961.641	357.338	168.094	34
+box	node	Portal Capabilities / Experience Management / Logos and Themes	764.197	395.933	176.688	34
+box	node	Portal Capabilities / Experience Management / News and Events	949.757	282.246	164.516	34
+box	node	Portal Capabilities / Identity	326.277	260.857	91.594	34
+box	node	Portal Capabilities / Identity / C3 IAM / Central + Shared IdP	15	220.593	240	58
+box	node	Portal Capabilities / Identity / C4 Wallet & Verifiable Credentials	216.061	155.055	240	58
+box	node	Portal Capabilities / Identity / C5 Membership & Certificates	61.93	309.081	240	58
+box	node	Portal Capabilities / Integration	660.376	220.082	115.609	34
+box	node	Portal Capabilities / Integration / C6 Connector & Dataspace Discovery	698.435	128.051	240	58
+box	node	Portal Capabilities / Integration / C7 User & Access Management	834.83	199.227	240	58
+box	node	Portal Capabilities / Marketplace	484.603	131.434	127.156	34
+box	node	Portal Capabilities / Marketplace / C10 Subscription & Provisioning	393.863	15	240	58
+box	node	Portal Capabilities / Marketplace / C8 Apps lifecycle	276.206	82.866	161.844	34
+box	node	Portal Capabilities / Marketplace / C9 Services lifecycle	611.648	79.814	187.609	34
+box	node	Portal Capabilities / Onboarding	501.528	413.576	123.625	34
+box	node	Portal Capabilities / Onboarding / C1 Company Registration	387.395	492.753	223.203	34
+box	node	Portal Capabilities / Onboarding / C2 OSP External Registration	644.474	465.624	240	58
+box	node	Portal Capabilities / Platform	356.148	360.268	99.578	34
+box	node	Portal Capabilities / Platform / C11 Notifications & Mailing	242.005	444.552	230.016	34
+box	node	Portal Capabilities / Platform / C12 Process Orchestration	103.925	402.316	232.078	34
+canvas	5	5	1134.735	531.753
+font	Liberation Sans	960

@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source be2f15c83e0398f5
+box	edge	AL --> BP	740	139	36	17.083
+box	edge	ALT --> FIFO	552	38.667	228	26.833
+box	edge	BP --> IR	932	160.25	36	0
+box	edge	BP --> PC	168	164.417	612	17.083
+box	edge	FIFO --> AL	548	71.75	36	67.25
+box	edge	FIFO --> ALT	548	30.333	228	28.917
+box	edge	IR --> ISS	1124	160.25	36	17.083
+box	edge	ISS --> PC	168	185.667	996	31
+box	edge	MEM --> FIFO	356	65.5	36	0
+box	edge	PC --> MEM	164	65.5	36	109.75
+box	edge-label	ALT --> FIFO	598.641	54.5	130.719	21
+box	edge-label	BP --> PC	423.352	170.5	97.297	21
+box	edge-label	FIFO --> ALT	612.242	19.833	103.516	21
+box	edge-label	ISS --> PC	640.656	205.667	46.687	21
+box	node	AL	588	116.5	152	45
+box	node	ALT	780	12	152	45
+box	node	BP	780	137.75	152	45
+box	node	FIFO	396	43	152	45
+box	node	IR	972	137.75	152	45
+box	node	ISS	1164	159	152	45
+box	node	MEM	204	43	152	45
+box	node	PC	12	159	152	45
+canvas	4	4	1320	230.667
+font	Liberation Sans	302

@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1b0c21546b5d37d
+box	edge	Guest --> Workload	280	416	0	36
+box	edge	Host --> Vmm	280	120	0	36
+box	edge	Vmm --> Artifacts	313	272	159	32
+box	edge	Vmm --> Backend	88	268	159	36
+box	edge	Vmm --> Guest	280	272	0	32
+box	node	Artifacts	396	308	152	108
+box	node	Backend	12	308	152	87
+box	node	Guest	204	308	152	108
+box	node	Host	204	12	152	108
+box	node	Vmm	204	160	152	108
+box	node	Workload	204	456	152	66
+canvas	4	4	552	526
+font	Liberation Sans	562

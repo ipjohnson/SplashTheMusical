@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d0a15ed4bbc0ee0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid	yes
+edge	C	E	none	arrow	solid	no / complex
+edge	D	G	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	B	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid	yes
+edge	I	K	none	arrow	solid	complex accelerator
+edge	J	L	none	arrow	solid
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid
+edge	N	O	none	arrow	solid
+node	A	agentops init	rect
+node	B	agentops eval analyze	rect
+node	C	Eval setup ready?	diam
+node	D	agentops eval run	rect
+node	E	Copilot + AgentOps skills	rect
+node	F	agentops-config / agentops-dataset / agentops-eval	rect
+node	G	results.json + report.md	rect
+node	H	agentops workflow analyze	rect
+node	I	CI/CD shape clear?	diam
+node	J	workflow generate --deploy-mode auto	rect
+node	K	Copilot + agentops-workflow	rect
+node	L	Deterministic CI/CD	rect
+node	M	agentops doctor	rect
+node	N	doctor --evidence-pack	rect
+node	O	agentops cockpit	rect
+type	flowchart-v2

@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e3abb4e61a389293
+box	edge	AC --> APIM	404	430.626	242	41.75
+box	edge	AGW --> P	596	376.876	70	41.75
+box	edge	Clients --> AS	212	270.876	228	1.667
+box	edge	Clients --> FW	212	375.209	36	1.667
+box	edge	FW --> AGW	404	376.876	36	0
+box	edge	P --> AI	822	464.483	132.328	188.814
+box	edge	P --> CA	822	332.797	156.328	76.657
+box	edge	P --> CB	822	427.797	156.328	0
+box	edge	P --> EH	822	446.14	132.328	101.157
+box	edge	P --> KV	822	179.723	132.328	211.389
+box	edge	P --> TD	822	54.574	132.328	318.194
+box	edge-label	AC --> APIM	493.156	461.376	53.688	21
+box	edge-label	Clients --> AS	308.148	259.876	39.703	21
+box	group	APIM	646	295.626	210.328	222
+box	group	Cells	958.328	262.297	200	212
+box	group	Clients	12	159.876	200	328
+box	node	AC	252	449.876	152	45
+box	node	AGW	444	343.876	152	66
+box	node	AI	958.328	620.297	152	66
+box	node	AS	444	237.876	152	66
+box	node	C1	36	323.876	152	45
+box	node	C2	36	418.876	152	45
+box	node	C3	36	207.876	152	66
+box	node	CA	982.328	310.297	152	45
+box	node	CB	982.328	405.297	152	45
+box	node	EH	958.328	514.297	152	66
+box	node	FW	252	343.876	152	66
+box	node	KV	958.328	137.149	144	85.149
+box	node	P	670	343.626	152	150
+box	node	TD	958.328	12	144	85.149
+canvas	4	4	1162.328	690.297
+font	Liberation Sans	750

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 39ae5f487045d693
+accept	yes
+actor	OS	OS	participant
+actor	User	User	participant
+actor	pybroom	pybroom	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	OS	pybroom	dashed	filled	Return file/dir info or error
+message	OS	pybroom	dashed	filled	Success or error
+message	User	pybroom	solid	filled	Run find_and_delete(root_dir, dry_run, recursive)
+message	pybroom	OS	solid	filled	_safe_rmtree/_safe_remove
+message	pybroom	OS	solid	filled	os.walk, get_dir_size, _safe_getsize
+message	pybroom	User	solid	filled	Return deleted_items, total_size, all_logs
+message	pybroom	pybroom	solid	filled	Collect targets, logs
+message	pybroom	pybroom	solid	filled	discover_targets(root_dir, recursive)
+message	pybroom	pybroom	solid	filled	execute_cleanup(targets, dry_run)
+type	sequence

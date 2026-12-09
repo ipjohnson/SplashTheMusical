@@ -1,0 +1,43 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 11915dec71253578
+layout	1
+graph	LR	50	20	75	8	8
+node	fixture	support	158.859375	234
+node	scope	support	152	150
+node	helpers	support	160.40625	276
+node	support		0	0
+size	251.40625	846
+place	fixture	125.703125	160	158.859375	234
+place	scope	125.703125	402	152	150
+place	helpers	125.703125	665	160.40625	276
+place	support	125.703125	423	235.40625	830
+layout	2
+graph	TB	50	20	50	8	8
+node	support		235.40625	830
+node	run		0	0
+node	register		0	0
+node	write		248.296875	87
+node	cls	register	152	150
+node	reg	register	158.03125	213
+node	dispatch	run	152	66
+node	runners	run	152	171
+edge	cls	reg	L_cls_reg_0	1	1	0	0	10	c
+edge	dispatch	runners	L_dispatch_runners_0	1	1	0	0	10	c
+edge	write	cls	L_write_cls_0	1	1	0	0	10	c
+edge	reg	dispatch	L_reg_dispatch_0	1	1	0	0	10	c
+edge	runners	support	L_runners_support_0	1	1	0	0	10	c
+size	264.296875	1883
+place	support	132.1484375	1460	235.40625	830
+place	run	132.1484375	826.5	222	337
+place	register	132.1484375	376.5	228.03125	463
+place	write	132.1484375	51.5	248.296875	87
+place	cls	132.1484375	245	152	150
+place	reg	132.1484375	476.5	158.03125	213
+place	dispatch	132.1484375	716	152	66
+place	runners	132.1484375	884.5	152	171
+route	cls	reg	L_cls_reg_0			132.1484375,320 132.1484375,345 132.1484375,370
+route	dispatch	runners	L_dispatch_runners_0			132.1484375,749 132.1484375,774 132.1484375,799
+route	write	cls	L_write_cls_0			132.1484375,95 132.1484375,120 132.1484375,145 132.1484375,170
+route	reg	dispatch	L_reg_dispatch_0			132.1484375,583 132.1484375,608 132.1484375,633 132.1484375,658 132.1484375,683
+route	runners	support	L_runners_support_0			132.1484375,970 132.1484375,995 132.1484375,1020 132.1484375,1045

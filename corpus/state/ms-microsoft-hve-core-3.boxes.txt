@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 61352d16fcb334a7
+box	edge	[*]start@root --> proposed	300	26	0	34.5
+box	edge	accepted --> deprecated	80	180	24.667	34.5
+box	edge	accepted --> superseded	143.333	180	24.667	111.5
+box	edge	deprecated --> superseded	80	257	24.667	34.5
+box	edge	proposed --> accepted	124	103	147	34.5
+box	edge	proposed --> rejected	300	103	0	34.5
+box	edge	proposed --> withdrawn	329	103	147	34.5
+box	node	[*]start@root	293	12	14	14
+box	node	accepted	56	143	136	37
+box	node	deprecated	12	220	136	37
+box	node	proposed	232	66	136	37
+box	node	rejected	232	143	136	37
+box	node	superseded	56	297	136	37
+box	node	withdrawn	408	143	136	37
+canvas	4	4	548	338
+font	Liberation Sans	106

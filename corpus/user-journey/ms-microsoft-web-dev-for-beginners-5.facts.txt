@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 830946ccf2a3ea86
+accept	yes
+drawn	yes
+label	Balance challenge and reward
+label	Canvas text rendering
+label	Create engaging gameplay
+label	Design reward systems
+label	Event-driven updates
+label	Game Polish
+label	Learn visual communication
+label	Player Feedback
+label	State management
+label	Student
+label	Technical Implementation
+label	Understand scoring psychology
+label	User experience design
+label	Your Game Design Journey
+section	Game Polish
+section	Player Feedback
+section	Technical Implementation
+task	Game Polish	Balance challenge and reward	5	Student
+task	Game Polish	Create engaging gameplay	5	Student
+task	Game Polish	User experience design	5	Student
+task	Player Feedback	Design reward systems	4	Student
+task	Player Feedback	Learn visual communication	4	Student
+task	Player Feedback	Understand scoring psychology	3	Student
+task	Technical Implementation	Canvas text rendering	4	Student
+task	Technical Implementation	Event-driven updates	5	Student
+task	Technical Implementation	State management	5	Student
+title	Your Game Design Journey
+type	journey

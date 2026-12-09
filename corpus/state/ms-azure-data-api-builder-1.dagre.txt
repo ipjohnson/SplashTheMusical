@@ -1,0 +1,37 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 334d8a1aaa05614b
+layout	1
+graph	TB	50	20	75	8	8
+node	Actor	Tables	136	37
+node	Character	Tables	136	37
+node	Series_Character	Tables	136	37
+node	Series	Tables	136	37
+node	Character_Species	Tables	136	37
+node	Species	Tables	136	37
+node	Tables		0	0
+edge	Actor	Character	edge0	1	1	0	0	10	c
+edge	Character	Actor	edge1	1	1	0	0	10	c
+edge	Series_Character	Series	edge2	1	1	0	0	10	c
+edge	Character_Species	Species	edge3	1	1	0	0	10	c
+edge	Series_Character	Character	edge4	1	1	0	0	10	c
+edge	Character_Species	Character	edge5	1	1	0	0	10	c
+size	614	240
+place	Actor	111	64	136	37
+place	Character	131	176	136	37
+place	Series_Character	297	64	136	37
+place	Series	317	176	136	37
+place	Character_Species	493	64	136	37
+place	Species	503	176	136	37
+place	Tables	307	120	598	224
+route	Actor	Character	edge0			114.30357142857143,82.5 121,120 127.69642857142857,157.5
+route	Character	Actor	edge1			110.68303571428572,157.5 69.5,120 97.29017857142857,82.5
+route	Series_Character	Series	edge2			303.60714285714283,82.5 317,120 317,157.5
+route	Character_Species	Species	edge3			496.30357142857144,82.5 503,120 503,157.5
+route	Series_Character	Character	edge4			269.58035714285717,82.5 214,120 158.41964285714286,157.5
+route	Character_Species	Character	edge5			465.58035714285717,82.5 410,120 199,162.35125448028674
+layout	2
+graph	LR	50	20	50	8	8
+node	Tables		598	224
+size	614	240
+place	Tables	307	120	598	224

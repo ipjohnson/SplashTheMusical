@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 043edbe90f98a2e8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	D	I	none	arrow	solid
+edge	I	R	none	arrow	solid
+edge	R	V	none	arrow	solid
+node	D	Detect	rounded
+node	I	Investigate	rounded
+node	R	Remediate Reviewing a fix	rounded
+node	V	Validate	rounded
+type	flowchart-v2

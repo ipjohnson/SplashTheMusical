@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Agent1 as डेटा संकलक
+    participant EventBus as Azure सेवा बस
+    participant Agent2 as विश्लेषक
+    participant Agent3 as सूचना कर्ता
+    participant Agent4 as संग्रहकर्ता
+
+    Agent1->>EventBus: प्रसिद्ध करा "DataReceived" घटना
+    EventBus->>Agent2: सदस्यता घ्या: डेटा विश्लेषण करा
+    EventBus->>Agent3: सदस्यता घ्या: सूचना पाठवा
+    EventBus->>Agent4: सदस्यता घ्या: डेटा संग्रहित करा
+
+    Note over Agent1,Agent4: सर्व सदस्य स्वतंत्रपणे प्रक्रिया करतात
+
+    Agent2->>EventBus: प्रसिद्ध करा "AnalysisComplete" घटना
+    EventBus->>Agent3: सदस्यता घ्या: विश्लेषण अहवाल पाठवा

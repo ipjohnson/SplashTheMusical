@@ -1,0 +1,63 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5807a68301747de7
+accept	yes
+block	analytics	AnalyticsStack — analyticsFeature	rect	1	optional
+block	api	ApiStack (REST)	rect	1	foundation
+block	audit	AuditStack	rect	1	foundation
+block	auth	AuthStack — Cognito + authorizer	rect	1	foundation
+block	cicd	CicdStack	rect	1	foundation
+block	config	ConfigServiceStack	rect	1	foundation
+block	dash	DashboardStack	rect	1	optional
+block	datamgmt	DataManagementStack	rect	1	foundation
+block	datauser	DataUserUiStack	rect	1	optional
+block	db	DatabaseStack — Aurora MySQL 8.4.8 + RDS Proxy	rect	1	foundation
+block	dicomsvc	DicomServiceStack — enableDicomService	rect	1	optional
+block	dsflow	DatastoreWorkflowStack	rect	1	optional
+block	dwebsvc	DicomWebServiceStack — dicomWebService	rect	1	optional
+block	export	ExportStack — exportFeature	rect	1	optional
+block	foundation		composite	1
+block	importc	ImportCleanupPipelineStack	rect	1	optional
+block	importp	ImportPipelineStack	rect	1	optional
+block	interop	InteroperabilityStack (HL7)	rect	1	optional
+block	main	MainStack (root)	rect	1
+block	net	NetworkStack (VPC)	rect	1	foundation
+block	ohifs	OhifViewerStack	rect	1	optional
+block	optional		composite	1
+block	procjobs	ProcessingJobsStack	rect	1	optional
+block	slims	SlimViewerStack	rect	1	optional
+block	sysmgmt	SystemManagementStack	rect	1	foundation
+block	uihost	UiHostingStack	rect	1	foundation
+block	vf	VirtualFolderStack — virtualFolderFeature	rect	1	optional
+block	volviews	VolviewViewerStack	rect	1	optional
+drawn	yes
+edge	foundation	main	none	arrow
+edge	optional	main	none	arrow
+label	AnalyticsStack — analyticsFeature
+label	ApiStack (REST)
+label	AuditStack
+label	AuthStack — Cognito + authorizer
+label	CicdStack
+label	ConfigServiceStack
+label	DashboardStack
+label	DataManagementStack
+label	DataUserUiStack
+label	DatabaseStack — Aurora MySQL 8.4.8 + RDS Proxy
+label	DatastoreWorkflowStack
+label	DicomServiceStack — enableDicomService
+label	DicomWebServiceStack — dicomWebService
+label	ExportStack — exportFeature
+label	ImportCleanupPipelineStack
+label	ImportPipelineStack
+label	InteroperabilityStack (HL7)
+label	MainStack (root)
+label	NetworkStack (VPC)
+label	OhifViewerStack
+label	ProcessingJobsStack
+label	SlimViewerStack
+label	SystemManagementStack
+label	UiHostingStack
+label	VirtualFolderStack — virtualFolderFeature
+label	VolviewViewerStack
+space	optional	1
+type	block

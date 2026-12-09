@@ -1,0 +1,45 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff56b193318fe5ac
+box	actor	ContextManager	847	0	150	73
+box	actor	Integration	1047	0	150	73
+box	actor	LLM	1247	0	150	73
+box	actor	Orchestrator	408	0	150	73
+box	actor	Presentation	200	0	150	73
+box	actor	PromptEngine	647	0	150	73
+box	actor	User	0	0	150	73
+box	actor-bottom	ContextManager	847	665	150	73
+box	actor-bottom	Integration	1047	665	150	73
+box	actor-bottom	LLM	1247	665	150	73
+box	actor-bottom	Orchestrator	408	665	150	73
+box	actor-bottom	Presentation	200	665	150	73
+box	actor-bottom	PromptEngine	647	665	150	73
+box	actor-bottom	User	0	665	150	73
+box	message	ContextManager --> Orchestrator	490	249	431	0
+box	message	Integration --> LLM	1123	425	192	0
+box	message	Integration --> Orchestrator	490	513	631	0
+box	message	LLM --> Integration	1129	469	192	0
+box	message	Orchestrator --> ContextManager	484	205	431	0
+box	message	Orchestrator --> ContextManager #2	484	557	431	0
+box	message	Orchestrator --> Integration	484	381	631	0
+box	message	Orchestrator --> Presentation	282	601	200	0
+box	message	Orchestrator --> PromptEngine	484	293	231	0
+box	message	Presentation --> Orchestrator	276	161	200	0
+box	message	Presentation --> User	82	645	192	0
+box	message	PromptEngine --> Orchestrator	490	337	231	0
+box	message	User --> Presentation	76	117	192	0
+box	message-text	ContextManager --> Orchestrator	680.222	224.961	51.556	19.095
+box	message-text	Integration --> LLM	1191.894	400.961	54.211	19.095
+box	message-text	Integration --> Orchestrator	734.037	488.961	143.926	19.095
+box	message-text	LLM --> Integration	1192.121	444.961	65.757	19.095
+box	message-text	Orchestrator --> ContextManager	662.228	180.961	75.544	19.095
+box	message-text	Orchestrator --> ContextManager #2	655.575	532.961	88.85	19.095
+box	message-text	Orchestrator --> Integration	742.268	356.961	115.463	19.095
+box	message-text	Orchestrator --> Presentation	313.14	576.961	137.721	19.095
+box	message-text	Orchestrator --> PromptEngine	515.595	268.961	168.809	19.095
+box	message-text	Presentation --> Orchestrator	325.354	136.961	101.292	19.095
+box	message-text	Presentation --> User	125.131	620.961	105.737	19.095
+box	message-text	PromptEngine --> Orchestrator	581.117	312.961	49.766	19.095
+box	message-text	User --> Presentation	110.255	92.961	123.489	19.095
+canvas	-50	-10	1497	789
+font	Liberation Sans	610

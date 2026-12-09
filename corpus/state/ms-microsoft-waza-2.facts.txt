@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fc6eecc91bd68a70
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	reserved	none	arrow	solid
+edge	cancelling	cancelled	none	arrow	solid
+edge	cancelling	orphaned	none	arrow	solid	heartbeat stale
+edge	cancelling	timed_out	none	arrow	solid
+edge	orphaned	[*]end@root	none	arrow	solid	retry with parent creates a new attempt
+edge	reserved	running	none	arrow	solid	dispatched, started
+edge	reserved	unobserved	none	arrow	solid	dispatched, no journal
+edge	running	cancelling	none	arrow	solid	cancel requested
+edge	running	evaluation_failed	none	arrow	solid
+edge	running	failed	none	arrow	solid
+edge	running	orphaned	none	arrow	solid	heartbeat stale or deadline passed
+edge	running	succeeded	none	arrow	solid
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+node	cancelled	cancelled	rounded
+node	cancelling	cancelling	rounded
+node	evaluation_failed	evaluation_failed	rounded
+node	failed	failed	rounded
+node	orphaned	orphaned	rounded
+node	reserved	reserved	rounded
+node	running	running	rounded
+node	succeeded	succeeded	rounded
+node	timed_out	timed_out	rounded
+node	unobserved	unobserved	rounded
+type	stateDiagram

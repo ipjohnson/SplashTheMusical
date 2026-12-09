@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source aa4f996c98ff452d
+box	edge	AGENT --> IQ	356	188.25	36	0
+box	edge	IQ --> DEST	548	202.05	56	139.95
+box	edge	IQ --> GLOBAL	548	45	56	129.45
+box	edge	IQ --> INTERNAL	548	140.5	56	43.15
+box	edge	IQ --> ORIGIN	548	192.85	56	43.15
+box	edge	TX --> AGENT	164	188.25	36	0
+box	node	AGENT	204	155.25	152	66
+box	node	DEST	608	309	152	66
+box	node	GLOBAL	608	12	152	66
+box	node	INTERNAL	608	118	152	45
+box	node	IQ	396	155.25	152	66
+box	node	ORIGIN	608	203	152	66
+box	node	TX	12	155.25	152	66
+canvas	4	4	764	379
+font	Liberation Sans	308

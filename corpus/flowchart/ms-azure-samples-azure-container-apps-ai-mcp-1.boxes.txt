@@ -1,0 +1,44 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e7bf057cbf563303
+box	edge	add_todo --> db	112	864.262	265.8	90
+box	edge	agent --> AzureOpenAI	697.16	360.262	9.613	94
+box	edge	agent --> GitHub	739.374	360.262	169.013	94
+box	edge	agent --> OpenAI	771.974	360.262	347.64	94
+box	edge	client --> server	304.387	360.262	30.987	233
+box	edge	clientHttp --> serverHttp	516	360.262	21.374	233
+box	edge	complete_todo --> db	427.4	864.262	88.6	90
+box	edge	delete_todo --> db	452.2	864.262	265.8	90
+box	edge	host --> agent	569.974	255.262	169.4	60
+box	edge	host --> client	335.374	255.262	169.4	60
+box	edge	host --> clientHttp	537.374	255.262	0	60
+box	edge	list_todos --> db	314	864.262	88.6	90
+box	edge	server --> tools	304.387	642.262	88.88	60
+box	edge	serverHttp --> tools	436.733	642.262	88.88	60
+box	edge	tools --> add_todo	112	747.262	263.88	72
+box	edge	tools --> complete_todo	428.04	747.262	87.96	72
+box	edge	tools --> delete_todo	454.12	747.262	263.88	72
+box	edge	tools --> list_todos	314	747.262	87.96	72
+box	edge	user --> hostGroup	445.074	80.262	0	36
+box	edge-label	client --> server	253.5	466.262	120.625	21
+box	edge-label	clientHttp --> serverHttp	459.5	466.262	112.047	21
+box	group	container	12	549.262	806	339
+box	group	hostGroup	235.374	120.262	604	264
+box	node	AzureOpenAI	611.547	454.262	171.227	45
+box	node	GitHub	822.774	454.262	171.227	45
+box	node	OpenAI	1034.001	454.262	171.227	45
+box	node	add_todo	36	819.262	152	45
+box	node	agent	663.374	315.262	152	45
+box	node	client	259.374	315.262	152	45
+box	node	clientHttp	461.374	315.262	152	45
+box	node	complete_todo	440	819.262	152	45
+box	node	db	343	958.262	144	106.149
+box	node	delete_todo	642	819.262	152	45
+box	node	host	461.374	168.262	152	87
+box	node	list_todos	238	819.262	152	45
+box	node	server	218.773	597.262	171.227	45
+box	node	serverHttp	440	597.262	171.227	45
+box	node	tools	339	702.262	152	45
+box	node	user	410.943	12	68.262	68.262
+canvas	4	4	1209.228	1068.411
+font	Liberation Sans	522

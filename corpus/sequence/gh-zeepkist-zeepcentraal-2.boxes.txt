@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ceef2dc0202d8e65
+box	actor	Connection	201	0	150	73
+box	actor	DB	1165	0	150	73
+box	actor	Game	0	0	150	73
+box	actor	Profile	855	0	150	73
+box	actor	Publisher	1365	0	150	73
+box	actor	Runtime	488	0	150	73
+box	actor-bottom	Connection	201	475	150	73
+box	actor-bottom	DB	1165	475	150	73
+box	actor-bottom	Game	0	475	150	73
+box	actor-bottom	Profile	855	475	150	73
+box	actor-bottom	Publisher	1365	475	150	73
+box	actor-bottom	Runtime	488	475	150	73
+box	message	Connection --> Runtime	277	161	279	0
+box	message	Game --> Connection	76	117	193	0
+box	message	Profile --> DB	931	367	302	0
+box	message	Profile --> Publisher	931	411	502	0
+box	message	Publisher --> Game	82	455	1357	0
+box	message	Runtime --> Profile	564	205	359	0
+box	message	Runtime --> Profile #2	564	323	359	0
+box	message	Runtime --> Runtime	564	247.381	45	23.238
+box	message-text	Connection --> Runtime	308.61	137.797	216.779	18.54
+box	message-text	Game --> Connection	107.693	93.797	130.615	18.54
+box	message-text	Profile --> DB	962.055	343.797	239.89	18.54
+box	message-text	Profile --> Publisher	1051.804	387.797	260.393	18.54
+box	message-text	Publisher --> Game	652.562	431.797	216.876	18.54
+box	message-text	Runtime --> Profile	661.36	181.797	165.28	18.54
+box	message-text	Runtime --> Profile #2	595.618	299.797	296.764	18.54
+box	message-text	Runtime --> Runtime	451.152	225.797	225.695	18.54
+canvas	-50	-10	1615	599
+font	Liberation Sans	678

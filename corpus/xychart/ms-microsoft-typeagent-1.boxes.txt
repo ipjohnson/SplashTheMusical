@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8f58fbc6d2b8683b
+box	axis	x	98.516	468	601.484	27
+box	axis	y	5	42.15	92.516	424.85
+box	axis-title	y	5	170.966	17	167.219
+box	category	#1	98.516	479	15.578	16
+box	category	#2	244.992	479	15.578	16
+box	category	#3	391.469	479	15.578	16
+box	category	#4	537.945	479	15.578	16
+box	category	#5	684.422	479	15.578	16
+box	plot	plot	106.305	89.059	585.906	345.865
+box	series	0	106.305	89.059	585.906	345.865
+box	title	Tokens between test failures (higher = more reliable)	166.641	8.356	465.234	22.15
+canvas	0	0	700	500
+font	Liberation Sans	268

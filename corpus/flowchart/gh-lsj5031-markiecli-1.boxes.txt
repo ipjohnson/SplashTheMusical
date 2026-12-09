@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 122fed7d73b8b6b7
+box	edge	A --> B	207.227	164.642	20	0
+box	edge	B --> C	377.327	168.542	514.806	34.85
+box	edge	B --> D	377.327	125.892	122.806	13.85
+box	edge	C --> F	1048.133	164.642	115.25	0
+box	edge	D --> E	668.133	125.892	20	0
+box	edge	E --> C	836.133	125.892	56	34.85
+box	edge	F --> G	1329.383	132.25	117.344	28.492
+box	edge	F --> L	1329.383	168.542	1055.961	52.067
+box	edge	G --> H	1648.117	143.817	94.11	35.183
+box	edge	G --> I	1648.117	85.5	75.36	35.183
+box	edge	H --> J	1914.227	142.841	87.5	36.159
+box	edge	I --> J	1932.977	85.5	68.75	36.159
+box	edge	J --> K	2149.727	132.25	20	0
+box	edge	L --> M	2582.734	173.108	66.61	35.933
+box	edge	L --> N	2586.734	232.175	58.61	35.933
+box	edge-label	B --> C	574.711	192.392	22.844	21
+box	edge-label	B --> D	462.227	114.892	17.906	21
+box	edge-label	F --> G	1389.383	121.25	37.344	21
+box	group	Backend	1132.133	12	1169.211	209
+box	group	Frontend	12	31.142	1060.133	243
+box	group	Monitoring	2361.344	102.608	464	212
+box	node	A	36	142.142	171.227	45
+box	node	B	231.727	79.142	171	171
+box	node	C	896.133	142.142	152	45
+box	node	D	504.133	109.392	164	33
+box	node	E	692.133	83.317	144	85.149
+box	node	F	1156.133	142.142	173.25	45
+box	node	G	1450.727	86.75	204	91
+box	node	H	1737.227	161	186	36
+box	node	I	1714.727	60	231	51
+box	node	J	2005.727	89.676	144	85.149
+box	node	K	2173.727	80.442	103.617	103.617
+box	node	L	2385.344	175.108	204	91
+box	node	M	2649.344	150.608	152	45
+box	node	N	2649.344	245.609	152	45
+canvas	4	4	2829.344	318.608
+font	Liberation Sans	340

@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0ceae9324a8a1087
+box	class	Contact	412.533	737	76.125	81
+box	class	Listing	47.119	737	325.414	345
+box	class	ListingFee	12	1236	197.133	135
+box	class	ListingFeeType	47.738	1431.5	125.656	81
+box	class	ListingImage	249.133	1236	110.359	81
+box	class	ListingReservation	130.469	343	253.953	240
+box	class	Payment	310.679	12	189.742	177
+box	relation	Listing --> ListingFee	110.566	1082	22.906	148
+box	relation	Listing --> ListingImage	209.826	1082	79.427	148
+box	relation	Listing --> ListingImage #2	286.179	1082	61.453	148
+box	relation	ListingFee --> ListingFeeType	110.566	1371	0	54.5
+box	relation	ListingReservation --> Contact	296.438	583	144.803	148
+box	relation	ListingReservation --> Listing	209.826	583	8.628	148
+box	relation	Payment --> Contact	433.84	189	41.044	542
+box	relation	Payment --> ListingReservation	257.446	189	119.814	148
+box	relation-label	Listing --> ListingFee	97.066	1142.5	26.469	21
+box	relation-label	Listing --> ListingImage	237.992	1142.5	45.141	21
+box	relation-label	Listing --> ListingImage #2	303.133	1142.5	88.703	21
+box	relation-label	ListingReservation --> Contact	340.853	643.5	57.578	21
+box	relation-label	ListingReservation --> Listing	191.826	643.5	35.797	21
+box	relation-label	Payment --> Contact	441.384	446.5	66.156	21
+box	relation-label	Payment --> ListingReservation	222.446	249.5	69.266	21
+canvas	4	4	511.541	1516.5
+font	Liberation Sans	1286

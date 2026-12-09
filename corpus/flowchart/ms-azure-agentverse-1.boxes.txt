@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e810d2f7b5e2bed
+box	edge	CLS --> HARD	670.797	182.5	48.233	68.083
+box	edge	CLS --> SOFT	670.797	272.917	48.233	68.083
+box	edge	EVT --> OUT2	1079.263	261.75	36	0
+box	edge	FLAG --> OUT	670.797	55.5	36	0
+box	edge	GR --> CLS	384.833	224.833	129.964	36.917
+box	edge	GR --> FLAG	384.833	55.5	129.964	105
+box	edge	HARD --> EVT	875.03	182.5	48.233	71.583
+box	edge	RAW --> GR	164	192.667	36	0
+box	edge	SOFT --> EVT	875.03	269.417	48.233	71.583
+box	edge-label	GR --> CLS	460.109	250.75	15.578	21
+box	edge-label	GR --> FLAG	457	44.5	21.797	21
+box	node	CLS	518.797	218.25	152	87
+box	node	EVT	927.263	228.75	152	66
+box	node	FLAG	518.797	12	152	87
+box	node	GR	204.5	86.167	213	213
+box	node	HARD	723.03	128.5	152	108
+box	node	OUT	710.797	22.5	176.466	66
+box	node	OUT2	1119.263	228.75	176.466	66
+box	node	RAW	12	159.667	152	66
+box	node	SOFT	723.03	276.5	152	129
+canvas	4	4	1299.729	409.5
+font	Liberation Sans	732

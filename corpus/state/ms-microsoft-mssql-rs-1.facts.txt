@@ -1,0 +1,38 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50ee360eeefcd7f0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AfterBrace	Emit	none	arrow	solid	next is semicolon or end
+edge	AfterBrace	StopWarn	none	arrow	solid	next is junk
+edge	AfterEquals	ReadBraced	none	arrow	solid	open brace
+edge	AfterEquals	ReadUnbraced	none	arrow	solid	other char
+edge	AfterEquals	StopWarn	none	arrow	solid	end of input
+edge	Done	[*]end@root	none	arrow	solid
+edge	Emit	Loop	none	arrow	solid	consume one separator
+edge	Loop	Done	none	arrow	solid	at end of input (clean exit, no warning)
+edge	Loop	SkipLeading	none	arrow	solid	more input
+edge	ReadBraced	AfterBrace	none	arrow	solid	single close brace
+edge	ReadBraced	ReadBraced	none	arrow	solid	doubled brace escape or normal char
+edge	ReadBraced	StopWarn	none	arrow	solid	end, unterminated
+edge	ReadKey	AfterEquals	none	arrow	solid	equals sign
+edge	ReadKey	StopWarn	none	arrow	solid	end, no equals (incl. empty key after a trailing separator run)
+edge	ReadUnbraced	Emit	none	arrow	solid	semicolon or end
+edge	SkipLeading	ReadKey	none	arrow	solid	consume run of whitespace and semicolons
+edge	StopWarn	Done	none	arrow	solid	set has_warnings
+edge	[*]start@root	Loop	none	arrow	solid
+node	AfterBrace	AfterBrace	rounded
+node	AfterEquals	AfterEquals	rounded
+node	Done	Done	rounded
+node	Emit	Emit	rounded
+node	Loop	Loop	rounded
+node	ReadBraced	ReadBraced	rounded
+node	ReadKey	ReadKey	rounded
+node	ReadUnbraced	ReadUnbraced	rounded
+node	SkipLeading	SkipLeading	rounded
+node	StopWarn	StopWarn	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

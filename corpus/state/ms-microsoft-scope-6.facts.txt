@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4048182470425892
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Acquired	Valid	none	arrow	solid	Token returned to pool
+edge	Invalid	Validating	none	arrow	solid	Manual revalidate
+edge	Invalid	[*]end@root	none	arrow	solid	DELETE
+edge	Registered	Validating	none	arrow	solid	Async validation
+edge	Valid	Acquired	none	arrow	solid	GET /tokens/acquire
+edge	Valid	Validating	none	arrow	solid	Scheduler tick (5 min)
+edge	Valid	[*]end@root	none	arrow	solid	DELETE
+edge	Validating	Invalid	none	arrow	solid	Validation failed
+edge	Validating	Valid	none	arrow	solid	Validation passed
+edge	[*]start@root	Registered	none	arrow	solid	POST /tokens
+node	Acquired	Acquired	rounded
+node	Invalid	Invalid	rounded
+node	Registered	Registered	rounded
+node	Valid	Valid	rounded
+node	Validating	Validating	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cc3d033dd319795d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	SLICE	none	arrow	solid
+edge	BUNDLE	LLM	none	arrow	solid
+edge	DOCS	PORTAL	none	arrow	solid
+edge	DOCS	WORD	none	arrow	solid
+edge	LLM	QA	none	arrow	solid
+edge	QA	DOCS	none	arrow	solid
+edge	SLICE	BUNDLE	none	arrow	solid
+edge	SRC	A	none	arrow	solid
+node	A	Chunk manifest	rect
+node	B	Facts graph	rect
+node	BUNDLE	Prepared prompt bundles	rect
+node	DOCS	Markdown and Mermaid	rect
+node	LLM	Copilot agents	rect
+node	PORTAL	Phase-N execution portal	rect
+node	QA	Deterministic QA	rect
+node	SLICE	Chunk text and fact slices	rect
+node	SRC	Mainframe or IBM i source	rect
+node	WORD	Pandoc DOCX	rect
+type	flowchart-v2

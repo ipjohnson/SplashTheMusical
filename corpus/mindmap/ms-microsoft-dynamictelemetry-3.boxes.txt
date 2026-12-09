@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dfd40ddcc01a00bf
+box	edge	DevOps / Deployment	436.736	55.21	127.195	19.734
+box	edge	DevOps / ObserverEffect	288.161	36.383	119.406	36.478
+box	edge	DevOps / ObserverEffect / Usage_Caps	96.141	33.808	162.784	19.766
+box	node	DevOps	380.622	35.953	82.582	82.582
+box	node	DevOps / Deployment	516.066	35.91	125.375	34
+box	node	DevOps / ObserverEffect	200.604	15	146.422	34
+box	node	DevOps / ObserverEffect / Usage_Caps	15	38.382	132.5	34
+canvas	5	5	646.441	123.535
+font	Liberation Sans	80

@@ -1,0 +1,26 @@
+flowchart TD
+  L([SDK Breaking Change Labels succeeds])
+
+  subgraph A["SDK Breaking Change Analysis"]
+    AG["Resolve analysis trigger<br/>1. Validate the trigger and eligibility<br/>2. Publish analysis status"]
+    AC["Analyze SDK breaking changes<br/>1. Check out specifications and analyze affected SDK projects<br/>2. Upload analysis results"]
+    AP["Publish results job<br/>1. Download this run's analysis results<br/>2. Validate result freshness and post a PR comment<br/>3. Upload PR identity artifacts"]
+    AG -->|"eligible"| AC
+    AC -->|"job succeeds or fails"| AP
+  end
+
+  L --> AG
+  AG -->|"not eligible"| AD([Analysis workflow completes])
+  AP --> AD
+
+  subgraph M["SDK Breaking Change Mitigation"]
+    MG["Resolve mitigation trigger<br/>Read analysis artifacts, validate freshness, and publish mitigation status"]
+    MC["Mitigate successful project analyses<br/>Capture diff and upload mitigation result"]
+    MP["Publish results job<br/>1. Download this run's mitigation results<br/>2. Validate result freshness and post a PR comment<br/>3. Upload PR identity artifacts"]
+    MG -->|"eligible"| MC
+    MC -->|"job succeeds"| MP
+  end
+
+  AD -->|"successful run"| MG
+  MG -->|"not eligible"| MD([Mitigation workflow completes])
+  MP --> MD

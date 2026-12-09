@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68e70770825d0a67
+box	class	ComponentSwixProject	801.438	316	181.141	81
+box	class	MsiBase	364.531	154	89.375	102
+box	class	MsiPayloadPackageProject	1190.254	154	205.313	81
+box	class	MsiSwixProject	1022.578	316	126.703	81
+box	class	PackageGroupSwixProject	1189.281	316	202.188	81
+box	class	SwixProjectBase	1013.41	154	136.844	102
+box	class	WorkloadManifestMsi	12	316	167.656	81
+box	class	WorkloadPackGroupMsi	219.656	316	185.563	81
+box	class	WorkloadPackMsi	445.219	316	143.563	81
+box	class	WorkloadSetMsi	628.781	316	132.656	81
+box	class	WorkloadTemplateBase	995.219	12	181.422	102
+box	relation	MsiBase --> WorkloadManifestMsi	95.828	273.25	292.578	42.75
+box	relation	MsiBase --> WorkloadPackGroupMsi	312.438	273.25	89.844	42.75
+box	relation	MsiBase --> WorkloadPackMsi	416.156	273.25	100.844	42.75
+box	relation	MsiBase --> WorkloadSetMsi	430.031	273.25	265.078	42.75
+box	relation	SwixProjectBase --> ComponentSwixProject	892.008	273.25	160.613	42.75
+box	relation	SwixProjectBase --> MsiSwixProject	1081.832	273.25	4.098	42.75
+box	relation	SwixProjectBase --> PackageGroupSwixProject	1111.043	273.25	179.332	42.75
+box	relation	WorkloadTemplateBase --> MsiBase	409.219	131.25	636.355	22.75
+box	relation	WorkloadTemplateBase --> MsiPayloadPackageProject	1126.285	131.25	166.625	22.75
+box	relation	WorkloadTemplateBase --> SwixProjectBase	1081.832	131.25	4.098	22.75
+canvas	4	4	1399.566	401
+font	Liberation Sans	442

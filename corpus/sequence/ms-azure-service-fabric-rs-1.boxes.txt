@@ -1,0 +1,66 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cfb4d60e01480d85
+box	actor	Agent	213	0	150	90
+box	actor	App	904	0	150	90
+box	actor	Chan	704	0	150	90
+box	actor	N1	1104	0	150	90
+box	actor	N2	1304	0	150	90
+box	actor	SF	0	0	150	90
+box	actor	Xds	504	0	150	90
+box	actor-bottom	Agent	213	1431	150	90
+box	actor-bottom	App	904	1431	150	90
+box	actor-bottom	Chan	704	1431	150	90
+box	actor-bottom	N1	1104	1431	150	90
+box	actor-bottom	N2	1304	1431	150	90
+box	actor-bottom	SF	0	1431	150	90
+box	actor-bottom	Xds	504	1431	150	90
+box	message	Agent --> Agent	289	754.381	45	23.238
+box	message	Agent --> Xds	295	830	277	0
+box	message	App --> Chan	786	181	198	0
+box	message	App --> Chan #2	786	1191	198	0
+box	message	Chan --> App	786	401	186	0
+box	message	Chan --> App #2	786	1411	186	0
+box	message	Chan --> N1	786	313	386	0
+box	message	Chan --> N2	786	1323	586	0
+box	message	Chan --> Xds	586	225	198	0
+box	message	Chan --> Xds #2	586	1235	198	0
+box	message	N1 --> Chan	786	357	398	0
+box	message	N2 --> Chan	786	1367	598	0
+box	message	N2 --> Xds	586	1100	798	0
+box	message	SF --> Agent	82	614	199	0
+box	message	SF --> N1	82	492	1090	0
+box	message	SF --> N2	82	536	1290	0
+box	message	Xds --> Agent	295	874	289	0
+box	message	Xds --> Chan	586	269	186	0
+box	message	Xds --> Chan #2	586	1279	186	0
+box	message	Xds --> N2	586	1056	786	0
+box	message	Xds --> Xds	580	980.381	45	23.238
+box	message-text	Agent --> Agent	194.29	734.337	189.419	17.839
+box	message-text	Agent --> Xds	320.542	807.337	220.917	17.839
+box	message-text	App --> Chan	818.432	158.337	127.136	17.839
+box	message-text	App --> Chan #2	818.432	1168.337	127.136	17.839
+box	message-text	Chan --> App	865.78	378.337	20.464	17.839
+box	message-text	Chan --> App #2	865.78	1388.337	20.464	17.839
+box	message-text	Chan --> N1	919.54	290.337	112.921	17.839
+box	message-text	Chan --> N2	1019.54	1300.337	112.921	17.839
+box	message-text	Chan --> Xds	634.862	202.337	94.276	17.839
+box	message-text	Chan --> Xds #2	634.862	1212.337	94.276	17.839
+box	message-text	N1 --> Chan	949.093	334.337	65.814	17.839
+box	message-text	N2 --> Chan	1049.093	1344.337	65.814	17.839
+box	message-text	N2 --> Xds	911.308	1077.337	141.383	17.839
+box	message-text	SF --> Agent	120.325	591.337	117.349	17.839
+box	message-text	SF --> N1	495.981	469.337	256.038	17.839
+box	message-text	SF --> N2	595.981	513.337	256.038	17.839
+box	message-text	Xds --> Agent	335.43	851.337	203.139	17.839
+box	message-text	Xds --> Chan	665.764	246.337	20.472	17.839
+box	message-text	Xds --> Chan #2	665.764	1256.337	20.472	17.839
+box	message-text	Xds --> N2	882.111	1033.337	187.778	17.839
+box	message-text	Xds --> Xds	465.051	959.337	229.898	17.839
+box	note	Failover begins	50	411	1354	37
+box	note	LB state update	504	884	150	37
+box	note	Next client request hits new primary	50	1110	1354	37
+box	note	Steady state: primary on N1	50	100	1354	37
+box	note	Translate to xDS	213	624	150	37
+canvas	-50	-10	1554	1572
+font	Liberation Sans	1822

@@ -1,0 +1,42 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5e7ee179e29ce118
+box	edge	AD --> AP	605.781	706	40.852	128
+box	edge	BT --> RR	302.781	1060	0	128
+box	edge	FC --> TE	392.563	706	11.219	128
+box	edge	HE --> AD	447.6	529	199.033	128
+box	edge	HE --> FC	392.563	529	22.437	128
+box	edge	HE --> SU	160.93	529	221.47	128
+box	edge	HT --> SW	504.781	1060	0	128
+box	edge	IO --> VL	415	109	0	16
+box	edge	Orchestrator --> HE	415	386	0	94
+box	edge	SU --> AS	160.93	706	40.852	128
+box	edge	TE --> BT	302.781	883	79.267	128
+box	edge	TE --> HT	425.515	883	79.267	128
+box	edge	VL --> Orchestrator	415	195	0	70
+box	group	Actions	101.781	790	604	117
+box	group	Events	315	436	200	117
+box	group	Handlers	52.984	613	724.031	117
+box	group	Orchestrator	12	269	806	117
+box	group	Results	202.781	1144	402	117
+box	group	Tools	202.781	967	402	117
+box	group	Transport	315	12	200	207
+box	node	AD	540.25	661	212.766	45
+box	node	AP	529.781	838	152	45
+box	node	AS	125.781	838	152	45
+box	node	BT	226.781	1015	152	45
+box	node	FC	294.875	661	195.375	45
+box	node	HE	339	484	152	45
+box	node	HM	36	317	152	45
+box	node	HT	428.781	1015	152	45
+box	node	IO	339	60	152	45
+box	node	MM	642	317	152	45
+box	node	RR	226.781	1192	152	45
+box	node	SU	76.984	661	167.891	45
+box	node	SW	428.781	1192	152	45
+box	node	TE	327.781	838	152	45
+box	node	TR	440	317	152	45
+box	node	VA	238	317	152	45
+box	node	VL	339	129	152	66
+canvas	4	4	822	1265
+font	Liberation Sans	666

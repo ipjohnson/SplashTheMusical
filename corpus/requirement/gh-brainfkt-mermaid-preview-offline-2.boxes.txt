@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb38263d232f2212
+box	element	acceptance_suite	72.947	12	166.031	124
+box	element	api_contract	717.656	566	156.172	124
+box	element	load_suite	916.844	12	167.844	124
+box	element	order_service	599.656	279	130.5	124
+box	relation	acceptance_suite --> accessible_checkout	180.301	136	164.059	101
+box	relation	acceptance_suite --> checkout	51	136	355.819	388
+box	relation	accessible_checkout --> checkout	344.359	403	127.669	121
+box	relation	api_contract --> checkout_api	713.828	690	81.914	101
+box	relation	checkout --> checkout_api	504.633	690	81.914	101
+box	relation	load_suite --> order_latency	1000.766	136	0	101
+box	relation	order_latency --> checkout	602.447	403	398.319	121
+box	relation	order_service --> checkout	537.237	403	127.669	121
+box	relation-label	acceptance_suite --> accessible_checkout	305.359	176	77.062	21
+box	relation-label	acceptance_suite --> checkout	12	309.5	77.062	21
+box	relation-label	accessible_checkout --> checkout	306.859	443	74.734	21
+box	relation-label	api_contract --> checkout_api	753.742	730	83.281	21
+box	relation-label	checkout --> checkout_api	462.133	730	84.859	21
+box	relation-label	load_suite --> order_latency	961.766	176	77.062	21
+box	relation-label	order_latency --> checkout	965.266	443	70.828	21
+box	relation-label	order_service --> checkout	622.906	443	83.281	21
+box	requirement	accessible_checkout	129.062	237	430.594	166
+box	requirement	checkout	331.609	524	346.047	166
+box	requirement	checkout_api	449.266	791	401.844	166
+box	requirement	order_latency	770.156	237	461.219	166
+canvas	4	-46	1235.375	1011
+font	Liberation Sans	1866

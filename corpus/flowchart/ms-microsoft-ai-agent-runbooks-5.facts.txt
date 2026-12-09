@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a0e6aa1aec08597
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AIS	BLOB	none	arrow	solid
+edge	AIS	OD	none	arrow	solid
+edge	AIS	SP	none	arrow	solid
+edge	AOAI	CS	none	arrow	solid	cited, grounded response
+edge	CS	FIQ	none	arrow	solid
+edge	CS	U	none	arrow	solid	answer + source links
+edge	FIQ	AIS	none	arrow	solid	document search
+edge	FIQ	AOAI	none	arrow	solid	grounded prompt + context
+edge	FIQ	CRM	none	arrow	solid	CRM data
+edge	FIQ	DV	none	arrow	solid	structured records
+edge	FIQ	FAB	none	arrow	solid	analytics & reports
+edge	FIQ	SQL	none	arrow	solid	relational data
+edge	U	CS	none	arrow	solid	natural language query
+node	AIS	🔍 Azure AI Search	cyl
+node	AOAI	🧠 Azure Foundry LLM	rect
+node	BLOB	🗂️ Blob Storage / ADLS	rect
+node	CRM	💼 Dynamics 365	cyl
+node	CS	🤖 Copilot Studio Agent	rect
+node	DV	📋 Dataverse	cyl
+node	FAB	📊 Microsoft Fabric	cyl
+node	FIQ	Foundry IQ Agentic Orchestrator	hex
+node	OD	☁️ OneDrive	rect
+node	SP	📁 SharePoint Online	rect
+node	SQL	🗄️ Azure SQL	cyl
+node	U	👤 User	stadium
+type	flowchart-v2

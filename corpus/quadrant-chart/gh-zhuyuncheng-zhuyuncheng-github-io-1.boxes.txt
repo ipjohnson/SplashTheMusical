@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6f2a4b611164187c
+box	axis	x-left	62.969	476.203	168.063	17.32
+box	axis	x-right	293.195	476.203	171.609	17.32
+box	axis	y-bottom	2.203	294.664	17.32	136.672
+box	axis	y-top	2.203	80.883	17.32	140.234
+box	point	Auth Service	391.377	167.2	68.047	21.797
+box	point	Log Service	92.113	294.4	63.375	21.797
+box	point	Message Queue	334.969	336.8	88.063	21.797
+box	point	Payment Service	403.248	103.6	90.703	21.797
+box	point	Recommend Service	253.712	124.8	111.375	21.797
+box	point	Search Service	315.112	188.4	81.375	21.797
+box	quadrant	1	263	45	232	212
+box	quadrant	2	31	45	232	212
+box	quadrant	3	31	257	232	212
+box	quadrant	4	263	257	232	212
+box	title	Service Resilience Coverage Matrix	91.602	6.406	316.797	22.15
+canvas	0	0	500	500
+font	Liberation Sans	498

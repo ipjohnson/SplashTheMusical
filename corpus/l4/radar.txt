@@ -8,6 +8,14 @@ radar/e2e-radar-pr-check-should-parse-radar-diagram-with-theme-override	pass
 radar/e2e-radar-pr-check-should-render-a-radar-diagram-with-multiple-curves	pass
 radar/e2e-radar-pr-check-should-render-a-simple-radar-diagram	pass
 radar/e2e-radar-pr-check-should-render-radar-diagram-with-config-override	pass
+radar/gh-aovestdipaperino-sebastian-2	pass
+radar/gh-base58ed-rusty-mermaid-2	pass
+radar/gh-emotionbug-passession-2	pass
+radar/gh-jjbaumert-ogrenotes-1	pass
+radar/gh-kilo-org-kilocode-1	pass
+radar/gh-linketh-zonks-2	pass
+radar/gh-orochi235-weasel-1	pass
+radar/gh-quangdang46-mermaid-rs-renderer-2	pass
 radar/mermaider-radar-product	pass
 radar/mermaider-radar-skills	pass
 radar/parser-langium-radar-001	pass

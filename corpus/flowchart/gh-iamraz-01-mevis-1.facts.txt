@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 275328810281a58d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ctx	stage1	none	arrow	solid
+edge	stage1	stage2	none	arrow	solid
+edge	stage2	stage3	none	arrow	solid
+edge	stage3	stage4	none	arrow	solid
+edge	stage4	stage5	none	arrow	solid
+edge	stage5	stage6	none	arrow	solid
+edge	stage6	stage7	none	arrow	solid
+edge	stage7	output	none	arrow	solid
+node	ctx	Context Payload Object	rect
+node	output	Publish validated report	rect
+node	stage1	Schema check	rect
+node	stage2	Completeness validation	rect
+node	stage3	Freshness checking	rect
+node	stage4	Consistency checks	rect
+node	stage5	Contradiction filter	rect
+node	stage6	Confidence grading	rect
+node	stage7	Quality score compiler	rect
+type	flowchart-v2

@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 17e322e67bfa9c09
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n0	n1	none	arrow	solid
+edge	n1	n2	none	arrow	solid
+edge	n2	n3	none	arrow	solid
+edge	n3	n4	none	arrow	solid
+edge	n4	output	none	arrow	solid
+edge	start	hold	none	arrow	dotted	Missing, stale or conflicting evidence
+edge	start	n0	none	arrow	solid
+node	hold	Hold affected operation; preserve evidence; reconcile before retry	rect
+node	n0	Record actual task outcome and timing	rect
+node	n1	Retain failures missing values and help	rect
+node	n2	Validate comparable baseline pairs	rect
+node	n3	Calculate supported per-task measures	rect
+node	n4	Separate fictional from operational observations	rect
+node	output	Observation report with honest denominators	rect
+node	start	Authorised operator observation	rect
+type	flowchart-v2

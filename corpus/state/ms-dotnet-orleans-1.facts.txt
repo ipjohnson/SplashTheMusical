@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f69a88aaa5ba8b60
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Activating	Valid	none	arrow	solid	OnActivateAsync completes
+edge	Creating	Activating	none	arrow	solid	instance and context created
+edge	Deactivating	Creating	none	arrow	solid	target rehydrates same grain identity
+edge	Deactivating	Invalid	none	arrow	solid	stop accepting new turns
+edge	Invalid	[*]end@root	none	arrow	solid	unregister and dispose
+edge	Migrating	Deactivating	none	arrow	solid	dehydrate state
+edge	Valid	Deactivating	none	arrow	solid	collection, failure, migration, or request
+edge	Valid	Migrating	none	arrow	solid	migration selected
+edge	[*]start@root	Creating	none	arrow	solid	message needs activation
+node	Activating	Activating	rounded
+node	Creating	Creating	rounded
+node	Deactivating	Deactivating	rounded
+node	Invalid	Invalid	rounded
+node	Migrating	Migrating	rounded
+node	Valid	Valid	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 130f4186a43f1eee
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Try it in a sandbox
+edge	B	D	none	arrow	solid	Deploy from VS Code
+edge	B	E	none	arrow	solid	Set up CI/CD pipelines
+edge	D	E	none	arrow	solid
+node	A	Git-Ape installed (VS Code or CLI)	rect
+node	B	What do you want to do?	diam
+node	C	Codespaces Zero-setup dev environment	rect
+node	D	Azure Setup Configure MCP + Azure CLI	rect
+node	E	Onboarding OIDC, RBAC, GitHub environments	rect
+type	flowchart-v2

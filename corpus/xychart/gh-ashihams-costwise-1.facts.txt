@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3088cb786c4dd0c4
+accept	yes
+drawn	yes
+label	Cost per successful task by config version
+label	USD per successful task
+label	v1 baseline
+label	v2 rolled back
+series	line	0.107,0.054
+title	Cost per successful task by config version
+type	xychart
+x-axis		v1 baseline,v2 rolled back
+y-axis	USD per successful task

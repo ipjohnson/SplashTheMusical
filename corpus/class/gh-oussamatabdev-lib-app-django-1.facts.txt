@@ -1,0 +1,85 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 571c83d5bb4acbf5
+accept	yes
+attribute	Categorie	-Date date_creation
+attribute	Categorie	-String description
+attribute	Categorie	-String nom
+attribute	Categorie	-String slug
+attribute	Emprunter	-Boolean accepter
+attribute	Emprunter	-Boolean est_retourne
+attribute	Emprunter	-Date date_emprunt
+attribute	Emprunter	-Date date_retour_prevue
+attribute	Emprunter	-Date date_retour_reel
+attribute	Emprunter	-DateTime date_demande
+attribute	Emprunter	-Integer duree_jours
+attribute	Emprunter	-Integer id
+attribute	Emprunter	-String notes_admin
+attribute	Emprunter	-String notes_utilisateur
+attribute	Emprunter	-String statut
+attribute	Exemplaire	-Boolean disponible
+attribute	Exemplaire	-Boolean perdu
+attribute	Exemplaire	-DateTime date_ajout
+attribute	Exemplaire	-Integer id
+attribute	Exemplaire	-String etat
+attribute	Exemplaire	-String notes
+attribute	Exemplaire	-String numero_exemplaire
+attribute	Livre	-Boolean actif
+attribute	Livre	-Date date_publication
+attribute	Livre	-DateTime date_ajout
+attribute	Livre	-ImageField image_couverture
+attribute	Livre	-Integer id
+attribute	Livre	-String auteur
+attribute	Livre	-String description
+attribute	Livre	-String isbn
+attribute	Livre	-String slug
+attribute	Livre	-String titre
+attribute	Reservation	-Boolean active
+attribute	Reservation	-Boolean notifie
+attribute	Reservation	-DateTime date_reservation
+attribute	Reservation	-Integer id
+attribute	Reservation	-Integer position_queue
+attribute	Utilisateur	-Boolean est_bibliothecaire
+attribute	Utilisateur	-Date date_creation
+attribute	Utilisateur	-String password
+attribute	Utilisateur	-String slug
+attribute	Utilisateur	-String username
+class	Categorie	Categorie
+class	Emprunter	Emprunter
+class	Exemplaire	Exemplaire
+class	Livre	Livre
+class	Reservation	Reservation
+class	Utilisateur	Utilisateur
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Categorie	+get_livres_count() : Integer
+method	Categorie	+save() : Boolean
+method	Emprunter	+calculate_fine() : Decimal
+method	Emprunter	+clean() : void
+method	Emprunter	+days_overdue() : Integer
+method	Emprunter	+is_overdue() : Boolean
+method	Emprunter	+save() : Boolean
+method	Exemplaire	+is_available() : Boolean
+method	Exemplaire	+mark_as_lost() : void
+method	Exemplaire	+update_condition(etat) : void
+method	Livre	+get_absolute_url() : String
+method	Livre	+get_exemplaires_disponibles() : Integer
+method	Livre	+get_max_borrow_days() : Integer
+method	Livre	+get_total_exemplaires() : Integer
+method	Livre	+is_available_for_borrow() : Boolean
+method	Livre	+save() : Boolean
+method	Reservation	+expire_reservation() : void
+method	Reservation	+notify_user() : void
+method	Utilisateur	+authenticate(password) : Boolean
+method	Utilisateur	+can_borrow_more_books() : Boolean
+method	Utilisateur	+clean_password() : void
+method	Utilisateur	+get_active_emprunts_count() : Integer
+method	Utilisateur	+save() : Boolean
+relation	Exemplaire	Emprunter	none	arrow	solid	is borrowed as	1	1
+relation	Livre	Categorie	none	arrow	solid	belongs to	*	*
+relation	Livre	Exemplaire	none	arrow	solid	has	1	*
+relation	Livre	Reservation	none	arrow	solid	has	1	*
+relation	Utilisateur	Emprunter	none	arrow	solid	makes	1	*
+relation	Utilisateur	Reservation	none	arrow	solid	makes	1	*
+type	classDiagram

@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ece160ba5d41656
+box	actor	S0	0	0	150	73
+box	actor	S1	232.5	0	150	73
+box	actor-bottom	S0	0	789	150	73
+box	actor-bottom	S1	232.5	789	150	73
+box	message	S0 --> S1	76	406	224.5	0
+box	message	S1 --> S1	308.5	162.381	45	23.238
+box	message	S1 --> S1 #2	308.5	283.381	45	23.238
+box	message	S1 --> S1 #3	308.5	495.381	45	23.238
+box	message	S1 --> S1 #4	308.5	616.381	45	23.238
+box	message	S1 --> S1 #5	308.5	737.381	45	23.238
+box	message-text	S0 --> S1	111.961	383.219	152.078	17.016
+box	message-text	S1 --> S1	178.719	141.219	260.563	17.32
+box	message-text	S1 --> S1 #2	249.703	262.219	118.594	17.016
+box	message-text	S1 --> S1 #3	160.922	474.219	296.156	17.32
+box	message-text	S1 --> S1 #4	249.703	595.219	118.594	17.016
+box	message-text	S1 --> S1 #5	187.172	716.219	243.656	17.016
+box	note	T0: shard-1 receives local CreateStream request	125	83	365	37
+box	note	T1: local handler hits .await and yields	162.5	204	290	37
+box	note	T2: shard-0 broadcasts CreatedStream event	30.477	325	321.047	37
+box	note	T3: background event task on shard-1 starts	141	416	333	37
+box	note	T4: background handler hits .await and yields	137	537	341	37
+box	note	T5: executor can resume either task first	155	658	305	37
+canvas	-50	-10	590	913
+font	Liberation Sans	890

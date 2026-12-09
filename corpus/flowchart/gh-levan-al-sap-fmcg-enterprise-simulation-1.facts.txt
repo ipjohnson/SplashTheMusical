@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b65fa4fb9d27cb2c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+node	A	Sales Order VA01	rect
+node	B	Outbound Delivery VL01N	rect
+node	C	Picking & Packing	rect
+node	D	Post Goods Issue VL02N	rect
+node	E	Billing VF01	rect
+node	F	Incoming Payment F-28	rect
+node	G	FI-AR Reconciliation z_mm_fi_sync	rect
+type	flowchart-v2

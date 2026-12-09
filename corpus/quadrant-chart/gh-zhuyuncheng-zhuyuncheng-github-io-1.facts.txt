@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6f2a4b611164187c
+accept	yes
+axis	x-left	Low Business Criticality
+axis	x-right	High Business Criticality
+axis	y-bottom	Low Test Coverage
+axis	y-top	High Test Coverage
+drawn	yes
+label	Auth Service
+label	High Business Criticality
+label	High Test Coverage
+label	Log Service
+label	Low Business Criticality
+label	Low Test Coverage
+label	Message Queue
+label	Neglected
+label	Over-invested
+label	Payment Service
+label	Protected Zone
+label	Recommend Service
+label	Risk Exposure
+label	Search Service
+label	Service Resilience Coverage Matrix
+point	Auth Service	0.85	0.7
+point	Log Service	0.2	0.4
+point	Message Queue	0.75	0.3
+point	Payment Service	0.9	0.85
+point	Recommend Service	0.6	0.8
+point	Search Service	0.7	0.65
+quadrant	1	Protected Zone
+quadrant	2	Over-invested
+quadrant	3	Neglected
+quadrant	4	Risk Exposure
+title	Service Resilience Coverage Matrix
+type	quadrantChart

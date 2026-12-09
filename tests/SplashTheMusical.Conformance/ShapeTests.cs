@@ -23,6 +23,15 @@ public class ShapeTests
 
 	private const int MinimumSample = 1000;
 
+	/// <summary>
+	/// The cases with a node STM sizes otherwise than the oracle, by the issue of each: a literal <c>\n</c> in a string
+	/// label, which mermaid.js's Neo look breaks. The test fails once a listed case sizes its nodes as the oracle did.
+	/// </summary>
+	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal)
+	{
+		["flowchart/ms-microsoft-trpl-1"] = "#644",
+	};
+
 	/// <summary>Config keys that change neither the label nor the node, so a case that sets only these is compared.</summary>
 	private static readonly string[] NeutralKeys =
 	[
@@ -70,7 +79,8 @@ public class ShapeTests
 		var compared = 0;
 		var checkedShapes = new HashSet<string>(StringComparer.Ordinal);
 		var misses = new List<string>();
-		foreach (var file in DagreRecords.Files(CorpusCheck.CorpusRoot).Where(file => file.StartsWith("flowchart/", StringComparison.Ordinal)))
+		var listed = LedgerFolder.ListedThirdParty();
+		foreach (var file in DagreRecords.Files(CorpusCheck.CorpusRoot).Where(file => file.StartsWith("flowchart/", StringComparison.Ordinal) && !listed.Lists(file[..^".dagre.txt".Length])))
 		{
 			var name = file[..^".dagre.txt".Length];
 			var facts = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
@@ -142,8 +152,13 @@ public class ShapeTests
 		}
 
 		var notCompared = ShapeLines("shape").Select(fields => fields[5]).Where(handler => !checkedShapes.Contains(handler)).ToList();
+		var missed = misses.Select(miss => miss[..miss.IndexOf(' ', StringComparison.Ordinal)].Replace('\\', '/')).ToHashSet(StringComparer.Ordinal);
+		var problems = misses
+			.Where(miss => !Known.ContainsKey(miss[..miss.IndexOf(' ', StringComparison.Ordinal)].Replace('\\', '/')))
+			.Concat(Known.Keys.Where(k => !missed.Contains(k)).Select(k => $"{k} sizes its nodes as the oracle did now, so its entry for {Known[k]} can go"))
+			.ToList();
 		compared.Should().BeGreaterThanOrEqualTo(MinimumSample);
-		misses.Should().BeEmpty($"{string.Join("\n", misses)}");
+		problems.Should().BeEmpty($"{string.Join("\n", problems)}");
 		notCompared.Should().BeEmpty($"{string.Join(", ", notCompared)}");
 	}
 

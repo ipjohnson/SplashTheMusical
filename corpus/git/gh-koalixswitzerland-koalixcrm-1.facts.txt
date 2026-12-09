@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 91653459051946b4
+accept	yes
+branch	develop
+branch	feature/QUAQ2-123
+branch	hotfix/2.10.1
+branch	main
+branch	release/2.10.0
+commit	0	main	normal	v2.9.0		v2.9.0
+commit	1	develop	normal			dev work
+commit	10	develop	merge		hotfix/2.10.1	back-merge hotfix
+commit	2	feature/QUAQ2-123	normal			feature work
+commit	3	develop	merge		feature/QUAQ2-123	squash
+commit	4	develop	normal			more dev work
+commit	5	release/2.10.0	normal			bump + stabilize
+commit	6	main	merge	v2.10.0	release/2.10.0
+commit	7	develop	merge		release/2.10.0	back-merge release
+commit	8	hotfix/2.10.1	normal			urgent fix
+commit	9	main	merge	v2.10.1	hotfix/2.10.1
+drawn	yes
+label	back-merge hotfix
+label	back-merge release
+label	bump + stabilize
+label	dev work
+label	develop
+label	feature work
+label	feature/QUAQ2-123
+label	hotfix/2.10.1
+label	main
+label	more dev work
+label	release/2.10.0
+label	squash
+label	urgent fix
+label	v2.10.0
+label	v2.10.1
+label	v2.9.0
+label	v2.9.0
+type	gitGraph

@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0c2dbef4c77aa9aa
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	A	G	none	arrow	dotted	audit log
+edge	B	C	none	arrow	solid	Yes
+edge	B	D	none	arrow	solid	No
+edge	C	E	none	arrow	solid
+edge	D	H	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	H	B	none	arrow	thick	yes
+edge	H	G	none	arrow	solid
+group	Fulfilment	Fulfilment	C,E,F
+node	A	Customer order	stadium
+node	B	In stock?	diam
+node	C	Reserve items	rect
+node	D	Notify customer	rect
+node	E	Warehouse DB	cyl
+node	F	Ship order	rect
+node	G	Done	circle
+node	H	Retry later?	hex
+preamble-title	Order flow
+type	flowchart-v2

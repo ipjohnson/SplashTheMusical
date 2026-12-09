@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ecee7e6e7afcd40
+accept	yes
+actor	A	API	participant
+actor	C	Cache	participant
+actor	U	Browser	actor
+block	alt	cache miss
+config	look	"neo"
+config	theme	"redux-color"
+divider	hit
+drawn	yes
+message	A	A	solid	filled	load from DB
+message	A	C	solid	filled	get item:42
+message	A	U	dashed	filled	200 OK
+message	A	U	dashed	filled	cached
+message	C	A	dashed	filled	miss
+message	U	A	solid	filled	GET /items/42
+note	over	A,C	TTL 60s
+type	sequence

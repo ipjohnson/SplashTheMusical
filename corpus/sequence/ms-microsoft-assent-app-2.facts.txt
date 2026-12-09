@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b1dbdd1ae5f8097a
+accept	yes
+actor	A	Auth Service	participant
+actor	B	Backend API	participant
+actor	C	Component	participant
+actor	S	Shared/Sagas	participant
+actor	U	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	S	solid	filled	Return Tokens
+message	B	S	solid	filled	Return User Data
+message	C	S	solid	filled	Dispatch Login Action
+message	C	U	solid	filled	Show Authenticated UI
+message	S	A	solid	filled	Authenticate User
+message	S	B	solid	filled	API Call with Token
+message	S	C	solid	filled	Update State
+message	U	C	solid	filled	Login Request
+type	sequence

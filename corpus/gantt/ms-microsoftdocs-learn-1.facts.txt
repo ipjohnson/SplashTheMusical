@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb312faffe2cbf7f
+accept	yes
+drawn	yes
+label	Phase 1
+label	Project Schedule
+label	Task 1
+label	Task 2
+section	Phase 1
+task	Phase 1	Task 1		2024-01-01 00:00	2024-01-31 00:00
+task	Phase 1	Task 2		2024-01-15 00:00	2024-02-04 00:00
+title	Project Schedule
+type	gantt

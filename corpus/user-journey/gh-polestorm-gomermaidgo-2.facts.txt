@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a7b019fe12059b8e
+accept	yes
+drawn	yes
+label	A complaint from the customer's side
+label	Answer follow-up questions
+label	Closure
+label	Customer
+label	Describe the problem
+label	Find the form on the website
+label	Handling
+label	Quality
+label	Receive a confirmation
+label	Replacement shipped
+label	Reporting
+label	Wait without news
+section	Closure
+section	Handling
+section	Reporting
+task	Closure	Replacement shipped	5	Customer
+task	Handling	Answer follow-up questions	3	Customer,Quality
+task	Handling	Wait without news	1	Customer
+task	Reporting	Describe the problem	4	Customer
+task	Reporting	Find the form on the website	2	Customer
+task	Reporting	Receive a confirmation	5	Customer,Quality
+title	A complaint from the customer's side
+type	journey

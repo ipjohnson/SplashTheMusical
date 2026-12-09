@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46ee24dcf1ba6bdb
+box	class	Agent	346.168	12	63.672	81
+box	class	AgentChannel	944.714	254	118.891	81
+box	class	ChatCompletionAgent	12	375	849.773	156
+box	class	ChatHistoryChannel	901.773	375	158.578	81
+box	class	ChatHistoryKernelAgent	371.355	254	186.594	81
+box	class	IChatHistoryHandler	471.621	133	159.359	81
+box	class	KernelAgent	324.387	133	107.234	81
+box	relation	Agent --> KernelAgent	378.004	110.25	0	22.75
+box	relation	AgentChannel --> ChatHistoryChannel	1004.159	352.25	0	22.75
+box	relation	ChatHistoryKernelAgent --> ChatCompletionAgent	436.887	352.25	0	22.75
+box	relation	ChatHistoryKernelAgent --> ChatHistoryChannel	492.418	335	465.548	34
+box	relation	IChatHistoryHandler --> ChatHistoryKernelAgent	492.418	231.25	58.883	22.75
+box	relation	KernelAgent --> ChatHistoryKernelAgent	378.004	231.25	58.883	22.75
+canvas	4	4	1067.604	535
+font	Liberation Sans	528

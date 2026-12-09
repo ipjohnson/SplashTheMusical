@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 506220c161062bfc
+accept	yes
+drawn	yes
+edge	gateway	R	membership	L	none	arrow
+edge	membership	R	records	L	none	arrow
+edge	staff	R	gateway	L	none	arrow
+group	cell	Pooled cell
+icon	cell	cloud
+icon	gateway	aws:api-gateway
+icon	membership	aws:fargate
+icon	records	aws:aurora
+icon	staff	lucide:users
+label	Hotel staff
+label	Membership check
+label	Pooled cell
+label	Tenant API
+label	Tenant records
+service	gateway	Tenant API	cell
+service	membership	Membership check	cell
+service	records	Tenant records	cell
+service	staff	Hotel staff
+type	architecture

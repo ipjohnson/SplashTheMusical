@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4084e41bc1b8f0e0
+accept	yes
+drawn	yes
+label	Balloon movement motion
+label	Group 1
+label	Group 2
+label	Group 3
+label	opacity, 0 => 1 (1000ms)
+label	opacity, 1 => 0 (500ms)
+label	transformX, 0 => 100px (500ms)
+label	transformX, 100px => 200px (500ms)
+label	transformY, 0 => 200px (1000ms)
+section	Group 1
+section	Group 2
+section	Group 3
+task	Group 1	opacity, 0 => 1 (1000ms)		0-01-01 00:00	1000-01-01 00:00
+task	Group 1	transformX, 0 => 100px (500ms)	:a1	0-01-01 00:00	500-01-01 00:00
+task	Group 2	transformX, 100px => 200px (500ms)	:a1	1001-01-01 00:00	1501-01-01 00:00
+task	Group 2	transformY, 0 => 200px (1000ms)	:a1	1001-01-01 00:00	2001-01-01 00:00
+task	Group 3	opacity, 1 => 0 (500ms)	:a1	2000-01-01 00:00	2500-01-01 00:00
+title	Balloon movement motion
+type	gantt

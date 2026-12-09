@@ -1,0 +1,55 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 39dff9a7cbc152cd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CLIENT	PROFILE	none	arrow	solid
+edge	CTRL	PROFILE	none	arrow	dotted	ARM desired state
+edge	DOMAIN	OG	none	arrow	solid
+edge	ENDPOINT	DOMAIN	none	arrow	solid
+edge	GC	GW	none	arrow	solid
+edge	GW	HR	none	arrow	solid
+edge	GW	MODEL	none	arrow	solid
+edge	HR	MODEL	none	arrow	solid
+edge	HR	SI	none	arrow	solid
+edge	ILB	POD	none	arrow	solid
+edge	ISE	SI	none	arrow	solid
+edge	MODEL	CTRL	none	arrow	solid
+edge	MPE	PLS	none	arrow	solid
+edge	OG	ORIGIN	none	arrow	solid
+edge	ORIGIN	MPE	none	arrow	solid
+edge	PLS	ILB	none	arrow	solid
+edge	PROFILE	ENDPOINT	none	arrow	solid
+edge	RG	HR	none	arrow	dotted	authorizes
+edge	SI	MODEL	none	arrow	solid
+edge	SVC	PLS	none	arrow	solid
+edge	SVCEXP	ISE	none	arrow	solid
+edge	SVCEXP	SVC	none	arrow	solid
+edge	WAF	DOMAIN	none	arrow	solid
+group	AzureEdge	Azure global edge	DOMAIN,ENDPOINT,MPE,OG,ORIGIN,PROFILE,WAF
+group	Hub	Fleet hub cluster - control plane	CTRL,GC,GW,HR,ISE,MODEL,RG,SI
+group	Members	Fleet member clusters	ILB,PLS,POD,SVC,SVCEXP
+node	CLIENT	Clients	rect
+node	CTRL	Gateway reconcilers registered when enabled Azure provider not yet implemented	rect
+node	DOMAIN	Domains, routes, rules and certificates	rect
+node	ENDPOINT	AFD endpoint	rect
+node	GC	GatewayClass azure-fleet-afd	rect
+node	GW	Gateway	rect
+node	HR	HTTPRoute	rect
+node	ILB	Standard internal Load Balancer frontend	rect
+node	ISE	InternalServiceExport per service and member	rect
+node	MODEL	Normalized GlobalGateway and capacity preflight	rect
+node	MPE	AFD-managed private endpoint	rect
+node	OG	Origin group one per ServiceImport port	rect
+node	ORIGIN	Origin one per member export	rect
+node	PLS	Private Link Service and NAT IPs	rect
+node	POD	Ready workload pods	rect
+node	PROFILE	AFD Premium profile one per Gateway	rect
+node	RG	ReferenceGrant	rect
+node	SI	ServiceImport	rect
+node	SVC	Internal LoadBalancer Service	rect
+node	SVCEXP	ServiceExport	rect
+node	WAF	Optional WAF security policy	rect
+type	flowchart-v2

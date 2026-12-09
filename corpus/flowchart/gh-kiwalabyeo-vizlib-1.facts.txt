@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 05ce2cb91612bbcb
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	DF	DF2	none	arrow	solid	drop_missing / fill_missing filter_numeric / to_numeric
+edge	DF2	V1	none	arrow	solid	df["size"].as<int>()
+edge	DF2	V2	none	arrow	solid	df["tip"] (implicit)
+edge	DF2	V3	none	arrow	solid	NumericColumn<float>(col)
+edge	F	S	none	arrow	solid	read_csv(path)
+edge	NC	DF	none	arrow	solid
+edge	P	NC	none	arrow	solid	yes
+edge	P	TC	none	arrow	solid	no
+edge	S	P	none	arrow	solid	parse_csv()
+edge	TC	DF	none	arrow	solid
+node	DF	DataFrame vector<Column>	rect
+node	DF2	new DataFrame (input unchanged)	rect
+node	F	CSV file tips.csv	cyl
+node	NC	numeric Column vector<double>, NaN = missing	rect
+node	P	parse_number() every cell a number?	diam
+node	S	split_records() state machine Field, Record	rect
+node	TC	text Column strings + missing flags	rect
+node	V1	vector<int>	rect
+node	V2	vector<double> to plots	rect
+node	V3	typed column	rect
+type	flowchart-v2

@@ -1,0 +1,17 @@
+erDiagram
+    [ENTITY_1] {
+        [TYPE] [FIELD_1] PK
+        [TYPE] [FIELD_2]
+        [TYPE] [FIELD_3]
+        [TYPE] [FIELD_4]
+        datetime [TIMESTAMP_FIELD]
+    }
+
+    [ENTITY_2] {
+        [TYPE] [FIELD_1] PK
+        [TYPE] [FIELD_2]
+        [TYPE] [FIELD_3]
+        datetime [TIMESTAMP_FIELD]
+    }
+
+    [ENTITY_1] ||--o{ [ENTITY_2] : has

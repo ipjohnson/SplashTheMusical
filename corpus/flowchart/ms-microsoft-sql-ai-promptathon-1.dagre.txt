@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 93821328293cd71d
+layout	1
+graph	LR	50	20	50	8	8
+node	Lead		152	45
+node	Agent		152	66
+node	Tools		152	45
+node	Sales		152	66
+node	Support		152	66
+node	Search		152	45
+node	Draft		152	45
+node	Human		152	66
+edge	Lead	Agent	L_Lead_Agent_0	1	1	0	0	10	c
+edge	Agent	Tools	L_Agent_Tools_0	1	1	0	0	10	c
+edge	Tools	Sales	L_Tools_Sales_0	1	1	0	0	10	c
+edge	Tools	Support	L_Tools_Support_0	1	1	0	0	10	c
+edge	Tools	Search	L_Tools_Search_0	1	1	0	0	10	c
+edge	Sales	Draft	L_Sales_Draft_0	1	1	0	0	10	c
+edge	Support	Draft	L_Support_Draft_0	1	1	0	0	10	c
+edge	Search	Draft	L_Search_Draft_0	1	1	0	0	10	c
+edge	Draft	Human	L_Draft_Human_0	1	1	0	0	10	c
+size	1178	293
+place	Lead	84	157	152	45
+place	Agent	286	157	152	66
+place	Tools	488	157	152	45
+place	Sales	690	41	152	66
+place	Support	690	157	152	66
+place	Search	690	262.5	152	45
+place	Draft	892	157	152	45
+place	Human	1094	157	152	66
+route	Lead	Agent	L_Lead_Agent_0			160,157 185,157 210,157
+route	Agent	Tools	L_Agent_Tools_0			362,157 387,157 412,157
+route	Tools	Sales	L_Tools_Sales_0			507.5905172413793,134.5 589,41 614,41
+route	Tools	Support	L_Tools_Support_0			564,157 589,157 614,157
+route	Tools	Search	L_Tools_Search_0			509.54028436018956,179.5 589,262.5 614,262.5
+route	Sales	Draft	L_Sales_Draft_0			766,41 791,41 872.4094827586207,134.5
+route	Support	Draft	L_Support_Draft_0			766,157 791,157 816,157
+route	Search	Draft	L_Search_Draft_0			766,262.5 791,262.5 870.4597156398104,179.5
+route	Draft	Human	L_Draft_Human_0			968,157 993,157 1018,157

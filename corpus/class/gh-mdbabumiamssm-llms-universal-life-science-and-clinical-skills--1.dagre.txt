@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46ee24dcf1ba6bdb
+layout	1
+graph	TB	50	20	50	8	8
+node	Agent		63.671875	81
+node	KernelAgent		107.234375	81
+node	ChatHistoryKernelAgent		186.59375	81
+node	IChatHistoryHandler		159.359375	81
+node	ChatHistoryChannel		158.578125	81
+node	AgentChannel		118.890625	81
+node	ChatCompletionAgent		849.7734375	156
+edge	Agent	KernelAgent	id_Agent_KernelAgent_1	1	1	0	0	10	c
+edge	KernelAgent	ChatHistoryKernelAgent	id_KernelAgent_ChatHistoryKernelAgent_2	1	1	0	0	10	c
+edge	IChatHistoryHandler	ChatHistoryKernelAgent	id_IChatHistoryHandler_ChatHistoryKernelAgent_3	1	1	0	0	10	c
+edge	ChatHistoryKernelAgent	ChatHistoryChannel	id_ChatHistoryKernelAgent_ChatHistoryChannel_4	1	1	0	0	10	c
+edge	AgentChannel	ChatHistoryChannel	id_AgentChannel_ChatHistoryChannel_5	1	1	0	0	10	c
+edge	ChatHistoryKernelAgent	ChatCompletionAgent	id_ChatHistoryKernelAgent_ChatCompletionAgent_6	1	1	0	0	10	c
+size	1074.3515625	565
+place	Agent	557.396484375	48.5	63.671875	81
+place	KernelAgent	557.396484375	179.5	107.234375	81
+place	ChatHistoryKernelAgent	465.748046875	310.5	186.59375	81
+place	IChatHistoryHandler	374.099609375	179.5	159.359375	81
+place	ChatHistoryChannel	87.2890625	479	158.578125	81
+place	AgentChannel	77.2890625	310.5	118.890625	81
+place	ChatCompletionAgent	641.46484375	479	849.7734375	156
+route	Agent	KernelAgent	id_Agent_KernelAgent_1			557.396484375,89 557.396484375,114 557.396484375,139
+route	KernelAgent	ChatHistoryKernelAgent	id_KernelAgent_ChatHistoryKernelAgent_2			557.396484375,220 557.396484375,245 522.4161647185115,270
+route	IChatHistoryHandler	ChatHistoryKernelAgent	id_IChatHistoryHandler_ChatHistoryKernelAgent_3			374.099609375,220 374.099609375,245 409.0799290314885,270
+route	ChatHistoryKernelAgent	ChatHistoryChannel	id_ChatHistoryKernelAgent_ChatHistoryChannel_4			372.451171875,332.55417674051415 188.66015625,376 127.14857023665049,438.5
+route	AgentChannel	ChatHistoryChannel	id_AgentChannel_ChatHistoryChannel_5			77.2890625,351 77.2890625,376 83.35702366504854,438.5
+route	ChatHistoryKernelAgent	ChatCompletionAgent	id_ChatHistoryKernelAgent_ChatCompletionAgent_6			559.044921875,345.27724054375494 641.46484375,376 641.46484375,401

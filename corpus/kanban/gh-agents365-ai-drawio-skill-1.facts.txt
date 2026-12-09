@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1ce85a64a3181915
+accept	yes
+card	Backlog	DAG-of-DAGs: Snakemake/Airflow/dbt lineage	DAG-of-DAGs: Snakemake/Airflow/dbt lineage
+card	Backlog	Narrated Explainer: reverse-explain + TTS + video	Narrated Explainer: reverse-explain + TTS + video
+card	Backlog	Trace2Seq: OTel/Jaeger trace to sequence diagram	Trace2Seq: OTel/Jaeger trace to sequence diagram
+card	Backlog	Tube-Map Mode: subway-style restyle of any graph	Tube-Map Mode: subway-style restyle of any graph
+card	Done	Mind-map feature map in READMEs	Mind-map feature map in READMEs
+card	Done	buildup: node-by-node build-up animation	buildup: node-by-node build-up animation
+card	Done	compress: big diagram to exec summary	compress: big diagram to exec summary
+card	Done	prdiff: PR diagram diff bot + Action	prdiff: PR diagram diff bot + Action
+card	Done	raster2drawio: image to editable .drawio	raster2drawio: image to editable .drawio
+card	Done	runbook: click-through triage runbook	runbook: click-through triage runbook
+card	In Progress	Docs: USAGE examples for the 5 new scripts	Docs: USAGE examples for the 5 new scripts
+card	Todo	Staff-Engineer review: SPOF & smell critique	Staff-Engineer review: SPOF & smell critique
+card	Todo	Threat-Model overlay: trust boundaries + STRIDE	Threat-Model overlay: trust boundaries + STRIDE
+column	Backlog	Backlog
+column	Done	Done
+column	In Progress	In Progress
+column	Todo	Todo
+drawn	yes
+label	Backlog
+label	DAG-of-DAGs: Snakemake/Airflow/dbt lineage
+label	Docs: USAGE examples for the 5 new scripts
+label	Done
+label	In Progress
+label	Mind-map feature map in READMEs
+label	Narrated Explainer: reverse-explain + TTS + video
+label	Staff-Engineer review: SPOF & smell critique
+label	Threat-Model overlay: trust boundaries + STRIDE
+label	Todo
+label	Trace2Seq: OTel/Jaeger trace to sequence diagram
+label	Tube-Map Mode: subway-style restyle of any graph
+label	buildup: node-by-node build-up animation
+label	compress: big diagram to exec summary
+label	prdiff: PR diagram diff bot + Action
+label	raster2drawio: image to editable .drawio
+label	runbook: click-through triage runbook
+type	kanban

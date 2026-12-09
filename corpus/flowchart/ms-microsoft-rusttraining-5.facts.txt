@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0ea1f853ca3d0c05
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	S1	S2	none	arrow	solid
+edge	S2	U1	none	arrow	solid
+edge	S2	U2	none	arrow	solid
+edge	U1	E1	none	arrow	solid
+edge	U2	E1	none	arrow	solid
+group	External	External (C / Python / OS)	E1
+group	Safe	Safe Rust (99% of code)	S1,S2
+group	Unsafe	unsafe block (minimal, audited)	U1,U2
+node	E1	libc / PyO3 / system calls	rect
+node	S1	Your application logic	rect
+node	S2	pub fn safe_api(&self) -> Result	rect
+node	U1	Raw pointer dereference	rect
+node	U2	FFI call to C/Python	rect
+type	flowchart-v2

@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9ce866f43e64820b
+box	edge	... --> C3	832.675	49	229.2	54.5
+box	edge	C3 --> ....	844.275	146	754.022	94.5
+box	edge	C3 --> CLI	445.875	146	328.8	94.5
+box	edge	C3 --> CWL	797.875	146	0	94.5
+box	edge	C3 --> IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	821.075	146	349.847	94.5
+box	edge	C3 --> Kubeflow&nbsp;Component	86.938	146	664.537	94.5
+box	edge	C3 --> Kubernetes&nbsp;Job	269.875	146	493.2	94.5
+box	edge	C3 --> LSF	621.875	146	164.4	94.5
+box	edge	C3 --> RedHat&nbsp;OpenShift&nbsp;Pipelines	832.675	146	562.458	94.5
+box	edge	C3 --> Slurm	809.475	146	164.4	94.5
+box	edge	Notebooks --> C3	809.475	49	76.4	54.5
+box	edge	Python --> C3	533.875	49	229.2	54.5
+box	edge	R --> C3	709.875	49	76.4	54.5
+box	node	...	993.875	12	136	37
+box	node	....	1530.297	246	136	37
+box	node	C3	729.875	109	136	37
+box	node	CLI	377.875	246	136	37
+box	node	CWL	729.875	246	136	37
+box	node	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	1081.875	246	178.094	37
+box	node	Kubeflow&nbsp;Component	12	246	149.875	37
+box	node	Kubernetes&nbsp;Job	201.875	246	136	37
+box	node	LSF	553.875	246	136	37
+box	node	Notebooks	817.875	12	136	37
+box	node	Python	465.875	12	136	37
+box	node	R	641.875	12	136	37
+box	node	RedHat&nbsp;OpenShift&nbsp;Pipelines	1299.969	246	190.328	37
+box	node	Slurm	905.875	246	136	37
+canvas	4	-49	1670.297	340
+font	Liberation Sans	282

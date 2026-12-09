@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 33fc3e8006103c12
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	LOAD_PROFILE	END	none	arrow	solid
+edge	LOGIN_ERROR	LOGIN_INPUT	none	arrow	solid
+edge	LOGIN_INPUT	LOGIN_SUBMIT	none	arrow	solid
+edge	LOGIN_PAGE	LOGIN_INPUT	none	arrow	solid
+edge	LOGIN_SUBMIT	LOGIN_VALID	none	arrow	solid
+edge	LOGIN_VALID	LOAD_PROFILE	none	arrow	solid	Yes
+edge	LOGIN_VALID	LOGIN_ERROR	none	arrow	solid	No
+edge	START	LOGIN_PAGE	none	arrow	solid
+node	END	End	stadium
+node	LOAD_PROFILE	Load User Profile	rect
+node	LOGIN_ERROR	Display Error Message	lean-r
+node	LOGIN_INPUT	Enter Email or Phone Number and Password	lean-r
+node	LOGIN_PAGE	Display Login Page	lean-r
+node	LOGIN_SUBMIT	Submit Login Form	rect
+node	LOGIN_VALID	Credentials Valid?	diam
+node	START	Start	stadium
+type	flowchart-v2

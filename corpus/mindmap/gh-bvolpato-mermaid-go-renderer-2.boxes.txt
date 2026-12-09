@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f726599e18f918ce
+box	edge	mmdg / Diagrams	438.642	121.985	75.97	67.697
+box	edge	mmdg / Diagrams / Class and ER	540.665	88.768	150.952	21.156
+box	edge	mmdg / Diagrams / Flowchart	438.815	56.156	74.373	47.746
+box	edge	mmdg / Diagrams / Gantt	539.184	118.799	87.502	44.445
+box	edge	mmdg / Diagrams / Sequence	534.285	44.377	37.834	55.252
+box	edge	mmdg / Layout	436.928	211.282	59.855	73.343
+box	edge	mmdg / Layout / ELK	516.75	306.976	51.294	52.5
+box	edge	mmdg / Layout / cose-bilkent	434.109	305.751	60.554	49.598
+box	edge	mmdg / Layout / dagre	521.165	281.687	108.907	12.808
+box	edge	mmdg / Output	330.394	207.697	84.384	53.54
+box	edge	mmdg / Output / PNG	245.02	278.765	61.094	49.932
+box	edge	mmdg / Output / SVG	199.446	239.127	103.747	26.441
+box	edge	mmdg / Proof	315.54	148.689	98.253	44.754
+box	edge	mmdg / Proof / No browser in the test	226.581	84.01	63.46	49.263
+box	edge	mmdg / Proof / SHA-256 of every file	125.593	142.647	161.298	1.893
+box	node	mmdg	392.184	164.402	70.518	70.518
+box	node	mmdg / Diagrams	471.576	95.006	108.469	34
+box	node	mmdg / Diagrams / Class and ER	637.558	69.686	137.828	34
+box	node	mmdg / Diagrams / Flowchart	371.513	31.052	109.359	34
+box	node	mmdg / Diagrams / Gantt	600.489	153.037	79.141	34
+box	node	mmdg / Diagrams / Sequence	524.562	15	112.062	34
+box	node	mmdg / Layout	462.244	279.247	88.047	34
+box	node	mmdg / Layout / ELK	543.402	353.206	70.25	34
+box	node	mmdg / Layout / cose-bilkent	359.817	347.854	125.375	34
+box	node	mmdg / Layout / dagre	604.509	262.935	80.922	34
+box	node	mmdg / Output	273.713	252.273	88.031	34
+box	node	mmdg / Output / PNG	196.069	321.189	74.672	34
+box	node	mmdg / Output / SVG	148.012	218.422	73.797	34
+box	node	mmdg / Proof	262.765	125.471	78.25	34
+box	node	mmdg / Proof / No browser in the test	116.919	57.812	195.625	34
+box	node	mmdg / Proof / SHA-256 of every file	15	127.716	191.188	34
+canvas	5	5	780.386	392.206
+font	Liberation Sans	264

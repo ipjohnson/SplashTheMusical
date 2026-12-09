@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source db4c5b940867636e
+box	class	CriteriaProvider	157.316	12	420.43	225
+box	class	FileSystemCriteriaProvider	12	277	343.406	135
+box	class	RestApiCriteriaProvider	395.406	277	311.906	240
+box	relation	CriteriaProvider --> FileSystemCriteriaProvider	183.703	254.25	117.09	22.75
+box	relation	CriteriaProvider --> RestApiCriteriaProvider	434.27	254.25	117.09	22.75
+canvas	4	4	711.313	521
+font	Liberation Sans	936

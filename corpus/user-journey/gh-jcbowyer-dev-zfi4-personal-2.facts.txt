@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4324c9e84af115a1
+accept	yes
+drawn	yes
+label	Final Adjustments and Project Wrap-up
+label	Import data dictionary to Alation
+label	Premier Respiratory Project - Tech Writer and Documentation Journey
+label	Tech Writer
+label	Update data dictionary
+section	Coding and Development
+section	Design and Visualization
+section	Final Adjustments and Project Wrap-up
+section	Iterations and Refinements
+section	Planning
+section	Requirements Gathering
+task	Final Adjustments and Project Wrap-up	Import data dictionary to Alation	1	Tech Writer
+task	Final Adjustments and Project Wrap-up	Update data dictionary	3	Tech Writer
+title	Premier Respiratory Project - Tech Writer and Documentation Journey
+type	journey

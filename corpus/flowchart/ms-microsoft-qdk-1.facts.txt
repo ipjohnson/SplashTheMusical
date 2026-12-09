@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 79b484768ed80fd7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	AR	none	arrow	solid	127.0.0.1:3128
+edge	AR	S	none	arrow	solid
+edge	PR	SQ	none	arrow	solid	127.0.0.1:3128
+edge	S	PR	none	arrow	solid
+edge	SQ	Internet	none	arrow	solid
+group	Agent	agent (no network)	A,AR
+group	Proxy	proxy (rootless egress only)	PR,SQ
+node	A	copilot / tools	rect
+node	AR	socat	rect
+node	Internet	Internet	rect
+node	PR	socat	rect
+node	S	relay volume: proxy.sock agent read-only	cyl
+node	SQ	Squid allowlist	rect
+type	flowchart-v2

@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 12a84a9a7a0ec1c6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	Approved
+edge	G	I	none	arrow	solid	Rejected
+edge	H	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	Gebruikersprompt in een MCP-client	rect
+node	B	Client voert OAuth uit met de server	rect
+node	C	lijst_verbindingen	rect
+node	D	Doelnetwerken verbonden?	diam
+node	E	Agent rapporteert welke ontbreken	rect
+node	F	maak_bericht zonder geplandeTijd -> concept	rect
+node	G	Mens beoordeelt het concept	rect
+node	H	update_post: status=gepland	rect
+node	I	verwijder_bericht	rect
+node	J	Server publiceert op de geplande tijd	rect
+node	K	linkedin_bericht_statistieken voor betrokkenheid	rect
+type	flowchart-v2

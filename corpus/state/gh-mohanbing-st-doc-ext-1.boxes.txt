@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 353f51833d81a949
+box	edge	def --> file_up	83	49	64.667	95.5
+box	edge	file_up --> schema_builder	83	187	0	95.5
+box	edge	llm_output --> def	186.333	54.5	64.667	509.5
+box	edge	schema_builder --> text_analyze	83	325	0	95.5
+box	edge	text_analyze --> llm_output	83	463	64.667	95.5
+box	edge-label	def --> file_up	14.5	89	136.188	21
+box	edge-label	file_up --> schema_builder	40.5	227	84.063	21
+box	edge-label	llm_output --> def	191	296	119.063	21
+box	edge-label	schema_builder --> text_analyze	25	365	115.953	21
+box	edge-label	text_analyze --> llm_output	12	503	141.625	21
+box	node	def	99	12	136	37
+box	node	file_up	15	150	136	37
+box	node	llm_output	99	564	136	37
+box	node	schema_builder	15	288	136	37
+box	node	text_analyze	15	426	136	37
+canvas	4	4	314.063	605
+font	Liberation Sans	280

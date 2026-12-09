@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f6f9c650583dd11
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	access	app_a	none	arrow	solid
+edge	access	app_b	none	arrow	solid
+edge	app_a	egress_a	none	arrow	solid
+edge	app_b	egress_b	none	arrow	solid
+edge	egress_a	external	none	arrow	solid
+edge	egress_b	external	none	arrow	solid
+edge	engineers	access	none	arrow	solid	Private access
+group	network	Private network	zone_a,zone_b
+group	zone_a	Zone A	app_a,egress_a
+group	zone_b	Zone B	app_b,egress_b
+node	access	Private access gateway	rect
+node	app_a	Application A	rect
+node	app_b	Application B	rect
+node	egress_a	Egress A	rect
+node	egress_b	Egress B	rect
+node	engineers	Engineers	stadium
+node	external	External services	stadium
+type	flowchart-v2

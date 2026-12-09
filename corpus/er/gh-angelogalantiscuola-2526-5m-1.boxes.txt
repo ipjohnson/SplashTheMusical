@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 906f3cb86e0c674a
+box	entity	Esami	13.953	272	212.719	198.75
+box	entity	Studenti	12	12	216.625	159
+box	relation	Studenti --> Esami	120.313	171	0	101
+box	relation-label	Studenti --> Esami	93.813	211	52.156	21
+canvas	4	4	232.625	474.75
+font	Liberation Sans	214

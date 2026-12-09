@@ -1,0 +1,56 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25354b905d268b1d
+box	edge	Typing Game Development / Event Handling	548.402	256.594	211.248	40.032
+box	edge	Typing Game Development / Event Handling / Button Clicks	788.781	303.641	141.162	41.407
+box	edge	Typing Game Development / Event Handling / Game State Changes	789.217	267.077	197.798	30.086
+box	edge	Typing Game Development / Event Handling / Keyboard Input	774.801	229.142	1.526	55.283
+box	edge	Typing Game Development / Event Handling / Real-time Updates	742.376	312.97	25.58	53.892
+box	edge	Typing Game Development / Game Logic	545.654	125.188	159.107	119.6
+box	edge	Typing Game Development / Game Logic / Accuracy Tracking	724.474	44.859	35.112	58.457
+box	edge	Typing Game Development / Game Logic / Quote Selection	588.78	68.619	113.91	42.33
+box	edge	Typing Game Development / Game Logic / Score Calculation	731.319	119.747	157.01	38.497
+box	edge	Typing Game Development / Game Logic / Timer Management	731.477	78.179	181.454	35.143
+box	edge	Typing Game Development / Performance Metrics	538.863	267.872	58.364	157.955
+box	edge	Typing Game Development / Performance Metrics / Character Accuracy	617.412	440.54	215.06	9.223
+box	edge	Typing Game Development / Performance Metrics / Error Tracking	557.572	452.575	36.836	58.252
+box	edge	Typing Game Development / Performance Metrics / Progress Display	386.083	442.784	201.623	39.529
+box	edge	Typing Game Development / Performance Metrics / Words Per Minute	616.072	446.124	100.472	45.842
+box	edge	Typing Game Development / User Experience	331.923	258.88	187.627	67.512
+box	edge	Typing Game Development / User Experience / Achievement System	249.749	274.413	56.565	47.421
+box	edge	Typing Game Development / User Experience / Clear Instructions	112.224	319.433	190.611	11.161
+box	edge	Typing Game Development / User Experience / Engaging Content	183.841	336.686	119.904	44.459
+box	edge	Typing Game Development / User Experience / Immediate Feedback	327.285	343.099	42.209	51.795
+box	edge	Typing Game Development / User Interface	361.422	127.609	160.142	117.327
+box	edge	Typing Game Development / User Interface / Accessibility	357.106	48.414	34.914	57.508
+box	edge	Typing Game Development / User Interface / Input Elements	266.749	126.909	69.989	45.41
+box	edge	Typing Game Development / User Interface / Responsive Design	230.787	66.566	104.806	46.135
+box	edge	Typing Game Development / User Interface / Visual Feedback	154.719	119.133	179.608	4.66
+box	node	Typing Game Development	425.987	146.124	215.355	215.355
+box	node	Typing Game Development / Event Handling	700.13	282.419	148.516	34
+box	node	Typing Game Development / Event Handling / Button Clicks	877.649	332.27	133.375	34
+box	node	Typing Game Development / Event Handling / Game State Changes	904.907	247.821	193.875	34
+box	node	Typing Game Development / Event Handling / Keyboard Input	702.476	197.148	148.531	34
+box	node	Typing Game Development / Event Handling / Real-time Updates	649.694	363.413	172.5	34
+box	node	Typing Game Development / Game Logic	653.618	99.174	126.266	34
+box	node	Typing Game Development / Game Logic / Accuracy Tracking	681.95	15	170.719	34
+box	node	Typing Game Development / Game Logic / Quote Selection	497.79	46.394	153.859	34
+box	node	Typing Game Development / Game Logic / Score Calculation	820.194	144.816	165.406	34
+box	node	Typing Game Development / Game Logic / Timer Management	838.595	58.327	178.125	34
+box	node	Typing Game Development / Performance Metrics	508.629	422.898	187.594	34
+box	node	Typing Game Development / Performance Metrics / Character Accuracy	757.653	433.406	179.609	34
+box	node	Typing Game Development / Performance Metrics / Error Tracking	479.32	506.505	140.469	34
+box	node	Typing Game Development / Performance Metrics / Progress Display	290.895	468.199	160.938	34
+box	node	Typing Game Development / Performance Metrics / Words Per Minute	646.315	481.192	167.75	34
+box	node	Typing Game Development / User Experience	238.668	314.471	158.281	34
+box	node	Typing Game Development / User Experience / Achievement System	143.114	247.776	190.281	34
+box	node	Typing Game Development / User Experience / Clear Instructions	15	301.556	164.5	34
+box	node	Typing Game Development / User Experience / Engaging Content	85.722	369.36	168.109	34
+box	node	Typing Game Development / User Experience / Immediate Feedback	284.267	389.522	189.406	34
+box	node	Typing Game Development / User Interface	279.079	101.744	140.484	34
+box	node	Typing Game Development / User Interface / Accessibility	336.234	18.592	127.141	34
+box	node	Typing Game Development / User Interface / Input Elements	180.798	163.484	146.734	34
+box	node	Typing Game Development / User Interface / Responsive Design	128.128	43.523	177.859	34
+box	node	Typing Game Development / User Interface / Visual Feedback	60.724	107.182	158	34
+canvas	5	5	1103.782	545.505
+font	Liberation Sans	830

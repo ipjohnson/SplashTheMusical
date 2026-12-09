@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2d51f30dd0b8acf6
+box	cause	Editor scope	-101.865	498.002	128.938	21.32
+box	cause	Editor scope / Document URI	-160.664	406.479	104.865	17.001
+box	cause	Editor scope / Language mode	-177.198	447.741	115.6	17.319
+box	cause	Raw user-configuration	-174.456	-19.132	204.531	21.32
+box	cause	Raw user-configuration / File	-145.59	153.018	25.767	17.001
+box	cause	Raw user-configuration / File / Editor	-129.851	42.699	41.784	17.001
+box	cause	Raw user-configuration / File / Workspace	-183.637	95.749	79.692	17.319
+box	cause	Raw user-configuration / Scope	-142.802	312.168	45.346	17.319
+box	cause	Raw user-configuration / Scope / Language-specific	-211.382	254.899	129.804	17.319
+box	cause	Raw user-configuration / Scope / Top-level	-129.704	201.849	64.004	17.319
+box	head	Recompile user-configuration	0	322.2	155.606	105.6
+canvas	-231.453	-39.132	407.059	578.454
+font	Liberation Sans	272

@@ -1,0 +1,57 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb38263d232f2212
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	acceptance_suite	test_suite	TESTPLAN01
+element	api_contract	contract	OPENAPI01
+element	load_suite	test_suite	PERFPLAN01
+element	order_service	service	ADR012
+label	A customer can place an order from a valid cart
+label	ADR012
+label	Ninety five percent of order requests complete within two seconds
+label	OPENAPI01
+label	PERFPLAN01
+label	REQ001
+label	REQ002
+label	REQ003
+label	REQ004
+label	TESTPLAN01
+label	The checkout flow meets WCAG AA interaction requirements
+label	The order API returns a stable order identifier and status
+label	acceptance_suite
+label	accessible_checkout
+label	api_contract
+label	checkout
+label	checkout_api
+label	contains
+label	contract
+label	load_suite
+label	order_latency
+label	order_service
+label	refines
+label	satisfies
+label	satisfies
+label	service
+label	test_suite
+label	test_suite
+label	traces
+label	verifies
+label	verifies
+label	verifies
+preamble-title	Version 1.0 requirements traceability
+relation	acceptance_suite	accessible_checkout	verifies
+relation	acceptance_suite	checkout	verifies
+relation	accessible_checkout	checkout	refines
+relation	api_contract	checkout_api	satisfies
+relation	checkout	checkout_api	contains
+relation	load_suite	order_latency	verifies
+relation	order_latency	checkout	traces
+relation	order_service	checkout	satisfies
+requirement	accessible_checkout	design-constraint	REQ004	The checkout flow meets WCAG AA interaction requirements	medium	demonstration
+requirement	checkout	functional-requirement	REQ001	A customer can place an order from a valid cart	high	test
+requirement	checkout_api	interface-requirement	REQ002	The order API returns a stable order identifier and status	medium	inspection
+requirement	order_latency	performance-requirement	REQ003	Ninety five percent of order requests complete within two seconds	high	analysis
+type	requirement

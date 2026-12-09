@@ -1,0 +1,38 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83391da75769e89b
+accept	yes
+drawn	yes
+edge	data_api	B	cosmos_db	T	none	arrow	group
+edge	data_api	R	sql_db	L	none	arrow
+group	azure	Azure Regional
+group	fabric	Fabric Regional
+group	mwc	MWC	fabric
+group	rayfin_workload	Rayfin Workload	mwc
+icon	ACS	disk
+icon	auth	server
+icon	azure	cloud
+icon	cosmos_db	database
+icon	data_api	server
+icon	fabric	cloud
+icon	key_vault	disk
+icon	mwc	cloud
+icon	rayfin_workload	cloud
+icon	sql_db	database
+label	Auth
+label	Azure Comm Service
+label	Azure Regional
+label	Cosmos DB
+label	Data API
+label	Fabric Regional
+label	Key Vault
+label	MWC
+label	Rayfin Workload
+label	SQL DB
+service	ACS	Azure Comm Service	azure
+service	auth	Auth	rayfin_workload
+service	cosmos_db	Cosmos DB	azure
+service	data_api	Data API	rayfin_workload
+service	key_vault	Key Vault	azure
+service	sql_db	SQL DB	mwc
+type	architecture

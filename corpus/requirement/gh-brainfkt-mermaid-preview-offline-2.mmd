@@ -1,0 +1,60 @@
+---
+title: Version 1.0 requirements traceability
+---
+requirementDiagram
+  functionalRequirement checkout {
+    id: REQ001
+    text: A customer can place an order from a valid cart
+    risk: high
+    verifymethod: test
+  }
+
+  interfaceRequirement checkout_api {
+    id: REQ002
+    text: The order API returns a stable order identifier and status
+    risk: medium
+    verifymethod: inspection
+  }
+
+  performanceRequirement order_latency {
+    id: REQ003
+    text: Ninety five percent of order requests complete within two seconds
+    risk: high
+    verifymethod: analysis
+  }
+
+  designConstraint accessible_checkout {
+    id: REQ004
+    text: The checkout flow meets WCAG AA interaction requirements
+    risk: medium
+    verifymethod: demonstration
+  }
+
+  element order_service {
+    type: service
+    docRef: ADR012
+  }
+
+  element api_contract {
+    type: contract
+    docRef: OPENAPI01
+  }
+
+  element acceptance_suite {
+    type: test_suite
+    docRef: TESTPLAN01
+  }
+
+  element load_suite {
+    type: test_suite
+    docRef: PERFPLAN01
+  }
+
+  checkout - contains -> checkout_api
+  accessible_checkout - refines -> checkout
+  order_service - satisfies -> checkout
+  api_contract - satisfies -> checkout_api
+  acceptance_suite - verifies -> checkout
+  acceptance_suite - verifies -> accessible_checkout
+  load_suite - verifies -> order_latency
+  order_latency - traces -> checkout

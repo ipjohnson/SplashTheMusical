@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec403a1fb244602d
+box	edge	App --> DB	548	129.5	36	0
+box	edge	Browser --> App	356	76.5	36	48.833
+box	edge	Evidence --> App	356	133.667	36	48.833
+box	edge	Users --> Browser	164	76.5	36	0
+box	node	App	396	107	152	45
+box	node	Browser	204	43.5	152	66
+box	node	DB	588	86.926	144	85.149
+box	node	Evidence	204	149.5	152	66
+box	node	Users	12	12	152	129
+canvas	4	4	736	219.5
+font	Liberation Sans	282

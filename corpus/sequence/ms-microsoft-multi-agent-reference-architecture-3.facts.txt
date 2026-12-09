@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6367bac9330da157
+accept	yes
+actor	Client	Client	participant
+actor	Orchestrator Agent	Orchestrator Agent	participant
+actor	Specialized Agent	Specialized Agent	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	Orchestrator Agent	solid	filled	Request
+message	Orchestrator Agent	Client	dashed	filled	Response
+message	Orchestrator Agent	Specialized Agent	solid	filled	Request
+message	Specialized Agent	Orchestrator Agent	dashed	filled	Response
+note	over	Orchestrator Agent	Planning
+type	sequence

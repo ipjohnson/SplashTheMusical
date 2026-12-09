@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7cb3a6564ce445b5
+accept	yes
+attribute	GameObject	+type: string
+attribute	GameObject	+x: number
+attribute	GameObject	+y: number
+attribute	TemporaryObject	+lifespan: number
+class	Bullet	Bullet
+class	Collectible	Collectible
+class	Enemy	Enemy
+class	Explosion	Explosion
+class	GameObject	GameObject
+class	Hero	Hero
+class	InteractiveObject	InteractiveObject
+class	MovableObject	MovableObject
+class	Obstacle	Obstacle
+class	PowerUp	PowerUp
+class	TemporaryObject	TemporaryObject
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	GameObject	+exists_somewhere()
+method	InteractiveObject	+onCollision()
+method	InteractiveObject	+reacts_to_stuff()
+method	MovableObject	+can_move_around()
+method	MovableObject	+moveTo(x, y)
+method	TemporaryObject	+has_lifespan()
+relation	GameObject	InteractiveObject	triangle	none	solid
+relation	GameObject	MovableObject	triangle	none	solid
+relation	GameObject	TemporaryObject	triangle	none	solid
+relation	InteractiveObject	Collectible	triangle	none	solid
+relation	InteractiveObject	Obstacle	triangle	none	solid
+relation	MovableObject	Bullet	triangle	none	solid
+relation	MovableObject	Enemy	triangle	none	solid
+relation	MovableObject	Hero	triangle	none	solid
+relation	TemporaryObject	Explosion	triangle	none	solid
+relation	TemporaryObject	PowerUp	triangle	none	solid
+type	classDiagram

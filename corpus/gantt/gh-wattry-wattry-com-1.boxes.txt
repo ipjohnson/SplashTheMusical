@@ -1,0 +1,70 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 17b89149deca57d8
+box	section	anza-app-api	10	224	64.219	12.283
+box	section	auth0-terraform	10	716	75.813	12
+box	section	gsheet-sdk	10	464	53.824	12.283
+box	section	workos-demo	9.984	596	66.047	12
+box	task	anza-app-api / Horizon UI APIs (PCS/sub-block/pricing)	434	218	39	20
+box	task	anza-app-api / ITT storage pricing + DB tooling	75	50	70	20
+box	task	anza-app-api / Ingestion cleanup + BESS removal	311	146	40	20
+box	task	anza-app-api / M2M + self-signup + legacy middleware purge	678	362	27	20
+box	task	anza-app-api / Node 24 LTS	705	386	1	20
+box	task	anza-app-api / PLAT ingestion stabilization	228	98	39	20
+box	task	anza-app-api / QA endpoints + cleanup	517	266	40	20
+box	task	anza-app-api / RBAC enforce DEV + role-purge (PLAT-528/590)	596	314	40	20
+box	task	anza-app-api / RBAC enforce stage/prod (PLAT-836)	638	338	39	20
+box	task	anza-app-api / RBAC groundwork (middleware shim)	558	290	37	20
+box	task	anza-app-api / Sentry upgrade + observability	494	242	21	20
+box	task	anza-app-api / Snapshot/diff system rebuild	393	194	101	20
+box	task	anza-app-api / Stor-755 notifications + schema 180	146	74	60	20
+box	task	anza-app-api / Storage ingestion v2 rewrite	269	122	40	20
+box	task	anza-app-api / Tooling modernization (ESM/ESLint9/Prettier10)	352	170	39	20
+box	task	auth0-terraform / Actions + tests + CI	549	698	1	20
+box	task	auth0-terraform / Bootstrap dev tenant	547	674	2	20
+box	task	auth0-terraform / DEVOPS-647 stage+prod imports	553	722	1	20
+box	task	auth0-terraform / Settings package fix + cleanup	560	746	1	20
+box	task	gsheet-sdk / Bootstrap + solar/storage SDKs	195	410	17	20
+box	task	gsheet-sdk / OpenAPI autogen + deploy-dev-watch	230	482	9	20
+box	task	gsheet-sdk / Sidebar v3 + CLI (init/clone)	214	434	6	20
+box	task	gsheet-sdk / Vitest + unit tests + husky	219	458	8	20
+box	task	gsheet-sdk / getAll + sidebar polish	239	506	24	20
+box	task	workos-demo / Auth0 example + middleware	491	530	8	20
+box	task	workos-demo / FGA + OpenAPI/zod + route analyzer	518	578	13	20
+box	task	workos-demo / OpenTofu + M2M + reusable workflows + logos	690	650	19	20
+box	task	workos-demo / Stale patch	639	626	1	20
+box	task	workos-demo / Terraform Auth0 mgmt prototype	538	602	5	20
+box	task	workos-demo / Workspaces + user assignment + roles	502	554	8	20
+box	task-text	anza-app-api / Horizon UI APIs (PCS/sub-block/pricing)	478	221.5	196.234	12.283
+box	task-text	anza-app-api / ITT storage pricing + DB tooling	150	53.5	154.797	12.283
+box	task-text	anza-app-api / Ingestion cleanup + BESS removal	356	149.5	170.297	12.283
+box	task-text	anza-app-api / M2M + self-signup + legacy middleware purge	447.984	365.5	225.016	12.283
+box	task-text	anza-app-api / Node 24 LTS	635.984	389.5	64.016	12
+box	task-text	anza-app-api / PLAT ingestion stabilization	272	101.5	134.125	12.283
+box	task-text	anza-app-api / QA endpoints + cleanup	562	269.5	117.125	12.283
+box	task-text	anza-app-api / RBAC enforce DEV + role-purge (PLAT-528/590)	352.438	317.5	238.563	12.283
+box	task-text	anza-app-api / RBAC enforce stage/prod (PLAT-836)	449.156	341.5	183.844	12.283
+box	task-text	anza-app-api / RBAC groundwork (middleware shim)	368.984	293.5	184.016	12.283
+box	task-text	anza-app-api / Sentry upgrade + observability	520	245.5	148.906	12.283
+box	task-text	anza-app-api / Snapshot/diff system rebuild	499	197.5	137.984	12.283
+box	task-text	anza-app-api / Stor-755 notifications + schema 180	211	77.5	175.797	12
+box	task-text	anza-app-api / Storage ingestion v2 rewrite	314	125.5	136.359	12.283
+box	task-text	anza-app-api / Tooling modernization (ESM/ESLint9/Prettier10)	396	173.5	233.563	12.283
+box	task-text	auth0-terraform / Actions + tests + CI	555	701.5	95.375	12
+box	task-text	auth0-terraform / Bootstrap dev tenant	554	677.5	101.516	12.283
+box	task-text	auth0-terraform / DEVOPS-647 stage+prod imports	559	725.5	165.391	12.283
+box	task-text	auth0-terraform / Settings package fix + cleanup	566	749.5	149.516	12.283
+box	task-text	gsheet-sdk / Bootstrap + solar/storage SDKs	217	413.5	154.391	12.283
+box	task-text	gsheet-sdk / OpenAPI autogen + deploy-dev-watch	244	485.5	186.219	12.283
+box	task-text	gsheet-sdk / Sidebar v3 + CLI (init/clone)	225	437.5	136.047	12.277
+box	task-text	gsheet-sdk / Vitest + unit tests + husky	232	461.5	125.156	12.283
+box	task-text	gsheet-sdk / getAll + sidebar polish	268	509.5	107.938	12.283
+box	task-text	workos-demo / Auth0 example + middleware	504	533.5	142.172	12.283
+box	task-text	workos-demo / FGA + OpenAPI/zod + route analyzer	536	581.5	182.219	12.283
+box	task-text	workos-demo / OpenTofu + M2M + reusable workflows + logos	455.406	653.5	229.594	12.283
+box	task-text	workos-demo / Stale patch	645	629.5	55.047	12.283
+box	task-text	workos-demo / Terraform Auth0 mgmt prototype	548	605.5	157.734	12.283
+box	task-text	workos-demo / Workspaces + user assignment + roles	515	557.5	189.953	12.283
+box	title	wattry — 16mo cross-repo impact (Feb 2025 → May 2026)	157.38	9	469.214	20
+canvas	0	0	784	820
+font	Liberation Sans	2256

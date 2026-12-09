@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3a816aa2ae8f78f0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	EQT	UET	none	arrow	solid
+edge	FWT	HFD	none	arrow	solid
+edge	MT	MW	none	arrow	solid
+edge	MT	SW	none	arrow	solid
+edge	MW	EQT	none	arrow	solid
+edge	MW	HFD	none	arrow	solid
+edge	MW	PQT	none	arrow	solid
+edge	PQT	UTP	none	arrow	solid
+node	EQT	elapsed_timer (QTimer)	rect
+node	FWT	FurnaceWorker (emits dataReady signal)	rect
+node	HFD	handle_furnace_data()	rect
+node	MT	Main Thread	rect
+node	MW	MainWindow	rect
+node	PQT	plot_timer (QTimer)	rect
+node	SW	StageWidget (several)	rect
+node	UET	update_elapsed_time()	rect
+node	UTP	update_temperature_plot()	rect
+type	flowchart-v2

@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 081ad130f33ed7c7
+accept	yes
+branch	feature/auth
+branch	feature/payment
+branch	main
+commit	0	main	normal			初始提交
+commit	1	main	normal			添加基础配置
+commit	10	main	normal			发布v1.0版本
+commit	2	feature/auth	normal			实现登录功能
+commit	3	feature/auth	normal			添加权限验证
+commit	4	main	normal			修复紧急bug
+commit	5	feature/auth	normal			完善登录逻辑
+commit	6	main	merge		feature/auth	合并认证功能
+commit	7	feature/payment	normal			集成支付SDK
+commit	8	feature/payment	normal			实现支付流程
+commit	9	main	merge		feature/payment	合并支付功能
+drawn	yes
+label	feature/auth
+label	feature/payment
+label	main
+label	修复紧急bug
+label	初始提交
+label	发布v1.0版本
+label	合并支付功能
+label	合并认证功能
+label	完善登录逻辑
+label	实现支付流程
+label	实现登录功能
+label	添加基础配置
+label	添加权限验证
+label	集成支付SDK
+type	gitGraph

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2a483bd356c198cc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BASE	CLI	none	arrow	solid	file read (diff)
+edge	CLI	BASE	none	arrow	solid	file write (snapshot --write only)
+edge	CLI	OUT	none	arrow	solid	text and JSON
+edge	IDX	CLI	none	arrow	solid	ESM import, runs in-process (diff)
+edge	MAN	CLI	none	arrow	solid	file read: O_NOFOLLOW, 1 MiB cap, regex-checked fields
+edge	SCH	CLI	none	arrow	solid	file read: O_NOFOLLOW, 16 MiB cap, JSON.parse
+edge	XF	CLI	none	arrow	solid	file read: O_NOFOLLOW, 16 MiB cap, JSON.parse
+edge	XI	CLI	none	arrow	solid	ESM import, runs in-process (diff --indexer)
+group	CODE	Operator-named module (code)	XI
+group	DATA	Schema inputs (untrusted data)	MAN,SCH,XF
+group	HOST	Operator process and repository checkout (trust zone)	BASE,CLI,IDX,OUT
+node	BASE	assets/event-shapes.json (baseline)	rect
+node	CLI	event-schema.mjs list / snapshot / diff	rect
+node	IDX	Canvas indexer (default module)	rect
+node	MAN	package.json manifests	rect
+node	OUT	stdout and stderr (reports, JSON, errors)	rect
+node	SCH	Installed Copilot packages session-events.schema.json	rect
+node	XF	--schema and --baseline files	rect
+node	XI	--indexer module	rect
+type	flowchart-v2

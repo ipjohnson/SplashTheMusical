@@ -1,0 +1,11 @@
+flowchart LR
+    App1[Application A]
+    App2[Application B]
+
+    Z1[Istio ztunnel]
+
+    AG[agentgateway]
+    AI[Azure Foundry]
+
+    App1 --> Z1 -->|id:a| AG --> AI
+    App2 --> Z1 -->|id:b| AG --> AI

@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f8745bef68c5e7d
+box	edge	Order platform / Backend	240.787	250.956	35.053	102.602
+box	edge	Order platform / Backend / Orders API	244.589	380.006	37.682	53.376
+box	edge	Order platform / Backend / Payments	92.15	372.146	129.446	39.656
+box	edge	Order platform / Data	214.553	123.048	58.595	100.748
+box	edge	Order platform / Data / Postgres	80.925	71.86	111.732	33.87
+box	edge	Order platform / Data / Redis	215.647	44.265	37.7	53.551
+box	edge	Order platform / Mobile	295.631	238.085	129.847	11.5
+box	edge	Order platform / Mobile / Cart	447.674	264.037	30.117	54.503
+box	edge	Order platform / Mobile / Checkout	454.348	202.633	106.827	42.707
+box	node	Order platform	217.741	173.814	125.896	125.896
+box	node	Order platform / Backend	184.805	350.752	102.266	34
+box	node	Order platform / Backend / Orders API	231.797	428.636	118.25	34
+box	node	Order platform / Backend / Payments	22.238	399.196	111.141	34
+box	node	Order platform / Data	170.114	93.082	73.797	34
+box	node	Order platform / Data / Postgres	15	50.508	103.141	34
+box	node	Order platform / Data / Redis	221.529	15	80.906	34
+box	node	Order platform / Mobile	396.85	233.908	87.141	34
+box	node	Order platform / Mobile / Cart	449.928	314.669	70.234	34
+box	node	Order platform / Mobile / Checkout	521.306	180.065	107.594	34
+canvas	5	5	633.9	467.636
+font	Liberation Sans	148

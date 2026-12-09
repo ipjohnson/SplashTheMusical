@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3190afcc2c15327b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	yes
+edge	D	F	none	arrow	solid	no
+edge	F	G	none	arrow	solid	no
+edge	F	H	none	arrow	solid	yes
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+node	A	Child finished, cancelled or rejected	rect
+node	B	Revision-bound review findings and integration evidence retained in graph	rect
+node	C	Owner requests deliberate cleanup	rect
+node	D	Workspace has transitive dependents?	diam
+node	E	Cleanup refused; workspace retained	rect
+node	F	Registered workspace identity verified?	diam
+node	G	Explicit failure; path left for reconciliation	rect
+node	H	vcp-repository cleanup.rs removes disposable workspace	rect
+node	I	Durable cleanup receipt	rect
+node	J	Terminal keeps child status, history and uncertain costs	rect
+type	flowchart-v2

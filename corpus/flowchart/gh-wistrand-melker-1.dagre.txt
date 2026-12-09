@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9ca5c6483beec612
+layout	1
+graph	LR	50	20	50	8	8
+node	Input		152	45
+node	Validate		152	45
+node	Submit		152	45
+edge	Input	Validate	L_Input_Validate_0	1	1	0	0	10	c
+edge	Validate	Submit	L_Validate_Submit_0	1	1	0	0	10	c
+size	572	61
+place	Input	84	30.5	152	45
+place	Validate	286	30.5	152	45
+place	Submit	488	30.5	152	45
+route	Input	Validate	L_Input_Validate_0			160,30.5 185,30.5 210,30.5
+route	Validate	Submit	L_Validate_Submit_0			362,30.5 387,30.5 412,30.5

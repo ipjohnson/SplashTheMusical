@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8186bfe09fc519bf
+box	actor	API	400	0	150	73
+box	actor	CLP	200	0	150	73
+box	actor	DAL	1141	0	150	73
+box	actor	DB	1525	0	150	73
+box	actor	Router	870	0	150	73
+box	actor	User	0	0	150	73
+box	actor-bottom	API	400	563	150	73
+box	actor-bottom	CLP	200	563	150	73
+box	actor-bottom	DAL	1141	563	150	73
+box	actor-bottom	DB	1525	563	150	73
+box	actor-bottom	Router	870	563	150	73
+box	actor-bottom	User	0	563	150	73
+box	message	API --> CLP	282	469	192	0
+box	message	API --> Router	476	205	462	0
+box	message	CLP --> API	276	161	192	0
+box	message	CLP --> CLP	276	511.381	45	23.238
+box	message	DAL --> DB	1217	293	376	0
+box	message	DAL --> Router	952	381	263	0
+box	message	DB --> DAL	1223	337	376	0
+box	message	Router --> API	482	425	462	0
+box	message	Router --> DAL	946	249	263	0
+box	message	User --> CLP	76	117	192	0
+box	message-text	API --> CLP	352.211	446.625	51.578	16.761
+box	message-text	API --> Router	507.002	182.625	399.995	16.901
+box	message-text	CLP --> API	307.581	138.625	128.839	16.894
+box	message-text	CLP --> CLP	182.678	490.625	186.643	16.901
+box	message-text	DAL --> DB	1248.161	270.625	313.678	16.901
+box	message-text	DAL --> Router	1058.211	358.625	51.578	16.761
+box	message-text	DB --> DAL	1371.892	314.625	78.216	16.761
+box	message-text	Router --> API	628.788	402.625	168.425	16.901
+box	message-text	Router --> DAL	977.603	226.625	200.794	16.901
+box	message-text	User --> CLP	111.684	94.625	120.632	15.848
+canvas	-50	-10	1775	687
+font	Liberation Sans	634

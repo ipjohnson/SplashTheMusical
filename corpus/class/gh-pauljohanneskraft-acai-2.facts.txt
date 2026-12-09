@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 79a74201ceafacac
+accept	yes
+attribute	root_OrderService	~gateway PaymentGateway
+attribute	root_Receipt	~total String
+attribute	root_User	~email String
+attribute	root_User	~name String
+class	root_Account	Account
+class	root_AdminUser	AdminUser
+class	root_LegacyAudit	LegacyAudit
+class	root_OrderService	OrderService
+class	root_PaymentGateway	PaymentGateway
+class	root_Receipt	Receipt
+class	root_User	User
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	root_LegacyAudit	~review()
+method	root_OrderService	~place()
+relation	root_Account	root_User	triangle	none	solid
+relation	root_OrderService	root_PaymentGateway	diamond-filled	none	solid	gateway		1
+relation	root_User	root_AdminUser	triangle	none	solid
+type	classDiagram

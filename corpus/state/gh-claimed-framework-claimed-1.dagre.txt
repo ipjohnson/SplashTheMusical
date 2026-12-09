@@ -1,0 +1,60 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9ce866f43e64820b
+layout	1
+graph	TB	50	20	50	8	8
+node	Python		136	37
+node	C3		136	37
+node	R		136	37
+node	Notebooks		136	37
+node	...		136	37
+node	Kubeflow&nbsp;Component		149.875	37
+node	Kubernetes&nbsp;Job		136	37
+node	CLI		136	37
+node	LSF		136	37
+node	CWL		136	37
+node	Slurm		136	37
+node	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)		178.09375	37
+node	RedHat&nbsp;OpenShift&nbsp;Pipelines		190.328125	37
+node	....		136	37
+edge	Python	C3	edge0	1	1	0	0	10	c
+edge	R	C3	edge1	1	1	0	0	10	c
+edge	Notebooks	C3	edge2	1	1	0	0	10	c
+edge	...	C3	edge3	1	1	0	0	10	c
+edge	C3	Kubeflow&nbsp;Component	edge4	1	1	0	0	10	c
+edge	C3	Kubernetes&nbsp;Job	edge5	1	1	0	0	10	c
+edge	C3	CLI	edge6	1	1	0	0	10	c
+edge	C3	LSF	edge7	1	1	0	0	10	c
+edge	C3	CWL	edge8	1	1	0	0	10	c
+edge	C3	Slurm	edge9	1	1	0	0	10	c
+edge	C3	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	edge10	1	1	0	0	10	c
+edge	C3	RedHat&nbsp;OpenShift&nbsp;Pipelines	edge11	1	1	0	0	10	c
+edge	C3	....	edge12	1	1	0	0	10	c
+size	1750.296875	227
+place	Python	554.875	26.5	136	37
+place	C3	833.875	113.5	136	37
+place	R	740.875	26.5	136	37
+place	Notebooks	926.875	26.5	136	37
+place	...	1112.875	26.5	136	37
+place	Kubeflow&nbsp;Component	82.9375	200.5	149.875	37
+place	Kubernetes&nbsp;Job	275.875	200.5	136	37
+place	CLI	461.875	200.5	136	37
+place	LSF	647.875	200.5	136	37
+place	CWL	833.875	200.5	136	37
+place	Slurm	1019.875	200.5	136	37
+place	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	1226.921875	200.5	178.09375	37
+place	RedHat&nbsp;OpenShift&nbsp;Pipelines	1461.1328125	200.5	190.328125	37
+place	....	1674.296875	200.5	136	37
+route	Python	C3	edge0			554.875,45 554.875,70 765.875,102.8978494623656
+route	R	C3	edge1			740.875,45 740.875,70 794.323275862069,95
+route	Notebooks	C3	edge2			926.875,45 926.875,70 873.426724137931,95
+route	...	C3	edge3			1112.875,45 1112.875,70 901.875,102.8978494623656
+route	C3	Kubeflow&nbsp;Component	edge4			765.875,117.43907615480649 82.9375,157 82.9375,182
+route	C3	Kubernetes&nbsp;Job	edge5			765.875,118.8010752688172 275.875,157 275.875,182
+route	C3	CLI	edge6			765.875,121.45161290322581 461.875,157 461.875,182
+route	C3	LSF	edge7			765.875,129.40322580645162 647.875,157 647.875,182
+route	C3	CWL	edge8			833.875,132 833.875,157 833.875,182
+route	C3	Slurm	edge9			901.875,129.40322580645162 1019.875,157 1019.875,182
+route	C3	IBM&nbsp;CPD&nbsp;(Watson&nbsp;Studio)	edge10			901.875,121.02581991651759 1226.921875,157 1226.921875,182
+route	C3	RedHat&nbsp;OpenShift&nbsp;Pipelines	edge11			901.875,118.21576430146098 1461.1328125,157 1461.1328125,182
+route	C3	....	edge12			901.875,117.01966088460037 1674.296875,157 1674.296875,182

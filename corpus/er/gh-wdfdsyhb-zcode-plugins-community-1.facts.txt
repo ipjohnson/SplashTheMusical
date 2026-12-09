@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22b3a6111865328a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	书签	书签
+entity	同步记录	同步记录
+entity	抓取快照	抓取快照
+entity	标签	标签
+entity	用户	用户
+label	书签
+label	产生
+label	保存
+label	同步记录
+label	抓取快照
+label	拥有
+label	标注
+label	标签
+label	用户
+relation	书签	同步记录	one	zero-or-more	identifying	产生
+relation	书签	抓取快照	one	zero-or-one	identifying	拥有
+relation	书签	标签	one	zero-or-more	identifying	标注
+relation	用户	书签	one	zero-or-more	identifying	保存
+type	er

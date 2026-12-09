@@ -1,0 +1,7 @@
+flowchart LR
+  A[Requestor submits] -->|Human-led| B(Intake agent extract+validate)
+  B -->|AI-owned| C{Fields valid?}
+  C -->|Yes| D[Triage agent routes]
+  C -->|No| E[Validator reviews]:::gov
+  D -->|Hybrid| F[Operator confirms edge cases]
+  classDef gov fill:#eee,stroke:#888;

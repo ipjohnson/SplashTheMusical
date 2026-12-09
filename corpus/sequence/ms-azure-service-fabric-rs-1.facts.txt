@@ -1,0 +1,41 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cfb4d60e01480d85
+accept	yes
+actor	Agent	mssf-xds-agent (client's node)	participant
+actor	App	gRPC client app	participant
+actor	Chan	XdsChannelGrpc	participant
+actor	N1	Replica on N1 (old primary)	participant
+actor	N2	Replica on N2 (new primary)	participant
+actor	SF	SF Naming	participant
+actor	Xds	tonic-xds (in client process)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent	Agent	solid	filled	build new EDS resource: endpoints = [N2], version v+1 (optionally reflect N1 DRAINING if SF gave advance notice)
+message	Agent	Xds	dashed	filled	DiscoveryResponse(EDS, v+1)
+message	App	Chan	solid	filled	rpc Greeter.SayHi
+message	App	Chan	solid	filled	rpc Greeter.SayHi
+message	Chan	App	dashed	filled	Ok
+message	Chan	App	dashed	filled	Ok
+message	Chan	N1	solid	filled	HTTP/2 request
+message	Chan	N2	solid	filled	HTTP/2 request
+message	Chan	Xds	solid	filled	pick endpoint
+message	Chan	Xds	solid	filled	pick endpoint
+message	N1	Chan	dashed	filled	response
+message	N2	Chan	dashed	filled	response
+message	N2	Xds	dashed	filled	subchannel READY
+message	SF	Agent	dashed	filled	ServiceNotification (RSP version bump, primary now N2)
+message	SF	N1	solid	filled	ChangeRole(Primary → Secondary)
+message	SF	N2	solid	filled	ChangeRole(Secondary → Primary)
+message	Xds	Agent	dashed	filled	DiscoveryRequest ACK(v+1)
+message	Xds	Chan	dashed	filled	N1
+message	Xds	Chan	dashed	filled	N2
+message	Xds	N2	solid	filled	TCP + HTTP/2 handshake
+message	Xds	Xds	solid	filled	remove subchannel N1 create + connect subchannel N2
+note	over	Agent	Translate to xDS
+note	over	SF,N2	Failover begins
+note	over	SF,N2	Next client request hits new primary
+note	over	SF,N2	Steady state: primary on N1
+note	over	Xds	LB state update
+type	sequence

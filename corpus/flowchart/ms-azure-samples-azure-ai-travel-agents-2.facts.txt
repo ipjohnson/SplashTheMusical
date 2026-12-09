@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0052a78e8f8bb03e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	LLAMA	TOOLS	none	arrow	solid	MCP Protocol
+edge	UI	API	none	arrow	solid	HTTP/SSE
+group	AGENTS	Multi-Agent Workflow	CQA,DRA,EA,IPA,TA
+group	API	TypeScript API - Express.js - Port 4000	LLAMA
+group	Frontend	Frontend - Angular - Port 4200	UI
+group	LLAMA	LlamaIndex.TS Orchestration Layer	AGENTS,MCP_CLIENT
+group	MCP_CLIENT	MCP Client Integration	HTTP,SSE
+group	TOOLS	MCP Tool Servers	CQ,DR,IP
+node	CQ	Customer Query C#/.NET Port 5001	rect
+node	CQA	CustomerQueryAgent	rect
+node	DR	Destination Recommend Java Port 5002	rect
+node	DRA	DestinationRecommendationAgent	rect
+node	EA	EchoAgent	rect
+node	HTTP	HTTP MCP Client TypeScript	rect
+node	IP	Itinerary Planning Python Port 5003	rect
+node	IPA	ItineraryPlanningAgent	rect
+node	SSE	SSE MCP Client TypeScript	rect
+node	TA	TravelAgent Triage/Root	rect
+node	UI	Angular UI	rect
+type	flowchart-v2

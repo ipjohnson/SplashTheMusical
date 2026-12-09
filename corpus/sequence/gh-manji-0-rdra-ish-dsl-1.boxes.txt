@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46d80e01ccf04bb8
+box	actor	actor__FoodSanitationInspector	17.912	0	114.177	67.898
+box	actor	entity__Consultation	802.5	0	150	73
+box	actor	screen__ConsultationScreen	280.5	0	151	73
+box	actor	usecase__ReviewFloorPlan	521.5	0	231	73
+box	actor-bottom	actor__FoodSanitationInspector	17.912	275	114.177	67.898
+box	actor-bottom	entity__Consultation	802.5	269	150	73
+box	actor-bottom	screen__ConsultationScreen	280.5	269	151	73
+box	actor-bottom	usecase__ReviewFloorPlan	521.5	269	231	73
+box	message	actor__FoodSanitationInspector --> screen__ConsultationScreen	76	117	273	0
+box	message	screen__ConsultationScreen --> usecase__ReviewFloorPlan	357	161	273	0
+box	message	usecase__ReviewFloorPlan --> entity__Consultation	638	205	232.5	0
+box	message	usecase__ReviewFloorPlan --> screen__ConsultationScreen	363	249	273	0
+box	message-text	actor__FoodSanitationInspector --> screen__ConsultationScreen	107.466	93.449	211.068	18.795
+box	message-text	screen__ConsultationScreen --> usecase__ReviewFloorPlan	388.466	137.449	211.068	18.795
+box	message-text	usecase__ReviewFloorPlan --> entity__Consultation	737.995	181.449	32.011	18.795
+box	message-text	usecase__ReviewFloorPlan --> screen__ConsultationScreen	482.212	225.449	35.577	18.795
+canvas	-50	-10	1052.5	393
+font	Hiragino Sans	24
+font	Liberation Sans	16
+font	蘋方-簡	156

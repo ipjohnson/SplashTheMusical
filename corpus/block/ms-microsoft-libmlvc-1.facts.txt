@@ -1,0 +1,396 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 80f9f485e6555ba7
+accept	yes
+block	F0	I0	rect	1
+block	F1	P1	rect	1
+block	F10	P10	rect	1
+block	F11	P11	rect	1
+block	F12	P12	rect	1
+block	F13	P13	rect	1
+block	F14	P14	rect	1
+block	F15	P15	rect	1
+block	F16	P16	rect	1
+block	F17	P17	rect	1
+block	F18	P18	rect	1
+block	F19	P19	rect	1
+block	F2	P2	rect	1
+block	F20	P20	rect	1
+block	F21	P21	rect	1
+block	F22	P22	rect	1
+block	F23	P23	rect	1
+block	F24	P24	rect	1
+block	F25	P25	rect	1
+block	F26	P26	rect	1
+block	F27	P27	rect	1
+block	F28	P28	rect	1
+block	F29	P29	rect	1
+block	F3	P3	rect	1
+block	F30	P30	rect	1
+block	F31	P31	rect	1
+block	F32	P32	rect	1
+block	F33	P33	rect	1
+block	F34	P34	rect	1
+block	F35	P35	rect	1
+block	F36	P36	rect	1
+block	F37	P37	rect	1
+block	F38	P38	rect	1
+block	F39	P39	rect	1
+block	F4	P4	rect	1
+block	F40	P40	rect	1
+block	F41	P41	rect	1
+block	F42	P42	rect	1
+block	F43	P43	rect	1
+block	F44	P44	rect	1
+block	F45	P45	rect	1
+block	F46	P46	rect	1
+block	F47	P47	rect	1
+block	F48	P48	rect	1
+block	F49	P49	rect	1
+block	F5	P5	rect	1
+block	F50	P50	rect	1
+block	F51	P51	rect	1
+block	F52	P52	rect	1
+block	F53	P53	rect	1
+block	F54	P54	rect	1
+block	F55	P55	rect	1
+block	F56	P56	rect	1
+block	F57	P57	rect	1
+block	F58	P58	rect	1
+block	F59	P59	rect	1
+block	F6	P6	rect	1
+block	F60	P60	rect	1
+block	F61	P61	rect	1
+block	F62	P62	rect	1
+block	F63	P63	rect	1
+block	F7	P7	rect	1
+block	F8	P8	rect	1
+block	F9	P9	rect	1
+block	H0	0	rect	1
+block	H1	1	rect	1
+block	H2	2	rect	1
+block	H3	3	rect	1
+block	H4	4	rect	1
+block	H5	5	rect	1
+block	H6	6	rect	1
+block	H7	7	rect	1
+block	HS0		rect	1
+block	HS1		rect	1
+block	HS2		rect	1
+block	HS3		rect	1
+block	HS4		rect	1
+block	HS5		rect	1
+block	HS6		rect	1
+drawn	yes
+edge	F0	F1	none	arrow
+edge	F1	F2	none	arrow
+edge	F10	F11	none	arrow
+edge	F11	F12	none	arrow
+edge	F12	F13	none	arrow
+edge	F13	F14	none	arrow
+edge	F14	F15	none	arrow
+edge	F17	F18	none	arrow
+edge	F17	F24	none	arrow
+edge	F18	F19	none	arrow
+edge	F19	F20	none	arrow
+edge	F2	F3	none	arrow
+edge	F2	F8	none	arrow
+edge	F20	F21	none	arrow
+edge	F21	F22	none	arrow
+edge	F21	F23	none	arrow
+edge	F24	F25	none	arrow
+edge	F24	F32	none	arrow
+edge	F25	F26	none	arrow
+edge	F26	F27	none	arrow
+edge	F27	F28	none	arrow
+edge	F28	F29	none	arrow
+edge	F29	F30	none	arrow
+edge	F3	F4	none	arrow
+edge	F30	F31	none	arrow
+edge	F32	F33	none	arrow
+edge	F32	F34	none	arrow
+edge	F32	F40	none	arrow
+edge	F34	F35	none	arrow
+edge	F34	F36	none	arrow
+edge	F36	F37	none	arrow
+edge	F36	F38	none	arrow
+edge	F38	F39	none	arrow
+edge	F4	F5	none	arrow
+edge	F40	F41	none	arrow
+edge	F40	F44	none	arrow
+edge	F40	F45	none	arrow
+edge	F40	F48	none	arrow
+edge	F41	F42	none	arrow
+edge	F42	F43	none	arrow
+edge	F45	F46	none	arrow
+edge	F46	F47	none	arrow
+edge	F48	F49	none	arrow
+edge	F48	F56	none	arrow
+edge	F49	F50	none	arrow
+edge	F5	F6	none	arrow
+edge	F50	F51	none	arrow
+edge	F51	F52	none	arrow
+edge	F52	F53	none	arrow
+edge	F53	F54	none	arrow
+edge	F54	F55	none	arrow
+edge	F56	F57	none	arrow
+edge	F57	F58	none	arrow
+edge	F58	F59	none	arrow
+edge	F59	F60	none	arrow
+edge	F6	F7	none	arrow
+edge	F60	F61	none	arrow
+edge	F61	F62	none	arrow
+edge	F62	F63	none	arrow
+edge	F8	F16	none	arrow
+edge	F8	F17	none	arrow
+edge	F8	F9	none	arrow
+edge	F9	F10	none	arrow
+label	0
+label	1
+label	2
+label	3
+label	4
+label	5
+label	6
+label	7
+label	I0
+label	P1
+label	P10
+label	P11
+label	P12
+label	P13
+label	P14
+label	P15
+label	P16
+label	P17
+label	P18
+label	P19
+label	P2
+label	P20
+label	P21
+label	P22
+label	P23
+label	P24
+label	P25
+label	P26
+label	P27
+label	P28
+label	P29
+label	P3
+label	P30
+label	P31
+label	P32
+label	P33
+label	P34
+label	P35
+label	P36
+label	P37
+label	P38
+label	P39
+label	P4
+label	P40
+label	P41
+label	P42
+label	P43
+label	P44
+label	P45
+label	P46
+label	P47
+label	P48
+label	P49
+label	P5
+label	P50
+label	P51
+label	P52
+label	P53
+label	P54
+label	P55
+label	P56
+label	P57
+label	P58
+label	P59
+label	P6
+label	P60
+label	P61
+label	P62
+label	P63
+label	P7
+label	P8
+label	P9
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		1
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+space		15
+type	block

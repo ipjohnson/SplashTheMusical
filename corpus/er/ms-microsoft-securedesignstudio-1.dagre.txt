@@ -1,0 +1,76 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9f7bc97c1033cf9
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-PsDocument-0		120.15625	81
+node	entity-PsNode-1		100	81
+node	entity-PsEdge-2		100	81
+node	entity-PsBoundary-3		116.28125	81
+node	entity-PsTextAnnotation-4		148.96875	81
+node	entity-Scenario-5		95.265625	81
+node	entity-PsData-6		100	81
+node	entity-PsComment-7		117.03125	81
+node	entity-PsIssue-8		100	81
+node	entity-PsDeviation-9		114.703125	81
+node	entity-PsWorkItem-10		115.984375	81
+node	entity-NodeTypeRef-11		125.609375	81
+node	entity-SavedDefinition-12		138.0625	81
+edge	entity-PsDocument-0	entity-PsNode-1	id_entity-PsDocument-0_entity-PsNode-1_0	1	1	38.15625	21	10	c
+edge	entity-PsDocument-0	entity-PsEdge-2	id_entity-PsDocument-0_entity-PsEdge-2_1	1	1	38.15625	21	10	c
+edge	entity-PsDocument-0	entity-PsBoundary-3	id_entity-PsDocument-0_entity-PsBoundary-3_2	1	1	69.28125	21	10	c
+edge	entity-PsDocument-0	entity-PsTextAnnotation-4	id_entity-PsDocument-0_entity-PsTextAnnotation-4_3	1	1	96.515625	21	10	c
+edge	entity-PsDocument-0	entity-Scenario-5	id_entity-PsDocument-0_entity-Scenario-5_4	1	1	59.921875	21	10	c
+edge	entity-PsDocument-0	entity-PsData-6	id_entity-PsDocument-0_entity-PsData-6_5	1	1	27.25	21	10	c
+edge	entity-PsDocument-0	entity-PsComment-7	id_entity-PsDocument-0_entity-PsComment-7_6	1	1	64.578125	21	10	c
+edge	entity-PsDocument-0	entity-PsIssue-8	id_entity-PsDocument-0_entity-PsIssue-8_7	1	1	39.6875	21	10	c
+edge	entity-PsDocument-0	entity-PsDeviation-9	id_entity-PsDocument-0_entity-PsDeviation-9_8	1	1	63.046875	21	10	c
+edge	entity-PsDocument-0	entity-PsWorkItem-10	id_entity-PsDocument-0_entity-PsWorkItem-10_9	1	1	63.796875	21	10	c
+edge	entity-PsDocument-0	entity-NodeTypeRef-11	id_entity-PsDocument-0_entity-NodeTypeRef-11_10	1	1	68.5	21	10	c
+edge	entity-PsDocument-0	entity-SavedDefinition-12	id_entity-PsDocument-0_entity-SavedDefinition-12_11	1	1	200	42	10	c
+edge	entity-PsEdge-2	entity-PsNode-1	id_entity-PsEdge-2_entity-PsNode-1_12	1	1	42.03125	21	10	c
+edge	entity-PsEdge-2	entity-PsNode-1	id_entity-PsEdge-2_entity-PsNode-1_13	1	1	35.8125	21	10	c
+edge	entity-PsBoundary-3	entity-PsNode-1	id_entity-PsBoundary-3_entity-PsNode-1_14	1	1	49.828125	21	10	c
+edge	entity-PsNode-1	entity-NodeTypeRef-11	id_entity-PsNode-1_entity-NodeTypeRef-11_15	1	1	26.46875	21	10	c
+edge	entity-Scenario-5	entity-PsNode-1	id_entity-Scenario-5_entity-PsNode-1_16	1	1	49.828125	21	10	c
+edge	entity-Scenario-5	entity-PsEdge-2	id_entity-Scenario-5_entity-PsEdge-2_17	1	1	168.90625	21	10	c
+edge	entity-Scenario-5	entity-PsBoundary-3	id_entity-Scenario-5_entity-PsBoundary-3_18	1	1	77.0625	21	10	c
+edge	entity-Scenario-5	entity-PsData-6	id_entity-Scenario-5_entity-PsData-6_19	1	1	200	42	10	c
+edge	entity-PsComment-7	entity-Scenario-5	id_entity-PsComment-7_entity-Scenario-5_20	1	1	64.59375	21	10	c
+edge	entity-PsIssue-8	entity-Scenario-5	id_entity-PsIssue-8_entity-Scenario-5_21	1	1	71.59375	21	10	c
+size	2162.15625	1049
+place	entity-PsDocument-0	1033.5234375	48.5	120.15625	81
+place	entity-PsNode-1	1716.25390625	818.5	100	81
+place	entity-PsEdge-2	1487.0625	636.5	100	81
+place	entity-PsBoundary-3	1966.1875	636.5	116.28125	81
+place	entity-PsTextAnnotation-4	82.484375	251.5	148.96875	81
+place	entity-Scenario-5	1580.14453125	433.5	95.265625	81
+place	entity-PsData-6	1160.8984375	636.5	100	81
+place	entity-PsComment-7	1558.40625	251.5	117.03125	81
+place	entity-PsIssue-8	1806.921875	251.5	100	81
+place	entity-PsDeviation-9	428.5703125	251.5	114.703125	81
+place	entity-PsWorkItem-10	683.9140625	251.5	115.984375	81
+place	entity-NodeTypeRef-11	897.6875	1000.5	125.609375	81
+place	entity-SavedDefinition-12	950.9375	251.5	138.0625	81
+route	entity-PsDocument-0	entity-PsNode-1	id_entity-PsDocument-0_entity-PsNode-1_0	291.21875	433.5	973.4453125,56.71486081145082 291.21875,150 291.21875,251.5 291.21875,342.5 291.21875,433.5 291.21875,535 291.21875,636.5 291.21875,727.5 1666.25390625,815.3070963161545
+route	entity-PsDocument-0	entity-PsEdge-2	id_entity-PsDocument-0_entity-PsEdge-2_1	1339.96875	342.5	1093.6015625,68.39891650732952 1339.96875,150 1339.96875,251.5 1339.96875,342.5 1339.96875,433.5 1339.96875,535 1437.0625,601.9981941788825
+route	entity-PsDocument-0	entity-PsBoundary-3	id_entity-PsDocument-0_entity-PsBoundary-3_2	1936.921875	342.5	1093.6015625,55.2499891901241 1936.921875,150 1936.921875,251.5 1936.921875,342.5 1936.921875,433.5 1936.921875,535 1954.5100831280788,596
+route	entity-PsDocument-0	entity-PsTextAnnotation-4	id_entity-PsDocument-0_entity-PsTextAnnotation-4_3	82.484375	150	973.4453125,54.91186038296929 82.484375,150 82.484375,211
+route	entity-PsDocument-0	entity-Scenario-5	id_entity-PsDocument-0_entity-Scenario-5_4	1389.9296875	251.5	1093.6015625,65.60949145111793 1389.9296875,150 1389.9296875,251.5 1389.9296875,342.5 1532.51171875,410.7121573056782
+route	entity-PsDocument-0	entity-PsData-6	id_entity-PsDocument-0_entity-PsData-6_5	1099.96875	342.5	1060.036099137931,89 1099.96875,150 1099.96875,251.5 1099.96875,342.5 1099.96875,433.5 1099.96875,535 1136.5865917487686,596
+route	entity-PsDocument-0	entity-PsComment-7	id_entity-PsDocument-0_entity-PsComment-7_6	1558.40625	150	1093.6015625,60.117697402694056 1558.40625,150 1558.40625,211
+route	entity-PsDocument-0	entity-PsIssue-8	id_entity-PsDocument-0_entity-PsIssue-8_7	1806.921875	150	1093.6015625,56.384590130814686 1806.921875,150 1806.921875,211
+route	entity-PsDocument-0	entity-PsDeviation-9	id_entity-PsDocument-0_entity-PsDeviation-9_8	428.5703125	150	973.4453125,58.58000361598265 428.5703125,150 428.5703125,211
+route	entity-PsDocument-0	entity-PsWorkItem-10	id_entity-PsDocument-0_entity-PsWorkItem-10_9	683.9140625	150	973.4453125,65.94212290502793 683.9140625,150 683.9140625,211
+route	entity-PsDocument-0	entity-NodeTypeRef-11	id_entity-PsDocument-0_entity-NodeTypeRef-11_10	236.96875	535	973.4453125,56.155381084553596 236.96875,150 236.96875,251.5 236.96875,342.5 236.96875,433.5 236.96875,535 236.96875,636.5 236.96875,727.5 236.96875,818.5 236.96875,909.5 834.8828125,991.8499858109067
+route	entity-PsDocument-0	entity-SavedDefinition-12	id_entity-PsDocument-0_entity-SavedDefinition-12_11	950.9375	150	1000.5704279556651,89 950.9375,150 950.9375,211
+route	entity-PsEdge-2	entity-PsNode-1	id_entity-PsEdge-2_entity-PsNode-1_12	836.1015625	727.5	1437.0625,643.4896667186731 836.1015625,727.5 1666.25390625,813.3304403978359
+route	entity-PsEdge-2	entity-PsNode-1	id_entity-PsEdge-2_entity-PsNode-1_13	1810.70703125	727.5	1537.0625,650.5586339661811 1810.70703125,727.5 1758.290736607143,778
+route	entity-PsBoundary-3	entity-PsNode-1	id_entity-PsBoundary-3_entity-PsNode-1_14	1966.1875	727.5	1966.1875,677 1966.1875,727.5 1766.25390625,800.295164340528
+route	entity-PsNode-1	entity-NodeTypeRef-11	id_entity-PsNode-1_entity-NodeTypeRef-11_15	1716.25390625	909.5	1716.25390625,859 1716.25390625,909.5 960.4921875,993.5180049915773
+route	entity-Scenario-5	entity-PsNode-1	id_entity-Scenario-5_entity-PsNode-1_16	2129.2421875	636.5	1627.77734375,442.30486451493573 2129.2421875,535 2129.2421875,636.5 2129.2421875,727.5 1766.25390625,807.4827382359896
+route	entity-Scenario-5	entity-PsEdge-2	id_entity-Scenario-5_entity-PsEdge-2_17	1580.14453125	535	1580.14453125,474 1580.14453125,535 1524.2036060652708,596
+route	entity-Scenario-5	entity-PsBoundary-3	id_entity-Scenario-5_entity-PsBoundary-3_18	2018.44921875	535	1627.77734375,444.5305242143914 2018.44921875,535 1987.0406981219212,596
+route	entity-Scenario-5	entity-PsData-6	id_entity-Scenario-5_entity-PsData-6_19	1219.96875	535	1532.51171875,446.923252535112 1219.96875,535 1184.4683651477833,596
+route	entity-PsComment-7	entity-Scenario-5	id_entity-PsComment-7_entity-Scenario-5_20	1558.40625	342.5	1558.40625,292 1558.40625,342.5 1570.4698016826924,393
+route	entity-PsIssue-8	entity-Scenario-5	id_entity-PsIssue-8_entity-Scenario-5_21	1806.921875	342.5	1806.921875,292 1806.921875,342.5 1627.77734375,414.38615967616914

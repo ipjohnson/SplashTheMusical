@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant User
+    participant Copilot as Microsoft 365 Copilot<br/>(or Cowork)
+    participant TokenStore as Enterprise Token Store<br/>(ab3be6b7-...)
+    participant Entra as Microsoft Entra ID
+    participant API as Your MCP Server / API
+
+    User->>Copilot: Invokes plugin
+    Copilot->>TokenStore: "Get me a token for this auth config ID"
+    TokenStore->>Entra: SSO token request (on behalf of user)
+    Entra-->>TokenStore: Access token (audience = your API)
+    TokenStore-->>Copilot: Access token
+    Copilot->>API: API call + Bearer token
+    API->>API: Validate token (audience, scope, issuer)
+    API-->>Copilot: Response data
+    Copilot-->>User: Formatted answer

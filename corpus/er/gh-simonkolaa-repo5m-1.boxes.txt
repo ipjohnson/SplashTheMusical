@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d90aaaec55284044
+box	entity	AUTORE	39.641	12	179.281	159
+box	entity	LIBRO	30.422	272	197.719	238.5
+box	entity	PRESTITI	12	611.5	234.563	238.5
+box	relation	AUTORE --> LIBRO	129.281	171	0	101
+box	relation	LIBRO --> PRESTITI	129.281	510.5	0	101
+box	relation-label	AUTORE --> LIBRO	110.781	211	36.563	21
+box	relation-label	LIBRO --> PRESTITI	85.281	550.5	87.953	21
+canvas	4	4	250.563	854
+font	Liberation Sans	360

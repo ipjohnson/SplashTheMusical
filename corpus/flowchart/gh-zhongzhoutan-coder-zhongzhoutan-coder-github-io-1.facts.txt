@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3bbac47ffad2547d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Base	UT	none	arrow	solid
+edge	Base	YOCO	none	arrow	solid
+edge	RINS	USD	none	arrow	solid
+edge	USD	YOCOU	none	arrow	solid
+edge	UT	ParScale	none	arrow	solid
+edge	UT	RINS	none	arrow	solid
+edge	UT	Upper	none	arrow	solid
+edge	Upper	YOCOU	none	arrow	dotted	rejected
+edge	YOCO	USD	none	arrow	solid
+edge	YOCOU	Win	none	arrow	solid
+node	Base	Decoder-only Transformer full attention, one KV cache per layer	rect
+node	ParScale	ParScale more parallel branches, not more depth	rect
+node	RINS	RINS / early-layer recursion loop a block of a dense Transformer	rect
+node	USD	Universal Self-Decoder recursion using efficient attention only	rect
+node	UT	Universal Transformer weight-shared recursion over the whole stack	rect
+node	Upper	Loop the cross-decoder ablated: smaller gains, more attention cost	rect
+node	Win	Depth scaling with one cache linear prefill, bounded KV growth	rect
+node	YOCO	YOCO self-decoder writes one global KV cache	rect
+node	YOCOU	YOCO-U looped self-decoder + static cross-decoder	rect
+type	flowchart-v2

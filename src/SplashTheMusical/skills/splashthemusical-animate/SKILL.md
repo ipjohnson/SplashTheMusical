@@ -24,9 +24,10 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, class, ER or requirement diagram, each message of a sequence or ZenUML diagram drawn in turn, or a run of
-each transition of a state diagram. A gantt chart sweeps its playhead through the plan, a timeline's periods arrive in
-turn, and a journey rings its lowest-scored task as a failure.
+flowchart, class, ER, requirement, architecture or C4 diagram, each message of a sequence or ZenUML diagram drawn in
+turn, a run of each transition of a state diagram, or each numbered relation of a C4 dynamic diagram drawn in turn. A
+gantt chart sweeps its playhead through the plan, a timeline's periods arrive in turn, and a journey rings its
+lowest-scored task as a failure.
 
 | Preset | What it does |
 |---|---|
@@ -53,7 +54,7 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `erase` | A link is taken away. | Links |
 | `run` | A state machine takes these transitions in turn. | A route of states, such as `"[*] -> Idle -> Loading"` |
 | `try` | A state machine refuses a transition it does not have. | A route of two states, or `{ route, reason }` |
-| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3` |
+| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3`, or `1..3` on a C4 dynamic diagram |
 | `note` | A span of messages, tasks or periods costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
 | `sweep` | A gantt chart's plan gets this far: each task grows as the playhead passes it. | A date such as `2024-01-16`, a task, or `end` |
 | `highlight` | Look at this for one step. | Targets |
@@ -101,10 +102,12 @@ Do not add ids for the animation. Name what the diagram shows:
 | `msg:3` | The third message of a sequence diagram |
 | `msg:1..msg:3` | The first three messages, in order |
 | `note:1`, `activation:1` | A sequence diagram's first note, or the first activation it draws |
+| `"3"`, `1..3` | A C4 dynamic diagram's third relation, or its first three in order. Quote a number used as a key |
 | `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
 
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
-`A e1@--> B`, and a route names it as well.
+`A e1@--> B`, and a route names it as well. An architecture edge and a C4 relation have no id, so name them by a
+route, such as `server -> db`, whichever sides the architecture edge leaves and enters.
 
 On the other graph types, a node is a class, an entity, a requirement or an element by its name, and a link is named
 by its ends in the direction the source writes it:

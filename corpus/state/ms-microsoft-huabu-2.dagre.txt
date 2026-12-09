@@ -1,0 +1,48 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d77d75c7972f9dc8
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Pending		136	37
+node	CompletedTap		136	37
+node	Locked		136	37
+node	Cancelled		136	37
+node	CompletedDrag		136	37
+node	root_end		14.013293266296387	14
+node	Locked---Locked---1		0.10000000149011612	0.10000000149011612
+node	Locked---Locked---2		0.10000000149011612	0.10000000149011612
+edge	root_start	Pending	edge0	1	1	80.171875	21	10	c
+edge	Pending	CompletedTap	edge1	1	1	147.875	21	10	c
+edge	Pending	Locked	edge2	1	1	157.96875	21	10	c
+edge	Pending	Cancelled	edge3	1	1	199.234375	21	10	c
+edge	Locked	CompletedDrag	edge4	1	1	62.28125	21	10	c
+edge	Locked	Cancelled	edge5	1	1	87.171875	21	10	c
+edge	Locked	Locked---Locked---1	Locked-cyclic-special-0	1	1	0	0	10	c
+edge	Locked---Locked---1	Locked---Locked---2	Locked-cyclic-special-1	1	1	200	42	10	c
+edge	Locked---Locked---2	Locked	Locked-cyclic-special-2	1	1	0	0	10	c
+edge	CompletedTap	root_end	edge7	1	1	0	0	10	c
+edge	CompletedDrag	root_end	edge8	1	1	0	0	10	c
+edge	Cancelled	root_end	edge9	1	1	0	0	10	c
+size	755.0390625	460
+place	root_start	386.5078125	15	14	14
+place	Pending	386.5078125	111.5	136	37
+place	CompletedTap	81.9375	327.5	136	37
+place	Locked	656.5546875	219.5	136	37
+place	Cancelled	453.9375	327.5	136	37
+place	CompletedDrag	267.9375	327.5	136	37
+place	root_end	267.9375	445	14.013293266296387	14
+place	Locked---Locked---1	647.0390625	327.5	0.10000000149011612	0.10000000149011612
+place	Locked---Locked---2	707.0390625	445	0.10000000149011612	0.10000000149011612
+route	root_start	Pending	edge0	386.5078125	57.5	386.5078125,22 386.5078125,57.5 386.5078125,93
+route	Pending	CompletedTap	edge1	81.9375	219.5	318.5078125,123.55632935744518 81.9375,165.5 81.9375,219.5 81.9375,273.5 81.9375,309
+route	Pending	Locked	edge2	656.5546875	165.5	454.5078125,125.09763929873286 656.5546875,165.5 656.5546875,201
+route	Pending	Cancelled	edge3	386.5078125	219.5	386.5078125,130 386.5078125,165.5 386.5078125,219.5 386.5078125,273.5 430.8365885416667,309
+route	Locked	CompletedDrag	edge4	267.9375	273.5	588.5546875,228.9488872806224 267.9375,273.5 267.9375,309
+route	Locked	Cancelled	edge5	555.24609375	273.5	621.8471137152778,238 555.24609375,273.5 488.64507378472223,309
+route	Locked	Locked---Locked---1	Locked-cyclic-special-0			653.2947048611111,238 647.0390625,273.5 647.0390625,327.44999999925494
+route	Locked---Locked---1	Locked---Locked---2	Locked-cyclic-special-1	647.0390625	392	647.0390625,327.55000000074506 647.0390625,392 706.9890624992549,444.9558333326752
+route	Locked---Locked---2	Locked	Locked-cyclic-special-2			707.0890625007451,444.9558333326752 767.0390625,392 767.0390625,327.5 767.0390625,273.5 694.4058159722222,238
+route	CompletedTap	root_end	edge7			81.9375,346 81.9375,392 260.9308533668518,443.00348241098465
+route	CompletedDrag	root_end	edge8			267.9375,346 267.9375,392 267.9375,438
+route	Cancelled	root_end	edge9			453.9375,346 453.9375,392 274.9441466331482,443.00348241098465

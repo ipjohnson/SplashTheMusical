@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9c8826c07dc1c0de
+accept	yes
+drawn	yes
+label	1. Autonomous Localization
+label	2. Dynamic Obstacle Avoidance
+label	3. Transit Precision & Dwell Time
+label	4. Return to Home Dock
+label	5. Oral Defense & Architecture
+label	สัดส่วนคะแนนการสอบปฏิบัติการปลายภาค (100%)
+slice	1. Autonomous Localization	20
+slice	2. Dynamic Obstacle Avoidance	25
+slice	3. Transit Precision & Dwell Time	20
+slice	4. Return to Home Dock	15
+slice	5. Oral Defense & Architecture	20
+title	สัดส่วนคะแนนการสอบปฏิบัติการปลายภาค (100%)
+type	pie

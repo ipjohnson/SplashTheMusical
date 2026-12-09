@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4fcc7de231d30a03
+box	actor	Export	509	0	150	73
+box	actor	Job	0	0	150	73
+box	actor	MLflow	770	0	150	73
+box	actor	Plugin	226	0	150	73
+box	actor-bottom	Export	509	472	150	73
+box	actor-bottom	Job	0	472	150	73
+box	actor-bottom	MLflow	770	472	150	73
+box	actor-bottom	Plugin	226	472	150	73
+box	block	loop each trial completes	64	201	792	251
+box	message	Export --> Export	585	366.381	45	23.238
+box	message	Export --> MLflow	585	442	253	0
+box	message	Job --> Plugin	76	117	218	0
+box	message	Job --> Plugin #2	76	280	218	0
+box	message	Plugin --> Export	302	324	275	0
+box	message	Plugin --> Plugin	302	159.381	45	23.238
+box	message-text	Export --> Export	480.286	344.917	209.427	18.215
+box	message-text	Export --> MLflow	616.607	418.917	190.786	18.215
+box	message-text	Job --> Plugin	125	93.917	120.001	18.215
+box	message-text	Job --> Plugin #2	107.212	256.917	155.576	18.215
+box	message-text	Plugin --> Export	333.792	300.917	212.416	18.215
+box	message-text	Plugin --> Plugin	196.219	137.917	211.576	18.215
+canvas	-50	-10	1020	596
+font	Liberation Sans	488

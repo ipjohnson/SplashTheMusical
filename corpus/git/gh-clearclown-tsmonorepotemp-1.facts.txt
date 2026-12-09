@@ -1,0 +1,65 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c77b25a311ab606b
+accept	yes
+branch	develop
+branch	feature/backend
+branch	feature/backend/auth
+branch	feature/backend/payment-gateway
+branch	feature/frontend
+branch	feature/frontend/dashboard
+branch	feature/frontend/login-page
+branch	feature/infrastructure
+branch	hotfix
+branch	main
+commit	0	main	normal	Initial
+commit	1	develop	normal	便宜上
+commit	10	feature/frontend	normal
+commit	11	feature/frontend/dashboard	normal
+commit	12	feature/frontend	merge		feature/frontend/dashboard
+commit	13	feature/frontend	normal	便宜上
+commit	14	develop	merge		feature/frontend
+commit	15	develop	normal
+commit	16	feature/backend	normal	便宜上
+commit	17	feature/backend	normal
+commit	18	feature/backend/auth	normal
+commit	19	feature/backend	merge		feature/backend/auth
+commit	2	develop	normal
+commit	20	feature/backend	normal
+commit	21	feature/backend/payment-gateway	normal
+commit	22	feature/backend	merge		feature/backend/payment-gateway
+commit	23	feature/backend	normal	便宜上
+commit	24	develop	merge		feature/backend
+commit	25	develop	normal
+commit	26	main	merge	v1.0.0	develop
+commit	27	hotfix	normal
+commit	28	main	merge	v1.0.1	hotfix
+commit	29	main	normal	便宜上
+commit	3	feature/infrastructure	normal
+commit	4	develop	merge		feature/infrastructure
+commit	5	develop	normal
+commit	6	feature/frontend	normal	便宜上
+commit	7	feature/frontend	normal
+commit	8	feature/frontend/login-page	normal
+commit	9	feature/frontend	merge		feature/frontend/login-page
+drawn	yes
+label	Initial
+label	develop
+label	feature/backend
+label	feature/backend/auth
+label	feature/backend/payment-gateway
+label	feature/frontend
+label	feature/frontend/dashboard
+label	feature/frontend/login-page
+label	feature/infrastructure
+label	hotfix
+label	main
+label	v1.0.0
+label	v1.0.1
+label	便宜上
+label	便宜上
+label	便宜上
+label	便宜上
+label	便宜上
+label	便宜上
+type	gitGraph

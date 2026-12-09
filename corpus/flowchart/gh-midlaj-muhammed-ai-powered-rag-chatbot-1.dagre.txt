@@ -1,0 +1,86 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fcf55e49dacf3da2
+layout	1
+graph	TB	50	20	50	8	8
+node	A		152	45
+node	B		171	171
+node	C		152	45
+node	D		152	66
+node	E		152	45
+node	F		171	171
+node	G		152	45
+node	H		152	45
+node	I		152	45
+node	J		152	66
+node	K		152	45
+node	L		152	45
+node	M		152	66
+node	N		152	66
+node	O		152	66
+node	P		152	66
+node	Q		152	66
+node	R		152	45
+node	S		152	66
+node	T		152	66
+edge	A	B	L_A_B_0	1	1	0	0	10	c
+edge	B	C	L_B_C_0	1	1	17.90625	21	10	c
+edge	C	D	L_C_D_0	1	1	0	0	10	c
+edge	D	E	L_D_E_0	1	1	0	0	10	c
+edge	B	E	L_B_E_0	1	1	22.84375	21	10	c
+edge	E	F	L_E_F_0	1	1	0	0	10	c
+edge	F	G	L_F_G_0	1	1	0	0	10	c
+edge	F	H	L_F_H_0	1	1	0	0	10	c
+edge	F	I	L_F_I_0	1	1	0	0	10	c
+edge	F	J	L_F_J_0	1	1	0	0	10	c
+edge	H	K	L_H_K_0	1	1	0	0	10	c
+edge	K	L	L_K_L_0	1	1	0	0	10	c
+edge	L	M	L_L_M_0	1	1	0	0	10	c
+edge	M	N	L_M_N_0	1	1	0	0	10	c
+edge	G	O	L_G_O_0	1	1	0	0	10	c
+edge	O	P	L_O_P_0	1	1	0	0	10	c
+edge	P	Q	L_P_Q_0	1	1	0	0	10	c
+edge	I	R	L_I_R_0	1	1	0	0	10	c
+edge	J	S	L_J_S_0	1	1	0	0	10	c
+edge	Q	T	L_Q_T_0	1	1	0	0	10	c
+size	774	1431
+place	A	387	30.5	152	45
+place	B	387	188.5	171	171
+place	C	331.5	367.5	152	45
+place	D	331.5	494	152	66
+place	E	387	599.5	152	45
+place	F	387	757.5	171	171
+place	G	84	926	152	45
+place	H	286	926	152	45
+place	I	488	926	152	45
+place	J	690	926	152	66
+place	K	286	1042	152	45
+place	L	286	1158	152	45
+place	M	286	1274	152	66
+place	N	286	1390	152	66
+place	O	84	1042	152	66
+place	P	84	1158	152	66
+place	Q	84	1274	152	66
+place	R	488	1042	152	45
+place	S	690	1042	152	66
+place	T	84	1390	152	66
+route	A	B	L_A_B_0			387,53 387,78 387,103
+route	B	C	L_B_C_0	331.5	309.5	347.7830578512397,274 331.5,309.5 331.5,345
+route	C	D	L_C_D_0			331.5,390 331.5,425.5 331.5,461
+route	D	E	L_D_E_0			331.5,527 331.5,552 360.7105263157895,577
+route	B	E	L_B_E_0	442.5	425.5	426.2169421487603,274 442.5,309.5 442.5,367.5 442.5,425.5 442.5,494 442.5,552 413.2894736842105,577
+route	E	F	L_E_F_0			387,622 387,647 387,672
+route	F	G	L_F_G_0			301.5,788.6806930693069 84,868 84,903.5
+route	F	H	L_F_H_0			308.85067873303166,843 286,868 286,903.5
+route	F	I	L_F_I_0			465.14932126696834,843 488,868 488,903.5
+route	F	J	L_F_J_0			472.5,788.6806930693069 690,868 690,893
+route	H	K	L_H_K_0			286,948.5 286,984 286,1019.5
+route	K	L	L_K_L_0			286,1064.5 286,1100 286,1135.5
+route	L	M	L_L_M_0			286,1180.5 286,1216 286,1241
+route	M	N	L_M_N_0			286,1307 286,1332 286,1357
+route	G	O	L_G_O_0			84,948.5 84,984 84,1009
+route	O	P	L_O_P_0			84,1075 84,1100 84,1125
+route	P	Q	L_P_Q_0			84,1191 84,1216 84,1241
+route	I	R	L_I_R_0			488,948.5 488,984 488,1019.5
+route	J	S	L_J_S_0			690,959 690,984 690,1009
+route	Q	T	L_Q_T_0			84,1307 84,1332 84,1357

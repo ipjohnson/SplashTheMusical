@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d334286a98e99853
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	Ok
+edge	A	X	none	arrow	solid	Err
+edge	B	C	none	arrow	solid	Ok
+edge	B	Y	none	arrow	solid	Err
+edge	C	D	none	arrow	solid	Ok
+edge	C	Z	none	arrow	solid	Err
+edge	D	E	none	arrow	solid	Ok
+edge	D	W	none	arrow	solid	Err
+node	A	read_to_string(path)?	rect
+node	B	serde_json::from_str?	rect
+node	C	validate(&data)?	rect
+node	D	transform(&validated)?	rect
+node	E	Ok(result) ✅	rect
+node	W	Return Err(TransformError)	rect
+node	X	Return Err(io::Error)	rect
+node	Y	Return Err(serde::Error)	rect
+node	Z	Return Err(ValidationError)	rect
+type	flowchart-v2

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4c0cb75bad2c20f0
+accept	yes
+actor	Feature	Recording / AI / Calendar feature	participant
+actor	OS	Desktop notification plugin	participant
+actor	Rust	notifications commands/manager	participant
+actor	UI	MeetingContext or AiErrorToastHost	participant
+actor	User	User	participant
+block	opt	Desktop notification enabled
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Feature	UI	dashed	filled	event or error
+message	OS	User	dashed	filled	display notification
+message	Rust	OS	solid	filled	send notification
+message	UI	Rust	solid	filled	show_notification
+message	UI	UI	solid	filled	check mute and notification preferences
+message	UI	User	dashed	filled	render in-app toast
+type	sequence

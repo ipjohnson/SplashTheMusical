@@ -1,0 +1,47 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 29a21bdb0b4b51d7
+box	actor	Copilot	818	0	150	73
+box	actor	Issue	314	0	150	73
+box	actor	Leia	0	0	150	73
+box	actor	Luke	1952	0	150	73
+box	actor	PR	1395	0	150	73
+box	actor-bottom	Copilot	818	797	150	73
+box	actor-bottom	Issue	314	797	150	73
+box	actor-bottom	Leia	0	797	150	73
+box	actor-bottom	Luke	1952	797	150	73
+box	actor-bottom	PR	1395	797	150	73
+box	message	Copilot --> Leia	82	469	810	0
+box	message	Copilot --> Luke	894	733	1126	0
+box	message	Copilot --> PR	894	205	569	0
+box	message	Copilot --> PR #2	894	249	569	0
+box	message	Copilot --> PR #3	894	293	569	0
+box	message	Copilot --> PR #4	894	381	569	0
+box	message	Copilot --> PR #5	894	425	569	0
+box	message	Copilot --> PR #6	894	689	569	0
+box	message	Issue --> Copilot	390	161	496	0
+box	message	Leia --> Issue	76	117	306	0
+box	message	Leia --> Luke	76	601	1944	0
+box	message	Leia --> PR	76	337	1387	0
+box	message	Leia --> PR #2	76	513	1387	0
+box	message	Leia --> PR #3	76	557	1387	0
+box	message	Luke --> PR	1477	645	549	0
+box	message	Luke --> PR #2	1477	777	549	0
+box	message-text	Copilot --> Leia	359.532	446.169	254.936	17.36
+box	message-text	Copilot --> Luke	1322.861	710.169	268.278	17.36
+box	message-text	Copilot --> PR	1078.61	182.169	200.78	17.36
+box	message-text	Copilot --> PR #2	925.819	226.169	506.361	17.36
+box	message-text	Copilot --> PR #3	1051.532	270.169	254.936	17.36
+box	message-text	Copilot --> PR #4	1061.297	358.169	235.407	17.36
+box	message-text	Copilot --> PR #5	1049.272	402.17	259.456	17.36
+box	message-text	Copilot --> PR #6	1058.159	666.169	241.682	17.36
+box	message-text	Issue --> Copilot	421.245	138.169	433.51	17.36
+box	message-text	Leia --> Issue	107.281	94.169	243.438	17.36
+box	message-text	Leia --> Luke	923.626	578.169	248.748	17.36
+box	message-text	Leia --> PR	658.945	314.169	222.109	17.36
+box	message-text	Leia --> PR #2	662.5	490.169	214.999	17.36
+box	message-text	Leia --> PR #3	636.125	534.17	267.751	17.36
+box	message-text	Luke --> PR	1633.836	622.169	236.328	17.36
+box	message-text	Luke --> PR #2	1508.562	754.169	486.876	17.36
+canvas	-50	-10	2202	921
+font	Liberation Sans	1358

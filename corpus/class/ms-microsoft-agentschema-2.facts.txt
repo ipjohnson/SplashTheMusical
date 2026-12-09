@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 674a773d350bf724
+accept	yes
+attribute	EnvironmentVariable	+string name
+attribute	EnvironmentVariable	+string value
+class	EnvironmentVariable	EnvironmentVariable
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	EnvironmentVariable
+type	classDiagram

@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e795fa528be83f3
+box	entity	AICI Runtime	169.031	325.5	123.25	81
+box	entity	CPU	100.586	133	100	81
+box	entity	Controller	180.305	518	100.703	81
+box	entity	GPU	362.281	133	100	81
+box	entity	Host	198.065	12	100	81
+box	entity	LLM token generation	332.281	315	160	102
+box	entity	rLLM Server	12	315	117.031	81
+box	relation	AICI Runtime --> Controller	230.656	406.5	0	111.5
+box	relation	CPU --> AICI Runtime	163.919	214	66.737	111.5
+box	relation	CPU --> rLLM Server	70.516	214	66.737	101
+box	relation	GPU --> LLM token generation	412.281	214	0	101
+box	relation	Host --> CPU	150.586	93	84.146	40
+box	relation	Host --> GPU	261.398	93	150.883	40
+box	relation-label	AICI Runtime --> Controller	198.656	457	63.828	21
+box	relation-label	CPU --> AICI Runtime	205.656	254	49.047	21
+box	relation-label	CPU --> rLLM Server	45.516	254	49.047	21
+box	relation-label	GPU --> LLM token generation	387.281	254	49.047	21
+canvas	4	4	496.281	603
+font	Liberation Sans	190

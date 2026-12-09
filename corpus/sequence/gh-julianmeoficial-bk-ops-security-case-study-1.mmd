@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Zoro as Zoro_Agent
+    participant MCP as MCP_Worker
+    participant GH as GitHub_Actions
+    participant N as Notion
+
+    Zoro->>MCP: scan_repo_secrets
+    MCP->>GH: workflow_dispatch
+    Note over MCP,GH: Whitelist + rate limit
+    GH-->>MCP: artifact gitleaks-report
+    Zoro->>MCP: get_recent_security_findings
+    MCP->>N: sync Findings + Scan Runs

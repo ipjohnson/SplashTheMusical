@@ -1,0 +1,74 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e49233ebf68bc566
+box	edge	tuios / Agents	440.204	257.784	126.598	33.839
+box	edge	tuios / Agents / Checkpoints	390.032	154.71	30.604	85.086
+box	edge	tuios / Agents / Harnesses	278.364	223.312	132.662	27.549
+box	edge	tuios / Agents / Harnesses / Claude Code	96.644	205.394	152.092	13.538
+box	edge	tuios / Agents / Harnesses / Codex	210.74	155.3	43.462	53.334
+box	edge	tuios / Agents / Inbox	307.223	259.664	104.637	43.456
+box	edge	tuios / Agents / Inbox / Approvals	157.638	298.554	120.776	9.182
+box	edge	tuios / Agents / Inbox / Replies	213.923	317.644	67.279	48.493
+box	edge	tuios / Hosts	510.299	307.751	62.343	88.308
+box	edge	tuios / Hosts / Build server	506.335	422.562	27.995	85.111
+box	edge	tuios / Hosts / Laptop	416.292	417.251	73.31	54.396
+box	edge	tuios / Hosts / Phone	374.436	401.523	112.233	5.99
+box	edge	tuios / Hosts / Phone / Collie	272.791	409.53	74.523	54.044
+box	edge	tuios / Libraries	591.507	210.176	69.124	74.336
+box	edge	tuios / Libraries / loom	554.074	200.012	101.794	5.583
+box	edge	tuios / Libraries / plot	598.521	139.68	60.742	49.98
+box	edge	tuios / Libraries / sketch	685.364	163.723	122.118	31.699
+box	edge	tuios / Libraries / sketch / Mermaid	833.857	102.03	62.883	48.736
+box	edge	tuios / Libraries / sketch / SVG and PNG	836.972	160.886	139.857	8.704
+box	edge	tuios / Libraries / vt	674.364	120.802	15.398	63.808
+box	edge	tuios / Libraries / vt / Pure Go	704.319	45.027	55.461	51.037
+box	edge	tuios / Libraries / vt / libghostty	629.797	42.617	52.887	52.987
+box	edge	tuios / Panes	595.879	298.996	130.635	31.345
+box	edge	tuios / Panes / Copy mode	752.219	343.908	62.897	56.943
+box	edge	tuios / Panes / Copy mode / Search	840.486	415.601	123.137	40.463
+box	edge	tuios / Panes / Copy mode / Vim motions	826.594	425.914	1.436	60.069
+box	edge	tuios / Panes / Floating	752.498	272.844	59.903	51.246
+box	edge	tuios / Panes / Tiling	756.094	330.301	117.187	3.138
+box	edge	tuios / Panes / Tiling / Grid	902.633	334.242	97.314	29.429
+box	edge	tuios / Panes / Tiling / Master and stack	902.34	284.103	109.431	40.581
+box	edge	tuios / Themes	589.025	308.35	33.186	55.173
+box	edge	tuios / Themes / Catppuccin	635.656	390.246	22.225	53.946
+box	edge	tuios / Themes / Nord	495.875	344.891	119.464	28.056
+box	edge	tuios / Themes / Omarchy	637.143	299.033	35.127	64.186
+box	node	tuios	550.567	264.771	61.452	61.452
+box	node	tuios / Agents	380.807	236.911	89.812	34
+box	node	tuios / Agents / Checkpoints	302.127	102.195	172.559	80
+box	node	tuios / Agents / Harnesses	205.435	203.262	116.484	34
+box	node	tuios / Agents / Harnesses / Claude Code	15	187.064	133.406	34
+box	node	tuios / Agents / Harnesses / Codex	158.14	126.672	86.25	34
+box	node	tuios / Agents / Inbox	253.8	291.873	79.141	34
+box	node	tuios / Agents / Inbox / Approvals	87.103	280.417	111.156	34
+box	node	tuios / Agents / Inbox / Replies	155.074	357.908	93.359	34
+box	node	tuios / Hosts	461.195	391.313	80.906	34
+box	node	tuios / Hosts / Build server	481.563	483.606	119.237	79.414
+box	node	tuios / Hosts / Laptop	359.777	458.585	88.937	44
+box	node	tuios / Hosts / Phone	315.324	378.724	88.266	44
+box	node	tuios / Hosts / Phone / Collie	220.64	455.381	80.016	34
+box	node	tuios / Libraries	620.166	182.191	101.359	34
+box	node	tuios / Libraries / loom	501.752	189.417	74.688	34
+box	node	tuios / Libraries / plot	554.039	113.149	65.797	34
+box	node	tuios / Libraries / sketch	778.876	142.954	86.25	34
+box	node	tuios / Libraries / sketch / Mermaid	857.479	75.841	102.234	34
+box	node	tuios / Libraries / sketch / SVG and PNG	919.777	153.522	144.047	34
+box	node	tuios / Libraries / vt	667.054	89.221	52.453	34
+box	node	tuios / Libraries / vt / Pure Go	721.021	17.869	99.594	34
+box	node	tuios / Libraries / vt / libghostty	565.404	15	107.594	34
+box	node	tuios / Panes	698.412	316.841	85.375	34
+box	node	tuios / Panes / Copy mode	765.322	393.919	121.828	34
+box	node	tuios / Panes / Copy mode / Search	932.522	443.747	90.703	34
+box	node	tuios / Panes / Copy mode / Vim motions	764.521	483.979	127.734	34
+box	node	tuios / Panes / Floating	775.338	246.093	96.922	34
+box	node	tuios / Panes / Tiling	849.455	312.9	77.641	34
+box	node	tuios / Panes / Tiling / Grid	979.188	351.014	70.234	34
+box	node	tuios / Panes / Tiling / Master and stack	944.921	261.887	161.828	34
+box	node	tuios / Themes	581.044	359.377	97.797	34
+box	node	tuios / Themes / Catppuccin	603.571	441.061	120.047	34
+box	node	tuios / Themes / Nord	443.928	324.461	74.687	34
+box	node	tuios / Themes / Omarchy	627.018	268.875	104.906	34
+canvas	5	5	1111.749	568.021
+font	Liberation Sans	508

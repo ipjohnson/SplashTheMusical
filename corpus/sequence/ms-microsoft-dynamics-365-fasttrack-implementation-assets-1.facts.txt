@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4796dfdf8970fdee
+accept	yes
+actor	A	External marketing system	participant
+actor	B	Middleware	participant
+actor	C	Headless Commerce	participant
+block	loop	While product/price changes
+block	opt	Optional: If not included in price list
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	B	solid	filled	GetActivePrices
+message	B	A	solid	filled	ProductPrice
+message	B	A	solid	filled	ProductPrice (list)
+message	B	A	solid	filled	SimpleProduct (list)
+message	B	B	solid	filled	Timer
+message	B	C	solid	filled	BeginReadChangedProducts
+message	B	C	solid	filled	EndReadChangedProducts
+message	B	C	solid	filled	GetActivePrices
+message	B	C	solid	filled	GetActivePrices(list)
+message	B	C	solid	filled	ReadChangedProducts
+message	C	B	solid	filled	ProductPrice
+message	C	B	solid	filled	ProductPrice(list)
+message	C	B	solid	filled	SimpleProduct(list)
+note	over	A,C	Async pricing
+note	over	A,C	On-demand pricing
+type	sequence

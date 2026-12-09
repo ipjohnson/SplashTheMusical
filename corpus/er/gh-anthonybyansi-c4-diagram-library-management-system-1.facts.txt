@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c5af6c346a342eec
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BOOK	BOOK
+entity	BOOK-CATEGORY	BOOK-CATEGORY
+entity	BOOK-LOAN	BOOK-LOAN
+entity	CUSTOMER	CUSTOMER
+entity	FINE	FINE
+entity	LIBRARY-MEMBER	LIBRARY-MEMBER
+entity	LIBRARY-STAFF	LIBRARY-STAFF
+label	BOOK
+label	BOOK-CATEGORY
+label	BOOK-LOAN
+label	CUSTOMER
+label	FINE
+label	LIBRARY-MEMBER
+label	LIBRARY-STAFF
+label	belongs-to
+label	borrowed in
+label	borrows
+label	contains
+label	incurs
+label	issued in
+label	issued-to
+label	manages
+label	registers
+relation	BOOK	BOOK-LOAN	one	zero-or-more	identifying	borrowed in
+relation	BOOK-CATEGORY	BOOK	one	one-or-more	identifying	belongs-to
+relation	BOOK-LOAN	BOOK	one	one-or-more	identifying	contains
+relation	BOOK-LOAN	LIBRARY-MEMBER	one	one-or-more	identifying	issued-to
+relation	CUSTOMER	BOOK-LOAN	one-or-more	one-or-more	non-identifying	borrows
+relation	CUSTOMER	FINE	one	zero-or-more	identifying	incurs
+relation	CUSTOMER	LIBRARY-MEMBER	one	zero-or-more	identifying	registers
+relation	LIBRARY-MEMBER	BOOK-LOAN	one	zero-or-more	identifying	issued in
+relation	LIBRARY-MEMBER	LIBRARY-STAFF	one	one-or-more	identifying	manages
+type	er

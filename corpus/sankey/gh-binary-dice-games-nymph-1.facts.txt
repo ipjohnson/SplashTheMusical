@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9809d55189bb5fa
+accept	yes
+drawn	yes
+flow	Coal	Power	50
+flow	Gas	Heat	20
+flow	Gas	Power	30
+flow	Power	Homes	45
+flow	Power	Industry	35
+label	Coal
+label	Gas
+label	Heat
+label	Homes
+label	Industry
+label	Power
+type	sankey

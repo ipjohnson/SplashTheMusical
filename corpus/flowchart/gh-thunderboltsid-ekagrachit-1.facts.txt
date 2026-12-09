@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f3f06c9355049036
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ext	host	arrow	arrow	solid	Native Messaging · stdio u32 length + UTF-8 JSON
+edge	host	app	arrow	arrow	solid	Unix socket · same framing same-user only
+node	app	Ekagrachit.app	rect
+node	ext	Chrome extension	rect
+node	host	ekagrachit-host	rect
+type	flowchart-v2

@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9a737265822141b2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+node	A	Rows sorted by issue_d	rect
+node	B	Earlier 60 percent: training	rect
+node	C	Middle 20 percent: calibration and threshold selection	rect
+node	D	Latest 20 percent: untouched final test	rect
+type	flowchart-v2

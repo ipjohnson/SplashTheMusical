@@ -1,0 +1,9 @@
+flowchart LR
+  store[Store UI]
+  products[Products API]
+  appsvc[Azure App Service]
+  aoai[Azure OpenAI]
+
+  store --> products
+  products --> appsvc
+  products --> aoai

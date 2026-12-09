@@ -1,0 +1,41 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0256da594677df25
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CW	APR	none	arrow	solid
+edge	CW	REP	none	arrow	solid
+edge	CW	SLASH	none	arrow	solid
+edge	DISC	CW	none	arrow	solid
+edge	GRP	CW	none	arrow	solid
+edge	GRP	SP	none	arrow	solid
+edge	LIC	CW	none	arrow	solid
+edge	POL	CW	none	arrow	solid
+edge	REG	CW	none	arrow	solid
+edge	REP	DEC	none	arrow	solid
+edge	SEC	CW	none	arrow	solid
+edge	SP	BM	none	arrow	solid
+edge	SP	CW	none	arrow	solid
+edge	SUP	DEC	none	arrow	solid
+group	COST	Usage-based billing	BM,DISC,SP
+group	GOV	Governance and security	POL,REG,SEC
+group	ID	Identity and access	GRP,LIC
+group	OPS	Operate and decide	DEC,REP,SUP
+group	USE	Pilot use	APR,CW,SLASH
+node	APR	Approval controls	rect
+node	BM	Billing method capacity packs / P3 / pay-as-you-go	rect
+node	CW	Cowork	rect
+node	DEC	Expand / extend / pause / stop	rect
+node	DISC	Discovery setting	rect
+node	GRP	Pilot security group	rect
+node	LIC	Copilot licence	rect
+node	POL	Web search, plugin and skill policy	rect
+node	REG	Agent registry and settings	rect
+node	REP	Cost Management reports	rect
+node	SEC	Conditional Access, audit, retention	rect
+node	SLASH	/cost estimate	rect
+node	SP	Spending policies services, limits, alerts	rect
+node	SUP	Support and limit requests	rect
+type	flowchart-v2

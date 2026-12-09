@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4048182470425892
+box	edge	Acquired --> Valid	128.107	465.5	101.268	115.5
+box	edge	Invalid --> Validating	403.612	307.5	105.799	115.5
+box	edge	Invalid --> [*]end@root	417.143	460	72.935	115.5
+box	edge	Registered --> Validating	368.813	164	0	95.5
+box	edge	Valid --> Acquired	76	460	124.375	115.5
+box	edge	Valid --> Validating	248.708	307.5	108.504	115.5
+box	edge	Valid --> [*]end@root	258.375	460	160.763	115.5
+box	edge	Validating --> Invalid	380.412	302	90.332	115.5
+box	edge	Validating --> Valid	106.224	302	227.789	115.5
+box	edge	[*]start@root --> Registered	368.813	26	0	95.5
+box	edge-label	Acquired --> Valid	159.375	500	139.328	21
+box	edge-label	Invalid --> Validating	454.154	362	110.516	21
+box	edge-label	Invalid --> [*]end@root	462.578	500	54.469	21
+box	edge-label	Registered --> Validating	317.813	204	101.172	21
+box	edge-label	Valid --> Acquired	12	500	127.375	21
+box	edge-label	Valid --> Validating	180.708	362	135.391	21
+box	edge-label	Valid --> [*]end@root	318.703	500	54.469	21
+box	edge-label	Validating --> Invalid	331.506	362	97.813	21
+box	edge-label	Validating --> Valid	51.224	362	109.484	21
+box	edge-label	[*]start@root --> Registered	325.313	66	86.906	21
+box	node	Acquired	40.773	581	136	37
+box	node	Invalid	422.078	423	136	37
+box	node	Registered	300.813	127	136	37
+box	node	Valid	161.375	423	136	37
+box	node	Validating	300.813	265	136	37
+box	node	[*]end@root	410.143	581	14.013	14
+box	node	[*]start@root	361.813	12	14	14
+canvas	4	4	568.669	622
+font	Liberation Sans	388

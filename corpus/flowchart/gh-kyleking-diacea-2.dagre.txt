@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 97160c2df01afc4a
+layout	1
+graph	TB	50	20	50	8	8
+node	cloud		0	0
+node	vpc	cloud	0	0
+node	cluster	vpc	0	0
+node	api	cluster	152	45
+node	worker	cluster	152	45
+node	db	vpc	152	45
+node	gateway	cloud	152	45
+node	client		152	45
+edge	client	gateway	L_client_gateway_0	1	1	0	0	10	c
+edge	gateway	api	L_gateway_api_0	1	1	0	0	10	c
+edge	api	worker	L_api_worker_0	1	1	0	0	10	c
+edge	worker	db	L_worker_db_0	1	1	0	0	10	c
+edge	api	db	L_api_db_0	1	1	0	0	10	c
+size	383.5	591
+place	cloud	191.75	343	367.5	480
+place	vpc	191.75	390.5	327.5	335
+place	cluster	191.75	343	287.5	190
+place	api	214.5	295.5	152	45
+place	worker	159	390.5	152	45
+place	db	214.5	510.5	152	45
+place	gateway	214.5	150.5	152	45
+place	client	214.5	30.5	152	45
+route	client	gateway	L_client_gateway_0			214.5,53 214.5,78 214.5,103 214.5,128
+route	gateway	api	L_gateway_api_0			214.5,173 214.5,198 214.5,223 214.5,248 214.5,273
+route	api	worker	L_api_worker_0			188.21052631578948,318 159,343 159,368
+route	worker	db	L_worker_db_0			159,413 159,438 159,463 188.21052631578948,488
+route	api	db	L_api_db_0			240.78947368421052,318 270,343 270,390.5 270,438 270,463 240.78947368421052,488

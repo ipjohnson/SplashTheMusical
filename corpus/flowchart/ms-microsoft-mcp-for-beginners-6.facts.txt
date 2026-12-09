@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cd8503b20a5ebeb7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	Approved
+edge	G	I	none	arrow	solid	Rejected
+edge	H	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	Uporabniški poziv v MCP odjemalcu	rect
+node	B	Odjemalec izvaja OAuth s strežnikom	rect
+node	C	seznam_povezav	rect
+node	D	Ciljna omrežja povezana?	diam
+node	E	Agent sporoči, katera manjkajo	rect
+node	F	create_post brez scheduledTime -> osnutek	rect
+node	G	Človek pregleda osnutek	rect
+node	H	update_post: status=načrtovano	rect
+node	I	delete_post	rect
+node	J	Strežnik objavi ob načrtovanem času	rect
+node	K	linkedin_post_stats za angažiranost	rect
+type	flowchart-v2

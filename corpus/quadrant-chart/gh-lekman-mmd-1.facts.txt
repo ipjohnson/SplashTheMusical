@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source df34450ee08cd28a
+accept	yes
+axis	x-left	Low Effort
+axis	x-right	High Effort
+axis	y-bottom	Low Impact
+axis	y-top	High Impact
+drawn	yes
+label	AI suggestions
+label	Animated transitions
+label	Custom themes
+label	Dark mode toggle
+label	Do First
+label	Email notifications
+label	Export to CSV
+label	Feature Prioritization
+label	Fill In Later
+label	High Effort
+label	High Impact
+label	Keyboard shortcuts
+label	Low Effort
+label	Low Impact
+label	Mobile app
+label	Plan Carefully
+label	Real-time sync
+label	Reconsider
+point	AI suggestions	0.8	0.5
+point	Animated transitions	0.6	0.2
+point	Custom themes	0.2	0.25
+point	Dark mode toggle	0.15	0.7
+point	Email notifications	0.3	0.8
+point	Export to CSV	0.35	0.4
+point	Keyboard shortcuts	0.25	0.6
+point	Mobile app	0.85	0.75
+point	Real-time sync	0.75	0.85
+quadrant	1	Do First
+quadrant	2	Plan Carefully
+quadrant	3	Reconsider
+quadrant	4	Fill In Later
+title	Feature Prioritization
+type	quadrantChart
