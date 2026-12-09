@@ -1,8 +1,10 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
 using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Layout.Venn;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
 using VennJs = SplashTheMusical.Layout.Venn.VennLayout;
@@ -25,8 +27,8 @@ namespace SplashTheMusical.Diagrams.Venn;
 /// mermaid.js leaves venn.js's <c>Math.random</c>, which starts the layout of eight areas and more, unseeded. STM gives
 /// each call mulberry32 from seed 1, as <c>tools/oracle/venn.mjs</c> does. A text node is HTML in a
 /// <c>foreignObject</c>, which STM draws as SVG text centred in the same box, broken at spaces to its width, with lines
-/// as high as the font's rounded ascent and descent. The <c>handDrawn</c> look's rough.js outlines are drawn in the
-/// <c>classic</c> look.
+/// as high as the font's rounded ascent and descent. In the <c>handDrawn</c> look, rough.js draws the circles and the
+/// styled intersections from the render's <c>Math.random</c>, which the layout of eight areas and more does not share.
 /// </para>
 /// </remarks>
 internal static class VennLayoutStep
@@ -201,7 +203,7 @@ internal static class VennLayoutStep
 			var chart = VennJs.Chart(areas, width, chartHeight, 15, new Mulberry32(1).Next, check);
 			var layout = VennJs.Layout(areas, width, chartHeight, venn.Padding ?? 15, new Mulberry32(1).Next, check);
 
-			var drawn = Areas(renderSets, chart, themeColors, styleByKey, scale);
+			var drawn = Areas(renderSets, chart, layout, HandDrawn.For(config, context), themeColors, styleByKey, scale);
 			var textAreas = document.Texts.Count > 0 ? TextAreas(renderSets, layout, styleByKey, scale) : null;
 			return new VennLayout(width, venn.UseMaxWidth == false ? height : null, new SvgViewBox(0, 0, width, height), _rules)
 			{
@@ -213,9 +215,19 @@ internal static class VennLayoutStep
 			};
 		}
 
-		/// <summary>The areas of the chart's data: the render sets without those that name a set of size 0.</summary>
+		/// <summary>
+		/// The areas of the chart's data: the render sets without those that name a set of size 0. In the <c>handDrawn</c>
+		/// look, roughjs draws each set's circle of the <c>layout()</c> solution in place of its path, and then each
+		/// intersection that has a style's fill, cross-hatched.
+		/// </summary>
 		private List<VennAreaDrawing> Areas(
-			List<RenderSet> renderSets, VennSolution chart, List<string> themeColors, Dictionary<string, Dictionary<string, string>> styleByKey, double scale)
+			List<RenderSet> renderSets,
+			VennSolution chart,
+			VennSolution layout,
+			HandDrawn? hand,
+			List<string> themeColors,
+			Dictionary<string, Dictionary<string, string>> styleByKey,
+			double scale)
 		{
 			var removed = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var set in renderSets)
@@ -263,6 +275,7 @@ internal static class VennLayoutStep
 			var themeDark = Khroma.IsDark(Truthy("background") ?? "#f4f4f4");
 			var fontSize = JsNumber.ToString(48 * scale) + "px";
 			var drawn = new List<VennAreaDrawing>(data.Count);
+			var crossHatched = new List<(int Index, string Fill)>();
 			var circleIndex = 0;
 			for (var n = 0; n < data.Count; n++)
 			{
@@ -282,6 +295,7 @@ internal static class VennLayoutStep
 				var pathStyle = new InlineStyle();
 				var textStyle = new InlineStyle();
 				pathStyle.Set("fill-opacity", "0");
+				RoughDrawable? rough = null;
 				string className;
 				if (datum.Sets.Count == 1)
 				{
@@ -292,11 +306,34 @@ internal static class VennLayoutStep
 
 					var paletteColor = themeColors.Count > 0 ? themeColors[i % themeColors.Count] : null;
 					var baseColor = NonEmpty(custom, "fill") ?? paletteColor ?? Value("primaryColor");
-					pathStyle.Set("fill", baseColor);
-					pathStyle.Set("fill-opacity", custom?.GetValueOrDefault("fill-opacity") ?? "0.1");
-					pathStyle.Set("stroke", NonEmpty(custom, "stroke") ?? baseColor);
-					pathStyle.Set("stroke-width", NonEmpty(custom, "stroke-width") ?? JsNumber.ToString(5 * scale));
-					pathStyle.Set("stroke-opacity", "0.95");
+					var strokeColor = NonEmpty(custom, "stroke") ?? baseColor;
+					var strokeWidth = NonEmpty(custom, "stroke-width") ?? JsNumber.ToString(5 * scale);
+					if (hand is not null)
+					{
+						if (layout.Circles.TryGetValue(datum.Sets[0], out var circle))
+						{
+							rough = RoughGenerator.Circle(circle.X, circle.Y, circle.Radius * 2, hand.Defaults() with
+							{
+								Roughness = 0.7,
+								Fill = Khroma.Transparentize(baseColor ?? "undefined", 0.7),
+								FillStyle = "hachure",
+								FillWeight = 2,
+								HachureGap = 8,
+								HachureAngle = -41 + (i * 60),
+								Stroke = strokeColor ?? "undefined",
+								StrokeWidth = Sankey.SankeyNumber.ParseFloat(strokeWidth),
+							});
+						}
+					}
+					else
+					{
+						pathStyle.Set("fill", baseColor);
+						pathStyle.Set("fill-opacity", custom?.GetValueOrDefault("fill-opacity") ?? "0.1");
+						pathStyle.Set("stroke", strokeColor);
+						pathStyle.Set("stroke-width", strokeWidth);
+						pathStyle.Set("stroke-opacity", "0.95");
+					}
+
 					var textColor = NonEmpty(custom, "color")
 						?? (themeDark ? Khroma.Lighten(baseColor ?? "undefined", 30) : Khroma.Darken(baseColor ?? "undefined", 30));
 					textStyle.Set("font-size", fontSize);
@@ -308,8 +345,16 @@ internal static class VennLayoutStep
 					textStyle.Set("fill", "#444");
 					textStyle.Set("font-size", fontSize);
 					textStyle.Set("fill", custom?.GetValueOrDefault("color") ?? Value("vennSetTextColor") ?? Value("primaryTextColor") ?? Value("textColor"));
-					pathStyle.Set("fill-opacity", NonEmpty(custom, "fill") is not null ? "1" : "0");
-					pathStyle.Set("fill", custom?.GetValueOrDefault("fill") ?? "transparent");
+					if (hand is null)
+					{
+						pathStyle.Set("fill-opacity", NonEmpty(custom, "fill") is not null ? "1" : "0");
+						pathStyle.Set("fill", custom?.GetValueOrDefault("fill") ?? "transparent");
+					}
+					else if (NonEmpty(custom, "fill") is { } customFill)
+					{
+						crossHatched.Add((drawn.Count, customFill));
+					}
+
 					className = "venn-area venn-intersection";
 				}
 
@@ -321,7 +366,27 @@ internal static class VennLayoutStep
 					label,
 					Math.Floor(centre.X),
 					Math.Floor(centre.Y),
-					Rule("text", textStyle)));
+					Rule("text", textStyle))
+				{
+					Rough = rough,
+				});
+			}
+
+			// mermaid.js styles every circle before any intersection, so their roughjs calls come in that order.
+			foreach (var (index, fill) in crossHatched)
+			{
+				var area = drawn[index];
+				var path = RoughGenerator.Path(area.Path.ToString(), hand!.Defaults() with
+				{
+					Roughness = 0.7,
+					Fill = Khroma.Transparentize(fill, 0.3),
+					FillStyle = "cross-hatch",
+					FillWeight = 2,
+					HachureGap = 6,
+					HachureAngle = 60,
+					Stroke = "none",
+				});
+				drawn[index] = area with { Rough = path };
 			}
 
 			return drawn;

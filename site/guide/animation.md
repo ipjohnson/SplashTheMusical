@@ -4,10 +4,12 @@ A diagram can carry an animation in its front matter's `animation:` block. STM's
 plays, pauses and steps it with a control bar. mermaid.js, GitHub and every other Mermaid renderer ignore the block and
 draw the finished diagram, so an animated source stays a valid Mermaid source.
 
-STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, and class, ER and requirement diagrams, whose relations a
-route names by their ends. It animates gantt charts, timelines and user journeys too, whose tasks and periods are named
-by their text or their number, such as `task:2`, and a gantt chart's `sweep` moves a playhead through its plan. It moves a kanban board's cards between columns,
-and opens a mindmap's or a tree view's branches. Each example below is the SVG `stm render` writes from the source shown
+STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, block, use case, agentflow, architecture
+and C4 diagrams, and class, ER and requirement diagrams, whose relations a route names by their ends. It animates gantt
+charts, timelines and user journeys too, whose tasks and periods are named by their text or their number, such as
+`task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. It moves a
+kanban board's cards between columns, and opens a mindmap's or a tree view's branches. Each example below is the SVG
+`stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 
@@ -28,10 +30,10 @@ gives in short.
 
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
 the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
-draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart
-flows along its longest path, a sequence or ZenUML diagram plays its messages, a state diagram runs each of its
-transitions in turn, an architecture or C4 diagram flows along its longest path, a C4 dynamic diagram plays its
-numbered relations in order, and a git graph lands its commits in order. A
+draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart,
+block, use case, agentflow, class, ER, requirement, architecture or C4 diagram flows along its longest path, a sequence
+or ZenUML diagram plays its messages, a state diagram runs each of its transitions in turn, a C4 dynamic diagram plays
+its numbered relations in order, and a git graph lands its commits in order. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -164,6 +166,17 @@ does not have is a problem that names the transitions the state has.
 <<< @/public/animation/state-run.mmd{yaml}
 
 <AnimatedDiagram name="state-run" />
+
+## Other graphs
+
+Block, use case and agentflow diagrams animate as a flowchart does, with the same actions and presets. Their links have
+no ids, so a route names a link by its ends, such as `Release brief -> Drafting Agent`, and `|text|` picks one by its
+label. A composite block, a system boundary and a flow are groups, which `build` reveals with their first member. A use
+case diagram's `include` and `extend` relationships are named `|include|` and `|extend|`.
+
+<<< @/public/animation/agentflow-steps.mmd{yaml}
+
+<AnimatedDiagram name="agentflow-steps" />
 
 ## Plans and timelines
 

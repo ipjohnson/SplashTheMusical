@@ -332,6 +332,15 @@ internal static class FlowchartStyles
 				}
 			}
 
+			// A background's paths take its style as mermaid.js writes it on each, over their own stroke and fill.
+			foreach (var background in drawing.Backgrounds)
+			{
+				if (background.NodeStyles.Length > 0)
+				{
+					Add(background.StyleClass = Next(), [">:not(.label)", ">:not(.label) *"], background.NodeStyles, important: true, colorAsFill: false);
+				}
+			}
+
 			foreach (var node in drawing.Nodes)
 			{
 				if (node.Subgraph is { } subgraph)

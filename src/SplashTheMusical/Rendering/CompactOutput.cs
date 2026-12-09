@@ -28,6 +28,14 @@ internal sealed class CompactOutput
 	/// </summary>
 	public const int RoughDecimals = 3;
 
+	/// <summary>
+	/// The decimals of what places a line of text vertically: a <c>viewBox</c>, a <c>transform</c>'s translations and
+	/// angles, and <c>y</c> and <c>dy</c>. Chromium paints a line of text on its baseline rounded to a whole pixel, and
+	/// these add up, so 2 decimals moved an ER edge label whose baseline lay 0.002 units from a pixel's edge by a whole
+	/// pixel.
+	/// </summary>
+	public const int PlacementDecimals = 3;
+
 	/// <summary>The decimals of a factor of <c>scale()</c>, <c>matrix()</c>, <c>skewX()</c> or <c>skewY()</c>, which multiplies what it holds.</summary>
 	public const int FactorDecimals = 6;
 
@@ -220,8 +228,13 @@ internal sealed class CompactOutput
 	/// </summary>
 	public ReadOnlySpan<char> Value(string name, ReadOnlySpan<char> value) =>
 		name == "class" ? Classes(value)
-		: RoundedAttributes.Contains(name) ? Round(value, name == "transform", name == "d" && value.Contains(", ", StringComparison.Ordinal) ? RoughDecimals : Decimals)
+		: RoundedAttributes.Contains(name) ? Round(value, name == "transform", DecimalsOf(name, value))
 		: value;
+
+	private static int DecimalsOf(string name, ReadOnlySpan<char> value) =>
+		name is "transform" or "viewBox" or "y" or "dy" ? PlacementDecimals
+		: name == "d" && value.Contains(", ", StringComparison.Ordinal) ? RoughDecimals
+		: Decimals;
 
 	// An id the document names in a url(#id) or an href="#id". An id that XML or CSS would escape counts as named, because
 	// its references are not compared.

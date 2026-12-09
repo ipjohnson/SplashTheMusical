@@ -237,6 +237,26 @@ public class RequirementRenderTests
 		svg.Should().Contain("fill-rule=\"evenodd\"");
 	}
 
+	[Test]
+	public void AClassDefWritesNoStylesheetRuleOfItsOwn()
+	{
+		var svg = Mermaid.Default.RenderSvg("""
+			---
+			config:
+			  htmlLabels: false
+			---
+			requirementDiagram
+			  requirement r {
+			    id: 1
+			  }
+			  classDef blue stroke:lightblue
+			  class r blue
+			""");
+
+		svg.Should().NotContain(".blue path");
+		svg.Should().Contain("stroke:lightblue");
+	}
+
 	private static RequirementLayout Layout(string source)
 	{
 		var document = (RequirementDocument)Mermaid.Default.Parse(source);

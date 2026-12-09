@@ -3,12 +3,10 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
-/// and C4 diagrams, git graphs, gantt charts, timelines, user journeys, kanban boards, mindmaps and tree views, with
+/// Writes STM's stylesheet output of animated diagrams, with
 /// <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for
-/// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a
-/// folder with <c>stylesheet.svg</c>,
-/// <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
+/// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a folder
+/// with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
 /// </summary>
 public class AnimationSvgsTests
 {
@@ -130,6 +128,12 @@ public class AnimationSvgsTests
 		("sequence/play-note", $"---\n{SequencePlay}\n---\n{SequenceNotes}"),
 		("zenuml/play", $"---\n{ZenUmlPlay}\n---\n{ZenUml}"),
 		("zenuml/auto", $"---\nanimation: auto\n---\n{ZenUml}"),
+		("block/steps", $"---\nanimation:\n  steps:\n    - travel: Client -> API -> Queue\n    - mark: {{ Worker: fail }}\n      highlight: Database\n    - travel: Worker -> DB |write|\n---\n{Block}"),
+		("block/auto", $"---\nanimation: auto\n---\n{Block}"),
+		("usecase/steps", $"---\nanimation:\n  steps:\n    - travel: Customer -> Checkout\n    - travel: Checkout -> Browse |include|\n    - mark: {{ Track delivery: ok, Support -> Track: ok }}\n---\n{Usecase}"),
+		("usecase/build", $"---\nanimation: build\n---\n{Usecase}"),
+		("agentflow/steps", $"---\nanimation:\n  steps:\n    - travel: Brief -> Draft copy -> spell_check\n    - highlight: Style guide\n      flow: Draft copy -> Style guide\n    - fail: spell_check\n---\n{AgentflowLine}"),
+		("agentflow/auto", $"---\nanimation: auto\n---\n{Agentflow}"),
 		("gantt/auto", $"---\nanimation: auto\n---\n{GanttChart}"),
 		("gantt/sweep", $"---\nanimation:\n  steps:\n    - label: Design starts the release\n      sweep: 2024-01-06\n    - label: The UI is built early\n      sweep: 2024-01-16\n      badge: {{ at: Build UI, text: early, as: ok }}\n    - label: Launch\n      sweep: end\n      note: {{ span: task:1..task:2, text: two weeks }}\n---\n{GanttChart}"),
 		("timeline/auto", $"---\nanimation: auto\n---\n{TimelineChart}"),
@@ -178,6 +182,74 @@ public class AnimationSvgsTests
 		    lib/
 		      util.ts
 		  README.md
+		""";
+
+	// corpus/agentflow/docs-agentflow-004.mmd
+	private const string AgentflowLine = """
+		agentflow-beta LR
+		  brief["Brief"]@{ shape: input }
+		  draft["Draft copy"]@{ shape: task }
+		  spellcheck["spell_check"]@{ shape: tool }
+		  guide["Style guide"]@{ shape: refdoc }
+		  publish["Publish"]@{ shape: action }
+
+		  brief --> draft --> spellcheck --> publish
+		  draft -.- guide
+		""";
+
+	// corpus/block/mermaider-block-labelled-edges.mmd
+	private const string Block = """
+		block-beta
+		columns 3
+		  Client["Client"] space API["API"]
+		  space space space
+		  Queue["Queue"] Worker["Worker"] DB["Database"]
+		  Client -- "request" --> API
+		  API -- "enqueue" --> Queue
+		  Queue -- "pull" --> Worker
+		  Worker -- "write" --> DB
+		""";
+
+	// corpus/usecase/docs-usecase-002.mmd
+	private const string Usecase = """
+		usecase-beta
+		direction LR
+		actor Customer
+		actor Support
+		systemBoundary Storefront
+		  Browse("Browse catalogue")
+		  Checkout("Checkout")
+		end
+		systemBoundary Fulfilment
+		  Track("Track delivery")
+		end
+		Customer --> Browse
+		Customer --> Checkout
+		Customer --> Track
+		Support --> Track
+		Checkout ..> : include Browse
+		""";
+
+	// corpus/agentflow/docs-agentflow-002.mmd
+	private const string Agentflow = """
+		agentflow-beta TB
+		  brief["Release brief"]@{ shape: input }
+		  flow writer["Drafting Agent"]
+		    draft["Draft the notes"]@{ shape: task }
+		    lookup["changelog_search"]@{ shape: tool }
+		    guide["Tone of voice"]@{ shape: refdoc }
+		    draft --> lookup
+		    draft -.- guide
+		  end
+		  flow reviewer["Review Agent"]
+		    check["Check the claims"]@{ shape: task }
+		    ok["Accurate?"]@{ shape: decision }
+		    check --> ok
+		  end
+		  publish["Publish"]@{ shape: action }
+		  brief --> writer
+		  writer --> reviewer
+		  ok --> publish
 		""";
 
 	private const string GitGraph = """
