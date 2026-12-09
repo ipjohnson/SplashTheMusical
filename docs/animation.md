@@ -24,9 +24,10 @@ ipjohnson/SplashTheMusical#514, where a C4 dynamic diagram plays its numbered re
 [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) of ipjohnson/SplashTheMusical#515, with a
 gantt's `sweep`, and the [git graphs](#git-graphs) of the same issue, whose commits land in order. So do the
 [kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) of ipjohnson/SplashTheMusical#516,
-with a board's `move` and a tree's `expand`, and the
-[treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) of
-ipjohnson/SplashTheMusical#517, with `trace` and the lit region of a Venn overlap. Its
+with a board's `move` and a tree's `expand`. So do the
+[XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) of ipjohnson/SplashTheMusical#517, with an XY
+chart's `set`, and the [treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) of
+the same issue, with `trace` and the lit region of a Venn overlap. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -241,6 +242,10 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Git graph | `play` of each commit in the order it lands, one per step |
 | Kanban | No steps, and the highlight `node` on the busiest column, the first with the most cards |
 | Mindmap, tree view | No steps, and the highlight `node` on the root |
+| XY chart | No steps, and the highlight `biggest`: the biggest bars ringed and breathing. A chart without bars builds |
+| Pie | No steps, and the highlight `biggest`: the biggest slices ringed and pulled out and back |
+| Radar | No steps, and the highlight `biggest`: the widest curves ringed and breathing |
+| Quadrant | No steps, and the highlight `biggest`: the points nearest the top right ringed and moved towards it and back |
 | Treemap | No steps, and the highlight of the biggest tiles: ringed and breathing |
 | Venn | No steps, and the highlight of the labelled overlaps, else of the biggest sets |
 | Packet | No steps, and the highlight of the widest fields |
@@ -268,7 +273,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Git graph | Each commit is a position, in the order it lands, with the arrows into it and the branches it is the first commit of. With `from`, the commits before it and their branches are visible from the start, and so is a branch without commits. |
 | Gantt | Tasks by start, those that start together in one position, then in the db's order. Sections come with their first task. |
 | Timeline, journey | Periods or tasks in the order they are drawn, one per position. Sections come with their first period or task. |
-| Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
+| XY, pie, radar, quadrant chart | Entries in source order, one per position: an XY chart's bars and line plots in the order of the plots, a pie's slices, a radar's curves and a quadrant chart's points. Titles, axes, legends and quadrants are no target, so they are visible from the start. |
 | Kanban | Cards column by column, one per position. A column comes with its first card, or alone when it has none. |
 | Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. |
 | Treemap | Tiles in source order, one per position. A section comes with its first tile. |
@@ -327,6 +332,7 @@ animation:
 | `sweep` | Moves a gantt chart's playhead to a date, a task's end or `end`. Each task grows behind it, as [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) says. |
 | `move` | Slides kanban cards to the bottom of another column, as [kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) says. |
 | `expand` | Grows a mindmap's or a tree view's node's subtree out of it, level by level. It is hidden until then. |
+| `set` | Grows or shrinks an XY chart's bars from their baseline to a value, which shows beside the bar's end, as [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) says. |
 | `trace` | Lights every link on a way from one node to another, `trace: Source -> Target`, as [treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) says. |
 
 `travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
@@ -376,6 +382,7 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `sweep` | One track of `nodes` for every sweep: `sweep` of where the playhead stands at the step's begin, the plan's start before the first, and of the new date at the step's end, `linear` |
 | `move` | `move` of the column the card stands in at the step's begin, and of the new column at the middle of the step, `ease-in-out`. A card already in the column adds nothing |
 | `expand` | Per level of the subtree, in its equal share of the step: on each node `opacity` from 0 at the share's begin to 1 at its middle, `ease-out`, and on each edge into it a `travel` with `draw: true` over the first half of the share |
+| `set` | Per bar, `value` of the value the bar shows at the step's begin, its data before the first `set`, and of the new value at the middle of the step, with `ease-out`. A track whose first step begins after 0 starts with the first value at 0 |
 | `trace` | `highlight` of each link on the way, and `focus` of each, in the scope's order |
 
 The failure actions expand as [failure actions](#failure-actions) says, and `run` and `try` as
@@ -862,10 +869,13 @@ animation:
 
 `as` is optional and takes `ok`, `fail`, `warn` or `info`. `biggest` and `lowest` pick the target from the diagram's
 data and highlight it as `node` does, or a link as `path` does, written alone, `- lowest`, or with a role,
-`- { lowest: true, as: fail }`. A journey has data: `lowest` picks its lowest-scored tasks and `biggest` its highest. A
-treemap's tiles, a Venn diagram's sets, a packet's fields and a sankey diagram's flows have data too, as
+`- { lowest: true, as: fail }`. A journey has data: `lowest` picks its lowest-scored tasks and `biggest` its highest.
+So do the charts, as [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) says. A treemap's tiles,
+a Venn diagram's sets, a packet's fields and a sankey diagram's flows have data too, as
 [treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) says. A type without data,
-such as a flowchart or a sequence diagram, draws neither, and each is a `PropertyNotApplicable` problem there.
+such as a flowchart or a sequence diagram, draws neither, and each is a `PropertyNotApplicable` problem there. An element with a
+direction to pull out along, a pie's slice or a quadrant chart's point, breathes by moving `AnimationReader.HighlightPull`, 10 units, out along it
+and back each cycle, a `translate` track in place of the `scale`.
 
 Each highlight moves in whole cycles over the loop, from the intro's end to the end of the last step, so the loop
 restarts on the value it ends on. A breath or a sheen takes about `AnimationReader.HighlightCycle`, 2 s, rounded so the
@@ -967,7 +977,7 @@ name. Otherwise it is the default label of its first action:
 | `move` | "cards → column" with the labels of the cards and of the column |
 | `expand` | As `show` |
 | `trace` | "from → to" with the labels of its two nodes |
-| `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
+| `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost`, `set` | The first target's label, as `travel` gives it for an edge or a message |
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
 | `cascade`, `retry` | "from → to" with the labels of the route's first and last nodes |
@@ -1026,6 +1036,7 @@ animation:
 | `note` | A text, `{ text, as }` or `none`, on a target of the messages, tasks or periods it brackets | `opacity` of each note's overlay | `Opacity` on each note's layer |
 | `sweep` | A date in the chart's `dateFormat` or ISO 8601, a task, whose end it names, `start` or `end`, on a gantt chart's tasks | Lowered after the layout to `opacity`, `translate` and `dash` of overlays and the tasks' `opacity` | The same, on their layers |
 | `move` | A column's id or label, on a kanban board's cards | Lowered after the layout to the cards' `translate` and the `opacity` of overlays | The same, on their layers |
+| `value` | A number, on an XY chart's bars | Lowered after the layout to `opacity` and `dash` of overlays and the bars' `opacity` | The same, on their layers |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
 
@@ -1233,6 +1244,58 @@ subtree with it, in the step form and in a track. `expand` on another type is `P
 `KanbanAnimation`, `MindmapAnimation` and `TreeViewAnimation` build each type's targets, and `AnimationScope.Branches`
 holds a tree's children.
 
+### XY, pie, radar and quadrant charts
+
+A chart's elements have no ids, so a target names one by its label, or by number where the label repeats:
+
+| Type | Nodes | Drawn as one element | `biggest`, and `lowest` |
+|---|---|---|---|
+| XY chart | Each bar by its category or `bar:<n>`, counted through the bar plots in source order, and each line plot by its title or `line:<n>` | A bar and its data label, in two layers. A line plot's path and its point labels | The bars of the largest value, and of the smallest |
+| Pie | Each slice it draws by its label or `slice:<n>`, in the order of the sections | A slice's arc and its percentage, in two layers | The slices of the largest value, and of the smallest |
+| Radar | Each curve it draws by its name, its label or `curve:<n>` in source order | A curve | The curves that enclose the most area, and the least |
+| Quadrant | Each point by its text or `point:<n>` in source order | A point's circle and its text | The points nearest the top right corner, and the bottom left |
+
+A category that two bar plots share names two bars, which is an `UnknownTarget` problem that names both, so a target
+names one of them by number. A slice of under 1% of the sum, which mermaid.js does not draw, and a curve without a
+value for every axis are no element. A radar ranks its curves by the sum of the products of the radii on neighbouring
+axes, which is the curve's area over the sine of the angle between two axes, rounded to 9 places so curves of the same
+area tie. A highlight of a slice pulls it out along the middle of its arc rather than scaling it, and the ring a mark
+draws around a slice covers the slice pulled out. A highlight moves a quadrant chart's point towards the top right corner and
+back in the same way, because the stylesheet would scale the point's text about the text's own centre and the layered
+output about the circle's. A point's circle and its text are two parts of its layer, so a `highlight` step's pulse
+scales the circle about its own centre in both outputs.
+
+`set` grows or shrinks an XY chart's bar from its baseline:
+
+```yaml
+animation:
+  steps:
+    - label: The plan for Q3
+      focus: Q3
+    - label: Q3 came in at 45
+      set: { bar: Q3, value: 45 }
+      mark: { Q3: fail }
+```
+
+It takes a map of `bar` and `value`, or a list of them, and moves each bar it names from the value it shows, its own
+before the first `set`, to the value over the first half of the step. A `bar` that names no bar, such as a line plot,
+is a `PropertyNotApplicable` problem, and so is a `set` or a `value` track on another type. `build` grows each
+position's bars from 0 to their own values in the same way, and shows the line plots.
+
+The model keeps a set as a `value` track of numbers. After the layout, `AnimationBars` lowers it, as `AnimationSweeps`
+lowers a sweep, to what both players draw:
+
+- per bar, a growth, a line from the bar's baseline to the plot's far edge as thick as the bar in the bar's fill, such
+  as `bar:3~grow-0`, whose `dash` track draws as much of it as the value reaches, with each key's ease;
+- per value the bar holds still at other than its own, a pill with the number beyond the end the value reaches, above a
+  bar that stands and right of one that lies, such as `bar:3~value-0`, shown while the bar holds that value;
+- the bar's own `opacity`, 1 while it holds its own value and 0 otherwise, and the growth's the other way, so a chart
+  that ends on its data ends with the bar the still chart draws.
+
+`XyChartModule` gives each bar's baseline, far edge and scale through `IBarRenderer`, and `XyChartRenderer` draws each
+growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnimation`, `RadarAnimation` and
+`QuadrantAnimation` build each type's targets, and `AnimationOrder.Entries` their natural order.
+
 ### Treemaps, Venn diagrams, packets and sankeys
 
 These charts have no ids, so a target is a name, a number where a name repeats, or a sankey's route. Each plays every
@@ -1349,7 +1412,7 @@ public readonly record struct AnimationProblem(
 | `ReferenceCycle` | Error | References that depend on each other | Every track in the cycle |
 | `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
-| `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a pie chart | The option |
+| `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a packet diagram | The option |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time. A travel without a dot, a token, a stream or a link change only lights its path and overlaps nothing | The earlier track, from the overlap on |
 | `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 

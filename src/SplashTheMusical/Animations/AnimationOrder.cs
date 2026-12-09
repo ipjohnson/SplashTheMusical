@@ -41,6 +41,9 @@ internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path 
 	/// </summary>
 	public const string Highlight = "node";
 
+	/// <summary>A chart's auto: no steps, and the standing highlight <c>biggest</c>.</summary>
+	public const string Biggest = "biggest";
+
 	/// <summary>What the auto <see cref="Highlight"/> highlights when it names more than one node, or a link.</summary>
 	public IReadOnlyList<ScopeElement> Lit { get; init; } = [];
 }
@@ -60,6 +63,9 @@ internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument docum
 /// </summary>
 internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> Positions, IReadOnlyList<ScopeElement> Edges)
 {
+	/// <summary>The order of a chart: each element its own position, in document order, as a chart's entries come in source order.</summary>
+	public static AnimationOrder Entries(AnimationScope scope) => new([.. scope.Elements.Select(e => (IReadOnlyList<ScopeElement>)[e])], []);
+
 	/// <summary>
 	/// The order of a tree, a mindmap or a tree view: its root, or the node <paramref name="from"/> names, then each level
 	/// below it, a node with the edge into it, and its edges in the order the scope gives them.

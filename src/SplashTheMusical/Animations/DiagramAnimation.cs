@@ -215,6 +215,12 @@ public enum AnimationProperty
 	/// and a column grows to hold its cards.
 	/// </summary>
 	Move,
+
+	/// <summary>
+	/// <c>value</c>, an <see cref="AnimationNumber"/>: the value an XY chart's bar shows, which it grows or shrinks to from
+	/// its baseline, eased between two keys, with the number beyond its end once it holds still.
+	/// </summary>
+	Value,
 }
 
 /// <summary>The role a <c>mark</c> gives an element, and the colours of a badge or a count.</summary>

@@ -390,6 +390,7 @@ public enum AnimationProperty : int
   Sweep = 20
   Translate = 1
   Travel = 7
+  Value = 22
 public enum AnimationRole : int
   Fail = 1
   Info = 3

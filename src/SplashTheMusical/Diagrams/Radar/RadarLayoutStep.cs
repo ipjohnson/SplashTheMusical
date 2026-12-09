@@ -132,7 +132,7 @@ internal static class RadarLayoutStep
 	/// <c>Math.max(...curves.map((curve) => Math.max(...curve.entries)))</c>: negative infinity without curves or
 	/// values, and NaN when a value is NaN.
 	/// </summary>
-	private static double CurvesMax(double[][] values)
+	internal static double CurvesMax(double[][] values)
 	{
 		var max = double.NegativeInfinity;
 		foreach (var entries in values)

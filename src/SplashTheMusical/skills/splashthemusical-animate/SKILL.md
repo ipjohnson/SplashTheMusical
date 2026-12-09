@@ -1,6 +1,6 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline, user journey, kanban board, mindmap, tree view, treemap, Venn, packet or sankey diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline, user journey, kanban board, mindmap, tree view, XY chart, pie, radar or quadrant chart, treemap, Venn, packet or sankey diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
@@ -8,8 +8,9 @@ description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use ca
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
 valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams, git graphs, gantt charts,
-timelines, user journeys, kanban boards, mindmaps, tree views, treemaps, and Venn, packet and sankey diagrams animate,
-and so do block, use case, agentflow, architecture and C4 diagrams, which take a flowchart's actions. Another type reports
+timelines, user journeys, kanban boards, mindmaps, tree views, XY charts, pie charts, radar charts, quadrant charts,
+treemaps, and Venn, packet and sankey diagrams animate, and so do block, use case, agentflow, architecture and C4
+diagrams, which take a flowchart's actions. Another type reports
 `the <type> diagram has no animation targets yet`.
 
 ## How to write one
@@ -29,9 +30,10 @@ flowchart, block, use case, agentflow, class, ER, requirement, architecture or C
 or ZenUML diagram drawn in turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic
 diagram drawn in turn, or each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the
 plan, a timeline's periods arrive in turn, and a journey rings its lowest-scored task as a failure. A kanban board's
-busiest column breathes, and a mindmap's or a tree view's root is ringed and breathes. A treemap rings its biggest
-tile, a Venn diagram its labelled overlaps or else its biggest set, a packet its widest field, and a sankey diagram
-lights its biggest flow.
+busiest column breathes, and a mindmap's or a tree view's root is ringed and breathes. A chart rings its biggest entry:
+an XY chart's biggest bar, a pie's biggest slice, which pulls out, a radar's widest curve and the quadrant point nearest
+the top right. A treemap rings its biggest tile, a Venn diagram its labelled overlaps or else its biggest set, a
+packet its widest field, and a sankey diagram lights its biggest flow.
 
 | Preset | What it does |
 |---|---|
@@ -63,6 +65,7 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `sweep` | A gantt chart's plan gets this far: each task grows as the playhead passes it. | A date such as `2024-01-16`, a task, or `end` |
 | `move` | Work moves on a kanban board: the cards slide to the bottom of another column. | `{ cards: [Fix login], to: Review }`, by id or label |
 | `expand` | A mindmap's or a tree view's node opens: its subtree grows out of it, level by level. | Nodes, such as `Research` or `src/lib` |
+| `set` | An XY chart's bar changes: it grows or shrinks from its baseline to the value, which shows beside it. | `{ bar: Q3, value: 75 }`, or a list of them |
 | `trace` | Everything that flows from one node to another. Every link on a way between them lights and the rest dims. | A route of two nodes, such as `Gas -> Industry` |
 | `highlight` | Look at this for one step. | Targets |
 | `focus` | Look only at these. Everything else dims. | Targets, `{ at, close: true }` to zoom, or `all` to end it |
@@ -138,6 +141,12 @@ id too, or by number: `task:2`, `period:3`, `section:1`, and a range such as `ta
 timeline's period comes with its events. A journey's `mark` rings the task's face, and `highlights: [lowest]` rings
 its lowest-scored task. A period that is a year names it bare or quoted, `show: "2020"`.
 
+Charts have no links either. Name a pie's slice by its label or `slice:2`, a quadrant chart's point by its text or
+`point:3`, a radar's curve by its name, its label or `curve:1`, and an XY chart's bar by its category or `bar:4`,
+counted through the bar plots, and a line plot by its title or `line:1`. A category two bar plots share names two
+bars, so name one by number. `highlights: [biggest]` and `[lowest]` let the data pick, and `build` grows an XY chart's
+bars from their baseline.
+
 Treemaps, Venn and packet diagrams have no links either. Name a treemap's tile or section by its name, or `tile:2`,
 `section:1`; a Venn set by its id or label and an overlap by its label or its sets joined with `&`, such as
 `Desirable&Feasible`; a packet's field by its label or `field:3`. A `focus` on a Venn overlap lights its region. A
@@ -188,9 +197,10 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
-- Animating a pie chart or other diagram. Only flowcharts, sequence, ZenUML, state, block, use case, agentflow, class,
-  ER, requirement, architecture and C4 diagrams, git graphs, gantt charts, timelines, user journeys, kanban boards,
-  mindmaps, tree views, treemaps, and Venn, packet and sankey diagrams animate.
+- Animating a type not listed here. Only flowcharts, sequence, ZenUML, state, block, use case, agentflow, class, ER,
+  requirement, architecture and C4 diagrams, git graphs, gantt charts, timelines, user journeys, kanban boards,
+  mindmaps, tree views, XY charts, pie charts, radar charts, quadrant charts, treemaps, and Venn, packet and sankey
+  diagrams animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples
@@ -419,6 +429,24 @@ mindmap
       History
     Research
       Effects
+```
+
+A quarter that falls short:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: The plan for Q3
+      focus: Q3
+    - label: Q3 came in at 45
+      set: { bar: Q3, value: 45 }
+      mark: { Q3: fail }
+---
+xychart
+  x-axis [Q1, Q2, Q3, Q4]
+  y-axis "Sales" 0 --> 100
+  bar [40, 55, 75, 60]
 ```
 
 Where the energy goes, on a sankey diagram:

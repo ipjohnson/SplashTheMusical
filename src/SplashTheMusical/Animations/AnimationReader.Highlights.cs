@@ -18,6 +18,9 @@ internal sealed partial class AnimationReader
 	/// <summary>The scale a <c>node</c> highlight breathes out to at the middle of each cycle.</summary>
 	internal const double HighlightBreath = 1.05;
 
+	/// <summary>How far a <c>node</c> highlight pulls an element with a direction out at the middle of each cycle.</summary>
+	internal const double HighlightPull = 10;
+
 	/// <summary>The role a <c>node</c> or <c>path</c> highlight without <c>as</c> takes, the look's colour of <c>active</c>.</summary>
 	internal const AnimationRole HighlightAccent = AnimationRole.Info;
 
@@ -164,7 +167,7 @@ internal sealed partial class AnimationReader
 
 					// A participant's boxes are one layer of the manifest, which scales about one centre where the stylesheet
 					// scales each box about its own, so a participant keeps its ring without the breath.
-					var breathing = nodes with { Elements = nodes.Elements.Where(e => e.Element.Kind != AnimationElementKind.Participant).ToList() };
+					var breathing = nodes with { Elements = nodes.Elements.Where(e => e.Element.Kind != AnimationElementKind.Participant && e.Pull is null).ToList() };
 					Lit(breathing, AnimationProperty.Scale, target, taken, lit, b =>
 					{
 						b.Key(intro, MermaidValue.FromNumber(1), null);
@@ -175,6 +178,23 @@ internal sealed partial class AnimationReader
 							b.Key(Add(start, length), MermaidValue.FromNumber(1), "ease-in-out");
 						}
 					});
+
+					// An element that pulls out, such as a pie's slice or a quadrant chart's point, moves out along its direction
+					// and back each cycle.
+					foreach (var pulled in nodes.Elements.Where(e => e.Pull is not null))
+					{
+						var (x, y) = pulled.Pull!.Value;
+						Lit(new TargetDraft(TargetOf(pulled), [pulled]), AnimationProperty.Translate, target, taken, lit, b =>
+						{
+							b.Key(intro, Point(0, 0), null);
+							for (var k = 0; k < cycles; k++)
+							{
+								var (start, length) = Part(intro, loop, k, cycles);
+								b.Key(Add(start, Half(length)), Point(Math.Round(x * HighlightPull, 3), Math.Round(y * HighlightPull, 3)), "ease-in-out");
+								b.Key(Add(start, length), Point(0, 0), "ease-in-out");
+							}
+						});
+					}
 				}
 
 				break;
@@ -224,6 +244,8 @@ internal sealed partial class AnimationReader
 			}
 		}
 	}
+
+	private static MermaidValue Point(double x, double y) => MermaidValue.FromItems([MermaidValue.FromNumber(x), MermaidValue.FromNumber(y)]);
 
 	private static bool IsLink(ScopeElement element) => element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message;
 

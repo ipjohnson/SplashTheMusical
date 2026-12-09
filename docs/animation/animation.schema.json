@@ -262,6 +262,13 @@
           "description": "On a mindmap or a tree view, grows each target node's subtree out of it level by level, each level in an equal share of the step. The subtree is hidden until then, and the subtree of a node a later step expands waits for that step.",
           "$ref": "#/$defs/targets"
         },
+        "set": {
+          "description": "On an XY chart, grows or shrinks each bar it names from its baseline to a value over the first half of the step, and shows the value beside the bar's end.",
+          "oneOf": [
+            { "$ref": "#/$defs/setAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/setAction" }, "minItems": 1 }
+          ]
+        },
         "trace": {
           "description": "Lights every link on a way from one node to another, such as Gas -> Industry: a highlight of each link whose start the first node reaches and whose end reaches the second, along links in their direction, and a focus on them until the step ends.",
           "type": "string"
@@ -457,8 +464,18 @@
         { "required": ["sweep"] },
         { "required": ["move"] },
         { "required": ["expand"] },
+        { "required": ["set"] },
         { "required": ["trace"] }
       ]
+    },
+    "setAction": {
+      "type": "object",
+      "properties": {
+        "bar": { "description": "The bars, by category or bar:<n>.", "$ref": "#/$defs/targets" },
+        "value": { "description": "The value the bars grow or shrink to.", "type": "number" }
+      },
+      "required": ["bar", "value"],
+      "additionalProperties": false
     },
     "moveAction": {
       "type": "object",
@@ -638,7 +655,8 @@
         "replicas": { "$ref": "#/$defs/replicaKeys" },
         "note": { "$ref": "#/$defs/noteKeys" },
         "sweep": { "$ref": "#/$defs/sweepKeys" },
-        "move": { "$ref": "#/$defs/moveKeys" }
+        "move": { "$ref": "#/$defs/moveKeys" },
+        "value": { "$ref": "#/$defs/valueKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -664,8 +682,20 @@
         { "required": ["replicas"] },
         { "required": ["note"] },
         { "required": ["sweep"] },
-        { "required": ["move"] }
+        { "required": ["move"] },
+        { "required": ["value"] }
       ]
+    },
+    "valueKeys": {
+      "description": "On an XY chart's bars: the value each shows, which it grows or shrinks to from its baseline between two keys with the later key's ease.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "type": "number" }
+        }
+      }
     },
     "moveKeys": {
       "description": "On a kanban board's cards: the column each stands in, by id or label. Between two keys of other columns the card slides to the bottom of the later one with the later key's ease.",

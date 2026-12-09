@@ -31,6 +31,13 @@ internal sealed record ScopeElement(
 	/// <c>null</c> when no message comes before it.
 	/// </summary>
 	public string? With { get; init; }
+
+	/// <summary>
+	/// The unit direction a highlight's breath moves the element out along instead of scaling it, as a pie's slice pulls
+	/// out from the centre and a quadrant chart's point towards the top right corner, or <c>null</c> for a breath that
+	/// scales.
+	/// </summary>
+	public (double X, double Y)? Pull { get; init; }
 }
 
 /// <summary>
@@ -214,6 +221,9 @@ internal sealed class AnimationScope
 	/// focus lights one and dims other elements, a <see cref="StateOverlayKind.Region"/> overlay fills its region.
 	/// </summary>
 	public IReadOnlyList<ScopeElement> Regions { get; private init; } = [];
+
+	/// <summary>The value each bar of an XY chart shows, by its element's id, which <c>set</c> grows it from, or none.</summary>
+	public IReadOnlyDictionary<string, double> Values { get; private init; } = new Dictionary<string, double>(StringComparer.Ordinal);
 
 	public IReadOnlyList<ScopeElement> Elements => _elements;
 
@@ -502,7 +512,8 @@ internal sealed class AnimationScope
 		AnimationPlan? plan = null,
 		IReadOnlyList<ScopeElement>? lowest = null,
 		IReadOnlyList<ScopeElement>? biggest = null,
-		IReadOnlyList<ScopeElement>? regions = null)
+		IReadOnlyList<ScopeElement>? regions = null,
+		IReadOnlyDictionary<string, double>? values = null)
 	{
 		var scope = new AnimationScope(typeName)
 		{
@@ -511,6 +522,7 @@ internal sealed class AnimationScope
 			Lowest = lowest ?? [],
 			Biggest = biggest ?? [],
 			Regions = regions ?? [],
+			Values = values ?? new Dictionary<string, double>(StringComparer.Ordinal),
 		};
 		scope._endWord = endWord;
 		scope._hint = hint;
