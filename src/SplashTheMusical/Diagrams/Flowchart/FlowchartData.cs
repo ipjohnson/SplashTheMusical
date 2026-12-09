@@ -81,6 +81,15 @@ internal sealed class FlowNode
 
 	public ShapeGeometry? Geometry { get; set; }
 
+	/// <summary>
+	/// The copy of an entity <c>erBox</c> draws under it in the <c>handDrawn</c> look, in the default look and filled with
+	/// the theme's <c>background</c>, with the node's labels, or null.
+	/// </summary>
+	public ShapeGeometry? Background { get; set; }
+
+	/// <summary>The styles that stand for the node's own on <see cref="Background"/>: <c>stroke: none</c> and its fill.</summary>
+	public IReadOnlyList<string> BackgroundStyles { get; set; } = [];
+
 	public FlowchartLabelBox? LabelBox { get; set; }
 
 	/// <summary>A subgraph the extractor took out of its graph, whose <see cref="Graph"/> is laid out on its own.</summary>

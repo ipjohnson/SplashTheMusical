@@ -180,6 +180,7 @@ internal sealed partial class FlowchartElk
 			byId.TryAdd(node.Id, node);
 		}
 
+		_measure.HandDrawn?.BeginQueue();
 		foreach (var node in nodes)
 		{
 			if (node.IsGroup)
@@ -198,6 +199,8 @@ internal sealed partial class FlowchartElk
 				_measure.Node(node, NodeDirection(node, byId, direction));
 			}
 		}
+
+		_measure.HandDrawn?.DrawQueued();
 
 		foreach (var edge in edges)
 		{

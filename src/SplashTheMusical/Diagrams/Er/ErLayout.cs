@@ -86,6 +86,7 @@ internal static class ErLayoutStep
 		var er = config.Er;
 		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ErDiagramType, context.TextMeasurer, checkpoint: context.Checkpoint)
 		{
+			HandDrawn = HandDrawn.For(config, context),
 			ErBox = new ErBoxSettings(
 				er.DiagramPadding ?? 10,
 				er.EntityPadding ?? 6,
@@ -153,7 +154,9 @@ internal static class ErLayoutStep
 			title,
 			style,
 			dagre.Inputs,
-			ErStyles.Classes(db));
+
+			// erRenderer-unified has no getClasses, so createCssStyles writes no classDef rules.
+			[]);
 	}
 
 	/// <summary><c>conf?.nodeSpacing || 140</c> and <c>conf?.rankSpacing || 80</c>.</summary>

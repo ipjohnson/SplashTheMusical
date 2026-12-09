@@ -50,6 +50,9 @@ internal static class Khroma
 
 	public static string Lighten(string color, double amount) => AdjustChannel(color, Channel.L, amount);
 
+	/// <summary><c>transparentize</c>: the colour with <paramref name="amount"/> taken from its alpha.</summary>
+	public static string Transparentize(string color, double amount) => AdjustChannel(color, Channel.A, -amount);
+
 	public static string Invert(string color)
 	{
 		var inverse = Parse(color);

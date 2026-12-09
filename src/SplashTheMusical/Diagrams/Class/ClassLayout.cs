@@ -135,7 +135,10 @@ internal static class ClassLayoutStep
 	private static (FlowchartMeasure Measure, ClassData Data, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(ClassDocument document, DiagramRenderContext context)
 	{
 		var config = context.Config;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null), context.Checkpoint);
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null), context.Checkpoint)
+		{
+			HandDrawn = HandDrawn.For(config, context),
+		};
 		var data = ClassData.From(document, context);
 		var (nodes, edges) = Get(data, config, measure.Look);
 		return (measure, data, nodes, edges);

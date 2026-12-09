@@ -568,6 +568,8 @@ internal sealed class FlowchartDagre
 	private void Measure(FlowGraph graph, FlowNode? parentCluster)
 	{
 		var g = graph.G;
+		var hand = _measure.HandDrawn;
+		hand?.BeginQueue();
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
@@ -595,7 +597,9 @@ internal sealed class FlowchartDagre
 			{
 				inner.RankSep = graph.RankSep + 25;
 				inner.NodeSep = graph.NodeSep;
+				hand?.DrawQueued();
 				var (drawing, diff) = RenderSubgraph(inner, node);
+				hand?.BeginQueue();
 				var bounds = drawing.Bounds();
 				node.Width = bounds.IsEmpty ? 0 : bounds.Width;
 				node.Height = bounds.IsEmpty ? 0 : bounds.Height;
@@ -612,6 +616,8 @@ internal sealed class FlowchartDagre
 				_measure.Node(node, graph.RankDir);
 			}
 		}
+
+		hand?.DrawQueued();
 
 		foreach (var e in g.Edges())
 		{
@@ -789,7 +795,7 @@ internal sealed class FlowchartDagre
 			else
 			{
 				node.Y += _titleTotalMargin / 2;
-				drawing.Nodes.Add(NodeDrawing(node));
+				AddNode(drawing, node);
 			}
 		}
 
@@ -824,6 +830,29 @@ internal sealed class FlowchartDagre
 		}
 
 		return (drawing, diff);
+	}
+
+	/// <summary>The node's <see cref="NodeDrawing"/>, and its <see cref="FlowNode.Background"/> at the same place.</summary>
+	internal void AddNode(FlowchartDrawing drawing, FlowNode node)
+	{
+		var nodeDrawing = NodeDrawing(node);
+		drawing.Nodes.Add(nodeDrawing);
+		if (node.Background is { } background)
+		{
+			drawing.Backgrounds.Add(new FlowchartNodeDrawing
+			{
+				Id = node.Id + "-background",
+				DomId = node.DomId + "-background",
+				Classes = ("node " + node.Classes).TrimEnd(),
+				X = nodeDrawing.X,
+				Y = nodeDrawing.Y,
+				Geometry = background,
+				Labels = node.Labels,
+				NodeStyles = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.BackgroundStyles).NodeStyles,
+				ColorId = nodeDrawing.ColorId,
+				IsBackground = true,
+			});
+		}
 	}
 
 	/// <summary><c>positionNode</c> of a node that is not a cluster: the node's <c>g</c> at its centre.</summary>

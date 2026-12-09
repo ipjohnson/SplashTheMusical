@@ -58,13 +58,6 @@ internal static class RequirementStyles
 		return rules;
 	}
 
-	/// <summary>The <c>classDef</c> classes, in the order the source first defines them.</summary>
-	public static List<StyleClass> Classes(RequirementDb db)
-	{
-		ArgumentNullException.ThrowIfNull(db);
-		return [.. db.Classes.Select(c => new StyleClass(c.Id, c.Styles, c.TextStyles))];
-	}
-
 	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
 		new([.. selectors.Select(CssSelector.Parse)], declarations);
 }

@@ -408,6 +408,11 @@ internal static class FlowchartRenderer
 		WriteReplicas(svg, drawing, states);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "nodes");
+		foreach (var background in drawing.Backgrounds)
+		{
+			WriteNode(svg, background, svgId, style, pictures, checkpoint);
+		}
+
 		foreach (var node in drawing.Nodes)
 		{
 			checkpoint.Check();
@@ -1349,7 +1354,11 @@ internal static class FlowchartRenderer
 			return;
 		}
 
-		svg.BeginLayer(node.Id);
+		if (!node.IsBackground)
+		{
+			svg.BeginLayer(node.Id);
+		}
+
 		if (shadow is not null)
 		{
 			FlowchartEffects.WriteShadow(svg, node, style, shadow);
@@ -1358,8 +1367,12 @@ internal static class FlowchartRenderer
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, WithStyleClass(node.Classes, node.StyleClass));
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{node.DomId}");
-		svg.WriteAttribute(SvgName.DataId, node.Id);
-		if (!node.Linked)
+		if (!node.IsBackground)
+		{
+			svg.WriteAttribute(SvgName.DataId, node.Id);
+		}
+
+		if (!node.Linked && !node.IsBackground)
 		{
 			svg.WriteAttribute(SvgName.DataLook, style.Look);
 		}
@@ -1416,7 +1429,10 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
-		svg.EndLayer();
+		if (!node.IsBackground)
+		{
+			svg.EndLayer();
+		}
 	}
 
 	/// <summary>Whether a rect of a node's shape is its outline: a class of <c>label-container</c> or <c>outer-path</c>.</summary>

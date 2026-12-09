@@ -73,7 +73,10 @@ internal static class RequirementLayoutStep
 	private static (FlowchartMeasure Measure, RequirementDb Db, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(RequirementDocument document, DiagramRenderContext context)
 	{
 		var config = context.Config;
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, checkpoint: context.Checkpoint);
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, checkpoint: context.Checkpoint)
+		{
+			HandDrawn = HandDrawn.For(config, context),
+		};
 		var db = RequirementDb.From(document);
 		var configFont = new FontSpec((config.FontFamily ?? "Arial").TrimEnd(';'), config.FontSize ?? 12);
 		var (nodes, edges) = RequirementData.Get(db, config.Flowchart.Curve, configFont);
@@ -138,7 +141,9 @@ internal static class RequirementLayoutStep
 			title,
 			style,
 			dagre.Inputs,
-			RequirementStyles.Classes(db));
+
+			// requirementRenderer has no getClasses, so createCssStyles writes no classDef rules.
+			[]);
 	}
 
 	private static string? Theme(MermaidConfig config, string name) =>
