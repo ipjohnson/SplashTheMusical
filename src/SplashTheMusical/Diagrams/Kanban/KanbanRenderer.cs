@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/kanban/kanbanRenderer.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/clusters.js
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/kanbanItem.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
 
@@ -20,27 +21,50 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// </remarks>
 internal static class KanbanRenderer
 {
-	public static void Render(KanbanLayout layout, SvgWriter svg, string svgId)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each column's rect and title and each
+	/// card, or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the cards after them, or <c>null</c>.</param>
+	/// <param name="messages">
+	/// A move's copies of each column's rect at the heights it grows to, after the rect, and the column's counts after
+	/// its title, or <c>null</c>.
+	/// </param>
+	public static void Render(KanbanLayout layout, SvgWriter svg, string svgId, AnimationStylesheet? animation = null, StateDrawing? states = null, MessageDrawing? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "sections");
+		var drawn = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var section in layout.Sections)
 		{
+			var first = drawn.Add(section.Id);
 			svg.StartElement("g");
 			svg.WriteAttribute("class", $"cluster undefined section-{section.Number}");
 			svg.WriteAttribute("id", $"{svgId}-{section.Id}");
 			svg.WriteAttribute("data-look", layout.Look);
-			svg.StartElement("rect");
-			svg.WriteAttribute("rx", KanbanLayoutStep.CornerRadius);
-			svg.WriteAttribute("ry", KanbanLayoutStep.CornerRadius);
-			svg.WriteAttribute("x", section.X);
-			svg.WriteAttribute("y", section.Y);
-			svg.WriteAttribute("width", section.Width);
-			svg.WriteAttribute("height", section.Height);
-			svg.EndElement();
+			svg.BeginLayer(section.Id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(section.Id));
+			WriteRect(svg, section.X, section.Y, section.Width, section.Height);
+			if (first && messages is not null && messages.DrawsGrown(section.Id))
+			{
+				// A grown copy covers the rect and not the title, so the column's layer is cut around it.
+				AnimationStylesheet.EndGroup(svg, animated);
+				svg.EndLayer();
+				messages.WriteGrown(svg, section.Id, (writer, box) => WriteRect(writer, box.X, box.Y, box.Width, box.Height));
+				svg.BeginLayer(section.Id);
+				animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(section.Id));
+			}
+
 			WriteLabel(svg, section.Label, "cluster-label", layout.FontSize);
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+			if (first)
+			{
+				messages?.WriteTokens(svg, section.Id);
+			}
+
 			svg.EndElement();
 		}
 
@@ -49,9 +73,36 @@ internal static class KanbanRenderer
 		svg.WriteAttribute("class", "items");
 		foreach (var card in layout.Cards)
 		{
+			svg.BeginLayer(card.Id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(card.Id));
 			WriteCard(svg, card, svgId, layout.FontSize);
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
+		svg.EndElement();
+		if (states is not null && layout.Cards.Any(c => states.Draws(c.Id)))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var card in layout.Cards.DistinctBy(c => c.Id))
+			{
+				states.WriteOn(svg, card.Id, card.X, card.Y, card.Width, card.Height);
+			}
+
+			svg.EndElement();
+		}
+	}
+
+	private static void WriteRect(SvgWriter svg, double x, double y, double width, double height)
+	{
+		svg.StartElement("rect");
+		svg.WriteAttribute("rx", KanbanLayoutStep.CornerRadius);
+		svg.WriteAttribute("ry", KanbanLayoutStep.CornerRadius);
+		svg.WriteAttribute("x", x);
+		svg.WriteAttribute("y", y);
+		svg.WriteAttribute("width", width);
+		svg.WriteAttribute("height", height);
 		svg.EndElement();
 	}
 

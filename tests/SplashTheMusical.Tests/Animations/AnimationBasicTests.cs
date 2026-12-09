@@ -205,8 +205,8 @@ public class AnimationBasicTests
 		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow, pulse or play");
 		animation.Tracks.Should().BeEmpty();
 
-		var pie = Mermaid.Default.Parse("---\nanimation: auto\n---\npie\n  \"Dogs\" : 3").Animation!;
-		pie.Problems.Single().Message.Should().Be("the pie diagram has no natural order yet, so the preset 'auto' animates nothing: remove it, or write tracks");
+		var packet = Mermaid.Default.Parse("---\nanimation: auto\n---\npacket\n  0-15: \"Source Port\"").Animation!;
+		packet.Problems.Single().Message.Should().Be("the packet diagram has no natural order yet, so the preset 'auto' animates nothing: remove it, or write tracks");
 	}
 
 	private sealed class NoAuto : IAnimationOrder
@@ -656,8 +656,8 @@ public class AnimationBasicTests
 		Tracks(gap, "D-->B travel 0s+1s dot until 1s reverse");
 		gap.Tracks[0].Reversed.Single().Id.Should().Be("e3");
 
-		var pie = Mermaid.Default.Parse("---\nanimation: pulse\n---\npie\n  \"Dogs\" : 3").Animation!;
-		(pie.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
+		var packet = Mermaid.Default.Parse("---\nanimation: pulse\n---\npacket\n  0-15: \"Source Port\"").Animation!;
+		(packet.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
 	[Test]
@@ -745,8 +745,8 @@ public class AnimationBasicTests
 		const string Tracks = "---\nanimation:\n  tracks:\n    - target: A\n      opacity: [{ at: 0s, value: 0 }]\n---\nflowchart LR\n  A --> B\n";
 		Mermaid.Default.ExpandAnimation(Tracks).Should().Be(Tracks);
 		Mermaid.Default.ExpandAnimation("flowchart LR\n  A --> B\n").Should().Be("flowchart LR\n  A --> B\n");
-		const string Pie = "---\nanimation: build\n---\npie\n  \"Dogs\" : 3\n";
-		Mermaid.Default.ExpandAnimation(Pie).Should().Be(Pie);
+		const string Packet = "---\nanimation: build\n---\npacket\n  0-15: \"Source Port\"\n";
+		Mermaid.Default.ExpandAnimation(Packet).Should().Be(Packet);
 		Throws<MermaidParseException>(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A -->"));
 	}
 

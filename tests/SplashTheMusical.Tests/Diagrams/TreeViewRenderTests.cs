@@ -49,6 +49,18 @@ public class TreeViewRenderTests
 	}
 
 	[Test]
+	public void TheLineDownToALastChildFollowsThatChildsRow()
+	{
+		var parts = Layout(Basic).Parts.Select(p => p switch
+		{
+			TreeViewRow row => row.Name,
+			TreeViewLine line when line.X1 == line.X2 => "down",
+			_ => "across",
+		});
+		parts.Should().Equal(["/", "across", "src", "across", "index.ts", "across", "utils.ts", "across", "down", "package.json", "across", "README.md", "across", "down"]);
+	}
+
+	[Test]
 	public void DescriptionsShareAColumnAndHighlightsWidenTheTree()
 	{
 		// corpus/treeView/mermaider-treeview-highlighted: each highlight reaches 8 past the widest row, which it widens.

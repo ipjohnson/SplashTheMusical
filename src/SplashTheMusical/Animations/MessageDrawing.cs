@@ -14,6 +14,9 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 	private const double PillHeight = 18;
 	private const double PillPadding = 7;
 
+	/// <summary>The gap between the end of a bar and the pill of its value.</summary>
+	private const double ValueGap = 4;
+
 	/// <summary>Whether the link with the id has a token to draw.</summary>
 	public bool DrawsTokens(string ownerId) => messages.Of(ownerId).Any(o => o.Kind == MessageOverlayKind.Token);
 
@@ -79,6 +82,56 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 				write(svg);
 				End(svg, overlay);
 			}
+		}
+	}
+
+	/// <summary>Whether a move grows the column with the id.</summary>
+	public bool DrawsGrown(string ownerId) => messages.Of(ownerId).Any(o => o.Kind == MessageOverlayKind.Grow);
+
+	/// <summary>
+	/// Writes each copy of the rect of the column with the id that a move grows it to, each in its layer and group,
+	/// drawn by <paramref name="write"/> with the copy's box as the column's own rect is.
+	/// </summary>
+	public void WriteGrown(SvgWriter svg, string ownerId, Action<SvgWriter, (double X, double Y, double Width, double Height)> write)
+	{
+		ArgumentNullException.ThrowIfNull(write);
+		foreach (var overlay in messages.Of(ownerId))
+		{
+			if (overlay.Kind == MessageOverlayKind.Grow)
+			{
+				Begin(svg, overlay);
+				write(svg, overlay.Box);
+				End(svg, overlay);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Writes each value the bar with the id holds still at, a pill above the end the value reaches, or right of it on a
+	/// bar that lies.
+	/// </summary>
+	public void WriteValues(SvgWriter svg, string ownerId)
+	{
+		foreach (var overlay in messages.Of(ownerId))
+		{
+			if (overlay.Kind != MessageOverlayKind.Value)
+			{
+				continue;
+			}
+
+			Begin(svg, overlay);
+			var (x, y) = overlay.Start;
+			if (overlay.Beside)
+			{
+				var width = measurer.Measure(overlay.Token.Text, new FontSpec(fontFamily, StateDrawing.FontSize)).Width + (2 * PillPadding);
+				WritePill(svg, overlay.Token, x + ValueGap + (width / 2), y);
+			}
+			else
+			{
+				WritePill(svg, overlay.Token, x, y - ValueGap - (PillHeight / 2));
+			}
+
+			End(svg, overlay);
 		}
 	}
 
@@ -160,6 +213,8 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 			MessageOverlayKind.Stream => "stm-message stm-message-stream",
 			MessageOverlayKind.Name => "stm-message stm-message-name",
 			MessageOverlayKind.Playhead => "stm-message stm-message-playhead",
+			MessageOverlayKind.Grow => "stm-message stm-message-grow",
+			MessageOverlayKind.Value => "stm-message stm-message-value",
 			_ => "stm-message stm-message-draw",
 		});
 		svg.WriteAttribute("aria-hidden", "true");

@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/radar/renderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -20,7 +21,11 @@ namespace SplashTheMusical.Diagrams.Radar;
 /// </remarks>
 internal static class RadarRenderer
 {
-	public static void Render(RadarLayout layout, SvgWriter svg)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each curve, or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the curves after the chart, or <c>null</c>.</param>
+	public static void Render(RadarLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -65,8 +70,12 @@ internal static class RadarRenderer
 			svg.EndElement();
 		}
 
-		foreach (var curve in layout.Curves)
+		for (var c = 0; c < layout.Curves.Length; c++)
 		{
+			var curve = layout.Curves[c];
+			var id = RadarAnimation.CurveId(c);
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			if (polygon)
 			{
 				svg.StartElement("polygon");
@@ -80,6 +89,8 @@ internal static class RadarRenderer
 
 			svg.WriteAttribute("class", $"radarCurve-{curve.Index}");
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		foreach (var entry in layout.Legend)
@@ -110,5 +121,17 @@ internal static class RadarRenderer
 		svg.EndElement();
 
 		svg.EndElement();
+		if (states is not null && Enumerable.Range(0, layout.Curves.Length).Any(i => states.Draws(RadarAnimation.CurveId(i))))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			for (var i = 0; i < layout.Curves.Length; i++)
+			{
+				var box = RadarAnimation.Box(layout, layout.Curves[i]);
+				states.WriteOn(svg, RadarAnimation.CurveId(i), (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
+			}
+
+			svg.EndElement();
+		}
 	}
 }

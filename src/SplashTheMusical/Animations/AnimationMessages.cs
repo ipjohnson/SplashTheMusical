@@ -23,6 +23,12 @@ internal enum MessageOverlayKind
 
 	/// <summary>A sweep's playhead: a line down the chart, which a translate track moves along the axis.</summary>
 	Playhead,
+
+	/// <summary>A copy of a kanban column's rect at a height a move grows it to, which fades in as the card arrives.</summary>
+	Grow,
+
+	/// <summary>A value a bar holds still at: a pill with its number beyond the end of the bar.</summary>
+	Value,
 }
 
 /// <summary>
@@ -61,6 +67,12 @@ internal sealed class MessageOverlay(string id, AnimationElement owner, MessageO
 
 	/// <summary>The link's own stroke, which a path overlay and a dot without a role take.</summary>
 	public string? Stroke { get; init; }
+
+	/// <summary>The rect a grown column's copy draws.</summary>
+	public (double X, double Y, double Width, double Height) Box { get; init; }
+
+	/// <summary>Whether a value's pill goes right of <see cref="Start"/>, beside a bar that lies, rather than above it.</summary>
+	public bool Beside { get; init; }
 }
 
 /// <summary>
@@ -92,10 +104,11 @@ internal sealed class AnimationMessages
 
 	private readonly Dictionary<string, List<MessageOverlay>> _byOwner;
 
-	private AnimationMessages(DiagramAnimation lowered, List<MessageOverlay> overlays)
+	private AnimationMessages(DiagramAnimation lowered, List<MessageOverlay> overlays, double below)
 	{
 		Lowered = lowered;
 		Overlays = overlays;
+		Below = below;
 		_byOwner = new Dictionary<string, List<MessageOverlay>>(StringComparer.Ordinal);
 		foreach (var overlay in overlays)
 		{
@@ -114,6 +127,9 @@ internal sealed class AnimationMessages
 	/// <summary>The overlays, in the order of the travels and of each travel's elements.</summary>
 	public IReadOnlyList<MessageOverlay> Overlays { get; }
 
+	/// <summary>How far the overlays reach below the layout's view box, as a column a move grows does.</summary>
+	public double Below { get; }
+
 	/// <summary>The overlays of the link with the id, in drawing order.</summary>
 	public IReadOnlyList<MessageOverlay> Of(string ownerId) => _byOwner.TryGetValue(ownerId, out var list) ? list : [];
 
@@ -125,27 +141,50 @@ internal sealed class AnimationMessages
 	public static bool HasMessages(DiagramAnimation animation)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
-		return animation.Tracks.Any(t => (t.Travel is { } travel && Lowers(travel)) || t.Property == AnimationProperty.Sweep);
+		return animation.Tracks.Any(t => (t.Travel is { } travel && Lowers(travel)) || t.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value);
 	}
 
 	/// <summary>
 	/// The lowering of <paramref name="animation"/>'s travels, whose links <paramref name="targets"/> gives as the layout
-	/// draws them, and of its sweeps along <paramref name="sweep"/>. A sweep without a chart to run along is dropped.
+	/// draws them, of its sweeps along <paramref name="sweep"/>, of its moves on <paramref name="board"/> and of its values
+	/// on <paramref name="bars"/>. A sweep without a chart to run along, a move without a board and a value without bars to
+	/// grow are dropped.
 	/// </summary>
-	public static AnimationMessages Lower(DiagramAnimation animation, Func<AnimationElement, AnimationTarget> targets, SweepGeometry? sweep = null)
+	public static AnimationMessages Lower(
+		DiagramAnimation animation,
+		Func<AnimationElement, AnimationTarget> targets,
+		SweepGeometry? sweep = null,
+		BoardGeometry? board = null,
+		IReadOnlyDictionary<string, BarGeometry>? bars = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(targets);
 		var tracks = new List<AnimationTrack>();
 		var overlays = new List<MessageOverlay>();
 		var counters = new Dictionary<string, int>(StringComparer.Ordinal);
+		var moves = animation.Tracks.Where(t => t.Property == AnimationProperty.Move).ToList();
 		foreach (var track in animation.Tracks)
 		{
+			if (track.Property == AnimationProperty.Move)
+			{
+				continue;
+			}
+
 			if (track.Property == AnimationProperty.Sweep)
 			{
 				if (sweep is not null)
 				{
 					AnimationSweeps.Lower(track, sweep, tracks, overlays, Name);
+				}
+
+				continue;
+			}
+
+			if (track.Property == AnimationProperty.Value)
+			{
+				if (bars is not null)
+				{
+					AnimationBars.Lower(track, bars, tracks, overlays, Name);
 				}
 
 				continue;
@@ -169,7 +208,8 @@ internal sealed class AnimationMessages
 			}
 		}
 
-		return new AnimationMessages(animation with { Tracks = tracks }, overlays);
+		var below = moves.Count > 0 && board is not null ? AnimationMoves.Lower(moves, board, tracks, overlays, Name) : 0;
+		return new AnimationMessages(animation with { Tracks = tracks }, overlays, below);
 
 		string Name(AnimationElement owner, string kind)
 		{

@@ -554,7 +554,7 @@ public sealed partial class Mermaid : IMermaid
 		var lowered = states?.Lowered ?? model;
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
 		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered)
-			? AnimationMessages.Lower(lowered, Target, (module as ISweptRenderer)?.Sweep(layout, context))
+			? AnimationMessages.Lower(lowered, Target, (module as ISweptRenderer)?.Sweep(layout, context), (module as IBoardRenderer)?.Board(layout, context), (module as IBarRenderer)?.Bars(layout))
 			: null;
 		lowered = messages?.Lowered ?? lowered;
 		LayerRecording? layers = null;
@@ -600,6 +600,10 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var margin = attention?.Margin ?? (states is { HasElementOverlays: true } ? StateDrawing.Margin : default);
+		if (messages is { Below: > 0 } && (animation is not null || capture is not null))
+		{
+			margin = margin with { Bottom = Math.Max(margin.Bottom, messages.Below) };
+		}
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
 		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, margin);
 		checkpoint.Check();

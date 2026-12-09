@@ -5,6 +5,7 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/plot/barPlot.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/plot/linePlot.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Text;
@@ -36,6 +37,9 @@ public sealed class XyChartLayout : DiagramLayout
 
 	/// <summary>The drawable elements, in the order of the title, the plots, the legend, the x-axis and the y-axis.</summary>
 	internal IReadOnlyList<XyChartShape> Shapes { get; }
+
+	/// <summary>Each bar, by its animation id, as a <c>value</c> track grows it.</summary>
+	internal IReadOnlyDictionary<string, BarGeometry> Bars { get; init; } = new Dictionary<string, BarGeometry>(StringComparer.Ordinal);
 }
 
 /// <summary>
@@ -56,6 +60,12 @@ internal sealed record XyChartShape(
 	public static XyChartShape Of(IReadOnlyList<string> groups, IReadOnlyList<XyChartPath> paths) => new(groups, [], [], paths, []);
 
 	public bool IsEmpty => Rects.Count == 0 && Texts.Count == 0 && Paths.Count == 0;
+
+	/// <summary>
+	/// The animation ids of a plot's parts: of each rect of a bar plot, or the one of a line plot, for its path and its
+	/// labels. Empty for a shape that is no plot.
+	/// </summary>
+	public IReadOnlyList<string> Owners { get; init; } = [];
 }
 
 /// <summary>A <c>RectElem</c>.</summary>
@@ -245,7 +255,7 @@ internal static class XyChartLayoutStep
 			}
 		}
 
-		return new XyChartLayout(chart.Width, chart.Height, theme.Get("backgroundColor"), shapes);
+		return new XyChartLayout(chart.Width, chart.Height, theme.Get("backgroundColor"), shapes) { Bars = plot.Bars };
 	}
 
 	private static XyChartDrawnAxis Axis(XyChartDbAxis data, XyChartAxisSettings settings, XyChartAxisTheme theme, XyChartTextMeasure measure) =>
@@ -591,6 +601,8 @@ internal static class XyChartLayoutStep
 	{
 		private XyChartBounds _rect;
 
+		public Dictionary<string, BarGeometry> Bars { get; } = new(StringComparer.Ordinal);
+
 		public (double Width, double Height) CalculateSpace(double width, double height)
 		{
 			_rect.Width = width;
@@ -606,20 +618,37 @@ internal static class XyChartLayoutStep
 
 		public IEnumerable<XyChartShape> Drawables(XyChartDrawnAxis xAxis, XyChartDrawnAxis yAxis)
 		{
+			var (bars, lines) = (0, 0);
 			for (var i = 0; i < chart.Plots.Count; i++)
 			{
 				var plot = chart.Plots[i];
 				var finalData = plot.Data.Data.ConvertAll(d => (X: xAxis.ScaleCategory(d.Category), Y: yAxis.ScaleNumber(d.Value)));
 				if (plot.Kind == XyChartPlotKind.Line)
 				{
+					var owner = XyChartAnimation.LineId(lines++);
 					foreach (var shape in Line(plot, finalData, i))
 					{
-						yield return shape;
+						yield return shape with { Owners = [owner] };
 					}
 				}
 				else
 				{
-					yield return Bar(plot, finalData, xAxis, i);
+					var shape = Bar(plot, finalData, xAxis, i);
+					var owners = new List<string>(shape.Rects.Count);
+					for (var k = 0; k < shape.Rects.Count; k++)
+					{
+						var id = XyChartAnimation.BarId(bars++);
+						owners.Add(id);
+						var rect = shape.Rects[k];
+						if (plot.Data.Data[k].Value is { } value)
+						{
+							Bars[id] = chart.Horizontal
+								? new BarGeometry(rect.Y + (rect.Height / 2), rect.Height, true, _rect.X, _rect.X + _rect.Width, v => yAxis.ScaleNumber(v), plot.Color, value)
+								: new BarGeometry(rect.X + (rect.Width / 2), rect.Width, false, _rect.Y + _rect.Height, _rect.Y, v => yAxis.ScaleNumber(v), plot.Color, value);
+						}
+					}
+
+					yield return shape with { Owners = owners };
 				}
 			}
 		}

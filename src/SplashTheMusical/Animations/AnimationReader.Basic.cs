@@ -15,6 +15,8 @@ internal sealed partial class AnimationReader
 		"run", "try",
 		"play", "note",
 		"sweep",
+		"move", "expand",
+		"set",
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
@@ -31,7 +33,9 @@ internal sealed partial class AnimationReader
 	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
 	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
 	private static readonly string[] TryKeys = ["route", "reason"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note or sweep";
+	private static readonly string[] MoveKeys = ["cards", "to"];
+	private static readonly string[] SetActionKeys = ["bar", "value"];
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand or set";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
 	private const double SlowSpeed = 2;
@@ -109,6 +113,9 @@ internal sealed partial class AnimationReader
 		Play,
 		Note,
 		Sweep,
+		Move,
+		Expand,
+		Set,
 	}
 
 	/// <summary>
@@ -373,6 +380,26 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "build" when _scope.Values.Count > 0:
+				// A chart's bars grow from their baseline, and the rest of each position shows.
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					var actions = Targets(position.Where(e => _scope.Values.ContainsKey(e.Element.Id)).Where(Keep))
+						.Select(t => new ActionDraft(ActionKind.Set, node, [t], new StateDraft { From = 0, To = _scope.Values[t.Elements[0].Element.Id] }))
+						.ToList();
+					if (Targets(position.Where(e => !_scope.Values.ContainsKey(e.Element.Id)).Where(Keep)) is { Count: > 0 } shownTargets)
+					{
+						actions.Add(new ActionDraft(ActionKind.Show, node, shownTargets));
+					}
+
+					if (actions.Count > 0)
+					{
+						steps.Add(new StepDraft(node, null, null, actions));
+					}
+				}
+
+				break;
 			case "build":
 				foreach (var position in order.Positions)
 				{
@@ -519,20 +546,30 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The highlights <c>auto</c> becomes when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>,
-	/// at the place of <paramref name="node"/>, or <c>null</c> when it is a preset.
+	/// a mindmap's <c>node</c> on its root or a chart's <c>biggest</c>, at the place of <paramref name="node"/>, or <c>null</c> when it is a preset.
 	/// </summary>
 	private Node? AutoHighlights(Node node)
 	{
-		if (_order?.Auto(null) is not { Preset: AnimationAuto.Lowest })
+		OrderedDictionary<string, MermaidValue> highlight;
+		switch (_order?.Auto(null))
 		{
-			return null;
+			case { Preset: AnimationAuto.Lowest }:
+				highlight = new(StringComparer.Ordinal)
+				{
+					[AnimationAuto.Lowest] = MermaidValue.FromString("true"),
+					["as"] = MermaidValue.FromString(RoleNames[(int)AnimationRole.Fail]),
+				};
+				break;
+			case { Preset: AnimationAuto.Highlight, Path: [var target] }:
+				highlight = new(StringComparer.Ordinal) { [AnimationAuto.Highlight] = MermaidValue.FromString(target) };
+				break;
+			case { Preset: AnimationAuto.Biggest }:
+				highlight = new(StringComparer.Ordinal) { [AnimationAuto.Biggest] = MermaidValue.FromString("true") };
+				break;
+			default:
+				return null;
 		}
 
-		var highlight = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
-		{
-			[AnimationAuto.Lowest] = MermaidValue.FromString("true"),
-			["as"] = MermaidValue.FromString(RoleNames[(int)AnimationRole.Fail]),
-		};
 		return new Node(MermaidValue.FromItems([MermaidValue.FromEntries(highlight)]), node.Span, node.Path);
 	}
 
@@ -775,6 +812,24 @@ internal sealed partial class AnimationReader
 						continue;
 					}
 
+					if (kind == ActionKind.Move)
+					{
+						ReadMove(key, node, actions);
+						continue;
+					}
+
+					if (kind == ActionKind.Expand && _scope.Branches.Count == 0)
+					{
+						Report(AnimationProblemCode.PropertyNotApplicable, node, $"expand grows the subtree of a mindmap's or a tree view's node, and the {_scope.TypeName} has none: write show");
+						continue;
+					}
+
+					if (kind == ActionKind.Set)
+					{
+						ReadSet(key, node, actions);
+						continue;
+					}
+
 					if (kind == ActionKind.Ping || (kind is ActionKind.Travel or ActionKind.Stream && node.Value.Kind == MermaidValueKind.Mapping))
 					{
 						ReadMessage(kind, key, node, actions);
@@ -823,6 +878,76 @@ internal sealed partial class AnimationReader
 		}
 
 		return steps;
+	}
+
+	/// <summary>
+	/// The actions of <c>move</c>: a map of <c>cards</c>, the cards that slide, and <c>to</c>, the column whose bottom they
+	/// slide to, or a list of them. A part with a problem is reported and left out.
+	/// </summary>
+	private void ReadMove(string name, Node node, List<ActionDraft> actions)
+	{
+		const string Form = "{ cards: [Fix login], to: Review }";
+		var maps = new List<Node>();
+		if (node.Value.Kind == MermaidValueKind.Mapping)
+		{
+			maps.Add(node);
+		}
+		else if (node.Value.Kind == MermaidValueKind.Sequence)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				maps.Add(Item(node, i));
+			}
+		}
+
+		if (maps.Count == 0)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"write {name}: and a map such as {Form}, or a list of them");
+			return;
+		}
+
+		foreach (var map in maps)
+		{
+			if (map.Value.Kind != MermaidValueKind.Mapping)
+			{
+				Report(AnimationProblemCode.InvalidValue, map, $"{Describe(map.Value)} is not a {name}: write a map such as {Form}");
+				continue;
+			}
+
+			Node? cards = null;
+			Node? to = null;
+			foreach (var (key, child) in Entries(map))
+			{
+				switch (key)
+				{
+					case "cards":
+						cards = child;
+						break;
+					case "to":
+						to = child;
+						break;
+					default:
+						Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of {name}: write cards and to", Suggestions.Closest(key, MoveKeys), onKey: true);
+						break;
+				}
+			}
+
+			if (cards is null || to is null)
+			{
+				Report(AnimationProblemCode.InvalidValue, map, $"{name} needs cards and to, such as {Form}");
+				continue;
+			}
+
+			var column = ReadColumn(to.Value);
+			var targets = column is null ? [] : ReadTargets(cards.Value, name, ActionKind.Move);
+			if (column is null || targets.Count == 0)
+			{
+				continue;
+			}
+
+			var moved = string.Join(", ", targets.SelectMany(t => t.Elements).Distinct().Select(e => e.Label));
+			actions.Add(new ActionDraft(ActionKind.Move, map, targets, new StateDraft { Column = column, Text = $"{moved} → {column.Label}" }));
+		}
 	}
 
 	/// <summary>
@@ -981,6 +1106,92 @@ internal sealed partial class AnimationReader
 
 		var targets = ReadTargets(atNode, name, kind);
 		return targets.Count > 0 ? new ActionDraft(kind, map, targets, state) : null;
+	}
+
+	/// <summary>
+	/// The actions of <c>set</c>, a map of <c>bar</c> and <c>value</c> or a list of them, each of which grows or shrinks
+	/// the bars it names to the value. A part with a problem is reported and left out.
+	/// </summary>
+	private void ReadSet(string name, Node node, List<ActionDraft> actions)
+	{
+		const string Form = "{ bar: Q3, value: 75 }";
+		var maps = new List<Node>();
+		if (node.Value.Kind == MermaidValueKind.Mapping)
+		{
+			maps.Add(node);
+		}
+		else if (node.Value.Kind == MermaidValueKind.Sequence)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				maps.Add(Item(node, i));
+			}
+		}
+
+		if (maps.Count == 0)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"write {name}: and a map such as {Form}, or a list of them");
+			return;
+		}
+
+		foreach (var map in maps)
+		{
+			if (map.Value.Kind != MermaidValueKind.Mapping)
+			{
+				Report(AnimationProblemCode.InvalidValue, map, $"{Describe(map.Value)} is not a {name}: write a map such as {Form}");
+				continue;
+			}
+
+			Node? bar = null;
+			double? value = null;
+			var valid = true;
+			foreach (var (key, child) in Entries(map))
+			{
+				switch (key)
+				{
+					case "bar":
+						bar = child;
+						break;
+					case "value":
+						value = ReadBarValue(child);
+						valid &= value is not null;
+						break;
+					default:
+						Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of {name}: write a map such as {Form}", Suggestions.Closest(key, SetActionKeys), onKey: true);
+						valid = false;
+						break;
+				}
+			}
+
+			if (!valid)
+			{
+				continue;
+			}
+
+			if (bar is not { } barNode || value is null)
+			{
+				Report(AnimationProblemCode.InvalidValue, map, $"the {name} has no {(bar is null ? "bar" : "value")}: write a map such as {Form}");
+				continue;
+			}
+
+			var targets = new List<TargetDraft>();
+			foreach (var target in ReadTargets(barNode, name, ActionKind.Set))
+			{
+				var bars = target.Elements.Where(e => _scope.Values.ContainsKey(e.Element.Id)).ToList();
+				if (bars.Count == 0)
+				{
+					Report(AnimationProblemCode.PropertyNotApplicable, barNode, $"'{target.Target}' names no bar: {name} grows an XY chart's bars, so name a bar by its category or as bar:<n>");
+					continue;
+				}
+
+				targets.Add(target with { Elements = bars });
+			}
+
+			if (targets.Count > 0)
+			{
+				actions.Add(new ActionDraft(ActionKind.Set, map, targets, new StateDraft { To = value }));
+			}
+		}
 	}
 
 	/// <summary>
@@ -1830,6 +2041,7 @@ internal sealed partial class AnimationReader
 			ActionKind.Mark => AnimationProperty.Role,
 			ActionKind.Badge => AnimationProperty.Badge,
 			ActionKind.Count => AnimationProperty.Count,
+			ActionKind.Set => AnimationProperty.Value,
 			ActionKind.Fill => AnimationProperty.Meter,
 			ActionKind.Focus => AnimationProperty.Focus,
 			ActionKind.Callout => AnimationProperty.Callout,
@@ -1839,6 +2051,7 @@ internal sealed partial class AnimationReader
 			ActionKind.Ghost => AnimationProperty.Ghost,
 			ActionKind.Scale => AnimationProperty.Replicas,
 			ActionKind.Cascade or ActionKind.Retry => AnimationProperty.Travel,
+			ActionKind.Move => AnimationProperty.Move,
 			_ => (AnimationProperty?)null,
 		};
 		var targets = new List<TargetDraft>();
@@ -1980,6 +2193,10 @@ internal sealed partial class AnimationReader
 
 		// Where the last sweep left the playhead, which starts at the plan's start.
 		double? playhead = null;
+
+		// The column each card a move took stands in, and the tree's elements an expand revealed.
+		var columns = new Dictionary<string, string>(StringComparer.Ordinal);
+		var revealed = new HashSet<string>(StringComparer.Ordinal);
 		var marks = new List<Node>();
 		for (var i = 0; i < steps.Count; i++)
 		{
@@ -2035,6 +2252,18 @@ internal sealed partial class AnimationReader
 				if (action.Kind == ActionKind.Sweep)
 				{
 					Sweep(action, begin, duration);
+					continue;
+				}
+
+				if (action.Kind == ActionKind.Move)
+				{
+					Move(action, begin, half);
+					continue;
+				}
+
+				if (action.Kind == ActionKind.Expand)
+				{
+					Expand(action, i, begin, duration);
 					continue;
 				}
 
@@ -2249,6 +2478,24 @@ internal sealed partial class AnimationReader
 							counter.Key(half, CountValue(to, unit, action.State.Role), "ease-out");
 							(counted.Count, counted.Unit) = (to, unit);
 							break;
+						case ActionKind.Set:
+							// A bar grows from the value it shows, its data's before the first set, over the first half of the step.
+							foreach (var bar in Each(target))
+							{
+								var held = Memory(bar.Target);
+								var start = action.State!.From ?? held.Bar ?? _scope.Values.GetValueOrDefault(bar.Elements[0].Element.Id);
+								var grown = Merged(bar, AnimationProperty.Value, action.Node);
+								if (grown.Keys.Count == 0 && begin > TimeSpan.Zero)
+								{
+									grown.Key(TimeSpan.Zero, MermaidValue.FromNumber(start), null);
+								}
+
+								grown.Set(begin, MermaidValue.FromNumber(start), null);
+								grown.Key(half, MermaidValue.FromNumber(action.State.To!.Value), "ease-out");
+								held.Bar = action.State.To;
+							}
+
+							break;
 						case ActionKind.Fill:
 							var metered = Memory(target.Target);
 							var slots = action.State!.Slots ?? metered.Slots ?? DefaultSlots;
@@ -2339,6 +2586,68 @@ internal sealed partial class AnimationReader
 				.ToList();
 			action.State.Text = reached.Count > 0 ? string.Join(", ", reached) : plan.Format(to);
 			playhead = to;
+		}
+
+		// Each card slides from the column it stands in to the bottom of the move's column by the middle of the step.
+		void Move(ActionDraft action, TimeSpan begin, TimeSpan half)
+		{
+			var board = _scope.Board!;
+			var to = action.State!.Column!;
+			foreach (var card in Targets(action.Targets.SelectMany(t => t.Elements).Distinct()))
+			{
+				var id = card.Elements[0].Element.Id;
+				if ((columns.GetValueOrDefault(id) ?? board.ColumnOf(id)) is not { } from || from == to.Element.Id)
+				{
+					continue;
+				}
+
+				var slide = Merged(card, AnimationProperty.Move, action.Node);
+				if (slide.Keys.Count == 0 || slide.LastKey < begin)
+				{
+					slide.Key(begin, MermaidValue.FromString(TargetOf(board.Columns.First(c => c.Element.Id == from))), null);
+				}
+
+				slide.Key(half, MermaidValue.FromString(TargetOf(to)), "ease-in-out");
+				columns[id] = to.Element.Id;
+			}
+		}
+
+		// The node's subtree shows level by level, each level in an equal share of the step: its edges drawn from their
+		// parents and its nodes faded in. A node a later step expands shows, and its subtree waits for that step.
+		void Expand(ActionDraft action, int index, TimeSpan begin, TimeSpan duration)
+		{
+			var later = steps.Skip(index + 1)
+				.SelectMany(s => s.Actions)
+				.Where(a => a.Kind == ActionKind.Expand)
+				.SelectMany(a => a.Targets)
+				.SelectMany(t => t.Elements)
+				.Select(e => e.Element.Id)
+				.ToHashSet(StringComparer.Ordinal);
+			foreach (var node in action.Targets.SelectMany(t => t.Elements).Where(e => e.Element.Kind == AnimationElementKind.Node).Distinct())
+			{
+				var levels = _scope.Levels(node, later);
+				for (var k = 0; k < levels.Count; k++)
+				{
+					var (start, length) = Part(begin, duration, k, levels.Count);
+					foreach (var target in Targets(levels[k]))
+					{
+						if (!revealed.Add(target.Target))
+						{
+							continue;
+						}
+
+						if (target.Elements[0].Element.Kind == AnimationElementKind.Edge)
+						{
+							builders.Add(TravelBuilder(target, action.Node, start, Half(length), dot: false, highlight: false, link: AnimationLinkChange.Draw));
+							continue;
+						}
+
+						var fade = Merged(target, AnimationProperty.Opacity, action.Node);
+						fade.Key(start, MermaidValue.FromNumber(0), null);
+						fade.Key(Add(start, Half(length)), MermaidValue.FromNumber(1), "ease-out");
+					}
+				}
+			}
 		}
 
 		// A state track starts at none, so the state shows from its step and not from the start.
@@ -2938,7 +3247,7 @@ internal sealed partial class AnimationReader
 			return StepLabel(number);
 		}
 
-		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note or ActionKind.Sweep, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
+		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note or ActionKind.Sweep or ActionKind.Move, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
 		{
 			return note;
 		}
@@ -3180,6 +3489,9 @@ internal sealed partial class AnimationReader
 
 		/// <summary>The time a <c>sweep</c> moves the playhead to.</summary>
 		public double? Date { get; set; }
+
+		/// <summary>The column a <c>move</c> slides its cards to.</summary>
+		public ScopeElement? Column { get; set; }
 	}
 
 	/// <summary>What the failure actions did to a node, which a <c>recover</c> of it undoes.</summary>
@@ -3205,6 +3517,9 @@ internal sealed partial class AnimationReader
 		public int? Filled { get; set; }
 
 		public int? Slots { get; set; }
+
+		/// <summary>The value a <c>set</c> left the bar at.</summary>
+		public double? Bar { get; set; }
 	}
 
 	/// <summary>

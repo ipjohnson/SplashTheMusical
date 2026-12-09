@@ -259,6 +259,9 @@ public sealed record AnimationColor : AnimationValue, IEquatable<AnimationColor>
   public const string InheritValue = "inherit"
   public static AnimationColor Inherit { get; }
   public string Value { get; init; }
+public sealed record AnimationColumn : AnimationValue, IEquatable<AnimationColumn>
+  public AnimationColumn(string Column)
+  public string Column { get; init; }
 public sealed record AnimationCount : AnimationValue, IEquatable<AnimationCount>
   public AnimationCount(double Value, string Unit, AnimationRole? Role)
   public AnimationRole? Role { get; init; }
@@ -376,6 +379,7 @@ public enum AnimationProperty : int
   Ghost = 17
   Group = 14
   Meter = 11
+  Move = 21
   Note = 19
   Opacity = 0
   Replicas = 18
@@ -386,6 +390,7 @@ public enum AnimationProperty : int
   Sweep = 20
   Translate = 1
   Travel = 7
+  Value = 22
 public enum AnimationRole : int
   Fail = 1
   Info = 3

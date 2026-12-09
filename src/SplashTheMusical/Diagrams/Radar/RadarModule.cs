@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Radar;
@@ -9,8 +10,21 @@ namespace SplashTheMusical.Diagrams.Radar;
 /// of <see cref="RadarLayoutStep"/> and the renderer of <see cref="RadarRenderer"/>, which port <c>renderer.ts</c>,
 /// and the styles of <see cref="RadarStyles"/>.
 /// </summary>
-public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDiagramStyles
+public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => RadarAnimation.Scope((RadarDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	/// <remarks>No steps, and the widest curve ringed and breathing.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : null;
+
+	/// <remarks>A curve takes its paint from the stylesheet's <c>radarCurve-N</c> class, so it has none of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => RadarAnimation.Place((RadarLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => RadarStyles.Rules(config);
 
 	public override string DiagramType => "radar";
@@ -27,5 +41,9 @@ public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDi
 
 	public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context) => RadarLayoutStep.Run(document, context);
 
-	public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context) => RadarRenderer.Render(layout, svg);
+	public override void Render(RadarDocument document, RadarLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		RadarRenderer.Render(layout, svg, context.Animation, context.States);
+	}
 }
