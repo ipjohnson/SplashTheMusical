@@ -90,6 +90,8 @@ a `LookShadow` and a `LookSheen`, which may be `null`. `ToLook` makes the look, 
 no CSS. Each of STM's looks gives its design, as a starting point:
 
 ```csharp
+using SplashTheMusical.Looks;
+
 var lift = StmLook.Lift.Design;
 var acme = (lift with
 {
@@ -128,6 +130,8 @@ config defaults, themes, styles for class names and options. Each but the name h
 using SplashTheMusical;
 using SplashTheMusical.Looks;
 
+var mermaid = new Mermaid(new MermaidOptions { Look = "my-calm" }, looks: [new CalmLook()]);
+
 sealed class CalmLook : IDiagramLook
 {
 	public string Name => "my-calm";
@@ -144,8 +148,6 @@ sealed class CalmLook : IDiagramLook
 	// Opaque boxes behind edge labels, no edge label on another label or a node, and a smaller SVG.
 	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true, CompactOutput = true };
 }
-
-var mermaid = new Mermaid(new MermaidOptions { Look = "my-calm" }, looks: [new CalmLook()]);
 ```
 
 A `classDef done` in a diagram wins over the look's class `done`. A look of the same name as one of STM's own replaces
@@ -163,6 +165,10 @@ looks turn it on, and mermaid.js's look leaves it off. A look that changes nothi
 smaller:
 
 ```csharp
+using SplashTheMusical.Looks;
+
+var compact = new Mermaid(new MermaidOptions { Look = "compact" }, looks: [new CompactLook()]);
+
 sealed class CompactLook : IDiagramLook
 {
 	public string Name => "compact";
@@ -171,8 +177,6 @@ sealed class CompactLook : IDiagramLook
 
 	public LookOptions Options { get; } = new() { CompactOutput = true };
 }
-
-var compact = new Mermaid(new MermaidOptions { Look = "compact" }, looks: [new CompactLook()]);
 ```
 
 ## Colour schemes
@@ -182,6 +186,8 @@ optionally an accent, a line and a muted colour. Label text has a contrast of at
 classes `idle`, `active`, `done` and `blocked` get colours of the scheme. Give two colours:
 
 ```csharp
+using SplashTheMusical.Looks;
+
 var brand = new ColorSchemeLook("brand", new ColorScheme("#fdfcf8", "#2b2b2b"));
 var branded = new Mermaid(new MermaidOptions { Look = "brand" }, looks: [brand]);
 ```

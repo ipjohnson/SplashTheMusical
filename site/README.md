@@ -14,6 +14,27 @@ per-type reports `mise run parity` writes to `.artifacts/parity`, and adds their
 file holds the reports. `mise run site-build` and `mise run site-dev` run `mise run parity` when the folder is missing,
 so run it again after a change to see the current rates, and the site workflow runs it before each build. The compare section has one page per file of `corpus/l4`.
 
+## C# samples
+
+`SiteSampleTests` in `tests/SplashTheMusical.Tests/Site` compiles every fenced `csharp` block of a Markdown file under
+`site/` against the built assemblies, so CI fails on a sample that does not compile. The failure names the page, the
+line and the compiler's message.
+
+A block compiles as the top-level statements of a program, after its own `using` directives. It may use the namespaces
+of a .NET 10 web app's implicit usings without a `using`, such as `System.Linq` and
+`Microsoft.Extensions.DependencyInjection`, and the namespace `SplashTheMusical`. It may also use `source`, a Mermaid
+source string, and `services`, the app's `IServiceCollection`. `SiteSamples.Prelude` declares them.
+
+A word after `csharp` in the fence, separated by a space, changes that:
+
+| Fence | The block |
+|---|---|
+| ` ```csharp continues ` | Joins the program of the C# block before it on the page, so it uses that block's usings, names and types. |
+| ` ```csharp no-compile ` | Is not compiled. Keep it for a fragment that cannot be a program, and say on the page why. |
+
+VitePress drops a word after a space, so the page shows the block as plain C#. Write no word after a colon, such as
+`csharp:no-compile`, which VitePress takes as the name of an unknown language.
+
 ## Playground
 
 `playground.md` is a page where a visitor types a source and STM and mermaid.js each draw it. STM runs in the browser:

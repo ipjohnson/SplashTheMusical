@@ -22,7 +22,7 @@ var mermaid = new Mermaid(
 
 `FontFileTextMeasurer.FromStreams` reads streams instead, such as a font embedded in an assembly:
 
-```csharp
+```csharp continues
 using var regular = typeof(Program).Assembly.GetManifestResourceStream("MyApp.Fonts.IBMPlexSans-Regular.ttf")!;
 var embedded = FontFileTextMeasurer.FromStreams("IBM Plex Sans", regular);
 ```
@@ -37,7 +37,7 @@ measures.
 
 With dependency injection, register the measurer as the `ITextMeasurer` before or after `AddSplashTheMusical`:
 
-```csharp
+```csharp continues
 services.AddSingleton<ITextMeasurer>(measurer);
 services.AddSplashTheMusical();
 services.ConfigureMermaid(options => options with
@@ -51,7 +51,7 @@ services.ConfigureMermaid(options => options with
 The stylesheet output names the font of the diagram's config, `fontFamily`, in its stylesheet. Set it in the site
 config so a browser draws every diagram in the font the measurer measured:
 
-```csharp
+```csharp continues
 var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
 {
 	["fontFamily"] = MermaidValue.FromString("IBM Plex Sans"),
