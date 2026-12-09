@@ -213,8 +213,15 @@ internal static class FlowchartLabels
 		}
 	}
 
-	/// <summary>The text after <see cref="Sanitize(ReadOnlySpan{char}, StringBuilder)"/>.</summary>
-	public static string Sanitized(string text)
+	/// <summary>The text after <see cref="Sanitize(ReadOnlySpan{char}, StringBuilder, List{Range})"/>.</summary>
+	public static string Sanitized(string text) => Sanitized(text, null);
+
+	/// <summary>
+	/// The text after <see cref="Sanitize(ReadOnlySpan{char}, StringBuilder, List{Range})"/>, with the ranges of
+	/// <paramref name="text"/> it takes out added to <paramref name="removed"/>: each tag, comment or unfinished tag it
+	/// does not write, and each element it drops with its content, whole.
+	/// </summary>
+	public static string Sanitized(string text, List<Range>? removed)
 	{
 		if (!text.Contains('<', StringComparison.Ordinal))
 		{
@@ -222,7 +229,7 @@ internal static class FlowchartLabels
 		}
 
 		var output = new StringBuilder(text.Length);
-		Sanitize(text, output);
+		Sanitize(text, output, removed);
 		return output.ToString();
 	}
 
@@ -247,7 +254,7 @@ internal static class FlowchartLabels
 	/// The parse is a stack of open elements. It does not reproduce the HTML tree builder's other rules, such as a
 	/// <c>p</c> closing the one before it, and it keeps the attributes DOMPurify would remove.
 	/// </remarks>
-	private static void Sanitize(ReadOnlySpan<char> html, StringBuilder output)
+	private static void Sanitize(ReadOnlySpan<char> html, StringBuilder output, List<Range>? removed = null)
 	{
 		if (!html.Contains('<'))
 		{
@@ -257,6 +264,7 @@ internal static class FlowchartLabels
 
 		var open = new List<OpenElement>();
 		var removing = 0;
+		var removingFrom = 0;
 		var text = new StringBuilder();
 		var i = 0;
 		while (i < html.Length)
@@ -288,15 +296,28 @@ internal static class FlowchartLabels
 
 			if (tag.End < 0)
 			{
+				if (removing == 0)
+				{
+					removed?.Add(i..html.Length);
+				}
+
 				break;
 			}
 
 			if (tag.Kind == TagKind.DroppedElement)
 			{
-				i = SkipElement(html, tag.End + 1, tag.Name(html));
+				var end = SkipElement(html, tag.End + 1, tag.Name(html));
+				if (removing == 0)
+				{
+					removed?.Add(i..end);
+				}
+
+				i = end;
 				continue;
 			}
 
+			var removingBefore = removing;
+			var written = output.Length;
 			if (tag.Kind == TagKind.Element)
 			{
 				var name = tag.Name(html).ToString().ToLowerInvariant();
@@ -310,7 +331,25 @@ internal static class FlowchartLabels
 				}
 			}
 
+			if (removingBefore == 0 && removing > 0)
+			{
+				removingFrom = i;
+			}
+			else if (removingBefore > 0 && removing == 0)
+			{
+				removed?.Add(removingFrom..(tag.End + 1));
+			}
+			else if (removing == 0 && output.Length == written)
+			{
+				removed?.Add(i..(tag.End + 1));
+			}
+
 			i = tag.End + 1;
+		}
+
+		if (removing > 0)
+		{
+			removed?.Add(removingFrom..html.Length);
 		}
 
 		for (var e = open.Count - 1; e >= 0; e--)
