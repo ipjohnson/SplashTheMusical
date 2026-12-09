@@ -23,6 +23,15 @@ internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path 
 {
 	/// <summary>A state diagram's auto: a <c>run</c> of each transition in the order the source gives them, one per step.</summary>
 	public const string Run = "run";
+
+	/// <summary>
+	/// A gantt chart's auto: a <c>sweep</c> through the plan, a step per position of the natural order, each to the start
+	/// of the next position's tasks and the last to the plan's end.
+	/// </summary>
+	public const string Sweep = "sweep";
+
+	/// <summary>A journey's auto: no steps, and the standing highlight <c>lowest</c> as <c>fail</c>.</summary>
+	public const string Lowest = "lowest";
 }
 
 /// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>

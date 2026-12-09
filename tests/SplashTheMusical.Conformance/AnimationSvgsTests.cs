@@ -134,6 +134,12 @@ public class AnimationSvgsTests
 		("usecase/build", $"---\nanimation: build\n---\n{Usecase}"),
 		("agentflow/steps", $"---\nanimation:\n  steps:\n    - travel: Brief -> Draft copy -> spell_check\n    - highlight: Style guide\n      flow: Draft copy -> Style guide\n    - fail: spell_check\n---\n{AgentflowLine}"),
 		("agentflow/auto", $"---\nanimation: auto\n---\n{Agentflow}"),
+		("gantt/auto", $"---\nanimation: auto\n---\n{GanttChart}"),
+		("gantt/sweep", $"---\nanimation:\n  steps:\n    - label: Design starts the release\n      sweep: 2024-01-06\n    - label: The UI is built early\n      sweep: 2024-01-16\n      badge: {{ at: Build UI, text: early, as: ok }}\n    - label: Launch\n      sweep: end\n      note: {{ span: task:1..task:2, text: two weeks }}\n---\n{GanttChart}"),
+		("timeline/auto", $"---\nanimation: auto\n---\n{TimelineChart}"),
+		("timeline/note", $"---\nanimation:\n  steps:\n    - show: \"2020\"\n    - show: \"2021\"\n      note: {{ span: period:1..period:2, text: the first two years }}\n---\n{TimelineChart}"),
+		("journey/auto", $"---\nanimation: auto\n---\n{JourneyChart}"),
+		("journey/steps", $"---\nanimation:\n  steps:\n    - mark: {{ Make tea: ok }}\n    - mark: {{ Do work: fail }}\n      note: {{ span: task:1..task:2, text: the morning }}\n---\n{JourneyChart}"),
 		.. new[] { "auto", "build", "trace", "play" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
@@ -206,6 +212,35 @@ public class AnimationSvgsTests
 		  brief --> writer
 		  writer --> reviewer
 		  ok --> publish
+		""";
+
+	private const string GanttChart = """
+		gantt
+		  dateFormat YYYY-MM-DD
+		  title Release
+		  section Design
+		  Design the API :des1, 2024-01-01, 7d
+		  Build UI :ui, after des1, 10d
+		  section Launch
+		  Ship :milestone, ship, after ui, 0d
+		""";
+
+	private const string TimelineChart = """
+		timeline
+		  title History
+		  2020 : Founded
+		  2021 : First release : Second office
+		  2022 : IPO
+		""";
+
+	private const string JourneyChart = """
+		journey
+		  title My day
+		  section Go to work
+		    Make tea: 5: Me
+		    Go upstairs: 3: Me
+		  section Work
+		    Do work: 1: Me, Cat
 		""";
 
 	// Without a group, the view box starts on a whole pixel. Chromium draws a group it animates at an offset of its own, so

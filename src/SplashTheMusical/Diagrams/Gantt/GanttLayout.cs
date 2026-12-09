@@ -18,6 +18,12 @@ public sealed class GanttLayout : DiagramLayout
 
 	internal GanttDrawing Drawing { get; }
 
+	/// <summary>The time scale the bars are placed by, the left padding the chart adds to it, and the span the today marker runs down.</summary>
+	internal GanttTimeAxis? Time { get; init; }
+
+	/// <summary>The db's section names in order, which number the sections an animation names.</summary>
+	internal IReadOnlyList<string> Sections { get; init; } = [];
+
 	/// <summary>The rule of the today marker's style, which mermaid.js writes as the line's <c>style</c> attribute.</summary>
 	internal override IReadOnlyList<CssRule> ElementRules { get; }
 }
@@ -32,6 +38,18 @@ internal sealed record GanttDrawing(
 	IReadOnlyList<GanttSectionTitle> SectionTitles,
 	GanttTodayLine? Today,
 	GanttTitle Title);
+
+/// <summary>Where a time is drawn: the scale's place of it plus <paramref name="Left"/>, between <paramref name="Top"/> and <paramref name="Bottom"/>.</summary>
+internal sealed record GanttTimeAxis(GanttTimeScale Scale, double Left, double Top, double Bottom)
+{
+	/// <summary>The place of <paramref name="time"/>, without the scale's rounding, so a playhead moves smoothly.</summary>
+	public double X(double time)
+	{
+		var span = Scale.DomainEnd - Scale.DomainStart;
+		var t = span != 0 ? (time - Scale.DomainStart) / span : 0.5;
+		return Left + Scale.RangeStart + ((Scale.RangeEnd - Scale.RangeStart) * t);
+	}
+}
 
 /// <summary>A run of excluded days: <c>drawExcludeDays</c>'s rect.</summary>
 internal sealed record GanttExcludeRange(string Id, double X, double Y, double Width, double Height);

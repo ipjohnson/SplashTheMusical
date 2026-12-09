@@ -11,7 +11,7 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group, because, cut, ghost, replicas or note";
+	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group, because, cut, ghost, replicas, note or sweep";
 	private const string RoleForms = "write ok, fail, warn or info";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
@@ -20,7 +20,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
-		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note",
+		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note", "sweep",
 	];
 	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
 	private static readonly string[] BadgeKeys = ["text", "as"];
@@ -128,6 +128,9 @@ internal sealed partial class AnimationReader
 		{
 			case MermaidValueKind.Mapping:
 				break;
+			case MermaidValueKind.String when root.Value.String == "auto" && AutoHighlights(root) is { } picked:
+				_hold ??= TimeSpan.Zero;
+				return ReadExpanded(root, Highlight(null, picked, new BlockParts()), null, null, null);
 			case MermaidValueKind.String when Presets.Contains(root.Value.String):
 				return ReadExpanded(root, ExpandPreset(root, root.Value.String, null), null, null, null);
 			case MermaidValueKind.String:
@@ -463,6 +466,15 @@ internal sealed partial class AnimationReader
 				"a block has a preset or endings, not both: write the shared beginning as steps, or remove endings",
 				onKey: true);
 			parts.Endings = null;
+		}
+
+		// An auto that is a highlight, such as a journey's, joins the block's highlights.
+		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" } } auto && AutoHighlights(auto) is { } picked)
+		{
+			parts.Highlights = parts.Highlights is { } own
+				? own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) }
+				: picked;
+			parts.Preset = null;
 		}
 
 		// Highlights alone loop without a pause, because no step has a final state to hold.
@@ -940,7 +952,8 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Cut => kind is AnimationElementKind.Edge or AnimationElementKind.Message,
 		AnimationProperty.Ghost => kind is not (AnimationElementKind.Group or AnimationElementKind.Overlay or AnimationElementKind.Note or AnimationElementKind.Activation),
 		AnimationProperty.Replicas => kind is AnimationElementKind.Node,
-		AnimationProperty.Note => kind is AnimationElementKind.Message,
+		AnimationProperty.Note => kind is AnimationElementKind.Message or AnimationElementKind.Node,
+		AnimationProperty.Sweep => kind is AnimationElementKind.Node,
 		_ => kind is not AnimationElementKind.Overlay,
 	};
 
@@ -967,7 +980,8 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Ghost => $"{name} fades nodes, participants, edges and messages: target one of those",
 			AnimationProperty.Replicas => $"{name} stacks copies of a flowchart node: target a node",
 			AnimationProperty.Cut => $"{name} breaks edges and messages: target an edge, such as A-->B",
-			AnimationProperty.Note => $"{name} brackets a span of sequence messages: write a range such as msg:4..msg:5",
+			AnimationProperty.Note => $"{name} brackets a span of messages, tasks or periods: write a range such as msg:4..msg:5 or task:2..task:3",
+			AnimationProperty.Sweep => $"{name} grows a gantt chart's tasks: target its tasks, such as nodes",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
 		return $"{name} does not apply to {what}: {hint}";
@@ -1175,9 +1189,54 @@ internal sealed partial class AnimationReader
 				return ReadFocus(node);
 			case AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because or AnimationProperty.Note:
 				return ReadNote(property, node);
+			case AnimationProperty.Sweep:
+				return ReadSweepDate(node) is { } date ? new AnimationDate(date) : null;
 			default:
 				return ReadDash(node);
 		}
+	}
+
+	/// <summary>
+	/// The time a sweep's value names: <c>end</c> or <c>start</c> of the plan, a date in the chart's <c>dateFormat</c>
+	/// or ISO 8601, or a task, whose end it names. A type without a plan has no sweep.
+	/// </summary>
+	private double? ReadSweepDate(Node node)
+	{
+		if (_scope.Plan is not { } plan)
+		{
+			Report(AnimationProblemCode.PropertyNotApplicable, node, $"sweep moves the playhead of a gantt chart, and the {_scope.TypeName} has none: write show or highlight");
+			return null;
+		}
+
+		if (Scalar(node.Value)?.Trim() is { Length: > 0 } text)
+		{
+			if (text == "end")
+			{
+				return plan.End;
+			}
+
+			if (text == "start")
+			{
+				return plan.Start;
+			}
+
+			if (plan.Parse(text) is { } date)
+			{
+				return date;
+			}
+
+			var found = new List<ScopeElement>();
+			if (_scope.Resolve(text, found, out _) is null && found is [var task] && plan.Tasks.TryGetValue(task.Element.Id, out var span))
+			{
+				return span.End;
+			}
+		}
+
+		Report(
+			AnimationProblemCode.InvalidValue,
+			node,
+			$"{Describe(node.Value)} is no date or task of the {_scope.TypeName}: write end, a date such as {plan.Format(plan.Start)}, or a task's id or name, whose end the playhead moves to");
+		return null;
 	}
 
 	/// <summary>The most replicas a node runs as.</summary>
@@ -2484,6 +2543,7 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Cut or AnimationProperty.Ghost => "true",
 		AnimationProperty.Replicas => "3",
 		AnimationProperty.Note => "{ text: 38 ms }",
+		AnimationProperty.Sweep => "2024-01-06",
 		_ => "1",
 	};
 

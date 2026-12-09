@@ -160,7 +160,7 @@ internal static class TimelineLayoutStep
 				{
 					var section = _sections[sectionNumber];
 					var tasks = _tasks.Where(t => t.Section == section).ToList();
-					Node(TimelineNodeKind.Section, section, section, sectionNumber, (200 * Math.Max(tasks.Count, 1)) - 50, 20, maxSectionHeight, false, null, masterX, SectionBeginY);
+					Node(TimelineNodeKind.Section, section, section, sectionNumber, (200 * Math.Max(tasks.Count, 1)) - 50, 20, maxSectionHeight, false, null, masterX, SectionBeginY).Owner = TimelineAnimation.SectionId(sectionNumber);
 					masterY += maxSectionHeight + 50;
 					if (tasks.Count > 0)
 					{
@@ -193,6 +193,7 @@ internal static class TimelineLayoutStep
 		{
 			foreach (var task in tasks)
 			{
+				var first = _parts.Count;
 				var node = Node(TimelineNodeKind.Period, task.Period.Text, task.Period.Text, sectionColor, 150, 20, maxTaskHeight, false, "taskWrapper", masterX, masterY);
 				maxTaskHeight = Math.Max(maxTaskHeight, node.Height);
 				_parts.Add(new TimelineLine
@@ -211,6 +212,8 @@ internal static class TimelineLayoutStep
 					var drawn = Node(TimelineNodeKind.Event, e, e, sectionColor, 150, 20, 50, true, "eventWrapper", masterX, eventY);
 					eventY += 10 + drawn.Height;
 				}
+
+				Own(first, task);
 
 				masterX += 200;
 				if (withoutSections && _config.Timeline.DisableMulticolor != true)
@@ -274,6 +277,7 @@ internal static class TimelineLayoutStep
 				var taskHeight = maxTaskHeight;
 				foreach (var task in tasks)
 				{
+					var first = _parts.Count;
 					var node = Node(TimelineNodeKind.Period, task.Period.Text, task.Period.Text, sectionColor, NodeWidth, NodePadding, taskHeight, false, "taskWrapper", 0, y);
 					node.X = timelineX - TaskAxisGap - node.Width;
 					taskHeight = Math.Max(taskHeight, node.Height);
@@ -287,6 +291,7 @@ internal static class TimelineLayoutStep
 						currentY += drawn.Height + EventSpacing;
 					}
 
+					Own(first, task);
 					y += taskSpacing;
 					if (withoutSections && _config.Timeline.DisableMulticolor != true)
 					{
@@ -302,6 +307,7 @@ internal static class TimelineLayoutStep
 					var section = _sections[sectionNumber];
 					var tasks = _tasks.Where(t => t.Section == section).ToList();
 					var node = Node(TimelineNodeKind.Section, section, section, sectionNumber, sectionWidth, NodePadding, maxSectionHeight, false, null, timelineX - LeftWidth, masterY);
+					node.Owner = TimelineAnimation.SectionId(sectionNumber);
 					if (tasks.Count > 0)
 					{
 						Tasks(tasks, sectionNumber, masterY + node.Height + SectionTaskGap, false);
@@ -328,6 +334,16 @@ internal static class TimelineLayoutStep
 			axis.Y1 = ContentTopY - (_configFontSize * 2);
 			axis.Y2 = box.Y + box.Height + ((_configFontSize * 0.5) + 20);
 			return drawn;
+		}
+
+		/// <summary>Gives the parts from <paramref name="first"/> on, a period's node, its events and its lines, the period's animation id.</summary>
+		private void Own(int first, Task task)
+		{
+			var owner = TimelineAnimation.PeriodId(_tasks.IndexOf(task) - TimelineAnimation.Undrawn(_document));
+			for (var i = first; i < _parts.Count; i++)
+			{
+				_parts[i].Owner = owner;
+			}
 		}
 
 		/// <summary><c>drawNode</c>: the node, which the caller's wrapper places at <paramref name="x"/> and <paramref name="y"/>.</summary>

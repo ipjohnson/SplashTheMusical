@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Timeline;
@@ -10,8 +11,20 @@ namespace SplashTheMusical.Diagrams.Timeline;
 /// <c>timelineRenderer.ts</c>, <c>timelineRendererVertical.ts</c> and <c>svgDraw.js</c>, and the styles of
 /// <see cref="TimelineStyles"/>.
 /// </summary>
-public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>, IDiagramStyles
+public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TimelineAnimation.Scope((TimelineDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TimelineAnimation.Order((TimelineDocument)document, scope);
+
+	/// <remarks>The periods arrive along the axis one by one, each with its events.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+
+	/// <remarks>A period and a section take their paint from the stylesheet's section classes, so neither has one of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => TimelineAnimation.Place((TimelineLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TimelineStyles.Rules(config);
 
 	public override string DiagramType => "timeline";
@@ -31,6 +44,6 @@ public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLay
 	public override void Render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		TimelineRenderer.Render(layout, svg, context.SvgId);
+		TimelineRenderer.Render(layout, svg, context.SvgId, context.Animation, context.States);
 	}
 }

@@ -269,6 +269,9 @@ public sealed record AnimationDash : AnimationValue, IEquatable<AnimationDash>
   public IReadOnlyList<double> Pattern { get; init; }
   public bool Equals(AnimationDash? other)
   public double Offset { get; init; }
+public sealed record AnimationDate : AnimationValue, IEquatable<AnimationDate>
+  public AnimationDate(double Time)
+  public double Time { get; init; }
 public sealed record AnimationDot : IEquatable<AnimationDot>
   public AnimationDot(double Radius, string? Fill)
   public double Radius { get; init; }
@@ -380,6 +383,7 @@ public enum AnimationProperty : int
   Scale = 2
   Stroke = 4
   StrokeWidth = 5
+  Sweep = 20
   Translate = 1
   Travel = 7
 public enum AnimationRole : int
