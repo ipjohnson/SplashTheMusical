@@ -49,10 +49,10 @@ internal sealed partial class FlowchartElk
 			edges[i] = new LayeredEdge(edge.Id, edge.Source, edge.Target, labels);
 		}
 
-		return new LayeredInput(EngineNode(graph.Root, LayeredDirection.Down, spacing), edges);
+		return new LayeredInput(EngineNode(graph, graph.Root, LayeredDirection.Down, spacing), edges);
 	}
 
-	private static LayeredNode EngineNode(ElkGraphNode node, LayeredDirection direction, double spacing)
+	private static LayeredNode EngineNode(ElkGraph elk, ElkGraphNode node, LayeredDirection direction, double spacing)
 	{
 		var options = node.LayoutOptions;
 		var kids = node.Children ?? [];
@@ -80,11 +80,11 @@ internal sealed partial class FlowchartElk
 		var children = new LayeredNode[kids.Count];
 		for (var i = 0; i < children.Length; i++)
 		{
-			children[i] = EngineNode(kids[i], direction, spacing);
+			children[i] = EngineNode(elk, kids[i], direction, spacing);
 		}
 
 		return new LayeredNode(
-			node.Id,
+			elk.EngineId(node),
 			node.Width ?? 0,
 			node.Height ?? 0,
 			children,

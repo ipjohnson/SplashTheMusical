@@ -38,6 +38,7 @@ internal static class ClassStrict
 						Label = definition.Label,
 						Annotation = definition.Annotation,
 						Members = definition.Members,
+						MemberPositions = definition.MemberPositions,
 					});
 					break;
 				case ClassNamespace space:

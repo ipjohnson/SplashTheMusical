@@ -115,6 +115,34 @@ public sealed class ClassDefinition : ClassStatement
 	/// method, and any other line as an attribute.
 	/// </summary>
 	public List<string>? Members { get; set; }
+
+	/// <summary>Where the parser found each member of <see cref="Members"/> with a <c>&lt;</c>.</summary>
+	internal List<ClassMemberPosition>? MemberPositions { get; set; }
+}
+
+/// <summary>The 1-based line and column in the source of a member's text, which is the same string object as the member.</summary>
+internal readonly record struct ClassMemberPosition(string Member, int Line, int Column)
+{
+	/// <summary>The line and column of <paramref name="member"/> in <paramref name="positions"/>, or 0 and 0.</summary>
+	public static (int Line, int Column) Of(List<ClassMemberPosition>? positions, string member)
+	{
+		if (positions is not null)
+		{
+			foreach (var position in positions)
+			{
+				if (ReferenceEquals(position.Member, member))
+				{
+					return (position.Line, position.Column);
+				}
+			}
+		}
+
+		return (0, 0);
+	}
+
+	/// <summary>The line and column of <paramref name="member"/> at <paramref name="position"/>, or 0 and 0.</summary>
+	public static (int Line, int Column) Of(ClassMemberPosition? position, string member) =>
+		position is { } p && ReferenceEquals(p.Member, member) ? (p.Line, p.Column) : (0, 0);
 }
 
 /// <summary><c>name</c> on its own, which adds nothing, or <c>name : member</c>, which adds the class and the member.</summary>
@@ -130,6 +158,9 @@ public sealed class ClassMemberStatement : ClassStatement
 
 	/// <summary>The text after the colon, trimmed, or <c>null</c> for a name on its own.</summary>
 	public string? Member { get; set; }
+
+	/// <summary>Where the parser found <see cref="Member"/>, when it has a <c>&lt;</c>.</summary>
+	internal ClassMemberPosition? MemberPosition { get; set; }
 }
 
 /// <summary><c>&lt;&lt;annotation&gt;&gt; name</c>, for a class an earlier statement adds.</summary>
