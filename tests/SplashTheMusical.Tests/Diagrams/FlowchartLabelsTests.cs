@@ -127,6 +127,23 @@ public class FlowchartLabelsTests
 		FlowchartLabels.Sanitized(text).Should().Be(expected);
 
 	[Test]
+	[Arguments("List<int> x", "List x", "<int>")]
+	[Arguments("x <abstract>y</abstract>", "x y", "<abstract>|</abstract>")]
+	[Arguments("a<script>x</script>b", "ab", "<script>x</script>")]
+	[Arguments("a<!-- c -->b", "ab", "<!-- c -->")]
+	[Arguments("test()<<interface", "test()&lt;", "<interface")]
+	[Arguments("a<foo><rect>x</rect>b</foo>", "ab", "<foo>|<rect>x</rect>|</foo>")]
+	[Arguments("a<rect/>x", "a", "<rect/>x")]
+	[Arguments("<b>x</b> <i>y</i><br>z</br>", "<b>x</b> <i>y</i><br>z<br>", "")]
+	public void SanitizedListsWhatItRemoves(string text, string expected, string removed)
+	{
+		var ranges = new List<Range>();
+
+		FlowchartLabels.Sanitized(text, ranges).Should().Be(expected);
+		string.Join('|', ranges.Select(range => text[range])).Should().Be(removed);
+	}
+
+	[Test]
 	[Arguments("  <foo> x ", "x")]
 	[Arguments(" kept ", " kept ")]
 	public void SubgraphTitleIsTrimmedAfterSanitizing(string title, string expected) =>
