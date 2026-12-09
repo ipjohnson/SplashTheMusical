@@ -452,11 +452,17 @@ jobs:
   # each under the hash of the inputs it was made from, so a run redraws only the cases whose inputs changed. Only a push
   # to main saves it, and every run restores the newest. The weekly scheduled run skips it, because a runner image can change the fonts Chromium falls
   # back to without changing ImageOS.
+  #
+  # The oracle output must match the commit. corpus/l4 need not: a run off main fails only when a case is worse than
+  # its committed outcome, and a run on main hands a stale corpus/l4 to the l4-records job.
   l4:
     name: l4 and oracle freshness
     needs: gate
     runs-on: macos-latest
     timeout-minutes: 120
+    outputs:
+      l4-compared: ${{ steps.l4.outputs.compared }}
+      l4-stale: ${{ steps.l4.outputs.stale }}
     env:
       ORACLE_CASE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/oracle-corpus', github.workspace) || '' }}
       STM_RASTER_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/stm-raster', github.workspace) || '' }}
@@ -575,18 +581,55 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # The oracle output is every facts, boxes, dagre and ELK file of corpus/, so a committed .elk.txt that differs from
-      # what the pinned mermaid.js writes, a missing one and a stale one all fail here.
-      - name: Fail when the committed oracle output or corpus/l4 is stale
+      # The oracle output is every facts, boxes, dagre and ELK file of corpus/ outside corpus/l4, so a committed .elk.txt
+      # that differs from what the pinned mermaid.js writes, a missing one and a stale one all fail here.
+      - name: Fail when the committed oracle output is stale
         if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
         run: |
-          changed=$(git status --porcelain -- corpus)
+          changed=$(git status --porcelain -- corpus ':(exclude)corpus/l4')
           if [ -n "$changed" ]; then
             echo "$changed" | head -50
-            git diff --stat -- corpus | tail -1
-            echo "::error::The committed corpus output differs from what the pinned mermaid.js and STM write. Run mise run raster and commit corpus/, or take the files of this run's oracle-corpus artifact."
+            git diff --stat -- corpus ':(exclude)corpus/l4' | tail -1
+            echo "::error::The committed oracle output differs from what the pinned mermaid.js writes. Run mise run oracle and commit corpus/, or take the files of this run's oracle-corpus artifact."
             exit 1
           fi
+
+      # raster.mjs rewrote corpus/l4, so the committed files are read from the commit. A run off main fails only when a
+      # case is worse than its committed outcome. A run on main does not fail here, and the l4-records job takes a stale
+      # corpus/l4 from it.
+      - name: Fail when an L4 outcome is worse than the committed one
+        id: l4
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        env:
+          ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          mkdir -p .artifacts/l4-committed .artifacts/l4-records
+          git archive HEAD corpus/l4 | tar -xf - -C .artifacts/l4-committed
+          status=0
+          node tools/oracle/l4-compare.mjs .artifacts/l4-committed/corpus/l4 corpus/l4 > .artifacts/l4-records/compare.txt || status=$?
+          cat .artifacts/l4-records/compare.txt
+          echo "compared=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain -- corpus/l4)" ]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            cp -R corpus/l4 .artifacts/l4-records/l4
+          fi
+          if [ "$status" -ne 0 ]; then
+            if [ "$ON_MAIN" = true ]; then
+              echo "::warning::An L4 outcome of this commit is worse than the committed one. The l4-records pull request records it."
+            else
+              echo "::error::An L4 outcome is worse than the committed one. Each worse line above names the case, the committed outcome and this run's. Fix the case, or commit corpus/l4 from mise run raster or this run's oracle-corpus artifact to accept it."
+              exit 1
+            fi
+          fi
+
+      - name: Upload the corpus/l4 this run wrote
+        if: ${{ !cancelled() && steps.l4.outputs.stale == 'true' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: l4-records
+          path: .artifacts/l4-records
+          if-no-files-found: error
+          retention-days: 7
 
       # The oracle output depends on the runner's fonts, so a machine other than macOS cannot write the committed files.
       # When the check above fails, this run's rewritten and new corpus files, such as the .elk.txt files, are uploaded
@@ -624,6 +667,91 @@ jobs:
             .artifacts/corpus-oracle.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # main owns corpus/l4. When the l4 job of a run on main rewrote it, this job commits the rewritten files on the branch
+  # records/l4 and opens one pull request, or updates the open one. When corpus/l4 is current, it closes the open one.
+  # It runs no code of the commit, only git and gh, so the l4 job, which runs the commit's code, needs no write access.
+  #
+  # A pull request or push of GITHUB_TOKEN starts no workflow. With the secret RECORDS_PR_TOKEN, a fine-grained token
+  # with contents and pull requests write access, the job pushes and opens the pull request with it, and CI runs as on
+  # any pull request. Without it, the job uses GITHUB_TOKEN, which needs the repository setting "Allow GitHub Actions to
+  # create and approve pull requests", and starts ci.yml on the branch with workflow_dispatch.
+  l4-records:
+    name: l4 records pull request
+    needs: l4
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.l4.outputs.l4-compared == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: l4-records
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      BRANCH: records/l4
+      TITLE: Refresh corpus/l4 from main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.l4.outputs.l4-stale == 'true'
+        with:
+          name: l4-records
+          path: .artifacts/l4-records
+
+      # GitHub refuses a pull request body over 65,536 characters, and the comparison can be longer.
+      - name: Push corpus/l4 and open or update the pull request, or close it when corpus/l4 is current
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
+          DISPATCH_CI: ${{ secrets.RECORDS_PR_TOKEN == '' }}
+          STALE: ${{ needs.l4.outputs.l4-stale == 'true' }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh pr list --repo "$REPO" --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')
+          if [ "$STALE" != true ]; then
+            if [ -n "$open" ]; then
+              gh pr close "$open" --repo "$REPO" --delete-branch --comment "corpus/l4 on $BASE at $GITHUB_SHA matches what STM draws, as $RUN_URL found."
+            fi
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          rm -rf corpus/l4
+          cp -R .artifacts/l4-records/l4 corpus/l4
+          git switch -c "$BRANCH"
+          git add -A corpus/l4
+          git commit -m "$TITLE at ${GITHUB_SHA::9}"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "Rewrites \`corpus/l4\` with the outcomes that the l4 job of $RUN_URL found on $BASE at $GITHUB_SHA."
+            echo "A pull request's l4 job fails only on a case that is worse than its committed outcome, so a merge leaves \`corpus/l4\` stale until this pull request merges."
+            echo "Each line below is the kind of change, the case and its outcomes, committed first. A \`worse\` line is a case that $BASE made worse."
+            echo
+            echo '```'
+            cat .artifacts/l4-records/compare.txt
+            echo '```'
+          } > .artifacts/l4-records/body.md
+          if [ "$(wc -c < .artifacts/l4-records/body.md)" -gt 60000 ]; then
+            head -c 60000 .artifacts/l4-records/body.md > .artifacts/l4-records/body-cut.md
+            printf '\n```\n\n---\nThe comparison is cut here. The log of %s has all of it.\n' "$RUN_URL" >> .artifacts/l4-records/body-cut.md
+            mv .artifacts/l4-records/body-cut.md .artifacts/l4-records/body.md
+          fi
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --repo "$REPO" --title "$TITLE" --body-file .artifacts/l4-records/body.md
+          else
+            gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" --title "$TITLE" --body-file .artifacts/l4-records/body.md
+          fi
+          if [ "$DISPATCH_CI" = true ]; then
+            gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+          fi
 
   # Starts .github/workflows/site.yml once the l4 job ends, so the site gets this commit's comparison artifact without
   # waiting for the macOS build and the own-budget job. A run whose gate failed has no artifact, and the site is then
@@ -679,8 +807,8 @@ jobs:
       - name: Let Chromium start its sandbox
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
-      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the third-party cases and their manifest, the ELK probe, the curve names, L4's scores and caches, the stage totals and the site's scripts
-        run: node --test tools/oracle/raster.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/corpus/third-party.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
+      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the third-party cases and their manifest, the ELK probe, the curve names, L4's scores, caches and comparison with the committed outcomes, the stage totals and the site's scripts
+        run: node --test tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/corpus/third-party.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
 
       - name: Write STM's text of every accepted case and of random documents
         run: |

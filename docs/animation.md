@@ -13,9 +13,11 @@ so are the [attention actions](#attention-actions) `focus`, `callout`, `group` a
 ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, the [failure actions](#failure-actions)
 `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503,
 the [message actions](#message-actions) of ipjohnson/SplashTheMusical#504, by `AnimationMessages` and
-`MessageDrawing`, and the [endings](#endings) of ipjohnson/SplashTheMusical#506, by `AnimationReader` and
-`AnimationEndings`. State diagrams animate too, with the [state diagram](#state-diagrams) actions `run` and `try` of
-ipjohnson/SplashTheMusical#511, and every action and highlight the flowchart has. Its
+`MessageDrawing`, the [endings](#endings) of ipjohnson/SplashTheMusical#506, by `AnimationReader` and
+`AnimationEndings`, and the [sequence actions](#sequence-actions) `play` and `note` of ipjohnson/SplashTheMusical#512,
+with ZenUML diagrams and the notes and activations of a sequence diagram as targets. State diagrams animate too, with
+the [state diagram](#state-diagrams) actions `run` and `try` of ipjohnson/SplashTheMusical#511, and every action and
+highlight the flowchart has. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -179,6 +181,7 @@ A preset is one word, or a map with `preset` and its options.
 | `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
 | `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
 | `pulse` | Shows the whole diagram and pulses each node's outline in natural order. |
+| `play` | Draws each edge or message from its sender to its receiver, one per step: a graph's edges in the order the source declares them, a sequence diagram's messages in natural order, each with the notes and activations that come with it. |
 
 ```yaml
 animation:
@@ -206,6 +209,7 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | `trace` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together | `travel` of the edges between each two nodes of the route |
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
 | `pulse` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
+| `play` | `play` of each edge in source order. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations | `play` of the links between each two nodes or participants of the route |
 
 `only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
 `pulse` on a graph, and only without `path`.
@@ -218,7 +222,7 @@ tells. `auto` never builds, because showing a diagram piece by piece tells no st
 | Type | `auto` becomes |
 |---|---|
 | Flowchart | `flow` along the longest path from a starting node |
-| Sequence | `trace`: a dot along each message in source order |
+| Sequence, ZenUML | `play`: each message drawn from its sender to its receiver, in natural order, with its notes and activations |
 | State | A `run` of each transition in the order the source gives them, one per step |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
@@ -239,7 +243,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Type | Natural order |
 |---|---|
 | Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
-| Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in source order, with its notes and activations. Notes and activations are no target yet, so they are visible from the start. |
+| Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in the order the messages happen, with the notes and activations that come with it: those after it in the source and before the next message, and those before every message with the first. A ZenUML diagram's messages are its calls, creations and returns, a call's implicit return after its block, and its activations are the occurrences its calls and creations start. |
 | Gantt | Tasks by start, then in source order. Sections come with their first task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
 
@@ -289,6 +293,8 @@ animation:
 | `draw` | Draws the target links from their source, their arrowheads landing on arrival. They are hidden until then. |
 | `erase` | Takes the target links back to their source and hides them. |
 | `run`, `try` | On a state diagram, the [state diagram](#state-diagrams) actions: the machine follows a route of transitions, or refuses one. |
+| `play` | Draws the target links one after another, each from its sender to its receiver, as [sequence actions](#sequence-actions) says. |
+| `note` | Brackets a span of sequence messages clear of the diagram with what it costs or means, until the step ends. |
 
 `travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
 
@@ -332,6 +338,8 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `travel` as a map, `ping` | `travel` as a plain `travel` gives it, with its `token`, `becomes` and `ends`, as [message actions](#message-actions) says |
 | `stream` | `travel` from the step's begin for the whole step, or from 0 for the cycle with `always`, with `stream` of its rate |
 | `draw`, `erase` | `travel` from the step's begin for the whole step, a route's hops one after another, with `draw: true` or `erase: true` |
+| `play` | Per link, in the order written, `travel` with `draw: true` over its equal share of the step |
+| `note` | One track of the span's messages, a list target: `note` of the text and its `as` at the step's begin, and `none` at the next step's begin |
 
 The failure actions expand as [failure actions](#failure-actions) says, and `run` and `try` as
 [state diagrams](#state-diagrams) says.
@@ -480,6 +488,50 @@ A flowchart draws the drawing, the trail and the stream after the edge's path, a
 after its nodes and states, so no node covers them. A sequence diagram draws them after each message, and its tokens
 after the participants' states. The still attribute output draws none of them, as it draws no travel dot. A travel
 without these members draws its dot and highlight as before.
+
+### Sequence actions
+
+A sequence diagram tells its story message by message. A step can group messages and point at them:
+
+```yaml
+animation:
+  steps:
+    - label: The first request misses the cache
+      play: msg:1..msg:3
+      mark: { "msg:3": warn }
+    - label: The database answers, and the cache keeps a copy
+      play: msg:4..msg:7
+      note: { span: msg:4..msg:5, text: 38 ms, as: warn }
+```
+
+| Action | Form | What the viewer sees |
+|---|---|---|
+| `play` | Targets, such as `msg:1..msg:3`, `[msg:1, msg:4]` or `Browser -> API` | Each link drawn from its sender to its receiver in an equal share of the step, in the order written, a range's in message order. Each is hidden until its share begins, as a `draw` hides it |
+| `note` | `{ span, text, as }`, or a list of them. `span` names messages, such as `msg:4..msg:5`, and `as` is optional | A bracket right of the diagram from the top of the span's first message to the bottom of its last, with the text on a pill beside it, until the next step begins |
+
+`play` draws each link with the `draw` of [message actions](#message-actions), so a played link is hidden before its
+share, and its arrowhead lands as the drawing arrives. A `play` of a route's reply hop draws the reply from its own
+sender. A `mark` of a link the same step plays takes its role from the middle of the link's share, so the role's line
+does not show before the drawing reaches it and does show at the step's end.
+
+`mark`, `callout`, `travel` and the other actions take a message as [targets](#targets) say: `msg:3`, a range
+`msg:1..msg:3`, `Browser -> API`, or `Browser -> API |GET /orders|`. A sequence diagram's notes are targets too, as
+`note:<n>` in source order or by their text, and so are the activations it draws, as `activation:<n>` in the order they
+start. A note and an activation take `opacity`, `translate`, `scale`, `fill`, `stroke`, `stroke-width` and `callout`,
+so `show` reveals them and `highlight` pulses them, but not `role`, `ghost` or the overlays drawn on a node. A focus
+leaves them at their own opacity, as it leaves the parts no target names.
+
+A note's bracket is a `StateOverlay` of kind `Note`, as a group is, by an id such as `msg:4~note-0`, which
+`AttentionDrawing` places right of the diagram's box and of the state overlays' margin. It moves right past the callouts
+and notes already placed that show at the same time and that it would overlap. Its bracket and pill take the role's
+colour with `as`, and the theme's background and border colour without it, as a callout does. Its name in the manifest
+is its text.
+
+A ZenUML diagram takes the same forms, on the sequence `ZenUmlAnimation` gives: its participants by name, its messages
+in the order they happen as `msg:<n>`, a call's implicit return after the call's block, and the occurrences its calls and
+creations start as `activation:<n>`. ZenUML has no notes. Its anonymous starter is named `_STARTER_` and has no label.
+`ZenUmlRenderer` puts each participant, lifeline, occurrence and message in its layer and group, each message's state
+line and drawings after it, and the participants' states and the tokens after the comments, so no fragment covers them.
 
 ### Failure actions
 
@@ -757,7 +809,8 @@ name. Otherwise it is the default label of its first action:
 |---|---|
 | `travel` on an edge | The edge's label, or "from → to" with the two nodes' labels when the edge has none, the route's first and last names for a route |
 | `travel` on a sequence message | The message's text |
-| `ping`, `stream`, `draw`, `erase` | As `travel` |
+| `ping`, `stream`, `draw`, `erase`, `play` | As `travel` |
+| `note` | Its text |
 | `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
@@ -814,13 +867,14 @@ animation:
 | `cut` | `true`, or `false` or `none` | `opacity` of the cut's overlay on an edge or a message | `Opacity` on its layer |
 | `ghost` | `true`, or `false` or `none` | `opacity` of the ghost's overlay | `Opacity` on its layer |
 | `replicas` | A whole number from 1 to 99, or `none` for 1, on a flowchart node | `opacity` of each replica's and each tag's overlay | `Opacity` on their layers |
+| `note` | A text, `{ text, as }` or `none`, on a target of the sequence messages it brackets | `opacity` of each note's overlay | `Opacity` on each note's layer |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
 
 A track's `target` is one target or a list of them, such as `[Billing, Ledger]`, which names the elements of each.
 A `because` track's target is two nodes or participants, `Cron -> Orders DB`, which no link has to join.
 
-`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group`, `because`, `cut`, `ghost` and `replicas` hold each key's value from just after its time until the next key, and before the
+`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group`, `because`, `cut`, `ghost`, `replicas` and `note` hold each key's value from just after its time until the next key, and before the
 first key the first key's value. Between two counts a count rolls through the values between, and between two meters of
 the same slots a meter fills or drains, as [state actions](#state-actions) says. A text cannot be interpolated, so
 `AnimationStates` lowers each state track before a render: every state an element takes is an overlay the renderer
@@ -864,7 +918,9 @@ flowchart edges (`A e1@--> B`), so a route is how a target names a sequence mess
 | A plain name, such as `A`, `e1` or `Orders DB` | The element with that id, else the one node, subgraph, edge, participant or message whose label or text it is |
 | `class:<name>` | Every element with that class, by `classDef` and `class` or by `:::` |
 | `nodes`, `edges` | Every node, or every edge |
-| `msg:<n>` | The `n`th message of a sequence diagram, from 1. `#3` is not taken, because `- #3` is a YAML comment |
+| `msg:<n>` | The `n`th message of a sequence or ZenUML diagram, from 1. `#3` is not taken, because `- #3` is a YAML comment |
+| `msg:<first>..msg:<last>` | The messages from the first to the last, in order |
+| `note:<n>`, `activation:<n>` | The `n`th note of a sequence diagram in source order, or the `n`th activation it draws in the order they start, from 1. A note is also named by its text |
 | `A -> B` | The links from A to B: a flowchart's edges or a sequence diagram's messages. `-->` is taken too, so `A-->B` names the same |
 | `A -> B -> C` | The links of each hop, in order |
 | `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
@@ -1356,7 +1412,10 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   and its `desc`, and the manifest with each other ending's. `AnimationStateMachineTests` holds the state diagram:
   the ring and the events of `run`, both forms of `try`, `[*]` and composite states in a route, `auto`, `build` of a
   composite, the problems, the round trip of the expansion and both outputs, and the browser check draws `state/run-try`,
-  `state/auto`, `state/composite-build` and `state/composite-run`. `AnimatedSvgTests`
+  `state/auto`, `state/composite-build` and `state/composite-run`. `AnimationSequenceTests` holds the sequence actions:
+  `play` and its marks, `note` and its bracket in both outputs and each step's frame, the message ranges, the notes and
+  activations as targets and in the natural order, and ZenUML's messages and outputs, and the browser check draws
+  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
@@ -1407,6 +1466,11 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
 | Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
 | How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `Render` and the manifest's writer |
+| What `auto` plays on a sequence or ZenUML diagram | `play` of each message with its notes and activations, not `trace` | A sequence diagram's story is its messages arriving, and a dot along a line already drawn tells less | Change `Auto` of `SequenceModule` and `ZenUmlModule` and their tests |
+| Where a note's bracket goes | Right of the diagram, past its state margin, not beside the span's messages | A bracket beside the messages would cross the lifelines and notes right of them | Change `AttentionDrawing.PlaceNote` and its tests |
+| How long a note lasts | Until the next step begins, as a callout does | A note explains the step it is written in | Change the `note` expansion and its tests |
+| When a mark of a played link shows | From the middle of the link's share of the step | A mark from the step's begin colours a line not drawn yet, and one from the share's end misses the step's still when the link is the last | Change the `landed` times in `Generate` and their tests |
+| Whether a focus dims notes and activations | No, as it does not dim the parts no target names | A note about a lit message would fade with the rest | Dim every scope element in `FocusLowering.Dim` |
 | How `run` marks the current state | `info`'s ring, as a `mark` of `info` draws it | A ring is an overlay both players draw already, and a role of its own would add a value to `role` that every player and the schema must read | Add a role without a glyph to `AnimationRole`, `StateDrawing` and the schema, and change the `run` expansion |
 | How `try` draws a transition the machine lacks | A `because` from state to state in `fail`'s colour, with the reason | A token needs a path to run along, and no edge is drawn between the two states | Give the `because` overlay a travel along its curve, and change the `try` expansion |
 | How long a `run` takes | A `stepDuration` per transition and half of one to rest | The ring lands on the last state before the step's end, so the step's still shows it, and a ring that moves every third of a second is hard to follow | Change `AnimationReader.RunRest` and the speed `ReadMachine` gives a run |

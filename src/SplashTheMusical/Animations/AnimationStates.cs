@@ -43,6 +43,9 @@ internal enum StateOverlayKind
 
 	/// <summary>The ×n tag of one number of <c>replicas</c>, at the node's bottom left corner.</summary>
 	Replicas,
+
+	/// <summary>A <c>note</c>'s bracket clear of the diagram beside its span of messages, with its text.</summary>
+	Note,
 }
 
 /// <summary>
@@ -57,16 +60,18 @@ internal sealed class StateOverlay(string id, AnimationElement owner, StateOverl
 
 	public StateOverlayKind Kind { get; } = kind;
 
-	/// <summary>The elements a group outlines or a reason runs between, in their order. Its owner is the first.</summary>
+	/// <summary>
+	/// The elements a group outlines, a reason runs between or a note brackets, in their order. Its owner is the first.
+	/// </summary>
 	public IReadOnlyList<AnimationElement> Members { get; init; } = [owner];
 
-	/// <summary>Whether the renderer draws it on its element, not beside the diagram as a callout, group or reason.</summary>
-	public bool OnElement => Kind is not (StateOverlayKind.Callout or StateOverlayKind.Group or StateOverlayKind.Because);
+	/// <summary>Whether the renderer draws it on its element, not beside the diagram as a callout, group, reason or note.</summary>
+	public bool OnElement => Kind is not (StateOverlayKind.Callout or StateOverlayKind.Group or StateOverlayKind.Because or StateOverlayKind.Note);
 
 	/// <summary>The role whose colours it takes, or <c>null</c> for the theme's.</summary>
 	public AnimationRole? Role { get; init; }
 
-	/// <summary>The text of a badge, a count, a callout or a reason, or a group's label.</summary>
+	/// <summary>The text of a badge, a count, a callout, a reason or a note, or a group's label.</summary>
 	public string Text { get; init; } = "";
 
 	/// <summary>The slots of a meter or a slot's meter.</summary>
@@ -141,7 +146,7 @@ internal sealed class AnimationStates
 
 	/// <summary>
 	/// The overlays each state track gives, by owner in the order of the tracks, and by kind for each owner, then those of
-	/// each <c>group</c> and <c>because</c> track in track order.
+	/// each <c>group</c>, <c>because</c> and <c>note</c> track in track order.
 	/// </summary>
 	public IReadOnlyList<StateOverlay> Overlays { get; }
 
@@ -165,7 +170,7 @@ internal sealed class AnimationStates
 
 	/// <summary>
 	/// Whether the animation has a track of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>focus</c>,
-	/// <c>callout</c>, <c>group</c> or <c>because</c>.
+	/// <c>callout</c>, <c>group</c>, <c>because</c>, <c>cut</c>, <c>ghost</c>, <c>replicas</c> or <c>note</c>.
 	/// </summary>
 	public static bool HasStates(DiagramAnimation animation)
 	{
@@ -174,7 +179,7 @@ internal sealed class AnimationStates
 	}
 
 	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count
-		or AnimationProperty.Meter or AnimationProperty.Focus or AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because
+		or AnimationProperty.Meter or AnimationProperty.Focus or AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because or AnimationProperty.Note
 		or AnimationProperty.Cut or AnimationProperty.Ghost or AnimationProperty.Replicas;
 
 	/// <summary>
@@ -195,7 +200,7 @@ internal sealed class AnimationStates
 				continue;
 			}
 
-			if (track.Property is AnimationProperty.Group or AnimationProperty.Because)
+			if (track.Property is AnimationProperty.Group or AnimationProperty.Because or AnimationProperty.Note)
 			{
 				spanning.Add(track);
 				continue;
@@ -271,7 +276,7 @@ internal sealed class AnimationStates
 		return new AnimationStates(animation with { Tracks = lowered }, overlays, focus);
 	}
 
-	/// <summary>The overlays of a <c>group</c> or <c>because</c> track: one per value it shows, owned by its first element.</summary>
+	/// <summary>The overlays of a <c>group</c>, <c>because</c> or <c>note</c> track: one per value it shows, owned by its first element.</summary>
 	private static void AddSpanning(List<StateOverlay> overlays, AnimationTrack track, Dictionary<string, int> numbers, TimeSpan duration)
 	{
 		if (track.Elements.Count == 0 || (track.Property == AnimationProperty.Because && track.Elements.Count != 2))
@@ -284,7 +289,12 @@ internal sealed class AnimationStates
 		var values = new List<AnimationValue> { line.Initial };
 		values.AddRange(line.Changes.Select(c => c.Value));
 		var owner = track.Elements[0];
-		var (what, kind) = track.Property == AnimationProperty.Group ? ("group", StateOverlayKind.Group) : ("because", StateOverlayKind.Because);
+		var (what, kind) = track.Property switch
+		{
+			AnimationProperty.Group => ("group", StateOverlayKind.Group),
+			AnimationProperty.Note => ("note", StateOverlayKind.Note),
+			_ => ("because", StateOverlayKind.Because),
+		};
 		foreach (var note in values.OfType<AnimationNote>().Distinct())
 		{
 			var key = owner.Id + "~" + what;

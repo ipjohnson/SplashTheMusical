@@ -24,9 +24,10 @@ gives in short.
 ## A preset
 
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
-the order the source writes them, `pulse` raises each node in turn and `flow` marches dashes along every edge. `auto` picks the
-story of the diagram's type: a flowchart flows along its longest path, a sequence diagram traces its messages, and a
-state diagram runs each of its transitions in turn. A
+the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
+draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart
+flows along its longest path, a sequence or ZenUML diagram plays its messages, and a state diagram runs each of its
+transitions in turn. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -113,6 +114,25 @@ its source, its arrowhead landing on arrival, and take it away.
 <<< @/public/animation/flowchart-messages.mmd{yaml}
 
 <AnimatedDiagram name="flowchart-messages" />
+
+## Sequence diagrams
+
+A step of a sequence or ZenUML diagram can group its messages. `play` draws a range such as `msg:1..msg:3` one message
+after another, each from its sender to its receiver, and `note` brackets a span of messages beside the diagram with what
+it costs or means. `mark`, `callout` and `travel` take a message as `msg:3`, as `Browser -> API` or as
+`Browser -> API |GET /orders|`. A sequence diagram's notes are targets too, as `note:1` or by their text, and so are its
+activations, as `activation:1`.
+
+```yaml
+animation:
+  steps:
+    - label: The first request misses the cache
+      play: msg:1..msg:3
+      mark: { "msg:3": warn }
+    - label: The database answers, and the cache keeps a copy
+      play: msg:4..msg:7
+      note: { span: msg:4..msg:5, text: 38 ms, as: warn }
+```
 
 ## Endings
 

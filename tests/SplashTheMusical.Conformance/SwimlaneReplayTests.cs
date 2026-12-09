@@ -7,8 +7,8 @@ namespace SplashTheMusical.Conformance;
 /// Replays every swimlane layout the oracle recorded in the <c>.swimlane.txt</c> files through the port in
 /// <c>src/SplashTheMusical.Layout/Swimlane</c>. Every node's box after the direction transform is compared with the
 /// <c>placed</c> lines, and every box but an edge label's after the title band passes, given mermaid's routes, with
-/// the <c>place</c> lines, within 0.01. An edge label moves onto its routed edge after that, which the port does not
-/// do. <c>tools/oracle/README.md</c> describes the format.
+/// the <c>place</c> lines, within 0.01. <see cref="RoutesMatchEveryRecordedLayout"/> routes the edges too.
+/// <c>tools/oracle/README.md</c> describes the format.
 /// </summary>
 public class SwimlaneReplayTests
 {
@@ -30,6 +30,99 @@ public class SwimlaneReplayTests
 
 		layouts.Should().BeGreaterThan(0);
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(40))}");
+	}
+
+	/// <summary>
+	/// Runs the whole layout on each recorded input, with each node's shape from the case's facts file, and compares
+	/// every route with the <c>route</c> lines and every box with the <c>place</c> lines, within 0.01.
+	/// </summary>
+	[Test]
+	public void RoutesMatchEveryRecordedLayout()
+	{
+		var layouts = 0;
+		var problems = new List<string>();
+		foreach (var file in Files(CorpusCheck.CorpusRoot))
+		{
+			var path = Path.Combine(CorpusCheck.CorpusRoot, file);
+			var shapes = Shapes(path[..^".swimlane.txt".Length] + ".facts.txt");
+			foreach (var record in Read(path))
+			{
+				layouts++;
+				problems.AddRange(CompareRoutes(record, shapes).Select(problem => $"{file} layout {record.Number}: {problem}"));
+			}
+		}
+
+		layouts.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(40))}");
+	}
+
+	/// <summary>
+	/// In the cases whose old routes ran straight through the nodes between their ends, no route crosses the inside of
+	/// a node other than its own two, and no two routes run along one track.
+	/// </summary>
+	[Test]
+	[Arguments("swimlanes/e2e-swimlanes-pr-check-15-border-hugging.swimlane.txt")]
+	[Arguments("swimlanes/e2e-swimlanes-pr-check-15-border-hugging-lr.swimlane.txt")]
+	[Arguments("swimlanes/e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label.swimlane.txt")]
+	public void RoutesKeepOffOtherNodesAndTracks(string file)
+	{
+		var path = Path.Combine(CorpusCheck.CorpusRoot, file);
+		var shapes = Shapes(path[..^".swimlane.txt".Length] + ".facts.txt");
+		var problems = new List<string>();
+		foreach (var record in Read(path))
+		{
+			var graph = record.Graph(shapes);
+			SwimlaneLayout.Run(graph, record.Options);
+			var boxes = graph.Nodes.Where(n => !n.IsGroup && !n.IsEdgeLabel).ToList();
+			var routes = graph.Edges.Where(e => e.Points is { Count: >= 2 }).ToList();
+			foreach (var edge in routes)
+			{
+				foreach (var (a, b) in Segments(edge))
+				{
+					foreach (var node in boxes.Where(n => n.Id != edge.Start && n.Id != edge.End))
+					{
+						var halfWidth = (node.Width ?? 0) / 2;
+						var halfHeight = (node.Height ?? 0) / 2;
+						if (Math.Max(a.X, b.X) > node.X - halfWidth && Math.Min(a.X, b.X) < node.X + halfWidth
+							&& Math.Max(a.Y, b.Y) > node.Y - halfHeight && Math.Min(a.Y, b.Y) < node.Y + halfHeight)
+						{
+							problems.Add($"{edge.Id} crosses node {node.Id}");
+						}
+					}
+
+					foreach (var other in routes.Where(o => !ReferenceEquals(o, edge)))
+					{
+						foreach (var (c, d) in Segments(other))
+						{
+							if (SharedTrack(a, b, c, d) > 1)
+							{
+								problems.Add($"{edge.Id} runs along {other.Id}");
+							}
+						}
+					}
+				}
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Distinct())}");
+	}
+
+	private static IEnumerable<(SwimlanePoint A, SwimlanePoint B)> Segments(SwimlaneEdge edge) =>
+		edge.Points!.Zip(edge.Points!.Skip(1));
+
+	private static double SharedTrack(SwimlanePoint a, SwimlanePoint b, SwimlanePoint c, SwimlanePoint d)
+	{
+		if (Math.Abs(a.Y - b.Y) < 0.01 && Math.Abs(c.Y - d.Y) < 0.01 && Math.Abs(a.Y - c.Y) < 0.01)
+		{
+			return Math.Min(Math.Max(a.X, b.X), Math.Max(c.X, d.X)) - Math.Max(Math.Min(a.X, b.X), Math.Min(c.X, d.X));
+		}
+
+		if (Math.Abs(a.X - b.X) < 0.01 && Math.Abs(c.X - d.X) < 0.01 && Math.Abs(a.X - c.X) < 0.01)
+		{
+			return Math.Min(Math.Max(a.Y, b.Y), Math.Max(c.Y, d.Y)) - Math.Max(Math.Min(a.Y, b.Y), Math.Min(c.Y, d.Y));
+		}
+
+		return 0;
 	}
 
 	[Test]
@@ -74,6 +167,52 @@ public class SwimlaneReplayTests
 		{
 			yield return problem;
 		}
+	}
+
+	private static IEnumerable<string> CompareRoutes(SwimlaneRecord record, Dictionary<string, string> shapes)
+	{
+		var graph = record.Graph(shapes);
+		SwimlaneLayout.Run(graph, record.Options);
+		var edges = graph.Edges.ToDictionary(e => e.Id, StringComparer.Ordinal);
+		foreach (var (id, expected) in record.Routes)
+		{
+			var actual = edges.GetValueOrDefault(id)?.Points ?? [];
+			if (actual.Count != expected.Count || actual.Zip(expected).Any(pair => !Close(pair.First.X, pair.Second.X) || !Close(pair.First.Y, pair.Second.Y)))
+			{
+				yield return $"route {id}: expected {string.Join(' ', expected)}, got {string.Join(' ', actual)}";
+			}
+		}
+
+		var byId = graph.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
+		foreach (var problem in Boxes("place", record.Place, byId, includeLabels: true))
+		{
+			yield return problem;
+		}
+	}
+
+	/// <summary>
+	/// Each node's shape in the layout data, from the <c>node</c> lines of a facts file. A facts file writes a shape's
+	/// short name, and the layout data the vertex type, which for the corpus's <c>{}</c> and <c>{{}}</c> nodes is
+	/// <c>diamond</c> and <c>hexagon</c>.
+	/// </summary>
+	private static Dictionary<string, string> Shapes(string factsPath)
+	{
+		var shapes = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var line in File.ReadLines(factsPath))
+		{
+			var f = line.Split('\t');
+			if (f[0] == "node" && RecordFields.Text(f, 3) is { } shape)
+			{
+				shapes[RecordFields.Field(f, 1)] = shape switch
+				{
+					"diam" => "diamond",
+					"hex" => "hexagon",
+					_ => shape,
+				};
+			}
+		}
+
+		return shapes;
 	}
 
 	private static IEnumerable<string> Boxes(string kind, List<RecordedBox> expected, Dictionary<string, SwimlaneNode> byId, bool includeLabels)
@@ -125,16 +264,21 @@ public class SwimlaneReplayTests
 
 		public List<RecordedBox> Place { get; } = [];
 
-		/// <summary>A new graph of the recorded input, so each replay starts from mermaid's input.</summary>
-		public SwimlaneGraph Graph()
+		/// <summary>
+		/// A new graph of the recorded input, so each replay starts from mermaid's input, with each node's shape from
+		/// <paramref name="shapes"/>.
+		/// </summary>
+		public SwimlaneGraph Graph(Dictionary<string, string>? shapes = null)
 		{
 			var graph = new SwimlaneGraph();
 			foreach (var f in NodeLines)
 			{
 				var flags = RecordFields.Field(f, 3).Split(',');
+				var id = RecordFields.Field(f, 1);
 				graph.Nodes.Add(new SwimlaneNode
 				{
-					Id = RecordFields.Field(f, 1),
+					Id = id,
+					Shape = shapes?.GetValueOrDefault(id),
 					ParentId = RecordFields.Text(f, 2),
 					IsGroup = flags.Contains("group"),
 					IsEdgeLabel = flags.Contains("edge-label"),

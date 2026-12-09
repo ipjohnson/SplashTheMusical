@@ -9,7 +9,8 @@ internal sealed class SwimlaneNode
 {
 	public required string Id { get; init; }
 
-	public string? ParentId { get; init; }
+	/// <summary>The node's group, which label anchoring changes for an edge label it moves into another lane.</summary>
+	public string? ParentId { get; set; }
 
 	public bool IsGroup { get; init; }
 
@@ -56,7 +57,28 @@ internal sealed class SwimlaneEdge
 	public List<SwimlanePoint>? Points { get; set; }
 }
 
-internal readonly record struct SwimlanePoint(double X, double Y);
+/// <summary>
+/// A point of a route, mutable and shared by reference as mermaid's <c>{ x, y }</c> objects are: the router and the
+/// cleanup passes put one object in a route more than once and move it in place, so a move reaches every place that
+/// holds it.
+/// </summary>
+internal sealed class SwimlanePoint(double x, double y) : IEquatable<SwimlanePoint>
+{
+	public double X { get; set; } = x;
+
+	public double Y { get; set; } = y;
+
+	/// <summary>A new object at the same place, as <c>{ x: p.x, y: p.y }</c> or <c>{ ...p }</c> makes.</summary>
+	public SwimlanePoint Copy() => new(X, Y);
+
+	public bool Equals(SwimlanePoint? other) => other is not null && X.Equals(other.X) && Y.Equals(other.Y);
+
+	public override bool Equals(object? obj) => Equals(obj as SwimlanePoint);
+
+	public override int GetHashCode() => HashCode.Combine(X, Y);
+
+	public override string ToString() => FormattableString.Invariant($"{X},{Y}");
+}
 
 internal readonly record struct SwimlaneRect(double Left, double Right, double Top, double Bottom);
 

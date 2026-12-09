@@ -302,10 +302,28 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		return (vertices, known, outgoing, entered);
 	}
 
-	/// <summary>The order of a sequence diagram: each message is a position, in source order, and the participants none.</summary>
+	/// <summary>
+	/// The order of a sequence diagram: each message is a position, in source order, with the notes and activations that
+	/// come with it, and the participants none. A note or an activation before every message comes with the first.
+	/// </summary>
 	public static AnimationOrder Messages(AnimationScope scope)
 	{
 		var messages = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Message).ToList();
-		return new AnimationOrder([.. messages.Select(m => (IReadOnlyList<ScopeElement>)[m])], messages);
+		var positions = messages.Select(m => new List<ScopeElement> { m }).ToList();
+		var index = new Dictionary<string, int>(StringComparer.Ordinal);
+		for (var i = 0; i < messages.Count; i++)
+		{
+			index[messages[i].Element.Id] = i;
+		}
+
+		if (positions.Count > 0)
+		{
+			foreach (var element in scope.Elements.Where(e => e.Element.Kind is AnimationElementKind.Note or AnimationElementKind.Activation))
+			{
+				positions[element.With is { } message && index.TryGetValue(message, out var at) ? at : 0].Add(element);
+			}
+		}
+
+		return new AnimationOrder([.. positions], messages);
 	}
 }

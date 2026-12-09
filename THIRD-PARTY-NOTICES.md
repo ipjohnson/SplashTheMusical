@@ -386,7 +386,7 @@ folder and `paintLayoutData` of `layout-algorithms/common/index.ts`. In `src/Spl
 `Paths/LineJumps.cs` ports `packages/mermaid/src/rendering-util/rendering-elements/lineJump.ts`, and `Swimlane` ports
 the swimlane layout of `packages/mermaid/src/rendering-util/layout-algorithms/swimlanes`: `helpers.ts`, `lanes.ts`,
 `pipeline.ts`, the phase files from `phase0.helpers.ts` to `phase4.coordinates.ts`, `driving-tree.ts`,
-`laneOrdering.ts`, `direction/lrTransform.ts`, and the title band passes of `direction/materializedGeometry.ts`.
+`laneOrdering.ts`, `orthogonalRouter/router.ts`, `postProcessing.ts`, and the files of `direction` but `validation.ts`.
 `Diagrams/Flowchart/FlowchartStepBadges.cs` and the step marks of `Diagrams/Flowchart/FlowchartRenderer.cs` port
 `packages/mermaid/src/rendering-util/rendering-elements/edgeStepAnimation.ts` and `rendering-util/edgeStep.ts`.
 `src/SplashTheMusical/Rendering/Shapes` ports the node shapes of `packages/mermaid/src/rendering-util/rendering-elements/shapes`

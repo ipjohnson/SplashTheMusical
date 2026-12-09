@@ -393,7 +393,9 @@ internal sealed class AnimationStylesheet
 			AnimationElementKind.Participant => [">g>:not(text):not(.stm-shadow)", ">g>:not(text):not(.stm-shadow) *"],
 			AnimationElementKind.Edge => [">[data-edge]"],
 			AnimationElementKind.Overlay => [">g>path"],
-			_ => [">[data-et=\"message\"]"],
+			AnimationElementKind.Note => [">g>rect.note"],
+			AnimationElementKind.Activation => [">g>rect", ">rect"],
+			_ => [">[data-et=\"message\"]", ">g>.message-line", ">g>.return-line"],
 		};
 		return [.. selectors.Select(s => CssSelector.Parse("." + cls + s))];
 	}

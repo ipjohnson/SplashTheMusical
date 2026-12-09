@@ -960,6 +960,38 @@ The run writes these files:
 fails when a corpus case has no line or a file lists a case of another type. The scores and images are build
 artifacts. Scores are not committed, because small differences between machines would change them.
 
+### The committed outcomes and main's pull request
+
+main owns `corpus/l4`. A pull request need not commit the outcomes its change gives, and CI's `l4` job fails only when
+a case is worse than its committed outcome. `l4-compare.mjs` makes that comparison:
+
+```bash
+node tools/oracle/l4-compare.mjs <committed-dir> <written-dir>
+```
+
+Both folders hold `<type>.txt` files. It prints one line per case whose outcome differs: the kind of change, a tab, the
+case, a tab and both outcomes, committed first, such as `pass -> fail`. A case with a line in one folder only is `new` or `removed`. A last line counts each kind. The run fails when a case is `worse`, or when a line is not a
+case, a tab and an outcome. `fail` is worse than `report`, which is worse than `pass` and `n/a`. `pass` and `n/a` rank
+alike, because both agree with mermaid.js, so a change between them is `changed`. A `better`, `changed`, `new` or
+`removed` case does not fail the run.
+
+The `l4` job reads the committed files from the commit with `git archive`, because `raster.mjs` has rewritten
+`corpus/l4` by then. A pull request that makes a case worse on purpose commits the new outcome from `mise run raster`
+or from the job's `oracle-corpus` artifact, so the review shows the change. A pull request may also commit `corpus/l4`
+when no case is worse.
+
+On main, the job fails on no outcome. When `corpus/l4` differs from what the run wrote, it uploads the rewritten files
+and the comparison as the `l4-records` artifact. The `l4-records` job then commits them on the branch `records/l4` and
+opens one pull request, titled `Refresh corpus/l4 from main`, or updates the open one. Its body is the comparison, so a
+`worse` line there names a case that a merge to main made worse. When `corpus/l4` on main is current, the job closes the
+open pull request. With the secret `RECORDS_PR_TOKEN`, a fine-grained token with contents and pull requests write
+access, CI runs on that pull request as on any other. Without it, the job pushes with `GITHUB_TOKEN`, which starts no
+workflow, so it starts `ci.yml` on `records/l4` with `workflow_dispatch`. That needs the repository setting "Allow GitHub
+Actions to create and approve pull requests".
+
+While a merge to main has made a case worse and the records pull request is open, the `l4` job of every other pull
+request names that case. Merge the records pull request, or fix the case, and merge main into the branch.
+
 ### Named cases
 
 With `STM_RASTER_CASES` set to a comma-separated list of case names, such as `flowchart/basic,state/notes`, the run
@@ -1016,8 +1048,11 @@ The `l4` job runs on macOS, because the committed boxes files name the macOS fon
 and CJK text. It downloads the `stm-svg` artifact, runs `facts.mjs` on the corpus with `ORACLE_CASE_CACHE`,
 `raster.mjs` with the oracle raster folder and `STM_RASTER_CACHE`, `same-picture.mjs` with `SAME_PICTURE_CACHE`, and
 `same-picture-animation.mjs`, and uploads the scores and images as the `l4-raster` artifact. The same-picture test runs on macOS because the fallback fonts
-of emoji and CJK text change some of its scores, and `same-picture-exceptions.txt` holds the macOS ones. It fails when any file under `corpus/` then differs from the commit, which catches oracle output
-that the pinned mermaid.js no longer writes and a file of `corpus/l4` that STM's SVGs no longer give.
+of emoji and CJK text change some of its scores, and `same-picture-exceptions.txt` holds the macOS ones. It fails when a
+file under `corpus/` outside `corpus/l4` then differs from the commit, which catches oracle output that the pinned
+mermaid.js no longer writes. Off main, it also fails when `l4-compare.mjs` finds a case worse than its committed
+outcome. The `l4-records` job keeps `corpus/l4` on main current, as
+[the committed outcomes and main's pull request](#the-committed-outcomes-and-mains-pull-request) describes.
 
 The `oracle-roundtrip` job runs the oracle round trip on Linux with
 `ORACLE_CASE_CACHE`, because a case whose facts differ from the committed ones is compared with the oracle's facts of

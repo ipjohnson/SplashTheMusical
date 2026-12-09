@@ -153,6 +153,7 @@ internal static class AgentflowLayoutStep
 
 			// An HTML label's span and p have the .edgeLabel background, and an SVG label's rect the .edgeLabel rect fill.
 			EdgeLabelBackground = EdgeLabelBackground.Of(Theme(config, "edgeLabelBackground"), Theme(config, "edgeLabelBackground"), measure.EdgeHtmlLabels),
+			PictureLabelBackground = PictureLabelBackground.Of(Theme(config, "edgeLabelBackground")),
 		};
 
 	private static string? Theme(MermaidConfig config, string name) =>
